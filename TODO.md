@@ -105,16 +105,21 @@ service, showing a native widget, a slider — not media-specific.
 ### Found building the mockup
 
 Hit while writing `cog-feed-sngl/mock` against `main` @ `547d346b3`; each was
-worked around there, and none has a fixture yet.
+worked around there. A ticked one is fixed on this branch, with the fixture
+named.
 
-- [ ] **A literal index takes the element type.** With
+- [X] **A literal index takes the element type.** With
   `const rates = [0.75, 1.0]` and `var rate = 1.0`, `rate = rates[0]` is
   refused with "a list is indexed by an int, not float", and
   `rate = rates[(i + 1) % n]` with "operator + not defined for int and
-  float": the expected type of the assignment reaches the index.
-- [ ] **Go: `cond ? #rrggbb : null` for an `option[color]` style field**
+  float": the expected type of the assignment reaches the index. The index
+  is now checked expecting the list's int or the map's key
+  (`testdata/index_under_expected_type.sngl`).
+- [X] **Go: `cond ? #rrggbb : null` for an `option[color]` style field**
   checks, then emits `nil` for a `snglcolor.Color` and fails `go build`
-  (bubbletea; `style={background=on ? #e0662f33 : null}`).
+  (bubbletea; `style={background=on ? #e0662f33 : null}`). A ternary with a
+  `null` arm is now an option of the other arm's type
+  (`testdata/ternary_null_arm_option.txtar`).
 - [ ] **bubbletea: fixed-width panes.** In an `hbox` of `ui.scroll`s, one
   with `width=34em` beside a `flex=1` one squeezes the flex pane to a few
   columns, and the last child of an `hbox` row that overflows lands at
@@ -131,12 +136,14 @@ worked around there, and none has a fixture yet.
 - [ ] **`for … else` over a derived function** (`for var id = viewIds()`,
   which only reads) is refused as having side effects; the suggested fix,
   binding it to a `var`, makes it stop updating.
-- [ ] **android: a flexed child of an `hbox` takes the column's height.** A
+- [X] **android: a flexed child of an `hbox` takes the column's height.** A
   `vbox(style={flex=1})` in an `hbox` emits
   `Modifier.weight(w).fillMaxHeight()`. When that `hbox` sits in a column
   beside a `flex=1` sibling (a tab bar under a `scroll`), `fillMaxHeight`
   makes the row as tall as everything left, and the flexed sibling gets
   none. Flex in a row should weigh width only. gtk4 and bubbletea lay the
-  same tree out as intended.
+  same tree out as intended. A row given only a bound by its column is now
+  as tall as its content (`flexible.kt`,
+  `cmd/sngl/testdata/android_flex_row_height_runs.txt`).
 - [ ] No list concatenation (`a + b` on two lists); the mockup pushes in a
   loop. Decide whether `+` or a `concat` belongs in `sngl:builtin`.
