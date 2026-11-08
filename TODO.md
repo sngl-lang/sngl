@@ -131,5 +131,12 @@ worked around there, and none has a fixture yet.
 - [ ] **`for … else` over a derived function** (`for var id = viewIds()`,
   which only reads) is refused as having side effects; the suggested fix,
   binding it to a `var`, makes it stop updating.
+- [ ] **android: a flexed child of an `hbox` takes the column's height.** A
+  `vbox(style={flex=1})` in an `hbox` emits
+  `Modifier.weight(w).fillMaxHeight()`. When that `hbox` sits in a column
+  beside a `flex=1` sibling (a tab bar under a `scroll`), `fillMaxHeight`
+  makes the row as tall as everything left, and the flexed sibling gets
+  none. Flex in a row should weigh width only. gtk4 and bubbletea lay the
+  same tree out as intended.
 - [ ] No list concatenation (`a + b` on two lists); the mockup pushes in a
   loop. Decide whether `+` or a `concat` belongs in `sngl:builtin`.
