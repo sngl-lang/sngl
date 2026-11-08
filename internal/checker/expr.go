@@ -1170,6 +1170,12 @@ func (c *checker) inferTernary(x *ast.TernaryExpr) ir.Expr {
 	// snglSome(2.0)`).
 	thenExpr, elseExpr = c.optionArms(thenExpr, elseExpr, x.Pos)
 	typ := exprType(thenExpr)
+	// `on ? null : x` is the option the else arm was promoted into.
+	if typ != nil && typ.Kind == ir.TypeNull {
+		if et := exprType(elseExpr); et != nil && et.Kind == ir.TypeOption {
+			typ = et
+		}
+	}
 	// Both ternary arms must share a numeric type. An untyped literal arm
 	// adapts to the other arm's concrete type; two concrete-but-different
 	// numeric arms need an explicit conversion (no implicit promotion).
@@ -1227,10 +1233,41 @@ func (c *checker) optionArms(then, els ir.Expr, pos ast.Pos) (ir.Expr, ir.Expr) 
 	if opt := c.optionFor(then, els, pos); opt != nil {
 		return opt, els
 	}
+	if opt := c.optionBesideNull(then, els); opt != nil {
+		return opt, els
+	}
+	if opt := c.optionBesideNull(els, then); opt != nil {
+		return then, opt
+	}
 	if opt := c.optionFor(els, then, pos); opt != nil {
 		return then, opt
 	}
 	return then, els
+}
+
+// optionBesideNull is bare promoted into an option of its type where the other
+// arm is `null`: `on ? #ff0000 : null` is an option[color], the option the
+// ternary is expected to be where its element is bare's. Typed as the bare
+// arm, a Go target declared the temporary the ternary lowers to as a color and
+// assigned it nil. A type null is already a value of -- a function -- is left
+// as it is, since there `null` is that type's own value and no option's none.
+func (c *checker) optionBesideNull(bare, other ir.Expr) ir.Expr {
+	bt, ot := exprType(bare), exprType(other)
+	if bt == nil || ot == nil || ot.Kind != ir.TypeNull {
+		return nil
+	}
+	switch bt.Kind {
+	case ir.TypeOption, ir.TypeNull, ir.TypeInvalid:
+		return nil
+	}
+	if ot.IsAssignableTo(bt) {
+		return nil
+	}
+	opt := ir.OptionOf(bt)
+	if e := c.expected; e != nil && e.Kind == ir.TypeOption && len(e.Elems) == 1 && bt.Equal(e.Elems[0]) {
+		opt = e
+	}
+	return wrapOptionIfNeeded(bare, opt)
 }
 
 // optionFor is bare promoted into the option other is, or nil where bare is
@@ -2529,12 +2566,23 @@ func (c *checker) inferIndex(x *ast.IndexExpr) ir.Expr {
 	if len(x.Indices) != 1 {
 		c.error(x.Pos, "an index takes one value")
 	}
-	var indexExpr ir.Expr = &ir.Literal{Type: TypInvalid}
-	if len(x.Indices) > 0 {
-		indexExpr = c.checkExpr(x.Indices[0])
-	}
 	operand := exprType(operandExpr)
 	operandExpr, operand = callComputedOperand(operandExpr, operand)
+	// The index is expected to be what the operand is keyed by, never what
+	// the index expression is expected to be: in `rate = rates[0]`, a float
+	// assignment, the 0 is a list's int, and checked expecting the float it
+	// was refused as one.
+	var indexExpr ir.Expr = &ir.Literal{Type: TypInvalid}
+	if len(x.Indices) > 0 {
+		var key *ir.Type
+		switch {
+		case operand != nil && operand.Kind == ir.TypeList:
+			key = TypInt
+		case operand != nil && operand.Kind == ir.TypeMap && len(operand.Elems) == 2:
+			key = operand.Elems[0]
+		}
+		indexExpr = c.checkExprExpecting(x.Indices[0], key)
+	}
 
 	// An index on nothing: `xs.push(v)[0]` reaches here with a void operand,
 	// and the fallback below would hand it back as invalid, which assigns to
