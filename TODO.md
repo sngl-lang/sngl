@@ -101,3 +101,35 @@ service, showing a native widget, a slider — not media-specific.
 - [ ] Compose state for a field written through a list element
   (ISSUES.md bug 11) — the app writes `items[i].read`.
 - [ ] Empty map literal as a state initializer (ISSUES.md "Smaller").
+
+### Found building the mockup
+
+Hit while writing `cog-feed-sngl/mock` against `main` @ `547d346b3`; each was
+worked around there, and none has a fixture yet.
+
+- [ ] **A literal index takes the element type.** With
+  `const rates = [0.75, 1.0]` and `var rate = 1.0`, `rate = rates[0]` is
+  refused with "a list is indexed by an int, not float", and
+  `rate = rates[(i + 1) % n]` with "operator + not defined for int and
+  float": the expected type of the assignment reaches the index.
+- [ ] **Go: `cond ? #rrggbb : null` for an `option[color]` style field**
+  checks, then emits `nil` for a `snglcolor.Color` and fails `go build`
+  (bubbletea; `style={background=on ? #e0662f33 : null}`).
+- [ ] **bubbletea: fixed-width panes.** In an `hbox` of `ui.scroll`s, one
+  with `width=34em` beside a `flex=1` one squeezes the flex pane to a few
+  columns, and the last child of an `hbox` row that overflows lands at
+  column 0 of the next line. A row `text · spacer · text · spacer · text`
+  ignores the spacers (`8:42 grey: … muted14:52`). All-flex panes work.
+- [ ] **bubbletea: bordered buttons in a narrow card** draw three rows each
+  and break their borders when two share a row; a compact one-line button
+  style would suit a dense TUI.
+- [ ] **A bare enum member loses to a same-named declaration.**
+  `type=search` beside a `var search string` is "cannot use string as
+  InputType", and a `match` arm `skip => …` beside a `func skip` is "a
+  pattern must be a constant". Where the expected type is an enum the
+  member should win, or the error should name the shadowing declaration.
+- [ ] **`for … else` over a derived function** (`for var id = viewIds()`,
+  which only reads) is refused as having side effects; the suggested fix,
+  binding it to a `var`, makes it stop updating.
+- [ ] No list concatenation (`a + b` on two lists); the mockup pushes in a
+  loop. Decide whether `+` or a `concat` belongs in `sngl:builtin`.
