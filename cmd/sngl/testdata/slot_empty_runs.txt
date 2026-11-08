@@ -161,7 +161,7 @@ sha256:134086957ecf2ce039712b467cccfa16
   ]
 }
 -- testrun/android/kotlin/fallback.sngl/main/1 --
-sha256:5df29ef31d20a31916e9817d975d4dee
+sha256:260e52237670997cb9b3db6d71484f77
 {
   "results": [
     {

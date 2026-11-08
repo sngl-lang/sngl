@@ -64,7 +64,7 @@ func testChipCallsAPureFunc(t test.Test, c page) {
     t.assert(c.picked == "c")
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:6d13e133be43904983c7c1c944f140a2
+sha256:50c7e5d6eb76ed2e0249fa44966d42da
 {
   "results": [
     {

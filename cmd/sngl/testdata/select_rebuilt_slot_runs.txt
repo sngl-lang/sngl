@@ -62,7 +62,7 @@ func testAChoiceAfterTheSelectIsBuiltAgain(t test.Test, c page) {
     t.assert(c.kind == "Blue")
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:8f1db381801cd433a7fcaea779739a51
+sha256:1c4dc1283e25d6b06d86cd1407e26f86
 {
   "results": [
     {

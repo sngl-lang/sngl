@@ -43,7 +43,7 @@ func testALiteralInAPanelBindsItsOwn(t test.Test, c shelf) {
     t.assert(c.joined != null && c.joined.value == "<1><2>")
 }
 -- testrun/android/kotlin/app.sngl/shelf/1 --
-sha256:ce52f7a969f0ba3f142ecd843a43203d
+sha256:24b5ff4b129a7833fb185cfe6f2bbafe
 {
   "results": [
     {

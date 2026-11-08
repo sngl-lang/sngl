@@ -124,7 +124,7 @@ func testThePanelHoldsTheTable(t test.Test, c main) {
     t.assert(c.crewTable != null)
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:e4081f11a6559289383ee03d66bac5de
+sha256:2f2c21d36798844103d15dbac360e5ac
 {
   "results": [
     {
@@ -138,7 +138,7 @@ sha256:e4081f11a6559289383ee03d66bac5de
   }
 }
 -- testrun/android/kotlin/panel.sngl/main/1 --
-sha256:e8c03c32a2559664fb5c5edbbb3f9677
+sha256:98060eda63a382c38cca093a73e1aee7
 {
   "results": [
     {

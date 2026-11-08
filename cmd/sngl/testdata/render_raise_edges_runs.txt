@@ -260,7 +260,7 @@ sha256:9e251d7c55388300021651d0f733e5eb
   ]
 }
 -- testrun/android/kotlin/app.sngl/slotted/1 --
-sha256:15c04b0bb5098ee1c675316e10967689
+sha256:6b8d71546f3d05ece0364a01181134c0
 {
   "results": [
     {

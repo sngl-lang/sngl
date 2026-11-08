@@ -200,7 +200,7 @@ ui.window {
     page()
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:1c14b974840b2f26e5ced4e7d6bb7368
+sha256:cb0bdb4a7ea596af4d91b791e567d865
 {
   "results": [
     {
@@ -210,7 +210,7 @@ sha256:1c14b974840b2f26e5ced4e7d6bb7368
   ]
 }
 -- testrun/android/kotlin/cache.sngl/page/1 --
-sha256:c1a59be4c4e61da7a09485646670bb52
+sha256:ef16c3d3e8249f7138566b82b171970e
 {
   "results": [
     {

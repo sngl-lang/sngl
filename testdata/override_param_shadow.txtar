@@ -1417,6 +1417,11 @@ private class FlexibleNode(var horizontal: Boolean) : Modifier.Node(), LayoutMod
             }
             if ((flexed > 0 && !horizontal || across > 0 && horizontal) && !out.hasBoundedHeight) {
                 out = out.copy(maxHeight = maxOf(out.minHeight, measurable.maxIntrinsicHeight(out.maxWidth)))
+            } else if (flexed > 0 && horizontal && out.hasBoundedHeight && out.minHeight < out.maxHeight) {
+                // A stretched share fills the row's height, and a row is as
+                // tall as its content unless it is given a height: bounded
+                // only by what its column has left, it took all of it.
+                out = out.copy(maxHeight = maxOf(out.minHeight, minOf(out.maxHeight, measurable.maxIntrinsicHeight(out.maxWidth))))
             }
         } catch (_: IllegalStateException) {
             return c
@@ -1594,6 +1599,6 @@ pass sha256:4668b3c3f20b584a16fa1804963705c0
 -- run/go/gtk4 --
 pass sha256:2334ee6f22a4cd478315df588eb52ffc
 -- run/kotlin/android --
-pass sha256:bac0fcb9f94ff275a4c4a943e3b4725d
+pass sha256:525dea818b171bd4b656d854c21e93ab
 -- run/none/html --
 pass sha256:1435b427f5a6a2ec0e43f0d552b60d56

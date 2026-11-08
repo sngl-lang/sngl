@@ -68,7 +68,7 @@ ui.window {
     shelf()
 }
 -- testrun/android/kotlin/app.sngl/shelf/1 --
-sha256:b01aabaf4a63b4676b84354b47e81108
+sha256:96d94ef31324c2544b8087b1e7624781
 {
   "results": [
     {

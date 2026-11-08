@@ -76,7 +76,7 @@ sha256:58790ba63dbe4a9ffdb46632c16ae189
   ]
 }
 -- testrun/android/kotlin/app.sngl/plain/1 --
-sha256:2984a389bb6a5c75d085d0d3301c0d76
+sha256:b904a9019f2a07518e7e77ce0b01e530
 {
   "results": [
     {

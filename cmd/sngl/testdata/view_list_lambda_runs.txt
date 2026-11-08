@@ -70,7 +70,7 @@ ui.window {
     names()
 }
 -- testrun/android/kotlin/app.sngl/names/1 --
-sha256:51f4bc0e99be45a6747c9b004e8a576a
+sha256:5a7bb6bbf5a659594d728c765d841b09
 {
   "results": [
     {

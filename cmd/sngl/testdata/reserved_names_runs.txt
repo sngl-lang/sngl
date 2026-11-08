@@ -82,7 +82,7 @@ func testClickReachesTheRenamed(t Test, c main) {
     t.assert(c.it.class == 2)
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:b39652750de96816f30b94843dc1263d
+sha256:d37904cf91a2435c470784f72534c9ae
 {
   "results": [
     {
