@@ -723,6 +723,23 @@ component SnglScroll(
     children   ...component,
 ) ui.node
 
+// SnglDrawer is a drawer over the screen while `open`: Material's modal bottom
+// sheet for the "bottom" side, which slides up and is dragged away, and a
+// panel against the edge of a dialog for the others. The scrim, a drag down
+// and the system back call `onClose`. Kotlin the platform ships
+// (codegen/platform/android/drawer.kt), since the bottom sheet is
+// experimental API a generated call cannot opt in to.
+#[gen.renders(identity)]
+#[intrinsic("android:SnglDrawer")]
+component SnglDrawer(
+    open     bool,
+    side     string,
+    size     string,
+    modifier Modifier,
+    onClose  func(),
+    children ...component,
+) ui.node
+
 // SnglGrid is a grid: its children `columns` to a row, or flowing where that
 // is zero, `gap` apart. Kotlin the platform ships with the app
 // (codegen/platform/android/grid.kt), since Compose's FlowRow makes equal

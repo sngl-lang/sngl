@@ -108,6 +108,9 @@ Hit while writing `cog-feed-sngl/mock` against `main` @ `547d346b3`; each was
 worked around there. A ticked one is fixed on this branch, with the fixture
 named.
 
+- [X] **android drawer ignored `open`.** It drew its content in place, always, so a
+  player sheet sat in the page. A bottom drawer is now Material's modal bottom
+  sheet and other sides a panel against that edge (`android_drawer_runs`).
 - [X] **A literal index takes the element type.** With
   `const rates = [0.75, 1.0]` and `var rate = 1.0`, `rate = rates[0]` is
   refused with "a list is indexed by an int, not float", and

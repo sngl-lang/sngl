@@ -38,6 +38,12 @@ var flexShareKt string
 //go:embed flexible.kt
 var flexibleKt string
 
+// drawerKt is SnglDrawer's: Material's bottom sheet is experimental API,
+// which a generated call cannot opt in to.
+//
+//go:embed drawer.kt
+var drawerKt string
+
 // keysKt is SnglWindowKeys's, with what names a key and what presses one
 // for a test, and focusKt snglUnfocusable's.
 //
@@ -66,6 +72,7 @@ var shippedComposables = []struct {
 	{intrinsic: intrinsicNS + "SnglScroll", call: "snglFlexible", name: "SnglFlexible", src: flexibleKt},
 	{intrinsic: windowKeys, name: "SnglWindowKeys", src: keysKt},
 	{call: "snglUnfocusable", name: "SnglUnfocusable", src: focusKt},
+	{intrinsic: intrinsicNS + "SnglDrawer", name: "SnglDrawer", src: drawerKt},
 }
 
 // windowKeys is what shippedUses reports rendered for a Screen that hears

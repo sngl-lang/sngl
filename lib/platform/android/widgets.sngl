@@ -522,15 +522,9 @@ const component ui.modal[platform](open, title, @close, content) {
     }
 }
 
-const component ui.drawer[platform](style, content) {
-    Column(
-        modifier = modifierOf(style, flexShare),
-        verticalArrangement = columnArrangement(style),
-        horizontalAlignment = columnAlignment(style.alignItems),
-    ) {
-        flexShare(func(w float32) => modifier.weight(w).fillMaxWidth()) {
-            content
-        }
+const component ui.drawer[platform](style, open, side, size, @close, content) {
+    SnglDrawer(open=open, side=side, size=size, modifier=styleModifier(style, true), onClose=func() { close() }) {
+        content
     }
 }
 
