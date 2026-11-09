@@ -108,6 +108,27 @@ Hit while writing `cog-feed-sngl/mock` against `main` @ `547d346b3`; each was
 worked around there. A ticked one is fixed on this branch, with the fixture
 named.
 
+- [ ] **android: a box does not stretch across its column.** The rule
+  `design/architecture.md` gives for bubbletea (`tui.Stretch`) -- as in CSS, a
+  box stretches across the column it is in unless it has a width or its column
+  aligns it -- is not android's: a Column's child Row or Column is as wide as
+  its content. A tab bar with `justifyContent=spaceAround` had no room to
+  space its tabs, and a video box was as wide as its label. Worked around with
+  a flexed child, since a Row with a weight fills its width. Every android
+  snapshot with a box in a column moves, so it wants its own change.
+- [ ] **android: a centered row is shorter than a flexed column in it.** An
+  hbox with `alignItems=center` holding a `flex=1` vbox of two one-line texts,
+  beside glyphs that leave the texts ellipsized, is measured shorter than the
+  vbox, so the second line draws over what follows (a mini player's "Next:"
+  line under the tab bar's divider). Without `alignItems=center`, or with room
+  for the texts, it is tall enough; the binary before the row-height fix does
+  the same.
+- [ ] **gtk4: `ui.stack` is a GtkStack.** It shows one layer, not one over
+  another as android's Box does (and bubbletea joins them down the screen).
+  A GtkOverlay is the stack's meaning; the mock's player draws its controls
+  over the picture only on android.
+- [ ] **android: `ui.menu` and `ui.popover` are stubs.**
+
 - [X] **android drawer ignored `open`.** It drew its content in place, always, so a
   player sheet sat in the page. A bottom drawer is now Material's modal bottom
   sheet and other sides a panel against that edge (`android_drawer_runs`).

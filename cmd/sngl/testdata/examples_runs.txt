@@ -56,7 +56,7 @@ sha256:ac0ea672126c6477cb5a792acd667cdf
   ]
 }
 -- testrun/android/kotlin/app.sngl/Tour/1 --
-sha256:01675708e3fa9bdb13193d07809a81c3
+sha256:2cdb2add38b7188965cfe9959aa4c456
 {
   "results": [
     {

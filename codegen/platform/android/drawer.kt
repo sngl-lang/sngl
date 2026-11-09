@@ -21,7 +21,9 @@ import androidx.compose.ui.window.DialogProperties
 // SnglDrawer is sngl:ui's drawer: a panel over the screen while `open`, which
 // a drag down, the scrim or the system back dismisses by calling onClose. A
 // bottom drawer is Material's modal bottom sheet, which slides up and is
-// dragged down; a "large" or "full" one opens all the way rather than half.
+// dragged down; a "large" or "full" one opens all the way rather than half,
+// and a "full" one is the screen's height whatever its content's, as a
+// player's is.
 // Any other side is a panel against that edge of a dialog over the screen:
 // the full width for "top", and on the right for "", as on bubbletea.
 @OptIn(ExperimentalMaterial3Api::class)
@@ -38,7 +40,7 @@ fun SnglDrawer(
     if (side == "bottom") {
         val state = rememberModalBottomSheetState(skipPartiallyExpanded = size == "large" || size == "full")
         ModalBottomSheet(onDismissRequest = onClose, sheetState = state) {
-            Column(modifier, content = content)
+            Column(if (size == "full") modifier.fillMaxHeight() else modifier, content = content)
         }
         return
     }
