@@ -64,7 +64,7 @@ func goPath(t *testing.T) string {
 	return filepath.Dir(goBin)
 }
 
-// A tool the host's go.mod declares is `go tool`'s, at the host's version.
+// A tool of the host module itself is built from its source.
 func TestCommandToolDirective(t *testing.T) {
 	dir := t.TempDir()
 	write(t, dir, map[string]string{
@@ -153,5 +153,28 @@ func TestCommandRequiredReusesBuild(t *testing.T) {
 	}
 	if v := r.Version("example.com/tools"); v != "v1.2.3" {
 		t.Errorf("Version = %q, want v1.2.3", v)
+	}
+}
+
+// A tool directive names a module the go.mod requires, at a version: its
+// build is reused without the go command, ahead of one on PATH.
+func TestCommandToolReusesBuild(t *testing.T) {
+	dir := t.TempDir()
+	write(t, dir, map[string]string{"go.mod": "module example.com/host\n\ngo 1.24\n\nrequire example.com/tools v1.2.3\n\ntool example.com/tools/cmd/hello\n"})
+	pathBin := t.TempDir()
+	write(t, pathBin, map[string]string{"hello": "#!/bin/sh\n"})
+	if err := os.Chmod(filepath.Join(pathBin, "hello"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	// No go on PATH either: running it would fail.
+	env := offline(t, pathBin)
+	bin, err := cacheBin("example.com/tools", "v1.2.3", "hello")
+	if err != nil {
+		t.Fatal(err)
+	}
+	write(t, filepath.Dir(bin), map[string]string{"hello": "built before"})
+	got, how, err := New(parse(t, filepath.Join(dir, "go.mod")), env).Command("example.com/tools/cmd/hello")
+	if err != nil || how != ViaTool || got != bin {
+		t.Errorf("Command = %s via %s, %v; want %s via %s", got, how, err, bin, ViaTool)
 	}
 }

@@ -26,20 +26,21 @@ func Bind(dir string, env []string) error {
 	if info, err := os.Stat(src); err != nil || !info.IsDir() {
 		return nil
 	}
-	tools := gotool.New(codegen.HostGoModFile(), env)
+	// The host go.mod, read once for the tools and the replaces both.
+	host := codegen.HostGoModFile()
+	tools := gotool.New(host, env)
 	gomobile, how, err := tools.Command(mobileModule + "/cmd/gomobile")
 	if err != nil {
 		return fmt.Errorf("gomobile (via %s): %w", how, err)
 	}
 	slog.Info("gomobile", "path", gomobile, "via", how)
-	if err := prepare(src, env, tools.Version(mobileModule)); err != nil {
-		return err
-	}
-	// gomobile runs gobind from PATH: golib's own tool, at the x/mobile
-	// version it binds against.
-	gobind, err := gotool.Tool(src, mobileModule+"/cmd/gobind", env)
+	// gomobile runs gobind from PATH, found as gomobile was.
+	gobind, how, err := tools.Command(mobileModule + "/cmd/gobind")
 	if err != nil {
-		return fmt.Errorf("gobind: %w", err)
+		return fmt.Errorf("gobind (via %s): %w", how, err)
+	}
+	if err := prepare(src, env, codegen.GoModReplaces(host), tools.Version(mobileModule)); err != nil {
+		return err
 	}
 	env = withPath(env, filepath.Dir(gobind))
 	aar := filepath.Join(dir, "app", "golib.aar")
@@ -85,15 +86,15 @@ func withPath(env []string, dir string) []string {
 // sngl builds does (codegen.HostGoModReplaces), so the replace is added here.
 // gomobile binds through golang.org/x/mobile, which the module has to
 // require too, and tidy writes the go.sum the build checks against.
-func prepare(dir string, env []string, version string) error {
+func prepare(dir string, env []string, replaces []string, version string) error {
 	modPath := filepath.Join(dir, "go.mod")
 	mod, err := os.ReadFile(modPath)
 	if err != nil {
 		return err
 	}
 	if !strings.Contains(string(mod), "\nreplace ") {
-		if lines := codegen.HostGoModReplaces(); len(lines) > 0 {
-			mod = append(mod, "\n"+strings.Join(lines, "\n")+"\n"...)
+		if len(replaces) > 0 {
+			mod = append(mod, "\n"+strings.Join(replaces, "\n")+"\n"...)
 			if err := os.WriteFile(modPath, mod, 0o644); err != nil {
 				return err
 			}

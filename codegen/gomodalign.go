@@ -453,8 +453,10 @@ func HostModulePath() string {
 // tree needs to build against the host: the host module itself at its
 // directory, then each replace the host makes, filesystem targets made
 // absolute. Nil without a host go.mod.
-func HostGoModReplaces() []string {
-	mf := hostModFile()
+func HostGoModReplaces() []string { return GoModReplaces(hostModFile()) }
+
+// GoModReplaces is HostGoModReplaces of mf, a host go.mod already parsed.
+func GoModReplaces(mf *modfile.File) []string {
 	if mf == nil || mf.Module == nil || mf.Syntax == nil {
 		return nil
 	}

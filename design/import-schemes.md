@@ -116,13 +116,14 @@ resolves a `go:` import against this module, and golib cannot import an
 `internal/` package of it.
 
 **Nobody installs gomobile** (`internal/gotool`). It is the host module's
-`tool` (`go tool -n`), else built from the x/mobile its go.mod requires, else
-the one on PATH, else fetched `@latest` -- each built into Go's cache or
-sngl's, never the user's GOBIN. The go.mod is read once for all of it, PATH
-is searched only when the go.mod names nothing, a version no replace points
-elsewhere is built once, and `@latest` is asked again after a day. gomobile
-runs gobind from PATH, so golib's own gobind tool -- at the x/mobile version
-the host requires, where it requires one -- goes first on it.
+`tool`, else the x/mobile its go.mod requires, else the one on PATH, else
+fetched `@latest`, built into sngl's cache, never the user's GOBIN. The
+go.mod is parsed once per build, for the tools and golib's replaces both; a
+tool's version is the require that comes with it, so a version no replace
+points elsewhere is built once and found again with no go command (`go tool -n` would load the module graph every build). PATH is searched only when the
+go.mod names neither, and `@latest` is asked again after a day. gomobile
+runs gobind from PATH, so gobind, found the same way, goes first on it, and
+golib's tool directive pins the host's x/mobile where it has one.
 
 ## The `openapi:` scheme
 

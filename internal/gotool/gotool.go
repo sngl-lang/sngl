@@ -2,8 +2,9 @@
 // -- without asking anyone to `go install` it. The host module's choice wins:
 // a tool it declares, then a module it requires, at the version it pins; then
 // whatever is on PATH; then the command's latest release. Nothing is written
-// where the user keeps binaries: a build lands in Go's build cache or in
-// sngl's own (os.UserCacheDir()/sngl/gotool).
+// where the user keeps binaries: a build lands in sngl's cache
+// (os.UserCacheDir()/sngl/gotool), once per version, and the go command runs
+// only to make one.
 package gotool
 
 import (
@@ -41,6 +42,7 @@ const latestFor = 24 * time.Hour
 // nothing, and answers each command once.
 type Resolver struct {
 	dir      string            // the host module's root; "" without one
+	self     string            // the host module's path
 	tools    map[string]bool   // its tool directives
 	requires map[string]string // module path to version
 	replaced map[string]bool   // modules a replace points elsewhere
@@ -71,6 +73,9 @@ func New(host *modfile.File, env []string) *Resolver {
 		return r
 	}
 	r.dir = filepath.Dir(host.Syntax.Name)
+	if host.Module != nil {
+		r.self = host.Module.Mod.Path
+	}
 	for _, t := range host.Tool {
 		r.tools[t.Path] = true
 	}
@@ -88,7 +93,8 @@ func New(host *modfile.File, env []string) *Resolver {
 func (r *Resolver) Version(modPath string) string { return r.requires[modPath] }
 
 // Command is the executable for the Go command pkg (an import path such as
-// golang.org/x/mobile/cmd/gomobile), and how it was found.
+// golang.org/x/mobile/cmd/gomobile), and how it was found. A tool or a
+// required module is built once per version, with the go command only then.
 func (r *Resolver) Command(pkg string) (string, How, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -102,24 +108,30 @@ func (r *Resolver) Command(pkg string) (string, How, error) {
 
 func (r *Resolver) resolve(pkg string) (string, How, error) {
 	name := path.Base(pkg)
+	how := ViaRequire
 	if r.tools[pkg] {
-		bin, err := Tool(r.dir, pkg, r.env)
-		return bin, ViaTool, err
+		how = ViaTool
 	}
-	if modPath, version := r.module(pkg); modPath != "" {
+	modPath, version := r.module(pkg)
+	if how == ViaTool && modPath == "" {
+		// A tool of the host module itself is its source as it stands.
+		modPath, version = r.self, "local"
+	}
+	if modPath != "" {
 		bin, err := cacheBin(modPath, version, name)
 		if err != nil {
-			return "", ViaRequire, err
+			return "", how, err
 		}
-		// A version is immutable; a replaced module is whatever its
+		// A version is immutable, so its build is reused without the go
+		// command; a replaced module or the host's own is whatever its
 		// directory holds now, which Go's build cache makes cheap to ask.
-		if !r.replaced[modPath] && isFile(bin) {
-			return bin, ViaRequire, nil
+		if version != "local" && !r.replaced[modPath] && isFile(bin) {
+			return bin, how, nil
 		}
 		if _, err := goCmd(r.dir, r.env, "build", "-o", bin, pkg); err != nil {
-			return "", ViaRequire, err
+			return "", how, err
 		}
-		return bin, ViaRequire, nil
+		return bin, how, nil
 	}
 	if bin := lookPath(name, r.env); bin != "" {
 		return bin, ViaPath, nil
@@ -148,16 +160,6 @@ func (r *Resolver) module(pkg string) (string, string) {
 		}
 	}
 	return "", ""
-}
-
-// Tool is the executable of the tool pkg the module in dir declares, built
-// into Go's build cache by `go tool -n`.
-func Tool(dir, pkg string, env []string) (string, error) {
-	out, err := goCmd(dir, env, "tool", "-n", pkg)
-	if err != nil {
-		return "", err
-	}
-	return strings.TrimSpace(out), nil
 }
 
 // goCmd runs go with args in dir and answers its standard output.
