@@ -232,7 +232,7 @@ sha256:a39d1902dc1d88bbc2ffdc71cdcbd959
   ]
 }
 -- testrun/android/kotlin/card.sngl/cards/1 --
-sha256:44c4e0750c33047ce2a0ede1c940addc
+sha256:33c9292b9fe3715f2db65cc8c478e632
 {
   "results": [
     {
