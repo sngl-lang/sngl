@@ -71,7 +71,11 @@ but `[]byte`, no map and no struct of another package, which leaves out the
 function the program calls gets one exported wrapper in golib,
 `func Bridge<Pkg><Func>(args string) (string, error)`, and the Kotlin side
 gets an `object <pkg>` holding a `@Serializable` data class per struct the
-package declares and a function per call. `store.Todo` and `store.Load()` are
+package declares and a function per call. The objects are declared in
+`<app>.gobridge` (`gobridge/SnglGo.kt`) and MainScreen.kt imports each:
+declared in `<app>`, a Go package named `ui` is the class `<app>.ui`, which
+the theme's package `<app>.ui.theme` conflicts with. A struct's zero is its
+constructor, every field defaulted, where Go wrote `null`. `store.Todo` and `store.Load()` are
 then spelled in Kotlin as Go spells them, which is what the Kotlin backend
 already wrote for a foreign type; a call to an imported function, which it
 used to write bare and which named nothing, is now `Foreign.Name` too

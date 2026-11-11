@@ -700,10 +700,10 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		body.WriteString(colorKotlinDecl(declaredStructs))
 	}
 
-	// The objects a `go:` import is reached through, which declare its
-	// structs as well as its functions.
+	// The objects a `go:` import is reached through (gobridge/SnglGo.kt),
+	// imported by name, so Kotlin spells a Go call as Go does.
 	if cfg.bridge != nil {
-		body.WriteString(cfg.bridge.kotlin(kc))
+		cfg.bridge.importInto(kc, cfg.Package)
 	}
 
 	// Canvas2D stdlib struct (Style). Stdlib-only structs

@@ -209,6 +209,9 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 		if err := emitShippedComposables(req, sink, "MainScreen.kt", cfg.Package); err != nil {
 			return err
 		}
+		if err := emitGoBridgeFile(sink, &cfg, "MainScreen.kt"); err != nil {
+			return err
+		}
 		if err := emitCodecFile(req, sink, "MainScreen.kt", cfg.Package); err != nil {
 			return err
 		}
@@ -224,6 +227,9 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 			return err
 		}
 		if err := emitShippedComposables(req, sink, "app/src/main/java/"+pkgPath+"/MainScreen.kt", cfg.Package); err != nil {
+			return err
+		}
+		if err := emitGoBridgeFile(sink, &cfg, "app/src/main/java/"+pkgPath+"/MainScreen.kt"); err != nil {
 			return err
 		}
 		if err := emitCodecFile(req, sink, "app/src/main/java/"+pkgPath+"/MainScreen.kt", cfg.Package); err != nil {
@@ -280,6 +286,9 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 			return err
 		}
 		if err := emitShippedComposables(req, sink, "MainScreen.kt", cfg.Package); err != nil {
+			return err
+		}
+		if err := emitGoBridgeFile(sink, &cfg, "MainScreen.kt"); err != nil {
 			return err
 		}
 		if err := emitCodecFile(req, sink, "MainScreen.kt", cfg.Package); err != nil {
