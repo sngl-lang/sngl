@@ -45,14 +45,14 @@ sngl version
 The `sngl` binary type-checks and generates code for every target on its own.
 Building or running what it generates needs that target's toolchain:
 
-| Platform    | Language             | Needs                                                                  |
-|-------------|----------------------|------------------------------------------------------------------------|
-| `html`      | `none` (the default) | nothing: the output is static HTML and JavaScript                      |
-| `html`      | `go`                 | Go, to build the generated HTTP server                                 |
-| `bubbletea` | `go`                 | Go                                                                     |
-| `fyne`      | `go`                 | Go with cgo, a C compiler, and the OpenGL and X11 development headers  |
-| `gtk4`      | `go`                 | Go with cgo, a C compiler, and the GTK 4 development files             |
-| `android`   | `kotlin` or `go`     | JDK 17–23 and the Android SDK (compileSdk 35); `go` also uses gomobile |
+| Platform    | Language             | Needs                                                                                                  |
+|-------------|----------------------|--------------------------------------------------------------------------------------------------------|
+| `html`      | `none` (the default) | nothing: the output is static HTML and JavaScript                                                      |
+| `html`      | `go`                 | Go, to build the generated HTTP server                                                                 |
+| `bubbletea` | `go`                 | Go                                                                                                     |
+| `fyne`      | `go`                 | Go with cgo, a C compiler, and the OpenGL and X11 development headers                                  |
+| `gtk4`      | `go`                 | Go with cgo, a C compiler, and the GTK 4 development files                                             |
+| `android`   | `kotlin` or `go`     | JDK 17–23 and the Android SDK (compileSdk 35); `go`, or a `go:` import, also uses gomobile and the NDK |
 
 On Debian or Ubuntu, the desktop targets need:
 

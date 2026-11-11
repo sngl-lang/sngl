@@ -2,9 +2,12 @@ package android
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 
 	"duckfam.us/sngl/codegen"
+	"duckfam.us/sngl/internal/golib"
+	"duckfam.us/sngl/internal/jdk"
 	"duckfam.us/sngl/ir"
 )
 
@@ -25,9 +28,14 @@ func (g *Generator) Build(dir string, opts *ir.StructLit) (string, error) {
 	combo := cfg.combo()
 
 	if cfg.GoLib {
-		aarPath := filepath.Join(dir, "golib.aar")
-		if err := gomobileBind(goLibDir, aarPath, combo); err != nil {
-			return "", fmt.Errorf("gomobile bind: %w", err)
+		// gomobile shells out to the Android toolchain (javac for the AAR);
+		// pin a version-compatible JDK when one was found, else inherit.
+		env := os.Environ()
+		if home, reason := jdk.CompatibleHome(combo.JDKMin, combo.JDKMax); reason == "" {
+			env = jdk.Env(home)
+		}
+		if err := golib.Bind(dir, env); err != nil {
+			return "", err
 		}
 	}
 

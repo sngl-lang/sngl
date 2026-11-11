@@ -58,14 +58,16 @@ type scaffoldData struct {
 	ComposePluginV  string
 	ComposeBOM      string
 	ActivityCompose string
-	// HasNav adds what a sngl:ui/nav stack is built on: navigation-compose,
-	// and the serialization plugin its typed routes are written with.
-	HasNav        bool
-	Navigation    string
-	Serialization string
-	CompileSdk    int
-	TargetSdk     int
-	MinSdk        int
+	// HasNav adds navigation-compose, what a sngl:ui/nav stack is built on.
+	HasNav bool
+	// HasSerialization adds the kotlinx.serialization plugin and its JSON
+	// runtime: a nav stack's typed routes and a go: bridge are written with it.
+	HasSerialization bool
+	Navigation       string
+	Serialization    string
+	CompileSdk       int
+	TargetSdk        int
+	MinSdk           int
 }
 
 // ManifestActivity describes one <activity> entry to emit into the manifest
@@ -78,27 +80,28 @@ type ManifestActivity struct {
 func newScaffoldData(cfg Config) scaffoldData {
 	combo := cfg.combo()
 	return scaffoldData{
-		HasSettings:     cfg.settings,
-		Package:         cfg.Package,
-		AppName:         appLabel(cfg),
-		HasIcon:         cfg.Icon != "",
-		HasAdaptiveIcon: cfg.Icon != "" && strings.HasSuffix(strings.ToLower(cfg.Icon), ".svg"),
-		Color:           cfg.Color,
-		Accent:          cfg.accent,
-		Gradle:          cfg.UseGradle(),
-		HasGoLib:        cfg.GoLib,
-		GradleVersion:   combo.Gradle,
-		AGPVersion:      combo.AGP,
-		KotlinVersion:   combo.Kotlin,
-		ComposePluginV:  combo.ComposePlugin,
-		ComposeBOM:      combo.ComposeBOM,
-		ActivityCompose: combo.ActivityCompose,
-		HasNav:          cfg.Nav,
-		Navigation:      combo.Navigation,
-		Serialization:   combo.Serialization,
-		CompileSdk:      combo.CompileSdk,
-		TargetSdk:       combo.CompileSdk,
-		MinSdk:          cfg.minSdk(),
+		HasSettings:      cfg.settings,
+		Package:          cfg.Package,
+		AppName:          appLabel(cfg),
+		HasIcon:          cfg.Icon != "",
+		HasAdaptiveIcon:  cfg.Icon != "" && strings.HasSuffix(strings.ToLower(cfg.Icon), ".svg"),
+		Color:            cfg.Color,
+		Accent:           cfg.accent,
+		Gradle:           cfg.UseGradle(),
+		HasGoLib:         cfg.hasGoLib(),
+		HasSerialization: cfg.Nav || cfg.bridge != nil,
+		GradleVersion:    combo.Gradle,
+		AGPVersion:       combo.AGP,
+		KotlinVersion:    combo.Kotlin,
+		ComposePluginV:   combo.ComposePlugin,
+		ComposeBOM:       combo.ComposeBOM,
+		ActivityCompose:  combo.ActivityCompose,
+		HasNav:           cfg.Nav,
+		Navigation:       combo.Navigation,
+		Serialization:    combo.Serialization,
+		CompileSdk:       combo.CompileSdk,
+		TargetSdk:        combo.CompileSdk,
+		MinSdk:           cfg.minSdk(),
 	}
 }
 

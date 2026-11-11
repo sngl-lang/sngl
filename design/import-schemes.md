@@ -62,6 +62,53 @@ is why the Go importer that parsed them went rather than moved. A `#[cnative]`
 call returning an int or a float is converted to Go's type at the call, as its
 arguments are to C's.
 
+## `go:` on android
+
+**android reaches a `go:` import through golib.aar, with JSON between the
+two sides** (`codegen/platform/android/gobridge.go`). gomobile binds no slice
+but `[]byte`, no map and no struct of another package, which leaves out the
+`[]Item` a Go facade returns, so the bridge does not ask it to: every Go
+function the program calls gets one exported wrapper in golib,
+`func Bridge<Pkg><Func>(args string) (string, error)`, and the Kotlin side
+gets an `object <pkg>` holding a `@Serializable` data class per struct the
+package declares and a function per call. `store.Todo` and `store.Load()` are
+then spelled in Kotlin as Go spells them, which is what the Kotlin backend
+already wrote for a foreign type; a call to an imported function, which it
+used to write bare and which named nothing, is now `Foreign.Name` too
+(`codegen.IsGoImported`). It was ISSUES.md bug 5: the program compiled, and
+the Kotlin did not.
+
+**Fields cross by their Go names, not by the package's json tags.** The
+Kotlin side was generated from the field names (`@SerialName` the Go name
+over the SNGL one), and a tag describes the package's own wire format. So
+golib carries its own encoder rather than encoding/json's rules
+(`codegen/platform/android/golibrt`, a tested Go file whose source is copied
+into each `golib/bridge.go`, since golib is a module of its own and cannot
+require sngl). Its `snglCall` decodes each argument by reflection into the
+parameter's own type -- an `int32`, a named string, which SNGL's `int` and
+`string` do not record -- supplies a leading `context.Context`, and hands a
+trailing `error` back as the error, which gomobile throws in Kotlin, where a
+`fails` native's exception is already a raise. Go writes `null` for a nil
+slice or pointer; Kotlin decodes with `coerceInputValues` and an `?: zero` at
+the call, as SNGL has no nil.
+
+**What the bridge cannot carry is refused at the call**: a datetime or a
+duration, which kotlinx.serialization and encoding/json do not agree on, and a
+Go variable, which is no function to bind
+(`cmd/sngl/testdata/android_go_import_refused.txt`). Two imports of one Go
+package name are refused too, since each is one Kotlin object.
+
+**golib's go.mod requires the program's module at no version, and the build
+adds the replace** (`internal/golib`): a generated file cannot know where the
+program is, the build finds it the way every temporary module sngl builds
+does (`codegen.HostGoModReplaces`), and gets `golang.org/x/mobile/bind`, which
+gomobile binds through. A golib means Gradle, as `--lang go` always did
+(`Config.hasGoLib`), and the serialization plugin, which a nav stack's routes
+already wanted (`scaffoldData.HasSerialization`).
+`testdata/android_go_import_bridge.txtar` imports `testdata/gostore`: a golden
+resolves a `go:` import against this module, and golib cannot import an
+`internal/` package of it.
+
 ## The `openapi:` scheme
 
 **`import pets "openapi:./petstore.yml"` writes a package from an OpenAPI 3

@@ -53,6 +53,10 @@ type Config struct {
 	// Nav is set when the program renders a sngl:ui/nav stack, which is a
 	// NavHost and wants navigation-compose and kotlinx.serialization.
 	Nav bool
+	// bridge is what the program's `go:` imports put into golib.aar and
+	// MainScreen.kt (gobridge.go); nil without one. A golib needs gomobile,
+	// and so Gradle, as --lang go does.
+	bridge *goBridge
 	// accent is Color as the program wrote it, before withDefaults fills in
 	// the launcher's default: the theme's primary where it is set, and the
 	// device's own colors where it is not.
@@ -94,7 +98,7 @@ func (c Config) UseGradle() bool {
 	if c.Gradle != nil {
 		return *c.Gradle
 	}
-	return !c.Executable || c.Test || c.GoLib
+	return !c.Executable || c.Test || c.hasGoLib()
 }
 
 // defaultMinSdk is the minSdk used when the option is unset. It is an app-level
@@ -694,6 +698,12 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	hasCanvas := packageHasCanvas(ctx.Canvases)
 	if hasCanvas || namesColor(info.Structs) || programNamesColor(ctx.Pkg) {
 		body.WriteString(colorKotlinDecl(declaredStructs))
+	}
+
+	// The objects a `go:` import is reached through, which declare its
+	// structs as well as its functions.
+	if cfg.bridge != nil {
+		body.WriteString(cfg.bridge.kotlin(kc))
 	}
 
 	// Canvas2D stdlib struct (Style). Stdlib-only structs

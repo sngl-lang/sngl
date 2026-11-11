@@ -744,6 +744,41 @@ func SplitScheme(path string) (scheme, uri string) {
 	return imports.ParseScheme(path)
 }
 
+// GoImports is the `go:` imports pkg makes, in the order it makes them. A
+// target that is not Go reaches their declarations through a bridge of its
+// own (android's golib), keyed by each import's NativeImport.ImportPath, which
+// is what an imported declaration's Foreign.Path holds.
+func GoImports(pkg *ir.Package) []*ir.Import {
+	if pkg == nil {
+		return nil
+	}
+	var out []*ir.Import
+	for _, imp := range pkg.Imports {
+		if imp == nil || imp.Native == nil {
+			continue
+		}
+		if scheme, _ := SplitScheme(imp.Path); scheme == "go" {
+			out = append(out, imp)
+		}
+	}
+	return out
+}
+
+// IsGoImported reports whether fn is a function one of pkg's `go:` imports
+// declares, rather than one a #[foreign] mark or another scheme gave a
+// foreign name.
+func IsGoImported(pkg *ir.Package, fn *ir.Func) bool {
+	if fn == nil || fn.Foreign.Name == "" || fn.Foreign.Scheme != "" || fn.Foreign.Marked {
+		return false
+	}
+	for _, imp := range GoImports(pkg) {
+		if imp.Native.ImportPath == fn.Foreign.Path {
+			return true
+		}
+	}
+	return false
+}
+
 // Header returns a generated-file comment for the given platform and comment
 // style.  When source is empty (playground, tests, etc.) it returns "".
 func Header(platform, source, commentStart, commentEnd string) string {

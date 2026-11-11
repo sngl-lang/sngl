@@ -252,7 +252,7 @@ func writeAppBuildGradle(w io.Writer, d scaffoldData) {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")`)
-	if d.HasNav {
+	if d.HasSerialization {
 		io.WriteString(w, `
     id("org.jetbrains.kotlin.plugin.serialization")`)
 	}
@@ -314,8 +314,11 @@ dependencies {
     implementation("androidx.activity:activity-compose:%s")`, d.ComposeBOM, d.ActivityCompose)
 	if d.HasNav {
 		fmt.Fprintf(w, `
-    implementation("androidx.navigation:navigation-compose:%s")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:%s")`, d.Navigation, d.Serialization)
+    implementation("androidx.navigation:navigation-compose:%s")`, d.Navigation)
+	}
+	if d.HasSerialization {
+		fmt.Fprintf(w, `
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:%s")`, d.Serialization)
 	}
 	io.WriteString(w, `
     debugImplementation("androidx.compose.ui:ui-tooling")`)
@@ -349,7 +352,7 @@ func writeRootBuildGradle(w io.Writer, d scaffoldData) {
     id("com.android.application") version "%s" apply false
     id("org.jetbrains.kotlin.android") version "%s" apply false
     id("org.jetbrains.kotlin.plugin.compose") version "%s" apply false`, d.AGPVersion, d.KotlinVersion, d.ComposePluginV)
-	if d.HasNav {
+	if d.HasSerialization {
 		fmt.Fprintf(w, `
     id("org.jetbrains.kotlin.plugin.serialization") version "%s" apply false`, d.KotlinVersion)
 	}

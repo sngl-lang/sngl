@@ -39,6 +39,7 @@ import (
 
 	"duckfam.us/sngl/codegen"
 	"duckfam.us/sngl/internal/androidtc"
+	"duckfam.us/sngl/internal/golib"
 	"duckfam.us/sngl/internal/gradle"
 	"duckfam.us/sngl/internal/headless"
 	"duckfam.us/sngl/internal/jdk"
@@ -435,6 +436,9 @@ func gradleTest(ctx context.Context, dir string) (string, error) {
 	}
 	if _, err := os.Stat(dir + "/gradlew"); err != nil {
 		return "", &SkipError{Reason: "no gradle wrapper in scaffold"}
+	}
+	if err := golib.Bind(dir, jdk.Env(home)); err != nil {
+		return "", err
 	}
 	unlock := gradle.Lock()
 	defer unlock()

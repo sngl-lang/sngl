@@ -487,8 +487,10 @@ An `effect` keyed on `todos` reports every write to it: `@update` runs after
 the handler that wrote it -- the push, a checkbox toggling an item, a
 replacement -- and is handed the list as it now is. So `store.Load` and
 `store.Save` are ordinary calls at the two ends of its life. A `go:` import
-compiles only for a Go target; on another target, use a persistence package for
-that platform.
+compiles for a Go target and for android, which binds the package with
+gomobile (it needs `gomobile` on your `PATH` and the Android NDK) and passes
+its values across as JSON: strings, numbers, bools, and lists and structs of
+them. On html, use a persistence package for that platform.
 
 ## Embed generated code in a host app
 

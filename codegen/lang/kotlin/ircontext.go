@@ -351,6 +351,11 @@ func (kc *KtIRContext) StructLit(n *ir.StructLit, fieldStrs []string) string {
 	name := "Any"
 	if n.Def != nil {
 		name = exportName(n.Def.Name)
+		// An unmarked foreign struct is constructed by the name its type is
+		// spelled with (IRTypeToKt): `store.Todo(...)` for a go: import.
+		if n.Def.Foreign.Name != "" && !n.Def.Foreign.Marked {
+			name = n.Def.Foreign.Name
+		}
 	}
 	parts := make([]string, 0, len(n.Fields))
 	for i, f := range n.Fields {
@@ -1036,6 +1041,12 @@ func takesArgs(sym ir.Symbol) bool {
 // take the first -- inside a `DrawScope` the receiver is the scope and the
 // call names none.
 func (kc *KtIRContext) nativeCall(n *ir.Call) (string, bool) {
+	// A function a `go:` import declares is a member of the object android's
+	// bridge names for its Go package, so it is spelled as Go spells it:
+	// `store.Load()`. The bare name was a call to nothing.
+	if codegen.IsGoImported(kc.Ctx.Pkg, n.Func) {
+		return n.Func.Foreign.Name + "(" + strings.Join(kc.evalCallArgs(n.Args), ", ") + ")", true
+	}
 	if n.Func == nil || n.Func.Foreign.Name == "" || n.Func.Foreign.Scheme != "kotlin" {
 		return "", false
 	}

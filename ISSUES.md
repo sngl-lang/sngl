@@ -75,11 +75,14 @@ reports.
    The message also leaks `__renderSlot0` and names the window `""` though it
    has a title.
 
-5. **Kotlin miscompiles a `go:` import instead of refusing it.**
-   `--lang kotlin --platform android` on the persistence program exits 0 and
-   emits `remember { Load().toMutableStateList() }` with no import and no
-   `Save`. `--lang go --platform android` emits the same plus an empty
-   `golib`. The html/none target refuses the same program with a clear error.
+5. ~~**Kotlin miscompiles a `go:` import instead of refusing it.**~~ *Fixed:*
+   android reaches a `go:` import through golib.aar, a JSON wrapper per Go
+   function and a Kotlin object per Go package
+   (`testdata/android_go_import_bridge.txtar`); what the bridge cannot carry
+   is refused at the call (`cmd/sngl/testdata/android_go_import_refused.txt`).
+   design/import-schemes.md, "`go:` on android". Still open: under
+   `--lang go`, an effect's update function is moved into golib, where it
+   reads the Model it does not have (`m.__effect0_key`).
 
 6. ~~**Bare `sngl generate` loses a build.**~~ *Fixed:* each platform takes an
    `out` directory under `-o`, and two targets that would write the same file

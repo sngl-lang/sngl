@@ -16,6 +16,7 @@ import (
 
 	"duckfam.us/sngl/codegen"
 	"duckfam.us/sngl/codegen/testharness"
+	"duckfam.us/sngl/internal/golib"
 	"duckfam.us/sngl/internal/gradle"
 	"duckfam.us/sngl/internal/jdk"
 	"duckfam.us/sngl/ir"
@@ -68,6 +69,10 @@ func (g *Generator) launchRobolectric(ctx context.Context, dir string, _ codegen
 
 	if _, err := os.Stat(filepath.Join(dir, "gradlew")); err != nil {
 		return nil, nil, &codegen.SkipError{Reason: "gradle wrapper not in emitted scaffold (expected gradlew)"}
+	}
+
+	if err := golib.Bind(dir, jdk.Env(jdkHome)); err != nil {
+		return nil, nil, err
 	}
 
 	listener, err := net.Listen("tcp", "127.0.0.1:0")

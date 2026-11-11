@@ -126,6 +126,11 @@ func (c *compilation) BuildRenderModel(req *codegen.Request, analysis *codegen.C
 	if nav, _ := collectAndroidNav(c.ctx); nav != nil && len(nav.stacks) > 0 {
 		c.cfg.Nav = true
 	}
+	bridge, err := collectGoBridge(req.Pkg)
+	if err != nil {
+		return nil, err
+	}
+	c.cfg.bridge = bridge
 	var stmts []ir.Stmt
 	if main := c.ctx.RootDecl(); main != nil {
 		stmts = main.Stmts
@@ -174,6 +179,11 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 	}
 	if err != nil {
 		return err
+	}
+	if cfg.bridge != nil {
+		if err := c.writeGoLib(req, sink); err != nil {
+			return err
+		}
 	}
 
 	ktOpts := codegen.FileOptions{Source: req.Source, Platform: "android", Maps: req.Maps}

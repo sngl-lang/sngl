@@ -432,3 +432,35 @@ func TidyModule(ctx context.Context, dir string) (string, error) {
 	err = cmd.Run()
 	return out.String(), err
 }
+
+// HostModulePath is the module path of the host go.mod (see DetectHostGoMod
+// for which one that is), or "" when there is none. A `go:` import in the
+// program resolves against it, so a module of generated code that calls the
+// imported package requires it.
+func HostModulePath() string {
+	mf := hostModFile()
+	if mf == nil || mf.Module == nil {
+		return ""
+	}
+	return mf.Module.Mod.Path
+}
+
+// HostGoModReplaces is the replace directives a module outside the host's
+// tree needs to build against the host: the host module itself at its
+// directory, then each replace the host makes, filesystem targets made
+// absolute. Nil without a host go.mod.
+func HostGoModReplaces() []string {
+	mf := hostModFile()
+	if mf == nil || mf.Module == nil || mf.Syntax == nil {
+		return nil
+	}
+	root := filepath.Dir(mf.Syntax.Name)
+	if abs, err := filepath.Abs(root); err == nil {
+		root = abs
+	}
+	var lines []string
+	if mf.Module.Mod.Path != snglModulePath {
+		lines = append(lines, "replace "+mf.Module.Mod.Path+" => "+root)
+	}
+	return append(lines, hostReplaceLines(mf, root)...)
+}

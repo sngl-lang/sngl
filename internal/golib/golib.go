@@ -1,0 +1,88 @@
+// Package golib turns the golib module an android build generates -- the
+// program's own functions under --lang go, the bridge to its `go:` imports
+// (codegen/platform/android/gobridge.go) -- into the golib.aar its app module
+// depends on. Every path that runs Gradle on a generated project calls Bind
+// first: `sngl build` and `run`, a golden's verification, a test agent.
+package golib
+
+import (
+	"fmt"
+	"log/slog"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+
+	"duckfam.us/sngl/codegen"
+)
+
+// Bind runs gomobile bind on dir/golib, when the project has one, writing
+// dir/app/golib.aar, which is where app/build.gradle.kts's
+// `files("golib.aar")` resolves. env is the environment gomobile runs in --
+// a JDK Gradle accepts, the Android SDK and NDK.
+func Bind(dir string, env []string) error {
+	src := filepath.Join(dir, "golib")
+	if info, err := os.Stat(src); err != nil || !info.IsDir() {
+		return nil
+	}
+	gomobile, err := exec.LookPath("gomobile")
+	if err != nil {
+		return fmt.Errorf("gomobile not found in PATH (install with: go install golang.org/x/mobile/cmd/gomobile@latest)")
+	}
+	if err := prepare(src, env); err != nil {
+		return err
+	}
+	aar := filepath.Join(dir, "app", "golib.aar")
+	slog.Info("exec", "cmd", "gomobile bind", "dir", src)
+	// Android 15 devices with 16 KB pages refuse, or warn about, a library
+	// whose LOAD segments are aligned to 4 KB, the linker's default.
+	bind := exec.Command(gomobile, "bind", "-target", "android", "-androidapi", androidAPI,
+		"-ldflags=-extldflags=-Wl,-z,max-page-size=16384", "-o", aar, ".")
+	bind.Dir = src
+	bind.Env = env
+	if out, err := bind.CombinedOutput(); err != nil {
+		return fmt.Errorf("gomobile bind: %w\n%s", err, out)
+	}
+	return nil
+}
+
+// androidAPI is the API level golib is built for: the lowest Compose runs on,
+// and so the lowest minSdk an app sngl generates can have. gomobile's own
+// default, 16, is below what a current NDK supports.
+const androidAPI = "21"
+
+// prepare makes golib a module gomobile can bind. Its generated go.mod
+// requires the program's module at no version, since a generated file cannot
+// know where the program is; the build can, as every other temporary module
+// sngl builds does (codegen.HostGoModReplaces), so the replace is added here.
+// gomobile binds through golang.org/x/mobile, which the module has to
+// require too, and tidy writes the go.sum the build checks against.
+func prepare(dir string, env []string) error {
+	modPath := filepath.Join(dir, "go.mod")
+	mod, err := os.ReadFile(modPath)
+	if err != nil {
+		return err
+	}
+	if !strings.Contains(string(mod), "\nreplace ") {
+		if lines := codegen.HostGoModReplaces(); len(lines) > 0 {
+			mod = append(mod, "\n"+strings.Join(lines, "\n")+"\n"...)
+			if err := os.WriteFile(modPath, mod, 0o644); err != nil {
+				return err
+			}
+		}
+	}
+	// gomobile finds x/mobile through the module's tool directive, which
+	// tidy keeps where a plain requirement nothing imports would be dropped.
+	for _, args := range [][]string{
+		{"get", "-tool", "golang.org/x/mobile/cmd/gobind"},
+		{"mod", "tidy"},
+	} {
+		cmd := exec.Command("go", args...)
+		cmd.Dir = dir
+		cmd.Env = env
+		if out, err := cmd.CombinedOutput(); err != nil {
+			return fmt.Errorf("golib: go %s: %w\n%s", strings.Join(args, " "), err, out)
+		}
+	}
+	return nil
+}
