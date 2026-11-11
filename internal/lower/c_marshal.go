@@ -2,6 +2,7 @@ package lower
 
 import (
 	"fmt"
+	"slices"
 
 	"duckfam.us/sngl/ir"
 )
@@ -112,7 +113,7 @@ func (m *cMarshal) walkFunc(fn *ir.Func) error {
 }
 
 func (m *cMarshal) walk(root any) error {
-	return ir.Walk(root, func(n ir.Node) error {
+	err := ir.Walk(root, func(n ir.Node) error {
 		call, ok := n.(*ir.Call)
 		if !ok || call.Func == nil {
 			return nil
@@ -123,18 +124,41 @@ func (m *cMarshal) walk(root any) error {
 		}
 		return m.call(call)
 	})
+	if err != nil {
+		return err
+	}
+	return ir.Rewrite(root, rewriteCasts)
+}
+
+// rewriteCasts makes each call of a `#[cnative(…, cast)]` function the
+// ir.CConvert it declares. Its argument was converted as any C call's is, so
+// a number reaches a typedef'd enum as a C `int` first, which cgo needs.
+func rewriteCasts(n ir.Node) (ir.Node, error) {
+	if c, ok := n.(*ir.Call); ok && c.Func.IsCCast() && len(c.Args) == 1 {
+		return ir.NewCConvert(c.Func, c.Args[0].Value), nil
+	}
+	return n, nil
 }
 
 // marshalSpliced converts the C calls of an expression a pass splices after
-// passCMarshal ran.
-func marshalSpliced(e ir.Expr) error {
+// passCMarshal ran, and is e with its casts made conversions.
+func marshalSpliced(e ir.Expr) (ir.Expr, error) {
 	m := &cMarshal{done: map[*ir.Call]bool{}, walked: map[*ir.Func]bool{}, indexed: map[*ir.Package]bool{}}
-	return ir.Walk(e, func(n ir.Node) error {
+	err := ir.Walk(e, func(n ir.Node) error {
 		if c, ok := n.(*ir.Call); ok && c.Func != nil {
 			return m.call(c)
 		}
 		return nil
 	})
+	if err != nil {
+		return nil, err
+	}
+	out, err := rewriteCasts(e)
+	if err != nil {
+		return nil, err
+	}
+	e = out.(ir.Expr)
+	return e, ir.Rewrite(e, rewriteCasts)
 }
 
 // call converts each argument of c, when c calls a C function other than a
@@ -146,11 +170,35 @@ func (m *cMarshal) call(c *ir.Call) error {
 		return nil
 	}
 	m.done[c] = true
+	insertCContext(c)
 	off := len(c.Args) - len(fn.Params)
 	if off < 0 {
 		return nil
 	}
 	for i, p := range fn.Params {
+		if arg := &c.Args[off+i]; p.CompilerPassed() || p.Type != nil && p.Type.Kind == ir.TypeFunc {
+			if _, done := arg.Value.(*ir.CConvert); !done {
+				arg.Value = callbackArg(p, arg.Value)
+			}
+			continue
+		}
+		if sd := ir.CStructOf(p.Type); sd != nil {
+			if arg := &c.Args[off+i]; !isCConvert(arg.Value) {
+				arg.Value = &ir.CConvert{Kind: ir.CConvertStruct, To: sd.Foreign.C, Operand: arg.Value, Type: p.Type}
+			}
+			continue
+		}
+		// What a `ref` C fills crosses as the C temp the translator hands
+		// the address of (codegen.CInterop.CCall).
+		if p.Type != nil && p.Type.Kind == ir.TypeRef {
+			continue
+		}
+		if p.CAlias != nil && p.CAlias.C != nil {
+			if err := m.aliasArg(fn, p, &c.Args[off+i]); err != nil {
+				return err
+			}
+			continue
+		}
 		kind := marshalKind(p.Type)
 		if kind == ir.BuiltinNone {
 			s, err := optionString(fn, p.Type, c.Args[off+i].Value)
@@ -177,6 +225,84 @@ func (m *cMarshal) call(c *ir.Call) error {
 		}
 		arg.Value = convertArg(conv, arg.Value)
 	}
+	return nil
+}
+
+func isCConvert(e ir.Expr) bool {
+	_, ok := e.(*ir.CConvert)
+	return ok
+}
+
+// insertCContext writes into c the arguments for its callee's #[c.context]
+// and #[c.release] parameters, which no caller passes and CallDefaults
+// leaves to a native: the placeholder each defaults to, which callbackArg
+// makes what the translator writes.
+func insertCContext(c *ir.Call) {
+	params := c.Func.Params
+	passed := 0
+	for _, p := range params {
+		if p.CompilerPassed() && c.ArgFor(p.Name) == nil {
+			passed++
+		}
+	}
+	if passed == 0 {
+		return
+	}
+	// Aligned from the end, as call aligns: a receiver-first native's
+	// receiver is an argument no parameter declares.
+	at := len(c.Args) - (len(params) - passed)
+	if at < 0 {
+		return
+	}
+	for _, p := range params {
+		if p.CompilerPassed() && c.ArgFor(p.Name) == nil {
+			c.Args = slices.Insert(c.Args, at, ir.CallArg{Name: p.Name, Value: ir.CloneExprSharingDecls(p.Default)})
+		}
+		at++
+	}
+}
+
+// callbackArg is v, the argument for p, as it crosses to C: a closure as the
+// callback a C function pointer calls, a context as the `void *` the
+// translator writes from it, and a release as its function letting it go.
+func callbackArg(p *ir.Param, v ir.Expr) ir.Expr {
+	switch {
+	case p.CContext:
+		return &ir.CConvert{Kind: ir.CConvertContext, To: ir.CTypeOf(p.Type), Operand: v, Type: p.Type}
+	case p.CRelease:
+		return &ir.CConvert{Kind: ir.CConvertRelease, To: ir.CTypeOf(p.Type), Operand: v, Type: p.Type}
+	}
+	return &ir.CConvert{Kind: ir.CConvertCallback, Operand: v, Type: p.Type}
+}
+
+// aliasArg converts arg for p, a parameter written with a `#[cnative]`
+// alias, to the C typedef the alias spells: a number cast to it, a bool made
+// 0 or 1 first, and a string encoded as UTF-16. A `null` for an option of
+// one is the NULL it already is.
+func (m *cMarshal) aliasArg(fn *ir.Func, p *ir.Param, arg *ir.CallArg) error {
+	if _, done := arg.Value.(*ir.CConvert); done {
+		return nil
+	}
+	a := p.CAlias
+	v := arg.Value
+	switch a.Type.Kind {
+	case ir.TypeString:
+		if p.Type.Kind == ir.TypeOption {
+			s, err := optionString(fn, p.Type, v)
+			if err != nil || s == nil {
+				return err
+			}
+			v = s
+		}
+	case ir.TypeBool:
+		m.index(fn.Pkg)
+		conv := m.conv[ir.BuiltinCBool]
+		if conv == nil {
+			return fmt.Errorf("C function %q takes a %s, a bool, and no package it or the program imports declares #[builtin(%q)], which sngl:x/c does", fn.Foreign.Name, a.Name, string(ir.BuiltinCBool))
+		}
+		v = convertArg(conv, v)
+	}
+	arg.Value = ir.NewCAliasConvert(a, v)
 	return nil
 }
 
@@ -234,7 +360,7 @@ func isNull(e ir.Expr) bool {
 	return false
 }
 
-// convertArg is arg made through conv: a call of a native conversion, or a
+// convertArg is arg made through conv: the conversion a cast declares, or a
 // bodied one's `=>` expression with arg in place of its parameter, since a
 // library function is emitted only when the program reaches it.
 func convertArg(conv *ir.Func, arg ir.Expr) ir.Expr {
@@ -252,6 +378,9 @@ func convertArg(conv *ir.Func, arg ir.Expr) ir.Expr {
 		})
 		return out
 	}
+	if conv.IsCCast() {
+		return ir.NewCConvert(conv, arg)
+	}
 	return &ir.Call{Type: conv.Return, Func: conv, Args: []ir.CallArg{{Value: arg}}}
 }
 
@@ -263,4 +392,15 @@ func exprBody(fn *ir.Func) ir.Expr {
 		return r.Value
 	}
 	return nil
+}
+
+// CWrappers lowers the bodies of Go functions wrapping C functions (sngl
+// tool cgogen), which call a C function and nothing else: each argument
+// converted as passCMarshal converts it, and a ternary a conversion writes
+// (`c.cbool`) made statements, since Go has none.
+func CWrappers(pkg *ir.Package) error {
+	if err := CMarshal(pkg); err != nil {
+		return err
+	}
+	return lowerTernary(pkg, Features{}, Options{})
 }

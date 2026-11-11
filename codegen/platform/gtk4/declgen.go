@@ -138,10 +138,12 @@ func widgetSource(reg *gir.TypeRegistry, cgo bool) []byte {
 			events[n] = true
 			writeEvent(&b, n, s.Name, info.CType)
 		}
+		var notifies [][2]string
 		for _, prop := range notifyProps[info.CType] {
 			if n, ok := snglName("notify-" + prop); ok && !events[n] {
 				events[n] = true
 				writeEvent(&b, n, "notify::"+prop, info.CType)
+				notifies = append(notifies, [2]string{n, "notify::" + prop})
 			}
 		}
 		// GIR does not say which widgets accept children, and declaring a
@@ -152,6 +154,11 @@ func widgetSource(reg *gir.TypeRegistry, cgo bool) []byte {
 		// an #[intrinsic] component.
 		fmt.Fprintf(&b, "    %s ...component ui.node,\n) ui.node\n", restSlotName)
 		writeCreate(&b, reg, info, casts, cgo)
+		if cgo {
+			for _, nf := range notifies {
+				writeNotifyOn(&b, info.CType, nf[0], nf[1])
+			}
+		}
 		children.write(&b, info)
 		children.writeSets(&b, reg, info, props, casts)
 		// Each action is a method reached through a `#id` on the widget,
@@ -169,16 +176,77 @@ func widgetSource(reg *gir.TypeRegistry, cgo bool) []byte {
 		}
 	}
 	children.writeCasts(&b)
+	writeConnect(&b, cgo)
 	castTypes := make([]string, 0, len(casts))
 	for cType := range casts {
 		castTypes = append(castTypes, cType)
 	}
 	slices.Sort(castTypes)
 	for _, cType := range castTypes {
-		fmt.Fprintf(&b, "\n#[macro.cnative(\"C.%s\")]\nstruct %s {}\n", cType, castType(cType))
-		fmt.Fprintf(&b, "\n#[macro.cnative(\"C.%s\")]\nconst func %s(v %s) %s\n", cType, castFunc(cType), casts[cType], castType(cType))
+		fmt.Fprintf(&b, "\n#[macro.cnative(%q)]\nstruct %s {}\n", cType, castType(cType))
+		fmt.Fprintf(&b, "\n#[macro.cnative(%q, cast)]\nconst func %s(v %s) %s\n", cType, castFunc(cType), casts[cType], castType(cType))
 	}
 	return []byte(b.String())
+}
+
+// writeConnect declares signalConnect, which gtk4.sngl's connect protocol
+// calls with every handler a program writes on a widget.
+//
+// By default it is gtk4rt's Connect, which copies the signal into C and
+// connects through gtk4rt's trampolines itself, so a program connecting a
+// handler has no cgo of its own and wrapped mode's cached build stands. With
+// cgo it is GLib's g_signal_connect_data, the handler crossing as a callback
+// sngl:x/c's #[context] hands back and released by GLib through the
+// #[release] it is handed once the handler is disconnected -- with its
+// widget, at the latest: the program is cgo already. GLib calls a
+// handler with the instance, a property notification's with the GParamSpec
+// after it, and the context last, so each shape is a declaration of its own.
+func writeConnect(b *strings.Builder, cgo bool) {
+	if !cgo {
+		b.WriteString(connectWrapped)
+		return
+	}
+	b.WriteString(connectCgo)
+}
+
+const connectWrapped = `
+// Connects handler to w's signal, as gtk4's connect protocol does.
+#[go.native("duckfam.us/sngl/pkg/go/gtk4rt", "gtk4rt.Connect")]
+func signalConnect(w ui.node, signal string, handler func())
+`
+
+const connectCgo = `
+#[macro.cnative("GConnectFlags")]
+struct _ConnectFlags = int
+
+// GLib's untyped pointer, which cgo spells as a type of its own.
+#[macro.cnative("gpointer")]
+struct _gpointer {}
+
+#[macro.cnative("gpointer", cast)]
+const func _instance(w ui.node) _gpointer
+
+#[macro.cnative("g_signal_connect_data")]
+func _signalConnect(instance _gpointer, signal string, #[c.type("GCallback")] handler func(self c.pointer), #[c.context] data _gpointer, #[c.type("GClosureNotify")] #[c.release] destroy c.pointer, flags _ConnectFlags)
+
+#[macro.cnative("g_signal_connect_data")]
+func _notifyConnect(instance _gpointer, signal string, #[c.type("GCallback")] handler func(self c.pointer, pspec c.pointer), #[c.context] data _gpointer, #[c.type("GClosureNotify")] #[c.release] destroy c.pointer, flags _ConnectFlags)
+
+// Connects handler to w's signal, as gtk4's connect protocol does. A property
+// notification is its event's own protocol (writeNotifyOn).
+func signalConnect(w ui.node, signal string, handler func()) {
+    _signalConnect(_instance(w), signal, func(self c.pointer) {
+        handler()
+    }, 0)
+}
+`
+
+// writeNotifyOn declares, with the cgo option, how cType's event n, GTK's
+// signal, is connected: GLib hands a property notification's handler the
+// GParamSpec before the context, which the one connect does not take.
+func writeNotifyOn(b *strings.Builder, cType, n, signal string) {
+	fmt.Fprintf(b, "\n#[macro.cnative(\"gpointer\", cast)]\nconst func _instance_%s_%s(w %s) _gpointer\n", cType, n, cType)
+	fmt.Fprintf(b, "\n#[gen.protocol(on)]\nfunc _on_%s_%s(w %s, %s func()) {\n    _notifyConnect(_instance_%s_%s(w), %q, func(self c.pointer, pspec c.pointer) {\n        %s()\n    }, 0)\n}\n", cType, n, cType, n, cType, n, signal, n)
 }
 
 // writeEvent declares the event n, which GTK knows as signal: the name the
@@ -238,8 +306,9 @@ func writeCreate(b *strings.Builder, reg *gir.TypeRegistry, info *gir.ClassInfo,
 // calling the C call GIR names through gtk4rt (rtOp), or under cgo as a native
 // taking the C pointers it declares. There the receiver is cast to the class
 // that declares the call, so a subclass reaches its parent's adder, and the
-// child to GtkWidget; each cast is a native of its own,
-// `(*C.GtkBox)(unsafe.Pointer(w))`, since cgo converts no C pointer to another.
+// child to GtkWidget; each cast is a `#[cnative(…, cast)]` of its own, which
+// Go writes `(*C.GtkBox)(unsafe.Pointer(w))`, since cgo converts no C pointer
+// to another.
 type childOps struct {
 	cgo     bool
 	natives map[string]bool
@@ -269,7 +338,7 @@ func (o *childOps) classPtr(b *strings.Builder, cType string) {
 		return
 	}
 	o.classPtrs[cType] = true
-	fmt.Fprintf(b, "\n#[macro.cnative(\"unsafe.Pointer\")]\nconst func _ptr_%s(w %s) c.pointer\n", cType, cType)
+	fmt.Fprintf(b, "\n#[macro.cnative(\"void *\", cast)]\nconst func _ptr_%s(w %s) c.pointer\n", cType, cType)
 }
 
 func (o *childOps) op(b *strings.Builder, info *gir.ClassInfo, op string, call gir.ChildAdder) {
@@ -312,10 +381,10 @@ func (o *childOps) writeCasts(b *strings.Builder) {
 	if len(o.ptrs) == 0 {
 		return
 	}
-	b.WriteString("\n#[macro.cnative(\"unsafe.Pointer\")]\nconst func _widget(w ui.node) c.pointer\n")
+	b.WriteString("\n#[macro.cnative(\"void *\", cast)]\nconst func _widget(w ui.node) c.pointer\n")
 	for _, cType := range slices.Sorted(maps.Keys(o.ptrs)) {
-		fmt.Fprintf(b, "\n#[macro.cnative(\"*C.%s\")]\nstruct %s {}\n", cType, ptrType(cType))
-		fmt.Fprintf(b, "\n#[macro.cnative(\"(*C.%s)\")]\nconst func %s(p c.pointer) %s\n", cType, ptrFunc(cType), ptrType(cType))
+		fmt.Fprintf(b, "\n#[macro.cnative(\"%s *\")]\nstruct %s {}\n", cType, ptrType(cType))
+		fmt.Fprintf(b, "\n#[macro.cnative(\"%s *\", cast)]\nconst func %s(p c.pointer) %s\n", cType, ptrFunc(cType), ptrType(cType))
 	}
 }
 

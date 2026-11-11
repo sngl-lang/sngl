@@ -1,0 +1,291 @@
+//go:build !js
+
+package win32_test
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"flag"
+	"image"
+	"image/png"
+	"os"
+	"path/filepath"
+	"slices"
+	"testing"
+
+	"duckfam.us/sngl/codegen"
+	_ "duckfam.us/sngl/codegen/lang"
+	_ "duckfam.us/sngl/codegen/platform"
+	"duckfam.us/sngl/internal/build"
+	"duckfam.us/sngl/internal/checker"
+	"duckfam.us/sngl/internal/parser"
+	"duckfam.us/sngl/ir"
+)
+
+var (
+	update = flag.Bool("update", false, "rerun a snapshot whose program moved, and rewrite its testdata/snapshot_runs record")
+	verify = flag.Bool("verify", false, "rerun every snapshot, whatever its testdata/snapshot_runs record says")
+)
+
+// TestSnapshot is `sngl snapshot` on win32: the program built for it draws
+// its window at the size asked for, which the PNG has, with the controls
+// drawn in it.
+func TestSnapshot(t *testing.T) {
+	const src = `import ui "sngl:ui"
+
+output {
+    c {
+        win32
+    }
+}
+
+ui.window(title="Snapshot") {
+    ui.vbox {
+        ui.text(value="Hello from win32")
+        ui.button(text="Press")
+        ui.checkbox(label="Check me")
+    }
+}
+`
+	img := snapshot(t, src, 300, 120)
+	if img == nil {
+		return
+	}
+	// The window's background, and the text and the controls drawn on it.
+	colors := map[uint32]bool{}
+	b := img.Bounds()
+	for y := range b.Dy() {
+		for x := range b.Dx() {
+			r, g, b, _ := img.At(x, y).RGBA()
+			colors[r>>8<<16|g>>8<<8|b>>8] = true
+		}
+	}
+	if len(colors) < 3 {
+		t.Fatalf("the snapshot holds %d colors: nothing was drawn on the window", len(colors))
+	}
+}
+
+// TestSnapshotCanvas is a canvas GDI+ paints, stretched over the window: a
+// path stroked around an arcTo's corner and on down past it, and a disc.
+// Wine's GdipAddPathArc ended an arc with a segment of no length, after
+// which its stroke dropped the rest of the figure, so the line down the
+// right was not drawn; the runtime writes an arc as cubic segments.
+func TestSnapshotCanvas(t *testing.T) {
+	const src = `import ui "sngl:ui"
+import draw "sngl:ui/draw"
+
+output {
+    c {
+        win32
+    }
+}
+
+ui.window(title="Canvas") {
+    draw.canvas(width=300px, height=120px, scalingMode=draw.ScalingMode.stretch) {
+        draw.path(style=draw.Style{stroke=#000000, strokeWidth=4.0}) {
+            draw.moveTo(x=20.0, y=110.0)
+            draw.lineTo(x=20.0, y=10.0)
+            draw.arcTo(cx=250.0, cy=10.0, x=250.0, y=110.0, r=30.0)
+            draw.lineTo(x=250.0, y=110.0)
+        }
+        draw.circle(cx=150.0, cy=60.0, r=20.0, style=draw.Style{fill=#ff0000})
+    }
+}
+`
+	img := snapshot(t, src, 300, 120)
+	if img == nil {
+		return
+	}
+	// Whether some pixel within 10 of x, y is c, give or take.
+	near := func(x, y int, want func(r, g, b uint32) bool) bool {
+		for dy := -10; dy <= 10; dy++ {
+			for dx := -10; dx <= 10; dx++ {
+				r, g, b, _ := img.At(x+dx, y+dy).RGBA()
+				if want(r>>8, g>>8, b>>8) {
+					return true
+				}
+			}
+		}
+		return false
+	}
+	dark := func(r, g, b uint32) bool { return r < 80 && g < 80 && b < 80 }
+	red := func(r, g, b uint32) bool { return r > 200 && g < 60 && b < 60 }
+	for _, at := range []struct {
+		what string
+		x, y int
+		want func(r, g, b uint32) bool
+	}{
+		{"the line up the left", 20, 60, dark},
+		{"the corner's arc", 241, 19, dark},
+		{"the line down the right, after the arc", 250, 90, dark},
+		{"the disc", 150, 60, red},
+	} {
+		if !near(at.x, at.y, at.want) {
+			t.Errorf("%s is not drawn near %d, %d", at.what, at.x, at.y)
+		}
+	}
+}
+
+// TestSnapshotMarkup is a flow of rich text, which the runtime wraps and
+// draws itself: a paragraph too long for its width wraps onto lines of its
+// own, a keyword token is drawn in the light palette's red and a link in the
+// system's link color.
+func TestSnapshotMarkup(t *testing.T) {
+	const src = `import ui "sngl:ui"
+import markup "sngl:ui/markup"
+
+output {
+    c {
+        win32
+    }
+}
+
+ui.window(title="Markup") {
+    markup.paragraph {
+        markup.token(kind=markup.Token.keyword) {
+            markup.text("func")
+        }
+        markup.text(" leads a paragraph long enough that it cannot fit on one line of the window, so it wraps onto several, and then a ")
+        markup.link(href="https://example.com") {
+            markup.text("link")
+        }
+    }
+}
+`
+	img := snapshot(t, src, 300, 120)
+	if img == nil {
+		return
+	}
+	b := img.Bounds()
+	// The bands of rows text is drawn in, each a line.
+	lines, inLine := 0, false
+	keyword, link := false, false
+	for y := range b.Dy() {
+		inked := false
+		for x := range b.Dx() {
+			r, g, bl, _ := img.At(x, y).RGBA()
+			r, g, bl = r>>8, g>>8, bl>>8
+			if r < 120 && g < 120 && bl < 120 {
+				inked = true
+			}
+			if r > 180 && g < 80 && bl < 80 {
+				keyword = true
+			}
+			if bl > 150 && r < 100 && bl > g+40 {
+				link = true
+			}
+		}
+		if inked && !inLine {
+			lines++
+		}
+		inLine = inked
+	}
+	if lines < 3 {
+		t.Errorf("the paragraph is drawn on %d lines, not wrapped onto three or more", lines)
+	}
+	if !keyword {
+		t.Error("the keyword is not drawn in the palette's red")
+	}
+	if !link {
+		t.Error("the link is not drawn in the system's link color")
+	}
+}
+
+// snapshot is src's window as `sngl snapshot` draws it, width by height,
+// under Wine; nil where its record says the program has not changed since it
+// last ran. A run is recorded in testdata/snapshot_runs, by the test's name:
+// a digest of the program generated for it, the size and this package's Go,
+// which reads and encodes what the program writes.
+func snapshot(t *testing.T, src string, width, height int) image.Image {
+	t.Helper()
+	doc, err := parser.Parse("app.sngl", []byte(src))
+	if err != nil {
+		t.Fatal(err)
+	}
+	pkg, diags := checker.Check(doc, &checker.Config{IsMain: true, Platforms: codegen.CollectPlatforms(), Languages: codegen.CollectLangs(), Targets: []ir.StaticTarget{{Platform: "win32", Language: "c"}}})
+	for _, d := range diags {
+		if d.Severity == ir.Error {
+			t.Fatalf("check: %s", d.Msg)
+		}
+	}
+	results, err := build.Emit(pkg, build.Options{Name: "app.sngl", Dir: t.TempDir(), Lang: "c", Platform: "win32"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	res := results[0]
+	g := codegen.LookupPlatform("win32")
+	lang := codegen.LookupLang("c")
+	// What Snapshot generates and builds.
+	sink := codegen.NewMemSink()
+	if err := g.Generate(&codegen.Request{Pkg: res.Pkg, Lang: lang, Options: codegen.OptionsFromMap(map[string]any{"snapshot": true})}, sink); err != nil {
+		t.Fatal(err)
+	}
+	files := sink.Files()
+	if !bytes.Contains(files["main.c"], []byte("sngl_win32_snapshot(argv[1]")) {
+		t.Fatal("main.c was not built for a snapshot: its entry draws nothing")
+	}
+	record := filepath.Join("testdata", "snapshot_runs", t.Name())
+	want := snapshotDigest(t, files, width, height) + "\n"
+	have, _ := os.ReadFile(record)
+	switch {
+	case string(have) == want && !*verify:
+		return nil
+	case !*update && !*verify && have == nil:
+		t.Fatalf("%s: no record of this snapshot; rerun with -update on a host with Wine and MinGW", record)
+	case !*update && !*verify:
+		t.Fatalf("%s: the program changed since its snapshot ran; rerun with -update -- `go tool verify -update` rerecords every package's", record)
+	}
+	out, err := g.(codegen.Snapshotter).Snapshot(res.Pkg, lang, width, height)
+	if err != nil {
+		t.Fatal(err)
+	}
+	img, err := png.Decode(bytes.NewReader(out))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b := img.Bounds(); b.Dx() != width || b.Dy() != height {
+		t.Fatalf("the snapshot is %d by %d, not the %d by %d asked for", b.Dx(), b.Dy(), width, height)
+	}
+	if *update && !t.Failed() {
+		t.Cleanup(func() {
+			if t.Failed() {
+				return
+			}
+			if err := os.MkdirAll(filepath.Dir(record), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(record, []byte(want), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+	return img
+}
+
+func snapshotDigest(t *testing.T, files map[string][]byte, width, height int) string {
+	t.Helper()
+	h := sha256.New()
+	field := func(b []byte) {
+		h.Write([]byte{byte(len(b) >> 24), byte(len(b) >> 16), byte(len(b) >> 8), byte(len(b))})
+		h.Write(b)
+	}
+	names := make([]string, 0, len(files))
+	for name := range files {
+		names = append(names, name)
+	}
+	slices.Sort(names)
+	for _, name := range names {
+		field([]byte(name))
+		field(files[name])
+	}
+	field([]byte{byte(width >> 8), byte(width), byte(height >> 8), byte(height)})
+	for _, name := range []string{"snapshot.go", "launcher.go"} {
+		b, err := os.ReadFile(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		field(b)
+	}
+	return hex.EncodeToString(h.Sum(nil))
+}

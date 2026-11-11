@@ -54,7 +54,7 @@ and takes no splice and no refusal (`isNoWidget`).
 
 `connect` is the platform's rather than a component's: a function of the
 node, the name the host knows the event by and the handler, declared once
-beside the build-target node (`bindConnect`,
+beside the build-target node (`bindPlatformOp`,
 `testdata/error_gen_protocol_connect.sngl`), since a platform connects a
 handler to every widget it makes the same way. `FeaturesFrom` reads it off
 the platform's node, and `passDeclarative` splices it into each
@@ -102,6 +102,134 @@ GIR class is behind, and what its translator still calls GTK for is where a
 node lives -- the application's attach, a render slot's box, the window icon
 -- and the canvas, which #294 takes (`design/architecture.md`).
 
+`insertBefore` is a component's, beside its `append`: the parent, the child
+and the node to go ahead of. `handle`, `attach` and `detach` are the
+platform's, as `connect` is: the type every node is held as, and how a node at
+the program's root -- a window -- is shown and taken away
+(`bindPlatformOp`). They are what a platform asking for **placement**
+(`#[gen.wants(placement)]`) declares, and with them the platform writes no
+placement code in Go. `passPlacement` (`internal/lower/placement.go`) runs
+once the tree is flat and every write explicit, and turns each node op into
+the protocol call `passDeclarative` spliced into it: a create is its call, an
+append, remove or insert its parent's, a handler's attach the connect or
+`on`, and an op on the application the platform's attach or detach. An
+insert whose reference is an `option` -- a render slot's cursor -- appends
+where it is null. A handler nobody wrote, which lowering attaches in place of
+an event the program left alone, is dropped rather than connected. Every node
+is then retyped as the `handle`'s return type, through lists and options too,
+and the package body's node locals, which handlers reach, become package vars.
+What is left is plain functions, structs and calls, which a language writes
+whole (`clang.WriteProgram`), so a platform on placement needs no translator:
+win32's generator writes only the program's entry
+(`testdata/win32_c_counter.txtar`, which fails with the pass turned off).
+
+**A canvas is placed through its protocol where its component declares a
+`#[gen.protocol(redraw)]`**, a function of the widget asking it to paint again,
+which the checker allows only on a component whose rest slot takes shapes
+(`TestGenProtocolPlacement`). win32's `Canvas` is one, which its
+`draw.canvas` override renders. `passCanvasPaint` (`internal/lower/canvas_paint.go`)
+runs right after `passShapeDraw` and hands the drawing -- the statements that
+pass put in place of the shapes -- to the canvas's event whose one parameter is
+typed as the context those statements paint through, as a handler marked
+`Lowered.Paints`. It runs before anything flattens a canvas, so a render slot's
+canvas (`passReactivity`) and a record's (`passInstanceBodies`) are flattened
+with the handler, which is lifted and connected through the component's `on`
+as any handler is. A canvas written with no id is given `__drawingN`, its own
+numbering, since the passes between that number nodes `__nN` count from none of
+theirs; a shared `__nN` named the window and the canvas both, and the canvas
+replaced the window it was to go in. `passCanvasReactivity` reads what the
+paint handler reads, and finds such a canvas flattened into a render slot's
+function too, which no other target's redraw can reach from outside the slot
+(html named a local of the slot's render). `passCanvasRedraw` then makes each
+redraw the protocol's call of the node, a read by name that placement holds as
+it holds any (`hoistShared`, which walks `closureFuncs` for a handler's
+closure as `hoistNodes` does, and `holdRead`, which still nulls such a node as
+its branch goes). `testdata/win32_c_canvas.txtar` holds it, and
+`TestSnapshotCanvas` (`codegen/platform/win32`) what GDI+ paints.
+
+**A component built at run time is placed as a record**
+(`internal/lower/placerecords.go`): a row a keyed `for` keeps, a slot body
+lifted into a component of its own. The record is a struct holding the
+component's vars, the nodes its body makes and `__root`, the node it renders
+as, and it is a box (`StructDef.RefBox`), a reference every holder shares,
+which C holds through a pointer. Its constructor is the body building into
+it, each of its functions -- a setter, a slot's render, its teardown --
+becomes the package's taking it first, and inside each a read of a var or a
+node is a read through it. A var whose initializer reads nothing of the
+record starts in the record's literal, which would otherwise make a box
+field a box of its own only to replace it. `CreateComponent` is the
+constructor's call, `ComponentRoot` the read of `__root`, `UpdateComponent`
+the prop's setter and `DestroyComponent` the teardown; the root leaves the
+tree by the parent's remove, which the render destroying the instance makes
+too. A closure the record makes captured what it reads, as it captured the
+var; one reading the record itself -- calling one of its functions, an
+input's effect settling, or reading a node it holds -- captures the record
+too, as `__self`, and so does each closure holding such a one, which hands
+it on. Whether a function is handed the record already, a method whose
+receiver it is, is asked before any is given its `__self`, or a call of one
+given it first would be taken for a method's
+(`testdata/win32_c_loop.txtar`, `cmd/sngl/testdata/c_win32_loops_runs.txt`).
+A platform granting `instanceState` makes one of every component with state
+of its own built at run time, a library override's included, where without
+it the inliner splices one.
+
+**A component rendering more than one node, or a slot, at its top renders
+into the platform's `contents`** (`intoContents`), a container the
+platform's `#[gen.protocol(contents)]` makes, as gtk4's C record makes one
+with `sngl_contents_new`: made first, so the slot renders into it, and each
+top node put into it ahead of the next statement rendering into the root, so
+they stand in the order written. A slot whose parent is typed only as a node
+is one such, and is placed through the container's append and insertBefore
+(`rootContainerOp`). The component a test takes is shown the same way
+(`placeRoot`): its one node attached to the application, or the container
+holding several. A node one function makes and another reads -- an effect's
+mount reading the input its render slot made -- is held in a package var
+beside the function's local (`hoistShared`), which the function and what it
+closes over still read, so each copy of a loop's handler reads its own. A node the package body or a record's body makes under a boundary is
+hoisted or made a field as one made outside it (`bodyLocals`): a boundary is
+where a raise is caught, which C writes as a block, so the node was that
+block's local, and a handler writing it named nothing the C declared
+(`cmd/sngl/testdata/render_raise_reaches_its_boundary_runs.txt`).
+
+**A test of a placed program reaches its instance as the program's own
+state** (`internal/lower/placetests.go`). A build rooted at the component a
+test takes renders it as the package body would: the root's vars, functions
+and body become the package's (`liftRoot`), so the language writes the one
+program it writes for any build. A test's `c.n` is then the package var, its
+`.value` where NoRef boxed it, and `c.save` the node's var. A node a function
+other than the package body makes -- a render slot's, made and taken away as
+the slot renders -- is held in a package var of its option that the
+function's every render starts by setting null (`holdRead`), so `c.big == null` once a branch took it away. The package body's own branches are held
+the same way, and a node a record holds is held as the record's constructor
+makes it and let go by its destroy, unless another record's took its place
+-- a keyed render builds the new before destroying the old -- so it too is
+null once its branch is gone. An instance of a component built at run time
+is held the same way, as it is set rather than declared, since a render
+declares it and then sets it from the instances kept or a new one, and let
+go by its own destroy; the test's conversion of it to its component is to
+the record, a var of the record's NoRef boxed is read as its `.value`, and
+a function of the component the instance is a copy of -- a fire lowering
+wrote -- is the record's own copy of it (`recordReads`). A trigger fires the node such a var holds
+(`cmd/sngl/testdata/c_win32_test_reach_runs.txt`). One copy of a node loops render,
+`c.row[1]`, or one copy of an instance, whose root is read with its key,
+is held by its key (`ir.CopyProp`) in a package map that each
+render stamping the keys starts afresh (`copyWrite`, `clearCopies`): a
+record's builder does, since a keyed render updates every prop of each
+instance it keeps, the key among them. A trigger of the copy fires the node
+the key holds, and a null test of it is whether the key holds one. A method
+lowering wrote for the instance is handed null for it, its state being the
+program's. A test's trigger, `c.save.click()`, is the
+platform's `#[gen.fires(event)]` function for the event the program's
+handler was connected to (`recordFire` notes it at each connect, under the
+name the program wrote, which an override may have connected under another:
+ui.input's `@change` is an edit's `@activate`), handed the node and the
+trigger's values. A fire puts each value where the host keeps it and raises
+the host's own notification, so the program's handler runs as it would for
+the user: win32's press of a check box sets its state and sends the
+`BN_CLICKED` the box would (`cmd/sngl/testdata/c_win32_test_runs.txt`). The
+language writes the tests with the program (`clang.WriteTests`), and only a
+test's own calls -- mount, assert, wait -- are its.
+
 The mark's other job is to stop the inliner. A platform's extension override
 inlines into its caller (`passInlinePure`), and every platform-package
 component must inline or the build fails — so the primitives those overrides
@@ -127,11 +255,29 @@ declaration itself. Two things about the name that are easy to get wrong:
   `kotlin.native`, which android needs to describe Compose, and by
   **`#[cnative]` in `sngl:macro`** — C is an ABI rather than a target, so a
   platform built on a C library (gtk4 on cairo) names C identifiers and no
-  language at all. The Go backend renders those as cgo. Each argument is
-  converted before any backend sees the call, by `lower.CMarshal`, through the
+  language at all. The name is C's spelling -- a function's identifier, a
+  type such as `cairo_t *` -- and the checker refuses a language's (`C.`,
+  `unsafe.Pointer`), so a declaration reachable only from Go cannot be written
+  (`testdata/error_cnative_spelling.sngl`); each language renders it through
+  `codegen.CInterop` (`design/architecture.md`). Each argument is converted
+  before any backend sees the call, by `lower.CMarshal`, through the
   `sngl:x/c` conversion its parameter's type names (`cstring`, `cint`,
   `cdouble`, `cbool`), so a C string is an owned `c.str` in the IR rather than
-  a `C.CString` only the printed Go held (`testdata/c_bool_argument.txtar`). Which
+  a `C.CString` only the printed Go held (`testdata/c_bool_argument.txtar`).
+  A parameter written with a `#[cnative]` alias -- a C typedef of a scalar,
+  `#[cnative("UINT")] struct UINT = int` -- crosses cast to the typedef, which
+  cgo needs, since it refuses a `C.int` for an unsigned one
+  (`testdata/c_alias_argument.txtar`); a string alias crosses as UTF-16
+  (`c.utf16`, `testdata/c_utf16_argument.txtar`). A C function returning a `string`
+  hands back a `const char *` it keeps, which the call copies -- `C.GoString`
+  in Go, the turn's `sngl_string_copy` in C -- and one returning a `bool`
+  its `int` (`testdata/c_string_return.txtar`, `codegen/lang/c`'s
+  `cinterop` run). The alias is expanded where
+  it is written, so `ir.Param.CAlias` remembers it. It records the alias
+  rather than its C type because the alias's mark may run after the parameter
+  is built, and it is shared by every clone, its package being the library's
+  where it is `c.utf16`: `ir.RewriteTypes` reached the checked package through
+  a copied one's `Pkg` and wrote a library override's struct literal. Which
   header declares one is the program's `c.link` (`sngl:x/c`), and every Go target writes the links the program
   reaches (`ir.ReachedCLinks`) into its cgo preamble: fyne and bubbletea as a
   preamble of their own, gtk4 inside the one inline mode already has, which a
@@ -142,7 +288,55 @@ declaration itself. Two things about the name that are easy to get wrong:
   it used to reach the Go toolchain as `undefined: C`. A library's is exempt
   (`ir.Package.Library`, set for a `sngl:` package and what a library plugin
   writes), since gtk4's preamble includes the headers its cairo and `gir:`
-  declarations name.
+  declarations name. A `c.link`'s `sources` are C files beside the file
+  writing it, read at the check into `ir.CLink.Sources`, which a language
+  compiles into the program: Go writes them beside the generated package,
+  where cgo compiles every `.c` (`codegen.CCompiler.CSources`). That is how a
+  platform's runtime is C rather than one language's.
+  A `#[cnative]` struct declaring fields is a C struct
+  (`ir.StructDef.IsCStruct`): the program's own struct, `Foreign.Marked`
+  so a backend declares it, converted field by field where a call takes one
+  (`CConvertStruct`) or returns one, each field as its alias
+  (`StructField.CAlias`) or scalar. Held as cgo's type instead, its fields
+  would be `C.int` in every SNGL expression reading one. A C function's
+  `ref` parameter is a pointer it fills: `passRefParams` makes it an out
+  (`cOuts`), so the call hands back what C wrote and the caller's variable
+  is assigned as a bodied function's write-back is -- an assignment every
+  later pass sees -- and the translator hands C the address of a C temp
+  (`CInterop.CCall`). `rewriteBody` leaves a C function's signature alone,
+  since its pointers are the translator's (`testdata/c_struct_argument.txtar`,
+  `error_c_struct.sngl`, `error_c_struct_mark.sngl`).
+  A `func` parameter is a callback: C calls a function pointer and hands it
+  back a `void *`, which the declaration marks `#[c.context]` (`sngl:x/c`) and
+  no caller passes. The mark gives the parameter a placeholder default, so the
+  call checker binds past it, a positional argument going to the parameter
+  after it, and `CMarshal` writes it in (`insertCContext`), since
+  `CallDefaults` leaves a native's arity alone. The callback argument becomes
+  a `CConvertCallback` holding the closure and the context a
+  `CConvertContext`, which the translator writes from that closure: the
+  context is what finds it, and both arguments naming one closure would
+  render it twice. The context is the callback's last argument, after those
+  its type declares, the shape GLib's signals, glibc's `qsort_r` and
+  `EnumWindows` share. Go exports a dispatcher per callback type, named for
+  it (`snglCallback_int__int`), in `sngl_callbacks.go`
+  (`codegen/lang/golang/ccallback.go`), which finds the closure through
+  `cbind`'s registry by the index the context holds, one past it so that none
+  is NULL. They sit in a file of their own because a Go file that exports to
+  C may define nothing in its preamble that another unit links, and a
+  platform's preamble may. An unmarked callback is held for the call, a
+  `#[retains]` one for the rest of the program, and one whose function marks
+  a `#[c.release]` parameter until C calls the function the translator
+  hands it there (`snglRelease`, GLib's `GClosureNotify`). A dispatcher
+  finding its closure released does nothing, since C may still call a
+  callback it has let go, as GLib does after a disconnect.
+  (`testdata/c_callback_argument.txtar`, `error_c_callback.sngl`,
+  `error_c_context_mark.sngl`, `error_c_context_argument.sngl`). gtk4's
+  `cgo=true` connects every handler this way; its default build keeps
+  `gtk4rt.Connect`, because a `C.` in every program with a handler is what
+  wrapped mode exists to avoid (`design/architecture.md`). The C files a
+  language adds -- a link's sources, the dispatchers -- are written by
+  `codegen.Generate`, which a build, a test's launch and a dump all call:
+  `sngl test` called the platform alone and built without them.
 - **A component may be one, on Kotlin.** `#[kt.native("Card", "androidx.compose.material3.Card")]` on a bodyless component names a
   composable: android calls it with the props as arguments by name and the rest
   slot as the trailing lambda (`renderIntrinsic`), and adds the import unless a
@@ -185,7 +379,7 @@ declaration itself. Two things about the name that are easy to get wrong:
   reached past `alpha` positionally.
 - **A native mark names a *type* as readily as a function**, which is what
   makes a host handle spellable: `#[go.native("time", "*time.Ticker")] struct Schedule { C go.chan[time.datetime] }` with `#[go.native("time", "time.Ticker.Stop", method)] func Schedule.stop()` beside it -- and a *field* of one is how a host API hands a channel back. gtk4 has done the same for C all along —
-  `#[cnative("*C.cairo_t")] struct CairoContext {}` — so the form predates the
+  `#[cnative("cairo_t *")] struct CairoContext {}` — so the form predates the
   need for it by a platform.
 
   **Reach for it before working around a signature.** fyne's and gtk4's timer

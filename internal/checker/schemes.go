@@ -2,6 +2,8 @@ package checker
 
 import (
 	"fmt"
+	"io/fs"
+	"path"
 	"slices"
 	"strings"
 	"sync"
@@ -9,6 +11,7 @@ import (
 	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/internal/imports"
 	"duckfam.us/sngl/ir"
+	"duckfam.us/sngl/lib"
 )
 
 // An import scheme is served three ways: by an importer compiled into the
@@ -456,6 +459,21 @@ func (c *checker) checkCLinks() {
 				link.CFlags = strs(p.Value)
 			case "ldflags":
 				link.LDFlags = strs(p.Value)
+			case "library":
+				if l, ok := p.Value.(*ir.Literal); ok {
+					link.Library = l.Value
+				} else {
+					bad = true
+				}
+			case "sources":
+				for _, name := range strs(p.Value) {
+					src, err := c.readCSource(vn.Pos, name)
+					if err != nil {
+						c.error(vn.Pos, "c.link source %q: %v", name, err)
+						continue
+					}
+					link.Sources = append(link.Sources, src)
+				}
 			}
 		}
 		if bad {
@@ -466,8 +484,36 @@ func (c *checker) checkCLinks() {
 			c.error(vn.Pos, "a c.link names the header it includes")
 			continue
 		}
-		c.pkg.CLinks = append(c.pkg.CLinks, link)
+		pkg := c.declPkg()
+		pkg.CLinks = append(pkg.CLinks, link)
 	}
+}
+
+// readCSource reads a C file a c.link at pos ships, named relative to the
+// file the link is written in: the program's own, through the filesystem its
+// imports are read from, or a library package's, from the library. It is
+// kept by its own name, since a language compiles every one into one
+// directory, where a header among them is included by that name.
+func (c *checker) readCSource(pos ast.Pos, name string) (ir.CSource, error) {
+	clean := path.Clean(name)
+	if path.IsAbs(clean) || clean == ".." || strings.HasPrefix(clean, "../") {
+		return ir.CSource{}, fmt.Errorf("a source sits beside the file naming it, or below it")
+	}
+	if ext := path.Ext(clean); ext != ".c" && ext != ".h" {
+		return ir.CSource{}, fmt.Errorf("a source is a C file or a header, .c or .h")
+	}
+	fsys, full := c.cfg.FS, path.Join(c.cfg.PkgPath, clean)
+	if c.inLibSource() {
+		fsys, full = lib.FS, path.Join(path.Dir(pos.File), clean)
+	}
+	if fsys == nil {
+		return ir.CSource{}, fmt.Errorf("this check reads no files")
+	}
+	data, err := fs.ReadFile(fsys, full)
+	if err != nil {
+		return ir.CSource{}, err
+	}
+	return ir.CSource{Name: path.Base(clean), Path: clean, Text: string(data)}, nil
 }
 
 // reportUnlinkedCNativeCalls refuses a call of a program's `#[cnative]`
@@ -497,4 +543,174 @@ func (c *checker) reportUnlinkedCNativeCalls() {
 		c.error(call.AST.Pos, "C function %q is called, but no c.link names the header that declares it: write c.link(include=…) from sngl:x/c, or import a c: package", fn.Foreign.Name)
 		return nil
 	})
+}
+
+// checkCCasts refuses a `#[cnative(…, cast)]` function whose return type is
+// not the C type its name spells: the conversion is written to that type, so
+// a declaration naming another would hand C a value of the wrong one. Read
+// once every mark has run, since the return type's own mark may run after the
+// cast's.
+func (c *checker) checkCCasts() {
+	for _, fn := range c.pkg.Funcs {
+		if !fn.IsCCast() || fn.AST == nil {
+			continue
+		}
+		if got := ir.CTypeOf(fn.Return); !got.Equal(fn.Foreign.C) {
+			c.error(fn.AST.Pos, "#[cnative(%q, cast)] converts to %s, so %s returns a #[cnative(%q)] struct, not %s", fn.Foreign.Name, fn.Foreign.C, fn.Name, fn.Foreign.C.String(), fn.Return)
+		}
+	}
+}
+
+// checkCCallbacks judges each function taking a callback or marking a
+// context (sngl:x/c's #[context]). A C function calls a function pointer and
+// cannot call a closure, so one taking a `func` hands a `void *` back to it,
+// which the translator fills with what finds the closure: the function marks
+// that parameter, takes one callback for it, and the callback's every
+// parameter and result is a value C has a type for.
+func (c *checker) checkCCallbacks() {
+	for _, fn := range c.pkg.Funcs {
+		if fn.AST == nil {
+			continue
+		}
+		skip := len(fn.Params) - len(fn.AST.Params.Params)
+		pos := func(i int) ast.Pos {
+			if j := i - skip; j >= 0 && j < len(fn.AST.Params.Params) {
+				return fn.AST.Params.Params[j].Pos
+			}
+			return fn.AST.Pos
+		}
+		var callbacks, contexts, releases []int
+		for i, p := range fn.Params {
+			switch {
+			case p.CContext:
+				contexts = append(contexts, i)
+			case p.CRelease:
+				releases = append(releases, i)
+			case p.Type != nil && p.Type.Kind == ir.TypeFunc:
+				callbacks = append(callbacks, i)
+			}
+		}
+		if fn.Foreign.Path != ir.CPath || fn.IsCCast() {
+			for _, i := range contexts {
+				c.error(pos(i), "#[c.context] marks what a #[cnative] function hands its callback, and %s is not a C function", fn.Name)
+			}
+			for _, i := range releases {
+				c.error(pos(i), "#[c.release] marks what a #[cnative] function calls to release its callback, and %s is not a C function", fn.Name)
+			}
+			continue
+		}
+		for _, i := range releases {
+			p := fn.Params[i]
+			switch {
+			case ir.CTypeOf(p.Type) == nil || ir.CStructOf(p.Type) != nil:
+				c.error(pos(i), "parameter %q takes a C function: declare it c.pointer, or a #[cnative] struct naming the C function's own spelling of one, not %s", p.Name, p.Type)
+			case len(contexts) == 0:
+				c.error(pos(i), "parameter %q releases a callback's context, and %s marks no #[c.context]", p.Name, fn.Name)
+			case i != releases[0]:
+				c.error(pos(i), "C function %q marks a second release, %q, and C releases its one context once", fn.Foreign.Name, p.Name)
+			}
+		}
+		if len(releases) > 0 {
+			for _, i := range callbacks {
+				if fn.Params[i].Transfer == ir.TransferRetains {
+					c.error(pos(i), "callback %q is held until C calls %q, which #[c.release] says, so it is not #[retains] as well", fn.Params[i].Name, fn.Params[releases[0]].Name)
+				}
+			}
+		}
+		for i, p := range fn.Params {
+			if p.Type != nil && p.Type.Kind == ir.TypeRef && !cFieldValue(p.Type.Elems[0], p.CAlias) {
+				c.error(pos(i), "parameter %q is a %s, and a ref a C function fills is to an int, float or bool, a #[cnative] alias of one, or a C struct", p.Name, p.Type)
+			}
+		}
+		for _, i := range contexts {
+			if p := fn.Params[i]; ir.CTypeOf(p.Type) == nil || ir.CStructOf(p.Type) != nil {
+				c.error(pos(i), "parameter %q is a callback's context, a C pointer: declare it c.pointer, or a #[cnative] struct naming the C function's own spelling of one, not %s", p.Name, p.Type)
+			}
+		}
+		switch {
+		case len(callbacks) == 0 && len(contexts) > 0:
+			c.error(pos(contexts[0]), "parameter %q is a callback's context, and %s takes no func for it to be handed to", fn.Params[contexts[0]].Name, fn.Name)
+		case len(callbacks) > 0 && len(contexts) == 0:
+			c.error(pos(callbacks[0]), "C function %q takes %q, a func, which C can call only through a function handed the closure back: mark the `void *` it hands its callback #[c.context]", fn.Foreign.Name, fn.Params[callbacks[0]].Name)
+		case len(callbacks) > 1:
+			c.error(pos(callbacks[1]), "C function %q takes a second func, %q, and C hands its one context to one callback", fn.Foreign.Name, fn.Params[callbacks[1]].Name)
+		case len(contexts) > 1:
+			c.error(pos(contexts[1]), "C function %q marks a second context, %q, and takes one callback to hand one to", fn.Foreign.Name, fn.Params[contexts[1]].Name)
+		}
+		for _, i := range callbacks {
+			p := fn.Params[i]
+			if why := cCallbackRefusal(p.Type.Sig); why != "" {
+				c.error(pos(i), "callback %q %s: a callback crosses an int, float, bool or #[cnative] struct, which C has a type for", p.Name, why)
+			}
+		}
+	}
+}
+
+// cCallbackRefusal says what in sig no C callback can carry, or "".
+func cCallbackRefusal(sig *ir.FuncSig) string {
+	if sig.Color == ir.ColorAsync {
+		return "is async, and C waits for its callback to return"
+	}
+	for _, p := range sig.Params {
+		if !cCallbackValue(p.Type) {
+			return fmt.Sprintf("takes a %s", p.Type)
+		}
+	}
+	if r := sig.Return; r != nil && r.Kind != ir.TypeVoid && !cCallbackValue(r) {
+		return fmt.Sprintf("answers a %s", r)
+	}
+	return ""
+}
+
+func cCallbackValue(t *ir.Type) bool {
+	if t == nil {
+		return false
+	}
+	switch t.Kind {
+	case ir.TypeInt, ir.TypeFloat, ir.TypeBool:
+		return true
+	}
+	return ir.CTypeOf(t) != nil && ir.CStructOf(t) == nil
+}
+
+// cFieldValue reports whether a C struct's field, or what a C function's
+// `ref` fills, may be t: a scalar, as itself or a typedef's alias, or a C
+// struct in turn.
+func cFieldValue(t *ir.Type, alias *ir.Alias) bool {
+	if t == nil {
+		return false
+	}
+	if alias != nil && alias.C != nil && alias.C.Ptr > 0 {
+		return false
+	}
+	switch t.Kind {
+	case ir.TypeInt, ir.TypeFloat, ir.TypeBool:
+		return true
+	}
+	return ir.CStructOf(t) != nil
+}
+
+// checkCStructs refuses a C struct's field (ir.StructDef.IsCStruct) holding
+// what is not a C scalar or a C struct: a string, a list or a pointer would
+// cross as memory one side owns, which a platform's C runtime handles.
+func (c *checker) checkCStructs() {
+	for _, sd := range c.pkg.Structs {
+		if !sd.IsCStruct() || sd.AST == nil {
+			continue
+		}
+		pos := map[string]ast.Pos{}
+		for _, f := range sd.AST.Fields() {
+			for i, n := range f.Names {
+				pos[n] = f.Pos
+				if i < len(f.NamePositions) {
+					pos[n] = f.NamePositions[i]
+				}
+			}
+		}
+		for _, f := range sd.Fields {
+			if !cFieldValue(f.Type, f.CAlias) {
+				c.error(pos[f.Name], "field %q of %s, the C struct %s, is a %s: a C struct's field is an int, float or bool, a #[cnative] alias of one, or a C struct", f.Name, sd.Name, sd.Foreign.C, f.Type)
+			}
+		}
+	}
 }

@@ -35,7 +35,7 @@ func lowerNoRef(pkg *ir.Package, _ Features, _ Options) error {
 	seedAddressedVars(pkg)
 
 	reg := newBoxRegistry(pkg)
-	rw := &refRewriter{pkg: pkg, reg: reg}
+	rw := &refRewriter{pkg: pkg, reg: reg, handlers: map[*ir.Func]bool{}, done: map[ir.Expr]ir.Expr{}}
 
 	// Step 1: rewrite addressed Var declarations and their initializers.
 	for _, v := range collectAllVars(pkg) {
@@ -182,6 +182,14 @@ func collectAllVars(pkg *ir.Package) []*ir.Var {
 type refRewriter struct {
 	pkg *ir.Package
 	reg *boxRegistry
+	// handlers is each call's @error rewritten: a lifted lambda's call is
+	// reached from where it was written and from the func it became, and
+	// rewriting a handler twice reads .value of the value.
+	handlers map[*ir.Func]bool
+	// done is each expression rewritten, and what it became: one reached
+	// twice -- an update a pass placed in two bodies sharing it -- would
+	// otherwise read .value of a read, or of a box its `&` became.
+	done map[ir.Expr]ir.Expr
 }
 
 // rewriteType replaces ref[T] with the corresponding __ref_T struct type.
@@ -228,6 +236,15 @@ func (r *refRewriter) rewriteExpr(e ir.Expr) ir.Expr {
 	if e == nil {
 		return nil
 	}
+	if out, ok := r.done[e]; ok {
+		return out
+	}
+	out := r.rewriteExpr1(e)
+	r.done[e], r.done[out] = out, out
+	return out
+}
+
+func (r *refRewriter) rewriteExpr1(e ir.Expr) ir.Expr {
 	switch x := e.(type) {
 	case *ir.Unary:
 		switch x.Op {
@@ -294,11 +311,23 @@ func (r *refRewriter) rewriteExpr(e ir.Expr) ir.Expr {
 		return x
 	case *ir.Call:
 		x.Receiver = r.rewriteExpr(x.Receiver)
+		// A call through a function value reads the var holding it.
+		x.Callee = r.rewriteExpr(x.Callee)
 		for i := range x.Args {
 			x.Args[i].Value = r.rewriteExpr(x.Args[i].Value)
 		}
+		// The call's own @error is its own, where a resolved handler is an
+		// alias of one rewritten where it is declared.
+		if h := x.ErrorHandler; h != nil && h.Func != nil && !r.handlers[h.Func] {
+			r.handlers[h.Func] = true
+			r.rewriteStmts(h.Func.Block)
+		}
 		return x
 	case *ir.Conversion:
+		x.Operand = r.rewriteExpr(x.Operand)
+		x.Type = r.rewriteType(x.Type)
+		return x
+	case *ir.CConvert:
 		x.Operand = r.rewriteExpr(x.Operand)
 		x.Type = r.rewriteType(x.Type)
 		return x
@@ -378,6 +407,11 @@ func (r *refRewriter) rewriteStmt(s ir.Stmt) {
 	case *ir.LocalVar:
 		n.Init = r.rewriteExpr(n.Init)
 		n.Type = r.rewriteType(n.Type)
+		// A flattened canvas keeps the statements that paint it, which read
+		// state as the body does.
+		if n.CanvasNode != nil {
+			r.rewriteStmts(n.CanvasNode.Children)
+		}
 	case *ir.Return:
 		n.Value = r.rewriteExpr(n.Value)
 	case *ir.If:
@@ -434,6 +468,8 @@ func (r *refRewriter) rewriteStmt(s ir.Stmt) {
 		n.Target = r.rewriteAssignTarget(n.Target)
 	case *ir.Break, *ir.Continue:
 		// A loop escape holds no ref to rewrite.
+	case *ir.CanvasRedrawStmt:
+		// A reference to a drawing owned elsewhere: no ref of this body's.
 	default:
 		panic(fmt.Sprintf("refRewriter.rewriteStmt: unhandled %T", n))
 	}
@@ -499,10 +535,18 @@ func seedAddressedVarsInExpr(e ir.Expr, set map[*ir.Var]bool) {
 		}
 	case *ir.Call:
 		seedAddressedVarsInExpr(x.Receiver, set)
+		seedAddressedVarsInExpr(x.Callee, set)
 		for i := range x.Args {
 			seedAddressedVarsInExpr(x.Args[i].Value, set)
 		}
+		if x.ErrorHandler != nil && x.ErrorHandler.Func != nil {
+			for _, s := range x.ErrorHandler.Func.Block {
+				seedAddressedVarsInStmt(s, set)
+			}
+		}
 	case *ir.Conversion:
+		seedAddressedVarsInExpr(x.Operand, set)
+	case *ir.CConvert:
 		seedAddressedVarsInExpr(x.Operand, set)
 	case *ir.Select:
 		seedAddressedVarsInExpr(x.Operand, set)
@@ -555,6 +599,11 @@ func seedAddressedVarsInStmt(s ir.Stmt, set map[*ir.Var]bool) {
 		seedAddressedVarsInExpr(n.Value, set)
 	case *ir.LocalVar:
 		seedAddressedVarsInExpr(n.Init, set)
+		if n.CanvasNode != nil {
+			for _, t := range n.CanvasNode.Children {
+				seedAddressedVarsInStmt(t, set)
+			}
+		}
 	case *ir.Return:
 		seedAddressedVarsInExpr(n.Value, set)
 	case *ir.If:
@@ -621,6 +670,9 @@ func seedAddressedVarsInStmt(s ir.Stmt, set map[*ir.Var]bool) {
 		seedAddressedVarsInExpr(n.Target, set)
 	case *ir.Break, *ir.Continue:
 		// A loop escape addresses nothing.
+	case *ir.CanvasRedrawStmt:
+		// Names a drawing's node and draw func, both owned elsewhere: a
+		// reference, as a call's callee is, addressing nothing of this body's.
 	default:
 		panic(fmt.Sprintf("seedAddressedVarsInStmt: unhandled %T", n))
 	}
@@ -665,7 +717,8 @@ func (r *boxRegistry) boxFor(elem *ir.Type) *ir.StructDef {
 		return def
 	}
 	def := &ir.StructDef{
-		Name: "__ref_" + key,
+		Name:   "__ref_" + key,
+		RefBox: true,
 		Fields: []*ir.StructField{
 			{Name: "value", Type: elem},
 		},
@@ -722,7 +775,27 @@ func canonicalTypeName(t *ir.Type) string {
 		}
 		return "option_" + canonicalTypeName(elem)
 	case ir.TypeFunc:
-		return "func"
+		// A func() keeps its plain name; any other signature is spelled out,
+		// since two func types boxed under one name were one C struct.
+		name := "func"
+		if t.Sig == nil {
+			return name
+		}
+		for _, p := range t.Sig.Params {
+			name += "_" + canonicalTypeName(p.Type)
+		}
+		if t.Sig.Return != nil && t.Sig.Return.Kind != ir.TypeVoid {
+			name += "__" + canonicalTypeName(t.Sig.Return)
+		}
+		return name
+	case ir.TypeMap:
+		if len(t.Elems) == 2 {
+			return "map_" + canonicalTypeName(t.Elems[0]) + "_" + canonicalTypeName(t.Elems[1])
+		}
+	case ir.TypeEnum:
+		if t.Decl != nil {
+			return t.Decl.SymName()
+		}
 	}
 	return t.Kind.String()
 }

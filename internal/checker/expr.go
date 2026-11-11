@@ -2568,20 +2568,19 @@ func (c *checker) inferIndex(x *ast.IndexExpr) ir.Expr {
 	}
 	operand := exprType(operandExpr)
 	operandExpr, operand = callComputedOperand(operandExpr, operand)
-	// The index is expected to be what the operand is keyed by, never what
-	// the index expression is expected to be: in `rate = rates[0]`, a float
-	// assignment, the 0 is a list's int, and checked expecting the float it
-	// was refused as one.
+	// The index is expected to be what the operand is indexed by, not what
+	// the indexing is expected to be: `return xs[0]` in a func returning a
+	// float typed its 0 a float.
+	var want *ir.Type
+	switch {
+	case operand != nil && operand.Kind == ir.TypeList:
+		want = TypInt
+	case operand != nil && operand.Kind == ir.TypeMap && len(operand.Elems) == 2:
+		want = operand.Elems[0]
+	}
 	var indexExpr ir.Expr = &ir.Literal{Type: TypInvalid}
 	if len(x.Indices) > 0 {
-		var key *ir.Type
-		switch {
-		case operand != nil && operand.Kind == ir.TypeList:
-			key = TypInt
-		case operand != nil && operand.Kind == ir.TypeMap && len(operand.Elems) == 2:
-			key = operand.Elems[0]
-		}
-		indexExpr = c.checkExprExpecting(x.Indices[0], key)
+		indexExpr = c.checkExprExpecting(x.Indices[0], want)
 	}
 
 	// An index on nothing: `xs.push(v)[0]` reaches here with a void operand,
@@ -3510,6 +3509,11 @@ func (c *checker) bindArgs(callPos ast.Pos, args []ast.ArgOrEventHandler, sig *i
 				positional++
 				continue
 			}
+			// A callback's context is the translator's to pass, so a
+			// positional argument goes to the parameter after it.
+			for positional < n && sig.Params[positional].CompilerPassed() {
+				positional++
+			}
 			if positional >= n {
 				c.error(*arg.Value.ExprPos(), "too many arguments: expected %d", n)
 				ok = false
@@ -3552,6 +3556,12 @@ func (c *checker) bindArgs(callPos ast.Pos, args []ast.ArgOrEventHandler, sig *i
 				continue
 			}
 			p := sig.Params[idx]
+			if p.CompilerPassed() {
+				c.error(arg.NamePos, "parameter %q is what C hands its callback, or calls to release it, which the compiler passes", p.Name)
+				ok = false
+				c.checkExpr(arg.Value)
+				continue
+			}
 			if !paramNameOK(p) {
 				c.error(arg.NamePos, "parameter %q must be passed positionally", p.Name)
 				ok = false

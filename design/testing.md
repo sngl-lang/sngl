@@ -118,7 +118,8 @@ not start, and a slow fyne run timed out there.
 **Nor does it compile what a record answers.** A script's `sngl build` and
 compiled `sngl run` are answered from a `testrun/build/…` or `testrun/run/…`
 record of the generated program and the arguments (`Records.AnswerTool`; a
-run's record holds what it printed), and compile only under `-update` and
+run's record holds what it printed, and a build's the name of the file it
+wrote, so a Windows build's `app.exe` is printed with nothing built), and compile only under `-update` and
 `-verify`, which the `[toolchain]` condition says: a step running the binary
 they built is guarded by it. A script that only checks generated Go compiles
 writes `gobuild <pkgs>` rather than `exec go build`, answered the same way
@@ -159,6 +160,56 @@ run as an edit to the codegen does, and only a run that succeeded is recorded.
 The program never depends on the host's GIR, because no test reads one (see
 gtk4 in design/architecture.md).
 
+**And so is each C compiler's build and run in `codegen/lang/c`'s
+`TestRun`**, recorded in `codegen/lang/c/testdata/run_records/<archive>/<cc>-<variant>`:
+a digest of the compiler, its flags, program.c, main.c, the runtime and what
+the run must print. Its matrix (`clang.Matrix`) is gcc, clang (each also under
+AddressSanitizer and UBSan) and both MinGW compilers, whose programs run
+under Wine, so a plain run needs none of them and `-update` needs all of them.
+
+**A win32 test runs under Wine in a prefix of the cache's**
+(`codegen/platform/win32/launcher.go`). The agent is cross-compiled with
+MinGW's compiler for the program's `arch` (`--opt arch=386` for 32-bit;
+`sngl test` takes options from its flags, not the output block) and run with
+the port of a loopback listener as its argument, which it connects back to
+(`sngl_win32_agent.c`): Wine hands a Windows program none of the host's
+pipes, so the C agent serves over whatever channel it is given
+(`sngl_test_serve`), stdin and stdout for every other C program. The prefix
+is made once, under a lock, with `wineboot -i` and the null graphics driver,
+and reused: the null driver needs no display, so `DISPLAY` is cleared and no
+window reaches a desktop, and with no window manager a window keeps the size
+the program gives it, where cage's Xwayland kept one at its creation size
+while Wine laid it out at another. `WINEDEBUG=-all` keeps Wine's diagnostics
+out of a failure's text. Each launch is recorded as any `sngl test` is
+(`cmd/sngl/testdata/c_win32_test_runs.txt`, both architectures).
+
+**A C agent's snapshot is the platform's capture, sent as its pixels**
+(`sngl_test_snapshot`). A platform that can draw its program sets
+`sngl_test_capture` before it serves; the agent sends what it draws as raw
+RGBA (`testlaunch.RawPixelsMime`, with its width and height) and waits for the
+driver's answer to its `snapshotAssert` on the channel it serves on, which
+carries nothing else while a test runs. The driver encodes the PNG with Go's
+`image/png` and keeps it as it keeps any agent's, since C has no encoder to
+hand; a raw frame is four bytes a pixel and a third again in base64, so
+`testrpc`'s frame cap fits a 4K window. win32's capture is `PrintWindow` into
+a DIB section, which the null driver draws as a screen would. The window it
+draws is the toplevel shown last, and a test taking a component has one: a
+placed build rooted at a component attaches what it renders to the
+application, as the package body's nodes are (`lowerDeclarative`), and win32's attach shows
+a node that is no window in a window of its own, which grows as what it holds
+does. gtk4's capture is Go's agent's (`sngl_capture`): what the test shows
+in a window of 800 by 600, rendered by GSK's cairo renderer -- the one widget
+a component's body makes and attaches nowhere (`sngl_test_root`), or the
+content of the toplevel a test of the program attached last, which the agent
+never shows, since it never starts the application.
+
+**A C test's `t.setContext` writes the program's context var**
+(`clang.SetContexts`). passContext already passes what the test set to each
+call after it, the build's included, but a handler reads the program's
+`__ctx_<name>` when it runs, so a click after the setContext read the
+default (`cmd/sngl/testdata/c_set_context_runs.txt`). A context no var of the
+program's holds is passed only, and its setContext writes nothing.
+
 **A test program that goes away before it answers its run fails it**
 (`exitedEarly`, `cmd/sngl/testdata/test_program_exits_runs.txt`): a Go
 target's stack overflow ends the program where no recover reaches, and the
@@ -185,7 +236,10 @@ their change was about (`TestScriptGrepsNameAFile` is the lint against the
 class). A `deny` that names no reason, no file, a file no target generates, or
 a pattern that does not compile is a failure.
 
-**What a program does when it runs is an `exec` line**, for a Go target:
+**What a program does when it runs is an `exec` line**, for a Go target or
+one whose platform builds and runs its own program (`codegen.ProgramRunner`:
+win32's C, run under Wine in the test agent's prefix, its CRLFs read as
+newlines):
 
 ```
 exec out/go/gtk4 --window x <clicks.txt -- shown.txt
