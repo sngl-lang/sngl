@@ -81,11 +81,11 @@ reports.
    `Save`. `--lang go --platform android` emits the same plus an empty
    `golib`. The html/none target refuses the same program with a clear error.
 
-6. **Bare `sngl generate` loses a build** (*reproduced*). With
-   `output { go { bubbletea fyne } }`, both write `model.go` to the same
-   directory and fyne's silently replaces bubbletea's; the output lists
-   `model.go` twice. There is no per-target output directory option. The
-   tutorial's own `output` example and Tour lesson 05 trigger it.
+6. ~~**Bare `sngl generate` loses a build.**~~ *Fixed:* each platform takes an
+   `out` directory under `-o`, and two targets that would write the same file
+   are refused before either writes
+   (`cmd/sngl/testdata/generate_out_per_target.txt`). The tutorial and Tour
+   lesson 05 give each target one.
 
 7. **Wrong default packages** (*reproduced*).
    - gtk4 generates `package main` with no `main()` into `-o ./ui`: neither

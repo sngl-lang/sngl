@@ -332,12 +332,12 @@ ui.window {
 
 ```sngl
 output {
-    none { html }
+    none { html(out="web") }
     go {
-        bubbletea
-        fyne
+        bubbletea(out="tui")
+        fyne(out="desktop")
     }
-    kotlin { android }
+    kotlin { android(out="android") }
 }
 ```
 
@@ -345,7 +345,10 @@ Each language–platform pair in the block becomes one build. `none` is the
 language for a target that needs no host language, which is what a static page
 is. Same source, four outputs.
 
-`sngl generate` writes every build into the current directory, or into `-o`.
+`sngl generate` writes every build into the current directory, or into `-o`;
+a platform's `out` puts its build in a directory of its own under that, which
+two Go platforms need, since each writes a `model.go`. Two builds that would
+write the same file are an error rather than one replacing the other.
 `sngl run` runs the builds one after another in the order listed, each starting
 when the one before exits; a served page never exits, and Ctrl-C stops
 `sngl run` altogether, so pass `--platform` to run just one. The flags still win over the block:

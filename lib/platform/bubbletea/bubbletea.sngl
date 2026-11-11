@@ -22,6 +22,11 @@ import gen "sngl:x/gen"
 component platform(
     // Go package name for the generated files.
     const package       string,
+    // Where `sngl generate` writes this target's files, under its --out
+    // directory; an absolute path is used as is. Unset writes them to --out
+    // itself. `sngl run` and `sngl build` build in a directory of their own
+    // and ignore it.
+    const out           string,
     // Emit a standalone main() or a library-style module.
     const main          bool,
     // Emit companion test files (default: true; set "false" to skip).

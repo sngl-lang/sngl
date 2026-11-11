@@ -61,6 +61,11 @@ component platform(
     const projectDir    string,
     // Route mode: target Go package name (default "ui", or "main" when main=true).
     const package       string,
+    // Where `sngl generate` writes this target's files, under its --out
+    // directory; an absolute path is used as is. Unset writes them to --out
+    // itself. `sngl run` and `sngl build` build in a directory of their own
+    // and ignore it.
+    const out           string,
     // Route mode: emit a main() that calls ListenAndServe.
     const main          bool,
     // Route mode: HTTP framework (default "net/http").

@@ -23,6 +23,11 @@ import gen "sngl:x/gen"
 component platform(
     // Kotlin package / Android application ID.
     const package       string,
+    // Where `sngl generate` writes this target's files, under its --out
+    // directory; an absolute path is used as is. Unset writes them to --out
+    // itself. `sngl run` and `sngl build` build in a directory of their own
+    // and ignore it.
+    const out           string,
     // Display name used in AndroidManifest.xml.
     const appName       string,
     // Path to a launcher icon asset.

@@ -24,7 +24,12 @@ import gen "sngl:x/gen"
 #[gen.can(instanceState)]
 #[gen.cannot(structSpread)]
 #[gen.name("none")]
-component platform() build.platform
+component platform(
+    // Where `sngl generate` writes this target's files, under its --out
+    // directory; an absolute path is used as is. Unset writes them to --out
+    // itself.
+    const out string,
+) build.platform
 
 // A deadline that recurs. The interpreter's clock finds these in the rendered
 // tree and fires each one's `@tick` when the clock reaches its deadline.

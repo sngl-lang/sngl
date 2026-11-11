@@ -155,15 +155,15 @@ func emitPackage(pkg *ir.Package, name, dir, cliLang, cliPlat string, p pipeline
 	for _, res := range results {
 		printWarnings(res.Warnings, seen)
 	}
-	for _, res := range results {
-		out := p.outDir
-		// A command that builds what it generates -- run, build -- owns its
-		// output directory, and each target is a program of its own: written
-		// into one directory, the second target's build found the first's
-		// files beside its own and declared main twice.
-		if p.onTarget != nil && len(results) > 1 {
-			out = filepath.Join(p.outDir, res.Target.Lang+"-"+res.Target.Platform)
-		}
+	outs := make([]string, len(results))
+	for i, res := range results {
+		outs[i] = targetOutDir(res.Target, p, len(results))
+	}
+	if err := checkOverlap(results, outs); err != nil {
+		return err
+	}
+	for i, res := range results {
+		out := outs[i]
 		if err := writeFiles(res.Files, out, p.quiet); err != nil {
 			return err
 		}
@@ -171,6 +171,56 @@ func emitPackage(pkg *ir.Package, name, dir, cliLang, cliPlat string, p pipeline
 			if err := p.onTarget(res.Target, res.Pkg, dir, out); err != nil {
 				return err
 			}
+		}
+	}
+	return nil
+}
+
+// targetOutDir is the directory one target's files are written to.
+//
+// A command that builds what it generates -- run, build -- owns its output
+// directory, and each target is a program of its own: written into one
+// directory, the second target's build found the first's files beside its own
+// and declared main twice. So it gives each target a directory of its own when
+// there is more than one, and ignores the platform's `out`, which says where a
+// program's sources belong, not where a throwaway build goes.
+//
+// `sngl generate` writes each target to its `out` under --out, or to --out
+// itself when the target names none.
+func targetOutDir(t build.Target, p pipelineOpts, n int) string {
+	if p.onTarget != nil {
+		if n > 1 {
+			return filepath.Join(p.outDir, t.Lang+"-"+t.Platform)
+		}
+		return p.outDir
+	}
+	out := codegen.OptionString(t.Options, "out")
+	if out == "" {
+		return p.outDir
+	}
+	if filepath.IsAbs(out) {
+		return filepath.Clean(out)
+	}
+	return filepath.Join(p.outDir, out)
+}
+
+// checkOverlap refuses two targets that would write the same file, before
+// either writes anything: the second used to replace the first's silently.
+func checkOverlap(results []build.Result, outs []string) error {
+	seen := map[string]build.Target{}
+	for i, res := range results {
+		names := make([]string, 0, len(res.Files))
+		for n := range res.Files {
+			names = append(names, n)
+		}
+		sort.Strings(names)
+		for _, name := range names {
+			path := filepath.Join(outs[i], name)
+			if prev, ok := seen[path]; ok {
+				return fmt.Errorf("%s/%s writes %s to %s, as %s/%s does; give one an out=",
+					res.Target.Platform, res.Target.Lang, name, outs[i], prev.Platform, prev.Lang)
+			}
+			seen[path] = res.Target
 		}
 	}
 	return nil

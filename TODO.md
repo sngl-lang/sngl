@@ -15,7 +15,7 @@ service, showing a native widget, a slider — not media-specific.
 
 ### Build and embedding
 
-- [ ] **Per-target output directories.** One program with
+- [X] **Per-target output directories.** One program with
   `output { go { gtk4 bubbletea } kotlin { android } }` has to write three
   trees (`shell/desktop/gui/ui`, `shell/desktop/tui/ui`,
   `shell/android/app/src/main/java/…`). Today two Go targets overwrite
