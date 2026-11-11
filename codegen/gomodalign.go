@@ -433,6 +433,10 @@ func TidyModule(ctx context.Context, dir string) (string, error) {
 	return out.String(), err
 }
 
+// HostGoModFile is the host go.mod (see DetectHostGoMod for which one that
+// is), parsed, or nil when there is none.
+func HostGoModFile() *modfile.File { return hostModFile() }
+
 // HostModulePath is the module path of the host go.mod (see DetectHostGoMod
 // for which one that is), or "" when there is none. A `go:` import in the
 // program resolves against it, so a module of generated code that calls the

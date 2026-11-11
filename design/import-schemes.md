@@ -115,6 +115,15 @@ already wanted (`scaffoldData.HasSerialization`).
 resolves a `go:` import against this module, and golib cannot import an
 `internal/` package of it.
 
+**Nobody installs gomobile** (`internal/gotool`). It is the host module's
+`tool` (`go tool -n`), else built from the x/mobile its go.mod requires, else
+the one on PATH, else fetched `@latest` -- each built into Go's cache or
+sngl's, never the user's GOBIN. The go.mod is read once for all of it, PATH
+is searched only when the go.mod names nothing, a version no replace points
+elsewhere is built once, and `@latest` is asked again after a day. gomobile
+runs gobind from PATH, so golib's own gobind tool -- at the x/mobile version
+the host requires, where it requires one -- goes first on it.
+
 ## The `openapi:` scheme
 
 **`import pets "openapi:./petstore.yml"` writes a package from an OpenAPI 3
