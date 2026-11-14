@@ -759,19 +759,23 @@ component SnglGrid(
     children          ...component,
 ) ui.node
 
-// SnglPager is a tabs' panels: a page per tab, swiped between, every one kept
-// composed. Kotlin the platform ships with the app (codegen/platform/android/
-// pager.kt), since which page shows and how far a swipe has gone are state its
-// effects read. `disabled` says, per page, whether its tab is disabled, and
-// how many pages there are; `selected` moves it, and `onSelect` is handed the
-// page a swipe settled on.
+// SnglTabs is a tabs: its strip, `tab` drawn per tab with its index and
+// whether its page is the one showing, and its panels, a page per tab, swiped
+// between, every one kept composed. Kotlin the platform ships with
+// the app (codegen/platform/android/tabs.kt), since the strip's indicator
+// follows how far a swipe has gone, which is state of the pager's. `disabled`
+// says, per tab, whether it is disabled; `selected` moves it, and `onSelect`
+// is handed the page a swipe settled on. `bottom` puts the strip below the
+// panels.
 #[gen.renders(identity)]
-#[intrinsic("android:SnglPager")]
-component SnglPager(
+#[intrinsic("android:SnglTabs")]
+component SnglTabs(
     modifier Modifier,
     selected int,
     disabled list[bool],
+    bottom   bool,
     onSelect func(int),
+    tab      component(index int, showing bool) ui.node,
     page     component(index int) ui.node,
 ) ui.node
 

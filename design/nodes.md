@@ -910,15 +910,21 @@ record's invokers were gathered from its body alone: its slot now hands the
 widget to the Model as `__named_<id>` and its invoker goes through that
 (`ir.TriggeredIDs`).
 
-android pages through the panels: `SnglPager` (`codegen/platform/android/ pager.kt`) is a HorizontalPager under the TabRow, `beyondViewportPageCount`
-one less than the count so no page is disposed, its page a slot taking the
-index -- the first intrinsic slot with parameters, which `slotArgs` now
-binds. `selected` moves it, and a swipe settling on another page hands it to
-`onSelect`; one settling on a disabled page goes on to the next that is not,
-or back. It fills the height under the TabRow with `fillMaxHeight` rather than
-a weight: in a `ui.scroll` the Column has no height to share, a weight there
-measures to nothing, and the Pokédex's detail panels collapsed, where
-`fillMaxHeight` lets the pager take its page's height. The override's `change(k)` there sits under `flexShare`, and an emit
+android draws the strip and pages through the panels in one composable:
+`SnglTabs` (`codegen/platform/android/tabs.kt`) is a TabRow and a
+HorizontalPager sharing one PagerState, so the indicator follows a swipe as it
+goes (it lerps between the tabs by `currentPageOffsetFraction`) instead of
+jumping once `settledPage` reaches `selected`, which is what two states did.
+`beyondViewportPageCount` is one less than the count so no page is disposed,
+its page a slot taking the index -- the first intrinsic slot with parameters,
+which `slotArgs` now binds. `selected` moves it, and a swipe settling on
+another page hands it to `onSelect`; one settling on a disabled page goes on to
+the next that is not, or back. `placement=bottom` puts the strip below,
+indicator along its top. A custom Layout measures the strip and gives the
+pager what height is left rather than a Column weight: in a `ui.scroll` the
+height is unbounded, a weight there measures to nothing, and the Pokédex's
+detail panels collapsed, where the Layout lets the pager take its page's
+height. The override's `change(k)` there sits under `flexShare`, and an emit
 under a context provider was never answered, coming out as an `onChange`
 nothing declared (`substituteEvents`). html's panels are in `sngl-swipe`
 (`codegen/platform/html/swipe.go`), an element the page defines that hears a

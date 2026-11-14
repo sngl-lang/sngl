@@ -239,9 +239,10 @@ ui.window {
 
 // TestFeedbackIntrinsicsFromDeclarations covers the four stdlib components
 // whose android override is a declared #[intrinsic] rather than a Go switch
-// case. `tabs` also guards the bound `selected` index reaching TabRow: the
-// switch it replaced passed a literal 0, so a program could not select a tab.
-// Each `tab` is a Material Tab in the row.
+// case. `tabs` also guards the bound `selected` index reaching the strip
+// (SnglTabs, which holds the TabRow): the switch it replaced passed a literal
+// 0, so a program could not select a tab. Each `tab` is a Material Tab in the
+// row.
 func TestFeedbackIntrinsicsFromDeclarations(t *testing.T) {
 	src := `import . "sngl:ui"
 import ui "sngl:ui"
@@ -268,7 +269,8 @@ ui.window {
 		"HorizontalDivider(modifier = ",
 		"CircularProgressIndicator(modifier = ",
 		"Card(modifier = ",
-		"TabRow(selectedTabIndex = idx) {",
+		"SnglTabs(modifier = ",
+		"selected = idx, ",
 		"Tab(modifier = Modifier, selected = ",
 	} {
 		if !strings.Contains(out, want) {

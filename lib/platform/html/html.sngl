@@ -710,9 +710,9 @@ const component ui.spinner[platform](label, style) {
 // `sngl-swipe`, an element the page defines (codegen/platform/html/swipe.go),
 // whose swipe chooses the next tab that way that is not disabled. `underline` marks the selected tab with a rule under it, `pills`
 // with a filled background.
-const component ui.tabs[platform](selected, variant, style, @change, items) {
-    html.div(style=css({...style, display=flex, flexDirection=column})) {
-        html.div(role="tablist", style=css({display=flex, gap=4px, borderBottom="1px solid #ccc"})) {
+const component ui.tabs[platform](selected, variant, placement, style, @change, items) {
+    html.div(style=css({...style, display=flex, flexDirection=placement == ui.TabsPlacement.bottom ? ui.FlexDirection.columnReverse : ui.FlexDirection.column})) {
+        html.div(role="tablist", style=css({display=flex, gap=4px, borderBottom=placement == ui.TabsPlacement.bottom ? "" : "1px solid #ccc"})) {
             for var k, t = items {
                 html.button(
                     role = "tab",

@@ -1,0 +1,136 @@
+package PACKAGE
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.TabRow
+import androidx.compose.material3.TabRowDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setText
+import androidx.compose.ui.unit.lerp
+import kotlin.math.abs
+
+// SnglTabs is sngl:ui's tabs: a strip of a tab per tab (drawn by `tab`, handed
+// its index and whether it is the page showing) and a page per tab,
+// swiped between, every one composed for as long as the pager is --
+// beyondViewportPageCount is the count, so none is disposed and each keeps its
+// state while another shows. The strip and the pager share one PagerState, so
+// the indicator follows a swipe as it goes rather than jumping once it
+// settles. `selected` moves it, and a swipe that settles on another page hands that
+// page to onSelect; a tab pressed writes `selected`, which moves it. One settling on a disabled page
+// goes on the way it came to the next page that is not, as html's swipe
+// chooses, or back to the selected one where there is none. `bottom` puts the
+// strip below the pages, its indicator along its top edge.
+@Composable
+fun SnglTabs(
+    modifier: Modifier,
+    selected: Int,
+    disabled: List<Boolean>,
+    bottom: Boolean,
+    onSelect: (Int) -> Unit,
+    tab: @Composable (Int, Boolean) -> Unit,
+    page: @Composable (Int) -> Unit,
+) {
+    val count = disabled.size
+    val state = rememberPagerState(initialPage = selected.coerceIn(0, (count - 1).coerceAtLeast(0))) { count }
+    val current by rememberUpdatedState(selected)
+    val off by rememberUpdatedState(disabled)
+    val select by rememberUpdatedState(onSelect)
+    LaunchedEffect(selected) {
+        if (selected in 0 until count && state.currentPage != selected) state.animateScrollToPage(selected)
+    }
+    LaunchedEffect(state) {
+        snapshotFlow { state.settledPage }.collect { settled ->
+            if (settled == current) return@collect
+            if (!off.getOrElse(settled) { false }) {
+                select(settled)
+                return@collect
+            }
+            val by = if (settled > current) 1 else -1
+            var next = settled + by
+            while (next in 0 until count && off[next]) next += by
+            state.animateScrollToPage(if (next in 0 until count) next else current)
+        }
+    }
+    val strip = @Composable {
+        TabRow(
+            selectedTabIndex = state.currentPage.coerceIn(0, (count - 1).coerceAtLeast(0)),
+            indicator = { positions ->
+                if (positions.isNotEmpty()) {
+                    // Between the page shown and the one a swipe is heading
+                    // to, as far as it has gone.
+                    val from = state.currentPage.coerceIn(positions.indices)
+                    val fraction = state.currentPageOffsetFraction
+                    val to = (from + if (fraction > 0) 1 else -1).coerceIn(positions.indices)
+                    val left = lerp(positions[from].left, positions[to].left, abs(fraction))
+                    val width = lerp(positions[from].width, positions[to].width, abs(fraction))
+                    TabRowDefaults.SecondaryIndicator(
+                        Modifier.fillMaxWidth()
+                            .wrapContentSize(if (bottom) Alignment.TopStart else Alignment.BottomStart)
+                            .offset(x = left)
+                            .width(width),
+                    )
+                }
+            },
+            divider = {},
+        ) {
+            for (k in 0 until count) tab(k, k == state.currentPage)
+        }
+    }
+    // The strip is measured first and the pager given what height is left,
+    // all of it where the height is bounded. Not a Column weight: in a
+    // ui.scroll the height is unbounded, a weight there measures to nothing,
+    // and the pager is to take its page's height instead.
+    Layout(
+        // A test chooses a tab as a person would, by the index it is handed
+        // as text; the tabs' own press is the strip's, which writes selected.
+        modifier = modifier.semantics {
+            setText { text ->
+                val k = text.text.toIntOrNull() ?: return@setText false
+                if (k !in 0 until count || off.getOrElse(k) { false }) return@setText false
+                select(k)
+                true
+            }
+        },
+        content = {
+            strip()
+            HorizontalPager(
+                state = state,
+                modifier = Modifier.fillMaxWidth(),
+                beyondViewportPageCount = (count - 1).coerceAtLeast(0),
+                verticalAlignment = Alignment.Top,
+            ) { p -> page(p) }
+        },
+    ) { measurables, c ->
+        val stripP = measurables[0].measure(c.copy(minHeight = 0))
+        val pagerC = if (c.hasBoundedHeight) {
+            val left = (c.maxHeight - stripP.height).coerceAtLeast(0)
+            c.copy(minHeight = left, maxHeight = left)
+        } else {
+            c.copy(minHeight = 0)
+        }
+        val pagerP = measurables[1].measure(pagerC)
+        val w = maxOf(stripP.width, pagerP.width).coerceIn(c.minWidth, c.maxWidth)
+        val h = (stripP.height + pagerP.height).coerceIn(c.minHeight, c.maxHeight)
+        layout(w, h) {
+            if (bottom) {
+                pagerP.placeRelative(0, 0)
+                stripP.placeRelative(0, pagerP.height)
+            } else {
+                stripP.placeRelative(0, 0)
+                pagerP.placeRelative(0, stripP.height)
+            }
+        }
+    }
+}

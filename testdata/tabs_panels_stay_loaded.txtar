@@ -2739,7 +2739,6 @@ func (m *Model) c__r0ReadHits() int {
 
 package test.sngl.app
 
-import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -2747,15 +2746,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Tab
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.material3.Text
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.material3.Button
@@ -2782,8 +2778,6 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
-val SnglCopy = SemanticsPropertyKey<String>("SnglCopy")
-
 val SnglPresent = mutableStateMapOf<Any, String>()
 
 val SnglInstances = mutableMapOf<String, Map<String, (List<Any?>) -> Any?>>()
@@ -2808,10 +2802,13 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
 
-    Column(modifier = Modifier.testTag("strip").safeDrawingPadding()) {
-        TabRow(selectedTabIndex = state.idx) {
-            for ((k, t) in listOf(Tab__record(label = "One"), Tab__record(label = "Two", __id = 1), Tab__record(label = "Three", __id = 2)).withIndex()) {
-                Tab(modifier = Modifier.testTag("strip__change").then(k.toString().let { __key -> Modifier.semantics { this[SnglCopy] = __key } }), selected = (k == state.idx), enabled = !t.disabled, onClick = {
+    SnglTabs(modifier = Modifier.testTag("strip").safeDrawingPadding(), selected = state.idx, disabled = listOf(Tab__record(label = "One"), Tab__record(label = "Two", __id = 1), Tab__record(label = "Three", __id = 2)).map({ t: Tab__record -> t.disabled }), bottom = false, onSelect = { chosen ->
+        state.idx = chosen
+        state.changes += 1
+    }, tab = { k, showing ->
+        for ((i, t) in listOf(Tab__record(label = "One"), Tab__record(label = "Two", __id = 1), Tab__record(label = "Three", __id = 2)).withIndex()) {
+            if ((i == k)) {
+                Tab(modifier = Modifier, selected = showing, enabled = !t.disabled, onClick = {
                     state.idx = k
                     state.changes += 1
                 }, text = {
@@ -2819,40 +2816,36 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
                 })
             }
         }
-        SnglPager(modifier = Modifier.fillMaxWidth().fillMaxHeight(), selected = state.idx, disabled = listOf(Tab__record(label = "One"), Tab__record(label = "Two", __id = 1), Tab__record(label = "Three", __id = 2)).map({ t: Tab__record -> t.disabled }), onSelect = { chosen ->
-            state.idx = chosen
-            state.changes += 1
-        }, page = { p ->
-            Column(modifier = Modifier.fillMaxWidth().snglFlexible(false)) {
-                for ((k, t) in listOf(Tab__record(label = "One"), Tab__record(label = "Two", __id = 1), Tab__record(label = "Three", __id = 2)).withIndex()) {
-                    if ((k == p)) {
-                        if ((t.__id == 0)) {
-                            DisposableEffect(Unit) {
-                                val __token = Any()
-                                SnglPresent[__token] = "c"
-                                onDispose { SnglPresent.remove(__token) }
-                            }
-                            Counter(__ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }, __sngl = "c")
+    }, page = { p ->
+        Column(modifier = Modifier.fillMaxWidth().snglFlexible(false)) {
+            for ((k, t) in listOf(Tab__record(label = "One"), Tab__record(label = "Two", __id = 1), Tab__record(label = "Three", __id = 2)).withIndex()) {
+                if ((k == p)) {
+                    if ((t.__id == 0)) {
+                        DisposableEffect(Unit) {
+                            val __token = Any()
+                            SnglPresent[__token] = "c"
+                            onDispose { SnglPresent.remove(__token) }
+                        }
+                        Counter(__sngl = "c")
+                    } else {
+                        if ((t.__id == 1)) {
+                            __block_state0(seen = state.seen, onSeen = { __seen ->
+                                state.seen = __seen
+                            })
                         } else {
-                            if ((t.__id == 1)) {
-                                __block_state0(seen = state.seen, __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }, onSeen = { __seen ->
-                                    state.seen = __seen
-                                })
-                            } else {
-                                if ((t.__id == 2)) {
-                                    Later(__ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() })
-                                }
+                            if ((t.__id == 2)) {
+                                Later()
                             }
                         }
                     }
                 }
             }
-        })
-    }
+        }
+    })
 }
 
 @Composable
-fun Counter(__ctx_flexShare: (Float) -> androidx.compose.ui.Modifier = snglFlexShare, __sngl: String = "") {
+fun Counter(__sngl: String = "") {
     var hits by remember { mutableStateOf(0) }
 
     DisposableEffect(__sngl) {
@@ -2871,7 +2864,7 @@ fun Counter(__ctx_flexShare: (Float) -> androidx.compose.ui.Modifier = snglFlexS
 }
 
 @Composable
-fun Later(__ctx_flexShare: (Float) -> androidx.compose.ui.Modifier = snglFlexShare) {
+fun Later() {
     DisposableEffect(Unit) {
         state.mounts += 1
         onDispose {
@@ -2881,7 +2874,7 @@ fun Later(__ctx_flexShare: (Float) -> androidx.compose.ui.Modifier = snglFlexSha
 }
 
 @Composable
-fun __block_state0(seen: Int, __ctx_flexShare: (Float) -> androidx.compose.ui.Modifier = snglFlexShare, onSeen: ((Int) -> Unit)? = null) {
+fun __block_state0(seen: Int, onSeen: ((Int) -> Unit)? = null) {
     var taps by remember { mutableStateOf(0) }
 
     Button(onClick = {
@@ -2890,30 +2883,6 @@ fun __block_state0(seen: Int, __ctx_flexShare: (Float) -> androidx.compose.ui.Mo
     }, modifier = Modifier.testTag("tap"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
         Text(text = taps.toString(), modifier = Modifier)
     }
-}
--- out/kotlin/android/app/src/main/java/test/sngl/app/SnglFlexShare.kt --
-package test.sngl.app
-
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.composed
-
-// LocalFlexShare is what a child's flex is a share of in a Column the
-// generated code writes rather than a vbox -- a window's nodes, a page's, a
-// window's content arriving through a slot -- provided in that Column's
-// content, where weight is in scope. A slot's content is composed where the
-// slot is invoked, so it reads the Column it lands in, which no closure its
-// caller wrote could name.
-val LocalFlexShare = compositionLocalOf<((Float) -> Modifier)?> { null }
-
-// snglFlexShare is sngl:ui's flexShare where no vbox or hbox provides one:
-// the written Column's share, else the screen. A value rather than a
-// composable read, since a test build holds the context in a state class
-// built outside composition; the modifier reads LocalFlexShare where the node
-// it is on is composed.
-val snglFlexShare: (Float) -> Modifier = { w ->
-    Modifier.composed { LocalFlexShare.current?.invoke(w) ?: Modifier.fillMaxSize() }
 }
 -- out/kotlin/android/app/src/main/java/test/sngl/app/SnglFlexible.kt --
 package test.sngl.app
@@ -3039,11 +3008,17 @@ private class FlexedNode : Modifier.Node() {
         line = null
     }
 }
--- out/kotlin/android/app/src/main/java/test/sngl/app/SnglPager.kt --
+-- out/kotlin/android/app/src/main/java/test/sngl/app/SnglTabs.kt --
 package test.sngl.app
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.TabRow
+import androidx.compose.material3.TabRowDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -3051,20 +3026,31 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setText
+import androidx.compose.ui.unit.lerp
+import kotlin.math.abs
 
-// SnglPager is sngl:ui's tabs' panels: a page per tab, swiped between, every
-// one composed for as long as the pager is -- beyondViewportPageCount is the
-// count, so none is disposed and each keeps its state while another shows.
-// `selected` moves it, and a swipe that settles on another page hands that
-// page to onSelect. One settling on a disabled page goes on the way it came to
-// the next page that is not, as html's swipe chooses, or back to the selected
-// one where there is none.
+// SnglTabs is sngl:ui's tabs: a strip of a tab per tab (drawn by `tab`, handed
+// its index and whether it is the page showing) and a page per tab,
+// swiped between, every one composed for as long as the pager is --
+// beyondViewportPageCount is the count, so none is disposed and each keeps its
+// state while another shows. The strip and the pager share one PagerState, so
+// the indicator follows a swipe as it goes rather than jumping once it
+// settles. `selected` moves it, and a swipe that settles on another page hands that
+// page to onSelect; a tab pressed writes `selected`, which moves it. One settling on a disabled page
+// goes on the way it came to the next page that is not, as html's swipe
+// chooses, or back to the selected one where there is none. `bottom` puts the
+// strip below the pages, its indicator along its top edge.
 @Composable
-fun SnglPager(
+fun SnglTabs(
     modifier: Modifier,
     selected: Int,
     disabled: List<Boolean>,
+    bottom: Boolean,
     onSelect: (Int) -> Unit,
+    tab: @Composable (Int, Boolean) -> Unit,
     page: @Composable (Int) -> Unit,
 ) {
     val count = disabled.size
@@ -3088,12 +3074,76 @@ fun SnglPager(
             state.animateScrollToPage(if (next in 0 until count) next else current)
         }
     }
-    HorizontalPager(
-        state = state,
-        modifier = modifier,
-        beyondViewportPageCount = (count - 1).coerceAtLeast(0),
-        verticalAlignment = Alignment.Top,
-    ) { p -> page(p) }
+    val strip = @Composable {
+        TabRow(
+            selectedTabIndex = state.currentPage.coerceIn(0, (count - 1).coerceAtLeast(0)),
+            indicator = { positions ->
+                if (positions.isNotEmpty()) {
+                    // Between the page shown and the one a swipe is heading
+                    // to, as far as it has gone.
+                    val from = state.currentPage.coerceIn(positions.indices)
+                    val fraction = state.currentPageOffsetFraction
+                    val to = (from + if (fraction > 0) 1 else -1).coerceIn(positions.indices)
+                    val left = lerp(positions[from].left, positions[to].left, abs(fraction))
+                    val width = lerp(positions[from].width, positions[to].width, abs(fraction))
+                    TabRowDefaults.SecondaryIndicator(
+                        Modifier.fillMaxWidth()
+                            .wrapContentSize(if (bottom) Alignment.TopStart else Alignment.BottomStart)
+                            .offset(x = left)
+                            .width(width),
+                    )
+                }
+            },
+            divider = {},
+        ) {
+            for (k in 0 until count) tab(k, k == state.currentPage)
+        }
+    }
+    // The strip is measured first and the pager given what height is left,
+    // all of it where the height is bounded. Not a Column weight: in a
+    // ui.scroll the height is unbounded, a weight there measures to nothing,
+    // and the pager is to take its page's height instead.
+    Layout(
+        // A test chooses a tab as a person would, by the index it is handed
+        // as text; the tabs' own press is the strip's, which writes selected.
+        modifier = modifier.semantics {
+            setText { text ->
+                val k = text.text.toIntOrNull() ?: return@setText false
+                if (k !in 0 until count || off.getOrElse(k) { false }) return@setText false
+                select(k)
+                true
+            }
+        },
+        content = {
+            strip()
+            HorizontalPager(
+                state = state,
+                modifier = Modifier.fillMaxWidth(),
+                beyondViewportPageCount = (count - 1).coerceAtLeast(0),
+                verticalAlignment = Alignment.Top,
+            ) { p -> page(p) }
+        },
+    ) { measurables, c ->
+        val stripP = measurables[0].measure(c.copy(minHeight = 0))
+        val pagerC = if (c.hasBoundedHeight) {
+            val left = (c.maxHeight - stripP.height).coerceAtLeast(0)
+            c.copy(minHeight = left, maxHeight = left)
+        } else {
+            c.copy(minHeight = 0)
+        }
+        val pagerP = measurables[1].measure(pagerC)
+        val w = maxOf(stripP.width, pagerP.width).coerceIn(c.minWidth, c.maxWidth)
+        val h = (stripP.height + pagerP.height).coerceIn(c.minHeight, c.maxHeight)
+        layout(w, h) {
+            if (bottom) {
+                pagerP.placeRelative(0, 0)
+                stripP.placeRelative(0, pagerP.height)
+            } else {
+                stripP.placeRelative(0, 0)
+                pagerP.placeRelative(0, stripP.height)
+            }
+        }
+    }
 }
 -- out/kotlin/android/app/src/test/kotlin/test/sngl/app/MainScreenTest.kt --
 // Code generated by sngl (android) from app.sngl; DO NOT EDIT.
@@ -3126,8 +3176,8 @@ class MainScreenTest {
             composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("press")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
             composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("press")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         }
-        composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("strip__change") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("strip__change") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
+        composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("strip")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetText) { it(androidx.compose.ui.text.AnnotatedString((1).toString())) }; composeTestRule.waitForIdle()
+        composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("strip")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetText) { it(androidx.compose.ui.text.AnnotatedString((0).toString())) }; composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag(\"c\")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue(\"c\"))", (composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("c")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("c")))
         if ((composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("c")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("c"))) {
             org.junit.Assert.assertTrue("((SnglInstances[\"c\"]!![\"hits\"]!!(listOf()) as Int) == 2)", ((SnglInstances["c"]!!["hits"]!!(listOf()) as Int) == 2))
@@ -3138,12 +3188,12 @@ class MainScreenTest {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         composeRule.setContent { MainScreen(c) }
-        composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("strip__change") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
+        composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("strip")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetText) { it(androidx.compose.ui.text.AnnotatedString((1).toString())) }; composeTestRule.waitForIdle()
         if ((composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("tap")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("tap"))) {
             composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("tap")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         }
-        composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("strip__change") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("strip__change") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
+        composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("strip")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetText) { it(androidx.compose.ui.text.AnnotatedString((0).toString())) }; composeTestRule.waitForIdle()
+        composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("strip")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetText) { it(androidx.compose.ui.text.AnnotatedString((1).toString())) }; composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag(\"tap\")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue(\"tap\"))", (composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("tap")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("tap")))
         if ((composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("tap")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("tap"))) {
             composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("tap")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
@@ -3156,9 +3206,9 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.mounts == 1)", (c.mounts == 1))
-        composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("strip__change") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "2"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("strip__change") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("strip__change") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "2"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
+        composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("strip")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetText) { it(androidx.compose.ui.text.AnnotatedString((2).toString())) }; composeTestRule.waitForIdle()
+        composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("strip")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetText) { it(androidx.compose.ui.text.AnnotatedString((0).toString())) }; composeTestRule.waitForIdle()
+        composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("strip")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetText) { it(androidx.compose.ui.text.AnnotatedString((2).toString())) }; composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.mounts == 1)", (c.mounts == 1))
     }
 
@@ -3910,6 +3960,6 @@ pass sha256:16bd9a4e2b47fba05bda7d7d7ac3c487
 -- run/go/gtk4 --
 pass sha256:ea7c50d684b6237193d02db00bd96421
 -- run/kotlin/android --
-pass sha256:00841da6e173c5a46f9a2984ca5f9c6b
+pass sha256:f1c90bbe3256a24c5173df54133d0a02
 -- run/none/html --
 pass sha256:f65adc8bf86b8cc6bdde94c2272c9ffc

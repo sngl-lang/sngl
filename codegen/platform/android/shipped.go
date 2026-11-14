@@ -9,8 +9,8 @@ import (
 	"duckfam.us/sngl/ir"
 )
 
-// dateFieldKt is SnglDateField's source, scrollKt SnglScroll's, pagerKt
-// SnglPager's, gridKt SnglGrid's, choosesKt snglChooses's, flexShareKt snglFlexShare's,
+// dateFieldKt is SnglDateField's source, scrollKt SnglScroll's, tabsKt
+// SnglTabs's, gridKt SnglGrid's, choosesKt snglChooses's, flexShareKt snglFlexShare's,
 // flexibleKt snglFlexible's and snglFlexed's, and appbarKt SnglAppBar's with
 // the menu's composables.
 //
@@ -20,8 +20,8 @@ var dateFieldKt string
 //go:embed scroll.kt
 var scrollKt string
 
-//go:embed pager.kt
-var pagerKt string
+//go:embed tabs.kt
+var tabsKt string
 
 //go:embed grid.kt
 var gridKt string
@@ -64,7 +64,7 @@ var shippedComposables = []struct {
 }{
 	{intrinsic: intrinsicNS + "SnglDateField", name: "SnglDateField", src: dateFieldKt},
 	{intrinsic: intrinsicNS + "SnglScroll", name: "SnglScroll", src: scrollKt},
-	{intrinsic: intrinsicNS + "SnglPager", name: "SnglPager", src: pagerKt},
+	{intrinsic: intrinsicNS + "SnglTabs", name: "SnglTabs", src: tabsKt},
 	{intrinsic: intrinsicNS + "SnglGrid", name: "SnglGrid", src: gridKt},
 	{call: "snglChooses", name: "SnglChooses", src: choosesKt},
 	{intrinsic: intrinsicNS + "Screen", name: "SnglAppBar", src: appbarKt},

@@ -27,6 +27,10 @@ component _example_link node {
 // How a tab strip marks the selected tab.
 enum TabsVariant { underline, pills }
 
+// Where a tab strip sits: above its panels, or below them, as an app's main
+// navigation does on a phone.
+enum TabsPlacement { top, bottom }
+
 // One tab of a `tabs`: data, since it names itself as its family, so the tabs
 // read their tabs as a list rather than rendering them. What it is written
 // with is its panel, mounted with the tabs and shown while it is the selected
@@ -48,16 +52,19 @@ component tab(
 // preferred. `selected` is the 0-based index of the selected tab and is
 // two-way bound; `@change` fires with the index the user chose, by pressing a
 // tab or, where the platform swipes between panels, by swiping. `variant`
-// styles the tab strip, where a target draws one of its own.
+// styles the tab strip, where a target draws one of its own, and `placement`
+// puts it above or below the panels where a target can move it (android,
+// html); bubbletea, gtk4, fyne and win32 keep theirs on top.
 component tabs(
     :selected int,
     variant   TabsVariant = TabsVariant.underline,
+    placement TabsPlacement = TabsPlacement.top,
     style     Style = Style{},
     @change(index int),
     // The tabs, in the order the strip shows them.
     items     ...component tab,
 ) node {
-    vbox(style={...style}) {
+    vbox(style={...style, flexDirection=placement == TabsPlacement.bottom ? FlexDirection.columnReverse : FlexDirection.column}) {
         hbox(style={gap=4px}) {
             for var k, t = items {
                 button(
