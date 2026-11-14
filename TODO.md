@@ -851,6 +851,12 @@ service, showing a native widget, a slider — not media-specific.
   SNGL `enum`: struct fields and results of that type take it, and `match`
   and `==` read its members by name. Values crossing to android's golib
   stay integers.
+- [ ] **android: a branch with a `var` loses the window inset.** A `var`
+  declared inside an `if` at the window's root moves that branch into a
+  helper composable (`screen.go`'s `sub.atRoot = false`), so its nodes skip
+  the root's `safeDrawingPadding` and draw under the status bar.
+  cog-feed-sngl `app/main.sngl` hoists `var tab` to the window to dodge it.
+  The helper should carry the root's inset when it is the window's content.
 - [ ] **A navigation bar.** `ui.tabs` draws a strip above its panels
   (Android: a `TabRow` at the top); an app whose tabs are its main
   navigation wants Material's bottom `NavigationBar` on Android, a sidebar
