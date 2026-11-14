@@ -851,6 +851,12 @@ service, showing a native widget, a slider — not media-specific.
   SNGL `enum`: struct fields and results of that type take it, and `match`
   and `==` read its members by name. Values crossing to android's golib
   stay integers.
+- [ ] **A navigation bar.** `ui.tabs` draws a strip above its panels
+  (Android: a `TabRow` at the top); an app whose tabs are its main
+  navigation wants Material's bottom `NavigationBar` on Android, a sidebar
+  or header switcher on gtk4, and a key-driven strip on bubbletea.
+  cog-feed-sngl `app/main.sngl` stands in with a row of buttons. A
+  `ui.tabs` variant (`navigation`) or a `nav.bar` would do.
 - [ ] **`go:` importer: keep Go field names.** A field is imported as
   `lowerFirst` of its Go name (`URL` → `url`) and emitted back to Go as
   `ExportName` of that (`Url`), so a field with an initialism doesn't
