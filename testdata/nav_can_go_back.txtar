@@ -1347,7 +1347,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
                 }
                 Button(onClick = {
                     pages__nav.navigate(_page__valueRoute1())
-                }, modifier = Modifier.testTag("toAbout").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                }, modifier = Modifier.testTag("toAbout").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = "About", modifier = Modifier)
                 }
             }
@@ -1536,4 +1536,4 @@ pass sha256:841fcb8dd5b9127e0c1d0dcb903f6fdd
 -- run/go/gtk4 --
 pass sha256:9b1fbdc366e49d860f3c0e242ae9b6bc
 -- run/kotlin/android --
-pass sha256:fa20068808c94c01b89e4fa11b4d6eeb
+pass sha256:8df26bed506cd8104a5287cae2efd652

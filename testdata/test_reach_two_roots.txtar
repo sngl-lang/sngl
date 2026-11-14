@@ -964,12 +964,12 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
         Column {
             Button(onClick = {
                 state.a__inst0 = (state.a__inst0 + 1)
-            }, modifier = Modifier.testTag("b").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("b").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "a", modifier = Modifier)
             }
             Button(onClick = {
                 state.z__inst0 = (state.z__inst0 + 1)
-            }, modifier = Modifier.testTag("b__own0").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("b__own0").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "z", modifier = Modifier)
             }
         }
@@ -1091,6 +1091,6 @@ pass sha256:b9f333b472a31e76fc6c5824a0ff0c3b
 -- run/go/gtk4 --
 pass sha256:c0b20e878b92349101c8ffeff287d31c
 -- run/kotlin/android --
-pass sha256:66e0fcb793473068914ca282c18f38fb
+pass sha256:c89cd17f7499d8f6474046b306c28de1
 -- run/none/html --
 pass sha256:db3b7a19de890fe58fae19b97648e232

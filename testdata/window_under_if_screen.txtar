@@ -617,7 +617,7 @@ fun MainScreen() {
             Text(text = n.toString(), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
                 n += 1
-            }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "+", modifier = Modifier)
             }
         }, onClosed = {
@@ -647,4 +647,4 @@ fun __window_state0(__start_visible: Boolean = true, title: String, slotContent:
 -- run/go/bubbletea --
 pass sha256:400ac2a5efbd25c432239d07ce26577a
 -- run/kotlin/android --
-pass sha256:1bff852965d6a759da6225f6791086fe
+pass sha256:1047248fadac27b6f4f5d803b28cb693

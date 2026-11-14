@@ -1181,7 +1181,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         Button(onClick = {
             state.shown = false
-        }, modifier = Modifier.testTag("hide"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("hide"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "h", modifier = Modifier)
         }
         for (x in listOf(__anon_id_elem_c6a818(id = "p", elem = "p"), __anon_id_elem_c6a818(id = "q", elem = "q"))) {
@@ -1574,7 +1574,7 @@ pass sha256:494a18d3def676d6bfbb9f048e4fe5e1
 -- run/go/gtk4 --
 pass sha256:e56892497fdb1a1ce295dd4a9ef75156
 -- run/kotlin/android --
-pass sha256:6525e0beebfde78791c100a3c6ef61d3
+pass sha256:d5bf7ec27357701590fed3e462e980a9
 -- run/none/html --
 pass sha256:f406eb3b0b69f896ac65d0158571c47a
 -- testrun/html/none/component_func_reads_loop_prop.sngl/main/1 --

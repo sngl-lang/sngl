@@ -72,12 +72,12 @@ fun MainScreen() {
         Column {
             Button(onClick = {
                 size__inst0 = scores__inst0.size
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "count", modifier = Modifier)
             }
             Button(onClick = {
                 size__inst0 = scores__inst0.getOrDefault("alice", 0)
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "check", modifier = Modifier)
             }
             Text(text = size__inst0.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -85,4 +85,4 @@ fun MainScreen() {
     }
 }
 -- run/kotlin/android --
-pass sha256:82cc33b03912f081075c8616a8950cb5
+pass sha256:6372bec98fddacedf816147210013166

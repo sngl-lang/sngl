@@ -3314,7 +3314,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
             Text(text = (("[fixed:" + state.hits__inst0.toString()) + "]"), modifier = Modifier.testTag("shown"), style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
                 state.hits__inst0 = (state.hits__inst0 + 1)
-            }, modifier = Modifier.testTag("hit__reach3"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("hit__reach3"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "hit", modifier = Modifier)
             }
             if ((state.hits__inst0 >= 2)) {
@@ -3339,7 +3339,7 @@ fun Badge__site0(label: String = "", __ctx_flexShare: (Float) -> androidx.compos
     Text(text = (((("[" + label) + ":") + hits.toString()) + "]"), modifier = Modifier.testTag("shown"), style = LocalTextStyle.current.merge(TextStyle.Default))
     Button(onClick = {
         hits = (hits + 1)
-    }, modifier = Modifier.testTag("hit__reach0"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+    }, modifier = Modifier.testTag("hit__reach0"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
         Text(text = "hit", modifier = Modifier)
     }
     if ((hits >= 2)) {
@@ -3362,7 +3362,7 @@ fun Badge__site1(label: String = "", __ctx_flexShare: (Float) -> androidx.compos
     Text(text = (((("[" + label) + ":") + hits.toString()) + "]"), modifier = Modifier.testTag("shown"), style = LocalTextStyle.current.merge(TextStyle.Default))
     Button(onClick = {
         hits = (hits + 1)
-    }, modifier = Modifier.testTag("hit__reach1").then(__copy.let { __key -> Modifier.semantics { this[SnglCopy] = __key } }), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+    }, modifier = Modifier.testTag("hit__reach1").then(__copy.let { __key -> Modifier.semantics { this[SnglCopy] = __key } }), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
         Text(text = "hit", modifier = Modifier)
     }
     if ((hits >= 2)) {
@@ -3385,7 +3385,7 @@ fun Badge__site2(label: String = "", __ctx_flexShare: (Float) -> androidx.compos
     Text(text = (((("[" + label) + ":") + hits.toString()) + "]"), modifier = Modifier.testTag("shown"), style = LocalTextStyle.current.merge(TextStyle.Default))
     Button(onClick = {
         hits = (hits + 1)
-    }, modifier = Modifier.testTag("hit__reach2"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+    }, modifier = Modifier.testTag("hit__reach2"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
         Text(text = "hit", modifier = Modifier)
     }
     if ((hits >= 2)) {
@@ -4334,6 +4334,6 @@ pass sha256:20a360274b3c1377ad4fae0cb2b29d31
 -- run/go/gtk4 --
 pass sha256:b65f0bd4920f660f6f55ad15bd428586
 -- run/kotlin/android --
-pass sha256:8ea846989bce87e904958b471011d7c7
+pass sha256:acde3417347becbe534d45114c2a3b14
 -- run/none/html --
 pass sha256:66ec403d2ce8240605c304298e58d823

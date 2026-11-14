@@ -613,7 +613,7 @@ fun MainScreen() {
                 }
                 var ys = mutableListOf<Int>(1, 2, 3)
                 total2__inst0 = (total2__inst0 + total(ys))
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "sum", modifier = Modifier)
             }
             Text(text = total2__inst0.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -711,6 +711,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:cee2f5b72cb575b3a40dc3eae6191f1f
 -- run/kotlin/android --
-pass sha256:4f4db66811c47ba66884948eeadb44e7
+pass sha256:1895e6e325c87f4fb95906e6545f9d66
 -- run/none/html --
 pass sha256:f210dfe1cecc0d909b1679d6b82b97c4

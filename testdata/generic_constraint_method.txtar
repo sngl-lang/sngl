@@ -327,7 +327,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
         Button(onClick = {
             state.ns.add(3)
             state.ps.add(Point(y = 4))
-        }, modifier = Modifier.testTag("grow").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("grow").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "grow", modifier = Modifier)
         }
     }
@@ -529,6 +529,6 @@ window.__sngl_boot = () => {
 -- run/go/fyne --
 pass sha256:f268087a11c8be8e2fed2d4ba5feb023
 -- run/kotlin/android --
-pass sha256:dc25e2cf1cd7d5d9861ce5f06b312656
+pass sha256:45057f201846461cec6283a60b0afb08
 -- run/none/html --
 pass sha256:854ba5b8cf3c93f5b849f64722b2d0ae

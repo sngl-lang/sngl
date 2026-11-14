@@ -1440,12 +1440,12 @@ fun MainScreen() {
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Button(onClick = {
                 uptime__inst0 += 1
-            }, modifier = Modifier.testTag("tick"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("tick"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "tick", modifier = Modifier)
             }
             Button(onClick = {
                 shown__inst0 = !shown__inst0
-            }, modifier = Modifier.testTag("flip"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("flip"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "flip", modifier = Modifier)
             }
             if (shown__inst0) {
@@ -1879,6 +1879,6 @@ pass sha256:b3825ac1493df7e271e668d0bd35797a
 -- run/go/gtk4 --
 pass sha256:49e9b5da9c1b1b2e2738eeca9f3e6c4b
 -- run/kotlin/android --
-pass sha256:02c3c8bdd6b04cabc5771350189dfa7f
+pass sha256:bdda9c32253146b01b8329ecc269facd
 -- run/none/html --
 pass sha256:da0ec9e894c66905da280c1665a48642

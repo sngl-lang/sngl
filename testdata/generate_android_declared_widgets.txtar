@@ -317,10 +317,10 @@ fun MainScreen() {
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Button(onClick = {
                 n__inst0 += 1
-            }, modifier = flexed(styleModifier(Style(padding = Measurement(px = 4.0)), false), null, { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = flexed(styleModifier(Style(padding = Measurement(px = 4.0)), false), null, { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "bump", modifier = Modifier)
             }
-            Button(onClick = {}, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            Button(onClick = {}, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "quiet", modifier = Modifier)
             }
             Badge(modifier = flexed(styleModifier(Style(padding = Measurement(px = 6.0)), false), null, { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), containerColor = BadgeDefaults.containerColor, contentColor = contentColorFor(BadgeDefaults.containerColor)) {
@@ -334,7 +334,7 @@ fun MainScreen() {
                 Text(text = "Tag", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
             }
             Column(modifier = flexed(styleModifier(Style(padding = Measurement(px = 9.0)), true), null, { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() })) {
-                Button(onClick = {}, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                Button(onClick = {}, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = "New", modifier = Modifier)
                 }
             }
@@ -676,4 +676,4 @@ private class FlexedNode : Modifier.Node() {
     }
 }
 -- run/kotlin/android --
-pass sha256:f9eb973764124eee218937ff005a21d0
+pass sha256:dc63e06848a21eb584d00853c0dd028c

@@ -351,7 +351,7 @@ fun MainScreen() {
             }
             Button(onClick = {
                 n += 1
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "+", modifier = Modifier)
             }
         }
@@ -581,6 +581,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/fyne --
 pass sha256:369b64af340417a68a1168b34a25e501
 -- run/kotlin/android --
-pass sha256:6c137ad117451b122036e0347ac0c934
+pass sha256:5dfdb443e85064a28322e96300a8d30f
 -- run/none/html --
 pass sha256:1d0e81056d3e89c445b4a9aceed26fac

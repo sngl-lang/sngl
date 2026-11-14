@@ -96,7 +96,7 @@ func testAWordOfAnInstanceInFrench(t test.Test, c plain) {
   "{count, plural, one{# book} other{# books}}": {"translations": {"fr": "{count, plural, one{# livre} other{# livres}}"}}
 }
 -- testrun/android/kotlin/app.sngl/greeting/1 --
-sha256:1f1e44baaf36598ed76e5820b603df8a
+sha256:bdccdd93e3a88429532e08bdac3d8928
 {
   "results": [
     {
@@ -106,7 +106,7 @@ sha256:1f1e44baaf36598ed76e5820b603df8a
   ]
 }
 -- testrun/android/kotlin/app.sngl/outer/1 --
-sha256:0bbabea7597a650110bc365912d1d583
+sha256:bca8aac6d351069c009a194de81cfb9b
 {
   "results": [
     {
@@ -116,7 +116,7 @@ sha256:0bbabea7597a650110bc365912d1d583
   ]
 }
 -- testrun/android/kotlin/app.sngl/plain/1 --
-sha256:490952c2ec72f7778bd373f28cc87a4b
+sha256:bc6f5123d7cf50740fa1adccc2564e3b
 {
   "results": [
     {

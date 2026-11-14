@@ -1339,7 +1339,7 @@ fun MainScreen() {
                 	}
                 }
                 last__inst0 = (when (roll__inst0()) { Status.ACTIVE -> label(status__inst0); else -> "rolled" })
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "Roll", modifier = Modifier)
             }
             Text(text = last__inst0, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -1553,6 +1553,6 @@ pass sha256:9dda7cd9183637282c05391e710b8ced
 -- run/go/gtk4 --
 pass sha256:4e9ccc89aeec05155ab4947239d023e3
 -- run/kotlin/android --
-pass sha256:3e70fef7309827fd0b084950fc7fe213
+pass sha256:18b1a3b07a840018615a3760b9ba444b
 -- run/none/html --
 pass sha256:0434191529fcc3a69d6b0b3117219823

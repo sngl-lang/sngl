@@ -342,7 +342,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
             state.d = Direction.DOWN
             state.c = (state.c + 1)
             state.p = Point(x = (state.p.x + 1), y = state.p.y)
-        }, modifier = Modifier.testTag("turn").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("turn").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "turn", modifier = Modifier)
         }
     }
@@ -464,6 +464,6 @@ window.__sngl_boot = () => {
 -- run/go/fyne --
 pass sha256:373229ce263d3d5d963ea27a0068ec10
 -- run/kotlin/android --
-pass sha256:5568c65bb010d8802b8f1b8b3fc60c00
+pass sha256:32740b54459c0cd2e63c47116263cc9f
 -- run/none/html --
 pass sha256:30f1394055b63c75cdabe2d822936b6a

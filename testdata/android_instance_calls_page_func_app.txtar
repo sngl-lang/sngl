@@ -662,7 +662,7 @@ fun MainScreen() {
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Button(onClick = {
                 shown__inst0 = !shown__inst0
-            }, modifier = Modifier.testTag("t"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("t"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "t", modifier = Modifier)
             }
             if (shown__inst0) {
@@ -970,6 +970,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:e7f1aa0bd7099a717f6d26e8f22d23e7
 -- run/kotlin/android --
-pass sha256:d66a03e5c7c612add630940261606d08
+pass sha256:4e5629e9e7fd395c89be09574e01f9ac
 -- run/none/html --
 pass sha256:2a1ce3708158a15d1ee6879ad441b8cc

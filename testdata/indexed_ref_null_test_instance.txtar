@@ -1840,12 +1840,12 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         Button(onClick = {
             state.skip = "a"
-        }, modifier = Modifier.testTag("move"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("move"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "m", modifier = Modifier)
         }
         Button(onClick = {
             state.open = false
-        }, modifier = Modifier.testTag("shut"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("shut"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "c", modifier = Modifier)
         }
         if (state.open) {
@@ -1868,7 +1868,7 @@ fun Badge(label: String = "", __ctx_flexShare: (Float) -> androidx.compose.ui.Mo
 
     Button(onClick = {
         hits = (hits + 1)
-    }, modifier = Modifier.testTag("hit"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+    }, modifier = Modifier.testTag("hit"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
         Text(text = ((("hit " + label) + " ") + hits.toString()), modifier = Modifier)
     }
 }
@@ -2396,6 +2396,6 @@ pass sha256:a71b5dadda45ad9c2e15a4c4bf8e36ff
 -- run/go/gtk4 --
 pass sha256:fb20cab209d573c87fb298800a59ba7c
 -- run/kotlin/android --
-pass sha256:c6cf2878e78daa4de283044544562332
+pass sha256:01473f3a84cd3e939f19d370e6ff6a0d
 -- run/none/html --
 pass sha256:c29ef4c334effa83269156ab70d65697

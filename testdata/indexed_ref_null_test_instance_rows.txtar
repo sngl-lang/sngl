@@ -1959,7 +1959,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         Button(onClick = {
             state.skip = "a"
-        }, modifier = Modifier.testTag("move"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("move"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "m", modifier = Modifier)
         }
         for (r in state.rows) {
@@ -1978,7 +1978,7 @@ fun Badge(label: String = "", __ctx_flexShare: (Float) -> androidx.compose.ui.Mo
 
     Button(onClick = {
         hits = (hits + 1)
-    }, modifier = Modifier.testTag("hit"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+    }, modifier = Modifier.testTag("hit"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
         Text(text = ((("hit " + label) + " ") + hits.toString()), modifier = Modifier)
     }
 }
@@ -2569,6 +2569,6 @@ pass sha256:f943c8a4d3faf0d89e7e2a48e3d9f00f
 -- run/go/gtk4 --
 pass sha256:85215e329416e422b8d43bfd760b6585
 -- run/kotlin/android --
-pass sha256:f078e32a60978087bd033a9c119eee25
+pass sha256:12ea9832ec260f8caff4ae1035d19eb1
 -- run/none/html --
 pass sha256:3d437d586544182c8595dbbfb2104596

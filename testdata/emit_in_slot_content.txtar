@@ -768,7 +768,7 @@ fun MainScreen() {
                     key(i.id) {
                         Button(onClick = {
                             got = i.elem
-                        }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                        }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                             Text(text = ("p" + i.elem.toString()), modifier = Modifier)
                         }
                     }
@@ -778,7 +778,7 @@ fun MainScreen() {
             Row(modifier = Modifier.snglFlexible(true)) {
                 Button(onClick = {
                     got = 5
-                }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = "inc", modifier = Modifier)
                 }
             }
@@ -983,6 +983,6 @@ pass sha256:265f1db0673272201b9762042f47086d
 -- run/go/fyne --
 pass sha256:9c7b6cb440f83fd02e12ea5b7d05a6f1
 -- run/kotlin/android --
-pass sha256:35be349eabc423175d91559da62b58cc
+pass sha256:029c6d623e0611b968b98ccbaf4bb9ee
 -- run/none/html --
 pass sha256:e062eb15bbca01392e58af8c753422a6

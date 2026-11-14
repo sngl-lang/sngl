@@ -2708,7 +2708,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         Button(onClick = {
             state.items.add(3)
-        }, modifier = Modifier.testTag("add"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("add"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "add", modifier = Modifier)
         }
         for (i in __identified1(state.items)) {
@@ -2742,7 +2742,7 @@ fun Card(start: Int = 0, __ctx_flexShare: (Float) -> androidx.compose.ui.Modifie
     Column(modifier = Modifier.snglFlexible(false)) {
         Button(onClick = {
             rows.add((start + 100))
-        }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "more", modifier = Modifier)
         }
         for (r in __identified0(rows)) {
@@ -3598,6 +3598,6 @@ pass sha256:580933245b56a6401985658fd065f4c4
 -- run/go/gtk4 --
 pass sha256:ae18f1647ea8b7ecc07d57ea54541904
 -- run/kotlin/android --
-pass sha256:1d933a768c970be005304ec22d00d2db
+pass sha256:7ed7dfc10ebc1841dabb9efc7db138a5
 -- run/none/html --
 pass sha256:5e03bb83527225899a70a148307a8ca8

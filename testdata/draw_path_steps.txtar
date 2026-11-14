@@ -1474,7 +1474,7 @@ fun MainScreen() {
             }
             Button(onClick = {
                 closed__inst0 = true
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "close", modifier = Modifier)
             }
         }
@@ -1789,6 +1789,6 @@ pass sha256:5646c6196dc7557d5e9ae98cf2867b16
 -- run/go/gtk4 --
 pass sha256:5077a9536977e287b2478fce6555119e
 -- run/kotlin/android --
-pass sha256:1d5b8036d1323fef3d2d11019b0482af
+pass sha256:dcb8c2140a6c23183ce825432507a56b
 -- run/none/html --
 pass sha256:e7a97635a33907e91336debbd158dd39

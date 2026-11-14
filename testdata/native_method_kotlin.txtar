@@ -89,10 +89,10 @@ fun MainScreen() {
         }
         Button(onClick = {
             d__inst0 = (kotlin.math.hypot(3.0, 4.0) + kotlin.math.atan2(y = 1.0, x = 2.0))
-        }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "ab".repeat(2), modifier = Modifier)
         }
     }
 }
 -- run/kotlin/android --
-pass sha256:35fd5f22b00287e03e87bef80b3ae80b
+pass sha256:e2827743f0583095e1c9b6c5de3a47bc

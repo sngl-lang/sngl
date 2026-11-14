@@ -434,22 +434,22 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
         Button(onClick = {
             state.limit = null
             state.name = "a"
-        }, modifier = Modifier.testTag("same").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("same").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "same", modifier = Modifier)
         }
         Button(onClick = {
             state.limit = 2
-        }, modifier = Modifier.testTag("set").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("set").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "set", modifier = Modifier)
         }
         Button(onClick = {
             state.limit = 2
-        }, modifier = Modifier.testTag("again").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("again").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "again", modifier = Modifier)
         }
         Button(onClick = {
             state.name = null
-        }, modifier = Modifier.testTag("clear").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("clear").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "clear", modifier = Modifier)
         }
         DisposableEffect(__anon_limit_name_3fc192(limit = state.limit, name = state.name)) {
@@ -678,6 +678,6 @@ window.__sngl_boot = () => {
 -- run/go/fyne --
 pass sha256:3a69039b441c5fe749c32dca099d6af1
 -- run/kotlin/android --
-pass sha256:5fc060d9f9340832393e8d62833d3260
+pass sha256:7e06037bc1b281098d167f751d640af3
 -- run/none/html --
 pass sha256:1cb838f4b21fb95eeba447707a8d0f3c

@@ -724,7 +724,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         Button(onClick = {
             state.shown = !state.shown
-        }, modifier = Modifier.testTag("t"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("t"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "t", modifier = Modifier)
         }
         if (state.shown) {
@@ -1090,6 +1090,6 @@ window.__sngl_boot = () => {
 -- run/go/bubbletea --
 pass sha256:a3610ff870d83df1f8abe9fa3e7b4a0b
 -- run/kotlin/android --
-pass sha256:bafa3bf2490ebd46b947b75098677aae
+pass sha256:a147a59a3474384e6be113c823afdcc9
 -- run/none/html --
 pass sha256:467b6648f0eec5d775c56578b2b67a16

@@ -2343,12 +2343,12 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         Button(onClick = {
             state.shown = !state.shown
-        }, modifier = Modifier.testTag("ts"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("ts"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "s", modifier = Modifier)
         }
         Button(onClick = {
             state.other = !state.other
-        }, modifier = Modifier.testTag("to"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("to"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "o", modifier = Modifier)
         }
         if (state.other) {
@@ -2358,7 +2358,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
             Badge(label = "m", __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() })
             Button(onClick = {
                 state.mh = (state.mh + 1)
-            }, modifier = Modifier.testTag("k"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("k"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = ("mk" + state.mh.toString()), modifier = Modifier)
             }
         }
@@ -2371,7 +2371,7 @@ fun Badge(label: String = "", __ctx_flexShare: (Float) -> androidx.compose.ui.Mo
 
     Button(onClick = {
         hits = (hits + 1)
-    }, modifier = Modifier.testTag("hit"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+    }, modifier = Modifier.testTag("hit"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
         Text(text = (label + hits.toString()), modifier = Modifier)
     }
 }
@@ -2386,7 +2386,7 @@ fun Panel(__ctx_flexShare: (Float) -> androidx.compose.ui.Modifier = snglFlexSha
             Badge(label = "p", __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() })
             Button(onClick = {
                 ph = (ph + 1)
-            }, modifier = Modifier.testTag("k__own0"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("k__own0"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = ("pk" + ph.toString()), modifier = Modifier)
             }
         }
@@ -3137,6 +3137,6 @@ pass sha256:936438367c4da4211c82b1b62a9d2446
 -- run/go/gtk4 --
 pass sha256:2e46c06b87553662584c1889d92888c8
 -- run/kotlin/android --
-pass sha256:bd7b7a3a3308cba170b3b1c46643ac8d
+pass sha256:131a00bf4d783c8284466e5c4a9f04de
 -- run/none/html --
 pass sha256:5a533c951b435d24177f3e52b3d69d92

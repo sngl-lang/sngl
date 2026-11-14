@@ -929,7 +929,7 @@ fun MainScreen() {
                 	val e = __e.event
                 	caught = e.message
                 }
-            }, modifier = Modifier.testTag("call").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("call").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "Call", modifier = Modifier)
             }
             Button(onClick = {
@@ -939,7 +939,7 @@ fun MainScreen() {
                 	val e = __e.event
                 	caught = e.message
                 }
-            }, modifier = Modifier.testTag("direct").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("direct").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "Raise", modifier = Modifier)
             }
             Text(text = caught, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -1036,6 +1036,6 @@ pass sha256:dab4d9e853af493fa96bae5d47ea564f
 -- run/go/html --
 pass sha256:c97dcdc7f518111192194d2ed80d3c7e
 -- run/kotlin/android --
-pass sha256:62d735f4b6be70c41c8a8aa63aad79f8
+pass sha256:2c46d59deacfa7f2dd0921e2e25ef850
 -- run/none/html --
 pass sha256:f875f6c669a8bf464ecb11916209b395

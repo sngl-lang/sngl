@@ -914,7 +914,7 @@ fun MainScreen() {
                 	}
                 	__onError()
                 }
-            }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "go", modifier = Modifier)
             }
             Text(text = caught, modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -1127,6 +1127,6 @@ pass sha256:1051bc6ba8d836783b61ab1b3c9be0e4
 -- run/go/html --
 pass sha256:6de026bae683d8cab435041655179fee
 -- run/kotlin/android --
-pass sha256:687c994e33096e5023602793c95202b6
+pass sha256:a162277d04c13acef728b059de3f3a97
 -- run/none/html --
 pass sha256:a6b6bbaaa6850a2781f0628550f4db8a

@@ -706,7 +706,7 @@ fun MainScreen() {
         Column {
             Button(onClick = {
                 n = (n * 10)
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "open", modifier = Modifier)
             }
             Text(text = n.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -759,6 +759,6 @@ pass sha256:ed21cd65a339752e2be1c70ea4131991
 -- run/go/gtk4 --
 pass sha256:12d9c0db2ea9a55fb4c0ea08b52999ea
 -- run/kotlin/android --
-pass sha256:1ac3174731813b7ed050bbb70e38400d
+pass sha256:0823a7ea206747a816998097e3c78617
 -- run/none/html --
 pass sha256:e25a89802a88686db464cfad0044c7e7

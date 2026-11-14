@@ -1954,7 +1954,7 @@ fun MainScreen() {
 }) }).toTypedArray())) {
                 Button(onClick = {
                     it.select()
-                }, modifier = Modifier.testTag("pick"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                }, modifier = Modifier.testTag("pick"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = it.label, modifier = Modifier)
                 }
             }
@@ -2195,6 +2195,6 @@ pass sha256:f2eb6b336e50f0a0f531dccbb1ed92a6
 -- run/go/html --
 pass sha256:5510c033443eae0827f90d3aa3e3e6d0
 -- run/kotlin/android --
-pass sha256:e32897f0dfc211ad4d3b97a7688625eb
+pass sha256:e1bbfcdb1b507b5995e3d6e48fb7930d
 -- run/none/html --
 pass sha256:245a01f38feb87dea6f666b8b579b8c3

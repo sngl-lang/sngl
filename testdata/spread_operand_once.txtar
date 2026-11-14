@@ -925,19 +925,19 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
         Button(onClick = {
             var __spread0 = state.next()
             state.got = state.add(__spread0.x, __spread0.y)
-        }, modifier = Modifier.testTag("once").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("once").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "once", modifier = Modifier)
         }
         Button(onClick = {
             state.got = state.add(state.p.x, state.p.y)
-        }, modifier = Modifier.testTag("path").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("path").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "path", modifier = Modifier)
         }
         Button(onClick = {
             var __spread1 = state.next()
             var __spread2 = state.swap(__spread1.x, __spread1.y)
             state.got = state.add(__spread2.x, __spread2.y)
-        }, modifier = Modifier.testTag("nested").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("nested").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "nested", modifier = Modifier)
         }
         Text(text = state.got.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -1094,6 +1094,6 @@ pass sha256:07cd149557e88b10587b3e78a850616c
 -- run/go/fyne --
 pass sha256:89da5eb9246a156aeaa5599e9e9bdb45
 -- run/kotlin/android --
-pass sha256:fbe600fa875f5d96725c434d1e5e4f99
+pass sha256:21ba32e4ac80d9168a701e2d859cf7e0
 -- run/none/html --
 pass sha256:a409334766150b717d962a7b82695dc5

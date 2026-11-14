@@ -1380,14 +1380,14 @@ fun MainScreen() {
             Text(text = ((nth__int__inst0(listOf(1, 2)).toString() + " ") + nth__string__inst0(listOf("a", "b"))), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
                 k__inst0 = 1
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "k", modifier = Modifier)
             }
             Button(onClick = {
                 n = 2
                 (blank__string.toMutableList()).let { __v -> e.clear(); e.addAll(__v) }
                 acts(1, "s")
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "go", modifier = Modifier)
             }
         }
@@ -1536,6 +1536,6 @@ pass sha256:fcb43066c634ae23c250e179ef99d1a1
 -- run/go/gtk4 --
 pass sha256:a1269db2d9efb38bd3677fee20b797f1
 -- run/kotlin/android --
-pass sha256:d0a850091cabca827094da4fea2ef9c4
+pass sha256:66b48570484ffbc15b0f364da58ae5ac
 -- run/none/html --
 pass sha256:7f5a9824a25d979cb2f39360fcc1ae48

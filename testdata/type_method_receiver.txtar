@@ -960,7 +960,7 @@ fun MainScreen() {
             Button(onClick = {
                 bonus += 1
                 n = 2
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "go", modifier = Modifier)
             }
         }
@@ -1058,6 +1058,6 @@ pass sha256:50270f9b3d772401e26a1ed612e5612f
 -- run/go/gtk4 --
 pass sha256:ef8dc739639754f822f625f1993c11bf
 -- run/kotlin/android --
-pass sha256:00d410e3f5080820a949cde59fcafc7d
+pass sha256:cdf1904d7ba63574eec961269623eb8d
 -- run/none/html --
 pass sha256:72eed9e2bf9a7498161522bfc560620c

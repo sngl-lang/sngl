@@ -522,7 +522,7 @@ fun MainScreen() {
             Text(text = (("closed " + closes.toString()) + " times"), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
                 shown = false
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "Hide", modifier = Modifier)
             }
         }
@@ -531,4 +531,4 @@ fun MainScreen() {
 -- run/go/bubbletea --
 pass sha256:b4c67fe19191991e0b02f6f3bfeadca2
 -- run/kotlin/android --
-pass sha256:4583208f9845ed4014ace0ac3f9b4aea
+pass sha256:47500f3ed6ad74315246e969e4a0fabd

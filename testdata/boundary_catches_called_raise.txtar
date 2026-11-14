@@ -823,7 +823,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
             	val e = __e.event
             	state.caught = ((state.caught + e.message) + ";")
             }
-        }, modifier = Modifier.testTag("stmt").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("stmt").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "Stmt", modifier = Modifier)
         }
         Button(onClick = {
@@ -837,7 +837,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
             	state.caught = (((state.caught + "lam:") + e.message) + ";")
             }
             state.after = (state.after + "l")
-        }, modifier = Modifier.testTag("lam").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("lam").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "Lambda", modifier = Modifier)
         }
         Text(text = ((state.caught + "|") + state.after), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -1069,6 +1069,6 @@ pass sha256:35916d61d08c1a40482ae4e2227f66d6
 -- run/go/html --
 pass sha256:4c9bc7f5aa0ec3ed15d0c4e5951cb599
 -- run/kotlin/android --
-pass sha256:0cd5feafc8eb57cadf322e33b1115a2d
+pass sha256:539476a067e3f73be885ffeb5d41fc57
 -- run/none/html --
 pass sha256:224a7adce2dca6dcc0c4625cb3bf8ad4

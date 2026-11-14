@@ -928,7 +928,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
         var __dial_value_wrote0 = (state.n + 1)
         state.n = __dial_value_wrote0
         state.heard = __dial_value_wrote0
-    }, modifier = Modifier.testTag("d").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+    }, modifier = Modifier.testTag("d").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
         Text(text = state.n.toString(), modifier = Modifier)
     }
 }
@@ -1043,6 +1043,6 @@ pass sha256:315b2e35a350eb4c4dc4251f091eeaf9
 -- run/go/gtk4 --
 pass sha256:6504c7e5d7e2dbba4a8b279711e21235
 -- run/kotlin/android --
-pass sha256:6430153ecb3875857be791bf98031919
+pass sha256:20a169995efdc6bdfcb1b24e2f959061
 -- run/none/html --
 pass sha256:2cfb70cbfea6c2505a1ba63386f5f84f

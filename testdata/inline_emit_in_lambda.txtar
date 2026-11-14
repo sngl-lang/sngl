@@ -535,7 +535,7 @@ fun MainScreen() {
                 run({  ->
     picks__inst0 += 1
 })
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "pick", modifier = Modifier)
             }
             Text(text = ("picks=" + picks__inst0.toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -597,6 +597,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:2d6267350227aa731ad5743dc5403765
 -- run/kotlin/android --
-pass sha256:5d0086398de403df799d729545c3be85
+pass sha256:cc36c983cc07ed0bb69c365371252387
 -- run/none/html --
 pass sha256:92f03d70015ac148fe4cadad2f4a2716

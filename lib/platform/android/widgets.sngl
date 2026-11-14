@@ -123,10 +123,11 @@ const component ui.text[platform](value, style) {
 // window instead.
 const func focusOf(m Modifier, focusable bool) => focusable ? m : m.snglUnfocusable()
 
-const component ui.button[platform](text, focusable, style, @click) {
+const component ui.button[platform](text, disabled, focusable, style, @click) {
     Button(
         onClick = func() { click() },
         modifier = focusOf(surfaceModifierOf(style, flexShare), focusable),
+        enabled = !disabled,
         colors = buttonColorsOf(containerColor=colorOf(style.background), contentColor=colorOf(style.color)),
         shape = buttonShapeOf(style),
     ) {
@@ -436,17 +437,24 @@ const component ui.divider[platform](style) {
 // A clickable card is Material's clickable Card, the overload taking
 // `onClick`, which gives it the ripple and the focus stop a pressable surface
 // has; any other card is the plain one, which a press passes through.
+// A Card paints its own surface, so its padding is the content's, inside the
+// surface as CSS's is: on the Card's modifier it would inset the surface. The
+// gap is the content's too.
 const component ui.card[platform](style, clickable, @click, content) {
     if clickable {
-        Card(onClick=func() { click() }, modifier=modifierOf(style, flexShare)) {
-            flexShare(func(w float32) => modifier.fillMaxSize()) {
-                content
+        Card(onClick=func() { click() }, modifier=modifierOf(withoutPadding(style), flexShare)) {
+            Column(modifier=styleModifier(paddingOnly(style), true), verticalArrangement=columnArrangement(style)) {
+                flexShare(func(w float32) => modifier.fillMaxSize()) {
+                    content
+                }
             }
         }
     } else {
-        Card(modifier=modifierOf(style, flexShare)) {
-            flexShare(func(w float32) => modifier.fillMaxSize()) {
-                content
+        Card(modifier=modifierOf(withoutPadding(style), flexShare)) {
+            Column(modifier=styleModifier(paddingOnly(style), true), verticalArrangement=columnArrangement(style)) {
+                flexShare(func(w float32) => modifier.fillMaxSize()) {
+                    content
+                }
             }
         }
     }

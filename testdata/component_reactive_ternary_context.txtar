@@ -827,7 +827,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         Button(onClick = {
             state.dark = !state.dark
-        }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "toggle", modifier = Modifier)
         }
         Text(text = ("outer: " + (if (state.dark) "dark" else "light")), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -1094,7 +1094,7 @@ pass sha256:2a2bbff37e2246e892cbbda11a73922b
 -- run/go/gtk4 --
 pass sha256:6f00eb98686541cf025d77625e0e76d8
 -- run/kotlin/android --
-pass sha256:c3a508c86728348efb3853723e37004b
+pass sha256:7dc0890c7e01305795ce02342c42e04f
 -- run/none/html --
 pass sha256:9ba2e4ef2e1721b4793b6cb9c877e04e
 -- testrun/html/none/component_reactive_ternary_context.sngl/main/1 --

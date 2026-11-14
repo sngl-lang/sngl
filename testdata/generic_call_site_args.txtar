@@ -571,7 +571,7 @@ fun MainScreen() {
             Text(text = ((names.size.toString() + " ") + second__int_string(n, "s")), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
                 (blank__string.toMutableList()).let { __v -> names.clear(); names.addAll(__v) }
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "go", modifier = Modifier)
             }
         }
@@ -637,6 +637,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:1e8ea0e9dfa3fcc1d58abde454d4489e
 -- run/kotlin/android --
-pass sha256:3097fad9a84b91ac5d3367f9a50b512e
+pass sha256:7f40789d90f05423767e8d872879ac4b
 -- run/none/html --
 pass sha256:fa1fd244450610cf9fab211997311f5d

@@ -1376,12 +1376,12 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
             	state.caught = ((((state.caught + e.message) + "/") + e.kind) + ";")
             }
             state.after = (state.after + "h")
-        }, modifier = Modifier.testTag("inHandler").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("inHandler").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "Handler", modifier = Modifier)
         }
         Button(onClick = {
             state.viaFunc()
-        }, modifier = Modifier.testTag("inFunc").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("inFunc").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "Func", modifier = Modifier)
         }
         Button(onClick = {
@@ -1392,7 +1392,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
             	state.caught = (((state.caught + "deep:") + e.message) + ";")
             }
             state.after = (state.after + "d")
-        }, modifier = Modifier.testTag("deep").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("deep").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "Deep", modifier = Modifier)
         }
         Button(onClick = {
@@ -1403,7 +1403,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
             	state.caught = (state.caught + "never;")
             }
             state.after = (state.after + "ok")
-        }, modifier = Modifier.testTag("fine").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("fine").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "Fine", modifier = Modifier)
         }
         Text(text = ((state.caught + "|") + state.after), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -1639,6 +1639,6 @@ pass sha256:2822eee622a0fd5f2b9af9b3034f6261
 -- run/go/html --
 pass sha256:f2377d5d68c73a7bf1329c1084725253
 -- run/kotlin/android --
-pass sha256:de4ae1d580d16407cdd8b2b53d632116
+pass sha256:2e4e8372e58cc767d016af4ea3bd9ad4
 -- run/none/html --
 pass sha256:06f4653010778a8ade78df19c2bcb75c

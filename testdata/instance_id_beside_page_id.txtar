@@ -1404,7 +1404,7 @@ fun __sign_state0(__start_msg: String = "inner", __ctx_flexShare: (Float) -> and
         Text(text = msg, modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
         Button(onClick = {
             msg = "again"
-        }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "again", modifier = Modifier)
         }
     }
@@ -1867,6 +1867,6 @@ pass sha256:acb4f5e3e63e23dd4b7316f286e0a38c
 -- run/go/gtk4 --
 pass sha256:97d0f85aa4495fae58d2e7172df6358c
 -- run/kotlin/android --
-pass sha256:38677cc0c6e8512ff6a70ac694562a02
+pass sha256:f379e6932f425b78abfb2c21d758c138
 -- run/none/html --
 pass sha256:b888e0f6775f90e65b96c3ca56d3b214

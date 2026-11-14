@@ -1428,7 +1428,7 @@ fun MainScreen() {
             }
             Button(onClick = {
                 (listOf("Apple", "Banana", "Cherry")).let { __v -> fruits.clear(); fruits.addAll(__v) }
-            }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "more", modifier = Modifier)
             }
         }
@@ -1771,6 +1771,6 @@ pass sha256:505d89fe887c5b823d10f7b7eec869d4
 -- run/go/gtk4 --
 pass sha256:45abf2131efd19445b0eb0c4a423761d
 -- run/kotlin/android --
-pass sha256:c44fbdad3b5b5aa187f9cd7ef2f0e439
+pass sha256:85a3c31fa8d5301378cf4e368b50b813
 -- run/none/html --
 pass sha256:71036b5f67153c96bccdfff69f39de33

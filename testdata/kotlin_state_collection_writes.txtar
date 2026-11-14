@@ -87,11 +87,11 @@ fun MainScreen() {
                 (xs.filter({ x: Int -> (x > 8) })).let { __v -> xs.clear(); xs.addAll(__v) }
                 mp = mp + ("b" to 2)
                 mp = mp + ("a" to (mp["a"] ?: 0) + 5)
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "go", modifier = Modifier)
             }
         }
     }
 }
 -- run/kotlin/android --
-pass sha256:08a8998c239266c85bd25da6339c967e
+pass sha256:472b7647ca8d99d09f6b740a0dcad24a

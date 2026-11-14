@@ -707,7 +707,7 @@ fun MainScreen() {
                 	val e = __e.event
                 	problem__inst0 = ("boundary: " + e.message)
                 }
-            }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "deep", modifier = Modifier)
             }
             Button(onClick = {
@@ -718,7 +718,7 @@ fun MainScreen() {
                 	val e = __e.event
                 	caught = ("window: " + e.message)
                 }
-            }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "beside", modifier = Modifier)
             }
             Text(text = problem__inst0, modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -943,6 +943,6 @@ pass sha256:aa8355637a8e634c4162f3e70afa07db
 -- run/go/html --
 pass sha256:6675b112e3e781674f233734b23cd194
 -- run/kotlin/android --
-pass sha256:540ea471adc07b90b1ee258db62639ed
+pass sha256:cbe76b42df90670f3ddb1218aabf80c7
 -- run/none/html --
 pass sha256:7327b8a2f35a86e91293c33e2f1bad64

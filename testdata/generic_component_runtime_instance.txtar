@@ -1398,7 +1398,7 @@ fun Show__int(xs: List<Int> = listOf<Int>(), w: __anon_v_853006 = __anon_v_85300
         hits = (hits + 1)
         held = boxed.copy()
         onChose?.invoke(held)
-    }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+    }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
         Text(text = ((hits.toString() + " ") + xs.size.toString()), modifier = Modifier)
     }
 }
@@ -1413,7 +1413,7 @@ fun Show__string(xs: List<String> = listOf<String>(), w: __anon_v_ba918a = __ano
         hits = (hits + 1)
         held = boxed.copy()
         onChose?.invoke(held)
-    }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+    }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
         Text(text = ((hits.toString() + " ") + xs.size.toString()), modifier = Modifier)
     }
 }
@@ -1425,7 +1425,7 @@ fun Held__int(value: Int, next: Int, onValue: ((Int) -> Unit)? = null) {
     Button(onClick = {
         hits += 1
         onValue?.invoke(next)
-    }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+    }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
         Text(text = hits.toString(), modifier = Modifier)
     }
 }
@@ -1868,6 +1868,6 @@ pass sha256:901e2bfc140458b31e258ac53468763f
 -- run/go/gtk4 --
 pass sha256:f2a874eee14a4af468ed785692f01a2c
 -- run/kotlin/android --
-pass sha256:3a1906d14d5dffb89af453afa9f6386e
+pass sha256:6c91e027edda285d8efc2391ca962121
 -- run/none/html --
 pass sha256:9178cc91901ef40c4554bddf8b038263

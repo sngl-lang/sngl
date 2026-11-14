@@ -1077,7 +1077,7 @@ fun MainScreen() {
             Button(onClick = {
                 (listOf("one", "two")).let { __v -> rows__inst0.clear(); rows__inst0.addAll(__v) }
                 n__inst0 = 2
-            }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "load", modifier = Modifier)
             }
             if ((__identified0(rows__inst0).size == 0)) {
@@ -1509,6 +1509,6 @@ pass sha256:6dccbb07f477c54c4f7a91ec5c787e24
 -- run/go/gtk4 --
 pass sha256:bc9cf0cf8f135778b64005c331bc3ae6
 -- run/kotlin/android --
-pass sha256:1ab89bc24445e0b3bccd975245be3e60
+pass sha256:d50147866e9fc24e57ed30cecc5a48a2
 -- run/none/html --
 pass sha256:cb52d6219ee05601374950cfe6ef6a44

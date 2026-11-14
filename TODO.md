@@ -851,6 +851,11 @@ service, showing a native widget, a slider — not media-specific.
   SNGL `enum`: struct fields and results of that type take it, and `match`
   and `==` read its members by name. Values crossing to android's golib
   stay integers.
+- [ ] **A const func returning a spread struct folds to `null`.**
+  `const func f(s ui.Style) ui.Style { return ui.Style{...s, padding = null} }`
+  called with a literal style emitted `styleModifier(null, true)` on android,
+  which did not compile. android's `withoutPadding` (`style.sngl`) copies
+  and assigns instead.
 - [ ] **android: a branch with a `var` loses the window inset.** A `var`
   declared inside an `if` at the window's root moves that branch into a
   helper composable (`screen.go`'s `sub.atRoot = false`), so its nodes skip

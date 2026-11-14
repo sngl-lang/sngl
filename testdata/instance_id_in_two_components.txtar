@@ -1844,12 +1844,12 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         Button(onClick = {
             state.shown = !state.shown
-        }, modifier = Modifier.testTag("ts"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("ts"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "s", modifier = Modifier)
         }
         Button(onClick = {
             state.other = !state.other
-        }, modifier = Modifier.testTag("to"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("to"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "o", modifier = Modifier)
         }
         if (state.shown) {
@@ -1867,7 +1867,7 @@ fun Badge(label: String = "", __ctx_flexShare: (Float) -> androidx.compose.ui.Mo
 
     Button(onClick = {
         hits = (hits + 1)
-    }, modifier = Modifier.testTag("hit"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+    }, modifier = Modifier.testTag("hit"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
         Text(text = (label + hits.toString()), modifier = Modifier)
     }
 }
@@ -1879,7 +1879,7 @@ fun Panel(__ctx_flexShare: (Float) -> androidx.compose.ui.Modifier = snglFlexSha
     Column(modifier = Modifier.snglFlexible(false)) {
         Button(onClick = {
             on = !on
-        }, modifier = Modifier.testTag("flip"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("flip"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "f", modifier = Modifier)
         }
         if (on) {
@@ -2445,6 +2445,6 @@ pass sha256:ff79a754016565ef3d402d5833d812b5
 -- run/go/gtk4 --
 pass sha256:0c2e945df6508d1b8c26300a97db2869
 -- run/kotlin/android --
-pass sha256:2a67ee8c689b581490478fa6b952fb4d
+pass sha256:9ad739f46994af93b6d255ac3e2fb87a
 -- run/none/html --
 pass sha256:aa2296baa8d76750559b357a56f90082

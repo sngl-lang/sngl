@@ -614,7 +614,7 @@ fun MainScreen() {
             Button(onClick = {
                 flag = !flag
                 n = (n + 1)
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "flip", modifier = Modifier)
             }
             Text(text = ((n.toString() + " ") + flag.toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -715,6 +715,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:254c73b313b43c19b00da961f92f3a28
 -- run/kotlin/android --
-pass sha256:ac28f62dce7e3314df03cef23f938d1f
+pass sha256:70c66e4f350fb6e41668993339b2805d
 -- run/none/html --
 pass sha256:dac85b6b7a9b6d8b643996ccad891c53

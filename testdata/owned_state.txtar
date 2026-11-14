@@ -1587,7 +1587,7 @@ fun MainScreen() {
             Button(onClick = {
                 shown = !shown
                 n += 1
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = closed.toString(), modifier = Modifier)
             }
         }
@@ -1662,7 +1662,7 @@ fun Holder(n: Int = 0) {
         extra += 1
         __effect1_dirty = true
         __effects0_settle()
-    }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+    }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
         Text(text = ((f.fd.toString() + " ") + label.fd.toString()), modifier = Modifier)
     }
 }
@@ -1915,6 +1915,6 @@ pass sha256:cdb43776f62f38f1fef9a6a453df8cf8
 -- run/go/gtk4 --
 pass sha256:1a1f4ea7a6b0ea082117e0e6778a0759
 -- run/kotlin/android --
-pass sha256:fdc9cbd75242eda716648a1ee8facf56
+pass sha256:bf882b25bef1b8bfc36db72d43672f5c
 -- run/none/html --
 pass sha256:4a7581b0cb8f53e817c26de7c304b858

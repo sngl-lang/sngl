@@ -3741,7 +3741,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
         Column {
             Button(onClick = {
                 state.shown__inst0 = !state.shown__inst0
-            }, modifier = Modifier.testTag("toggle").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("toggle").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "toggle", modifier = Modifier)
             }
             if (state.shown__inst0) {
@@ -3755,12 +3755,12 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
             Text(text = state.log__inst0.joinToString(","), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
                 (listOf("a")).let { __v -> state.items__inst0.clear(); state.items__inst0.addAll(__v) }
-            }, modifier = Modifier.testTag("drop").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("drop").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "drop", modifier = Modifier)
             }
             Button(onClick = {
                 state.items__inst0.add("d")
-            }, modifier = Modifier.testTag("add").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("add").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "add", modifier = Modifier)
             }
             for (it in __identified0(state.items__inst0)) {
@@ -3783,7 +3783,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
             Text(text = state.log__inst1.joinToString(","), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
                 state.k__inst0 = (state.k__inst0 + 1)
-            }, modifier = Modifier.testTag("rekey").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("rekey").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "rekey", modifier = Modifier)
             }
             DisposableEffect(state.k__inst0) {
@@ -3801,12 +3801,12 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
             Text(text = state.log__inst2.joinToString(","), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
                 state.key__inst0 = state.key__inst0.copy(n = (state.key__inst0.n + 1))
-            }, modifier = Modifier.testTag("field").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("field").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "field", modifier = Modifier)
             }
             Button(onClick = {
                 state.n__inst0 = (state.n__inst0 + 1)
-            }, modifier = Modifier.testTag("called").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("called").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "called", modifier = Modifier)
             }
             DisposableEffect(state.key__inst0.n) {
@@ -3824,12 +3824,12 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
             Text(text = state.log__inst3.joinToString(","), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
                 state.key__inst1 = Pair(a = 1, b = "x")
-            }, modifier = Modifier.testTag("same").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("same").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "same", modifier = Modifier)
             }
             Button(onClick = {
                 state.key__inst1 = Pair(a = 1, b = "y")
-            }, modifier = Modifier.testTag("bump").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("bump").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "bump", modifier = Modifier)
             }
             DisposableEffect(state.key__inst1) {
@@ -4516,7 +4516,7 @@ pass sha256:49d059845d57a48a21677476915e7e9c
 -- run/go/gtk4 --
 pass sha256:b636ecbbd801d76e504ee57e5197f24e
 -- run/kotlin/android --
-pass sha256:f0d50dd9083976a1902b9fb0059e2a8d
+pass sha256:a839755766b107206e604f8e91d5f527
 -- run/none/html --
 pass sha256:e09ec06079f8e6866b988692dca53a1e
 -- testrun/html/none/component_effect_lifetimes.sngl/branch/1 --

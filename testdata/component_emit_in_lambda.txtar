@@ -763,7 +763,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
             run({  ->
     state.picks += 1
 })
-        }, modifier = Modifier.testTag("ch").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("ch").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "pick", modifier = Modifier)
         }
         Text(text = ("picks=" + state.picks.toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -889,7 +889,7 @@ pass sha256:51d4e97933855089de63a6efab1ea7f8
 -- run/go/gtk4 --
 pass sha256:b6139385760d2a4ee7b06d9107929436
 -- run/kotlin/android --
-pass sha256:27732316e8bdf5e624ea060c4954badd
+pass sha256:1bebac3866d95e337729d6c7e13573a5
 -- run/none/html --
 pass sha256:ee854c39963cd32e0f4b55887e86fafe
 -- testrun/html/none/component_emit_in_lambda.sngl/main/1 --

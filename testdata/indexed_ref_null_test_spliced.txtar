@@ -3461,12 +3461,12 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         Button(onClick = {
             state.skip = "a"
-        }, modifier = Modifier.testTag("move"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("move"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "m", modifier = Modifier)
         }
         Button(onClick = {
             state.shown = false
-        }, modifier = Modifier.testTag("hide"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("hide"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "h", modifier = Modifier)
         }
         if (state.shown) {
@@ -3484,7 +3484,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
                         	val e = __e.event
                         	state.problem = e.message
                         }
-                    }, modifier = Modifier.then(("th[" + __copy0.toString() + "]").let { __entry -> Modifier.composed { DisposableEffect(__entry) { val __token = Any(); SnglPresent[__token] = __entry; onDispose { SnglPresent.remove(__token) } }; Modifier } }), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                    }, modifier = Modifier.then(("th[" + __copy0.toString() + "]").let { __entry -> Modifier.composed { DisposableEffect(__entry) { val __token = Any(); SnglPresent[__token] = __entry; onDispose { SnglPresent.remove(__token) } }; Modifier } }), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                         Text(text = n.elem, modifier = Modifier)
                     }
                 }
@@ -4688,6 +4688,6 @@ pass sha256:96741c0792627b260d128860888004d9
 -- run/go/gtk4 --
 pass sha256:2c41bc8fe070f0d1f042dfc6e9111664
 -- run/kotlin/android --
-pass sha256:1ccacf41b033f1c835ee7e97e8f8fd2a
+pass sha256:dd59e62f2c4fe1d273f4def3d5fa9143
 -- run/none/html --
 pass sha256:bc2e85d3121227f5df92ecd65f0f132b

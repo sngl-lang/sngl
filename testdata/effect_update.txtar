@@ -1124,7 +1124,7 @@ fun MainScreen() {
         Column {
             Button(onClick = {
                 addTwo__inst0()
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "add", modifier = Modifier)
             }
             Text(text = saved__inst0.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -1145,7 +1145,7 @@ fun MainScreen() {
                 n__inst0 += 1
                 __effect1_dirty = true
                 __effects0_settle()
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "bump", modifier = Modifier)
             }
             Text(text = log__inst0.joinToString(","), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -1315,6 +1315,6 @@ pass sha256:9d5a4fa019383358a51726b199deb1c5
 -- run/go/fyne --
 pass sha256:71282a5ba201bca767889e93089d8db8
 -- run/kotlin/android --
-pass sha256:a4b86487e22681e66af95990bba1554f
+pass sha256:5790628a333f9f4f7413ac93fdf30f49
 -- run/none/html --
 pass sha256:deb3ea7bf3b36d36e3d4597cad4206c3

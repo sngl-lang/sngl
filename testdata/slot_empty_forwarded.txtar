@@ -2371,7 +2371,7 @@ fun Inner(__empty_content: Boolean = true, slotContent: (@Composable () -> Unit)
     Text(text = (if (__empty_content) "empty" else "has"), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
     Button(onClick = {
         n = (n + 1)
-    }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+    }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
         Text(text = n.toString(), modifier = Modifier)
     }
     slotContent?.invoke()
@@ -2383,7 +2383,7 @@ fun Outer(__empty_content: Boolean = true, content: (@Composable () -> Unit)? = 
 
     Button(onClick = {
         m = (m + 1)
-    }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+    }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
         Text(text = m.toString(), modifier = Modifier)
     }
     for (y in listOf(__anon_id_elem_cdfd47(id = "1", elem = 1))) {
@@ -3396,6 +3396,6 @@ pass sha256:7e5fd1459eb1627d7a4f0d016c9319be
 -- run/go/fyne --
 pass sha256:141555649769aecd71c03b776228fce2
 -- run/kotlin/android --
-pass sha256:a0c893e9cfb318528ac864f320c5a156
+pass sha256:4135459839840041be313ea1bde909ad
 -- run/none/html --
 pass sha256:ea6f3637b275125a9cca7a925ebf961f

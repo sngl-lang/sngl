@@ -1713,7 +1713,7 @@ fun Row(name: String = "", __ctx_flexShare: (Float) -> androidx.compose.ui.Modif
     }
     Button(onClick = {
         total = (total + 10)
-    }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+    }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
         Text(text = ((label + " ") + total.toString()), modifier = Modifier)
     }
 }
@@ -2141,6 +2141,6 @@ pass sha256:a41bfda844c9275f0398d94f7001508c
 -- run/go/gtk4 --
 pass sha256:80049d2ba37a8376e188fcb50c5a3ec6
 -- run/kotlin/android --
-pass sha256:9b9a745f95275ccbf0dcff951ae7d33b
+pass sha256:0f34bc83bd3ef4ecea65f224560f2c3b
 -- run/none/html --
 pass sha256:a92adab4126ae4f9c1aa3b8e32771a2f

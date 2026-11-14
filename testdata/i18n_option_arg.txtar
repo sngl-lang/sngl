@@ -259,13 +259,13 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
         Text(text = state.label, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
         Button(onClick = {
             state.label = I18n.translate(state.__ctx_locale, "Hello {name}! {count}", "Hello {name}! {count}", mapOf("name" to state.name, "count" to state.count))
-        }, modifier = Modifier.testTag("show").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("show").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "show", modifier = Modifier)
         }
         Button(onClick = {
             state.name = "ann"
             state.count = 3
-        }, modifier = Modifier.testTag("set").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("set").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "set", modifier = Modifier)
         }
     }
@@ -1382,6 +1382,6 @@ window.__sngl_boot = () => {
 -- run/go/fyne --
 pass sha256:b62a404bd3c747a2602f891415cb3785
 -- run/kotlin/android --
-pass sha256:998eeebae9bf580c4639431ce0d4592c
+pass sha256:1ca820f48eaa93ce6c17533deffc24fb
 -- run/none/html --
 pass sha256:6b6fbebffa2cef506915f94268457f5e

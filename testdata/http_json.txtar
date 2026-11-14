@@ -754,7 +754,7 @@ fun MainScreen() {
                 		}
                 	}
                 }
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "Send", modifier = Modifier)
             }
         }
@@ -1664,6 +1664,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/fyne --
 pass sha256:4e647ae627ca47089e53b52582210ae2
 -- run/kotlin/android --
-pass sha256:5969ed96d847ffdf182dbef5284cceec
+pass sha256:b677fa092edd0b3d3f59e1ec7ddca9b0
 -- run/none/html --
 pass sha256:facbee83df944c125f52097e4326b054

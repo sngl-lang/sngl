@@ -2717,14 +2717,14 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         Button(onClick = {
             (listOf("c", "d", "e")).let { __v -> state.items.clear(); state.items.addAll(__v) }
-        }, modifier = Modifier.testTag("swap"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("swap"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "swap", modifier = Modifier)
         }
         for ((__copy0, it) in __identified0(state.items).withIndex()) {
             key(it.id) {
                 Button(onClick = {
                     state.log = it.elem
-                }, modifier = Modifier.testTag("tap").then(__copy0.toString().let { __key -> Modifier.semantics { this[SnglCopy] = __key } }), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                }, modifier = Modifier.testTag("tap").then(__copy0.toString().let { __key -> Modifier.semantics { this[SnglCopy] = __key } }), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = it.elem, modifier = Modifier)
                 }
                 __checkbox_state0(label = it.elem, __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }, __copy = __copy0.toString(), onChange = { on ->
@@ -3446,6 +3446,6 @@ pass sha256:4335a846e2183ad2e09e6717f21bed7d
 -- run/go/gtk4 --
 pass sha256:043a5737760acebf371e5ee0ae75b321
 -- run/kotlin/android --
-pass sha256:12b1075c846fcbc9ea38865db81ff9c8
+pass sha256:d3fab37e4c2879cea0c5e2dec9187dee
 -- run/none/html --
 pass sha256:4fc0cbb86b1c5f3df4240d83f55d6305

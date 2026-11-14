@@ -82,7 +82,7 @@ fun MainScreen() {
         Column {
             Button(onClick = {
                 facts__inst0 = facts__inst0 + ("dune" to Fact(genre = "novel", pages = 412))
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "Read", modifier = Modifier)
             }
             Text(text = (facts__inst0["dune"] ?: Fact()).genre, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -90,4 +90,4 @@ fun MainScreen() {
     }
 }
 -- run/kotlin/android --
-pass sha256:3c8349385993e98423d27d491431e264
+pass sha256:e7ac5134bfdb357231dcaf22f681eea1

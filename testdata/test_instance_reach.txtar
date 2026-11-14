@@ -1431,19 +1431,19 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         Button(onClick = {
             state.shown = !state.shown
-        }, modifier = Modifier.testTag("ts"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("ts"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "s", modifier = Modifier)
         }
         Text(text = ("n" + state.hits.toString()), modifier = Modifier.testTag("label"), style = LocalTextStyle.current.merge(TextStyle.Default))
         Button(onClick = {
             state.hits__inst0 = (state.hits__inst0 + 1)
-        }, modifier = Modifier.testTag("hit"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("hit"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = ("b" + state.hits__inst0.toString()), modifier = Modifier)
         }
         if (state.shown) {
             Button(onClick = {
                 state.hits = (state.hits + 1)
-            }, modifier = Modifier.testTag("k"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("k"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = ("k" + state.hits.toString()), modifier = Modifier)
             }
         }
@@ -1890,6 +1890,6 @@ pass sha256:53c9a163ce67325ab826c36628ad94c5
 -- run/go/gtk4 --
 pass sha256:e28b51c8654bf4de168fd4199a02b6f9
 -- run/kotlin/android --
-pass sha256:6a66d0c7305f3595223b404c7ce58b9a
+pass sha256:d34c33ec06ad8e0c038bf1eeaf9f36bc
 -- run/none/html --
 pass sha256:e29d4b24960db06b474eb9a2e8062729

@@ -380,7 +380,7 @@ fun Picker(value: String = "", onChange: ((String) -> Unit)? = null, onValue: ((
         var __picker_value_wrote0 = "b"
         onValue?.invoke(__picker_value_wrote0)
         onChange?.invoke(__picker_value_wrote0)
-    }, modifier = Modifier.testTag("pick"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+    }, modifier = Modifier.testTag("pick"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
         Text(text = "pick", modifier = Modifier)
     }
 }
@@ -620,6 +620,6 @@ window.__sngl_boot = () => {
 -- run/go/fyne --
 pass sha256:b1f510a1256341e6536f687bc0e410d8
 -- run/kotlin/android --
-pass sha256:5083069c61f9aa7c22ac1eebdae46602
+pass sha256:209e8be22c08f6af13aed9467220aa74
 -- run/none/html --
 pass sha256:a260578deb516621522f44d93ecb6ebd

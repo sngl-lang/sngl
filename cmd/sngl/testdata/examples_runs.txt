@@ -38,7 +38,7 @@ sngl test --platform=android --language=kotlin ./examples/...
 stdout '^ok +90 tests, 0 failures$'
 ! stdout SKIP
 -- testrun/android/kotlin/app.sngl/Calculator/1 --
-sha256:ac0ea672126c6477cb5a792acd667cdf
+sha256:ca3320105e07c97597fb3994151e6347
 {
   "results": [
     {
@@ -56,7 +56,7 @@ sha256:ac0ea672126c6477cb5a792acd667cdf
   ]
 }
 -- testrun/android/kotlin/app.sngl/Tour/1 --
-sha256:770804583ee5724bd9a4c5ebf7b2e734
+sha256:9ee10b2c23d2bc53eef08a0f8be94bda
 {
   "results": [
     {
@@ -70,7 +70,7 @@ sha256:770804583ee5724bd9a4c5ebf7b2e734
   ]
 }
 -- testrun/android/kotlin/app.sngl/_/1 --
-sha256:4858d136d9738370176c72fca46638f1
+sha256:cd1db22cf478df417934ea4a28b92905
 {
   "results": [
     {
@@ -164,7 +164,7 @@ sha256:4858d136d9738370176c72fca46638f1
   ]
 }
 -- testrun/android/kotlin/app.sngl/_/2 --
-sha256:c15aa366b2478ec1deb30bdaa61a9c9a
+sha256:8788e9aadcbd0024c52a640cbcd9363d
 {
   "results": [
     {
@@ -174,7 +174,7 @@ sha256:c15aa366b2478ec1deb30bdaa61a9c9a
   ]
 }
 -- testrun/android/kotlin/app.sngl/back/1 --
-sha256:07cfad04f561c3ab79c0cfcc13326b45
+sha256:1281389bf5d8b29a5f90930416cb2137
 {
   "results": [
     {
@@ -194,7 +194,7 @@ sha256:f589eedc520daa66de1b8ca576d248f9
   ]
 }
 -- testrun/android/kotlin/app.sngl/detailPage/1 --
-sha256:db8260cc600f3972cf1c651c6fa4facf
+sha256:966d0a2ec3e1845086f6ebe75a173a80
 {
   "results": [
     {
@@ -358,7 +358,7 @@ sha256:b99ad754ef12ad84d3b7b57154587bed
   ]
 }
 -- testrun/android/kotlin/app.sngl/home/1 --
-sha256:a9ad5f8ad1bb0f67282a214df133cd9f
+sha256:bda152216f1cd4477d0eb85b2779c61b
 {
   "results": [
     {
@@ -420,7 +420,7 @@ sha256:340fe62778b5d6e453f1c3ee0c5a1a1f
   ]
 }
 -- testrun/android/kotlin/app.sngl/roam/1 --
-sha256:6f1b3bd8d70af33d70a3bbd1d567c68e
+sha256:3eba4c569b11c0b3a761571606917c3a
 {
   "results": [
     {
@@ -440,7 +440,7 @@ sha256:801026a133c061f5c91320403a3d5c9d
   ]
 }
 -- testrun/android/kotlin/app.sngl/shell/1 --
-sha256:0e7f8590d841702a28def70a73bd6e09
+sha256:22d067a77646513584c4c3661186115c
 {
   "results": [
     {
@@ -462,7 +462,7 @@ sha256:0e7f8590d841702a28def70a73bd6e09
   ]
 }
 -- testrun/android/kotlin/app.sngl/spark/1 --
-sha256:67112fb2ae07d25848446ae772ff65ec
+sha256:4d0c58bd48608af3844450333105a931
 {
   "results": [
     {
@@ -492,7 +492,7 @@ sha256:5744a3b4e619781a723d75451619dd8e
   ]
 }
 -- testrun/android/kotlin/app.sngl/trip/1 --
-sha256:7363f2bb6e966f212648f2a642ae5dcb
+sha256:95df0b417c8eb01ed566820e826589f1
 {
   "results": [
     {
@@ -502,7 +502,7 @@ sha256:7363f2bb6e966f212648f2a642ae5dcb
   ]
 }
 -- testrun/android/kotlin/app.sngl/walk/1 --
-sha256:bb5178170b4f57f755db7aba7e3274fe
+sha256:d6dea03b8c0004cafa6327971b48b6b7
 {
   "results": [
     {

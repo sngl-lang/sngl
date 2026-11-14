@@ -2223,7 +2223,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         Button(onClick = {
             state.level += 1
-        }, modifier = Modifier.testTag("raise"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("raise"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "raise", modifier = Modifier)
         }
         if (state.open) {
@@ -2852,6 +2852,6 @@ pass sha256:8cdaa09a7f146e5f57da3c7bffb708a2
 -- run/go/gtk4 --
 pass sha256:6f7374c6f2d7584ab6bd17d211890afa
 -- run/kotlin/android --
-pass sha256:cfd4adcfb03082e1fb7acda526ee3f9e
+pass sha256:8656b1e068e9259137603b29ff4a2313
 -- run/none/html --
 pass sha256:95003d065eb72cd3018bf0738f6effad

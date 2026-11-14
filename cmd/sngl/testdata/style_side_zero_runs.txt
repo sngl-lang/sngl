@@ -144,7 +144,7 @@ ui.window {
     flush
 }
 -- testrun/android/kotlin/app.sngl/fixed/1 --
-sha256:b628f06167bd19a3a072c9b1f644132c
+sha256:6655123f307ebd1f74f2263b1feae11b
 {
   "results": [
     {
@@ -170,7 +170,7 @@ sha256:3822cd7fa160c7df2f497387903c6622
   }
 }
 -- testrun/android/kotlin/app.sngl/kept/1 --
-sha256:745b8dc9b78933e11acf06130f0505a1
+sha256:288afe31daeab74fcc2a392e4e017ab6
 {
   "results": [
     {

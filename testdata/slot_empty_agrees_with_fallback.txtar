@@ -1753,7 +1753,7 @@ fun MainScreen() {
             Button(onClick = {
                 b__inst0 = true
                 (listOf(7)).let { __v -> xs__inst0.clear(); xs__inst0.addAll(__v) }
-            }, modifier = Modifier.testTag("show").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("show").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "show", modifier = Modifier)
             }
         }
@@ -2301,6 +2301,6 @@ pass sha256:6db927765f95ba8bacd266748e9b0894
 -- run/go/gtk4 --
 pass sha256:8c854c4d289a211fcbca649e14f6bcb2
 -- run/kotlin/android --
-pass sha256:3f3baab8c6a82e3a073de35be808bdea
+pass sha256:95b1123f7e4fee345a7a4db38f75a9b2
 -- run/none/html --
 pass sha256:8bded371c5dc93c67a5ae60f423c3628

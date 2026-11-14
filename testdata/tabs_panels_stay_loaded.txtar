@@ -2858,7 +2858,7 @@ fun Counter(__sngl: String = "") {
 
     Button(onClick = {
         hits += 1
-    }, modifier = Modifier.testTag("press"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+    }, modifier = Modifier.testTag("press"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
         Text(text = hits.toString(), modifier = Modifier)
     }
 }
@@ -2880,7 +2880,7 @@ fun __block_state0(seen: Int, onSeen: ((Int) -> Unit)? = null) {
     Button(onClick = {
         taps += 1
         onSeen?.invoke(taps)
-    }, modifier = Modifier.testTag("tap"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+    }, modifier = Modifier.testTag("tap"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
         Text(text = taps.toString(), modifier = Modifier)
     }
 }
@@ -3960,6 +3960,6 @@ pass sha256:16bd9a4e2b47fba05bda7d7d7ac3c487
 -- run/go/gtk4 --
 pass sha256:ea7c50d684b6237193d02db00bd96421
 -- run/kotlin/android --
-pass sha256:f1c90bbe3256a24c5173df54133d0a02
+pass sha256:132976ab14b0f259bfcb7f9be678d74c
 -- run/none/html --
 pass sha256:f65adc8bf86b8cc6bdde94c2272c9ffc

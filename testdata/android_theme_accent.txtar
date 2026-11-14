@@ -59,7 +59,7 @@ fun MainScreen() {
                 __activity?.finish()
             }
         }
-        Button(onClick = {}, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        Button(onClick = {}, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "Catch", modifier = Modifier)
         }
     }
@@ -90,4 +90,4 @@ fun AppTheme(content: @Composable () -> Unit) {
     )
 }
 -- run/kotlin/android --
-pass sha256:553bb313e057fa18f5083912bd596b48
+pass sha256:64fd700f326f9f6f8639296910a1f49f

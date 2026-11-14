@@ -857,7 +857,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
             Text(text = "p", modifier = Modifier.testTag("t"), style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
                 state.n__inst0 = (state.n__inst0 + 1)
-            }, modifier = Modifier.testTag("close"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("close"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = ("x" + state.n__inst0.toString()), modifier = Modifier)
             }
         }
@@ -1097,6 +1097,6 @@ pass sha256:8e7e92e01086db7223fba8eef56d139a
 -- run/go/gtk4 --
 pass sha256:9118f6bf7e1521dfb086d931244d50c6
 -- run/kotlin/android --
-pass sha256:cd1fd5b7c4022b6b0230a9f850f44a44
+pass sha256:438a2a0cd9940eed8adaa376a380c54a
 -- run/none/html --
 pass sha256:b7d6151ae812256ad83ae016376fc5c9

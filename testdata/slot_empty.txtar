@@ -1335,7 +1335,7 @@ fun MainScreen() {
             }
             Button(onClick = {
                 shown__inst0 = true
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "show", modifier = Modifier)
             }
         }
@@ -1870,6 +1870,6 @@ pass sha256:40f1c37f725d24a834632bc6433be16a
 -- run/go/fyne --
 pass sha256:2b54c834fcb5d5f956b614971b3da645
 -- run/kotlin/android --
-pass sha256:3534d4c1478f46db957e5eaff8cac62f
+pass sha256:62cfc71e11dbcc5ca3b90333e959d511
 -- run/none/html --
 pass sha256:7ce072e130b07ef278243a4f08efba52

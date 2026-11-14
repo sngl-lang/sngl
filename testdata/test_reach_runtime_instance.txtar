@@ -2800,7 +2800,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
         }
         Button(onClick = {
             state.show = !state.show
-        }, modifier = Modifier.testTag("toggle"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("toggle"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "t", modifier = Modifier)
         }
     }
@@ -2826,7 +2826,7 @@ fun Badge(label: String = "", __ctx_flexShare: (Float) -> androidx.compose.ui.Mo
     Text(text = (((("[" + label) + ":") + hits.toString()) + "]"), modifier = Modifier.testTag("shown"), style = LocalTextStyle.current.merge(TextStyle.Default))
     Button(onClick = {
         hits = (hits + 1)
-    }, modifier = Modifier.testTag("hit"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+    }, modifier = Modifier.testTag("hit"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
         Text(text = "hit", modifier = Modifier)
     }
     if ((hits >= 2)) {
@@ -2850,7 +2850,7 @@ fun Tile(label: String = "", __ctx_flexShare: (Float) -> androidx.compose.ui.Mod
     Button(onClick = {
         taps = (taps + 1)
         onTapped?.invoke(taps)
-    }, modifier = Modifier.testTag("tap").then(__copy.let { __key -> Modifier.semantics { this[SnglCopy] = __key } }), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+    }, modifier = Modifier.testTag("tap").then(__copy.let { __key -> Modifier.semantics { this[SnglCopy] = __key } }), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
         Text(text = "tap", modifier = Modifier)
     }
     if ((taps >= 2)) {
@@ -3616,6 +3616,6 @@ pass sha256:9880cd212987ab6cb233ae7e8d1c31e9
 -- run/go/gtk4 --
 pass sha256:10c61001e6f63962c2ad6c4521877e85
 -- run/kotlin/android --
-pass sha256:b0ca6d1d513486f287520b9b80b14bac
+pass sha256:b1b3adc08cdfc6c1fa5070362a40ce5a
 -- run/none/html --
 pass sha256:1766501c1d207ee3de8a0509fedbdc83

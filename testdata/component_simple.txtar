@@ -775,7 +775,7 @@ fun MainScreen() {
                 Text(text = "Clicks", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
                 Button(onClick = {
                     count__inst1 = (count__inst1 + 1)
-                }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = "+", modifier = Modifier)
                 }
             }
@@ -954,6 +954,6 @@ pass sha256:823964457fb9a65e3d107fdf9484f1d6
 -- run/go/gtk4 --
 pass sha256:a83be1832642f0a3da8b4fb6bd322709
 -- run/kotlin/android --
-pass sha256:65420904fe557106d6d9181a8e0dd7e9
+pass sha256:49bff3508f72ccadfe9e0b8b15eb81f3
 -- run/none/html --
 pass sha256:64cab56cafc0c40555012e5541aca7dc

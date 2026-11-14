@@ -1484,7 +1484,7 @@ fun Asked(value: String = "", __ctx_flexShare: (Float) -> androidx.compose.ui.Mo
     if (shown) {
         Button(onClick = {
             onValue?.invoke("b")
-        }, modifier = Modifier.testTag("set"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("set"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = value, modifier = Modifier)
         }
     }
@@ -1996,6 +1996,6 @@ pass sha256:0d536b8fecae7aa50a4aa8014f10817c
 -- run/go/gtk4 --
 pass sha256:08f5c4ab99dd3ff201cd79eabb865a6c
 -- run/kotlin/android --
-pass sha256:3ce60125dc40e93197be197f9299e653
+pass sha256:8c07bdc8ae2c10f15bb55fa5e4afe5a0
 -- run/none/html --
 pass sha256:8e436ea47094ce9dca68c09ee9aeb14f

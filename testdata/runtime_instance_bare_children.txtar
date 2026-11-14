@@ -1887,7 +1887,7 @@ fun MainScreen() {
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Button(onClick = {
                 items.add("c")
-            }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "add", modifier = Modifier)
             }
             Text(text = ("picked " + picked), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -1897,7 +1897,7 @@ fun MainScreen() {
                         Text(text = ("item " + it.elem), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
                         Button(onClick = {
                             picked = it.elem
-                        }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                        }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                             Text(text = "pick", modifier = Modifier)
                         }
                     })
@@ -1919,7 +1919,7 @@ fun Card(__ctx_flexShare: (Float) -> androidx.compose.ui.Modifier = snglFlexShar
     Column(modifier = Modifier.snglFlexible(false)) {
         Button(onClick = {
             hits = (hits + 1)
-        }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = ("hit " + hits.toString()), modifier = Modifier)
         }
         if (slotContent != null) {
@@ -2432,6 +2432,6 @@ pass sha256:15a70acbe3fccdcf7caad15d1b03807b
 -- run/go/gtk4 --
 pass sha256:9fc53b6f4860c9f0951934412954a9d6
 -- run/kotlin/android --
-pass sha256:7aecbc9b8dd80e431b21ea39d2ff4c58
+pass sha256:108f72db81a7d66964ddd371dcb2e11a
 -- run/none/html --
 pass sha256:0bc497f08a08ebea5f3dbd509b8ee0db

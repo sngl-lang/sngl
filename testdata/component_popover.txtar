@@ -694,7 +694,7 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
 
     Column(modifier = Modifier.safeDrawingPadding()) {
-        Button(onClick = {}, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        Button(onClick = {}, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "toggle", modifier = Modifier)
         }
     }
@@ -816,7 +816,7 @@ pass sha256:fb7e368339f222bb73669c4232461c03
 -- run/go/gtk4 --
 pass sha256:48356827e3b2ec56af5a31c048c1156b
 -- run/kotlin/android --
-pass sha256:0ae3c0e43131e8d418649f2ee5b87c40
+pass sha256:b50aa9af73dac8fc2d5dfd294f5fe88d
 -- run/none/html --
 pass sha256:6baa7c2934e5d4e1492dccafc236c59d
 -- testrun/html/none/component_popover.sngl/main/1 --

@@ -798,7 +798,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
         Button(onClick = {
             state.count = (state.count + 1)
             state.label = I18n.translate(state.__ctx_locale, "You have {count, plural, one{# item} other{# items}}", "You have {count, plural, one{# item} other{# items}}", mapOf("count" to state.count))
-        }, modifier = Modifier.testTag("add").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("add").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "add", modifier = Modifier)
         }
     }
@@ -1910,7 +1910,7 @@ pass sha256:7cf2c37c2758773aa772ccb2fd288789
 -- run/go/gtk4 --
 pass sha256:cd7ea472d17c6c2c3cb18c5e2058c3fb
 -- run/kotlin/android --
-pass sha256:7b5cd556e9757801f33b8b70b150b78d
+pass sha256:958ebf84549bd6b75325f69c05f58899
 -- run/none/html --
 pass sha256:6686de2a370163b1e4d30d7bd117aca1
 -- testrun/html/none/component_i18n_plural.sngl/main/1 --

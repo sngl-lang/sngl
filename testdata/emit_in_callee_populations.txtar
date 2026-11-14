@@ -1667,7 +1667,7 @@ fun MainScreen() {
             Row(modifier = Modifier.snglFlexible(true)) {
                 Button(onClick = {
                     got = 8
-                }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = "done", modifier = Modifier)
                 }
             }
@@ -1675,7 +1675,7 @@ fun MainScreen() {
                 Text(text = ("opened " + opened__inst0.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
                 Button(onClick = {
                     got = 9
-                }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = ("named " + hits__inst0.toString()), modifier = Modifier)
                 }
             }
@@ -1694,7 +1694,7 @@ fun Picker(__ctx_flexShare: (Float) -> androidx.compose.ui.Modifier = snglFlexSh
         Button(onClick = {
             taps = (taps + 1)
             onPicked?.invoke(7)
-        }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = ("tap " + taps.toString()), modifier = Modifier)
         }
     }
@@ -2073,6 +2073,6 @@ pass sha256:4ba439e52076e335fa7443d52eff8713
 -- run/go/gtk4 --
 pass sha256:15cae61dd9982fba8c6df57c590e53d2
 -- run/kotlin/android --
-pass sha256:80b1a00b5e1e570f8277fd90dec58a58
+pass sha256:fe641287f426d12f32888103612fbbae
 -- run/none/html --
 pass sha256:e7a5354146fa66528dcd031e53a5770d

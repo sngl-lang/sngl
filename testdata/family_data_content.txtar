@@ -1220,7 +1220,7 @@ fun MainScreen() {
                 for ((k, c) in listOf(Card__record(label = "one"), Card__record(label = "two", __id = 1)).withIndex()) {
                     Button(onClick = {
                         shown = k
-                    }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                    }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                         Text(text = c.label, modifier = Modifier)
                     }
                 }
@@ -1233,7 +1233,7 @@ fun MainScreen() {
                         if ((c.__id == 1)) {
                             Button(onClick = {
                                 hits = (hits + 1)
-                            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                                 Text(text = "hit", modifier = Modifier)
                             }
                             Text(text = hits.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -1555,6 +1555,6 @@ pass sha256:2bcf0db8936ae032a23d243353812968
 -- run/go/gtk4 --
 pass sha256:273664b1c6a3edaa4da009466e41ace5
 -- run/kotlin/android --
-pass sha256:7482f3a832a550a253b413c3703bb7ac
+pass sha256:f316826be78e24c9ebc94685d7d42d10
 -- run/none/html --
 pass sha256:e90b739be1507f3fa4d65dd0b0d310a7

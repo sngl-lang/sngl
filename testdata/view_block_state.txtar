@@ -1977,7 +1977,7 @@ fun MainScreen() {
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Button(onClick = {
                 opened += 1
-            }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "open", modifier = Modifier)
             }
             Text(text = ((("opened " + opened.toString()) + " visits ") + visits.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -2001,7 +2001,7 @@ fun MainScreen() {
             }
             Button(onClick = {
                 pages__nav.navigate(_page__valueRoute1())
-            }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "about", modifier = Modifier)
             }
         }
@@ -2015,7 +2015,7 @@ fun __block_state0(__ctx_flexShare: (Float) -> androidx.compose.ui.Modifier = sn
     Button(onClick = {
         hits += 1
         visits += 1
-    }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+    }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
         Text(text = "hit", modifier = Modifier)
     }
     Text(text = ("hits " + hits.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -2028,7 +2028,7 @@ fun __block_state1(it: String, total: Int, __ctx_flexShare: (Float) -> androidx.
     Button(onClick = {
         n += 1
         onTotal?.invoke((total + 1))
-    }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+    }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
         Text(text = it, modifier = Modifier)
     }
     Text(text = ((it + " ") + n.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -2671,6 +2671,6 @@ pass sha256:c5549cdfb2c44d4c4646604db6c3649d
 -- run/go/gtk4 --
 pass sha256:5b559045b01ea9243995d86fda4d8eb5
 -- run/kotlin/android --
-pass sha256:039bc14fdc8b3d67b4b35a5e0b527d67
+pass sha256:3975b85c4e68cde6b8f575b5370ab046
 -- run/none/html --
 pass sha256:2fa133724af37e259eef02073920bdfd

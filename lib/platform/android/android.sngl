@@ -612,6 +612,7 @@ component LinearProgressIndicator(
 component Button(
     onClick  func(),
     modifier Modifier,
+    enabled  bool = true,
     colors   ButtonColors,
     shape    Shape,
     children ...component,

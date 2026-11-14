@@ -1399,7 +1399,7 @@ fun MainScreen() {
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Button(onClick = {
                 depth = (depth + 1)
-            }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "deeper", modifier = Modifier)
             }
             Frame(n = depth, __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }, __depth = 0, label = { d ->
@@ -1874,6 +1874,6 @@ pass sha256:1113d8fc9dd68d91c8ad2c43a3dad38a
 -- run/go/gtk4 --
 pass sha256:abb355ed270ff0ea59af61f96ee948d1
 -- run/kotlin/android --
-pass sha256:197bda89daf3440e3a32411ae8c102a0
+pass sha256:bc84ecd025ced6adb40ef82243d10a9b
 -- run/none/html --
 pass sha256:63539669641cdb795776b515e6c4e886

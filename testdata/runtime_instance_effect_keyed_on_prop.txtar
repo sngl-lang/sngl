@@ -1636,7 +1636,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         Button(onClick = {
             state.tag = "y"
-        }, modifier = Modifier.testTag("bump"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("bump"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "go", modifier = Modifier)
         }
         for (i in __identified0(state.items)) {
@@ -2111,6 +2111,6 @@ pass sha256:f5174bed30f073b9d5afe1038c1dcffa
 -- run/go/gtk4 --
 pass sha256:35b3b824eec094d5a053e328035497f4
 -- run/kotlin/android --
-pass sha256:2c8a05bda8784fa3d79c978925438b91
+pass sha256:3b0b71e89dd2aa4147368fe4649f83ab
 -- run/none/html --
 pass sha256:f89572604bd89caeef19106a8724477d

@@ -1783,7 +1783,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
             key(i.toString()) {
                 Button(onClick = {
                     state.picked += state.count
-                }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = "pick", modifier = Modifier)
                 }
             }
@@ -1797,7 +1797,7 @@ fun Counter(label: String = "", __ctx_flexShare: (Float) -> androidx.compose.ui.
 
     Button(onClick = {
         n += 1
-    }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+    }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
         Text(text = ((label + " ") + n.toString()), modifier = Modifier)
     }
 }
@@ -2486,6 +2486,6 @@ pass sha256:bae92dc311a3a3dc88d6092256f1939b
 -- run/go/gtk4 --
 pass sha256:6bd9e3422d8c600b5eed63a9ddfee934
 -- run/kotlin/android --
-pass sha256:be9d8c506f3ca5db5050d3862defe8e1
+pass sha256:16f0d87551aaa0fcaed4bd6b5d9574bb
 -- run/none/html --
 pass sha256:cdecadc0e1a469a9996135d6a17372e2

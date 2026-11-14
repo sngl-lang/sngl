@@ -651,7 +651,7 @@ fun MainScreen() {
             Button(onClick = {
                 m__inst0 = o.value
                 changed__inst0.add(o.value)
-            }, modifier = Modifier.testTag("ch").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("ch").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = o.label, modifier = Modifier)
             }
         }
@@ -706,6 +706,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:aa4718a18444f5e3ca3738ce46f1a72e
 -- run/kotlin/android --
-pass sha256:629a932a4a1dd4cb3aeb3a4d7a089e89
+pass sha256:5778ddfec32a421421c91bf622688ccf
 -- run/none/html --
 pass sha256:4faf00c8682f6be61b8e448965644844

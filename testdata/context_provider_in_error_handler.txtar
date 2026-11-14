@@ -649,7 +649,7 @@ fun MainScreen() {
                 	val e = __e.event
                 	fromWindow = "7"
                 }
-            }, modifier = Modifier.testTag("fail").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("fail").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "Fail", modifier = Modifier)
             }
             Text(text = fromWindow, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -660,7 +660,7 @@ fun MainScreen() {
                 	val e = __e.event
                 	fromBoundary__inst0 = "5"
                 }
-            }, modifier = Modifier.testTag("go").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("go").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "Go", modifier = Modifier)
             }
             Text(text = fromBoundary__inst0, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -742,6 +742,6 @@ pass sha256:c459301958aba10b21e1b4a1d8875003
 -- run/go/html --
 pass sha256:e8a3ccae03b6c4b494f6c073e5efa6ca
 -- run/kotlin/android --
-pass sha256:79cea0d6b075fe7763b0d6b6b85952a1
+pass sha256:57e81e6fcaf436cf3f14d32fef297478
 -- run/none/html --
 pass sha256:f03980dddf9536fa2eb117d23c9de5e1

@@ -531,7 +531,7 @@ fun MainScreen() {
         Column {
             Button(onClick = {
                 maybe__inst0 = null
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "clear", modifier = Modifier)
             }
             if ((maybe__inst0 != null)) {
@@ -716,6 +716,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:99b3764eb8886e7ca4d2b04547d2dfd7
 -- run/kotlin/android --
-pass sha256:aaea1c4ae9ed3548c2933ddf937102b6
+pass sha256:6ced41f3efae502f40ccf8e6155fce9d
 -- run/none/html --
 pass sha256:419def7a0d261aebdaaa813e337748fd

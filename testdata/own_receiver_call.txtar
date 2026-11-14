@@ -733,7 +733,7 @@ fun MainScreen() {
         }
         Button(onClick = {
             twice__inst0()
-        }, modifier = Modifier.testTag("b").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("b").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = hits__inst0.toString(), modifier = Modifier)
         }
     }
@@ -790,6 +790,6 @@ pass sha256:b802b8dc0daebb77c27d59bc64c083cb
 -- run/go/gtk4 --
 pass sha256:2b012e705455cb6972407c31d99f852e
 -- run/kotlin/android --
-pass sha256:9aaee42212ae52f8136436f63ceb3478
+pass sha256:62bf7dcbefe1c43fa56fbf4d09e1a53d
 -- run/none/html --
 pass sha256:d29dfc108cda8faa75b796e0cfd79260

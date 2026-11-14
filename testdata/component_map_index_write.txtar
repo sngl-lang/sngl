@@ -831,12 +831,12 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
         Text(text = ((state.counts.size.toString() + ":") + state.counts.getOrDefault("a", 0).toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
         Button(onClick = {
             state.counts = state.counts + ("a" to 7)
-        }, modifier = Modifier.testTag("put").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("put").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "put", modifier = Modifier)
         }
         Button(onClick = {
             state.counts = state.counts + ("a" to (state.counts["a"] ?: 0) + 5)
-        }, modifier = Modifier.testTag("bump").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("bump").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "bump", modifier = Modifier)
         }
     }
@@ -954,7 +954,7 @@ pass sha256:955d5f240e029f16516e5c59a41a5cd9
 -- run/go/gtk4 --
 pass sha256:be93c663707a16c7408a7cbc9be0f9a8
 -- run/kotlin/android --
-pass sha256:43312fc709aabc3884429e4914f01638
+pass sha256:6217c6e929d88333091748c1dd62fc19
 -- run/none/html --
 pass sha256:6c759131e81a77412376dc948615b980
 -- testrun/html/none/component_map_index_write.sngl/main/1 --

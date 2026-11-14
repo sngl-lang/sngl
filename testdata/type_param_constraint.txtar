@@ -762,7 +762,7 @@ fun MainScreen() {
             Button(onClick = {
                 user = User(name = nameOf__Pet(pet))
                 n = (n + 1)
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "go", modifier = Modifier)
             }
         }
@@ -849,6 +849,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:2f19bdec21bdc5d230da1068fc14fce0
 -- run/kotlin/android --
-pass sha256:f4984733104c00ce847d4eabec60fdb1
+pass sha256:6b338582af66c428d32df9097931c367
 -- run/none/html --
 pass sha256:b316a89fb34066b2bada2a3f67d6f4d5

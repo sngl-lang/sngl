@@ -3407,7 +3407,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         Button(onClick = {
             (listOf(listOf("d"), listOf("e", "f", "g"))).let { __v -> state.rows.clear(); state.rows.addAll(__v) }
-        }, modifier = Modifier.testTag("swap"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("swap"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "swap", modifier = Modifier)
         }
         for ((__copy0, row) in state.rows.withIndex()) {
@@ -3416,7 +3416,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
                     key(it.id) {
                         Button(onClick = {
                             state.log = it.elem
-                        }, modifier = Modifier.testTag("cell").then(((__copy0.toString() + "/") + __copy1.toString()).let { __key -> Modifier.semantics { this[SnglCopy] = __key } }), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                        }, modifier = Modifier.testTag("cell").then(((__copy0.toString() + "/") + __copy1.toString()).let { __key -> Modifier.semantics { this[SnglCopy] = __key } }), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                             Text(text = it.elem, modifier = Modifier)
                         }
                         __checkbox_state0(label = it.elem, __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxHeight().snglFlexed() }, __copy = ((__copy0.toString() + "/") + __copy1.toString()), onChange = { on ->
@@ -3432,7 +3432,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
                     key(it.id) {
                         Button(onClick = {
                             state.log = it.elem
-                        }, modifier = Modifier.testTag("pin").then(((__copy0.toString() + "/") + __copy1.toString()).let { __key -> Modifier.semantics { this[SnglCopy] = __key } }), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                        }, modifier = Modifier.testTag("pin").then(((__copy0.toString() + "/") + __copy1.toString()).let { __key -> Modifier.semantics { this[SnglCopy] = __key } }), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                             Text(text = it.elem, modifier = Modifier)
                         }
                     }
@@ -3446,7 +3446,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
                         key(k.toString()) {
                             Button(onClick = {
                                 state.log = (r.toString() + k.toString())
-                            }, modifier = Modifier.testTag("tick").then(((__copy0.toString() + "/") + __copy1.toString()).let { __key -> Modifier.semantics { this[SnglCopy] = __key } }), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                            }, modifier = Modifier.testTag("tick").then(((__copy0.toString() + "/") + __copy1.toString()).let { __key -> Modifier.semantics { this[SnglCopy] = __key } }), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                                 Text(text = (r.toString() + k.toString()), modifier = Modifier)
                             }
                         }
@@ -3461,7 +3461,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
                     __iterIdx0 += 1
                     Button(onClick = {
                         state.log = e.toString()
-                    }, modifier = Modifier.testTag("even").then(__iterIdx0.toString().let { __key -> Modifier.semantics { this[SnglCopy] = __key } }), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                    }, modifier = Modifier.testTag("even").then(__iterIdx0.toString().let { __key -> Modifier.semantics { this[SnglCopy] = __key } }), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                         Text(text = e.toString(), modifier = Modifier)
                     }
                 }
@@ -3469,7 +3469,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
             for ((__copy0, __copyElem0) in (0 until state.dots).withIndex()) {
                 Button(onClick = {
                     state.log = (state.log + ".")
-                }, modifier = Modifier.testTag("dot").then(__copy0.toString().let { __key -> Modifier.semantics { this[SnglCopy] = __key } }), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                }, modifier = Modifier.testTag("dot").then(__copy0.toString().let { __key -> Modifier.semantics { this[SnglCopy] = __key } }), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = ".", modifier = Modifier)
                 }
             }
@@ -4357,6 +4357,6 @@ pass sha256:58711d6de4e0ca13ffd11c02960a846e
 -- run/go/gtk4 --
 pass sha256:6eddb6765837195840d9687628e74992
 -- run/kotlin/android --
-pass sha256:67d58bb89401553687b6eabfe5bf8311
+pass sha256:e6dc4c8a32edb362b337793d560b25df
 -- run/none/html --
 pass sha256:1a2280143e1e48b2f1a2efd5b830fc89

@@ -1186,7 +1186,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column {
         Button(onClick = {
             (listOf("a")).let { __v -> state.rows.clear(); state.rows.addAll(__v) }
-        }, modifier = Modifier.testTag("drop").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("drop").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "drop", modifier = Modifier)
         }
         Text(text = ("log=" + state.log), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -1666,7 +1666,7 @@ pass sha256:528661bb69466856ce38cb93e279c37f
 -- run/go/gtk4 --
 pass sha256:5eb04014b664795737e6640d2d9e26e3
 -- run/kotlin/android --
-pass sha256:48864b6ad9d1802a77bfdbfcf724744d
+pass sha256:944050097db30d323a0f5e541312f768
 -- run/none/html --
 pass sha256:17a8857fcbf67f07f7cbcdda8f080e57
 -- testrun/html/none/component_instance_teardown_nested.sngl/main/1 --

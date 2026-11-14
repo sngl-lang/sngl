@@ -967,7 +967,7 @@ fun MainScreen() {
                 	__arm0 = 0
                 }
                 v = __arm0
-            }, modifier = Modifier.testTag("arm").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("arm").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = v.toString(), modifier = Modifier)
             }
             Button(onClick = {
@@ -983,7 +983,7 @@ fun MainScreen() {
                 	}
                 }
                 v = __arm1
-            }, modifier = Modifier.testTag("match").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("match").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = v.toString(), modifier = Modifier)
             }
             Button(onClick = {
@@ -994,7 +994,7 @@ fun MainScreen() {
                 	close(__rel4)
                 }
                 on = __arm2
-            }, modifier = Modifier.testTag("and").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("and").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = v.toString(), modifier = Modifier)
             }
             Button(onClick = {
@@ -1005,7 +1005,7 @@ fun MainScreen() {
                 	close(__rel5)
                 }
                 on = __arm3
-            }, modifier = Modifier.testTag("or").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("or").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = v.toString(), modifier = Modifier)
             }
             Button(onClick = {
@@ -1017,12 +1017,12 @@ fun MainScreen() {
 })()) {
                 	n -= 1
                 }
-            }, modifier = Modifier.testTag("head").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("head").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = v.toString(), modifier = Modifier)
             }
             Button(onClick = {
                 v = firstOf(12)
-            }, modifier = Modifier.testTag("walk").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("walk").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = v.toString(), modifier = Modifier)
             }
             Button(onClick = {
@@ -1043,7 +1043,7 @@ fun MainScreen() {
                 	val e = __e.event
                 	problem = e.message
                 }
-            }, modifier = Modifier.testTag("later").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("later").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = problem, modifier = Modifier)
             }
         }
@@ -1052,4 +1052,4 @@ fun MainScreen() {
 -- run/go/bubbletea --
 pass sha256:9eba7bd35793ccc263c9c230a1b8647a
 -- run/kotlin/android --
-pass sha256:b2fd6b5bc3f8464653283d80693a2c7e
+pass sha256:2d3c6b6b17ca6f09f00dac41bfa5185a

@@ -2727,7 +2727,7 @@ fun MainScreen() {
             }
             Button(onClick = {
                 offset__inst0 += 20
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "More", modifier = Modifier)
             }
             DisposableEffect(__anon_key_n_a1dba7(key = "rex", n = refreshes__inst0)) {
@@ -2794,7 +2794,7 @@ fun MainScreen() {
                 		}
                 	}
                 }
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "Bred from", modifier = Modifier)
             }
             Text(text = from__inst0, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -4466,6 +4466,6 @@ pass sha256:a44880c3ab796285738ed6f5bbb65879
 -- run/go/gtk4 --
 pass sha256:58119c69b71449fd9340e6f2f0238b08
 -- run/kotlin/android --
-pass sha256:4b34d5c8b9926fd13bad501ee9b2a0b3
+pass sha256:1217f7be13ee0b57e34ea72769d629fe
 -- run/none/html --
 pass sha256:bdfdac7d6de818042a6a7ee20e13af25

@@ -286,7 +286,7 @@ fun MainScreen() {
             CompositionLocalProvider(LocalFlexShare provides { w: Float -> Modifier.weight(w).fillMaxWidth() }) {
                 Button(onClick = {
                     kind__inst0 = "fire"
-                }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = "Fire", modifier = Modifier)
                 }
                 Badge(modifier = flexed((if ((Style(color = typeInk(kind__inst0), background = typeColors.getOrDefault(kind__inst0, Color(r = 104, g = 160, b = 144))) == Style())) Modifier else styleModifier(Style(color = typeInk(kind__inst0), background = typeColors.getOrDefault(kind__inst0, Color(r = 104, g = 160, b = 144))), false)), null, snglFlexShare).safeDrawingPadding(), containerColor = androidx.compose.ui.graphics.Color(red = typeColors.getOrDefault(kind__inst0, Color(r = 104, g = 160, b = 144)).r.toInt(), green = typeColors.getOrDefault(kind__inst0, Color(r = 104, g = 160, b = 144)).g.toInt(), blue = typeColors.getOrDefault(kind__inst0, Color(r = 104, g = 160, b = 144)).b.toInt(), alpha = typeColors.getOrDefault(kind__inst0, Color(r = 104, g = 160, b = 144)).a.toInt()), contentColor = androidx.compose.ui.graphics.Color(red = typeInk(kind__inst0).r.toInt(), green = typeInk(kind__inst0).g.toInt(), blue = typeInk(kind__inst0).b.toInt(), alpha = typeInk(kind__inst0).a.toInt())) {
@@ -383,4 +383,4 @@ val snglFlexShare: (Float) -> Modifier = { w ->
     Modifier.composed { LocalFlexShare.current?.invoke(w) ?: Modifier.fillMaxSize() }
 }
 -- run/kotlin/android --
-pass sha256:050e2b255908e2ecce821aeda92233dc
+pass sha256:44244233c43d975c2c102033ea80433e

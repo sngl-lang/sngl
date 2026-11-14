@@ -1704,17 +1704,17 @@ fun MainScreen() {
             Text(text = ((((((plus(1, 2).toString() + " ") + span(1, 1, 5).toString()) + " ") + span(2, 1, (n + 10)).toString()) + " ") + int_bump(n, 3).toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
                 n += 1
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "go", modifier = Modifier)
             }
             Button(onClick = {
                 add__inst0(1, (step__inst0 + 10))
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = total__inst0.toString(), modifier = Modifier)
             }
             Button(onClick = {
                 add__inst1(1, (step__inst1 + 20))
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = total__inst1.toString(), modifier = Modifier)
             }
             for (r in __identified0(rows)) {
@@ -1737,7 +1737,7 @@ fun Counter(inc: Int = 0) {
 
     Button(onClick = {
         add(1, (step + inc))
-    }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+    }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
         Text(text = total.toString(), modifier = Modifier)
     }
 }
@@ -1968,6 +1968,6 @@ pass sha256:65f82ae41e4f1814255c722c7a36f482
 -- run/go/gtk4 --
 pass sha256:e013d1ef5cd549ebf03b9f320ef2fd67
 -- run/kotlin/android --
-pass sha256:020664f96f0fbc9b18c22e760fc06da3
+pass sha256:6777e26f32cf3cf17207296f598a34d9
 -- run/none/html --
 pass sha256:9a2045f8322f62e224a2c178dc8ac106

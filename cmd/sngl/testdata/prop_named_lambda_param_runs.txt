@@ -104,7 +104,7 @@ ui.window {
     page()
 }
 -- testrun/android/kotlin/adder.sngl/page/1 --
-sha256:ac0f1bc698e1b225c32c23d0679d6d63
+sha256:283c513c3667039039239908d914155d
 {
   "results": [
     {
@@ -114,7 +114,7 @@ sha256:ac0f1bc698e1b225c32c23d0679d6d63
   ]
 }
 -- testrun/android/kotlin/picker.sngl/page/1 --
-sha256:e1099019b8e39ebc6c70c3a7990acbb6
+sha256:2064aa2d6331ff0479a4a674c6b8c019
 {
   "results": [
     {

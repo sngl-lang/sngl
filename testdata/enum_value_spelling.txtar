@@ -886,7 +886,7 @@ fun MainScreen() {
                 mood = flip(mood)
                 w = SnglFontWeight.NORMAL
                 open = !open
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "next", modifier = Modifier)
             }
             Text(text = ((((((((mood.toString() + " ") + mood.toString()) + " ") + w.toString()) + " ") + look.weight.toString()) + " ") + shape(none.size)), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -905,7 +905,7 @@ fun Row(label: (@Composable (SnglTextAlign) -> Unit)? = null) {
 
     Button(onClick = {
         taps = (taps + 1)
-    }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+    }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
         Text(text = taps.toString(), modifier = Modifier)
     }
     label?.invoke(SnglTextAlign.LEFT)
@@ -1094,6 +1094,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:80f5a45d3bc9dcacaa76b08c4dc58496
 -- run/kotlin/android --
-pass sha256:b76b7e56a1f1e5f7b154456c1244dbcf
+pass sha256:d81dacf0ebf2be9797e21454ac78e0d9
 -- run/none/html --
 pass sha256:135ff3fcc2170961ad949cf63594f5f9

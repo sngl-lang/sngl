@@ -93,7 +93,7 @@ fun MainScreen() {
             Button(onClick = {
                 count__inst0 = (count__inst0 + 1)
                 seen__inst0.add(count__inst0)
-            }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "Press", modifier = Modifier)
             }
             for (n in __identified0(seen__inst0)) {
@@ -244,4 +244,4 @@ private class FlexedNode : Modifier.Node() {
     }
 }
 -- run/kotlin/android --
-pass sha256:1a9a8a0c8a51d7e3e1968ff215f71db6
+pass sha256:e68ccc6fddadf4ee8593c33d3e1bdbc4

@@ -617,12 +617,12 @@ fun MainScreen() {
             Text(text = (n__inst0.toString() + log__inst0), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
                 n__inst0 = step__inst0(n__inst0)
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "step", modifier = Modifier)
             }
             Button(onClick = {
                 n__inst0 = reset__inst0(n__inst0)
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "reset", modifier = Modifier)
             }
         }
@@ -694,6 +694,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:36069a9e24fe4e7182aadbe31f0314b3
 -- run/kotlin/android --
-pass sha256:fb36df68d88223beb2cd4102e5507bbf
+pass sha256:0b0fdfbd85dce3515d45d0cd3ba542c9
 -- run/none/html --
 pass sha256:63c30c7f8a3f47c88dfeee59683aa878

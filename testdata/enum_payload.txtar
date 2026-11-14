@@ -1472,12 +1472,12 @@ fun MainScreen() {
             }
             Button(onClick = {
                 shape__inst0 = (when { (shape__inst0 is Shape.Empty) -> Shape.Circle(1.0); (shape__inst0 is Shape.Circle) -> Shape.Circle(((shape__inst0 as Shape.Circle).value + 1.0)); else -> Shape.Empty })
-            }, modifier = Modifier.testTag("grow").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("grow").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "Grow", modifier = Modifier)
             }
             Button(onClick = {
                 result__inst0 = Result__int.Failed(Failure(message = "odd", code = 3))
-            }, modifier = Modifier.testTag("odd").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("odd").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "Odd", modifier = Modifier)
             }
         }
@@ -1703,6 +1703,6 @@ pass sha256:c43a66400c16999fa18d1e4cd51064f7
 -- run/go/gtk4 --
 pass sha256:6637b629735bc5fe6bdbf9a5c89627f0
 -- run/kotlin/android --
-pass sha256:07c971f96ecee13b813de0f3ca3e2bed
+pass sha256:6c33733ed748600055753e59cdae4203
 -- run/none/html --
 pass sha256:948412e8551da9f0700e463c71e89b40

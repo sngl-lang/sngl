@@ -1782,7 +1782,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
         })
         Button(onClick = {
             state.clicks += 1
-        }, modifier = Modifier.testTag("press"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("press"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "go", modifier = Modifier)
         }
         Text(text = state.seen, modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -2240,6 +2240,6 @@ pass sha256:cde99df0266fd4b31dd5b833933e87ea
 -- run/go/gtk4 --
 pass sha256:30a45f344c434c888fcca4d51f2cdbfe
 -- run/kotlin/android --
-pass sha256:087555b8e4e9b8838632c19706855df3
+pass sha256:ab397baf46f64feee5f8c7ae7be1956f
 -- run/none/html --
 pass sha256:21905db21354d4e2500145799710d72a

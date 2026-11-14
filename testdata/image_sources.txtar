@@ -2580,7 +2580,7 @@ fun MainScreen() {
             Button(onClick = {
                 radius__inst0 = (radius__inst0 + 1.0)
                 hasPhoto__inst0 = !hasPhoto__inst0
-            }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "grow", modifier = Modifier)
             }
         }
@@ -3278,6 +3278,6 @@ pass sha256:46b0d9c399a635f8e566000346768e50
 -- run/go/gtk4 --
 pass sha256:c3b3e142b38a23d858d8cb5fbe6b1c53
 -- run/kotlin/android --
-pass sha256:1365e5fe2cb5d64df96e9e6dfc0e7bc3
+pass sha256:107f109f6cf536ef862fc0ab22263b26
 -- run/none/html --
 pass sha256:fd9e756d36c2819f6f8fc6903b8f159c

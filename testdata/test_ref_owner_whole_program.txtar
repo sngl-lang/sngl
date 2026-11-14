@@ -2289,14 +2289,14 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
                 Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
                     Button(onClick = {
                         state.shown__inst0 = !state.shown__inst0
-                    }, modifier = Modifier.testTag("ts"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                    }, modifier = Modifier.testTag("ts"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                         Text(text = "s", modifier = Modifier)
                     }
                     if (state.shown__inst0) {
                         Badge(label = "m", __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() })
                         Button(onClick = {
                             state.mh__inst0 = (state.mh__inst0 + 1)
-                        }, modifier = Modifier.testTag("k"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                        }, modifier = Modifier.testTag("k"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                             Text(text = ("mk" + state.mh__inst0.toString()), modifier = Modifier)
                         }
                     }
@@ -2304,14 +2304,14 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
                 Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
                     Button(onClick = {
                         state.on__inst0 = !state.on__inst0
-                    }, modifier = Modifier.testTag("tp"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                    }, modifier = Modifier.testTag("tp"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                         Text(text = "p", modifier = Modifier)
                     }
                     if (state.on__inst0) {
                         Badge(label = "p", __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() })
                         Button(onClick = {
                             state.ph__inst0 = (state.ph__inst0 + 1)
-                        }, modifier = Modifier.testTag("k__own0"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                        }, modifier = Modifier.testTag("k__own0"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                             Text(text = ("pk" + state.ph__inst0.toString()), modifier = Modifier)
                         }
                     }
@@ -2327,7 +2327,7 @@ fun Badge(label: String = "", __ctx_flexShare: (Float) -> androidx.compose.ui.Mo
 
     Button(onClick = {
         hits = (hits + 1)
-    }, modifier = Modifier.testTag("hit"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+    }, modifier = Modifier.testTag("hit"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
         Text(text = (label + hits.toString()), modifier = Modifier)
     }
 }
@@ -3005,6 +3005,6 @@ pass sha256:0e11506c5677d7345ca08ea4f60917a2
 -- run/go/gtk4 --
 pass sha256:34a013173e1053f3893932ee7d461a4b
 -- run/kotlin/android --
-pass sha256:7695506e631c32ff0b5787e35dd62153
+pass sha256:02fd8794b5929198df67a05536a611d1
 -- run/none/html --
 pass sha256:022fd1730d5b137bf1ce85edeb2e65dd
