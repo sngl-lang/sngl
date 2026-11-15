@@ -181,6 +181,12 @@ struct SwipeEvent {
 #[js.native("Element")]
 struct Element {}
 
+// Keeps the value of the input pressed as the user leaves it until the
+// pointer pressing it is let go: a write of the program's meanwhile is
+// dropped, so a range's thumb follows the finger dragging it.
+#[js.native("_snglHoldValue")]
+func Element.holdValue()
+
 // The nearest of this element and those it is in that matches selector.
 #[js.native("closest", "", method)]
 func Element.closest(selector string) Element
@@ -306,6 +312,9 @@ component element(
 
     @click(e ClickEvent),
     @mousedown(e ClickEvent),
+    // A press of any pointer, a finger's as well as a mouse's, which
+    // `@mousedown` hears of a finger only once it is lifted.
+    @pointerdown(e ClickEvent),
     @input(e Event),
     @change(e Event),
     @focus(),
@@ -569,6 +578,30 @@ const component ui.toggle[platform](label, checked, disabled, focusable, style, 
         }) {}
         html.span(textContent=label) {}
     }
+}
+
+// `<input type=range>`, whose `change` is the commit: the pointer let go or
+// the key pressed, where `input` fires on every step of a drag. A step of
+// zero is the attribute's "any". The thumb is the element's own while a
+// pointer presses it, and a write of `value` meanwhile is dropped
+// (`_snglHoldValue`), so a position the program advances under the finger
+// does not pull the thumb away from it.
+const component ui.slider[platform](value, min, max, step, label, disabled, focusable, style, @change) {
+    html.input(
+        value = string(value),
+        disabled = disabled,
+        attrs = {
+            "type" = "range",
+            "min" = string(min),
+            "max" = string(max),
+            "step" = step > 0 ? string(step) : "any",
+            "aria-label" = label,
+            "tabindex" = focusable ? "0" : "-1",
+        },
+        style = css(style),
+        @pointerdown(e) { e.currentTarget.holdValue() },
+        @change(e) { change(float(e.currentTarget.value)) },
+    ) {}
 }
 
 const component ui.select[platform](placeholder, value, disabled, focusable, style, @change, options) {

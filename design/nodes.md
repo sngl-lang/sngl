@@ -710,6 +710,29 @@ bubbletea fires no `@reachEnd`, and a test firing one on a layout -- which no
 key reaches -- runs the handler directly (`emitBtDirectInvokers`)
 (`testdata/card_click.txtar`, `testdata/scroll_reach_end.txtar`).
 
+**A slider reports a commit, and its value is one-way.** `ui.slider`'s
+`value` is not a `:` prop: a two-way prop given a one-way value only starts
+from it (see *unbound two-way props* in `instances.md`), and a seek bar's
+`value=playing.position` must follow the position. So each override keeps the
+thumb the user is dragging apart from `value`, drops a program write while a
+press is down, and fires `@change` once as it ends: android's `SnglSlider`
+(`slider.kt`) holds it in Compose state around Material's
+`onValueChangeFinished`; gtk4rt's `Slider` watches a GtkScale's
+`change-value` and a capture-phase press and release, which no range signal
+says; fynelayout's `Slider` writes the program's value quietly, since
+`widget.Slider.SetValue` reports a change ended, and commits on
+`OnChangeEnded`; html's range input commits on `change`, and its
+`@pointerdown` installs an own `value` accessor dropping writes until the
+pointer is let go (`_snglHoldValue`) -- without it Chrome fired no `change`
+for a drag the program wrote under; win32's trackbar commits on `TB_ENDTRACK`
+and hands the handler the value (`sngl_win32_on_slide`), since a handler
+reading it off the node is spliced into the call site, where a slider a loop
+builds has no node in scope; bubbletea's Right and Left each commit a step. A
+test's `c.s.change(v)` is each target's override of the event, but android's,
+which runs the slider's `SetProgress` action (`carriesProgress`)
+(`cmd/sngl/testdata/slider_commit_runs.txt`,
+`codegen/platform/html/slider_browser_test.go`).
+
 **A select is one control on every target**, so its `#id` names the widget a
 test's `c.pick.change(Fruit.banana)` chooses through, as a user does: html's
 `<select>`, fyne's Select, gtk4's GtkDropDown, bubbletea's `tui.Select`,

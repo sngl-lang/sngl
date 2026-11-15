@@ -713,6 +713,24 @@ component SnglDateField(
     onValueChange func(value option[time.date]),
 ) ui.node
 
+// A slider: Material's Slider, holding the position the user is choosing
+// apart from `value`, which is the program's and one-way. Kotlin the platform
+// ships with the app (codegen/platform/android/slider.kt). `onCommit` is the
+// value chosen, as the drag ends or a key or an accessibility action sets
+// one.
+#[gen.renders(identity)]
+#[intrinsic("android:SnglSlider")]
+component SnglSlider(
+    value    float,
+    min      float,
+    max      float,
+    step     float,
+    label    string,
+    enabled  bool,
+    modifier Modifier,
+    onCommit func(value float),
+) ui.node
+
 // SnglScroll is a scroll: a column scrolled along `direction`, a
 // ui.ScrollDirection's name, reporting its end coming into view. Kotlin the
 // platform ships with the app (codegen/platform/android/scroll.kt), since how

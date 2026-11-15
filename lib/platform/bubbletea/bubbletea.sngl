@@ -504,6 +504,56 @@ const component ui.toggle[platform](label, checked, focusable, style, @change) {
     ) {}
 }
 
+// A slider is a bar of cells with a thumb where `value` falls between `min`
+// and `max`, which Right and Left move a step along -- a twentieth of the
+// range where `step` is zero. A key has no drag, so each press is a commit
+// of the value it moves to; `value` is the program's, so the thumb moves
+// once the program writes back what was chosen. Each handler holds the value
+// before it hands it on: handed on as the expression, it is spliced into the
+// call site's handler and computed again after that handler writes what
+// `value` reads.
+const component ui.slider[platform](value, min, max, step, label, disabled, focusable, style, @change) {
+    Styled(
+        content = (label != "" ? label + " " : "") + _sliderBar(value, min, max, 20),
+        focus = Focus{enabled=!disabled && style.display != ui.Display.none, tab=focusable},
+        events = [Event{on="change", key="right"}, Event{on="click", key="left"}],
+        look = lookOf(style),
+        fit = fitOf(style.whiteSpace, style.display),
+        grow = growOf(style.flex, style.display),
+        @change {
+            var v = _sliderStep(value, min, max, step, 1.0)
+            change(v)
+        },
+        @click {
+            var v = _sliderStep(value, min, max, step, -1.0)
+            change(v)
+        },
+    ) {}
+}
+
+// A test's commit is the value it hands, which no key press reaches.
+func ui.slider.change[platform](value) {
+    change(value)
+}
+
+// `cells` cells of track with the thumb in the one `value` falls in.
+const func _sliderBar(value float, min float, max float, cells int) string {
+    var at = max > min ? int(float.clamp((value - min) / (max - min), 0.0, 1.0) * float(cells - 1) + 0.5) : 0
+    var bar = ""
+    var i = 0
+    for i < cells {
+        bar = bar + (i < at ? "━" : i == at ? "●" : "─")
+        i += 1
+    }
+    return bar
+}
+
+// `value` moved `dir` steps along, kept within `min` and `max`.
+const func _sliderStep(value float, min float, max float, step float, dir float) float {
+    var by = step > 0.0 ? step : (max - min) / 20.0
+    return float.clamp(value + dir * by, min, float.max(min, max))
+}
+
 // A select is tui.Select: a button showing the choice, which Enter or a click
 // opens into a popover of the choices below it (tui.Floats), holding the
 // label of the value even before a choice carries it. Its choices are handed

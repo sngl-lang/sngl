@@ -288,6 +288,21 @@ const component ui.toggle[platform](label, checked, focusable, style, @change) {
     }
 }
 
+// A test sets the slider's progress, which Material reports as a drag that
+// ended there: SnglSlider commits it.
+const component ui.slider[platform](value, min, max, step, label, disabled, focusable, style, @change) {
+    SnglSlider(
+        value = value,
+        min = min,
+        max = max,
+        step = step,
+        label = label,
+        enabled = disabled == false,
+        modifier = focusOf(modifierOf(style, flexShare), focusable),
+        onCommit = func(v) { change(v) },
+    ) {}
+}
+
 // Compose's DropdownMenu leaves whether it is open to its caller, so that is
 // state of each select, and why this override is not const. The field is
 // read-only, since a select chooses among its choices, and still takes a tap

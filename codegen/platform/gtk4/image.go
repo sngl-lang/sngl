@@ -42,6 +42,10 @@ const (
 	tabPageTag = "TabPage"
 )
 
+// sliderTag is gtk4.sngl's `Slider`, gtk4rt's GtkScale reporting a commit,
+// which no signal of a range says.
+const sliderTag = "Slider"
+
 // imagePictureProp is `ImageUrl`'s picture, the owned value its source derives
 // from the URL (gtk4.sngl's `Picture`).
 const imagePictureProp = "picture"
@@ -62,6 +66,8 @@ func primitiveCType(tag string) string {
 		return "GtkScrolledWindow"
 	case backTag:
 		return "GtkLabel"
+	case sliderTag:
+		return "GtkScale"
 	}
 	return ""
 }

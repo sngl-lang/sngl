@@ -349,6 +349,14 @@ func lowerEventTrigger(call *ir.CallStmt, surf TestSurface, compRecvs map[string
 		// bubbletea's key press is.
 		return fmt.Sprintf("composeTestRule.onNode(androidx.compose.ui.test.isToggleable() and (%s or androidx.compose.ui.test.hasAnyAncestor(%s)))%s; composeTestRule.waitForIdle()", tag, tag, clickAction), true
 	}
+	if carriesProgress(c.Args) {
+		// A slider's commit is its SetProgress action, which Material's
+		// Slider answers as a drag ending at the value: it reports the value
+		// and then that the change is finished. The tag sits on the
+		// override's root, which is the slider itself or holds it.
+		v := lowerTestExpr(c.Args[0].Value, surf, compRecvs)
+		return fmt.Sprintf("composeTestRule.onNode(androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsActions.SetProgress) and (%s or androidx.compose.ui.test.hasAnyAncestor(%s))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetProgress) { it((%s).toFloat()) }; composeTestRule.waitForIdle()", tag, tag, v), true
+	}
 	finder := "composeTestRule.onNode(" + tag + ")"
 	// The argument is the test's own expression, read as an assertion reads
 	// one: a function of the page it calls is a member of the state object.
@@ -467,6 +475,16 @@ const swipeImports = "import androidx.compose.ui.test.onFirst\n" +
 	"import androidx.compose.ui.test.performTouchInput\n" +
 	"import androidx.compose.ui.test.swipeLeft\n" +
 	"import androidx.compose.ui.test.swipeRight\n"
+
+// carriesProgress reports whether a trigger hands a control a number it
+// takes as its position -- a slider's `@change(value float)`.
+func carriesProgress(args []ir.CallArg) bool {
+	if len(args) != 1 || args[0].Value == nil {
+		return false
+	}
+	t := args[0].Value.ExprType()
+	return t != nil && t.Kind == ir.TypeFloat
+}
 
 // carriesState reports whether a trigger hands a control its on/off state --
 // a checkbox's or a toggle's `@change(checked bool)`.

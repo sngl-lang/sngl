@@ -195,6 +195,12 @@ const component ui.toggle[platform](checked, @change) {
     })
 }
 
+// A slider's value is one-way, so the control reports a commit and keeps
+// nothing: the program writes back what it wants shown.
+const component ui.slider[platform](value, @change) {
+    Control(value=value, @change(v) { change(v) })
+}
+
 const component ui.select[platform](value, @change) {
     Control(value=value, @change(v) {
         value = v

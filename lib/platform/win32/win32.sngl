@@ -906,6 +906,88 @@ func _set_Progress_look(p Progress, look Look) {
     _look(p, look)
 }
 
+// A slider: a trackbar, whose thumb shows `value` between `min` and `max`
+// unless the user holds it, and whose `@change` is the user letting it go --
+// the drag ended, or the key or the click that moved it released -- after
+// which the value it holds is theirs.
+#[marks.intrinsic("win32:Slider")]
+component Slider(value float, min float, max float, step float, enabled bool, look Look, @change(value float)) ui.node
+
+#[macro.cnative("sngl_win32_on_slide")]
+#[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglWin32OnSlide")]
+func _rtOnSlide(
+    w Slider,
+    #[c.type("sngl_win32_double_fn")] fn func(value float),
+    #[c.context] ctx c.pointer,
+    #[c.type("sngl_win32_release")] #[c.release] rel c.pointer,
+)
+
+#[macro.cnative("sngl_win32_slider")]
+#[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglWin32Slider")]
+func _rtSlider() Slider
+
+#[macro.cnative("sngl_win32_set_slider_min")]
+#[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglWin32SetSliderMin")]
+func _rtSetSliderMin(s Slider, v float)
+
+#[macro.cnative("sngl_win32_set_slider_max")]
+#[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglWin32SetSliderMax")]
+func _rtSetSliderMax(s Slider, v float)
+
+#[macro.cnative("sngl_win32_set_slider_step")]
+#[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglWin32SetSliderStep")]
+func _rtSetSliderStep(s Slider, v float)
+
+#[macro.cnative("sngl_win32_set_slider_value")]
+#[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglWin32SetSliderValue")]
+func _rtSetSliderValue(s Slider, v float)
+
+// Moves a slider's thumb to `v` and lets it go, as the user does, which
+// reports it.
+#[macro.cnative("sngl_win32_fire_slide")]
+#[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglWin32FireSlide")]
+func slideTo(s Slider, v float)
+
+#[gen.protocol(create)]
+func _create_Slider() Slider {
+    return _rtSlider()
+}
+
+#[gen.protocol(set)]
+func _set_Slider_min(s Slider, min float) {
+    _rtSetSliderMin(s, min)
+}
+
+#[gen.protocol(set)]
+func _set_Slider_max(s Slider, max float) {
+    _rtSetSliderMax(s, max)
+}
+
+#[gen.protocol(set)]
+func _set_Slider_step(s Slider, step float) {
+    _rtSetSliderStep(s, step)
+}
+
+#[gen.protocol(set)]
+func _set_Slider_value(s Slider, value float) {
+    _rtSetSliderValue(s, value)
+}
+
+#[gen.protocol(set)]
+func _set_Slider_enabled(s Slider, enabled bool) {
+    _rtSetEnabled(s, enabled)
+}
+
+#[gen.protocol(set)]
+func _set_Slider_look(s Slider, look Look) {
+    _look(s, look)
+}
+
+#[gen.protocol(on)]
+func _on_Slider_change(s Slider, change func(value float)) {
+    _rtOnSlide(s, change)
+}
+
 // A drop-down list. Its choices are offered by label, and `@change` is one
 // the user selects.
 #[marks.intrinsic("win32:Select")]
@@ -2132,6 +2214,20 @@ const component ui.divider[platform](style, direction) {
 
 const component ui.link[platform](text, href, disabled, style, @click) {
     Link(text=text, href=href, enabled=!disabled, look=lookOf(style), @click { click() }) {}
+}
+
+// A trackbar. `label` and `focusable` have nothing to reach, as a toggle's
+// `focusable` has not. The runtime hands the commit the value the trackbar
+// holds rather than the handler reading it off `s`: a handler writing only
+// the call site's state is spliced into the call site, which a slider a loop
+// builds at run time runs where `s` is not in scope.
+const component ui.slider[platform](value, min, max, step, disabled, style, @change) {
+    Slider #s(value=value, min=min, max=max, step=step, enabled=!disabled, look=lookOf(style), @change(v) { change(v) }) {}
+}
+
+// A test moves the thumb to `value` and lets it go, as the user does.
+func ui.slider.change[platform](value) {
+    slideTo(s, value)
 }
 
 // A check box, Win32 having no switch.

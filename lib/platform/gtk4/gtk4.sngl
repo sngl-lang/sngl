@@ -524,6 +524,121 @@ const component ui.toggle[platform](checked, disabled, focusable, style, @change
     }) {}
 }
 
+// A slider is gtk4rt's horizontal GtkScale, whose value is the program's and
+// one-way: a range reports every change, a program's as well as a user's,
+// and nothing says when a drag ends, so gtk4rt watches for the user's changes
+// and the press and release around them, and reports `@commit` -- a drag let
+// go, a key or a wheel moving it -- with the value chosen. While a press is
+// down the thumb is the user's, and a value the program writes meanwhile is
+// dropped.
+#[marks.intrinsic("gtk4:Slider")]
+component Slider(
+    value     float,
+    min       float,
+    max       float,
+    step      float,
+    label     string,
+    disabled  bool,
+    focusable bool,
+    look      gtk.Look,
+    @commit(value float),
+) ui.node
+
+#[go.native(_rtPkg, "gtk4rt.SliderNew")]
+func _rtSliderNew() Slider
+
+#[go.native(_rtPkg, "gtk4rt.SliderSetValue")]
+func _rtSliderSetValue(s Slider, v float)
+
+#[go.native(_rtPkg, "gtk4rt.SliderSetMin")]
+func _rtSliderSetMin(s Slider, v float)
+
+#[go.native(_rtPkg, "gtk4rt.SliderSetMax")]
+func _rtSliderSetMax(s Slider, v float)
+
+#[go.native(_rtPkg, "gtk4rt.SliderSetStep")]
+func _rtSliderSetStep(s Slider, v float)
+
+#[go.native(_rtPkg, "gtk4rt.SliderSetLabel")]
+func _rtSliderSetLabel(s Slider, label string)
+
+#[go.native(_rtPkg, "gtk4rt.SliderSetDisabled")]
+func _rtSliderSetDisabled(s Slider, disabled bool)
+
+#[go.native(_rtPkg, "gtk4rt.SliderSetFocusable")]
+func _rtSliderSetFocusable(s Slider, focusable bool)
+
+#[go.native(_rtPkg, "gtk4rt.SliderOnCommit")]
+func _rtSliderOnCommit(s Slider, fn func(value float))
+
+// Puts `value` under the thumb and reports it as the user's commit.
+#[go.native(_rtPkg, "gtk4rt.SliderCommit")]
+func commitSlider(s Slider, value float)
+
+#[gen.protocol(create)]
+func _create_Slider() Slider {
+    return _rtSliderNew()
+}
+
+#[gen.protocol(set)]
+func _set_Slider_min(s Slider, min float) {
+    _rtSliderSetMin(s, min)
+}
+
+#[gen.protocol(set)]
+func _set_Slider_max(s Slider, max float) {
+    _rtSliderSetMax(s, max)
+}
+
+#[gen.protocol(set)]
+func _set_Slider_step(s Slider, step float) {
+    _rtSliderSetStep(s, step)
+}
+
+#[gen.protocol(set)]
+func _set_Slider_value(s Slider, value float) {
+    _rtSliderSetValue(s, value)
+}
+
+#[gen.protocol(set)]
+func _set_Slider_label(s Slider, label string) {
+    _rtSliderSetLabel(s, label)
+}
+
+#[gen.protocol(set)]
+func _set_Slider_disabled(s Slider, disabled bool) {
+    _rtSliderSetDisabled(s, disabled)
+}
+
+#[gen.protocol(set)]
+func _set_Slider_focusable(s Slider, focusable bool) {
+    _rtSliderSetFocusable(s, focusable)
+}
+
+#[gen.protocol(on)]
+func _on_Slider(s Slider, commit func(value float)) {
+    _rtSliderOnCommit(s, commit)
+}
+
+const component ui.slider[platform](value, min, max, step, label, disabled, focusable, style, @change) {
+    Slider #s(
+        value = value,
+        min = min,
+        max = max,
+        step = step,
+        label = label,
+        disabled = disabled,
+        focusable = focusable,
+        look = lookOf(style),
+        @commit(v) { change(v) },
+    ) {}
+}
+
+// A test commits `value` through the scale, as a drag let go there does.
+func ui.slider.change[platform](value) {
+    commitSlider(s, value)
+}
+
 // GtkCalendar takes the day, month and year as three separate ints -- its own
 // `date` property is a GLib.DateTime, which no SNGL expression produces -- and
 // a `date` offers no way to take those three apart. So the calendar is shown

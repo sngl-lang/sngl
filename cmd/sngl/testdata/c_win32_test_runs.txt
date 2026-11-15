@@ -132,7 +132,7 @@ ui.window {
     main()
 }
 -- testrun/win32/c/app.sngl/_/1 --
-sha256:7d7e1d998afb1508bba9921b1a4f5a3c
+sha256:9ca74651c973bc08aabc0788d8a3db35
 {
   "results": [
     {
@@ -142,7 +142,7 @@ sha256:7d7e1d998afb1508bba9921b1a4f5a3c
   ]
 }
 -- testrun/win32/c/app.sngl/_/2 --
-sha256:067ed1baf9e1b0409cbf25f0c7643e49
+sha256:f680962d8380041bf64e66d80a26127d
 {
   "results": [
     {
@@ -152,7 +152,7 @@ sha256:067ed1baf9e1b0409cbf25f0c7643e49
   ]
 }
 -- testrun/win32/c/app.sngl/main/1 --
-sha256:96edcd1cddad19070e3850f60bdc230b
+sha256:c427aa961ec264f4e9bac30621a61dfe
 {
   "results": [
     {
@@ -174,7 +174,7 @@ sha256:96edcd1cddad19070e3850f60bdc230b
   }
 }
 -- testrun/win32/c/app.sngl/main/2 --
-sha256:7da80fb5996f7a2bc61d4d65c953f7b2
+sha256:7f42ee8b3805ee684332738e71da4c15
 {
   "results": [
     {
@@ -192,7 +192,7 @@ sha256:7da80fb5996f7a2bc61d4d65c953f7b2
   ]
 }
 -- testrun/win32/c/async.sngl/main/1 --
-sha256:72964971400e64798ee01fe9d2ee1a4d
+sha256:3f005e5112fa63cc95713efb022bef40
 {
   "results": [
     {

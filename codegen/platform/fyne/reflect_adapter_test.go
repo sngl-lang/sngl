@@ -71,6 +71,8 @@ var fyneCtors = map[string]any{
 	"duckfam.us/sngl/pkg/go/fynelayout.NewNoTabButton":    fynelayout.NewNoTabButton,
 	"duckfam.us/sngl/pkg/go/fynelayout.NewNoTabCheck":     fynelayout.NewNoTabCheck,
 	"duckfam.us/sngl/pkg/go/fynelayout.NewNoTabSelect":    fynelayout.NewNoTabSelect,
+	"duckfam.us/sngl/pkg/go/fynelayout.NewSlider":         fynelayout.NewSlider,
+	"duckfam.us/sngl/pkg/go/fynelayout.NewNoTabSlider":    fynelayout.NewNoTabSlider,
 }
 
 // allSpecs decodes every Spec the fyne overrides reach, keyed by the stdlib

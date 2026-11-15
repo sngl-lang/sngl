@@ -1974,7 +1974,7 @@ sha256:69fa338ac3a47580f1a195411947cf2d
   ]
 }
 -- testrun/win32/c/sitecall.sngl/main/1 --
-sha256:be27388cd0039942f4b4e7d2147fe2fb
+sha256:8e58f77287aff9e94b3b9c810dc9fcd8
 {
   "results": [
     {

@@ -18,6 +18,7 @@
 
 typedef void (*sngl_win32_fn)(void *ctx);
 typedef void (*sngl_win32_bool_fn)(int value, void *ctx);
+typedef void (*sngl_win32_double_fn)(double value, void *ctx);
 typedef void (*sngl_win32_release)(void *ctx);
 
 /* sngl_win32_init registers the runtime's window classes and makes the
@@ -69,6 +70,8 @@ HWND sngl_win32_spacer(void);
 HWND sngl_win32_progress(void);
 HWND sngl_win32_textarea(void);
 HWND sngl_win32_select(void);
+/* sngl_win32_slider is a trackbar choosing a number. */
+HWND sngl_win32_slider(void);
 /* sngl_win32_divider is an etched line, sngl_win32_link a text that opens
  * its href as it is clicked, and sngl_win32_radio a radio button, which
  * unchecks the others in its box as it is checked. */
@@ -268,6 +271,17 @@ void sngl_win32_set_rows(HWND w, int rows);
 void sngl_win32_set_fraction(HWND w, double fraction);
 void sngl_win32_set_show_text(HWND w, int show);
 
+/* sngl_win32_set_slider_min, _max and _step are a slider's range and the
+ * step its value keeps to, zero for none, and sngl_win32_set_slider_value the
+ * value it shows, which waits while the user holds the thumb.
+ * sngl_win32_slider_value is the value it holds, kept to its step: the
+ * user's, once they have moved it. */
+void sngl_win32_set_slider_min(HWND w, double v);
+void sngl_win32_set_slider_max(HWND w, double v);
+void sngl_win32_set_slider_step(HWND w, double v);
+void sngl_win32_set_slider_value(HWND w, double v);
+double sngl_win32_slider_value(HWND w);
+
 /* sngl_win32_offer gives a drop-down the choices labels holds, one a line,
  * and selects the one labeled chosen, or none; it reports neither.
  * sngl_win32_selected is the label of its choice selected, or "", as UTF-8 in
@@ -351,6 +365,9 @@ void sngl_win32_on_closed(HWND top, sngl_win32_fn fn, void *ctx, sngl_win32_rele
  * a page of showing, as it is scrolled there or what it holds shrinks. */
 void sngl_win32_on_reach_end(HWND w, sngl_win32_fn fn, void *ctx, sngl_win32_release release);
 void sngl_win32_on_visible(HWND top, sngl_win32_bool_fn fn, void *ctx, sngl_win32_release release);
+/* sngl_win32_on_slide calls fn with the value a slider holds as the user
+ * lets its thumb go, having moved it. */
+void sngl_win32_on_slide(HWND w, sngl_win32_double_fn fn, void *ctx, sngl_win32_release release);
 
 /* --- A test's events ---
  *
@@ -369,6 +386,8 @@ void sngl_win32_fire_activate(HWND w, const unsigned short *text);
 /* sngl_win32_fire_select is the choice labeled label picked from a
  * drop-down. */
 void sngl_win32_fire_select(HWND w, const unsigned short *label);
+/* sngl_win32_fire_slide is a slider's thumb moved to v and let go. */
+void sngl_win32_fire_slide(HWND w, double v);
 /* sngl_win32_fire_close is the window manager's close of a toplevel, or
  * of a modal's window. */
 void sngl_win32_fire_close(HWND top);

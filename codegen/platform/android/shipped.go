@@ -53,6 +53,12 @@ var keysKt string
 //go:embed focus.kt
 var focusKt string
 
+// sliderKt is SnglSlider's, which holds the position the user is choosing
+// apart from the program's one-way value.
+//
+//go:embed slider.kt
+var sliderKt string
+
 // shippedComposables are the Kotlin the platform writes beside MainScreen.kt
 // for a program that uses it: a composable by the intrinsic id
 // lib/platform/android declares it under, or a function by the native name a
@@ -73,6 +79,7 @@ var shippedComposables = []struct {
 	{intrinsic: windowKeys, name: "SnglWindowKeys", src: keysKt},
 	{call: "snglUnfocusable", name: "SnglUnfocusable", src: focusKt},
 	{intrinsic: intrinsicNS + "SnglDrawer", name: "SnglDrawer", src: drawerKt},
+	{intrinsic: intrinsicNS + "SnglSlider", name: "SnglSlider", src: sliderKt},
 }
 
 // windowKeys is what shippedUses reports rendered for a Screen that hears

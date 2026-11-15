@@ -303,6 +303,11 @@ func SnglWin32FireSelect(s HWND, label string) {
 	C.sngl_win32_fire_select(s, (*C.ushort)(unsafe.Pointer(cbind.UTF16(label))))
 }
 
+// SnglWin32FireSlide calls sngl_win32_fire_slide.
+func SnglWin32FireSlide(s HWND, v float64) {
+	C.sngl_win32_fire_slide(s, C.double(v))
+}
+
 // SnglWin32FireTab calls sngl_win32_fire_tab.
 func SnglWin32FireTab(t HWND, index int) {
 	C.sngl_win32_fire_tab(t, C.int(index))
@@ -492,6 +497,11 @@ func SnglWin32OnPaint(w HWND, fn func(Gfx)) {
 // SnglWin32OnReachEnd calls sngl_win32_on_reach_end.
 func SnglWin32OnReachEnd(w HWND, fn func()) {
 	C.sngl_win32_on_reach_end(w, snglCallback_void__voidPtr(), snglContext(fn), snglReleasePtr())
+}
+
+// SnglWin32OnSlide calls sngl_win32_on_slide.
+func SnglWin32OnSlide(w HWND, fn func(float64)) {
+	C.sngl_win32_on_slide(w, snglCallback_double__voidPtr(), snglContext(fn), snglReleasePtr())
 }
 
 // SnglWin32OnVisible calls sngl_win32_on_visible.
@@ -762,6 +772,26 @@ func SnglWin32SetShown(w HWND, shown bool) {
 	C.sngl_win32_set_shown(w, C.int(__lt15))
 }
 
+// SnglWin32SetSliderMax calls sngl_win32_set_slider_max.
+func SnglWin32SetSliderMax(s HWND, v float64) {
+	C.sngl_win32_set_slider_max(s, C.double(v))
+}
+
+// SnglWin32SetSliderMin calls sngl_win32_set_slider_min.
+func SnglWin32SetSliderMin(s HWND, v float64) {
+	C.sngl_win32_set_slider_min(s, C.double(v))
+}
+
+// SnglWin32SetSliderStep calls sngl_win32_set_slider_step.
+func SnglWin32SetSliderStep(s HWND, v float64) {
+	C.sngl_win32_set_slider_step(s, C.double(v))
+}
+
+// SnglWin32SetSliderValue calls sngl_win32_set_slider_value.
+func SnglWin32SetSliderValue(s HWND, v float64) {
+	C.sngl_win32_set_slider_value(s, C.double(v))
+}
+
 // SnglWin32SetSpanStyle calls sngl_win32_set_span_style.
 func SnglWin32SetSpanStyle(w HWND, color int, size int, weight int, slant int, underline bool, strike bool, family string) {
 	var __lt16 int
@@ -836,6 +866,11 @@ func SnglWin32SetVisible(w HWND, visible bool) {
 // SnglWin32SetWords calls sngl_win32_set_words.
 func SnglWin32SetWords(w HWND, words string) {
 	C.sngl_win32_set_words(w, (*C.ushort)(unsafe.Pointer(cbind.UTF16(words))))
+}
+
+// SnglWin32Slider calls sngl_win32_slider.
+func SnglWin32Slider() HWND {
+	return C.sngl_win32_slider()
 }
 
 // SnglWin32Sorted calls sngl_win32_sorted.

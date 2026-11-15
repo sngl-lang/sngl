@@ -289,6 +289,12 @@ component Widget(
     flag        bool,
     options     list[string],
     date        option[time.date],
+    // A slider's: the program's value, the ends of its range and the step
+    // it keeps to.
+    amount      float,
+    low         float,
+    high        float,
+    stride      float,
     look        Look,
     @click(),
     @change(text string),
@@ -296,6 +302,8 @@ component Widget(
     @toggle(flag bool),
     @adjust(number int),
     @pick(date option[time.date]),
+    // A slider's commit, of the value chosen.
+    @slide(amount float),
 ) ui.node
 
 #[gen.renders(identity)]
@@ -1025,6 +1033,81 @@ const component ui.toggle[platform](label, checked, focusable, style, @change) {
             change(on)
         }
     }) {}
+}
+
+// A slider is fynelayout's Slider, which takes the program's value quietly,
+// leaves the thumb to the finger while it drags, and reports the value chosen
+// as a drag ends, a tap lands or an arrow key moves it. One that is not
+// `focusable` is its NoTabSlider. Fyne gives a widget no accessible name, so
+// `label` reaches nothing.
+const component Slider(
+    value     float = 0,
+    min       float = 0,
+    max       float = 1,
+    step      float = 0,
+    disabled  bool = false,
+    focusable bool = true,
+    style     ui.Style = ui.Style{},
+    @change(value float),
+) ui.node {
+    if focusable {
+        Widget(
+            spec = Spec{
+                new = Native{path="duckfam.us/sngl/pkg/go/fynelayout", name="NewSlider"},
+                goType = Native{path="duckfam.us/sngl/pkg/go/fynelayout", name="*Slider"},
+                setters = [
+                    Setter{prop="low", call="SetLow"},
+                    Setter{prop="high", call="SetHigh"},
+                    Setter{prop="stride", call="SetStride"},
+                    Setter{prop="amount", call="SetAmount"},
+                    Setter{prop="flag", call="SetDisabled"},
+                ],
+                handlers = [Handler{on="slide", field="OnCommit", signature="func(v float64)"}],
+            },
+            low = min,
+            high = max,
+            stride = step,
+            amount = value,
+            flag = disabled,
+            look = lookOf(style),
+            @slide { change() },
+        ) {}
+    } else {
+        Widget(
+            spec = Spec{
+                new = Native{path="duckfam.us/sngl/pkg/go/fynelayout", name="NewNoTabSlider"},
+                goType = Native{path="duckfam.us/sngl/pkg/go/fynelayout", name="*Slider"},
+                setters = [
+                    Setter{prop="low", call="SetLow"},
+                    Setter{prop="high", call="SetHigh"},
+                    Setter{prop="stride", call="SetStride"},
+                    Setter{prop="amount", call="SetAmount"},
+                    Setter{prop="flag", call="SetDisabled"},
+                ],
+                handlers = [Handler{on="slide", field="OnCommit", signature="func(v float64)"}],
+            },
+            low = min,
+            high = max,
+            stride = step,
+            amount = value,
+            flag = disabled,
+            look = lookOf(style),
+            @slide { change() },
+        ) {}
+    }
+}
+
+// Puts `value` under the thumb and reports it as the user's choice.
+#[go.native("duckfam.us/sngl/pkg/go/fynelayout", "fynelayout.Slider.Commit", method)]
+func Slider.commit(value float)
+
+const component ui.slider[platform](value, min, max, step, disabled, focusable, style, @change) {
+    Slider #s(value=value, min=min, max=max, step=step, disabled=disabled, focusable=focusable, style=style, @change(v) { change(v) }) {}
+}
+
+// A test commits `value` through the widget, as a drag ending there does.
+func ui.slider.change[platform](value) {
+    s.commit(value)
 }
 
 // Selects the choice labeled `label` as a pick does: the widget reports the

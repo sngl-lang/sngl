@@ -472,7 +472,7 @@ sha256:304c6a4f1f066469cadb13c7fa5ba18a
   ]
 }
 -- testrun/win32/c/app.sngl/fallback/1 --
-sha256:27734adeded6c3b785b159bfb23e1ecc
+sha256:ad2e2b8b9ef168dedeea5c552a541951
 {
   "results": [
     {
@@ -482,7 +482,7 @@ sha256:27734adeded6c3b785b159bfb23e1ecc
   ]
 }
 -- testrun/win32/c/app.sngl/first/1 --
-sha256:82b72c9a3643b1d0014aa2ff9969ec05
+sha256:a3a058398bb87261b82640804886f061
 {
   "results": [
     {
@@ -492,7 +492,7 @@ sha256:82b72c9a3643b1d0014aa2ff9969ec05
   ]
 }
 -- testrun/win32/c/app.sngl/split/1 --
-sha256:fb6d7e34c7656d06db3b95465a0a41b0
+sha256:8fd4d818191ebb425af1eac9ba1a452d
 {
   "results": [
     {
@@ -510,7 +510,7 @@ sha256:fb6d7e34c7656d06db3b95465a0a41b0
   ]
 }
 -- testrun/win32/c/card.sngl/cards/1 --
-sha256:7fe27289e704730d9c6ef493486138d3
+sha256:23e8b5ab902dc47d3ae9c551fb42caa7
 {
   "results": [
     {

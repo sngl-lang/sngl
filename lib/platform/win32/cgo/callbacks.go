@@ -11,6 +11,7 @@ package cgo
 #include <stdlib.h>
 #include <stdint.h>
 
+extern void snglCallback_double__void(double, void *);
 extern void snglCallback_int__void(int, void *);
 extern void snglCallback_sngl_win32_gfx_p__void(sngl_win32_gfx *, void *);
 extern void snglCallback_void__void(void *);
@@ -43,6 +44,17 @@ func snglRelease(ctx unsafe.Pointer) { cbind.Release(int(uintptr(ctx)) - 1) }
 
 // snglReleasePtr is snglRelease as the function pointer C calls.
 func snglReleasePtr() *[0]byte { return (*[0]byte)(C.snglRelease) }
+
+//export snglCallback_double__void
+func snglCallback_double__void(a0 C.double, ctx unsafe.Pointer) {
+	fn, ok := snglClosure(ctx).(func(float64))
+	if ok {
+		fn(float64(a0))
+	}
+}
+
+// snglCallback_double__voidPtr is snglCallback_double__void as the function pointer C calls.
+func snglCallback_double__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_double__void) }
 
 //export snglCallback_int__void
 func snglCallback_int__void(a0 C.int, ctx unsafe.Pointer) {

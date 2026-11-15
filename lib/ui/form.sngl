@@ -161,6 +161,39 @@ component _example_toggle node {
     }
 }
 
+// Control choosing a number between `min` and `max` by dragging a thumb
+// along a track, or by the keys a platform moves one with. `step` above zero
+// keeps the choice to `min` plus a whole number of steps; zero leaves it
+// continuous. `label` describes it to assistive technology.
+//
+// `value` is one-way, as progress's is, so the thumb follows the program --
+// a playing track's position -- and is never a cell the program has to keep
+// in step with it. While the user drags, the thumb follows the finger rather
+// than `value`, and `@change` fires once, when the user commits: the finger
+// lifted, the drag ended, the key pressed. A program that wants the slider
+// to keep what was chosen writes it back: `value=v, @change(x) { v = x }`.
+// `max` defaults to one for the reason progress's does.
+component slider(
+    value     float,
+    min       float = 0,
+    max       float = 1,
+    step      float = 0,
+    label     string = "",
+    disabled  bool = false,
+    focusable bool = true,
+    style     Style = Style{},
+    @change(value float),
+) node
+
+component _example_slider node {
+    var volume = 0.5
+    vbox(style={gap=8px, padding=16px}) {
+        slider(value=volume, label="Volume", @change(v) { volume = v })
+        slider(value=3, max=10, step=1, label="Rating")
+        text(value="Volume {volume}")
+    }
+}
+
 // One of a select's choices: data, since it names itself as its family, so a
 // select reads its choices as a list rather than rendering them. `label` is
 // what it shows, and `value` what the select's `value` holds while it is
