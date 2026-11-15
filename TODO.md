@@ -1020,9 +1020,18 @@ named.
   `TabRow` in `SnglTabs.kt` leaves `Tab`'s `unselectedContentColor` at its
   default, the selected one, so every bottom tab reads orange; it should be
   `onSurfaceVariant`.
-- [ ] **gtk4: two `draw.path`s in one canvas fail `go build`**: each path's
-  steps loop declares `at := Point{}` in the same scope ("no new variables on
-  left side of :="). One path with two subpaths works.
+- [ ] **Two `draw.path`s in one drawing fail the build on gtk4 and android.**
+  Each path's draw body is spliced into the one drawing scope, so its locals
+  collide: gtk4's `at := Point{}` ("no new variables on left side of :="),
+  android's `var p`/`var at` ("Conflicting declarations"). A path nested as
+  its own `draw.image` in a `canvasImage` is spliced into the same scope.
+- [ ] **android: a drawn image in a window's `favicon` draws nothing.** A
+  `draw.image` (or a component answering one) there emits an empty
+  `SnglImage { }` in the app bar's icon.
+- [ ] **android: `draw.line` ignores `lineCap`**: the ends are square.
+- [ ] **android: uint8 arithmetic doesn't reach Kotlin**: `uint8(n * 85)`
+  emits an `Int` where a `UByte` is wanted, and the checker types a literal
+  under `uint8(…)` as uint8 ("operator + not defined for int and uint8").
 - [ ] **gtk4: a canvas in a library package can't be started.** With
   `gtk4(package="ui")` and a `draw.canvas` anywhere, `BuildUI` takes and
   answers cgo types (`*C.GtkApplication`, `*C.GtkWidget`) and only the
