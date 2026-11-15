@@ -135,6 +135,21 @@ const component ui.button[platform](text, disabled, focusable, style, @click) {
     }
 }
 
+// A Material icon button paints its own surface, as a Button does, so the
+// style's background and color go to it rather than to the modifier.
+const component ui.iconButton[platform](icon, label, variant, disabled, focusable, style, @click) {
+    SnglIconButton(
+        icon = string(icon),
+        label = label,
+        filled = variant == ui.IconButtonVariant.filled,
+        enabled = !disabled,
+        containerColor = colorOf(style.background),
+        contentColor = colorOf(style.color),
+        modifier = focusOf(surfaceModifierOf(style, flexShare), focusable),
+        onClick = func() { click() },
+    ) {}
+}
+
 // An image is a box holding the source it shows, or the placeholder where it
 // holds none, and it hands its source the two events it reports: a picture
 // arriving and one failing. A file the program carries is SnglAssetImage, and

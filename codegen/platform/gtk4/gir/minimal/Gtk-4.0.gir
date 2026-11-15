@@ -179,6 +179,19 @@
       <property name="has-frame" writable="1" setter="set_has_frame">
         <type name="gboolean" c:type="gboolean"/>
       </property>
+      <method name="set_icon_name" c:identifier="gtk_button_set_icon_name">
+        <parameters>
+          <instance-parameter name="button">
+            <type name="Button" c:type="GtkButton*"/>
+          </instance-parameter>
+          <parameter name="icon_name">
+            <type name="utf8" c:type="const char*"/>
+          </parameter>
+        </parameters>
+      </method>
+      <property name="icon-name" writable="1" setter="set_icon_name">
+        <type name="utf8" c:type="gchar*"/>
+      </property>
       <glib:signal name="clicked">
         <return-value transfer-ownership="none">
           <type name="none" c:type="void"/>

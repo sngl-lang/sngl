@@ -955,6 +955,53 @@ const component ui.button[platform](text, focusable, style, @click) {
     Button(text=text, focusable=focusable, style=style, @click { click() }) {}
 }
 
+// An icon button is fynelayout's Button showing the theme's media icon and no
+// text, which makes it square and the same size whichever icon it shows. A
+// `filled` one is of high importance, on the theme's primary color, and a
+// `plain` one of low. Fyne gives a widget no accessible name or tooltip, so
+// `label` reaches nothing.
+const component ui.iconButton[platform](icon, variant, disabled, focusable, style, @click) {
+    if focusable {
+        Widget(
+            spec = Spec{
+                new = Native{path="duckfam.us/sngl/pkg/go/fynelayout", name="NewButton"},
+                args = [Arg{raw=`""`}, Arg{raw="nil"}],
+                goType = Native{path="duckfam.us/sngl/pkg/go/fynelayout", name="*Button"},
+                setters = [
+                    Setter{prop="text", call="SetIcon"},
+                    Setter{prop="placeholder", call="SetVariant"},
+                    Setter{prop="flag", call="SetDisabled"},
+                ],
+                handlers = [Handler{on="click", field="OnTapped", signature="func()"}],
+            },
+            text = string(icon),
+            placeholder = string(variant),
+            flag = disabled,
+            look = lookOf(style),
+            @click { click() },
+        ) {}
+    } else {
+        Widget(
+            spec = Spec{
+                new = Native{path="duckfam.us/sngl/pkg/go/fynelayout", name="NewNoTabButton"},
+                args = [Arg{raw=`""`}, Arg{raw="nil"}],
+                goType = Native{path="duckfam.us/sngl/pkg/go/fynelayout", name="*Button"},
+                setters = [
+                    Setter{prop="text", call="SetIcon"},
+                    Setter{prop="placeholder", call="SetVariant"},
+                    Setter{prop="flag", call="SetDisabled"},
+                ],
+                handlers = [Handler{on="click", field="OnTapped", signature="func()"}],
+            },
+            text = string(icon),
+            placeholder = string(variant),
+            flag = disabled,
+            look = lookOf(style),
+            @click { click() },
+        ) {}
+    }
+}
+
 // `href` and `text` are not forwarded — see the Hyperlink declaration.
 const component ui.link[platform](style) {
     Hyperlink(style=style) {}

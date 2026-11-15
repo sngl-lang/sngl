@@ -767,6 +767,6 @@ func (m *Model) BuildUI(app gtk4rt.Handle) gtk4rt.Handle {
 	return gtk4rt.ToplevelWindow(app, m.__n0)
 }
 -- run/go/fyne --
-pass sha256:7328b51511413423691a62d07217eecd
+pass sha256:21260605c18506ef4d74ef9fcb1dddd1
 -- run/go/gtk4 --
 pass sha256:ea7afdd6df17ed336af0ec2833167d33

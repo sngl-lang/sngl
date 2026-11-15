@@ -453,6 +453,54 @@ const component ui.button[platform](text, disabled, focusable, style, @click, @l
     }
 }
 
+// An icon button is a round `<button>` of a fixed size holding the icon as
+// inline SVG, Material's path drawn in the button's text color, with `label`
+// its accessible name and its tooltip. A `filled` one sits on the accent a
+// selected chip is outlined in; a `plain` one has no background. Its class
+// says which, `sngl-icon-button-filled`, for a page's stylesheet.
+const component ui.iconButton[platform](icon, label, variant, disabled, focusable, style, @click) {
+    html.button(
+        class = "sngl-icon-button sngl-icon-button-" + string(variant),
+        innerHTML = "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"" + _iconPath(icon) + "\"/></svg>",
+        disabled = disabled,
+        attrs = focusable ? {"aria-label"=label, "title"=label} : {"aria-label"=label, "title"=label, "tabindex"="-1"},
+        style = css({
+            display = inlineFlex,
+            alignItems = center,
+            justifyContent = center,
+            width = 40px,
+            height = 40px,
+            padding = 0px,
+            borderRadius = 20px,
+            borderWidth = 0px,
+            background = variant == ui.IconButtonVariant.filled ? #0066CC : #00000000,
+            color = variant == ui.IconButtonVariant.filled ? #FFFFFF : #1F1F1F,
+            opacity = disabled ? 0.38 : 1.0,
+            ...style,
+        }),
+        @click { click() },
+        @mousedown(e) {
+            if !focusable {
+                e.preventDefault()
+            }
+        },
+    ) {}
+}
+
+// Material's 24-unit path for an icon. A seek back is Material's `replay`, and
+// a seek forward the same mirrored, which Material has no icon of.
+const func _iconPath(icon ui.Icon) string {
+    return match icon {
+        play => "M8 5v14l11-7z"
+        pause => "M6 19h4V5H6v14zm8-14v14h4V5h-4z"
+        stop => "M6 6h12v12H6z"
+        skipPrevious => "M6 6h2v12H6zm3.5 6 8.5 6V6z"
+        skipNext => "M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"
+        seekBack => "M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"
+        seekForward => "M12 5V1l5 5-5 5V7c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6h2c0 4.42-3.58 8-8 8s-8-3.58-8-8 3.58-8 8-8z"
+    }
+}
+
 // An image is a frame around the `<img>` its source renders: the frame carries
 // the style, the click and the description, as an `img` role, so the
 // placeholder stands in the same box where there is no source. The page's

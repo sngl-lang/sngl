@@ -353,6 +353,36 @@ const component ui.button[platform](text, focusable, style, @click) {
     gtk.GtkButton(label=text, canFocus=focusable, look=lookOf(style), @clicked { click() }) {}
 }
 
+// An icon button is a GtkButton showing the icon's freedesktop symbolic
+// icon, which every one is drawn at the same size, with `label` its tooltip
+// and its accessible name. A `plain` one is flat, as a toolbar's are, and a
+// `filled` one keeps the button's frame.
+const component ui.iconButton[platform](icon, label, variant, disabled, focusable, style, @click) {
+    gtk.GtkButton(
+        iconName = iconName(icon),
+        tooltipText = label,
+        hasFrame = variant == ui.IconButtonVariant.filled,
+        sensitive = !disabled,
+        canFocus = focusable,
+        look = lookOf(style),
+        @clicked { click() },
+    ) {}
+}
+
+// The freedesktop icon naming specification's name for an icon, in its
+// symbolic form.
+const func iconName(icon ui.Icon) string {
+    return match icon {
+        play => "media-playback-start-symbolic"
+        pause => "media-playback-pause-symbolic"
+        stop => "media-playback-stop-symbolic"
+        skipPrevious => "media-skip-backward-symbolic"
+        skipNext => "media-skip-forward-symbolic"
+        seekBack => "media-seek-backward-symbolic"
+        seekForward => "media-seek-forward-symbolic"
+    }
+}
+
 const component ui.checkbox[platform](label, checked, focusable, style, @change) {
     gtk.GtkCheckButton(label=label, active=checked, canFocus=focusable, look=lookOf(style), @toggled(b) {
         if checkActive(b) != checked {

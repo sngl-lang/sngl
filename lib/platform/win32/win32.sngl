@@ -2082,6 +2082,29 @@ const component ui.button[platform](text, focusable, style, @click) {
     Button(text=text, look=lookOf(style), @click { click() }) {}
 }
 
+// An icon button is a push button whose text is the icon's glyph, drawn from
+// characters every Windows UI font carries (WGL4's), at least as wide as the
+// widest of them so that every one is the same size. A push button has one
+// look, so `variant` and `focusable` have nothing to reach, as a button's
+// `focusable` has not, and the glyph is what a screen reader reads rather
+// than `label`.
+const component ui.iconButton[platform](icon, disabled, style, @click) {
+    Button(text=_iconGlyph(icon), enabled=!disabled, look=lookOf({width=40px, ...style}), @click { click() }) {}
+}
+
+// The glyph an icon is drawn as.
+const func _iconGlyph(icon ui.Icon) string {
+    return match icon {
+        play => "►"
+        pause => "║"
+        stop => "■"
+        skipPrevious => "|◄"
+        skipNext => "►|"
+        seekBack => "◄◄"
+        seekForward => "►►"
+    }
+}
+
 const component ui.checkbox[platform](label, checked, focusable, style, @change) {
     CheckBox #box(label=label, checked=checked, look=lookOf(style), @click {
         if isChecked(box) != checked {

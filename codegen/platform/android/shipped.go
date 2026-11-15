@@ -59,6 +59,12 @@ var focusKt string
 //go:embed slider.kt
 var sliderKt string
 
+// iconButtonKt is SnglIconButton's, which draws sngl:ui's icons from paths it
+// carries rather than from material-icons.
+//
+//go:embed iconbutton.kt
+var iconButtonKt string
+
 // shippedComposables are the Kotlin the platform writes beside MainScreen.kt
 // for a program that uses it: a composable by the intrinsic id
 // lib/platform/android declares it under, or a function by the native name a
@@ -80,6 +86,7 @@ var shippedComposables = []struct {
 	{call: "snglUnfocusable", name: "SnglUnfocusable", src: focusKt},
 	{intrinsic: intrinsicNS + "SnglDrawer", name: "SnglDrawer", src: drawerKt},
 	{intrinsic: intrinsicNS + "SnglSlider", name: "SnglSlider", src: sliderKt},
+	{intrinsic: intrinsicNS + "SnglIconButton", name: "SnglIconButton", src: iconButtonKt},
 }
 
 // windowKeys is what shippedUses reports rendered for a Screen that hears

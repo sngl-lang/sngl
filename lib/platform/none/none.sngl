@@ -146,6 +146,8 @@ const component ui.tree[platform] {}
 
 const component ui.button[platform] {}
 
+const component ui.iconButton[platform] {}
+
 const component ui.input[platform](value, @input, @change) {
     Control(
         value = value,

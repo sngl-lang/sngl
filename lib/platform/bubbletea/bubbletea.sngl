@@ -344,6 +344,35 @@ const component ui.button[platform](text, focusable, style) {
     ) {}
 }
 
+// An icon button is a button whose text is the icon's glyph, two cells of
+// characters every terminal font carries (code page 437's), so it is as wide
+// whichever icon it shows. A `filled` one is drawn in reverse video and a
+// disabled one faint, out of the focus order. A terminal has nothing to
+// announce `label` with.
+const component ui.iconButton[platform](icon, variant, disabled, focusable, style) {
+    Styled(
+        content = _iconGlyph(icon),
+        focus = Focus{enabled=!disabled && style.display != ui.Display.none, tab=focusable},
+        events = [Event{on="click", key="enter"}],
+        look = buttonLook(lookOf(style)).reverse(variant == ui.IconButtonVariant.filled).faint(disabled),
+        fit = fitOf(style.whiteSpace, style.display),
+        grow = growOf(style.flex, style.display),
+    ) {}
+}
+
+// The two cells an icon is drawn as.
+const func _iconGlyph(icon ui.Icon) string {
+    return match icon {
+        play => " ►"
+        pause => " ║"
+        stop => " ■"
+        skipPrevious => "|◄"
+        skipNext => "►|"
+        seekBack => "◄◄"
+        seekForward => "►►"
+    }
+}
+
 // A tab is a focusable label in tui.TabLook's box, which enter presses, and the
 // bar is joined over the panels' box, its bottom edge carried on to that box's
 // right edge: both grow across a row, a Layout having no stretch. Every panel
@@ -1067,6 +1096,9 @@ const func Look.italic(on bool) Look
 
 #[go.native(_lipgloss, "lipgloss.Style.Faint", method)]
 const func Look.faint(on bool) Look
+
+#[go.native(_lipgloss, "lipgloss.Style.Reverse", method)]
+const func Look.reverse(on bool) Look
 
 #[go.native(_lipgloss, "lipgloss.Style.AlignHorizontal", method)]
 const func Look.alignHorizontal(p Position) Look

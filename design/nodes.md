@@ -733,6 +733,26 @@ which runs the slider's `SetProgress` action (`carriesProgress`)
 (`cmd/sngl/testdata/slider_commit_runs.txt`,
 `codegen/platform/html/slider_browser_test.go`).
 
+**An icon is a closed enum, drawn in each target's idiom.** `ui.Icon` names
+the pictures an `iconButton` shows, and each override maps a member to what
+its platform draws: android's `SnglIconButton` (`iconbutton.kt`) builds an
+ImageVector from Material's path, carried in the file because
+material-icons-core has only `play` and the extended set is a large
+dependency for seven paths; gtk4 names a freedesktop symbolic icon; fyne's
+`fynelayout.Button.SetIcon` takes a theme media icon; html writes the same
+paths as inline SVG through `innerHTML`; bubbletea and win32 write a glyph
+from code page 437 or WGL4, which every terminal and Windows UI font has.
+Adding an icon is a member and an arm in each of those six maps. Each is the
+same size whichever icon it shows -- Material's icon buttons and an
+icon-only GtkButton or fyne Button are, html's is a fixed 40px, bubbletea's
+glyphs are all two cells and win32's button is at least 40px wide -- so a
+play button flipping to pause moves nothing. `variant=filled` is
+FilledIconButton, a framed rather than flat GtkButton, fyne's high
+importance, reverse video in a terminal, and html's accent; win32's push
+button has one look. A test's `c.play.click()` is a button's
+(`testdata/component_icon_button.txtar`,
+`cmd/sngl/testdata/icon_button_runs.txt`).
+
 **A select is one control on every target**, so its `#id` names the widget a
 test's `c.pick.change(Fruit.banana)` chooses through, as a user does: html's
 `<select>`, fyne's Select, gtk4's GtkDropDown, bubbletea's `tui.Select`,

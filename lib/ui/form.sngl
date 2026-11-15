@@ -25,6 +25,46 @@ component _example_button node {
     }
 }
 
+// A picture an `iconButton` shows: a closed set, so every target draws each
+// one in its own idiom -- a Material vector, a freedesktop symbolic icon, a
+// glyph a terminal font has. `seekBack` and `seekForward` move within what
+// plays, by however many seconds the program does; `skipPrevious` and
+// `skipNext` move to another item.
+enum Icon { play, pause, stop, skipPrevious, skipNext, seekBack, seekForward }
+
+// How an `iconButton` stands out: `plain` is the icon alone, and `filled`
+// sits it on the platform's accent, for the one control a row leads with.
+enum IconButtonVariant { plain, filled }
+
+// Button showing `icon` rather than text. `label` is what it does, which a
+// screen reader announces and a pointer's tooltip shows where the platform
+// has one. Every icon button is the same size whichever icon it shows, so a
+// button flipping between `play` and `pause` moves nothing around it.
+// `@click` fires on activation, as a button's does.
+component iconButton(
+    icon      Icon,
+    label     string,
+    variant   IconButtonVariant = IconButtonVariant.plain,
+    disabled  bool = false,
+    focusable bool = true,
+    style     Style = Style{},
+    @click(),
+) node
+
+component _example_iconButton node {
+    var playing = false
+    hbox(style={gap=8px, padding=16px}) {
+        iconButton(icon=skipPrevious, label="Previous")
+        iconButton(
+            icon = playing ? pause : play,
+            label = playing ? "Pause" : "Play",
+            variant = filled,
+            @click { playing = !playing },
+        )
+        iconButton(icon=skipNext, label="Next", disabled=true)
+    }
+}
+
 // What an input field holds, which a platform may answer with a keyboard,
 // masking or validation of its own.
 enum InputType { text, password, search, email, number, tel, url }

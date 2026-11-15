@@ -731,6 +731,24 @@ component SnglSlider(
     onCommit func(value float),
 ) ui.node
 
+// An icon button: Material's IconButton, or its FilledIconButton where
+// `filled`, showing the sngl:ui Icon `icon` names with `label` its content
+// description. Kotlin the platform ships with the app
+// (codegen/platform/android/iconbutton.kt), which carries the icons' paths.
+// A color left unspecified is the variant's own.
+#[gen.renders(identity)]
+#[intrinsic("android:SnglIconButton")]
+component SnglIconButton(
+    icon           string,
+    label          string,
+    filled         bool,
+    enabled        bool,
+    containerColor ComposeColor,
+    contentColor   ComposeColor,
+    modifier       Modifier,
+    onClick        func(),
+) ui.node
+
 // SnglScroll is a scroll: a column scrolled along `direction`, a
 // ui.ScrollDirection's name, reporting its end coming into view. Kotlin the
 // platform ships with the app (codegen/platform/android/scroll.kt), since how
