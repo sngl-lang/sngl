@@ -1016,3 +1016,7 @@ named.
   from a window.
 - [ ] **android: `ui.button`'s `@longPress` is dropped**, as on bubbletea;
   Cog Feed's speed button reaches it through its own Kotlin instead.
+- [ ] **android: an unselected tab's label is the selected color.** The
+  `TabRow` in `SnglTabs.kt` leaves `Tab`'s `unselectedContentColor` at its
+  default, the selected one, so every bottom tab reads orange; it should be
+  `onSurfaceVariant`.
