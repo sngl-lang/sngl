@@ -61,6 +61,9 @@ func (gc *GoIRContext) CConvert(x *ir.CConvert) string {
 		return gc.EvalExpr(x.Operand)
 	case ir.CConvertContext, ir.CConvertRelease:
 		return "nil"
+	case ir.CConvertHeld:
+		// The value: CCall registers it, and hands C the context finding it.
+		return gc.EvalExpr(x.Operand)
 	case ir.CConvertStruct:
 		return gc.cValueIn(x.Type, nil, gc.EvalExpr(x.Operand))
 	}
@@ -69,7 +72,7 @@ func (gc *GoIRContext) CConvert(x *ir.CConvert) string {
 	case ir.CConvertString:
 		return "C.CString(" + operand + ")"
 	case ir.CConvertNumber:
-		return gc.CType(x.To) + "(" + operand + ")"
+		return gc.castType(x) + "(" + operand + ")"
 	case ir.CConvertUTF16:
 		gc.RequireImport("duckfam.us/sngl/pkg/go/cbind")
 		gc.RequireImport("unsafe")
@@ -82,7 +85,17 @@ func (gc *GoIRContext) CConvert(x *ir.CConvert) string {
 	if !ir.CTypeOf(x.Operand.ExprType()).IsVoidPointer() {
 		operand = "unsafe.Pointer(" + operand + ")"
 	}
-	return "(" + gc.CType(x.To) + ")(" + operand + ")"
+	return "(" + gc.castType(x) + ")(" + operand + ")"
+}
+
+// castType is the type x converts to as Go spells it: the wrapper package's
+// where the struct declaring it has one (`cgo.PGtkLabel`), since a program
+// calling C through wrappers has no `C` of its own, and cgo's otherwise.
+func (gc *GoIRContext) castType(x *ir.CConvert) string {
+	if sd, ok := x.Type.Decl.(*ir.StructDef); ok && x.Type.Kind == ir.TypeStruct && gc.Wrapping == "" && wrapper(&sd.Foreign, gc.calls()) != nil {
+		return gc.goType(x.Type)
+	}
+	return gc.CType(x.To)
 }
 
 // CCall is c, a call of a C function, with its arguments rendered. A C
@@ -100,11 +113,27 @@ func (gc *GoIRContext) CConvert(x *ir.CConvert) string {
 // the result and each one.
 func (gc *GoIRContext) CCall(c *ir.Call, args []string) string {
 	fn := c.Func
+	if gc.calls() == ir.CCallsPurego {
+		return gc.puregoCall(fn, args)
+	}
 	off := len(args) - len(fn.Params)
 	if off < 0 {
 		return gc.cCall(fn, args)
 	}
 	args = slices.Clone(args)
+	// A handle the program holds as a wrapper package's type -- calling a
+	// function no wrapper covers directly -- is that package's cgo pointer,
+	// which the program's own cgo takes through unsafe.Pointer.
+	if gc.Wrapping == "" && gc.calls() == ir.CCallsWrapper {
+		for i, p := range fn.Params {
+			sd, ok := p.Type.Decl.(*ir.StructDef)
+			if !ok || p.Type.Kind != ir.TypeStruct || sd.IsCStruct() || sd.Foreign.C == nil || wrapper(&sd.Foreign, gc.calls()) == nil {
+				continue
+			}
+			gc.RequireImport("unsafe")
+			args[off+i] = "(" + gc.CType(sd.Foreign.C) + ")(unsafe.Pointer(" + args[off+i] + "))"
+		}
+	}
 	var body []string
 	var outs []string
 	for i, p := range fn.Params {
@@ -142,6 +171,17 @@ func (gc *GoIRContext) CCall(c *ir.Call, args []string) string {
 			args[off+ctx] = asContext("__snglCtx")
 			body = append([]string{"__snglCtx := snglContext(" + closure + ")", "defer snglRelease(__snglCtx)"}, body...)
 		}
+	}
+	// A held value is registered as a closure is, until C calls the
+	// release, and crosses as the context finding it: a pointer typedef
+	// #[c.type] names, GLib's gpointer, is a type of cgo's own.
+	if held := slices.IndexFunc(fn.Params, func(p *ir.Param) bool { return p.CAlias.IsCHeld() }); held >= 0 && rel >= 0 {
+		v := "snglContext(" + args[off+held] + ")"
+		if t := fn.Params[held].CFuncType; t != nil {
+			v = gc.CType(t) + "(" + v + ")"
+		}
+		args[off+held] = v
+		args[off+rel] = "snglReleasePtr()"
 	}
 	call := gc.cCall(fn, args)
 	if len(body) == 0 {
@@ -199,9 +239,47 @@ func (gc *GoIRContext) cCall(fn *ir.Func, args []string) string {
 			if ir.CStructOf(fn.Return) != nil {
 				call = gc.cValueOut(fn.Return, nil, call)
 			}
+			// A handle a wrapper package spells is its pointer, not the
+			// program's own cgo's: a class no wrapper covers, called
+			// directly, makes a node the program holds as the wrapper's
+			// Widget.
+			if sd, ok := fn.Return.Decl.(*ir.StructDef); ok && gc.Wrapping == "" && !sd.IsCStruct() && wrapper(&sd.Foreign, gc.calls()) != nil {
+				gc.RequireImport("unsafe")
+				call = "(" + gc.goType(fn.Return) + ")(unsafe.Pointer(" + call + "))"
+			}
+		case ir.TypeOption:
+			// A pointer C answers NULL for: Go's option of it is a pointer
+			// to the pointer, nil for NULL.
+			if elem := fn.Return.Elems[0]; !fn.ReturnCAlias.IsCHeld() && ir.CTypeOf(elem) != nil && ir.CStructOf(elem) == nil && ir.CTypeOf(elem).Ptr > 0 {
+				// Spelled as castType spells a conversion to it: cgo's
+				// pointer, which a wrapper package's handle type aliases.
+				t := gc.CType(ir.CTypeOf(elem))
+				if sd, ok := elem.Decl.(*ir.StructDef); ok && gc.Wrapping == "" && wrapper(&sd.Foreign, gc.calls()) != nil {
+					t = gc.goType(elem)
+				}
+				call = "func() *" + t + " { p := (" + t + ")(" + call + "); if p == nil { return nil }; return &p }()"
+			}
+			// What a held parameter registered, found by the pointer C
+			// answers: as it is in a wrapper, which cannot name the
+			// program's type, and asserted back to it in the program.
+			if fn.ReturnCAlias.IsCHeld() {
+				gc.RequireImport("unsafe")
+				call = "snglClosure(unsafe.Pointer(" + call + "))"
+				if gc.Wrapping == "" {
+					call = gc.heldOut(fn.Return, call)
+				}
+			}
 		}
 	}
 	return call
+}
+
+// heldOut is v, the value a C function answering opt, an
+// `option[c.held[T]]`, registered, as the option it is: nil where C answered
+// NULL or a pointer finding nothing of T's.
+func (gc *GoIRContext) heldOut(opt *ir.Type, v string) string {
+	t := gc.goType(opt.Elems[0])
+	return "func(h any) *" + t + " { if v, ok := h.(" + t + "); ok { return &v }; return nil }(" + v + ")"
 }
 
 // cScalar is the C type a SNGL scalar t crosses as, written with alias where
@@ -250,4 +328,25 @@ func (gc *GoIRContext) cValueOut(t *ir.Type, alias *ir.Alias, v string) string {
 		return "float64(" + v + ")"
 	}
 	return "int(" + v + ")"
+}
+
+// wrapper is the Go wrapper of a C declaration f describes, which `sngl tool
+// cgogen` marks beside its C spelling (design/win32.md), or nil where it has
+// none, or in a build calling C otherwise than through wrappers
+// (ir.Package.CCalls). Go calls the wrapper and spells the type as the
+// wrapper package's, and lower.CMarshal converts nothing for it.
+func wrapper(f *ir.Foreign, calls ir.CCalls) *ir.Foreign {
+	if f.Scheme != "c" || calls != ir.CCallsWrapper {
+		return nil
+	}
+	return f.In("go")
+}
+
+// spelling is how Go names the declaration f describes: its wrapper where it
+// has one, and f otherwise.
+func spelling(f *ir.Foreign, calls ir.CCalls) *ir.Foreign {
+	if g := wrapper(f, calls); g != nil {
+		return g
+	}
+	return f
 }

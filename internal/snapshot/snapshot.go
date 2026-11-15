@@ -238,9 +238,13 @@ func snapshotViaHTML(sourceFile, platform, lang string, width, height int, polic
 type BatchConfig struct {
 	Docs      []DocEntry // documents to snapshot
 	Platforms []string   // platforms to snapshot for
-	Width     int
-	Height    int
-	OutDir    string
+	// Langs is the language each platform is built in, the output block's;
+	// a platform it does not name is built in the first its generator
+	// supports (LangForPlatform).
+	Langs  map[string]string
+	Width  int
+	Height int
+	OutDir string
 	// Trust is what a build may run of the project's own code; nil refuses.
 	Trust *trust.Policy
 }
@@ -306,7 +310,10 @@ func GenerateBatch(cfg BatchConfig) ([]Result, error) {
 	var results []Result
 
 	for _, platform := range cfg.Platforms {
-		lang := LangForPlatform(platform)
+		lang := cfg.Langs[platform]
+		if lang == "" {
+			lang = LangForPlatform(platform)
+		}
 		langT := codegen.LookupLang(lang)
 		if langT == nil {
 			return nil, fmt.Errorf("lang %q not registered", lang)
@@ -476,18 +483,19 @@ func LangForPlatform(platform string) string {
 	return "js"
 }
 
-// lowerOptions is what a snapshot hands lower.Lower for platform in lang, as
-// a build does (build.LowerOptions): a pass asking which intrinsics the
-// platform writes itself, or which language it writes, was answered nothing.
 // prepare is pkg's copy for platform and lang, prepared as every build's
 // is: a snapshot runs no test, so the program it draws holds none
 // (build.PrepareTarget).
 func prepare(pkg *ir.Package, platform, lang string) *ir.Package {
 	pkg = ir.ClonePackageFor(pkg, platform, lang)
-	build.PrepareTarget(pkg, build.Target{Platform: platform, Lang: lang})
+	// No options, so no option it could refuse.
+	_ = build.PrepareTarget(pkg, build.Target{Platform: platform, Lang: lang})
 	return pkg
 }
 
+// lowerOptions is what a snapshot hands lower.Lower for platform in lang, as
+// a build does (build.LowerOptions): a pass asking which intrinsics the
+// platform writes itself, or which language it writes, was answered nothing.
 func lowerOptions(platform, lang string) lower.Options {
 	opts := lower.Options{Platform: platform, Language: lang}
 	if plat := codegen.LookupPlatform(platform); plat != nil {

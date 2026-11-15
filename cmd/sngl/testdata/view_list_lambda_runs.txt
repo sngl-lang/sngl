@@ -32,6 +32,8 @@ stdout '2 tests, 0 failures'
 
 sngl test --platform=win32 --language=c app.sngl
 stdout '2 tests, 0 failures'
+sngl test --platform=win32 --language=go app.sngl
+stdout '2 tests, 0 failures'
 
 -- app.sngl --
 import test "sngl:test"
@@ -122,7 +124,7 @@ sha256:9ec0fbe6bcebf0a6a95f4b9b4f40f147
   ]
 }
 -- testrun/gtk4/c/app.sngl/names/1 --
-sha256:cc6692a77f9619a5b0241ed8ef78d0a0
+sha256:2621aea40d8f79fce13953fa4d9db777
 {
   "results": [
     {
@@ -136,7 +138,7 @@ sha256:cc6692a77f9619a5b0241ed8ef78d0a0
   ]
 }
 -- testrun/gtk4/go/app.sngl/names/1 --
-sha256:63a9f30087658177db73e382b5c08f32
+sha256:22c1daa3c7f887786defd21764390cb9
 {
   "results": [
     {
@@ -150,7 +152,7 @@ sha256:63a9f30087658177db73e382b5c08f32
   ]
 }
 -- testrun/html/none/app.sngl/names/1 --
-sha256:f6336810cd4ddff381a75093dd8066e6
+sha256:6d3a1077ccee650090753442d0c75746
 {
   "results": [
     {
@@ -164,7 +166,7 @@ sha256:f6336810cd4ddff381a75093dd8066e6
   ]
 }
 -- testrun/win32/c/app.sngl/names/1 --
-sha256:4e17c5e03241b8510c45f971139ab213
+sha256:2e498e012a11f075e18f920fd0744c97
 {
   "results": [
     {
@@ -173,6 +175,20 @@ sha256:4e17c5e03241b8510c45f971139ab213
     },
     {
       "Desc": "AConditionFiltersToo",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/names/1 --
+sha256:b8fa74f763f4486888c06098aec186d9
+{
+  "results": [
+    {
+      "Desc": "AConditionFiltersToo",
+      "Passed": true
+    },
+    {
+      "Desc": "TheLoopFollowsWhatItFilters",
       "Passed": true
     }
   ]

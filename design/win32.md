@@ -29,7 +29,13 @@ where C writes `UINT` or `DWORD`, and cgo refuses one for the other. So the
 tool preprocesses `windows.h` and `commctrl.h` with
 `x86_64-w64-mingw32-gcc -E` and `i686-w64-mingw32-gcc -E`, and takes each
 prototype, typedef and struct from the headers. The metadata decides what
-exists; the headers decide its spelling.
+exists; the headers decide its spelling. The metadata has no widget model -- a control
+is a class name (`"BUTTON"`), style bits and messages (`BM_SETCHECK`) -- so
+the platform's widgets are written by hand over the generated declarations.
+
+**Both architectures, amd64 the default.** The platform node's `arch` option
+takes `amd64` or `386`, and the tests, CI's included, build and run both
+(`testdata/win32_c_386.txtar`, `c_win32_test_runs.txt`).
 
 **The pin.** `commit` in `main.go` is the win32json commit the file was
 written from, and its first twelve characters are in the generated header.
@@ -47,14 +53,14 @@ lists are Go slices in the tool:
   entry has no trailing `_`.
 
 Everything a wanted function reaches is written too. Each declaration is
-written in a form C interop crosses (`design/nodes.md`, `#[cnative]`):
+written in a form C interop crosses (`design/nodes.md`, `#[c.native]`):
 
 - A handle (a pointer to a `struct HWND__` or a `NativeTypedef` over
-  `void *`) is an opaque `#[macro.cnative("HWND")] struct HWND {}`.
+  `void *`) is an opaque `#[c.native("HWND")] struct HWND {}`.
 - A scalar typedef is `struct UINT = int` under its C name.
 - A struct is written field for field, if every field crosses.
 - A constant is a `const`, if its value fits an `int`.
-- A function is `#[macro.cnative("SetWindowTextW")] func SetWindowText(…)`.
+- A function is `#[c.native("SetWindowTextW")] func SetWindowText(…)`.
   It is always the `W` entry point, named without the `W` where the metadata
   also has an `A`.
 
@@ -93,26 +99,131 @@ every package that imports `"C"`, so a program calling C directly paid for it
 on each build. `sngl tool cgogen sngl:platform/win32` (`internal/cgogen`, run
 by `go generate ./lib`) writes `lib/platform/win32/cgo`: one exported Go
 function per C function the platform and `api` declare, named for it
-(`sngl_win32_append` is `SnglWin32Append`), and the Go type each handle and C
-struct they cross is (`type HWND = C.HWND`, `type Look struct`). Both SNGL
+(`sngl_win32_append` is `SnglWin32Append`), and the Go type each handle they
+cross and each C struct they declare is (`type HWND = C.HWND`, `type Look struct`): a struct no function crosses still gets one, since a program's own
+literal of it names the wrapper package's. Both SNGL
 packages go into one Go package, because a handle is a type of the cgo
 package declaring it, and `C.HWND` in two packages is two types.
+
+**A program's own package is wrapped by the same tool.** `sngl tool cgogen
+<dir>` checks the directory as a package a program imports and writes its
+wrappers into `<dir>/cgo`, in the program's Go module, and its marks into
+the directory's files, which a `//go:generate sngl tool cgogen .` beside them
+keeps in step (`cgogen.Dir`). A program reaches the wrapper package through
+the temporary module it builds in, which replaces the host module with its
+root as it replaced sngl's checkout (`codegen.WriteGoMod`;
+`cmd/sngl/testdata/cgogen_user_package_runs.txt`).
 
 **A wrapper's body is the call a direct one makes.** The tool builds a SNGL
 function per wrapper whose body calls the declaration, lowers it with
 `lower.CWrappers` (`passCMarshal`'s conversions, and no ternary), and writes it
 with the Go language's own emitter. So a string, a struct and a callback cross
-as they do in direct mode, and the callbacks' dispatchers are written into the
-wrapper package (`callbacks.go`). A declaration with a `ref` or an `option`
-parameter has no wrapper yet; the file lists each, with why.
+as they do in direct mode, a string copied for C is freed after the call as
+`passReleaseTemps` frees it (`c.free` is written beside the wrappers), and
+the callbacks' dispatchers are written into the wrapper package
+(`callbacks.go`). A wrapper taking an `option` branches on null, since C takes
+NULL only where a call writes null. A wrapper of a declaration taking a `ref`
+is copy-in, copy-out, as `lower.RefParams` lowers every call of one: it takes
+the value and hands back the one out, or a record of the result and each out
+(`GetClientRectResult`), field for field the one the program declares, which
+the program converts (`nativeCall`; `c_win32_test_runs.txt`'s `ref.sngl`). A
+declaration a program reaches with no wrapper -- a `gir:` class gtk4's
+wrappers do not cover -- is called directly: the program includes the
+package's headers, and the headers its link ships, and none of its C, which
+is the wrapper package's (`golang.CLinks`); a handle it holds as the wrapper
+package's type crosses through `unsafe.Pointer` to its own cgo's, since
+`C.HWND` in two packages is two types, and one C answers crosses back the
+same way (`cmd/sngl/testdata/gir_scheme.txt`).
+
+**A change to the runtime's C builds the wrappers again.** The package
+compiles `rt/sngl_win32.c` through a stub including it, and Go's build cache
+does not see a file outside the package that one includes: a test agent built
+after a change to the runtime linked the old one from the cache. So each file
+cgogen writes carries the digest of the C sources (`sourcesDigest`), and a
+change to them is a change to the package, which `go generate ./lib` writes.
 
 **Each declaration names its wrapper.** The tool writes
 `#[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglWin32Append")]`
-beside each wrapped `cnative` mark, and `ir.Foreign.Also` keeps it beside the
+beside each wrapped `c.native` mark, and `ir.Foreign.Also` keeps it beside the
 C spelling, which stays the primary (`claimForeign`). A declaration's position
 is its first mark's line, which is how the tool finds where to write it.
 Rerunning `win32gen` drops the marks from `api.sngl`; `go generate ./lib`
 writes them again.
+
+**Go calls the wrapper.** `ir.Foreign.In("go")` is a declaration's Go
+spelling, and the Go language reads it wherever it reads a declaration's
+`Foreign` for a call or a type (`wrapper` and `spelling`,
+`codegen/lang/golang/cinterop.go`): a call is written as any `go.native`
+call, into the wrapper package, and a handle or a C struct is the wrapper
+package's type. Nothing rewrites the declarations, since the library's are
+frozen and a protocol function placement splices is the library's own.
+`passCMarshal` is told the build's language (`Features.language`, the
+language node's `#[gen.name]`, which is also the scheme its native marks
+spell in) and converts nothing for a call of a declaration with a spelling
+there; the splices placement and the declarative passes make after it are
+told the same (`protocolSplice`). A `#[c.native(…, cast)]` to a type with a
+Go spelling is its argument, since both sides are the one handle there
+(`testdata/c_go_wrapper_call.txtar`, where `time` stands in for a wrapper
+package). A C build keeps every call C's, and the interpreter, simulating C,
+marshals as C does.
+
+**The wrappers write C, and name their own types bare.** The context writing
+them (`GoIRContext.Wrapping`, the package's import path) calls each
+declaration's C spelling, never the wrapper it is writing, and spells a type
+the package declares unqualified (`typeToGo`); the callbacks it exports take
+a C type as C spells it (`CallbacksSource`'s `wrapping`). A Go program's own
+`CLinks` and callbacks leave out a wrapped package's, which the wrapper
+package links: compiled into the program as well, its sources would define
+each symbol twice.
+
+**Or the program calls C itself.** The Go language's `cgo` option says how
+Go calls C: `"wrapper"`, the default, as above; `"direct"`, every C
+declaration from the program; and `"purego"`. The build records `"direct"`
+on its copy of the program (`ir.Package.CCalls`, `build.ApplyCgo`,
+which `PrepareTarget` and a test's launch run), and every reader of a
+wrapper reads it there: lowering has no wrapper language, so `CMarshal`
+converts every call; the Go writer's `wrapper` answers nil, so a call is
+`C.` and a handle or struct is cgo's type; and `CLinks` leaves out no
+package, so the program writes `import "C"`, compiles each link's sources
+beside it and imports no wrapper package, which would define each runtime
+symbol a second time. The program declares each library C struct it reaches
+(`libraryCStructs`), as the wrapper package declares it, and discards a C
+call's converted result where the call is a statement. Nothing rewrites a
+declaration here either: a protocol function a splice reaches is the frozen
+library's. A function taking a `ref` is called this way too
+(`c_win32_test_runs.txt`'s `refrun.sngl`), and a gtk4 program runs whole (`testdata/gtk4_go_direct_runs.txtar`).
+
+**Or through purego, with no cgo.** Under `"purego"` lowering marshals for a
+language that takes Go's own values (`cPurego`): no call is converted and a
+cast is its operand. Each C function the program calls is a func variable
+of its own (`snglC_<name>`), which `sngl_purego.go`'s init binds through
+`pkg/go/cload` to the function of that name in the library its package's
+c.link names (`library=`): `lib<name>.so`, or the first version of it that
+opens, on Linux, `.dylib` on macOS and `<name>.dll` on Windows. A call
+converts each argument to the Go type of its C type's size -- an int is
+`int32`, a float `float64`, a bool an `int32`, an alias the size of the C
+type it spells (`Param.CAlias`, `Func.ReturnCAlias`) -- and the result
+back; a string crosses as purego copies it, and a handle C holds opaquely as
+an `unsafe.Pointer`. What purego cannot do is refused, naming it: a package
+whose c.link ships C to compile (gtk4's and win32's runtimes), a c.link
+naming no library, a `ref` C fills, a C struct by value, and a callback,
+since purego's are never given back
+(`testdata/c_go_purego_call.txtar`, `go_cgo_purego_refused.txt`).
+
+**What each costs a build.** Rebuilt after a change to the program, its
+dependencies built already (November 2026, one Linux machine): a gtk4
+program takes 0.4 s calling the wrappers and 4.3 to 5.5 s called directly,
+since cgo runs over the program and the runtime it compiles every time; a
+bubbletea program calling libm takes 0.2 s called directly and 0.1 s
+through purego. `wrapper` stays the default for that.
+
+**A platform's entry calls the runtime through functions of the program's
+own.** The entry, the test agent, `async.do`'s post, a test's wait and the
+carried files call `sngl_rt.go`'s `snglWin32Run`, `snglPost` and the rest
+(`goshim.go` in each platform), which hand the call to the wrapper package
+or, called directly, make it themselves, a closure crossing as a context
+their own trampoline looks up. The platform's `reservedNames` holds each, so
+the hooks and the entry are written once whatever the option says.
 
 **Its test holds both, and builds the package.** `TestCommitted` regenerates
 the package and the marks and compares them with what is committed;
@@ -123,29 +234,94 @@ runtime it includes and `pkg/go/cbind`. The package's files are behind
 file includes `rt/sngl_win32.c` from where it is, because cgo compiles only
 the `.c` files of the package's own directory.
 
+## win32 in Go
+
+**A placed program is written whole, as in C.** `golang.WriteProgram` writes
+what `passPlacement` left: the program's types, each package var a field of
+the one state `m`, each const a file-scope var, each function free (a method
+as the free function `LiftsToFreeFunc` names, as on every Go platform), and
+`snglInit`, `snglBuild` and `snglTeardown`. win32 writes the entry, which runs
+the loop (`snglWin32Run`, `sngl_rt.go`). The loop's calls and the
+snapshot's are declared in `win32.sngl` for the wrappers to carry (`_rtRun`,
+`_rtSnapshot`, `_rtStep`), though no SNGL calls them. Where the platform node
+wrote `@run`, WriteProgram writes the handler as `snglRun` and the entry is
+C's `appMain` in Go: the windows held, the handler handed `os.Args[1:]` and a
+`run` that presents them, runs the loop and refuses a second call
+(`testdata/win32_go_run_handler_runs.txtar`).
+
+**What placement writes is held as a free function holds it.** The writer
+had only been asked for a Model's methods, and three answers changed for a
+placed program. A node placement made is a local of the function that made
+it, so an element ref nothing else resolves -- a `LocalVar` placement wrote
+without a symbol, or a handler's read of the node it is on -- is that local,
+not a field of `m`. A record is a box (`StructDef.RefBox`), so Go spells it
+`*T` and builds it with `&T{…}`, and `ir.CopiedStruct` answers nil for one:
+every copy shares it. A handle C keeps opaque (`HWND`) has no composite
+literal; its zero is `*new(T)`, and is left out of a struct literal.
+
+**It is cross-compiled by the Go toolchain calling MinGW.** win32 writes
+`sngl.build`'s `target windows/<arch>` line for Go as for C, and
+`golang.BuildModule` reads it: `GOOS`, `GOARCH`, `CGO_ENABLED=1` and `CC` the
+MinGW compiler C's matrix names, into an `.exe`. The wrapper package's
+`-mwindows` makes it a GUI program.
+
+**The files a program carries reach the runtime through a call.** C's entry
+hands the runtime its build's `sngl_win32_assets` table (`sngl_win32_carry`);
+Go's `assets.go` embeds each file and hands it over before the program builds
+(`sngl_win32_carry_file`, which copies it). The runtime looks a URL up in
+both.
+
+**`async.do` posts through the runtime's `sngl_post`**, as C's does: a
+platform intrinsic (`codegen/platform/win32/async.go`) calls the wrapper
+`SnglPost` with the closure.
+
+**`sngl test` in Go is C's agent written from the same tests.**
+`golang.WriteTests` writes each test of the placed program as C's
+`WriteTests` does -- reset (teardown, then `snglInit`), `snglBuild` unless
+the test mounts, the body through Go's test lowering -- and registers it with
+`testagent`. The entry dials the driver's loopback port, as C's agent does,
+and serves it on a goroutine through `testagent.Serve`, which hands each run
+of tests back to main to run on the thread its windows belong to. A test's
+`wait` pumps the loop through `SnglWin32Step` (a platform intrinsic, as
+gtk4's is), and a snapshot draws the shown window at its size into a file
+(`sngl_win32_snapshot` with no size), which the agent sends as the PNG the
+driver makes of C's pixels. Each win32 script runs its programs in both
+languages, the snapshot scripts holding Go's to the PNG C's run wrote.
+
+**The snapshot tests hold Go to C.** Each of `snapshot_test.go`'s programs is
+built in both languages, and the window Go draws must be C's, pixel for
+pixel; the record's digest covers both programs, the wrappers and the runtime
+they include.
+
 ## The runtime's layout
 
 **Win32 has no layout manager.** A child window sits at the pixel position it
 was given, and nothing moves it when its parent is resized. So
 `lib/platform/win32/rt/sngl_win32.c` keeps a record beside every window it
-makes. The record is a `ctl` reached by `GetPropW(w, "sngl.ctl")`, and holds:
+makes. The record is a `ctl` the runtime's own table finds by the window's
+handle (`ctl_of`). It was a window property, which under Wine is a trip to
+its server on each read, and a layout reads thousands. It holds:
 
 - the node's kind;
 - its children in order, since `GetWindow(GW_CHILD)`'s order is z-order;
 - what its look asks for (`sngl_win32_set_look`, from `style.sngl`'s
-  `lookOf`): flex, gap, padding, least width and height, hidden, color,
-  background and font size;
+  `lookOf`): flex, gap, padding, least width, the width and height its
+  style gives, how a line box aligns its children, hidden, color, background
+  and font size;
 - for a box, how it lays its children out: its mode and direction
   (`sngl_win32_set_mode`, `sngl_win32_set_vertical`).
 
 Layout reads only these records and each control's measured size. The shape
-is gtk4rt's `sngl_flex_measure` and `sngl_flex_allocate`, measure then
+is gtk4's runtime's `sngl_flex_measure` and `sngl_flex_allocate`, measure then
 allocate. The code is win32's own, because its modes and its controls'
 metrics are its own.
 
 **Measure.** `measure` is a node's natural size in device pixels. It sums the
-following, then adds the node's padding and raises the result to its least
-size:
+following, then adds the node's padding, raises the result to its least
+width, and takes the width and height its style gives in place of its own.
+A size had been the least a node was, so the Pokédex's 96 px artwork grew
+to the picture's 475 px as each arrived, moving every card in the grid
+(`TestSnapshotSized`):
 
 - text, a button, a check box and a link are their text in their font
   (`DrawTextW` with `DT_CALCRECT`) plus fixed margins. A button is at least
@@ -167,9 +343,12 @@ A hidden node, by its prop or by its look, takes no room.
 **Allocate.** `lay_out` places a box's laid children inside its client area,
 less padding and a framed box's edge, as its mode says.
 
-- A line gives each child its measured length along the axis and the whole
-  box across it. Spare room is shared by `flex`, and what rounding leaves goes
-  to the last child that flexes.
+- A line gives each child its measured length along the axis. Across it, a
+  child takes the whole box, unless the box's `alignItems` places it at its
+  start, center or end at its measured size, or the child's style sizes it
+  across, which places it at the start, as CSS stretches only a child with no
+  size of its own. Spare room is shared by `flex`, and what rounding leaves
+  goes to the last child that flexes.
 - A grid makes columns of equal width, each row as tall as its tallest
   child.
 - A flow wraps its children into rows.
@@ -186,6 +365,43 @@ given:
 
 A scroll lays its children out at the size they measure along each axis it
 scrolls, offset by its position, and sets its bars from that.
+
+**A component's contents box grows by what it holds.** A component that
+renders a slot, or several nodes, at its top renders them into the box
+`#[gen.protocol(contents)]` makes (`sngl_win32_contents`). That box flexes by
+the most any child in it flexes (`flex_of`), as gtk4's `sngl_contents_new`
+grows, and as CSS's `display: contents` makes its children the items of the
+box holding it. It had no flex of its own, so the Pokédex's home, a `for`
+over its lookups beside a `flex=1` vbox, kept its measured height in the
+window, and its grid kept the 200 px a scroll measures at
+(`TestSnapshotContents`).
+
+**A node with no background shows the nearest one around it.** Each box
+erases in the background of the nearest box holding it that has one
+(`inherited`), and answers a control's `WM_CTLCOLOR*` with it, as a browser
+shows a box's background through what it holds. It had painted the class's
+face color, so a calculator's dark vbox showed only where nothing covered it.
+A look set redraws what it holds for the same reason.
+
+**A button given a background is drawn by the runtime.** A push button's
+theme paints over whatever `WM_CTLCOLORBTN` answers, so a look with a
+background makes the button `BS_OWNERDRAW`, and its box draws it on
+`WM_DRAWITEM` (`paint_button`): flat in its background, darker while
+pressed, its text centered in its color.
+
+**A click bubbles.** Every override connects a node's `@click` whether the
+program bound one or not, so a text or an image in a clickable card holds an
+empty handler of its own, and took the click from the card. A press on a box,
+on text (its `STN_CLICKED`) or on a picture, which lets the click through to
+its image, fires its own handler and then every one of the boxes holding it
+up to the toplevel (`press`), as a browser bubbles one. A button, a check box
+and a link fire only their own. A test's trigger fires only the node's.
+
+**A picture paints once off screen.** It erases nothing and paints its
+backdrop and its image into a buffer it then copies, and keeps its bitmap
+scaled to the size it was last painted at (`scaled`). Erasing first and
+scaling the whole picture on each paint showed the window behind it for a
+frame on every layout, which a resize makes many of.
 
 **When it runs.** Anything that changes a measurement calls `relayout`:
 
@@ -207,6 +423,28 @@ The message then does three things:
 
 `WM_SIZE` on a toplevel lays it out directly, and `WM_DPICHANGED` refreshes
 its fonts and takes the size Windows suggests.
+
+**A layout does only what changed.** Measured on a Pokédex-sized page under
+Wine (90 cards, November 2026), a layout took 295 ms and a line of scrolling
+190 ms. It now takes 3 ms, and a line of scrolling 0.3 ms:
+
+- A node keeps what it measured (`measured`, `size`) until `relayout` is
+  called on it or on something it holds, which clears it from there to the
+  toplevel; a DPI change clears it in `refresh`. A box asks for its
+  children's sizes for itself and again for each box above it, and each
+  text's was a `DrawTextW`.
+- A window is moved only where its box's layout puts it somewhere else
+  (`placed`), and a box repaints only where something in it moved or it
+  changed size, since what changes otherwise repaints itself.
+- A text set to what it shows already is not set again
+  (`sngl_win32_set_text`): a render writes every prop it binds, changed or
+  not, and each set measured the text and everything holding it again. The
+  Pokédex re-renders its grid as each species' name arrives, so a page of
+  names arriving measured every card once a name, which held the window for
+  seconds after a page more was shown.
+- A scroll moves what it holds with `ScrollWindowEx` rather than laying it
+  out at the new position (`scrolled`), from the extent its last layout
+  found (`max_y`, `page_y`), and reports its end from that too (`reach`).
 
 A flow, as either a box's mode or rich text, learns its height only by
 wrapping at the width it is given. When that height changes it records it
@@ -230,3 +468,15 @@ scales them to the window's DPI wherever layout reads them, so a record holds
 the px it was given and not device pixels. The `dpi` a record holds is its
 toplevel's, set by `refresh`. A control created in the parked window takes
 its toplevel's DPI when it is put in one.
+
+## Requests
+
+**win32 answers sngl:http with WinHTTP rather than C's libcurl**
+(`rt/http.c`): Windows carries it, so `app.exe` ships no curl. Its link
+ships C's `sngl_http.h` alone, named `sngl:language/c/rt/sngl_http.h`, the
+way a library `c.link` names another package's source, and defines its
+client: each request runs on a thread of its own and its answer is posted
+back to the loop (`sngl_post`), as libcurl's are, and C's own wait
+(`sngl_fetch.c`) waits on it. A wait off a work's stack runs the loop
+through `sngl_loop_wait`, which a quit ends: the wait then gives up as
+cancelled.

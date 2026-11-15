@@ -59,10 +59,18 @@ void *sngl_alloc(size_t n) {
 	return p;
 }
 
-/* The kept blocks, an open-addressed set of their addresses, and those
- * dropped this turn, freed as it ends. */
-static uintptr_t *sngl_kept;
-static size_t sngl_kept_cap, sngl_kept_len;
+/* The kept blocks, an open-addressed table of their addresses, and those
+ * dropped this turn, freed as it ends. live counts the blocks in the table,
+ * used the slots a probe cannot stop at: the blocks and the tombs. Each
+ * block counts its holders, and a list's, a map's or a string's carries the
+ * length its holders last wrote it at (sngl_share). */
+typedef struct sngl_kept_block {
+	uintptr_t p;
+	int64_t holders;
+	int64_t len;
+} sngl_kept_block;
+static sngl_kept_block *sngl_kept;
+static size_t sngl_kept_cap, sngl_kept_live, sngl_kept_used;
 static void **sngl_dropped;
 static size_t sngl_dropped_len, sngl_dropped_cap;
 static int sngl_depth;
@@ -77,43 +85,115 @@ static size_t sngl_slot(uintptr_t p) {
 	return (size_t)h & (sngl_kept_cap - 1);
 }
 
+/* sngl_insert puts b in a table with room for it. */
+static void sngl_insert(sngl_kept_block b) {
+	size_t i = sngl_slot(b.p);
+	while (sngl_kept[i].p != 0 && sngl_kept[i].p != SNGL_TOMB) {
+		i = (i + 1) & (sngl_kept_cap - 1);
+	}
+	if (sngl_kept[i].p == 0) {
+		sngl_kept_used++;
+	}
+	sngl_kept[i] = b;
+	sngl_kept_live++;
+}
+
 static void sngl_track(uintptr_t p) {
-	if ((sngl_kept_len + 1) * 2 > sngl_kept_cap) {
-		uintptr_t *old = sngl_kept;
+	if ((sngl_kept_used + 1) * 2 > sngl_kept_cap) {
+		/* Rebuilt without its tombs, and twice the size only where the
+		 * blocks themselves fill a quarter of it: a table whose blocks are
+		 * dropped as fast as kept stays the size it is. */
+		sngl_kept_block *old = sngl_kept;
 		size_t old_cap = sngl_kept_cap;
-		sngl_kept_cap = old_cap == 0 ? 64 : old_cap * 2;
+		sngl_kept_cap = old_cap == 0 ? 64 : (sngl_kept_live + 1) * 4 > old_cap ? old_cap * 2 : old_cap;
 		sngl_kept = calloc(sngl_kept_cap, sizeof *sngl_kept);
 		if (sngl_kept == NULL) {
 			sngl_panic("out of memory");
 		}
-		sngl_kept_len = 0;
+		sngl_kept_live = 0;
+		sngl_kept_used = 0;
 		for (size_t i = 0; i < old_cap; i++) {
-			if (old[i] != 0 && old[i] != SNGL_TOMB) {
-				sngl_track(old[i]);
+			if (old[i].p != 0 && old[i].p != SNGL_TOMB) {
+				sngl_insert(old[i]);
 			}
 		}
 		free(old);
 	}
-	size_t i = sngl_slot(p);
-	while (sngl_kept[i] != 0 && sngl_kept[i] != SNGL_TOMB) {
-		i = (i + 1) & (sngl_kept_cap - 1);
-	}
-	sngl_kept[i] = p;
-	sngl_kept_len++;
+	sngl_insert((sngl_kept_block){p, 1, -1});
 }
 
-/* sngl_untrack takes p out of the kept set, and is whether it was there. */
-static bool sngl_untrack(uintptr_t p) {
+/* sngl_find is p's entry in the kept table, NULL where p is not kept. */
+static sngl_kept_block *sngl_find(uintptr_t p) {
 	if (sngl_kept_cap == 0 || p == 0) {
-		return false;
+		return NULL;
 	}
-	for (size_t i = sngl_slot(p); sngl_kept[i] != 0; i = (i + 1) & (sngl_kept_cap - 1)) {
-		if (sngl_kept[i] == p) {
-			sngl_kept[i] = SNGL_TOMB;
-			return true;
+	for (size_t i = sngl_slot(p); sngl_kept[i].p != 0; i = (i + 1) & (sngl_kept_cap - 1)) {
+		if (sngl_kept[i].p == p) {
+			return &sngl_kept[i];
 		}
 	}
-	return false;
+	return NULL;
+}
+
+/* sngl_untrack takes p out of the kept table, and is whether it was there. */
+static bool sngl_untrack(uintptr_t p) {
+	sngl_kept_block *b = sngl_find(p);
+	if (b == NULL) {
+		return false;
+	}
+	b->p = SNGL_TOMB;
+	sngl_kept_live--;
+	return true;
+}
+
+bool sngl_share(const void *p, int64_t len) {
+	sngl_kept_block *b = sngl_find((uintptr_t)p);
+	if (b == NULL || b->len != len) {
+		return false;
+	}
+	b->holders++;
+	return true;
+}
+
+bool sngl_shared(const void *p) {
+	sngl_kept_block *b = sngl_find((uintptr_t)p);
+	return b != NULL && b->holders > 1;
+}
+
+bool sngl_let_go_shared(const void *p) {
+	sngl_kept_block *b = sngl_find((uintptr_t)p);
+	if (b == NULL || b->holders < 2) {
+		return false;
+	}
+	b->holders--;
+	return true;
+}
+
+bool sngl_share_map(const void *keys, const void *vals, int64_t len) {
+	sngl_kept_block *k = sngl_find((uintptr_t)keys), *v = sngl_find((uintptr_t)vals);
+	if (k == NULL || v == NULL || k->len != len || v->len != len) {
+		return false;
+	}
+	k->holders++;
+	v->holders++;
+	return true;
+}
+
+bool sngl_let_go_shared_map(const void *keys, const void *vals) {
+	sngl_kept_block *k = sngl_find((uintptr_t)keys), *v = sngl_find((uintptr_t)vals);
+	if (k == NULL || v == NULL || k->holders < 2 || v->holders < 2) {
+		return false;
+	}
+	k->holders--;
+	v->holders--;
+	return true;
+}
+
+void sngl_kept_len(const void *p, int64_t len) {
+	sngl_kept_block *b = sngl_find((uintptr_t)p);
+	if (b != NULL) {
+		b->len = len;
+	}
 }
 
 void *sngl_keep_alloc(size_t n) {
@@ -125,18 +205,33 @@ void *sngl_keep_alloc(size_t n) {
 	return p;
 }
 
+void *sngl_keep_copy(const void *p, size_t n) {
+	void *q = sngl_keep_alloc(n);
+	memcpy(q, p, n);
+	return q;
+}
+
+
+int64_t sngl_kept_blocks(void) {
+	return (int64_t)sngl_kept_live;
+}
+
 sngl_string sngl_string_keep(sngl_string s) {
 	if (s.len == 0) {
 		return SNGL_STR("");
 	}
+	if (sngl_share(s.ptr, (int64_t)s.len)) {
+		return s;
+	}
 	char *p = sngl_keep_alloc(s.len + 1);
 	memcpy(p, s.ptr, s.len);
 	p[s.len] = '\0';
+	sngl_kept_len(p, (int64_t)s.len);
 	return (sngl_string){p, s.len};
 }
 
 void sngl_drop(const void *p) {
-	if (!sngl_untrack((uintptr_t)p)) {
+	if (sngl_let_go_shared(p) || !sngl_untrack((uintptr_t)p)) {
 		return;
 	}
 	if (sngl_dropped_len == sngl_dropped_cap) {
@@ -184,8 +279,319 @@ void sngl_turn_leave(void) {
 	}
 }
 
+/* A counted block's count, how it gives back what it holds, keeps it again
+ * and visits it, whether it was given back, whether it is to be tried as a
+ * cycle's, and its color in the try.
+ * It is ahead of what it holds. */
+typedef union sngl_counted {
+	struct {
+		int64_t count;
+		void (*release)(void *);
+		void (*rekeep)(void *);
+		void (*visit)(void *, sngl_visit);
+		bool gone;
+		bool tried;
+		unsigned char color;
+	} h;
+	max_align_t align;
+} sngl_counted;
+
+enum { SNGL_BLACK, SNGL_GRAY, SNGL_WHITE };
+
+typedef struct sngl_blocks {
+	sngl_counted **at;
+	size_t len, cap;
+} sngl_blocks;
+
+static void sngl_push(sngl_blocks *l, sngl_counted *c) {
+	if (l->len == l->cap) {
+		size_t cap = l->cap == 0 ? 16 : l->cap * 2;
+		sngl_counted **grown = realloc(l->at, cap * sizeof *grown);
+		if (grown == NULL) {
+			sngl_panic("out of memory");
+		}
+		l->at = grown;
+		l->cap = cap;
+	}
+	l->at[l->len++] = c;
+}
+
+/* The counted blocks no holder has taken, which the turn's end gives back
+ * if none has by then; those a holder let go of and another still holds,
+ * which may be held only by a cycle; and those the try found are. */
+static sngl_blocks sngl_pending, sngl_tried, sngl_garbage;
+
+/* sngl_undrop takes p, dropped this turn, back: kept, and not freed as the
+ * turn ends. */
+static void sngl_undrop(void *p) {
+	for (size_t i = 0; i < sngl_dropped_len; i++) {
+		if (sngl_dropped[i] == p) {
+			sngl_dropped[i] = sngl_dropped[--sngl_dropped_len];
+			sngl_track((uintptr_t)p);
+			return;
+		}
+	}
+}
+
+/* How deep the value being kept, given back or visited is (sngl_deeper). */
+static int sngl_depth_in_value;
+
+/* The blocks given back whose contents are yet to be let go of, and
+ * whether a loop letting go of them is running. */
+static sngl_blocks sngl_releasing;
+static bool sngl_letting_go;
+
+/* sngl_let_go lets go of what each block given back holds, and drops it.
+ * Letting go of one may give back another, which joins the list rather
+ * than the C stack, so a chain of blocks of any length is given back. */
+static void sngl_let_go(void) {
+	if (sngl_letting_go) {
+		return;
+	}
+	sngl_letting_go = true;
+	while (sngl_releasing.len > 0) {
+		sngl_counted *c = sngl_releasing.at[--sngl_releasing.len];
+		c->h.release(c + 1);
+		sngl_drop(c);
+	}
+	sngl_letting_go = false;
+}
+
+/* sngl_give_back gives back c and what it holds, freed as the turn ends. */
+static void sngl_give_back(sngl_counted *c) {
+	c->h.gone = true;
+	sngl_push(&sngl_releasing, c);
+	sngl_let_go();
+}
+
+void *sngl_counted_new(const void *p, size_t n, void (*release)(void *), void (*rekeep)(void *), void (*visit)(void *, sngl_visit)) {
+	sngl_counted *c = sngl_keep_alloc(sizeof(sngl_counted) + n);
+	c->h.count = 0;
+	c->h.release = release;
+	c->h.rekeep = rekeep;
+	c->h.visit = visit;
+	c->h.gone = false;
+	c->h.tried = false;
+	c->h.color = SNGL_BLACK;
+	memcpy(c + 1, p, n);
+	sngl_push(&sngl_pending, c);
+	return c + 1;
+}
+
+void *sngl_counted_retain(void *p) {
+	if (p == NULL) {
+		return p;
+	}
+	sngl_counted *c = (sngl_counted *)p - 1;
+	if (c->h.gone) {
+		/* Let go of by its last holder this turn, and taken again: what
+		 * it held is still there to keep anew. */
+		sngl_undrop(c);
+		c->h.rekeep(p);
+		c->h.gone = false;
+	}
+	c->h.count++;
+	return p;
+}
+
+void sngl_counted_release(void *p) {
+	if (p == NULL) {
+		return;
+	}
+	sngl_counted *c = (sngl_counted *)p - 1;
+	if (--c->h.count <= 0) {
+		if (!c->h.gone) {
+			sngl_give_back(c);
+		}
+	} else if (!c->h.gone && !c->h.tried && c->h.visit != NULL) {
+		c->h.tried = true;
+		sngl_push(&sngl_tried, c);
+	}
+}
+
+/* Cycles are collected by trial deletion (Bacon and Rajan's synchronous
+ * collector), at the turn's end, when the only holds left are holders',
+ * each of them counted. From each block tried, every hold one block reached
+ * has on another is taken off its count (gray); a block with a count left
+ * is held from outside them, so it and all it reaches have their holds put
+ * back (black), and those left at none (white) are garbage. Each walk keeps
+ * the blocks it has yet to visit on the heap, never the C stack, so a chain
+ * of blocks of any length is walked: a visit hands each block it reaches to
+ * a callback that only counts and queues it. */
+static sngl_counted *sngl_head(void *p) {
+	return (sngl_counted *)p - 1;
+}
+
+/* sngl_visit_in hands fn each counted block c holds; one holding none has
+ * no visit, and is never tried, since it closes no cycle. */
+static void sngl_visit_in(sngl_counted *c, sngl_visit fn) {
+	if (c->h.visit != NULL) {
+		c->h.visit(c + 1, fn);
+	}
+}
+
+/* The blocks a walk has reached and is yet to visit: the gray and the
+ * scanning walks share one, and the black walk, which a scan starts, has
+ * its own. */
+static sngl_blocks sngl_work, sngl_black_work;
+
+static sngl_counted *sngl_pop(sngl_blocks *l) {
+	return l->len == 0 ? NULL : l->at[--l->len];
+}
+
+static void sngl_gray_child(void *p) {
+	sngl_counted *c = sngl_head(p);
+	c->h.count--;
+	if (c->h.color != SNGL_GRAY) {
+		c->h.color = SNGL_GRAY;
+		sngl_push(&sngl_work, c);
+	}
+}
+
+static void sngl_mark_gray(sngl_counted *root) {
+	if (root->h.color == SNGL_GRAY) {
+		return;
+	}
+	root->h.color = SNGL_GRAY;
+	sngl_push(&sngl_work, root);
+	for (sngl_counted *c; (c = sngl_pop(&sngl_work)) != NULL;) {
+		sngl_visit_in(c, sngl_gray_child);
+	}
+}
+
+static void sngl_black_child(void *p) {
+	sngl_counted *c = sngl_head(p);
+	c->h.count++;
+	if (c->h.color != SNGL_BLACK) {
+		c->h.color = SNGL_BLACK;
+		sngl_push(&sngl_black_work, c);
+	}
+}
+
+static void sngl_scan_black(sngl_counted *root) {
+	root->h.color = SNGL_BLACK;
+	sngl_push(&sngl_black_work, root);
+	for (sngl_counted *c; (c = sngl_pop(&sngl_black_work)) != NULL;) {
+		sngl_visit_in(c, sngl_black_child);
+	}
+}
+
+static void sngl_scan_child(void *p) {
+	sngl_push(&sngl_work, sngl_head(p));
+}
+
+/* sngl_scan settles each gray block root reaches: black where a block
+ * reached is held from outside, which makes black all it reaches in turn,
+ * whatever this walk colored it before, and white otherwise. */
+static void sngl_scan(sngl_counted *root) {
+	sngl_push(&sngl_work, root);
+	for (sngl_counted *c; (c = sngl_pop(&sngl_work)) != NULL;) {
+		if (c->h.color != SNGL_GRAY) {
+			continue;
+		}
+		if (c->h.count > 0) {
+			sngl_scan_black(c);
+			continue;
+		}
+		c->h.color = SNGL_WHITE;
+		sngl_visit_in(c, sngl_scan_child);
+	}
+}
+
+/* sngl_gather_one adds c to the garbage if it is white, marked gone, so
+ * letting go of one of them gives nothing back. */
+static void sngl_gather_one(sngl_counted *c) {
+	if (c->h.color != SNGL_WHITE) {
+		return;
+	}
+	c->h.color = SNGL_BLACK;
+	c->h.gone = true;
+	sngl_push(&sngl_garbage, c);
+}
+
+static void sngl_gather_child(void *p) {
+	sngl_gather_one(sngl_head(p));
+}
+
+/* sngl_gather finds the garbage root reaches, the garbage list being the
+ * walk's own: each block added is visited in its turn. */
+static void sngl_gather(sngl_counted *root) {
+	size_t i = sngl_garbage.len;
+	sngl_gather_one(root);
+	for (; i < sngl_garbage.len; i++) {
+		sngl_visit_in(sngl_garbage.at[i], sngl_gather_child);
+	}
+}
+
+static void sngl_restore_child(void *p) {
+	sngl_head(p)->h.count++;
+}
+
+static void sngl_collect_cycles(void) {
+	/* A release giving the garbage back may leave another block still
+	 * held, which the next turn's end tries. */
+	sngl_blocks tried = sngl_tried;
+	sngl_tried = (sngl_blocks){0};
+	size_t n = 0;
+	for (size_t i = 0; i < tried.len; i++) {
+		sngl_counted *c = tried.at[i];
+		c->h.tried = false;
+		if (!c->h.gone && c->h.count > 0) {
+			tried.at[n++] = c;
+			sngl_mark_gray(c);
+		}
+	}
+	for (size_t i = 0; i < n; i++) {
+		sngl_scan(tried.at[i]);
+	}
+	for (size_t i = 0; i < n; i++) {
+		sngl_gather(tried.at[i]);
+	}
+	free(tried.at);
+	/* What the garbage holds is counted again, so giving each back lets go
+	 * of each hold once: of another's, which is gone, and of a block held
+	 * from outside it too, whose count is then right. */
+	for (size_t i = 0; i < sngl_garbage.len; i++) {
+		sngl_counted *c = sngl_garbage.at[i];
+		sngl_visit_in(c, sngl_restore_child);
+	}
+	for (size_t i = 0; i < sngl_garbage.len; i++) {
+		sngl_push(&sngl_releasing, sngl_garbage.at[i]);
+	}
+	sngl_garbage.len = 0;
+	sngl_let_go();
+}
+
+void sngl_stack_swap(void **arena, sngl_catch **catching) {
+	sngl_chunk *a = sngl_arena;
+	sngl_arena = *arena;
+	*arena = a;
+	sngl_catch *c = sngl_catching;
+	sngl_catching = *catching;
+	*catching = c;
+}
+
+void sngl_arena_free(void *arena) {
+	for (sngl_chunk *c = arena; c != NULL;) {
+		sngl_chunk *next = c->next;
+		sngl_unpoison(c->data, c->size);
+		free(c);
+		c = next;
+	}
+}
+
 void sngl_turn_end(void) {
 	sngl_depth = 0;
+	sngl_depth_in_value = 0;
+	/* What the turn made and no holder took is the turn's. Giving one back
+	 * gives back what it holds, which may be another's last hold. */
+	while (sngl_pending.len > 0) {
+		sngl_counted *c = sngl_pending.at[--sngl_pending.len];
+		if (c->h.count <= 0 && !c->h.gone) {
+			sngl_give_back(c);
+		}
+	}
+	sngl_collect_cycles();
 	for (size_t i = 0; i < sngl_dropped_len; i++) {
 		free(sngl_dropped[i]);
 	}
@@ -215,35 +621,105 @@ void *sngl_heap_copy(const void *p, size_t n) {
 	return q;
 }
 
-/* sngl_utf8_next is the code point at s[*i], moving *i past it: U+FFFD for
- * a byte that begins no sequence, or a sequence cut short or overlong. */
+void *sngl_alloc_copy(const void *p, size_t n) {
+	void *q = sngl_alloc(n);
+	memcpy(q, p, n);
+	return q;
+}
+
+/* sngl_tracked reports whether p is a kept block. */
+static bool sngl_tracked(uintptr_t p) {
+	return sngl_find(p) != NULL;
+}
+
+void sngl_deeper(void) {
+	if (++sngl_depth_in_value > SNGL_MAX_DEPTH) {
+		sngl_depth_in_value = 0;
+		sngl_panic("a value nests more than " SNGL_QUOTE(SNGL_MAX_DEPTH) " deep");
+	}
+}
+
+void sngl_shallower(void) {
+	sngl_depth_in_value--;
+}
+
+void *sngl_env_keep(const void *env) {
+	if (env == NULL) {
+		return NULL;
+	}
+	const sngl_env *e = env;
+	if (e->counted) {
+		return sngl_counted_retain((void *)env);
+	}
+	sngl_deeper();
+	void *kept = e->keep(env);
+	sngl_shallower();
+	return sngl_counted_retain(kept);
+}
+
+void sngl_env_drop(void *env) {
+	/* One the turn made kept nothing: what it captured is the turn's, or
+	 * held by whatever it was read from. */
+	if (env != NULL && ((sngl_env *)env)->counted) {
+		sngl_counted_release(env);
+	}
+}
+
+void sngl_env_visit(const void *env, sngl_visit fn) {
+	if (env != NULL && ((const sngl_env *)env)->counted) {
+		fn((void *)env);
+	}
+}
+
+void sngl_closure_release(void *ctx) {
+	struct {
+		void (*fn)(void);
+		void *env;
+	} *f = ctx;
+	sngl_env_drop(f->env);
+	free(ctx);
+}
+
+/* sngl_utf8_next is the code point at s[*i], moving *i past it. */
 static uint32_t sngl_utf8_next(sngl_string s, size_t *i) {
+	/* As Go's utf8.DecodeRune: a byte no valid sequence starts, or that
+	 * starts one the string ends inside or a byte breaks, is U+FFFD and
+	 * one byte wide. lo and hi bound the second byte, which excludes the
+	 * overlong forms and the surrogates. */
 	const unsigned char *p = (const unsigned char *)s.ptr + *i;
 	size_t left = s.len - *i;
-	uint32_t c = p[0];
-	size_t n = c < 0x80 ? 1 : (c & 0xe0) == 0xc0 ? 2 : (c & 0xf0) == 0xe0 ? 3 : (c & 0xf8) == 0xf0 ? 4 : 0;
-	if (n == 0 || n > left) {
-		*i += 1;
-		return 0xfffd;
-	}
-	if (n == 1) {
-		*i += 1;
+	unsigned char c = p[0];
+	if (c < 0x80) {
+		(*i)++;
 		return c;
 	}
-	c &= 0x7fu >> n;
-	for (size_t k = 1; k < n; k++) {
-		if ((p[k] & 0xc0) != 0x80) {
-			*i += 1;
-			return 0xfffd;
-		}
-		c = (c << 6) | (p[k] & 0x3f);
+	int n = 0;
+	unsigned char lo = 0x80, hi = 0xbf;
+	uint32_t r = 0;
+	if (c >= 0xc2 && c <= 0xdf) {
+		n = 1, r = c & 0x1f;
+	} else if (c >= 0xe0 && c <= 0xef) {
+		n = 2, r = c & 0x0f;
+		lo = c == 0xe0 ? 0xa0 : 0x80;
+		hi = c == 0xed ? 0x9f : 0xbf;
+	} else if (c >= 0xf0 && c <= 0xf4) {
+		n = 3, r = c & 0x07;
+		lo = c == 0xf0 ? 0x90 : 0x80;
+		hi = c == 0xf4 ? 0x8f : 0xbf;
 	}
-	static const uint32_t least[] = {0, 0, 0x80, 0x800, 0x10000};
-	*i += n;
-	if (c < least[n] || c > 0x10ffff || (c >= 0xd800 && c <= 0xdfff)) {
+	if (n == 0 || left < (size_t)n + 1 || p[1] < lo || p[1] > hi) {
+		(*i)++;
 		return 0xfffd;
 	}
-	return c;
+	for (int k = 1; k <= n; k++) {
+		if (k > 1 && (p[k] < 0x80 || p[k] > 0xbf)) {
+			(*i)++;
+			return 0xfffd;
+		}
+		r = r << 6 | (p[k] & 0x3f);
+	}
+	*i += (size_t)n + 1;
+	return r;
 }
 
 const unsigned short *sngl_utf16(sngl_string s) {
@@ -428,6 +904,75 @@ double sngl_float_of(sngl_string s) {
 	return whole ? v : 0;
 }
 
+/* sngl_float_syntax says s is what float.parse reads: an optional sign, then
+ * digits with an optional point and exponent, or inf, infinity or nan in any
+ * case (pkg/go/snglparse). */
+static bool sngl_float_syntax(sngl_string s) {
+	size_t i = 0, n = s.len;
+	if (i < n && (s.ptr[i] == '+' || s.ptr[i] == '-')) {
+		i++;
+	}
+	const char *words[] = {"inf", "infinity", "nan"};
+	for (size_t w = 0; w < 3; w++) {
+		size_t len = strlen(words[w]);
+		if (n - i == len) {
+			size_t k = 0;
+			while (k < len && (s.ptr[i + k] | 0x20) == words[w][k]) {
+				k++;
+			}
+			if (k == len) {
+				return true;
+			}
+		}
+	}
+	size_t digits = 0;
+	while (i < n && s.ptr[i] >= '0' && s.ptr[i] <= '9') {
+		i++, digits++;
+	}
+	if (i < n && s.ptr[i] == '.') {
+		i++;
+		while (i < n && s.ptr[i] >= '0' && s.ptr[i] <= '9') {
+			i++, digits++;
+		}
+	}
+	if (digits == 0) {
+		return false;
+	}
+	if (i < n && (s.ptr[i] == 'e' || s.ptr[i] == 'E')) {
+		i++;
+		if (i < n && (s.ptr[i] == '+' || s.ptr[i] == '-')) {
+			i++;
+		}
+		size_t exp = 0;
+		while (i < n && s.ptr[i] >= '0' && s.ptr[i] <= '9') {
+			i++, exp++;
+		}
+		if (exp == 0) {
+			return false;
+		}
+	}
+	return i == n;
+}
+
+bool sngl_float_parse(sngl_string s, double *out) {
+	if (!sngl_float_syntax(s)) {
+		return false;
+	}
+	char *c = sngl_number(s);
+	if (c == NULL) {
+		return false;
+	}
+	double v = strtod(c, NULL);
+	free(c);
+	/* Past float's range is none, as strconv.ParseFloat answers it; inf
+	 * written as a word is not past it. */
+	if (isinf(v) && (s.ptr[s.len - 1] | 0x20) != 'f' && (s.ptr[s.len - 1] | 0x20) != 'y') {
+		return false;
+	}
+	*out = v;
+	return true;
+}
+
 int64_t sngl_int_of(sngl_string s) {
 	char *c = sngl_number(s);
 	if (c == NULL || strchr(c, sngl_point()) != NULL) {
@@ -435,6 +980,7 @@ int64_t sngl_int_of(sngl_string s) {
 		return 0;
 	}
 	char *end;
+	/* Out of range is the nearer end, as strconv.Atoi answers it. */
 	long long v = strtoll(c, &end, 10);
 	bool whole = *end == '\0';
 	free(c);
@@ -521,24 +1067,6 @@ int64_t sngl_mod(int64_t a, int64_t b) {
 	return a % b;
 }
 
-/* sngl_decode is the code point at s[*i], moving *i past it. A byte that
- * begins no code point is one of its own. */
-static uint32_t sngl_decode(sngl_string s, size_t *i) {
-	unsigned char c = (unsigned char)s.ptr[*i];
-	int n = c < 0x80 ? 0 : c >= 0xf0 ? 3 : c >= 0xe0 ? 2 : c >= 0xc0 ? 1 : 0;
-	if (*i + (size_t)n >= s.len + 1) {
-		/* A sequence the string ends inside is its bytes. */
-		n = 0;
-	}
-	uint32_t r = n == 0 ? c : n == 1 ? (uint32_t)(c & 0x1f) : n == 2 ? (uint32_t)(c & 0x0f) : (uint32_t)(c & 0x07);
-	(*i)++;
-	for (int k = 0; k < n && *i < s.len; k++) {
-		r = r << 6 | ((unsigned char)s.ptr[*i] & 0x3f);
-		(*i)++;
-	}
-	return r;
-}
-
 /* sngl_encode writes r into buf as UTF-8, and is how many bytes it took. */
 static size_t sngl_encode(char *buf, uint32_t r) {
 	if (r < 0x80) {
@@ -566,7 +1094,7 @@ static size_t sngl_encode(char *buf, uint32_t r) {
 int64_t sngl_string_length(sngl_string s) {
 	int64_t n = 0;
 	for (size_t i = 0; i < s.len;) {
-		sngl_decode(s, &i);
+		sngl_utf8_next(s, &i);
 		n++;
 	}
 	return n;
@@ -591,7 +1119,7 @@ int64_t sngl_string_index_of(sngl_string s, sngl_string sub) {
 	}
 	int64_t n = 0;
 	for (size_t i = 0; i < (size_t)at;) {
-		sngl_decode(s, &i);
+		sngl_utf8_next(s, &i);
 		n++;
 	}
 	return n;
@@ -623,7 +1151,7 @@ sngl_string sngl_string_substring(sngl_string s, int64_t start, int64_t end) {
 		if (i == s.len) {
 			break;
 		}
-		sngl_decode(s, &i);
+		sngl_utf8_next(s, &i);
 	}
 	return sngl_string_bytes(s.ptr + from, to - from);
 }
@@ -649,10 +1177,11 @@ static uint32_t sngl_lower(uint32_t r) {
 }
 
 static sngl_string sngl_map_runes(sngl_string s, uint32_t (*f)(uint32_t)) {
-	char *out = sngl_alloc(s.len * 2 + 1);
+	/* A byte at most three: U+FFFD for one that begins nothing. */
+	char *out = sngl_alloc(s.len * 3 + 1);
 	size_t n = 0;
 	for (size_t i = 0; i < s.len;) {
-		n += sngl_encode(out + n, f(sngl_decode(s, &i)));
+		n += sngl_encode(out + n, f(sngl_utf8_next(s, &i)));
 	}
 	out[n] = '\0';
 	return (sngl_string){out, n};
@@ -670,7 +1199,7 @@ sngl_string sngl_string_trim(sngl_string s) {
 	size_t from = s.len, to = 0;
 	for (size_t i = 0; i < s.len;) {
 		size_t at = i;
-		if (!sngl_space(sngl_decode(s, &i))) {
+		if (!sngl_space(sngl_utf8_next(s, &i))) {
 			if (from == s.len) {
 				from = at;
 			}
@@ -692,7 +1221,7 @@ sngl_string sngl_string_replace(sngl_string s, sngl_string old, sngl_string new_
 		sngl_string out = new_;
 		for (size_t i = 0; i < s.len;) {
 			size_t at = i;
-			sngl_decode(s, &i);
+			sngl_utf8_next(s, &i);
 			out = sngl_concat(out, sngl_concat(sngl_string_bytes(s.ptr + at, i - at), new_));
 		}
 		return out;
@@ -710,9 +1239,37 @@ sngl_string sngl_string_replace(sngl_string s, sngl_string old, sngl_string new_
 	return sngl_concat(out, sngl_string_bytes(s.ptr + from, s.len - (size_t)from));
 }
 
-int64_t sngl_int_parse(sngl_string s, int64_t base) {
-	char *c = sngl_cstring(s);
-	int64_t v = (int64_t)strtoll(c, NULL, (int)base);
-	free(c);
-	return v;
+bool sngl_int_parse(sngl_string s, int64_t base, int64_t *out) {
+	if (base < 2 || base > 36 || s.len == 0) {
+		return false;
+	}
+	size_t i = 0;
+	bool neg = s.ptr[0] == '-';
+	if (neg || s.ptr[0] == '+') {
+		i = 1;
+	}
+	if (i == s.len) {
+		return false;
+	}
+	uint64_t limit = neg ? (uint64_t)INT64_MAX + 1 : (uint64_t)INT64_MAX;
+	uint64_t v = 0;
+	for (; i < s.len; i++) {
+		unsigned char ch = (unsigned char)s.ptr[i];
+		uint64_t d;
+		if (ch >= '0' && ch <= '9') {
+			d = ch - '0';
+		} else if (ch >= 'a' && ch <= 'z') {
+			d = ch - 'a' + 10;
+		} else if (ch >= 'A' && ch <= 'Z') {
+			d = ch - 'A' + 10;
+		} else {
+			return false;
+		}
+		if (d >= (uint64_t)base || v > (limit - d) / (uint64_t)base) {
+			return false;
+		}
+		v = v * (uint64_t)base + d;
+	}
+	*out = !neg ? (int64_t)v : v == limit ? INT64_MIN : -(int64_t)v;
+	return true;
 }

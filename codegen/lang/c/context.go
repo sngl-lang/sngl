@@ -262,11 +262,14 @@ func (c *Context) Ident(n *ir.Ident) string {
 				return s
 			}
 		}
-		if c.locals[n.Name] {
-			return Local(n.Name)
-		}
+		// The package's var before a local of its name: placement holds the
+		// node a slot makes in a var named as the local making it
+		// (holdAfter), and naming both by the local's name dropped the hold.
 		if c.isPackageVar(sym) {
 			return Decl(&sym.DeclInfo)
+		}
+		if c.locals[n.Name] {
+			return Local(n.Name)
 		}
 		// A var no scope of the file's declares: a component's, read where
 		// the build put none of it -- the handler of a boundary inlined
@@ -349,7 +352,7 @@ func (c *Context) Binary(n *ir.Binary, left, right string) string {
 			return "(sngl_string_cmp(" + left + ", " + right + ") " + n.Op.String() + " 0)"
 		}
 	}
-	if lt != nil && (lt.Kind == ir.TypeStruct || ir.PayloadEnum(lt) != nil) && (n.Op == ast.BinEq || n.Op == ast.BinNeq) {
+	if lt != nil && (lt.Kind == ir.TypeStruct || lt.Kind == ir.TypeList || ir.PayloadEnum(lt) != nil) && (n.Op == ast.BinEq || n.Op == ast.BinNeq) {
 		eq := c.equal(lt, left, right)
 		if n.Op == ast.BinNeq {
 			return "!" + eq
@@ -372,8 +375,9 @@ func (c *Context) Binary(n *ir.Binary, left, right string) string {
 }
 
 // equal is whether a and b, two values of type t, are equal: a struct's
-// fields each, and an option's presence and then its value, through a
-// function the file defines for it, since C compares no struct.
+// fields each, a list's length and elements, and an option's presence and
+// then its value, through a function the file defines for it, since C
+// compares no struct.
 func (c *Context) equal(t *ir.Type, a, b string) string {
 	if textual(t) {
 		return "sngl_string_eq(" + a + ", " + b + ")"
@@ -391,29 +395,49 @@ func (c *Context) equal(t *ir.Type, a, b string) string {
 			break
 		}
 		sd := t.Decl.(*ir.StructDef)
-		name := c.typeName(t)
-		fn := name + "__eq"
-		var parts []string
-		for _, f := range sd.Fields {
-			parts = append(parts, c.equal(f.Type, "a."+Local(f.Name), "b."+Local(f.Name)))
-		}
-		if len(parts) == 0 {
-			parts = []string{"true"}
-		}
-		c.file.helper(fn, "static bool "+fn+"("+name+" a, "+name+" b) {\n\treturn "+strings.Join(parts, " && ")+";\n}\n")
-		return fn + "(" + a + ", " + b + ")"
+		return c.eqHelper(t, a, b, func() string {
+			var parts []string
+			for _, f := range sd.Fields {
+				parts = append(parts, c.equal(f.Type, "a."+Local(f.Name), "b."+Local(f.Name)))
+			}
+			if len(parts) == 0 {
+				parts = []string{"true"}
+			}
+			return "\treturn " + strings.Join(parts, " && ") + ";\n"
+		})
+	case ir.TypeList:
+		return c.eqHelper(t, a, b, func() string {
+			return "\tif (a.len != b.len) {\n\t\treturn false;\n\t}\n\tfor (int64_t i = 0; i < a.len; i++) {\n\t\tif (!" +
+				c.equal(t.Elems[0], "a.data[i]", "b.data[i]") + ") {\n\t\t\treturn false;\n\t\t}\n\t}\n\treturn true;\n"
+		})
 	case ir.TypeOption:
 		// Held by its pointer, an option is NULL or the value's; otherwise
 		// it is a struct of whether it holds one and the one it holds.
 		if c.ptrOption(t) {
 			break
 		}
-		name := c.typeName(t)
-		fn := name + "__eq"
-		c.file.helper(fn, "static bool "+fn+"("+name+" a, "+name+" b) {\n\treturn a.ok == b.ok && (!a.ok || "+c.equal(t.Elems[0], "a.value", "b.value")+");\n}\n")
-		return fn + "(" + a + ", " + b + ")"
+		return c.eqHelper(t, a, b, func() string {
+			return "\treturn a.ok == b.ok && (!a.ok || " + c.equal(t.Elems[0], "a.value", "b.value") + ");\n"
+		})
 	}
 	return "(" + a + " == " + b + ")"
+}
+
+// eqHelper is a call of the function the file defines to compare two values
+// of t, whose body is written once. It is declared ahead, since a recursive
+// type's -- a struct holding a list of itself -- reaches it again.
+func (c *Context) eqHelper(t *ir.Type, a, b string, body func() string) string {
+	name := c.typeName(t)
+	fn := name + "__eq"
+	call := fn + "(" + a + ", " + b + ")"
+	if c.file.helperNames[fn] {
+		return call
+	}
+	sig := "static bool " + fn + "(" + name + " a, " + name + " b)"
+	c.file.helper(fn, "")
+	c.file.protos = append(c.file.protos, sig+";")
+	c.file.setHelper(fn, sig+" {\n"+body()+"}\n")
+	return call
 }
 
 func (c *Context) Unary(n *ir.Unary, operand string) string {
@@ -478,7 +502,7 @@ func (c *Context) isPointer(t *ir.Type) bool {
 // StructLit is a compound literal naming each field it sets; one it leaves
 // out is C's zero, which is SNGL's for every type C writes.
 func (c *Context) StructLit(n *ir.StructLit, fields []string) string {
-	// A value a platform holds by pointer, a gtk4rt picture: its zero is
+	// A value a platform holds by pointer, a gtk4 picture: its zero is
 	// none.
 	if len(n.Fields) == 0 && c.isPointer(n.Type) && !isBox(n.Type) {
 		return "NULL"
@@ -507,7 +531,15 @@ func (c *Context) StructLit(n *ir.StructLit, fields []string) string {
 				kept[i] = c.keep(sd.Fields[j].Type, c.nullAs(sd.Fields[j].Type, f.Value, kept[i]))
 			}
 		}
-		return "((" + name + " *)" + c.heapCopy(name, c.structLit(n, kept)) + ")"
+		lit := "&(" + name + "[]){" + c.structLit(n, kept) + "}, sizeof(" + name + ")"
+		if sd.Counted {
+			// Shared by its holders, the last of which gives it back with
+			// what it holds.
+			release, rekeep, visit := c.boxOps(sd)
+			return "((" + name + " *)sngl_counted_new(" + lit + ", " + release + ", " + rekeep + ", " + visit + "))"
+		}
+		// The box is kept itself, so the record it is can give it back.
+		return "((" + name + " *)sngl_keep_copy(" + lit + "))"
 	}
 	return c.structLit(n, fields)
 }
@@ -515,6 +547,9 @@ func (c *Context) StructLit(n *ir.StructLit, fields []string) string {
 func (c *Context) structLit(n *ir.StructLit, fields []string) string {
 	sd := n.Type.Decl.(*ir.StructDef)
 	name := Decl(&sd.DeclInfo)
+	// A literal may be the only place its type is named: an anonymous
+	// struct handed straight to a parameter.
+	c.defineStruct(sd)
 	var parts []string
 	for i, f := range n.Fields {
 		if f.Spread || f.Name == "" {
@@ -537,6 +572,48 @@ func (c *Context) structLit(n *ir.StructLit, fields []string) string {
 // Box defines sd, a box lower.NoRef made, as the struct it is.
 func (c *Context) Box(sd *ir.StructDef) {
 	c.defineStruct(sd)
+}
+
+// boxOps are the functions giving back what a counted box of sd holds,
+// which its last holder letting go runs; keeping it again, which a holder
+// taking it again the same turn runs; and visiting the counted boxes it
+// holds, which the collector of cycles runs.
+func (c *Context) boxOps(sd *ir.StructDef) (release, rekeep, visit string) {
+	name := Decl(&sd.DeclInfo)
+	release, rekeep, visit = name+"__release", name+"__rekeep", "NULL"
+	if slices.ContainsFunc(sd.Fields, func(f *ir.StructField) bool { return visits(f.Type) }) {
+		// One holding no box closes no cycle, and has no visit.
+		visit = name + "__visit"
+	}
+	if c.file.helperNames[release] {
+		return release, rekeep, visit
+	}
+	c.file.helper(release, "")
+	c.file.helper(rekeep, "")
+	c.file.protos = append(c.file.protos, "static void "+release+"(void *p);", "static void "+rekeep+"(void *p);")
+	var rel, keep, vis strings.Builder
+	fmt.Fprintf(&rel, "static void %s(void *p) {\n\t%s *b = p;\n", release, name)
+	fmt.Fprintf(&keep, "static void %s(void *p) {\n\t%s *b = p;\n", rekeep, name)
+	fmt.Fprintf(&vis, "static void %s(void *p, sngl_visit fn) {\n\t%s *b = p;\n", visit, name)
+	for _, f := range sd.Fields {
+		if d := c.drop(f.Type, "b->"+Local(f.Name)); d != "" {
+			rel.WriteString("\t" + d + "\n")
+			fmt.Fprintf(&keep, "\tb->%s = %s;\n", Local(f.Name), c.keep(f.Type, "b->"+Local(f.Name)))
+		}
+		if v := c.visit(f.Type, "b->"+Local(f.Name), "fn"); v != "" {
+			vis.WriteString("\t" + v + "\n")
+		}
+	}
+	for _, b := range []*strings.Builder{&rel, &keep, &vis} {
+		b.WriteString("\t(void)b;\n}\n")
+	}
+	c.file.setHelper(release, rel.String())
+	c.file.setHelper(rekeep, keep.String())
+	if visit != "NULL" {
+		c.file.helper(visit, vis.String())
+		c.file.protos = append(c.file.protos, "static void "+visit+"(void *p, sngl_visit fn);")
+	}
+	return release, rekeep, visit
 }
 
 // Spread is the list a spread reads, which the list literal it is in joins
@@ -578,6 +655,12 @@ func (c *Context) Call(n *ir.Call) string {
 	if out, ok := c.listIntrinsic(n); ok {
 		return out
 	}
+	if out, ok := c.codecIntrinsic(n); ok {
+		return out
+	}
+	if out, ok := c.i18nIntrinsic(n); ok {
+		return out
+	}
 	if out, ok := c.seqIntrinsic(n); ok {
 		return out
 	}
@@ -590,16 +673,25 @@ func (c *Context) Call(n *ir.Call) string {
 	if out, ok := c.enumIntrinsic(n); ok {
 		return out
 	}
+	if out, ok := c.optionIntrinsic(n); ok {
+		return out
+	}
 	switch n.Func.Intrinsic {
 	case lower.AsyncStartIntrinsic, lower.AsyncDoIntrinsic:
 		// C has no thread of its own to start work on: the work runs on the
-		// loop's, once the turn that started it is done, and its `do` the
-		// same way, through what the platform's runtime defines sngl_post as.
+		// loop's, once the turn that started it is done, on a stack of its
+		// own (sngl_work_start), and its `do` through what the platform's
+		// runtime defines sngl_post as.
 		if len(n.Args) != 1 {
 			return c.fail("%s of %d arguments", n.Func.Intrinsic, len(n.Args))
 		}
 		fn, ctx := c.Callback(ir.FuncOf(nil, ir.TypVoid).Sig, n.Args[0].Value)
-		return "sngl_post((void (*)(void *))" + fn + ", " + ctx + ", sngl_release)"
+		post := "sngl_post"
+		if n.Func.Intrinsic == lower.AsyncStartIntrinsic {
+			post = "sngl_work_start"
+			c.file.works = true
+		}
+		return post + "((void (*)(void *))" + fn + ", " + ctx + ", sngl_release)"
 	case "async.begin":
 		return "sngl_async_begin()"
 	case "async.end", "async.ended":
@@ -621,6 +713,10 @@ func (c *Context) Call(n *ir.Call) string {
 	args := make([]string, len(n.Args))
 	for i, a := range n.Args {
 		args[i] = c.EvalExpr(a.Value)
+		// A C function's null is its NULL, a program's the zero of the type.
+		if p := paramFor(n.Func, a, i); p != nil && n.Func.Foreign.Path == "" {
+			args[i] = c.nullAs(p.Type, a.Value, args[i])
+		}
 	}
 	if n.Func.Foreign.Path == ir.CPath && !n.Func.Foreign.Marked {
 		return c.CCall(n, args)
@@ -726,12 +822,6 @@ func (c *Context) Conversion(n *ir.Conversion) string {
 			if !multiBase(from) {
 				return fromDouble(operand)
 			}
-		case ir.TypeString:
-			parse := "sngl_int_of"
-			if to.Kind == ir.TypeFloat {
-				parse = "sngl_float_of"
-			}
-			return "(" + c.typeName(to) + ")(" + parse + "(" + operand + "))"
 		}
 	case ir.TypeBool:
 		if from.Kind == ir.TypeBool {
@@ -746,10 +836,25 @@ func (c *Context) Conversion(n *ir.Conversion) string {
 func (c *Context) AssignText(n *ir.Assign, target, value string) string {
 	t := n.Target.ExprType()
 	op := n.Op
+	// A value read only so it is used, as passAsyncOffload reads a binding
+	// whose call it moved.
+	if id, ok := n.Target.(*ir.Ident); ok && id.Name == "_" && op == ast.AssignSet {
+		return "(void)(" + value + ");"
+	}
 	if op == ast.AssignSet {
 		value = c.nullAs(t, n.Value, value)
 		if c.holder(n.Target) && owns(t) {
+			// A holder's keep is a copy already where it shares nothing,
+			// and one sharing a buffer copies it before writing it in place
+			// (unshare), so the value's own copy would be made to be thrown
+			// away.
+			if call, ok := n.Value.(*ir.Call); ok && call.Func != nil && call.Func.Intrinsic == ir.ValueCopyIntrinsic && len(call.Args) == 1 {
+				value = c.nullAs(t, call.Args[0].Value, c.EvalExpr(call.Args[0].Value))
+			}
 			return c.store(t, target, value)
+		}
+		if c.throughRef(n.Target) && owns(t) {
+			return c.turnCopy(t, target, value)
 		}
 		return target + " = " + value + ";"
 	}
@@ -768,6 +873,23 @@ func (c *Context) AssignText(n *ir.Assign, target, value string) string {
 	return target + " " + op.String() + " " + value + ";"
 }
 
+// throughRef reports whether target is a local a closure writes, which it
+// holds the address of.
+func (c *Context) throughRef(target ir.Expr) bool {
+	id, ok := target.(*ir.Ident)
+	return ok && c.refs[id.Name]
+}
+
+// turnCopy is target, a local a closure writes, written with value copied
+// to the heap and dropped at once, so the copy lasts until the turn ends:
+// the closure may run as a C callback, whose call gives back the arena it
+// used as it returns (sngl_call_leave), and the local is read after.
+func (c *Context) turnCopy(t *ir.Type, target, value string) string {
+	kept := fmt.Sprintf("__turn%d", c.file.next())
+	tn := c.typeName(t)
+	return "{\n\t" + tn + " " + kept + " = " + c.keep(t, value) + ";\n\t" + c.drop(t, kept) + "\n\t" + target + " = " + kept + ";\n}"
+}
+
 func (c *Context) ToggleText(_ *ir.Toggle, target string) string {
 	return target + " = !" + target + ";"
 }
@@ -784,6 +906,11 @@ func (c *Context) CallStmtLines(n *ir.CallStmt) []string {
 		lines = append(lines, caught(at)...)
 		lines = append(lines, irwalk.IndentLines("\t\t", c.handle(h, at+".message", at+".kind"))...)
 		return append(lines, "\t}", "}")
+	}
+	// A C function's answer a statement drops: converted back to SNGL's
+	// value, `(f(...) != 0)` for a bool, it is a value C warns is unused.
+	if fn := call.Func; fn != nil && fn.Foreign.Path == ir.CPath && !fn.IsCCast() && fn.Return != nil && fn.Return.Kind != ir.TypeVoid {
+		return []string{"(void)" + c.EvalExpr(call) + ";"}
 	}
 	return []string{c.EvalExpr(call) + ";"}
 }
@@ -889,6 +1016,20 @@ func (c *Context) ReturnText(n *ir.Return, value string) string {
 // nullAs is v, the rendering of e, where a value of t is wanted: a null
 // literal is t's zero, which is a struct on C for an option, a list, a map
 // and a function.
+// paramFor is the parameter of fn the call's argument a, the i'th, is
+// handed to, or nil.
+func paramFor(fn *ir.Func, a ir.CallArg, i int) *ir.Param {
+	for _, p := range fn.Params {
+		if a.Name != "" && p.Name == a.Name {
+			return p
+		}
+	}
+	if a.Name == "" && i < len(fn.Params) {
+		return fn.Params[i]
+	}
+	return nil
+}
+
 func (c *Context) nullAs(t *ir.Type, e ir.Expr, v string) string {
 	if t != nil && ir.IsNullLiteral(e) {
 		if c.ptrOption(t) {
@@ -1095,6 +1236,11 @@ func (c *Context) CConvert(x *ir.CConvert) string {
 		return "(" + x.To.String() + ")sngl_utf16(" + operand + ")"
 	case ir.CConvertStruct:
 		return c.cStruct(x.Type) + "(" + operand + ")"
+	case ir.CConvertHeld:
+		// Kept as it crosses, deep, as a holder keeps what it stores: C
+		// holds it past the turn, until it calls the release CCall hands
+		// it (heldRelease).
+		return c.heapCopy(c.typeName(x.Type), c.keep(x.Type, operand))
 	}
 	return c.fail("crossing to %s", x.To)
 }
@@ -1175,9 +1321,19 @@ func (c *Context) CCall(n *ir.Call, args []string) string {
 			free = heap
 		}
 	}
+	if held := slices.IndexFunc(fn.Params, func(p *ir.Param) bool { return p.CAlias.IsCHeld() }); held >= 0 && rel >= 0 && off >= 0 {
+		if fn.Params[rel].CFuncType == nil {
+			return c.fail("calling %s, whose release names no C type (#[c.type])", fn.Foreign.Name)
+		}
+		args = slices.Clone(args)
+		args[off+rel] = c.fnPointer(fn, rel, c.heldRelease(fn.Params[held].Type))
+	}
 	call := fn.Foreign.Name + "(" + strings.Join(args, ", ") + ")"
 	if free != "" {
 		return c.fail("a callback %s holds for the call alone", fn.Foreign.Name)
+	}
+	if fn.ReturnCAlias.IsCHeld() && fn.Return != nil && fn.Return.Kind == ir.TypeOption {
+		return c.heldRead(fn.Return) + "(" + call + ")"
 	}
 	if fn.Return != nil {
 		switch fn.Return.Kind {
@@ -1195,6 +1351,35 @@ func (c *Context) CCall(n *ir.Call, args []string) string {
 		}
 	}
 	return call
+}
+
+// heldRelease is the function C calls with the pointer a held value of t
+// crossed as (ir.CConvertHeld), once it lets the value go: it drops what the
+// copy kept, which the turn gives back once it ends, and frees the copy.
+func (c *Context) heldRelease(t *ir.Type) string {
+	name := "sngl_held_release_" + typeToken(t)
+	tn := c.typeName(t)
+	body := "\tfree(p);\n"
+	if drop := c.drop(t, "(*("+tn+" *)p)"); drop != "" {
+		body = "\t" + drop + "\n" + body
+	}
+	c.file.helper(name, "static void "+name+"(void *p) {\n"+body+"}\n")
+	return name
+}
+
+// heldRead is the function reading back what a C function answering opt,
+// an `option[c.held[T]]`, answers: the T the pointer is to, which C holds
+// and the turn reads, or null for NULL.
+func (c *Context) heldRead(opt *ir.Type) string {
+	t := opt.Elems[0]
+	name := "sngl_held_" + typeToken(t)
+	tn, on := c.typeName(t), c.typeName(opt)
+	body := "\t" + on + " o = {0};\n\tif (p != NULL) {\n\t\to.ok = true;\n\t\to.value = *(" + tn + " *)p;\n\t}\n\treturn o;\n"
+	if c.ptrOption(opt) {
+		body = "\treturn p != NULL ? *(" + tn + " *)p : NULL;\n"
+	}
+	c.file.helper(name, "static "+on+" "+name+"(void *p) {\n"+body+"}\n")
+	return name
 }
 
 // fnPointer is f, a function the file defines, cast to the C type parameter

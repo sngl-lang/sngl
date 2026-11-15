@@ -425,7 +425,7 @@ func TestRequireImportAs_Idempotent(t *testing.T) {
 
 func TestIRTypeToGo_NativeGoNamed(t *testing.T) {
 	// Bare: the name is already pointer-like or an interface, so no "*".
-	for _, name := range []string{"unsafe.Pointer", "fyne.CanvasObject", "gtk4rt.Handle"} {
+	for _, name := range []string{"unsafe.Pointer", "fyne.CanvasObject", "cbind.Handle"} {
 		if got := IRTypeToGo(ir.NativeGoNamed(name)); got != name {
 			t.Errorf("IRTypeToGo(NativeGoNamed %q) = %q; want %q", name, got, name)
 		}
@@ -435,7 +435,7 @@ func TestIRTypeToGo_NativeGoNamed(t *testing.T) {
 // A concrete host type reaches the Go printer as a native type, spelled as
 // itself in a result clause.
 func TestGoReturnType_Native(t *testing.T) {
-	if got := goReturnType(ir.NativeGoNamed("fyne.CanvasObject")); got != " fyne.CanvasObject" {
+	if got := goReturnType(ir.NativeGoNamed("fyne.CanvasObject"), site{}); got != " fyne.CanvasObject" {
 		t.Errorf("goReturnType(native) = %q; want %q", got, " fyne.CanvasObject")
 	}
 }

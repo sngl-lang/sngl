@@ -66,7 +66,7 @@ sha256:f9401fcdc7efe5d4f4e8df5bb3068e2c
   ]
 }
 -- testrun/fyne/go/app.sngl/fitting/1 --
-sha256:5a9d617a1139f56d10364b8dd0a3e88f
+sha256:e306ecb25be16094ebbd2d39cc5a34cf
 {
   "results": [
     {
@@ -76,7 +76,7 @@ sha256:5a9d617a1139f56d10364b8dd0a3e88f
   ]
 }
 -- testrun/gtk4/go/app.sngl/fitting/1 --
-sha256:fcc87003ac10ef09166db414cfdf9ce4
+sha256:36fde8084c22fc4a5cb5a747ca532c20
 {
   "results": [
     {
@@ -86,7 +86,7 @@ sha256:fcc87003ac10ef09166db414cfdf9ce4
   ]
 }
 -- testrun/html/none/app.sngl/fitting/1 --
-sha256:c2c93659b0b95067fd069260cf649897
+sha256:31879099b80d18fc475b5ca634183d2d
 {
   "results": [
     {

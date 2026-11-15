@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"maps"
 	"slices"
+	"strings"
 
 	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/ir"
@@ -46,12 +47,34 @@ func lowerPlacement(pkg *ir.Package, feats Features, opts Options) error {
 	if handle == nil {
 		return fmt.Errorf("a platform asking for placement declares the type its nodes are held as: #[gen.protocol(handle)]")
 	}
-	p := &placement{plat: plat, records: collectRecords(pkg), pkg: pkg}
+	// A generic component renders into whatever family its caller's slot
+	// hosts, and one whose call site binds nothing of it -- a timer, which
+	// takes no children, built at run time in a loop -- holds its root as
+	// the parameter, which no language writes. Every node is the handle
+	// here, so the parameter is.
+	for _, c := range pkg.Components {
+		if fp := c.FamilyParam; fp != nil && fp.Kind == ir.TypeTypeParam {
+			bound := map[string]*ir.Type{fp.ParamName: handle.Return}
+			ir.RewriteTypes(c, func(t *ir.Type) *ir.Type { return t.Substitute(bound) })
+		}
+	}
+	p := &placement{plat: plat, records: collectRecords(pkg), pkg: pkg, language: feats.language, platform: opts.Platform}
 	// Read off the node operations, which the rewrite below makes calls.
 	if root := pkg.RootDecl(); root != nil {
 		p.rootTops, p.rootType = bodyTops(root)
 	}
 	ir.RewriteBlocks(pkg, p.block)
+	// A catch's handler is walked where it is owned, but the one posted back
+	// from a goroutine (errorCatch's postedHandler) is a function of its own
+	// that only the catch holds: its writes of a node were left unplaced.
+	seen := map[*ir.Func]bool{}
+	_ = ir.Walk(pkg, func(n ir.Node) error {
+		if f, ok := n.(*ir.If); ok && f.Catch != nil && f.Catch.Func != nil && !seen[f.Catch.Func] {
+			seen[f.Catch.Func] = true
+			ir.RewriteBlocks(f.Catch.Func, p.block)
+		}
+		return nil
+	})
 	if p.err != nil {
 		return p.err
 	}
@@ -65,8 +88,9 @@ func lowerPlacement(pkg *ir.Package, feats Features, opts Options) error {
 	}
 	liftRoot(pkg)
 	p.clearCopies(pkg)
-	hoistNodes(pkg)
+	p.hoistNodes(pkg)
 	p.hoistShared(pkg)
+	renameShadowedLoopVars(pkg)
 	// A build emitting no tests leaves them as they were checked, as every
 	// pass reaching into a test does: a snapshot's program reads no test.
 	if opts.Tests {
@@ -75,6 +99,7 @@ func lowerPlacement(pkg *ir.Package, feats Features, opts Options) error {
 	if p.err != nil {
 		return p.err
 	}
+	repointPromoted(pkg, promotedFuncs(pkg))
 	// The application is the platform's attach, and no value: nothing holds
 	// it once each attach is a call.
 	app := ir.Published().ApplicationType()
@@ -85,6 +110,18 @@ func lowerPlacement(pkg *ir.Package, feats Features, opts Options) error {
 		}
 	}
 	pkg.Vars = kept
+	// The application handed on as a value -- a render slot at the package's
+	// root, rendering a window under an `if` -- is no node: it is null, which
+	// a box's append and remove take as the application, attaching and
+	// detaching what they are handed (gtk4's SNGL_APP).
+	if err := ir.RewriteExprs(pkg, func(e ir.Expr) (ir.Expr, error) {
+		if ir.IsAppParent(e) {
+			return &ir.Literal{Type: ir.TypNull, Value: "null"}, nil
+		}
+		return e, nil
+	}); err != nil {
+		return err
+	}
 	// A conversion to a node was the protocol's own view of a node as one;
 	// every node is the handle now.
 	if err := ir.RewriteExprs(pkg, func(e ir.Expr) (ir.Expr, error) {
@@ -113,17 +150,47 @@ func lowerPlacement(pkg *ir.Package, feats Features, opts Options) error {
 // handler, a render slot and an effect each read one, and a language writes
 // the package body as a function of its own, whose locals they would not
 // reach. A node is an element ref, addressed by its name, which the
-// inliners left unique, so each ref of the name is the var's.
-func hoistNodes(pkg *ir.Package) {
+// inliners left unique, so each ref of the name is the var's. So is a
+// component the body builds at run time, which a handler updates: a test's
+// splice of a recursive component makes the copy past its depth there.
+func (p *placement) hoistNodes(pkg *ir.Package) {
 	hoisted := map[string]*ir.Var{}
+	// locals is the var each hoisted local's own symbol now is: an
+	// instance's, which a handler updating it reads by that symbol.
+	locals := map[*ir.Var]*ir.Var{}
+	// Not a record's functions, whose nodes are its own, of whatever name:
+	// a recursive component's copy past a test's depth is the package's
+	// `next`, and each record's render makes a `next` of its own. A name a
+	// record's local has too is the var's under a name of its own, which a
+	// language reading a node by its name tells from the record's.
+	inRecord := map[*ir.Func]bool{}
+	recordLocals := map[string]bool{}
+	for _, r := range p.records {
+		for _, fn := range r.funcs() {
+			inRecord[fn] = true
+			_ = ir.Walk(fn.Block, func(n ir.Node) error {
+				if lv, ok := n.(*ir.LocalVar); ok {
+					recordLocals[lv.Name] = true
+				}
+				return nil
+			})
+		}
+	}
 	bodyLocals(pkg.Body, func(stmts []ir.Stmt, i int, lv *ir.LocalVar) {
-		if !isPlacedNode(lv.Type) {
+		if !isPlacedNode(lv.Type) && p.recordOf(lv.Type) == nil {
 			return
 		}
-		v := &ir.Var{Name: lv.Name, Type: lv.Type, Synthesized: true}
+		name := lv.Name
+		if recordLocals[name] {
+			name += "__body"
+		}
+		v := &ir.Var{Name: name, Type: lv.Type, Synthesized: true}
 		hoisted[lv.Name] = v
+		if lv.Sym != nil {
+			locals[lv.Sym] = v
+		}
 		pkg.Vars = append(pkg.Vars, v)
-		stmts[i] = &ir.Assign{Target: &ir.Ident{Name: lv.Name, Type: lv.Type, Sym: v, IsElementRef: true, Synthesized: true}, Op: ast.AssignSet, Value: lv.Init}
+		stmts[i] = &ir.Assign{Target: &ir.Ident{Name: name, Type: lv.Type, Sym: v, IsElementRef: true, Synthesized: true}, Op: ast.AssignSet, Value: lv.Init}
 	})
 	if len(hoisted) == 0 {
 		return
@@ -141,20 +208,85 @@ func hoistNodes(pkg *ir.Package) {
 		}
 		switch sym := id.Sym.(type) {
 		case nil:
-			id.Sym = v
+			id.Sym, id.Name = v, v.Name
 		case *ir.Var:
-			if sym != nil && sym.NodeHandle {
-				id.Sym = v
+			if sym != nil && (sym.NodeHandle || locals[sym] == v) {
+				id.Sym, id.Name = v, v.Name
 			}
 		}
 		return n, nil
 	}
-	_ = ir.Rewrite(pkg, bind)
+	_ = ir.Rewrite(pkg.Body, bind)
+	for _, fn := range pkg.Funcs {
+		if !inRecord[fn] {
+			_ = ir.Rewrite(fn, bind)
+		}
+	}
 	// A closure's function is a reference the walk does not follow, and a
 	// lambda lifted out of a component the inliner spliced away is in no
 	// list of the package's.
 	for _, fn := range closureFuncs(pkg) {
-		_ = ir.Rewrite(fn, bind)
+		if !inRecord[fn] {
+			_ = ir.Rewrite(fn, bind)
+		}
+	}
+}
+
+// renameShadowedLoopVars renames a loop's variable that a node its body makes
+// shares a name with: `for var cell = row { ui.text #cell(value=cell) }`,
+// whose node is a local of the name, which a language declares in the loop's
+// scope, so the read of the variable after it read the node.
+func renameShadowedLoopVars(pkg *ir.Package) {
+	renameIn := func(root any) {
+		_ = ir.Walk(root, func(n ir.Node) error {
+			loop, ok := n.(*ir.For)
+			if !ok {
+				return nil
+			}
+			nodes := map[string]bool{}
+			_ = ir.Walk(loop.Body, func(m ir.Node) error {
+				if lv, ok := m.(*ir.LocalVar); ok && isPlacedNode(lv.Type) {
+					nodes[lv.Name] = true
+				}
+				return nil
+			})
+			for _, sym := range []*ir.LoopVar{loop.KeySym, loop.ValueSym} {
+				if sym == nil || !nodes[sym.Name] {
+					continue
+				}
+				old := sym.Name
+				sym.Name = old + "__it"
+				if loop.Key == old {
+					loop.Key = sym.Name
+				}
+				if loop.Value == old {
+					loop.Value = sym.Name
+				}
+				_ = ir.Rewrite(loop.Body, func(m ir.Node) (ir.Node, error) {
+					if id, ok := m.(*ir.Ident); ok && id.Sym == ir.Symbol(sym) {
+						cp := *id
+						cp.Name = sym.Name
+						return &cp, nil
+					}
+					return m, nil
+				})
+				for _, fn := range closureFuncs(pkg) {
+					_ = ir.Rewrite(fn, func(m ir.Node) (ir.Node, error) {
+						if id, ok := m.(*ir.Ident); ok && id.Sym == ir.Symbol(sym) {
+							cp := *id
+							cp.Name = sym.Name
+							return &cp, nil
+						}
+						return m, nil
+					})
+				}
+			}
+			return nil
+		})
+	}
+	renameIn(pkg)
+	for _, fn := range closureFuncs(pkg) {
+		renameIn(fn)
 	}
 }
 
@@ -164,11 +296,23 @@ func hoistNodes(pkg *ir.Package) {
 // program's. A node made under one was that block's local, so a handler
 // writing `#single` there, as a package's or a record's, named nothing the C
 // it was written in declared (cmd/sngl/testdata/render_raise_reaches_its_boundary_runs.txt).
+//
+// So is an `if`'s branch, or a match's arm, which the body runs once: a
+// reactive one is a render slot by now. A test's splice of a recursive
+// component makes the copy past its depth under the `if` the component
+// wrote (cmd/sngl/testdata/test_reach_review2_runs.txt, twoway.sngl).
 func bodyLocals(stmts []ir.Stmt, f func(stmts []ir.Stmt, i int, lv *ir.LocalVar)) {
 	for i, s := range stmts {
 		switch x := s.(type) {
 		case *ir.ErrorBoundary:
 			bodyLocals(x.Children, f)
+		case *ir.If:
+			bodyLocals(x.Body, f)
+			bodyLocals(x.Else, f)
+		case *ir.Match:
+			for _, arm := range x.Arms {
+				bodyLocals(arm.Body, f)
+			}
 		case *ir.LocalVar:
 			f(stmts, i, x)
 		}
@@ -202,39 +346,47 @@ func (p *placement) hoistShared(pkg *ir.Package) {
 			funcs = append(funcs, fn)
 		}
 	}
-	// The local each name is, and the function making it.
+	// The local each name is, the function making it, nil for the package
+	// body, and the statements it is made in.
 	type local struct {
-		lv *ir.LocalVar
-		fn *ir.Func
+		lv    *ir.LocalVar
+		fn    *ir.Func
+		stmts *[]ir.Stmt
 	}
 	made := map[string]local{}
 	for _, fn := range funcs {
+		// A library helper's locals are its own, whatever they are called:
+		// gtk4's _newText makes its label as `t`, which a program's `#t`
+		// read through the instance found instead of its own node.
+		if fn.PkgPath() != "" {
+			continue
+		}
 		_ = ir.Walk(fn.Block, func(n ir.Node) error {
 			if lv, ok := n.(*ir.LocalVar); ok && isPlacedNode(lv.Type) && made[lv.Name].lv == nil && packageVar(pkg, lv.Name) == nil {
-				made[lv.Name] = local{lv, fn}
+				made[lv.Name] = local{lv, fn, &fn.Block}
 			}
 			return nil
 		})
 	}
-	// refers reports whether id is a ref of the local l: its symbol, none,
-	// as a ref passDeclarative made names a node, or the `#id` the program
-	// wrote, whose binding is a NodeHandle var.
-	refers := func(id *ir.Ident, l local) bool {
-		if l.lv == nil || id.Name != l.lv.Name {
-			return false
+	// The package body's nodes hoistNodes left are a loop's: a `for` the
+	// body runs once, over a list nothing changes -- `ui.tabs`' over its
+	// tabs -- whose copy's spliced select its effects and its handler read.
+	_ = ir.Walk(pkg.Body, func(n ir.Node) error {
+		if lv, ok := n.(*ir.LocalVar); ok && isPlacedNode(lv.Type) && made[lv.Name].lv == nil && packageVar(pkg, lv.Name) == nil {
+			made[lv.Name] = local{lv, nil, &pkg.Body}
 		}
-		switch sym := id.Sym.(type) {
-		case nil:
-			return true
-		case *ir.Var:
-			return sym == l.lv.Sym || sym.NodeHandle
-		}
-		return false
+		return nil
+	})
+	// apart reports whether id, which fn reads, is a ref of a local made
+	// elsewhere.
+	apart := func(fn *ir.Func, id *ir.Ident) bool {
+		l := made[id.Name]
+		return l.lv != nil && l.fn != fn && refersNode(id, l.lv)
 	}
 	shared := map[string]*ir.Var{}
 	for _, fn := range funcs {
 		_ = ir.Walk(fn.Block, func(n ir.Node) error {
-			if id, ok := n.(*ir.Ident); ok && made[id.Name].fn != fn && refers(id, made[id.Name]) {
+			if id, ok := n.(*ir.Ident); ok && apart(fn, id) {
 				shared[id.Name] = nil
 			}
 			return nil
@@ -249,29 +401,14 @@ func (p *placement) hoistShared(pkg *ir.Package) {
 		}
 		p.shared[name] = true
 		pkg.Vars = append(pkg.Vars, v)
-		// The local stays, which the function and what it closes over
-		// read: a loop's copy its own.
-		l.fn.Block = ir.RewriteBlocks(l.fn.Block, func(stmts []ir.Stmt) []ir.Stmt {
-			out := stmts[:0:0]
-			for _, s := range stmts {
-				out = append(out, s)
-				if s == ir.Stmt(l.lv) {
-					local := &ir.Ident{Name: name, Type: l.lv.Type, IsElementRef: true, Synthesized: true}
-					if l.lv.Sym != nil {
-						local.Sym = l.lv.Sym
-					}
-					out = append(out, &ir.Assign{Target: &ir.Ident{Name: name, Type: l.lv.Type, Sym: v, IsElementRef: true, Synthesized: true}, Op: ast.AssignSet, Value: local})
-				}
-			}
-			return out
-		})
+		holdAfter(l.stmts, l.lv, &ir.Ident{Name: name, Type: l.lv.Type, Sym: v, IsElementRef: true, Synthesized: true})
 	}
 	if len(shared) == 0 {
 		return
 	}
 	for _, fn := range funcs {
 		_ = ir.Rewrite(fn.Block, func(n ir.Node) (ir.Node, error) {
-			if id, ok := n.(*ir.Ident); ok && shared[id.Name] != nil && made[id.Name].fn != fn && refers(id, made[id.Name]) {
+			if id, ok := n.(*ir.Ident); ok && shared[id.Name] != nil && apart(fn, id) {
 				cp := *id
 				cp.Sym = shared[id.Name]
 				return &cp, nil
@@ -279,6 +416,53 @@ func (p *placement) hoistShared(pkg *ir.Package) {
 			return n, nil
 		})
 	}
+}
+
+// refersNode reports whether id is a ref of the node local lv: its symbol,
+// none, as a ref passDeclarative made names a node, or the `#id` the program
+// wrote, whose binding is a NodeHandle var.
+func refersNode(id *ir.Ident, lv *ir.LocalVar) bool {
+	if id.Name != lv.Name {
+		return false
+	}
+	switch sym := id.Sym.(type) {
+	case nil:
+		return true
+	case *ir.Var:
+		return sym == lv.Sym || sym.NodeHandle
+	}
+	return false
+}
+
+// holdAfter sets target to the node local lv as stmts make it, where a
+// function apart from stmts reads it: the node made last. The local stays,
+// which stmts and what they close over read: a loop's copy its own. It is
+// given a symbol, so a language reading the name tells it from target: Go
+// wrote the var's `m.extras = m.extras` and the local nothing read.
+func holdAfter(stmts *[]ir.Stmt, lv *ir.LocalVar, target ir.Expr) {
+	if lv.Sym == nil {
+		lv.Sym = &ir.Var{Name: lv.Name, Type: lv.Type, Synthesized: true}
+	}
+	// And each read of it in stmts, which a language naming the local apart
+	// from the var -- C's `pic__r0` -- names alike: the `#id`'s too, which a
+	// closure's state captures (win32's C named `topPick`).
+	_ = ir.Rewrite(*stmts, func(n ir.Node) (ir.Node, error) {
+		if id, ok := n.(*ir.Ident); ok && refersNode(id, lv) {
+			id.Sym = lv.Sym
+		}
+		return n, nil
+	})
+	*stmts = ir.RewriteBlocks(*stmts, func(list []ir.Stmt) []ir.Stmt {
+		out := list[:0:0]
+		for _, s := range list {
+			out = append(out, s)
+			if s == ir.Stmt(lv) {
+				local := &ir.Ident{Name: lv.Name, Type: lv.Type, Sym: lv.Sym, IsElementRef: true, Synthesized: true}
+				out = append(out, &ir.Assign{Target: target, Op: ast.AssignSet, Value: local})
+			}
+		}
+		return out
+	})
 }
 
 // closureFuncs is the function of each closure reachable from root, and of
@@ -303,6 +487,11 @@ func closureFuncs(root any) []*ir.Func {
 
 type placement struct {
 	plat *ir.NodeProtocol
+	// language is the build's (Features.language), which protocolSplice
+	// marshals for.
+	language string
+	// platform is the build's, which a node it cannot make is named for.
+	platform string
 	// fires is where a test fires each event the program handles, by
 	// "<id>.<event>" as the test names it (recordFire).
 	fires map[string]fireAt
@@ -360,7 +549,7 @@ func nodeOp(call *ir.Call) string {
 		return ""
 	}
 	switch op := call.Func.Intrinsic; op {
-	case ir.NodeOpCreateNode, ir.NodeOpAppendChild, ir.NodeOpRemoveChild, ir.NodeOpInsertBefore,
+	case ir.NodeOpCreateNode, ir.NodeOpAppendChild, ir.NodeOpRemoveChild, ir.NodeOpInsertBefore, ir.NodeOpSlotAnchor,
 		ir.NodeOpAttachHandler, ir.NodeOpDetachHandler,
 		ir.NodeOpCreateComponent, ir.NodeOpComponentRoot, ir.NodeOpUpdateComponent, ir.NodeOpDestroyComponent:
 		return op
@@ -397,8 +586,13 @@ func (p *placement) stmt(s ir.Stmt) []ir.Stmt {
 			return out
 		case ir.NodeOpCreateNode:
 			if len(call.Args) != 2 {
+				// A node the platform has nothing to make, named as the
+				// program wrote it, as every platform names one.
 				tag, _ := call.Args[0].Value.(*ir.Literal)
-				p.fail("%s is made by no #[gen.protocol(create)], which a platform asking for placement declares for each node", litValue(tag))
+				comp, _ := n.Type.Decl.(*ir.Component)
+				if p.err == nil {
+					p.err = ir.UnimplementedNode(comp, n.NodeAST, litValue(tag), p.platform)
+				}
 				return nil
 			}
 			cp := *n
@@ -421,6 +615,9 @@ func (p *placement) stmt(s ir.Stmt) []ir.Stmt {
 		}
 		if sel.Field == ir.CopyProp {
 			return []ir.Stmt{p.copyWrite(id, n.Value)}
+		}
+		if inst, ok := strings.CutPrefix(sel.Field, ir.InstanceRootPrefix); ok {
+			return []ir.Stmt{p.copyWriteAs(inst, id, n.Value)}
 		}
 		// spliceSets put the prop's set in as the value written.
 		comp, _ := id.Type.Decl.(*ir.Component)
@@ -458,8 +655,14 @@ func (p *placement) call(s ir.Stmt, call *ir.Call) []ir.Stmt {
 		if op == ir.NodeOpRemoveChild {
 			pop = ir.ProtocolRemove
 		}
-		if fn := p.rootContainerOp(arg(0), pop); fn != nil {
-			put, err := protocolSplice(fn, []ir.Expr{arg(0), arg(1)})
+		fn := p.rootContainerOp(arg(0), pop)
+		// What a slot renders into a container of one child is taken out of
+		// the box it was put in (insertBefore).
+		if comp, _ := arg(0).ExprType().Decl.(*ir.Component); fn == nil && op == ir.NodeOpRemoveChild && comp != nil && comp.Intrinsic != "" && comp.Protocol.Op(ir.ProtocolInsertBefore) == nil {
+			fn = p.contentsOp(ir.ProtocolRemove)
+		}
+		if fn != nil {
+			put, err := protocolSplice(fn, []ir.Expr{arg(0), arg(1)}, p.language)
 			if err != nil {
 				p.fail("%v", err)
 				return nil
@@ -470,13 +673,39 @@ func (p *placement) call(s ir.Stmt, call *ir.Call) []ir.Stmt {
 		return nil
 	case ir.NodeOpInsertBefore:
 		return p.insertBefore(arg(0), arg(1), arg(2))
+	case ir.NodeOpSlotAnchor:
+		// The anchor's var is written with what the platform hands back: the
+		// one it holds while the parent still does, or a new one.
+		target, ok := arg(1).(*ir.Ident)
+		anchor := p.plat.Op(ir.ProtocolAnchor)
+		if !ok || anchor == nil {
+			p.fail("a render slot's anchor kept where the platform declares no #[gen.protocol(anchor)]")
+			return nil
+		}
+		kept, err := protocolSplice(anchor, []ir.Expr{arg(0), ir.CloneExprSharingDecls(target)}, p.language)
+		if err != nil {
+			p.fail("%v", err)
+			return nil
+		}
+		return []ir.Stmt{&ir.Assign{Target: target, Op: ast.AssignSet, Value: kept}}
 	case ir.NodeOpAttachHandler:
 		handler := arg(2)
 		if unwrittenHandler(handler) {
+			// Nothing to connect, the program's `@click {}` included, which
+			// a test can still trigger: it fires the control, which runs
+			// nothing.
+			if event, ok := arg(1).(*ir.Literal); ok && len(call.Args) == 4 {
+				p.recordFire(arg(0), event.Value, handler)
+			}
 			return nil
 		}
 		if len(call.Args) != 4 {
 			event, _ := arg(1).(*ir.Literal)
+			// An event the node does not declare is a spliced component's,
+			// which its own body raises (passDeclarative's connected).
+			if !declaresEvent(arg(0).ExprType(), litValue(event)) {
+				return nil
+			}
 			p.fail("@%s of %s is handled, and it declares no #[gen.protocol(on)] for it", litValue(event), componentName(arg(0).ExprType()))
 			return nil
 		}
@@ -484,8 +713,8 @@ func (p *placement) call(s ir.Stmt, call *ir.Call) []ir.Stmt {
 		// unbound.
 		connect, err := ir.RewriteExpr(ir.CloneExprSharingDecls(arg(3)), func(n ir.Node) (ir.Node, error) {
 			if id, ok := n.(*ir.Ident); ok {
-				if _, ok := id.Sym.(*ir.Param); ok {
-					return ir.CloneExprSharingDecls(handler), ir.SkipDir
+				if param, ok := id.Sym.(*ir.Param); ok {
+					return handedTheNode(ir.CloneExprSharingDecls(handler), param.Type, arg(0)), ir.SkipDir
 				}
 			}
 			return n, nil
@@ -510,6 +739,36 @@ func (p *placement) call(s ir.Stmt, call *ir.Call) []ir.Stmt {
 	}
 }
 
+// declaresEvent reports whether t, a node's type, is a component declaring
+// the event name.
+func declaresEvent(t *ir.Type, name string) bool {
+	if t == nil {
+		return true
+	}
+	comp, ok := t.Decl.(*ir.Component)
+	if !ok {
+		return true
+	}
+	return slices.ContainsFunc(comp.Events, func(e *ir.EventDecl) bool { return e.Name == name })
+}
+
+// handedTheNode is handler as a connect taking want hands it: where want
+// takes nothing and the handler takes the widget it fired on, as a GTK
+// signal's does (`@toggled(b)`), a function taking nothing that calls the
+// handler with node, the widget it is connected to.
+func handedTheNode(handler ir.Expr, want *ir.Type, node ir.Expr) ir.Expr {
+	ht := handler.ExprType()
+	if want == nil || want.Kind != ir.TypeFunc || want.Sig == nil || len(want.Sig.Params) != 0 ||
+		ht == nil || ht.Kind != ir.TypeFunc || ht.Sig == nil || len(ht.Sig.Params) == 0 {
+		return handler
+	}
+	call := &ir.Call{Type: ht.Sig.Return, Callee: handler}
+	for range ht.Sig.Params {
+		call.Args = append(call.Args, ir.CallArg{Value: ir.CloneExprSharingDecls(node)})
+	}
+	return &ir.Lambda{Type: want, Func: &ir.Func{Block: []ir.Stmt{&ir.CallStmt{Call: call}}}}
+}
+
 // through is the protocol call a node operation carried, as a statement:
 // protocolSplice answers a call or a return's value, and an operation's is
 // the call it makes.
@@ -525,7 +784,7 @@ func (p *placement) platformCall(op ir.ProtocolOp, node ir.Expr) []ir.Stmt {
 		p.fail("a node is %sed at the program's root, and the platform declares no #[gen.protocol(%s)]", op, op)
 		return nil
 	}
-	spliced, err := protocolSplice(fn, []ir.Expr{node})
+	spliced, err := protocolSplice(fn, []ir.Expr{node}, p.language)
 	if err != nil {
 		p.fail("%v", err)
 		return nil
@@ -544,18 +803,24 @@ func (p *placement) insertBefore(parent, child, ref ir.Expr) []ir.Stmt {
 	if insert == nil && appendFn == nil {
 		insert, appendFn = p.rootContainerOp(parent, ir.ProtocolInsertBefore), p.rootContainerOp(parent, ir.ProtocolAppend)
 	}
+	// A container holding one child -- a frame, a scroll -- renders a slot
+	// into a box of the contents protocol's, which its ops make the
+	// container's child the first time.
+	if insert == nil && comp != nil && comp.Intrinsic != "" {
+		insert, appendFn = p.contentsOp(ir.ProtocolInsertBefore), p.contentsOp(ir.ProtocolAppend)
+	}
 	if insert == nil || appendFn == nil {
 		p.fail("%s places a child a render slot renders, and declares no #[gen.protocol(insertBefore)] and append to", componentName(parent.ExprType()))
 		return nil
 	}
-	appended, err := protocolSplice(appendFn, []ir.Expr{parent, child})
+	appended, err := protocolSplice(appendFn, []ir.Expr{parent, child}, p.language)
 	if err != nil {
 		p.fail("%v", err)
 		return nil
 	}
 	rt := ref.ExprType()
 	if rt == nil || rt.Kind != ir.TypeOption {
-		inserted, err := protocolSplice(insert, []ir.Expr{parent, child, ref})
+		inserted, err := protocolSplice(insert, []ir.Expr{parent, child, ref}, p.language)
 		if err != nil {
 			p.fail("%v", err)
 			return nil
@@ -563,7 +828,7 @@ func (p *placement) insertBefore(parent, child, ref ir.Expr) []ir.Stmt {
 		return through(inserted)
 	}
 	before := &ir.Conversion{Type: rt.Elems[0], Operand: ir.CloneExprSharingDecls(ref)}
-	inserted, err := protocolSplice(insert, []ir.Expr{ir.CloneExprSharingDecls(parent), ir.CloneExprSharingDecls(child), before})
+	inserted, err := protocolSplice(insert, []ir.Expr{ir.CloneExprSharingDecls(parent), ir.CloneExprSharingDecls(child), before}, p.language)
 	if err != nil {
 		p.fail("%v", err)
 		return nil
@@ -582,6 +847,16 @@ func (p *placement) rootContainerOp(parent ir.Expr, op ir.ProtocolOp) *ir.Func {
 	if comp, _ := parent.ExprType().Decl.(*ir.Component); comp != nil && comp.Intrinsic != "" {
 		return nil
 	}
+	contents := p.plat.Op(ir.ProtocolContents)
+	if contents == nil {
+		return nil
+	}
+	box, _ := contents.Return.Decl.(*ir.Component)
+	return box.Protocol.Op(op)
+}
+
+// contentsOp is op of the container #[gen.protocol(contents)] makes, or nil.
+func (p *placement) contentsOp(op ir.ProtocolOp) *ir.Func {
 	contents := p.plat.Op(ir.ProtocolContents)
 	if contents == nil {
 		return nil

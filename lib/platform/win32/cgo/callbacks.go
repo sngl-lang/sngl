@@ -2,16 +2,18 @@
 
 //go:build windows
 
+// The C sources, as a change to them builds this package again: 65b14598f64ae71d1ed35a39
+
 package cgo
 
 /*
-#cgo LDFLAGS: -mwindows -luser32 -lgdi32 -lcomctl32 -lshell32 -lmsimg32 -lole32 -luuid -lwindowscodecs -lurlmon -lgdiplus
+#cgo LDFLAGS: -mwindows -luser32 -lgdi32 -lcomctl32 -lshell32 -lmsimg32 -lole32 -luuid -lwindowscodecs -lurlmon -lgdiplus -lwinhttp
 #include "sngl_win32.h"
 #include <windows.h>
 #include <stdlib.h>
 #include <stdint.h>
 
-extern void snglCallback_int__void(int, void *);
+extern void snglCallback_bool__void(int, void *);
 extern void snglCallback_sngl_win32_gfx_p__void(sngl_win32_gfx *, void *);
 extern void snglCallback_void__void(void *);
 extern void snglRelease(void *);
@@ -26,34 +28,43 @@ import (
 	"duckfam.us/sngl/pkg/go/cbind"
 )
 
+// snglContextBase is where contexts start: past NULL, and past the page
+// below which Go takes a pointer on its stack for a bad one and throws as it
+// copies the stack (runtime: bad pointer in frame), which a program's
+// thousandth callback reached. Go maps none of its heap this low.
+const snglContextBase = 1 << 16
+
 // snglContext registers fn and is the context C hands back to the callback
-// calling it: the registry's index, one past it so that none is NULL.
+// calling it: the registry's index, offset by snglContextBase.
 func snglContext(fn any) unsafe.Pointer {
-	return C.sngl_context(C.uintptr_t(cbind.Register(fn) + 1))
+	return C.sngl_context(C.uintptr_t(cbind.Register(fn) + snglContextBase))
 }
 
-func snglClosure(ctx unsafe.Pointer) any { return cbind.Lookup(int(uintptr(ctx)) - 1) }
+func snglClosure(ctx unsafe.Pointer) any {
+	return cbind.Lookup(int(uintptr(ctx)) - snglContextBase)
+}
 
 // snglRelease is what C calls with a context once it is done with the
 // callback, where the function takes a #[c.release]: GLib's
 // GClosureNotify, which hands the GClosure after it, and GDestroyNotify.
+// A value C holds is registered as a closure is, and let go the same way.
 //
 //export snglRelease
-func snglRelease(ctx unsafe.Pointer) { cbind.Release(int(uintptr(ctx)) - 1) }
+func snglRelease(ctx unsafe.Pointer) { cbind.Release(int(uintptr(ctx)) - snglContextBase) }
 
 // snglReleasePtr is snglRelease as the function pointer C calls.
 func snglReleasePtr() *[0]byte { return (*[0]byte)(C.snglRelease) }
 
-//export snglCallback_int__void
-func snglCallback_int__void(a0 C.int, ctx unsafe.Pointer) {
+//export snglCallback_bool__void
+func snglCallback_bool__void(a0 C.int, ctx unsafe.Pointer) {
 	fn, ok := snglClosure(ctx).(func(bool))
 	if ok {
 		fn(a0 != 0)
 	}
 }
 
-// snglCallback_int__voidPtr is snglCallback_int__void as the function pointer C calls.
-func snglCallback_int__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_int__void) }
+// snglCallback_bool__voidPtr is snglCallback_bool__void as the function pointer C calls.
+func snglCallback_bool__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_bool__void) }
 
 //export snglCallback_sngl_win32_gfx_p__void
 func snglCallback_sngl_win32_gfx_p__void(a0 *C.sngl_win32_gfx, ctx unsafe.Pointer) {

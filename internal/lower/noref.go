@@ -38,10 +38,15 @@ func lowerNoRef(pkg *ir.Package, _ Features, _ Options) error {
 	rw := &refRewriter{pkg: pkg, reg: reg, handlers: map[*ir.Func]bool{}, done: map[ir.Expr]ir.Expr{}}
 
 	// Step 1: rewrite addressed Var declarations and their initializers.
+	// Once each: two copies of a component can share a var, as a block's
+	// state rendered by two instances does, and boxed twice it was a box of
+	// a box its closures did not take.
+	boxed := map[*ir.Var]bool{}
 	for _, v := range collectAllVars(pkg) {
-		if !pkg.AddressedVars[v] {
+		if !pkg.AddressedVars[v] || boxed[v] {
 			continue
 		}
+		boxed[v] = true
 		elem := v.Type
 		boxDef := reg.boxFor(elem)
 		boxType := &ir.Type{Kind: ir.TypeStruct, Decl: boxDef}
@@ -55,6 +60,29 @@ func lowerNoRef(pkg *ir.Package, _ Features, _ Options) error {
 			},
 		}
 	}
+	// A function's local a closure writes -- one NoLambda lifted, handed
+	// the local's address -- is boxed where it is declared, as a var is:
+	// the closure may outlive the call, and kept only the box's reference
+	// it wrote the box and not the stack. Left unboxed, its declaration and
+	// the closure's state disagreed, which C refused to compile.
+	_ = ir.Walk(pkg, func(n ir.Node) error {
+		lv, ok := n.(*ir.LocalVar)
+		if !ok || lv.Sym == nil || !pkg.AddressedVars[lv.Sym] || boxed[lv.Sym] {
+			return nil
+		}
+		boxed[lv.Sym] = true
+		elem := lv.Type
+		boxDef := reg.boxFor(elem)
+		boxType := &ir.Type{Kind: ir.TypeStruct, Decl: boxDef}
+		lv.Sym.Type = boxType
+		lv.Type = boxType
+		lv.Init = &ir.StructLit{
+			Type:   boxType,
+			Def:    boxDef,
+			Fields: []ir.FieldInit{{Name: "value", Value: orNullLiteral(lv.Init, elem)}},
+		}
+		return nil
+	})
 
 	// Step 1.5: rewrite Var.Type for ALL Vars, not just addressed ones.
 	// Catches non-addressed Vars whose declared type is ref[T] (e.g.,
@@ -255,7 +283,9 @@ func (r *refRewriter) rewriteExpr1(e ir.Expr) ir.Expr {
 			// which yields the boxed elem rather than the box itself.
 			if id, ok := x.Operand.(*ir.Ident); ok {
 				if v, isVar := id.Sym.(*ir.Var); isVar && r.pkg.AddressedVars[v] {
-					return id
+					box := *id
+					box.Type = v.Type
+					return &box
 				}
 			}
 			return r.rewriteExpr(x.Operand)
@@ -272,18 +302,21 @@ func (r *refRewriter) rewriteExpr1(e ir.Expr) ir.Expr {
 		return x
 	case *ir.Ident:
 		if v, ok := x.Sym.(*ir.Var); ok && r.pkg.AddressedVars[v] {
-			// Reads of an addressed Var go through .value. The Ident's Type
-			// has already been swapped to the box type by step 1; the read
-			// result is the original elem type, recoverable from the box's
-			// "value" field.
+			// Reads of an addressed Var go through .value. The Var's Type
+			// was swapped to the box type by step 1, but the Ident still
+			// carries the elem type, which the read result is: the operand
+			// is a copy typed as the box, so a backend asking what the
+			// select reads through sees one.
 			elem := v.Type
 			if v.Type != nil && v.Type.Kind == ir.TypeStruct {
 				if def, ok := v.Type.Decl.(*ir.StructDef); ok && len(def.Fields) > 0 {
 					elem = def.Fields[0].Type
 				}
 			}
+			box := *x
+			box.Type = v.Type
 			return &ir.Select{
-				Operand: x,
+				Operand: &box,
 				Field:   "value",
 				Type:    elem,
 			}
@@ -717,8 +750,9 @@ func (r *boxRegistry) boxFor(elem *ir.Type) *ir.StructDef {
 		return def
 	}
 	def := &ir.StructDef{
-		Name:   "__ref_" + key,
-		RefBox: true,
+		Name:    "__ref_" + key,
+		RefBox:  true,
+		Counted: true,
 		Fields: []*ir.StructField{
 			{Name: "value", Type: elem},
 		},

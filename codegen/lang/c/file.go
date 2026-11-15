@@ -21,6 +21,10 @@ type file struct {
 	helpers     []string
 	helperOrder []string
 	helperNames map[string]bool
+	// building are the keep, drop and visit helpers whose bodies are being
+	// written, and reentered those of them a body called: a recursive
+	// type's, which nest as deep as its value does (ownHelper).
+	building, reentered map[string]bool
 	// protos are every function's prototype, which C wants ahead of a call,
 	// and lifted the definitions of the functions the renderer lifts out of
 	// an expression: a lambda's body.
@@ -32,7 +36,11 @@ type file struct {
 	// localVars are the vars the program's `var` statements declare
 	// (isLocalVar).
 	localVars map[*ir.Var]bool
-	err       error
+	// requests and translates say the code calls sngl:http's client and
+	// sngl:i18n's runtime, and works that it starts work (async.start),
+	// each shipped only for a program that does.
+	requests, translates, works bool
+	err                         error
 }
 
 // typeDef is one type definition: its name, the text that defines it, and

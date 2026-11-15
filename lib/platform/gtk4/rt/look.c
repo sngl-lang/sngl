@@ -1,7 +1,7 @@
 /* What a widget's look is on GTK: sngl:ui's Style as gtk4.sngl translates it
  * (style.sngl), applied by sngl_set_look -- its CSS, size, flex, alignment,
- * spacing and a box's layout. Compiled into every gtk4 program: pkg/go/gtk4rt
- * includes it for Go, and a C program compiles it beside its own. */
+ * spacing and a box's layout. Compiled into every gtk4 program: the Go
+ * wrappers include it, and a C program compiles it beside its own. */
 #include "sngl_gtk.h"
 
 #include <stdlib.h>
@@ -37,7 +37,7 @@ typedef struct {
     int justify;
     gboolean spaced;
     int spacing;
-    // GTK's own layout of a box, kept while gtk4rt's lays the box out.
+    // GTK's own layout of a box, kept while the runtime's lays the box out.
     GtkLayoutManager *box_layout;
     // A box that is no box of the program's: its grow is its children's.
     gboolean contents;
@@ -45,6 +45,10 @@ typedef struct {
     // row, or flowing where it is zero.
     gboolean grid;
     int columns;
+    // The arguments sngl_set_look was last given: a row a list sets again
+    // with what it already has, as every row is each time the list's
+    // value changes, then costs a comparison rather than a relayout.
+    char *given;
 } SnglLook;
 
 static void sngl_unpin(SnglLook *l, int axis);
@@ -56,6 +60,7 @@ static void sngl_look_free(gpointer data) {
     sngl_unpin(l, l->grow_axis);
     if (l->css) g_object_unref(l->css);
     if (l->box_layout) g_object_unref(l->box_layout);
+    g_free(l->given);
     if (l->kids) {
         g_signal_handler_disconnect(l->kids, l->kids_id);
         g_object_unref(l->kids);
@@ -68,9 +73,9 @@ static SnglLook *sngl_look_of(GtkWidget *w) {
 }
 
 // The axis of a box. GtkBox keeps its orientation in its layout manager, so
-// once gtk4rt has given a box a layout of its own, the box answers through
-// one that is not a GtkBoxLayout -- horizontal, with a critical on stderr --
-// and its own, kept aside, is what knows. flex.go asks too.
+// once the runtime has given a box a layout of its own, the box answers
+// through one that is not a GtkBoxLayout -- horizontal, with a critical on
+// stderr -- and its own, kept aside, is what knows.
 GtkOrientation sngl_box_axis(GtkWidget *box) {
     SnglLook *l = sngl_look_of(box);
     if (l && l->box_layout) return gtk_orientable_get_orientation(GTK_ORIENTABLE(l->box_layout));
@@ -138,7 +143,7 @@ static void sngl_restore_expand(GtkWidget *w, SnglLook *l) {
     l->grow_axis = -1;
 }
 
-// --- A box laid out by gtk4rt ---
+// --- A box laid out by the runtime ---
 //
 // A GtkBox packs its children from the start and splits its spare room evenly
 // between the ones that expand. CSS places them as justify-content says and
@@ -460,7 +465,7 @@ static void sngl_look_set_grid(GtkWidget *box, SnglLook *l, int grid, int column
         l->grid = TRUE;
         GtkLayoutManager *own = gtk_widget_get_layout_manager(box);
         if (l->box_layout) {
-            // gtk4rt's flex layout had it, and kept GTK's aside already.
+            // The flex layout had it, and kept GTK's aside already.
         } else if (GTK_IS_BOX_LAYOUT(own)) {
             l->box_layout = g_object_ref(own);
         }
@@ -500,7 +505,7 @@ static void sngl_box_update(GtkWidget *box) {
     }
 }
 
-// A box's spacing, which its look holds while gtk4rt lays the box out.
+// A box's spacing, which its look holds while the runtime lays the box out.
 static void sngl_look_set_spacing(GtkWidget *w, SnglLook *l, int spaced, int spacing) {
     if (!spaced || !GTK_IS_BOX(w)) return;
     l->spaced = TRUE;
@@ -616,7 +621,7 @@ static void sngl_look_place_kids(GtkWidget *box) {
         sngl_look_place(c);
 }
 
-// GtkBox sets its orientation on its layout manager, so a box gtk4rt lays
+// GtkBox sets its orientation on its layout manager, so a box the runtime lays
 // out is turned with GTK's layout back in place, and taken again if it still
 // asks; the children's shares then run along the new axis.
 void sngl_set_orientation(GtkWidget *w, GtkOrientation o) {
@@ -780,9 +785,41 @@ static void sngl_look_size_label(GtkWidget *w, SnglLook *l, int wrap) {
     gtk_widget_queue_resize(w);
 }
 
+// A contents is shown only while a child of it is: one holding nothing a
+// reader sees is no item of the box it sits in, as CSS's display: contents
+// adds none, and takes no gap there. A component whose body asks and shows
+// nothing -- a query per row -- put a gap per row above what came after.
+static void sngl_contents_shown(GtkWidget *box) {
+    SnglLook *l = sngl_look_of(box);
+    if (!l || l->hidden) return;
+    gboolean any = FALSE;
+    for (GtkWidget *c = gtk_widget_get_first_child(box); c && !any; c = gtk_widget_get_next_sibling(c))
+        any = gtk_widget_get_visible(c);
+    if (gtk_widget_get_visible(box) != any) gtk_widget_set_visible(box, any);
+}
+
+static void sngl_contents_child_shown(GObject *c, GParamSpec *ps, gpointer box) {
+    (void)c; (void)ps;
+    sngl_contents_shown(GTK_WIDGET(box));
+}
+
+static void sngl_contents_kids(GListModel *m, guint pos, guint removed, guint added, gpointer box) {
+    (void)removed;
+    for (guint i = pos; i < pos + added; i++) {
+        GObject *c = g_list_model_get_item(m, i);
+        g_signal_connect_object(c, "notify::visible", G_CALLBACK(sngl_contents_child_shown), box, 0);
+        g_object_unref(c);
+    }
+    sngl_contents_shown(GTK_WIDGET(box));
+}
+
 GtkWidget *sngl_contents_new(void) {
     GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
     sngl_look_ensure(box)->contents = 1;
+    GListModel *kids = gtk_widget_observe_children(box);
+    g_signal_connect_object(kids, "items-changed", G_CALLBACK(sngl_contents_kids), box, 0);
+    g_object_set_data_full(G_OBJECT(box), "sngl-contents-kids", kids, g_object_unref);
+    gtk_widget_set_visible(box, FALSE);
     return box;
 }
 
@@ -795,6 +832,14 @@ void sngl_set_look(GtkWidget *w, const char *css, int width, int height, double 
         return;
     }
     l = sngl_look_ensure(w);
+    char *given = g_strdup_printf("%s\x1f%d %d %.17g %d %d %d %d %d %d %d %d %d %d\x1f%s", css, width, height, grow, cross, align, lines, wrap,
+                                  hidden, justify, spaced, spacing, grid, columns, cursor);
+    if (g_strcmp0(l->given, given) == 0) {
+        g_free(given);
+        return;
+    }
+    g_free(l->given);
+    l->given = given;
     sngl_look_set_css(w, l, css);
     if ((width || height) && !l->sized) {
         l->sized = TRUE;

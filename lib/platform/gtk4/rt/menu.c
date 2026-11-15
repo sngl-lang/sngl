@@ -1,5 +1,5 @@
-/* A window's menu and its way back on GTK for a program written in C, as
- * gtk4rt's menu.go is for Go. A menu entry is a hidden box among the
+/* A window's menu and its way back on GTK, for a program in either language.
+ * A menu entry is a hidden box among the
  * window's content, where it takes no room, holding its submenu's entries as
  * its children; the window builds its menu from the entries it holds -- a
  * GMenu behind the header bar's menu button -- whenever one comes, goes or
@@ -74,14 +74,14 @@ void sngl_menu_entry_set_label(GtkWidget *w, const char *label) {
     sngl_entry_changed(w);
 }
 
-void sngl_menu_entry_set_disabled(GtkWidget *w, bool v) {
+void sngl_menu_entry_set_disabled(GtkWidget *w, int v) {
     SnglMenuEntry *e = sngl_entry_of(w);
     if (!e || e->disabled == v) return;
     e->disabled = v;
     sngl_entry_changed(w);
 }
 
-void sngl_menu_entry_set_checked(GtkWidget *w, bool v) {
+void sngl_menu_entry_set_checked(GtkWidget *w, int v) {
     SnglMenuEntry *e = sngl_entry_of(w);
     if (!e || e->checked == v) return;
     e->checked = v;
@@ -267,7 +267,9 @@ void sngl_menu_apply(GtkWidget *box) {
         g_object_unref(sub);
     }
     gtk_widget_insert_action_group(GTK_WIDGET(win), "sngl", G_ACTION_GROUP(group));
-    gtk_menu_button_set_menu_model(GTK_MENU_BUTTON(b->menu_button), G_MENU_MODEL(menu));
+    /* A popover of its own each time: one handed a new model keeps each
+     * submenu's page of the last and adds another of the same name. */
+    gtk_menu_button_set_popover(GTK_MENU_BUTTON(b->menu_button), gtk_popover_menu_new_from_model(G_MENU_MODEL(menu)));
     g_object_unref(group);
     g_object_unref(menu);
 }

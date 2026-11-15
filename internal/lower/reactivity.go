@@ -95,6 +95,10 @@ type reactivityState struct {
 	// they were opened, so its teardown can destroy what it holds. Keyed by
 	// component because a window's registries live as long as the page does.
 	held map[*ir.Component][]*slotInstance
+	// anchors is each render slot's anchor a component keeps, which an
+	// instance's teardown lets go of: the platform hands back one it
+	// holds a reference to, and a destroyed record held it to the end.
+	anchors map[*ir.Component][]*ir.Var
 	// pageHeld is every registry the page scope holds, in the order the
 	// walks opened them: the package body's and those of a component the
 	// build spliced into it, whose vars are the page's.
@@ -111,6 +115,7 @@ type reactivityState struct {
 	wrote       map[*ir.Var]*ir.Func
 	setters     map[setterKey]*ir.Func
 	setterFuncs map[*ir.Func]bool
+	memo        *memoState
 	// err holds the first fatal lowering diagnostic (e.g. an unsupported
 	// nested reactive structure). Recorded rather than panicked so the
 	// build fails with a positioned compile error; the partially-built IR
@@ -140,7 +145,7 @@ func (st *reactivityState) childOp(op ir.ProtocolOp, parent, child ir.Expr) *ir.
 	if op == ir.ProtocolRemove {
 		name = ir.NodeOpRemoveChild
 	}
-	stmt, err := childOp(st.intrinsics[name], op, parent, child)
+	stmt, err := childOp(st.intrinsics[name], op, parent, child, st.caps.language)
 	if err != nil {
 		st.failf(ast.Pos{}, "%v", err)
 	}
@@ -232,6 +237,7 @@ func lowerReactivity(pkg *ir.Package, caps Features, opts Options) error {
 		undriven:     map[string]bool{},
 		intrinsics:   make(map[string]*ir.Func),
 		held:         make(map[*ir.Component][]*slotInstance),
+		anchors:      make(map[*ir.Component][]*ir.Var),
 		root:         rootComponent(pkg, opts),
 		wrote:        map[*ir.Var]*ir.Func{},
 		setters:      map[setterKey]*ir.Func{},
@@ -262,6 +268,7 @@ func lowerReactivity(pkg *ir.Package, caps Features, opts Options) error {
 	st.collectFromStmts(pkg.Body)
 	st.typeSlots()
 	st.planPageRefresh(st.root)
+	st.planMemo()
 	// Pass 2: rewrite + inject. Delegates to existing injectIntoStmts;
 	// future tasks add slot synthesis here.
 
@@ -338,6 +345,7 @@ func lowerReactivity(pkg *ir.Package, caps Features, opts Options) error {
 	// that opened it has been built.
 	st.fillPageRefresh()
 	st.destroyHeld()
+	st.memo.apply()
 	if st.err == nil && st.slotDeclSt != nil {
 		st.err = st.slotDeclSt.err
 	}
@@ -1416,7 +1424,7 @@ func (st *reactivityState) updatersFor(s ir.Stmt) []ir.Stmt {
 	if v == nil {
 		return nil
 	}
-	return st.updatesOf(v, fieldRewrite)
+	return append(st.memo.bump(v), st.updatesOf(v, fieldRewrite)...)
 }
 
 // updatesOf is what a write of v runs after it, from the body being walked.
@@ -1473,7 +1481,7 @@ func (st *reactivityState) testWriteUpdates(target ir.Expr) []ir.Stmt {
 		}
 		saved := st.owner
 		st.owner = owner
-		if body := st.updatesOf(v, nil); len(body) > 0 {
+		if body := append(st.memo.bump(v), st.updatesOf(v, nil)...); len(body) > 0 {
 			f = &ir.Func{
 				Name:        "__wrote_" + v.Name,
 				Return:      ir.TypVoid,
