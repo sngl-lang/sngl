@@ -1032,15 +1032,20 @@ named.
   relies on; the declaration says commit only. Its `maxLength` counts
   UTF-16 units, and Kotlin's `string.substring` does not clamp as the spec
   says.
-- [ ] **Two `draw.path`s in one drawing fail the build on gtk4 and android.**
-  Each path's draw body is spliced into the one drawing scope, so its locals
-  collide: gtk4's `at := Point{}` ("no new variables on left side of :="),
-  android's `var p`/`var at` ("Conflicting declarations"). A path nested as
-  its own `draw.image` in a `canvasImage` is spliced into the same scope.
-- [ ] **android: a drawn image in a window's `favicon` draws nothing.** A
-  `draw.image` (or a component answering one) there emits an empty
-  `SnglImage { }` in the app bar's icon.
-- [ ] **android: `draw.line` ignores `lineCap`**: the ends are square.
+- [X] **Two `draw.path`s in one drawing failed the build on gtk4 and
+  android.** Each path's draw body is spliced into the one drawing scope, so
+  its locals collided: gtk4's `at := Point{}` ("no new variables on left side
+  of :="), android's `var p`/`var at` ("Conflicting declarations"), a path
+  nested as its own `draw.image` in a `canvasImage` too. A spliced body's
+  local is now renamed where the scope already holds its name
+  (`ownLocals`, `testdata/draw_two_paths.txtar`).
+- [X] **android: a drawn image in a window's `favicon` drew nothing.** It
+  sits in the Screen's `icon` slot, which neither the splice nor codegen's
+  walk for drawings reached, so it emitted an empty `SnglImage { }`; both
+  walk slots now, and the icon repaints with what it reads
+  (`cmd/sngl/testdata/android_drawn_favicon_runs.txt`).
+- [X] **android: `draw.line` ignored `lineCap`**: the ends were square.
+  `drawLine` is handed the style's cap (`android_drawn_favicon_runs`).
 - [ ] **android: uint8 arithmetic doesn't reach Kotlin**: `uint8(n * 85)`
   emits an `Int` where a `UByte` is wanted, and the checker types a literal
   under `uint8(…)` as uint8 ("operator + not defined for int and uint8").

@@ -65,7 +65,13 @@ does with it is each target's:
   `Dispatchers.IO` and kept once it arrives, and counted in
   `SnglAssets.active` while it is fetched, which a Robolectric test's wait for
   idle waits on as it does `SnglCodec.active` (`activeCounters`). A URL in a
-  `canvasImage` still paints nothing. A drawing is a `Canvas`. The manifest's
+  `canvasImage` still paints nothing. A drawing is a `Canvas`, which repaints
+  by recomposition when what it reads changes. A window's favicon is the app
+  bar's icon: the Window override puts the source in its `Screen`'s `icon`
+  slot, so the splice (`walkCanvases`) and codegen's walk for drawings
+  (`collectCanvases`) descend into a node's slots as well as its children.
+  Walking children alone left the drawing unspliced and unfound, and the icon
+  an empty `SnglImage` (`cmd/sngl/testdata/android_drawn_favicon_runs.txt`). The manifest's
   permissions are android's own mark (see *An android app asks for what it
   reaches* in [architecture.md](architecture.md)).
 - none: the image holds its source, which a snapshot prints.
@@ -82,7 +88,19 @@ shows the fallback.
 the source family (`ir.IsImageSourceHost`): `passShapeDraw` runs its `@url`
 handler with the URL in the payload, or brackets a drawing's shapes between
 `@enter` and `@leave`, which map the drawing's space onto the box and clip --
-so a drawing in a drawing is painted in place. `pkg/go/snglimage` is where
+so a drawing in a drawing is painted in place.
+
+**A drawing is one scope.** Each shape's draw body -- an override's `@draw`,
+a source host's `@enter`/`@leave`/`@url` -- is spliced as statements into the
+one list a target emits as its draw function or lambda, a nested drawing's
+too. IR has no bare block statement to give each its own, so `ownLocals`
+renames a body's local wherever the drawing's scope already holds the name:
+an earlier body's local, or anything the drawing reads (a component's state,
+a func a step calls), which a local of that name would shadow. The first
+body keeps its names, so a drawing of one path is emitted as before; the
+second path's are `p__l0` and `at__l0`. Before, two `draw.path`s declared
+the path override's `at` twice (gtk4's `:=`, android's `var p`/`var at`) and
+neither build compiled (`testdata/draw_two_paths.txtar`). `pkg/go/snglimage` is where
 the Go targets load bytes: embedded, from the working directory, or fetched
 once per URL. `testdata/image_sources.txtar`,
 `codegen/platform/html/image_browser_test.go`,

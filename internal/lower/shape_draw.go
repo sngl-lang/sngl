@@ -26,13 +26,14 @@ var passShapeDraw = pass{
 // in one program name the same context in their own scopes.
 const canvasCtxName = "ctx"
 
-func lowerShapeDraw(pkg *ir.Package, _ Features, _ Options) error {
+func lowerShapeDraw(pkg *ir.Package, _ Features, opts Options) error {
 	if pkg == nil || !pkg.UsesDrawShapes() {
 		return nil
 	}
 	var failed error
+	names := namesOrOwn(opts.names)
 	for _, o := range ir.Owners(pkg) {
-		walkCanvases(o.Stmts(), &failed)
+		walkCanvases(o.Stmts(), names, &failed)
 	}
 	return failed
 }
@@ -44,24 +45,32 @@ func lowerShapeDraw(pkg *ir.Package, _ Features, _ Options) error {
 // under it got there rather than a node. Stopping at NodeInsts left such a
 // canvas unspliced and its shapes rendered as widgets. A context override is
 // gone by now: passContext runs first on every target that draws.
-func walkCanvases(stmts []ir.Stmt, failed *error) {
+func walkCanvases(stmts []ir.Stmt, names renamer, failed *error) {
 	for _, s := range stmts {
 		switch v := s.(type) {
 		case *ir.NodeInst:
 			if ir.IsShapeContainer(v) {
-				spliceCanvas(v, failed)
+				spliceCanvas(v, names, failed)
 				continue
 			}
-			walkCanvases(v.Children, failed)
+			walkCanvases(v.Children, names, failed)
+			// And its slots: a window's favicon is a drawing in the slot an
+			// override fills, android's Screen's `icon`. Walking children
+			// alone left it unspliced, and the image drew nothing.
+			for _, name := range ir.SlotNames(v.Slots) {
+				if sc := v.Slots[name]; sc != nil {
+					walkCanvases(sc.Body, names, failed)
+				}
+			}
 		case *ir.If, *ir.For, *ir.Match:
 			for _, b := range ir.TransparentBlocks(v) {
-				walkCanvases(*b, failed)
+				walkCanvases(*b, names, failed)
 			}
 		case *ir.ErrorBoundary:
 			// Children alone: passBoundaryFailed has already rewritten the
 			// pair into a reactive `if` over its flag, so walking Failed would
 			// find the fallback a second time.
-			walkCanvases(v.Children, failed)
+			walkCanvases(v.Children, names, failed)
 		}
 	}
 }
@@ -76,8 +85,14 @@ func walkCanvases(stmts []ir.Stmt, failed *error) {
 // applyStyle and gtk4's paint were shaken away as unreferenced, and a
 // zero-alpha stroke test that should have folded to false emitted a second
 // drawRect on android.
-func spliceCanvas(canvas *ir.NodeInst, failed *error) {
+func spliceCanvas(canvas *ir.NodeInst, names renamer, failed *error) {
 	var body []ir.Stmt
+	// Every name the drawing reads before a shape is spliced into it: what
+	// the call sites' arguments name -- a component's state, a func a step's
+	// coordinates call -- is in scope wherever the bodies land, so a local of
+	// the same name would shadow it.
+	taken := map[string]bool{}
+	readNames(canvas.Children, declaredIn(canvas.Children), taken)
 	// Typed by the first shape that is handed it: the platform's context,
 	// which its draw payload declares (drawPayloadWith).
 	emitShapes(canvas.Children, &body, drawEnv{
@@ -85,6 +100,8 @@ func spliceCanvas(canvas *ir.NodeInst, failed *error) {
 		width:    nodeIntProp(canvas, "width"),
 		height:   nodeIntProp(canvas, "height"),
 		inFlight: map[*ir.Component]bool{},
+		taken:    taken,
+		names:    names,
 		failed:   failed,
 	})
 	canvas.Children = body
@@ -108,6 +125,14 @@ type drawEnv struct {
 	// because the five functions between this and lowerShapeDraw have no error
 	// in their signatures and a drawing is the only thing they can fail at.
 	failed *error
+	// taken is every name the drawing's scope holds so far: what it reads,
+	// and each local a spliced body declared. Shared, as inFlight is, since
+	// every body lands in the one scope however deep the call that spliced
+	// it.
+	taken map[string]bool
+	// names is the lowering's renamer, which numbers a body's local renamed
+	// where it would collide (ownLocals).
+	names renamer
 }
 
 func emitShapes(children []ir.Stmt, body *[]ir.Stmt, env drawEnv) {
@@ -278,7 +303,7 @@ func primitiveDrawBody(ni *ir.NodeInst, env drawEnv) ([]ir.Stmt, bool) {
 		for _, p := range h.Func.Params {
 			bindings[p.Name] = drawPayload(p.Type, env)
 		}
-		out = append(out, foldPayloadReads(substituteParams(deepCloneStmts(h.Func.Block), bindings))...)
+		out = append(out, env.ownLocals(foldPayloadReads(substituteParams(deepCloneStmts(h.Func.Block), bindings)))...)
 	}
 	return out, true
 }
@@ -331,9 +356,86 @@ func handlerDrawBody(ni *ir.NodeInst, name string, env drawEnv, src *ir.NodeInst
 		for _, p := range h.Func.Params {
 			bindings[p.Name] = drawPayloadWith(p.Type, env, src)
 		}
-		return foldPayloadReads(substituteParams(deepCloneStmts(h.Func.Block), bindings))
+		return env.ownLocals(foldPayloadReads(substituteParams(deepCloneStmts(h.Func.Block), bindings)))
 	}
 	return nil
+}
+
+// ownLocals renames each local a spliced draw body declares whose name the
+// drawing's scope already holds, and records the body's locals as held.
+//
+// Every body is spliced into the one scope a drawing is emitted in, with no
+// block of its own: IR has no bare block statement, and a drawing is a
+// statement list each target emits as its own function or lambda body. Two
+// `draw.path`s in one drawing then declared the path override's `p` and `at`
+// twice -- gtk4's `at := Point{}` was "no new variables on left side of :=",
+// android's a "Conflicting declarations" -- and a path in a `draw.image`
+// painted by a `canvasImage` landed in the same scope. Renamed rather than
+// bracketed, so a drawing of one path is emitted as it was
+// (testdata/draw_two_paths.txtar).
+func (env drawEnv) ownLocals(stmts []ir.Stmt) []ir.Stmt {
+	if env.taken == nil {
+		return stmts
+	}
+	taken := map[string]bool{}
+	for n := range env.taken {
+		taken[n] = true
+	}
+	// What the body reads beyond its own locals -- an argument substituted
+	// in, a func it calls -- is a name its locals must not shadow either.
+	readNames(stmts, declaredIn(stmts), taken)
+	// Locals alone: a lambda's parameter is scoped to the lambda on every
+	// target, so a step's `c` beside the loop's needs no new name.
+	renames := map[ir.Symbol]string{}
+	symRenames := map[ir.Symbol]ir.Symbol{}
+	_ = ir.Walk(stmts, func(n ir.Node) error {
+		v, ok := n.(*ir.LocalVar)
+		if !ok {
+			return nil
+		}
+		if v.Sym != nil && taken[v.Name] {
+			fresh := cloneVarShallow(v.Sym)
+			fresh.Name = env.names.next(v.Name, "l")
+			renames[v.Sym] = fresh.Name
+			symRenames[v.Sym] = fresh
+			v.Name, v.Sym = fresh.Name, fresh
+		}
+		env.taken[v.Name] = true
+		return nil
+	})
+	return renameIdents(stmts, renames, symRenames)
+}
+
+// declaredIn is the locals stmts declare, a handler's in a shape not yet
+// spliced among them: the bodies' own names, which their reads do not make
+// the drawing's.
+func declaredIn(stmts []ir.Stmt) map[ir.Symbol]bool {
+	own := map[ir.Symbol]bool{}
+	_ = ir.Walk(stmts, func(n ir.Node) error {
+		if v, ok := n.(*ir.LocalVar); ok && v.Sym != nil {
+			own[v.Sym] = true
+		}
+		return nil
+	})
+	return own
+}
+
+// readNames adds to names each identifier stmts read that is not one of own,
+// and each func they call.
+func readNames(stmts []ir.Stmt, own map[ir.Symbol]bool, names map[string]bool) {
+	_ = ir.WalkExprs(stmts, func(e ir.Expr) error {
+		switch v := e.(type) {
+		case *ir.Ident:
+			if v.Sym == nil || !own[v.Sym] {
+				names[v.Name] = true
+			}
+		case *ir.Call:
+			if v.Func != nil {
+				names[v.Func.Name] = true
+			}
+		}
+		return nil
+	})
 }
 
 // shapeBody is a composed shape's declaration body with the call site's

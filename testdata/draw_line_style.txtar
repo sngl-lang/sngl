@@ -996,7 +996,7 @@ fun MainScreen() {
             }
         }
         Canvas(modifier = Modifier.size(60.dp, 40.dp)) {
-            drawLine(color = androidx.compose.ui.graphics.Color(red = 51, green = 102, blue = 153, alpha = 255), start = Offset(4.0.toFloat(), 4.0.toFloat()), end = Offset(56.0.toFloat(), 4.0.toFloat()), strokeWidth = 4.0.toFloat())
+            drawLine(color = androidx.compose.ui.graphics.Color(red = 51, green = 102, blue = 153, alpha = 255), start = Offset(4.0.toFloat(), 4.0.toFloat()), end = Offset(56.0.toFloat(), 4.0.toFloat()), strokeWidth = 4.0.toFloat(), cap = strokeCap(SnglLineCap.ROUND))
             var p: androidx.compose.ui.graphics.Path = Path()
             var at = Point()
             for (c in listOf(_step__record(x = 4.0, y = 12.0, cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0), _step__record(op = SnglPathOp.LINETO, x = 30.0, y = 36.0, cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0), _step__record(op = SnglPathOp.BEZIERTO, x = 56.0, y = 36.0, cx1 = 34.0, cy1 = 12.0, cx2 = 44.0, cy2 = 12.0, r = 0.0), _step__record(op = SnglPathOp.ARCTO, x = 40.0, y = 12.0, cx1 = 56.0, cy1 = 12.0, cx2 = 0.0, cy2 = 0.0, r = 4.0), _step__record(op = SnglPathOp.CLOSE, x = 0.0, y = 0.0, cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0))) {
@@ -1027,6 +1027,16 @@ fun MainScreen() {
     }
 }
 
+fun strokeCap(cap: SnglLineCap): androidx.compose.ui.graphics.StrokeCap {
+    if ((cap == SnglLineCap.ROUND)) {
+    	return androidx.compose.ui.graphics.StrokeCap.Round
+    }
+    if ((cap == SnglLineCap.SQUARE)) {
+    	return androidx.compose.ui.graphics.StrokeCap.Square
+    }
+    return androidx.compose.ui.graphics.StrokeCap.Butt
+}
+
 fun tangentArc(from: Point, corner: Point, to: Point, r: Double): Arc {
     var a1 = Math.atan2((from.y - corner.y), (from.x - corner.x))
     var a2 = Math.atan2((to.y - corner.y), (to.x - corner.x))
@@ -1053,16 +1063,6 @@ fun tangentArc(from: Point, corner: Point, to: Point, r: Double): Arc {
 }
 
 fun Point.polar(radius: Double, angle: Double): Point = Point(x = (this.x + (radius * Math.cos(angle))), y = (this.y + (radius * Math.sin(angle))))
-
-fun strokeCap(cap: SnglLineCap): androidx.compose.ui.graphics.StrokeCap {
-    if ((cap == SnglLineCap.ROUND)) {
-    	return androidx.compose.ui.graphics.StrokeCap.Round
-    }
-    if ((cap == SnglLineCap.SQUARE)) {
-    	return androidx.compose.ui.graphics.StrokeCap.Square
-    }
-    return androidx.compose.ui.graphics.StrokeCap.Butt
-}
 
 fun strokeJoin(join: SnglLineJoin): androidx.compose.ui.graphics.StrokeJoin {
     if ((join == SnglLineJoin.ROUND)) {
@@ -1324,6 +1324,6 @@ pass sha256:b68b6114bf84643957dbfc33b02c6f19
 -- run/go/gtk4 --
 pass sha256:85972220fb1189f0fb9aa7265717b89f
 -- run/kotlin/android --
-pass sha256:b5484176887e5d7fbeccad03d59bfe29
+pass sha256:e6aab73d947cd3b1c03214f3c7ae16d8
 -- run/none/html --
 pass sha256:068c95dd5ffaa1069ec004df0dfb27a5
