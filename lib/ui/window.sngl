@@ -58,17 +58,47 @@
 // bubbletea, android's Home -- never reaches the window. On android it is a
 // hardware keyboard's: the on-screen keyboard types into the field and
 // presses no key the window could hear.
+//
+// A `searchable` window has a search field among its chrome, which a button
+// opens: android's app bar shows a search action, and pressing it puts a
+// focused field in place of the title and the actions; gtk4's header bar
+// shows a toggle revealing a GtkSearchBar under it, which Control+F opens
+// too; html's header shows a button that becomes an `<input type=search>`;
+// bubbletea opens a search line over the content on `/`, pressed where no
+// field takes typing; fyne and win32 show a button over the content that
+// becomes a field. `searching` is whether the field is open and `query` what
+// it holds, both two-way: the button opening it writes `searching = true`,
+// each edit writes `query`, and closing it writes `searching = false` -- the
+// up arrow or the system back on android, Escape on gtk4, html, fyne and
+// bubbletea, gtk4's toggle, and the close button fyne and win32 draw beside
+// the field. A program opens or closes it by writing the var it bound, and a
+// window nothing binds keeps each in a cell of its own, as `visible`.
+// `@search` is the field submitted, Enter or the keyboard's search action,
+// handed what it holds. While the field is open, android's back closes it
+// before it goes back or closes the window, as Escape does before going back
+// on the others. `searchHint` is the field's placeholder. `searchable` is the
+// prop that says it, rather than whether the call site handles `@search`,
+// since an override is SNGL and cannot ask that; a window not given it --
+// the literal `false` -- draws no button and no field, the `if` folding away.
+// A test's `c.main.search("cats")` is a person's search for `cats`: on
+// android the button pressed, the text typed and the keyboard's search
+// action; elsewhere the field opened, given the text and submitted.
 component window(
-    title     string = "",
-    :visible  bool = true,
-    canGoBack bool = false,
+    title      string = "",
+    :visible   bool = true,
+    canGoBack  bool = false,
+    searchable bool = false,
+    :searching bool = false,
+    :query     string = "",
+    searchHint string = "Search",
     @error(e error),
     @closed(),
     @back(),
     @key(e KeyPress, stop func()),
-    content   ...component node,
-    favicon   option[component option[imageSource]],
-    menu      component menuItem,
+    @search(text string),
+    content    ...component node,
+    favicon    option[component option[imageSource]],
+    menu       component menuItem,
 ) root
 
 // A key pressed in a window, as its `@key` hears it. `key` is named as a

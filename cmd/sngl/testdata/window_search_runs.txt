@@ -1,0 +1,437 @@
+# A searchable window's search field, driven on each target as a person drives
+# it where the test reaches it. On android a test's search presses the app
+# bar's search action, sets the field's text and runs the keyboard's search
+# action; the up arrow and the system back close an open field before they go
+# back, and a hardware keyboard types into the field a program opened, Enter
+# searching. bubbletea opens its search line on `/`, types into it, searches
+# on Enter and closes it on esc before esc goes back; gtk4 opens its
+# GtkSearchBar on Control+F, as its shortcut does, and closes it on Escape
+# before going back. html's field is focused as it opens, and Enter and Escape
+# pressed in it are its search and its close; fyne closes its field on an
+# Escape the window's `@key` leaves. Elsewhere a test's search is what the
+# field does -- opened, given the text and submitted -- and win32 runs that.
+# testdata/window_search.txtar is the code.
+
+sngl test --platform=android --language=kotlin android.sngl
+stdout 'ok   4 tests, 0 failures'
+
+sngl test --platform=bubbletea --language=go term.sngl
+stdout 'ok   4 tests, 0 failures'
+
+sngl test --platform=gtk4 --language=go gtk.sngl
+stdout 'ok   4 tests, 0 failures'
+
+sngl test --platform=html html.sngl
+stdout 'ok   2 tests, 0 failures'
+
+sngl test --platform=fyne --language=go fyne.sngl
+stdout 'ok   2 tests, 0 failures'
+
+sngl test --platform=win32 --language=c win32.sngl
+stdout 'ok   2 tests, 0 failures'
+
+-- android.sngl --
+import ui "sngl:ui"
+import "sngl:test"
+import mobile "sngl:test/mobile"
+
+component app root {
+    var open = false
+    var typed = ""
+    var asked = ""
+    var depth = 1
+    var backs = 0
+    var heard = 0
+
+    ui.window #main(title="Feeds", canGoBack=depth > 0, searchable=true, :searching=open, :query=typed, searchHint="Find a feed", @back {
+        backs += 1
+        depth -= 1
+    }, @search(text) {
+        asked = asked + "[" + text + "]"
+    }, @key(e, stop) {
+        heard += 1
+    }) {
+        ui.vbox {
+            ui.text(value=open ? "searching" : "browsing")
+            ui.button #find(text="Find", @click { open = true })
+        }
+    }
+}
+
+app()
+
+func testTheActionOpensTheFieldAndItSearches(t test.Test, c app) {
+    t.assert(!c.open)
+    c.main.search("cats")
+    t.assert(c.open)
+    t.assert(c.typed == "cats")
+    t.assert(c.asked == "[cats]")
+}
+
+func testTheUpArrowClosesTheFieldFirst(t test.Test, c app) {
+    c.main.search("cats")
+    c.main.back()
+    t.assert(!c.open)
+    t.assert(c.backs == 0 && c.depth == 1)
+    c.main.back()
+    t.assert(c.backs == 1)
+}
+
+func testTheSystemBackClosesTheFieldFirst(t test.Test, c app) {
+    c.main.search("cats")
+    mobile.back()
+    t.assert(!c.open)
+    t.assert(c.backs == 0)
+    mobile.back()
+    t.assert(c.backs == 1)
+}
+
+func testTheProgramOpensTheFieldAndKeysTypeInIt(t test.Test, c app) {
+    c.find.click()
+    t.assert(c.open)
+    c.main.key(ui.KeyPress{key="d", editing=true}, func() {})
+    c.main.key(ui.KeyPress{key="o", editing=true}, func() {})
+    t.assert(c.typed == "do")
+    c.main.key(ui.KeyPress{key="Enter", editing=true}, func() {})
+    t.assert(c.asked == "[do]")
+}
+
+-- term.sngl --
+import ui "sngl:ui"
+import "sngl:test"
+
+component app root {
+    var open = false
+    var typed = ""
+    var asked = ""
+    var depth = 1
+    var backs = 0
+    var heard = 0
+
+    ui.window #main(title="Feeds", canGoBack=depth > 0, searchable=true, :searching=open, :query=typed, searchHint="Find a feed", @back {
+        backs += 1
+        depth -= 1
+    }, @search(text) {
+        asked = asked + "[" + text + "]"
+    }, @key(e, stop) {
+        heard += 1
+    }) {
+        ui.vbox {
+            ui.text(value=open ? "searching" : "browsing")
+        }
+    }
+}
+
+app()
+
+func testASearchOpensTheLineAndSubmitsIt(t test.Test, c app) {
+    t.assert(!c.open)
+    c.main.search("cats")
+    t.assert(c.open)
+    t.assert(c.typed == "cats")
+    t.assert(c.asked == "[cats]")
+}
+
+func testSlashOpensTheLineAndKeysTypeInIt(t test.Test, c app) {
+    c.main.key(ui.KeyPress{key="/"}, func() {})
+    t.assert(c.open)
+    c.main.key(ui.KeyPress{key="d", editing=true}, func() {})
+    c.main.key(ui.KeyPress{key="o", editing=true}, func() {})
+    t.assert(c.typed == "do")
+    c.main.key(ui.KeyPress{key="Enter", editing=true}, func() {})
+    t.assert(c.asked == "[do]")
+    t.assert(c.heard == 4)
+}
+
+func testEscapeClosesTheLineBeforeGoingBack(t test.Test, c app) {
+    c.main.search("cats")
+    c.main.key(ui.KeyPress{key="Escape", editing=true}, func() {})
+    t.assert(!c.open)
+    t.assert(c.backs == 0)
+    c.main.key(ui.KeyPress{key="Escape"}, func() {})
+    t.assert(c.backs == 1)
+}
+
+func testTheProgramOpensTheLine(t test.Test, c app) {
+    c.open = true
+    c.main.key(ui.KeyPress{key="x", editing=true}, func() {})
+    t.assert(c.typed == "x")
+}
+-- gtk.sngl --
+import ui "sngl:ui"
+import "sngl:test"
+
+component app root {
+    var open = false
+    var typed = ""
+    var asked = ""
+    var depth = 1
+    var backs = 0
+
+    ui.window #main(title="Feeds", canGoBack=depth > 0, searchable=true, :searching=open, :query=typed, searchHint="Find a feed", @back {
+        backs += 1
+        depth -= 1
+    }, @search(text) {
+        asked = asked + "[" + text + "]"
+    }) {
+        ui.vbox {
+            ui.text(value=open ? "searching" : "browsing")
+        }
+    }
+}
+
+app()
+
+func testASearchOpensTheFieldAndSubmitsIt(t test.Test, c app) {
+    t.assert(!c.open)
+    c.main.search("cats")
+    t.assert(c.open)
+    t.assert(c.typed == "cats")
+    t.assert(c.asked == "[cats]")
+}
+
+func testControlFOpensTheFieldAndKeysTypeInIt(t test.Test, c app) {
+    c.main.key(ui.KeyPress{key="f", ctrl=true}, func() {})
+    t.assert(c.open)
+    c.main.key(ui.KeyPress{key="d", editing=true}, func() {})
+    c.main.key(ui.KeyPress{key="o", editing=true}, func() {})
+    t.assert(c.typed == "do")
+    c.main.key(ui.KeyPress{key="Enter", editing=true}, func() {})
+    t.assert(c.asked == "[do]")
+}
+
+func testEscapeClosesTheFieldBeforeGoingBack(t test.Test, c app) {
+    c.main.search("cats")
+    c.main.key(ui.KeyPress{key="Escape", editing=true}, func() {})
+    t.assert(!c.open)
+    t.assert(c.backs == 0)
+    c.main.key(ui.KeyPress{key="Escape"}, func() {})
+    t.assert(c.backs == 1)
+}
+
+func testTheProgramOpensTheField(t test.Test, c app) {
+    c.open = true
+    c.main.key(ui.KeyPress{key="x", editing=true}, func() {})
+    t.assert(c.typed == "x")
+    c.open = false
+    c.main.key(ui.KeyPress{key="Escape"}, func() {})
+    t.assert(c.backs == 1)
+}
+-- html.sngl --
+import ui "sngl:ui"
+import "sngl:test"
+
+component app root {
+    var open = false
+    var typed = ""
+    var asked = ""
+    var heard = 0
+
+    ui.window #main(title="Feeds", searchable=true, :searching=open, :query=typed, @search(text) {
+        asked = asked + "[" + text + "]"
+    }, @key(e, stop) {
+        heard += 1
+    }) {
+        ui.text(value=open ? "searching" : "browsing")
+    }
+}
+
+app()
+
+func testEnterSubmitsTheField(t test.Test, c app) {
+    c.main.search("cats")
+    t.assert(c.open && c.typed == "cats" && c.asked == "[cats]")
+    c.main.key(ui.KeyPress{key="Enter", editing=true}, func() {})
+    t.assert(c.asked == "[cats][cats]")
+}
+
+func testEscapeClosesTheField(t test.Test, c app) {
+    c.main.search("cats")
+    c.main.key(ui.KeyPress{key="Escape", editing=true}, func() {})
+    t.assert(!c.open)
+    t.assert(c.typed == "cats")
+    t.assert(c.heard == 1)
+}
+-- fyne.sngl --
+import ui "sngl:ui"
+import "sngl:test"
+
+component app root {
+    var open = false
+    var typed = ""
+    var asked = ""
+    var heard = 0
+
+    ui.window #main(title="Feeds", searchable=true, :searching=open, :query=typed, searchHint="Find a feed", @search(text) {
+        asked = asked + "[" + text + "]"
+    }, @key(e, stop) {
+        heard += 1
+    }) {
+        ui.vbox {
+            ui.text(value=open ? "searching" : "browsing")
+        }
+    }
+}
+
+app()
+
+func testASearchOpensTheFieldAndSubmitsIt(t test.Test, c app) {
+    t.assert(!c.open)
+    c.main.search("cats")
+    t.assert(c.open)
+    t.assert(c.typed == "cats")
+    t.assert(c.asked == "[cats]")
+}
+
+func testEscapeClosesTheField(t test.Test, c app) {
+    c.main.search("cats")
+    c.main.key(ui.KeyPress{key="Escape", editing=true}, func() {})
+    t.assert(!c.open)
+    t.assert(c.heard == 1)
+}
+-- win32.sngl --
+// A searchable window has a search field a button opens. `searching` and
+// `query` are two-way, so a program binding them opens the field, closes it
+// and reads what it holds; `@search` is the field submitted. A test's
+// `c.main.search(text)` is a person searching for `text`: the field opened,
+// given the text and submitted.
+
+import . "sngl:test"
+import ui "sngl:ui"
+
+component app root {
+    var open = false
+    var typed = ""
+    var asked list[string] = []
+
+    ui.window #main(title="Feeds", searchable=true, :searching=open, :query=typed, searchHint="Find a feed", @search(text) {
+        asked.push(text)
+    }) {
+        ui.text(value=open ? "searching for {typed}" : "browsing")
+    }
+}
+
+app()
+
+func testASearchOpensTheFieldAndSubmitsIt(t Test, c app) {
+    t.assert(!c.open)
+    c.main.search("cats")
+    t.assert(c.open)
+    t.assert(c.typed == "cats")
+    t.assert(c.asked.length() == 1 && c.asked[0] == "cats")
+}
+
+func testTheProgramClosesTheField(t Test, c app) {
+    c.main.search("dogs")
+    c.open = false
+    t.assert(!c.main.searching)
+    t.assert(c.main.query == "dogs")
+}
+-- testrun/android/kotlin/android.sngl/app/1 --
+sha256:2472116a3d3493314322af7bc90d00b9
+{
+  "results": [
+    {
+      "Desc": "TheActionOpensTheFieldAndItSearches",
+      "Passed": true
+    },
+    {
+      "Desc": "TheProgramOpensTheFieldAndKeysTypeInIt",
+      "Passed": true
+    },
+    {
+      "Desc": "TheSystemBackClosesTheFieldFirst",
+      "Passed": true
+    },
+    {
+      "Desc": "TheUpArrowClosesTheFieldFirst",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/term.sngl/app/1 --
+sha256:89db7c37eedeaecddde6c090cc1d7fa2
+{
+  "results": [
+    {
+      "Desc": "ASearchOpensTheLineAndSubmitsIt",
+      "Passed": true
+    },
+    {
+      "Desc": "EscapeClosesTheLineBeforeGoingBack",
+      "Passed": true
+    },
+    {
+      "Desc": "SlashOpensTheLineAndKeysTypeInIt",
+      "Passed": true
+    },
+    {
+      "Desc": "TheProgramOpensTheLine",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/fyne.sngl/app/1 --
+sha256:1af207f126b96232716720b12d6e25f8
+{
+  "results": [
+    {
+      "Desc": "ASearchOpensTheFieldAndSubmitsIt",
+      "Passed": true
+    },
+    {
+      "Desc": "EscapeClosesTheField",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/gtk.sngl/app/1 --
+sha256:e0aea2f18092563d1085258248c96431
+{
+  "results": [
+    {
+      "Desc": "ASearchOpensTheFieldAndSubmitsIt",
+      "Passed": true
+    },
+    {
+      "Desc": "ControlFOpensTheFieldAndKeysTypeInIt",
+      "Passed": true
+    },
+    {
+      "Desc": "EscapeClosesTheFieldBeforeGoingBack",
+      "Passed": true
+    },
+    {
+      "Desc": "TheProgramOpensTheField",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/html.sngl/app/1 --
+sha256:dd04eba09fa66fb4b8121e5fbd05b9eb
+{
+  "results": [
+    {
+      "Desc": "EnterSubmitsTheField",
+      "Passed": true
+    },
+    {
+      "Desc": "EscapeClosesTheField",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/win32.sngl/app/1 --
+sha256:c049ad4b2171d32a9a8223d722e29965
+{
+  "results": [
+    {
+      "Desc": "ASearchOpensTheFieldAndSubmitsIt",
+      "Passed": true
+    },
+    {
+      "Desc": "TheProgramClosesTheField",
+      "Passed": true
+    }
+  ]
+}

@@ -491,11 +491,13 @@ const alignJustify TextAlign
 // `onKey` is handed each hardware keyboard key pressed while it is drawn,
 // before anything focused hears it (keys.kt's SnglWindowKeys), and a key it
 // stops reaches nothing else: no field types it, no focused button presses on
-// its Enter, and its Tab moves no focus. An Escape it leaves that
-// nothing took is the system's back while `canGoBack` holds, and ends there
-// while it does not. The system back key is `onBack`'s, never `onKey`'s, and
-// the on-screen keyboard types into a field through its input connection,
-// pressing no key `onKey` could hear.
+// its Enter, and its Tab moves no focus. An Escape it leaves that nothing
+// took is the system's back while `canGoBack` holds or the search field is
+// open, and ends there while neither does. The system back key is
+// `onBack`'s, never `onKey`'s, and the on-screen keyboard types into a field
+// through its input connection, pressing no key `onKey` could hear.
+//
+// A screen given a `SnglSearch` in its `search` slot searches: see there.
 #[intrinsic("android:Screen")]
 component Screen(
     visible   bool = true,
@@ -507,7 +509,27 @@ component Screen(
     children  ...component ui.node,
     icon      option[component ui.node],
     actions   component ui.node,
+    search    component ui.node,
 ) root
+
+// A searchable window's search field, in its Screen's `search` slot, which
+// the Screen reads rather than draws: its app bar shows a search action
+// before the others, which runs `onSearching(true)`. While `searching`
+// holds, the bar holds a focused field in place of the title and the
+// actions, showing `query` -- `hint` while it is empty -- and an up arrow
+// running `onSearching(false)`; the system back runs it too, ahead of `onUp`
+// and of the close. Each edit runs `onQuery`, and the keyboard's search
+// action -- a hardware Enter's too -- runs `onSearch` with what the field
+// holds.
+#[intrinsic("android:SnglSearch")]
+component SnglSearch(
+    searching   bool,
+    query       string,
+    hint        string,
+    onSearching func(open bool),
+    onQuery     func(text string),
+    onSearch    func(text string),
+) ui.node
 
 // One top-level entry of a window's menu, among its app bar's actions: a text
 // button that runs `onClick` and opens a DropdownMenu of its `entries`, where

@@ -150,13 +150,14 @@ func entriesIn(box Handle) []*menuEntry {
 	return out
 }
 
-// menuMoved tells the window holding box that an entry or a way back came or
-// went.
+// menuMoved tells the window holding box that an entry, a way back or a
+// search came or went.
 func menuMoved(box, child Handle) {
 	switch {
-	case backs[child] != nil:
+	case backs[child] != nil, searches[child] != nil:
 		if t := topOf(box); t != nil {
 			t.applyBar()
+			t.applySearch()
 		}
 	case menuEntries[child] != nil:
 		if t := topOf(box); t != nil {
@@ -224,7 +225,7 @@ func (t *toplevel) canGoBack() bool {
 }
 
 // applyBar gives the window its header bar as it is made, where it has a
-// menu or a way back by then: GTK sets a title bar only on a window not yet
+// menu, a way back or a search by then: GTK sets a title bar only on a window not yet
 // shown. The back button goes in the bar, or over the content of a window
 // made without one, and shows while a way back is among the content.
 func (t *toplevel) applyBar() {
@@ -234,7 +235,7 @@ func (t *toplevel) applyBar() {
 	entries := entriesIn(t.box)
 	if !t.barDecided {
 		t.barDecided = true
-		if len(entries) > 0 || t.canGoBack() {
+		if len(entries) > 0 || t.canGoBack() || t.searchOf() != nil {
 			t.bar = C.gtk_header_bar_new()
 			C.gtk_window_set_titlebar(t.win, t.bar)
 			t.menuButton = C.gtk_menu_button_new()
@@ -262,6 +263,7 @@ func (t *toplevel) applyBar() {
 	if t.menuButton != nil {
 		C.gtk_widget_set_visible(t.menuButton, gbool(len(entries) > 0))
 	}
+	t.applySearch()
 }
 
 // applyMenu builds the window's menu from the entries among its content: a

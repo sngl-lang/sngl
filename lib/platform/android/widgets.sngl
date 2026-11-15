@@ -17,8 +17,11 @@ import . "sngl:internal/marks"
 // keyboard's key, heard in front of the activity's window callback before
 // any view; a test's through the window's `#id` is heard as the test gives
 // it, and one the handler leaves is pressed on as the keyboard would press
-// it, so a focused field types it.
-const component ui.window[platform](title, visible, canGoBack, @error, @closed, @back, @key, content, favicon, menu) {
+// it, so a focused field types it. Its search field is in its app bar, and a
+// test's search presses the bar's search action, types into the field and
+// presses the keyboard's search action. Its search state is named only under
+// `if searchable`, so a window that is not keeps no cell for it.
+const component ui.window[platform](title, visible, canGoBack, searchable, searching, query, searchHint, @error, @closed, @back, @key, @search, content, favicon, menu) {
     Screen(visible=visible, title=title, canGoBack=canGoBack, onUp=func() { back() }, onKey=func(e ui.KeyPress, stop func()) { key(e, stop) }, onBack=func() {
         visible = false
         closed()
@@ -31,6 +34,11 @@ const component ui.window[platform](title, visible, canGoBack, @error, @closed, 
                 SnglImage(modifier=modifier.width(dpOf(24.0)).height(dpOf(24.0))) {
                     favicon
                 }
+            }
+        }
+        component search {
+            if searchable {
+                SnglSearch(searching=searching, query=query, hint=searchHint, onSearching=func(open bool) { searching = open }, onQuery=func(text string) { query = text }, onSearch=func(text string) { search(text) })
             }
         }
         component actions {

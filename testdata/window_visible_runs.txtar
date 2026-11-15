@@ -663,4 +663,4 @@ func (m *Model) BuildUI(app gtk4rt.Handle) gtk4rt.Handle {
 -- run/go/fyne --
 pass sha256:e68041ca0ca966dbf5e5741db406c0c0
 -- run/go/gtk4 --
-pass sha256:6d2dd28fce83fca0ffaf371bd23d289d
+pass sha256:3f60b5587a163a53c4a54ef3ca7bb5d2

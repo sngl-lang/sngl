@@ -59,6 +59,9 @@ type emitShared struct {
 	// sliders is every Slider, whose commit gtk4.sngl's declared connect
 	// attaches.
 	sliders map[string]bool
+	// searches is every Search, whose reports gtk4.sngl's declared connects
+	// attach.
+	searches map[string]bool
 	// toplevelIcons is each window's icon source in an inline-cgo build, by
 	// the window's id.
 	toplevelIcons map[string]string
@@ -606,7 +609,7 @@ func (t *gtk4Translator) createNode(id, tag string, made ir.Expr) []ir.Stmt {
 		return t.emitImageCreate(id, tag, made)
 	case scrollTag:
 		return t.emitScrollCreate(id, made)
-	case menuEntryTag, backTag, tabsTag, tabPageTag, sliderTag:
+	case menuEntryTag, backTag, tabsTag, tabPageTag, sliderTag, searchTag:
 		return t.emitConstructorAssign(id, primitiveCType(tag), made)
 	case flowTag:
 		return t.emitFlowCreate(id, made)
@@ -1405,7 +1408,7 @@ func (t *gtk4Translator) attachHandler(node ir.Expr, event string, handler, call
 		t.recordRtInvoker(node, event, handler, "GtkBox", "TabPageShow")
 		return t.connectThrough(bare, event, handler, call)
 	}
-	if t.imageTagOf(bare) != "" || t.shared != nil && t.shared.sliders[bare] {
+	if t.imageTagOf(bare) != "" || t.shared != nil && (t.shared.sliders[bare] || t.shared.searches[bare]) {
 		return t.connectThrough(bare, event, handler, call)
 	}
 	if t.isScroll(bare) {

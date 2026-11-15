@@ -548,6 +548,67 @@ once, as a function of its owner the handler calls (`propSetter`;
 testdata/record_handler_prop.txtar,
 cmd/sngl/testdata/record_handler_prop_runs.txt).
 
+**A window's search field is chrome, and `searchable` is what draws it.**
+`ui.window`'s `searchable`, two-way `:searching` and `:query`, `searchHint`
+and `@search(text)` are a search button that opens a field among the
+window's chrome. Whether a window searches is a prop rather than whether its
+call site handles `@search`, as android's `@key` is decided: android, html
+and fyne write the window in SNGL, which cannot ask whether a call site
+handled an event, and a literal `false` folds the `if` away as `canGoBack`'s
+does, so no window written before moved. Each target:
+
+- android's Screen hands SnglAppBar `searchable`, `searching`, `query`, the
+  hint and three callbacks; the bar shows a `Icons.Filled.Search` action
+  (`<id>__search`), and while searching a one-line TextField (`<id>__query`)
+  in place of the title and the actions, focused by a FocusRequester as it
+  is composed, its IME action Search. The up arrow closes it, and a
+  BackHandler written after the way back's -- asked first -- closes it on the
+  system back. `onSearching` is a local written before the call, since the
+  bar and the handler both call it (`screenSearch`).
+- gtk4 writes a `Search` primitive, hidden among the window's content as
+  `Back` is, under `if searchable`. gtk4rt (`search.go`) prepends a
+  GtkSearchBar holding a GtkSearchEntry to the content as the search
+  arrives, and, once a GtkWindow is around it, a toggle bound both ways to
+  the bar's search mode in the header bar and a Control+F shortcut. Escape
+  in the entry is the bar's own stop-search, and an Escape nothing took
+  closes an open bar before going back (`toplevel.back`). A test builds the
+  content with no GtkWindow, so it has no focus to ask: a key it presses
+  while the bar is open is the entry's (`typeSearch`).
+- html draws a button in the header that becomes an `<input type=search>` in
+  a `sngl-search`, which focuses it as it connects and dispatches `submit`
+  on Enter and `close` on Escape (`codegen/platform/html/search.go`).
+- bubbletea writes a `SearchLine` under `if searchable` among the Screen's
+  content, which draws nothing where it stands: the Screen's codegen finds
+  it and opens a search line, a `textinput.Model` of the Model's, on `/`
+  where focus takes no typing, drawn over the content; while it is open it
+  takes every key the window's `@key` left (`emitScreenSearchKeys`). The
+  config is a node rather than Screen props because bubbletea lowers a
+  ternary in a prop into a statement of the view before the `if` folds,
+  which a window that is not searchable would have kept.
+- fyne and win32 draw a row of `ui.button`s and a `ui.input` over the
+  content; fyne's Toplevel `@key` closes it on an Escape the window's own
+  `@key` leaves, and win32's window hears no key, so a Close button is the
+  way out on both.
+
+A window that is not searchable keeps no cell for `searching` and `query`.
+passImplicitState would give every unbound two-way prop one, and every
+window would have grown two; `deadAtSite` (internal/lower/implicit_state.go)
+leaves out a prop the override names only under an `if`, `&&` or `?:` whose
+condition the call site's literal bool props, or their literal defaults, make
+false, unless something reads the prop through the window's handle. So every
+override names its search state only under `searchable`: android's Screen is
+given `searchable && searching` and `searchable ? query : ""`, and its
+callbacks write under `if searchable`.
+
+A test's `c.main.search(text)` is a person's search on android -- kotlin's
+test lowering presses the action, sets the field's text and runs its IME
+action. Elsewhere it is a trigger override, `func ui.window.search[platform]`,
+which opens the field, writes the text and submits it: gtk4's `Search` is
+under an `if`, and a trigger cannot read a node an `if` renders, and the
+other targets draw the field as nodes no test names. Each target's own keys
+are how a test reaches the field there (`cmd/sngl/testdata/window_search_runs.txt`,
+`testdata/window_search.txtar`, `testdata/window_search.sngl`).
+
 **A selected platform that cannot be used here is refused before the check**
 (`internal/build.Check`), by the platform's own `Unavailable()` -- gtk4 with
 no introspection data serves no package, so every component it would

@@ -244,6 +244,8 @@ component Overlay(
 //
 // `@key` is each key Update is sent but ctrl+c, before any case or widget
 // sees it; a handler that calls `stop` leaves the key to none of them.
+//
+// A screen holding a `SearchLine` searches: see there.
 #[intrinsic("bubbletea:Screen")]
 component Screen(
     visible   bool = true,
@@ -255,17 +257,47 @@ component Screen(
     content   ...component ui.node,
 ) root
 
+// A searchable window's search line, among its Screen's content, where it
+// draws nothing itself: the Screen opens the line over its content on `/`,
+// pressed where focus is on no field that takes typing, which
+// `@searchOpen(true)` reports. While `searching` holds the line is focused
+// and takes every key the window's `@key` leaves: what it types is reported
+// by `@searchInput`, Enter is `@search` with what the line holds, and esc
+// closes it, `@searchOpen(false)`, before it would go back. `query` is what
+// the line holds and `hint` its placeholder.
+#[intrinsic("bubbletea:SearchLine")]
+component SearchLine(
+    searching bool,
+    query     string,
+    hint      string,
+    @searchOpen(open bool),
+    @searchInput(text string),
+    @search(text string),
+) ui.node
+
 // The window's `@error` is the outermost boundary of what it renders, and
-// catches whether or not the call site handles one.
-const component ui.window[platform](title, visible, canGoBack, @error, @closed, @back, @key, content) {
+// catches whether or not the call site handles one. A test's search is what
+// the search line does: opened, given the text and submitted; its keys are
+// how a test reaches the line itself. Its search state is named only under
+// `if searchable`, so a window that is not keeps no cell for it.
+const component ui.window[platform](title, visible, canGoBack, searchable, searching, query, searchHint, @error, @closed, @back, @key, @search, content) {
     Screen(visible=visible, title=title, canGoBack=canGoBack, @back { back() }, @key(e, stop) { key(e, stop) }, @closed {
         visible = false
         closed()
     }) {
+        if searchable {
+            SearchLine(searching=searching, query=query, hint=searchHint, @searchOpen(open) { searching = open }, @searchInput(text) { query = text }, @search(text) { search(text) })
+        }
         boundary(@error(e) { error(e) }) {
             content
         }
     }
+}
+
+func ui.window.search[platform](text) {
+    searching = true
+    query = text
+    search(text)
 }
 
 // --- Core Layout ---

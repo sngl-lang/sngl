@@ -66,7 +66,9 @@ window {
 		// appended, and tracked in m.__slot0 all within this scope), so the
 		// node-escape lower pass emits it as a function-local `__n1 := ...`
 		// rather than a shared Model field. The slot slice keeps it alive.
-		`__n1 := gtk4rt.New("GtkLabel")`,
+		// It is __n2: lowered without optimizing, the window's
+		// `if searchable` stays standing and its Search takes __n1.
+		`__n2 := gtk4rt.New("GtkLabel")`,
 		"gtk4rt.LabelSetLabel(",
 		"gtk4rt.BoxAppend(",
 		"m.__slot0 = append(m.__slot0",

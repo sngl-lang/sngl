@@ -76,9 +76,13 @@ func (t *toplevel) hear(name string, ctrl, alt, shift, meta, editing bool, then 
 	return stopped
 }
 
-// back is Escape that nothing took going back while the window can, as a
-// back button's key, and is whether it went.
+// back is Escape that nothing took closing the window's search while it is
+// open, or else going back while the window can, as a back button's key, and
+// is whether it did either.
 func (t *toplevel) back() bool {
+	if t.closeSearch() {
+		return true
+	}
 	if !t.canGoBack() {
 		return false
 	}
@@ -87,8 +91,9 @@ func (t *toplevel) back() bool {
 }
 
 // ToplevelKey presses a key in the window as a test describes it: the
-// window's `@key` hears it, stop is called by its handler's stop, and an
-// Escape the handler leaves goes back while the window can. For tests, which
+// window's `@key` hears it, stop is called by its handler's stop, Control+F
+// opens the window's search as its shortcut does, and an Escape the handler
+// leaves closes an open search, or else goes back while the window can. For tests, which
 // name what a key is and whether focus is in a field rather than press one
 // on a keyboard; a focused widget's part is the toolkit's.
 func ToplevelKey(h Handle, key string, ctrl, alt, shift, meta, editing bool, stop func()) {
@@ -99,9 +104,15 @@ func ToplevelKey(h Handle, key string, ctrl, alt, shift, meta, editing bool, sto
 	if t.hear(key, ctrl, alt, shift, meta, editing, stop) {
 		return
 	}
+	if t.keySearch(key, ctrl, alt, meta) {
+		return
+	}
 	held := ctrl || alt || meta
 	if key == "Escape" && !held {
 		t.back()
+		return
+	}
+	if t.win == nil && !held && t.typeSearch(key, shift) {
 		return
 	}
 	if t.win == nil || held {

@@ -319,16 +319,23 @@ const component markup.token[platform](kind, content) {
 // Nothing draws it, so its title, its `visible`, its `canGoBack` and its menu
 // are state a test reads and nothing shows. Its `@back` is the up arrow and
 // the system's back, and its `@key` a key pressed in it, which a test fires
-// through the window's `#id`.
+// through the window's `#id`. Its search field is drawn nowhere either, so a
+// test's search is what the field does: opened, given the text, submitted.
 #[intrinsic("none:Window")]
 component Window(@back(), @key(e ui.KeyPress, stop func()), content ...component ui.node) root
 
-const component ui.window[platform](@error, @back, @key, content) {
+const component ui.window[platform](searching, query, @error, @back, @key, @search, content) {
     Window(@back { back() }, @key(e, stop) { key(e, stop) }) {
         boundary(@error(e) { error(e) }) {
             content
         }
     }
+}
+
+func ui.window.search[platform](text) {
+    searching = true
+    query = text
+    search(text)
 }
 
 #[intrinsic("none:Stack")]

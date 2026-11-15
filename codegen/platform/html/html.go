@@ -2576,6 +2576,9 @@ func (g *htmlGen) emitScript(b *strings.Builder) {
 	if g.pkg != nil && rendersKeys(g.pkg) {
 		b.WriteString(keysHelper + "\n")
 	}
+	if g.pkg != nil && rendersTag(g.pkg, searchTag) {
+		b.WriteString(searchHelper + "\n")
+	}
 	if g.ctx.Helpers[cssTextHelper] {
 		b.WriteString(cssTextHelperJS + "\n")
 	}

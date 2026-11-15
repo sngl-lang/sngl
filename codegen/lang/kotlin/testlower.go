@@ -341,6 +341,16 @@ func lowerEventTrigger(call *ir.CallStmt, surf TestSurface, compRecvs map[string
 		stop := lowerTestExpr(c.Args[1].Value, surf, compRecvs)
 		return fmt.Sprintf("run { val __press = %s; val __stop: () -> Unit = %s; var __stopped = false; composeTestRule.runOnUiThread { __stopped = snglPressKey(%s, __press, __press.key, __press.ctrl, __press.alt, __press.shift, __press.meta) }; composeTestRule.waitForIdle(); if (__stopped) __stop() }", press, stop, testActivity), true
 	}
+	// A window's search is a person's: the app bar's search action pressed
+	// where the field is not open yet, the text put in the field, and the
+	// keyboard's search action, each tagged with the window's id by
+	// SnglAppBar.
+	if event == "search" && tt.Key() == nil && len(c.Args) == 1 && windowHandle(c.Receiver) {
+		text := lowerTestExpr(c.Args[0].Value, surf, compRecvs)
+		field := fmt.Sprintf("composeTestRule.onNode(androidx.compose.ui.test.hasTestTag(%q))", id+"__query")
+		return fmt.Sprintf("run { if (composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag(%q)).fetchSemanticsNodes().isEmpty()) { composeTestRule.onNode(androidx.compose.ui.test.hasTestTag(%q))%s; composeTestRule.waitForIdle() }; %s.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetText) { it(androidx.compose.ui.text.AnnotatedString(%s)) }; composeTestRule.waitForIdle(); %s.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnImeAction); composeTestRule.waitForIdle() }",
+			id+"__query", id+"__search", clickAction, field, text, field), true
+	}
 	tag := copyMatcher(id, tt.Key())
 	if carriesState(c.Args) {
 		// The tag sits on the override's root, the Row around the control and

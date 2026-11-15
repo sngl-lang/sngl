@@ -204,6 +204,76 @@ func _on_Back(b Back, press func()) {
     _rtBackOnPress(b, press)
 }
 
+// A window's search field, while it is searchable: a widget gtk4rt keeps
+// hidden among the window's content, which has the window show a toggle with
+// `system-search-symbolic` in its header bar and a GtkSearchBar under it,
+// holding a GtkSearchEntry. Control+F opens the bar as well, and Escape
+// closes it. Opening and closing it is reported as `searching`, each edit as
+// `query`, and Enter in the entry is `@search`.
+#[marks.intrinsic("gtk4:Search")]
+component Search(
+    hint       string,
+    :searching bool = false,
+    :query     string = "",
+    @search(text string),
+) ui.node
+
+#[go.native(_rtPkg, "gtk4rt.SearchNew")]
+func _rtSearchNew() Search
+
+#[go.native(_rtPkg, "gtk4rt.SearchSetHint")]
+func _rtSearchSetHint(s Search, hint string)
+
+#[go.native(_rtPkg, "gtk4rt.SearchSetSearching")]
+func _rtSearchSetSearching(s Search, v bool)
+
+#[go.native(_rtPkg, "gtk4rt.SearchSetQuery")]
+func _rtSearchSetQuery(s Search, q string)
+
+#[go.native(_rtPkg, "gtk4rt.SearchOnSearching")]
+func _rtSearchOnSearching(s Search, fn func(searching bool))
+
+#[go.native(_rtPkg, "gtk4rt.SearchOnQuery")]
+func _rtSearchOnQuery(s Search, fn func(query string))
+
+#[go.native(_rtPkg, "gtk4rt.SearchOnSearch")]
+func _rtSearchOnSearch(s Search, fn func(text string))
+
+#[gen.protocol(create)]
+func _create_Search() Search {
+    return _rtSearchNew()
+}
+
+#[gen.protocol(set)]
+func _set_Search_hint(s Search, hint string) {
+    _rtSearchSetHint(s, hint)
+}
+
+#[gen.protocol(set)]
+func _set_Search_searching(s Search, searching bool) {
+    _rtSearchSetSearching(s, searching)
+}
+
+#[gen.protocol(set)]
+func _set_Search_query(s Search, query string) {
+    _rtSearchSetQuery(s, query)
+}
+
+#[gen.protocol(on)]
+func _on_Search_searching(s Search, searching func(searching bool)) {
+    _rtSearchOnSearching(s, searching)
+}
+
+#[gen.protocol(on)]
+func _on_Search_query(s Search, query func(query string)) {
+    _rtSearchOnQuery(s, query)
+}
+
+#[gen.protocol(on)]
+func _on_Search_search(s Search, search func(text string)) {
+    _rtSearchOnSearch(s, search)
+}
+
 // One entry of a window's menu, and its submenu's entries: a box gtk4rt keeps
 // hidden among the window's content, from which the window builds the GMenu
 // behind its header bar's menu button. Picking one is no GTK signal on it but
@@ -291,8 +361,12 @@ func _on_MenuEntry(e MenuEntry, select func()) {
 //
 // Its menu's entries are drawn two deep: a top-level entry and its submenu. A
 // window whose call site gives it no `canGoBack` writes no Back, the `if`
-// folding away, and nor does one with no menu write an entry.
-const component ui.window[platform](title, visible, canGoBack, @error, @closed, @back, @key, content, favicon, menu) {
+// folding away, and nor does one with no menu write an entry, or one not
+// searchable a Search. A test's search is what the bar does: opened, given
+// the text and submitted; the Search is under an `if`, which a trigger
+// cannot reach into, so its keys are how a test reaches the bar itself --
+// Control+F, typing, Enter and Escape.
+const component ui.window[platform](title, visible, canGoBack, searchable, searching, query, searchHint, @error, @closed, @back, @key, @search, content, favicon, menu) {
     Toplevel(title=title, :visible=visible, @closed { closed() }, @key(k, ctrl, alt, shift, meta, editing, stop) {
         key(ui.KeyPress{key=k, ctrl=ctrl, alt=alt, shift=shift, meta=meta, editing=editing}, stop)
     }) {
@@ -311,7 +385,16 @@ const component ui.window[platform](title, visible, canGoBack, @error, @closed, 
                 }
             }
         }
+        if searchable {
+            Search(hint=searchHint, :searching=searching, :query=query, @search(text) { search(text) })
+        }
     }
+}
+
+func ui.window.search[platform](text) {
+    searching = true
+    query = text
+    search(text)
 }
 
 // --- Leaf widgets ---

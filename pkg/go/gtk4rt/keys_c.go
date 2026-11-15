@@ -13,3 +13,13 @@ package gtk4rt
 #include "keys.c"
 */
 import "C"
+
+import "unsafe"
+
+// textKey is key on the GtkText or GtkTextView w as a test presses it: what
+// it types inserted at the cursor, Enter activating an entry.
+func textKey(w unsafe.Pointer, key string, shift bool) {
+	c := C.CString(key)
+	defer C.free(unsafe.Pointer(c))
+	C.sngl_text_key((*C.GtkWidget)(w), c, C.bool(shift))
+}

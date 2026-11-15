@@ -110,6 +110,8 @@ func TestGObjectPropSet_EmitsGenericPath(t *testing.T) {
 		t.Fatalf("generate: %v", err)
 	}
 	model := string(files["model.go"])
+	// The harness lowers without optimizing, so the window's `if searchable`
+	// stays standing and its Search takes __n1: the nodes below start at 2.
 	for _, want := range []string{
 		// The helper definitions, emitted only when something needs them.
 		"static void sngl_set_prop(void *obj, const char *name, GValue *src)",
@@ -119,27 +121,27 @@ func TestGObjectPropSet_EmitsGenericPath(t *testing.T) {
 		// and freed at teardown (ReleaseTemps).
 		`m.__rel0 = C.CString("primary-icon-name")`,
 		`m.__rel1 = C.CString("edit-find")`,
-		`C.sngl_set_prop_string(unsafe.Pointer(m.__n1), m.__rel0, m.__rel1)`,
+		`C.sngl_set_prop_string(unsafe.Pointer(m.__n2), m.__rel0, m.__rel1)`,
 		`Free(m.__rel1)`,
 		`m.__rel2 = C.CString("enable-emoji-completion")`,
-		`C.sngl_set_prop_bool(unsafe.Pointer(m.__n1), m.__rel2, C.int(1))`,
+		`C.sngl_set_prop_bool(unsafe.Pointer(m.__n2), m.__rel2, C.int(1))`,
 		// An enum-typed property with no setter takes its member's value,
 		// which the set's match folds to, through the int helper.
 		`m.__rel4 = C.CString("accessible-role")`,
-		`C.sngl_set_prop_int(unsafe.Pointer(m.__n2), m.__rel4, C.int(3))`,
+		`C.sngl_set_prop_int(unsafe.Pointer(m.__n3), m.__rel4, C.int(3))`,
 		// A property whose GIR setter takes two values takes the generic
 		// path, and its object-pointer constructor parameter is nil rather
 		// than a bare 0 no cgo pointer type accepts. Its "hi" is the label's.
-		`C.sngl_set_prop_string(unsafe.Pointer(m.__n3), m.__rel5, m.__rel3)`,
+		`C.sngl_set_prop_string(unsafe.Pointer(m.__n4), m.__rel5, m.__rel3)`,
 		`C.gtk_text_buffer_new(nil)`,
 		`m.__rel7 = C.CString("scale")`,
-		`C.sngl_set_prop_double(unsafe.Pointer(m.__n4), m.__rel7, C.double(0.25))`,
+		`C.sngl_set_prop_double(unsafe.Pointer(m.__n5), m.__rel7, C.double(0.25))`,
 		// A property that does have a setter still calls it directly.
-		`C.gtk_entry_set_max_length((*C.GtkEntry)(unsafe.Pointer(m.__n1)), C.int(12))`,
+		`C.gtk_entry_set_max_length((*C.GtkEntry)(unsafe.Pointer(m.__n2)), C.int(12))`,
 		// The value is cast to what the setter's parameter is declared as,
 		// which GIR does not promise is the property's own type: a gint
 		// property whose setter takes a guint.
-		`C.gtk_grid_set_column_spacing((*C.GtkGrid)(unsafe.Pointer(m.__n5)), C.guint(C.int(4)))`,
+		`C.gtk_grid_set_column_spacing((*C.GtkGrid)(unsafe.Pointer(m.__n6)), C.guint(C.int(4)))`,
 	} {
 		if !strings.Contains(model, want) {
 			t.Errorf("model.go is missing:\n\t%s", want)

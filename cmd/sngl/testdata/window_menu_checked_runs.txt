@@ -94,7 +94,7 @@ func testAToggleEntryFollowsItsState(t test.Test, c app) {
     t.assert(c.autosave && c.main.menu[0].children[1].checked)
 }
 -- testrun/android/kotlin/app.sngl/app/1 --
-sha256:7abc8626ec36fcc2f07166c47f157d50
+sha256:e346c57fb4b1b4e0844ea1fbd28feb79
 {
   "results": [
     {

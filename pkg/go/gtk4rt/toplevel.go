@@ -76,6 +76,9 @@ type toplevel struct {
 	// made as the window is where it has either to show (applyBar).
 	bar, backButton, menuButton *C.GtkWidget
 	barDecided                  bool
+	// searchBar, searchEntry and searchToggle are the window's search, made
+	// where its content holds one (search.go).
+	searchBar, searchEntry, searchToggle *C.GtkWidget
 }
 
 // App is the parent a node at the root of the package body is attached to.
@@ -236,7 +239,7 @@ func ToplevelWindow(app, h Handle) Handle {
 		}
 		t.win = nil
 		if t.bar != nil {
-			t.backButton = nil
+			t.backButton, t.searchToggle = nil, nil
 		}
 		t.bar, t.menuButton, t.barDecided = nil, nil, false
 	})

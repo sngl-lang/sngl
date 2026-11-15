@@ -99,7 +99,7 @@ func parenthesized(args string) string {
 // activity as it would with nothing to close. A window with a `@key` handler
 // hears, while it is drawn, each key before anything in it does (keys.kt's
 // SnglWindowKeys), an Escape it leaves going to the system's back while it
-// can go back.
+// can go back or its search field is open, which the back closes first.
 func (cc *irComposeContext) renderScreen(n *ir.NodeInst) {
 	var body []string
 	if lam, ok := codegen.NodeProp(n, "onBack").(*ir.Lambda); ok && lam.Func != nil {
@@ -132,6 +132,11 @@ func (cc *irComposeContext) renderScreen(n *ir.NodeInst) {
 		if c := screenCanGoBack(n); c != nil {
 			escapes = cc.kc.EvalExpr(c)
 		}
+		// An open search field is closed by the back an Escape is.
+		if sn := screenSearchNode(n); sn != nil && codegen.NodeProp(sn, "searching") != nil {
+			s := codegen.NodeProp(sn, "searching")
+			escapes = "(" + escapes + ") || (" + cc.kc.EvalExpr(s) + ")"
+		}
 		cc.line("SnglWindowKeys(passEscape = %s, press = %s, %s)", escapes, screenKeyPress(lam), cc.lambdaArg("onKey", lam, 2))
 	}
 	if !screenDrawsBar(n) {
@@ -160,11 +165,15 @@ func (cc *irComposeContext) renderScreen(n *ir.NodeInst) {
 	if id := userTestTag(n); id != "" {
 		upTag = id + "__back"
 	}
+	searching, search := "", ""
+	if screenSearchable(n) {
+		searching, search = cc.screenSearch(n)
+	}
 	cc.line("SnglAppBar(title = %s, canGoBack = %s, upTag = %q, onUp = {", title, can, upTag)
 	for _, l := range up {
 		cc.line("    %s", l)
 	}
-	cc.line("}, icon = %s, actions = {", cc.screenIcon(n))
+	cc.line("}, %sicon = %s, actions = {", search, cc.screenIcon(n))
 	cc.indent++
 	if sc := n.Slots["actions"]; sc != nil {
 		outerRoot := cc.atRoot
@@ -189,10 +198,76 @@ func (cc *irComposeContext) renderScreen(n *ir.NodeInst) {
 		}
 		cc.line("}")
 	}
+	// After the way back, so an open search field is closed before the window
+	// goes back.
+	if searching != "" {
+		cc.line("%s(enabled = %s) {", cc.kc.Name("androidx.activity.compose.BackHandler"), searching)
+		cc.line("    __onSearching(false)")
+		cc.line("}")
+	}
 	if gated {
 		cc.indent--
 		cc.line("}")
 	}
+}
+
+// screenSearch answers the search arguments of a searchable Screen's
+// SnglAppBar call and the expression saying whether its field is open.
+// Closing it is the bar's and a BackHandler's both, so the Screen's
+// `onSearching` is a local, written here before the call, which the call is
+// handed and the handler calls.
+func (cc *irComposeContext) screenSearch(screen *ir.NodeInst) (searching, args string) {
+	n := screenSearchNode(screen)
+	searching = "false"
+	if e := codegen.NodeProp(n, "searching"); e != nil {
+		searching = cc.kc.EvalExpr(e)
+	}
+	query := `""`
+	if e := codegen.NodeProp(n, "query"); e != nil {
+		query = cc.kc.EvalExpr(e)
+	}
+	hint := `""`
+	if e := codegen.NodeProp(n, "hint"); e != nil {
+		hint = cc.kc.EvalExpr(e)
+	}
+	arg := func(name, as string) string {
+		lam, ok := codegen.NodeProp(n, name).(*ir.Lambda)
+		if !ok {
+			return as + " = {}"
+		}
+		return cc.lambdaArg(as, lam, 1)
+	}
+	open := arg("onSearching", "__onSearching")
+	cc.line("val %s", strings.Replace(open, "__onSearching = ", "__onSearching: (Boolean) -> Unit = ", 1))
+	args = fmt.Sprintf("searchable = true, searching = %s, query = %s, searchHint = %s, searchTag = %q, onSearching = __onSearching, %s, %s, ", searching, query, hint, userTestTag(screen), arg("onQuery", "onQuery"), arg("onSearch", "onSearch"))
+	return searching, args
+}
+
+// screenSearchable reports whether a Screen draws a search field: its
+// `search` slot holds a SnglSearch.
+func screenSearchable(n *ir.NodeInst) bool {
+	return screenSearchNode(n) != nil
+}
+
+// screenSearchNode is the SnglSearch in a Screen's `search` slot, which the
+// window's override writes there under `if searchable`, or nil.
+func screenSearchNode(n *ir.NodeInst) *ir.NodeInst {
+	sc := n.Slots["search"]
+	if sc == nil {
+		return nil
+	}
+	var found *ir.NodeInst
+	ir.WalkView(sc.Body, func(s ir.Stmt) bool {
+		if found != nil {
+			return false
+		}
+		if x, ok := s.(*ir.NodeInst); ok && x.Component != nil && x.Component.Intrinsic == "android:SnglSearch" {
+			found = x
+			return false
+		}
+		return true
+	})
+	return found
 }
 
 // screenIcon is the bar's icon: the window's favicon, drawn by the Screen's
@@ -237,7 +312,7 @@ func screenHearsKeys(n *ir.NodeInst) bool {
 // screenDrawsBar reports whether a Screen draws its app bar: given a way back
 // that is more than the literal `false` a window's default is, or actions.
 func screenDrawsBar(n *ir.NodeInst) bool {
-	if screenCanGoBack(n) != nil {
+	if screenCanGoBack(n) != nil || screenSearchable(n) {
 		return true
 	}
 	sc := n.Slots["actions"]

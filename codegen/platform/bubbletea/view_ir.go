@@ -383,7 +383,7 @@ func rendersPart(s ir.Stmt) bool {
 		// answered by the tree; what reads it is AnalyzeCommon, and Init()
 		// arms what it found. Nothing is drawn for it here, and a part joined
 		// for one is a blank line in the box.
-		return !ir.IsTimerPrimitive(n.Component)
+		return !ir.IsTimerPrimitive(n.Component) && btIntrinsic(n) != searchLineTag
 	case *ir.LocalVar:
 		return false
 	case *ir.If, *ir.Match:
@@ -423,7 +423,25 @@ func draws(s ir.Stmt) bool {
 // renderScreen draws a window's content, under its title line where it was
 // given a way back (screenGoesBack): the title in bold, `‹` before it while
 // the window can go back.
+//
+// A searchable window's open search line is drawn over all of it.
 func (vc *irViewContext) renderScreen(s *ir.NodeInst, resultVar string) {
+	vc.renderScreenBody(s, resultVar)
+	sl := searchLineIn(s.Children)
+	if sl == nil {
+		return
+	}
+	searching := "false"
+	if e := codegen.NodeProp(sl, "searching"); e != nil {
+		searching = vc.gc.EvalExpr(e)
+	}
+	vc.line("if %s {", searching)
+	vc.line("	%s = lipgloss.JoinVertical(lipgloss.Left, m.%s.View(), %s)", resultVar, searchField, resultVar)
+	vc.line("}")
+}
+
+// renderScreenBody is a window's content under its title line.
+func (vc *irViewContext) renderScreenBody(s *ir.NodeInst, resultVar string) {
 	can := screenGoesBack(s)
 	if can == nil {
 		vc.renderBranch(s.Children, resultVar)
@@ -457,7 +475,7 @@ func screenGoesBack(s *ir.NodeInst) ir.Expr {
 func (vc *irViewContext) renderStmt(stmt ir.Stmt, resultVar string) {
 	switch s := stmt.(type) {
 	case *ir.NodeInst:
-		if ir.IsTimerPrimitive(s.Component) {
+		if ir.IsTimerPrimitive(s.Component) || btIntrinsic(s) == searchLineTag {
 			return // see rendersPart
 		}
 		if btIntrinsic(s) == "Screen" {

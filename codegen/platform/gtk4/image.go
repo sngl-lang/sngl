@@ -46,6 +46,10 @@ const (
 // which no signal of a range says.
 const sliderTag = "Slider"
 
+// searchTag is gtk4.sngl's `Search`, a window's search field, which gtk4rt
+// keeps hidden among the window's content as it does a way back.
+const searchTag = "Search"
+
 // imagePictureProp is `ImageUrl`'s picture, the owned value its source derives
 // from the URL (gtk4.sngl's `Picture`).
 const imagePictureProp = "picture"
@@ -64,7 +68,7 @@ func primitiveCType(tag string) string {
 		return "GtkPicture"
 	case scrollTag:
 		return "GtkScrolledWindow"
-	case backTag:
+	case backTag, searchTag:
 		return "GtkLabel"
 	case sliderTag:
 		return "GtkScale"

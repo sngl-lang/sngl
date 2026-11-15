@@ -922,6 +922,31 @@ service, showing a native widget, a slider — not media-specific.
   quotes and code on gtk4, android and bubbletea (wrapped), for article
   bodies (Cog will send Markdown converted from sanitized HTML).
 
+### Window search
+
+`ui.window`'s `searchable`, `:searching`, `:query`, `searchHint` and
+`@search` (design/windows.md) left these:
+
+- [ ] **A test's search presses the button only on android.** Elsewhere
+  `c.main.search(text)` is a trigger override that writes `searching` and
+  `query` and emits `@search`: gtk4's `Search` is under an `if`, which a
+  trigger cannot read a node of, and html, fyne and win32 draw the button
+  and the field as nodes no test names. Keys reach the real field on gtk4
+  (Control+F, typing, Enter, Escape), bubbletea (`/`, typing, Enter, esc),
+  html (Enter and Escape in the focused field) and fyne (Escape); html's
+  typing is not reachable, a synthetic key typing nothing.
+- [ ] **fyne and win32 do not focus the field as it opens**, so a person
+  clicks into it after the Search button; neither has a way for an override
+  to focus a `ui.input`.
+- [ ] **win32 closes the field only with its Close button**: its window
+  hears no key (no `@key` either).
+- [ ] **gtk4's inline-cgo mode** builds the `Search` but is untested with it.
+- [ ] **android: an Escape closing the field is untested.** SnglWindowKeys
+  passes an Escape on to the system's back while the field is open, as it
+  does while the window can go back, but a test's key is handed to the decor
+  view, past the system's translation of Escape into a back, so neither is
+  pinned by a run.
+
 ### bubbletea
 
 - [ ] Verify against the app's TUI mockup what ISSUES.md bug 8 still lists:
