@@ -53,6 +53,15 @@ var keysKt string
 //go:embed focus.kt
 var focusKt string
 
+// submitKt is snglSubmitActions's, a one-line field's answer to its IME
+// action, and focusReportKt snglFocusReport's, a field's @focus and @blur.
+//
+//go:embed submit.kt
+var submitKt string
+
+//go:embed focusreport.kt
+var focusReportKt string
+
 // sliderKt is SnglSlider's, which holds the position the user is choosing
 // apart from the program's one-way value.
 //
@@ -84,6 +93,8 @@ var shippedComposables = []struct {
 	{intrinsic: intrinsicNS + "SnglScroll", call: "snglFlexible", name: "SnglFlexible", src: flexibleKt},
 	{intrinsic: windowKeys, name: "SnglWindowKeys", src: keysKt},
 	{call: "snglUnfocusable", name: "SnglUnfocusable", src: focusKt},
+	{call: "snglSubmitActions", name: "SnglSubmitActions", src: submitKt},
+	{call: "snglFocusReport", name: "SnglFocusReport", src: focusReportKt},
 	{intrinsic: intrinsicNS + "SnglDrawer", name: "SnglDrawer", src: drawerKt},
 	{intrinsic: intrinsicNS + "SnglSlider", name: "SnglSlider", src: sliderKt},
 	{intrinsic: intrinsicNS + "SnglIconButton", name: "SnglIconButton", src: iconButtonKt},

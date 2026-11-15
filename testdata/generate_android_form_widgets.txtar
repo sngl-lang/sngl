@@ -1,14 +1,14 @@
 The four form widgets android renders as a text field, a dropdown and a bar,
 pinned together, each a declared override in lib/platform/android.
 
-input and datepicker are both Compose's OutlinedTextField. The placeholder is
-its `label`, which takes content rather than a value, so the intrinsic declares
-it as a slot -- and the override's `if placeholder != ""` is the whole of that
-slot's body, so a field given no placeholder passes no `label` argument at all.
-That is not the same widget as one labeled with nothing: `label = {}` still
-reserves the space and notches the outline. It only folds that way for a
-placeholder the compiler can see; a run-time one keeps the argument and the
-`if` inside it.
+input and select are both Compose's OutlinedTextField. An input's placeholder
+is its `placeholder` and a select's its floating `label`; each takes content
+rather than a value, so the intrinsic declares it as a slot -- and the
+override's `if placeholder != ""` is the whole of that slot's body, so a field
+given no placeholder passes no argument for it at all. That is not the same
+widget as one labeled with nothing: `label = {}` still reserves the space and
+notches the outline. It only folds that way for a placeholder the compiler can
+see; a run-time one keeps the argument and the `if` inside it.
 
 datepicker's `value` is an `option[date]`, which is what lets the override show
 nothing for a date nobody picked -- a `date`'s zero is the first day of year
@@ -17,7 +17,7 @@ one and would otherwise pre-fill every empty field with it.
 select is the one that holds state: whether its menu is open, a var of the
 override, which is a cell of each select.
 
-deny out/kotlin/android/MainScreen.kt `value = plain.*label` -- `plain` is the field given no placeholder: it passes no label argument at all, not an empty one
+deny out/kotlin/android/MainScreen.kt `value__inst1 = t\n[^\n]*\n\}\), (label|placeholder) =` -- `plain` is the field given no placeholder: it passes no placeholder argument at all, not an empty one
 deny out/kotlin/android/MainScreen.kt `"[^"]*" != ""` -- the override's placeholder test is a constant here and folds away; it does not reach the emitted lambda
 
 -- app.sngl --
@@ -64,6 +64,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.clickable
@@ -120,15 +123,23 @@ fun MainScreen() {
             }
         }
         Column {
-            OutlinedTextField(value = value__inst0, readOnly = false, modifier = Modifier.safeDrawingPadding(), onValueChange = { v ->
-                value__inst0 = v
-                name = v
-            }, label = {
+            OutlinedTextField(value = value__inst0, readOnly = false, enabled = true, singleLine = true, modifier = Modifier.snglFocusReport({  ->
+}, {  ->
+}).safeDrawingPadding(), onValueChange = { v ->
+                var t = v
+                value__inst0 = t
+                name = t
+            }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done), keyboardActions = snglSubmitActions(ImeAction.Done, {  ->
+}), placeholder = {
                 Text(text = "Name", modifier = Modifier)
             })
-            OutlinedTextField(value = value__inst1, readOnly = false, modifier = Modifier.safeDrawingPadding(), onValueChange = { v ->
-                value__inst1 = v
-            })
+            OutlinedTextField(value = value__inst1, readOnly = false, enabled = true, singleLine = true, modifier = Modifier.snglFocusReport({  ->
+}, {  ->
+}).safeDrawingPadding(), onValueChange = { v ->
+                var t = v
+                value__inst1 = t
+            }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done), keyboardActions = snglSubmitActions(ImeAction.Done, {  ->
+}))
             Box(modifier = Modifier.snglChooses({ v: String ->
     choose__inst0(v)
 }).safeDrawingPadding()) {
@@ -289,5 +300,43 @@ private fun parseDate(s: String): String? =
     } catch (e: DateTimeParseException) {
         null
     }
+-- out/kotlin/android/SnglFocusReport.kt --
+package test.sngl.app
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
+
+// snglFocusReport tells a control's focus arriving and leaving. Compose tells
+// a new onFocusChanged the state it attaches in, unfocused, which is no blur,
+// so whether the control held the focus is remembered across the
+// compositions that rebuild the modifier.
+@Composable
+fun Modifier.snglFocusReport(onFocus: () -> Unit, onBlur: () -> Unit): Modifier {
+    val held = remember { booleanArrayOf(false) }
+    return onFocusChanged { s ->
+        if (s.isFocused != held[0]) {
+            held[0] = s.isFocused
+            if (s.isFocused) onFocus() else onBlur()
+        }
+    }
+}
+-- out/kotlin/android/SnglSubmitActions.kt --
+package test.sngl.app
+
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.ui.text.input.ImeAction
+
+// snglSubmitActions is a one-line field's answer to its IME action -- the
+// on-screen keyboard's action key, or Enter on a hardware keyboard, which a
+// single-line field takes as that action: onSubmit, then what the action does
+// by default (Done hides the keyboard). Compose says it in a lambda with a
+// receiver, which SNGL has no way to write.
+fun snglSubmitActions(imeAction: ImeAction, onSubmit: () -> Unit): KeyboardActions =
+    KeyboardActions(onAny = {
+        onSubmit()
+        defaultKeyboardAction(imeAction)
+    })
 -- run/kotlin/android --
-pass sha256:c3d4287149fc71101d7c3e5edd6fca09
+pass sha256:1a7dcedf819cfda0d036b7d0efe61690

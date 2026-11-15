@@ -198,28 +198,67 @@ const component shapes.image[platform](width, height, shapes) {
     }
 }
 
-// The placeholder is Compose's floating `label`. A field given none must get
-// no `label` argument rather than an empty one, so the conditional is the
-// slot's whole body: a literal placeholder folds the slot away and a slot that
-// renders nothing is not passed. A placeholder only known at run time cannot
-// be answered that way and keeps the argument, so an empty one shows as the
-// notched, uncaptioned field the fold exists to avoid.
-const component ui.input[platform](placeholder, readonly, value, style, @input, @change) {
+// A field of one line, as ui.input is everywhere: Enter on a hardware
+// keyboard is its IME action rather than a line break, and the action --
+// Search for a search, Go for an address, Done otherwise -- commits the text
+// and submits it, @change and then @submit, in the order gtk4's activate
+// reports them. `type` is the keyboard asked for, and a password is shown
+// masked. Text longer than `maxLength` is cut to it as it arrives, a paste
+// included, as html's maxlength cuts it.
+//
+// The placeholder is Compose's `placeholder`, shown in the empty field alone,
+// not its floating `label`, which stays above the field as a caption once the
+// user has typed: an example address is no name for what was typed over it. A
+// field given none must get no `placeholder` argument rather than an empty
+// one, so the conditional is the slot's whole body: a literal placeholder
+// folds the slot away and a slot that renders nothing is not passed.
+const component ui.input[platform](placeholder, readonly, value, disabled, type, maxLength, focusable, style, @input, @change, @focus, @blur, @submit) {
     OutlinedTextField(
         value = value,
         readOnly = readonly,
-        modifier = modifierOf(style, flexShare),
+        enabled = !disabled,
+        singleLine = true,
+        modifier = focusOf(modifierOf(style, flexShare), focusable).snglFocusReport(onFocus=func() { focus() }, onBlur=func() { blur() }),
         onValueChange = func(v) {
-            value = v
-            input(v)
-            change(v)
+            var t = maxLength > 0 && v.length() > maxLength ? v.substring(0, maxLength) : v
+            value = t
+            input(t)
+            change(t)
         },
+        keyboardOptions = keyboardOptionsOf(keyboardType=keyboardOf(type), imeAction=imeActionOf(type)),
+        keyboardActions = submitActionsOf(imeActionOf(type), func() {
+            change(value)
+            submit()
+        }),
+        visualTransformation = type == ui.InputType.password ? passwordMask() : showsText,
     ) {
-        component label {
+        component placeholder {
             if placeholder != "" {
                 Text(text=placeholder) {}
             }
         }
+    }
+}
+
+// The keyboard a field holding `t` asks for.
+const func keyboardOf(t ui.InputType) KeyboardType {
+    return match t {
+        url => keyboardUri
+        email => keyboardEmail
+        number => keyboardNumber
+        tel => keyboardPhone
+        password => keyboardPassword
+        text, search => keyboardText
+    }
+}
+
+// The action a field holding `t` puts on the keyboard's action key: what
+// pressing it does, which is to submit.
+const func imeActionOf(t ui.InputType) ImeAction {
+    return match t {
+        search => imeSearch
+        url => imeGo
+        text, password, email, number, tel => imeDone
     }
 }
 

@@ -1020,6 +1020,18 @@ named.
   `TabRow` in `SnglTabs.kt` leaves `Tab`'s `unselectedContentColor` at its
   default, the selected one, so every bottom tab reads orange; it should be
   `onSurfaceVariant`.
+- [X] **android: Enter in a `ui.input` typed a line break.** The field was
+  not `singleLine` and nothing answered its IME action, so the sign-in
+  screen's `@submit` never ran; it now submits, takes its `type`'s keyboard
+  and shows its placeholder as a hint (`android_input_enter_submits_runs`).
+- [ ] **`ui.input`'s `@submit` runs only on android.** gtk4, win32, html,
+  fyne and bubbletea report Enter as `@change` alone (gtk4's and win32's
+  activate, fyne's submit) or not at all, so the sign-in screen's
+  `@submit` does nothing there. android also still fires `@change` on each
+  edit as well as on Enter, which a test's `change` trigger (a SetText)
+  relies on; the declaration says commit only. Its `maxLength` counts
+  UTF-16 units, and Kotlin's `string.substring` does not clamp as the spec
+  says.
 - [ ] **Two `draw.path`s in one drawing fail the build on gtk4 and android.**
   Each path's draw body is spliced into the one drawing scope, so its locals
   collide: gtk4's `at := Point{}` ("no new variables on left side of :="),
