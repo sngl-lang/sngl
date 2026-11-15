@@ -851,6 +851,10 @@ service, showing a native widget, a slider — not media-specific.
   SNGL `enum`: struct fields and results of that type take it, and `match`
   and `==` read its members by name. Values crossing to android's golib
   stay integers.
+- [ ] **`go:` importer: initialisms.** A Go field `URL` reaches the Go
+  targets as `Url` (`c.__prop_reading.Url undefined ... but does have field URL`), so a facade struct with an initialism field doesn't build on
+  gtk4 or bubbletea. cog-feed-sngl's `core/ui.Reader` names its field
+  `Link` to dodge it. The generated Go should use the Go field's own name.
 - [ ] **A const func returning a spread struct folds to `null`.**
   `const func f(s ui.Style) ui.Style { return ui.Style{...s, padding = null} }`
   called with a literal style emitted `styleModifier(null, true)` on android,
