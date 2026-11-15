@@ -1046,6 +1046,22 @@ named.
   (`cmd/sngl/testdata/android_drawn_favicon_runs.txt`).
 - [X] **android: `draw.line` ignored `lineCap`**: the ends were square.
   `drawLine` is handed the style's cap (`android_drawn_favicon_runs`).
+- [X] **android: a path's arcTo after a moveTo drew a stray stub.** The draw
+  body's emitter had no case for an assignment, so the path override's
+  `at = ...` was dropped and every tangent arc was solved from the origin.
+  Any statement it has no case for is now the language's to write
+  (`cmd/sngl/testdata/android_path_arc_from_moveto_runs.txt`).
+- [X] **android: a drawing shown as an image did not fill the image's box.**
+  It was a Canvas sized in dp whose shapes drew in unscaled pixels, so a
+  96-unit favicon spilled out of its 24dp slot. The drawing is now scaled
+  into the box as html's `<img>` contains it, and `SnglImage` hands its size
+  down (`cmd/sngl/testdata/android_drawn_image_fills_box_runs.txt`).
+- [ ] **android: a `center` canvas draws in pixels in a box sized in dp**:
+  `draw.canvas` without a `scalingMode` is `Modifier.size(w.dp, h.dp)`, but
+  its shapes are not scaled by the density, so on a phone the drawing fills
+  only `1/density` of it. Robolectric's mdpi hides it.
+- [ ] **android: `ui.image`'s `fit` is not read**: every source is
+  contained, whatever `fit` says.
 - [ ] **android: uint8 arithmetic doesn't reach Kotlin**: `uint8(n * 85)`
   emits an `Int` where a `UByte` is wanted, and the checker types a literal
   under `uint8(…)` as uint8 ("operator + not defined for int and uint8").

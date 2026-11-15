@@ -1660,7 +1660,9 @@ class SnglImageEvents(val load: () -> Unit, val error: (String) -> Unit)
 val LocalSnglImageEvents = staticCompositionLocalOf<SnglImageEvents?> { null }
 
 // SnglImage is an image on this platform: a box holding its source, which
-// reports to it.
+// reports to it. The box hands its own size down as the source's least, so a
+// source fills a box the image's style sizes, as html's `<img>` fills its
+// frame, and keeps its own size where the style sets none.
 @Composable
 fun SnglImage(
     modifier: Modifier = Modifier,
@@ -1669,7 +1671,7 @@ fun SnglImage(
     src: @Composable () -> Unit,
 ) {
     CompositionLocalProvider(LocalSnglImageEvents provides SnglImageEvents(onLoad, onError)) {
-        Box(modifier = modifier) { src() }
+        Box(modifier = modifier, propagateMinConstraints = true) { src() }
     }
 }
 
@@ -2033,6 +2035,6 @@ pass sha256:4a19961ae5f2c22c86eb5adb5bdb5ae8
 -- run/go/gtk4 --
 pass sha256:bcd0684895ca359d4214dfd0dc796863
 -- run/kotlin/android --
-pass sha256:8338aba402cb7e693d28bd30a4cfecec
+pass sha256:84862b2549add049ab1a15d938dc48a1
 -- run/none/html --
 pass sha256:79e8ecd80000ed2b457f6767df8775b3

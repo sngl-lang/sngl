@@ -1002,12 +1002,15 @@ fun MainScreen() {
             for (c in listOf(_step__record(x = 4.0, y = 12.0, cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0), _step__record(op = SnglPathOp.LINETO, x = 30.0, y = 36.0, cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0), _step__record(op = SnglPathOp.BEZIERTO, x = 56.0, y = 36.0, cx1 = 34.0, cy1 = 12.0, cx2 = 44.0, cy2 = 12.0, r = 0.0), _step__record(op = SnglPathOp.ARCTO, x = 40.0, y = 12.0, cx1 = 56.0, cy1 = 12.0, cx2 = 0.0, cy2 = 0.0, r = 4.0), _step__record(op = SnglPathOp.CLOSE, x = 0.0, y = 0.0, cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0))) {
                 if ((c.op == SnglPathOp.MOVETO)) {
                     p.moveTo(c.x.toFloat(), c.y.toFloat())
+                    at = Point(x = c.x, y = c.y)
                 }
                 if ((c.op == SnglPathOp.LINETO)) {
                     p.lineTo(c.x.toFloat(), c.y.toFloat())
+                    at = Point(x = c.x, y = c.y)
                 }
                 if ((c.op == SnglPathOp.BEZIERTO)) {
                     p.cubicTo(c.cx1.toFloat(), c.cy1.toFloat(), c.cx2.toFloat(), c.cy2.toFloat(), c.x.toFloat(), c.y.toFloat())
+                    at = Point(x = c.x, y = c.y)
                 }
                 if ((c.op == SnglPathOp.ARCTO)) {
                     var a = tangentArc(at, Point(x = c.cx1, y = c.cy1), Point(x = c.x, y = c.y), c.r)
@@ -1017,6 +1020,7 @@ fun MainScreen() {
                         p.lineTo(a.tangent1.x.toFloat(), a.tangent1.y.toFloat())
                         p.arcTo(rect = Rect(left = (a.center.x - c.r).toFloat(), top = (a.center.y - c.r).toFloat(), right = (a.center.x + c.r).toFloat(), bottom = (a.center.y + c.r).toFloat()), startAngleDegrees = ((a.start * 180.0) / 3.141592653589793).toFloat(), sweepAngleDegrees = ((a.sweep * 180.0) / 3.141592653589793).toFloat(), forceMoveTo = false)
                     }
+                    at = a.tangent2
                 }
                 if ((c.op == SnglPathOp.CLOSE)) {
                     p.close()
@@ -1164,7 +1168,9 @@ class SnglImageEvents(val load: () -> Unit, val error: (String) -> Unit)
 val LocalSnglImageEvents = staticCompositionLocalOf<SnglImageEvents?> { null }
 
 // SnglImage is an image on this platform: a box holding its source, which
-// reports to it.
+// reports to it. The box hands its own size down as the source's least, so a
+// source fills a box the image's style sizes, as html's `<img>` fills its
+// frame, and keeps its own size where the style sets none.
 @Composable
 fun SnglImage(
     modifier: Modifier = Modifier,
@@ -1173,7 +1179,7 @@ fun SnglImage(
     src: @Composable () -> Unit,
 ) {
     CompositionLocalProvider(LocalSnglImageEvents provides SnglImageEvents(onLoad, onError)) {
-        Box(modifier = modifier) { src() }
+        Box(modifier = modifier, propagateMinConstraints = true) { src() }
     }
 }
 
@@ -1324,6 +1330,6 @@ pass sha256:b68b6114bf84643957dbfc33b02c6f19
 -- run/go/gtk4 --
 pass sha256:85972220fb1189f0fb9aa7265717b89f
 -- run/kotlin/android --
-pass sha256:e6aab73d947cd3b1c03214f3c7ae16d8
+pass sha256:deee9f264a58718dc547d2a9f4bc23be
 -- run/none/html --
 pass sha256:068c95dd5ffaa1069ec004df0dfb27a5

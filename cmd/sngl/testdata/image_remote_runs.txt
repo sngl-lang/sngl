@@ -65,7 +65,7 @@ window {
     pictures
 }
 -- testrun/android/kotlin/app.sngl/moved/1 --
-sha256:85f194c29c03d85b6fa2bd95cd72a2be
+sha256:7b550b5b1d870d0d7ee903bc9f143a40
 {
   "results": [
     {
@@ -75,7 +75,7 @@ sha256:85f194c29c03d85b6fa2bd95cd72a2be
   ]
 }
 -- testrun/android/kotlin/app.sngl/pictures/1 --
-sha256:f65676d100671a87c59433287ebed6ab
+sha256:d90d465a4fff65a968dfcb2c42b7d49a
 {
   "results": [
     {

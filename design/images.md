@@ -66,7 +66,24 @@ does with it is each target's:
   `SnglAssets.active` while it is fetched, which a Robolectric test's wait for
   idle waits on as it does `SnglCodec.active` (`activeCounters`). A URL in a
   `canvasImage` still paints nothing. A drawing is a `Canvas`, which repaints
-  by recomposition when what it reads changes. A window's favicon is the app
+  by recomposition when what it reads changes. Shown as an image, its width
+  by height units are scaled into the image's box, kept square and centered
+  -- html's `object-fit: contain` -- and `SnglImage`'s box hands its size
+  down as its source's least (`propagateMinConstraints`), so a drawing
+  smaller than the box fills it and one the style leaves unsized keeps its
+  own size in dp. Before, the Canvas was sized in dp, clamped by the box, and
+  its shapes drew in pixels unscaled: a 96-unit favicon in the 24dp app bar
+  slot spilled onto the title
+  (`cmd/sngl/testdata/android_drawn_image_fills_box_runs.txt`). The draw body
+  is written by `emitDrawStmts`, whose cases are only where a drawing differs
+  from code -- a canvas intrinsic, a nested `if`/`for`/`match` walked by
+  itself -- and every other statement is the language's to write. It had no
+  default, so the path override's `at = ...` in each step's branch was
+  dropped, `at` stayed the origin, and an arcTo after a moveTo was solved
+  from (0, 0) and drew a stray stub
+  (`cmd/sngl/testdata/android_path_arc_from_moveto_runs.txt`). The other
+  targets hand the body to their language's statement walker whole. A
+  window's favicon is the app
   bar's icon: the Window override puts the source in its `Screen`'s `icon`
   slot, so the splice (`walkCanvases`) and codegen's walk for drawings
   (`collectCanvases`) descend into a node's slots as well as its children.

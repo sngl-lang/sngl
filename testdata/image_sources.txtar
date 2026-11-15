@@ -2270,6 +2270,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -2553,7 +2555,11 @@ fun MainScreen() {
             }
             SnglImage(modifier = Modifier, onLoad = {}, onError = {}) {
                 Canvas(modifier = Modifier.size(16.dp, 16.dp)) {
-                    drawCircle(color = androidx.compose.ui.graphics.Color(red = 51, green = 102, blue = 204, alpha = 255), radius = radius__inst0.toFloat(), center = Offset(8.0.toFloat(), 8.0.toFloat()))
+                    translate(left = (size.width - minOf(size.width / 16f, size.height / 16f) * 16f) / 2f, top = (size.height - minOf(size.width / 16f, size.height / 16f) * 16f) / 2f) {
+                        scale(scale = minOf(size.width / 16f, size.height / 16f), pivot = Offset.Zero) {
+                            drawCircle(color = androidx.compose.ui.graphics.Color(red = 51, green = 102, blue = 204, alpha = 255), radius = radius__inst0.toFloat(), center = Offset(8.0.toFloat(), 8.0.toFloat()))
+                        }
+                    }
                 }
             }
             if ((failed__inst0 || !hasPhoto__inst0)) {
@@ -2734,7 +2740,9 @@ class SnglImageEvents(val load: () -> Unit, val error: (String) -> Unit)
 val LocalSnglImageEvents = staticCompositionLocalOf<SnglImageEvents?> { null }
 
 // SnglImage is an image on this platform: a box holding its source, which
-// reports to it.
+// reports to it. The box hands its own size down as the source's least, so a
+// source fills a box the image's style sizes, as html's `<img>` fills its
+// frame, and keeps its own size where the style sets none.
 @Composable
 fun SnglImage(
     modifier: Modifier = Modifier,
@@ -2743,7 +2751,7 @@ fun SnglImage(
     src: @Composable () -> Unit,
 ) {
     CompositionLocalProvider(LocalSnglImageEvents provides SnglImageEvents(onLoad, onError)) {
-        Box(modifier = modifier) { src() }
+        Box(modifier = modifier, propagateMinConstraints = true) { src() }
     }
 }
 
@@ -3278,6 +3286,6 @@ pass sha256:46b0d9c399a635f8e566000346768e50
 -- run/go/gtk4 --
 pass sha256:c3b3e142b38a23d858d8cb5fbe6b1c53
 -- run/kotlin/android --
-pass sha256:107f109f6cf536ef862fc0ab22263b26
+pass sha256:03cc28123f065648b17a86feaab775b5
 -- run/none/html --
 pass sha256:fd9e756d36c2819f6f8fc6903b8f159c

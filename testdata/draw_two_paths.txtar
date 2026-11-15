@@ -1630,10 +1630,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Button
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -1779,59 +1781,71 @@ fun MainScreen() {
         }, icon = {
             SnglImage(modifier = Modifier.width(Dp(24.0f)).height(Dp(24.0f))) {
                 Canvas(modifier = Modifier.size(24.dp, 24.dp)) {
-                    var p: androidx.compose.ui.graphics.Path = Path()
-                    var at = Point()
-                    for (c in listOf(_step__record(x = 4.0, y = 4.0, cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0), _step__record(op = SnglPathOp.ARCTO, x = 20.0, y = 20.0, cx1 = 20.0, cy1 = 4.0, cx2 = 0.0, cy2 = 0.0, r = frame__inst0.toDouble()))) {
-                        if ((c.op == SnglPathOp.MOVETO)) {
-                            p.moveTo(c.x.toFloat(), c.y.toFloat())
-                        }
-                        if ((c.op == SnglPathOp.LINETO)) {
-                            p.lineTo(c.x.toFloat(), c.y.toFloat())
-                        }
-                        if ((c.op == SnglPathOp.BEZIERTO)) {
-                            p.cubicTo(c.cx1.toFloat(), c.cy1.toFloat(), c.cx2.toFloat(), c.cy2.toFloat(), c.x.toFloat(), c.y.toFloat())
-                        }
-                        if ((c.op == SnglPathOp.ARCTO)) {
-                            var a = tangentArc(at, Point(x = c.cx1, y = c.cy1), Point(x = c.x, y = c.y), c.r)
-                            if (a.degenerate) {
-                                p.lineTo(c.cx1.toFloat(), c.cy1.toFloat())
-                            } else {
-                                p.lineTo(a.tangent1.x.toFloat(), a.tangent1.y.toFloat())
-                                p.arcTo(rect = Rect(left = (a.center.x - c.r).toFloat(), top = (a.center.y - c.r).toFloat(), right = (a.center.x + c.r).toFloat(), bottom = (a.center.y + c.r).toFloat()), startAngleDegrees = ((a.start * 180.0) / 3.141592653589793).toFloat(), sweepAngleDegrees = ((a.sweep * 180.0) / 3.141592653589793).toFloat(), forceMoveTo = false)
+                    translate(left = (size.width - minOf(size.width / 24f, size.height / 24f) * 24f) / 2f, top = (size.height - minOf(size.width / 24f, size.height / 24f) * 24f) / 2f) {
+                        scale(scale = minOf(size.width / 24f, size.height / 24f), pivot = Offset.Zero) {
+                            var p: androidx.compose.ui.graphics.Path = Path()
+                            var at = Point()
+                            for (c in listOf(_step__record(x = 4.0, y = 4.0, cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0), _step__record(op = SnglPathOp.ARCTO, x = 20.0, y = 20.0, cx1 = 20.0, cy1 = 4.0, cx2 = 0.0, cy2 = 0.0, r = frame__inst0.toDouble()))) {
+                                if ((c.op == SnglPathOp.MOVETO)) {
+                                    p.moveTo(c.x.toFloat(), c.y.toFloat())
+                                    at = Point(x = c.x, y = c.y)
+                                }
+                                if ((c.op == SnglPathOp.LINETO)) {
+                                    p.lineTo(c.x.toFloat(), c.y.toFloat())
+                                    at = Point(x = c.x, y = c.y)
+                                }
+                                if ((c.op == SnglPathOp.BEZIERTO)) {
+                                    p.cubicTo(c.cx1.toFloat(), c.cy1.toFloat(), c.cx2.toFloat(), c.cy2.toFloat(), c.x.toFloat(), c.y.toFloat())
+                                    at = Point(x = c.x, y = c.y)
+                                }
+                                if ((c.op == SnglPathOp.ARCTO)) {
+                                    var a = tangentArc(at, Point(x = c.cx1, y = c.cy1), Point(x = c.x, y = c.y), c.r)
+                                    if (a.degenerate) {
+                                        p.lineTo(c.cx1.toFloat(), c.cy1.toFloat())
+                                    } else {
+                                        p.lineTo(a.tangent1.x.toFloat(), a.tangent1.y.toFloat())
+                                        p.arcTo(rect = Rect(left = (a.center.x - c.r).toFloat(), top = (a.center.y - c.r).toFloat(), right = (a.center.x + c.r).toFloat(), bottom = (a.center.y + c.r).toFloat()), startAngleDegrees = ((a.start * 180.0) / 3.141592653589793).toFloat(), sweepAngleDegrees = ((a.sweep * 180.0) / 3.141592653589793).toFloat(), forceMoveTo = false)
+                                    }
+                                    at = a.tangent2
+                                }
+                                if ((c.op == SnglPathOp.CLOSE)) {
+                                    p.close()
+                                }
                             }
-                        }
-                        if ((c.op == SnglPathOp.CLOSE)) {
-                            p.close()
+                            drawPath(path = p, color = androidx.compose.ui.graphics.Color(red = 255, green = 255, blue = 255, alpha = 255), style = Stroke(width = 2.0.toFloat(), cap = strokeCap(SnglLineCap.ROUND), join = strokeJoin(SnglLineJoin.MITER)))
+                            var p__l2: androidx.compose.ui.graphics.Path = Path()
+                            var at__l2 = Point()
+                            for (c in listOf(_step__record(x = 4.0, y = 20.0, cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0), _step__record(op = SnglPathOp.LINETO, x = 12.0, y = 20.0, cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0))) {
+                                if ((c.op == SnglPathOp.MOVETO)) {
+                                    p__l2.moveTo(c.x.toFloat(), c.y.toFloat())
+                                    at__l2 = Point(x = c.x, y = c.y)
+                                }
+                                if ((c.op == SnglPathOp.LINETO)) {
+                                    p__l2.lineTo(c.x.toFloat(), c.y.toFloat())
+                                    at__l2 = Point(x = c.x, y = c.y)
+                                }
+                                if ((c.op == SnglPathOp.BEZIERTO)) {
+                                    p__l2.cubicTo(c.cx1.toFloat(), c.cy1.toFloat(), c.cx2.toFloat(), c.cy2.toFloat(), c.x.toFloat(), c.y.toFloat())
+                                    at__l2 = Point(x = c.x, y = c.y)
+                                }
+                                if ((c.op == SnglPathOp.ARCTO)) {
+                                    var a__l2 = tangentArc(at__l2, Point(x = c.cx1, y = c.cy1), Point(x = c.x, y = c.y), c.r)
+                                    if (a__l2.degenerate) {
+                                        p__l2.lineTo(c.cx1.toFloat(), c.cy1.toFloat())
+                                    } else {
+                                        p__l2.lineTo(a__l2.tangent1.x.toFloat(), a__l2.tangent1.y.toFloat())
+                                        p__l2.arcTo(rect = Rect(left = (a__l2.center.x - c.r).toFloat(), top = (a__l2.center.y - c.r).toFloat(), right = (a__l2.center.x + c.r).toFloat(), bottom = (a__l2.center.y + c.r).toFloat()), startAngleDegrees = ((a__l2.start * 180.0) / 3.141592653589793).toFloat(), sweepAngleDegrees = ((a__l2.sweep * 180.0) / 3.141592653589793).toFloat(), forceMoveTo = false)
+                                    }
+                                    at__l2 = a__l2.tangent2
+                                }
+                                if ((c.op == SnglPathOp.CLOSE)) {
+                                    p__l2.close()
+                                }
+                            }
+                            drawPath(path = p__l2, color = androidx.compose.ui.graphics.Color(red = 255, green = 255, blue = 255, alpha = 255), style = Stroke(width = 2.0.toFloat(), cap = strokeCap(SnglLineCap.BUTT), join = strokeJoin(SnglLineJoin.MITER)))
+                            drawLine(color = androidx.compose.ui.graphics.Color(red = 255, green = 255, blue = 255, alpha = 255), start = Offset(4.0.toFloat(), 12.0.toFloat()), end = Offset(8.0.toFloat(), 12.0.toFloat()), strokeWidth = 2.0.toFloat(), cap = strokeCap(SnglLineCap.ROUND))
                         }
                     }
-                    drawPath(path = p, color = androidx.compose.ui.graphics.Color(red = 255, green = 255, blue = 255, alpha = 255), style = Stroke(width = 2.0.toFloat(), cap = strokeCap(SnglLineCap.ROUND), join = strokeJoin(SnglLineJoin.MITER)))
-                    var p__l2: androidx.compose.ui.graphics.Path = Path()
-                    var at__l2 = Point()
-                    for (c in listOf(_step__record(x = 4.0, y = 20.0, cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0), _step__record(op = SnglPathOp.LINETO, x = 12.0, y = 20.0, cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0))) {
-                        if ((c.op == SnglPathOp.MOVETO)) {
-                            p__l2.moveTo(c.x.toFloat(), c.y.toFloat())
-                        }
-                        if ((c.op == SnglPathOp.LINETO)) {
-                            p__l2.lineTo(c.x.toFloat(), c.y.toFloat())
-                        }
-                        if ((c.op == SnglPathOp.BEZIERTO)) {
-                            p__l2.cubicTo(c.cx1.toFloat(), c.cy1.toFloat(), c.cx2.toFloat(), c.cy2.toFloat(), c.x.toFloat(), c.y.toFloat())
-                        }
-                        if ((c.op == SnglPathOp.ARCTO)) {
-                            var a__l2 = tangentArc(at__l2, Point(x = c.cx1, y = c.cy1), Point(x = c.x, y = c.y), c.r)
-                            if (a__l2.degenerate) {
-                                p__l2.lineTo(c.cx1.toFloat(), c.cy1.toFloat())
-                            } else {
-                                p__l2.lineTo(a__l2.tangent1.x.toFloat(), a__l2.tangent1.y.toFloat())
-                                p__l2.arcTo(rect = Rect(left = (a__l2.center.x - c.r).toFloat(), top = (a__l2.center.y - c.r).toFloat(), right = (a__l2.center.x + c.r).toFloat(), bottom = (a__l2.center.y + c.r).toFloat()), startAngleDegrees = ((a__l2.start * 180.0) / 3.141592653589793).toFloat(), sweepAngleDegrees = ((a__l2.sweep * 180.0) / 3.141592653589793).toFloat(), forceMoveTo = false)
-                            }
-                        }
-                        if ((c.op == SnglPathOp.CLOSE)) {
-                            p__l2.close()
-                        }
-                    }
-                    drawPath(path = p__l2, color = androidx.compose.ui.graphics.Color(red = 255, green = 255, blue = 255, alpha = 255), style = Stroke(width = 2.0.toFloat(), cap = strokeCap(SnglLineCap.BUTT), join = strokeJoin(SnglLineJoin.MITER)))
-                    drawLine(color = androidx.compose.ui.graphics.Color(red = 255, green = 255, blue = 255, alpha = 255), start = Offset(4.0.toFloat(), 12.0.toFloat()), end = Offset(8.0.toFloat(), 12.0.toFloat()), strokeWidth = 2.0.toFloat(), cap = strokeCap(SnglLineCap.ROUND))
                 }
             }
         }, actions = {
@@ -1843,12 +1857,15 @@ fun MainScreen() {
                     for (c in listOf(_step__record(x = ((2.0 * r__inst0) / 2.0), y = ((6.0 * r__inst0) / 2.0), cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0), _step__record(op = SnglPathOp.ARCTO, x = ((14.0 * r__inst0) / 2.0), y = ((14.0 * r__inst0) / 2.0), cx1 = ((14.0 * r__inst0) / 2.0), cy1 = ((6.0 * r__inst0) / 2.0), cx2 = 0.0, cy2 = 0.0, r = r__inst0))) {
                         if ((c.op == SnglPathOp.MOVETO)) {
                             p.moveTo(c.x.toFloat(), c.y.toFloat())
+                            at = Point(x = c.x, y = c.y)
                         }
                         if ((c.op == SnglPathOp.LINETO)) {
                             p.lineTo(c.x.toFloat(), c.y.toFloat())
+                            at = Point(x = c.x, y = c.y)
                         }
                         if ((c.op == SnglPathOp.BEZIERTO)) {
                             p.cubicTo(c.cx1.toFloat(), c.cy1.toFloat(), c.cx2.toFloat(), c.cy2.toFloat(), c.x.toFloat(), c.y.toFloat())
+                            at = Point(x = c.x, y = c.y)
                         }
                         if ((c.op == SnglPathOp.ARCTO)) {
                             var a = tangentArc(at, Point(x = c.cx1, y = c.cy1), Point(x = c.x, y = c.y), c.r)
@@ -1858,6 +1875,7 @@ fun MainScreen() {
                                 p.lineTo(a.tangent1.x.toFloat(), a.tangent1.y.toFloat())
                                 p.arcTo(rect = Rect(left = (a.center.x - c.r).toFloat(), top = (a.center.y - c.r).toFloat(), right = (a.center.x + c.r).toFloat(), bottom = (a.center.y + c.r).toFloat()), startAngleDegrees = ((a.start * 180.0) / 3.141592653589793).toFloat(), sweepAngleDegrees = ((a.sweep * 180.0) / 3.141592653589793).toFloat(), forceMoveTo = false)
                             }
+                            at = a.tangent2
                         }
                         if ((c.op == SnglPathOp.CLOSE)) {
                             p.close()
@@ -1869,12 +1887,15 @@ fun MainScreen() {
                     for (c in listOf(_step__record(x = ((2.0 * r__inst0) / 2.0), y = ((14.0 * r__inst0) / 2.0), cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0), _step__record(op = SnglPathOp.LINETO, x = ((8.0 * r__inst0) / 2.0), y = ((14.0 * r__inst0) / 2.0), cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0))) {
                         if ((c.op == SnglPathOp.MOVETO)) {
                             p__l0.moveTo(c.x.toFloat(), c.y.toFloat())
+                            at__l0 = Point(x = c.x, y = c.y)
                         }
                         if ((c.op == SnglPathOp.LINETO)) {
                             p__l0.lineTo(c.x.toFloat(), c.y.toFloat())
+                            at__l0 = Point(x = c.x, y = c.y)
                         }
                         if ((c.op == SnglPathOp.BEZIERTO)) {
                             p__l0.cubicTo(c.cx1.toFloat(), c.cy1.toFloat(), c.cx2.toFloat(), c.cy2.toFloat(), c.x.toFloat(), c.y.toFloat())
+                            at__l0 = Point(x = c.x, y = c.y)
                         }
                         if ((c.op == SnglPathOp.ARCTO)) {
                             var a__l0 = tangentArc(at__l0, Point(x = c.cx1, y = c.cy1), Point(x = c.x, y = c.y), c.r)
@@ -1884,6 +1905,7 @@ fun MainScreen() {
                                 p__l0.lineTo(a__l0.tangent1.x.toFloat(), a__l0.tangent1.y.toFloat())
                                 p__l0.arcTo(rect = Rect(left = (a__l0.center.x - c.r).toFloat(), top = (a__l0.center.y - c.r).toFloat(), right = (a__l0.center.x + c.r).toFloat(), bottom = (a__l0.center.y + c.r).toFloat()), startAngleDegrees = ((a__l0.start * 180.0) / 3.141592653589793).toFloat(), sweepAngleDegrees = ((a__l0.sweep * 180.0) / 3.141592653589793).toFloat(), forceMoveTo = false)
                             }
+                            at__l0 = a__l0.tangent2
                         }
                         if ((c.op == SnglPathOp.CLOSE)) {
                             p__l0.close()
@@ -1896,12 +1918,15 @@ fun MainScreen() {
                     for (c in listOf(_step__record(x = 0.0, y = 0.0, cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0), _step__record(op = SnglPathOp.LINETO, x = 16.0, y = 0.0, cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0), _step__record(op = SnglPathOp.LINETO, x = 8.0, y = 16.0, cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0), _step__record(op = SnglPathOp.CLOSE, x = 0.0, y = 0.0, cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0))) {
                         if ((c.op == SnglPathOp.MOVETO)) {
                             p__l1.moveTo(c.x.toFloat(), c.y.toFloat())
+                            at__l1 = Point(x = c.x, y = c.y)
                         }
                         if ((c.op == SnglPathOp.LINETO)) {
                             p__l1.lineTo(c.x.toFloat(), c.y.toFloat())
+                            at__l1 = Point(x = c.x, y = c.y)
                         }
                         if ((c.op == SnglPathOp.BEZIERTO)) {
                             p__l1.cubicTo(c.cx1.toFloat(), c.cy1.toFloat(), c.cx2.toFloat(), c.cy2.toFloat(), c.x.toFloat(), c.y.toFloat())
+                            at__l1 = Point(x = c.x, y = c.y)
                         }
                         if ((c.op == SnglPathOp.ARCTO)) {
                             var a__l1 = tangentArc(at__l1, Point(x = c.cx1, y = c.cy1), Point(x = c.x, y = c.y), c.r)
@@ -1911,6 +1936,7 @@ fun MainScreen() {
                                 p__l1.lineTo(a__l1.tangent1.x.toFloat(), a__l1.tangent1.y.toFloat())
                                 p__l1.arcTo(rect = Rect(left = (a__l1.center.x - c.r).toFloat(), top = (a__l1.center.y - c.r).toFloat(), right = (a__l1.center.x + c.r).toFloat(), bottom = (a__l1.center.y + c.r).toFloat()), startAngleDegrees = ((a__l1.start * 180.0) / 3.141592653589793).toFloat(), sweepAngleDegrees = ((a__l1.sweep * 180.0) / 3.141592653589793).toFloat(), forceMoveTo = false)
                             }
+                            at__l1 = a__l1.tangent2
                         }
                         if ((c.op == SnglPathOp.CLOSE)) {
                             p__l1.close()
@@ -2192,7 +2218,9 @@ class SnglImageEvents(val load: () -> Unit, val error: (String) -> Unit)
 val LocalSnglImageEvents = staticCompositionLocalOf<SnglImageEvents?> { null }
 
 // SnglImage is an image on this platform: a box holding its source, which
-// reports to it.
+// reports to it. The box hands its own size down as the source's least, so a
+// source fills a box the image's style sizes, as html's `<img>` fills its
+// frame, and keeps its own size where the style sets none.
 @Composable
 fun SnglImage(
     modifier: Modifier = Modifier,
@@ -2201,7 +2229,7 @@ fun SnglImage(
     src: @Composable () -> Unit,
 ) {
     CompositionLocalProvider(LocalSnglImageEvents provides SnglImageEvents(onLoad, onError)) {
-        Box(modifier = modifier) { src() }
+        Box(modifier = modifier, propagateMinConstraints = true) { src() }
     }
 }
 
@@ -2501,6 +2529,6 @@ pass sha256:039ab69d135432724c4b9a0ba9bca294
 -- run/go/gtk4 --
 pass sha256:d04fd4aa42956c939cbbc6f559f1287a
 -- run/kotlin/android --
-pass sha256:5e023c414ed2a9627481fe857fa988b4
+pass sha256:702f81acec716f7ccc76dd8a74ca431d
 -- run/none/html --
 pass sha256:b552167a537cf3b8442c92e224cc59b3
