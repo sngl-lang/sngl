@@ -1006,3 +1006,13 @@ named.
   `cmd/sngl/testdata/android_flex_row_height_runs.txt`).
 - [ ] No list concatenation (`a + b` on two lists); the mockup pushes in a
   loop. Decide whether `+` or a `concat` belongs in `sngl:builtin`.
+- [ ] **Go: a `var` in a page's body unqualifies a component's stack state
+  in handlers.** A `nav.stack` in a component, one of whose pages declares a
+  `var`, lowers a handler's `pages.go(about)` on bubbletea and gtk4 to
+  `pages__history = append(pages__history, …)` rather than
+  `m.pages__history__inst0`, and `go build` fails with `undefined: pages__history`; the render path reads the cells right. Moving the `var`
+  to the component works. Repro: a component holding a stack whose home
+  page has `var c = 0` and a button that goes to a second page, rendered
+  from a window.
+- [ ] **android: `ui.button`'s `@longPress` is dropped**, as on bubbletea;
+  Cog Feed's speed button reaches it through its own Kotlin instead.
