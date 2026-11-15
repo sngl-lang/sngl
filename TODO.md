@@ -1020,3 +1020,14 @@ named.
   `TabRow` in `SnglTabs.kt` leaves `Tab`'s `unselectedContentColor` at its
   default, the selected one, so every bottom tab reads orange; it should be
   `onSurfaceVariant`.
+- [ ] **gtk4: two `draw.path`s in one canvas fail `go build`**: each path's
+  steps loop declares `at := Point{}` in the same scope ("no new variables on
+  left side of :="). One path with two subpaths works.
+- [ ] **gtk4: a canvas in a library package can't be started.** With
+  `gtk4(package="ui")` and a `draw.canvas` anywhere, `BuildUI` takes and
+  answers cgo types (`*C.GtkApplication`, `*C.GtkWidget`) and only the
+  generated `main` can call it, so a shell's `gtk4rt.Run(m.BuildUI)` stops
+  building. vet also flags `gtkPost` ("possibly passing Go type with embedded
+  pointer to C").
+- [ ] No `alignSelf` in `ui.Style`: one child of a centered column can't
+  stretch.
