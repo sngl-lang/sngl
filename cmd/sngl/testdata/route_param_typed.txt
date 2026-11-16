@@ -15,7 +15,7 @@
 # integer arithmetic, and a grep over the generated source would not have said
 # whether the binding produced an int at all.
 
-sngl generate --lang go --platform html -o out app.sngl
+sngl generate --language go --platform html -o out app.sngl
 
 gobuild ./...
 

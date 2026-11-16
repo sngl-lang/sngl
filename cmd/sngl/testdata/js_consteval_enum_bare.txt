@@ -6,12 +6,12 @@
 # the function returns matches no member, and the key fails naming the enum and
 # the value rather than resolving to Red by position or surviving as a float.
 #
-# html under --lang=none cannot call js: at runtime, so a key that cannot be
+# html under --language=none cannot call js: at runtime, so a key that cannot be
 # folded fails the build.
 [!node] skip
 env SNGL_CONSTEVAL_CACHE=$WORK/evalcache
 
-! sngl generate --allow-eval=js:./lib --lang=none --platform=html --out=out app.sngl
+! sngl generate --allow-eval=js:./lib --language=none --platform=html --out=out app.sngl
 stderr 'is not the value of any member of Color'
 
 -- app.sngl --

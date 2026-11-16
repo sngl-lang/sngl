@@ -2,7 +2,7 @@
 # way the mark says — the same path a js: import's declarations take — and
 # nothing was imported to say so: example.com/api does not exist.
 
-sngl generate --lang=none --platform=html --out=out app.sngl
+sngl generate --language=none --platform=html --out=out app.sngl
 exists out/index.html
 
 # The struct literal and the field read are spelled the module's way.
@@ -15,7 +15,7 @@ grep '\.Title' out/index.html
 # The mark names the language it speaks for. The same mark under a go: path
 # leaves JavaScript alone — a field name from another language would be a name
 # nothing in the generated program answers to.
-sngl generate --lang=none --platform=html --out=outgo goapp.sngl
+sngl generate --language=none --platform=html --out=outgo goapp.sngl
 grep 'title:' outgo/index.html
 ! grep 'Title:' outgo/index.html
 

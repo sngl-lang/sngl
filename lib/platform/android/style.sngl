@@ -3,7 +3,7 @@ import ui "sngl:ui"
 // What a ui.Style becomes on Compose: a Modifier, a TextStyle, a Material
 // button's colors and its shape, each routed by the override to its argument.
 //
-// None of these reads a composable, since under `--lang go` each may stay a
+// None of these reads a composable, since under `--language go` each may stay a
 // function of its own; the theme's text style and a button's default colors
 // are read in the overrides.
 

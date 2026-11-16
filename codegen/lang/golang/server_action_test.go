@@ -51,7 +51,7 @@ func TestServerAction(t *testing.T) {
 
 	// Generate into work/out (a subpackage of the fixture module).
 	out := filepath.Join(work, "out")
-	gen := exec.Command(bin, "generate", "--platform", "html", "--lang", "go", "-o", out, filepath.Join(work, "app.sngl"))
+	gen := exec.Command(bin, "generate", "--platform", "html", "--language", "go", "-o", out, filepath.Join(work, "app.sngl"))
 	gen.Dir = work
 	if combined, err := gen.CombinedOutput(); err != nil {
 		t.Fatalf("generate: %v\n%s", err, combined)

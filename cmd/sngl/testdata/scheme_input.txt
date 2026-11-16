@@ -43,7 +43,7 @@ stdout 'sngl:ui/draw: ok'
 stdout 'main.sngl: ok'
 
 # generate runs the pipeline over the package's own declarations.
-sngl generate --lang go --platform gtk4 -o out sngl:platform/gtk4
+sngl generate --language go --platform gtk4 -o out sngl:platform/gtk4
 exists out/main.go
 
 # fmt rewrites files in place and a package has none, so it says so rather

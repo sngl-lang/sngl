@@ -470,7 +470,7 @@ func GenerateBatch(cfg BatchConfig) ([]Result, error) {
 }
 
 // LangForPlatform returns the language a platform is snapshotted in: the
-// first it supports, which is its default where --lang is left out. html's
+// first it supports, which is its default where --language is left out. html's
 // is the page with its script, which the gallery's interactive preview is.
 func LangForPlatform(platform string) string {
 	if platform != "html" {

@@ -9,7 +9,7 @@
 sngl check main.sngl
 stdout 'main.sngl: ok'
 
-sngl generate --platform=html --lang=none --out=ht main.sngl
+sngl generate --platform=html --language=none --out=ht main.sngl
 ! grep 'base' ht/index.html
 
 -- main.sngl --

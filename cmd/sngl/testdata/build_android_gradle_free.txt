@@ -5,7 +5,7 @@
 
 env PATH=
 env JAVA_HOME=
-sngl build --platform=android --lang=kotlin app.sngl
+sngl build --platform=android --language=kotlin app.sngl
 [toolchain] exists app
 
 -- app.sngl --

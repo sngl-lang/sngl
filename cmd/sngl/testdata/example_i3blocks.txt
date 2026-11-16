@@ -10,8 +10,8 @@
 
 exec sh -c 'cp -r "${SNGL_HOST_GO_MOD%/go.mod}/example/i3blocks" .'
 
-sngl build --lang go --platform fyne --opt name=bar -o fyne i3blocks/bar.sngl
-[gtk4] sngl build --lang go --platform gtk4 --opt name=bar -o gtk4 i3blocks/bar.sngl
+sngl build --language go --platform fyne --opt name=bar -o fyne i3blocks/bar.sngl
+[gtk4] sngl build --language go --platform gtk4 --opt name=bar -o gtk4 i3blocks/bar.sngl
 
 [!toolchain] skip 'running the bar needs what the builds above built, which -update and -verify build'
 [!headless] skip 'running the bar needs the headless compositor go tool verify provides'

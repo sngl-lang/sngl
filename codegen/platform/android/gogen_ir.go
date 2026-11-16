@@ -14,19 +14,19 @@ func (c *compilation) emitGo(req *codegen.Request, sink codegen.Sink) error {
 	cfg := c.cfg
 	ctx := c.ctx
 	// A canvas is drawn by this platform's Compose overrides, and under
-	// `--lang go` the draw function is emitted into golib, where `drawRect`
+	// `--language go` the draw function is emitted into golib, where `drawRect`
 	// and `Offset` are undefined and the Compose import path is not a Go
 	// package. Reported here rather than written out: before the shapes became
 	// overrides the same combination panicked in the Go backend on an
 	// untranslated canvas intrinsic, so this is a loud failure staying loud.
 	if name := firstCanvasName(ctx.Canvases); name != "" {
-		return fmt.Errorf("android draws a canvas through Compose, which is Kotlin: build this program with --lang kotlin, or remove the canvas (%s)", name)
+		return fmt.Errorf("android draws a canvas through Compose, which is Kotlin: build this program with --language kotlin, or remove the canvas (%s)", name)
 	}
 	// The same reasoning for sngl:ui/nav: a stack is a Compose NavHost, and
-	// under `--lang go` the funcs a `go` may be written in are emitted into
+	// under `--language go` the funcs a `go` may be written in are emitted into
 	// golib, where there is no NavController to call.
 	if nav, _ := collectAndroidNav(ctx); nav != nil && len(nav.stacks) > 0 {
-		return fmt.Errorf("%s: android renders sngl:ui/nav through a Compose NavHost, which is Kotlin: build this program with --lang kotlin", nodeAt(nav.stacks[0].node))
+		return fmt.Errorf("%s: android renders sngl:ui/nav through a Compose NavHost, which is Kotlin: build this program with --language kotlin", nodeAt(nav.stacks[0].node))
 	}
 	src, err := compileIR(ctx, cfg)
 	if err != nil {
@@ -38,7 +38,7 @@ func (c *compilation) emitGo(req *codegen.Request, sink codegen.Sink) error {
 		return err
 	}
 
-	// When --lang=go, MainScreen.kt is still Kotlin source — look up its lang
+	// When --language=go, MainScreen.kt is still Kotlin source — look up its lang
 	// explicitly so its header is rendered by the Kotlin translator.
 	ktLang := codegen.LookupLang("kotlin")
 	opts := codegen.FileOptions{Source: req.Source, Platform: "android", Maps: req.Maps}
@@ -203,8 +203,8 @@ func firstCanvasName(draws *codegen.CanvasDraws) string {
 
 // composeSide reports whether fn is this platform package's own: one that
 // describes Compose -- what a Style becomes, a closure written in a Row's
-// scope -- which is Kotlin under any `--lang`, where a program's funcs are
-// golib's under `--lang go`.
+// scope -- which is Kotlin under any `--language`, where a program's funcs are
+// golib's under `--language go`.
 func composeSide(fn *ir.Func) bool {
 	return fn.PkgPath() == "sngl:platform/android"
 }

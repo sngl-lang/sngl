@@ -32,7 +32,7 @@ func IsInterpreted(t Target) bool {
 }
 
 // SelectedTargets is the caller's own target selection, as the checker takes
-// it. One of `--lang`/`--platform` alone is still a target: a platform
+// it. One of `--language`/`--platform` alone is still a target: a platform
 // selected without a language loads that platform's package, which carries its
 // overrides.
 func SelectedTargets(lang, plat string) []ir.StaticTarget {
@@ -58,7 +58,7 @@ func ResolveLangPlat(cliLang, cliPlat string) (string, string, error) {
 		return langs[0], cliPlat, nil
 	}
 	if cliLang != "" && cliPlat == "" {
-		return "", "", fmt.Errorf("--platform is required when --lang is specified")
+		return "", "", fmt.Errorf("--platform is required when --language is specified")
 	}
 	return cliLang, cliPlat, nil
 }

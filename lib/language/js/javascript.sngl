@@ -6,7 +6,7 @@ import gen "sngl:x/gen"
 // What JavaScript reserves: its reserved words, the contextually reserved ones
 // a module's strict code refuses as a binding, and the globals no binding
 // should hide. A platform writing JavaScript under another language -- html's
-// page script, whatever `--lang` serves the routes -- reserves these as well,
+// page script, whatever `--language` serves the routes -- reserves these as well,
 // and names this list to do it.
 const words = [
     "break",

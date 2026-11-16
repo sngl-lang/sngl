@@ -11,21 +11,21 @@
 
 env XDG_CONFIG_HOME=$WORK/config
 
-sngl run --lang go --platform gtk4 app.sngl
+sngl run --language go --platform gtk4 app.sngl
 stdout '^count 0$'
-sngl run --lang go --platform gtk4 app.sngl
+sngl run --language go --platform gtk4 app.sngl
 stdout '^count 1$'
 
-sngl run --lang go --platform fyne app.sngl
+sngl run --language go --platform fyne app.sngl
 stdout '^count 0$'
-sngl run --lang go --platform fyne app.sngl
+sngl run --language go --platform fyne app.sngl
 stdout '^count 1$'
 
 # C keeps them as Go does, in settings.json under $XDG_CONFIG_HOME/KeptC.
 [!gtk4] skip 'gtk4 needs its development libraries to build'
-sngl run --lang c --platform gtk4 c.sngl
+sngl run --language c --platform gtk4 c.sngl
 stdout '^count 0$'
-sngl run --lang c --platform gtk4 c.sngl
+sngl run --language c --platform gtk4 c.sngl
 stdout '^count 1$'
 
 -- app.sngl --

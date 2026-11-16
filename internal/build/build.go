@@ -35,7 +35,7 @@ type Options struct {
 	Name string
 	// Dir is what imports and the projectDir option resolve against.
 	Dir string
-	// Lang and Platform are a caller-selected target, from --lang/--platform.
+	// Lang and Platform are a caller-selected target, from --language/--platform.
 	// Empty leaves the package's own output blocks to name the targets.
 	Lang, Platform string
 	// Opts are --opt key=value overlays, applied on top of each target's
@@ -101,7 +101,7 @@ func Emit(pkg *ir.Package, o Options) ([]Result, error) {
 		return nil, fmt.Errorf("%s: %w", o.Dir, err)
 	}
 	if len(targets) == 0 {
-		return nil, fmt.Errorf("%s: no output target specified (use --lang/--platform flags or add an output node)", o.Dir)
+		return nil, fmt.Errorf("%s: no output target specified (use --language/--platform flags or add an output node)", o.Dir)
 	}
 
 	// One cache for every target of this compilation: they fold the same

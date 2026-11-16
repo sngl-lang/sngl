@@ -4,17 +4,17 @@
 # On the named target the override is the body; everywhere else the
 # declaration's own body is. The call folds either way -- what changes is which
 # body it folds.
-sngl generate --platform html --lang none -o out_html app.sngl
+sngl generate --platform html --language none -o out_html app.sngl
 grep 'web n=3' out_html/index.html
 ! grep 'tui n=3' out_html/index.html
 
-sngl generate --platform bubbletea --lang go -o out_bt app.sngl
+sngl generate --platform bubbletea --language go -o out_bt app.sngl
 grep 'tui n=3' out_bt/model.go
 ! grep 'web n=3' out_bt/model.go
 
 # A method has a name like anything else, so it is overridden like anything
 # else -- the receiver is part of the name, not a different mechanism.
-sngl generate --platform html --lang none -o out_m method.sngl
+sngl generate --platform html --language none -o out_m method.sngl
 grep 'web 3' out_m/index.html
 ! grep 'tui 3' out_m/index.html
 

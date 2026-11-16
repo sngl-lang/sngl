@@ -234,7 +234,7 @@ window builds (`cmd/sngl/testdata/program_without_window.txt`). Which is why
 `CodegenCtx.RootDecl()` now answers only for a harness that has cleared the
 package body on purpose (the test launcher isolating a component), and a `main` in
 an ordinary program is an ordinary component. Nothing else asks for the name
-either, and each place that did was a behavior: `sngl run --lang none` mounted
+either, and each place that did was a behavior: `sngl run --language none` mounted
 a `main` instead of the windows (`BuildProgramEnv` mounts the program now), a
 directory of files each declaring one was read as a corpus of programs rather
 than a package, a library declaring one could not be imported, and route mode

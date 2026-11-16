@@ -68,7 +68,7 @@ type Generator struct{}
 
 func (g *Generator) PlatformIdentifier() string { return "android" }
 func (g *Generator) Description() string {
-	return "Android app. Emits Jetpack Compose; can mix in Go via gomobile when --lang go is used."
+	return "Android app. Emits Jetpack Compose; can mix in Go via gomobile when --language go is used."
 }
 func (g *Generator) SupportedLangs() []string { return []string{"kotlin", "go"} }
 func (g *Generator) PreviewCSS() string       { return previewCSS }

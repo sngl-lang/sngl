@@ -97,10 +97,10 @@ stdout '1 tests, 0 failures'
 
 # A recursion instantiating itself at a deeper type would need a copy per
 # depth, which no build can write down.
-! sngl generate --lang go --platform fyne --out out deeper.sngl
+! sngl generate --language go --platform fyne --out out deeper.sngl
 stderr 'deeper.sngl:8:\d+: "nest" instantiates itself'
 
-! sngl generate --lang kotlin --platform android --out out2 deeper.sngl
+! sngl generate --language kotlin --platform android --out out2 deeper.sngl
 stderr 'deeper.sngl:8:\d+: "nest" instantiates itself'
 
 -- app.sngl --

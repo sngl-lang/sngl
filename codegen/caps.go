@@ -14,7 +14,7 @@ import (
 //
 // By name rather than from an `*ir.Output`, though that record holds the two
 // components already. A target does not always come from an output block:
-// `--lang`/`--platform` on the command line selects one with no directive
+// `--language`/`--platform` on the command line selects one with no directive
 // behind it, and `internal/build.Target` is therefore two strings. Loading the
 // packages is memoized, and the components found here are the same pointers an
 // Output carries.

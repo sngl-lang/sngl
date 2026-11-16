@@ -7,7 +7,7 @@
 //         status_command ~/bin/i3blocks-demo
 //     }
 //
-// Build with `sngl build --lang go --platform gtk4 --opt name=i3blocks-demo -o ~/bin bar.sngl`.
+// Build with `sngl build --language go --platform gtk4 --opt name=i3blocks-demo -o ~/bin bar.sngl`.
 import i3 "./i3"
 import time "sngl:time"
 import ui "sngl:ui"

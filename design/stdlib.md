@@ -28,7 +28,7 @@ The tiers, and the split between them is the whole point of the system:
   a `[]byte` and Kotlin a `StringBuilder`, each declaring
   `#[gen.can(stringBuilders)]` and answering the three intrinsics;
   everywhere else `passStringBuilders` writes the builder as a string, which
-  is what html's script gets under any `--lang`, a JavaScript engine joining
+  is what html's script gets under any `--language`, a JavaScript engine joining
   `+=` as a rope (`testdata/builder.sngl`, `builder.txtar`,
   `error_builder_state.sngl`). The optimizer does not rewrite a `s = s + x`
   loop into one.
@@ -267,7 +267,7 @@ SNGL spelling of a name it capitalizes (`model` for Go's `Model`, `modifier`
 for Compose's `Modifier`, which an explicit import outranks). Two names
 because a build's options are one record, where a language's prop and a
 platform's of one name would be one field. html's page script is JavaScript
-under any `--lang`, so its default is `[...js.words, "state", …]`. A program
+under any `--language`, so its default is `[...js.words, "state", …]`. A program
 may set either in its `output` block, which replaces that half for the build:
 `passReservedNames` reads the target's merged options off `pkg.Outputs`
 (`testdata/reserved_names_output_option.txtar`), and `FeaturesFrom` reads the

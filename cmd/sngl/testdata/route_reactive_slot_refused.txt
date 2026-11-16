@@ -10,7 +10,7 @@
 # and the refusal is what a fixture can hold until route mode can render such a
 # window itself.
 
-! sngl generate --lang go --platform html -o out app.sngl
+! sngl generate --language go --platform html -o out app.sngl
 stderr 'route /p has a server-side action'
 stderr 'cannot emit both for one window'
 ! exists out/server.go

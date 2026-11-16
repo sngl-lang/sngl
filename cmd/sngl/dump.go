@@ -40,7 +40,7 @@ func init() {
 	dumpCmd.Flags().Bool("pointers", false, "write the address of each object read through a pointer as (addr), the same for a declaration and every reference to it")
 	dumpCmd.Flags().Int("depth", 0, "maximum depth for spew output (default unlimited)")
 	dumpCmd.Flags().StringSlice("omit", nil, "omit struct fields by name (comma-separated, e.g. --omit AST,Pos); Pos or At also drops the position a reference to a declaration carries")
-	dumpCmd.Flags().String("lang", "", "target language")
+	dumpCmd.Flags().String("language", "", "target language (alias --lang)")
 	dumpCmd.Flags().String("platform", "", "target platform")
 	dumpCmd.Flags().StringSlice("opt", nil, "generator options (key=value): what a build with them lowers, and for the codegen stage what it generates")
 	dumpCmd.Flags().String("after", "", "dump IR after named pass (lowered stage only; 'none' = pre-lower state)")
@@ -396,7 +396,7 @@ func runDumpCodegen(cmd *cobra.Command, args []string, inp dumpInput) error {
 // A stage dump must check against the same target it then dumps for, or it
 // reports a tree the build would never make.
 func dumpCLITargets(cmd *cobra.Command) ([]ir.StaticTarget, error) {
-	lang, _ := cmd.Flags().GetString("lang")
+	lang, _ := cmd.Flags().GetString("language")
 	plat, _ := cmd.Flags().GetString("platform")
 	lang, plat, err := build.ResolveLangPlat(lang, plat)
 	if err != nil {
@@ -419,7 +419,7 @@ func dumpPrepare(cmd *cobra.Command, pkg *ir.Package, target build.Target) error
 }
 
 func dumpResolveTarget(cmd *cobra.Command, pkg *ir.Package) (build.Target, error) {
-	lang, _ := cmd.Flags().GetString("lang")
+	lang, _ := cmd.Flags().GetString("language")
 	plat, _ := cmd.Flags().GetString("platform")
 	lang, plat, err := build.ResolveLangPlat(lang, plat)
 	if err != nil {
@@ -430,7 +430,7 @@ func dumpResolveTarget(cmd *cobra.Command, pkg *ir.Package) (build.Target, error
 		return build.Target{}, err
 	}
 	if len(targets) == 0 {
-		return build.Target{}, fmt.Errorf("no output target specified (use --lang/--platform flags or add an output node)")
+		return build.Target{}, fmt.Errorf("no output target specified (use --language/--platform flags or add an output node)")
 	}
 	return targets[0], nil
 }

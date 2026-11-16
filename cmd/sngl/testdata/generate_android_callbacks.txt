@@ -9,7 +9,7 @@
 # it still runs; delete the stop when #124 is fixed and the file should be
 # green.
 
-sngl generate --platform=android --lang=kotlin --out=out app.sngl
+sngl generate --platform=android --language=kotlin --out=out app.sngl
 
 # textarea forwards @input onto onValueChange. The lambda's parameter is the
 # text Compose passed, which is the event's own parameter and which the

@@ -22,7 +22,7 @@ cp mathx/mathx.sngl marked.sngl
 sngl tool cgogen mathx
 cmp mathx/mathx.sngl marked.sngl
 
-sngl generate --lang go --platform bubbletea -o out app.sngl
+sngl generate --language go --platform bubbletea -o out app.sngl
 grep 'SplitAdd__result\(cgo\.SplitAdd\(7, 8, carry\)\)' out/model.go
 ! grep 'import "C"' out/model.go
 

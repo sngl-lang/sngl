@@ -320,7 +320,7 @@ errors. The pass runs early, well before `passReactivity`, so the `if` reaches
 that pass as an ordinary view conditional and a reactive iterable makes it a
 render slot — which is what re-asks the question when the list changes.
 Leaving the else to the platform emitters was the previous answer and only
-bubbletea implemented it; fyne, gtk4, android and html on `--lang none` each
+bubbletea implemented it; fyne, gtk4, android and html on `--language none` each
 emitted the loop and nothing at all, silently, since the interpreter honors
 `Else` itself and `sngl test` passed everywhere.
 
@@ -591,7 +591,7 @@ temp that passTernary writes (`liftMatch`, marked `Match.FromValue` as the if a
 ternary becomes is `If.FromTernary`; `ir.ComputesValue` asks either), and
 JavaScript, which has no switch expression, withholds it; android and
 bubbletea declare `viewMatches`, and html, whose script is JavaScript under
-`--lang none`, takes back `matches` and withdraws the other three. Only Kotlin
+`--language none`, takes back `matches` and withdraws the other three. Only Kotlin
 declares `optionMatches`: its `when` takes `null ->` beside the element's
 values, where Go's switch would compare an option's pointer. Whatever is
 declared, two shapes are the chain on every target: a subject a host's switch

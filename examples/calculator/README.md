@@ -8,8 +8,8 @@ sngl test --platform none      examples/calculator   # 24 tests, the interpreter
 sngl test --platform html      examples/calculator   # the same 24, in a browser
 sngl test --platform bubbletea examples/calculator   # the same 24, as a Go binary
 
-sngl generate --platform html      --lang none -o /tmp/calc     examples/calculator
-sngl generate --platform bubbletea --lang go   -o /tmp/calc-tui examples/calculator
+sngl generate --platform html      --language none -o /tmp/calc     examples/calculator
+sngl generate --platform bubbletea --language go   -o /tmp/calc-tui examples/calculator
 ```
 
 ## How it is put together

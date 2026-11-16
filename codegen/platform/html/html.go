@@ -38,7 +38,7 @@ func (g *Generator) Description() string {
 
 // SupportedLangs returns "none" (static-site default) plus any registered
 // language whose translator implements codegen.HTTPCompiler. The first entry
-// is the default when --lang is omitted.
+// is the default when --language is omitted.
 func (g *Generator) SupportedLangs() []string {
 	out := []string{"none"}
 	var httpLangs []string
@@ -51,7 +51,7 @@ func (g *Generator) SupportedLangs() []string {
 	return append(out, httpLangs...)
 }
 
-// GeneratesUntranslated says html answers `--lang none` with a static site,
+// GeneratesUntranslated says html answers `--language none` with a static site,
 // which the browser runs: there is no interpreter in the way.
 func (g *Generator) GeneratesUntranslated() bool { return true }
 
@@ -83,7 +83,7 @@ func (g *Generator) Generate(req *codegen.Request, sink codegen.Sink) error {
 		c := &compilation{ctx: codegen.NewCodegenCtx(req, "html"), frontendNatives: placement.frontend}
 		// Static mode has no server to host the route's POST handler.
 		if win, ok := backendHandlerWindow(req.Pkg); ok {
-			return fmt.Errorf("html: window %q has a server-side handler (calls a non-js: import) but the build target %q has no server — compile with a server language (e.g. --lang go) or wrap the call in html.frontend(...)", win, req.Lang.LanguageIdentifier())
+			return fmt.Errorf("html: window %q has a server-side handler (calls a non-js: import) but the build target %q has no server — compile with a server language (e.g. --language go) or wrap the call in html.frontend(...)", win, req.Lang.LanguageIdentifier())
 		}
 		m, err := c.BuildMutationModel(req, c.ctx.Analysis)
 		if err != nil {
@@ -574,7 +574,7 @@ func (c *compilation) BuildMutationModel(req *codegen.Request, analysis *codegen
 				if literal {
 					at = h + ", a pattern"
 				}
-				return nil, &PatternPageError{fmt.Sprintf("%s: page %q is served at %s: a static site writes one document per page and cannot serve one; compile with a server language (e.g. --lang go)", ir.NodePos(doc.Page), doc.Page.ID, at)}
+				return nil, &PatternPageError{fmt.Sprintf("%s: page %q is served at %s: a static site writes one document per page and cannot serve one; compile with a server language (e.g. --language go)", ir.NodePos(doc.Page), doc.Page.ID, at)}
 			}
 			name = pathFromHref(h)
 		}

@@ -9,7 +9,7 @@
 # (const_reads_itself.txt).
 ! sngl check selfref.sngl
 stderr 'names the node this argument list declares'
-! sngl generate --lang none --platform html --out out selfref.sngl
+! sngl generate --language none --platform html --out out selfref.sngl
 
 # Mutual reference is refused too, by the checker's cycle rule rather than this
 # one: neither page reads its own id, so what the two name is each other, and

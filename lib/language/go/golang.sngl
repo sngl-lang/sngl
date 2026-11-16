@@ -404,7 +404,7 @@ func applyStyle(ctx DrawContext, style shapes.Style) {
 
 // The shapes, on the language axis: every Go target that draws with pixels
 // shares this surface, so fyne and bubbletea inherit these by not overriding
-// them. gtk4 and android are `--lang go` too and do override -- cairo and
+// them. gtk4 and android are `--language go` too and do override -- cairo and
 // Compose are their own -- and a platform override wins, which is what makes
 // one implementation serve the two that want it.
 //

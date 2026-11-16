@@ -15,7 +15,7 @@
 
 # post is answered on the platform axis, and android under Go has no way to
 # reach the main thread: its Go is a library the Kotlin screen calls.
-! sngl generate --platform android --lang go -o out post.sngl
+! sngl generate --platform android --language go -o out post.sngl
 stderr 'async.do runs a closure back on the thread the target draws on'
 stderr 'android has no way to reach one'
 # The call's own line, not the enclosing statement's: allBlocks hands over a
@@ -27,17 +27,17 @@ stderr 'post.sngl:13:'
 
 # spawn is answered on the language axis, so a different program is refused for
 # a different reason and names the other half of the build.
-! sngl generate --platform html --lang none -o out spawn.sngl
+! sngl generate --platform html --language none -o out spawn.sngl
 stderr 'async.start runs a closure without waiting for it'
 stderr 'has no way to start one'
 ! stderr 'panic'
 
 # A platform has the last word over the language. html's client handlers are
-# JavaScript whatever --lang says, so Go answering async.start is not html
+# JavaScript whatever --language says, so Go answering async.start is not html
 # answering it: this emitted a bare `spawn(...)` into the inline script, an
 # undefined identifier and a ReferenceError at click time -- the same failure
 # as bubbletea's `m.post(...)`, reached along the other axis.
-! sngl generate --platform html --lang go -o out spawngo.sngl
+! sngl generate --platform html --language go -o out spawngo.sngl
 stderr 'go on html has no way to start one'
 ! stderr 'panic'
 
@@ -51,7 +51,7 @@ stdout '0 failures'
 
 # And the target that does answer builds, so the refusal is about the target
 # rather than about the declaration.
-sngl generate --platform fyne --lang go -o out post.sngl
+sngl generate --platform fyne --language go -o out post.sngl
 grep 'fyne.Do' out/model.go
 
 -- post.sngl --

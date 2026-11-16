@@ -213,7 +213,7 @@ import "sngl:ui/markup"
 whenSelected(selected=generateTarget, value="gohtml") {
     component content {
         markup.codeBlock {
-            markup.text(value="sngl generate hello.sngl --lang go --platform html -o ./ui")
+            markup.text(value="sngl generate hello.sngl --language go --platform html -o ./ui")
         }
         markup.paragraph {
             markup.text(value="Emits a Go package ")
@@ -240,7 +240,7 @@ import "sngl:ui/markup"
 whenSelected(selected=generateTarget, value="go") {
     component content {
         markup.codeBlock {
-            markup.text(value="sngl generate hello.sngl --lang go --platform bubbletea -o ./ui")
+            markup.text(value="sngl generate hello.sngl --language go --platform bubbletea -o ./ui")
         }
         markup.paragraph {
             markup.text(value="Emits a Go package ")
@@ -295,7 +295,7 @@ import "sngl:ui/markup"
 whenSelected(selected=generateTarget, value="kotlin") {
     component content {
         markup.codeBlock {
-            markup.text(value="sngl generate hello.sngl --lang kotlin --platform android --opt package=com.example.app -o ./app/src/main/java/com/example/app")
+            markup.text(value="sngl generate hello.sngl --language kotlin --platform android --opt package=com.example.app -o ./app/src/main/java/com/example/app")
         }
         markup.paragraph {
             markup.text(value="Emits Kotlin source with a ")
@@ -318,7 +318,7 @@ whenSelected(selected=generateTarget, value="kotlin") {
 
 ## Pre-configure with `output`
 
-Repeating `--lang` and `--platform` flags is tedious. An `output` block in the
+Repeating `--language` and `--platform` flags is tedious. An `output` block in the
 source declares the targets up front; bare `sngl run` and `sngl generate` then
 pick them up automatically. It goes at the top level of the file, beside the
 window, and a package has at most one.
@@ -519,7 +519,7 @@ import "sngl:ui/markup"
 whenSelected(selected=embedTarget, value="html") {
     component content {
         markup.codeBlock {
-            markup.text(value="sngl generate todo.sngl --lang go --platform html -o ./ui")
+            markup.text(value="sngl generate todo.sngl --language go --platform html -o ./ui")
         }
         markup.paragraph {
             markup.text(value="Your program is a Go module; the import path below assumes ")
@@ -560,7 +560,7 @@ import "sngl:ui/markup"
 whenSelected(selected=embedTarget, value="fyne") {
     component content {
         markup.codeBlock {
-            markup.text(value="sngl generate todo.sngl --lang go --platform fyne -o ./ui")
+            markup.text(value="sngl generate todo.sngl --language go --platform fyne -o ./ui")
         }
         markup.paragraph {
             markup.text(value="Your program is a Go module; the import path below assumes ")
@@ -603,7 +603,7 @@ import "sngl:ui/markup"
 whenSelected(selected=embedTarget, value="kotlin") {
     component content {
         markup.codeBlock {
-            markup.text(value="sngl generate todo.sngl --lang kotlin --platform android --opt package=com.example.app -o ./app/src/main/java/com/example/app")
+            markup.text(value="sngl generate todo.sngl --language kotlin --platform android --opt package=com.example.app -o ./app/src/main/java/com/example/app")
         }
         markup.paragraph {
             markup.text(value="Then call the generated ")

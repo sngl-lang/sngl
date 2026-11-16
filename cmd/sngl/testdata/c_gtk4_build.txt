@@ -6,25 +6,25 @@
 [!exec:cc] skip 'C compiler required'
 [!gtk4] skip 'gtk4 development libraries required'
 
-sngl build --platform=gtk4 --lang=c app.sngl -o out
+sngl build --platform=gtk4 --language=c app.sngl -o out
 [toolchain] exists out/app
 
 # A generic component built at run time is copied per type, and its method
 # takes the copy as its `this`, which C names as the record the method is
 # written in.
 
-sngl build --platform=gtk4 --lang=c generic.sngl -o out/generic
+sngl build --platform=gtk4 --language=c generic.sngl -o out/generic
 [toolchain] exists out/generic/app
 
 # An update reactivity places in two bodies is one expression both share, of
 # which NoRef rewrites each read of a box once.
 
-sngl build --platform=gtk4 --lang=c shared.sngl -o out/shared
+sngl build --platform=gtk4 --language=c shared.sngl -o out/shared
 [toolchain] exists out/shared/app
 
 # A page a loop copies is told apart by the indices of its copy, a list.
 
-sngl build --platform=gtk4 --lang=c pages.sngl -o out/pages
+sngl build --platform=gtk4 --language=c pages.sngl -o out/pages
 [toolchain] exists out/pages/app
 
 -- app.sngl --

@@ -17,7 +17,7 @@ stdout 'app/app_test.sngl: ok'
 sngl test app/
 stdout '2 tests, 0 failures'
 
-sngl generate --platform html --lang none -o out app/
+sngl generate --platform html --language none -o out app/
 grep '"twice: " \+ String\(state\.n__inst0 \* 2\)' out/index.html
 
 # The same directory named as one file is that file alone, which is what a

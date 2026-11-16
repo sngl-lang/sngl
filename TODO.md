@@ -155,11 +155,11 @@ service, showing a native widget, a slider — not media-specific.
 ## Compiler and runtime bugs
 
 - [ ] **The getting-started persistence program won't build for
-  `--lang go --platform html`**:
+  `--language go --platform html`**:
   `route / has a server-side action, so window "" is rendered per request — but a conditional or loop in it re-renders on the client (__renderSlot0), and route mode cannot emit both`.
   The message also leaks `__renderSlot0` and names the window `""` though it
   has a title.
-- [ ] Under `--lang go` on android, an effect's update function is moved into
+- [ ] Under `--language go` on android, an effect's update function is moved into
   golib, where it reads the Model it does not have (`m.__effect0_key`).
 - [ ] **`sngl test` off the interpreter.**
   - `t.tick()` throws on html and does not advance time on the Go and

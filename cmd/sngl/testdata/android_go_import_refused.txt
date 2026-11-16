@@ -5,11 +5,11 @@
 # A datetime is a Go time.Time, whose JSON kotlinx.serialization has no
 # serializer for. A Go variable is no function gomobile can bind.
 
-! sngl generate --platform android --lang kotlin -o out when.sngl
+! sngl generate --platform android --language kotlin -o out when.sngl
 stderr 'when.sngl:5:30: clock.Now returns datetime, which android.s go: bridge cannot carry: it carries strings, bools, ints, floats, and lists and Go structs of them'
 ! exists out/golib
 
-! sngl generate --platform android --lang kotlin -o out version.sngl
+! sngl generate --platform android --language kotlin -o out version.sngl
 stderr 'version.sngl: clock.Version is a Go variable, which android cannot reach: wrap it in a function'
 
 -- go.mod --

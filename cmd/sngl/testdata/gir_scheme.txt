@@ -10,13 +10,13 @@ sngl check sngl:platform/gtk4
 
 # A program reaches a widget, and a GIR action on it, through the import, in
 # both languages: Go through the platform's wrappers, C directly.
-sngl generate --platform=gtk4 --lang=go --opt gir=builtin --out=out app.sngl
+sngl generate --platform=gtk4 --language=go --opt gir=builtin --out=out app.sngl
 grep 'cgo\.GtkProgressBarPulse' out/main.go
-sngl generate --platform=gtk4 --lang=c --opt gir=builtin --out=outc app.sngl
+sngl generate --platform=gtk4 --language=c --opt gir=builtin --out=outc app.sngl
 grep 'gtk_progress_bar_pulse' outc/main.c
 
 # The platform's own widget, and its action, through the wrapper.
-sngl generate --platform=gtk4 --lang=go --out=own own.sngl
+sngl generate --platform=gtk4 --language=go --out=own own.sngl
 grep 'cgo\.GtkProgressBarPulse' own/main.go
 
 # A class the platform's wrappers do not cover -- a GtkLevelBar, which a GIR

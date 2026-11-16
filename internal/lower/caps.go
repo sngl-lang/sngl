@@ -132,7 +132,7 @@ type Features struct {
 	// passMonomorphize copies a function: one declaration with T erased holds
 	// a `list[T]` as `[]any`, which `[]int` is not, and cannot spell
 	// `struct { v T }`. A platform holds it apart from its language: html
-	// builds an instance in the page's JavaScript under any --lang.
+	// builds an instance in the page's JavaScript under any --language.
 	GenericComponents bool
 	// Match says the language emits a match statement as its own switch --
 	// Go's `switch`, Kotlin's `when`, JavaScript's `switch` -- in a function,

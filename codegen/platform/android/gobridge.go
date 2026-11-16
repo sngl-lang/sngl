@@ -347,13 +347,13 @@ func posPrefix(p ast.Pos) string {
 }
 
 // hasGoLib reports whether the build has a golib module to bind: the
-// program's own functions under --lang go, or a bridge to its `go:` imports.
+// program's own functions under --language go, or a bridge to its `go:` imports.
 func (c Config) hasGoLib() bool {
 	return c.GoLib || c.bridge != nil
 }
 
 // writeGoLib writes golib/bridge.go and golib/go.mod for the program's `go:`
-// imports. Under --lang go golib.go, the program's own functions, is written
+// imports. Under --language go golib.go, the program's own functions, is written
 // beside them by emitGo, and go.mod is this one either way.
 func (c *compilation) writeGoLib(req *codegen.Request, sink codegen.Sink) error {
 	host := ""

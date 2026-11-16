@@ -169,8 +169,8 @@ and format runs without error. Assert a compiler property with a golden or a
 ```bash
 sngl dump --stage parsed  [file|dir]                              # after parse + merge
 sngl dump --stage checked [file|dir]                              # after type check
-sngl dump --stage optimized --lang js --platform html [file|dir]  # after optimization
-sngl dump --stage analysis --lang js --platform html [file|dir]   # CommonAnalysis as JSON
+sngl dump --stage optimized --language js --platform html [file|dir]  # after optimization
+sngl dump --stage analysis --language js --platform html [file|dir]   # CommonAnalysis as JSON
 sngl dump --stage lowered --after none [file|dir]                 # pre-lower IR
 ```
 

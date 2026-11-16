@@ -71,7 +71,7 @@ stdout 'ok +1 tests, 0 failures'
 # the result and each out, field for field the one the program declares,
 # which converts it. It had no wrapper, and was called directly.
 
-sngl generate --platform=win32 --lang=go -o out ref.sngl
+sngl generate --platform=win32 --language=go -o out ref.sngl
 grep 'GetClientRect__result\(cgo\.GetClientRect\(' out/main.go
 ! grep 'C\.GetClientRect' out/main.go
 sngl test --platform=win32 --language=go refrun.sngl
@@ -85,7 +85,7 @@ sngl test --platform=win32 --language=go --opt cgo=direct refrun.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=win32 --language=go --opt cgo=direct app.sngl
 stdout 'ok +4 tests, 0 failures'
-! sngl generate --platform=win32 --lang=go --opt cgo=cgo -o out app.sngl
+! sngl generate --platform=win32 --language=go --opt cgo=cgo -o out app.sngl
 stderr 'cgo="cgo": Go calls C "wrapper", "direct" or "purego"'
 
 # A write to an element of a list C holds keeps the value before it takes

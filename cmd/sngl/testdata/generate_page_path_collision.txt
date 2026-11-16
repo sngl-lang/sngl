@@ -1,6 +1,6 @@
 # Two pages resolving to the same output path must error out.
 
-! sngl generate --lang=none --platform=html --out=out site.sngl
+! sngl generate --language=none --platform=html --out=out site.sngl
 stderr 'html: page "b" is written to dup.html, as page "a" is'
 
 -- site.sngl --

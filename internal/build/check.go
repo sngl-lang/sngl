@@ -34,7 +34,7 @@ type CheckConfig struct {
 	Resolver checker.ImportResolver
 	IsMain   bool
 	// Targets are the compile targets a caller selected itself, from
-	// `--platform`/`--lang`; passing none leaves the document's own `output`
+	// `--platform`/`--language`; passing none leaves the document's own `output`
 	// blocks to name them. Either way a target's library package is loaded as
 	// though the document had imported it, so its overrides are checked here
 	// and its failures belong to this build.

@@ -135,7 +135,7 @@ output {
 }
 ```
 
-`none { html }` is a static site with inline JavaScript. The Go platforms are `bubbletea`, `fyne` and `gtk4`; `android` takes `kotlin` or `go`; `html` also takes `go`, which emits a Go HTTP server. A build that names targets on the command line (`--lang`, `--platform`) ignores the block.
+`none { html }` is a static site with inline JavaScript. The Go platforms are `bubbletea`, `fyne` and `gtk4`; `android` takes `kotlin` or `go`; `html` also takes `go`, which emits a Go HTTP server. A build that names targets on the command line (`--language`, `--platform`) ignores the block.
 
 ### Folding a host function at build time
 
@@ -1664,14 +1664,14 @@ Run them with `sngl test`; `--platform` picks the target the tests run on, and `
 
 Each platform needs its own toolchain to test on, and one whose toolchain is missing reports its tests as skipped rather than failed:
 
-| `--platform`         | Needs                                                                                          |
-|----------------------|------------------------------------------------------------------------------------------------|
-| `none` (the default) | nothing: the tests run on the interpreter                                                      |
-| `html`               | Chrome or Chromium on `PATH`, which the tests drive headless                                   |
-| `bubbletea`, `fyne`  | Go, and for fyne cgo with its development headers                                              |
-| `gtk4`               | a C compiler (or Go with cgo, under `--lang go`), `pkg-config` and GTK 4's development files   |
-| `win32`              | MinGW-w64, and Wine off Windows                                                                |
-| `android`            | the Android SDK (`ANDROID_HOME`) and JDK 17–23: the tests run under Robolectric through Gradle |
+| `--platform`         | Needs                                                                                            |
+|----------------------|--------------------------------------------------------------------------------------------------|
+| `none` (the default) | nothing: the tests run on the interpreter                                                        |
+| `html`               | Chrome or Chromium on `PATH`, which the tests drive headless                                     |
+| `bubbletea`, `fyne`  | Go, and for fyne cgo with its development headers                                                |
+| `gtk4`               | a C compiler (or Go with cgo, under `--language go`), `pkg-config` and GTK 4's development files |
+| `win32`              | MinGW-w64, and Wine off Windows                                                                  |
+| `android`            | the Android SDK (`ANDROID_HOME`) and JDK 17–23: the tests run under Robolectric through Gradle   |
 
 `--platform all` runs every one, and `--skip-platform` leaves some out. See [What Each Target Needs](/learn/installation.html#what-each-target-needs) for the packages to install.
 
@@ -1812,7 +1812,7 @@ Prefix a declaration with `/-` to comment it out whole: `/- func testFlaky(t tes
 
 ## Platform Targets
 
-The output block (see File Structure) determines compilation targets. Override from the CLI: `sngl generate --lang go --platform bubbletea`. Other commands: `sngl run` (compile and execute), `sngl build` (distributable artifact), `sngl test` (run all tests), `sngl preview` (live preview).
+The output block (see File Structure) determines compilation targets. Override from the CLI: `sngl generate --language go --platform bubbletea`. Other commands: `sngl run` (compile and execute), `sngl build` (distributable artifact), `sngl test` (run all tests), `sngl preview` (live preview).
 
 Each platform maps stdlib components to native widgets. Core components (`vbox`, `hbox`, `text`, `button`, `input`, `checkbox`) work everywhere. Overlay components (`modal`, `drawer`, `popover`) have varying support.
 

@@ -57,7 +57,7 @@ import (
 func Unavailable(lang, platform string) string {
 	switch platform {
 	case "bubbletea", "fyne", "html", "none":
-		// html's generated artifact is a page and a script; `--lang go`
+		// html's generated artifact is a page and a script; `--language go`
 		// makes it a Go server, which is the only half a compiler sees.
 		if lang == "go" || platform != "html" {
 			if reason := needGo(); reason != "" {
@@ -438,7 +438,7 @@ func execRunner(ctx context.Context, runner codegen.ProgramRunner, files map[str
 // anything about the program. Driving a real browser is the html platform's
 // own snapshot harness, and this is the cheap check every build can afford.
 //
-// The scripts are mostly *inline*. `--lang none` emits one self-contained
+// The scripts are mostly *inline*. `--language none` emits one self-contained
 // index.html per window, so a check that looked only at .js files found
 // nothing to do and passed -- a vacuous record, which is worse than no record,
 // since it reads in the archive exactly like a real one. Every <script> body

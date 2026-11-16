@@ -30,7 +30,7 @@ stdout 'ok'
 
 # The same, as an ordinary build: the emitted field and every reference to it
 # agree on one name.
-sngl generate --platform=fyne --lang=go --out=fy tagged.sngl
+sngl generate --platform=fyne --language=go --out=fy tagged.sngl
 grep 'inc  *\*fynelayout.Button' fy/model.go
 grep 'm\.inc = fynelayout\.NewButton' fy/model.go
 grep 'm\.inc\.OnTapped = m\.inc_click_handler' fy/model.go
