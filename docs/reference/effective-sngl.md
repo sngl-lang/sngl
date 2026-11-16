@@ -1662,6 +1662,19 @@ func testCountsUp(t test.Test, c Counter) {
 
 Run them with `sngl test`; `--platform` picks the target the tests run on, and `--run` filters by name. This is one more reason to keep state in components: a component is the unit a test instantiates.
 
+Each platform needs its own toolchain to test on, and one whose toolchain is missing reports its tests as skipped rather than failed:
+
+| `--platform`         | Needs                                                                                          |
+|----------------------|------------------------------------------------------------------------------------------------|
+| `none` (the default) | nothing: the tests run on the interpreter                                                      |
+| `html`               | Chrome or Chromium on `PATH`, which the tests drive headless                                   |
+| `bubbletea`, `fyne`  | Go, and for fyne cgo with its development headers                                              |
+| `gtk4`               | a C compiler (or Go with cgo, under `--lang go`), `pkg-config` and GTK 4's development files   |
+| `win32`              | MinGW-w64, and Wine off Windows                                                                |
+| `android`            | the Android SDK (`ANDROID_HOME`) and JDK 17–23: the tests run under Robolectric through Gradle |
+
+`--platform all` runs every one, and `--skip-platform` leaves some out. See [What Each Target Needs](/learn/installation.html#what-each-target-needs) for the packages to install.
+
 ### assert and must
 
 `t.assert(condition)` records a failure and lets the test continue, so one run can report several. `t.must(condition)` stops the test on the spot -- use it when the statements after it would be meaningless if the condition failed.
@@ -1868,7 +1881,7 @@ import ui "sngl:ui"
 
 ui.window {
     var email = ""
-    func valid() => email.contains("@") && email.length() > 3
+    func valid() => email.contains("@") && email.length > 3
     ui.vbox(style={padding=16px, gap=8px}) {
         ui.input(:value=email, placeholder="Email", type=ui.InputType.email)
         if !valid {
@@ -1943,7 +1956,7 @@ struct Todo {
 ui.window {
     var todos = [Todo{id=1, text="Write docs", done=true}, Todo{id=2, text="Fix bug", done=false}]
     func active() => todos.filter(func(t) => !t.done)
-    func activeCount() => active().length()
+    func activeCount() => active().length
     ui.vbox(style={padding=16px, gap=8px}) {
         ui.text(value="{activeCount} remaining")
         for var idx, todo = todos {

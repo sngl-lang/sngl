@@ -2378,7 +2378,7 @@ ui.window {
     effect(
         on = todos,
         @update(t) {
-            saved = t.length()
+            saved = t.length
         },
     )
     ui.button(text="Add", @click {
