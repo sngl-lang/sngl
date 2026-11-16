@@ -43,7 +43,7 @@ fails on all three targets under the same change.
 **The two harnesses are split by what they assert, and must stay split.**
 `cmd/sngl/testdata/*.txt` is the CLI's: flags, exit codes, `dump` stages,
 error text, `--out` layout, and anything that compiles or *executes* generated
-code (`sngl test --language go`, a browser run, a gradle build). Those keep
+code (`sngl test --lang go`, a browser run, a gradle build). Those keep
 their `[!node]`/`[gtk4]`/`[chromium]` skip conditions and their real
 subprocesses; a golden runs nothing, so moving them would lose the assertion,
 not reformat it. `testdata/*.txtar` is the language's: given this program,

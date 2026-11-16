@@ -19,9 +19,10 @@ import (
 )
 
 var rootCmd = &cobra.Command{
-	Use:          "sngl",
-	Short:        "SNGL compiler and toolchain",
-	SilenceUsage: true,
+	Use:           "sngl",
+	Short:         "SNGL compiler and toolchain",
+	SilenceUsage:  true,
+	SilenceErrors: true,
 }
 
 func init() {

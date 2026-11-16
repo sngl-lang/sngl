@@ -18,6 +18,7 @@ import (
 	"duckfam.us/sngl/internal/testlaunch"
 	"duckfam.us/sngl/ir"
 	"github.com/spf13/cobra"
+	"github.com/spf13/pflag"
 )
 
 var testCmd = &cobra.Command{
@@ -35,7 +36,15 @@ func init() {
 	testCmd.Flags().String("run", "", "filter tests by description pattern")
 	testCmd.Flags().String("format", "text", "output format: text or json")
 	testCmd.Flags().String("platform", "", "target platform (e.g. html)")
-	testCmd.Flags().String("language", "", "target language (e.g. js)")
+	testCmd.Flags().String("lang", "", "target language")
+	// --language was this command's spelling before it took the --lang every
+	// other command does; the scripts still write it.
+	testCmd.Flags().SetNormalizeFunc(func(_ *pflag.FlagSet, name string) pflag.NormalizedName {
+		if name == "language" {
+			name = "lang"
+		}
+		return pflag.NormalizedName(name)
+	})
 	testCmd.Flags().StringSlice("opt", nil, "generator options (key=value)")
 	testCmd.Flags().StringSlice("skip-platform", nil, "platforms to leave out of --platform=all")
 	testCmd.Flags().String("simulate", "", "run on the interpreter with this platform's overrides, its C natives stubbed")
@@ -60,7 +69,7 @@ func parseTestOpts(raw []string) *ir.StructLit {
 
 func runTest(cmd *cobra.Command, args []string) error {
 	platform, _ := cmd.Flags().GetString("platform")
-	language, _ := cmd.Flags().GetString("language")
+	language, _ := cmd.Flags().GetString("lang")
 
 	if platform == "" {
 		platform = "none"

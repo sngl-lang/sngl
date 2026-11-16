@@ -31,7 +31,7 @@ var docCmd = &cobra.Command{
 	Short: "Show SNGL documentation",
 	Long: `Show SNGL documentation, similar to go doc.
 
-  sngl doc                 Show stdlib component index
+  sngl doc                 Browse the docs; the stdlib index off a terminal
   sngl doc .               Index declarations in the current directory
   sngl doc . MyComponent   Show docs for a specific declaration
   sngl doc sngl            Index the standard library
@@ -84,8 +84,11 @@ func runDoc(cmd *cobra.Command, args []string) error {
 	}
 
 	tui, _ := cmd.Flags().GetBool("tui")
-	if tui || len(args) == 0 {
+	if tui || len(args) == 0 && isatty.IsTerminal(os.Stdin.Fd()) && isatty.IsTerminal(os.Stdout.Fd()) {
 		return docbrowser.RunWithDir(".")
+	}
+	if len(args) == 0 {
+		args = []string{"sngl"}
 	}
 
 	first := args[0]
