@@ -145,6 +145,10 @@ service, showing a native widget, a slider — not media-specific.
   `concat` belongs in `sngl:builtin`.
 - [ ] `match` has no guard pattern (`var n if n > 10`), and no
   option-unwrapping syntax of its own beyond `match var v = o`.
+- [ ] A generic component's type argument is inferred from an empty literal
+  before a two-way prop: `settings.kept(name="todos", default=[], :value=todos)`
+  over `var todos option[list[Todo]]` is "cannot bind :value: … target must be
+  assignable"; `settings.kept[list[Todo]](…)` or `default=[Todo{}]` checks.
 - [ ] A map's `==` is the host's on every target: html compares references
   and Go refuses to compile it. The interpreter compares structurally.
 
@@ -157,22 +161,14 @@ service, showing a native widget, a slider — not media-specific.
   has a title.
 - [ ] Under `--lang go` on android, an effect's update function is moved into
   golib, where it reads the Model it does not have (`m.__effect0_key`).
-- [ ] html `ui.modal` is always visible: the overlay's inline `display:flex`
-  overrides the `hidden` attribute it is toggled with.
 - [ ] **`sngl test` off the interpreter.**
   - `t.tick()` throws on html and does not advance time on the Go and
     android agents; `t.test(…)` throws on html and prints no subtest line on
     Go and android.
   - Test names are mangled: `/Increments`, and `html//Ticks` under
     `--platform all`.
-- [ ] Kotlin defaults to `package test.sngl.app`; so does android's
-  `--opt main=true` project (namespace and applicationId too).
 - [ ] Generated Go exports internal names (`Visible__inst0`,
   `SetVisible__inst0`, `Measurement`, `PxOf`, `LookOf`, `Side`).
-- [ ] `cannot initialize list[Todo] with list[Todo]` when a SNGL `Todo` meets
-  `store.Todo`: the two names should be qualified.
-- [ ] A missing closing brace reports `unexpected "EOF"` at the wrong line
-  with about fifty expected-token names.
 - [ ] gtk4 sets a box's `orientation` with `gtk_orientable_set_orientation`,
   which a box the runtime has taken over answers as horizontal
   (`lib/platform/gtk4/rt/look.c`), and a widget's expand carries up to its
@@ -182,50 +178,5 @@ service, showing a native widget, a slider — not media-specific.
 
 ## CLI
 
-- [ ] Unknown `--opt` keys are accepted silently (`--opt bogus=1`), while the
-  same prop in an `output` block is an error.
-- [ ] `sngl lint` is listed in `--help` and fails `lint: not yet implemented`.
-- [ ] Bare `sngl doc` opens a TUI and fails without a TTY, though its help
-  says "Show stdlib component index".
-- [ ] `sngl test` takes `--language`; `run`, `generate` and `build` take
-  `--lang`.
-- [ ] `sngl preview` watches the file, not its directory, so it stops
-  reloading after a rename-style save. Its sidebar lists only top-level
-  state ("No app state defined" for a window with a `var`), and its targets
-  are every platform × language rather than the program's `output`.
-- [ ] android `--opt main=true` writes `gradlew` mode 0644, as a
-  curl-download script with no wrapper jar.
-- [ ] `sngl run` reports `Error: go: exit status -1` when the built app is
-  killed, blaming `go` (`lib/language/go/golang.sngl`, and the same in C).
-- [ ] Errors print twice (`Error: X` then `X`).
-
-## Docs
-
-- [ ] **Clone URL.** `installation.md` and `README.md` say
-  `git clone https://github.com/sngl-lang/sngl.git`, but the module is
-  `duckfam.us/sngl` and origin is `git.duckfam.us`. Decide which is
-  canonical.
-- [ ] **Platform options offline.** getting-started points `--opt` at
-  `/platforms/index.html`, which only the site build generates;
-  `sngl generate --help` lists no keys, and `sngl doc <platform> platform`
-  (which lists them) is mentioned nowhere.
-- [ ] **Android embedding** has no Gradle snippet or versions (material3 ≥ 1.3
-  for `PullToRefreshBox`, activity-compose, the Compose compiler plugin), and
-  `--opt main=true` producing a whole project is undocumented for android.
-  `installation.md` still says android needs a JDK, which `build` and `run`
-  no longer do.
-- [ ] **Tour lesson 34** never says where translations come from, so the
-  `es-MX` block shows English.
-- [ ] **"Use a persistence package for that platform"** (getting-started)
-  should point at `sngl:settings`.
-- [ ] `installation.md` gives no expected `sngl version` output; a source
-  build prints `sngl dev (commit none, built unknown)`.
-- [ ] The "module proxy cannot serve … builds against the latest sngl
-  runtime" warning a source install from a dirty tree prints is explained
-  nowhere.
-- [ ] Nothing says what each `sngl test` platform needs (Gradle for android,
-  a browser for html).
-- [ ] effective-sngl and the spec mix `x.length()` and `x.length`; nothing
-  says both work.
-- [ ] getting-started's Go host snippets are indented with spaces, not gofmt
-  tabs.
+- [ ] `sngl preview` lists every platform × language as a target rather than
+  the program's `output`.
