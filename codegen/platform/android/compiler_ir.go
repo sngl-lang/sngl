@@ -19,7 +19,7 @@ import (
 // codegen.ApplyOptions).
 type Config struct {
 	// Source-declared options (android.sngl).
-	Package    string // Kotlin package name (default: "test.sngl.app")
+	Package    string // Kotlin package name (default: DefaultPackage)
 	AppName    string // display name override; empty falls back to stdlib Name
 	Main       bool   // emit MainActivity.kt + project scaffold
 	Gradle     *bool  // use Gradle (nil = choose; see UseGradle)
@@ -67,12 +67,37 @@ type Config struct {
 	defaulted bool
 }
 
+// DefaultPackage is the package, namespace and applicationId of an app that
+// names none: test.sngl.<app>, from the output's name, or test.sngl.app.
+func DefaultPackage(name string) string {
+	var seg strings.Builder
+	for _, r := range strings.ToLower(name) {
+		if r >= 'a' && r <= 'z' || r >= '0' && r <= '9' {
+			seg.WriteRune(r)
+		}
+	}
+	id := seg.String()
+	if id == "" || id[0] >= '0' && id[0] <= '9' || kotlinHardKeywords[id] {
+		id = "app" + id
+	}
+	return "test.sngl." + id
+}
+
+var kotlinHardKeywords = map[string]bool{
+	"as": true, "break": true, "class": true, "continue": true, "do": true,
+	"else": true, "false": true, "for": true, "fun": true, "if": true,
+	"in": true, "interface": true, "is": true, "null": true, "object": true,
+	"package": true, "return": true, "super": true, "this": true,
+	"throw": true, "true": true, "try": true, "typealias": true,
+	"typeof": true, "val": true, "var": true, "when": true, "while": true,
+}
+
 func (c Config) withDefaults() Config {
 	if !c.defaulted {
 		c.accent, c.defaulted = c.Color, true
 	}
 	if c.Package == "" {
-		c.Package = "test.sngl.app"
+		c.Package = DefaultPackage(c.Name)
 	}
 	if c.Color == "" {
 		c.Color = "#6750A4"

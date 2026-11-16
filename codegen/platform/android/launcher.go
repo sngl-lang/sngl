@@ -218,12 +218,9 @@ func (g *Generator) launchDevice(ctx context.Context, dir string, lang codegen.L
 		return nil, nil, &codegen.SkipError{Reason: fmt.Sprintf("no android device: %v", err)}
 	}
 
-	// Derive package name from the emitted app's gradle config or fall
-	// back to the convention used elsewhere. android codegen defaults
-	// to "test.sngl.app" (per Config.withDefaults).
 	pkg := codegen.OptionString(opts, "package")
 	if pkg == "" {
-		pkg = "test.sngl.app"
+		pkg = DefaultPackage(codegen.OptionString(opts, "name"))
 	}
 
 	// Install.
