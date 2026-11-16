@@ -184,7 +184,7 @@ body { font-family: system-ui, sans-serif; }
   <li style="padding-left:0px">root</li>
   <li style="padding-left:16px">child</li>
 </ul>
-<div id="$16" class="modal-overlay" style="display:flex;align-items:center;justify-content:center;position:fixed;top:0px;bottom:0px;left:0px;right:0px;z-index:1000;background-color:#00000080" data-sngl-id="modal">
+<div id="$16" class="modal-overlay" style="align-items:center;justify-content:center;position:fixed;top:0px;bottom:0px;left:0px;right:0px;z-index:1000;background-color:#00000080" data-sngl-id="modal">
   <div class="modal-content" style="padding:24px;background-color:#ffffff;border-radius:8px">
     <h3 style="margin-top:0px;margin-right:0px;margin-bottom:16px;margin-left:0px">Dialog</h3>
     <span>body</span>
@@ -1000,6 +1000,7 @@ window.__sngl_boot = () => {
     $6.value = state.name;
     __n0.checked = state.checked__inst0;
     $16.hidden = state.open === false;
+    $16.style.setProperty("display", (state.open ? "flex" : "none") === "flex" ? "flex" : (state.open ? "flex" : "none") === "block" ? "block" : (state.open ? "flex" : "none") === "inline" ? "inline" : (state.open ? "flex" : "none") === "inlineBlock" ? "inline-block" : (state.open ? "flex" : "none") === "inlineFlex" ? "inline-flex" : (state.open ? "flex" : "none") === "none" ? "none" : (state.open ? "flex" : "none") === "grid" ? "grid" : "");
   }
   __sngl_init();
   window.addEventListener("pagehide", __snglTeardown);
@@ -1008,7 +1009,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:164f1eeebb79dfb4e843e8fc389dfeaf
+pass sha256:7fd9c6bcaf58cde92d3c50248a4b3d6a
 -- testrun/html/none/component_browser_markup.sngl/widgets/1 --
 sha256:b5aed809b94c164a032b2fe2f2f0d8d6
 {

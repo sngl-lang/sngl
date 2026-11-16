@@ -905,7 +905,7 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<div id="__n0" data-sngl-id="__n0" class="modal-overlay" style="display:flex;align-items:center;justify-content:center;position:fixed;top:0px;bottom:0px;left:0px;right:0px;z-index:1000;background-color:#00000080">
+<div id="__n0" data-sngl-id="__n0" class="modal-overlay" style="align-items:center;justify-content:center;position:fixed;top:0px;bottom:0px;left:0px;right:0px;z-index:1000;background-color:#00000080">
   <div class="modal-content" style="padding:24px;background-color:#ffffff;border-radius:8px">
     <h3 style="margin-top:0px;margin-right:0px;margin-bottom:16px;margin-left:0px">Hello</h3>
     <span>body</span>
@@ -938,6 +938,8 @@ window.__sngl_boot = () => {
   }
   function __wrote_open() {
     __n0.hidden = state.open === false;
+    __n0.setAttribute("style", "align-items:center;justify-content:center;position:fixed;top:0px;bottom:0px;left:0px;right:0px;z-index:1000;background-color:#00000080");
+    __n0.style.setProperty("display", (state.open ? "flex" : "none") === "flex" ? "flex" : (state.open ? "flex" : "none") === "block" ? "block" : (state.open ? "flex" : "none") === "inline" ? "inline" : (state.open ? "flex" : "none") === "inlineBlock" ? "inline-block" : (state.open ? "flex" : "none") === "inlineFlex" ? "inline-flex" : (state.open ? "flex" : "none") === "none" ? "none" : (state.open ? "flex" : "none") === "grid" ? "grid" : "");
   }
   if (typeof window !== "undefined") {
     Object.assign(window, { __wrote_open });
@@ -945,6 +947,7 @@ window.__sngl_boot = () => {
   var __n0 = document.querySelector('[data-sngl-id="__n0"]');
   function __sngl_init() {
     __n0.hidden = state.open === false;
+    __n0.style.setProperty("display", (state.open ? "flex" : "none") === "flex" ? "flex" : (state.open ? "flex" : "none") === "block" ? "block" : (state.open ? "flex" : "none") === "inline" ? "inline" : (state.open ? "flex" : "none") === "inlineBlock" ? "inline-block" : (state.open ? "flex" : "none") === "inlineFlex" ? "inline-flex" : (state.open ? "flex" : "none") === "none" ? "none" : (state.open ? "flex" : "none") === "grid" ? "grid" : "");
   }
   __sngl_init();
 })();
@@ -958,7 +961,7 @@ pass sha256:ecce21b67c3507190315597fb413800f
 -- run/kotlin/android --
 pass sha256:bf144d9c09496c8f6f626dc3f5410325
 -- run/none/html --
-pass sha256:eefdcbcf6812e735cfb0a27d010ae4dc
+pass sha256:89d50576b0fd44dbbaa6049170f6245e
 -- testrun/html/none/component_modal.sngl/main/1 --
 sha256:be1b9f71b39deaae9a97d4dd3eed7460
 {
