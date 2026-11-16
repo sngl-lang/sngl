@@ -1,0 +1,11 @@
+// A file that ends inside a block reports the brace left open, where the
+// block began, rather than the end of the file and every token the grammar
+// would have taken there.
+// NOFMT "the file ends inside a block, which sngl fmt cannot write"
+
+import "sngl:ui"
+
+ui.window { // ERROR(parse) "is never closed"
+    ui.vbox {
+        ui.text(value="a")
+    }

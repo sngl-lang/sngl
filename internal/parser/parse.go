@@ -3,6 +3,7 @@ package parser
 import (
 	"errors"
 	"fmt"
+	"strings"
 
 	"duckfam.us/sngl/ast"
 	"modernc.org/scanner"
@@ -223,6 +224,13 @@ func remapErrors(err error, filtered []Token) error {
 		// a token from an earlier line -- a brace inside a string reported at
 		// a line 28 above the one it was written on.
 		idx := errList[i].Pos.Offset / 2
+		if errList[i].Err != nil && strings.Contains(errList[i].Err.Error(), "[EOF]") {
+			if open, ok := unclosedOpener(filtered); ok {
+				errList[i].Pos.Line, errList[i].Pos.Column, errList[i].Pos.Offset = open.Line, open.Column, 0
+				errList[i].Err = fmt.Errorf("%q is never closed", open.Literal)
+				continue
+			}
+		}
 		if idx >= 0 && idx < len(filtered) {
 			tok := filtered[idx]
 			errList[i].Pos.Line = tok.Line
@@ -250,4 +258,24 @@ func remapErrors(err error, filtered []Token) error {
 		}
 	}
 	return errList
+}
+
+// unclosedOpener is the innermost bracket the file ends inside, when it ends
+// inside one.
+func unclosedOpener(tokens []Token) (Token, bool) {
+	var stack []Token
+	for _, t := range tokens {
+		switch t.Type {
+		case LPAREN, LBRACE, LBRACKET:
+			stack = append(stack, t)
+		case RPAREN, RBRACE, RBRACKET:
+			if len(stack) > 0 {
+				stack = stack[:len(stack)-1]
+			}
+		}
+	}
+	if len(stack) == 0 {
+		return Token{}, false
+	}
+	return stack[len(stack)-1], true
 }
