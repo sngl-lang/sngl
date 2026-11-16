@@ -963,7 +963,7 @@ pass sha256:bf144d9c09496c8f6f626dc3f5410325
 -- run/none/html --
 pass sha256:89d50576b0fd44dbbaa6049170f6245e
 -- testrun/html/none/component_modal.sngl/main/1 --
-sha256:be1b9f71b39deaae9a97d4dd3eed7460
+sha256:20a2d89888c0e78628cd72eb5eb6232b
 {
   "results": [
     {
