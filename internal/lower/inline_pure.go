@@ -1132,6 +1132,10 @@ func substituteEventsUnder(stmts []ir.Stmt, handlers []ir.EventHandler, enclosin
 			if ok && h != nil && h.Func != nil {
 				block := deepCloneStmts(h.Func.Block)
 				taken := declaredNames(stmts, out, block)
+				if enclosing != nil {
+					// An inner block's temp would shadow an outer one's.
+					maps.Copy(taken, declaredNames(enclosing.Block))
+				}
 				out = append(out, bindEventParams(block, h.Func.Params, emit.Args, enclosing, taken)...)
 				continue
 			}
@@ -1216,18 +1220,6 @@ func bindEventParams(stmts []ir.Stmt, params []*ir.Param, args []ir.CallArg, enc
 	if len(params) == 0 {
 		return stmts
 	}
-	// A local of the function the event is raised in is a value here: the
-	// handler spliced in its place cannot name it, so nothing it runs before
-	// reading the argument writes it.
-	locals := map[*ir.Var]bool{}
-	if enclosing != nil {
-		_ = ir.Walk(enclosing.Block, func(n ir.Node) error {
-			if lv, ok := n.(*ir.LocalVar); ok && lv.Sym != nil {
-				locals[lv.Sym] = true
-			}
-			return nil
-		})
-	}
 	bindings := map[string]ir.Expr{}
 	// A wrapper that has the value but no event carries it as the argument:
 	// a platform callback reporting a change it is passed nothing for
@@ -1241,46 +1233,56 @@ func bindEventParams(stmts []ir.Stmt, params []*ir.Param, args []ir.CallArg, enc
 			continue
 		}
 		if i < len(args) {
-			bindings[p.Name] = args[i].Value
-			// An argument is a value, read where the event is raised: the
-			// handler is spliced there, but a read of the parameter after the
-			// handler's first write would otherwise read the expression again
-			// -- `items[0] = x` and then `got = at`, with `at` bound to
-			// `items[i].n`, read the row it had just written.
-			if _, isLit := args[i].Value.(*ir.StructLit); !isLit && !ir.ReadsAlikeBut(args[i].Value, locals) && !readBeforeWrites(stmts, p.Name) {
-				v := args[i].Value
-				t := v.ExprType()
+			// An argument is a value, evaluated once where the event is
+			// raised. The handler is spliced there, but a read of the
+			// parameter after the handler's first write would otherwise read
+			// the expression again -- `items[0] = x` and then `got = at`, with
+			// `at` bound to `items[i].n`, read the row it had just written --
+			// and an argument that does something (`pick(bump())`) would do it
+			// once per read, or not at all where the handler reads none. So
+			// anything but literals and constants is held in a temp, unless
+			// it does nothing and the handler reads it before it writes
+			// anything (readBeforeWrites); one that does something is held
+			// and declared whether or not it is read.
+			v := args[i].Value
+			effects := ir.HasEffects(v)
+			hold := func(base string, v ir.Expr, t *ir.Type, always bool) *ir.Ident {
 				if t == nil {
-					t = p.Type
+					t = v.ExprType()
 				}
-				sym := &ir.Var{Name: heldName("__"+strings.TrimPrefix(p.Name, "__"), taken), Type: t, Synthesized: true}
-				held = append(held, heldField{decl: &ir.LocalVar{Name: sym.Name, Type: t, Init: v, Sym: sym}, ref: sym})
-				bindings[p.Name] = &ir.Ident{Name: sym.Name, Type: t, Sym: sym}
+				sym := &ir.Var{Name: heldName(base, taken), Type: t, Synthesized: true}
+				held = append(held, heldField{decl: &ir.LocalVar{Name: sym.Name, Type: t, Init: v, Sym: sym}, ref: sym, always: always})
+				return &ir.Ident{Name: sym.Name, Type: t, Sym: sym}
 			}
-			if f, ok := soleFieldGiven(p.Type, args[i].Value); ok {
-				payloadValues[p.Name+"."+f] = bindings[p.Name]
-			}
+			lit, isLit := v.(*ir.StructLit)
 			// A payload the wrapper builds in place is read field by field,
-			// so no target has to declare the struct to take one apart. It is
-			// evaluated where it was emitted, before the handler runs: a field
-			// computed from state is held in a temp, or `{checked = !checked}`
-			// read after the handler wrote `checked` reads the new state
-			// negated.
-			if lit, ok := args[i].Value.(*ir.StructLit); ok {
-				for _, f := range lit.Fields {
-					if f.Spread || f.Name == "" || f.Value == nil {
-						continue
+			// so no target has to declare the struct to take one apart; each
+			// field is held as an argument is. One with a spread or an
+			// unnamed field is held whole.
+			if isLit && slices.ContainsFunc(lit.Fields, func(f ir.FieldInit) bool { return f.Spread || f.Name == "" || f.Value == nil }) {
+				isLit = false
+			}
+			switch {
+			case isLit:
+				fields := slices.Clone(lit.Fields)
+				for fi, f := range fields {
+					fv := f.Value
+					if !payloadFieldStable(fv) && (ir.HasEffects(fv) || !readBeforeWrites(stmts, p.Name)) {
+						fv = hold("__"+strings.TrimPrefix(p.Name, "__")+"_"+f.Name, fv, nil, ir.HasEffects(fv))
 					}
-					v := f.Value
-					if !payloadFieldStable(v) {
-						t := v.ExprType()
-						sym := &ir.Var{Name: heldName("__"+p.Name+"_"+f.Name, taken), Type: t, Synthesized: true}
-						held = append(held, heldField{decl: &ir.LocalVar{Name: sym.Name, Type: t, Init: v, Sym: sym}})
-						v = &ir.Ident{Name: sym.Name, Type: t, Sym: sym}
-						held[len(held)-1].ref = sym
-					}
-					payloadValues[p.Name+"."+f.Name] = v
+					fields[fi].Value = fv
+					payloadValues[p.Name+"."+f.Name] = fv
 				}
+				whole := *lit
+				whole.Fields = fields
+				bindings[p.Name] = &whole
+			case !ir.ReadsAlike(v) && (effects || !readBeforeWrites(stmts, p.Name)):
+				bindings[p.Name] = hold("__"+strings.TrimPrefix(p.Name, "__"), v, p.Type, effects)
+			default:
+				bindings[p.Name] = v
+			}
+			if f, ok := soleFieldGiven(p.Type, v); ok {
+				payloadValues[p.Name+"."+f] = bindings[p.Name]
 			}
 			continue
 		}
@@ -1305,17 +1307,11 @@ func bindEventParams(stmts []ir.Stmt, params []*ir.Param, args []ir.CallArg, enc
 	if len(bindings) == 0 {
 		return stmts
 	}
-	read := map[*ir.Var]bool{}
 	walker := newExprWalker(func(e ir.Expr) ir.Expr {
 		if sel, ok := e.(*ir.Select); ok && len(payloadValues) > 0 {
 			if id, ok := sel.Operand.(*ir.Ident); ok {
 				if _, isParam := id.Sym.(*ir.Param); isParam {
 					if v, ok := payloadValues[id.Name+"."+sel.Field]; ok {
-						if ref, ok := v.(*ir.Ident); ok {
-							if sym, ok := ref.Sym.(*ir.Var); ok {
-								read[sym] = true
-							}
-						}
 						return deepCloneExpr(v)
 					}
 				}
@@ -1329,19 +1325,23 @@ func bindEventParams(stmts []ir.Stmt, params []*ir.Param, args []ir.CallArg, enc
 			return e
 		}
 		if bound, ok := bindings[id.Name]; ok {
-			if ref, ok := bound.(*ir.Ident); ok {
-				if sym, ok := ref.Sym.(*ir.Var); ok {
-					read[sym] = true
-				}
-			}
 			return deepCloneExpr(bound)
 		}
 		return e
 	})
 	out := walker.stmts(stmts)
+	read := map[*ir.Var]bool{}
+	_ = ir.Walk(out, func(n ir.Node) error {
+		if id, ok := n.(*ir.Ident); ok {
+			if v, ok := id.Sym.(*ir.Var); ok {
+				read[v] = true
+			}
+		}
+		return nil
+	})
 	var pre []ir.Stmt
 	for _, h := range held {
-		if read[h.ref] {
+		if h.always || read[h.ref] {
 			pre = append(pre, h.decl)
 		}
 	}
@@ -1355,6 +1355,10 @@ func bindEventParams(stmts []ir.Stmt, params []*ir.Param, args []ir.CallArg, enc
 // initializer, a call's arguments -- with no call that could write and no
 // lambda beside it. The argument substituted there is then read where the
 // event is raised, and holding it in a temp would change nothing but the code.
+//
+// The switch below classifies a statement by what it evaluates ahead of its
+// own write, which no walk answers; every kind it does not name, a block
+// included, counts as a write whose reads come after it.
 func readBeforeWrites(stmts []ir.Stmt, name string) bool {
 	reads := func(root any) int {
 		n := 0
@@ -1393,9 +1397,8 @@ func readBeforeWrites(stmts []ir.Stmt, name string) bool {
 		writes := true
 		switch x := s.(type) {
 		case *ir.Assign:
-			if _, ok := x.Target.(*ir.Ident); ok {
-				before = []ir.Expr{x.Value}
-			}
+			// The place and the value are both evaluated before the store.
+			before = []ir.Expr{x.Target, x.Value}
 		case *ir.LocalVar:
 			before = []ir.Expr{x.Init}
 			writes = !calm(x.Init)
@@ -1419,7 +1422,18 @@ func readBeforeWrites(stmts []ir.Stmt, name string) bool {
 		if n > 0 {
 			seen := 0
 			for _, e := range before {
-				if !calm(e) {
+				// A call that may write is the statement's own write when
+				// it is the whole expression: its arguments are read first.
+				if c, ok := e.(*ir.Call); ok && !calm(c) {
+					for _, a := range c.Args {
+						if !calm(a.Value) {
+							return false
+						}
+					}
+					if c.Receiver != nil && !calm(c.Receiver) || c.Callee != nil && !calm(c.Callee) {
+						return false
+					}
+				} else if !calm(e) {
 					return false
 				}
 				seen += reads(e)
@@ -1475,22 +1489,22 @@ func heldName(base string, taken map[string]bool) string {
 type heldField struct {
 	decl *ir.LocalVar
 	ref  *ir.Var
+	// always is an argument that does something, declared whether or not
+	// the handler reads it, since it is evaluated exactly once.
+	always bool
 }
 
 // payloadFieldStable reports whether a payload field reads the same wherever
-// the handler reads it: a literal, a const, or a name no statement assigns --
-// a parameter, a loop variable, or the temp injectBind already held it in. A
-// source payload cannot name a synthesized var, so the only one to reach here
-// is that temp.
+// the handler reads it: what ir.ReadsAlike says is, or the temp injectBind
+// already held it in. A source payload cannot name a synthesized var, so the
+// only one to reach here is that temp.
 func payloadFieldStable(e ir.Expr) bool {
-	switch v := e.(type) {
-	case *ir.Literal:
-		return true
-	case *ir.Ident:
-		sym, ok := v.Sym.(*ir.Var)
-		return !ok || sym.IsConst || sym.Synthesized
+	if id, ok := e.(*ir.Ident); ok {
+		if sym, ok := id.Sym.(*ir.Var); ok && sym.Synthesized {
+			return true
+		}
 	}
-	return false
+	return ir.ReadsAlike(e)
 }
 
 // soleFieldGiven reports the one field of the event payload p declares, when

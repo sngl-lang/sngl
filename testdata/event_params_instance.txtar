@@ -643,13 +643,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 						}()
 						__cell2_clicks__inst0 += 1
 						m.clicks__inst0[n.Id] = __cell2_clicks__inst0
+						__l := n.Elem
 						m.at__inst0 = func() int {
 							if __v, __ok := m.clicks__inst0[n.Id]; __ok {
 								return __v
 							}
 							return 0
 						}()
-						m.picked__inst0 = n.Elem
+						m.picked__inst0 = __l
 						return
 					}
 					__focusPos0++
@@ -1455,7 +1456,7 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:3d70aaaf13c1c211f76f9893c9281261
+pass sha256:da81345695a008f820a5316d4ab3157a
 -- run/go/fyne --
 pass sha256:4eb909426fb5e7cf1f71d641e319d9ec
 -- run/go/gtk4 --

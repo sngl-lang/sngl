@@ -241,26 +241,36 @@ recomposition it asked for: another row's index, or past the end.
 
 Two rules hold it now. A call site is not spliced where an event the body
 raises carries a prop the site binds to an expression that may read otherwise
-later (`ir.ReadsLiveLater`; `ir.ReadsAlike` is constants, loop variables,
-parameters, pure calls and lambdas): passInlinePure leaves a program's
-component an instance, and the optimizer's `inlineComponentCall` leaves it to
-the lowering. Only an emit's arguments are asked. Every read in a handler was
-asked at first, and a drawing's `@draw` is a handler, so
+later (`ir.ReadsLiveLater`): passInlinePure leaves a program's component an
+instance, and the optimizer's `inlineComponentCall` leaves it to the lowering.
+What may not read otherwise (`ir.ReadsAlike`) is literals, constants, pure
+calls of them and lambdas, and nothing else. Each exception tried was a hole:
+a component's prop is the caller's expression once that component is spliced,
+or the caller's list (`list(rows=items)` handing its row `rows[i].n`); a loop
+variable aliases its list's element where records are references (`it.n` on
+html read the element the handler had just written); a local of the raising
+function may alias one the same way. Only an emit's arguments are asked. Every
+read in a handler was asked at first, and a drawing's `@draw` is a handler, so
 `testdata/component_browser_paint.txtar` lost its `#d` to an instance; every
 read in a raising handler was asked next, and the Pokédex's `cached`, which
 writes its cache under its `key` before it raises `load`, became an instance
 under `lookup` that never kept the habitat's names on html. A two-way prop is
 the caller's own place and is not asked.
 
-And `bindEventParams` holds an argument that is not alike, counting the raising
-function's own locals as values, in a temp where the event is raised, unless
-the handler reads it only before it writes anything (`readBeforeWrites`), where
-the substituted read happens at the same moment; that keeps
-`@pick(v) { x = v }` and a forwarded `click(v)` as they were. A library wrapper
-is still spliced in strict mode whatever it reads, and passNoInlineComponents still splices a
-program's component outside a reactive position; on the Go targets and html a
-write renders again before the handler goes on, so there a prop the handler
-reads after its own write is the redrawn value either way
+And `bindEventParams` holds an argument that is not alike in a temp where the
+event is raised, so it is read once, there. An argument that does something
+(`ir.HasEffects`: a call of anything not pure) is always held, and declared
+whether or not the handler reads it: substituted, `pick(bump())` ran `bump`
+once per read of the parameter, or never. Any other is substituted only where
+the handler reads it before it writes anything (`readBeforeWrites`: the reads
+are in what its first writing statement evaluates ahead of the store), where
+the read happens at the same moment; that keeps `@pick(v) { x = v }`,
+`rows[i].done = on` and a forwarded `click(v)` as they were. A payload built in
+place is held field by field, or whole where it spreads. A library wrapper is
+still spliced in strict mode whatever it reads, and passNoInlineComponents
+still splices a program's component outside a reactive position; on the Go
+targets and html a write renders again before the handler goes on, so there a
+prop the handler reads after its own write is the redrawn value either way
 (`cmd/sngl/testdata/event_args_drawn_value_runs.txt`,
 `testdata/event_args_drawn_value.txtar`).
 

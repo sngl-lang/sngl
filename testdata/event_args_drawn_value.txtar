@@ -11,7 +11,7 @@ to `7`, the same component is spliced, and its handler is `fixed = 7`.
 
 cmd/sngl/testdata/event_args_drawn_value_runs.txt runs it on all six.
 
-deny * `got = [\w.]*items\[i\]\.[nN]\b` -- the call site's argument is not read in the handler
+deny * `got = [\w.]*items\[\w+\]\.[nN]\b` -- the call site's argument is not read in the handler
 
 bubbletea splices the row to give its button a focus stop, and holds the
 argument where the press raises it (`__at`), before the handler writes.

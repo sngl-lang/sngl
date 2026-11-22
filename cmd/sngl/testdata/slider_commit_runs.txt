@@ -79,7 +79,7 @@ ui.window(title="Sliders") {
     main()
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:5cab1e19679c4b28ec65f1f876b00dc4
+sha256:f21a59e17e690b33b65c0ef2520e8e63
 {
   "results": [
     {
@@ -97,7 +97,7 @@ sha256:5cab1e19679c4b28ec65f1f876b00dc4
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:14c03ef9dccc9b3c627e251d311d01a7
+sha256:80e28e43b192394436bfe47d8564815b
 {
   "results": [
     {
@@ -115,7 +115,7 @@ sha256:14c03ef9dccc9b3c627e251d311d01a7
   ]
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:b4a7442db5e9ab062028be545affac6b
+sha256:ea6c61e70605d29152ddf3cbb942b64b
 {
   "results": [
     {
@@ -133,7 +133,7 @@ sha256:b4a7442db5e9ab062028be545affac6b
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:f32c31ad8fe30fc6d5ed4956a08a2096
+sha256:6ede739717588e037ecb8cda5bf957c8
 {
   "results": [
     {
@@ -151,7 +151,7 @@ sha256:f32c31ad8fe30fc6d5ed4956a08a2096
   ]
 }
 -- testrun/html/none/app.sngl/main/1 --
-sha256:065738870927fd14573f1005c2ef56e9
+sha256:2033fc17fe071766072c42928bee1ea0
 {
   "results": [
     {
@@ -169,7 +169,7 @@ sha256:065738870927fd14573f1005c2ef56e9
   ]
 }
 -- testrun/win32/c/app.sngl/main/1 --
-sha256:5d3a735841f7a77a3c797ce8a4d5016e
+sha256:982b5512d4867d30a4f01118b0b4f618
 {
   "results": [
     {

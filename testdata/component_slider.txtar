@@ -398,8 +398,9 @@ func LineCap(height__r0 int, lines int) int {
 }
 
 func (m *Model) change__trigger__inst0(value float64) {
-	m.level = value
-	m.seen = ("picked " + fmt.Sprint(value))
+	var __v float64 = value
+	m.level = __v
+	m.seen = ("picked " + fmt.Sprint(__v))
 }
 
 func (m *Model) __focusShown() bool {
@@ -499,12 +500,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.__focusPrev()
 		case msg.Code == tea.KeyRight && m.__focusID == 0 && (m.__pressing || m.__focusShown()):
 			var v__r0 float64 = _sliderStep(m.level, 0.0, 2.0, 0.0, 1.0)
-			m.level = v__r0
-			m.seen = ("picked " + fmt.Sprint(v__r0))
+			var __v float64 = v__r0
+			m.level = __v
+			m.seen = ("picked " + fmt.Sprint(__v))
 		case msg.Code == tea.KeyLeft && m.__focusID == 0 && (m.__pressing || m.__focusShown()):
 			var v__r1 float64 = _sliderStep(m.level, 0.0, 2.0, 0.0, -1.0)
-			m.level = v__r1
-			m.seen = ("picked " + fmt.Sprint(v__r1))
+			var __v float64 = v__r1
+			m.level = __v
+			m.seen = ("picked " + fmt.Sprint(__v))
 		}
 	}
 	m.__focusSettle()
@@ -675,9 +678,10 @@ func (m *Model) __wrote_level() {
 }
 
 func (m *Model) s_slide_handler(v float64) {
-	m.level = v
+	var __v float64 = v
+	m.level = __v
 	m.s.SetAmount(m.level)
-	m.seen = ("picked " + fmt.Sprint(v))
+	m.seen = ("picked " + fmt.Sprint(__v))
 	m.__n0.SetText(m.seen)
 }
 
@@ -833,9 +837,10 @@ func (m *Model) __wrote_level() {
 }
 
 func (m *Model) s_commit_handler(v float64) {
-	m.level = v
+	var __v float64 = v
+	m.level = __v
 	gtk4rt.SliderSetValue(m.s, m.level)
-	m.seen = ("picked " + fmt.Sprint(v))
+	m.seen = ("picked " + fmt.Sprint(__v))
 	gtk4rt.LabelSetLabel(m.__n0, m.seen)
 }
 
@@ -935,8 +940,9 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
 
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         SnglSlider(value = state.level, min = 0.0, max = 2.0, step = 0.0, label = "Level", enabled = true, modifier = Modifier.testTag("s"), onCommit = { v ->
-            state.level = v
-            state.seen = ("picked " + _snglFloatStr(v))
+            var __v = v
+            state.level = __v
+            state.seen = ("picked " + _snglFloatStr(__v))
         })
         Text(text = state.seen, modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
     }
@@ -1272,9 +1278,10 @@ window.__sngl_boot = () => {
     _snglHoldValue(e.currentTarget);
   });
   $0.addEventListener("change", function(e) {
-    state.level = parseFloat(e.currentTarget.value);
+    let __v = parseFloat(e.currentTarget.value);
+    state.level = __v;
     $0.value = String(state.level);
-    state.seen = "picked " + String(parseFloat(e.currentTarget.value));
+    state.seen = "picked " + String(__v);
     __n0.textContent = state.seen;
   });
   function __sngl_init() {
@@ -1287,17 +1294,17 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:1b8c253b7d609c2ee1331434039a3598
+pass sha256:f3beb4f2baedcbebdfe585c63a9e67b5
 -- run/go/fyne --
-pass sha256:be52bf6f2ec172dddeed7431bd87e3bd
+pass sha256:a07270476db6b63fd15728982ddd30ac
 -- run/go/gtk4 --
-pass sha256:b94d22ec5f59d305850aaf9202997ad2
+pass sha256:b88726c2886e0e16aabb0288e7e2b1b9
 -- run/kotlin/android --
-pass sha256:e09d56d87994273e4a43a6830cbbe1e4
+pass sha256:79c5004e6f2d5347a972e267bdc770e3
 -- run/none/html --
-pass sha256:f777c81ac92042f7b30338f23a7c55b3
+pass sha256:6e8ef23268b56352da36343fbacc4388
 -- testrun/html/none/component_slider.sngl/main/1 --
-sha256:cb9cf7f0234455d95164a0675c816b41
+sha256:3877dd6ee8952b0c4f2997203261890b
 {
   "results": [
     {

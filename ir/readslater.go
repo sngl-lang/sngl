@@ -64,20 +64,18 @@ func ReadsLater(stmts []Stmt) map[string]bool {
 }
 
 // ReadsAlike reports whether e reads the same value whenever it is evaluated:
-// it names no variable but a constant, calls nothing but pure functions, and
-// asks nothing the render answers (a context, a slot's presence). A loop
-// variable and a parameter are values, bound where the code naming them was
-// drawn. A lambda is a value too, whatever its body reads when it is called.
+// it names nothing but literals and constants, and calls nothing but pure
+// functions of them. A lambda is a value too, whatever its body reads when it
+// is called.
 //
-// `queue[i].index` is not: the queue is state, and a handler reading it after
-// the queue moved reads another row's index, or none.
+// Nothing else is, however unlikely it looks to move. A component's prop is
+// the caller's expression once its component is spliced, or a reference to
+// the caller's list -- `rows[i].n` in a `list(rows=items)` read the moved
+// list. A loop variable aliases its list's element where the language passes
+// records by reference (`it.n` on html read the element a handler had just
+// written). A parameter or a local of the function raising the event may name
+// state the same way. A name whose symbol is unknown is not asked either.
 func ReadsAlike(e Expr) bool {
-	return ReadsAlikeBut(e, nil)
-}
-
-// ReadsAlikeBut is ReadsAlike counting each variable in values as one that
-// cannot change while the expression waits to be read.
-func ReadsAlikeBut(e Expr, values map[*Var]bool) bool {
 	if e == nil {
 		return true
 	}
@@ -87,7 +85,12 @@ func ReadsAlikeBut(e Expr, values map[*Var]bool) bool {
 		case *Lambda:
 			return SkipDir
 		case *Ident:
-			if v, ok := x.Sym.(*Var); ok && !v.IsConst && !values[v] {
+			switch v := x.Sym.(type) {
+			case *Var:
+				alike = v.IsConst
+			case *Param:
+				alike = v.Const
+			case nil, *LoopVar:
 				alike = false
 			}
 		case *Call:
@@ -103,6 +106,30 @@ func ReadsAlikeBut(e Expr, values map[*Var]bool) bool {
 		return nil
 	})
 	return alike
+}
+
+// HasEffects reports whether evaluating e may do something besides reading:
+// a call of anything but a pure function. Such an expression is evaluated
+// exactly once, where it is written, whoever reads its value and however
+// often.
+func HasEffects(e Expr) bool {
+	effects := false
+	_ = Walk(e, func(n Node) error {
+		switch x := n.(type) {
+		case *Lambda:
+			return SkipDir
+		case *Call:
+			if x.Func == nil || x.Func.Purity != PurityPure {
+				effects = true
+				return SkipAll
+			}
+		case *Closure:
+			effects = true
+			return SkipAll
+		}
+		return nil
+	})
+	return effects
 }
 
 // ReadsLiveLater reports whether an event c's body raises carries a prop that

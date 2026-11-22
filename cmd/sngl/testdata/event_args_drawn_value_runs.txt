@@ -40,6 +40,41 @@ stdout 'ok   2 tests, 0 failures'
 sngl test --platform=android --language=kotlin moved.sngl
 stdout 'ok   2 tests, 0 failures'
 
+
+# nested.sngl: the row in a component handed the list as a prop. A prop is
+# the caller's expression once spliced, or its list, so `rows[i].n` is no
+# value either (android: the queue row's override shape).
+
+sngl test --platform=none nested.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=html nested.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=bubbletea --language=go nested.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=android --language=kotlin nested.sngl
+stdout 'ok   1 tests, 0 failures'
+
+# alias.sngl: a loop variable aliases the list's element on html, so `it.n`
+# read after the handler wrote the element read the new value.
+
+sngl test --platform=none alias.sngl
+stdout 'ok   2 tests, 0 failures'
+
+sngl test --platform=html alias.sngl
+stdout 'ok   2 tests, 0 failures'
+
+# twice.sngl: an argument that does something is evaluated once, where the
+# event is raised, whether its handler reads it twice or not at all.
+
+sngl test --platform=none twice.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=html twice.sngl
+stdout 'ok   1 tests, 0 failures'
+
 -- app.sngl --
 import test "sngl:test"
 import android "sngl:platform/android"
@@ -205,6 +240,166 @@ func testSplicedByTheOptimizerToo(t test.Test, c main) {
 ui.window {
     main
 }
+-- nested.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+import android "sngl:platform/android"
+
+output {
+    go {
+        bubbletea
+    }
+    kotlin {
+        android
+    }
+    none {
+        html
+    }
+}
+
+struct entry {
+    n int
+}
+
+var items = [entry{n=10}, entry{n=20}]
+var got = 0
+
+component row(n int, @pick(at int)) ui.node {
+    ui.button #hit(text="{n}", @click { pick(n) })
+}
+
+component list(rows list[entry]) ui.node {
+    var local = 0
+    ui.vbox {
+        ui.text(value="{local}")
+        for var i, it = rows {
+            row #r(n=rows[i].n, @pick(at) {
+                items[0] = entry{n=items[0].n + 1}
+                local = at
+                got = at
+            })
+        }
+    }
+}
+
+component main ui.node {
+    list #l(rows=items)
+}
+
+func testPick(t test.Test, c main) {
+    c.l.r[0].hit.click()
+    t.assert(got == 10)
+}
+
+ui.window {
+    main
+}
+
+component row[android.platform](n, @pick) {
+    android.Button #hit(
+        onClick = func() { pick(n) },
+        modifier = android.modifier,
+        colors = android.buttonColorsOf(containerColor=android.unspecifiedColor, contentColor=android.unspecifiedColor),
+        shape = android.buttonShapeOf(ui.Style{}),
+    ) {
+        android.Text(text="{n}") {}
+    }
+}
+-- alias.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+output {
+    go {
+        bubbletea
+        fyne
+    }
+    none {
+        html
+    }
+}
+
+struct entry {
+    n int
+}
+
+component row(n int, @pick(at int)) ui.node {
+    ui.button #hit(text="{n}", @click { pick(n) })
+}
+
+component main ui.node {
+    var items = [entry{n=10}, entry{n=20}]
+    var got = 0
+    var got2 = 0
+    ui.vbox {
+        for var i, it = items {
+            row #r(n=it.n, @pick(at) {
+                items[0].n = items[0].n + 1
+                got = at
+            })
+        }
+        for var &item = items {
+            row #s(n=item.n, @pick(at) {
+                items[0].n = items[0].n + 1
+                got2 = at
+            })
+        }
+    }
+}
+
+func testLoopVar(t test.Test, c main) {
+    c.r[0].hit.click()
+    t.assert(c.got == 10)
+}
+
+func testRefLoopVar(t test.Test, c main) {
+    c.s[0].hit.click()
+    t.assert(c.got2 == 10)
+}
+
+ui.window {
+    main
+}
+-- twice.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+output {
+    none {
+        html
+    }
+}
+
+var counter = 0
+
+func bump() int {
+    counter = counter + 1
+    return counter
+}
+
+component row(@pick(at int)) ui.node {
+    ui.button #hit(text="x", @click { pick(bump()) })
+}
+
+component main ui.node {
+    var got = 0
+    var other = 0
+    ui.vbox {
+        row #r(@pick(at) { got = at + at })
+        row #s(@pick(at) { other = 1 })
+    }
+}
+
+func testTwice(t test.Test, c main) {
+    c.r.hit.click()
+    t.assert(c.got == 2)
+    c.s.hit.click()
+    t.assert(counter == 2)
+}
+
+ui.window {
+    main
+}
 -- testrun/android/kotlin/app.sngl/main/1 --
 sha256:662ed571da2d40e0b43f648ecad0c3f7
 {
@@ -229,12 +424,32 @@ sha256:44187099267dc0e39a320427fd35348d
     }
   ]
 }
+-- testrun/android/kotlin/nested.sngl/main/1 --
+sha256:dc6231cb79dcb25eff2f57635660d346
+{
+  "results": [
+    {
+      "Desc": "Pick",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/bubbletea/go/app.sngl/main/1 --
 sha256:5add493e1b88073954f6a5348671d20b
 {
   "results": [
     {
       "Desc": "PickSeesTheValueRaised",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/nested.sngl/main/1 --
+sha256:1f67edbe47e1e525e74d36b63db5f5d7
+{
+  "results": [
+    {
+      "Desc": "Pick",
       "Passed": true
     }
   ]
@@ -259,12 +474,46 @@ sha256:4c71afa6163e66b89f7370e3de0d087a
     }
   ]
 }
+-- testrun/html/none/alias.sngl/main/1 --
+sha256:a5229c9c83565c0c3bd7058cc9a00725
+{
+  "results": [
+    {
+      "Desc": "LoopVar",
+      "Passed": true
+    },
+    {
+      "Desc": "RefLoopVar",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/html/none/app.sngl/main/1 --
 sha256:a4b7343be9e500bd29ace8f0d9c07a8c
 {
   "results": [
     {
       "Desc": "PickSeesTheValueRaised",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/nested.sngl/main/1 --
+sha256:8f36caefc78c1c7170b44638f4418916
+{
+  "results": [
+    {
+      "Desc": "Pick",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/twice.sngl/main/1 --
+sha256:4228b54129f1d5849948c12e7117f6f6
+{
+  "results": [
+    {
+      "Desc": "Twice",
       "Passed": true
     }
   ]
