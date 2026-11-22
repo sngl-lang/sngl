@@ -12,12 +12,12 @@ component main node {
     var idx = 0
     var people list[list[string]] = [["Ada", "Engineer"], ["Grace", "Admiral"]]
     table(items=people, selectable=true, :selected=idx, style={flex=1.0}) {
-        tableColumn(title="Name") {
+        column(title="Name") {
             component cell(p) {
                 text(value=p[0])
             }
         }
-        tableColumn(title="Role") {
+        column(title="Role") {
             component cell(p) {
                 badge(value=p[1])
             }
@@ -82,15 +82,15 @@ type Measurement struct {
 type Test struct {
 }
 
-type TableColumn__record__list_string struct {
+type Column__record__list_string struct {
 	Title string
 	Flex  float64
 	__id  int
 }
 
-type __anon_id_elem_157fa7 struct {
+type __anon_id_elem_616282 struct {
 	Id   string
-	Elem TableColumn__record__list_string
+	Elem Column__record__list_string
 }
 
 type Style struct {
@@ -670,7 +670,7 @@ func (m Model) View() tea.View {
 	content_0_0Look := tui.Stretch(BoxLook(Style{PaddingY: snglSome(Measurement{Px: 4}), Gap: snglSome(Measurement{Px: 8}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), content_0W)
 	content_0_0W, _ := tui.Inner(content_0_0Look, content_0W, 0)
 	var content_0_0Children []tui.Part
-	for _, col := range []__anon_id_elem_157fa7{__anon_id_elem_157fa7{Id: "0", Elem: TableColumn__record__list_string{Title: "Name", Flex: 1.0}}, __anon_id_elem_157fa7{Id: "1", Elem: TableColumn__record__list_string{Title: "Role", Flex: 1.0, __id: 1}}} {
+	for _, col := range []__anon_id_elem_616282{__anon_id_elem_616282{Id: "0", Elem: Column__record__list_string{Title: "Name", Flex: 1.0}}, __anon_id_elem_616282{Id: "1", Elem: Column__record__list_string{Title: "Role", Flex: 1.0, __id: 1}}} {
 		_ = col
 		content_0_0Children = append(content_0_0Children, tui.Grow(GrowOf(snglSome(col.Elem.Flex), "unset"), func(content_0_0_0_b0Cells int) string {
 			var content_0_0_0_b0 string
@@ -728,7 +728,7 @@ func (m Model) View() tea.View {
 			content_0_2Item_2 = m.__clicks.Mark(snglStop{slot: 0, pos: __focusPos0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, content_0_2Item_2)
 			__focusPos0++
 			content_0_2ItemChildren = append(content_0_2ItemChildren, tui.Fixed(content_0_2Item_2))
-			for _, col := range []__anon_id_elem_157fa7{__anon_id_elem_157fa7{Id: "0", Elem: TableColumn__record__list_string{Title: "Name", Flex: 1.0}}, __anon_id_elem_157fa7{Id: "1", Elem: TableColumn__record__list_string{Title: "Role", Flex: 1.0, __id: 1}}} {
+			for _, col := range []__anon_id_elem_616282{__anon_id_elem_616282{Id: "0", Elem: Column__record__list_string{Title: "Name", Flex: 1.0}}, __anon_id_elem_616282{Id: "1", Elem: Column__record__list_string{Title: "Role", Flex: 1.0, __id: 1}}} {
 				_ = col
 				content_0_2ItemChildren = append(content_0_2ItemChildren, tui.Grow(GrowOf(snglSome(col.Elem.Flex), "unset"), func(content_0_2Item_3_b0Cells int) string {
 					var content_0_2Item_3_b0 string
@@ -839,15 +839,15 @@ type Measurement struct {
 type Test struct {
 }
 
-type TableColumn__record__list_string struct {
+type Column__record__list_string struct {
 	Title string
 	Flex  float64
 	__id  int
 }
 
-type __anon_id_elem_157fa7 struct {
+type __anon_id_elem_616282 struct {
 	Id   string
-	Elem TableColumn__record__list_string
+	Elem Column__record__list_string
 }
 
 type Style struct {
@@ -1229,7 +1229,7 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__n11 = fynelayout.NewHBox()
 	m.__n11__box = fynelayout.NewBox(m.__n11)
 	m.__n11__box.SetLook(fynelayout.Look{PaddingTop: 4.0, PaddingBottom: 4.0, Gap: 8.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
-	for _, col := range []__anon_id_elem_157fa7{__anon_id_elem_157fa7{Id: "0", Elem: TableColumn__record__list_string{Title: "Name", Flex: 1.0}}, __anon_id_elem_157fa7{Id: "1", Elem: TableColumn__record__list_string{Title: "Role", Flex: 1.0, __id: 1}}} {
+	for _, col := range []__anon_id_elem_616282{__anon_id_elem_616282{Id: "0", Elem: Column__record__list_string{Title: "Name", Flex: 1.0}}, __anon_id_elem_616282{Id: "1", Elem: Column__record__list_string{Title: "Role", Flex: 1.0, __id: 1}}} {
 		m.__n12 = widget.NewLabel("")
 		m.__n12__box = fynelayout.NewBox(m.__n12)
 		m.__n12.SetText(_heading(col.Elem.Title, "", "none"))
@@ -1368,7 +1368,7 @@ func (c *__child0Instance) __renderSlot1(__parent *fyne.Container) {
 				c.__slot1_at = fynelayout.SlotAnchor(__parent, c.__slot1_at)
 				__inst1_next := map[string]*__child1Instance{}
 				__inst1_seen := map[string]int{}
-				for _, col := range []__anon_id_elem_157fa7{__anon_id_elem_157fa7{Id: "0", Elem: TableColumn__record__list_string{Title: "Name", Flex: 1.0}}, __anon_id_elem_157fa7{Id: "1", Elem: TableColumn__record__list_string{Title: "Role", Flex: 1.0, __id: 1}}} {
+				for _, col := range []__anon_id_elem_616282{__anon_id_elem_616282{Id: "0", Elem: Column__record__list_string{Title: "Name", Flex: 1.0}}, __anon_id_elem_616282{Id: "1", Elem: Column__record__list_string{Title: "Role", Flex: 1.0, __id: 1}}} {
 					var __n7 *__child1Instance
 					__key2 := fmt.Sprint(col.Id)
 					var __key2_n int = func() int {
@@ -1429,7 +1429,7 @@ func (c *__child0Instance) Destroy() {
 type __child1Instance struct {
 	Root           fyne.CanvasObject
 	__model        *Model
-	__prop___p0    __anon_id_elem_157fa7
+	__prop___p0    __anon_id_elem_616282
 	__prop___p1    []string
 	__root         *fyne.Container
 	__slot2        []fyne.CanvasObject
@@ -1442,7 +1442,7 @@ type __child1Instance struct {
 	__n2__box      *fynelayout.Box
 }
 
-func new__child1Instance(__model *Model, __a___p0 __anon_id_elem_157fa7, __a___p1 []string) *__child1Instance {
+func new__child1Instance(__model *Model, __a___p0 __anon_id_elem_616282, __a___p1 []string) *__child1Instance {
 	c := &__child1Instance{}
 	c.__model = __model
 	c.__prop___p0 = __a___p0
@@ -1461,7 +1461,7 @@ func new__child1Instance(__model *Model, __a___p0 __anon_id_elem_157fa7, __a___p
 	return c
 }
 
-func (c *__child1Instance) Set__p0(__v __anon_id_elem_157fa7) {
+func (c *__child1Instance) Set__p0(__v __anon_id_elem_616282) {
 	c.__prop___p0 = __v
 	c.__n2__box.SetLook(LookOf(Style{Flex: snglSome(c.__prop___p0.Elem.Flex), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
 	c.__renderSlot2(c.__n2)
@@ -1705,15 +1705,15 @@ type Measurement struct {
 type Test struct {
 }
 
-type TableColumn__record__list_string struct {
+type Column__record__list_string struct {
 	Title string
 	Flex  float64
 	__id  int
 }
 
-type __anon_id_elem_157fa7 struct {
+type __anon_id_elem_616282 struct {
 	Id   string
-	Elem TableColumn__record__list_string
+	Elem Column__record__list_string
 }
 
 type Style struct {
@@ -2278,7 +2278,7 @@ func (c *__child0Instance) __renderSlot1(parent gtk4rt.Handle) {
 				c.__slot1_at = gtk4rt.SlotAnchor(parent, c.__slot1_at)
 				__inst1_next := map[string]*__child1Instance{}
 				__inst1_seen := map[string]int{}
-				for _, col := range []__anon_id_elem_157fa7{__anon_id_elem_157fa7{Id: "0", Elem: TableColumn__record__list_string{Title: "Name", Flex: 1.0}}, __anon_id_elem_157fa7{Id: "1", Elem: TableColumn__record__list_string{Title: "Role", Flex: 1.0, __id: 1}}} {
+				for _, col := range []__anon_id_elem_616282{__anon_id_elem_616282{Id: "0", Elem: Column__record__list_string{Title: "Name", Flex: 1.0}}, __anon_id_elem_616282{Id: "1", Elem: Column__record__list_string{Title: "Role", Flex: 1.0, __id: 1}}} {
 					var __n7 *__child1Instance
 					__key2 := fmt.Sprint(col.Id)
 					var __key2_n int = func() int {
@@ -2350,7 +2350,7 @@ func (c *__child0Instance) Destroy() {
 type __child1Instance struct {
 	Root           gtk4rt.Handle
 	__model        *Model
-	__prop___p0    __anon_id_elem_157fa7
+	__prop___p0    __anon_id_elem_616282
 	__prop___p1    []string
 	__root         gtk4rt.Handle
 	__slot2        []gtk4rt.Handle
@@ -2362,7 +2362,7 @@ type __child1Instance struct {
 	__n2           gtk4rt.Handle
 }
 
-func new__child1Instance(__model *Model, __a___p0 __anon_id_elem_157fa7, __a___p1 []string) *__child1Instance {
+func new__child1Instance(__model *Model, __a___p0 __anon_id_elem_616282, __a___p1 []string) *__child1Instance {
 	c := &__child1Instance{}
 	c.__model = __model
 	c.__prop___p0 = __a___p0
@@ -2381,7 +2381,7 @@ func new__child1Instance(__model *Model, __a___p0 __anon_id_elem_157fa7, __a___p
 	return c
 }
 
-func (c *__child1Instance) Set__p0(__v __anon_id_elem_157fa7) {
+func (c *__child1Instance) Set__p0(__v __anon_id_elem_616282) {
 	c.__prop___p0 = __v
 	gtk4rt.SetLook(c.__n2, BoxLookOf(Style{Flex: snglSome(c.__prop___p0.Elem.Flex), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, 6))
 	c.__renderSlot2(c.__n2)
@@ -2596,7 +2596,7 @@ func (m *Model) buildWidgetTree() {
 	__n11 := gtk4rt.New("GtkBox")
 	gtk4rt.OrientableSetOrientation(__n11, 0)
 	gtk4rt.SetLook(__n11, gtk4rt.Look{Css: "padding-top: 4px; padding-bottom: 4px; ", Spaced: true, Spacing: 8})
-	for _, col := range []__anon_id_elem_157fa7{__anon_id_elem_157fa7{Id: "0", Elem: TableColumn__record__list_string{Title: "Name", Flex: 1.0}}, __anon_id_elem_157fa7{Id: "1", Elem: TableColumn__record__list_string{Title: "Role", Flex: 1.0, __id: 1}}} {
+	for _, col := range []__anon_id_elem_616282{__anon_id_elem_616282{Id: "0", Elem: Column__record__list_string{Title: "Name", Flex: 1.0}}, __anon_id_elem_616282{Id: "1", Elem: Column__record__list_string{Title: "Role", Flex: 1.0, __id: 1}}} {
 		__n12 := gtk4rt.New("GtkLabel")
 		gtk4rt.LabelSetLabel(__n12, _heading(col.Elem.Title, "", "none"))
 		gtk4rt.LabelSetXAlign(__n12, 0.0)
@@ -2681,15 +2681,15 @@ class Test {
     override fun toString() = "Test()"
 }
 
-data class TableColumn__record__list_string(
+data class Column__record__list_string(
     var title: String = "",
     var flex: Double = 0.0,
     var __id: Int = 0
 )
 
-data class __anon_id_elem_157fa7(
+data class __anon_id_elem_616282(
     var id: String = "",
-    var elem: TableColumn__record__list_string = TableColumn__record__list_string()
+    var elem: Column__record__list_string = Column__record__list_string()
 )
 
 data class Style(
@@ -2907,7 +2907,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
         item {
             SnglListRow {
                 Row(modifier = flexed(styleModifier(Style(paddingY = Measurement(px = 4.0), gap = Measurement(px = 8.0)), true), null, { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }).snglFlexible(true), horizontalArrangement = rowSpacing(SnglJustification.UNSET, Dp(8.0f))) {
-                    for (col in listOf(__anon_id_elem_157fa7(id = "0", elem = TableColumn__record__list_string(title = "Name", flex = 1.0)), __anon_id_elem_157fa7(id = "1", elem = TableColumn__record__list_string(title = "Role", flex = 1.0, __id = 1)))) {
+                    for (col in listOf(__anon_id_elem_616282(id = "0", elem = Column__record__list_string(title = "Name", flex = 1.0)), __anon_id_elem_616282(id = "1", elem = Column__record__list_string(title = "Role", flex = 1.0, __id = 1)))) {
                         key(col.id) {
                             Text(text = _heading(col.elem.title, "", SnglSortDirection.NONE), modifier = flexed((if ((Style(flex = col.elem.flex, fontWeight = SnglFontWeight.BOLD) == Style())) Modifier else styleModifier(Style(flex = col.elem.flex, fontWeight = SnglFontWeight.BOLD), true)), col.elem.flex, { w: Float -> Modifier.weight(w).fillMaxHeight().snglFlexed() }), style = LocalTextStyle.current.merge(TextStyle(color = androidx.compose.ui.graphics.Color.Unspecified, fontSize = TextUnit.Unspecified, fontWeight = FontWeight.Bold, fontStyle = null, fontFamily = null, textAlign = TextAlign.Unspecified)))
                         }
@@ -2930,7 +2930,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
                         }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                             Text(text = (if ((i == state.idx)) "●" else "○"), modifier = Modifier)
                         }
-                        for ((k, col) in listOf(__anon_id_elem_157fa7(id = "0", elem = TableColumn__record__list_string(title = "Name", flex = 1.0)), __anon_id_elem_157fa7(id = "1", elem = TableColumn__record__list_string(title = "Role", flex = 1.0, __id = 1))).withIndex()) {
+                        for ((k, col) in listOf(__anon_id_elem_616282(id = "0", elem = Column__record__list_string(title = "Name", flex = 1.0)), __anon_id_elem_616282(id = "1", elem = Column__record__list_string(title = "Role", flex = 1.0, __id = 1))).withIndex()) {
                             key(col.id) {
                                 Column(modifier = flexed((if ((Style(flex = col.elem.flex) == Style())) Modifier else styleModifier(Style(flex = col.elem.flex), true)), col.elem.flex, { w: Float -> Modifier.weight(w).snglFlexed() }).snglFlexible(false)) {
                                     if ((col.elem.__id == 0)) {
@@ -3863,13 +3863,13 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:de7c8ee089946a7413602713013df803
+pass sha256:f9759c1f110507011a23446d262bd10c
 -- run/go/fyne --
-pass sha256:a1e429071444501a50f3a838b4153ea8
+pass sha256:ff7cbc477d8f456441af75095a8205c8
 -- run/go/gtk4 --
-pass sha256:ea9097ec98767c8f3230be11809a6407
+pass sha256:d70cdb44e624d8e5c53c5cc2e2272084
 -- run/kotlin/android --
-pass sha256:d30868b851c793999793456fa15a8c1d
+pass sha256:93a04e4fef4b109e3481476e8a090d51
 -- run/none/html --
 pass sha256:0c43aa7f61f6e7abe013857fd3352402
 -- testrun/html/none/component_table.sngl/main/1 --

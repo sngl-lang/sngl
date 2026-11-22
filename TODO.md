@@ -1056,7 +1056,7 @@ named.
   `cmd/sngl/testdata/tabs_conditional_tab_runs.txt`.
 - [ ] **A test cannot reach a node of a table column's cell, nor of a
   library table's own body.** A cell is a population by name of a
-  `ui.tableColumn`, a record, which renders nothing to reach it through
+  `ui.column`, a record, which renders nothing to reach it through
   (`c.col.name[1]` checks and finds no node), and `c.t.rows.heading`
   names a population inside a library body, which the checker does not
   reach into. `cmd/sngl/testdata/table_columns_runs.txt` reads what the

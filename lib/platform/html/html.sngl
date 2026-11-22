@@ -366,7 +366,7 @@ component element(
 // --- Core Layout ---
 
 const component ui.vbox[platform](style, children) {
-    html.div(style=css({...style, display=flex, flexDirection=column})) {
+    html.div(style=css({...style, display=flex, flexDirection=ui.FlexDirection.column})) {
         children
     }
 }
@@ -588,7 +588,7 @@ const component ui.radio[platform](value, disabled, direction, style, @change, o
             change(v)
         }
     }
-    html.fieldset #group(style=css({display=flex, flexDirection=(direction == ui.Orientation.horizontal ? row : column), gap=8px, border="none", padding=0px, ...style})) {
+    html.fieldset #group(style=css({display=flex, flexDirection=(direction == ui.Orientation.horizontal ? ui.FlexDirection.row : ui.FlexDirection.column), gap=8px, border="none", padding=0px, ...style})) {
         for var opt = options {
             html.label(style=css({display=inlineFlex, alignItems=center, gap=4px})) {
                 html.input(type="radio", value=opt.label, checked=(opt.value == value), disabled=disabled, @change(e) {
@@ -1079,7 +1079,7 @@ const component ui.tree[platform](style, items) {
 
 const component ui.menu[platform](style, open, items) {
     if open {
-        html.div(role="menu", style=css({...style, position=absolute, display=flex, flexDirection=column, background=#fff, border="1px solid #ddd", borderRadius=4px, padding=4px, zIndex=100})) {
+        html.div(role="menu", style=css({...style, position=absolute, display=flex, flexDirection=ui.FlexDirection.column, background=#fff, border="1px solid #ddd", borderRadius=4px, padding=4px, zIndex=100})) {
             for var it = items {
                 html.button(role="menuitem", disabled=it.disabled, textContent=it.label, @click {
                     it.select()
@@ -1105,7 +1105,7 @@ const component ui.menubar[platform](style, items) {
                     },
                 )
                 if it.children.length() > 0 {
-                    html.div(role="menu", style=css({position=absolute, right=0, display=flex, flexDirection=column, background=#fff, border="1px solid #ddd", borderRadius=4px, padding=4px, zIndex=100})) {
+                    html.div(role="menu", style=css({position=absolute, right=0, display=flex, flexDirection=ui.FlexDirection.column, background=#fff, border="1px solid #ddd", borderRadius=4px, padding=4px, zIndex=100})) {
                         for var j, sub = it.children {
                             html.button(
                                 attrs = {"role"="menuitemcheckbox", "aria-checked"=sub.checked ? "true" : "false"},
@@ -1382,7 +1382,7 @@ const component markup.run[platform](style, content) {
 // The page's reset takes the indent the markers hang in, so the list gives it
 // back, and the gap between items is the default body's.
 const component markup.list[platform](ordered, start, items) {
-    html.element(tag=ordered ? "ol" : "ul", attrs=ordered ? {"start"=string(start)} : {}, style=css({display=flex, flexDirection=column, gap=4px, paddingLeft=2em})) {
+    html.element(tag=ordered ? "ol" : "ul", attrs=ordered ? {"start"=string(start)} : {}, style=css({display=flex, flexDirection=ui.FlexDirection.column, gap=4px, paddingLeft=2em})) {
         items
     }
 }
@@ -1398,7 +1398,7 @@ const component markup.listItem[platform](task, content) {
     } else {
         html.li(style=css({display=flex, flexDirection=row, alignItems=baseline, gap=8px})) {
             html.input(type="checkbox", checked=task == markup.Task.done, disabled=true) {}
-            html.div(style=css({display=flex, flexDirection=column})) {
+            html.div(style=css({display=flex, flexDirection=ui.FlexDirection.column})) {
                 content
             }
         }

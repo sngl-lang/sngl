@@ -374,12 +374,12 @@ func (e *emitter) table(n *east.Table) {
 	}
 	// A cell here is its plain words, so a table's inline formatting
 	// flattens to them: each row is a list of strings, and each column a
-	// `ui.tableColumn` whose cell shows the string at its index. A table of
+	// `ui.column` whose cell shows the string at its index. A table of
 	// prose wants cells of `richText` runs, which is a document writing its
 	// columns rather than an importer.
 	e.wrap("ui.table", "items=["+strings.Join(rows, ", ")+"]", func(e *emitter) {
 		for k, title := range columns {
-			e.wrap("ui.tableColumn", "title="+title, func(e *emitter) {
+			e.wrap("ui.column", "title="+title, func(e *emitter) {
 				e.line("component cell(row) {")
 				e.line(fmt.Sprintf("    ui.text(value=row[%d])", k))
 				e.line("}")

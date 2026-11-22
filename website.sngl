@@ -481,7 +481,7 @@ site()
 component cells(columns list[string], rows list[list[string]]) ui.node {
     ui.table(items=rows) {
         for var title = columns {
-            ui.tableColumn(title=title) {
+            ui.column(title=title) {
                 component cell(row, k) {
                     ui.text(value=row[k])
                 }

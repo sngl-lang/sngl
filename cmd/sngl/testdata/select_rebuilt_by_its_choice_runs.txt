@@ -109,12 +109,12 @@ component page(name string, form = "", @back(), @open(name string, form string))
                             }
                         }
                         ui.table #grid(items=rows(), style={height=120px}) {
-                            ui.tableColumn(title=$"Title") {
+                            ui.column(title=$"Title") {
                                 component cell(r) {
                                     ui.text(value=r[0])
                                 }
                             }
-                            ui.tableColumn(title=$"Kind") {
+                            ui.column(title=$"Kind") {
                                 component cell(r) {
                                     ui.text(value=r[1])
                                 }
@@ -152,7 +152,7 @@ func testChoosingRebuildsThePanel(t test.Test, c main) {
     t.assert(c.p.rows().length() == 0 && c.p.none != null)
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:ee5d1f18818a436d21f91b45dd3d4ec2
+sha256:922e0950e740f89f82a815afd758331d
 {
   "results": [
     {
@@ -162,7 +162,7 @@ sha256:ee5d1f18818a436d21f91b45dd3d4ec2
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:a1a8026ca0622cc0f996547f5b7a1423
+sha256:acc9b3e3fecaedc54ec7107da48c8886
 {
   "results": [
     {
@@ -172,7 +172,7 @@ sha256:a1a8026ca0622cc0f996547f5b7a1423
   ]
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:8b1be820a5b9fc1d1622d3b08643b7e6
+sha256:4d0fb5a32cf5d5c0c3d4e881c38ac46e
 {
   "results": [
     {
@@ -182,7 +182,7 @@ sha256:8b1be820a5b9fc1d1622d3b08643b7e6
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:5ce5ba579cc788b53905e9a6ac1af889
+sha256:43e3c144998b8a9b6c047360b1bc0b95
 {
   "results": [
     {

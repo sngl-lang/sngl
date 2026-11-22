@@ -212,17 +212,16 @@ enum SortDirection { none, asc, desc }
 // written with is its cell, drawn once for every row: a population by name,
 // `component cell(row) { … }`, is handed the row, and the column's index after
 // it, which a column written under a `for` tells itself from the others by.
-// Named for its table, as `column` is a way a box lays its children out.
-component tableColumn[T any](
+component column[T any](
     title string,      // the column's heading
     flex  float = 1.0, // its share of the table's width
     // The column's cell of one row.
     cell  ...component(row T, column int) node,
-) tableColumn[T]
+) column[T]
 
 // Tabular data: a row per item, and in each row a cell per column, which the
 // column draws from the item. Its columns are written as its children, each a
-// `tableColumn`, under an `if` or a `for` where they depend on something.
+// `column`, under an `if` or a `for` where they depend on something.
 //
 // The rows are a `list`'s: the table is its own vertical scroll, a row is
 // kept by its item's identity, a row's instance lives only while the table
@@ -241,7 +240,7 @@ component table[T any](
     @sort(column string),                             // the user chose a column's heading, by its title
     @reachEnd(),                                      // the end of the rows came into view
     // The columns, in the order they are shown.
-    columns       ...component tableColumn[T],
+    columns       ...component column[T],
 ) node {
     list(style=style, items=items, @reachEnd { reachEnd() }) {
         component header {
@@ -290,12 +289,12 @@ const func _heading(title string, sortColumn string, direction SortDirection) st
 component _example_table node {
     vbox(style={padding=16px, height=160px}) {
         table(items=["Ada", "Grace"], style={flex=1.0}) {
-            tableColumn(title="Name") {
+            column(title="Name") {
                 component cell(name) {
                     text(value=name)
                 }
             }
-            tableColumn(title="Letters") {
+            column(title="Letters") {
                 component cell(name) {
                     badge(value="{name.length()}")
                 }

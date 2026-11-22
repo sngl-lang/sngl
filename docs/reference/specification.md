@@ -2764,8 +2764,8 @@ The rules:
   renders once for each insertion, a table column's cell once a row. It
   declares no component entry.
 - **A generic member takes its family's arguments from the slot it is
-  written in** where its own props bind none: a `tableColumn` in a
-  `table[Move]` is a `tableColumn[Move]`, and its cell is handed a `Move`.
+  written in** where its own props bind none: a `column` in a
+  `table[Move]` is a `column[Move]`, and its cell is handed a `Move`.
 - **Its name is its record type in a value position.** `list[fruit]` is a list
   of records. In a family position (a return position, a slot's content) the
   name is the component.

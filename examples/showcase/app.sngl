@@ -478,17 +478,17 @@ component Tour ui.node {
             ui.divider
             ui.text(value="Table", style={fontSize=20px, fontWeight=bold})
             ui.table(items=[["Ada", "Engineer", "Active"], ["Grace", "Admiral", "Retired"]]) {
-                ui.tableColumn(title="Name") {
+                ui.column(title="Name") {
                     component cell(row) {
                         ui.text(value=row[0])
                     }
                 }
-                ui.tableColumn(title="Role") {
+                ui.column(title="Role") {
                     component cell(row) {
                         ui.text(value=row[1])
                     }
                 }
-                ui.tableColumn(title="Status") {
+                ui.column(title="Status") {
                     component cell(row) {
                         ui.badge(value=row[2])
                     }

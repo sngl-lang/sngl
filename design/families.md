@@ -43,7 +43,7 @@ of its props, never rendered, and the slot is never inserted: in the
 container's body its name is the list of those records, `options list[choice[T]]` for `options ...component choice[T]`. It is how a widget that takes
 its choices as a list is written with them as children --
 `ui.select { ui.choice(label="Apple", value="Apple") … }`, `ui.radio` likewise, a
-`ui.table`'s `ui.tableColumn`s, a `ui.tree`'s `ui.treeItem`s and a `ui.tabs`'s
+`ui.table`'s `ui.column`s, a `ui.tree`'s `ui.treeItem`s and a `ui.tabs`'s
 `ui.tab`s -- and the
 caller's population may
 hold `if`s, `for`s and components that compose records. Its name in a value

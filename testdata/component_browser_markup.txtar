@@ -53,12 +53,12 @@ component widgets node {
         }
     }
     table #table(items=[["1", "2"], ["3", "4"]]) {
-        tableColumn(title="A") {
+        column(title="A") {
             component cell(r) {
                 text(value=r[0])
             }
         }
-        tableColumn(title="B") {
+        column(title="B") {
             component cell(r) {
                 text(value=r[1])
             }

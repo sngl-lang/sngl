@@ -1082,7 +1082,7 @@ form.
   (`testdata/dot_import_component_no_type.sngl`).
 
 **`ui.table` is a `ui.list` of rows of cells, and a column is a record whose
-content binds the row** (#290). `tableColumn[T]` is a data family with scoped
+content binds the row** (#290). `column[T]` is a data family with scoped
 content, `cell ...component(row T, column int) node`, and the table's body
 inserts `col.cell(item, k)` in each row its list draws; html overrides it with
 a `<table>` in a scroll and every other target renders the body. What it took:
@@ -1094,7 +1094,7 @@ a `<table>` in a scroll and every other target renders the body. What it took:
   parameters each record's population named (`rebind`), and such content is
   inserted any number of times (`InsertsOf`).
 - **A member binds its family's parameters from the slot** (`dataMember`):
-  nothing a `tableColumn(title=…)` is given names T.
+  nothing a `column(title=…)` is given names T.
 - **The index is handed, not read**: a record under a `for` among records may
   not read the loop's variable, so a column written in a loop tells itself
   by the `column` its cell is handed.
