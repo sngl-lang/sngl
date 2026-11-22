@@ -34,8 +34,9 @@ import kotlin.math.abs
 // chooses, or back to the selected one where there is none. `bottom` puts the
 // strip below the pages, its indicator along its top edge.
 //
-// A page is keyed by its tab's label (and how many tabs before it share that
-// label), not its index, so a tab coming or going before it -- one written
+// A page is keyed by its tab's record number -- where it was written, and
+// how many tabs before it a `for` wrote there -- not its index, as every
+// target keeps the strip's copies, so a tab coming or going before it -- one written
 // under an `if` -- moves the page with its state rather than handing its
 // index, and what was composed there, to another tab. The pager keeps showing
 // the page it showed; a `selected` that follows the tab to its new index
@@ -45,19 +46,19 @@ fun SnglTabs(
     modifier: Modifier,
     selected: Int,
     disabled: List<Boolean>,
-    labels: List<String>,
+    ids: List<Int>,
     bottom: Boolean,
     onSelect: (Int) -> Unit,
     tab: @Composable (Int, Boolean) -> Unit,
     page: @Composable (Int) -> Unit,
 ) {
     val count = disabled.size
-    val keys = remember(labels) {
-        val seen = HashMap<String, Int>()
-        labels.map { label ->
-            val n = seen.getOrElse(label) { 0 }
-            seen[label] = n + 1
-            "$n:$label"
+    val keys = remember(ids) {
+        val seen = HashMap<Int, Int>()
+        ids.map { id ->
+            val n = seen.getOrElse(id) { 0 }
+            seen[id] = n + 1
+            "$id#$n"
         }
     }
     val state = rememberPagerState(initialPage = selected.coerceIn(0, (count - 1).coerceAtLeast(0))) { count }

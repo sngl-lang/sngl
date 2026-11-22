@@ -2,6 +2,7 @@ package bubbletea
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"duckfam.us/sngl/codegen"
@@ -76,7 +77,8 @@ func emitTimerSyncs(b *strings.Builder, timers []codegen.LoopTimer, gc *golang.G
 		b.WriteString("\tvar cmds []tea.Cmd\n")
 		b.WriteString("\tseen := map[string]bool{}\n")
 		reads := []ir.Expr{t.Interval, t.Enabled}
-		indent, lgc := emitTimerHeads(b, t.Loops, t.Pre, reads, nil, gc)
+		indent, lgc := emitTimerHeads(b, t.Loops, t.Pre, reads, t.ScheduledTimer.Pre, gc)
+		emitComputed(b, indent, t.ScheduledTimer.Pre, lgc)
 		fmt.Fprintf(b, "%skey := %s\n", indent, lgc.EvalExpr(timerKey(t.Loops)))
 		fmt.Fprintf(b, "%sif %s {\n", indent, timerGate(t, lgc))
 		fmt.Fprintf(b, "%s\tseen[key] = true\n", indent)
@@ -104,7 +106,8 @@ func emitTimerCases(b *strings.Builder, timers []codegen.LoopTimer, gc *golang.G
 		fmt.Fprintf(b, "\tcase %s:\n", timerMsg(i))
 		var body strings.Builder
 		reads := []ir.Expr{t.Interval, t.Enabled}
-		indent, lgc := emitTimerHeads(&body, t.Loops, t.Pre, reads, t.Handler.Block, gc)
+		indent, lgc := emitTimerHeads(&body, t.Loops, t.Pre, reads, append(slices.Clip(t.ScheduledTimer.Pre), t.Handler.Block...), gc)
+		emitComputed(&body, indent, t.ScheduledTimer.Pre, lgc)
 		// The gate is asked again here as well as in sync: a setter called
 		// outside Update closes it with no sync after.
 		conds := []string{fmt.Sprintf("m.%s[msg.key] == msg.gen", timerLive(i))}
@@ -148,14 +151,7 @@ func emitTimerHeads(b *strings.Builder, loops []*ir.For, pre [][]ir.Stmt, reads 
 	indent := "\t"
 	lgc := gc
 	for i, f := range loops {
-		for _, s := range pre[i] {
-			for _, line := range lgc.EvalStmt(s) {
-				fmt.Fprintf(b, "%s%s\n", indent, line)
-			}
-			if v, ok := s.(*ir.LocalVar); ok {
-				fmt.Fprintf(b, "%s_ = %s\n", indent, v.Name)
-			}
-		}
+		emitComputed(b, indent, pre[i], lgc)
 		// What decides which variables the head declares is its body, so the
 		// copy handed to ForHead is given one reading everything below.
 		// The copy key reads the loop's identity where it has one
@@ -185,6 +181,20 @@ func emitTimerHeads(b *strings.Builder, loops []*ir.For, pre [][]ir.Stmt, reads 
 		indent += "\t"
 	}
 	return indent, lgc
+}
+
+// emitComputed writes stmts, the temps the view computes ahead of what a
+// timer reads (codegen.LoopTimer.Pre, codegen.ScheduledTimer.Pre), marking
+// each declared one used, since the gate may read it only on one branch.
+func emitComputed(b *strings.Builder, indent string, stmts []ir.Stmt, gc *golang.GoIRContext) {
+	for _, s := range stmts {
+		for _, line := range gc.EvalStmt(s) {
+			fmt.Fprintf(b, "%s%s\n", indent, line)
+		}
+		if v, ok := s.(*ir.LocalVar); ok {
+			fmt.Fprintf(b, "%s_ = %s\n", indent, v.Name)
+		}
+	}
 }
 
 func closeTimerHeads(b *strings.Builder, n int) {

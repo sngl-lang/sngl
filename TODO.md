@@ -1049,11 +1049,22 @@ named.
   strip's loop over its records kept copies by position, so a tab coming in
   first moved every panel to an index another had been composed at, on every
   target. A record's identity is now its number (`__id`), and android's pager
-  keys its pages by label. On bubbletea the same program did not build:
+  keys its pages by it. On bubbletea the same program did not build:
   a timer in a panel walked the loop over an items list built from a
   `var __ltN` only the view declared. A loop timer computes the temps its
   loops read first now (`codegen.LoopTimer.Pre`). Both in
   `cmd/sngl/testdata/tabs_conditional_tab_runs.txt`.
+- [ ] **android: a timer under an `if` ticks past its gate.** Its
+  LaunchedEffect loops until a recomposition drops it, so a handler that
+  closes the gate (`if n < 5 { timer { n += 1 } }`) can run again first; a
+  test's clock, moved in large steps, takes `n` well past 5. bubbletea asks
+  the gate again on each tick; android's loop should too.
+- [X] **bubbletea: a timer gated on a ternary didn't build.** A timer under
+  `if n < first(xs)`, `first` a ternary, read the `var __ltN` the lowering
+  hoisted ahead of the `if` in its sync and tick, outside the view that
+  declared it. A schedule computes the temps its interval and gate read
+  first now (`codegen.ScheduledTimer.Pre`,
+  `cmd/sngl/testdata/timer_gate_hoisted_temp_runs.txt`).
 - [ ] **android: an unselected tab's label is the selected color.** The
   `TabRow` in `SnglTabs.kt` leaves `Tab`'s `unselectedContentColor` at its
   default, the selected one, so every bottom tab reads orange; it should be

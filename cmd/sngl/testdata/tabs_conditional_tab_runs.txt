@@ -9,25 +9,27 @@
 # On android the panels were a pager's pages keyed by index, so the tab
 # coming in first moved every other panel to an index another had been
 # composed at: each was composed anew and lost its state. The pages are
-# keyed by label now (SnglTabs's labels).
+# keyed by the tabs' record numbers now (SnglTabs's ids), as the other
+# targets key the strip's copies: a page keeps its state when a tab before
+# it goes, and when its own label changes.
 
 sngl test --platform=none app.sngl
-stdout '^ok +3 tests, 0 failures$'
+stdout '^ok +5 tests, 0 failures$'
 
 sngl test --platform=html app.sngl
-stdout '^ok +3 tests, 0 failures$'
+stdout '^ok +5 tests, 0 failures$'
 
 sngl test --platform=bubbletea --language=go app.sngl
-stdout '^ok +3 tests, 0 failures$'
+stdout '^ok +5 tests, 0 failures$'
 
 sngl test --platform=fyne --language=go app.sngl
-stdout '^ok +3 tests, 0 failures$'
+stdout '^ok +5 tests, 0 failures$'
 
 sngl test --platform=gtk4 --language=go app.sngl
-stdout '^ok +3 tests, 0 failures$'
+stdout '^ok +5 tests, 0 failures$'
 
 sngl test --platform=android --language=kotlin app.sngl
-stdout '^ok +3 tests, 0 failures$'
+stdout '^ok +5 tests, 0 failures$'
 
 -- app.sngl --
 import test "sngl:test"
@@ -43,8 +45,11 @@ component panes ui.node {
     var tab = 0
     var queued = false
     var n = 0
+    var counted = "Count"
     ui.vbox() {
         ui.button #add(text="Queue", @click { queued = true })
+        ui.button #drop(text="Unqueue", @click { queued = false })
+        ui.button #rename(text="Rename", @click { counted = "Counted" })
         ui.tabs #strip(:selected=tab) {
             if queued {
                 ui.tab(label="Queue") {
@@ -55,7 +60,7 @@ component panes ui.node {
                 ui.text(value="{n}")
                 time.timer(interval=20ms, @tick { n += 1 })
             }
-            ui.tab(label="Count") {
+            ui.tab(label=counted) {
                 counter #count()
             }
         }
@@ -80,6 +85,28 @@ func testAPanelKeepsItsStateAsATabComesBeforeIt(t test.Test, c panes) {
     t.assert(c.count != null && c.count.n == 1)
 }
 
+func testAPanelKeepsItsStateAsATabBeforeItGoes(t test.Test, c panes) {
+    c.add.click()
+    c.strip.change(2)
+    if c.count != null {
+        c.count.inc.click()
+        t.assert(c.count.n == 1)
+    }
+    c.drop.click()
+    c.strip.change(1)
+    t.assert(c.count != null && c.count.n == 1)
+}
+
+func testAPanelKeepsItsStateAsItsLabelChanges(t test.Test, c panes) {
+    c.strip.change(1)
+    if c.count != null {
+        c.count.inc.click()
+        t.assert(c.count.n == 1)
+    }
+    c.rename.click()
+    t.assert(c.count != null && c.count.n == 1)
+}
+
 func testATimerBesideAConditionalTabTicks(t test.Test, c panes) {
     t.wait(func() => c.n > 1, 3000)
     c.add.click()
@@ -88,11 +115,19 @@ func testATimerBesideAConditionalTabTicks(t test.Test, c panes) {
     t.assert(c.n > was)
 }
 -- testrun/android/kotlin/app.sngl/panes/1 --
-sha256:d5977cf85dd27e65dcae5c337276b6c6
+sha256:f9353488b0f80182b2ca2a1bf6681907
 {
   "results": [
     {
+      "Desc": "APanelKeepsItsStateAsATabBeforeItGoes",
+      "Passed": true
+    },
+    {
       "Desc": "APanelKeepsItsStateAsATabComesBeforeIt",
+      "Passed": true
+    },
+    {
+      "Desc": "APanelKeepsItsStateAsItsLabelChanges",
       "Passed": true
     },
     {
@@ -106,11 +141,19 @@ sha256:d5977cf85dd27e65dcae5c337276b6c6
   ]
 }
 -- testrun/bubbletea/go/app.sngl/panes/1 --
-sha256:58305210daeeeeb2a55bbd78f0ca6544
+sha256:a6bbb9b7b7b3bc5029cd269b94040e02
 {
   "results": [
     {
+      "Desc": "APanelKeepsItsStateAsATabBeforeItGoes",
+      "Passed": true
+    },
+    {
       "Desc": "APanelKeepsItsStateAsATabComesBeforeIt",
+      "Passed": true
+    },
+    {
+      "Desc": "APanelKeepsItsStateAsItsLabelChanges",
       "Passed": true
     },
     {
@@ -124,11 +167,19 @@ sha256:58305210daeeeeb2a55bbd78f0ca6544
   ]
 }
 -- testrun/fyne/go/app.sngl/panes/1 --
-sha256:1c3ee381798a166dd3e280f7cb4fc9f1
+sha256:a59291868dc76c23f2c116d2d3dd2ce6
 {
   "results": [
     {
+      "Desc": "APanelKeepsItsStateAsATabBeforeItGoes",
+      "Passed": true
+    },
+    {
       "Desc": "APanelKeepsItsStateAsATabComesBeforeIt",
+      "Passed": true
+    },
+    {
+      "Desc": "APanelKeepsItsStateAsItsLabelChanges",
       "Passed": true
     },
     {
@@ -142,11 +193,19 @@ sha256:1c3ee381798a166dd3e280f7cb4fc9f1
   ]
 }
 -- testrun/gtk4/go/app.sngl/panes/1 --
-sha256:0e8aaa779c20fdc3c222ee9f45d285b3
+sha256:bb76bb6b6cc15dc5ce0f6f7fa8fe1e0b
 {
   "results": [
     {
+      "Desc": "APanelKeepsItsStateAsATabBeforeItGoes",
+      "Passed": true
+    },
+    {
       "Desc": "APanelKeepsItsStateAsATabComesBeforeIt",
+      "Passed": true
+    },
+    {
+      "Desc": "APanelKeepsItsStateAsItsLabelChanges",
       "Passed": true
     },
     {
@@ -160,11 +219,19 @@ sha256:0e8aaa779c20fdc3c222ee9f45d285b3
   ]
 }
 -- testrun/html/none/app.sngl/panes/1 --
-sha256:ee541391345bfb7a0c196d23281e92d5
+sha256:76a1e911efba324ce26d8e37f82a9927
 {
   "results": [
     {
+      "Desc": "APanelKeepsItsStateAsATabBeforeItGoes",
+      "Passed": true
+    },
+    {
       "Desc": "APanelKeepsItsStateAsATabComesBeforeIt",
+      "Passed": true
+    },
+    {
+      "Desc": "APanelKeepsItsStateAsItsLabelChanges",
       "Passed": true
     },
     {

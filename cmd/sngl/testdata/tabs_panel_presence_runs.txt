@@ -55,7 +55,7 @@ func testPresentInAPanel(t test.Test, c panes) {
     t.assert(c.mark[2] != null && c.mark[2].value == "c")
 }
 -- testrun/android/kotlin/app.sngl/panes/1 --
-sha256:b00c6518b0d38ef1b716ce8326913672
+sha256:2ca71ac3d09989636a8eed7f83c51826
 {
   "results": [
     {

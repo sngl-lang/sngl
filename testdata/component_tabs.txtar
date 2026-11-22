@@ -1007,7 +1007,7 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
 
-    SnglTabs(modifier = Modifier.safeDrawingPadding(), selected = state.idx, disabled = listOf(Tab__record(label = "Overview"), Tab__record(label = "Details", __id = 1), Tab__record(label = "Settings", disabled = true, __id = 2)).map({ t: Tab__record -> t.disabled }), labels = listOf(Tab__record(label = "Overview"), Tab__record(label = "Details", __id = 1), Tab__record(label = "Settings", disabled = true, __id = 2)).map({ t: Tab__record -> t.label }), bottom = false, onSelect = { chosen ->
+    SnglTabs(modifier = Modifier.safeDrawingPadding(), selected = state.idx, disabled = listOf(Tab__record(label = "Overview"), Tab__record(label = "Details", __id = 1), Tab__record(label = "Settings", disabled = true, __id = 2)).map({ t: Tab__record -> t.disabled }), ids = listOf(Tab__record(label = "Overview"), Tab__record(label = "Details", __id = 1), Tab__record(label = "Settings", disabled = true, __id = 2)).map({ t: Tab__record -> t.__id }), bottom = false, onSelect = { chosen ->
         state.idx = chosen
         state.changed = chosen
     }, tab = { k, showing ->
@@ -1206,8 +1206,9 @@ import kotlin.math.abs
 // chooses, or back to the selected one where there is none. `bottom` puts the
 // strip below the pages, its indicator along its top edge.
 //
-// A page is keyed by its tab's label (and how many tabs before it share that
-// label), not its index, so a tab coming or going before it -- one written
+// A page is keyed by its tab's record number -- where it was written, and
+// how many tabs before it a `for` wrote there -- not its index, as every
+// target keeps the strip's copies, so a tab coming or going before it -- one written
 // under an `if` -- moves the page with its state rather than handing its
 // index, and what was composed there, to another tab. The pager keeps showing
 // the page it showed; a `selected` that follows the tab to its new index
@@ -1217,19 +1218,19 @@ fun SnglTabs(
     modifier: Modifier,
     selected: Int,
     disabled: List<Boolean>,
-    labels: List<String>,
+    ids: List<Int>,
     bottom: Boolean,
     onSelect: (Int) -> Unit,
     tab: @Composable (Int, Boolean) -> Unit,
     page: @Composable (Int) -> Unit,
 ) {
     val count = disabled.size
-    val keys = remember(labels) {
-        val seen = HashMap<String, Int>()
-        labels.map { label ->
-            val n = seen.getOrElse(label) { 0 }
-            seen[label] = n + 1
-            "$n:$label"
+    val keys = remember(ids) {
+        val seen = HashMap<Int, Int>()
+        ids.map { id ->
+            val n = seen.getOrElse(id) { 0 }
+            seen[id] = n + 1
+            "$id#$n"
         }
     }
     val state = rememberPagerState(initialPage = selected.coerceIn(0, (count - 1).coerceAtLeast(0))) { count }
@@ -1859,7 +1860,7 @@ pass sha256:0702dda117b4c385c0eaa512e8993e2b
 -- run/go/gtk4 --
 pass sha256:bdb337f1ee1141392953825ea9c9e540
 -- run/kotlin/android --
-pass sha256:24571610017f79aa707c9ae41ee0a527
+pass sha256:c626ee4e7a556f977c5319bbd6dfdc1b
 -- run/none/html --
 pass sha256:e798343fd78799ca10e9c1e4a824f840
 -- testrun/html/none/component_tabs.sngl/main/1 --

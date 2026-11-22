@@ -1,0 +1,99 @@
+# A timer under an `if` whose condition reads a ternary, on every target.
+# Without a ternary of its own a target's condition reads a temp the
+# lowering hoists ahead of the `if` (NoTernary's `var __ltN`). bubbletea arms
+# its schedules outside the view and asked the gate there, where the temp
+# was never declared (`undefined: __lt15`). The temps a timer's interval and
+# gate read are computed ahead of them now (codegen.ScheduledTimer.Pre).
+
+sngl test --platform=none app.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=html app.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=bubbletea --language=go app.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=fyne --language=go app.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=gtk4 --language=go app.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=android --language=kotlin app.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+-- app.sngl --
+import test "sngl:test"
+import time "sngl:time"
+import ui "sngl:ui"
+
+// first is a ternary, which a target without one hoists into a temp ahead
+// of the `if` it is inlined into.
+func first(xs list[int]) => xs.length() > 0 ? xs[0] : 0
+
+component counter ui.node {
+    var n = 0
+    var xs = [5]
+    ui.text(value="{n}")
+    if n < first(xs) {
+        time.timer(interval=10ms, @tick { n += 1 })
+    }
+}
+
+// At least to the gate: android's effect asks it only as it recomposes, so
+// under a test's clock it may tick past it (sngl/TODO.md).
+func testATimerGatedOnAHoistedTempTicks(t test.Test, c counter) {
+    t.wait(func() => c.n >= 5, 3000)
+    t.assert(c.n >= 5)
+}
+-- testrun/android/kotlin/app.sngl/counter/1 --
+sha256:3754a661718ad04b86a020f3c8d027fd
+{
+  "results": [
+    {
+      "Desc": "ATimerGatedOnAHoistedTempTicks",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/counter/1 --
+sha256:1ad40fcd3f30536b2e604b59c8ee054a
+{
+  "results": [
+    {
+      "Desc": "ATimerGatedOnAHoistedTempTicks",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/counter/1 --
+sha256:31743137d9bdf80b8c4d0a43aa7ca62f
+{
+  "results": [
+    {
+      "Desc": "ATimerGatedOnAHoistedTempTicks",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/counter/1 --
+sha256:a30320ecfee5d09e8097f9775855da7b
+{
+  "results": [
+    {
+      "Desc": "ATimerGatedOnAHoistedTempTicks",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/counter/1 --
+sha256:32e66c669f33092c02b9f5b84b796975
+{
+  "results": [
+    {
+      "Desc": "ATimerGatedOnAHoistedTempTicks",
+      "Passed": true
+    }
+  ]
+}

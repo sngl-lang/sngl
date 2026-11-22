@@ -141,7 +141,7 @@ ui.window {
     app
 }
 -- testrun/android/kotlin/app.sngl/app/1 --
-sha256:6d65dfbcbd11fe2521afca74ec66c3fd
+sha256:caf5ed0def75207f43f4eff5fb4ca4d5
 {
   "results": [
     {
@@ -163,7 +163,7 @@ sha256:6d65dfbcbd11fe2521afca74ec66c3fd
   ]
 }
 -- testrun/android/kotlin/app.sngl/pair/1 --
-sha256:7e017ec671b4f05049dea7b621858163
+sha256:dbc6d2701a0e544d201bcbedc1a0c0b6
 {
   "results": [
     {
@@ -173,7 +173,7 @@ sha256:7e017ec671b4f05049dea7b621858163
   ]
 }
 -- testrun/android/kotlin/app.sngl/wrapped/1 --
-sha256:975a98382adf7494b72f6c62ab932e71
+sha256:46e69835c19ae1906711791cc70c42b4
 {
   "results": [
     {

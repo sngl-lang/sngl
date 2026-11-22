@@ -21,6 +21,11 @@ type ScheduledTimer struct {
 	// `if` it was written inside.
 	Enabled ir.Expr
 	Handler *ir.Func
+	// Pre is what Interval and Enabled read that the view computes ahead of
+	// the timer (readAhead): a gate folded from an `if` whose condition a
+	// lowering hoisted a temp out of. A target arming its schedules outside
+	// the view computes these before it asks them.
+	Pre []ir.Stmt
 }
 
 // CollectTimers is every schedule a statement list describes, in the order
@@ -42,32 +47,37 @@ type ScheduledTimer struct {
 // descending here would collect its schedules a second time.
 func CollectTimers(stmts []ir.Stmt) []ScheduledTimer {
 	var out []ScheduledTimer
-	collectTimers(stmts, nil, &out)
+	collectTimers(stmts, nil, nil, &out)
 	return out
 }
 
-func collectTimers(stmts []ir.Stmt, gates []ir.Expr, out *[]ScheduledTimer) {
+// collectTimers walks stmts under gates; computed is as collectLoopTimers'.
+func collectTimers(stmts []ir.Stmt, gates []ir.Expr, computed []ir.Stmt, out *[]ScheduledTimer) {
 	for _, s := range stmts {
+		if computes(s) {
+			computed = append(computed[:len(computed):len(computed)], s)
+			continue
+		}
 		switch n := s.(type) {
 		case *ir.NodeInst:
 			if ir.IsTimerPrimitive(n.Component) {
-				if t, ok := timerOf(n, gates); ok {
+				if t, ok := timerOf(n, gates, computed); ok {
 					*out = append(*out, t)
 				}
 				continue
 			}
-			collectTimers(n.Children, gates, out)
+			collectTimers(n.Children, gates, computed, out)
 		case *ir.If:
-			collectTimers(n.Body, append(gates[:len(gates):len(gates)], n.Cond), out)
-			collectTimers(n.Else, append(gates[:len(gates):len(gates)], notExpr(n.Cond)), out)
+			collectTimers(n.Body, append(gates[:len(gates):len(gates)], n.Cond), computed, out)
+			collectTimers(n.Else, append(gates[:len(gates):len(gates)], notExpr(n.Cond)), computed, out)
 		case *ir.Match:
 			for i, arm := range n.Arms {
-				collectTimers(arm.Body, append(gates[:len(gates):len(gates)], n.Taken(i)), out)
+				collectTimers(arm.Body, append(gates[:len(gates):len(gates)], n.Taken(i)), computed, out)
 			}
 		case *ir.SlotInst:
-			collectTimers(n.Children, gates, out)
+			collectTimers(n.Children, gates, computed, out)
 		case *ir.ErrorBoundary:
-			collectTimers(n.Children, gates, out)
+			collectTimers(n.Children, gates, computed, out)
 		}
 	}
 }
@@ -109,14 +119,14 @@ func collectLoopTimers(stmts []ir.Stmt, gates []ir.Expr, loops []*ir.For, pre []
 		switch n := s.(type) {
 		case *ir.NodeInst:
 			if ir.IsTimerPrimitive(n.Component) {
-				if t, ok := timerOf(n, gates); ok && len(loops) > 0 {
+				if t, ok := timerOf(n, gates, computed); ok && len(loops) > 0 {
 					*out = append(*out, LoopTimer{ScheduledTimer: t, Loops: loops, Pre: pre})
 				}
 				continue
 			}
 			collectLoopTimers(n.Children, gates, loops, pre, computed, out)
 		case *ir.For:
-			collectLoopTimers(n.Body, gates, append(loops[:len(loops):len(loops)], n), append(pre[:len(pre):len(pre)], readAhead(n.Iter, computed)), computed, out)
+			collectLoopTimers(n.Body, gates, append(loops[:len(loops):len(loops)], n), append(pre[:len(pre):len(pre)], readAhead(computed, n.Iter)), computed, out)
 		case *ir.If:
 			collectLoopTimers(n.Body, append(gates[:len(gates):len(gates)], n.Cond), loops, pre, computed, out)
 			collectLoopTimers(n.Else, append(gates[:len(gates):len(gates)], notExpr(n.Cond)), loops, pre, computed, out)
@@ -150,11 +160,15 @@ func computes(s ir.Stmt) bool {
 	return ir.ComputesValue(s)
 }
 
-// readAhead is what of computed e needs, in order: each statement writing a
-// name e reads, and in turn each writing a name one of those reads.
-func readAhead(e ir.Expr, computed []ir.Stmt) []ir.Stmt {
+// readAhead is what of computed es need, in order: each statement writing a
+// name one of es reads, and in turn each writing a name one of those reads.
+func readAhead(computed []ir.Stmt, es ...ir.Expr) []ir.Stmt {
 	need := map[string]bool{}
-	readNames(e, need)
+	for _, e := range es {
+		if e != nil {
+			readNames(e, need)
+		}
+	}
 	var keep []ir.Stmt
 	for _, s := range slices.Backward(computed) {
 		if !writesAny(s, need) {
@@ -194,7 +208,7 @@ func writesAny(s ir.Stmt, names map[string]bool) bool {
 	return found
 }
 
-func timerOf(n *ir.NodeInst, gates []ir.Expr) (ScheduledTimer, bool) {
+func timerOf(n *ir.NodeInst, gates []ir.Expr, computed []ir.Stmt) (ScheduledTimer, bool) {
 	var tick *ir.Func
 	for i := range n.Handlers {
 		if n.Handlers[i].Name == ir.TimerTickEvent {
@@ -216,6 +230,7 @@ func timerOf(n *ir.NodeInst, gates []ir.Expr) (ScheduledTimer, bool) {
 	for _, g := range gates {
 		t.Enabled = andExpr(t.Enabled, g)
 	}
+	t.Pre = readAhead(computed, t.Interval, t.Enabled)
 	return t, true
 }
 

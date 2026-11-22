@@ -1010,8 +1010,9 @@ and passLoopIdentity has it walk `{id, elem}` pairs, records written in a
 first moved every panel to another index, which every target kept its
 panels' state by: the interpreter and the Go targets their copies, android
 its pager's pages. `RecordBranchOf` reads the record through the pair's
-`elem` (`ir.IdentifiedElem`). android keys the pager's pages by label
-(`SnglTabs`'s `labels`), since its pages are Compose's, and jumps to a
+`elem` (`ir.IdentifiedElem`). android keys the pager's pages by the same
+numbers (`SnglTabs`'s `ids`, `t.__id`), since its pages are Compose's -- a
+label would have lost a page's state when its label changed -- and jumps to a
 `selected` that only followed its tab to a new index. bubbletea's timers,
 armed outside the view, walk the strip's loop again and compute the temps its
 items list reads first (`codegen.LoopTimer.Pre`).

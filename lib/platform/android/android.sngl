@@ -898,8 +898,9 @@ component SnglGrid(
 // the app (codegen/platform/android/tabs.kt), since the strip's indicator
 // follows how far a swipe has gone, which is state of the pager's. `disabled`
 // says, per tab, whether it is disabled; `selected` moves it, and `onSelect`
-// is handed the page a swipe settled on. `labels` are the tabs' labels, which
-// key the pages so one keeps its state as tabs before it come and go.
+// is handed the page a swipe settled on. `ids` are the tabs' record numbers
+// (where each was written), which key the pages as every target keys the
+// strip's copies, so a page keeps its state as tabs before it come and go.
 // `bottom` puts the strip below the panels.
 #[gen.renders(identity)]
 #[intrinsic("android:SnglTabs")]
@@ -907,7 +908,7 @@ component SnglTabs(
     modifier Modifier,
     selected int,
     disabled list[bool],
-    labels   list[string],
+    ids      list[int],
     bottom   bool,
     onSelect func(int),
     tab      component(index int, showing bool) ui.node,
