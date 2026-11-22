@@ -145,7 +145,7 @@ func testChoosingRebuildsThePanel(t test.Test, c main) {
     t.assert(c.p.rows().length() == 0 && c.p.none != null)
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:0df4d726fab91b3bc047b18a92e2def1
+sha256:b8f7fcf996bcc35509770c29d02d4541
 {
   "results": [
     {
@@ -155,7 +155,7 @@ sha256:0df4d726fab91b3bc047b18a92e2def1
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:d931953a2b1024f39006e51c8cae8d09
+sha256:9bb873eb2d0b05163ac91763f95b04a1
 {
   "results": [
     {
@@ -165,7 +165,7 @@ sha256:d931953a2b1024f39006e51c8cae8d09
   ]
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:578e29174e91f9553105451c6beac3a3
+sha256:efad1c1ea78253ec9a774c34183a9777
 {
   "results": [
     {
@@ -175,7 +175,7 @@ sha256:578e29174e91f9553105451c6beac3a3
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:4fc667c728c007bb06aff2301fb1ff2a
+sha256:85a2bcba5d1060ca886390d7fb2cc858
 {
   "results": [
     {
@@ -185,7 +185,7 @@ sha256:4fc667c728c007bb06aff2301fb1ff2a
   ]
 }
 -- testrun/html/none/app.sngl/main/1 --
-sha256:c50a32a61b36c00cd5e7a73381e98703
+sha256:eff690849c3d9d3697f92492bffdf2bc
 {
   "results": [
     {

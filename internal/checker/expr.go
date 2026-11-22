@@ -5984,9 +5984,9 @@ func (c *checker) checkViewMapFor(pos ast.Pos, iter *ir.Type) {
 //   - It must survive a second evaluation, being written once and read twice.
 //
 // loopIdentity is what tells one copy of a view loop from another: the
-// element's `key()` where its type declares one, the element itself where it
-// is a scalar or an enum carrying no payload, and otherwise nil, the copy's
-// position. An element bound by `&` is not its own identity, since
+// element's `key()` where its type declares one, where a data family's record
+// was written, the element itself where it is a scalar or an enum carrying no
+// payload, and otherwise nil, the copy's position. An element bound by `&` is not its own identity, since
 // a write through it would make the copy another; its `key()` still is.
 func (c *checker) loopIdentity(x *ast.ForStmt, iter, elemType *ir.Type, keySym, valueSym *ir.LoopVar, elemRef bool) ir.Expr {
 	if iter == nil || keySym == nil {
@@ -6029,10 +6029,28 @@ func (c *checker) loopIdentity(x *ast.ForStmt, iter, elemType *ir.Type, keySym, 
 		}
 		return c.identityString(x, elem.Name+".key()", call)
 	}
+	// A data family's record is told apart by where it was written among
+	// the call site's (ir.RecordID): one written under an `if` coming or
+	// going leaves the others their copies -- a tab's panel its state.
+	if !elemRef && isRecordWithID(elemType) {
+		id := &ir.Select{Type: TypInt, Operand: read(elem, elemType), Field: ir.RecordID}
+		return c.identityString(x, elem.Name+"."+ir.RecordID, id)
+	}
 	if elemRef || !implicitIdentity(elemType) {
 		return nil
 	}
 	return c.identityString(x, elem.Name, read(elem, elemType))
+}
+
+// isRecordWithID reports whether t is a data family's record carrying the
+// number of the record written (ir.RecordID), which a family declaring
+// content does.
+func isRecordWithID(t *ir.Type) bool {
+	if t.Kind != ir.TypeStruct {
+		return false
+	}
+	sd, ok := t.Decl.(*ir.StructDef)
+	return ok && slices.ContainsFunc(sd.Fields, func(f *ir.StructField) bool { return f.Name == ir.RecordID })
 }
 
 // takesOnlyReceiver reports whether fn takes nothing but what it is called

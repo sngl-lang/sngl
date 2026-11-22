@@ -623,7 +623,7 @@ sha256:a0e030b33dd249f3435e573702e53a85
   }
 }
 -- testrun/win32/c/panels.sngl/main/1 --
-sha256:fbac6b8385188e149eceb079ca39f62e
+sha256:c25a9cd717870960a6ddabe43c63286d
 {
   "results": [
     {

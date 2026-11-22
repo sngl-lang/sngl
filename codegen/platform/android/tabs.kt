@@ -11,6 +11,7 @@ import androidx.compose.material3.TabRowDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -32,23 +33,49 @@ import kotlin.math.abs
 // goes on the way it came to the next page that is not, as html's swipe
 // chooses, or back to the selected one where there is none. `bottom` puts the
 // strip below the pages, its indicator along its top edge.
+//
+// A page is keyed by its tab's label (and how many tabs before it share that
+// label), not its index, so a tab coming or going before it -- one written
+// under an `if` -- moves the page with its state rather than handing its
+// index, and what was composed there, to another tab. The pager keeps showing
+// the page it showed; a `selected` that follows the tab to its new index
+// jumps there rather than sliding over the pages between.
 @Composable
 fun SnglTabs(
     modifier: Modifier,
     selected: Int,
     disabled: List<Boolean>,
+    labels: List<String>,
     bottom: Boolean,
     onSelect: (Int) -> Unit,
     tab: @Composable (Int, Boolean) -> Unit,
     page: @Composable (Int) -> Unit,
 ) {
     val count = disabled.size
+    val keys = remember(labels) {
+        val seen = HashMap<String, Int>()
+        labels.map { label ->
+            val n = seen.getOrElse(label) { 0 }
+            seen[label] = n + 1
+            "$n:$label"
+        }
+    }
     val state = rememberPagerState(initialPage = selected.coerceIn(0, (count - 1).coerceAtLeast(0))) { count }
     val current by rememberUpdatedState(selected)
     val off by rememberUpdatedState(disabled)
     val select by rememberUpdatedState(onSelect)
-    LaunchedEffect(selected) {
-        if (selected in 0 until count && state.currentPage != selected) state.animateScrollToPage(selected)
+    // The keys as the pager last laid its pages out by, to tell a tab that
+    // only moved from one chosen anew.
+    val shownKeys = remember { arrayOf(keys) }
+    LaunchedEffect(selected, keys) {
+        val before = shownKeys[0]
+        shownKeys[0] = keys
+        if (selected !in 0 until count || state.currentPage == selected) return@LaunchedEffect
+        if (before.getOrNull(state.currentPage) == keys[selected]) {
+            state.scrollToPage(selected)
+        } else {
+            state.animateScrollToPage(selected)
+        }
     }
     LaunchedEffect(state) {
         snapshotFlow { state.settledPage }.collect { settled ->
@@ -109,6 +136,7 @@ fun SnglTabs(
                 state = state,
                 modifier = Modifier.fillMaxWidth(),
                 beyondViewportPageCount = (count - 1).coerceAtLeast(0),
+                key = { keys[it] },
                 verticalAlignment = Alignment.Top,
             ) { p -> page(p) }
         },

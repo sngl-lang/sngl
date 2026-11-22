@@ -553,6 +553,7 @@ const component ui.tabs[platform](selected, placement, style, @change, items) {
         modifier = modifierOf(style, flexShare),
         selected = selected,
         disabled = items.map(func(t ui.tab) => t.disabled),
+        labels = items.map(func(t ui.tab) => t.label),
         bottom = placement == ui.TabsPlacement.bottom,
         onSelect = func(chosen int) {
             selected = chosen

@@ -1003,6 +1003,20 @@ gtk4 declare the Model's map of them once that slot's method is walked. And
 it: a key stamped for another group's test named a map this group never
 declared. `cmd/sngl/testdata/tabs_runs.txt` runs it on all six.
 
+**The loop over records is keyed by their number.** A record's identity
+(`checker.loopIdentity`) is its `__id`, so the strip's loop is a keyed loop
+and passLoopIdentity has it walk `{id, elem}` pairs, records written in a
+`for` sharing a number told apart by order. A tab under an `if` that came
+first moved every panel to another index, which every target kept its
+panels' state by: the interpreter and the Go targets their copies, android
+its pager's pages. `RecordBranchOf` reads the record through the pair's
+`elem` (`ir.IdentifiedElem`). android keys the pager's pages by label
+(`SnglTabs`'s `labels`), since its pages are Compose's, and jumps to a
+`selected` that only followed its tab to a new index. bubbletea's timers,
+armed outside the view, walk the strip's loop again and compute the temps its
+items list reads first (`codegen.LoopTimer.Pre`).
+`cmd/sngl/testdata/tabs_conditional_tab_runs.txt` pins it on all six.
+
 **A `#id` on a visual node declares a handle, and `ir.Var.NodeHandle` is what
 says so.** Every target stores one wherever it keeps the tree — a field of the
 Model on the Go targets — rather than as a local, so a read of it has to be

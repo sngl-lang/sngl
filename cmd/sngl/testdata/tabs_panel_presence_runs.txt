@@ -55,7 +55,7 @@ func testPresentInAPanel(t test.Test, c panes) {
     t.assert(c.mark[2] != null && c.mark[2].value == "c")
 }
 -- testrun/android/kotlin/app.sngl/panes/1 --
-sha256:bd6e205c61bc522a3e8419c9789a4c64
+sha256:b00c6518b0d38ef1b716ce8326913672
 {
   "results": [
     {
@@ -65,7 +65,7 @@ sha256:bd6e205c61bc522a3e8419c9789a4c64
   ]
 }
 -- testrun/bubbletea/go/app.sngl/panes/1 --
-sha256:3b782b7881b117dc2a83ff450f90bd7a
+sha256:51147cf3fd6911b2d17d168098d4a516
 {
   "results": [
     {
@@ -75,7 +75,7 @@ sha256:3b782b7881b117dc2a83ff450f90bd7a
   ]
 }
 -- testrun/fyne/go/app.sngl/panes/1 --
-sha256:1d953cb4d966b15e7df609198d71ad8b
+sha256:dbe6b58a30d7e54ce9e80942d0a3fcfc
 {
   "results": [
     {
@@ -85,7 +85,7 @@ sha256:1d953cb4d966b15e7df609198d71ad8b
   ]
 }
 -- testrun/gtk4/go/app.sngl/panes/1 --
-sha256:9d5069acdd7de975b74aa96e9ed9482e
+sha256:ab96a28fbfb6ad90384caad8b7265f9e
 {
   "results": [
     {
@@ -95,7 +95,7 @@ sha256:9d5069acdd7de975b74aa96e9ed9482e
   ]
 }
 -- testrun/html/none/app.sngl/panes/1 --
-sha256:9726b8214f1c1666f8695e2cadf5680d
+sha256:ffc809ec1e819b35cf39334eba2acbf3
 {
   "results": [
     {

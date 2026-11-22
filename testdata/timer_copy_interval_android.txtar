@@ -54,11 +54,11 @@ import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.key
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.runtime.key
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.text.TextStyle
 import kotlinx.coroutines.delay
@@ -69,6 +69,11 @@ data class Tab__record(
     var label: String = "",
     var disabled: Boolean = false,
     var __id: Int = 0
+)
+
+data class __anon_id_elem_d6a140(
+    var id: String = "",
+    var elem: Tab__record = Tab__record()
 )
 
 data class __anon_id_elem_cdfd47(
@@ -97,29 +102,33 @@ fun MainScreen() {
                 __activity?.finish()
             }
         }
-        SnglTabs(modifier = Modifier.safeDrawingPadding(), selected = idx__inst0, disabled = listOf(Tab__record(label = "One")).map({ t: Tab__record -> t.disabled }), bottom = false, onSelect = { chosen ->
+        SnglTabs(modifier = Modifier.safeDrawingPadding(), selected = idx__inst0, disabled = listOf(Tab__record(label = "One")).map({ t: Tab__record -> t.disabled }), labels = listOf(Tab__record(label = "One")).map({ t: Tab__record -> t.label }), bottom = false, onSelect = { chosen ->
             idx__inst0 = chosen
         }, tab = { k, showing ->
-            for ((i, t) in listOf(Tab__record(label = "One")).withIndex()) {
-                if ((i == k)) {
-                    Tab(modifier = Modifier, selected = showing, enabled = !t.disabled, onClick = {
-                        idx__inst0 = k
-                    }, text = {
-                        Text(text = t.label, modifier = Modifier)
-                    })
+            for ((i, t) in listOf(__anon_id_elem_d6a140(id = "0", elem = Tab__record(label = "One"))).withIndex()) {
+                key(t.id) {
+                    if ((i == k)) {
+                        Tab(modifier = Modifier, selected = showing, enabled = !t.elem.disabled, onClick = {
+                            idx__inst0 = k
+                        }, text = {
+                            Text(text = t.elem.label, modifier = Modifier)
+                        })
+                    }
                 }
             }
         }, page = { p ->
             Column(modifier = Modifier.fillMaxWidth().snglFlexible(false)) {
-                for ((k, t) in listOf(Tab__record(label = "One")).withIndex()) {
-                    if ((k == p)) {
-                        if ((t.__id == 0)) {
-                            for ((i, n) in __identified0(ticks__inst0).withIndex()) {
-                                key(n.id) {
-                                    __timer_state1(interval = 20L, enabled = true, onTick = {
-                                        ticks__inst0[i] = (ticks__inst0[i] + 1)
-                                    })
-                                    Text(text = n.elem.toString(), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+                for ((k, t) in listOf(__anon_id_elem_d6a140(id = "0", elem = Tab__record(label = "One"))).withIndex()) {
+                    key(t.id) {
+                        if ((k == p)) {
+                            if ((t.elem.__id == 0)) {
+                                for ((i, n) in __identified1(ticks__inst0).withIndex()) {
+                                    key(n.id) {
+                                        __timer_state1(interval = 20L, enabled = true, onTick = {
+                                            ticks__inst0[i] = (ticks__inst0[i] + 1)
+                                        })
+                                        Text(text = n.elem.toString(), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+                                    }
                                 }
                             }
                         }
@@ -143,7 +152,7 @@ fun __timer_state1(interval: Long, enabled: Boolean, onTick: (() -> Unit)? = nul
     }
 }
 
-fun __identified0(__xs: List<Int>): List<__anon_id_elem_cdfd47> {
+fun __identified1(__xs: List<Int>): List<__anon_id_elem_cdfd47> {
     var __seen = mapOf<String, Int>()
     var __out = mutableListOf<__anon_id_elem_cdfd47>()
     for (__x in __xs) {
@@ -295,6 +304,7 @@ import androidx.compose.material3.TabRowDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -316,23 +326,49 @@ import kotlin.math.abs
 // goes on the way it came to the next page that is not, as html's swipe
 // chooses, or back to the selected one where there is none. `bottom` puts the
 // strip below the pages, its indicator along its top edge.
+//
+// A page is keyed by its tab's label (and how many tabs before it share that
+// label), not its index, so a tab coming or going before it -- one written
+// under an `if` -- moves the page with its state rather than handing its
+// index, and what was composed there, to another tab. The pager keeps showing
+// the page it showed; a `selected` that follows the tab to its new index
+// jumps there rather than sliding over the pages between.
 @Composable
 fun SnglTabs(
     modifier: Modifier,
     selected: Int,
     disabled: List<Boolean>,
+    labels: List<String>,
     bottom: Boolean,
     onSelect: (Int) -> Unit,
     tab: @Composable (Int, Boolean) -> Unit,
     page: @Composable (Int) -> Unit,
 ) {
     val count = disabled.size
+    val keys = remember(labels) {
+        val seen = HashMap<String, Int>()
+        labels.map { label ->
+            val n = seen.getOrElse(label) { 0 }
+            seen[label] = n + 1
+            "$n:$label"
+        }
+    }
     val state = rememberPagerState(initialPage = selected.coerceIn(0, (count - 1).coerceAtLeast(0))) { count }
     val current by rememberUpdatedState(selected)
     val off by rememberUpdatedState(disabled)
     val select by rememberUpdatedState(onSelect)
-    LaunchedEffect(selected) {
-        if (selected in 0 until count && state.currentPage != selected) state.animateScrollToPage(selected)
+    // The keys as the pager last laid its pages out by, to tell a tab that
+    // only moved from one chosen anew.
+    val shownKeys = remember { arrayOf(keys) }
+    LaunchedEffect(selected, keys) {
+        val before = shownKeys[0]
+        shownKeys[0] = keys
+        if (selected !in 0 until count || state.currentPage == selected) return@LaunchedEffect
+        if (before.getOrNull(state.currentPage) == keys[selected]) {
+            state.scrollToPage(selected)
+        } else {
+            state.animateScrollToPage(selected)
+        }
     }
     LaunchedEffect(state) {
         snapshotFlow { state.settledPage }.collect { settled ->
@@ -393,6 +429,7 @@ fun SnglTabs(
                 state = state,
                 modifier = Modifier.fillMaxWidth(),
                 beyondViewportPageCount = (count - 1).coerceAtLeast(0),
+                key = { keys[it] },
                 verticalAlignment = Alignment.Top,
             ) { p -> page(p) }
         },
@@ -419,4 +456,4 @@ fun SnglTabs(
     }
 }
 -- run/kotlin/android --
-pass sha256:3f34b9d834875d06ee53e994d08db4a0
+pass sha256:7d046ff30677e9f9a7879fd10ec83f03

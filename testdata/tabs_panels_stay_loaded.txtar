@@ -148,6 +148,11 @@ type Tab__record struct {
 type Test struct {
 }
 
+type __anon_id_elem_d6a140 struct {
+	Id   string
+	Elem Tab__record
+}
+
 type Style struct {
 	Padding        *Measurement
 	PaddingTop     *Measurement
@@ -501,13 +506,13 @@ func (m *Model) __effect0_down() {
 	m.__effect0_desired = []bool{}
 	m.__effect0_paths = []string{}
 	m.__effect0_pathAt = map[string]int{}
-	for k, t__r0 := range []Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Two", __id: 1}, Tab__record{Label: "Three", __id: 2}} {
-		if !(t__r0.__id == 0) {
-			if !(t__r0.__id == 1) {
-				if t__r0.__id == 2 {
+	for _, t__r0 := range []__anon_id_elem_d6a140{__anon_id_elem_d6a140{Id: "0", Elem: Tab__record{Label: "One"}}, __anon_id_elem_d6a140{Id: "1", Elem: Tab__record{Label: "Two", __id: 1}}, __anon_id_elem_d6a140{Id: "2", Elem: Tab__record{Label: "Three", __id: 2}}} {
+		if !(t__r0.Elem.__id == 0) {
+			if !(t__r0.Elem.__id == 1) {
+				if t__r0.Elem.__id == 2 {
 					m.__effect0_desired = append(m.__effect0_desired, true)
-					m.__effect0_pathAt[fmt.Sprint(k)] = len(m.__effect0_paths)
-					m.__effect0_paths = append(m.__effect0_paths, fmt.Sprint(k))
+					m.__effect0_pathAt[t__r0.Id] = len(m.__effect0_paths)
+					m.__effect0_paths = append(m.__effect0_paths, t__r0.Id)
 				}
 			}
 		}
@@ -559,8 +564,8 @@ func (m *Model) __effects0_settle() {
 
 func (m *Model) __focusLoop0_len() int {
 	var __focusCount int = 0
-	for _, t__r1 := range []Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Two", __id: 1}, Tab__record{Label: "Three", __id: 2}} {
-		if !t__r1.Disabled {
+	for _, t__r1 := range []__anon_id_elem_d6a140{__anon_id_elem_d6a140{Id: "0", Elem: Tab__record{Label: "One"}}, __anon_id_elem_d6a140{Id: "1", Elem: Tab__record{Label: "Two", __id: 1}}, __anon_id_elem_d6a140{Id: "2", Elem: Tab__record{Label: "Three", __id: 2}}} {
+		if !t__r1.Elem.Disabled {
 			__focusCount = (__focusCount + 1)
 		}
 	}
@@ -569,13 +574,13 @@ func (m *Model) __focusLoop0_len() int {
 
 func (m *Model) __focusLoop1_len() int {
 	var __focusCount int = 0
-	for k, t__r0 := range []Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Two", __id: 1}, Tab__record{Label: "Three", __id: 2}} {
-		if t__r0.__id == 0 {
+	for k, t__r0 := range []__anon_id_elem_d6a140{__anon_id_elem_d6a140{Id: "0", Elem: Tab__record{Label: "One"}}, __anon_id_elem_d6a140{Id: "1", Elem: Tab__record{Label: "Two", __id: 1}}, __anon_id_elem_d6a140{Id: "2", Elem: Tab__record{Label: "Three", __id: 2}}} {
+		if t__r0.Elem.__id == 0 {
 			if !(k != m.idx) {
 				__focusCount = (__focusCount + 1)
 			}
 		} else {
-			if t__r0.__id == 1 {
+			if t__r0.Elem.__id == 1 {
 				if !(k != m.idx) {
 					__focusCount = (__focusCount + 1)
 				}
@@ -792,10 +797,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case msg.Code == tea.KeyEnter && m.__focusID == 0 && (m.__pressing || m.__focusShown()):
 			func() {
 				__focusPos0 := 0
-				for k, t__r1 := range []Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Two", __id: 1}, Tab__record{Label: "Three", __id: 2}} {
+				for k, t__r1 := range []__anon_id_elem_d6a140{__anon_id_elem_d6a140{Id: "0", Elem: Tab__record{Label: "One"}}, __anon_id_elem_d6a140{Id: "1", Elem: Tab__record{Label: "Two", __id: 1}}, __anon_id_elem_d6a140{Id: "2", Elem: Tab__record{Label: "Three", __id: 2}}} {
 					_ = k
 					_ = t__r1
-					if !t__r1.Disabled {
+					if !t__r1.Elem.Disabled {
 						if m.__focusLoop0_cursor == __focusPos0 {
 							m.idx = k
 							m.changes += 1
@@ -808,10 +813,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case msg.Code == tea.KeyEnter && m.__focusID == 1 && (m.__pressing || m.__focusShown()):
 			func() {
 				__focusPos1 := 0
-				for k, t__r0 := range []Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Two", __id: 1}, Tab__record{Label: "Three", __id: 2}} {
+				for k, t__r0 := range []__anon_id_elem_d6a140{__anon_id_elem_d6a140{Id: "0", Elem: Tab__record{Label: "One"}}, __anon_id_elem_d6a140{Id: "1", Elem: Tab__record{Label: "Two", __id: 1}}, __anon_id_elem_d6a140{Id: "2", Elem: Tab__record{Label: "Three", __id: 2}}} {
 					_ = k
 					_ = t__r0
-					if t__r0.__id == 0 {
+					if t__r0.Elem.__id == 0 {
 						if !(k != m.idx) {
 							if m.__focusLoop1_cursor == __focusPos1 {
 								m.hits__inst0 += 1
@@ -820,7 +825,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 							__focusPos1++
 						}
 					} else {
-						if t__r0.__id == 1 {
+						if t__r0.Elem.__id == 1 {
 							if !(k != m.idx) {
 								if m.__focusLoop1_cursor == __focusPos1 {
 									m.taps__inst0 += 1
@@ -877,10 +882,10 @@ func (m *Model) strip__changeClick() {
 			pos int
 		}
 		__focusPos0 := 0
-		for k, t__r1 := range []Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Two", __id: 1}, Tab__record{Label: "Three", __id: 2}} {
+		for k, t__r1 := range []__anon_id_elem_d6a140{__anon_id_elem_d6a140{Id: "0", Elem: Tab__record{Label: "One"}}, __anon_id_elem_d6a140{Id: "1", Elem: Tab__record{Label: "Two", __id: 1}}, __anon_id_elem_d6a140{Id: "2", Elem: Tab__record{Label: "Three", __id: 2}}} {
 			_ = k
 			_ = t__r1
-			if !t__r1.Disabled {
+			if !t__r1.Elem.Disabled {
 				__at = append(__at, struct {
 					key string
 					pos int
@@ -919,10 +924,10 @@ func (m *Model) strip__changeClickAt(key string) {
 			pos int
 		}
 		__focusPos0 := 0
-		for k, t__r1 := range []Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Two", __id: 1}, Tab__record{Label: "Three", __id: 2}} {
+		for k, t__r1 := range []__anon_id_elem_d6a140{__anon_id_elem_d6a140{Id: "0", Elem: Tab__record{Label: "One"}}, __anon_id_elem_d6a140{Id: "1", Elem: Tab__record{Label: "Two", __id: 1}}, __anon_id_elem_d6a140{Id: "2", Elem: Tab__record{Label: "Three", __id: 2}}} {
 			_ = k
 			_ = t__r1
-			if !t__r1.Disabled {
+			if !t__r1.Elem.Disabled {
 				__at = append(__at, struct {
 					key string
 					pos int
@@ -963,10 +968,10 @@ func (m *Model) pressClick() {
 			pos int
 		}
 		__focusPos1 := 0
-		for k, t__r0 := range []Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Two", __id: 1}, Tab__record{Label: "Three", __id: 2}} {
+		for k, t__r0 := range []__anon_id_elem_d6a140{__anon_id_elem_d6a140{Id: "0", Elem: Tab__record{Label: "One"}}, __anon_id_elem_d6a140{Id: "1", Elem: Tab__record{Label: "Two", __id: 1}}, __anon_id_elem_d6a140{Id: "2", Elem: Tab__record{Label: "Three", __id: 2}}} {
 			_ = k
 			_ = t__r0
-			if t__r0.__id == 0 {
+			if t__r0.Elem.__id == 0 {
 				if !(k != m.idx) {
 					__at = append(__at, struct {
 						key string
@@ -975,7 +980,7 @@ func (m *Model) pressClick() {
 					__focusPos1++
 				}
 			} else {
-				if t__r0.__id == 1 {
+				if t__r0.Elem.__id == 1 {
 					if !(k != m.idx) {
 						__focusPos1++
 					}
@@ -1013,15 +1018,15 @@ func (m *Model) tapClick() {
 			pos int
 		}
 		__focusPos1 := 0
-		for k, t__r0 := range []Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Two", __id: 1}, Tab__record{Label: "Three", __id: 2}} {
+		for k, t__r0 := range []__anon_id_elem_d6a140{__anon_id_elem_d6a140{Id: "0", Elem: Tab__record{Label: "One"}}, __anon_id_elem_d6a140{Id: "1", Elem: Tab__record{Label: "Two", __id: 1}}, __anon_id_elem_d6a140{Id: "2", Elem: Tab__record{Label: "Three", __id: 2}}} {
 			_ = k
 			_ = t__r0
-			if t__r0.__id == 0 {
+			if t__r0.Elem.__id == 0 {
 				if !(k != m.idx) {
 					__focusPos1++
 				}
 			} else {
-				if t__r0.__id == 1 {
+				if t__r0.Elem.__id == 1 {
 					if !(k != m.idx) {
 						__at = append(__at, struct {
 							key string
@@ -1053,8 +1058,8 @@ func (m *Model) tapClick() {
 }
 
 func (m *Model) cPresent() bool {
-	for _, t__r0 := range []Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Two", __id: 1}, Tab__record{Label: "Three", __id: 2}} {
-		if t__r0.__id == 0 {
+	for _, t__r0 := range []__anon_id_elem_d6a140{__anon_id_elem_d6a140{Id: "0", Elem: Tab__record{Label: "One"}}, __anon_id_elem_d6a140{Id: "1", Elem: Tab__record{Label: "Two", __id: 1}}, __anon_id_elem_d6a140{Id: "2", Elem: Tab__record{Label: "Three", __id: 2}}} {
+		if t__r0.Elem.__id == 0 {
 			return true
 		}
 	}
@@ -1063,10 +1068,10 @@ func (m *Model) cPresent() bool {
 }
 
 func (m *Model) tapPresent() bool {
-	for _, t__r0 := range []Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Two", __id: 1}, Tab__record{Label: "Three", __id: 2}} {
-		if t__r0.__id == 0 {
+	for _, t__r0 := range []__anon_id_elem_d6a140{__anon_id_elem_d6a140{Id: "0", Elem: Tab__record{Label: "One"}}, __anon_id_elem_d6a140{Id: "1", Elem: Tab__record{Label: "Two", __id: 1}}, __anon_id_elem_d6a140{Id: "2", Elem: Tab__record{Label: "Three", __id: 2}}} {
+		if t__r0.Elem.__id == 0 {
 		} else {
-			if t__r0.__id == 1 {
+			if t__r0.Elem.__id == 1 {
 				return true
 			}
 		}
@@ -1090,7 +1095,7 @@ func (m Model) View() tea.View {
 	__focusPos0 := 0
 	_ = __focusPos0
 	var part0_0_0Items []string
-	for k, t__r1 := range []Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Two", __id: 1}, Tab__record{Label: "Three", __id: 2}} {
+	for k, t__r1 := range []__anon_id_elem_d6a140{__anon_id_elem_d6a140{Id: "0", Elem: Tab__record{Label: "One"}}, __anon_id_elem_d6a140{Id: "1", Elem: Tab__record{Label: "Two", __id: 1}}, __anon_id_elem_d6a140{Id: "2", Elem: Tab__record{Label: "Three", __id: 2}}} {
 		_ = k
 		_ = t__r1
 		var part0_0_0Item string
@@ -1099,9 +1104,9 @@ func (m Model) View() tea.View {
 		if part0_0_0ItemFocused {
 			part0_0_0ItemPrefix = ">"
 		}
-		part0_0_0Item = tui.Focused(tui.TabLook((k == m.idx), (k == 0), t__r1.Disabled, "underline"), part0_0_0ItemFocused).Render(part0_0_0ItemPrefix + " " + fmt.Sprint(t__r1.Label))
+		part0_0_0Item = tui.Focused(tui.TabLook((k == m.idx), (k == 0), t__r1.Elem.Disabled, "underline"), part0_0_0ItemFocused).Render(part0_0_0ItemPrefix + " " + fmt.Sprint(t__r1.Elem.Label))
 		part0_0_0Item = m.__clicks.Mark(snglStop{slot: 0, pos: __focusPos0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, part0_0_0Item)
-		if !t__r1.Disabled {
+		if !t__r1.Elem.Disabled {
 			__focusPos0++
 		}
 		part0_0_0Items = append(part0_0_0Items, part0_0_0Item)
@@ -1127,15 +1132,15 @@ func (m Model) View() tea.View {
 	_ = __focusPos1
 	part0_1_0__focusPos1Base := __focusPos1
 	{
-		for k, t__r0 := range []Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Two", __id: 1}, Tab__record{Label: "Three", __id: 2}} {
+		for k, t__r0 := range []__anon_id_elem_d6a140{__anon_id_elem_d6a140{Id: "0", Elem: Tab__record{Label: "One"}}, __anon_id_elem_d6a140{Id: "1", Elem: Tab__record{Label: "Two", __id: 1}}, __anon_id_elem_d6a140{Id: "2", Elem: Tab__record{Label: "Three", __id: 2}}} {
 			_ = k
 			_ = t__r0
-			if t__r0.__id == 0 {
+			if t__r0.Elem.__id == 0 {
 				if !(k != m.idx) {
 					__focusPos1++
 				}
 			} else {
-				if t__r0.__id == 1 {
+				if t__r0.Elem.__id == 1 {
 					if !(k != m.idx) {
 						__focusPos1++
 					}
@@ -1152,13 +1157,13 @@ func (m Model) View() tea.View {
 		var part0_1_0Children []string
 		var part0_1_0_0 string
 		var part0_1_0_0Items []string
-		for k, t__r0 := range []Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Two", __id: 1}, Tab__record{Label: "Three", __id: 2}} {
+		for k, t__r0 := range []__anon_id_elem_d6a140{__anon_id_elem_d6a140{Id: "0", Elem: Tab__record{Label: "One"}}, __anon_id_elem_d6a140{Id: "1", Elem: Tab__record{Label: "Two", __id: 1}}, __anon_id_elem_d6a140{Id: "2", Elem: Tab__record{Label: "Three", __id: 2}}} {
 			_ = k
 			_ = t__r0
 			var part0_1_0_0Item string
 			var part0_1_0_0ItemChildren []string
 			var part0_1_0_0Item_0 string
-			if t__r0.__id == 0 {
+			if t__r0.Elem.__id == 0 {
 				part0_1_0_0Item_0Focused := ((m.__focusID == 1) && (m.__focusLoop1_cursor == __focusPos1)) && m.__focusShown()
 				part0_1_0_0Item_0Prefix := " "
 				if part0_1_0_0Item_0Focused {
@@ -1171,7 +1176,7 @@ func (m Model) View() tea.View {
 					__focusPos1++
 				}
 			} else {
-				if t__r0.__id == 1 {
+				if t__r0.Elem.__id == 1 {
 					part0_1_0_0Item_0Focused := ((m.__focusID == 1) && (m.__focusLoop1_cursor == __focusPos1)) && m.__focusShown()
 					part0_1_0_0Item_0Prefix := " "
 					if part0_1_0_0Item_0Focused {
@@ -1184,7 +1189,7 @@ func (m Model) View() tea.View {
 						__focusPos1++
 					}
 				} else {
-					if t__r0.__id == 2 {
+					if t__r0.Elem.__id == 2 {
 						part0_1_0_0Item_0Text := fmt.Sprint("later")
 						part0_1_0_0Item_0 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), part0_1_0W, part0_1_0_0Item_0Text).Render(part0_1_0_0Item_0Text)
 					}
@@ -1315,6 +1320,11 @@ type Tab__record struct {
 type Test struct {
 }
 
+type __anon_id_elem_d6a140 struct {
+	Id   string
+	Elem Tab__record
+}
+
 // Model holds the state for this SNGL UI.
 type Model struct {
 	mounts         int
@@ -1324,7 +1334,7 @@ type Model struct {
 	__root         *fyne.Container
 	__slot0        []fyne.CanvasObject
 	__slot0_at     fyne.CanvasObject
-	__inst0_live   []*__child0Instance
+	__inst0_live   map[string]*__child0Instance
 	__rendering0   bool
 	__renderAgain0 bool
 
@@ -1367,7 +1377,7 @@ func (m *Model) __init(preset map[string]bool) {
 		m.__slot0_at = nil
 	}
 	if !preset["__inst0_live"] {
-		m.__inst0_live = []*__child0Instance{}
+		m.__inst0_live = map[string]*__child0Instance{}
 	}
 	if !preset["__rendering0"] {
 		m.__rendering0 = false
@@ -1394,12 +1404,28 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 				}
 				m.__slot0 = nil
 				m.__slot0_at = fynelayout.SlotAnchor(__parent, m.__slot0_at)
-				__inst0_next := []*__child0Instance{}
-				var __inst0_i int = 0
-				for k, t := range []Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Two", __id: 1}, Tab__record{Label: "Three", __id: 2}} {
+				__inst0_next := map[string]*__child0Instance{}
+				__inst0_seen := map[string]int{}
+				for k, t := range []__anon_id_elem_d6a140{__anon_id_elem_d6a140{Id: "0", Elem: Tab__record{Label: "One"}}, __anon_id_elem_d6a140{Id: "1", Elem: Tab__record{Label: "Two", __id: 1}}, __anon_id_elem_d6a140{Id: "2", Elem: Tab__record{Label: "Three", __id: 2}}} {
 					var __n0 *__child0Instance
-					if len(m.__inst0_live) > __inst0_i {
-						__n0 = m.__inst0_live[__inst0_i]
+					__key1 := fmt.Sprint(t.Id)
+					var __key1_n int = func() int {
+						if __v, __ok := __inst0_seen[__key1]; __ok {
+							return __v
+						}
+						return 0
+					}()
+					__inst0_seen[__key1] = (__key1_n + 1)
+					if __key1_n > 0 {
+						__key1 = ((__key1 + "#") + fmt.Sprint(__key1_n))
+					}
+					if func() bool { _, __ok := m.__inst0_live[__key1]; return __ok }() {
+						__n0 = func() *__child0Instance {
+							if __v, __ok := m.__inst0_live[__key1]; __ok {
+								return __v
+							}
+							return nil
+						}()
 						__n0.Set__on0(func() {
 							m.idx = k
 							m.strip.SetSelected(m.idx)
@@ -1407,16 +1433,21 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 						})
 						__n0.Set__on1(func(__seen int) {
 							m.seen = __seen
-							for __inst0_live_ui, _ := range m.__inst0_live {
-								m.__inst0_live[__inst0_live_ui].Set__p2(m.seen)
+							for _, __inst0_live_uv := range m.__inst0_live {
+								__inst0_live_uv.Set__p2(m.seen)
 							}
 						})
 						__n0.Set__p0(t)
 						__n0.Set__p1(k)
 						__n0.Set__p2(m.seen)
 					} else {
-						if len(m.__inst0_live) > __inst0_i {
-							m.__inst0_live[__inst0_i].Destroy()
+						if func() bool { _, __ok := m.__inst0_live[__key1]; return __ok }() {
+							func() *__child0Instance {
+								if __v, __ok := m.__inst0_live[__key1]; __ok {
+									return __v
+								}
+								return nil
+							}().Destroy()
 						}
 						__n0__new := new__child0Instance(m, t, k, m.seen, func() {
 							m.idx = k
@@ -1424,22 +1455,20 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 							m.changes += 1
 						}, func(__seen int) {
 							m.seen = __seen
-							for __inst0_live_ui, _ := range m.__inst0_live {
-								m.__inst0_live[__inst0_live_ui].Set__p2(m.seen)
+							for _, __inst0_live_uv := range m.__inst0_live {
+								__inst0_live_uv.Set__p2(m.seen)
 							}
 						})
 						__n0 = __n0__new
 					}
-					__inst0_next = append(__inst0_next, __n0)
-					__inst0_i = (__inst0_i + 1)
+					__inst0_next[__key1] = __n0
 					__n0__el := __n0.Root
 					fynelayout.InsertBefore(__parent, m.__slot0_at, __n0__el)
 					m.__slot0 = append(m.__slot0, __n0__el)
 				}
-				for __inst0_i_d, _ := range m.__inst0_live {
-					var __inst0_i_j int = ((len(m.__inst0_live) - 1) - __inst0_i_d)
-					if __inst0_i_j >= __inst0_i {
-						m.__inst0_live[__inst0_i_j].Destroy()
+				for __inst0_live_k, __inst0_live_v := range m.__inst0_live {
+					if !func() bool { _, __ok := __inst0_next[__inst0_live_k]; return __ok }() {
+						__inst0_live_v.Destroy()
 					}
 				}
 				m.__inst0_live = __inst0_next
@@ -1449,11 +1478,10 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 }
 
 func (m *Model) __snglTeardown() {
-	for __inst0_live_di, _ := range m.__inst0_live {
-		var __inst0_live_dj int = ((len(m.__inst0_live) - 1) - __inst0_live_di)
-		m.__inst0_live[__inst0_live_dj].Destroy()
+	for _, __inst0_live_dv := range m.__inst0_live {
+		__inst0_live_dv.Destroy()
 	}
-	m.__inst0_live = []*__child0Instance{}
+	m.__inst0_live = map[string]*__child0Instance{}
 }
 
 // pressClick invokes the OnTapped callback on the #press widget; for tests.
@@ -1744,7 +1772,7 @@ func (c *__block_state0Instance) Destroy() {
 type __child0Instance struct {
 	Root           fyne.CanvasObject
 	__model        *Model
-	__prop___p0    Tab__record
+	__prop___p0    __anon_id_elem_d6a140
 	__prop___p1    int
 	__prop___p2    int
 	__prop___on0   func()
@@ -1760,7 +1788,7 @@ type __child0Instance struct {
 	strip__change  *fynelayout.TabPage
 }
 
-func new__child0Instance(__model *Model, __a___p0 Tab__record, __a___p1 int, __a___p2 int, __a___on0 func(), __a___on1 func(int)) *__child0Instance {
+func new__child0Instance(__model *Model, __a___p0 __anon_id_elem_d6a140, __a___p1 int, __a___p2 int, __a___on0 func(), __a___on1 func(int)) *__child0Instance {
 	c := &__child0Instance{}
 	c.__model = __model
 	c.__prop___p0 = __a___p0
@@ -1776,8 +1804,8 @@ func new__child0Instance(__model *Model, __a___p0 Tab__record, __a___p1 int, __a
 	c.__rendering1 = false
 	c.__renderAgain1 = false
 	c.strip__change = fynelayout.NewTabPage()
-	c.strip__change.SetTitle(c.__prop___p0.Label)
-	c.strip__change.SetDisabled(c.__prop___p0.Disabled)
+	c.strip__change.SetTitle(c.__prop___p0.Elem.Label)
+	c.strip__change.SetDisabled(c.__prop___p0.Elem.Disabled)
 	c.__model.__list_strip__change(fmt.Sprint(c.__prop___p1), c.strip__change)
 	c.strip__change.OnChange = func() {
 		c.__prop___on0()
@@ -1788,10 +1816,10 @@ func new__child0Instance(__model *Model, __a___p0 Tab__record, __a___p1 int, __a
 	return c
 }
 
-func (c *__child0Instance) Set__p0(__v Tab__record) {
+func (c *__child0Instance) Set__p0(__v __anon_id_elem_d6a140) {
 	c.__prop___p0 = __v
-	c.strip__change.SetTitle(c.__prop___p0.Label)
-	c.strip__change.SetDisabled(c.__prop___p0.Disabled)
+	c.strip__change.SetTitle(c.__prop___p0.Elem.Label)
+	c.strip__change.SetDisabled(c.__prop___p0.Elem.Disabled)
 	c.__renderSlot1(c.strip__change.Box)
 }
 
@@ -1841,7 +1869,7 @@ func (c *__child0Instance) __renderSlot1(__parent *fyne.Container) {
 				var __inst2_i int = 0
 				__inst3_next := []*LaterInstance{}
 				var __inst3_i int = 0
-				if c.__prop___p0.__id == 0 {
+				if c.__prop___p0.Elem.__id == 0 {
 					var c__r0 *CounterInstance
 					if len(c.__inst1_live) > __inst1_i {
 						c__r0 = c.__inst1_live[__inst1_i]
@@ -1860,7 +1888,7 @@ func (c *__child0Instance) __renderSlot1(__parent *fyne.Container) {
 					fynelayout.InsertBefore(__parent, c.__slot1_at, c__r0__el)
 					c.__slot1 = append(c.__slot1, c__r0__el)
 				} else {
-					if c.__prop___p0.__id == 1 {
+					if c.__prop___p0.Elem.__id == 1 {
 						var __n1 *__block_state0Instance
 						if len(c.__inst2_live) > __inst2_i {
 							__n1 = c.__inst2_live[__inst2_i]
@@ -1883,7 +1911,7 @@ func (c *__child0Instance) __renderSlot1(__parent *fyne.Container) {
 						fynelayout.InsertBefore(__parent, c.__slot1_at, __n1__el)
 						c.__slot1 = append(c.__slot1, __n1__el)
 					} else {
-						if c.__prop___p0.__id == 2 {
+						if c.__prop___p0.Elem.__id == 2 {
 							var __n2 *LaterInstance
 							if len(c.__inst3_live) > __inst3_i {
 								__n2 = c.__inst3_live[__inst3_i]
@@ -2070,6 +2098,11 @@ type Tab__record struct {
 type Test struct {
 }
 
+type __anon_id_elem_d6a140 struct {
+	Id   string
+	Elem Tab__record
+}
+
 // Model holds the state and widget references for this SNGL UI.
 type Model struct {
 	mounts                 int
@@ -2079,7 +2112,7 @@ type Model struct {
 	__root                 gtk4rt.Handle
 	__slot0                []gtk4rt.Handle
 	__slot0_at             gtk4rt.Handle
-	__inst0_live           []*__child0Instance
+	__inst0_live           map[string]*__child0Instance
 	__rendering0           bool
 	__renderAgain0         bool
 	strip                  gtk4rt.Handle
@@ -2122,7 +2155,7 @@ func (m *Model) __init(preset map[string]bool) {
 		m.__slot0_at = nil
 	}
 	if !preset["__inst0_live"] {
-		m.__inst0_live = []*__child0Instance{}
+		m.__inst0_live = map[string]*__child0Instance{}
 	}
 	if !preset["__rendering0"] {
 		m.__rendering0 = false
@@ -2149,12 +2182,28 @@ func (m *Model) __renderSlot0(parent gtk4rt.Handle) {
 				}
 				m.__slot0 = nil
 				m.__slot0_at = gtk4rt.SlotAnchor(parent, m.__slot0_at)
-				__inst0_next := []*__child0Instance{}
-				var __inst0_i int = 0
-				for k, t := range []Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Two", __id: 1}, Tab__record{Label: "Three", __id: 2}} {
+				__inst0_next := map[string]*__child0Instance{}
+				__inst0_seen := map[string]int{}
+				for k, t := range []__anon_id_elem_d6a140{__anon_id_elem_d6a140{Id: "0", Elem: Tab__record{Label: "One"}}, __anon_id_elem_d6a140{Id: "1", Elem: Tab__record{Label: "Two", __id: 1}}, __anon_id_elem_d6a140{Id: "2", Elem: Tab__record{Label: "Three", __id: 2}}} {
 					var __n0 *__child0Instance
-					if len(m.__inst0_live) > __inst0_i {
-						__n0 = m.__inst0_live[__inst0_i]
+					__key1 := fmt.Sprint(t.Id)
+					var __key1_n int = func() int {
+						if __v, __ok := __inst0_seen[__key1]; __ok {
+							return __v
+						}
+						return 0
+					}()
+					__inst0_seen[__key1] = (__key1_n + 1)
+					if __key1_n > 0 {
+						__key1 = ((__key1 + "#") + fmt.Sprint(__key1_n))
+					}
+					if func() bool { _, __ok := m.__inst0_live[__key1]; return __ok }() {
+						__n0 = func() *__child0Instance {
+							if __v, __ok := m.__inst0_live[__key1]; __ok {
+								return __v
+							}
+							return nil
+						}()
 						__n0.Set__on0(func() {
 							m.idx = k
 							gtk4rt.TabsSetSelected(m.strip, m.idx)
@@ -2162,16 +2211,21 @@ func (m *Model) __renderSlot0(parent gtk4rt.Handle) {
 						})
 						__n0.Set__on1(func(__seen int) {
 							m.seen = __seen
-							for __inst0_live_ui, _ := range m.__inst0_live {
-								m.__inst0_live[__inst0_live_ui].Set__p2(m.seen)
+							for _, __inst0_live_uv := range m.__inst0_live {
+								__inst0_live_uv.Set__p2(m.seen)
 							}
 						})
 						__n0.Set__p0(t)
 						__n0.Set__p1(k)
 						__n0.Set__p2(m.seen)
 					} else {
-						if len(m.__inst0_live) > __inst0_i {
-							m.__inst0_live[__inst0_i].Destroy()
+						if func() bool { _, __ok := m.__inst0_live[__key1]; return __ok }() {
+							func() *__child0Instance {
+								if __v, __ok := m.__inst0_live[__key1]; __ok {
+									return __v
+								}
+								return nil
+							}().Destroy()
 						}
 						__n0__new := new__child0Instance(m, t, k, m.seen, func() {
 							m.idx = k
@@ -2179,22 +2233,20 @@ func (m *Model) __renderSlot0(parent gtk4rt.Handle) {
 							m.changes += 1
 						}, func(__seen int) {
 							m.seen = __seen
-							for __inst0_live_ui, _ := range m.__inst0_live {
-								m.__inst0_live[__inst0_live_ui].Set__p2(m.seen)
+							for _, __inst0_live_uv := range m.__inst0_live {
+								__inst0_live_uv.Set__p2(m.seen)
 							}
 						})
 						__n0 = __n0__new
 					}
-					__inst0_next = append(__inst0_next, __n0)
-					__inst0_i = (__inst0_i + 1)
+					__inst0_next[__key1] = __n0
 					__n0__el := __n0.Root
 					gtk4rt.InsertBefore(parent, m.__slot0_at, __n0__el)
 					m.__slot0 = append(m.__slot0, __n0__el)
 				}
-				for __inst0_i_d, _ := range m.__inst0_live {
-					var __inst0_i_j int = ((len(m.__inst0_live) - 1) - __inst0_i_d)
-					if __inst0_i_j >= __inst0_i {
-						m.__inst0_live[__inst0_i_j].Destroy()
+				for __inst0_live_k, __inst0_live_v := range m.__inst0_live {
+					if !func() bool { _, __ok := __inst0_next[__inst0_live_k]; return __ok }() {
+						__inst0_live_v.Destroy()
 					}
 				}
 				m.__inst0_live = __inst0_next
@@ -2204,11 +2256,10 @@ func (m *Model) __renderSlot0(parent gtk4rt.Handle) {
 }
 
 func (m *Model) __snglTeardown() {
-	for __inst0_live_di, _ := range m.__inst0_live {
-		var __inst0_live_dj int = ((len(m.__inst0_live) - 1) - __inst0_live_di)
-		m.__inst0_live[__inst0_live_dj].Destroy()
+	for _, __inst0_live_dv := range m.__inst0_live {
+		__inst0_live_dv.Destroy()
 	}
-	m.__inst0_live = []*__child0Instance{}
+	m.__inst0_live = map[string]*__child0Instance{}
 }
 
 // CounterInstance is one live instance of the counter component.
@@ -2382,7 +2433,7 @@ func (c *__block_state0Instance) Destroy() {
 type __child0Instance struct {
 	Root           gtk4rt.Handle
 	__model        *Model
-	__prop___p0    Tab__record
+	__prop___p0    __anon_id_elem_d6a140
 	__prop___p1    int
 	__prop___p2    int
 	__prop___on0   func()
@@ -2398,7 +2449,7 @@ type __child0Instance struct {
 	strip__change  gtk4rt.Handle
 }
 
-func new__child0Instance(__model *Model, __a___p0 Tab__record, __a___p1 int, __a___p2 int, __a___on0 func(), __a___on1 func(int)) *__child0Instance {
+func new__child0Instance(__model *Model, __a___p0 __anon_id_elem_d6a140, __a___p1 int, __a___p2 int, __a___on0 func(), __a___on1 func(int)) *__child0Instance {
 	c := &__child0Instance{}
 	c.__model = __model
 	c.__prop___p0 = __a___p0
@@ -2413,8 +2464,8 @@ func new__child0Instance(__model *Model, __a___p0 Tab__record, __a___p1 int, __a
 	c.__rendering1 = false
 	c.__renderAgain1 = false
 	c.strip__change = gtk4rt.TabPageNew()
-	gtk4rt.TabPageSetTitle(c.strip__change, c.__prop___p0.Label)
-	gtk4rt.TabPageSetDisabled(c.strip__change, c.__prop___p0.Disabled)
+	gtk4rt.TabPageSetTitle(c.strip__change, c.__prop___p0.Elem.Label)
+	gtk4rt.TabPageSetDisabled(c.strip__change, c.__prop___p0.Elem.Disabled)
 	c.__model.__list_strip__change(fmt.Sprint(c.__prop___p1), c.strip__change)
 	gtk4rt.TabPageOnShown(c.strip__change, func() {
 		c.__prop___on0()
@@ -2426,10 +2477,10 @@ func new__child0Instance(__model *Model, __a___p0 Tab__record, __a___p1 int, __a
 	return c
 }
 
-func (c *__child0Instance) Set__p0(__v Tab__record) {
+func (c *__child0Instance) Set__p0(__v __anon_id_elem_d6a140) {
 	c.__prop___p0 = __v
-	gtk4rt.TabPageSetTitle(c.strip__change, c.__prop___p0.Label)
-	gtk4rt.TabPageSetDisabled(c.strip__change, c.__prop___p0.Disabled)
+	gtk4rt.TabPageSetTitle(c.strip__change, c.__prop___p0.Elem.Label)
+	gtk4rt.TabPageSetDisabled(c.strip__change, c.__prop___p0.Elem.Disabled)
 	c.__renderSlot1(c.strip__change)
 }
 
@@ -2479,7 +2530,7 @@ func (c *__child0Instance) __renderSlot1(parent gtk4rt.Handle) {
 				var __inst2_i int = 0
 				__inst3_next := []*LaterInstance{}
 				var __inst3_i int = 0
-				if c.__prop___p0.__id == 0 {
+				if c.__prop___p0.Elem.__id == 0 {
 					var c__r0 *CounterInstance
 					if len(c.__inst1_live) > __inst1_i {
 						c__r0 = c.__inst1_live[__inst1_i]
@@ -2498,7 +2549,7 @@ func (c *__child0Instance) __renderSlot1(parent gtk4rt.Handle) {
 					gtk4rt.InsertBefore(parent, c.__slot1_at, c__r0__el)
 					c.__slot1 = append(c.__slot1, c__r0__el)
 				} else {
-					if c.__prop___p0.__id == 1 {
+					if c.__prop___p0.Elem.__id == 1 {
 						var __n1 *__block_state0Instance
 						if len(c.__inst2_live) > __inst2_i {
 							__n1 = c.__inst2_live[__inst2_i]
@@ -2521,7 +2572,7 @@ func (c *__child0Instance) __renderSlot1(parent gtk4rt.Handle) {
 						gtk4rt.InsertBefore(parent, c.__slot1_at, __n1__el)
 						c.__slot1 = append(c.__slot1, __n1__el)
 					} else {
-						if c.__prop___p0.__id == 2 {
+						if c.__prop___p0.Elem.__id == 2 {
 							var __n2 *LaterInstance
 							if len(c.__inst3_live) > __inst3_i {
 								__n2 = c.__inst3_live[__inst3_i]
@@ -2749,6 +2800,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.runtime.key
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.Column
@@ -2771,6 +2823,11 @@ class Test {
     override fun hashCode() = 0
     override fun toString() = "Test()"
 }
+
+data class __anon_id_elem_d6a140(
+    var id: String = "",
+    var elem: Tab__record = Tab__record()
+)
 
 fun _snglFloatStr(v: Double): String =
     if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
@@ -2802,39 +2859,43 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
 
-    SnglTabs(modifier = Modifier.testTag("strip").safeDrawingPadding(), selected = state.idx, disabled = listOf(Tab__record(label = "One"), Tab__record(label = "Two", __id = 1), Tab__record(label = "Three", __id = 2)).map({ t: Tab__record -> t.disabled }), bottom = false, onSelect = { chosen ->
+    SnglTabs(modifier = Modifier.testTag("strip").safeDrawingPadding(), selected = state.idx, disabled = listOf(Tab__record(label = "One"), Tab__record(label = "Two", __id = 1), Tab__record(label = "Three", __id = 2)).map({ t: Tab__record -> t.disabled }), labels = listOf(Tab__record(label = "One"), Tab__record(label = "Two", __id = 1), Tab__record(label = "Three", __id = 2)).map({ t: Tab__record -> t.label }), bottom = false, onSelect = { chosen ->
         state.idx = chosen
         state.changes += 1
     }, tab = { k, showing ->
-        for ((i, t) in listOf(Tab__record(label = "One"), Tab__record(label = "Two", __id = 1), Tab__record(label = "Three", __id = 2)).withIndex()) {
-            if ((i == k)) {
-                Tab(modifier = Modifier, selected = showing, enabled = !t.disabled, onClick = {
-                    state.idx = k
-                    state.changes += 1
-                }, text = {
-                    Text(text = t.label, modifier = Modifier)
-                })
+        for ((i, t) in listOf(__anon_id_elem_d6a140(id = "0", elem = Tab__record(label = "One")), __anon_id_elem_d6a140(id = "1", elem = Tab__record(label = "Two", __id = 1)), __anon_id_elem_d6a140(id = "2", elem = Tab__record(label = "Three", __id = 2))).withIndex()) {
+            key(t.id) {
+                if ((i == k)) {
+                    Tab(modifier = Modifier, selected = showing, enabled = !t.elem.disabled, onClick = {
+                        state.idx = k
+                        state.changes += 1
+                    }, text = {
+                        Text(text = t.elem.label, modifier = Modifier)
+                    })
+                }
             }
         }
     }, page = { p ->
         Column(modifier = Modifier.fillMaxWidth().snglFlexible(false)) {
-            for ((k, t) in listOf(Tab__record(label = "One"), Tab__record(label = "Two", __id = 1), Tab__record(label = "Three", __id = 2)).withIndex()) {
-                if ((k == p)) {
-                    if ((t.__id == 0)) {
-                        DisposableEffect(Unit) {
-                            val __token = Any()
-                            SnglPresent[__token] = "c"
-                            onDispose { SnglPresent.remove(__token) }
-                        }
-                        Counter(__sngl = "c")
-                    } else {
-                        if ((t.__id == 1)) {
-                            __block_state0(seen = state.seen, onSeen = { __seen ->
-                                state.seen = __seen
-                            })
+            for ((k, t) in listOf(__anon_id_elem_d6a140(id = "0", elem = Tab__record(label = "One")), __anon_id_elem_d6a140(id = "1", elem = Tab__record(label = "Two", __id = 1)), __anon_id_elem_d6a140(id = "2", elem = Tab__record(label = "Three", __id = 2))).withIndex()) {
+                key(t.id) {
+                    if ((k == p)) {
+                        if ((t.elem.__id == 0)) {
+                            DisposableEffect(Unit) {
+                                val __token = Any()
+                                SnglPresent[__token] = "c"
+                                onDispose { SnglPresent.remove(__token) }
+                            }
+                            Counter(__sngl = "c")
                         } else {
-                            if ((t.__id == 2)) {
-                                Later()
+                            if ((t.elem.__id == 1)) {
+                                __block_state0(seen = state.seen, onSeen = { __seen ->
+                                    state.seen = __seen
+                                })
+                            } else {
+                                if ((t.elem.__id == 2)) {
+                                    Later()
+                                }
                             }
                         }
                     }
@@ -3022,6 +3083,7 @@ import androidx.compose.material3.TabRowDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -3043,23 +3105,49 @@ import kotlin.math.abs
 // goes on the way it came to the next page that is not, as html's swipe
 // chooses, or back to the selected one where there is none. `bottom` puts the
 // strip below the pages, its indicator along its top edge.
+//
+// A page is keyed by its tab's label (and how many tabs before it share that
+// label), not its index, so a tab coming or going before it -- one written
+// under an `if` -- moves the page with its state rather than handing its
+// index, and what was composed there, to another tab. The pager keeps showing
+// the page it showed; a `selected` that follows the tab to its new index
+// jumps there rather than sliding over the pages between.
 @Composable
 fun SnglTabs(
     modifier: Modifier,
     selected: Int,
     disabled: List<Boolean>,
+    labels: List<String>,
     bottom: Boolean,
     onSelect: (Int) -> Unit,
     tab: @Composable (Int, Boolean) -> Unit,
     page: @Composable (Int) -> Unit,
 ) {
     val count = disabled.size
+    val keys = remember(labels) {
+        val seen = HashMap<String, Int>()
+        labels.map { label ->
+            val n = seen.getOrElse(label) { 0 }
+            seen[label] = n + 1
+            "$n:$label"
+        }
+    }
     val state = rememberPagerState(initialPage = selected.coerceIn(0, (count - 1).coerceAtLeast(0))) { count }
     val current by rememberUpdatedState(selected)
     val off by rememberUpdatedState(disabled)
     val select by rememberUpdatedState(onSelect)
-    LaunchedEffect(selected) {
-        if (selected in 0 until count && state.currentPage != selected) state.animateScrollToPage(selected)
+    // The keys as the pager last laid its pages out by, to tell a tab that
+    // only moved from one chosen anew.
+    val shownKeys = remember { arrayOf(keys) }
+    LaunchedEffect(selected, keys) {
+        val before = shownKeys[0]
+        shownKeys[0] = keys
+        if (selected !in 0 until count || state.currentPage == selected) return@LaunchedEffect
+        if (before.getOrNull(state.currentPage) == keys[selected]) {
+            state.scrollToPage(selected)
+        } else {
+            state.animateScrollToPage(selected)
+        }
     }
     LaunchedEffect(state) {
         snapshotFlow { state.settledPage }.collect { settled ->
@@ -3120,6 +3208,7 @@ fun SnglTabs(
                 state = state,
                 modifier = Modifier.fillMaxWidth(),
                 beyondViewportPageCount = (count - 1).coerceAtLeast(0),
+                key = { keys[it] },
                 verticalAlignment = Alignment.Top,
             ) { p -> page(p) }
         },
@@ -3302,20 +3391,18 @@ window.__sngl_boot = () => {
     return k >= 0 && k < disabled.length ? k : from;
   }
   function __snglTeardown() {
-    for (const [__inst3_live_di, _] of __inst3_live.entries()) {
+    for (const [__inst3_live_dk, __inst3_live_dv] of __inst3_live.entries()) {
       ;
-      let __inst3_live_dj = __inst3_live.length - 1 - __inst3_live_di;
-      __inst3_live[__inst3_live_dj].__destroy();
+      __inst3_live_dv.__destroy();
     }
     ;
-    __inst3_live = [];
-    for (const [__inst1_live_di, _] of __inst1_live.entries()) {
+    __inst3_live = /* @__PURE__ */ new Map([]);
+    for (const [__inst1_live_dk, __inst1_live_dv] of __inst1_live.entries()) {
       ;
-      let __inst1_live_dj = __inst1_live.length - 1 - __inst1_live_di;
-      __inst1_live[__inst1_live_dj].__destroy();
+      __inst1_live_dv.__destroy();
     }
     ;
-    __inst1_live = [];
+    __inst1_live = /* @__PURE__ */ new Map([]);
   }
   if (typeof window !== "undefined") {
     Object.assign(window, { swipedTo, __snglTeardown });
@@ -3456,8 +3543,8 @@ window.__sngl_boot = () => {
     let __prop___on0 = __on0;
     function __set___p0(__v) {
       __prop___p0 = __v;
-      strip__change.textContent = __prop___p0.label;
-      strip__change.disabled = __prop___p0.disabled;
+      strip__change.textContent = __prop___p0.elem.label;
+      strip__change.disabled = __prop___p0.elem.disabled;
     }
     function __set___p1(__v) {
       __prop___p1 = __v;
@@ -3477,8 +3564,8 @@ window.__sngl_boot = () => {
     }
     let strip__change = document.createElement("button");
     strip__change.setAttribute("data-sngl-id", "strip__change");
-    strip__change.textContent = __prop___p0.label;
-    strip__change.disabled = __prop___p0.disabled;
+    strip__change.textContent = __prop___p0.elem.label;
+    strip__change.disabled = __prop___p0.elem.disabled;
     strip__change.setAttribute("style", "padding-top:8px;padding-right:16px;padding-bottom:8px;padding-left:16px;background-color:#00000000;cursor:pointer");
     _snglSetStyles(strip__change.style, [{ property: "border", value: "none" }, { property: "border-radius", value: "0px" }, { property: "border-bottom", value: __prop___p1 === __prop___p2 ? "2px solid currentColor" : "2px solid transparent" }]);
     strip__change.style.setProperty("font-weight", (__prop___p1 === __prop___p2 ? "bold" : "normal") === "normal" ? "normal" : (__prop___p1 === __prop___p2 ? "bold" : "normal") === "bold" ? "bold" : (__prop___p1 === __prop___p2 ? "bold" : "normal") === "lighter" ? "lighter" : (__prop___p1 === __prop___p2 ? "bold" : "normal") === "bolder" ? "bolder" : "");
@@ -3557,7 +3644,7 @@ window.__sngl_boot = () => {
             let __inst6_i = 0;
             let __inst7_next = [];
             let __inst7_i = 0;
-            if (__prop___p2.__id === 0) {
+            if (__prop___p2.elem.__id === 0) {
               let c = null;
               if (__inst5_live.length > __inst5_i) {
                 c = __inst5_live[__inst5_i];
@@ -3583,7 +3670,7 @@ window.__sngl_boot = () => {
               }
               __slot2.push(c__el);
             } else {
-              if (__prop___p2.__id === 1) {
+              if (__prop___p2.elem.__id === 1) {
                 let __n7 = null;
                 if (__inst6_live.length > __inst6_i) {
                   __n7 = __inst6_live[__inst6_i];
@@ -3614,7 +3701,7 @@ window.__sngl_boot = () => {
                 }
                 __slot2.push(__n7__el);
               } else {
-                if (__prop___p2.__id === 2) {
+                if (__prop___p2.elem.__id === 2) {
                   let __n8 = null;
                   if (__inst7_live.length > __inst7_i) {
                     __n8 = __inst7_live[__inst7_i];
@@ -3711,11 +3798,11 @@ window.__sngl_boot = () => {
     };
   }
   var __slot0 = [];
-  var __inst1_live = [];
+  var __inst1_live = /* @__PURE__ */ new Map([]);
   var __rendering0 = false;
   var __renderAgain0 = false;
   var __slot1 = [];
-  var __inst3_live = [];
+  var __inst3_live = /* @__PURE__ */ new Map([]);
   var __rendering1 = false;
   var __renderAgain1 = false;
   function __renderSlot0(parent) {
@@ -3730,22 +3817,28 @@ window.__sngl_boot = () => {
           let __place0_prev = __slot0;
           let __place0_i = 0;
           __slot0 = [];
-          let __inst1_next = [];
-          let __inst1_i = 0;
-          for (const [k, t] of [{ label: "One", disabled: false, __id: 0 }, { label: "Two", disabled: false, __id: 1 }, { label: "Three", disabled: false, __id: 2 }].entries()) {
+          let __inst1_next = /* @__PURE__ */ new Map([]);
+          let __inst1_seen = /* @__PURE__ */ new Map([]);
+          for (const [k, t] of [{ id: "0", elem: { label: "One", disabled: false, __id: 0 } }, { id: "1", elem: { label: "Two", disabled: false, __id: 1 } }, { id: "2", elem: { label: "Three", disabled: false, __id: 2 } }].entries()) {
             let __n3 = null;
-            if (__inst1_live.length > __inst1_i) {
-              __n3 = __inst1_live[__inst1_i];
+            let __key2 = String(t.id);
+            let __key2_n = __inst1_seen.has(__key2) ? __inst1_seen.get(__key2) : 0;
+            __inst1_seen.set(__key2, __key2_n + 1);
+            if (__key2_n > 0) {
+              __key2 = __key2 + "#" + String(__key2_n);
+            }
+            if (__inst1_live.has(__key2)) {
+              __n3 = __inst1_live.has(__key2) ? __inst1_live.get(__key2) : null;
               __n3.__set___on0(() => {
                 state.idx = k;
-                for (const [__inst1_live_ui, _] of __inst1_live.entries()) {
+                for (const [__inst1_live_uk, __inst1_live_uv] of __inst1_live.entries()) {
                   ;
-                  __inst1_live[__inst1_live_ui].__set___p2(state.idx);
+                  __inst1_live_uv.__set___p2(state.idx);
                 }
                 ;
-                for (const [__inst3_live_ui, _] of __inst3_live.entries()) {
+                for (const [__inst3_live_uk, __inst3_live_uv] of __inst3_live.entries()) {
                   ;
-                  __inst3_live[__inst3_live_ui].__set___p1(state.idx);
+                  __inst3_live_uv.__set___p1(state.idx);
                 }
                 ;
                 state.changes += 1;
@@ -3754,27 +3847,26 @@ window.__sngl_boot = () => {
               __n3.__set___p1(k);
               __n3.__set___p2(state.idx);
             } else {
-              if (__inst1_live.length > __inst1_i) {
-                __inst1_live[__inst1_i].__destroy();
+              if (__inst1_live.has(__key2)) {
+                (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
               }
               let __n3__new = __cf___child0({ __p0: t, __p1: k, __p2: state.idx, __on0: () => {
                 state.idx = k;
-                for (const [__inst1_live_ui, _] of __inst1_live.entries()) {
+                for (const [__inst1_live_uk, __inst1_live_uv] of __inst1_live.entries()) {
                   ;
-                  __inst1_live[__inst1_live_ui].__set___p2(state.idx);
+                  __inst1_live_uv.__set___p2(state.idx);
                 }
                 ;
-                for (const [__inst3_live_ui, _] of __inst3_live.entries()) {
+                for (const [__inst3_live_uk, __inst3_live_uv] of __inst3_live.entries()) {
                   ;
-                  __inst3_live[__inst3_live_ui].__set___p1(state.idx);
+                  __inst3_live_uv.__set___p1(state.idx);
                 }
                 ;
                 state.changes += 1;
               } });
               __n3 = __n3__new;
             }
-            __inst1_next.push(__n3);
-            __inst1_i = __inst1_i + 1;
+            __inst1_next.set(__key2, __n3);
             let __n3__el = __n3.__root;
             let __place0_i_ref0 = null;
             if (__place0_i < __place0_prev.length) {
@@ -3787,10 +3879,9 @@ window.__sngl_boot = () => {
             }
             __slot0.push(__n3__el);
           }
-          for (const [__inst1_i_d, _] of __inst1_live.entries()) {
-            let __inst1_i_j = __inst1_live.length - 1 - __inst1_i_d;
-            if (__inst1_i_j >= __inst1_i) {
-              __inst1_live[__inst1_i_j].__destroy();
+          for (const [__inst1_live_k, __inst1_live_v] of __inst1_live.entries()) {
+            if (!__inst1_next.has(__inst1_live_k)) {
+              __inst1_live_v.__destroy();
             }
           }
           __inst1_live = __inst1_next;
@@ -3817,17 +3908,23 @@ window.__sngl_boot = () => {
           let __place2_prev = __slot1;
           let __place2_i = 0;
           __slot1 = [];
-          let __inst3_next = [];
-          let __inst3_i = 0;
-          for (const [k, t] of [{ label: "One", disabled: false, __id: 0 }, { label: "Two", disabled: false, __id: 1 }, { label: "Three", disabled: false, __id: 2 }].entries()) {
+          let __inst3_next = /* @__PURE__ */ new Map([]);
+          let __inst3_seen = /* @__PURE__ */ new Map([]);
+          for (const [k, t] of [{ id: "0", elem: { label: "One", disabled: false, __id: 0 } }, { id: "1", elem: { label: "Two", disabled: false, __id: 1 } }, { id: "2", elem: { label: "Three", disabled: false, __id: 2 } }].entries()) {
             let __n4 = null;
-            if (__inst3_live.length > __inst3_i) {
-              __n4 = __inst3_live[__inst3_i];
+            let __key4 = String(t.id);
+            let __key4_n = __inst3_seen.has(__key4) ? __inst3_seen.get(__key4) : 0;
+            __inst3_seen.set(__key4, __key4_n + 1);
+            if (__key4_n > 0) {
+              __key4 = __key4 + "#" + String(__key4_n);
+            }
+            if (__inst3_live.has(__key4)) {
+              __n4 = __inst3_live.has(__key4) ? __inst3_live.get(__key4) : null;
               __n4.__set___on0((__seen) => {
                 state.seen = __seen;
-                for (const [__inst3_live_ui, _] of __inst3_live.entries()) {
+                for (const [__inst3_live_uk, __inst3_live_uv] of __inst3_live.entries()) {
                   ;
-                  __inst3_live[__inst3_live_ui].__set___p3(state.seen);
+                  __inst3_live_uv.__set___p3(state.seen);
                 }
                 ;
               });
@@ -3836,21 +3933,20 @@ window.__sngl_boot = () => {
               __n4.__set___p2(t);
               __n4.__set___p3(state.seen);
             } else {
-              if (__inst3_live.length > __inst3_i) {
-                __inst3_live[__inst3_i].__destroy();
+              if (__inst3_live.has(__key4)) {
+                (__inst3_live.has(__key4) ? __inst3_live.get(__key4) : null).__destroy();
               }
               let __n4__new = __cf___child1({ __p0: k, __p1: state.idx, __p2: t, __p3: state.seen, __on0: (__seen) => {
                 state.seen = __seen;
-                for (const [__inst3_live_ui, _] of __inst3_live.entries()) {
+                for (const [__inst3_live_uk, __inst3_live_uv] of __inst3_live.entries()) {
                   ;
-                  __inst3_live[__inst3_live_ui].__set___p3(state.seen);
+                  __inst3_live_uv.__set___p3(state.seen);
                 }
                 ;
               } });
               __n4 = __n4__new;
             }
-            __inst3_next.push(__n4);
-            __inst3_i = __inst3_i + 1;
+            __inst3_next.set(__key4, __n4);
             let __n4__el = __n4.__root;
             let __place2_i_ref0 = null;
             if (__place2_i < __place2_prev.length) {
@@ -3863,10 +3959,9 @@ window.__sngl_boot = () => {
             }
             __slot1.push(__n4__el);
           }
-          for (const [__inst3_i_d, _] of __inst3_live.entries()) {
-            let __inst3_i_j = __inst3_live.length - 1 - __inst3_i_d;
-            if (__inst3_i_j >= __inst3_i) {
-              __inst3_live[__inst3_i_j].__destroy();
+          for (const [__inst3_live_k, __inst3_live_v] of __inst3_live.entries()) {
+            if (!__inst3_next.has(__inst3_live_k)) {
+              __inst3_live_v.__destroy();
             }
           }
           __inst3_live = __inst3_next;
@@ -3934,14 +4029,14 @@ window.__sngl_boot = () => {
     if (k !== state.idx) {
       ;
       state.idx = k;
-      for (const [__inst1_live_ui, _] of __inst1_live.entries()) {
+      for (const [__inst1_live_uk, __inst1_live_uv] of __inst1_live.entries()) {
         ;
-        __inst1_live[__inst1_live_ui].__set___p2(state.idx);
+        __inst1_live_uv.__set___p2(state.idx);
       }
       ;
-      for (const [__inst3_live_ui, _] of __inst3_live.entries()) {
+      for (const [__inst3_live_uk, __inst3_live_uv] of __inst3_live.entries()) {
         ;
-        __inst3_live[__inst3_live_ui].__set___p1(state.idx);
+        __inst3_live_uv.__set___p1(state.idx);
       }
       ;
       state.changes += 1;
@@ -3954,12 +4049,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:4421ef135162069748340f9230ecf99e
+pass sha256:e9e7d6ef597a2f4f50bea71ad3194655
 -- run/go/fyne --
-pass sha256:16bd9a4e2b47fba05bda7d7d7ac3c487
+pass sha256:de6660ba17d4b729e2d7cbf145de3d1f
 -- run/go/gtk4 --
-pass sha256:ea7c50d684b6237193d02db00bd96421
+pass sha256:875d9c75a97a81872b7275feeb966499
 -- run/kotlin/android --
-pass sha256:132976ab14b0f259bfcb7f9be678d74c
+pass sha256:b4daf5dc999e392aa73a4d108b84e254
 -- run/none/html --
-pass sha256:f65adc8bf86b8cc6bdde94c2272c9ffc
+pass sha256:7448901c03cd3fa2c84c37fb0ffc680b

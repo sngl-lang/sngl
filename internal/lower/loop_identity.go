@@ -88,7 +88,7 @@ func (st *loopIdentityState) loop(fs *ir.For) {
 	elemT := list.Elems[0]
 	def := &ir.StructDef{Anon: true, Fields: []*ir.StructField{
 		{Name: "id", Type: ir.TypString},
-		{Name: "elem", Type: elemT},
+		{Name: ir.IdentifiedElem, Type: elemT},
 	}}
 	recT := def.SymType()
 	fn := st.identified(fs, elemSym, elemT, def, recT)
@@ -102,7 +102,7 @@ func (st *loopIdentityState) loop(fs *ir.For) {
 	}
 	readsElem := func(nd ir.Node) (ir.Node, error) {
 		if id, ok := nd.(*ir.Ident); ok && id.Sym == ir.Symbol(elemSym) {
-			return field("elem", id.Type), nil
+			return field(ir.IdentifiedElem, id.Type), nil
 		}
 		return nd, nil
 	}
@@ -180,7 +180,7 @@ func (st *loopIdentityState) identified(fs *ir.For, elemSym *ir.LoopVar, elemT *
 		},
 		callListPush(varRef(out), &ir.StructLit{Type: recT, Def: def, Fields: []ir.FieldInit{
 			{Name: "id", Value: varRef(id)},
-			{Name: "elem", Value: xRef()},
+			{Name: ir.IdentifiedElem, Value: xRef()},
 		}}, recT),
 	}
 	fn := &ir.Func{

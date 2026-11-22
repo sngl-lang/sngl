@@ -239,6 +239,7 @@ import (
 	"duckfam.us/sngl/pkg/go/gtk4rt"
 	"fmt"
 	"slices"
+	"strings"
 	"unsafe"
 )
 
@@ -249,6 +250,11 @@ type Tab__record struct {
 }
 
 type Test struct {
+}
+
+type __anon_id_elem_d6a140 struct {
+	Id   string
+	Elem Tab__record
 }
 
 // Model holds the state and widget references for this SNGL UI.
@@ -313,6 +319,26 @@ func (m *Model) __init(preset map[string]bool) {
 	}
 }
 
+func __identified0(__xs []Tab__record) []__anon_id_elem_d6a140 {
+	__seen := map[string]int{}
+	__out := []__anon_id_elem_d6a140{}
+	for _, __x := range __xs {
+		__id := strings.ReplaceAll(fmt.Sprint(__x.__id), "#", "##")
+		var __n int = func() int {
+			if __v, __ok := __seen[__id]; __ok {
+				return __v
+			}
+			return 0
+		}()
+		__seen[__id] = (__n + 1)
+		if __n > 0 {
+			__id = ((__id + "#") + fmt.Sprint(__n))
+		}
+		__out = append(__out, __anon_id_elem_d6a140{Id: __id, Elem: __x})
+	}
+	return __out
+}
+
 func (m *Model) __snglTeardown() {
 	Free(m.__rel0)
 	Free(m.__rel1)
@@ -347,29 +373,29 @@ func (m *Model) __renderSlot0(parent *C.GtkBox) {
 				} else {
 					__lt17 = []Tab__record{}
 				}
-				for k, t := range slices.Concat([]Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Off", Disabled: true, __id: 1}}, __lt17) {
+				for k, t := range __identified0(slices.Concat([]Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Off", Disabled: true, __id: 1}}, __lt17)) {
 					m.tabs__change = (*C.GtkBox)(unsafe.Pointer(gtk4rt.TabPageNew()))
-					gtk4rt.TabPageSetTitle(gtk4rt.Handle(unsafe.Pointer(m.tabs__change)), t.Label)
-					gtk4rt.TabPageSetDisabled(gtk4rt.Handle(unsafe.Pointer(m.tabs__change)), t.Disabled)
+					gtk4rt.TabPageSetTitle(gtk4rt.Handle(unsafe.Pointer(m.tabs__change)), t.Elem.Label)
+					gtk4rt.TabPageSetDisabled(gtk4rt.Handle(unsafe.Pointer(m.tabs__change)), t.Elem.Disabled)
 					m.__list_tabs__change(fmt.Sprint(k), m.tabs__change)
 					gtk4rt.TabPageOnShown(gtk4rt.Handle(unsafe.Pointer(m.tabs__change)), func() {
 						m.idx = k
 						gtk4rt.TabsSetSelected(gtk4rt.Handle(unsafe.Pointer(m.tabs)), m.idx)
 						m.changed = k
 					})
-					if t.__id == 0 {
+					if t.Elem.__id == 0 {
 						__n0 := (*C.GtkLabel)(unsafe.Pointer(C.gtk_label_new(nil)))
 						C.gtk_label_set_label((*C.GtkLabel)(unsafe.Pointer(__n0)), m.__rel0)
 						C.gtk_label_set_xalign((*C.GtkLabel)(unsafe.Pointer(__n0)), C.float(C.double(0.0)))
 						gtk4rt.BoxAppend(gtk4rt.Handle(unsafe.Pointer(m.tabs__change)), gtk4rt.Handle(unsafe.Pointer(__n0)))
 					} else {
-						if t.__id == 1 {
+						if t.Elem.__id == 1 {
 							__n1 := (*C.GtkLabel)(unsafe.Pointer(C.gtk_label_new(nil)))
 							C.gtk_label_set_label((*C.GtkLabel)(unsafe.Pointer(__n1)), m.__rel1)
 							C.gtk_label_set_xalign((*C.GtkLabel)(unsafe.Pointer(__n1)), C.float(C.double(0.0)))
 							gtk4rt.BoxAppend(gtk4rt.Handle(unsafe.Pointer(m.tabs__change)), gtk4rt.Handle(unsafe.Pointer(__n1)))
 						} else {
-							if t.__id == 2 {
+							if t.Elem.__id == 2 {
 								__n2 := (*C.GtkLabel)(unsafe.Pointer(C.gtk_label_new(nil)))
 								C.gtk_label_set_label((*C.GtkLabel)(unsafe.Pointer(__n2)), m.__rel2)
 								C.gtk_label_set_xalign((*C.GtkLabel)(unsafe.Pointer(__n2)), C.float(C.double(0.0)))
@@ -524,4 +550,4 @@ func snglCallback_void_p_void_p__void(a0 unsafe.Pointer, a1 unsafe.Pointer, ctx 
 // snglCallback_void_p_void_p__voidPtr is snglCallback_void_p_void_p__void as the function pointer C calls.
 func snglCallback_void_p_void_p__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_void_p_void_p__void) }
 -- run/go/gtk4 --
-pass sha256:f1b5062b9248e50cd3e0f957577e6195
+pass sha256:bff2cdbbf1cbf9435312d21c19c8b704

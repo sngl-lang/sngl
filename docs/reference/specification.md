@@ -1857,6 +1857,9 @@ is, in order:
 
 - what its type's `key` method answers, where the type declares one taking
   nothing but the element;
+- for a record of a data family that declares content (a `ui.tab`), where it
+  was written among the call site's records, so one written under an `if`
+  coming or going leaves the others their copies;
 - the element itself, where it is a `bool`, a number, a `string`, a unit or an
   enum carrying no payload;
 - otherwise its index, which is the identity of every copy of a loop over a

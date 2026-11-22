@@ -437,7 +437,7 @@ sha256:563651e0083bdb98be71b038072ef6f3
   ]
 }
 -- testrun/win32/c/panel.sngl/panel/1 --
-sha256:394f13054a7cc00a7591b3890562a99f
+sha256:ae4ec99527068e8b05817531a73eeaa1
 {
   "results": [
     {

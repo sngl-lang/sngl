@@ -85,7 +85,7 @@ func testEachChoiceTakes(t test.Test, c page) {
     t.assert(c.words().format(",") == "Yellow-a!,Yellow-b!")
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:5456a891656ccf75fa35c41749f16ab2
+sha256:49d5da6698542c075757aac2c5f47b02
 {
   "results": [
     {
@@ -95,7 +95,7 @@ sha256:5456a891656ccf75fa35c41749f16ab2
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:d8c1659a70274b1238ffad6bac7c4071
+sha256:e78be5593f126250165cb2bc24dafdb5
 {
   "results": [
     {
@@ -105,7 +105,7 @@ sha256:d8c1659a70274b1238ffad6bac7c4071
   ]
 }
 -- testrun/fyne/go/app.sngl/page/1 --
-sha256:1f084beca79708cf5b98b6def564e170
+sha256:9f2b3ce2dd07b84df3c8d78c0ef25c10
 {
   "results": [
     {
@@ -115,7 +115,7 @@ sha256:1f084beca79708cf5b98b6def564e170
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:7556c67c497006d01f4a75a51dc678fa
+sha256:58658f2e729bfe3bab22fc87b56ca061
 {
   "results": [
     {
@@ -125,7 +125,7 @@ sha256:7556c67c497006d01f4a75a51dc678fa
   ]
 }
 -- testrun/html/none/app.sngl/page/1 --
-sha256:036398ca702c098bee9e103619e12925
+sha256:8765281b1499f40bdc1175138cc29fb5
 {
   "results": [
     {

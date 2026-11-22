@@ -1045,6 +1045,15 @@ named.
   from a window.
 - [ ] **android: `ui.button`'s `@longPress` is dropped**, as on bubbletea;
   Cog Feed's speed button reaches it through its own Kotlin instead.
+- [X] **A tab under an `if` cost the other panels their state.** The
+  strip's loop over its records kept copies by position, so a tab coming in
+  first moved every panel to an index another had been composed at, on every
+  target. A record's identity is now its number (`__id`), and android's pager
+  keys its pages by label. On bubbletea the same program did not build:
+  a timer in a panel walked the loop over an items list built from a
+  `var __ltN` only the view declared. A loop timer computes the temps its
+  loops read first now (`codegen.LoopTimer.Pre`). Both in
+  `cmd/sngl/testdata/tabs_conditional_tab_runs.txt`.
 - [ ] **android: an unselected tab's label is the selected color.** The
   `TabRow` in `SnglTabs.kt` leaves `Tab`'s `unselectedContentColor` at its
   default, the selected one, so every bottom tab reads orange; it should be

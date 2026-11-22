@@ -89,6 +89,11 @@ type Card__record struct {
 	__id  int
 }
 
+type __anon_id_elem_a39cd1 struct {
+	Id   string
+	Elem Card__record
+}
+
 type Style struct {
 	Padding        *Measurement
 	PaddingTop     *Measurement
@@ -363,7 +368,7 @@ func LineCap(height__r0 int, lines int) int {
 
 func (m *Model) __focusLoop0_len() int {
 	var __focusCount int = 0
-	for range []Card__record{Card__record{Label: "one"}, Card__record{Label: "two", __id: 1}} {
+	for range []__anon_id_elem_a39cd1{__anon_id_elem_a39cd1{Id: "0", Elem: Card__record{Label: "one"}}, __anon_id_elem_a39cd1{Id: "1", Elem: Card__record{Label: "two", __id: 1}}} {
 		__focusCount = (__focusCount + 1)
 	}
 	return __focusCount
@@ -371,11 +376,11 @@ func (m *Model) __focusLoop0_len() int {
 
 func (m *Model) __focusLoop1_len() int {
 	var __focusCount int = 0
-	for k, c := range []Card__record{Card__record{Label: "one"}, Card__record{Label: "two", __id: 1}} {
+	for k, c := range []__anon_id_elem_a39cd1{__anon_id_elem_a39cd1{Id: "0", Elem: Card__record{Label: "one"}}, __anon_id_elem_a39cd1{Id: "1", Elem: Card__record{Label: "two", __id: 1}}} {
 		if k == m.shown {
-			if c.__id == 0 {
+			if c.Elem.__id == 0 {
 			} else {
-				if c.__id == 1 {
+				if c.Elem.__id == 1 {
 					__focusCount = (__focusCount + 1)
 				}
 			}
@@ -546,7 +551,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case msg.Code == tea.KeyEnter && m.__focusID == 0 && (m.__pressing || m.__focusShown()):
 			func() {
 				__focusPos0 := 0
-				for k, c := range []Card__record{Card__record{Label: "one"}, Card__record{Label: "two", __id: 1}} {
+				for k, c := range []__anon_id_elem_a39cd1{__anon_id_elem_a39cd1{Id: "0", Elem: Card__record{Label: "one"}}, __anon_id_elem_a39cd1{Id: "1", Elem: Card__record{Label: "two", __id: 1}}} {
 					_ = k
 					_ = c
 					if m.__focusLoop0_cursor == __focusPos0 {
@@ -559,13 +564,13 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case msg.Code == tea.KeyEnter && m.__focusID == 1 && (m.__pressing || m.__focusShown()):
 			func() {
 				__focusPos1 := 0
-				for k, c := range []Card__record{Card__record{Label: "one"}, Card__record{Label: "two", __id: 1}} {
+				for k, c := range []__anon_id_elem_a39cd1{__anon_id_elem_a39cd1{Id: "0", Elem: Card__record{Label: "one"}}, __anon_id_elem_a39cd1{Id: "1", Elem: Card__record{Label: "two", __id: 1}}} {
 					_ = k
 					_ = c
 					if k == m.shown {
-						if c.__id == 0 {
+						if c.Elem.__id == 0 {
 						} else {
-							if c.__id == 1 {
+							if c.Elem.__id == 1 {
 								if m.__focusLoop1_cursor == __focusPos1 {
 									m.hits = (m.hits + 1)
 									return
@@ -620,7 +625,7 @@ func (m Model) View() tea.View {
 		__focusPos0 := 0
 		_ = __focusPos0
 		var contentPart_0_0Items []string
-		for k, c := range []Card__record{Card__record{Label: "one"}, Card__record{Label: "two", __id: 1}} {
+		for k, c := range []__anon_id_elem_a39cd1{__anon_id_elem_a39cd1{Id: "0", Elem: Card__record{Label: "one"}}, __anon_id_elem_a39cd1{Id: "1", Elem: Card__record{Label: "two", __id: 1}}} {
 			_ = k
 			_ = c
 			var contentPart_0_0Item string
@@ -629,7 +634,7 @@ func (m Model) View() tea.View {
 			if contentPart_0_0ItemFocused {
 				contentPart_0_0ItemPrefix = ">"
 			}
-			contentPart_0_0ItemText := contentPart_0_0ItemPrefix + " " + fmt.Sprint(c.Label)
+			contentPart_0_0ItemText := contentPart_0_0ItemPrefix + " " + fmt.Sprint(c.Elem.Label)
 			contentPart_0_0Item = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), contentPart_0_0ItemFocused), tui.Avail(m.width), contentPart_0_0ItemText).Render(contentPart_0_0ItemText)
 			contentPart_0_0Item = m.__clicks.Mark(snglStop{slot: 0, pos: __focusPos0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, contentPart_0_0Item)
 			__focusPos0++
@@ -645,16 +650,16 @@ func (m Model) View() tea.View {
 		__focusPos1 := 0
 		_ = __focusPos1
 		var contentPart_1Items []string
-		for k, c := range []Card__record{Card__record{Label: "one"}, Card__record{Label: "two", __id: 1}} {
+		for k, c := range []__anon_id_elem_a39cd1{__anon_id_elem_a39cd1{Id: "0", Elem: Card__record{Label: "one"}}, __anon_id_elem_a39cd1{Id: "1", Elem: Card__record{Label: "two", __id: 1}}} {
 			_ = k
 			_ = c
 			var contentPart_1Item string
 			if k == m.shown {
-				if c.__id == 0 {
+				if c.Elem.__id == 0 {
 					contentPart_1ItemText := fmt.Sprint("first")
 					contentPart_1Item = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentPart_1ItemText).Render(contentPart_1ItemText)
 				} else {
-					if c.__id == 1 {
+					if c.Elem.__id == 1 {
 						var contentPart_1ItemParts []string
 						var contentPart_1ItemPart_0 string
 						contentPart_1ItemPart_0Focused := ((m.__focusID == 1) && (m.__focusLoop1_cursor == __focusPos1)) && m.__focusShown()
@@ -720,6 +725,11 @@ type Card__record struct {
 	__id  int
 }
 
+type __anon_id_elem_a39cd1 struct {
+	Id   string
+	Elem Card__record
+}
+
 // Model holds the state for this SNGL UI.
 type Model struct {
 	shown          int
@@ -727,7 +737,7 @@ type Model struct {
 	visible__inst0 bool
 	__slot0        []fyne.CanvasObject
 	__slot0_at     fyne.CanvasObject
-	__inst0_live   []*__child0Instance
+	__inst0_live   map[string]*__child0Instance
 	__rendering0   bool
 	__renderAgain0 bool
 
@@ -745,7 +755,7 @@ func New() *Model {
 	m.visible__inst0 = true
 	m.__slot0 = nil
 	m.__slot0_at = nil
-	m.__inst0_live = []*__child0Instance{}
+	m.__inst0_live = map[string]*__child0Instance{}
 	m.__rendering0 = false
 	m.__renderAgain0 = false
 	return m
@@ -768,40 +778,60 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 				}
 				m.__slot0 = nil
 				m.__slot0_at = fynelayout.SlotAnchor(__parent, m.__slot0_at)
-				__inst0_next := []*__child0Instance{}
-				var __inst0_i int = 0
-				for k, c__r1 := range []Card__record{Card__record{Label: "one"}, Card__record{Label: "two", __id: 1}} {
+				__inst0_next := map[string]*__child0Instance{}
+				__inst0_seen := map[string]int{}
+				for k, c__r1 := range []__anon_id_elem_a39cd1{__anon_id_elem_a39cd1{Id: "0", Elem: Card__record{Label: "one"}}, __anon_id_elem_a39cd1{Id: "1", Elem: Card__record{Label: "two", __id: 1}}} {
 					if k == m.shown {
-						if c__r1.__id == 0 {
+						if c__r1.Elem.__id == 0 {
 							__n2 := widget.NewLabel("")
 							__n2.SetText("first")
 							fynelayout.InsertBefore(__parent, m.__slot0_at, __n2)
 							m.__slot0 = append(m.__slot0, __n2)
 						} else {
-							if c__r1.__id == 1 {
+							if c__r1.Elem.__id == 1 {
 								__n3 := fynelayout.NewButton("", nil)
 								__n3.SetText("hit")
 								__n3.OnTapped = func() {
 									m.hits = (m.hits + 1)
-									for __inst0_live_ui, _ := range m.__inst0_live {
-										m.__inst0_live[__inst0_live_ui].Set__p0(m.hits)
+									for _, __inst0_live_uv := range m.__inst0_live {
+										__inst0_live_uv.Set__p0(m.hits)
 									}
 								}
 								fynelayout.InsertBefore(__parent, m.__slot0_at, __n3)
 								m.__slot0 = append(m.__slot0, __n3)
 								var __n4 *__child0Instance
-								if len(m.__inst0_live) > __inst0_i {
-									__n4 = m.__inst0_live[__inst0_i]
+								__key1 := fmt.Sprint(c__r1.Id)
+								var __key1_n int = func() int {
+									if __v, __ok := __inst0_seen[__key1]; __ok {
+										return __v
+									}
+									return 0
+								}()
+								__inst0_seen[__key1] = (__key1_n + 1)
+								if __key1_n > 0 {
+									__key1 = ((__key1 + "#") + fmt.Sprint(__key1_n))
+								}
+								if func() bool { _, __ok := m.__inst0_live[__key1]; return __ok }() {
+									__n4 = func() *__child0Instance {
+										if __v, __ok := m.__inst0_live[__key1]; __ok {
+											return __v
+										}
+										return nil
+									}()
 									__n4.Set__p0(m.hits)
 								} else {
-									if len(m.__inst0_live) > __inst0_i {
-										m.__inst0_live[__inst0_i].Destroy()
+									if func() bool { _, __ok := m.__inst0_live[__key1]; return __ok }() {
+										func() *__child0Instance {
+											if __v, __ok := m.__inst0_live[__key1]; __ok {
+												return __v
+											}
+											return nil
+										}().Destroy()
 									}
 									__n4__new := new__child0Instance(m, m.hits)
 									__n4 = __n4__new
 								}
-								__inst0_next = append(__inst0_next, __n4)
-								__inst0_i = (__inst0_i + 1)
+								__inst0_next[__key1] = __n4
 								__n4__el := __n4.Root
 								fynelayout.InsertBefore(__parent, m.__slot0_at, __n4__el)
 								m.__slot0 = append(m.__slot0, __n4__el)
@@ -809,10 +839,9 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 						}
 					}
 				}
-				for __inst0_i_d, _ := range m.__inst0_live {
-					var __inst0_i_j int = ((len(m.__inst0_live) - 1) - __inst0_i_d)
-					if __inst0_i_j >= __inst0_i {
-						m.__inst0_live[__inst0_i_j].Destroy()
+				for __inst0_live_k, __inst0_live_v := range m.__inst0_live {
+					if !func() bool { _, __ok := __inst0_next[__inst0_live_k]; return __ok }() {
+						__inst0_live_v.Destroy()
 					}
 				}
 				m.__inst0_live = __inst0_next
@@ -822,11 +851,10 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 }
 
 func (m *Model) __snglTeardown() {
-	for __inst0_live_di, _ := range m.__inst0_live {
-		var __inst0_live_dj int = ((len(m.__inst0_live) - 1) - __inst0_live_di)
-		m.__inst0_live[__inst0_live_dj].Destroy()
+	for _, __inst0_live_dv := range m.__inst0_live {
+		__inst0_live_dv.Destroy()
 	}
-	m.__inst0_live = []*__child0Instance{}
+	m.__inst0_live = map[string]*__child0Instance{}
 }
 
 func (m *Model) __n1_closed_handler() {
@@ -872,9 +900,9 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__n1.OnClosed = m.__n1_closed_handler
 	m.__n1.OnVisible = m.__n1_visible_handler
 	m.__n5 = fynelayout.NewHBox()
-	for k, c__r2 := range []Card__record{Card__record{Label: "one"}, Card__record{Label: "two", __id: 1}} {
+	for k, c__r2 := range []__anon_id_elem_a39cd1{__anon_id_elem_a39cd1{Id: "0", Elem: Card__record{Label: "one"}}, __anon_id_elem_a39cd1{Id: "1", Elem: Card__record{Label: "two", __id: 1}}} {
 		m.__n6 = fynelayout.NewButton("", nil)
-		m.__n6.SetText(c__r2.Label)
+		m.__n6.SetText(c__r2.Elem.Label)
 		m.__n6.OnTapped = func() {
 			m.shown = k
 			m.__renderSlot0(m.__n1.Container)
@@ -951,6 +979,11 @@ type Card__record struct {
 	__id  int
 }
 
+type __anon_id_elem_a39cd1 struct {
+	Id   string
+	Elem Card__record
+}
+
 // Model holds the state and widget references for this SNGL UI.
 type Model struct {
 	shown          int
@@ -958,7 +991,7 @@ type Model struct {
 	visible__inst0 bool
 	__slot0        []gtk4rt.Handle
 	__slot0_at     gtk4rt.Handle
-	__inst0_live   []*__child0Instance
+	__inst0_live   map[string]*__child0Instance
 	__rendering0   bool
 	__renderAgain0 bool
 	__n1           gtk4rt.Handle
@@ -976,7 +1009,7 @@ func New() *Model {
 	m.visible__inst0 = true
 	m.__slot0 = nil
 	m.__slot0_at = nil
-	m.__inst0_live = []*__child0Instance{}
+	m.__inst0_live = map[string]*__child0Instance{}
 	m.__rendering0 = false
 	m.__renderAgain0 = false
 	return m
@@ -999,42 +1032,62 @@ func (m *Model) __renderSlot0(parent gtk4rt.Handle) {
 				}
 				m.__slot0 = nil
 				m.__slot0_at = gtk4rt.SlotAnchor(parent, m.__slot0_at)
-				__inst0_next := []*__child0Instance{}
-				var __inst0_i int = 0
-				for k, c__r1 := range []Card__record{Card__record{Label: "one"}, Card__record{Label: "two", __id: 1}} {
+				__inst0_next := map[string]*__child0Instance{}
+				__inst0_seen := map[string]int{}
+				for k, c__r1 := range []__anon_id_elem_a39cd1{__anon_id_elem_a39cd1{Id: "0", Elem: Card__record{Label: "one"}}, __anon_id_elem_a39cd1{Id: "1", Elem: Card__record{Label: "two", __id: 1}}} {
 					if k == m.shown {
-						if c__r1.__id == 0 {
+						if c__r1.Elem.__id == 0 {
 							__n2 := gtk4rt.New("GtkLabel")
 							gtk4rt.LabelSetLabel(__n2, "first")
 							gtk4rt.LabelSetXAlign(__n2, 0.0)
 							gtk4rt.InsertBefore(parent, m.__slot0_at, __n2)
 							m.__slot0 = append(m.__slot0, __n2)
 						} else {
-							if c__r1.__id == 1 {
+							if c__r1.Elem.__id == 1 {
 								__n3 := gtk4rt.New("GtkButton")
 								gtk4rt.ButtonSetLabel(__n3, "hit")
 								gtk4rt.SetBool(__n3, "can-focus", true)
 								gtk4rt.Connect(__n3, "clicked", func() {
 									m.hits = (m.hits + 1)
-									for __inst0_live_ui, _ := range m.__inst0_live {
-										m.__inst0_live[__inst0_live_ui].Set__p0(m.hits)
+									for _, __inst0_live_uv := range m.__inst0_live {
+										__inst0_live_uv.Set__p0(m.hits)
 									}
 								})
 								gtk4rt.InsertBefore(parent, m.__slot0_at, __n3)
 								m.__slot0 = append(m.__slot0, __n3)
 								var __n4 *__child0Instance
-								if len(m.__inst0_live) > __inst0_i {
-									__n4 = m.__inst0_live[__inst0_i]
+								__key1 := fmt.Sprint(c__r1.Id)
+								var __key1_n int = func() int {
+									if __v, __ok := __inst0_seen[__key1]; __ok {
+										return __v
+									}
+									return 0
+								}()
+								__inst0_seen[__key1] = (__key1_n + 1)
+								if __key1_n > 0 {
+									__key1 = ((__key1 + "#") + fmt.Sprint(__key1_n))
+								}
+								if func() bool { _, __ok := m.__inst0_live[__key1]; return __ok }() {
+									__n4 = func() *__child0Instance {
+										if __v, __ok := m.__inst0_live[__key1]; __ok {
+											return __v
+										}
+										return nil
+									}()
 									__n4.Set__p0(m.hits)
 								} else {
-									if len(m.__inst0_live) > __inst0_i {
-										m.__inst0_live[__inst0_i].Destroy()
+									if func() bool { _, __ok := m.__inst0_live[__key1]; return __ok }() {
+										func() *__child0Instance {
+											if __v, __ok := m.__inst0_live[__key1]; __ok {
+												return __v
+											}
+											return nil
+										}().Destroy()
 									}
 									__n4__new := new__child0Instance(m, m.hits)
 									__n4 = __n4__new
 								}
-								__inst0_next = append(__inst0_next, __n4)
-								__inst0_i = (__inst0_i + 1)
+								__inst0_next[__key1] = __n4
 								__n4__el := __n4.Root
 								gtk4rt.InsertBefore(parent, m.__slot0_at, __n4__el)
 								m.__slot0 = append(m.__slot0, __n4__el)
@@ -1042,10 +1095,9 @@ func (m *Model) __renderSlot0(parent gtk4rt.Handle) {
 						}
 					}
 				}
-				for __inst0_i_d, _ := range m.__inst0_live {
-					var __inst0_i_j int = ((len(m.__inst0_live) - 1) - __inst0_i_d)
-					if __inst0_i_j >= __inst0_i {
-						m.__inst0_live[__inst0_i_j].Destroy()
+				for __inst0_live_k, __inst0_live_v := range m.__inst0_live {
+					if !func() bool { _, __ok := __inst0_next[__inst0_live_k]; return __ok }() {
+						__inst0_live_v.Destroy()
 					}
 				}
 				m.__inst0_live = __inst0_next
@@ -1055,11 +1107,10 @@ func (m *Model) __renderSlot0(parent gtk4rt.Handle) {
 }
 
 func (m *Model) __snglTeardown() {
-	for __inst0_live_di, _ := range m.__inst0_live {
-		var __inst0_live_dj int = ((len(m.__inst0_live) - 1) - __inst0_live_di)
-		m.__inst0_live[__inst0_live_dj].Destroy()
+	for _, __inst0_live_dv := range m.__inst0_live {
+		__inst0_live_dv.Destroy()
 	}
-	m.__inst0_live = []*__child0Instance{}
+	m.__inst0_live = map[string]*__child0Instance{}
 }
 
 func (m *Model) __n1_closed_handler() {
@@ -1143,9 +1194,9 @@ func (m *Model) buildWidgetTree() {
 	m.__n5 = gtk4rt.New("GtkBox")
 	gtk4rt.OrientableSetOrientation(m.__n5, 0)
 	gtk4rt.SetLook(m.__n5, gtk4rt.Look{Spaced: true, Spacing: 6})
-	for k, c__r2 := range []Card__record{Card__record{Label: "one"}, Card__record{Label: "two", __id: 1}} {
+	for k, c__r2 := range []__anon_id_elem_a39cd1{__anon_id_elem_a39cd1{Id: "0", Elem: Card__record{Label: "one"}}, __anon_id_elem_a39cd1{Id: "1", Elem: Card__record{Label: "two", __id: 1}}} {
 		m.__n6 = gtk4rt.New("GtkButton")
-		gtk4rt.ButtonSetLabel(m.__n6, c__r2.Label)
+		gtk4rt.ButtonSetLabel(m.__n6, c__r2.Elem.Label)
 		gtk4rt.SetBool(m.__n6, "can-focus", true)
 		gtk4rt.Connect(m.__n6, "clicked", func() {
 			m.shown = k
@@ -1182,6 +1233,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.key
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
@@ -1192,6 +1244,11 @@ import androidx.compose.ui.text.TextStyle
 data class Card__record(
     var label: String = "",
     var __id: Int = 0
+)
+
+data class __anon_id_elem_a39cd1(
+    var id: String = "",
+    var elem: Card__record = Card__record()
 )
 
 fun _snglFloatStr(v: Double): String =
@@ -1217,26 +1274,30 @@ fun MainScreen() {
         }
         Column {
             Row(modifier = Modifier.snglFlexible(true).safeDrawingPadding()) {
-                for ((k, c) in listOf(Card__record(label = "one"), Card__record(label = "two", __id = 1)).withIndex()) {
-                    Button(onClick = {
-                        shown = k
-                    }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                        Text(text = c.label, modifier = Modifier)
+                for ((k, c) in listOf(__anon_id_elem_a39cd1(id = "0", elem = Card__record(label = "one")), __anon_id_elem_a39cd1(id = "1", elem = Card__record(label = "two", __id = 1))).withIndex()) {
+                    key(c.id) {
+                        Button(onClick = {
+                            shown = k
+                        }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                            Text(text = c.elem.label, modifier = Modifier)
+                        }
                     }
                 }
             }
-            for ((k, c) in listOf(Card__record(label = "one"), Card__record(label = "two", __id = 1)).withIndex()) {
-                if ((k == shown)) {
-                    if ((c.__id == 0)) {
-                        Text(text = "first", modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-                    } else {
-                        if ((c.__id == 1)) {
-                            Button(onClick = {
-                                hits = (hits + 1)
-                            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                                Text(text = "hit", modifier = Modifier)
+            for ((k, c) in listOf(__anon_id_elem_a39cd1(id = "0", elem = Card__record(label = "one")), __anon_id_elem_a39cd1(id = "1", elem = Card__record(label = "two", __id = 1))).withIndex()) {
+                key(c.id) {
+                    if ((k == shown)) {
+                        if ((c.elem.__id == 0)) {
+                            Text(text = "first", modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+                        } else {
+                            if ((c.elem.__id == 1)) {
+                                Button(onClick = {
+                                    hits = (hits + 1)
+                                }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                                    Text(text = "hit", modifier = Modifier)
+                                }
+                                Text(text = hits.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
                             }
-                            Text(text = hits.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
                         }
                     }
                 }
@@ -1396,13 +1457,12 @@ body { font-family: system-ui, sans-serif; }
   // sngl-entry.js
   var state = { shown: 0, hits: 0, visible__inst0: true };
   function __snglTeardown() {
-    for (const [__inst1_live_di, _] of __inst1_live.entries()) {
+    for (const [__inst1_live_dk, __inst1_live_dv] of __inst1_live.entries()) {
       ;
-      let __inst1_live_dj = __inst1_live.length - 1 - __inst1_live_di;
-      __inst1_live[__inst1_live_dj].__destroy();
+      __inst1_live_dv.__destroy();
     }
     ;
-    __inst1_live = [];
+    __inst1_live = /* @__PURE__ */ new Map([]);
   }
   function __cf___child0(props) {
     const __root = document.createElement("div");
@@ -1424,7 +1484,7 @@ body { font-family: system-ui, sans-serif; }
     };
   }
   var __slot0 = [];
-  var __inst1_live = [];
+  var __inst1_live = /* @__PURE__ */ new Map([]);
   var __rendering0 = false;
   var __renderAgain0 = false;
   function __renderSlot0(parent) {
@@ -1439,11 +1499,11 @@ body { font-family: system-ui, sans-serif; }
           let __place0_prev = __slot0;
           let __place0_i = 0;
           __slot0 = [];
-          let __inst1_next = [];
-          let __inst1_i = 0;
-          for (const [k, c] of [{ label: "one", __id: 0 }, { label: "two", __id: 1 }].entries()) {
+          let __inst1_next = /* @__PURE__ */ new Map([]);
+          let __inst1_seen = /* @__PURE__ */ new Map([]);
+          for (const [k, c] of [{ id: "0", elem: { label: "one", __id: 0 } }, { id: "1", elem: { label: "two", __id: 1 } }].entries()) {
             if (k === state.shown) {
-              if (c.__id === 0) {
+              if (c.elem.__id === 0) {
                 let __n2 = document.createElement("span");
                 __n2.textContent = "first";
                 let __place0_i_ref0 = null;
@@ -1457,14 +1517,14 @@ body { font-family: system-ui, sans-serif; }
                 }
                 __slot0.push(__n2);
               } else {
-                if (c.__id === 1) {
+                if (c.elem.__id === 1) {
                   let __n3 = document.createElement("button");
                   __n3.disabled = false;
                   __n3.addEventListener("click", () => {
                     state.hits = state.hits + 1;
-                    for (const [__inst1_live_ui, _] of __inst1_live.entries()) {
+                    for (const [__inst1_live_uk, __inst1_live_uv] of __inst1_live.entries()) {
                       ;
-                      __inst1_live[__inst1_live_ui].__set___p0(state.hits);
+                      __inst1_live_uv.__set___p0(state.hits);
                     }
                     ;
                   });
@@ -1484,18 +1544,23 @@ body { font-family: system-ui, sans-serif; }
                   }
                   __slot0.push(__n3);
                   let __n5 = null;
-                  if (__inst1_live.length > __inst1_i) {
-                    __n5 = __inst1_live[__inst1_i];
+                  let __key2 = String(c.id);
+                  let __key2_n = __inst1_seen.has(__key2) ? __inst1_seen.get(__key2) : 0;
+                  __inst1_seen.set(__key2, __key2_n + 1);
+                  if (__key2_n > 0) {
+                    __key2 = __key2 + "#" + String(__key2_n);
+                  }
+                  if (__inst1_live.has(__key2)) {
+                    __n5 = __inst1_live.has(__key2) ? __inst1_live.get(__key2) : null;
                     __n5.__set___p0(state.hits);
                   } else {
-                    if (__inst1_live.length > __inst1_i) {
-                      __inst1_live[__inst1_i].__destroy();
+                    if (__inst1_live.has(__key2)) {
+                      (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
                     }
                     let __n5__new = __cf___child0({ __p0: state.hits });
                     __n5 = __n5__new;
                   }
-                  __inst1_next.push(__n5);
-                  __inst1_i = __inst1_i + 1;
+                  __inst1_next.set(__key2, __n5);
                   let __n5__el = __n5.__root;
                   let __place0_i_ref2 = null;
                   if (__place0_i < __place0_prev.length) {
@@ -1511,10 +1576,9 @@ body { font-family: system-ui, sans-serif; }
               }
             }
           }
-          for (const [__inst1_i_d, _] of __inst1_live.entries()) {
-            let __inst1_i_j = __inst1_live.length - 1 - __inst1_i_d;
-            if (__inst1_i_j >= __inst1_i) {
-              __inst1_live[__inst1_i_j].__destroy();
+          for (const [__inst1_live_k, __inst1_live_v] of __inst1_live.entries()) {
+            if (!__inst1_next.has(__inst1_live_k)) {
+              __inst1_live_v.__destroy();
             }
           }
           __inst1_live = __inst1_next;
@@ -1549,12 +1613,12 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:9a29060591679d06d504c9f74152ca4a
+pass sha256:b9e119d55d0f7115f860c1d3e4a4d08d
 -- run/go/fyne --
-pass sha256:2bcf0db8936ae032a23d243353812968
+pass sha256:7a2e3c816559d465c8c3c7ba778f89c7
 -- run/go/gtk4 --
-pass sha256:273664b1c6a3edaa4da009466e41ace5
+pass sha256:ff99e1c8afe76c39de4203daa02641c2
 -- run/kotlin/android --
-pass sha256:f316826be78e24c9ebc94685d7d42d10
+pass sha256:45c25eb5e34f02bbdcae28afab5649bd
 -- run/none/html --
-pass sha256:e90b739be1507f3fa4d65dd0b0d310a7
+pass sha256:294422f571dee605d2a8584d3c4bd161
