@@ -9,8 +9,11 @@ declares.
 The objects live in <app>.gobridge, imported by MainScreen.kt: a Go package
 named ui would otherwise be the class <app>.ui, which the theme's package
 <app>.ui.theme conflicts with, and Gradle refuses the build. A struct result
-falls back to its constructor where Go wrote null.
+falls back to its constructor where Go wrote null. A program's struct with a
+field of a Go struct's type defaults it to that struct's constructor, by the
+name the bridge object gives it.
 
+deny out/kotlin/android/app/src/main/java/test/sngl/app/MainScreen.kt `= Todo\(\)` -- a field's default names the bridge's class, not one no file declares
 deny out/kotlin/android/app/src/main/java/test/sngl/app/MainScreen.kt `remember \{ Load\(` -- the call names the bridge object, not a bare function no file declares
 deny out/kotlin/android/golib/bridge.go `json:"` -- the bridge never relies on the Go package's tags
 deny out/kotlin/android/app/src/main/java/test/sngl/app/gobridge/SnglGo.kt `\?: null` -- a struct result falls back to its constructor, as SNGL has no nil
@@ -26,8 +29,13 @@ output {
     }
 }
 
+struct pinned {
+    todo gostore.Todo
+}
+
 ui.window(title=goui.Title()) {
     var todos list[gostore.Todo] = gostore.Load(10)
+    var top = pinned{}
 
     effect(on=todos, @update(t) {
         gostore.Save(t)
@@ -35,8 +43,9 @@ ui.window(title=goui.Title()) {
 
     ui.text(value=gostore.Greet("you", 2))
     ui.text(value=gostore.Me().name)
-    ui.button(text="Add", @click {
+    ui.button(text="Add {top.todo.text}", @click {
         todos.push(gostore.Todo{text="eggs"})
+        top = pinned{todo=todos[0]}
     })
     for var &item = todos {
         ui.checkbox(:checked=item.done, label=item.text)
@@ -73,6 +82,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.Alignment
 import androidx.compose.material3.Checkbox
 
+data class Pinned(
+    var todo: gostore.Todo = gostore.Todo()
+)
+
 data class ErrorEvent(val message: String = "", val kind: String = "")
 
 class SnglRaise(val event: ErrorEvent) : RuntimeException(event.message)
@@ -87,6 +100,7 @@ fun _snglSplit(s: String, sep: String): List<String> =
 @Composable
 fun MainScreen() {
     val todos = remember { gostore.Load(10).toMutableStateList() }
+    var top by remember { mutableStateOf(Pinned(todo = gostore.Todo())) }
     var visible__inst0 by remember { mutableStateOf(true) }
     val __effect0_key = remember { mutableStateListOf<gostore.Todo>() }
     var __effect0_dirty by remember { mutableStateOf(false) }
@@ -140,9 +154,10 @@ fun MainScreen() {
             Button(onClick = {
                 todos.add(gostore.Todo(text = "eggs"))
                 __effect0_dirty = true
+                top = Pinned(todo = todos[0])
                 __effects0_settle()
             }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = "Add", modifier = Modifier)
+                Text(text = ("Add " + top.todo.text), modifier = Modifier)
             }
             for ((__forIdx0, _) in todos.withIndex()) {
                 Row(modifier = Modifier.safeDrawingPadding(), verticalAlignment = Alignment.CenterVertically) {
@@ -478,4 +493,4 @@ go 1.23
 
 require duckfam.us/sngl v0.0.0-00010101000000-000000000000
 -- run/kotlin/android --
-pass sha256:7db95f141dbd3ef38a99c4b9181f1a8d
+pass sha256:70b813b1d6630edc5c09e0a0b9beba3c
