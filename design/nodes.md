@@ -1049,8 +1049,10 @@ form.
 - **No explicit `key`.** `list` takes no `key func(T) string`: an item's
   identity is its type's, one rule for a `for` and a `list`, and every target
   but android renders the `for` whose identity the checker decides. A type
-  that is not the program's to give a `key()` -- a `go:` struct -- is wrapped
-  in a struct that has one (Cog Feed's `queued`).
+  another package declares is given a `key()` where the program wants one, a
+  method being declarable on another package's type: Cog Feed's
+  `const func core.QueueEntry.key(this core.QueueEntry) => this.item`, on a
+  `go:` struct.
 - **android** overrides it with `SnglList`
   (`codegen/platform/android/list.kt`), a LazyColumn, and the override keeps
   the `for`: `renderLazy` (`compose_ir.go`) writes the intrinsic's children as

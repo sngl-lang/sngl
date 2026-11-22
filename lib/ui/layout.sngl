@@ -144,8 +144,9 @@ struct _list[T any] = lists.List[T]
 // the item's `key()` where its type declares one, the item itself where it is
 // a scalar or an enum carrying no payload, and otherwise its position. So an
 // item coming or going before the rows showing leaves them their state and the
-// user their place. A type that is not the program's to give a `key()` -- one
-// another language declares -- is wrapped in a struct that has one.
+// user their place. A type another package declares -- a `go:` import's
+// struct -- is given one where the program wants it:
+// `const func core.Entry.key(this core.Entry) => this.id`.
 //
 // **A row's instance lives only while the list mounts it.** Its `var`s, its
 // requests, its effects and its timers begin when it is mounted and end when
