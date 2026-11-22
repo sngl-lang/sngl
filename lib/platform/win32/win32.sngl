@@ -2439,35 +2439,6 @@ const component ui.menu[platform](style, open, items) {
     }
 }
 
-// Its columns and rows are offered whenever they change, as a select's
-// choices are, and the bound selection whenever it does. A cell holding a
-// tab or a line break is split there. `sortColumn` and `sortDirection` have
-// nothing to reach: the program sorts its rows, and the header shows no
-// arrow.
-const component ui.table[platform](style, columns, selectable, selected, sortable, @select, @sort, rows) {
-    Table #grid(
-        enabled = true,
-        look = lookOf(style),
-        @select {
-            if selectedRow(grid) != selected {
-                selected = selectedRow(grid)
-                select()
-            }
-        },
-        @sort { sort(sortedColumn(grid)) },
-    ) {}
-    effect(on={sortable=sortable, selectable=selectable, grid=grid}, @mount(k) {
-        setTable(grid, k.selectable, k.sortable)
-    })
-    effect(on={columns=columns.format("\n"), rows=rows.map(func(r) => r.cells.format("\t")).format("\n"), grid=grid}, @mount(k) {
-        selectRow(grid, selected)
-        fillTable(grid, k.columns, k.rows)
-    })
-    effect(on=selected, @mount(s) {
-        selectRow(grid, s)
-    })
-}
-
 // A tree's nodes in traversal order, a line each, indented a tab a level.
 const func _treeLines(items list[ui.treeItem], indent string) string {
     var out = ""

@@ -52,9 +52,17 @@ component widgets node {
             text(value="other")
         }
     }
-    table #table(columns=["A", "B"]) {
-        tableRow(cells=["1", "2"])
-        tableRow(cells=["3", "4"])
+    table #table(items=[["1", "2"], ["3", "4"]]) {
+        tableColumn(title="A") {
+            component cell(r) {
+                text(value=r[0])
+            }
+        }
+        tableColumn(title="B") {
+            component cell(r) {
+                text(value=r[1])
+            }
+        }
     }
     tree #tree {
         treeItem(label="root") {
@@ -162,24 +170,36 @@ body { font-family: system-ui, sans-serif; }
     <span data-sngl-slot="3" style="display:contents"></span>
   </sngl-swipe>
 </div>
-<table id="$14" style="border-collapse:collapse" width="100%" data-sngl-id="table">
-  <thead>
-    <tr>
-      <th style="padding:8px;text-align:left;border-bottom:2px solid #ddd">A</th>
-      <th style="padding:8px;text-align:left;border-bottom:2px solid #ddd">B</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td style="padding:8px;border-bottom:1px solid #eee">1</td>
-      <td style="padding:8px;border-bottom:1px solid #eee">2</td>
-    </tr>
-    <tr>
-      <td style="padding:8px;border-bottom:1px solid #eee">3</td>
-      <td style="padding:8px;border-bottom:1px solid #eee">4</td>
-    </tr>
-  </tbody>
-</table>
+<div class="sngl-scroll sngl-scroll-vertical" data-sngl-id="table">
+  <table style="border-collapse:collapse" width="100%">
+    <thead>
+      <tr>
+        <th style="padding:8px;text-align:left;border-bottom:2px solid #ddd">A</th>
+        <th style="padding:8px;text-align:left;border-bottom:2px solid #ddd">B</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="background-color:#00000000">
+        <td style="padding:8px;border-bottom:1px solid #eee">
+          <span>1</span>
+        </td>
+        <td style="padding:8px;border-bottom:1px solid #eee">
+          <span>2</span>
+        </td>
+      </tr>
+      <tr style="background-color:#00000000">
+        <td style="padding:8px;border-bottom:1px solid #eee">
+          <span>3</span>
+        </td>
+        <td style="padding:8px;border-bottom:1px solid #eee">
+          <span>4</span>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <sngl-reach-end>
+  </sngl-reach-end>
+</div>
 <ul id="$15" style="padding-left:16px;list-style-type:none" data-sngl-id="tree">
   <li style="padding-left:0px">root</li>
   <li style="padding-left:16px">child</li>
@@ -199,6 +219,10 @@ body { font-family: system-ui, sans-serif; }
 .sngl-image-fill img { object-fit: fill; }
 .sngl-image-none img { object-fit: none; }
 .sngl-image-scaleDown img { object-fit: scale-down; }
+.sngl-scroll-vertical { overflow-x: hidden; overflow-y: auto; }
+.sngl-scroll-horizontal { overflow-x: auto; overflow-y: hidden; display: flex; align-items: flex-start; }
+.sngl-scroll-horizontal > *, .sngl-scroll-horizontal > [data-sngl-slot] > *, .sngl-scroll-horizontal > [data-sngl-inst] > * { flex: none; }
+.sngl-scroll-both { overflow: auto; }
 </style>
 
 <script>
@@ -219,7 +243,7 @@ window.__sngl_reset = (pre) => {
 window.__sngl_boot = () => {
 (() => {
   // sngl-entry.js
-  var state = { name: "Bob", fruit: "b", pick: "y", note: "hi", sel: 0, open: true, checked__inst0: true, selected__inst0: 0, selected__inst1: "" };
+  var state = { name: "Bob", fruit: "b", pick: "y", note: "hi", sel: 0, open: true, checked__inst0: true, selected__inst0: "" };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
   state.inputInput = (p) => {
@@ -241,10 +265,6 @@ window.__sngl_boot = () => {
   state.areaChange = (p) => {
     Object.assign($12, p);
     $12.dispatchEvent(Object.assign(new Event("change"), p));
-  };
-  state.tableSelected = (p) => {
-    Object.assign($14, p);
-    $14.dispatchEvent(Object.assign(new Event("selected"), p));
   };
   state.treeSelected = (p) => {
     Object.assign($15, p);
@@ -880,6 +900,51 @@ window.__sngl_boot = () => {
   function String(v) {
     return "" + v;
   }
+  if (!customElements.get("sngl-reach-end")) customElements.define("sngl-reach-end", class extends HTMLElement {
+    connectedCallback() {
+      const box = this.parentElement;
+      if (!box) return;
+      this.style.display = "block";
+      const across = box.classList.contains("sngl-scroll-horizontal");
+      const fire = () => this.dispatchEvent(new Event("reachEnd"));
+      const near = () => {
+        const at = this.getBoundingClientRect(), view = box.getBoundingClientRect();
+        return across ? at.left - view.right <= box.clientWidth / 2 : at.top - view.bottom <= box.clientHeight / 2;
+      };
+      this._io = new IntersectionObserver((es) => {
+        if (es[es.length - 1].isIntersecting) fire();
+      }, { root: box, rootMargin: across ? "0px 50% 0px 0px" : "0px 0px 50% 0px" });
+      this._io.observe(this);
+      const where = () => across ? this.offsetLeft : this.offsetTop;
+      let last = where(), asked = false;
+      const grew = () => {
+        const h = where();
+        if (h !== last && !asked) {
+          asked = true;
+          requestAnimationFrame(() => {
+            asked = false;
+            if (this.isConnected && near()) fire();
+          });
+        }
+        last = h;
+      };
+      this._ro = new ResizeObserver(grew);
+      const watch = (c) => {
+        if (c !== this && c.nodeType === 1) this._ro.observe(c);
+      };
+      for (const c of box.children) watch(c);
+      this._mo = new MutationObserver((ms) => {
+        for (const m of ms) if (m.target === box) m.addedNodes.forEach(watch);
+        grew();
+      });
+      this._mo.observe(box, { childList: true, subtree: true });
+    }
+    disconnectedCallback() {
+      if (this._io) this._io.disconnect();
+      if (this._ro) this._ro.disconnect();
+      if (this._mo) this._mo.disconnect();
+    }
+  });
   if (!customElements.get("sngl-swipe")) customElements.define("sngl-swipe", class extends HTMLElement {
     connectedCallback() {
       this.style.display = "block";
@@ -922,7 +987,6 @@ window.__sngl_boot = () => {
   }
   var $10 = document.getElementById("$10");
   var $12 = document.getElementById("$12");
-  var $14 = document.getElementById("$14");
   var $15 = document.getElementById("$15");
   var $16 = document.getElementById("$16");
   var $6 = document.getElementById("$6");
@@ -975,11 +1039,8 @@ window.__sngl_boot = () => {
     }
     ;
   });
-  $14.addEventListener("selected", function(e) {
-    state.selected__inst0 = e;
-  });
   $15.addEventListener("selected", function(e) {
-    state.selected__inst1 = e;
+    state.selected__inst0 = e;
   });
   function __sngl_init() {
     $6.value = state.name;
@@ -993,9 +1054,9 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:ea31d58ace6d34de84b290ac0edd0006
+pass sha256:653166451239cbed9cc25930810f3c72
 -- testrun/html/none/component_browser_markup.sngl/widgets/1 --
-sha256:b2427aa725ca7d20b1dfe620665c9a5a
+sha256:3cce226be1bd0e3c832e7b55b36d4984
 {
   "results": [
     {

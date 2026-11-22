@@ -1343,12 +1343,12 @@ fun MainScreen() {
 }
 
 fun __identified0(__xs: List<Int>): List<__anon_id_elem_cdfd47> {
-    var __seen = mapOf<String, Int>()
+    var __seen = mutableMapOf<String, Int>()
     var __out = mutableListOf<__anon_id_elem_cdfd47>()
     for (__x in __xs) {
     	var __id = __x.toString().replace("#", "##")
     	var __n = __seen.getOrDefault(__id, 0)
-    	__seen = __seen + (__id to (__n + 1))
+    	__seen[__id] = (__n + 1)
     	if ((__n > 0)) {
     		__id = ((__id + "#") + __n.toString())
     	}
@@ -1870,6 +1870,6 @@ pass sha256:40f1c37f725d24a834632bc6433be16a
 -- run/go/fyne --
 pass sha256:2b54c834fcb5d5f956b614971b3da645
 -- run/kotlin/android --
-pass sha256:62cfc71e11dbcc5ca3b90333e959d511
+pass sha256:6a2744d6f212d4b76580255f0c0947b9
 -- run/none/html --
 pass sha256:7ce072e130b07ef278243a4f08efba52

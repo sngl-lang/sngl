@@ -44,7 +44,8 @@ import kotlin.math.abs
 // jumps there rather than sliding over the pages between. A `selected` that
 // stays at its index while the tab arriving there is new (the program chose
 // the tab that came) jumps to that tab, rather than the pager following the
-// old one away by its key.
+// old one away by its key. A settle the tabs moving caused is no swipe, and
+// is not reported as one.
 @Composable
 fun SnglTabs(
     modifier: Modifier,
@@ -97,9 +98,22 @@ fun SnglTabs(
             state.animateScrollToPage(selected)
         }
     }
+    // The key of the page the pager last settled on, to tell a page that
+    // only moved from one swiped to: a tab coming or going before the page
+    // showing moves that page to another index, where the pager follows it by
+    // its key and settles, and nobody swiped. Read as a swipe, it handed the
+    // old tab back over a selection the program made in the same update --
+    // from any tab but the first, a jump to a tab that had just arrived.
+    val latestKeys by rememberUpdatedState(keys)
+    val settledKey = remember { arrayOf(keys.getOrNull(state.settledPage)) }
     LaunchedEffect(state) {
         snapshotFlow { state.settledPage }.collect { settled ->
-            if (settled == current) return@collect
+            val key = latestKeys.getOrNull(settled)
+            val moved = key != null && key == settledKey[0]
+            settledKey[0] = key
+            // The same page at a new index is no choice of the user's: the
+            // effect above takes the pager to the program's selection.
+            if (settled == current || moved) return@collect
             if (!off.getOrElse(settled) { false }) {
                 select(settled)
                 return@collect

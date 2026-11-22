@@ -3557,12 +3557,12 @@ fun __block_state0(n: String, skip: String, __ctx_flexShare: (Float) -> androidx
 }
 
 fun __identified2(__xs: List<String>): List<__anon_id_elem_c6a818> {
-    var __seen = mapOf<String, Int>()
+    var __seen = mutableMapOf<String, Int>()
     var __out = mutableListOf<__anon_id_elem_c6a818>()
     for (__x in __xs) {
     	var __id = __x.replace("#", "##")
     	var __n = __seen.getOrDefault(__id, 0)
-    	__seen = __seen + (__id to (__n + 1))
+    	__seen[__id] = (__n + 1)
     	if ((__n > 0)) {
     		__id = ((__id + "#") + __n.toString())
     	}
@@ -3572,12 +3572,12 @@ fun __identified2(__xs: List<String>): List<__anon_id_elem_c6a818> {
 }
 
 fun __identified3(__xs: List<String>): List<__anon_id_elem_c6a818> {
-    var __seen = mapOf<String, Int>()
+    var __seen = mutableMapOf<String, Int>()
     var __out = mutableListOf<__anon_id_elem_c6a818>()
     for (__x in __xs) {
     	var __id = __x.replace("#", "##")
     	var __n = __seen.getOrDefault(__id, 0)
-    	__seen = __seen + (__id to (__n + 1))
+    	__seen[__id] = (__n + 1)
     	if ((__n > 0)) {
     		__id = ((__id + "#") + __n.toString())
     	}
@@ -4688,6 +4688,6 @@ pass sha256:96741c0792627b260d128860888004d9
 -- run/go/gtk4 --
 pass sha256:2c41bc8fe070f0d1f042dfc6e9111664
 -- run/kotlin/android --
-pass sha256:dd59e62f2c4fe1d273f4def3d5fa9143
+pass sha256:38c03779b3040fe6c2109b7e2c9e18ea
 -- run/none/html --
 pass sha256:bc2e85d3121227f5df92ecd65f0f132b

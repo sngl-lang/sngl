@@ -2048,12 +2048,12 @@ fun __checkbox_state0(__start_checked: Boolean = false, label: String, __ctx_fle
 }
 
 fun __identified0(__xs: List<String>): List<__anon_id_elem_c6a818> {
-    var __seen = mapOf<String, Int>()
+    var __seen = mutableMapOf<String, Int>()
     var __out = mutableListOf<__anon_id_elem_c6a818>()
     for (__x in __xs) {
     	var __id = __x.replace("#", "##")
     	var __n = __seen.getOrDefault(__id, 0)
-    	__seen = __seen + (__id to (__n + 1))
+    	__seen[__id] = (__n + 1)
     	if ((__n > 0)) {
     		__id = ((__id + "#") + __n.toString())
     	}
@@ -2539,6 +2539,6 @@ pass sha256:49a394fd8d6b24e15e75a6a397e74cfb
 -- run/go/gtk4 --
 pass sha256:594176262ae33c6d6b5fa51b9890f2b2
 -- run/kotlin/android --
-pass sha256:d48d2db67d5448b378ccc6be9f8faba5
+pass sha256:c1b61770bf6f297a3b3fc8b9e34050c2
 -- run/none/html --
 pass sha256:6e00a33d5f4b3bf7aa1e7ef021dcfe31

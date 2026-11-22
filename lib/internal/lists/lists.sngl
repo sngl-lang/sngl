@@ -1,0 +1,14 @@
+import marks "sngl:internal/marks"
+
+// The builtin `list`. `sngl:ui`'s `list` component shadows it in its own
+// package, which writes the type through an alias of this one.
+struct List[T any] = list[T]
+
+// What tells x, an element of a view loop, from the loop's others, as the
+// loop keeps its copies: x's `key()`, or x itself where it is a scalar or an
+// enum carrying no payload, as the string its format writes. A loop written
+// over a type parameter's values asks it, and is answered where T is bound; a
+// type with no identity answers the same for every value, and its copies are
+// told apart by their position.
+#[marks.builtin("identity")]
+const func Identity[T any](x T) string

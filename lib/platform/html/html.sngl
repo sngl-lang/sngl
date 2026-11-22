@@ -1008,20 +1008,44 @@ const component ui.splitview[platform](style, panes) {
 
 // --- Tier 4: Data & Desktop ---
 
-const component ui.table[platform](style, columns, rows) {
-    html.table(width="100%", style=css({borderCollapse="collapse", ...style})) {
-        html.thead {
-            html.tr {
-                for var col = columns {
-                    html.th(textContent=col, style=css({textAlign=left, padding=8px, borderBottom="2px solid #ddd"}))
+// A table is a `<table>` in a scroll: its headings a row of `<th>`, and a row
+// of `<td>` per item, each holding what its column draws of the item. Every
+// row is mounted, as a list's are here. A sortable heading reports its column,
+// and a selectable row is chosen by a press of it.
+const component ui.table[platform](style, items, selectable, selected, sortable, sortColumn, sortDirection, @select, @sort, @reachEnd, columns) {
+    ui.scroll(style=style, @reachEnd { reachEnd() }) {
+        html.table(width="100%", style=css({borderCollapse="collapse"})) {
+            html.thead {
+                html.tr {
+                    for var col = columns {
+                        html.th(
+                            textContent = col.title != sortColumn || sortDirection == ui.SortDirection.none ? col.title : sortDirection == ui.SortDirection.asc ? col.title + " ▲" : col.title + " ▼",
+                            style = css({textAlign=left, padding=8px, borderBottom="2px solid #ddd", cursor=sortable ? "pointer" : ""}),
+                            @click {
+                                if sortable {
+                                    sort(col.title)
+                                }
+                            },
+                        )
+                    }
                 }
             }
-        }
-        html.tbody {
-            for var row = rows {
-                html.tr {
-                    for var cell = row.cells {
-                        html.td(textContent=cell, style=css({padding=8px, borderBottom="1px solid #eee"}))
+            html.tbody {
+                for var i, item = items {
+                    html.tr(
+                        style = css({background=selectable && i == selected ? #0066CC33 : #00000000, cursor=selectable ? "pointer" : ""}),
+                        @click {
+                            if selectable {
+                                selected = i
+                                select()
+                            }
+                        },
+                    ) {
+                        for var k, col = columns {
+                            html.td(style=css({padding=8px, borderBottom="1px solid #eee"})) {
+                                col.cell(item, k)
+                            }
+                        }
                     }
                 }
             }

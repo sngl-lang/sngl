@@ -204,7 +204,7 @@ sha256:24456710143ed951f08d5a0d13501a62
   ]
 }
 -- testrun/android/kotlin/app.sngl/first/1 --
-sha256:da4a93c10e8cd687106b582465bef3ce
+sha256:644742ae1ba120af306c382d15115707
 {
   "results": [
     {
@@ -214,7 +214,7 @@ sha256:da4a93c10e8cd687106b582465bef3ce
   ]
 }
 -- testrun/android/kotlin/app.sngl/split/1 --
-sha256:79300ec2f47bf3fbec408c2454aa54d1
+sha256:62fa303530317a49804f03c09ece3d88
 {
   "results": [
     {

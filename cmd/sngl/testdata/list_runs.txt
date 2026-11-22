@@ -1,0 +1,247 @@
+# ui.list on every target: a row per item, drawn by the `row` population it
+# hands the item and its index, a header and a footer scrolling with them,
+# `empty` where there are no items, and @reachEnd.
+#
+# A row is told from the others by its item's identity, though the loop that
+# renders it is written in a generic component over a T: the element's
+# identity is asked of the library's identity builtin and answered where T is
+# bound, so a row keeps its state through an insert above it. Keyed by
+# position, as a loop over a type parameter's values was, the state stayed
+# at its place and went to another item.
+#
+# A row's handler reads the item the row was handed, so it sees its own item
+# after the list has shifted under it, never whatever stands at its old index.
+#
+# android renders a LazyColumn, which mounts a row only while it is near the
+# viewport (list_lazy_android_runs.txt); the others mount every row.
+
+sngl test --platform=none app.sngl
+stdout '^ok +5 tests, 0 failures$'
+
+sngl test --platform=html app.sngl
+stdout '^ok +5 tests, 0 failures$'
+
+sngl test --platform=bubbletea --language=go app.sngl
+stdout '^ok +5 tests, 0 failures$'
+
+sngl test --platform=fyne --language=go app.sngl
+stdout '^ok +5 tests, 0 failures$'
+
+sngl test --platform=gtk4 --language=go app.sngl
+stdout '^ok +5 tests, 0 failures$'
+
+sngl test --platform=android --language=kotlin app.sngl
+stdout '^ok +5 tests, 0 failures$'
+
+-- app.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+struct entry {
+    id    int
+    title string
+
+    const func key() => id
+}
+
+var picked list[string] = []
+var mounts list[string] = []
+var ends = 0
+
+component page ui.node {
+    var entries = [entry{id=1, title="a"}, entry{id=2, title="b"}]
+
+    ui.list #l(items=entries, style={flex=1.0, gap=4px}, @reachEnd { ends += 1 }) {
+        component header {
+            ui.text #head(value="{entries.length()} entries")
+        }
+        component row(e, i) {
+            var taps = 0
+
+            effect(@mount { mounts.push(e.title) }, @unmount { mounts.push("-" + e.title) })
+
+            ui.hbox {
+                ui.button #b(text="{i} {e.title} {taps}", @click { taps += 1 })
+                ui.button #p(text="pick", @click { picked.push(e.title) })
+            }
+        }
+        component empty {
+            ui.text #none(value="none")
+        }
+        component footer {
+            ui.text #foot(value="end")
+        }
+    }
+}
+
+func testRows(t test.Test, c page) {
+    t.assert(c.l.b.length() == 2)
+    t.assert(c.l.b[1].text == "1 b 0")
+    t.assert(c.l.head.value == "2 entries")
+    t.assert(c.l.none == null)
+}
+
+func testARowKeepsItsStateThroughAnInsertAbove(t test.Test, c page) {
+    c.l.b[1].click()
+    t.assert(c.l.b[1].text == "1 b 1")
+    var before = mounts.length()
+    c.entries.insert(0, entry{id=3, title="z"})
+    t.assert(c.l.b[2].text == "2 b 1")
+    t.assert(c.l.b[1].text == "1 a 0")
+    t.assert(mounts.length() == before + 1)
+}
+
+func testAHandlerSeesItsOwnItem(t test.Test, c page) {
+    c.entries.insert(0, entry{id=3, title="z"})
+    c.l.p[1].click()
+    c.entries.remove(0)
+    c.l.p[1].click()
+    t.assert(picked.length() == 2)
+    t.assert(picked[0] == "a")
+    t.assert(picked[1] == "b")
+}
+
+func testReachEnd(t test.Test, c page) {
+    c.l.reachEnd()
+    t.assert(ends > 0)
+}
+
+func testEmpty(t test.Test, c page) {
+    c.entries.clear()
+    t.assert(c.l.none != null)
+    t.assert(c.l.b.length() == 0)
+}
+
+ui.window {
+    page
+}
+-- testrun/android/kotlin/app.sngl/page/1 --
+sha256:f662df36aeba4dab2997f66b19229bce
+{
+  "results": [
+    {
+      "Desc": "AHandlerSeesItsOwnItem",
+      "Passed": true
+    },
+    {
+      "Desc": "ARowKeepsItsStateThroughAnInsertAbove",
+      "Passed": true
+    },
+    {
+      "Desc": "Empty",
+      "Passed": true
+    },
+    {
+      "Desc": "ReachEnd",
+      "Passed": true
+    },
+    {
+      "Desc": "Rows",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/page/1 --
+sha256:59560eadc781b7fc6112bd18c559ca47
+{
+  "results": [
+    {
+      "Desc": "AHandlerSeesItsOwnItem",
+      "Passed": true
+    },
+    {
+      "Desc": "ARowKeepsItsStateThroughAnInsertAbove",
+      "Passed": true
+    },
+    {
+      "Desc": "Empty",
+      "Passed": true
+    },
+    {
+      "Desc": "ReachEnd",
+      "Passed": true
+    },
+    {
+      "Desc": "Rows",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/page/1 --
+sha256:98d078e5ba97e29af5183c9365d66a0e
+{
+  "results": [
+    {
+      "Desc": "AHandlerSeesItsOwnItem",
+      "Passed": true
+    },
+    {
+      "Desc": "ARowKeepsItsStateThroughAnInsertAbove",
+      "Passed": true
+    },
+    {
+      "Desc": "Empty",
+      "Passed": true
+    },
+    {
+      "Desc": "ReachEnd",
+      "Passed": true
+    },
+    {
+      "Desc": "Rows",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:f3aca6c95c19ce4fb3f5226e205fab3b
+{
+  "results": [
+    {
+      "Desc": "AHandlerSeesItsOwnItem",
+      "Passed": true
+    },
+    {
+      "Desc": "ARowKeepsItsStateThroughAnInsertAbove",
+      "Passed": true
+    },
+    {
+      "Desc": "Empty",
+      "Passed": true
+    },
+    {
+      "Desc": "ReachEnd",
+      "Passed": true
+    },
+    {
+      "Desc": "Rows",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:30f890a1fe40bb47fe97eb6beebff6b5
+{
+  "results": [
+    {
+      "Desc": "AHandlerSeesItsOwnItem",
+      "Passed": true
+    },
+    {
+      "Desc": "ARowKeepsItsStateThroughAnInsertAbove",
+      "Passed": true
+    },
+    {
+      "Desc": "Empty",
+      "Passed": true
+    },
+    {
+      "Desc": "ReachEnd",
+      "Passed": true
+    },
+    {
+      "Desc": "Rows",
+      "Passed": true
+    }
+  ]
+}

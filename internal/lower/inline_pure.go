@@ -740,6 +740,7 @@ func (st *inlinePureState) substitute(comp *ir.Component, callsite *ir.NodeInst)
 		own = splicedBody(comp, typeArgs)
 		freshNodeHandles(own, symRenames)
 	}
+	own = bindLoopIdentities(st.pkg, own)
 	body := own
 	triggers := st.copyTriggers(comp, typeArgs, symRenames)
 
@@ -884,45 +885,19 @@ func (st *inlinePureState) substitute(comp *ir.Component, callsite *ir.NodeInst)
 
 // emittedHandlerNames returns the set of event names the component body emits.
 // Handlers with these names are wired through substituteEvents and must not
-// also be transferred onto the root node.
+// also be transferred onto the root node. Every emit, wherever the body
+// writes it: one in a population of a node's slot -- a table's `sort`, from
+// the heading it draws in its list's header -- was missed by a walk of its
+// own, and the call site's handler landed on the root, a scroll that
+// declares no such event.
 func emittedHandlerNames(stmts []ir.Stmt) map[string]struct{} {
 	out := map[string]struct{}{}
-	var visit func(stmts []ir.Stmt)
-	visit = func(stmts []ir.Stmt) {
-		for _, s := range stmts {
-			switch n := s.(type) {
-			case *ir.Emit:
-				out[n.Name] = struct{}{}
-			case *ir.NodeInst:
-				visit(n.Children)
-				for _, h := range n.Handlers {
-					if h.Func != nil {
-						visit(h.Func.Block)
-					}
-				}
-				for _, f := range propLambdas(n) {
-					visit(f.Block)
-				}
-			case *ir.If, *ir.For, *ir.Match:
-				for _, b := range ir.TransparentBlocks(n) {
-					visit(*b)
-				}
-			case *ir.SlotInst:
-				visit(n.Children)
-			case *ir.ErrorBoundary:
-				visit(n.Children)
-				visit(n.Failed)
-				// A window's `boundary(@error(e) { error(e) })` emits from
-				// the boundary's own handler.
-				if n.Handler != nil && n.Handler.Func != nil {
-					visit(n.Handler.Func.Block)
-				}
-			case *ir.ContextProvider:
-				visit(n.Children)
-			}
+	_ = ir.Walk(stmts, func(n ir.Node) error {
+		if e, ok := n.(*ir.Emit); ok {
+			out[e.Name] = struct{}{}
 		}
-	}
-	visit(stmts)
+		return nil
+	})
 	return out
 }
 

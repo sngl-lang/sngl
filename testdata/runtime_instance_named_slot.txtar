@@ -2758,12 +2758,12 @@ fun Card(start: Int = 0, __ctx_flexShare: (Float) -> androidx.compose.ui.Modifie
 }
 
 fun __identified0(__xs: List<Int>): List<__anon_id_elem_cdfd47> {
-    var __seen = mapOf<String, Int>()
+    var __seen = mutableMapOf<String, Int>()
     var __out = mutableListOf<__anon_id_elem_cdfd47>()
     for (__x in __xs) {
     	var __id = __x.toString().replace("#", "##")
     	var __n = __seen.getOrDefault(__id, 0)
-    	__seen = __seen + (__id to (__n + 1))
+    	__seen[__id] = (__n + 1)
     	if ((__n > 0)) {
     		__id = ((__id + "#") + __n.toString())
     	}
@@ -2773,12 +2773,12 @@ fun __identified0(__xs: List<Int>): List<__anon_id_elem_cdfd47> {
 }
 
 fun __identified1(__xs: List<Int>): List<__anon_id_elem_cdfd47> {
-    var __seen = mapOf<String, Int>()
+    var __seen = mutableMapOf<String, Int>()
     var __out = mutableListOf<__anon_id_elem_cdfd47>()
     for (__x in __xs) {
     	var __id = __x.toString().replace("#", "##")
     	var __n = __seen.getOrDefault(__id, 0)
-    	__seen = __seen + (__id to (__n + 1))
+    	__seen[__id] = (__n + 1)
     	if ((__n > 0)) {
     		__id = ((__id + "#") + __n.toString())
     	}
@@ -2788,12 +2788,12 @@ fun __identified1(__xs: List<Int>): List<__anon_id_elem_cdfd47> {
 }
 
 fun __identified2(__xs: List<Int>): List<__anon_id_elem_cdfd47> {
-    var __seen = mapOf<String, Int>()
+    var __seen = mutableMapOf<String, Int>()
     var __out = mutableListOf<__anon_id_elem_cdfd47>()
     for (__x in __xs) {
     	var __id = __x.toString().replace("#", "##")
     	var __n = __seen.getOrDefault(__id, 0)
-    	__seen = __seen + (__id to (__n + 1))
+    	__seen[__id] = (__n + 1)
     	if ((__n > 0)) {
     		__id = ((__id + "#") + __n.toString())
     	}
@@ -3598,6 +3598,6 @@ pass sha256:580933245b56a6401985658fd065f4c4
 -- run/go/gtk4 --
 pass sha256:ae18f1647ea8b7ecc07d57ea54541904
 -- run/kotlin/android --
-pass sha256:7ed7dfc10ebc1841dabb9efc7db138a5
+pass sha256:92b176f289ca177d59fc3cfaa5639db1
 -- run/none/html --
 pass sha256:5e03bb83527225899a70a148307a8ca8

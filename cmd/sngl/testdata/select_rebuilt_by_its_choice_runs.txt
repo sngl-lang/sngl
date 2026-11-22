@@ -108,9 +108,16 @@ component page(name string, form = "", @back(), @open(name string, form string))
                                 ui.choice(label=k.label, value=k.label)
                             }
                         }
-                        ui.table #grid(columns=[$"Title", $"Kind"]) {
-                            for var r = rows() {
-                                ui.tableRow(cells=r)
+                        ui.table #grid(items=rows(), style={height=120px}) {
+                            ui.tableColumn(title=$"Title") {
+                                component cell(r) {
+                                    ui.text(value=r[0])
+                                }
+                            }
+                            ui.tableColumn(title=$"Kind") {
+                                component cell(r) {
+                                    ui.text(value=r[1])
+                                }
                             }
                         }
                         if book != null && rows().length() == 0 {
@@ -145,7 +152,7 @@ func testChoosingRebuildsThePanel(t test.Test, c main) {
     t.assert(c.p.rows().length() == 0 && c.p.none != null)
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:9cbcf84c3245e925629d9bfee1f5f7ac
+sha256:ee5d1f18818a436d21f91b45dd3d4ec2
 {
   "results": [
     {
@@ -155,7 +162,7 @@ sha256:9cbcf84c3245e925629d9bfee1f5f7ac
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:9bb873eb2d0b05163ac91763f95b04a1
+sha256:a1a8026ca0622cc0f996547f5b7a1423
 {
   "results": [
     {
@@ -165,7 +172,7 @@ sha256:9bb873eb2d0b05163ac91763f95b04a1
   ]
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:efad1c1ea78253ec9a774c34183a9777
+sha256:8b1be820a5b9fc1d1622d3b08643b7e6
 {
   "results": [
     {
@@ -175,7 +182,7 @@ sha256:efad1c1ea78253ec9a774c34183a9777
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:85a2bcba5d1060ca886390d7fb2cc858
+sha256:5ce5ba579cc788b53905e9a6ac1af889
 {
   "results": [
     {
@@ -185,7 +192,7 @@ sha256:85a2bcba5d1060ca886390d7fb2cc858
   ]
 }
 -- testrun/html/none/app.sngl/main/1 --
-sha256:eff690849c3d9d3697f92492bffdf2bc
+sha256:9d8779752cd43bbbe081174b91069096
 {
   "results": [
     {

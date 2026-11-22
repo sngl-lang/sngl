@@ -1054,6 +1054,32 @@ named.
   `var __ltN` only the view declared. A loop timer computes the temps its
   loops read first now (`codegen.LoopTimer.Pre`). Both in
   `cmd/sngl/testdata/tabs_conditional_tab_runs.txt`.
+- [ ] **A test cannot reach a node of a table column's cell, nor of a
+  library table's own body.** A cell is a population by name of a
+  `ui.tableColumn`, a record, which renders nothing to reach it through
+  (`c.col.name[1]` checks and finds no node), and `c.t.rows.heading`
+  names a population inside a library body, which the checker does not
+  reach into. `cmd/sngl/testdata/table_columns_runs.txt` reads what the
+  cells' effects recorded instead; a table's sort and selection are
+  pinned by goldens alone.
+- [ ] **A test cannot reach a component with state in a `list[component …]`
+  slot's population on the codegen targets** (`c.l.row[1].taps`): the
+  Go targets' test agents name a field the Model has not, html throws.
+  The interpreter answers it. A row's state written in the population
+  itself is reached through its nodes (`cmd/sngl/testdata/list_runs.txt`).
+- [ ] **`ui.list` and `ui.table` mount every row on every target but
+  android.** html could mount by IntersectionObserver, fyne and gtk4 by
+  their list models, bubbletea by its viewport; a lazy `ui.grid` (#313)
+  wants the same shape.
+- [ ] **win32's `Table` primitive, a list view in report mode, is unused**
+  since `ui.table` took component cells, with `pickRow` and
+  `clickColumn` beside it. A table of text could be offered it again.
+- [ ] **C: two lists do not compare** (`picked == ["a", "b"]` is `==` on two
+  `sngl_list_string` structs, which no C compiler accepts).
+- [ ] **A row's `effect(@mount { … })` reading the row's item names the
+  library's loop variable in its error** ("reads the loop variable
+  \"item\""): the population is spliced under `ui.list`'s `for`, and the
+  rule is the loop's. `effect(on=item.id, @mount(id) { … })` is the form.
 - [ ] **android: a timer under an `if` ticks past its gate.** Its
   LaunchedEffect loops until a recomposition drops it, so a handler that
   closes the gate (`if n < 5 { timer { n += 1 } }`) can run again first; a

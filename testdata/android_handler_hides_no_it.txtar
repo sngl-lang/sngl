@@ -144,12 +144,12 @@ fun __checkbox_state1(__start_checked: Boolean = false, label: String, __ctx_fle
 }
 
 fun __identified0(__xs: List<String>): List<__anon_id_elem_c6a818> {
-    var __seen = mapOf<String, Int>()
+    var __seen = mutableMapOf<String, Int>()
     var __out = mutableListOf<__anon_id_elem_c6a818>()
     for (__x in __xs) {
     	var __id = __x.replace("#", "##")
     	var __n = __seen.getOrDefault(__id, 0)
-    	__seen = __seen + (__id to (__n + 1))
+    	__seen[__id] = (__n + 1)
     	if ((__n > 0)) {
     		__id = ((__id + "#") + __n.toString())
     	}
@@ -340,4 +340,4 @@ class MainScreenTest {
 
 }
 -- run/kotlin/android --
-pass sha256:a899027d32977505e11a230e14d25c5f
+pass sha256:26b8b02b67b16c08e285dbd6c98c3f77

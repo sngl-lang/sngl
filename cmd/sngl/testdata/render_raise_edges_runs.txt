@@ -250,7 +250,7 @@ sha256:154f3c760549ca563516bd8ea1b9cc99
   ]
 }
 -- testrun/android/kotlin/app.sngl/rows/1 --
-sha256:9e251d7c55388300021651d0f733e5eb
+sha256:6a2fa0b2126404d5828c6257cffd54e4
 {
   "results": [
     {
@@ -260,7 +260,7 @@ sha256:9e251d7c55388300021651d0f733e5eb
   ]
 }
 -- testrun/android/kotlin/app.sngl/slotted/1 --
-sha256:d0eac349880ae1a6952496b3a423f169
+sha256:684b7692ef3bcfa846a8a1d5fe252588
 {
   "results": [
     {

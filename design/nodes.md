@@ -817,7 +817,7 @@ value is reported as a choice:
   (`choosesOnMove`). A table is handed its headings and rows the same way
   (`tui.Table`): built once from the rows it started with, it showed
   headings alone where the rows were a request's answer
-  (`cmd/sngl/testdata/table_rows_runs.txt`).
+  (the string-cell `ui.table`'s script, removed with it).
 - **android**'s select is a read-only field a tap opens a menu from, an
   override holding whether the menu is open. A user cannot type into it --
   an editable field took any text -- but its box's semantics answer
@@ -1013,10 +1013,100 @@ its pager's pages. `RecordBranchOf` reads the record through the pair's
 `elem` (`ir.IdentifiedElem`). android keys the pager's pages by the same
 numbers (`SnglTabs`'s `ids`, `t.__id`), since its pages are Compose's -- a
 label would have lost a page's state when its label changed -- and jumps to a
-`selected` that only followed its tab to a new index. bubbletea's timers,
+`selected` that only followed its tab to a new index. A settle the tabs
+moving caused is no swipe: the pager follows the page it showed to its new
+index and settles there, which read as one and handed the old tab back over
+a selection made in the same update, so the collector compares the settled
+page's key with the last and reports only a page that changed. bubbletea's timers,
 armed outside the view, walk the strip's loop again and compute the temps its
 items list reads first (`codegen.LoopTimer.Pre`).
 `cmd/sngl/testdata/tabs_conditional_tab_runs.txt` pins it on all six.
+
+**`ui.list` is a loop in a scroll, and android's loop is a lazy list's
+items.** The component (`lib/ui/layout.sngl`) is SNGL on every target:
+`scroll { vbox { header; for var i, item = items { row(item, i) } else { empty }; footer } }`, generic over the item's type, `row` a
+`list[component(item T, index int) node]` slot. So everything a row is -- its
+state per copy, its effects, its test reach, its identity -- is a view loop's,
+and no target grew a case for it. A magic lowering of `scroll` + `for` into a
+lazy list was rejected as too implicit (#311); the component is the explicit
+form.
+
+- **Identity.** The loop is over a type parameter's values, which the checker
+  cannot key: `loopIdentity` gives it a call of the library's
+  `#[builtin("identity")]` function (`sngl:internal/lists`' `Identity`,
+  `ir.BuiltinIdentity`), and `ir.IdentityCall` answers it where T is bound
+  -- `ir.Identity` is the rule `loopIdentity` holds, at the IR -- the
+  interpreter per mount (`boundCall`), the optimizer where it splices the body
+  (`ir.BoundCall` in `foldExpr`), and `passLoopIdentity` for what is left. A
+  type with no identity answers `ir.IdentifiedByPosition`, and the loop's
+  `Identity` is nil again. A generic body the optimizer did not splice
+  reaches `passLoopIdentity` still naming T, so the pass leaves it and
+  `bindLoopIdentities` runs it on each body the inliners splice or copy at
+  bound types (`splicedBody`, `componentInstance`): a `table[T]` holding a
+  `list[T]` wrote `__identifiedN` over `[]any` before, and html called an
+  `Identity` nothing declares (`testdata/list_identity_generic.sngl`,
+  `cmd/sngl/testdata/table_columns_runs.txt`).
+- **No explicit `key`.** `list` takes no `key func(T) string`: an item's
+  identity is its type's, one rule for a `for` and a `list`, and every target
+  but android renders the `for` whose identity the checker decides. A type
+  that is not the program's to give a `key()` -- a `go:` struct -- is wrapped
+  in a struct that has one (Cog Feed's `queued`).
+- **android** overrides it with `SnglList`
+  (`codegen/platform/android/list.kt`), a LazyColumn, and the override keeps
+  the `for`: `renderLazy` (`compose_ir.go`) writes the intrinsic's children as
+  the LazyListScope's -- a loop over a list as `itemsIndexed`, keyed by the
+  record's `id` `passLoopIdentity` made unique, under the loop's number among
+  the list's; an `if` as the branch's items; anything else as one `item`,
+  none where it renders nothing, since an empty item still takes a gap. Each
+  item is a `SnglListRow`, a column as a vbox's. A row with state is a
+  composable of its own (`__block_stateN`), so what it remembers is disposed
+  with the item: a row's instance lives while the list mounts it. The first
+  version handed `SnglList` the rows as a scoped slot with no loop, and
+  nothing downstream knew the population was repeated: its `var` was hoisted
+  to the screen, one cell for every row, and a test's `c.l.b[1]` had no loop
+  to index. `@reachEnd` is read off `layoutInfo`; a test's reach for the end
+  asks the node to scroll by more than any list is long, which the list
+  answers with `scrollToItem`, since the lazy list adds a distance to an Int
+  of pixels (`cmd/sngl/testdata/list_runs.txt`,
+  `list_lazy_android_runs.txt`, `testdata/component_list.txtar`).
+- **`sngl:ui` writes the builtin `list` as `_list`**, an alias of
+  `sngl:internal/lists`' `List`, since its own `list` shadows the type there
+  (`error_type_args_on_shadowing_decl.sngl`'s rule). A slot's count wrapper is
+  matched by shape and resolved through an alias (`ast.SlotWrapper`,
+  `slotInserts`), so `_list[component …]` counts. A file that dot-imports
+  `sngl:ui` would have lost the builtin too, with no other spelling for it:
+  `lookupTypeName` has a lifted component that is no type give way to the
+  builtin generic of its name where a type is written
+  (`testdata/dot_import_component_no_type.sngl`).
+
+**`ui.table` is a `ui.list` of rows of cells, and a column is a record whose
+content binds the row** (#290). `tableColumn[T]` is a data family with scoped
+content, `cell ...component(row T, column int) node`, and the table's body
+inserts `col.cell(item, k)` in each row its list draws; html overrides it with
+a `<table>` in a scroll and every other target renders the body. What it took:
+
+- **A record's content may bind** (`design/families.md`): the content slot
+  the container is given takes the record and then the content's own
+  parameters at the family's arguments (`contentSlot`), `recordContent` binds
+  the insertion's arguments, `DataFamilies` gives the one population the
+  parameters each record's population named (`rebind`), and such content is
+  inserted any number of times (`InsertsOf`).
+- **A member binds its family's parameters from the slot** (`dataMember`):
+  nothing a `tableColumn(title=…)` is given names T.
+- **The index is handed, not read**: a record under a `for` among records may
+  not read the loop's variable, so a column written in a loop tells itself
+  by the `column` its cell is handed.
+- The table's `sort` and its write of `selected` are in a population of its
+  list's slots. `emittedHandlerNames` and `rewriteStmtPropMutation` each
+  switched over the statement kinds and descended no population, so both
+  handlers landed on the body's root: they ask `ir.Walk` and `ir.ViewBlocks`.
+- A test firing an event on a library component with a body finds no node on
+  a target that enters it at the node its id names, where the node is two
+  splices down: the id is carried to the body's root for an id a test fires
+  on (`inlineCompState.triggered`).
+
+The string-cell table each target had built natively is gone with
+`tableRow`: win32's `Table` primitive is declared and unused.
 
 **A `#id` on a visual node declares a handle, and `ir.Var.NodeHandle` is what
 says so.** Every target stores one wherever it keeps the tree — a field of the

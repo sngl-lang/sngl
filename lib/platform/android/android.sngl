@@ -861,6 +861,27 @@ component SnglScroll(
     children   ...component,
 ) ui.node
 
+// SnglList is a list: a LazyColumn, whose children are the lazy list's
+// items -- a loop among them an item per copy, keyed as the loop keys its
+// copies, and anything else one item -- each composed only while it is near
+// the viewport and disposed as it leaves. Kotlin the platform ships with the
+// app (codegen/platform/android/list.kt), since which rows are composed is
+// state of the lazy list's, and the emitter writes its children
+// (renderLazy). `gap` is between the items, and the paddings are around the
+// content, inside what scrolls. `onReachEnd` is called as SnglScroll's is.
+#[gen.renders(identity)]
+#[intrinsic("android:SnglList")]
+component SnglList(
+    modifier      Modifier,
+    gap           Dp,
+    paddingLeft   Dp,
+    paddingTop    Dp,
+    paddingRight  Dp,
+    paddingBottom Dp,
+    onReachEnd    func(),
+    children      ...component,
+) ui.node
+
 // SnglDrawer is a drawer over the screen while `open`: Material's modal bottom
 // sheet for the "bottom" side, which slides up and is dragged away, and a
 // panel against the edge of a dialog for the others. The scrim, a drag down

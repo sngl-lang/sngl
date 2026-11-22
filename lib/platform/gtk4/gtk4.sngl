@@ -828,44 +828,6 @@ const component ui.popover[platform](style, open, @close, content) {
 // the selected one unchecks it on screen and changes nothing, since GTK has no
 // way here to refuse the toggle.
 
-// A row per box, each homogeneous so every cell takes an equal share and the
-// columns line up. GtkColumnView is GTK's table, but it is fed through a list
-// model and item factories, which nothing here can declare. A selectable table
-// leads each row with a check button that selects it; a sortable header's
-// cells are buttons reporting the column.
-const component ui.table[platform](style, columns, selectable, selected, sortable, @select, @sort, rows) {
-    gtk.GtkBox(orientation="vertical", look=boxLookOf(style, 0)) {
-        gtk.GtkBox(orientation="horizontal", homogeneous=true) {
-            if selectable {
-                gtk.GtkLabel(label="") {}
-            }
-            for var col = columns {
-                if sortable {
-                    gtk.GtkButton(label=col, @clicked { sort(col) }) {}
-                } else {
-                    gtk.GtkLabel(label=col, xalign=0.0) {}
-                }
-            }
-        }
-        gtk.GtkSeparator() {}
-        for var k, row = rows {
-            gtk.GtkBox(orientation="horizontal", homogeneous=true) {
-                if selectable {
-                    gtk.GtkCheckButton(active=(k == selected), @toggled(b) {
-                        if checkActive(b) && selected != k {
-                            selected = k
-                            select()
-                        }
-                    }) {}
-                }
-                for var cell = row.cells {
-                    gtk.GtkLabel(label=cell, xalign=0.0) {}
-                }
-            }
-        }
-    }
-}
-
 // A tree's row: a node's label, and the spaces that indent it to its depth.
 struct _TreeRow {
     label  string

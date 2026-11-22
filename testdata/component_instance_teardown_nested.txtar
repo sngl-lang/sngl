@@ -1221,12 +1221,12 @@ fun Nest(tag: String = "", depth: Int = 0, note: (String) -> Unit, __depth: Int 
 }
 
 fun __identified0(__xs: List<String>): List<__anon_id_elem_c6a818> {
-    var __seen = mapOf<String, Int>()
+    var __seen = mutableMapOf<String, Int>()
     var __out = mutableListOf<__anon_id_elem_c6a818>()
     for (__x in __xs) {
     	var __id = __x.replace("#", "##")
     	var __n = __seen.getOrDefault(__id, 0)
-    	__seen = __seen + (__id to (__n + 1))
+    	__seen[__id] = (__n + 1)
     	if ((__n > 0)) {
     		__id = ((__id + "#") + __n.toString())
     	}
@@ -1236,12 +1236,12 @@ fun __identified0(__xs: List<String>): List<__anon_id_elem_c6a818> {
 }
 
 fun __identified1(__xs: List<String>): List<__anon_id_elem_c6a818> {
-    var __seen = mapOf<String, Int>()
+    var __seen = mutableMapOf<String, Int>()
     var __out = mutableListOf<__anon_id_elem_c6a818>()
     for (__x in __xs) {
     	var __id = __x.replace("#", "##")
     	var __n = __seen.getOrDefault(__id, 0)
-    	__seen = __seen + (__id to (__n + 1))
+    	__seen[__id] = (__n + 1)
     	if ((__n > 0)) {
     		__id = ((__id + "#") + __n.toString())
     	}
@@ -1666,7 +1666,7 @@ pass sha256:528661bb69466856ce38cb93e279c37f
 -- run/go/gtk4 --
 pass sha256:5eb04014b664795737e6640d2d9e26e3
 -- run/kotlin/android --
-pass sha256:944050097db30d323a0f5e541312f768
+pass sha256:ab2c3128c028762f90c9d65343ff3434
 -- run/none/html --
 pass sha256:17a8857fcbf67f07f7cbcdda8f080e57
 -- testrun/html/none/component_instance_teardown_nested.sngl/main/1 --

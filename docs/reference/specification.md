@@ -1865,6 +1865,10 @@ is, in order:
 - otherwise its index, which is the identity of every copy of a loop over a
   struct with no `key`.
 
+An element whose type is a type parameter -- the loop a generic component
+writes over its `T`, as `ui.list` does -- has the identity of the type the
+parameter is bound to, decided as above for each call site.
+
 ```sngl
 struct Todo {
     id   int
@@ -2135,6 +2139,8 @@ and slots — is one parameter list:
   `if`;
 - `cell list[component(Row)]` — a *scoped* slot inserted any number of times:
   each insertion passes a `Row`, and the population binds a name for it.
+
+The wrapper is the builtin `option` or `list`, or an alias of one.
 
 The wrapper counts *insertions*, not the nodes a population holds, because a
 ref read through the slot is wrapped the same way: a node in `cell`'s population
@@ -2751,6 +2757,15 @@ The rules:
   what the call site wrote inside the record. The container shows it by
   writing `r.content` as a node in its own body, `r` being a record and
   `content` the slot's name, and it renders in the call site's scope.
+  Content may bind values, `cell ...component(row T) node`: the container
+  hands them where it inserts it, `col.cell(row)`, and the call site names
+  them in a population by name, `component cell(row) { … }`. Content that
+  binds nothing renders at most once for its record; content that binds
+  renders once for each insertion, a table column's cell once a row. It
+  declares no component entry.
+- **A generic member takes its family's arguments from the slot it is
+  written in** where its own props bind none: a `tableColumn` in a
+  `table[Move]` is a `tableColumn[Move]`, and its cell is handed a `Move`.
 - **Its name is its record type in a value position.** `list[fruit]` is a list
   of records. In a family position (a return position, a slot's content) the
   name is the component.
@@ -2930,7 +2945,10 @@ A directory path is resolved relative to the importing file. Without an
 explicit alias, the namespace name is the last segment of the path. A member is
 accessed as `namespace.Member`. A dot import lifts the package's exported names
 into the file instead; it is legal, but the qualified form is recommended, and
-a package does not re-export the names it dot-imports. An import may be written
+a package does not re-export the names it dot-imports. A lifted component that
+is no type -- neither data nor a family -- does not hide a builtin generic
+type of its name where a type is written: under `import . "sngl:ui"`, which
+lifts the `list` component, `list[string]` is still the builtin list. An import may be written
 only at the root of a file, and binds only in that file.
 
 The `=> "target"` form redirects a local import path to another target while

@@ -1136,12 +1136,12 @@ fun Show(n: Int = 0, __ctx_label: String = "a", __ctx_flexShare: (Float) -> andr
 }
 
 fun __identified0(__xs: List<Int>): List<__anon_id_elem_cdfd47> {
-    var __seen = mapOf<String, Int>()
+    var __seen = mutableMapOf<String, Int>()
     var __out = mutableListOf<__anon_id_elem_cdfd47>()
     for (__x in __xs) {
     	var __id = __x.toString().replace("#", "##")
     	var __n = __seen.getOrDefault(__id, 0)
-    	__seen = __seen + (__id to (__n + 1))
+    	__seen[__id] = (__n + 1)
     	if ((__n > 0)) {
     		__id = ((__id + "#") + __n.toString())
     	}
@@ -1466,6 +1466,6 @@ pass sha256:afe9b389e60c3a4d5cff786adc3011b8
 -- run/go/gtk4 --
 pass sha256:ee9c076a7228033335eeb69f59b29d0a
 -- run/kotlin/android --
-pass sha256:914efde9e8d132e87161b45b8b0e494b
+pass sha256:98d13fa882c2dcaf2965a0b4ebcf9738
 -- run/none/html --
 pass sha256:aadc7bcb9010625cc65ca05ff9e2a308

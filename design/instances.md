@@ -342,7 +342,7 @@ it before appending it again and GTK frees a widget its parent held alone. In
 a table part -- a `tbody`, a `tr` -- html writes the anchor as a `template`,
 which the parser leaves where it is written where it moves a span out before
 the table, and the boot puts the span in its place
-(`cmd/sngl/testdata/table_rows_runs.txt`).
+(`cmd/sngl/testdata/table_columns_runs.txt`).
 
 **A slot re-renders on what its structure reads**, the `if`'s condition and
 the `for`'s iterable, and what its body reads beyond that is patched where it
@@ -696,7 +696,7 @@ variable did not compile (`bubbletea/loop_widget_run_test.go`). Only a model
 whose value bubbletea sets is set from its cell (`copyTakesValue`): a table's
 `selected` cell, which passImplicitState gives it, is no value a `tui.Table`
 takes, and handing it to the accessor anyway did not compile
-(`cmd/sngl/testdata/table_under_for_runs.txt`).
+(the string-cell `ui.table`'s script, removed with it).
 
 **A loop's focus stops are the focusable nodes it renders**, not its
 iterations. bubbletea's `passFocusOrder` makes the outermost `for` holding one

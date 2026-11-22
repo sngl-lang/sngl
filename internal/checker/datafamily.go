@@ -54,7 +54,7 @@ func (c *checker) bindDataFamily(comp *ir.Component) {
 		}
 		slot.Values.Sym = &ir.Param{Name: slot.Name, Type: list}
 		comp.Props = append(comp.Props, slot.Values)
-		if cs := contentSlot(f); cs != nil && !slices.ContainsFunc(shows, func(s *ir.SlotDecl) bool { return s.Shows == cs }) {
+		if cs := contentSlot(f, slot.Content.Elems); cs != nil && !slices.ContainsFunc(shows, func(s *ir.SlotDecl) bool { return s.Shows == cs.Shows }) {
 			shows = append(shows, cs)
 		}
 	}
@@ -81,16 +81,33 @@ func (c *checker) bindDataFamily(comp *ir.Component) {
 }
 
 // contentSlot is the slot a container of fam's records is given for their
-// content, or nil where fam declares none: invoked with the record, and
-// accepting what fam's content slot does.
-func contentSlot(fam *ir.Component) *ir.SlotDecl {
+// content, or nil where fam declares none: invoked with the record, then with
+// what fam's content slot binds -- a table column's cell is handed the row --
+// at the types args binds fam's parameters to, and accepting what fam's
+// content slot does.
+func contentSlot(fam *ir.Component, args []*ir.Type) *ir.SlotDecl {
 	cs := fam.ContentSlot()
 	if cs == nil {
 		return nil
 	}
+	params := []*ir.Param{{Name: "r", Type: &ir.Type{Kind: ir.TypeStruct, Decl: fam.Record, Elems: args}}}
+	var bound map[string]*ir.Type
+	if len(args) == len(fam.TypeParams) && len(args) > 0 {
+		bound = map[string]*ir.Type{}
+		for i, tp := range fam.TypeParams {
+			bound[tp.Name] = args[i]
+		}
+	}
+	for _, p := range cs.Params {
+		q := *p
+		if bound != nil && q.Type != nil {
+			q.Type = q.Type.Substitute(bound)
+		}
+		params = append(params, &q)
+	}
 	return &ir.SlotDecl{
 		Name:    ir.ContentSlotName(fam),
-		Params:  []*ir.Param{{Name: "r", Type: &ir.Type{Kind: ir.TypeStruct, Decl: fam.Record}}},
+		Params:  params,
 		Content: cs.Content,
 		Card:    cs.Card,
 		Shows:   cs,
@@ -117,8 +134,8 @@ func (c *checker) checkDataComponent(comp *ir.Component) {
 	if len(extra) > 0 {
 		c.error(pos, "component %s names itself as its family, so it is data, whose props, events, slots of records and one rest slot of content are all it declares: %s", comp.Name, strings.Join(extra, ", "))
 	}
-	if cs := comp.ContentSlot(); cs != nil && cs.Arity() > 0 {
-		c.error(pos, "component %s: its content is inserted by its container with nothing to bind, so slot %q takes no parameters", comp.Name, cs.Name)
+	if cs := comp.ContentSlot(); cs != nil && len(cs.Slots) > 0 {
+		c.error(pos, "component %s: its content is inserted by its container, which hands it values and no component entry, so slot %q declares none", comp.Name, cs.Name)
 	}
 }
 
@@ -167,11 +184,22 @@ func (c *checker) recordContent(vn *ast.VisualNode, name string) (ir.Stmt, bool)
 		c.error(vn.Pos, "%s.%s is what a %s was written with, which only a component taking %ss in a slot inserts, in its own body", recv, field, fam.Name, fam.Name)
 		return nil, true
 	}
-	if len(vn.Args.Args) > 0 {
-		c.error(vn.Pos, "%s.%s takes no arguments: it is inserted as it was written", recv, field)
-	}
+	// What the content binds is handed where it is inserted, as any slot's
+	// arguments are: `col.cell(row)`.
 	arg := c.checkExpr(&ast.IdentExpr{Pos: vn.Pos, Name: recv})
 	inst := &ir.SlotInst{AST: vn, Name: slot.Name, Decl: slot, Args: []ir.Expr{arg}}
+	if len(slot.Params) == 1 {
+		if len(vn.Args.Args) > 0 {
+			c.error(vn.Pos, "%s.%s takes no arguments: it is inserted as it was written", recv, field)
+		}
+	} else {
+		bound, _ := c.bindArgs(vn.Pos, vn.Args.Args, &ir.FuncSig{Params: slot.Params[1:]})
+		for _, e := range bound {
+			if e != nil {
+				inst.Args = append(inst.Args, *e)
+			}
+		}
+	}
 	inst.Children = c.checkBlockIR(&vn.Block)
 	return inst, true
 }

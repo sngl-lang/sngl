@@ -358,6 +358,9 @@ type inlineCompState struct {
 	// readHandles is every node handle an identifier in the package reads,
 	// gathered the first time handleRead asks.
 	readHandles map[*ir.Var]bool
+	// triggeredIDs is every id a test fires an event on, gathered the first
+	// time triggered asks.
+	triggeredIDs map[string]bool
 	// readAbroad is every handle read outside the component that declares it,
 	// which a splice leaves shared (handlesReadAbroad).
 	readAbroad map[*ir.Var]bool
@@ -1483,7 +1486,7 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 		fn.Reads = renameVarList(fn.Reads, symRenames)
 		fn.Writes = renameVarList(fn.Writes, symRenames)
 	}
-	body := renameIdents(splicedBody(comp, typeArgs), renames, symRenames)
+	body := renameIdents(bindLoopIdentities(st.pkg, splicedBody(comp, typeArgs)), renames, symRenames)
 	body = st.spliceLifted(body, varStart, funcStart, symRenames)
 	repointNodeHandles(body, symRenames)
 	st.pointSpliceCalls(comp, symRenames, body, (*hoist.funcs)[funcStart:])
@@ -1568,7 +1571,11 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 	// so does one with methods of its own: its handle is the instance a call
 	// of one is made on (an openapi adapter's `query.refresh()`).
 	override := comp.PkgPath() != "" && comp.SpecializedFor != ""
-	carry := override || (comp.PkgPath() != "" && len(comp.Funcs) == 0 && st.handleRead(n.Handle))
+	// And one a test fires an event on, which a target that enters an event
+	// at the node carrying the id finds nowhere else: a table's `reachEnd` is
+	// its list's scroll's, two splices down, and android scrolls the node its
+	// tag names.
+	carry := override || (comp.PkgPath() != "" && len(comp.Funcs) == 0 && (st.handleRead(n.Handle) || st.triggered(n.ID)))
 	if carry && n.ID != "" {
 		var methods []any
 		for _, fn := range (*hoist.funcs)[funcStart:] {
@@ -2116,6 +2123,14 @@ func rendersFocusStop(c *ir.Component, seen map[*ir.Component]bool) bool {
 		return !found
 	})
 	return found
+}
+
+// triggered reports whether a test fires an event on the node of this id.
+func (st *inlineCompState) triggered(id string) bool {
+	if st.triggeredIDs == nil {
+		st.triggeredIDs = ir.TriggeredIDs(st.pkg)
+	}
+	return st.triggeredIDs[id]
 }
 
 // handleRead reports whether an identifier in the package reads h.

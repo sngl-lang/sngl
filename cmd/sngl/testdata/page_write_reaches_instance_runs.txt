@@ -317,7 +317,7 @@ ui.window {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:bbc5267ff7131ff7a84150d03ad4c6f5
+sha256:9e1cf8b987b7987042e2fb77f439f58e
 {
   "results": [
     {
@@ -360,7 +360,7 @@ sha256:30724cda34db1a6312707211f1f49eae
   }
 }
 -- testrun/android/kotlin/shown.sngl/main/1 --
-sha256:b59e22861a1a17ed043a428f1c42bc70
+sha256:6081e7db92afda21e66be5ed90b31d5e
 {
   "results": [
     {

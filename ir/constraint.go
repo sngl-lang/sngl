@@ -87,11 +87,15 @@ func IsConstraintMethod(fn *Func) bool {
 
 // BoundCall is call as the call it stands for once the types it names are
 // bound: a `_format` or `_appendFormat` the bound type's format or
-// appendFormat (FormatCall), and a call of a constraint's function the bound
+// appendFormat (FormatCall), an `_identity` the bound type's identity
+// (IdentityCall), and a call of a constraint's function the bound
 // type's own method of that name. ok is false for any other call, and for one
 // whose receiver is not yet bound.
 func BoundCall(scope *Scope, call *Call) (Expr, bool) {
 	if e, ok := FormatCall(scope, call); ok {
+		return e, true
+	}
+	if e, ok := IdentityCall(scope, call); ok {
 		return e, true
 	}
 	if call == nil || !IsConstraintMethod(call.Func) || len(call.Args) == 0 {
@@ -223,7 +227,7 @@ func unboundCall(call *Call) bool {
 		return false
 	}
 	switch {
-	case IsConstraintMethod(call.Func), call.Func.Builtin == BuiltinFormatWith, call.Func.Builtin == BuiltinAppendFormatWith:
+	case IsConstraintMethod(call.Func), call.Func.Builtin == BuiltinFormatWith, call.Func.Builtin == BuiltinAppendFormatWith, call.Func.Builtin == BuiltinIdentity:
 		return call.Args[0].Value.ExprType().HasTypeParam()
 	}
 	return false

@@ -2810,12 +2810,12 @@ fun count(n: Int?): String {
 }
 
 fun __identified0(__xs: List<Dir>): List<__anon_id_elem_9cfdc8> {
-    var __seen = mapOf<String, Int>()
+    var __seen = mutableMapOf<String, Int>()
     var __out = mutableListOf<__anon_id_elem_9cfdc8>()
     for (__x in __xs) {
     	var __id = __x.toString().replace("#", "##")
     	var __n = __seen.getOrDefault(__id, 0)
-    	__seen = __seen + (__id to (__n + 1))
+    	__seen[__id] = (__n + 1)
     	if ((__n > 0)) {
     		__id = ((__id + "#") + __n.toString())
     	}
@@ -3264,6 +3264,6 @@ pass sha256:c9778bfe48f6e81bfb823b6c163062e1
 -- run/go/gtk4 --
 pass sha256:979d4975b7d31236698dab77dc4cd4f3
 -- run/kotlin/android --
-pass sha256:6804be38508cbac4b2c6af7d33ea14b7
+pass sha256:a6bbd56b4d5a8d50c377fbb0951a4ac1
 -- run/none/html --
 pass sha256:a3db614392569d656c16e391061950e0

@@ -26,6 +26,12 @@ var tabsKt string
 //go:embed grid.kt
 var gridKt string
 
+// listKt is SnglList's, a LazyColumn whose rows are composed while they are
+// near the viewport.
+//
+//go:embed list.kt
+var listKt string
+
 //go:embed chooses.kt
 var choosesKt string
 
@@ -86,11 +92,14 @@ var shippedComposables = []struct {
 	{intrinsic: intrinsicNS + "SnglDateField", name: "SnglDateField", src: dateFieldKt},
 	{intrinsic: intrinsicNS + "SnglScroll", name: "SnglScroll", src: scrollKt},
 	{intrinsic: intrinsicNS + "SnglTabs", name: "SnglTabs", src: tabsKt},
+	{intrinsic: intrinsicNS + "SnglList", name: "SnglList", src: listKt},
 	{intrinsic: intrinsicNS + "SnglGrid", name: "SnglGrid", src: gridKt},
 	{call: "snglChooses", name: "SnglChooses", src: choosesKt},
 	{intrinsic: intrinsicNS + "Screen", name: "SnglAppBar", src: appbarKt},
 	{call: flexShareName, name: "SnglFlexShare", src: flexShareKt},
 	{intrinsic: intrinsicNS + "SnglScroll", call: "snglFlexible", name: "SnglFlexible", src: flexibleKt},
+	// A list's row is a column marked as a vbox's is.
+	{intrinsic: intrinsicNS + "SnglList", name: "SnglFlexible", src: flexibleKt},
 	{intrinsic: windowKeys, name: "SnglWindowKeys", src: keysKt},
 	{call: "snglUnfocusable", name: "SnglUnfocusable", src: focusKt},
 	{call: "snglSubmitActions", name: "SnglSubmitActions", src: submitKt},
@@ -115,10 +124,12 @@ const (
 // into the package MainScreen.kt is in, beside it.
 func emitShippedComposables(req *codegen.Request, sink codegen.Sink, mainScreen, pkg string) error {
 	rendered, called := shippedUses(req.Pkg)
+	written := map[string]bool{}
 	for _, c := range shippedComposables {
-		if !rendered[c.intrinsic] && !called[c.call] {
+		if !rendered[c.intrinsic] && !called[c.call] || written[c.name] {
 			continue
 		}
+		written[c.name] = true
 		src := strings.Replace(c.src, "package PACKAGE", "package "+pkg, 1)
 		if err := writeAndroidFile(sink, path.Join(path.Dir(mainScreen), c.name+".kt"), []byte(src)); err != nil {
 			return err

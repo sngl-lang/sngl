@@ -5012,6 +5012,14 @@ func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 	var writtenTypes []*ir.Type
 	if comp != nil {
 		written, writtenTypes = c.bindWritten(vn.Pos, name, vn.TypeArgs, comp.TypeParams)
+		if m := c.dataMember; written == nil && m != nil && m.Decl == ir.Symbol(comp) && len(m.Elems) == len(comp.TypeParams) {
+			written = map[string]*ir.Type{}
+			for i, tp := range comp.TypeParams {
+				if m.Elems[i] != nil && m.Elems[i].Kind != ir.TypeInvalid {
+					written[tp.Name] = m.Elems[i]
+				}
+			}
+		}
 	}
 	outerArgsID := c.ownArgsID
 	c.ownArgsID = vn.ID
@@ -5031,12 +5039,21 @@ func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 		c.outputDepth = outerOutputDepth + 1
 	}
 	data := 0
+	outerMember := c.dataMember
+	c.dataMember = nil
 	if rest := spec.RestSlot(); rest != nil && rest.Values != nil {
 		data = 1
+		// Not where the container has yet to bind them itself: a select
+		// written with no value takes its T from its choices, which a
+		// member told it was a `choice[T]` could not give it.
+		if rest.Content != nil && len(rest.Content.Elems) > 0 && !slices.ContainsFunc(rest.Content.Elems, ownTypeParam(spec)) {
+			c.dataMember = rest.Content
+		}
 	}
 	c.dataPopulation += data
 	children := c.checkBlockIR(&childBlock)
 	c.dataPopulation -= data
+	c.dataMember = outerMember
 	c.outputDepth = outerOutputDepth
 	if bound := c.bindFromChildren(comp, spec, children); bound != spec {
 		spec = bound
@@ -6006,6 +6023,16 @@ func (c *checker) loopIdentity(x *ast.ForStmt, iter, elemType *ir.Type, keySym, 
 	if elemType == nil || elemType.Kind == ir.TypeInvalid {
 		return nil
 	}
+	// An element whose type is a type parameter has the identity of the type
+	// the parameter is bound to, which `_identity` asks once it is: a generic
+	// component's loop over its T keys its copies as the caller's own loop
+	// over the list would.
+	if elemType.Kind == ir.TypeTypeParam && !elemRef {
+		if fn := c.identityFunc(); fn != nil {
+			return &ir.Call{Type: TypString, Func: fn, Args: []ir.CallArg{{Value: read(elem, elemType)}}}
+		}
+		return nil
+	}
 	// Only a key taking nothing but the element is its identity; any other
 	// is a method of the name, and the copies are told apart by position.
 	if fn, _, ok := c.resolveMethod(elemType, "key"); ok && fn != nil && !ir.IsConstraintMethod(fn) && takesOnlyReceiver(fn) {
@@ -6041,6 +6068,37 @@ func (c *checker) loopIdentity(x *ast.ForStmt, iter, elemType *ir.Type, keySym, 
 	}
 	return c.identityString(x, elem.Name, read(elem, elemType))
 }
+
+// ownTypeParam reports whether a type is one of comp's own type parameters,
+// still unbound.
+func ownTypeParam(comp *ir.Component) func(*ir.Type) bool {
+	return func(t *ir.Type) bool {
+		if t == nil || t.Kind != ir.TypeTypeParam {
+			return false
+		}
+		return slices.ContainsFunc(comp.TypeParams, func(tp ir.TypeParam) bool { return tp.Name == t.String() })
+	}
+}
+
+// identityFunc is the library's `#[builtin("identity")]` function, which a
+// loop over a type parameter's values asks for an element's identity. It is
+// declared in a package no program imports, so it loads here.
+func (c *checker) identityFunc() *ir.Func {
+	pkg := c.libPkgOutsideDirective(listsPkg)
+	if pkg == nil {
+		return nil
+	}
+	for _, fn := range pkg.Funcs {
+		if fn.Builtin == ir.BuiltinIdentity {
+			return fn
+		}
+	}
+	return nil
+}
+
+// listsPkg declares what a library package needs of the builtin list: the
+// identity a view loop keys its copies by among it.
+const listsPkg = "internal/lists"
 
 // isRecordWithID reports whether t is a data family's record carrying the
 // number of the record written (ir.RecordID), which a family declaring

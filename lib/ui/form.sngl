@@ -262,7 +262,7 @@ component select[T any](
 // The label of the first of `options` holding `value`, or "" where none
 // does: what a platform's control, which knows its choices by label, shows
 // selected, and what a test choosing `value` hands it.
-const func choiceLabel[T any](options list[choice[T]], value T) string {
+const func choiceLabel[T any](options _list[choice[T]], value T) string {
     for var o = options {
         if o.value == value {
             return o.label
@@ -273,7 +273,7 @@ const func choiceLabel[T any](options list[choice[T]], value T) string {
 
 // The position of the first of `options` labeled `label`, or -1 where none
 // is: a platform's control reports a choice by its label.
-const func choiceLabeled[T any](options list[choice[T]], label string) int {
+const func choiceLabeled[T any](options _list[choice[T]], label string) int {
     for var i, o = options {
         if o.label == label {
             return i

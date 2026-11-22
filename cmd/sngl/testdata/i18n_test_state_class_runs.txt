@@ -68,7 +68,7 @@ func testPlain(t test.Test, c plain) {
     t.assert(c.t.value == "x")
 }
 -- testrun/android/kotlin/app.sngl/greeting/1 --
-sha256:9b7c925f6d7132a5204f136b2cbfbaea
+sha256:31ecfbef752b332742964db0df5197d7
 {
   "results": [
     {

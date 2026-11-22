@@ -1910,12 +1910,12 @@ fun Card(start: Int = 0, __ctx_flexShare: (Float) -> androidx.compose.ui.Modifie
 }
 
 fun __identified0(__xs: List<Int>): List<__anon_id_elem_cdfd47> {
-    var __seen = mapOf<String, Int>()
+    var __seen = mutableMapOf<String, Int>()
     var __out = mutableListOf<__anon_id_elem_cdfd47>()
     for (__x in __xs) {
     	var __id = __x.toString().replace("#", "##")
     	var __n = __seen.getOrDefault(__id, 0)
-    	__seen = __seen + (__id to (__n + 1))
+    	__seen[__id] = (__n + 1)
     	if ((__n > 0)) {
     		__id = ((__id + "#") + __n.toString())
     	}
@@ -2407,6 +2407,6 @@ pass sha256:cdfb1ba55923fd4ea1a8a74fb7351501
 -- run/go/gtk4 --
 pass sha256:053d6de5de4669013427a5b652b04ffe
 -- run/kotlin/android --
-pass sha256:bf511888d886780da2344b8a69c20aeb
+pass sha256:3d64d0be9789a73bd4bbbcc59e71c4f5
 -- run/none/html --
 pass sha256:6f6843a494831942992377f859e86bf3

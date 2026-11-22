@@ -88,10 +88,12 @@ type dataFamilies struct {
 	rec *ir.Type
 }
 
-// recordContent is what one record was written with, and its number.
+// recordContent is what one record was written with, its number, and the
+// names its population gave what the content binds.
 type recordContent struct {
-	id   int
-	body []ir.Stmt
+	id     int
+	body   []ir.Stmt
+	params []*ir.Param
 }
 
 func (d *dataFamilies) walk(stmts []ir.Stmt) {
@@ -140,10 +142,20 @@ func (d *dataFamilies) populateContent(n *ir.NodeInst, slot *ir.SlotDecl) {
 	contents := d.contents[fam]
 	var rest []ir.Stmt
 	r := &ir.Param{Name: "__record", Type: slot.Params[0].Type}
+	// What the content binds, which each record's population named for
+	// itself: one population stands for them all, so each branch reads these.
+	params := []*ir.Param{r}
+	for i, p := range slot.Params[1:] {
+		params = append(params, &ir.Param{Name: "__arg" + strconv.Itoa(i), Type: p.Type})
+	}
 	if d.forwards[fam] && d.owner != nil {
 		for _, os := range d.owner.Slots {
 			if os.Shows == slot.Shows {
-				rest = []ir.Stmt{&ir.SlotInst{Name: os.Name, Decl: os, Args: []ir.Expr{&ir.Ident{Name: r.Name, Type: r.Type, Sym: r}}}}
+				args := make([]ir.Expr, len(params))
+				for i, p := range params {
+					args[i] = &ir.Ident{Name: p.Name, Type: p.Type, Sym: p}
+				}
+				rest = []ir.Stmt{&ir.SlotInst{Name: os.Name, Decl: os, Args: args}}
 			}
 		}
 	}
@@ -152,6 +164,11 @@ func (d *dataFamilies) populateContent(n *ir.NodeInst, slot *ir.SlotDecl) {
 	}
 	body := rest
 	for _, c := range slices.Backward(contents) {
+		for i, p := range c.params {
+			if i+1 < len(params) {
+				rebind(c.body, p, params[i+1])
+			}
+		}
 
 		cond := &ir.Binary{
 			Type:  ir.TypBool,
@@ -164,7 +181,7 @@ func (d *dataFamilies) populateContent(n *ir.NodeInst, slot *ir.SlotDecl) {
 	if n.Slots == nil {
 		n.Slots = map[string]*ir.SlotContent{}
 	}
-	n.Slots[slot.Name] = &ir.SlotContent{Params: []*ir.Param{r}, Body: body}
+	n.Slots[slot.Name] = &ir.SlotContent{Params: params, Body: body}
 }
 
 // takePopulation removes from n what its call site wrote in slot, and
@@ -395,13 +412,17 @@ func (d *dataFamilies) record(fam *ir.Component, n *ir.NodeInst, depth int) ir.E
 		id := d.nextID
 		d.nextID++
 		lit.Fields = append(lit.Fields, ir.FieldInit{Name: ir.RecordID, Value: &ir.Literal{Type: ir.TypInt, Value: strconv.Itoa(id)}})
+		var names []*ir.Param
+		if sc := n.Slots[cs.Name]; sc != nil {
+			names = sc.Params
+		}
 		body := takePopulation(n, cs)
 		if v := d.readsLoopVar(body); v != "" {
 			d.fail(n, "this %s is one record mapped over the `for` around it, so what it is written with is written once and cannot read %s; pass what differs as a prop of the %s", fam.Name, v, fam.Name)
 			return nil
 		}
 		if len(body) > 0 {
-			d.contents[fam] = append(d.contents[fam], recordContent{id: id, body: body})
+			d.contents[fam] = append(d.contents[fam], recordContent{id: id, body: body, params: names})
 		}
 	}
 	return lit

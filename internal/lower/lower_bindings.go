@@ -321,19 +321,17 @@ func (p propRef) is(e ir.Expr) bool {
 // rewriteStmtPropMutation converts Assign/Toggle targeting propName nested in
 // s into an Emit, recursing into nested blocks.
 func rewriteStmtPropMutation(s ir.Stmt, prop propRef, propType *ir.Type, walk func([]ir.Stmt) []ir.Stmt) ir.Stmt {
+	// Every block of the view (ir.ViewBlocks), a population of a node's slot
+	// among them: a table writes its `selected` from the row its list's
+	// population draws, which a switch over the statement kinds here did not
+	// descend into, so the write stayed a write of a prop and the call
+	// site's handler landed on the body's root.
+	for _, b := range ir.ViewBlocks(s) {
+		*b = walk(*b)
+	}
 	switch x := s.(type) {
-	case *ir.If:
-		x.Body = walk(x.Body)
-		x.Else = walk(x.Else)
-	case *ir.Match:
-		for _, arm := range x.Arms {
-			arm.Body = walk(arm.Body)
-		}
-	case *ir.For:
-		x.Body = walk(x.Body)
-		x.Else = walk(x.Else)
 	case *ir.NodeInst:
-		// Recurse into handler blocks on nested nodes.
+		// A nested node's handlers, which are no block of the view.
 		for j := range x.Handlers {
 			if x.Handlers[j].Func != nil {
 				x.Handlers[j].Func.Block = walk(x.Handlers[j].Func.Block)
@@ -342,16 +340,10 @@ func rewriteStmtPropMutation(s ir.Stmt, prop propRef, propType *ir.Type, walk fu
 		for _, f := range propLambdas(x) {
 			f.Block = walk(f.Block)
 		}
-		x.Children = walk(x.Children)
-	case *ir.SlotInst:
-		x.Children = walk(x.Children)
 	case *ir.ErrorBoundary:
-		x.Children = walk(x.Children)
 		if x.Handler != nil && x.Handler.Func != nil {
 			x.Handler.Func.Block = walk(x.Handler.Func.Block)
 		}
-	case *ir.ContextProvider:
-		x.Children = walk(x.Children)
 	}
 	return s
 }

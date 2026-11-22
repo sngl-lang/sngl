@@ -97,7 +97,7 @@ window {
         card { text(value="in a card") }
         stack { text(value="a page") }
         popover(open=shown) { button(text="trigger") }
-        table(columns=["Name"], selectable=true) { tableRow(cells=["Ada"]) }
+        table(items=["Ada"], selectable=true) { tableColumn(title="Name") { component cell(n) { text(value=n) } } }
         tree { treeItem(label="root") { treeItem(label="leaf") } }
         radio { choice(label="a", value="a") }
         select { choice(label="b", value="b") }

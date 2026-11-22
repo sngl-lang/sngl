@@ -4,7 +4,6 @@ package fynehost
 
 import (
 	fynelayout "duckfam.us/sngl/pkg/go/fynelayout"
-	container "fyne.io/fyne/v2/container"
 	layout "fyne.io/fyne/v2/layout"
 	widget "fyne.io/fyne/v2/widget"
 )
@@ -47,7 +46,6 @@ func Ctors() map[string]any {
 		"duckfam.us/sngl/pkg/go/fynelayout.NewTap":            fynelayout.NewTap,
 		"duckfam.us/sngl/pkg/go/fynelayout.NewToplevel":       fynelayout.NewToplevel,
 		"duckfam.us/sngl/pkg/go/fynelayout.NewVBox":           fynelayout.NewVBox,
-		"fyne.io/fyne/v2/container.NewGridWithColumns":        container.NewGridWithColumns,
 		"fyne.io/fyne/v2/layout.NewSpacer":                    layout.NewSpacer,
 		"fyne.io/fyne/v2/widget.NewLabel":                     widget.NewLabel,
 		"fyne.io/fyne/v2/widget.NewSeparator":                 widget.NewSeparator,

@@ -14,22 +14,22 @@
 # it goes, and when its own label changes.
 
 sngl test --platform=none app.sngl
-stdout '^ok +5 tests, 0 failures$'
+stdout '^ok +6 tests, 0 failures$'
 
 sngl test --platform=html app.sngl
-stdout '^ok +5 tests, 0 failures$'
+stdout '^ok +6 tests, 0 failures$'
 
 sngl test --platform=bubbletea --language=go app.sngl
-stdout '^ok +5 tests, 0 failures$'
+stdout '^ok +6 tests, 0 failures$'
 
 sngl test --platform=fyne --language=go app.sngl
-stdout '^ok +5 tests, 0 failures$'
+stdout '^ok +6 tests, 0 failures$'
 
 sngl test --platform=gtk4 --language=go app.sngl
-stdout '^ok +5 tests, 0 failures$'
+stdout '^ok +6 tests, 0 failures$'
 
 sngl test --platform=android --language=kotlin app.sngl
-stdout '^ok +5 tests, 0 failures$'
+stdout '^ok +6 tests, 0 failures$'
 
 -- app.sngl --
 import test "sngl:test"
@@ -50,6 +50,10 @@ component panes ui.node {
         ui.button #add(text="Queue", @click { queued = true })
         ui.button #drop(text="Unqueue", @click { queued = false })
         ui.button #rename(text="Rename", @click { counted = "Counted" })
+        ui.button #jump(text="Jump", @click {
+            queued = true
+            tab = 0
+        })
         ui.tabs #strip(:selected=tab) {
             if queued {
                 ui.tab(label="Queue") {
@@ -107,6 +111,13 @@ func testAPanelKeepsItsStateAsItsLabelChanges(t test.Test, c panes) {
     t.assert(c.count != null && c.count.n == 1)
 }
 
+func testAJumpToATabAsItComesHolds(t test.Test, c panes) {
+    c.strip.change(1)
+    c.jump.click()
+    t.assert(c.queue != null)
+    t.assert(c.tab == 0)
+}
+
 func testATimerBesideAConditionalTabTicks(t test.Test, c panes) {
     t.wait(func() => c.n > 1, 3000)
     c.add.click()
@@ -115,9 +126,13 @@ func testATimerBesideAConditionalTabTicks(t test.Test, c panes) {
     t.assert(c.n > was)
 }
 -- testrun/android/kotlin/app.sngl/panes/1 --
-sha256:f9353488b0f80182b2ca2a1bf6681907
+sha256:fc5db132b12a0e42853d992608c34a99
 {
   "results": [
+    {
+      "Desc": "AJumpToATabAsItComesHolds",
+      "Passed": true
+    },
     {
       "Desc": "APanelKeepsItsStateAsATabBeforeItGoes",
       "Passed": true
@@ -141,9 +156,13 @@ sha256:f9353488b0f80182b2ca2a1bf6681907
   ]
 }
 -- testrun/bubbletea/go/app.sngl/panes/1 --
-sha256:a6bbb9b7b7b3bc5029cd269b94040e02
+sha256:bba8221cd1c59a2ac3c0419f4e32a453
 {
   "results": [
+    {
+      "Desc": "AJumpToATabAsItComesHolds",
+      "Passed": true
+    },
     {
       "Desc": "APanelKeepsItsStateAsATabBeforeItGoes",
       "Passed": true
@@ -167,9 +186,13 @@ sha256:a6bbb9b7b7b3bc5029cd269b94040e02
   ]
 }
 -- testrun/fyne/go/app.sngl/panes/1 --
-sha256:a59291868dc76c23f2c116d2d3dd2ce6
+sha256:0e379c1f002a2a3d0124c792760c644b
 {
   "results": [
+    {
+      "Desc": "AJumpToATabAsItComesHolds",
+      "Passed": true
+    },
     {
       "Desc": "APanelKeepsItsStateAsATabBeforeItGoes",
       "Passed": true
@@ -193,9 +216,13 @@ sha256:a59291868dc76c23f2c116d2d3dd2ce6
   ]
 }
 -- testrun/gtk4/go/app.sngl/panes/1 --
-sha256:bb76bb6b6cc15dc5ce0f6f7fa8fe1e0b
+sha256:980538e3d59aa21822cc65b5fd1dd49f
 {
   "results": [
+    {
+      "Desc": "AJumpToATabAsItComesHolds",
+      "Passed": true
+    },
     {
       "Desc": "APanelKeepsItsStateAsATabBeforeItGoes",
       "Passed": true
@@ -219,9 +246,13 @@ sha256:bb76bb6b6cc15dc5ce0f6f7fa8fe1e0b
   ]
 }
 -- testrun/html/none/app.sngl/panes/1 --
-sha256:76a1e911efba324ce26d8e37f82a9927
+sha256:4c5ef0dce444a16707330ee3444794d2
 {
   "results": [
+    {
+      "Desc": "AJumpToATabAsItComesHolds",
+      "Passed": true
+    },
     {
       "Desc": "APanelKeepsItsStateAsATabBeforeItGoes",
       "Passed": true

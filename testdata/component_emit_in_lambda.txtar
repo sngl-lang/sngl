@@ -542,11 +542,6 @@ func (m *Model) ch_click_handler() {
 	})
 }
 
-func (m *Model) ch_picked_handler() {
-	m.picks += 1
-	m.__n0.SetText(("picks=" + fmt.Sprint(m.picks)))
-}
-
 // chClick invokes the OnTapped callback on the #ch widget; for tests.
 func (m *Model) chClick() {
 	if m.ch.OnTapped != nil {
@@ -668,11 +663,6 @@ func (m *Model) ch_clicked_handler() {
 		m.picks += 1
 		gtk4rt.LabelSetLabel(m.__n0, ("picks=" + fmt.Sprint(m.picks)))
 	})
-}
-
-func (m *Model) ch_picked_handler() {
-	m.picks += 1
-	gtk4rt.LabelSetLabel(m.__n0, ("picks=" + fmt.Sprint(m.picks)))
 }
 
 func (m *Model) Picks() int {
@@ -846,10 +836,6 @@ window.__sngl_boot = () => {
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
   state.chClick = () => $0.click();
-  state.chPicked = (p) => {
-    Object.assign($0, p);
-    $0.dispatchEvent(Object.assign(new Event("picked"), p));
-  };
   if (typeof window !== "undefined") {
     window.__sngl_state = state;
   }
@@ -870,10 +856,6 @@ window.__sngl_boot = () => {
       __n0.textContent = "picks=" + String(state.picks);
     });
   });
-  $0.addEventListener("picked", function() {
-    state.picks += 1;
-    __n0.textContent = "picks=" + String(state.picks);
-  });
   function __sngl_init() {
     __n0.textContent = "picks=" + String(state.picks);
   }
@@ -885,15 +867,15 @@ window.__sngl_boot = () => {
 -- run/go/bubbletea --
 pass sha256:7e3fdfcff7e6509ea533ef037f08996c
 -- run/go/fyne --
-pass sha256:51d4e97933855089de63a6efab1ea7f8
+pass sha256:7a250f1ce910bb3931e554ad049688a6
 -- run/go/gtk4 --
-pass sha256:b6139385760d2a4ee7b06d9107929436
+pass sha256:da0a2a59c20b024ede3b82929ee6921a
 -- run/kotlin/android --
 pass sha256:1bebac3866d95e337729d6c7e13573a5
 -- run/none/html --
-pass sha256:ee854c39963cd32e0f4b55887e86fafe
+pass sha256:13bae548669b12ec9b65c46e7d8d7b10
 -- testrun/html/none/component_emit_in_lambda.sngl/main/1 --
-sha256:d6c7ea995f432f81c4eaf279facd0f6b
+sha256:761194d307261e2d5a1336e1e00bc733
 {
   "results": [
     {

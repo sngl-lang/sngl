@@ -3494,12 +3494,12 @@ fun __checkbox_state0(__start_checked: Boolean = false, label: String, __ctx_fle
 }
 
 fun __identified0(__xs: List<String>): List<__anon_id_elem_c6a818> {
-    var __seen = mapOf<String, Int>()
+    var __seen = mutableMapOf<String, Int>()
     var __out = mutableListOf<__anon_id_elem_c6a818>()
     for (__x in __xs) {
     	var __id = __x.replace("#", "##")
     	var __n = __seen.getOrDefault(__id, 0)
-    	__seen = __seen + (__id to (__n + 1))
+    	__seen[__id] = (__n + 1)
     	if ((__n > 0)) {
     		__id = ((__id + "#") + __n.toString())
     	}
@@ -3509,12 +3509,12 @@ fun __identified0(__xs: List<String>): List<__anon_id_elem_c6a818> {
 }
 
 fun __identified1(__xs: List<String>): List<__anon_id_elem_c6a818> {
-    var __seen = mapOf<String, Int>()
+    var __seen = mutableMapOf<String, Int>()
     var __out = mutableListOf<__anon_id_elem_c6a818>()
     for (__x in __xs) {
     	var __id = __x.replace("#", "##")
     	var __n = __seen.getOrDefault(__id, 0)
-    	__seen = __seen + (__id to (__n + 1))
+    	__seen[__id] = (__n + 1)
     	if ((__n > 0)) {
     		__id = ((__id + "#") + __n.toString())
     	}
@@ -4357,6 +4357,6 @@ pass sha256:58711d6de4e0ca13ffd11c02960a846e
 -- run/go/gtk4 --
 pass sha256:6eddb6765837195840d9687628e74992
 -- run/kotlin/android --
-pass sha256:e6dc4c8a32edb362b337793d560b25df
+pass sha256:1a4dbbe7f8285d7c667ce511edc1f289
 -- run/none/html --
 pass sha256:1a2280143e1e48b2f1a2efd5b830fc89

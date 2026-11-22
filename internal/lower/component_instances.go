@@ -86,6 +86,7 @@ func (st *inlineCompState) componentInstance(n *ir.NodeInst) (*ir.Component, err
 		return nil, fmt.Errorf("%s: %q instantiates itself at a type it was not rendered at, or is rendered at more than %d types; this target writes a copy of a generic component per instantiation, and a recursion reaching a deeper type at every level needs one per level -- render it at the type it was given", nodePos(n), c.Name, maxInstances)
 	}
 	inst := ir.InstantiateComponent(c, b)
+	inst.Stmts = bindLoopIdentities(st.pkg, inst.Stmts)
 	retypeThis(inst, c)
 	inst.Name = freshName(st.declNames(), c.Name+"__"+strings.Join(key, "_"))
 	st.compInsts[c] = append(st.compInsts[c], componentInstance{args, inst})

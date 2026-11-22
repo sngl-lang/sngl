@@ -140,8 +140,6 @@ const component ui.progress[platform] {}
 
 const component ui.spinner[platform] {}
 
-const component ui.table[platform] {}
-
 const component ui.tree[platform] {}
 
 const component ui.button[platform] {}

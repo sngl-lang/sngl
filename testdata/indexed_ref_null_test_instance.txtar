@@ -1874,12 +1874,12 @@ fun Badge(label: String = "", __ctx_flexShare: (Float) -> androidx.compose.ui.Mo
 }
 
 fun __identified0(__xs: List<String>): List<__anon_id_elem_c6a818> {
-    var __seen = mapOf<String, Int>()
+    var __seen = mutableMapOf<String, Int>()
     var __out = mutableListOf<__anon_id_elem_c6a818>()
     for (__x in __xs) {
     	var __id = __x.replace("#", "##")
     	var __n = __seen.getOrDefault(__id, 0)
-    	__seen = __seen + (__id to (__n + 1))
+    	__seen[__id] = (__n + 1)
     	if ((__n > 0)) {
     		__id = ((__id + "#") + __n.toString())
     	}
@@ -2396,6 +2396,6 @@ pass sha256:a71b5dadda45ad9c2e15a4c4bf8e36ff
 -- run/go/gtk4 --
 pass sha256:fb20cab209d573c87fb298800a59ba7c
 -- run/kotlin/android --
-pass sha256:01473f3a84cd3e939f19d370e6ff6a0d
+pass sha256:97981f57c711b9c5a3c0171b6c9fd22b
 -- run/none/html --
 pass sha256:c29ef4c334effa83269156ab70d65697

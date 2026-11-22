@@ -1,0 +1,69 @@
+// A data component's content may bind what its container hands it: the
+// container inserts `r.content(…)` with arguments, as it inserts any slot,
+// and each record's population names them for itself. It is then inserted
+// any number of times, once for each thing handed -- a table column's cell
+// for every row -- where content that binds nothing renders at most once.
+//
+// A generic member written in a slot of its family binds the family's
+// parameters as the slot does: a column in a table of moves is handed a move.
+
+import test "sngl:test"
+import ui "sngl:ui"
+
+struct move {
+    name  string
+    power int
+}
+
+component column[T any](title string, cell ...component(row T, at int) ui.node) column[T]
+
+component grid[T any](rows list[T], columns ...component column[T]) ui.node {
+    ui.vbox {
+        for var r = rows {
+            ui.hbox {
+                for var k, col = columns {
+                    col.cell(r, k)
+                }
+            }
+        }
+    }
+}
+
+var drawn list[string] = []
+
+component page ui.node {
+    var moves = [move{name="tackle", power=40}, move{name="ember", power=40}]
+    var extra = ["a", "b"]
+
+    grid(rows=moves) {
+        column(title="Name") {
+            component cell(m) {
+                effect(on=m.name, @mount(name) { drawn.push(name) })
+
+                ui.text(value=m.name)
+            }
+        }
+        for var title = extra {
+            column(title=title) {
+                component cell(m, k) {
+                    effect(on="{m.name}{k}", @mount(at) { drawn.push(at) })
+
+                    ui.text(value="{m.power}")
+                }
+            }
+        }
+    }
+}
+
+func testContentIsDrawnForEachThingHanded(t test.Test, c page) {
+    t.assert(drawn.length() == 6)
+    t.assert(drawn.contains("tackle") && drawn.contains("ember"))
+    t.assert(drawn.contains("tackle1") && drawn.contains("ember2"))
+    c.moves.push(move{name="surf", power=90})
+    t.assert(drawn.length() == 9)
+    t.assert(drawn.contains("surf2"))
+}
+
+ui.window {
+    page
+}

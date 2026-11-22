@@ -2859,12 +2859,12 @@ fun Tile(label: String = "", __ctx_flexShare: (Float) -> androidx.compose.ui.Mod
 }
 
 fun __identified0(__xs: List<String>): List<__anon_id_elem_c6a818> {
-    var __seen = mapOf<String, Int>()
+    var __seen = mutableMapOf<String, Int>()
     var __out = mutableListOf<__anon_id_elem_c6a818>()
     for (__x in __xs) {
     	var __id = __x.replace("#", "##")
     	var __n = __seen.getOrDefault(__id, 0)
-    	__seen = __seen + (__id to (__n + 1))
+    	__seen[__id] = (__n + 1)
     	if ((__n > 0)) {
     		__id = ((__id + "#") + __n.toString())
     	}
@@ -3616,6 +3616,6 @@ pass sha256:9880cd212987ab6cb233ae7e8d1c31e9
 -- run/go/gtk4 --
 pass sha256:10c61001e6f63962c2ad6c4521877e85
 -- run/kotlin/android --
-pass sha256:b1b3adc08cdfc6c1fa5070362a40ce5a
+pass sha256:d66739484c513565f2748a83364e4874
 -- run/none/html --
 pass sha256:1766501c1d207ee3de8a0509fedbdc83

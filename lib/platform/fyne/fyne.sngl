@@ -852,23 +852,6 @@ const component ui.menu[platform](style) {
 // Fyne's Tree reads its own through callbacks a Spec has no way to spell. It
 // renders as its container, empty.
 
-// A table is a grid of labels a column per heading, the headings first and
-// then each row's cells, so a cell lines up under its heading. Fyne's own
-// Table reads its cells through callbacks a Spec cannot spell; the grid's
-// column count is a constructor argument, set again where the columns change.
-const component ui.table[platform](style, columns, rows) {
-    Grid(columns=columns.length(), style=style) {
-        for var col = columns {
-            Label(text=col, style={fontWeight=bold})
-        }
-        for var row = rows {
-            for var cell = row.cells {
-                Label(text=cell)
-            }
-        }
-    }
-}
-
 const component ui.tree[platform](style) {
     VBox(style=style) {}
 }

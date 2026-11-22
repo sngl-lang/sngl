@@ -838,27 +838,6 @@ const component ui.splitview[platform](style, panes) {
     }
 }
 
-// The headings and rows are handed to the table on each view and update, as a
-// select's choices are: rows a request answers arrive after it is built.
-const component ui.table[platform](style, columns, rows) {
-    Widget(
-        model = Model{
-            type = "tui.Table",
-            new = "tui.NewTable(10)",
-            view = ".View($\{columns\}, $\{rows\})",
-            update = ".Update(msg, $\{columns\}, $\{rows\})",
-            resize = ".SetWidth($\{w\})",
-        },
-        focus = Focus{enabled=style.display != ui.Display.none},
-        binds = [Bind{prop="selected", get=".Cursor()"}],
-        columns = columns,
-        rows = rows.map(func(r) => r.cells),
-        look = lookOf(style),
-        fit = fitOf(style.whiteSpace, style.display),
-        grow = growOf(style.flex, style.display),
-    ) {}
-}
-
 // A tree's labels in traversal order, each node's below it. bubbles' list
 // reports its selection as the item's text, which is what `selected` holds, so
 // a label is not indented: the depth would be read back as part of it.
