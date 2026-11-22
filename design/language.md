@@ -228,6 +228,42 @@ signature; `testdata/event_params.txtar` and
 `testdata/event_params_instance.txtar` are the two routes, and
 `testdata/ui_event_params.txtar` is the library's events on every target.
 
+**An event's arguments are values, and so is a prop a handler reads.** A
+splice puts the call site's argument expression wherever the body reads the
+prop (`substituteParams`), and the call site's handler wherever the body
+raises the event (`bindEventParams`), which bound each parameter to the emit's
+argument expression. In the rendered tree that is the same read; in a handler
+it is a read when the event fires, after the handler's own writes and after
+whatever moved the state since the copy was drawn. The Cog Feed's queue row
+raised `play(index)` with `index = queue[i].index`, and Compose's `onPlay` read
+`queue[i].index` when pressed, between a refill of the queue in place and the
+recomposition it asked for: another row's index, or past the end.
+
+Two rules hold it now. A call site is not spliced where an event the body
+raises carries a prop the site binds to an expression that may read otherwise
+later (`ir.ReadsLiveLater`; `ir.ReadsAlike` is constants, loop variables,
+parameters, pure calls and lambdas): passInlinePure leaves a program's
+component an instance, and the optimizer's `inlineComponentCall` leaves it to
+the lowering. Only an emit's arguments are asked. Every read in a handler was
+asked at first, and a drawing's `@draw` is a handler, so
+`testdata/component_browser_paint.txtar` lost its `#d` to an instance; every
+read in a raising handler was asked next, and the Pokédex's `cached`, which
+writes its cache under its `key` before it raises `load`, became an instance
+under `lookup` that never kept the habitat's names on html. A two-way prop is
+the caller's own place and is not asked.
+
+And `bindEventParams` holds an argument that is not alike, counting the raising
+function's own locals as values, in a temp where the event is raised, unless
+the handler reads it only before it writes anything (`readBeforeWrites`), where
+the substituted read happens at the same moment; that keeps
+`@pick(v) { x = v }` and a forwarded `click(v)` as they were. A library wrapper
+is still spliced in strict mode whatever it reads, and passNoInlineComponents still splices a
+program's component outside a reactive position; on the Go targets and html a
+write renders again before the handler goes on, so there a prop the handler
+reads after its own write is the redrawn value either way
+(`cmd/sngl/testdata/event_args_drawn_value_runs.txt`,
+`testdata/event_args_drawn_value.txtar`).
+
 **A test fires an event as the program would.** `c.box.change(true)`,
 `c.f.input(value="x")`, `c.b.click()`: a trigger's arguments bind to the
 event's parameters as an emit's do, positionally or by name, all of them.

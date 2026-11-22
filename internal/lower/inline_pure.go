@@ -510,7 +510,7 @@ func (st *inlinePureState) inlineNodeInst(n *ir.NodeInst) ([]ir.Stmt, error) {
 	// A wrapper passImplicitState put around a node is reached by the
 	// node's handle, which it carries as Wraps.
 	reached := n.Handle != nil && st.reached[n.Handle] || n.Wraps != nil && st.reached[n.Wraps]
-	if pure && comp.PkgPath() == "" && (reached || n.Handle != nil && st.nullTested[n.ID] && !ir.NodeIDRendersWithBody(comp.Stmts) || st.tested[comp]) {
+	if pure && comp.PkgPath() == "" && (reached || ir.ReadsLiveLater(comp, n.Props) || n.Handle != nil && st.nullTested[n.ID] && !ir.NodeIDRendersWithBody(comp.Stmts) || st.tested[comp]) {
 		pure = false
 	}
 	if strictApplies && !pure {
@@ -1130,7 +1130,9 @@ func substituteEventsUnder(stmts []ir.Stmt, handlers []ir.EventHandler, enclosin
 				under.ComponentEvent = emit.Name
 			}
 			if ok && h != nil && h.Func != nil {
-				out = append(out, bindEventParams(deepCloneStmts(h.Func.Block), h.Func.Params, emit.Args, enclosing)...)
+				block := deepCloneStmts(h.Func.Block)
+				taken := declaredNames(stmts, out, block)
+				out = append(out, bindEventParams(block, h.Func.Params, emit.Args, enclosing, taken)...)
 				continue
 			}
 			// No matching handler — the caller never subscribed to this
@@ -1210,9 +1212,21 @@ func substituteEventsInPopulations(slots map[string]*ir.SlotContent, handlers []
 // the wrapper passed no arg for (the common `@input { @input() }` shape in
 // platform .sngl wrappers) keeps referring to itself, and the backend maps
 // it to its own event variable by declaration.
-func bindEventParams(stmts []ir.Stmt, params []*ir.Param, args []ir.CallArg, enclosing *ir.Func) []ir.Stmt {
+func bindEventParams(stmts []ir.Stmt, params []*ir.Param, args []ir.CallArg, enclosing *ir.Func, taken map[string]bool) []ir.Stmt {
 	if len(params) == 0 {
 		return stmts
+	}
+	// A local of the function the event is raised in is a value here: the
+	// handler spliced in its place cannot name it, so nothing it runs before
+	// reading the argument writes it.
+	locals := map[*ir.Var]bool{}
+	if enclosing != nil {
+		_ = ir.Walk(enclosing.Block, func(n ir.Node) error {
+			if lv, ok := n.(*ir.LocalVar); ok && lv.Sym != nil {
+				locals[lv.Sym] = true
+			}
+			return nil
+		})
 	}
 	bindings := map[string]ir.Expr{}
 	// A wrapper that has the value but no event carries it as the argument:
@@ -1228,8 +1242,23 @@ func bindEventParams(stmts []ir.Stmt, params []*ir.Param, args []ir.CallArg, enc
 		}
 		if i < len(args) {
 			bindings[p.Name] = args[i].Value
+			// An argument is a value, read where the event is raised: the
+			// handler is spliced there, but a read of the parameter after the
+			// handler's first write would otherwise read the expression again
+			// -- `items[0] = x` and then `got = at`, with `at` bound to
+			// `items[i].n`, read the row it had just written.
+			if _, isLit := args[i].Value.(*ir.StructLit); !isLit && !ir.ReadsAlikeBut(args[i].Value, locals) && !readBeforeWrites(stmts, p.Name) {
+				v := args[i].Value
+				t := v.ExprType()
+				if t == nil {
+					t = p.Type
+				}
+				sym := &ir.Var{Name: heldName("__"+strings.TrimPrefix(p.Name, "__"), taken), Type: t, Synthesized: true}
+				held = append(held, heldField{decl: &ir.LocalVar{Name: sym.Name, Type: t, Init: v, Sym: sym}, ref: sym})
+				bindings[p.Name] = &ir.Ident{Name: sym.Name, Type: t, Sym: sym}
+			}
 			if f, ok := soleFieldGiven(p.Type, args[i].Value); ok {
-				payloadValues[p.Name+"."+f] = args[i].Value
+				payloadValues[p.Name+"."+f] = bindings[p.Name]
 			}
 			// A payload the wrapper builds in place is read field by field,
 			// so no target has to declare the struct to take one apart. It is
@@ -1245,7 +1274,7 @@ func bindEventParams(stmts []ir.Stmt, params []*ir.Param, args []ir.CallArg, enc
 					v := f.Value
 					if !payloadFieldStable(v) {
 						t := v.ExprType()
-						sym := &ir.Var{Name: "__" + p.Name + "_" + f.Name, Type: t, Synthesized: true}
+						sym := &ir.Var{Name: heldName("__"+p.Name+"_"+f.Name, taken), Type: t, Synthesized: true}
 						held = append(held, heldField{decl: &ir.LocalVar{Name: sym.Name, Type: t, Init: v, Sym: sym}})
 						v = &ir.Ident{Name: sym.Name, Type: t, Sym: sym}
 						held[len(held)-1].ref = sym
@@ -1300,6 +1329,11 @@ func bindEventParams(stmts []ir.Stmt, params []*ir.Param, args []ir.CallArg, enc
 			return e
 		}
 		if bound, ok := bindings[id.Name]; ok {
+			if ref, ok := bound.(*ir.Ident); ok {
+				if sym, ok := ref.Sym.(*ir.Var); ok {
+					read[sym] = true
+				}
+			}
 			return deepCloneExpr(bound)
 		}
 		return e
@@ -1314,8 +1348,130 @@ func bindEventParams(stmts []ir.Stmt, params []*ir.Param, args []ir.CallArg, enc
 	return append(pre, out...)
 }
 
-// heldField is a payload field evaluated once into a temp, declared only if
-// the handler reads it.
+// readBeforeWrites reports whether the handler block stmts reads its
+// parameter name only before it writes anything: every read is in a statement
+// no earlier statement writes before, and is evaluated ahead of that
+// statement's own write -- the value of an assignment to a name, a local's
+// initializer, a call's arguments -- with no call that could write and no
+// lambda beside it. The argument substituted there is then read where the
+// event is raised, and holding it in a temp would change nothing but the code.
+func readBeforeWrites(stmts []ir.Stmt, name string) bool {
+	reads := func(root any) int {
+		n := 0
+		_ = ir.Walk(root, func(x ir.Node) error {
+			if id, ok := x.(*ir.Ident); ok && id.Name == name {
+				if _, isParam := id.Sym.(*ir.Param); isParam {
+					n++
+				}
+			}
+			return nil
+		})
+		return n
+	}
+	// calm is an expression that writes nothing and defers nothing.
+	calm := func(e ir.Expr) bool {
+		ok := true
+		_ = ir.Walk(e, func(x ir.Node) error {
+			switch c := x.(type) {
+			case *ir.Call:
+				ok = ok && c.Func != nil && c.Func.Purity == ir.PurityPure
+			case *ir.Lambda:
+				ok = false
+			}
+			if !ok {
+				return ir.SkipAll
+			}
+			return nil
+		})
+		return ok
+	}
+	for i, s := range stmts {
+		n := reads(s)
+		// What the statement evaluates before it writes, and whether it
+		// writes at all.
+		var before []ir.Expr
+		writes := true
+		switch x := s.(type) {
+		case *ir.Assign:
+			if _, ok := x.Target.(*ir.Ident); ok {
+				before = []ir.Expr{x.Value}
+			}
+		case *ir.LocalVar:
+			before = []ir.Expr{x.Init}
+			writes = !calm(x.Init)
+		case *ir.CallStmt:
+			if x.Call != nil {
+				for _, a := range x.Call.Args {
+					before = append(before, a.Value)
+				}
+				if x.Call.Receiver != nil {
+					before = append(before, x.Call.Receiver)
+				}
+			}
+		case *ir.Emit:
+			for _, a := range x.Args {
+				before = append(before, a.Value)
+			}
+		case *ir.Return:
+			before = []ir.Expr{x.Value}
+			writes = false
+		}
+		if n > 0 {
+			seen := 0
+			for _, e := range before {
+				if !calm(e) {
+					return false
+				}
+				seen += reads(e)
+			}
+			if seen != n {
+				return false
+			}
+		}
+		if writes {
+			// Nothing after this statement may read it.
+			for _, rest := range stmts[i+1:] {
+				if reads(rest) > 0 {
+					return false
+				}
+			}
+			return true
+		}
+	}
+	return true
+}
+
+// declaredNames is every name a local declares in the blocks given: what a
+// temp bindEventParams declares beside them must not be called.
+func declaredNames(blocks ...[]ir.Stmt) map[string]bool {
+	out := map[string]bool{}
+	for _, b := range blocks {
+		_ = ir.Walk(b, func(n ir.Node) error {
+			if lv, ok := n.(*ir.LocalVar); ok {
+				out[lv.Name] = true
+			}
+			return nil
+		})
+	}
+	return out
+}
+
+// heldName is base, or base with the first number that makes it a name taken
+// does not hold, which it then holds: two raises in one block each hold their
+// argument.
+func heldName(base string, taken map[string]bool) string {
+	name := base
+	for i := 1; taken[name]; i++ {
+		name = base + strconv.Itoa(i)
+	}
+	if taken != nil {
+		taken[name] = true
+	}
+	return name
+}
+
+// heldField is an argument or a payload field evaluated once into a temp,
+// declared only if the handler reads it.
 type heldField struct {
 	decl *ir.LocalVar
 	ref  *ir.Var

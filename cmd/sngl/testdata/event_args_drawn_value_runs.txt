@@ -1,0 +1,271 @@
+# An event's arguments are values, raised where the component calls the
+# event, and a prop a handler reads is the value its copy was drawn with.
+# A splice put the call site's argument expression into the handler instead,
+# read when the event fired: the Cog Feed's queue row raised `play(index)`
+# with `index = queue[i].index`, and its press read the queue as it stood
+# then. testdata/event_args_drawn_value.txtar is the code.
+#
+# app.sngl: the call site's handler writes the list and then reads what was
+# raised, on every target a test can execute on, and a row bound to a
+# constant is still spliced.
+
+sngl test --platform=none app.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=html app.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=bubbletea --language=go app.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=fyne --language=go app.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=gtk4 --language=go app.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=android --language=kotlin app.sngl
+stdout 'ok   1 tests, 0 failures'
+
+# moved.sngl: the row moves the list before it raises, as a refill between a
+# draw and a press does. Compose draws again at its next frame, so its rows
+# still hold what they were drawn with, through passInlinePure's splice and
+# the optimizer's. The Go targets and html draw again on the write, before
+# the handler goes on, so there the row's prop is the redrawn value whether
+# or not it is spliced; the interpreter is the reference.
+
+sngl test --platform=none moved.sngl
+stdout 'ok   2 tests, 0 failures'
+
+sngl test --platform=android --language=kotlin moved.sngl
+stdout 'ok   2 tests, 0 failures'
+
+-- app.sngl --
+import test "sngl:test"
+import android "sngl:platform/android"
+import ui "sngl:ui"
+
+output {
+    go {
+        bubbletea
+        fyne
+        gtk4
+    }
+    kotlin {
+        android
+    }
+    none {
+        html
+    }
+}
+
+struct entry {
+    n int
+}
+
+component row(n int, @pick(at int)) ui.node {
+    ui.button #hit(text="{n}", @click { pick(n) })
+}
+
+// Android draws the row with a host widget and no context of its own, as the
+// Cog Feed's queue row does, so nothing keeps the override from being spliced
+// into each copy.
+component row[android.platform](n, @pick) {
+    android.Button #hit(
+        onClick = func() { pick(n) },
+        modifier = android.modifier,
+        colors = android.buttonColorsOf(containerColor=android.unspecifiedColor, contentColor=android.unspecifiedColor),
+        shape = android.buttonShapeOf(ui.Style{}),
+    ) {
+        android.Text(text="{n}") {}
+    }
+}
+
+component main ui.node {
+    var items = [entry{n=10}, entry{n=20}, entry{n=30}]
+    var got = 0
+    var fixed = 0
+    ui.vbox {
+        for var i, it = items {
+            row #r(n=items[i].n, @pick(at) {
+                items[0] = entry{n=items[0].n + 1}
+                got = at
+            })
+        }
+        row #c(n=7, @pick(at) { fixed = at })
+    }
+}
+
+func testPickSeesTheValueRaised(t test.Test, c main) {
+    c.r[0].hit.click()
+    t.assert(c.got == 10)
+    c.r[0].hit.click()
+    t.assert(c.got == 11)
+    c.r[1].hit.click()
+    t.assert(c.got == 20)
+    c.c.hit.click()
+    t.assert(c.fixed == 7)
+}
+
+ui.window {
+    main
+}
+-- moved.sngl --
+import test "sngl:test"
+import android "sngl:platform/android"
+import ui "sngl:ui"
+
+output {
+    kotlin {
+        android
+    }
+}
+
+struct entry {
+    n int
+}
+
+var items = [entry{n=10}, entry{n=20}]
+
+// Each row moves the list before it raises, as a poll refilling it in place
+// does between a draw and a press. Compose draws again at its next frame, so
+// `n` is still what the row was drawn with.
+component row(n int, @pick(at int)) ui.node {
+    ui.button #hit(text="{n}", @click {
+        items[0] = entry{n=items[0].n + 1}
+        pick(n)
+    })
+}
+
+component row[android.platform](n, @pick) {
+    android.Button #hit(
+        onClick = func() {
+            items[0] = entry{n=items[0].n + 1}
+            pick(n)
+        },
+        modifier = android.modifier,
+        colors = android.buttonColorsOf(containerColor=android.unspecifiedColor, contentColor=android.unspecifiedColor),
+        shape = android.buttonShapeOf(ui.Style{}),
+    ) {
+        android.Text(text="{n}") {}
+    }
+}
+
+// A kind that folds a branch away is what has the optimizer splice a body.
+component tagged(kind string, n int, @pick(at int)) ui.node {
+    if kind == "a" {
+        ui.button #hit(text="{n}", @click {
+            items[0] = entry{n=items[0].n + 1}
+            pick(n)
+        })
+    }
+}
+
+component tagged[android.platform](kind, n, @pick) {
+    if kind == "a" {
+        android.Button #hit(
+            onClick = func() {
+                items[0] = entry{n=items[0].n + 1}
+                pick(n)
+            },
+            modifier = android.modifier,
+            colors = android.buttonColorsOf(containerColor=android.unspecifiedColor, contentColor=android.unspecifiedColor),
+            shape = android.buttonShapeOf(ui.Style{}),
+        ) {
+            android.Text(text="{n}") {}
+        }
+    }
+}
+
+component main ui.node {
+    var got = 0
+    var tag = 0
+    ui.vbox {
+        for var i, it = items {
+            row #r(n=items[i].n, @pick(at) { got = at })
+            tagged #t(kind="a", n=items[i].n, @pick(at) { tag = at })
+        }
+    }
+}
+
+func testPickSeesTheDrawnValue(t test.Test, c main) {
+    c.r[0].hit.click()
+    t.assert(c.got == 10)
+    c.r[1].hit.click()
+    t.assert(c.got == 20)
+}
+
+func testSplicedByTheOptimizerToo(t test.Test, c main) {
+    if c.t[0].hit != null {
+        c.t[0].hit.click()
+    }
+    t.assert(c.tag == 10)
+}
+
+ui.window {
+    main
+}
+-- testrun/android/kotlin/app.sngl/main/1 --
+sha256:662ed571da2d40e0b43f648ecad0c3f7
+{
+  "results": [
+    {
+      "Desc": "PickSeesTheValueRaised",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/moved.sngl/main/1 --
+sha256:44187099267dc0e39a320427fd35348d
+{
+  "results": [
+    {
+      "Desc": "PickSeesTheDrawnValue",
+      "Passed": true
+    },
+    {
+      "Desc": "SplicedByTheOptimizerToo",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/main/1 --
+sha256:5add493e1b88073954f6a5348671d20b
+{
+  "results": [
+    {
+      "Desc": "PickSeesTheValueRaised",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/main/1 --
+sha256:f44bf88bbe38df27111189b616d6f36a
+{
+  "results": [
+    {
+      "Desc": "PickSeesTheValueRaised",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/main/1 --
+sha256:4c71afa6163e66b89f7370e3de0d087a
+{
+  "results": [
+    {
+      "Desc": "PickSeesTheValueRaised",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/main/1 --
+sha256:a4b7343be9e500bd29ace8f0d9c07a8c
+{
+  "results": [
+    {
+      "Desc": "PickSeesTheValueRaised",
+      "Passed": true
+    }
+  ]
+}

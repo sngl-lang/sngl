@@ -965,6 +965,27 @@ service, showing a native widget, a slider — not media-specific.
 - [ ] Compose state for a field written through a list element
   (ISSUES.md bug 11) — the app writes `items[i].read`.
 - [ ] Empty map literal as a state initializer (ISSUES.md "Smaller").
+- [ ] **A list local is typed by its first value.** `var shown = todos`, a
+  state list, is `todos.toMutableList()` (a value copy) and infers
+  `MutableList<Todo>`, so `shown = gostore.Load(2)`, a `List`, does not
+  compile; `var shown = gostore.Load(2)` infers `List` and has no `add` for a
+  later `shown.push(x)`. `LocalVarText` declares a list local `mutableListOf`
+  only for a list literal. Wants one rule: a list local is a `MutableList`,
+  and every value written to it is copied into one.
+- [ ] **A prop a handler reads is the drawn value only where an event
+  carries it.** `ir.ReadsLiveLater` asks only an emit's arguments, so a
+  spliced `@click { log = "{n}" }` with `n = items[i].n` still reads the list
+  when pressed; a library wrapper (strict mode) and passNoInlineComponents'
+  splice outside a reactive position are not asked at all. Asking every read
+  kept the Pokédex's generic `cached` an instance, which on html never kept
+  its answers -- that instance path is worth a look of its own. On the Go
+  targets and html an instance's prop also moves under a handler that writes
+  what it is bound to, since the write renders again at once
+  (`design/language.md`, *An event's arguments are values*).
+- [X] **A struct field of a `go:` struct type defaulted to an unqualified
+  class.** `todo gostore.Todo` was `= Todo()`, which no file declares;
+  `literalStructLit` names an unmarked foreign struct as `EvalExpr` does
+  (`testdata/android_go_import_bridge.txtar`).
 
 ### Found building the mockup
 

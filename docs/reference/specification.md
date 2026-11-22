@@ -2125,6 +2125,36 @@ every parameter, or none, which forwards what the handler it is written in
 received. There is no value form of an event reference: `@name` alone is not
 an argument.
 
+The arguments of a call of an event are values, evaluated where the call is,
+when the component raises it, and the handler's parameters hold them: a
+handler that writes the state an argument was computed from and then reads
+the parameter reads what was raised. A prop is a value too, the one the
+instance was drawn with, in a handler as anywhere else in the body. In
+
+```sngl
+import ui "sngl:ui"
+
+struct entry {
+    index int
+}
+
+component row(index int, @play(at int)) ui.node {
+    ui.button(text="▶", @click { play(index) })
+}
+
+component queueView ui.node {
+    var queue = [entry{index=4}, entry{index=7}]
+    var playing = 0
+
+    for var i, _ = queue {
+        row(index=queue[i].index, @play(at) { playing = at })
+    }
+}
+```
+
+`at` is the index the row was drawn with, not `queue[i].index` read again
+when the button is pressed, after the queue may have moved.
+
 ### Slots and children
 
 A **slot** is a region of UI the caller supplies. It is an ordinary parameter
