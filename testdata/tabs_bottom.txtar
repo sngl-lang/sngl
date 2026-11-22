@@ -1092,6 +1092,7 @@ import androidx.compose.material3.TabRow
 import androidx.compose.material3.TabRowDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -1122,7 +1123,10 @@ import kotlin.math.abs
 // under an `if` -- moves the page with its state rather than handing its
 // index, and what was composed there, to another tab. The pager keeps showing
 // the page it showed; a `selected` that follows the tab to its new index
-// jumps there rather than sliding over the pages between.
+// jumps there rather than sliding over the pages between. A `selected` that
+// stays at its index while the tab arriving there is new (the program chose
+// the tab that came) jumps to that tab, rather than the pager following the
+// old one away by its key.
 @Composable
 fun SnglTabs(
     modifier: Modifier,
@@ -1150,6 +1154,21 @@ fun SnglTabs(
     // The keys as the pager last laid its pages out by, to tell a tab that
     // only moved from one chosen anew.
     val shownKeys = remember { arrayOf(keys) }
+    // The keys as composition last saw them, for the pin below.
+    val composedKeys = remember { arrayOf(keys) }
+    // A tab came in at the selected index, chosen along with its coming: the
+    // pager would follow the page it showed by its key to that page's new
+    // index, and a settle there would read as a swipe. Pinned here, before
+    // the layout the new keys bring, it stays at the index.
+    SideEffect {
+        val before = composedKeys[0]
+        if (before == keys) return@SideEffect
+        composedKeys[0] = keys
+        val shown = before.getOrNull(state.currentPage)
+        if (selected in 0 until count && state.currentPage == selected && shown != null && shown != keys[selected]) {
+            state.requestScrollToPage(selected)
+        }
+    }
     LaunchedEffect(selected, keys) {
         val before = shownKeys[0]
         shownKeys[0] = keys
@@ -1747,6 +1766,6 @@ pass sha256:bf7097140585e9f17fc46667854bc298
 -- run/go/gtk4 --
 pass sha256:102a81e40f0249bc0babe5a44483534b
 -- run/kotlin/android --
-pass sha256:322f64d1c9bb3743d169cc6b1d9695bd
+pass sha256:1779e0a9f0fdc7502d9d409566d19d48
 -- run/none/html --
 pass sha256:a3a7ed80ce37063fc136289f5b3688e7
