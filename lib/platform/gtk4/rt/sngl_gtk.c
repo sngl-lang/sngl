@@ -129,10 +129,11 @@ static gboolean sngl_close_request(GtkWindow *win, gpointer data) {
 
 static bool sngl_top_hear(const char *key, bool ctrl, bool alt, bool shift, bool meta, bool editing, void *data);
 
-/* An Escape nothing took goes back while the window can. */
+/* An Escape nothing took closes the window's search while it is open, or
+ * else goes back while the window can. */
 static bool sngl_top_back(void *data) {
     SnglToplevel *t = data;
-    return sngl_window_back(t->box);
+    return sngl_search_close(t->box) || sngl_window_back(t->box);
 }
 
 static void sngl_toplevel_create(SnglToplevel *t) {
@@ -999,18 +1000,25 @@ void sngl_toplevel_on_key(GtkWidget *box, SnglFn fn, void *ctx, GDestroyNotify r
     t->key_release = release;
 }
 
-/* An Escape the handler leaves goes back while the window can. */
+/* Control+F opens the window's search as its shortcut does, and an Escape
+ * the handler leaves closes an open search, or else goes back while the
+ * window can. */
 void sngl_toplevel_key(GtkWidget *box, const char *key, int ctrl, int alt, int shift, int meta, int editing,
         SnglFn stop, void *stop_ctx, GDestroyNotify stop_release) {
     SnglToplevel *t = sngl_top(box);
     bool stopped = sngl_hear(t, key, ctrl, alt, shift, meta, editing, stop, stop_ctx);
     if (stop_release) stop_release(stop_ctx);
-    if (stopped || !t || ctrl || alt || meta) return;
+    if (stopped || !t) return;
+    if (sngl_search_key(box, key, ctrl, alt, meta)) return;
+    if (ctrl || alt || meta) return;
     if (strcmp(key, "Escape") == 0) {
-        sngl_window_back(box);
+        if (!sngl_search_close(box)) sngl_window_back(box);
         return;
     }
-    if (!t->win) return;
+    if (!t->win) {
+        sngl_search_type(box, key, shift);
+        return;
+    }
     sngl_keys_go_on(t->win, key, shift);
 }
 

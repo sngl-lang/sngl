@@ -698,18 +698,18 @@ fun MainScreen() {
             Button(onClick = {
                 var __cse0 = weight(seed__inst0)
                 total__inst0 = (__cse0 + (__cse0 * 2))
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "one", modifier = Modifier)
             }
             Button(onClick = {
                 var __cse1 = weight(a__inst0)
                 total__inst0 = (((__cse1 * 100) + weight(b__inst0)) + __cse1)
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "two", modifier = Modifier)
             }
             Button(onClick = {
                 log__inst0 = (noisy__inst0() + noisy__inst0())
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "three", modifier = Modifier)
             }
             Text(text = (total__inst0.toString() + log__inst0.toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -795,6 +795,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:d32c90f4bdcdbe2ae101035eeb3ab7ef
 -- run/kotlin/android --
-pass sha256:727594129bbed1df0e0170923e3739fd
+pass sha256:14ea494150ae7bd2e5f93d3e0b3c473d
 -- run/none/html --
 pass sha256:bb35d65e33179dbf269d1a4164804c15

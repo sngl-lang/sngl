@@ -2078,7 +2078,7 @@ fun MainScreen() {
 }) }).toTypedArray())) {
                 Button(onClick = {
                     it.select()
-                }, modifier = Modifier.testTag("pick"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                }, modifier = Modifier.testTag("pick"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = it.label, modifier = Modifier)
                 }
             }
@@ -2309,7 +2309,7 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:cd36da861e3d7213843e78e2bd675ad8
+pass sha256:a2d7c5b6ead32b692ea7c881b1140ea8
 -- run/go/bubbletea --
 pass sha256:40a60caf5c50d01da562e8b50d6da549
 -- run/go/fyne --
@@ -2319,6 +2319,6 @@ pass sha256:4a3fa4075bc8182def52afc5a0eef610
 -- run/go/html --
 pass sha256:5510c033443eae0827f90d3aa3e3e6d0
 -- run/kotlin/android --
-pass sha256:e32897f0dfc211ad4d3b97a7688625eb
+pass sha256:e1bbfcdb1b507b5995e3d6e48fb7930d
 -- run/none/html --
 pass sha256:245a01f38feb87dea6f666b8b579b8c3

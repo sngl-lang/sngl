@@ -1939,7 +1939,7 @@ fun MainScreen() {
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Button(onClick = {
                 items.add("c")
-            }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "add", modifier = Modifier)
             }
             Text(text = ("picked " + picked), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -1949,7 +1949,7 @@ fun MainScreen() {
                         Text(text = ("item " + it.elem), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
                         Button(onClick = {
                             picked = it.elem
-                        }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                        }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                             Text(text = "pick", modifier = Modifier)
                         }
                     })
@@ -1971,7 +1971,7 @@ fun Card(__ctx_flexShare: (Float) -> androidx.compose.ui.Modifier = snglFlexShar
     Column(modifier = Modifier.snglFlexible(false)) {
         Button(onClick = {
             hits = (hits + 1)
-        }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = ("hit " + hits.toString()), modifier = Modifier)
         }
         if (slotContent != null) {
@@ -1983,12 +1983,12 @@ fun Card(__ctx_flexShare: (Float) -> androidx.compose.ui.Modifier = snglFlexShar
 }
 
 fun __identified0(__xs: List<String>): List<__anon_id_elem_c6a818> {
-    var __seen = mapOf<String, Int>()
+    var __seen = mutableMapOf<String, Int>()
     var __out = mutableListOf<__anon_id_elem_c6a818>()
     for (__x in __xs) {
     	var __id = __x.replace("#", "##")
     	var __n = __seen.getOrDefault(__id, 0)
-    	__seen = __seen + (__id to (__n + 1))
+    	__seen[__id] = (__n + 1)
     	if ((__n > 0)) {
     		__id = ((__id + "#") + __n.toString())
     	}
@@ -1998,12 +1998,12 @@ fun __identified0(__xs: List<String>): List<__anon_id_elem_c6a818> {
 }
 
 fun __identified1(__xs: List<String>): List<__anon_id_elem_c6a818> {
-    var __seen = mapOf<String, Int>()
+    var __seen = mutableMapOf<String, Int>()
     var __out = mutableListOf<__anon_id_elem_c6a818>()
     for (__x in __xs) {
     	var __id = __x.replace("#", "##")
     	var __n = __seen.getOrDefault(__id, 0)
-    	__seen = __seen + (__id to (__n + 1))
+    	__seen[__id] = (__n + 1)
     	if ((__n > 0)) {
     		__id = ((__id + "#") + __n.toString())
     	}
@@ -2487,6 +2487,6 @@ pass sha256:cf7a2bd7587c31acabf70735329a5948
 -- run/go/gtk4 --
 pass sha256:34d27d525662f9108296cf6c3ef22cf4
 -- run/kotlin/android --
-pass sha256:7aecbc9b8dd80e431b21ea39d2ff4c58
+pass sha256:1075c8c1c41a30681210d39e01d797e4
 -- run/none/html --
 pass sha256:d60196622926f5c54bcac240c8198783

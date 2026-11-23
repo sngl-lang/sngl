@@ -370,14 +370,20 @@ func (e *emitter) table(n *east.Table) {
 			columns = cells
 			continue
 		}
-		rows = append(rows, "ui.tableRow(cells=["+strings.Join(cells, ", ")+"])")
+		rows = append(rows, "["+strings.Join(cells, ", ")+"]")
 	}
-	// `ui.table`'s cells are plain strings, so a table's inline formatting
-	// flattens to its words. A table of prose wants a layout of `richText`
-	// runs, which is a document writing rows rather than an importer.
-	e.wrap("ui.table", "columns=["+strings.Join(columns, ", ")+"]", func(e *emitter) {
-		for _, r := range rows {
-			e.line(r)
+	// A cell here is its plain words, so a table's inline formatting
+	// flattens to them: each row is a list of strings, and each column a
+	// `ui.column` whose cell shows the string at its index. A table of
+	// prose wants cells of `richText` runs, which is a document writing its
+	// columns rather than an importer.
+	e.wrap("ui.table", "items=["+strings.Join(rows, ", ")+"]", func(e *emitter) {
+		for k, title := range columns {
+			e.wrap("ui.column", "title="+title, func(e *emitter) {
+				e.line("component cell(row) {")
+				e.line(fmt.Sprintf("    ui.text(value=row[%d])", k))
+				e.line("}")
+			})
 		}
 	})
 }

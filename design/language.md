@@ -228,6 +228,72 @@ signature; `testdata/event_params.txtar` and
 `testdata/event_params_instance.txtar` are the two routes, and
 `testdata/ui_event_params.txtar` is the library's events on every target.
 
+**An event's arguments are values, and so is a prop a handler reads.** A
+splice puts the call site's argument expression wherever the body reads the
+prop (`substituteParams`), and the call site's handler wherever the body
+raises the event (`bindEventParams`), which bound each parameter to the emit's
+argument expression. In the rendered tree that is the same read; in a handler
+it is a read when the event fires, after the handler's own writes and after
+whatever moved the state since the copy was drawn. The Cog Feed's queue row
+raised `play(index)` with `index = queue[i].index`, and Compose's `onPlay` read
+`queue[i].index` when pressed, between a refill of the queue in place and the
+recomposition it asked for: another row's index, or past the end.
+
+Two rules hold it now. A call site is not spliced where an event the body
+raises carries a prop the site binds to an expression that may read otherwise
+later (`ir.ReadsLiveLater`): passInlinePure leaves a program's component an
+instance, and the optimizer's `inlineComponentCall` leaves it to the lowering.
+What may not read otherwise (`ir.ReadsAlike`) is literals, constants, pure
+calls of them and lambdas, and nothing else. Each exception tried was a hole:
+a component's prop is the caller's expression once that component is spliced,
+or the caller's list (`list(rows=items)` handing its row `rows[i].n`); a loop
+variable aliases its list's element where records are references (`it.n` on
+html read the element the handler had just written); a local of the raising
+function may alias one the same way. Only an emit's arguments are asked. Every
+read in a handler was asked at first, and a drawing's `@draw` is a handler, so
+`testdata/component_browser_paint.txtar` lost its `#d` to an instance; every
+read in a raising handler was asked next, and the Pokédex's `cached`, which
+writes its cache under its `key` before it raises `load`, became an instance
+under `lookup` that never kept the habitat's names on html. A two-way prop is
+the caller's own place and is not asked.
+
+And `bindEventParams` binds every argument that is not alike to a temp
+declared where the event is raised, and the handler's parameter is that temp
+wherever the handler names it, a write included. One exception is proved
+rather than reasoned about operand order: a scalar parameter or local of the
+function raising the event that nothing in that function stores to but its
+declaration, a lambda's body included (`sealedScalars`), is the same value at
+the emit and at every read, whenever a closure runs. That the spliced handler
+cannot name it was not enough: a closure the raising function made can write
+it when the handler calls it, and a closure the handler keeps reads it after
+the raising function wrote it (`closure.sngl`). An argument reading only
+those and constants is substituted -- a write-back's `name = v` -- unless the
+handler writes its parameter. The temps are named `__held_<param>`, apart from the `__e` a
+target catches into. A temp a later splice stops reading -- a forwarded
+`error(e)` held once, and then spliced with a handler that ignores its
+parameter -- is settled the same way by `pruneHeld` at the end of
+passInlinePure and passNoInlineComponents. Substituted, the argument was
+read again at each read: after the handler's own writes, once per read for one
+that does something (`pick(bump())`), and as the place a write to the
+parameter stored to (`at = 5` wrote `items[0].n`). A temp nothing reads is
+dropped where its argument is pure, and otherwise still evaluated once: a bare
+call as a statement of its own, anything else declared and read back into
+itself, since Go refuses a local nothing reads. An earlier version substituted
+where the handler read the parameter "before it writes anything", and each
+refinement of that was a hole, since the targets order a statement's operands
+differently (Go evaluates `bump()` before the index in `slots[at] = bump()`,
+JavaScript after). A payload built in place is held field by field, or whole
+where it spreads or the handler writes it. A library wrapper is still spliced
+in strict mode whatever it reads, and passNoInlineComponents still splices a
+program's component outside a reactive position; on the Go targets and html a
+write renders again before the handler goes on, so there a prop the handler
+reads after its own write is the redrawn value either way
+A `ui.list` row and a `ui.table` cell are slot content like any other: a
+row raising its component's event with `e.n` or `items[i].n` holds it where
+it is raised (`rows.sngl`)
+(`cmd/sngl/testdata/event_args_drawn_value_runs.txt`,
+`testdata/event_args_drawn_value.txtar`).
+
 **A test fires an event as the program would.** `c.box.change(true)`,
 `c.f.input(value="x")`, `c.b.click()`: a trigger's arguments bind to the
 event's parameters as an emit's do, positionally or by name, all of them.

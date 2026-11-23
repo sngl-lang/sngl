@@ -299,7 +299,7 @@ fun MainScreen() {
         }
         Column(modifier = flexed(styleModifier(Style(margin = Measurement(px = 12.0), borderRadius = Measurement(px = 6.0)), true), null, snglFlexShare).snglFlexible(false).safeDrawingPadding()) {
             Text(text = "literal", modifier = styleModifier(Style(margin = Measurement(px = 4.0), flex = 1.0, borderRadius = Measurement(px = 2.0)), true).then({ w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }(1.0f)), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Button(onClick = {}, modifier = flexed((if ((held == Style())) Modifier else styleModifier(held, false)), held.flex, { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), colors = ButtonDefaults.buttonColors(containerColor = (if ((held.background == null)) androidx.compose.ui.graphics.Color.Unspecified else androidx.compose.ui.graphics.Color(red = held.background!!.r.toInt(), green = held.background!!.g.toInt(), blue = held.background!!.b.toInt(), alpha = held.background!!.a.toInt())), contentColor = (if ((held.color == null)) androidx.compose.ui.graphics.Color.Unspecified else androidx.compose.ui.graphics.Color(red = held.color!!.r.toInt(), green = held.color!!.g.toInt(), blue = held.color!!.b.toInt(), alpha = held.color!!.a.toInt()))), shape = (if ((held.borderRadius == null)) CircleShape else RoundedCornerShape(Dp((held.borderRadius!!.px + (16.0 * (held.borderRadius!!.em + held.borderRadius!!.rem))).toFloat())))) {
+            Button(onClick = {}, modifier = flexed((if ((held == Style())) Modifier else styleModifier(held, false)), held.flex, { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = (if ((held.background == null)) androidx.compose.ui.graphics.Color.Unspecified else androidx.compose.ui.graphics.Color(red = held.background!!.r.toInt(), green = held.background!!.g.toInt(), blue = held.background!!.b.toInt(), alpha = held.background!!.a.toInt())), contentColor = (if ((held.color == null)) androidx.compose.ui.graphics.Color.Unspecified else androidx.compose.ui.graphics.Color(red = held.color!!.r.toInt(), green = held.color!!.g.toInt(), blue = held.color!!.b.toInt(), alpha = held.color!!.a.toInt()))), shape = (if ((held.borderRadius == null)) CircleShape else RoundedCornerShape(Dp((held.borderRadius!!.px + (16.0 * (held.borderRadius!!.em + held.borderRadius!!.rem))).toFloat())))) {
                 Text(text = "held", modifier = Modifier)
             }
             Text(text = "prop", modifier = flexed(styleModifier(Style(margin = Measurement(px = 3.0), borderRadius = Measurement(px = 5.0)), true), null, { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -321,7 +321,7 @@ fun Tally(label: String = "", __ctx_flexShare: (Float) -> androidx.compose.ui.Mo
 
     Button(onClick = {
         n = (n + 1)
-    }, modifier = styleModifier(Style(flex = 1.0), false).then(__ctx_flexShare(1.0f)), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+    }, modifier = styleModifier(Style(flex = 1.0), false).then(__ctx_flexShare(1.0f)), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
         Text(text = ((label + " ") + n.toString()), modifier = Modifier)
     }
 }
@@ -529,4 +529,4 @@ private class FlexedNode : Modifier.Node() {
     }
 }
 -- run/kotlin/android --
-pass sha256:2307cbecc42dd80adc401db0bf191668
+pass sha256:b81a7413e74938a31411acf5400addc1

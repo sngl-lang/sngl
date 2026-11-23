@@ -1,0 +1,109 @@
+# android's ui.list is a LazyColumn: of 300 rows only those near the screen
+# are mounted, and a row scrolled away is unmounted -- its effect's @unmount
+# runs -- so a row's instance lives only while the list mounts it. Scrolled
+# to its end, the list reports @reachEnd, once.
+#
+# Every other target mounts every row, which the contract allows: no program
+# may depend on a row off screen existing, and this one says how many were
+# mounted, so it is android's alone.
+
+sngl test --platform=android --language=kotlin app.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+# A list in a scroll is handed no bound on its height, which a lazy list
+# cannot be measured with: the composition threw, and the test waited out its
+# minute. It is as tall as its rows there, a screen at most.
+sngl test --platform=android --language=kotlin inscroll.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+-- app.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+var mounted = 0
+var left = 0
+var ends = 0
+
+func upTo(n int) list[int] {
+    var out list[int] = []
+    var k = 0
+    for k < n {
+        out.push(k)
+        k += 1
+    }
+    return out
+}
+
+component page ui.node {
+    var numbers = upTo(300)
+
+    ui.list #l(items=numbers, style={flex=1.0}, @reachEnd { ends += 1 }) {
+        component row(n, i) {
+            effect(@mount { mounted += 1 }, @unmount { left += 1 })
+
+            ui.text #t(value="row {n}", style={height=40px})
+        }
+    }
+}
+
+func testOnlyRowsNearTheScreenAreMounted(t test.Test, c page) {
+    t.assert(mounted > 0)
+    t.assert(mounted < 100)
+    t.assert(left == 0)
+    t.assert(ends == 0)
+    c.l.reachEnd()
+    t.assert(left > 0)
+    t.assert(mounted - left < 100)
+    t.assert(ends == 1)
+}
+
+ui.window {
+    page
+}
+-- inscroll.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+component page ui.node {
+    var names = ["a", "b", "c"]
+
+    ui.scroll(style={flex=1.0}) {
+        ui.vbox {
+            ui.text(value="above")
+            ui.list #l(items=names) {
+                component row(name, i) {
+                    ui.text #t(value="{i} {name}")
+                }
+            }
+        }
+    }
+}
+
+func testAListInAScrollShowsItsRows(t test.Test, c page) {
+    t.assert(c.l.t.length() == 3)
+    t.assert(c.l.t[2].value == "2 c")
+}
+
+ui.window {
+    page
+}
+-- testrun/android/kotlin/app.sngl/page/1 --
+sha256:19047fbd5e8c82cc847cea7e588f22b0
+{
+  "results": [
+    {
+      "Desc": "OnlyRowsNearTheScreenAreMounted",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/inscroll.sngl/page/1 --
+sha256:d9637147285a65a6f51d3e8fd68b9e9c
+{
+  "results": [
+    {
+      "Desc": "AListInAScrollShowsItsRows",
+      "Passed": true
+    }
+  ]
+}

@@ -185,6 +185,13 @@ func collectCanvases(stmts []ir.Stmt, out *[]Canvas) {
 				continue
 			}
 			collectCanvases(v.Children, out)
+			// A slot's population is the node's too: a window's favicon
+			// drawing sits in android's Screen's `icon`.
+			for _, name := range ir.SlotNames(v.Slots) {
+				if sc := v.Slots[name]; sc != nil {
+					collectCanvases(sc.Body, out)
+				}
+			}
 		case *ir.LocalVar:
 			// The tree was flattened; the canvas node rode across on the
 			// createNode statement. Its shapes were never flattened, so this

@@ -17,8 +17,11 @@ import . "sngl:internal/marks"
 // keyboard's key, heard in front of the activity's window callback before
 // any view; a test's through the window's `#id` is heard as the test gives
 // it, and one the handler leaves is pressed on as the keyboard would press
-// it, so a focused field types it.
-const component ui.window[platform](title, visible, canGoBack, @error, @closed, @back, @key, content, favicon, menu) {
+// it, so a focused field types it. Its search field is in its app bar, and a
+// test's search presses the bar's search action, types into the field and
+// presses the keyboard's search action. Its search state is named only under
+// `if searchable`, so a window that is not keeps no cell for it.
+const component ui.window[platform](title, visible, canGoBack, searchable, searching, query, searchHint, @error, @closed, @back, @key, @search, content, favicon, menu) {
     Screen(visible=visible, title=title, canGoBack=canGoBack, onUp=func() { back() }, onKey=func(e ui.KeyPress, stop func()) { key(e, stop) }, onBack=func() {
         visible = false
         closed()
@@ -31,6 +34,11 @@ const component ui.window[platform](title, visible, canGoBack, @error, @closed, 
                 SnglImage(modifier=modifier.width(dpOf(24.0)).height(dpOf(24.0))) {
                     favicon
                 }
+            }
+        }
+        component search {
+            if searchable {
+                SnglSearch(searching=searching, query=query, hint=searchHint, onSearching=func(open bool) { searching = open }, onQuery=func(text string) { query = text }, onSearch=func(text string) { search(text) })
             }
         }
         component actions {
@@ -105,6 +113,34 @@ const component ui.scroll[platform](style, direction, @reachEnd, content) {
     }
 }
 
+// A LazyColumn, which composes a row as it nears the viewport and disposes it
+// as it leaves: a row's state, effects and timers are the composition's, so
+// they go with it. The loop is the lazy list's items, keyed as it keys its
+// copies, and the header, the footer and what stands in for no rows an item
+// each. The style's padding is the content's, inside what scrolls. An item is
+// a column, so a child's flex is a share of it, as in a vbox.
+const component ui.list[platform](style, items, @reachEnd, header, footer, empty, row) {
+    SnglList(
+        modifier = modifierOf(withoutPadding(style), flexShare),
+        gap = style.gap == null ? dpOf(0.0) : length(style.gap),
+        paddingLeft = inset(side(style.padding, style.paddingX, style.paddingLeft), 0.0),
+        paddingTop = inset(side(style.padding, style.paddingY, style.paddingTop), 0.0),
+        paddingRight = inset(side(style.padding, style.paddingX, style.paddingRight), 0.0),
+        paddingBottom = inset(side(style.padding, style.paddingY, style.paddingBottom), 0.0),
+        onReachEnd = func() { reachEnd() },
+    ) {
+        flexShare(func(w float32) => modifier.weight(w).fillMaxWidth().snglFlexed()) {
+            header
+            for var i, item = items {
+                row(item, i)
+            } else {
+                empty
+            }
+            footer
+        }
+    }
+}
+
 // --- Core Text & Media ---
 
 const component ui.text[platform](value, style) {
@@ -123,15 +159,31 @@ const component ui.text[platform](value, style) {
 // window instead.
 const func focusOf(m Modifier, focusable bool) => focusable ? m : m.snglUnfocusable()
 
-const component ui.button[platform](text, focusable, style, @click) {
+const component ui.button[platform](text, disabled, focusable, style, @click) {
     Button(
         onClick = func() { click() },
         modifier = focusOf(surfaceModifierOf(style, flexShare), focusable),
+        enabled = !disabled,
         colors = buttonColorsOf(containerColor=colorOf(style.background), contentColor=colorOf(style.color)),
         shape = buttonShapeOf(style),
     ) {
         Text(text=text) {}
     }
+}
+
+// A Material icon button paints its own surface, as a Button does, so the
+// style's background and color go to it rather than to the modifier.
+const component ui.iconButton[platform](icon, label, variant, disabled, focusable, style, @click) {
+    SnglIconButton(
+        icon = string(icon),
+        label = label,
+        filled = variant == ui.IconButtonVariant.filled,
+        enabled = !disabled,
+        containerColor = colorOf(style.background),
+        contentColor = colorOf(style.color),
+        modifier = focusOf(surfaceModifierOf(style, flexShare), focusable),
+        onClick = func() { click() },
+    ) {}
 }
 
 // An image is a box holding the source it shows, or the placeholder where it
@@ -182,28 +234,67 @@ const component shapes.image[platform](width, height, shapes) {
     }
 }
 
-// The placeholder is Compose's floating `label`. A field given none must get
-// no `label` argument rather than an empty one, so the conditional is the
-// slot's whole body: a literal placeholder folds the slot away and a slot that
-// renders nothing is not passed. A placeholder only known at run time cannot
-// be answered that way and keeps the argument, so an empty one shows as the
-// notched, uncaptioned field the fold exists to avoid.
-const component ui.input[platform](placeholder, readonly, value, style, @input, @change) {
+// A field of one line, as ui.input is everywhere: Enter on a hardware
+// keyboard is its IME action rather than a line break, and the action --
+// Search for a search, Go for an address, Done otherwise -- commits the text
+// and submits it, @change and then @submit, in the order gtk4's activate
+// reports them. `type` is the keyboard asked for, and a password is shown
+// masked. Text longer than `maxLength` is cut to it as it arrives, a paste
+// included, as html's maxlength cuts it.
+//
+// The placeholder is Compose's `placeholder`, shown in the empty field alone,
+// not its floating `label`, which stays above the field as a caption once the
+// user has typed: an example address is no name for what was typed over it. A
+// field given none must get no `placeholder` argument rather than an empty
+// one, so the conditional is the slot's whole body: a literal placeholder
+// folds the slot away and a slot that renders nothing is not passed.
+const component ui.input[platform](placeholder, readonly, value, disabled, type, maxLength, focusable, style, @input, @change, @focus, @blur, @submit) {
     OutlinedTextField(
         value = value,
         readOnly = readonly,
-        modifier = modifierOf(style, flexShare),
+        enabled = !disabled,
+        singleLine = true,
+        modifier = focusOf(modifierOf(style, flexShare), focusable).snglFocusReport(onFocus=func() { focus() }, onBlur=func() { blur() }),
         onValueChange = func(v) {
-            value = v
-            input(v)
-            change(v)
+            var t = maxLength > 0 && v.length() > maxLength ? v.substring(0, maxLength) : v
+            value = t
+            input(t)
+            change(t)
         },
+        keyboardOptions = keyboardOptionsOf(keyboardType=keyboardOf(type), imeAction=imeActionOf(type)),
+        keyboardActions = submitActionsOf(imeActionOf(type), func() {
+            change(value)
+            submit()
+        }),
+        visualTransformation = type == ui.InputType.password ? passwordMask() : showsText,
     ) {
-        component label {
+        component placeholder {
             if placeholder != "" {
                 Text(text=placeholder) {}
             }
         }
+    }
+}
+
+// The keyboard a field holding `t` asks for.
+const func keyboardOf(t ui.InputType) KeyboardType {
+    return match t {
+        url => keyboardUri
+        email => keyboardEmail
+        number => keyboardNumber
+        tel => keyboardPhone
+        password => keyboardPassword
+        text, search => keyboardText
+    }
+}
+
+// The action a field holding `t` puts on the keyboard's action key: what
+// pressing it does, which is to submit.
+const func imeActionOf(t ui.InputType) ImeAction {
+    return match t {
+        search => imeSearch
+        url => imeGo
+        text, password, email, number, tel => imeDone
     }
 }
 
@@ -285,6 +376,21 @@ const component ui.toggle[platform](label, checked, focusable, style, @change) {
             Text(text=label) {}
         }
     }
+}
+
+// A test sets the slider's progress, which Material reports as a drag that
+// ended there: SnglSlider commits it.
+const component ui.slider[platform](value, min, max, step, label, disabled, focusable, style, @change) {
+    SnglSlider(
+        value = value,
+        min = min,
+        max = max,
+        step = step,
+        label = label,
+        enabled = disabled == false,
+        modifier = focusOf(modifierOf(style, flexShare), focusable),
+        onCommit = func(v) { change(v) },
+    ) {}
 }
 
 // Compose's DropdownMenu leaves whether it is open to its caller, so that is
@@ -436,17 +542,24 @@ const component ui.divider[platform](style) {
 // A clickable card is Material's clickable Card, the overload taking
 // `onClick`, which gives it the ripple and the focus stop a pressable surface
 // has; any other card is the plain one, which a press passes through.
+// A Card paints its own surface, so its padding is the content's, inside the
+// surface as CSS's is: on the Card's modifier it would inset the surface. The
+// gap is the content's too.
 const component ui.card[platform](style, clickable, @click, content) {
     if clickable {
-        Card(onClick=func() { click() }, modifier=modifierOf(style, flexShare)) {
-            flexShare(func(w float32) => modifier.fillMaxSize()) {
-                content
+        Card(onClick=func() { click() }, modifier=modifierOf(withoutPadding(style), flexShare)) {
+            Column(modifier=styleModifier(paddingOnly(style), true), verticalArrangement=columnArrangement(style)) {
+                flexShare(func(w float32) => modifier.fillMaxSize()) {
+                    content
+                }
             }
         }
     } else {
-        Card(modifier=modifierOf(style, flexShare)) {
-            flexShare(func(w float32) => modifier.fillMaxSize()) {
-                content
+        Card(modifier=modifierOf(withoutPadding(style), flexShare)) {
+            Column(modifier=styleModifier(paddingOnly(style), true), verticalArrangement=columnArrangement(style)) {
+                flexShare(func(w float32) => modifier.fillMaxSize()) {
+                    content
+                }
             }
         }
     }
@@ -463,41 +576,37 @@ const component ui.link[platform](text, style) {
 
 // Material's TabRow of a Tab per tab over a pager of their panels, which a
 // swipe moves between as a press of a tab does.
-const component ui.tabs[platform](selected, style, @change, items) {
-    Column(
+const component ui.tabs[platform](selected, placement, style, @change, items) {
+    SnglTabs(
         modifier = modifierOf(style, flexShare),
-        verticalArrangement = columnArrangement(style),
-        horizontalAlignment = columnAlignment(style.alignItems),
+        selected = selected,
+        disabled = items.map(func(t ui.tab) => t.disabled),
+        ids = items.map(func(t ui.tab) => t.__id),
+        bottom = placement == ui.TabsPlacement.bottom,
+        onSelect = func(chosen int) {
+            selected = chosen
+            change(chosen)
+        },
     ) {
-        TabRow(selectedTabIndex=selected) {
-            for var k, t = items {
-                Tab(selected=(k == selected), enabled=!t.disabled, onClick=func() {
-                    selected = k
-                    change(k)
-                }) {
-                    component text {
-                        Text(text=t.label) {}
+        component tab(k, showing) {
+            for var i, t = items {
+                if i == k {
+                    Tab(selected=showing, enabled=!t.disabled, onClick=func() {
+                        selected = k
+                        change(k)
+                    }) {
+                        component text {
+                            Text(text=t.label) {}
+                        }
                     }
                 }
             }
         }
-        flexShare(func(w float32) => modifier.weight(w).fillMaxWidth().snglFlexed()) {
-            SnglPager(
-                modifier = modifier.fillMaxWidth().fillMaxHeight(),
-                selected = selected,
-                disabled = items.map(func(t ui.tab) => t.disabled),
-                onSelect = func(chosen int) {
-                    selected = chosen
-                    change(chosen)
-                },
-            ) {
-                component page(p) {
-                    Column(modifier=modifier.fillMaxWidth().snglFlexible(false)) {
-                        for var k, t = items {
-                            if k == p {
-                                t.content
-                            }
-                        }
+        component page(p) {
+            Column(modifier=modifier.fillMaxWidth().snglFlexible(false)) {
+                for var k, t = items {
+                    if k == p {
+                        t.content
                     }
                 }
             }
@@ -560,36 +669,6 @@ const component ui.splitview[platform](style, panes) {
     ) {
         flexShare(func(w float32) => modifier.weight(w).fillMaxWidth()) {
             panes
-        }
-    }
-}
-
-// A table is a column of rows, the headings first and then each row's cells,
-// every cell an equal share of its row so that it lines up under its heading.
-// The share is `weight` rather than a Style's `flex`, which would stretch
-// each row down the whole column too.
-const component ui.table[platform](style, columns, rows) {
-    Column(
-        modifier = modifierOf(style, flexShare),
-        verticalArrangement = columnArrangement(style),
-        horizontalAlignment = columnAlignment(style.alignItems),
-    ) {
-        Row {
-            for var col = columns {
-                Box(then=[modifier.weight(float32(1.0))]) {
-                    Text(text=col, style=mergeTextStyle(localTextStyle, textStyle({fontWeight=bold}))) {}
-                }
-            }
-        }
-        HorizontalDivider() {}
-        for var row = rows {
-            Row {
-                for var cell = row.cells {
-                    Box(then=[modifier.weight(float32(1.0))]) {
-                        Text(text=cell) {}
-                    }
-                }
-            }
         }
     }
 }

@@ -987,7 +987,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
             Button(onClick = {
                 state.n__inst0 = (state.n__inst0 + 1)
                 (listOf(state.n__inst0, 2)).let { __v -> state.xs__inst0.clear(); state.xs__inst0.addAll(__v) }
-            }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "more", modifier = Modifier)
             }
         }
@@ -1276,6 +1276,6 @@ pass sha256:b0fe26bd84bb3588e8ef84f70d367fd0
 -- run/go/gtk4 --
 pass sha256:bba890c4b8abf74ff4bb639a6b9f604b
 -- run/kotlin/android --
-pass sha256:119e77444e7956fbc942d045aab60aaa
+pass sha256:183d29c92e7f6a1d38493efc2d31d736
 -- run/none/html --
 pass sha256:55d1933076d47662881cc80921feb69e

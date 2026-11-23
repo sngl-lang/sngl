@@ -62,6 +62,7 @@ const (
 	ktStroke        = ktUI + "graphics.drawscope.Stroke"
 	ktDrawScope     = ktUI + "graphics.drawscope.DrawScope"
 	ktDrawScale     = ktUI + "graphics.drawscope.scale"
+	ktDrawTranslate = ktUI + "graphics.drawscope.translate"
 	ktNativeCanvas  = ktUI + "graphics.nativeCanvas"
 	ktAsImageBitmap = ktUI + "graphics.asImageBitmap"
 	ktToArgb        = ktUI + "graphics.toArgb"

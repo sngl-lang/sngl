@@ -308,7 +308,7 @@ fun MainScreen() {
             }
             Button(onClick = {
                 it = Item(n = (it.n + 1))
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "bump", modifier = Modifier)
             }
         }
@@ -501,4 +501,4 @@ private class FlexedNode : Modifier.Node() {
     }
 }
 -- run/kotlin/android --
-pass sha256:8ce6a62881902aa224bc7b230e517b61
+pass sha256:125baf3dd1c13a756a09dfa6fbc1ab1c

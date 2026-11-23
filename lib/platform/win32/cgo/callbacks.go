@@ -2,7 +2,7 @@
 
 //go:build windows
 
-// The C sources, as a change to them builds this package again: 65b14598f64ae71d1ed35a39
+// The C sources, as a change to them builds this package again: 5205a6f20a20969cca05a051
 
 package cgo
 
@@ -14,6 +14,7 @@ package cgo
 #include <stdint.h>
 
 extern void snglCallback_bool__void(int, void *);
+extern void snglCallback_double__void(double, void *);
 extern void snglCallback_sngl_win32_gfx_p__void(sngl_win32_gfx *, void *);
 extern void snglCallback_void__void(void *);
 extern void snglRelease(void *);
@@ -65,6 +66,17 @@ func snglCallback_bool__void(a0 C.int, ctx unsafe.Pointer) {
 
 // snglCallback_bool__voidPtr is snglCallback_bool__void as the function pointer C calls.
 func snglCallback_bool__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_bool__void) }
+
+//export snglCallback_double__void
+func snglCallback_double__void(a0 C.double, ctx unsafe.Pointer) {
+	fn, ok := snglClosure(ctx).(func(float64))
+	if ok {
+		fn(float64(a0))
+	}
+}
+
+// snglCallback_double__voidPtr is snglCallback_double__void as the function pointer C calls.
+func snglCallback_double__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_double__void) }
 
 //export snglCallback_sngl_win32_gfx_p__void
 func snglCallback_sngl_win32_gfx_p__void(a0 *C.sngl_win32_gfx, ctx unsafe.Pointer) {

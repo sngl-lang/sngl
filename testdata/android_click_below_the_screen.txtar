@@ -91,7 +91,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
             key(i.toString()) {
                 Button(onClick = {
                     state.log = i.toString()
-                }, modifier = Modifier.testTag("b").then(__copy0.toString().let { __key -> Modifier.semantics { this[SnglCopy] = __key } }), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                }, modifier = Modifier.testTag("b").then(__copy0.toString().let { __key -> Modifier.semantics { this[SnglCopy] = __key } }), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = i.toString(), modifier = Modifier)
                 }
             }
@@ -279,4 +279,4 @@ class MainScreenTest {
 
 }
 -- run/kotlin/android --
-pass sha256:a27d10fcfbbe58cf91d71f6c71049131
+pass sha256:d15ad2b41958a7e591a3341a0b6baeb5

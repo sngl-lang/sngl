@@ -3261,7 +3261,7 @@ fun MainScreen() {
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Button(onClick = {
                 hits__inst0 = (hits__inst0 + 1)
-            }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = ("top " + hits__inst0.toString()), modifier = Modifier)
             }
             for (r in __identified0(rows)) {
@@ -3273,7 +3273,7 @@ fun MainScreen() {
                 Avatar(initials = "if", size = SnglSizePreset.MEDIUM, variant = SnglAvatarVariant.CIRCLE, alt = "", style = Style(), __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() })
                 Button(onClick = {
                     shown = false
-                }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = "hide", modifier = Modifier)
                 }
             }
@@ -3288,18 +3288,18 @@ fun Avatar(initials: String = "", size: SnglSizePreset = SnglSizePreset.MEDIUM, 
 
     Button(onClick = {
         hits = (hits + 1)
-    }, modifier = Modifier.then(if (__testTag.isEmpty()) Modifier else Modifier.testTag(__testTag)).then(surfaceModifierOf(__merge_Style(Style(), style), __ctx_flexShare)), colors = ButtonDefaults.buttonColors(containerColor = colorOf(__merge_Style(Style(), style).background), contentColor = colorOf(__merge_Style(Style(), style).color)), shape = buttonShapeOf(__merge_Style(Style(), style))) {
+    }, modifier = Modifier.then(if (__testTag.isEmpty()) Modifier else Modifier.testTag(__testTag)).then(surfaceModifierOf(__merge_Style(Style(), style), __ctx_flexShare)), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = colorOf(__merge_Style(Style(), style).background), contentColor = colorOf(__merge_Style(Style(), style).color)), shape = buttonShapeOf(__merge_Style(Style(), style))) {
         Text(text = ((initials + " ") + hits.toString()), modifier = Modifier)
     }
 }
 
 fun __identified0(__xs: List<String>): List<__anon_id_elem_c6a818> {
-    var __seen = mapOf<String, Int>()
+    var __seen = mutableMapOf<String, Int>()
     var __out = mutableListOf<__anon_id_elem_c6a818>()
     for (__x in __xs) {
     	var __id = __x.replace("#", "##")
     	var __n = __seen.getOrDefault(__id, 0)
-    	__seen = __seen + (__id to (__n + 1))
+    	__seen[__id] = (__n + 1)
     	if ((__n > 0)) {
     		__id = ((__id + "#") + __n.toString())
     	}
@@ -3903,6 +3903,6 @@ pass sha256:78bfcf12c5ebea579ac8d19af84c5c86
 -- run/go/gtk4 --
 pass sha256:e498d1ee8bdc5577b5d36a80fb816143
 -- run/kotlin/android --
-pass sha256:bcf3d5f8b558bfb48b7a6626faa0b3bf
+pass sha256:32761e5ca81af6ca60e9d91043b02f53
 -- run/none/html --
 pass sha256:f5afb018e144d11af6f81dcb43b8ad6f

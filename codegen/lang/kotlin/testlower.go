@@ -341,6 +341,16 @@ func lowerEventTrigger(call *ir.CallStmt, surf TestSurface, compRecvs map[string
 		stop := lowerTestExpr(c.Args[1].Value, surf, compRecvs)
 		return fmt.Sprintf("run { val __press = %s; val __stop: () -> Unit = %s; var __stopped = false; composeTestRule.runOnUiThread { __stopped = snglPressKey(%s, __press, __press.key, __press.ctrl, __press.alt, __press.shift, __press.meta) }; composeTestRule.waitForIdle(); if (__stopped) __stop() }", press, stop, testActivity), true
 	}
+	// A window's search is a person's: the app bar's search action pressed
+	// where the field is not open yet, the text put in the field, and the
+	// keyboard's search action, each tagged with the window's id by
+	// SnglAppBar.
+	if event == "search" && tt.Key() == nil && len(c.Args) == 1 && windowHandle(c.Receiver) {
+		text := lowerTestExpr(c.Args[0].Value, surf, compRecvs)
+		field := fmt.Sprintf("composeTestRule.onNode(androidx.compose.ui.test.hasTestTag(%q))", id+"__query")
+		return fmt.Sprintf("run { if (composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag(%q)).fetchSemanticsNodes().isEmpty()) { composeTestRule.onNode(androidx.compose.ui.test.hasTestTag(%q))%s; composeTestRule.waitForIdle() }; %s.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetText) { it(androidx.compose.ui.text.AnnotatedString(%s)) }; composeTestRule.waitForIdle(); %s.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnImeAction); composeTestRule.waitForIdle() }",
+			id+"__query", id+"__search", clickAction, field, text, field), true
+	}
 	tag := copyMatcher(id, tt.Key())
 	if carriesState(c.Args) {
 		// The tag sits on the override's root, the Row around the control and
@@ -348,6 +358,14 @@ func lowerEventTrigger(call *ir.CallStmt, surf TestSurface, compRecvs map[string
 		// the control whatever the test passed: this is the input path, as
 		// bubbletea's key press is.
 		return fmt.Sprintf("composeTestRule.onNode(androidx.compose.ui.test.isToggleable() and (%s or androidx.compose.ui.test.hasAnyAncestor(%s)))%s; composeTestRule.waitForIdle()", tag, tag, clickAction), true
+	}
+	if carriesProgress(c.Args) {
+		// A slider's commit is its SetProgress action, which Material's
+		// Slider answers as a drag ending at the value: it reports the value
+		// and then that the change is finished. The tag sits on the
+		// override's root, which is the slider itself or holds it.
+		v := lowerTestExpr(c.Args[0].Value, surf, compRecvs)
+		return fmt.Sprintf("composeTestRule.onNode(androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsActions.SetProgress) and (%s or androidx.compose.ui.test.hasAnyAncestor(%s))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetProgress) { it((%s).toFloat()) }; composeTestRule.waitForIdle()", tag, tag, v), true
 	}
 	finder := "composeTestRule.onNode(" + tag + ")"
 	// The argument is the test's own expression, read as an assertion reads
@@ -467,6 +485,16 @@ const swipeImports = "import androidx.compose.ui.test.onFirst\n" +
 	"import androidx.compose.ui.test.performTouchInput\n" +
 	"import androidx.compose.ui.test.swipeLeft\n" +
 	"import androidx.compose.ui.test.swipeRight\n"
+
+// carriesProgress reports whether a trigger hands a control a number it
+// takes as its position -- a slider's `@change(value float)`.
+func carriesProgress(args []ir.CallArg) bool {
+	if len(args) != 1 || args[0].Value == nil {
+		return false
+	}
+	t := args[0].Value.ExprType()
+	return t != nil && t.Kind == ir.TypeFloat
+}
 
 // carriesState reports whether a trigger hands a control its on/off state --
 // a checkbox's or a toggle's `@change(checked bool)`.

@@ -99,7 +99,7 @@ fun MainScreen() {
                 	val e = __err.event
                 	caught__inst0 = e.message
                 }
-            }, modifier = Modifier.testTag("b").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("b").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "b", modifier = Modifier)
             }
             Text(text = (caught__inst0 + got__inst0.toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -171,6 +171,6 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/kotlin/android --
-pass sha256:de61748e6f8b9eac59d30199ccf5a483
+pass sha256:4ca54da47c3f70f727697a3d878b21a8
 -- run/none/html --
 pass sha256:9031796f708ce39e87f44039515ea5c7

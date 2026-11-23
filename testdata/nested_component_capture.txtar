@@ -946,7 +946,7 @@ fun MainScreen() {
                         count__inst0 = (count__inst0 + 1)
                         runs__inst0__inst0 = (runs__inst0__inst0 + 1)
                         bump__inst0()
-                    }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                    }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                         Text(text = "+", modifier = Modifier)
                     }
                 }
@@ -956,7 +956,7 @@ fun MainScreen() {
                         count__inst0 = (count__inst0 + 10)
                         runs__inst1__inst0 = (runs__inst1__inst0 + 1)
                         bump__inst0()
-                    }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                    }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                         Text(text = "+", modifier = Modifier)
                     }
                 }
@@ -968,7 +968,7 @@ fun MainScreen() {
                         count__inst1 = (count__inst1 + 1)
                         runs__inst0__inst1 = (runs__inst0__inst1 + 1)
                         bump__inst1()
-                    }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                    }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                         Text(text = "+", modifier = Modifier)
                     }
                 }
@@ -978,7 +978,7 @@ fun MainScreen() {
                         count__inst1 = (count__inst1 + 10)
                         runs__inst1__inst1 = (runs__inst1__inst1 + 1)
                         bump__inst1()
-                    }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                    }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                         Text(text = "+", modifier = Modifier)
                     }
                 }
@@ -987,7 +987,7 @@ fun MainScreen() {
                 Button(onClick = {
                     hit__inst0()
                     taps__inst0__inst0 = (taps__inst0__inst0 + 1)
-                }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = "tap", modifier = Modifier)
                 }
                 Text(text = hits__inst0.toString(), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -996,7 +996,7 @@ fun MainScreen() {
                 Button(onClick = {
                     hit__inst1()
                     taps__inst0__inst1 = (taps__inst0__inst1 + 1)
-                }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = "tap", modifier = Modifier)
                 }
                 Text(text = hits__inst1.toString(), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -1282,6 +1282,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:417363288ceedd905095c92bd51cd5cc
 -- run/kotlin/android --
-pass sha256:94891f9e8a5d707d35bbbd008b3e6b5b
+pass sha256:246837b6b280356f379ef15c3a06624c
 -- run/none/html --
 pass sha256:a3d7e109cb2ac242bfdf2f57dc97aae1

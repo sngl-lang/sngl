@@ -963,6 +963,7 @@ func newHTMLGen(pkg *ir.Package, lang codegen.LangTranslator, opts htmlConfig, s
 var elementHelpers = []struct{ name, js string }{
 	{"_snglFire", "function _snglFire(el, type) { el.dispatchEvent(new Event(type, { bubbles: true })); }"},
 	{"_snglSetValue", "function _snglSetValue(el, v) { el.value = v; }"},
+	{"_snglHoldValue", "function _snglHoldValue(el) { if (Object.hasOwn(el, \"value\")) return; const own = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, \"value\"); Object.defineProperty(el, \"value\", { configurable: true, get() { return own.get.call(el); }, set(v) {} }); const done = () => { removeEventListener(\"pointerup\", done, true); removeEventListener(\"pointercancel\", done, true); delete el.value; }; addEventListener(\"pointerup\", done, true); addEventListener(\"pointercancel\", done, true); }"},
 	{"_snglSetChecked", "function _snglSetChecked(el, v) { el.checked = v; }"},
 	{"_snglInputAt", "function _snglInputAt(el, at) { return el.querySelectorAll(\"input\")[at]; }"},
 }
@@ -2581,6 +2582,9 @@ func (g *htmlGen) emitScript(b *strings.Builder) {
 	}
 	if g.pkg != nil && rendersKeys(g.pkg) {
 		b.WriteString(keysHelper + "\n")
+	}
+	if g.pkg != nil && rendersTag(g.pkg, searchTag) {
+		b.WriteString(searchHelper + "\n")
 	}
 	if g.ctx.Helpers[cssTextHelper] {
 		b.WriteString(cssTextHelperJS + "\n")

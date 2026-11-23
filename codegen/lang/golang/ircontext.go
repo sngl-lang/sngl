@@ -2771,13 +2771,29 @@ func loopReadNames(n *ir.For) map[string]bool {
 	read := map[string]bool{}
 	for _, block := range [][]ir.Stmt{n.Body, n.Else} {
 		_ = ir.Walk(block, func(nd ir.Node) error {
-			if id, ok := nd.(*ir.Ident); ok {
+			if id, ok := nd.(*ir.Ident); ok && !shadows(id, n) {
 				read[id.Name] = true
 			}
 			return nil
 		})
 	}
 	return read
+}
+
+// shadows reports whether id names another variable by one of n's names: an
+// inner loop's or a lambda's parameter, which a read of n's variable is not.
+// An ident with no symbol may be either, so it counts as a read.
+func shadows(id *ir.Ident, n *ir.For) bool {
+	if id.Sym == nil {
+		return false
+	}
+	if id.Name == n.Key && n.KeySym != nil {
+		return id.Sym != ir.Symbol(n.KeySym)
+	}
+	if id.Name == n.Value && n.ValueSym != nil {
+		return id.Sym != ir.Symbol(n.ValueSym)
+	}
+	return false
 }
 
 // WithUnreadVarsDropped is n with a loop variable its body never names left

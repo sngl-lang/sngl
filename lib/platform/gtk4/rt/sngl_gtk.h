@@ -154,6 +154,52 @@ void sngl_menu_moved(GtkWidget *box, GtkWidget *child);
 void sngl_menu_apply(GtkWidget *box);
 void sngl_bar_apply(GtkWidget *box);
 void sngl_bar_forget(GtkWidget *box);
+/* sngl_bar_header is the header bar of the window box is shown in, or NULL
+ * where it has none. */
+GtkWidget *sngl_bar_header(GtkWidget *box);
+
+/* A window's search field (search.c): a hidden widget among its content,
+ * which has the window show a search bar, a toggle opening it and Control+F.
+ * Each handler takes nothing and reads what it is told while it runs:
+ * sngl_search_heard_open is whether the bar is open, sngl_search_heard_text
+ * what its entry holds. sngl_search_is is whether w is a search, and
+ * sngl_search_has whether box holds one; sngl_search_apply shows what box's
+ * search says, and sngl_search_forget drops the toggle of a window
+ * destroyed. For a test's key: sngl_search_key is Control+F, sngl_search_type
+ * a key typed with no window to hold focus, and sngl_search_close an Escape
+ * nothing took, each whether the search took it. */
+GtkWidget *sngl_search_new(void);
+void sngl_search_set_hint(GtkWidget *w, const char *hint);
+void sngl_search_set_searching(GtkWidget *w, int v);
+void sngl_search_set_query(GtkWidget *w, const char *q);
+void sngl_search_on_searching(GtkWidget *w, SnglFn fn, void *ctx, GDestroyNotify release);
+void sngl_search_on_query(GtkWidget *w, SnglFn fn, void *ctx, GDestroyNotify release);
+void sngl_search_on_search(GtkWidget *w, SnglFn fn, void *ctx, GDestroyNotify release);
+int sngl_search_heard_open(void);
+const char *sngl_search_heard_text(void);
+bool sngl_search_is(GtkWidget *w);
+bool sngl_search_has(GtkWidget *box);
+void sngl_search_apply(GtkWidget *box);
+void sngl_search_forget(GtkWidget *box);
+bool sngl_search_key(GtkWidget *box, const char *key, bool ctrl, bool alt, bool meta);
+bool sngl_search_type(GtkWidget *box, const char *key, bool shift);
+bool sngl_search_close(GtkWidget *box);
+
+/* A slider is a horizontal GtkScale whose value is the program's
+ * (slider.c). Its on_commit runs as the user lets go of a value, which
+ * sngl_slider_value then reads; sngl_slider_commit puts v under the thumb
+ * and reports it, as a test does. */
+GtkWidget *sngl_slider_new(void);
+void sngl_slider_set_value(GtkWidget *w, double v);
+void sngl_slider_set_min(GtkWidget *w, double v);
+void sngl_slider_set_max(GtkWidget *w, double v);
+void sngl_slider_set_step(GtkWidget *w, double v);
+void sngl_slider_set_label(GtkWidget *w, const char *label);
+void sngl_slider_set_disabled(GtkWidget *w, int disabled);
+void sngl_slider_set_focusable(GtkWidget *w, int focusable);
+void sngl_slider_on_commit(GtkWidget *w, SnglFn fn, void *ctx, GDestroyNotify release);
+double sngl_slider_value(GtkWidget *w);
+void sngl_slider_commit(GtkWidget *w, double v);
 
 /* An image is a box holding the source it shows (image.c), a GtkPicture
  * showing a picture or what a drawing paints, which reports to the image
@@ -258,6 +304,9 @@ typedef bool (*SnglKeyBack)(void *data);
 const char *sngl_key_name(guint keyval, GdkModifierType state, char buf[8]);
 void sngl_keys_watch(GtkWidget *win, SnglKeyHear hear, SnglKeyBack back, void *data);
 void sngl_keys_go_on(GtkWindow *win, const char *key, bool shift);
+/* sngl_text_key is key on the GtkText or GtkTextView w, as a test presses
+ * it: what it types inserted at the cursor, Enter activating an entry. */
+void sngl_text_key(GtkWidget *w, const char *key, bool shift);
 
 /* sngl_flip is a test flipping w, a check button or a switch, to v, as a
  * user's flip does: the state written, which fires what reports it. State w

@@ -26,10 +26,12 @@ component Stepper(:count int = 0, @count(count int)) node {
 component main node {
     var steps int = 0
     button(text="+", @click {
-        steps = steps + 1
+        var __held_count int = steps + 1
+        steps = __held_count
     })
     button(text="-", @click {
-        steps = steps - 1
+        var __held_count int = steps - 1
+        steps = __held_count
     })
     text(value=steps.format(base=10, width=0, pad=" "))
     text(value="steps=" + steps.format(base=10, width=0, pad=" "))

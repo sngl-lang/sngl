@@ -1,0 +1,14 @@
+// A slider chooses a number, so its value is a float, and a string is no
+// position along its track.
+
+import . "sngl:ui"
+
+component main node {
+    var name = "half"
+
+    slider(value=name) // ERROR(check) "cannot use string as float"
+}
+
+window {
+    main
+}

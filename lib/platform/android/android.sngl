@@ -491,11 +491,13 @@ const alignJustify TextAlign
 // `onKey` is handed each hardware keyboard key pressed while it is drawn,
 // before anything focused hears it (keys.kt's SnglWindowKeys), and a key it
 // stops reaches nothing else: no field types it, no focused button presses on
-// its Enter, and its Tab moves no focus. An Escape it leaves that
-// nothing took is the system's back while `canGoBack` holds, and ends there
-// while it does not. The system back key is `onBack`'s, never `onKey`'s, and
-// the on-screen keyboard types into a field through its input connection,
-// pressing no key `onKey` could hear.
+// its Enter, and its Tab moves no focus. An Escape it leaves that nothing
+// took is the system's back while `canGoBack` holds or the search field is
+// open, and ends there while neither does. The system back key is
+// `onBack`'s, never `onKey`'s, and the on-screen keyboard types into a field
+// through its input connection, pressing no key `onKey` could hear.
+//
+// A screen given a `SnglSearch` in its `search` slot searches: see there.
 #[intrinsic("android:Screen")]
 component Screen(
     visible   bool = true,
@@ -507,7 +509,27 @@ component Screen(
     children  ...component ui.node,
     icon      option[component ui.node],
     actions   component ui.node,
+    search    component ui.node,
 ) root
+
+// A searchable window's search field, in its Screen's `search` slot, which
+// the Screen reads rather than draws: its app bar shows a search action
+// before the others, which runs `onSearching(true)`. While `searching`
+// holds, the bar holds a focused field in place of the title and the
+// actions, showing `query` -- `hint` while it is empty -- and an up arrow
+// running `onSearching(false)`; the system back runs it too, ahead of `onUp`
+// and of the close. Each edit runs `onQuery`, and the keyboard's search
+// action -- a hardware Enter's too -- runs `onSearch` with what the field
+// holds.
+#[intrinsic("android:SnglSearch")]
+component SnglSearch(
+    searching   bool,
+    query       string,
+    hint        string,
+    onSearching func(open bool),
+    onQuery     func(text string),
+    onSearch    func(text string),
+) ui.node
 
 // One top-level entry of a window's menu, among its app bar's actions: a text
 // button that runs `onClick` and opens a DropdownMenu of its `entries`, where
@@ -612,6 +634,7 @@ component LinearProgressIndicator(
 component Button(
     onClick  func(),
     modifier Modifier,
+    enabled  bool = true,
     colors   ButtonColors,
     shape    Shape,
     children ...component,
@@ -678,24 +701,98 @@ component RadioButton(
     onClick  func(),
 ) ui.node
 
-// `label` is the floating caption, and it is a slot rather than a prop
-// because Compose takes content there, not text. An override that leaves it
-// empty gets no `label` argument at all, which is not the same widget as one
-// labeled with nothing.
+// `label` is the floating caption, which stays above the text once there is
+// some, and `placeholder` the hint shown in the empty field alone. Each is a
+// slot rather than a prop because Compose takes content there, not text. An
+// override that leaves one empty gets no argument for it at all, which is not
+// the same widget as one labeled with nothing. A field the options and
+// actions are not handed takes Compose's: a text keyboard whose action key
+// does nothing a program hears.
 #[gen.renders(identity)]
 #[kt.native("OutlinedTextField", "androidx.compose.material3.OutlinedTextField")]
 component OutlinedTextField(
-    value         string,
-    minLines      int,
-    readOnly      bool,
-    enabled       bool,
-    singleLine    bool,
-    modifier      Modifier,
+    value                string,
+    minLines             int,
+    readOnly             bool,
+    enabled              bool,
+    singleLine           bool,
+    modifier             Modifier,
     // Compose passes the new text.
-    onValueChange func(value string),
-    label         option[component ui.node],
-    trailingIcon  option[component ui.node],
+    onValueChange        func(value string),
+    keyboardOptions      option[KeyboardOptions],
+    keyboardActions      option[KeyboardActions],
+    visualTransformation VisualTransformation = showsText,
+    label                option[component ui.node],
+    placeholder          option[component ui.node],
+    trailingIcon         option[component ui.node],
 ) ui.node
+
+// What keyboard a field asks the input method for, and the action its action
+// key -- and a hardware keyboard's Enter, in a single-line field -- takes.
+#[kt.native("androidx.compose.foundation.text.KeyboardOptions")]
+struct KeyboardOptions {}
+
+#[kt.native("KeyboardOptions", "androidx.compose.foundation.text.KeyboardOptions", named)]
+const func keyboardOptionsOf(keyboardType KeyboardType, imeAction ImeAction) KeyboardOptions
+
+#[kt.native("androidx.compose.ui.text.input.KeyboardType")]
+struct KeyboardType {}
+
+#[kt.native("KeyboardType.Text", "androidx.compose.ui.text.input.KeyboardType")]
+const keyboardText KeyboardType
+
+#[kt.native("KeyboardType.Uri", "androidx.compose.ui.text.input.KeyboardType")]
+const keyboardUri KeyboardType
+
+#[kt.native("KeyboardType.Email", "androidx.compose.ui.text.input.KeyboardType")]
+const keyboardEmail KeyboardType
+
+#[kt.native("KeyboardType.Number", "androidx.compose.ui.text.input.KeyboardType")]
+const keyboardNumber KeyboardType
+
+#[kt.native("KeyboardType.Phone", "androidx.compose.ui.text.input.KeyboardType")]
+const keyboardPhone KeyboardType
+
+#[kt.native("KeyboardType.Password", "androidx.compose.ui.text.input.KeyboardType")]
+const keyboardPassword KeyboardType
+
+#[kt.native("androidx.compose.ui.text.input.ImeAction")]
+struct ImeAction {}
+
+#[kt.native("ImeAction.Done", "androidx.compose.ui.text.input.ImeAction")]
+const imeDone ImeAction
+
+#[kt.native("ImeAction.Go", "androidx.compose.ui.text.input.ImeAction")]
+const imeGo ImeAction
+
+#[kt.native("ImeAction.Search", "androidx.compose.ui.text.input.ImeAction")]
+const imeSearch ImeAction
+
+#[kt.native("androidx.compose.foundation.text.KeyboardActions")]
+struct KeyboardActions {}
+
+// What a field does on its IME action: onSubmit, then the action's default
+// (Done hides the keyboard). Kotlin the platform ships
+// (codegen/platform/android/submit.kt), since Compose says it in a lambda
+// with a receiver.
+#[kt.native("snglSubmitActions", "")]
+const func submitActionsOf(imeAction ImeAction, onSubmit func()) KeyboardActions
+
+#[kt.native("androidx.compose.ui.text.input.VisualTransformation")]
+struct VisualTransformation {}
+
+// The text as it is, Compose's default, which a field showing it passes no
+// argument for.
+#[kt.native("VisualTransformation.None", "androidx.compose.ui.text.input.VisualTransformation")]
+const showsText VisualTransformation
+
+#[kt.native("PasswordVisualTransformation", "androidx.compose.ui.text.input.PasswordVisualTransformation")]
+const func passwordMask() VisualTransformation
+
+// Tells a control's focus arriving and leaving, and not the unfocused state
+// Compose tells it attaching in (codegen/platform/android/focusreport.kt).
+#[kt.native("snglFocusReport", "", method)]
+const func Modifier.snglFocusReport(onFocus func(), onBlur func()) Modifier
 
 // A field a date is typed into, with a button opening Material's date picker.
 // It is Kotlin the platform ships with the app (codegen/platform/android/
@@ -712,6 +809,42 @@ component SnglDateField(
     onValueChange func(value option[time.date]),
 ) ui.node
 
+// A slider: Material's Slider, holding the position the user is choosing
+// apart from `value`, which is the program's and one-way. Kotlin the platform
+// ships with the app (codegen/platform/android/slider.kt). `onCommit` is the
+// value chosen, as the drag ends or a key or an accessibility action sets
+// one.
+#[gen.renders(identity)]
+#[intrinsic("android:SnglSlider")]
+component SnglSlider(
+    value    float,
+    min      float,
+    max      float,
+    step     float,
+    label    string,
+    enabled  bool,
+    modifier Modifier,
+    onCommit func(value float),
+) ui.node
+
+// An icon button: Material's IconButton, or its FilledIconButton where
+// `filled`, showing the sngl:ui Icon `icon` names with `label` its content
+// description. Kotlin the platform ships with the app
+// (codegen/platform/android/iconbutton.kt), which carries the icons' paths.
+// A color left unspecified is the variant's own.
+#[gen.renders(identity)]
+#[intrinsic("android:SnglIconButton")]
+component SnglIconButton(
+    icon           string,
+    label          string,
+    filled         bool,
+    enabled        bool,
+    containerColor ComposeColor,
+    contentColor   ComposeColor,
+    modifier       Modifier,
+    onClick        func(),
+) ui.node
+
 // SnglScroll is a scroll: a column scrolled along `direction`, a
 // ui.ScrollDirection's name, reporting its end coming into view. Kotlin the
 // platform ships with the app (codegen/platform/android/scroll.kt), since how
@@ -726,6 +859,27 @@ component SnglScroll(
     direction  string,
     onReachEnd func(),
     children   ...component,
+) ui.node
+
+// SnglList is a list: a LazyColumn, whose children are the lazy list's
+// items -- a loop among them an item per copy, keyed as the loop keys its
+// copies, and anything else one item -- each composed only while it is near
+// the viewport and disposed as it leaves. Kotlin the platform ships with the
+// app (codegen/platform/android/list.kt), since which rows are composed is
+// state of the lazy list's, and the emitter writes its children
+// (renderLazy). `gap` is between the items, and the paddings are around the
+// content, inside what scrolls. `onReachEnd` is called as SnglScroll's is.
+#[gen.renders(identity)]
+#[intrinsic("android:SnglList")]
+component SnglList(
+    modifier      Modifier,
+    gap           Dp,
+    paddingLeft   Dp,
+    paddingTop    Dp,
+    paddingRight  Dp,
+    paddingBottom Dp,
+    onReachEnd    func(),
+    children      ...component,
 ) ui.node
 
 // SnglDrawer is a drawer over the screen while `open`: Material's modal bottom
@@ -759,19 +913,26 @@ component SnglGrid(
     children          ...component,
 ) ui.node
 
-// SnglPager is a tabs' panels: a page per tab, swiped between, every one kept
-// composed. Kotlin the platform ships with the app (codegen/platform/android/
-// pager.kt), since which page shows and how far a swipe has gone are state its
-// effects read. `disabled` says, per page, whether its tab is disabled, and
-// how many pages there are; `selected` moves it, and `onSelect` is handed the
-// page a swipe settled on.
+// SnglTabs is a tabs: its strip, `tab` drawn per tab with its index and
+// whether its page is the one showing, and its panels, a page per tab, swiped
+// between, every one kept composed. Kotlin the platform ships with
+// the app (codegen/platform/android/tabs.kt), since the strip's indicator
+// follows how far a swipe has gone, which is state of the pager's. `disabled`
+// says, per tab, whether it is disabled; `selected` moves it, and `onSelect`
+// is handed the page a swipe settled on. `ids` are the tabs' record numbers
+// (where each was written), which key the pages as every target keys the
+// strip's copies, so a page keeps its state as tabs before it come and go.
+// `bottom` puts the strip below the panels.
 #[gen.renders(identity)]
-#[intrinsic("android:SnglPager")]
-component SnglPager(
+#[intrinsic("android:SnglTabs")]
+component SnglTabs(
     modifier Modifier,
     selected int,
     disabled list[bool],
+    ids      list[int],
+    bottom   bool,
     onSelect func(int),
+    tab      component(index int, showing bool) ui.node,
     page     component(index int) ui.node,
 ) ui.node
 

@@ -1120,7 +1120,7 @@ fun Counter(label: String = "", __ctx_flexShare: (Float) -> androidx.compose.ui.
     Button(onClick = {
         hits = (hits + 1)
         hits = (hits % 10)
-    }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+    }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
         Text(text = ((label + " ") + hits.toString()), modifier = Modifier)
     }
 }
@@ -1417,6 +1417,6 @@ pass sha256:5f0fe18340af8254c414443cdb35148e
 -- run/go/gtk4 --
 pass sha256:e6101473064de5c799588e71bfacd776
 -- run/kotlin/android --
-pass sha256:c5577cbe3a20365409f57491b79aa031
+pass sha256:c6f4e69f9bed97feb6902cbe67bac97b
 -- run/none/html --
 pass sha256:64a406b28cd02603d44a81f3e2e1ac8f

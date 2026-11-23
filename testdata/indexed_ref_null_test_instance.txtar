@@ -1846,12 +1846,12 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         Button(onClick = {
             state.skip = "a"
-        }, modifier = Modifier.testTag("move"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("move"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "m", modifier = Modifier)
         }
         Button(onClick = {
             state.open = false
-        }, modifier = Modifier.testTag("shut"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("shut"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "c", modifier = Modifier)
         }
         if (state.open) {
@@ -1874,18 +1874,18 @@ fun Badge(label: String = "", __ctx_flexShare: (Float) -> androidx.compose.ui.Mo
 
     Button(onClick = {
         hits = (hits + 1)
-    }, modifier = Modifier.testTag("hit"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+    }, modifier = Modifier.testTag("hit"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
         Text(text = ((("hit " + label) + " ") + hits.toString()), modifier = Modifier)
     }
 }
 
 fun __identified0(__xs: List<String>): List<__anon_id_elem_c6a818> {
-    var __seen = mapOf<String, Int>()
+    var __seen = mutableMapOf<String, Int>()
     var __out = mutableListOf<__anon_id_elem_c6a818>()
     for (__x in __xs) {
     	var __id = __x.replace("#", "##")
     	var __n = __seen.getOrDefault(__id, 0)
-    	__seen = __seen + (__id to (__n + 1))
+    	__seen[__id] = (__n + 1)
     	if ((__n > 0)) {
     		__id = ((__id + "#") + __n.toString())
     	}
@@ -2408,6 +2408,6 @@ pass sha256:2131e105cdd0eda7f5d55f9838302754
 -- run/go/gtk4 --
 pass sha256:b2a113172929b202b266067dc364ab8a
 -- run/kotlin/android --
-pass sha256:c6cf2878e78daa4de283044544562332
+pass sha256:97981f57c711b9c5a3c0171b6c9fd22b
 -- run/none/html --
 pass sha256:b9cdfe5e334da16b9627ad13371c7398

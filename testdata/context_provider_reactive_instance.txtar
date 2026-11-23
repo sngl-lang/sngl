@@ -1161,7 +1161,7 @@ fun MainScreen() {
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Button(onClick = {
                 txt = "c"
-            }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "flip", modifier = Modifier)
             }
             for (x in __identified0(xs)) {
@@ -1179,12 +1179,12 @@ fun Show(n: Int = 0, __ctx_label: String = "a", __ctx_flexShare: (Float) -> andr
 }
 
 fun __identified0(__xs: List<Int>): List<__anon_id_elem_cdfd47> {
-    var __seen = mapOf<String, Int>()
+    var __seen = mutableMapOf<String, Int>()
     var __out = mutableListOf<__anon_id_elem_cdfd47>()
     for (__x in __xs) {
     	var __id = __x.toString().replace("#", "##")
     	var __n = __seen.getOrDefault(__id, 0)
-    	__seen = __seen + (__id to (__n + 1))
+    	__seen[__id] = (__n + 1)
     	if ((__n > 0)) {
     		__id = ((__id + "#") + __n.toString())
     	}
@@ -1515,6 +1515,6 @@ pass sha256:b436c7a771fbda012e414da4895ed4db
 -- run/go/gtk4 --
 pass sha256:4ae1388bd4a4cf11fdf696b591433cff
 -- run/kotlin/android --
-pass sha256:d3969eb1a0ffa76a21fa3a22a1fe1450
+pass sha256:98d13fa882c2dcaf2965a0b4ebcf9738
 -- run/none/html --
 pass sha256:21d9b0fb114b058c00bcc862734b9931

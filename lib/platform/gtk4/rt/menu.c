@@ -182,6 +182,12 @@ void sngl_bar_forget(GtkWidget *box) {
     if (b->bar) b->back_button = NULL;
     b->bar = b->menu_button = NULL;
     b->decided = false;
+    sngl_search_forget(box);
+}
+
+GtkWidget *sngl_bar_header(GtkWidget *box) {
+    SnglBar *b = g_object_get_data(G_OBJECT(box), "sngl-bar");
+    return b ? b->bar : NULL;
 }
 
 /* The back button goes in the bar, or over the content of a window made
@@ -194,7 +200,7 @@ void sngl_bar_apply(GtkWidget *box) {
     bool can_back = sngl_back_in(box) != NULL;
     if (!b->decided) {
         b->decided = true;
-        if (entries > 0 || can_back) {
+        if (entries > 0 || can_back || sngl_search_has(box)) {
             b->bar = gtk_header_bar_new();
             gtk_window_set_titlebar(win, b->bar);
             b->menu_button = gtk_menu_button_new();
@@ -214,6 +220,7 @@ void sngl_bar_apply(GtkWidget *box) {
     }
     if (b->back_button) gtk_widget_set_visible(b->back_button, can_back);
     if (b->menu_button) gtk_widget_set_visible(b->menu_button, entries > 0);
+    sngl_search_apply(box);
 }
 
 static void sngl_menu_activate(GSimpleAction *a, GVariant *param, gpointer w) {
@@ -277,6 +284,11 @@ void sngl_menu_apply(GtkWidget *box) {
 void sngl_menu_moved(GtkWidget *box, GtkWidget *child) {
     if (sngl_back_of(child)) {
         if (g_object_get_data(G_OBJECT(box), "sngl-toplevel")) sngl_bar_apply(box);
+    } else if (sngl_search_is(child)) {
+        if (g_object_get_data(G_OBJECT(box), "sngl-toplevel")) {
+            sngl_bar_apply(box);
+            sngl_search_apply(box);
+        }
     } else if (sngl_entry_of(child)) {
         if (g_object_get_data(G_OBJECT(box), "sngl-toplevel")) {
             sngl_menu_apply(box);

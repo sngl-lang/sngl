@@ -310,7 +310,8 @@ fun MainScreen() {
         	}
         }
         if (((at >= 0) && (listOf(Choice__record__string(label = "x", value = "x"))[at].value != one))) {
-        	one = listOf(Choice__record__string(label = "x", value = "x"))[at].value
+        	var __held_value = listOf(Choice__record__string(label = "x", value = "x"))[at].value
+        	one = __held_value
         }
     }
 
@@ -359,7 +360,7 @@ fun MainScreen() {
             }
             Button(onClick = {
                 shown = !shown
-            }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "t", modifier = Modifier)
             }
         }
@@ -426,8 +427,10 @@ fun __select_state0(__start_value: String = "", placeholder: String, options: Li
         	}
         }
         if (((at >= 0) && (options[at].value != value))) {
-        	value = options[at].value
-        	onChange?.invoke(options[at].value)
+        	var __held_value = options[at].value
+        	value = __held_value
+        	var __held_change0 = options[at].value
+        	onChange?.invoke(__held_change0)
         }
     }
 
@@ -460,12 +463,12 @@ fun __select_state0(__start_value: String = "", placeholder: String, options: Li
 }
 
 fun __identified0(__xs: List<String>): List<__anon_id_elem_c6a818> {
-    var __seen = mapOf<String, Int>()
+    var __seen = mutableMapOf<String, Int>()
     var __out = mutableListOf<__anon_id_elem_c6a818>()
     for (__x in __xs) {
     	var __id = __x.replace("#", "##")
     	var __n = __seen.getOrDefault(__id, 0)
-    	__seen = __seen + (__id to (__n + 1))
+    	__seen[__id] = (__n + 1)
     	if ((__n > 0)) {
     		__id = ((__id + "#") + __n.toString())
     	}
@@ -727,4 +730,4 @@ import androidx.compose.ui.focus.focusProperties
 // lambda with a receiver, which SNGL has no way to write.
 fun Modifier.snglUnfocusable(): Modifier = focusProperties { canFocus = false }
 -- run/kotlin/android --
-pass sha256:9cab7cada00b54cf4c1284d218e21ee2
+pass sha256:90627e804713749dc61caaba983584f5

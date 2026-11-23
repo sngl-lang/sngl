@@ -890,7 +890,7 @@ There is no `slot` keyword and no magic `children` name: a slot is an ordinary p
 
 ### Stdlib components
 
-`sngl:ui` provides layout (`vbox`, `hbox`, `stack`, `scroll`, `spacer`, `divider`, `splitview`, `card`), input (`button`, `input`, `textarea`, `checkbox`, `radio`, `toggle`, `select`, `datepicker`), display (`text`, `image`, `badge`, `chip`, `avatar`, `progress`, `spinner`, `table`, `tree`), navigation (`link`, `tabs`, `menu`, `menubar`, `toolbar`), and overlay (`modal`, `drawer`, `tooltip`, `popover`) components. Drawing lives in `sngl:ui/draw` and rich text in `sngl:ui/markup`. `sngl doc sngl:ui` lists every component with its props and events.
+`sngl:ui` provides layout (`vbox`, `hbox`, `stack`, `scroll`, `spacer`, `divider`, `splitview`, `card`), input (`button`, `iconButton`, `input`, `textarea`, `checkbox`, `radio`, `toggle`, `slider`, `select`, `datepicker`), display (`text`, `image`, `badge`, `chip`, `avatar`, `progress`, `spinner`, `table`, `tree`), navigation (`link`, `tabs`, `menu`, `menubar`, `toolbar`), and overlay (`modal`, `drawer`, `tooltip`, `popover`) components. Drawing lives in `sngl:ui/draw` and rich text in `sngl:ui/markup`. `sngl doc sngl:ui` lists every component with its props and events.
 
 ## Visual Nodes
 

@@ -2679,7 +2679,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
             Text(text = grade((firstDown(state.flips__inst0) * 60)), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
                 state.d__inst0 = (when (state.d__inst0) { Dir.UP -> Dir.RIGHT; Dir.RIGHT -> Dir.DOWN; Dir.DOWN -> Dir.LEFT; Dir.LEFT -> Dir.UP })
-            }, modifier = Modifier.testTag("turn").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("turn").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "Turn", modifier = Modifier)
             }
             when (state.d__inst1) {
@@ -2689,7 +2689,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
                 Dir.DOWN, Dir.LEFT -> {
                     Button(onClick = {
                         state.taps__inst0 += 1
-                    }, modifier = Modifier.testTag("back").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                    }, modifier = Modifier.testTag("back").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                         Text(text = "Back", modifier = Modifier)
                     }
                 }
@@ -2703,7 +2703,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
                         Dir.UP -> {
                             Button(onClick = {
                                 state.taps__inst0 += 1
-                            }, modifier = Modifier.testTag("pick").then(__copy0.toString().let { __key -> Modifier.semantics { this[SnglCopy] = __key } }).safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                            }, modifier = Modifier.testTag("pick").then(__copy0.toString().let { __key -> Modifier.semantics { this[SnglCopy] = __key } }).safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                                 Text(text = "Up", modifier = Modifier)
                             }
                         }
@@ -2716,7 +2716,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
             Text(text = (when (state.d__inst1) { Dir.UP -> "facing up"; else -> "turned" }), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
                 state.d__inst1 = (when (state.d__inst1) { Dir.UP -> Dir.RIGHT; Dir.RIGHT -> Dir.DOWN; Dir.DOWN -> Dir.LEFT; Dir.LEFT -> Dir.UP })
-            }, modifier = Modifier.testTag("spin").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("spin").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "Spin", modifier = Modifier)
             }
         }
@@ -2769,12 +2769,12 @@ fun count(n: Int?): String {
 }
 
 fun __identified0(__xs: List<Dir>): List<__anon_id_elem_9cfdc8> {
-    var __seen = mapOf<String, Int>()
+    var __seen = mutableMapOf<String, Int>()
     var __out = mutableListOf<__anon_id_elem_9cfdc8>()
     for (__x in __xs) {
     	var __id = __x.toString().replace("#", "##")
     	var __n = __seen.getOrDefault(__id, 0)
-    	__seen = __seen + (__id to (__n + 1))
+    	__seen[__id] = (__n + 1)
     	if ((__n > 0)) {
     		__id = ((__id + "#") + __n.toString())
     	}
@@ -3223,6 +3223,6 @@ pass sha256:c9778bfe48f6e81bfb823b6c163062e1
 -- run/go/gtk4 --
 pass sha256:6969c2bcd0da8a1e9bec909843083ae4
 -- run/kotlin/android --
-pass sha256:d5b31b4643f7ddf9915886a824cd55fb
+pass sha256:a6bbd56b4d5a8d50c377fbb0951a4ac1
 -- run/none/html --
 pass sha256:a3db614392569d656c16e391061950e0

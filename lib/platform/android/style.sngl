@@ -223,6 +223,32 @@ const func modifierOf(s ui.Style, share func(float32) Modifier) Modifier {
     return flexed(s == blank ? modifier : styleModifier(s, true), s.flex, share)
 }
 
+// A style's padding alone, and the style without it: a widget that paints its
+// own surface pads its content, not itself.
+const func paddingOnly(s ui.Style) ui.Style {
+    return ui.Style{
+        padding = s.padding,
+        paddingX = s.paddingX,
+        paddingY = s.paddingY,
+        paddingTop = s.paddingTop,
+        paddingRight = s.paddingRight,
+        paddingBottom = s.paddingBottom,
+        paddingLeft = s.paddingLeft,
+    }
+}
+
+const func withoutPadding(s ui.Style) ui.Style {
+    var out = s
+    out.padding = null
+    out.paddingX = null
+    out.paddingY = null
+    out.paddingTop = null
+    out.paddingRight = null
+    out.paddingBottom = null
+    out.paddingLeft = null
+    return out
+}
+
 // modifierOf for a widget that paints its own surface.
 const func surfaceModifierOf(s ui.Style, share func(float32) Modifier) Modifier {
     return flexed(s == blank ? modifier : styleModifier(s, false), s.flex, share)

@@ -949,7 +949,7 @@ fun MainScreen() {
             Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
                 Button(onClick = {
                     fs__inst0.add(File(fd = n__inst0))
-                }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = "push", modifier = Modifier)
                 }
                 Button(onClick = {
@@ -976,7 +976,7 @@ fun MainScreen() {
                     var __old9 = current__inst0
                     current__inst0 = __new8
                     __release_option_file(__old9)
-                }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = "replace", modifier = Modifier)
                 }
                 Button(onClick = {
@@ -989,20 +989,20 @@ fun MainScreen() {
                     if ((__old11 != null)) {
                     	close(__old11!!)
                     }
-                }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = "remove", modifier = Modifier)
                 }
                 Button(onClick = {
                     __release_list_file(fs__inst0)
                     fs__inst0.clear()
-                }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = "clear", modifier = Modifier)
                 }
                 Button(onClick = {
                     var __rel0 = mutableListOf<File>(File(fd = n__inst0), File(fd = 1))
                     n__inst0 = (__rel0.size + 2)
                     __release_list_file(__rel0)
-                }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = "count", modifier = Modifier)
                 }
                 Text(text = ((((((fs__inst0.size.toString() + " ") + byName__inst0.size.toString()) + " ") + e__inst0.name) + " ") + n__inst0.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -1342,6 +1342,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:3e3b1b5b0a6631f99cfdb405cd356152
 -- run/kotlin/android --
-pass sha256:c375789eab47c13b901861903451e34f
+pass sha256:07cf435aac0b1a0edee7e03ac8383d2b
 -- run/none/html --
 pass sha256:a5688afa8b9534b4a5b7544eac98af10

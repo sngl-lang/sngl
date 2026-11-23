@@ -384,7 +384,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
         Text(text = (if ((state.about.habitat != null)) state.about.habitat!!.name else "Unknown"), modifier = Modifier.testTag("habitat").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
         Button(onClick = {
             state.about = About(habitat = Place(name = "forest"))
-        }, modifier = Modifier.testTag("found").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("found").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "Found", modifier = Modifier)
         }
     }
@@ -548,6 +548,6 @@ window.__sngl_boot = () => {
 -- run/go/fyne --
 pass sha256:018dc1faf58534e3e6822e619e97aa72
 -- run/kotlin/android --
-pass sha256:82d8064a0443483e566e34a9fad6074f
+pass sha256:632450e0705518e3c624bb280ee3ddd3
 -- run/none/html --
 pass sha256:8a75f3004c1161fc018222578998149d

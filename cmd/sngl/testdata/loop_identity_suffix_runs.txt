@@ -97,7 +97,7 @@ ui.window {
     page()
 }
 -- testrun/android/kotlin/hash.sngl/page/1 --
-sha256:7889f387a6645dfe4bc9864789cef72f
+sha256:fbb8ad5f036d07fd13978a9e86b44975
 {
   "results": [
     {
@@ -107,7 +107,7 @@ sha256:7889f387a6645dfe4bc9864789cef72f
   ]
 }
 -- testrun/android/kotlin/tilde.sngl/page/1 --
-sha256:baad173d1ceedaab0302d360b6b8c93c
+sha256:101e229501946cb8c38f67ee75f32163
 {
   "results": [
     {

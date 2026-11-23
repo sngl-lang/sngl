@@ -25,7 +25,7 @@ stdout 'ok +1 tests, 0 failures'
 sngl test --platform=fyne --language=go app.sngl
 stdout 'ok +1 tests, 0 failures'
 ! sngl test --platform=gtk4 --language=go app.sngl
-stderr 'app.sngl:112:28: the test raises `change` through the target''s override of the event.*#318'
+stderr 'app.sngl:119:28: the test raises `change` through the target''s override of the event.*#318'
 sngl test --platform=android --language=kotlin app.sngl
 stdout 'ok +1 tests, 0 failures'
 
@@ -110,9 +110,16 @@ component page(name string, form = "", @back(), @open(name string, form string))
                                 ui.choice(label=k.label, value=k.label)
                             }
                         }
-                        ui.table #grid(columns=[$"Title", $"Kind"]) {
-                            for var r = rows() {
-                                ui.tableRow(cells=r)
+                        ui.table #grid(items=rows(), style={height=120px}) {
+                            ui.column(title=$"Title") {
+                                component cell(r) {
+                                    ui.text(value=r[0])
+                                }
+                            }
+                            ui.column(title=$"Kind") {
+                                component cell(r) {
+                                    ui.text(value=r[1])
+                                }
                             }
                         }
                         if book != null && rows().length() == 0 {
@@ -147,7 +154,7 @@ func testChoosingRebuildsThePanel(t test.Test, c main) {
     t.assert(c.p.rows().length() == 0 && c.p.none != null)
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:e0aed5fb23453a4e8152f2eb9ac7195d
+sha256:5456b6aa5d672d8bce626b494dbb0544
 {
   "results": [
     {
@@ -157,7 +164,7 @@ sha256:e0aed5fb23453a4e8152f2eb9ac7195d
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:d931953a2b1024f39006e51c8cae8d09
+sha256:99e98529516976430bc1172dcbf984e8
 {
   "results": [
     {
@@ -167,7 +174,7 @@ sha256:d931953a2b1024f39006e51c8cae8d09
   ]
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:5fc6664ea2bedb9caa7b6a31e3415be2
+sha256:e29863b97ff64f9002c1bf45d24109dd
 {
   "results": [
     {
@@ -177,7 +184,7 @@ sha256:5fc6664ea2bedb9caa7b6a31e3415be2
   ]
 }
 -- testrun/html/none/app.sngl/main/1 --
-sha256:39e7c726861213a9e3059499d7545192
+sha256:c60ab7c11c223c674e5107c4b867617f
 {
   "results": [
     {

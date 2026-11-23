@@ -1918,7 +1918,7 @@ fun MainScreen() {
             Button(onClick = {
                 b__inst0 = true
                 (listOf(7)).let { __v -> xs__inst0.clear(); xs__inst0.addAll(__v) }
-            }, modifier = Modifier.testTag("show").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("show").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "show", modifier = Modifier)
             }
         }
@@ -1926,12 +1926,12 @@ fun MainScreen() {
 }
 
 fun __identified0(__xs: List<Int>): List<__anon_id_elem_cdfd47> {
-    var __seen = mapOf<String, Int>()
+    var __seen = mutableMapOf<String, Int>()
     var __out = mutableListOf<__anon_id_elem_cdfd47>()
     for (__x in __xs) {
     	var __id = __x.toString().replace("#", "##")
     	var __n = __seen.getOrDefault(__id, 0)
-    	__seen = __seen + (__id to (__n + 1))
+    	__seen[__id] = (__n + 1)
     	if ((__n > 0)) {
     		__id = ((__id + "#") + __n.toString())
     	}
@@ -2469,6 +2469,6 @@ pass sha256:6db927765f95ba8bacd266748e9b0894
 -- run/go/gtk4 --
 pass sha256:0fcf75142175221583cd141409462db1
 -- run/kotlin/android --
-pass sha256:3f3baab8c6a82e3a073de35be808bdea
+pass sha256:4bc87502097b003309a435dfa1101423
 -- run/none/html --
 pass sha256:519341d152bc1f3b4509da8223e6dc1c

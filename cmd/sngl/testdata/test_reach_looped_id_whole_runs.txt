@@ -73,7 +73,7 @@ ui.window {
     card
 }
 -- testrun/android/kotlin/app.sngl/card/1 --
-sha256:efb4fc9eed0ace51d79952f6dad3b609
+sha256:c17fef428e927481484627671dc393b7
 {
   "results": [
     {

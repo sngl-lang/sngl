@@ -1,0 +1,188 @@
+# A test commits a slider on every target: `c.vol.change(0.75)` is the user
+# letting the thumb go at 0.75, which `@change` hears once, and a handler
+# writing it back moves the one-way `value` there. A write of the var
+# `value` reads moves the thumb and reports nothing. A slider with a step
+# keeps to it.
+#
+# The interpreter's control reports the value it is handed; html sets the
+# range input's value and dispatches `change`; android runs the slider's
+# SetProgress action, which Material's Slider answers as a drag ending
+# there; fyne, gtk4 and win32 put the value under the thumb and report it as
+# their release does; bubbletea, whose keys commit a step at a time, hands
+# the value on.
+
+sngl test --platform=none app.sngl
+stdout '3 tests, 0 failures'
+
+sngl test --platform=html app.sngl
+stdout '3 tests, 0 failures'
+
+sngl test --platform=bubbletea --language=go app.sngl
+stdout '3 tests, 0 failures'
+
+sngl test --platform=fyne --language=go app.sngl
+stdout '3 tests, 0 failures'
+
+sngl test --platform=gtk4 --language=go app.sngl
+stdout '3 tests, 0 failures'
+
+sngl test --platform=android --language=kotlin app.sngl
+stdout '3 tests, 0 failures'
+
+sngl test --platform=win32 --language=c app.sngl
+stdout '3 tests, 0 failures'
+
+-- app.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+component main ui.node {
+    var level = 0.25
+    var rating = 3.0
+    var heard = 0
+    var seen = "none"
+    ui.vbox {
+        ui.slider #vol(value=level, max=2, label="Volume", @change(v) {
+            level = v
+            heard += 1
+            seen = "vol {v}"
+        })
+        ui.slider #rate(value=rating, max=10, step=1, label="Rating", @change(v) {
+            rating = v
+            seen = "rate {v}"
+        })
+        ui.text(value=seen)
+    }
+}
+
+func testCommitIsHeardOnce(t test.Test, c main) {
+    c.vol.change(0.75)
+    t.assert(c.seen == "vol 0.75")
+    t.assert(c.level == 0.75)
+    t.assert(c.heard == 1)
+}
+
+func testProgramWriteIsNoCommit(t test.Test, c main) {
+    c.level = 1.5
+    c.rating = 7
+    t.assert(c.seen == "none")
+    t.assert(c.heard == 0)
+}
+
+func testSteppedCommit(t test.Test, c main) {
+    c.rate.change(4)
+    t.assert(c.rating == 4)
+    t.assert(c.seen == "rate 4")
+}
+
+ui.window(title="Sliders") {
+    main()
+}
+-- testrun/android/kotlin/app.sngl/main/1 --
+sha256:5cab1e19679c4b28ec65f1f876b00dc4
+{
+  "results": [
+    {
+      "Desc": "CommitIsHeardOnce",
+      "Passed": true
+    },
+    {
+      "Desc": "ProgramWriteIsNoCommit",
+      "Passed": true
+    },
+    {
+      "Desc": "SteppedCommit",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/main/1 --
+sha256:14c03ef9dccc9b3c627e251d311d01a7
+{
+  "results": [
+    {
+      "Desc": "CommitIsHeardOnce",
+      "Passed": true
+    },
+    {
+      "Desc": "ProgramWriteIsNoCommit",
+      "Passed": true
+    },
+    {
+      "Desc": "SteppedCommit",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/main/1 --
+sha256:b4a7442db5e9ab062028be545affac6b
+{
+  "results": [
+    {
+      "Desc": "CommitIsHeardOnce",
+      "Passed": true
+    },
+    {
+      "Desc": "ProgramWriteIsNoCommit",
+      "Passed": true
+    },
+    {
+      "Desc": "SteppedCommit",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/main/1 --
+sha256:4c38c2de9cda50a124a33e69a3412e61
+{
+  "results": [
+    {
+      "Desc": "CommitIsHeardOnce",
+      "Passed": true
+    },
+    {
+      "Desc": "ProgramWriteIsNoCommit",
+      "Passed": true
+    },
+    {
+      "Desc": "SteppedCommit",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/main/1 --
+sha256:cdc0989e2f6daf17dbffe8a2d35ada81
+{
+  "results": [
+    {
+      "Desc": "CommitIsHeardOnce",
+      "Passed": true
+    },
+    {
+      "Desc": "ProgramWriteIsNoCommit",
+      "Passed": true
+    },
+    {
+      "Desc": "SteppedCommit",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/main/1 --
+sha256:8a9a1ef7596f9dc230f1e3565f812c97
+{
+  "results": [
+    {
+      "Desc": "CommitIsHeardOnce",
+      "Passed": true
+    },
+    {
+      "Desc": "ProgramWriteIsNoCommit",
+      "Passed": true
+    },
+    {
+      "Desc": "SteppedCommit",
+      "Passed": true
+    }
+  ]
+}

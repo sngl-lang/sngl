@@ -246,12 +246,12 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column {
         Button(onClick = {
             state.heard__inst0 = pick(state.mode)
-        }, modifier = Modifier.testTag("said").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("said").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = pick(state.mode), modifier = Modifier)
         }
         Button(onClick = {
             state.mode = "loud"
-        }, modifier = Modifier.testTag("loud").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("loud").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "Loud", modifier = Modifier)
         }
     }
@@ -1373,6 +1373,6 @@ window.__sngl_boot = () => {
 -- run/go/fyne --
 pass sha256:33e01a81ba71406f494b2d4236d51929
 -- run/kotlin/android --
-pass sha256:6360fcba184d7356b0cc97dc598c85ae
+pass sha256:00783dda2169dcd37ac1bd26527018ac
 -- run/none/html --
 pass sha256:299e783a6ed4cdaf184a66869efa4374

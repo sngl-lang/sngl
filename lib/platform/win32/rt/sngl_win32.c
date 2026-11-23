@@ -28,7 +28,7 @@
 #define SNGL_WM_LOADED (WM_APP + 5)
 #define SNGL_WM_FETCHED (WM_APP + 6)
 
-enum sngl_kind { K_TOP, K_BOX, K_TEXT, K_BUTTON, K_EDIT, K_CHECK, K_SPACER, K_PROGRESS, K_AREA, K_SELECT, K_DIVIDER, K_LINK, K_RADIO, K_TABS, K_SCROLL, K_MODAL, K_ENTRY, K_TABLE, K_TREE, K_DATE, K_IMAGE, K_PICTURE, K_CANVAS, K_FLOW, K_SPAN };
+enum sngl_kind { K_TOP, K_BOX, K_TEXT, K_BUTTON, K_EDIT, K_CHECK, K_SPACER, K_PROGRESS, K_AREA, K_SELECT, K_DIVIDER, K_LINK, K_RADIO, K_TABS, K_SCROLL, K_MODAL, K_ENTRY, K_TABLE, K_TREE, K_DATE, K_IMAGE, K_PICTURE, K_CANVAS, K_FLOW, K_SPAN, K_SLIDER };
 
 /* Where a line box places a child across it, as CSS's align-items. */
 enum { A_STRETCH, A_START, A_CENTER, A_END };
@@ -152,6 +152,10 @@ typedef struct {
 	int sp_color, sp_px, sp_weight, sp_slant, sp_under, sp_strike;
 	struct link_at *links;
 	int nlinks;
+	/* A slider's range and step, the value it shows, and whether the user
+	 * holds its thumb and has moved it since it was let go. */
+	double lo, hi, step, at;
+	int dragging, pending;
 	HWND self;
 	HWND *kids;
 	int nkids, capkids;
@@ -1070,6 +1074,10 @@ static void measure(HWND w, SIZE *out) {
 		break;
 	case K_SELECT:
 		s = select_size(w, c);
+		break;
+	case K_SLIDER:
+		s.cx = px(160, c->dpi);
+		s.cy = px(30, c->dpi);
 		break;
 	case K_PROGRESS:
 		s.cx = px(100, c->dpi);
@@ -2557,6 +2565,57 @@ static LRESULT color(ctl *c, HDC dc, LRESULT otherwise) {
 	return otherwise;
 }
 
+/* slider_steps is how many positions a slider's trackbar has: one a step
+ * where it has a step, and enough to look continuous where it has none. */
+static int slider_steps(ctl *c) {
+	if (c->step > 0 && c->hi > c->lo) {
+		double n = (c->hi - c->lo) / c->step;
+		return n < 1 ? 1 : (int)(n + 0.5);
+	}
+	return 10000;
+}
+
+/* slider_show puts a slider's thumb at the value it holds, which a trackbar
+ * reports nothing for. */
+static void slider_show(HWND w, ctl *c) {
+	int n = slider_steps(c);
+	/* A range ending before it starts is the one value it starts at. */
+	double f = c->hi > c->lo ? (c->at - c->lo) / (c->hi - c->lo) : 0;
+	f = f < 0 ? 0 : f > 1 ? 1 : f;
+	SendMessageW(w, TBM_SETRANGEMIN, FALSE, 0);
+	SendMessageW(w, TBM_SETRANGEMAX, FALSE, n);
+	SendMessageW(w, TBM_SETLINESIZE, 0, n >= 20 ? n / 20 : 1);
+	SendMessageW(w, TBM_SETPAGESIZE, 0, n >= 10 ? n / 10 : 1);
+	SendMessageW(w, TBM_SETPOS, TRUE, (LPARAM)(int)(f * n + 0.5));
+}
+
+/* slid is a trackbar's report, a slider's, which the window it is in hears:
+ * the thumb dragged, a key or a click moving it, and the drag or the key let
+ * go, which commits the last of them. */
+static int slid(HWND w, WORD code) {
+	ctl *c = ctl_of(w);
+	if (!c || c->kind != K_SLIDER) {
+		return 0;
+	}
+	if (code == TB_ENDTRACK) {
+		c->dragging = 0;
+		if (c->pending && c->change.fn) {
+			c->pending = 0;
+			((sngl_win32_double_fn)(void (*)(void))c->change.fn)(sngl_win32_slider_value(w), c->change.ctx);
+		}
+		c->pending = 0;
+		return 1;
+	}
+	if (code == TB_THUMBTRACK) {
+		c->dragging = 1;
+	}
+	int n = slider_steps(c);
+	int pos = (int)SendMessageW(w, TBM_GETPOS, 0, 0);
+	c->at = c->lo + (c->hi > c->lo ? (c->hi - c->lo) * pos / n : 0);
+	c->pending = 1;
+	return 1;
+}
+
 /* box_proc is a box's and a toplevel's: each control's notifications reach
  * the window it is in, which hands them to the control's record. */
 static LRESULT CALLBACK box_proc(HWND w, UINT msg, WPARAM wp, LPARAM lp) {
@@ -2827,6 +2886,9 @@ static LRESULT CALLBACK box_proc(HWND w, UINT msg, WPARAM wp, LPARAM lp) {
 	}
 	case WM_VSCROLL:
 	case WM_HSCROLL:
+		if (lp && slid((HWND)lp, LOWORD(wp))) {
+			return 0;
+		}
 		if (c && c->kind == K_SCROLL) {
 			scrolled(w, c, msg == WM_VSCROLL ? SB_VERT : SB_HORZ, LOWORD(wp));
 			return 0;
@@ -3362,6 +3424,68 @@ HWND sngl_win32_progress(void) {
 	HWND w = control(PROGRESS_CLASSW, 0, 0, K_PROGRESS);
 	SendMessageW(w, PBM_SETRANGE32, 0, 10000);
 	return w;
+}
+
+HWND sngl_win32_slider(void) {
+	HWND w = control(TRACKBAR_CLASSW, TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, 0, K_SLIDER);
+	ctl *c = ctl_of(w);
+	if (c) {
+		c->hi = 1;
+		slider_show(w, c);
+	}
+	return w;
+}
+
+/* A slider's range, step and value, each shown at once, but for the value
+ * while the user holds the thumb, which waits for the program's next. */
+static ctl *slider_of(HWND w) {
+	ctl *c = ctl_of(w);
+	return c && c->kind == K_SLIDER ? c : NULL;
+}
+
+void sngl_win32_set_slider_min(HWND w, double v) {
+	ctl *c = slider_of(w);
+	if (c) {
+		c->lo = v;
+		slider_show(w, c);
+	}
+}
+
+void sngl_win32_set_slider_max(HWND w, double v) {
+	ctl *c = slider_of(w);
+	if (c) {
+		c->hi = v;
+		slider_show(w, c);
+	}
+}
+
+void sngl_win32_set_slider_step(HWND w, double v) {
+	ctl *c = slider_of(w);
+	if (c) {
+		c->step = v;
+		slider_show(w, c);
+	}
+}
+
+void sngl_win32_set_slider_value(HWND w, double v) {
+	ctl *c = slider_of(w);
+	if (!c || c->dragging) {
+		return;
+	}
+	c->at = v;
+	slider_show(w, c);
+}
+
+double sngl_win32_slider_value(HWND w) {
+	ctl *c = slider_of(w);
+	if (!c) {
+		return 0;
+	}
+	if (c->step > 0) {
+		double k = (c->at - c->lo) / c->step;
+		return c->lo + (double)(long long)(k + 0.5) * c->step;
+	}
+	return c->at;
 }
 
 HWND sngl_win32_textarea(void) { return control(L"EDIT", ES_MULTILINE | ES_AUTOVSCROLL | ES_WANTRETURN | WS_VSCROLL | WS_TABSTOP, WS_EX_CLIENTEDGE, K_AREA); }
@@ -4645,6 +4769,13 @@ void sngl_win32_on_reach_end(HWND w, sngl_win32_fn fn, void *ctx, sngl_win32_rel
 	}
 }
 
+void sngl_win32_on_slide(HWND w, sngl_win32_double_fn fn, void *ctx, sngl_win32_release release) {
+	ctl *c = ctl_of(w);
+	if (c) {
+		set_handler(&c->change, (sngl_win32_fn)(void (*)(void))fn, ctx, release);
+	}
+}
+
 void sngl_win32_on_visible(HWND top, sngl_win32_bool_fn fn, void *ctx, sngl_win32_release release) {
 	ctl *c = ctl_of(top);
 	if (c) {
@@ -4691,6 +4822,17 @@ void sngl_win32_fire_activate(HWND w, const unsigned short *text) {
 void sngl_win32_fire_select(HWND w, const unsigned short *label) {
 	SendMessageW(w, CB_SETCURSEL, (WPARAM)find(w, (const WCHAR *)label), 0);
 	notify(w, CBN_SELCHANGE);
+}
+
+void sngl_win32_fire_slide(HWND w, double v) {
+	ctl *c = slider_of(w);
+	if (!c) {
+		return;
+	}
+	c->at = v;
+	slider_show(w, c);
+	c->pending = 1;
+	SendMessageW(GetParent(w), WM_HSCROLL, MAKEWPARAM(TB_ENDTRACK, 0), (LPARAM)w);
 }
 
 void sngl_win32_fire_close(HWND top) {

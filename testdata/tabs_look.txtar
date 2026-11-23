@@ -76,6 +76,7 @@ import (
 	"fmt"
 	"os"
 	"slices"
+	"strings"
 )
 
 func snglSome[T any](v T) *T {
@@ -102,6 +103,11 @@ type Tab__record struct {
 }
 
 type Test struct {
+}
+
+type __anon_id_elem_d6a140 struct {
+	Id   string
+	Elem Tab__record
 }
 
 type Style struct {
@@ -213,6 +219,46 @@ func (m Model) __mount(preset map[string]bool) Model {
 func (m *Model) SetTerminalSize(w, h int) {
 	m.width = w
 	m.height = h
+}
+
+func __identified0(__xs []Tab__record) []__anon_id_elem_d6a140 {
+	__seen := map[string]int{}
+	__out := []__anon_id_elem_d6a140{}
+	for _, __x := range __xs {
+		__id := strings.ReplaceAll(fmt.Sprint(__x.__id), "#", "##")
+		var __n int = func() int {
+			if __v, __ok := __seen[__id]; __ok {
+				return __v
+			}
+			return 0
+		}()
+		__seen[__id] = (__n + 1)
+		if __n > 0 {
+			__id = ((__id + "#") + fmt.Sprint(__n))
+		}
+		__out = append(__out, __anon_id_elem_d6a140{Id: __id, Elem: __x})
+	}
+	return __out
+}
+
+func __identified1(__xs []Tab__record) []__anon_id_elem_d6a140 {
+	__seen := map[string]int{}
+	__out := []__anon_id_elem_d6a140{}
+	for _, __x := range __xs {
+		__id := strings.ReplaceAll(fmt.Sprint(__x.__id), "#", "##")
+		var __n int = func() int {
+			if __v, __ok := __seen[__id]; __ok {
+				return __v
+			}
+			return 0
+		}()
+		__seen[__id] = (__n + 1)
+		if __n > 0 {
+			__id = ((__id + "#") + fmt.Sprint(__n))
+		}
+		__out = append(__out, __anon_id_elem_d6a140{Id: __id, Elem: __x})
+	}
+	return __out
 }
 
 func BoxLook(s Style, words bool) lipgloss.Style {
@@ -395,8 +441,8 @@ func (m *Model) __focusLoop0_len() int {
 	} else {
 		__lt15 = []Tab__record{}
 	}
-	for _, t__r0 := range slices.Concat([]Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Off", Disabled: true, __id: 1}}, __lt15) {
-		if !t__r0.Disabled {
+	for _, t__r0 := range __identified0(slices.Concat([]Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Off", Disabled: true, __id: 1}}, __lt15)) {
+		if !t__r0.Elem.Disabled {
 			__focusCount = (__focusCount + 1)
 		}
 	}
@@ -537,13 +583,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				} else {
 					__lt16 = []Tab__record{}
 				}
-				for k, t__r0 := range slices.Concat([]Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Off", Disabled: true, __id: 1}}, __lt16) {
+				for k, t__r0 := range __identified0(slices.Concat([]Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Off", Disabled: true, __id: 1}}, __lt16)) {
 					_ = k
 					_ = t__r0
-					if !t__r0.Disabled {
+					if !t__r0.Elem.Disabled {
 						if m.__focusLoop0_cursor == __focusPos0 {
 							m.idx = k
-							m.changed = k
+							var __held_i int = k
+							m.changed = __held_i
 							return
 						}
 						__focusPos0++
@@ -598,10 +645,10 @@ func (m *Model) tabs__changeClick() {
 		} else {
 			__lt16 = []Tab__record{}
 		}
-		for k, t__r0 := range slices.Concat([]Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Off", Disabled: true, __id: 1}}, __lt16) {
+		for k, t__r0 := range __identified0(slices.Concat([]Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Off", Disabled: true, __id: 1}}, __lt16)) {
 			_ = k
 			_ = t__r0
-			if !t__r0.Disabled {
+			if !t__r0.Elem.Disabled {
 				__at = append(__at, struct {
 					key string
 					pos int
@@ -647,10 +694,10 @@ func (m *Model) tabs__changeClickAt(key string) {
 		} else {
 			__lt16 = []Tab__record{}
 		}
-		for k, t__r0 := range slices.Concat([]Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Off", Disabled: true, __id: 1}}, __lt16) {
+		for k, t__r0 := range __identified0(slices.Concat([]Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Off", Disabled: true, __id: 1}}, __lt16)) {
 			_ = k
 			_ = t__r0
-			if !t__r0.Disabled {
+			if !t__r0.Elem.Disabled {
 				__at = append(__at, struct {
 					key string
 					pos int
@@ -700,7 +747,7 @@ func (m Model) View() tea.View {
 	__focusPos0 := 0
 	_ = __focusPos0
 	var content_0_2Items []string
-	for k, t__r0 := range slices.Concat([]Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Off", Disabled: true, __id: 1}}, __lt16) {
+	for k, t__r0 := range __identified0(slices.Concat([]Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Off", Disabled: true, __id: 1}}, __lt16)) {
 		_ = k
 		_ = t__r0
 		var content_0_2Item string
@@ -709,9 +756,9 @@ func (m Model) View() tea.View {
 		if content_0_2ItemFocused {
 			content_0_2ItemPrefix = ">"
 		}
-		content_0_2Item = tui.Focused(tui.TabLook((k == m.idx), (k == 0), t__r0.Disabled, "underline"), content_0_2ItemFocused).Render(content_0_2ItemPrefix + " " + fmt.Sprint(t__r0.Label))
+		content_0_2Item = tui.Focused(tui.TabLook((k == m.idx), (k == 0), t__r0.Elem.Disabled, "underline"), content_0_2ItemFocused).Render(content_0_2ItemPrefix + " " + fmt.Sprint(t__r0.Elem.Label))
 		content_0_2Item = m.__clicks.Mark(snglStop{slot: 0, pos: __focusPos0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, content_0_2Item)
-		if !t__r0.Disabled {
+		if !t__r0.Elem.Disabled {
 			__focusPos0++
 		}
 		content_0_2Items = append(content_0_2Items, content_0_2Item)
@@ -746,21 +793,21 @@ func (m Model) View() tea.View {
 		}
 		var content_1_0_2 string
 		var content_1_0_2Items []string
-		for k, t__r1 := range slices.Concat([]Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Off", Disabled: true, __id: 1}}, __lt17) {
+		for k, t__r1 := range __identified1(slices.Concat([]Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Off", Disabled: true, __id: 1}}, __lt17)) {
 			_ = k
 			_ = t__r1
 			var content_1_0_2Item string
 			var content_1_0_2ItemChildren []string
 			var content_1_0_2Item_0 string
-			if t__r1.__id == 0 {
+			if t__r1.Elem.__id == 0 {
 				content_1_0_2Item_0Text := fmt.Sprint("first panel")
 				content_1_0_2Item_0 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), content_1_0W, content_1_0_2Item_0Text).Render(content_1_0_2Item_0Text)
 			} else {
-				if t__r1.__id == 1 {
+				if t__r1.Elem.__id == 1 {
 					content_1_0_2Item_0Text := fmt.Sprint("second panel")
 					content_1_0_2Item_0 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), content_1_0W, content_1_0_2Item_0Text).Render(content_1_0_2Item_0Text)
 				} else {
-					if t__r1.__id == 2 {
+					if t__r1.Elem.__id == 2 {
 						content_1_0_2Item_0Text := fmt.Sprint("more panel")
 						content_1_0_2Item_0 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), content_1_0W, content_1_0_2Item_0Text).Render(content_1_0_2Item_0Text)
 					}
@@ -841,6 +888,7 @@ import (
 	"fyne.io/fyne/v2/widget"
 	"os"
 	"slices"
+	"strings"
 )
 
 type Tab__record struct {
@@ -850,6 +898,11 @@ type Tab__record struct {
 }
 
 type Test struct {
+}
+
+type __anon_id_elem_d6a140 struct {
+	Id   string
+	Elem Tab__record
 }
 
 // Model holds the state for this SNGL UI.
@@ -903,6 +956,26 @@ func (m *Model) __init(preset map[string]bool) {
 	}
 }
 
+func __identified0(__xs []Tab__record) []__anon_id_elem_d6a140 {
+	__seen := map[string]int{}
+	__out := []__anon_id_elem_d6a140{}
+	for _, __x := range __xs {
+		__id := strings.ReplaceAll(fmt.Sprint(__x.__id), "#", "##")
+		var __n int = func() int {
+			if __v, __ok := __seen[__id]; __ok {
+				return __v
+			}
+			return 0
+		}()
+		__seen[__id] = (__n + 1)
+		if __n > 0 {
+			__id = ((__id + "#") + fmt.Sprint(__n))
+		}
+		__out = append(__out, __anon_id_elem_d6a140{Id: __id, Elem: __x})
+	}
+	return __out
+}
+
 func (m *Model) __renderSlot0(__parent *fyne.Container) {
 	if m.__rendering0 {
 		m.__renderAgain0 = true
@@ -927,27 +1000,28 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 				} else {
 					__lt10 = []Tab__record{}
 				}
-				for k, t := range slices.Concat([]Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Off", Disabled: true, __id: 1}}, __lt10) {
+				for k, t := range __identified0(slices.Concat([]Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Off", Disabled: true, __id: 1}}, __lt10)) {
 					m.tabs__change = fynelayout.NewTabPage()
-					m.tabs__change.SetTitle(t.Label)
-					m.tabs__change.SetDisabled(t.Disabled)
+					m.tabs__change.SetTitle(t.Elem.Label)
+					m.tabs__change.SetDisabled(t.Elem.Disabled)
 					m.__list_tabs__change(fmt.Sprint(k), m.tabs__change)
 					m.tabs__change.OnChange = func() {
 						m.idx = k
 						m.tabs.SetSelected(m.idx)
-						m.changed = k
+						var __held_i int = k
+						m.changed = __held_i
 					}
-					if t.__id == 0 {
+					if t.Elem.__id == 0 {
 						__n0 := widget.NewLabel("")
 						__n0.SetText("first panel")
 						m.tabs__change.Add(__n0)
 					} else {
-						if t.__id == 1 {
+						if t.Elem.__id == 1 {
 							__n1 := widget.NewLabel("")
 							__n1.SetText("second panel")
 							m.tabs__change.Add(__n1)
 						} else {
-							if t.__id == 2 {
+							if t.Elem.__id == 2 {
 								__n2 := widget.NewLabel("")
 								__n2.SetText("more panel")
 								m.tabs__change.Add(__n2)
@@ -1080,6 +1154,7 @@ import (
 	"os"
 	"runtime"
 	"slices"
+	"strings"
 	"unsafe"
 )
 
@@ -1098,6 +1173,11 @@ type Tab__record struct {
 }
 
 type Test struct {
+}
+
+type __anon_id_elem_d6a140 struct {
+	Id   string
+	Elem Tab__record
 }
 
 type Look struct {
@@ -1132,6 +1212,26 @@ type snglState struct {
 }
 
 var m = &snglState{}
+
+func __identified0(__xs []Tab__record) []__anon_id_elem_d6a140 {
+	__seen := map[string]int{}
+	__out := []__anon_id_elem_d6a140{}
+	for _, __x := range __xs {
+		__id := strings.ReplaceAll(fmt.Sprint(__x.__id), "#", "##")
+		var __n int = func() int {
+			if __v, __ok := __seen[__id]; __ok {
+				return __v
+			}
+			return 0
+		}()
+		__seen[__id] = (__n + 1)
+		if __n > 0 {
+			__id = ((__id + "#") + fmt.Sprint(__n))
+		}
+		__out = append(__out, __anon_id_elem_d6a140{Id: __id, Elem: __x})
+	}
+	return __out
+}
 
 func _setLook(w cgo.Widget, l Look) {
 	var __lt0 int
@@ -1179,18 +1279,19 @@ func __renderSlot0(parent cgo.Widget) {
 				} else {
 					__lt20 = []Tab__record{}
 				}
-				for k, t := range slices.Concat([]Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Off", Disabled: true, __id: 1}}, __lt20) {
+				for k, t := range __identified0(slices.Concat([]Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Off", Disabled: true, __id: 1}}, __lt20)) {
 					tabs__change := cgo.SnglTabPageNew()
 					m.tabs__change__held = snglSome(tabs__change)
-					cgo.SnglTabPageSetTitle(tabs__change, t.Label)
-					cgo.SnglTabPageSetDisabled(tabs__change, t.Disabled)
+					cgo.SnglTabPageSetTitle(tabs__change, t.Elem.Label)
+					cgo.SnglTabPageSetDisabled(tabs__change, t.Elem.Disabled)
 					m.tabs__change__copies[fmt.Sprint(k)] = tabs__change
 					cgo.SnglTabPageOnShown(tabs__change, func() {
 						m.idx = k
 						cgo.SnglTabsSetSelected(m.tabs, m.idx)
-						m.changed = k
+						var __held_i int = k
+						m.changed = __held_i
 					})
-					if t.__id == 0 {
+					if t.Elem.__id == 0 {
 						__n0 := cgo.SnglTextNew()
 						cgo.SnglTextSetValue(__n0, "first panel")
 						_setLook(__n0, Look{})
@@ -1198,7 +1299,7 @@ func __renderSlot0(parent cgo.Widget) {
 						})
 						cgo.SnglBoxAppend((cgo.PGtkWidget)(unsafe.Pointer(tabs__change)), (cgo.PGtkWidget)(unsafe.Pointer(__n0)))
 					} else {
-						if t.__id == 1 {
+						if t.Elem.__id == 1 {
 							__n1 := cgo.SnglTextNew()
 							cgo.SnglTextSetValue(__n1, "second panel")
 							_setLook(__n1, Look{})
@@ -1206,7 +1307,7 @@ func __renderSlot0(parent cgo.Widget) {
 							})
 							cgo.SnglBoxAppend((cgo.PGtkWidget)(unsafe.Pointer(tabs__change)), (cgo.PGtkWidget)(unsafe.Pointer(__n1)))
 						} else {
-							if t.__id == 2 {
+							if t.Elem.__id == 2 {
 								__n2 := cgo.SnglTextNew()
 								cgo.SnglTextSetValue(__n2, "more panel")
 								_setLook(__n2, Look{})
@@ -1294,8 +1395,8 @@ func snglGtkCaptureFile(path string, w, h int) int   { return cgo.SnglGtkCapture
 func snglGtkCarryFile(name, data string, n int)      { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                             { cgo.SnglPost(fn) }
 -- run/go/bubbletea --
-pass sha256:fb55da9509d8b8fabcb14cf67466fefe
+pass sha256:f4caa61e4450de45266a5e7c1e07ad14
 -- run/go/fyne --
-pass sha256:e30e9bbc54c925d2ba0849a2775250e6
+pass sha256:b5ab370e1194a7d9194ab674dc8cf65e
 -- run/go/gtk4 --
-pass sha256:71c63f327339129047457b87d9eca068
+pass sha256:40303fa698a226c4803851f2d5ec4aee

@@ -1028,10 +1028,12 @@ func (m *Model) field_change_handler(v string) {
 
 func (m *Model) day_pick_handler(d *time.Time) {
 	if !snglOptEqual(d, m.picked) {
-		m.picked = d
+		__held_value := d
+		m.picked = __held_value
 		m.day.SetDate(m.picked)
+		__held_value1 := d
 		var __lt10 string
-		if d == nil {
+		if __held_value1 == nil {
 			__lt10 = "no day"
 		} else {
 			__lt10 = "day"
@@ -1548,9 +1550,11 @@ func Field_activate_handler(e cgo.Widget) {
 
 func Day_daySelected_handler(c cgo.Widget) {
 	__datepicker_value_wrote0 := ParseDate(cgo.SnglCalendarDay(c))
-	m.picked = __datepicker_value_wrote0
+	__held_value := __datepicker_value_wrote0
+	m.picked = __held_value
+	__held_value1 := __datepicker_value_wrote0
 	var __lt21 string
-	if __datepicker_value_wrote0 == nil {
+	if __held_value1 == nil {
 		__lt21 = "no day"
 	} else {
 		__lt21 = "day"
@@ -1700,6 +1704,9 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
 import androidx.compose.material3.Switch
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
@@ -1753,17 +1760,23 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
             })
             Text(text = "b", modifier = Modifier)
         }
-        OutlinedTextField(value = state.name, readOnly = false, modifier = Modifier.testTag("field"), onValueChange = { v ->
-            state.name = v
-            state.seen = ((("input " + v) + " ") + state.name)
-        })
+        OutlinedTextField(value = state.name, readOnly = false, enabled = true, singleLine = true, modifier = Modifier.testTag("field").then(Modifier.snglFocusReport({  ->
+}, {  ->
+})), onValueChange = { v ->
+            var t = v
+            state.name = t
+            state.seen = ((("input " + t) + " ") + state.name)
+        }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done), keyboardActions = snglSubmitActions(ImeAction.Done, {  ->
+}))
         SnglDateField(value = state.picked, label = "", enabled = true, modifier = Modifier.testTag("day"), onValueChange = { v ->
-            state.picked = v
-            state.seen = (if ((v == null)) "no day" else "day")
+            var __held_value = v
+            state.picked = __held_value
+            var __held_value1 = v
+            state.seen = (if ((__held_value1 == null)) "no day" else "day")
         })
         Button(onClick = {
             state.clicks += 1
-        }, modifier = Modifier.testTag("press"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("press"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "go", modifier = Modifier)
         }
         Text(text = state.seen, modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -2004,6 +2017,44 @@ private class FlexedNode : Modifier.Node() {
         line = null
     }
 }
+-- out/kotlin/android/app/src/main/java/test/sngl/app/SnglFocusReport.kt --
+package test.sngl.app
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
+
+// snglFocusReport tells a control's focus arriving and leaving. Compose tells
+// a new onFocusChanged the state it attaches in, unfocused, which is no blur,
+// so whether the control held the focus is remembered across the
+// compositions that rebuild the modifier.
+@Composable
+fun Modifier.snglFocusReport(onFocus: () -> Unit, onBlur: () -> Unit): Modifier {
+    val held = remember { booleanArrayOf(false) }
+    return onFocusChanged { s ->
+        if (s.isFocused != held[0]) {
+            held[0] = s.isFocused
+            if (s.isFocused) onFocus() else onBlur()
+        }
+    }
+}
+-- out/kotlin/android/app/src/main/java/test/sngl/app/SnglSubmitActions.kt --
+package test.sngl.app
+
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.ui.text.input.ImeAction
+
+// snglSubmitActions is a one-line field's answer to its IME action -- the
+// on-screen keyboard's action key, or Enter on a hardware keyboard, which a
+// single-line field takes as that action: onSubmit, then what the action does
+// by default (Done hides the keyboard). Compose says it in a lambda with a
+// receiver, which SNGL has no way to write.
+fun snglSubmitActions(imeAction: ImeAction, onSubmit: () -> Unit): KeyboardActions =
+    KeyboardActions(onAny = {
+        onSubmit()
+        defaultKeyboardAction(imeAction)
+    })
 -- out/kotlin/android/app/src/test/kotlin/test/sngl/app/MainScreenTest.kt --
 // Code generated by sngl (android) from app.sngl; DO NOT EDIT.
 
@@ -2194,9 +2245,11 @@ window.__sngl_boot = () => {
   });
   $3.addEventListener("change", function(e) {
     let __datepicker_value_wrote0 = e.currentTarget.value === "" ? null : e.currentTarget.value;
-    state.picked = __datepicker_value_wrote0;
+    let __held_value = __datepicker_value_wrote0;
+    state.picked = __held_value;
     $3.value = state.picked !== null ? String(state.picked) : "";
-    state.seen = __datepicker_value_wrote0 === null ? "no day" : "day";
+    let __held_value1 = __datepicker_value_wrote0;
+    state.seen = __held_value1 === null ? "no day" : "day";
     __n2.textContent = state.seen;
   });
   $4.addEventListener("click", function() {
@@ -2217,10 +2270,10 @@ window.__sngl_boot = () => {
 -- run/go/bubbletea --
 pass sha256:04ed4d18836b303ac3699e75b83f94c5
 -- run/go/fyne --
-pass sha256:cde99df0266fd4b31dd5b833933e87ea
+pass sha256:b35d27a40a3726c9ff01c7fe357ea4ad
 -- run/go/gtk4 --
-pass sha256:e1282cf05a85deaa9d74fee54a69d3bf
+pass sha256:61b73396745a083e3872749cc957bf93
 -- run/kotlin/android --
-pass sha256:087555b8e4e9b8838632c19706855df3
+pass sha256:48ae1c61fce6a390b32a4783d4559480
 -- run/none/html --
-pass sha256:21905db21354d4e2500145799710d72a
+pass sha256:2d800bfabe8832500357253cbf7b8639

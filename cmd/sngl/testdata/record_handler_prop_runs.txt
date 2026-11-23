@@ -77,7 +77,7 @@ func testAnEntryOfTheUpdatedListUpdatesItAgain(t test.Test, c app) {
     t.assert(c.p.summary.value == "en fr [de]")
 }
 -- testrun/android/kotlin/app.sngl/app/1 --
-sha256:d3d5926103d1c7466d6d52a6783cc10b
+sha256:bbcd1fe7e4d33e2eacc601926c2dbfef
 {
   "results": [
     {
@@ -119,7 +119,7 @@ sha256:05248fa6dc9609d09bddc586584b0ee7
   ]
 }
 -- testrun/gtk4/c/app.sngl/app/1 --
-sha256:3e01d221a94aeb38f685f0892f44866e
+sha256:bd6c15512a2d4f3473f1aa714f2f5011
 {
   "results": [
     {
@@ -161,7 +161,7 @@ sha256:9a4077cc607e3b955be34af5831db632
   ]
 }
 -- testrun/win32/c/app.sngl/app/1 --
-sha256:a40b4a08bbf1d74d48ae586d171f34e8
+sha256:f0ea0709767ae8c7cb007f3b159e2ff6
 {
   "results": [
     {

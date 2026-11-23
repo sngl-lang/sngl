@@ -70,6 +70,8 @@ func lowerInlineComponents(pkg *ir.Package, feats Features, opts Options) error 
 			contextProps(c)
 		}
 	}
+	// A splice here can leave a temp an earlier one held unread.
+	pruneHeld(pkg)
 	if err := uniqueNodeIDs(pkg); err != nil {
 		return err
 	}
@@ -358,6 +360,9 @@ type inlineCompState struct {
 	// readHandles is every node handle an identifier in the package reads,
 	// gathered the first time handleRead asks.
 	readHandles map[*ir.Var]bool
+	// triggeredIDs is every id a test fires an event on, gathered the first
+	// time triggered asks.
+	triggeredIDs map[string]bool
 	// readAbroad is every handle read outside the component that declares it,
 	// which a splice leaves shared (handlesReadAbroad).
 	readAbroad map[*ir.Var]bool
@@ -1454,11 +1459,14 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 	if inner := wrappedNode(n); inner != nil && inner.Handle != nil && inner.Handle != n.Wraps {
 		symRenames[inner.Handle] = n.Wraps
 	}
-	// A handle the body declares and calls a method through, and nothing
-	// outside it reads, is the copy's own, as its state is: the checker
-	// declares one per body, so every copy shared it, and a method of the
-	// copy's calling through it -- an openapi adapter's `refresh` calling its
-	// query's -- could not say which copy's node it meant. A node
+	// A handle the body declares and hands to a call, and nothing outside it
+	// reads, is the copy's own, as its state is: the checker declares one per
+	// body, so every copy shared it, and a method of the copy's calling
+	// through it -- an openapi adapter's `refresh` calling its query's --
+	// could not say which copy's node it meant. Nor could a handler passing it
+	// to the runtime: gtk4's image raises `error` with `imageFailure(frame)`, which
+	// an `avatar` ignoring the argument still evaluates, and two avatars were
+	// refused for a `#frame` neither wrote. A node
 	// passImplicitState moved into a wrapper is the body's still, through the
 	// wrapper's Wraps. One a component outside reads stays shared, since the
 	// reads of it are not in this splice, and so does one only a test
@@ -1486,7 +1494,7 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 		fn.Reads = renameVarList(fn.Reads, symRenames)
 		fn.Writes = renameVarList(fn.Writes, symRenames)
 	}
-	body := renameIdents(splicedBody(comp, typeArgs), renames, symRenames)
+	body := renameIdents(bindLoopIdentities(st.pkg, splicedBody(comp, typeArgs)), renames, symRenames)
 	body = st.spliceLifted(body, varStart, funcStart, symRenames)
 	repointNodeHandles(body, symRenames)
 	st.pointSpliceCalls(comp, symRenames, body, (*hoist.funcs)[funcStart:])
@@ -1558,7 +1566,7 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 	// answer there too. Left as it was, the clone emitted an event nothing
 	// declared a handler for.
 	for i := funcStart; i < len(*hoist.funcs); i++ {
-		(*hoist.funcs)[i].Block = substituteEvents((*hoist.funcs)[i].Block, n.Handlers)
+		(*hoist.funcs)[i].Block = substituteEventsInFunc((*hoist.funcs)[i], n.Handlers)
 	}
 	body = substituteSlots(body, n)
 	body = calleeReadsInContent(body, calleeProps(comp, bindings), renames, symRenames)
@@ -1577,7 +1585,11 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 	// so does one with methods of its own: its handle is the instance a call
 	// of one is made on (an openapi adapter's `query.refresh()`).
 	override := comp.PkgPath() != "" && comp.SpecializedFor != ""
-	carry := override || (comp.PkgPath() != "" && len(comp.Funcs) == 0 && st.handleRead(n.Handle))
+	// And one a test fires an event on, which a target that enters an event
+	// at the node carrying the id finds nowhere else: a table's `reachEnd` is
+	// its list's scroll's, two splices down, and android scrolls the node its
+	// tag names.
+	carry := override || (comp.PkgPath() != "" && len(comp.Funcs) == 0 && (st.handleRead(n.Handle) || st.triggered(n.ID)))
 	// A placed program's instance with methods of its own is spliced with
 	// its methods hoisted and no node of its own, so a test reading it by
 	// its `#id` -- `c.always != null` -- reads the node it renders, which
@@ -1830,13 +1842,30 @@ func ownNodeHandles(comp *ir.Component) []*ir.Var {
 	return out
 }
 
-// handlesCalledIn is every handle comp's body or methods call a method through.
+// handlesCalledIn is every handle comp's body or methods hand to a call: one a
+// method is called through, and a node the target makes itself passed as an
+// argument, which is how a placed platform asks its runtime about one
+// (`imageFailure(frame)`). A component's handle passed along is not: what a
+// test reaches through it (`pages.current`) is found by the shared handle. A
+// prop read through one (`bar.text`) is not a call either, and uniqueNodeIDs
+// refuses it in a body rendered twice.
 func handlesCalledIn(comp *ir.Component) map[*ir.Var]bool {
 	out := map[*ir.Var]bool{}
 	_ = ir.Walk(comp, func(n ir.Node) error {
-		if call, ok := n.(*ir.Call); ok && call.Func != nil {
+		call, ok := n.(*ir.Call)
+		if !ok {
+			return nil
+		}
+		if call.Func != nil {
 			if h, _ := handleReceiver(call); h != nil {
 				out[h] = true
+			}
+		}
+		for _, a := range call.Args {
+			if id, ok := a.Value.(*ir.Ident); ok {
+				if h, ok := id.Sym.(*ir.Var); ok && h.NodeHandle && intrinsicHandle(h) {
+					out[h] = true
+				}
 			}
 		}
 		return nil
@@ -2158,6 +2187,14 @@ func rendersFocusStop(c *ir.Component, seen map[*ir.Component]bool) bool {
 		return !found
 	})
 	return found
+}
+
+// triggered reports whether a test fires an event on the node of this id.
+func (st *inlineCompState) triggered(id string) bool {
+	if st.triggeredIDs == nil {
+		st.triggeredIDs = ir.TriggeredIDs(st.pkg)
+	}
+	return st.triggeredIDs[id]
 }
 
 // singleNode reports whether body renders one node and nothing else.

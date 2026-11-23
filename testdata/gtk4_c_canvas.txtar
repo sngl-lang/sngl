@@ -1854,4 +1854,4 @@ const SnglAsset sngl_assets[] = {
 	{NULL, NULL, 0},
 };
 -- run/c/gtk4 --
-pass sha256:fa05cf69f3510374f02ce65cfbace691
+pass sha256:70d49ef5b5a1e19e5aeb53c7fd00e7ef

@@ -1,0 +1,189 @@
+# ui.table on every target: a row per item, and in each row a cell per
+# column, drawn by the column's `cell` population, which is handed the row --
+# a component, where a cell was a string -- and the column's index, which a
+# column written under a `for` tells itself from the others by.
+#
+# The rows are a ui.list's, so a row is kept by its item's identity and the
+# table reports @reachEnd. A column is a record of a data family whose
+# content binds what its container hands it (`col.cell(item, k)`), which a
+# record's content could not: it was inserted as written, once.
+#
+# The table writes its `selected` and emits `sort` from a population of its
+# list's slots. The walks that find a body's emits and its writes of a
+# two-way prop each switched over the statement kinds and descended no
+# population, so both handlers landed on the body's root, a scroll, and gtk4
+# and win32 did not build.
+
+sngl test --platform=none app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=html app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=bubbletea --language=go app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=fyne --language=go app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=gtk4 --language=go app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=android --language=kotlin app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+-- app.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+struct move {
+    name string
+    kind string
+
+    const func key() => name
+}
+
+var drawn list[string] = []
+var sorts list[string] = []
+var ends = 0
+
+component page ui.node {
+    var moves = [move{name="tackle", kind="normal"}, move{name="ember", kind="fire"}]
+    var extra = ["power", "accuracy"]
+    var chosen = 0
+
+    ui.table #t(items=moves, style={flex=1.0}, selectable=true, :selected=chosen, sortable=true, sortColumn="Name", sortDirection=asc, @sort(col) { sorts.push(col) }, @reachEnd { ends += 1 }) {
+        ui.column(title="Name", flex=2.0) {
+            component cell(m) {
+                ui.text(value=m.name)
+            }
+        }
+        ui.column(title="Type") {
+            component cell(m) {
+                effect(on=m.kind, @mount(kind) { drawn.push(kind) })
+
+                ui.badge(value=m.kind)
+            }
+        }
+        for var title = extra {
+            ui.column(title=title) {
+                component cell(m, k) {
+                    ui.text(value="{m.name} {k}")
+                }
+            }
+        }
+    }
+}
+
+func testACellIsDrawnForEveryRow(t test.Test, c page) {
+    t.assert(drawn.length() == 2)
+    t.assert(drawn[0] == "normal")
+    c.moves.push(move{name="surf", kind="water"})
+    t.assert(drawn.length() == 3)
+    t.assert(drawn[2] == "water")
+}
+
+func testAColumnUnderAForIsHandedItsIndex(t test.Test, c page) {
+    t.assert(c.extra.length() == 2)
+    c.extra.push("pp")
+    t.assert(c.extra.length() == 3)
+}
+
+func testReachEnd(t test.Test, c page) {
+    c.t.reachEnd()
+    t.assert(ends > 0)
+}
+
+ui.window {
+    page
+}
+-- testrun/android/kotlin/app.sngl/page/1 --
+sha256:3b0292c93b544c36f3f265cdf1ef4e1d
+{
+  "results": [
+    {
+      "Desc": "ACellIsDrawnForEveryRow",
+      "Passed": true
+    },
+    {
+      "Desc": "AColumnUnderAForIsHandedItsIndex",
+      "Passed": true
+    },
+    {
+      "Desc": "ReachEnd",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/page/1 --
+sha256:99b28b250239172472091c61a5c41dfb
+{
+  "results": [
+    {
+      "Desc": "ACellIsDrawnForEveryRow",
+      "Passed": true
+    },
+    {
+      "Desc": "AColumnUnderAForIsHandedItsIndex",
+      "Passed": true
+    },
+    {
+      "Desc": "ReachEnd",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/page/1 --
+sha256:4934d3914004c15fc54a65070156707e
+{
+  "results": [
+    {
+      "Desc": "ACellIsDrawnForEveryRow",
+      "Passed": true
+    },
+    {
+      "Desc": "AColumnUnderAForIsHandedItsIndex",
+      "Passed": true
+    },
+    {
+      "Desc": "ReachEnd",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:69d5d17c5aadda016e5426593a519702
+{
+  "results": [
+    {
+      "Desc": "ACellIsDrawnForEveryRow",
+      "Passed": true
+    },
+    {
+      "Desc": "AColumnUnderAForIsHandedItsIndex",
+      "Passed": true
+    },
+    {
+      "Desc": "ReachEnd",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:aee1e8d15a413944550bb54aa15e5f45
+{
+  "results": [
+    {
+      "Desc": "ACellIsDrawnForEveryRow",
+      "Passed": true
+    },
+    {
+      "Desc": "AColumnUnderAForIsHandedItsIndex",
+      "Passed": true
+    },
+    {
+      "Desc": "ReachEnd",
+      "Passed": true
+    }
+  ]
+}

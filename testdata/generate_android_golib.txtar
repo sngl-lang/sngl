@@ -391,7 +391,7 @@ fun MainScreen() {
                 Text(text = golib.Golib.Fib(k__inst0).toString(), modifier = modifierOf(Style(), snglFlexShare).safeDrawingPadding(), style = LocalTextStyle.current.merge(textStyle(Style())), overflow = clampOverflow(null), softWrap = softWrapOf(SnglWhiteSpace.UNSET), maxLines = linesOf(null))
                 Button(onClick = {
                     k__inst0 = (k__inst0 + 1)
-                }, modifier = focusOf(surfaceModifierOf(Style(), snglFlexShare), true).safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = colorOf(null), contentColor = colorOf(null)), shape = buttonShapeOf(Style())) {
+                }, modifier = focusOf(surfaceModifierOf(Style(), snglFlexShare), true).safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = colorOf(null), contentColor = colorOf(null)), shape = buttonShapeOf(Style())) {
                     Text(text = "+", modifier = Modifier)
                 }
             }

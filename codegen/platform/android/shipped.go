@@ -9,8 +9,8 @@ import (
 	"duckfam.us/sngl/ir"
 )
 
-// dateFieldKt is SnglDateField's source, scrollKt SnglScroll's, pagerKt
-// SnglPager's, gridKt SnglGrid's, choosesKt snglChooses's, flexShareKt snglFlexShare's,
+// dateFieldKt is SnglDateField's source, scrollKt SnglScroll's, tabsKt
+// SnglTabs's, gridKt SnglGrid's, choosesKt snglChooses's, flexShareKt snglFlexShare's,
 // flexibleKt snglFlexible's and snglFlexed's, and appbarKt SnglAppBar's with
 // the menu's composables.
 //
@@ -20,11 +20,17 @@ var dateFieldKt string
 //go:embed scroll.kt
 var scrollKt string
 
-//go:embed pager.kt
-var pagerKt string
+//go:embed tabs.kt
+var tabsKt string
 
 //go:embed grid.kt
 var gridKt string
+
+// listKt is SnglList's, a LazyColumn whose rows are composed while they are
+// near the viewport.
+//
+//go:embed list.kt
+var listKt string
 
 //go:embed chooses.kt
 var choosesKt string
@@ -53,6 +59,27 @@ var keysKt string
 //go:embed focus.kt
 var focusKt string
 
+// submitKt is snglSubmitActions's, a one-line field's answer to its IME
+// action, and focusReportKt snglFocusReport's, a field's @focus and @blur.
+//
+//go:embed submit.kt
+var submitKt string
+
+//go:embed focusreport.kt
+var focusReportKt string
+
+// sliderKt is SnglSlider's, which holds the position the user is choosing
+// apart from the program's one-way value.
+//
+//go:embed slider.kt
+var sliderKt string
+
+// iconButtonKt is SnglIconButton's, which draws sngl:ui's icons from paths it
+// carries rather than from material-icons.
+//
+//go:embed iconbutton.kt
+var iconButtonKt string
+
 // shippedComposables are the Kotlin the platform writes beside MainScreen.kt
 // for a program that uses it: a composable by the intrinsic id
 // lib/platform/android declares it under, or a function by the native name a
@@ -64,15 +91,22 @@ var shippedComposables = []struct {
 }{
 	{intrinsic: intrinsicNS + "SnglDateField", name: "SnglDateField", src: dateFieldKt},
 	{intrinsic: intrinsicNS + "SnglScroll", name: "SnglScroll", src: scrollKt},
-	{intrinsic: intrinsicNS + "SnglPager", name: "SnglPager", src: pagerKt},
+	{intrinsic: intrinsicNS + "SnglTabs", name: "SnglTabs", src: tabsKt},
+	{intrinsic: intrinsicNS + "SnglList", name: "SnglList", src: listKt},
 	{intrinsic: intrinsicNS + "SnglGrid", name: "SnglGrid", src: gridKt},
 	{call: "snglChooses", name: "SnglChooses", src: choosesKt},
 	{intrinsic: intrinsicNS + "Screen", name: "SnglAppBar", src: appbarKt},
 	{call: flexShareName, name: "SnglFlexShare", src: flexShareKt},
 	{intrinsic: intrinsicNS + "SnglScroll", call: "snglFlexible", name: "SnglFlexible", src: flexibleKt},
+	// A list's row is a column marked as a vbox's is.
+	{intrinsic: intrinsicNS + "SnglList", name: "SnglFlexible", src: flexibleKt},
 	{intrinsic: windowKeys, name: "SnglWindowKeys", src: keysKt},
 	{call: "snglUnfocusable", name: "SnglUnfocusable", src: focusKt},
+	{call: "snglSubmitActions", name: "SnglSubmitActions", src: submitKt},
+	{call: "snglFocusReport", name: "SnglFocusReport", src: focusReportKt},
 	{intrinsic: intrinsicNS + "SnglDrawer", name: "SnglDrawer", src: drawerKt},
+	{intrinsic: intrinsicNS + "SnglSlider", name: "SnglSlider", src: sliderKt},
+	{intrinsic: intrinsicNS + "SnglIconButton", name: "SnglIconButton", src: iconButtonKt},
 }
 
 // windowKeys is what shippedUses reports rendered for a Screen that hears
@@ -90,10 +124,12 @@ const (
 // into the package MainScreen.kt is in, beside it.
 func emitShippedComposables(req *codegen.Request, sink codegen.Sink, mainScreen, pkg string) error {
 	rendered, called := shippedUses(req.Pkg)
+	written := map[string]bool{}
 	for _, c := range shippedComposables {
-		if !rendered[c.intrinsic] && !called[c.call] {
+		if !rendered[c.intrinsic] && !called[c.call] || written[c.name] {
 			continue
 		}
+		written[c.name] = true
 		src := strings.Replace(c.src, "package PACKAGE", "package "+pkg, 1)
 		if err := writeAndroidFile(sink, path.Join(path.Dir(mainScreen), c.name+".kt"), []byte(src)); err != nil {
 			return err

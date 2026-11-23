@@ -52,9 +52,17 @@ component widgets node {
             text(value="other")
         }
     }
-    table #table(columns=["A", "B"]) {
-        tableRow(cells=["1", "2"])
-        tableRow(cells=["3", "4"])
+    table #table(items=[["1", "2"], ["3", "4"]]) {
+        column(title="A") {
+            component cell(r) {
+                text(value=r[0])
+            }
+        }
+        column(title="B") {
+            component cell(r) {
+                text(value=r[1])
+            }
+        }
     }
     tree #tree {
         treeItem(label="root") {
@@ -162,24 +170,36 @@ body { font-family: system-ui, sans-serif; }
     <span data-sngl-slot="3" style="display:contents"></span>
   </sngl-swipe>
 </div>
-<table id="$14" style="border-collapse:collapse" width="100%" data-sngl-id="table">
-  <thead>
-    <tr>
-      <th style="padding:8px;text-align:left;border-bottom:2px solid #ddd">A</th>
-      <th style="padding:8px;text-align:left;border-bottom:2px solid #ddd">B</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td style="padding:8px;border-bottom:1px solid #eee">1</td>
-      <td style="padding:8px;border-bottom:1px solid #eee">2</td>
-    </tr>
-    <tr>
-      <td style="padding:8px;border-bottom:1px solid #eee">3</td>
-      <td style="padding:8px;border-bottom:1px solid #eee">4</td>
-    </tr>
-  </tbody>
-</table>
+<div class="sngl-scroll sngl-scroll-vertical" data-sngl-id="table">
+  <table style="border-collapse:collapse" width="100%">
+    <thead>
+      <tr>
+        <th style="padding:8px;text-align:left;border-bottom:2px solid #ddd">A</th>
+        <th style="padding:8px;text-align:left;border-bottom:2px solid #ddd">B</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="background-color:#00000000">
+        <td style="padding:8px;border-bottom:1px solid #eee">
+          <span>1</span>
+        </td>
+        <td style="padding:8px;border-bottom:1px solid #eee">
+          <span>2</span>
+        </td>
+      </tr>
+      <tr style="background-color:#00000000">
+        <td style="padding:8px;border-bottom:1px solid #eee">
+          <span>3</span>
+        </td>
+        <td style="padding:8px;border-bottom:1px solid #eee">
+          <span>4</span>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <sngl-reach-end>
+  </sngl-reach-end>
+</div>
 <ul id="$15" style="padding-left:16px;list-style-type:none" data-sngl-id="tree">
   <li style="padding-left:0px">root</li>
   <li style="padding-left:16px">child</li>
@@ -199,6 +219,10 @@ body { font-family: system-ui, sans-serif; }
 .sngl-image-fill img { object-fit: fill; }
 .sngl-image-none img { object-fit: none; }
 .sngl-image-scaleDown img { object-fit: scale-down; }
+.sngl-scroll-vertical { overflow-x: hidden; overflow-y: auto; }
+.sngl-scroll-horizontal { overflow-x: auto; overflow-y: hidden; display: flex; align-items: flex-start; }
+.sngl-scroll-horizontal > *, .sngl-scroll-horizontal > [data-sngl-slot] > *, .sngl-scroll-horizontal > [data-sngl-inst] > * { flex: none; }
+.sngl-scroll-both { overflow: auto; }
 </style>
 
 <script>
@@ -219,7 +243,7 @@ window.__sngl_reset = (pre) => {
 window.__sngl_boot = () => {
 (() => {
   // sngl-entry.js
-  var state = { name: "Bob", fruit: "b", pick: "y", note: "hi", sel: 0, open: true, checked__inst0: true, selected__inst0: 0, selected__inst1: "" };
+  var state = { name: "Bob", fruit: "b", pick: "y", note: "hi", sel: 0, open: true, checked__inst0: true, selected__inst0: "" };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
   state.inputInput = (p) => {
@@ -241,10 +265,6 @@ window.__sngl_boot = () => {
   state.areaChange = (p) => {
     Object.assign($12, p);
     $12.dispatchEvent(Object.assign(new Event("change"), p));
-  };
-  state.tableSelected = (p) => {
-    Object.assign($14, p);
-    $14.dispatchEvent(Object.assign(new Event("selected"), p));
   };
   state.treeSelected = (p) => {
     Object.assign($15, p);
@@ -322,20 +342,18 @@ window.__sngl_boot = () => {
     ;
   }
   function __snglTeardown() {
-    for (const [__inst7_live_di, _] of __inst7_live.entries()) {
+    for (const [__inst7_live_dk, __inst7_live_dv] of __inst7_live.entries()) {
       ;
-      let __inst7_live_dj = __inst7_live.length - 1 - __inst7_live_di;
-      __inst7_live[__inst7_live_dj].__destroy();
+      __inst7_live_dv.__destroy();
     }
     ;
-    __inst7_live = [];
-    for (const [__inst5_live_di, _] of __inst5_live.entries()) {
+    __inst7_live = /* @__PURE__ */ new Map([]);
+    for (const [__inst5_live_dk, __inst5_live_dv] of __inst5_live.entries()) {
       ;
-      let __inst5_live_dj = __inst5_live.length - 1 - __inst5_live_di;
-      __inst5_live[__inst5_live_dj].__destroy();
+      __inst5_live_dv.__destroy();
     }
     ;
-    __inst5_live = [];
+    __inst5_live = /* @__PURE__ */ new Map([]);
     for (const [__inst3_live_di, _] of __inst3_live.entries()) {
       ;
       let __inst3_live_dj = __inst3_live.length - 1 - __inst3_live_di;
@@ -450,12 +468,12 @@ window.__sngl_boot = () => {
     let __prop___p2 = __p2;
     let __prop___on0 = __on0;
     function __set___p0(__v) {
-      if (((a, b) => a == null || b == null ? a === b : a.label === b.label && a.disabled === b.disabled && a.__id === b.__id)(__prop___p0, __v)) {
+      if (((a, b) => a == null || b == null ? a === b : a.id === b.id && (a.elem.label === b.elem.label && a.elem.disabled === b.elem.disabled && a.elem.__id === b.elem.__id))(__prop___p0, __v)) {
         return;
       }
       __prop___p0 = __v;
-      __n4.textContent = __prop___p0.label;
-      __n4.disabled = __prop___p0.disabled;
+      __n4.textContent = __prop___p0.elem.label;
+      __n4.disabled = __prop___p0.elem.disabled;
     }
     function __set___p1(__v) {
       if (__prop___p1 === __v) {
@@ -479,8 +497,8 @@ window.__sngl_boot = () => {
       __prop___on0 = __v;
     }
     let __n4 = document.createElement("button");
-    __n4.textContent = __prop___p0.label;
-    __n4.disabled = __prop___p0.disabled;
+    __n4.textContent = __prop___p0.elem.label;
+    __n4.disabled = __prop___p0.elem.disabled;
     __n4.setAttribute("style", "padding-top:8px;padding-right:16px;padding-bottom:8px;padding-left:16px;background-color:#00000000;cursor:pointer");
     _snglSetStyles(__n4.style, [{ property: "border", value: "none" }, { property: "border-radius", value: "0px" }, { property: "border-bottom", value: __prop___p1 === __prop___p2 ? "2px solid currentColor" : "2px solid transparent" }]);
     __n4.style.setProperty("font-weight", (__prop___p1 === __prop___p2 ? "bold" : "normal") === "normal" ? "normal" : (__prop___p1 === __prop___p2 ? "bold" : "normal") === "bold" ? "bold" : (__prop___p1 === __prop___p2 ? "bold" : "normal") === "lighter" ? "lighter" : (__prop___p1 === __prop___p2 ? "bold" : "normal") === "bolder" ? "bolder" : "");
@@ -526,7 +544,7 @@ window.__sngl_boot = () => {
       __n5.hidden = __prop___p0 !== __prop___p1;
     }
     function __set___p2(__v) {
-      if (((a, b) => a == null || b == null ? a === b : a.label === b.label && a.disabled === b.disabled && a.__id === b.__id)(__prop___p2, __v)) {
+      if (((a, b) => a == null || b == null ? a === b : a.id === b.id && (a.elem.label === b.elem.label && a.elem.disabled === b.elem.disabled && a.elem.__id === b.elem.__id))(__prop___p2, __v)) {
         return;
       }
       __prop___p2 = __v;
@@ -544,7 +562,7 @@ window.__sngl_boot = () => {
             let __place8_prev = __slot4;
             let __place8_i = 0;
             __slot4 = [];
-            if (__prop___p2.__id === 0) {
+            if (__prop___p2.elem.__id === 0) {
               let __n12 = document.createElement("span");
               __n12.textContent = "panel";
               let __place8_i_ref0 = null;
@@ -558,7 +576,7 @@ window.__sngl_boot = () => {
               }
               __slot4.push(__n12);
             } else {
-              if (__prop___p2.__id === 1) {
+              if (__prop___p2.elem.__id === 1) {
                 let __n13 = document.createElement("span");
                 __n13.textContent = "other";
                 let __place8_i_ref1 = null;
@@ -610,11 +628,11 @@ window.__sngl_boot = () => {
   var __rendering1 = false;
   var __renderAgain1 = false;
   var __slot2 = [];
-  var __inst5_live = [];
+  var __inst5_live = /* @__PURE__ */ new Map([]);
   var __rendering2 = false;
   var __renderAgain2 = false;
   var __slot3 = [];
-  var __inst7_live = [];
+  var __inst7_live = /* @__PURE__ */ new Map([]);
   var __rendering3 = false;
   var __renderAgain3 = false;
   function __renderSlot0(parent) {
@@ -762,22 +780,28 @@ window.__sngl_boot = () => {
           let __place4_prev = __slot2;
           let __place4_i = 0;
           __slot2 = [];
-          let __inst5_next = [];
-          let __inst5_i = 0;
-          for (const [k, t] of [{ label: "One", disabled: false, __id: 0 }, { label: "Two", disabled: false, __id: 1 }].entries()) {
+          let __inst5_next = /* @__PURE__ */ new Map([]);
+          let __inst5_seen = /* @__PURE__ */ new Map([]);
+          for (const [k, t] of [{ id: "0", elem: { label: "One", disabled: false, __id: 0 } }, { id: "1", elem: { label: "Two", disabled: false, __id: 1 } }].entries()) {
             let __n8 = null;
-            if (__inst5_live.length > __inst5_i) {
-              __n8 = __inst5_live[__inst5_i];
+            let __key6 = String(t.id);
+            let __key6_n = __inst5_seen.has(__key6) ? __inst5_seen.get(__key6) : 0;
+            __inst5_seen.set(__key6, __key6_n + 1);
+            if (__key6_n > 0) {
+              __key6 = __key6 + "#" + String(__key6_n);
+            }
+            if (__inst5_live.has(__key6)) {
+              __n8 = __inst5_live.has(__key6) ? __inst5_live.get(__key6) : null;
               __n8.__set___on0(() => {
                 state.sel = k;
-                for (const [__inst5_live_ui, _] of __inst5_live.entries()) {
+                for (const [__inst5_live_uk, __inst5_live_uv] of __inst5_live.entries()) {
                   ;
-                  __inst5_live[__inst5_live_ui].__set___p2(state.sel);
+                  __inst5_live_uv.__set___p2(state.sel);
                 }
                 ;
-                for (const [__inst7_live_ui, _] of __inst7_live.entries()) {
+                for (const [__inst7_live_uk, __inst7_live_uv] of __inst7_live.entries()) {
                   ;
-                  __inst7_live[__inst7_live_ui].__set___p1(state.sel);
+                  __inst7_live_uv.__set___p1(state.sel);
                 }
                 ;
               });
@@ -785,26 +809,25 @@ window.__sngl_boot = () => {
               __n8.__set___p1(k);
               __n8.__set___p2(state.sel);
             } else {
-              if (__inst5_live.length > __inst5_i) {
-                __inst5_live[__inst5_i].__destroy();
+              if (__inst5_live.has(__key6)) {
+                (__inst5_live.has(__key6) ? __inst5_live.get(__key6) : null).__destroy();
               }
               let __n8__made = __cf___child2({ __p0: t, __p1: k, __p2: state.sel, __on0: () => {
                 state.sel = k;
-                for (const [__inst5_live_ui, _] of __inst5_live.entries()) {
+                for (const [__inst5_live_uk, __inst5_live_uv] of __inst5_live.entries()) {
                   ;
-                  __inst5_live[__inst5_live_ui].__set___p2(state.sel);
+                  __inst5_live_uv.__set___p2(state.sel);
                 }
                 ;
-                for (const [__inst7_live_ui, _] of __inst7_live.entries()) {
+                for (const [__inst7_live_uk, __inst7_live_uv] of __inst7_live.entries()) {
                   ;
-                  __inst7_live[__inst7_live_ui].__set___p1(state.sel);
+                  __inst7_live_uv.__set___p1(state.sel);
                 }
                 ;
               } });
               __n8 = __n8__made;
             }
-            __inst5_next.push(__n8);
-            __inst5_i = __inst5_i + 1;
+            __inst5_next.set(__key6, __n8);
             let __n8__el = __n8.__root;
             let __place4_i_ref0 = null;
             if (__place4_i < __place4_prev.length) {
@@ -817,10 +840,9 @@ window.__sngl_boot = () => {
             }
             __slot2.push(__n8__el);
           }
-          for (const [__inst5_i_d, _] of __inst5_live.entries()) {
-            let __inst5_i_j = __inst5_live.length - 1 - __inst5_i_d;
-            if (__inst5_i_j >= __inst5_i) {
-              __inst5_live[__inst5_i_j].__destroy();
+          for (const [__inst5_live_k, __inst5_live_v] of __inst5_live.entries()) {
+            if (!__inst5_next.has(__inst5_live_k)) {
+              __inst5_live_v.__destroy();
             }
           }
           __inst5_live = __inst5_next;
@@ -847,24 +869,29 @@ window.__sngl_boot = () => {
           let __place6_prev = __slot3;
           let __place6_i = 0;
           __slot3 = [];
-          let __inst7_next = [];
-          let __inst7_i = 0;
-          for (const [k, t] of [{ label: "One", disabled: false, __id: 0 }, { label: "Two", disabled: false, __id: 1 }].entries()) {
+          let __inst7_next = /* @__PURE__ */ new Map([]);
+          let __inst7_seen = /* @__PURE__ */ new Map([]);
+          for (const [k, t] of [{ id: "0", elem: { label: "One", disabled: false, __id: 0 } }, { id: "1", elem: { label: "Two", disabled: false, __id: 1 } }].entries()) {
             let __n9 = null;
-            if (__inst7_live.length > __inst7_i) {
-              __n9 = __inst7_live[__inst7_i];
+            let __key8 = String(t.id);
+            let __key8_n = __inst7_seen.has(__key8) ? __inst7_seen.get(__key8) : 0;
+            __inst7_seen.set(__key8, __key8_n + 1);
+            if (__key8_n > 0) {
+              __key8 = __key8 + "#" + String(__key8_n);
+            }
+            if (__inst7_live.has(__key8)) {
+              __n9 = __inst7_live.has(__key8) ? __inst7_live.get(__key8) : null;
               __n9.__set___p0(k);
               __n9.__set___p1(state.sel);
               __n9.__set___p2(t);
             } else {
-              if (__inst7_live.length > __inst7_i) {
-                __inst7_live[__inst7_i].__destroy();
+              if (__inst7_live.has(__key8)) {
+                (__inst7_live.has(__key8) ? __inst7_live.get(__key8) : null).__destroy();
               }
               let __n9__made = __cf___child3({ __p0: k, __p1: state.sel, __p2: t });
               __n9 = __n9__made;
             }
-            __inst7_next.push(__n9);
-            __inst7_i = __inst7_i + 1;
+            __inst7_next.set(__key8, __n9);
             let __n9__el = __n9.__root;
             let __place6_i_ref0 = null;
             if (__place6_i < __place6_prev.length) {
@@ -877,10 +904,9 @@ window.__sngl_boot = () => {
             }
             __slot3.push(__n9__el);
           }
-          for (const [__inst7_i_d, _] of __inst7_live.entries()) {
-            let __inst7_i_j = __inst7_live.length - 1 - __inst7_i_d;
-            if (__inst7_i_j >= __inst7_i) {
-              __inst7_live[__inst7_i_j].__destroy();
+          for (const [__inst7_live_k, __inst7_live_v] of __inst7_live.entries()) {
+            if (!__inst7_next.has(__inst7_live_k)) {
+              __inst7_live_v.__destroy();
             }
           }
           __inst7_live = __inst7_next;
@@ -895,6 +921,54 @@ window.__sngl_boot = () => {
       }
     }
   }
+  function String(v) {
+    return "" + v;
+  }
+  if (!customElements.get("sngl-reach-end")) customElements.define("sngl-reach-end", class extends HTMLElement {
+    connectedCallback() {
+      const box = this.parentElement;
+      if (!box) return;
+      this.style.display = "block";
+      const across = box.classList.contains("sngl-scroll-horizontal");
+      const fire = () => this.dispatchEvent(new Event("reachEnd"));
+      const near = () => {
+        const at = this.getBoundingClientRect(), view = box.getBoundingClientRect();
+        return across ? at.left - view.right <= box.clientWidth / 2 : at.top - view.bottom <= box.clientHeight / 2;
+      };
+      this._io = new IntersectionObserver((es) => {
+        if (es[es.length - 1].isIntersecting) fire();
+      }, { root: box, rootMargin: across ? "0px 50% 0px 0px" : "0px 0px 50% 0px" });
+      this._io.observe(this);
+      const where = () => across ? this.offsetLeft : this.offsetTop;
+      let last = where(), asked = false;
+      const grew = () => {
+        const h = where();
+        if (h !== last && !asked) {
+          asked = true;
+          requestAnimationFrame(() => {
+            asked = false;
+            if (this.isConnected && near()) fire();
+          });
+        }
+        last = h;
+      };
+      this._ro = new ResizeObserver(grew);
+      const watch = (c) => {
+        if (c !== this && c.nodeType === 1) this._ro.observe(c);
+      };
+      for (const c of box.children) watch(c);
+      this._mo = new MutationObserver((ms) => {
+        for (const m of ms) if (m.target === box) m.addedNodes.forEach(watch);
+        grew();
+      });
+      this._mo.observe(box, { childList: true, subtree: true });
+    }
+    disconnectedCallback() {
+      if (this._io) this._io.disconnect();
+      if (this._ro) this._ro.disconnect();
+      if (this._mo) this._mo.disconnect();
+    }
+  });
   if (!customElements.get("sngl-swipe")) customElements.define("sngl-swipe", class extends HTMLElement {
     connectedCallback() {
       this.style.display = "block";
@@ -937,7 +1011,6 @@ window.__sngl_boot = () => {
   }
   var $10 = document.getElementById("$10");
   var $12 = document.getElementById("$12");
-  var $14 = document.getElementById("$14");
   var $15 = document.getElementById("$15");
   var $16 = document.getElementById("$16");
   var $6 = document.getElementById("$6");
@@ -977,24 +1050,21 @@ window.__sngl_boot = () => {
     if (k !== state.sel) {
       ;
       state.sel = k;
-      for (const [__inst5_live_ui, _] of __inst5_live.entries()) {
+      for (const [__inst5_live_uk, __inst5_live_uv] of __inst5_live.entries()) {
         ;
-        __inst5_live[__inst5_live_ui].__set___p2(state.sel);
+        __inst5_live_uv.__set___p2(state.sel);
       }
       ;
-      for (const [__inst7_live_ui, _] of __inst7_live.entries()) {
+      for (const [__inst7_live_uk, __inst7_live_uv] of __inst7_live.entries()) {
         ;
-        __inst7_live[__inst7_live_ui].__set___p1(state.sel);
+        __inst7_live_uv.__set___p1(state.sel);
       }
       ;
     }
     ;
   });
-  $14.addEventListener("selected", function(e) {
-    state.selected__inst0 = e;
-  });
   $15.addEventListener("selected", function(e) {
-    state.selected__inst1 = e;
+    state.selected__inst0 = e;
   });
   function __sngl_init() {
     $6.value = state.name;
@@ -1009,9 +1079,9 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:7fd9c6bcaf58cde92d3c50248a4b3d6a
+pass sha256:589d9ee7d66d8eb007de69972b81ed9b
 -- testrun/html/none/component_browser_markup.sngl/widgets/1 --
-sha256:7ba21724d4ba543b28c97581ecf95800
+sha256:91f922eb53ad984526edd01bc4511b87
 {
   "results": [
     {

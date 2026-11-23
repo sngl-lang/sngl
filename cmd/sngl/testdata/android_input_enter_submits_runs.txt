@@ -1,0 +1,92 @@
+# On android a ui.input is one line, as its declaration says: Enter on a
+# hardware keyboard, or the on-screen keyboard's action key, is the field's
+# IME action, which commits the text -- @change -- and then @submit, as gtk4's
+# activate commits it. Before, the field was an OutlinedTextField of several
+# lines, and Enter typed a line break into it and submitted nothing.
+#
+# `type` is the keyboard asked for, `maxLength` cuts what arrives, and the
+# field reports its focus arriving and leaving.
+#
+# The key is pressed as the window test's keys are (keys.kt's snglPressKey),
+# into the decor view, where the focused field takes it.
+
+sngl test --platform=android --language=kotlin enter.sngl
+stdout 'ok   4 tests, 0 failures'
+
+-- enter.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+component app root {
+    var server = ""
+    var heard = ""
+    var submitted = 0
+    var code = ""
+
+    ui.window #main(title="Enter") {
+        ui.vbox {
+            ui.input #address(
+                placeholder = "cog.example.com",
+                type = url,
+                :value = server,
+                @change(v) { heard = heard + "[change " + v + "]" },
+                @focus { heard = heard + "[focus]" },
+                @blur { heard = heard + "[blur]" },
+                @submit {
+                    heard = heard + "[submit]"
+                    submitted += 1
+                },
+            )
+            ui.input #pin(:value=code, type=number, maxLength=4)
+        }
+    }
+}
+
+app()
+
+func testEnterSubmitsAndTypesNoLine(t test.Test, c app) {
+    c.address.focus()
+    c.main.key(ui.KeyPress{key="h", editing=true}, func() {})
+    c.main.key(ui.KeyPress{key="Enter", editing=true}, func() {})
+    t.assert(c.server == "h")
+    t.assert(c.submitted == 1)
+}
+
+func testEnterCommitsBeforeItSubmits(t test.Test, c app) {
+    c.address.focus()
+    c.main.key(ui.KeyPress{key="Enter", editing=true}, func() {})
+    t.assert(c.heard == "[focus][change ][submit]")
+}
+
+func testFocusArrivingAndLeavingIsHeard(t test.Test, c app) {
+    c.address.focus()
+    c.main.key(ui.KeyPress{key="Tab", editing=true}, func() {})
+    t.assert(c.heard == "[focus][blur]")
+}
+
+func testMaxLengthCapsWhatIsTyped(t test.Test, c app) {
+    c.pin.input("123456")
+    t.assert(c.code == "1234")
+}
+-- testrun/android/kotlin/enter.sngl/app/1 --
+sha256:171d495c89c5a81b389bc365508f1a1a
+{
+  "results": [
+    {
+      "Desc": "EnterCommitsBeforeItSubmits",
+      "Passed": true
+    },
+    {
+      "Desc": "EnterSubmitsAndTypesNoLine",
+      "Passed": true
+    },
+    {
+      "Desc": "FocusArrivingAndLeavingIsHeard",
+      "Passed": true
+    },
+    {
+      "Desc": "MaxLengthCapsWhatIsTyped",
+      "Passed": true
+    }
+  ]
+}

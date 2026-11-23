@@ -493,7 +493,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				for _, i := range []__anon_id_elem_cdfd47{__anon_id_elem_cdfd47{Id: "1", Elem: 1}, __anon_id_elem_cdfd47{Id: "2", Elem: 2}, __anon_id_elem_cdfd47{Id: "3", Elem: 3}} {
 					_ = i
 					if m.__focusLoop0_cursor == __focusPos0 {
-						m.got = i.Elem
+						var __held_v int = i.Elem
+						m.got = __held_v
 						return
 					}
 					__focusPos0++
@@ -684,7 +685,8 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 		m.__n4 = fynelayout.NewButton("", nil)
 		m.__n4.SetText(("p" + fmt.Sprint(i.Elem)))
 		m.__n4.OnTapped = func() {
-			m.got = i.Elem
+			var __held_v int = i.Elem
+			m.got = __held_v
 			m.__n1.SetText(("got=" + fmt.Sprint(m.got)))
 		}
 		m.__n3.Add(m.__n4)
@@ -767,8 +769,9 @@ fun MainScreen() {
                 for (i in listOf(__anon_id_elem_cdfd47(id = "1", elem = 1), __anon_id_elem_cdfd47(id = "2", elem = 2), __anon_id_elem_cdfd47(id = "3", elem = 3))) {
                     key(i.id) {
                         Button(onClick = {
-                            got = i.elem
-                        }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                            var __held_v = i.elem
+                            got = __held_v
+                        }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                             Text(text = ("p" + i.elem.toString()), modifier = Modifier)
                         }
                     }
@@ -778,7 +781,7 @@ fun MainScreen() {
             Row(modifier = Modifier.snglFlexible(true)) {
                 Button(onClick = {
                     got = 5
-                }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = "inc", modifier = Modifier)
                 }
             }
@@ -956,15 +959,18 @@ body { font-family: system-ui, sans-serif; }
   var $6 = document.getElementById("$6");
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   $2.addEventListener("click", function() {
-    state.got = 1;
+    let __held_v = 1;
+    state.got = __held_v;
     __n1.textContent = "got=" + String(state.got);
   });
   $3.addEventListener("click", function() {
-    state.got = 2;
+    let __held_v = 2;
+    state.got = __held_v;
     __n1.textContent = "got=" + String(state.got);
   });
   $4.addEventListener("click", function() {
-    state.got = 3;
+    let __held_v = 3;
+    state.got = __held_v;
     __n1.textContent = "got=" + String(state.got);
   });
   $6.addEventListener("click", function() {
@@ -979,10 +985,10 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:265f1db0673272201b9762042f47086d
+pass sha256:b5f59b69385ecc855861975745c40f92
 -- run/go/fyne --
-pass sha256:9c7b6cb440f83fd02e12ea5b7d05a6f1
+pass sha256:48b2672dda7c75aa6c1be1b0d28c66ff
 -- run/kotlin/android --
-pass sha256:35be349eabc423175d91559da62b58cc
+pass sha256:b7c445b9d2ba18400a178d661c66ff0c
 -- run/none/html --
-pass sha256:e062eb15bbca01392e58af8c753422a6
+pass sha256:750210a16522d809bff587c11c4b4bb3

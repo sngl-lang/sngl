@@ -2791,7 +2791,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         Button(onClick = {
             state.items.add(3)
-        }, modifier = Modifier.testTag("add"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("add"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "add", modifier = Modifier)
         }
         for (i in __identified1(state.items)) {
@@ -2825,7 +2825,7 @@ fun Card(start: Int = 0, __ctx_flexShare: (Float) -> androidx.compose.ui.Modifie
     Column(modifier = Modifier.snglFlexible(false)) {
         Button(onClick = {
             rows.add((start + 100))
-        }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "more", modifier = Modifier)
         }
         for (r in __identified0(rows)) {
@@ -2841,12 +2841,12 @@ fun Card(start: Int = 0, __ctx_flexShare: (Float) -> androidx.compose.ui.Modifie
 }
 
 fun __identified0(__xs: List<Int>): List<__anon_id_elem_cdfd47> {
-    var __seen = mapOf<String, Int>()
+    var __seen = mutableMapOf<String, Int>()
     var __out = mutableListOf<__anon_id_elem_cdfd47>()
     for (__x in __xs) {
     	var __id = __x.toString().replace("#", "##")
     	var __n = __seen.getOrDefault(__id, 0)
-    	__seen = __seen + (__id to (__n + 1))
+    	__seen[__id] = (__n + 1)
     	if ((__n > 0)) {
     		__id = ((__id + "#") + __n.toString())
     	}
@@ -2856,12 +2856,12 @@ fun __identified0(__xs: List<Int>): List<__anon_id_elem_cdfd47> {
 }
 
 fun __identified1(__xs: List<Int>): List<__anon_id_elem_cdfd47> {
-    var __seen = mapOf<String, Int>()
+    var __seen = mutableMapOf<String, Int>()
     var __out = mutableListOf<__anon_id_elem_cdfd47>()
     for (__x in __xs) {
     	var __id = __x.toString().replace("#", "##")
     	var __n = __seen.getOrDefault(__id, 0)
-    	__seen = __seen + (__id to (__n + 1))
+    	__seen[__id] = (__n + 1)
     	if ((__n > 0)) {
     		__id = ((__id + "#") + __n.toString())
     	}
@@ -2871,12 +2871,12 @@ fun __identified1(__xs: List<Int>): List<__anon_id_elem_cdfd47> {
 }
 
 fun __identified2(__xs: List<Int>): List<__anon_id_elem_cdfd47> {
-    var __seen = mapOf<String, Int>()
+    var __seen = mutableMapOf<String, Int>()
     var __out = mutableListOf<__anon_id_elem_cdfd47>()
     for (__x in __xs) {
     	var __id = __x.toString().replace("#", "##")
     	var __n = __seen.getOrDefault(__id, 0)
-    	__seen = __seen + (__id to (__n + 1))
+    	__seen[__id] = (__n + 1)
     	if ((__n > 0)) {
     		__id = ((__id + "#") + __n.toString())
     	}
@@ -3696,6 +3696,6 @@ pass sha256:0edfea225cb311430e4245b0db1e981b
 -- run/go/gtk4 --
 pass sha256:d83073ca0d5af9ce17043c42edabcd91
 -- run/kotlin/android --
-pass sha256:1d933a768c970be005304ec22d00d2db
+pass sha256:92b176f289ca177d59fc3cfaa5639db1
 -- run/none/html --
 pass sha256:7a380c28dd68c4d8631798706645e73f

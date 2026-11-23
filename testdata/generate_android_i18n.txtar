@@ -90,7 +90,7 @@ fun MainScreen() {
             Button(onClick = {
                 count__inst0 = (count__inst0 + 1)
                 label__inst0 = I18n.translate(__ctx_locale__inst0, "You have {count, plural, one{# item} other{# items}}", "You have {count, plural, one{# item} other{# items}}", mapOf("count" to count__inst0))
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "Add", modifier = Modifier)
             }
         }
@@ -582,4 +582,4 @@ private fun loadManifest(ctx: Context): Manifest {
     }
 }
 -- run/kotlin/android --
-pass sha256:ab434fef235e802b80f983efe035b358
+pass sha256:41140a9e44859fdfb3c5b62386a39743

@@ -88,6 +88,11 @@ type Tab__record struct {
 type Test struct {
 }
 
+type __anon_id_elem_d6a140 struct {
+	Id   string
+	Elem Tab__record
+}
+
 type Style struct {
 	Padding        *Measurement
 	PaddingTop     *Measurement
@@ -369,8 +374,8 @@ func SpaceOf(m__r3 *Measurement, across bool) int {
 
 func (m *Model) __focusLoop0_len() int {
 	var __focusCount int = 0
-	for _, t__r0 := range []Tab__record{Tab__record{Label: "Overview"}, Tab__record{Label: "Details", __id: 1}, Tab__record{Label: "Settings", Disabled: true, __id: 2}} {
-		if !t__r0.Disabled {
+	for _, t__r0 := range []__anon_id_elem_d6a140{__anon_id_elem_d6a140{Id: "0", Elem: Tab__record{Label: "Overview"}}, __anon_id_elem_d6a140{Id: "1", Elem: Tab__record{Label: "Details", __id: 1}}, __anon_id_elem_d6a140{Id: "2", Elem: Tab__record{Label: "Settings", Disabled: true, __id: 2}}} {
+		if !t__r0.Elem.Disabled {
 			__focusCount = (__focusCount + 1)
 		}
 	}
@@ -487,13 +492,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case msg.Code == tea.KeyEnter && m.__focusID == 0 && (m.__pressing || m.__focusShown()):
 			func() {
 				__focusPos0 := 0
-				for k, t__r0 := range []Tab__record{Tab__record{Label: "Overview"}, Tab__record{Label: "Details", __id: 1}, Tab__record{Label: "Settings", Disabled: true, __id: 2}} {
+				for k, t__r0 := range []__anon_id_elem_d6a140{__anon_id_elem_d6a140{Id: "0", Elem: Tab__record{Label: "Overview"}}, __anon_id_elem_d6a140{Id: "1", Elem: Tab__record{Label: "Details", __id: 1}}, __anon_id_elem_d6a140{Id: "2", Elem: Tab__record{Label: "Settings", Disabled: true, __id: 2}}} {
 					_ = k
 					_ = t__r0
-					if !t__r0.Disabled {
+					if !t__r0.Elem.Disabled {
 						if m.__focusLoop0_cursor == __focusPos0 {
 							m.idx = k
-							m.changed = k
+							var __held_i int = k
+							m.changed = __held_i
 							return
 						}
 						__focusPos0++
@@ -544,7 +550,7 @@ func (m Model) View() tea.View {
 	__focusPos0 := 0
 	_ = __focusPos0
 	var content_0_0Items []string
-	for k, t__r0 := range []Tab__record{Tab__record{Label: "Overview"}, Tab__record{Label: "Details", __id: 1}, Tab__record{Label: "Settings", Disabled: true, __id: 2}} {
+	for k, t__r0 := range []__anon_id_elem_d6a140{__anon_id_elem_d6a140{Id: "0", Elem: Tab__record{Label: "Overview"}}, __anon_id_elem_d6a140{Id: "1", Elem: Tab__record{Label: "Details", __id: 1}}, __anon_id_elem_d6a140{Id: "2", Elem: Tab__record{Label: "Settings", Disabled: true, __id: 2}}} {
 		_ = k
 		_ = t__r0
 		var content_0_0Item string
@@ -553,9 +559,9 @@ func (m Model) View() tea.View {
 		if content_0_0ItemFocused {
 			content_0_0ItemPrefix = ">"
 		}
-		content_0_0Item = tui.Focused(tui.TabLook((k == m.idx), (k == 0), t__r0.Disabled, "underline"), content_0_0ItemFocused).Render(content_0_0ItemPrefix + " " + fmt.Sprint(t__r0.Label))
+		content_0_0Item = tui.Focused(tui.TabLook((k == m.idx), (k == 0), t__r0.Elem.Disabled, "underline"), content_0_0ItemFocused).Render(content_0_0ItemPrefix + " " + fmt.Sprint(t__r0.Elem.Label))
 		content_0_0Item = m.__clicks.Mark(snglStop{slot: 0, pos: __focusPos0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, content_0_0Item)
-		if !t__r0.Disabled {
+		if !t__r0.Elem.Disabled {
 			__focusPos0++
 		}
 		content_0_0Items = append(content_0_0Items, content_0_0Item)
@@ -584,21 +590,21 @@ func (m Model) View() tea.View {
 		var content_1_0Children []string
 		var content_1_0_0 string
 		var content_1_0_0Items []string
-		for k, t__r1 := range []Tab__record{Tab__record{Label: "Overview"}, Tab__record{Label: "Details", __id: 1}, Tab__record{Label: "Settings", Disabled: true, __id: 2}} {
+		for k, t__r1 := range []__anon_id_elem_d6a140{__anon_id_elem_d6a140{Id: "0", Elem: Tab__record{Label: "Overview"}}, __anon_id_elem_d6a140{Id: "1", Elem: Tab__record{Label: "Details", __id: 1}}, __anon_id_elem_d6a140{Id: "2", Elem: Tab__record{Label: "Settings", Disabled: true, __id: 2}}} {
 			_ = k
 			_ = t__r1
 			var content_1_0_0Item string
 			var content_1_0_0ItemChildren []string
 			var content_1_0_0Item_0 string
-			if t__r1.__id == 0 {
+			if t__r1.Elem.__id == 0 {
 				content_1_0_0Item_0Text := fmt.Sprint("Overview content")
 				content_1_0_0Item_0 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), content_1_0W, content_1_0_0Item_0Text).Render(content_1_0_0Item_0Text)
 			} else {
-				if t__r1.__id == 1 {
+				if t__r1.Elem.__id == 1 {
 					content_1_0_0Item_0Text := fmt.Sprint("Detail content")
 					content_1_0_0Item_0 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), content_1_0W, content_1_0_0Item_0Text).Render(content_1_0_0Item_0Text)
 				} else {
-					if t__r1.__id == 2 {
+					if t__r1.Elem.__id == 2 {
 						content_1_0_0Item_0Text := fmt.Sprint("Settings content")
 						content_1_0_0Item_0 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), content_1_0W, content_1_0_0Item_0Text).Render(content_1_0_0Item_0Text)
 					}
@@ -687,6 +693,11 @@ type Tab__record struct {
 type Test struct {
 }
 
+type __anon_id_elem_d6a140 struct {
+	Id   string
+	Elem Tab__record
+}
+
 // Model holds the state for this SNGL UI.
 type Model struct {
 	idx     int
@@ -739,26 +750,27 @@ func (m *Model) SetChanged(v int) {
 func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__n0 = fynelayout.NewTabs()
 	m.__n0.SetSelected(m.idx)
-	for k, t := range []Tab__record{Tab__record{Label: "Overview"}, Tab__record{Label: "Details", __id: 1}, Tab__record{Label: "Settings", Disabled: true, __id: 2}} {
+	for k, t := range []__anon_id_elem_d6a140{__anon_id_elem_d6a140{Id: "0", Elem: Tab__record{Label: "Overview"}}, __anon_id_elem_d6a140{Id: "1", Elem: Tab__record{Label: "Details", __id: 1}}, __anon_id_elem_d6a140{Id: "2", Elem: Tab__record{Label: "Settings", Disabled: true, __id: 2}}} {
 		m.__n1 = fynelayout.NewTabPage()
-		m.__n1.SetTitle(t.Label)
-		m.__n1.SetDisabled(t.Disabled)
+		m.__n1.SetTitle(t.Elem.Label)
+		m.__n1.SetDisabled(t.Elem.Disabled)
 		m.__n1.OnChange = func() {
 			m.idx = k
 			m.__n0.SetSelected(m.idx)
-			m.changed = k
+			var __held_i int = k
+			m.changed = __held_i
 		}
-		if t.__id == 0 {
+		if t.Elem.__id == 0 {
 			m.__n2 = widget.NewLabel("")
 			m.__n2.SetText("Overview content")
 			m.__n1.Add(m.__n2)
 		} else {
-			if t.__id == 1 {
+			if t.Elem.__id == 1 {
 				m.__n3 = widget.NewLabel("")
 				m.__n3.SetText("Detail content")
 				m.__n1.Add(m.__n3)
 			} else {
-				if t.__id == 2 {
+				if t.Elem.__id == 2 {
 					m.__n4 = widget.NewLabel("")
 					m.__n4.SetText("Settings content")
 					m.__n1.Add(m.__n4)
@@ -834,6 +846,11 @@ type Tab__record struct {
 type Test struct {
 }
 
+type __anon_id_elem_d6a140 struct {
+	Id   string
+	Elem Tab__record
+}
+
 type Look struct {
 	Css       string
 	Width     float64
@@ -896,28 +913,29 @@ func snglBuild() {
 	m.__n0 = cgo.SnglTabsNew()
 	cgo.SnglTabsSetSelected(m.__n0, m.idx)
 	_setLook(m.__n0, Look{})
-	for k, t := range []Tab__record{Tab__record{Label: "Overview"}, Tab__record{Label: "Details", __id: 1}, Tab__record{Label: "Settings", Disabled: true, __id: 2}} {
+	for k, t := range []__anon_id_elem_d6a140{__anon_id_elem_d6a140{Id: "0", Elem: Tab__record{Label: "Overview"}}, __anon_id_elem_d6a140{Id: "1", Elem: Tab__record{Label: "Details", __id: 1}}, __anon_id_elem_d6a140{Id: "2", Elem: Tab__record{Label: "Settings", Disabled: true, __id: 2}}} {
 		__n1 := cgo.SnglTabPageNew()
-		cgo.SnglTabPageSetTitle(__n1, t.Label)
-		cgo.SnglTabPageSetDisabled(__n1, t.Disabled)
+		cgo.SnglTabPageSetTitle(__n1, t.Elem.Label)
+		cgo.SnglTabPageSetDisabled(__n1, t.Elem.Disabled)
 		cgo.SnglTabPageOnShown(__n1, func() {
 			m.idx = k
 			cgo.SnglTabsSetSelected(m.__n0, m.idx)
-			m.changed = k
+			var __held_i int = k
+			m.changed = __held_i
 		})
-		if t.__id == 0 {
+		if t.Elem.__id == 0 {
 			__n2 := cgo.SnglTextNew()
 			cgo.SnglTextSetValue(__n2, "Overview content")
 			_setLook(__n2, Look{})
 			cgo.SnglBoxAppend((cgo.PGtkWidget)(unsafe.Pointer(__n1)), (cgo.PGtkWidget)(unsafe.Pointer(__n2)))
 		} else {
-			if t.__id == 1 {
+			if t.Elem.__id == 1 {
 				__n3 := cgo.SnglTextNew()
 				cgo.SnglTextSetValue(__n3, "Detail content")
 				_setLook(__n3, Look{})
 				cgo.SnglBoxAppend((cgo.PGtkWidget)(unsafe.Pointer(__n1)), (cgo.PGtkWidget)(unsafe.Pointer(__n3)))
 			} else {
-				if t.__id == 2 {
+				if t.Elem.__id == 2 {
 					__n4 := cgo.SnglTextNew()
 					cgo.SnglTextSetValue(__n4, "Settings content")
 					_setLook(__n4, Look{})
@@ -970,13 +988,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
-import androidx.compose.material3.TabRow
+import androidx.compose.runtime.key
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.text.TextStyle
@@ -992,6 +1009,11 @@ class Test {
     override fun hashCode() = 0
     override fun toString() = "Test()"
 }
+
+data class __anon_id_elem_d6a140(
+    var id: String = "",
+    var elem: Tab__record = Tab__record()
+)
 
 fun _snglFloatStr(v: Double): String =
     if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
@@ -1012,31 +1034,35 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
 
-    Column(modifier = Modifier.safeDrawingPadding()) {
-        TabRow(selectedTabIndex = state.idx) {
-            for ((k, t) in listOf(Tab__record(label = "Overview"), Tab__record(label = "Details", __id = 1), Tab__record(label = "Settings", disabled = true, __id = 2)).withIndex()) {
-                Tab(modifier = Modifier, selected = (k == state.idx), enabled = !t.disabled, onClick = {
-                    state.idx = k
-                    state.changed = k
-                }, text = {
-                    Text(text = t.label, modifier = Modifier)
-                })
+    SnglTabs(modifier = Modifier.safeDrawingPadding(), selected = state.idx, disabled = listOf(Tab__record(label = "Overview"), Tab__record(label = "Details", __id = 1), Tab__record(label = "Settings", disabled = true, __id = 2)).map({ t: Tab__record -> t.disabled }), ids = listOf(Tab__record(label = "Overview"), Tab__record(label = "Details", __id = 1), Tab__record(label = "Settings", disabled = true, __id = 2)).map({ t: Tab__record -> t.__id }), bottom = false, onSelect = { chosen ->
+        state.idx = chosen
+        state.changed = chosen
+    }, tab = { k, showing ->
+        for ((i, t) in listOf(__anon_id_elem_d6a140(id = "0", elem = Tab__record(label = "Overview")), __anon_id_elem_d6a140(id = "1", elem = Tab__record(label = "Details", __id = 1)), __anon_id_elem_d6a140(id = "2", elem = Tab__record(label = "Settings", disabled = true, __id = 2))).withIndex()) {
+            key(t.id) {
+                if ((i == k)) {
+                    Tab(modifier = Modifier, selected = showing, enabled = !t.elem.disabled, onClick = {
+                        state.idx = k
+                        var __held_i = k
+                        state.changed = __held_i
+                    }, text = {
+                        Text(text = t.elem.label, modifier = Modifier)
+                    })
+                }
             }
         }
-        SnglPager(modifier = Modifier.fillMaxWidth().fillMaxHeight(), selected = state.idx, disabled = listOf(Tab__record(label = "Overview"), Tab__record(label = "Details", __id = 1), Tab__record(label = "Settings", disabled = true, __id = 2)).map({ t: Tab__record -> t.disabled }), onSelect = { chosen ->
-            state.idx = chosen
-            state.changed = chosen
-        }, page = { p ->
-            Column(modifier = Modifier.fillMaxWidth().snglFlexible(false)) {
-                for ((k, t) in listOf(Tab__record(label = "Overview"), Tab__record(label = "Details", __id = 1), Tab__record(label = "Settings", disabled = true, __id = 2)).withIndex()) {
+    }, page = { p ->
+        Column(modifier = Modifier.fillMaxWidth().snglFlexible(false)) {
+            for ((k, t) in listOf(__anon_id_elem_d6a140(id = "0", elem = Tab__record(label = "Overview")), __anon_id_elem_d6a140(id = "1", elem = Tab__record(label = "Details", __id = 1)), __anon_id_elem_d6a140(id = "2", elem = Tab__record(label = "Settings", disabled = true, __id = 2))).withIndex()) {
+                key(t.id) {
                     if ((k == p)) {
-                        if ((t.__id == 0)) {
+                        if ((t.elem.__id == 0)) {
                             Text(text = "Overview content", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
                         } else {
-                            if ((t.__id == 1)) {
+                            if ((t.elem.__id == 1)) {
                                 Text(text = "Detail content", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
                             } else {
-                                if ((t.__id == 2)) {
+                                if ((t.elem.__id == 2)) {
                                     Text(text = "Settings content", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
                                 }
                             }
@@ -1044,8 +1070,8 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
                     }
                 }
             }
-        })
-    }
+        }
+    })
 }
 -- out/kotlin/android/app/src/main/java/test/sngl/app/SnglFlexible.kt --
 package test.sngl.app
@@ -1171,45 +1197,123 @@ private class FlexedNode : Modifier.Node() {
         line = null
     }
 }
--- out/kotlin/android/app/src/main/java/test/sngl/app/SnglPager.kt --
+-- out/kotlin/android/app/src/main/java/test/sngl/app/SnglTabs.kt --
 package test.sngl.app
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.TabRow
+import androidx.compose.material3.TabRowDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setText
+import androidx.compose.ui.unit.lerp
+import kotlin.math.abs
 
-// SnglPager is sngl:ui's tabs' panels: a page per tab, swiped between, every
-// one composed for as long as the pager is -- beyondViewportPageCount is the
-// count, so none is disposed and each keeps its state while another shows.
-// `selected` moves it, and a swipe that settles on another page hands that
-// page to onSelect. One settling on a disabled page goes on the way it came to
-// the next page that is not, as html's swipe chooses, or back to the selected
-// one where there is none.
+// SnglTabs is sngl:ui's tabs: a strip of a tab per tab (drawn by `tab`, handed
+// its index and whether it is the page showing) and a page per tab,
+// swiped between, every one composed for as long as the pager is --
+// beyondViewportPageCount is the count, so none is disposed and each keeps its
+// state while another shows. The strip and the pager share one PagerState, so
+// the indicator follows a swipe as it goes rather than jumping once it
+// settles. `selected` moves it, and a swipe that settles on another page hands that
+// page to onSelect; a tab pressed writes `selected`, which moves it. One settling on a disabled page
+// goes on the way it came to the next page that is not, as html's swipe
+// chooses, or back to the selected one where there is none. `bottom` puts the
+// strip below the pages, its indicator along its top edge.
+//
+// A page is keyed by its tab's record number -- where it was written, and
+// how many tabs before it a `for` wrote there -- not its index, as every
+// target keeps the strip's copies, so a tab coming or going before it -- one written
+// under an `if` -- moves the page with its state rather than handing its
+// index, and what was composed there, to another tab. The pager keeps showing
+// the page it showed; a `selected` that follows the tab to its new index
+// jumps there rather than sliding over the pages between. A `selected` that
+// stays at its index while the tab arriving there is new (the program chose
+// the tab that came) jumps to that tab, rather than the pager following the
+// old one away by its key. A settle the tabs moving caused is no swipe, and
+// is not reported as one.
 @Composable
-fun SnglPager(
+fun SnglTabs(
     modifier: Modifier,
     selected: Int,
     disabled: List<Boolean>,
+    ids: List<Int>,
+    bottom: Boolean,
     onSelect: (Int) -> Unit,
+    tab: @Composable (Int, Boolean) -> Unit,
     page: @Composable (Int) -> Unit,
 ) {
     val count = disabled.size
+    val keys = remember(ids) {
+        val seen = HashMap<Int, Int>()
+        ids.map { id ->
+            val n = seen.getOrElse(id) { 0 }
+            seen[id] = n + 1
+            "$id#$n"
+        }
+    }
     val state = rememberPagerState(initialPage = selected.coerceIn(0, (count - 1).coerceAtLeast(0))) { count }
     val current by rememberUpdatedState(selected)
     val off by rememberUpdatedState(disabled)
     val select by rememberUpdatedState(onSelect)
-    LaunchedEffect(selected) {
-        if (selected in 0 until count && state.currentPage != selected) state.animateScrollToPage(selected)
+    // The keys as the pager last laid its pages out by, to tell a tab that
+    // only moved from one chosen anew.
+    val shownKeys = remember { arrayOf(keys) }
+    // The keys as composition last saw them, for the pin below.
+    val composedKeys = remember { arrayOf(keys) }
+    // A tab came in at the selected index, chosen along with its coming: the
+    // pager would follow the page it showed by its key to that page's new
+    // index, and a settle there would read as a swipe. Pinned here, before
+    // the layout the new keys bring, it stays at the index.
+    SideEffect {
+        val before = composedKeys[0]
+        if (before == keys) return@SideEffect
+        composedKeys[0] = keys
+        val shown = before.getOrNull(state.currentPage)
+        if (selected in 0 until count && state.currentPage == selected && shown != null && shown != keys[selected]) {
+            state.requestScrollToPage(selected)
+        }
     }
+    LaunchedEffect(selected, keys) {
+        val before = shownKeys[0]
+        shownKeys[0] = keys
+        if (selected !in 0 until count || state.currentPage == selected) return@LaunchedEffect
+        if (before.getOrNull(state.currentPage) == keys[selected]) {
+            state.scrollToPage(selected)
+        } else {
+            state.animateScrollToPage(selected)
+        }
+    }
+    // The key of the page the pager last settled on, to tell a page that
+    // only moved from one swiped to: a tab coming or going before the page
+    // showing moves that page to another index, where the pager follows it by
+    // its key and settles, and nobody swiped. Read as a swipe, it handed the
+    // old tab back over a selection the program made in the same update --
+    // from any tab but the first, a jump to a tab that had just arrived.
+    val latestKeys by rememberUpdatedState(keys)
+    val settledKey = remember { arrayOf(keys.getOrNull(state.settledPage)) }
     LaunchedEffect(state) {
         snapshotFlow { state.settledPage }.collect { settled ->
-            if (settled == current) return@collect
+            val key = latestKeys.getOrNull(settled)
+            val moved = key != null && key == settledKey[0]
+            settledKey[0] = key
+            // The same page at a new index is no choice of the user's: the
+            // effect above takes the pager to the program's selection.
+            if (settled == current || moved) return@collect
             if (!off.getOrElse(settled) { false }) {
                 select(settled)
                 return@collect
@@ -1220,12 +1324,77 @@ fun SnglPager(
             state.animateScrollToPage(if (next in 0 until count) next else current)
         }
     }
-    HorizontalPager(
-        state = state,
-        modifier = modifier,
-        beyondViewportPageCount = (count - 1).coerceAtLeast(0),
-        verticalAlignment = Alignment.Top,
-    ) { p -> page(p) }
+    val strip = @Composable {
+        TabRow(
+            selectedTabIndex = state.currentPage.coerceIn(0, (count - 1).coerceAtLeast(0)),
+            indicator = { positions ->
+                if (positions.isNotEmpty()) {
+                    // Between the page shown and the one a swipe is heading
+                    // to, as far as it has gone.
+                    val from = state.currentPage.coerceIn(positions.indices)
+                    val fraction = state.currentPageOffsetFraction
+                    val to = (from + if (fraction > 0) 1 else -1).coerceIn(positions.indices)
+                    val left = lerp(positions[from].left, positions[to].left, abs(fraction))
+                    val width = lerp(positions[from].width, positions[to].width, abs(fraction))
+                    TabRowDefaults.SecondaryIndicator(
+                        Modifier.fillMaxWidth()
+                            .wrapContentSize(if (bottom) Alignment.TopStart else Alignment.BottomStart)
+                            .offset(x = left)
+                            .width(width),
+                    )
+                }
+            },
+            divider = {},
+        ) {
+            for (k in 0 until count) tab(k, k == state.currentPage)
+        }
+    }
+    // The strip is measured first and the pager given what height is left,
+    // all of it where the height is bounded. Not a Column weight: in a
+    // ui.scroll the height is unbounded, a weight there measures to nothing,
+    // and the pager is to take its page's height instead.
+    Layout(
+        // A test chooses a tab as a person would, by the index it is handed
+        // as text; the tabs' own press is the strip's, which writes selected.
+        modifier = modifier.semantics {
+            setText { text ->
+                val k = text.text.toIntOrNull() ?: return@setText false
+                if (k !in 0 until count || off.getOrElse(k) { false }) return@setText false
+                select(k)
+                true
+            }
+        },
+        content = {
+            strip()
+            HorizontalPager(
+                state = state,
+                modifier = Modifier.fillMaxWidth(),
+                beyondViewportPageCount = (count - 1).coerceAtLeast(0),
+                key = { keys[it] },
+                verticalAlignment = Alignment.Top,
+            ) { p -> page(p) }
+        },
+    ) { measurables, c ->
+        val stripP = measurables[0].measure(c.copy(minHeight = 0))
+        val pagerC = if (c.hasBoundedHeight) {
+            val left = (c.maxHeight - stripP.height).coerceAtLeast(0)
+            c.copy(minHeight = left, maxHeight = left)
+        } else {
+            c.copy(minHeight = 0)
+        }
+        val pagerP = measurables[1].measure(pagerC)
+        val w = maxOf(stripP.width, pagerP.width).coerceIn(c.minWidth, c.maxWidth)
+        val h = (stripP.height + pagerP.height).coerceIn(c.minHeight, c.maxHeight)
+        layout(w, h) {
+            if (bottom) {
+                pagerP.placeRelative(0, 0)
+                stripP.placeRelative(0, pagerP.height)
+            } else {
+                stripP.placeRelative(0, 0)
+                pagerP.placeRelative(0, stripP.height)
+            }
+        }
+    }
 }
 -- out/kotlin/android/app/src/test/kotlin/test/sngl/app/MainScreenTest.kt --
 // Code generated by sngl (android) from component_tabs.sngl; DO NOT EDIT.
@@ -1322,20 +1491,18 @@ window.__sngl_boot = () => {
     return k >= 0 && k < disabled.length ? k : from;
   }
   function __snglTeardown() {
-    for (const [__inst3_live_di, _] of __inst3_live.entries()) {
+    for (const [__inst3_live_dk, __inst3_live_dv] of __inst3_live.entries()) {
       ;
-      let __inst3_live_dj = __inst3_live.length - 1 - __inst3_live_di;
-      __inst3_live[__inst3_live_dj].__destroy();
+      __inst3_live_dv.__destroy();
     }
     ;
-    __inst3_live = [];
-    for (const [__inst1_live_di, _] of __inst1_live.entries()) {
+    __inst3_live = /* @__PURE__ */ new Map([]);
+    for (const [__inst1_live_dk, __inst1_live_dv] of __inst1_live.entries()) {
       ;
-      let __inst1_live_dj = __inst1_live.length - 1 - __inst1_live_di;
-      __inst1_live[__inst1_live_dj].__destroy();
+      __inst1_live_dv.__destroy();
     }
     ;
-    __inst1_live = [];
+    __inst1_live = /* @__PURE__ */ new Map([]);
   }
   if (typeof window !== "undefined") {
     Object.assign(window, { swipedTo, __snglTeardown });
@@ -1353,12 +1520,12 @@ window.__sngl_boot = () => {
     let __prop___p2 = __p2;
     let __prop___on0 = __on0;
     function __set___p0(__v) {
-      if (((a, b) => a == null || b == null ? a === b : a.label === b.label && a.disabled === b.disabled && a.__id === b.__id)(__prop___p0, __v)) {
+      if (((a, b) => a == null || b == null ? a === b : a.id === b.id && (a.elem.label === b.elem.label && a.elem.disabled === b.elem.disabled && a.elem.__id === b.elem.__id))(__prop___p0, __v)) {
         return;
       }
       __prop___p0 = __v;
-      __n0.textContent = __prop___p0.label;
-      __n0.disabled = __prop___p0.disabled;
+      __n0.textContent = __prop___p0.elem.label;
+      __n0.disabled = __prop___p0.elem.disabled;
     }
     function __set___p1(__v) {
       if (__prop___p1 === __v) {
@@ -1382,8 +1549,8 @@ window.__sngl_boot = () => {
       __prop___on0 = __v;
     }
     let __n0 = document.createElement("button");
-    __n0.textContent = __prop___p0.label;
-    __n0.disabled = __prop___p0.disabled;
+    __n0.textContent = __prop___p0.elem.label;
+    __n0.disabled = __prop___p0.elem.disabled;
     __n0.setAttribute("style", "padding-top:8px;padding-right:16px;padding-bottom:8px;padding-left:16px;background-color:#00000000;cursor:pointer");
     _snglSetStyles(__n0.style, [{ property: "border", value: "none" }, { property: "border-radius", value: "0px" }, { property: "border-bottom", value: __prop___p1 === __prop___p2 ? "2px solid currentColor" : "2px solid transparent" }]);
     __n0.style.setProperty("font-weight", (__prop___p1 === __prop___p2 ? "bold" : "normal") === "normal" ? "normal" : (__prop___p1 === __prop___p2 ? "bold" : "normal") === "bold" ? "bold" : (__prop___p1 === __prop___p2 ? "bold" : "normal") === "lighter" ? "lighter" : (__prop___p1 === __prop___p2 ? "bold" : "normal") === "bolder" ? "bolder" : "");
@@ -1429,7 +1596,7 @@ window.__sngl_boot = () => {
       __n1.hidden = __prop___p0 !== __prop___p1;
     }
     function __set___p2(__v) {
-      if (((a, b) => a == null || b == null ? a === b : a.label === b.label && a.disabled === b.disabled && a.__id === b.__id)(__prop___p2, __v)) {
+      if (((a, b) => a == null || b == null ? a === b : a.id === b.id && (a.elem.label === b.elem.label && a.elem.disabled === b.elem.disabled && a.elem.__id === b.elem.__id))(__prop___p2, __v)) {
         return;
       }
       __prop___p2 = __v;
@@ -1447,7 +1614,7 @@ window.__sngl_boot = () => {
             let __place4_prev = __slot2;
             let __place4_i = 0;
             __slot2 = [];
-            if (__prop___p2.__id === 0) {
+            if (__prop___p2.elem.__id === 0) {
               let __n6 = document.createElement("span");
               __n6.textContent = "Overview content";
               let __place4_i_ref0 = null;
@@ -1461,7 +1628,7 @@ window.__sngl_boot = () => {
               }
               __slot2.push(__n6);
             } else {
-              if (__prop___p2.__id === 1) {
+              if (__prop___p2.elem.__id === 1) {
                 let __n7 = document.createElement("span");
                 __n7.textContent = "Detail content";
                 let __place4_i_ref1 = null;
@@ -1475,7 +1642,7 @@ window.__sngl_boot = () => {
                 }
                 __slot2.push(__n7);
               } else {
-                if (__prop___p2.__id === 2) {
+                if (__prop___p2.elem.__id === 2) {
                   let __n8 = document.createElement("span");
                   __n8.textContent = "Settings content";
                   let __place4_i_ref2 = null;
@@ -1520,11 +1687,11 @@ window.__sngl_boot = () => {
     };
   }
   var __slot0 = [];
-  var __inst1_live = [];
+  var __inst1_live = /* @__PURE__ */ new Map([]);
   var __rendering0 = false;
   var __renderAgain0 = false;
   var __slot1 = [];
-  var __inst3_live = [];
+  var __inst3_live = /* @__PURE__ */ new Map([]);
   var __rendering1 = false;
   var __renderAgain1 = false;
   function __renderSlot0(parent) {
@@ -1539,51 +1706,58 @@ window.__sngl_boot = () => {
           let __place0_prev = __slot0;
           let __place0_i = 0;
           __slot0 = [];
-          let __inst1_next = [];
-          let __inst1_i = 0;
-          for (const [k, t] of [{ label: "Overview", disabled: false, __id: 0 }, { label: "Details", disabled: false, __id: 1 }, { label: "Settings", disabled: true, __id: 2 }].entries()) {
+          let __inst1_next = /* @__PURE__ */ new Map([]);
+          let __inst1_seen = /* @__PURE__ */ new Map([]);
+          for (const [k, t] of [{ id: "0", elem: { label: "Overview", disabled: false, __id: 0 } }, { id: "1", elem: { label: "Details", disabled: false, __id: 1 } }, { id: "2", elem: { label: "Settings", disabled: true, __id: 2 } }].entries()) {
             let __n2 = null;
-            if (__inst1_live.length > __inst1_i) {
-              __n2 = __inst1_live[__inst1_i];
+            let __key2 = String(t.id);
+            let __key2_n = __inst1_seen.has(__key2) ? __inst1_seen.get(__key2) : 0;
+            __inst1_seen.set(__key2, __key2_n + 1);
+            if (__key2_n > 0) {
+              __key2 = __key2 + "#" + String(__key2_n);
+            }
+            if (__inst1_live.has(__key2)) {
+              __n2 = __inst1_live.has(__key2) ? __inst1_live.get(__key2) : null;
               __n2.__set___on0(() => {
                 state.idx = k;
-                for (const [__inst1_live_ui, _] of __inst1_live.entries()) {
+                for (const [__inst1_live_uk, __inst1_live_uv] of __inst1_live.entries()) {
                   ;
-                  __inst1_live[__inst1_live_ui].__set___p2(state.idx);
+                  __inst1_live_uv.__set___p2(state.idx);
                 }
                 ;
-                for (const [__inst3_live_ui, _] of __inst3_live.entries()) {
+                for (const [__inst3_live_uk, __inst3_live_uv] of __inst3_live.entries()) {
                   ;
-                  __inst3_live[__inst3_live_ui].__set___p1(state.idx);
+                  __inst3_live_uv.__set___p1(state.idx);
                 }
                 ;
-                state.changed = k;
+                let __held_i = k;
+                state.changed = __held_i;
               });
               __n2.__set___p0(t);
               __n2.__set___p1(k);
               __n2.__set___p2(state.idx);
             } else {
-              if (__inst1_live.length > __inst1_i) {
-                __inst1_live[__inst1_i].__destroy();
+              if (__inst1_live.has(__key2)) {
+                (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
               }
               let __n2__made = __cf___child0({ __p0: t, __p1: k, __p2: state.idx, __on0: () => {
                 state.idx = k;
-                for (const [__inst1_live_ui, _] of __inst1_live.entries()) {
+                for (const [__inst1_live_uk, __inst1_live_uv] of __inst1_live.entries()) {
                   ;
-                  __inst1_live[__inst1_live_ui].__set___p2(state.idx);
+                  __inst1_live_uv.__set___p2(state.idx);
                 }
                 ;
-                for (const [__inst3_live_ui, _] of __inst3_live.entries()) {
+                for (const [__inst3_live_uk, __inst3_live_uv] of __inst3_live.entries()) {
                   ;
-                  __inst3_live[__inst3_live_ui].__set___p1(state.idx);
+                  __inst3_live_uv.__set___p1(state.idx);
                 }
                 ;
-                state.changed = k;
+                let __held_i = k;
+                state.changed = __held_i;
               } });
               __n2 = __n2__made;
             }
-            __inst1_next.push(__n2);
-            __inst1_i = __inst1_i + 1;
+            __inst1_next.set(__key2, __n2);
             let __n2__el = __n2.__root;
             let __place0_i_ref0 = null;
             if (__place0_i < __place0_prev.length) {
@@ -1596,10 +1770,9 @@ window.__sngl_boot = () => {
             }
             __slot0.push(__n2__el);
           }
-          for (const [__inst1_i_d, _] of __inst1_live.entries()) {
-            let __inst1_i_j = __inst1_live.length - 1 - __inst1_i_d;
-            if (__inst1_i_j >= __inst1_i) {
-              __inst1_live[__inst1_i_j].__destroy();
+          for (const [__inst1_live_k, __inst1_live_v] of __inst1_live.entries()) {
+            if (!__inst1_next.has(__inst1_live_k)) {
+              __inst1_live_v.__destroy();
             }
           }
           __inst1_live = __inst1_next;
@@ -1626,24 +1799,29 @@ window.__sngl_boot = () => {
           let __place2_prev = __slot1;
           let __place2_i = 0;
           __slot1 = [];
-          let __inst3_next = [];
-          let __inst3_i = 0;
-          for (const [k, t] of [{ label: "Overview", disabled: false, __id: 0 }, { label: "Details", disabled: false, __id: 1 }, { label: "Settings", disabled: true, __id: 2 }].entries()) {
+          let __inst3_next = /* @__PURE__ */ new Map([]);
+          let __inst3_seen = /* @__PURE__ */ new Map([]);
+          for (const [k, t] of [{ id: "0", elem: { label: "Overview", disabled: false, __id: 0 } }, { id: "1", elem: { label: "Details", disabled: false, __id: 1 } }, { id: "2", elem: { label: "Settings", disabled: true, __id: 2 } }].entries()) {
             let __n3 = null;
-            if (__inst3_live.length > __inst3_i) {
-              __n3 = __inst3_live[__inst3_i];
+            let __key4 = String(t.id);
+            let __key4_n = __inst3_seen.has(__key4) ? __inst3_seen.get(__key4) : 0;
+            __inst3_seen.set(__key4, __key4_n + 1);
+            if (__key4_n > 0) {
+              __key4 = __key4 + "#" + String(__key4_n);
+            }
+            if (__inst3_live.has(__key4)) {
+              __n3 = __inst3_live.has(__key4) ? __inst3_live.get(__key4) : null;
               __n3.__set___p0(k);
               __n3.__set___p1(state.idx);
               __n3.__set___p2(t);
             } else {
-              if (__inst3_live.length > __inst3_i) {
-                __inst3_live[__inst3_i].__destroy();
+              if (__inst3_live.has(__key4)) {
+                (__inst3_live.has(__key4) ? __inst3_live.get(__key4) : null).__destroy();
               }
               let __n3__made = __cf___child1({ __p0: k, __p1: state.idx, __p2: t });
               __n3 = __n3__made;
             }
-            __inst3_next.push(__n3);
-            __inst3_i = __inst3_i + 1;
+            __inst3_next.set(__key4, __n3);
             let __n3__el = __n3.__root;
             let __place2_i_ref0 = null;
             if (__place2_i < __place2_prev.length) {
@@ -1656,10 +1834,9 @@ window.__sngl_boot = () => {
             }
             __slot1.push(__n3__el);
           }
-          for (const [__inst3_i_d, _] of __inst3_live.entries()) {
-            let __inst3_i_j = __inst3_live.length - 1 - __inst3_i_d;
-            if (__inst3_i_j >= __inst3_i) {
-              __inst3_live[__inst3_i_j].__destroy();
+          for (const [__inst3_live_k, __inst3_live_v] of __inst3_live.entries()) {
+            if (!__inst3_next.has(__inst3_live_k)) {
+              __inst3_live_v.__destroy();
             }
           }
           __inst3_live = __inst3_next;
@@ -1675,15 +1852,18 @@ window.__sngl_boot = () => {
     }
   }
   function __wrote_idx() {
-    for (const [__inst1_live_ui, _] of __inst1_live.entries()) {
-      __inst1_live[__inst1_live_ui].__set___p2(state.idx);
+    for (const [__inst1_live_uk, __inst1_live_uv] of __inst1_live.entries()) {
+      __inst1_live_uv.__set___p2(state.idx);
     }
-    for (const [__inst3_live_ui, _] of __inst3_live.entries()) {
-      __inst3_live[__inst3_live_ui].__set___p1(state.idx);
+    for (const [__inst3_live_uk, __inst3_live_uv] of __inst3_live.entries()) {
+      __inst3_live_uv.__set___p1(state.idx);
     }
   }
   if (typeof window !== "undefined") {
     Object.assign(window, { __wrote_idx });
+  }
+  function String(v) {
+    return "" + v;
   }
   if (!customElements.get("sngl-swipe")) customElements.define("sngl-swipe", class extends HTMLElement {
     connectedCallback() {
@@ -1735,14 +1915,14 @@ window.__sngl_boot = () => {
     if (k !== state.idx) {
       ;
       state.idx = k;
-      for (const [__inst1_live_ui, _] of __inst1_live.entries()) {
+      for (const [__inst1_live_uk, __inst1_live_uv] of __inst1_live.entries()) {
         ;
-        __inst1_live[__inst1_live_ui].__set___p2(state.idx);
+        __inst1_live_uv.__set___p2(state.idx);
       }
       ;
-      for (const [__inst3_live_ui, _] of __inst3_live.entries()) {
+      for (const [__inst3_live_uk, __inst3_live_uv] of __inst3_live.entries()) {
         ;
-        __inst3_live[__inst3_live_ui].__set___p1(state.idx);
+        __inst3_live_uv.__set___p1(state.idx);
       }
       ;
       state.changed = k;
@@ -1755,17 +1935,17 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:cfaab8ea5c58d24837c2c8c8dda05629
+pass sha256:df77e750b17d7aa51d3bb17a20191bd5
 -- run/go/fyne --
-pass sha256:fcc32173caaad7df71c8ad1f754d2bd9
+pass sha256:870be3646af45b152796e6a76aac8b26
 -- run/go/gtk4 --
-pass sha256:029994dddd664c32e8375d9493725024
+pass sha256:e0642016763d6be95f946920000ae8cb
 -- run/kotlin/android --
-pass sha256:de56a92a2784a6a1d3329f1235cc438c
+pass sha256:024dfce18afbc9ec41997a9d2ad841f9
 -- run/none/html --
-pass sha256:bf3975935454827465bfffd3d9a80318
+pass sha256:71e2a6275fae81d4c45cceaf9dacd3c9
 -- testrun/html/none/component_tabs.sngl/main/1 --
-sha256:cc7009916d08f5a6f74d6d9fb00e0f54
+sha256:656a8f908c3d3df876a0ebf28131bb65
 {
   "results": [
     {

@@ -1485,12 +1485,12 @@ fun MainScreen() {
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Button(onClick = {
                 uptime__inst0 += 1
-            }, modifier = Modifier.testTag("tick"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("tick"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "tick", modifier = Modifier)
             }
             Button(onClick = {
                 shown__inst0 = !shown__inst0
-            }, modifier = Modifier.testTag("flip"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("flip"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "flip", modifier = Modifier)
             }
             if (shown__inst0) {
@@ -1509,12 +1509,12 @@ fun MainScreen() {
 }
 
 fun __identified0(__xs: List<String>): List<__anon_id_elem_c6a818> {
-    var __seen = mapOf<String, Int>()
+    var __seen = mutableMapOf<String, Int>()
     var __out = mutableListOf<__anon_id_elem_c6a818>()
     for (__x in __xs) {
     	var __id = __x.replace("#", "##")
     	var __n = __seen.getOrDefault(__id, 0)
-    	__seen = __seen + (__id to (__n + 1))
+    	__seen[__id] = (__n + 1)
     	if ((__n > 0)) {
     		__id = ((__id + "#") + __n.toString())
     	}
@@ -1933,6 +1933,6 @@ pass sha256:374e594e284aecb17d37c703913b8ef7
 -- run/go/gtk4 --
 pass sha256:2c5ad3b167b8d0b8eff3750745fd87f9
 -- run/kotlin/android --
-pass sha256:02c3c8bdd6b04cabc5771350189dfa7f
+pass sha256:35472d72211bdc976f9dab649cee00ba
 -- run/none/html --
 pass sha256:efa2fd338850f424ae16760cbefa5159

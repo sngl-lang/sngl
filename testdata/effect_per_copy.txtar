@@ -1394,27 +1394,27 @@ fun MainScreen() {
                 xs__inst0[1] = xs__inst0[1].copy(items = xs__inst0[1].items.toMutableList().also { it.add(5) })
                 __effect0_note_append(1)
                 __effects0_settle()
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "grow", modifier = Modifier)
             }
             Button(onClick = {
                 xs__inst0[1] = xs__inst0[1].copy(items = listOf(2))
                 __effect0_note_mark(1)
                 __effects0_settle()
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "same", modifier = Modifier)
             }
             Button(onClick = {
                 xs__inst0.add(Row(items = listOf<Int>()))
                 __effects0_settle()
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "push", modifier = Modifier)
             }
             Button(onClick = {
                 __effect0_note_shift(0)
                 run { val __l = xs__inst0; val __i = 0; if (__i >= 0 && __i <= __l.size) __l.add(__i, Row(items = listOf(9))) }
                 __effects0_settle()
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "first", modifier = Modifier)
             }
             Text(text = log__inst0.joinToString(","), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -1707,6 +1707,6 @@ pass sha256:a0a72b6c6eeb5b807c54e6e302520cd4
 -- run/go/gtk4 --
 pass sha256:52e58d5557af79a18b6eff1ccf033d7c
 -- run/kotlin/android --
-pass sha256:21e9bd7825afed3b376ad31274f2cbc7
+pass sha256:65fd11b2f4aa27d54a89e95ebbbb6c55
 -- run/none/html --
 pass sha256:98f4b29ea97008e012cbe3593bcc86b0

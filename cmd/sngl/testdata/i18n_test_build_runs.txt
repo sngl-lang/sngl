@@ -74,7 +74,7 @@ func testPlain(t test.Test, c plain) {
     t.assert(c.t.value == "x")
 }
 -- testrun/android/kotlin/app.sngl/greeting/1 --
-sha256:82518716b631098a07db60a4a473543f
+sha256:19fce325f0891c0b05251acb82e87a31
 {
   "results": [
     {
@@ -134,7 +134,7 @@ sha256:2f3718d0bbcc8719b6a9184b7f5fe109
   ]
 }
 -- testrun/gtk4/c/app.sngl/greeting/1 --
-sha256:406fdcf056bffd8bdfef66b7401b63db
+sha256:47fbf9aa369fc02fd032dfd5bac81786
 {
   "results": [
     {
@@ -144,7 +144,7 @@ sha256:406fdcf056bffd8bdfef66b7401b63db
   ]
 }
 -- testrun/gtk4/c/app.sngl/plain/1 --
-sha256:ec5ba6fd19ee66ca1e1d822650e8b413
+sha256:71b8d7be648b38ded4075c68282399cf
 {
   "results": [
     {
@@ -194,7 +194,7 @@ sha256:ba0ee4a59efa0fb23b36fca191625b9d
   ]
 }
 -- testrun/win32/c/app.sngl/greeting/1 --
-sha256:5a3ae12459063f4148e2dd835d1ff544
+sha256:9d8ed902dbe79507e3f00fb3154c361a
 {
   "results": [
     {
@@ -204,7 +204,7 @@ sha256:5a3ae12459063f4148e2dd835d1ff544
   ]
 }
 -- testrun/win32/c/app.sngl/plain/1 --
-sha256:8f23b99851a1d4f1517e453d1852dd94
+sha256:1f4b803001b1cd6f03a3be5184ced961
 {
   "results": [
     {

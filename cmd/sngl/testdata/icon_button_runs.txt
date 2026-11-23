@@ -1,0 +1,177 @@
+# A test clicks an icon button on every target, as it clicks a button: the
+# player row a podcast app draws, every icon sngl:ui has among it, and the
+# play button flipping to pause and back as it is pressed. A disabled one is
+# drawn and never pressed.
+#
+# android draws Material's paths (SnglIconButton), gtk4 freedesktop symbolic
+# icons, fyne its theme's media icons, html inline SVG, and bubbletea and
+# win32 a glyph; the interpreter's node stands as itself.
+
+sngl test --platform=none app.sngl
+stdout '2 tests, 0 failures'
+
+sngl test --platform=html app.sngl
+stdout '2 tests, 0 failures'
+
+sngl test --platform=bubbletea --language=go app.sngl
+stdout '2 tests, 0 failures'
+
+sngl test --platform=fyne --language=go app.sngl
+stdout '2 tests, 0 failures'
+
+sngl test --platform=gtk4 --language=go app.sngl
+stdout '2 tests, 0 failures'
+
+sngl test --platform=android --language=kotlin app.sngl
+stdout '2 tests, 0 failures'
+
+sngl test --platform=win32 --language=c app.sngl
+stdout '2 tests, 0 failures'
+
+-- app.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+component main ui.node {
+    var playing = false
+    var at = 0
+    var heard = ""
+    ui.hbox {
+        ui.iconButton #prev(icon=ui.Icon.skipPrevious, label="Previous", @click {
+            at -= 1
+            heard = "prev"
+        })
+        ui.iconButton #back(icon=ui.Icon.seekBack, label="Back 15 seconds", @click {
+            at -= 15
+            heard = "back"
+        })
+        ui.iconButton #play(
+            icon = playing ? ui.Icon.pause : ui.Icon.play,
+            label = playing ? "Pause" : "Play",
+            variant = ui.IconButtonVariant.filled,
+            @click {
+                playing = !playing
+                heard = playing ? "play" : "pause"
+            },
+        )
+        ui.iconButton #ahead(icon=ui.Icon.seekForward, label="Forward 30 seconds", focusable=false, @click {
+            at += 30
+            heard = "ahead"
+        })
+        ui.iconButton #next(icon=ui.Icon.skipNext, label="Next", @click {
+            at += 1
+            heard = "next"
+        })
+        ui.iconButton(icon=ui.Icon.stop, label="Stop", disabled=true)
+        ui.text(value=heard)
+    }
+}
+
+func testPlayFlipsToPauseAndBack(t test.Test, c main) {
+    c.play.click()
+    t.assert(c.playing)
+    t.assert(c.heard == "play")
+    c.play.click()
+    t.assert(c.playing == false)
+    t.assert(c.heard == "pause")
+}
+
+func testEveryTransportClicks(t test.Test, c main) {
+    c.ahead.click()
+    t.assert(c.at == 30)
+    c.back.click()
+    t.assert(c.at == 15)
+    c.next.click()
+    t.assert(c.at == 16)
+    c.prev.click()
+    t.assert(c.at == 15)
+    t.assert(c.heard == "prev")
+}
+
+ui.window(title="Player") {
+    main()
+}
+-- testrun/android/kotlin/app.sngl/main/1 --
+sha256:60a48d46bdde8712a76eba38f757cc4f
+{
+  "results": [
+    {
+      "Desc": "EveryTransportClicks",
+      "Passed": true
+    },
+    {
+      "Desc": "PlayFlipsToPauseAndBack",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/main/1 --
+sha256:a6fa3c809eb5d6107511df8832aa4537
+{
+  "results": [
+    {
+      "Desc": "EveryTransportClicks",
+      "Passed": true
+    },
+    {
+      "Desc": "PlayFlipsToPauseAndBack",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/main/1 --
+sha256:a3ca6bd562e6b06a4fb4abab9ad530cd
+{
+  "results": [
+    {
+      "Desc": "EveryTransportClicks",
+      "Passed": true
+    },
+    {
+      "Desc": "PlayFlipsToPauseAndBack",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/main/1 --
+sha256:d943d01621af9b0949b1e744fce35fc2
+{
+  "results": [
+    {
+      "Desc": "EveryTransportClicks",
+      "Passed": true
+    },
+    {
+      "Desc": "PlayFlipsToPauseAndBack",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/main/1 --
+sha256:e17512688d2a9908fd7c5eea3989d995
+{
+  "results": [
+    {
+      "Desc": "EveryTransportClicks",
+      "Passed": true
+    },
+    {
+      "Desc": "PlayFlipsToPauseAndBack",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/main/1 --
+sha256:80c73d676e27e903358041edee4cf8b9
+{
+  "results": [
+    {
+      "Desc": "PlayFlipsToPauseAndBack",
+      "Passed": true
+    },
+    {
+      "Desc": "EveryTransportClicks",
+      "Passed": true
+    }
+  ]
+}

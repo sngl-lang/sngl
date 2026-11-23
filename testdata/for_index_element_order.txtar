@@ -567,7 +567,7 @@ fun MainScreen() {
                 	total__inst0 = (total__inst0 + (i * 10))
                 	joined__inst0 = (joined__inst0 + name)
                 }
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "run", modifier = Modifier)
             }
             Text(text = joined__inst0, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -618,6 +618,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:ceb5c22db9cdf7ed487088bef1537c6a
 -- run/kotlin/android --
-pass sha256:8f940bfca42770147a848fe7d9395677
+pass sha256:8c230efcd0df40c9182e580ee131ccc3
 -- run/none/html --
 pass sha256:21945ec0688e0265ea4915b0bb877ec5

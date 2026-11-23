@@ -549,7 +549,7 @@ fun MainScreen() {
                 	val e = __e.event
                 	caught__inst0 = "light"
                 }
-            }, modifier = Modifier.testTag("go").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("go").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "Go", modifier = Modifier)
             }
             Text(text = caught__inst0, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -606,6 +606,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:d159a0a255a239647822f0137f8a5267
 -- run/kotlin/android --
-pass sha256:a31c05a0db9be7e517e92bbf792878ea
+pass sha256:9b7f4d1878e2fd153c2f53778264add1
 -- run/none/html --
 pass sha256:cf66c4520ada91fa1c4d32a15861ba18

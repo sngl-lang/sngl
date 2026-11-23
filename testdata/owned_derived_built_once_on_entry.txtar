@@ -1986,14 +1986,14 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
         Button(onClick = {
             state.shown = false
             state.__effects0_settle()
-        }, modifier = Modifier.testTag("hide"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("hide"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "h", modifier = Modifier)
         }
         Button(onClick = {
             state.n += 1
             state.__effect0_dirty = true
             state.__effects0_settle()
-        }, modifier = Modifier.testTag("bump"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("bump"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "b", modifier = Modifier)
         }
         Button(onClick = {
@@ -2001,7 +2001,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
             state.__effect0_dirty = true
             state.shown = true
             state.__effects0_settle()
-        }, modifier = Modifier.testTag("show"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("show"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "s", modifier = Modifier)
         }
         if (state.shown) {
@@ -2584,6 +2584,6 @@ pass sha256:63082f74fa534f1dcaef82df75722e15
 -- run/go/gtk4 --
 pass sha256:f255e729ef2dc4052e12490609805efd
 -- run/kotlin/android --
-pass sha256:6d283702b8224455c739c32fdfe137a2
+pass sha256:16037966af2b8231cb45ed55e8e491eb
 -- run/none/html --
 pass sha256:3daf54719706951231e0de0c836f2f49

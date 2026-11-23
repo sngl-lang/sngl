@@ -756,7 +756,7 @@ fun MainScreen() {
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Button(onClick = {
                 txt = "c"
-            }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "flip", modifier = Modifier)
             }
             Text(text = txt, modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -933,6 +933,6 @@ pass sha256:dd2626af0c1bffa332cab59c889e6669
 -- run/go/gtk4 --
 pass sha256:513c1ed9e4c0d01cc2f446c116f8405b
 -- run/kotlin/android --
-pass sha256:7c4b92fdacb0c2a65f1249a828b94456
+pass sha256:e7a48d6fba214f354df62e760d4b2b52
 -- run/none/html --
 pass sha256:783d9a4d805f2b4b19c636cdd50fc18f

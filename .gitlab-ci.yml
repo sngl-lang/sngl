@@ -225,16 +225,15 @@ test:
 
 # A branch built over several sessions carries its plan in TODO.md, and the
 # plan is the branch's, not the repository's: fail until it is deleted, so it
-# cannot be merged along with the work. Never on main, where a stray TODO.md
-# should not turn every pipeline red.
+# cannot be merged into main along with the work. Only a merge request into
+# main is asked. A long-lived branch keeps its TODO.md, and a merge request
+# into one would otherwise be red for a file its target carries.
 no-todo:
   stage: test
   image: alpine:latest
   needs: []
   rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-      when: never
-    - when: on_success
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $CI_DEFAULT_BRANCH
   script:
     - |
       if [ -e TODO.md ]; then

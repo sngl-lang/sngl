@@ -1010,7 +1010,7 @@ fun MainScreen() {
             Button(onClick = {
                 on = !on
                 n += 1
-            }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "toggle", modifier = Modifier)
             }
             Text(text = "weight", modifier = modifierOf(Style(fontWeight = (if (on) SnglFontWeight.BOLD else SnglFontWeight.NORMAL)), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = LocalTextStyle.current.merge((if (!((if (on) SnglFontWeight.BOLD else SnglFontWeight.NORMAL) != SnglFontWeight.UNSET)) TextStyle.Default else TextStyle(color = androidx.compose.ui.graphics.Color.Unspecified, fontSize = TextUnit.Unspecified, fontWeight = (when ((if (on) SnglFontWeight.BOLD else SnglFontWeight.NORMAL)) { SnglFontWeight.UNSET -> null; SnglFontWeight.NORMAL -> FontWeight.Normal; SnglFontWeight.BOLD -> FontWeight.Bold; SnglFontWeight.LIGHTER -> FontWeight.Light; SnglFontWeight.BOLDER -> FontWeight.ExtraBold }), fontStyle = null, fontFamily = null, textAlign = TextAlign.Unspecified))))
@@ -1223,4 +1223,4 @@ private class FlexedNode : Modifier.Node() {
 -- run/go/bubbletea --
 pass sha256:33a1e02e6e6a493392b618aaeb5b7bae
 -- run/kotlin/android --
-pass sha256:e55fae7b7f6aef249f2e5d4b1e850e23
+pass sha256:40fa21cbbbd5fe1233782d63a2bd84fa

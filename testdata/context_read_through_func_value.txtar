@@ -652,7 +652,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column {
         Button(onClick = {
             state.got = listOf(2).map({ __ctxArg0: Int -> ("5:" + __ctxArg0.toString()) })[0]
-        }, modifier = Modifier.testTag("run").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("run").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "run", modifier = Modifier)
         }
         Text(text = state.got, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -753,6 +753,6 @@ pass sha256:75cd3d0008fe802462c5513cbb3159a7
 -- run/go/fyne --
 pass sha256:c9e39ba37526d6b28c60adb4c17126ed
 -- run/kotlin/android --
-pass sha256:05b024fdf5d8a156ec80d71b1ebdbf73
+pass sha256:dbc69f3ce3bc296b5204ed696ba1a866
 -- run/none/html --
 pass sha256:1105f680c8e5a4f967889bfc5844f580

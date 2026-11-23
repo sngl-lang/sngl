@@ -61,6 +61,14 @@ func KtFieldZero(t *ir.Type) string {
 			if sd, ok := t.Decl.(*ir.StructDef); ok && sd.Foreign.Name == "" {
 				return exportName(sd.Name) + "()"
 			}
+			// A struct an import declares -- a `go:` one -- is the bridge's data class,
+			// every field defaulted, so its zero is its constructor under the
+			// name its type is written with. With none, a field of one the
+			// compiler declared -- a keyed loop's `{id, elem}` over a list of
+			// them -- defaulted to null, which its type does not hold.
+			if sd, ok := t.Decl.(*ir.StructDef); ok && sd.Foreign.Name != "" && !sd.Foreign.Marked {
+				return sd.Foreign.Name + "()"
+			}
 		case ir.TypeUnit:
 			if u := ir.UnitDeclOf(t); u != nil && !u.IsSingleBase() {
 				return exportName(u.Name) + "()"

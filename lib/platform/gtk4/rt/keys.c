@@ -185,7 +185,7 @@ static void sngl_key_move_focus(GtkWindow *win, GtkDirectionType dir) {
  * types inserted at the cursor, Enter activating an entry and starting a
  * line in a text view, and the editing keys their bindings' signals. Tab is
  * a text view's only while it takes Tab. */
-static void sngl_text_key(GtkWidget *w, const char *key, bool shift) {
+void sngl_text_key(GtkWidget *w, const char *key, bool shift) {
     if (strcmp(key, "Tab") == 0) {
         key = "\t";
     } else if (strcmp(key, "Enter") == 0) {

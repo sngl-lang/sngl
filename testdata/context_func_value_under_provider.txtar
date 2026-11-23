@@ -302,14 +302,14 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
             Button(onClick = {
                 var f = { __ctxArg0: Int -> ("mirror " + __ctxArg0.toString()) }
                 state.got__inst0 = f(1)
-            }, modifier = Modifier.testTag("ask__reach0").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("ask__reach0").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "ask", modifier = Modifier)
             }
             Text(text = state.got__inst0, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
                 var f = { __ctxArg0: Int -> ("default " + __ctxArg0.toString()) }
                 state.got__inst1 = f(1)
-            }, modifier = Modifier.testTag("ask__reach1").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("ask__reach1").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "ask", modifier = Modifier)
             }
             Text(text = state.got__inst1, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -435,6 +435,6 @@ window.__sngl_boot = () => {
 -- run/go/fyne --
 pass sha256:9a7d7392e613aad64342e032db15ab64
 -- run/kotlin/android --
-pass sha256:6f848d77205b6fa940921421d0766ddd
+pass sha256:31133ee6685c0229a9eb396c9f003e3f
 -- run/none/html --
 pass sha256:f32eb0e3f50bc1a14e1031620a0b2d21

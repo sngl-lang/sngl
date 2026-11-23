@@ -18,9 +18,10 @@ import (
 var assetsKt string
 
 const (
-	assetImageIntrinsic  = intrinsicNS + "SnglAssetImage"
-	remoteImageIntrinsic = intrinsicNS + "SnglRemoteImage"
-	imageIntrinsic       = intrinsicNS + "SnglImage"
+	assetImageIntrinsic   = intrinsicNS + "SnglAssetImage"
+	remoteImageIntrinsic  = intrinsicNS + "SnglRemoteImage"
+	imageIntrinsic        = intrinsicNS + "SnglImage"
+	imageDrawingIntrinsic = intrinsicNS + "ImageDrawing"
 )
 
 // usesAssets reports whether the program shows a picture through SnglAssets:

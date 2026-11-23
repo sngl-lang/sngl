@@ -1410,8 +1410,10 @@ static void sngl_lambda4(void *env_) {
 	s_pending__inst0 = false;
 	if ((r).tag == 0) {
 		s_Echo got = (r).ok;
+		sngl_opt_Echo __held_value1 = ((sngl_opt_Echo){true, got});
+		sngl_opt_Echo __held_value = __held_value1;
 		{
-	sngl_opt_Echo __kept5 = sngl_opt_Echo__keep(((sngl_opt_Echo){true, got}));
+	sngl_opt_Echo __kept5 = sngl_opt_Echo__keep(__held_value);
 	sngl_opt_Echo *__slot5 = &(s_answer__inst0);
 	sngl_opt_Echo__drop(*__slot5);
 	*__slot5 = __kept5;
@@ -1427,8 +1429,9 @@ static void sngl_lambda4(void *env_) {
 }
 	} else {
 		s_async__Failure got = (r).failed;
+		sngl_opt_Failure __held_failure = sngl_opt_Failure_copy(((sngl_opt_Failure){true, got}));
 		{
-	sngl_opt_Failure __kept7 = sngl_opt_Failure__keep(((sngl_opt_Failure){true, got}));
+	sngl_opt_Failure __kept7 = sngl_opt_Failure__keep(__held_failure);
 	sngl_opt_Failure *__slot7 = &(s_failure__inst0);
 	sngl_opt_Failure__drop(*__slot7);
 	*__slot7 = __kept7;
@@ -1709,7 +1712,9 @@ func (m *Model) __effect0_mount() {
 			switch {
 			case (r.tag == 0):
 				got := r.Ok
-				m.answer__inst0 = snglSome(got)
+				__held_value1 := snglSome(got)
+				__held_value := __held_value1
+				m.answer__inst0 = __held_value
 				var __lt10 string
 				if m.answer__inst0 != nil {
 					__lt10 = sngljson.Encode[Echo]((*(m.answer__inst0)), func() *sngljson.Codec {
@@ -1725,13 +1730,14 @@ func (m *Model) __effect0_mount() {
 				m.failure__inst0 = nil
 			default:
 				got := r.Failed
-				m.failure__inst0 = func(_p1 *Failure) *Failure {
+				__held_failure := func(_p1 *Failure) *Failure {
 					if _p1 == nil {
 						return nil
 					}
 					_v2 := *_p1
 					return &_v2
 				}(snglSome(got))
+				m.failure__inst0 = __held_failure
 			}
 		})
 	}()
@@ -2127,12 +2133,15 @@ fun MainScreen() {
                     	when {
                     		(r is SnglResult__Echo.Ok) -> {
                     			var got = (r as SnglResult__Echo.Ok).value
-                    			answer__inst0 = got
+                    			var __held_value1 = got
+                    			var __held_value = __held_value1
+                    			answer__inst0 = __held_value
                     			failure__inst0 = null
                     		}
                     		else -> {
                     			var got = (r as SnglResult__Echo.Failed).value
-                    			failure__inst0 = got?.let { _o1 -> _o1.copy() }
+                    			var __held_failure = got
+                    			failure__inst0 = __held_failure
                     		}
                     	}
                     }
@@ -2156,7 +2165,7 @@ fun MainScreen() {
                 		}
                 	}
                 }
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "Send", modifier = Modifier)
             }
         }
@@ -2734,7 +2743,9 @@ body { font-family: system-ui, sans-serif; }
     if (r.tag === "ok") {
       ;
       let got = r.value;
-      state.answer__inst0 = got;
+      let __held_value1 = got;
+      let __held_value = __held_value1;
+      state.answer__inst0 = __held_value;
       __n1.textContent = state.answer__inst0 !== null ? _snglJSONEncode(state.answer__inst0, (() => {
         const c0 = { k: "s" };
         const c1 = { k: "e", w: ["hard-cover", "paperback"], n: ["hardcover", "paperback"] };
@@ -2745,7 +2756,8 @@ body { font-family: system-ui, sans-serif; }
     } else {
       ;
       let got = r.value;
-      state.failure__inst0 = ((_o1) => _o1 == null ? _o1 : { ..._o1 })(got);
+      let __held_failure = ((_o1) => _o1 == null ? _o1 : { ..._o1 })(got);
+      state.failure__inst0 = __held_failure;
     }
     ;
   }
@@ -3064,10 +3076,10 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:f1da9c450b959fa7ab7566d5ed668a10
+pass sha256:c67410aedeccc0f49b7ae938de2c9b7d
 -- run/go/fyne --
-pass sha256:4e647ae627ca47089e53b52582210ae2
+pass sha256:bbe7ff9e9bc6f2dd5d22c3da5037b211
 -- run/kotlin/android --
-pass sha256:5969ed96d847ffdf182dbef5284cceec
+pass sha256:51d2176c6b31afba885d3ca5d444881b
 -- run/none/html --
-pass sha256:facbee83df944c125f52097e4326b054
+pass sha256:cf8b14420196ad6b39779e6ce884d026

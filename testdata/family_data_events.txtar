@@ -1304,7 +1304,7 @@ fun MainScreen() {
     	a.pick(a.label.length)
     }
 }()
-                    }, modifier = Modifier.testTag("all"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                    }, modifier = Modifier.testTag("all"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                         Text(text = "all", modifier = Modifier)
                     }
                     Text(text = inner__inst0, modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -1329,7 +1329,7 @@ fun MainScreen() {
     	a.pick(a.label.length)
     }
 }()
-                    }, modifier = Modifier.testTag("all__1"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                    }, modifier = Modifier.testTag("all__1"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                         Text(text = "all", modifier = Modifier)
                     }
                     Text(text = inner__inst1, modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -1565,6 +1565,6 @@ pass sha256:82433ed73fec82617bd6c096b7788861
 -- run/go/gtk4 --
 pass sha256:78a62c40ab4290c4eece98adbe6d0cf0
 -- run/kotlin/android --
-pass sha256:729b86853b4038e7e6ea26543d0dec7c
+pass sha256:d89924a7fa35bd21c8119b1ad0c21d7b
 -- run/none/html --
 pass sha256:37be6b2f07366eb29feb3b22acd130fc

@@ -138,7 +138,7 @@ ui.window {
     page()
 }
 -- testrun/android/kotlin/handed.sngl/page/1 --
-sha256:15c78c568dec45d2316b0a1b9d95307b
+sha256:2fcbbba7dc0df273e637eba08dce956e
 {
   "results": [
     {
@@ -158,7 +158,7 @@ sha256:aadbb809dd996e3a5b477026c8f413c9
   ]
 }
 -- testrun/android/kotlin/returned.sngl/page/1 --
-sha256:6fc38fa0fb04938a5e4cb2ca2d9db7b5
+sha256:2bd424378ed6493d989aab1e82b759ad
 {
   "results": [
     {
@@ -168,7 +168,7 @@ sha256:6fc38fa0fb04938a5e4cb2ca2d9db7b5
   ]
 }
 -- testrun/bubbletea/go/handed.sngl/page/1 --
-sha256:abec559023f95c28fd6ef4fb50dfa66b
+sha256:fe84fa8f0f6f405605bbdea13a1b90bf
 {
   "results": [
     {
@@ -188,7 +188,7 @@ sha256:c02b8ad991ebe667790909d55f21cd77
   ]
 }
 -- testrun/bubbletea/go/returned.sngl/page/1 --
-sha256:db8971ccc95eead65259a18a44e5e680
+sha256:3c5001039f8565a0a6fd5cd650945506
 {
   "results": [
     {
@@ -198,7 +198,7 @@ sha256:db8971ccc95eead65259a18a44e5e680
   ]
 }
 -- testrun/fyne/go/handed.sngl/page/1 --
-sha256:5fa442e6501b3ba6eeba2467cd3ae813
+sha256:9143fa57302e80648a6d2a487838c99e
 {
   "results": [
     {
@@ -218,7 +218,7 @@ sha256:f9a49a636d3aa830c33c2cb835b9486a
   ]
 }
 -- testrun/fyne/go/returned.sngl/page/1 --
-sha256:155ac62180f6f630f7f763eaca9ac41a
+sha256:8abd845b3c46704835df079eddb9fe8f
 {
   "results": [
     {
@@ -228,7 +228,7 @@ sha256:155ac62180f6f630f7f763eaca9ac41a
   ]
 }
 -- testrun/gtk4/go/handed.sngl/page/1 --
-sha256:f83c273cfe22a09d3053f6b1c8cb0d45
+sha256:fcf37c3527c8e986c8bfc65d03925c0a
 {
   "results": [
     {
@@ -248,7 +248,7 @@ sha256:98fe3844857b4b7062614fa884c6f65a
   ]
 }
 -- testrun/gtk4/go/returned.sngl/page/1 --
-sha256:f81baff238f6756e738ca808619def12
+sha256:2289256fee47e46aee4cd3eafb37f64b
 {
   "results": [
     {
@@ -258,7 +258,7 @@ sha256:f81baff238f6756e738ca808619def12
   ]
 }
 -- testrun/html/none/handed.sngl/page/1 --
-sha256:51c7ed680b224dace4227e515d24ca92
+sha256:da86d361c4c7b38bc27a12be11cfd8fd
 {
   "results": [
     {
@@ -278,7 +278,7 @@ sha256:2bd554ecf39ed583478f3fe21fdfdbdf
   ]
 }
 -- testrun/html/none/returned.sngl/page/1 --
-sha256:daf7dfd6e57b9c41b882d1508246a390
+sha256:492fe29f85ffadc010c3fe76d3b48be3
 {
   "results": [
     {

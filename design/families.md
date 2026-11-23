@@ -43,7 +43,7 @@ of its props, never rendered, and the slot is never inserted: in the
 container's body its name is the list of those records, `options list[choice[T]]` for `options ...component choice[T]`. It is how a widget that takes
 its choices as a list is written with them as children --
 `ui.select { ui.choice(label="Apple", value="Apple") … }`, `ui.radio` likewise, a
-`ui.table`'s `ui.tableRow`s, a `ui.tree`'s `ui.treeItem`s and a `ui.tabs`'s
+`ui.table`'s `ui.column`s, a `ui.tree`'s `ui.treeItem`s and a `ui.tabs`'s
 `ui.tab`s -- and the
 caller's population may
 hold `if`s, `for`s and components that compose records. Its name in a value
@@ -102,8 +102,12 @@ writing the caller's scope. Numbers are unique across a run, so a container
 forwarding another's records hands what it cannot show on to the content slot
 of the component its population was written in. A record under a `for` among
 records is one record mapped over the list, so its content is written once and
-may not read the loop's variable (`family_data_content_refused.txt`); and the
-content slot binds nothing. `ui.tabs` is the user: a `ui.tab` per panel, the
+may not read the loop's variable (`family_data_content_refused.txt`). Content
+may bind values, which the container hands where it inserts it and each
+record's population names for itself; it is then inserted any number of
+times, and what it binds reaches the one population `DataFamilies` writes
+under names of that population's own, each record's branch rebound to them
+(`testdata/family_data_content_scoped.sngl`; `design/nodes.md`, *`ui.table`*). `ui.tabs` is the user: a `ui.tab` per panel, the
 strip drawn from the records (`testdata/family_data_content.sngl`,
 `family_data_content.txtar`, `error_family_data_content.sngl`,
 `component_tabs.txtar`, `cmd/sngl/testdata/tabs_runs.txt`).

@@ -1001,7 +1001,7 @@ fun MainScreen() {
             Button(onClick = {
                 shown__inst0 = false
                 checked__inst0 = !checked__inst0
-            }, modifier = Modifier.testTag("flip"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.testTag("flip"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "flip", modifier = Modifier)
             }
         }
@@ -1200,6 +1200,6 @@ pass sha256:5bb07b8ea50d2deff00180019545355a
 -- run/go/gtk4 --
 pass sha256:73aeb1beab0ff3afb50caff81e16cab7
 -- run/kotlin/android --
-pass sha256:a83af7b67a038d03398920cb83aee628
+pass sha256:1b4449321a3ee16190f0a9c88167b541
 -- run/none/html --
 pass sha256:75e81e0dc184e70652c729c092f05706

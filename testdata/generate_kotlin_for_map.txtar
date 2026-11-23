@@ -69,7 +69,7 @@ fun MainScreen() {
                 for ((k, v) in scores__inst0) {
                 	total__inst0 = (total__inst0 + v)
                 }
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "sum", modifier = Modifier)
             }
             Text(text = total__inst0.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -77,4 +77,4 @@ fun MainScreen() {
     }
 }
 -- run/kotlin/android --
-pass sha256:a6a0a9029afbcb06912730a0b9021f02
+pass sha256:ae8296b8b38a27a69b864c2f1e13d818

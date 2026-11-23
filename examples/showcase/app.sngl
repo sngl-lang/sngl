@@ -477,9 +477,22 @@ component Tour ui.node {
             }
             ui.divider
             ui.text(value="Table", style={fontSize=20px, fontWeight=bold})
-            ui.table(columns=["Name", "Role", "Status"]) {
-                ui.tableRow(cells=["Ada", "Engineer", "Active"])
-                ui.tableRow(cells=["Grace", "Admiral", "Retired"])
+            ui.table(items=[["Ada", "Engineer", "Active"], ["Grace", "Admiral", "Retired"]]) {
+                ui.column(title="Name") {
+                    component cell(row) {
+                        ui.text(value=row[0])
+                    }
+                }
+                ui.column(title="Role") {
+                    component cell(row) {
+                        ui.text(value=row[1])
+                    }
+                }
+                ui.column(title="Status") {
+                    component cell(row) {
+                        ui.badge(value=row[2])
+                    }
+                }
             }
             ui.text(value="Tree", style={fontSize=20px, fontWeight=bold})
             ui.tree {

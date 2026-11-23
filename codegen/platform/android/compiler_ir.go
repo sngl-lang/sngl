@@ -1466,6 +1466,14 @@ func literalStructLit(n *ir.StructLit) string {
 		name = "Color"
 	case n.Def != nil:
 		name = exportName(n.Def.Name)
+		// A struct another language declares -- a `go:` import's, which the
+		// bridge writes as a data class in its own package -- is constructed
+		// under the name its type is written with, as a literal in a body is
+		// (KtIRContext.StructLit): bare, a field of one defaulted to a
+		// `QueueEntry()` this file does not declare.
+		if n.Def.Foreign.Name != "" && !n.Def.Foreign.Marked {
+			name = n.Def.Foreign.Name
+		}
 	default:
 		return ""
 	}

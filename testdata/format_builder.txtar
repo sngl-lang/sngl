@@ -281,7 +281,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
         Text(text = __fmt0(state.tag, state.tag, true, _fill(state.n.toString(), 2, " ")), modifier = Modifier.testTag("out").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
         Button(onClick = {
             state.tag = Tag(name = "sngl")
-        }, modifier = Modifier.testTag("rename").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("rename").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "rename", modifier = Modifier)
         }
     }
@@ -440,6 +440,6 @@ window.__sngl_boot = () => {
 -- run/go/fyne --
 pass sha256:4ac718e26811c37f3e827dff7d4e942f
 -- run/kotlin/android --
-pass sha256:6dabd5622b896deca90f995eb7e96691
+pass sha256:b5bf741561fc6fa272f8993a605ee2d1
 -- run/none/html --
 pass sha256:08833b04b1fe3711a8359eb264630a19

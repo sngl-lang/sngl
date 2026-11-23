@@ -256,22 +256,22 @@ ui.window(title="Grid") {
     grid
 }
 -- testrun/build/gtk4/c/app.sngl/1 --
-sha256:8f133ed0f16581b1c6fd0bb4a3303035
+sha256:9dd449997239fd59ff626f805c3910e9
 {
   "stdout": "app"
 }
 -- testrun/build/gtk4/c/generic.sngl/1 --
-sha256:2ea3653b7de6ffcf60264d2a06466d58
+sha256:92afdf6028e716df2e9769a4023d0ac3
 {
   "stdout": "app"
 }
 -- testrun/build/gtk4/c/pages.sngl/1 --
-sha256:87b1f94cc82897b8122e665e122325dc
+sha256:f2a97e4631cb1752f251e188815c7bbe
 {
   "stdout": "app"
 }
 -- testrun/build/gtk4/c/shared.sngl/1 --
-sha256:2cdd5e4c00c2ff423b14083c6f0e415e
+sha256:3750b5f5a1c31937cf0568ea1186a523
 {
   "stdout": "app"
 }

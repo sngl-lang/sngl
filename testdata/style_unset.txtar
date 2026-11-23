@@ -923,7 +923,7 @@ fun MainScreen() {
             }
         }
         Column(modifier = flexed(styleModifier(Style(gap = Measurement(px = 8.0), alignItems = SnglAlignment.START), true), null, snglFlexShare).snglFlexible(false).safeDrawingPadding(), verticalArrangement = columnSpacing(SnglJustification.UNSET, Dp(8.0f))) {
-            Button(onClick = {}, modifier = flexed(styleModifier(Style(minWidth = Measurement(px = 200.0), textAlign = SnglTextAlign.LEFT), false), null, { w: Float -> Modifier.weight(w).snglFlexed() }), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            Button(onClick = {}, modifier = flexed(styleModifier(Style(minWidth = Measurement(px = 200.0), textAlign = SnglTextAlign.LEFT), false), null, { w: Float -> Modifier.weight(w).snglFlexed() }), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "left", modifier = Modifier)
             }
             Text(text = "black", modifier = modifierOf(Style(color = Color(), background = Color()), { w: Float -> Modifier.weight(w).snglFlexed() }), style = LocalTextStyle.current.merge(TextStyle(color = androidx.compose.ui.graphics.Color(red = 0, green = 0, blue = 0, alpha = 255), fontSize = TextUnit.Unspecified, fontWeight = null, fontStyle = null, fontFamily = null, textAlign = TextAlign.Unspecified)))
@@ -1146,4 +1146,4 @@ pass sha256:1fc8f09790df4a5ed182c98a2b5ef940
 -- run/go/gtk4 --
 pass sha256:2e57cb0ea2a698444497d073fb7137e3
 -- run/kotlin/android --
-pass sha256:d426e4b0f3d8f52003f7d6646d5bbe23
+pass sha256:9e477cc1890349fd6fc7631b7418d7ec

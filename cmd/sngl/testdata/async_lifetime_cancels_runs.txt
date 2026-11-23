@@ -209,7 +209,7 @@ ui.window {
     manual()
 }
 -- testrun/android/kotlin/answered.sngl/ended/1 --
-sha256:b3051cef74bed57284a7ad0b172c6995
+sha256:4468691ed18a569deca02e3033b24d1a
 {
   "results": [
     {
@@ -219,7 +219,7 @@ sha256:b3051cef74bed57284a7ad0b172c6995
   ]
 }
 -- testrun/android/kotlin/ended.sngl/ended/1 --
-sha256:8bc98f949e0eae5b0b63d620a697ee70
+sha256:74de65519a2e675b98fad57781c03743
 {
   "results": [
     {

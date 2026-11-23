@@ -600,6 +600,10 @@ func emitIR(info *irAnalysis, ctx *codegen.CodegenCtx, cfg Config) (string, []st
 	if screenKeyHandler(info) != nil {
 		fmt.Fprintf(&b, "\t%s bool\n", unheardField)
 	}
+	if screenSearch(info) != nil {
+		gc.RequireImport(textinputImportPath)
+		fmt.Fprintf(&b, "\t%s textinput.Model\n", searchField)
+	}
 	b.WriteString("\twidth, height int\n")
 	b.WriteString("}\n\n")
 
@@ -629,6 +633,13 @@ func emitIR(info *irAnalysis, ctx *codegen.CodegenCtx, cfg Config) (string, []st
 			continue
 		}
 		fmt.Fprintf(&b, "\tm.%s = %s\n", bind.name, bind.init)
+	}
+	if sc := screenSearch(info); sc != nil {
+		fmt.Fprintf(&b, "\tm.%s = textinput.New()\n", searchField)
+		fmt.Fprintf(&b, "\tm.%s.Prompt = \"/ \"\n", searchField)
+		if h := codegen.NodeProp(sc, "hint"); h != nil {
+			fmt.Fprintf(&b, "\tm.%s.Placeholder = %s\n", searchField, gc.EvalExpr(h))
+		}
 	}
 	firstFocusable := true
 	for _, w := range info.widgets {
@@ -1067,6 +1078,7 @@ func emitIRUpdate(b *strings.Builder, info *irAnalysis, ctx *codegen.CodegenCtx,
 	b.WriteString("\t_ = cmd\n")
 	info.keyType = windowKeyType(info, ctx.Pkg)
 	emitScreenKeyFirst(b, info)
+	emitScreenSearchKeys(b, info, gc)
 
 	// Overlay focus capture: while any modal/drawer overlay is open, the
 	// background UI is frozen — its Tab focus-nav, key-activation handlers, and
@@ -2068,23 +2080,7 @@ func emitScreenKeyFirst(b *strings.Builder, info *irAnalysis) {
 	if screenKeyHandler(info) == nil {
 		return
 	}
-	var typing []string
-	for _, w := range info.widgets {
-		if !typingStop(w.node) {
-			continue
-		}
-		if w.loop != nil {
-			if lf, ok := nodeLoopFocus(w.node); ok {
-				typing = append(typing, fmt.Sprintf("m.__focusID == %d", lf.slot))
-			}
-		} else if w.focusExpr != "" {
-			typing = append(typing, w.focusExpr)
-		}
-	}
-	editing := "false"
-	if len(typing) > 0 {
-		editing = strings.Join(typing, " || ")
-	}
+	editing := screenEditing(info)
 	arg := ""
 	if info.keyType != "" {
 		arg = fmt.Sprintf("%s{\n", info.keyType) +
@@ -2102,6 +2098,28 @@ func emitScreenKeyFirst(b *strings.Builder, info *irAnalysis) {
 	b.WriteString("\t\t\tmsg = nil\n")
 	b.WriteString("\t\t}\n")
 	b.WriteString("\t}\n")
+}
+
+// screenEditing is the Go expression saying focus is on a stop that takes
+// what is typed, a text field.
+func screenEditing(info *irAnalysis) string {
+	var typing []string
+	for _, w := range info.widgets {
+		if !typingStop(w.node) {
+			continue
+		}
+		if w.loop != nil {
+			if lf, ok := nodeLoopFocus(w.node); ok {
+				typing = append(typing, fmt.Sprintf("m.__focusID == %d", lf.slot))
+			}
+		} else if w.focusExpr != "" {
+			typing = append(typing, w.focusExpr)
+		}
+	}
+	if len(typing) == 0 {
+		return "false"
+	}
+	return strings.Join(typing, " || ")
 }
 
 // typingStop says the focus stop n takes what is typed (`Focus.typing`).
@@ -2137,7 +2155,7 @@ func emitScreenKeyMethod(b *strings.Builder, info *irAnalysis, gc *golang.GoIRCo
 	b.WriteString("\t__stopped := false\n")
 	if len(ps) > 1 {
 		hgc = hgc.WithLocal(ps[1].Name)
-		fmt.Fprintf(b, "\t%s := func() { __stopped = true }\n", ps[1].Name)
+		fmt.Fprintf(b, "\t%s := func() { __stopped = true }\n\t_ = %s\n", ps[1].Name, ps[1].Name)
 	}
 	// The body is a closure's, so a return in it ends the handler and not
 	// the method, which answers whether it stopped the key.
@@ -2164,4 +2182,105 @@ func emitScreenClosedHandler(b *strings.Builder, n *ir.NodeInst, info *irAnalysi
 		}
 	}
 	syncMutatedInputs(b, h.Func.Block, info.widgets, info.binds, gc)
+}
+
+// searchField is the Model's textinput a searchable window's search line is.
+const searchField = "__search"
+
+// textinputImportPath is the bubbles package the search line's widget is.
+const textinputImportPath = "charm.land/bubbles/v2/textinput"
+
+// screenSearch is the SearchLine among the window's content where it is
+// searchable, and nil otherwise.
+func screenSearch(info *irAnalysis) *ir.NodeInst {
+	if info.screen == nil {
+		return nil
+	}
+	return searchLineIn(info.screen.Node.Children)
+}
+
+// searchLineIn is the first SearchLine in stmts, under an `if` or not.
+func searchLineIn(stmts []ir.Stmt) *ir.NodeInst {
+	var found *ir.NodeInst
+	ir.WalkView(stmts, func(s ir.Stmt) bool {
+		if found != nil {
+			return false
+		}
+		if n, ok := s.(*ir.NodeInst); ok && btIntrinsic(n) == searchLineTag {
+			found = n
+			return false
+		}
+		return true
+	})
+	return found
+}
+
+// searchLineTag is bubbletea.sngl's `SearchLine`, which says a window
+// searches and draws nothing where it is written.
+const searchLineTag = "SearchLine"
+
+// emitScreenSearchKeys writes what Update does with a key a searchable
+// window's search line answers, after the window's `@key` has heard it and
+// before anything else sees it: `/` where no field takes typing opens the
+// line, and while it is open esc closes it, Enter submits it, and every other
+// key but ctrl+c is typed into it. Each leaves msg nil, so no case of the
+// switch and no widget takes the key as well.
+func emitScreenSearchKeys(b *strings.Builder, info *irAnalysis, gc *golang.GoIRContext) {
+	sc := screenSearch(info)
+	if sc == nil {
+		return
+	}
+	searching, query := "false", `""`
+	if e := codegen.NodeProp(sc, "searching"); e != nil {
+		searching = gc.EvalExpr(e)
+	}
+	if e := codegen.NodeProp(sc, "query"); e != nil {
+		query = gc.EvalExpr(e)
+	}
+	b.WriteString("\tif __kp, ok := msg.(tea.KeyPressMsg); ok && !(__kp.Code == 'c' && __kp.Mod == tea.ModCtrl) {\n")
+	b.WriteString("\t\tswitch {\n")
+	fmt.Fprintf(b, "\t\tcase (%s) && __kp.Code == tea.KeyEsc:\n", searching)
+	emitScreenParamHandler(b, sc, "searchOpen", "false", info, gc, "\t\t\t")
+	b.WriteString("\t\t\tmsg = nil\n")
+	fmt.Fprintf(b, "\t\tcase (%s) && __kp.Code == tea.KeyEnter:\n", searching)
+	emitScreenParamHandler(b, sc, "search", "m."+searchField+".Value()", info, gc, "\t\t\t")
+	b.WriteString("\t\t\tmsg = nil\n")
+	fmt.Fprintf(b, "\t\tcase %s:\n", searching)
+	fmt.Fprintf(b, "\t\t\tif m.%s.Value() != %s {\n\t\t\t\tm.%s.SetValue(%s)\n\t\t\t}\n", searchField, query, searchField, query)
+	fmt.Fprintf(b, "\t\t\tif !m.%s.Focused() {\n\t\t\t\tcmds = append(cmds, m.%s.Focus())\n\t\t\t}\n", searchField, searchField)
+	fmt.Fprintf(b, "\t\t\tm.%s, cmd = m.%s.Update(__kp)\n", searchField, searchField)
+	b.WriteString("\t\t\tcmds = append(cmds, cmd)\n")
+	fmt.Fprintf(b, "\t\t\tif __v := m.%s.Value(); __v != %s {\n", searchField, query)
+	emitScreenParamHandler(b, sc, "searchInput", "__v", info, gc, "\t\t\t\t")
+	b.WriteString("\t\t\t}\n")
+	b.WriteString("\t\t\tmsg = nil\n")
+	fmt.Fprintf(b, "\t\tcase __kp.Text == \"/\" && !(%s):\n", screenEditing(info))
+	emitScreenParamHandler(b, sc, "searchOpen", "true", info, gc, "\t\t\t")
+	fmt.Fprintf(b, "\t\t\tm.%s.SetValue(%s)\n", searchField, query)
+	fmt.Fprintf(b, "\t\t\tcmds = append(cmds, m.%s.Focus())\n", searchField)
+	b.WriteString("\t\t\tmsg = nil\n")
+	b.WriteString("\t\t}\n")
+	b.WriteString("\t}\n")
+}
+
+// emitScreenParamHandler writes the Screen's handler of event, which takes one
+// parameter, bound to the Go expression arg, in a block of its own.
+func emitScreenParamHandler(b *strings.Builder, n *ir.NodeInst, event, arg string, info *irAnalysis, gc *golang.GoIRContext, indent string) {
+	h := codegen.NodeHandler(n, event)
+	if h == nil || h.Func == nil || len(h.Func.Block) == 0 {
+		return
+	}
+	hgc := gc
+	fmt.Fprintf(b, "%s{\n", indent)
+	if ps := h.Func.Params; len(ps) > 0 {
+		hgc = hgc.WithLocal(ps[0].Name)
+		fmt.Fprintf(b, "%s\t%s := %s\n%s\t_ = %s\n", indent, ps[0].Name, arg, indent, ps[0].Name)
+	}
+	for _, stmt := range h.Func.Block {
+		for _, line := range hgc.EvalStmt(stmt) {
+			fmt.Fprintf(b, "%s\t%s\n", indent, line)
+		}
+	}
+	syncMutatedInputs(b, h.Func.Block, info.widgets, info.binds, gc)
+	fmt.Fprintf(b, "%s}\n", indent)
 }

@@ -33,6 +33,61 @@ service, showing a native widget, a slider — not media-specific.
 - [ ] **bubbletea embedding.** The generated `package ui` model already has
   `New`, `Init`, `Update` and `View`, but it returns `tea.Quit` on ctrl+c
   itself; the host has to own quitting so it can quit to the background.
+- [ ] **Android: natives carried by marks (parked).** The app now owns its
+  Gradle project: sngl generated it once, and the app adds its own Kotlin,
+  `Application` and a single `gomobile bind` of the generated `golib` plus
+  the core packages its Kotlin implements. What would let a sngl-owned
+  project do the same is marks on a reached declaration, the way
+  `#[android.permission]` works: `#[android.goBind]` (bind a package beside
+  `golib`, under a `-javapkg` prefix), `#[kt.source]` (ship a `.kt` file),
+  `#[android.onCreate]` (a hook from a generated `Application`, with a
+  `Context`, before any service or worker), a Gradle dependency, and manifest
+  entries (a `<service>` with its foreground-service type, an intent filter),
+  and later a `kt:` importer that writes `kt.native` bindings. Some may be
+  omitted. The design is
+  `cog-feed-sngl/docs/superpowers/specs/2026-11-13-android-natives-design.md`.
+- [ ] **A `sngl:secret` package (idea).** A `settings`-style `kept` component
+  plus `load`/`save`/`forget` with typed failures (unavailable, locked,
+  denied, corrupt kept apart from "nothing stored"), over Secret Service,
+  Keystore and so on. It suits an app with no Go core; Cog Feed keeps
+  credentials in core instead.
+- [ ] **`go:` importer: constants and enums.** Exported Go constants aren't
+  imported, so a program compares a facade's status field against bare
+  literals (cog-feed-sngl `app/main.sngl`, `core/ui`'s `Session*`
+  constants). Import typed and untyped constants of supported types. Also
+  recognize a Go enum, a named integer type with a `const` block of that
+  type (`type Status int; const ( StatusUnknown Status = iota; … )`), as an
+  SNGL `enum`: struct fields and results of that type take it, and `match`
+  and `==` read its members by name. Values crossing to android's golib
+  stay integers.
+- [ ] **`go:` importer: initialisms.** A Go field `URL` reaches the Go
+  targets as `Url` (`c.__prop_reading.Url undefined ... but does have field URL`), so a facade struct with an initialism field doesn't build on
+  gtk4 or bubbletea. cog-feed-sngl's `core/ui.Reader` names its field
+  `Link` to dodge it. The generated Go should use the Go field's own name.
+- [ ] **A const func returning a spread struct folds to `null`.**
+  `const func f(s ui.Style) ui.Style { return ui.Style{...s, padding = null} }`
+  called with a literal style emitted `styleModifier(null, true)` on android,
+  which did not compile. android's `withoutPadding` (`style.sngl`) copies
+  and assigns instead.
+- [ ] **android: a branch with a `var` loses the window inset.** A `var`
+  declared inside an `if` at the window's root moves that branch into a
+  helper composable (`screen.go`'s `sub.atRoot = false`), so its nodes skip
+  the root's `safeDrawingPadding` and draw under the status bar.
+  cog-feed-sngl `app/main.sngl` hoists `var tab` to the window to dodge it.
+  The helper should carry the root's inset when it is the window's content.
+- [ ] **A navigation bar.** `ui.tabs` draws a strip above its panels
+  (Android: a `TabRow` at the top); an app whose tabs are its main
+  navigation wants Material's bottom `NavigationBar` on Android, a sidebar
+  or header switcher on gtk4, and a key-driven strip on bubbletea.
+  cog-feed-sngl `app/main.sngl` stands in with a row of buttons. A
+  `ui.tabs` variant (`navigation`) or a `nav.bar` would do.
+- [ ] **`go:` importer: keep Go field names.** A field is imported as
+  `lowerFirst` of its Go name (`URL` → `url`) and emitted back to Go as
+  `ExportName` of that (`Url`), so a field with an initialism doesn't
+  compile (cog-feed-sngl `core/ui.Login` renamed `URL`/`QR` to
+  `Page`/`Code`). The IR already has the slot: record the Go name in the
+  field's `Foreign.Name` (`codegen/scheme/golang/importer.go`
+  `populateStructFields`) and have the Go emitter prefer it.
 
 ### Calling Go and gRPC
 
@@ -86,6 +141,30 @@ service, showing a native widget, a slider — not media-specific.
   sanitized HTML). It renders on gtk4, android and bubbletea, but tables
   render nothing on fyne or android and lists nest at most three deep.
 
+### Window search
+
+`ui.window`'s `searchable`, `:searching`, `:query`, `searchHint` and
+`@search` (design/windows.md) left these:
+
+- [ ] **A test's search presses the button only on android.** Elsewhere
+  `c.main.search(text)` is a trigger override that writes `searching` and
+  `query` and emits `@search`: gtk4's `Search` is under an `if`, which a
+  trigger cannot read a node of, and html, fyne and win32 draw the button
+  and the field as nodes no test names. Keys reach the real field on gtk4
+  (Control+F, typing, Enter, Escape), bubbletea (`/`, typing, Enter, esc),
+  html (Enter and Escape in the focused field) and fyne (Escape); html's
+  typing is not reachable, a synthetic key typing nothing.
+- [ ] **fyne and win32 do not focus the field as it opens**, so a person
+  clicks into it after the Search button; neither has a way for an override
+  to focus a `ui.input`.
+- [ ] **win32 closes the field only with its Close button**: its window
+  hears no key (no `@key` either).
+- [ ] **android: an Escape closing the field is untested.** SnglWindowKeys
+  passes an Escape on to the system's back while the field is open, as it
+  does while the window can go back, but a test's key is handed to the decor
+  view, past the system's translation of Escape into a back, so neither is
+  pinned by a run.
+
 ### bubbletea
 
 - [ ] Assigning `""` to a `:value`-bound var does not clear the input: the
@@ -108,6 +187,34 @@ service, showing a native widget, a slider — not media-specific.
 - [ ] A field written through a list held in a state struct,
   `t.kids[0].label = "z"`, is written in place on a `List` element with no
   copy, so Compose does not see it.
+- [ ] **A list local is typed by its first value.** `var shown = todos`, a
+  state list, is `todos.toMutableList()` (a value copy) and infers
+  `MutableList<Todo>`, so `shown = gostore.Load(2)`, a `List`, does not
+  compile; `var shown = gostore.Load(2)` infers `List` and has no `add` for a
+  later `shown.push(x)`. `LocalVarText` declares a list local `mutableListOf`
+  only for a list literal. Wants one rule: a list local is a `MutableList`,
+  and every value written to it is copied into one.
+- [ ] **A prop a handler reads is the drawn value only where an event
+  carries it.** `ir.ReadsLiveLater` asks only an emit's arguments. A spliced
+  row reading its prop in a handler for anything else still reads the call
+  site's expression when pressed:
+
+  ```sngl
+  component row(index int) ui.node {
+      ui.button(text="▶", @click { core.PlayQueued(index) })
+  }
+  for var i, _ = queue {
+      row(index=queue[i].index)
+  }
+  ```
+
+  So does `@click { log = "{n}" }`. A library wrapper (strict mode) and
+  passNoInlineComponents' splice outside a reactive position are not asked
+  at all. Asking every read kept the Pokédex's generic `cached` an instance,
+  which on html never kept its answers -- an issue of its own. On the Go
+  targets and html an instance's prop also moves under a handler that writes
+  what it is bound to, since the write renders again at once
+  (`design/language.md`, *An event's arguments are values*).
 - [ ] **A box does not stretch across its column.** The rule
   `design/architecture.md` gives for bubbletea (`tui.Stretch`) -- as in CSS, a
   box stretches across the column it is in unless it has a width or its column
@@ -151,6 +258,70 @@ service, showing a native widget, a slider — not media-specific.
   assignable"; `settings.kept[list[Todo]](…)` or `default=[Todo{}]` checks.
 - [ ] A map's `==` is the host's on every target: html compares references
   and Go refuses to compile it. The interpreter compares structurally.
+- [ ] **Go: a `var` in a page's body unqualifies a component's stack state
+  in handlers.** A `nav.stack` in a component, one of whose pages declares a
+  `var`, lowers a handler's `pages.go(about)` on bubbletea and gtk4 to
+  `pages__history = append(pages__history, …)` rather than
+  `m.pages__history__inst0`, and `go build` fails with `undefined: pages__history`; the render path reads the cells right. Moving the `var`
+  to the component works. Repro: a component holding a stack whose home
+  page has `var c = 0` and a button that goes to a second page, rendered
+  from a window.
+- [ ] **android: `ui.button`'s `@longPress` is dropped**, as on bubbletea;
+  Cog Feed's speed button reaches it through its own Kotlin instead.
+- [ ] **A test cannot reach a node of a table column's cell, nor of a
+  library table's own body.** A cell is a population by name of a
+  `ui.column`, a record, which renders nothing to reach it through
+  (`c.col.name[1]` checks and finds no node), and `c.t.rows.heading`
+  names a population inside a library body, which the checker does not
+  reach into. `cmd/sngl/testdata/table_columns_runs.txt` reads what the
+  cells' effects recorded instead; a table's sort and selection are
+  pinned by goldens alone.
+- [ ] **A test cannot reach a component with state in a `list[component …]`
+  slot's population on the codegen targets** (`c.l.row[1].taps`): the
+  Go targets' test agents name a field the Model has not, html throws.
+  The interpreter answers it. A row's state written in the population
+  itself is reached through its nodes (`cmd/sngl/testdata/list_runs.txt`).
+- [ ] **`ui.list` and `ui.table` mount every row on every target but
+  android.** html could mount by IntersectionObserver, fyne and gtk4 by
+  their list models, bubbletea by its viewport; a lazy `ui.grid` (#313)
+  wants the same shape.
+- [ ] **win32's `Table` primitive, a list view in report mode, is unused**
+  since `ui.table` took component cells, with `pickRow` and
+  `clickColumn` beside it. A table of text could be offered it again.
+- [ ] **C: two lists do not compare** (`picked == ["a", "b"]` is `==` on two
+  `sngl_list_string` structs, which no C compiler accepts).
+- [ ] **A row's `effect(@mount { … })` reading the row's item names the
+  library's loop variable in its error** ("reads the loop variable
+  \"item\""): the population is spliced under `ui.list`'s `for`, and the
+  rule is the loop's. `effect(on=item.id, @mount(id) { … })` is the form.
+- [ ] **android: a timer under an `if` ticks past its gate.** Its
+  LaunchedEffect loops until a recomposition drops it, so a handler that
+  closes the gate (`if n < 5 { timer { n += 1 } }`) can run again first; a
+  test's clock, moved in large steps, takes `n` well past 5. bubbletea asks
+  the gate again on each tick; android's loop should too.
+- [ ] **android: an unselected tab's label is the selected color.** The
+  `TabRow` in `SnglTabs.kt` leaves `Tab`'s `unselectedContentColor` at its
+  default, the selected one, so every bottom tab reads orange; it should be
+  `onSurfaceVariant`.
+- [ ] **`ui.input`'s `@submit` runs only on android.** gtk4, win32, html,
+  fyne and bubbletea report Enter as `@change` alone (gtk4's and win32's
+  activate, fyne's submit) or not at all, so the sign-in screen's
+  `@submit` does nothing there. android also still fires `@change` on each
+  edit as well as on Enter, which a test's `change` trigger (a SetText)
+  relies on; the declaration says commit only. Its `maxLength` counts
+  UTF-16 units, and Kotlin's `string.substring` does not clamp as the spec
+  says.
+- [ ] **android: a `center` canvas draws in pixels in a box sized in dp**:
+  `draw.canvas` without a `scalingMode` is `Modifier.size(w.dp, h.dp)`, but
+  its shapes are not scaled by the density, so on a phone the drawing fills
+  only `1/density` of it. Robolectric's mdpi hides it.
+- [ ] **android: `ui.image`'s `fit` is not read**: every source is
+  contained, whatever `fit` says.
+- [ ] **android: uint8 arithmetic doesn't reach Kotlin**: `uint8(n * 85)`
+  emits an `Int` where a `UByte` is wanted, and the checker types a literal
+  under `uint8(…)` as uint8 ("operator + not defined for int and uint8").
+- [ ] No `alignSelf` in `ui.Style`: one child of a centered column can't
+  stretch.
 
 ## Compiler and runtime bugs
 

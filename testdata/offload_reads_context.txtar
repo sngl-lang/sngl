@@ -412,7 +412,8 @@ func (c *AskerInstance) __effect0_mount() {
 			switch {
 			case (r.tag == 0):
 				got__l0 := r.Ok
-				c.got = snglSome(got__l0)
+				__held_value := snglSome(got__l0)
+				c.got = __held_value
 				var __lt10 string
 				if c.got != nil {
 					__lt10 = (*(c.got))
@@ -423,13 +424,14 @@ func (c *AskerInstance) __effect0_mount() {
 				c.failure__inst0 = nil
 			default:
 				got__l1 := r.Failed
-				c.failure__inst0 = func(_p1 *Failure) *Failure {
+				__held_failure := func(_p1 *Failure) *Failure {
 					if _p1 == nil {
 						return nil
 					}
 					_v2 := *_p1
 					return &_v2
 				}(snglSome(got__l1))
+				c.failure__inst0 = __held_failure
 			}
 		})
 	}()
@@ -532,4 +534,4 @@ func main() {
 	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:139a282421a3d5cfb1e0166fadbecdec
+pass sha256:948c303204a1c498fc6bda280d050402

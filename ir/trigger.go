@@ -321,15 +321,25 @@ func RecordBranchOf(cond Expr, loops []*For) *For {
 		if !ok || sel.Field != RecordID {
 			continue
 		}
-		id, ok := sel.Operand.(*Ident)
+		// A loop over records keyed by their number walks `{id, elem}`
+		// pairs once lower.passLoopIdentity has run, the record its elem.
+		operand, identified := sel.Operand, false
+		if in, ok := operand.(*Select); ok && in.Field == IdentifiedElem {
+			operand, identified = in.Operand, true
+		}
+		id, ok := operand.(*Ident)
 		if !ok {
 			continue
 		}
 		for _, f := range loops {
-			if f.ValueSym != nil && id.Sym == Symbol(f.ValueSym) {
+			if f.ValueSym != nil && id.Sym == Symbol(f.ValueSym) && (!identified || f.Identity != nil) {
 				return f
 			}
 		}
 	}
 	return nil
 }
+
+// IdentifiedElem is the field of a keyed loop's pair that holds the element,
+// once lower.passLoopIdentity has the loop walk `{id, elem}` pairs.
+const IdentifiedElem = "elem"

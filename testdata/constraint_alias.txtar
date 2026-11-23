@@ -295,7 +295,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
         Text(text = keyOf__int_Slot(Slot(key = (state.n + 6))).toString(), modifier = Modifier.testTag("key").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
         Button(onClick = {
             state.n = (state.n + 1)
-        }, modifier = Modifier.testTag("grow").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("grow").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "grow", modifier = Modifier)
         }
     }
@@ -440,6 +440,6 @@ window.__sngl_boot = () => {
 -- run/go/fyne --
 pass sha256:bcc39e27a2f8f0c27d82894677f50eca
 -- run/kotlin/android --
-pass sha256:77412d9c4b4b8dbc1959413ed2fb08d1
+pass sha256:ea1d23be1991cbd60e51b199b308360f
 -- run/none/html --
 pass sha256:55ccb43b7bcbe84b798fdbf3e3af86a4

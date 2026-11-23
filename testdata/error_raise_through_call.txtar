@@ -696,7 +696,7 @@ fun MainScreen() {
                 	val e = __e.event
                 	problem__inst0 = e.message
                 }
-            }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "Save", modifier = Modifier)
             }
             Button(onClick = {
@@ -707,7 +707,7 @@ fun MainScreen() {
                 	problem__inst0 = ("call: " + e.kind)
                 }
                 age__inst0 = 0
-            }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "Check", modifier = Modifier)
             }
             Button(onClick = {
@@ -723,7 +723,7 @@ fun MainScreen() {
                 	val e = __e.event
                 	problem__inst0 = e.message
                 }
-            }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "Argument", modifier = Modifier)
             }
             Text(text = ((("problem=" + problem__inst0) + " age=") + age__inst0.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -992,6 +992,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:235d0b423c4a43fbb953e1afccff720f
 -- run/kotlin/android --
-pass sha256:df2e6ce150759dd41fe92e16913d6e7e
+pass sha256:9e9335f79282195f2172bd0323510541
 -- run/none/html --
 pass sha256:26ba82932d5c28c63c62cc47662846a8

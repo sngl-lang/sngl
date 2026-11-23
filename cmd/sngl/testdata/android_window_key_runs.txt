@@ -92,7 +92,7 @@ func testAStoppedTabMovesNoFocus(t test.Test, c app) {
     t.assert(c.heard == "[editing+Tab][editing+a]")
 }
 -- testrun/android/kotlin/keys.sngl/app/1 --
-sha256:3d9d40369b3a25dd9a4e267f6af71560
+sha256:a88c96f2aa4c978e1d21ad94ad3d1495
 {
   "results": [
     {

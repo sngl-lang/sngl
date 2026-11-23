@@ -181,6 +181,12 @@ struct SwipeEvent {
 #[js.native("Element")]
 struct Element {}
 
+// Keeps the value of the input pressed as the user leaves it until the
+// pointer pressing it is let go: a write of the program's meanwhile is
+// dropped, so a range's thumb follows the finger dragging it.
+#[js.native("_snglHoldValue")]
+func Element.holdValue()
+
 // The nearest of this element and those it is in that matches selector.
 #[js.native("closest", "", method)]
 func Element.closest(selector string) Element
@@ -306,6 +312,9 @@ component element(
 
     @click(e ClickEvent),
     @mousedown(e ClickEvent),
+    // A press of any pointer, a finger's as well as a mouse's, which
+    // `@mousedown` hears of a finger only once it is lifted.
+    @pointerdown(e ClickEvent),
     @input(e Event),
     @change(e Event),
     @focus(),
@@ -357,7 +366,7 @@ component element(
 // --- Core Layout ---
 
 const component ui.vbox[platform](style, children) {
-    html.div(style=css({...style, display=flex, flexDirection=column})) {
+    html.div(style=css({...style, display=flex, flexDirection=ui.FlexDirection.column})) {
         children
     }
 }
@@ -441,6 +450,54 @@ const component ui.button[platform](text, disabled, focusable, style, @click, @l
         @contextmenu { longPress() },
     ) {
         html.span(textContent=text) {}
+    }
+}
+
+// An icon button is a round `<button>` of a fixed size holding the icon as
+// inline SVG, Material's path drawn in the button's text color, with `label`
+// its accessible name and its tooltip. A `filled` one sits on the accent a
+// selected chip is outlined in; a `plain` one has no background. Its class
+// says which, `sngl-icon-button-filled`, for a page's stylesheet.
+const component ui.iconButton[platform](icon, label, variant, disabled, focusable, style, @click) {
+    html.button(
+        class = "sngl-icon-button sngl-icon-button-" + string(variant),
+        innerHTML = "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"" + _iconPath(icon) + "\"/></svg>",
+        disabled = disabled,
+        attrs = focusable ? {"aria-label"=label, "title"=label} : {"aria-label"=label, "title"=label, "tabindex"="-1"},
+        style = css({
+            display = inlineFlex,
+            alignItems = center,
+            justifyContent = center,
+            width = 40px,
+            height = 40px,
+            padding = 0px,
+            borderRadius = 20px,
+            borderWidth = 0px,
+            background = variant == ui.IconButtonVariant.filled ? #0066CC : #00000000,
+            color = variant == ui.IconButtonVariant.filled ? #FFFFFF : #1F1F1F,
+            opacity = disabled ? 0.38 : 1.0,
+            ...style,
+        }),
+        @click { click() },
+        @mousedown(e) {
+            if !focusable {
+                e.preventDefault()
+            }
+        },
+    ) {}
+}
+
+// Material's 24-unit path for an icon. A seek back is Material's `replay`, and
+// a seek forward the same mirrored, which Material has no icon of.
+const func _iconPath(icon ui.Icon) string {
+    return match icon {
+        play => "M8 5v14l11-7z"
+        pause => "M6 19h4V5H6v14zm8-14v14h4V5h-4z"
+        stop => "M6 6h12v12H6z"
+        skipPrevious => "M6 6h2v12H6zm3.5 6 8.5 6V6z"
+        skipNext => "M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"
+        seekBack => "M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"
+        seekForward => "M12 5V1l5 5-5 5V7c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6h2c0 4.42-3.58 8-8 8s-8-3.58-8-8 3.58-8 8-8z"
     }
 }
 
@@ -531,7 +588,7 @@ const component ui.radio[platform](value, disabled, direction, style, @change, o
             change(v)
         }
     }
-    html.fieldset #group(style=css({display=flex, flexDirection=(direction == ui.Orientation.horizontal ? row : column), gap=8px, border="none", padding=0px, ...style})) {
+    html.fieldset #group(style=css({display=flex, flexDirection=(direction == ui.Orientation.horizontal ? ui.FlexDirection.row : ui.FlexDirection.column), gap=8px, border="none", padding=0px, ...style})) {
         for var opt = options {
             html.label(style=css({display=inlineFlex, alignItems=center, gap=4px})) {
                 html.input(type="radio", value=opt.label, checked=(opt.value == value), disabled=disabled, @change(e) {
@@ -569,6 +626,30 @@ const component ui.toggle[platform](label, checked, disabled, focusable, style, 
         }) {}
         html.span(textContent=label) {}
     }
+}
+
+// `<input type=range>`, whose `change` is the commit: the pointer let go or
+// the key pressed, where `input` fires on every step of a drag. A step of
+// zero is the attribute's "any". The thumb is the element's own while a
+// pointer presses it, and a write of `value` meanwhile is dropped
+// (`_snglHoldValue`), so a position the program advances under the finger
+// does not pull the thumb away from it.
+const component ui.slider[platform](value, min, max, step, label, disabled, focusable, style, @change) {
+    html.input(
+        value = string(value),
+        disabled = disabled,
+        attrs = {
+            "type" = "range",
+            "min" = string(min),
+            "max" = string(max),
+            "step" = step > 0 ? string(step) : "any",
+            "aria-label" = label,
+            "tabindex" = focusable ? "0" : "-1",
+        },
+        style = css(style),
+        @pointerdown(e) { e.currentTarget.holdValue() },
+        @change(e) { change(float.parse(e.currentTarget.value).or(0.0)) },
+    ) {}
 }
 
 const component ui.select[platform](placeholder, value, disabled, focusable, style, @change, options) {
@@ -710,9 +791,9 @@ const component ui.spinner[platform](label, style) {
 // `sngl-swipe`, an element the page defines (codegen/platform/html/swipe.go),
 // whose swipe chooses the next tab that way that is not disabled. `underline` marks the selected tab with a rule under it, `pills`
 // with a filled background.
-const component ui.tabs[platform](selected, variant, style, @change, items) {
-    html.div(style=css({...style, display=flex, flexDirection=column})) {
-        html.div(role="tablist", style=css({display=flex, gap=4px, borderBottom="1px solid #ccc"})) {
+const component ui.tabs[platform](selected, variant, placement, style, @change, items) {
+    html.div(style=css({...style, display=flex, flexDirection=placement == ui.TabsPlacement.bottom ? ui.FlexDirection.columnReverse : ui.FlexDirection.column})) {
+        html.div(role="tablist", style=css({display=flex, gap=4px, borderBottom=placement == ui.TabsPlacement.bottom ? "" : "1px solid #ccc"})) {
             for var k, t = items {
                 html.button(
                     role = "tab",
@@ -822,9 +903,17 @@ component Window(
 // keyup after it. A window whose call site does not handle `@key` has no such
 // element; a test's `c.main.key(press, stop)` dispatches `key` on the window's
 // element, as the keydown it reads would have.
-const component ui.window[platform](title, visible, canGoBack, @error, @closed, @back, @key, content, favicon, menu) {
+//
+// A searchable window's header holds a search button after the menu, which
+// opens the field: an `<input type=search>` in place of the title and the
+// menu, in a `sngl-search`, an element the page defines
+// (codegen/platform/html/search.go), which focuses it and dispatches `submit`
+// on Enter and `close` on Escape. Each edit writes `query`. A test's
+// `c.main.search(text)` is what the field does, without the DOM: opened,
+// given the text and submitted.
+const component ui.window[platform](title, visible, canGoBack, searchable, searching, query, searchHint, @error, @closed, @back, @key, @search, content, favicon, menu) {
     Window(title=title, :visible=visible, @closed { closed() }) {
-        if canGoBack || menu.length() > 0 {
+        if canGoBack || menu.length() > 0 || searchable {
             html.header(class="sngl-bar", style=css({display=flex, alignItems=center, gap=8px, paddingY=8px, paddingX=12px, borderBottom="1px solid #ddd"})) {
                 if canGoBack {
                     html.element(tag="sngl-back", @back { back() }) {
@@ -838,8 +927,31 @@ const component ui.window[platform](title, visible, canGoBack, @error, @closed, 
                         )
                     }
                 }
-                html.span(textContent=title, style=css({fontWeight=bold, flex=1}))
-                ui.menubar(items=menu)
+                if searchable && searching {
+                    html.element(tag="sngl-search", style=css({display=flex, flex=1}), @submit { search(query) }, @close { searching = false }) {
+                        html.input(
+                            value = query,
+                            attrs = {"type"="search", "placeholder"=searchHint, "aria-label"=searchHint},
+                            style = css({flex=1, fontSize=16px, paddingY=4px, paddingX=8px}),
+                            @input(e) {
+                                query = e.currentTarget.value
+                            },
+                        )
+                    }
+                } else {
+                    html.span(textContent=title, style=css({fontWeight=bold, flex=1}))
+                    ui.menubar(items=menu)
+                    if searchable {
+                        html.button(
+                            attrs = {"aria-label"=searchHint},
+                            textContent = "⌕",
+                            style = css({border="none", background=#00000000, fontSize=20px, cursor="pointer"}),
+                            @click {
+                                searching = true
+                            },
+                        )
+                    }
+                }
             }
         }
         boundary(@error(e) { error(e) }) {
@@ -851,6 +963,12 @@ const component ui.window[platform](title, visible, canGoBack, @error, @closed, 
         #[family.crosses]
         favicon
     }
+}
+
+func ui.window.search[platform](text) {
+    searching = true
+    query = text
+    search(text)
 }
 
 const component ui.modal[platform](style, open, title, content) {
@@ -890,20 +1008,44 @@ const component ui.splitview[platform](style, panes) {
 
 // --- Tier 4: Data & Desktop ---
 
-const component ui.table[platform](style, columns, rows) {
-    html.table(width="100%", style=css({borderCollapse="collapse", ...style})) {
-        html.thead {
-            html.tr {
-                for var col = columns {
-                    html.th(textContent=col, style=css({textAlign=left, padding=8px, borderBottom="2px solid #ddd"}))
+// A table is a `<table>` in a scroll: its headings a row of `<th>`, and a row
+// of `<td>` per item, each holding what its column draws of the item. Every
+// row is mounted, as a list's are here. A sortable heading reports its column,
+// and a selectable row is chosen by a press of it.
+const component ui.table[platform](style, items, selectable, selected, sortable, sortColumn, sortDirection, @select, @sort, @reachEnd, columns) {
+    ui.scroll(style=style, @reachEnd { reachEnd() }) {
+        html.table(width="100%", style=css({borderCollapse="collapse"})) {
+            html.thead {
+                html.tr {
+                    for var col = columns {
+                        html.th(
+                            textContent = col.title != sortColumn || sortDirection == ui.SortDirection.none ? col.title : sortDirection == ui.SortDirection.asc ? col.title + " ▲" : col.title + " ▼",
+                            style = css({textAlign=left, padding=8px, borderBottom="2px solid #ddd", cursor=sortable ? "pointer" : ""}),
+                            @click {
+                                if sortable {
+                                    sort(col.title)
+                                }
+                            },
+                        )
+                    }
                 }
             }
-        }
-        html.tbody {
-            for var row = rows {
-                html.tr {
-                    for var cell = row.cells {
-                        html.td(textContent=cell, style=css({padding=8px, borderBottom="1px solid #eee"}))
+            html.tbody {
+                for var i, item = items {
+                    html.tr(
+                        style = css({background=selectable && i == selected ? #0066CC33 : #00000000, cursor=selectable ? "pointer" : ""}),
+                        @click {
+                            if selectable {
+                                selected = i
+                                select()
+                            }
+                        },
+                    ) {
+                        for var k, col = columns {
+                            html.td(style=css({padding=8px, borderBottom="1px solid #eee"})) {
+                                col.cell(item, k)
+                            }
+                        }
                     }
                 }
             }
@@ -937,7 +1079,7 @@ const component ui.tree[platform](style, items) {
 
 const component ui.menu[platform](style, open, items) {
     if open {
-        html.div(role="menu", style=css({...style, position=absolute, display=flex, flexDirection=column, background=#fff, border="1px solid #ddd", borderRadius=4px, padding=4px, zIndex=100})) {
+        html.div(role="menu", style=css({...style, position=absolute, display=flex, flexDirection=ui.FlexDirection.column, background=#fff, border="1px solid #ddd", borderRadius=4px, padding=4px, zIndex=100})) {
             for var it = items {
                 html.button(role="menuitem", disabled=it.disabled, textContent=it.label, @click {
                     it.select()
@@ -963,7 +1105,7 @@ const component ui.menubar[platform](style, items) {
                     },
                 )
                 if it.children.length() > 0 {
-                    html.div(role="menu", style=css({position=absolute, right=0, display=flex, flexDirection=column, background=#fff, border="1px solid #ddd", borderRadius=4px, padding=4px, zIndex=100})) {
+                    html.div(role="menu", style=css({position=absolute, right=0, display=flex, flexDirection=ui.FlexDirection.column, background=#fff, border="1px solid #ddd", borderRadius=4px, padding=4px, zIndex=100})) {
                         for var j, sub = it.children {
                             html.button(
                                 attrs = {"role"="menuitemcheckbox", "aria-checked"=sub.checked ? "true" : "false"},
@@ -1240,7 +1382,7 @@ const component markup.run[platform](style, content) {
 // The page's reset takes the indent the markers hang in, so the list gives it
 // back, and the gap between items is the default body's.
 const component markup.list[platform](ordered, start, items) {
-    html.element(tag=ordered ? "ol" : "ul", attrs=ordered ? {"start"=string(start)} : {}, style=css({display=flex, flexDirection=column, gap=4px, paddingLeft=2em})) {
+    html.element(tag=ordered ? "ol" : "ul", attrs=ordered ? {"start"=string(start)} : {}, style=css({display=flex, flexDirection=ui.FlexDirection.column, gap=4px, paddingLeft=2em})) {
         items
     }
 }
@@ -1256,7 +1398,7 @@ const component markup.listItem[platform](task, content) {
     } else {
         html.li(style=css({display=flex, flexDirection=row, alignItems=baseline, gap=8px})) {
             html.input(type="checkbox", checked=task == markup.Task.done, disabled=true) {}
-            html.div(style=css({display=flex, flexDirection=column})) {
+            html.div(style=css({display=flex, flexDirection=ui.FlexDirection.column})) {
                 content
             }
         }

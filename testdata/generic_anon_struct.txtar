@@ -723,7 +723,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
 			m.__focusPrev()
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
-			m.got = m.held__inst0.V
+			__held_p := __anon_v_853006{V: m.held__inst0.V}
+			m.got = __held_p.V
 		case msg.Code == tea.KeyEnter && m.__focusID == 1:
 			m.box = Box__int{Inner: __merge___anon_v_853006(__anon_v_853006{}, m.wrap__int(m.n)), All: []__anon_v_853006{}}
 			m.outer = m.plain
@@ -918,8 +919,9 @@ fun MainScreen() {
         Column {
             Text(text = (((((((((((((((unwrap__int(__anon_v_853006(v = 1)) + 1).toString() + " ") + unwrap__string(wrap__string("w"))) + " ") + Box__int_get__int(box).toString()) + " ") + box.all[0].v.toString()) + " ") + outer.o.v.toString()) + " ") + (opt.v == 3).toString()) + " ") + (absent.v == null).toString()) + " ") + nums.v.size.toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
-                got = held__inst0.v
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                var __held_p = __anon_v_853006(v = held__inst0.v)
+                got = __held_p.v
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "pick", modifier = Modifier)
             }
             Button(onClick = {
@@ -928,7 +930,7 @@ fun MainScreen() {
                 absent = (__anon_v_10e6ee(v = n)).copy()
                 nums = nums.copy(v = nums.v.toMutableList().also { it.add(n) })
                 n = (n + 1)
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "go", modifier = Modifier)
             }
         }
@@ -1007,7 +1009,8 @@ body { font-family: system-ui, sans-serif; }
   var $1 = document.getElementById("$1");
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   $0.addEventListener("click", function() {
-    state.got = state.held__inst0.v;
+    let __held_p = { v: state.held__inst0.v };
+    state.got = __held_p.v;
   });
   $1.addEventListener("click", function() {
     state.box = { inner: __merge___anon_v_853006({ v: 0 }, { ...wrap(state.n) }), all: [] };
@@ -1029,8 +1032,8 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:dbeed7eec8b8733a777328786e2349de
+pass sha256:be177978f61d95640715d476d754af9c
 -- run/kotlin/android --
-pass sha256:366faf4aea0ac59931c1de7eea1409a6
+pass sha256:042c5197787e655769438fa62b3e4561
 -- run/none/html --
-pass sha256:85b78c647fab79c2dd9ea5f35ed97112
+pass sha256:2e962b74f6fb6b44add0e27a7b9ed47d

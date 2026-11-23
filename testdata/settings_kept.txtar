@@ -374,7 +374,8 @@ func (m *Model) __effect1_mount() {
 		__lt3 = snglSome("English")
 	}
 	m.held__inst0 = __lt3
-	m.language = m.held__inst0
+	__held_value := m.held__inst0
+	m.language = __held_value
 	m.__effect2_dirty = true
 	m.__effects0_settle()
 }
@@ -430,7 +431,8 @@ func (m *Model) __effect4_mount() {
 		__lt4 = snglSome(1)
 	}
 	m.held__inst1 = __lt4
-	m.count = m.held__inst1
+	__held_value := m.held__inst1
+	m.count = __held_value
 	m.__effect5_dirty = true
 	m.__effects0_settle()
 }
@@ -1026,7 +1028,8 @@ func (m *Model) __effect5_mount() {
 		__lt5 = snglSome("English")
 	}
 	m.held__inst0__inst0 = __lt5
-	m.language = m.held__inst0__inst0
+	__held_value := m.held__inst0__inst0
+	m.language = __held_value
 	m.__effect6_dirty = true
 	m.__effects1_settle()
 }
@@ -1067,7 +1070,8 @@ func (m *Model) __effect7_mount() {
 		__lt6 = snglSome(1)
 	}
 	m.held__inst1__inst0 = __lt6
-	m.count = m.held__inst1__inst0
+	__held_value := m.held__inst1__inst0
+	m.count = __held_value
 	m.__effect8_dirty = true
 	m.__effects1_settle()
 }
@@ -1300,7 +1304,8 @@ func (c *PrefsInstance) __effect0_mount() {
 		__lt3 = snglSome("English")
 	}
 	c.held__inst0 = __lt3
-	c.__model.language = c.held__inst0
+	__held_value := c.held__inst0
+	c.__model.language = __held_value
 	c.__model.__effect6_dirty = true
 	c.__model.__effects1_settle()
 }
@@ -1339,7 +1344,8 @@ func (c *PrefsInstance) __effect2_mount() {
 		__lt4 = snglSome(1)
 	}
 	c.held__inst1 = __lt4
-	c.__model.count = c.held__inst1
+	__held_value := c.held__inst1
+	c.__model.count = __held_value
 	c.__model.__effect8_dirty = true
 	c.__model.__effects1_settle()
 }
@@ -1731,7 +1737,8 @@ func __effect5_mount() {
 		__lt5 = snglSome("English")
 	}
 	m.held__inst0__inst0 = __lt5
-	m.language = m.held__inst0__inst0
+	__held_value := m.held__inst0__inst0
+	m.language = __held_value
 	m.__effect6_dirty = true
 	__effects1_settle()
 }
@@ -1772,7 +1779,8 @@ func __effect7_mount() {
 		__lt6 = snglSome(1)
 	}
 	m.held__inst1__inst0 = __lt6
-	m.count = m.held__inst1__inst0
+	__held_value := m.held__inst1__inst0
+	m.count = __held_value
 	m.__effect8_dirty = true
 	__effects1_settle()
 }
@@ -2146,7 +2154,8 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
         DisposableEffect(Unit) {
             var got = state.load__string("language", state.__ctx_store)
             state.held__inst0__inst0 = (if ((got != null)) got else "English")
-            state.language = state.held__inst0__inst0
+            var __held_value = state.held__inst0__inst0
+            state.language = __held_value
             state.__effect6_dirty = true
             state.__effects1_settle()
             onDispose {
@@ -2155,7 +2164,8 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
         DisposableEffect(Unit) {
             var got = state.load__int("count", state.__ctx_store)
             state.held__inst1__inst0 = (if ((got != null)) got else 1)
-            state.count = state.held__inst1__inst0
+            var __held_value = state.held__inst1__inst0
+            state.count = __held_value
             state.__effect8_dirty = true
             state.__effects1_settle()
             onDispose {
@@ -2244,7 +2254,8 @@ fun Prefs(__ctx_store: Store = Store(), __on_language: String?, __on_count: Int?
     DisposableEffect(Unit) {
         var got = state.load__string("language", __ctx_store)
         held__inst0 = (if ((got != null)) got else "English")
-        state.language = held__inst0
+        var __held_value = held__inst0
+        state.language = __held_value
         state.__effect6_dirty = true
         state.__effects1_settle()
         onDispose {
@@ -2253,7 +2264,8 @@ fun Prefs(__ctx_store: Store = Store(), __on_language: String?, __on_count: Int?
     DisposableEffect(Unit) {
         var got = state.load__int("count", __ctx_store)
         held__inst1 = (if ((got != null)) got else 1)
-        state.count = held__inst1
+        var __held_value = held__inst1
+        state.count = __held_value
         state.__effect8_dirty = true
         state.__effects1_settle()
         onDispose {
@@ -2925,7 +2937,8 @@ window.__sngl_boot = () => {
   function __effect5_mount() {
     let got = load__string("language", __ctx_store);
     state.held__inst0__inst0 = got !== null ? got : "English";
-    state.language = state.held__inst0__inst0;
+    let __held_value = state.held__inst0__inst0;
+    state.language = __held_value;
     __effect6_dirty = true;
     __effects1_settle();
   }
@@ -2940,7 +2953,8 @@ window.__sngl_boot = () => {
   function __effect7_mount() {
     let got = load__int("count", __ctx_store);
     state.held__inst1__inst0 = got !== null ? got : 1;
-    state.count = state.held__inst1__inst0;
+    let __held_value = state.held__inst1__inst0;
+    state.count = __held_value;
     __effect8_dirty = true;
     __effects1_settle();
   }
@@ -3294,12 +3308,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:90500e10b2d9498976150f932322dd09
+pass sha256:968df320d4c66e3a81ebd3c194049fa2
 -- run/go/fyne --
-pass sha256:28fa15432e4ff45e4c7be2165f35d421
+pass sha256:668f1e19ed0873a32a693be0449bb18c
 -- run/go/gtk4 --
-pass sha256:38c542452203910c0a58dd48f9f07d98
+pass sha256:0bc854a24e13582308c92d569ac99345
 -- run/kotlin/android --
-pass sha256:0ce3833db9257db8a1d1cae28659f3c6
+pass sha256:bd92a2e91d02a327bc5037797a100fc8
 -- run/none/html --
-pass sha256:001136c7223c91e42d334a391da5b1db
+pass sha256:ac80c9640e41f09bae0c515c696cc187

@@ -284,10 +284,10 @@ fun MainScreen() {
                 }, modifier = styleModifier(Style(flex = 1.0), true).then({ w: Float -> Modifier.weight(w).snglFlexed() }(1.0f)))
             }
             Row(modifier = Modifier.snglFlexible(true)) {
-                Button(onClick = {}, modifier = styleModifier(Style(flex = 1.0), false).then({ w: Float -> Modifier.weight(w).fillMaxHeight().snglFlexed() }(1.0f)), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                Button(onClick = {}, modifier = styleModifier(Style(flex = 1.0), false).then({ w: Float -> Modifier.weight(w).fillMaxHeight().snglFlexed() }(1.0f)), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = "7", modifier = Modifier)
                 }
-                Button(onClick = {}, modifier = styleModifier(Style(flex = 1.0), false).then({ w: Float -> Modifier.weight(w).fillMaxHeight().snglFlexed() }(1.0f)), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                Button(onClick = {}, modifier = styleModifier(Style(flex = 1.0), false).then({ w: Float -> Modifier.weight(w).fillMaxHeight().snglFlexed() }(1.0f)), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = "8", modifier = Modifier)
                 }
             }
@@ -474,4 +474,4 @@ private class FlexedNode : Modifier.Node() {
     }
 }
 -- run/kotlin/android --
-pass sha256:57b458d91d2f5b57242b286483c0b5c3
+pass sha256:57c27ca30832d214660623f4068e42a2

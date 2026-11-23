@@ -1610,8 +1610,12 @@ const (
 // InsertsOf is how often c renders what fills slot. That is the slot's
 // declared count, except where c says more: a nav page's content is mounted
 // only while its stack shows the page, and a data record's while its container
-// shows the record.
+// shows the record -- once for each thing it hands content that binds what it
+// is handed, a table column's cell once a row.
 func (c *Component) InsertsOf(slot *SlotDecl) SlotInserts {
+	if c.Data && slot.Rest && len(slot.Params) > 0 {
+		return InsertMany
+	}
 	if (c.Builtin == BuiltinNavPage || c.Data) && slot.Rest {
 		return InsertOptional
 	}

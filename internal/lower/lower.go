@@ -145,6 +145,10 @@ var passes = []pass{
 	passReactivity,
 	passFocusOrder,
 	passMatchLate,
+	// After the passes that may drop a read of a held argument, and before
+	// ConditionalTemps and NoTernary hoist its initializer into temps of
+	// their own that settling it would leave behind.
+	passPruneHeld,
 	passConditionalTemps,
 	passTernary,
 	passCanvasReactivity,

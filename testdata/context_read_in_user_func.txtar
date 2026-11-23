@@ -1893,12 +1893,12 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
         Text(text = "d5", modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
         Button(onClick = {
             state.clicked = "d5"
-        }, modifier = Modifier.testTag("tap").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("tap").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "tap", modifier = Modifier)
         }
         Button(onClick = {
             state.provided = "d7"
-        }, modifier = Modifier.testTag("wrap").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("wrap").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "wrap", modifier = Modifier)
         }
         Text(text = ("d" + state.__ctx_depth.toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -2159,6 +2159,6 @@ pass sha256:d9275ef93c15356d4bff9f4c3bef065a
 -- run/go/html --
 pass sha256:0a67a24dfdfbd1bd4c4d38fa0df40650
 -- run/kotlin/android --
-pass sha256:609459a4b455d36d5e28e097b12c65c0
+pass sha256:d67c352542f40014243dc568a5e3f34d
 -- run/none/html --
 pass sha256:fee5fa5e1e272c016ac791e37d06ebff

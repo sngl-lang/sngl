@@ -825,12 +825,13 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 							return 0
 						}() + 1)
 						m.taps__inst0[n.Id] = __cell2_taps__inst0
-						m.log = (m.log + ((n.Elem + fmt.Sprint(func() int {
+						var __held_k int = func() int {
 							if __v, __ok := m.taps__inst0[n.Id]; __ok {
 								return __v
 							}
 							return 0
-						}())) + ";"))
+						}()
+						m.log = (m.log + ((n.Elem + fmt.Sprint(__held_k)) + ";"))
 						return
 					}
 					__focusPos1++
@@ -2757,7 +2758,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
         }
         Button(onClick = {
             state.show = !state.show
-        }, modifier = Modifier.testTag("toggle"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("toggle"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "t", modifier = Modifier)
         }
     }
@@ -2783,7 +2784,7 @@ fun Badge(label: String = "", __ctx_flexShare: (Float) -> androidx.compose.ui.Mo
     Text(text = (((("[" + label) + ":") + hits.toString()) + "]"), modifier = Modifier.testTag("shown"), style = LocalTextStyle.current.merge(TextStyle.Default))
     Button(onClick = {
         hits = (hits + 1)
-    }, modifier = Modifier.testTag("hit"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+    }, modifier = Modifier.testTag("hit"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
         Text(text = "hit", modifier = Modifier)
     }
     if ((hits >= 2)) {
@@ -2807,7 +2808,7 @@ fun Tile(label: String = "", __ctx_flexShare: (Float) -> androidx.compose.ui.Mod
     Button(onClick = {
         taps = (taps + 1)
         onTapped?.invoke(taps)
-    }, modifier = Modifier.testTag("tap").then(__copy.let { __key -> Modifier.semantics { this[SnglCopy] = __key } }), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+    }, modifier = Modifier.testTag("tap").then(__copy.let { __key -> Modifier.semantics { this[SnglCopy] = __key } }), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
         Text(text = "tap", modifier = Modifier)
     }
     if ((taps >= 2)) {
@@ -2816,12 +2817,12 @@ fun Tile(label: String = "", __ctx_flexShare: (Float) -> androidx.compose.ui.Mod
 }
 
 fun __identified0(__xs: List<String>): List<__anon_id_elem_c6a818> {
-    var __seen = mapOf<String, Int>()
+    var __seen = mutableMapOf<String, Int>()
     var __out = mutableListOf<__anon_id_elem_c6a818>()
     for (__x in __xs) {
     	var __id = __x.replace("#", "##")
     	var __n = __seen.getOrDefault(__id, 0)
-    	__seen = __seen + (__id to (__n + 1))
+    	__seen[__id] = (__n + 1)
     	if ((__n > 0)) {
     		__id = ((__id + "#") + __n.toString())
     	}
@@ -3579,12 +3580,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:b16162b15de60306c9eba6ab14ef1852
+pass sha256:ff6e70abf32c76ac724a0a129c10c585
 -- run/go/fyne --
 pass sha256:8cc1e52fad46a0645f60fc495c4d512c
 -- run/go/gtk4 --
 pass sha256:105bf063954578a12ae848b5d1c860d5
 -- run/kotlin/android --
-pass sha256:b0ca6d1d513486f287520b9b80b14bac
+pass sha256:d66739484c513565f2748a83364e4874
 -- run/none/html --
 pass sha256:9824df55ff1d1cbe1fb32bb68007ac8c

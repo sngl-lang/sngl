@@ -2757,6 +2757,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.Alignment
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.ImeAction
 
 class Test {
     override fun equals(other: Any?) = other is Test
@@ -2794,14 +2797,14 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         Button(onClick = {
             (listOf("c", "d", "e")).let { __v -> state.items.clear(); state.items.addAll(__v) }
-        }, modifier = Modifier.testTag("swap"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("swap"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "swap", modifier = Modifier)
         }
         for ((__copy0, it) in __identified0(state.items).withIndex()) {
             key(it.id) {
                 Button(onClick = {
                     state.log = it.elem
-                }, modifier = Modifier.testTag("tap").then(__copy0.toString().let { __key -> Modifier.semantics { this[SnglCopy] = __key } }), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                }, modifier = Modifier.testTag("tap").then(__copy0.toString().let { __key -> Modifier.semantics { this[SnglCopy] = __key } }), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = it.elem, modifier = Modifier)
                 }
                 __checkbox_state0(label = it.elem, __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }, __copy = __copy0.toString(), onChange = { on ->
@@ -2835,19 +2838,25 @@ fun __checkbox_state0(__start_checked: Boolean = false, label: String, __ctx_fle
 fun __input_state1(__start_value: String = "", __ctx_flexShare: (Float) -> androidx.compose.ui.Modifier = snglFlexShare, __copy: String = "", onChange: ((String) -> Unit)? = null) {
     var value by remember { mutableStateOf(__start_value) }
 
-    OutlinedTextField(value = value, readOnly = false, modifier = Modifier.testTag("field").then(__copy.let { __key -> Modifier.semantics { this[SnglCopy] = __key } }), onValueChange = { v ->
-        value = v
-        onChange?.invoke(v)
-    })
+    OutlinedTextField(value = value, readOnly = false, enabled = true, singleLine = true, modifier = Modifier.testTag("field").then(__copy.let { __key -> Modifier.semantics { this[SnglCopy] = __key } }).then(Modifier.snglFocusReport({  ->
+}, {  ->
+})), onValueChange = { v ->
+        var t = v
+        value = t
+        onChange?.invoke(t)
+    }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done), keyboardActions = snglSubmitActions(ImeAction.Done, {  ->
+    var __held_change0 = value
+    onChange?.invoke(__held_change0)
+}))
 }
 
 fun __identified0(__xs: List<String>): List<__anon_id_elem_c6a818> {
-    var __seen = mapOf<String, Int>()
+    var __seen = mutableMapOf<String, Int>()
     var __out = mutableListOf<__anon_id_elem_c6a818>()
     for (__x in __xs) {
     	var __id = __x.replace("#", "##")
     	var __n = __seen.getOrDefault(__id, 0)
-    	__seen = __seen + (__id to (__n + 1))
+    	__seen[__id] = (__n + 1)
     	if ((__n > 0)) {
     		__id = ((__id + "#") + __n.toString())
     	}
@@ -3003,6 +3012,44 @@ private class FlexedNode : Modifier.Node() {
         line = null
     }
 }
+-- out/kotlin/android/app/src/main/java/test/sngl/app/SnglFocusReport.kt --
+package test.sngl.app
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
+
+// snglFocusReport tells a control's focus arriving and leaving. Compose tells
+// a new onFocusChanged the state it attaches in, unfocused, which is no blur,
+// so whether the control held the focus is remembered across the
+// compositions that rebuild the modifier.
+@Composable
+fun Modifier.snglFocusReport(onFocus: () -> Unit, onBlur: () -> Unit): Modifier {
+    val held = remember { booleanArrayOf(false) }
+    return onFocusChanged { s ->
+        if (s.isFocused != held[0]) {
+            held[0] = s.isFocused
+            if (s.isFocused) onFocus() else onBlur()
+        }
+    }
+}
+-- out/kotlin/android/app/src/main/java/test/sngl/app/SnglSubmitActions.kt --
+package test.sngl.app
+
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.ui.text.input.ImeAction
+
+// snglSubmitActions is a one-line field's answer to its IME action -- the
+// on-screen keyboard's action key, or Enter on a hardware keyboard, which a
+// single-line field takes as that action: onSubmit, then what the action does
+// by default (Done hides the keyboard). Compose says it in a lambda with a
+// receiver, which SNGL has no way to write.
+fun snglSubmitActions(imeAction: ImeAction, onSubmit: () -> Unit): KeyboardActions =
+    KeyboardActions(onAny = {
+        onSubmit()
+        defaultKeyboardAction(imeAction)
+    })
 -- out/kotlin/android/app/src/test/kotlin/test/sngl/app/MainScreenTest.kt --
 // Code generated by sngl (android) from app.sngl; DO NOT EDIT.
 
@@ -3544,6 +3591,6 @@ pass sha256:c9f935673287d281a9c156184baaefee
 -- run/go/gtk4 --
 pass sha256:304c660f7a12a50b3310e317e472857b
 -- run/kotlin/android --
-pass sha256:12b1075c846fcbc9ea38865db81ff9c8
+pass sha256:506a8c9b2e0995519dd3c67408e8b49d
 -- run/none/html --
 pass sha256:020f33d540d824c56dc4a1e0db8ed1bd

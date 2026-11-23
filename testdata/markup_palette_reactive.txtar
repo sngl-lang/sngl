@@ -979,7 +979,7 @@ fun MainScreen() {
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Button(onClick = {
                 pal = Palette(keyword = Color(r = 255, g = 123, b = 114), type = Color(r = 255, g = 166, b = 87), function = Color(r = 210, g = 168, b = 255), constant = Color(r = 121, g = 192, b = 255), string = Color(r = 165, g = 214, b = 255), number = Color(r = 121, g = 192, b = 255), comment = Color(r = 139, g = 148, b = 158))
-            }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "theme", modifier = Modifier)
             }
             Text(text = buildAnnotatedString {
@@ -1258,6 +1258,6 @@ pass sha256:45339472bcd74c9827716ff5d97aa1fd
 -- run/go/gtk4 --
 pass sha256:c94fa843222ef261b184359c8f09342b
 -- run/kotlin/android --
-pass sha256:ad9282d4c604186ceff13085104e5334
+pass sha256:fe2f2fa9d2adaa5c55eb59c9204e6b66
 -- run/none/html --
 pass sha256:a34cc8f717e060caff845fac1690b3ea

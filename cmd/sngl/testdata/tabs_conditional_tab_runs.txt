@@ -1,0 +1,277 @@
+# A tab written under an `if`, beside a tab whose panel holds a timer, on
+# every target. The strip's items are then a list a lowering builds ahead of
+# the loop over them (NoTernary's `var __ltN` for the conditional tab), which
+# bubbletea's view computed but its timers, armed outside the view, did not:
+# they walked the same loop to find the timer's copy and read `__ltN`
+# undeclared, so the program failed to build. The temps an armed timer's
+# loops read are computed ahead of them now (codegen.LoopTimer's Pre).
+#
+# On android the panels were a pager's pages keyed by index, so the tab
+# coming in first moved every other panel to an index another had been
+# composed at: each was composed anew and lost its state. The pages are
+# keyed by the tabs' record numbers now (SnglTabs's ids), as the other
+# targets key the strip's copies: a page keeps its state when a tab before
+# it goes, and when its own label changes.
+
+sngl test --platform=none app.sngl
+stdout '^ok +6 tests, 0 failures$'
+
+sngl test --platform=html app.sngl
+stdout '^ok +6 tests, 0 failures$'
+
+sngl test --platform=bubbletea --language=go app.sngl
+stdout '^ok +6 tests, 0 failures$'
+
+sngl test --platform=fyne --language=go app.sngl
+stdout '^ok +6 tests, 0 failures$'
+
+sngl test --platform=gtk4 --language=go app.sngl
+stdout '^ok +6 tests, 0 failures$'
+
+sngl test --platform=android --language=kotlin app.sngl
+stdout '^ok +6 tests, 0 failures$'
+
+-- app.sngl --
+import test "sngl:test"
+import time "sngl:time"
+import ui "sngl:ui"
+
+component counter ui.node {
+    var n = 0
+    ui.button #inc(text="{n}", @click { n += 1 })
+}
+
+component panes ui.node {
+    var tab = 0
+    var queued = false
+    var n = 0
+    var counted = "Count"
+    ui.vbox() {
+        ui.button #add(text="Queue", @click { queued = true })
+        ui.button #drop(text="Unqueue", @click { queued = false })
+        ui.button #rename(text="Rename", @click { counted = "Counted" })
+        ui.button #jump(text="Jump", @click {
+            queued = true
+            tab = 0
+        })
+        ui.tabs #strip(:selected=tab) {
+            if queued {
+                ui.tab(label="Queue") {
+                    ui.text #queue(value="queue")
+                }
+            }
+            ui.tab(label="Ticks") {
+                ui.text(value="{n}")
+                time.timer(interval=20ms, @tick { n += 1 })
+            }
+            ui.tab(label=counted) {
+                counter #count()
+            }
+        }
+    }
+}
+
+func testTheConditionalTabComesAndGoes(t test.Test, c panes) {
+    t.assert(c.queue == null)
+    c.add.click()
+    t.assert(c.queue != null)
+}
+
+func testAPanelKeepsItsStateAsATabComesBeforeIt(t test.Test, c panes) {
+    c.strip.change(1)
+    t.assert(c.count != null)
+    if c.count != null {
+        c.count.inc.click()
+        t.assert(c.count.n == 1)
+    }
+    c.add.click()
+    c.strip.change(2)
+    t.assert(c.count != null && c.count.n == 1)
+}
+
+func testAPanelKeepsItsStateAsATabBeforeItGoes(t test.Test, c panes) {
+    c.add.click()
+    c.strip.change(2)
+    if c.count != null {
+        c.count.inc.click()
+        t.assert(c.count.n == 1)
+    }
+    c.drop.click()
+    c.strip.change(1)
+    t.assert(c.count != null && c.count.n == 1)
+}
+
+func testAPanelKeepsItsStateAsItsLabelChanges(t test.Test, c panes) {
+    c.strip.change(1)
+    if c.count != null {
+        c.count.inc.click()
+        t.assert(c.count.n == 1)
+    }
+    c.rename.click()
+    t.assert(c.count != null && c.count.n == 1)
+}
+
+func testAJumpToATabAsItComesHolds(t test.Test, c panes) {
+    c.strip.change(1)
+    c.jump.click()
+    t.assert(c.queue != null)
+    t.assert(c.tab == 0)
+}
+
+func testATimerBesideAConditionalTabTicks(t test.Test, c panes) {
+    t.wait(func() => c.n > 1, 3000)
+    c.add.click()
+    var was = c.n
+    t.wait(func() => c.n > was, 3000)
+    t.assert(c.n > was)
+}
+-- testrun/android/kotlin/app.sngl/panes/1 --
+sha256:fc5db132b12a0e42853d992608c34a99
+{
+  "results": [
+    {
+      "Desc": "AJumpToATabAsItComesHolds",
+      "Passed": true
+    },
+    {
+      "Desc": "APanelKeepsItsStateAsATabBeforeItGoes",
+      "Passed": true
+    },
+    {
+      "Desc": "APanelKeepsItsStateAsATabComesBeforeIt",
+      "Passed": true
+    },
+    {
+      "Desc": "APanelKeepsItsStateAsItsLabelChanges",
+      "Passed": true
+    },
+    {
+      "Desc": "ATimerBesideAConditionalTabTicks",
+      "Passed": true
+    },
+    {
+      "Desc": "TheConditionalTabComesAndGoes",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/panes/1 --
+sha256:bba8221cd1c59a2ac3c0419f4e32a453
+{
+  "results": [
+    {
+      "Desc": "AJumpToATabAsItComesHolds",
+      "Passed": true
+    },
+    {
+      "Desc": "APanelKeepsItsStateAsATabBeforeItGoes",
+      "Passed": true
+    },
+    {
+      "Desc": "APanelKeepsItsStateAsATabComesBeforeIt",
+      "Passed": true
+    },
+    {
+      "Desc": "APanelKeepsItsStateAsItsLabelChanges",
+      "Passed": true
+    },
+    {
+      "Desc": "ATimerBesideAConditionalTabTicks",
+      "Passed": true
+    },
+    {
+      "Desc": "TheConditionalTabComesAndGoes",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/panes/1 --
+sha256:41414775f83f35adc8f5767e336af4a2
+{
+  "results": [
+    {
+      "Desc": "AJumpToATabAsItComesHolds",
+      "Passed": true
+    },
+    {
+      "Desc": "APanelKeepsItsStateAsATabBeforeItGoes",
+      "Passed": true
+    },
+    {
+      "Desc": "APanelKeepsItsStateAsATabComesBeforeIt",
+      "Passed": true
+    },
+    {
+      "Desc": "APanelKeepsItsStateAsItsLabelChanges",
+      "Passed": true
+    },
+    {
+      "Desc": "ATimerBesideAConditionalTabTicks",
+      "Passed": true
+    },
+    {
+      "Desc": "TheConditionalTabComesAndGoes",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/panes/1 --
+sha256:d7fd70ec1fc0eb103eff4603e24e8632
+{
+  "results": [
+    {
+      "Desc": "AJumpToATabAsItComesHolds",
+      "Passed": true
+    },
+    {
+      "Desc": "APanelKeepsItsStateAsATabBeforeItGoes",
+      "Passed": true
+    },
+    {
+      "Desc": "APanelKeepsItsStateAsATabComesBeforeIt",
+      "Passed": true
+    },
+    {
+      "Desc": "APanelKeepsItsStateAsItsLabelChanges",
+      "Passed": true
+    },
+    {
+      "Desc": "ATimerBesideAConditionalTabTicks",
+      "Passed": true
+    },
+    {
+      "Desc": "TheConditionalTabComesAndGoes",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/panes/1 --
+sha256:0164c2a0c2b7655395f6a6e60d8e29d4
+{
+  "results": [
+    {
+      "Desc": "AJumpToATabAsItComesHolds",
+      "Passed": true
+    },
+    {
+      "Desc": "APanelKeepsItsStateAsATabBeforeItGoes",
+      "Passed": true
+    },
+    {
+      "Desc": "APanelKeepsItsStateAsATabComesBeforeIt",
+      "Passed": true
+    },
+    {
+      "Desc": "APanelKeepsItsStateAsItsLabelChanges",
+      "Passed": true
+    },
+    {
+      "Desc": "ATimerBesideAConditionalTabTicks",
+      "Passed": true
+    },
+    {
+      "Desc": "TheConditionalTabComesAndGoes",
+      "Passed": true
+    }
+  ]
+}

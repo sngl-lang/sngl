@@ -167,12 +167,12 @@ func SlotType(t TypeExpr) (ct *ComponentType, rest, ok bool) {
 // SlotWrapper is the `option[…]` or `list[…]` written around a slot's component
 // type, which counts the slot's insertions, or nil. Written around a rest slot's
 // `...` it is still recognized, so the checker can refuse it: the rest slot is
-// inserted exactly once. Matched by shape: a component
-// type is no type argument anywhere else, so whether the name is the builtin is
-// the checker's question, not this one's.
+// inserted exactly once. Matched by shape alone, whatever the name: a component
+// type is no type argument anywhere else, and whether the name is the builtin,
+// or an alias of it, is the checker's question, not this one's.
 func SlotWrapper(t TypeExpr) *NamedType {
 	nt, ok := t.(*NamedType)
-	if !ok || nt.Package != "" || len(nt.TypeArgs) != 1 || (nt.Name != "option" && nt.Name != "list") {
+	if !ok || nt.Package != "" || len(nt.TypeArgs) != 1 {
 		return nil
 	}
 	inner := nt.TypeArgs[0]

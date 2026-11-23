@@ -1799,12 +1799,12 @@ fun MainScreen() {
             }
             Button(onClick = {
                 toContact()
-            }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "Contact", modifier = Modifier)
             }
             Button(onClick = {
                 run { if (pages__nav.previousBackStackEntry != null) pages__nav.popBackStack() }
-            }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "Back", modifier = Modifier)
             }
         }
@@ -2207,6 +2207,6 @@ pass sha256:5416e39b29fe1f4b9c3097cc1adaa42c
 -- run/go/gtk4 --
 pass sha256:e63a3773e4f24b3a8b04b207162915d1
 -- run/kotlin/android --
-pass sha256:7dcaa2da1f06467a026954d810d2aac9
+pass sha256:0baa12e034fc71680e1bcf492945afea
 -- run/none/html --
 pass sha256:4353892526306c85dae4350c227c871a

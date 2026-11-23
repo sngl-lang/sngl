@@ -108,6 +108,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material3.Card
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.Dp
@@ -386,20 +387,36 @@ fun Modifier(label: String = "", __ctx_flexShare: (Float) -> androidx.compose.ui
 
     Button(onClick = {
         taps = (taps + 1)
-    }, modifier = Modifier_2, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+    }, modifier = Modifier_2, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
         Text(text = ((label + " ") + taps.toString()), modifier = Modifier_2)
     }
 }
 
 @Composable
-fun Dialog(__ctx_flexShare: (Float) -> androidx.compose.ui.Modifier = snglFlexShare, content: (@Composable () -> Unit)? = null) {
+fun Dialog(__ctx_flexShare: (Float) -> androidx.compose.ui.Modifier = snglFlexShare, content: (@Composable ColumnScope.() -> Unit)? = null) {
     var open by remember { mutableStateOf(true) }
 
     if (open) {
-        Card(modifier = Modifier_2) {
-            content?.invoke()
+        Card(modifier = modifierOf(withoutPadding(Style()), __ctx_flexShare)) {
+            Column(modifier = styleModifier(Style(), true)) {
+                content?.invoke(this)
+            }
         }
     }
+}
+
+fun modifierOf(s: Style, share: (Float) -> androidx.compose.ui.Modifier): androidx.compose.ui.Modifier = flexed((if ((s == Style())) Modifier_2 else styleModifier(s, true)), s.flex, share)
+
+fun withoutPadding(s: Style): Style {
+    var out = s
+    out.padding = null
+    out.paddingX = null
+    out.paddingY = null
+    out.paddingTop = null
+    out.paddingRight = null
+    out.paddingBottom = null
+    out.paddingLeft = null
+    return out
 }
 
 fun styleModifier(s: Style, paints: Boolean): androidx.compose.ui.Modifier {
@@ -450,6 +467,8 @@ fun styleModifier(s: Style, paints: Boolean): androidx.compose.ui.Modifier {
     }
     return m
 }
+
+fun flexed(m: androidx.compose.ui.Modifier, flex: Double?, share: (Float) -> androidx.compose.ui.Modifier): androidx.compose.ui.Modifier = (if (((flex == null) || (flex!! <= 0.0))) m else m.then(share(flex!!.toFloat())))
 
 fun nonNegative(v: Double): Double = (if ((v < 0.0)) 0.0 else v)
 
@@ -654,4 +673,4 @@ fun SnglScroll(
     Column(scrolled.onSizeChanged { extent = if (sideways) it.width else it.height }.snglFlexible(false), content = content)
 }
 -- run/kotlin/android --
-pass sha256:d113eeef518ff39c6aa5c5ba64886965
+pass sha256:e95890745b0f5e212cd0eb9e39276a07

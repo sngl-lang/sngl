@@ -1,0 +1,43 @@
+// A component a dot import lifts that is no type does not hide the builtin
+// type of its name where a type is written: `import . "sngl:ui"` lifts the
+// `list` component, and `list[string]` beside it is the builtin list, as is
+// the `list[…]` counting a slot's insertions. A file has no other spelling of
+// the builtin, and the component could be nothing there.
+// (error_type_args_on_shadowing_decl.sngl is a declaration of the file's
+// own, which shadows the builtin and says so.)
+
+import . "sngl:test"
+import . "sngl:ui"
+
+component each(names list[string], row list[component(name string) node]) node {
+    vbox {
+        for var name = names {
+            row(name)
+        }
+    }
+}
+
+component page node {
+    var names list[string] = ["a", "b"]
+
+    vbox {
+        each(names=names) {
+            component row(name) {
+                text #plain(value=name)
+            }
+        }
+        list(items=names) {
+            component row(name, i) {
+                text #listed(value="{i} {name}")
+            }
+        }
+    }
+}
+
+func testBothAreMeant(t Test, c page) {
+    t.assert(c.names.length() == 2)
+}
+
+window {
+    page
+}

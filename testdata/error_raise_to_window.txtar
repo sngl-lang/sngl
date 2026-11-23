@@ -130,7 +130,9 @@ func (m *Model) __n2_click_handler() {
 				panic(__r)
 			}
 			_ = e
-			m.problem = e.Message
+			__held_error0 := e
+			__held_e := __held_error0
+			m.problem = __held_e.Message
 			m.__n0.SetText(("problem=" + m.problem))
 		}()
 		m.age = RequireAge("")
@@ -170,7 +172,9 @@ func (m *Model) __n4_click_handler() {
 				panic(__r)
 			}
 			_ = e
-			m.problem = e.Message
+			__held_error0 := e
+			__held_e := __held_error0
+			m.problem = __held_e.Message
 			m.__n0.SetText(("problem=" + m.problem))
 		}()
 		m.age = RequireAge("")
@@ -355,7 +359,9 @@ func __n2_clicked_handler() {
 				panic(__r)
 			}
 			_ = e
-			m.problem = e.Message
+			__held_error0 := e
+			__held_e := __held_error0
+			m.problem = __held_e.Message
 			cgo.SnglTextSetValue(m.__n0, ("problem=" + m.problem))
 		}()
 		m.age = RequireAge("")
@@ -395,7 +401,9 @@ func __n4_clicked_handler() {
 				panic(__r)
 			}
 			_ = e
-			m.problem = e.Message
+			__held_error0 := e
+			__held_e := __held_error0
+			m.problem = __held_e.Message
 			cgo.SnglTextSetValue(m.__n0, ("problem=" + m.problem))
 		}()
 		m.age = RequireAge("")
@@ -475,6 +483,6 @@ func snglGtkCaptureFile(path string, w, h int) int   { return cgo.SnglGtkCapture
 func snglGtkCarryFile(name, data string, n int)      { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                             { cgo.SnglPost(fn) }
 -- run/go/fyne --
-pass sha256:1ae9c17e056fdf9086a8d9dc2f3033ea
+pass sha256:c3ec35d58573e6593462fde9f015bfc8
 -- run/go/gtk4 --
-pass sha256:1eaf4ef11d8229d43eb7be0092e36cb0
+pass sha256:42e4d265d560698994dc3837ab8641e5

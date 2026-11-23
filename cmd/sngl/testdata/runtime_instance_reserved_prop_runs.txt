@@ -48,7 +48,7 @@ func testEachCopyStartsFromItsDefault(t test.Test, c app) {
     t.assert(log.format(",") == "a=none,b=none")
 }
 -- testrun/android/kotlin/app.sngl/app/1 --
-sha256:d0ca09b1dda10fac9cd8597437146a18
+sha256:a348ca549565c7885c3668a929945c0f
 {
   "results": [
     {

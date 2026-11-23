@@ -20,6 +20,7 @@ component main node {
     var n__inst0 int = 0
     button(text=n__inst0.format(base=10, width=0, pad=" "), @click {
         n__inst0 = n__inst0 + 1
-        clicks = n__inst0
+        var __held_c int = n__inst0
+        clicks = __held_c
     })
 }

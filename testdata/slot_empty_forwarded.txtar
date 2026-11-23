@@ -2413,7 +2413,7 @@ fun Inner(__empty_content: Boolean = true, slotContent: (@Composable () -> Unit)
     Text(text = (if (__empty_content) "empty" else "has"), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
     Button(onClick = {
         n = (n + 1)
-    }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+    }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
         Text(text = n.toString(), modifier = Modifier)
     }
     slotContent?.invoke()
@@ -2425,7 +2425,7 @@ fun Outer(__empty_content: Boolean = true, content: (@Composable () -> Unit)? = 
 
     Button(onClick = {
         m = (m + 1)
-    }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+    }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
         Text(text = m.toString(), modifier = Modifier)
     }
     for (y in listOf(__anon_id_elem_cdfd47(id = "1", elem = 1))) {
@@ -2438,12 +2438,12 @@ fun Outer(__empty_content: Boolean = true, content: (@Composable () -> Unit)? = 
 }
 
 fun __identified1(__xs: List<Int>): List<__anon_id_elem_cdfd47> {
-    var __seen = mapOf<String, Int>()
+    var __seen = mutableMapOf<String, Int>()
     var __out = mutableListOf<__anon_id_elem_cdfd47>()
     for (__x in __xs) {
     	var __id = __x.toString().replace("#", "##")
     	var __n = __seen.getOrDefault(__id, 0)
-    	__seen = __seen + (__id to (__n + 1))
+    	__seen[__id] = (__n + 1)
     	if ((__n > 0)) {
     		__id = ((__id + "#") + __n.toString())
     	}
@@ -3480,6 +3480,6 @@ pass sha256:7e5fd1459eb1627d7a4f0d016c9319be
 -- run/go/fyne --
 pass sha256:e8ab1eff54bd1ab6fd582621df777cbf
 -- run/kotlin/android --
-pass sha256:a0c893e9cfb318528ac864f320c5a156
+pass sha256:f99ece566916e7dbeaf22603d0acd2ff
 -- run/none/html --
 pass sha256:c6e720e156ee17933cab6c14892d79c2

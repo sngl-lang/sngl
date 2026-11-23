@@ -293,7 +293,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
             var c = StringBuilder(b)
             c.append("y")
             state.shown = ((((((b.toString() + "|") + touched(c)) + "|") + lines(listOf((state.shown + "a"), "b"))) + "|") + pages())
-        }, modifier = Modifier.testTag("go").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("go").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "Go", modifier = Modifier)
         }
         Text(text = state.shown, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -456,6 +456,6 @@ window.__sngl_boot = () => {
 -- run/go/fyne --
 pass sha256:33a9984013154cf65fa33aef44833b5b
 -- run/kotlin/android --
-pass sha256:04dea1d69c1526d7e358b46a177ba164
+pass sha256:fac9dbcffcfdaf702512600f5a44772d
 -- run/none/html --
 pass sha256:f9e020a53870862ff5c0fbaa6ad918a2

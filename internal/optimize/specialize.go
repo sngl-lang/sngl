@@ -102,6 +102,13 @@ func inlineComponentCall(n *ir.NodeInst, ctx *evalCtx) []ir.Stmt {
 	if callsNodeMethod(comp.Stmts) {
 		return nil
 	}
+	// A program's body whose handler reads a prop bound to state keeps its
+	// boundary too: spliced, the handler reads the state when the event fires
+	// rather than the value the instance was drawn with (ir.ReadsLiveLater).
+	// A library body is the lowering's to splice whatever it reads.
+	if comp.PkgPath() == "" && ir.ReadsLiveLater(comp, n.Props) {
+		return nil
+	}
 	// An instance something reads through is left to passNoInlineComponents,
 	// which records what its splice made of the instance's members.
 	if n.Handle != nil && comp.PkgPath() == "" && ctx.reachedThrough()[n.Handle] {

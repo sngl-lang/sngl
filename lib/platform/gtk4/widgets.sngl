@@ -163,6 +163,7 @@ func _set_GtkBox_look(self GtkBox, look Look) {
 component GtkButton(
     label       string,
     hasFrame    bool,
+    iconName    string,
     visible     bool,
     sensitive   bool,
     hexpand     bool,
@@ -222,6 +223,15 @@ func _gtk_button_set_has_frame(w _p_GtkButton, v _c_gboolean)
 #[gen.protocol(set)]
 func _set_GtkButton_hasFrame(self GtkButton, hasFrame bool) {
     _gtk_button_set_has_frame(_as_GtkButton(_ptr_GtkButton(self)), _to_gboolean(hasFrame ? 1 : 0))
+}
+
+#[c.native("gtk_button_set_icon_name")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkButtonSetIconName")]
+func _gtk_button_set_icon_name(w _p_GtkButton, v string)
+
+#[gen.protocol(set)]
+func _set_GtkButton_iconName(self GtkButton, iconName string) {
+    _gtk_button_set_icon_name(_as_GtkButton(_ptr_GtkButton(self)), iconName)
 }
 
 #[gen.protocol(set)]
@@ -817,6 +827,7 @@ component GtkLinkButton(
     uri         string,
     label       string,
     hasFrame    bool,
+    iconName    string,
     visible     bool,
     sensitive   bool,
     hexpand     bool,
@@ -873,6 +884,11 @@ func _set_GtkLinkButton_label(self GtkLinkButton, label string) {
 #[gen.protocol(set)]
 func _set_GtkLinkButton_hasFrame(self GtkLinkButton, hasFrame bool) {
     _gtk_button_set_has_frame(_as_GtkButton(_ptr_GtkLinkButton(self)), _to_gboolean(hasFrame ? 1 : 0))
+}
+
+#[gen.protocol(set)]
+func _set_GtkLinkButton_iconName(self GtkLinkButton, iconName string) {
+    _gtk_button_set_icon_name(_as_GtkButton(_ptr_GtkLinkButton(self)), iconName)
 }
 
 #[gen.protocol(set)]

@@ -743,6 +743,11 @@ type checker struct {
 	// dataPopulation is non-zero while a data slot's population is checked,
 	// where inserting another data slot forwards it rather than rendering.
 	dataPopulation int
+	// dataMember is the type of the records the data slot whose population
+	// is being checked takes, `column[move]` in a `table[move]`: a member
+	// written there binds the family's parameters as the slot does, where
+	// nothing of its own would -- a column's cell is handed the table's row.
+	dataMember *ir.Type
 
 	// durationUnit is the #[builtin("duration")] unit. Held so the type can be
 	// registered for phases that have no scope — see ir.DurationType.

@@ -62,7 +62,7 @@ ui.window {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:ceada8b05ec712759177c9b57103ddf9
+sha256:5feb48c6862c6608a8626d0f849822ec
 {
   "results": [
     {

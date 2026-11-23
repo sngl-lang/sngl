@@ -1868,10 +1868,17 @@ is, in order:
 
 - what its type's `key` method answers, where the type declares one taking
   nothing but the element;
+- for a record of a data family that declares content (a `ui.tab`), where it
+  was written among the call site's records, so one written under an `if`
+  coming or going leaves the others their copies;
 - the element itself, where it is a `bool`, a number, a `string`, a unit or an
   enum carrying no payload;
 - otherwise its index, which is the identity of every copy of a loop over a
   struct with no `key`.
+
+An element whose type is a type parameter -- the loop a generic component
+writes over its `T`, as `ui.list` does -- has the identity of the type the
+parameter is bound to, decided as above for each call site.
 
 ```sngl
 struct Todo {
@@ -2129,6 +2136,36 @@ every parameter, or none, which forwards what the handler it is written in
 received. There is no value form of an event reference: `@name` alone is not
 an argument.
 
+The arguments of a call of an event are values, evaluated where the call is,
+when the component raises it, and the handler's parameters hold them: a
+handler that writes the state an argument was computed from and then reads
+the parameter reads what was raised. A prop is a value too, the one the
+instance was drawn with, in a handler as anywhere else in the body. In
+
+```sngl
+import ui "sngl:ui"
+
+struct entry {
+    index int
+}
+
+component row(index int, @play(at int)) ui.node {
+    ui.button(text="▶", @click { play(index) })
+}
+
+component queueView ui.node {
+    var queue = [entry{index=4}, entry{index=7}]
+    var playing = 0
+
+    for var i, _ = queue {
+        row(index=queue[i].index, @play(at) { playing = at })
+    }
+}
+```
+
+`at` is the index the row was drawn with, not `queue[i].index` read again
+when the button is pressed, after the queue may have moved.
+
 ### Slots and children
 
 A **slot** is a region of UI the caller supplies. It is an ordinary parameter
@@ -2143,6 +2180,8 @@ and slots — is one parameter list:
   `if`;
 - `cell list[component(Row)]` — a *scoped* slot inserted any number of times:
   each insertion passes a `Row`, and the population binds a name for it.
+
+The wrapper is the builtin `option` or `list`, or an alias of one.
 
 The wrapper counts *insertions*, not the nodes a population holds, because a
 ref read through the slot is wrapped the same way: a node in `cell`'s population
@@ -2759,6 +2798,15 @@ The rules:
   what the call site wrote inside the record. The container shows it by
   writing `r.content` as a node in its own body, `r` being a record and
   `content` the slot's name, and it renders in the call site's scope.
+  Content may bind values, `cell ...component(row T) node`: the container
+  hands them where it inserts it, `col.cell(row)`, and the call site names
+  them in a population by name, `component cell(row) { … }`. Content that
+  binds nothing renders at most once for its record; content that binds
+  renders once for each insertion, a table column's cell once a row. It
+  declares no component entry.
+- **A generic member takes its family's arguments from the slot it is
+  written in** where its own props bind none: a `column` in a
+  `table[Move]` is a `column[Move]`, and its cell is handed a `Move`.
 - **Its name is its record type in a value position.** `list[fruit]` is a list
   of records. In a family position (a return position, a slot's content) the
   name is the component.
@@ -2938,7 +2986,10 @@ A directory path is resolved relative to the importing file. Without an
 explicit alias, the namespace name is the last segment of the path. A member is
 accessed as `namespace.Member`. A dot import lifts the package's exported names
 into the file instead; it is legal, but the qualified form is recommended, and
-a package does not re-export the names it dot-imports. An import may be written
+a package does not re-export the names it dot-imports. A lifted component that
+is no type -- neither data nor a family -- does not hide a builtin generic
+type of its name where a type is written: under `import . "sngl:ui"`, which
+lifts the `list` component, `list[string]` is still the builtin list. An import may be written
 only at the root of a file, and binds only in that file.
 
 The `=> "target"` form redirects a local import path to another target while

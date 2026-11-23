@@ -1837,7 +1837,7 @@ fun MainScreen() {
                 width = (width + rows.size)
                 it = Item(type = "b", `class` = (it.`class` + 1))
                 mod = Model(n = (mod.n + 1))
-            }, modifier = Modifier_2.testTag("go"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier_2.testTag("go"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = ((((((((((((((((("go " + range.toString()) + " ") + chan.toString()) + " ") + m.toString()) + " ") + cmd.toString()) + " ") + object__r0.toString()) + " ") + width.toString()) + " ") + it.type) + " ") + it.`class`.toString()) + " ") + mod.n.toString()), modifier = Modifier_2)
             }
             for (r in __identified0(rows)) {
@@ -1847,7 +1847,7 @@ fun MainScreen() {
             }
             Button(onClick = {
                 (listOf(*rows.toTypedArray(), 3)).let { __v -> rows.clear(); rows.addAll(__v) }
-            }, modifier = Modifier_2, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier_2, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "more", modifier = Modifier_2)
             }
         }
@@ -1860,7 +1860,7 @@ fun Modifier(label: String = "", __ctx_flexShare: (Float) -> androidx.compose.ui
 
     Button(onClick = {
         count = (count + 1)
-    }, modifier = Modifier_2, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+    }, modifier = Modifier_2, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
         Text(text = ((label + " ") + count.toString()), modifier = Modifier_2)
     }
 }
@@ -1872,12 +1872,12 @@ fun bump(m: Int, fmt: Int, class__r0: Int): Int {
 }
 
 fun __identified0(__xs: List<Int>): List<__anon_id_elem_cdfd47> {
-    var __seen = mapOf<String, Int>()
+    var __seen = mutableMapOf<String, Int>()
     var __out = mutableListOf<__anon_id_elem_cdfd47>()
     for (__x in __xs) {
     	var __id = __x.toString().replace("#", "##")
     	var __n = __seen.getOrDefault(__id, 0)
-    	__seen = __seen + (__id to (__n + 1))
+    	__seen[__id] = (__n + 1)
     	if ((__n > 0)) {
     		__id = ((__id + "#") + __n.toString())
     	}
@@ -2237,6 +2237,6 @@ pass sha256:f1a9c4e11a646bc9894981f5df859780
 -- run/go/gtk4 --
 pass sha256:56bb959786527f2588adb54915792e0f
 -- run/kotlin/android --
-pass sha256:d2becaaa39e0faf2c7d6d0ac0a41987b
+pass sha256:ed9bc2491d3de07bf4c6396417493cca
 -- run/none/html --
 pass sha256:c957844cbcb2e15d93ca941620164b67

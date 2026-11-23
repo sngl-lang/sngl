@@ -2141,7 +2141,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         Button(onClick = {
             state.level += 1
-        }, modifier = Modifier.testTag("raise"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("raise"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "raise", modifier = Modifier)
         }
         if (state.open) {
@@ -2225,12 +2225,12 @@ fun Gauge(__ctx_flexShare: (Float) -> androidx.compose.ui.Modifier = snglFlexSha
 }
 
 fun __identified0(__xs: List<Int>): List<__anon_id_elem_cdfd47> {
-    var __seen = mapOf<String, Int>()
+    var __seen = mutableMapOf<String, Int>()
     var __out = mutableListOf<__anon_id_elem_cdfd47>()
     for (__x in __xs) {
     	var __id = __x.toString().replace("#", "##")
     	var __n = __seen.getOrDefault(__id, 0)
-    	__seen = __seen + (__id to (__n + 1))
+    	__seen[__id] = (__n + 1)
     	if ((__n > 0)) {
     		__id = ((__id + "#") + __n.toString())
     	}
@@ -2774,6 +2774,6 @@ pass sha256:10069b9cf5390c0136a6df498ed9d831
 -- run/go/gtk4 --
 pass sha256:6a908da6130436604a8187446f3d6b50
 -- run/kotlin/android --
-pass sha256:cfd4adcfb03082e1fb7acda526ee3f9e
+pass sha256:b999c1c40eb36581072bf349be76bb45
 -- run/none/html --
 pass sha256:c72af47cd69d5e47cf9c262699337ce8
