@@ -165,7 +165,7 @@ sha256:d6547ce9f1de70655bea2327670ed57e
   ]
 }
 -- testrun/android/kotlin/unbound.sngl/main/1 --
-sha256:28ce2b45bd2fe25a58a4680ab68a50c3
+sha256:9474913524dc418bc20d0a8dca69fd1e
 {
   "results": [
     {

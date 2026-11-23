@@ -261,11 +261,14 @@ And `bindEventParams` binds every argument that is not alike to a temp
 declared where the event is raised, and the handler's parameter is that temp
 wherever the handler names it, a write included. One exception is proved
 rather than reasoned about operand order: a scalar parameter or local of the
-function raising the event (`sealedScalars`) is the same value at the emit
-and at every read, since no reference reaches it and the spliced handler
-cannot name it, so an argument reading only those and constants is
-substituted -- a write-back's `name = v` -- unless the handler writes its
-parameter. The temps are named `__held_<param>`, apart from the `__e` a
+function raising the event that nothing in that function stores to but its
+declaration, a lambda's body included (`sealedScalars`), is the same value at
+the emit and at every read, whenever a closure runs. That the spliced handler
+cannot name it was not enough: a closure the raising function made can write
+it when the handler calls it, and a closure the handler keeps reads it after
+the raising function wrote it (`closure.sngl`). An argument reading only
+those and constants is substituted -- a write-back's `name = v` -- unless the
+handler writes its parameter. The temps are named `__held_<param>`, apart from the `__e` a
 target catches into. A temp a later splice stops reading -- a forwarded
 `error(e)` held once, and then spliced with a handler that ignores its
 parameter -- is settled the same way by `pruneHeld` at the end of

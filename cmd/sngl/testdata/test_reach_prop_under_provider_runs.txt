@@ -88,7 +88,7 @@ ui.window {
     probe()
 }
 -- testrun/android/kotlin/app.sngl/probe/1 --
-sha256:f3a09ed3b86e0f6a7bcb9c0f9b9ff114
+sha256:e491506831a0436e38bb9d84d7c3548d
 {
   "results": [
     {

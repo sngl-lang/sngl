@@ -95,6 +95,20 @@ stdout 'ok   2 tests, 0 failures'
 sngl test --platform=bubbletea --language=go order.sngl
 stdout 'ok   2 tests, 0 failures'
 
+# closure.sngl: a local of the raising function is no value when a closure
+# can store to it -- one the raising function made, which the handler calls,
+# or the raising function itself after the raise, read by a closure the
+# handler keeps.
+
+sngl test --platform=none closure.sngl
+stdout 'ok   2 tests, 0 failures'
+
+sngl test --platform=html closure.sngl
+stdout 'ok   2 tests, 0 failures'
+
+sngl test --platform=bubbletea --language=go closure.sngl
+stdout 'ok   2 tests, 0 failures'
+
 # assign.sngl: a handler assigning its parameter writes its own temp, not the
 # state the argument was read from.
 
@@ -529,6 +543,69 @@ func testAssignParam(t test.Test, c main) {
 ui.window {
     main
 }
+-- closure.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+output {
+    go {
+        bubbletea
+    }
+    none {
+        html
+    }
+}
+
+var hook = func() {}
+var later = func() int { return 0 }
+var got = 0
+var got2 = 0
+
+// The raising handler's local is captured by a lambda the handler can reach.
+component row(@pick(at int)) ui.node {
+    ui.button #hit(text="x", @click {
+        var k = 1
+        hook = func() { k = 99 }
+        pick(k)
+    })
+}
+
+// The raising handler writes its local after the raise; the handler keeps a
+// lambda reading its parameter.
+component row2(@pick(at int)) ui.node {
+    ui.button #hit(text="x", @click {
+        var k = 1
+        pick(k)
+        k = 99
+    })
+}
+
+component main ui.node {
+    ui.vbox {
+        row #a(@pick(at) {
+            hook()
+            got = at
+        })
+        row2 #b(@pick(at) {
+            later = func() int { return at }
+        })
+    }
+}
+
+func testCapturedLocal(t test.Test, c main) {
+    c.a.hit.click()
+    t.assert(got == 1)
+}
+
+func testLaterRead(t test.Test, c main) {
+    c.b.hit.click()
+    got2 = later()
+    t.assert(got2 == 1)
+}
+
+ui.window {
+    main
+}
 -- testrun/android/kotlin/app.sngl/main/1 --
 sha256:662ed571da2d40e0b43f648ecad0c3f7
 {
@@ -579,6 +656,20 @@ sha256:9f2798febb2c62224d38ea6da0c053d3
   "results": [
     {
       "Desc": "AssignParam",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/closure.sngl/main/1 --
+sha256:b176140ba62be433238a471519400f40
+{
+  "results": [
+    {
+      "Desc": "CapturedLocal",
+      "Passed": true
+    },
+    {
+      "Desc": "LaterRead",
       "Passed": true
     }
   ]
@@ -677,6 +768,20 @@ sha256:02c1a645b281541018c40bf5a7970a14
   "results": [
     {
       "Desc": "AssignParam",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/closure.sngl/main/1 --
+sha256:36b10ae976a49a8463cc4269622bfa8c
+{
+  "results": [
+    {
+      "Desc": "CapturedLocal",
+      "Passed": true
+    },
+    {
+      "Desc": "LaterRead",
       "Passed": true
     }
   ]

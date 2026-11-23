@@ -1372,11 +1372,20 @@ func bindEventParams(stmts []ir.Stmt, params []*ir.Param, args []ir.CallArg, enc
 }
 
 // sealedScalars is each parameter and local of the function raising an event
-// whose value a handler spliced in its place cannot change: one of a scalar
-// type, which no reference reaches, and which that handler cannot name. It
-// holds at the emit what it holds at every read the handler makes, whatever
-// order a target evaluates the handler's operands in, so an argument reading
-// only those is substituted rather than held -- a write-back's `name = v`.
+// that holds one value from its declaration on: of a scalar type, so no
+// reference reaches its contents, and stored to nowhere in the function but
+// its own declaration -- a lambda's body included, in any order, and nor is it
+// taken by reference. An argument reading only those and constants reads the
+// same at the emit and at every later read, whatever the target's operand
+// order and whenever a closure runs, so it is substituted rather than held --
+// a write-back's `name = v`.
+//
+// "The spliced handler cannot name it" is not enough: a closure the raising
+// function made can write the local when the handler calls it
+// (`hook = func() { k = 99 }; pick(k)` with `@pick(at) { hook(); got = at }`),
+// and a closure the handler keeps reads its parameter after the raising
+// function wrote the local (`pick(k); k = 99` with
+// `@pick(at) { later = func() => at }`).
 func sealedScalars(enclosing *ir.Func) map[ir.Symbol]bool {
 	if enclosing == nil {
 		return nil
@@ -1399,12 +1408,32 @@ func sealedScalars(enclosing *ir.Func) map[ir.Symbol]bool {
 			out[p] = true
 		}
 	}
+	stored := map[ir.Symbol]bool{}
+	store := func(target ir.Expr) {
+		if id, ok := rootIdent(target).(*ir.Ident); ok && id.Sym != nil {
+			stored[id.Sym] = true
+		}
+	}
 	_ = ir.Walk(enclosing.Block, func(n ir.Node) error {
-		if lv, ok := n.(*ir.LocalVar); ok && lv.Sym != nil && scalar(lv.Type) {
-			out[lv.Sym] = true
+		switch x := n.(type) {
+		case *ir.LocalVar:
+			if x.Sym != nil && scalar(x.Type) {
+				out[x.Sym] = true
+			}
+		case *ir.Assign:
+			store(x.Target)
+		case *ir.Toggle:
+			store(x.Target)
+		case *ir.Unary:
+			if x.Op == ast.UnaryAddr {
+				store(x.Operand)
+			}
 		}
 		return nil
 	})
+	for sym := range stored {
+		delete(out, sym)
+	}
 	return out
 }
 
@@ -1443,6 +1472,11 @@ var passPruneHeld = pass{
 // handler forwarding its parameter (`@error(e) { error(e) }`) holds it and
 // raises the temp; when that raise is in turn spliced with a handler that
 // ignores its parameter, the temp is read by nothing, and Go refuses it.
+//
+// It looks in the rest of the temp's own block only, which assumes no pass
+// between InlinePure and PruneHeld moves part of a handler's block into
+// another function; none does today (passInstanceEvents moves whole handler
+// bodies, passReactivity inserts calls).
 //
 // Uses are found by name in what follows the declaration in its block, not by
 // symbol: a body spliced at several call sites shares one symbol between its

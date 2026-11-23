@@ -110,7 +110,8 @@ fun MainScreen() {
         	}
         }
         if (((at >= 0) && (listOf(Choice__record__string(label = "Apple", value = "Apple"), Choice__record__string(label = "Banana", value = "Banana"))[at].value != value__inst2))) {
-        	value__inst2 = listOf(Choice__record__string(label = "Apple", value = "Apple"), Choice__record__string(label = "Banana", value = "Banana"))[at].value
+        	var __held_value = listOf(Choice__record__string(label = "Apple", value = "Apple"), Choice__record__string(label = "Banana", value = "Banana"))[at].value
+        	value__inst2 = __held_value
         }
     }
 
@@ -341,4 +342,4 @@ fun snglSubmitActions(imeAction: ImeAction, onSubmit: () -> Unit): KeyboardActio
         defaultKeyboardAction(imeAction)
     })
 -- run/kotlin/android --
-pass sha256:fe6ac66d0a6d39242bde1ef00c956a5b
+pass sha256:0be82eb694600b21b2c72eb29ecf2e08
