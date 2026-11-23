@@ -151,6 +151,9 @@ var alwaysOn = []string{
 	"OwnedState",
 	"PlatformExtensionBody",
 	"PropBindings",
+	// A temp a splice held an event's argument in, which a later pass left
+	// unread, is settled on every target: Go refuses a local nothing reads.
+	"PruneHeld",
 	// No target reaches a receiver no parameter names.
 	"ReceiverParam",
 	// Every runtime takes an i18n call's arguments as a map, whatever the

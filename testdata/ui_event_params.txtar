@@ -1028,10 +1028,12 @@ func (m *Model) field_change_handler(v string) {
 
 func (m *Model) day_pick_handler(d *time.Time) {
 	if !snglOptEqual(d, m.picked) {
-		m.picked = d
+		__held_value := d
+		m.picked = __held_value
 		m.day.SetDate(m.picked)
+		__held_value1 := d
 		var __lt10 string
-		if d == nil {
+		if __held_value1 == nil {
 			__lt10 = "no day"
 		} else {
 			__lt10 = "day"
@@ -1548,9 +1550,11 @@ func Field_activate_handler(e cgo.Widget) {
 
 func Day_daySelected_handler(c cgo.Widget) {
 	__datepicker_value_wrote0 := ParseDate(cgo.SnglCalendarDay(c))
-	m.picked = __datepicker_value_wrote0
+	__held_value := __datepicker_value_wrote0
+	m.picked = __held_value
+	__held_value1 := __datepicker_value_wrote0
 	var __lt21 string
-	if __datepicker_value_wrote0 == nil {
+	if __held_value1 == nil {
 		__lt21 = "no day"
 	} else {
 		__lt21 = "day"
@@ -1765,8 +1769,10 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
         }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done), keyboardActions = snglSubmitActions(ImeAction.Done, {  ->
 }))
         SnglDateField(value = state.picked, label = "", enabled = true, modifier = Modifier.testTag("day"), onValueChange = { v ->
-            state.picked = v
-            state.seen = (if ((v == null)) "no day" else "day")
+            var __held_value = v
+            state.picked = __held_value
+            var __held_value1 = v
+            state.seen = (if ((__held_value1 == null)) "no day" else "day")
         })
         Button(onClick = {
             state.clicks += 1
@@ -2239,9 +2245,11 @@ window.__sngl_boot = () => {
   });
   $3.addEventListener("change", function(e) {
     let __datepicker_value_wrote0 = e.currentTarget.value === "" ? null : e.currentTarget.value;
-    state.picked = __datepicker_value_wrote0;
+    let __held_value = __datepicker_value_wrote0;
+    state.picked = __held_value;
     $3.value = state.picked !== null ? String(state.picked) : "";
-    state.seen = __datepicker_value_wrote0 === null ? "no day" : "day";
+    let __held_value1 = __datepicker_value_wrote0;
+    state.seen = __held_value1 === null ? "no day" : "day";
     __n2.textContent = state.seen;
   });
   $4.addEventListener("click", function() {
@@ -2262,10 +2270,10 @@ window.__sngl_boot = () => {
 -- run/go/bubbletea --
 pass sha256:04ed4d18836b303ac3699e75b83f94c5
 -- run/go/fyne --
-pass sha256:cde99df0266fd4b31dd5b833933e87ea
+pass sha256:b35d27a40a3726c9ff01c7fe357ea4ad
 -- run/go/gtk4 --
-pass sha256:e1282cf05a85deaa9d74fee54a69d3bf
+pass sha256:61b73396745a083e3872749cc957bf93
 -- run/kotlin/android --
-pass sha256:b6c1d564d2a5cdf0c0e7d8669ddc16f1
+pass sha256:48ae1c61fce6a390b32a4783d4559480
 -- run/none/html --
-pass sha256:21905db21354d4e2500145799710d72a
+pass sha256:2d800bfabe8832500357253cbf7b8639

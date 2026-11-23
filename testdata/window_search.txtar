@@ -1987,7 +1987,8 @@ func Main__r0_visible_handler(__visible bool) {
 }
 
 func __n1_toggled_handler() {
-	m.open = cgo.SnglSearchHeardOpen()
+	__held_searching := cgo.SnglSearchHeardOpen()
+	m.open = __held_searching
 	var __lt23 string
 	if m.open {
 		__lt23 = ("searching for " + m.typed)
@@ -1999,7 +2000,8 @@ func __n1_toggled_handler() {
 }
 
 func __n1_edited_handler() {
-	m.typed = cgo.SnglSearchHeardText()
+	__held_query := cgo.SnglSearchHeardText()
+	m.typed = __held_query
 	var __lt24 string
 	if m.open {
 		__lt24 = ("searching for " + m.typed)
@@ -2011,7 +2013,8 @@ func __n1_edited_handler() {
 }
 
 func __n1_search_handler() {
-	m.asked = cgo.SnglSearchHeardText()
+	__held_search0 := cgo.SnglSearchHeardText()
+	m.asked = __held_search0
 }
 
 func snglInit() {
@@ -2517,7 +2520,8 @@ window.__sngl_boot = () => {
             if (__inst1_live.length > __inst1_i) {
               __n2 = __inst1_live[__inst1_i];
               __n2.__set___on0(() => {
-                state.asked = state.typed;
+                let __held_search0 = state.typed;
+                state.asked = __held_search0;
               });
               __n2.__set___on1(() => {
                 state.open = false;
@@ -2525,7 +2529,8 @@ window.__sngl_boot = () => {
                 __renderSlot0(__slotAnchor_0);
               });
               __n2.__set___on2((e) => {
-                state.typed = e.currentTarget.value;
+                let __held_query = e.currentTarget.value;
+                state.typed = __held_query;
                 __n0.textContent = state.open ? "searching for " + state.typed : "browsing";
                 for (const [__inst1_live_ui, _] of __inst1_live.entries()) {
                   ;
@@ -2539,13 +2544,15 @@ window.__sngl_boot = () => {
                 __inst1_live[__inst1_i].__destroy();
               }
               let __n2__made = __cf___child0({ __p0: state.typed, __on0: () => {
-                state.asked = state.typed;
+                let __held_search0 = state.typed;
+                state.asked = __held_search0;
               }, __on1: () => {
                 state.open = false;
                 __n0.textContent = state.open ? "searching for " + state.typed : "browsing";
                 __renderSlot0(__slotAnchor_0);
               }, __on2: (e) => {
-                state.typed = e.currentTarget.value;
+                let __held_query = e.currentTarget.value;
+                state.typed = __held_query;
                 __n0.textContent = state.open ? "searching for " + state.typed : "browsing";
                 for (const [__inst1_live_ui, _] of __inst1_live.entries()) {
                   ;
@@ -2676,8 +2683,8 @@ pass sha256:b14c21c4f4e7e7ced1958be96f4683bb
 -- run/go/fyne --
 pass sha256:a7307449186cc9fa7d7fa969f676537c
 -- run/go/gtk4 --
-pass sha256:5b54cd9d2076463df56fb36ededc8549
+pass sha256:91b9d4c606309994269aa42a2f614182
 -- run/kotlin/android --
 pass sha256:2c7b739402c2ce57b7545ecdac7b812e
 -- run/none/html --
-pass sha256:fe403b7e9f20a6faa5842876d3a6ab0a
+pass sha256:bdd515e727368dcee5876e6eda413e90

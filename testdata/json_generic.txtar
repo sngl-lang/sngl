@@ -612,7 +612,8 @@ func SpaceOf(m__r3 *Measurement, across bool) int {
 }
 
 func (m *Model) __effect0_mount() {
-	m.book__inst0 = ReadOr__Book("{\"id\": 7, \"kind\": \"hard-cover\"}", m.book__inst0)
+	__held_value := ReadOr__Book("{\"id\": 7, \"kind\": \"hard-cover\"}", m.book__inst0)
+	m.book__inst0 = __held_value
 	m.__effect1_dirty = true
 	m.__effects0_settle()
 }
@@ -645,7 +646,8 @@ func (m *Model) __effect1_update() {
 }
 
 func (m *Model) __effect2_mount() {
-	m.count__inst0 = ReadOr__int_1("3", m.count__inst0)
+	var __held_value int = ReadOr__int_1("3", m.count__inst0)
+	m.count__inst0 = __held_value
 	m.__effect3_dirty = true
 	m.__effects0_settle()
 }
@@ -688,7 +690,8 @@ func (m *Model) __effect4_enter() {
 }
 
 func (m *Model) __effect5_mount() {
-	m.n__inst0 = ReadOr__int_1("4", m.n__inst0)
+	var __held_value int = ReadOr__int_1("4", m.n__inst0)
+	m.n__inst0 = __held_value
 	m.__effect6_dirty = true
 	m.__effects0_settle()
 }
@@ -1274,7 +1277,8 @@ func ReadOr__list_int(text string, fallback []int) []int {
 }
 
 func (m *Model) __effect0_mount() {
-	m.book__inst0 = ReadOr__Book("{\"id\": 7, \"kind\": \"hard-cover\"}", m.book__inst0)
+	__held_value := ReadOr__Book("{\"id\": 7, \"kind\": \"hard-cover\"}", m.book__inst0)
+	m.book__inst0 = __held_value
 	m.__effect1_dirty = true
 	m.__effects0_settle()
 }
@@ -1308,7 +1312,8 @@ func (m *Model) __effect1_update() {
 }
 
 func (m *Model) __effect2_mount() {
-	m.count__inst0 = ReadOr__int_1("3", m.count__inst0)
+	var __held_value int = ReadOr__int_1("3", m.count__inst0)
+	m.count__inst0 = __held_value
 	m.__effect3_dirty = true
 	m.__effects0_settle()
 }
@@ -1975,7 +1980,8 @@ func _setLook(w cgo.Widget, l Look) {
 }
 
 func __effect0_mount() {
-	m.book__inst0 = ReadOr__Book("{\"id\": 7, \"kind\": \"hard-cover\"}", m.book__inst0)
+	__held_value := ReadOr__Book("{\"id\": 7, \"kind\": \"hard-cover\"}", m.book__inst0)
+	m.book__inst0 = __held_value
 	m.__effect1_dirty = true
 	__effects0_settle()
 }
@@ -2009,7 +2015,8 @@ func __effect1_update() {
 }
 
 func __effect2_mount() {
-	m.count__inst0 = ReadOr__int_1("3", m.count__inst0)
+	var __held_value int = ReadOr__int_1("3", m.count__inst0)
+	m.count__inst0 = __held_value
 	m.__effect3_dirty = true
 	__effects0_settle()
 }
@@ -2482,7 +2489,8 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
         }
         Column {
             DisposableEffect(Unit) {
-                state.book__inst0 = readOr__Book("{\"id\": 7, \"kind\": \"hard-cover\"}", state.book__inst0)
+                var __held_value = readOr__Book("{\"id\": 7, \"kind\": \"hard-cover\"}", state.book__inst0)
+                state.book__inst0 = __held_value
                 state.__effect1_dirty = true
                 state.__effects0_settle()
                 onDispose {
@@ -2490,7 +2498,8 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
             }
             Text(text = state.last__inst0, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             DisposableEffect(Unit) {
-                state.count__inst0 = readOr__int_1("3", state.count__inst0)
+                var __held_value = readOr__int_1("3", state.count__inst0)
+                state.count__inst0 = __held_value
                 state.__effect3_dirty = true
                 state.__effects0_settle()
                 onDispose {
@@ -3129,7 +3138,8 @@ window.__sngl_boot = () => {
     return __match0.tag === "ok" ? __match0.value : fallback;
   }
   function __effect0_mount() {
-    state.book__inst0 = readOr__Book('{"id": 7, "kind": "hard-cover"}', state.book__inst0);
+    let __held_value = readOr__Book('{"id": 7, "kind": "hard-cover"}', state.book__inst0);
+    state.book__inst0 = __held_value;
     __effect1_dirty = true;
     __effects0_settle();
   }
@@ -3143,7 +3153,8 @@ window.__sngl_boot = () => {
     __n2.textContent = state.last__inst0;
   }
   function __effect2_mount() {
-    state.count__inst0 = readOr__int("3", state.count__inst0);
+    let __held_value = readOr__int("3", state.count__inst0);
+    state.count__inst0 = __held_value;
     __effect3_dirty = true;
     __effects0_settle();
   }
@@ -3639,12 +3650,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:489386416c339b38101f4698c2667a10
+pass sha256:cf3a67137ffdd99fd31f738137ad948b
 -- run/go/fyne --
-pass sha256:721440230cde2c31eae9ab5f4dba9318
+pass sha256:c5a0dced7a6aaa415cdcfcfa39671083
 -- run/go/gtk4 --
-pass sha256:987b3e80a1d9ab712bac591870f3adea
+pass sha256:8f34852ee14c762937668b0a4b0e1dbf
 -- run/kotlin/android --
-pass sha256:2887e80c0c862fa8a2d63febf07bbe51
+pass sha256:3f5b31ce6cf105360374aaed57616ece
 -- run/none/html --
-pass sha256:b237bb46dd8c8516d2c87dac57beb396
+pass sha256:881b7f760017b18112b4701b106fd68b

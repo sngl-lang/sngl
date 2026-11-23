@@ -110,7 +110,8 @@ fun MainScreen() {
         	}
         }
         if (((at >= 0) && (listOf(Choice__record__string(label = "Apple", value = "Apple"), Choice__record__string(label = "Banana", value = "Banana"))[at].value != value__inst2))) {
-        	value__inst2 = listOf(Choice__record__string(label = "Apple", value = "Apple"), Choice__record__string(label = "Banana", value = "Banana"))[at].value
+        	var __held_value = listOf(Choice__record__string(label = "Apple", value = "Apple"), Choice__record__string(label = "Banana", value = "Banana"))[at].value
+        	value__inst2 = __held_value
         }
     }
 
@@ -168,10 +169,12 @@ fun MainScreen() {
                 return 0.2f
             }, modifier = Modifier.safeDrawingPadding())
             SnglDateField(value = value__inst3, label = "Birthday", enabled = true, modifier = Modifier.safeDrawingPadding(), onValueChange = { v ->
-                value__inst3 = v
+                var __held_value = v
+                value__inst3 = __held_value
             })
             SnglDateField(value = value__inst4, label = "", enabled = true, modifier = Modifier.safeDrawingPadding(), onValueChange = { v ->
-                value__inst4 = v
+                var __held_value = v
+                value__inst4 = __held_value
             })
         }
     }
@@ -339,4 +342,4 @@ fun snglSubmitActions(imeAction: ImeAction, onSubmit: () -> Unit): KeyboardActio
         defaultKeyboardAction(imeAction)
     })
 -- run/kotlin/android --
-pass sha256:1a7dcedf819cfda0d036b7d0efe61690
+pass sha256:0be82eb694600b21b2c72eb29ecf2e08

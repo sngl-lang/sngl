@@ -134,7 +134,7 @@ sha256:1c8ad7dd20651ea1f0dbbf1cca48473b
   ]
 }
 -- testrun/bubbletea/go/picker.sngl/page/1 --
-sha256:f9f19a9a99ae586496b3754675fc978d
+sha256:0ef68dda7542eac21379ed80d7304bc4
 {
   "results": [
     {

@@ -829,7 +829,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 							if !(k != m.idx) {
 								if m.__focusLoop1_cursor == __focusPos1 {
 									m.taps__inst0 += 1
-									m.seen = m.taps__inst0
+									var __held_seen int = m.taps__inst0
+									m.seen = __held_seen
 									return
 								}
 								__focusPos1++
@@ -4071,7 +4072,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:e9e7d6ef597a2f4f50bea71ad3194655
+pass sha256:b92b8d1a58b45695585dce74bc26e264
 -- run/go/fyne --
 pass sha256:4eb406a49b13c3111e6c36c2123db22e
 -- run/go/gtk4 --

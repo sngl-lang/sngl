@@ -565,7 +565,8 @@ func (m *Model) __init(preset map[string]bool) {
 
 func (m *Model) __n0_pick_handler(d__p0 *time.Time) {
 	if !snglOptEqual(d__p0, m.value__inst0) {
-		m.value__inst0 = d__p0
+		__held_value := d__p0
+		m.value__inst0 = __held_value
 		m.__n0.SetDate(m.value__inst0)
 	}
 }
@@ -812,7 +813,9 @@ func __effects0_settle() {
 }
 
 func Cal_daySelected_handler(c cgo.Widget) {
-	m.value__inst0 = ParseDate(cgo.SnglCalendarDay(c))
+	__datepicker_value_wrote0 := ParseDate(cgo.SnglCalendarDay(c))
+	__held_value := __datepicker_value_wrote0
+	m.value__inst0 = __held_value
 	__effects0_settle()
 }
 
@@ -909,7 +912,8 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
 
     SnglDateField(value = state.value__inst0, label = "Pick a date", enabled = true, modifier = Modifier.safeDrawingPadding(), onValueChange = { v ->
-        state.value__inst0 = v
+        var __held_value = v
+        state.value__inst0 = __held_value
     })
 }
 -- out/kotlin/android/app/src/main/java/test/sngl/app/SnglDateField.kt --
@@ -1078,7 +1082,9 @@ window.__sngl_boot = () => {
   }
   var __n0 = document.querySelector('[data-sngl-id="__n0"]');
   __n0.addEventListener("change", function(e) {
-    state.value__inst0 = e.currentTarget.value === "" ? null : e.currentTarget.value;
+    let __datepicker_value_wrote0 = e.currentTarget.value === "" ? null : e.currentTarget.value;
+    let __held_value = __datepicker_value_wrote0;
+    state.value__inst0 = __held_value;
     __n0.value = state.value__inst0 !== null ? String(state.value__inst0) : "";
   });
   function __sngl_init() {
@@ -1092,15 +1098,15 @@ window.__sngl_boot = () => {
 -- run/go/bubbletea --
 pass sha256:b5f00a6a56bda7b4db1549d5e8037370
 -- run/go/fyne --
-pass sha256:7e016edb83723b14def494ccfd9417d3
+pass sha256:1a3081102c4287ebd910b0cd9d9bf067
 -- run/go/gtk4 --
-pass sha256:a203e7c0583fe247ec50a992bdf0541d
+pass sha256:b173c46204e3fccd97f36328a549980a
 -- run/kotlin/android --
-pass sha256:fd038e8df43a6057cfd3e504ac945be0
+pass sha256:4aa1107e815885c1a40e76da9a32f024
 -- run/none/html --
-pass sha256:4c54f315701fad58c9a52057649b4360
+pass sha256:8904bb99cad93f2e0c6664c233751a79
 -- testrun/html/none/component_datepicker.sngl/main/1 --
-sha256:44f4c92d95b7a36ff708ea4cce8a33c3
+sha256:0f0d8267c418ce4d554d83a71bfc5d36
 {
   "results": [
     {

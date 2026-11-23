@@ -848,9 +848,10 @@ func __wrote_level() {
 }
 
 func S_commit_handler() {
-	m.level = cgo.SnglSliderValue(m.s)
+	var __held_v float64 = cgo.SnglSliderValue(m.s)
+	m.level = __held_v
 	cgo.SnglSliderSetValue(m.s, m.level)
-	m.seen = ("picked " + fmt.Sprint(cgo.SnglSliderValue(m.s)))
+	m.seen = ("picked " + fmt.Sprint(__held_v))
 	cgo.SnglTextSetValue(m.__n0, m.seen)
 }
 
@@ -1295,7 +1296,7 @@ window.__sngl_boot = () => {
     _snglHoldValue(e.currentTarget);
   });
   $0.addEventListener("change", function(e) {
-    state.level = ((s) => {
+    let __held_v = ((s) => {
       if (!/^[+-]?(([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?|inf|infinity|nan)$/i.test(s)) return null;
       const t = s.replace(/^[+-]/, "").toLowerCase();
       if (t === "nan") return NaN;
@@ -1303,15 +1304,9 @@ window.__sngl_boot = () => {
       const n = Number(s);
       return Number.isFinite(n) ? n : null;
     })(e.currentTarget.value) ?? 0;
+    state.level = __held_v;
     $0.value = String(state.level);
-    state.seen = "picked " + String(((s) => {
-      if (!/^[+-]?(([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?|inf|infinity|nan)$/i.test(s)) return null;
-      const t = s.replace(/^[+-]/, "").toLowerCase();
-      if (t === "nan") return NaN;
-      if (t === "inf" || t === "infinity") return s[0] === "-" ? -Infinity : Infinity;
-      const n = Number(s);
-      return Number.isFinite(n) ? n : null;
-    })(e.currentTarget.value) ?? 0);
+    state.seen = "picked " + String(__held_v);
     __n0.textContent = state.seen;
   });
   function __sngl_init() {
@@ -1328,13 +1323,13 @@ pass sha256:1b8c253b7d609c2ee1331434039a3598
 -- run/go/fyne --
 pass sha256:be52bf6f2ec172dddeed7431bd87e3bd
 -- run/go/gtk4 --
-pass sha256:e2f7e05ef461c7d5073f3f4f8aa011c1
+pass sha256:7633f07e3b8580d58a1fd394bee2295a
 -- run/kotlin/android --
 pass sha256:e09d56d87994273e4a43a6830cbbe1e4
 -- run/none/html --
-pass sha256:f4c40a244da443269b386c7c81d66306
+pass sha256:21395b9ed04333a08fc222fe763c9853
 -- testrun/html/none/component_slider.sngl/main/1 --
-sha256:980919a244025a073ab3da9022c581b3
+sha256:07dc2cc84edea3608a61f54785301c2c
 {
   "results": [
     {

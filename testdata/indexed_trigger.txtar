@@ -2845,7 +2845,8 @@ fun __input_state1(__start_value: String = "", __ctx_flexShare: (Float) -> andro
         value = t
         onChange?.invoke(t)
     }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done), keyboardActions = snglSubmitActions(ImeAction.Done, {  ->
-    onChange?.invoke(value)
+    var __held_change0 = value
+    onChange?.invoke(__held_change0)
 }))
 }
 
@@ -3590,6 +3591,6 @@ pass sha256:c9f935673287d281a9c156184baaefee
 -- run/go/gtk4 --
 pass sha256:304c660f7a12a50b3310e317e472857b
 -- run/kotlin/android --
-pass sha256:884af1ee06c2eea9a8b219bbea1eea1c
+pass sha256:506a8c9b2e0995519dd3c67408e8b49d
 -- run/none/html --
 pass sha256:020f33d540d824c56dc4a1e0db8ed1bd

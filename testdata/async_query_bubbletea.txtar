@@ -452,13 +452,14 @@ func (m *Model) __effect0_mount() {
 					m.failure__inst0 = nil
 				default:
 					got := r.Failed
-					m.failure__inst0 = func(_p1 *Failure) *Failure {
+					__held_failure := func(_p1 *Failure) *Failure {
 						if _p1 == nil {
 							return nil
 						}
 						_v2 := *_p1
 						return &_v2
 					}(snglSome(got))
+					m.failure__inst0 = __held_failure
 				}
 			})
 		}
@@ -946,4 +947,4 @@ func (m Model) snapshotRef() *Model {
 	return &s
 }
 -- run/go/bubbletea --
-pass sha256:c1ee6a86da76ee91e257f768292253b9
+pass sha256:6538e187c18836e467e75f7965ab5a03

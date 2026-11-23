@@ -363,8 +363,8 @@ typedef struct s___lambda2_caps {
 } s___lambda2_caps;
 
 typedef struct s___lambda3_caps {
-	s___ref_int * selected__inst0;
 	int64_t k;
+	s___ref_int * selected__inst0;
 } s___lambda3_caps;
 
 typedef struct s___lambda4_caps {
@@ -2308,7 +2308,8 @@ static s___select_state2__inst * s___select_state2__new(sngl_string value, sngl_
 static void s___lambda0(s___lambda0_caps state, GtkWidget * d) {
 	int64_t at = s_ui__choiceLabeled__string(state.__prop_options->value, sngl_string_copy(sngl_drop_down_label(d)));
 	if ((at >= 0) && !sngl_string_eq((*sngl_list_choice__record__string_at(state.__prop_options->value, at)).value, state.__prop_value->value)) {
-		(state.__prop___on_value->value).fn((state.__prop___on_value->value).env, (*sngl_list_choice__record__string_at(state.__prop_options->value, at)).value);
+		sngl_string __held_value = (*sngl_list_choice__record__string_at(state.__prop_options->value, at)).value;
+		(state.__prop___on_value->value).fn((state.__prop___on_value->value).env, __held_value);
 	}
 }
 
@@ -2695,7 +2696,8 @@ static void s___lambda2(s___lambda2_caps state, bool __visible) {
 }
 
 static void s___lambda3(s___lambda3_caps state) {
-	state.selected__inst0->value = state.k;
+	int64_t __held_selected = state.k;
+	state.selected__inst0->value = __held_selected;
 	sngl_tabs_set_selected(s___n3, (int)(state.selected__inst0->value));
 	s___effects0_settle();
 }
@@ -2778,7 +2780,7 @@ static void sngl_build(void) {
 		sngl_tab_page_set_title(__n9, __rel17);
 		s_x_c__free(__rel17);
 		sngl_tab_page_set_disabled(__n9, (int)((t.elem.disabled ? 1 : 0)));
-		sngl_tab_page_on_shown(__n9, (SnglFn)(void (*)(void))sngl_dispatch_void__void, (void *)sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){s___lambda3__fn, sngl_alloc_copy(&(s___lambda3_caps__env[]){{{s___lambda3_caps__env__keep, false}, (s___lambda3_caps){.selected__inst0 = s_selected__inst0, .k = k}}}, sizeof(s___lambda3_caps__env))}))}, sizeof(sngl_fn_void__void)), (GDestroyNotify)(void (*)(void))sngl_release);
+		sngl_tab_page_on_shown(__n9, (SnglFn)(void (*)(void))sngl_dispatch_void__void, (void *)sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){s___lambda3__fn, sngl_alloc_copy(&(s___lambda3_caps__env[]){{{s___lambda3_caps__env__keep, false}, (s___lambda3_caps){.k = k, .selected__inst0 = s_selected__inst0}}}, sizeof(s___lambda3_caps__env))}))}, sizeof(sngl_fn_void__void)), (GDestroyNotify)(void (*)(void))sngl_release);
 		if (t.elem.__id == 0) {
 			GtkWidget * topPick__r0 = gtk_drop_down_new(NULL, NULL);
 			s_topPick = topPick__r0;
@@ -3215,8 +3217,8 @@ typedef struct sngl_fn_void__void {
 } sngl_fn_void__void;
 
 typedef struct s___lambda0_caps {
-	s___ref_int * tab;
 	int64_t k;
+	s___ref_int * tab;
 	s_moves__inst * __self;
 } s___lambda0_caps;
 
@@ -3253,8 +3255,8 @@ typedef struct s___lambda2_caps {
 } s___lambda2_caps;
 
 typedef struct s___lambda3_caps {
-	s___ref_int * selected__inst0;
 	int64_t k;
+	s___ref_int * selected__inst0;
 } s___lambda3_caps;
 
 typedef struct s___lambda4_caps {
@@ -4560,7 +4562,7 @@ static s_moves__inst * s_moves__new(void) {
 		HWND __n5 = sngl_win32_tab_page();
 		sngl_win32_set_text(__n5, (const unsigned short *)sngl_utf16(t.elem.label));
 		sngl_win32_set_enabled(__n5, (int)((!t.elem.disabled ? 1 : 0)));
-		sngl_win32_on_click(__n5, (sngl_win32_fn)(void (*)(void))sngl_dispatch_void__void, (void *)sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){s___lambda0__fn, sngl_alloc_copy(&(s___lambda0_caps__env[]){{{s___lambda0_caps__env__keep, false}, (s___lambda0_caps){.tab = __self->tab, .k = k, .__self = __self}}}, sizeof(s___lambda0_caps__env))}))}, sizeof(sngl_fn_void__void)), (sngl_win32_release)(void (*)(void))sngl_release);
+		sngl_win32_on_click(__n5, (sngl_win32_fn)(void (*)(void))sngl_dispatch_void__void, (void *)sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){s___lambda0__fn, sngl_alloc_copy(&(s___lambda0_caps__env[]){{{s___lambda0_caps__env__keep, false}, (s___lambda0_caps){.k = k, .tab = __self->tab, .__self = __self}}}, sizeof(s___lambda0_caps__env))}))}, sizeof(sngl_fn_void__void)), (sngl_win32_release)(void (*)(void))sngl_release);
 		if (t.elem.__id == 1) {
 			HWND __n6 = sngl_win32_text();
 			sngl_win32_set_text(__n6, (const unsigned short *)sngl_utf16(SNGL_STR("one")));
@@ -4586,7 +4588,8 @@ static s_moves__inst * s_moves__new(void) {
 }
 
 static void s___lambda0(s___lambda0_caps state) {
-	state.tab->value = state.k;
+	int64_t __held_selected = state.k;
+	state.tab->value = __held_selected;
 	sngl_win32_set_selected(state.__self->__n0, (int)(state.tab->value));
 	s_moves__effects1_settle(state.__self);
 }
@@ -4830,7 +4833,8 @@ static void s___lambda2(s___lambda2_caps state, bool __visible) {
 }
 
 static void s___lambda3(s___lambda3_caps state) {
-	state.selected__inst0->value = state.k;
+	int64_t __held_selected = state.k;
+	state.selected__inst0->value = __held_selected;
 	sngl_win32_set_selected(s___n2, (int)(state.selected__inst0->value));
 	s___effects0_settle();
 }
@@ -4898,7 +4902,7 @@ static void sngl_build(void) {
 		HWND __n7 = sngl_win32_tab_page();
 		sngl_win32_set_text(__n7, (const unsigned short *)sngl_utf16(t.elem.label));
 		sngl_win32_set_enabled(__n7, (int)((!t.elem.disabled ? 1 : 0)));
-		sngl_win32_on_click(__n7, (sngl_win32_fn)(void (*)(void))sngl_dispatch_void__void, (void *)sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){s___lambda3__fn, sngl_alloc_copy(&(s___lambda3_caps__env[]){{{s___lambda3_caps__env__keep, false}, (s___lambda3_caps){.selected__inst0 = s_selected__inst0, .k = k}}}, sizeof(s___lambda3_caps__env))}))}, sizeof(sngl_fn_void__void)), (sngl_win32_release)(void (*)(void))sngl_release);
+		sngl_win32_on_click(__n7, (sngl_win32_fn)(void (*)(void))sngl_dispatch_void__void, (void *)sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){s___lambda3__fn, sngl_alloc_copy(&(s___lambda3_caps__env[]){{{s___lambda3_caps__env__keep, false}, (s___lambda3_caps){.k = k, .selected__inst0 = s_selected__inst0}}}, sizeof(s___lambda3_caps__env))}))}, sizeof(sngl_fn_void__void)), (sngl_win32_release)(void (*)(void))sngl_release);
 		if (t.elem.__id == 0) {
 			HWND topPick__r0 = sngl_win32_select();
 			s_topPick = topPick__r0;
@@ -5511,7 +5515,8 @@ func __select_state2__new(value string, options []Choice__record__string, __on_v
 		func(d cgo.Widget) {
 			var at int = ChoiceLabeled__string(__self.__prop_options, cgo.SnglDropDownLabel(d))
 			if (at >= 0) && (__self.__prop_options[at].Value != __self.__prop_value) {
-				__self.__prop___on_value(__self.__prop_options[at].Value)
+				__held_value := __self.__prop_options[at].Value
+				__self.__prop___on_value(__held_value)
 			}
 		}(__self.MethodPick)
 	})
@@ -5824,7 +5829,8 @@ func snglBuild() {
 		cgo.SnglTabPageSetTitle(__n9, t.Elem.Label)
 		cgo.SnglTabPageSetDisabled(__n9, t.Elem.Disabled)
 		cgo.SnglTabPageOnShown(__n9, func() {
-			m.selected__inst0 = k
+			var __held_selected int = k
+			m.selected__inst0 = __held_selected
 			cgo.SnglTabsSetSelected(m.__n3, m.selected__inst0)
 			__effects0_settle()
 		})
@@ -6370,7 +6376,8 @@ func Moves__new() *Moves__inst {
 		cgo.SnglWin32SetText(__n5, t.Elem.Label)
 		cgo.SnglWin32SetEnabled(__n5, !t.Elem.Disabled)
 		cgo.SnglWin32OnClick(__n5, func() {
-			__self.Tab = k
+			var __held_selected int = k
+			__self.Tab = __held_selected
 			cgo.SnglWin32SetSelected(__self.__n0, __self.Tab)
 			Moves__effects1_settle(__self)
 		})
@@ -6581,7 +6588,8 @@ func snglBuild() {
 		cgo.SnglWin32SetText(__n7, t.Elem.Label)
 		cgo.SnglWin32SetEnabled(__n7, !t.Elem.Disabled)
 		cgo.SnglWin32OnClick(__n7, func() {
-			m.selected__inst0 = k
+			var __held_selected int = k
+			m.selected__inst0 = __held_selected
 			cgo.SnglWin32SetSelected(m.__n2, m.selected__inst0)
 			__effects0_settle()
 		})
@@ -6636,10 +6644,10 @@ func snglWin32Snapshot(path string, w, h int) int    { return cgo.SnglWin32Snaps
 func snglWin32CarryFile(name, data string, n int)    { cgo.SnglWin32CarryFile(name, data, n) }
 func snglPost(fn func())                             { cgo.SnglPost(fn) }
 -- run/c/gtk4 --
-pass sha256:02cbbd6b38568b747c3415528dd350a1
+pass sha256:175d2d67ec6f956a0cb8bfee9e11bf17
 -- run/c/win32 --
-pass sha256:7af88987797ca1b7cae28558e673a0c1
+pass sha256:09998618e1e9e048c703e6ea59240032
 -- run/go/gtk4 --
-pass sha256:13acd357f57f0596504fb0dabf59b715
+pass sha256:3e2dafc6c951283cd3623ee986a98da2
 -- run/go/win32 --
-pass sha256:b3a386188919b6fb5e789cfb2262a269
+pass sha256:a77edbcf53a54b0ac7643f139d45a685

@@ -448,13 +448,14 @@ func (c *__query_state1Instance) __effect0_mount() {
 				c.__prop_load(got)
 			default:
 				got := r.Failed
-				c.failure = func(_p1 *Failure) *Failure {
+				__held_failure := func(_p1 *Failure) *Failure {
 					if _p1 == nil {
 						return nil
 					}
 					_v2 := *_p1
 					return &_v2
 				}(snglSome(got))
+				c.failure = __held_failure
 			}
 		})
 	}()
@@ -905,13 +906,14 @@ func __query_state1__effect0_mount(__self *__query_state1__inst) {
 				__self.__prop_load(got)
 			default:
 				got := r.Failed
-				__self.Failure = func(_p1 *Failure) *Failure {
+				__held_failure := func(_p1 *Failure) *Failure {
 					if _p1 == nil {
 						return nil
 					}
 					_v2 := *_p1
 					return &_v2
 				}(snglSome(got))
+				__self.Failure = __held_failure
 			}
 		})
 	}()
@@ -1098,6 +1100,6 @@ func snglGtkCaptureFile(path string, w, h int) int   { return cgo.SnglGtkCapture
 func snglGtkCarryFile(name, data string, n int)      { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                             { cgo.SnglPost(fn) }
 -- run/go/fyne --
-pass sha256:92de8e08692df86d49cccfc9d16e3816
+pass sha256:4d14ed1ece33f510de9d127a13ba1425
 -- run/go/gtk4 --
-pass sha256:89cfd4cfb9a2de8f3ff9ea307cbf7277
+pass sha256:52c90e4ca2340763c193855cdb0829ab

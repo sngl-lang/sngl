@@ -535,7 +535,7 @@ func testACanvasPaintsTheFile(t test.Test, c main) {
     t.snapshot("canvas")
 }
 -- testrun/win32/c/controls.sngl/main/1 --
-sha256:6454ce216964509e54f183f43ac4b44c
+sha256:89477ba7af7320990d18586a0f6bd653
 {
   "results": [
     {
@@ -560,7 +560,7 @@ sha256:6454ce216964509e54f183f43ac4b44c
   }
 }
 -- testrun/win32/c/data.sngl/main/1 --
-sha256:505eb2692b05a5f4490fd8c89c312749
+sha256:0c21b8a2a3f02f066ad11864b4ba601b
 {
   "results": [
     {
@@ -581,7 +581,7 @@ sha256:505eb2692b05a5f4490fd8c89c312749
   }
 }
 -- testrun/win32/c/image.sngl/main/1 --
-sha256:4a1e53a1753bad0ea902d508c2b18e4b
+sha256:f801e1d3a0c7e92b3f6a7b951c081bba
 {
   "results": [
     {
@@ -653,7 +653,7 @@ sha256:ce86cd7ec2949b96966bb086821f455f
   }
 }
 -- testrun/win32/c/panels.sngl/main/1 --
-sha256:01a36be11f4b466011962cad7036fca4
+sha256:be8a2e92c24e04118624b9cf68b2d45e
 {
   "results": [
     {
@@ -679,7 +679,7 @@ sha256:01a36be11f4b466011962cad7036fca4
   }
 }
 -- testrun/win32/go/controls.sngl/main/1 --
-sha256:5830085967975036a17de217df333d33
+sha256:5143ec57e0143c18d1a291150ea6179e
 {
   "results": [
     {
@@ -701,7 +701,7 @@ sha256:5830085967975036a17de217df333d33
   ]
 }
 -- testrun/win32/go/data.sngl/main/1 --
-sha256:8a852d7a7f77ec72ae049974b82d4ef7
+sha256:6f2d3e6eda0019edf1b9d277c146d9a9
 {
   "results": [
     {
@@ -719,7 +719,7 @@ sha256:8a852d7a7f77ec72ae049974b82d4ef7
   ]
 }
 -- testrun/win32/go/image.sngl/main/1 --
-sha256:d9f0e3e18dcc3f6cc02282843f069c8c
+sha256:917ec5295ef9f4a86fbabc866392853f
 {
   "results": [
     {
@@ -779,7 +779,7 @@ sha256:082cb463383cd6bbc0199a1d4b18d7db
   ]
 }
 -- testrun/win32/go/panels.sngl/main/1 --
-sha256:4c4d582b450a0cc6da3847a5019aa58b
+sha256:ec832ea7a33a1306c71b61588425a203
 {
   "results": [
     {

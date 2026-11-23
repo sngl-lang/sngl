@@ -433,7 +433,7 @@ sha256:e1748bb39de776ccac2e7b66f0b4222e
   ]
 }
 -- testrun/win32/c/deepfire.sngl/main/1 --
-sha256:d4131477c3ac9255593e7566567207b7
+sha256:d869ff0de5f397d705bf0542f762967e
 {
   "results": [
     {
@@ -453,7 +453,7 @@ sha256:74c683e4af5d1ce8728461b54d514f78
   ]
 }
 -- testrun/win32/c/panel.sngl/panel/1 --
-sha256:0923e6d70a0edc3b33073992eef19776
+sha256:51e455802efb52cd547b387fdf92ff08
 {
   "results": [
     {
@@ -521,7 +521,7 @@ sha256:c326e64d9b3de405e2a4241263c5ca23
   ]
 }
 -- testrun/win32/go/deepfire.sngl/main/1 --
-sha256:6f489074954f443c34d7ba4f2688dde1
+sha256:a56fe0155e1bcf42df8d05cb0edab70d
 {
   "results": [
     {
@@ -541,7 +541,7 @@ sha256:6e6e9e1207916a92d01bbf906050fbac
   ]
 }
 -- testrun/win32/go/panel.sngl/panel/1 --
-sha256:acc18ca84f1ce01854efb2ca47762702
+sha256:e8d9bad81c29544ccad3325783f602bc
 {
   "results": [
     {

@@ -747,7 +747,8 @@ func (m *Model) __effect0_mount() {
 	m.attempt__inst1 += 1
 	var mine int = m.attempt__inst1
 	if __effect0_mount_key.N == m.asked__inst1 {
-		m.failure__inst1 = nil
+		var __held_failure *Failure
+		m.failure__inst1 = __held_failure
 	}
 	m.asked__inst1 = __effect0_mount_key.N
 	m.pending__inst0 = true
@@ -768,18 +769,24 @@ func (m *Model) __effect0_mount() {
 			switch {
 			case (r.tag == 0):
 				got := r.Ok
-				m.page__inst0 = snglSome(got)
+				__held_value2 := snglSome(got)
+				__held_value1 := __held_value2
+				__held_value := __held_value1
+				m.page__inst0 = __held_value
 				m.__renderSlot0(m.__n2.Container)
-				m.failure__inst1 = nil
+				var __held_failure *Failure
+				m.failure__inst1 = __held_failure
 			default:
 				got := r.Failed
-				m.failure__inst1 = func(_p1 *Failure) *Failure {
+				__held_failure1 := func(_p1 *Failure) *Failure {
 					if _p1 == nil {
 						return nil
 					}
 					_v2 := *_p1
 					return &_v2
 				}(snglSome(got))
+				__held_failure := __held_failure1
+				m.failure__inst1 = __held_failure
 			}
 		})
 	}()
@@ -835,7 +842,8 @@ func (m *Model) __effect1_mount() {
 	m.attempt__inst0 += 1
 	var mine int = m.attempt__inst0
 	if __effect1_mount_key.N == m.asked__inst0 {
-		m.failure__inst0 = nil
+		var __held_failure *Failure
+		m.failure__inst0 = __held_failure
 		m.__renderSlot2(m.__n2.Container)
 	}
 	m.asked__inst0 = __effect1_mount_key.N
@@ -857,19 +865,24 @@ func (m *Model) __effect1_mount() {
 			switch {
 			case (r.tag == 0):
 				got := r.Ok
-				m.pet__inst0 = snglSome(got)
+				__held_value1 := snglSome(got)
+				__held_value := __held_value1
+				m.pet__inst0 = __held_value
 				m.__renderSlot3(m.__n2.Container)
-				m.failure__inst0 = nil
+				var __held_failure *Failure
+				m.failure__inst0 = __held_failure
 				m.__renderSlot2(m.__n2.Container)
 			default:
 				got := r.Failed
-				m.failure__inst0 = func(_p1 *Failure) *Failure {
+				__held_failure1 := func(_p1 *Failure) *Failure {
 					if _p1 == nil {
 						return nil
 					}
 					_v2 := *_p1
 					return &_v2
 				}(snglSome(got))
+				__held_failure := __held_failure1
+				m.failure__inst0 = __held_failure
 				m.__renderSlot2(m.__n2.Container)
 			}
 		})
@@ -1840,7 +1853,8 @@ func __effect0_mount() {
 	m.attempt__inst1 += 1
 	var mine int = m.attempt__inst1
 	if __effect0_mount_key.N == m.asked__inst1 {
-		m.failure__inst1 = nil
+		var __held_failure *Failure
+		m.failure__inst1 = __held_failure
 	}
 	m.asked__inst1 = __effect0_mount_key.N
 	m.pending__inst0 = true
@@ -1861,18 +1875,24 @@ func __effect0_mount() {
 			switch {
 			case (r.tag == 0):
 				got := r.Ok
-				m.page__inst0 = snglSome(got)
+				__held_value2 := snglSome(got)
+				__held_value1 := __held_value2
+				__held_value := __held_value1
+				m.page__inst0 = __held_value
 				__renderSlot0(m.__n4)
-				m.failure__inst1 = nil
+				var __held_failure *Failure
+				m.failure__inst1 = __held_failure
 			default:
 				got := r.Failed
-				m.failure__inst1 = func(_p1 *Failure) *Failure {
+				__held_failure1 := func(_p1 *Failure) *Failure {
 					if _p1 == nil {
 						return nil
 					}
 					_v2 := *_p1
 					return &_v2
 				}(snglSome(got))
+				__held_failure := __held_failure1
+				m.failure__inst1 = __held_failure
 			}
 		})
 	}()
@@ -1928,7 +1948,8 @@ func __effect1_mount() {
 	m.attempt__inst0 += 1
 	var mine int = m.attempt__inst0
 	if __effect1_mount_key.N == m.asked__inst0 {
-		m.failure__inst0 = nil
+		var __held_failure *Failure
+		m.failure__inst0 = __held_failure
 		__renderSlot2(m.__n4)
 	}
 	m.asked__inst0 = __effect1_mount_key.N
@@ -1950,19 +1971,24 @@ func __effect1_mount() {
 			switch {
 			case (r.tag == 0):
 				got := r.Ok
-				m.pet__inst0 = snglSome(got)
+				__held_value1 := snglSome(got)
+				__held_value := __held_value1
+				m.pet__inst0 = __held_value
 				__renderSlot3(m.__n4)
-				m.failure__inst0 = nil
+				var __held_failure *Failure
+				m.failure__inst0 = __held_failure
 				__renderSlot2(m.__n4)
 			default:
 				got := r.Failed
-				m.failure__inst0 = func(_p1 *Failure) *Failure {
+				__held_failure1 := func(_p1 *Failure) *Failure {
 					if _p1 == nil {
 						return nil
 					}
 					_v2 := *_p1
 					return &_v2
 				}(snglSome(got))
+				__held_failure := __held_failure1
+				m.failure__inst0 = __held_failure
 				__renderSlot2(m.__n4)
 			}
 		})
@@ -2784,7 +2810,8 @@ fun MainScreen() {
                     	attempt__inst1 += 1
                     	var mine = attempt__inst1
                     	if ((k.n == asked__inst1)) {
-                    		failure__inst1 = null
+                    		var __held_failure: Failure? = null
+                    		failure__inst1 = __held_failure
                     	}
                     	asked__inst1 = k.n
                     	pending__inst0 = true
@@ -2797,12 +2824,18 @@ fun MainScreen() {
                     	when {
                     		(r is SnglResult__PaginatedPetSummaryList.Ok) -> {
                     			var got = (r as SnglResult__PaginatedPetSummaryList.Ok).value
-                    			page__inst0 = got
-                    			failure__inst1 = null
+                    			var __held_value2 = got
+                    			var __held_value1 = __held_value2
+                    			var __held_value = __held_value1
+                    			page__inst0 = __held_value
+                    			var __held_failure: Failure? = null
+                    			failure__inst1 = __held_failure
                     		}
                     		else -> {
                     			var got = (r as SnglResult__PaginatedPetSummaryList.Failed).value
-                    			failure__inst1 = got?.let { _o1 -> _o1.copy() }
+                    			var __held_failure1 = got
+                    			var __held_failure = __held_failure1
+                    			failure__inst1 = __held_failure
                     		}
                     	}
                     }
@@ -2830,7 +2863,8 @@ fun MainScreen() {
                     	attempt__inst0 += 1
                     	var mine = attempt__inst0
                     	if ((k.n == asked__inst0)) {
-                    		failure__inst0 = null
+                    		var __held_failure: Failure? = null
+                    		failure__inst0 = __held_failure
                     	}
                     	asked__inst0 = k.n
                     	loading__inst0 = true
@@ -2843,12 +2877,17 @@ fun MainScreen() {
                     	when {
                     		(r is SnglResult__PetDetail.Ok) -> {
                     			var got = (r as SnglResult__PetDetail.Ok).value
-                    			pet__inst0 = got
-                    			failure__inst0 = null
+                    			var __held_value1 = got
+                    			var __held_value = __held_value1
+                    			pet__inst0 = __held_value
+                    			var __held_failure: Failure? = null
+                    			failure__inst0 = __held_failure
                     		}
                     		else -> {
                     			var got = (r as SnglResult__PetDetail.Failed).value
-                    			failure__inst0 = got?.let { _o1 -> _o1.copy() }
+                    			var __held_failure1 = got
+                    			var __held_failure = __held_failure1
+                    			failure__inst0 = __held_failure
                     		}
                     	}
                     }
@@ -3546,7 +3585,8 @@ body { font-family: system-ui, sans-serif; }
     let mine = state.attempt__inst1;
     if (__effect0_mount_key.n === state.asked__inst1) {
       ;
-      state.failure__inst1 = null;
+      let __held_failure = null;
+      state.failure__inst1 = __held_failure;
     }
     ;
     state.asked__inst1 = __effect0_mount_key.n;
@@ -3562,13 +3602,19 @@ body { font-family: system-ui, sans-serif; }
     if (r.tag === "ok") {
       ;
       let got = r.value;
-      state.page__inst0 = got;
+      let __held_value2 = got;
+      let __held_value1 = __held_value2;
+      let __held_value = __held_value1;
+      state.page__inst0 = __held_value;
       __renderSlot0(__slotAnchor_0);
-      state.failure__inst1 = null;
+      let __held_failure = null;
+      state.failure__inst1 = __held_failure;
     } else {
       ;
       let got = r.value;
-      state.failure__inst1 = ((_o1) => _o1 == null ? _o1 : { ..._o1 })(got);
+      let __held_failure1 = ((_o1) => _o1 == null ? _o1 : { ..._o1 })(got);
+      let __held_failure = __held_failure1;
+      state.failure__inst1 = __held_failure;
     }
     ;
   }
@@ -3582,7 +3628,8 @@ body { font-family: system-ui, sans-serif; }
     let mine = state.attempt__inst0;
     if (__effect1_mount_key.n === state.asked__inst0) {
       ;
-      state.failure__inst0 = null;
+      let __held_failure = null;
+      state.failure__inst0 = __held_failure;
       __renderSlot2(__slotAnchor_2);
     }
     ;
@@ -3601,14 +3648,19 @@ body { font-family: system-ui, sans-serif; }
     if (r.tag === "ok") {
       ;
       let got = r.value;
-      state.pet__inst0 = got;
+      let __held_value1 = got;
+      let __held_value = __held_value1;
+      state.pet__inst0 = __held_value;
       __renderSlot3(__slotAnchor_3);
-      state.failure__inst0 = null;
+      let __held_failure = null;
+      state.failure__inst0 = __held_failure;
       __renderSlot2(__slotAnchor_2);
     } else {
       ;
       let got = r.value;
-      state.failure__inst0 = ((_o1) => _o1 == null ? _o1 : { ..._o1 })(got);
+      let __held_failure1 = ((_o1) => _o1 == null ? _o1 : { ..._o1 })(got);
+      let __held_failure = __held_failure1;
+      state.failure__inst0 = __held_failure;
       __renderSlot2(__slotAnchor_2);
     }
     ;
@@ -4563,10 +4615,10 @@ component petBreedRetrieve[F any](
     )
 }
 -- run/go/fyne --
-pass sha256:b5f3baeae86193fe834d670cec639e7f
+pass sha256:05c37ff70b0e79edf887a28423578c36
 -- run/go/gtk4 --
-pass sha256:eef520cf824ae0a80b633672bf5b1ac4
+pass sha256:ed8b27813973fe61fdbb938a9e2e5af8
 -- run/kotlin/android --
-pass sha256:1217f7be13ee0b57e34ea72769d629fe
+pass sha256:53074f8548581a1acac2cc177c5c17fc
 -- run/none/html --
-pass sha256:bdb97b163df5fb4d1cb79b702d64db4e
+pass sha256:eb67d06122ec207a438d9441aeeab4b5

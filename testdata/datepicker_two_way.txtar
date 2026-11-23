@@ -575,7 +575,8 @@ func (m *Model) __n0_visible_handler(__visible bool) {
 
 func (m *Model) d_pick_handler(d *time.Time) {
 	if !snglOptEqual(d, m.picked__inst0) {
-		m.picked__inst0 = d
+		__held_value := d
+		m.picked__inst0 = __held_value
 		m.d.SetDate(m.picked__inst0)
 		var __lt10 string
 		if m.picked__inst0 != nil {
@@ -842,7 +843,9 @@ func __n0_visible_handler(__visible bool) {
 }
 
 func D_daySelected_handler(c cgo.Widget) {
-	m.picked__inst0 = ParseDate(cgo.SnglCalendarDay(c))
+	__datepicker_value_wrote0 := ParseDate(cgo.SnglCalendarDay(c))
+	__held_value := __datepicker_value_wrote0
+	m.picked__inst0 = __held_value
 	var __lt21 string
 	if m.picked__inst0 != nil {
 		__lt21 = (*(m.picked__inst0)).Format("2006-01-02")
@@ -972,7 +975,8 @@ fun MainScreen() {
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             SnglDateField(value = picked__inst0, label = "", enabled = true, modifier = Modifier.testTag("d"), onValueChange = { v ->
-                picked__inst0 = v
+                var __held_value = v
+                picked__inst0 = __held_value
                 changes__inst0 += 1
             })
             Text(text = (if ((picked__inst0 != null)) picked__inst0!!.toString() else "none"), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -1219,7 +1223,9 @@ body { font-family: system-ui, sans-serif; }
   var $0 = document.getElementById("$0");
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   $0.addEventListener("change", function(e) {
-    state.picked__inst0 = e.currentTarget.value === "" ? null : e.currentTarget.value;
+    let __datepicker_value_wrote0 = e.currentTarget.value === "" ? null : e.currentTarget.value;
+    let __held_value = __datepicker_value_wrote0;
+    state.picked__inst0 = __held_value;
     $0.value = state.picked__inst0 !== null ? String(state.picked__inst0) : "";
     __n1.textContent = state.picked__inst0 !== null ? String(state.picked__inst0) : "none";
     state.changes__inst0 += 1;
@@ -1235,10 +1241,10 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:12eb12b75d7d682e49eeb4edcde90ecb
 -- run/go/fyne --
-pass sha256:7822854c3fe655308a27c97bc8cdc2f8
+pass sha256:6fe7917b881e30b63e22f1f6b203ca63
 -- run/go/gtk4 --
-pass sha256:62dfeb9a0901e6328e2a37dca1f7dc59
+pass sha256:5627cc626093459d88d890e49a60c065
 -- run/kotlin/android --
-pass sha256:4ce26d2b0b220d017b783269db909ba8
+pass sha256:66f1620a73cf331aacdcaa6753eb9a9d
 -- run/none/html --
-pass sha256:b5913c0854ddaed3725da1f08aef6928
+pass sha256:4ba48b96f36e1dcf266dcfb798c84daf

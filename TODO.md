@@ -187,6 +187,34 @@ service, showing a native widget, a slider — not media-specific.
 - [ ] A field written through a list held in a state struct,
   `t.kids[0].label = "z"`, is written in place on a `List` element with no
   copy, so Compose does not see it.
+- [ ] **A list local is typed by its first value.** `var shown = todos`, a
+  state list, is `todos.toMutableList()` (a value copy) and infers
+  `MutableList<Todo>`, so `shown = gostore.Load(2)`, a `List`, does not
+  compile; `var shown = gostore.Load(2)` infers `List` and has no `add` for a
+  later `shown.push(x)`. `LocalVarText` declares a list local `mutableListOf`
+  only for a list literal. Wants one rule: a list local is a `MutableList`,
+  and every value written to it is copied into one.
+- [ ] **A prop a handler reads is the drawn value only where an event
+  carries it.** `ir.ReadsLiveLater` asks only an emit's arguments. A spliced
+  row reading its prop in a handler for anything else still reads the call
+  site's expression when pressed:
+
+  ```sngl
+  component row(index int) ui.node {
+      ui.button(text="▶", @click { core.PlayQueued(index) })
+  }
+  for var i, _ = queue {
+      row(index=queue[i].index)
+  }
+  ```
+
+  So does `@click { log = "{n}" }`. A library wrapper (strict mode) and
+  passNoInlineComponents' splice outside a reactive position are not asked
+  at all. Asking every read kept the Pokédex's generic `cached` an instance,
+  which on html never kept its answers -- an issue of its own. On the Go
+  targets and html an instance's prop also moves under a handler that writes
+  what it is bound to, since the write renders again at once
+  (`design/language.md`, *An event's arguments are values*).
 - [ ] **A box does not stretch across its column.** The rule
   `design/architecture.md` gives for bubbletea (`tui.Stretch`) -- as in CSS, a
   box stretches across the column it is in unless it has a width or its column

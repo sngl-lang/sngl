@@ -589,7 +589,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					if !t__r0.Elem.Disabled {
 						if m.__focusLoop0_cursor == __focusPos0 {
 							m.idx = k
-							m.changed = k
+							var __held_i int = k
+							m.changed = __held_i
 							return
 						}
 						__focusPos0++
@@ -1007,7 +1008,8 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 					m.tabs__change.OnChange = func() {
 						m.idx = k
 						m.tabs.SetSelected(m.idx)
-						m.changed = k
+						var __held_i int = k
+						m.changed = __held_i
 					}
 					if t.Elem.__id == 0 {
 						__n0 := widget.NewLabel("")
@@ -1286,7 +1288,8 @@ func __renderSlot0(parent cgo.Widget) {
 					cgo.SnglTabPageOnShown(tabs__change, func() {
 						m.idx = k
 						cgo.SnglTabsSetSelected(m.tabs, m.idx)
-						m.changed = k
+						var __held_i int = k
+						m.changed = __held_i
 					})
 					if t.Elem.__id == 0 {
 						__n0 := cgo.SnglTextNew()
@@ -1392,8 +1395,8 @@ func snglGtkCaptureFile(path string, w, h int) int   { return cgo.SnglGtkCapture
 func snglGtkCarryFile(name, data string, n int)      { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                             { cgo.SnglPost(fn) }
 -- run/go/bubbletea --
-pass sha256:295502f216d33e1f73a1702288c6400b
+pass sha256:f4caa61e4450de45266a5e7c1e07ad14
 -- run/go/fyne --
-pass sha256:f310bb9f8176ba073849c2f0b6edb18a
+pass sha256:b5ab370e1194a7d9194ab674dc8cf65e
 -- run/go/gtk4 --
-pass sha256:2f8f671be40a3086023b357bc1e76c00
+pass sha256:40303fa698a226c4803851f2d5ec4aee

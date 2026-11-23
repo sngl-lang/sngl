@@ -749,7 +749,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					}
 					__focusPos0++
 					if m.__focusLoop0_cursor == __focusPos0 {
-						m.picked = item.Elem.Title
+						__held_picked := item.Elem.Title
+						m.picked = __held_picked
 						return
 					}
 					__focusPos0++
@@ -3628,7 +3629,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:c2368a7a6bbbc866adc90b4760423cd3
+pass sha256:c0a32fab969986ef9ac324c1f6db2895
 -- run/go/fyne --
 pass sha256:a3fab5bb50b8292369eed7afd9d5d9ac
 -- run/go/gtk4 --

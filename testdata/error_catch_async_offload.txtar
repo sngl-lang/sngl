@@ -128,7 +128,9 @@ func (m *Model) __n3_click_handler() {
 				}
 				_ = e
 				__snglDo(func() {
-					m.caught = ("window: " + e.Message)
+					__held_error0 := e
+					__held_e := __held_error0
+					m.caught = ("window: " + __held_e.Message)
 					m.__n0.SetText(m.caught)
 				})
 			}()
@@ -313,7 +315,9 @@ func __n3_clicked_handler() {
 				}
 				_ = e
 				snglPost(func() {
-					m.caught = ("window: " + e.Message)
+					__held_error0 := e
+					__held_e := __held_error0
+					m.caught = ("window: " + __held_e.Message)
 					cgo.SnglTextSetValue(m.__n0, m.caught)
 				})
 			}()
@@ -389,6 +393,6 @@ func snglGtkCaptureFile(path string, w, h int) int   { return cgo.SnglGtkCapture
 func snglGtkCarryFile(name, data string, n int)      { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                             { cgo.SnglPost(fn) }
 -- run/go/fyne --
-pass sha256:927f347cae6e6da5857c30e0e4d921ce
+pass sha256:d01e308588759ed4d23be92a1ec8db22
 -- run/go/gtk4 --
-pass sha256:1d0fe93cdc6abd5722bb2634cb57bc72
+pass sha256:aae471b9af7cb8ba9e59ce647d027ac9

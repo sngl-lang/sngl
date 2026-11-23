@@ -276,7 +276,9 @@ func __renderSlot0(parent cgo.Widget) {
 }
 
 func Cal__own0_daySelected_handler(c cgo.Widget) {
-	m.value__inst0 = ParseDate(cgo.SnglCalendarDay(c))
+	__datepicker_value_wrote0 := ParseDate(cgo.SnglCalendarDay(c))
+	__held_value := __datepicker_value_wrote0
+	m.value__inst0 = __held_value
 	__effects0_settle()
 }
 
@@ -353,4 +355,4 @@ func snglGtkCaptureFile(path string, w, h int) int   { return cgo.SnglGtkCapture
 func snglGtkCarryFile(name, data string, n int)      { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                             { cgo.SnglPost(fn) }
 -- run/go/gtk4 --
-pass sha256:bbd39a27bd74fe9572c9298ab951f2fd
+pass sha256:d00ae403b4d7ed1e63f80f7d5f95f46b

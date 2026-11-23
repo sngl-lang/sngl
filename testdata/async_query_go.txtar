@@ -282,13 +282,14 @@ func (m *Model) __effect0_mount() {
 				m.__n4.SetText(__lt12)
 			default:
 				got := r.Failed
-				m.failure__inst0 = func(_p1 *Failure) *Failure {
+				__held_failure := func(_p1 *Failure) *Failure {
 					if _p1 == nil {
 						return nil
 					}
 					_v2 := *_p1
 					return &_v2
 				}(snglSome(got))
+				m.failure__inst0 = __held_failure
 				var __lt13 string
 				if m.failure__inst0 != nil {
 					__lt13 = (*(m.failure__inst0)).Message
@@ -710,7 +711,8 @@ func (c *CardInstance) __effect1_mount() {
 			switch {
 			case (r.tag == 0):
 				var got int = r.Ok
-				c.length = snglSome(got)
+				__held_value := snglSome(got)
+				c.length = __held_value
 				var __lt14 string
 				if c.length != nil {
 					__lt14 = ((c.__prop_name + " ") + fmt.Sprint((*(c.length))))
@@ -721,13 +723,14 @@ func (c *CardInstance) __effect1_mount() {
 				c.failure__inst1 = nil
 			default:
 				got := r.Failed
-				c.failure__inst1 = func(_p1 *Failure) *Failure {
+				__held_failure := func(_p1 *Failure) *Failure {
 					if _p1 == nil {
 						return nil
 					}
 					_v2 := *_p1
 					return &_v2
 				}(snglSome(got))
+				c.failure__inst1 = __held_failure
 			}
 		})
 	}()
@@ -1067,13 +1070,14 @@ func __effect0_mount() {
 				cgo.SnglTextSetValue(m.__n4, __lt22)
 			default:
 				got := r.Failed
-				m.failure__inst0 = func(_p1 *Failure) *Failure {
+				__held_failure := func(_p1 *Failure) *Failure {
 					if _p1 == nil {
 						return nil
 					}
 					_v2 := *_p1
 					return &_v2
 				}(snglSome(got))
+				m.failure__inst0 = __held_failure
 				var __lt23 string
 				if m.failure__inst0 != nil {
 					__lt23 = (*(m.failure__inst0)).Message
@@ -1307,7 +1311,8 @@ func Card__effect1_mount(__self *Card__inst) {
 			switch {
 			case (r.tag == 0):
 				var got int = r.Ok
-				__self.Length = snglSome(got)
+				__held_value := snglSome(got)
+				__self.Length = __held_value
 				var __lt24 string
 				if __self.Length != nil {
 					__lt24 = ((__self.__prop_name + " ") + fmt.Sprint((*(__self.Length))))
@@ -1318,13 +1323,14 @@ func Card__effect1_mount(__self *Card__inst) {
 				__self.Failure__inst1 = nil
 			default:
 				got := r.Failed
-				__self.Failure__inst1 = func(_p1 *Failure) *Failure {
+				__held_failure := func(_p1 *Failure) *Failure {
 					if _p1 == nil {
 						return nil
 					}
 					_v2 := *_p1
 					return &_v2
 				}(snglSome(got))
+				__self.Failure__inst1 = __held_failure
 			}
 		})
 	}()
@@ -1530,6 +1536,6 @@ func snglGtkCaptureFile(path string, w, h int) int   { return cgo.SnglGtkCapture
 func snglGtkCarryFile(name, data string, n int)      { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                             { cgo.SnglPost(fn) }
 -- run/go/fyne --
-pass sha256:2621a4492fb706768f9612243d70105c
+pass sha256:ad47e5f77309bc1cdd398ae41c3374c4
 -- run/go/gtk4 --
-pass sha256:06b0026438fb6e01870c91962c04ee15
+pass sha256:88da2a74108e16d68a54bed61c848a5c

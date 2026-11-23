@@ -474,7 +474,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 						panic(__r)
 					}
 					_ = e
-					m.caught = ("window: " + e.Message)
+					__held_error0 := e
+					__held_e := __held_error0
+					m.caught = ("window: " + __held_e.Message)
 				}()
 				if _, __err := os.Hostname(); __err != nil {
 					panic(ErrorEvent{Message: __err.Error()})
@@ -608,7 +610,9 @@ func (m *Model) __n3_click_handler() {
 				panic(__r)
 			}
 			_ = e
-			m.caught = ("window: " + e.Message)
+			__held_error0 := e
+			__held_e := __held_error0
+			m.caught = ("window: " + __held_e.Message)
 			m.__n0.SetText(m.caught)
 		}()
 		if _, __err := os.Hostname(); __err != nil {
@@ -702,6 +706,6 @@ func main() {
 	_ = os.Stderr
 }
 -- run/go/bubbletea --
-pass sha256:54d7901a13ca5efeef5390ce17b5e07d
+pass sha256:e1dc23abf694699b3547acd71cdc4e74
 -- run/go/fyne --
-pass sha256:70f522e1b3ec3cfb4026419d039b73a6
+pass sha256:6f40fcfa893575e3e34e5aae0db9d8a3

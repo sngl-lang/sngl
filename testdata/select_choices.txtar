@@ -232,13 +232,14 @@ func (m *Model) choose__inst0(l string) {
 		}
 		return __out
 	}())[at].Value != m.pick) {
-		m.pick = slices.Concat([]Choice__record__string{Choice__record__string{Label: "None", Value: "None"}}, func() []Choice__record__string {
+		__held_value := slices.Concat([]Choice__record__string{Choice__record__string{Label: "None", Value: "None"}}, func() []Choice__record__string {
 			__out := make([]Choice__record__string, len(m.fruits))
 			for __i, __item := range m.fruits {
 				__out[__i] = func(f string) Choice__record__string { return Choice__record__string{Label: f, Value: f} }(__item)
 			}
 			return __out
 		}())[at].Value
+		m.pick = __held_value
 	}
 	m.__effects0_settle()
 }
@@ -851,13 +852,14 @@ func (m *Model) __n1_change_handler(v string) {
 		}
 		return __out
 	}())[at].Value != m.pick) {
-		m.pick = slices.Concat([]Choice__record__string{Choice__record__string{Label: "None", Value: "None"}}, func() []Choice__record__string {
+		__held_value := slices.Concat([]Choice__record__string{Choice__record__string{Label: "None", Value: "None"}}, func() []Choice__record__string {
 			__out := make([]Choice__record__string, len(m.fruits))
 			for __i, __item := range m.fruits {
 				__out[__i] = func(f string) Choice__record__string { return Choice__record__string{Label: f, Value: f} }(__item)
 			}
 			return __out
 		}())[at].Value
+		m.pick = __held_value
 		if (m.__n1.Selected != ChoiceLabel__string(slices.Concat([]Choice__record__string{Choice__record__string{Label: "None", Value: "None"}}, func() []Choice__record__string {
 			__out := make([]Choice__record__string, len(m.fruits))
 			for __i, __item := range m.fruits {
@@ -1256,13 +1258,14 @@ func Drop_notifySelected_handler(d cgo.Widget) {
 		}
 		return __out
 	}())[at].Value != m.pick) {
-		m.pick = slices.Concat([]Choice__record__string{Choice__record__string{Label: "None", Value: "None"}}, func() []Choice__record__string {
+		__held_value := slices.Concat([]Choice__record__string{Choice__record__string{Label: "None", Value: "None"}}, func() []Choice__record__string {
 			__out := make([]Choice__record__string, len(m.fruits))
 			for __i, __item := range m.fruits {
 				__out[__i] = func(f string) Choice__record__string { return Choice__record__string{Label: f, Value: f} }(__item)
 			}
 			return __out
 		}())[at].Value
+		m.pick = __held_value
 	}
 	__effects0_settle()
 }
@@ -1403,7 +1406,8 @@ fun MainScreen() {
         	}
         }
         if (((at >= 0) && (listOf(Choice__record__string(label = "None", value = "None"), *fruits.map({ f: String -> Choice__record__string(label = f, value = f) }).toTypedArray())[at].value != pick))) {
-        	pick = listOf(Choice__record__string(label = "None", value = "None"), *fruits.map({ f: String -> Choice__record__string(label = f, value = f) }).toTypedArray())[at].value
+        	var __held_value = listOf(Choice__record__string(label = "None", value = "None"), *fruits.map({ f: String -> Choice__record__string(label = f, value = f) }).toTypedArray())[at].value
+        	pick = __held_value
         }
     }
 
@@ -1640,7 +1644,8 @@ body { font-family: system-ui, sans-serif; }
     let at = choiceLabeled([{ label: "None", value: "None" }, ...state.fruits.map((f) => ({ label: f, value: f }))], l);
     if (at >= 0 && [{ label: "None", value: "None" }, ...state.fruits.map((f) => ({ label: f, value: f }))][at].value !== state.pick) {
       ;
-      state.pick = [{ label: "None", value: "None" }, ...state.fruits.map((f) => ({ label: f, value: f }))][at].value;
+      let __held_value = [{ label: "None", value: "None" }, ...state.fruits.map((f) => ({ label: f, value: f }))][at].value;
+      state.pick = __held_value;
       for (const [__inst1_live_ui, _] of __inst1_live.entries()) {
         ;
         __inst1_live[__inst1_live_ui].__set___p1(state.pick);
@@ -1782,12 +1787,12 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:dfd900aba61699167365a265b4ef6b8c
+pass sha256:76f8133920d1c74d89e8b15230a57db9
 -- run/go/fyne --
-pass sha256:505d89fe887c5b823d10f7b7eec869d4
+pass sha256:d4a9fbed50d8f28a19160cc37d96e9c4
 -- run/go/gtk4 --
-pass sha256:a682ae3580f791ca1979808a35b398f3
+pass sha256:0f7880792afe9a21b11e084993975fe6
 -- run/kotlin/android --
-pass sha256:85a3c31fa8d5301378cf4e368b50b813
+pass sha256:88584612d1a97bf0e6b488a80f8baade
 -- run/none/html --
-pass sha256:45c3e90eca087edcb0b3c04b8a2bdc0b
+pass sha256:eb9ec7485cb939c288e4778488030041

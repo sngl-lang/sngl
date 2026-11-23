@@ -1,0 +1,972 @@
+# An event's arguments are values, raised where the component calls the
+# event, and a prop a handler reads is the value its copy was drawn with.
+# A splice put the call site's argument expression into the handler instead,
+# read when the event fired: the Cog Feed's queue row raised `play(index)`
+# with `index = queue[i].index`, and its press read the queue as it stood
+# then. testdata/event_args_drawn_value.txtar is the code.
+#
+# app.sngl: the call site's handler writes the list and then reads what was
+# raised, on every target a test can execute on, and a row bound to a
+# constant is still spliced.
+
+sngl test --platform=none app.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=html app.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=bubbletea --language=go app.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=fyne --language=go app.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=gtk4 --language=go app.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=android --language=kotlin app.sngl
+stdout 'ok   1 tests, 0 failures'
+
+# moved.sngl: the row moves the list before it raises, as a refill between a
+# draw and a press does. Compose draws again at its next frame, so its rows
+# still hold what they were drawn with, through passInlinePure's splice and
+# the optimizer's. The Go targets and html draw again on the write, before
+# the handler goes on, so there the row's prop is the redrawn value whether
+# or not it is spliced; the interpreter is the reference.
+
+sngl test --platform=none moved.sngl
+stdout 'ok   2 tests, 0 failures'
+
+sngl test --platform=android --language=kotlin moved.sngl
+stdout 'ok   2 tests, 0 failures'
+
+
+# nested.sngl: the row in a component handed the list as a prop. A prop is
+# the caller's expression once spliced, or its list, so `rows[i].n` is no
+# value either (android: the queue row's override shape).
+
+sngl test --platform=none nested.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=html nested.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=bubbletea --language=go nested.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=android --language=kotlin nested.sngl
+stdout 'ok   1 tests, 0 failures'
+
+# alias.sngl: a loop variable aliases the list's element on html, so `it.n`
+# read after the handler wrote the element read the new value.
+
+sngl test --platform=none alias.sngl
+stdout 'ok   2 tests, 0 failures'
+
+sngl test --platform=html alias.sngl
+stdout 'ok   2 tests, 0 failures'
+
+# twice.sngl: an argument that does something is evaluated once, where the
+# event is raised, whether its handler reads it twice or not at all.
+
+sngl test --platform=none twice.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=html twice.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=bubbletea --language=go twice.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=fyne --language=go twice.sngl
+stdout 'ok   1 tests, 0 failures'
+
+# order.sngl: a handler reading its parameter beside a call that moves the
+# argument's state, `record(bump(), at)` and `slots[at] = bump()`. Go
+# evaluates the call before the index, JavaScript after, so the parameter is
+# a temp declared where the event is raised, never the argument again.
+
+sngl test --platform=none order.sngl
+stdout 'ok   2 tests, 0 failures'
+
+sngl test --platform=html order.sngl
+stdout 'ok   2 tests, 0 failures'
+
+sngl test --platform=bubbletea --language=go order.sngl
+stdout 'ok   2 tests, 0 failures'
+
+# closure.sngl: a local of the raising function is no value when a closure
+# can store to it -- one the raising function made, which the handler calls,
+# or the raising function itself after the raise, read by a closure the
+# handler keeps.
+
+sngl test --platform=none closure.sngl
+stdout 'ok   2 tests, 0 failures'
+
+sngl test --platform=html closure.sngl
+stdout 'ok   2 tests, 0 failures'
+
+sngl test --platform=bubbletea --language=go closure.sngl
+stdout 'ok   2 tests, 0 failures'
+
+# rows.sngl: the queue again, as ui.list writes it -- a row slot raising its
+# component's event with its item's field and with an element its index
+# names, and a ui.table cell doing the same. Android's test cannot reach a
+# button inside a list inside a component yet, so it is left out here.
+
+sngl test --platform=none rows.sngl
+stdout 'ok   2 tests, 0 failures'
+
+sngl test --platform=html rows.sngl
+stdout 'ok   2 tests, 0 failures'
+
+sngl test --platform=bubbletea --language=go rows.sngl
+stdout 'ok   2 tests, 0 failures'
+
+sngl test --platform=fyne --language=go rows.sngl
+stdout 'ok   2 tests, 0 failures'
+
+sngl test --platform=gtk4 --language=go rows.sngl
+stdout 'ok   2 tests, 0 failures'
+
+# assign.sngl: a handler assigning its parameter writes its own temp, not the
+# state the argument was read from.
+
+sngl test --platform=none assign.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=html assign.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=bubbletea --language=go assign.sngl
+stdout 'ok   1 tests, 0 failures'
+
+-- app.sngl --
+import test "sngl:test"
+import android "sngl:platform/android"
+import ui "sngl:ui"
+
+output {
+    go {
+        bubbletea
+        fyne
+        gtk4
+    }
+    kotlin {
+        android
+    }
+    none {
+        html
+    }
+}
+
+struct entry {
+    n int
+}
+
+component row(n int, @pick(at int)) ui.node {
+    ui.button #hit(text="{n}", @click { pick(n) })
+}
+
+// Android draws the row with a host widget and no context of its own, as the
+// Cog Feed's queue row does, so nothing keeps the override from being spliced
+// into each copy.
+component row[android.platform](n, @pick) {
+    android.Button #hit(
+        onClick = func() { pick(n) },
+        modifier = android.modifier,
+        colors = android.buttonColorsOf(containerColor=android.unspecifiedColor, contentColor=android.unspecifiedColor),
+        shape = android.buttonShapeOf(ui.Style{}),
+    ) {
+        android.Text(text="{n}") {}
+    }
+}
+
+component main ui.node {
+    var items = [entry{n=10}, entry{n=20}, entry{n=30}]
+    var got = 0
+    var fixed = 0
+    ui.vbox {
+        for var i, it = items {
+            row #r(n=items[i].n, @pick(at) {
+                items[0] = entry{n=items[0].n + 1}
+                got = at
+            })
+        }
+        row #c(n=7, @pick(at) { fixed = at })
+    }
+}
+
+func testPickSeesTheValueRaised(t test.Test, c main) {
+    c.r[0].hit.click()
+    t.assert(c.got == 10)
+    c.r[0].hit.click()
+    t.assert(c.got == 11)
+    c.r[1].hit.click()
+    t.assert(c.got == 20)
+    c.c.hit.click()
+    t.assert(c.fixed == 7)
+}
+
+ui.window {
+    main
+}
+-- moved.sngl --
+import test "sngl:test"
+import android "sngl:platform/android"
+import ui "sngl:ui"
+
+output {
+    kotlin {
+        android
+    }
+}
+
+struct entry {
+    n int
+}
+
+var items = [entry{n=10}, entry{n=20}]
+
+// Each row moves the list before it raises, as a poll refilling it in place
+// does between a draw and a press. Compose draws again at its next frame, so
+// `n` is still what the row was drawn with.
+component row(n int, @pick(at int)) ui.node {
+    ui.button #hit(text="{n}", @click {
+        items[0] = entry{n=items[0].n + 1}
+        pick(n)
+    })
+}
+
+component row[android.platform](n, @pick) {
+    android.Button #hit(
+        onClick = func() {
+            items[0] = entry{n=items[0].n + 1}
+            pick(n)
+        },
+        modifier = android.modifier,
+        colors = android.buttonColorsOf(containerColor=android.unspecifiedColor, contentColor=android.unspecifiedColor),
+        shape = android.buttonShapeOf(ui.Style{}),
+    ) {
+        android.Text(text="{n}") {}
+    }
+}
+
+// A kind that folds a branch away is what has the optimizer splice a body.
+component tagged(kind string, n int, @pick(at int)) ui.node {
+    if kind == "a" {
+        ui.button #hit(text="{n}", @click {
+            items[0] = entry{n=items[0].n + 1}
+            pick(n)
+        })
+    }
+}
+
+component tagged[android.platform](kind, n, @pick) {
+    if kind == "a" {
+        android.Button #hit(
+            onClick = func() {
+                items[0] = entry{n=items[0].n + 1}
+                pick(n)
+            },
+            modifier = android.modifier,
+            colors = android.buttonColorsOf(containerColor=android.unspecifiedColor, contentColor=android.unspecifiedColor),
+            shape = android.buttonShapeOf(ui.Style{}),
+        ) {
+            android.Text(text="{n}") {}
+        }
+    }
+}
+
+component main ui.node {
+    var got = 0
+    var tag = 0
+    ui.vbox {
+        for var i, it = items {
+            row #r(n=items[i].n, @pick(at) { got = at })
+            tagged #t(kind="a", n=items[i].n, @pick(at) { tag = at })
+        }
+    }
+}
+
+func testPickSeesTheDrawnValue(t test.Test, c main) {
+    c.r[0].hit.click()
+    t.assert(c.got == 10)
+    c.r[1].hit.click()
+    t.assert(c.got == 20)
+}
+
+func testSplicedByTheOptimizerToo(t test.Test, c main) {
+    if c.t[0].hit != null {
+        c.t[0].hit.click()
+    }
+    t.assert(c.tag == 10)
+}
+
+ui.window {
+    main
+}
+-- nested.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+import android "sngl:platform/android"
+
+output {
+    go {
+        bubbletea
+    }
+    kotlin {
+        android
+    }
+    none {
+        html
+    }
+}
+
+struct entry {
+    n int
+}
+
+var items = [entry{n=10}, entry{n=20}]
+var got = 0
+
+component row(n int, @pick(at int)) ui.node {
+    ui.button #hit(text="{n}", @click { pick(n) })
+}
+
+component list(rows list[entry]) ui.node {
+    var local = 0
+    ui.vbox {
+        ui.text(value="{local}")
+        for var i, it = rows {
+            row #r(n=rows[i].n, @pick(at) {
+                items[0] = entry{n=items[0].n + 1}
+                local = at
+                got = at
+            })
+        }
+    }
+}
+
+component main ui.node {
+    list #l(rows=items)
+}
+
+func testPick(t test.Test, c main) {
+    c.l.r[0].hit.click()
+    t.assert(got == 10)
+}
+
+ui.window {
+    main
+}
+
+component row[android.platform](n, @pick) {
+    android.Button #hit(
+        onClick = func() { pick(n) },
+        modifier = android.modifier,
+        colors = android.buttonColorsOf(containerColor=android.unspecifiedColor, contentColor=android.unspecifiedColor),
+        shape = android.buttonShapeOf(ui.Style{}),
+    ) {
+        android.Text(text="{n}") {}
+    }
+}
+-- alias.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+output {
+    go {
+        bubbletea
+        fyne
+    }
+    none {
+        html
+    }
+}
+
+struct entry {
+    n int
+}
+
+component row(n int, @pick(at int)) ui.node {
+    ui.button #hit(text="{n}", @click { pick(n) })
+}
+
+component main ui.node {
+    var items = [entry{n=10}, entry{n=20}]
+    var got = 0
+    var got2 = 0
+    ui.vbox {
+        for var i, it = items {
+            row #r(n=it.n, @pick(at) {
+                items[0].n = items[0].n + 1
+                got = at
+            })
+        }
+        for var &item = items {
+            row #s(n=item.n, @pick(at) {
+                items[0].n = items[0].n + 1
+                got2 = at
+            })
+        }
+    }
+}
+
+func testLoopVar(t test.Test, c main) {
+    c.r[0].hit.click()
+    t.assert(c.got == 10)
+}
+
+func testRefLoopVar(t test.Test, c main) {
+    c.s[0].hit.click()
+    t.assert(c.got2 == 10)
+}
+
+ui.window {
+    main
+}
+-- twice.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+output {
+    none {
+        html
+    }
+}
+
+var counter = 0
+
+func bump() int {
+    counter = counter + 1
+    return counter
+}
+
+component row(@pick(at int)) ui.node {
+    ui.button #hit(text="x", @click { pick(bump()) })
+}
+
+component main ui.node {
+    var got = 0
+    var other = 0
+    ui.vbox {
+        row #r(@pick(at) { got = at + at })
+        row #s(@pick(at) { other = 1 })
+    }
+}
+
+func testTwice(t test.Test, c main) {
+    c.r.hit.click()
+    t.assert(c.got == 2)
+    c.s.hit.click()
+    t.assert(counter == 2)
+}
+
+ui.window {
+    main
+}
+-- order.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+output {
+    go {
+        bubbletea
+    }
+    kotlin {
+        android
+    }
+    none {
+        html
+    }
+}
+
+struct entry {
+    n int
+}
+
+var items = [entry{n=0}]
+var slots = [0, 0, 0]
+var got = 0
+
+func bump() int {
+    items[0] = entry{n=items[0].n + 1}
+    return 5
+}
+
+func record(a int, b int) {
+    got = b
+}
+
+component row(@pick(at int)) ui.node {
+    ui.button #hit(text="x", @click { pick(items[0].n) })
+}
+
+component main ui.node {
+    ui.vbox {
+        row #a(@pick(at) { record(bump(), at) })
+        row #b(@pick(at) { slots[at] = bump() })
+    }
+}
+
+func testSiblingCall(t test.Test, c main) {
+    c.a.hit.click()
+    t.assert(got == 0)
+}
+
+func testIndexBeforeCall(t test.Test, c main) {
+    c.b.hit.click()
+    t.assert(slots[0] == 5)
+}
+
+ui.window {
+    main
+}
+-- assign.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+output {
+    go {
+        bubbletea
+        fyne
+        gtk4
+    }
+    none {
+        html
+    }
+}
+
+struct entry {
+    n int
+}
+
+var items = [entry{n=0}]
+var got = 0
+
+component row(@pick(at int)) ui.node {
+    ui.button #hit(text="x", @click { pick(items[0].n) })
+}
+
+component main ui.node {
+    row #a(@pick(at) {
+        at = 5
+    })
+}
+
+func testAssignParam(t test.Test, c main) {
+    c.a.hit.click()
+    t.assert(items[0].n == 0)
+}
+
+ui.window {
+    main
+}
+-- closure.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+output {
+    go {
+        bubbletea
+    }
+    none {
+        html
+    }
+}
+
+var hook = func() {}
+var later = func() int { return 0 }
+var got = 0
+var got2 = 0
+
+// The raising handler's local is captured by a lambda the handler can reach.
+component row(@pick(at int)) ui.node {
+    ui.button #hit(text="x", @click {
+        var k = 1
+        hook = func() { k = 99 }
+        pick(k)
+    })
+}
+
+// The raising handler writes its local after the raise; the handler keeps a
+// lambda reading its parameter.
+component row2(@pick(at int)) ui.node {
+    ui.button #hit(text="x", @click {
+        var k = 1
+        pick(k)
+        k = 99
+    })
+}
+
+component main ui.node {
+    ui.vbox {
+        row #a(@pick(at) {
+            hook()
+            got = at
+        })
+        row2 #b(@pick(at) {
+            later = func() int { return at }
+        })
+    }
+}
+
+func testCapturedLocal(t test.Test, c main) {
+    c.a.hit.click()
+    t.assert(got == 1)
+}
+
+func testLaterRead(t test.Test, c main) {
+    c.b.hit.click()
+    got2 = later()
+    t.assert(got2 == 1)
+}
+
+ui.window {
+    main
+}
+-- rows.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+struct entry {
+    id int
+    n  int
+
+    const func key() => id
+}
+
+var got = 0
+var got2 = 0
+
+// The Cog Feed's queue: a list whose row raises the queue's event with what
+// the row was drawn from, its item and its index into the list.
+component queue(items list[entry], @play(at int), @pick(at int)) ui.node {
+    ui.list #l(items=items) {
+        component row(e, i) {
+            ui.hbox {
+                ui.button #a(text="{e.n}", @click { play(e.n) })
+                ui.button #b(text="{i}", @click { pick(items[i].n) })
+            }
+        }
+    }
+}
+
+// A table's cell is the row case again. A test reaches no cell, so this one
+// is here to build on every target.
+component grid(items list[entry], @play(at int)) ui.node {
+    ui.table(items=items) {
+        ui.column(title="n") {
+            component cell(e) {
+                ui.button(text="{e.n}", @click { play(e.n) })
+            }
+        }
+    }
+}
+
+component page ui.node {
+    var entries = [entry{id=1, n=10}, entry{id=2, n=20}]
+
+    ui.vbox {
+        queue #q(
+            items = entries,
+            @play(at) {
+                entries.insert(0, entry{id=3, n=99})
+                got = at
+            },
+            @pick(at) {
+                entries.insert(0, entry{id=4, n=98})
+                got2 = at
+            },
+        )
+        grid(items=entries, @play(at) {
+            entries.insert(0, entry{id=5, n=97})
+            got = at
+        })
+    }
+}
+
+func testARowRaisesTheItemItWasDrawnWith(t test.Test, c page) {
+    c.q.l.a[1].click()
+    t.assert(got == 20)
+}
+
+func testARowRaisesTheIndexItWasDrawnWith(t test.Test, c page) {
+    c.q.l.b[1].click()
+    t.assert(got2 == 20)
+}
+
+ui.window {
+    page
+}
+-- testrun/android/kotlin/app.sngl/main/1 --
+sha256:662ed571da2d40e0b43f648ecad0c3f7
+{
+  "results": [
+    {
+      "Desc": "PickSeesTheValueRaised",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/moved.sngl/main/1 --
+sha256:44187099267dc0e39a320427fd35348d
+{
+  "results": [
+    {
+      "Desc": "PickSeesTheDrawnValue",
+      "Passed": true
+    },
+    {
+      "Desc": "SplicedByTheOptimizerToo",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/nested.sngl/main/1 --
+sha256:dc6231cb79dcb25eff2f57635660d346
+{
+  "results": [
+    {
+      "Desc": "Pick",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/main/1 --
+sha256:ea9b2699e6c9f1549a8cf706041e6a30
+{
+  "results": [
+    {
+      "Desc": "PickSeesTheValueRaised",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/assign.sngl/main/1 --
+sha256:9f2798febb2c62224d38ea6da0c053d3
+{
+  "results": [
+    {
+      "Desc": "AssignParam",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/closure.sngl/main/1 --
+sha256:b176140ba62be433238a471519400f40
+{
+  "results": [
+    {
+      "Desc": "CapturedLocal",
+      "Passed": true
+    },
+    {
+      "Desc": "LaterRead",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/nested.sngl/main/1 --
+sha256:a208d293e2c1b6a3855d13005d019781
+{
+  "results": [
+    {
+      "Desc": "Pick",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/order.sngl/main/1 --
+sha256:09ca0421244ce372ea7c5d0a4760cea4
+{
+  "results": [
+    {
+      "Desc": "IndexBeforeCall",
+      "Passed": true
+    },
+    {
+      "Desc": "SiblingCall",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/rows.sngl/page/1 --
+sha256:94a4e82636104d7daaebac4b4c6a9018
+{
+  "results": [
+    {
+      "Desc": "ARowRaisesTheIndexItWasDrawnWith",
+      "Passed": true
+    },
+    {
+      "Desc": "ARowRaisesTheItemItWasDrawnWith",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/twice.sngl/main/1 --
+sha256:909973dc1e4b881d815fe3645f2ed834
+{
+  "results": [
+    {
+      "Desc": "Twice",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/main/1 --
+sha256:ad4a89ebdea9c555507530e371498220
+{
+  "results": [
+    {
+      "Desc": "PickSeesTheValueRaised",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/rows.sngl/page/1 --
+sha256:588fc356dbe76e0c67561543e404e749
+{
+  "results": [
+    {
+      "Desc": "ARowRaisesTheIndexItWasDrawnWith",
+      "Passed": true
+    },
+    {
+      "Desc": "ARowRaisesTheItemItWasDrawnWith",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/twice.sngl/main/1 --
+sha256:5d94559582ec95a3abcefcb4cea854a3
+{
+  "results": [
+    {
+      "Desc": "Twice",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/main/1 --
+sha256:8c8e560848cf32ed9a2112d7fdeee8c6
+{
+  "results": [
+    {
+      "Desc": "PickSeesTheValueRaised",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/rows.sngl/page/1 --
+sha256:eeff680e2427af0aeb7bff8846ec82a6
+{
+  "results": [
+    {
+      "Desc": "ARowRaisesTheIndexItWasDrawnWith",
+      "Passed": true
+    },
+    {
+      "Desc": "ARowRaisesTheItemItWasDrawnWith",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/alias.sngl/main/1 --
+sha256:2412bab46e5fbecb272b79e18b598500
+{
+  "results": [
+    {
+      "Desc": "LoopVar",
+      "Passed": true
+    },
+    {
+      "Desc": "RefLoopVar",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/main/1 --
+sha256:02957731a55026a973a13008c28fec2a
+{
+  "results": [
+    {
+      "Desc": "PickSeesTheValueRaised",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/assign.sngl/main/1 --
+sha256:02c1a645b281541018c40bf5a7970a14
+{
+  "results": [
+    {
+      "Desc": "AssignParam",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/closure.sngl/main/1 --
+sha256:36b10ae976a49a8463cc4269622bfa8c
+{
+  "results": [
+    {
+      "Desc": "CapturedLocal",
+      "Passed": true
+    },
+    {
+      "Desc": "LaterRead",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/nested.sngl/main/1 --
+sha256:0799ee8bbdfea7a89ca839eec06e9fe1
+{
+  "results": [
+    {
+      "Desc": "Pick",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/order.sngl/main/1 --
+sha256:60840d4838ad341bd499c7a4cec637ec
+{
+  "results": [
+    {
+      "Desc": "IndexBeforeCall",
+      "Passed": true
+    },
+    {
+      "Desc": "SiblingCall",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/rows.sngl/page/1 --
+sha256:dfaffd9b7d5ecfc2dd532eccb3b6fa36
+{
+  "results": [
+    {
+      "Desc": "ARowRaisesTheIndexItWasDrawnWith",
+      "Passed": true
+    },
+    {
+      "Desc": "ARowRaisesTheItemItWasDrawnWith",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/twice.sngl/main/1 --
+sha256:a282ed5e9d3c60c9981c39d01ba36daf
+{
+  "results": [
+    {
+      "Desc": "Twice",
+      "Passed": true
+    }
+  ]
+}

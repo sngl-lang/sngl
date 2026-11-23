@@ -606,7 +606,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 						__lt21 = "○"
 					}
 					if m.__focusLoop0_cursor == __focusPos0 {
-						m.idx = i
+						var __held_selected int = i
+						m.idx = __held_selected
 						return
 					}
 					__focusPos0++
@@ -1143,7 +1144,8 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 						if len(m.__inst0_live) > __inst0_i {
 							__n5 = m.__inst0_live[__inst0_i]
 							__n5.Set__on0(func() {
-								m.idx = i
+								var __held_selected int = i
+								m.idx = __held_selected
 								for __inst0_live_ui, _ := range m.__inst0_live {
 									m.__inst0_live[__inst0_live_ui].Set__p1(m.idx)
 								}
@@ -1156,7 +1158,8 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 								m.__inst0_live[__inst0_i].Destroy()
 							}
 							__n5__made := new__child0Instance(m, i, m.idx, item, func() {
-								m.idx = i
+								var __held_selected int = i
+								m.idx = __held_selected
 								for __inst0_live_ui, _ := range m.__inst0_live {
 									m.__inst0_live[__inst0_live_ui].Set__p1(m.idx)
 								}
@@ -2518,7 +2521,8 @@ func __renderSlot0(parent cgo.Widget) {
 						if len(m.__inst1_live) > __inst1_i {
 							__n5 = m.__inst1_live[__inst1_i]
 							__child0__set___on0(__n5, func() {
-								m.idx = i
+								var __held_selected int = i
+								m.idx = __held_selected
 								for __inst1_live_ui, _ := range m.__inst1_live {
 									__child0__set___p1(m.__inst1_live[__inst1_live_ui], m.idx)
 								}
@@ -2531,7 +2535,8 @@ func __renderSlot0(parent cgo.Widget) {
 								__child0__destroy(m.__inst1_live[__inst1_i])
 							}
 							__n5__made := __child0__new(i, m.idx, item, func() {
-								m.idx = i
+								var __held_selected int = i
+								m.idx = __held_selected
 								for __inst1_live_ui, _ := range m.__inst1_live {
 									__child0__set___p1(m.__inst1_live[__inst1_live_ui], m.idx)
 								}
@@ -2960,7 +2965,8 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
                 SnglListRow {
                     Row(modifier = modifierOf(Style(paddingY = Measurement(px = 4.0), gap = Measurement(px = 8.0), alignItems = SnglAlignment.CENTER, background = (if ((i == state.idx)) Color(g = 102, b = 204, a = 51) else Color(a = 0))), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }).snglFlexible(true), horizontalArrangement = rowSpacing(SnglJustification.UNSET, Dp(8.0f)), verticalAlignment = Alignment.CenterVertically) {
                         Button(onClick = {
-                            state.idx = i
+                            var __held_selected = i
+                            state.idx = __held_selected
                         }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                             Text(text = (if ((i == state.idx)) "●" else "○"), modifier = Modifier)
                         }
@@ -3903,13 +3909,13 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:f9759c1f110507011a23446d262bd10c
+pass sha256:6e45a259f9ec9f0207eb76f22893b0d9
 -- run/go/fyne --
-pass sha256:ed8932c10c795bd70d987e3ed937e3b9
+pass sha256:0b7d5fd748b4f5e687a72815673f75a1
 -- run/go/gtk4 --
-pass sha256:44986f60ba2dca380e2999598235e1c7
+pass sha256:2d0c0e0d031808d46731267830da750d
 -- run/kotlin/android --
-pass sha256:93a04e4fef4b109e3481476e8a090d51
+pass sha256:380f02b9266f0336ca0d6e96775ba536
 -- run/none/html --
 pass sha256:91fb99b614340df75546215324909dbe
 -- testrun/html/none/component_table.sngl/main/1 --
