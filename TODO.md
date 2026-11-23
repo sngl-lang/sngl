@@ -995,8 +995,8 @@ service, showing a native widget, a slider — not media-specific.
   (`design/language.md`, *An event's arguments are values*).
 - [X] **A struct field of a `go:` struct type defaulted to an unqualified
   class.** `todo gostore.Todo` was `= Todo()`, which no file declares;
-  `literalStructLit` names an unmarked foreign struct as `EvalExpr` does
-  (`testdata/android_go_import_bridge.txtar`).
+  `KtFieldZero` names the bridge's class (4388233be), pinned by
+  `testdata/android_go_import_bridge.txtar`.
 
 ### Found building the mockup
 

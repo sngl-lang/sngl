@@ -85,7 +85,7 @@ func testEachChoiceTakes(t test.Test, c page) {
     t.assert(c.words().format(",") == "Yellow-a!,Yellow-b!")
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:14e904e33c803f26bf919604013b8f56
+sha256:960a912f6d02354b2de71790493bbc5d
 {
   "results": [
     {

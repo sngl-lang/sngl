@@ -503,7 +503,7 @@ func testDraws(t test.Test, c main) {
     t.snapshot("logo")
 }
 -- testrun/win32/c/controls.sngl/main/1 --
-sha256:cab3fc625f381a34f21ca8d56f6f544f
+sha256:edeb8fceb0f337c99bc7c3bda2c4081d
 {
   "results": [
     {
@@ -528,7 +528,7 @@ sha256:cab3fc625f381a34f21ca8d56f6f544f
   }
 }
 -- testrun/win32/c/data.sngl/main/1 --
-sha256:12d310d2471abcde1ebc9db8f466e750
+sha256:c03898a323f2eb751a90ef6e61419de0
 {
   "results": [
     {
@@ -549,7 +549,7 @@ sha256:12d310d2471abcde1ebc9db8f466e750
   }
 }
 -- testrun/win32/c/image.sngl/main/1 --
-sha256:ff422ebff43e7ee59ffdd8f8ca668ba1
+sha256:e8957d6b63ce6f2b2616d70540109315
 {
   "results": [
     {
@@ -616,7 +616,7 @@ sha256:a0e030b33dd249f3435e573702e53a85
   }
 }
 -- testrun/win32/c/panels.sngl/main/1 --
-sha256:c25a9cd717870960a6ddabe43c63286d
+sha256:f6af77bd31cb40508803cddf1ffb6729
 {
   "results": [
     {

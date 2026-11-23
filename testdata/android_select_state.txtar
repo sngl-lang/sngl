@@ -310,7 +310,8 @@ fun MainScreen() {
         	}
         }
         if (((at >= 0) && (listOf(Choice__record__string(label = "x", value = "x"))[at].value != one))) {
-        	one = listOf(Choice__record__string(label = "x", value = "x"))[at].value
+        	var __held_value = listOf(Choice__record__string(label = "x", value = "x"))[at].value
+        	one = __held_value
         }
     }
 
@@ -426,8 +427,10 @@ fun __select_state0(__start_value: String = "", placeholder: String, options: Li
         	}
         }
         if (((at >= 0) && (options[at].value != value))) {
-        	value = options[at].value
-        	onChange?.invoke(options[at].value)
+        	var __held_value = options[at].value
+        	value = __held_value
+        	var __held_change0 = options[at].value
+        	onChange?.invoke(__held_change0)
         }
     }
 
@@ -727,4 +730,4 @@ import androidx.compose.ui.focus.focusProperties
 // lambda with a receiver, which SNGL has no way to write.
 fun Modifier.snglUnfocusable(): Modifier = focusProperties { canFocus = false }
 -- run/kotlin/android --
-pass sha256:267ddf88e6aca28ba6b69582267d58c1
+pass sha256:90627e804713749dc61caaba983584f5

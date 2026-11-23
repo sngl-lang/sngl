@@ -288,6 +288,9 @@ in strict mode whatever it reads, and passNoInlineComponents still splices a
 program's component outside a reactive position; on the Go targets and html a
 write renders again before the handler goes on, so there a prop the handler
 reads after its own write is the redrawn value either way
+A `ui.list` row and a `ui.table` cell are slot content like any other: a
+row raising its component's event with `e.n` or `items[i].n` holds it where
+it is raised (`rows.sngl`)
 (`cmd/sngl/testdata/event_args_drawn_value_runs.txt`,
 `testdata/event_args_drawn_value.txtar`).
 
