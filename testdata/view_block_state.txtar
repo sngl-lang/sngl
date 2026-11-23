@@ -737,7 +737,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 						}()
 						__cell1_n__inst0 += 1
 						m.n__inst0[it.Id] = __cell1_n__inst0
-						m.total__inst0 = (m.total__inst0 + 1)
+						var __held_total int = (m.total__inst0 + 1)
+						m.total__inst0 = __held_total
 						return
 					}
 					__focusPos1++
@@ -2665,7 +2666,7 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:0ee50d6ae4f995d0657a08e5f29e8c37
+pass sha256:c76e0940f75ddb117047944498fe63d7
 -- run/go/fyne --
 pass sha256:c5549cdfb2c44d4c4646604db6c3649d
 -- run/go/gtk4 --

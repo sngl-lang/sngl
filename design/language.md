@@ -257,20 +257,34 @@ writes its cache under its `key` before it raises `load`, became an instance
 under `lookup` that never kept the habitat's names on html. A two-way prop is
 the caller's own place and is not asked.
 
-And `bindEventParams` holds an argument that is not alike in a temp where the
-event is raised, so it is read once, there. An argument that does something
-(`ir.HasEffects`: a call of anything not pure) is always held, and declared
-whether or not the handler reads it: substituted, `pick(bump())` ran `bump`
-once per read of the parameter, or never. Any other is substituted only where
-the handler reads it before it writes anything (`readBeforeWrites`: the reads
-are in what its first writing statement evaluates ahead of the store), where
-the read happens at the same moment; that keeps `@pick(v) { x = v }`,
-`rows[i].done = on` and a forwarded `click(v)` as they were. A payload built in
-place is held field by field, or whole where it spreads. A library wrapper is
-still spliced in strict mode whatever it reads, and passNoInlineComponents
-still splices a program's component outside a reactive position; on the Go
-targets and html a write renders again before the handler goes on, so there a
-prop the handler reads after its own write is the redrawn value either way
+And `bindEventParams` binds every argument that is not alike to a temp
+declared where the event is raised, and the handler's parameter is that temp
+wherever the handler names it, a write included. One exception is proved
+rather than reasoned about operand order: a scalar parameter or local of the
+function raising the event (`sealedScalars`) is the same value at the emit
+and at every read, since no reference reaches it and the spliced handler
+cannot name it, so an argument reading only those and constants is
+substituted -- a write-back's `name = v` -- unless the handler writes its
+parameter. The temps are named `__held_<param>`, apart from the `__e` a
+target catches into. A temp a later splice stops reading -- a forwarded
+`error(e)` held once, and then spliced with a handler that ignores its
+parameter -- is settled the same way by `pruneHeld` at the end of
+passInlinePure and passNoInlineComponents. Substituted, the argument was
+read again at each read: after the handler's own writes, once per read for one
+that does something (`pick(bump())`), and as the place a write to the
+parameter stored to (`at = 5` wrote `items[0].n`). A temp nothing reads is
+dropped where its argument is pure, and otherwise still evaluated once: a bare
+call as a statement of its own, anything else declared and read back into
+itself, since Go refuses a local nothing reads. An earlier version substituted
+where the handler read the parameter "before it writes anything", and each
+refinement of that was a hole, since the targets order a statement's operands
+differently (Go evaluates `bump()` before the index in `slots[at] = bump()`,
+JavaScript after). A payload built in place is held field by field, or whole
+where it spreads or the handler writes it. A library wrapper is still spliced
+in strict mode whatever it reads, and passNoInlineComponents still splices a
+program's component outside a reactive position; on the Go targets and html a
+write renders again before the handler goes on, so there a prop the handler
+reads after its own write is the redrawn value either way
 (`cmd/sngl/testdata/event_args_drawn_value_runs.txt`,
 `testdata/event_args_drawn_value.txtar`).
 

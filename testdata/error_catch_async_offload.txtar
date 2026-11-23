@@ -128,7 +128,9 @@ func (m *Model) __n3_click_handler() {
 				}
 				_ = e
 				__snglDo(func() {
-					m.caught = ("window: " + e.Message)
+					__held_error0 := e
+					__held_e := __held_error0
+					m.caught = ("window: " + __held_e.Message)
 					m.__n0.SetText(m.caught)
 				})
 			}()
@@ -299,7 +301,9 @@ func (m *Model) __n3_clicked_handler() {
 				}
 				_ = e
 				gtk4rt.Post(func() {
-					m.caught = ("window: " + e.Message)
+					__held_error0 := e
+					__held_e := __held_error0
+					m.caught = ("window: " + __held_e.Message)
 					gtk4rt.LabelSetLabel(m.__n0, m.caught)
 				})
 			}()
@@ -374,6 +378,6 @@ func (m *Model) BuildUI(app gtk4rt.Handle) gtk4rt.Handle {
 	return gtk4rt.ToplevelWindow(app, m.home)
 }
 -- run/go/fyne --
-pass sha256:927f347cae6e6da5857c30e0e4d921ce
+pass sha256:d01e308588759ed4d23be92a1ec8db22
 -- run/go/gtk4 --
-pass sha256:ff47bce352f938fc75c2fa23996df930
+pass sha256:d3146826bc3f87f0fef5f5f0c95142f6

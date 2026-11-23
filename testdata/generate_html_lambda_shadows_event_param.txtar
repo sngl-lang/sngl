@@ -60,9 +60,8 @@ body { font-family: system-ui, sans-serif; }
     let __input_value_wrote0 = e.currentTarget.value;
     state.value__inst0 = __input_value_wrote0;
     __n1.value = state.value__inst0;
-    let __e = __input_value_wrote0;
-    state.name__inst0 = __e;
-    state.n__inst0 = state.xs__inst0.filter((e2) => __e > 1).length;
+    state.name__inst0 = __input_value_wrote0;
+    state.n__inst0 = state.xs__inst0.filter((e2) => __input_value_wrote0 > 1).length;
     __n2.textContent = String(state.n__inst0);
   });
   __n1.addEventListener("change", function(e) {
@@ -78,4 +77,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:50869dd8a521951db1440d5e5aeb8ef1
+pass sha256:2fb93d3235eac2e661ef4f5d34d655c4

@@ -555,9 +555,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				for i, _ := range m.items {
 					_ = i
 					if m.__focusLoop0_cursor == __focusPos0 {
-						var __at int = m.items[i].N
+						var __held_at int = m.items[i].N
 						m.items[0] = Entry{N: (m.items[0].N + 1)}
-						m.got = __at
+						m.got = __held_at
 						return
 					}
 					__focusPos0++
@@ -1847,7 +1847,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:687999096f5402eecf8dce56ad3e61f9
+pass sha256:1abea96dea7adf8d379ada9fd0b1f91e
 -- run/go/fyne --
 pass sha256:f950e22ac382c39583361826e03d22e0
 -- run/go/gtk4 --

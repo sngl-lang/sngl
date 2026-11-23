@@ -509,8 +509,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				}()) {
 					_ = o
 					if m.__focusLoop0_cursor == __focusPos0 {
-						m.m__inst0 = o.Value
-						m.changed__inst0 = append(m.changed__inst0, o.Value)
+						__held_value := o.Value
+						m.m__inst0 = __held_value
+						__held_v := o.Value
+						m.changed__inst0 = append(m.changed__inst0, __held_v)
 						return
 					}
 					__focusPos0++
@@ -649,8 +651,10 @@ fun MainScreen() {
         }
         for (o in listOf(*listOf(Method.LEVELUP, Method.MACHINE, Method.EGG).map({ x: Method -> Pick__record__Method(label = x.toString(), value = x) }).toTypedArray())) {
             Button(onClick = {
-                m__inst0 = o.value
-                changed__inst0.add(o.value)
+                var __held_value = o.value
+                m__inst0 = __held_value
+                var __held_v = o.value
+                changed__inst0.add(__held_v)
             }, modifier = Modifier.testTag("ch").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = o.label, modifier = Modifier)
             }
@@ -689,23 +693,29 @@ body { font-family: system-ui, sans-serif; }
   var $1 = document.getElementById("$1");
   var $2 = document.getElementById("$2");
   $0.addEventListener("click", function() {
-    state.m__inst0 = "levelUp";
-    state.changed__inst0.push("levelUp");
+    let __held_value = "levelUp";
+    state.m__inst0 = __held_value;
+    let __held_v = "levelUp";
+    state.changed__inst0.push(__held_v);
   });
   $1.addEventListener("click", function() {
-    state.m__inst0 = "machine";
-    state.changed__inst0.push("machine");
+    let __held_value = "machine";
+    state.m__inst0 = __held_value;
+    let __held_v = "machine";
+    state.changed__inst0.push(__held_v);
   });
   $2.addEventListener("click", function() {
-    state.m__inst0 = "egg";
-    state.changed__inst0.push("egg");
+    let __held_value = "egg";
+    state.m__inst0 = __held_value;
+    let __held_v = "egg";
+    state.changed__inst0.push(__held_v);
   });
 })();
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:aa4718a18444f5e3ca3738ce46f1a72e
+pass sha256:a08892a346395a943e1d7a38e292101b
 -- run/kotlin/android --
-pass sha256:5778ddfec32a421421c91bf622688ccf
+pass sha256:79ef23ecee5344b67d31f8bd2744b38e
 -- run/none/html --
-pass sha256:4faf00c8682f6be61b8e448965644844
+pass sha256:c0501d5c25581e3e5c28a6ed9b1b2bb5

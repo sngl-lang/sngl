@@ -282,13 +282,14 @@ func (m *Model) __effect0_mount() {
 				m.__n4.SetText(__lt12)
 			default:
 				got := r.Failed
-				m.failure__inst0 = func(_p1 *Failure) *Failure {
+				__held_failure := func(_p1 *Failure) *Failure {
 					if _p1 == nil {
 						return nil
 					}
 					_v2 := *_p1
 					return &_v2
 				}(snglSome(got))
+				m.failure__inst0 = __held_failure
 				var __lt13 string
 				if m.failure__inst0 != nil {
 					__lt13 = (*(m.failure__inst0)).Message
@@ -710,7 +711,8 @@ func (c *CardInstance) __effect1_mount() {
 			switch {
 			case (r.tag == 0):
 				var got int = r.Ok
-				c.length = snglSome(got)
+				__held_value := snglSome(got)
+				c.length = __held_value
 				var __lt14 string
 				if c.length != nil {
 					__lt14 = ((c.__prop_name + " ") + fmt.Sprint((*(c.length))))
@@ -721,13 +723,14 @@ func (c *CardInstance) __effect1_mount() {
 				c.failure__inst1 = nil
 			default:
 				got := r.Failed
-				c.failure__inst1 = func(_p1 *Failure) *Failure {
+				__held_failure := func(_p1 *Failure) *Failure {
 					if _p1 == nil {
 						return nil
 					}
 					_v2 := *_p1
 					return &_v2
 				}(snglSome(got))
+				c.failure__inst1 = __held_failure
 			}
 		})
 	}()
@@ -1039,13 +1042,14 @@ func (m *Model) __effect0_mount() {
 				gtk4rt.LabelSetLabel(m.__n4, __lt19)
 			default:
 				got := r.Failed
-				m.failure__inst0 = func(_p1 *Failure) *Failure {
+				__held_failure := func(_p1 *Failure) *Failure {
 					if _p1 == nil {
 						return nil
 					}
 					_v2 := *_p1
 					return &_v2
 				}(snglSome(got))
+				m.failure__inst0 = __held_failure
 				var __lt20 string
 				if m.failure__inst0 != nil {
 					__lt20 = (*(m.failure__inst0)).Message
@@ -1312,7 +1316,8 @@ func (c *CardInstance) __effect1_mount() {
 			switch {
 			case (r.tag == 0):
 				var got int = r.Ok
-				c.length__r0 = snglSome(got)
+				__held_value := snglSome(got)
+				c.length__r0 = __held_value
 				var __lt21 string
 				if c.length__r0 != nil {
 					__lt21 = ((c.__prop_name + " ") + fmt.Sprint((*(c.length__r0))))
@@ -1323,13 +1328,14 @@ func (c *CardInstance) __effect1_mount() {
 				c.failure__inst1 = nil
 			default:
 				got := r.Failed
-				c.failure__inst1 = func(_p1 *Failure) *Failure {
+				__held_failure := func(_p1 *Failure) *Failure {
 					if _p1 == nil {
 						return nil
 					}
 					_v2 := *_p1
 					return &_v2
 				}(snglSome(got))
+				c.failure__inst1 = __held_failure
 			}
 		})
 	}()
@@ -1597,6 +1603,6 @@ func (m *Model) BuildUI(app gtk4rt.Handle) gtk4rt.Handle {
 	return gtk4rt.ToplevelWindow(app, m.__n1)
 }
 -- run/go/fyne --
-pass sha256:0231182ec8b228999bb6275a9bd017f8
+pass sha256:4d0d4d4d1fce187c9a3e4adad4a73acc
 -- run/go/gtk4 --
-pass sha256:2f9ca57c21f8d106214b3924048757f8
+pass sha256:bba6cc089f3f616e19d700c4b49012d7

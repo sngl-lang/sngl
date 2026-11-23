@@ -63,22 +63,22 @@ ui.window {
     ui.text(value=count != null ? "{count}" : "")
 }
 -- testrun/run/fyne/go/app.sngl/1 --
-sha256:02dca1fb1aa5ecdcea7245f3f02ac43b
+sha256:09d6c58117801c32ebd245d138e6227c
 {
   "stdout": "count 0\n"
 }
 -- testrun/run/fyne/go/app.sngl/2 --
-sha256:02dca1fb1aa5ecdcea7245f3f02ac43b
+sha256:09d6c58117801c32ebd245d138e6227c
 {
   "stdout": "count 1\n"
 }
 -- testrun/run/gtk4/go/app.sngl/1 --
-sha256:4cfea0620923c68d1f3f26e16b63a1f0
+sha256:980f6d85470c37ee0436d8effd6c3275
 {
   "stdout": "count 0\n"
 }
 -- testrun/run/gtk4/go/app.sngl/2 --
-sha256:4cfea0620923c68d1f3f26e16b63a1f0
+sha256:980f6d85470c37ee0436d8effd6c3275
 {
   "stdout": "count 1\n"
 }

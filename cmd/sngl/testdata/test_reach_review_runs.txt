@@ -1088,7 +1088,7 @@ sha256:a8d314276ded587607916ddfa576362b
   ]
 }
 -- testrun/android/kotlin/deepfire.sngl/main/1 --
-sha256:3da957af9120dd5b112476897f84f725
+sha256:9fae3b75052204d1ef67a2834f2b0ead
 {
   "results": [
     {
@@ -1256,7 +1256,7 @@ sha256:4637287015777f56e898d93d7cc78de7
   ]
 }
 -- testrun/bubbletea/go/copies.sngl/main/1 --
-sha256:f79b19554b1f625f533de0af81cc09df
+sha256:c1a5bbdeaece52c8a8dc7d3c442b2cc9
 {
   "results": [
     {
@@ -1270,7 +1270,7 @@ sha256:f79b19554b1f625f533de0af81cc09df
   ]
 }
 -- testrun/bubbletea/go/deepfire.sngl/main/1 --
-sha256:efde8de0eddde349c1f9fd9b84cd3d6b
+sha256:b723993e497c56d975fba07890fe31c3
 {
   "results": [
     {
@@ -1452,7 +1452,7 @@ sha256:e297e0118f6102647417664b3923f9e1
   ]
 }
 -- testrun/fyne/go/deepfire.sngl/main/1 --
-sha256:0fca4169e7e0c15bfd4e2df4efed46c9
+sha256:a23e672491de9f90337a915fc10c2800
 {
   "results": [
     {
@@ -1644,7 +1644,7 @@ sha256:058c38c0dfc622cdd8d3d962bca4ed7e
   ]
 }
 -- testrun/gtk4/go/deepfire.sngl/main/1 --
-sha256:8378e43eb384bac7ef33225a25b0f24c
+sha256:1e9aa132afeedb2e83954ef3c7e8ac95
 {
   "results": [
     {
@@ -1826,7 +1826,7 @@ sha256:77441ac30775759958fe199b09dbe967
   ]
 }
 -- testrun/html/none/deepfire.sngl/main/1 --
-sha256:760b2833992d011de31fd4dcf2b85901
+sha256:2db68e2d1320f269604b9c22d2c30656
 {
   "results": [
     {

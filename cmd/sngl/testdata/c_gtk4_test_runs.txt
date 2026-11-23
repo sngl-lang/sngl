@@ -1146,7 +1146,7 @@ sha256:4269120a3b0855206512d3bc4c14d9c4
   ]
 }
 -- testrun/gtk4/c/choose.sngl/strip/1 --
-sha256:11cbc1c4efd659f36a0cfe9d36ea8302
+sha256:7795b88aae85c4c526e5eda0fcc1e5a2
 {
   "results": [
     {
@@ -1218,7 +1218,7 @@ sha256:3279e543e285ec244a4fceae22fecaf7
   ]
 }
 -- testrun/gtk4/c/holders.sngl/strip/1 --
-sha256:3373e93942b67d9c26970d01ea7f9fa0
+sha256:11301c35079625b3eb5c0293132ef233
 {
   "results": [
     {
@@ -1238,7 +1238,7 @@ sha256:f5fc4b02982eab21ca9253c462b3ca11
   ]
 }
 -- testrun/gtk4/c/keys.sngl/app/1 --
-sha256:5601ab5bbda5f5cfb2fc812c7eb3b476
+sha256:c3b908f2cc8f68b1a0b4484033884fec
 {
   "results": [
     {

@@ -75,6 +75,38 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html twice.sngl
 stdout 'ok   1 tests, 0 failures'
 
+sngl test --platform=bubbletea --language=go twice.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=fyne --language=go twice.sngl
+stdout 'ok   1 tests, 0 failures'
+
+# order.sngl: a handler reading its parameter beside a call that moves the
+# argument's state, `record(bump(), at)` and `slots[at] = bump()`. Go
+# evaluates the call before the index, JavaScript after, so the parameter is
+# a temp declared where the event is raised, never the argument again.
+
+sngl test --platform=none order.sngl
+stdout 'ok   2 tests, 0 failures'
+
+sngl test --platform=html order.sngl
+stdout 'ok   2 tests, 0 failures'
+
+sngl test --platform=bubbletea --language=go order.sngl
+stdout 'ok   2 tests, 0 failures'
+
+# assign.sngl: a handler assigning its parameter writes its own temp, not the
+# state the argument was read from.
+
+sngl test --platform=none assign.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=html assign.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=bubbletea --language=go assign.sngl
+stdout 'ok   1 tests, 0 failures'
+
 -- app.sngl --
 import test "sngl:test"
 import android "sngl:platform/android"
@@ -400,6 +432,103 @@ func testTwice(t test.Test, c main) {
 ui.window {
     main
 }
+-- order.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+output {
+    go {
+        bubbletea
+    }
+    kotlin {
+        android
+    }
+    none {
+        html
+    }
+}
+
+struct entry {
+    n int
+}
+
+var items = [entry{n=0}]
+var slots = [0, 0, 0]
+var got = 0
+
+func bump() int {
+    items[0] = entry{n=items[0].n + 1}
+    return 5
+}
+
+func record(a int, b int) {
+    got = b
+}
+
+component row(@pick(at int)) ui.node {
+    ui.button #hit(text="x", @click { pick(items[0].n) })
+}
+
+component main ui.node {
+    ui.vbox {
+        row #a(@pick(at) { record(bump(), at) })
+        row #b(@pick(at) { slots[at] = bump() })
+    }
+}
+
+func testSiblingCall(t test.Test, c main) {
+    c.a.hit.click()
+    t.assert(got == 0)
+}
+
+func testIndexBeforeCall(t test.Test, c main) {
+    c.b.hit.click()
+    t.assert(slots[0] == 5)
+}
+
+ui.window {
+    main
+}
+-- assign.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+output {
+    go {
+        bubbletea
+        fyne
+        gtk4
+    }
+    none {
+        html
+    }
+}
+
+struct entry {
+    n int
+}
+
+var items = [entry{n=0}]
+var got = 0
+
+component row(@pick(at int)) ui.node {
+    ui.button #hit(text="x", @click { pick(items[0].n) })
+}
+
+component main ui.node {
+    row #a(@pick(at) {
+        at = 5
+    })
+}
+
+func testAssignParam(t test.Test, c main) {
+    c.a.hit.click()
+    t.assert(items[0].n == 0)
+}
+
+ui.window {
+    main
+}
 -- testrun/android/kotlin/app.sngl/main/1 --
 sha256:662ed571da2d40e0b43f648ecad0c3f7
 {
@@ -435,7 +564,7 @@ sha256:dc6231cb79dcb25eff2f57635660d346
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:5add493e1b88073954f6a5348671d20b
+sha256:ea9b2699e6c9f1549a8cf706041e6a30
 {
   "results": [
     {
@@ -444,12 +573,46 @@ sha256:5add493e1b88073954f6a5348671d20b
     }
   ]
 }
+-- testrun/bubbletea/go/assign.sngl/main/1 --
+sha256:9f2798febb2c62224d38ea6da0c053d3
+{
+  "results": [
+    {
+      "Desc": "AssignParam",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/bubbletea/go/nested.sngl/main/1 --
-sha256:1f67edbe47e1e525e74d36b63db5f5d7
+sha256:a208d293e2c1b6a3855d13005d019781
 {
   "results": [
     {
       "Desc": "Pick",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/order.sngl/main/1 --
+sha256:09ca0421244ce372ea7c5d0a4760cea4
+{
+  "results": [
+    {
+      "Desc": "IndexBeforeCall",
+      "Passed": true
+    },
+    {
+      "Desc": "SiblingCall",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/twice.sngl/main/1 --
+sha256:909973dc1e4b881d815fe3645f2ed834
+{
+  "results": [
+    {
+      "Desc": "Twice",
       "Passed": true
     }
   ]
@@ -460,6 +623,16 @@ sha256:f44bf88bbe38df27111189b616d6f36a
   "results": [
     {
       "Desc": "PickSeesTheValueRaised",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/twice.sngl/main/1 --
+sha256:5d94559582ec95a3abcefcb4cea854a3
+{
+  "results": [
+    {
+      "Desc": "Twice",
       "Passed": true
     }
   ]
@@ -498,6 +671,16 @@ sha256:a4b7343be9e500bd29ace8f0d9c07a8c
     }
   ]
 }
+-- testrun/html/none/assign.sngl/main/1 --
+sha256:02c1a645b281541018c40bf5a7970a14
+{
+  "results": [
+    {
+      "Desc": "AssignParam",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/html/none/nested.sngl/main/1 --
 sha256:8f36caefc78c1c7170b44638f4418916
 {
@@ -508,8 +691,22 @@ sha256:8f36caefc78c1c7170b44638f4418916
     }
   ]
 }
+-- testrun/html/none/order.sngl/main/1 --
+sha256:60840d4838ad341bd499c7a4cec637ec
+{
+  "results": [
+    {
+      "Desc": "IndexBeforeCall",
+      "Passed": true
+    },
+    {
+      "Desc": "SiblingCall",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/html/none/twice.sngl/main/1 --
-sha256:4228b54129f1d5849948c12e7117f6f6
+sha256:a282ed5e9d3c60c9981c39d01ba36daf
 {
   "results": [
     {

@@ -659,9 +659,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case msg.Code == tea.KeySpace && m.__focusID == 1:
 			__toggle_checked_wrote0 := !m.checked__inst0
 			m.checked__inst0 = __toggle_checked_wrote0
-			__checked := __toggle_checked_wrote0
-			m.lit = __checked
-			m.seen = ("sw " + fmt.Sprint(__checked))
+			m.lit = __toggle_checked_wrote0
+			m.seen = ("sw " + fmt.Sprint(__toggle_checked_wrote0))
 		case msg.Code == tea.KeyEnter && m.__focusID == 4:
 			m.clicks += 1
 		}
@@ -1007,9 +1006,8 @@ func (m *Model) sw_toggle_handler(on bool) {
 	if on != m.checked__inst0 {
 		m.checked__inst0 = on
 		m.sw.SetChecked(m.checked__inst0)
-		__checked := on
-		m.lit = __checked
-		m.seen = ("sw " + fmt.Sprint(__checked))
+		m.lit = on
+		m.seen = ("sw " + fmt.Sprint(on))
 		m.__n0.SetText(m.seen)
 	}
 }
@@ -1030,10 +1028,12 @@ func (m *Model) field_change_handler(v string) {
 
 func (m *Model) day_pick_handler(d *time.Time) {
 	if !snglOptEqual(d, m.picked) {
-		m.picked = d
+		__held_value := d
+		m.picked = __held_value
 		m.day.SetDate(m.picked)
+		__held_value1 := d
 		var __lt10 string
-		if d == nil {
+		if __held_value1 == nil {
 			__lt10 = "no day"
 		} else {
 			__lt10 = "day"
@@ -1514,9 +1514,8 @@ func (m *Model) sw_notifyActive_handler() {
 		__toggle_checked_wrote0 := gtk4rt.SwitchGetActive(m.sw)
 		m.checked__inst0 = __toggle_checked_wrote0
 		gtk4rt.SetBool(m.sw, "active", m.checked__inst0)
-		__checked := __toggle_checked_wrote0
-		m.lit = __checked
-		m.seen = ("sw " + fmt.Sprint(__checked))
+		m.lit = __toggle_checked_wrote0
+		m.seen = ("sw " + fmt.Sprint(__toggle_checked_wrote0))
 		gtk4rt.LabelSetLabel(m.__n0, m.seen)
 	}
 }
@@ -1538,9 +1537,11 @@ func (m *Model) field_activate_handler() {
 
 func (m *Model) day_daySelected_handler() {
 	__datepicker_value_wrote0 := gtk4rt.CalendarGetDate(m.day)
-	m.picked = __datepicker_value_wrote0
+	__held_value := __datepicker_value_wrote0
+	m.picked = __held_value
+	__held_value1 := __datepicker_value_wrote0
 	var __lt18 string
-	if __datepicker_value_wrote0 == nil {
+	if __held_value1 == nil {
 		__lt18 = "no day"
 	} else {
 		__lt18 = "day"
@@ -1773,9 +1774,8 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
         Row(modifier = Modifier.testTag("sw"), verticalAlignment = Alignment.CenterVertically) {
             Switch(checked = state.checked__inst0, onCheckedChange = { on ->
                 state.checked__inst0 = on
-                var __checked = on
-                state.lit = __checked
-                state.seen = ("sw " + __checked.toString())
+                state.lit = on
+                state.seen = ("sw " + on.toString())
             })
             Text(text = "b", modifier = Modifier)
         }
@@ -1788,8 +1788,10 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
         }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done), keyboardActions = snglSubmitActions(ImeAction.Done, {  ->
 }))
         SnglDateField(value = state.picked, label = "", enabled = true, modifier = Modifier.testTag("day"), onValueChange = { v ->
-            state.picked = v
-            state.seen = (if ((v == null)) "no day" else "day")
+            var __held_value = v
+            state.picked = __held_value
+            var __held_value1 = v
+            state.seen = (if ((__held_value1 == null)) "no day" else "day")
         })
         Button(onClick = {
             state.clicks += 1
@@ -2245,9 +2247,8 @@ window.__sngl_boot = () => {
     let __toggle_checked_wrote0 = e.currentTarget.checked;
     state.checked__inst0 = __toggle_checked_wrote0;
     __n1.checked = state.checked__inst0;
-    let __checked = __toggle_checked_wrote0;
-    state.lit = __checked;
-    state.seen = "sw " + String(__checked);
+    state.lit = __toggle_checked_wrote0;
+    state.seen = "sw " + String(__toggle_checked_wrote0);
     __n2.textContent = state.seen;
   });
   $2.addEventListener("input", function(e) {
@@ -2263,9 +2264,11 @@ window.__sngl_boot = () => {
   });
   $3.addEventListener("change", function(e) {
     let __datepicker_value_wrote0 = e.currentTarget.value === "" ? null : e.currentTarget.value;
-    state.picked = __datepicker_value_wrote0;
+    let __held_value = __datepicker_value_wrote0;
+    state.picked = __held_value;
     $3.value = state.picked !== null ? String(state.picked) : "";
-    state.seen = __datepicker_value_wrote0 === null ? "no day" : "day";
+    let __held_value1 = __datepicker_value_wrote0;
+    state.seen = __held_value1 === null ? "no day" : "day";
     __n2.textContent = state.seen;
   });
   $4.addEventListener("click", function() {
@@ -2284,12 +2287,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:3a3a17b77aad40ec75de61f2071405c4
+pass sha256:04ed4d18836b303ac3699e75b83f94c5
 -- run/go/fyne --
-pass sha256:8fb3da65d6d10d812d94796cd189b5d4
+pass sha256:b35d27a40a3726c9ff01c7fe357ea4ad
 -- run/go/gtk4 --
-pass sha256:f0f3bf838a6177ea0a486784a20dcb57
+pass sha256:0ad8fd71831f4e1efad1d18e9664319f
 -- run/kotlin/android --
-pass sha256:6fc26549519e43e8b01e1e198ca00c9b
+pass sha256:48ae1c61fce6a390b32a4783d4559480
 -- run/none/html --
-pass sha256:431e16fc450d21f2f4799d9e32f171fe
+pass sha256:2d800bfabe8832500357253cbf7b8639

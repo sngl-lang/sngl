@@ -70,6 +70,8 @@ func lowerInlineComponents(pkg *ir.Package, feats Features, opts Options) error 
 			contextProps(c)
 		}
 	}
+	// A splice here can leave a temp an earlier one held unread.
+	pruneHeld(pkg)
 	if err := uniqueNodeIDs(pkg); err != nil {
 		return err
 	}
@@ -1552,7 +1554,7 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 	// answer there too. Left as it was, the clone emitted an event nothing
 	// declared a handler for.
 	for i := funcStart; i < len(*hoist.funcs); i++ {
-		(*hoist.funcs)[i].Block = substituteEvents((*hoist.funcs)[i].Block, n.Handlers)
+		(*hoist.funcs)[i].Block = substituteEventsInFunc((*hoist.funcs)[i], n.Handlers)
 	}
 	body = substituteSlots(body, n)
 	body = calleeReadsInContent(body, calleeProps(comp, bindings), renames, symRenames)

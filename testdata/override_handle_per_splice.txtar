@@ -355,12 +355,16 @@ func (m *Model) second_activate_handler() {
 }
 
 func (m *Model) cal_daySelected_handler() {
-	m.d = gtk4rt.CalendarGetDate(m.cal)
+	__datepicker_value_wrote0 := gtk4rt.CalendarGetDate(m.cal)
+	__held_value := __datepicker_value_wrote0
+	m.d = __held_value
 	m.__effects0_settle()
 }
 
 func (m *Model) cal__1_daySelected_handler() {
-	m.value__inst0 = gtk4rt.CalendarGetDate(m.cal__1)
+	__datepicker_value_wrote0 := gtk4rt.CalendarGetDate(m.cal__1)
+	__held_value := __datepicker_value_wrote0
+	m.value__inst0 = __held_value
 	m.__effects0_settle()
 }
 
@@ -471,4 +475,4 @@ func (m *Model) cal__1Change(v *time.Time) {
 	gtk4rt.Emit(m.cal__1, "day-selected")
 }
 -- run/go/gtk4 --
-pass sha256:e38f80e8545f9fda656b6bc898e445d8
+pass sha256:155f5f58810222e9d99cc80e8c347f2f

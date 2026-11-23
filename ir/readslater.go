@@ -76,6 +76,12 @@ func ReadsLater(stmts []Stmt) map[string]bool {
 // written). A parameter or a local of the function raising the event may name
 // state the same way. A name whose symbol is unknown is not asked either.
 func ReadsAlike(e Expr) bool {
+	return ReadsAlikeBut(e, nil)
+}
+
+// ReadsAlikeBut is ReadsAlike counting each symbol in values as a value too:
+// one its caller has shown nothing can write while the expression waits.
+func ReadsAlikeBut(e Expr, values map[Symbol]bool) bool {
 	if e == nil {
 		return true
 	}
@@ -85,6 +91,9 @@ func ReadsAlike(e Expr) bool {
 		case *Lambda:
 			return SkipDir
 		case *Ident:
+			if x.Sym != nil && values[x.Sym] {
+				return nil
+			}
 			switch v := x.Sym.(type) {
 			case *Var:
 				alike = v.IsConst

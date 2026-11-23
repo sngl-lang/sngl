@@ -134,7 +134,9 @@ func (m *Model) __n2_click_handler() {
 				panic(__r)
 			}
 			_ = e
-			m.problem = e.Message
+			__held_error0 := e
+			__held_e := __held_error0
+			m.problem = __held_e.Message
 			m.__n0.SetText(("problem=" + m.problem))
 		}()
 		m.age = RequireAge("")
@@ -174,7 +176,9 @@ func (m *Model) __n4_click_handler() {
 				panic(__r)
 			}
 			_ = e
-			m.problem = e.Message
+			__held_error0 := e
+			__held_e := __held_error0
+			m.problem = __held_e.Message
 			m.__n0.SetText(("problem=" + m.problem))
 		}()
 		m.age = RequireAge("")
@@ -349,7 +353,9 @@ func (m *Model) __n2_clicked_handler() {
 				panic(__r)
 			}
 			_ = e
-			m.problem = e.Message
+			__held_error0 := e
+			__held_e := __held_error0
+			m.problem = __held_e.Message
 			gtk4rt.LabelSetLabel(m.__n0, ("problem=" + m.problem))
 		}()
 		m.age = RequireAge("")
@@ -389,7 +395,9 @@ func (m *Model) __n4_clicked_handler() {
 				panic(__r)
 			}
 			_ = e
-			m.problem = e.Message
+			__held_error0 := e
+			__held_e := __held_error0
+			m.problem = __held_e.Message
 			gtk4rt.LabelSetLabel(m.__n0, ("problem=" + m.problem))
 		}()
 		m.age = RequireAge("")
@@ -466,6 +474,6 @@ func (m *Model) BuildUI(app gtk4rt.Handle) gtk4rt.Handle {
 	return gtk4rt.ToplevelWindow(app, m.home)
 }
 -- run/go/fyne --
-pass sha256:476d641187788a842ec3aaa085a99776
+pass sha256:95b42dde455d7910af2538744112b7df
 -- run/go/gtk4 --
-pass sha256:766a3f90ef5909ce67b19cdace0eba15
+pass sha256:1487ae2caef5368a7768e65438c47db3

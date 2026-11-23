@@ -2349,7 +2349,8 @@ window.__sngl_boot = () => {
             if (__inst1_live.length > __inst1_i) {
               __n2 = __inst1_live[__inst1_i];
               __n2.__set___on0(() => {
-                state.asked = state.typed;
+                let __held_search0 = state.typed;
+                state.asked = __held_search0;
               });
               __n2.__set___on1(() => {
                 state.open = false;
@@ -2357,7 +2358,8 @@ window.__sngl_boot = () => {
                 __renderSlot0(__slotAnchor_0);
               });
               __n2.__set___on2((e) => {
-                state.typed = e.currentTarget.value;
+                let __held_query = e.currentTarget.value;
+                state.typed = __held_query;
                 __n0.textContent = state.open ? "searching for " + state.typed : "browsing";
                 for (const [__inst1_live_ui, _] of __inst1_live.entries()) {
                   ;
@@ -2371,13 +2373,15 @@ window.__sngl_boot = () => {
                 __inst1_live[__inst1_i].__destroy();
               }
               let __n2__new = __cf___child0({ __p0: state.typed, __on0: () => {
-                state.asked = state.typed;
+                let __held_search0 = state.typed;
+                state.asked = __held_search0;
               }, __on1: () => {
                 state.open = false;
                 __n0.textContent = state.open ? "searching for " + state.typed : "browsing";
                 __renderSlot0(__slotAnchor_0);
               }, __on2: (e) => {
-                state.typed = e.currentTarget.value;
+                let __held_query = e.currentTarget.value;
+                state.typed = __held_query;
                 __n0.textContent = state.open ? "searching for " + state.typed : "browsing";
                 for (const [__inst1_live_ui, _] of __inst1_live.entries()) {
                   ;
@@ -2512,4 +2516,4 @@ pass sha256:ea10393d005b3e741c6f0153fe9b0af8
 -- run/kotlin/android --
 pass sha256:2c7b739402c2ce57b7545ecdac7b812e
 -- run/none/html --
-pass sha256:c2274e77ccf9ed34ff27161f0772650a
+pass sha256:6f8aaddeb87a52836f8b27e08932f1e6

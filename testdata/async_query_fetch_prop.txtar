@@ -441,13 +441,14 @@ func (c *__query_state1Instance) __effect0_mount() {
 				c.__prop_load(got)
 			default:
 				got := r.Failed
-				c.failure = func(_p1 *Failure) *Failure {
+				__held_failure := func(_p1 *Failure) *Failure {
 					if _p1 == nil {
 						return nil
 					}
 					_v2 := *_p1
 					return &_v2
 				}(snglSome(got))
+				c.failure = __held_failure
 			}
 		})
 	}()
@@ -877,13 +878,14 @@ func (c *__query_state1Instance) __effect0_mount() {
 				c.__prop_load(got)
 			default:
 				got := r.Failed
-				c.failure = func(_p1 *Failure) *Failure {
+				__held_failure := func(_p1 *Failure) *Failure {
 					if _p1 == nil {
 						return nil
 					}
 					_v2 := *_p1
 					return &_v2
 				}(snglSome(got))
+				c.failure = __held_failure
 			}
 		})
 	}()
@@ -1083,6 +1085,6 @@ func (m *Model) BuildUI(app gtk4rt.Handle) gtk4rt.Handle {
 	return gtk4rt.ToplevelWindow(app, m.__n0)
 }
 -- run/go/fyne --
-pass sha256:e9dd4d7705bbdb4a65f298cc2154526e
+pass sha256:26da8450784ab73767bf798bbb583f9f
 -- run/go/gtk4 --
-pass sha256:4f30d665c0fbc3e838d0e3570c278598
+pass sha256:3774a34cc6c3d113208bb91207ab3b34

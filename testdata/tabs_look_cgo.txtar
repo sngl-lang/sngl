@@ -381,7 +381,8 @@ func (m *Model) __renderSlot0(parent *C.GtkBox) {
 					gtk4rt.TabPageOnShown(gtk4rt.Handle(unsafe.Pointer(m.tabs__change)), func() {
 						m.idx = k
 						gtk4rt.TabsSetSelected(gtk4rt.Handle(unsafe.Pointer(m.tabs)), m.idx)
-						m.changed = k
+						var __held_i int = k
+						m.changed = __held_i
 					})
 					if t.Elem.__id == 0 {
 						__n0 := (*C.GtkLabel)(unsafe.Pointer(C.gtk_label_new(nil)))
@@ -550,4 +551,4 @@ func snglCallback_void_p_void_p__void(a0 unsafe.Pointer, a1 unsafe.Pointer, ctx 
 // snglCallback_void_p_void_p__voidPtr is snglCallback_void_p_void_p__void as the function pointer C calls.
 func snglCallback_void_p_void_p__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_void_p_void_p__void) }
 -- run/go/gtk4 --
-pass sha256:bff2cdbbf1cbf9435312d21c19c8b704
+pass sha256:3d7ce1efc884fd94da9ff65fa15fb142

@@ -1444,7 +1444,7 @@ sha256:76d51ccb8585ed837cdb3e3fd752b45d
   ]
 }
 -- testrun/android/kotlin/twoway.sngl/main/1 --
-sha256:60fed3577ab27add2da4a5870918a107
+sha256:7e52c948f8c4145c7e843ebe45145504
 {
   "results": [
     {
@@ -1810,7 +1810,7 @@ sha256:9b2ec69bb86d5fc934b98bf7f1a2bfaf
   ]
 }
 -- testrun/fyne/go/twoway.sngl/main/1 --
-sha256:f104829c446b92026fb4c04a67643f12
+sha256:374a234254cc6dafadb11af896fd21f0
 {
   "results": [
     {
@@ -2010,7 +2010,7 @@ sha256:25c1729b48da7708c58f979ef9a40e02
   ]
 }
 -- testrun/gtk4/go/twoway.sngl/main/1 --
-sha256:abcdbee681efffa2cbfc267821c583fe
+sha256:e08c222426a2eeee267d7dc70b253f08
 {
   "results": [
     {
@@ -2210,7 +2210,7 @@ sha256:0e6cc3fbec1e3cd676c9bfb549a2cbf2
   ]
 }
 -- testrun/html/none/twoway.sngl/main/1 --
-sha256:0cad950962dd2c5e3499f423777aff8f
+sha256:0bc9b1dd7ddac236a14c912771974493
 {
   "results": [
     {

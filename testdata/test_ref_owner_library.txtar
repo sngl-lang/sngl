@@ -239,7 +239,9 @@ func (m *Model) __renderSlot0(parent gtk4rt.Handle) {
 }
 
 func (m *Model) cal__own0_daySelected_handler() {
-	m.value__inst0 = gtk4rt.CalendarGetDate(m.cal__own0)
+	__datepicker_value_wrote0 := gtk4rt.CalendarGetDate(m.cal__own0)
+	__held_value := __datepicker_value_wrote0
+	m.value__inst0 = __held_value
 	m.__effects0_settle()
 }
 
@@ -311,4 +313,4 @@ func (m *Model) calPresent() bool {
 	return m.cal != nil
 }
 -- run/go/gtk4 --
-pass sha256:be4d8d5e0faa6c88a94f6abb7d483572
+pass sha256:a097998c035dff1b83357875498558b6

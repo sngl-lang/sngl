@@ -168,10 +168,12 @@ fun MainScreen() {
                 return 0.2f
             }, modifier = Modifier.safeDrawingPadding())
             SnglDateField(value = value__inst3, label = "Birthday", enabled = true, modifier = Modifier.safeDrawingPadding(), onValueChange = { v ->
-                value__inst3 = v
+                var __held_value = v
+                value__inst3 = __held_value
             })
             SnglDateField(value = value__inst4, label = "", enabled = true, modifier = Modifier.safeDrawingPadding(), onValueChange = { v ->
-                value__inst4 = v
+                var __held_value = v
+                value__inst4 = __held_value
             })
         }
     }
@@ -339,4 +341,4 @@ fun snglSubmitActions(imeAction: ImeAction, onSubmit: () -> Unit): KeyboardActio
         defaultKeyboardAction(imeAction)
     })
 -- run/kotlin/android --
-pass sha256:1a7dcedf819cfda0d036b7d0efe61690
+pass sha256:fe6ac66d0a6d39242bde1ef00c956a5b
