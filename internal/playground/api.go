@@ -193,7 +193,7 @@ func (r *playgroundResolver) ResolveSchemeFS(scheme, _, _ string) ([]*ast.Docume
 }
 
 // newCheckerConfig checks for the one target the playground builds, as the
-// CLI's --platform and --lang do: the targets an archive's `output` block
+// CLI's --platform and --language do: the targets an archive's `output` block
 // names may be ones this build does not link.
 func newCheckerConfig(fsys fs.FS, platform, lang string) *checker.Config {
 	return &checker.Config{

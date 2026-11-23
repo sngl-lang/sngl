@@ -8,19 +8,19 @@
 # Refused up front rather than lowered, because what a user would otherwise
 # see is a Go or JS compile error about a generated identifier.
 
-! sngl generate --platform=html --lang=none --out=ht reads_loop_var.sngl
+! sngl generate --platform=html --language=none --out=ht reads_loop_var.sngl
 stderr 'reads the loop variable "it"'
 stderr 'reads_loop_var.sngl:10:'
 
 # The same bracket, written the way it is meant to be, lowers on every target
 # that lowers effects for itself.
-sngl generate --platform=html --lang=none --out=ok_ht through_on.sngl
-sngl generate --platform=bubbletea --lang=go --out=ok_bt through_on.sngl
-sngl generate --platform=fyne --lang=go --out=ok_fy through_on.sngl
+sngl generate --platform=html --language=none --out=ok_ht through_on.sngl
+sngl generate --platform=bubbletea --language=go --out=ok_bt through_on.sngl
+sngl generate --platform=fyne --language=go --out=ok_fy through_on.sngl
 
 # android maps an effect to DisposableEffect, so the pass does not run and the
 # question does not arise -- the loop variable is in scope there.
-sngl generate --platform=android --lang=kotlin --out=ok_an reads_loop_var.sngl
+sngl generate --platform=android --language=kotlin --out=ok_an reads_loop_var.sngl
 
 -- reads_loop_var.sngl --
 import . "sngl:ui"

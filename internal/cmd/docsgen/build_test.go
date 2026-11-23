@@ -6,7 +6,18 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"duckfam.us/sngl/internal/testinputs"
 )
+
+// recordWebsiteInputs tells go test what building website.sngl reads, all of
+// it through `go tool sngl`: the compiler, the two Go packages the site
+// evaluates, and the files it imports.
+func recordWebsiteInputs(t *testing.T, repoRoot string) {
+	t.Helper()
+	testinputs.Packages(t, repoRoot, "./cmd/sngl", "./docs", "./docs/lookup")
+	testinputs.Tree(t, "website.sngl", "public", "internal/playground/assets", "lib/snapshots", "internal/docui", "docs")
+}
 
 // TestWebsiteProducesContent is a sanity check that compiling website.sngl
 // emits real page content — not just the nav sidebar. The site's body is
@@ -26,6 +37,7 @@ func TestWebsiteProducesContent(t *testing.T) {
 	out := t.TempDir()
 	cmd := exec.Command("go", generateArgs("website.sngl", out)...)
 	cmd.Dir = repoRoot
+	recordWebsiteInputs(t, repoRoot)
 	if combined, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("building website.sngl failed: %v\n%s", err, combined)
 	}
@@ -52,7 +64,7 @@ func TestWebsiteProducesContent(t *testing.T) {
 		t.Error("components/index.html has no data-driven content (component cards) — page body is empty")
 	}
 	// The site's stylesheet (declared via output { none { html(stylesheet=...) } })
-	// must be linked. It was lost when CLI --platform/--lang flags discarded the
+	// must be linked. It was lost when CLI --platform/--language flags discarded the
 	// declared output options.
 	if !strings.Contains(html, `rel="stylesheet"`) {
 		t.Error("components/index.html has no <link rel=\"stylesheet\"> — site CSS dropped")
@@ -80,8 +92,9 @@ func TestWebsiteTypeChecks(t *testing.T) {
 	// The platform must be named: a `platform html { ... }` body is checked
 	// against the html package only when html is a target of the build.
 	cmd := exec.Command("go", "tool", "sngl", "dump", "--stage", "checked",
-		"--platform", "html", "--lang", "none", "website.sngl")
+		"--platform", "html", "--language", "none", "website.sngl")
 	cmd.Dir = repoRoot
+	recordWebsiteInputs(t, repoRoot)
 	if combined, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("website.sngl does not type-check against the html platform: %v\n%s", err, combined)
 	}

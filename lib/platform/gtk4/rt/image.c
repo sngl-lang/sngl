@@ -1,5 +1,4 @@
-/* A `ui.image` on GTK for a program written in C, as gtk4rt's image.go is
- * for Go. An image is a box holding the source it shows, fitted as the image
+/* A `ui.image` on GTK, for a program in either language. An image is a box holding the source it shows, fitted as the image
  * says, or the placeholder where it holds none. A source is a GtkPicture
  * showing the texture its picture or its drawing make, and reporting to the
  * image holding it whether the picture arrived. Appended to a window, a
@@ -18,9 +17,11 @@ typedef struct {
     SnglFn on_load;
     void *load_ctx;
     GDestroyNotify load_release;
-    SnglStrFn on_error;
-    void *error_ctx;
-    GDestroyNotify error_release;
+    SnglFn on_failed;
+    void *failed_ctx;
+    GDestroyNotify failed_release;
+    /* failure is why the last picture the image was told of failed. */
+    char *failure;
 } SnglImage;
 
 typedef struct {
@@ -35,6 +36,12 @@ typedef struct {
     bool told;
     /* icon is the toplevel whose icon the source is, or NULL. */
     GtkWidget *icon;
+    /* What a drawing paints its picture with, width by height: the
+     * program's shapes, as the handler of its paint. */
+    int dw, dh;
+    SnglDrawFn draw;
+    void *draw_ctx;
+    GDestroyNotify draw_release;
 } SnglSource;
 
 /* A picture is what a URL names, decoded once: the program's `ui.file` and
@@ -57,6 +64,7 @@ struct SnglPicture {
      * it, which frees it on arriving after the last holder let go. */
     int refs;
     bool released, pending;
+    sngl_http_request *req;
 };
 
 static SnglImage *sngl_image_of(GtkWidget *w) {
@@ -71,7 +79,8 @@ static void sngl_image_free(gpointer data) {
     SnglImage *img = data;
     if (img->click_release) img->click_release(img->click_ctx);
     if (img->load_release) img->load_release(img->load_ctx);
-    if (img->error_release) img->error_release(img->error_ctx);
+    if (img->failed_release) img->failed_release(img->failed_ctx);
+    g_free(img->failure);
     g_free(img);
 }
 
@@ -137,16 +146,21 @@ void sngl_image_on_load(GtkWidget *box, SnglFn fn, void *ctx, GDestroyNotify rel
     img->load_release = release;
 }
 
-void sngl_image_on_error(GtkWidget *box, SnglStrFn fn, void *ctx, GDestroyNotify release) {
+void sngl_image_on_failed(GtkWidget *box, SnglFn fn, void *ctx, GDestroyNotify release) {
     SnglImage *img = sngl_image_of(box);
     if (!img) {
         if (release) release(ctx);
         return;
     }
-    if (img->error_release) img->error_release(img->error_ctx);
-    img->on_error = fn;
-    img->error_ctx = ctx;
-    img->error_release = release;
+    if (img->failed_release) img->failed_release(img->failed_ctx);
+    img->on_failed = fn;
+    img->failed_ctx = ctx;
+    img->failed_release = release;
+}
+
+const char *sngl_image_failure(GtkWidget *box) {
+    SnglImage *img = sngl_image_of(box);
+    return img && img->failure ? img->failure : "";
 }
 
 void sngl_image_click(GtkWidget *box) {
@@ -161,8 +175,10 @@ static void sngl_source_report(SnglSource *s) {
     SnglImage *img = sngl_image_of(parent);
     if (!img || !s->ready || s->told) return;
     s->told = true;
-    if (s->err && img->on_error) {
-        img->on_error(s->err, img->error_ctx);
+    if (s->err) {
+        g_free(img->failure);
+        img->failure = g_strdup(s->err);
+        if (img->on_failed) img->on_failed(img->failed_ctx);
     } else if (!s->err && img->on_load) {
         img->on_load(img->load_ctx);
     }
@@ -200,6 +216,7 @@ static void sngl_source_free(gpointer data) {
     SnglSource *s = data;
     sngl_source_watch(s, NULL);
     if (s->tex) g_object_unref(s->tex);
+    if (s->draw_release) s->draw_release(s->draw_ctx);
     g_free(s->err);
     g_free(s);
 }
@@ -231,6 +248,12 @@ GtkWidget *sngl_image_source_new(void) {
     return pic;
 }
 
+/* The URL a source says it shows, kept on it for what reads it: it shows the
+ * picture it is handed, not one it fetches itself. */
+void sngl_image_source_set_url(GtkWidget *w, const char *url) {
+    g_object_set_data_full(G_OBJECT(w), "sngl-url", g_strdup(url), g_free);
+}
+
 void sngl_image_source_set_picture(GtkWidget *w, SnglPicture *pic) {
     SnglSource *s = sngl_source_of(w);
     if (!s) return;
@@ -244,25 +267,58 @@ void sngl_image_source_set_picture(GtkWidget *w, SnglPicture *pic) {
     if (pic->arrived) sngl_source_take(s, pic);
 }
 
-/* GDK_MEMORY_DEFAULT is cairo's ARGB32, so the surface's pixels are the
- * texture's as they stand. */
-void sngl_image_paint(GtkWidget *w, int width, int height, SnglDrawFn draw, void *data) {
-    SnglSource *s = sngl_source_of(w);
-    if (!s || width <= 0 || height <= 0) return;
-    cairo_surface_t *surface = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, width, height);
+/* A drawing paints its picture again whenever it is asked, once it knows
+ * its size and what to paint: a texture of what the handler draws on a
+ * surface of that size. GDK_MEMORY_DEFAULT is cairo's ARGB32, so the
+ * surface's pixels are the texture's as they stand. */
+static void sngl_drawing_paint(SnglSource *s) {
+    if (!s->draw || s->dw <= 0 || s->dh <= 0) return;
+    cairo_surface_t *surface = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, s->dw, s->dh);
     cairo_t *cr = cairo_create(surface);
-    draw(cr, data);
+    s->draw(cr, s->draw_ctx);
     cairo_destroy(cr);
     cairo_surface_flush(surface);
     int stride = cairo_image_surface_get_stride(surface);
-    GBytes *px = g_bytes_new(cairo_image_surface_get_data(surface), (gsize)stride * height);
-    GdkTexture *tex = gdk_memory_texture_new(width, height, GDK_MEMORY_DEFAULT, px, stride);
+    GBytes *px = g_bytes_new(cairo_image_surface_get_data(surface), (gsize)stride * s->dh);
+    GdkTexture *tex = gdk_memory_texture_new(s->dw, s->dh, GDK_MEMORY_DEFAULT, px, stride);
     g_bytes_unref(px);
     cairo_surface_destroy(surface);
     sngl_source_watch(s, NULL);
     g_free(s->err);
     s->err = NULL;
     sngl_source_set_texture(s, tex);
+}
+
+void sngl_drawing_set_width(GtkWidget *w, double width) {
+    SnglSource *s = sngl_source_of(w);
+    if (!s) return;
+    s->dw = (int)ceil(width);
+    sngl_drawing_paint(s);
+}
+
+void sngl_drawing_set_height(GtkWidget *w, double height) {
+    SnglSource *s = sngl_source_of(w);
+    if (!s) return;
+    s->dh = (int)ceil(height);
+    sngl_drawing_paint(s);
+}
+
+void sngl_drawing_on_paint(GtkWidget *w, SnglDrawFn draw, void *ctx, GDestroyNotify release) {
+    SnglSource *s = sngl_source_of(w);
+    if (!s) {
+        if (release) release(ctx);
+        return;
+    }
+    if (s->draw_release) s->draw_release(s->draw_ctx);
+    s->draw = draw;
+    s->draw_ctx = ctx;
+    s->draw_release = release;
+    sngl_drawing_paint(s);
+}
+
+void sngl_drawing_redraw(GtkWidget *w) {
+    SnglSource *s = sngl_source_of(w);
+    if (s) sngl_drawing_paint(s);
 }
 
 /* GdkPixbuf rather than gdk_texture_new_from_bytes: its loaders read SVG as
@@ -304,31 +360,63 @@ static void sngl_picture_arrive(SnglPicture *pic, const guchar *data, gsize len,
         if (!pic->tex) pic->err = g_strdup_printf("%s: not an image GTK can read", pic->url);
     }
     pic->arrived = true;
-    for (guint i = 0; pic->watching && i < pic->watching->len; i++) {
-        sngl_source_take(g_ptr_array_index(pic->watching, i), pic);
+    if (!pic->watching) return;
+    /* Telling a source runs the program's @load or @error, which may give
+     * the picture back or show another in a source: the picture is held
+     * until each is told, and each is told from a copy of the list, if it
+     * is still watching. */
+    sngl_picture_ref(pic);
+    GPtrArray *told = g_ptr_array_copy(pic->watching, NULL, NULL);
+    for (guint i = 0; i < told->len; i++) {
+        SnglSource *s = g_ptr_array_index(told, i);
+        if (!pic->released && g_ptr_array_find(pic->watching, s, NULL)) {
+            sngl_source_take(s, pic);
+        }
     }
+    g_ptr_array_unref(told);
+    sngl_picture_unref(pic);
 }
 
-static void sngl_picture_fetched(GObject *o, GAsyncResult *res, gpointer data) {
+/* A picture fetched arrives through the runtime's request (sngl_http.h) on
+ * the main loop: one whose status is no success failed, by its status. */
+static void sngl_picture_fetched(sngl_http_answer *a, void *data) {
     SnglPicture *pic = data;
     pic->pending = false;
-    char *bytes = NULL;
-    gsize len = 0;
-    GError *err = NULL;
-    g_file_load_contents_finish(G_FILE(o), res, &bytes, &len, NULL, &err);
-    g_object_unref(o);
+    sngl_http_cancel(pic->req);
+    pic->req = NULL;
     if (pic->released) {
         sngl_picture_free(pic);
+    } else if (a->failure != SNGL_HTTP_ANSWERED) {
+        sngl_picture_arrive(pic, NULL, 0, a->message);
+    } else if (a->status < 200 || a->status >= 300) {
+        char *why = g_strdup_printf("HTTP %d", a->status);
+        sngl_picture_arrive(pic, NULL, 0, why);
+        g_free(why);
     } else {
-        sngl_picture_arrive(pic, (const guchar *)bytes, len, err ? err->message : NULL);
+        sngl_picture_arrive(pic, (const guchar *)a->body, a->body_len, NULL);
     }
-    g_clear_error(&err);
-    g_free(bytes);
 }
 
-/* A file the program carries is read at once, from those the build wrote
- * into it (sngl_assets) or else beside it; one fetched arrives from the main
- * loop, through GIO, which fetches http where the host's GVfs does. */
+/* The files the program carries: its entry's table, and each Go hands. */
+static const SnglAsset *sngl_carried;
+static SnglAsset *sngl_carried_files;
+static size_t sngl_ncarried_files;
+
+void sngl_gtk_carry(const SnglAsset *assets) {
+    sngl_carried = assets;
+}
+
+void sngl_gtk_carry_file(const char *name, const char *data, int len) {
+    size_t n = len > 0 ? (size_t)len : 0;
+    unsigned char *copy = g_malloc(n ? n : 1);
+    memcpy(copy, data, n);
+    sngl_carried_files = g_renew(SnglAsset, sngl_carried_files, sngl_ncarried_files + 1);
+    sngl_carried_files[sngl_ncarried_files++] = (SnglAsset){g_strdup(name), copy, n};
+}
+
+/* A file the program carries is read at once, from those it was handed
+ * (sngl_gtk_carry) or else beside it; one fetched arrives from the main
+ * loop, through the runtime's fetch. */
 SnglPicture *sngl_picture_load(const char *url) {
     SnglPicture *pic = g_new0(SnglPicture, 1);
     pic->url = g_strdup(url);
@@ -336,11 +424,22 @@ SnglPicture *sngl_picture_load(const char *url) {
     pic->refs = 1;
     if (g_str_has_prefix(url, "http://") || g_str_has_prefix(url, "https://")) {
         pic->pending = true;
-        g_file_load_contents_async(g_file_new_for_uri(url), NULL, sngl_picture_fetched, pic);
+        pic->req = sngl_http_start("GET", url, 0, NULL, NULL, NULL, 0, sngl_picture_fetched, pic);
+        if (pic->req == NULL) {
+            pic->pending = false;
+            sngl_picture_arrive(pic, NULL, 0, "out of memory");
+        }
         return pic;
     }
     const char *name = url[0] == '/' ? url + 1 : url;
-    for (const SnglAsset *a = sngl_assets; a->name; a++) {
+    for (const SnglAsset *a = sngl_carried; a && a->name; a++) {
+        if (strcmp(a->name, name) == 0) {
+            sngl_picture_arrive(pic, a->data, a->len, NULL);
+            return pic;
+        }
+    }
+    for (size_t i = 0; i < sngl_ncarried_files; i++) {
+        const SnglAsset *a = &sngl_carried_files[i];
         if (strcmp(a->name, name) == 0) {
             sngl_picture_arrive(pic, a->data, a->len, NULL);
             return pic;

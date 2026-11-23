@@ -10,7 +10,7 @@
 # from inlining, being rendered rather than composed away -- was emitted as a
 # save/restore pair with its body left behind.
 
-sngl generate --platform html --lang none -o out app.sngl
+sngl generate --platform html --language none -o out app.sngl
 
 # The backing rect, then the loop: `for var c = columns()` unrolls to two cells,
 # and each expands to the three bars its body declares. The second cell's third
@@ -24,11 +24,11 @@ grep 'ctx.fillRect\(46, 0, 6, 6\)' out/index.html
 # looked like it depended on nothing and was painted once, at startup — and the
 # handler's own write goes through an action it calls, which the scan did not
 # follow either.
-sngl dump --stage lowered --lang none --platform html app.sngl
+sngl dump --stage lowered --language none --platform html app.sngl
 stdout '__canvasRedraw'
 
 # The TUI arm folds away, canvas and all.
-sngl generate --platform bubbletea --lang go -o tui app.sngl
+sngl generate --platform bubbletea --language go -o tui app.sngl
 grep 'no pixels here' tui/model.go
 ! grep 'fillRect' tui/model.go
 

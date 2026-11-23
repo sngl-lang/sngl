@@ -25,43 +25,48 @@
 # line here composed with internal/lower's TestEachCapabilityGatesItsPasses,
 # and each half of that is checked where it is decided.
 
-sngl dump --stage lowered --lang go --platform bubbletea --list main.sngl
+sngl dump --stage lowered --language go --platform bubbletea --list main.sngl
 stdout '^caps: Toggle,Lambda,Ref,Unit,Enum,Computed,Reactivity,Declarative,ViewStatements,AsyncPost,AsyncSpawn,Match,MatchValue,ViewMatch,StringBuilders,StructComponents,StdlibContextParam,FocusOrder,Canvas$'
 stdout '^passes: \w+( → \w+)+$'
 stdout ' → Effect → '
 
-# fyne and gtk4 carry ComponentProps and InstanceBodies for the same reason
-# html does: a component the build cannot inline is built as a record with its
-# own state. Their capabilities are identical, so the gate cannot tell them
-# apart and neither can this list -- which is what the cmp says, rather than
-# two copies of one chain saying it by coincidence.
+# fyne carries ComponentProps and InstanceBodies for the same reason html
+# does: a component the build cannot inline is built as a record with its own
+# state.
 #
 # SlotChildInstances runs on all three: a slot body's node that reads state is
 # lifted into a record the slot keeps, so a write patches it where it stands
 # rather than re-rendering the slot. Converting the rows that read nothing is
 # html's alone, on InsertBefore, because retaining those buys the placement
 # match and nothing else -- inside the pass, so the list cannot show it.
-sngl dump --stage lowered --lang go --platform fyne --list main.sngl
+sngl dump --stage lowered --language go --platform fyne --list main.sngl
 stdout '^caps: Toggle,Lambda,Ref,Unit,Enum,Computed,ImplicitRecv,ViewStatements,InstanceState,AsyncPost,AsyncSpawn,Match,MatchValue,StringBuilders,StructComponents,StdlibContextParam,Canvas,ReactiveCanvas$'
 stdout ' → SlotChildInstances → '
-cp stdout fyne.txt
 
-sngl dump --stage lowered --lang go --platform gtk4 --list main.sngl
-cmp stdout fyne.txt
+# gtk4 and win32 are placed: the capabilities are identical, so the gate
+# cannot tell them apart and neither can this list -- which is what the cmp
+# says, rather than two copies of one chain saying it by coincidence.
+sngl dump --stage lowered --language go --platform win32 --list main.sngl
+stdout '^caps: Toggle,Lambda,Ref,Unit,Enum,Computed,ImplicitRecv,ViewStatements,InstanceState,InsertBefore,AsyncPost,AsyncSpawn,Match,MatchValue,StringBuilders,StdlibContextParam,Canvas,ReactiveCanvas,Placement$'
+stdout ' → Placement → '
+cp stdout win32.txt
+
+sngl dump --stage lowered --language go --platform gtk4 --list main.sngl
+cmp stdout win32.txt
 
 # html emits HTML and JS; the language emits only the server half of route
 # mode. So a restriction that exists because the language lacks a construct is
 # not html's -- Ternary and ListLambdas are *held* here for the same reason
-# they are held under --lang none, even though Go withholds both. GenericFuncs
+# they are held under --language none, even though Go withholds both. GenericFuncs
 # is the one the server half needs: its functions are Go, which emits no type
 # parameter, while a page script is JavaScript, which does -- which is why
 # GenericComponents is held: a component built at run time is the page's.
-sngl dump --stage lowered --lang go --platform html --list main.sngl
+sngl dump --stage lowered --language go --platform html --list main.sngl
 stdout '^caps: Toggle,Ternary,Lambda,Ref,Unit,Enum,AsyncCalls,Computed,ListLambdas,Declarative,InstanceState,InsertBefore,InlineSlots,Navigation,GenericComponents,Match,UnreadLocals,StructComponents,StdlibContextParam,Canvas,ReactiveCanvas,NavigationHrefs$'
 stdout ' → SlotChildInstances → '
 stdout ' → CallDefaults → TestAnswer → Monomorphize → '
 
-sngl dump --stage lowered --lang none --platform html --list main.sngl
+sngl dump --stage lowered --language none --platform html --list main.sngl
 stdout ' → SlotChildInstances → '
 stdout ' → CallDefaults → TestAnswer → Navigation → '
 
@@ -71,13 +76,13 @@ stdout ' → CallDefaults → TestAnswer → Navigation → '
 # sngl:ui/nav with a NavHost too, so it holds Navigation: the pass runs on every
 # target, and on one holding the capability lowers only the stacks in a surface
 # other than the document, which android renders none of.
-sngl dump --stage lowered --lang kotlin --platform android --list main.sngl
+sngl dump --stage lowered --language kotlin --platform android --list main.sngl
 stdout '^caps: Toggle,Ternary,Lambda,Ref,Unit,Enum,AsyncReactive,AsyncCalls,Computed,ListLambdas,Reactivity,Declarative,ImplicitRecv,ViewStatements,InstanceState,Effects,Navigation,Match,MatchValue,ViewMatch,OptionMatch,StringBuilders,UnreadLocals,ValueTriggers,StructComponents,StdlibContextParam,Canvas$'
 stdout ' → Effect → '
 stdout ' → Navigation → '
 
 # Unknown pass name surfaces a non-zero exit.
-! sngl dump --stage lowered --lang go --platform bubbletea --after NoBogus main.sngl
+! sngl dump --stage lowered --language go --platform bubbletea --after NoBogus main.sngl
 
 -- main.sngl --
 import . "sngl:ui"

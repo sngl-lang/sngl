@@ -3,7 +3,7 @@
 # server.go: a page whose href is a pattern is answered, which a static site
 # cannot do.
 
-serve run --platform html --lang go --opt listen=127.0.0.1:0 app.sngl
+serve run --platform html --language go --opt listen=127.0.0.1:0 app.sngl
 fetch $URL/
 stdout '<!DOCTYPE html>'
 stdout 'the home page'

@@ -16,7 +16,7 @@
 # This has to compile, not parse: a redeclaration is valid Go syntax, so
 # `format.Source` accepted it and `sngl generate` exited 0.
 
-sngl generate --lang go --platform html -o out app.sngl
+sngl generate --language go --platform html -o out app.sngl
 
 gobuild ./...
 

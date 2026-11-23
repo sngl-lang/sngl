@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io/fs"
 	"path"
+	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
@@ -459,6 +460,8 @@ func (c *checker) checkCLinks() {
 				link.CFlags = strs(p.Value)
 			case "ldflags":
 				link.LDFlags = strs(p.Value)
+			case "pkgConfig":
+				link.PkgConfig = strs(p.Value)
 			case "library":
 				if l, ok := p.Value.(*ir.Literal); ok {
 					link.Library = l.Value
@@ -494,7 +497,26 @@ func (c *checker) checkCLinks() {
 // imports are read from, or a library package's, from the library. It is
 // kept by its own name, since a language compiles every one into one
 // directory, where a header among them is included by that name.
+//
+// A library package may name another's as `sngl:<path>`, which it then
+// ships as its own: a runtime file two targets share, which only one of
+// them owns. Its Path is where it is from the naming file.
 func (c *checker) readCSource(pos ast.Pos, name string) (ir.CSource, error) {
+	if other, ok := strings.CutPrefix(name, "sngl:"); ok && c.inLibSource() {
+		full := path.Clean(other)
+		if ext := path.Ext(full); ext != ".c" && ext != ".h" {
+			return ir.CSource{}, fmt.Errorf("a source is a C file or a header, .c or .h")
+		}
+		data, err := fs.ReadFile(lib.FS, full)
+		if err != nil {
+			return ir.CSource{}, err
+		}
+		rel, err := filepath.Rel(path.Dir(pos.File), full)
+		if err != nil {
+			return ir.CSource{}, err
+		}
+		return ir.CSource{Name: path.Base(full), Path: filepath.ToSlash(rel), Text: string(data)}, nil
+	}
 	clean := path.Clean(name)
 	if path.IsAbs(clean) || clean == ".." || strings.HasPrefix(clean, "../") {
 		return ir.CSource{}, fmt.Errorf("a source sits beside the file naming it, or below it")
@@ -516,7 +538,7 @@ func (c *checker) readCSource(pos ast.Pos, name string) (ir.CSource, error) {
 	return ir.CSource{Name: path.Base(clean), Path: clean, Text: string(data)}, nil
 }
 
-// reportUnlinkedCNativeCalls refuses a call of a program's `#[cnative]`
+// reportUnlinkedCNativeCalls refuses a call of a program's `#[c.native]`
 // function when no c.link reaches the package making it.
 //
 // A cgo preamble declares a C identifier only through a header, and the
@@ -545,7 +567,7 @@ func (c *checker) reportUnlinkedCNativeCalls() {
 	})
 }
 
-// checkCCasts refuses a `#[cnative(…, cast)]` function whose return type is
+// checkCCasts refuses a `#[c.native(…, cast)]` function whose return type is
 // not the C type its name spells: the conversion is written to that type, so
 // a declaration naming another would hand C a value of the wrong one. Read
 // once every mark has run, since the return type's own mark may run after the
@@ -556,7 +578,7 @@ func (c *checker) checkCCasts() {
 			continue
 		}
 		if got := ir.CTypeOf(fn.Return); !got.Equal(fn.Foreign.C) {
-			c.error(fn.AST.Pos, "#[cnative(%q, cast)] converts to %s, so %s returns a #[cnative(%q)] struct, not %s", fn.Foreign.Name, fn.Foreign.C, fn.Name, fn.Foreign.C.String(), fn.Return)
+			c.error(fn.AST.Pos, "#[c.native(%q, cast)] converts to %s, so %s returns a #[c.native(%q)] struct, not %s", fn.Foreign.Name, fn.Foreign.C, fn.Name, fn.Foreign.C.String(), fn.Return)
 		}
 	}
 }
@@ -579,8 +601,11 @@ func (c *checker) checkCCallbacks() {
 			}
 			return fn.AST.Pos
 		}
-		var callbacks, contexts, releases []int
+		var callbacks, contexts, releases, helds []int
 		for i, p := range fn.Params {
+			if p.CAlias.IsCHeld() {
+				helds = append(helds, i)
+			}
 			switch {
 			case p.CContext:
 				contexts = append(contexts, i)
@@ -592,20 +617,21 @@ func (c *checker) checkCCallbacks() {
 		}
 		if fn.Foreign.Path != ir.CPath || fn.IsCCast() {
 			for _, i := range contexts {
-				c.error(pos(i), "#[c.context] marks what a #[cnative] function hands its callback, and %s is not a C function", fn.Name)
+				c.error(pos(i), "#[c.context] marks what a #[c.native] function hands its callback, and %s is not a C function", fn.Name)
 			}
 			for _, i := range releases {
-				c.error(pos(i), "#[c.release] marks what a #[cnative] function calls to release its callback, and %s is not a C function", fn.Name)
+				c.error(pos(i), "#[c.release] marks what a #[c.native] function calls to release its callback, and %s is not a C function", fn.Name)
 			}
 			continue
 		}
+		c.checkCHeld(fn, pos, helds, releases, callbacks)
 		for _, i := range releases {
 			p := fn.Params[i]
 			switch {
 			case ir.CTypeOf(p.Type) == nil || ir.CStructOf(p.Type) != nil:
-				c.error(pos(i), "parameter %q takes a C function: declare it c.pointer, or a #[cnative] struct naming the C function's own spelling of one, not %s", p.Name, p.Type)
-			case len(contexts) == 0:
-				c.error(pos(i), "parameter %q releases a callback's context, and %s marks no #[c.context]", p.Name, fn.Name)
+				c.error(pos(i), "parameter %q takes a C function: declare it c.pointer, or a #[c.native] struct naming the C function's own spelling of one, not %s", p.Name, p.Type)
+			case len(contexts) == 0 && len(helds) == 0:
+				c.error(pos(i), "parameter %q releases a callback's context, and %s marks no #[c.context] (nor takes a c.held value)", p.Name, fn.Name)
 			case i != releases[0]:
 				c.error(pos(i), "C function %q marks a second release, %q, and C releases its one context once", fn.Foreign.Name, p.Name)
 			}
@@ -617,14 +643,26 @@ func (c *checker) checkCCallbacks() {
 				}
 			}
 		}
+		// A string result is read back as the `char *` C answers; a wide
+		// string, which an alias of string spells, is not read back.
+		if fn.AST.ReturnType != nil {
+			if a := c.cAliasOf(fn.AST.ReturnType, fn.Return); a != nil && a.Type != nil && a.Type.Kind == ir.TypeString {
+				c.error(fn.AST.Pos, "C function %q answers a %s, and a string C answers is read as a `char *`: declare it c.pointer and copy it in C", fn.Foreign.Name, a.Name)
+			}
+		}
 		for i, p := range fn.Params {
+			// NULL is a pointer's: an option crosses as one where its alias
+			// is a string, and a number or bool has none to be.
+			if p.Type != nil && p.Type.Kind == ir.TypeOption && p.CAlias != nil && !p.CAlias.IsCHeld() && p.CAlias.Type != nil && p.CAlias.Type.Kind != ir.TypeString {
+				c.error(pos(i), "parameter %q is an option of %s, and C has no NULL %s: an option crosses to C as a pointer, a string's", p.Name, p.CAlias.Name, p.CAlias.Name)
+			}
 			if p.Type != nil && p.Type.Kind == ir.TypeRef && !cFieldValue(p.Type.Elems[0], p.CAlias) {
-				c.error(pos(i), "parameter %q is a %s, and a ref a C function fills is to an int, float or bool, a #[cnative] alias of one, or a C struct", p.Name, p.Type)
+				c.error(pos(i), "parameter %q is a %s, and a ref a C function fills is to an int, float or bool, a #[c.native] alias of one, or a C struct", p.Name, p.Type)
 			}
 		}
 		for _, i := range contexts {
 			if p := fn.Params[i]; ir.CTypeOf(p.Type) == nil || ir.CStructOf(p.Type) != nil {
-				c.error(pos(i), "parameter %q is a callback's context, a C pointer: declare it c.pointer, or a #[cnative] struct naming the C function's own spelling of one, not %s", p.Name, p.Type)
+				c.error(pos(i), "parameter %q is a callback's context, a C pointer: declare it c.pointer, or a #[c.native] struct naming the C function's own spelling of one, not %s", p.Name, p.Type)
 			}
 		}
 		switch {
@@ -640,10 +678,75 @@ func (c *checker) checkCCallbacks() {
 		for _, i := range callbacks {
 			p := fn.Params[i]
 			if why := cCallbackRefusal(p.Type.Sig); why != "" {
-				c.error(pos(i), "callback %q %s: a callback crosses an int, float, bool or #[cnative] struct, which C has a type for", p.Name, why)
+				c.error(pos(i), "callback %q %s: a callback crosses an int, float, bool or #[c.native] handle (a struct declaring no fields), which C has a type for", p.Name, why)
+			}
+			if j := i - skip; j >= 0 && j < len(fn.AST.Params.Params) {
+				c.checkCallbackAliases(p.Name, fn.AST.Params.Params[j].Type, pos(i))
 			}
 		}
 	}
+}
+
+// checkCHeld judges what fn, a C function, says of sngl:x/c's `held`: a
+// parameter written `c.held[T]` hands C a copy of a T the program keeps
+// until C calls the function its `#[c.release]` parameter is handed, so the
+// function marks one, takes no callback that release would be ambiguous
+// with, and holds one value; and a result written with it is
+// `option[c.held[T]]`, since C answers NULL where it holds nothing. A T that
+// is owned is refused either way: what C holds, no lifetime of the
+// compiler's releases.
+func (c *checker) checkCHeld(fn *ir.Func, pos func(int) ast.Pos, helds, releases, callbacks []int) {
+	for k, i := range helds {
+		p := fn.Params[i]
+		switch {
+		case p.Type != nil && p.Type.Kind == ir.TypeOption:
+			c.error(pos(i), "parameter %q is an option of a c.held value, which crosses as the pointer to a copy C holds: declare a C function taking an option[c.pointer] for NULL", p.Name)
+		case ir.Owned(p.Type):
+			c.error(pos(i), "parameter %q holds a %s, which is owned, and what C holds no lifetime of the program's releases", p.Name, p.Type)
+		case k > 0:
+			c.error(pos(i), "C function %q takes a second c.held value, %q, and releases one", fn.Foreign.Name, p.Name)
+		case len(callbacks) > 0:
+			c.error(pos(i), "C function %q takes a c.held value, %q, and a callback, %q, and its one release would let go of one of them", fn.Foreign.Name, p.Name, fn.Params[callbacks[0]].Name)
+		case len(releases) == 0:
+			c.error(pos(i), "parameter %q is a copy C holds until it calls the function a #[c.release] parameter is handed, and %s marks none", p.Name, fn.Name)
+		}
+	}
+	if fn.ReturnCAlias.IsCHeld() {
+		at := fn.AST.Pos
+		if nt, ok := fn.AST.ReturnType.(*ast.NamedType); ok {
+			at = nt.Pos
+		}
+		switch {
+		case fn.Return == nil || fn.Return.Kind != ir.TypeOption:
+			c.error(at, "C function %q answers a c.held value, and answers NULL where it holds none: declare it option[c.held[%s]]", fn.Foreign.Name, fn.Return)
+		case ir.Owned(fn.Return.Elems[0]):
+			c.error(at, "C function %q answers a held %s, which is owned, and what C holds no lifetime of the program's releases", fn.Foreign.Name, fn.Return.Elems[0])
+		}
+	}
+}
+
+// checkCallbackAliases refuses an alias of float in a callback's
+// signature that is not C's double: the dispatcher a translator writes
+// takes and answers a float as a double, the signature's aliases expanded,
+// and C passing a 4-byte float where a double is read hands it garbage.
+func (c *checker) checkCallbackAliases(name string, te ast.TypeExpr, at ast.Pos) {
+	ft, ok := te.(*ast.FuncType)
+	if !ok {
+		return
+	}
+	check := func(te ast.TypeExpr) {
+		if te == nil {
+			return
+		}
+		a := c.cAliasOf(te, nil)
+		if a != nil && a.Type != nil && a.Type.Kind == ir.TypeFloat && a.C != nil && a.C.Name != "double" {
+			c.error(at, "callback %q crosses a %s, C's %s, and a callback's float crosses as a double: write float", name, a.Name, a.C.Name)
+		}
+	}
+	for _, p := range ft.Params {
+		check(p.Type)
+	}
+	check(ft.Return)
 }
 
 // cCallbackRefusal says what in sig no C callback can carry, or "".
@@ -709,7 +812,7 @@ func (c *checker) checkCStructs() {
 		}
 		for _, f := range sd.Fields {
 			if !cFieldValue(f.Type, f.CAlias) {
-				c.error(pos[f.Name], "field %q of %s, the C struct %s, is a %s: a C struct's field is an int, float or bool, a #[cnative] alias of one, or a C struct", f.Name, sd.Name, sd.Foreign.C, f.Type)
+				c.error(pos[f.Name], "field %q of %s, the C struct %s, is a %s: a C struct's field is an int, float or bool, a #[c.native] alias of one, or a C struct", f.Name, sd.Name, sd.Foreign.C, f.Type)
 			}
 		}
 	}

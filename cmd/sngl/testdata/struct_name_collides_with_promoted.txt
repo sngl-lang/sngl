@@ -8,16 +8,16 @@
 # Renaming is what this wants and is not a rename the promoting pass can make:
 # the declaration is shared with the memoized library package, so writing to it
 # would reach every other build in the process. So it is reported.
-! sngl generate --lang=go --platform=gtk4 --out=out clash.sngl
+! sngl generate --language=go --platform=gtk4 --out=out clash.sngl
 stderr 'declares struct "Point"'
 stderr 'sngl:ui/draw'
 stderr 'rename the local one'
 
 # The same program without the local declaration builds, which is what says the
 # diagnostic is about the collision and not about drawing an arc.
-sngl generate --lang=go --platform=gtk4 --out=ok fine.sngl
-exists ok/model.go
-grep 'type Point struct' ok/model.go
+sngl generate --language=go --platform=gtk4 --out=ok fine.sngl
+exists ok/main.go
+grep 'type Point struct' ok/main.go
 
 -- clash.sngl --
 import ui "sngl:ui"

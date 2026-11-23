@@ -2,12 +2,12 @@
 # the Pokédex's `tackleAndGrowl` and `lineOf`, called from its tests' lambdas,
 # were emitted beside the program on every target, and bubbletea wrote an
 # invoker per widget for tests that were not there.
-sngl generate --platform bubbletea --lang go -o tea app.sngl
+sngl generate --platform bubbletea --language go -o tea app.sngl
 ! grep 'OnlyATestReads' tea/model.go
 ! grep 'for tests' tea/model.go
 exists tea/model.go
 
-sngl generate --platform gtk4 --lang go -o gtk app.sngl
+sngl generate --platform gtk4 --language go -o gtk app.sngl
 ! grep 'OnlyATestReads' gtk/model.go
 
 -- app.sngl --

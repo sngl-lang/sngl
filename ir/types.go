@@ -491,10 +491,38 @@ func Contrast(a, b *Type) (string, string) {
 		return as, bs
 	}
 	ao, bo := typeOrigin(a), typeOrigin(b)
-	if ao == "" || bo == "" || ao == bo {
-		return as, bs
+	if ao != "" && bo != "" && ao != bo {
+		return as + " (" + ao + ")", bs + " (" + bo + ")"
 	}
-	return as + " (" + ao + ")", bs + " (" + bo + ")"
+	// The collision is inside: list[Todo] against another package's
+	// list[Todo]. Name the element that differs and where each came from.
+	if ia, ib := collidingElems(a, b); ia != nil {
+		name := ia.String()
+		return as + " (" + name + " from " + typeOrigin(ia) + ")", bs + " (" + name + " from " + typeOrigin(ib) + ")"
+	}
+	return as, bs
+}
+
+// collidingElems is the first pair of element types, found walking a and b
+// together, that print alike and are not the same type, each with an origin
+// that tells them apart.
+func collidingElems(a, b *Type) (*Type, *Type) {
+	if a == nil || b == nil || a.Kind != b.Kind || len(a.Elems) != len(b.Elems) {
+		return nil, nil
+	}
+	for i := range a.Elems {
+		ea, eb := a.Elems[i], b.Elems[i]
+		if ea.Equal(eb) || ea.String() != eb.String() {
+			continue
+		}
+		if ao, bo := typeOrigin(ea), typeOrigin(eb); ao != "" && bo != "" && ao != bo {
+			return ea, eb
+		}
+		if ia, ib := collidingElems(ea, eb); ia != nil {
+			return ia, ib
+		}
+	}
+	return nil, nil
 }
 
 // Substitute replaces TypeTypeParam nodes with concrete types from bindings.
@@ -785,7 +813,7 @@ type NativeTypeRef struct {
 	CgoC bool   // true → cgo type, false → Go-package type
 	Name string // "GtkLabel" or "fyne.Container"
 	// Bare renders Name as-is (no leading "*"/"C."), for named Go types that
-	// are already pointer-like (e.g. an opaque handle "gtk4rt.Handle").
+	// are already pointer-like (e.g. an opaque handle "cbind.Handle").
 	Bare bool
 }
 
@@ -810,7 +838,7 @@ func NativeNamed(name string) *Type {
 
 // NativeGoNamed returns an *ir.Type that renders as the bare Go type name
 // (no leading "*"), for already-pointer-like named types such as an opaque
-// handle (e.g. "gtk4rt.Handle").
+// handle (e.g. "cbind.Handle").
 func NativeGoNamed(name string) *Type {
 	return &Type{Kind: TypeNative, Meta: NativeTypeRef{CgoC: false, Name: name, Bare: true}}
 }

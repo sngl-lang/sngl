@@ -648,7 +648,7 @@ const component ui.slider[platform](value, min, max, step, label, disabled, focu
         },
         style = css(style),
         @pointerdown(e) { e.currentTarget.holdValue() },
-        @change(e) { change(float(e.currentTarget.value)) },
+        @change(e) { change(float.parse(e.currentTarget.value).or(0.0)) },
     ) {}
 }
 
@@ -972,7 +972,7 @@ func ui.window.search[platform](text) {
 }
 
 const component ui.modal[platform](style, open, title, content) {
-    html.div(class="modal-overlay", hidden=(open == false), style=css({...style, position=fixed, top=0px, left=0px, right=0px, bottom=0px, background=#00000080, display=flex, alignItems=center, justifyContent=center, zIndex=1000})) {
+    html.div(class="modal-overlay", hidden=(open == false), style=css({...style, position=fixed, top=0px, left=0px, right=0px, bottom=0px, background=#00000080, display=(open ? flex : none), alignItems=center, justifyContent=center, zIndex=1000})) {
         html.div(class="modal-content", style=css({background=#fff, borderRadius=8px, padding=24px})) {
             if title != "" {
                 html.h3(textContent=title, style=css({marginTop=0, marginX=0, marginBottom=16px}))

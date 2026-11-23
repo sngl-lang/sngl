@@ -32,11 +32,37 @@ stdout 'ok +2 tests, 0 failures'
 sngl test --platform=win32 --language=c nested.sngl
 stdout 'ok +3 tests, 0 failures'
 
+# A copy's own method, called from its view and from a var's initializer,
+# is a function of the package's handed the record: the var it initializes
+# is set once the record holds what the method reads.
+
+sngl test --platform=win32 --language=c methods.sngl
+stdout 'ok +1 tests, 0 failures'
+
 # A sngl:seq sequence held or passed is the list of what it counts, which is
 # what C holds an iter[T] as; one a loop walks where it is written is counted
 # and never built.
 
 sngl test --platform=win32 --language=c seq.sngl
+stdout 'ok +1 tests, 0 failures'
+
+# The same programs in Go, which calls the runtime through the wrappers
+# `sngl tool cgogen` writes (lib/platform/win32/cgo) and serves its tests
+# over TCP as C's agent does, draw what C's drew: each snapshot is held to
+# the one the C run wrote.
+
+env SNGL_UPDATE_SNAPSHOTS=
+sngl test --platform=win32 --language=go app.sngl
+stdout 'ok +2 tests, 0 failures'
+sngl test --platform=win32 --language=go top.sngl
+stdout 'ok +1 tests, 0 failures'
+sngl test --platform=win32 --language=go rows.sngl
+stdout 'ok +2 tests, 0 failures'
+sngl test --platform=win32 --language=go nested.sngl
+stdout 'ok +3 tests, 0 failures'
+sngl test --platform=win32 --language=go seq.sngl
+stdout 'ok +1 tests, 0 failures'
+sngl test --platform=win32 --language=go methods.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --
@@ -220,8 +246,37 @@ func testHeldAndPassed(t test.Test, c main) {
 ui.window {
     main()
 }
+-- methods.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+component row(label string) ui.node {
+    var base = "<"
+    var shown = decorate()
+    func decorate() string {
+        return base
+    }
+    ui.button #b(text="{label}{decorate()}{shown}")
+}
+
+component main ui.node {
+    var names = ["ann", "bob"]
+    ui.vbox {
+        for var name = names {
+            row #r(label=name)
+        }
+    }
+}
+
+ui.window {
+    main()
+}
+
+func testAMethodReadsItsCopy(t test.Test, c main) {
+    t.assert(c.r[1].shown == "<")
+}
 -- testrun/win32/c/app.sngl/main/1 --
-sha256:fe3e62fcc7d6d16f8631bddabea7edcc
+sha256:4b01735592aa8ebcfba59d050e5a67c0
 {
   "results": [
     {
@@ -237,8 +292,18 @@ sha256:fe3e62fcc7d6d16f8631bddabea7edcc
     "dropped.png": "iVBORw0KGgoAAAANSUhEUgAAAMgAAABuCAIAAADtf8s6AAAC1ElEQVR4nOzcS6riTBgGYKtwA5KRc524/wW4CUfZgXgZibPk55A/1SG31iRCH3zqg0arz5k9vFXQXe/6crmcTqfb7VaW5cqy5q0QQpZlh8MhHI/H7Xa72+1ijPXfWtbEVRRFnufn8zne73eqqFpE1Wq1ijHu9/vr9RrLsqSKqkVUJVs/qNJ3YxYcsMACCyywfjusEEL9ESywloMlsSTWRxLLzJx1/cEJ2H8Cpp30LxPdHbDAGoMVQmjpae2UZdndqX8bLLAGYPVOyqeRHbDAehtWN5Ok1FBKubxPubyLrreiS2L9SazqCjW0UwVVdwcssP4C68WDr7vjKHQUTj8KrbcWWGCBBdYvghVCKIqi/mpZc1dRFDHGmGVZnudssbWIrer/vG82m+CVjlc6H3ml83g86k2Xd5d3l3eX93/88l5/kFgSS2JJLIklsSSWxJJYiyXW+vl8KgVRCqIURCmIUhClIEpBlIIoBVEKohREKYhSEKUgSkGUgigF+XgpiJk5HlP8/5givb3xXOLF5xJgvQSr6cnb+ZG3847C6UdhejzY/LP6Wk3ra9qRWBKrJ7F6J6VXM8bS5+6OxJJYg4nVHFyaXMBaDJaZNmD1wHKutc41d6xZd6x0B+9VlW70zR8Y/xWwvhzWD6xeGa3N7s90dxyFjsLBo9Adyx3rI3esF0dcDcUVWLNgmZFRCqIURCmIUhClIEpBlIIoBVEKohREKYhSEKUgSkGUgigFUQqiFEQpiFKQry0FAQsssMACCyywwAILLLDAAgsssMACCyywwAILLLDAAgsssMACCyywwAILLLDAAgsssMACCyywwAILLLDAAgsssMACCyywwAILLLDAAgsssMACCyywwAILLLDAAgsssMACCyywwAILLLDAAgsssMACCyywwAILLLDAAgsssMACCyywwAILLLDAAgsssMACCyywwAILrK+B5YMPMz78NwCP7PdsgcHMiAAAAABJRU5ErkJggg=="
   }
 }
+-- testrun/win32/c/methods.sngl/main/1 --
+sha256:ffee9d00b867ef8f21f7ca38eedf5af4
+{
+  "results": [
+    {
+      "Desc": "AMethodReadsItsCopy",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/win32/c/nested.sngl/main/1 --
-sha256:0537554f487eb31f8b14f2ba0529ed09
+sha256:110be2ebb3d301ed03f625dd6c338ce4
 {
   "results": [
     {
@@ -256,7 +321,7 @@ sha256:0537554f487eb31f8b14f2ba0529ed09
   ]
 }
 -- testrun/win32/c/rows.sngl/main/1 --
-sha256:7198843488adec5da151b18d4160d9c1
+sha256:bff0949dc4e16bb6f39c179338303cde
 {
   "results": [
     {
@@ -270,7 +335,7 @@ sha256:7198843488adec5da151b18d4160d9c1
   ]
 }
 -- testrun/win32/c/seq.sngl/main/1 --
-sha256:b9201b494b0d732d53a4440d46b44f98
+sha256:e7e5f22b20ef9bb1e39cf8d6764a098e
 {
   "results": [
     {
@@ -280,7 +345,83 @@ sha256:b9201b494b0d732d53a4440d46b44f98
   ]
 }
 -- testrun/win32/c/top.sngl/main/1 --
-sha256:939ed518b4de1ca7ef92c5aab911996c
+sha256:0ee3b5b8e0ac74dfbb8e6caba06a1bf5
+{
+  "results": [
+    {
+      "Desc": "ClickInLoop",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/main/1 --
+sha256:d16a633ec19486993d743437cde03ccf
+{
+  "results": [
+    {
+      "Desc": "AClickReachesItsCopy",
+      "Passed": true
+    },
+    {
+      "Desc": "ARenderReplacesTheCopies",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/methods.sngl/main/1 --
+sha256:1bde48869b442bbc975d7282ba66a989
+{
+  "results": [
+    {
+      "Desc": "AMethodReadsItsCopy",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/nested.sngl/main/1 --
+sha256:82bcbc590deb3b17bcf2dbc4369a86d8
+{
+  "results": [
+    {
+      "Desc": "ANestedComponentsStateAndNodes",
+      "Passed": true
+    },
+    {
+      "Desc": "ANodesOneWayProp",
+      "Passed": true
+    },
+    {
+      "Desc": "OneCopyOfALoopInANestedComponent",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/rows.sngl/main/1 --
+sha256:b430329a27c550eac8abc7ae6d09dd39
+{
+  "results": [
+    {
+      "Desc": "OneCopy",
+      "Passed": true
+    },
+    {
+      "Desc": "OneCopyAfterTheLoopRendersAgain",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/seq.sngl/main/1 --
+sha256:4009d4e98340f2eb63e31fd0daac8b59
+{
+  "results": [
+    {
+      "Desc": "HeldAndPassed",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/top.sngl/main/1 --
+sha256:a5a319ffaf97ea74e66fce4103706f02
 {
   "results": [
     {

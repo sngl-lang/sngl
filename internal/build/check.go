@@ -34,7 +34,7 @@ type CheckConfig struct {
 	Resolver checker.ImportResolver
 	IsMain   bool
 	// Targets are the compile targets a caller selected itself, from
-	// `--platform`/`--lang`; passing none leaves the document's own `output`
+	// `--platform`/`--language`; passing none leaves the document's own `output`
 	// blocks to name them. Either way a target's library package is loaded as
 	// though the document had imported it, so its overrides are checked here
 	// and its failures belong to this build.
@@ -460,7 +460,7 @@ func (r *Resolver) ResolveSchemeFS(scheme, uri, dir string) ([]*ast.Document, fs
 
 // literalOption is an option value as the command line would spell it, and
 // false for anything but a literal. `true` and `false` are declared names
-// rather than literals, so `gtk4(cgo=true)` is read by name.
+// rather than literals, so `bubbletea(tests=true)` is read by name.
 func literalOption(e ast.Expr) (string, bool) {
 	if id, ok := e.(*ast.IdentExpr); ok && (id.Name == "true" || id.Name == "false") {
 		return id.Name, true

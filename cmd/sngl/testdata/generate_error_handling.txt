@@ -1,19 +1,19 @@
 # error.raise inside an @click handler under a boundary lowers to an
 # inlined handler body in the bubbletea output; the ErrorEvent struct is
 # emitted because the package uses error handling.
-sngl generate --lang=go --platform=bubbletea --out=bb boundary.sngl
+sngl generate --language=go --platform=bubbletea --out=bb boundary.sngl
 stdout 'bb/model.go'
 exists bb/model.go
 grep 'type ErrorEvent struct' bb/model.go
 grep 'Message: "boom"' bb/model.go
 
 # error.raise with no enclosing handler lowers to a panic.
-sngl generate --lang=go --platform=bubbletea --out=unhandled unhandled.sngl
+sngl generate --language=go --platform=bubbletea --out=unhandled unhandled.sngl
 grep 'panic\(ErrorEvent\{' unhandled/model.go
 
 # html-static target: the inlined handler body appears inside a try/throw-less
 # block-scope in the emitted JS. Propagate-native uses throw.
-sngl generate --lang=none --platform=html --out=htmlout unhandled.sngl
+sngl generate --language=none --platform=html --out=htmlout unhandled.sngl
 grep 'throw Object.assign' htmlout/index.html
 
 -- boundary.sngl --

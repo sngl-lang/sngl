@@ -5,7 +5,7 @@ import settings "sngl:settings"
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
 
-// html is served by a Go program (--lang go): a detail page is
+// html is served by a Go program (--language go): a detail page is
 // /pokemon/{name}, a pattern a static site cannot serve.
 output(name="Pokédex", icon="icon.svg", description="A Pokédex of PokéAPI's Pokémon, in five languages.") {
     go {

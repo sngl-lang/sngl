@@ -127,13 +127,54 @@ writes `gobuild <pkgs>` rather than `exec go build`, answered the same way
 is off in a script's config so its counters do not move that digest. What still
 compiles in a plain run is sngl's own behavior: the `go://` const evaluator
 `trust_eval` runs, and `serve`'s build of sngl. And a package keeping a `testdata/test_run` --
-`pkg/go/gtk4rt`, whose tests link the host's GTK and skip in CI for want of a
-compositor -- is left out of the test step while that digest of what its tests
-build stands (`internal/cmd/verify/testrun.go`), `-update` running them and
-writing it again. Both compiled in CI: a GTK call CI's 4.8 lacked failed its
-link in three scripts and gtk4rt's own build, where every record stood.
-`go vet` still reads gtk4rt's C, which preprocesses it with the host's headers
-but links nothing.
+one whose tests link what CI lacks, as the host's GTK with a compositor -- is
+left out of the test step while that digest of what its tests build stands
+(`internal/cmd/verify/testrun.go`), `-update` running them and writing it
+again. `go vet` still reads the C a cgo package compiles (gtk4's
+`lib/platform/gtk4/cgo`), which preprocesses it with the host's headers but
+links nothing.
+
+**go test replays what CI ran before, so a test says what it read through
+a subprocess.** A branch pipeline runs the suite without `-count=1` and
+without coverage (verify's default; `-coverpkg` builds every package
+into every binary, so any edit changed them all), and a package whose inputs
+stand still is answered from the build cache. go test sees the package's
+sources and what its binary opened; it does not see what a `go build` of a
+generated program, `go tool sngl generate`, or an `exec cp` read. A test that
+runs one calls `internal/testinputs` beside it: `Packages` lists what a build
+compiles from the checkout, `Tree` records files that are not Go. A missing
+call is a stale pass, not a failure, so add it with the subprocess.
+`internal/cmd/stamp` sets each tracked file's time from its content before
+the tests run, because a file a test opened is compared by size and time,
+and a fresh clone gives every file the time it was checked out; testinputs
+records only what git tracks for the same reason, which also keeps the
+random name of a generated program's temporary package out of the record.
+Inside the checkout, go test hashes a path a test opened by its name, even
+once it is gone, and a directory by its time and its listing, which making
+anything in it changes; outside, it hashes nothing. So what a test or the
+compiler writes goes outside -- a generated program in `testinputs.Module`,
+the JS const evaluator's bundle, made from memory -- or has a name that is the
+same on every run, in a directory no other test reads: `testinputs.Beside` in
+a package's own tracked `scratch` directory, whose time it puts back
+(bubbletea's is under `internal/`, as its emitted code may import that
+package's internal packages), and the Go const evaluator's program, named by
+its source and the program compiling it, in the project's `.tmp/sngl`
+(`buildhost.Scratch`), removed file by file because `os.RemoveAll` opens the
+directory holding what it removes. A directory a test changes into is hashed by its path wherever it is, so a
+script's work directory is `testinputs.TempDir`, named from the test. Git
+counts too: stamp refreshes the index
+its new times made stale, and CI sets `GIT_OPTIONAL_LOCKS=0`, or the
+`git status` behind go build's revision stamp would change `.git`'s time
+mid-run. So does the environment: a variable a test reads with `os.Getenv` or
+`os.LookupEnv` is hashed by its value, and the headless session `go tool verify` runs the suite in picks a new D-Bus address and runtime directory each
+run, so code that only compares or copies the environment reads `os.Environ`,
+which go test does not count -- as the script harness does before an
+in-process `sngl`. And the build cache: a test type-checking with go/packages
+opens export data in it, so CI's test job reaches the `.tmp/gocache` GitLab
+keeps through a link outside the checkout, where go test hashes nothing, since
+restoring the cache's archive does not keep file times. Each was found by a
+package that would not replay. The
+CI cache's key covers the Dockerfile, the toolchains under every test.
 
 **So is a component fixture's run in Chromium.** `TestComponentFixtures` in
 `codegen/platform/html` runs every `testdata/component_*.txtar` declaring a
@@ -150,15 +191,6 @@ Chromium, through `inBrowser`, and recorded the same way in
 `codegen/platform/html/testdata/browser_runs/<Test>`: a digest of the page it
 serves and the test's own source file, so an edit to the assertions asks for a
 run too.
-
-**And so is a gtk4 test's `go build` or `go test`** of the program it
-generated (`runGo` in `codegen/platform/gtk4`), recorded in
-`codegen/platform/gtk4/testdata/go_runs/<Test>`: a digest of the files the
-command runs over, its arguments, and the source of every package of this
-module those files import, transitively -- so an edit to `gtk4rt` asks for a
-run as an edit to the codegen does, and only a run that succeeded is recorded.
-The program never depends on the host's GIR, because no test reads one (see
-gtk4 in design/architecture.md).
 
 **And so is each C compiler's build and run in `codegen/lang/c`'s
 `TestRun`**, recorded in `codegen/lang/c/testdata/run_records/<archive>/<cc>-<variant>`:
@@ -181,7 +213,19 @@ window reaches a desktop, and with no window manager a window keeps the size
 the program gives it, where cage's Xwayland kept one at its creation size
 while Wine laid it out at another. `WINEDEBUG=-all` keeps Wine's diagnostics
 out of a failure's text. Each launch is recorded as any `sngl test` is
-(`cmd/sngl/testdata/c_win32_test_runs.txt`, both architectures).
+(`cmd/sngl/testdata/c_win32_test_runs.txt`, both architectures). Wine's Wayland
+driver (`HKCU\Software\Wine\Drivers\Graphics=wayland`) hung under cage
+until killed, and with no display and no null driver Wine hung too, which is
+why the null driver is set. A prefix whose setup was killed fails with
+`could not load kernel32.dll` until it is made again. Arch's `wine` is a
+WoW64 build, which runs a 32-bit `.exe` without `[multilib]`.
+
+**`--simulate` does not raise what the native runtime raises.** It runs a
+target's overrides over stubbed natives (`design/ownership.md`), so a test's
+trigger an override relays from the runtime -- `@input` from an edit's
+change, a select's pick, a timer's tick -- reaches nothing on gtk4 or win32:
+the stub neither keeps what the fire handed it nor calls a callback back. It
+is the ownership debugging mode, and their tests run on the target.
 
 **A C agent's snapshot is the platform's capture, sent as its pixels**
 (`sngl_test_snapshot`). A platform that can draw its program sets
@@ -257,8 +301,8 @@ once its tests pass and runs each line inside the headless compositor the root
 test binary re-execs under, and the target's `run/` digest covers the lines,
 the files they name and the source of every package of this module the
 program imports (`toolchain.HashModuleImports`), so the ordinary run replays
-them as it does the build and an edit to `gtk4rt` or `fynelayout` asks for a
-run. A program meant to be run carries the scenario that drives it -- a
+them as it does the build and an edit to a runtime package (`fynelayout`)
+asks for a run. A program meant to be run carries the scenario that drives it -- a
 timer, a `fmt.Println`, an `os.Exit` -- so it is a fixture of its own,
 `<name>_runs.txtar` beside the `<name>.txtar` showing the plain code.
 
@@ -579,7 +623,14 @@ read: a method keeps a const override from splicing, and an id costs a
 field, so an app build rendered every select differently for having a test
 half. In a test build the override is a runtime splice (`expandCall`), which
 carries the call site's `#id` onto a library component's root wherever a
-handle is read (`handleRead`), as `passInlinePure` does for every one; a
+handle is read (`handleRead`), as `passInlinePure` does for every one, and
+in a placed build onto the root of a program's component with methods of its
+own that renders one node and whose handle the program reads nowhere, which
+placement holds by that node alone: a test's `c.always != null` read a var no
+node made (`indexed_ref_null_test_spliced_runs.txt`). One rendering branches,
+or whose handle the program calls a method through, keeps its id off its
+root, since the root is no instance a method can be called on (pokedex's
+`#detail`); a
 component method generic in its component's parameters alone is bound by
 each splice rather than copied per call (`boundByItsComponent`); and a
 method's parameter of a prop's name is the method's, never the prop

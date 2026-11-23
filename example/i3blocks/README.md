@@ -5,7 +5,7 @@ Fyne window that pops up when the bar's load block is clicked. It compiles and
 runs:
 
 ```sh
-sngl build --lang go --platform gtk4 --opt name=i3blocks-demo -o ~/bin bar.sngl
+sngl build --language go --platform gtk4 --opt name=i3blocks-demo -o ~/bin bar.sngl
 ```
 
 then, in `~/.config/i3/config`, `bar { status_command ~/bin/i3blocks-demo }`.

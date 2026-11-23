@@ -142,6 +142,14 @@ not injected into, since the handler it holds is the one the node's prop
 holds (`testdata/record_handler_prop.txtar`,
 `cmd/sngl/testdata/record_handler_prop_runs.txt`).
 
+A lambda whose types name a type parameter is not lifted: in a generic
+component's body its state would hold the parameter itself, so it is left
+for the inliner to splice at each binding and the target lifts it then
+(`namesTypeParam`, the Pokédex's `cached`). A context a lifted lambda reads
+is bound into its state where the closure is made (`closureUnder`), as
+`funcValueUnder` binds a function taken as a value, since its thunk hands
+it only the lambda's own arguments.
+
 On C the handler is a function `passLambda` lifted, which reads what it
 captured through its state, so the update there is a package function taking
 that state (`liftedSetter`). `holdsWriter` follows a `Closure` into its
@@ -154,7 +162,13 @@ and its captures (`ir.Package.LiftedCaptures`) named the component's
 declarations rather than the splice's: the root's `language` was
 `language__inst0` after the inliner, and the handler's write was of a var
 no update follows. The splice copies each lifted function capturing what it
-renamed (`spliceLifted`), with the closures of it the copy's body makes.
+renamed (`spliceLifted`), with the closures of it the copy's body makes, and
+one calling a function of the component's, which the copy calls as the
+splice's own. A function of the component's that read only its props was
+pure, and bound to the caller's var its copy reads state: left pure, the
+fold ran `picked() => chosen != "" ? chosen : "fig"` at the var's first
+value and every later write was lost, so the copy is marked readonly
+(`expandCall`; `cmd/sngl/testdata/slot_method_reads_prop_runs.txt`).
 
 On html a loop over records a page writes into its markup unrolls with each
 record's handler a constant: in a document's fold a function literal is a

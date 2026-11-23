@@ -11,14 +11,13 @@ exec out/c/win32 -- hidden.txt
 exec out/c/win32 --window x -- shown.txt
 -- app.sngl --
 import c "sngl:x/c"
-import macro "sngl:macro"
 import time "sngl:time"
 import ui "sngl:ui"
 import win32 "sngl:platform/win32"
 
 c.link(include="stdio.h", system=true)
 
-#[macro.cnative("puts")]
+#[c.native("puts")]
 func say(s string)
 
 var (
@@ -89,6 +88,7 @@ typedef struct sngl_fn_void__void sngl_fn_void__void;
 typedef struct sngl_lambda1_env sngl_lambda1_env;
 typedef struct s___lambda0_caps s___lambda0_caps;
 typedef struct sngl_fn_bool__void sngl_fn_bool__void;
+typedef struct s___lambda0_caps__env s___lambda0_caps__env;
 typedef struct s_platform_win32__Look s_platform_win32__Look;
 
 typedef struct s___ref_bool {
@@ -119,7 +119,7 @@ typedef struct sngl_fn_void__void {
 } sngl_fn_void__void;
 
 typedef struct sngl_lambda1_env {
-	char unused;
+	sngl_env hdr;
 } sngl_lambda1_env;
 
 typedef struct s___lambda0_caps {
@@ -131,6 +131,11 @@ typedef struct sngl_fn_bool__void {
 	void *env;
 } sngl_fn_bool__void;
 
+typedef struct s___lambda0_caps__env {
+	sngl_env hdr;
+	s___lambda0_caps caps;
+} s___lambda0_caps__env;
+
 typedef struct s_platform_win32__Look {
 	double flex;
 	int64_t gap;
@@ -139,7 +144,9 @@ typedef struct s_platform_win32__Look {
 	int64_t padBottom;
 	int64_t padLeft;
 	int64_t minWidth;
-	int64_t minHeight;
+	int64_t width;
+	int64_t height;
+	int64_t align;
 	int64_t color;
 	int64_t background;
 	int64_t fontPx;
@@ -151,22 +158,35 @@ static void s_start(sngl_list_string args, sngl_fn_void__void run);
 static void s___run(sngl_list_string args, sngl_fn_void__void run);
 static void s___effect0_mount(void);
 static void sngl_lambda1(void *env_);
+static sngl_fn_void__void sngl_fn_void__void__keep(sngl_fn_void__void v);
 static void s___effect0_unmount(void);
 static void s___effect0_down(void);
-static void sngl_list_int__drop(sngl_list_int v);
 static sngl_list_int sngl_list_int__keep(sngl_list_int v);
+static void sngl_list_int__drop(sngl_list_int v);
+static void sngl_list_int__unshare(sngl_list_int *l);
 static void s___effect0_up(void);
 static void s___effect0_teardown(void);
 static void s___effect1_unmount(void);
 static void s___effect1_down(void);
-static void sngl_list_bool__drop(sngl_list_bool v);
 static sngl_list_bool sngl_list_bool__keep(sngl_list_bool v);
+static void sngl_list_bool__drop(sngl_list_bool v);
+static void sngl_list_bool__unshare(sngl_list_bool *l);
 static void s___effect1_up(void);
 static void s___effect1_teardown(void);
 static void s___effects0_settle(void);
 static void s___snglTeardown(void);
 static void s_x_c__free(char * s);
 static void s___lambda0(s___lambda0_caps state, bool __visible);
+static void s___ref_bool__release(void *p);
+static void s___ref_bool__rekeep(void *p);
+static s___lambda0_caps s___lambda0_caps__keep(s___lambda0_caps v);
+static void s___lambda0_caps__drop(s___lambda0_caps v);
+static void s___lambda0_caps__visit(s___lambda0_caps v, sngl_visit fn);
+static void *s___lambda0_caps__env__keep(const void *p);
+static void s___lambda0_caps__env__release(void *p);
+static void s___lambda0_caps__env__rekeep(void *p);
+static void s___lambda0_caps__env__visit(void *p, sngl_visit fn);
+static sngl_fn_bool__void sngl_fn_bool__void__keep(sngl_fn_bool__void v);
 
 static int64_t sngl_list_string_index_of(sngl_list_string l, sngl_string v) {
 	for (int64_t i = 0; i < l.len; i++) {
@@ -185,21 +205,47 @@ static void sngl_dispatch_void__void(void *ctx) {
 }
 
 static void sngl_release(void *ctx) {
-	free(ctx);
+	sngl_closure_release(ctx);
 }
 
-static void sngl_list_int__drop(sngl_list_int v) {
-	sngl_drop(v.data);
+static sngl_fn_void__void sngl_fn_void__void__keep(sngl_fn_void__void v) {
+	v.env = sngl_env_keep(v.env);
+	return v;
 }
 
 static sngl_list_int sngl_list_int__keep(sngl_list_int v) {
+	if (!sngl_share(v.data, v.len)) {
+		int64_t *data = sngl_keep_alloc(sizeof(int64_t) * (size_t)(v.len + 1));
+		if (v.len > 0) {
+			memcpy(data, v.data, sizeof(int64_t) * (size_t)v.len);
+		}
+		v.data = data;
+		sngl_kept_len(data, v.len);
+		v.cap = v.len;
+	}
+	return v;
+}
+
+static void sngl_list_int__drop(sngl_list_int v) {
+	if (!sngl_let_go_shared(v.data)) {
+		sngl_drop(v.data);
+	}
+}
+
+static void sngl_list_int__unshare(sngl_list_int *l) {
+	if (!sngl_shared(l->data)) {
+		return;
+	}
+	sngl_list_int v = *l;
+	sngl_let_go_shared(v.data);
 	int64_t *data = sngl_keep_alloc(sizeof(int64_t) * (size_t)(v.len + 1));
 	if (v.len > 0) {
 		memcpy(data, v.data, sizeof(int64_t) * (size_t)v.len);
 	}
 	v.data = data;
+	sngl_kept_len(data, v.len);
 	v.cap = v.len;
-	return v;
+	*l = v;
 }
 
 static void sngl_list_int_grow_kept(sngl_list_int *l, int64_t n) {
@@ -223,8 +269,10 @@ static void sngl_list_int_grow_kept(sngl_list_int *l, int64_t n) {
 }
 
 static void sngl_list_int_push_kept(sngl_list_int *l, int64_t v) {
+	sngl_list_int__unshare(l);
 	sngl_list_int_grow_kept(l, 1);
 	l->data[l->len++] = v;
+	sngl_kept_len(l->data, l->len);
 }
 
 static int64_t *sngl_list_int_at(sngl_list_int l, int64_t i) {
@@ -234,18 +282,39 @@ static int64_t *sngl_list_int_at(sngl_list_int l, int64_t i) {
 	return &l.data[i];
 }
 
-static void sngl_list_bool__drop(sngl_list_bool v) {
-	sngl_drop(v.data);
+static sngl_list_bool sngl_list_bool__keep(sngl_list_bool v) {
+	if (!sngl_share(v.data, v.len)) {
+		bool *data = sngl_keep_alloc(sizeof(bool) * (size_t)(v.len + 1));
+		if (v.len > 0) {
+			memcpy(data, v.data, sizeof(bool) * (size_t)v.len);
+		}
+		v.data = data;
+		sngl_kept_len(data, v.len);
+		v.cap = v.len;
+	}
+	return v;
 }
 
-static sngl_list_bool sngl_list_bool__keep(sngl_list_bool v) {
+static void sngl_list_bool__drop(sngl_list_bool v) {
+	if (!sngl_let_go_shared(v.data)) {
+		sngl_drop(v.data);
+	}
+}
+
+static void sngl_list_bool__unshare(sngl_list_bool *l) {
+	if (!sngl_shared(l->data)) {
+		return;
+	}
+	sngl_list_bool v = *l;
+	sngl_let_go_shared(v.data);
 	bool *data = sngl_keep_alloc(sizeof(bool) * (size_t)(v.len + 1));
 	if (v.len > 0) {
 		memcpy(data, v.data, sizeof(bool) * (size_t)v.len);
 	}
 	v.data = data;
+	sngl_kept_len(data, v.len);
 	v.cap = v.len;
-	return v;
+	*l = v;
 }
 
 static void sngl_list_bool_grow_kept(sngl_list_bool *l, int64_t n) {
@@ -269,8 +338,10 @@ static void sngl_list_bool_grow_kept(sngl_list_bool *l, int64_t n) {
 }
 
 static void sngl_list_bool_push_kept(sngl_list_bool *l, bool v) {
+	sngl_list_bool__unshare(l);
 	sngl_list_bool_grow_kept(l, 1);
 	l->data[l->len++] = v;
+	sngl_kept_len(l->data, l->len);
 }
 
 static bool *sngl_list_bool_at(sngl_list_bool l, int64_t i) {
@@ -280,8 +351,58 @@ static bool *sngl_list_bool_at(sngl_list_bool l, int64_t i) {
 	return &l.data[i];
 }
 
+static void s___ref_bool__release(void *p) {
+	s___ref_bool *b = p;
+	(void)b;
+}
+
+static void s___ref_bool__rekeep(void *p) {
+	s___ref_bool *b = p;
+	(void)b;
+}
+
+static s___lambda0_caps s___lambda0_caps__keep(s___lambda0_caps v) {
+	v.visible__inst0 = ((s___ref_bool *)sngl_counted_retain(v.visible__inst0));
+	return v;
+}
+
+static void s___lambda0_caps__drop(s___lambda0_caps v) {
+	sngl_counted_release(v.visible__inst0);
+}
+
+static void s___lambda0_caps__visit(s___lambda0_caps v, sngl_visit fn) {
+	if ((v.visible__inst0) != NULL) {
+		fn(v.visible__inst0);
+	}
+}
+
+static void s___lambda0_caps__env__release(void *p) {
+	s___lambda0_caps__env *e = p;
+	s___lambda0_caps__drop(e->caps);
+	(void)e;
+}
+
+static void s___lambda0_caps__env__rekeep(void *p) {
+	s___lambda0_caps__env *e = p;
+	e->caps = s___lambda0_caps__keep(e->caps);
+	(void)e;
+}
+
+static void s___lambda0_caps__env__visit(void *p, sngl_visit fn) {
+	s___lambda0_caps__env *e = p;
+	s___lambda0_caps__visit(e->caps, fn);
+	(void)e;
+}
+
+static void *s___lambda0_caps__env__keep(const void *p) {
+	s___lambda0_caps__env *e = sngl_counted_new(p, sizeof(s___lambda0_caps__env), s___lambda0_caps__env__release, s___lambda0_caps__env__rekeep, s___lambda0_caps__env__visit);
+	e->hdr.counted = true;
+	s___lambda0_caps__env__rekeep(e);
+	return e;
+}
+
 static void s___lambda0__fn(void *env, bool a0) {
-	s___lambda0(*(s___lambda0_caps *)env, a0);
+	s___lambda0(((s___lambda0_caps__env *)env)->caps, a0);
 }
 
 static void sngl_dispatch_bool__void(bool a0, void *ctx) {
@@ -291,8 +412,13 @@ static void sngl_dispatch_bool__void(bool a0, void *ctx) {
 	sngl_call_leave(m);
 }
 
+static sngl_fn_bool__void sngl_fn_bool__void__keep(sngl_fn_bool__void v) {
+	v.env = sngl_env_keep(v.env);
+	return v;
+}
+
 static sngl_win32_look sngl_to_platform_win32__Look(s_platform_win32__Look v) {
-	return (sngl_win32_look){.flex = (double)v.flex, .gap = (int)v.gap, .padTop = (int)v.padTop, .padRight = (int)v.padRight, .padBottom = (int)v.padBottom, .padLeft = (int)v.padLeft, .minWidth = (int)v.minWidth, .minHeight = (int)v.minHeight, .color = (int)v.color, .background = (int)v.background, .fontPx = (int)v.fontPx, .hidden = (int)v.hidden};
+	return (sngl_win32_look){.flex = (double)v.flex, .gap = (int)v.gap, .padTop = (int)v.padTop, .padRight = (int)v.padRight, .padBottom = (int)v.padBottom, .padLeft = (int)v.padLeft, .minWidth = (int)v.minWidth, .width = (int)v.width, .height = (int)v.height, .align = (int)v.align, .color = (int)v.color, .background = (int)v.background, .fontPx = (int)v.fontPx, .hidden = (int)v.hidden};
 }
 
 static int64_t s_n;
@@ -308,7 +434,6 @@ static bool s___effects0_settling;
 static bool s___effects0_pending;
 static bool s___effects0_torn;
 static int64_t s___effects0_steps;
-static char * s___rel1;
 static char * s___rel3;
 static HWND s___n0;
 static HWND s___n1;
@@ -322,7 +447,9 @@ static void s_start(sngl_list_string args, sngl_fn_void__void run) {
 	if (sngl_list_string_index_of(args, SNGL_STR("--window")) >= 0) {
 		(run).fn((run).env);
 	}
-	puts(s___rel1);
+	char * __rel1 = sngl_cstring(SNGL_STR("after"));
+	puts(__rel1);
+	s_x_c__free(__rel1);
 }
 
 static void s___run(sngl_list_string args, sngl_fn_void__void run) {
@@ -330,7 +457,7 @@ static void s___run(sngl_list_string args, sngl_fn_void__void run) {
 }
 
 static void s___effect0_mount(void) {
-	s_handle__inst0 = (int64_t)sngl_win32_every((int)(s___effect0_key), (sngl_win32_fn)(void (*)(void))sngl_dispatch_void__void, (void *)sngl_heap_copy(&(sngl_fn_void__void[]){((sngl_fn_void__void){sngl_lambda1, NULL})}, sizeof(sngl_fn_void__void)), (sngl_win32_release)(void (*)(void))sngl_release);
+	s_handle__inst0 = (int64_t)sngl_win32_every((int)(s___effect0_key), (sngl_win32_fn)(void (*)(void))sngl_dispatch_void__void, (void *)sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){sngl_lambda1, NULL}))}, sizeof(sngl_fn_void__void)), (sngl_win32_release)(void (*)(void))sngl_release);
 }
 
 static void s___effect0_unmount(void) {
@@ -339,9 +466,10 @@ static void s___effect0_unmount(void) {
 
 static void s___effect0_down(void) {
 	{
+	sngl_list_int __kept2 = sngl_list_int__keep(((sngl_list_int){0}));
 	sngl_list_int *__slot2 = &(s___effect0_desired);
 	sngl_list_int__drop(*__slot2);
-	*__slot2 = sngl_list_int__keep(((sngl_list_int){0}));
+	*__slot2 = __kept2;
 }
 	sngl_list_int_push_kept(&(s___effect0_desired), 100);
 	for (struct { sngl_list_int l; int64_t i; } __loop3 = {s___effect0_live, 0}; __loop3.i < __loop3.l.len; __loop3.i++) { int64_t __effect0_i = __loop3.i; int64_t _ = __loop3.l.data[__loop3.i];
@@ -371,9 +499,10 @@ static void s___effect0_up(void) {
 		}
 	}
 	{
+	sngl_list_int __kept5 = sngl_list_int__keep(s___effect0_desired);
 	sngl_list_int *__slot5 = &(s___effect0_live);
 	sngl_list_int__drop(*__slot5);
-	*__slot5 = sngl_list_int__keep(s___effect0_desired);
+	*__slot5 = __kept5;
 }
 }
 
@@ -383,9 +512,10 @@ static void s___effect0_teardown(void) {
 		s___effect0_unmount();
 	}
 	{
+	sngl_list_int __kept7 = sngl_list_int__keep(((sngl_list_int){0}));
 	sngl_list_int *__slot7 = &(s___effect0_live);
 	sngl_list_int__drop(*__slot7);
-	*__slot7 = sngl_list_int__keep(((sngl_list_int){0}));
+	*__slot7 = __kept7;
 }
 }
 
@@ -395,9 +525,10 @@ static void s___effect1_unmount(void) {
 
 static void s___effect1_down(void) {
 	{
+	sngl_list_bool __kept8 = sngl_list_bool__keep(((sngl_list_bool){0}));
 	sngl_list_bool *__slot8 = &(s___effect1_desired);
 	sngl_list_bool__drop(*__slot8);
-	*__slot8 = sngl_list_bool__keep(((sngl_list_bool){0}));
+	*__slot8 = __kept8;
 }
 	sngl_list_bool_push_kept(&(s___effect1_desired), true);
 	for (struct { sngl_list_bool l; int64_t i; } __loop9 = {s___effect1_live, 0}; __loop9.i < __loop9.l.len; __loop9.i++) { int64_t __effect1_i = __loop9.i; bool _ = __loop9.l.data[__loop9.i];
@@ -414,9 +545,10 @@ static void s___effect1_down(void) {
 
 static void s___effect1_up(void) {
 	{
+	sngl_list_bool __kept10 = sngl_list_bool__keep(s___effect1_desired);
 	sngl_list_bool *__slot10 = &(s___effect1_live);
 	sngl_list_bool__drop(*__slot10);
-	*__slot10 = sngl_list_bool__keep(s___effect1_desired);
+	*__slot10 = __kept10;
 }
 }
 
@@ -425,9 +557,10 @@ static void s___effect1_teardown(void) {
 		s___effect1_unmount();
 	}
 	{
+	sngl_list_bool __kept12 = sngl_list_bool__keep(((sngl_list_bool){0}));
 	sngl_list_bool *__slot12 = &(s___effect1_live);
 	sngl_list_bool__drop(*__slot12);
-	*__slot12 = sngl_list_bool__keep(((sngl_list_bool){0}));
+	*__slot12 = __kept12;
 }
 }
 
@@ -459,7 +592,6 @@ static void s___snglTeardown(void) {
 	s___effects0_torn = true;
 	s___effect1_teardown();
 	s___effect0_teardown();
-	s_x_c__free(s___rel1);
 	s_x_c__free(s___rel3);
 }
 
@@ -476,7 +608,7 @@ static void sngl_init(void) {
 	s_n = 0;
 	s_stopped = false;
 	s_handle__inst0 = 0;
-	s_visible__inst0 = ((s___ref_bool *)sngl_heap_copy(&(s___ref_bool[]){(s___ref_bool){.value = true}}, sizeof(s___ref_bool)));
+	s_visible__inst0 = ((s___ref_bool *)sngl_counted_retain(((s___ref_bool *)sngl_counted_new(&(s___ref_bool[]){(s___ref_bool){.value = true}}, sizeof(s___ref_bool), s___ref_bool__release, s___ref_bool__rekeep, NULL))));
 	s___effect0_key = 0;
 	s___effect0_live = sngl_list_int__keep(((sngl_list_int){0}));
 	s___effect0_desired = sngl_list_int__keep(((sngl_list_int){0}));
@@ -486,18 +618,17 @@ static void sngl_init(void) {
 	s___effects0_pending = false;
 	s___effects0_torn = false;
 	s___effects0_steps = 0;
-	s___rel1 = sngl_cstring(SNGL_STR("after"));
 	s___rel3 = sngl_cstring(SNGL_STR("unmount"));
 }
 
 static void sngl_build(void) {
 	s___n0 = sngl_win32_toplevel();
-	(int64_t)SetWindowTextW((HWND)(s___n0), (const unsigned short *)sngl_utf16(SNGL_STR("")));
+	(void)(int64_t)SetWindowTextW((HWND)(s___n0), (const unsigned short *)sngl_utf16(SNGL_STR("")));
 	sngl_win32_set_visible(s___n0, (int)((s_visible__inst0->value ? 1 : 0)));
-	sngl_win32_on_visible(s___n0, (sngl_win32_bool_fn)(void (*)(void))sngl_dispatch_bool__void, (void *)sngl_heap_copy(&(sngl_fn_bool__void[]){((sngl_fn_bool__void){s___lambda0__fn, sngl_heap_copy(&(s___lambda0_caps[]){(s___lambda0_caps){.visible__inst0 = s_visible__inst0}}, sizeof(s___lambda0_caps))})}, sizeof(sngl_fn_bool__void)), (sngl_win32_release)(void (*)(void))sngl_release);
+	sngl_win32_on_visible(s___n0, (sngl_win32_bool_fn)(void (*)(void))sngl_dispatch_bool__void, (void *)sngl_heap_copy(&(sngl_fn_bool__void[]){sngl_fn_bool__void__keep(((sngl_fn_bool__void){s___lambda0__fn, sngl_alloc_copy(&(s___lambda0_caps__env[]){{{s___lambda0_caps__env__keep, false}, (s___lambda0_caps){.visible__inst0 = s_visible__inst0}}}, sizeof(s___lambda0_caps__env))}))}, sizeof(sngl_fn_bool__void)), (sngl_win32_release)(void (*)(void))sngl_release);
 	s___n1 = sngl_win32_text();
 	sngl_win32_set_text(s___n1, (const unsigned short *)sngl_utf16(sngl_int_format((int64_t)(s_n))));
-	sngl_win32_set_look(s___n1, sngl_to_platform_win32__Look((s_platform_win32__Look){.flex = 0.0, .gap = 0, .padTop = 0, .padRight = 0, .padBottom = 0, .padLeft = 0, .minWidth = 0, .minHeight = 0, .color = -1, .background = -1, .fontPx = 0, .hidden = 0}));
+	sngl_win32_set_look(s___n1, sngl_to_platform_win32__Look((s_platform_win32__Look){.flex = 0.0, .gap = 0, .padTop = 0, .padRight = 0, .padBottom = 0, .padLeft = 0, .minWidth = 0, .width = 0, .height = 0, .align = 0, .color = -1, .background = -1, .fontPx = 0, .hidden = 0}));
 	sngl_win32_append(s___n0, s___n1);
 	sngl_win32_attach(s___n0);
 	s___effects0_settle();
@@ -508,7 +639,7 @@ static bool sngl_win32_started;
 static void sngl_win32_start(void *env) {
 	(void)env;
 	if (sngl_win32_started) {
-		sngl_win32_refuse_run_again("app.sngl:19:16");
+		sngl_win32_refuse_run_again("app.sngl:18:16");
 	}
 	sngl_win32_started = true;
 	sngl_win32_present();
@@ -518,6 +649,7 @@ static void sngl_win32_start(void *env) {
 
 int main(int argc, char **argv) {
 	sngl_win32_hold();
+	sngl_win32_carry(sngl_win32_assets);
 	sngl_turn_enter();
 	sngl_init();
 	sngl_build();
@@ -563,6 +695,7 @@ flag -luuid
 flag -lwindowscodecs
 flag -lurlmon
 flag -lgdiplus
+flag -lwinhttp
 target windows/amd64
 -- out/c/win32/sngl_win32_assets.c --
 /* Code generated by sngl. DO NOT EDIT. */
@@ -572,4 +705,4 @@ const sngl_win32_asset sngl_win32_assets[] = {
 	{NULL, NULL, 0},
 };
 -- run/c/win32 --
-pass sha256:818658249fb14d7eabf89fe99a618eda
+pass sha256:3d8f9b6fd739ad758ee784e7caccdb31

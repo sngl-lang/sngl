@@ -3,7 +3,8 @@
 # a select per call site, its effects being state, and builds the wrapper
 # there as an instance whose method the select's trigger is, which a test had
 # no route to: the trigger was restored to the event, whose invoker takes a
-# label, so the int choice did not compile.
+# label, so the int choice did not compile. gtk4 now refuses the test, whose
+# trigger reaches a select inside an instance built at run time (#318).
 
 sngl test --platform=none app.sngl
 stdout '2 tests, 0 failures'
@@ -17,8 +18,8 @@ stdout '2 tests, 0 failures'
 sngl test --platform=fyne --language=go app.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
-stdout '2 tests, 0 failures'
+! sngl test --platform=gtk4 --language=go app.sngl
+stderr 'app.sngl:49:22: the test raises `change` through the target''s override of the event.*#318'
 
 sngl test --platform=android --language=kotlin app.sngl
 stdout '2 tests, 0 failures'
@@ -111,7 +112,7 @@ sha256:f5540962254c791ec75dfb7f870bcc41
   ]
 }
 -- testrun/bubbletea/go/app.sngl/panel/1 --
-sha256:eaee05d334672e2de68f1184f780006c
+sha256:ea5d4631bf65e8f0f618b8dbfb9ef4b4
 {
   "results": [
     {
@@ -131,7 +132,7 @@ sha256:442be1484b73844f56521b78a3ebb49e
   ]
 }
 -- testrun/fyne/go/app.sngl/panel/1 --
-sha256:5596c98390d53383d0cf76ec90ec2b67
+sha256:c50d468d5e4e61d8b8bc9f991f9b95b4
 {
   "results": [
     {
@@ -141,7 +142,7 @@ sha256:5596c98390d53383d0cf76ec90ec2b67
   ]
 }
 -- testrun/gtk4/go/app.sngl/branch/1 --
-sha256:3c2f39ea29271324dcc0f57fa2f0cb8e
+sha256:09b13401b86a635ee0e99555e3387443
 {
   "results": [
     {
@@ -150,18 +151,8 @@ sha256:3c2f39ea29271324dcc0f57fa2f0cb8e
     }
   ]
 }
--- testrun/gtk4/go/app.sngl/panel/1 --
-sha256:b7a7cd73cc2397f71b43dab0720b4468
-{
-  "results": [
-    {
-      "Desc": "ATypedSelectInATab",
-      "Passed": true
-    }
-  ]
-}
 -- testrun/html/none/app.sngl/branch/1 --
-sha256:38c54b3d81a445a60ae139bb7e3ea0b4
+sha256:70b7a98b1335880de5bb639931cf5ce6
 {
   "results": [
     {
@@ -171,7 +162,7 @@ sha256:38c54b3d81a445a60ae139bb7e3ea0b4
   ]
 }
 -- testrun/html/none/app.sngl/panel/1 --
-sha256:4ca77e265468b0061347369dab07e0e0
+sha256:3e464cbc285d3eefd52c081fafe9368f
 {
   "results": [
     {

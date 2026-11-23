@@ -12,6 +12,7 @@ import (
 	"syscall"
 
 	"github.com/spf13/cobra"
+	"github.com/spf13/pflag"
 
 	_ "duckfam.us/sngl/codegen/lang"
 	_ "duckfam.us/sngl/codegen/platform"
@@ -19,9 +20,10 @@ import (
 )
 
 var rootCmd = &cobra.Command{
-	Use:          "sngl",
-	Short:        "SNGL compiler and toolchain",
-	SilenceUsage: true,
+	Use:           "sngl",
+	Short:         "SNGL compiler and toolchain",
+	SilenceUsage:  true,
+	SilenceErrors: true,
 }
 
 func init() {
@@ -30,6 +32,12 @@ func init() {
 	rootCmd.PersistentFlags().BoolP("quiet", "q", false, "suppress non-error output")
 	rootCmd.PersistentFlags().BoolP("verbose", "v", false, "verbose output (info-level logging)")
 	rootCmd.PersistentFlags().Bool("debug", false, "debug output (debug-level logging)")
+	rootCmd.SetGlobalNormalizationFunc(func(_ *pflag.FlagSet, name string) pflag.NormalizedName {
+		if name == "lang" {
+			name = "language"
+		}
+		return pflag.NormalizedName(name)
+	})
 
 	rootCmd.PersistentPreRunE = func(cmd *cobra.Command, args []string) error {
 		if dir, _ := cmd.Flags().GetString("directory"); dir != "" {

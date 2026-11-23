@@ -16,10 +16,18 @@
 
 #include <windows.h>
 
+#include "sngl_http.h"
+
 typedef void (*sngl_win32_fn)(void *ctx);
 typedef void (*sngl_win32_bool_fn)(int value, void *ctx);
 typedef void (*sngl_win32_double_fn)(double value, void *ctx);
 typedef void (*sngl_win32_release)(void *ctx);
+
+/* sngl_post queues fn on the message loop, behind what it already holds:
+ * the C runtime's (sngl.h), which this runtime defines, declared here for a
+ * program in a language other than C, which reaches it through the Go
+ * wrappers. */
+void sngl_post(sngl_win32_fn fn, void *ctx, sngl_win32_release release);
 
 /* sngl_win32_init registers the runtime's window classes and makes the
  * hidden window every node starts under. Each sngl_win32_* below calls it
@@ -50,6 +58,7 @@ void sngl_win32_step(void);
 
 HWND sngl_win32_toplevel(void);
 HWND sngl_win32_box(int vertical);
+HWND sngl_win32_contents(void);
 /* sngl_win32_set_vertical is a box's axis, or a divider's. */
 void sngl_win32_set_vertical(HWND box, int vertical);
 /* sngl_win32_set_mode is how a box lays its children out: 0 along its axis,
@@ -127,6 +136,16 @@ void sngl_win32_set_scaling(HWND w, int mode);
 void sngl_win32_on_paint(HWND w, sngl_win32_paint_fn fn, void *ctx, sngl_win32_release release);
 void sngl_win32_redraw(HWND w);
 
+/* sngl_win32_drawing is a picture, as sngl_win32_picture is, whose bitmap is
+ * painted by the function sngl_win32_drawing_on_paint connects, at the size
+ * sngl_win32_set_drawing_width and sngl_win32_set_drawing_height give in
+ * pixels; sngl_win32_drawing_redraw paints it again. */
+HWND sngl_win32_drawing(void);
+void sngl_win32_set_drawing_width(HWND w, double width);
+void sngl_win32_set_drawing_height(HWND w, double height);
+void sngl_win32_drawing_on_paint(HWND w, sngl_win32_paint_fn fn, void *ctx, sngl_win32_release release);
+void sngl_win32_drawing_redraw(HWND w);
+
 /* sngl_win32_flow is a flow of rich text: a window that wraps and draws the
  * words of the spans it holds, made by sngl_win32_span and put in it, or in
  * a span in it, by sngl_win32_append. A span is a window never shown,
@@ -170,19 +189,32 @@ void sngl_win32_gfx_fill(sngl_win32_gfx *g, int preserve);
 void sngl_win32_gfx_stroke(sngl_win32_gfx *g);
 void sngl_win32_gfx_font(sngl_win32_gfx *g, const unsigned short *family, double size);
 void sngl_win32_gfx_text(sngl_win32_gfx *g, const unsigned short *text);
+/* translate and scale map the space drawn in afterwards, and clip limits
+ * what is drawn to the current path, which it ends; restore undoes each.
+ * image paints the picture a URL names into the box at x, y sized w by h,
+ * as sngl_win32_set_url finds one, and repaints the drawing once a fetched
+ * one arrives. */
+void sngl_win32_gfx_translate(sngl_win32_gfx *g, double x, double y);
+void sngl_win32_gfx_scale(sngl_win32_gfx *g, double x, double y);
+void sngl_win32_gfx_clip(sngl_win32_gfx *g);
+void sngl_win32_gfx_image(sngl_win32_gfx *g, const unsigned short *url, double x, double y, double w, double h);
 void sngl_win32_set_url(HWND w, const unsigned short *url);
 const char *sngl_win32_image_failure(HWND w);
 void sngl_win32_on_load(HWND w, sngl_win32_fn fn, void *ctx, sngl_win32_release release);
 void sngl_win32_on_failed(HWND w, sngl_win32_fn fn, void *ctx, sngl_win32_release release);
 
-/* The files a program carries, which its build defines, ending at a NULL
- * name: each by the path its URL names. */
+/* The files a program carries, each by the path its URL names. A C program's
+ * build defines sngl_win32_assets, ending at a NULL name, and its entry hands
+ * it to sngl_win32_carry; a Go program embeds its files and hands each to
+ * sngl_win32_carry_file, which copies it. Either before the program builds. */
 typedef struct {
 	const char *name;
 	const unsigned char *data;
 	size_t len;
 } sngl_win32_asset;
 extern const sngl_win32_asset sngl_win32_assets[];
+void sngl_win32_carry(const sngl_win32_asset *assets);
+void sngl_win32_carry_file(const char *name, const char *data, int len);
 
 /* sngl_win32_table is a list view of rows and columns. sngl_win32_fill_table
  * gives it its columns, one a line, and its rows, one a line of cells
@@ -238,6 +270,12 @@ int sngl_win32_choose(HWND w, const unsigned short *label);
  * the window they are in out again. */
 void sngl_win32_append(HWND parent, HWND child);
 void sngl_win32_insert(HWND parent, HWND child, HWND before);
+
+/* sngl_win32_slot_anchor is the hidden child of parent a render slot's
+ * entries go before: anchor, the one it answered last, while parent still
+ * holds it, and a new one otherwise; NULL for a container that keeps none.
+ * gtk4's sngl_slot_anchor is the same. */
+HWND sngl_win32_slot_anchor(HWND parent, HWND anchor);
 
 /* sngl_win32_remove destroys child, which is one of parent's children. */
 void sngl_win32_remove(HWND parent, HWND child);
@@ -330,15 +368,18 @@ int sngl_win32_snapshot(const char *path, int width, int height);
 
 /* sngl_win32_look is what a node's style asks of the layout and the paint:
  * how much of a box's spare room it takes (flex), the gap a box leaves
- * between its children, the room inside its edges, its least size, and its
- * colors and font size, and whether its style's display hides it. A color
+ * between its children, the room inside its edges, its least size and the
+ * size its style gives it, where a line box places its children across it,
+ * its colors and font size, and whether its style's display hides it. A color
  * is 0xRRGGBB, or -1 for the system's; a size of 0 is the system's. Its
  * fields are named as sngl:platform/win32's Look, which crosses as one. */
 typedef struct sngl_win32_look {
 	double flex;
 	int gap;
 	int padTop, padRight, padBottom, padLeft;
-	int minWidth, minHeight;
+	int minWidth;
+	int width, height;
+	int align;
 	int color, background;
 	int fontPx;
 	int hidden;
@@ -402,5 +443,6 @@ void sngl_win32_fire_reach_end(HWND w);
  * sngl_win32_cancel is given the id it returns, which releases ctx. */
 int sngl_win32_every(int ms, sngl_win32_fn fn, void *ctx, sngl_win32_release release);
 void sngl_win32_cancel(int id);
+
 
 #endif

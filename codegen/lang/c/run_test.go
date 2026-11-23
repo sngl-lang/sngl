@@ -18,6 +18,7 @@ import (
 
 	"duckfam.us/sngl/codegen"
 	clang "duckfam.us/sngl/codegen/lang/c"
+	"duckfam.us/sngl/codegen/platform/win32"
 	"duckfam.us/sngl/internal/checker"
 	"duckfam.us/sngl/internal/lower"
 	"duckfam.us/sngl/internal/optimize"
@@ -70,9 +71,8 @@ func TestRun(t *testing.T) {
 			for _, cc := range clang.Matrix() {
 				// Built again under AddressSanitizer and UBSan, which stop it at
 				// the first undefined behavior or bad access, the arena's
-				// included, where the compiler has them. Leaks are not checked:
-				// a closure's environment is never given back
-				// (design/ownership.md).
+				// included, and at exit at a block nothing reaches, where the
+				// compiler has them.
 				builds := map[string][]string{}
 				if !cc.Windows {
 					builds["sanitized"] = sanitize
@@ -97,9 +97,6 @@ func TestRun(t *testing.T) {
 						exe := filepath.Join(dir, cc.Name+"-"+variant)
 						if err := cc.Build(dir, []string{"main.c", "sngl.c"}, exe, std, extra...); err != nil {
 							t.Fatalf("%v\nprogram.c:\n%s", err, program)
-						}
-						if extra != nil {
-							t.Setenv("ASAN_OPTIONS", "detect_leaks=0")
 						}
 						if got, want := run(t, cc, exe), string(files["want"]); got != want {
 							t.Fatalf("printed\n%s\nwant\n%s\nprogram.c:\n%s", got, want, program)
@@ -185,6 +182,11 @@ func translate(t *testing.T, src []byte) []byte {
 	// what it reaches from, and is itself never written.
 	keep := &ir.Func{Name: "testKeep", IsTest: true, Synthesized: true}
 	for _, fn := range pkg.Funcs {
+		// A generic function is written for the types its callers name,
+		// and a type parameter has no zero to call it with here.
+		if len(fn.TypeParams) > 0 {
+			continue
+		}
 		args := make([]ir.CallArg, len(fn.Params))
 		for i, p := range fn.Params {
 			args[i] = ir.CallArg{Value: ir.ZeroExpr(p.Type)}
@@ -243,11 +245,23 @@ func run(t *testing.T, cc clang.Compiler, exe string) string {
 		}
 		name, args = wine, []string{exe}
 	}
-	var out, stderr bytes.Buffer
+	var out bytes.Buffer
 	cmd := exec.Command(name, args...)
-	cmd.Stdout, cmd.Stderr = &out, &stderr
-	if err := cmd.Run(); err != nil {
-		t.Fatalf("%s: %v\n%s", exe, err, stderr.String())
+	if cc.Windows {
+		env, err := win32.WineEnv(t.Context())
+		if err != nil {
+			t.Fatal(err)
+		}
+		cmd.Env = env
 	}
+	cmd.Stdout = &out
+	stderr, err := win32.StderrToFile(cmd)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := cmd.Run(); err != nil {
+		t.Fatalf("%s: %v\n%s", exe, err, stderr())
+	}
+	stderr()
 	return strings.ReplaceAll(out.String(), "\r\n", "\n")
 }

@@ -12,23 +12,37 @@
 
 sngl test --platform=win32 --language=c forward.sngl
 stdout 'ok +1 tests, 0 failures'
+sngl test --platform=win32 --language=go forward.sngl
+stdout 'ok +1 tests, 0 failures'
 
 sngl test --platform=win32 --language=c deepfire.sngl
+stdout 'ok +1 tests, 0 failures'
+sngl test --platform=win32 --language=go deepfire.sngl
 stdout 'ok +1 tests, 0 failures'
 
 sngl test --platform=win32 --language=c reserved.sngl
 stdout 'ok +1 tests, 0 failures'
+sngl test --platform=win32 --language=go reserved.sngl
+stdout 'ok +1 tests, 0 failures'
 
 sngl test --platform=win32 --language=c context.sngl
+stdout 'ok +1 tests, 0 failures'
+sngl test --platform=win32 --language=go context.sngl
 stdout 'ok +1 tests, 0 failures'
 
 sngl test --platform=win32 --language=c panel.sngl
 stdout 'ok +1 tests, 0 failures'
+sngl test --platform=win32 --language=go panel.sngl
+stdout 'ok +1 tests, 0 failures'
 
 sngl test --platform=win32 --language=c branch.sngl
 stdout 'ok +2 tests, 0 failures'
+sngl test --platform=win32 --language=go branch.sngl
+stdout 'ok +2 tests, 0 failures'
 
 sngl test --platform=win32 --language=c slot.sngl
+stdout 'ok +1 tests, 0 failures'
+sngl test --platform=win32 --language=go slot.sngl
 stdout 'ok +1 tests, 0 failures'
 
 # A component with state of its own is a record on win32, which keeps it
@@ -38,6 +52,8 @@ stdout 'ok +1 tests, 0 failures'
 # event it raises, and null once the loop no longer makes it.
 
 sngl test --platform=win32 --language=c copies.sngl
+stdout 'ok +2 tests, 0 failures'
+sngl test --platform=win32 --language=go copies.sngl
 stdout 'ok +2 tests, 0 failures'
 
 -- forward.sngl --
@@ -379,7 +395,7 @@ window {
     main
 }
 -- testrun/win32/c/branch.sngl/branch/1 --
-sha256:bade3056726911d906d9f006de8cfffd
+sha256:7e1989ac1083c88b2d297e0d11af2f67
 {
   "results": [
     {
@@ -393,7 +409,7 @@ sha256:bade3056726911d906d9f006de8cfffd
   ]
 }
 -- testrun/win32/c/context.sngl/main/1 --
-sha256:e60a73772866cceb1d8216937ea94028
+sha256:a928a77e3a1cc78d6708c25d6aef6aa6
 {
   "results": [
     {
@@ -403,7 +419,7 @@ sha256:e60a73772866cceb1d8216937ea94028
   ]
 }
 -- testrun/win32/c/copies.sngl/main/1 --
-sha256:4dd9d827b8f15a7698037a9f6016586d
+sha256:e1748bb39de776ccac2e7b66f0b4222e
 {
   "results": [
     {
@@ -417,7 +433,7 @@ sha256:4dd9d827b8f15a7698037a9f6016586d
   ]
 }
 -- testrun/win32/c/deepfire.sngl/main/1 --
-sha256:dabdf344fe561ab264a7b98a8b2b4fa5
+sha256:d4131477c3ac9255593e7566567207b7
 {
   "results": [
     {
@@ -427,7 +443,7 @@ sha256:dabdf344fe561ab264a7b98a8b2b4fa5
   ]
 }
 -- testrun/win32/c/forward.sngl/main/1 --
-sha256:563651e0083bdb98be71b038072ef6f3
+sha256:74c683e4af5d1ce8728461b54d514f78
 {
   "results": [
     {
@@ -437,7 +453,7 @@ sha256:563651e0083bdb98be71b038072ef6f3
   ]
 }
 -- testrun/win32/c/panel.sngl/panel/1 --
-sha256:ae4ec99527068e8b05817531a73eeaa1
+sha256:0923e6d70a0edc3b33073992eef19776
 {
   "results": [
     {
@@ -447,7 +463,7 @@ sha256:ae4ec99527068e8b05817531a73eeaa1
   ]
 }
 -- testrun/win32/c/reserved.sngl/main/1 --
-sha256:10f5df445b1439fbe40d1644b3219b5a
+sha256:fc4e19bcac9a5259165b858374a22ac6
 {
   "results": [
     {
@@ -457,7 +473,95 @@ sha256:10f5df445b1439fbe40d1644b3219b5a
   ]
 }
 -- testrun/win32/c/slot.sngl/main/1 --
-sha256:68ef5dd2ee0edd57d1a7f2acfa306555
+sha256:ef57fb805261b27a56f5b8b28ab98ea1
+{
+  "results": [
+    {
+      "Desc": "HandlerReadsItsContentsLoop",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/branch.sngl/branch/1 --
+sha256:27aa04c3bc3d904ee81e6678267d6df7
+{
+  "results": [
+    {
+      "Desc": "Branch",
+      "Passed": true
+    },
+    {
+      "Desc": "GoneWithItsBranch",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/context.sngl/main/1 --
+sha256:faa65361da5dfc9e72981805255f70d8
+{
+  "results": [
+    {
+      "Desc": "Context",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/copies.sngl/main/1 --
+sha256:c326e64d9b3de405e2a4241263c5ca23
+{
+  "results": [
+    {
+      "Desc": "Drop",
+      "Passed": true
+    },
+    {
+      "Desc": "Reorder",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/deepfire.sngl/main/1 --
+sha256:6f489074954f443c34d7ba4f2688dde1
+{
+  "results": [
+    {
+      "Desc": "Fire",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/forward.sngl/main/1 --
+sha256:6e6e9e1207916a92d01bbf906050fbac
+{
+  "results": [
+    {
+      "Desc": "Forward",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/panel.sngl/panel/1 --
+sha256:acc18ca84f1ce01854efb2ca47762702
+{
+  "results": [
+    {
+      "Desc": "Panel",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/reserved.sngl/main/1 --
+sha256:f2bf074a85186632e08d21481459e12c
+{
+  "results": [
+    {
+      "Desc": "Reserved",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/slot.sngl/main/1 --
+sha256:f99615ff52a69988be9cc2987de018c0
 {
   "results": [
     {

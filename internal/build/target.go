@@ -2,11 +2,13 @@ package build
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 
 	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/codegen"
+	"duckfam.us/sngl/internal/checker"
 	"duckfam.us/sngl/ir"
 )
 
@@ -30,7 +32,7 @@ func IsInterpreted(t Target) bool {
 }
 
 // SelectedTargets is the caller's own target selection, as the checker takes
-// it. One of `--lang`/`--platform` alone is still a target: a platform
+// it. One of `--language`/`--platform` alone is still a target: a platform
 // selected without a language loads that platform's package, which carries its
 // overrides.
 func SelectedTargets(lang, plat string) []ir.StaticTarget {
@@ -56,7 +58,7 @@ func ResolveLangPlat(cliLang, cliPlat string) (string, string, error) {
 		return langs[0], cliPlat, nil
 	}
 	if cliLang != "" && cliPlat == "" {
-		return "", "", fmt.Errorf("--platform is required when --lang is specified")
+		return "", "", fmt.Errorf("--platform is required when --language is specified")
 	}
 	return cliLang, cliPlat, nil
 }
@@ -115,6 +117,11 @@ func ResolveTargets(pkg *ir.Package, cliLang, cliPlat string, cliOpts map[string
 			if o.Lang == cliLang && o.Platform == cliPlat {
 				base = o.Options
 				break
+			}
+		}
+		if base == nil {
+			if err := validateUndeclaredTargetOpts(cliLang, cliPlat, cliOpts); err != nil {
+				return nil, err
 			}
 		}
 		t := Target{Lang: cliLang, Platform: cliPlat, Options: cloneStructLit(base)}
@@ -182,6 +189,47 @@ func validateCLIOptsAcrossTargets(kv map[string]string, targets []Target) error 
 	return nil
 }
 
+// A target no output block declares carries no schema, so its keys are
+// checked against the props of the three components an output block would
+// have instantiated: `output`, the language's and the platform's.
+func validateUndeclaredTargetOpts(lang, plat string, kv map[string]string) error {
+	if len(kv) == 0 {
+		return nil
+	}
+	known := map[string]bool{}
+	addProps := func(docs []*ast.Document, component string) {
+		for _, doc := range docs {
+			for _, stmt := range doc.Stmts {
+				decl, ok := stmt.(*ast.ComponentDecl)
+				if !ok || decl.Name != component {
+					continue
+				}
+				for _, p := range decl.Props.Props {
+					if param, ok := p.(ast.Param); ok {
+						known[param.Name] = true
+					}
+				}
+			}
+		}
+	}
+	platDocs := codegen.PlatformDocs(codegen.LookupPlatform(plat))
+	langDocs := codegen.LangDocs(codegen.LookupLang(lang))
+	if len(platDocs) == 0 && len(langDocs) == 0 {
+		return nil
+	}
+	addProps(checker.PackageDocsFor("builtin"), "output")
+	addProps(langDocs, "language")
+	addProps(platDocs, "platform")
+	for k := range kv {
+		if known[k] || buildOnlyOpts[k] {
+			continue
+		}
+		available := slices.Sorted(maps.Keys(known))
+		return fmt.Errorf("unknown --opt %q for %s/%s (available: %v)", k, lang, plat, available)
+	}
+	return nil
+}
+
 // The Fields slice is copied so a per-target option mutation (CLI overlay,
 // projectDir injection) cannot reach the IR shared across targets.
 func cloneStructLit(src *ir.StructLit) *ir.StructLit {
@@ -205,6 +253,10 @@ var buildOnlyOpts = map[string]bool{
 	"rootComponent": true,
 	"projectDir":    true,
 	"executable":    true,
+	// gtk4's Configure reads gir before any target is chosen, and `sngl run`
+	// reads host for an interpreted target.
+	"gir":  true,
+	"host": true,
 }
 
 // A non-string field's value is parsed as a SNGL const expression and checked

@@ -16,7 +16,7 @@ stderr 'other_language.md:1: mode=island on a "go" fence'
 # A live fence that does not parse reports at the fence, not at the import.
 ! sngl check broken.sngl
 stderr 'broken.md:1:'
-stderr 'unexpected'
+stderr 'is never closed'
 
 # Two islands claiming one alias for two packages is not renamed here:
 # rewriting an alias means resolving every name under it, which is checking, and

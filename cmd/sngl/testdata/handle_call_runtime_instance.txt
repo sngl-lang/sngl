@@ -4,15 +4,15 @@
 # still held the call when the inliner asked which copy it meant, and the
 # build was refused as a node rendered more than once, though the component
 # was spliced into each place and its own body was dropped after.
-sngl generate --platform gtk4 --lang go -o out p.sngl
+sngl generate --platform gtk4 --language go -o out p.sngl
 ! stderr 'rendered more than once'
 
 # A handler that calls it and writes the page's state as well moves into the
 # branch's component with it, its write raised to the page, which makes it.
-sngl generate --platform gtk4 --lang go -o writes writes.sngl
+sngl generate --platform gtk4 --language go -o writes writes.sngl
 
 # bubbletea keeps a run-time instance's state where a call reaches it.
-sngl generate --platform bubbletea --lang go -o tea p.sngl
+sngl generate --platform bubbletea --language go -o tea p.sngl
 
 # A component whose body calls a method of its own node, spliced twice, gives
 # each copy its own `#ask`, or both calls name one node rendered twice.
@@ -21,9 +21,9 @@ sngl generate --platform bubbletea --lang go -o tea p.sngl
 # named.sngl is spliced by passInlinePure, which gave each copy a handle of its
 # own but not the one a wrapper of passImplicitState holds for the query it
 # moved (Wraps).
-sngl generate --platform gtk4 --lang go -o twice twice.sngl
-sngl generate --platform html --lang go -o twice-html twice.sngl
-sngl generate --platform gtk4 --lang go -o named named.sngl
+sngl generate --platform gtk4 --language go -o twice twice.sngl
+sngl generate --platform html --language go -o twice-html twice.sngl
+sngl generate --platform gtk4 --language go -o named named.sngl
 
 -- p.sngl --
 import async "sngl:async"

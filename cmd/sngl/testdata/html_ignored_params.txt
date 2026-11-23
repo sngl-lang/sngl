@@ -3,7 +3,7 @@
 # of times in one list; JavaScript binds it once, so the bundle of a component
 # html builds at run time refused `props.pick ?? ((_, _) => …)` until the
 # second was named `_1`.
-sngl generate --platform html --lang go -o out p.sngl
+sngl generate --platform html --language go -o out p.sngl
 exists out/server.go
 
 -- p.sngl --

@@ -9,22 +9,22 @@
 # a page built for bubbletea got a diagnostic about a path nothing routes.
 #
 # So these are build errors now, and they arrive only for the target that has
-# routes. That also makes them reachable by `--lang none`, which serves the
+# routes. That also makes them reachable by `--language none`, which serves the
 # page as a file: the placeholder is refused there for a different reason
-# (route_param_static_refused.txt), so this asks --lang go.
+# (route_param_static_refused.txt), so this asks --language go.
 #
 # The other direction is held too: a field the path names no placeholder for
 # is refused, since a page's params all travel in its path
 # (nav_html_refused.txt).
 
-! sngl generate --lang go --platform html -o out-missing missing.sngl
+! sngl generate --language go --platform html -o out-missing missing.sngl
 stderr 'page "a"''s href /p/\{slug\} names \{slug\}, but its params have no field "slug"'
 
-! sngl generate --lang go --platform html -o out-unparseable unparseable.sngl
+! sngl generate --language go --platform html -o out-unparseable unparseable.sngl
 stderr 'page "b"''s href /t/\{tags\} names \{tags\}, which arrives as text, and field "tags" is list\[string\], which a path cannot carry'
 
 # A path naming every field, each of a type it can carry, is served.
-sngl generate --lang go --platform html -o out-ok ok.sngl
+sngl generate --language go --platform html -o out-ok ok.sngl
 
 -- missing.sngl --
 import "sngl:platform/html"

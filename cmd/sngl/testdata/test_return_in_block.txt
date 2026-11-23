@@ -9,7 +9,7 @@ sngl test guards.sngl
 stdout '4 tests, 0 failures'
 
 # Same program, same answers, through a real backend.
-sngl generate --platform html --lang none -o out guards.sngl
+sngl generate --platform html --language none -o out guards.sngl
 grep 'return "zero"' out/index.html
 
 # A zero-arg computed is called where its result is what the position wants.

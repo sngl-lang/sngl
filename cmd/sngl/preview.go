@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -165,7 +166,10 @@ func (s *previewServer) watch() {
 	}
 	defer watcher.Close()
 
-	if err := watcher.Add(s.sourceFile); err != nil {
+	// The directory, not the file: an editor that saves by renaming a new
+	// file over the old one leaves a watch on the file watching nothing.
+	source := filepath.Clean(s.sourceFile)
+	if err := watcher.Add(filepath.Dir(source)); err != nil {
 		log.Printf("fsnotify watch: %v", err)
 		return
 	}
@@ -177,7 +181,7 @@ func (s *previewServer) watch() {
 			if !ok {
 				return
 			}
-			if event.Op&(fsnotify.Write|fsnotify.Create) == 0 {
+			if filepath.Clean(event.Name) != source || event.Op&(fsnotify.Write|fsnotify.Create) == 0 {
 				continue
 			}
 			if debounce != nil {
@@ -391,7 +395,14 @@ func (s *previewServer) handleAppGet(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if doc != nil {
+		// A window's own state is declared in its body, one level down.
+		stmts := slices.Clone(doc.Stmts)
 		for _, stmt := range doc.Stmts {
+			if vn, ok := stmt.(*ast.VisualNode); ok {
+				stmts = append(stmts, vn.Block.Stmts...)
+			}
+		}
+		for _, stmt := range stmts {
 			switch s := stmt.(type) {
 			case *ast.VarDecl:
 				for _, spec := range s.Specs {

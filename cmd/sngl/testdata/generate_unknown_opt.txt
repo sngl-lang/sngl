@@ -8,6 +8,12 @@ stderr 'unknown --opt "port"'
 # accepted; targets that don't declare it silently skip applying it.
 sngl generate --opt listen=127.0.0.1:9000 --out=out app.sngl
 
+# A target the flags name and no output block declares has no schema of its
+# own, so a key is checked against what its components declare.
+! sngl generate --language go --platform bubbletea --opt bogus=1 --out=out2 bare.sngl
+stderr 'unknown --opt "bogus" for go/bubbletea'
+sngl generate --language go --platform bubbletea --opt package=foo --opt name=App --out=out2 bare.sngl
+
 -- app.sngl --
 import . "sngl:ui"
 
@@ -21,4 +27,11 @@ component main node {
 
 window {
     main
+}
+
+-- bare.sngl --
+import "sngl:ui"
+
+ui.window {
+    ui.text(value="hi")
 }

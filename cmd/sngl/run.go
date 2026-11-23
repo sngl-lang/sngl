@@ -23,13 +23,13 @@ var runCmd = &cobra.Command{
 }
 
 func init() {
-	runCmd.Flags().String("lang", "", "target language")
+	runCmd.Flags().String("language", "", "target language (alias --lang)")
 	runCmd.Flags().String("platform", "", "target platform")
 	runCmd.Flags().StringSlice("opt", nil, "generator options (key=value)")
 }
 
 func runRun(cmd *cobra.Command, args []string) error {
-	cliLang, _ := cmd.Flags().GetString("lang")
+	cliLang, _ := cmd.Flags().GetString("language")
 	cliPlat, _ := cmd.Flags().GetString("platform")
 	optSlice, _ := cmd.Flags().GetStringSlice("opt")
 

@@ -8,20 +8,9 @@ import (
 	"strconv"
 	"strings"
 	"testing"
-)
 
-func repoRoot(t *testing.T) string {
-	t.Helper()
-	cwd, err := os.Getwd()
-	if err != nil {
-		t.Fatal(err)
-	}
-	mod := findGoModAncestor(cwd)
-	if mod == "" {
-		t.Skip("no enclosing module")
-	}
-	return filepath.Dir(mod)
-}
+	"duckfam.us/sngl/internal/testinputs"
+)
 
 const purepkgPath = "duckfam.us/sngl/internal/optimize/testdata/purepkg"
 
@@ -44,12 +33,8 @@ window #app(title="t") {
     }
 }
 `
-	root := repoRoot(t)
-	dir, err := os.MkdirTemp(root, ".sngl-folded-imports-*")
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { os.RemoveAll(dir) })
+	// Inside the module, for the go: import to resolve.
+	dir := testinputs.Beside(t, "scratch", "folded-imports-")
 	if err := os.MkdirAll(filepath.Join(dir, "public"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -65,7 +50,7 @@ window #app(title="t") {
 		t.Run(platform, func(t *testing.T) {
 			out := filepath.Join(dir, "out-"+platform)
 			resetFlags(rootCmd)
-			rootCmd.SetArgs([]string{"generate", "--allow-eval=go:" + purepkgPath, "--platform=" + platform, "--lang=go", "--out=" + out, app})
+			rootCmd.SetArgs([]string{"generate", "--allow-eval=go:" + purepkgPath, "--platform=" + platform, "--language=go", "--out=" + out, app})
 			rootCmd.SilenceUsage = true
 			rootCmd.SilenceErrors = true
 			if err := rootCmd.Execute(); err != nil {

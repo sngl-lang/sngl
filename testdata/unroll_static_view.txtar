@@ -7,7 +7,7 @@ handler in route mode -- and the only iteration it can emit is over an
 expression that varies with the request. A `for` over a compile-time constant
 is not one, so nothing iterates it and the loop renders its body once with
 its variable bound to nothing. `sngl doc --http` lost its whole package list
-that way under --lang go: seven links became a single empty <a>.
+that way under --language go: seven links became a single empty <a>.
 
 Both modes are built from the one source, because static mode is the same
 platform answering the same way: three links, spelled out, in the file and in

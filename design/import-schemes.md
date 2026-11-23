@@ -57,8 +57,8 @@ like a directory package's, `sngl:` and a native scheme's package excepted.
 **`c:` declares nothing a program calls.** `c:pkg:<library>/<header>` asks
 pkg-config for flags and includes `<header>`; anything else is a header
 included as written. What it writes is one `c.link`, and the program declares
-each function with `#[cnative]` -- GTK's headers take a C parser minutes, which
-is why the Go importer that parsed them went rather than moved. A `#[cnative]`
+each function with `#[c.native]` -- GTK's headers take a C parser minutes, which
+is why the Go importer that parsed them went rather than moved. A `#[c.native]`
 call returning an int or a float is converted back to SNGL's at the call, as
 its arguments are to C's (`codegen.CInterop`'s `CCall`). The link names the
 library the header belongs to, the first `-l` pkg-config gives, for a
@@ -81,7 +81,7 @@ constructor, every field defaulted, where Go wrote `null`. `store.Todo` and `sto
 then spelled in Kotlin as Go spells them, which is what the Kotlin backend
 already wrote for a foreign type; a call to an imported function, which it
 used to write bare and which named nothing, is now `Foreign.Name` too
-(`codegen.IsGoImported`). It was ISSUES.md bug 5: the program compiled, and
+(`codegen.IsGoImported`). Before the bridge the program compiled, and
 the Kotlin did not.
 
 **Fields cross by their Go names, not by the package's json tags.** The
@@ -108,7 +108,7 @@ package name are refused too, since each is one Kotlin object.
 adds the replace** (`internal/golib`): a generated file cannot know where the
 program is, the build finds it the way every temporary module sngl builds
 does (`codegen.HostGoModReplaces`), and gets `golang.org/x/mobile/bind`, which
-gomobile binds through. A golib means Gradle, as `--lang go` always did
+gomobile binds through. A golib means Gradle, as `--language go` always did
 (`Config.hasGoLib`), and the serialization plugin, which a nav stack's routes
 already wanted (`scaffoldData.HasSerialization`).
 `testdata/android_go_import_bridge.txtar` imports `testdata/gostore`: a golden

@@ -44,7 +44,8 @@ type record struct {
 	// teardown is the component's teardown, now a function of the
 	// package's taking the record, or nil where it has none; destroy is
 	// what DestroyComponent calls, the teardown and letting go of what a
-	// test held of the record (holdRead).
+	// test held of the record (holdRead), after which the record is given
+	// back (ir.Func.Frees).
 	teardown *ir.Func
 	destroy  *ir.Func
 	// tops are the nodes the body makes and puts nowhere, which its root is
@@ -88,7 +89,7 @@ func collectRecords(pkg *ir.Package) map[*ir.Component]*record {
 		sd := &ir.StructDef{Name: comp.Name + "__inst", RefBox: true}
 		r := &record{comp: comp, sd: sd, typ: &ir.Type{Kind: ir.TypeStruct, Decl: sd}}
 		r.new = &ir.Func{Name: comp.Name + "__new", Return: r.typ}
-		r.destroy = &ir.Func{Name: comp.Name + "__destroy", Return: ir.TypVoid, Params: []*ir.Param{{Name: recordSelf, Type: r.typ}}}
+		r.destroy = &ir.Func{Name: comp.Name + "__destroy", Return: ir.TypVoid, Params: []*ir.Param{{Name: recordSelf, Type: r.typ}}, Frees: true}
 		for _, p := range comp.Props {
 			param := p.Sym
 			if param == nil {
@@ -184,8 +185,9 @@ func (p *placement) instanceOp(call *ir.Call) (ir.Expr, bool) {
 					}
 				}
 			}
-			if v == nil {
-				v = prop.Default
+			if v == nil && prop.Default != nil {
+				// A copy per construction: each site's is a node of its own.
+				v = ir.CloneExprSharingDecls(prop.Default)
 			}
 			if v == nil {
 				v = ir.ZeroExpr(prop.Type)
@@ -238,6 +240,56 @@ func (p *placement) buildRecords(pkg *ir.Package) {
 	}
 }
 
+// shareRecordNodes holds a node one of comp's functions or its body makes,
+// that another reads, as a field of the record, as hoistShared does a
+// package's: an effect's mount reads the select a render slot made under
+// `ui.tabs`' `for`, which bodyLocals leaves a local
+// (examples/pokedex, `#methodPick`). The field holds the node made last, and
+// the read of it through the record is the field's, as fieldOf finds it.
+func shareRecordNodes(comp *ir.Component, fields map[string]*ir.StructField, add func(string, *ir.Type)) {
+	// Each statement list making nodes, and the closures each makes, which
+	// read its nodes as their own.
+	homes := []*[]ir.Stmt{&comp.Stmts}
+	for _, fn := range comp.Funcs {
+		homes = append(homes, &fn.Block)
+	}
+	type local struct {
+		lv   *ir.LocalVar
+		home int
+	}
+	made := map[string]local{}
+	walkHome := func(i int, f func(ir.Node)) {
+		visit := func(n ir.Node) error { f(n); return nil }
+		_ = ir.Walk(*homes[i], visit)
+		for _, cl := range closureFuncs(*homes[i]) {
+			_ = ir.Walk(cl.Block, visit)
+		}
+	}
+	for i, home := range homes {
+		_ = ir.Walk(*home, func(n ir.Node) error {
+			if lv, ok := n.(*ir.LocalVar); ok && isPlacedNode(lv.Type) && fields[lv.Name] == nil && made[lv.Name].lv == nil {
+				made[lv.Name] = local{lv, i}
+			}
+			return nil
+		})
+	}
+	shared := map[string]bool{}
+	for i := range homes {
+		walkHome(i, func(n ir.Node) {
+			if id, ok := n.(*ir.Ident); ok {
+				if l := made[id.Name]; l.lv != nil && l.home != i && refersNode(id, l.lv) {
+					shared[id.Name] = true
+				}
+			}
+		})
+	}
+	for _, name := range slices.Sorted(maps.Keys(shared)) {
+		l := made[name]
+		add(name, l.lv.Type)
+		holdAfter(homes[l.home], l.lv, &ir.Ident{Name: name, Type: l.lv.Type, IsElementRef: true, Synthesized: true})
+	}
+}
+
 func (p *placement) buildRecord(pkg *ir.Package, r *record) {
 	comp := r.comp
 	// The fields: the component's vars, then the nodes its body makes.
@@ -259,6 +311,7 @@ func (p *placement) buildRecord(pkg *ir.Package, r *record) {
 			add(lv.Name, lv.Type)
 		}
 	})
+	shareRecordNodes(comp, fields, add)
 	add(recordRoot, r.nodeType)
 	pkg.Structs = append(pkg.Structs, r.sd)
 
@@ -267,9 +320,13 @@ func (p *placement) buildRecord(pkg *ir.Package, r *record) {
 	// any is handed it.
 	funcs := map[*ir.Func]bool{}
 	selfTaking := map[*ir.Func]bool{}
+	// arity is each function's parameter count before it is handed the
+	// record, which a call handing it one more names its instance itself.
+	arity := map[*ir.Func]int{}
 	for _, fn := range comp.Funcs {
 		funcs[fn] = true
 		selfTaking[fn] = takesSelf(fn, r)
+		arity[fn] = len(fn.Params)
 	}
 	// fieldOf is the record's field x reads, or nil.
 	fieldOf := func(x *ir.Ident) *ir.StructField {
@@ -299,9 +356,29 @@ func (p *placement) buildRecord(pkg *ir.Package, r *record) {
 				// typed as what the box holds, and the var says it is a box.
 				return &ir.Select{Operand: self(), Field: f.Name, Type: f.Type}, ir.SkipDir
 			case *ir.Call:
-				if x.Func != nil && funcs[x.Func] && !selfTaking[x.Func] {
-					cp := *x
+				if x.Func == nil || !funcs[x.Func] {
+					break
+				}
+				cp := *x
+				if !selfTaking[x.Func] {
+					// A call naming the instance itself is another
+					// instance's: a recursive component's update of the
+					// copy it renders, `step____set_depth(next, …)`.
+					if len(x.Args) > arity[x.Func] {
+						break
+					}
 					cp.Args = append([]ir.CallArg{{Value: self()}}, x.Args...)
+					return &cp, nil
+				}
+				// A method's call inside the component hands it the
+				// component, `row.decorate()`, or nothing, where the
+				// receiver was implicit: the record is self.
+				if len(x.Args) < len(x.Func.Params) {
+					cp.Args = append([]ir.CallArg{{Value: self()}}, x.Args...)
+					return &cp, nil
+				}
+				if id, ok := x.Args[0].Value.(*ir.Ident); ok && id.Sym == ir.Symbol(comp) {
+					cp.Args = append([]ir.CallArg{{Name: x.Args[0].Name, Value: self()}}, x.Args[1:]...)
 					return &cp, nil
 				}
 			}
@@ -327,7 +404,7 @@ func (p *placement) buildRecord(pkg *ir.Package, r *record) {
 			continue
 		}
 		init := ir.CloneExprSharingDecls(v.Init)
-		if readsRecord(init, vars) {
+		if readsRecord(init, vars, funcs) {
 			after = append(after, &ir.Assign{Target: field(v.Name, v.Type), Op: ast.AssignSet, Value: init})
 			continue
 		}
@@ -366,8 +443,12 @@ func (p *placement) buildRecord(pkg *ir.Package, r *record) {
 		r.named[fn.Name] = fn
 		var self *ir.Param
 		if selfTaking[fn] {
+			// A method is a function taking the record first, as the
+			// rest are: its receiver is no longer a component's.
 			self = fn.Params[0]
 			self.Type = r.typ
+			self.Receiver, self.Ambient = false, false
+			fn.Receiver = nil
 		} else {
 			self = &ir.Param{Name: recordSelf, Type: r.typ}
 			fn.Params = append([]*ir.Param{self}, fn.Params...)
@@ -376,7 +457,11 @@ func (p *placement) buildRecord(pkg *ir.Package, r *record) {
 		through(fn.Block, param)
 		hosts = append(hosts, closureHost{fn, param})
 		fn.Name = comp.Name + "__" + strings.TrimPrefix(fn.Name, "__")
-		pkg.Funcs = append(pkg.Funcs, fn)
+		// A method may be the package's already, as a language whose
+		// methods are functions lifted it.
+		if !slices.Contains(pkg.Funcs, fn) {
+			pkg.Funcs = append(pkg.Funcs, fn)
+		}
 	}
 	r.owned = comp.Funcs
 	comp.Funcs = nil
@@ -507,7 +592,7 @@ func (p *placement) intoContents(owner string, stmts []ir.Stmt, tops []string, r
 		p.fail("#[gen.protocol(contents)] returns a %s, which declares no #[gen.protocol(append)]", box.Name)
 		return nil, false
 	}
-	made, err := protocolSplice(contents, nil)
+	made, err := protocolSplice(contents, nil, p.language)
 	if err != nil {
 		p.fail("%v", err)
 		return nil, false
@@ -525,7 +610,7 @@ func (p *placement) intoContents(owner string, stmts []ir.Stmt, tops []string, r
 			if lv.Sym != nil {
 				top.Sym = lv.Sym
 			}
-			put, err := protocolSplice(appendFn, []ir.Expr{root(), top})
+			put, err := protocolSplice(appendFn, []ir.Expr{root(), top}, p.language)
 			if err != nil {
 				p.fail("%v", err)
 				return false
@@ -574,7 +659,7 @@ func (p *placement) placeRoot(pkg *ir.Package) {
 	}
 	tops, nodeType := p.rootTops, p.rootType
 	attach := func(node ir.Expr) bool {
-		shown, err := protocolSplice(p.plat.Op(ir.ProtocolAttach), []ir.Expr{node})
+		shown, err := protocolSplice(p.plat.Op(ir.ProtocolAttach), []ir.Expr{node}, p.language)
 		if err != nil {
 			p.fail("%v", err)
 			return false
@@ -613,15 +698,23 @@ func (p *placement) placeRoot(pkg *ir.Package) {
 	attach(ref())
 }
 
-// readsRecord reports whether e reads one of a record's vars.
-func readsRecord(e ir.Expr, vars map[*ir.Var]bool) bool {
+// readsRecord reports whether e reads one of a record's vars or calls one of
+// its functions, which read it.
+func readsRecord(e ir.Expr, vars map[*ir.Var]bool, funcs map[*ir.Func]bool) bool {
 	found := false
 	_ = ir.Walk(e, func(n ir.Node) error {
-		if id, ok := n.(*ir.Ident); ok {
-			if v, ok := id.Sym.(*ir.Var); ok && vars[v] {
+		switch x := n.(type) {
+		case *ir.Ident:
+			if v, ok := x.Sym.(*ir.Var); ok && vars[v] {
 				found = true
-				return ir.SkipAll
 			}
+		case *ir.Call:
+			if x.Func != nil && funcs[x.Func] {
+				found = true
+			}
+		}
+		if found {
+			return ir.SkipAll
 		}
 		return nil
 	})

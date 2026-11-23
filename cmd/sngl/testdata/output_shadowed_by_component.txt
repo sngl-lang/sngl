@@ -10,7 +10,7 @@
 sngl dump --stage checked app.sngl
 stdout 'output\(label="hi"\)'
 
-sngl generate --lang go --platform bubbletea --out out app.sngl
+sngl generate --language go --platform bubbletea --out out app.sngl
 grep '"hi"' out/model.go
 
 -- app.sngl --

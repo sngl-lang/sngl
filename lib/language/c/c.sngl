@@ -96,7 +96,7 @@ component language(
         }
         var code = gen.shell(cmd=cmd, dir=dir)
         if code != 0 {
-            error.raise("exit status {code}", "exit")
+            error.raise("the program exited with status {code}", "exit")
         }
     })
     gen.build(@build(dir, out) {

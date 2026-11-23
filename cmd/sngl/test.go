@@ -35,7 +35,7 @@ func init() {
 	testCmd.Flags().String("run", "", "filter tests by description pattern")
 	testCmd.Flags().String("format", "text", "output format: text or json")
 	testCmd.Flags().String("platform", "", "target platform (e.g. html)")
-	testCmd.Flags().String("language", "", "target language (e.g. js)")
+	testCmd.Flags().String("language", "", "target language (alias --lang)")
 	testCmd.Flags().StringSlice("opt", nil, "generator options (key=value)")
 	testCmd.Flags().StringSlice("skip-platform", nil, "platforms to leave out of --platform=all")
 	testCmd.Flags().String("simulate", "", "run on the interpreter with this platform's overrides, its C natives stubbed")

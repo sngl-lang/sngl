@@ -61,7 +61,7 @@ type LangTranslator interface {
 }
 
 // CInterop is how a language calls C. The IR describes C as C spells it --
-// `#[cnative]` names, ir.CType, ir.CConvert -- and each language renders that
+// `#[c.native]` names, ir.CType, ir.CConvert -- and each language renders that
 // as it reaches C: Go through cgo, C directly. A language that calls no C
 // does not implement it.
 type CInterop interface {
@@ -450,15 +450,15 @@ func ServesRoutes(lang string) bool {
 }
 
 // Untranslated is optionally implemented by a PlatformGenerator that
-// generates a program for `--lang none` itself -- html, whose static site is
-// the browser's to run. Every other platform given `--lang none` has nothing
+// generates a program for `--language none` itself -- html, whose static site is
+// the browser's to run. Every other platform given `--language none` has nothing
 // to generate: the interpreter runs the program.
 type Untranslated interface {
 	GeneratesUntranslated() bool
 }
 
 // GeneratesUntranslated reports whether the platform named answers
-// `--lang none` with output of its own (Untranslated).
+// `--language none` with output of its own (Untranslated).
 func GeneratesUntranslated(platform string) bool {
 	u, ok := LookupPlatform(platform).(Untranslated)
 	return ok && u.GeneratesUntranslated()
@@ -508,7 +508,7 @@ type HTTPRoute struct {
 
 // HTTPAction describes a form-based server action triggered by an event handler
 // whose mutation crosses the target-language boundary (e.g. invokes a go:
-// function when compiling with --lang go).
+// function when compiling with --language go).
 type HTTPAction struct {
 	Name string // action identifier (e.g., "action0")
 	// Mutations is the full type-checked handler body, visual/DOM-patch

@@ -20,6 +20,9 @@ stdout '^ok +1 tests, 0 failures$'
 sngl test --platform=gtk4 --language=go app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
+sngl test --platform=gtk4 --language=c app.sngl
+stdout '^ok +1 tests, 0 failures$'
+
 sngl test --platform=android --language=kotlin app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
@@ -75,7 +78,17 @@ sha256:51147cf3fd6911b2d17d168098d4a516
   ]
 }
 -- testrun/fyne/go/app.sngl/panes/1 --
-sha256:dbe6b58a30d7e54ce9e80942d0a3fcfc
+sha256:ac48a764d26a0771b08bc675ef4271ab
+{
+  "results": [
+    {
+      "Desc": "PresentInAPanel",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/panes/1 --
+sha256:9b4531f290e13ad5550cdf6a4163203c
 {
   "results": [
     {
@@ -85,7 +98,7 @@ sha256:dbe6b58a30d7e54ce9e80942d0a3fcfc
   ]
 }
 -- testrun/gtk4/go/app.sngl/panes/1 --
-sha256:ab96a28fbfb6ad90384caad8b7265f9e
+sha256:c100ad9d7fb385e2ff7e3f2a726fd45b
 {
   "results": [
     {
@@ -95,7 +108,7 @@ sha256:ab96a28fbfb6ad90384caad8b7265f9e
   ]
 }
 -- testrun/html/none/app.sngl/panes/1 --
-sha256:ffc809ec1e819b35cf39334eba2acbf3
+sha256:d0f28212f3b88fe903582599599789f2
 {
   "results": [
     {

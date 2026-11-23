@@ -8,12 +8,12 @@
 # build target, which is why it is here and not a testdata fixture: the
 # optimize and parser harnesses register no platforms, so a target's node
 # does not exist for them to fold.
-sngl generate --platform bubbletea --lang go -o out_bt gate.sngl
+sngl generate --platform bubbletea --language go -o out_bt gate.sngl
 grep 'always' out_bt/model.go
 ! grep 'html-only' out_bt/model.go
 grep 'go-only' out_bt/model.go
 
-sngl generate --platform html --lang none -o out_html gate.sngl
+sngl generate --platform html --language none -o out_html gate.sngl
 grep 'html-only' out_html/index.html
 ! grep 'go-only' out_html/index.html
 

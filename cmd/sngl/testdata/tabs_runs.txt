@@ -21,6 +21,12 @@
 # and the interpreter finds the loop in the panel, which is the population
 # of the strip's hidden content slot.
 #
+# On gtk4, placed, a test's null test of a node in a panel read one var
+# each panel's record cleared as it rendered, so the second panel's render
+# said the first's button was gone; a record lets go of only what it made
+# (holdRead). And in C a panel's `var` a handler writes was boxed twice, once
+# for each copy of the panel sharing it (passNoRef).
+#
 # testdata/component_tabs.txtar is the code.
 
 sngl test --platform=none app.sngl
@@ -36,6 +42,9 @@ sngl test --platform=fyne --language=go app.sngl
 stdout 'ok   6 tests, 0 failures'
 
 sngl test --platform=gtk4 --language=go app.sngl
+stdout 'ok   6 tests, 0 failures'
+
+sngl test --platform=gtk4 --language=c app.sngl
 stdout 'ok   6 tests, 0 failures'
 
 sngl test --platform=android --language=kotlin app.sngl
@@ -225,7 +234,7 @@ sha256:b5eaa8ea2818ea42660db1917220ad2d
   ]
 }
 -- testrun/fyne/go/app.sngl/app/1 --
-sha256:c1587479409c671548d729deff7a3a99
+sha256:56b660e0c0d2fea7183a4e063eea90d7
 {
   "results": [
     {
@@ -247,7 +256,7 @@ sha256:c1587479409c671548d729deff7a3a99
   ]
 }
 -- testrun/fyne/go/app.sngl/pair/1 --
-sha256:f2aba86fb48488ccb9805d6766ca54b3
+sha256:68951757cc9c6f2cf43c2a6aacd15752
 {
   "results": [
     {
@@ -257,7 +266,49 @@ sha256:f2aba86fb48488ccb9805d6766ca54b3
   ]
 }
 -- testrun/fyne/go/app.sngl/wrapped/1 --
-sha256:15e031498b538a194f803d68fb6620e2
+sha256:b5488a199350619e595c156d6fdd051c
+{
+  "results": [
+    {
+      "Desc": "ATabIsPressedThroughAnInstance",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/app/1 --
+sha256:56b44ab7670bf67413bcdc45d9c1ac22
+{
+  "results": [
+    {
+      "Desc": "TheSelectedPanelIsShown",
+      "Passed": true
+    },
+    {
+      "Desc": "SwitchingShowsAnotherPanel",
+      "Passed": true
+    },
+    {
+      "Desc": "APanelKeepsStateOfItsOwn",
+      "Passed": true
+    },
+    {
+      "Desc": "ALoopInAPanelIsIndexedByItself",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/pair/1 --
+sha256:07c998d433632ff40a1707d919482d8f
+{
+  "results": [
+    {
+      "Desc": "TwoStripsArePressedEachThroughItsOwn",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/wrapped/1 --
+sha256:1fc81198d5ebc2da9016631e8751557f
 {
   "results": [
     {
@@ -267,7 +318,7 @@ sha256:15e031498b538a194f803d68fb6620e2
   ]
 }
 -- testrun/gtk4/go/app.sngl/app/1 --
-sha256:a2bde54c37c2f3c9f20149de172f37ad
+sha256:455b5dc73e79d8518ac1e006d8c8d2bb
 {
   "results": [
     {
@@ -289,7 +340,7 @@ sha256:a2bde54c37c2f3c9f20149de172f37ad
   ]
 }
 -- testrun/gtk4/go/app.sngl/pair/1 --
-sha256:082a6570427a9d4c5a646b18d96d6a27
+sha256:4e8e227f37c53adca0ce6279346ec5b2
 {
   "results": [
     {
@@ -299,7 +350,7 @@ sha256:082a6570427a9d4c5a646b18d96d6a27
   ]
 }
 -- testrun/gtk4/go/app.sngl/wrapped/1 --
-sha256:92aff40e9b6c9e64c06deaee1f6fc31c
+sha256:ef5cb91c77a97c80ec27f013ce3d877f
 {
   "results": [
     {
@@ -309,7 +360,7 @@ sha256:92aff40e9b6c9e64c06deaee1f6fc31c
   ]
 }
 -- testrun/html/none/app.sngl/app/1 --
-sha256:6ac4f76ac4cc33eb796b05d27da1d152
+sha256:bf75a91f7aca5834098f492584c859f9
 {
   "results": [
     {
@@ -331,7 +382,7 @@ sha256:6ac4f76ac4cc33eb796b05d27da1d152
   ]
 }
 -- testrun/html/none/app.sngl/pair/1 --
-sha256:c55822a10f8bb07e4230bbed977a8489
+sha256:88de467938e63c3da3487dc1abb48dd7
 {
   "results": [
     {
@@ -341,7 +392,7 @@ sha256:c55822a10f8bb07e4230bbed977a8489
   ]
 }
 -- testrun/html/none/app.sngl/wrapped/1 --
-sha256:9cc4ad4c9aa090b0bc44c48f6293a348
+sha256:a9b252e61908ee21dc373158f2775706
 {
   "results": [
     {

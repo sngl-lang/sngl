@@ -40,6 +40,7 @@ import (
 
 	"duckfam.us/sngl/codegen"
 	clang "duckfam.us/sngl/codegen/lang/c"
+	"duckfam.us/sngl/codegen/lang/golang"
 	"duckfam.us/sngl/internal/androidtc"
 	"duckfam.us/sngl/internal/golib"
 	"duckfam.us/sngl/internal/gradle"
@@ -56,7 +57,7 @@ import (
 func Unavailable(lang, platform string) string {
 	switch platform {
 	case "bubbletea", "fyne", "html", "none":
-		// html's generated artifact is a page and a script; `--lang go`
+		// html's generated artifact is a page and a script; `--language go`
 		// makes it a Go server, which is the only half a compiler sees.
 		if lang == "go" || platform != "html" {
 			if reason := needGo(); reason != "" {
@@ -81,13 +82,21 @@ func Unavailable(lang, platform string) string {
 		if err := exec.Command("pkg-config", "--exists", "gtk4").Run(); err != nil {
 			return "gtk4 dev libraries not installed (pkg-config)"
 		}
-		if err := codegen.PlatformUnavailable("gtk4"); err != nil {
+		if err := codegen.PlatformUnavailable(platform); err != nil {
 			return err.Error()
 		}
 		return ""
 	case "win32":
+		// Go calls the same compilers, through cgo.
+		if lang == "go" {
+			if reason := needGo(); reason != "" {
+				return reason
+			}
+		}
 		// Which architecture the program is for is its manifest's to say,
-		// which a probe has not seen; the build names the missing one.
+		// which a probe has not seen, so both MinGW compilers are wanted.
+		// Running it off Windows wants Wine besides, which the launch asks
+		// for: this asks only whether the program builds.
 		for _, cc := range clang.Matrix() {
 			if cc.Windows && cc.Path == "" {
 				return cc.Name + " not on PATH"
@@ -189,6 +198,10 @@ func Build(ctx context.Context, files map[string][]byte, lang, platform string) 
 			return goTest(ctx, dir)
 		}
 		return nodeCheck(ctx, dir, files)
+	case "win32":
+		// Cross-compiled for the target its manifest names, as C is.
+		_, err := golang.BuildModule(dir, filepath.Join(dir, "app"))
+		return "", err
 	case "android":
 		if _, err := os.Stat(filepath.Join(dir, "gradlew")); err != nil {
 			return directApk(dir)
@@ -329,9 +342,11 @@ const runTimeout = time.Minute
 // it once per run, in the display this process has, which for a program that
 // presents windows is the headless compositor its test binary runs inside. A
 // platform building and running its own program (codegen.ProgramRunner) does
-// both for a target in another language.
+// both for a target in another language, and for win32's in Go, which runs
+// under Wine.
 func Exec(ctx context.Context, files map[string][]byte, lang, platform string, runs []Run) (output string, ran []Ran, err error) {
-	if lang != "go" {
+	// win32 runs its program under Wine off Windows, in either language.
+	if lang != "go" || platform == "win32" {
 		runner, ok := codegen.LookupPlatform(platform).(codegen.ProgramRunner)
 		if !ok {
 			return "", nil, fmt.Errorf("no way to run a %s/%s program", lang, platform)
@@ -423,7 +438,7 @@ func execRunner(ctx context.Context, runner codegen.ProgramRunner, files map[str
 // anything about the program. Driving a real browser is the html platform's
 // own snapshot harness, and this is the cheap check every build can afford.
 //
-// The scripts are mostly *inline*. `--lang none` emits one self-contained
+// The scripts are mostly *inline*. `--language none` emits one self-contained
 // index.html per window, so a check that looked only at .js files found
 // nothing to do and passed -- a vacuous record, which is worse than no record,
 // since it reads in the archive exactly like a real one. Every <script> body

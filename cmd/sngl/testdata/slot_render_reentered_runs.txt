@@ -5,7 +5,9 @@
 # the @load asked for the same render while it was running. Re-entered, the
 # render built the instance afresh -- the list it reuses from is set only at
 # its end -- whose mount answered again, until gtk4's stack overflowed. A
-# render asked for while it runs now runs after it (renderOnce).
+# render asked for while it runs now runs after it (renderOnce). gtk4 refuses
+# the test, whose trigger reaches a select inside an instance built at run
+# time (#318).
 
 sngl test --platform=none app.sngl
 stdout 'ok +1 tests, 0 failures'
@@ -15,8 +17,8 @@ sngl test --platform=bubbletea --language=go app.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=fyne --language=go app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=go app.sngl
-stdout 'ok +1 tests, 0 failures'
+! sngl test --platform=gtk4 --language=go app.sngl
+stderr 'app.sngl:54:22: the test raises `change` through the target''s override of the event.*#318'
 sngl test --platform=android --language=kotlin app.sngl
 stdout 'ok +1 tests, 0 failures'
 
@@ -105,17 +107,7 @@ sha256:e78be5593f126250165cb2bc24dafdb5
   ]
 }
 -- testrun/fyne/go/app.sngl/page/1 --
-sha256:9f2b3ce2dd07b84df3c8d78c0ef25c10
-{
-  "results": [
-    {
-      "Desc": "EachChoiceTakes",
-      "Passed": true
-    }
-  ]
-}
--- testrun/gtk4/go/app.sngl/page/1 --
-sha256:58658f2e729bfe3bab22fc87b56ca061
+sha256:10035c679cbdc8c45bf6a3b4677bff43
 {
   "results": [
     {
@@ -125,7 +117,7 @@ sha256:58658f2e729bfe3bab22fc87b56ca061
   ]
 }
 -- testrun/html/none/app.sngl/page/1 --
-sha256:8765281b1499f40bdc1175138cc29fb5
+sha256:6416dffdc3c7d9e66191bf5c1546aa7e
 {
   "results": [
     {

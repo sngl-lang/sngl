@@ -35,7 +35,7 @@ type Options struct {
 	Name string
 	// Dir is what imports and the projectDir option resolve against.
 	Dir string
-	// Lang and Platform are a caller-selected target, from --lang/--platform.
+	// Lang and Platform are a caller-selected target, from --language/--platform.
 	// Empty leaves the package's own output blocks to name the targets.
 	Lang, Platform string
 	// Opts are --opt key=value overlays, applied on top of each target's
@@ -101,7 +101,7 @@ func Emit(pkg *ir.Package, o Options) ([]Result, error) {
 		return nil, fmt.Errorf("%s: %w", o.Dir, err)
 	}
 	if len(targets) == 0 {
-		return nil, fmt.Errorf("%s: no output target specified (use --lang/--platform flags or add an output node)", o.Dir)
+		return nil, fmt.Errorf("%s: no output target specified (use --language/--platform flags or add an output node)", o.Dir)
 	}
 
 	// One cache for every target of this compilation: they fold the same
@@ -134,7 +134,9 @@ func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o
 	if _, ok := codegen.OptionField(target.Options, "projectDir"); !ok {
 		codegen.SetOptionField(target.Options, "projectDir", o.Dir)
 	}
-	PrepareTarget(tpkg, target)
+	if err := PrepareTarget(tpkg, target); err != nil {
+		return Result{}, fmt.Errorf("%s: %w", o.Dir, err)
+	}
 	installRun(tpkg, target)
 
 	// Ahead of the optimizer, which has no reason to keep a bodyless host it
@@ -282,15 +284,17 @@ func generate(o Options, pkg *ir.Package, target Target, fileAssets []codegen.Fi
 }
 
 // PrepareTarget is what target's options make of pkg before it is optimized:
-// the root a harness renders, and no tests for a build that runs none. Before
+// the root a harness renders, no tests for a build that runs none, and C called
+// as Go's `cgo` option says (ApplyCgo). Before
 // optimize, not after: the root decides what the inliner flattens into what,
 // so the isolation has to be in place before anything moves. `sngl dump` does
 // the same, or it lowers a tree no build makes.
-func PrepareTarget(pkg *ir.Package, target Target) {
+func PrepareTarget(pkg *ir.Package, target Target) error {
 	IsolateRootComponent(pkg, codegen.OptionString(target.Options, "rootComponent"))
 	if !optionBool(target.Options, "test") && !IsInterpreted(target) {
 		dropTests(pkg)
 	}
+	return ApplyCgo(pkg, target)
 }
 
 // LowerOptions is what lower.Lower is handed for target on plat.

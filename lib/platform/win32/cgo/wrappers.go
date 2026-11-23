@@ -2,11 +2,13 @@
 
 //go:build windows
 
+// The C sources, as a change to them builds this package again: 5205a6f20a20969cca05a051
+
 package cgo
 
 /*
-#cgo CFLAGS: -I${SRCDIR}/../rt
-#cgo LDFLAGS: -mwindows -luser32 -lgdi32 -lcomctl32 -lshell32 -lmsimg32 -lole32 -luuid -lwindowscodecs -lurlmon -lgdiplus
+#cgo CFLAGS: -I${SRCDIR}/../rt -I${SRCDIR}/../../../language/c/rt
+#cgo LDFLAGS: -mwindows -luser32 -lgdi32 -lcomctl32 -lshell32 -lmsimg32 -lole32 -luuid -lwindowscodecs -lurlmon -lgdiplus -lwinhttp
 #include "sngl_win32.h"
 #include <windows.h>
 #include <stdlib.h>
@@ -30,6 +32,9 @@ type HDC = C.HDC
 // HGDIOBJ is C's HGDIOBJ.
 type HGDIOBJ = C.HGDIOBJ
 
+// HMODULE is C's HMODULE.
+type HMODULE = C.HMODULE
+
 // HWND is C's HWND.
 type HWND = C.HWND
 
@@ -42,11 +47,45 @@ type Look struct {
 	PadBottom  int
 	PadLeft    int
 	MinWidth   int
-	MinHeight  int
+	Width      int
+	Height     int
+	Align      int
 	Color      int
 	Background int
 	FontPx     int
 	Hidden     int
+}
+
+// POINT is C's POINT, field by field.
+type POINT struct {
+	X int
+	Y int
+}
+
+// RECT is C's RECT, field by field.
+type RECT struct {
+	Left   int
+	Top    int
+	Right  int
+	Bottom int
+}
+
+// SIZE is C's SIZE, field by field.
+type SIZE struct {
+	Cx int
+	Cy int
+}
+
+// GetClientRectResult is what GetClientRect hands back.
+type GetClientRectResult struct {
+	Result int
+	Out1   RECT
+}
+
+// GetWindowRectResult is what GetWindowRect hands back.
+type GetWindowRectResult struct {
+	Result int
+	Out1   RECT
 }
 
 // CreateSolidBrush calls CreateSolidBrush.
@@ -75,9 +114,31 @@ func EnableWindow(hWnd HWND, bEnable bool) int {
 	return int(C.EnableWindow(hWnd, C.int(__lt0)))
 }
 
+// GetClientRect calls GetClientRect.
+func GetClientRect(hWnd HWND, lpRect RECT) GetClientRectResult {
+	return func() GetClientRectResult {
+		__snglOut1 := func(v RECT) C.RECT {
+			return C.RECT{left: C.LONG(v.Left), top: C.LONG(v.Top), right: C.LONG(v.Right), bottom: C.LONG(v.Bottom)}
+		}(lpRect)
+		__snglResult := int(C.GetClientRect(hWnd, &__snglOut1))
+		return GetClientRectResult{Result: __snglResult, Out1: func(c C.RECT) RECT {
+			return RECT{Left: int(c.left), Top: int(c.top), Right: int(c.right), Bottom: int(c.bottom)}
+		}(__snglOut1)}
+	}()
+}
+
 // GetFocus calls GetFocus.
 func GetFocus() HWND {
 	return C.GetFocus()
+}
+
+// GetModuleHandleW calls GetModuleHandleW.
+func GetModuleHandleW(lpModuleName *string) HMODULE {
+	if lpModuleName == nil {
+		return C.GetModuleHandleW(nil)
+	} else {
+		return C.GetModuleHandleW((*C.ushort)(unsafe.Pointer(cbind.UTF16((*(lpModuleName))))))
+	}
 }
 
 // GetParent calls GetParent.
@@ -93,6 +154,19 @@ func GetSysColor(nIndex int) int {
 // GetSystemMetrics calls GetSystemMetrics.
 func GetSystemMetrics(nIndex int) int {
 	return int(C.GetSystemMetrics(C.int(nIndex)))
+}
+
+// GetWindowRect calls GetWindowRect.
+func GetWindowRect(hWnd HWND, lpRect RECT) GetWindowRectResult {
+	return func() GetWindowRectResult {
+		__snglOut1 := func(v RECT) C.RECT {
+			return C.RECT{left: C.LONG(v.Left), top: C.LONG(v.Top), right: C.LONG(v.Right), bottom: C.LONG(v.Bottom)}
+		}(lpRect)
+		__snglResult := int(C.GetWindowRect(hWnd, &__snglOut1))
+		return GetWindowRectResult{Result: __snglResult, Out1: func(c C.RECT) RECT {
+			return RECT{Left: int(c.left), Top: int(c.top), Right: int(c.right), Bottom: int(c.bottom)}
+		}(__snglOut1)}
+	}()
 }
 
 // GetWindowTextLengthW calls GetWindowTextLengthW.
@@ -151,9 +225,23 @@ func SetTextColor(hdc HDC, color int) int {
 	return int(C.SetTextColor(hdc, C.COLORREF(color)))
 }
 
+// SetWindowTextW calls SetWindowTextW.
+func SetWindowTextW(hWnd HWND, lpString *string) int {
+	if lpString == nil {
+		return int(C.SetWindowTextW(hWnd, nil))
+	} else {
+		return int(C.SetWindowTextW(hWnd, (*C.ushort)(unsafe.Pointer(cbind.UTF16((*(lpString)))))))
+	}
+}
+
 // ShowWindow calls ShowWindow.
 func ShowWindow(hWnd HWND, nCmdShow int) int {
 	return int(C.ShowWindow(hWnd, C.int(nCmdShow)))
+}
+
+// SnglPost calls sngl_post.
+func SnglPost(fn func()) {
+	C.sngl_post(snglCallback_void__voidPtr(), snglContext(fn), snglReleasePtr())
 }
 
 // SnglWin32Append calls sngl_win32_append.
@@ -192,6 +280,15 @@ func SnglWin32Canvas() HWND {
 	return C.sngl_win32_canvas()
 }
 
+// SnglWin32CarryFile calls sngl_win32_carry_file.
+func SnglWin32CarryFile(name string, data string, len int) {
+	__rel0 := C.CString(name)
+	__rel1 := C.CString(data)
+	C.sngl_win32_carry_file(__rel0, __rel1, C.int(len))
+	free(__rel1)
+	free(__rel0)
+}
+
 // SnglWin32Checkbox calls sngl_win32_checkbox.
 func SnglWin32Checkbox() HWND {
 	return C.sngl_win32_checkbox()
@@ -217,6 +314,11 @@ func SnglWin32ClickColumn(n HWND, column int) bool {
 	return (C.sngl_win32_click_column(n, C.int(column)) != 0)
 }
 
+// SnglWin32Contents calls sngl_win32_contents.
+func SnglWin32Contents() HWND {
+	return C.sngl_win32_contents()
+}
+
 // SnglWin32Date calls sngl_win32_date.
 func SnglWin32Date() HWND {
 	return C.sngl_win32_date()
@@ -235,6 +337,21 @@ func SnglWin32Detach(n HWND) {
 // SnglWin32Divider calls sngl_win32_divider.
 func SnglWin32Divider() HWND {
 	return C.sngl_win32_divider()
+}
+
+// SnglWin32Drawing calls sngl_win32_drawing.
+func SnglWin32Drawing() HWND {
+	return C.sngl_win32_drawing()
+}
+
+// SnglWin32DrawingOnPaint calls sngl_win32_drawing_on_paint.
+func SnglWin32DrawingOnPaint(w HWND, fn func(Gfx)) {
+	C.sngl_win32_drawing_on_paint(w, snglCallback_sngl_win32_gfx_p__voidPtr(), snglContext(fn), snglReleasePtr())
+}
+
+// SnglWin32DrawingRedraw calls sngl_win32_drawing_redraw.
+func SnglWin32DrawingRedraw(w HWND) {
+	C.sngl_win32_drawing_redraw(w)
 }
 
 // SnglWin32Edit calls sngl_win32_edit.
@@ -333,6 +450,11 @@ func SnglWin32GfxArcNegative(recv Gfx, cx float64, cy float64, r float64, start 
 	C.sngl_win32_gfx_arc_negative(recv, C.double(cx), C.double(cy), C.double(r), C.double(start), C.double(end))
 }
 
+// SnglWin32GfxClip calls sngl_win32_gfx_clip.
+func SnglWin32GfxClip(recv Gfx) {
+	C.sngl_win32_gfx_clip(recv)
+}
+
 // SnglWin32GfxClosePath calls sngl_win32_gfx_close_path.
 func SnglWin32GfxClosePath(recv Gfx) {
 	C.sngl_win32_gfx_close_path(recv)
@@ -362,6 +484,11 @@ func SnglWin32GfxFill(recv Gfx, preserve bool) {
 // SnglWin32GfxFont calls sngl_win32_gfx_font.
 func SnglWin32GfxFont(recv Gfx, family string, size float64) {
 	C.sngl_win32_gfx_font(recv, (*C.ushort)(unsafe.Pointer(cbind.UTF16(family))), C.double(size))
+}
+
+// SnglWin32GfxImage calls sngl_win32_gfx_image.
+func SnglWin32GfxImage(recv Gfx, url string, x float64, y float64, w float64, h float64) {
+	C.sngl_win32_gfx_image(recv, (*C.ushort)(unsafe.Pointer(cbind.UTF16(url))), C.double(x), C.double(y), C.double(w), C.double(h))
 }
 
 // SnglWin32GfxLineCap calls sngl_win32_gfx_line_cap.
@@ -409,6 +536,11 @@ func SnglWin32GfxSave(recv Gfx) {
 	C.sngl_win32_gfx_save(recv)
 }
 
+// SnglWin32GfxScale calls sngl_win32_gfx_scale.
+func SnglWin32GfxScale(recv Gfx, x float64, y float64) {
+	C.sngl_win32_gfx_scale(recv, C.double(x), C.double(y))
+}
+
 // SnglWin32GfxStroke calls sngl_win32_gfx_stroke.
 func SnglWin32GfxStroke(recv Gfx) {
 	C.sngl_win32_gfx_stroke(recv)
@@ -417,6 +549,16 @@ func SnglWin32GfxStroke(recv Gfx) {
 // SnglWin32GfxText calls sngl_win32_gfx_text.
 func SnglWin32GfxText(recv Gfx, content string) {
 	C.sngl_win32_gfx_text(recv, (*C.ushort)(unsafe.Pointer(cbind.UTF16(content))))
+}
+
+// SnglWin32GfxTranslate calls sngl_win32_gfx_translate.
+func SnglWin32GfxTranslate(recv Gfx, x float64, y float64) {
+	C.sngl_win32_gfx_translate(recv, C.double(x), C.double(y))
+}
+
+// SnglWin32Hold calls sngl_win32_hold.
+func SnglWin32Hold() {
+	C.sngl_win32_hold()
 }
 
 // SnglWin32Image calls sngl_win32_image.
@@ -506,7 +648,7 @@ func SnglWin32OnSlide(w HWND, fn func(float64)) {
 
 // SnglWin32OnVisible calls sngl_win32_on_visible.
 func SnglWin32OnVisible(w HWND, fn func(bool)) {
-	C.sngl_win32_on_visible(w, snglCallback_int__voidPtr(), snglContext(fn), snglReleasePtr())
+	C.sngl_win32_on_visible(w, snglCallback_bool__voidPtr(), snglContext(fn), snglReleasePtr())
 }
 
 // SnglWin32PickDate calls sngl_win32_pick_date.
@@ -527,6 +669,11 @@ func SnglWin32PickRow(n HWND, row int) bool {
 // SnglWin32Picture calls sngl_win32_picture.
 func SnglWin32Picture() HWND {
 	return C.sngl_win32_picture()
+}
+
+// SnglWin32Present calls sngl_win32_present.
+func SnglWin32Present() {
+	C.sngl_win32_present()
 }
 
 // SnglWin32Progress calls sngl_win32_progress.
@@ -557,6 +704,11 @@ func SnglWin32Remove(parent HWND, child HWND) {
 // SnglWin32Row calls sngl_win32_row.
 func SnglWin32Row(t HWND) int {
 	return int(C.sngl_win32_row(t))
+}
+
+// SnglWin32Run calls sngl_win32_run.
+func SnglWin32Run() {
+	C.sngl_win32_run()
 }
 
 // SnglWin32Scroll calls sngl_win32_scroll.
@@ -626,6 +778,16 @@ func SnglWin32SetDateRange(d HWND, min string, max string) {
 	C.sngl_win32_set_date_range(d, (*C.ushort)(unsafe.Pointer(cbind.UTF16(min))), (*C.ushort)(unsafe.Pointer(cbind.UTF16(max))))
 }
 
+// SnglWin32SetDrawingHeight calls sngl_win32_set_drawing_height.
+func SnglWin32SetDrawingHeight(w HWND, height float64) {
+	C.sngl_win32_set_drawing_height(w, C.double(height))
+}
+
+// SnglWin32SetDrawingWidth calls sngl_win32_set_drawing_width.
+func SnglWin32SetDrawingWidth(w HWND, width float64) {
+	C.sngl_win32_set_drawing_width(w, C.double(width))
+}
+
 // SnglWin32SetEditText calls sngl_win32_set_edit_text.
 func SnglWin32SetEditText(e HWND, text string) {
 	C.sngl_win32_set_edit_text(e, (*C.ushort)(unsafe.Pointer(cbind.UTF16(text))))
@@ -693,7 +855,7 @@ func SnglWin32SetHref(l HWND, href string) {
 // SnglWin32SetLook calls sngl_win32_set_look.
 func SnglWin32SetLook(w HWND, look Look) {
 	C.sngl_win32_set_look(w, func(v Look) C.sngl_win32_look {
-		return C.sngl_win32_look{flex: C.double(v.Flex), gap: C.int(v.Gap), padTop: C.int(v.PadTop), padRight: C.int(v.PadRight), padBottom: C.int(v.PadBottom), padLeft: C.int(v.PadLeft), minWidth: C.int(v.MinWidth), minHeight: C.int(v.MinHeight), color: C.int(v.Color), background: C.int(v.Background), fontPx: C.int(v.FontPx), hidden: C.int(v.Hidden)}
+		return C.sngl_win32_look{flex: C.double(v.Flex), gap: C.int(v.Gap), padTop: C.int(v.PadTop), padRight: C.int(v.PadRight), padBottom: C.int(v.PadBottom), padLeft: C.int(v.PadLeft), minWidth: C.int(v.MinWidth), width: C.int(v.Width), height: C.int(v.Height), align: C.int(v.Align), color: C.int(v.Color), background: C.int(v.Background), fontPx: C.int(v.FontPx), hidden: C.int(v.Hidden)}
 	}(look))
 }
 
@@ -873,6 +1035,19 @@ func SnglWin32Slider() HWND {
 	return C.sngl_win32_slider()
 }
 
+// SnglWin32SlotAnchor calls sngl_win32_slot_anchor.
+func SnglWin32SlotAnchor(parent HWND, anchor HWND) HWND {
+	return C.sngl_win32_slot_anchor(parent, anchor)
+}
+
+// SnglWin32Snapshot calls sngl_win32_snapshot.
+func SnglWin32Snapshot(path string, width int, height int) int {
+	__rel2 := C.CString(path)
+	var __ret3 int = int(C.sngl_win32_snapshot(__rel2, C.int(width), C.int(height)))
+	free(__rel2)
+	return __ret3
+}
+
 // SnglWin32Sorted calls sngl_win32_sorted.
 func SnglWin32Sorted(t HWND) string {
 	return C.GoString(C.sngl_win32_sorted(t))
@@ -886,6 +1061,11 @@ func SnglWin32Spacer() HWND {
 // SnglWin32Span calls sngl_win32_span.
 func SnglWin32Span() HWND {
 	return C.sngl_win32_span()
+}
+
+// SnglWin32Step calls sngl_win32_step.
+func SnglWin32Step() {
+	C.sngl_win32_step()
 }
 
 // SnglWin32TabPage calls sngl_win32_tab_page.
@@ -928,9 +1108,6 @@ func UpdateWindow(hWnd HWND) int {
 	return int(C.UpdateWindow(hWnd))
 }
 
-// Not wrapped, which a Go program calls directly:
-//
-//   - GetClientRect (GetClientRect): a ref parameter, which crosses as a record of the results only lowering declares
-//   - GetModuleHandle (GetModuleHandleW): an option parameter, which crosses as NULL only where the call writes null
-//   - GetWindowRect (GetWindowRect): a ref parameter, which crosses as a record of the results only lowering declares
-//   - SetWindowText (SetWindowTextW): an option parameter, which crosses as NULL only where the call writes null
+func free(s *C.char) {
+	C.free(unsafe.Pointer(s))
+}

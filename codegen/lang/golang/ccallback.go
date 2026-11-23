@@ -14,8 +14,7 @@ import (
 // A closure crosses to C as a function C can call and the `void *` it hands
 // back, which is how GLib's signals and qsort_r take one. Go's function is
 // a dispatcher cgo exports, one per callback type, which finds the closure
-// through cbind's registry by the index the context holds: the shape gtk4rt's
-// Connect has, made generic. The dispatchers sit in a file of their own,
+// through cbind's registry by the index the context holds. The dispatchers sit in a file of their own,
 // because a file exporting to C may define nothing in its preamble that
 // another compilation unit links, and the platform's files may.
 
@@ -40,11 +39,46 @@ func callbackName(sig *ir.FuncSig) string {
 	return "snglCallback_" + strings.Join(params, "_") + "__" + ret
 }
 
+// cClosureType is the Go type of a closure taking and answering sig, each C
+// type as C spells it.
+func cClosureType(sig *ir.FuncSig) string {
+	spell := func(t *ir.Type) string {
+		if ct := ir.CTypeOf(t); ct != nil {
+			return CTypeToGo(ct)
+		}
+		return IRTypeToGo(t)
+	}
+	var ps []string
+	for _, p := range sig.Params {
+		ps = append(ps, spell(p.Type))
+	}
+	out := "func(" + strings.Join(ps, ", ") + ")"
+	if r := sig.Return; r != nil && r.Kind != ir.TypeVoid {
+		out += " " + spell(r)
+	}
+	return out
+}
+
+// callbackToken is t's part of a dispatcher's name. A bool crosses as C's
+// int and is named for itself, since its dispatcher differs: it asserts a
+// closure taking a bool, which one taking an int is not.
 func callbackToken(t *ir.Type) string {
 	if ct := ir.CTypeOf(t); ct != nil {
 		return strings.ReplaceAll(ct.Name, " ", "_") + strings.Repeat("_p", ct.Ptr)
 	}
+	if t.Kind == ir.TypeBool {
+		return "bool"
+	}
 	return callbackCType(t).Name
+}
+
+// exportedCType is the C type cgo's _cgo_export.h declares a dispatcher's
+// parameter or result as, which drops a const the Go side cannot spell:
+// the preamble's extern must match it.
+func exportedCType(t *ir.Type) string {
+	ct := *callbackCType(t)
+	ct.Const = false
+	return ct.String()
 }
 
 // callbackCType is the C type a callback's parameter or result crosses as:
@@ -62,13 +96,19 @@ func callbackCType(t *ir.Type) *ir.CType {
 
 // CallbacksSource is the Go file exporting a dispatcher for each of sigs, in
 // package pkgName, its preamble including what links does so a pointer
-// type's C name resolves. Nil where there is no callback.
-func CallbacksSource(pkgName string, links []*ir.CLink, sigs []*ir.FuncSig) []byte {
+// type's C name resolves, and the registry a closure or a value C holds
+// (sngl:x/c's held) is found through. Nil where there is no callback and,
+// held false, no held value. cSpelled says the
+// closure a C type crosses into takes it as C spells it: in a wrapper package
+// (sngl tool cgogen), whose own type for it is an alias of that and which
+// cannot name itself, and in a program calling C directly, which spells every
+// C type as cgo does.
+func CallbacksSource(pkgName string, links []*ir.CLink, sigs []*ir.FuncSig, held, cSpelled bool) []byte {
 	byName := map[string]*ir.FuncSig{}
 	for _, s := range sigs {
 		byName[callbackName(s)] = s
 	}
-	if len(byName) == 0 {
+	if len(byName) == 0 && !held {
 		return nil
 	}
 	names := make([]string, 0, len(byName))
@@ -85,12 +125,12 @@ func CallbacksSource(pkgName string, links []*ir.CLink, sigs []*ir.FuncSig) []by
 		sig := byName[n]
 		var params []string
 		for _, p := range sig.Params {
-			params = append(params, callbackCType(p.Type).String())
+			params = append(params, exportedCType(p.Type))
 		}
 		params = append(params, "void *")
 		ret := "void"
 		if r := sig.Return; r != nil && r.Kind != ir.TypeVoid {
-			ret = callbackCType(r).String()
+			ret = exportedCType(r)
 		}
 		fmt.Fprintf(&b, "extern %s %s(%s);\n", ret, n, strings.Join(params, ", "))
 	}
@@ -102,20 +142,29 @@ func CallbacksSource(pkgName string, links []*ir.CLink, sigs []*ir.FuncSig) []by
 	"duckfam.us/sngl/pkg/go/cbind"
 )
 
+// snglContextBase is where contexts start: past NULL, and past the page
+// below which Go takes a pointer on its stack for a bad one and throws as it
+// copies the stack (runtime: bad pointer in frame), which a program's
+// thousandth callback reached. Go maps none of its heap this low.
+const snglContextBase = 1 << 16
+
 // snglContext registers fn and is the context C hands back to the callback
-// calling it: the registry's index, one past it so that none is NULL.
+// calling it: the registry's index, offset by snglContextBase.
 func snglContext(fn any) unsafe.Pointer {
-	return C.sngl_context(C.uintptr_t(cbind.Register(fn) + 1))
+	return C.sngl_context(C.uintptr_t(cbind.Register(fn) + snglContextBase))
 }
 
-func snglClosure(ctx unsafe.Pointer) any { return cbind.Lookup(int(uintptr(ctx)) - 1) }
+func snglClosure(ctx unsafe.Pointer) any {
+	return cbind.Lookup(int(uintptr(ctx)) - snglContextBase)
+}
 
 // snglRelease is what C calls with a context once it is done with the
 // callback, where the function takes a #[c.release]: GLib's
 // GClosureNotify, which hands the GClosure after it, and GDestroyNotify.
+// A value C holds is registered as a closure is, and let go the same way.
 //
 //export snglRelease
-func snglRelease(ctx unsafe.Pointer) { cbind.Release(int(uintptr(ctx)) - 1) }
+func snglRelease(ctx unsafe.Pointer) { cbind.Release(int(uintptr(ctx)) - snglContextBase) }
 
 // snglReleasePtr is snglRelease as the function pointer C calls.
 func snglReleasePtr() *[0]byte { return (*[0]byte)(C.snglRelease) }
@@ -138,7 +187,11 @@ func snglReleasePtr() *[0]byte { return (*[0]byte)(C.snglRelease) }
 		params = append(params, "ctx unsafe.Pointer")
 		// A closure released already answers C's zero: a callback C calls
 		// after it let the context go finds nothing, as cbind.Dispatch does.
-		lookup := "fn, ok := snglClosure(ctx).(" + IRTypeToGo(ir.FuncOf(sig.Params, sig.Return)) + ")"
+		closure := IRTypeToGo(ir.FuncOf(sig.Params, sig.Return))
+		if cSpelled {
+			closure = cClosureType(sig)
+		}
+		lookup := "fn, ok := snglClosure(ctx).(" + closure + ")"
 		call := "fn(" + strings.Join(args, ", ") + ")"
 		ret, body := "", lookup+"\n\tif ok {\n\t\t"+call+"\n\t}"
 		if r := sig.Return; r != nil && r.Kind != ir.TypeVoid {

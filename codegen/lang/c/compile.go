@@ -22,11 +22,14 @@ var Standards = []string{"c11", "c17"}
 // standard, strictly, and signed arithmetic that wraps as it does on Go and
 // Kotlin. What generated code is entitled to leave unused -- a parameter a
 // body does not read, a library function nothing calls -- is not an error.
+// A frame larger than a page touches each page as it grows, so recursion
+// without end stops at the guard page below the stack rather than step over
+// it and write what lies beyond (testdata/run/clash.txtar).
 func Flags(std string) []string {
 	return []string{
 		"-std=" + std, "-pedantic", "-Wall", "-Wextra", "-Werror",
 		"-Wno-unused-parameter", "-Wno-unused-function", "-Wno-unused-variable", "-Wno-unused-but-set-variable",
-		"-fwrapv",
+		"-fwrapv", "-fstack-clash-protection",
 	}
 }
 
@@ -118,11 +121,19 @@ func WriteRuntime(dir string) error {
 const BuildFile = "sngl.build"
 
 // Manifest is the BuildFile for a program linking the pkg-config packages
-// named, and the flags links name.
+// named and those links name, and the flags links name.
 func Manifest(links []*ir.CLink, pkgConfig ...string) []byte {
 	var b strings.Builder
 	b.WriteString("# What this program links, which `sngl build` reads.\n")
-	for _, p := range pkgConfig {
+	pkgs := slices.Clone(pkgConfig)
+	for _, l := range links {
+		for _, p := range l.PkgConfig {
+			if !slices.Contains(pkgs, p) {
+				pkgs = append(pkgs, p)
+			}
+		}
+	}
+	for _, p := range pkgs {
 		b.WriteString("pkg-config " + p + "\n")
 	}
 	var seen []string

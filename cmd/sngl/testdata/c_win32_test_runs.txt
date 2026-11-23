@@ -37,6 +37,80 @@ stdout 'ok +4 tests, 0 failures'
 sngl test --platform=win32 --language=c async.sngl
 stdout 'ok +1 tests, 0 failures'
 
+# A handler the program wrote empty connects nothing, and a test can still
+# trigger the event: it presses the button, which runs nothing.
+
+sngl test --platform=win32 --language=c empty.sngl
+stdout 'ok +1 tests, 0 failures'
+
+# The same programs in Go, which calls the runtime through the wrappers
+# `sngl tool cgogen` writes (lib/platform/win32/cgo) and serves its tests
+# over TCP as C's agent does, draw what C's drew: each snapshot is held to
+# the one the C run wrote.
+
+env SNGL_UPDATE_SNAPSHOTS=
+sngl test --platform=win32 --language=go app.sngl
+stdout 'ok +4 tests, 0 failures'
+sngl test --platform=win32 --language=go --opt arch=386 app.sngl
+stdout 'ok +4 tests, 0 failures'
+sngl test --platform=win32 --language=go async.sngl
+stdout 'ok +1 tests, 0 failures'
+sngl test --platform=win32 --language=go empty.sngl
+stdout 'ok +1 tests, 0 failures'
+
+# A C struct of api's no wrapper crosses is still the wrapper package's, so
+# the program's own literal of one builds in Go as in C.
+
+sngl test --platform=win32 --language=c rect.sngl
+stdout 'ok +1 tests, 0 failures'
+sngl test --platform=win32 --language=go rect.sngl
+stdout 'ok +1 tests, 0 failures'
+
+# A function taking a ref is wrapped as every call of one is lowered, copy
+# in and copy out: the wrapper takes the value and hands back the record of
+# the result and each out, field for field the one the program declares,
+# which converts it. It had no wrapper, and was called directly.
+
+sngl generate --platform=win32 --language=go -o out ref.sngl
+grep 'GetClientRect__result\(cgo\.GetClientRect\(' out/main.go
+! grep 'C\.GetClientRect' out/main.go
+sngl test --platform=win32 --language=go refrun.sngl
+stdout 'ok +1 tests, 0 failures'
+
+# Calling C itself (the Go language's `cgo` option set to "direct"), Go
+# compiles api's C beside the program and calls the function as C does. The
+# whole program is called so: its snapshots are C's.
+
+sngl test --platform=win32 --language=go --opt cgo=direct refrun.sngl
+stdout 'ok +1 tests, 0 failures'
+sngl test --platform=win32 --language=go --opt cgo=direct app.sngl
+stdout 'ok +4 tests, 0 failures'
+! sngl generate --platform=win32 --language=go --opt cgo=cgo -o out app.sngl
+stderr 'cgo="cgo": Go calls C "wrapper", "direct" or "purego"'
+
+# A write to an element of a list C holds keeps the value before it takes
+# the element's address: working the value out grows the list, which moves
+# its elements, and the write lands in the list as it is after.
+
+sngl test --platform=win32 --language=c store.sngl
+stdout 'ok +1 tests, 0 failures'
+
+# A closure C calls back writes a local through its address, and what it
+# writes is a copy that lasts the turn: the callback's call gives back the
+# arena it used as it returns.
+
+sngl test --platform=win32 --language=c callback.sngl
+stdout 'ok +1 tests, 0 failures'
+
+# A closure C keeps and calls after the function that made it returned
+# writes that function's local in a box: NoRef boxes a local a lifted
+# lambda is handed the address of, as it boxes a var. It boxed only vars,
+# so the local stayed a string the closure's state read as a box, and the
+# program did not compile.
+
+sngl test --platform=win32 --language=c retained.sngl
+stdout 'ok +1 tests, 0 failures'
+
 -- app.sngl --
 import ui "sngl:ui"
 import test "sngl:test"
@@ -131,8 +205,183 @@ func testWorkRunsOnTheLoop(t test.Test, c main) {
 ui.window {
     main()
 }
+-- empty.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+component main ui.node {
+    var n = 0
+    ui.vbox {
+        ui.button #b(text="b", @click {})
+        ui.text("{n}")
+    }
+}
+
+ui.window {
+    main()
+}
+
+func testAnEmptyHandlerIsTriggered(t test.Test, c main) {
+    c.b.click()
+    t.assert(c.n == 0)
+}
+
+-- rect.sngl --
+import api "sngl:platform/win32/api"
+import test "sngl:test"
+import ui "sngl:ui"
+
+func width(right int) int {
+    var r = api.RECT{left = 2, top = 0, right = right, bottom = 0}
+    return r.right - r.left
+}
+
+component main ui.node {
+    var right = 7
+    ui.text("{width(right)}")
+}
+
+ui.window(title="x") {
+    main()
+}
+
+func testARectOfTheProgramsOwn(t test.Test, c main) {
+    t.assert(width(c.right) == 5)
+}
+
+-- ref.sngl --
+import api "sngl:platform/win32/api"
+import ui "sngl:ui"
+
+func width() int {
+    var r = api.RECT{}
+    api.GetClientRect(api.GetFocus(), r)
+    return r.right
+}
+
+ui.window(title="x") {
+    ui.text("{width()}")
+}
+
+-- refrun.sngl --
+import api "sngl:platform/win32/api"
+import test "sngl:test"
+import ui "sngl:ui"
+
+func width() int {
+    var r = api.RECT{right=-1}
+    var ok = api.GetClientRect(api.GetFocus(), r)
+    if ok == 0 {
+        return -2
+    }
+    return r.right
+}
+
+component shown ui.node {
+    ui.text("{width()}")
+}
+
+func testARefCallFillsItsStruct(t test.Test, c shown) {
+    t.assert(width() >= 0)
+}
+
+ui.window(title="x") {
+    shown()
+}
+-- store.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+var held list[string] = ["a"]
+
+func grow() string {
+    held.push("b")
+    held.push("c")
+    held.push("d")
+    held.push("e")
+    return "z"
+}
+
+ui.window {
+    ui.text("{held.length()}")
+}
+
+func testAWriteLandsAfterTheGrowth(t test.Test) {
+    held[0] = grow()
+    t.assert(held[0] == "z")
+}
+
+-- callback.sngl --
+import c "sngl:x/c"
+import macro "sngl:macro"
+import test "sngl:test"
+import ui "sngl:ui"
+
+c.link(include="calls.h", sources=["calls.c", "calls.h"])
+
+#[c.native("sngl_int")]
+func withInt(#[c.type("int_cb")] #[macro.retains] f func(i int), #[c.context] data c.pointer)
+
+ui.window {
+    ui.text("t")
+}
+
+func testAWriteFromACallbackOutlivesIt(t test.Test) {
+    var got = ""
+    withInt(func(i int) {
+        got = "n{i}"
+    })
+    t.assert(got == "n5")
+}
+-- retained.sngl --
+import c "sngl:x/c"
+import macro "sngl:macro"
+import test "sngl:test"
+import ui "sngl:ui"
+
+c.link(include="calls.h", sources=["calls.c", "calls.h"])
+
+#[c.native("sngl_keep_int")]
+func keepInt(#[c.type("int_cb")] #[macro.retains] f func(i int), #[c.context] data c.pointer)
+
+#[c.native("sngl_fire")]
+func fire()
+
+var out = ""
+
+func arm() {
+    var got = ""
+    keepInt(func(i int) {
+        got = "{got}n{i}"
+        out = got
+    })
+}
+
+ui.window {
+    ui.button(text="arm", @click { arm() })
+}
+
+func testAKeptClosureWritesTheLocalItOutlived(t test.Test) {
+    arm()
+    fire()
+    fire()
+    t.assert(out == "n5n5")
+}
+-- calls.h --
+typedef void (*int_cb)(int, void *);
+void sngl_int(int_cb f, void *data);
+void sngl_keep_int(int_cb f, void *data);
+void sngl_fire(void);
+-- calls.c --
+#include "calls.h"
+void sngl_int(int_cb f, void *data) { f(5, data); }
+static int_cb kept;
+static void *kept_data;
+void sngl_keep_int(int_cb f, void *data) { kept = f; kept_data = data; }
+void sngl_fire(void) { if (kept) kept(5, kept_data); }
+
 -- testrun/win32/c/app.sngl/_/1 --
-sha256:9ca74651c973bc08aabc0788d8a3db35
+sha256:c5f4df88a2356f96801c248fc0cf0752
 {
   "results": [
     {
@@ -142,7 +391,7 @@ sha256:9ca74651c973bc08aabc0788d8a3db35
   ]
 }
 -- testrun/win32/c/app.sngl/_/2 --
-sha256:f680962d8380041bf64e66d80a26127d
+sha256:c2ae04110e0ed246409927d25f5e9836
 {
   "results": [
     {
@@ -152,7 +401,7 @@ sha256:f680962d8380041bf64e66d80a26127d
   ]
 }
 -- testrun/win32/c/app.sngl/main/1 --
-sha256:c427aa961ec264f4e9bac30621a61dfe
+sha256:2fc1f1b3c7894d73ac4717df7b0e159c
 {
   "results": [
     {
@@ -174,7 +423,7 @@ sha256:c427aa961ec264f4e9bac30621a61dfe
   }
 }
 -- testrun/win32/c/app.sngl/main/2 --
-sha256:7f42ee8b3805ee684332738e71da4c15
+sha256:7078d705f6a946ac111a54ddc20a87ac
 {
   "results": [
     {
@@ -192,11 +441,195 @@ sha256:7f42ee8b3805ee684332738e71da4c15
   ]
 }
 -- testrun/win32/c/async.sngl/main/1 --
-sha256:3f005e5112fa63cc95713efb022bef40
+sha256:22121d1702fcc50bada17a4001289c12
 {
   "results": [
     {
       "Desc": "WorkRunsOnTheLoop",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/callback.sngl/_/1 --
+sha256:721fd8a2c0faaed3b2ee618c472d4cb7
+{
+  "results": [
+    {
+      "Desc": "AWriteFromACallbackOutlivesIt",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/empty.sngl/main/1 --
+sha256:c91bc7a4182a59ed79f0dc6cc8c2a352
+{
+  "results": [
+    {
+      "Desc": "AnEmptyHandlerIsTriggered",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/rect.sngl/main/1 --
+sha256:add7fa4c2c522292156baa0b469f1563
+{
+  "results": [
+    {
+      "Desc": "ARectOfTheProgramsOwn",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/retained.sngl/_/1 --
+sha256:e9b3909e824a2116687eb49b1e3f1dbe
+{
+  "results": [
+    {
+      "Desc": "AKeptClosureWritesTheLocalItOutlived",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/store.sngl/_/1 --
+sha256:7d0288c67e7b11a72af6e1c9b29356a4
+{
+  "results": [
+    {
+      "Desc": "AWriteLandsAfterTheGrowth",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/_/1 --
+sha256:feda8c8d576888250006b3da2cb3321a
+{
+  "results": [
+    {
+      "Desc": "TheWindowBuilds",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/_/2 --
+sha256:30b8122882e8bcfc5a207c8c74b6d362
+{
+  "results": [
+    {
+      "Desc": "TheWindowBuilds",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/_/3 --
+sha256:02c2402c5c6d6bbfffa6094243989016
+{
+  "results": [
+    {
+      "Desc": "TheWindowBuilds",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/main/1 --
+sha256:b445e47983488826c7aeb553088f742d
+{
+  "results": [
+    {
+      "Desc": "DrawsTheWindow",
+      "Passed": true
+    },
+    {
+      "Desc": "PressesReachTheirHandlers",
+      "Passed": true
+    },
+    {
+      "Desc": "ValuesReachTheirHandlers",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/main/2 --
+sha256:465acf884ed20e787d305e2933b14192
+{
+  "results": [
+    {
+      "Desc": "DrawsTheWindow",
+      "Passed": true
+    },
+    {
+      "Desc": "PressesReachTheirHandlers",
+      "Passed": true
+    },
+    {
+      "Desc": "ValuesReachTheirHandlers",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/main/3 --
+sha256:e2f2df6728da3e71aedcc48fd777373d
+{
+  "results": [
+    {
+      "Desc": "DrawsTheWindow",
+      "Passed": true
+    },
+    {
+      "Desc": "PressesReachTheirHandlers",
+      "Passed": true
+    },
+    {
+      "Desc": "ValuesReachTheirHandlers",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/async.sngl/main/1 --
+sha256:16965766cccc00a34b62252d8fcc0dab
+{
+  "results": [
+    {
+      "Desc": "WorkRunsOnTheLoop",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/empty.sngl/main/1 --
+sha256:4895c63f01935026ab54ff23a16799a1
+{
+  "results": [
+    {
+      "Desc": "AnEmptyHandlerIsTriggered",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/rect.sngl/main/1 --
+sha256:40813ffc0dc142c7c6eb4582ce7aa113
+{
+  "results": [
+    {
+      "Desc": "ARectOfTheProgramsOwn",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/refrun.sngl/shown/1 --
+sha256:1390fb41e4d5c7976328b64eefa6f77e
+{
+  "results": [
+    {
+      "Desc": "ARefCallFillsItsStruct",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/refrun.sngl/shown/2 --
+sha256:222fb7b1a75cde91208acda0a067cb30
+{
+  "results": [
+    {
+      "Desc": "ARefCallFillsItsStruct",
       "Passed": true
     }
   ]

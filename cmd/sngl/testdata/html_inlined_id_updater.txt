@@ -7,7 +7,7 @@
 # Two instances, because the second half of the same bug is that one user id
 # names two elements: each instance's handler has to patch its own.
 
-sngl generate --lang=none --platform=html --out=out app.sngl
+sngl generate --language=none --platform=html --out=out app.sngl
 exists out/index.html
 
 # No bare `shown` survives: every write goes through an emitted element var.

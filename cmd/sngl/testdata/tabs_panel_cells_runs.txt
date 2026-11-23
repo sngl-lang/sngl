@@ -20,6 +20,9 @@ stdout '^ok +1 tests, 0 failures$'
 sngl test --platform=gtk4 --language=go app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
+sngl test --platform=gtk4 --language=c app.sngl
+stdout '^ok +1 tests, 0 failures$'
+
 sngl test --platform=android --language=kotlin app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
@@ -88,7 +91,17 @@ sha256:8c70e5acf82e6b84e678ae62c024ba11
   ]
 }
 -- testrun/fyne/go/app.sngl/shelf/1 --
-sha256:298af78aca95c421111e35ccb16133b9
+sha256:28f6fce81e7a487c0be17149a2d89456
+{
+  "results": [
+    {
+      "Desc": "ACardInAPanelIsItsCopy",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/shelf/1 --
+sha256:cae1c705440a2c463095554b0907d4fc
 {
   "results": [
     {
@@ -98,7 +111,7 @@ sha256:298af78aca95c421111e35ccb16133b9
   ]
 }
 -- testrun/gtk4/go/app.sngl/shelf/1 --
-sha256:f2b91a4a36531113a1389c84562daf41
+sha256:d0352e1e86e1e9268155e00a902a809e
 {
   "results": [
     {
@@ -108,7 +121,7 @@ sha256:f2b91a4a36531113a1389c84562daf41
   ]
 }
 -- testrun/html/none/app.sngl/shelf/1 --
-sha256:e4df3c08a99981802e3d02b32533fd2f
+sha256:9cde91a9cf4c6efac29d202f6c28ca26
 {
   "results": [
     {

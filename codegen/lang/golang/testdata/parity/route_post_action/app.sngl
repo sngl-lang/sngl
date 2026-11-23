@@ -1,7 +1,7 @@
 import . "sngl:ui"
 
 // HTTP route window whose @click calls a go: native func (api.Persist),
-// exercising html route mode (--lang go) end-to-end through the golang
+// exercising html route mode (--language go) end-to-end through the golang
 // HTTP-compiler path. NOTE: this parity harness's optimize+lower inlines the
 // handler to client-side JS, so server.golden pins the GET/client output, NOT
 // a server-side POST handler body. (The full `sngl` CLI pipeline does emit a

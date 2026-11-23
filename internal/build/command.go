@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"os"
 	"os/exec"
+	"syscall"
 
 	"duckfam.us/sngl/codegen"
 	"duckfam.us/sngl/internal/checker"
@@ -170,6 +171,10 @@ func shell(args []any) (any, error) {
 	slog.Info("exec", "cmd", cmd, "dir", c.Dir)
 	err := c.Run()
 	if exit, ok := errors.AsType[*exec.ExitError](err); ok {
+		// A signal leaves ExitCode at -1; the shell's 128+n says which one.
+		if ws, ok := exit.Sys().(syscall.WaitStatus); ok && ws.Signaled() {
+			return 128 + int(ws.Signal()), nil
+		}
 		return exit.ExitCode(), nil
 	}
 	if err != nil {

@@ -23,14 +23,14 @@ var buildCmd = &cobra.Command{
 }
 
 func init() {
-	buildCmd.Flags().String("lang", "", "target language")
+	buildCmd.Flags().String("language", "", "target language (alias --lang)")
 	buildCmd.Flags().String("platform", "", "target platform")
 	buildCmd.Flags().StringP("out", "o", ".", "directory to place built binaries")
 	buildCmd.Flags().StringSlice("opt", nil, "generator options (key=value)")
 }
 
 func runBuild(cmd *cobra.Command, args []string) error {
-	cliLang, _ := cmd.Flags().GetString("lang")
+	cliLang, _ := cmd.Flags().GetString("language")
 	cliPlat, _ := cmd.Flags().GetString("platform")
 	outDir, _ := cmd.Flags().GetString("out")
 	optSlice, _ := cmd.Flags().GetStringSlice("opt")

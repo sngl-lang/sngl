@@ -6,15 +6,15 @@ env SNGL_GENCACHE=off
 env SNGL_SECRET=hunter2
 
 # ./good is granted the variable and reads it itself.
-sngl generate --lang=none --platform=html -o out --allow-env='./good=SNGL_SECRET' own.sngl
+sngl generate --language=none --platform=html -o out --allow-env='./good=SNGL_SECRET' own.sngl
 grep 'got hunter2' out/index.html
 
 # ./bad hands ./good a lambda reading it: refused, and asked of ./bad.
-! sngl generate --lang=none --platform=html -o out --allow-env='./good=SNGL_SECRET' lambda.sngl
+! sngl generate --language=none --platform=html -o out --allow-env='./good=SNGL_SECRET' lambda.sngl
 stderr '\./bad may not read \$SNGL_SECRET'
 
 # A named function of ./bad's taken as a value is ./bad's code too.
-! sngl generate --lang=none --platform=html -o out --allow-env='./good=SNGL_SECRET' named.sngl
+! sngl generate --language=none --platform=html -o out --allow-env='./good=SNGL_SECRET' named.sngl
 stderr '\./bad may not read \$SNGL_SECRET'
 
 -- own.sngl --

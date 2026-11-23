@@ -67,7 +67,13 @@ func liftRoot(pkg *ir.Package) {
 		return
 	}
 	pkg.Vars = append(pkg.Vars, root.Vars...)
-	pkg.Funcs = append(pkg.Funcs, root.Funcs...)
+	// A method a language lifting methods to functions has already made the
+	// package's is there once: twice, Go declared it twice.
+	for _, f := range root.Funcs {
+		if !slices.Contains(pkg.Funcs, f) {
+			pkg.Funcs = append(pkg.Funcs, f)
+		}
+	}
 	pkg.Body = append(pkg.Body, root.Stmts...)
 	// The root's methods are functions of the package's now, as they are
 	// where the build is rooted at the package body: the root's state is the
@@ -83,7 +89,7 @@ func liftRoot(pkg *ir.Package) {
 		}
 	}
 	if len(demoted) > 0 {
-		_ = ir.Walk(pkg, func(n ir.Node) error {
+		drop := func(n ir.Node) error {
 			if call, ok := n.(*ir.Call); ok && demoted[call.Func] {
 				call.Receiver = nil
 				if len(call.Args) == len(call.Func.Params)+1 {
@@ -91,7 +97,13 @@ func liftRoot(pkg *ir.Package) {
 				}
 			}
 			return nil
-		})
+		}
+		_ = ir.Walk(pkg, drop)
+		// A closure's function is a reference the walk does not follow: a
+		// handler under a boundary calling `submit()`.
+		for _, fn := range closureFuncs(pkg) {
+			_ = ir.Walk(fn, drop)
+		}
 	}
 	root.Vars, root.Funcs, root.Stmts = nil, nil, nil
 }
@@ -190,6 +202,13 @@ func (p *placement) instanceRead(pkg *ir.Package, sel *ir.Select) ir.Expr {
 		v = packageVar(pkg, sel.Field)
 	}
 	if v == nil {
+		// A computed the instance declares, a function of the program's
+		// now: the read is its call.
+		for _, fn := range pkg.Funcs {
+			if fn.Name == sel.Field && len(fn.Params) == 0 && !fn.IsTest && fn.Return != nil && fn.Return != ir.TypVoid {
+				return &ir.Call{Func: fn, Type: fn.Return}
+			}
+		}
 		p.fail("a test reading %s, which the placed program holds in no var", sel.Field)
 		return sel
 	}
@@ -245,7 +264,7 @@ func (p *placement) fire(pkg *ir.Package, call *ir.Call, comp, id string, path [
 	for _, a := range call.Args {
 		args = append(args, a.Value)
 	}
-	spliced, err := protocolSplice(fn, args)
+	spliced, err := protocolSplice(fn, args, p.language)
 	if err != nil {
 		p.fail("%v", err)
 		return call
@@ -277,8 +296,20 @@ func (p *placement) holdRead(pkg *ir.Package, fn *ir.Func, comp string) {
 	// is made of is declared first and set after, from the instances kept
 	// or a new one, so it is held as it is set, and let go as it is
 	// destroyed, unless another took its place.
-	hold := func(block []ir.Stmt) ([]ir.Stmt, []ir.Stmt) {
+	//
+	// A record's function renders for each instance of the record, which
+	// holds what it made in a field of its own (mine): its render lets go
+	// of only what it made, so a second tab's panel rendering after the
+	// first leaves the first's button held.
+	hold := func(block []ir.Stmt, r *record, self *ir.Param) ([]ir.Stmt, []ir.Stmt) {
 		var held []*ir.Var
+		hold := func(v *ir.Var, value ir.Expr) []ir.Stmt {
+			out := []ir.Stmt{holdAssign(v, value)}
+			if r != nil {
+				out = append(out, &ir.Assign{Target: p.mine(r, self, v), Op: ast.AssignSet, Value: &ir.Conversion{Type: v.Type, Operand: ir.CloneExprSharingDecls(value)}})
+			}
+			return out
+		}
 		instances := map[ir.Symbol]*ir.Var{}
 		_ = ir.Walk(block, func(n ir.Node) error {
 			lv, ok := n.(*ir.LocalVar)
@@ -302,11 +333,11 @@ func (p *placement) holdRead(pkg *ir.Package, fn *ir.Func, comp string) {
 				switch x := s.(type) {
 				case *ir.LocalVar:
 					if v := instances[x.Sym]; v != nil && x.Sym != nil && x.Init != nil {
-						out = append(out, holdAssign(v, &ir.Ident{Name: x.Name, Sym: x.Sym, Type: x.Type, Synthesized: true}))
+						out = append(out, hold(v, &ir.Ident{Name: x.Name, Sym: x.Sym, Type: x.Type, Synthesized: true})...)
 					}
 				case *ir.Assign:
 					if id, ok := x.Target.(*ir.Ident); ok && id.Sym != nil && instances[id.Sym] != nil {
-						out = append(out, holdAssign(instances[id.Sym], ir.CloneExprSharingDecls(id)))
+						out = append(out, hold(instances[id.Sym], ir.CloneExprSharingDecls(id))...)
 					}
 				}
 				lv, ok := s.(*ir.LocalVar)
@@ -319,13 +350,30 @@ func (p *placement) holdRead(pkg *ir.Package, fn *ir.Func, comp string) {
 				if lv.Sym != nil {
 					local.Sym = lv.Sym
 				}
-				out = append(out, holdAssign(v, local))
+				out = append(out, hold(v, local)...)
 			}
 			return out
 		})
 		var reset []ir.Stmt
 		for _, v := range held {
-			reset = append(reset, holdAssign(v, &ir.Literal{Type: ir.TypNull, Value: "null"}))
+			null := func() ir.Expr { return &ir.Literal{Type: ir.TypNull, Value: "null"} }
+			if r == nil {
+				reset = append(reset, holdAssign(v, null()))
+				continue
+			}
+			ref := func() ir.Expr { return &ir.Ident{Name: v.Name, Sym: v, Type: v.Type, Synthesized: true} }
+			t := v.Type.Elems[0]
+			made := &ir.Binary{Type: ir.TypBool, Op: ast.BinAnd,
+				Left: &ir.Binary{Type: ir.TypBool, Op: ast.BinAnd,
+					Left:  &ir.Binary{Type: ir.TypBool, Op: ast.BinNeq, Left: ref(), Right: null()},
+					Right: &ir.Binary{Type: ir.TypBool, Op: ast.BinNeq, Left: p.mine(r, self, v), Right: null()},
+				},
+				Right: &ir.Binary{Type: ir.TypBool, Op: ast.BinEq, Left: &ir.Conversion{Type: t, Operand: ref()}, Right: &ir.Conversion{Type: t, Operand: p.mine(r, self, v)}},
+			}
+			reset = append(reset,
+				&ir.If{Cond: made, Body: []ir.Stmt{holdAssign(v, null())}},
+				&ir.Assign{Target: p.mine(r, self, v), Op: ast.AssignSet, Value: null()},
+			)
 		}
 		return block, reset
 	}
@@ -333,11 +381,16 @@ func (p *placement) holdRead(pkg *ir.Package, fn *ir.Func, comp string) {
 		if f.IsTest {
 			continue
 		}
-		block, reset := hold(f.Block)
+		var self *ir.Param
+		r := p.recordFunc(f)
+		if r != nil {
+			self = f.Params[0]
+		}
+		block, reset := hold(f.Block, r, self)
 		f.Block = append(reset, block...)
 	}
 	// The package body's, under a branch it renders once.
-	body, reset := hold(pkg.Body)
+	body, reset := hold(pkg.Body, nil, nil)
 	pkg.Body = append(reset, body...)
 	// A record's, held as its constructor makes it and let go as it is
 	// destroyed, unless another record's took its place. In order, since
@@ -418,6 +471,31 @@ func (p *placement) letGo(r *record, v *ir.Var, t *ir.Type, of func(self ir.Expr
 	r.destroy.Block = append([]ir.Stmt{clear}, r.destroy.Block...)
 }
 
+// recordFunc is the record whose function fn is, taking the record as its
+// first parameter, or nil.
+func (p *placement) recordFunc(fn *ir.Func) *record {
+	if len(fn.Params) == 0 {
+		return nil
+	}
+	for _, r := range p.records {
+		if slices.Contains(r.owned, fn) && fn.Params[0].Type.Equal(r.typ) {
+			return r
+		}
+	}
+	return nil
+}
+
+// mine is the field of r, read through self, holding what the instance
+// self is made the held var v hold, which its render lets go of: made the
+// first time one is asked for.
+func (p *placement) mine(r *record, self *ir.Param, v *ir.Var) ir.Expr {
+	name := v.Name + "__mine"
+	if !slices.ContainsFunc(r.sd.Fields, func(f *ir.StructField) bool { return f.Name == name }) {
+		r.sd.Fields = append(r.sd.Fields, &ir.StructField{Name: name, Type: v.Type})
+	}
+	return &ir.Select{Operand: &ir.Ident{Name: self.Name, Sym: self, Type: self.Type, Synthesized: true}, Field: name, Type: v.Type}
+}
+
 // heldVar is the package var holding the node a test reads named name,
 // made the first time one is asked for.
 func (p *placement) heldVar(pkg *ir.Package, name string, t *ir.Type) *ir.Var {
@@ -447,14 +525,21 @@ func holdAssign(v *ir.Var, value ir.Expr) ir.Stmt {
 // a test reaches one copy of: the node goes in the package's map from each
 // copy's key, which the test's trigger reads it out of.
 func (p *placement) copyWrite(node *ir.Ident, key ir.Expr) ir.Stmt {
+	return p.copyWriteAs(node.Name, node, key)
+}
+
+// copyWriteAs is copyWrite into the map of the `#id` name, which a spliced
+// instance's root is held in by the copy of the instance it is
+// (ir.InstanceRootProp), as a node is by its own.
+func (p *placement) copyWriteAs(name string, node *ir.Ident, key ir.Expr) ir.Stmt {
 	if p.copies == nil {
 		p.copies = map[string]*ir.Var{}
 	}
-	v := p.copies[node.Name]
+	v := p.copies[name]
 	if v == nil {
 		t := ir.MapOf(ir.TypString, node.Type)
-		v = &ir.Var{Name: node.Name + "__copies", Type: t, Init: &ir.MapLitIR{Type: t}, Synthesized: true}
-		p.copies[node.Name] = v
+		v = &ir.Var{Name: name + "__copies", Type: t, Init: &ir.MapLitIR{Type: t}, Synthesized: true}
+		p.copies[name] = v
 		p.pkg.Vars = append(p.pkg.Vars, v)
 	}
 	return &ir.Assign{
@@ -477,6 +562,7 @@ func (p *placement) clearCopies(pkg *ir.Package) {
 	for _, v := range p.copies {
 		held[v] = true
 	}
+	p.dropCopies(held)
 	stamps := func(fn *ir.Func) []*ir.Var {
 		var out []*ir.Var
 		_ = ir.Walk(fn.Block, func(n ir.Node) error {
@@ -493,13 +579,18 @@ func (p *placement) clearCopies(pkg *ir.Package) {
 		})
 		return out
 	}
-	// What a record's functions stamp, its builders clear.
+	// What a record's functions stamp, its builders clear. A setter handed
+	// what its cell holds stamps all the same before it returns, since the
+	// map it stamps was started afresh by the render handing it.
 	byRecord := map[*ir.Func][]*ir.Var{}
 	inRecord := map[*ir.Func]bool{}
 	for _, r := range p.records {
 		var vs []*ir.Var
 		for _, fn := range r.funcs() {
 			inRecord[fn] = true
+			if guard := setterGuard(fn); guard != nil {
+				guard.Body = append(stampsAgain(append(slices.Clone(guard.Else), fn.Block[1:]...), stamps), guard.Body...)
+			}
 			for _, v := range stamps(fn) {
 				if !slices.Contains(vs, v) {
 					vs = append(vs, v)
@@ -537,6 +628,164 @@ func (p *placement) clearCopies(pkg *ir.Package) {
 	}
 }
 
+// stampsAgain is what of rest a setter returning early runs again: each
+// stamp, and the locals its key reads, each declared and written as rest
+// does, as no write but theirs.
+func stampsAgain(rest []ir.Stmt, stamps func(*ir.Func) []*ir.Var) []ir.Stmt {
+	locals := map[*ir.Var]bool{}
+	for _, stmt := range rest {
+		if lv, ok := stmt.(*ir.LocalVar); ok {
+			locals[lv.Sym] = true
+		}
+	}
+	needed := map[*ir.Var]bool{}
+	reads := func(stmt ir.Stmt) {
+		_ = ir.Walk(stmt, func(n ir.Node) error {
+			if id, ok := n.(*ir.Ident); ok {
+				if v, ok := id.Sym.(*ir.Var); ok && locals[v] {
+					needed[v] = true
+				}
+			}
+			return nil
+		})
+	}
+	var kept []ir.Stmt
+	for _, stmt := range slices.Backward(rest) {
+		switch {
+		case len(stamps(&ir.Func{Block: []ir.Stmt{stmt}})) > 0:
+		case isLocalVar(stmt, needed):
+		case writesOnly(stmt, locals, needed):
+		default:
+			continue
+		}
+		reads(stmt)
+		kept = append(kept, stmt)
+	}
+	slices.Reverse(kept)
+	return ir.CloneStmtsSharingDecls(kept)
+}
+
+func isLocalVar(stmt ir.Stmt, of map[*ir.Var]bool) bool {
+	lv, ok := stmt.(*ir.LocalVar)
+	return ok && of[lv.Sym]
+}
+
+// writesOnly reports whether stmt writes one of needed and nothing but
+// locals, calling no function as a statement.
+func writesOnly(stmt ir.Stmt, locals, needed map[*ir.Var]bool) bool {
+	wrote, only := false, true
+	_ = ir.Walk(stmt, func(n ir.Node) error {
+		switch n := n.(type) {
+		case *ir.CallStmt:
+			only = false
+		case *ir.Assign:
+			id, ok := n.Target.(*ir.Ident)
+			if !ok || !locals[asVar(id.Sym)] {
+				only = false
+			} else if needed[asVar(id.Sym)] {
+				wrote = true
+			}
+		}
+		return nil
+	})
+	return wrote && only
+}
+
+func asVar(s ir.Symbol) *ir.Var {
+	v, _ := s.(*ir.Var)
+	return v
+}
+
+// dropCopies has a record's destroy take its node out of each map of copies
+// its functions stamp, where its key still holds it: an instance a render
+// destroys is no copy a test reaches, and the render that destroyed it, the
+// record's of the instance holding it, does not start the map afresh, which
+// each of the holder's instances shares. The map is built again without the
+// key, as SNGL removes none.
+func (p *placement) dropCopies(held map[*ir.Var]bool) {
+	for _, r := range p.recordList() {
+		self := r.destroy.Params[0]
+		// Read off self alone, so the destroy reads it off its own.
+		ofSelf := func(e ir.Expr, from *ir.Param) (ir.Expr, bool) {
+			ok := true
+			_ = ir.Walk(e, func(n ir.Node) error {
+				if id, isId := n.(*ir.Ident); isId && id.Sym != ir.Symbol(from) {
+					ok = false
+				}
+				return nil
+			})
+			if !ok {
+				return nil, false
+			}
+			out, _ := ir.RewriteExpr(ir.CloneExprSharingDecls(e), func(n ir.Node) (ir.Node, error) {
+				if _, isId := n.(*ir.Ident); isId {
+					return &ir.Ident{Name: self.Name, Sym: self, Type: self.Type, Synthesized: true}, nil
+				}
+				return n, nil
+			})
+			return out, true
+		}
+		done := map[*ir.Var]bool{}
+		var drops []ir.Stmt
+		for _, fn := range r.funcs() {
+			if fn == r.destroy || len(fn.Params) == 0 {
+				continue
+			}
+			_ = ir.Walk(fn.Block, func(n ir.Node) error {
+				a, ok := n.(*ir.Assign)
+				if !ok {
+					return nil
+				}
+				ix, ok := a.Target.(*ir.Index)
+				if !ok {
+					return nil
+				}
+				id, ok := ix.Operand.(*ir.Ident)
+				v, _ := id.Sym.(*ir.Var)
+				if !ok || !held[v] || done[v] {
+					return nil
+				}
+				key, ok := ofSelf(ix.Idx, fn.Params[0])
+				node, ok2 := ofSelf(a.Value, fn.Params[0])
+				if !ok || !ok2 {
+					return nil
+				}
+				done[v] = true
+				drops = append(drops, dropCopy(v, key, node))
+				return nil
+			})
+		}
+		r.destroy.Block = append(drops, r.destroy.Block...)
+	}
+}
+
+// dropCopy is copies made again without key where key holds node.
+func dropCopy(copies *ir.Var, key, node ir.Expr) ir.Stmt {
+	ref := func() ir.Expr { return &ir.Ident{Name: copies.Name, Sym: copies, Type: copies.Type, Synthesized: true} }
+	keyT, elemT := copies.Type.Elems[0], copies.Type.Elems[1]
+	keptVar := &ir.Var{Name: copies.Name + "__kept", Type: copies.Type, Synthesized: true}
+	kept := &ir.LocalVar{Name: keptVar.Name, Type: copies.Type, Init: &ir.MapLitIR{Type: copies.Type}, Sym: keptVar}
+	keptRef := func() ir.Expr {
+		return &ir.Ident{Name: keptVar.Name, Sym: keptVar, Type: keptVar.Type, Synthesized: true}
+	}
+	k := &ir.LoopVar{Name: copies.Name + "__k", Type: keyT}
+	kRef := func() ir.Expr { return &ir.Ident{Name: k.Name, Sym: k, Type: keyT, Synthesized: true} }
+	keys := &ir.Call{Type: ir.ListOf(keyT), Func: ir.IntrinsicMethod("keys", "map.keys", copies.Type, ir.ListOf(keyT)), Args: []ir.CallArg{{Value: ref()}}}
+	at := func(i ir.Expr) ir.Expr { return &ir.Index{Operand: ref(), Idx: i, Type: elemT} }
+	holds := &ir.Binary{Type: ir.TypBool, Op: ast.BinAnd,
+		Left:  copyHeld(copies, ir.CloneExprSharingDecls(key)),
+		Right: &ir.Binary{Type: ir.TypBool, Op: ast.BinEq, Left: at(ir.CloneExprSharingDecls(key)), Right: node},
+	}
+	return &ir.If{Cond: holds, Body: []ir.Stmt{
+		kept,
+		&ir.For{Key: k.Name, KeySym: k, Iter: keys, ElemType: keyT, Body: []ir.Stmt{&ir.If{
+			Cond: &ir.Binary{Type: ir.TypBool, Op: ast.BinNeq, Left: kRef(), Right: ir.CloneExprSharingDecls(key)},
+			Body: []ir.Stmt{&ir.Assign{Target: &ir.Index{Operand: keptRef(), Idx: kRef(), Type: elemT}, Op: ast.AssignSet, Value: at(kRef())}},
+		}}},
+		&ir.Assign{Target: ref(), Op: ast.AssignSet, Value: keptRef()},
+	}}
+}
+
 // copyRead is ix, a test's read of one copy of a node loops render,
 // `c.row[1]`, as the copy its key holds, or null where the render made none
 // there. ok is false where ix reads no copy.
@@ -566,11 +815,21 @@ func (p *placement) copyNullTest(b *ir.Binary, comp string) (ir.Expr, bool) {
 		}
 		side = b.Right
 	}
-	ix, ok := side.(*ir.Index)
-	if !ok {
-		return nil, false
+	var copies *ir.Var
+	var key ir.Expr
+	for conv, ok := side.(*ir.Conversion); ok; conv, ok = side.(*ir.Conversion) {
+		side = conv.Operand
 	}
-	copies, key := p.copyOf(ix, comp)
+	switch x := side.(type) {
+	case *ir.Index:
+		copies, key = p.copyOf(x, comp)
+	case *ir.Select:
+		// A spliced instance rendered once, held by its roots under the
+		// key "" (ir.InstanceRootProp), where nothing else holds it.
+		if id, ok := x.Operand.(*ir.Ident); ok && id.Name == comp && p.held[x.Field] == nil && packageVar(p.pkg, x.Field) == nil {
+			copies, key = p.copies[x.Field], &ir.Literal{Type: ir.TypString, Value: ""}
+		}
+	}
 	if copies == nil {
 		return nil, false
 	}

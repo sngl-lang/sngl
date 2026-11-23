@@ -132,7 +132,7 @@ type Features struct {
 	// passMonomorphize copies a function: one declaration with T erased holds
 	// a `list[T]` as `[]any`, which `[]int` is not, and cannot spell
 	// `struct { v T }`. A platform holds it apart from its language: html
-	// builds an instance in the page's JavaScript under any --lang.
+	// builds an instance in the page's JavaScript under any --language.
 	GenericComponents bool
 	// Match says the language emits a match statement as its own switch --
 	// Go's `switch`, Kotlin's `when`, JavaScript's `switch` -- in a function,
@@ -220,6 +220,14 @@ type Features struct {
 	// platform is the platform node's protocol: its connect, and for
 	// passPlacement its handle, attach and detach.
 	platform *ir.NodeProtocol
+
+	// language is the language node's #[gen.name], which is also the scheme
+	// its native marks spell a declaration in: a C declaration with a
+	// spelling there beside its C one is called through it, and CMarshal
+	// leaves the call alone (cWrapped). Empty for a Go build calling C
+	// directly, and cPurego for one calling it through purego
+	// (ir.Package.CCalls).
+	language string
 
 	// connect is the platform node's #[gen.protocol(connect)], which
 	// passDeclarative splices into each handler it attaches to a widget whose

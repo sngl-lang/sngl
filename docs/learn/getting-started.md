@@ -174,7 +174,8 @@ whenSelected(selected=runPlatform, value="android") {
 `sngl run` is for iteration. To produce source you can ship inside a larger
 project, use `sngl generate`, which writes the code to a directory (`-o`) and
 stops. Each target's options, passed as `--opt key=value`, are listed on its
-page under [Platforms](/platforms/index.html). Pick a target:
+page under [Platforms](/platforms/index.html), and offline by
+`sngl doc <platform> platform` (`sngl doc android platform`). Pick a target:
 
 ```sngl mode=island
 import "sngl:ui"
@@ -212,7 +213,7 @@ import "sngl:ui/markup"
 whenSelected(selected=generateTarget, value="gohtml") {
     component content {
         markup.codeBlock {
-            markup.text(value="sngl generate hello.sngl --lang go --platform html -o ./ui")
+            markup.text(value="sngl generate hello.sngl --language go --platform html -o ./ui")
         }
         markup.paragraph {
             markup.text(value="Emits a Go package ")
@@ -239,7 +240,7 @@ import "sngl:ui/markup"
 whenSelected(selected=generateTarget, value="go") {
     component content {
         markup.codeBlock {
-            markup.text(value="sngl generate hello.sngl --lang go --platform bubbletea -o ./ui")
+            markup.text(value="sngl generate hello.sngl --language go --platform bubbletea -o ./ui")
         }
         markup.paragraph {
             markup.text(value="Emits a Go package ")
@@ -294,7 +295,7 @@ import "sngl:ui/markup"
 whenSelected(selected=generateTarget, value="kotlin") {
     component content {
         markup.codeBlock {
-            markup.text(value="sngl generate hello.sngl --lang kotlin --platform android --opt package=com.example.app -o ./app/src/main/java/com/example/app")
+            markup.text(value="sngl generate hello.sngl --language kotlin --platform android --opt package=com.example.app -o ./app/src/main/java/com/example/app")
         }
         markup.paragraph {
             markup.text(value="Emits Kotlin source with a ")
@@ -317,7 +318,7 @@ whenSelected(selected=generateTarget, value="kotlin") {
 
 ## Pre-configure with `output`
 
-Repeating `--lang` and `--platform` flags is tedious. An `output` block in the
+Repeating `--language` and `--platform` flags is tedious. An `output` block in the
 source declares the targets up front; bare `sngl run` and `sngl generate` then
 pick them up automatically. It goes at the top level of the file, beside the
 window, and a package has at most one.
@@ -491,7 +492,10 @@ compiles for a Go target and for android, which binds the package with
 gomobile (it needs the Android NDK; gomobile is your module's `tool`, the
 version your `go.mod` requires, the one on your `PATH`, or else fetched) and passes
 its values across as JSON: strings, numbers, bools, and lists and structs of
-them. On html, use a persistence package for that platform.
+them. On html, or to keep a value without a `go:` import, use `sngl:settings`,
+which keeps it from one run to the next on every target (`localStorage` on
+html): `settings.kept(name="language", default="English", :value=language)`
+loads into, and saves from, a `var language option[string] = null`.
 
 ## Embed generated code in a host app
 
@@ -515,7 +519,7 @@ import "sngl:ui/markup"
 whenSelected(selected=embedTarget, value="html") {
     component content {
         markup.codeBlock {
-            markup.text(value="sngl generate todo.sngl --lang go --platform html -o ./ui")
+            markup.text(value="sngl generate todo.sngl --language go --platform html -o ./ui")
         }
         markup.paragraph {
             markup.text(value="Your program is a Go module; the import path below assumes ")
@@ -536,14 +540,14 @@ whenSelected(selected=embedTarget, value="html") {
             markup.text(value=`package main
 
 import (
-    "net/http"
+	"net/http"
 
-    "example.com/myapp/ui"
+	"example.com/myapp/ui"
 )
 
 func main() {
-    http.Handle("/", ui.Handler())
-    http.ListenAndServe(":8080", nil)
+	http.Handle("/", ui.Handler())
+	http.ListenAndServe(":8080", nil)
 }`)
         }
     }
@@ -556,7 +560,7 @@ import "sngl:ui/markup"
 whenSelected(selected=embedTarget, value="fyne") {
     component content {
         markup.codeBlock {
-            markup.text(value="sngl generate todo.sngl --lang go --platform fyne -o ./ui")
+            markup.text(value="sngl generate todo.sngl --language go --platform fyne -o ./ui")
         }
         markup.paragraph {
             markup.text(value="Your program is a Go module; the import path below assumes ")
@@ -577,16 +581,16 @@ whenSelected(selected=embedTarget, value="fyne") {
             markup.text(value=`package main
 
 import (
-    "fyne.io/fyne/v2/app"
+	"fyne.io/fyne/v2/app"
 
-    "example.com/myapp/ui"
+	"example.com/myapp/ui"
 )
 
 func main() {
-    a := app.New()
-    w := a.NewWindow("Todos")
-    w.SetContent(ui.New().BuildUI())
-    w.ShowAndRun()
+	a := app.New()
+	w := a.NewWindow("Todos")
+	w.SetContent(ui.New().BuildUI())
+	w.ShowAndRun()
 }`)
         }
     }
@@ -599,7 +603,7 @@ import "sngl:ui/markup"
 whenSelected(selected=embedTarget, value="kotlin") {
     component content {
         markup.codeBlock {
-            markup.text(value="sngl generate todo.sngl --lang kotlin --platform android --opt package=com.example.app -o ./app/src/main/java/com/example/app")
+            markup.text(value="sngl generate todo.sngl --language kotlin --platform android --opt package=com.example.app -o ./app/src/main/java/com/example/app")
         }
         markup.paragraph {
             markup.text(value="Then call the generated ")
@@ -625,6 +629,64 @@ class MainActivity : ComponentActivity() {
         setContent { MainScreen() }
     }
 }`)
+        }
+        markup.paragraph {
+            markup.text(value="These are the versions the generator itself builds with; Material 3 must be 1.3 or later, for ")
+            markup.monospace {
+                markup.text(value="PullToRefreshBox")
+            }
+            markup.text(value=". In the app module's ")
+            markup.monospace {
+                markup.text(value="build.gradle.kts")
+            }
+            markup.text(value=":")
+        }
+        markup.codeBlock {
+            markup.text(value=`plugins {
+    id("com.android.application") version "8.7.3"
+    id("org.jetbrains.kotlin.android") version "2.1.0"
+    id("org.jetbrains.kotlin.plugin.compose") version "2.1.0"
+}
+
+android {
+    buildFeatures {
+        compose = true
+    }
+}
+
+dependencies {
+    implementation(platform("androidx.compose:compose-bom:2025.03.00")) // Material 3 1.3.1
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.activity:activity-compose:1.9.3")
+}`)
+        }
+        markup.paragraph {
+            markup.text(value="A program that imports ")
+            markup.monospace {
+                markup.text(value="sngl:ui/nav")
+            }
+            markup.text(value=" also needs ")
+            markup.monospace {
+                markup.text(value="androidx.navigation:navigation-compose:2.8.9")
+            }
+            markup.text(value=", and kotlinx-serialization-json 1.7.3 with the serialization plugin. To skip all of this, add ")
+            markup.monospace {
+                markup.text(value="--opt main=true")
+            }
+            markup.text(value=" and generate into an empty directory instead: it writes a whole Gradle project -- the settings and build scripts, a ")
+            markup.monospace {
+                markup.text(value="gradlew")
+            }
+            markup.text(value=" that downloads Gradle, the manifest, a ")
+            markup.monospace {
+                markup.text(value="MainActivity")
+            }
+            markup.text(value=" and a theme -- to open in Android Studio or build with ")
+            markup.monospace {
+                markup.text(value="./gradlew assembleDebug")
+            }
+            markup.text(value=", which needs a JDK.")
         }
     }
 }

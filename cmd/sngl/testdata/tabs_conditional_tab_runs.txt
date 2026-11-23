@@ -186,7 +186,7 @@ sha256:bba8221cd1c59a2ac3c0419f4e32a453
   ]
 }
 -- testrun/fyne/go/app.sngl/panes/1 --
-sha256:0e379c1f002a2a3d0124c792760c644b
+sha256:41414775f83f35adc8f5767e336af4a2
 {
   "results": [
     {
@@ -216,7 +216,7 @@ sha256:0e379c1f002a2a3d0124c792760c644b
   ]
 }
 -- testrun/gtk4/go/app.sngl/panes/1 --
-sha256:980538e3d59aa21822cc65b5fd1dd49f
+sha256:d7fd70ec1fc0eb103eff4603e24e8632
 {
   "results": [
     {
@@ -246,7 +246,7 @@ sha256:980538e3d59aa21822cc65b5fd1dd49f
   ]
 }
 -- testrun/html/none/app.sngl/panes/1 --
-sha256:4c5ef0dce444a16707330ee3444794d2
+sha256:0164c2a0c2b7655395f6a6e60d8e29d4
 {
   "results": [
     {

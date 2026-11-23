@@ -10,6 +10,13 @@
 # goroutine and their messages posted back to be delivered on it
 # (codegen/platform/bubbletea/post.go).
 #
+# On a placed target (gtk4) a timer in a `for` is a record whose root,
+# the box a component rendering no node of its own holds, was typed as the
+# timer's family parameter, which neither C nor Go writes; it is the
+# platform's handle now (passPlacement). And a keyed loop putting a timer it
+# kept before another moved a widget its box already held, which GTK
+# refuses: the runtime's insert moves it, as the DOM's insertBefore does.
+#
 # android's test runner lowered no t.wait at all; it moves Compose's test
 # clock on while it asks the predicate. And android hoisted every timer to
 # the top of the screen, which dropped one under a loop -- it has none of the
@@ -30,6 +37,9 @@ sngl test --platform=fyne --language=go app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
 sngl test --platform=gtk4 --language=go app.sngl
+stdout '^ok +2 tests, 0 failures$'
+
+sngl test --platform=gtk4 --language=c app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
 sngl test --platform=android --language=kotlin app.sngl
@@ -112,7 +122,7 @@ sha256:9420ffdf368d5d144324a6e37b6d0ec2
   ]
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:b7ef5f4bca8820ba6baae2ccfaf0b8dc
+sha256:e0f38df383e89a4b7201475474093a1c
 {
   "results": [
     {
@@ -125,8 +135,22 @@ sha256:b7ef5f4bca8820ba6baae2ccfaf0b8dc
     }
   ]
 }
+-- testrun/gtk4/c/app.sngl/main/1 --
+sha256:d8f5055897a996e6fc96c17b502ca394
+{
+  "results": [
+    {
+      "Desc": "ATimerInATabsLoopTicks",
+      "Passed": true
+    },
+    {
+      "Desc": "AStatefulTimerInATabsLoopTicks",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:39c6706b3df07cd5e33ba9ae4590f56d
+sha256:19d12672f34297c91bd60cb5c4e0f609
 {
   "results": [
     {
@@ -140,7 +164,7 @@ sha256:39c6706b3df07cd5e33ba9ae4590f56d
   ]
 }
 -- testrun/html/none/app.sngl/main/1 --
-sha256:65a0d59ce9453f90985ba02bdda26c8b
+sha256:ce4286f1a6d8e77acf8579ad7b40dd91
 {
   "results": [
     {

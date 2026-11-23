@@ -1,11 +1,13 @@
 // Package testhttp is the server the programs `sngl test` runs make their
-// requests of: the script harness's (cmd/sngl/script_test.go) and `go tool
-// verify`'s, each at Addr.
+// requests of: the script harness's (cmd/sngl/script_test.go), which they
+// find at Addr.
 package testhttp
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
+	"fmt"
 	"image"
 	"image/color"
 	"image/draw"
@@ -23,35 +25,73 @@ import (
 	"time"
 )
 
-// Addr is fixed, since the address is in the program and a recorded run's
-// digest covers the program, so a port picked per run would ask for every
-// record again. A program writes it as http://127.0.0.1:47819.
+// Addr is the address a program asks for the server at, fixed, since the
+// address is in the program and a recorded run's digest covers the program,
+// so a port picked per run would ask for every record again. A program
+// writes it as http://127.0.0.1:47819.
 const Addr = "127.0.0.1:47819"
 
-// Start serves the routes for the life of the process, reading each
-// example's recorded answers from the repository at root.
+// Start serves the routes for the life of the process at a port the system
+// picks, and has http.DefaultTransport dial that port for Addr: a program
+// this process runs itself -- on the interpreter -- reaches the server at
+// the address it writes, and two test processes at once, each with a server
+// of its own, do not contend for one port.
+//
+// A program another process runs -- a generated target's, launched for real
+// -- dials Addr itself, and only StartAt serves it.
+func Start(root string) error {
+	t, ok := http.DefaultTransport.(*http.Transport)
+	if !ok {
+		return fmt.Errorf("http.DefaultTransport is a %T, not an *http.Transport", http.DefaultTransport)
+	}
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		return err
+	}
+	dial, actual := t.DialContext, l.Addr().String()
+	t.DialContext = func(ctx context.Context, network, addr string) (net.Conn, error) {
+		if addr == Addr {
+			addr = actual
+		}
+		return dial(ctx, network, addr)
+	}
+	serveOn(l, root)
+	return nil
+}
+
+// StartAt serves the routes for the life of the process at Addr, where a
+// program in any process finds them; it fails if another process has the
+// port.
+func StartAt(root string) error {
+	l, err := net.Listen("tcp", Addr)
+	if err != nil {
+		return err
+	}
+	serveOn(l, root)
+	return nil
+}
+
+// serveOn serves the routes on l, reading each example's recorded answers
+// from the repository at root.
 //
 //	/books/{title}          a book from testBooks, or a 404
 //	/echo                   what the request was: method, query, body, X-Sngl header
-//	/status/{code}          that status, with "status {code}" as the body, `after`
-//	                        milliseconds late where the query says so
+//	/status/{code}          that status, with "status {code}" as the body
 //	/dot.png                a 2x2 PNG, for an image a program fetches
 //	/api/v1/pets/           a page of names, `limit` (default 20) from `offset`
 //	/api/v1/pets/{name}/    a pet as the petstore of openapi_runs.txt declares one, or a 404
 //	/examples/{name}/{path} examples/{name}/testdata/http/{path}, as exampleFile names it
 //
+// /status/ and /dot.png answer `after` milliseconds late where the query says
+// so, so that a test can have one request outlive another's.
+//
 // Every answer carries the CORS headers a page served from elsewhere needs
 // to read it, and a preflight is answered for any method and header.
-func Start(root string) error {
-	l, err := net.Listen("tcp", Addr)
-	if err != nil {
-		return err
-	}
+func serveOn(l net.Listener, root string) {
 	examples := os.DirFS(filepath.Join(root, "examples"))
 	go func() {
 		_ = http.Serve(l, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { serve(examples, w, r) }))
 	}()
-	return nil
 }
 
 func serve(examples fs.FS, w http.ResponseWriter, r *http.Request) {
@@ -112,6 +152,9 @@ func serve(examples fs.FS, w http.ResponseWriter, r *http.Request) {
 		})
 		w.Write(out)
 	case path == "/dot.png":
+		if !held(r) {
+			return
+		}
 		h.Set("Content-Type", "image/png")
 		w.Write(testDotPNG)
 	case strings.HasPrefix(path, "/status/"):
@@ -119,19 +162,28 @@ func serve(examples fs.FS, w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			code = http.StatusBadRequest
 		}
-		// An answer held back, so a test can have one request outlive
-		// another's.
-		if ms, err := strconv.Atoi(r.URL.Query().Get("after")); err == nil && ms > 0 {
-			select {
-			case <-time.After(time.Duration(ms) * time.Millisecond):
-			case <-r.Context().Done():
-				return
-			}
+		if !held(r) {
+			return
 		}
 		w.WriteHeader(code)
 		io.WriteString(w, "status "+strconv.Itoa(code))
 	default:
 		http.NotFound(w, r)
+	}
+}
+
+// held waits the `after` milliseconds r's query asks, and says whether r is
+// still to be answered: false where its client went away meanwhile.
+func held(r *http.Request) bool {
+	ms, err := strconv.Atoi(r.URL.Query().Get("after"))
+	if err != nil || ms <= 0 {
+		return true
+	}
+	select {
+	case <-time.After(time.Duration(ms) * time.Millisecond):
+		return true
+	case <-r.Context().Done():
+		return false
 	}
 }
 

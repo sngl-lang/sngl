@@ -15,7 +15,7 @@ sngl test --platform bubbletea app.sngl
 stdout '2 tests, 0 failures'
 
 # The Kotlin emitter goes through a helper rather than the built-in.
-sngl generate --platform android --lang kotlin -o a app.sngl
+sngl generate --platform android --language kotlin -o a app.sngl
 grep '_snglSplit\(' a/MainScreen.kt
 ! grep '\.split\(""\)' a/MainScreen.kt
 

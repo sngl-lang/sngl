@@ -337,7 +337,7 @@ func assertFormatted(t *testing.T, src map[string][]byte) {
 // is generated with neither, so what the archive shows is what `sngl generate`
 // writes.
 //
-// lang and plat select one target, as --lang/--platform do; empty builds every
+// lang and plat select one target, as --language/--platform do; empty builds every
 // target the output block names.
 func generate(src map[string][]byte, opts map[string]string, main bool, lang, plat string, guard *libraryGuard, written []string) (files map[string][]byte, boilerplate map[string]bool, walked int, err error) {
 	fsys := fstest.MapFS{}
@@ -578,7 +578,7 @@ func reviewable(files map[string][]byte, boilerplate map[string]bool) map[string
 	return out
 }
 
-// notIR stops a fingerprint at the AST, which TestProvidedDocsSurviveBuilds
+// notIR stops a fingerprint at the AST, which TestGolden (providedDocsSurviveBuilds)
 // holds immutable.
 func notIR(v reflect.Value) bool {
 	return v.Type().Elem().PkgPath() == "duckfam.us/sngl/ast"

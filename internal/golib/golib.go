@@ -1,5 +1,5 @@
 // Package golib turns the golib module an android build generates -- the
-// program's own functions under --lang go, the bridge to its `go:` imports
+// program's own functions under --language go, the bridge to its `go:` imports
 // (codegen/platform/android/gobridge.go) -- into the golib.aar its app module
 // depends on. Every path that runs Gradle on a generated project calls Bind
 // first: `sngl build` and `run`, a golden's verification, a test agent.

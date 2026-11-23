@@ -66,7 +66,7 @@ wherever it is read.
 | Android  | android   | `kotlin`, `go`                      | JDK 17–23 and the Android SDK              |
 
 A program names its targets in an `output` block, for example
-`output { none { html } go { bubbletea } }`; `--platform` and `--lang` pick one
+`output { none { html } go { bubbletea } }`; `--platform` and `--language` pick one
 from the command line.
 
 ## Install
@@ -93,7 +93,7 @@ Prebuilt binaries are linked from the
 ```bash
 sngl check todo.sngl                                  # parse and type-check
 sngl generate --platform html --out out/ todo.sngl    # write a static site to out/
-sngl generate --platform bubbletea --lang go --out ui/ todo.sngl
+sngl generate --platform bubbletea --language go --out ui/ todo.sngl
 sngl run --platform bubbletea todo.sngl               # compile and run
 sngl preview todo.sngl                                # live preview in the browser
 sngl fmt todo.sngl                                    # format in place

@@ -1,8 +1,8 @@
 /* A window's keys on GTK: what a window's `@key` calls each key, the
  * controllers that hear them, and what a key nothing stopped does when a
- * test presses it by name. Compiled into every gtk4 program: pkg/go/gtk4rt
- * includes it for Go, and a C program compiles it beside its own. Each
- * language keeps the handler, and what Escape goes back through. */
+ * test presses it by name. Compiled into every gtk4 program: the Go wrappers
+ * include it, and a C program compiles it beside its own. Each language keeps
+ * the handler, and what Escape goes back through. */
 #include "sngl_gtk.h"
 
 #include <string.h>
@@ -185,7 +185,7 @@ static void sngl_key_move_focus(GtkWindow *win, GtkDirectionType dir) {
  * types inserted at the cursor, Enter activating an entry and starting a
  * line in a text view, and the editing keys their bindings' signals. Tab is
  * a text view's only while it takes Tab. */
-static void sngl_text_key(GtkWidget *w, const char *key, bool shift) {
+void sngl_text_key(GtkWidget *w, const char *key, bool shift) {
     if (strcmp(key, "Tab") == 0) {
         key = "\t";
     } else if (strcmp(key, "Enter") == 0) {

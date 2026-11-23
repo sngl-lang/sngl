@@ -27,6 +27,8 @@ stdout 'ok   2 tests, 0 failures'
 
 sngl test --platform=win32 --language=c app.sngl
 stdout 'ok   2 tests, 0 failures'
+sngl test --platform=win32 --language=go app.sngl
+stdout 'ok   2 tests, 0 failures'
 
 -- app.sngl --
 import ui "sngl:ui"
@@ -117,7 +119,7 @@ sha256:05248fa6dc9609d09bddc586584b0ee7
   ]
 }
 -- testrun/gtk4/c/app.sngl/app/1 --
-sha256:717deefcf6723d12ca4882c4fa68e289
+sha256:bd6c15512a2d4f3473f1aa714f2f5011
 {
   "results": [
     {
@@ -131,7 +133,7 @@ sha256:717deefcf6723d12ca4882c4fa68e289
   ]
 }
 -- testrun/gtk4/go/app.sngl/app/1 --
-sha256:c129073838a1aba43720c28a9901037f
+sha256:1233d589c03fdcf5919609997d11efa0
 {
   "results": [
     {
@@ -159,7 +161,7 @@ sha256:9a4077cc607e3b955be34af5831db632
   ]
 }
 -- testrun/win32/c/app.sngl/app/1 --
-sha256:62e72f0ed57e8d5b0fcedb8d5b8cc7c5
+sha256:f0ea0709767ae8c7cb007f3b159e2ff6
 {
   "results": [
     {
@@ -168,6 +170,20 @@ sha256:62e72f0ed57e8d5b0fcedb8d5b8cc7c5
     },
     {
       "Desc": "AnEntryOfTheUpdatedListUpdatesItAgain",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/app/1 --
+sha256:11dee368f570f26d48eae323246e291b
+{
+  "results": [
+    {
+      "Desc": "AnEntryOfTheUpdatedListUpdatesItAgain",
+      "Passed": true
+    },
+    {
+      "Desc": "PickingAnEntryUpdatesTheSummary",
       "Passed": true
     }
   ]

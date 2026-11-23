@@ -771,12 +771,12 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 						if len(m.__inst0_live) > __inst0_i {
 							m.__inst0_live[__inst0_i].Destroy()
 						}
-						__n4__new := new__child0Instance(m, opt, m.sel, func(on bool) {
+						__n4__made := new__child0Instance(m, opt, m.sel, func(on bool) {
 							if on {
 								m.pickValue__inst0(opt.Value)
 							}
 						})
-						__n4 = __n4__new
+						__n4 = __n4__made
 					}
 					__inst0_next = append(__inst0_next, __n4)
 					__inst0_i = (__inst0_i + 1)
@@ -839,12 +839,12 @@ func (m *Model) __renderSlot1(__parent *fyne.Container) {
 						if len(m.__inst2_live) > __inst2_i {
 							m.__inst2_live[__inst2_i].Destroy()
 						}
-						__n6__new := new__child2Instance(m, opt, m.sel, func(on bool) {
+						__n6__made := new__child2Instance(m, opt, m.sel, func(on bool) {
 							if on {
 								m.pickValue__inst0(opt.Value)
 							}
 						})
-						__n6 = __n6__new
+						__n6 = __n6__made
 					}
 					__inst2_next = append(__inst2_next, __n6)
 					__inst2_i = (__inst2_i + 1)
@@ -954,12 +954,18 @@ func new__child0Instance(__model *Model, __a___p0 Choice__record__string, __a___
 }
 
 func (c *__child0Instance) Set__p0(__v Choice__record__string) {
+	if c.__prop___p0 == __v {
+		return
+	}
 	c.__prop___p0 = __v
 	c.__n0.SetText(c.__prop___p0.Label)
 	c.__n0.SetChecked((c.__prop___p0.Value == c.__prop___p1))
 }
 
 func (c *__child0Instance) Set__p1(__v string) {
+	if c.__prop___p1 == __v {
+		return
+	}
 	c.__prop___p1 = __v
 	c.__n0.SetChecked((c.__prop___p0.Value == c.__prop___p1))
 }
@@ -999,12 +1005,18 @@ func new__child1Instance(__model *Model, __a___p0 Choice__record__string, __a___
 }
 
 func (c *__child1Instance) Set__p0(__v Choice__record__string) {
+	if c.__prop___p0 == __v {
+		return
+	}
 	c.__prop___p0 = __v
 	c.__n1.SetText(c.__prop___p0.Label)
 	c.__n1.SetChecked((c.__prop___p0.Value == c.__prop___p1))
 }
 
 func (c *__child1Instance) Set__p1(__v string) {
+	if c.__prop___p1 == __v {
+		return
+	}
 	c.__prop___p1 = __v
 	c.__n1.SetChecked((c.__prop___p0.Value == c.__prop___p1))
 }
@@ -1044,12 +1056,18 @@ func new__child2Instance(__model *Model, __a___p0 Choice__record__string, __a___
 }
 
 func (c *__child2Instance) Set__p0(__v Choice__record__string) {
+	if c.__prop___p0 == __v {
+		return
+	}
 	c.__prop___p0 = __v
 	c.__n2.SetText(c.__prop___p0.Label)
 	c.__n2.SetChecked((c.__prop___p0.Value == c.__prop___p1))
 }
 
 func (c *__child2Instance) Set__p1(__v string) {
+	if c.__prop___p1 == __v {
+		return
+	}
 	c.__prop___p1 = __v
 	c.__n2.SetChecked((c.__prop___p0.Value == c.__prop___p1))
 }
@@ -1089,12 +1107,18 @@ func new__child3Instance(__model *Model, __a___p0 Choice__record__string, __a___
 }
 
 func (c *__child3Instance) Set__p0(__v Choice__record__string) {
+	if c.__prop___p0 == __v {
+		return
+	}
 	c.__prop___p0 = __v
 	c.__n3.SetText(c.__prop___p0.Label)
 	c.__n3.SetChecked((c.__prop___p0.Value == c.__prop___p1))
 }
 
 func (c *__child3Instance) Set__p1(__v string) {
+	if c.__prop___p1 == __v {
+		return
+	}
 	c.__prop___p1 = __v
 	c.__n3.SetChecked((c.__prop___p0.Value == c.__prop___p1))
 }
@@ -1344,6 +1368,9 @@ window.__sngl_boot = () => {
       __n1.textContent = __prop___p0.label;
     }
     function __set___p1(__v) {
+      if (__prop___p1 === __v) {
+        return;
+      }
       __prop___p1 = __v;
       __n0.checked = __prop___p0.value === __prop___p1;
     }
@@ -1410,7 +1437,7 @@ window.__sngl_boot = () => {
               if (__inst1_live.length > __inst1_i) {
                 __inst1_live[__inst1_i].__destroy();
               }
-              let __n2__new = __cf___child0({ __p0: opt, __p1: state.sel, __on0: (e) => {
+              let __n2__made = __cf___child0({ __p0: opt, __p1: state.sel, __on0: (e) => {
                 let at = choiceLabeled([{ label: "small", value: "small" }, { label: "medium", value: "medium" }, { label: "large", value: "large" }], e.currentTarget.value);
                 if (at >= 0) {
                   ;
@@ -1418,7 +1445,7 @@ window.__sngl_boot = () => {
                 }
                 ;
               } });
-              __n2 = __n2__new;
+              __n2 = __n2__made;
             }
             __inst1_next.push(__n2);
             __inst1_i = __inst1_i + 1;
@@ -1470,13 +1497,13 @@ window.__sngl_boot = () => {
 -- run/go/bubbletea --
 pass sha256:049398543ec2396c6d286d4c100ea761
 -- run/go/fyne --
-pass sha256:8bb2fa8ff51d704b1d93b78a613542ab
+pass sha256:09ddfd461723067ea7c434695a788c50
 -- run/kotlin/android --
 pass sha256:c4024c3e85dfc9b32beb0251c0affb02
 -- run/none/html --
-pass sha256:cc485ce34685351881151dfb71058350
+pass sha256:2e6e7099bb667ed52d55090c46931d41
 -- testrun/html/none/component_radio.sngl/main/1 --
-sha256:052f93d6c0ba10f46890a38957ac2462
+sha256:63572b27ec965e77e9a0874cb93a2de3
 {
   "results": [
     {

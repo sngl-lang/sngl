@@ -4,7 +4,7 @@
 # card rather than showing every copy the same thing. The interpreter, which
 # reads the population through the same lowering, refuses it too.
 
-! sngl generate --platform html --lang none --out out app.sngl
+! sngl generate --platform html --language none --out out app.sngl
 stderr 'app.sngl:15:17: this card is one record mapped over the `for` around it, so what it is written with is written once and cannot read n; pass what differs as a prop of the card'
 
 ! sngl test --platform=none app.sngl
