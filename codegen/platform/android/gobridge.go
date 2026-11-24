@@ -54,15 +54,21 @@ func collectGoBridge(pkg *ir.Package) (*goBridge, error) {
 		byPath[path] = bp
 		b.pkgs = append(b.pkgs, bp)
 	}
-	called := map[*ir.Func]bool{}
+	// By Go name: each file's import declares its own *ir.Func for a
+	// function, and golib may declare its wrapper only once.
+	called := map[string]bool{}
 	var errs []string
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		switch n := n.(type) {
 		case *ir.Call:
-			if !codegen.IsGoImported(pkg, n.Func) || called[n.Func] {
+			if !codegen.IsGoImported(pkg, n.Func) {
 				return nil
 			}
-			called[n.Func] = true
+			key := n.Func.Foreign.Path + "\x00" + n.Func.Foreign.Name
+			if called[key] {
+				return nil
+			}
+			called[key] = true
 			if why := unbridgeable(n.Func); why != "" {
 				errs = append(errs, fmt.Sprintf("%s%s %s", callAt(n), n.Func.Foreign.Name, why))
 				return nil
