@@ -303,6 +303,11 @@ service, showing a native widget, a slider — not media-specific.
   `TabRow` in `SnglTabs.kt` leaves `Tab`'s `unselectedContentColor` at its
   default, the selected one, so every bottom tab reads orange; it should be
   `onSurfaceVariant`.
+- [ ] **android: a page's title must be a constant.** `nav.page`'s `title`
+  is read off the route's declaration (`codegen/platform/android/nav.go`),
+  so `title=id == 0 ? "New playlist" : "Edit playlist"` is refused; Cog
+  Feed's editor is titled "Playlist" for now. The app bar should read the
+  current page's title as it is now, as the other targets do.
 - [ ] **`ui.input`'s `@submit` runs only on android.** gtk4, win32, html,
   fyne and bubbletea report Enter as `@change` alone (gtk4's and win32's
   activate, fyne's submit) or not at all, so the sign-in screen's
