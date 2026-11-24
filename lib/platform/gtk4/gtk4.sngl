@@ -28,14 +28,18 @@ c.link(include="sngl_gtk.h", pkgConfig=["gtk4", "libcurl"], ldflags=["-lm"], lib
 #[gen.name("gtk4")]
 #[gen.native("gtk4")]
 component platform(
-    // Go package name for the generated files.
+    // Go package name for the generated files. Naming one makes the program
+    // a library: it has no main, and a host's own main calls its `Run() int`,
+    // which runs the application and returns its exit status. `sngl run`,
+    // `sngl build` and `sngl test` build package main whatever is named.
     const package       string,
     // Where `sngl generate` writes this target's files, under its --out
     // directory; an absolute path is used as is. Unset writes them to --out
     // itself. `sngl run` and `sngl build` build in a directory of their own
     // and ignore it.
     const out           string,
-    // Emit a standalone main() or a library-style module.
+    // Unused: a program is a library when `package` names one, and a
+    // standalone program otherwise.
     const main          bool,
     // The process start, wrapped: what the handler does before calling `run`
     // happens before the event loop, and what it does after, once the loop

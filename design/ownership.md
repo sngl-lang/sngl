@@ -521,9 +521,14 @@ below). The entry points, and where each calls it:
 - **bubbletea**, `main`: after `p.Run()` returns, on the final model, since
   bubbletea passes the model by value. It has no `@run`; ctrl+c is
   `tea.Quit`.
-- **`BuildUI`** (gtk4's and fyne's), and bubbletea's `New()`: what a library
-  build (`main` false), a snapshot and a compiled test start. The host owns
-  the loop there, and pairing a teardown with it is the host calling
+- **gtk4's `Run`**: the entry of a library build -- a Go program generated
+  into a package the output block names -- which a host calls from a main of
+  its own. It is main's body, tearing down where main does, and returns the
+  status main would have exited with
+  (`cmd/sngl/testdata/gtk4_library_entry_runs.txt`).
+- **`BuildUI`** (fyne's), and bubbletea's `New()`: what a library build
+  (`main` false), a snapshot and a compiled test start. The host owns the
+  loop there, and pairing a teardown with it is the host calling
   `__snglTeardown` when its loop exits, which a host in the generated
   package can. A compiled test build calls it nowhere; the interpreter's
   test teardown, below, is the one that leak checks.

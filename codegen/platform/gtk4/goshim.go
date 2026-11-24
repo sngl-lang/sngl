@@ -101,10 +101,12 @@ func snglGtkCarryFile(name, data string, n int) {
 }
 `
 
-// shim is shimFile's text for a program that calls C directly or not.
-func shim(direct bool) string {
+// shim is shimFile's text for a program that calls C directly or not, in the
+// package the program is written in.
+func shim(direct bool, pkgName string) string {
+	text := strings.TrimSpace(shimWrapper) + "\n"
 	if direct {
-		return shimDirect
+		text = shimDirect
 	}
-	return strings.TrimSpace(shimWrapper) + "\n"
+	return strings.Replace(text, "\npackage main\n", "\npackage "+pkgName+"\n", 1)
 }
