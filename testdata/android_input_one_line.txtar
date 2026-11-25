@@ -102,7 +102,7 @@ fun MainScreen() {
             }
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
-            OutlinedTextField(value = server, readOnly = false, enabled = true, singleLine = true, modifier = Modifier.snglFocusReport({  ->
+            OutlinedTextField(value = server, readOnly = false, enabled = true, singleLine = true, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
 }, {  ->
 }), onValueChange = { v ->
                 var t = v
@@ -112,7 +112,7 @@ fun MainScreen() {
 }), placeholder = {
                 Text(text = "cog.example.com", modifier = Modifier)
             })
-            OutlinedTextField(value = secret, readOnly = false, enabled = true, singleLine = true, modifier = Modifier.snglFocusReport({  ->
+            OutlinedTextField(value = secret, readOnly = false, enabled = true, singleLine = true, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
 }, {  ->
 }), onValueChange = { v ->
                 var t = v
@@ -121,7 +121,7 @@ fun MainScreen() {
 }), visualTransformation = PasswordVisualTransformation(), placeholder = {
                 Text(text = "Password", modifier = Modifier)
             })
-            OutlinedTextField(value = query, readOnly = false, enabled = true, singleLine = true, modifier = Modifier.snglFocusReport({  ->
+            OutlinedTextField(value = query, readOnly = false, enabled = true, singleLine = true, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
 }, {  ->
 }), onValueChange = { v ->
                 var t = v
@@ -130,28 +130,28 @@ fun MainScreen() {
 }), placeholder = {
                 Text(text = "Search", modifier = Modifier)
             })
-            OutlinedTextField(value = mail, readOnly = false, enabled = true, singleLine = true, modifier = Modifier.snglFocusReport({  ->
+            OutlinedTextField(value = mail, readOnly = false, enabled = true, singleLine = true, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
 }, {  ->
 }), onValueChange = { v ->
                 var t = v
                 mail = t
             }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Done), keyboardActions = snglSubmitActions(ImeAction.Done, {  ->
 }))
-            OutlinedTextField(value = pin, readOnly = false, enabled = true, singleLine = true, modifier = Modifier.snglFocusReport({  ->
+            OutlinedTextField(value = pin, readOnly = false, enabled = true, singleLine = true, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
 }, {  ->
 }), onValueChange = { v ->
                 var t = (if ((v.length > 4)) v.substring(0, 4) else v)
                 pin = t
             }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), keyboardActions = snglSubmitActions(ImeAction.Done, {  ->
 }))
-            OutlinedTextField(value = phone, readOnly = false, enabled = false, singleLine = true, modifier = Modifier.snglFocusReport({  ->
+            OutlinedTextField(value = phone, readOnly = false, enabled = false, singleLine = true, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
 }, {  ->
 }), onValueChange = { v ->
                 var t = v
                 phone = t
             }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Done), keyboardActions = snglSubmitActions(ImeAction.Done, {  ->
 }))
-            OutlinedTextField(value = note, readOnly = false, enabled = true, singleLine = true, modifier = Modifier.snglUnfocusable().snglFocusReport({  ->
+            OutlinedTextField(value = note, readOnly = false, enabled = true, singleLine = true, modifier = Modifier.snglUnfocusable().snglAutofocus(false).snglFocusReport({  ->
 }, {  ->
 }), onValueChange = { v ->
                 var t = v
@@ -160,6 +160,22 @@ fun MainScreen() {
 }))
         }
     }
+}
+-- out/kotlin/android/SnglAutofocus.kt --
+package test.sngl.app
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+
+@Composable
+fun Modifier.snglAutofocus(on: Boolean): Modifier {
+    val r = remember { FocusRequester() }
+    LaunchedEffect(on) { if (on) r.requestFocus() }
+    return focusRequester(r)
 }
 -- out/kotlin/android/SnglFlexible.kt --
 package test.sngl.app
@@ -335,4 +351,4 @@ import androidx.compose.ui.focus.focusProperties
 // lambda with a receiver, which SNGL has no way to write.
 fun Modifier.snglUnfocusable(): Modifier = focusProperties { canFocus = false }
 -- run/kotlin/android --
-pass sha256:7b564cd7d532056f0f0f4eddf033e918
+pass sha256:c5b708ab35bdeb3773286fc6a880d219

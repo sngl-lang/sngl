@@ -1760,7 +1760,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
             })
             Text(text = "b", modifier = Modifier)
         }
-        OutlinedTextField(value = state.name, readOnly = false, enabled = true, singleLine = true, modifier = Modifier.testTag("field").then(Modifier.snglFocusReport({  ->
+        OutlinedTextField(value = state.name, readOnly = false, enabled = true, singleLine = true, modifier = Modifier.testTag("field").then(Modifier.snglAutofocus(false).snglFocusReport({  ->
 }, {  ->
 })), onValueChange = { v ->
             var t = v
@@ -1781,6 +1781,22 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
         }
         Text(text = state.seen, modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
     }
+}
+-- out/kotlin/android/app/src/main/java/test/sngl/app/SnglAutofocus.kt --
+package test.sngl.app
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+
+@Composable
+fun Modifier.snglAutofocus(on: Boolean): Modifier {
+    val r = remember { FocusRequester() }
+    LaunchedEffect(on) { if (on) r.requestFocus() }
+    return focusRequester(r)
 }
 -- out/kotlin/android/app/src/main/java/test/sngl/app/SnglDateField.kt --
 package test.sngl.app
@@ -2274,6 +2290,6 @@ pass sha256:b35d27a40a3726c9ff01c7fe357ea4ad
 -- run/go/gtk4 --
 pass sha256:61b73396745a083e3872749cc957bf93
 -- run/kotlin/android --
-pass sha256:48ae1c61fce6a390b32a4783d4559480
+pass sha256:c87dd396960dc71fc7acd934129605ac
 -- run/none/html --
 pass sha256:2d800bfabe8832500357253cbf7b8639

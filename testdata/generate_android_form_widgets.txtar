@@ -124,7 +124,7 @@ fun MainScreen() {
             }
         }
         Column {
-            OutlinedTextField(value = value__inst0, readOnly = false, enabled = true, singleLine = true, modifier = Modifier.snglFocusReport({  ->
+            OutlinedTextField(value = value__inst0, readOnly = false, enabled = true, singleLine = true, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
 }, {  ->
 }).safeDrawingPadding(), onValueChange = { v ->
                 var t = v
@@ -134,7 +134,7 @@ fun MainScreen() {
 }), placeholder = {
                 Text(text = "Name", modifier = Modifier)
             })
-            OutlinedTextField(value = value__inst1, readOnly = false, enabled = true, singleLine = true, modifier = Modifier.snglFocusReport({  ->
+            OutlinedTextField(value = value__inst1, readOnly = false, enabled = true, singleLine = true, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
 }, {  ->
 }).safeDrawingPadding(), onValueChange = { v ->
                 var t = v
@@ -196,6 +196,22 @@ fun choiceLabel__string(options: List<Choice__record__string>, value: String): S
     	}
     }
     return ""
+}
+-- out/kotlin/android/SnglAutofocus.kt --
+package test.sngl.app
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+
+@Composable
+fun Modifier.snglAutofocus(on: Boolean): Modifier {
+    val r = remember { FocusRequester() }
+    LaunchedEffect(on) { if (on) r.requestFocus() }
+    return focusRequester(r)
 }
 -- out/kotlin/android/SnglChooses.kt --
 package test.sngl.app
@@ -342,4 +358,4 @@ fun snglSubmitActions(imeAction: ImeAction, onSubmit: () -> Unit): KeyboardActio
         defaultKeyboardAction(imeAction)
     })
 -- run/kotlin/android --
-pass sha256:0be82eb694600b21b2c72eb29ecf2e08
+pass sha256:ba3c6fab5806470100fc37fa0a90e747

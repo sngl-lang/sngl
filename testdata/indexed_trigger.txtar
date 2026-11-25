@@ -2838,7 +2838,7 @@ fun __checkbox_state0(__start_checked: Boolean = false, label: String, __ctx_fle
 fun __input_state1(__start_value: String = "", __ctx_flexShare: (Float) -> androidx.compose.ui.Modifier = snglFlexShare, __copy: String = "", onChange: ((String) -> Unit)? = null) {
     var value by remember { mutableStateOf(__start_value) }
 
-    OutlinedTextField(value = value, readOnly = false, enabled = true, singleLine = true, modifier = Modifier.testTag("field").then(__copy.let { __key -> Modifier.semantics { this[SnglCopy] = __key } }).then(Modifier.snglFocusReport({  ->
+    OutlinedTextField(value = value, readOnly = false, enabled = true, singleLine = true, modifier = Modifier.testTag("field").then(__copy.let { __key -> Modifier.semantics { this[SnglCopy] = __key } }).then(Modifier.snglAutofocus(false).snglFocusReport({  ->
 }, {  ->
 })), onValueChange = { v ->
         var t = v
@@ -2863,6 +2863,22 @@ fun __identified0(__xs: List<String>): List<__anon_id_elem_c6a818> {
     	__out.add(__anon_id_elem_c6a818(id = __id, elem = __x))
     }
     return __out
+}
+-- out/kotlin/android/app/src/main/java/test/sngl/app/SnglAutofocus.kt --
+package test.sngl.app
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+
+@Composable
+fun Modifier.snglAutofocus(on: Boolean): Modifier {
+    val r = remember { FocusRequester() }
+    LaunchedEffect(on) { if (on) r.requestFocus() }
+    return focusRequester(r)
 }
 -- out/kotlin/android/app/src/main/java/test/sngl/app/SnglFlexShare.kt --
 package test.sngl.app
@@ -3591,6 +3607,6 @@ pass sha256:c9f935673287d281a9c156184baaefee
 -- run/go/gtk4 --
 pass sha256:304c660f7a12a50b3310e317e472857b
 -- run/kotlin/android --
-pass sha256:506a8c9b2e0995519dd3c67408e8b49d
+pass sha256:309a414739882b09fa906284e9e31386
 -- run/none/html --
 pass sha256:020f33d540d824c56dc4a1e0db8ed1bd

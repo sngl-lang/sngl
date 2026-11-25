@@ -880,7 +880,7 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
 
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
-        OutlinedTextField(value = state.name, readOnly = false, enabled = true, singleLine = true, modifier = Modifier.snglFocusReport({  ->
+        OutlinedTextField(value = state.name, readOnly = false, enabled = true, singleLine = true, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
 }, {  ->
 }), onValueChange = { v ->
             var t = v
@@ -891,6 +891,22 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
         })
         Text(text = (("Hello, " + state.name) + "!"), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
     }
+}
+-- out/kotlin/android/app/src/main/java/test/sngl/app/SnglAutofocus.kt --
+package test.sngl.app
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+
+@Composable
+fun Modifier.snglAutofocus(on: Boolean): Modifier {
+    val r = remember { FocusRequester() }
+    LaunchedEffect(on) { if (on) r.requestFocus() }
+    return focusRequester(r)
 }
 -- out/kotlin/android/app/src/main/java/test/sngl/app/SnglFlexShare.kt --
 package test.sngl.app
@@ -1195,7 +1211,7 @@ pass sha256:8f31c74406f51fbf62a1768ff4ff10dd
 -- run/go/gtk4 --
 pass sha256:7025a8f2360d438d0b80050d44e5276b
 -- run/kotlin/android --
-pass sha256:6003498ec71a9506877183c2296b75f2
+pass sha256:1eb2d704b5ffa1b3ee2d624458038a79
 -- run/none/html --
 pass sha256:dfe4e478feaa145d5d8b24e30bc0cefa
 -- testrun/html/none/component_input.sngl/main/1 --

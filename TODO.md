@@ -357,6 +357,9 @@ service, showing a native widget, a slider — not media-specific.
 - [ ] **Only android swipes a `ui.pager`.** html could hear a swipe as its
   tabs' `sngl-swipe` does, and the desktop targets could turn a page by the
   arrow keys; the others show the selected page alone today.
+- [ ] **Only android honours `ui.input`'s `autofocus`.** html's `autofocus`
+  attribute is not reliably honoured on a field inserted after load, so it
+  wants a `focus()` once the element mounts; the desktop targets ignore it.
 - [ ] **A test can't fire a chip's events off android.** `c.x.remove()`
   reaches nothing on the interpreter and html (sngl:ui's chip body has no
   node that handles `remove`, only a button whose click emits it), and

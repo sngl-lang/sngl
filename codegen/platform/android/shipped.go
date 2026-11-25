@@ -74,6 +74,9 @@ var submitKt string
 //go:embed focusreport.kt
 var focusReportKt string
 
+//go:embed autofocus.kt
+var autofocusKt string
+
 // sliderKt is SnglSlider's, which holds the position the user is choosing
 // apart from the program's one-way value.
 //
@@ -116,6 +119,7 @@ var shippedComposables = []struct {
 	{call: "snglUnfocusable", name: "SnglUnfocusable", src: focusKt},
 	{call: "snglSubmitActions", name: "SnglSubmitActions", src: submitKt},
 	{call: "snglFocusReport", name: "SnglFocusReport", src: focusReportKt},
+	{call: "snglAutofocus", name: "SnglAutofocus", src: autofocusKt},
 	{intrinsic: intrinsicNS + "SnglDrawer", name: "SnglDrawer", src: drawerKt},
 	{intrinsic: intrinsicNS + "SnglSlider", name: "SnglSlider", src: sliderKt},
 	{intrinsic: intrinsicNS + "SnglIconButton", name: "SnglIconButton", src: iconButtonKt},

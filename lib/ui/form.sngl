@@ -78,6 +78,7 @@ enum InputType { text, password, search, email, number, tel, url }
 // empty; `readonly` disables edits while keeping focus/selection; set
 // `type` to what the field holds for appropriate platform behavior. `@input` fires on every keystroke, `@change` on commit
 // (blur or Enter), `@submit` on Enter. `maxLength` caps accepted input.
+// `autofocus` takes the focus when the field first shows.
 component input(
     placeholder string = "",
     readonly    bool = false,
@@ -86,6 +87,7 @@ component input(
     type        InputType = InputType.text,
     maxLength   int = 0,
     focusable   bool = true,
+    autofocus   bool = false,
     style       Style = Style{},
     @input(value string),
     @change(value string),
