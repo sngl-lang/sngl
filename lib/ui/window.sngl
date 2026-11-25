@@ -40,6 +40,14 @@
 // such place draws none. It is written as a population of the slot,
 // `component menu { menuItem(…) }`, inside the window's block.
 //
+// `actions` are the window's own buttons, each a `windowAction`, for what the
+// page showing does to what it shows -- star it, mark it read, edit it. Android
+// puts them in its app bar before the menu, and html in its header; gtk4, fyne,
+// win32 and bubbletea draw them in a row over the content. A page that has
+// none draws nothing for them. They are written as `menu` is, a population of
+// the slot, `component actions { windowAction(…) }`, and an `if` among them
+// shows one for one page and not another.
+//
 // The window draws an up arrow while `canGoBack` holds, and pressing it runs
 // `@back`. The system's own back does too: android's back, and the browser's on
 // html, run `@back` while `canGoBack` holds -- and close the window otherwise,
@@ -99,7 +107,18 @@ component window(
     content    ...component node,
     favicon    option[component option[imageSource]],
     menu       component menuItem,
+    actions    component windowAction,
 ) root
+
+// One of a window's `actions`: data, as a `menuItem` is, which each target
+// draws as its icon buttons are drawn -- `icon` shown, `label` its
+// description. `@click` fires when it is pressed.
+component windowAction(
+    icon     Icon,
+    label    string,
+    disabled bool = false,
+    @click(),
+) windowAction
 
 // A key pressed in a window, as its `@key` hears it. `key` is named as a
 // browser names it: the character the key types -- `"7"`, `"+"`, `"a"`, and

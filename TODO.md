@@ -349,6 +349,18 @@ service, showing a native widget, a slider — not media-specific.
   which a box the runtime has taken over answers as horizontal
   (`lib/platform/gtk4/rt/look.c`), and a widget's expand carries up to its
   ancestors as GTK carries it.
+- [ ] **gtk4 draws a window's actions in a row over the content**, not in
+  its header bar beside the menu button. The header bar's buttons are the
+  runtime's own (rt's menu.c), so an action there wants a proxy kept in step
+  with the `windowAction`'s icon, label and `disabled` as they change, as
+  `Back` and `MenuEntry` are.
+- [ ] **A test can't fire a chip's events off android.** `c.x.remove()`
+  reaches nothing on the interpreter and html (sngl:ui's chip body has no
+  node that handles `remove`, only a button whose click emits it), and
+  bubbletea, fyne, gtk4 and win32 generate no invoker for a chip's `click` or
+  `remove` at all. android has a `remove` trigger
+  (`cmd/sngl/testdata/chip_runs.txt`); the others want overrides of chip
+  that a trigger can sit beside.
 - [ ] Every lowering pass before LibFuncs never sees a library helper's body:
   NoStructSpread was moved after it, and nothing in `lib/` needs another yet.
 

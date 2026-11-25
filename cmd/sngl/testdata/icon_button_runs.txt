@@ -1,32 +1,32 @@
 # A test clicks an icon button on every target, as it clicks a button: the
 # player row a podcast app draws, every icon sngl:ui has among it, and the
-# play button flipping to pause and back as it is pressed. A disabled one is
-# drawn and never pressed.
+# play button flipping to pause and back as it is pressed, and a star
+# flipping to its outline. A disabled one is drawn and never pressed.
 #
 # android draws Material's paths (SnglIconButton), gtk4 freedesktop symbolic
 # icons, fyne its theme's media icons, html inline SVG, and bubbletea and
 # win32 a glyph; the interpreter's node stands as itself.
 
 sngl test --platform=none app.sngl
-stdout '2 tests, 0 failures'
+stdout '3 tests, 0 failures'
 
 sngl test --platform=html app.sngl
-stdout '2 tests, 0 failures'
+stdout '3 tests, 0 failures'
 
 sngl test --platform=bubbletea --language=go app.sngl
-stdout '2 tests, 0 failures'
+stdout '3 tests, 0 failures'
 
 sngl test --platform=fyne --language=go app.sngl
-stdout '2 tests, 0 failures'
+stdout '3 tests, 0 failures'
 
 sngl test --platform=gtk4 --language=go app.sngl
-stdout '2 tests, 0 failures'
+stdout '3 tests, 0 failures'
 
 sngl test --platform=android --language=kotlin app.sngl
-stdout '2 tests, 0 failures'
+stdout '3 tests, 0 failures'
 
 sngl test --platform=win32 --language=c app.sngl
-stdout '2 tests, 0 failures'
+stdout '3 tests, 0 failures'
 
 -- app.sngl --
 import test "sngl:test"
@@ -36,35 +36,53 @@ component main ui.node {
     var playing = false
     var at = 0
     var heard = ""
-    ui.hbox {
-        ui.iconButton #prev(icon=ui.Icon.skipPrevious, label="Previous", @click {
-            at -= 1
-            heard = "prev"
-        })
-        ui.iconButton #back(icon=ui.Icon.seekBack, label="Back 15 seconds", @click {
-            at -= 15
-            heard = "back"
-        })
-        ui.iconButton #play(
-            icon = playing ? ui.Icon.pause : ui.Icon.play,
-            label = playing ? "Pause" : "Play",
-            variant = ui.IconButtonVariant.filled,
-            @click {
-                playing = !playing
-                heard = playing ? "play" : "pause"
-            },
-        )
-        ui.iconButton #ahead(icon=ui.Icon.seekForward, label="Forward 30 seconds", focusable=false, @click {
-            at += 30
-            heard = "ahead"
-        })
-        ui.iconButton #next(icon=ui.Icon.skipNext, label="Next", @click {
-            at += 1
-            heard = "next"
-        })
-        ui.iconButton(icon=ui.Icon.stop, label="Stop", disabled=true)
-        ui.text(value=heard)
+    var starred = false
+    ui.vbox {
+        ui.hbox {
+            ui.iconButton #prev(icon=ui.Icon.skipPrevious, label="Previous", @click {
+                at -= 1
+                heard = "prev"
+            })
+            ui.iconButton #back(icon=ui.Icon.seekBack, label="Back 15 seconds", @click {
+                at -= 15
+                heard = "back"
+            })
+            ui.iconButton #play(
+                icon = playing ? ui.Icon.pause : ui.Icon.play,
+                label = playing ? "Pause" : "Play",
+                variant = ui.IconButtonVariant.filled,
+                @click {
+                    playing = !playing
+                    heard = playing ? "play" : "pause"
+                },
+            )
+            ui.iconButton #ahead(icon=ui.Icon.seekForward, label="Forward 30 seconds", focusable=false, @click {
+                at += 30
+                heard = "ahead"
+            })
+            ui.iconButton #next(icon=ui.Icon.skipNext, label="Next", @click {
+                at += 1
+                heard = "next"
+            })
+            ui.iconButton(icon=ui.Icon.stop, label="Stop", disabled=true)
+            ui.text(value=heard)
+        }
+        ui.hbox {
+            ui.iconButton #star(icon=starred ? ui.Icon.star : ui.Icon.starOutline, label=starred ? "Unstar" : "Star", @click { starred = !starred })
+            ui.iconButton(icon=ui.Icon.mail, label="Mark unread")
+            ui.iconButton(icon=ui.Icon.mailOpen, label="Mark read")
+            ui.iconButton(icon=ui.Icon.edit, label="Edit")
+            ui.iconButton(icon=ui.Icon.doneAll, label="Mark all read")
+            ui.iconButton(icon=ui.Icon.openInBrowser, label="Open the original")
+        }
     }
+}
+
+func testStarFlips(t test.Test, c main) {
+    c.star.click()
+    t.assert(c.starred)
+    c.star.click()
+    t.assert(!c.starred)
 }
 
 func testPlayFlipsToPauseAndBack(t test.Test, c main) {
@@ -92,7 +110,7 @@ ui.window(title="Player") {
     main()
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:60a48d46bdde8712a76eba38f757cc4f
+sha256:e1d60cdb520b601340a5f2f4c682657e
 {
   "results": [
     {
@@ -101,12 +119,16 @@ sha256:60a48d46bdde8712a76eba38f757cc4f
     },
     {
       "Desc": "PlayFlipsToPauseAndBack",
+      "Passed": true
+    },
+    {
+      "Desc": "StarFlips",
       "Passed": true
     }
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:a6fa3c809eb5d6107511df8832aa4537
+sha256:346e9a2081cc297110a7042daaaa3fba
 {
   "results": [
     {
@@ -115,12 +137,16 @@ sha256:a6fa3c809eb5d6107511df8832aa4537
     },
     {
       "Desc": "PlayFlipsToPauseAndBack",
+      "Passed": true
+    },
+    {
+      "Desc": "StarFlips",
       "Passed": true
     }
   ]
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:a3ca6bd562e6b06a4fb4abab9ad530cd
+sha256:44c48b87da9b628c37a440fcc18b24f4
 {
   "results": [
     {
@@ -129,12 +155,16 @@ sha256:a3ca6bd562e6b06a4fb4abab9ad530cd
     },
     {
       "Desc": "PlayFlipsToPauseAndBack",
+      "Passed": true
+    },
+    {
+      "Desc": "StarFlips",
       "Passed": true
     }
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:d943d01621af9b0949b1e744fce35fc2
+sha256:2fc7347667c142ec2358c674d4d9f83a
 {
   "results": [
     {
@@ -143,12 +173,16 @@ sha256:d943d01621af9b0949b1e744fce35fc2
     },
     {
       "Desc": "PlayFlipsToPauseAndBack",
+      "Passed": true
+    },
+    {
+      "Desc": "StarFlips",
       "Passed": true
     }
   ]
 }
 -- testrun/html/none/app.sngl/main/1 --
-sha256:e17512688d2a9908fd7c5eea3989d995
+sha256:a332cd3659412f1df6b58191880e5f17
 {
   "results": [
     {
@@ -158,13 +192,21 @@ sha256:e17512688d2a9908fd7c5eea3989d995
     {
       "Desc": "PlayFlipsToPauseAndBack",
       "Passed": true
+    },
+    {
+      "Desc": "StarFlips",
+      "Passed": true
     }
   ]
 }
 -- testrun/win32/c/app.sngl/main/1 --
-sha256:80c73d676e27e903358041edee4cf8b9
+sha256:76bf02b369104959b56cd169b3147ee4
 {
   "results": [
+    {
+      "Desc": "StarFlips",
+      "Passed": true
+    },
     {
       "Desc": "PlayFlipsToPauseAndBack",
       "Passed": true

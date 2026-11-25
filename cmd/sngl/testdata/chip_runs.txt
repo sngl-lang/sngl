@@ -1,0 +1,65 @@
+# A test presses a chip and removes one on android: Material's InputChip for
+# a removable chip, its ✕ a target of its own whose trigger fires @remove, and
+# a FilterChip for any other (SnglChip). Pressing a removable chip is its
+# @click, not its @remove.
+#
+# The other targets can't fire a chip's @remove yet (sngl:ui's body has no
+# node that handles it), and bubbletea, fyne, gtk4 and win32 none of its
+# events: see TODO.md.
+
+sngl test --platform=android --language=kotlin app.sngl
+stdout '2 tests, 0 failures'
+
+-- app.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+component main ui.node {
+    var tags = ["keep"]
+    var heard = ""
+    ui.hbox {
+        ui.chip #keep(label="keep", selected=true, removable=true, @click { heard = "open keep" }, @remove {
+            tags = []
+            heard = "removed keep"
+        })
+        ui.chip #later(label="later", variant="primary", @click {
+            tags = ["keep", "later"]
+            heard = "added later"
+        })
+        ui.chip(label="gone", disabled=true)
+        ui.text(value=heard)
+    }
+}
+
+func testRemoveIsNotClick(t test.Test, c main) {
+    c.keep.click()
+    t.assert(c.heard == "open keep")
+    t.assert(c.tags.length() == 1)
+    c.keep.remove()
+    t.assert(c.heard == "removed keep")
+    t.assert(c.tags.length() == 0)
+}
+
+func testPlainChipClicks(t test.Test, c main) {
+    c.later.click()
+    t.assert(c.heard == "added later")
+    t.assert(c.tags.length() == 2)
+}
+
+ui.window(title="Tags") {
+    main()
+}
+-- testrun/android/kotlin/app.sngl/main/1 --
+sha256:cf20cce070161b1c96b3d213b5ab1cb7
+{
+  "results": [
+    {
+      "Desc": "PlainChipClicks",
+      "Passed": true
+    },
+    {
+      "Desc": "RemoveIsNotClick",
+      "Passed": true
+    }
+  ]
+}

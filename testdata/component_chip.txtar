@@ -598,222 +598,12 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.Alignment
-import androidx.compose.material3.Text
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.zIndex
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.height
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.border
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-
-data class Measurement(
-    val px: Double = 0.0,
-    val em: Double = 0.0,
-    val rem: Double = 0.0
-)
-
-data class Style(
-    var padding: Measurement? = null,
-    var paddingTop: Measurement? = null,
-    var paddingRight: Measurement? = null,
-    var paddingBottom: Measurement? = null,
-    var paddingLeft: Measurement? = null,
-    var paddingX: Measurement? = null,
-    var paddingY: Measurement? = null,
-    var margin: Measurement? = null,
-    var marginTop: Measurement? = null,
-    var marginRight: Measurement? = null,
-    var marginBottom: Measurement? = null,
-    var marginLeft: Measurement? = null,
-    var marginX: Measurement? = null,
-    var marginY: Measurement? = null,
-    var gap: Measurement? = null,
-    var width: Measurement? = null,
-    var minWidth: Measurement? = null,
-    var height: Measurement? = null,
-    var maxWidth: Measurement? = null,
-    var maxHeight: Measurement? = null,
-    var flex: Double? = null,
-    var flexDirection: SnglFlexDirection = SnglFlexDirection.UNSET,
-    var alignItems: SnglAlignment = SnglAlignment.UNSET,
-    var justifyContent: SnglJustification = SnglJustification.UNSET,
-    var position: SnglPosition = SnglPosition.UNSET,
-    var top: Measurement? = null,
-    var bottom: Measurement? = null,
-    var left: Measurement? = null,
-    var right: Measurement? = null,
-    var zIndex: Int? = null,
-    var color: Color? = null,
-    var fontSize: Measurement? = null,
-    var fontFamily: String = "",
-    var fontWeight: SnglFontWeight = SnglFontWeight.UNSET,
-    var fontStyle: SnglFontStyle = SnglFontStyle.UNSET,
-    var textAlign: SnglTextAlign = SnglTextAlign.UNSET,
-    var maxLines: Int? = null,
-    var whiteSpace: SnglWhiteSpace = SnglWhiteSpace.UNSET,
-    var background: Color? = null,
-    var borderRadius: Measurement? = null,
-    var borderColor: Color? = null,
-    var borderWidth: Measurement? = null,
-    var border: String = "",
-    var borderBottom: String = "",
-    var borderLeft: String = "",
-    var borderCollapse: String = "",
-    var borderStyle: SnglBorderStyle = SnglBorderStyle.UNSET,
-    var opacity: Double? = null,
-    var cursor: String = "",
-    var display: SnglDisplay = SnglDisplay.UNSET,
-    var listStyleType: SnglListStyle = SnglListStyle.UNSET
-)
-
-data class Color(
-    var r: Int = 0,
-    var g: Int = 0,
-    var b: Int = 0,
-    var a: Int = 255
-) {
-    override fun toString(): String =
-        if (a < 255) "rgba($r,$g,$b,${a / 255.0})" else String.format("#%02x%02x%02x", r, g, b)
-}
 
 fun _snglFloatStr(v: Double): String =
     if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
-
-enum class SnglFlexDirection(private val sngl: String) {
-    UNSET("unset"),
-    ROW("row"),
-    COLUMN("column"),
-    ROWREVERSE("rowReverse"),
-    COLUMNREVERSE("columnReverse");
-
-    override fun toString(): String = sngl
-}
-
-enum class SnglAlignment(private val sngl: String) {
-    UNSET("unset"),
-    START("start"),
-    CENTER("center"),
-    END("end"),
-    STRETCH("stretch"),
-    BASELINE("baseline");
-
-    override fun toString(): String = sngl
-}
-
-enum class SnglJustification(private val sngl: String) {
-    UNSET("unset"),
-    START("start"),
-    CENTER("center"),
-    END("end"),
-    SPACEBETWEEN("spaceBetween"),
-    SPACEAROUND("spaceAround"),
-    SPACEEVENLY("spaceEvenly");
-
-    override fun toString(): String = sngl
-}
-
-enum class SnglPosition(private val sngl: String) {
-    UNSET("unset"),
-    STATIC("static"),
-    RELATIVE("relative"),
-    ABSOLUTE("absolute"),
-    FIXED("fixed"),
-    STICKY("sticky");
-
-    override fun toString(): String = sngl
-}
-
-enum class SnglFontWeight(private val sngl: String) {
-    UNSET("unset"),
-    NORMAL("normal"),
-    BOLD("bold"),
-    LIGHTER("lighter"),
-    BOLDER("bolder");
-
-    override fun toString(): String = sngl
-}
-
-enum class SnglFontStyle(private val sngl: String) {
-    UNSET("unset"),
-    NORMAL("normal"),
-    ITALIC("italic"),
-    OBLIQUE("oblique");
-
-    override fun toString(): String = sngl
-}
-
-enum class SnglTextAlign(private val sngl: String) {
-    UNSET("unset"),
-    LEFT("left"),
-    CENTER("center"),
-    RIGHT("right"),
-    JUSTIFY("justify");
-
-    override fun toString(): String = sngl
-}
-
-enum class SnglWhiteSpace(private val sngl: String) {
-    UNSET("unset"),
-    NORMAL("normal"),
-    PRE("pre"),
-    PREWRAP("preWrap"),
-    PRELINE("preLine"),
-    NOWRAP("nowrap");
-
-    override fun toString(): String = sngl
-}
-
-enum class SnglBorderStyle(private val sngl: String) {
-    UNSET("unset"),
-    NONE("none"),
-    SOLID("solid"),
-    DASHED("dashed"),
-    DOTTED("dotted"),
-    DOUBLE("double");
-
-    override fun toString(): String = sngl
-}
-
-enum class SnglDisplay(private val sngl: String) {
-    UNSET("unset"),
-    FLEX("flex"),
-    BLOCK("block"),
-    INLINE("inline"),
-    INLINEBLOCK("inlineBlock"),
-    INLINEFLEX("inlineFlex"),
-    NONE("none"),
-    GRID("grid");
-
-    override fun toString(): String = sngl
-}
-
-enum class SnglListStyle(private val sngl: String) {
-    UNSET("unset"),
-    NONE("none"),
-    DISC("disc"),
-    CIRCLE("circle"),
-    SQUARE("square"),
-    DECIMAL("decimal");
-
-    override fun toString(): String = sngl
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -829,80 +619,122 @@ fun MainScreen() {
             }
         }
         Row(modifier = Modifier.snglFlexible(true).safeDrawingPadding()) {
-            Row(modifier = modifierOf(Style(paddingX = Measurement(px = 12.0), paddingY = Measurement(px = 4.0), gap = Measurement(px = 4.0), alignItems = SnglAlignment.CENTER, borderRadius = Measurement(px = 16.0), borderColor = Color(r = 204, g = 204, b = 204), borderWidth = Measurement(px = 1.0), opacity = 1.0), { w: Float -> Modifier.weight(w).snglFlexed() }).snglFlexible(true), horizontalArrangement = rowSpacing(SnglJustification.UNSET, Dp(4.0f)), verticalAlignment = Alignment.CenterVertically) {
-                Text(text = "Tag", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
-            }
-            Row(modifier = modifierOf(Style(paddingX = Measurement(px = 12.0), paddingY = Measurement(px = 4.0), gap = Measurement(px = 4.0), alignItems = SnglAlignment.CENTER, borderRadius = Measurement(px = 16.0), borderColor = Color(r = 204, g = 204, b = 204), borderWidth = Measurement(px = 1.0), opacity = 1.0), { w: Float -> Modifier.weight(w).snglFlexed() }).snglFlexible(true), horizontalArrangement = rowSpacing(SnglJustification.UNSET, Dp(4.0f)), verticalAlignment = Alignment.CenterVertically) {
-                Text(text = "Removable", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
-                Button(onClick = {}, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                    Text(text = "×", modifier = Modifier)
-                }
-            }
-            Row(modifier = modifierOf(Style(paddingX = Measurement(px = 12.0), paddingY = Measurement(px = 4.0), gap = Measurement(px = 4.0), alignItems = SnglAlignment.CENTER, borderRadius = Measurement(px = 16.0), borderColor = Color(r = 204, g = 204, b = 204), borderWidth = Measurement(px = 1.0), opacity = 1.0), { w: Float -> Modifier.weight(w).snglFlexed() }).snglFlexible(true), horizontalArrangement = rowSpacing(SnglJustification.UNSET, Dp(4.0f)), verticalAlignment = Alignment.CenterVertically) {
-                Text(text = "Success", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
-            }
+            SnglChip(label = "Tag", variant = "", removable = false, selected = false, enabled = true, containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified, modifier = Modifier, onClick = {}, onRemove = {})
+            SnglChip(label = "Removable", variant = "", removable = true, selected = false, enabled = true, containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified, modifier = Modifier, onClick = {}, onRemove = {})
+            SnglChip(label = "Success", variant = "success", removable = false, selected = false, enabled = true, containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified, modifier = Modifier, onClick = {}, onRemove = {})
         }
     }
 }
+-- out/kotlin/android/SnglChip.kt --
+package test.sngl.app
 
-fun modifierOf(s: Style, share: (Float) -> androidx.compose.ui.Modifier): androidx.compose.ui.Modifier = flexed((if ((s == Style())) Modifier else styleModifier(s, true)), s.flex, share)
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.InputChip
+import androidx.compose.material3.InputChipDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
 
-fun flexed(m: androidx.compose.ui.Modifier, flex: Double?, share: (Float) -> androidx.compose.ui.Modifier): androidx.compose.ui.Modifier = (if (((flex == null) || (flex!! <= 0.0))) m else m.then(share(flex!!.toFloat())))
+private fun snglChipVector(name: String, path: String): ImageVector =
+    ImageVector.Builder(name = name, defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
+        .addPath(pathData = PathParser().parsePathString(path).toNodes(), fill = SolidColor(Color.Black))
+        .build()
 
-fun styleModifier(s: Style, paints: Boolean): androidx.compose.ui.Modifier {
-    var m: androidx.compose.ui.Modifier = Modifier
-    var top = (if ((s.marginTop != null)) s.marginTop else (if ((s.marginY != null)) s.marginY else s.margin))
-    var right = (if ((s.marginRight != null)) s.marginRight else (if ((s.marginX != null)) s.marginX else s.margin))
-    var bottom = (if ((s.marginBottom != null)) s.marginBottom else (if ((s.marginY != null)) s.marginY else s.margin))
-    var left = (if ((s.marginLeft != null)) s.marginLeft else (if ((s.marginX != null)) s.marginX else s.margin))
-    if (((((top != null) || (right != null)) || (bottom != null)) || (left != null))) {
-    	m = m.padding(Dp((nonNegative((if ((left == null)) 0.0 else (left!!.px + (16.0 * (left!!.em + left!!.rem))))) + 0.0).toFloat()), Dp((nonNegative((if ((top == null)) 0.0 else (top!!.px + (16.0 * (top!!.em + top!!.rem))))) + 0.0).toFloat()), Dp((nonNegative((if ((right == null)) 0.0 else (right!!.px + (16.0 * (right!!.em + right!!.rem))))) + 0.0).toFloat()), Dp((nonNegative((if ((bottom == null)) 0.0 else (bottom!!.px + (16.0 * (bottom!!.em + bottom!!.rem))))) + 0.0).toFloat()))
+// SnglChip is sngl:ui's chip. A removable one is Material's InputChip, its
+// trailing ✕ a target of its own that fires onRemove, so a press elsewhere on
+// the chip is still onClick; any other is a FilterChip, checked while
+// selected. A color Unspecified is the chip's default, as copy reads it.
+// `variant` picks the selected container from the theme where
+// Material has a role for it, primary or error, and a Style's background and
+// color win over both.
+@Composable
+fun SnglChip(
+    label: String,
+    variant: String,
+    removable: Boolean,
+    selected: Boolean,
+    enabled: Boolean,
+    containerColor: Color,
+    contentColor: Color,
+    modifier: Modifier,
+    onClick: () -> Unit,
+    onRemove: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val selectedContainer = containerColor.takeOrElse {
+        when (variant) {
+            "primary" -> scheme.primaryContainer
+            "error" -> scheme.errorContainer
+            else -> Color.Unspecified
+        }
     }
-    if ((s.zIndex != null)) {
-    	m = m.zIndex(s.zIndex!!.toFloat())
+    val selectedContent = contentColor.takeOrElse {
+        when (variant) {
+            "primary" -> scheme.onPrimaryContainer
+            "error" -> scheme.onErrorContainer
+            else -> Color.Unspecified
+        }
     }
-    if (((s.minWidth != null) || (s.maxWidth != null))) {
-    	m = m.widthIn((if ((s.minWidth != null)) Dp((s.minWidth!!.px + (16.0 * (s.minWidth!!.em + s.minWidth!!.rem))).toFloat()) else Dp.Unspecified), (if ((s.maxWidth != null)) Dp((s.maxWidth!!.px + (16.0 * (s.maxWidth!!.em + s.maxWidth!!.rem))).toFloat()) else Dp.Unspecified))
+    val text: @Composable () -> Unit = { Text(label) }
+    if (removable) {
+        val close = remember { snglChipVector("close", "M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z") }
+        InputChip(
+            selected = selected,
+            onClick = onClick,
+            label = text,
+            modifier = modifier,
+            enabled = enabled,
+            trailingIcon = {
+                Icon(
+                    imageVector = close,
+                    contentDescription = "Remove $label",
+                    modifier = Modifier.size(InputChipDefaults.IconSize)
+                        .clickable(enabled = enabled, role = Role.Button, onClick = onRemove),
+                )
+            },
+            colors = InputChipDefaults.inputChipColors().copy(
+                containerColor = containerColor,
+                labelColor = contentColor,
+                trailingIconColor = contentColor,
+                selectedContainerColor = selectedContainer,
+                selectedLabelColor = selectedContent,
+                selectedTrailingIconColor = selectedContent,
+            ),
+        )
+    } else {
+        val check = remember { snglChipVector("check", "M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z") }
+        FilterChip(
+            selected = selected,
+            onClick = onClick,
+            label = text,
+            modifier = modifier,
+            enabled = enabled,
+            leadingIcon = if (selected) {
+                { Icon(imageVector = check, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
+            } else null,
+            colors = FilterChipDefaults.filterChipColors().copy(
+                containerColor = containerColor,
+                labelColor = contentColor,
+                selectedContainerColor = selectedContainer,
+                selectedLabelColor = selectedContent,
+                selectedLeadingIconColor = selectedContent,
+            ),
+        )
     }
-    if ((s.maxHeight != null)) {
-    	m = m.heightIn(Dp.Unspecified, Dp((s.maxHeight!!.px + (16.0 * (s.maxHeight!!.em + s.maxHeight!!.rem))).toFloat()))
-    }
-    if ((s.width != null)) {
-    	m = m.width(Dp((s.width!!.px + (16.0 * (s.width!!.em + s.width!!.rem))).toFloat()))
-    }
-    if ((s.height != null)) {
-    	m = m.height(Dp((s.height!!.px + (16.0 * (s.height!!.em + s.height!!.rem))).toFloat()))
-    }
-    if ((s.opacity != null)) {
-    	m = m.alpha(s.opacity!!.toFloat())
-    }
-    var shape: androidx.compose.ui.graphics.Shape = (if ((s.borderRadius == null)) RectangleShape else RoundedCornerShape(Dp((s.borderRadius!!.px + (16.0 * (s.borderRadius!!.em + s.borderRadius!!.rem))).toFloat())))
-    if ((s.borderRadius != null)) {
-    	m = m.clip(shape)
-    }
-    var edge = 0.0
-    if ((s.borderWidth != null)) {
-    	edge = (s.borderWidth!!.px + (16.0 * (s.borderWidth!!.em + s.borderWidth!!.rem)))
-    	m = m.border(Dp((s.borderWidth!!.px + (16.0 * (s.borderWidth!!.em + s.borderWidth!!.rem))).toFloat()), composeOf((if ((s.borderColor != null)) s.borderColor!! else (if ((s.color != null)) s.color!! else Color()))), shape)
-    }
-    if ((paints && (s.background != null))) {
-    	m = m.background(androidx.compose.ui.graphics.Color(red = s.background!!.r.toInt(), green = s.background!!.g.toInt(), blue = s.background!!.b.toInt(), alpha = s.background!!.a.toInt()), shape)
-    }
-    top = (if ((s.paddingTop != null)) s.paddingTop else (if ((s.paddingY != null)) s.paddingY else s.padding))
-    right = (if ((s.paddingRight != null)) s.paddingRight else (if ((s.paddingX != null)) s.paddingX else s.padding))
-    bottom = (if ((s.paddingBottom != null)) s.paddingBottom else (if ((s.paddingY != null)) s.paddingY else s.padding))
-    left = (if ((s.paddingLeft != null)) s.paddingLeft else (if ((s.paddingX != null)) s.paddingX else s.padding))
-    if ((((((edge != 0.0) || (top != null)) || (right != null)) || (bottom != null)) || (left != null))) {
-    	m = m.padding(Dp((nonNegative((if ((left == null)) 0.0 else (left!!.px + (16.0 * (left!!.em + left!!.rem))))) + edge).toFloat()), Dp((nonNegative((if ((top == null)) 0.0 else (top!!.px + (16.0 * (top!!.em + top!!.rem))))) + edge).toFloat()), Dp((nonNegative((if ((right == null)) 0.0 else (right!!.px + (16.0 * (right!!.em + right!!.rem))))) + edge).toFloat()), Dp((nonNegative((if ((bottom == null)) 0.0 else (bottom!!.px + (16.0 * (bottom!!.em + bottom!!.rem))))) + edge).toFloat()))
-    }
-    return m
 }
-
-fun rowSpacing(j: SnglJustification, gap: androidx.compose.ui.unit.Dp): androidx.compose.foundation.layout.Arrangement.Horizontal = (when (j) { SnglJustification.SPACEBETWEEN -> Arrangement.SpaceBetween; SnglJustification.SPACEAROUND -> Arrangement.SpaceAround; SnglJustification.SPACEEVENLY -> Arrangement.SpaceEvenly; SnglJustification.CENTER -> Arrangement.spacedBy(gap, Alignment.CenterHorizontally); SnglJustification.END -> Arrangement.spacedBy(gap, Alignment.End); SnglJustification.UNSET, SnglJustification.START -> Arrangement.spacedBy(gap) })
-
-fun composeOf(c: Color): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(red = c.r.toInt(), green = c.g.toInt(), blue = c.b.toInt(), alpha = c.a.toInt())
-
-fun nonNegative(v: Double): Double = (if ((v < 0.0)) 0.0 else v)
 -- out/kotlin/android/SnglFlexible.kt --
 package test.sngl.app
 
@@ -1065,6 +897,6 @@ pass sha256:8b9c527b28452e02188ad9583b3b31fd
 -- run/go/fyne --
 pass sha256:65844b4224af48ec0944fdc19f3b272a
 -- run/kotlin/android --
-pass sha256:c71bc0fb83f3b7006bb4031b960bfd72
+pass sha256:857b38501ce33ad85613635c85908bce
 -- run/none/html --
 pass sha256:38bc2bfbddb530dca4834e5a10b1b126

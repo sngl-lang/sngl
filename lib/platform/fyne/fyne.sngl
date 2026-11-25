@@ -148,7 +148,7 @@ component TabPage(
 // which the window hears before the field does, closes it. A window not searchable draws no row, the `if`
 // folding away. A test's search is what the field does: opened, given the
 // text and submitted.
-const component ui.window[platform](title, visible, canGoBack, searchable, searching, query, searchHint, @error, @closed, @back, @key, @search, content, favicon, menu) {
+const component ui.window[platform](title, visible, canGoBack, searchable, searching, query, searchHint, @error, @closed, @back, @key, @search, content, favicon, menu, actions) {
     Toplevel(title=title, :visible=visible, @closed { closed() }, @key(e, stop) {
         if searchable {
             var stopped = false
@@ -172,6 +172,13 @@ const component ui.window[platform](title, visible, canGoBack, searchable, searc
                 } else {
                     ui.spacer()
                     ui.button(text=searchHint, @click { searching = true })
+                }
+            }
+        }
+        if actions.length() > 0 {
+            ui.hbox(style={gap=4px, justifyContent=end}) {
+                for var a = actions {
+                    ui.iconButton(icon=a.icon, label=a.label, disabled=a.disabled, @click { a.click() })
                 }
             }
         }

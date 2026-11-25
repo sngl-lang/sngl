@@ -29,8 +29,11 @@ component _example_button node {
 // one in its own idiom -- a Material vector, a freedesktop symbolic icon, a
 // glyph a terminal font has. `seekBack` and `seekForward` move within what
 // plays, by however many seconds the program does; `skipPrevious` and
-// `skipNext` move to another item.
-enum Icon { play, pause, stop, skipPrevious, skipNext, seekBack, seekForward }
+// `skipNext` move to another item. `star` is a thing starred and `starOutline`
+// one that is not; `mail` is a closed envelope, a thing unread or to mark so,
+// and `mailOpen` an opened one; `doneAll` marks everything done, and
+// `openInBrowser` opens a thing where a browser shows it.
+enum Icon { play, pause, stop, skipPrevious, skipNext, seekBack, seekForward, star, starOutline, mail, mailOpen, edit, doneAll, openInBrowser }
 
 // How an `iconButton` stands out: `plain` is the icon alone, and `filled`
 // sits it on the platform's accent, for the one control a row leads with.

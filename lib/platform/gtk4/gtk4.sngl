@@ -718,10 +718,17 @@ func _on_MenuEntry(e MenuEntry, select func()) {
 //
 // The window's `@error` is the outermost boundary of what it renders, and
 // catches whether or not the call site handles one.
-const component ui.window[platform](title, visible, canGoBack, searchable, searching, query, searchHint, @error, @closed, @back, @key, @search, content, favicon, menu) {
+const component ui.window[platform](title, visible, canGoBack, searchable, searching, query, searchHint, @error, @closed, @back, @key, @search, content, favicon, menu, actions) {
     Toplevel(title=title, :visible=visible, @closed { closed() }, @key {
         key(ui.KeyPress{key=_rtKeyHeard(), ctrl=_rtKeyHeld(0), alt=_rtKeyHeld(1), shift=_rtKeyHeld(2), meta=_rtKeyHeld(3), editing=_rtKeyHeld(4)}, func() { _rtKeyStop() })
     }) {
+        if actions.length() > 0 {
+            ui.hbox(style={gap=4px, justifyContent=end}) {
+                for var a = actions {
+                    ui.iconButton(icon=a.icon, label=a.label, disabled=a.disabled, @click { a.click() })
+                }
+            }
+        }
         boundary(@error(e) { error(e) }) {
             content
         }
@@ -947,6 +954,13 @@ const func iconName(icon ui.Icon) string {
         skipNext => "media-skip-forward-symbolic"
         seekBack => "media-seek-backward-symbolic"
         seekForward => "media-seek-forward-symbolic"
+        star => "starred-symbolic"
+        starOutline => "non-starred-symbolic"
+        mail => "mail-unread-symbolic"
+        mailOpen => "mail-read-symbolic"
+        edit => "document-edit-symbolic"
+        doneAll => "object-select-symbolic"
+        openInBrowser => "web-browser-symbolic"
     }
 }
 

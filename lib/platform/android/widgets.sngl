@@ -21,7 +21,7 @@ import . "sngl:internal/marks"
 // test's search presses the bar's search action, types into the field and
 // presses the keyboard's search action. Its search state is named only under
 // `if searchable`, so a window that is not keeps no cell for it.
-const component ui.window[platform](title, visible, canGoBack, searchable, searching, query, searchHint, @error, @closed, @back, @key, @search, content, favicon, menu) {
+const component ui.window[platform](title, visible, canGoBack, searchable, searching, query, searchHint, @error, @closed, @back, @key, @search, content, favicon, menu, actions) {
     Screen(visible=visible, title=title, canGoBack=canGoBack, onUp=func() { back() }, onKey=func(e ui.KeyPress, stop func()) { key(e, stop) }, onBack=func() {
         visible = false
         closed()
@@ -42,6 +42,9 @@ const component ui.window[platform](title, visible, canGoBack, searchable, searc
             }
         }
         component actions {
+            for var a = actions {
+                ui.iconButton(icon=a.icon, label=a.label, disabled=a.disabled, @click { a.click() })
+            }
             for var i, it = menu {
                 SnglMenuAction(label=it.label, enabled=!it.disabled, hasEntries=it.children.length() > 0, modifier=modifier, onClick=func() { it.select() }) {
                     for var j, sub = it.children {
@@ -143,15 +146,30 @@ const component ui.list[platform](style, items, @reachEnd, header, footer, empty
 
 // --- Core Text & Media ---
 
-const component ui.text[platform](value, style) {
-    Text(
-        text = value,
-        modifier = modifierOf(style, flexShare),
-        style = mergeTextStyle(localTextStyle, textStyle(style)),
-        overflow = clampOverflow(style.maxLines),
-        softWrap = softWrapOf(style.whiteSpace),
-        maxLines = linesOf(style.maxLines),
-    ) {}
+// A selectable text is in a SelectionContainer, which takes the box the text
+// sits in, so its flex share still reaches the row or column around it.
+const component ui.text[platform](value, selectable, style) {
+    if selectable {
+        SelectionContainer(modifier=modifierOf(style, flexShare)) {
+            Text(
+                text = value,
+                modifier = modifier,
+                style = mergeTextStyle(localTextStyle, textStyle(style)),
+                overflow = clampOverflow(style.maxLines),
+                softWrap = softWrapOf(style.whiteSpace),
+                maxLines = linesOf(style.maxLines),
+            ) {}
+        }
+    } else {
+        Text(
+            text = value,
+            modifier = modifierOf(style, flexShare),
+            style = mergeTextStyle(localTextStyle, textStyle(style)),
+            overflow = clampOverflow(style.maxLines),
+            softWrap = softWrapOf(style.whiteSpace),
+            maxLines = linesOf(style.maxLines),
+        ) {}
+    }
 }
 
 // A control written `focusable=false` takes no focus, by a key or a press, so
@@ -533,6 +551,26 @@ const component ui.badge[platform](value, style) {
     ) {
         Text(text=value) {}
     }
+}
+
+const component ui.chip[platform](label, variant, removable, selected, disabled, focusable, style, @click, @remove) {
+    SnglChip(
+        label = label,
+        variant = variant,
+        removable = removable,
+        selected = selected,
+        enabled = !disabled,
+        containerColor = colorOf(style.background),
+        contentColor = colorOf(style.color),
+        modifier = focusOf(surfaceModifierOf(style, flexShare), focusable),
+        onClick = func() { click() },
+        onRemove = func() { remove() },
+    ) {}
+}
+
+// A test removes a chip as its ✕ does, which the chip's own press does not.
+func ui.chip.remove[platform]() {
+    remove()
 }
 
 const component ui.divider[platform](style) {

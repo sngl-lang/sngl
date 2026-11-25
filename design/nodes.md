@@ -811,6 +811,18 @@ button has one look. A test's `c.play.click()` is a button's
 (`testdata/component_icon_button.txtar`,
 `cmd/sngl/testdata/icon_button_runs.txt`).
 
+**A chip is one of Material's chips on android, chosen by its props.**
+Material splits what `ui.chip` is one component for: a removable chip is
+`InputChip`, whose trailing ✕ is a target of its own firing `@remove` so a
+press elsewhere is still `@click`, and any other is `FilterChip`, checked
+while `selected`. `SnglChip` (`chip.kt`) ships them, because the remove icon
+and the colors are Compose lambdas and `SelectableChipColors.copy`, which
+SNGL can't write; a color left Unspecified is copy's default, and `variant`
+picks the selected container where Material has a role, primary or error. A
+test's `c.x.remove()` runs android's `remove` trigger, the press of the ✕
+that a generic invoker has no node to find
+(`cmd/sngl/testdata/chip_runs.txt`).
+
 **A select is one control on every target**, so its `#id` names the widget a
 test's `c.pick.change(Fruit.banana)` chooses through, as a user does: html's
 `<select>`, fyne's Select, gtk4's GtkDropDown, bubbletea's `tui.Select`,

@@ -322,8 +322,11 @@ const component markup.token[platform](kind, content) {
 #[intrinsic("none:Window")]
 component Window(@back(), @key(e ui.KeyPress, stop func()), content ...component ui.node) root
 
-const component ui.window[platform](searching, query, @error, @back, @key, @search, content) {
+const component ui.window[platform](searching, query, @error, @back, @key, @search, content, actions) {
     Window(@back { back() }, @key(e, stop) { key(e, stop) }) {
+        for var a = actions {
+            ui.iconButton(icon=a.icon, label=a.label, disabled=a.disabled, @click { a.click() })
+        }
         boundary(@error(e) { error(e) }) {
             content
         }

@@ -565,6 +565,16 @@ component Column(
     children            ...component,
 ) ui.node
 
+// What it holds can be selected and copied: a press held on a word selects
+// it, with handles to stretch the selection and the system's copy beside it.
+// A link inside it is still tapped.
+#[gen.renders(identity)]
+#[kt.native("SelectionContainer", "androidx.compose.foundation.text.selection.SelectionContainer")]
+component SelectionContainer(
+    modifier Modifier,
+    children ...component,
+) ui.node
+
 #[gen.renders(identity)]
 #[kt.native("Box", "androidx.compose.foundation.layout.Box")]
 component Box(
@@ -843,6 +853,25 @@ component SnglIconButton(
     contentColor   ComposeColor,
     modifier       Modifier,
     onClick        func(),
+) ui.node
+
+// SnglChip is a chip: Material's InputChip where removable, its ✕ firing
+// onRemove, and otherwise a FilterChip. Kotlin the platform ships with the
+// app (codegen/platform/android/chip.kt). A color left unspecified is the
+// variant's, or the theme's.
+#[gen.renders(identity)]
+#[intrinsic("android:SnglChip")]
+component SnglChip(
+    label          string,
+    variant        string,
+    removable      bool,
+    selected       bool,
+    enabled        bool,
+    containerColor ComposeColor,
+    contentColor   ComposeColor,
+    modifier       Modifier,
+    onClick        func(),
+    onRemove       func(),
 ) ui.node
 
 // SnglScroll is a scroll: a column scrolled along `direction`, a

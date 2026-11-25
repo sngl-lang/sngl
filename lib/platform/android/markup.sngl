@@ -58,9 +58,18 @@ component Span(
     content   ...component markup.span,
 ) markup.span
 
-const component markup.richText[platform](style, content) {
-    Flow(modifier=modifierOf(style, flexShare), style=mergeTextStyle(localTextStyle, textStyle(style))) {
-        content
+// A selectable flow is in a SelectionContainer, as a selectable text is.
+const component markup.richText[platform](style, selectable, content) {
+    if selectable {
+        SelectionContainer(modifier=modifierOf(style, flexShare)) {
+            Flow(modifier=modifier, style=mergeTextStyle(localTextStyle, textStyle(style))) {
+                content
+            }
+        }
+    } else {
+        Flow(modifier=modifierOf(style, flexShare), style=mergeTextStyle(localTextStyle, textStyle(style))) {
+            content
+        }
     }
 }
 

@@ -1,0 +1,113 @@
+# A window's actions are pressed on every target: android's app bar draws
+# them before the menu, html's header beside it, and gtk4, fyne, win32 and
+# bubbletea a row over the content; the interpreter mounts them. An `if`
+# among them shows one only while it holds, and a test reaches each through
+# the window's `#id`, as it reaches a menu's entries.
+
+sngl test --platform=none app.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=html app.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=bubbletea --language=go app.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=fyne --language=go app.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=gtk4 --language=go app.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=android --language=kotlin app.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=win32 --language=c app.sngl
+stdout '1 tests, 0 failures'
+
+-- app.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+component app root {
+    var playing = false
+    ui.window #win(title="Item") {
+        component actions {
+            ui.windowAction(icon=ui.Icon.play, label="Play", @click { playing = !playing })
+            if playing {
+                ui.windowAction(icon=ui.Icon.stop, label="Stop", @click { playing = false })
+            }
+        }
+        ui.text #shown(value=playing ? "playing" : "idle")
+    }
+}
+
+app()
+
+func testActionsPress(t test.Test, c app) {
+    t.assert(c.win.actions[0].label == "Play")
+    c.win.actions[0].click()
+    t.assert(c.shown.value == "playing")
+    c.win.actions[1].click()
+    t.assert(c.shown.value == "idle")
+}
+-- testrun/android/kotlin/app.sngl/app/1 --
+sha256:9fddacf27429b06e5033b5868a1f21bd
+{
+  "results": [
+    {
+      "Desc": "ActionsPress",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/app/1 --
+sha256:bb6549389485992f46ea8ad7d72a2861
+{
+  "results": [
+    {
+      "Desc": "ActionsPress",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/app/1 --
+sha256:7cac3bcb922a010c9985f1a065860a26
+{
+  "results": [
+    {
+      "Desc": "ActionsPress",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/app/1 --
+sha256:4d5e04532c71e4f7fa6acd1024e7a0a3
+{
+  "results": [
+    {
+      "Desc": "ActionsPress",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/app/1 --
+sha256:09ae53e73769a027dd7cfffa14cc530b
+{
+  "results": [
+    {
+      "Desc": "ActionsPress",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/app/1 --
+sha256:693aeabb498205b94828ae75c4fbe661
+{
+  "results": [
+    {
+      "Desc": "ActionsPress",
+      "Passed": true
+    }
+  ]
+}

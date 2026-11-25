@@ -2240,7 +2240,7 @@ func _rtCancel(id int)
 // field is `@search`. A window not searchable draws no row, the `if` folding
 // away. A test's search is what the field does: opened, given the text and
 // submitted.
-const component ui.window[platform](title, visible, canGoBack, searchable, searching, query, searchHint, @error, @closed, @back, @key, @search, content, favicon, menu) {
+const component ui.window[platform](title, visible, canGoBack, searchable, searching, query, searchHint, @error, @closed, @back, @key, @search, content, favicon, menu, actions) {
     Window(title=title, :visible=visible, @closed { closed() }) {
         if searchable {
             ui.hbox(style={gap=4px}) {
@@ -2250,6 +2250,13 @@ const component ui.window[platform](title, visible, canGoBack, searchable, searc
                 } else {
                     ui.spacer()
                     ui.button(text=searchHint, @click { searching = true })
+                }
+            }
+        }
+        if actions.length() > 0 {
+            ui.hbox(style={gap=4px, justifyContent=end}) {
+                for var a = actions {
+                    ui.iconButton(icon=a.icon, label=a.label, disabled=a.disabled, @click { a.click() })
                 }
             }
         }
@@ -2298,6 +2305,13 @@ const func _iconGlyph(icon ui.Icon) string {
         skipNext => "►|"
         seekBack => "◄◄"
         seekForward => "►►"
+        star => "*"
+        starOutline => "·"
+        mail => "●"
+        mailOpen => "○"
+        edit => "≡"
+        doneAll => "√"
+        openInBrowser => "→"
     }
 }
 

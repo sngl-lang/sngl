@@ -80,6 +80,12 @@ var sliderKt string
 //go:embed iconbutton.kt
 var iconButtonKt string
 
+// chipKt is SnglChip's: Material's InputChip, or a FilterChip, whose remove
+// icon and colors SNGL can't write as Compose takes them.
+//
+//go:embed chip.kt
+var chipKt string
+
 // shippedComposables are the Kotlin the platform writes beside MainScreen.kt
 // for a program that uses it: a composable by the intrinsic id
 // lib/platform/android declares it under, or a function by the native name a
@@ -107,6 +113,7 @@ var shippedComposables = []struct {
 	{intrinsic: intrinsicNS + "SnglDrawer", name: "SnglDrawer", src: drawerKt},
 	{intrinsic: intrinsicNS + "SnglSlider", name: "SnglSlider", src: sliderKt},
 	{intrinsic: intrinsicNS + "SnglIconButton", name: "SnglIconButton", src: iconButtonKt},
+	{intrinsic: intrinsicNS + "SnglChip", name: "SnglChip", src: chipKt},
 }
 
 // windowKeys is what shippedUses reports rendered for a Screen that hears

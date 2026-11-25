@@ -102,11 +102,13 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -129,10 +131,11 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 // SnglAppBar is a window's app bar over its content: a Material3 Scaffold
-// whose TopAppBar shows the icon and the title, an up arrow running onUp while
+// whose TopAppBar shows the icon and the title, on one line as Material's is, an up arrow running onUp while
 // canGoBack holds, and the menu's actions. The content is laid out in what the
 // bar leaves, the system bars' insets consumed there.
 //
@@ -180,7 +183,7 @@ fun SnglAppBar(
                                 icon()
                                 Spacer(Modifier.width(12.dp))
                             }
-                            Text(title)
+                            Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 },
@@ -234,8 +237,10 @@ private fun SnglSearchField(query: String, hint: String, tag: String, onQuery: (
 // What closes the DropdownMenu an entry is in.
 private val LocalSnglMenuClose = compositionLocalOf<() -> Unit> { {} }
 
-// SnglMenuAction is a top-level entry of a window's menu: a text button that
-// runs onClick and opens a DropdownMenu of its entries, where it has any.
+// SnglMenuAction is a top-level entry of a window's menu. One with entries is
+// Android's overflow button, the three dots tinted as the bar's other icons
+// are, its label what a screen reader says, opening a DropdownMenu of them;
+// one without is a text button that runs onClick.
 @Composable
 fun SnglMenuAction(
     label: String,
@@ -247,7 +252,13 @@ fun SnglMenuAction(
 ) {
     var open by remember { mutableStateOf(false) }
     Box {
-        TextButton(onClick = { onClick(); if (hasEntries) open = true }, enabled = enabled, modifier = modifier) { Text(label) }
+        if (hasEntries) {
+            IconButton(onClick = { onClick(); open = true }, enabled = enabled, modifier = modifier) {
+                Icon(Icons.Filled.MoreVert, contentDescription = label)
+            }
+        } else {
+            TextButton(onClick = onClick, enabled = enabled, modifier = modifier) { Text(label) }
+        }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             CompositionLocalProvider(LocalSnglMenuClose provides { open = false }) { entries() }
         }
@@ -259,8 +270,10 @@ fun SnglMenuAction(
 @Composable
 fun SnglMenuEntry(label: String, enabled: Boolean, checked: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val close = LocalSnglMenuClose.current
+    // bodyLarge rather than the item's labelLarge, the size the system's and
+    // Google's apps give a menu's entries.
     DropdownMenuItem(
-        text = { Text(label) },
+        text = { Text(label, style = MaterialTheme.typography.bodyLarge) },
         onClick = { close(); onClick() },
         enabled = enabled,
         modifier = modifier,
@@ -272,4 +285,4 @@ fun SnglMenuEntry(label: String, enabled: Boolean, checked: Boolean, modifier: M
     )
 }
 -- run/kotlin/android --
-pass sha256:46da56a562147dec24bba43faaef66c1
+pass sha256:e1ec10192aea93e8fcb1e8d068f2f959
