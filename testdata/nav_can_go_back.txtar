@@ -1430,7 +1430,9 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
@@ -1512,13 +1514,22 @@ fun SnglAppBar(
 }
 
 // SnglSearchField is an open search field in the app bar: one line, focused
-// as it is composed, whose IME action is Search.
+// as it is composed, whose IME action is Search. It opens with the cursor
+// after the last search's text, where typing goes on; the String TextField
+// would start it before.
 @Composable
 private fun SnglSearchField(query: String, hint: String, tag: String, onQuery: (String) -> Unit, onSearch: (String) -> Unit) {
     val focus = remember { FocusRequester() }
+    var field by remember { mutableStateOf(TextFieldValue(query, TextRange(query.length))) }
+    if (field.text != query) {
+        field = TextFieldValue(query, TextRange(query.length))
+    }
     TextField(
-        value = query,
-        onValueChange = onQuery,
+        value = field,
+        onValueChange = {
+            field = it
+            if (it.text != query) onQuery(it.text)
+        },
         singleLine = true,
         placeholder = if (hint.isEmpty()) null else ({ Text(hint) }),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -1643,4 +1654,4 @@ pass sha256:841fcb8dd5b9127e0c1d0dcb903f6fdd
 -- run/go/gtk4 --
 pass sha256:db0ff3905d2ef41298de82cff85b105f
 -- run/kotlin/android --
-pass sha256:339118464430f497b3dcb1549e20d45e
+pass sha256:b41e9d1916328a21c3deb626c87b223f

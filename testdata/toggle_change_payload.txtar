@@ -1070,9 +1070,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.Alignment
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
+import androidx.compose.ui.unit.Dp
 import androidx.compose.material3.Switch
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.foundation.layout.Arrangement
 
 class Test {
     override fun equals(other: Any?) = other is Test
@@ -1085,6 +1087,18 @@ fun _snglFloatStr(v: Double): String =
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
+
+enum class SnglJustification(private val sngl: String) {
+    UNSET("unset"),
+    START("start"),
+    CENTER("center"),
+    END("end"),
+    SPACEBETWEEN("spaceBetween"),
+    SPACEAROUND("spaceAround"),
+    SPACEEVENLY("spaceEvenly");
+
+    override fun toString(): String = sngl
+}
 
 @Suppress("UNCHECKED_CAST")
 private fun <T> __snglPre(pre: Map<String, Any?>, key: String, init: () -> T): T =
@@ -1110,7 +1124,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
             })
             Text(text = "a", modifier = Modifier)
         }
-        Row(modifier = Modifier.testTag("sw"), verticalAlignment = Alignment.CenterVertically) {
+        Row(modifier = Modifier.testTag("sw"), horizontalArrangement = rowSpacing(SnglJustification.UNSET, Dp(12.0f)), verticalAlignment = Alignment.CenterVertically) {
             Switch(checked = state.checked__inst0, onCheckedChange = { on ->
                 state.checked__inst0 = on
                 state.lit = on
@@ -1121,6 +1135,8 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
         Text(text = state.seen, modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
     }
 }
+
+fun rowSpacing(j: SnglJustification, gap: androidx.compose.ui.unit.Dp): androidx.compose.foundation.layout.Arrangement.Horizontal = (when (j) { SnglJustification.SPACEBETWEEN -> Arrangement.SpaceBetween; SnglJustification.SPACEAROUND -> Arrangement.SpaceAround; SnglJustification.SPACEEVENLY -> Arrangement.SpaceEvenly; SnglJustification.CENTER -> Arrangement.spacedBy(gap, Alignment.CenterHorizontally); SnglJustification.END -> Arrangement.spacedBy(gap, Alignment.End); SnglJustification.UNSET, SnglJustification.START -> Arrangement.spacedBy(gap) })
 -- out/kotlin/android/app/src/main/java/test/sngl/app/SnglFlexShare.kt --
 package test.sngl.app
 
@@ -1416,6 +1432,6 @@ pass sha256:7d3eef7f545e14a84468ca4e797368e4
 -- run/go/html --
 pass sha256:106c1d24cc879a6a15f423068ca44bfa
 -- run/kotlin/android --
-pass sha256:c91d98333ca32b71d587437e054415be
+pass sha256:a3d396369c0e904488fb160dc294d3b1
 -- run/none/html --
 pass sha256:38de028e7836dcd1147ac4647ff7ef24

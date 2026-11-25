@@ -380,10 +380,12 @@ func ui.radio[T].change[platform](value) {
     pickValue(value)
 }
 
+// A Switch, unlike a Checkbox, has no touch padding around it: without a
+// gap of its own its label touches it.
 const component ui.toggle[platform](label, checked, focusable, style, @change) {
     Row(
         modifier = modifierOf(style, flexShare),
-        horizontalArrangement = rowArrangement(style),
+        horizontalArrangement = style.gap == null ? rowSpacing(style.justifyContent, dpOf(12.0)) : rowArrangement(style),
         verticalAlignment = alignCenterVertically,
     ) {
         Switch(checked=checked, modifier=focusOf(modifier, focusable), onCheckedChange=func(on) {
