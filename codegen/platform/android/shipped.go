@@ -32,6 +32,12 @@ var gridKt string
 //go:embed list.kt
 var listKt string
 
+// pagerKt is SnglPager's, a HorizontalPager that composes a page only while
+// it is showing or being swiped to.
+//
+//go:embed pager.kt
+var pagerKt string
+
 //go:embed chooses.kt
 var choosesKt string
 
@@ -114,6 +120,7 @@ var shippedComposables = []struct {
 	{intrinsic: intrinsicNS + "SnglSlider", name: "SnglSlider", src: sliderKt},
 	{intrinsic: intrinsicNS + "SnglIconButton", name: "SnglIconButton", src: iconButtonKt},
 	{intrinsic: intrinsicNS + "SnglChip", name: "SnglChip", src: chipKt},
+	{intrinsic: intrinsicNS + "SnglPager", name: "SnglPager", src: pagerKt},
 }
 
 // windowKeys is what shippedUses reports rendered for a Screen that hears

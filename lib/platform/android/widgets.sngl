@@ -652,6 +652,27 @@ const component ui.tabs[platform](selected, placement, style, @change, items) {
     }
 }
 
+// A page is the column a vbox would be, filling the pager, so a page that
+// scrolls is bounded by it.
+const component ui.pager[platform](selected, style, items, @change, page) {
+    SnglPager(
+        modifier = modifierOf(style, flexShare),
+        selected = selected,
+        count = items.length(),
+        onSelect = func(chosen int) { change(chosen) },
+    ) {
+        component content(p) {
+            Column(modifier=modifier.fillMaxSize()) {
+                for var k, item = items {
+                    if k == p {
+                        page(item, k)
+                    }
+                }
+            }
+        }
+    }
+}
+
 const component ui.modal[platform](open, title, @close, content) {
     if open {
         Dialog(onDismissRequest=func() { close() }) {

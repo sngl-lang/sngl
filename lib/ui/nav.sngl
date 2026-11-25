@@ -86,6 +86,33 @@ component tabs(
     }
 }
 
+// Pages side by side, one shown at a time: a page per item, as a `list` has a
+// row per item. `selected` is the index of the page shown; where the platform
+// swipes between pages (android) a swipe that settles on another fires
+// `@change` with its index, and the pager shows that page only once the
+// program moves `selected` to it. Elsewhere it shows the selected page alone
+// and the program moves it by other means.
+//
+// A page is mounted while it is shown and, on a platform that swipes, while
+// a swipe reveals it, so what a page holds starts again as it comes back. What
+// must outlive a swipe is the program's state, keyed by the item.
+component pager[T any](
+    selected int,
+    style    Style = Style{},
+    items    _list[T], // a page for each
+    @change(index int),
+    // One page: the item, and its index among the items.
+    page     _list[component(item T, index int) node],
+) node {
+    vbox(style=style) {
+        for var i, item = items {
+            if i == selected {
+                page(item, i)
+            }
+        }
+    }
+}
+
 component _example_tabs node {
     var selected = 0
     vbox(style={padding=16px}) {

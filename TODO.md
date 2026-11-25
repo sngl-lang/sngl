@@ -354,6 +354,9 @@ service, showing a native widget, a slider — not media-specific.
   runtime's own (rt's menu.c), so an action there wants a proxy kept in step
   with the `windowAction`'s icon, label and `disabled` as they change, as
   `Back` and `MenuEntry` are.
+- [ ] **Only android swipes a `ui.pager`.** html could hear a swipe as its
+  tabs' `sngl-swipe` does, and the desktop targets could turn a page by the
+  arrow keys; the others show the selected page alone today.
 - [ ] **A test can't fire a chip's events off android.** `c.x.remove()`
   reaches nothing on the interpreter and html (sngl:ui's chip body has no
   node that handles `remove`, only a button whose click emits it), and

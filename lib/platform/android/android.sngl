@@ -965,6 +965,20 @@ component SnglTabs(
     page     component(index int) ui.node,
 ) ui.node
 
+// SnglPager is a pager: a page per index up to `count`, swiped between, a
+// page composed only while it shows or a swipe reveals it. Kotlin the
+// platform ships with the app (codegen/platform/android/pager.kt). `selected`
+// moves it, and `onSelect` is handed the page a swipe settled on.
+#[gen.renders(identity)]
+#[intrinsic("android:SnglPager")]
+component SnglPager(
+    modifier Modifier,
+    selected int,
+    count    int,
+    onSelect func(int),
+    content  component(index int) ui.node,
+) ui.node
+
 // Makes a select's box a dropdown list that setting the text of chooses by:
 // `onText` is handed the text set, by a test or an accessibility service.
 // Kotlin the platform ships (codegen/platform/android/chooses.kt), since
