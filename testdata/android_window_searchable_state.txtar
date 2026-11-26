@@ -95,6 +95,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardActions
@@ -209,7 +210,9 @@ fun SnglAppBar(
             )
         },
     ) { padding ->
-        Box(Modifier.padding(padding).consumeWindowInsets(padding)) { content() }
+        // The Scaffold leaves out the keyboard; without this a list's last
+        // rows sit under it.
+        Box(Modifier.padding(padding).consumeWindowInsets(padding).imePadding()) { content() }
     }
 }
 
@@ -296,4 +299,4 @@ fun SnglMenuEntry(label: String, enabled: Boolean, checked: Boolean, modifier: M
     )
 }
 -- run/kotlin/android --
-pass sha256:03c16bbf7ccf402ef24d96709b6f64de
+pass sha256:09fe0168e3cb0f2988555d3ade819411
