@@ -268,6 +268,11 @@ service, showing a native widget, a slider — not media-specific.
   ref to its own value (`state.k->value = state.k`), which gcc refuses. Go
   builds it. Found writing `gtk4_layout_runs.txt`'s tabs case, which names
   its var `shown` instead.
+- [ ] **Bubbletea emits conditions `go vet` calls redundant.** Cog Feed's
+  TUI model has `m.__focusID == 18 || m.__focusID == 18` and
+  `i == m.reading__inst0.Index && i == m.reading__inst0.Index`: a node
+  reached twice through its slots puts its test in twice. It builds and
+  runs; `go vet` on the package fails.
 
 ### Language
 
