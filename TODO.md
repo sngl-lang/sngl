@@ -237,6 +237,23 @@ service, showing a native widget, a slider — not media-specific.
 - [ ] **`ui.stack` is a GtkStack.** It shows one layer, not one over another
   as android's Box does. A GtkOverlay is the stack's meaning; the mock's
   player draws its controls over the picture only on android.
+- [ ] **libmpv's render API from SNGL alone.** Cog Feed's gtk4 video is a C
+  header beside the program (`app/video.h`) because `#[c.native]` structs
+  refuse a pointer field (`mpv_render_param.data`) and a function-pointer
+  field (`mpv_opengl_init_params.get_proc_address`), and a callback can't
+  take a C string (the name `get_proc_address` is asked for). With
+  `c.pointer` fields, a way to hand C a C function's address, and a
+  callback that takes a `const char *`, the header could go.
+- [ ] **A program's `c.link` reaches every Go target**, not those that call
+  its natives: Cog Feed's bubbletea package compiles the gtk4 video header
+  and links gtk4 and libmpv, and a `.c` source in both packages defines
+  its functions twice in the one binary they share. The header is all
+  `static` to get by.
+- [ ] **A slot re-renders on every write to what its conditions read**, not
+  when a condition's answer changes. Cog Feed's main screen reads the
+  player's state in its conditions, so each poll rebuilds the screen:
+  focus is lost every second, and a widget holding a resource (a video
+  picture) is rebuilt with it.
 
 ### Language
 
