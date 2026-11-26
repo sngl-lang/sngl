@@ -2384,7 +2384,7 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:5ea8832302bcfb93cd56bb6e9022be21
+pass sha256:b9fb699da6c7e067f1c52f96a354574c
 -- run/c/win32 --
 pass sha256:f05356707248ae3669db08b64a7b7612
 -- run/go/fyne --

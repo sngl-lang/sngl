@@ -56,7 +56,7 @@ sha256:5a617de9e34ea9d5ffb08ea524445fb7
   ]
 }
 -- testrun/android/kotlin/app.sngl/Tour/1 --
-sha256:c9cc76438a149d84587610323c361f24
+sha256:f3889a4149fe41cc1b79651958cf8ea3
 {
   "results": [
     {
@@ -164,7 +164,7 @@ sha256:57b6fa8d23520725d2110b57e7b868f8
   ]
 }
 -- testrun/android/kotlin/app.sngl/_/2 --
-sha256:b24978621a48b4c29c41056b92f1e224
+sha256:9b00a47496755839da829bddd87334c7
 {
   "results": [
     {
@@ -440,7 +440,7 @@ sha256:bf09d2d5853db85a715a71a84a55f3c4
   ]
 }
 -- testrun/android/kotlin/app.sngl/shell/1 --
-sha256:566591cc6e76b9d74914db6cd0976a07
+sha256:31243d4ee30353a8f1fa71d2530dd696
 {
   "results": [
     {

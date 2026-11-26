@@ -57,7 +57,7 @@ func testAPickInAMenuShownLaterRuns(t test.Test, c app) {
 
 app()
 -- testrun/android/kotlin/app.sngl/app/1 --
-sha256:cf1e4de0af96a179cf445dfd66df8768
+sha256:cef5b276b0cac259eea329895165b99a
 {
   "results": [
     {
@@ -87,7 +87,7 @@ sha256:c06bc91bab11295ef239d31d720e9a44
   ]
 }
 -- testrun/gtk4/c/app.sngl/app/1 --
-sha256:f6259584ea5b95e099fa207f1aa58f9f
+sha256:d51957bed08592066d6624d10c4a0dd2
 {
   "results": [
     {

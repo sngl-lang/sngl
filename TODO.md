@@ -255,14 +255,19 @@ service, showing a native widget, a slider — not media-specific.
   was lost every second, and a widget holding a resource (a video picture)
   was rebuilt with it. Cog Feed now keeps vars that change only with the
   answer.
-- [ ] **A node whose own handler reads its handle is never lifted out of a
-  slot**, so the slot re-renders on every write to anything its body reads.
-  `liftable` refuses a subtree holding any handle `readNodeHandles` finds
-  read, and gtk4's `ui.slider` reads its own `#s` in `@commit`
-  (`_rtSliderValue(s)`). That is what rebuilt Cog Feed's whole home page on
-  each poll: the player bar's seek slider sat in it. A read inside the
-  subtree's own handlers could keep the handler with the node and relay its
-  writes, as `passHandleBlocks` does for a method called through a handle.
+- [X] **A node whose own handler reads its handle is never lifted out of a
+  slot** (2026-11-26): a handle read only inside the subtree now goes with
+  it, the handlers reading it staying with the node and their writes raised
+  to the site (`handleReaders`, `testdata/gtk4_slot_slider_lifted.txtar`).
+  Cog Feed's seek slider was rebuilt on every player poll. A test's read of
+  the handle still keeps the node in its slot.
+- [ ] **An override's loop variable collides with a var bound to its prop
+  in C.** `var k = 0` handed to gtk4's `ui.tabs` as `:selected=k` meets the
+  override's `for var k, t = items`, whose handler writes `selected = k`:
+  the C target captures both as `k` (`.k = s_k, .k = s_k`) and assigns the
+  ref to its own value (`state.k->value = state.k`), which gcc refuses. Go
+  builds it. Found writing `gtk4_layout_runs.txt`'s tabs case, which names
+  its var `shown` instead.
 
 ### Language
 

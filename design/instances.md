@@ -402,7 +402,14 @@ grid row called its page's `label(entry)` by a name only the page declares
 (`testdata/slot_row_calls_owner_func.sngl`). A node is
 not lifted when its subtree holds
 a slot insertion, a boundary, a canvas or a window, or declares a handle
-something reads. bubbletea and android re-render the view anyway and are
+something outside it reads. A handle read only inside goes with the node, and
+a handler reading it stays with the node too, its writes of the site's state
+raised to the site as passHandleBlocks raises them (`handleReaders`,
+`relayWrites`): gtk4's `ui.slider` reads its own `#s` in its commit, and
+refused, a slider under an `if` rebuilt on every write the slot's body read,
+which dropped Cog Feed's seek drags on each player poll
+(`testdata/gtk4_slot_slider_lifted.txtar`). A test's read of the handle is
+outside, and keeps the node in the slot. bubbletea and android re-render the view anyway and are
 untouched (`testdata/slot_body_updates_in_place.txtar`,
 `cmd/sngl/testdata/slot_body_updates_in_place_runs.txt`).
 

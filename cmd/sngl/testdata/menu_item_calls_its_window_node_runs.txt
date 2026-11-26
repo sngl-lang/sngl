@@ -83,7 +83,7 @@ func testAMenuReachesItsNode(t test.Test, c shell) {
     t.assert(c.app.main.menu[0].children[0].checked)
 }
 -- testrun/android/kotlin/app.sngl/shell/1 --
-sha256:828ae3fd99daeffe0644a43f9365536a
+sha256:5357cda12d93a9ac5069707c2cff89a8
 {
   "results": [
     {
@@ -113,7 +113,7 @@ sha256:da7abdfe45d22ea27aedf843ac6d283b
   ]
 }
 -- testrun/gtk4/c/app.sngl/shell/1 --
-sha256:7167e05ea81e6a438e84b75289acdffd
+sha256:ccee3a41022e2cb38fc1dd7859cf27c3
 {
   "results": [
     {

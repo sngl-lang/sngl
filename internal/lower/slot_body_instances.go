@@ -85,7 +85,10 @@ func (st *slotChildSynth) liftArm(stmts []ir.Stmt) {
 //     which the lifted component does not declare; a canvas's drawing is a
 //     body the lift has no route for. A boundary's handler is lifted as a
 //     node's is (liftHandlers).
-//   - A handle something reads would name a node that lives in the instance.
+//   - A handle something outside the subtree reads would name a node that
+//     lives in the instance. One read only inside it goes with it, the
+//     handlers reading it staying with the node (handleReaders): gtk4's
+//     slider reads its own in its commit.
 func (st *slotChildSynth) liftable(n *ir.NodeInst) bool {
 	if n == nil || isInstanceNode(n) || !st.armReadsCells([]ir.Stmt{n}) || rendersARaise(n) {
 		return false
@@ -97,7 +100,7 @@ func (st *slotChildSynth) liftable(n *ir.NodeInst) bool {
 			ok = false
 		case *ir.NodeInst:
 			if ir.IsShapeContainer(x) || isDrawShape(x) ||
-				(x.Handle != nil && st.readHandles[x.Handle]) {
+				(x.Handle != nil && st.readHandles[x.Handle] && !st.ownsHandle(n, x.Handle)) {
 				ok = false
 			}
 		}
@@ -107,6 +110,53 @@ func (st *slotChildSynth) liftable(n *ir.NodeInst) bool {
 		return nil
 	})
 	return ok
+}
+
+// ownsHandle reports whether every read of h is under n, and each handler
+// under n reading it makes only writes relayWrites can raise to the site and
+// calls no func of the component n is lifted out of: win32's radio button
+// calls its override's `pickValue`, which the lift could only hand over as a
+// value, and the C target builds no component's func as one.
+func (st *slotChildSynth) ownsHandle(n *ir.NodeInst, h *ir.Var) bool {
+	if handleReads(n)[h] != st.handleReads[h] {
+		return false
+	}
+	declared := declaredWithin([]ir.Stmt{n})
+	for fn := range handleReaders(n) {
+		if !relayable(fn, declared) || st.callsOwned(fn) {
+			return false
+		}
+	}
+	return true
+}
+
+// callsOwned reports whether fn's body calls a func a component owns.
+func (st *slotChildSynth) callsOwned(fn *ir.Func) bool {
+	found := false
+	_ = ir.Walk(fn.Block, func(n ir.Node) error {
+		if c, ok := n.(*ir.Call); ok && c.Func != nil && st.owned[c.Func] {
+			found = true
+			return ir.SkipAll
+		}
+		return nil
+	})
+	return found
+}
+
+// handleReaders is the handlers under n whose bodies read a node handle n
+// declares.
+func handleReaders(n *ir.NodeInst) map[*ir.Func]bool {
+	declared := declaredWithin([]ir.Stmt{n})
+	out := map[*ir.Func]bool{}
+	eachHandler(n, func(fn *ir.Func) {
+		for h := range handleReads(fn.Block) {
+			if declared[h] {
+				out[fn] = true
+				return
+			}
+		}
+	})
+	return out
 }
 
 // rendersARaise reports whether n's subtree renders an expression a boundary

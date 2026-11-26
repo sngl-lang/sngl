@@ -473,4 +473,4 @@ func snglGtkCarryFile(name, data string, n int) {
 	C.sngl_gtk_carry_file(cn, cd, C.int(n))
 }
 -- run/go/gtk4 --
-pass sha256:e26f0e8b9f3a125a8149880f7428fcc4
+pass sha256:55ef9807972c1f5ebb197400b2082a93

@@ -1089,7 +1089,7 @@ ui.window {
     time.timer(interval=100ms, @tick { bar.pulse() })
 }
 -- testrun/gtk4/c/level.sngl/meter/1 --
-sha256:7f5376cc450b3c74dcc962c3c7585fbe
+sha256:94dd5e239ed19c0530742df54ab268a9
 {
   "results": [
     {

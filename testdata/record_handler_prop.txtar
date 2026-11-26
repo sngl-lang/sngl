@@ -2309,7 +2309,7 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:a2d7c5b6ead32b692ea7c881b1140ea8
+pass sha256:474af565db9a835f21ce13b874536d19
 -- run/go/bubbletea --
 pass sha256:40a60caf5c50d01da562e8b50d6da549
 -- run/go/fyne --

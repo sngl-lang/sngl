@@ -605,7 +605,7 @@ func testBoard(t test.Test, c board) {
     t.snapshot("painted")
 }
 -- testrun/gtk4/c/app.sngl/main/1 --
-sha256:7c0f4540a86d2fe9fc645c44a437b34c
+sha256:145c52d78dd98e3bb159b3a5b0749bf0
 {
   "results": [
     {
@@ -619,7 +619,7 @@ sha256:7c0f4540a86d2fe9fc645c44a437b34c
   ]
 }
 -- testrun/gtk4/c/canvas.sngl/main/1 --
-sha256:efe04da41bd7b10c73e8b7ddba89f784
+sha256:8ce618c82b0535aa24a84e2f6e4da9ea
 {
   "results": [
     {
@@ -633,7 +633,7 @@ sha256:efe04da41bd7b10c73e8b7ddba89f784
   }
 }
 -- testrun/gtk4/c/hover.sngl/main/1 --
-sha256:91564583c9e980ec804bf4a011e36f9a
+sha256:2e5f8040ad965bc7c8c0a8891a6990d2
 {
   "results": [
     {
@@ -648,7 +648,7 @@ sha256:91564583c9e980ec804bf4a011e36f9a
   }
 }
 -- testrun/gtk4/c/keys.sngl/app/1 --
-sha256:3a52bca7e1c5b463b5406304432fa317
+sha256:3328ec1450c53ac0aba7b4bde481289b
 {
   "results": [
     {
@@ -658,7 +658,7 @@ sha256:3a52bca7e1c5b463b5406304432fa317
   ]
 }
 -- testrun/gtk4/c/menus.sngl/app/1 --
-sha256:62440f05e082ae2e79327f33ec6fc7e5
+sha256:69e4eecb310ce2837957377f80d5e984
 {
   "results": [
     {
@@ -672,7 +672,7 @@ sha256:62440f05e082ae2e79327f33ec6fc7e5
   ]
 }
 -- testrun/gtk4/c/pictures.sngl/board/1 --
-sha256:ebd7682c165089b9b67e9630702b68bc
+sha256:eb184956af30e9b4e2298bf9015016fe
 {
   "results": [
     {
@@ -686,7 +686,7 @@ sha256:ebd7682c165089b9b67e9630702b68bc
   }
 }
 -- testrun/gtk4/c/scroll.sngl/main/1 --
-sha256:58c86179719122b2cbbe2ed405ad9357
+sha256:9c8fd4219bf7505745d3ba27dda21d1b
 {
   "results": [
     {
@@ -703,7 +703,7 @@ sha256:58c86179719122b2cbbe2ed405ad9357
   }
 }
 -- testrun/gtk4/c/snap.sngl/_/1 --
-sha256:056a0e9de1d23606e99f208109d325e8
+sha256:90d12efc2a5e01c124470dbd775348b3
 {
   "results": [
     {
@@ -716,7 +716,7 @@ sha256:056a0e9de1d23606e99f208109d325e8
   }
 }
 -- testrun/gtk4/c/snap.sngl/main/1 --
-sha256:7ae76621441a508f0a115e48f43001c1
+sha256:b536307c1c4fe419b1142bd95ce72e3b
 {
   "results": [
     {
@@ -730,7 +730,7 @@ sha256:7ae76621441a508f0a115e48f43001c1
   }
 }
 -- testrun/gtk4/c/widgets.sngl/calendar/1 --
-sha256:aaf4fd5ca4a48807832343851dffa956
+sha256:d98d56e913a3ae9ef1f3821732bded55
 {
   "results": [
     {
@@ -743,7 +743,7 @@ sha256:aaf4fd5ca4a48807832343851dffa956
   }
 }
 -- testrun/gtk4/c/widgets.sngl/form/1 --
-sha256:51752b8c0764bb035408283efd2aaca4
+sha256:fb35e858066aadf19ce41294a041134f
 {
   "results": [
     {
@@ -784,7 +784,7 @@ sha256:51752b8c0764bb035408283efd2aaca4
   }
 }
 -- testrun/gtk4/c/windows.sngl/app/1 --
-sha256:a2a7dee12b160a325f5bfca524828dc1
+sha256:2c7348cbe465b7e90a691d8dd27a3ac4
 {
   "results": [
     {
@@ -913,7 +913,7 @@ sha256:be3a01c5453da8a564ec569977cc8f94
   ]
 }
 -- testrun/gtk4/go/widgets.sngl/calendar/2 --
-sha256:1af00b998cf7ba2d1a61565ab9e3153a
+sha256:1c8b09e79e33e52604a6c28b4e44baf6
 {
   "results": [
     {
@@ -961,7 +961,7 @@ sha256:8c959b134efb42647166f198e30c3cdd
   ]
 }
 -- testrun/gtk4/go/widgets.sngl/form/2 --
-sha256:0f2f82f11b87c5942aa284c7177d22e7
+sha256:19205f43359504a066951d68688c9a6f
 {
   "results": [
     {

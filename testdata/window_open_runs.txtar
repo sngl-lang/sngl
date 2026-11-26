@@ -650,4 +650,4 @@ func snglPost(fn func())                             { cgo.SnglPost(fn) }
 -- run/go/fyne --
 pass sha256:fe6c9231d74ef762912f2552af6ce78d
 -- run/go/gtk4 --
-pass sha256:c8bb5230aec198a2006af404477bb096
+pass sha256:f576e660d15d2b8050eb8594f8e5bac3

@@ -96,7 +96,7 @@ window {
     form()
 }
 -- testrun/gtk4/c/app.sngl/form/1 --
-sha256:5e7f3136ca8b793eaa8e47d4fbcbe15b
+sha256:e43b9773a8fcd91e2a0bcb013f6c7462
 {
   "results": [
     {

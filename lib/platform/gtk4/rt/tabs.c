@@ -87,13 +87,18 @@ static void sngl_tabs_free(gpointer data) {
 }
 
 /* The notebook reports the page it shows through its `page` property, after
- * the change, where `switch-page` fires before it. */
+ * the change, where `switch-page` fires before it.
+ *
+ * The notebook fills its box, which grows only as its style says: left to
+ * GTK, the notebook's expand would carry up and grow every tabs. */
 GtkWidget *sngl_tabs_new(void) {
     GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
     SnglTabs *t = g_new0(SnglTabs, 1);
     t->notebook = gtk_notebook_new();
     t->pages = g_ptr_array_new();
     gtk_notebook_set_scrollable(GTK_NOTEBOOK(t->notebook), TRUE);
+    gtk_widget_set_vexpand(t->notebook, TRUE);
+    gtk_widget_set_vexpand(box, FALSE);
     gtk_box_append(GTK_BOX(box), t->notebook);
     g_signal_connect(t->notebook, "notify::page", G_CALLBACK(sngl_tabs_shown), t);
     g_object_set_data_full(G_OBJECT(box), "sngl-tabs", t, sngl_tabs_free);

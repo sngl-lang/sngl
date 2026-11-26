@@ -3683,7 +3683,7 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:1eb79852da905c81ef36c59a0f87137b
+pass sha256:70b0c5a4ab6339d68ca2d5ff1f5eaee5
 -- run/c/win32 --
 pass sha256:98b5e2f5b40e5efd4bc1b35e7a756f4f
 -- run/go/bubbletea --

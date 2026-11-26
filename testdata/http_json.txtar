@@ -3076,7 +3076,7 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:c67410aedeccc0f49b7ae938de2c9b7d
+pass sha256:53463ba39f4b3fcaf8e854bed341ac1b
 -- run/go/fyne --
 pass sha256:bbe7ff9e9bc6f2dd5d22c3da5037b211
 -- run/kotlin/android --

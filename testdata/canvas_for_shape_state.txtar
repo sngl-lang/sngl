@@ -5256,7 +5256,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:2ceb0bdf5ac1f9e006438ef5aba1e57f
+pass sha256:de1624f5b4bbd20c1014728c7d1ec0a5
 -- run/c/win32 --
 pass sha256:810a6f253da0fd7c8d7273c48fa08f54
 -- run/go/bubbletea --
