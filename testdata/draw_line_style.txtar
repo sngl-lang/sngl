@@ -883,6 +883,11 @@ object SnglAssets {
         fetched[url]?.let { return Result.success(it) }
         return withContext(Dispatchers.IO) {
             runCatching {
+                if (url.startsWith("file:")) {
+                    val path = java.net.URI(url).path
+                    return@runCatching (BitmapFactory.decodeFile(path)
+                        ?: throw java.io.IOException("cannot read $path as an image")).asImageBitmap()
+                }
                 val conn = URL(url).openConnection() as HttpURLConnection
                 try {
                     conn.connectTimeout = 15_000
@@ -1069,6 +1074,6 @@ pass sha256:b68b6114bf84643957dbfc33b02c6f19
 -- run/go/gtk4 --
 pass sha256:cc7d6fcb304b4ad66d74165cedff7e1c
 -- run/kotlin/android --
-pass sha256:deee9f264a58718dc547d2a9f4bc23be
+pass sha256:c407acf07d22c42cfe424954a1106dec
 -- run/none/html --
 pass sha256:068c95dd5ffaa1069ec004df0dfb27a5

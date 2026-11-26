@@ -21,7 +21,8 @@ component imageSource build.family
 // links it, and a program carries it in its binary or its app's assets.
 component file(path string) imageSource
 
-// An image fetched while the program runs, from a URL.
+// An image fetched while the program runs, from a URL: http or https, or a
+// `file:` URL naming a file on the device, such as one the program saved.
 component remote(url string) imageSource
 
 // Shows the picture its source holds, scaled into its frame by `fit` -- what

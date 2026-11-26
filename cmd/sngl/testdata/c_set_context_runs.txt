@@ -51,7 +51,7 @@ func testTheBuildReadsWhatTheTestSet(t test.Test, c page) {
     t.assert(c.inner.value == "inner")
 }
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:8f274690b2115adf61238a26b2ca9dec
+sha256:43c9705b9e89093e5566e4465b54e54a
 {
   "results": [
     {

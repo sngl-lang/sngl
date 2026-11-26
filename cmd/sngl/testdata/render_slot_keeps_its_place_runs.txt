@@ -56,7 +56,7 @@ ui.window {
     main
 }
 -- testrun/gtk4/c/app.sngl/main/1 --
-sha256:a7593b63fb43b042eaab42e4d4956f83
+sha256:676ce663bfcc6453f1ec2d1acdfc1f9f
 {
   "results": [
     {

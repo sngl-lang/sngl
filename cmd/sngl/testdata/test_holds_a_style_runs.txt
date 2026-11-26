@@ -33,7 +33,7 @@ sha256:46099cb3d331a263f1e90074f423ac43
   ]
 }
 -- testrun/gtk4/c/app.sngl/_/1 --
-sha256:b1635b0d96a5fc802023abc43a60f143
+sha256:4eb7560e1a6866381eb3637aa0c60eac
 {
   "results": [
     {

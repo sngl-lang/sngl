@@ -648,6 +648,6 @@ func snglGtkCaptureFile(path string, w, h int) int   { return cgo.SnglGtkCapture
 func snglGtkCarryFile(name, data string, n int)      { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                             { cgo.SnglPost(fn) }
 -- run/go/fyne --
-pass sha256:fe6c9231d74ef762912f2552af6ce78d
+pass sha256:41cb02412aef722957297f2238882f16
 -- run/go/gtk4 --
-pass sha256:f576e660d15d2b8050eb8594f8e5bac3
+pass sha256:69957e1df39a57bca0c6ec980315a2df

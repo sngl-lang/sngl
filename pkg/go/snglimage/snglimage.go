@@ -15,6 +15,7 @@ import (
 	"io"
 	"io/fs"
 	"net/http"
+	neturl "net/url"
 	"os"
 	"strconv"
 	"strings"
@@ -34,9 +35,10 @@ func OnArrive(fn func()) { arrived = fn }
 // embedded directory over as the program starts.
 func Embed(f fs.FS) { assets = f }
 
-// IsRemote reports whether url names something fetched rather than carried.
+// IsRemote reports whether url names something fetched rather than carried:
+// from the network, or a file: URL's file on the device.
 func IsRemote(url string) bool {
-	return strings.HasPrefix(url, "http://") || strings.HasPrefix(url, "https://")
+	return strings.HasPrefix(url, "http://") || strings.HasPrefix(url, "https://") || strings.HasPrefix(url, "file:")
 }
 
 // ErrPending is what Load answers for a remote image still on its way.
@@ -117,6 +119,13 @@ func Fetch(url string, done func([]byte, error)) {
 }
 
 func get(url string) ([]byte, error) {
+	if strings.HasPrefix(url, "file:") {
+		u, err := neturl.Parse(url)
+		if err != nil {
+			return nil, err
+		}
+		return os.ReadFile(u.Path)
+	}
 	resp, err := http.Get(url)
 	if err != nil {
 		return nil, err

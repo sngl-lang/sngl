@@ -125,12 +125,12 @@ sha256:09d6c58117801c32ebd245d138e6227c
   "stdout": "count 1\n"
 }
 -- testrun/run/gtk4/c/c.sngl/1 --
-sha256:d46516e47e49c501d9f9dea15b080315
+sha256:4fbbb52fe16ebff0f5ac57aa7e3d87f1
 {
   "stdout": "count 0\n"
 }
 -- testrun/run/gtk4/c/c.sngl/2 --
-sha256:d46516e47e49c501d9f9dea15b080315
+sha256:4fbbb52fe16ebff0f5ac57aa7e3d87f1
 {
   "stdout": "count 1\n"
 }

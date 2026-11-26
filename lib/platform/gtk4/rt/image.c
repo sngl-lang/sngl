@@ -415,8 +415,9 @@ void sngl_gtk_carry_file(const char *name, const char *data, int len) {
 }
 
 /* A file the program carries is read at once, from those it was handed
- * (sngl_gtk_carry) or else beside it; one fetched arrives from the main
- * loop, through the runtime's fetch. */
+ * (sngl_gtk_carry) or else beside it, as is a file: URL's file on the
+ * device; one fetched arrives from the main loop, through the runtime's
+ * fetch. */
 SnglPicture *sngl_picture_load(const char *url) {
     SnglPicture *pic = g_new0(SnglPicture, 1);
     pic->url = g_strdup(url);
@@ -429,6 +430,18 @@ SnglPicture *sngl_picture_load(const char *url) {
             pic->pending = false;
             sngl_picture_arrive(pic, NULL, 0, "out of memory");
         }
+        return pic;
+    }
+    if (g_str_has_prefix(url, "file:")) {
+        GError *err = NULL;
+        char *path = g_filename_from_uri(url, NULL, &err);
+        char *bytes = NULL;
+        gsize len = 0;
+        if (path != NULL) g_file_get_contents(path, &bytes, &len, &err);
+        sngl_picture_arrive(pic, (const guchar *)bytes, len, err ? err->message : NULL);
+        g_clear_error(&err);
+        g_free(bytes);
+        g_free(path);
         return pic;
     }
     const char *name = url[0] == '/' ? url + 1 : url;

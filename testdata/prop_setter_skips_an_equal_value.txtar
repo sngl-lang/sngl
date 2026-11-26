@@ -1997,7 +1997,7 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:5dcd8d932fa43d21737a2dff8cb14a2f
+pass sha256:5ee9f25d4a2198f551390f3f580a99f9
 -- run/go/gtk4 --
 pass sha256:e745396a217f2196094a24ee518d9e5a
 -- run/none/html --

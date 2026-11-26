@@ -1,0 +1,102 @@
+# A remote image whose URL is a file: URL reads the device's file: a program
+# that keeps pictures on the device (an app's offline copies) names them as
+# it names any other, and an image shows them without the network. A file
+# that is not there fails as a 404 does. The picture is the test server's
+# dot, written into the work directory, whose path the program is given.
+
+fetch http://127.0.0.1:47819/dot.png
+cp stdout dot.png
+exec sh -c 'sed "s|@WORK@|$WORK|" app.in > app.sngl'
+
+sngl test --platform=android --language=kotlin app.sngl
+stdout '2 tests, 0 failures'
+
+sngl test --platform=fyne --language=go app.sngl
+stdout '2 tests, 0 failures'
+
+sngl test --platform=gtk4 --language=go app.sngl
+stdout '2 tests, 0 failures'
+
+sngl test --platform=gtk4 --language=c app.sngl
+stdout '2 tests, 0 failures'
+
+-- app.in --
+import . "sngl:test"
+import . "sngl:ui"
+
+component pictures node {
+    var loaded = false
+    var failed = ""
+    image(@load { loaded = true }) {
+        remote(url="file://@WORK@/dot.png")
+    }
+    image(@error(e) { failed = e.message }) {
+        remote(url="file://@WORK@/missing.png")
+    }
+}
+
+func testFileURLLoads(t Test, c pictures) {
+    t.wait(func() => c.loaded, 5000)
+    t.assert(c.loaded)
+}
+
+func testMissingFileFails(t Test, c pictures) {
+    t.wait(func() => c.failed != "", 5000)
+    t.assert(c.failed != "")
+}
+-- testrun/android/kotlin/app.sngl/pictures/1 --
+sha256:3ad5bae916de5f5c42345ce966f1295e
+{
+  "results": [
+    {
+      "Desc": "FileURLLoads",
+      "Passed": true
+    },
+    {
+      "Desc": "MissingFileFails",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/pictures/1 --
+sha256:04cd4dd101d059c7bae3b813dc52dc27
+{
+  "results": [
+    {
+      "Desc": "FileURLLoads",
+      "Passed": true
+    },
+    {
+      "Desc": "MissingFileFails",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/pictures/1 --
+sha256:695eb6b775767a7fafec7adbf6bd5f10
+{
+  "results": [
+    {
+      "Desc": "FileURLLoads",
+      "Passed": true
+    },
+    {
+      "Desc": "MissingFileFails",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/pictures/1 --
+sha256:500b3be50ee953eb9866676270cbae9a
+{
+  "results": [
+    {
+      "Desc": "FileURLLoads",
+      "Passed": true
+    },
+    {
+      "Desc": "MissingFileFails",
+      "Passed": true
+    }
+  ]
+}

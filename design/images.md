@@ -6,7 +6,8 @@ reactivity every canvas already has rather than a second one a value type
 would need. Its members are `ui.file(path)` -- a `file:` asset the build
 copies, which a Go target embeds (`golang.EmitAssetEmbed`, `assets.go`) and
 android ships in the app's assets -- `ui.remote(url)`, fetched while the
-program runs, and `draw.image(width, height) { shapes }`. Every container
+program runs (a `file:` URL reads the device's file, for pictures a program
+kept itself: `cmd/sngl/testdata/image_file_url_runs.txt`), and `draw.image(width, height) { shapes }`. Every container
 takes a source through a slot: `ui.image`'s `src` (`option`; an image with
 none shows nothing, as html's `<picture>` does), `avatar`'s, `markup.image`'s,
 `draw.canvasImage`'s, and a window's `favicon`. There is no `src=` string:
