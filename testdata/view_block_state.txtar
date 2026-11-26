@@ -1951,6 +1951,9 @@ import androidx.compose.runtime.key
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.navigation.compose.NavHost
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
 import androidx.compose.ui.platform.testTag
 import androidx.navigation.compose.composable
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -2032,7 +2035,7 @@ fun MainScreen() {
                 }
             }
             Text(text = ("total " + total__inst0.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
-            NavHost(navController = pages__nav, startDestination = _page__valueRoute0(), modifier = Modifier.testTag("pages")) {
+            NavHost(navController = pages__nav, startDestination = _page__valueRoute0(), modifier = Modifier.testTag("pages"), enterTransition = { fadeIn(tween(120)) }, exitTransition = { fadeOut(tween(120)) }) {
                 composable<_page__valueRoute0> {
                     __block_state0(__ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() })
                 }
@@ -2736,6 +2739,6 @@ pass sha256:112d2b51f5a1f1d8b6355f9a3ef6a328
 -- run/go/gtk4 --
 pass sha256:fe9a2153ed2b0297910729b0acf0f733
 -- run/kotlin/android --
-pass sha256:3975b85c4e68cde6b8f575b5370ab046
+pass sha256:9a4e17fd24d7b8881749ad0b8f85f86d
 -- run/none/html --
 pass sha256:0ca0839471e778c0a3b02419f66d683c

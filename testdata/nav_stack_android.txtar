@@ -11,6 +11,9 @@ that runs its `@click` and then navigates. The params a page shows are read
 back from its entry's route, so `back` restores them, and a page not showing
 is not composed, so the counter on the home page starts again.
 
+A page fades in, and the last one out, over 120 ms rather than Navigation's
+default 700, which reads as waiting for the page.
+
 `pages.current` is read off the back stack: the entry showing, mapped to the
 page family's record, which is how the window's title, the meta's label and
 the comparison with `about` read it.
@@ -101,6 +104,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
 import androidx.compose.ui.platform.testTag
 import androidx.navigation.compose.composable
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -182,7 +188,7 @@ fun MainScreen() {
             }
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
-            NavHost(navController = pages__nav, startDestination = _page__valueRoute0(), modifier = Modifier.testTag("pages")) {
+            NavHost(navController = pages__nav, startDestination = _page__valueRoute0(), modifier = Modifier.testTag("pages"), enterTransition = { fadeIn(tween(120)) }, exitTransition = { fadeOut(tween(120)) }) {
                 composable<_page__valueRoute0> {
                     Counter(__ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() })
                 }
@@ -381,4 +387,4 @@ private class FlexedNode : Modifier.Node() {
     }
 }
 -- run/kotlin/android --
-pass sha256:228c9958e3eaa9431e552ee6dc9e6dc6
+pass sha256:214a6937135fcef51b417aa56f2f3f1e

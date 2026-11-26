@@ -1280,6 +1280,9 @@ import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.navigation.compose.NavHost
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.navigation.compose.composable
@@ -1365,7 +1368,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
         }, icon = null, actions = {
         }) {
             Column {
-                NavHost(navController = pages__nav, startDestination = _page__valueRoute0(), modifier = Modifier.testTag("pages")) {
+                NavHost(navController = pages__nav, startDestination = _page__valueRoute0(), modifier = Modifier.testTag("pages"), enterTransition = { fadeIn(tween(120)) }, exitTransition = { fadeOut(tween(120)) }) {
                     composable<_page__valueRoute0> {
                         Text(text = "home", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
                     }
@@ -1657,4 +1660,4 @@ pass sha256:841fcb8dd5b9127e0c1d0dcb903f6fdd
 -- run/go/gtk4 --
 pass sha256:db0ff3905d2ef41298de82cff85b105f
 -- run/kotlin/android --
-pass sha256:48b5690b75acd419af161655e0117106
+pass sha256:f280978b49e1685154b3c700ec8628cf

@@ -92,7 +92,7 @@ ui.window(title="Library") {
     library()
 }
 -- testrun/android/kotlin/app.sngl/library/1 --
-sha256:aa9977a024b21d76caa66b31dcb6cccf
+sha256:511df59714c5df6d03cd7d758b2dd3e3
 {
   "results": [
     {

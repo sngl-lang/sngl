@@ -41,6 +41,9 @@ import (
 // by the stack's and the page's ids, because a `go` names its page by the
 // record alone.
 
+// navFadeMillis is how long a page fades in and the last one out.
+const navFadeMillis = 120
+
 func init() {
 	codegen.RegisterPlatformIntrinsic("android", ir.NavGoID, emitNavGo)
 	codegen.RegisterPlatformIntrinsic("android", ir.NavBackID, emitNavBack)
@@ -563,7 +566,12 @@ func (cc *irComposeContext) renderNavStack(n *ir.NodeInst) {
 	case st.start.looped() && st.startRecord != nil:
 		startRoute = fmt.Sprintf("%s(copy = %q)", st.start.route(), strings.Join(st.startCopy, "."))
 	}
-	cc.line("%s(navController = %s__nav, startDestination = %s, modifier = %s) {", cc.kc.Name(ktNav+"compose.NavHost"), st.name, startRoute, cc.nodeModifier(n, nil, ""))
+	host := cc.kc.Name(ktNav + "compose.NavHost")
+	// Navigation's default is a 700 ms fade, long enough to read as waiting
+	// for the page; a short one still shows that the page changed.
+	fadeIn, tween, fadeOut := cc.kc.Name("androidx.compose.animation.fadeIn"), cc.kc.Name("androidx.compose.animation.core.tween"), cc.kc.Name("androidx.compose.animation.fadeOut")
+	cc.line("%s(navController = %s__nav, startDestination = %s, modifier = %s, enterTransition = { %s(%s(%d)) }, exitTransition = { %s(%s(%d)) }) {",
+		host, st.name, startRoute, cc.nodeModifier(n, nil, ""), fadeIn, tween, navFadeMillis, fadeOut, tween, navFadeMillis)
 	cc.indent++
 	composable := cc.kc.Name(ktNav + "compose.composable")
 	for _, pg := range st.pages {

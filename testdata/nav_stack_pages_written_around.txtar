@@ -1681,6 +1681,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
 import androidx.compose.ui.platform.testTag
 import androidx.navigation.compose.composable
 import androidx.compose.material3.Text
@@ -1773,7 +1776,7 @@ fun MainScreen() {
             }
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
-            NavHost(navController = pages__nav, startDestination = _page__valueRoute0(copy = "1"), modifier = Modifier.testTag("pages")) {
+            NavHost(navController = pages__nav, startDestination = _page__valueRoute0(copy = "1"), modifier = Modifier.testTag("pages"), enterTransition = { fadeIn(tween(120)) }, exitTransition = { fadeOut(tween(120)) }) {
                 composable<_page__valueRoute0> { __entry ->
                     val __r = __entry.toRoute<_page__valueRoute0>()
                     val __c = __r.copy.split(".").map { it.toInt() }
@@ -2207,6 +2210,6 @@ pass sha256:5416e39b29fe1f4b9c3097cc1adaa42c
 -- run/go/gtk4 --
 pass sha256:e63a3773e4f24b3a8b04b207162915d1
 -- run/kotlin/android --
-pass sha256:0baa12e034fc71680e1bcf492945afea
+pass sha256:e2eba7c59fb499d8eb2c273aa75af169
 -- run/none/html --
 pass sha256:4353892526306c85dae4350c227c871a
