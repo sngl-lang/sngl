@@ -251,9 +251,18 @@ service, showing a native widget, a slider — not media-specific.
   `static` to get by.
 - [ ] **A slot re-renders on every write to what its conditions read**, not
   when a condition's answer changes. Cog Feed's main screen reads the
-  player's state in its conditions, so each poll rebuilds the screen:
-  focus is lost every second, and a widget holding a resource (a video
-  picture) is rebuilt with it.
+  player's state in its conditions, so each poll rebuilt the screen: focus
+  was lost every second, and a widget holding a resource (a video picture)
+  was rebuilt with it. Cog Feed now keeps vars that change only with the
+  answer.
+- [ ] **A node whose own handler reads its handle is never lifted out of a
+  slot**, so the slot re-renders on every write to anything its body reads.
+  `liftable` refuses a subtree holding any handle `readNodeHandles` finds
+  read, and gtk4's `ui.slider` reads its own `#s` in `@commit`
+  (`_rtSliderValue(s)`). That is what rebuilt Cog Feed's whole home page on
+  each poll: the player bar's seek slider sat in it. A read inside the
+  subtree's own handlers could keep the handler with the node and relay its
+  writes, as `passHandleBlocks` does for a method called through a handle.
 
 ### Language
 
