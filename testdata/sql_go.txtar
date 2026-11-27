@@ -317,7 +317,6 @@ func AddCall(title string, pages *int64, life Lifetime) Result__int64 {
 		r := __match1.Ok
 		return Result__int64{tag: 0, Ok: r.LastId}
 	}
-	return Result__int64{tag: 0, Ok: 0}
 }
 
 func _exec(s Statement, life Lifetime) Result__Executed {
@@ -356,7 +355,6 @@ func CountCall(life Lifetime) Result__option_int64 {
 		}
 		return Result__option_int64{tag: 0, Ok: snglSome((*(r)).Count)}
 	}
-	return Result__option_int64{tag: 0, Ok: nil}
 }
 
 func _one__CountRow(rows Result__list_CountRow) Result__option_CountRow {
@@ -371,7 +369,6 @@ func _one__CountRow(rows Result__list_CountRow) Result__option_CountRow {
 		}
 		return Result__option_CountRow{tag: 0, Ok: snglSome(got[0])}
 	}
-	return Result__option_CountRow{tag: 0, Ok: nil}
 }
 
 func _rows__CountRow(r Result__string) Result__list_CountRow {
@@ -393,7 +390,6 @@ func _rows__CountRow(r Result__string) Result__list_CountRow {
 			return Result__list_CountRow{tag: 0, Ok: __snglV}
 		}()
 	}
-	return Result__list_CountRow{tag: 0, Ok: []CountRow{}}
 }
 
 func _rows__FindRow(r Result__string) Result__list_FindRow {
@@ -415,7 +411,6 @@ func _rows__FindRow(r Result__string) Result__list_FindRow {
 			return Result__list_FindRow{tag: 0, Ok: __snglV}
 		}()
 	}
-	return Result__list_FindRow{tag: 0, Ok: []FindRow{}}
 }
 
 func _query(s Statement, life Lifetime) Result__string {
@@ -1250,4 +1245,4 @@ func (m Model) snapshotRef() *Model {
 	return &s
 }
 -- run/go/bubbletea --
-pass sha256:6c33a50124f5a59b92f22388b44f4f4c
+pass sha256:ab5116ee1c0aff3a796c5cd36b95d17e

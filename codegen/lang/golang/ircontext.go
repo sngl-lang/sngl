@@ -2893,12 +2893,48 @@ func (gc *GoIRContext) emitFuncBody(lines []string, fn *ir.Func, _ []string) []s
 	for _, name := range codegen.BodyLocals(fn.Block) {
 		bodyGC = bodyGC.WithLocal(name)
 	}
-	for _, stmt := range fn.Block {
+	for _, stmt := range withoutDeadReturn(fn.Block) {
 		for _, line := range bodyGC.EvalStmt(stmt) {
 			lines = append(lines, "\t"+line)
 		}
 	}
 	return append(lines, "}")
+}
+
+// withoutDeadReturn drops the zero return ir.Normalize puts after a body's
+// last statement where Go says that statement already terminates: go vet
+// calls the return unreachable.
+func withoutDeadReturn(block []ir.Stmt) []ir.Stmt {
+	n := len(block)
+	if n < 2 {
+		return block
+	}
+	if _, ok := block[n-1].(*ir.Return); ok && goTerminates(block[n-2]) {
+		return block[:n-1]
+	}
+	return block
+}
+
+// goTerminates is the Go spec's terminating statement, for the statements a
+// match or an if writes as their Go counterparts.
+func goTerminates(s ir.Stmt) bool {
+	last := func(b []ir.Stmt) bool { return len(b) > 0 && goTerminates(b[len(b)-1]) }
+	switch x := s.(type) {
+	case *ir.Return:
+		return true
+	case *ir.If:
+		return len(x.Else) > 0 && last(x.Body) && last(x.Else)
+	case *ir.Match:
+		hasDefault := false
+		for i, arm := range x.Arms {
+			hasDefault = hasDefault || x.Unasked(i)
+			if !last(arm.Body) {
+				return false
+			}
+		}
+		return hasDefault
+	}
+	return false
 }
 
 // hostValueIdent resolves a reference to a const or var that *is* a Go

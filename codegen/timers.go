@@ -227,7 +227,14 @@ func timerOf(n *ir.NodeInst, gates []ir.Expr, computed []ir.Stmt) (ScheduledTime
 			t.Enabled = p.Value
 		}
 	}
+	seen := map[string]bool{}
 	for _, g := range gates {
+		if key, ok := ir.ExprKey(g); ok {
+			if seen[key] {
+				continue
+			}
+			seen[key] = true
+		}
 		t.Enabled = andExpr(t.Enabled, g)
 	}
 	t.Pre = readAhead(computed, t.Interval, t.Enabled)

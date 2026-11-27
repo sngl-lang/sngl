@@ -614,12 +614,12 @@ func (st *releaseTemps) declareAt(e ir.Expr) int {
 func applicationKey(e ir.Expr) (string, bool) {
 	lit, ok := e.(*ir.StructLit)
 	if !ok {
-		return exprKey(e)
+		return ir.ExprKey(e)
 	}
 	var key strings.Builder
 	key.WriteString("struct(" + identityOf(lit.Def))
 	for _, f := range lit.Fields {
-		fk, ok := exprKey(f.Value)
+		fk, ok := ir.ExprKey(f.Value)
 		if !ok {
 			return "", false
 		}

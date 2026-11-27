@@ -270,7 +270,6 @@ func Area(s Shape) float64 {
 		v__r1 := s.Rect
 		return (v__r1.W * v__r1.H)
 	}
-	return 0.0
 }
 
 func OrZero(r Result__int) int {
@@ -776,7 +775,6 @@ func Area(s Shape) float64 {
 		v := s.Rect
 		return (v.W * v.H)
 	}
-	return 0.0
 }
 
 func OrZero(r Result__int) int {
@@ -1299,7 +1297,6 @@ func Area(s Shape) float64 {
 		v := s.Rect
 		return (v.W * v.H)
 	}
-	return 0.0
 }
 
 func OrZero(r Result__int) int {
@@ -4506,11 +4503,11 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:16104e60b32cf3745942e5f9bd7f6030
+pass sha256:1f82f04519d882b7fc52397ae15ad512
 -- run/go/fyne --
-pass sha256:a2aa9e4647134a568fbe61ac8db51221
+pass sha256:2328567f984f551fe93acb64cd5dc855
 -- run/go/gtk4 --
-pass sha256:afc4fb39d240e8a02cf555692159578a
+pass sha256:7361aee3d1178bd6d0c94814ffbf3742
 -- run/kotlin/android --
 pass sha256:6c33733ed748600055753e59cdae4203
 -- run/none/html --

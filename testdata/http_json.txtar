@@ -5322,7 +5322,6 @@ func Lookup(name string, life Lifetime) Result__Echo {
 			}()
 		}
 	}
-	return Result__Echo{tag: 0, Ok: Echo{Kind: "hardcover"}}
 }
 
 func ResponseChecked(r Response) Result__Response {
@@ -6767,7 +6766,7 @@ body { font-family: system-ui, sans-serif; }
 -- run/c/gtk4 --
 pass sha256:29369b3f047112a0e73d596e77321345
 -- run/go/fyne --
-pass sha256:bbe7ff9e9bc6f2dd5d22c3da5037b211
+pass sha256:d4408fa303fcda8d83b509ed36ca524f
 -- run/kotlin/android --
 pass sha256:e133c5d5d7023ca4610800d541938b96
 -- run/none/html --

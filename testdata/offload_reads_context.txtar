@@ -171,7 +171,6 @@ func Lookup(key string, life Lifetime, __ctx_server string) Result__string {
 		r := __match0.Failed
 		return Result__string{tag: 1, Failed: r}
 	}
-	return Result__string{tag: 0, Ok: ""}
 }
 
 func LifetimeEnd(life Lifetime) {
@@ -534,4 +533,4 @@ func main() {
 	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:948c303204a1c498fc6bda280d050402
+pass sha256:0977fb5ffb52b635f0d01db2069cf99e

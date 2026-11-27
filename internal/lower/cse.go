@@ -3,7 +3,6 @@ package lower
 import (
 	"fmt"
 	"strconv"
-	"strings"
 
 	"duckfam.us/sngl/ir"
 )
@@ -115,7 +114,7 @@ func repeatedPureCalls(s ir.Stmt) ([][]*ir.Call, bool) {
 			pure = false
 			return
 		}
-		key, ok := exprKey(c)
+		key, ok := ir.ExprKey(c)
 		if !ok {
 			return
 		}
@@ -150,71 +149,6 @@ func purelyRepeatable(c *ir.Call) bool {
 	}
 	return c.ExprType() != nil && c.ExprType().Kind != ir.TypeVoid
 }
-
-// exprKey is what two expressions computing the same value share. Nil for an
-// expression whose equality this cannot decide, which keeps it out of every
-// group rather than merging it with something else.
-func exprKey(e ir.Expr) (string, bool) {
-	switch x := e.(type) {
-	case *ir.Literal:
-		if x.Type == nil {
-			return "", false
-		}
-		return "lit(" + x.Type.String() + "," + x.Value + x.Suffix + ")", true
-	case *ir.Ident:
-		if x.Sym == nil {
-			return "", false
-		}
-		// The symbol, not the name: two names may be one binding, and one
-		// name in two scopes is two.
-		return "id(" + identityOf(x.Sym) + ")", true
-	case *ir.Select:
-		operand, ok := exprKey(x.Operand)
-		if !ok {
-			return "", false
-		}
-		return "sel(" + operand + "." + x.Field + ")", true
-	case *ir.Binary:
-		lhs, lok := exprKey(x.Left)
-		rhs, rok := exprKey(x.Right)
-		if !lok || !rok {
-			return "", false
-		}
-		return "bin(" + x.Op.String() + "," + lhs + "," + rhs + ")", true
-	case *ir.Call:
-		if x.Func == nil {
-			return "", false
-		}
-		var key strings.Builder
-		key.WriteString("call(" + identityOf(x.Func))
-		if x.Receiver != nil {
-			recv, ok := exprKey(x.Receiver)
-			if !ok {
-				return "", false
-			}
-			key.WriteString(",recv=" + recv)
-		}
-		for _, a := range x.Args {
-			arg, ok := exprKey(a.Value)
-			if !ok {
-				return "", false
-			}
-			key.WriteString("," + a.Name + "=" + arg)
-		}
-		return key.String() + ")", true
-	case *ir.CConvert:
-		operand, ok := exprKey(x.Operand)
-		if !ok {
-			return "", false
-		}
-		return "c(" + x.To.String() + "," + operand + ")", true
-	}
-	return "", false
-}
-
-// identityOf names a declaration by its address, so two references to one
-// declaration key alike and two declarations sharing a name do not.
-func identityOf(sym any) string { return fmt.Sprintf("%p", sym) }
 
 // visitStmtCalls calls fn for every Call in the expressions s owns.
 //
@@ -322,3 +256,7 @@ func replaceExpr(s ir.Stmt, old, new ir.Expr) {
 		return e, nil
 	})
 }
+
+// identityOf names a declaration by its address, so two references to one
+// declaration key alike and two declarations sharing a name do not.
+func identityOf(sym any) string { return fmt.Sprintf("%p", sym) }

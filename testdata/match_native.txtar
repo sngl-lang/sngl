@@ -422,7 +422,6 @@ func Grade(n int) string {
 	default:
 		return "c"
 	}
-	return ""
 }
 
 func FirstDown(ds []string) int {
@@ -449,7 +448,6 @@ func Count(n *int) string {
 			return "some"
 		}
 	}
-	return ""
 }
 
 func __identified0(__xs []string) []__anon_id_elem_9cfdc8 {
@@ -1600,7 +1598,6 @@ func Grade(n int) string {
 	default:
 		return "c"
 	}
-	return ""
 }
 
 func FirstDown(ds []string) int {
@@ -1627,7 +1624,6 @@ func Count(n *int) string {
 			return "some"
 		}
 	}
-	return ""
 }
 
 func __identified0(__xs []string) []__anon_id_elem_9cfdc8 {
@@ -2327,7 +2323,6 @@ func Grade(n int) string {
 	default:
 		return "c"
 	}
-	return ""
 }
 
 func FirstDown(ds []string) int {
@@ -2354,7 +2349,6 @@ func Count(n *int) string {
 			return "some"
 		}
 	}
-	return ""
 }
 
 func __identified0(__xs []string) []__anon_id_elem_9cfdc8 {
@@ -6009,11 +6003,11 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:7092fe36fcf925b840a909ec37955eba
+pass sha256:26941922a77a82671c0e6e679a33709a
 -- run/go/fyne --
-pass sha256:c9778bfe48f6e81bfb823b6c163062e1
+pass sha256:eb3f104c0077abe527b18eaee86efeba
 -- run/go/gtk4 --
-pass sha256:1a764af49764b2a5a15cbac6436e4166
+pass sha256:d16657c036bc3d185ef27e59ebfc7d42
 -- run/kotlin/android --
 pass sha256:a6bbd56b4d5a8d50c377fbb0951a4ac1
 -- run/none/html --

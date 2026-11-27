@@ -470,7 +470,7 @@ func (st *slotChildSynth) liftValues(n any, l *lift, local map[ir.Symbol]bool) {
 				}
 				return node, nil
 			}
-			key, ok := exprKey(x)
+			key, ok := ir.ExprKey(x)
 			if !ok {
 				// Undecidable equality: give it a key of its own rather than
 				// merge it with a call that may compute something else.

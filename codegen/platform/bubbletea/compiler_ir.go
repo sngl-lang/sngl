@@ -2152,7 +2152,8 @@ func screenEditing(info *irAnalysis) string {
 	if len(typing) == 0 {
 		return "false"
 	}
-	return strings.Join(typing, " || ")
+	slices.Sort(typing)
+	return strings.Join(slices.Compact(typing), " || ")
 }
 
 // typingStop says the focus stop n takes what is typed (`Focus.typing`).

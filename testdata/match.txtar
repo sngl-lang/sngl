@@ -251,7 +251,6 @@ func Describe(n int) string {
 	default:
 		return "many"
 	}
-	return ""
 }
 
 func (m *Model) roll__inst0() string {
@@ -742,7 +741,6 @@ func Describe(n int) string {
 	default:
 		return "many"
 	}
-	return ""
 }
 
 func (m *Model) roll__inst0() string {
@@ -1199,7 +1197,6 @@ func Describe(n int) string {
 	default:
 		return "many"
 	}
-	return ""
 }
 
 func Roll__inst0() string {
@@ -4397,11 +4394,11 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:678cbccf30220caacd98fdec36ccde2a
+pass sha256:5e63cc389fd0cbebd4924e4e8b061046
 -- run/go/fyne --
-pass sha256:9dda7cd9183637282c05391e710b8ced
+pass sha256:ef00afc3482ef7f7b7a23e71d850874e
 -- run/go/gtk4 --
-pass sha256:ace72d76658f873fdd477f74d33a68bd
+pass sha256:89e9efa3ea93f1067525a69a57bec91e
 -- run/kotlin/android --
 pass sha256:18b1a3b07a840018615a3760b9ba444b
 -- run/none/html --

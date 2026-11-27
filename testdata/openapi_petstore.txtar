@@ -616,7 +616,6 @@ func PetBreedRetrieveCall(id string, life Lifetime, __ctx_server string) Result_
 			return Result__PetBreedDetail{tag: 0, Ok: __snglV}
 		}()
 	}
-	return Result__PetBreedDetail{tag: 0, Ok: PetBreedDetail{}}
 }
 
 func _answered(r Result__Response) Result__Response {
@@ -628,7 +627,6 @@ func _answered(r Result__Response) Result__Response {
 		got := r.Ok
 		return ResponseChecked(got)
 	}
-	return Result__Response{tag: 0, Ok: Response{Headers: map[string]string{}}}
 }
 
 func PetListCall(limit *int, offset *int, life Lifetime, __ctx_server string) Result__PaginatedPetSummaryList {
@@ -669,7 +667,6 @@ func PetListCall(limit *int, offset *int, life Lifetime, __ctx_server string) Re
 			return Result__PaginatedPetSummaryList{tag: 0, Ok: __snglV}
 		}()
 	}
-	return Result__PaginatedPetSummaryList{tag: 0, Ok: PaginatedPetSummaryList{Results: []PetSummary{}}}
 }
 
 func PetRetrieveCall(id string, life Lifetime, __ctx_server string) Result__PetDetail {
@@ -716,7 +713,6 @@ func PetRetrieveCall(id string, life Lifetime, __ctx_server string) Result__PetD
 			return Result__PetDetail{tag: 0, Ok: __snglV}
 		}()
 	}
-	return Result__PetDetail{tag: 0, Ok: PetDetail{Breed: PetBreedSummary{}, Photos: PetPhotos{}, Measurements: []PetMeasurement{}, Tags: []PetTag{}}}
 }
 
 func ResponseChecked(r Response) Result__Response {
@@ -1867,7 +1863,6 @@ func PetBreedRetrieveCall(id string, life Lifetime, __ctx_server string) Result_
 			return Result__PetBreedDetail{tag: 0, Ok: __snglV}
 		}()
 	}
-	return Result__PetBreedDetail{tag: 0, Ok: PetBreedDetail{}}
 }
 
 func _answered(r Result__Response) Result__Response {
@@ -1879,7 +1874,6 @@ func _answered(r Result__Response) Result__Response {
 		got := r.Ok
 		return ResponseChecked(got)
 	}
-	return Result__Response{tag: 0, Ok: Response{Headers: map[string]string{}}}
 }
 
 func PetListCall(limit *int, offset *int, life Lifetime, __ctx_server string) Result__PaginatedPetSummaryList {
@@ -1920,7 +1914,6 @@ func PetListCall(limit *int, offset *int, life Lifetime, __ctx_server string) Re
 			return Result__PaginatedPetSummaryList{tag: 0, Ok: __snglV}
 		}()
 	}
-	return Result__PaginatedPetSummaryList{tag: 0, Ok: PaginatedPetSummaryList{Results: []PetSummary{}}}
 }
 
 func PetRetrieveCall(id string, life Lifetime, __ctx_server string) Result__PetDetail {
@@ -1967,7 +1960,6 @@ func PetRetrieveCall(id string, life Lifetime, __ctx_server string) Result__PetD
 			return Result__PetDetail{tag: 0, Ok: __snglV}
 		}()
 	}
-	return Result__PetDetail{tag: 0, Ok: PetDetail{Breed: PetBreedSummary{}, Photos: PetPhotos{}, Measurements: []PetMeasurement{}, Tags: []PetTag{}}}
 }
 
 func _main(build func()) int {
@@ -7437,9 +7429,9 @@ component petBreedRetrieve[F any](
     )
 }
 -- run/go/fyne --
-pass sha256:ab9bcea3262e498823657e3aed2406af
+pass sha256:e0ad6eb6173278d12856e659dbe40072
 -- run/go/gtk4 --
-pass sha256:d147eec2703f75be11151f6363a984d6
+pass sha256:19e85dbc417f2e03eed406df0678ef66
 -- run/kotlin/android --
 pass sha256:783dee098ba2986bbd95c69d8c9e3fee
 -- run/none/html --
