@@ -161,7 +161,7 @@ func (t *Translator) CSources(pkg *ir.Package, generated map[string][]byte) (map
 		if out == nil {
 			out = map[string][]byte{}
 		}
-		out[callbacksFile] = CallbacksSource(name, links, sigs, held, pkg.CCalls == ir.CCallsDirect)
+		out[callbacksFile] = CallbacksSource(name, links, sigs, held, pkg.CCalls == ir.CCallsDirect, exportTag(generated))
 	}
 	return out, nil
 }

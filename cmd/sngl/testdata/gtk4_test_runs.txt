@@ -913,7 +913,7 @@ sha256:be3a01c5453da8a564ec569977cc8f94
   ]
 }
 -- testrun/gtk4/go/widgets.sngl/calendar/2 --
-sha256:910d9f10c87f5c0eb6d62518965e8c88
+sha256:1bf171a34ad56c8d3b3e1865356bf07b
 {
   "results": [
     {
@@ -961,7 +961,7 @@ sha256:8c959b134efb42647166f198e30c3cdd
   ]
 }
 -- testrun/gtk4/go/widgets.sngl/form/2 --
-sha256:73e53750a96e50367c25ba5ac8021fe7
+sha256:5b523e312be7f3ccf3cd5b9d45859e3a
 {
   "results": [
     {

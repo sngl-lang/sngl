@@ -370,7 +370,14 @@ declaration itself. Two things about the name that are easy to get wrong:
   a `#[c.release]` parameter until C calls the function the translator
   hands it there (`snglRelease`, GLib's `GClosureNotify`). A dispatcher
   finding its closure released does nothing, since C may still call a
-  callback it has let go, as GLib does after a disconnect.
+  callback it has let go, as GLib does after a disconnect. A program's
+  package exports each dispatcher and its release to C tagged with a digest
+  of the Go its platform generated (`exportTag`), while the Go functions its
+  calls name stay untagged: C's names are one namespace across the binary,
+  and a gtk4 program calling its own C with a callback linked beside the
+  wrapper package's `snglRelease` and `snglCallback_void__void`, which ld
+  refused as defined twice. A wrapper package keeps the bare names
+  (`testdata/gtk4_go_program_callback_runs.txtar`).
   (`testdata/c_callback_argument.txtar`, `error_c_callback.sngl`,
   `error_c_context_mark.sngl`, `error_c_context_argument.sngl`). gtk4
   connects every handler through its runtime's `sngl_signal_connect` this

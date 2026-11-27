@@ -577,7 +577,7 @@ package main
 #include "held.h"
 #include <stdint.h>
 
-extern void snglRelease(void *);
+extern void snglRelease_fb0ce64b0de9(void *);
 
 static void *sngl_context(uintptr_t i) { return (void *)i; }
 */
@@ -609,11 +609,12 @@ func snglClosure(ctx unsafe.Pointer) any {
 // callback, where the function takes a #[c.release]: GLib's
 // GClosureNotify, which hands the GClosure after it, and GDestroyNotify.
 // A value C holds is registered as a closure is, and let go the same way.
-//
-//export snglRelease
 func snglRelease(ctx unsafe.Pointer) { cbind.Release(int(uintptr(ctx)) - snglContextBase) }
 
+//export snglRelease_fb0ce64b0de9
+func snglRelease_fb0ce64b0de9(ctx unsafe.Pointer) { snglRelease(ctx) }
+
 // snglReleasePtr is snglRelease as the function pointer C calls.
-func snglReleasePtr() *[0]byte { return (*[0]byte)(C.snglRelease) }
+func snglReleasePtr() *[0]byte { return (*[0]byte)(C.snglRelease_fb0ce64b0de9) }
 -- run/go/bubbletea --
-pass sha256:8f3828a33fb6b067a894a31bff921d10
+pass sha256:068e775ae6e176ddd54f3711dc2cf346

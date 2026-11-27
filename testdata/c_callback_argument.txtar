@@ -660,9 +660,9 @@ package main
 #include "calls.h"
 #include <stdint.h>
 
-extern int snglCallback_int__int(int, void *);
-extern void snglCallback_void__void(void *);
-extern void snglRelease(void *);
+extern int snglCallback_int__int_f3ca5779e009(int, void *);
+extern void snglCallback_void__void_f3ca5779e009(void *);
+extern void snglRelease_f3ca5779e009(void *);
 
 static void *sngl_context(uintptr_t i) { return (void *)i; }
 */
@@ -694,15 +694,16 @@ func snglClosure(ctx unsafe.Pointer) any {
 // callback, where the function takes a #[c.release]: GLib's
 // GClosureNotify, which hands the GClosure after it, and GDestroyNotify.
 // A value C holds is registered as a closure is, and let go the same way.
-//
-//export snglRelease
 func snglRelease(ctx unsafe.Pointer) { cbind.Release(int(uintptr(ctx)) - snglContextBase) }
 
-// snglReleasePtr is snglRelease as the function pointer C calls.
-func snglReleasePtr() *[0]byte { return (*[0]byte)(C.snglRelease) }
+//export snglRelease_f3ca5779e009
+func snglRelease_f3ca5779e009(ctx unsafe.Pointer) { snglRelease(ctx) }
 
-//export snglCallback_int__int
-func snglCallback_int__int(a0 C.int, ctx unsafe.Pointer) C.int {
+// snglReleasePtr is snglRelease as the function pointer C calls.
+func snglReleasePtr() *[0]byte { return (*[0]byte)(C.snglRelease_f3ca5779e009) }
+
+//export snglCallback_int__int_f3ca5779e009
+func snglCallback_int__int_f3ca5779e009(a0 C.int, ctx unsafe.Pointer) C.int {
 	fn, ok := snglClosure(ctx).(func(int) int)
 	var r C.int
 	if ok {
@@ -711,18 +712,18 @@ func snglCallback_int__int(a0 C.int, ctx unsafe.Pointer) C.int {
 	return r
 }
 
-// snglCallback_int__intPtr is snglCallback_int__int as the function pointer C calls.
-func snglCallback_int__intPtr() *[0]byte { return (*[0]byte)(C.snglCallback_int__int) }
+// snglCallback_int__intPtr is snglCallback_int__int_f3ca5779e009 as the function pointer C calls.
+func snglCallback_int__intPtr() *[0]byte { return (*[0]byte)(C.snglCallback_int__int_f3ca5779e009) }
 
-//export snglCallback_void__void
-func snglCallback_void__void(ctx unsafe.Pointer) {
+//export snglCallback_void__void_f3ca5779e009
+func snglCallback_void__void_f3ca5779e009(ctx unsafe.Pointer) {
 	fn, ok := snglClosure(ctx).(func())
 	if ok {
 		fn()
 	}
 }
 
-// snglCallback_void__voidPtr is snglCallback_void__void as the function pointer C calls.
-func snglCallback_void__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_void__void) }
+// snglCallback_void__voidPtr is snglCallback_void__void_f3ca5779e009 as the function pointer C calls.
+func snglCallback_void__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_void__void_f3ca5779e009) }
 -- run/go/bubbletea --
-pass sha256:0c06e55ef3afe83cadbb9ef948ec2237
+pass sha256:ed5d5d1ed2109048cf817f3040956905
