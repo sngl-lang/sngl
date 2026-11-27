@@ -1,0 +1,12 @@
+import "sngl:ui"
+
+// A node already made is a value of its component's type, not the
+// component's name: a second argument list after it calls nothing.
+func held() {
+    var t = ui.text("a")
+    t("b") // ERROR(check) "a text node is not a function"
+}
+
+ui.window {
+    ui.text("a")("b") // ERROR(check) "a text node is not a function"
+}

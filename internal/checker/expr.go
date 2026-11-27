@@ -1350,6 +1350,13 @@ func (c *checker) inferCall(x *ast.CallExpr) (out ir.Expr) {
 	calleeExpr := c.checkExpr(x.Func)
 	calleeType := exprType(calleeExpr)
 
+	// A node already made -- `text("a")("b")`, a var holding one -- is a value
+	// of its component's type, not the component's name, and calling it would
+	// make another node from the second argument list alone.
+	if calleeType.Kind == ir.TypeComponent && !namesComponent(calleeExpr) {
+		c.error(x.Pos, "a %s node is not a function: only the component's name makes one", calleeType)
+		return &ir.Call{AST: x, Type: TypInvalid, Args: c.checkCallArgs(x.Args, nil)}
+	}
 	// Component instantiation in expression position: text(value="hi")
 	if calleeType.Kind == ir.TypeComponent {
 		if comp, ok := calleeType.Decl.(*ir.Component); ok {
@@ -6955,4 +6962,15 @@ func (c *checker) eventParamsOf(name string) []*ir.Param {
 		}
 	}
 	return nil
+}
+
+// namesComponent reports whether e is a component's own name, bare or
+// qualified, rather than a value of its type.
+func namesComponent(e ir.Expr) bool {
+	id, ok := e.(*ir.Ident)
+	if !ok {
+		return false
+	}
+	_, ok = id.Sym.(*ir.Component)
+	return ok
 }
