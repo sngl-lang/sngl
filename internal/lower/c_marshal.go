@@ -71,8 +71,13 @@ func marshalWith(m *cMarshal, pkg *ir.Package) error {
 		}
 		return nil
 	}
-	if err := visit(pkg); err != nil {
-		return err
+	// A refusal declines what the build reaches, which is what the queue
+	// follows: an imported scheme package (gir:) is never frozen, so
+	// visiting its every body declined C calls the program never makes.
+	if m.refuse == nil {
+		if err := visit(pkg); err != nil {
+			return err
+		}
 	}
 	for len(m.queue) > 0 {
 		fn := m.queue[0]
@@ -532,9 +537,9 @@ func CWrappers(pkg *ir.Package) error {
 }
 
 // refuseCCalls declines a program that calls a C function, for a build whose
-// handlers reach no C (Features.CCalls). It walks what passCMarshal would --
-// the package and every body of the packages it imports -- since a platform
-// package's own override calling C is as unbuildable as the program's call.
+// handlers reach no C (Features.CCalls). It walks the package and what it
+// calls: a library declaration the build reaches is the build's own copy, so
+// a platform override calling C is met as the program's own call is.
 func refuseCCalls(pkg *ir.Package, opts Options) error {
 	m := newCMarshal("")
 	m.refuse = &opts
