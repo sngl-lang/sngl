@@ -709,6 +709,13 @@ func (m *Model) dClick() {
 	}
 }
 
+// dChange invokes the OnTapped callback on the #d widget; for tests.
+func (m *Model) dChange() {
+	if m.d.OnTapped != nil {
+		m.d.OnTapped()
+	}
+}
+
 func (m *Model) N() int {
 	return m.n
 }
@@ -1016,7 +1023,7 @@ window.__sngl_boot = () => {
 -- run/go/bubbletea --
 pass sha256:264c35c198f300f1b4366b790251dbb3
 -- run/go/fyne --
-pass sha256:315b2e35a350eb4c4dc4251f091eeaf9
+pass sha256:708e07f4d7ede0a339b80f298855f148
 -- run/go/gtk4 --
 pass sha256:5b4e20b9537bd442be55d27152ca5a32
 -- run/kotlin/android --

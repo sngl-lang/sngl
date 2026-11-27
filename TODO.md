@@ -344,10 +344,11 @@ service, showing a native widget, a slider — not media-specific.
   so `title=id == 0 ? "New playlist" : "Edit playlist"` is refused; Cog
   Feed's editor is titled "Playlist" for now. The app bar should read the
   current page's title as it is now, as the other targets do.
-- [ ] **`ui.input`'s `@submit` runs only on android.** gtk4, win32, html,
-  fyne and bubbletea report Enter as `@change` alone (gtk4's and win32's
-  activate, fyne's submit) or not at all, so the sign-in screen's
-  `@submit` does nothing there. android also still fires `@change` on each
+- [ ] **`ui.input`'s `@submit` runs only on android, gtk4, bubbletea and
+  the interpreter.** win32, html and fyne report Enter as `@change` alone
+  (win32's activate, fyne's submit) or not at all, so the sign-in screen's
+  `@submit` does nothing there (`cmd/sngl/testdata/input_submit_runs.txt`
+  wants a run for each as it lands). android also still fires `@change` on each
   edit as well as on Enter, which a test's `change` trigger (a SetText)
   relies on; the declaration says commit only. Its `maxLength` counts
   UTF-16 units, and Kotlin's `string.substring` does not clamp as the spec

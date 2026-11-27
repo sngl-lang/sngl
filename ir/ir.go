@@ -1142,14 +1142,16 @@ type FuncLowering struct {
 	// takes a single string param rather than the SNGL InputEvent).
 	Tag   string
 	Event string
-	// ComponentEvent is the event a *program* wrote, when this
-	// handler serves one. A platform override subscribes to its host widget's
+	// ComponentEvents are the events a *program* wrote, when this
+	// handler serves any. A platform override subscribes to its host widget's
 	// event and re-raises the component's -- gtk4's button is
 	// `@clicked { click() }` -- so by the time a handler is promoted its name
 	// is the host's ("clicked") and the name a test can write ("click") is
 	// gone. Recorded where the two are still both visible: the substitution
-	// that replaces the `click()` emit with the program's own block.
-	ComponentEvent string
+	// that replaces the `click()` emit with the program's own block. One host
+	// event may raise several, in order: gtk4's entry's activate is the
+	// field's change and then its submit.
+	ComponentEvents []string
 	// Node is the synthesized node id (`__nN`) the handler was
 	// attached to. A tag identifies the *kind* of node and no more, so a
 	// platform whose components all lower to a handful of primitives has to
@@ -1664,10 +1666,10 @@ type EventHandler struct {
 	AST  *ast.EventHandler
 	Name string
 	Func *Func
-	// ComponentEvent is the event a program wrote that this handler ends up
-	// serving, when it is a platform override's subscription to its host
-	// widget's event. See FuncLowering.ComponentEvent, which it feeds.
-	ComponentEvent string `json:"-"`
+	// ComponentEvents are the events a program wrote that this handler ends
+	// up serving, when it is a platform override's subscription to its host
+	// widget's event. See FuncLowering.ComponentEvents, which it feeds.
+	ComponentEvents []string `json:"-"`
 	// WriteBack says passPropBindings synthesized this handler to write a
 	// two-way prop's report back to the var its `:prop` bound: no event a
 	// program wrote, so not one a test names.

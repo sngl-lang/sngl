@@ -1,0 +1,172 @@
+# A ui.input's @submit is Enter in the field, on every target a test runs
+# on: a sign-in screen's address submitted with Enter logged in on android
+# alone, since gtk4's activate reported @change and nothing more, and
+# bubbletea's field reported neither. A test's trigger reaches each
+# platform's own path -- gtk4 emits activate, bubbletea presses Enter in the
+# field -- so a target that drops @submit fails here.
+
+sngl test --platform=none app.sngl
+stdout 'ok   3 tests, 0 failures'
+
+sngl test --platform=bubbletea --language=go app.sngl
+stdout 'ok   3 tests, 0 failures'
+
+sngl test --platform=gtk4 --language=go app.sngl
+stdout 'ok   3 tests, 0 failures'
+
+sngl test --platform=gtk4 --language=c app.sngl
+stdout 'ok   3 tests, 0 failures'
+
+# Enter itself, pressed into the focused field: the commit, then the submit.
+# bubbletea alone: gtk4's test key reaches the window's @key and no widget
+# (sngl_toplevel_key), and the activate above is what its Enter emits.
+
+sngl test --platform=bubbletea --language=go keys.sngl
+stdout 'ok   2 tests, 0 failures'
+
+-- app.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+component main ui.node {
+    var server = ""
+    var sent = ""
+    var submitted = 0
+
+    ui.vbox {
+        ui.input #address(:value=server, @submit {
+            sent = server
+            submitted += 1
+        })
+        ui.input #other(@submit { submitted += 10 })
+        for var i = [100] {
+            ui.input #looped(@submit { submitted += i })
+        }
+    }
+}
+
+func testSubmitSendsWhatWasTyped(t test.Test, c main) {
+    c.address.input("cog.example.com")
+    c.address.submit()
+    t.assert(c.sent == "cog.example.com")
+    t.assert(c.submitted == 1)
+}
+
+func testSubmitIsTheFieldsOwn(t test.Test, c main) {
+    c.other.submit()
+    t.assert(c.sent == "")
+    t.assert(c.submitted == 10)
+}
+
+func testALoopedFieldSubmits(t test.Test, c main) {
+    c.looped[0].submit()
+    t.assert(c.submitted == 100)
+}
+-- keys.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+component app root {
+    var server = ""
+    var heard = ""
+    var keys = 0
+
+    ui.window #main(title="Sign in", @key(e, stop) { keys += 1 }) {
+        ui.vbox {
+            ui.input #address(
+                :value = server,
+                autofocus = true,
+                @change(v) { heard = heard + "[change " + v + "]" },
+                @submit { heard = heard + "[submit " + server + "]" },
+            )
+            for var name = ["a"] {
+                ui.input(@change(v) { heard = heard + "[" + name + " change " + v + "]" }, @submit { heard = heard + "[" + name + " submit]" })
+            }
+        }
+    }
+}
+
+app()
+
+func testEnterCommitsThenSubmits(t test.Test, c app) {
+    c.main.key(ui.KeyPress{key="h", editing=true}, func() {})
+    c.main.key(ui.KeyPress{key="Enter", editing=true}, func() {})
+    t.assert(c.server == "h")
+    t.assert(c.heard == "[change h][submit h]")
+    t.assert(c.keys == 2)
+}
+
+func testEnterInALoopedFieldSubmitsIt(t test.Test, c app) {
+    c.main.key(ui.KeyPress{key="Tab"}, func() {})
+    c.main.key(ui.KeyPress{key="x", editing=true}, func() {})
+    c.main.key(ui.KeyPress{key="Enter", editing=true}, func() {})
+    t.assert(c.heard == "[a change x][a submit]")
+}
+-- testrun/bubbletea/go/app.sngl/main/1 --
+sha256:04b1f2282439390475a75e7a2cc80ad9
+{
+  "results": [
+    {
+      "Desc": "ALoopedFieldSubmits",
+      "Passed": true
+    },
+    {
+      "Desc": "SubmitIsTheFieldsOwn",
+      "Passed": true
+    },
+    {
+      "Desc": "SubmitSendsWhatWasTyped",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/keys.sngl/app/1 --
+sha256:4887348179a4bd8ab0192f00d36790ff
+{
+  "results": [
+    {
+      "Desc": "EnterCommitsThenSubmits",
+      "Passed": true
+    },
+    {
+      "Desc": "EnterInALoopedFieldSubmitsIt",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/main/1 --
+sha256:24dfb54671138788545b7a01c2ff6023
+{
+  "results": [
+    {
+      "Desc": "SubmitSendsWhatWasTyped",
+      "Passed": true
+    },
+    {
+      "Desc": "SubmitIsTheFieldsOwn",
+      "Passed": true
+    },
+    {
+      "Desc": "ALoopedFieldSubmits",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/main/1 --
+sha256:42f8b3a1bb4bf0f84885e2758d3e6e33
+{
+  "results": [
+    {
+      "Desc": "ALoopedFieldSubmits",
+      "Passed": true
+    },
+    {
+      "Desc": "SubmitIsTheFieldsOwn",
+      "Passed": true
+    },
+    {
+      "Desc": "SubmitSendsWhatWasTyped",
+      "Passed": true
+    }
+  ]
+}

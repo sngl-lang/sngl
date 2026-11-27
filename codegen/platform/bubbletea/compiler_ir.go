@@ -1263,8 +1263,15 @@ func emitIRUpdate(b *strings.Builder, info *irAnalysis, ctx *codegen.CodegenCtx,
 		switch {
 		case hasChange && picks:
 			fmt.Fprintf(b, "%s\tif __v := %s; __v != __prev {\n%s\t\tm.%s(__v)\n%s\t}\n", fwdIndent, bindReadBack(w.fieldName, get), fwdIndent, widgetEventMethod(w, "change"), fwdIndent)
-		case hasChange:
-			fmt.Fprintf(b, "%s\tif __k, ok := msg.(tea.KeyPressMsg); ok && __k.Code == tea.KeyEnter {\n%s\t\tm.%s(%s)\n%s\t}\n", fwdIndent, fwdIndent, widgetEventMethod(w, "change"), bindReadBack(w.fieldName, get), fwdIndent)
+		case hasChange || submits(w):
+			fmt.Fprintf(b, "%s\tif __k, ok := msg.(tea.KeyPressMsg); ok && __k.Code == tea.KeyEnter {\n", fwdIndent)
+			if hasChange {
+				fmt.Fprintf(b, "%s\t\tm.%s(%s)\n", fwdIndent, widgetEventMethod(w, "change"), bindReadBack(w.fieldName, get))
+			}
+			if submits(w) {
+				fmt.Fprintf(b, "%s\t\tm.%s()\n", fwdIndent, widgetEventMethod(w, "submit"))
+			}
+			fmt.Fprintf(b, "%s\t}\n", fwdIndent)
 		}
 		fmt.Fprintf(b, "%s}\n", fwdIndent)
 	}
@@ -1704,6 +1711,16 @@ func commits(w widgetInfo) bool {
 	return w.model.Type == "textinput.Model" || w.model.Type == "tui.DateInput" || choosesOnMove(w)
 }
 
+// submits reports whether Enter in a single-line field runs a @submit the
+// program wrote, after the @change it commits.
+func submits(w widgetInfo) bool {
+	if w.node == nil || w.model.Type != "textinput.Model" {
+		return false
+	}
+	h := codegen.NodeHandler(w.node, "submit")
+	return h != nil && h.Func != nil
+}
+
 // choosesOnMove reports whether a widget's value is the row its cursor is on,
 // so that moving it is the choice and @change fires on it rather than on
 // Enter.
@@ -1817,7 +1834,36 @@ func emitWidgetPayloadHandlers(b *strings.Builder, info *irAnalysis, gc *golang.
 			}
 			fmt.Fprintf(b, "\tm.%s(v)\n}\n\n", widgetEventMethod(w, ev.name))
 		}
+		if submits(w) {
+			emitWidgetSubmit(b, w, hasChange, info, gc)
+		}
 	}
+}
+
+// emitWidgetSubmit writes a field's @submit as a Model method, and for a
+// field a test can name an invoker pressing Enter in it: the commit, then
+// the submit.
+func emitWidgetSubmit(b *strings.Builder, w widgetInfo, hasChange bool, info *irAnalysis, gc *golang.GoIRContext) {
+	h := codegen.NodeHandler(w.node, "submit")
+	fmt.Fprintf(b, "func (m *Model) %s() {\n", widgetEventMethod(w, "submit"))
+	for _, stmt := range h.Func.Block {
+		for _, line := range gc.EvalStmt(stmt) {
+			fmt.Fprintf(b, "\t%s\n", line)
+		}
+	}
+	syncMutatedInputs(b, h.Func.Block, info.widgets, info.binds, gc)
+	drawAfterUpdate(b)
+	b.WriteString("}\n\n")
+	if w.node.ID == "" || strings.HasPrefix(w.node.ID, "__n") || !info.tests {
+		return
+	}
+	fmt.Fprintf(b, "// %sSubmit presses Enter in the #%s widget; for tests.\n", w.node.ID, w.node.ID)
+	fmt.Fprintf(b, "func (m *Model) %sSubmit() {\n", w.node.ID)
+	if hasChange {
+		val, _, _ := widgetPayloadEvents(w)
+		fmt.Fprintf(b, "\tm.%s(%s)\n", widgetEventMethod(w, "change"), bindReadBack(w.fieldName, val.get))
+	}
+	fmt.Fprintf(b, "\tm.%s()\n}\n\n", widgetEventMethod(w, "submit"))
 }
 
 func teaKeyGuard(key string) string {

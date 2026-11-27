@@ -1135,8 +1135,8 @@ func substituteEventsUnder(stmts []ir.Stmt, handlers []ir.EventHandler, enclosin
 			// and is not an event a test can name. Asked of the handler's own
 			// mark rather than of Synthesized: the implicit-state wrapper's
 			// forwarding @change is synthesized too, and is the event.
-			if under != nil && under.ComponentEvent == "" && !(ok && h != nil && h.WriteBack) {
-				under.ComponentEvent = emit.Name
+			if under != nil && !slices.Contains(under.ComponentEvents, emit.Name) && !(ok && h != nil && h.WriteBack) {
+				under.ComponentEvents = append(under.ComponentEvents, emit.Name)
 			}
 			if ok && h != nil && h.Func != nil {
 				block := deepCloneStmts(h.Func.Block)

@@ -845,9 +845,10 @@ func _fire_GtkEntry_changed(e GtkEntry, text string) {
     _rtFireText(e, text, "changed")
 }
 
+// A test's submit hands no text, and Enter commits what the entry holds.
 #[gen.fires("activate")]
-func _fire_GtkEntry_activate(e GtkEntry, text string) {
-    _rtFireText(e, text, "activate")
+func _fire_GtkEntry_activate(e GtkEntry, text option[string] = null) {
+    _rtFireText(e, text == null ? entryText(e) : text, "activate")
 }
 
 #[gen.fires("daySelected")]
@@ -977,7 +978,7 @@ const component ui.checkbox[platform](label, checked, focusable, style, @change)
 // deletes and reinserts it, firing "changed" for each, so writing back the
 // text "changed" just reported re-entered the handler until the stack
 // overflowed. Only a value the entry does not already show is written.
-const component ui.input[platform](value, focusable, style, @input, @change) {
+const component ui.input[platform](value, focusable, style, @input, @change, @submit) {
     GtkEntry #entry(
         canFocus = focusable,
         look = lookOf(style),
@@ -990,6 +991,7 @@ const component ui.input[platform](value, focusable, style, @input, @change) {
         @activate(e) {
             value = entryText(e)
             change(value)
+            submit()
         },
     ) {}
     effect(on=value, @mount(v) {

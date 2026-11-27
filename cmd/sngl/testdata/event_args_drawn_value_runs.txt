@@ -827,7 +827,7 @@ sha256:ad4a89ebdea9c555507530e371498220
   ]
 }
 -- testrun/fyne/go/rows.sngl/page/1 --
-sha256:588fc356dbe76e0c67561543e404e749
+sha256:e313237debf923811a7a8a784082eafa
 {
   "results": [
     {

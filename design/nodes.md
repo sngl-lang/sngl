@@ -744,6 +744,16 @@ bound (`Env.writeBound`). `testdata/toggle_change_payload.txtar`,
 `cmd/sngl/testdata/toggle_change_payload_runs.txt` and
 `ui_event_params_runs.txt` the answer.
 
+**One host event may serve several of the program's.** gtk4's entry's
+`activate` is the field's `@change` and then its `@submit`, so the inliner
+records every event an override's handler re-raises
+(`FuncLowering.ComponentEvents`, `codegen.TriggerEventNames`), and a test's
+`submit()` fires the same `activate` its `change(v)` does. A `#[gen.fires]`
+whose trailing parameters have defaults takes a trigger that leaves them
+out: `_fire_GtkEntry_activate`'s text is `option[string] = null`, the
+entry's own text, which a submit hands none of
+(`cmd/sngl/testdata/input_submit_runs.txt`).
+
 **An event no host widget reports is a primitive of the platform's own.**
 `ui.scroll`'s `@reachEnd` has no signal on any target, so each answers it with
 something it ships: android's `SnglScroll` (`scroll.kt`), html's

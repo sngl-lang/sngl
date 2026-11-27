@@ -90,6 +90,7 @@ component Control[T any](
     value T,
     @input(value T),
     @change(value T),
+    @submit(),
 ) ui.node
 
 // The interpreter draws no widget, so each sngl:ui widget is answered the way a
@@ -146,7 +147,7 @@ const component ui.button[platform] {}
 
 const component ui.iconButton[platform] {}
 
-const component ui.input[platform](value, @input, @change) {
+const component ui.input[platform](value, @input, @change, @submit) {
     Control(
         value = value,
         @input(v) {
@@ -157,6 +158,7 @@ const component ui.input[platform](value, @input, @change) {
             value = v
             change(v)
         },
+        @submit { submit() },
     )
 }
 

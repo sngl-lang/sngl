@@ -784,7 +784,9 @@ func (t *fyneTranslator) OnAttachHandler(ctx context.Context, node ir.Expr, even
 	// nothing, naming a KeyPress the program declares only where a test
 	// presses one.
 	unheard := h.Set.Name != "" && emptyHandler(handler)
-	t.recordInvoker(bareID, codegen.TriggerEventName(handler, event), h, unheard)
+	for _, e := range codegen.TriggerEventNames(handler, event) {
+		t.recordInvoker(bareID, e, h, unheard)
+	}
 	if unheard {
 		return nil
 	}

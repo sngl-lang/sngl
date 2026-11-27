@@ -1722,7 +1722,7 @@ sha256:c1b7d020fee70d4fc449e180e0434475
   ]
 }
 -- testrun/fyne/go/lat.sngl/main/1 --
-sha256:a2d0a29e919dada3924f632a6f26f9f1
+sha256:255e830eabf5cab09219d923e37031e9
 {
   "results": [
     {

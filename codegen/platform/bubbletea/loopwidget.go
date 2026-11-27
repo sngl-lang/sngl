@@ -284,10 +284,13 @@ func emitLoopWidgetForward(b *strings.Builder, w widgetInfo, info *irAnalysis, g
 				emitCopyHandler(vw, codegen.NodeHandler(w.node, "change"), "__v", info, gc)
 				vw.indent--
 				vw.line("}")
-			case hasChange:
+			case hasChange || submits(w):
 				vw.line("if __k, ok := msg.(tea.KeyPressMsg); ok && __k.Code == tea.KeyEnter {")
 				vw.indent++
-				emitCopyHandler(vw, codegen.NodeHandler(w.node, "change"), readOf("w", val.get), info, gc)
+				if hasChange {
+					emitCopyHandler(vw, codegen.NodeHandler(w.node, "change"), readOf("w", val.get), info, gc)
+				}
+				emitCopyHandler(vw, codegen.NodeHandler(w.node, "submit"), "", info, gc)
 				vw.indent--
 				vw.line("}")
 			}
@@ -353,4 +356,47 @@ func emitLoopWidgetInvokers(b *strings.Builder, w widgetInfo, info *irAnalysis, 
 		fmt.Fprintf(b, "// %s types v into the copy of #%s with the key and runs its @%s; for\n// tests.\n", at, w.node.ID, ev.name)
 		drive(at, "key string, ", "", "", false)
 	}
+	if submits(w) {
+		emitLoopSubmitInvokers(b, w, info, gc)
+	}
+}
+
+// emitLoopSubmitInvokers writes a test's Enter in a copy of a looped field:
+// its commit, then its submit, in the last copy and, for an id a test
+// indexes, the copy with a key.
+func emitLoopSubmitInvokers(b *strings.Builder, w widgetInfo, info *irAnalysis, gc *golang.GoIRContext) {
+	val, _, hasChange := widgetPayloadEvents(w)
+	copyKey := w.node.Prop(ir.CopyProp)
+	drive := func(method, params, pre, match string, counted bool) {
+		fmt.Fprintf(b, "func (m *Model) %s(%s) {\n%s\tfunc() {\n", method, params, pre)
+		walkCopies(b, w, gc, 2, func(vw *viewWalk, gc *golang.GoIRContext) {
+			cond := match
+			if !counted {
+				cond = gc.EvalExpr(copyKey) + " == key"
+			}
+			vw.line("if %s {", cond)
+			vw.indent++
+			if hasChange {
+				vw.line("w := %s", copyCall(w, gc))
+				emitCopyHandler(vw, codegen.NodeHandler(w.node, "change"), readOf("w", val.get), info, gc)
+			}
+			emitCopyHandler(vw, codegen.NodeHandler(w.node, "submit"), "", info, gc)
+			vw.line("return")
+			vw.indent--
+			vw.line("}")
+			if counted {
+				vw.line("__n++")
+			}
+		})
+		b.WriteString("\t}()\n}\n\n")
+	}
+	name := w.node.ID + "Submit"
+	fmt.Fprintf(b, "// %s presses Enter in the last copy of #%s; for tests.\n", name, w.node.ID)
+	drive(name, "", fmt.Sprintf("\tlast, __n := m.%s()-1, 0\n", loopCountMethod(w)), "__n == last", true)
+	if copyKey == nil {
+		return
+	}
+	at := codegen.InvokerAt(name)
+	fmt.Fprintf(b, "// %s presses Enter in the copy of #%s with the key; for tests.\n", at, w.node.ID)
+	drive(at, "key string", "", "", false)
 }

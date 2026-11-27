@@ -89,18 +89,18 @@ func IdentBareName(e ir.Expr) string {
 	return ""
 }
 
-// TriggerEventName is the event a test can write for a handler: the one the
-// program wrote, when a platform override re-raised it, and otherwise the name
-// the handler already carries.
+// TriggerEventNames are the events a test can write for a handler: the ones
+// the program wrote, when a platform override re-raised them, and otherwise
+// the name the handler already carries.
 //
 // A platform override subscribes to its host widget's event and re-raises the
 // component's — gtk4's button is `@clicked { click() }` — so a promoted handler
 // is named for the host while a test writes `c.inc.click()`. The program's name
 // is recorded during the substitution that inlined its block
-// (ir.FuncLowering.ComponentEvent), because that is the last point both are
+// (ir.FuncLowering.ComponentEvents), because that is the last point both are
 // visible. A platform whose primitive declares the component's own event name
 // gets the same answer from the fallback.
-func TriggerEventName(handler ir.Expr, fallback string) string {
+func TriggerEventNames(handler ir.Expr, fallback string) []string {
 	var fn *ir.Func
 	switch h := handler.(type) {
 	case *ir.Ident:
@@ -110,8 +110,8 @@ func TriggerEventName(handler ir.Expr, fallback string) string {
 	case *ir.Closure:
 		fn = h.Func
 	}
-	if fn == nil || fn.Lowered.ComponentEvent == "" {
-		return fallback
+	if fn == nil || len(fn.Lowered.ComponentEvents) == 0 {
+		return []string{fallback}
 	}
-	return fn.Lowered.ComponentEvent
+	return fn.Lowered.ComponentEvents
 }

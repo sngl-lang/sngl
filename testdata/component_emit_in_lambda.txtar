@@ -549,6 +549,13 @@ func (m *Model) chClick() {
 	}
 }
 
+// chPicked invokes the OnTapped callback on the #ch widget; for tests.
+func (m *Model) chPicked() {
+	if m.ch.OnTapped != nil {
+		m.ch.OnTapped()
+	}
+}
+
 func (m *Model) Picks() int {
 	return m.picks
 }
@@ -897,7 +904,7 @@ window.__sngl_boot = () => {
 -- run/go/bubbletea --
 pass sha256:7e3fdfcff7e6509ea533ef037f08996c
 -- run/go/fyne --
-pass sha256:7a250f1ce910bb3931e554ad049688a6
+pass sha256:2d6755afd086b4d151b5597ef740d682
 -- run/go/gtk4 --
 pass sha256:723d7c718d5eb33b384d3df669e72eb8
 -- run/kotlin/android --

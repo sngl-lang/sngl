@@ -389,7 +389,7 @@ func (st *declarativeState) lowerNodeIntoStmts(n *ir.NodeInst, funcs *[]*ir.Func
 		var handlerArg ir.Expr
 		// Whichever form it takes: a closure is what a handler inside a
 		// component instance becomes, and a test names it by this too.
-		h.Func.Lowered.ComponentEvent = h.ComponentEvent
+		h.Func.Lowered.ComponentEvents = h.ComponentEvents
 		captures := analyzeCaptures(h.Func.Block, h.Func.Params)
 		switch {
 		case st.liftHandlers && len(captures) > 0:
@@ -398,7 +398,7 @@ func (st *declarativeState) lowerNodeIntoStmts(n *ir.NodeInst, funcs *[]*ir.Func
 			// synthesized struct + Func to pkg, so we don't push h.Func into
 			// *funcs ourselves.
 			cl := st.lifter.Lift(h.Func.Block, h.Func.Params, h.Func.Return, nil)
-			cl.Func.Lowered.ComponentEvent = h.ComponentEvent
+			cl.Func.Lowered.ComponentEvents = h.ComponentEvents
 			handlerArg = cl
 		case st.inlineHandlers || capturesPerIteration(captures):
 			// Closure-supporting target whose handler body reads a
