@@ -1,0 +1,65 @@
+# A timer under an `if` stops when a tick closes the branch, on every target:
+# the handler that takes `n` to 5 is the last.
+#
+# android ran the timer as a LaunchedEffect looping while its own gate held,
+# and the branch around it left the composition only at the next
+# recomposition, so a tick could come first; a test's clock, moved in large
+# steps, took `n` well past 5. The loop asks the branches around it again
+# before each tick now.
+#
+# The other timer only lets time pass after the gate closes. Beside it the
+# interpreter's gated timer fires on schedule but each tick writes `n` into a
+# scope the next mount throws away, so `n` stays 1 (TODO.md, "interpreter: a
+# timer gated by what it writes").
+
+! sngl test --platform=none app.sngl
+stdout 'wanted 5, got 1'
+sngl test --platform=android --language=kotlin app.sngl
+stdout '^ok +1 tests, 0 failures$'
+sngl test --platform=bubbletea --language=go app.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+-- app.sngl --
+import test "sngl:test"
+import time "sngl:time"
+import ui "sngl:ui"
+
+component main ui.node {
+    var n = 0
+    var m = 0
+
+    if n < 5 {
+        time.timer(interval=10ms, @tick { n += 1 })
+    }
+    time.timer(interval=25ms, @tick { m += 1 })
+    ui.text(value="{n} {m}")
+}
+
+func testTheBranchStopsTheTimer(t test.Test, c main) {
+    t.wait(func() => c.m > 20, 5000)
+    t.assert(c.n == 5)
+}
+
+ui.window {
+    main
+}
+-- testrun/android/kotlin/app.sngl/main/1 --
+sha256:d3d585a3c8b9711ac07ccf32f454a513
+{
+  "results": [
+    {
+      "Desc": "TheBranchStopsTheTimer",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/main/1 --
+sha256:27dd25d1aa7b492268b41ed6e9166296
+{
+  "results": [
+    {
+      "Desc": "TheBranchStopsTheTimer",
+      "Passed": true
+    }
+  ]
+}

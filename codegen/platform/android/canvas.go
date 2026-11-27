@@ -121,12 +121,11 @@ func (cc *irComposeContext) renderCanvas(n *ir.NodeInst) {
 		cc.indent++
 		cc.emitCanvasScale(mode, w, h)
 	default:
+		// Sized in dp, so a unit of the drawing is a dp: the shapes are in
+		// pixels, and unscaled they filled 1/density of the box.
 		cc.line("%s(modifier = %s.%s(%s, %s)%s) {", cc.kc.Name(ktCanvas), cc.kc.Name(ktModifier), cc.kc.Name(ktSize), dp(cc.kc, strconv.Itoa(w)), dp(cc.kc, strconv.Itoa(h)), tag)
 		cc.indent++
-		cc.emitDrawBody(drawing.Draw)
-		cc.indent--
-		cc.line("}")
-		return
+		cc.emitCanvasScale(canvasutil.ScaleFit, w, h)
 	}
 	cc.emitDrawBody(drawing.Draw)
 	cc.indent--

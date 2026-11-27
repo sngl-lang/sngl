@@ -171,7 +171,7 @@ service, showing a native widget, a slider — not media-specific.
 - [ ] Assigning `""` to a `:value`-bound var does not clear the input: the
   handler writes only the var, never `SetValue`, and `Update` copies the
   focused input's stale text back.
-- [ ] `ui.checkbox` draws no checked/unchecked glyph
+- [X] `ui.checkbox` draws no checked/unchecked glyph (`cmd/sngl/testdata/checkbox_bubbletea_glyph_runs.txt`)
   (`lib/platform/bubbletea/bubbletea.sngl` ignores `checked`).
 - [ ] A focused row in a list as the selection, moved with `j`/`k`, without
   a `ui.button` per row.
@@ -345,12 +345,15 @@ service, showing a native widget, a slider — not media-specific.
   library's loop variable in its error** ("reads the loop variable
   \"item\""): the population is spliced under `ui.list`'s `for`, and the
   rule is the loop's. `effect(on=item.id, @mount(id) { … })` is the form.
-- [ ] **android: a timer under an `if` ticks past its gate.** Its
+- [X] **android: a timer under an `if` ticks past its gate**
+  (`cmd/sngl/testdata/timer_gated_by_if_runs.txt`: the loop asks the branches
+  around it again before each tick). Its
   LaunchedEffect loops until a recomposition drops it, so a handler that
   closes the gate (`if n < 5 { timer { n += 1 } }`) can run again first; a
   test's clock, moved in large steps, takes `n` well past 5. bubbletea asks
   the gate again on each tick; android's loop should too.
-- [ ] **android: an unselected tab's label is the selected color.** The
+- [X] **android: an unselected tab's label is the selected color**
+  (`onSurfaceVariant` now). The
   `TabRow` in `SnglTabs.kt` leaves `Tab`'s `unselectedContentColor` at its
   default, the selected one, so every bottom tab reads orange; it should be
   `onSurfaceVariant`.
@@ -366,11 +369,13 @@ service, showing a native widget, a slider — not media-specific.
   wants a run for each as it lands). android's `maxLength` counts
   UTF-16 units, and Kotlin's `string.substring` does not clamp as the spec
   says.
-- [ ] **android: a `center` canvas draws in pixels in a box sized in dp**:
+- [X] **android: a `center` canvas draws in pixels in a box sized in dp**
+  (scaled to the box now, `testdata/android_canvas_dp.txtar`):
   `draw.canvas` without a `scalingMode` is `Modifier.size(w.dp, h.dp)`, but
   its shapes are not scaled by the density, so on a phone the drawing fills
   only `1/density` of it. Robolectric's mdpi hides it.
-- [ ] **android: `ui.image`'s `fit` is not read**: every source is
+- [X] **android: `ui.image`'s `fit` is not read** (a ContentScale now,
+  `testdata/android_image_fit.txtar`): every source is
   contained, whatever `fit` says.
 - [ ] **android: uint8 arithmetic doesn't reach Kotlin**: `uint8(n * 85)`
   emits an `Int` where a `UByte` is wanted, and the checker types a literal
@@ -379,6 +384,13 @@ service, showing a native widget, a slider — not media-specific.
   stretch.
 
 ## Compiler and runtime bugs
+
+- [ ] **interpreter: a timer gated by what it writes loses its writes beside
+  another timer.** `if n < 5 { time.timer(@tick { n += 1 }) }` with a second
+  timer mounted fires on schedule, but `n` stays 1: each tick writes into the
+  scope of a mount the next `sched` replaces. Alone, or with an `if true`,
+  it counts. `cmd/sngl/testdata/timer_gated_by_if_runs.txt` expects the
+  interpreter to fail.
 
 - [ ] **The getting-started persistence program won't build for
   `--language go --platform html`**: a window with a server-side action is

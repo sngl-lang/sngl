@@ -14,6 +14,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.ConcurrentHashMap
@@ -92,6 +93,18 @@ class SnglImageEvents(val load: () -> Unit, val error: (String) -> Unit)
 
 val LocalSnglImageEvents = staticCompositionLocalOf<SnglImageEvents?> { null }
 
+// How a picture is scaled into its frame: ui.image's `fit`, by its member's
+// name, as the CSS object-fit it is named after scales it.
+val LocalSnglImageFit = staticCompositionLocalOf { ContentScale.Fit }
+
+fun snglContentScale(fit: String): ContentScale = when (fit) {
+    "cover" -> ContentScale.Crop
+    "fill" -> ContentScale.FillBounds
+    "none" -> ContentScale.None
+    "scaleDown" -> ContentScale.Inside
+    else -> ContentScale.Fit
+}
+
 // SnglImage is an image on this platform: a box holding its source, which
 // reports to it. The box hands its own size down as the source's least, so a
 // source fills a box the image's style sizes, as html's `<img>` fills its
@@ -99,11 +112,15 @@ val LocalSnglImageEvents = staticCompositionLocalOf<SnglImageEvents?> { null }
 @Composable
 fun SnglImage(
     modifier: Modifier = Modifier,
+    fit: String = "contain",
     onLoad: () -> Unit = {},
     onError: (String) -> Unit = {},
     src: @Composable () -> Unit,
 ) {
-    CompositionLocalProvider(LocalSnglImageEvents provides SnglImageEvents(onLoad, onError)) {
+    CompositionLocalProvider(
+        LocalSnglImageEvents provides SnglImageEvents(onLoad, onError),
+        LocalSnglImageFit provides snglContentScale(fit),
+    ) {
         Box(modifier = modifier, propagateMinConstraints = true) { src() }
     }
 }
@@ -121,7 +138,7 @@ fun SnglAssetImage(url: String) {
         }
     }
     bmp ?: return
-    Image(bitmap = bmp, contentDescription = null, modifier = Modifier)
+    Image(bitmap = bmp, contentDescription = null, contentScale = LocalSnglImageFit.current, modifier = Modifier)
 }
 
 // SnglRemoteImage is the picture a URL names, fetched while the program runs:
@@ -151,5 +168,5 @@ fun SnglRemoteImage(url: String) {
         }
     }
     val shown = bmp ?: return
-    Image(bitmap = shown, contentDescription = null, modifier = Modifier)
+    Image(bitmap = shown, contentDescription = null, contentScale = LocalSnglImageFit.current, modifier = Modifier)
 }

@@ -56,6 +56,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.key
 import androidx.compose.material3.Tab
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -110,7 +111,7 @@ fun MainScreen() {
                     if ((i == k)) {
                         Tab(modifier = Modifier, selected = showing, enabled = !t.elem.disabled, onClick = {
                             idx__inst0 = k
-                        }, text = {
+                        }, unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant, text = {
                             Text(text = t.elem.label, modifier = Modifier)
                         })
                     }
@@ -490,4 +491,4 @@ fun SnglTabs(
     }
 }
 -- run/kotlin/android --
-pass sha256:be19807da06f4d2ae724c3d806e87336
+pass sha256:cd6eb05dcab700303f1fa54d44a5a45a

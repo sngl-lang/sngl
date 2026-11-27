@@ -211,8 +211,8 @@ const component ui.iconButton[platform](icon, label, variant, disabled, focusabl
 // app (codegen/platform/android/assets.kt) -- the first reads the app's
 // assets, the second fetches off the main thread, since Compose has no image
 // loader in the box. A drawing is a Canvas, and reports neither.
-const component ui.image[platform](style, @load, @error, src) {
-    SnglImage(modifier=modifierOf(style, flexShare), onLoad=func() { load() }, onError=func(m string) {
+const component ui.image[platform](fit, style, @load, @error, src) {
+    SnglImage(modifier=modifierOf(style, flexShare), fit="{fit}", onLoad=func() { load() }, onError=func(m string) {
         error({message=m, kind="image"})
     }) {
         src
@@ -223,6 +223,7 @@ const component ui.image[platform](style, @load, @error, src) {
 #[intrinsic("android:SnglImage")]
 component SnglImage(
     modifier Modifier,
+    fit      string,
     onLoad   func(),
     onError  func(message string),
     src      ...component option[ui.imageSource],
@@ -642,7 +643,7 @@ const component ui.tabs[platform](selected, placement, style, @change, items) {
         component tab(k, showing) {
             for var i, t = items {
                 if i == k {
-                    Tab(selected=showing, enabled=!t.disabled, onClick=func() {
+                    Tab(selected=showing, enabled=!t.disabled, unselectedContentColor=onSurfaceVariantColor, onClick=func() {
                         selected = k
                         change(k)
                     }) {

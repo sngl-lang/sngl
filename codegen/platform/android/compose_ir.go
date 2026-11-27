@@ -15,10 +15,13 @@ import (
 
 // irComposeContext tracks state during IR-based Compose code generation.
 type irComposeContext struct {
-	kc     *kotlin.KtIRContext
-	ctx    *codegen.CodegenCtx
-	buf    *strings.Builder
-	indent int
+	kc *kotlin.KtIRContext
+	// branches are the conditions of the `if`s around what is being
+	// rendered, outermost first, each negated in its else.
+	branches []string
+	ctx      *codegen.CodegenCtx
+	buf      *strings.Builder
+	indent   int
 	// screen is the window the view draws, which the system back closes.
 	screen *codegen.Screen
 	// icon is the launcher icon's resource, which a window's app bar shows
@@ -147,25 +150,36 @@ func (cc *irComposeContext) renderSchedule(t codegen.ScheduledTimer) {
 	// (passImplicitState), and reading only a literal made that a delay of
 	// 0, which spun Compose's test clock forever.
 	cc.line("        delay(%s)", cc.kc.EvalExpr(t.Interval))
+	// The branches around the timer are asked again before each tick: a
+	// handler closing one leaves the effect running until the next
+	// recomposition drops it, and a tick may come first.
+	if len(cc.branches) > 0 {
+		cc.line("        if (!(%s)) break", strings.Join(cc.branches, " && "))
+	}
 	cc.line("        %s.value()", handler)
 	cc.line("    }")
 	cc.line("}")
 }
 
 func (cc *irComposeContext) renderIf(s *ir.If) {
+	cond := cc.kc.EvalExpr(s.Cond)
 	// Defer the conditional syntax to the Kotlin language driver.
-	cc.line("%s", cc.kc.IfHead(s, cc.kc.EvalExpr(s.Cond)))
+	cc.line("%s", cc.kc.IfHead(s, cond))
 	cc.indent++
+	cc.branches = append(cc.branches, cond)
 	for _, child := range s.Body {
 		cc.renderStmt(child)
 	}
+	cc.branches = cc.branches[:len(cc.branches)-1]
 	cc.indent--
 	if len(s.Else) > 0 {
 		cc.line("%s", cc.kc.ElseHead())
 		cc.indent++
+		cc.branches = append(cc.branches, "!("+cond+")")
 		for _, child := range s.Else {
 			cc.renderStmt(child)
 		}
+		cc.branches = cc.branches[:len(cc.branches)-1]
 		cc.indent--
 	}
 	cc.line("%s", cc.kc.BlockEnd())

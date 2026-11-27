@@ -272,6 +272,10 @@ const func spacedByAlignedH(space Dp, alignment HorizontalAlignment) HorizontalA
 #[kt.native("MaterialTheme.colorScheme.primary", "androidx.compose.material3.MaterialTheme")]
 const primaryColor ComposeColor
 
+// The theme's color for what is shown but not chosen, an unselected tab's.
+#[kt.native("MaterialTheme.colorScheme.onSurfaceVariant", "androidx.compose.material3.MaterialTheme")]
+const onSurfaceVariantColor ComposeColor
+
 #[kt.native("androidx.compose.ui.graphics.Shape")]
 struct Shape {}
 
@@ -682,11 +686,13 @@ component TabRow(
 #[gen.renders(identity)]
 #[kt.native("Tab", "androidx.compose.material3.Tab")]
 component Tab(
-    modifier Modifier,
-    selected bool,
-    enabled  bool,
-    onClick  func(),
-    text     component ui.node,
+    modifier               Modifier,
+    selected               bool,
+    enabled                bool,
+    onClick                func(),
+    // Compose's default is the selected color, so every tab read as chosen.
+    unselectedContentColor ComposeColor,
+    text                   component ui.node,
 ) ui.node
 
 #[gen.renders(identity)]
