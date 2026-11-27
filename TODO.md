@@ -60,10 +60,6 @@ service, showing a native widget, a slider — not media-specific.
   SNGL `enum`: struct fields and results of that type take it, and `match`
   and `==` read its members by name. Values crossing to android's golib
   stay integers.
-- [ ] **`go:` importer: initialisms.** A Go field `URL` reaches the Go
-  targets as `Url` (`c.__prop_reading.Url undefined ... but does have field URL`), so a facade struct with an initialism field doesn't build on
-  gtk4 or bubbletea. cog-feed-sngl's `core/ui.Reader` names its field
-  `Link` to dodge it. The generated Go should use the Go field's own name.
 - [ ] **A const func returning a spread struct folds to `null`.**
   `const func f(s ui.Style) ui.Style { return ui.Style{...s, padding = null} }`
   called with a literal style emitted `styleModifier(null, true)` on android,
@@ -81,13 +77,11 @@ service, showing a native widget, a slider — not media-specific.
   or header switcher on gtk4, and a key-driven strip on bubbletea.
   cog-feed-sngl `app/main.sngl` stands in with a row of buttons. A
   `ui.tabs` variant (`navigation`) or a `nav.bar` would do.
-- [ ] **`go:` importer: keep Go field names.** A field is imported as
-  `lowerFirst` of its Go name (`URL` → `url`) and emitted back to Go as
-  `ExportName` of that (`Url`), so a field with an initialism doesn't
-  compile (cog-feed-sngl `core/ui.Login` renamed `URL`/`QR` to
-  `Page`/`Code`). The IR already has the slot: record the Go name in the
-  field's `Foreign.Name` (`codegen/scheme/golang/importer.go`
-  `populateStructFields`) and have the Go emitter prefer it.
+- [X] **`go:` importer: keep Go field names.** Go writes a field of a struct
+  a `go:` import declares by its `Foreign.Name`, so `URL` and `TLS` are no
+  longer `Url` and `Tls` (`testdata/go_import_field_names.txtar`); the
+  initialisms entry was the same bug. cog-feed-sngl's `core/ui.Reader.Link`
+  and `core/ui.Login`'s `Page`/`Code` could take their names back.
 
 ### Calling Go and gRPC
 

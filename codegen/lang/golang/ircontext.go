@@ -460,7 +460,24 @@ func (gc *GoIRContext) Select(n *ir.Select, operand string) string {
 	if field, ok := gc.modelField(n); ok {
 		return operand + "." + field
 	}
-	return operand + "." + ExportName(n.Field)
+	return operand + "." + goFieldName(n.Operand.ExprType(), n.Field)
+}
+
+// goFieldName is how Go spells field of a value of type t: a struct a go:
+// import declared keeps the Go field's own name (`URL`), which ExportName of
+// the imported `url` is not.
+func goFieldName(t *ir.Type, field string) string {
+	for t != nil && t.Kind == ir.TypeOption && len(t.Elems) == 1 {
+		t = t.Elems[0]
+	}
+	if t != nil {
+		if sd, ok := t.Decl.(*ir.StructDef); ok && sd.Foreign.Path != "" {
+			if f := ir.FieldNamed(sd.Fields, field); f != nil && f.Foreign.Name != "" {
+				return f.Foreign.Name
+			}
+		}
+	}
+	return ExportName(field)
 }
 
 func (gc *GoIRContext) Index(_ *ir.Index, operand, idx string) string {
@@ -610,7 +627,7 @@ func (gc *GoIRContext) structLitParts(n *ir.StructLit, fieldStrs []string) []str
 		if atGoZero(f) {
 			continue
 		}
-		parts = append(parts, ExportName(f.Name)+": "+fieldStrs[i])
+		parts = append(parts, goFieldName(n.Type, f.Name)+": "+fieldStrs[i])
 	}
 	return parts
 }
@@ -864,7 +881,7 @@ func (gc *GoIRContext) MutTargetField(n *ir.Select) string {
 	if gc.rawFieldAccess(n.Operand) {
 		return n.Field
 	}
-	return ExportName(n.Field)
+	return goFieldName(n.Operand.ExprType(), n.Field)
 }
 
 // modelField reports the Go name for a field selected straight off the model
