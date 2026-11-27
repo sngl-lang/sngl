@@ -435,5 +435,5 @@ service, showing a native widget, a slider — not media-specific.
 
 ## CLI
 
-- [ ] `sngl preview` lists every platform × language as a target rather than
-  the program's `output`.
+- [X] `sngl preview` lists the program's `output` as its targets, and every
+  platform × language only for a program that declares none.

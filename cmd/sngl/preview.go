@@ -46,6 +46,7 @@ type previewServer struct {
 	activePlat string
 	content    []byte
 	doc        *ast.Document
+	outputs    []*ir.Output
 	clientsMu  sync.Mutex
 	clients    map[chan struct{}]struct{}
 
@@ -133,6 +134,7 @@ func (s *previewServer) recompile() error {
 	activeLang := s.activeLang
 	activePlat := s.activePlat
 	s.doc = doc
+	s.outputs = pkg.Outputs
 	s.mu.Unlock()
 
 	html, err := snapshot.CompilePreviewHTML(s.sourceFile, activePlat, activeLang)
@@ -260,7 +262,7 @@ func (s *previewServer) handleEvents(w http.ResponseWriter, r *http.Request) {
 
 func (s *previewServer) handleTargets(w http.ResponseWriter, r *http.Request) {
 	s.mu.RLock()
-	doc := s.doc
+	outputs := s.outputs
 	activeLang := s.activeLang
 	activePlat := s.activePlat
 	s.mu.RUnlock()
@@ -270,27 +272,23 @@ func (s *previewServer) handleTargets(w http.ResponseWriter, r *http.Request) {
 		Lang     string `json:"lang"`
 		Active   bool   `json:"active"`
 	}
-
-	seen := map[string]bool{}
 	var targets []target
-
-	if doc != nil {
-		_ = doc // outputs are resolved during check; fallback below covers all platforms
+	add := func(plat, lang string) {
+		targets = append(targets, target{Platform: plat, Lang: lang, Active: plat == activePlat && lang == activeLang})
 	}
-
-	for _, plat := range codegen.Platforms() {
-		pg := codegen.LookupPlatform(plat)
-		for _, lang := range pg.SupportedLangs() {
-			key := plat + "/" + lang
-			if seen[key] {
-				continue
+	if len(outputs) > 0 {
+		seen := map[string]bool{}
+		for _, o := range outputs {
+			if key := o.Platform + "/" + o.Lang; !seen[key] {
+				seen[key] = true
+				add(o.Platform, o.Lang)
 			}
-			seen[key] = true
-			targets = append(targets, target{
-				Platform: plat,
-				Lang:     lang,
-				Active:   plat == activePlat && lang == activeLang,
-			})
+		}
+	} else {
+		for _, plat := range codegen.Platforms() {
+			for _, lang := range codegen.LookupPlatform(plat).SupportedLangs() {
+				add(plat, lang)
+			}
 		}
 	}
 
