@@ -112,7 +112,7 @@ window {
     overtaken
 }
 -- testrun/android/kotlin/app.sngl/moved/1 --
-sha256:bb56a1406b1b30c07e5eb235618f5f6f
+sha256:c3dce8804c8451d599af269c211e5183
 {
   "results": [
     {
@@ -122,7 +122,7 @@ sha256:bb56a1406b1b30c07e5eb235618f5f6f
   ]
 }
 -- testrun/android/kotlin/app.sngl/pictures/1 --
-sha256:53d256d65ca9fbc5a2460267b5900b85
+sha256:604c350b941824b7f0a7c3a647e2d3e6
 {
   "results": [
     {

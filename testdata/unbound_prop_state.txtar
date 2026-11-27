@@ -664,6 +664,25 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				__focusPos2 := 0
 				for _, it := range __identified0(m.items__inst0) {
 					_ = it
+					var __lt22 string
+					_ = __lt22
+					if func() bool {
+						if __v, __ok := m.checked__inst2[it.Id]; __ok {
+							return __v
+						}
+						return false
+					}() {
+						__lt22 = "[x]"
+					} else {
+						__lt22 = "[ ]"
+					}
+					var __lt23 string
+					_ = __lt23
+					if it.Elem == "" {
+						__lt23 = ""
+					} else {
+						__lt23 = (" " + it.Elem)
+					}
 					if m.__focusLoop2_cursor == __focusPos2 {
 						__checkbox_checked_wrote0 := !func() bool {
 							if __v, __ok := m.checked__inst2[it.Id]; __ok {
@@ -720,57 +739,88 @@ func (m Model) View() tea.View {
 	var part0 string
 	if m.visible__inst0 {
 		var part0Children []string
-		var part0_0 string
-		part0_0Focused := (m.__focusID == 0) && m.__focusShown()
-		part0_0Prefix := " "
-		if part0_0Focused {
-			part0_0Prefix = ">"
-		}
-		part0_0Text := part0_0Prefix + " " + fmt.Sprint("alone")
-		part0_0 = tui.Within(tui.Focused(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), part0_0Focused), tui.Avail(m.width), part0_0Text).Render(part0_0Text)
-		part0_0 = m.__clicks.Mark(snglStop{slot: 0, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeySpace}}, part0_0)
-		part0Children = append(part0Children, part0_0)
 		var __lt17 string
 		if m.checked__inst0 {
-			__lt17 = "on"
+			__lt17 = "[x]"
 		} else {
-			__lt17 = "off"
+			__lt17 = "[ ]"
 		}
+		__lt18 := " alone"
 		var part0_3 string
-		part0_3Text := fmt.Sprint(__lt17)
-		part0_3 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), part0_3Text).Render(part0_3Text)
-		part0Children = append(part0Children, part0_3)
-		var part0_4 string
-		part0_4Focused := (m.__focusID == 1) && m.__focusShown()
-		part0_4Prefix := " "
-		if part0_4Focused {
-			part0_4Prefix = ">"
+		part0_3Focused := (m.__focusID == 0) && m.__focusShown()
+		part0_3Prefix := " "
+		if part0_3Focused {
+			part0_3Prefix = ">"
 		}
-		part0_4Text := part0_4Prefix + " " + fmt.Sprint("starts on")
-		part0_4 = tui.Within(tui.Focused(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), part0_4Focused), tui.Avail(m.width), part0_4Text).Render(part0_4Text)
-		part0_4 = m.__clicks.Mark(snglStop{slot: 1, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeySpace}}, part0_4)
-		part0Children = append(part0Children, part0_4)
-		var part0_5 string
+		part0_3Text := part0_3Prefix + " " + fmt.Sprint((__lt17 + __lt18))
+		part0_3 = tui.Within(tui.Focused(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), part0_3Focused), tui.Avail(m.width), part0_3Text).Render(part0_3Text)
+		part0_3 = m.__clicks.Mark(snglStop{slot: 0, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeySpace}}, part0_3)
+		part0Children = append(part0Children, part0_3)
+		var __lt19 string
+		if m.checked__inst0 {
+			__lt19 = "on"
+		} else {
+			__lt19 = "off"
+		}
+		var part0_6 string
+		part0_6Text := fmt.Sprint(__lt19)
+		part0_6 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), part0_6Text).Render(part0_6Text)
+		part0Children = append(part0Children, part0_6)
+		var __lt20 string
+		if m.checked__inst1 {
+			__lt20 = "[x]"
+		} else {
+			__lt20 = "[ ]"
+		}
+		__lt21 := " starts on"
+		var part0_10 string
+		part0_10Focused := (m.__focusID == 1) && m.__focusShown()
+		part0_10Prefix := " "
+		if part0_10Focused {
+			part0_10Prefix = ">"
+		}
+		part0_10Text := part0_10Prefix + " " + fmt.Sprint((__lt20 + __lt21))
+		part0_10 = tui.Within(tui.Focused(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), part0_10Focused), tui.Avail(m.width), part0_10Text).Render(part0_10Text)
+		part0_10 = m.__clicks.Mark(snglStop{slot: 1, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeySpace}}, part0_10)
+		part0Children = append(part0Children, part0_10)
+		var part0_11 string
 		__focusPos2 := 0
 		_ = __focusPos2
-		var part0_5Items []string
+		var part0_11Items []string
 		for _, it := range __identified0(m.items__inst0) {
 			_ = it
-			var part0_5Item string
-			part0_5ItemFocused := ((m.__focusID == 2) && (m.__focusLoop2_cursor == __focusPos2)) && m.__focusShown()
-			part0_5ItemPrefix := " "
-			if part0_5ItemFocused {
-				part0_5ItemPrefix = ">"
+			var part0_11Item string
+			var __lt22 string
+			if func() bool {
+				if __v, __ok := m.checked__inst2[it.Id]; __ok {
+					return __v
+				}
+				return false
+			}() {
+				__lt22 = "[x]"
+			} else {
+				__lt22 = "[ ]"
 			}
-			part0_5ItemText := part0_5ItemPrefix + " " + fmt.Sprint(it.Elem)
-			part0_5Item = tui.Within(tui.Focused(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), part0_5ItemFocused), tui.Avail(m.width), part0_5ItemText).Render(part0_5ItemText)
-			part0_5Item = m.__clicks.Mark(snglStop{slot: 2, pos: __focusPos2, press: true, key: tea.KeyPressMsg{Code: tea.KeySpace}}, part0_5Item)
+			var __lt23 string
+			if it.Elem == "" {
+				__lt23 = ""
+			} else {
+				__lt23 = (" " + it.Elem)
+			}
+			part0_11ItemFocused := ((m.__focusID == 2) && (m.__focusLoop2_cursor == __focusPos2)) && m.__focusShown()
+			part0_11ItemPrefix := " "
+			if part0_11ItemFocused {
+				part0_11ItemPrefix = ">"
+			}
+			part0_11ItemText := part0_11ItemPrefix + " " + fmt.Sprint((__lt22 + __lt23))
+			part0_11Item = tui.Within(tui.Focused(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), part0_11ItemFocused), tui.Avail(m.width), part0_11ItemText).Render(part0_11ItemText)
+			part0_11Item = m.__clicks.Mark(snglStop{slot: 2, pos: __focusPos2, press: true, key: tea.KeyPressMsg{Code: tea.KeySpace}}, part0_11Item)
 			__focusPos2++
-			part0_5Items = append(part0_5Items, part0_5Item)
+			part0_11Items = append(part0_11Items, part0_11Item)
 		}
-		part0_5 = tui.Spaced(false, lipgloss.Left, 0, part0_5Items...)
-		if part0_5 != "" {
-			part0Children = append(part0Children, part0_5)
+		part0_11 = tui.Spaced(false, lipgloss.Left, 0, part0_11Items...)
+		if part0_11 != "" {
+			part0Children = append(part0Children, part0_11)
 		}
 		part0 = lipgloss.JoinVertical(lipgloss.Left, part0Children...)
 	}
@@ -4586,7 +4636,7 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:fedfa288766d32c24583714d19235189
+pass sha256:85dbed97af3a97739f04da11d9e1ba89
 -- run/go/fyne --
 pass sha256:9eb331b83b6dbbad029f3990126e6867
 -- run/go/gtk4 --

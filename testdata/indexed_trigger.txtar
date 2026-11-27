@@ -774,6 +774,25 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 						return
 					}
 					__focusPos1++
+					var __lt17 string
+					_ = __lt17
+					if func() bool {
+						if __v, __ok := m.checked__inst0[it.Id]; __ok {
+							return __v
+						}
+						return false
+					}() {
+						__lt17 = "[x]"
+					} else {
+						__lt17 = "[ ]"
+					}
+					var __lt18 string
+					_ = __lt18
+					if it.Elem == "" {
+						__lt18 = ""
+					} else {
+						__lt18 = (" " + it.Elem)
+					}
 					__focusPos1++
 					__focusPos1++
 				}
@@ -785,6 +804,25 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					_ = __copy0
 					_ = it
 					__focusPos1++
+					var __lt17 string
+					_ = __lt17
+					if func() bool {
+						if __v, __ok := m.checked__inst0[it.Id]; __ok {
+							return __v
+						}
+						return false
+					}() {
+						__lt17 = "[x]"
+					} else {
+						__lt17 = "[ ]"
+					}
+					var __lt18 string
+					_ = __lt18
+					if it.Elem == "" {
+						__lt18 = ""
+					} else {
+						__lt18 = (" " + it.Elem)
+					}
 					if m.__focusLoop1_cursor == __focusPos1 {
 						__checkbox_checked_wrote0 := !func() bool {
 							if __v, __ok := m.checked__inst0[it.Id]; __ok {
@@ -817,6 +855,25 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				_ = __copy0
 				_ = it
 				__focusPos1++
+				var __lt17 string
+				_ = __lt17
+				if func() bool {
+					if __v, __ok := m.checked__inst0[it.Id]; __ok {
+						return __v
+					}
+					return false
+				}() {
+					__lt17 = "[x]"
+				} else {
+					__lt17 = "[ ]"
+				}
+				var __lt18 string
+				_ = __lt18
+				if it.Elem == "" {
+					__lt18 = ""
+				} else {
+					__lt18 = (" " + it.Elem)
+				}
 				__focusPos1++
 				if m.__focusLoop1_cursor == __focusPos1 {
 					__key := it.Id
@@ -918,6 +975,25 @@ func (m *Model) tapClick() {
 				pos int
 			}{fmt.Sprint(__copy0), __focusPos1})
 			__focusPos1++
+			var __lt17 string
+			_ = __lt17
+			if func() bool {
+				if __v, __ok := m.checked__inst0[it.Id]; __ok {
+					return __v
+				}
+				return false
+			}() {
+				__lt17 = "[x]"
+			} else {
+				__lt17 = "[ ]"
+			}
+			var __lt18 string
+			_ = __lt18
+			if it.Elem == "" {
+				__lt18 = ""
+			} else {
+				__lt18 = (" " + it.Elem)
+			}
 			__focusPos1++
 			__focusPos1++
 		}
@@ -960,6 +1036,25 @@ func (m *Model) tapClickAt(key string) {
 				pos int
 			}{fmt.Sprint(__copy0), __focusPos1})
 			__focusPos1++
+			var __lt17 string
+			_ = __lt17
+			if func() bool {
+				if __v, __ok := m.checked__inst0[it.Id]; __ok {
+					return __v
+				}
+				return false
+			}() {
+				__lt17 = "[x]"
+			} else {
+				__lt17 = "[ ]"
+			}
+			var __lt18 string
+			_ = __lt18
+			if it.Elem == "" {
+				__lt18 = ""
+			} else {
+				__lt18 = (" " + it.Elem)
+			}
 			__focusPos1++
 			__focusPos1++
 		}
@@ -1000,6 +1095,25 @@ func (m *Model) boxChange(_ bool) {
 			_ = __copy0
 			_ = it
 			__focusPos1++
+			var __lt17 string
+			_ = __lt17
+			if func() bool {
+				if __v, __ok := m.checked__inst0[it.Id]; __ok {
+					return __v
+				}
+				return false
+			}() {
+				__lt17 = "[x]"
+			} else {
+				__lt17 = "[ ]"
+			}
+			var __lt18 string
+			_ = __lt18
+			if it.Elem == "" {
+				__lt18 = ""
+			} else {
+				__lt18 = (" " + it.Elem)
+			}
 			__at = append(__at, struct {
 				key string
 				pos int
@@ -1042,6 +1156,25 @@ func (m *Model) boxChangeAt(key string, _ bool) {
 			_ = __copy0
 			_ = it
 			__focusPos1++
+			var __lt17 string
+			_ = __lt17
+			if func() bool {
+				if __v, __ok := m.checked__inst0[it.Id]; __ok {
+					return __v
+				}
+				return false
+			}() {
+				__lt17 = "[x]"
+			} else {
+				__lt17 = "[ ]"
+			}
+			var __lt18 string
+			_ = __lt18
+			if it.Elem == "" {
+				__lt18 = ""
+			} else {
+				__lt18 = (" " + it.Elem)
+			}
 			__at = append(__at, struct {
 				key string
 				pos int
@@ -1092,6 +1225,25 @@ func (m *Model) widget0Count() int {
 	for __copy0, it := range __identified0(m.items) {
 		_ = __copy0
 		_ = it
+		var __lt17 string
+		_ = __lt17
+		if func() bool {
+			if __v, __ok := m.checked__inst0[it.Id]; __ok {
+				return __v
+			}
+			return false
+		}() {
+			__lt17 = "[x]"
+		} else {
+			__lt17 = "[ ]"
+		}
+		var __lt18 string
+		_ = __lt18
+		if it.Elem == "" {
+			__lt18 = ""
+		} else {
+			__lt18 = (" " + it.Elem)
+		}
 		__n++
 	}
 	return __n
@@ -1108,6 +1260,25 @@ func (m *Model) widget0FocusSync() {
 				_ = __copy0
 				_ = it
 				__focusPos1++
+				var __lt17 string
+				_ = __lt17
+				if func() bool {
+					if __v, __ok := m.checked__inst0[it.Id]; __ok {
+						return __v
+					}
+					return false
+				}() {
+					__lt17 = "[x]"
+				} else {
+					__lt17 = "[ ]"
+				}
+				var __lt18 string
+				_ = __lt18
+				if it.Elem == "" {
+					__lt18 = ""
+				} else {
+					__lt18 = (" " + it.Elem)
+				}
 				__focusPos1++
 				if m.__focusLoop1_cursor == __focusPos1 {
 					focused = it.Id
@@ -1134,6 +1305,25 @@ func (m *Model) fieldInput(v string) {
 		for __copy0, it := range __identified0(m.items) {
 			_ = __copy0
 			_ = it
+			var __lt17 string
+			_ = __lt17
+			if func() bool {
+				if __v, __ok := m.checked__inst0[it.Id]; __ok {
+					return __v
+				}
+				return false
+			}() {
+				__lt17 = "[x]"
+			} else {
+				__lt17 = "[ ]"
+			}
+			var __lt18 string
+			_ = __lt18
+			if it.Elem == "" {
+				__lt18 = ""
+			} else {
+				__lt18 = (" " + it.Elem)
+			}
 			if __n == last {
 				__key := it.Id
 				w := m.widget0Copy(it.Id, func() string {
@@ -1168,6 +1358,25 @@ func (m *Model) fieldInputAt(key string, v string) {
 		for __copy0, it := range __identified0(m.items) {
 			_ = __copy0
 			_ = it
+			var __lt17 string
+			_ = __lt17
+			if func() bool {
+				if __v, __ok := m.checked__inst0[it.Id]; __ok {
+					return __v
+				}
+				return false
+			}() {
+				__lt17 = "[x]"
+			} else {
+				__lt17 = "[ ]"
+			}
+			var __lt18 string
+			_ = __lt18
+			if it.Elem == "" {
+				__lt18 = ""
+			} else {
+				__lt18 = (" " + it.Elem)
+			}
 			if fmt.Sprint(__copy0) == key {
 				__key := it.Id
 				w := m.widget0Copy(it.Id, func() string {
@@ -1201,6 +1410,25 @@ func (m *Model) fieldChange(v string) {
 		for __copy0, it := range __identified0(m.items) {
 			_ = __copy0
 			_ = it
+			var __lt17 string
+			_ = __lt17
+			if func() bool {
+				if __v, __ok := m.checked__inst0[it.Id]; __ok {
+					return __v
+				}
+				return false
+			}() {
+				__lt17 = "[x]"
+			} else {
+				__lt17 = "[ ]"
+			}
+			var __lt18 string
+			_ = __lt18
+			if it.Elem == "" {
+				__lt18 = ""
+			} else {
+				__lt18 = (" " + it.Elem)
+			}
 			if __n == last {
 				__key := it.Id
 				w := m.widget0Copy(it.Id, func() string {
@@ -1238,6 +1466,25 @@ func (m *Model) fieldChangeAt(key string, v string) {
 		for __copy0, it := range __identified0(m.items) {
 			_ = __copy0
 			_ = it
+			var __lt17 string
+			_ = __lt17
+			if func() bool {
+				if __v, __ok := m.checked__inst0[it.Id]; __ok {
+					return __v
+				}
+				return false
+			}() {
+				__lt17 = "[x]"
+			} else {
+				__lt17 = "[ ]"
+			}
+			var __lt18 string
+			_ = __lt18
+			if it.Elem == "" {
+				__lt18 = ""
+			} else {
+				__lt18 = (" " + it.Elem)
+			}
 			if fmt.Sprint(__copy0) == key {
 				__key := it.Id
 				w := m.widget0Copy(it.Id, func() string {
@@ -1300,27 +1547,44 @@ func (m Model) View() tea.View {
 		part0_1Item_0 = m.__clicks.Mark(snglStop{slot: 1, pos: __focusPos1, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, part0_1Item_0)
 		__focusPos1++
 		part0_1Items = append(part0_1Items, part0_1Item_0)
-		var part0_1Item_1 string
-		part0_1Item_1Focused := ((m.__focusID == 1) && (m.__focusLoop1_cursor == __focusPos1)) && m.__focusShown()
-		part0_1Item_1Prefix := " "
-		if part0_1Item_1Focused {
-			part0_1Item_1Prefix = ">"
+		var __lt17 string
+		if func() bool {
+			if __v, __ok := m.checked__inst0[it.Id]; __ok {
+				return __v
+			}
+			return false
+		}() {
+			__lt17 = "[x]"
+		} else {
+			__lt17 = "[ ]"
 		}
-		part0_1Item_1Text := part0_1Item_1Prefix + " " + fmt.Sprint(it.Elem)
-		part0_1Item_1 = tui.Within(tui.Focused(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), part0_1Item_1Focused), tui.Avail(m.width), part0_1Item_1Text).Render(part0_1Item_1Text)
-		part0_1Item_1 = m.__clicks.Mark(snglStop{slot: 1, pos: __focusPos1, press: true, key: tea.KeyPressMsg{Code: tea.KeySpace}}, part0_1Item_1)
+		var __lt18 string
+		if it.Elem == "" {
+			__lt18 = ""
+		} else {
+			__lt18 = (" " + it.Elem)
+		}
+		var part0_1Item_5 string
+		part0_1Item_5Focused := ((m.__focusID == 1) && (m.__focusLoop1_cursor == __focusPos1)) && m.__focusShown()
+		part0_1Item_5Prefix := " "
+		if part0_1Item_5Focused {
+			part0_1Item_5Prefix = ">"
+		}
+		part0_1Item_5Text := part0_1Item_5Prefix + " " + fmt.Sprint((__lt17 + __lt18))
+		part0_1Item_5 = tui.Within(tui.Focused(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), part0_1Item_5Focused), tui.Avail(m.width), part0_1Item_5Text).Render(part0_1Item_5Text)
+		part0_1Item_5 = m.__clicks.Mark(snglStop{slot: 1, pos: __focusPos1, press: true, key: tea.KeyPressMsg{Code: tea.KeySpace}}, part0_1Item_5)
 		__focusPos1++
-		part0_1Items = append(part0_1Items, part0_1Item_1)
-		var part0_1Item_2 string
-		part0_1Item_2 = BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true).Render(m.widget0Copy(it.Id, func() string {
+		part0_1Items = append(part0_1Items, part0_1Item_5)
+		var part0_1Item_6 string
+		part0_1Item_6 = BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true).Render(m.widget0Copy(it.Id, func() string {
 			if __v, __ok := m.value__inst0[it.Id]; __ok {
 				return __v
 			}
 			return ""
 		}()).View())
-		part0_1Item_2 = m.__clicks.Mark(snglStop{slot: 1, pos: __focusPos1, press: false, key: tea.KeyPressMsg{}}, part0_1Item_2)
+		part0_1Item_6 = m.__clicks.Mark(snglStop{slot: 1, pos: __focusPos1, press: false, key: tea.KeyPressMsg{}}, part0_1Item_6)
 		__focusPos1++
-		part0_1Items = append(part0_1Items, part0_1Item_2)
+		part0_1Items = append(part0_1Items, part0_1Item_6)
 	}
 	part0_1 = tui.Spaced(false, lipgloss.Left, 0, part0_1Items...)
 	if part0_1 != "" {
@@ -6352,7 +6616,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:e1a72c829c02188219eb833790b39cb7
+pass sha256:1e1008394692537ab583fb2a6989a216
 -- run/go/fyne --
 pass sha256:c9f935673287d281a9c156184baaefee
 -- run/go/gtk4 --

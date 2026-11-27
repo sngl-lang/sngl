@@ -886,7 +886,7 @@ fun MainScreen() {
             if (failed__inst1) {
                 Text(text = "AB", modifier = modifierOf(Style(width = Measurement(px = 40.0), height = Measurement(px = 40.0), alignItems = SnglAlignment.CENTER, justifyContent = SnglJustification.CENTER, textAlign = SnglTextAlign.CENTER, background = Color(r = 204.toUByte(), g = 204.toUByte(), b = 204.toUByte()), borderRadius = Measurement(px = 4.0), display = SnglDisplay.INLINEFLEX), { w: Float -> Modifier.weight(w).fillMaxHeight().snglFlexed() }), style = LocalTextStyle.current.merge(TextStyle(color = androidx.compose.ui.graphics.Color.Unspecified, fontSize = TextUnit.Unspecified, fontWeight = null, fontStyle = null, fontFamily = null, textAlign = TextAlign.Center)))
             } else {
-                SnglImage(modifier = flexed(styleModifier(Style(width = Measurement(px = 40.0), height = Measurement(px = 40.0), borderRadius = Measurement(px = 4.0)), true), null, { w: Float -> Modifier.weight(w).fillMaxHeight().snglFlexed() }), onLoad = {}, onError = { _ ->
+                SnglImage(modifier = flexed(styleModifier(Style(width = Measurement(px = 40.0), height = Measurement(px = 40.0), borderRadius = Measurement(px = 4.0)), true), null, { w: Float -> Modifier.weight(w).fillMaxHeight().snglFlexed() }), fit = "cover", onLoad = {}, onError = { _ ->
                     failed__inst1 = true
                 }) {
                     SnglRemoteImage(url = "https://example.com/a.png")
@@ -970,6 +970,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.ConcurrentHashMap
@@ -1048,6 +1049,18 @@ class SnglImageEvents(val load: () -> Unit, val error: (String) -> Unit)
 
 val LocalSnglImageEvents = staticCompositionLocalOf<SnglImageEvents?> { null }
 
+// How a picture is scaled into its frame: ui.image's `fit`, by its member's
+// name, as the CSS object-fit it is named after scales it.
+val LocalSnglImageFit = staticCompositionLocalOf { ContentScale.Fit }
+
+fun snglContentScale(fit: String): ContentScale = when (fit) {
+    "cover" -> ContentScale.Crop
+    "fill" -> ContentScale.FillBounds
+    "none" -> ContentScale.None
+    "scaleDown" -> ContentScale.Inside
+    else -> ContentScale.Fit
+}
+
 // SnglImage is an image on this platform: a box holding its source, which
 // reports to it. The box hands its own size down as the source's least, so a
 // source fills a box the image's style sizes, as html's `<img>` fills its
@@ -1055,11 +1068,15 @@ val LocalSnglImageEvents = staticCompositionLocalOf<SnglImageEvents?> { null }
 @Composable
 fun SnglImage(
     modifier: Modifier = Modifier,
+    fit: String = "contain",
     onLoad: () -> Unit = {},
     onError: (String) -> Unit = {},
     src: @Composable () -> Unit,
 ) {
-    CompositionLocalProvider(LocalSnglImageEvents provides SnglImageEvents(onLoad, onError)) {
+    CompositionLocalProvider(
+        LocalSnglImageEvents provides SnglImageEvents(onLoad, onError),
+        LocalSnglImageFit provides snglContentScale(fit),
+    ) {
         Box(modifier = modifier, propagateMinConstraints = true) { src() }
     }
 }
@@ -1077,7 +1094,7 @@ fun SnglAssetImage(url: String) {
         }
     }
     bmp ?: return
-    Image(bitmap = bmp, contentDescription = null, modifier = Modifier)
+    Image(bitmap = bmp, contentDescription = null, contentScale = LocalSnglImageFit.current, modifier = Modifier)
 }
 
 // SnglRemoteImage is the picture a URL names, fetched while the program runs:
@@ -1107,7 +1124,7 @@ fun SnglRemoteImage(url: String) {
         }
     }
     val shown = bmp ?: return
-    Image(bitmap = shown, contentDescription = null, modifier = Modifier)
+    Image(bitmap = shown, contentDescription = null, contentScale = LocalSnglImageFit.current, modifier = Modifier)
 }
 -- out/kotlin/android/SnglFlexible.kt --
 package test.sngl.app
@@ -1429,6 +1446,6 @@ pass sha256:2b8a033449d20d5a78b0e05715b2b0f9
 -- run/go/fyne --
 pass sha256:8f1fadb6118b5dddfe43288cb0f3b310
 -- run/kotlin/android --
-pass sha256:9168dc2f04b30bfad70a230998d5f1a7
+pass sha256:11f8534ba73f9e2eb3fe4615aa680258
 -- run/none/html --
 pass sha256:1f62cf72594af3c849ee382292de958f

@@ -5153,6 +5153,7 @@ import androidx.navigation.compose.composable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.key
 import androidx.compose.material3.Tab
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.LocalTextStyle
@@ -5242,7 +5243,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
                                 if ((i == k)) {
                                     Tab(modifier = Modifier, selected = showing, enabled = !t.elem.disabled, onClick = {
                                         state.side__r0 = k
-                                    }, text = {
+                                    }, unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant, text = {
                                         Text(text = t.elem.label, modifier = Modifier)
                                     })
                                 }
@@ -5274,7 +5275,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
                                 if ((i == k)) {
                                     Tab(modifier = Modifier, selected = showing, enabled = !t.elem.disabled, onClick = {
                                         state.tab = k
-                                    }, text = {
+                                    }, unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant, text = {
                                         Text(text = t.elem.label, modifier = Modifier)
                                     })
                                 }
@@ -6728,6 +6729,6 @@ pass sha256:1d369cab8c756bf763ba8bde8b37817e
 -- run/go/gtk4 --
 pass sha256:1962dd289a45f7fac7423f89ebcd3528
 -- run/kotlin/android --
-pass sha256:8bd00e383e6b1a25fa94e57f252253bc
+pass sha256:9c38993513e957307e7d07c05f20dc98
 -- run/none/html --
 pass sha256:93b524c0ea5c630416a14f1bf802e492

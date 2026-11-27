@@ -65,7 +65,7 @@ ui.window {
     main
 }
 -- testrun/android/kotlin/clash.sngl/main/1 --
-sha256:27e406b992f23506be8205432f1f32d3
+sha256:ff24d541134c12f59be21345065f966f
 {
   "results": [
     {

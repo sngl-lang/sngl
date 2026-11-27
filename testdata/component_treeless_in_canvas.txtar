@@ -15871,6 +15871,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.geometry.Offset
 
 data class Measurement(
@@ -15966,7 +15967,9 @@ fun MainScreen() {
                 }
             }
             Canvas(modifier = Modifier.size(40.dp, 40.dp)) {
-                drawCircle(color = androidx.compose.ui.graphics.Color(red = 51, green = 102, blue = 255, alpha = 255), radius = frame.toDouble().toFloat(), center = Offset(20.0.toFloat(), 20.0.toFloat()))
+                scale(scale = minOf(size.width / 40f, size.height / 40f), pivot = Offset.Zero) {
+                    drawCircle(color = androidx.compose.ui.graphics.Color(red = 51, green = 102, blue = 255, alpha = 255), radius = frame.toDouble().toFloat(), center = Offset(20.0.toFloat(), 20.0.toFloat()))
+                }
             }
         }
     }
@@ -15988,6 +15991,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.ConcurrentHashMap
@@ -16066,6 +16070,18 @@ class SnglImageEvents(val load: () -> Unit, val error: (String) -> Unit)
 
 val LocalSnglImageEvents = staticCompositionLocalOf<SnglImageEvents?> { null }
 
+// How a picture is scaled into its frame: ui.image's `fit`, by its member's
+// name, as the CSS object-fit it is named after scales it.
+val LocalSnglImageFit = staticCompositionLocalOf { ContentScale.Fit }
+
+fun snglContentScale(fit: String): ContentScale = when (fit) {
+    "cover" -> ContentScale.Crop
+    "fill" -> ContentScale.FillBounds
+    "none" -> ContentScale.None
+    "scaleDown" -> ContentScale.Inside
+    else -> ContentScale.Fit
+}
+
 // SnglImage is an image on this platform: a box holding its source, which
 // reports to it. The box hands its own size down as the source's least, so a
 // source fills a box the image's style sizes, as html's `<img>` fills its
@@ -16073,11 +16089,15 @@ val LocalSnglImageEvents = staticCompositionLocalOf<SnglImageEvents?> { null }
 @Composable
 fun SnglImage(
     modifier: Modifier = Modifier,
+    fit: String = "contain",
     onLoad: () -> Unit = {},
     onError: (String) -> Unit = {},
     src: @Composable () -> Unit,
 ) {
-    CompositionLocalProvider(LocalSnglImageEvents provides SnglImageEvents(onLoad, onError)) {
+    CompositionLocalProvider(
+        LocalSnglImageEvents provides SnglImageEvents(onLoad, onError),
+        LocalSnglImageFit provides snglContentScale(fit),
+    ) {
         Box(modifier = modifier, propagateMinConstraints = true) { src() }
     }
 }
@@ -16095,7 +16115,7 @@ fun SnglAssetImage(url: String) {
         }
     }
     bmp ?: return
-    Image(bitmap = bmp, contentDescription = null, modifier = Modifier)
+    Image(bitmap = bmp, contentDescription = null, contentScale = LocalSnglImageFit.current, modifier = Modifier)
 }
 
 // SnglRemoteImage is the picture a URL names, fetched while the program runs:
@@ -16125,7 +16145,7 @@ fun SnglRemoteImage(url: String) {
         }
     }
     val shown = bmp ?: return
-    Image(bitmap = shown, contentDescription = null, modifier = Modifier)
+    Image(bitmap = shown, contentDescription = null, contentScale = LocalSnglImageFit.current, modifier = Modifier)
 }
 -- out/kotlin/android/SnglFlexible.kt --
 package test.sngl.app
@@ -16448,6 +16468,6 @@ pass sha256:2ef3ba56dbb6e1a94cf7e478ab7c1c47
 -- run/go/win32 --
 pass sha256:5325e4239687135b5049eee3b63bb844
 -- run/kotlin/android --
-pass sha256:d8a28d3aa00d2c5b4c3f0067512d0f8b
+pass sha256:ef74d1d38d1a060dab7cf03ff0cdd0bb
 -- run/none/html --
 pass sha256:79e8ecd80000ed2b457f6767df8775b3

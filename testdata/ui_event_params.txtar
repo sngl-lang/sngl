@@ -758,13 +758,13 @@ func (m *Model) fieldInput(v string) {
 func (m *Model) __widget1_change(__v *time.Time) {
 	value := __v
 	_ = value
-	var __lt17 string
+	var __lt19 string
 	if value == nil {
-		__lt17 = "no day"
+		__lt19 = "no day"
 	} else {
-		__lt17 = "day"
+		__lt19 = "day"
 	}
-	m.seen = __lt17
+	m.seen = __lt19
 	_ = m.View()
 }
 
@@ -779,48 +779,55 @@ func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var content string
 	var contentChildren []string
-	var content_0 string
-	content_0Focused := (m.__focusID == 0)
-	content_0Prefix := " "
-	if content_0Focused {
-		content_0Prefix = ">"
+	var __lt17 string
+	if m.on {
+		__lt17 = "[x]"
+	} else {
+		__lt17 = "[ ]"
 	}
-	content_0Text := content_0Prefix + " " + fmt.Sprint("a")
-	content_0 = tui.Within(tui.Focused(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), content_0Focused), tui.Avail(m.width), content_0Text).Render(content_0Text)
-	content_0 = m.__clicks.Mark(snglStop{slot: 0, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeySpace}}, content_0)
-	contentChildren = append(contentChildren, content_0)
-	var content_1 string
-	content_1Focused := (m.__focusID == 1)
-	content_1Prefix := " "
-	if content_1Focused {
-		content_1Prefix = ">"
-	}
-	content_1Text := content_1Prefix + " " + fmt.Sprint("b")
-	content_1 = tui.Within(tui.Focused(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), content_1Focused), tui.Avail(m.width), content_1Text).Render(content_1Text)
-	content_1 = m.__clicks.Mark(snglStop{slot: 1, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeySpace}}, content_1)
-	contentChildren = append(contentChildren, content_1)
-	var content_2 string
-	content_2 = BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true).Render(m.widget0.View())
-	content_2 = m.__clicks.Mark(snglStop{slot: 2, pos: 0, press: false, key: tea.KeyPressMsg{}}, content_2)
-	contentChildren = append(contentChildren, content_2)
+	__lt18 := " a"
 	var content_3 string
-	content_3 = BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true).Render(m.widget1.View())
-	content_3 = m.__clicks.Mark(snglStop{slot: 3, pos: 0, press: false, key: tea.KeyPressMsg{}}, content_3)
+	content_3Focused := (m.__focusID == 0)
+	content_3Prefix := " "
+	if content_3Focused {
+		content_3Prefix = ">"
+	}
+	content_3Text := content_3Prefix + " " + fmt.Sprint((__lt17 + __lt18))
+	content_3 = tui.Within(tui.Focused(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), content_3Focused), tui.Avail(m.width), content_3Text).Render(content_3Text)
+	content_3 = m.__clicks.Mark(snglStop{slot: 0, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeySpace}}, content_3)
 	contentChildren = append(contentChildren, content_3)
 	var content_4 string
-	content_4Focused := (m.__focusID == 4)
+	content_4Focused := (m.__focusID == 1)
 	content_4Prefix := " "
 	if content_4Focused {
 		content_4Prefix = ">"
 	}
-	content_4Text := content_4Prefix + " " + fmt.Sprint("go")
-	content_4 = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), content_4Focused), tui.Avail(m.width), content_4Text).Render(content_4Text)
-	content_4 = m.__clicks.Mark(snglStop{slot: 4, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, content_4)
+	content_4Text := content_4Prefix + " " + fmt.Sprint("b")
+	content_4 = tui.Within(tui.Focused(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), content_4Focused), tui.Avail(m.width), content_4Text).Render(content_4Text)
+	content_4 = m.__clicks.Mark(snglStop{slot: 1, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeySpace}}, content_4)
 	contentChildren = append(contentChildren, content_4)
 	var content_5 string
-	content_5Text := fmt.Sprint(m.seen)
-	content_5 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), content_5Text).Render(content_5Text)
+	content_5 = BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true).Render(m.widget0.View())
+	content_5 = m.__clicks.Mark(snglStop{slot: 2, pos: 0, press: false, key: tea.KeyPressMsg{}}, content_5)
 	contentChildren = append(contentChildren, content_5)
+	var content_6 string
+	content_6 = BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true).Render(m.widget1.View())
+	content_6 = m.__clicks.Mark(snglStop{slot: 3, pos: 0, press: false, key: tea.KeyPressMsg{}}, content_6)
+	contentChildren = append(contentChildren, content_6)
+	var content_7 string
+	content_7Focused := (m.__focusID == 4)
+	content_7Prefix := " "
+	if content_7Focused {
+		content_7Prefix = ">"
+	}
+	content_7Text := content_7Prefix + " " + fmt.Sprint("go")
+	content_7 = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), content_7Focused), tui.Avail(m.width), content_7Text).Render(content_7Text)
+	content_7 = m.__clicks.Mark(snglStop{slot: 4, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, content_7)
+	contentChildren = append(contentChildren, content_7)
+	var content_8 string
+	content_8Text := fmt.Sprint(m.seen)
+	content_8 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), content_8Text).Render(content_8Text)
+	contentChildren = append(contentChildren, content_8)
 	content = lipgloss.JoinVertical(lipgloss.Left, contentChildren...)
 	content = m.__clicks.Scan(content, 0, 0)
 	v := tea.NewView(content)
@@ -4999,7 +5006,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:04ed4d18836b303ac3699e75b83f94c5
+pass sha256:c51ebc0aa27c6ceedb2f3c0b8ef4238b
 -- run/go/fyne --
 pass sha256:b35d27a40a3726c9ff01c7fe357ea4ad
 -- run/go/gtk4 --

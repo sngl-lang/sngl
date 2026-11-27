@@ -6038,13 +6038,13 @@ fun MainScreen() {
             }
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
-            SnglImage(modifier = Modifier, onLoad = {}, onError = {}) {
+            SnglImage(modifier = Modifier, fit = "cover", onLoad = {}, onError = {}) {
                 SnglAssetImage(url = "logo.svg")
             }
-            SnglImage(modifier = Modifier, onLoad = {}, onError = {}) {
+            SnglImage(modifier = Modifier, fit = "contain", onLoad = {}, onError = {}) {
                 SnglRemoteImage(url = url__inst0)
             }
-            SnglImage(modifier = Modifier, onLoad = {}, onError = {}) {
+            SnglImage(modifier = Modifier, fit = "contain", onLoad = {}, onError = {}) {
                 Canvas(modifier = Modifier.size(16.dp, 16.dp)) {
                     translate(left = (size.width - minOf(size.width / 16f, size.height / 16f) * 16f) / 2f, top = (size.height - minOf(size.width / 16f, size.height / 16f) * 16f) / 2f) {
                         scale(scale = minOf(size.width / 16f, size.height / 16f), pivot = Offset.Zero) {
@@ -6056,7 +6056,7 @@ fun MainScreen() {
             if ((failed__inst0 || !hasPhoto__inst0)) {
                 Text(text = "JD", modifier = modifierOf(Style(width = Measurement(px = 40.0), height = Measurement(px = 40.0), alignItems = SnglAlignment.CENTER, justifyContent = SnglJustification.CENTER, textAlign = SnglTextAlign.CENTER, background = Color(r = 204.toUByte(), g = 204.toUByte(), b = 204.toUByte()), borderRadius = Measurement(px = 20.0), display = SnglDisplay.INLINEFLEX), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = LocalTextStyle.current.merge(TextStyle(color = androidx.compose.ui.graphics.Color.Unspecified, fontSize = TextUnit.Unspecified, fontWeight = null, fontStyle = null, fontFamily = null, textAlign = TextAlign.Center)))
             } else {
-                SnglImage(modifier = flexed(styleModifier(Style(width = Measurement(px = 40.0), height = Measurement(px = 40.0), borderRadius = Measurement(px = 20.0)), true), null, { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), onLoad = {}, onError = { _ ->
+                SnglImage(modifier = flexed(styleModifier(Style(width = Measurement(px = 40.0), height = Measurement(px = 40.0), borderRadius = Measurement(px = 20.0)), true), null, { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), fit = "cover", onLoad = {}, onError = { _ ->
                     failed__inst0 = true
                 }) {
                     if (hasPhoto__inst0) {
@@ -6065,10 +6065,12 @@ fun MainScreen() {
                 }
             }
             Canvas(modifier = Modifier.size(32.dp, 32.dp)) {
-                snglDrawImage(src = "logo.svg", x = 0.0.toFloat(), y = 0.0.toFloat(), w = 16.0.toFloat(), h = 16.0.toFloat())
-                snglDrawEnter(x = 16.0.toFloat(), y = 16.0.toFloat(), sx = 2.0.toFloat(), sy = 2.0.toFloat(), w = 8.0.toFloat(), h = 8.0.toFloat())
-                drawRect(color = androidx.compose.ui.graphics.Color(red = 255, green = 0, blue = 0, alpha = 255), topLeft = Offset(0.0.toFloat(), 0.0.toFloat()), size = Size(8.0.toFloat(), 8.0.toFloat()))
-                snglDrawLeave()
+                scale(scale = minOf(size.width / 32f, size.height / 32f), pivot = Offset.Zero) {
+                    snglDrawImage(src = "logo.svg", x = 0.0.toFloat(), y = 0.0.toFloat(), w = 16.0.toFloat(), h = 16.0.toFloat())
+                    snglDrawEnter(x = 16.0.toFloat(), y = 16.0.toFloat(), sx = 2.0.toFloat(), sy = 2.0.toFloat(), w = 8.0.toFloat(), h = 8.0.toFloat())
+                    drawRect(color = androidx.compose.ui.graphics.Color(red = 255, green = 0, blue = 0, alpha = 255), topLeft = Offset(0.0.toFloat(), 0.0.toFloat()), size = Size(8.0.toFloat(), 8.0.toFloat()))
+                    snglDrawLeave()
+                }
             }
             Text(text = buildAnnotatedString {
                 append("see ")
@@ -6157,6 +6159,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.ConcurrentHashMap
@@ -6235,6 +6238,18 @@ class SnglImageEvents(val load: () -> Unit, val error: (String) -> Unit)
 
 val LocalSnglImageEvents = staticCompositionLocalOf<SnglImageEvents?> { null }
 
+// How a picture is scaled into its frame: ui.image's `fit`, by its member's
+// name, as the CSS object-fit it is named after scales it.
+val LocalSnglImageFit = staticCompositionLocalOf { ContentScale.Fit }
+
+fun snglContentScale(fit: String): ContentScale = when (fit) {
+    "cover" -> ContentScale.Crop
+    "fill" -> ContentScale.FillBounds
+    "none" -> ContentScale.None
+    "scaleDown" -> ContentScale.Inside
+    else -> ContentScale.Fit
+}
+
 // SnglImage is an image on this platform: a box holding its source, which
 // reports to it. The box hands its own size down as the source's least, so a
 // source fills a box the image's style sizes, as html's `<img>` fills its
@@ -6242,11 +6257,15 @@ val LocalSnglImageEvents = staticCompositionLocalOf<SnglImageEvents?> { null }
 @Composable
 fun SnglImage(
     modifier: Modifier = Modifier,
+    fit: String = "contain",
     onLoad: () -> Unit = {},
     onError: (String) -> Unit = {},
     src: @Composable () -> Unit,
 ) {
-    CompositionLocalProvider(LocalSnglImageEvents provides SnglImageEvents(onLoad, onError)) {
+    CompositionLocalProvider(
+        LocalSnglImageEvents provides SnglImageEvents(onLoad, onError),
+        LocalSnglImageFit provides snglContentScale(fit),
+    ) {
         Box(modifier = modifier, propagateMinConstraints = true) { src() }
     }
 }
@@ -6264,7 +6283,7 @@ fun SnglAssetImage(url: String) {
         }
     }
     bmp ?: return
-    Image(bitmap = bmp, contentDescription = null, modifier = Modifier)
+    Image(bitmap = bmp, contentDescription = null, contentScale = LocalSnglImageFit.current, modifier = Modifier)
 }
 
 // SnglRemoteImage is the picture a URL names, fetched while the program runs:
@@ -6294,7 +6313,7 @@ fun SnglRemoteImage(url: String) {
         }
     }
     val shown = bmp ?: return
-    Image(bitmap = shown, contentDescription = null, modifier = Modifier)
+    Image(bitmap = shown, contentDescription = null, contentScale = LocalSnglImageFit.current, modifier = Modifier)
 }
 -- out/kotlin/android/SnglFlexible.kt --
 package test.sngl.app
@@ -6788,6 +6807,6 @@ pass sha256:c0ce8b5d6eeb32a74db74f654b9fecbb
 -- run/go/gtk4 --
 pass sha256:657c1d360929a28274c6c54108920a1e
 -- run/kotlin/android --
-pass sha256:7c7091e9634de800871484938cb97af0
+pass sha256:fa04a553d7832de4c9aaf0b9ddaf388a
 -- run/none/html --
 pass sha256:18f288defad192beea52e410e05fa7f5

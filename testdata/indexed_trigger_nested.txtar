@@ -958,6 +958,25 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 							return
 						}
 						__focusPos1++
+						var __lt17 string
+						_ = __lt17
+						if func() bool {
+							if __v, __ok := m.checked__inst0[((fmt.Sprint(__copy0) + "\x1f") + it.Id)]; __ok {
+								return __v
+							}
+							return false
+						}() {
+							__lt17 = "[x]"
+						} else {
+							__lt17 = "[ ]"
+						}
+						var __lt18 string
+						_ = __lt18
+						if it.Elem == "" {
+							__lt18 = ""
+						} else {
+							__lt18 = (" " + it.Elem)
+						}
 						__focusPos1++
 					}
 				}
@@ -972,6 +991,25 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 						_ = __copy1
 						_ = it
 						__focusPos1++
+						var __lt17 string
+						_ = __lt17
+						if func() bool {
+							if __v, __ok := m.checked__inst0[((fmt.Sprint(__copy0) + "\x1f") + it.Id)]; __ok {
+								return __v
+							}
+							return false
+						}() {
+							__lt17 = "[x]"
+						} else {
+							__lt17 = "[ ]"
+						}
+						var __lt18 string
+						_ = __lt18
+						if it.Elem == "" {
+							__lt18 = ""
+						} else {
+							__lt18 = (" " + it.Elem)
+						}
 						if m.__focusLoop1_cursor == __focusPos1 {
 							__checkbox_checked_wrote0 := !func() bool {
 								if __v, __ok := m.checked__inst0[((fmt.Sprint(__copy0) + "\x1f") + it.Id)]; __ok {
@@ -1133,6 +1171,25 @@ func (m *Model) cellClick() {
 					pos int
 				}{((fmt.Sprint(__copy0) + "/") + fmt.Sprint(__copy1)), __focusPos1})
 				__focusPos1++
+				var __lt17 string
+				_ = __lt17
+				if func() bool {
+					if __v, __ok := m.checked__inst0[((fmt.Sprint(__copy0) + "\x1f") + it.Id)]; __ok {
+						return __v
+					}
+					return false
+				}() {
+					__lt17 = "[x]"
+				} else {
+					__lt17 = "[ ]"
+				}
+				var __lt18 string
+				_ = __lt18
+				if it.Elem == "" {
+					__lt18 = ""
+				} else {
+					__lt18 = (" " + it.Elem)
+				}
 				__focusPos1++
 			}
 		}
@@ -1178,6 +1235,25 @@ func (m *Model) cellClickAt(key string) {
 					pos int
 				}{((fmt.Sprint(__copy0) + "/") + fmt.Sprint(__copy1)), __focusPos1})
 				__focusPos1++
+				var __lt17 string
+				_ = __lt17
+				if func() bool {
+					if __v, __ok := m.checked__inst0[((fmt.Sprint(__copy0) + "\x1f") + it.Id)]; __ok {
+						return __v
+					}
+					return false
+				}() {
+					__lt17 = "[x]"
+				} else {
+					__lt17 = "[ ]"
+				}
+				var __lt18 string
+				_ = __lt18
+				if it.Elem == "" {
+					__lt18 = ""
+				} else {
+					__lt18 = (" " + it.Elem)
+				}
 				__focusPos1++
 			}
 		}
@@ -1221,6 +1297,25 @@ func (m *Model) markChange(_ bool) {
 				_ = __copy1
 				_ = it
 				__focusPos1++
+				var __lt17 string
+				_ = __lt17
+				if func() bool {
+					if __v, __ok := m.checked__inst0[((fmt.Sprint(__copy0) + "\x1f") + it.Id)]; __ok {
+						return __v
+					}
+					return false
+				}() {
+					__lt17 = "[x]"
+				} else {
+					__lt17 = "[ ]"
+				}
+				var __lt18 string
+				_ = __lt18
+				if it.Elem == "" {
+					__lt18 = ""
+				} else {
+					__lt18 = (" " + it.Elem)
+				}
 				__at = append(__at, struct {
 					key string
 					pos int
@@ -1266,6 +1361,25 @@ func (m *Model) markChangeAt(key string, _ bool) {
 				_ = __copy1
 				_ = it
 				__focusPos1++
+				var __lt17 string
+				_ = __lt17
+				if func() bool {
+					if __v, __ok := m.checked__inst0[((fmt.Sprint(__copy0) + "\x1f") + it.Id)]; __ok {
+						return __v
+					}
+					return false
+				}() {
+					__lt17 = "[x]"
+				} else {
+					__lt17 = "[ ]"
+				}
+				var __lt18 string
+				_ = __lt18
+				if it.Elem == "" {
+					__lt18 = ""
+				} else {
+					__lt18 = (" " + it.Elem)
+				}
 				__at = append(__at, struct {
 					key string
 					pos int
@@ -1683,17 +1797,34 @@ func (m Model) View() tea.View {
 			part0_1Item_0Item_0 = m.__clicks.Mark(snglStop{slot: 1, pos: __focusPos1, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, part0_1Item_0Item_0)
 			__focusPos1++
 			part0_1Item_0Items = append(part0_1Item_0Items, part0_1Item_0Item_0)
-			var part0_1Item_0Item_1 string
-			part0_1Item_0Item_1Focused := ((m.__focusID == 1) && (m.__focusLoop1_cursor == __focusPos1)) && m.__focusShown()
-			part0_1Item_0Item_1Prefix := " "
-			if part0_1Item_0Item_1Focused {
-				part0_1Item_0Item_1Prefix = ">"
+			var __lt17 string
+			if func() bool {
+				if __v, __ok := m.checked__inst0[((fmt.Sprint(__copy0) + "\x1f") + it.Id)]; __ok {
+					return __v
+				}
+				return false
+			}() {
+				__lt17 = "[x]"
+			} else {
+				__lt17 = "[ ]"
 			}
-			part0_1Item_0Item_1Text := part0_1Item_0Item_1Prefix + " " + fmt.Sprint(it.Elem)
-			part0_1Item_0Item_1 = tui.Within(tui.Focused(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), part0_1Item_0Item_1Focused), tui.Avail(m.width), part0_1Item_0Item_1Text).Render(part0_1Item_0Item_1Text)
-			part0_1Item_0Item_1 = m.__clicks.Mark(snglStop{slot: 1, pos: __focusPos1, press: true, key: tea.KeyPressMsg{Code: tea.KeySpace}}, part0_1Item_0Item_1)
+			var __lt18 string
+			if it.Elem == "" {
+				__lt18 = ""
+			} else {
+				__lt18 = (" " + it.Elem)
+			}
+			var part0_1Item_0Item_5 string
+			part0_1Item_0Item_5Focused := ((m.__focusID == 1) && (m.__focusLoop1_cursor == __focusPos1)) && m.__focusShown()
+			part0_1Item_0Item_5Prefix := " "
+			if part0_1Item_0Item_5Focused {
+				part0_1Item_0Item_5Prefix = ">"
+			}
+			part0_1Item_0Item_5Text := part0_1Item_0Item_5Prefix + " " + fmt.Sprint((__lt17 + __lt18))
+			part0_1Item_0Item_5 = tui.Within(tui.Focused(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), part0_1Item_0Item_5Focused), tui.Avail(m.width), part0_1Item_0Item_5Text).Render(part0_1Item_0Item_5Text)
+			part0_1Item_0Item_5 = m.__clicks.Mark(snglStop{slot: 1, pos: __focusPos1, press: true, key: tea.KeyPressMsg{Code: tea.KeySpace}}, part0_1Item_0Item_5)
 			__focusPos1++
-			part0_1Item_0Items = append(part0_1Item_0Items, part0_1Item_0Item_1)
+			part0_1Item_0Items = append(part0_1Item_0Items, part0_1Item_0Item_5)
 		}
 		part0_1Item_0 = tui.Spaced(true, lipgloss.Top, 0, part0_1Item_0Items...)
 		if part0_1Item_0 != "" {
@@ -7102,7 +7233,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:f8fc8e5a396be2d756d373839554c532
+pass sha256:7e5f89d9ae3c4e86a9dff98fa47c3ae3
 -- run/go/fyne --
 pass sha256:5377422dc1fa781c93a8a0edcb5243cf
 -- run/go/gtk4 --

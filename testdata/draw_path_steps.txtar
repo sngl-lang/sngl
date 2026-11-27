@@ -3739,6 +3739,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -3884,36 +3886,38 @@ fun MainScreen() {
         }
         Column {
             Canvas(modifier = Modifier.size(60.dp, 40.dp)) {
-                var p: androidx.compose.ui.graphics.Path = Path()
-                var at = Point()
-                for (c in listOf(_step__record(x = 4.0, y = 12.0, cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0), *corners__inst0.map({ c: Point -> _step__record(op = SnglPathOp.LINETO, x = c.x, y = c.y, cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0) }).toTypedArray(), _step__record(op = SnglPathOp.BEZIERTO, x = 56.0, y = 36.0, cx1 = 34.0, cy1 = 12.0, cx2 = 44.0, cy2 = 12.0, r = 0.0), _step__record(op = SnglPathOp.ARCTO, x = 40.0, y = 12.0, cx1 = 56.0, cy1 = 12.0, cx2 = 0.0, cy2 = 0.0, r = 4.0), *(if (closed__inst0) listOf(_step__record(op = SnglPathOp.CLOSE, x = 0.0, y = 0.0, cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0)) else listOf<_step__record>()).toTypedArray())) {
-                    if ((c.op == SnglPathOp.MOVETO)) {
-                        p.moveTo(c.x.toFloat(), c.y.toFloat())
-                        at = Point(x = c.x, y = c.y)
-                    }
-                    if ((c.op == SnglPathOp.LINETO)) {
-                        p.lineTo(c.x.toFloat(), c.y.toFloat())
-                        at = Point(x = c.x, y = c.y)
-                    }
-                    if ((c.op == SnglPathOp.BEZIERTO)) {
-                        p.cubicTo(c.cx1.toFloat(), c.cy1.toFloat(), c.cx2.toFloat(), c.cy2.toFloat(), c.x.toFloat(), c.y.toFloat())
-                        at = Point(x = c.x, y = c.y)
-                    }
-                    if ((c.op == SnglPathOp.ARCTO)) {
-                        var a = tangentArc(at, Point(x = c.cx1, y = c.cy1), Point(x = c.x, y = c.y), c.r)
-                        if (a.degenerate) {
-                            p.lineTo(c.cx1.toFloat(), c.cy1.toFloat())
-                        } else {
-                            p.lineTo(a.tangent1.x.toFloat(), a.tangent1.y.toFloat())
-                            p.arcTo(rect = Rect(left = (a.center.x - c.r).toFloat(), top = (a.center.y - c.r).toFloat(), right = (a.center.x + c.r).toFloat(), bottom = (a.center.y + c.r).toFloat()), startAngleDegrees = ((a.start * 180.0) / 3.141592653589793).toFloat(), sweepAngleDegrees = ((a.sweep * 180.0) / 3.141592653589793).toFloat(), forceMoveTo = false)
+                scale(scale = minOf(size.width / 60f, size.height / 40f), pivot = Offset.Zero) {
+                    var p: androidx.compose.ui.graphics.Path = Path()
+                    var at = Point()
+                    for (c in listOf(_step__record(x = 4.0, y = 12.0, cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0), *corners__inst0.map({ c: Point -> _step__record(op = SnglPathOp.LINETO, x = c.x, y = c.y, cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0) }).toTypedArray(), _step__record(op = SnglPathOp.BEZIERTO, x = 56.0, y = 36.0, cx1 = 34.0, cy1 = 12.0, cx2 = 44.0, cy2 = 12.0, r = 0.0), _step__record(op = SnglPathOp.ARCTO, x = 40.0, y = 12.0, cx1 = 56.0, cy1 = 12.0, cx2 = 0.0, cy2 = 0.0, r = 4.0), *(if (closed__inst0) listOf(_step__record(op = SnglPathOp.CLOSE, x = 0.0, y = 0.0, cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0)) else listOf<_step__record>()).toTypedArray())) {
+                        if ((c.op == SnglPathOp.MOVETO)) {
+                            p.moveTo(c.x.toFloat(), c.y.toFloat())
+                            at = Point(x = c.x, y = c.y)
                         }
-                        at = a.tangent2
+                        if ((c.op == SnglPathOp.LINETO)) {
+                            p.lineTo(c.x.toFloat(), c.y.toFloat())
+                            at = Point(x = c.x, y = c.y)
+                        }
+                        if ((c.op == SnglPathOp.BEZIERTO)) {
+                            p.cubicTo(c.cx1.toFloat(), c.cy1.toFloat(), c.cx2.toFloat(), c.cy2.toFloat(), c.x.toFloat(), c.y.toFloat())
+                            at = Point(x = c.x, y = c.y)
+                        }
+                        if ((c.op == SnglPathOp.ARCTO)) {
+                            var a = tangentArc(at, Point(x = c.cx1, y = c.cy1), Point(x = c.x, y = c.y), c.r)
+                            if (a.degenerate) {
+                                p.lineTo(c.cx1.toFloat(), c.cy1.toFloat())
+                            } else {
+                                p.lineTo(a.tangent1.x.toFloat(), a.tangent1.y.toFloat())
+                                p.arcTo(rect = Rect(left = (a.center.x - c.r).toFloat(), top = (a.center.y - c.r).toFloat(), right = (a.center.x + c.r).toFloat(), bottom = (a.center.y + c.r).toFloat()), startAngleDegrees = ((a.start * 180.0) / 3.141592653589793).toFloat(), sweepAngleDegrees = ((a.sweep * 180.0) / 3.141592653589793).toFloat(), forceMoveTo = false)
+                            }
+                            at = a.tangent2
+                        }
+                        if ((c.op == SnglPathOp.CLOSE)) {
+                            p.close()
+                        }
                     }
-                    if ((c.op == SnglPathOp.CLOSE)) {
-                        p.close()
-                    }
+                    drawPath(path = p, color = androidx.compose.ui.graphics.Color(red = 153, green = 51, blue = 102, alpha = 255), style = Stroke(width = 2.0.toFloat(), cap = strokeCap(SnglLineCap.BUTT), join = strokeJoin(SnglLineJoin.MITER)))
                 }
-                drawPath(path = p, color = androidx.compose.ui.graphics.Color(red = 153, green = 51, blue = 102, alpha = 255), style = Stroke(width = 2.0.toFloat(), cap = strokeCap(SnglLineCap.BUTT), join = strokeJoin(SnglLineJoin.MITER)))
             }
             Button(onClick = {
                 closed__inst0 = true
@@ -3987,6 +3991,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.ConcurrentHashMap
@@ -4065,6 +4070,18 @@ class SnglImageEvents(val load: () -> Unit, val error: (String) -> Unit)
 
 val LocalSnglImageEvents = staticCompositionLocalOf<SnglImageEvents?> { null }
 
+// How a picture is scaled into its frame: ui.image's `fit`, by its member's
+// name, as the CSS object-fit it is named after scales it.
+val LocalSnglImageFit = staticCompositionLocalOf { ContentScale.Fit }
+
+fun snglContentScale(fit: String): ContentScale = when (fit) {
+    "cover" -> ContentScale.Crop
+    "fill" -> ContentScale.FillBounds
+    "none" -> ContentScale.None
+    "scaleDown" -> ContentScale.Inside
+    else -> ContentScale.Fit
+}
+
 // SnglImage is an image on this platform: a box holding its source, which
 // reports to it. The box hands its own size down as the source's least, so a
 // source fills a box the image's style sizes, as html's `<img>` fills its
@@ -4072,11 +4089,15 @@ val LocalSnglImageEvents = staticCompositionLocalOf<SnglImageEvents?> { null }
 @Composable
 fun SnglImage(
     modifier: Modifier = Modifier,
+    fit: String = "contain",
     onLoad: () -> Unit = {},
     onError: (String) -> Unit = {},
     src: @Composable () -> Unit,
 ) {
-    CompositionLocalProvider(LocalSnglImageEvents provides SnglImageEvents(onLoad, onError)) {
+    CompositionLocalProvider(
+        LocalSnglImageEvents provides SnglImageEvents(onLoad, onError),
+        LocalSnglImageFit provides snglContentScale(fit),
+    ) {
         Box(modifier = modifier, propagateMinConstraints = true) { src() }
     }
 }
@@ -4094,7 +4115,7 @@ fun SnglAssetImage(url: String) {
         }
     }
     bmp ?: return
-    Image(bitmap = bmp, contentDescription = null, modifier = Modifier)
+    Image(bitmap = bmp, contentDescription = null, contentScale = LocalSnglImageFit.current, modifier = Modifier)
 }
 
 // SnglRemoteImage is the picture a URL names, fetched while the program runs:
@@ -4124,7 +4145,7 @@ fun SnglRemoteImage(url: String) {
         }
     }
     val shown = bmp ?: return
-    Image(bitmap = shown, contentDescription = null, modifier = Modifier)
+    Image(bitmap = shown, contentDescription = null, contentScale = LocalSnglImageFit.current, modifier = Modifier)
 }
 -- out/none/html/index.html --
 <!-- Code generated by sngl (html) from draw_path_steps.sngl; DO NOT EDIT. -->
@@ -4239,6 +4260,6 @@ pass sha256:5646c6196dc7557d5e9ae98cf2867b16
 -- run/go/gtk4 --
 pass sha256:163e8742a2d81fd577818f82e0d08b0d
 -- run/kotlin/android --
-pass sha256:b50c98625b2537e03b81d372ffc9ccdf
+pass sha256:735324591a2f5f9cea52b3c5b0785afd
 -- run/none/html --
 pass sha256:e7a97635a33907e91336debbd158dd39

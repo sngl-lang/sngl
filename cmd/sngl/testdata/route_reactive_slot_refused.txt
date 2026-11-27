@@ -11,8 +11,8 @@
 # window itself.
 
 ! sngl generate --language go --platform html -o out app.sngl
-stderr 'route /p has a server-side action'
-stderr 'cannot emit both for one window'
+stderr '/p has a server-side action'
+stderr 'html cannot do both for one page'
 ! exists out/server.go
 
 -- go.mod --

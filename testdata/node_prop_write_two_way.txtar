@@ -475,46 +475,60 @@ func (m Model) View() tea.View {
 	var content string
 	if m.visible__inst0 {
 		var contentChildren []string
-		var content_0 string
-		content_0Focused := (m.__focusID == 0)
-		content_0Prefix := " "
-		if content_0Focused {
-			content_0Prefix = ">"
-		}
-		content_0Text := content_0Prefix + " " + fmt.Sprint("bound")
-		content_0 = tui.Within(tui.Focused(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), content_0Focused), tui.Avail(m.width), content_0Text).Render(content_0Text)
-		content_0 = m.__clicks.Mark(snglStop{slot: 0, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeySpace}}, content_0)
-		contentChildren = append(contentChildren, content_0)
-		var content_1 string
-		content_1Focused := (m.__focusID == 1)
-		content_1Prefix := " "
-		if content_1Focused {
-			content_1Prefix = ">"
-		}
-		content_1Text := content_1Prefix + " " + fmt.Sprint("free")
-		content_1 = tui.Within(tui.Focused(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), content_1Focused), tui.Avail(m.width), content_1Text).Render(content_1Text)
-		content_1 = m.__clicks.Mark(snglStop{slot: 1, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeySpace}}, content_1)
-		contentChildren = append(contentChildren, content_1)
 		var __lt17 string
-		if m.checked__inst0 {
-			__lt17 = "on"
+		if m.shown__inst0 {
+			__lt17 = "[x]"
 		} else {
-			__lt17 = "off"
+			__lt17 = "[ ]"
 		}
-		var content_4 string
-		content_4Text := fmt.Sprint(__lt17)
-		content_4 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), content_4Text).Render(content_4Text)
-		contentChildren = append(contentChildren, content_4)
-		var content_5 string
-		content_5Focused := (m.__focusID == 2)
-		content_5Prefix := " "
-		if content_5Focused {
-			content_5Prefix = ">"
+		__lt18 := " bound"
+		var content_3 string
+		content_3Focused := (m.__focusID == 0)
+		content_3Prefix := " "
+		if content_3Focused {
+			content_3Prefix = ">"
 		}
-		content_5Text := content_5Prefix + " " + fmt.Sprint("flip")
-		content_5 = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), content_5Focused), tui.Avail(m.width), content_5Text).Render(content_5Text)
-		content_5 = m.__clicks.Mark(snglStop{slot: 2, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, content_5)
-		contentChildren = append(contentChildren, content_5)
+		content_3Text := content_3Prefix + " " + fmt.Sprint((__lt17 + __lt18))
+		content_3 = tui.Within(tui.Focused(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), content_3Focused), tui.Avail(m.width), content_3Text).Render(content_3Text)
+		content_3 = m.__clicks.Mark(snglStop{slot: 0, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeySpace}}, content_3)
+		contentChildren = append(contentChildren, content_3)
+		var __lt19 string
+		if m.checked__inst0 {
+			__lt19 = "[x]"
+		} else {
+			__lt19 = "[ ]"
+		}
+		__lt20 := " free"
+		var content_7 string
+		content_7Focused := (m.__focusID == 1)
+		content_7Prefix := " "
+		if content_7Focused {
+			content_7Prefix = ">"
+		}
+		content_7Text := content_7Prefix + " " + fmt.Sprint((__lt19 + __lt20))
+		content_7 = tui.Within(tui.Focused(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), content_7Focused), tui.Avail(m.width), content_7Text).Render(content_7Text)
+		content_7 = m.__clicks.Mark(snglStop{slot: 1, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeySpace}}, content_7)
+		contentChildren = append(contentChildren, content_7)
+		var __lt21 string
+		if m.checked__inst0 {
+			__lt21 = "on"
+		} else {
+			__lt21 = "off"
+		}
+		var content_10 string
+		content_10Text := fmt.Sprint(__lt21)
+		content_10 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), content_10Text).Render(content_10Text)
+		contentChildren = append(contentChildren, content_10)
+		var content_11 string
+		content_11Focused := (m.__focusID == 2)
+		content_11Prefix := " "
+		if content_11Focused {
+			content_11Prefix = ">"
+		}
+		content_11Text := content_11Prefix + " " + fmt.Sprint("flip")
+		content_11 = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), content_11Focused), tui.Avail(m.width), content_11Text).Render(content_11Text)
+		content_11 = m.__clicks.Mark(snglStop{slot: 2, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, content_11)
+		contentChildren = append(contentChildren, content_11)
 		content = lipgloss.JoinVertical(lipgloss.Left, contentChildren...)
 	}
 	content = m.__clicks.Scan(content, 0, 0)
@@ -3777,7 +3791,7 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:568e32de7d46bf37f93a5b973bf15d3b
+pass sha256:10af46b3d8e3f1c497494dd67ecafbff
 -- run/go/fyne --
 pass sha256:5bb07b8ea50d2deff00180019545355a
 -- run/go/gtk4 --

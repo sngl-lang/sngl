@@ -48,7 +48,7 @@ func testATimerGatedOnAHoistedTempTicks(t test.Test, c counter) {
     t.assert(c.n >= 5)
 }
 -- testrun/android/kotlin/app.sngl/counter/1 --
-sha256:3754a661718ad04b86a020f3c8d027fd
+sha256:0f0dbe3160b29354ef6f76346dbe58f3
 {
   "results": [
     {
