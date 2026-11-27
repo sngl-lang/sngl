@@ -270,6 +270,7 @@ type irAnalysis struct {
 	// may draw nothing, and focus is moved off one once Update has run.
 	settles bool
 	gc      *golang.GoIRContext
+	deps    *codegen.DepTracker
 	// loopTimers are the schedules written under a loop (loop_timers.go).
 	timers []codegen.LoopTimer
 	// owners is triggerOwners' answer for the view, in a test build.
@@ -327,6 +328,7 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAnalysis {
 	info := &irAnalysis{
 		CommonAnalysis: ctx.Analysis,
 		gc:             gc,
+		deps:           ctx.Deps,
 		tests:          codegen.BuildsTests(ctx.Pkg),
 	}
 	pkg := ctx.Pkg
@@ -1343,7 +1345,7 @@ func emitIRButtonHandlersWalk(b *strings.Builder, stmts []ir.Stmt, temps map[*ir
 		for _, line := range handlerLines(gc, block) {
 			fmt.Fprintf(b, "\t\t\t%s\n", line)
 		}
-		syncMutatedInputs(b, block, info.widgets, info.binds, gc)
+		syncMutatedInputs(b, block, info)
 	}
 
 	for _, s := range stmts {
@@ -1612,7 +1614,7 @@ func emitBtDirectInvokers(b *strings.Builder, stmts []ir.Stmt, keyed []btEventIn
 					fmt.Fprintf(b, "\t%s\n", line)
 				}
 			}
-			syncMutatedInputs(b, h.Func.Block, info.widgets, info.binds, gc)
+			syncMutatedInputs(b, h.Func.Block, info)
 			drawAfterUpdate(b)
 			b.WriteString("}\n\n")
 		}
@@ -1805,7 +1807,7 @@ func emitWidgetPayloadHandlers(b *strings.Builder, info *irAnalysis, gc *golang.
 					fmt.Fprintf(b, "\t%s\n", line)
 				}
 			}
-			syncMutatedInputs(b, h.Func.Block, info.widgets, info.binds, gc)
+			syncMutatedInputs(b, h.Func.Block, info)
 			drawAfterUpdate(b)
 			b.WriteString("}\n\n")
 			if w.node.ID == "" || strings.HasPrefix(w.node.ID, "__n") || !info.tests {
@@ -1840,7 +1842,7 @@ func emitWidgetSubmit(b *strings.Builder, w widgetInfo, hasChange bool, info *ir
 			fmt.Fprintf(b, "\t%s\n", line)
 		}
 	}
-	syncMutatedInputs(b, h.Func.Block, info.widgets, info.binds, gc)
+	syncMutatedInputs(b, h.Func.Block, info)
 	drawAfterUpdate(b)
 	b.WriteString("}\n\n")
 	if w.node.ID == "" || strings.HasPrefix(w.node.ID, "__n") || !info.tests {
@@ -1955,10 +1957,11 @@ func nodeFocusSlotIdx(n *ir.NodeInst) int {
 	return id
 }
 
-func syncMutatedInputs(b *strings.Builder, stmts []ir.Stmt, widgets []widgetInfo, binds []irBind, gc *golang.GoIRContext) {
+func syncMutatedInputs(b *strings.Builder, stmts []ir.Stmt, info *irAnalysis) {
+	widgets, binds := info.widgets, info.binds
 	mutated := make(map[string]bool)
 	for _, stmt := range stmts {
-		for v := range codegen.MutatedFields(nil, nil, stmt) {
+		for v := range codegen.MutatedFields(nil, info.deps, stmt) {
 			mutated[v.SymName()] = true
 		}
 	}
@@ -2063,7 +2066,7 @@ func emitScreenBack(b *strings.Builder, info *irAnalysis, gc *golang.GoIRContext
 	for _, line := range handlerLines(gc, h.Func.Block) {
 		fmt.Fprintf(b, "\t\t\t%s\n", line)
 	}
-	syncMutatedInputs(b, h.Func.Block, info.widgets, info.binds, gc)
+	syncMutatedInputs(b, h.Func.Block, info)
 }
 
 // screenKeyMethod is the Model method running the window's `@key`.
@@ -2200,7 +2203,7 @@ func emitScreenKeyMethod(b *strings.Builder, info *irAnalysis, gc *golang.GoIRCo
 		}
 	}
 	b.WriteString("\t}()\n")
-	syncMutatedInputs(b, h.Func.Block, info.widgets, info.binds, gc)
+	syncMutatedInputs(b, h.Func.Block, info)
 	b.WriteString("\treturn __stopped\n")
 	b.WriteString("}\n\n")
 }
@@ -2213,7 +2216,7 @@ func emitScreenClosedHandler(b *strings.Builder, n *ir.NodeInst, info *irAnalysi
 	for _, line := range handlerLines(gc, h.Func.Block) {
 		fmt.Fprintf(b, "%s%s\n", indent, line)
 	}
-	syncMutatedInputs(b, h.Func.Block, info.widgets, info.binds, gc)
+	syncMutatedInputs(b, h.Func.Block, info)
 }
 
 // searchField is the Model's textinput a searchable window's search line is.
@@ -2313,7 +2316,7 @@ func emitScreenParamHandler(b *strings.Builder, n *ir.NodeInst, event, arg strin
 			fmt.Fprintf(b, "%s\t%s\n", indent, line)
 		}
 	}
-	syncMutatedInputs(b, h.Func.Block, info.widgets, info.binds, gc)
+	syncMutatedInputs(b, h.Func.Block, info)
 	fmt.Fprintf(b, "%s}\n", indent)
 }
 

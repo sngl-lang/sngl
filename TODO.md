@@ -162,9 +162,10 @@ service, showing a native widget, a slider — not media-specific.
 
 ### bubbletea
 
-- [ ] Assigning `""` to a `:value`-bound var does not clear the input: the
-  handler writes only the var, never `SetValue`, and `Update` copies the
-  focused input's stale text back.
+- [X] Assigning `""` to a `:value`-bound var does not clear the input
+  (`cmd/sngl/testdata/input_cleared_by_write_runs.txt`): the handler's resync
+  of the widgets it writes asked `MutatedFields` with no tracker, which
+  answers nothing, so no handler ever called `SetValue`.
 - [X] `ui.checkbox` draws no checked/unchecked glyph (`cmd/sngl/testdata/checkbox_bubbletea_glyph_runs.txt`)
   (`lib/platform/bubbletea/bubbletea.sngl` ignores `checked`).
 - [ ] A focused row in a list as the selection, moved with `j`/`k`, without

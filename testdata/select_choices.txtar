@@ -709,6 +709,7 @@ func (m *Model) __widget0_change(__v string) {
 	l := __v
 	_ = l
 	m.choose__inst0(l)
+	m.widget0.SetValue(m.label__inst0)
 	_ = m.View()
 }
 
@@ -4443,7 +4444,7 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:76f8133920d1c74d89e8b15230a57db9
+pass sha256:6aa8b6c9a6c3089d8fd9668b0f889fa6
 -- run/go/fyne --
 pass sha256:d4a9fbed50d8f28a19160cc37d96e9c4
 -- run/go/gtk4 --
