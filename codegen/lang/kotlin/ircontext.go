@@ -1750,7 +1750,7 @@ func ktZeroFor(t *ir.Type) string {
 			}
 			body := ""
 			if t.Sig.Return != nil && t.Sig.Return.Kind != ir.TypeVoid {
-				body = " " + ktZeroFor(t.Sig.Return)
+				body = " " + KtFieldZero(t.Sig.Return)
 			}
 			return "{ " + strings.Join(params, ", ") + " ->" + body + " }"
 		}

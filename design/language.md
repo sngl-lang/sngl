@@ -806,7 +806,11 @@ an undeclared `Response` and `Failure`
 waits for an async call (`ir.Func.IsAsync`), and a func-typed slot -- a var,
 a parameter, a component's prop -- is colored async when points-to says an
 async function may flow into it (`colorAsyncSlots`, stamping
-`FuncSig.Color`). The color travels with the type, so a call through the
+`FuncSig.Color`), and so is a struct's function field where the check
+declaring the struct has not ended; a library struct's is frozen by then,
+and `codegen.CommonAnalysis.AsyncFields` carries the program's answer for it
+(`testdata/android_func_field_zero_struct_payload.txtar` for the field's
+default, `cmd/sngl/testdata/sql_runs.txt` for a library one). The color travels with the type, so a call through the
 slot waits (`ir.CallsAsyncValue`) after a lowering has moved it somewhere
 points-to never saw, as an instance built at run time does with its props
 (`testdata/funcvar_prop_async.txtar`). The one refusal is rule 3: a function

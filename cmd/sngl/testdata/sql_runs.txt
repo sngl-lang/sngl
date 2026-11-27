@@ -3,20 +3,20 @@
 # Robolectric through the platform's own SQLiteDatabase.
 
 sngl test --platform=none app.sngl
-stdout '8 tests, 0 failures'
+stdout '9 tests, 0 failures'
 ! stderr .
 
 sngl test --platform=bubbletea --language=go app.sngl
-stdout '8 tests, 0 failures'
+stdout '9 tests, 0 failures'
 
 sngl test --platform=fyne --language=go app.sngl
-stdout '8 tests, 0 failures'
+stdout '9 tests, 0 failures'
 
 sngl test --platform=gtk4 --language=go app.sngl
-stdout '8 tests, 0 failures'
+stdout '9 tests, 0 failures'
 
 sngl test --platform=android --language=kotlin app.sngl
-stdout '8 tests, 0 failures'
+stdout '9 tests, 0 failures'
 
 # A target that writes no statement skips the tests, naming why.
 sngl test --platform=html app.sngl
@@ -29,6 +29,7 @@ stdout 'the program queries a database, which html/none cannot yet'
 
 import async "sngl:async"
 import books "sql:./db/queries.sql"
+import sql "sngl:sql"
 import test "sngl:test"
 import ui "sngl:ui"
 
@@ -162,6 +163,34 @@ func testTrigger(t test.Test) {
     }
 }
 
+// A connection the host holds, which every statement goes through in place of
+// source: here one answering the same row whatever it is asked, which no
+// database holds.
+func served(s sql.Statement, life async.Lifetime) async.Result[string] {
+    return {ok=`[{"id":7,"title":"Served","pages":null,"rating":4.5,"lent":false,"added":null,"due":null}]`}
+}
+
+func servedExec(s sql.Statement, life async.Lifetime) async.Result[sql.Executed] {
+    return {ok={rows=1, lastId=7}}
+}
+
+func testConnection(t test.Test) {
+    t.setContext(books.source, ":memory:unserved")
+    t.setContext(books.connection, sql.Connection{query=served, exec=servedExec})
+    t.assert(add("Tehanu") == 7)
+    match var b = books.getBookCall(id=99) {
+        ok { t.assert(b != null && b.title == "Served") }
+        failed { t.assert(b.message == "") }
+    }
+    // Without it, source, where nothing was added.
+    t.setContext(books.connection, null)
+    t.assert(books.create().ok == 4)
+    match var b = books.getBookCall(id=99) {
+        ok { t.assert(b == null) }
+        failed { t.assert(b.message == "") }
+    }
+}
+
 component shelf ui.node {
     var pattern = "%Wizard%"
     var found option[list[books.FindBooksRow]] = null
@@ -241,9 +270,13 @@ DELETE FROM books WHERE id = ?;
 -- name: Logged :many
 SELECT what FROM log WHERE book = ?;
 -- testrun/android/kotlin/app.sngl/_/1 --
-sha256:6d3cb0eba13de6539991e49cf16d2052
+sha256:029f03b4832c292e58dbb2a13507692e
 {
   "results": [
+    {
+      "Desc": "Connection",
+      "Passed": true
+    },
     {
       "Desc": "Constraint",
       "Passed": true
@@ -275,7 +308,7 @@ sha256:6d3cb0eba13de6539991e49cf16d2052
   ]
 }
 -- testrun/android/kotlin/app.sngl/shelf/1 --
-sha256:d0b569864339c08e24d3bbdc0668c041
+sha256:3a8c98ee4ebc8a1b657d8a6f5c04ab6e
 {
   "results": [
     {
@@ -285,9 +318,13 @@ sha256:d0b569864339c08e24d3bbdc0668c041
   ]
 }
 -- testrun/bubbletea/go/app.sngl/_/1 --
-sha256:0aaf3e09dc481d1b79102bdb2d87f0b5
+sha256:1c992ec435cbc7b5b0f0b791bae5b660
 {
   "results": [
+    {
+      "Desc": "Connection",
+      "Passed": true
+    },
     {
       "Desc": "Constraint",
       "Passed": true
@@ -319,7 +356,7 @@ sha256:0aaf3e09dc481d1b79102bdb2d87f0b5
   ]
 }
 -- testrun/bubbletea/go/app.sngl/shelf/1 --
-sha256:4d126dc5e83e28a0e781c367b2bee0e0
+sha256:fad964866234176db52214e057e9998b
 {
   "results": [
     {
@@ -329,9 +366,13 @@ sha256:4d126dc5e83e28a0e781c367b2bee0e0
   ]
 }
 -- testrun/fyne/go/app.sngl/_/1 --
-sha256:3efab6b53e98592a6a0c616ad85f6a71
+sha256:a82bbf6a4f06e0f4d717844076e7042a
 {
   "results": [
+    {
+      "Desc": "Connection",
+      "Passed": true
+    },
     {
       "Desc": "Constraint",
       "Passed": true
@@ -363,7 +404,7 @@ sha256:3efab6b53e98592a6a0c616ad85f6a71
   ]
 }
 -- testrun/fyne/go/app.sngl/shelf/1 --
-sha256:54c1dade596f50e6eca2fd075de08afa
+sha256:466a3cdeaafdc00d769aba035b1f9280
 {
   "results": [
     {
@@ -373,9 +414,13 @@ sha256:54c1dade596f50e6eca2fd075de08afa
   ]
 }
 -- testrun/gtk4/go/app.sngl/_/1 --
-sha256:c55033349d0217f68aa98546d8df8eb1
+sha256:5a78da3ef73985c80ddb7f968c0e8463
 {
   "results": [
+    {
+      "Desc": "Connection",
+      "Passed": true
+    },
     {
       "Desc": "Constraint",
       "Passed": true
@@ -407,7 +452,7 @@ sha256:c55033349d0217f68aa98546d8df8eb1
   ]
 }
 -- testrun/gtk4/go/app.sngl/shelf/1 --
-sha256:8d8a8381144aead54ef1615551864ba8
+sha256:44a36b110db5f9a2dd9012f83990d0a4
 {
   "results": [
     {

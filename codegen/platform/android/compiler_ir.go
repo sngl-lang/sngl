@@ -684,7 +684,14 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		}
 		fmt.Fprintf(&body, "data class %s(\n", exportName(sd.Name))
 		for i, f := range sd.Fields {
-			ktType := kotlin.IRTypeToKt(f.Type)
+			ft := f.Type
+			if ft != nil && ft.Kind == ir.TypeFunc && ft.Sig != nil && info.AsyncFields[sd.Name+"."+f.Name] {
+				async, sig := *ft, *ft.Sig
+				sig.Color = ir.ColorAsync
+				async.Sig = &sig
+				ft = &async
+			}
+			ktType := kotlin.IRTypeToKt(ft)
 			def := " = " + kotlin.KtFieldZero(f.Type)
 			if f.Default != nil {
 				// A literal default is emitted as written, and so is a struct

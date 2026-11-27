@@ -102,5 +102,5 @@ func enumZeroKt(t *ir.Type) string {
 	if first.Payload == nil {
 		return enumLitKt(t, first.Name, "")
 	}
-	return enumLitKt(t, first.Name, ktZeroFor(ir.MemberPayload(t, first.Name)))
+	return enumLitKt(t, first.Name, KtFieldZero(ir.MemberPayload(t, first.Name)))
 }

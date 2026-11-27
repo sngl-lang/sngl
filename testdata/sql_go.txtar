@@ -95,15 +95,15 @@ type Measurement struct {
 	Rem float64
 }
 
-type Result__Executed struct {
-	tag    int
-	Ok     Executed
-	Failed Failure
-}
-
 type Result__string struct {
 	tag    int
 	Ok     string
+	Failed Failure
+}
+
+type Result__Executed struct {
+	tag    int
+	Ok     Executed
 	Failed Failure
 }
 
@@ -137,6 +137,23 @@ type Result__list_FindRow struct {
 	Failed Failure
 }
 
+type Connection struct {
+	Query func(Statement, Lifetime) Result__string
+	Exec  func(Statement, Lifetime) Result__Executed
+}
+
+type Statement struct {
+	Text     string
+	Args     string
+	ArgKinds []string
+	Columns  []string
+	Kinds    []string
+}
+
+type Lifetime struct {
+	_id int
+}
+
 type Failure struct {
 	Kind    string
 	Message string
@@ -155,10 +172,6 @@ type FindRow struct {
 type __anon_key_n_a1dba7 struct {
 	Key string
 	N   int
-}
-
-type Lifetime struct {
-	_id int
 }
 
 type Style struct {
@@ -295,19 +308,7 @@ func (m *Model) SetTerminalSize(w, h int) {
 }
 
 func AddCall(title string, pages *int64, life Lifetime) Result__int64 {
-	__match1 := func() Result__Executed {
-		__snglN, __snglL, __snglF := snglsql.Exec(snglasync.Context(life._id), snglsqlite.Engine, ":memory:", "\nINSERT INTO books (title, pages) VALUES (?, ?)", (((("[" + sngljson.Encode[string](title, &sngljson.Codec{Kind: sngljson.String})) + ",") + sngljson.Encode[*int64](pages, &sngljson.Codec{Kind: sngljson.Option, Elem: &sngljson.Codec{Kind: sngljson.Int}})) + "]"), nil)
-		if __snglF != nil {
-			if __snglF.Cancelled {
-				return Result__Executed{tag: 1, Failed: Failure{Kind: "cancelled", Message: __snglF.Message}}
-			}
-			if __snglF.Code != "" {
-				return Result__Executed{tag: 1, Failed: Failure{Kind: "server", Message: __snglF.Message, Code: __snglF.Code}}
-			}
-			return Result__Executed{tag: 1, Failed: Failure{Kind: "transport", Message: __snglF.Message}}
-		}
-		return Result__Executed{tag: 0, Ok: Executed{Rows: __snglN, LastId: __snglL}}
-	}()
+	__match1 := _exec(Statement{Text: "\nINSERT INTO books (title, pages) VALUES (?, ?)", Args: (((("[" + sngljson.Encode[string](title, &sngljson.Codec{Kind: sngljson.String})) + ",") + sngljson.Encode[*int64](pages, &sngljson.Codec{Kind: sngljson.Option, Elem: &sngljson.Codec{Kind: sngljson.Int}})) + "]"), ArgKinds: []string{}, Columns: []string{}, Kinds: []string{}}, life)
 	switch {
 	case (__match1.tag == 1):
 		r := __match1.Failed
@@ -319,20 +320,31 @@ func AddCall(title string, pages *int64, life Lifetime) Result__int64 {
 	return Result__int64{tag: 0, Ok: 0}
 }
 
-func CountCall(life Lifetime) Result__option_int64 {
-	__match2 := _one__CountRow(_rows__CountRow(func() Result__string {
-		__snglR, __snglF := snglsql.Query(snglasync.Context(life._id), snglsqlite.Engine, ":memory:", "SELECT count(*) FROM books", "[]", nil, []string{"count"}, nil)
+func _exec(s Statement, life Lifetime) Result__Executed {
+	return _execThrough(nil, s, life)
+}
+
+func _execThrough(c *Connection, s Statement, life Lifetime) Result__Executed {
+	if c != nil {
+		return (*(c)).Exec(s, life)
+	}
+	return func() Result__Executed {
+		__snglN, __snglL, __snglF := snglsql.Exec(snglasync.Context(life._id), snglsqlite.Engine, ":memory:", s.Text, s.Args, s.ArgKinds)
 		if __snglF != nil {
 			if __snglF.Cancelled {
-				return Result__string{tag: 1, Failed: Failure{Kind: "cancelled", Message: __snglF.Message}}
+				return Result__Executed{tag: 1, Failed: Failure{Kind: "cancelled", Message: __snglF.Message}}
 			}
 			if __snglF.Code != "" {
-				return Result__string{tag: 1, Failed: Failure{Kind: "server", Message: __snglF.Message, Code: __snglF.Code}}
+				return Result__Executed{tag: 1, Failed: Failure{Kind: "server", Message: __snglF.Message, Code: __snglF.Code}}
 			}
-			return Result__string{tag: 1, Failed: Failure{Kind: "transport", Message: __snglF.Message}}
+			return Result__Executed{tag: 1, Failed: Failure{Kind: "transport", Message: __snglF.Message}}
 		}
-		return Result__string{tag: 0, Ok: __snglR}
-	}()))
+		return Result__Executed{tag: 0, Ok: Executed{Rows: __snglN, LastId: __snglL}}
+	}()
+}
+
+func CountCall(life Lifetime) Result__option_int64 {
+	__match2 := _one__CountRow(_rows__CountRow(_query(Statement{Text: "SELECT count(*) FROM books", Args: "[]", ArgKinds: []string{}, Columns: []string{"count"}, Kinds: []string{}}, life)))
 	switch {
 	case (__match2.tag == 1):
 		r := __match2.Failed
@@ -406,9 +418,16 @@ func _rows__FindRow(r Result__string) Result__list_FindRow {
 	return Result__list_FindRow{tag: 0, Ok: []FindRow{}}
 }
 
-func FindCall(pattern string, life Lifetime) Result__list_FindRow {
-	return _rows__FindRow(func() Result__string {
-		__snglR, __snglF := snglsql.Query(snglasync.Context(life._id), snglsqlite.Engine, ":memory:", "SELECT id, title FROM books WHERE title LIKE ?1", (("[" + sngljson.Encode[string](pattern, &sngljson.Codec{Kind: sngljson.String})) + "]"), nil, []string{"id", "title"}, nil)
+func _query(s Statement, life Lifetime) Result__string {
+	return _queryThrough(nil, s, life)
+}
+
+func _queryThrough(c *Connection, s Statement, life Lifetime) Result__string {
+	if c != nil {
+		return (*(c)).Query(s, life)
+	}
+	return func() Result__string {
+		__snglR, __snglF := snglsql.Query(snglasync.Context(life._id), snglsqlite.Engine, ":memory:", s.Text, s.Args, s.ArgKinds, s.Columns, s.Kinds)
 		if __snglF != nil {
 			if __snglF.Cancelled {
 				return Result__string{tag: 1, Failed: Failure{Kind: "cancelled", Message: __snglF.Message}}
@@ -419,7 +438,11 @@ func FindCall(pattern string, life Lifetime) Result__list_FindRow {
 			return Result__string{tag: 1, Failed: Failure{Kind: "transport", Message: __snglF.Message}}
 		}
 		return Result__string{tag: 0, Ok: __snglR}
-	}())
+	}()
+}
+
+func FindCall(pattern string, life Lifetime) Result__list_FindRow {
+	return _rows__FindRow(_query(Statement{Text: "SELECT id, title FROM books WHERE title LIKE ?1", Args: (("[" + sngljson.Encode[string](pattern, &sngljson.Codec{Kind: sngljson.String})) + "]"), ArgKinds: []string{}, Columns: []string{"id", "title"}, Kinds: []string{}}, life))
 }
 
 func Classify(f Failure) Failure {
@@ -1227,4 +1250,4 @@ func (m Model) snapshotRef() *Model {
 	return &s
 }
 -- run/go/bubbletea --
-pass sha256:642720710ec11e950c0d9e07027f9c38
+pass sha256:6c33a50124f5a59b92f22388b44f4f4c

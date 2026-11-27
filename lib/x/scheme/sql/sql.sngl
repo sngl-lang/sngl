@@ -49,8 +49,10 @@ import marks "sngl:internal/marks"
 //     itself, null until an answer and where the answer was no row, which
 //     `pending` tells apart. A query whose parameter is a date or a time
 //     has none, since a key is compared and each target holds its own.
-//   - **`source`**, a context naming the database, **`schema`**, the
-//     schema's statements, and **`create`**, which runs them.
+//   - **`source`**, a context naming the database, **`connection`**, a
+//     context holding an `sql.Connection` every statement goes through in
+//     its place where one is provided, **`schema`**, the schema's
+//     statements, and **`create`**, which runs them.
 //
 // A column's type is the one its width holds on every target: an `integer`
 // on PostgreSQL an `int`, a `bigint` an `int64`, and SQLite's `INTEGER` an

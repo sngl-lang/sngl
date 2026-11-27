@@ -318,6 +318,21 @@ package's two generic helpers, `_rows` and `_one`, copied per row type
 where a target writes no type parameter. A `:one` answers an option of its
 row, null where there is none, as no row is an answer rather than a failure.
 
+**A connection is a context, beside the source.** Every statement goes
+through the package's `_query` or `_exec`, which hand it to the `connection`
+context's `sql.Connection` where one is provided and to `sql.query` or
+`sql.exec` at `source` where none is. A host that already holds the database
+open -- a SQLite file it writes through a SQLite of its own, which a second
+copy in one process would not see the locks of -- provides its connection
+around the subtree that queries, and each package's is provided apart, so a
+program reaching several databases its own way needs no registry naming
+them. A context is narrowed only as a parameter, so `_query` passes it to
+`_queryThrough`. `Connection`'s fields are functions an async one flows
+into, and the library is frozen before a program fills them, so their color
+is the program's points-to's alone: `codegen.CommonAnalysis.AsyncFields`
+names them, and android declares each `suspend`. The run is
+`testConnection` in `cmd/sngl/testdata/sql_runs.txt`.
+
 **A component is a read's alone.** sqlc's `:one` says how many rows come
 back, not whether the statement writes, and an INSERT … RETURNING is one:
 mounted, its component would insert, and again on every change of key. So a

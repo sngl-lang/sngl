@@ -80,6 +80,23 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.text.TextStyle
 
+data class Connection(
+    var query: (Statement, Lifetime) -> SnglResult__string = { _: Statement, _: Lifetime -> SnglResult__string.Ok("") },
+    var exec: (Statement, Lifetime) -> SnglResult__Executed = { _: Statement, _: Lifetime -> SnglResult__Executed.Ok(Executed()) }
+)
+
+data class Statement(
+    var text: String = "",
+    var args: String = "[]",
+    var argKinds: List<String> = listOf(),
+    var columns: List<String> = listOf(),
+    var kinds: List<String> = listOf()
+)
+
+data class Lifetime(
+    var _id: Int = 0
+)
+
 data class Failure(
     var kind: SnglFailureKind = SnglFailureKind.TRANSPORT,
     var message: String = "",
@@ -100,10 +117,6 @@ data class __anon_key_n_a1dba7(
     var n: Int = 0
 )
 
-data class Lifetime(
-    var _id: Int = 0
-)
-
 data class Executed(
     var rows: Long = 0,
     var lastId: Long = 0
@@ -115,26 +128,15 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
-enum class SnglFailureKind(private val sngl: String) {
-    TRANSPORT("transport"),
-    TIMEOUT("timeout"),
-    AUTH("auth"),
-    REQUEST("request"),
-    SERVER("server"),
-    DECODE("decode"),
-    CANCELLED("cancelled");
 
-    override fun toString(): String = sngl
+sealed class SnglResult__string {
+    data class Ok(val value: String) : SnglResult__string()
+    data class Failed(val value: Failure) : SnglResult__string()
 }
 
 sealed class SnglResult__Executed {
     data class Ok(val value: Executed) : SnglResult__Executed()
     data class Failed(val value: Failure) : SnglResult__Executed()
-}
-
-sealed class SnglResult__string {
-    data class Ok(val value: String) : SnglResult__string()
-    data class Failed(val value: Failure) : SnglResult__string()
 }
 
 sealed class SnglResult__int64 {
@@ -160,6 +162,18 @@ sealed class SnglResult__list_CountRow {
 sealed class SnglResult__list_FindRow {
     data class Ok(val value: List<FindRow>) : SnglResult__list_FindRow()
     data class Failed(val value: Failure) : SnglResult__list_FindRow()
+}
+
+enum class SnglFailureKind(private val sngl: String) {
+    TRANSPORT("transport"),
+    TIMEOUT("timeout"),
+    AUTH("auth"),
+    REQUEST("request"),
+    SERVER("server"),
+    DECODE("decode"),
+    CANCELLED("cancelled");
+
+    override fun toString(): String = sngl
 }
 
 enum class SnglEngine(private val sngl: String) {
@@ -275,7 +289,7 @@ fun MainScreen() {
 }
 
 suspend fun addCall(title: String, pages: Long?, life: Lifetime): SnglResult__int64 {
-    var __match1: SnglResult__Executed = run { val __s = SnglSql.exec("sqlite", ":memory:", "\nINSERT INTO books (title, pages) VALUES (?, ?)", (((("[" + SnglCodec.encode(title, SnglCodec.string())) + ",") + SnglCodec.encode(pages, SnglCodec.option(SnglCodec.long()))) + "]"), life._id); if (__s.failed) (if (__s.cancelled) SnglResult__Executed.Failed(Failure(kind = SnglFailureKind.CANCELLED, message = __s.message)) else if (__s.code.isNotEmpty()) SnglResult__Executed.Failed(Failure(kind = SnglFailureKind.SERVER, message = __s.message, code = __s.code)) else SnglResult__Executed.Failed(Failure(message = __s.message))) else SnglResult__Executed.Ok(Executed(rows = __s.changed, lastId = __s.lastId)) }
+    var __match1: SnglResult__Executed = _exec(Statement(text = "\nINSERT INTO books (title, pages) VALUES (?, ?)", args = (((("[" + SnglCodec.encode(title, SnglCodec.string())) + ",") + SnglCodec.encode(pages, SnglCodec.option(SnglCodec.long()))) + "]")), life)
     when {
     	(__match1 is SnglResult__Executed.Failed) -> {
     		var r = (__match1 as SnglResult__Executed.Failed).value
@@ -289,8 +303,17 @@ suspend fun addCall(title: String, pages: Long?, life: Lifetime): SnglResult__in
     return SnglResult__int64.Ok(0L)
 }
 
+suspend fun _exec(s: Statement, life: Lifetime): SnglResult__Executed = _execThrough(null, s, life)
+
+suspend fun _execThrough(c: Connection?, s: Statement, life: Lifetime): SnglResult__Executed {
+    if ((c != null)) {
+    	return c!!.exec(s, life)
+    }
+    return run { val __s = SnglSql.exec("sqlite", ":memory:", s.text, s.args, life._id); if (__s.failed) (if (__s.cancelled) SnglResult__Executed.Failed(Failure(kind = SnglFailureKind.CANCELLED, message = __s.message)) else if (__s.code.isNotEmpty()) SnglResult__Executed.Failed(Failure(kind = SnglFailureKind.SERVER, message = __s.message, code = __s.code)) else SnglResult__Executed.Failed(Failure(message = __s.message))) else SnglResult__Executed.Ok(Executed(rows = __s.changed, lastId = __s.lastId)) }
+}
+
 suspend fun countCall(life: Lifetime): SnglResult__option_int64 {
-    var __match2: SnglResult__option_CountRow = _one__CountRow(_rows__CountRow(run { val __s = SnglSql.query("sqlite", ":memory:", "SELECT count(*) FROM books", "[]", listOf("count"), emptyList(), life._id); if (__s.failed) (if (__s.cancelled) SnglResult__string.Failed(Failure(kind = SnglFailureKind.CANCELLED, message = __s.message)) else if (__s.code.isNotEmpty()) SnglResult__string.Failed(Failure(kind = SnglFailureKind.SERVER, message = __s.message, code = __s.code)) else SnglResult__string.Failed(Failure(message = __s.message))) else SnglResult__string.Ok(__s.rows) }))
+    var __match2: SnglResult__option_CountRow = _one__CountRow(_rows__CountRow(_query(Statement(text = "SELECT count(*) FROM books", argKinds = listOf<String>(), columns = listOf("count"), kinds = listOf<String>()), life)))
     when {
     	(__match2 is SnglResult__option_CountRow.Failed) -> {
     		var r = (__match2 as SnglResult__option_CountRow.Failed).value
@@ -352,7 +375,16 @@ fun _rows__FindRow(r: SnglResult__string): SnglResult__list_FindRow {
     return SnglResult__list_FindRow.Ok(listOf<FindRow>())
 }
 
-suspend fun findCall(pattern: String, life: Lifetime): SnglResult__list_FindRow = _rows__FindRow(run { val __s = SnglSql.query("sqlite", ":memory:", "SELECT id, title FROM books WHERE title LIKE ?1", (("[" + SnglCodec.encode(pattern, SnglCodec.string())) + "]"), listOf("id", "title"), emptyList(), life._id); if (__s.failed) (if (__s.cancelled) SnglResult__string.Failed(Failure(kind = SnglFailureKind.CANCELLED, message = __s.message)) else if (__s.code.isNotEmpty()) SnglResult__string.Failed(Failure(kind = SnglFailureKind.SERVER, message = __s.message, code = __s.code)) else SnglResult__string.Failed(Failure(message = __s.message))) else SnglResult__string.Ok(__s.rows) })
+suspend fun _query(s: Statement, life: Lifetime): SnglResult__string = _queryThrough(null, s, life)
+
+suspend fun _queryThrough(c: Connection?, s: Statement, life: Lifetime): SnglResult__string {
+    if ((c != null)) {
+    	return c!!.query(s, life)
+    }
+    return run { val __s = SnglSql.query("sqlite", ":memory:", s.text, s.args, s.columns, s.kinds, life._id); if (__s.failed) (if (__s.cancelled) SnglResult__string.Failed(Failure(kind = SnglFailureKind.CANCELLED, message = __s.message)) else if (__s.code.isNotEmpty()) SnglResult__string.Failed(Failure(kind = SnglFailureKind.SERVER, message = __s.message, code = __s.code)) else SnglResult__string.Failed(Failure(message = __s.message))) else SnglResult__string.Ok(__s.rows) }
+}
+
+suspend fun findCall(pattern: String, life: Lifetime): SnglResult__list_FindRow = _rows__FindRow(_query(Statement(text = "SELECT id, title FROM books WHERE title LIKE ?1", args = (("[" + SnglCodec.encode(pattern, SnglCodec.string())) + "]"), columns = listOf("id", "title")), life))
 
 fun classify(f: Failure): Failure {
     var c = f.code
@@ -1058,4 +1090,4 @@ object SnglSql {
     }
 }
 -- run/kotlin/android --
-pass sha256:8e158c71f15fe6d8b7f9e8d77c7d0350
+pass sha256:2adb33f2365641b73fc22ff0532acac0
