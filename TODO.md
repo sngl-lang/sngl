@@ -319,6 +319,18 @@ service, showing a native widget, a slider — not media-specific.
   Go targets' test agents name a field the Model has not, html throws.
   The interpreter answers it. A row's state written in the population
   itself is reached through its nodes (`cmd/sngl/testdata/list_runs.txt`).
+- [ ] **html: a test's read answered with a spliced library node's bound
+  prop is left standing.** `two_way_prop_read_through_id_runs.txt` expects
+  html to fail its first test: `grid` holds `ui.table #t(:selected=sel)`
+  beside `ui.text #shown(value="{t.selected}")`, and is built at run time
+  under a loop. The optimizer splices the table's body into `grid` (its
+  two-way prop is bound), so `t` is the body's `list` and no longer carries
+  the binding; `answerTestPropRead` answers `c.grid[0].shown.value` with
+  `"{t.selected}"` after that, `answerOwnHandleReads` finds no `selected` on
+  the list, and the rebased `c.grid[0].t.selected` is a read through two
+  instances `testNodeRef` does not follow. A direct `c.grid[0].t.selected`
+  passes, answered at the splice (`resolveHandleVarReads`). The splice
+  could leave the handle's bindings where the late pass can read them.
 - [ ] **`ui.list` and `ui.table` mount every row on every target but
   android.** html could mount by IntersectionObserver, fyne and gtk4 by
   their list models, bubbletea by its viewport; a lazy `ui.grid` (#313)
