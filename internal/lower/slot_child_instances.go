@@ -667,7 +667,8 @@ func (st *slotChildSynth) readsFree(e ir.Expr, local map[ir.Symbol]bool) bool {
 }
 
 // varsWithin is each variable n's view binds -- a loop's, a local -- in the
-// order written. A handler's or a lambda's own locals are not among them:
+// order written, once: a component's body inlined twice binds the same
+// symbol in each. A handler's or a lambda's own locals are not among them:
 // they are bound in the body that moves to the site with them.
 func varsWithin(n any) []ir.Symbol {
 	var stmts []ir.Stmt
@@ -678,18 +679,25 @@ func varsWithin(n any) []ir.Symbol {
 		stmts = []ir.Stmt{x}
 	}
 	var out []ir.Symbol
+	seen := map[ir.Symbol]bool{}
+	add := func(s ir.Symbol) {
+		if !seen[s] {
+			seen[s] = true
+			out = append(out, s)
+		}
+	}
 	ir.WalkView(stmts, func(s ir.Stmt) bool {
 		switch x := s.(type) {
 		case *ir.For:
 			if x.KeySym != nil {
-				out = append(out, x.KeySym)
+				add(x.KeySym)
 			}
 			if x.ValueSym != nil {
-				out = append(out, x.ValueSym)
+				add(x.ValueSym)
 			}
 		case *ir.LocalVar:
 			if x.Sym != nil {
-				out = append(out, x.Sym)
+				add(x.Sym)
 			}
 		}
 		return true
