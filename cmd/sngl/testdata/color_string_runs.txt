@@ -5,7 +5,8 @@
 # The interpreter and the fold printed it as the struct it is held as,
 # `{r = 51, g = 102, b = 153, a = 255}`; html as JavaScript's String of the
 # record, `[object Object]`; and Go as snglcolor's CSS form, `rgba(…)` when
-# translucent.
+# translucent. C wrote the color's hex() but not a color handed where text
+# goes.
 
 sngl test --platform=none app.sngl
 stdout 'ok +1 tests, 0 failures'
@@ -18,6 +19,10 @@ stdout 'ok +1 tests, 0 failures'
 sngl test --platform=gtk4 --language=go app.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=android --language=kotlin app.sngl
+stdout 'ok +1 tests, 0 failures'
+sngl test --platform=gtk4 --language=c app.sngl
+stdout 'ok +1 tests, 0 failures'
+sngl test --platform=win32 --language=c app.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --
@@ -33,15 +38,17 @@ component page ui.node {
     ui.text #shown(value="{opaque} {clear}")
     ui.text #cast(value=string(clear))
     ui.text #lit(value=folded)
+    ui.text #bare(value=clear)
 }
 
 func testAColorPrintsAsItsHex(t test.Test, c page) {
     t.assert(c.shown.value == "#336699 #33669980")
     t.assert(c.cast.value == "#33669980")
     t.assert(c.lit.value == "#336699")
+    t.assert(c.bare.value == "#33669980")
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:c77a9ef98796b1d776a17b5dc73595e3
+sha256:d4807025c1f62351c485b50d230d42df
 {
   "results": [
     {
@@ -51,7 +58,7 @@ sha256:c77a9ef98796b1d776a17b5dc73595e3
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:904557917c3704049983c19f1196cf58
+sha256:7f087137a56b6e916fc1614bf7bb9241
 {
   "results": [
     {
@@ -61,7 +68,17 @@ sha256:904557917c3704049983c19f1196cf58
   ]
 }
 -- testrun/fyne/go/app.sngl/page/1 --
-sha256:2dc56a05352e5b2a346555a1d9c56d16
+sha256:480a8c666aa4d964bb6eb2952e0aaae9
+{
+  "results": [
+    {
+      "Desc": "AColorPrintsAsItsHex",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/page/1 --
+sha256:cd52b059cf265f8e4cb602bd76ffba36
 {
   "results": [
     {
@@ -71,7 +88,7 @@ sha256:2dc56a05352e5b2a346555a1d9c56d16
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:a11a06e72a78e19bdf085b9f4ba60bb2
+sha256:fbd36ca713f32308f06309d2ab05c1ed
 {
   "results": [
     {
@@ -81,7 +98,17 @@ sha256:a11a06e72a78e19bdf085b9f4ba60bb2
   ]
 }
 -- testrun/html/none/app.sngl/page/1 --
-sha256:5d6699f0b066e090ae95e95a04f2ee95
+sha256:7d2d5709c7fa8ec6a1bb57ab865860c3
+{
+  "results": [
+    {
+      "Desc": "AColorPrintsAsItsHex",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/page/1 --
+sha256:ce8cede3797908ecc116c82b48c4e03b
 {
   "results": [
     {

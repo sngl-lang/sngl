@@ -1,0 +1,260 @@
+# A one-way prop read through a `#id` is what the call site gave it, on every
+# target (passNodePropReads, propHolds): nothing but the call site writes
+# a one-way prop, so `bar.text` is "b{n}" for as long as the button is
+# rendered. It used to be left to each target to read off its widget, and none
+# kept a getter: gtk4 read `m.bar.Text` off a cgo.Widget, bubbletea named a
+# field its Model never declared, and fyne and html read a handle the inliner
+# had spliced away inside a component.
+#
+# A two-way prop bound to a var holds the var (propHolds): `box.value` is `v`,
+# which the binding keeps in step with what the user types. bound.sngl is
+# that read; fyne had title-cased it onto an Entry that spells it Text. One
+# left unbound is the instance's cell, which already answered.
+#
+# The test reads it a second way: `c.out.value` is "{bar.text}" read through
+# the instance, and the `c.bar` that rebases to is an element ref the next
+# round answers in turn.
+
+sngl test --platform=none app.sngl
+stdout 'ok +1 tests, 0 failures'
+sngl test --platform=html app.sngl
+stdout 'ok +1 tests, 0 failures'
+sngl test --platform=bubbletea --language=go app.sngl
+stdout 'ok +1 tests, 0 failures'
+sngl test --platform=fyne --language=go app.sngl
+stdout 'ok +1 tests, 0 failures'
+sngl test --platform=gtk4 --language=go app.sngl
+stdout 'ok +1 tests, 0 failures'
+sngl test --platform=gtk4 --language=c app.sngl
+stdout 'ok +1 tests, 0 failures'
+sngl test --platform=win32 --language=go app.sngl
+stdout 'ok +1 tests, 0 failures'
+sngl test --platform=win32 --language=c app.sngl
+stdout 'ok +1 tests, 0 failures'
+sngl test --platform=android --language=kotlin app.sngl
+stdout 'ok +1 tests, 0 failures'
+
+sngl test --platform=none bound.sngl
+stdout 'ok +1 tests, 0 failures'
+sngl test --platform=html bound.sngl
+stdout 'ok +1 tests, 0 failures'
+sngl test --platform=bubbletea --language=go bound.sngl
+stdout 'ok +1 tests, 0 failures'
+sngl test --platform=fyne --language=go bound.sngl
+stdout 'ok +1 tests, 0 failures'
+sngl test --platform=gtk4 --language=go bound.sngl
+stdout 'ok +1 tests, 0 failures'
+sngl test --platform=gtk4 --language=c bound.sngl
+stdout 'ok +1 tests, 0 failures'
+sngl test --platform=win32 --language=go bound.sngl
+stdout 'ok +1 tests, 0 failures'
+sngl test --platform=win32 --language=c bound.sngl
+stdout 'ok +1 tests, 0 failures'
+sngl test --platform=android --language=kotlin bound.sngl
+stdout 'ok +1 tests, 0 failures'
+
+-- app.sngl --
+import ui "sngl:ui"
+import test "sngl:test"
+
+component reader ui.node {
+    var n = 0
+    ui.vbox {
+        ui.button #bar(text="b{n}", @click { n += 1 })
+        ui.text #out(value="{bar.text}")
+    }
+}
+
+ui.window {
+    reader()
+}
+
+func testRead(t test.Test, c reader) {
+    t.assert(c.out.value == "b0")
+    t.assert(c.bar.text == "b0")
+    c.bar.click()
+    t.assert(c.out.value == "b1")
+    t.assert(c.bar.text == "b1")
+}
+-- bound.sngl --
+import ui "sngl:ui"
+import test "sngl:test"
+
+component form ui.node {
+    var v = "x"
+    ui.vbox {
+        ui.input #box(:value=v)
+        ui.text #out(value="{box.value}")
+        ui.button #set(text="s", @click { v = "y" })
+    }
+}
+
+ui.window {
+    form()
+}
+
+func testRead(t test.Test, c form) {
+    t.assert(c.out.value == "x")
+    c.set.click()
+    t.assert(c.out.value == "y")
+}
+-- testrun/android/kotlin/app.sngl/reader/1 --
+sha256:f17ad9852a251ae60a181b9459c90dfe
+{
+  "results": [
+    {
+      "Desc": "Read",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/bound.sngl/form/1 --
+sha256:06180c51b7920122742f45f27596ca60
+{
+  "results": [
+    {
+      "Desc": "Read",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/reader/1 --
+sha256:9fb8d812aabb351b1c431fee9b8edf90
+{
+  "results": [
+    {
+      "Desc": "Read",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/bound.sngl/form/1 --
+sha256:0e5ab304e1e21f7abcd3c9f7c68ea94b
+{
+  "results": [
+    {
+      "Desc": "Read",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/reader/1 --
+sha256:adaf9d8a1c175150988d7450ebbb9607
+{
+  "results": [
+    {
+      "Desc": "Read",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/bound.sngl/form/1 --
+sha256:b886e7b96d9f5cfb205714cf8342540e
+{
+  "results": [
+    {
+      "Desc": "Read",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/reader/1 --
+sha256:7666e05c23a4da3e2160d51836aea5cb
+{
+  "results": [
+    {
+      "Desc": "Read",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/bound.sngl/form/1 --
+sha256:2b250c8b7f1bbc02708ba0a05ff7313e
+{
+  "results": [
+    {
+      "Desc": "Read",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/reader/1 --
+sha256:bffff158a65e88b1af34929217ab9125
+{
+  "results": [
+    {
+      "Desc": "Read",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/bound.sngl/form/1 --
+sha256:2998c09e78accb2b92e985aa9d712164
+{
+  "results": [
+    {
+      "Desc": "Read",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/reader/1 --
+sha256:c9df413963cdc695e33f6b9f6c44565f
+{
+  "results": [
+    {
+      "Desc": "Read",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/bound.sngl/form/1 --
+sha256:c78df630e75d17a41f941bbd17aa3a05
+{
+  "results": [
+    {
+      "Desc": "Read",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/reader/1 --
+sha256:9ecb6262fce73845f97eacff8c4f63a4
+{
+  "results": [
+    {
+      "Desc": "Read",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/bound.sngl/form/1 --
+sha256:9e1ddae6ca7ac7d70e4a2634daec6f0c
+{
+  "results": [
+    {
+      "Desc": "Read",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/reader/1 --
+sha256:2c917db1ce2c624f029bd045d7c56124
+{
+  "results": [
+    {
+      "Desc": "Read",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/bound.sngl/form/1 --
+sha256:cb7c299406139fe560cd0e24431e632d
+{
+  "results": [
+    {
+      "Desc": "Read",
+      "Passed": true
+    }
+  ]
+}

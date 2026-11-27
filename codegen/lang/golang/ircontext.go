@@ -330,7 +330,23 @@ func (gc *GoIRContext) Binary(n *ir.Binary, left, right string) string {
 		}
 		return eq
 	}
+	// A divisor the program wrote as zero is a division by zero when it
+	// runs, as the interpreter's is; Go refuses one it can see at compile
+	// time, so it is handed over as no constant.
+	if (n.Op == ast.BinDiv || n.Op == ast.BinMod) && isZeroLiteral(n.Right) {
+		right = "func() " + typeToGo(n.Right.ExprType(), gc.site()) + " { return " + right + " }()"
+	}
 	return "(" + left + " " + irBinaryOp(n.Op) + " " + right + ")"
+}
+
+// isZeroLiteral reports whether e is a number literal whose value is zero.
+func isZeroLiteral(e ir.Expr) bool {
+	lit, ok := e.(*ir.Literal)
+	if !ok || lit.Type == nil || (lit.Type.Kind != ir.TypeInt && lit.Type.Kind != ir.TypeFloat) {
+		return false
+	}
+	v, err := strconv.ParseFloat(strings.ReplaceAll(lit.Value, "_", ""), 64)
+	return err == nil && v == 0
 }
 
 // goUnitRatio emits `unit / unit`, which the checker types as the
@@ -1053,7 +1069,18 @@ func (gc *GoIRContext) evalIdent(n *ir.Ident) string {
 	case codegen.NameLocal:
 		return gc.Ctx.RenamedName(name)
 	case codegen.NameComputed:
-		return gc.recvFor(sym) + "." + name + "()"
+		// A function with no parameters is a computed to resolve, and read
+		// as one it is called. Named as a value -- `run(syncHello)`, typed
+		// a func -- it is the function, as NameFunc spells one. Either way a
+		// func the build emits free has no receiver.
+		ref := gc.recvFor(sym) + "." + name
+		if gc.FreeFuncScope || gc.Ctx != nil && gc.Ctx.FreeFuncs[name] != "" {
+			ref = gc.FreeFuncName(name)
+		}
+		if t := n.ExprType(); t != nil && t.Kind == ir.TypeFunc {
+			return ref
+		}
+		return ref + "()"
 	case codegen.NameStateVar:
 		return gc.recvFor(sym) + "." + gc.StateFieldName(name)
 	case codegen.NameConst:
@@ -1270,7 +1297,7 @@ func (gc *GoIRContext) evalCall(n *ir.Call) string {
 			return gc.FreeFuncName(fname) + "(" + strings.Join(args, ", ") + ")"
 		}
 
-		codegen.RequireIntrinsicFallback(langGo, n.Func)
+		codegen.RequireIntrinsicFallback(langGo, n)
 		return fname + "(" + strings.Join(args, ", ") + ")"
 	}
 
@@ -1459,7 +1486,7 @@ func (gc *GoIRContext) evalNamespaceCall(n *ir.Call) string {
 			return result
 		}
 
-		codegen.RequireIntrinsicFallback(langGo, n.Func)
+		codegen.RequireIntrinsicFallback(langGo, n)
 		return receiver + "." + fname + "(" + strings.Join(args, ", ") + ")"
 	}
 
@@ -1567,7 +1594,7 @@ func (gc *GoIRContext) evalTypeMethodCall(n *ir.Call) string {
 		return goName + "(" + strings.Join(gc.withModelArg(n.Func, args), ", ") + ")"
 	}
 
-	codegen.RequireIntrinsicFallback(langGo, n.Func)
+	codegen.RequireIntrinsicFallback(langGo, n)
 	if len(args) == 0 {
 		return "/* unresolved method " + qualName + " */"
 	}

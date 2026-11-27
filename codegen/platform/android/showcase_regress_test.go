@@ -236,7 +236,7 @@ ui.window {
 	// handed the bound option[date] itself and writing a pick back to it --
 	// through the temp the pick is held in where it is raised, since a date
 	// is no scalar a handler could not reach (lower.sealedScalars).
-	if !strings.Contains(out, "SnglDateField(value = dob") || !strings.Contains(out, "var __held_value = v") || !strings.Contains(out, "dob = __held_value") {
+	if !strings.Contains(out, "SnglDateField(value = dob") || !strings.Contains(out, "var __held_value: String? = v") || !strings.Contains(out, "dob = __held_value") {
 		t.Errorf("datepicker not rendered as a value-bound SnglDateField:\n%s", out)
 	}
 }

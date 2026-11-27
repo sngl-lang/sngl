@@ -98,7 +98,11 @@ bare. A local of the spliced body is renamed the same way, since a call site's
 `:value=got` beside `async.query`'s `match var got = r` wrote `got = got`
 once spliced into a component built at run time
 (`cmd/sngl/testdata/spliced_local_shadows_runs.txt`), and a call site's prop
-values count among the names it reads. `testdata/inst_suffix_one_sequence.txtar` is the fixture.
+values count among the names it reads. A method the splice hoists onto its owner has its own
+parameters freshened too (`freshenMethodParams`): android's input override's
+`func commit(v string) { value = v }` bound to `:value=v` became `v = v`
+(`cmd/sngl/testdata/node_prop_read_runs.txt`). A trigger's parameters are not,
+since they are the event's. `testdata/inst_suffix_one_sequence.txtar` is the fixture.
 
 A *double* suffix is not the symptom and is correct wherever it appears: html's
 `timer` override is substituted by one pass and its owner's clone hoisted by the
@@ -513,12 +517,14 @@ time in a reactive position, keeps a cell per copy under a `for` on bubbletea
 -- and no backend is told. One wrapper per call site rather than per
 declaration, because the node's `#id` moves inside with it: the handle is what
 a test drives the widget through. A read of the prop off the `#id`
-(`box.checked`) names the cell, and since it sits outside the wrapper the
-inliner repoints it at the one copy it spliced (`repointCellReads`); a read of
-one built at run time, or rendered more than once, cannot say which copy it
-means and is refused with a position, on the terms `uniqueNodeIDs` holds a
-handle to. That is also why `box.checked` beside an input under a reactive `if`
-is refused: the wrapper there is an instance of its own. Bare children stay at
+(`box.checked`) names the cell, as `k.count` names a var of `counter #k`: it
+sits outside the wrapper, so it is left standing until the inliner has
+spliced the wrapper, and answered with the copy of the cell that splice made,
+by the handle the copy's node carries (`resolveHandleVarReads`). Each copy of
+a body has handles of its own, so a body rendered twice reads its own cell in
+each (`cmd/sngl/testdata/instance_state_read_runs.txt`). A read of a wrapper
+built at run time, beside an input under a reactive `if`, is refused with a
+position: the wrapper there is an instance of its own. Bare children stay at
 the call site and reach the node through the wrapper's own rest slot. A
 two-way prop the call site did bind is the wrapper's own two-way prop, bound to
 what the call site bound and through to the node, as an override binds its

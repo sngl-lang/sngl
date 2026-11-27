@@ -1310,7 +1310,7 @@ func (kc *KtIRContext) evalCall(n *ir.Call) string {
 		if kc.isScopeComputed(fname, n.Func) {
 			return fname
 		}
-		codegen.RequireIntrinsicFallback(langKt, n.Func)
+		codegen.RequireIntrinsicFallback(langKt, n)
 		return fname + "(" + strings.Join(args, ", ") + ")"
 	}
 	args := kc.evalCallArgs(n.Args)
@@ -1410,7 +1410,7 @@ func (kc *KtIRContext) evalNamespaceCall(n *ir.Call) string {
 		if sel, ok := n.AST.Func.(*ast.SelectExpr); ok && sel.Field != "" {
 			// Nothing above recognized it, so this is the generic emission
 			// and the same guard the other paths carry applies.
-			codegen.RequireIntrinsicFallback(langKt, n.Func)
+			codegen.RequireIntrinsicFallback(langKt, n)
 			return receiver + "." + sel.Field + "(" + strings.Join(args, ", ") + ")"
 		}
 	}
@@ -1542,7 +1542,7 @@ func (kc *KtIRContext) evalTypeMethodCall(n *ir.Call) string {
 		}
 	}
 
-	codegen.RequireIntrinsicFallback(langKt, n.Func)
+	codegen.RequireIntrinsicFallback(langKt, n)
 	if len(args) == 0 {
 		return "/* unresolved method " + qualName + " */"
 	}
@@ -1776,10 +1776,22 @@ func EnumName(decl ir.Symbol) string {
 	if !ok {
 		return exportName(decl.SymName())
 	}
-	if ed.PkgPath() != "" {
-		return "Sngl" + exportName(ed.Name)
+	name := ed.Name
+	if name == "" {
+		// An inline enum (`weight enum { normal, bold }`) has no name, and a
+		// Kotlin enum class needs one: it is named for its members, so two
+		// written alike are one class. It printed `enum class (`.
+		var b strings.Builder
+		b.WriteString("Enum")
+		for _, m := range ed.Members {
+			b.WriteString(exportName(m.Name))
+		}
+		name = b.String()
 	}
-	return exportName(ed.Name)
+	if ed.PkgPath() != "" {
+		return "Sngl" + exportName(name)
+	}
+	return exportName(name)
 }
 
 // EnumDecl declares ed as a Kotlin enum class. Each entry carries the member's

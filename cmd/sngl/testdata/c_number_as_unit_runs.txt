@@ -1,0 +1,52 @@
+# A number as a single-base unit is that many of its base: `var zero
+# time.duration = 0`. C holds such a unit as a double and had no rule for the
+# conversion ("converting int to duration"). FuzzPipeline found it, from
+# testdata/unit_duration_name.sngl.
+
+sngl test --platform=none app.sngl
+stdout 'ok +1 tests, 0 failures'
+sngl test --platform=gtk4 --language=c app.sngl
+stdout 'ok +1 tests, 0 failures'
+sngl test --platform=win32 --language=c app.sngl
+stdout 'ok +1 tests, 0 failures'
+
+-- app.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+import time "sngl:time"
+
+var zero time.duration = 0
+var some time.duration = 5s
+
+component panel ui.node {
+    ui.text #shown(value=zero < some ? "zero" : "set")
+}
+
+func testDuration(t test.Test, c panel) {
+    t.assert(c.shown.value == "zero")
+    t.assert(zero < some)
+}
+
+ui.window {
+    panel
+}
+-- testrun/gtk4/c/app.sngl/panel/1 --
+sha256:39fa65fea8306b34392bc40db8e49b2d
+{
+  "results": [
+    {
+      "Desc": "Duration",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/panel/1 --
+sha256:e3031d88abb3ef7a8c4981f60c79ff7f
+{
+  "results": [
+    {
+      "Desc": "Duration",
+      "Passed": true
+    }
+  ]
+}

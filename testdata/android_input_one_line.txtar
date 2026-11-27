@@ -1,27 +1,25 @@
-ui.input on android is a field of one line whose IME action submits, the
-keyboard its `type` asks for, and the hint its `placeholder` names.
+ui.input on android is a field of one line whose IME action commits and
+submits, the keyboard its `type` asks for, and the hint its `placeholder`
+names.
 
 Enter typed a line break into a sign-in screen's address field: the
 OutlinedTextField was not `singleLine`, and nothing answered its IME action.
-Now every input is `singleLine`, and its `keyboardActions` are
-`snglSubmitActions` (the Kotlin the platform ships in SnglSubmitActions.kt),
-which commit the text and submit it -- Search for a search, Go for an
-address, Done otherwise. `type` is the KeyboardType, and a password is masked
-with PasswordVisualTransformation; any other field passes no
-`visualTransformation`, Compose's default being the text as it is.
+Now an input is SnglTextField (SnglTextField.kt) with `commitsOnDone`, one
+line whose action -- Search for a search, Go for an address, Done otherwise,
+as `keyboardOptions` says -- commits the text and submits it. `type` is the
+KeyboardType, and a password is masked with PasswordVisualTransformation.
 
-The placeholder is Compose's `placeholder` slot, which shows in the empty
-field alone, where it was the floating `label`, which stayed above the field
-as a caption once something was typed. A field given none passes no
-`placeholder` argument, not an empty one.
+The placeholder is Compose's `placeholder`, which shows in the empty field
+alone, where it was the floating `label`, which stayed above the field as a
+caption once something was typed. SnglTextField passes no placeholder for an
+empty one.
 
 `disabled` is `enabled = false`, `maxLength` cuts the text onValueChange is
 handed, and @focus and @blur are `snglFocusReport` (SnglFocusReport.kt).
 cmd/sngl/testdata/android_input_enter_submits_runs.txt presses Enter on one.
 
-deny out/kotlin/android/MainScreen.kt `label =` -- a placeholder is the placeholder slot, never the floating label
-deny out/kotlin/android/MainScreen.kt `VisualTransformation.None` -- a field that is no password passes no visualTransformation
-deny out/kotlin/android/MainScreen.kt `placeholder = \{\s*\}` -- a field given no placeholder passes no empty slot
+deny out/kotlin/android/MainScreen.kt `label =` -- a placeholder is the placeholder, never the floating label
+deny out/kotlin/android/MainScreen.kt `OutlinedTextField\(` -- every input is SnglTextField, which commits once per edit
 -- app.sngl --
 import ui "sngl:ui"
 
@@ -67,11 +65,10 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.material3.Text
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 
 fun _snglFloatStr(v: Double): String =
@@ -93,6 +90,41 @@ fun MainScreen() {
     var submitted by remember { mutableStateOf(0) }
     var visible__inst0 by remember { mutableStateOf(true) }
 
+
+    fun commit__inst0(v: String) {
+        server = v
+    }
+
+
+    fun commit__inst1(v: String) {
+        secret = v
+    }
+
+
+    fun commit__inst2(v: String) {
+        query = v
+    }
+
+
+    fun commit__inst3(v: String) {
+        mail = v
+    }
+
+
+    fun commit__inst4(v: String) {
+        pin = v
+    }
+
+
+    fun commit__inst5(v: String) {
+        phone = v
+    }
+
+
+    fun commit__inst6(v: String) {
+        note = v
+    }
+
     if (visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
@@ -102,62 +134,64 @@ fun MainScreen() {
             }
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
-            OutlinedTextField(value = server, readOnly = false, enabled = true, singleLine = true, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
+            SnglTextField(value = server, placeholder = "cog.example.com", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go), visualTransformation = VisualTransformation.None, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
 }, {  ->
 }), onValueChange = { v ->
                 var t = v
                 server = t
-            }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go), keyboardActions = snglSubmitActions(ImeAction.Go, {  ->
-    submitted += 1
-}), placeholder = {
-                Text(text = "cog.example.com", modifier = Modifier)
+            }, onCommit = {
+                commit__inst0(server)
+            }, onSubmit = {
+                submitted += 1
             })
-            OutlinedTextField(value = secret, readOnly = false, enabled = true, singleLine = true, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
+            SnglTextField(value = secret, placeholder = "Password", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done), visualTransformation = PasswordVisualTransformation(), modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
 }, {  ->
 }), onValueChange = { v ->
                 var t = v
                 secret = t
-            }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done), keyboardActions = snglSubmitActions(ImeAction.Done, {  ->
-}), visualTransformation = PasswordVisualTransformation(), placeholder = {
-                Text(text = "Password", modifier = Modifier)
-            })
-            OutlinedTextField(value = query, readOnly = false, enabled = true, singleLine = true, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
+            }, onCommit = {
+                commit__inst1(secret)
+            }, onSubmit = {})
+            SnglTextField(value = query, placeholder = "Search", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Search), visualTransformation = VisualTransformation.None, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
 }, {  ->
 }), onValueChange = { v ->
                 var t = v
                 query = t
-            }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Search), keyboardActions = snglSubmitActions(ImeAction.Search, {  ->
-}), placeholder = {
-                Text(text = "Search", modifier = Modifier)
-            })
-            OutlinedTextField(value = mail, readOnly = false, enabled = true, singleLine = true, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
+            }, onCommit = {
+                commit__inst2(query)
+            }, onSubmit = {})
+            SnglTextField(value = mail, placeholder = "", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
 }, {  ->
 }), onValueChange = { v ->
                 var t = v
                 mail = t
-            }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Done), keyboardActions = snglSubmitActions(ImeAction.Done, {  ->
-}))
-            OutlinedTextField(value = pin, readOnly = false, enabled = true, singleLine = true, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
+            }, onCommit = {
+                commit__inst3(mail)
+            }, onSubmit = {})
+            SnglTextField(value = pin, placeholder = "", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
 }, {  ->
 }), onValueChange = { v ->
                 var t = (if ((v.length > 4)) v.substring(0, 4) else v)
                 pin = t
-            }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), keyboardActions = snglSubmitActions(ImeAction.Done, {  ->
-}))
-            OutlinedTextField(value = phone, readOnly = false, enabled = false, singleLine = true, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
+            }, onCommit = {
+                commit__inst4(pin)
+            }, onSubmit = {})
+            SnglTextField(value = phone, placeholder = "", minLines = 1, readOnly = false, enabled = false, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
 }, {  ->
 }), onValueChange = { v ->
                 var t = v
                 phone = t
-            }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Done), keyboardActions = snglSubmitActions(ImeAction.Done, {  ->
-}))
-            OutlinedTextField(value = note, readOnly = false, enabled = true, singleLine = true, modifier = Modifier.snglUnfocusable().snglAutofocus(false).snglFocusReport({  ->
+            }, onCommit = {
+                commit__inst5(phone)
+            }, onSubmit = {})
+            SnglTextField(value = note, placeholder = "", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, modifier = Modifier.snglUnfocusable().snglAutofocus(false).snglFocusReport({  ->
 }, {  ->
 }), onValueChange = { v ->
                 var t = v
                 note = t
-            }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done), keyboardActions = snglSubmitActions(ImeAction.Done, {  ->
-}))
+            }, onCommit = {
+                commit__inst6(note)
+            }, onSubmit = {})
         }
     }
 }
@@ -323,22 +357,102 @@ fun Modifier.snglFocusReport(onFocus: () -> Unit, onBlur: () -> Unit): Modifier 
         }
     }
 }
--- out/kotlin/android/SnglSubmitActions.kt --
+-- out/kotlin/android/SnglTextField.kt --
 package test.sngl.app
 
+import android.os.Handler
+import android.os.Looper
 import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusEventModifierNode
+import androidx.compose.ui.focus.FocusState
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.text.input.VisualTransformation
 
-// snglSubmitActions is a one-line field's answer to its IME action -- the
-// on-screen keyboard's action key, or Enter on a hardware keyboard, which a
-// single-line field takes as that action: onSubmit, then what the action does
-// by default (Done hides the keyboard). Compose says it in a lambda with a
-// receiver, which SNGL has no way to write.
-fun snglSubmitActions(imeAction: ImeAction, onSubmit: () -> Unit): KeyboardActions =
-    KeyboardActions(onAny = {
-        onSubmit()
-        defaultKeyboardAction(imeAction)
-    })
+// The contract is SnglTextField's declaration in lib/platform/android/android.sngl.
+@Composable
+fun SnglTextField(
+    value: String,
+    placeholder: String,
+    minLines: Int,
+    readOnly: Boolean,
+    enabled: Boolean,
+    commitsOnDone: Boolean,
+    keyboardOptions: KeyboardOptions,
+    visualTransformation: VisualTransformation,
+    modifier: Modifier,
+    onValueChange: (String) -> Unit,
+    onCommit: () -> Unit,
+    onSubmit: () -> Unit,
+) {
+    val commit = remember { SnglCommit() }
+    SideEffect {
+        commit.onCommit = onCommit
+        commit.onSubmit = onSubmit
+    }
+    OutlinedTextField(
+        value = value,
+        onValueChange = {
+            commit.edited = true
+            onValueChange(it)
+        },
+        readOnly = readOnly,
+        enabled = enabled,
+        singleLine = commitsOnDone,
+        minLines = minLines,
+        // Shown in the empty field alone: a floating label would stay above
+        // the field as a caption, and an example is no name for what was typed.
+        placeholder = if (placeholder.isEmpty()) null else ({ Text(placeholder) }),
+        keyboardOptions = keyboardOptions,
+        visualTransformation = visualTransformation,
+        // A one-line field takes a hardware Enter as its action, whichever
+        // it is. A non-null action replaces the default, which hides the keyboard.
+        keyboardActions = if (!commitsOnDone) KeyboardActions.Default else KeyboardActions(onAny = {
+            commit.fire()
+            commit.onSubmit()
+            defaultKeyboardAction(keyboardOptions.imeAction)
+        }),
+        modifier = modifier.then(SnglCommitOnBlur(commit)),
+    )
+}
+
+private class SnglCommit {
+    var edited = false
+    var onCommit: () -> Unit = {}
+    var onSubmit: () -> Unit = {}
+
+    fun fire() {
+        if (edited) {
+            edited = false
+            onCommit()
+        }
+    }
+}
+
+private data class SnglCommitOnBlur(val commit: SnglCommit) : ModifierNodeElement<SnglCommitOnBlurNode>() {
+    override fun create() = SnglCommitOnBlurNode(commit)
+
+    override fun update(node: SnglCommitOnBlurNode) {
+        node.commit = commit
+    }
+}
+
+// A field removed while focused loses its focus while this node is still
+// attached, so the commit waits for the main looper and asks again: a removed
+// field commits nothing, as html's removed input fires no change.
+private class SnglCommitOnBlurNode(var commit: SnglCommit) : Modifier.Node(), FocusEventModifierNode {
+    override fun onFocusEvent(focusState: FocusState) {
+        if (!focusState.isFocused && isAttached) {
+            Handler(Looper.getMainLooper()).post { if (isAttached) commit.fire() }
+        }
+    }
+}
 -- out/kotlin/android/SnglUnfocusable.kt --
 package test.sngl.app
 
@@ -351,4 +465,4 @@ import androidx.compose.ui.focus.focusProperties
 // lambda with a receiver, which SNGL has no way to write.
 fun Modifier.snglUnfocusable(): Modifier = focusProperties { canFocus = false }
 -- run/kotlin/android --
-pass sha256:c5b708ab35bdeb3773286fc6a880d219
+pass sha256:6718d64a7f9dd6a797c505df2ad7d294

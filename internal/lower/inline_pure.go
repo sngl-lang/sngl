@@ -1249,13 +1249,20 @@ func bindEventParams(stmts []ir.Stmt, params []*ir.Param, args []ir.CallArg, enc
 		return stmts
 	}
 	sealed := sealedScalars(scope)
-	bindings := map[string]ir.Expr{}
+	// Keyed by the declaration, not its name: a lambda in the handler may
+	// take a parameter of the same name -- `xs.filter(func(e int) => e > 1)`
+	// in an `@input(e)` -- and that one is the lambda's.
+	type field struct {
+		p    *ir.Param
+		name string
+	}
+	bindings := map[*ir.Param]ir.Expr{}
 	// A wrapper that has the value but no event carries it as the argument:
 	// a platform callback reporting a change it is passed nothing for
 	// (Compose's RadioButton onClick, whose value is the option the override
 	// looped to) can only name the value. The payloads this applies to hold
 	// exactly that one field, so a read of it is the argument itself.
-	payloadValues := map[string]ir.Expr{}
+	payloadValues := map[field]ir.Expr{}
 	var held []heldField
 	for i, p := range params {
 		if p == nil || p.Name == "" {
@@ -1304,18 +1311,18 @@ func bindEventParams(stmts []ir.Stmt, params []*ir.Param, args []ir.CallArg, enc
 						fv = hold(base+"_"+f.Name, fv, nil)
 					}
 					fields[fi].Value = fv
-					payloadValues[p.Name+"."+f.Name] = fv
+					payloadValues[field{p, f.Name}] = fv
 				}
 				whole := *lit
 				whole.Fields = fields
-				bindings[p.Name] = &whole
+				bindings[p] = &whole
 			case !ir.ReadsAlikeBut(v, sealed) || writesParam(stmts, p.Name):
-				bindings[p.Name] = hold(base, v, p.Type)
+				bindings[p] = hold(base, v, p.Type)
 			default:
-				bindings[p.Name] = v
+				bindings[p] = v
 			}
 			if f, ok := soleFieldGiven(p.Type, v); ok {
-				payloadValues[p.Name+"."+f] = bindings[p.Name]
+				payloadValues[field{p, f}] = bindings[p]
 			}
 			continue
 		}
@@ -1335,7 +1342,7 @@ func bindEventParams(stmts []ir.Stmt, params []*ir.Param, args []ir.CallArg, enc
 				enclosing.Params = append(enclosing.Params, p)
 			}
 		}
-		bindings[p.Name] = &ir.Ident{Name: target.Name, Type: target.Type, Sym: target}
+		bindings[p] = &ir.Ident{Name: target.Name, Type: target.Type, Sym: target}
 	}
 	if len(bindings) == 0 {
 		return stmts
@@ -1343,8 +1350,8 @@ func bindEventParams(stmts []ir.Stmt, params []*ir.Param, args []ir.CallArg, enc
 	walker := newExprWalker(func(e ir.Expr) ir.Expr {
 		if sel, ok := e.(*ir.Select); ok && len(payloadValues) > 0 {
 			if id, ok := sel.Operand.(*ir.Ident); ok {
-				if _, isParam := id.Sym.(*ir.Param); isParam {
-					if v, ok := payloadValues[id.Name+"."+sel.Field]; ok {
+				if p, isParam := id.Sym.(*ir.Param); isParam {
+					if v, ok := payloadValues[field{p, sel.Field}]; ok {
 						return deepCloneExpr(v)
 					}
 				}
@@ -1354,10 +1361,11 @@ func bindEventParams(stmts []ir.Stmt, params []*ir.Param, args []ir.CallArg, enc
 		if !ok {
 			return e
 		}
-		if _, isParam := id.Sym.(*ir.Param); !isParam {
+		p, isParam := id.Sym.(*ir.Param)
+		if !isParam {
 			return e
 		}
-		if bound, ok := bindings[id.Name]; ok {
+		if bound, ok := bindings[p]; ok {
 			return deepCloneExpr(bound)
 		}
 		return e
@@ -2180,36 +2188,14 @@ func callsiteNames(callsite *ir.NodeInst) map[string]bool {
 func freshenShadowingParams(body []ir.Stmt, taken map[string]bool, names renamer) []ir.Stmt {
 	renames := map[ir.Symbol]string{}
 	symRenames := map[ir.Symbol]ir.Symbol{}
-	freshen := func(fn *ir.Func) {
-		if fn == nil {
-			return
-		}
-		var params []*ir.Param
-		for i, p := range fn.Params {
-			if p == nil || !taken[p.Name] {
-				continue
-			}
-			if params == nil {
-				params = append([]*ir.Param{}, fn.Params...)
-			}
-			q := *p
-			q.Name = names.next(p.Name, "p")
-			params[i] = &q
-			renames[p] = q.Name
-			symRenames[p] = &q
-		}
-		if params != nil {
-			fn.Params = params
-		}
-	}
 	_ = ir.Walk(body, func(n ir.Node) error {
 		switch v := n.(type) {
 		case *ir.NodeInst:
 			for i := range v.Handlers {
-				freshen(v.Handlers[i].Func)
+				freshenParams(v.Handlers[i].Func, taken, names, renames, symRenames)
 			}
 		case *ir.Lambda:
-			freshen(v.Func)
+			freshenParams(v.Func, taken, names, renames, symRenames)
 		case *ir.LocalVar:
 			if v.Sym == nil || !taken[v.Name] {
 				break
@@ -2223,6 +2209,44 @@ func freshenShadowingParams(body []ir.Stmt, taken map[string]bool, names renamer
 		return nil
 	})
 	return renameIdents(body, renames, symRenames)
+}
+
+// freshenParams renames each of fn's parameters whose name is in taken,
+// recording the rename for renameIdents.
+func freshenParams(fn *ir.Func, taken map[string]bool, names renamer, renames map[ir.Symbol]string, symRenames map[ir.Symbol]ir.Symbol) {
+	if fn == nil {
+		return
+	}
+	var params []*ir.Param
+	for i, p := range fn.Params {
+		if p == nil || p.Receiver || !taken[p.Name] {
+			continue
+		}
+		if params == nil {
+			params = append([]*ir.Param{}, fn.Params...)
+		}
+		q := *p
+		q.Name = names.next(p.Name, "p")
+		params[i] = &q
+		renames[p] = q.Name
+		symRenames[p] = &q
+	}
+	if params != nil {
+		fn.Params = params
+	}
+}
+
+// freshenMethodParams is freshenShadowingParams for a method a splice hoists
+// onto its owner, its own parameters included. A trigger keeps its
+// parameters, which name the event's.
+func freshenMethodParams(fn *ir.Func, taken map[string]bool, names renamer) {
+	if fn.Trigger == "" {
+		renames := map[ir.Symbol]string{}
+		symRenames := map[ir.Symbol]ir.Symbol{}
+		freshenParams(fn, taken, names, renames, symRenames)
+		fn.Block = renameIdents(fn.Block, renames, symRenames)
+	}
+	fn.Block = freshenShadowingParams(fn.Block, taken, names)
 }
 
 // freshNodeHandles gives each node in a spliced copy of a body a handle of its

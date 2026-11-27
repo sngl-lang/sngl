@@ -1,8 +1,9 @@
 # On android a ui.input is one line, as its declaration says: Enter on a
 # hardware keyboard, or the on-screen keyboard's action key, is the field's
-# IME action, which commits the text -- @change -- and then @submit, as gtk4's
-# activate commits it. Before, the field was an OutlinedTextField of several
-# lines, and Enter typed a line break into it and submitted nothing.
+# IME action, which commits the text -- @change, if it was edited since its
+# last commit -- and then @submit, in the order gtk4's activate reports them.
+# Before, the field was an OutlinedTextField of several lines, and Enter typed
+# a line break into it and submitted nothing.
 #
 # `type` is the keyboard asked for, `maxLength` cuts what arrives, and the
 # field reports its focus arriving and leaving.
@@ -54,8 +55,11 @@ func testEnterSubmitsAndTypesNoLine(t test.Test, c app) {
 
 func testEnterCommitsBeforeItSubmits(t test.Test, c app) {
     c.address.focus()
+    c.main.key(ui.KeyPress{key="h", editing=true}, func() {})
     c.main.key(ui.KeyPress{key="Enter", editing=true}, func() {})
-    t.assert(c.heard == "[focus][change ][submit]")
+    t.assert(c.heard == "[focus][change h][submit]")
+    c.main.key(ui.KeyPress{key="Enter", editing=true}, func() {})
+    t.assert(c.heard == "[focus][change h][submit][submit]")
 }
 
 func testFocusArrivingAndLeavingIsHeard(t test.Test, c app) {
@@ -69,7 +73,7 @@ func testMaxLengthCapsWhatIsTyped(t test.Test, c app) {
     t.assert(c.code == "1234")
 }
 -- testrun/android/kotlin/enter.sngl/app/1 --
-sha256:e0f46867acdeba255c3950b5d6784f33
+sha256:de839d10c14d715662a225b0d21e420a
 {
   "results": [
     {

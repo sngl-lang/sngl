@@ -1,0 +1,243 @@
+# A table under a `for`, on every target.
+#
+# bubbletea keeps a bubbles model per copy of a widget a loop renders, and
+# passImplicitState gives a table nobody binds a `selected` cell per copy. The
+# copy accessor took the cell's value only for a widget whose value it syncs,
+# which a table is not, while every call handed it the cell: `too many
+# arguments in call to m.widget0Copy`. The call and the accessor now ask one
+# question (copyTakesValue). The table is also written under an indexed loop
+# with its items filtered, and in a component rendered under
+# two loops, each of which met the same error.
+
+sngl test --platform=none app.sngl
+stdout 'ok +3 tests, 0 failures'
+sngl test --platform=html app.sngl
+stdout 'ok +3 tests, 0 failures'
+sngl test --platform=bubbletea --language=go app.sngl
+stdout 'ok +3 tests, 0 failures'
+sngl test --platform=fyne --language=go app.sngl
+stdout 'ok +3 tests, 0 failures'
+sngl test --platform=gtk4 --language=go app.sngl
+stdout 'ok +3 tests, 0 failures'
+sngl test --platform=android --language=kotlin app.sngl
+stdout 'ok +3 tests, 0 failures'
+
+-- app.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+component groups ui.node {
+    var names = ["a", "b"]
+
+    for var g = names {
+        ui.text #title(value=g)
+        ui.table(items=[g]) {
+            ui.column(title="name") {
+                component cell(e) {
+                    ui.text(value=e)
+                }
+            }
+        }
+    }
+}
+
+component indexed ui.node {
+    var groups = [["a", "b"], ["c"]]
+
+    for var i, g = groups {
+        ui.text #at(value="{i}")
+        ui.table(items=g.filter(func(c string) => c != "b")) {
+            ui.column(title="name") {
+                component cell(e) {
+                    ui.text(value=e)
+                }
+            }
+        }
+    }
+    ui.button #add(text="add", @click { groups.push(["d"]) })
+}
+
+component grid(cells list[string]) ui.node {
+    ui.table(items=cells) {
+        ui.column(title="name") {
+            component cell(e) {
+                ui.text(value=e)
+            }
+        }
+    }
+}
+
+component nested ui.node {
+    var outer = [[["a"], ["b"]], [["c"]]]
+
+    for var gs = outer {
+        for var g = gs {
+            ui.text #first(value=g[0])
+            grid(cells=g)
+        }
+    }
+}
+
+func testEachGroupHasItsTable(t test.Test, c groups) {
+    t.assert(c.title[1] != null && c.title[1].value == "b")
+}
+
+func testAnIndexedLoopGrows(t test.Test, c indexed) {
+    c.add.click()
+    t.assert(c.at[2].value == "2")
+}
+
+func testANestedLoopBuildsEachGrid(t test.Test, c nested) {
+    t.assert(c.first[0][1].value == "b")
+    t.assert(c.first[1][0].value == "c")
+}
+-- testrun/android/kotlin/app.sngl/groups/1 --
+sha256:f4aa91a63f659fbf71be0f895c2f360f
+{
+  "results": [
+    {
+      "Desc": "EachGroupHasItsTable",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/app.sngl/indexed/1 --
+sha256:d9f6b17bd16387fadfd69bb3200824a1
+{
+  "results": [
+    {
+      "Desc": "AnIndexedLoopGrows",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/app.sngl/nested/1 --
+sha256:8e059cd60e67602027f2322234db1e7c
+{
+  "results": [
+    {
+      "Desc": "ANestedLoopBuildsEachGrid",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/groups/1 --
+sha256:78aa1aee1ec4c2bfd9e8bab3b9eb41c4
+{
+  "results": [
+    {
+      "Desc": "EachGroupHasItsTable",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/indexed/1 --
+sha256:9f60b382757af392bc9e4a52da089b90
+{
+  "results": [
+    {
+      "Desc": "AnIndexedLoopGrows",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/nested/1 --
+sha256:4c1d05bc4d47bdb4f65abef452f006f7
+{
+  "results": [
+    {
+      "Desc": "ANestedLoopBuildsEachGrid",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/groups/1 --
+sha256:1dbc2216e6a410c529827be39ad19ce1
+{
+  "results": [
+    {
+      "Desc": "EachGroupHasItsTable",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/indexed/1 --
+sha256:06565d052f068b85aab2a12cdc29966d
+{
+  "results": [
+    {
+      "Desc": "AnIndexedLoopGrows",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/nested/1 --
+sha256:9e10ccdde7c953bfd403f34b6b74eadb
+{
+  "results": [
+    {
+      "Desc": "ANestedLoopBuildsEachGrid",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/groups/1 --
+sha256:e00448606422584d24f8bfe8a31d630e
+{
+  "results": [
+    {
+      "Desc": "EachGroupHasItsTable",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/indexed/1 --
+sha256:663b5a7f45d9567fac43daca2065f2e2
+{
+  "results": [
+    {
+      "Desc": "AnIndexedLoopGrows",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/nested/1 --
+sha256:a73bcb7b4376f51da56fa5040dd9ec26
+{
+  "results": [
+    {
+      "Desc": "ANestedLoopBuildsEachGrid",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/groups/1 --
+sha256:92b23cf60973e01db2e7bf4dcc031a12
+{
+  "results": [
+    {
+      "Desc": "EachGroupHasItsTable",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/indexed/1 --
+sha256:e90636bdc40dd09fa378df7223a5b1fc
+{
+  "results": [
+    {
+      "Desc": "AnIndexedLoopGrows",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/nested/1 --
+sha256:5e60d7f380a3536b34aebcc080ae7d69
+{
+  "results": [
+    {
+      "Desc": "ANestedLoopBuildsEachGrid",
+      "Passed": true
+    }
+  ]
+}

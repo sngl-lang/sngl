@@ -5402,10 +5402,11 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.Alignment
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.VisualTransformation
 
 class Test {
     override fun equals(other: Any?) = other is Test
@@ -5426,11 +5427,14 @@ fun _snglSplit(s: String, sep: String): List<String> =
 
 val SnglCopy = SemanticsPropertyKey<String>("SnglCopy")
 
+val SnglInstances = mutableMapOf<String, Map<String, (List<Any?>) -> Any?>>()
+
 @Suppress("UNCHECKED_CAST")
 private fun <T> __snglPre(pre: Map<String, Any?>, key: String, init: () -> T): T =
     if (key in pre) pre[key] as T else init()
 
 class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
+    init { SnglInstances.clear() }
     var __ctx_flexShare by mutableStateOf<(Float) -> androidx.compose.ui.Modifier>(__snglPre(__pre, "__ctx_flexShare") { snglFlexShare })
     val items = if ("items" in __pre) (__pre["items"] as List<String>).toMutableStateList() else mutableStateListOf("a", "b")
     var log by mutableStateOf(__snglPre(__pre, "log") { "" })
@@ -5458,7 +5462,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
                 })
                 __input_state1(__start_value = it.elem, __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }, __copy = __copy0.toString(), onChange = { v ->
                     state.log = ((it.elem + "=") + v)
-                })
+                }, __sngl = "field__state[" + __copy0.toString() + "]")
             }
         }
         Text(text = state.log, modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -5481,19 +5485,34 @@ fun __checkbox_state0(__start_checked: Boolean = false, label: String, __ctx_fle
 }
 
 @Composable
-fun __input_state1(__start_value: String = "", __ctx_flexShare: (Float) -> androidx.compose.ui.Modifier = snglFlexShare, __copy: String = "", onChange: ((String) -> Unit)? = null) {
+fun __input_state1(__start_value: String = "", __ctx_flexShare: (Float) -> androidx.compose.ui.Modifier = snglFlexShare, __copy: String = "", onChange: ((String) -> Unit)? = null, __sngl: String = "") {
     var value by remember { mutableStateOf(__start_value) }
 
-    OutlinedTextField(value = value, readOnly = false, enabled = true, singleLine = true, modifier = Modifier.testTag("field").then(__copy.let { __key -> Modifier.semantics { this[SnglCopy] = __key } }).then(Modifier.snglAutofocus(false).snglFocusReport({  ->
+    fun commit__inst0(v: String) {
+        value = v
+        onChange?.invoke(v)
+    }
+
+    fun change__trigger__inst0(value: String) {
+        commit__inst0(value)
+    }
+
+    DisposableEffect(__sngl) {
+        val __entry = mapOf<String, (List<Any?>) -> Any?>(
+            "change__trigger__inst0" to { a -> change__trigger__inst0(a[0] as String) },
+        )
+        SnglInstances[__sngl] = __entry
+        onDispose { if (SnglInstances[__sngl] === __entry) SnglInstances.remove(__sngl) }
+    }
+
+    SnglTextField(value = value, placeholder = "", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, modifier = Modifier.testTag("field").then(Modifier.snglAutofocus(false).snglFocusReport({  ->
 }, {  ->
 })), onValueChange = { v ->
         var t = v
         value = t
-        onChange?.invoke(t)
-    }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done), keyboardActions = snglSubmitActions(ImeAction.Done, {  ->
-    var __held_change0 = value
-    onChange?.invoke(__held_change0)
-}))
+    }, onCommit = {
+        commit__inst0(value)
+    }, onSubmit = {})
 }
 
 fun __identified0(__xs: List<String>): List<__anon_id_elem_c6a818> {
@@ -5696,22 +5715,102 @@ fun Modifier.snglFocusReport(onFocus: () -> Unit, onBlur: () -> Unit): Modifier 
         }
     }
 }
--- out/kotlin/android/app/src/main/java/test/sngl/app/SnglSubmitActions.kt --
+-- out/kotlin/android/app/src/main/java/test/sngl/app/SnglTextField.kt --
 package test.sngl.app
 
+import android.os.Handler
+import android.os.Looper
 import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusEventModifierNode
+import androidx.compose.ui.focus.FocusState
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.text.input.VisualTransformation
 
-// snglSubmitActions is a one-line field's answer to its IME action -- the
-// on-screen keyboard's action key, or Enter on a hardware keyboard, which a
-// single-line field takes as that action: onSubmit, then what the action does
-// by default (Done hides the keyboard). Compose says it in a lambda with a
-// receiver, which SNGL has no way to write.
-fun snglSubmitActions(imeAction: ImeAction, onSubmit: () -> Unit): KeyboardActions =
-    KeyboardActions(onAny = {
-        onSubmit()
-        defaultKeyboardAction(imeAction)
-    })
+// The contract is SnglTextField's declaration in lib/platform/android/android.sngl.
+@Composable
+fun SnglTextField(
+    value: String,
+    placeholder: String,
+    minLines: Int,
+    readOnly: Boolean,
+    enabled: Boolean,
+    commitsOnDone: Boolean,
+    keyboardOptions: KeyboardOptions,
+    visualTransformation: VisualTransformation,
+    modifier: Modifier,
+    onValueChange: (String) -> Unit,
+    onCommit: () -> Unit,
+    onSubmit: () -> Unit,
+) {
+    val commit = remember { SnglCommit() }
+    SideEffect {
+        commit.onCommit = onCommit
+        commit.onSubmit = onSubmit
+    }
+    OutlinedTextField(
+        value = value,
+        onValueChange = {
+            commit.edited = true
+            onValueChange(it)
+        },
+        readOnly = readOnly,
+        enabled = enabled,
+        singleLine = commitsOnDone,
+        minLines = minLines,
+        // Shown in the empty field alone: a floating label would stay above
+        // the field as a caption, and an example is no name for what was typed.
+        placeholder = if (placeholder.isEmpty()) null else ({ Text(placeholder) }),
+        keyboardOptions = keyboardOptions,
+        visualTransformation = visualTransformation,
+        // A one-line field takes a hardware Enter as its action, whichever
+        // it is. A non-null action replaces the default, which hides the keyboard.
+        keyboardActions = if (!commitsOnDone) KeyboardActions.Default else KeyboardActions(onAny = {
+            commit.fire()
+            commit.onSubmit()
+            defaultKeyboardAction(keyboardOptions.imeAction)
+        }),
+        modifier = modifier.then(SnglCommitOnBlur(commit)),
+    )
+}
+
+private class SnglCommit {
+    var edited = false
+    var onCommit: () -> Unit = {}
+    var onSubmit: () -> Unit = {}
+
+    fun fire() {
+        if (edited) {
+            edited = false
+            onCommit()
+        }
+    }
+}
+
+private data class SnglCommitOnBlur(val commit: SnglCommit) : ModifierNodeElement<SnglCommitOnBlurNode>() {
+    override fun create() = SnglCommitOnBlurNode(commit)
+
+    override fun update(node: SnglCommitOnBlurNode) {
+        node.commit = commit
+    }
+}
+
+// A field removed while focused loses its focus while this node is still
+// attached, so the commit waits for the main looper and asks again: a removed
+// field commits nothing, as html's removed input fires no change.
+private class SnglCommitOnBlurNode(var commit: SnglCommit) : Modifier.Node(), FocusEventModifierNode {
+    override fun onFocusEvent(focusState: FocusState) {
+        if (!focusState.isFocused && isAttached) {
+            Handler(Looper.getMainLooper()).post { if (isAttached) commit.fire() }
+        }
+    }
+}
 -- out/kotlin/android/app/src/test/kotlin/test/sngl/app/MainScreenTest.kt --
 // Code generated by sngl (android) from app.sngl; DO NOT EDIT.
 
@@ -5743,7 +5842,10 @@ class MainScreenTest {
         org.junit.Assert.assertTrue("(c.log == \"b\")", (c.log == "b"))
         composeTestRule.onNode(androidx.compose.ui.test.isToggleable() and ((androidx.compose.ui.test.hasTestTag("box") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0")) or androidx.compose.ui.test.hasAnyAncestor((androidx.compose.ui.test.hasTestTag("box") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0"))))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.log == \"a true\")", (c.log == "a true"))
-        composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("field") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetText) { it(androidx.compose.ui.text.AnnotatedString("x")) }; composeTestRule.waitForIdle()
+        composeTestRule.runOnUiThread {
+            SnglInstances["field__state[" + "1" + "]"]!!["change__trigger__inst0"]!!(listOf("x"))
+        }
+        composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.log == \"b=x\")", (c.log == "b=x"))
     }
 
@@ -5756,7 +5858,10 @@ class MainScreenTest {
         org.junit.Assert.assertTrue("(c.log == \"e\")", (c.log == "e"))
         composeTestRule.onNode(androidx.compose.ui.test.isToggleable() and ((androidx.compose.ui.test.hasTestTag("box") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1")) or androidx.compose.ui.test.hasAnyAncestor((androidx.compose.ui.test.hasTestTag("box") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1"))))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.log == \"d true\")", (c.log == "d true"))
-        composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("field") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetText) { it(androidx.compose.ui.text.AnnotatedString("y")) }; composeTestRule.waitForIdle()
+        composeTestRule.runOnUiThread {
+            SnglInstances["field__state[" + "0" + "]"]!!["change__trigger__inst0"]!!(listOf("y"))
+        }
+        composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.log == \"c=y\")", (c.log == "c=y"))
     }
 
@@ -6253,6 +6358,6 @@ pass sha256:c9f935673287d281a9c156184baaefee
 -- run/go/gtk4 --
 pass sha256:93ad38720a049b3fecf79d6a132aef20
 -- run/kotlin/android --
-pass sha256:309a414739882b09fa906284e9e31386
+pass sha256:07421cfd17ef644d25eadb03ae20131b
 -- run/none/html --
 pass sha256:020f33d540d824c56dc4a1e0db8ed1bd

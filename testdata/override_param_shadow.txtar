@@ -3804,10 +3804,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.Alignment
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.Dp
 import androidx.compose.material3.Switch
 import androidx.compose.foundation.layout.Arrangement
@@ -3848,6 +3848,9 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var checked__inst0 by mutableStateOf(__snglPre(__pre, "checked__inst0") { false })
     var value__inst0 by mutableStateOf(__snglPre(__pre, "value__inst0") { "" })
     var checked__inst1 by mutableStateOf(__snglPre(__pre, "checked__inst1") { false })
+    fun commit__inst0(v__p0: String) {
+        value__inst0 = v__p0
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -3861,14 +3864,15 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
                 state.on = !state.on
             })
         }
-        OutlinedTextField(value = state.value__inst0, readOnly = false, enabled = true, singleLine = true, modifier = Modifier.testTag("field").then(Modifier.snglAutofocus(false).snglFocusReport({  ->
+        SnglTextField(value = state.value__inst0, placeholder = "", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, modifier = Modifier.testTag("field").then(Modifier.snglAutofocus(false).snglFocusReport({  ->
 }, {  ->
-})), onValueChange = { v__p0 ->
-            var t = v__p0
+})), onValueChange = { v__p1 ->
+            var t = v__p1
             state.value__inst0 = t
             state.v = (state.v + "!")
-        }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done), keyboardActions = snglSubmitActions(ImeAction.Done, {  ->
-}))
+        }, onCommit = {
+            state.commit__inst0(state.value__inst0)
+        }, onSubmit = {})
         Row(modifier = Modifier.testTag("sw"), horizontalArrangement = rowSpacing(SnglJustification.UNSET, Dp(12.0f)), verticalAlignment = Alignment.CenterVertically) {
             Switch(checked = state.checked__inst1, onCheckedChange = { on__p1 ->
                 state.checked__inst1 = on__p1
@@ -4065,22 +4069,102 @@ fun Modifier.snglFocusReport(onFocus: () -> Unit, onBlur: () -> Unit): Modifier 
         }
     }
 }
--- out/kotlin/android/app/src/main/java/test/sngl/app/SnglSubmitActions.kt --
+-- out/kotlin/android/app/src/main/java/test/sngl/app/SnglTextField.kt --
 package test.sngl.app
 
+import android.os.Handler
+import android.os.Looper
 import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusEventModifierNode
+import androidx.compose.ui.focus.FocusState
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.text.input.VisualTransformation
 
-// snglSubmitActions is a one-line field's answer to its IME action -- the
-// on-screen keyboard's action key, or Enter on a hardware keyboard, which a
-// single-line field takes as that action: onSubmit, then what the action does
-// by default (Done hides the keyboard). Compose says it in a lambda with a
-// receiver, which SNGL has no way to write.
-fun snglSubmitActions(imeAction: ImeAction, onSubmit: () -> Unit): KeyboardActions =
-    KeyboardActions(onAny = {
-        onSubmit()
-        defaultKeyboardAction(imeAction)
-    })
+// The contract is SnglTextField's declaration in lib/platform/android/android.sngl.
+@Composable
+fun SnglTextField(
+    value: String,
+    placeholder: String,
+    minLines: Int,
+    readOnly: Boolean,
+    enabled: Boolean,
+    commitsOnDone: Boolean,
+    keyboardOptions: KeyboardOptions,
+    visualTransformation: VisualTransformation,
+    modifier: Modifier,
+    onValueChange: (String) -> Unit,
+    onCommit: () -> Unit,
+    onSubmit: () -> Unit,
+) {
+    val commit = remember { SnglCommit() }
+    SideEffect {
+        commit.onCommit = onCommit
+        commit.onSubmit = onSubmit
+    }
+    OutlinedTextField(
+        value = value,
+        onValueChange = {
+            commit.edited = true
+            onValueChange(it)
+        },
+        readOnly = readOnly,
+        enabled = enabled,
+        singleLine = commitsOnDone,
+        minLines = minLines,
+        // Shown in the empty field alone: a floating label would stay above
+        // the field as a caption, and an example is no name for what was typed.
+        placeholder = if (placeholder.isEmpty()) null else ({ Text(placeholder) }),
+        keyboardOptions = keyboardOptions,
+        visualTransformation = visualTransformation,
+        // A one-line field takes a hardware Enter as its action, whichever
+        // it is. A non-null action replaces the default, which hides the keyboard.
+        keyboardActions = if (!commitsOnDone) KeyboardActions.Default else KeyboardActions(onAny = {
+            commit.fire()
+            commit.onSubmit()
+            defaultKeyboardAction(keyboardOptions.imeAction)
+        }),
+        modifier = modifier.then(SnglCommitOnBlur(commit)),
+    )
+}
+
+private class SnglCommit {
+    var edited = false
+    var onCommit: () -> Unit = {}
+    var onSubmit: () -> Unit = {}
+
+    fun fire() {
+        if (edited) {
+            edited = false
+            onCommit()
+        }
+    }
+}
+
+private data class SnglCommitOnBlur(val commit: SnglCommit) : ModifierNodeElement<SnglCommitOnBlurNode>() {
+    override fun create() = SnglCommitOnBlurNode(commit)
+
+    override fun update(node: SnglCommitOnBlurNode) {
+        node.commit = commit
+    }
+}
+
+// A field removed while focused loses its focus while this node is still
+// attached, so the commit waits for the main looper and asks again: a removed
+// field commits nothing, as html's removed input fires no change.
+private class SnglCommitOnBlurNode(var commit: SnglCommit) : Modifier.Node(), FocusEventModifierNode {
+    override fun onFocusEvent(focusState: FocusState) {
+        if (!focusState.isFocused && isAttached) {
+            Handler(Looper.getMainLooper()).post { if (isAttached) commit.fire() }
+        }
+    }
+}
 -- out/kotlin/android/app/src/test/kotlin/test/sngl/app/MainScreenTest.kt --
 // Code generated by sngl (android) from app.sngl; DO NOT EDIT.
 
@@ -4227,6 +4311,6 @@ pass sha256:4668b3c3f20b584a16fa1804963705c0
 -- run/go/gtk4 --
 pass sha256:af166f977776ca5f862bd862fcb2e18e
 -- run/kotlin/android --
-pass sha256:f150dcaae503d48c758ebbc94efccba3
+pass sha256:b365e5a23de0ada5c2d52a34c67b5105
 -- run/none/html --
 pass sha256:1435b427f5a6a2ec0e43f0d552b60d56

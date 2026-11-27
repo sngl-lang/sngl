@@ -9,8 +9,9 @@ import (
 	"duckfam.us/sngl/ir"
 )
 
-// dateFieldKt is SnglDateField's source, scrollKt SnglScroll's, tabsKt
-// SnglTabs's, gridKt SnglGrid's, choosesKt snglChooses's, flexShareKt snglFlexShare's,
+// dateFieldKt is SnglDateField's source, textFieldKt SnglTextField's,
+// scrollKt SnglScroll's, tabsKt SnglTabs's, pagerKt SnglPager's, gridKt
+// SnglGrid's, choosesKt snglChooses's, flexShareKt snglFlexShare's,
 // flexibleKt snglFlexible's and snglFlexed's, and appbarKt SnglAppBar's with
 // the menu's composables.
 //
@@ -41,6 +42,9 @@ var pagerKt string
 //go:embed chooses.kt
 var choosesKt string
 
+//go:embed textfield.kt
+var textFieldKt string
+
 //go:embed appbar.kt
 var appbarKt string
 
@@ -65,12 +69,8 @@ var keysKt string
 //go:embed focus.kt
 var focusKt string
 
-// submitKt is snglSubmitActions's, a one-line field's answer to its IME
-// action, and focusReportKt snglFocusReport's, a field's @focus and @blur.
+// focusReportKt is snglFocusReport's, a field's @focus and @blur.
 //
-//go:embed submit.kt
-var submitKt string
-
 //go:embed focusreport.kt
 var focusReportKt string
 
@@ -105,6 +105,7 @@ var shippedComposables = []struct {
 	intrinsic, call, name, src string
 }{
 	{intrinsic: intrinsicNS + "SnglDateField", name: "SnglDateField", src: dateFieldKt},
+	{intrinsic: intrinsicNS + "SnglTextField", name: "SnglTextField", src: textFieldKt},
 	{intrinsic: intrinsicNS + "SnglScroll", name: "SnglScroll", src: scrollKt},
 	{intrinsic: intrinsicNS + "SnglTabs", name: "SnglTabs", src: tabsKt},
 	{intrinsic: intrinsicNS + "SnglList", name: "SnglList", src: listKt},
@@ -117,7 +118,6 @@ var shippedComposables = []struct {
 	{intrinsic: intrinsicNS + "SnglList", name: "SnglFlexible", src: flexibleKt},
 	{intrinsic: windowKeys, name: "SnglWindowKeys", src: keysKt},
 	{call: "snglUnfocusable", name: "SnglUnfocusable", src: focusKt},
-	{call: "snglSubmitActions", name: "SnglSubmitActions", src: submitKt},
 	{call: "snglFocusReport", name: "SnglFocusReport", src: focusReportKt},
 	{call: "snglAutofocus", name: "SnglAutofocus", src: autofocusKt},
 	{intrinsic: intrinsicNS + "SnglDrawer", name: "SnglDrawer", src: drawerKt},
