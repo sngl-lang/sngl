@@ -278,18 +278,18 @@ service, showing a native widget, a slider — not media-specific.
 
 ### Language
 
-- [ ] **A bare enum member loses to a same-named declaration.**
-  `type=search` beside a `var search string` is "cannot use string as
-  InputType", and a `match` arm `skip => …` beside a `func skip` is "a
-  pattern must be a constant". Where the expected type is an enum the
-  member should win, or the error should name the shadowing declaration.
+- [X] **A bare enum member loses to a same-named declaration.** The
+  declaration wins, as every name in scope does, and the error names it and
+  the member to write instead (`testdata/error_enum_member_shadowed.sngl`).
 - [ ] **`for … else` over a derived function** (`for var id = viewIds()`,
   which only reads) is refused as having side effects; the suggested fix,
   binding it to a `var`, makes it stop updating.
-- [ ] No list concatenation (`a + b` on two lists). Decide whether `+` or a
-  `concat` belongs in `sngl:builtin`.
-- [ ] `match` has no guard pattern (`var n if n > 10`), and no
-  option-unwrapping syntax of its own beyond `match var v = o`.
+- [X] No list concatenation (`a + b` on two lists): decided against. The
+  spread joins lists, `[...a, ...b]`, which the spec says and the error on
+  `+` suggests (`testdata/error_list_add.sngl`).
+- [X] `match` has no guard pattern (`var n if n > 10`): decided against. A
+  match with no subject whose conditions read the value is the guard, as the
+  spec now says.
 - [ ] A generic component's type argument is inferred from an empty literal
   before a two-way prop: `settings.kept(name="todos", default=[], :value=todos)`
   over `var todos option[list[Todo]]` is "cannot bind :value: … target must be
@@ -381,10 +381,11 @@ service, showing a native widget, a slider — not media-specific.
 ## Compiler and runtime bugs
 
 - [ ] **The getting-started persistence program won't build for
-  `--language go --platform html`**:
-  `route / has a server-side action, so window "" is rendered per request — but a conditional or loop in it re-renders on the client (__renderSlot0), and route mode cannot emit both`.
-  The message also leaks `__renderSlot0` and names the window `""` though it
-  has a title.
+  `--language go --platform html`**: a window with a server-side action is
+  rendered per request, and an `if` or `for` in it is drawn again on the
+  client, which route mode cannot do for one page. html now declines it
+  (`ir.Declined`, as the fuzzer wants) naming the window and the remedies,
+  not `__renderSlot0`; the program itself still does not build.
 - [ ] Under `--language go` on android, an effect's update function is moved into
   golib, where it reads the Model it does not have (`m.__effect0_key`).
 - [ ] **`sngl test` off the interpreter.**

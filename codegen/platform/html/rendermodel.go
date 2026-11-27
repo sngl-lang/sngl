@@ -48,6 +48,13 @@ func (rb *renderBuilder) fail(format string, args ...any) {
 	}
 }
 
+// decline is fail for what a server-rendered route cannot express.
+func (rb *renderBuilder) decline(format string, args ...any) {
+	if rb.err == nil {
+		rb.err = ir.Decline("html", format, args...)
+	}
+}
+
 func (rb *renderBuilder) writeRaw(s string) { rb.cur.WriteString(s) }
 
 func (rb *renderBuilder) pushHole(h codegen.RouteHole) {
@@ -251,7 +258,7 @@ func (rb *renderBuilder) walkNode(n *ir.NodeInst) {
 		// A literal no attribute spells -- null -- has nothing to write.
 		// Dropping it silently is how a bound `value` left an <input> with no
 		// value at all.
-		rb.fail("prop %q cannot be rendered server-side: its literal value is no attribute's", p.Name)
+		rb.decline("prop %q cannot be rendered server-side: its literal value is no attribute's", p.Name)
 		return
 	}
 	rb.writeRaw(">")
@@ -280,7 +287,7 @@ func (rb *renderBuilder) walkNode(n *ir.NodeInst) {
 	// and not escaping an interpolated value is an injection. Say so.
 	if rawBinding != nil {
 		if rb.exprIsReactive(rawBinding.Value) {
-			rb.fail("innerHTML cannot depend on state in a server-rendered route: the value would be interpolated into markup unescaped")
+			rb.decline("innerHTML cannot depend on state in a server-rendered route: the value would be interpolated into markup unescaped")
 		} else if s, ok := codegen.IRLiteralString(rawBinding.Value); ok {
 			rb.writeRaw(s)
 		}

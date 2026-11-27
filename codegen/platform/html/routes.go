@@ -77,8 +77,8 @@ func (g *Generator) generateRoutes(req *codegen.Request, sink codegen.Sink, fron
 		stateVars := routeStateVars(req.Pkg, win)
 		actions, actionIdx := collectActions(req.Pkg, win, targets)
 		if len(actions) > 0 {
-			if fn := reactiveSlotFunc(req.Pkg); fn != nil {
-				return fmt.Errorf("html: route %s has a server-side action, so window %q is rendered per request — but a conditional or loop in it re-renders on the client (%s), and route mode cannot emit both for one window; make the condition depend on the request (a route parameter) rather than on mutable state", path, win.Name, fn.Name)
+			if reactiveSlotFunc(req.Pkg) != nil {
+				return ir.Decline("html", "html: %s at %s has a server-side action, so it is rendered per request, but an `if` or `for` in it is drawn again on the client as state changes, and html cannot do both for one page; make the condition depend on the request (a route parameter) rather than on state, or run the action in the page with html.frontend(...)", label, path)
 			}
 		}
 		render, err := buildRenderModel(req.Pkg, win, actionIdx)
