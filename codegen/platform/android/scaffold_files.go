@@ -165,6 +165,10 @@ func writeActivityKt(w io.Writer, d scaffoldData, class, screenImport string) {
 		io.WriteString(e, `
         SnglSettings.init(this)`)
 	}
+	if d.HasSQL {
+		io.WriteString(e, `
+        SnglSql.init(this)`)
+	}
 	if d.HasTestAgentBootstrap {
 		io.WriteString(e, `
         if ((intent?.getIntExtra("SNGL_AGENT_PORT", 0) ?: 0) > 0) {
@@ -319,6 +323,10 @@ dependencies {
 	if d.HasSerialization {
 		fmt.Fprintf(w, `
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:%s")`, d.Serialization)
+	}
+	if d.HasGRPC {
+		fmt.Fprintf(w, `
+    implementation("com.squareup.okhttp3:okhttp:%s")`, d.OkHttp)
 	}
 	io.WriteString(w, `
     debugImplementation("androidx.compose.ui:ui-tooling")`)

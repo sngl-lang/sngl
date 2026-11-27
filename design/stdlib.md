@@ -32,6 +32,48 @@ The tiers, and the split between them is the whole point of the system:
   `+=` as a rope (`testdata/builder.sngl`, `builder.txtar`,
   `error_builder_state.sngl`). The optimizer does not rewrite a `s = s + x`
   loop into one.
+
+  **`string.fromCodePoint(c)` answers U+FFFD for a number no character
+  is** -- negative, past U+10FFFF, a surrogate half -- because the hosts
+  disagree on it: Go's `string(rune(n))` replaces a half but keeps a wide
+  int's low 32 bits, JavaScript's `String.fromCodePoint` throws past the
+  range and answers a lone half, and Kotlin's `Character.toChars` does the
+  same. Each language's intrinsic guards what its host gets wrong, C's is
+  a function of the file writing the bytes, and the interpreter and the
+  folder share `interp.FromCodePoint`. It is an `#[_intrinsic]` beside
+  `int.parse`, found by that mark as every string method is
+  (`testdata/string_from_code_point.sngl`, its FOLD lines and tests;
+  `string_from_code_point_runs.txtar` in C, Go, Kotlin and JavaScript).
+
+  **`m.remove(k)` is the one map method that writes its receiver**,
+  declared as a list's `remove` is: `#[_intrinsic("map.remove", mutates, mutatesReceiver)]` on `this ref[map[K, V]]`, so the checker, purity,
+  reactivity and the value-copy pass treat it as they treat `push`, and a
+  write a component observes is an update of the whole map (no per-entry
+  effect event). An owned value it takes out is released after it
+  (`takeOutOfMap` in `internal/lower/owned_state.go`), as an entry
+  assignment releases what it replaces. The interpreter deletes in place, Go
+  writes `delete`, JavaScript `Map.delete`, Kotlin reassigns the holder with
+  `m - k` (up a data class path as an entry write does), and C copies the
+  entries but the key's into arrays of their own rather than moving them
+  along in place: a loop over a C map walks a copy of its struct, which
+  shares the arrays, and an in-place shift skipped the entry after the one
+  removed and read the last twice. So a loop that removes from the map it
+  walks still reaches an entry removed ahead of it on C and Kotlin, which
+  walk the map they began with, and does not on Go, JavaScript and the
+  interpreter: the spec leaves that unspecified and promises only that the
+  entry being visited may go (`testdata/map_remove.sngl`,
+  `error_map_remove.sngl`, `owned_containers.sngl`;
+  `map_remove_runs.txtar` in C, Go, Kotlin and JavaScript).
+
+  **A write through a map's entry** -- `m[k].f = v`, `m[k].xs.push(x)` --
+  is C's through the entry's slot and JavaScript's through the object the
+  Map holds, which `#[gen.can(entryWrites)]` says. Go's map entry is no
+  place and Kotlin's map a read-only `Map`, so for them `passEntryWrites`
+  reads the entry into a local, writes the local and stores it back, root
+  of the path first (`internal/lower/entry_writes.go`;
+  `map_entry_writes_runs.txtar`). A key the map lacks reads as the host's
+  zero of the value, so a field write makes the entry, but a write into a
+  map or a list held in that zero is each host's own: Go's nil map panics.
 - **`lib/ui/` → `sngl:ui`** — the portable components most applications are built from, the `node` family they belong to, the `window` that is a member of `sngl:builtin`'s `root`, and the vocabulary every one of them refers to: `Style`, the style enums and `measurement`. Those sit here rather than in packages of their own precisely because every component in every package under `sngl:ui/` names them. Reaches user code only through `import <alias> "sngl:ui"` (qualifies) or `import . "sngl:ui"` (flattens).
 - **`lib/ui/draw/` → `sngl:ui/draw`** — `canvas`, the `shape` tree it hosts, and the 2D shapes that are members of it. It is the first *specialized surface* under `sngl:ui/`: a program pays for a drawing canvas only by importing it.
 - **`lib/ui/markup/` → `sngl:ui/markup`** — inline rich text: the `span` family, the `richText` node that shows one flow of it, and the bodied block components a document is written in. The second specialized surface; see **Markup and the `md:` scheme** below.
@@ -85,6 +127,10 @@ The tiers, and the split between them is the whole point of the system:
 - **`lib/http/` → `sngl:http`** and **`lib/json/` → `sngl:json`** — a
   request while the program runs, and a declared type read from and written
   as JSON. Neither knows the other; see **HTTP and JSON** below.
+- **`lib/grpc/` → `sngl:grpc`** — a unary call of a gRPC service, and the
+  marks saying which protobuf message a struct is. See **gRPC** below.
+- **`lib/sql/` → `sngl:sql`** — a statement run against a database while the
+  program runs, its arguments and its rows as JSON. See **SQL** below.
 - **`lib/settings/` → `sngl:settings`** — values an app keeps from one run to the next: `kept`, which binds a var to a stored value, `load` and `save`, and the `store` context saying where. See **Settings** below.
 - **`lib/dialog/` → `sngl:dialog`** — `Alert` and `File`: host-native modal surfaces. Not components — a component is placed in a tree and rendered, whereas `Alert.confirm` hands control to the host and returns what the user chose.
 - **`lib/test/` → `sngl:test`** — `Test`, the receiver a test function's first parameter carries.
@@ -92,7 +138,7 @@ The tiers, and the split between them is the whole point of the system:
 - **`lib/test/mobile/` → `sngl:test/mobile`** — what a person does to a phone, done by a test: `swipe` across a node, answered by android's Compose test and by html as a phone's browser has it, so a fixture importing it builds for those two. A gesture is not an event a component declares but the platform's to turn into one -- a swipe across a `ui.tabs`' panels chooses a tab -- and the system back, a relaunch and the lifecycle are what it is for next.
 - **`lib/i18n/` → `sngl:i18n`** — the translation surface `$"..."` lowers to.
 - **`lib/macro/` → `sngl:macro`** — the public mark vocabulary a package writes to describe its own declarations (`foreign`, `wildcard`, `construct`). Only the vocabulary: `sngl:platform/<name>` and `sngl:language/<name>` are not this vocabulary but targets, described below — under `lib/platform/` and `lib/language/` once moved.
-- **`lib/x/gen/` → `sngl:x/gen`** — what a target package says about what it generates: `#[gen.can]` and `#[gen.cannot]` name the SNGL constructs it emits natively, `#[gen.wants]` the lowering passes it asks for. Written on the build-tree node the package already declares (`component go(…) build.language`), and read by `codegen.CapsFor` into `lower.Features` — there is no `Capabilities()` method, because a target that is a command rather than a linked-in package cannot answer one. **A capability not written is not held**: there is no base set to subtract from, so a target that says nothing gets every lowering pass. That is what lets the language grow — a new construct arrives with a lowering pass that converts it away, and every target that has not heard of it keeps working unedited, opting in only when its code generator can do better than the pass -- `navigation` is that shape: every target gets `passNavigation` until it says it renders `sngl:ui/nav` itself. Under the other polarity, silence would mean "I emit this" on every declaration written before the construct existed, so adding one would break every target at once. A plugin answering nothing, or answering a vocabulary older than the compiler asking, is the same argument with a version skew in place of a new construct. A platform overrules a language per capability, which is what lets html take back the `ternary` Go withdrew; naming one both ways on one declaration is an error. `#[gen.protocol(op)]` is what a platform writes on functions rather than the node: how it makes, fills, writes and connects an `#[intrinsic]` component's widget, as SNGL calling the host, so every call is one a pass sees (`design/nodes.md`). Not `sngl:build`, whose audience is the same: that package is the build-target *tree*, and what generating for a target involves is a different subject — `sngl:x/gen/cache`, the inputs a generated file records (see *Performance*), is the second member, and `sngl:x/gen/trust`, the user's grants (see *Trust*), the third. It also holds the host API a build-time function reads the machine through (`host.sngl`), and what a handler writes through (`scheme.sngl`): `out.file(name)` opens one file and hands back a `gen.File` handle whose `add` and `line` write into a buffer the build host owns (`buildhost.Output`), so a file built a line at a time costs its length; each file is written when the handler returns, and a name opened twice is an error at the open (`cmd/sngl/testdata/scheme_errors.txt`). Where a mark may be written is checked in `finishFamilyMarks` rather than in the handler, which measures it against the return position `bindFamily` read, beside the other rules about what a component's marks say of its tree.
+- **`lib/x/gen/` → `sngl:x/gen`** — what a target package says about what it generates: `#[gen.can]` and `#[gen.cannot]` name the SNGL constructs it emits natively, `#[gen.wants]` the lowering passes it asks for. Written on the build-tree node the package already declares (`component go(…) build.language`), and read by `codegen.CapsFor` into `lower.Features` — there is no `Capabilities()` method, because a target that is a command rather than a linked-in package cannot answer one. **A capability not written is not held**: there is no base set to subtract from, so a target that says nothing gets every lowering pass. That is what lets the language grow — a new construct arrives with a lowering pass that converts it away, and every target that has not heard of it keeps working unedited, opting in only when its code generator can do better than the pass -- `navigation` is that shape: every target gets `passNavigation` until it says it renders `sngl:ui/nav` itself. Under the other polarity, silence would mean "I emit this" on every declaration written before the construct existed, so adding one would break every target at once. A plugin answering nothing, or answering a vocabulary older than the compiler asking, is the same argument with a version skew in place of a new construct. A platform overrules a language per capability, which is what lets html take back the `ternary` Go withdrew; naming one both ways on one declaration is an error. `#[gen.protocol(op)]` is what a platform writes on functions rather than the node: how it makes, fills, writes and connects an `#[intrinsic]` component's widget, as SNGL calling the host, so every call is one a pass sees (`design/nodes.md`). `#[gen.entry]` marks a target's bodied function, no method, native or protocol operation (`markGenEntry`), that no SNGL calls and the generated entry does by name -- gtk4's `_main`, the application's loop handed the program's build, and the `_init`, `_hold`, `_present`, `_run`, `_step`, `_reset` and `_capture…` an `@run` handler's entry, a test agent's and a snapshot's call. `passLibFuncs` promotes each of the build's platform's as a root of its own into `ir.Package.Entries` in every build, each entry calling the ones it needs; Go writes each under a name an entry can call (`snglEntryMain`, `golang.EntryName`), and gtk4's Go and C mains call them (`testdata/error_gen_entry.sngl`). An entry runs outside the application's lifetime -- before `sngl_init` sets the program's state, or after teardown -- so ReleaseTemps makes a constant temp in what one reaches where it is used, as it does after an `@run` handler's `run` (`runReach`). Not `sngl:build`, whose audience is the same: that package is the build-target *tree*, and what generating for a target involves is a different subject — `sngl:x/gen/cache`, the inputs a generated file records (see *Performance*), is the second member, and `sngl:x/gen/trust`, the user's grants (see *Trust*), the third. It also holds the host API a build-time function reads the machine through (`host.sngl`), and what a handler writes through (`scheme.sngl`): `out.file(name)` opens one file and hands back a `gen.File` handle whose `add` and `line` write into a buffer the build host owns (`buildhost.Output`), so a file built a line at a time costs its length; each file is written when the handler returns, and a name opened twice is an error at the open (`cmd/sngl/testdata/scheme_errors.txt`). Where a mark may be written is checked in `finishFamilyMarks` rather than in the handler, which measures it against the return position `bindFamily` read, beside the other rules about what a component's marks say of its tree.
   **`sngl run` and `sngl build` are commands a target writes**, not Go
   interfaces: a `gen.run(@run(dir, args))` or `gen.build(@build(dir, out))` in
   the body of its build-tree node (`lib/x/gen/command.sngl`). The platform
@@ -116,8 +162,30 @@ The tiers, and the split between them is the whole point of the system:
   would read it, and a repository may not choose what `sngl build` runs. A
   build node is never rendered, which is why it may have a body and is exempt
   from the const-component rule.
+  **A release build changes the defaults its target declares, nothing else.**
+  `--release` on `build`, `run` and `test` sets `build.Target.Release`, which
+  `gen.release()` (`lib/x/gen/command.sngl`) answers; an option whose default
+  should differ in a release build reads it there, as C's `optimize` does,
+  `gen.release() ? Optimization.o2 : Optimization.o0`, and one the program or
+  the command line sets wins either way. The CLI names no option: what
+  release means is each target's. Such a default is the build's to answer, so
+  `outputOptions` leaves it out of the output block's record and the command
+  reads it off the node (`command.bind`); a test launcher, which compiles
+  outside the command, is handed the language's scalar and enum options with
+  their defaults resolved the same way (`build.ResolveOptions`). `--release`
+  is part of the build directory's key and of a recorded build's or test's,
+  so neither replays the other (`cmd/sngl/testdata/c_optimize_runs.txt`).
+  **An option may be an enum.** The program writes a member as it writes any
+  enum's, `c(optimize=size)`, and the checker refuses anything else; on the
+  command line `--opt optimize=size` names one, which `enumOption` resolves
+  against the type the node declares and refuses, naming the members, where
+  it names none -- for `sngl test`, whose options no output block types, in
+  `ResolveOptions`, before a record could answer for the launch. A member's
+  value is what the target passes on: C's `Optimization` writes each flag,
+  `o2 = "-O2"`, which the checker records where it is a literal and
+  `clang.OptimizeFlag` reads, so the enum is the one list of levels.
 - **`lib/x/scheme/<name>/` → `sngl:x/scheme/<name>`** — the library's own import-scheme plugins, each serving `<name>:` with no import (see *Import schemes*). `c` runs pkg-config and writes a `c.link`; `gir` writes gtk4's widget declarations from GIR through a build intrinsic gtk4's Go answers (`buildhost.RegisterIntrinsic`); `openapi` writes a package from an OpenAPI 3 document (see *The `openapi:` scheme* in `design/import-schemes.md`). Checked as a package of its own when its scheme is first asked for -- against no target, since it is a build tool -- and left out of the merged stdlib documents. It may import `sngl:internal/`, and what it writes is library source in all but origin (`Config.byLibrary`): it may too. A check with no build resolver -- `sngl doc`, the LSP's library path, `CapsFor` -- still resolves one, through the runner `internal/plugin` registers with `checker.RegisterLibraryRunner`, which is what lets library source import a library scheme.
-- **`lib/x/c/` → `sngl:x/c`** — `link`, the directive a package writes to say which C header its `#[c.native]` declarations come from and the flags compiling and linking against it need; read onto `ir.Package.CLinks`, from which a Go target writes its cgo preamble (`ir.ReachedCLinks`). Also the conversions a C call's arguments cross through, `#[builtin]` functions `lower.CMarshal` finds by kind (`cString`, `cInt`, `cDouble`, `cBool`), and the owned `str` with its `free`.
+- **`lib/x/c/` → `sngl:x/c`** — `link`, the directive a package writes to say which C header its `#[c.native]` declarations come from and the flags compiling and linking against it need; read onto `ir.Package.CLinks`, from which a Go target writes its cgo preamble (`ir.ReachedCLinks`). Also the conversions a C call's arguments cross through, `#[builtin]` functions `lower.CMarshal` finds by kind (`cString`, `cInt`, `cDouble`, `cBool`), and the owned `str` with its `free`. And the marks a `#[c.native]` function's parameters carry -- `context`, `release`, `type`, `static`, `outs` -- the `held` alias, and `NativeFlag`'s `cast` and `variadic`, each described in `design/nodes.md`.
 - **`lib/internal/` → `sngl:internal/<name>`** — the compiler's own tier, importable only from lib source.
 
 A package documents itself with a **package comment**: a run of line comments
@@ -239,6 +307,31 @@ write. TestGolden fingerprints the checked package, and the library it
 reaches, around `Emit`. A target's copy keeps other targets' override entries
 emptied, since a build still asks whether a declaration is overridden for
 *some* target (`cmd/sngl/testdata/emit_family_refused.txt`).
+A package var names the package that declares it (`Var.Pkg`), and
+`promoteVars` takes each top-level var of another package a body names --
+an import's, or a target package's, which the program imports none of --
+into the program's `Vars`. As a promoted function stands for every
+declaration of its name (`repointPromoted`), so does a promoted var
+(`libVarKey`): a body thawed from the frozen library -- a placed node's
+protocol function, a `#[gen.entry]` -- names the library's declaration where
+the program's copy names the build's, and ReleaseTemps' second run of
+LibFuncs meets one already promoted. Each reference is repointed at one
+declaration, the build's copy, or a copy of the frozen one where the build
+made none; two had C declare the var twice and write a thawed body's write
+to an undeclared local, since C matches a package var by pointer
+(`testdata/gtk4_keys_runs.txtar`, whose `@key` state is a gtk4 package var
+that every gtk4 golden's program, importing no gtk4, also reaches).
+A library declaration is folded only where the build reached it as it copied
+the library, and a protocol function lowering splices in later reaches a
+struct whose declaration nothing folded: frozen, or copied and not folded for
+this target. Its defaults name `false` and `null`, builtin consts, which a
+backend spelling a field left out read as identifiers: C's `false_`, and "C
+does not yet write a null" for an `option[Widget] = null`. So a field whose
+default names a const (`ir.StructField.DefaultFolded`, false) is written out
+folded by the literal leaving it out (`unfoldedDefaults`), and kept by one
+the fold evaluates whole (`StructLit.HoldsOmitted`); the optimizer folds a
+package's struct defaults before its bodies, so the program's own read as
+folded (`testdata/select_under_tabs.txtar`, `gtk4_tabs_runs.txtar`).
 
 A `#[builtin("kind")]` mark says which IR construct a declaration dispatches to, **not** which tier it lives in nor what the declaration is called — the builtin visual nodes are spread across tiers, `sngl:ui/nav`'s three in `ui/nav`, and `effect`, `context`, `output` and `boundary` in `builtin`. `boundary` is the case that makes the second half plain: it carries the `errorBoundary` kind, because the kind names the role and `ir.ErrorBoundary` is the construct it dispatches to, while the name a program writes is the declaration's own.
 
@@ -626,6 +719,118 @@ first run made through `EnumDef.InstanceOf`. And a generic call's arguments
 are inferred from what they state rather than under the call's own expected
 type, an argument whose parameter names no type parameter binding nothing
 (`testdata/generic_call_argument_unexpected.sngl`).
+
+## gRPC
+
+**The marks are the schema, and each language writes the bytes.**
+`#[grpc.message]`, `#[grpc.field(number, kind)]` and `#[grpc.value]` land on
+`ir.StructDef.Proto`, `ir.StructField.Proto` and `ir.EnumMember.Proto`, and
+`ir.PlanCodec(t, ir.CodecProto)` is the plan a backend renders: each field's
+number and resolved kind (`ir.ProtoKind`, a list's its element's), each
+struct's message name. A payload enum a message holds is a oneof, a
+`CodecOneof` node whose fields are its members, each carrying one numbered
+by `#[grpc.field]` on the member (`ir.EnumMember.Oneof`); its first member
+carries nothing and is the oneof unset, and a member set is written even
+holding its zero. `grpc.call[Req, Resp]` reads two types, which
+`ir.CodecUses` names for the checker and the generic reach, and
+`ir.CodecProblem` refuses a field no mark numbers, a number twice, a kind
+the type cannot be written as, a list of lists and a map keyed by anything
+but a string (`testdata/error_grpc.sngl`). A backend wanting protoc's own
+generation instead has `descriptor`, a constant at every call the importer
+writes.
+
+**Go writes code, not a descriptor** (`codegen/lang/golang/proto.go`): a
+writer, a reader and a zero per message a call reaches, and a number and
+member lookup per enum, each field a protowire call over the program's own
+Go struct, emitted once as helpers (`HelperSet.Proto`) -- so a call costs
+what protoc-gen-go's would, with no message object between and no
+reflection (`testdata/grpc_go.txtar`). `pkg/go/snglgrpc` carries the bytes,
+framed as gRPC over x/net's HTTP/2, one connection per server: grpc-go links
+x/net/trace, whose html/template's reflective method call kept every
+exported method in the CLI (`cmd/sngl/reflectmethod_test.go`); the interpreter walks the same plan over its own values
+(`internal/interp/grpc.go`). proto3 is followed where it decides: a scalar
+holding its zero is not written, a repeated scalar is written packed and
+read either way, a map is written in key order, a field with no record reads
+as its zero, and an enum number the type does not name is a `decode`
+failure.
+
+**Kotlin writes code too** (`codegen/lang/kotlin/proto.go`): `SnglProto`,
+a writer and a reader per message over the program's own data classes and
+a number and member lookup per enum, beside `SnglGrpc`
+(`codegen/platform/android/grpc.kt`), the wire writer and reader and the
+transport. The transport is OkHttp's HTTP/2 -- prior knowledge for
+`host:port`, ALPN for `https://` -- framing the call itself, the status
+read from the trailers or, for a call refused before answering, the
+headers. grpc-java was the alternative, and brings protobuf-java and Guava
+to carry bytes the program already writes; OkHttp and okio are two jars,
+added only to a program that calls gRPC, in the Gradle scaffold
+(`scaffoldData.HasGRPC`) and in the gradle-free build's closure
+(`androidtc.Combo.GRPCLibs`, which `resolvelibs` resolves as what OkHttp
+adds to the combo's own and refuses to let it move a version the combo
+pins). A Kotlin integer narrower than the wire's -- an `int` is Kotlin's
+32-bit `Int` -- is range-checked, and a value past it is a `decode`
+failure, as sngl:json's is, never a different number; the import gives a
+64-bit field an `int64` or a `uint64`, a `Long` or a `ULong` there, so it
+reads whole. `testdata/grpc_android.txtar` builds the APK and
+`cmd/sngl/testdata/grpc_runs.txt` runs the calls under Robolectric.
+
+**A failure's kind is SNGL's**: the runtime hands back the status number as
+the code, and `grpc.classify` turns it into the name and the kind, so every
+target classifies alike. Go and Kotlin call; any other language is refused
+before its generator runs (`build.refuseGRPC`,
+`cmd/sngl/testdata/error_grpc_target.txt`), where the generator would have
+panicked on an intrinsic it has nothing to write for. Not yet: metadata,
+deadlines, credentials beyond `https://`, a test answer in the network's place
+as `http.answer` is.
+
+## SQL
+
+**A statement is untyped at the runtime and typed by the codec.**
+`sql.query(engine, source, text, args, columns, kinds)` and `sql.exec` are
+`#[intrinsic(…, async)]`, their arguments a JSON array and a query's rows a
+JSON array of objects keyed by `columns`, which `json.decode` reads as the
+program's own struct. So each language's runtime is one call holding no type
+of the program's -- `pkg/go/snglsql` for Go and the interpreter,
+`codegen/platform/android/sql.kt` (`SnglSql`) for Kotlin -- and a row is
+checked by the codec every target already holds rather than by a reader per
+struct, as gRPC's are. `kinds` is the one thing a row's JSON cannot say: a
+`bool` SQLite or MySQL stores as a number, and a `datetime` or `date` SQLite
+stores as text in whatever form wrote it, each normalized to what the codec
+reads. `argKinds` says the same of the arguments, for an engine wanting one
+as something other than its JSON: MySQL refuses RFC 3339's `T` and offset in
+a `DATETIME`, so its driver hands a `datetime` over as a time
+(`snglsql.Driver.Arg`).
+
+**The engine is a literal at the call, and picks the driver.** Go names the
+engine's own package, `snglsqlite.Engine`, rather than importing it blank:
+the driver registers itself there, so a program querying SQLite links no
+PostgreSQL driver, and a blank import lost its blankness where a test's
+imports are gathered (`testdata/sql_go.txtar`). The interpreter links all
+three (`internal/interp/sql_drivers.go`, not on js). SQLite is
+`modernc.org/sqlite`, PostgreSQL pgx and MySQL go-sql-driver; a SQLite pool
+holds one connection, since each of several would open its own `:memory:`.
+Android reaches SQLite alone, through the platform's `SQLiteDatabase`, and
+`build.Refuse` refuses another engine there. `rawQuery` binds strings only,
+so a query's arguments are bound by type in a `CursorFactory`, which is
+handed the `SQLiteQuery` before it runs; an `exec` reads `changes()` and
+`last_insert_rowid()` in the statement's own transaction, which holds one
+connection. A lifetime ended before or while a statement runs answers
+`cancelled`; the statement itself runs to its end, since `SnglCodec` keeps a
+lifetime's aborts to itself.
+
+**A source is opened once and kept.** `:memory:` and any name after it,
+`:memory:books`, is a database of its own per name on every target, which is
+what lets each test hold one; a relative path on android is under the app's
+database directory once `MainActivity` hands `SnglSql` its context.
+
+**A failure's kind is SNGL's**, as gRPC's is: the runtime hands back the
+database's code -- the SQLSTATE where it has one, SQLite's primary result
+code name (`SQLITE_CONSTRAINT`) where it does not, Android's exception class
+read as that name -- and `sql.classify` turns it into the kind
+(`testdata/sql_classify.sngl`). Go and Kotlin run a statement; any other
+language is refused before its generator runs, a statement in an imported
+package's function included (`reachedCalls`), and a test run skips the file
+naming why (`build.Refused`, `cmd/sngl/testdata/error_sql_target.txt`).
 
 ## Settings
 

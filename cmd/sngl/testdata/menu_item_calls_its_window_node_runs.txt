@@ -83,7 +83,7 @@ func testAMenuReachesItsNode(t test.Test, c shell) {
     t.assert(c.app.main.menu[0].children[0].checked)
 }
 -- testrun/android/kotlin/app.sngl/shell/1 --
-sha256:5357cda12d93a9ac5069707c2cff89a8
+sha256:41c4fe11a61a623db636e1cbd925e283
 {
   "results": [
     {
@@ -93,7 +93,7 @@ sha256:5357cda12d93a9ac5069707c2cff89a8
   ]
 }
 -- testrun/bubbletea/go/app.sngl/shell/1 --
-sha256:851e10edf341c2241070ddb03cd73fb4
+sha256:c87767b66ab805b81f2acbaa239d0b9a
 {
   "results": [
     {
@@ -103,7 +103,7 @@ sha256:851e10edf341c2241070ddb03cd73fb4
   ]
 }
 -- testrun/fyne/go/app.sngl/shell/1 --
-sha256:da7abdfe45d22ea27aedf843ac6d283b
+sha256:c048c22c67cdc9f601c0e21e7a77ce00
 {
   "results": [
     {
@@ -113,7 +113,7 @@ sha256:da7abdfe45d22ea27aedf843ac6d283b
   ]
 }
 -- testrun/gtk4/c/app.sngl/shell/1 --
-sha256:b96caa1593514aea826c17065df26890
+sha256:d80a40a7dbc8729aebdde3cf1720d731
 {
   "results": [
     {
@@ -123,7 +123,7 @@ sha256:b96caa1593514aea826c17065df26890
   ]
 }
 -- testrun/gtk4/go/app.sngl/shell/1 --
-sha256:866486040ce323120132f098ade5aebe
+sha256:7f04f264d86a158681c2c73be06c1b93
 {
   "results": [
     {
@@ -133,7 +133,7 @@ sha256:866486040ce323120132f098ade5aebe
   ]
 }
 -- testrun/html/none/app.sngl/shell/1 --
-sha256:b6810a01e781e3f8462e2ff0afaadfbc
+sha256:06dd0422e5cbfc33e16eb565ef40bbf2
 {
   "results": [
     {

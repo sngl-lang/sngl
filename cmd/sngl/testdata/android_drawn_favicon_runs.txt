@@ -84,7 +84,7 @@ output {
     }
 }
 -- testrun/android/kotlin/app.sngl/app/1 --
-sha256:502b9905a2c197c8e2503c12ec67a126
+sha256:38d0fbd68571eb010f217eab4864c7da
 {
   "results": [
     {
@@ -98,7 +98,7 @@ sha256:502b9905a2c197c8e2503c12ec67a126
   }
 }
 -- testrun/android/kotlin/app.sngl/buttCap/1 --
-sha256:602414ae926414426968f29ce72592ed
+sha256:74ac653f52dc2e285e91a35dcc66c94d
 {
   "results": [
     {
@@ -111,7 +111,7 @@ sha256:602414ae926414426968f29ce72592ed
   }
 }
 -- testrun/android/kotlin/app.sngl/roundCap/1 --
-sha256:b02cd7ffdf19f09e4ad2cc91abcd6bf6
+sha256:b503a72431ea8cb3aeeb8e19f3d03285
 {
   "results": [
     {

@@ -1139,7 +1139,11 @@ func substituteEventsUnder(stmts []ir.Stmt, handlers []ir.EventHandler, enclosin
 				under.ComponentEvents = append(under.ComponentEvents, emit.Name)
 			}
 			if ok && h != nil && h.Func != nil {
-				block := deepCloneStmts(h.Func.Block)
+				site := declaredNames(stmts, out)
+				if scope != nil {
+					maps.Copy(site, declaredNames(scope.Block))
+				}
+				block := freshenHeld(deepCloneStmts(h.Func.Block), site)
 				taken := declaredNames(stmts, out, block)
 				if scope != nil {
 					// An inner block's temp would shadow an outer one's, and
@@ -1619,6 +1623,34 @@ func heldName(base string, taken map[string]bool) string {
 		taken[name] = true
 	}
 	return name
+}
+
+// freshenHeld renames each held temp a handler's block already declares, from
+// a raise spliced into it earlier, whose name the site it is spliced into
+// declares too: a query's `@load` writing its own `value` and a handler
+// writing its component's `value` each held one `__held_value`, and Go
+// refused the second `:=` (`cmd/sngl/testdata/query_option_answer_runs.txt`).
+func freshenHeld(block []ir.Stmt, site map[string]bool) []ir.Stmt {
+	taken := maps.Clone(site)
+	maps.Copy(taken, declaredNames(block))
+	renames := map[ir.Symbol]string{}
+	symRenames := map[ir.Symbol]ir.Symbol{}
+	_ = ir.Walk(block, func(n ir.Node) error {
+		lv, ok := n.(*ir.LocalVar)
+		if !ok || lv.Sym == nil || !lv.Sym.Synthesized || !strings.HasPrefix(lv.Name, heldPrefix) || !site[lv.Name] {
+			return nil
+		}
+		fresh := cloneVarShallow(lv.Sym)
+		fresh.Name = heldName(lv.Name, taken)
+		renames[lv.Sym] = fresh.Name
+		symRenames[lv.Sym] = fresh
+		lv.Name, lv.Sym = fresh.Name, fresh
+		return nil
+	})
+	if len(renames) == 0 {
+		return block
+	}
+	return renameIdents(block, renames, symRenames)
 }
 
 // heldField is an argument or a payload field evaluated once into a temp,

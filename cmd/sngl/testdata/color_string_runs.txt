@@ -41,7 +41,7 @@ func testAColorPrintsAsItsHex(t test.Test, c page) {
     t.assert(c.lit.value == "#336699")
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:49d5e3ae64825337d98626677680b05b
+sha256:c77a9ef98796b1d776a17b5dc73595e3
 {
   "results": [
     {
@@ -71,7 +71,7 @@ sha256:2dc56a05352e5b2a346555a1d9c56d16
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:b6cd4f21ba0e66a5f1babbb70ab9c9ff
+sha256:a11a06e72a78e19bdf085b9f4ba60bb2
 {
   "results": [
     {

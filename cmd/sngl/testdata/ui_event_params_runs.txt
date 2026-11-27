@@ -91,7 +91,7 @@ window {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:f777d2451866483a371b77f81bcd5496
+sha256:49aa7c606161291e6b2cb1cebed5c65c
 {
   "results": [
     {
@@ -169,7 +169,7 @@ sha256:d7d954e967289ff82b9f3bfa9e3d2c4e
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:d778c4498505cabde0c1892f58b5f557
+sha256:a2ff057bc4036f39117d3da9f30ef847
 {
   "results": [
     {

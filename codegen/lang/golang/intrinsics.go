@@ -47,6 +47,12 @@ func init() {
 	})
 	regImp("option.or", []string{"duckfam.us/sngl/pkg/go/snglopt"}, func(a []string) string { return "snglopt.Or(" + a[0] + ", " + a[1] + ")" })
 	regImp("float.parse", []string{"duckfam.us/sngl/pkg/go/snglparse"}, func(a []string) string { return "snglparse.Float(" + a[0] + ")" })
+	// A number no character is is U+FFFD, which Go's conversion answers for
+	// a surrogate half, and for one out of range once it is out of the way:
+	// rune(n) of a wider int keeps its low 32 bits.
+	regImp("string.fromCodePoint", []string{"unicode/utf8"}, func(a []string) string {
+		return "func(c int) string { if c < 0 || c > utf8.MaxRune { return string(utf8.RuneError) }; return string(rune(c)) }(" + a[0] + ")"
+	})
 	regImp("string.upper", []string{"strings"}, func(a []string) string { return "strings.ToUpper(" + a[0] + ")" })
 	regImp("string.lower", []string{"strings"}, func(a []string) string { return "strings.ToLower(" + a[0] + ")" })
 	regImp("string.trim", []string{"strings"}, func(a []string) string { return "strings.TrimSpace(" + a[0] + ")" })
@@ -54,10 +60,13 @@ func init() {
 	regImp("string.split", []string{"strings"}, func(a []string) string { return "strings.Split(" + a[0] + ", " + a[1] + ")" })
 
 	// --- sngl:async ---
-	// A lifetime is the number pkg/go/snglasync holds it by.
+	// A lifetime and a queue are the numbers pkg/go/snglasync holds them by.
 	regImp("async.begin", []string{asyncRuntime}, func(a []string) string { return "snglasync.Begin()" })
 	regImp("async.end", []string{asyncRuntime}, func(a []string) string { return "snglasync.End(" + a[0] + ")" })
 	regImp("async.ended", []string{asyncRuntime}, func(a []string) string { return "snglasync.Ended(" + a[0] + ")" })
+	regImp("async.queueOpen", []string{asyncRuntime}, func(a []string) string { return "snglasync.OpenQueue()" })
+	regImp("async.queueSend", []string{asyncRuntime}, func(a []string) string { return "snglasync.MustSend(" + a[0] + ", " + a[1] + ")" })
+	regImp("async.queueClose", []string{asyncRuntime}, func(a []string) string { return "snglasync.CloseQueue(" + a[0] + ")" })
 
 	// --- sngl:time ---
 	// datetime is time.Time here and duration is time.Duration, so the host
@@ -208,6 +217,9 @@ func init() {
 	reg("map.contains", func(a []string) string {
 		return "func() bool { _, __ok := " + a[0] + "[" + a[1] + "]; return __ok }()"
 	})
+	// In place, as the receiver's own map: a store copies one (ValueCopy).
+	// Removing an entry a range has yet to reach means it is not reached.
+	reg("map.remove", func(a []string) string { return "delete(" + a[0] + ", " + a[1] + ")" })
 	regTyped("map.get", nil, func(a []string, ts []*ir.Type) string {
 		v := goVal(ts[0])
 		return "func() " + v + " { if __v, __ok := " + a[0] + "[" + a[1] + "]; __ok { return __v }; return " + a[2] + " }()"

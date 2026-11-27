@@ -75,7 +75,7 @@ GtkWidget *sngl_search_new(void) {
     return w;
 }
 
-bool sngl_search_is(GtkWidget *w) {
+int sngl_search_is(GtkWidget *w) {
     return sngl_search_of(w) != NULL;
 }
 
@@ -88,7 +88,7 @@ static SnglSearch *sngl_search_in(GtkWidget *box) {
     return NULL;
 }
 
-bool sngl_search_has(GtkWidget *box) {
+int sngl_search_has(GtkWidget *box) {
     return sngl_search_in(box) != NULL;
 }
 
@@ -227,7 +227,7 @@ static void sngl_search_build(GtkWidget *box, GtkWidget *header) {
         g_signal_connect(u->entry, "changed", G_CALLBACK(sngl_search_edited), box);
         g_signal_connect(u->entry, "activate", G_CALLBACK(sngl_search_activated), box);
     }
-    GtkWindow *win = sngl_toplevel_window(box);
+    GtkWindow *win = g_object_get_data(G_OBJECT(box), "sngl-window");
     if (!u->toggle && win) {
         u->toggle = gtk_toggle_button_new();
         gtk_button_set_icon_name(GTK_BUTTON(u->toggle), "system-search-symbolic");
@@ -256,7 +256,7 @@ void sngl_search_forget(GtkWidget *box) {
 
 /* Shows the bar and the toggle while the window holds a search, and puts
  * the search's state on them. */
-void sngl_search_apply_in(GtkWidget *box, GtkWidget *header) {
+static void sngl_search_apply_in(GtkWidget *box, GtkWidget *header) {
     sngl_search_build(box, header);
     SnglSearchUI *u = sngl_search_ui(box, false);
     if (!u || !u->bar) return;
@@ -275,36 +275,30 @@ void sngl_search_apply_in(GtkWidget *box, GtkWidget *header) {
 }
 
 void sngl_search_apply(GtkWidget *box) {
-    sngl_search_apply_in(box, sngl_bar_header(box));
+    sngl_search_apply_in(box, g_object_get_data(G_OBJECT(box), "sngl-header"));
 }
 
 /* Control+F pressed by a test, which the window's shortcut answers as GTK's
  * own would, and is whether the search took it. */
-bool sngl_search_key(GtkWidget *box, const char *key, bool ctrl, bool alt, bool meta) {
+int sngl_search_key(GtkWidget *box, const char *key, int ctrl, int alt, int meta) {
     SnglSearchUI *u = sngl_search_ui(box, false);
     if (g_strcmp0(key, "f") != 0 || !ctrl || alt || meta || !sngl_search_in(box) || !u || !u->bar) return false;
     sngl_search_show(box);
     return true;
 }
 
-/* A key a test presses in a window it built no GtkWindow around, which has
- * no focus to ask: while the search bar is open its entry has it, so the key
- * is the entry's. It is whether the entry took the key. */
-bool sngl_search_type(GtkWidget *box, const char *key, bool shift) {
+/* Where a key a test presses in a window it built no GtkWindow around goes,
+ * which has no focus to ask: while the search bar is open its entry has it,
+ * so the key is the entry's text's. NULL while the bar is closed. */
+GtkWidget *sngl_search_typing(GtkWidget *box) {
     SnglSearchUI *u = sngl_search_ui(box, false);
-    if (!sngl_search_in(box) || !sngl_search_open(u)) return false;
-    GtkEditable *text = gtk_editable_get_delegate(GTK_EDITABLE(u->entry));
-    if (g_strcmp0(key, "Enter") == 0) {
-        g_signal_emit_by_name(u->entry, "activate");
-        return true;
-    }
-    sngl_text_key(GTK_WIDGET(text), key, shift);
-    return true;
+    if (!sngl_search_in(box) || !sngl_search_open(u)) return NULL;
+    return GTK_WIDGET(gtk_editable_get_delegate(GTK_EDITABLE(u->entry)));
 }
 
 /* Escape that nothing took closing the bar while it is open, before the
  * window goes back, and is whether it closed. */
-bool sngl_search_close(GtkWidget *box) {
+int sngl_search_close(GtkWidget *box) {
     SnglSearchUI *u = sngl_search_ui(box, false);
     if (!sngl_search_in(box) || !sngl_search_open(u)) return false;
     gtk_search_bar_set_search_mode(GTK_SEARCH_BAR(u->bar), FALSE);

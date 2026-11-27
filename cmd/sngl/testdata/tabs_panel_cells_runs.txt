@@ -71,7 +71,7 @@ ui.window {
     shelf()
 }
 -- testrun/android/kotlin/app.sngl/shelf/1 --
-sha256:d78f12720cc8346b7ccf627065b718f1
+sha256:e0be4c519f80474626786904abe06636
 {
   "results": [
     {
@@ -101,7 +101,7 @@ sha256:74dff5805f94f7f27e91a1940740f254
   ]
 }
 -- testrun/gtk4/c/app.sngl/shelf/1 --
-sha256:3059b1232c17cc8337774312b98efdb8
+sha256:922d1a5c5ba88b2f00b0eff1ba37dce0
 {
   "results": [
     {
@@ -111,7 +111,7 @@ sha256:3059b1232c17cc8337774312b98efdb8
   ]
 }
 -- testrun/gtk4/go/app.sngl/shelf/1 --
-sha256:ed2fdab63bef68f6bcbc543dc8649cb0
+sha256:2a8b3943ca00ef9b1fb423ef94cb799c
 {
   "results": [
     {

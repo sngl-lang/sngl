@@ -54,12 +54,12 @@ ui.window(title="count") {
     counter()
 }
 -- testrun/build/win32/c/app.sngl/1 --
-sha256:c58a205af095e3cd637a77b174abab60
+sha256:5b88823a5c4f841ca35b9861f741f113
 {
   "stdout": "app.exe"
 }
 -- testrun/build/win32/c/app386.sngl/1 --
-sha256:78b580ff1f2799d4cfc3a1c618cae17b
+sha256:731f72abc7a171813b5b17d7b4d25bf0
 {
   "stdout": "app.exe"
 }

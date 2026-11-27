@@ -106,7 +106,7 @@ func testAnOptionOfAStructComparesWhatItHolds(t test.Test, c page) {
     t.assert(x == y)
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:058f0ca4d1849b7f2e578e8e08ccaf78
+sha256:fdc657362ad5624122f54357e1cea4e9
 {
   "results": [
     {
@@ -184,7 +184,7 @@ sha256:e0c135305eab2dc68ead8e0139ae340a
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:1a63a412bf34725ed62e29995b811cab
+sha256:ee911a9ebafd4be9e62f9aa03c65da8f
 {
   "results": [
     {

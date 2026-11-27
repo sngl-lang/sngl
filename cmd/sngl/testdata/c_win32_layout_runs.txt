@@ -1,0 +1,1248 @@
+# Where the runtime's layout puts every window, read off Win32 by the
+# fixture's own C (peek.c) as each window's class, its row and column among
+# the windows beside it, and whether it is hidden: a line's gap, padding,
+# flex and alignment, a child its style sizes across a line, an exact size,
+# a framed box's edge, a node hidden by its style or its prop, a component's
+# several nodes in a line; a grid's columns and their change, a flow
+# wrapping, a stack, equal shares down and across; each kind of control, a
+# flow of rich text and an image's picture; tabs showing the page selected,
+# a scroll moved by its bar's requests and by the wheel, along each axis,
+# reporting its end; a click on a text bubbling through the clickable cards
+# holding it, a click on a box doing the same, a loop's buttons replaced and
+# reordered, and a modal's own window. Rows and columns, not pixels, and a
+# size only where a style sets it: a text's size is its font's, which is the
+# host's Wine's. In C and Go, on 64- and 32-bit Windows under Wine, and in Go
+# calling C directly: each lays out the same.
+
+exec sh -c 'echo iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAALElEQVR4nGNgGJ7ghIbGf1yYIs0EDSFGM15DRg0YDAYQawhOzcQYQlAz3QEA+63jzIuGVSkAAAAASUVORK5CYII= | base64 -d > logo.png'
+sngl test --platform=win32 --language=c app.sngl
+stdout 'ok +5 tests, 0 failures'
+sngl test --platform=win32 --language=c --opt arch=386 app.sngl
+stdout 'ok +5 tests, 0 failures'
+sngl test --platform=win32 --language=go app.sngl
+stdout 'ok +5 tests, 0 failures'
+sngl test --platform=win32 --language=go --opt cgo=direct app.sngl
+stdout 'ok +5 tests, 0 failures'
+
+-- app.sngl --
+import ui "sngl:ui"
+import c "sngl:x/c"
+import test "sngl:test"
+import time "sngl:time"
+import draw "sngl:ui/draw"
+import markup "sngl:ui/markup"
+import here "file:."
+
+output {
+    c {
+        win32
+    }
+}
+
+c.link(include="peek.h", sources=["peek.c", "peek.h"])
+
+// Every window in the window `n` is in, in z-order, each its class, its
+// place in the client area of the window holding it, and `-` where it is
+// hidden, after the window's client size.
+#[c.native("peek_layout")]
+func layout(n ui.node) string
+
+// The size of the window labeled `text`.
+#[c.native("peek_width")]
+func width(n ui.node, text string) int
+
+#[c.native("peek_height")]
+func height(n ui.node, text string) int
+
+// The space between the windows labeled `a` and `b`, across or down.
+#[c.native("peek_gap")]
+func gap(n ui.node, a string, b string) int
+
+// Which edges and middles of the windows labeled `a` and `b` line up.
+#[c.native("peek_lines_up")]
+func linesUp(n ui.node, a string, b string) string
+
+// The room around the window labeled `text` in the window holding it: left,
+// top, right and bottom.
+#[c.native("peek_inset")]
+func inset(n ui.node, text string) string
+
+// A scroll bar's request (SB_LINEDOWN 1, SB_PAGEDOWN 3, SB_THUMBPOSITION 4,
+// SB_BOTTOM 7) to the first scroll of n's window along that axis, and a
+// wheel's turn.
+#[c.native("peek_scroll")]
+func scroll(n ui.node, vertical bool, code int) int
+
+#[c.native("peek_wheel")]
+func wheel(n ui.node, delta int) int
+
+// The text labeled `text` clicked as the user clicks it, and the box
+// holding it.
+#[c.native("peek_press")]
+func press(n ui.node, text string) int
+
+#[c.native("peek_lbutton")]
+func release(n ui.node, text string) int
+
+component pair ui.node {
+    ui.text(value="one")
+    ui.text(value="two", style={flex=1})
+}
+
+component lines ui.node {
+    var label = "short"
+    var p ui.measurement = 8px
+    var hide = false
+    ui.vbox #root(style={padding=p, gap=4px}) {
+        ui.text #name(value=label)
+        ui.hbox(style={gap=10px}) {
+            ui.button(text="A")
+            ui.spacer()
+            ui.button(text="Bee", style={flex=2})
+            ui.text(value="flex1", style={flex=1})
+        }
+        ui.hbox(style={alignItems=center, height=60px}) {
+            ui.text(value="c")
+            ui.button(text="mid")
+        }
+        ui.hbox(style={alignItems=end, height=60px}) {
+            ui.text(value="e")
+            ui.button(text="end")
+        }
+        ui.hbox(style={alignItems=start, height=60px}) {
+            ui.text(value="s")
+            ui.button(text="start")
+        }
+        ui.vbox(style={alignItems=center}) {
+            ui.text(value="centered")
+            ui.button(text="a wide button here")
+        }
+        ui.hbox {
+            ui.button(text="sized", style={height=40px})
+            ui.text(value="stretch")
+        }
+        ui.text(value="exact", style={width=120px, height=30px})
+        ui.text(value="min", style={minWidth=150px})
+        ui.text(value="padded", style={padding=6px, paddingLeft=20px})
+        ui.card(style={padding=4px}) {
+            ui.text(value="in card")
+        }
+        ui.text(value="hidden", style={display=hide ? ui.Display.none : ui.Display.flex})
+        ui.drawer(open=false) {
+            component content {
+                ui.text(value="drawer")
+            }
+        }
+        ui.hbox(style={height=50px}) {
+            pair()
+        }
+        ui.text(value="multi\nline")
+    }
+}
+
+component grids ui.node {
+    var cols = 3
+    ui.vbox #root {
+        ui.grid(columns=cols, style={gap=3px}) {
+            for var w = ["a", "bb", "ccc", "dddd", "eeeee", "f", "gg"] {
+                ui.button(text=w)
+            }
+        }
+        ui.grid(style={width=200px}) {
+            for var w = ["alpha", "beta", "gamma", "delta", "epsilon", "zeta", "eta", "theta", "iota"] {
+                ui.button(text=w)
+            }
+        }
+        ui.stack(style={height=40px}) {
+            ui.text(value="under")
+            ui.button(text="over")
+        }
+        ui.splitview(style={width=300px}) {
+            ui.text(value="left")
+            ui.button(text="right")
+            ui.text(value="third")
+        }
+        ui.splitview(direction="vertical", style={height=90px}) {
+            ui.text(value="top")
+            ui.button(text="bottom")
+        }
+    }
+}
+
+enum Fruit { apple, banana, cherry }
+
+component controls ui.node {
+    var fruit = Fruit.banana
+    var on = false
+    var day option[time.date] = "2024-03-05"
+    var node = ""
+    var notes = "a\nb"
+    ui.vbox #root {
+        ui.text(value="text")
+        ui.button(text="button")
+        ui.checkbox(label="check", :checked=on)
+        ui.radio(:value=fruit, direction=ui.Orientation.horizontal) {
+            ui.choice(label="apple", value=Fruit.apple)
+            ui.choice(label="banana", value=Fruit.banana)
+        }
+        ui.input(value="typed")
+        ui.textarea(rows=4, :value=notes)
+        ui.textarea(:value=notes)
+        ui.select(:value=fruit) {
+            for var f = Fruit {
+                ui.choice(label="{f} fruit", value=f)
+            }
+        }
+        ui.progress(value=3, max=10, showValue=true)
+        ui.progress(value=3, max=10)
+        ui.progress(label="a long label for the bar", showValue=true)
+        ui.divider()
+        ui.hbox(style={height=30px}) {
+            ui.text(value="x")
+            ui.divider(direction="vertical")
+            ui.text(value="y")
+        }
+        ui.link(text="link", href="https://example.com")
+        ui.tree(:selected=node, expanded=[0]) {
+            ui.treeItem(label="src") {
+                ui.treeItem(label="main.sngl")
+            }
+            ui.treeItem(label="README")
+        }
+        ui.datepicker(:value=day)
+        draw.canvas(width=64px, height=32px) {
+            draw.rect(x=0.0, y=0.0, w=10.0, h=10.0)
+        }
+        markup.richText(style={width=160px}) {
+            markup.text(value="Some words that wrap at the width the flow is given, ")
+            markup.run(style={fontWeight=markup.Weight.bold}) {
+                markup.text(value="bold words")
+            }
+            markup.link(href="https://example.com") {
+                markup.text(value=" and a link")
+            }
+        }
+        ui.image(style={height=24px}) {
+            ui.file(path=here.path("logo.png"))
+        }
+        ui.image {
+            ui.file(path=here.path("logo.png"))
+        }
+        ui.spacer(style={height=7px})
+    }
+}
+
+component panels ui.node {
+    var idx = 0
+    var ends = 0
+    var rows = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    ui.vbox #root {
+        ui.tabs(:selected=idx) {
+            ui.tab(label="One") {
+                ui.text(value="first panel")
+            }
+            ui.tab(label="Two") {
+                ui.button(text="second panel button")
+                ui.text(value="more")
+            }
+        }
+        ui.scroll(style={height=60px}, @reachEnd { ends += 1 }) {
+            ui.vbox {
+                for var r = rows {
+                    ui.text(value="row {r}")
+                }
+            }
+        }
+        ui.scroll(direction=ui.ScrollDirection.horizontal, style={width=120px}) {
+            ui.hbox {
+                for var r = rows {
+                    ui.button(text="col {r}")
+                }
+            }
+        }
+        ui.text(value="ends {ends}")
+    }
+}
+
+component presses ui.node {
+    var cards = 0
+    var inner = 0
+    var texts = 0
+    var items = ["one", "two", "three"]
+    var asking = false
+    ui.vbox #root {
+        ui.menubar {
+            ui.menuItem(label="File") {
+                ui.menuItem(label="Open")
+            }
+        }
+        ui.hbox {
+            for var it = items {
+                ui.button(text=it)
+            }
+        }
+        ui.modal(open=asking, title="Ask") {
+            component content {
+                ui.text #asked(value="a question in a modal")
+                ui.button(text="answer")
+            }
+        }
+        ui.card(clickable=true, @click { cards += 1 }) {
+            ui.text(value="card text", @click { texts += 1 })
+            ui.card(clickable=true, @click { inner += 1 }) {
+                ui.text(value="inner text")
+            }
+        }
+        ui.text(value="{cards} {inner} {texts}")
+    }
+}
+
+func testLines(t test.Test, c lines) {
+    t.wait(func() => false, 50)
+    t.assert(layout(c.name) == """
+        top
+          SnglBox 0,0
+            Static 13,0
+            SnglBox 12,0
+              Static 0,1
+              Static 0,0
+            SnglBox -
+              Static 0,0
+            Static 11,0
+            SnglBox 10,0
+              Static 0,0
+            Static 9,0
+            Static 8,0
+            Static 7,0
+            SnglBox 6,0
+              Static 0,1
+              Button 0,0
+            SnglBox 5,0
+              Button 1,0
+              Static 0,1
+            SnglBox 4,0
+              Button 0,1
+              Static 0,0
+            SnglBox 3,0
+              Button 0,1
+              Static 1,0
+            SnglBox 2,0
+              Button 0,1
+              Static 1,0
+            SnglBox 1,0
+              Static 0,3
+              Button 0,2
+              SnglBox 0,1
+              Button 0,0
+            Static 0,0
+        """)
+    t.assert(width(c.name, "exact") == 120)
+    t.assert(height(c.name, "exact") == 30)
+    t.assert(height(c.name, "sized") == 40)
+    t.assert(gap(c.name, "A", "Bee") == 20)
+    t.assert(linesUp(c.name, "c", "mid") == "middle")
+    t.assert(linesUp(c.name, "e", "end") == "bottom")
+    t.assert(linesUp(c.name, "s", "start") == "top")
+    t.assert(linesUp(c.name, "centered", "a wide button here") == "center")
+    t.assert(inset(c.name, "in card") == "6 6 6 6")
+    c.label = "a label much longer than it was"
+    c.p = 2px
+    c.hide = true
+    t.wait(func() => false, 50)
+    t.assert(layout(c.name) == """
+        top
+          SnglBox 0,0
+            Static 12,0
+            SnglBox 11,0
+              Static 0,1
+              Static 0,0
+            SnglBox -
+              Static 0,0
+            Static -
+            SnglBox 10,0
+              Static 0,0
+            Static 9,0
+            Static 8,0
+            Static 7,0
+            SnglBox 6,0
+              Static 0,1
+              Button 0,0
+            SnglBox 5,0
+              Button 1,0
+              Static 0,1
+            SnglBox 4,0
+              Button 0,1
+              Static 0,0
+            SnglBox 3,0
+              Button 0,1
+              Static 1,0
+            SnglBox 2,0
+              Button 0,1
+              Static 1,0
+            SnglBox 1,0
+              Static 0,3
+              Button 0,2
+              SnglBox 0,1
+              Button 0,0
+            Static 0,0
+        """)
+}
+
+func testGrids(t test.Test, c grids) {
+    t.wait(func() => false, 50)
+    t.assert(layout(c.root) == """
+        top
+          SnglBox 0,0
+            SnglBox 4,0
+              Button 1,0
+              Static 0,0
+            SnglBox 3,0
+              Static 0,2
+              Button 0,1
+              Static 0,0
+            SnglBox 2,0
+              Button 0,0
+              Static 0,0
+            SnglBox 1,0
+              Button 4,0
+              Button 3,1
+              Button 3,0
+              Button 2,1
+              Button 2,0
+              Button 1,1
+              Button 1,0
+              Button 0,1
+              Button 0,0
+            SnglBox 0,0
+              Button 2,0
+              Button 1,2
+              Button 1,1
+              Button 1,0
+              Button 0,2
+              Button 0,1
+              Button 0,0
+        """)
+    t.assert(width(c.root, "left") == 100)
+    t.assert(width(c.root, "right") == 100)
+    t.assert(width(c.root, "third") == 100)
+    t.assert(height(c.root, "top") == 45)
+    t.assert(height(c.root, "bottom") == 45)
+    t.assert(linesUp(c.root, "under", "over") == "left center right top middle bottom")
+    c.cols = 2
+    t.wait(func() => false, 50)
+    t.assert(layout(c.root) == """
+        top
+          SnglBox 0,0
+            SnglBox 4,0
+              Button 1,0
+              Static 0,0
+            SnglBox 3,0
+              Static 0,2
+              Button 0,1
+              Static 0,0
+            SnglBox 2,0
+              Button 0,0
+              Static 0,0
+            SnglBox 1,0
+              Button 4,0
+              Button 3,1
+              Button 3,0
+              Button 2,1
+              Button 2,0
+              Button 1,1
+              Button 1,0
+              Button 0,1
+              Button 0,0
+            SnglBox 0,0
+              Button 3,0
+              Button 2,1
+              Button 2,0
+              Button 1,1
+              Button 1,0
+              Button 0,1
+              Button 0,0
+        """)
+}
+
+func testControls(t test.Test, c controls) {
+    t.wait(func() => false, 300)
+    t.assert(layout(c.root) == """
+        top
+          SnglBox 0,0
+            SnglBox 20,0
+            SnglBox 19,0
+              SnglBox 0,0
+            SnglBox 18,0
+              SnglBox 0,0
+            SnglBox 17,0
+              SnglBox -
+                SnglBox -
+              SnglBox -
+                SnglBox -
+              SnglBox -
+            SnglBox 16,0
+            SysDateTimePick32 15,0
+              Button 0,0
+            SysTreeView32 14,0
+            Static 13,0
+            SnglBox 12,0
+              Static 0,2
+              Static 0,1
+              Static 0,0
+            Static 11,0
+            msctls_progress32 10,0
+            msctls_progress32 9,0
+            msctls_progress32 8,0
+            ComboBox 7,0
+            Edit 6,0
+            Edit 5,0
+            Edit 4,0
+            SnglBox 3,0
+              Button 0,1
+              Button 0,0
+              SnglBox -
+            Button 2,0
+            Button 1,0
+            Static 0,0
+        """)
+}
+
+func testPanels(t test.Test, c panels) {
+    t.wait(func() => false, 50)
+    t.assert(layout(c.root) == """
+        top
+          SnglBox 0,0
+            Static 3,0
+            SnglBox 2,0
+              SnglBox 0,0
+                Button 0,11
+                Button 0,10
+                Button 0,9
+                Button 0,8
+                Button 0,7
+                Button 0,6
+                Button 0,5
+                Button 0,4
+                Button 0,3
+                Button 0,2
+                Button 0,1
+                Button 0,0
+                SnglBox -
+            SnglBox 1,0
+              SnglBox 0,0
+                Static 11,0
+                Static 10,0
+                Static 9,0
+                Static 8,0
+                Static 7,0
+                Static 6,0
+                Static 5,0
+                Static 4,0
+                Static 3,0
+                Static 2,0
+                Static 1,0
+                Static 0,0
+                SnglBox -
+            SysTabControl32 0,0
+              SnglBox 0,0
+                Static 0,0
+              SnglBox -
+                Static 0,0
+                Button 0,0
+              msctls_updown32 -
+        """)
+    c.idx = 1
+    t.wait(func() => false, 50)
+    t.assert(layout(c.root) == """
+        top
+          SnglBox 0,0
+            Static 3,0
+            SnglBox 2,0
+              SnglBox 0,0
+                Button 0,11
+                Button 0,10
+                Button 0,9
+                Button 0,8
+                Button 0,7
+                Button 0,6
+                Button 0,5
+                Button 0,4
+                Button 0,3
+                Button 0,2
+                Button 0,1
+                Button 0,0
+                SnglBox -
+            SnglBox 1,0
+              SnglBox 0,0
+                Static 11,0
+                Static 10,0
+                Static 9,0
+                Static 8,0
+                Static 7,0
+                Static 6,0
+                Static 5,0
+                Static 4,0
+                Static 3,0
+                Static 2,0
+                Static 1,0
+                Static 0,0
+                SnglBox -
+            SysTabControl32 0,0
+              SnglBox 0,0
+                Static 1,0
+                Button 0,0
+              SnglBox -
+                Static 0,0
+              msctls_updown32 -
+        """)
+    scroll(c.root, true, 1)
+    scroll(c.root, true, 1)
+    t.wait(func() => false, 50)
+    t.assert(layout(c.root) == """
+        top
+          SnglBox 0,0
+            Static 3,0
+            SnglBox 2,0
+              SnglBox 0,0
+                Button 0,11
+                Button 0,10
+                Button 0,9
+                Button 0,8
+                Button 0,7
+                Button 0,6
+                Button 0,5
+                Button 0,4
+                Button 0,3
+                Button 0,2
+                Button 0,1
+                Button 0,0
+                SnglBox -
+            SnglBox 1,0
+              SnglBox 0,0
+                Static 11,0
+                Static 10,0
+                Static 9,0
+                Static 8,0
+                Static 7,0
+                Static 6,0
+                Static 5,0
+                Static 4,0
+                Static 3,0
+                Static 2,0
+                Static 1,0
+                Static 0,0
+                SnglBox -
+            SysTabControl32 0,0
+              SnglBox 0,0
+                Static 1,0
+                Button 0,0
+              SnglBox -
+                Static 0,0
+              msctls_updown32 -
+        """)
+    wheel(c.root, -240)
+    scroll(c.root, false, 3)
+    t.wait(func() => false, 50)
+    t.assert(layout(c.root) == """
+        top
+          SnglBox 0,0
+            Static 3,0
+            SnglBox 2,0
+              SnglBox 0,0
+                Button 0,11
+                Button 0,10
+                Button 0,9
+                Button 0,8
+                Button 0,7
+                Button 0,6
+                Button 0,5
+                Button 0,4
+                Button 0,3
+                Button 0,2
+                Button 0,1
+                Button 0,0
+                SnglBox -
+            SnglBox 1,0
+              SnglBox 0,0
+                Static 11,0
+                Static 10,0
+                Static 9,0
+                Static 8,0
+                Static 7,0
+                Static 6,0
+                Static 5,0
+                Static 4,0
+                Static 3,0
+                Static 2,0
+                Static 1,0
+                Static 0,0
+                SnglBox -
+            SysTabControl32 0,0
+              SnglBox 0,0
+                Static 1,0
+                Button 0,0
+              SnglBox -
+                Static 0,0
+              msctls_updown32 -
+        """)
+    scroll(c.root, true, 7)
+    t.wait(func() => false, 50)
+    t.assert(layout(c.root) == """
+        top
+          SnglBox 0,0
+            Static 3,0
+            SnglBox 2,0
+              SnglBox 0,0
+                Button 0,11
+                Button 0,10
+                Button 0,9
+                Button 0,8
+                Button 0,7
+                Button 0,6
+                Button 0,5
+                Button 0,4
+                Button 0,3
+                Button 0,2
+                Button 0,1
+                Button 0,0
+                SnglBox -
+            SnglBox 1,0
+              SnglBox 0,0
+                Static 11,0
+                Static 10,0
+                Static 9,0
+                Static 8,0
+                Static 7,0
+                Static 6,0
+                Static 5,0
+                Static 4,0
+                Static 3,0
+                Static 2,0
+                Static 1,0
+                Static 0,0
+                SnglBox -
+            SysTabControl32 0,0
+              SnglBox 0,0
+                Static 1,0
+                Button 0,0
+              SnglBox -
+                Static 0,0
+              msctls_updown32 -
+        """)
+    t.assert(c.ends == 1)
+}
+
+func testPresses(t test.Test, c presses) {
+    t.wait(func() => false, 50)
+    press(c.root, "card text")
+    t.assert(c.cards == 1)
+    t.assert(c.texts == 1)
+    press(c.root, "inner text")
+    t.assert(c.cards == 2)
+    t.assert(c.inner == 1)
+    release(c.root, "inner text")
+    t.assert(c.cards == 3)
+    t.assert(c.inner == 2)
+    t.wait(func() => false, 50)
+    t.assert(layout(c.root) == """
+        top
+          SnglBox 0,0
+            Static 2,0
+            SnglBox 1,0
+              SnglBox 1,0
+                Static 0,0
+              Static 0,0
+            SnglBox -
+            SnglBox 0,0
+              Button 0,2
+              Button 0,1
+              Button 0,0
+              SnglBox -
+            SnglBox -
+              SnglBox -
+                SnglBox -
+        """)
+    c.items = ["zero", "one", "three", "four"]
+    c.asking = true
+    t.wait(func() => false, 50)
+    t.assert(layout(c.root) == """
+        top
+          SnglBox 0,0
+            Static 2,0
+            SnglBox 1,0
+              SnglBox 1,0
+                Static 0,0
+              Static 0,0
+            SnglBox -
+            SnglBox 0,0
+              Button 0,2
+              Button 0,3
+              Button 0,0
+              Button 0,1
+              SnglBox -
+            SnglBox -
+              SnglBox -
+                SnglBox -
+        owned
+          Button 1,0
+          Static 0,0
+        """)
+}
+-- peek.h --
+#include <windows.h>
+
+const char *peek_layout(HWND any);
+int peek_width(HWND any, const char *text);
+int peek_height(HWND any, const char *text);
+const char *peek_lines_up(HWND any, const char *a, const char *b);
+int peek_gap(HWND any, const char *a, const char *b);
+const char *peek_inset(HWND any, const char *text);
+int peek_scroll(HWND any, int vertical, int code);
+int peek_wheel(HWND any, int delta);
+int peek_press(HWND any, const char *text);
+int peek_lbutton(HWND any, const char *text);
+-- peek.c --
+#include "peek.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static char out[65536];
+static size_t used;
+
+static void put(const char *s) {
+	size_t n = strlen(s);
+	if (used + n < sizeof out) {
+		memcpy(out + used, s, n + 1);
+		used += n;
+	}
+}
+
+/* rank is where v falls among the distinct values of vs, from 0. */
+static int rank(long v, const long *vs, int n) {
+	int r = 0;
+	for (int i = 0; i < n; i++) {
+		int seen = 0;
+		for (int k = 0; k < i; k++) {
+			seen |= vs[k] == vs[i];
+		}
+		r += !seen && vs[i] < v;
+	}
+	return r;
+}
+
+/* walk writes each window under w, in z-order: its class, and its row and
+ * column among its siblings shown -- the rank of its top and of its left
+ * edge -- or "-" where its style hides it. Ranks, not pixels: a text's size
+ * is its font's, which is the host's. */
+static void walk(HWND w, int depth) {
+	long tops[256], lefts[256];
+	int n = 0;
+	for (HWND k = GetWindow(w, GW_CHILD); k && n < 256; k = GetWindow(k, GW_HWNDNEXT)) {
+		if (GetWindowLongW(k, GWL_STYLE) & WS_VISIBLE) {
+			RECT r;
+			GetWindowRect(k, &r);
+			tops[n] = r.top;
+			lefts[n] = r.left;
+			n++;
+		}
+	}
+	for (HWND k = GetWindow(w, GW_CHILD); k; k = GetWindow(k, GW_HWNDNEXT)) {
+		char cls[64], line[160];
+		GetClassNameA(k, cls, sizeof cls);
+		if (GetWindowLongW(k, GWL_STYLE) & WS_VISIBLE) {
+			RECT r;
+			GetWindowRect(k, &r);
+			snprintf(line, sizeof line, "\n%*s%s %d,%d", 2 * depth, "", cls, rank(r.top, tops, n), rank(r.left, lefts, n));
+		} else {
+			snprintf(line, sizeof line, "\n%*s%s -", 2 * depth, "", cls);
+		}
+		put(line);
+		walk(k, depth + 1);
+	}
+}
+
+static void window(HWND top, const char *what) {
+	char line[64];
+	snprintf(line, sizeof line, "%s%s", used ? "\n" : "", what);
+	put(line);
+	walk(top, 1);
+}
+
+/* owned writes each window shown that top owns: a modal's. */
+static BOOL CALLBACK owned(HWND w, LPARAM lp) {
+	if (GetWindow(w, GW_OWNER) == (HWND)lp && IsWindowVisible(w)) {
+		window(w, "owned");
+	}
+	return TRUE;
+}
+
+const char *peek_layout(HWND any) {
+	HWND top = GetAncestor(any, GA_ROOT);
+	used = 0;
+	out[0] = 0;
+	window(top, "top");
+	EnumWindows(owned, (LPARAM)top);
+	return out;
+}
+
+struct named {
+	const char *text;
+	HWND found;
+};
+
+static BOOL CALLBACK has_text(HWND w, LPARAM lp) {
+	struct named *f = (struct named *)lp;
+	char text[128] = {0};
+	GetWindowTextA(w, text, sizeof text);
+	if (strcmp(text, f->text) == 0 && IsWindowVisible(w)) {
+		f->found = w;
+		return FALSE;
+	}
+	return TRUE;
+}
+
+/* named is the window shown whose text is text, of any class, in any window
+ * of the program's. */
+static HWND named(HWND any, const char *text) {
+	struct named f = {text, NULL};
+	EnumChildWindows(GetAncestor(any, GA_ROOT), has_text, (LPARAM)&f);
+	return f.found;
+}
+
+static int rect_of(HWND any, const char *text, RECT *r) {
+	HWND w = named(any, text);
+	if (!w) {
+		return 0;
+	}
+	GetWindowRect(w, r);
+	return 1;
+}
+
+/* peek_width and peek_height are the size of the window labeled text, for
+ * what a style sizes. */
+int peek_width(HWND any, const char *text) {
+	RECT r;
+	return rect_of(any, text, &r) ? r.right - r.left : -1;
+}
+
+int peek_height(HWND any, const char *text) {
+	RECT r;
+	return rect_of(any, text, &r) ? r.bottom - r.top : -1;
+}
+
+/* peek_lines_up names each edge and middle of the windows labeled a and b
+ * that line up, across and down; a middle within the half pixel an odd
+ * leftover rounds away. */
+const char *peek_lines_up(HWND any, const char *a, const char *b) {
+	RECT p, q;
+	used = 0;
+	out[0] = 0;
+	if (!rect_of(any, a, &p) || !rect_of(any, b, &q)) {
+		return "none";
+	}
+	if (p.left == q.left) put(" left");
+	if (labs((p.left + p.right) - (q.left + q.right)) <= 1) put(" center");
+	if (p.right == q.right) put(" right");
+	if (p.top == q.top) put(" top");
+	if (labs((p.top + p.bottom) - (q.top + q.bottom)) <= 1) put(" middle");
+	if (p.bottom == q.bottom) put(" bottom");
+	return used ? out + 1 : "";
+}
+
+/* peek_gap is the space from the window labeled a to the one labeled b after
+ * it: across where b starts right of a, else down. */
+int peek_gap(HWND any, const char *a, const char *b) {
+	RECT p, q;
+	if (!rect_of(any, a, &p) || !rect_of(any, b, &q)) {
+		return -1;
+	}
+	return q.left >= p.right ? q.left - p.right : q.top - p.bottom;
+}
+
+/* peek_inset is where the window labeled text sits in the window holding
+ * it: its left and top, and the room right of it and under it. */
+const char *peek_inset(HWND any, const char *text) {
+	HWND w = named(any, text);
+	if (!w) {
+		return "none";
+	}
+	RECT r, c;
+	GetWindowRect(w, &r);
+	MapWindowPoints(HWND_DESKTOP, GetParent(w), (POINT *)&r, 2);
+	GetClientRect(GetParent(w), &c);
+	snprintf(out, sizeof out, "%ld %ld %ld %ld", r.left, r.top, c.right - r.right, c.bottom - r.bottom);
+	return out;
+}
+
+struct find {
+	const char *text;
+	LONG style;
+	HWND found;
+};
+
+static BOOL CALLBACK match(HWND w, LPARAM lp) {
+	struct find *f = (struct find *)lp;
+	char cls[64], text[128] = {0};
+	GetClassNameA(w, cls, sizeof cls);
+	if (f->text) {
+		GetWindowTextA(w, text, sizeof text);
+		if (lstrcmpiA(cls, "STATIC") == 0 && strcmp(text, f->text) == 0) {
+			f->found = w;
+			return FALSE;
+		}
+		return TRUE;
+	}
+	if (strcmp(cls, "SnglBox") == 0 && (GetWindowLongW(w, GWL_STYLE) & f->style)) {
+		f->found = w;
+		return FALSE;
+	}
+	return TRUE;
+}
+
+static HWND find(HWND any, const char *text, LONG style) {
+	struct find f = {text, style, NULL};
+	EnumChildWindows(GetAncestor(any, GA_ROOT), match, (LPARAM)&f);
+	return f.found;
+}
+
+int peek_scroll(HWND any, int vertical, int code) {
+	HWND s = find(any, NULL, vertical ? WS_VSCROLL : WS_HSCROLL);
+	if (!s) {
+		return 0;
+	}
+	SendMessageW(s, vertical ? WM_VSCROLL : WM_HSCROLL, MAKEWPARAM(code, 0), 0);
+	return 1;
+}
+
+int peek_wheel(HWND any, int delta) {
+	HWND s = find(any, NULL, WS_VSCROLL | WS_HSCROLL);
+	if (!s) {
+		return 0;
+	}
+	SendMessageW(s, WM_MOUSEWHEEL, MAKEWPARAM(0, (WORD)(short)delta), 0);
+	return 1;
+}
+
+/* peek_press clicks the text labeled text as the user does: its STN_CLICKED
+ * to the window it is in. */
+int peek_press(HWND any, const char *text) {
+	HWND t = find(any, text, 0);
+	if (!t) {
+		return 0;
+	}
+	SendMessageW(GetParent(t), WM_COMMAND, MAKEWPARAM(GetDlgCtrlID(t), STN_CLICKED), (LPARAM)t);
+	return 1;
+}
+
+/* peek_lbutton releases the mouse over the box holding the text labeled
+ * text, as a click on the box around it does. */
+int peek_lbutton(HWND any, const char *text) {
+	HWND t = find(any, text, 0);
+	if (!t) {
+		return 0;
+	}
+	SendMessageW(GetParent(t), WM_LBUTTONUP, 0, MAKELPARAM(1, 1));
+	return 1;
+}
+-- testrun/win32/c/app.sngl/controls/1 --
+sha256:4e4b9e55efa44e90f850680ff318deeb
+{
+  "results": [
+    {
+      "Desc": "Controls",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/controls/2 --
+sha256:3cc626da8a5868d4e97c4de50f26d13a
+{
+  "results": [
+    {
+      "Desc": "Controls",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/grids/1 --
+sha256:450893f258832caf7a53351230632deb
+{
+  "results": [
+    {
+      "Desc": "Grids",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/grids/2 --
+sha256:7b25528d17bd6b6b6a3228aa6db94964
+{
+  "results": [
+    {
+      "Desc": "Grids",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/lines/1 --
+sha256:892ec7dd39f3b6c3c474a7b95e93e681
+{
+  "results": [
+    {
+      "Desc": "Lines",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/lines/2 --
+sha256:ae83676cfb08912a26b3bb0fa6d4529e
+{
+  "results": [
+    {
+      "Desc": "Lines",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/panels/1 --
+sha256:ad5b25cda2f9ff12d7802c42c3230555
+{
+  "results": [
+    {
+      "Desc": "Panels",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/panels/2 --
+sha256:c97ea727e135da12445497ea59ff6f6f
+{
+  "results": [
+    {
+      "Desc": "Panels",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/presses/1 --
+sha256:a560f71e265c493d741b082617bf5cd2
+{
+  "results": [
+    {
+      "Desc": "Presses",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/presses/2 --
+sha256:309644e549285c18f516f6df33688a18
+{
+  "results": [
+    {
+      "Desc": "Presses",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/controls/1 --
+sha256:6286691071611ec04dea93da9f4dc2e8
+{
+  "results": [
+    {
+      "Desc": "Controls",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/controls/2 --
+sha256:2b3226810aaf7491e4cae52119f221a9
+{
+  "results": [
+    {
+      "Desc": "Controls",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/grids/1 --
+sha256:5ee9d00f2786e88c8a3197276c23e77d
+{
+  "results": [
+    {
+      "Desc": "Grids",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/grids/2 --
+sha256:35a715901ee88056235699bd13c22584
+{
+  "results": [
+    {
+      "Desc": "Grids",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/lines/1 --
+sha256:3e894094e35fe04ea64a962d424040c3
+{
+  "results": [
+    {
+      "Desc": "Lines",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/lines/2 --
+sha256:ac868c18b118a12305507077621c2a34
+{
+  "results": [
+    {
+      "Desc": "Lines",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/panels/1 --
+sha256:5a8ecd55aab9bb2df64658f000801bc2
+{
+  "results": [
+    {
+      "Desc": "Panels",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/panels/2 --
+sha256:08dab6a74aa34310f8316f97a79d37e0
+{
+  "results": [
+    {
+      "Desc": "Panels",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/presses/1 --
+sha256:f645299f6843be2d8293f64dc922afad
+{
+  "results": [
+    {
+      "Desc": "Presses",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/presses/2 --
+sha256:32f069128c2fe74b05d6435aecb6a81b
+{
+  "results": [
+    {
+      "Desc": "Presses",
+      "Passed": true
+    }
+  ]
+}

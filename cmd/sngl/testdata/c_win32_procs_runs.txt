@@ -1,0 +1,642 @@
+# What a window's procedure answers, read off it by the fixture's own C
+# (peek.c) as Win32 asks it: a box's WM_CTLCOLORSTATIC and WM_CTLCOLOREDIT
+# for a text in the background of the box holding it, one with its own,
+# and an edit, which shows none of its box's; a button given a background,
+# drawn by its box on WM_DRAWITEM, flat and darker while pressed; the hand
+# WM_SETCURSOR shows over a link and over what a clickable card holds, and
+# the arrow over the rest; a picture letting WM_NCHITTEST through to its
+# image; the tips a tooltip's box gives its children, and takes back as one
+# goes; Enter in an input, which its WM_GETDLGCODE claims and its
+# WM_KEYDOWN reports, where a text area's does not; a tree's
+# TVN_ITEMEXPANDED reaching `@expand`; a modal's close box, which reports
+# `@close` only where it is closable; and WM_DPICHANGED, which sizes the
+# window as Windows suggests and lays it out at the new DPI. The snapshot
+# holds what the procedures paint: the colors, the drawn button, a card's
+# frame and a bar's text. In C and Go, on 64- and 32-bit Windows under Wine,
+# and in Go calling C directly.
+
+env SNGL_UPDATE_SNAPSHOTS=1
+sngl test --platform=win32 --language=c app.sngl
+stdout 'ok +9 tests, 0 failures'
+exists app.sngl.snapshots/painted.png
+
+env SNGL_UPDATE_SNAPSHOTS=
+sngl test --platform=win32 --language=c --opt arch=386 app.sngl
+stdout 'ok +9 tests, 0 failures'
+sngl test --platform=win32 --language=go app.sngl
+stdout 'ok +9 tests, 0 failures'
+sngl test --platform=win32 --language=go --opt arch=386 app.sngl
+stdout 'ok +9 tests, 0 failures'
+sngl test --platform=win32 --language=go --opt cgo=direct app.sngl
+stdout 'ok +9 tests, 0 failures'
+
+-- app.sngl --
+import ui "sngl:ui"
+import c "sngl:x/c"
+import test "sngl:test"
+
+output {
+    c {
+        win32
+    }
+}
+
+c.link(include="peek.h", sources=["peek.c", "peek.h"])
+
+// What the window holding the first window of class `cls` labeled `text`
+// answers its WM_CTLCOLOR*: the color of the brush it answers, the text
+// color, background mode and background color it leaves a DC in.
+#[c.native("peek_color")]
+func colorOf(n ui.node, cls string, text string) string
+
+// The pixel at x, y of the button labeled `text`, drawn by its box on
+// WM_DRAWITEM, pressed or not, or -1 where it is not owner-drawn.
+#[c.native("peek_drawn")]
+func drawn(n ui.node, text string, pressed bool, x int, y int) int
+
+// What the window labeled `text` answers WM_SETCURSOR over its client area,
+// and whether the cursor is then the hand.
+#[c.native("peek_cursor")]
+func cursor(n ui.node, text string) string
+
+// How many of the windows of n's window holding none answer WM_NCHITTEST
+// with HTTRANSPARENT.
+#[c.native("peek_transparent")]
+func transparent(n ui.node) int
+
+// Each tool of the thread's tooltips for a window in n's: the class and
+// text of the window it is for, and its tip.
+#[c.native("peek_tips")]
+func tips(n ui.node) string
+
+// What the first edit, a multi-line one or not, answers WM_GETDLGCODE for
+// Enter, and Enter pressed in it.
+#[c.native("peek_claims")]
+func claims(n ui.node, multi bool) int
+
+#[c.native("peek_enter")]
+func enter(n ui.node, multi bool) int
+
+// What the window holding the first table answers its LVN_ITEMCHANGING for
+// row `row` selected: TRUE where it refuses it.
+
+// The first tree's first node expanded, as TVN_ITEMEXPANDED reports it.
+#[c.native("peek_expand")]
+func expand(n ui.node) int
+
+// WM_CLOSE to each window shown that n's window owns, how many there were.
+#[c.native("peek_close_owned")]
+func closeOwned(n ui.node) int
+
+// WM_DPICHANGED to n's window, `dpi` and a frame 300 by 400, and then the
+// window's size and whether the text labeled `text` grew both ways: sizes in
+// a font are the host's, so the text's own are not asserted.
+#[c.native("peek_dpi")]
+func dpiChanged(n ui.node, dpi int, text string) string
+
+component main ui.node {
+    var submits = 0
+    var commits = 0
+    var name = ""
+    var notes = ""
+    var cards = 0
+    var expands = 0
+    var node = ""
+    var open = false
+    var closable = false
+    var closes = 0
+    var tipped = true
+    var tip = "tip text"
+    ui.vbox(style={background=#204060, padding=4px, gap=2px}) {
+        ui.text #status(value="ink", style={color=#ff8000})
+        ui.text(value="own", style={color=#00ff00, background=#0000ff})
+        ui.input(value=name, @change(v) { submits += 1 })
+        ui.textarea(value=notes, rows=2, @change(v) { commits += 1 })
+        ui.button(text="Paint", style={background=#c03030, color=#ffffff})
+        ui.button(text="Plain")
+        ui.link(text="Site", href="https://example.com")
+        ui.tooltip(text=tip) {
+            if tipped {
+                ui.text(value="tipped")
+            } else {
+                ui.text(value="untipped")
+            }
+        }
+        ui.card(clickable=true, @click { cards += 1 }) {
+            ui.text(value="card")
+        }
+        ui.vbox {
+            ui.text(value="plain")
+        }
+        ui.image {
+            ui.file(path="missing.png")
+        }
+        ui.tree(:selected=node, @expand { expands += 1 }) {
+            ui.treeItem(label="root") {
+                ui.treeItem(label="leaf")
+            }
+        }
+        ui.progress(value=0.5, showValue=true, style={color=#0000ff})
+        ui.modal(open=open, title="Ask", closable=closable, @close { closes += 1 }) {
+            component content {
+                ui.text(value="inside")
+            }
+        }
+    }
+}
+
+ui.window(title="Procedures") {
+    main()
+}
+
+func testColorsAreTheBoxes(t test.Test, c main) {
+    t.assert(colorOf(c.status, "Static", "ink") == "brush 204060 text ff8000 mode 1 bk f5f5f5")
+    t.assert(colorOf(c.status, "Static", "own") == "brush 0000ff text 00ff00 mode 2 bk 0000ff")
+    t.assert(colorOf(c.status, "Edit", "") == "brush ffffff text 000000 mode 2 bk ffffff")
+}
+
+func testAButtonGivenABackgroundIsDrawn(t test.Test, c main) {
+    t.assert(drawn(c.status, "Paint", false, 2, 2) == 12595248)
+    t.assert(drawn(c.status, "Paint", true, 2, 2) == 10233639)
+    t.assert(drawn(c.status, "Plain", false, 2, 2) == -1)
+}
+
+func testTheCursorIsAHandOverWhatIsClicked(t test.Test, c main) {
+    t.assert(cursor(c.status, "Site") == "answer 1 hand 1")
+    t.assert(cursor(c.status, "card") == "answer 1 hand 1")
+    t.assert(cursor(c.status, "plain") == "answer 0 hand 0")
+}
+
+func testAPictureLetsItsClickThrough(t test.Test, c main) {
+    t.assert(transparent(c.status) == 1)
+}
+
+func testATipIsEachChilds(t test.Test, c main) {
+    t.assert(tips(c.status) == "SnglBox : tip text\nStatic tipped: tip text")
+    c.tip = "another"
+    t.assert(tips(c.status) == "Static tipped: another\nSnglBox : another")
+    c.tipped = false
+    t.assert(tips(c.status) == "SnglBox : another\nStatic untipped: another")
+}
+
+func testEnterIsAnInputsOnly(t test.Test, c main) {
+    t.assert(claims(c.status, false) == 141)
+    t.assert(claims(c.status, true) == 141)
+    t.assert(enter(c.status, false) == 0)
+    t.assert(c.submits == 1)
+    t.assert(c.commits == 0)
+}
+
+func testTreesReport(t test.Test, c main) {
+    t.assert(expand(c.status) == 1)
+    t.assert(c.expands == 1)
+}
+
+func testAModalClosesWhereItIsClosable(t test.Test, c main) {
+    c.open = true
+    t.wait(func() => false, 50)
+    t.assert(closeOwned(c.status) == 1)
+    t.assert(c.closes == 0)
+    c.closable = true
+    t.assert(closeOwned(c.status) == 1)
+    t.assert(c.closes == 1)
+}
+
+func testDraws(t test.Test, c main) {
+    t.wait(func() => false, 50)
+    t.snapshot("painted")
+    t.assert(dpiChanged(c.status, 144, "ink") == "top 300x400 text grew")
+}
+-- peek.h --
+#include <windows.h>
+
+const char *peek_color(HWND any, const char *cls, const char *text);
+int peek_drawn(HWND any, const char *text, int pressed, int x, int y);
+const char *peek_cursor(HWND any, const char *text);
+int peek_transparent(HWND any);
+const char *peek_tips(HWND any);
+int peek_claims(HWND any, int multi);
+int peek_enter(HWND any, int multi);
+int peek_expand(HWND any);
+int peek_close_owned(HWND any);
+const char *peek_dpi(HWND any, int dpi, const char *text);
+-- peek.c --
+#include "peek.h"
+
+#include <commctrl.h>
+#include <stdio.h>
+#include <string.h>
+
+static char out[1024];
+
+struct find {
+	const char *cls, *text;
+	LONG mask, style;
+	HWND found;
+};
+
+static BOOL CALLBACK match(HWND w, LPARAM lp) {
+	struct find *f = (struct find *)lp;
+	char cls[64], text[128] = {0};
+	GetClassNameA(w, cls, sizeof cls);
+	GetWindowTextA(w, text, sizeof text);
+	if (lstrcmpiA(cls, f->cls) == 0 && (GetWindowLongW(w, GWL_STYLE) & f->mask) == f->style && (!f->text[0] || strcmp(text, f->text) == 0)) {
+		f->found = w;
+		return FALSE;
+	}
+	return TRUE;
+}
+
+/* first is the first window of class cls whose style's mask bits are
+ * style, and whose text is text where it is not "", in the toplevel any is
+ * in. */
+static HWND first(HWND any, const char *cls, LONG mask, LONG style, const char *text) {
+	struct find f = {cls, text, mask, style, NULL};
+	EnumChildWindows(GetAncestor(any, GA_ROOT), match, (LPARAM)&f);
+	return f.found;
+}
+
+static int rgb(COLORREF c) { return GetRValue(c) << 16 | GetGValue(c) << 8 | GetBValue(c); }
+
+const char *peek_color(HWND any, const char *cls, const char *text) {
+	HWND w = first(any, cls, 0, 0, text);
+	UINT msg = lstrcmpiA(cls, "Edit") == 0 ? WM_CTLCOLOREDIT : lstrcmpiA(cls, "Button") == 0 ? WM_CTLCOLORBTN : WM_CTLCOLORSTATIC;
+	HDC dc = CreateCompatibleDC(NULL);
+	HBRUSH b = (HBRUSH)SendMessageW(GetParent(w), msg, (WPARAM)dc, (LPARAM)w);
+	LOGBRUSH lb;
+	memset(&lb, 0, sizeof lb);
+	if (!b || !GetObjectW(b, sizeof lb, &lb)) {
+		lb.lbColor = 0xffffffff;
+	}
+	snprintf(out, sizeof out, "brush %06x text %06x mode %d bk %06x", b ? rgb(lb.lbColor) : 0, rgb(GetTextColor(dc)), GetBkMode(dc), rgb(GetBkColor(dc)));
+	DeleteDC(dc);
+	return out;
+}
+
+int peek_drawn(HWND any, const char *text, int pressed, int x, int y) {
+	HWND w = first(any, "Button", 0, 0, text);
+	if (!w || (GetWindowLongW(w, GWL_STYLE) & BS_TYPEMASK) != BS_OWNERDRAW) {
+		return -1;
+	}
+	BITMAPINFO bi;
+	memset(&bi, 0, sizeof bi);
+	bi.bmiHeader.biSize = sizeof bi.bmiHeader;
+	bi.bmiHeader.biWidth = 40;
+	bi.bmiHeader.biHeight = -20;
+	bi.bmiHeader.biPlanes = 1;
+	bi.bmiHeader.biBitCount = 32;
+	bi.bmiHeader.biCompression = BI_RGB;
+	HDC dc = CreateCompatibleDC(NULL);
+	void *bits = NULL;
+	HBITMAP bmp = CreateDIBSection(dc, &bi, DIB_RGB_COLORS, &bits, NULL, 0);
+	HGDIOBJ old = SelectObject(dc, bmp);
+	DRAWITEMSTRUCT di;
+	memset(&di, 0, sizeof di);
+	di.CtlType = ODT_BUTTON;
+	di.CtlID = (UINT)GetDlgCtrlID(w);
+	di.itemAction = ODA_DRAWENTIRE;
+	di.itemState = pressed ? ODS_SELECTED : 0;
+	di.hwndItem = w;
+	di.hDC = dc;
+	SetRect(&di.rcItem, 0, 0, 40, 20);
+	SendMessageW(GetParent(w), WM_DRAWITEM, (WPARAM)di.CtlID, (LPARAM)&di);
+	int px = rgb(GetPixel(dc, x, y));
+	SelectObject(dc, old);
+	DeleteObject(bmp);
+	DeleteDC(dc);
+	return px;
+}
+
+const char *peek_cursor(HWND any, const char *text) {
+	HWND w = first(any, "Static", 0, 0, text);
+	SetCursor(NULL);
+	LRESULT r = SendMessageW(w, WM_SETCURSOR, (WPARAM)w, MAKELPARAM(HTCLIENT, WM_MOUSEMOVE));
+	snprintf(out, sizeof out, "answer %d hand %d", (int)r, GetCursor() == LoadCursorW(NULL, (LPCWSTR)IDC_HAND));
+	return out;
+}
+
+static BOOL CALLBACK through(HWND w, LPARAM lp) {
+	char cls[64];
+	GetClassNameA(w, cls, sizeof cls);
+	if (strcmp(cls, "SnglBox") == 0 && !GetWindow(w, GW_CHILD)) {
+		RECT r;
+		GetWindowRect(w, &r);
+		if (SendMessageW(w, WM_NCHITTEST, 0, MAKELPARAM(r.left, r.top)) == HTTRANSPARENT) {
+			(*(int *)lp)++;
+		}
+	}
+	return TRUE;
+}
+
+int peek_transparent(HWND any) {
+	int n = 0;
+	EnumChildWindows(GetAncestor(any, GA_ROOT), through, (LPARAM)&n);
+	return n;
+}
+
+static BOOL CALLBACK tool_windows(HWND w, LPARAM lp) {
+	char cls[64];
+	GetClassNameA(w, cls, sizeof cls);
+	if (lstrcmpiA(cls, TOOLTIPS_CLASSA) != 0) {
+		return TRUE;
+	}
+	int n = (int)SendMessageW(w, TTM_GETTOOLCOUNT, 0, 0);
+	for (int i = 0; i < n; i++) {
+		WCHAR tip[80] = {0};
+		TOOLINFOW ti;
+		memset(&ti, 0, sizeof ti);
+		ti.cbSize = sizeof ti;
+		ti.lpszText = tip;
+		if (!SendMessageW(w, TTM_ENUMTOOLSW, (WPARAM)i, (LPARAM)&ti) || !IsChild((HWND)lp, ti.hwnd)) {
+			continue;
+		}
+		char of[64], text[64] = {0}, said[80];
+		GetClassNameA((HWND)ti.uId, of, sizeof of);
+		GetWindowTextA((HWND)ti.uId, text, sizeof text);
+		WideCharToMultiByte(CP_UTF8, 0, tip, -1, said, sizeof said, NULL, NULL);
+		size_t used = strlen(out);
+		snprintf(out + used, sizeof out - used, "%s%s %s: %s", used ? "\n" : "", of, text, said);
+	}
+	return TRUE;
+}
+
+const char *peek_tips(HWND any) {
+	out[0] = 0;
+	EnumThreadWindows(GetCurrentThreadId(), tool_windows, (LPARAM)GetAncestor(any, GA_ROOT));
+	return out;
+}
+
+static HWND edit(HWND any, int multi) { return first(any, "Edit", ES_MULTILINE, multi ? ES_MULTILINE : 0, ""); }
+
+int peek_claims(HWND any, int multi) {
+	HWND w = edit(any, multi);
+	MSG m;
+	memset(&m, 0, sizeof m);
+	m.hwnd = w;
+	m.message = WM_KEYDOWN;
+	m.wParam = VK_RETURN;
+	return (int)SendMessageW(w, WM_GETDLGCODE, VK_RETURN, (LPARAM)&m);
+}
+
+int peek_enter(HWND any, int multi) { return (int)SendMessageW(edit(any, multi), WM_KEYDOWN, VK_RETURN, 0); }
+
+int peek_expand(HWND any) {
+	HWND w = first(any, WC_TREEVIEWA, 0, 0, "");
+	NMTREEVIEWW nm;
+	memset(&nm, 0, sizeof nm);
+	nm.hdr.hwndFrom = w;
+	nm.hdr.idFrom = (UINT_PTR)GetDlgCtrlID(w);
+	nm.hdr.code = TVN_ITEMEXPANDEDW;
+	nm.action = TVE_EXPAND;
+	nm.itemNew.hItem = (HTREEITEM)SendMessageW(w, TVM_GETNEXTITEM, TVGN_ROOT, 0);
+	SendMessageW(GetParent(w), WM_NOTIFY, nm.hdr.idFrom, (LPARAM)&nm);
+	return nm.itemNew.hItem != NULL;
+}
+
+struct owned {
+	HWND top;
+	int n;
+};
+
+static BOOL CALLBACK close_owned(HWND w, LPARAM lp) {
+	struct owned *o = (struct owned *)lp;
+	if (GetWindow(w, GW_OWNER) == o->top && IsWindowVisible(w)) {
+		SendMessageW(w, WM_CLOSE, 0, 0);
+		o->n++;
+	}
+	return TRUE;
+}
+
+int peek_close_owned(HWND any) {
+	struct owned o = {GetAncestor(any, GA_ROOT), 0};
+	EnumWindows(close_owned, (LPARAM)&o);
+	return o.n;
+}
+
+const char *peek_dpi(HWND any, int dpi, const char *text) {
+	HWND top = GetAncestor(any, GA_ROOT);
+	HWND label = first(any, "Static", 0, 0, text);
+	RECT r, before, after;
+	GetWindowRect(top, &r);
+	GetWindowRect(label, &before);
+	RECT suggested = {r.left, r.top, r.left + 300, r.top + 400};
+	SendMessageW(top, WM_DPICHANGED, MAKEWPARAM(dpi, dpi), (LPARAM)&suggested);
+	GetWindowRect(top, &r);
+	GetWindowRect(label, &after);
+	int grew = after.right - after.left > before.right - before.left && after.bottom - after.top > before.bottom - before.top;
+	snprintf(out, sizeof out, "top %ldx%ld text %s", r.right - r.left, r.bottom - r.top, grew ? "grew" : "kept");
+	return out;
+}
+-- testrun/win32/c/app.sngl/main/1 --
+sha256:fc66faf57d9af30529ca06804fbbbc91
+{
+  "results": [
+    {
+      "Desc": "ColorsAreTheBoxes",
+      "Passed": true
+    },
+    {
+      "Desc": "AButtonGivenABackgroundIsDrawn",
+      "Passed": true
+    },
+    {
+      "Desc": "TheCursorIsAHandOverWhatIsClicked",
+      "Passed": true
+    },
+    {
+      "Desc": "APictureLetsItsClickThrough",
+      "Passed": true
+    },
+    {
+      "Desc": "ATipIsEachChilds",
+      "Passed": true
+    },
+    {
+      "Desc": "EnterIsAnInputsOnly",
+      "Passed": true
+    },
+    {
+      "Desc": "TreesReport",
+      "Passed": true
+    },
+    {
+      "Desc": "AModalClosesWhereItIsClosable",
+      "Passed": true
+    },
+    {
+      "Desc": "Draws",
+      "Passed": true
+    }
+  ],
+  "snapshots": {
+    "painted.png": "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"
+  }
+}
+-- testrun/win32/c/app.sngl/main/2 --
+sha256:76f37cb6b7203ad7fd272f32f8a24b17
+{
+  "results": [
+    {
+      "Desc": "ColorsAreTheBoxes",
+      "Passed": true
+    },
+    {
+      "Desc": "AButtonGivenABackgroundIsDrawn",
+      "Passed": true
+    },
+    {
+      "Desc": "TheCursorIsAHandOverWhatIsClicked",
+      "Passed": true
+    },
+    {
+      "Desc": "APictureLetsItsClickThrough",
+      "Passed": true
+    },
+    {
+      "Desc": "ATipIsEachChilds",
+      "Passed": true
+    },
+    {
+      "Desc": "EnterIsAnInputsOnly",
+      "Passed": true
+    },
+    {
+      "Desc": "TreesReport",
+      "Passed": true
+    },
+    {
+      "Desc": "AModalClosesWhereItIsClosable",
+      "Passed": true
+    },
+    {
+      "Desc": "Draws",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/main/1 --
+sha256:7d077460c99f8c34f7018532545cb66a
+{
+  "results": [
+    {
+      "Desc": "AButtonGivenABackgroundIsDrawn",
+      "Passed": true
+    },
+    {
+      "Desc": "AModalClosesWhereItIsClosable",
+      "Passed": true
+    },
+    {
+      "Desc": "APictureLetsItsClickThrough",
+      "Passed": true
+    },
+    {
+      "Desc": "ATipIsEachChilds",
+      "Passed": true
+    },
+    {
+      "Desc": "ColorsAreTheBoxes",
+      "Passed": true
+    },
+    {
+      "Desc": "Draws",
+      "Passed": true
+    },
+    {
+      "Desc": "EnterIsAnInputsOnly",
+      "Passed": true
+    },
+    {
+      "Desc": "TheCursorIsAHandOverWhatIsClicked",
+      "Passed": true
+    },
+    {
+      "Desc": "TreesReport",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/main/2 --
+sha256:d3bbc00fce250bc968a2b944b8f60841
+{
+  "results": [
+    {
+      "Desc": "AButtonGivenABackgroundIsDrawn",
+      "Passed": true
+    },
+    {
+      "Desc": "AModalClosesWhereItIsClosable",
+      "Passed": true
+    },
+    {
+      "Desc": "APictureLetsItsClickThrough",
+      "Passed": true
+    },
+    {
+      "Desc": "ATipIsEachChilds",
+      "Passed": true
+    },
+    {
+      "Desc": "ColorsAreTheBoxes",
+      "Passed": true
+    },
+    {
+      "Desc": "Draws",
+      "Passed": true
+    },
+    {
+      "Desc": "EnterIsAnInputsOnly",
+      "Passed": true
+    },
+    {
+      "Desc": "TheCursorIsAHandOverWhatIsClicked",
+      "Passed": true
+    },
+    {
+      "Desc": "TreesReport",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/main/3 --
+sha256:ca0f270d21010a2f381bc75795f5d6e4
+{
+  "results": [
+    {
+      "Desc": "AButtonGivenABackgroundIsDrawn",
+      "Passed": true
+    },
+    {
+      "Desc": "AModalClosesWhereItIsClosable",
+      "Passed": true
+    },
+    {
+      "Desc": "APictureLetsItsClickThrough",
+      "Passed": true
+    },
+    {
+      "Desc": "ATipIsEachChilds",
+      "Passed": true
+    },
+    {
+      "Desc": "ColorsAreTheBoxes",
+      "Passed": true
+    },
+    {
+      "Desc": "Draws",
+      "Passed": true
+    },
+    {
+      "Desc": "EnterIsAnInputsOnly",
+      "Passed": true
+    },
+    {
+      "Desc": "TheCursorIsAHandOverWhatIsClicked",
+      "Passed": true
+    },
+    {
+      "Desc": "TreesReport",
+      "Passed": true
+    }
+  ]
+}

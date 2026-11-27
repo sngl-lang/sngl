@@ -30,6 +30,9 @@ type scaffoldData struct {
 	// HasSettings is true when the program keeps settings, and MainActivity
 	// opens SnglSettings: a test, on an activity of its own, never does.
 	HasSettings bool
+	// HasSQL is true when the program runs a sngl:sql statement, and
+	// MainActivity hands SnglSql the context its databases live under.
+	HasSQL bool
 	// Permissions are what the manifest asks for: what the program reaches
 	// asks (permissions), and INTERNET for the on-device test agent.
 	Permissions []string
@@ -63,11 +66,14 @@ type scaffoldData struct {
 	// HasSerialization adds the kotlinx.serialization plugin and its JSON
 	// runtime: a nav stack's typed routes and a go: bridge are written with it.
 	HasSerialization bool
-	Navigation       string
-	Serialization    string
-	CompileSdk       int
-	TargetSdk        int
-	MinSdk           int
+	// HasGRPC adds OkHttp, which SnglGrpc carries a call over.
+	HasGRPC       bool
+	OkHttp        string
+	Navigation    string
+	Serialization string
+	CompileSdk    int
+	TargetSdk     int
+	MinSdk        int
 }
 
 // ManifestActivity describes one <activity> entry to emit into the manifest
@@ -81,6 +87,7 @@ func newScaffoldData(cfg Config) scaffoldData {
 	combo := cfg.combo()
 	return scaffoldData{
 		HasSettings:      cfg.settings,
+		HasSQL:           cfg.sql,
 		Package:          cfg.Package,
 		AppName:          appLabel(cfg),
 		HasIcon:          cfg.Icon != "",
@@ -97,6 +104,8 @@ func newScaffoldData(cfg Config) scaffoldData {
 		ComposeBOM:       combo.ComposeBOM,
 		ActivityCompose:  combo.ActivityCompose,
 		HasNav:           cfg.Nav,
+		HasGRPC:          cfg.GRPC,
+		OkHttp:           combo.OkHttp,
 		Navigation:       combo.Navigation,
 		Serialization:    combo.Serialization,
 		CompileSdk:       combo.CompileSdk,

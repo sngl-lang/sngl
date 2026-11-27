@@ -8,7 +8,7 @@
 # allocates, so the program is C's alone.
 #
 # A row rendering a slot of its own also lets go of the anchor gtk4 keeps
-# for it (#[gen.protocol(anchor)]): its teardown asks sngl_slot_anchor with no
+# for it (#[gen.protocol(anchor)]): its teardown asks gtk4.sngl's _slotAnchor with no
 # box, which gives back the reference the var held. Each row a rebuilt list
 # destroyed kept its hidden label alive. anchor.sngl counts the labels GTK
 # has not finalized, through a gtk_label_new of count.c's that the runtime's
@@ -232,7 +232,7 @@ ui.window(title="t") {
     rows
 }
 -- testrun/gtk4/c/anchor.sngl/rows/1 --
-sha256:3e8b28c6e62fad5d979bef710de035f5
+sha256:3f48645ac59674b3ee87f7c50b10a3ed
 {
   "results": [
     {
@@ -242,7 +242,7 @@ sha256:3e8b28c6e62fad5d979bef710de035f5
   ]
 }
 -- testrun/gtk4/c/app.sngl/rows/1 --
-sha256:12a1ec41d20d30a6851dfa878569fb36
+sha256:c218f66c0aa5727edef12b7880ce6942
 {
   "results": [
     {
@@ -252,7 +252,7 @@ sha256:12a1ec41d20d30a6851dfa878569fb36
   ]
 }
 -- testrun/gtk4/c/closure.sngl/rows/1 --
-sha256:8c84d5b80352bee84fc6723acc3642cc
+sha256:d1e3a85ecb622be8e25591d2a6437fd4
 {
   "results": [
     {
@@ -266,7 +266,7 @@ sha256:8c84d5b80352bee84fc6723acc3642cc
   ]
 }
 -- testrun/win32/c/app.sngl/rows/1 --
-sha256:194e1b3a2b180245cf5dc812dc535402
+sha256:deab3488d87ae3760d43ba0e9e7da360
 {
   "results": [
     {
@@ -276,7 +276,7 @@ sha256:194e1b3a2b180245cf5dc812dc535402
   ]
 }
 -- testrun/win32/c/closure.sngl/rows/1 --
-sha256:9003ebdec3c29f106755fae25f1f923c
+sha256:a88861737c360fca0fa992b0c05156a9
 {
   "results": [
     {

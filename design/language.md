@@ -537,6 +537,28 @@ JavaScript it spread `async` from the arrow up through the settle. The closure's
 own `ir.Func` is colored in its own right, which is what makes the descent
 redundant as well as wrong.
 
+**A condition loop's null test narrows its body until the body assigns
+it.** `checkHeadlessFor` hands what `n != null` establishes to the body's
+block (`checker.untilAssigned`), and `checkBlockScoped` holds it from the
+body's start to the first statement of the body itself that assigns the
+tested path (`assignsNarrowed`): that statement's value is read narrowed --
+`n = n.next` -- and nothing after it is. The region `validateNarrowings`
+judges is the statements before it, so a write nested in a block there --
+an `if` assigning `n` before `continue` -- is the branch's error it is
+anywhere, rather than a narrowing ending on one path. The same block loop
+narrows what follows an `if` one of whose branches always leaves
+(`narrowingsAfter`, `blockLeaves`: a last `return`, `break` or `continue`,
+or an `if` or `match` ending so every way) to the end of the block, by the
+facts the branch that falls through would have, with the rest of the block
+as its region. Both reuse `pushNarrowings` and its soundness check: a read
+is the `ir.Conversion` a branch's is, so no backend learned anything
+(`testdata/option_narrow_after_leave.sngl`, `error_narrow_after_leave.sngl`,
+`option_narrow_after_leave_runs.txtar` on C, Go, Kotlin and JavaScript). A
+raise is not leaving: the spec has a raise in an expression answer its
+type's zero and go on. The ports of the gtk4 runtime walked a widget's
+children by recursion, and nested every read under `if x != null`, for want
+of these.
+
 ### A copy's identity
 
 A view loop matched its copies by position, so a list that dropped an element
@@ -754,12 +776,21 @@ per payload member, compared with `==`; a selector is an inline function
 returning the payload's address. **JavaScript** `{tag, value}`, the tag the
 member's name, compared by an expression written out from the type
 (`jsEqualExpr`). **Kotlin** a sealed class of a `data class` per payload
-member holding `value` and a `data object` per atom, a `mutableStateOf` and a
+member holding `value` and a `data object` per atom, a payload naming a
+type the member's own name shadows inside the class (`loan Loan`) held
+through a `typealias` (`testdata/grpc_android.txtar`), a `mutableStateOf` and a
 local of one given the sealed type. **C** a struct of `int64_t tag` and a
 field per payload member, as Go's, compared and copied by tag through
 functions the file defines (`codegen/lang/c/enums.go`). **The interpreter**
 an `interp.EnumValue`, which the optimizer writes back as the literal naming
-its member where it folds a call returning one (`irFromValue`).
+its member where it folds a call returning one (`irFromValue`); a literal of
+one folded whole arrives as an `interp.Struct`, and its member's type is the
+member's payload (`ir.MemberPayload`), which no struct declares as a field:
+looked up as one, the zero return after a match over an
+`async.Result[list[T]]` came back an untyped `[]`, Go's `[]any{}`
+(`testdata/result_list_zero_return.txtar`). **Kotlin** declares a local
+holding an option with its type, since one starting with a value infers the
+value's, which a later `null` does not fit.
 Go and Kotlin copy a generic enum per instantiation, a library's into the
 program, on each side of the struct pass (`monomorphizeEnums`). A payload is
 a use of its type for the shake, and a library struct one carries is promoted

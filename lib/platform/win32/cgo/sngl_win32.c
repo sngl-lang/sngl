@@ -2,6 +2,6 @@
 
 //go:build windows
 
-// The C sources, as a change to them builds this package again: 5205a6f20a20969cca05a051
+// The C sources, as a change to them builds this package again: 3d1eb581d3f54152aa220c87
 
 #include "../rt/sngl_win32.c"

@@ -85,7 +85,7 @@ func testEachBookIsAskedForOnce(t test.Test, c page) {
     t.assert(c.count != null && c.count.value == "2")
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:980ef47ad050250441d6030b6cd65106
+sha256:91a73dbc1b89b6cebaa1cabddf987cad
 {
   "results": [
     {
@@ -115,7 +115,7 @@ sha256:088b205b88a52b5d02adc7c98db964c5
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:085f59084fcfe11d4bc348779f92f982
+sha256:2aec9da2db2a8ffbc66ec7d49f7dafa7
 {
   "results": [
     {

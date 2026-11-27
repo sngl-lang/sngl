@@ -422,15 +422,17 @@ user-defined types.
 
 ### Predeclared types
 
-| Type     | Description                                                                                                                                        |
-|----------|----------------------------------------------------------------------------------------------------------------------------------------------------|
-| `bool`   | `true` or `false`.                                                                                                                                 |
-| `int`    | Signed integer of the target's own width: 64 bits on Go, Kotlin and C, a number on JavaScript, exact within ±2^53. Division truncates toward zero. |
-| `float`  | 64-bit IEEE-754 floating point.                                                                                                                    |
-| `string` | Immutable UTF-8 text.                                                                                                                              |
+| Type     | Description                                                                                                                                                          |
+|----------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `bool`   | `true` or `false`.                                                                                                                                                   |
+| `int`    | Signed integer of the target's own width: 64 bits on Go and C, 32 on Kotlin (its `Int`), a number on JavaScript, exact within ±2^53. Division truncates toward zero. |
+| `float`  | 64-bit IEEE-754 floating point.                                                                                                                                      |
+| `string` | Immutable UTF-8 text.                                                                                                                                                |
 
 A value whose width is part of what it means takes a sized numeric instead,
-`int64` or `uint8` and the rest, which every target holds at its width.
+`int64` or `uint8` and the rest, which every target holds at its width: a
+count past 2^31 -- an id, a timestamp in milliseconds -- is an `int64`,
+which Kotlin holds as a `Long`.
 
 `any`, `anyStruct`, `anyFields`, `fieldsOf`, `methodsOf` and `ordered` are predeclared
 beside them and are no type a value may have: they are the constraints a type
@@ -467,6 +469,12 @@ A `map` literal is written `{k1 = v1, k2 = v2}` and is distinguished from a
 struct literal by the expected type at its position. The key type `K` must be
 *comparable*: primitives, enums, units, and named structs are comparable;
 lists, maps, and functions are not.
+
+An entry is set by assigning to it, `m[k] = v`, and taken out by
+`m.remove(k)`; removing a key the map does not hold leaves it unchanged. Like
+a list's `push` and `remove`, `remove` writes its receiver in place and
+returns nothing, so it is a statement, called on a variable or a field of
+one. A map's entries come in no defined order, before a removal or after it.
 
 ### Function types
 
@@ -718,6 +726,10 @@ permitted conversions among primitives are:
 rejected where x's type declares no format. Other conversions whose operand is
 a struct, component, function, list, option, or `null` are rejected, and so
 are `int` and `float` of a multi-base unit (see [Unit types](#unit-types)).
+An alias of a primitive converts as the primitive does, named bare or through
+its package (`api.UINT(n)`). A struct is no conversion's type: it is built by
+a literal, and a `#[c.native]` handle, which has no fields, by a cast function
+(`#[c.native("T", cast)]`) or by the C function answering one.
 
 ### Narrowing an option
 
@@ -745,12 +757,39 @@ The forms that narrow are:
 - `a && b` — a null test in `a` narrows `b` and everything the whole condition
   guards. `a || b` is the same fact negated: a `== null` test in `a` narrows
   `b`.
+- `if x == null { … }` whose block always leaves — its last statement is a
+  `return`, `break` or `continue`, or an `if` or `match` each of whose
+  branches ends so — narrows `x` for the rest of the enclosing block, which
+  only the test failing reaches. So does `if x != null { … } else { … }`
+  whose else always leaves.
+- `for x != null { … }` — the body, from its start to the statement of it
+  that assigns `x`. The head is tested again before each turn, so a body
+  ends by assigning the next value to test:
+
+```sngl
+struct Node {
+    next option[Node] = null
+}
+
+func length(start option[Node]) int {
+    var count = 0
+    var n = start
+    for n != null {
+        count += 1
+        n = n.next // n is a Node up to here
+    }
+    return count
+}
+```
 
 Every other form leaves the value an `option[T]`, so reading it as a `T` is
 the ordinary type error rather than a silent wrong type.
 
 A narrowing does not survive anything that could make the value absent again.
-Within the branch, assigning to the tested path or to a prefix of it, taking
+Within the branch -- the rest of the block after a branch that leaves, and in
+a loop's body the statements before the one assigning the tested path, which
+is a statement of the body itself rather than of a block nested in it --
+assigning to the tested path or to a prefix of it, taking
 its address, calling a method that mutates it, or — when the path is rooted at
 package or component state a callee could reach — calling anything that
 mutates state, is an error naming the write. A branch that narrows nothing
@@ -1274,7 +1313,10 @@ is called. One declared `ref[T]` is the caller's cell, so a write to it is a
 write to the value the method was called on: `func Money.add(m ref[Money], cents int)` is called as `m.add(5)`, which hands it `m` as `&m` would, and
 as `Money.add(&m, 5)`. So it is called on a place, as `&` takes one: not on a
 `const` or a call's result, where the write would land nowhere. A method with no such parameter is static, called on
-the type, `Money.zero()`, and its body has no `this`. A `func` written inside a `struct` or
+the type, `Money.zero()`, and its body has no `this`. On a generic type it
+may be called on the type at its arguments, `Box[int].empty()`, which bind
+the type's parameters where no argument would; `Box.empty()` binds them from
+the type the call is expected to be. A `func` written inside a `struct` or
 `enum` body is a method of that type, and its body reads the receiver's fields
 by bare name. A `func` written in a component body is a method of the
 component.
@@ -1854,6 +1896,11 @@ to order rather than to count. A map says how many copies of the body the tree
 holds and in no defined order, so two renders of one map may lay it out
 differently. Walk the map in a function or a handler and render the list that
 comes back.
+
+A loop over a map may remove entries from the map it walks. The entry being
+visited, or one already visited, may be removed, and the loop goes on to reach
+every entry still in the map when its turn comes, once; whether it reaches
+an entry the body removed before its turn came is not specified.
 
 A head expression may not begin with `{`: that brace is the body's. A map or
 anonymous-struct literal in the head of a `for` — or of an `if` — is written
@@ -2605,8 +2652,8 @@ four lifetimes that holds it:
 **A write into a collection moves the value in.** `push` and `insert` hand the
 list what they are given, and it is released with the list. An assignment to
 an element of a list, to a map entry or to a field releases what stood there
-once the new value is in place; `remove` releases what it took out, and
-`clear` what the list held. A value stored in two places -- pushed from a var,
+once the new value is in place; a list's or a map's `remove` releases what
+it took out, and `clear` what the list held. A value stored in two places -- pushed from a var,
 or assigned to an element from another -- is released by each, as a var
 assigned another var's value is, unless the type names a retain.
 

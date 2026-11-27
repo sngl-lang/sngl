@@ -2078,6 +2078,12 @@ func (env *Env) evalCallSite(call *ir.Call) (any, error) {
 	if result, handled, err := env.evalCodecCall(call); handled {
 		return result, err
 	}
+	if result, handled, err := env.evalGRPCCall(call); handled {
+		return result, err
+	}
+	if result, handled, err := env.evalSQLCall(call); handled {
+		return result, err
+	}
 
 	// Namespace call (ns.foo / html.div) — receiver preserved.
 	if call.Receiver != nil {
@@ -2536,6 +2542,14 @@ func (env *Env) evalBuiltinMethodFromRecv(recvExpr ir.Expr, method string, recv 
 	}
 	// --- Map methods ---
 	if m, ok := recv.(map[string]any); ok {
+		// The one map method that writes its receiver: the map is the
+		// holder's own (a store copies it), so the entry goes in place and
+		// the write is noted as an entry assignment's is.
+		if method == "remove" && len(rest) == 1 {
+			delete(m, fmt.Sprintf("%v", rest[0]))
+			env.noteWrite(recvExpr, writeReplace, 0, nil)
+			return nil, nil
+		}
 		return mapMethodResult(method, m, rest)
 	}
 	return nil, fmt.Errorf("unsupported method %q on %T", method, recv)

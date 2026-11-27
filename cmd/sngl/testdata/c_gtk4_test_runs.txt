@@ -38,8 +38,8 @@ stdout 'ok +1 tests, 0 failures'
 sngl test --platform=gtk4 --language=c controls.sngl
 stdout 'ok +1 tests, 0 failures'
 
-# A scroll's end arriving is no signal: rt's scroll.c reads it off the
-# adjustments, and a test fires the handler rt keeps. Its direction is the
+# A scroll's end arriving is no signal: gtk4.sngl reads it off the
+# adjustments, and a test fires the handler it keeps on the scroll. Its direction is the
 # member's name, which NoEnum writes in place of the ordinal a string of an
 # enum would otherwise format as.
 
@@ -82,8 +82,8 @@ stdout 'ok +1 tests, 0 failures'
 sngl test --platform=gtk4 --language=c rows.sngl
 stdout 'ok +1 tests, 0 failures'
 
-# A window's menu is rt's: each entry a hidden box among the window's
-# content, from which menu.c builds the header bar's GMenu, and a test picks
+# A window's menu is gtk4.sngl's: each entry a hidden box among the
+# window's content, from which it builds the header bar's GMenu, and a test picks
 # one copy of an entry a loop renders by its key (sngl_copy_put). A window's
 # way back is a hidden widget the bar's back button presses, as an Escape
 # nothing took does.
@@ -91,7 +91,7 @@ stdout 'ok +1 tests, 0 failures'
 sngl test --platform=gtk4 --language=c menus.sngl
 stdout 'ok +2 tests, 0 failures'
 
-# A tabs is rt's box of a GtkNotebook (tabs.c), whose page a test chooses as
+# A tabs is gtk4.sngl's box of a GtkNotebook, whose page a test chooses as
 # a click does. A test's day is written into the calendar unreported, and
 # its choice selected on the drop-down, which reports it; a date is its text.
 
@@ -1106,7 +1106,7 @@ ui.window {
     main()
 }
 -- testrun/gtk4/c/app.sngl/main/1 --
-sha256:05ca24b305940e2df77a4cc53a83cdce
+sha256:73fee0aac7d03baf18a94a284d7cf86d
 {
   "results": [
     {
@@ -1116,7 +1116,7 @@ sha256:05ca24b305940e2df77a4cc53a83cdce
   ]
 }
 -- testrun/gtk4/c/async.sngl/main/1 --
-sha256:db0d4e01db5e76c654a74ced5a950640
+sha256:081694e6348bce106dd35aa41f2972ff
 {
   "results": [
     {
@@ -1126,7 +1126,7 @@ sha256:db0d4e01db5e76c654a74ced5a950640
   ]
 }
 -- testrun/gtk4/c/bare.sngl/main/1 --
-sha256:7f355cc179478f4f5d4805018d4cd7bf
+sha256:26f9c8e8a0000e6dd757888bd4f98cf5
 {
   "results": [
     {
@@ -1136,7 +1136,7 @@ sha256:7f355cc179478f4f5d4805018d4cd7bf
   ]
 }
 -- testrun/gtk4/c/canvas.sngl/main/1 --
-sha256:1e3f250282ebab788f4635f1ae7a4801
+sha256:2c18063597137bf907e33f0845949003
 {
   "results": [
     {
@@ -1146,7 +1146,7 @@ sha256:1e3f250282ebab788f4635f1ae7a4801
   ]
 }
 -- testrun/gtk4/c/choose.sngl/strip/1 --
-sha256:3654943387d9e4877e295c06e81e39a2
+sha256:5d02c9940143b670c28f253275b3de85
 {
   "results": [
     {
@@ -1164,7 +1164,7 @@ sha256:3654943387d9e4877e295c06e81e39a2
   ]
 }
 -- testrun/gtk4/c/controls.sngl/main/1 --
-sha256:c6070217189d817f535504bcb6b0eb14
+sha256:5941b2dd468f8b3fc1ff26555f18be74
 {
   "results": [
     {
@@ -1174,7 +1174,7 @@ sha256:c6070217189d817f535504bcb6b0eb14
   ]
 }
 -- testrun/gtk4/c/flow.sngl/main/1 --
-sha256:3680ffc0a73de6093eac2208fecdf90b
+sha256:f5c142aae31b60e2e099ba3946b90eaf
 {
   "results": [
     {
@@ -1188,7 +1188,7 @@ sha256:3680ffc0a73de6093eac2208fecdf90b
   ]
 }
 -- testrun/gtk4/c/holders.sngl/dial/1 --
-sha256:9e012cd8cd0abefe98d7c0c43788c574
+sha256:84bb55a0647d0c24f06a4fc1cc546366
 {
   "results": [
     {
@@ -1198,7 +1198,7 @@ sha256:9e012cd8cd0abefe98d7c0c43788c574
   ]
 }
 -- testrun/gtk4/c/holders.sngl/framed/1 --
-sha256:e43f47cf80b55cd593f1656ffd87a755
+sha256:90e314c8c3838d0e2d3fd04249af8cf9
 {
   "results": [
     {
@@ -1208,7 +1208,7 @@ sha256:e43f47cf80b55cd593f1656ffd87a755
   ]
 }
 -- testrun/gtk4/c/holders.sngl/picks/1 --
-sha256:091e07d731827d0d25905045fce0f726
+sha256:75efcbf4584c356729b9749b7b27362c
 {
   "results": [
     {
@@ -1218,7 +1218,7 @@ sha256:091e07d731827d0d25905045fce0f726
   ]
 }
 -- testrun/gtk4/c/holders.sngl/strip/1 --
-sha256:527fff2e080195bfdce9637afa615dda
+sha256:6b6af869191b20362212efaae989a2a5
 {
   "results": [
     {
@@ -1228,7 +1228,7 @@ sha256:527fff2e080195bfdce9637afa615dda
   ]
 }
 -- testrun/gtk4/c/keep.sngl/ticker/1 --
-sha256:29c0b11f96f934bfbae6844f245639d7
+sha256:8f9088b7e35ad4c495c00f5f29c2ab33
 {
   "results": [
     {
@@ -1238,7 +1238,7 @@ sha256:29c0b11f96f934bfbae6844f245639d7
   ]
 }
 -- testrun/gtk4/c/keys.sngl/app/1 --
-sha256:c3a9b3e4d176b248399484fa6f342bf9
+sha256:c6147f2a1d7044d8e583c29643d66367
 {
   "results": [
     {
@@ -1248,7 +1248,7 @@ sha256:c3a9b3e4d176b248399484fa6f342bf9
   ]
 }
 -- testrun/gtk4/c/menus.sngl/app/1 --
-sha256:ea03cfcda317bad9160c97d8c85540ef
+sha256:6b557a765a66ca31b4fa53d3e167a8ec
 {
   "results": [
     {
@@ -1262,7 +1262,7 @@ sha256:ea03cfcda317bad9160c97d8c85540ef
   ]
 }
 -- testrun/gtk4/c/records.sngl/page/1 --
-sha256:eec7c10010ec506237f3f312adfdee1c
+sha256:38eeff11346d44a0454330c6a92fc47e
 {
   "results": [
     {
@@ -1272,7 +1272,7 @@ sha256:eec7c10010ec506237f3f312adfdee1c
   ]
 }
 -- testrun/gtk4/c/records.sngl/population/1 --
-sha256:ed57344ae1b1fe295906fb5fd8dd69e6
+sha256:59d72b13e1b5b95ec58e5b9dc3c32081
 {
   "results": [
     {
@@ -1282,7 +1282,7 @@ sha256:ed57344ae1b1fe295906fb5fd8dd69e6
   ]
 }
 -- testrun/gtk4/c/records.sngl/rows/1 --
-sha256:96cd219dbba462e61faee9d8204ee8d2
+sha256:56f5d0d4ad79d1ee20167d7bdf36756f
 {
   "results": [
     {
@@ -1292,7 +1292,7 @@ sha256:96cd219dbba462e61faee9d8204ee8d2
   ]
 }
 -- testrun/gtk4/c/rows.sngl/main/1 --
-sha256:74cb2f1e479e67303fe2050c8046b9f6
+sha256:fdba84f74d76481902a9e9f123233c06
 {
   "results": [
     {
@@ -1302,7 +1302,7 @@ sha256:74cb2f1e479e67303fe2050c8046b9f6
   ]
 }
 -- testrun/gtk4/c/scroll.sngl/main/1 --
-sha256:29bf6973c3cc401bae729c134318bef0
+sha256:c398b6f3d8e2dab0c5efe713a7b45353
 {
   "results": [
     {
@@ -1316,7 +1316,7 @@ sha256:29bf6973c3cc401bae729c134318bef0
   ]
 }
 -- testrun/gtk4/c/slots.sngl/card/1 --
-sha256:b5b35a33981ff5ab0574ff89ae69af9a
+sha256:d6ba189d54ae8ae5e5dd3e971c5d699e
 {
   "results": [
     {
@@ -1326,7 +1326,7 @@ sha256:b5b35a33981ff5ab0574ff89ae69af9a
   ]
 }
 -- testrun/gtk4/c/snap.sngl/_/1 --
-sha256:2133aa45cbef28b75c84a9cf08747144
+sha256:6ad573c873a174471efbf3cc54634dac
 {
   "results": [
     {
@@ -1339,7 +1339,7 @@ sha256:2133aa45cbef28b75c84a9cf08747144
   }
 }
 -- testrun/gtk4/c/snap.sngl/main/1 --
-sha256:b4b5eb63813488287eb018a175cf2308
+sha256:09f4d23d3970e5d4940e345d9952ee08
 {
   "results": [
     {
@@ -1353,7 +1353,7 @@ sha256:b4b5eb63813488287eb018a175cf2308
   }
 }
 -- testrun/gtk4/c/timer.sngl/main/1 --
-sha256:0ccc103bca10384061f29089a79576a2
+sha256:19607a10377ef0a14c64707925a2a970
 {
   "results": [
     {
@@ -1367,7 +1367,7 @@ sha256:0ccc103bca10384061f29089a79576a2
   ]
 }
 -- testrun/gtk4/c/units.sngl/app/1 --
-sha256:c5de55a7601c113470acfd3c420c8770
+sha256:6feee951de59708741327f39dbc4c5ec
 {
   "results": [
     {
@@ -1377,7 +1377,7 @@ sha256:c5de55a7601c113470acfd3c420c8770
   ]
 }
 -- testrun/gtk4/go/snap.sngl/_/1 --
-sha256:f6417567bd35813a95d4fe0b42bed226
+sha256:750996b98e8aa9015874fac88bd4cdd2
 {
   "results": [
     {
@@ -1387,7 +1387,7 @@ sha256:f6417567bd35813a95d4fe0b42bed226
   ]
 }
 -- testrun/gtk4/go/snap.sngl/main/1 --
-sha256:c92453b1cdefb30b5d19c54274171298
+sha256:32b33b87bd712c8fa0b5da226d6651c2
 {
   "results": [
     {

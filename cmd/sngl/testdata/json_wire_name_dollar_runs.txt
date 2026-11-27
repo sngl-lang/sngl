@@ -51,7 +51,7 @@ ui.window {
     page()
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:c2986c64b6d38f3bec02b64cc8f49979
+sha256:01c204535f9736e502a8c2a2ab51560d
 {
   "results": [
     {
@@ -81,7 +81,7 @@ sha256:5b9bdac7209830c377ded2854502fcad
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:4ada0d9b3f47bc755a9bde63952c4b7d
+sha256:c559007f10d12ca3e370a85fec79f820
 {
   "results": [
     {

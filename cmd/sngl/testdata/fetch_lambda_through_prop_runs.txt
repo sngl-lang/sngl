@@ -64,7 +64,7 @@ ui.window {
     many()
 }
 -- testrun/android/kotlin/app.sngl/many/1 --
-sha256:8576bd73503cab1f36b349e89a7e81ce
+sha256:06f479eef9fc3b9031cc2b44baa994f2
 {
   "results": [
     {
@@ -94,7 +94,7 @@ sha256:9d57dde3d45f305960f49d388d8e362a
   ]
 }
 -- testrun/gtk4/go/app.sngl/many/1 --
-sha256:ef01aa49110baf7bfe8ebd00bc122303
+sha256:8e1426f0c0a29a80489373c5aa24aee9
 {
   "results": [
     {
