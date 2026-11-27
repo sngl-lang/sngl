@@ -170,7 +170,7 @@ func (b *builder) buildMacroAttr(it nodeIter) ast.MacroAttr {
 // refused where it is written.
 func (b *builder) buildMarkArgs(it nodeIter, openLine int) []ast.Arg {
 	var args []ast.Arg
-	for _, a := range b.buildArgList(it, openLine).Args {
+	for _, a := range b.buildArgs(it, openLine, false).Args {
 		switch v := a.(type) {
 		case ast.EventHandler:
 			b.errorf(v.Pos, "a mark takes values, not a handler")
@@ -3281,9 +3281,15 @@ func spansLines(openLine int, itemLines []int) bool {
 // The check is here rather than in the checker because the two sites share the
 // production and only the builder is told which one it is reading.
 func (b *builder) buildArgList(it nodeIter, openLine int) ast.ArgList {
+	return b.buildArgs(it, openLine, true)
+}
+
+// buildArgs is buildArgList, for a mark's arguments when comments is false:
+// placeAttrComments gives those theirs.
+func (b *builder) buildArgs(it nodeIter, openLine int, comments bool) ast.ArgList {
 	// ArgList = Arg { (comma | semi) Arg } .
 	var al ast.ArgList
-	var lines []int
+	var lines, commas []int
 	for !it.done() {
 		if it.isNonTerminal() && it.symbol() == Arg {
 			sub := it.enter()
@@ -3294,16 +3300,46 @@ func (b *builder) buildArgList(it nodeIter, openLine int) ast.ArgList {
 				}
 				al.Args = append(al.Args, a)
 				lines = append(lines, argPos(a).Line)
+				commas = append(commas, 0)
 			}
 		} else {
 			if !it.isNonTerminal() && it.tokenType() == SEMICOLON {
 				al.IsMultiline = true
 			}
+			if !it.isNonTerminal() && len(commas) > 0 {
+				commas[len(commas)-1] = it.token().Line
+			}
 			it.skip() // comma or semi
 		}
 	}
 	al.IsMultiline = al.IsMultiline || spansLines(openLine, lines)
+	if comments && al.IsMultiline && openLine > 0 {
+		b.attachArgComments(&al, openLine, lines, commas)
+	}
 	return al
+}
+
+// attachArgComments hands each argument of a list written across lines the
+// comments above it, from the line after the previous argument's comma, and
+// the comment after its own comma when the next argument starts a line. What
+// lies between an argument's start and its comma is inside it -- a handler's
+// body -- and placeComments gives it to that.
+func (b *builder) attachArgComments(al *ast.ArgList, openLine int, lines, commas []int) {
+	al.Leading = make([][]*ast.Comment, len(al.Args))
+	al.Trailing = make([]*ast.Comment, len(al.Args))
+	from := openLine
+	for i, line := range lines {
+		if line == 0 {
+			continue
+		}
+		al.Leading[i] = b.claimComments(from, line)
+		comma := commas[i]
+		if comma == 0 || i+1 < len(lines) && lines[i+1] == comma {
+			continue
+		}
+		al.Trailing[i] = b.claimInlineComment(comma)
+		from = comma
+	}
 }
 
 func argPos(a ast.ArgOrEventHandler) ast.Pos {

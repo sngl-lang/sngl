@@ -451,6 +451,11 @@ type ArgList struct {
 	Pos         Pos
 	IsMultiline bool
 	Args        []ArgOrEventHandler
+	// Leading and Trailing are the comments written above each argument and
+	// after its comma, indexed as Args is, in a list written across lines.
+	// Without them a comment there went to the statement after the call.
+	Leading  [][]*Comment `json:"-"`
+	Trailing []*Comment   `json:"-"`
 }
 
 // Arg is a single argument: positional (Name empty) or named (Name set).

@@ -23,6 +23,7 @@ func TestFormatKeepsCommentsWhereTheyWereWritten(t *testing.T) {
 		{"between two marks", "#[a.one]\n// why the next\n#[a.two]\nvar x = 1"},
 		{"trailing a mark that is not the last", "#[a.one] // why\n#[a.two]\nvar x = 1"},
 		{"above the first of several marks", "// about all of it\n#[a.one]\n#[a.two]\nvar x = 1"},
+		{"among a call's arguments", "component a {\n    row(\n        // why x\n        x = 1,\n        y = 2, // why y\n        @a {\n            // inside a\n            n = 1\n        }, // why a\n        // why b\n        @b { n = 2 },\n    )\n    text(value=\"y\")\n}"},
 		{"among i18n cases", "var m = $\"{n, plural,\n    // none of them\n    =0{none}\n    other{# items}\n}\""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
