@@ -31,6 +31,13 @@ func loadTypeScript(spec, abs, rel string, fsys fs.FS) (*ir.NativeImport, error)
 	if sf == nil {
 		return nil, fmt.Errorf("parsing %s: nil SourceFile", abs)
 	}
+	// A file that does not parse is refused here, where the check reports
+	// it, rather than read for what declarations survive and handed to the
+	// bundler, which refuses it at build time.
+	if diags := sf.Diagnostics(); len(diags) > 0 {
+		w := &walker{sf: sf, src: string(src), filePath: rel}
+		return nil, fmt.Errorf("%s: %s", w.posFromOffset(diags[0].Pos()), diags[0].String())
+	}
 
 	w := &walker{
 		sf:         sf,
