@@ -507,7 +507,7 @@ const component ui.input[platform](placeholder, focusable, style) {
 
 const component ui.checkbox[platform](label, checked, focusable, style, @change) {
     Styled(
-        content = label,
+        content = (checked ? "[x]" : "[ ]") + (label == "" ? "" : " " + label),
         focus = Focus{enabled=style.display != ui.Display.none, tab=focusable},
         events = [Event{on="change", key="space"}],
         look = lookOf(style),

@@ -1,0 +1,46 @@
+# A checkbox on bubbletea draws its state before its label, after the focus
+# marker: `[x]` checked, `[ ]` not. It drew the label alone, so a ticked box
+# and an unticked one looked the same. The snapshot is the screen as text.
+
+env SNGL_UPDATE_SNAPSHOTS=1
+sngl test --platform=bubbletea app.sngl
+stdout 'PASS'
+! stdout 'FAIL'
+grep '(?m)^> \[x\] on *$' app.sngl.snapshots/boxes.ansi
+grep '(?m)^  \[ \] off *$' app.sngl.snapshots/boxes.ansi
+grep '(?m)^  \[ \] *$' app.sngl.snapshots/boxes.ansi
+
+-- app.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+output { go { bubbletea } }
+
+component boxes ui.node {
+    var on = true
+    var off = false
+    var bare = false
+
+    ui.vbox {
+        ui.checkbox(label="on", :checked=on)
+        ui.checkbox(label="off", :checked=off)
+        ui.checkbox(:checked=bare)
+    }
+}
+
+func testBoxes(t test.Test, c boxes) {
+    t.snapshot("boxes")
+}
+-- testrun/bubbletea/go/app.sngl/boxes/1 --
+sha256:31d0f6fc7bd563e80bf9d12776dda337
+{
+  "results": [
+    {
+      "Desc": "Boxes",
+      "Passed": true
+    }
+  ],
+  "snapshots": {
+    "boxes.ansi": "PiBbeF0gb24gCiAgWyBdIG9mZgogIFsgXSAgICA="
+  }
+}
