@@ -1442,7 +1442,10 @@ func (gc *GoIRContext) evalCreateComponent(n *ir.Call) (string, bool) {
 		case p.Default != nil:
 			pargs = append(pargs, gc.EvalExpr(p.Default))
 		default:
-			pargs = append(pargs, "nil")
+			// Left out with no default is the type's zero, which is also
+			// what a folded literal drops a field for holding: `title=""`
+			// arrives as no field at all.
+			pargs = append(pargs, ZeroValueGo(gc.goType(p.Type)))
 		}
 	}
 	// A host that builds the component as a record calls the record's ctor,
