@@ -468,6 +468,23 @@ func (c *checker) lookupValue(name string) (sym ir.Symbol, ok, recursive bool) {
 	return nil, false, recursive
 }
 
+// shadowsExpectedMember reports, and says so, a bare name that is a member
+// of the enum expected there but resolves to a declaration of another type:
+// the declaration wins, as every name in scope does, and the error names it
+// rather than the type mismatch it causes.
+func (c *checker) shadowsExpectedMember(x *ast.IdentExpr, sym ir.Symbol) bool {
+	want := optionElem(c.expected)
+	ed := expectedEnumDef(want)
+	if ed == nil || ed.Member(x.Name) == nil {
+		return false
+	}
+	if t := sym.SymType(); t != nil && (t.Kind == ir.TypeInvalid || t.Kind == ir.TypeEnum && t.Decl == want.Decl) {
+		return false
+	}
+	c.error(x.Pos, "%s names the %s declared in scope, which hides %s.%s: write %s.%s for the member", x.Name, symbolKind(sym), ed.Name, x.Name, ed.Name, x.Name)
+	return true
+}
+
 func (c *checker) inferIdent(x *ast.IdentExpr) ir.Expr {
 	sym, ok, recursive := c.lookupValue(x.Name)
 	// A method written in a component's body is declared there, so it
@@ -477,6 +494,9 @@ func (c *checker) inferIdent(x *ast.IdentExpr) ir.Expr {
 		if _, has := c.lookupBodyMethod(x.Name); has {
 			ok = false
 		}
+	}
+	if ok && c.shadowsExpectedMember(x, sym) {
+		return &ir.Literal{Type: TypInvalid}
 	}
 	if !ok {
 		// When expected type is an enum, resolve bare member names. An
@@ -973,6 +993,9 @@ func (c *checker) finishBinary(x *ast.BinaryExpr, leftExpr, rightExpr ir.Expr) i
 			if typ.Kind != ir.TypeUnit {
 				typ = right
 			}
+		} else if !skip && x.Op == ast.BinAdd && left.Kind == ir.TypeList && right.Kind == ir.TypeList {
+			c.error(x.Pos, "operator + not defined for %s and %s: write [...a, ...b] to join two lists", left, right)
+			typ = TypInvalid
 		} else if !skip && (!left.IsNumeric() || !right.IsNumeric()) {
 			// Reported once: unifyNumeric would say it again, of the same pair.
 			c.error(x.Pos, "operator %s not defined for %s and %s", x.Op, left, right)
@@ -7060,4 +7083,22 @@ func (c *checker) eventParamsOf(name string) []*ir.Param {
 		}
 	}
 	return nil
+}
+
+// symbolKind is what a declaration is, as a diagnostic names it.
+func symbolKind(sym ir.Symbol) string {
+	switch s := sym.(type) {
+	case *ir.Func:
+		return "func"
+	case *ir.Component:
+		return "component"
+	case *ir.Param:
+		return "parameter"
+	case *ir.Var:
+		if s.IsConst {
+			return "const"
+		}
+		return "var"
+	}
+	return "declaration"
 }

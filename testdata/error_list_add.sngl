@@ -1,0 +1,5 @@
+// Two lists are joined with a spread, not `+`.
+const a = [1, 2]
+const b = [3]
+const joined = [...a, ...b]
+const added = a + b // ERROR(check) "operator + not defined for list[int] and list[int]: write [...a, ...b] to join two lists"

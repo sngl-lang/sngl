@@ -1,0 +1,21 @@
+// A bare enum member is the member only where nothing in scope has its
+// name: a declaration of that name is what the name means, and the error
+// names it rather than the type it does not have.
+import ui "sngl:ui"
+
+enum Mode { play, skip }
+
+func skip() {}
+
+component field ui.node {
+    var search = ""
+    ui.input(:value=search, type=search) // ERROR(check) "search names the var declared in scope, which hides InputType.search: write InputType.search for the member"
+}
+
+component modes(m Mode) ui.node {
+    ui.text(value=match m {
+        play => "play"
+        skip => "skip" // ERROR(check) "skip names the func declared in scope, which hides Mode.skip: write Mode.skip for the member"
+        else => "other"
+    })
+}

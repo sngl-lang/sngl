@@ -526,7 +526,10 @@ enumeration can record the host constant a member corresponds to, which does
 not change what the member means in SNGL. A member is referenced through the
 enum type's namespace
 (`Status.active`) or, where the expected type makes the enum unambiguous, by
-its bare name. Enums are comparable and may be used as map keys. An enum may
+its bare name. A bare name is the member only where nothing in scope is
+declared by it: beside a `var search`, `type=search` is the var, and an error
+when the var is no `InputType`, so the member is written `InputType.search`.
+Enums are comparable and may be used as map keys. An enum may
 also carry methods.
 
 A member may carry a type, its **payload**, and an enum may take type
@@ -1631,7 +1634,8 @@ ArgExprCont =
 - The relational operators `<`, `<=`, `>`, `>=` apply to two numbers of one type, to two
   values of one single-base unit type, or to two strings.
 - `+` is addition on numbers, concatenation when either operand is a `string`,
-  and the per-base sum of two values of one unit type.
+  and the per-base sum of two values of one unit type. Two lists are joined
+  with spreads, `[...a, ...b]`, not with `+`.
 - `-`, `*`, `/`, `%` are the arithmetic operators; `int` divided by `int`
   truncates. A unit may be scaled by a number (`5px * 2`), and dividing two
   values of one single-base unit type yields a dimensionless `float` (see
@@ -2011,6 +2015,8 @@ A pattern is a constant — an enum member, written bare as it is in a
 comparison, a literal, a `const`, or `null` — of a type the subject compares
 with by `==`. Commas give one arm several patterns. `else` is the arm taken
 when no other was, and must be the last; no arm falls through to the next.
+A pattern takes no guard: a test beyond equality is a match with no subject,
+below, whose conditions read the value.
 
 With no subject, each arm's patterns are conditions of type `bool`, tested in
 order:
