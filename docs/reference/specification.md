@@ -825,7 +825,9 @@ written where a value's type goes is an error: every value has a type the
 program can name. A type parameter may also carry a default after its
 constraint (`[T any = struct {}]`), used when nothing binds it; a constraint
 is never a default, so a parameter with no default has none, and
-`[T anyStruct = struct {}]` writes both.
+`[T anyStruct = struct {}]` writes both. A default may not name its own
+struct, directly or through another struct's default: a bare `t` is `t` bound
+by its defaults, so `struct t[T any = t]` would never end, and is an error.
 
 An [alias](#aliases) may name a constraint, `struct Formattable = methodsOf[…]`: a type satisfies the alias exactly when it satisfies what the
 alias names, and where a function `methodsOf` names is called on, the alias

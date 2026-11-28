@@ -354,6 +354,10 @@ func CheckPackage(docs []*ast.Document, cfg *Config) (*ir.Package, []ir.Diagnost
 }
 
 type checker struct {
+	// defaultsResolving is each struct type parameter whose default is
+	// being resolved (typeParamDefault), so one that names its own struct
+	// is reported rather than resolved forever.
+	defaultsResolving map[*ast.TypeParam]bool
 	// typeOperand lets the next identifier inferIdent reads name a type.
 	typeOperand bool
 	// handleLocals is the read of a node by `#id` each local holding one was

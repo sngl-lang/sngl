@@ -1,0 +1,15 @@
+// A bare struct name is the struct bound by its defaults, so a default that
+// names its own struct, directly or through another's default, asks for
+// itself while it resolves. The check overflowed the stack.
+
+struct t[T any = t] { // ERROR(check) "the default of T in t is defined in terms of itself"
+    v T
+}
+
+struct a[T any = b] {
+    v T
+}
+
+struct b[T any = a] { // ERROR(check) "the default of T in b is defined in terms of itself"
+    v T
+}

@@ -434,7 +434,19 @@ func (c *checker) typeParamDefault(sd *ir.StructDef, i int) *ir.Type {
 	if sd.AST == nil || i >= len(sd.AST.TypeParams) || sd.AST.TypeParams[i].Default == nil {
 		return nil
 	}
-	return c.resolveType(sd.AST.TypeParams[i].Default)
+	// `struct t[T = t]`: a bare t is t bound by its defaults, so resolving
+	// the default asks for the default again, and the type never ends.
+	p := &sd.AST.TypeParams[i]
+	if c.defaultsResolving[p] {
+		c.error(*p.Default.ExprPos(), "the default of %s in %s is defined in terms of itself", p.Name, sd.Name)
+		return TypInvalid
+	}
+	if c.defaultsResolving == nil {
+		c.defaultsResolving = map[*ast.TypeParam]bool{}
+	}
+	c.defaultsResolving[p] = true
+	defer delete(c.defaultsResolving, p)
+	return c.resolveType(p.Default)
 }
 
 // typeParamConstraint is the constraint on a struct's i-th type parameter.
