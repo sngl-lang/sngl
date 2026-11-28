@@ -801,7 +801,11 @@ mutate a macro**: there is no safe change to one, and a mutated
 is the program's claim and not a fault of the build. An input carrying a macro
 (`#[...]`) that no seed writes verbatim is skipped (`archiveMacros`), so the
 seeds' own bindings are still lowered under every mutation of the code around
-them. What a Spec splices in as Go is still held to its shape -- an import
+them. A fyne widget binding is the same claim written as a value -- a
+`Setter{call="SeyText"}` names a method the widget does not have -- so an input
+writing a binding literal (`Spec{`, `Native{`, `Setter{`, `Handler{`, `Arg{`)
+with a string no such seed writes is skipped too (`archiveBindingStrings`).
+What a Spec splices in as Go is still held to its shape -- an import
 path, an identifier, an expression -- since that check costs nothing
 (`checkSpecGo`).
 

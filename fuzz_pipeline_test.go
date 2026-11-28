@@ -50,9 +50,13 @@ func FuzzPipeline(f *testing.F) {
 	all := os.Getenv("SNGL_FUZZ_TARGETS") == "all"
 	seeds := pipelineSeeds(f)
 	macros := map[string]bool{}
+	bindingStrings := map[string]bool{}
 	for _, s := range seeds {
 		for _, m := range archiveMacros(s.archive) {
 			macros[m] = true
+		}
+		for _, str := range archiveBindingStrings(s.archive) {
+			bindingStrings[str] = true
 		}
 	}
 	for i, s := range seeds {
@@ -84,6 +88,14 @@ func FuzzPipeline(f *testing.F) {
 		for _, m := range archiveMacros(archive) {
 			if !macros[m] {
 				t.Skip("a macro no seed writes: " + m)
+			}
+		}
+		// A fyne widget binding is the same claim written as a value: a
+		// Spec's strings are Go the platform splices in, and a mutated
+		// Setter call names a method the widget does not have.
+		for _, str := range archiveBindingStrings(archive) {
+			if !bindingStrings[str] {
+				t.Skip("a fyne binding string no seed writes: " + str)
 			}
 		}
 		if skip := runPipeline(t, archive, lang, plat); skip != "" {
@@ -131,6 +143,53 @@ func archiveMacros(archive []byte) []string {
 				break
 			}
 			i = end + next
+		}
+	}
+	return out
+}
+
+// fyneBinding finds a literal of one of the sngl:platform/fyne types that
+// carry Go a widget binding splices in, however the import is named.
+var fyneBinding = regexp.MustCompile(`\b(Spec|Native|Setter|Handler|Arg)\s*\{`)
+
+// archiveBindingStrings returns every string literal in an archive's SNGL
+// files when one of them imports sngl:platform/fyne and writes a binding
+// literal, and nothing otherwise.
+func archiveBindingStrings(archive []byte) []string {
+	files := txtar.Parse(archive).Files
+	binds := false
+	for _, f := range files {
+		src := string(f.Data)
+		if path.Ext(f.Name) == ".sngl" && strings.Contains(src, `"sngl:platform/fyne"`) && fyneBinding.MatchString(src) {
+			binds = true
+		}
+	}
+	if !binds {
+		return nil
+	}
+	var out []string
+	for _, f := range files {
+		if path.Ext(f.Name) != ".sngl" {
+			continue
+		}
+		src := f.Data
+		for i := 0; i < len(src); i++ {
+			switch c := src[i]; {
+			case c == '/' && i+1 < len(src) && src[i+1] == '/':
+				for i < len(src) && src[i] != '\n' {
+					i++
+				}
+			case c == '"' || c == '`':
+				j := i + 1
+				for j < len(src) && src[j] != c {
+					if c == '"' && src[j] == '\\' {
+						j++
+					}
+					j++
+				}
+				out = append(out, string(src[i:min(j+1, len(src))]))
+				i = j
+			}
 		}
 	}
 	return out
