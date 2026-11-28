@@ -1,0 +1,24 @@
+A page whose params have a field its href names no placeholder for cannot be
+served at an address, and html declines it. The refusals NavigationHrefs and
+Navigation make of a program that checked clean were plain errors, which the
+pipeline reports as a fault of the compiler; each is an ir.Declined.
+
+-- main.sngl --
+import ui "sngl:ui"
+import nav "sngl:ui/nav"
+
+struct PageParams {
+    a string
+}
+
+output {
+    go {
+        html
+    }
+}
+
+ui.window {
+    nav.stack {
+        nav.page(params=PageParams{})
+    }
+}
