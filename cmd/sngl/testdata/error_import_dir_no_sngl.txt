@@ -1,0 +1,19 @@
+# A directory import whose directory holds no .sngl files is an error of the
+# import. Unreported, the import bound no package, every member read through
+# it checked as an invalid value with no error, and the build dropped the
+# read's qualifier: fyne's generated Go said `undefined: A`.
+
+! sngl check app
+stderr 'import "./api": the directory holds no .sngl files'
+
+-- app/app.sngl --
+import ui "sngl:ui"
+import api "./api"
+
+func greeting() => api.A
+
+ui.window {
+    ui.text(greeting())
+}
+-- app/api/README.txt --
+Not SNGL.

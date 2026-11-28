@@ -2987,7 +2987,8 @@ import "./ui/cards"         // namespace "cards" (last path segment)
 import . "./widgets"        // dot import: Button, unqualified
 ```
 
-A directory path is resolved relative to the importing file. Without an
+A directory path is resolved relative to the importing file, and a directory
+that holds no `.sngl` file is an error of the import. Without an
 explicit alias, the namespace name is the last segment of the path. A member is
 accessed as `namespace.Member`. A dot import lifts the package's exported names
 into the file instead; it is legal, but the qualified form is recommended, and
