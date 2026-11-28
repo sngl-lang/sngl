@@ -51,7 +51,7 @@ func (g *Generator) generateRoutes(req *codegen.Request, sink codegen.Sink, fron
 		}
 		path, err := hrefToRoutePath(hrefExpr)
 		if err != nil {
-			return fmt.Errorf("html: %s href: %v", label, err)
+			return ir.Decline("html", "html: %s href: %v", label, err)
 		}
 		if path == "" {
 			path = defaultRoutePath(routeName, i)
@@ -61,9 +61,9 @@ func (g *Generator) generateRoutes(req *codegen.Request, sink codegen.Sink, fron
 				continue
 			}
 			if routeSegsEqual(prev.path, path) {
-				return fmt.Errorf("html: %s and %s both serve %s; give one of them an href", prev.label, label, path)
+				return ir.Decline("html", "html: %s and %s both serve %s; give one of them an href", prev.label, label, path)
 			}
-			return fmt.Errorf("html: %s serves %s and %s serves %s, which match some of the same paths with neither more specific; change one so a request names one of them", prev.label, prev.path, label, path)
+			return ir.Decline("html", "html: %s serves %s and %s serves %s, which match some of the same paths with neither more specific; change one so a request names one of them", prev.label, prev.path, label, path)
 		}
 		served = append(served, servedRoute{path, label})
 		title, _ := codegen.IRLiteralString(titleExpr)
@@ -79,7 +79,7 @@ func (g *Generator) generateRoutes(req *codegen.Request, sink codegen.Sink, fron
 		actions, actionIdx := collectActions(req.Pkg, win, targets)
 		if len(actions) > 0 {
 			if fn := reactiveSlotFunc(req.Pkg); fn != nil {
-				return fmt.Errorf("html: route %s has a server-side action, so window %q is rendered per request — but a conditional or loop in it re-renders on the client (%s), and route mode cannot emit both for one window; make the condition depend on the request (a route parameter) rather than on mutable state", path, win.Name, fn.Name)
+				return ir.Decline("html", "html: route %s has a server-side action, so window %q is rendered per request — but a conditional or loop in it re-renders on the client (%s), and route mode cannot emit both for one window; make the condition depend on the request (a route parameter) rather than on mutable state", path, win.Name, fn.Name)
 			}
 		}
 		render, err := buildRenderModel(req.Pkg, win, actionIdx)

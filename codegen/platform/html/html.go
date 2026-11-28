@@ -584,7 +584,7 @@ func (c *compilation) BuildMutationModel(req *codegen.Request, analysis *codegen
 				label = fmt.Sprintf("page %q", doc.Page.ID)
 			}
 			if prev, dup := seenPaths[name]; dup {
-				return nil, fmt.Errorf("html: %s is written to %s, as %s is", label, name, prev)
+				return nil, ir.Decline("html", "html: %s is written to %s, as %s is", label, name, prev)
 			}
 			seenPaths[name] = label
 		}
