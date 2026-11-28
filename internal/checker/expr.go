@@ -5237,6 +5237,11 @@ func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 		spec = bound
 		c.specializeHandle(vn.ID, comp, spec)
 	}
+	if comp != nil && spec == comp {
+		if tp := valueTypeParam(comp); tp != "" {
+			c.error(vn.Pos, "cannot infer %s for %s: nothing here binds it; write %s[…]", tp, name, name)
+		}
+	}
 	if spec != nil && spec.AST != nil {
 		rest := spec.RestSlot()
 		n := len(children)
@@ -7044,4 +7049,26 @@ func namesComponent(e ir.Expr) bool {
 	}
 	_, ok = id.Sym.(*ir.Component)
 	return ok
+}
+
+// valueTypeParam is a type parameter of comp that the type of one of its value
+// props names, which no generated code can hold unbound; "" when there is
+// none. One only a slot names is a family, bound where the node is placed.
+func valueTypeParam(comp *ir.Component) string {
+	for _, p := range comp.Props {
+		if p.Type == nil || p.Type.Kind == ir.TypeComponent || comp.DataSlotOf(p) != nil {
+			continue
+		}
+		name := ""
+		walkTypeParts(p.Type, func(t *ir.Type) bool {
+			if t.Kind == ir.TypeTypeParam {
+				name = t.ParamName
+			}
+			return name == ""
+		})
+		if name != "" {
+			return name
+		}
+	}
+	return ""
 }
