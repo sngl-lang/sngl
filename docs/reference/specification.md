@@ -2304,7 +2304,7 @@ labeled with an element reference, `Name #id(args)`, naming it for later use.
 
 Attaching `#id` to a node (`ui.button #id(…)`) names it within the component and
 declares `id` in the component's scope: an opaque, immutable handle to that
-node. The declaration is hoisted there from wherever the node is written, and
+node. `id` is a name, so unlike a color literal it cannot start with a digit. The declaration is hoisted there from wherever the node is written, and
 binds the name as any declaration does: it shadows a name an enclosing scope
 declares (`card #card` beside a package's `component card` makes `card` the
 node throughout the component), and another declaration of the name in the

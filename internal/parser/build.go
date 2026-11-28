@@ -1874,6 +1874,9 @@ func (b *builder) applyStmtPostfixOp(it nodeIter, base ast.Expr, lastBlock *ast.
 		// unchanged and hand the id back to the caller, which lands it on
 		// the CallExpr / VisualNode being built.
 		ref := it.shift()
+		if c := ref.Literal[0]; c >= '0' && c <= '9' {
+			b.errorf(b.posFromToken(ref), "element reference #%s is not a name: it starts with a digit", ref.Literal)
+		}
 		return base, lastBlock, lastArgs, ref.Literal
 	case LBRACKET:
 		it.skip() // lbracket
