@@ -4961,6 +4961,11 @@ func (c *checker) rejectValueAsNode(pos ast.Pos, name string, sym ir.Symbol) boo
 	case ir.TypeBool, ir.TypeInt, ir.TypeFloat, ir.TypeString, ir.TypeStruct, ir.TypeEnum, ir.TypeUnit, ir.TypeMap, ir.TypeList:
 		c.error(pos, "%s is a value of type %s, not a component", name, t)
 		return true
+	case ir.TypeComponent, ir.TypeInstance:
+		if _, ok := sym.(*ir.Component); !ok {
+			c.error(pos, "%s is a %s node already made, not a component: only the component's name makes one", name, t)
+			return true
+		}
 	}
 	return false
 }
@@ -5124,6 +5129,11 @@ func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 	// A name in scope or reached through an import is not unknown, though a
 	// package or a plain value is still no component.
 	if comp == nil && name != "" {
+		// `w #w { … }`: the id the node declares is not what it renders.
+		if name == vn.ID {
+			c.error(vn.Pos, "unknown component %q: #%s names this node, not what it renders", name, vn.ID)
+			return nil
+		}
 		if sym, inScope := c.scope.Lookup(name); inScope {
 			// `ui { … }`: the package, where one of its components was meant.
 			if _, isNS := sym.(*ir.Namespace); isNS {

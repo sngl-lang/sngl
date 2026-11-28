@@ -13,4 +13,9 @@ ui.window("w") {
     }
     math.pi { // ERROR(check) "math.pi is a value of type float, not a component"
     }
+    ui.text #t("b")
+    t { // ERROR(check) "t is a text node already made, not a component"
+    }
+    w #w { // ERROR(check) "unknown component \"w\": #w names this node"
+    }
 }

@@ -2304,8 +2304,9 @@ statements form its children, which fill the component's rest slot, and a
 `component` declaration directly in the block populates a named slot. Every
 child must belong to the family the slot it lands in accepts. A node may be
 labeled with an element reference, `Name #id(args)`, naming it for later use.
-`Name` that names a value, such as an `int` const or a `string` var, is an
-error: a value is no component, and nothing renders it.
+`Name` that names a value, such as an `int` const, a `string` var or a node
+already made through its `#id`, is an error: a value is no component, and
+nothing renders it. Nor does a node's own `#id` name what it renders.
 
 ### Element references
 
