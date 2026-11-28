@@ -299,8 +299,6 @@ service, showing a native widget, a slider — not media-specific.
   to the component works. Repro: a component holding a stack whose home
   page has `var c = 0` and a button that goes to a second page, rendered
   from a window.
-- [ ] **android: `ui.button`'s `@longPress` is dropped**, as on bubbletea;
-  Cog Feed's speed button reaches it through its own Kotlin instead.
 - [ ] **A test cannot reach a node of a table column's cell, nor of a
   library table's own body.** A cell is a population by name of a
   `ui.column`, a record, which renders nothing to reach it through
