@@ -5288,7 +5288,13 @@ func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 		})
 	}
 	c.ownArgsID = vn.ID
-	props, handlers, bindings := c.checkAndSplitArgs(vn.Args, spec)
+	// An empty argument list has no position of its own; what it omits is
+	// reported at the node.
+	args := vn.Args
+	if !args.Pos.IsSet() {
+		args.Pos = vn.Pos
+	}
+	props, handlers, bindings := c.checkAndSplitArgs(args, spec)
 	c.ownArgsID = outerArgsID
 
 	emitName := name
@@ -5902,7 +5908,11 @@ func (c *checker) checkComponentCallArgs(call *ast.CallExpr, comp *ir.Component)
 		}
 	}
 
-	c.refuseInheritedProps(call.Args.Pos, comp, boundProps)
+	argsPos := call.Args.Pos
+	if !argsPos.IsSet() {
+		argsPos = *call.Func.ExprPos()
+	}
+	c.refuseInheritedProps(argsPos, comp, boundProps)
 	// Arity: as checkAndSplitArgs.
 	if !comp.RendersFromDeclaration() {
 		for _, p := range comp.Props {
@@ -5917,7 +5927,7 @@ func (c *checker) checkComponentCallArgs(call *ast.CallExpr, comp *ir.Component)
 				continue
 			}
 			if !boundProps[p.Name] && p.Default == nil && !p.DefaultWritten {
-				c.error(call.Args.Pos, "missing required prop %q on component %s", p.Name, comp.Name)
+				c.error(argsPos, "missing required prop %q on component %s", p.Name, comp.Name)
 			}
 		}
 	}
