@@ -2779,6 +2779,13 @@ func (b *builder) buildStructLitFields(it nodeIter, multiline *bool) []ast.Struc
 	for !it.done() {
 		if it.isNonTerminal() && it.symbol() == AnonField {
 			r := b.buildAnonField(it.enter())
+			// A named struct's literal has fields, not keys: an entry an
+			// anonymous literal would read as a map's -- `P{func test="a"}`
+			// -- was kept as a field with no name and no value.
+			if r.IsMap {
+				b.errorf(r.MapEntry.Pos, "expected `name = value`: a struct literal's field is named by a bare name")
+				continue
+			}
 			fields = append(fields, r.StructField)
 		} else {
 			switch tok := it.token(); tok.Type {
