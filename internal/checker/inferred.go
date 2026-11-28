@@ -18,6 +18,19 @@ func (c *checker) varSpecType(pos ast.Pos, names []string, te ast.TypeExpr, init
 	return c.resolveType(te)
 }
 
+// annotated is what a declaration's initializer is checked against: the type
+// it wrote, or nothing where it wrote none. A missing annotation resolves to
+// invalid, which is also what one that did not resolve leaves -- and an
+// initializer told to expect invalid stays quiet, as one whose annotation was
+// reported should: `var out = []` took list[invalid] without a word, and that
+// was assignable to every list.
+func annotated(te ast.TypeExpr, typ *ir.Type) *ir.Type {
+	if te == nil {
+		return nil
+	}
+	return typ
+}
+
 // typeFromInit is the type a var or const declaration holds: the one it was
 // annotated with, or with none, its initializer's. A missing annotation is
 // read as invalid by the time this runs, which is how its absence arrives. An

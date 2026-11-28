@@ -4060,7 +4060,7 @@ func (c *checker) checkLocalVarDecl(decl *ast.VarDecl) []ir.Stmt {
 		typ := c.varSpecType(spec.Pos, spec.Names, spec.Type, spec.Default)
 		var initExpr ir.Expr
 		if spec.Default != nil {
-			initExpr = c.checkExprExpecting(spec.Default, typ)
+			initExpr = c.checkExprExpecting(spec.Default, annotated(spec.Type, typ))
 			// Capturing a context into a local var would freeze the value and
 			// miss reactive updates. Reject here; read the context at each use site.
 			if _, ok := initExpr.(*ir.ContextRead); ok {
@@ -4189,7 +4189,7 @@ func (c *checker) checkStmt(s ast.Stmt) ir.Stmt {
 		typ := c.varSpecType(x.Pos, []string{x.Name}, x.Type, x.Init)
 		var initExpr ir.Expr
 		if x.Init != nil {
-			initExpr = c.checkExprExpecting(x.Init, typ)
+			initExpr = c.checkExprExpecting(x.Init, annotated(x.Type, typ))
 			// Capturing a context into a local var would freeze the value and
 			// miss reactive updates. Reject here; read the context at each use site.
 			if _, ok := initExpr.(*ir.ContextRead); ok {
