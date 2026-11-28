@@ -101,12 +101,12 @@ func (h *navHrefs) checkPage(pg *navPage) error {
 		// One page per element: the href is the copy's, known once the copy
 		// is, and the document or route written for it is where a pattern is
 		// refused. It takes no params (addPages), so it names no field.
-		if !constInLoop(pg.node.Prop(ir.NavPageHref), pg.loops...) {
+		if !constInLoop(pg.href(), pg.loops...) {
 			return fmt.Errorf("%s: page %q's href is not a constant, and a page is served at its href", ir.NodePos(pg.node), name)
 		}
 		return nil
 	}
-	lit, ok := pg.node.Prop(ir.NavPageHref).(*ir.Literal)
+	lit, ok := pg.href().(*ir.Literal)
 	if !ok {
 		return fmt.Errorf("%s: page %q's href is not a constant, and a page is served at its href", ir.NodePos(pg.node), name)
 	}

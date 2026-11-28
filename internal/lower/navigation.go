@@ -448,6 +448,15 @@ func (pg *navPage) copyIndices() []ir.Expr {
 
 func (pg *navPage) looped() bool { return len(pg.loops) > 0 }
 
+// href is the page's href: what its call site wrote, or the empty string a
+// page that writes none has, since the prop declares no default.
+func (pg *navPage) href() ir.Expr {
+	if h := pg.node.Prop(ir.NavPageHref); h != nil {
+		return h
+	}
+	return &ir.Literal{Type: ir.TypString, Value: ""}
+}
+
 // copyMatch is the test that the copy list c names the copy whose indices
 // are want: as long, and equal element by element. Go's slices have no ==,
 // and JavaScript's arrays compare by reference, so it is spelled out.
@@ -668,7 +677,7 @@ func (st *navStack) start() *navPage {
 		return nil
 	}
 	for _, pg := range st.pages {
-		if lit, ok := pg.node.Prop(ir.NavPageHref).(*ir.Literal); ok && lit.Value == "/" {
+		if lit, ok := pg.href().(*ir.Literal); ok && lit.Value == "/" {
 			return pg
 		}
 	}
@@ -687,7 +696,7 @@ func (nv *navigation) startRecord(st *navStack) ir.Expr {
 	if st.startExpr != nil {
 		return ir.CloneExprSharingDecls(st.startExpr)
 	}
-	if lit, ok := pg.node.Prop(ir.NavPageHref).(*ir.Literal); (ok && lit.Value == "/" && !pg.looped() && len(pg.conds) == 0) || !st.wrapped() {
+	if lit, ok := pg.href().(*ir.Literal); (ok && lit.Value == "/" && !pg.looped() && len(pg.conds) == 0) || !st.wrapped() {
 		st.startExpr = nv.titledRecord(pg, pg.start())
 		return ir.CloneExprSharingDecls(st.startExpr)
 	}
@@ -714,7 +723,7 @@ func (nv *navigation) startRecord(st *navStack) ir.Expr {
 		return s
 	}
 	for _, pg := range st.pages {
-		root := &ir.Binary{Type: ir.TypBool, Op: ast.BinEq, Left: ir.CloneExprSharingDecls(pg.node.Prop(ir.NavPageHref)), Right: &ir.Literal{Type: ir.TypString, Value: "/"}}
+		root := &ir.Binary{Type: ir.TypBool, Op: ast.BinEq, Left: ir.CloneExprSharingDecls(pg.href()), Right: &ir.Literal{Type: ir.TypString, Value: "/"}}
 		fn.Block = append(fn.Block, at(pg, root))
 	}
 	for _, pg := range st.pages {
