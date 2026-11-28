@@ -1,0 +1,24 @@
+import ui "sngl:ui"
+
+// A type is written with a type's name. A var's, a const's, a func's or
+// `null`'s names a value, and is refused where it is written rather than read
+// as the value's own type: `_ null` as a struct field reached C as a field of
+// a type no target writes.
+var count = 1
+
+func twice(n int) => n * 2
+
+struct Node {
+    value int = 0
+    _     null // ERROR(check) "null is a value, not a type"
+}
+
+var copied count = 3 // ERROR(check) "count is a value, not a type"
+
+var doubled twice = twice // ERROR(check) "twice is a value, not a type"
+
+func takes(n count) => n // ERROR(check) "count is a value, not a type"
+
+ui.window {
+    ui.text(value=string(count))
+}

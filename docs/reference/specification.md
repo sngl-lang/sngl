@@ -418,7 +418,9 @@ makes a package a program, is described under [Programs](#programs).
 
 A type classifies values and the operations on them. The built-in type names
 listed below are predeclared; `struct`, `enum`, and `unit` introduce
-user-defined types.
+user-defined types. A type is written with a type's name: a var's, a const's,
+a function's or a parameter's names a value, and so does `null`, and writing
+one where a type goes is an error.
 
 ### Predeclared types
 

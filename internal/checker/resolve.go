@@ -180,6 +180,13 @@ func (c *checker) resolveNamedType(t *ast.NamedType) *ir.Type {
 		if !c.inLibSource() && !c.resolvedInPackage(t.Name) && c.rejectUnexported(t.Pos, sym) {
 			return TypInvalid
 		}
+		// A value's name is not its type's: `var z y`, y a var, named int,
+		// and `_ null` a field of null's own type, which no target writes.
+		switch sym.(type) {
+		case *ir.Var, *ir.Param, *ir.LoopVar, *ir.Func:
+			c.error(t.Pos, "%s is a value, not a type", t.Name)
+			return TypInvalid
+		}
 		if typ := sym.SymType(); typ != nil {
 			if typ.Kind == ir.TypeStruct {
 				if sd, ok := typ.Decl.(*ir.StructDef); ok && len(sd.TypeParams) > 0 {
