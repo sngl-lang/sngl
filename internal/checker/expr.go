@@ -687,16 +687,21 @@ func (c *checker) boundUnderPackage(name string) bool {
 // reportUnusable emits a diagnostic if sym is a scheme-imported declaration
 // that cannot be modeled precisely in SNGL.
 func (c *checker) reportUnusable(pos ast.Pos, name string, sym ir.Symbol) {
-	var reason string
-	switch s := sym.(type) {
-	case *ir.Func:
-		reason = s.Foreign.Unusable
-	case *ir.Var:
-		reason = s.Foreign.Unusable
-	}
-	if reason != "" {
+	if reason := unusableReason(sym); reason != "" {
 		c.error(pos, "%s cannot be used: %s", name, reason)
 	}
+}
+
+// unusableReason is why a host declaration cannot be used (Foreign.Unusable),
+// or "" for one that can, and for anything not a host function or value.
+func unusableReason(sym ir.Symbol) string {
+	switch s := sym.(type) {
+	case *ir.Func:
+		return s.Foreign.Unusable
+	case *ir.Var:
+		return s.Foreign.Unusable
+	}
+	return ""
 }
 
 // optionElem unwraps a well-formed option[T] to T; other types (including a
@@ -1625,6 +1630,14 @@ func (c *checker) inferQualifiedCall(sel *ast.SelectExpr, call *ast.CallExpr, ns
 	if ns.Pkg != nil {
 		if fsym, ok := ns.Pkg.Symbols.LookupMember(sel.Field); ok {
 			if c.rejectUnexported(sel.Pos, fsym) {
+				return &ir.Call{AST: call, Type: TypInvalid, Args: c.checkCallArgs(call.Args, nil)}
+			}
+			// A host declaration whose types SNGL cannot spell is no more
+			// callable through its package than it is read through it
+			// (inferQualified): unreported, `api.f()` checked as a call of
+			// an invalid type and the build failed on it.
+			if reason := unusableReason(fsym); reason != "" {
+				c.reportUnusable(sel.Pos, ident.Name+"."+sel.Field, fsym)
 				return &ir.Call{AST: call, Type: TypInvalid, Args: c.checkCallArgs(call.Args, nil)}
 			}
 			// Component in namespace — validate visibility and props.
