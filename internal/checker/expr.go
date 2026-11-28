@@ -2153,22 +2153,6 @@ func findNodeAST(stmts []ast.Stmt, id string) *ast.VisualNode {
 	return nil
 }
 
-// isPrimitiveMethodReceiver reports whether a method-call receiver type's full
-// method set is known statically — only stdlib + user-attached methods, no
-// dynamic dispatch. When LookupMethod misses on such a receiver the
-// missing method is a real bug, not a possibility we have to leave open.
-func isPrimitiveMethodReceiver(t *ir.Type) bool {
-	if t == nil {
-		return false
-	}
-	switch t.Kind {
-	case ir.TypeInt, ir.TypeFloat, ir.TypeBool, ir.TypeString,
-		ir.TypeList, ir.TypeOption, ir.TypeMap:
-		return true
-	}
-	return false
-}
-
 // methodNamed reports whether the type declares a method of this name, which
 // is what a field read of a type with no fields usually is: the call left off.
 func (c *checker) methodNamed(t *ir.Type, name string) bool {

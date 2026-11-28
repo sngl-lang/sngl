@@ -2462,15 +2462,7 @@ func (c *checker) checkPendingConstInits() {
 		// for forms nonConstRef cannot judge from the AST, notably a bare enum
 		// member resolved against the declared type.
 		if name := c.nonConstRef(p.spec.Default); name != "" && !ir.IsConst(initExpr) {
-			if !strings.HasPrefix(name, "<") {
-				if _, declared := c.scope.Lookup(name); !declared {
-					c.error(p.decl.Pos, "const initializer forward-references %q (declare it earlier)", name)
-				} else {
-					c.error(p.decl.Pos, "const initializer references non-const %q", name)
-				}
-			} else {
-				c.error(p.decl.Pos, "const initializer references non-const %q", name)
-			}
+			c.error(p.decl.Pos, "const initializer references non-const %q", name)
 		}
 
 		initExpr = c.coerce(p.spec.Default, initExpr, typ, initSlot(p.decl.Pos))
@@ -5085,14 +5077,6 @@ func (c *checker) declareNodeIDsStmt(s ast.Stmt, counts []nodeCount) {
 		c.declareNodeIDsIn(&n.Body, withCount(counts, countList))
 		c.declareNodeIDsIn(&n.Else, withCount(counts, countOption))
 	}
-}
-
-// countsRepeat reports whether any scope crossed repeats its body, which is
-// the question a window asks: one inside a `for` is hoisted by
-// collectForLoopWindowIDs as the list of windows the loop produces, and one
-// inside an `if` is the single window it always was.
-func countsRepeat(counts []nodeCount) bool {
-	return slices.Contains(counts, countList)
 }
 
 // declareNodeID binds one node id, as any declaration binds its name: hoisted
