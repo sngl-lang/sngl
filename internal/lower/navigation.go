@@ -448,13 +448,13 @@ func (pg *navPage) copyIndices() []ir.Expr {
 
 func (pg *navPage) looped() bool { return len(pg.loops) > 0 }
 
-// href is the page's href: what its call site wrote, or the empty string a
-// page that writes none has, since the prop declares no default.
+// href is the page's href, as PropValue answers it: a page that writes none
+// has the declaration's.
 func (pg *navPage) href() ir.Expr {
-	if h := pg.node.Prop(ir.NavPageHref); h != nil {
-		return h
+	if p := pg.node.Component.PropNamed(ir.NavPageHref); p != nil {
+		return pg.node.PropValue(p)
 	}
-	return &ir.Literal{Type: ir.TypString, Value: ""}
+	return pg.node.Prop(ir.NavPageHref)
 }
 
 // copyMatch is the test that the copy list c names the copy whose indices
@@ -853,13 +853,7 @@ func (nv *navigation) record(pg *navPage) ir.Expr {
 	lit := &ir.StructLit{Type: fam.typ, Def: fam.record}
 	lit.Fields = append(lit.Fields, ir.FieldInit{Name: "id", Value: navInt(pg.id)})
 	for _, p := range fam.props {
-		v := pg.node.Prop(p.Name)
-		if v == nil {
-			v = p.Default
-		}
-		if v == nil {
-			v = ir.ZeroExpr(p.Type)
-		}
+		v := pg.node.PropValue(p)
 		lit.Fields = append(lit.Fields, ir.FieldInit{Name: p.Name, Value: ir.CloneExprSharingDecls(v)})
 	}
 	if fam.copied {
@@ -1667,15 +1661,13 @@ func composesPages(c *ir.Component) bool {
 // composition, which only one rendering itself reaches.
 const maxInlinePagesDepth = 16
 
-// groupBindings is what a composition's call site binds its props to, by
-// name, and each default it leaves standing.
+// pageBindings is what a composition's call site binds its props to, by
+// name: each as PropValue answers it.
 func pageBindings(c *ir.Component, n *ir.NodeInst) map[string]ir.Expr {
 	out := map[string]ir.Expr{}
 	for _, p := range c.Props {
-		if v := n.Prop(p.Name); v != nil {
+		if v := n.PropValue(p); v != nil {
 			out[p.Name] = v
-		} else if p.Default != nil {
-			out[p.Name] = p.Default
 		}
 	}
 	return out

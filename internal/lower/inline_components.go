@@ -1525,26 +1525,11 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 
 	bindings := map[string]ir.Expr{}
 	for _, p := range comp.Props {
-		var val ir.Expr
-		for _, arg := range n.Props {
-			if arg.Name == p.Name {
-				val = arg.Value
-				break
-			}
-		}
-		if val == nil {
-			val = p.Default
-		}
-		if val == nil {
-			// A stdlib prop with no declared default renders as its type's
-			// zero value, which is what leaving one out means. Binding nothing
-			// left the parameter's name standing in the inlined body, which
-			// only ever mattered for a body that *reads* a prop the call site
-			// omitted -- a platform override does, so `style` on a
-			// `rect(x, y, w, h)` emitted an identifier nothing declares.
-			val = ir.ZeroExpr(p.Type)
-		}
-		if val != nil {
+		// A prop left out with no default is bound to its zero, not left
+		// unbound: the parameter's name would stand in the inlined body, and
+		// a platform override reading one -- `style` on a `rect(x, y, w, h)`
+		// -- emitted an identifier nothing declares.
+		if val := n.PropValue(p); val != nil {
 			bindings[p.Name] = val
 		}
 	}

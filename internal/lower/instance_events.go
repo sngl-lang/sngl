@@ -91,13 +91,13 @@ func eventProps(c *ir.Component) map[string]*ir.Param {
 			continue
 		}
 		name := e.Name
-		if p := propNamed(c, name); p != nil {
+		if p := c.PropNamed(name); p != nil {
 			if !p.Bidirectional {
 				continue
 			}
 			name = "__on_" + e.Name
 		}
-		if propNamed(c, name) != nil {
+		if c.PropNamed(name) != nil {
 			continue
 		}
 		params := eventParams(e)
@@ -112,17 +112,6 @@ func eventProps(c *ir.Component) map[string]*ir.Param {
 		})
 	}
 	return byName
-}
-
-// propNamed is c's prop of that name, or nil. An event and a prop cannot share
-// one name in source; this is what makes running the pass twice a no-op.
-func propNamed(c *ir.Component, name string) *ir.Prop {
-	for _, p := range c.Props {
-		if p != nil && p.Name == name {
-			return p
-		}
-	}
-	return nil
 }
 
 // eventParams is the signature an event's handler is called with: the

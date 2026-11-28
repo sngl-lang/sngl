@@ -382,6 +382,21 @@ func (p *Package) NoteFamilyKind(f *Component) {
 	p.FamilyKinds[f] = true
 }
 
+// PropNamed is c's declared prop of that name, or nil. A wildcard prop
+// (Prop.Wildcard) answers to a pattern, not a name, and is never it.
+// Nil-safe on the receiver.
+func (c *Component) PropNamed(name string) *Prop {
+	if c == nil {
+		return nil
+	}
+	for _, p := range c.Props {
+		if p != nil && p.Name == name && p.Wildcard == "" {
+			return p
+		}
+	}
+	return nil
+}
+
 // DataSlotOf is the data slot p is the list of (SlotDecl.Values), or nil.
 func (c *Component) DataSlotOf(p *Prop) *SlotDecl {
 	for _, s := range c.Slots {

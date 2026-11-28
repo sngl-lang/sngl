@@ -290,7 +290,7 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 	// binds a prop of its base through to the primitive it renders.
 	through := map[string]bool{}
 	for _, b := range n.Bindings {
-		decl := declaredPropOf(comp, b.PropName)
+		decl := comp.PropNamed(b.PropName)
 		if decl == nil {
 			continue
 		}
@@ -315,7 +315,7 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 			site = append(site, a)
 			continue
 		}
-		decl := declaredPropOf(comp, a.Name)
+		decl := comp.PropNamed(a.Name)
 		if decl == nil {
 			// A wildcard's entries, or a positional arg the checker already
 			// named: nothing declares it to forward through.
@@ -467,15 +467,6 @@ func wrapperFamily(comp *ir.Component, bound map[string]*ir.Type, hosted *ir.Com
 		}
 	}
 	return hosted
-}
-
-func declaredPropOf(comp *ir.Component, name string) *ir.Prop {
-	for _, p := range comp.Props {
-		if p.Name == name && p.Wildcard == "" {
-			return p
-		}
-	}
-	return nil
 }
 
 func eventDeclOf(comp *ir.Component, name string) *ir.EventDecl {

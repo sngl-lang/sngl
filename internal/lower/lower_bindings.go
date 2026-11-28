@@ -372,10 +372,8 @@ func computeAssignNewVal(target ir.Expr, op ast.AssignOp, value ir.Expr, typ *ir
 
 // findBidiProp finds a bidirectional prop by name on comp.
 func findBidiProp(comp *ir.Component, name string) *ir.Prop {
-	for _, p := range comp.Props {
-		if p.Name == name && p.Bidirectional {
-			return p
-		}
+	if p := comp.PropNamed(name); p != nil && p.Bidirectional {
+		return p
 	}
 	return nil
 }

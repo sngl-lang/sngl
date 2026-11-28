@@ -709,17 +709,7 @@ func nestedSlotActive(cur, env map[*ir.Context]ir.Expr, inst *ir.NodeInst) map[*
 		if p.Sym == nil {
 			continue
 		}
-		val := p.Default
-		for _, arg := range inst.Props {
-			if arg.Name == p.Name {
-				val = arg.Value
-				break
-			}
-		}
-		if val == nil {
-			val = ir.ZeroExpr(p.Type)
-		}
-		if val != nil {
+		if val := inst.PropValue(p); val != nil {
 			props[p.Sym] = val
 		}
 	}

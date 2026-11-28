@@ -174,6 +174,20 @@ func (n *NodeInst) Prop(name string) Expr {
 	return nil
 }
 
+// PropValue is what the instance gives its component's prop p: the value the
+// call site wrote, else p's declared default, else the zero of p's type, which
+// is what leaving out a prop with no default means. It is nil only where the
+// type has no zero (ZeroExpr). The result is shared, not cloned.
+func (n *NodeInst) PropValue(p *Prop) Expr {
+	if v := n.Prop(p.Name); v != nil {
+		return v
+	}
+	if p.Default != nil {
+		return p.Default
+	}
+	return ZeroExpr(p.Type)
+}
+
 // Binding is what the call site bound the two-way prop name to, or nil where
 // it left the prop unbound. Nil-safe on the receiver.
 func (n *NodeInst) Binding(name string) Expr {
