@@ -1,0 +1,22 @@
+A `for` among a select's choices whose body writes no choice adds no
+record each time round, and the population lowers without it.
+
+-- app.sngl --
+import ui "sngl:ui"
+
+output {
+    kotlin {
+        android()
+    }
+}
+
+var fruits = [""]
+
+var chosen = ""
+
+ui.window {
+    ui.select(:value=chosen) {
+        for var f = fruits {
+        }
+    }
+}
