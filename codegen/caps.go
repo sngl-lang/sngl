@@ -44,6 +44,24 @@ func LanguageReserves(language string) []string {
 	return ir.TargetReserved(c)
 }
 
+// TargetOptionType is the type the build-target node of language or of
+// platform declares for the option name, the language's first, or nil where
+// neither declares it. A target the command line selects with no output block
+// behind it has no options record to carry a schema, and an enum option there
+// is still held to its members (build.ResolveTargets).
+func TargetOptionType(language, platform, name string) *ir.Type {
+	for _, n := range [][2]string{{"language/" + language, language}, {"platform/" + platform, platform}} {
+		c, err := buildNode(n[0], n[1])
+		if err != nil {
+			continue
+		}
+		if p := c.PropNamed(name); p != nil && p.Wildcard == "" {
+			return p.Type
+		}
+	}
+	return nil
+}
+
 // buildNode finds the component a target package declares for the build tree.
 // Its #[gen.name] is the identifier the plugin registered under, which is how
 // a build directive reaches it; the component itself is named for its tier.

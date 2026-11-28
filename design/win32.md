@@ -371,9 +371,10 @@ a C type as C spells it (`CallbacksSource`'s `wrapping`). A Go program's own
 package links: compiled into the program as well, its sources would define
 each symbol twice.
 
-**Or the program calls C itself.** The Go language's `cgo` option says how
-Go calls C: `"wrapper"`, the default, as above; `"direct"`, every C
-declaration from the program; and `"purego"`. The build records `"direct"`
+**Or the program calls C itself.** The Go language's `cgo` option, a member
+of `sngl:language/go`'s `Cgo` enum so the check refuses a misspelled one, says
+how Go calls C: `wrapper`, the default, as above; `direct`, every C
+declaration from the program; and `purego`. The build records `direct`
 on its copy of the program (`ir.Package.CCalls`, `build.ApplyCgo`,
 which `PrepareTarget` and a test's launch run), and every reader of a
 wrapper reads it there: lowering has no wrapper language, so `CMarshal`
@@ -388,7 +389,7 @@ declaration here either: a protocol function a splice reaches is the frozen
 library's. A function taking a `ref` is called this way too
 (`c_win32_test_runs.txt`'s `refrun.sngl`), and a gtk4 program runs whole (`testdata/gtk4_go_direct_runs.txtar`).
 
-**Or through purego, with no cgo.** Under `"purego"` lowering marshals for a
+**Or through purego, with no cgo.** Under `purego` lowering marshals for a
 language that takes Go's own values (`cPurego`): no call is converted and a
 cast is its operand. Each C function the program calls is a func variable
 of its own (`snglC_<name>`), which `sngl_purego.go`'s init binds through

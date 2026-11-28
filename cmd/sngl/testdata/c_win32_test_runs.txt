@@ -86,7 +86,7 @@ stdout 'ok +1 tests, 0 failures'
 sngl test --platform=win32 --language=go --opt cgo=direct app.sngl
 stdout 'ok +4 tests, 0 failures'
 ! sngl generate --platform=win32 --lang=go --opt cgo=cgo -o out app.sngl
-stderr 'cgo="cgo": Go calls C "wrapper", "direct" or "purego"'
+stderr '--opt cgo="cgo": cgo is no member of Cgo: wrapper, direct or purego'
 
 # A write to an element of a list C holds keeps the value before it takes
 # the element's address: working the value out grows the list, which moves

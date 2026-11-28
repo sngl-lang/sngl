@@ -126,6 +126,19 @@ const emitted = [
     "mustParseDateTime",
 ]
 
+// How a Go build calls a `#[c.native]` declaration.
+enum Cgo {
+    // Through the package `sngl tool cgogen` wrote for a declaration that
+    // has one, so the program has no `import "C"` of its own and its build
+    // is cached, and directly for the rest.
+    wrapper
+    // Every C declaration from the program itself, which compiles the C
+    // each one's package ships beside it.
+    direct
+    // Through purego, with no cgo at all.
+    purego
+}
+
 // The `go` node of a build directive: `output { go { bubbletea() } }`. Its
 // props are the build options every Go target accepts, and its slot is the
 // platforms built with them.
@@ -165,13 +178,8 @@ component language(
     // code that imports SNGL runtime packages (pkg/go/i18n, …) resolves
     // locally instead of via the public proxy.
     const goModExtra    string,
-    // How Go calls C. "wrapper" calls the package `sngl tool cgogen` wrote
-    // for a declaration that has one, so the program has no `import "C"` of
-    // its own and its build is cached, and calls the rest directly. "direct"
-    // calls every C declaration from the program itself, which compiles the
-    // C each one's package ships beside it. "purego" calls C through
-    // purego, with no cgo at all.
-    const cgo           string = "wrapper",
+    // How Go calls C.
+    const cgo           Cgo = Cgo.wrapper,
     // Names a program's declaration is renamed away from in generated Go: Go's
     // keywords and predeclared identifiers, and what every Go target's code
     // declares beside a program's.
