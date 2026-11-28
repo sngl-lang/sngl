@@ -2338,7 +2338,7 @@ func (c *checker) registerConsts(decl *ast.ConstDecl) {
 					c.error(decl.Pos, "const initializer references non-const %q", name)
 				}
 			}
-			initExpr = c.checkExprExpecting(spec.Default, typ)
+			initExpr = c.checkExprExpecting(spec.Default, annotated(spec.Type, typ))
 			initExpr = c.coerce(spec.Default, initExpr, typ, initSlot(decl.Pos))
 			typ = c.typeFromInit(typ, initExpr, *spec.Default.ExprPos())
 		}
@@ -2453,7 +2453,7 @@ func (c *checker) checkPendingConstInits() {
 		// imports.
 		restore := c.fileOf(p.decl.Pos)
 		typ := p.typ
-		initExpr := c.checkExprExpecting(p.spec.Default, typ)
+		initExpr := c.checkExprExpecting(p.spec.Default, annotated(p.spec.Type, typ))
 
 		// nonConstRef is the primary const-ness gate (it recognizes pure-call
 		// initializers during pass1, before purity analysis runs, and — now
@@ -2675,7 +2675,7 @@ func (c *checker) registerVars(decl *ast.VarDecl) {
 func (c *checker) checkVarInit(decl *ast.VarDecl, spec ast.VarSpec, typ *ir.Type, vars []*ir.Var) {
 	var initExpr ir.Expr
 	if spec.Default != nil {
-		initExpr = c.checkExprExpecting(spec.Default, typ)
+		initExpr = c.checkExprExpecting(spec.Default, annotated(spec.Type, typ))
 		// Capturing a context into a var would freeze the value and miss
 		// reactive updates. Reject here; read the context at each use site.
 		if _, ok := initExpr.(*ir.ContextRead); ok {
@@ -2736,7 +2736,7 @@ func (c *checker) checkComponentVars(decl *ast.VarDecl, comp *ir.Component) {
 		typ := c.varSpecType(spec.Pos, spec.Names, spec.Type, spec.Default)
 		var initExpr ir.Expr
 		if spec.Default != nil {
-			initExpr = c.checkExprExpecting(spec.Default, typ)
+			initExpr = c.checkExprExpecting(spec.Default, annotated(spec.Type, typ))
 			// Capturing a context into a var would freeze the value and miss
 			// reactive updates. Reject here; read the context at each use site.
 			if _, ok := initExpr.(*ir.ContextRead); ok {
@@ -2771,7 +2771,7 @@ func (c *checker) checkComponentConsts(decl *ast.ConstDecl, comp *ir.Component) 
 			if name := c.nonConstRef(spec.Default); name != "" {
 				c.error(decl.Pos, "const initializer references non-const %q", name)
 			}
-			initExpr = c.checkExprExpecting(spec.Default, typ)
+			initExpr = c.checkExprExpecting(spec.Default, annotated(spec.Type, typ))
 			initExpr = c.coerce(spec.Default, initExpr, typ, initSlot(decl.Pos))
 			typ = c.typeFromInit(typ, initExpr, *spec.Default.ExprPos())
 		}
