@@ -1,7 +1,8 @@
 A page that writes no href has the empty one, the zero of a prop declaring no
 default, as a page writing `href=""` does. Read as the prop the call site
 wrote, it was nil, and html's NavigationHrefs refused it as no constant with
-an error that was no ir.Declined.
+an error that was no ir.Declined. The empty href is no path, which html
+declines (html_nav_href_not_a_path).
 
 -- main.sngl --
 import ui "sngl:ui"

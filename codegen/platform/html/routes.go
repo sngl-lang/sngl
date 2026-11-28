@@ -5,6 +5,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"unicode"
 
 	"duckfam.us/sngl/codegen"
 	"duckfam.us/sngl/ir"
@@ -467,8 +468,10 @@ func routeHandlerName(windowName, path string) string {
 		source = path
 	}
 	clean := strings.TrimPrefix(source, "/")
+	// Every rune no identifier holds separates parts: an href is any text,
+	// and `0!` made `handle0!`.
 	parts := strings.FieldsFunc(clean, func(r rune) bool {
-		return r == '/' || r == '-' || r == '_' || r == '.' || r == '{' || r == '}'
+		return !unicode.IsLetter(r) && !unicode.IsDigit(r)
 	})
 	var name strings.Builder
 	for _, p := range parts {
