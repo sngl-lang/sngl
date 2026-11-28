@@ -2897,6 +2897,13 @@ func (c *checker) inferStructLit(x *ast.StructExpr) ir.Expr {
 	// Nothing named a type, so the literal's own values do.
 	anonFields, ok := c.anonFieldsFromInits(fields)
 	if !ok {
+		// A spread names no field set of the literal's own: which of the
+		// operand's fields it writes is decided by their values. Unreported,
+		// `var x = {...{}}` checked as a value of no type at all, and the
+		// build met it as one.
+		if slices.ContainsFunc(fields, func(f ir.FieldInit) bool { return f.Spread }) {
+			c.error(x.Pos, "a struct literal with a spread takes its type from where it is written, and nothing here gives one: name the type, T{...}")
+		}
 		return &ir.StructLit{AST: x, Type: TypInvalid, Fields: fields}
 	}
 	typ := c.anonStructType(anonFields)

@@ -1532,7 +1532,9 @@ FuncLit = "func" [ "(" [ ParamList ] ")" ] FuncBodyTail
 
 A **list literal** `[a, b, …]` may contain spread elements `...xs`. A **struct
 literal** is written `Name{field = value, …}` (named) or `{field = value, …}`
-(anonymous), and may spread another struct's fields with `...other`; the same
+(anonymous), and may spread another struct's fields with `...other` -- an
+anonymous literal that spreads takes its type from where it is written, since
+which fields a spread writes depends on their values; the same
 brace syntax denotes a **map literal** when a map type is expected. A struct
 literal whose head is a bare identifier is recognized only outside condition
 position, where a following `{` would otherwise begin a statement block (see
