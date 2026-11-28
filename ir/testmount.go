@@ -81,10 +81,8 @@ func componentField(comp *Param, name string) Symbol {
 	if !ok {
 		return nil
 	}
-	for _, p := range c.Props {
-		if p.Name == name && p.Sym != nil {
-			return p.Sym
-		}
+	if p := c.PropNamed(name); p != nil && p.Sym != nil {
+		return p.Sym
 	}
 	for _, v := range c.Vars {
 		if v.Name == name {

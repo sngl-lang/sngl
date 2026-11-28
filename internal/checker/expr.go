@@ -5380,10 +5380,8 @@ func structDeclOf(t *ir.Type) (*ir.StructDef, bool) {
 }
 
 func componentPropType(comp *ir.Component, name string) *ir.Type {
-	for _, p := range comp.Props {
-		if p.Name == name {
-			return p.Type
-		}
+	if p := comp.PropNamed(name); p != nil {
+		return p.Type
 	}
 	// A name nobody declared still has a type when a wildcard prop covers it,
 	// which is what makes its value checkable. The prop is a map keyed by the
@@ -5413,10 +5411,8 @@ func wildcardTarget(comp *ir.Component, name string) *ir.Prop {
 	if comp == nil {
 		return nil
 	}
-	for _, p := range comp.Props {
-		if p.Name == name {
-			return nil
-		}
+	if comp.PropNamed(name) != nil {
+		return nil
 	}
 	p, ok, err := wildcardProp(comp, name)
 	if !ok || err != nil {
@@ -5927,10 +5923,8 @@ func (c *checker) validateCallStmtComponentArgs(call *ast.CallExpr, comp *ir.Com
 }
 
 func componentHasProp(comp *ir.Component, name string) bool {
-	for _, p := range comp.Props {
-		if p.Name == name {
-			return true
-		}
+	if comp.PropNamed(name) != nil {
+		return true
 	}
 	ok, _ := componentWildcardProp(comp, name)
 	return ok

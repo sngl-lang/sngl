@@ -141,15 +141,8 @@ func (r *renderCheck) visit(e ir.Expr, at ast.Pos) error {
 
 // propDeclaredConst reports whether comp declares prop name const.
 func propDeclaredConst(comp *ir.Component, name string) bool {
-	if comp == nil {
-		return false
-	}
-	for _, p := range comp.Props {
-		if p.Name == name {
-			return p.Const
-		}
-	}
-	return false
+	p := comp.PropNamed(name)
+	return p != nil && p.Const
 }
 
 // checkConstRender holds one component body to the const render rule.

@@ -110,8 +110,8 @@ func canvasesOf(pkg *ir.Package, roots [][]ir.Stmt) []Canvas {
 		c := &out[i]
 		c.Draw = c.Node.Children
 		c.Name = fmt.Sprintf("_canvasDraw%d", i)
-		c.Width = nodeIntProp(c.Node, "width")
-		c.Height = nodeIntProp(c.Node, "height")
+		c.Width = c.Node.CanvasPx("width")
+		c.Height = c.Node.CanvasPx("height")
 		// `center` is the declaration's default and draws at the size given,
 		// which every runtime spells as no mode at all; handed on, it fell to
 		// their scale-to-fit branch.
@@ -245,19 +245,3 @@ func enumMemberAt(n *ir.NodeInst, name string, lit *ir.Literal) (string, bool) {
 	}
 	return "", false
 }
-
-// nodeIntProp is a numeric or measurement prop as an int, or 0 when absent.
-// A canvas's surface is pixels on every target, so an em there is CSS's
-// default of 16 of them (CanvasEmPx).
-func nodeIntProp(n *ir.NodeInst, name string) int {
-	for _, p := range n.Props {
-		if p.Name == name {
-			px, _ := MeasurementPx(p.Value, CanvasEmPx)
-			return int(px)
-		}
-	}
-	return 0
-}
-
-// CanvasEmPx is an em on a canvas's surface.
-const CanvasEmPx = 16

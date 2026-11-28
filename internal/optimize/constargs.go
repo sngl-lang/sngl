@@ -99,13 +99,8 @@ func namesConstParam(e ir.Expr) bool {
 
 // constPropOf is comp's prop name when it is declared const, or nil.
 func constPropOf(comp *ir.Component, name string) *ir.Prop {
-	if comp == nil {
-		return nil
-	}
-	for _, p := range comp.Props {
-		if p.Name == name && p.Const {
-			return p
-		}
+	if p := comp.PropNamed(name); p != nil && p.Const {
+		return p
 	}
 	return nil
 }

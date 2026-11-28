@@ -42,7 +42,7 @@ func scrollAxisOf(n *ir.NodeInst) (int, bool) {
 	if n == nil || btIntrinsic(n) != "Layout" {
 		return 0, false
 	}
-	v, ok := codegen.IRLiteralNumber(codegen.NodeProp(n, "scroll"))
+	v, ok := ir.LiteralNumber(codegen.NodeProp(n, "scroll"))
 	if !ok || v < 0 {
 		return 0, false
 	}

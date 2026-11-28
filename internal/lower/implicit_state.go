@@ -291,7 +291,7 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 	through := map[string]bool{}
 	for _, b := range n.Bindings {
 		decl := comp.PropNamed(b.PropName)
-		if decl == nil {
+		if decl == nil || decl.Wildcard != "" {
 			continue
 		}
 		typ := decl.Type.Substitute(bound)
@@ -316,7 +316,7 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 			continue
 		}
 		decl := comp.PropNamed(a.Name)
-		if decl == nil {
+		if decl == nil || decl.Wildcard != "" {
 			// A wildcard's entries, or a positional arg the checker already
 			// named: nothing declares it to forward through.
 			inner.Props = append(inner.Props, a)
