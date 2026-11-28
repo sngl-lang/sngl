@@ -1,0 +1,13 @@
+struct P {
+    a int
+}
+
+var p P = {a=1}
+
+var x = p[""] // ERROR(check) "cannot index P"
+
+var facts = {}
+
+var y = facts[""] // ERROR(check) "cannot index"
+
+var s = "abc"[0] // ERROR(check) "cannot index string"

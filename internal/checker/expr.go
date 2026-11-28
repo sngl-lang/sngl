@@ -2697,10 +2697,8 @@ func (c *checker) inferIndex(x *ast.IndexExpr) ir.Expr {
 		t := operand.Elems[0]
 		return &ir.Index{AST: x, Type: t, Operand: operandExpr, Idx: indexExpr}
 	}
-	switch operand.Kind {
-	case ir.TypeBool, ir.TypeInt, ir.TypeFloat, ir.TypeEnum, ir.TypeUnit, ir.TypeFunc, ir.TypeComponent:
+	if operand.Kind != ir.TypeInvalid {
 		c.error(x.Pos, "cannot index %s", operand)
-		return &ir.Index{AST: x, Type: TypInvalid, Operand: operandExpr, Idx: indexExpr}
 	}
 	return &ir.Index{
 		AST:     x,
