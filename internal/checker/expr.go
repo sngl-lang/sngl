@@ -5237,6 +5237,9 @@ func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 		spec = bound
 		c.specializeHandle(vn.ID, comp, spec)
 	}
+	if name := c.unboundComponentParam(comp, spec); name != "" {
+		c.error(vn.Pos, "cannot infer %s of %s: nothing here binds it; bind it with a prop or a child, or write %s[…]", name, comp.DisplayName(), comp.DisplayName())
+	}
 	if spec != nil && spec.AST != nil {
 		rest := spec.RestSlot()
 		n := len(children)
