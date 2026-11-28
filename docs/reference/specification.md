@@ -1503,6 +1503,9 @@ strings, and color and unit literals. An event name is not an operand: the
 handler, and an event is referred to in an expression by its bare name. An
 element reference (`#id`) is not an operand either; it appears only as a
 postfix declaration tag (see [Element references](#element-references-1)).
+A type's name is no value either: it is written only to be called, as a
+conversion (`float(n)`), to select from (`Status.active`, `color.hex(c)`), or
+as what a `for` walks (`for var m = Method`).
 
 <!-- BEGIN GENERATED: grammar-literals -->
 

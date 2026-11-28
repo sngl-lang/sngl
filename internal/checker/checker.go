@@ -354,6 +354,8 @@ func CheckPackage(docs []*ast.Document, cfg *Config) (*ir.Package, []ir.Diagnost
 }
 
 type checker struct {
+	// typeOperand lets the next identifier inferIdent reads name a type.
+	typeOperand bool
 	// handleLocals is the read of a node by `#id` each local holding one was
 	// initialized with (readsHandleLocal).
 	handleLocals map[*ir.Var]ir.Expr

@@ -468,7 +468,20 @@ func (c *checker) lookupValue(name string) (sym ir.Symbol, ok, recursive bool) {
 	return nil, false, recursive
 }
 
+// checkTypeOperand checks e where a type is as good as a value: a callee,
+// `P(…)`, or a select's operand, `Color.red`.
+func (c *checker) checkTypeOperand(e ast.Expr, expected *ir.Type) ir.Expr {
+	switch e.(type) {
+	case *ast.IdentExpr, *ast.SelectExpr:
+		c.typeOperand = true
+	}
+	defer func() { c.typeOperand = false }()
+	return c.checkExprExpecting(e, expected)
+}
+
 func (c *checker) inferIdent(x *ast.IdentExpr) ir.Expr {
+	typeOperand := c.typeOperand
+	c.typeOperand = false
 	sym, ok, recursive := c.lookupValue(x.Name)
 	// A method written in a component's body is declared there, so it
 	// shadows what the package declares by its name, as a var written there
@@ -563,6 +576,10 @@ func (c *checker) inferIdent(x *ast.IdentExpr) ir.Expr {
 	// it is named through it, `math.pi`, which inferSelect reads.
 	if _, ok := sym.(*ir.Namespace); ok {
 		c.error(x.Pos, "%s names a package, which is not a value: name one of its members, %s.<name>", x.Name, x.Name)
+		return &ir.Ident{AST: x, Type: TypInvalid, Name: x.Name}
+	}
+	if isTypeSym(sym) && !typeOperand {
+		c.error(x.Pos, "%s is a type, not a value", x.Name)
 		return &ir.Ident{AST: x, Type: TypInvalid, Name: x.Name}
 	}
 	if ctx, ok := sym.(*ir.Context); ok {
@@ -1347,7 +1364,7 @@ func (c *checker) inferCall(x *ast.CallExpr) (out ir.Expr) {
 		}
 	}
 
-	calleeExpr := c.checkExpr(x.Func)
+	calleeExpr := c.checkTypeOperand(x.Func, nil)
 	calleeType := exprType(calleeExpr)
 
 	// A node already made -- `text("a")("b")`, a var holding one -- is a value
@@ -1711,7 +1728,7 @@ func (c *checker) inferMethodCall(sel *ast.SelectExpr, call *ast.CallExpr) ir.Ex
 	}
 	// Determine if operand is a type name (static call) vs a value (instance call).
 	isStatic := isTypeSym(c.staticReceiverSym(sel.Operand))
-	return c.inferMethodCallOn(sel, call, c.checkExpr(sel.Operand), isStatic)
+	return c.inferMethodCallOn(sel, call, c.checkTypeOperand(sel.Operand, nil), isStatic)
 }
 
 // inferMethodCallOn is inferMethodCall with its operand already checked as
@@ -2227,7 +2244,7 @@ func (c *checker) namespaceOperand(e ast.Expr) (*ir.Namespace, *ast.IdentExpr) {
 
 // inferQualified is a member of another package read through the import
 // it was named by, `math.pi`: the member's Ident, qualified by the import.
-func (c *checker) inferQualified(x *ast.SelectExpr, ns *ir.Namespace, ident *ast.IdentExpr) ir.Expr {
+func (c *checker) inferQualified(x *ast.SelectExpr, ns *ir.Namespace, ident *ast.IdentExpr, typeOperand bool) ir.Expr {
 	bad := func() ir.Expr {
 		return &ir.Ident{Type: TypInvalid, Name: x.Field, Qualifier: ns, SelAST: x}
 	}
@@ -2260,6 +2277,10 @@ func (c *checker) inferQualified(x *ast.SelectExpr, ns *ir.Namespace, ident *ast
 			}
 			if _, isNS := fsym.(*ir.Namespace); isNS {
 				c.error(x.Pos, "%s.%s names a package, which is not a value", ident.Name, x.Field)
+				return bad()
+			}
+			if isTypeSym(c.aliasedDecl(fsym)) && !typeOperand {
+				c.error(x.Pos, "%s.%s is a type, not a value", ident.Name, x.Field)
 				return bad()
 			}
 			t := c.symType(fsym)
@@ -2329,15 +2350,17 @@ func (c *checker) bodyMemberRead(x *ast.SelectExpr, operand ir.Expr) ir.Expr {
 }
 
 func (c *checker) inferSelect(x *ast.SelectExpr) ir.Expr {
+	typeOperand := c.typeOperand
+	c.typeOperand = false
 	if ns, ident := c.namespaceOperand(x.Operand); ns != nil {
-		return c.inferQualified(x, ns, ident)
+		return c.inferQualified(x, ns, ident, typeOperand)
 	}
 	if e := c.inferSlotEmpty(x); e != nil {
 		return e
 	}
 	// What the select is expected to be says nothing of what it reads off:
 	// an option expected of `node.left` is no reason to leave `node` wrapped.
-	operandExpr := c.checkExprExpecting(x.Operand, nil)
+	operandExpr := c.checkTypeOperand(x.Operand, nil)
 	operand := exprType(operandExpr)
 
 	if c.rejectVoidReceiver(operand, x.Operand) {
@@ -4372,7 +4395,7 @@ func (c *checker) checkStmt(s ast.Stmt) ir.Stmt {
 		if x.Iter == nil {
 			return c.checkHeadlessFor(x, nil)
 		}
-		iterExpr := c.checkExpr(x.Iter)
+		iterExpr := c.checkTypeOperand(x.Iter, nil)
 		iter := exprType(iterExpr)
 		if iter.Kind == ir.TypeBool {
 			return c.checkHeadlessFor(x, iterExpr)
