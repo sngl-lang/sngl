@@ -2485,6 +2485,8 @@ context's type in brackets, and the default is held to it:
 
 A context may not be assigned, and may not be captured into a `var`, which
 would freeze the value and miss later changes; read it where it is used.
+`context` itself is only this declaration: written as a node anywhere, bare or
+with arguments, it is an error.
 
 ### Timers
 

@@ -5190,6 +5190,10 @@ func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 			c.error(vn.Pos, "%s is a family, which is named in a return position or a slot and never placed in a tree", comp.Name)
 			return nil
 		}
+		if comp.Builtin == ir.BuiltinContext {
+			c.error(vn.Pos, "%s declares a context, `%s #name(default)` at the top of a file, and is not a node", name, name)
+			return nil
+		}
 		// A stand-in for a target with no registry here declares no props and
 		// carries no declaration, so there is no schema to hold its options to.
 		if c.outputDepth == 0 || comp.AST != nil {
