@@ -1878,8 +1878,13 @@ func (c *checker) registerImport(imp *ast.Import) {
 		default:
 			c.visited[dirPath] = true
 			docs, err := c.cfg.Resolver.Resolve(c.cfg.FS, dirPath)
-			if err != nil {
+			switch {
+			case err != nil:
 				c.error(imp.Pos, "import %q: %v", imp.Path, err)
+			case len(docs) == 0:
+				// A directory holding no SNGL is no package: left unreported,
+				// every member read through it went unchecked.
+				c.error(imp.Pos, "import %q: the directory holds no .sngl files", imp.Path)
 			}
 			defer delete(c.visited, dirPath)
 			key := c.entryKey("dir", dirPath)
