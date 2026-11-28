@@ -1,0 +1,15 @@
+A Go `cgo` option naming none of the three ways Go calls C. The option is a
+string the check does not hold to them, so the Go target declines the program.
+
+-- app.sngl --
+import ui "sngl:ui"
+
+output {
+    go(cgo="|irect") {
+        fyne
+    }
+}
+
+ui.window(title="t") {
+    ui.text(value="t")
+}

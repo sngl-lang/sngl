@@ -1,8 +1,6 @@
 package build
 
 import (
-	"fmt"
-
 	"duckfam.us/sngl/codegen"
 	"duckfam.us/sngl/ir"
 )
@@ -41,5 +39,7 @@ func ApplyCgo(pkg *ir.Package, target Target) error {
 		pkg.CCalls = ir.CCallsPurego
 		return nil
 	}
-	return fmt.Errorf("cgo=%q: Go calls C %q, %q or %q", mode, CgoWrapper, CgoDirect, CgoPurego)
+	// The option is a string the check does not hold to the three, so a
+	// value naming none of them is the Go target declining the program.
+	return ir.Decline("go", "cgo=%q: Go calls C %q, %q or %q", mode, CgoWrapper, CgoDirect, CgoPurego)
 }
