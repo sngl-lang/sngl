@@ -1176,6 +1176,18 @@ func (c *checker) inferTernary(x *ast.TernaryExpr) ir.Expr {
 	// expecting the float `g = n != 0 ? 1.0 : 0.0` assigns, its 0 was a float
 	// beside the int n.
 	condExpr := c.checkExprExpecting(x.Cond, ir.TypBool)
+	// A function taking nothing and returning a bool is called, as an if's
+	// condition is.
+	if t := exprType(condExpr); t != nil {
+		if call, _ := c.implicitCall(x.Cond, t, TypBool); call != nil {
+			condExpr = c.checkExprExpecting(call, ir.TypBool)
+		}
+	}
+	// Expecting a bool says what an untyped condition is; it does not refuse
+	// another type, which reached Go as `if n {`.
+	if t := exprType(condExpr); t != nil && t.Kind != ir.TypeInvalid && t.Kind != ir.TypeBool {
+		c.error(x.Pos, "ternary condition must be bool, got %s", t)
+	}
 	// The arms of a ternary are the two branches of an if, so a null test in
 	// the condition narrows them the same way.
 	restorePrelude := c.noPrelude()

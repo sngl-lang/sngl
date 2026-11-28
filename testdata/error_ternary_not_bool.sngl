@@ -1,0 +1,13 @@
+import ui "sngl:ui"
+
+// A ternary's condition is a bool, as an if's is. Checking it expecting one
+// said what an untyped condition was, and refused nothing else: an int
+// reached Go as `if n {`.
+var n = 1
+
+var label = n ? "some" : "none" // ERROR(check) "ternary condition must be bool, got int"
+
+ui.window {
+    ui.text(value=label)
+    ui.text(value="x", style={textAlign=n ? center : right}) // ERROR(check) "ternary condition must be bool, got int"
+}
