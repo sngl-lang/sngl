@@ -1,7 +1,6 @@
 package lower
 
 import (
-	"errors"
 	"fmt"
 	"slices"
 	"strconv"
@@ -46,7 +45,7 @@ func DataFamilies(pkg *ir.Package, reach *ir.Reached, analyze func(owner *ir.Com
 	// the program only later, so every package the import closure reaches is
 	// read here. A package read before is left as it was: the population has
 	// been consumed and the prop written.
-	d := &dataFamilies{analyze: analyze, platform: reach.Platform()}
+	d := &dataFamilies{analyze: analyze}
 	seen := map[*ir.Package]bool{}
 	var visit func(p *ir.Package)
 	visit = func(p *ir.Package) {
@@ -73,10 +72,9 @@ func DataFamilies(pkg *ir.Package, reach *ir.Reached, analyze func(owner *ir.Com
 }
 
 type dataFamilies struct {
-	owner    *ir.Component
-	analyze  func(owner *ir.Component, fn *ir.Func)
-	err      error
-	platform string
+	owner   *ir.Component
+	analyze func(owner *ir.Component, fn *ir.Func)
+	err     error
 	// nextID numbers the records written with content, and contents is,
 	// per family, what each record of the node being read was written with.
 	nextID   int
@@ -297,13 +295,13 @@ func (d *dataFamilies) loop(fam *ir.Component, fs *ir.For, depth int) ir.Expr {
 	list := ir.ListOf(d.recordType(fam))
 	if fs.Iter == nil || fs.Iter.ExprType() == nil || fs.Iter.ExprType().Kind != ir.TypeList ||
 		fs.Value != "" || len(fs.Else) > 0 {
-		d.decline(fs, "a `for` among the records of %s walks a list with one variable and no else", fam.Name)
+		d.fail(fs, "a `for` among the records of %s walks a list with one variable and no else", fam.Name)
 		return nil
 	}
 	d.loops = append(d.loops, fs)
 	body := d.elems(fam, fs.Body, depth)
 	d.loops = d.loops[:len(d.loops)-1]
-	if d.err != nil || len(body) == 0 {
+	if d.err != nil {
 		return nil
 	}
 	var cond ir.Expr
@@ -318,12 +316,17 @@ func (d *dataFamilies) loop(fam *ir.Component, fs *ir.For, depth int) ir.Expr {
 			}
 		}
 	}
+	// A body rendering no member contributes no records, whatever the list
+	// holds.
+	if len(body) == 0 {
+		return nil
+	}
 	if len(body) != 1 {
-		d.decline(fs, "a `for` among the records of %s renders one member each time round", fam.Name)
+		d.fail(fs, "a `for` among the records of %s renders one member each time round", fam.Name)
 		return nil
 	}
 	if _, spread := body[0].(*ir.Spread); spread {
-		d.decline(fs, "a `for` among the records of %s renders one member each time round", fam.Name)
+		d.fail(fs, "a `for` among the records of %s renders one member each time round", fam.Name)
 		return nil
 	}
 	iter := fs.Iter
@@ -473,32 +476,29 @@ func (d *dataFamilies) recordType(fam *ir.Component) *ir.Type {
 	return &ir.Type{Kind: ir.TypeStruct, Decl: fam.Record}
 }
 
+// fail records the first population of a data family the lowering cannot
+// turn into records, at the position it was written. Each is a program that
+// checked clean and a shape this lowering has no records for, so it is an
+// ir.Declined, not a fault.
 func (d *dataFamilies) fail(at any, format string, args ...any) {
-	if d.err == nil {
-		d.err = errors.New(positioned(at, fmt.Sprintf(format, args...)))
+	if d.err != nil {
+		return
 	}
-}
-
-// decline is fail for a population no target lowers yet, which a program
-// that checked clean may still write.
-func (d *dataFamilies) decline(at any, format string, args ...any) {
-	if d.err == nil {
-		d.err = ir.Decline(d.platform, "%s", positioned(at, fmt.Sprintf(format, args...)))
-	}
-}
-
-func positioned(at any, msg string) string {
+	msg := fmt.Sprintf(format, args...)
 	switch n := at.(type) {
 	case *ir.NodeInst:
-		return fmt.Sprintf("%s: %s", ir.NodePos(n), msg)
+		d.err = ir.Decline("", "%s: %s", ir.NodePos(n), msg)
+		return
 	case *ir.For:
 		if n.AST != nil {
-			return fmt.Sprintf("%s: %s", n.AST.Pos, msg)
+			d.err = ir.Decline("", "%s: %s", n.AST.Pos, msg)
+			return
 		}
 	case *ir.SlotInst:
 		if n.AST != nil {
-			return fmt.Sprintf("%s: %s", n.AST.Pos, msg)
+			d.err = ir.Decline("", "%s: %s", n.AST.Pos, msg)
+			return
 		}
 	}
-	return msg
+	d.err = ir.Decline("", "%s", msg)
 }

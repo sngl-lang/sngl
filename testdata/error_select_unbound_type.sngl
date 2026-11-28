@@ -1,6 +1,0 @@
-import ui "sngl:ui"
-
-ui.window {
-    ui.select { // ERROR(check) "cannot infer T for ui.select: nothing here binds it"
-    }
-}

@@ -1,0 +1,16 @@
+// A generic component whose rest slot's members name a type parameter needs
+// something to bind it: a prop, a child, or the argument written. `ui.select {}`
+// bound nothing, and its records reached bubbletea as a struct naming T, which
+// no Go declares.
+import ui "sngl:ui"
+
+var n = 0
+
+ui.window {
+    ui.select {} // ERROR(check) "cannot infer T of select: nothing here binds it"
+    ui.select(:value=n) {}
+    ui.select[int] {}
+    ui.select {
+        ui.choice("a", value=1)
+    }
+}

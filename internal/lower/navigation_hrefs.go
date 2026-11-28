@@ -3,6 +3,7 @@ package lower
 import (
 	"fmt"
 	"slices"
+	"strings"
 
 	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/ir"
@@ -111,6 +112,11 @@ func (h *navHrefs) checkPage(pg *navPage) error {
 		return ir.Decline("", "%s: page %q's href is not a constant, and a page is served at its href", ir.NodePos(pg.node), name)
 	}
 	href := lit.Value
+	// A page is served at its href, which is a path: `0!` is neither a
+	// document's name nor a route a server can take.
+	if !strings.HasPrefix(href, "/") {
+		return ir.Decline("", "%s: page %q's href %q is not a path; a page is served at its href, which starts with /", ir.NodePos(pg.node), name, href)
+	}
 	h.hrefs[pg] = href
 	holes := ir.HrefPlaceholders(href)
 	sd, _ := pageParamsType(pg.node).Decl.(*ir.StructDef)

@@ -63,14 +63,6 @@ func ReachedFrom(pkg *Package, platform, language string) *Reached {
 	return r
 }
 
-// Platform is the platform r was walked for, "" for a nil r.
-func (r *Reached) Platform() string {
-	if r == nil {
-		return ""
-	}
-	return r.t.platform
-}
-
 // Has reports whether decl is reached.
 func (r *Reached) Has(decl Symbol) bool {
 	if r == nil {
