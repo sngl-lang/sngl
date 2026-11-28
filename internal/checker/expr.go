@@ -5164,6 +5164,13 @@ func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 			c.error(vn.Pos, "unknown component %q%s", name, c.stdlibHintFor(name, hintComponent))
 		}
 	}
+	// A target that is neither a name nor a name in a package -- `ui.ui.vbox`
+	// -- names no component. Unreported, it checked as a node of nothing,
+	// which the lowering met with no family to place it in.
+	if comp == nil && name == "" && vn.Target != nil {
+		c.error(vn.Pos, "%s names no component: a node is a component's name, or its name in a package", exprSpelling(vn.Target))
+		return nil
+	}
 
 	if comp != nil {
 		// Past the function-call fallthrough above, so the name is a

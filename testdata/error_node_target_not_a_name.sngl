@@ -1,0 +1,11 @@
+// A node is a component's name, or its name in a package. A target reaching
+// further, `ui.ui.vbox`, names no component; it checked as a node of nothing,
+// and the lowering panicked with no family to place it in.
+import ui "sngl:ui"
+
+ui.window {
+    ui.ui.vbox { // ERROR(check) "ui.ui.vbox names no component"
+        ui.text("x")
+    }
+    ui.nope.vbox {} // ERROR(check) "ui.nope.vbox names no component"
+}
