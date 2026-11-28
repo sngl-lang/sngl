@@ -4950,6 +4950,21 @@ func (c *checker) checkVisualNodeIR(vn *ast.VisualNode) ir.Stmt {
 	return st
 }
 
+// rejectValueAsNode reports a node written where name is a plain value,
+// `count { … }`, which no target renders.
+func (c *checker) rejectValueAsNode(pos ast.Pos, name string, sym ir.Symbol) bool {
+	t := c.symType(sym)
+	if t == nil {
+		return false
+	}
+	switch t.Kind {
+	case ir.TypeBool, ir.TypeInt, ir.TypeFloat, ir.TypeString, ir.TypeStruct, ir.TypeEnum, ir.TypeUnit, ir.TypeMap, ir.TypeList:
+		c.error(pos, "%s is a value of type %s, not a component", name, t)
+		return true
+	}
+	return false
+}
+
 func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 	name := visualNodeTarget(vn)
 	// Only a component takes type arguments; a slot, a provider or a
@@ -5106,9 +5121,8 @@ func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 		}
 	}
 
-	// Unknown component check — skip if name resolves to a variable
-	// (e.g. timer condition guard like `running { ... }`), or if a namespace
-	// can resolve it.
+	// A name in scope or reached through an import is not unknown, though a
+	// package or a plain value is still no component.
 	if comp == nil && name != "" {
 		if sym, inScope := c.scope.Lookup(name); inScope {
 			// `ui { … }`: the package, where one of its components was meant.
@@ -5116,10 +5130,15 @@ func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 				c.error(vn.Pos, "%s is a package, not a component", name)
 				return nil
 			}
-		} else {
-			if !c.resolveQualifiedIdent(name) {
-				c.error(vn.Pos, "unknown component %q%s", name, c.stdlibHintFor(name, hintComponent))
+			if c.rejectValueAsNode(vn.Pos, name, sym) {
+				return nil
 			}
+		} else if sym, ok := c.lookupQualified(name); ok {
+			if c.rejectValueAsNode(vn.Pos, name, sym) {
+				return nil
+			}
+		} else if !c.resolveQualifiedIdent(name) {
+			c.error(vn.Pos, "unknown component %q%s", name, c.stdlibHintFor(name, hintComponent))
 		}
 	}
 
