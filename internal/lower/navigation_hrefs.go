@@ -102,13 +102,13 @@ func (h *navHrefs) checkPage(pg *navPage) error {
 		// is, and the document or route written for it is where a pattern is
 		// refused. It takes no params (addPages), so it names no field.
 		if !constInLoop(pg.href(), pg.loops...) {
-			return fmt.Errorf("%s: page %q's href is not a constant, and a page is served at its href", ir.NodePos(pg.node), name)
+			return ir.Decline("", "%s: page %q's href is not a constant, and a page is served at its href", ir.NodePos(pg.node), name)
 		}
 		return nil
 	}
 	lit, ok := pg.href().(*ir.Literal)
 	if !ok {
-		return fmt.Errorf("%s: page %q's href is not a constant, and a page is served at its href", ir.NodePos(pg.node), name)
+		return ir.Decline("", "%s: page %q's href is not a constant, and a page is served at its href", ir.NodePos(pg.node), name)
 	}
 	href := lit.Value
 	h.hrefs[pg] = href
@@ -117,16 +117,16 @@ func (h *navHrefs) checkPage(pg *navPage) error {
 	for _, hole := range holes {
 		f := structField(sd, hole)
 		if f == nil {
-			return fmt.Errorf("%s: page %q's href %s names {%s}, but its params have no field %q", ir.NodePos(pg.node), name, href, hole, hole)
+			return ir.Decline("", "%s: page %q's href %s names {%s}, but its params have no field %q", ir.NodePos(pg.node), name, href, hole, hole)
 		}
 		if !pathParseable(f.Type) {
-			return fmt.Errorf("%s: page %q's href %s names {%s}, which arrives as text, and field %q is %s, which a path cannot carry", ir.NodePos(pg.node), name, href, hole, hole, f.Type)
+			return ir.Decline("", "%s: page %q's href %s names {%s}, which arrives as text, and field %q is %s, which a path cannot carry", ir.NodePos(pg.node), name, href, hole, hole, f.Type)
 		}
 	}
 	if sd != nil {
 		for _, f := range sd.Fields {
 			if !slices.Contains(holes, f.Name) {
-				return fmt.Errorf("%s: page %q's params have a field %q its href %s names no placeholder for; a page's params travel in its path", ir.NodePos(pg.node), name, f.Name, href)
+				return ir.Decline("", "%s: page %q's params have a field %q its href %s names no placeholder for; a page's params travel in its path", ir.NodePos(pg.node), name, f.Name, href)
 			}
 		}
 	}
@@ -158,7 +158,7 @@ func refuseStacksUnderReactiveIf(pkg *ir.Package, skip func(*ir.NodeInst) bool) 
 					continue
 				}
 				if isNavNode(n, ir.BuiltinNavStack) && reactive {
-					return fmt.Errorf("%s: a nav.stack under an `if` that reads state cannot be decided per document; write the `if` inside a page", ir.NodePos(n))
+					return ir.Decline("", "%s: a nav.stack under an `if` that reads state cannot be decided per document; write the `if` inside a page", ir.NodePos(n))
 				}
 			}
 			for _, b := range ir.ViewBlocks(s) {
@@ -278,7 +278,7 @@ func (h *navHrefs) calls(stmts []ir.Stmt) error {
 			}
 			pg, _ := h.nv.resolve(callArg(n.Call, "to", 1)).(*navPage)
 			if pg == nil {
-				return fmt.Errorf("%s: go names its page through a value; name the page's own #id", ir.StmtPos(n))
+				return ir.Decline("", "%s: go names its page through a value; name the page's own #id", ir.StmtPos(n))
 			}
 			params, err := handed(callArg(n.Call, ir.NavGoParamsArg, 2))
 			if err != nil {
@@ -332,7 +332,7 @@ func setCallArg(c *ir.Call, name string, pos int, v ir.Expr) {
 func (h *navHrefs) navLink(n *ir.NodeInst) error {
 	pg, _ := h.nv.resolve(n.Prop(ir.NavLinkTo)).(*navPage)
 	if pg == nil {
-		return fmt.Errorf("%s: a nav.link names its page through a value; name the page's own #id", ir.NodePos(n))
+		return ir.Decline("", "%s: a nav.link names its page through a value; name the page's own #id", ir.NodePos(n))
 	}
 	params, err := handed(n.Prop(ir.NavLinkParams))
 	if err != nil {
