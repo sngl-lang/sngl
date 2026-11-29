@@ -52,7 +52,7 @@ func testActionsPress(t test.Test, c app) {
     t.assert(c.shown.value == "idle")
 }
 -- testrun/android/kotlin/app.sngl/app/1 --
-sha256:16965345b6c0f2eb156d0ceba3c5aeb5
+sha256:46ccbe5ffae0524e01d58c4794952ba8
 {
   "results": [
     {
@@ -82,7 +82,7 @@ sha256:7cac3bcb922a010c9985f1a065860a26
   ]
 }
 -- testrun/gtk4/go/app.sngl/app/1 --
-sha256:125e7f4caa77063842e672a8775df0ce
+sha256:c2b6f25ebd2ffe2a9de5fd80b04903a6
 {
   "results": [
     {
@@ -102,7 +102,7 @@ sha256:09ae53e73769a027dd7cfffa14cc530b
   ]
 }
 -- testrun/win32/c/app.sngl/app/1 --
-sha256:a311d753170cc0da28c90566746d5ecb
+sha256:763d87b2adb5a9c6a58fc8f856bbcc19
 {
   "results": [
     {

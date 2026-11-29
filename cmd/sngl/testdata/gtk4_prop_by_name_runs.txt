@@ -1048,7 +1048,7 @@ const char *peek_prop(GtkWidget *w, const char *name) {
 </repository>
 
 -- testrun/gtk4/c/app.sngl/bars/1 --
-sha256:6483e182f3e5bc076dbb9d08536cd965
+sha256:2c3d13f6fe7a3c87a3a632fd23aeb253
 {
   "results": [
     {
@@ -1058,7 +1058,7 @@ sha256:6483e182f3e5bc076dbb9d08536cd965
   ]
 }
 -- testrun/gtk4/go/app.sngl/bars/1 --
-sha256:c68add24a9055fd5b5977e3b2a0a8664
+sha256:e1a5473d23904a96f128a335f38cef87
 {
   "results": [
     {

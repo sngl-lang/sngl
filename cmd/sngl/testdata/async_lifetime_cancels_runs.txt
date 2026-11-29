@@ -329,7 +329,7 @@ sha256:17e5b5f10c03769a03f182f7590a0618
   ]
 }
 -- testrun/gtk4/go/answered.sngl/ended/1 --
-sha256:367d3e168c37d53f6188b1fdb1ff123c
+sha256:f1d4ef279f0948c02e50d059e4d5ab38
 {
   "results": [
     {
@@ -339,7 +339,7 @@ sha256:367d3e168c37d53f6188b1fdb1ff123c
   ]
 }
 -- testrun/gtk4/go/ended.sngl/ended/1 --
-sha256:71833d3bef4e2f445c9a5ae52d07f8be
+sha256:0993a15a80e651cd807afa324965093f
 {
   "results": [
     {
@@ -349,7 +349,7 @@ sha256:71833d3bef4e2f445c9a5ae52d07f8be
   ]
 }
 -- testrun/gtk4/go/inflight.sngl/keyed/1 --
-sha256:2b5069e02230cefe34d9a7a19377f17c
+sha256:26979e2a4bd09e0faff526d1a6be656b
 {
   "results": [
     {
@@ -359,7 +359,7 @@ sha256:2b5069e02230cefe34d9a7a19377f17c
   ]
 }
 -- testrun/gtk4/go/inflight.sngl/manual/1 --
-sha256:afef8d5e0fbbb1c548a893980ffba365
+sha256:4d3f82698ddea5cee4e9246a32b9d124
 {
   "results": [
     {

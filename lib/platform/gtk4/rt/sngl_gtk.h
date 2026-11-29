@@ -121,4 +121,9 @@ void sngl_slider_commit(GtkWidget *w, double v);
  * gtk_calendar_select_day does, which GTK 4.20 deprecates. */
 void sngl_calendar_select_date(GtkWidget *w, GDateTime *day);
 
+/* sngl_menu_append_section appends section to m, headed by label where it is
+ * not empty: a program passing a string where g_menu_append_section takes
+ * one or NULL boxed it in every build. */
+void sngl_menu_append_section(GMenu *m, const char *label, GMenuModel *section);
+
 #endif

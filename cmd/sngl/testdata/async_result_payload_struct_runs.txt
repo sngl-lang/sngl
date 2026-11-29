@@ -228,7 +228,7 @@ sha256:cbc6af91613df930b68f09049474df53
   ]
 }
 -- testrun/gtk4/go/handed.sngl/page/1 --
-sha256:935afcd23e7db2aa313ff069ae4a32c4
+sha256:6d9ab700c6cb3fa28a0eb40cf97ade86
 {
   "results": [
     {
@@ -238,7 +238,7 @@ sha256:935afcd23e7db2aa313ff069ae4a32c4
   ]
 }
 -- testrun/gtk4/go/held.sngl/page/1 --
-sha256:d559565f40b59401fb3255147b7c8db7
+sha256:104676e5a9364aa2bb9b8d1778dd2927
 {
   "results": [
     {
@@ -248,7 +248,7 @@ sha256:d559565f40b59401fb3255147b7c8db7
   ]
 }
 -- testrun/gtk4/go/returned.sngl/page/1 --
-sha256:ce1da86fc9cda62eb21793bf1b6e943e
+sha256:b9229893cae60890f0236ad0958d3749
 {
   "results": [
     {

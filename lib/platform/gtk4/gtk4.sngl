@@ -3272,12 +3272,14 @@ func _on_Search_search(s Search, search func()) {
 // One entry of a window's menu, and its submenu's entries: a box the runtime
 // keeps hidden among the window's content, from which the window builds the
 // GMenu behind its header bar's menu button (see "A window's menu" below). Picking one is no
-// GTK signal on it but the action the runtime makes for it.
+// GTK signal on it but the action the runtime makes for it. A `group` is a
+// section of the menu it is in, holding the section's entries.
 #[marks.intrinsic("gtk4:MenuEntry")]
 component MenuEntry(
     label    string,
     disabled bool = false,
     checked  bool = false,
+    group    bool = false,
     @select(),
     entries  ...component ui.node,
 ) ui.node
@@ -3317,6 +3319,11 @@ func _set_MenuEntry_checked(e MenuEntry, checked bool) {
     _rtMenuEntrySetChecked(e, checked)
 }
 
+#[gen.protocol(set)]
+func _set_MenuEntry_group(e MenuEntry, group bool) {
+    _rtMenuEntrySetGroup(e, group)
+}
+
 #[gen.protocol(on)]
 func _on_MenuEntry(e MenuEntry, select func()) {
     _rtMenuEntryOnSelect(e, select)
@@ -3331,7 +3338,8 @@ func _on_MenuEntry(e MenuEntry, select func()) {
 // window does not hear it. Escape goes back while the window can, after
 // nothing took it: not the handler, not a focused widget.
 //
-// Its menu's entries are drawn two deep: a top-level entry and its submenu. A
+// Its menu's entries are drawn two deep: a top-level entry and its submenu,
+// and a group among either holds its section's entries a level below. A
 // window whose call site gives it no `canGoBack` writes no Back, the `if`
 // folding away, and nor does one with no menu write an entry, or one not
 // searchable a Search. A test's search is what the bar does: opened, given
@@ -3364,9 +3372,13 @@ const component ui.window[platform](title, visible, canGoBack, searchable, searc
             Back(@press { back() })
         }
         for var it = menu {
-            MenuEntry(label=it.label, disabled=it.disabled, checked=it.checked, @select { it.select() }) {
+            MenuEntry(label=it.label, disabled=it.disabled, checked=it.checked, group=it.group, @select { it.select() }) {
                 for var sub = it.children {
-                    MenuEntry(label=sub.label, disabled=sub.disabled, checked=sub.checked, @select { sub.select() })
+                    MenuEntry(label=sub.label, disabled=sub.disabled, checked=sub.checked, group=sub.group, @select { sub.select() }) {
+                        for var g = ui.menuEntries(sub.children) {
+                            MenuEntry(label=g.label, disabled=g.disabled, checked=g.checked, @select { g.select() })
+                        }
+                    }
                 }
             }
         }
@@ -3547,6 +3559,10 @@ func _menuAppend(m _Menu, label string, action string)
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GMenuAppendSubmenu")]
 func _menuAppendSubmenu(m _Menu, label string, sub _MenuModel)
 
+#[c.native("sngl_menu_append_section")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SnglMenuAppendSection")]
+func _menuAppendSection(m _Menu, label string, section _MenuModel)
+
 #[c.native("g_simple_action_group_new")]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GSimpleActionGroupNew")]
 func _actionGroupNew() _ActionGroup
@@ -3584,6 +3600,7 @@ struct _MenuEntryState {
     labeled  bool = false
     disabled bool = false
     checked  bool = false
+    group    bool = false
     select   func() = func() {}
 }
 
@@ -3677,7 +3694,7 @@ func _rtMenuEntrySetLabel(entry MenuEntry, label string) {
     var e = _menuEntryOf(w)
     if e != null {
         if !e.labeled || e.label != label {
-            _setMenuEntry(w, _MenuEntryState{label=label, labeled=true, disabled=e.disabled, checked=e.checked, select=e.select})
+            _setMenuEntry(w, _MenuEntryState{label=label, labeled=true, disabled=e.disabled, checked=e.checked, group=e.group, select=e.select})
             _entryChanged(w)
         }
     }
@@ -3688,7 +3705,7 @@ func _rtMenuEntrySetDisabled(entry MenuEntry, disabled bool) {
     var e = _menuEntryOf(w)
     if e != null {
         if e.disabled != disabled {
-            _setMenuEntry(w, _MenuEntryState{label=e.label, labeled=e.labeled, disabled=disabled, checked=e.checked, select=e.select})
+            _setMenuEntry(w, _MenuEntryState{label=e.label, labeled=e.labeled, disabled=disabled, checked=e.checked, group=e.group, select=e.select})
             _entryChanged(w)
         }
     }
@@ -3699,7 +3716,7 @@ func _rtMenuEntrySetChecked(entry MenuEntry, checked bool) {
     var e = _menuEntryOf(w)
     if e != null {
         if e.checked != checked {
-            _setMenuEntry(w, _MenuEntryState{label=e.label, labeled=e.labeled, disabled=e.disabled, checked=checked, select=e.select})
+            _setMenuEntry(w, _MenuEntryState{label=e.label, labeled=e.labeled, disabled=e.disabled, checked=checked, group=e.group, select=e.select})
             _entryChanged(w)
         }
     }
@@ -3709,7 +3726,18 @@ func _rtMenuEntryOnSelect(entry MenuEntry, select func()) {
     var w = _handle(entry)
     var e = _menuEntryOf(w)
     if e != null {
-        _setMenuEntry(w, _MenuEntryState{label=e.label, labeled=e.labeled, disabled=e.disabled, checked=e.checked, select=select})
+        _setMenuEntry(w, _MenuEntryState{label=e.label, labeled=e.labeled, disabled=e.disabled, checked=e.checked, group=e.group, select=select})
+    }
+}
+
+func _rtMenuEntrySetGroup(entry MenuEntry, group bool) {
+    var w = _handle(entry)
+    var e = _menuEntryOf(w)
+    if e != null {
+        if e.group != group {
+            _setMenuEntry(w, _MenuEntryState{label=e.label, labeled=e.labeled, disabled=e.disabled, checked=e.checked, group=group, select=e.select})
+            _entryChanged(w)
+        }
     }
 }
 
@@ -3864,11 +3892,12 @@ func _menuAdd(menu _Menu, group _ActionGroup, n int, w Widget, checkable bool) i
     return n + 1
 }
 
-// Whether an entry from c on among its siblings is checked.
+// Whether an entry from c on among its siblings, or in a group among them,
+// is checked.
 func _checkedFrom(c option[Widget]) bool {
     if c != null {
         var e = _menuEntryOf(c)
-        if e != null && e.checked {
+        if e != null && (e.checked || e.group && _checkedFrom(_firstChild(c))) {
             return true
         }
         return _checkedFrom(_nextSibling(c))
@@ -3876,31 +3905,109 @@ func _checkedFrom(c option[Widget]) bool {
     return false
 }
 
-// Adds each entry from c on among its siblings to sub, from n on.
+// Adds a section to menu, built by fill, and answers the next n fill does.
+func _menuSection(menu _Menu, label string, fill func(sec _Menu) int) int {
+    var sec = _menuNew()
+    var next = fill(sec)
+    _menuAppendSection(menu, label, _menuModel(sec))
+    _unref(_menuPointer(sec))
+    return next
+}
+
+// Adds each entry from c on among its siblings to sub, a group as a section,
+// from n on.
 func _menuLeavesFrom(c option[Widget], sub _Menu, group _ActionGroup, n int, checkable bool) int {
     if c != null {
         var next = n
-        if _menuEntryOf(c) != null {
-            next = _menuAdd(sub, group, n, c, checkable)
+        var e = _menuEntryOf(c)
+        if e != null {
+            if !e.group {
+                next = _menuAdd(sub, group, n, c, checkable)
+            } else if _leavesFrom(_firstChild(c)) > 0 {
+                var inner = _firstChild(c)
+                next = _menuSection(sub, e.label, func(sec _Menu) => _menuLeavesFrom(inner, sec, group, n, checkable))
+            }
         }
         return _menuLeavesFrom(_nextSibling(c), sub, group, next, checkable)
     }
     return n
 }
 
+// The first entry from c on among its siblings.
+func _firstEntryFrom(c option[Widget]) option[Widget] {
+    if c != null {
+        if _menuEntryOf(c) != null {
+            return c
+        }
+        return _firstEntryFrom(_nextSibling(c))
+    }
+    return null
+}
+
+// c, or where the entries from c on are one group with no label, the
+// group's own: a menu of one section is the menu, as one with no groups is.
+func _sectionless(c option[Widget]) option[Widget] {
+    var first = _firstEntryFrom(c)
+    if first != null && _entriesFrom(c) == 1 {
+        var e = _menuEntryOf(first)
+        if e != null && e.group && e.label == "" {
+            return _sectionless(_firstChild(first))
+        }
+    }
+    return c
+}
+
+// The entries from c on among its siblings that are no group, a group's
+// counted in its place.
+func _leavesFrom(c option[Widget]) int {
+    if c != null {
+        var rest = _leavesFrom(_nextSibling(c))
+        var e = _menuEntryOf(c)
+        if e != null {
+            return rest + (e.group ? _leavesFrom(_firstChild(c)) : 1)
+        }
+        return rest
+    }
+    return 0
+}
+
+// The first entry from c on among its siblings that is no group, looking
+// into each group in its place.
+func _firstLeafFrom(c option[Widget]) option[Widget] {
+    if c != null {
+        var e = _menuEntryOf(c)
+        if e != null {
+            if !e.group {
+                return c
+            }
+            var inner = _firstLeafFrom(_firstChild(c))
+            if inner != null {
+                return inner
+            }
+        }
+        return _firstLeafFrom(_nextSibling(c))
+    }
+    return null
+}
+
 // A submenu per top-level entry holding entries, or the entry itself where
-// it holds none, from c on among its siblings. A submenu where one entry is
-// checked draws them all as checks.
+// it holds none, from c on among its siblings, and a group a section of
+// them. A submenu where one entry is checked draws them all as checks.
 func _menuItemsFrom(c option[Widget], menu _Menu, group _ActionGroup, n int) int {
     if c != null {
         var next = n
         var e = _menuEntryOf(c)
-        if e != null {
-            if _entriesFrom(_firstChild(c)) == 0 {
+        if e != null && e.group {
+            if _leavesFrom(_firstChild(c)) > 0 {
+                var inner = _firstChild(c)
+                next = _menuSection(menu, e.label, func(sec _Menu) => _menuItemsFrom(inner, sec, group, n))
+            }
+        } else if e != null {
+            if _leavesFrom(_firstChild(c)) == 0 {
                 next = _menuAdd(menu, group, n, c, e.checked)
             } else {
                 var sub = _menuNew()
-                next = _menuLeavesFrom(_firstChild(c), sub, group, n, _checkedFrom(_firstChild(c)))
+                next = _menuLeavesFrom(_sectionless(_firstChild(c)), sub, group, n, _checkedFrom(_firstChild(c)))
                 _menuAppendSubmenu(menu, e.label, _menuModel(sub))
                 _unref(_menuPointer(sub))
             }
@@ -3921,7 +4028,14 @@ func _menuApply(box Widget) {
         if button != null {
             var menu = _menuNew()
             var group = _actionGroupNew()
-            _menuItemsFrom(_firstChild(box), menu, group, 0)
+            // A menu of one entry holding entries is that entry, as android
+            // draws it: the button opens its entries, not a submenu of them.
+            var only = _leavesFrom(_firstChild(box)) == 1 ? _firstLeafFrom(_firstChild(box)) : null
+            if only != null && _entriesFrom(_firstChild(only)) > 0 {
+                _menuLeavesFrom(_sectionless(_firstChild(only)), menu, group, 0, _checkedFrom(_firstChild(only)))
+            } else {
+                _menuItemsFrom(_sectionless(_firstChild(box)), menu, group, 0)
+            }
             _insertActions(_windowWidget(win), "sngl", _actionGroup(group))
             _menuButtonSetPopover(_menuButtonOf(button), _popoverMenuNew(_menuModel(menu)))
             _unref(_groupPointer(group))
@@ -6455,8 +6569,13 @@ func ui.select[T].change[platform](value) {
 // open without a var.
 const component ui.menubar[platform](style, items) {
     GtkBox(orientation="horizontal", look=boxLookOf(style, 4)) {
-        for var it = items {
-            GtkButton(label=it.label, sensitive=(it.disabled == false), @clicked { it.select() }) {}
+        for var k, s = ui.menuSections(items) {
+            if k > 0 {
+                ui.divider(direction="vertical")
+            }
+            for var it = s.entries {
+                GtkButton(label=it.label, sensitive=(it.disabled == false), @clicked { it.select() }) {}
+            }
         }
     }
 }
@@ -6464,8 +6583,13 @@ const component ui.menubar[platform](style, items) {
 const component ui.menu[platform](style, open, items) {
     if open {
         GtkBox(orientation="vertical", look=boxLookOf(style, 0)) {
-            for var it = items {
-                GtkButton(label=it.label, sensitive=(it.disabled == false), @clicked { it.select() }) {}
+            for var k, s = ui.menuSections(items) {
+                if k > 0 || s.label != "" {
+                    ui.divider(label=s.label)
+                }
+                for var it = s.entries {
+                    GtkButton(label=it.label, sensitive=(it.disabled == false), @clicked { it.select() }) {}
+                }
             }
         }
     }

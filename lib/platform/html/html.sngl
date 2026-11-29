@@ -1091,12 +1091,26 @@ const component ui.tree[platform](style, items) {
 const component ui.menu[platform](style, open, items) {
     if open {
         html.div(role="menu", style=css({...style, position=absolute, display=flex, flexDirection=ui.FlexDirection.column, background=#fff, border="1px solid #ddd", borderRadius=4px, padding=4px, zIndex=100})) {
-            for var it = items {
-                html.button(role="menuitem", disabled=it.disabled, textContent=it.label, @click {
-                    it.select()
-                })
+            for var k, s = ui.menuSections(items) {
+                _menuSectionHead(rule=k > 0, label=s.label)
+                for var it = s.entries {
+                    html.button(role="menuitem", disabled=it.disabled, textContent=it.label, @click {
+                        it.select()
+                    })
+                }
             }
         }
+    }
+}
+
+// What opens a section of a menu: a rule after the section before it, and
+// the section's label, where it has one.
+const component _menuSectionHead(rule bool, label string) ui.node {
+    if rule {
+        html.hr(attrs={"role"="separator"}, style=css({marginTop=4px, marginBottom=4px, border="none", height=1px, background=#ddd})) {}
+    }
+    if label != "" {
+        html.div(attrs={"role"="presentation"}, textContent=label, style=css({fontSize=12px, opacity=0.6, paddingY=4px, paddingX=8px})) {}
     }
 }
 
@@ -1106,28 +1120,96 @@ const component ui.menu[platform](style, open, items) {
 const component ui.menubar[platform](style, items) {
     html.nav(role="menubar", style=css({...style, display=flex, gap=4px})) {
         for var i, it = items {
-            html.details(style=css({position=relative})) {
-                html.summary(
-                    role = "menuitem",
-                    textContent = it.label,
-                    style = css({cursor="pointer", listStyleType=none, paddingY=4px, paddingX=8px}),
-                    @click {
-                        it.select()
-                    },
-                )
-                if it.children.length() > 0 {
-                    html.div(role="menu", style=css({position=absolute, right=0, display=flex, flexDirection=ui.FlexDirection.column, background=#fff, border="1px solid #ddd", borderRadius=4px, padding=4px, zIndex=100})) {
-                        for var j, sub = it.children {
-                            html.button(
-                                attrs = {"role"="menuitemcheckbox", "aria-checked"=sub.checked ? "true" : "false"},
-                                disabled = sub.disabled,
-                                textContent = sub.checked ? "✓ {sub.label}" : sub.label,
-                                style = css({textAlign=left, whiteSpace=nowrap, border="none", background=#00000000, paddingY=4px, paddingX=8px, cursor="pointer"}),
-                                @click {
-                                    sub.select()
-                                },
-                            )
+            if it.group {
+                for var top = ui.menuEntries(it.children) {
+                    _menubarEntry(entry=top)
+                }
+            } else {
+                html.details(style=css({position=relative})) {
+                    html.summary(
+                        role = "menuitem",
+                        textContent = it.label,
+                        style = css({cursor="pointer", listStyleType=none, paddingY=4px, paddingX=8px}),
+                        @click {
+                            it.select()
+                        },
+                    )
+                    if ui.menuEntries(it.children).length() > 0 {
+                        html.div(role="menu", style=css({position=absolute, right=0, display=flex, flexDirection=ui.FlexDirection.column, background=#fff, border="1px solid #ddd", borderRadius=4px, padding=4px, zIndex=100})) {
+                            for var j, sub = it.children {
+                                _menuSectionHead(rule=ui.menuDividerBefore(it.children, j), label=sub.group && ui.menuEntries(sub.children).length() > 0 ? sub.label : "")
+                                if sub.group {
+                                    for var m, g = sub.children {
+                                        if g.group {
+                                            for var h = ui.menuEntries(g.children) {
+                                                html.button(
+                                                    attrs = {"role"="menuitemcheckbox", "aria-checked"=h.checked ? "true" : "false"},
+                                                    disabled = h.disabled,
+                                                    textContent = h.checked ? "✓ {h.label}" : h.label,
+                                                    style = css({textAlign=left, whiteSpace=nowrap, border="none", background=#00000000, paddingY=4px, paddingX=8px, cursor="pointer"}),
+                                                    @click {
+                                                        h.select()
+                                                    },
+                                                )
+                                            }
+                                        } else {
+                                            html.button(
+                                                attrs = {"role"="menuitemcheckbox", "aria-checked"=g.checked ? "true" : "false"},
+                                                disabled = g.disabled,
+                                                textContent = g.checked ? "✓ {g.label}" : g.label,
+                                                style = css({textAlign=left, whiteSpace=nowrap, border="none", background=#00000000, paddingY=4px, paddingX=8px, cursor="pointer"}),
+                                                @click {
+                                                    g.select()
+                                                },
+                                            )
+                                        }
+                                    }
+                                } else {
+                                    html.button(
+                                        attrs = {"role"="menuitemcheckbox", "aria-checked"=sub.checked ? "true" : "false"},
+                                        disabled = sub.disabled,
+                                        textContent = sub.checked ? "✓ {sub.label}" : sub.label,
+                                        style = css({textAlign=left, whiteSpace=nowrap, border="none", background=#00000000, paddingY=4px, paddingX=8px, cursor="pointer"}),
+                                        @click {
+                                            sub.select()
+                                        },
+                                    )
+                                }
+                            }
                         }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// A top-level entry of a group among a menu bar's: drawn as any top-level
+// entry is, a bar drawing no sections of its own.
+const component _menubarEntry(entry ui.menuItem) ui.node {
+    html.details(style=css({position=relative})) {
+        html.summary(
+            role = "menuitem",
+            textContent = entry.label,
+            style = css({cursor="pointer", listStyleType=none, paddingY=4px, paddingX=8px}),
+            @click {
+                entry.select()
+            },
+        )
+        if ui.menuEntries(entry.children).length() > 0 {
+            html.div(role="menu", style=css({position=absolute, right=0, display=flex, flexDirection=ui.FlexDirection.column, background=#fff, border="1px solid #ddd", borderRadius=4px, padding=4px, zIndex=100})) {
+                for var k, t = ui.menuSections(entry.children) {
+                    _menuSectionHead(rule=k > 0, label=t.label)
+                    for var sub = t.entries {
+                        html.button(
+                            attrs = {"role"="menuitemcheckbox", "aria-checked"=sub.checked ? "true" : "false"},
+                            disabled = sub.disabled,
+                            textContent = sub.checked ? "✓ {sub.label}" : sub.label,
+                            style = css({textAlign=left, whiteSpace=nowrap, border="none", background=#00000000, paddingY=4px, paddingX=8px, cursor="pointer"}),
+                            @click {
+                                sub.select()
+                            },
+                        )
                     }
                 }
             }

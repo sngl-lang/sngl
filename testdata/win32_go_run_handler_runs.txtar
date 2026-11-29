@@ -204,6 +204,7 @@ type _Ctl struct {
 	Id         int
 	Disabled   bool
 	Checked    bool
+	Group      bool
 	Menu       *cgo.Menu
 	Color      int
 	Background int
@@ -1285,13 +1286,32 @@ func _fillMenu(m__r2 cgo.Menu, w cgo.HWND, top bool) {
 	if !func() bool { _, __ok := m._ctls[w]; return __ok }() {
 		return
 	}
+	afterGroup := false
 	for _, child := range m._ctls[w].Kids {
 		if func() bool { _, __ok := m._ctls[child]; return __ok }() {
-			if m._ctls[child].Kind == 16 {
-				_addEntry(m__r2, child)
-			} else {
+			if (m._ctls[child].Kind == 16) && m._ctls[child].Group {
 				if top {
 					_fillMenu(m__r2, child, true)
+				} else {
+					if _groupEntries(child) > 0 {
+						if cgo.GetMenuItemCount(m__r2) > 0 {
+							cgo.AppendMenuW(m__r2, 2048, 0, "")
+						}
+						_fillGroup(m__r2, child)
+						afterGroup = true
+					}
+				}
+			} else {
+				if m._ctls[child].Kind == 16 {
+					if afterGroup {
+						cgo.AppendMenuW(m__r2, 2048, 0, "")
+						afterGroup = false
+					}
+					_addEntry(m__r2, child)
+				} else {
+					if top {
+						_fillMenu(m__r2, child, true)
+					}
 				}
 			}
 		}
@@ -1601,22 +1621,44 @@ func _place(w cgo.HWND, cw int, ch int) {
 	}
 }
 
-func _addEntry(m__r3 cgo.Menu, e cgo.HWND) {
-	k := m._ctls[e]
-	var subs int = 0
-	for _, child := range k.Kids {
+func _groupEntries(g cgo.HWND) int {
+	var n__r10 int = 0
+	for _, child := range m._ctls[g].Kids {
 		if func() bool { _, __ok := m._ctls[child]; return __ok }() && (m._ctls[child].Kind == 16) {
-			subs += 1
+			var __lt73 int
+			if m._ctls[child].Group {
+				__lt73 = _groupEntries(child)
+			} else {
+				__lt73 = 1
+			}
+			n__r10 += __lt73
 		}
 	}
-	if subs > 0 {
+	return n__r10
+}
+
+func _fillGroup(m__r3 cgo.Menu, g cgo.HWND) {
+	for _, child := range m._ctls[g].Kids {
+		if func() bool { _, __ok := m._ctls[child]; return __ok }() && (m._ctls[child].Kind == 16) {
+			if m._ctls[child].Group {
+				_fillGroup(m__r3, child)
+			} else {
+				_addEntry(m__r3, child)
+			}
+		}
+	}
+}
+
+func _addEntry(m__r4 cgo.Menu, e cgo.HWND) {
+	k := m._ctls[e]
+	if _groupEntries(e) > 0 {
 		sub := cgo.CreatePopupMenu()
 		if sub != nil {
 			_fillMenu((*(sub)), e, false)
-			cgo.SnglWin32AppendPopup(m__r3, (16 + _entryFlags(k)), (*(sub)), k.Text)
+			cgo.SnglWin32AppendPopup(m__r4, (16 + _entryFlags(k)), (*(sub)), k.Text)
 		}
 	} else {
-		cgo.AppendMenuW(m__r3, _entryFlags(k), k.Id, k.Text)
+		cgo.AppendMenuW(m__r4, _entryFlags(k), k.Id, k.Text)
 	}
 }
 
@@ -1629,13 +1671,13 @@ func _flexOf(w cgo.HWND) float64 {
 	for _, child := range k.Kids {
 		if (func() bool { _, __ok := m._ctls[child]; return __ok }() && !m._ctls[child].OffProp) && !m._ctls[child].OffLook {
 			var f float64 = _flexOf(child)
-			var __lt73 float64
+			var __lt74 float64
 			if f > most {
-				__lt73 = f
+				__lt74 = f
 			} else {
-				__lt73 = most
+				__lt74 = most
 			}
-			most = __lt73
+			most = __lt74
 		}
 	}
 	return most
@@ -1658,19 +1700,19 @@ func _layOutTabs(tabs cgo.HWND, w int, h int) {
 }
 
 func _entryFlags(k _Ctl) int {
-	var __lt74 int
-	if k.Disabled {
-		__lt74 = 1
-	} else {
-		__lt74 = 0
-	}
 	var __lt75 int
-	if k.Checked {
-		__lt75 = 8
+	if k.Disabled {
+		__lt75 = 1
 	} else {
 		__lt75 = 0
 	}
-	return (__lt74 + __lt75)
+	var __lt76 int
+	if k.Checked {
+		__lt76 = 8
+	} else {
+		__lt76 = 0
+	}
+	return (__lt75 + __lt76)
 }
 
 func _hooked() map[cgo.HWND]_Ctl {
@@ -1680,13 +1722,13 @@ func _hooked() map[cgo.HWND]_Ctl {
 
 func _boxProc(w cgo.HWND, msg int, wp int, lp int) int {
 	has := func() bool { _, __ok := m._ctls[w]; return __ok }()
-	var __lt76 int
+	var __lt77 int
 	if has {
-		__lt76 = m._ctls[w].Kind
+		__lt77 = m._ctls[w].Kind
 	} else {
-		__lt76 = -1
+		__lt77 = -1
 	}
-	var kind int = __lt76
+	var kind int = __lt77
 	if msg == 273 {
 		return _command(w, msg, wp, lp, kind)
 	}
@@ -1735,13 +1777,13 @@ func _boxProc(w cgo.HWND, msg int, wp int, lp int) int {
 			if (up != nil) && func() bool { _, __ok := m._ctls[cgo.HWND((*(up)))]; return __ok }() {
 				fit = m._ctls[cgo.HWND((*(up)))].Fit
 			}
-			var __lt77 *cgo.Brush
+			var __lt78 *cgo.Brush
 			if k.Kind == 21 {
-				__lt77 = _inherited(w)
+				__lt78 = _inherited(w)
 			} else {
-				__lt77 = nil
+				__lt78 = nil
 			}
-			backdrop := __lt77
+			backdrop := __lt78
 			return cgo.SnglWin32Paint(w, msg, wp, k.Brush, backdrop, fit, k.PadTop, k.PadRight, k.PadLeft)
 		}
 	}
@@ -1778,13 +1820,13 @@ func _boxProc(w cgo.HWND, msg int, wp int, lp int) int {
 		return 0
 	}
 	if ((msg == 277) || (msg == 276)) && (kind == 14) {
-		var __lt78 int
+		var __lt79 int
 		if msg == 277 {
-			__lt78 = 1
+			__lt79 = 1
 		} else {
-			__lt78 = 0
+			__lt79 = 0
 		}
-		_scrolled(w, __lt78, _loword(wp))
+		_scrolled(w, __lt79, _loword(wp))
 		return 0
 	}
 	if (msg == 522) && (kind == 14) {
@@ -1838,26 +1880,26 @@ func _boxProc(w cgo.HWND, msg int, wp int, lp int) int {
 }
 
 func _controlProc(w cgo.HWND, msg int, wp int, lp int, id int, data int) int {
-	var __lt79 int
+	var __lt80 int
 	if func() bool { _, __ok := m._ctls[w]; return __ok }() {
-		__lt79 = m._ctls[w].Kind
+		__lt80 = m._ctls[w].Kind
 	} else {
-		__lt79 = -1
+		__lt80 = -1
 	}
-	var kind int = __lt79
+	var kind int = __lt80
 	activates := (((kind == 4) && func() bool { _, __ok := m._on[w]; return __ok }()) && m._on[w].Activates)
 	if ((msg == 135) && activates) && (lp != 0) {
-		m__r5 := cgo.MsgOf(lp)
-		var what int = int(cgo.MSGMessage(m__r5))
-		if ((what == 256) || (what == 258)) && (int(cgo.MSGWParam(m__r5)) == 13) {
+		m__r6 := cgo.MsgOf(lp)
+		var what int = int(cgo.MSGMessage(m__r6))
+		if ((what == 256) || (what == 258)) && (int(cgo.MSGWParam(m__r6)) == 13) {
 			var r int = cgo.DefSubclassProc(w, msg, wp, lp)
-			var __lt80 int
+			var __lt81 int
 			if ((r / 4) % 2) == 1 {
-				__lt80 = r
+				__lt81 = r
 			} else {
-				__lt80 = (r + 4)
+				__lt81 = (r + 4)
 			}
-			return __lt80
+			return __lt81
 		}
 	}
 	if ((msg == 256) && (wp == 13)) && activates {
@@ -1884,13 +1926,13 @@ func _controlProc(w cgo.HWND, msg int, wp int, lp int, id int, data int) int {
 }
 
 func _kidCount(w cgo.HWND) int {
-	var __lt81 int
+	var __lt82 int
 	if func() bool { _, __ok := m._ctls[w]; return __ok }() {
-		__lt81 = len(m._ctls[w].Kids)
+		__lt82 = len(m._ctls[w].Kids)
 	} else {
-		__lt81 = 0
+		__lt82 = 0
 	}
-	return __lt81
+	return __lt82
 }
 
 func _kidAt(w cgo.HWND, at int) cgo.HWND {
@@ -2035,24 +2077,24 @@ func _pictureLoaded(w cgo.HWND) {
 }
 
 func _signed16(n int) int {
-	var __lt82 int
+	var __lt83 int
 	if n >= 32768 {
-		__lt82 = (n - 65536)
+		__lt83 = (n - 65536)
 	} else {
-		__lt82 = n
+		__lt83 = n
 	}
-	return __lt82
+	return __lt83
 }
 
 func _loword(n int) int {
 	var lo int = (n % 65536)
-	var __lt83 int
+	var __lt84 int
 	if lo < 0 {
-		__lt83 = (lo + 65536)
+		__lt84 = (lo + 65536)
 	} else {
-		__lt83 = lo
+		__lt84 = lo
 	}
-	return __lt83
+	return __lt84
 }
 
 func _open(href string) {
@@ -2154,15 +2196,15 @@ func _slid(w cgo.HWND, code int) bool {
 	if code == 5 {
 		k.Dragging = true
 	}
-	var n__r10 int = _sliderSteps(k)
+	var n__r11 int = _sliderSteps(k)
 	var pos int = int(cgo.SendMessageW(w, 1024, 0, 0))
-	var __lt84 float64
+	var __lt85 float64
 	if k.Hi > k.Lo {
-		__lt84 = (((k.Hi - k.Lo) * float64(pos)) / float64(n__r10))
+		__lt85 = (((k.Hi - k.Lo) * float64(pos)) / float64(n__r11))
 	} else {
-		__lt84 = 0.0
+		__lt85 = 0.0
 	}
-	k.At = (k.Lo + __lt84)
+	k.At = (k.Lo + __lt85)
 	k.Pending = true
 	m._ctls[w] = k
 	return true
@@ -2207,33 +2249,33 @@ func _scrolled(w cgo.HWND, bar int, request int) {
 			}
 		}
 	}
-	var __lt85 int
+	var __lt86 int
 	if bar == 1 {
-		__lt85 = k.MaxY
+		__lt86 = k.MaxY
 	} else {
-		__lt85 = k.MaxX
+		__lt86 = k.MaxX
 	}
-	var most int = __lt85
-	var __lt87 int
-	if pos > most {
-		__lt87 = most
-	} else {
-		var __lt86 int
-		if pos < 0 {
-			__lt86 = 0
-		} else {
-			__lt86 = pos
-		}
-		__lt87 = __lt86
-	}
-	pos = __lt87
+	var most int = __lt86
 	var __lt88 int
-	if bar == 1 {
-		__lt88 = k.PosY
+	if pos > most {
+		__lt88 = most
 	} else {
-		__lt88 = k.PosX
+		var __lt87 int
+		if pos < 0 {
+			__lt87 = 0
+		} else {
+			__lt87 = pos
+		}
+		__lt88 = __lt87
 	}
-	var was int = __lt88
+	pos = __lt88
+	var __lt89 int
+	if bar == 1 {
+		__lt89 = k.PosY
+	} else {
+		__lt89 = k.PosX
+	}
+	var was int = __lt89
 	if pos == was {
 		return
 	}
@@ -2250,20 +2292,20 @@ func _scrolled(w cgo.HWND, bar int, request int) {
 		m._ctls[__entryKey128] = __entry129
 	}
 	cgo.SetScrollPos(w, bar, pos, true)
-	var __lt89 int
-	if bar == 0 {
-		__lt89 = by
-	} else {
-		__lt89 = 0
-	}
-	var dx int = __lt89
 	var __lt90 int
-	if bar == 1 {
+	if bar == 0 {
 		__lt90 = by
 	} else {
 		__lt90 = 0
 	}
-	var dy int = __lt90
+	var dx int = __lt90
+	var __lt91 int
+	if bar == 1 {
+		__lt91 = by
+	} else {
+		__lt91 = 0
+	}
+	var dy int = __lt91
 	for _, child := range k.Kids {
 		if func() bool { _, __ok := m._ctls[child]; return __ok }() {
 			__entryKey130 := child
@@ -2298,29 +2340,29 @@ func _wheeled(w cgo.HWND, delta int) {
 	__entry139 := m._ctls[__entryKey138]
 	__entry139.Wheel = (turned - (lines * 120))
 	m._ctls[__entryKey138] = __entry139
-	var __lt91 int
-	if m._ctls[w].ScrollV {
-		__lt91 = 1
-	} else {
-		__lt91 = 0
-	}
-	var bar int = __lt91
-	var i int = 0
 	var __lt92 int
-	if lines < 0 {
-		__lt92 = (0 - lines)
+	if m._ctls[w].ScrollV {
+		__lt92 = 1
 	} else {
-		__lt92 = lines
+		__lt92 = 0
 	}
-	var count int = __lt92
+	var bar int = __lt92
+	var i int = 0
+	var __lt93 int
+	if lines < 0 {
+		__lt93 = (0 - lines)
+	} else {
+		__lt93 = lines
+	}
+	var count int = __lt93
 	for i < count {
-		var __lt93 int
+		var __lt94 int
 		if lines < 0 {
-			__lt93 = 1
+			__lt94 = 1
 		} else {
-			__lt93 = 0
+			__lt94 = 0
 		}
-		_scrolled(w, bar, __lt93)
+		_scrolled(w, bar, __lt94)
 		i += 1
 	}
 }
@@ -2332,50 +2374,50 @@ func _reached(w cgo.HWND) {
 	}
 }
 
-func _showModal(m__r4 cgo.HWND) {
-	k := m._ctls[m__r4]
+func _showModal(m__r5 cgo.HWND) {
+	k := m._ctls[m__r5]
 	dialog := k.Dialog
 	if dialog == nil {
 		return
 	}
 	d := cgo.HWND((*(dialog)))
-	root := cgo.GetAncestor(m__r4, 2)
-	var __lt94 *cgo.Found
+	root := cgo.GetAncestor(m__r5, 2)
+	var __lt95 *cgo.Found
 	if func() bool { _, __ok := m._ctls[root]; return __ok }() {
-		__lt94 = snglSome(cgo.Found(root))
+		__lt95 = snglSome(cgo.Found(root))
 	} else {
-		__lt94 = nil
+		__lt95 = nil
 	}
-	owner := __lt94
+	owner := __lt95
 	was := cgo.GetWindow(d, 4)
 	if k.Open {
 		if cgo.IsWindowVisible(d) != 0 {
 			return
 		}
 		cgo.SnglWin32SetOwner(d, owner)
-		var __lt95 int
+		var __lt96 int
 		if owner != nil {
-			__lt95 = cgo.SnglWin32DpiOf(cgo.HWND((*(owner))))
+			__lt96 = cgo.SnglWin32DpiOf(cgo.HWND((*(owner))))
 		} else {
-			__lt95 = cgo.SnglWin32DpiOf(cgo.SnglWin32Nothing())
+			__lt96 = cgo.SnglWin32DpiOf(cgo.SnglWin32Nothing())
 		}
-		_refresh(d, __lt95)
+		_refresh(d, __lt96)
 		s := _measure(d)
 		var dpi int = m._ctls[d].Dpi
-		var __lt96 int
-		if s.Cx < _px(240, dpi) {
-			__lt96 = _px(240, dpi)
-		} else {
-			__lt96 = s.Cx
-		}
-		var cw int = __lt96
 		var __lt97 int
-		if s.Cy < _px(80, dpi) {
-			__lt97 = _px(80, dpi)
+		if s.Cx < _px(240, dpi) {
+			__lt97 = _px(240, dpi)
 		} else {
-			__lt97 = s.Cy
+			__lt97 = s.Cx
 		}
-		var ch int = __lt97
+		var cw int = __lt97
+		var __lt98 int
+		if s.Cy < _px(80, dpi) {
+			__lt98 = _px(80, dpi)
+		} else {
+			__lt98 = s.Cy
+		}
+		var ch int = __lt98
 		frame := cgo.SIZE{}
 		frame = cgo.SnglWin32FrameSize(d, cw, ch, frame)
 		var ww int = int(frame.Cx)
@@ -2448,9 +2490,9 @@ func _close(w cgo.HWND) bool {
 	k := m._ctls[w]
 	of := k.ModalOf
 	if of != nil {
-		m__r6 := cgo.HWND((*(of)))
-		if (func() bool { _, __ok := m._ctls[m__r6]; return __ok }() && m._ctls[m__r6].Closable) && func() bool { _, __ok := m._on[m__r6]; return __ok }() {
-			closed := m._on[m__r6].Closed
+		m__r7 := cgo.HWND((*(of)))
+		if (func() bool { _, __ok := m._ctls[m__r7]; return __ok }() && m._ctls[m__r7].Closable) && func() bool { _, __ok := m._on[m__r7]; return __ok }() {
+			closed := m._on[m__r7].Closed
 			closed()
 		}
 		return true
@@ -2509,13 +2551,13 @@ func _color(src cgo.HWND, dc cgo.HDC, otherwise int) int {
 		cgo.SetTextColor(dc, ((((k.Color / 65536) % 256) + (((k.Color / 256) % 256) * 256)) + ((k.Color % 256) * 65536)))
 	} else {
 		if k.Kind == 11 {
-			var __lt98 int
+			var __lt99 int
 			if cgo.IsWindowEnabled(src) != 0 {
-				__lt98 = cgo.GetSysColor(26)
+				__lt99 = cgo.GetSysColor(26)
 			} else {
-				__lt98 = cgo.GetSysColor(17)
+				__lt99 = cgo.GetSysColor(17)
 			}
-			cgo.SetTextColor(dc, __lt98)
+			cgo.SetTextColor(dc, __lt99)
 		}
 	}
 	b := k.Brush
@@ -2557,22 +2599,22 @@ func _tabChosen(tabs cgo.HWND) {
 
 func _sliderValue(k _Ctl) float64 {
 	if k.Step > 0.0 {
-		var n__r11 float64 = ((k.At - k.Lo) / k.Step)
-		return (k.Lo + (float64(int((n__r11 + 0.5))) * k.Step))
+		var n__r12 float64 = ((k.At - k.Lo) / k.Step)
+		return (k.Lo + (float64(int((n__r12 + 0.5))) * k.Step))
 	}
 	return k.At
 }
 
 func _sliderSteps(k _Ctl) int {
 	if (k.Step > 0.0) && (k.Hi > k.Lo) {
-		var n__r12 float64 = ((k.Hi - k.Lo) / k.Step)
-		var __lt99 int
-		if n__r12 < 1.0 {
-			__lt99 = 1
+		var n__r13 float64 = ((k.Hi - k.Lo) / k.Step)
+		var __lt100 int
+		if n__r13 < 1.0 {
+			__lt100 = 1
 		} else {
-			__lt99 = int((n__r12 + 0.5))
+			__lt100 = int((n__r13 + 0.5))
 		}
-		return __lt99
+		return __lt100
 	}
 	return 10000
 }
@@ -2587,19 +2629,19 @@ func _fit(top cgo.HWND) {
 	if (s.Cx <= w) && (s.Cy <= h) {
 		return
 	}
-	var __lt100 int
-	if s.Cx > w {
-		__lt100 = s.Cx
-	} else {
-		__lt100 = w
-	}
 	var __lt101 int
-	if s.Cy > h {
-		__lt101 = s.Cy
+	if s.Cx > w {
+		__lt101 = s.Cx
 	} else {
-		__lt101 = h
+		__lt101 = w
 	}
-	cgo.SnglWin32ResizeClient(top, __lt100, __lt101)
+	var __lt102 int
+	if s.Cy > h {
+		__lt102 = s.Cy
+	} else {
+		__lt102 = h
+	}
+	cgo.SnglWin32ResizeClient(top, __lt101, __lt102)
 }
 
 func _forget(w cgo.HWND) {
@@ -2612,10 +2654,10 @@ func _forget(w cgo.HWND) {
 	if (k.Kind == 16) && (k.Id >= 1000) {
 		delete(m._entryIds, k.Id)
 	}
-	m__r7 := k.Menu
-	if m__r7 != nil {
+	m__r8 := k.Menu
+	if m__r8 != nil {
 		cgo.SetMenu(w, nil)
-		cgo.DestroyMenu((*(m__r7)))
+		cgo.DestroyMenu((*(m__r8)))
 	}
 	b := k.Brush
 	if b != nil {
@@ -2859,4 +2901,4 @@ func snglWin32Snapshot(path string, w, h int) int    { return cgo.SnglWin32Snaps
 func snglWin32CarryFile(name, data string, n int)    { cgo.SnglWin32CarryFile(name, data, n) }
 func snglPost(fn func())                             { cgo.SnglPost(fn) }
 -- run/go/win32 --
-pass sha256:a1b8c1177701e696a373255add1ec0e7
+pass sha256:47c545b756756c2b62bad5eef9d5082a

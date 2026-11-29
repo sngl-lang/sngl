@@ -288,3 +288,7 @@ void sngl_calendar_select_date(GtkWidget *w, GDateTime *day) {
     gtk_calendar_select_day(GTK_CALENDAR(w), day);
     G_GNUC_END_IGNORE_DEPRECATIONS
 }
+
+void sngl_menu_append_section(GMenu *m, const char *label, GMenuModel *section) {
+    g_menu_append_section(m, label && *label ? label : NULL, section);
+}

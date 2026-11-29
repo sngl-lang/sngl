@@ -104,12 +104,14 @@ component Back(@press()) ui.node
 
 // One entry of a window's main menu, and its submenu's entries: drawn
 // nowhere where it is written, among the window's content, and built into the
-// window's menu by the Toplevel holding it.
+// window's menu by the Toplevel holding it. A `group` is a section of the
+// menu it is in, holding the section's entries.
 #[intrinsic("fyne:MenuEntry")]
 component MenuEntry(
     label    string,
     disabled bool = false,
     checked  bool = false,
+    group    bool = false,
     @select(),
     entries  ...component ui.node,
 ) ui.node
@@ -191,9 +193,13 @@ const component ui.window[platform](title, visible, canGoBack, searchable, searc
             Back(@press { back() })
         }
         for var i, it = menu {
-            MenuEntry(label=it.label, disabled=it.disabled, checked=it.checked, @select { it.select() }) {
+            MenuEntry(label=it.label, disabled=it.disabled, checked=it.checked, group=it.group, @select { it.select() }) {
                 for var j, sub = it.children {
-                    MenuEntry(label=sub.label, disabled=sub.disabled, checked=sub.checked, @select { sub.select() })
+                    MenuEntry(label=sub.label, disabled=sub.disabled, checked=sub.checked, group=sub.group, @select { sub.select() }) {
+                        for var g = ui.menuEntries(sub.children) {
+                            MenuEntry(label=g.label, disabled=g.disabled, checked=g.checked, @select { g.select() })
+                        }
+                    }
                 }
             }
         }

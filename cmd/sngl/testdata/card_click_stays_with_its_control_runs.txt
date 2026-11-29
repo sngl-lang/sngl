@@ -99,7 +99,7 @@ sha256:7e423a9116ca2851d792a023b70f93fe
   ]
 }
 -- testrun/gtk4/go/app.sngl/cardWithButton/1 --
-sha256:927785792273b31b1d5821bfd98400a7
+sha256:ce86c8a6da3f69f97925b833466da039
 {
   "results": [
     {

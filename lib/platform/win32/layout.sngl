@@ -88,6 +88,8 @@ struct _Ctl {
     id         int = 0
     disabled   bool = false
     checked    bool = false
+    // A menu entry that is a section of its menu, set apart by a separator.
+    group      bool = false
     menu       option[_Menu] = null
     // Its colors, 0xRRGGBB or -1, and its background's brush; what a link
     // or a span leads to; what a box's children show as the pointer rests
@@ -1600,14 +1602,31 @@ func _entryFlags(k _Ctl) int {
 // An item for each entry w holds put in m, or that a toplevel's walk finds:
 // a submenu where it holds entries itself, and otherwise its command. A
 // menu bar's entries are found wherever the window holds them,
-// ui.menubar's included.
+// ui.menubar's included. A group's entries go in its place, a separator
+// between them and the items on either side; the bar draws none, and a
+// group with no entries nothing.
 func _fillMenu(m _Menu, w api.HWND, top bool) {
     if !_ctls.contains(w) {
         return
     }
+    var afterGroup = false
     for var child = _ctls[w].kids {
         if _ctls.contains(child) {
-            if _ctls[child].kind == _kEntry {
+            if _ctls[child].kind == _kEntry && _ctls[child].group {
+                if top {
+                    _fillMenu(m, child, true)
+                } else if _groupEntries(child) > 0 {
+                    if _menuItemCount(m) > 0 {
+                        _appendMenu(m, 2048, 0, "")
+                    }
+                    _fillGroup(m, child)
+                    afterGroup = true
+                }
+            } else if _ctls[child].kind == _kEntry {
+                if afterGroup {
+                    _appendMenu(m, 2048, 0, "")
+                    afterGroup = false
+                }
                 _addEntry(m, child)
             } else if top {
                 _fillMenu(m, child, true)
@@ -1616,15 +1635,33 @@ func _fillMenu(m _Menu, w api.HWND, top bool) {
     }
 }
 
-func _addEntry(m _Menu, e api.HWND) {
-    var k = _ctls[e]
-    var subs = 0
-    for var child = k.kids {
+// How many entries g holds, a group among them counted by its own.
+func _groupEntries(g api.HWND) int {
+    var n = 0
+    for var child = _ctls[g].kids {
         if _ctls.contains(child) && _ctls[child].kind == _kEntry {
-            subs += 1
+            n += _ctls[child].group ? _groupEntries(child) : 1
         }
     }
-    if subs > 0 {
+    return n
+}
+
+// The entries of the group g put in m, a group in it part of it.
+func _fillGroup(m _Menu, g api.HWND) {
+    for var child = _ctls[g].kids {
+        if _ctls.contains(child) && _ctls[child].kind == _kEntry {
+            if _ctls[child].group {
+                _fillGroup(m, child)
+            } else {
+                _addEntry(m, child)
+            }
+        }
+    }
+}
+
+func _addEntry(m _Menu, e api.HWND) {
+    var k = _ctls[e]
+    if _groupEntries(e) > 0 {
         var sub = _createPopupMenu()
         if sub != null {
             _fillMenu(sub, e, false)
@@ -1740,6 +1777,13 @@ func _menuItems(w api.HWND) int {
 func _setEntryDisabled(w api.HWND, disabled bool) {
     if _ctls.contains(w) && _ctls[w].disabled != disabled {
         _ctls[w].disabled = disabled
+        _menuSync(w)
+    }
+}
+
+func _setEntryGroup(w api.HWND, group bool) {
+    if _ctls.contains(w) && _ctls[w].group != group {
+        _ctls[w].group = group
         _menuSync(w)
     }
 }

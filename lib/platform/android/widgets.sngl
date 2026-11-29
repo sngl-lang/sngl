@@ -46,9 +46,39 @@ const component ui.window[platform](title, visible, canGoBack, searchable, searc
                 ui.iconButton(icon=a.icon, label=a.label, disabled=a.disabled, @click { a.click() })
             }
             for var i, it = menu {
-                SnglMenuAction(label=it.label, enabled=!it.disabled, hasEntries=it.children.length() > 0, modifier=modifier, onClick=func() { it.select() }) {
-                    for var j, sub = it.children {
-                        SnglMenuEntry(label=sub.label, enabled=!sub.disabled, checked=sub.checked, modifier=modifier, onClick=func() { sub.select() })
+                if it.group {
+                    for var top = ui.menuEntries(it.children) {
+                        SnglMenuAction(label=top.label, enabled=!top.disabled, hasEntries=ui.menuEntries(top.children).length() > 0, modifier=modifier, onClick=func() { top.select() }) {
+                            for var k, t = ui.menuSections(top.children) {
+                                if k > 0 {
+                                    SnglMenuDivider()
+                                }
+                                for var sub = t.entries {
+                                    SnglMenuEntry(label=sub.label, enabled=!sub.disabled, checked=sub.checked, modifier=modifier, onClick=func() { sub.select() })
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    SnglMenuAction(label=it.label, enabled=!it.disabled, hasEntries=ui.menuEntries(it.children).length() > 0, modifier=modifier, onClick=func() { it.select() }) {
+                        for var j, sub = it.children {
+                            if ui.menuDividerBefore(it.children, j) {
+                                SnglMenuDivider()
+                            }
+                            if sub.group {
+                                for var m, g = sub.children {
+                                    if g.group {
+                                        for var h = ui.menuEntries(g.children) {
+                                            SnglMenuEntry(label=h.label, enabled=!h.disabled, checked=h.checked, modifier=modifier, onClick=func() { h.select() })
+                                        }
+                                    } else {
+                                        SnglMenuEntry(label=g.label, enabled=!g.disabled, checked=g.checked, modifier=modifier, onClick=func() { g.select() })
+                                    }
+                                }
+                            } else {
+                                SnglMenuEntry(label=sub.label, enabled=!sub.disabled, checked=sub.checked, modifier=modifier, onClick=func() { sub.select() })
+                            }
+                        }
                     }
                 }
             }

@@ -14,12 +14,14 @@ import (
 // inserts and removes entries as it does any node, and InsertBefore, Remove
 // and Add tell the window; an entry's own children are a box whose layout is
 // called as they move, and its setters say when it changed. OnSelect is its
-// `@select`.
+// `@select`. A group is a section of the menu it is in, holding the section's
+// entries.
 type MenuEntry struct {
 	*fyne.Container
 	label    string
 	disabled bool
 	checked  bool
+	group    bool
 	OnSelect func()
 	// host is the window showing the entry, which builds its menu again.
 	host *Toplevel
@@ -86,6 +88,14 @@ func (e *MenuEntry) SetDisabled(v bool) {
 func (e *MenuEntry) SetChecked(v bool) {
 	if e.checked != v {
 		e.checked = v
+		e.changed()
+	}
+}
+
+// SetGroup sets whether the entry is a section of its menu.
+func (e *MenuEntry) SetGroup(v bool) {
+	if e.group != v {
+		e.group = v
 		e.changed()
 	}
 }

@@ -57,7 +57,7 @@ func testAPickInAMenuShownLaterRuns(t test.Test, c app) {
 
 app()
 -- testrun/android/kotlin/app.sngl/app/1 --
-sha256:cef5b276b0cac259eea329895165b99a
+sha256:257aca5aed1e80bf41836f8e2a57e85b
 {
   "results": [
     {
@@ -67,7 +67,7 @@ sha256:cef5b276b0cac259eea329895165b99a
   ]
 }
 -- testrun/bubbletea/go/app.sngl/app/1 --
-sha256:e19c4241791b071ffced03da842c987f
+sha256:b760634308a18a3177f2601f08350393
 {
   "results": [
     {
@@ -77,7 +77,7 @@ sha256:e19c4241791b071ffced03da842c987f
   ]
 }
 -- testrun/fyne/go/app.sngl/app/1 --
-sha256:c06bc91bab11295ef239d31d720e9a44
+sha256:b84553ed6807f7701fd8305ba3f03786
 {
   "results": [
     {
@@ -87,7 +87,7 @@ sha256:c06bc91bab11295ef239d31d720e9a44
   ]
 }
 -- testrun/gtk4/c/app.sngl/app/1 --
-sha256:2b2d27763f7ba11669dd79161fe97949
+sha256:2469d2d8633ab06b50b1565cbcdc1b26
 {
   "results": [
     {
@@ -97,7 +97,7 @@ sha256:2b2d27763f7ba11669dd79161fe97949
   ]
 }
 -- testrun/gtk4/go/app.sngl/app/1 --
-sha256:ee86639436db20d3ecb3e1e2ca638354
+sha256:ee5906928202c04af918a4f613dce859
 {
   "results": [
     {
@@ -107,7 +107,7 @@ sha256:ee86639436db20d3ecb3e1e2ca638354
   ]
 }
 -- testrun/html/none/app.sngl/app/1 --
-sha256:2b2178b0383de129d9cf3f67ebb31653
+sha256:7e2eb6b4f5fab259ac7dde2889836f81
 {
   "results": [
     {

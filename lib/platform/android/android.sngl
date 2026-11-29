@@ -560,6 +560,11 @@ component SnglMenuEntry(
     onClick  func(),
 ) ui.node
 
+// What sets a section of a menu action's DropdownMenu apart from the one
+// before it: a divider, as Material draws one, and no heading.
+#[intrinsic("android:SnglMenuDivider")]
+component SnglMenuDivider() ui.node
+
 #[gen.renders(identity)]
 #[kt.native("Column", "androidx.compose.foundation.layout.Column")]
 component Column(

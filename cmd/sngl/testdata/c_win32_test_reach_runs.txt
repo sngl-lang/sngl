@@ -395,7 +395,7 @@ window {
     main
 }
 -- testrun/win32/c/branch.sngl/branch/1 --
-sha256:0455ca693300ee5b1958529a1f8fa08e
+sha256:2be8d1eea99ad0eceb7876dc06ad6694
 {
   "results": [
     {
@@ -409,7 +409,7 @@ sha256:0455ca693300ee5b1958529a1f8fa08e
   ]
 }
 -- testrun/win32/c/context.sngl/main/1 --
-sha256:ea110fed6e62d7f1352f4bd7246fa27a
+sha256:66eaf03ee839a96180966893916fe904
 {
   "results": [
     {
@@ -419,7 +419,7 @@ sha256:ea110fed6e62d7f1352f4bd7246fa27a
   ]
 }
 -- testrun/win32/c/copies.sngl/main/1 --
-sha256:88f43c084ea5d2a5de89b9af3ff903fc
+sha256:6b9dc6a63303fca6ecb9ed9182a0f820
 {
   "results": [
     {
@@ -433,7 +433,7 @@ sha256:88f43c084ea5d2a5de89b9af3ff903fc
   ]
 }
 -- testrun/win32/c/deepfire.sngl/main/1 --
-sha256:09246b6254881a1c7b363bbaa55094a9
+sha256:86c7d3f1c9ee5f0112ee96d92a45c87c
 {
   "results": [
     {
@@ -443,7 +443,7 @@ sha256:09246b6254881a1c7b363bbaa55094a9
   ]
 }
 -- testrun/win32/c/forward.sngl/main/1 --
-sha256:4ed3121138cab899dd54931948409605
+sha256:2b893d68ce777299a3086a6d5da0e3c4
 {
   "results": [
     {
@@ -453,7 +453,7 @@ sha256:4ed3121138cab899dd54931948409605
   ]
 }
 -- testrun/win32/c/panel.sngl/panel/1 --
-sha256:e0740f7fa66bdabe0bf701d587c80627
+sha256:4fc271290d892afafb3184ef322aa16d
 {
   "results": [
     {
@@ -463,7 +463,7 @@ sha256:e0740f7fa66bdabe0bf701d587c80627
   ]
 }
 -- testrun/win32/c/reserved.sngl/main/1 --
-sha256:c31c3df9ac6d7123adecce0e8662aa24
+sha256:b25173801e321ef8a983172ece0cf23e
 {
   "results": [
     {
@@ -473,7 +473,7 @@ sha256:c31c3df9ac6d7123adecce0e8662aa24
   ]
 }
 -- testrun/win32/c/slot.sngl/main/1 --
-sha256:0fe4cfc454b9ca7ede01b74d5109bad3
+sha256:0e099da01fe09e2909972f44a48c1e66
 {
   "results": [
     {
@@ -483,7 +483,7 @@ sha256:0fe4cfc454b9ca7ede01b74d5109bad3
   ]
 }
 -- testrun/win32/go/branch.sngl/branch/1 --
-sha256:a999fb793188dda1ccbafbdacc22607b
+sha256:60fec6518bb20302e00f8241c3cb55a2
 {
   "results": [
     {
@@ -497,7 +497,7 @@ sha256:a999fb793188dda1ccbafbdacc22607b
   ]
 }
 -- testrun/win32/go/context.sngl/main/1 --
-sha256:3eab3c67ee8d4afb9b426b98c3228588
+sha256:0ecd72aa23f8acd2a70baa6a2bb2f228
 {
   "results": [
     {
@@ -507,7 +507,7 @@ sha256:3eab3c67ee8d4afb9b426b98c3228588
   ]
 }
 -- testrun/win32/go/copies.sngl/main/1 --
-sha256:e997675d261dbf3744b395f7cc3bfd42
+sha256:d537d64d5b94965cdc44b65d59dbca86
 {
   "results": [
     {
@@ -521,7 +521,7 @@ sha256:e997675d261dbf3744b395f7cc3bfd42
   ]
 }
 -- testrun/win32/go/deepfire.sngl/main/1 --
-sha256:659eca033278e68be8f4c21f19a2448b
+sha256:419cda0451335dd2fff1bf60e391411f
 {
   "results": [
     {
@@ -531,7 +531,7 @@ sha256:659eca033278e68be8f4c21f19a2448b
   ]
 }
 -- testrun/win32/go/forward.sngl/main/1 --
-sha256:e75f00ef060e3d3a1f98183f1d3d976d
+sha256:ec3cecce2f431b2cbea72cad8bfe928d
 {
   "results": [
     {
@@ -541,7 +541,7 @@ sha256:e75f00ef060e3d3a1f98183f1d3d976d
   ]
 }
 -- testrun/win32/go/panel.sngl/panel/1 --
-sha256:e200fe031d8839d225b9dab2dff0eb17
+sha256:5078075ad0aed44c351c20ea6cc2efb6
 {
   "results": [
     {
@@ -551,7 +551,7 @@ sha256:e200fe031d8839d225b9dab2dff0eb17
   ]
 }
 -- testrun/win32/go/reserved.sngl/main/1 --
-sha256:36c00e0ef39f63d14dede789ab8ffb0e
+sha256:571784261f36458821a2449ff460ae1e
 {
   "results": [
     {
@@ -561,7 +561,7 @@ sha256:36c00e0ef39f63d14dede789ab8ffb0e
   ]
 }
 -- testrun/win32/go/slot.sngl/main/1 --
-sha256:30a92dfd898af8bf166f8e2087658214
+sha256:e6814c74e7c17ff6247b5a682f06636d
 {
   "results": [
     {

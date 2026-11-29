@@ -1669,9 +1669,10 @@ func _fire_Modal_closed(m Modal) {
 
 // An entry of the menu bar of the window it is in, wherever in the window
 // it is, taking no room in its box; one holding entries is their submenu.
-// `@select` is the user choosing it.
+// `@select` is the user choosing it. A `group` is a section of the menu it is
+// in, holding the section's entries.
 #[marks.intrinsic("win32:MenuEntry")]
-component MenuEntry(label string, disabled bool, checked bool, @select(), entries ...component ui.node) ui.node
+component MenuEntry(label string, disabled bool, checked bool, group bool = false, @select(), entries ...component ui.node) ui.node
 
 #[c.native("sngl_win32_entry")]
 #[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglWin32Entry")]
@@ -1694,6 +1695,10 @@ func _rtSetEntryDisabled(e MenuEntry, disabled bool) {
 
 func _rtSetEntryChecked(e MenuEntry, checked bool) {
     _setEntryChecked(_handle(e), checked)
+}
+
+func _rtSetEntryGroup(e MenuEntry, group bool) {
+    _setEntryGroup(_handle(e), group)
 }
 
 // How many items the menu bar of the window `n` is in holds.
@@ -1741,6 +1746,11 @@ func _set_MenuEntry_disabled(e MenuEntry, disabled bool) {
 #[gen.protocol(set)]
 func _set_MenuEntry_checked(e MenuEntry, checked bool) {
     _rtSetEntryChecked(e, checked)
+}
+
+#[gen.protocol(set)]
+func _set_MenuEntry_group(e MenuEntry, group bool) {
+    _rtSetEntryGroup(e, group)
 }
 
 #[gen.protocol(on)]
@@ -3102,9 +3112,13 @@ const component ui.window[platform](title, visible, canGoBack, searchable, searc
         }
         content
         for var it = menu {
-            MenuEntry(label=it.label, disabled=it.disabled, checked=it.checked, @select { it.select() }) {
+            MenuEntry(label=it.label, disabled=it.disabled, checked=it.checked, group=it.group, @select { it.select() }) {
                 for var sub = it.children {
-                    MenuEntry(label=sub.label, disabled=sub.disabled, checked=sub.checked, @select { sub.select() }) {}
+                    MenuEntry(label=sub.label, disabled=sub.disabled, checked=sub.checked, group=sub.group, @select { sub.select() }) {
+                        for var g = ui.menuEntries(sub.children) {
+                            MenuEntry(label=g.label, disabled=g.disabled, checked=g.checked, @select { g.select() }) {}
+                        }
+                    }
                 }
             }
         }
@@ -3446,9 +3460,13 @@ const component ui.modal[platform](open, title, closable, @close, content) {
 const component ui.menubar[platform](style, items) {
     Box(vertical=false, visible=false, look=lookOf(style)) {
         for var it = items {
-            MenuEntry(label=it.label, disabled=it.disabled, checked=it.checked, @select { it.select() }) {
+            MenuEntry(label=it.label, disabled=it.disabled, checked=it.checked, group=it.group, @select { it.select() }) {
                 for var sub = it.children {
-                    MenuEntry(label=sub.label, disabled=sub.disabled, checked=sub.checked, @select { sub.select() }) {}
+                    MenuEntry(label=sub.label, disabled=sub.disabled, checked=sub.checked, group=sub.group, @select { sub.select() }) {
+                        for var g = ui.menuEntries(sub.children) {
+                            MenuEntry(label=g.label, disabled=g.disabled, checked=g.checked, @select { g.select() }) {}
+                        }
+                    }
                 }
             }
         }
@@ -3459,8 +3477,13 @@ const component ui.menubar[platform](style, items) {
 // popup menu Win32 tracks runs a loop of its own until it is dismissed.
 const component ui.menu[platform](style, open, items) {
     Box(vertical=true, framed=true, visible=open, look=boxLookOf(style, 0)) {
-        for var it = items {
-            Button(text=it.label, enabled=!it.disabled, @click { it.select() }) {}
+        for var k, s = ui.menuSections(items) {
+            if k > 0 || s.label != "" {
+                ui.divider(label=s.label)
+            }
+            for var it = s.entries {
+                Button(text=it.label, enabled=!it.disabled, @click { it.select() }) {}
+            }
         }
     }
 }

@@ -556,7 +556,11 @@ making it its wrapper's prop. Each target:
   slot inserts and removes like any node; the box's append, insert and remove
   (gtk4.sngl's `_rtBoxAppend` and its kin, fyne's `InsertBefore` and `Remove`) tell the
   window, which builds a GMenu behind a header bar's menu button, or fyne's
-  main menu. A `Back` node under `if canGoBack` is the way back: gtk4 puts its
+  main menu. A `ui.menuGroup` is an entry marked `group`, a GMenu section
+  showing its label or fyne's separators around it. A gtk4 menu of one
+  top-level entry holding entries is that entry, as android's ⋮ is: the
+  button opens its entries rather than a submenu of them, which drew Cog
+  Feed's whole menu behind a single "Menu" row. A `Back` node under `if canGoBack` is the way back: gtk4 puts its
   button in the header bar where the window has one -- made as the window is,
   since GTK warns setting a title bar on a realized window -- and over the
   content where it has none, as fyne does.

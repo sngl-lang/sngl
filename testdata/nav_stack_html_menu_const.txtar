@@ -62,7 +62,7 @@ body { font-family: system-ui, sans-serif; }
 
 <header class="sngl-bar" style="padding-top:8px;padding-right:12px;padding-bottom:8px;padding-left:12px;gap:8px;display:flex;align-items:center;border-bottom:1px solid #ddd">
   <span style="flex:1;min-width:0;min-height:0;font-weight:bold">Sizes</span>
-  <nav id="__n5" data-sngl-id="__n5" style="gap:4px;display:flex" role="menubar">
+  <nav id="__n15" data-sngl-id="__n15" style="gap:4px;display:flex" role="menubar">
     <span data-sngl-slot="0" style="display:contents"></span>
   </nav>
 </header>
@@ -80,6 +80,76 @@ body { font-family: system-ui, sans-serif; }
     __n0.textContent = "about " + state.size;
     __renderSlot0(__slotAnchor_0);
   }
+  function menuEntries(items) {
+    let out = [];
+    for (const it of items) {
+      ;
+      if (it.group) {
+        ;
+        out = [...out, ...menuEntries(it.children)];
+      } else {
+        ;
+        out = [...out, it];
+      }
+      ;
+    }
+    ;
+    return out;
+  }
+  function menuSections(items) {
+    let out = [];
+    let run = [];
+    for (const it of items) {
+      ;
+      if (it.group) {
+        ;
+        if (run.length > 0) {
+          ;
+          out = [...out, { label: "", entries: run }];
+          run = [];
+        }
+        ;
+        let entries = menuEntries(it.children);
+        if (entries.length > 0) {
+          ;
+          out = [...out, { label: it.label, entries }];
+        }
+        ;
+      } else {
+        ;
+        run = [...run, it];
+      }
+      ;
+    }
+    ;
+    if (run.length > 0) {
+      ;
+      out = [...out, { label: "", entries: run }];
+    }
+    ;
+    return out;
+  }
+  function menuDividerBefore(items, k) {
+    if (!_drawsEntries(items[k])) {
+      ;
+      return false;
+    }
+    ;
+    let last = -1;
+    for (const [i, it] of items.entries()) {
+      ;
+      if (i < k && (!it.group || menuEntries(it.children).length > 0)) {
+        ;
+        last = i;
+      }
+      ;
+    }
+    ;
+    return last >= 0 && (items[k].group || items[last].group);
+  }
+  function _drawsEntries(it) {
+    return !it.group || menuEntries(it.children).length > 0;
+  }
   var __slot0 = [];
   var __rendering0 = false;
   var __renderAgain0 = false;
@@ -95,52 +165,153 @@ body { font-family: system-ui, sans-serif; }
           let __place0_prev = __slot0;
           let __place0_i = 0;
           __slot0 = [];
-          for (const [i, it] of [{ label: "Size", disabled: false, checked: false, children: [{ label: "Default", disabled: false, checked: state.size === "Medium", children: [], select: () => {
+          for (const [i, it] of [{ label: "Size", disabled: false, checked: false, group: false, children: [{ label: "Default", disabled: false, checked: state.size === "Medium", group: false, children: [], select: () => {
             state.size = "Medium";
             __n0.textContent = "about " + state.size;
             __renderSlot0(__slotAnchor_0);
-          } }, ...sizes.map((s) => ({ label: s, disabled: false, checked: s === state.size, children: [], select: () => {
+          } }, ...sizes.map((s) => ({ label: s, disabled: false, checked: s === state.size, group: false, children: [], select: () => {
             choose(s);
           } }))], select: () => {
           } }].entries()) {
-            let __n1 = document.createElement("details");
-            __n1.setAttribute("style", "position:relative");
-            let __n2 = document.createElement("summary");
-            __n2.textContent = it.label;
-            __n2.setAttribute("style", "padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;cursor:pointer;list-style-type:none");
-            __n2.setAttribute("role", "menuitem");
-            __n2.addEventListener("click", () => {
-              it.select();
-            });
-            __n1.appendChild(__n2);
-            if (it.children.length > 0) {
-              let __n3 = document.createElement("div");
-              __n3.setAttribute("style", "border:1px solid #ddd;padding:4px;display:flex;flex-direction:column;position:absolute;right:0px;z-index:100;background-color:#ffffff;border-radius:4px");
-              __n3.setAttribute("role", "menu");
-              for (const [j, sub] of it.children.entries()) {
-                let __n4 = document.createElement("button");
-                __n4.setAttribute("role", "menuitemcheckbox");
-                __n4.setAttribute("aria-checked", sub.checked ? "true" : "false");
-                __n4.disabled = sub.disabled;
-                __n4.textContent = sub.checked ? "\u2713 " + sub.label : sub.label;
-                __n4.setAttribute("style", "border:none;padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;text-align:left;white-space:nowrap;background-color:#00000000;cursor:pointer");
-                __n4.addEventListener("click", () => {
-                  sub.select();
+            if (it.group) {
+              for (const top of menuEntries(it.children)) {
+                let __n1 = document.createElement("details");
+                __n1.setAttribute("style", "position:relative");
+                let __n2 = document.createElement("summary");
+                __n2.textContent = top.label;
+                __n2.setAttribute("style", "padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;cursor:pointer;list-style-type:none");
+                __n2.setAttribute("role", "menuitem");
+                __n2.addEventListener("click", () => {
+                  top.select();
                 });
-                __n3.appendChild(__n4);
+                __n1.appendChild(__n2);
+                if (menuEntries(top.children).length > 0) {
+                  let __n3 = document.createElement("div");
+                  __n3.setAttribute("style", "border:1px solid #ddd;padding:4px;display:flex;flex-direction:column;position:absolute;right:0px;z-index:100;background-color:#ffffff;border-radius:4px");
+                  __n3.setAttribute("role", "menu");
+                  for (const [k, t] of menuSections(top.children).entries()) {
+                    if (k > 0) {
+                      let __n4 = document.createElement("hr");
+                      __n4.setAttribute("role", "separator");
+                      __n4.setAttribute("style", "border:none;margin-top:4px;margin-bottom:4px;height:1px;background-color:#dddddd");
+                      __n3.appendChild(__n4);
+                    }
+                    if (t.label !== "") {
+                      let __n5 = document.createElement("div");
+                      __n5.setAttribute("role", "presentation");
+                      __n5.textContent = t.label;
+                      __n5.setAttribute("style", "padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;font-size:12px;opacity:0.6");
+                      __n3.appendChild(__n5);
+                    }
+                    for (const sub of t.entries) {
+                      let __n6 = document.createElement("button");
+                      __n6.setAttribute("role", "menuitemcheckbox");
+                      __n6.setAttribute("aria-checked", sub.checked ? "true" : "false");
+                      __n6.disabled = sub.disabled;
+                      __n6.textContent = sub.checked ? "\u2713 " + sub.label : sub.label;
+                      __n6.setAttribute("style", "border:none;padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;text-align:left;white-space:nowrap;background-color:#00000000;cursor:pointer");
+                      __n6.addEventListener("click", () => {
+                        sub.select();
+                      });
+                      __n3.appendChild(__n6);
+                    }
+                  }
+                  __n1.appendChild(__n3);
+                }
+                let __place0_i_ref0 = null;
+                if (__place0_i < __place0_prev.length) {
+                  __place0_i_ref0 = __place0_prev[__place0_i];
+                }
+                if (__place0_i_ref0 === __n1) {
+                  __place0_i = __place0_i + 1;
+                } else {
+                  parent.insertBefore(__n1, __place0_i_ref0);
+                }
+                __slot0.push(__n1);
               }
-              __n1.appendChild(__n3);
-            }
-            let __place0_i_ref0 = null;
-            if (__place0_i < __place0_prev.length) {
-              __place0_i_ref0 = __place0_prev[__place0_i];
-            }
-            if (__place0_i_ref0 === __n1) {
-              __place0_i = __place0_i + 1;
             } else {
-              parent.insertBefore(__n1, __place0_i_ref0);
+              let __n7 = document.createElement("details");
+              __n7.setAttribute("style", "position:relative");
+              let __n8 = document.createElement("summary");
+              __n8.textContent = it.label;
+              __n8.setAttribute("style", "padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;cursor:pointer;list-style-type:none");
+              __n8.setAttribute("role", "menuitem");
+              __n8.addEventListener("click", () => {
+                it.select();
+              });
+              __n7.appendChild(__n8);
+              if (menuEntries(it.children).length > 0) {
+                let __n9 = document.createElement("div");
+                __n9.setAttribute("style", "border:1px solid #ddd;padding:4px;display:flex;flex-direction:column;position:absolute;right:0px;z-index:100;background-color:#ffffff;border-radius:4px");
+                __n9.setAttribute("role", "menu");
+                for (const [j, sub] of it.children.entries()) {
+                  if (menuDividerBefore(it.children, j)) {
+                    let __n10 = document.createElement("hr");
+                    __n10.setAttribute("role", "separator");
+                    __n10.setAttribute("style", "border:none;margin-top:4px;margin-bottom:4px;height:1px;background-color:#dddddd");
+                    __n9.appendChild(__n10);
+                  }
+                  if ((sub.group && menuEntries(sub.children).length > 0 ? sub.label : "") !== "") {
+                    let __n11 = document.createElement("div");
+                    __n11.setAttribute("role", "presentation");
+                    __n11.textContent = sub.group && menuEntries(sub.children).length > 0 ? sub.label : "";
+                    __n11.setAttribute("style", "padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;font-size:12px;opacity:0.6");
+                    __n9.appendChild(__n11);
+                  }
+                  if (sub.group) {
+                    for (const [m, g] of sub.children.entries()) {
+                      if (g.group) {
+                        for (const h of menuEntries(g.children)) {
+                          let __n12 = document.createElement("button");
+                          __n12.setAttribute("role", "menuitemcheckbox");
+                          __n12.setAttribute("aria-checked", h.checked ? "true" : "false");
+                          __n12.disabled = h.disabled;
+                          __n12.textContent = h.checked ? "\u2713 " + h.label : h.label;
+                          __n12.setAttribute("style", "border:none;padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;text-align:left;white-space:nowrap;background-color:#00000000;cursor:pointer");
+                          __n12.addEventListener("click", () => {
+                            h.select();
+                          });
+                          __n9.appendChild(__n12);
+                        }
+                      } else {
+                        let __n13 = document.createElement("button");
+                        __n13.setAttribute("role", "menuitemcheckbox");
+                        __n13.setAttribute("aria-checked", g.checked ? "true" : "false");
+                        __n13.disabled = g.disabled;
+                        __n13.textContent = g.checked ? "\u2713 " + g.label : g.label;
+                        __n13.setAttribute("style", "border:none;padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;text-align:left;white-space:nowrap;background-color:#00000000;cursor:pointer");
+                        __n13.addEventListener("click", () => {
+                          g.select();
+                        });
+                        __n9.appendChild(__n13);
+                      }
+                    }
+                  } else {
+                    let __n14 = document.createElement("button");
+                    __n14.setAttribute("role", "menuitemcheckbox");
+                    __n14.setAttribute("aria-checked", sub.checked ? "true" : "false");
+                    __n14.disabled = sub.disabled;
+                    __n14.textContent = sub.checked ? "\u2713 " + sub.label : sub.label;
+                    __n14.setAttribute("style", "border:none;padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;text-align:left;white-space:nowrap;background-color:#00000000;cursor:pointer");
+                    __n14.addEventListener("click", () => {
+                      sub.select();
+                    });
+                    __n9.appendChild(__n14);
+                  }
+                }
+                __n7.appendChild(__n9);
+              }
+              let __place0_i_ref1 = null;
+              if (__place0_i < __place0_prev.length) {
+                __place0_i_ref1 = __place0_prev[__place0_i];
+              }
+              if (__place0_i_ref1 === __n7) {
+                __place0_i = __place0_i + 1;
+              } else {
+                parent.insertBefore(__n7, __place0_i_ref1);
+              }
+              __slot0.push(__n7);
             }
-            __slot0.push(__n1);
           }
           for (const __place0_prev_e of __place0_prev) {
             if (__slot0.indexOf(__place0_prev_e) < 0) {
@@ -182,7 +353,7 @@ body { font-family: system-ui, sans-serif; }
 
 <header class="sngl-bar" style="padding-top:8px;padding-right:12px;padding-bottom:8px;padding-left:12px;gap:8px;display:flex;align-items:center;border-bottom:1px solid #ddd">
   <span style="flex:1;min-width:0;min-height:0;font-weight:bold">Sizes</span>
-  <nav id="__n5" data-sngl-id="__n5" style="gap:4px;display:flex" role="menubar">
+  <nav id="__n15" data-sngl-id="__n15" style="gap:4px;display:flex" role="menubar">
     <span data-sngl-slot="0" style="display:contents"></span>
   </nav>
 </header>
@@ -197,6 +368,76 @@ body { font-family: system-ui, sans-serif; }
   function choose(s) {
     state.size = s;
     __renderSlot0(__slotAnchor_0);
+  }
+  function menuEntries(items) {
+    let out = [];
+    for (const it of items) {
+      ;
+      if (it.group) {
+        ;
+        out = [...out, ...menuEntries(it.children)];
+      } else {
+        ;
+        out = [...out, it];
+      }
+      ;
+    }
+    ;
+    return out;
+  }
+  function menuSections(items) {
+    let out = [];
+    let run = [];
+    for (const it of items) {
+      ;
+      if (it.group) {
+        ;
+        if (run.length > 0) {
+          ;
+          out = [...out, { label: "", entries: run }];
+          run = [];
+        }
+        ;
+        let entries = menuEntries(it.children);
+        if (entries.length > 0) {
+          ;
+          out = [...out, { label: it.label, entries }];
+        }
+        ;
+      } else {
+        ;
+        run = [...run, it];
+      }
+      ;
+    }
+    ;
+    if (run.length > 0) {
+      ;
+      out = [...out, { label: "", entries: run }];
+    }
+    ;
+    return out;
+  }
+  function menuDividerBefore(items, k) {
+    if (!_drawsEntries(items[k])) {
+      ;
+      return false;
+    }
+    ;
+    let last = -1;
+    for (const [i, it] of items.entries()) {
+      ;
+      if (i < k && (!it.group || menuEntries(it.children).length > 0)) {
+        ;
+        last = i;
+      }
+      ;
+    }
+    ;
+    return last >= 0 && (items[k].group || items[last].group);
+  }
+  function _drawsEntries(it) {
+    return !it.group || menuEntries(it.children).length > 0;
   }
   var __slot0 = [];
   var __rendering0 = false;
@@ -213,51 +454,152 @@ body { font-family: system-ui, sans-serif; }
           let __place0_prev = __slot0;
           let __place0_i = 0;
           __slot0 = [];
-          for (const [i, it] of [{ label: "Size", disabled: false, checked: false, children: [{ label: "Default", disabled: false, checked: state.size === "Medium", children: [], select: () => {
+          for (const [i, it] of [{ label: "Size", disabled: false, checked: false, group: false, children: [{ label: "Default", disabled: false, checked: state.size === "Medium", group: false, children: [], select: () => {
             state.size = "Medium";
             __renderSlot0(__slotAnchor_0);
-          } }, ...sizes.map((s) => ({ label: s, disabled: false, checked: s === state.size, children: [], select: () => {
+          } }, ...sizes.map((s) => ({ label: s, disabled: false, checked: s === state.size, group: false, children: [], select: () => {
             choose(s);
           } }))], select: () => {
           } }].entries()) {
-            let __n1 = document.createElement("details");
-            __n1.setAttribute("style", "position:relative");
-            let __n2 = document.createElement("summary");
-            __n2.textContent = it.label;
-            __n2.setAttribute("style", "padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;cursor:pointer;list-style-type:none");
-            __n2.setAttribute("role", "menuitem");
-            __n2.addEventListener("click", () => {
-              it.select();
-            });
-            __n1.appendChild(__n2);
-            if (it.children.length > 0) {
-              let __n3 = document.createElement("div");
-              __n3.setAttribute("style", "border:1px solid #ddd;padding:4px;display:flex;flex-direction:column;position:absolute;right:0px;z-index:100;background-color:#ffffff;border-radius:4px");
-              __n3.setAttribute("role", "menu");
-              for (const [j, sub] of it.children.entries()) {
-                let __n4 = document.createElement("button");
-                __n4.setAttribute("role", "menuitemcheckbox");
-                __n4.setAttribute("aria-checked", sub.checked ? "true" : "false");
-                __n4.disabled = sub.disabled;
-                __n4.textContent = sub.checked ? "\u2713 " + sub.label : sub.label;
-                __n4.setAttribute("style", "border:none;padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;text-align:left;white-space:nowrap;background-color:#00000000;cursor:pointer");
-                __n4.addEventListener("click", () => {
-                  sub.select();
+            if (it.group) {
+              for (const top of menuEntries(it.children)) {
+                let __n1 = document.createElement("details");
+                __n1.setAttribute("style", "position:relative");
+                let __n2 = document.createElement("summary");
+                __n2.textContent = top.label;
+                __n2.setAttribute("style", "padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;cursor:pointer;list-style-type:none");
+                __n2.setAttribute("role", "menuitem");
+                __n2.addEventListener("click", () => {
+                  top.select();
                 });
-                __n3.appendChild(__n4);
+                __n1.appendChild(__n2);
+                if (menuEntries(top.children).length > 0) {
+                  let __n3 = document.createElement("div");
+                  __n3.setAttribute("style", "border:1px solid #ddd;padding:4px;display:flex;flex-direction:column;position:absolute;right:0px;z-index:100;background-color:#ffffff;border-radius:4px");
+                  __n3.setAttribute("role", "menu");
+                  for (const [k, t] of menuSections(top.children).entries()) {
+                    if (k > 0) {
+                      let __n4 = document.createElement("hr");
+                      __n4.setAttribute("role", "separator");
+                      __n4.setAttribute("style", "border:none;margin-top:4px;margin-bottom:4px;height:1px;background-color:#dddddd");
+                      __n3.appendChild(__n4);
+                    }
+                    if (t.label !== "") {
+                      let __n5 = document.createElement("div");
+                      __n5.setAttribute("role", "presentation");
+                      __n5.textContent = t.label;
+                      __n5.setAttribute("style", "padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;font-size:12px;opacity:0.6");
+                      __n3.appendChild(__n5);
+                    }
+                    for (const sub of t.entries) {
+                      let __n6 = document.createElement("button");
+                      __n6.setAttribute("role", "menuitemcheckbox");
+                      __n6.setAttribute("aria-checked", sub.checked ? "true" : "false");
+                      __n6.disabled = sub.disabled;
+                      __n6.textContent = sub.checked ? "\u2713 " + sub.label : sub.label;
+                      __n6.setAttribute("style", "border:none;padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;text-align:left;white-space:nowrap;background-color:#00000000;cursor:pointer");
+                      __n6.addEventListener("click", () => {
+                        sub.select();
+                      });
+                      __n3.appendChild(__n6);
+                    }
+                  }
+                  __n1.appendChild(__n3);
+                }
+                let __place0_i_ref0 = null;
+                if (__place0_i < __place0_prev.length) {
+                  __place0_i_ref0 = __place0_prev[__place0_i];
+                }
+                if (__place0_i_ref0 === __n1) {
+                  __place0_i = __place0_i + 1;
+                } else {
+                  parent.insertBefore(__n1, __place0_i_ref0);
+                }
+                __slot0.push(__n1);
               }
-              __n1.appendChild(__n3);
-            }
-            let __place0_i_ref0 = null;
-            if (__place0_i < __place0_prev.length) {
-              __place0_i_ref0 = __place0_prev[__place0_i];
-            }
-            if (__place0_i_ref0 === __n1) {
-              __place0_i = __place0_i + 1;
             } else {
-              parent.insertBefore(__n1, __place0_i_ref0);
+              let __n7 = document.createElement("details");
+              __n7.setAttribute("style", "position:relative");
+              let __n8 = document.createElement("summary");
+              __n8.textContent = it.label;
+              __n8.setAttribute("style", "padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;cursor:pointer;list-style-type:none");
+              __n8.setAttribute("role", "menuitem");
+              __n8.addEventListener("click", () => {
+                it.select();
+              });
+              __n7.appendChild(__n8);
+              if (menuEntries(it.children).length > 0) {
+                let __n9 = document.createElement("div");
+                __n9.setAttribute("style", "border:1px solid #ddd;padding:4px;display:flex;flex-direction:column;position:absolute;right:0px;z-index:100;background-color:#ffffff;border-radius:4px");
+                __n9.setAttribute("role", "menu");
+                for (const [j, sub] of it.children.entries()) {
+                  if (menuDividerBefore(it.children, j)) {
+                    let __n10 = document.createElement("hr");
+                    __n10.setAttribute("role", "separator");
+                    __n10.setAttribute("style", "border:none;margin-top:4px;margin-bottom:4px;height:1px;background-color:#dddddd");
+                    __n9.appendChild(__n10);
+                  }
+                  if ((sub.group && menuEntries(sub.children).length > 0 ? sub.label : "") !== "") {
+                    let __n11 = document.createElement("div");
+                    __n11.setAttribute("role", "presentation");
+                    __n11.textContent = sub.group && menuEntries(sub.children).length > 0 ? sub.label : "";
+                    __n11.setAttribute("style", "padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;font-size:12px;opacity:0.6");
+                    __n9.appendChild(__n11);
+                  }
+                  if (sub.group) {
+                    for (const [m, g] of sub.children.entries()) {
+                      if (g.group) {
+                        for (const h of menuEntries(g.children)) {
+                          let __n12 = document.createElement("button");
+                          __n12.setAttribute("role", "menuitemcheckbox");
+                          __n12.setAttribute("aria-checked", h.checked ? "true" : "false");
+                          __n12.disabled = h.disabled;
+                          __n12.textContent = h.checked ? "\u2713 " + h.label : h.label;
+                          __n12.setAttribute("style", "border:none;padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;text-align:left;white-space:nowrap;background-color:#00000000;cursor:pointer");
+                          __n12.addEventListener("click", () => {
+                            h.select();
+                          });
+                          __n9.appendChild(__n12);
+                        }
+                      } else {
+                        let __n13 = document.createElement("button");
+                        __n13.setAttribute("role", "menuitemcheckbox");
+                        __n13.setAttribute("aria-checked", g.checked ? "true" : "false");
+                        __n13.disabled = g.disabled;
+                        __n13.textContent = g.checked ? "\u2713 " + g.label : g.label;
+                        __n13.setAttribute("style", "border:none;padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;text-align:left;white-space:nowrap;background-color:#00000000;cursor:pointer");
+                        __n13.addEventListener("click", () => {
+                          g.select();
+                        });
+                        __n9.appendChild(__n13);
+                      }
+                    }
+                  } else {
+                    let __n14 = document.createElement("button");
+                    __n14.setAttribute("role", "menuitemcheckbox");
+                    __n14.setAttribute("aria-checked", sub.checked ? "true" : "false");
+                    __n14.disabled = sub.disabled;
+                    __n14.textContent = sub.checked ? "\u2713 " + sub.label : sub.label;
+                    __n14.setAttribute("style", "border:none;padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;text-align:left;white-space:nowrap;background-color:#00000000;cursor:pointer");
+                    __n14.addEventListener("click", () => {
+                      sub.select();
+                    });
+                    __n9.appendChild(__n14);
+                  }
+                }
+                __n7.appendChild(__n9);
+              }
+              let __place0_i_ref1 = null;
+              if (__place0_i < __place0_prev.length) {
+                __place0_i_ref1 = __place0_prev[__place0_i];
+              }
+              if (__place0_i_ref1 === __n7) {
+                __place0_i = __place0_i + 1;
+              } else {
+                parent.insertBefore(__n7, __place0_i_ref1);
+              }
+              __slot0.push(__n7);
             }
-            __slot0.push(__n1);
           }
           for (const __place0_prev_e of __place0_prev) {
             if (__slot0.indexOf(__place0_prev_e) < 0) {
@@ -276,4 +618,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:5e7ffe7d424972c78f5cb5c1d0c33691
+pass sha256:ca4474c9f57e1aa502087554f3ba1696

@@ -155,7 +155,7 @@ sha256:00aeb53887b9bb563fb887d70daa0996
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:541962e34a79aaf01105cce776410393
+sha256:69b39052d0d7519faaad9aef60d445da
 {
   "results": [
     {
@@ -169,7 +169,7 @@ sha256:541962e34a79aaf01105cce776410393
   ]
 }
 -- testrun/gtk4/go/canvas.sngl/main/1 --
-sha256:59d4c162d2a0454acf527caba3d224f6
+sha256:3085b598686ee4c6f897ee9e30ebc043
 {
   "results": [
     {

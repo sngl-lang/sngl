@@ -106,6 +106,7 @@ type MenuItem__record struct {
 	Label    string
 	Disabled bool
 	Checked  bool
+	Group    bool
 	Children []MenuItem__record
 	Select   func()
 }
@@ -564,6 +565,7 @@ type MenuItem__record struct {
 	Label    string
 	Disabled bool
 	Checked  bool
+	Group    bool
 	Children []MenuItem__record
 	Select   func()
 }
@@ -625,6 +627,18 @@ func (m *Model) __init(preset map[string]bool) {
 	}
 }
 
+func MenuEntries(items []MenuItem__record) []MenuItem__record {
+	out := []MenuItem__record{}
+	for _, it := range items {
+		if it.Group {
+			out = slices.Concat(out, MenuEntries(it.Children))
+		} else {
+			out = slices.Concat(out, []MenuItem__record{it})
+		}
+	}
+	return out
+}
+
 func (m *Model) __renderSlot0(__parent *fyne.Container) {
 	if m.__rendering0 {
 		m.__renderAgain0 = true
@@ -666,6 +680,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 					m.main__menu.SetLabel(it.Label)
 					m.main__menu.SetDisabled(it.Disabled)
 					m.main__menu.SetChecked(it.Checked)
+					m.main__menu.SetGroup(it.Group)
 					m.__list_main__menu(fmt.Sprint(i), m.main__menu)
 					m.main__menu.OnSelect = func() {
 						it.Select()
@@ -675,9 +690,20 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 						m.main__menu__children.SetLabel(sub.Label)
 						m.main__menu__children.SetDisabled(sub.Disabled)
 						m.main__menu__children.SetChecked(sub.Checked)
+						m.main__menu__children.SetGroup(sub.Group)
 						m.__list_main__menu__children(((fmt.Sprint(i) + "/") + fmt.Sprint(j)), m.main__menu__children)
 						m.main__menu__children.OnSelect = func() {
 							sub.Select()
+						}
+						for _, g := range MenuEntries(sub.Children) {
+							__n0 := fynelayout.NewMenuEntry()
+							__n0.SetLabel(g.Label)
+							__n0.SetDisabled(g.Disabled)
+							__n0.SetChecked(g.Checked)
+							__n0.OnSelect = func() {
+								g.Select()
+							}
+							m.main__menu__children.Add(__n0)
 						}
 						m.main__menu.Add(m.main__menu__children)
 					}
@@ -897,6 +923,7 @@ type MenuItem__record struct {
 	Label    string
 	Disabled bool
 	Checked  bool
+	Group    bool
 	Children []MenuItem__record
 	Select   func()
 }
@@ -960,6 +987,7 @@ type _MenuEntryState struct {
 	Labeled  bool
 	Disabled bool
 	Checked  bool
+	Group    bool
 	Select   func()
 }
 
@@ -1272,7 +1300,7 @@ func _rtMenuEntrySetChecked(entry cgo.Widget, checked bool) {
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-menu-entry"))
 	if e != nil {
 		if (*(e)).Checked != checked {
-			_setMenuEntry(w, _MenuEntryState{Label: (*(e)).Label, Labeled: (*(e)).Labeled, Disabled: (*(e)).Disabled, Checked: checked, Select: (*(e)).Select})
+			_setMenuEntry(w, _MenuEntryState{Label: (*(e)).Label, Labeled: (*(e)).Labeled, Disabled: (*(e)).Disabled, Checked: checked, Group: (*(e)).Group, Select: (*(e)).Select})
 			_entryChanged(w)
 		}
 	}
@@ -1288,7 +1316,23 @@ func _rtMenuEntrySetDisabled(entry cgo.Widget, disabled bool) {
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-menu-entry"))
 	if e != nil {
 		if (*(e)).Disabled != disabled {
-			_setMenuEntry(w, _MenuEntryState{Label: (*(e)).Label, Labeled: (*(e)).Labeled, Disabled: disabled, Checked: (*(e)).Checked, Select: (*(e)).Select})
+			_setMenuEntry(w, _MenuEntryState{Label: (*(e)).Label, Labeled: (*(e)).Labeled, Disabled: disabled, Checked: (*(e)).Checked, Group: (*(e)).Group, Select: (*(e)).Select})
+			_entryChanged(w)
+		}
+	}
+}
+
+func _rtMenuEntrySetGroup(entry cgo.Widget, group bool) {
+	w := entry
+	e := func(h any) *_MenuEntryState {
+		if v, ok := h.(_MenuEntryState); ok {
+			return &v
+		}
+		return nil
+	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-menu-entry"))
+	if e != nil {
+		if (*(e)).Group != group {
+			_setMenuEntry(w, _MenuEntryState{Label: (*(e)).Label, Labeled: (*(e)).Labeled, Disabled: (*(e)).Disabled, Checked: (*(e)).Checked, Group: group, Select: (*(e)).Select})
 			_entryChanged(w)
 		}
 	}
@@ -1304,7 +1348,7 @@ func _rtMenuEntrySetLabel(entry cgo.Widget, label string) {
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-menu-entry"))
 	if e != nil {
 		if !(*(e)).Labeled || ((*(e)).Label != label) {
-			_setMenuEntry(w, _MenuEntryState{Label: label, Labeled: true, Disabled: (*(e)).Disabled, Checked: (*(e)).Checked, Select: (*(e)).Select})
+			_setMenuEntry(w, _MenuEntryState{Label: label, Labeled: true, Disabled: (*(e)).Disabled, Checked: (*(e)).Checked, Group: (*(e)).Group, Select: (*(e)).Select})
 			_entryChanged(w)
 		}
 	}
@@ -1319,7 +1363,7 @@ func _rtMenuEntryOnSelect(entry cgo.Widget, select__r0 func()) {
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-menu-entry"))
 	if e != nil {
-		_setMenuEntry(w, _MenuEntryState{Label: (*(e)).Label, Labeled: (*(e)).Labeled, Disabled: (*(e)).Disabled, Checked: (*(e)).Checked, Select: select__r0})
+		_setMenuEntry(w, _MenuEntryState{Label: (*(e)).Label, Labeled: (*(e)).Labeled, Disabled: (*(e)).Disabled, Checked: (*(e)).Checked, Group: (*(e)).Group, Select: select__r0})
 	}
 }
 
@@ -1405,6 +1449,18 @@ func _captureAlone(width int, height int, root cgo.Widget, wrapper cgo.Widget) {
 	cgo.GObjectSetData((cgo.Object)(unsafe.Pointer((cgo.Widget)(unsafe.Pointer(win)))), "sngl-capture-wrapper", cgo.Pointer(wrapper))
 	cgo.GObjectSetData((cgo.Object)(unsafe.Pointer(root)), "sngl-capture-window", cgo.Pointer(win))
 	cgo.GtkWindowPresent(win)
+}
+
+func MenuEntries(items []MenuItem__record) []MenuItem__record {
+	out := []MenuItem__record{}
+	for _, it := range items {
+		if it.Group {
+			out = slices.Concat(out, MenuEntries(it.Children))
+		} else {
+			out = slices.Concat(out, []MenuItem__record{it})
+		}
+	}
+	return out
 }
 
 func _setToplevel(box cgo.Widget, t _ToplevelState) {
@@ -1718,7 +1774,18 @@ func _menuApply(box cgo.Widget) {
 		if button != nil {
 			menu := cgo.GMenuNew()
 			group := cgo.GSimpleActionGroupNew()
-			_menuItemsFrom(cgo.GtkWidgetGetFirstChild(box), menu, group, 0)
+			var __lt2 *cgo.Widget
+			if _leavesFrom(cgo.GtkWidgetGetFirstChild(box)) == 1 {
+				__lt2 = _firstLeafFrom(cgo.GtkWidgetGetFirstChild(box))
+			} else {
+				__lt2 = nil
+			}
+			only := __lt2
+			if (only != nil) && (_entriesFrom(cgo.GtkWidgetGetFirstChild((*(only)))) > 0) {
+				_menuLeavesFrom(_sectionless(cgo.GtkWidgetGetFirstChild((*(only)))), menu, group, 0, _checkedFrom(cgo.GtkWidgetGetFirstChild((*(only)))))
+			} else {
+				_menuItemsFrom(_sectionless(cgo.GtkWidgetGetFirstChild(box)), menu, group, 0)
+			}
 			cgo.GtkWidgetInsertActionGroup((cgo.Widget)(unsafe.Pointer((*(win)))), "sngl", (cgo.Actions)(unsafe.Pointer(group)))
 			cgo.GtkMenuButtonSetPopover((cgo.MenuButton)(unsafe.Pointer((*(button)))), cgo.GtkPopoverMenuNewFromModel((cgo.MenuModel)(unsafe.Pointer(menu))))
 			cgo.GObjectUnref(cgo.Pointer(group))
@@ -2015,13 +2082,13 @@ func _lookPlace(w cgo.Widget) {
 	var cross int = 0
 	if parent != nil {
 		if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer((*(parent))))), cgo.GtkOrientableGetType()) {
-			var __lt7 int
+			var __lt8 int
 			if int(_boxAxis((*(parent)))) == 0 {
-				__lt7 = 0
+				__lt8 = 0
 			} else {
-				__lt7 = 1
+				__lt8 = 1
 			}
-			mainAxis = __lt7
+			mainAxis = __lt8
 		}
 		cross = _lookOf((*(parent))).Cross
 	}
@@ -2046,23 +2113,23 @@ func _lookPlace(w cgo.Widget) {
 		}
 	}
 	l := _lookOf(w)
-	var __lt8 bool
+	var __lt9 bool
 	if mainAxis == 1 {
-		__lt8 = (l.Width > 0)
+		__lt9 = (l.Width > 0)
 	} else {
-		__lt8 = (l.Height > 0)
+		__lt9 = (l.Height > 0)
 	}
-	fixed := __lt8
+	fixed := __lt9
 	if (mainAxis < 0) || ((cross == 0) && !fixed) {
 		_unalign(w)
 	} else {
-		var __lt9 int
+		var __lt10 int
 		if mainAxis == 1 {
-			__lt9 = 0
+			__lt10 = 0
 		} else {
-			__lt9 = 1
+			__lt10 = 1
 		}
-		var axis int = __lt9
+		var axis int = __lt10
 		_lookEnsure(w)
 		_watchParent(w)
 		if _lookOf(w).Aligned && (_lookOf(w).AlignAxis != axis) {
@@ -2075,13 +2142,13 @@ func _lookPlace(w cgo.Widget) {
 			a.Align0 = _alignOn(w, axis)
 			_setLookState(w, a)
 		}
-		var __lt10 int
+		var __lt11 int
 		if cross == 0 {
-			__lt10 = 1
+			__lt11 = 1
 		} else {
-			__lt10 = _crossAlign(cross)
+			__lt11 = _crossAlign(cross)
 		}
-		_setAlignOn(w, axis, __lt10)
+		_setAlignOn(w, axis, __lt11)
 	}
 }
 
@@ -2362,7 +2429,68 @@ func _barApply(box cgo.Widget) {
 	}
 }
 
-func _menuItemsFrom(c *cgo.Widget, menu cgo.Menu, group cgo.ActionGroup, n int) int {
+func _leavesFrom(c *cgo.Widget) int {
+	if c != nil {
+		var rest int = _leavesFrom(cgo.GtkWidgetGetNextSibling((*(c))))
+		e := func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
+		if e != nil {
+			var __lt12 int
+			if (*(e)).Group {
+				__lt12 = _leavesFrom(cgo.GtkWidgetGetFirstChild((*(c))))
+			} else {
+				__lt12 = 1
+			}
+			return (rest + __lt12)
+		}
+		return rest
+	}
+	return 0
+}
+
+func _firstLeafFrom(c *cgo.Widget) *cgo.Widget {
+	if c != nil {
+		e := func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
+		if e != nil {
+			if !(*(e)).Group {
+				return c
+			}
+			inner := _firstLeafFrom(cgo.GtkWidgetGetFirstChild((*(c))))
+			if inner != nil {
+				return inner
+			}
+		}
+		return _firstLeafFrom(cgo.GtkWidgetGetNextSibling((*(c))))
+	}
+	return nil
+}
+
+func _entriesFrom(c *cgo.Widget) int {
+	if c != nil {
+		var rest int = _entriesFrom(cgo.GtkWidgetGetNextSibling((*(c))))
+		if func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry")) != nil {
+			return (rest + 1)
+		}
+		return rest
+	}
+	return 0
+}
+
+func _menuLeavesFrom(c *cgo.Widget, sub cgo.Menu, group cgo.ActionGroup, n int, checkable bool) int {
 	if c != nil {
 		var next int = n
 		e := func(h any) *_MenuEntryState {
@@ -2372,13 +2500,76 @@ func _menuItemsFrom(c *cgo.Widget, menu cgo.Menu, group cgo.ActionGroup, n int) 
 			return nil
 		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
 		if e != nil {
-			if _entriesFrom(cgo.GtkWidgetGetFirstChild((*(c)))) == 0 {
-				next = _menuAdd(menu, group, n, (*(c)), (*(e)).Checked)
+			if !(*(e)).Group {
+				next = _menuAdd(sub, group, n, (*(c)), checkable)
 			} else {
-				sub := cgo.GMenuNew()
-				next = _menuLeavesFrom(cgo.GtkWidgetGetFirstChild((*(c))), sub, group, n, _checkedFrom(cgo.GtkWidgetGetFirstChild((*(c)))))
-				cgo.GMenuAppendSubmenu(menu, (*(e)).Label, (cgo.MenuModel)(unsafe.Pointer(sub)))
-				cgo.GObjectUnref(cgo.Pointer(sub))
+				if _leavesFrom(cgo.GtkWidgetGetFirstChild((*(c)))) > 0 {
+					inner := cgo.GtkWidgetGetFirstChild((*(c)))
+					next = _menuSection(sub, (*(e)).Label, func(sec cgo.Menu) int { return _menuLeavesFrom(inner, sec, group, n, checkable) })
+				}
+			}
+		}
+		return _menuLeavesFrom(cgo.GtkWidgetGetNextSibling((*(c))), sub, group, next, checkable)
+	}
+	return n
+}
+
+func _sectionless(c *cgo.Widget) *cgo.Widget {
+	first := _firstEntryFrom(c)
+	if (first != nil) && (_entriesFrom(c) == 1) {
+		e := func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(first)))), "sngl-menu-entry"))
+		if ((e != nil) && (*(e)).Group) && ((*(e)).Label == "") {
+			return _sectionless(cgo.GtkWidgetGetFirstChild((*(first))))
+		}
+	}
+	return c
+}
+
+func _checkedFrom(c *cgo.Widget) bool {
+	if c != nil {
+		e := func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
+		if (e != nil) && ((*(e)).Checked || ((*(e)).Group && _checkedFrom(cgo.GtkWidgetGetFirstChild((*(c)))))) {
+			return true
+		}
+		return _checkedFrom(cgo.GtkWidgetGetNextSibling((*(c))))
+	}
+	return false
+}
+
+func _menuItemsFrom(c *cgo.Widget, menu cgo.Menu, group cgo.ActionGroup, n int) int {
+	if c != nil {
+		var next int = n
+		e := func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
+		if (e != nil) && (*(e)).Group {
+			if _leavesFrom(cgo.GtkWidgetGetFirstChild((*(c)))) > 0 {
+				inner := cgo.GtkWidgetGetFirstChild((*(c)))
+				next = _menuSection(menu, (*(e)).Label, func(sec cgo.Menu) int { return _menuItemsFrom(inner, sec, group, n) })
+			}
+		} else {
+			if e != nil {
+				if _leavesFrom(cgo.GtkWidgetGetFirstChild((*(c)))) == 0 {
+					next = _menuAdd(menu, group, n, (*(c)), (*(e)).Checked)
+				} else {
+					sub := cgo.GMenuNew()
+					next = _menuLeavesFrom(_sectionless(cgo.GtkWidgetGetFirstChild((*(c)))), sub, group, n, _checkedFrom(cgo.GtkWidgetGetFirstChild((*(c)))))
+					cgo.GMenuAppendSubmenu(menu, (*(e)).Label, (cgo.MenuModel)(unsafe.Pointer(sub)))
+					cgo.GObjectUnref(cgo.Pointer(sub))
+				}
 			}
 		}
 		return _menuItemsFrom(cgo.GtkWidgetGetNextSibling((*(c))), menu, group, next)
@@ -2629,23 +2820,23 @@ func _restoreExpand(w cgo.Widget) {
 }
 
 func _expand(w cgo.Widget, axis int) bool {
-	var __lt17 bool
+	var __lt19 bool
 	if axis == 0 {
-		__lt17 = cgo.GtkWidgetGetHexpand(w)
+		__lt19 = cgo.GtkWidgetGetHexpand(w)
 	} else {
-		__lt17 = cgo.GtkWidgetGetVexpand(w)
+		__lt19 = cgo.GtkWidgetGetVexpand(w)
 	}
-	return __lt17
+	return __lt19
 }
 
 func _expandSet(w cgo.Widget, axis int) bool {
-	var __lt18 bool
+	var __lt20 bool
 	if axis == 0 {
-		__lt18 = cgo.GtkWidgetGetHexpandSet(w)
+		__lt20 = cgo.GtkWidgetGetHexpandSet(w)
 	} else {
-		__lt18 = cgo.GtkWidgetGetVexpandSet(w)
+		__lt20 = cgo.GtkWidgetGetVexpandSet(w)
 	}
-	return __lt18
+	return __lt20
 }
 
 func _setExpand(w cgo.Widget, axis int, on bool) {
@@ -2693,13 +2884,13 @@ func _lookEnsure(w cgo.Widget) {
 }
 
 func _alignOn(w cgo.Widget, axis int) int {
-	var __lt19 int
+	var __lt21 int
 	if axis == 0 {
-		__lt19 = int(cgo.GtkWidgetGetHalign(w))
+		__lt21 = int(cgo.GtkWidgetGetHalign(w))
 	} else {
-		__lt19 = int(cgo.GtkWidgetGetValign(w))
+		__lt21 = int(cgo.GtkWidgetGetValign(w))
 	}
-	return __lt19
+	return __lt21
 }
 
 func _setAlignOn(w cgo.Widget, axis int, align int) {
@@ -2775,13 +2966,13 @@ func _flexMode(box cgo.Widget) int {
 	if (heightForWidth == 0) && (widthForHeight == 0) {
 		return 2
 	}
-	var __lt20 int
+	var __lt22 int
 	if widthForHeight > heightForWidth {
-		__lt20 = 1
+		__lt22 = 1
 	} else {
-		__lt20 = 0
+		__lt22 = 0
 	}
-	return __lt20
+	return __lt22
 }
 
 func _flexMeasure(box cgo.Widget, orientation int, forSize int) Measured {
@@ -2815,29 +3006,29 @@ func _flexMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 		for i < n {
 			var cmin int = 0
 			var cnat int = 0
-			var __lt21 int
+			var __lt23 int
 			if sized {
-				__lt21 = sizes__r0[i]
+				__lt23 = sizes__r0[i]
 			} else {
-				__lt21 = -1
+				__lt23 = -1
 			}
-			__ref3 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, __lt21, cmin, cnat, nil, nil))
+			__ref3 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, __lt23, cmin, cnat, nil, nil))
 			cmin = __ref3.Out3
 			cnat = __ref3.Out4
-			var __lt22 int
+			var __lt24 int
 			if cmin > minimum {
-				__lt22 = cmin
+				__lt24 = cmin
 			} else {
-				__lt22 = minimum
+				__lt24 = minimum
 			}
-			minimum = __lt22
-			var __lt23 int
+			minimum = __lt24
+			var __lt25 int
 			if cnat > natural {
-				__lt23 = cnat
+				__lt25 = cnat
 			} else {
-				__lt23 = natural
+				__lt25 = natural
 			}
-			natural = __lt23
+			natural = __lt25
 			i += 1
 		}
 	}
@@ -2847,23 +3038,23 @@ func _flexMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 func _flexAllocate(box cgo.Widget, width int, height int, baseline int) {
 	var axis int = int(_boxAxis(box))
 	row := (axis == 0)
-	var __lt24 int
+	var __lt26 int
 	if row {
-		__lt24 = width
+		__lt26 = width
 	} else {
-		__lt24 = height
+		__lt26 = height
 	}
-	var along int = __lt24
+	var along int = __lt26
 	kids := _childrenOf(box, true)
 	var n int = len(kids)
 	if n > 0 {
-		var __lt25 int
+		var __lt27 int
 		if row {
-			__lt25 = height
+			__lt27 = height
 		} else {
-			__lt25 = width
+			__lt27 = width
 		}
-		flex := _flexSizes(box, axis, along, __lt25, kids)
+		flex := _flexSizes(box, axis, along, __lt27, kids)
 		sizes__r1 := flex.Sizes
 		var spare int = flex.Spare
 		var lead int = 0
@@ -2900,21 +3091,21 @@ func _flexAllocate(box cgo.Widget, width int, height int, baseline int) {
 		var i int = 0
 		for i < n {
 			if i > 0 {
-				var __lt26 int
+				var __lt28 int
 				if i <= rest {
-					__lt26 = 1
+					__lt28 = 1
 				} else {
-					__lt26 = 0
+					__lt28 = 0
 				}
-				pos += ((spacing + between) + __lt26)
+				pos += ((spacing + between) + __lt28)
 			}
-			var __lt27 int
+			var __lt29 int
 			if rtl {
-				__lt27 = ((along - pos) - sizes__r1[i])
+				__lt29 = ((along - pos) - sizes__r1[i])
 			} else {
-				__lt27 = pos
+				__lt29 = pos
 			}
-			var at int = __lt27
+			var at int = __lt29
 			if row {
 				_place(kids[i], at, 0, sizes__r1[i], height)
 			} else {
@@ -2959,66 +3150,66 @@ func _gridMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 			__ref4 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, -1, cmin, cnat, nil, nil))
 			cmin = __ref4.Out3
 			cnat = __ref4.Out4
-			var __lt28 int
+			var __lt30 int
 			if cmin > widest {
-				__lt28 = cmin
+				__lt30 = cmin
 			} else {
-				__lt28 = widest
+				__lt30 = widest
 			}
-			widest = __lt28
-			var __lt29 int
+			widest = __lt30
+			var __lt31 int
 			if cnat > widestNatural {
-				__lt29 = cnat
+				__lt31 = cnat
 			} else {
-				__lt29 = widestNatural
+				__lt31 = widestNatural
 			}
-			widestNatural = __lt29
+			widestNatural = __lt31
 			sum += cnat
 			i += 1
 		}
 		if columns > 0 {
-			var __lt30 int
+			var __lt32 int
 			if columns < n {
-				__lt30 = columns
+				__lt32 = columns
 			} else {
-				__lt30 = n
+				__lt32 = n
 			}
-			var across int = __lt30
-			var __lt31 int
+			var across int = __lt32
+			var __lt33 int
 			if across > 1 {
-				__lt31 = (gap * (across - 1))
+				__lt33 = (gap * (across - 1))
 			} else {
-				__lt31 = 0
+				__lt33 = 0
 			}
-			var gaps int = __lt31
+			var gaps int = __lt33
 			minimum = ((widest * across) + gaps)
 			natural = ((widestNatural * across) + gaps)
 		} else {
 			minimum = widest
-			var __lt32 int
+			var __lt34 int
 			if n > 1 {
-				__lt32 = (gap * (n - 1))
+				__lt34 = (gap * (n - 1))
 			} else {
-				__lt32 = 0
+				__lt34 = 0
 			}
-			natural = (sum + __lt32)
+			natural = (sum + __lt34)
 		}
 		var asked int = _lookOf(box).Width
 		if asked > 0 {
-			var __lt33 int
+			var __lt35 int
 			if natural < asked {
-				__lt33 = natural
+				__lt35 = natural
 			} else {
-				__lt33 = asked
+				__lt35 = asked
 			}
-			natural = __lt33
-			var __lt34 int
+			natural = __lt35
+			var __lt36 int
 			if minimum > natural {
-				__lt34 = minimum
+				__lt36 = minimum
 			} else {
-				__lt34 = natural
+				__lt36 = natural
 			}
-			natural = __lt34
+			natural = __lt36
 		}
 	} else {
 		if n > 0 {
@@ -3055,13 +3246,13 @@ func _gridAllocate(box cgo.Widget, width int, height int, baseline int) {
 			var x int = 0
 			var i int = start
 			for i < rows.Ends[r] {
-				var __lt35 int
+				var __lt37 int
 				if rtl {
-					__lt35 = ((width - x) - rows.Widths[i])
+					__lt37 = ((width - x) - rows.Widths[i])
 				} else {
-					__lt35 = x
+					__lt37 = x
 				}
-				_place(kids[i], __lt35, y, rows.Widths[i], heights[r])
+				_place(kids[i], __lt37, y, rows.Widths[i], heights[r])
 				x += (rows.Widths[i] + gap)
 				i += 1
 			}
@@ -3133,33 +3324,33 @@ func _lookText(w cgo.Widget, t cgo.Widget, align int, lines int, wrap int) {
 			lb := (cgo.PGtkLabel)(unsafe.Pointer(t))
 			cgo.GtkLabelSetXalign(lb, cgo.CFloat(x))
 			cgo.GtkLabelSetJustify(lb, int(justify))
-			var __lt36 int
+			var __lt38 int
 			if lines > 0 {
-				__lt36 = lines
+				__lt38 = lines
 			} else {
-				__lt36 = l.Lines0
+				__lt38 = l.Lines0
 			}
-			cgo.GtkLabelSetLines(lb, __lt36)
-			var __lt37 int
+			cgo.GtkLabelSetLines(lb, __lt38)
+			var __lt39 int
 			if lines > 0 {
-				__lt37 = 3
+				__lt39 = 3
 			} else {
-				__lt37 = l.Ellipsize0
+				__lt39 = l.Ellipsize0
 			}
-			cgo.GtkLabelSetEllipsize(lb, int(__lt37))
-			var __lt39 bool
+			cgo.GtkLabelSetEllipsize(lb, int(__lt39))
+			var __lt41 bool
 			if (lines > 0) || (wrap == 2) {
-				__lt39 = true
+				__lt41 = true
 			} else {
-				var __lt38 bool
+				var __lt40 bool
 				if wrap == 1 {
-					__lt38 = false
+					__lt40 = false
 				} else {
-					__lt38 = l.Wrap0
+					__lt40 = l.Wrap0
 				}
-				__lt39 = __lt38
+				__lt41 = __lt40
 			}
-			cgo.GtkLabelSetWrap(lb, __lt39)
+			cgo.GtkLabelSetWrap(lb, __lt41)
 		} else {
 			cgo.GtkEditableSetAlignment((cgo.Editable)(unsafe.Pointer(t)), cgo.CFloat(x))
 		}
@@ -3191,13 +3382,13 @@ func _labelMeasure(w cgo.Widget, orientation int, forSize int) Measured {
 	natural = __ref5.Out5
 	minimumBaseline = __ref5.Out6
 	naturalBaseline = __ref5.Out7
-	var __lt40 int
+	var __lt42 int
 	if orientation == 0 {
-		__lt40 = l.LabelWidth
+		__lt42 = l.LabelWidth
 	} else {
-		__lt40 = l.LabelHeight
+		__lt42 = l.LabelHeight
 	}
-	var want int = __lt40
+	var want int = __lt42
 	if want > 0 {
 		minimum = want
 		natural = want
@@ -3242,13 +3433,13 @@ func _keyName(keyval int, state int) string {
 		return ""
 	}
 	if ((((state / 4) % 2) != 0) || (((state / 8) % 2) != 0)) || ((((state / 268435456) % 2) != 0) || (((state / 67108864) % 2) != 0)) {
-		var __lt41 int
+		var __lt43 int
 		if ((state / 1) % 2) != 0 {
-			__lt41 = int(cgo.GUnicharToupper(int(r)))
+			__lt43 = int(cgo.GUnicharToupper(int(r)))
 		} else {
-			__lt41 = int(cgo.GUnicharTolower(int(r)))
+			__lt43 = int(cgo.GUnicharTolower(int(r)))
 		}
-		r = __lt41
+		r = __lt43
 	}
 	return func(c int) string {
 		if c < 0 || c > utf8.MaxRune {
@@ -3298,22 +3489,6 @@ func _barApplyTo(box cgo.Widget, win cgo.Window) {
 	cgo.SnglSearchApply(box)
 }
 
-func _entriesFrom(c *cgo.Widget) int {
-	if c != nil {
-		var rest int = _entriesFrom(cgo.GtkWidgetGetNextSibling((*(c))))
-		if func(h any) *_MenuEntryState {
-			if v, ok := h.(_MenuEntryState); ok {
-				return &v
-			}
-			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry")) != nil {
-			return (rest + 1)
-		}
-		return rest
-	}
-	return 0
-}
-
 func _menuAdd(menu cgo.Menu, group cgo.ActionGroup, n int, w cgo.Widget, checkable bool) int {
 	e := func(h any) *_MenuEntryState {
 		if v, ok := h.(_MenuEntryState); ok {
@@ -3336,36 +3511,27 @@ func _menuAdd(menu cgo.Menu, group cgo.ActionGroup, n int, w cgo.Widget, checkab
 	return (n + 1)
 }
 
-func _menuLeavesFrom(c *cgo.Widget, sub cgo.Menu, group cgo.ActionGroup, n int, checkable bool) int {
+func _menuSection(menu cgo.Menu, label string, fill func(cgo.Menu) int) int {
+	sec := cgo.GMenuNew()
+	var next int = fill(sec)
+	cgo.SnglMenuAppendSection(menu, label, (cgo.MenuModel)(unsafe.Pointer(sec)))
+	cgo.GObjectUnref(cgo.Pointer(sec))
+	return next
+}
+
+func _firstEntryFrom(c *cgo.Widget) *cgo.Widget {
 	if c != nil {
-		var next int = n
 		if func(h any) *_MenuEntryState {
 			if v, ok := h.(_MenuEntryState); ok {
 				return &v
 			}
 			return nil
 		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry")) != nil {
-			next = _menuAdd(sub, group, n, (*(c)), checkable)
+			return c
 		}
-		return _menuLeavesFrom(cgo.GtkWidgetGetNextSibling((*(c))), sub, group, next, checkable)
+		return _firstEntryFrom(cgo.GtkWidgetGetNextSibling((*(c))))
 	}
-	return n
-}
-
-func _checkedFrom(c *cgo.Widget) bool {
-	if c != nil {
-		e := func(h any) *_MenuEntryState {
-			if v, ok := h.(_MenuEntryState); ok {
-				return &v
-			}
-			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
-		if (e != nil) && (*(e)).Checked {
-			return true
-		}
-		return _checkedFrom(cgo.GtkWidgetGetNextSibling((*(c))))
-	}
-	return false
+	return nil
 }
 
 func _iconDir(display cgo.Object) string {
@@ -3469,20 +3635,20 @@ func _lookWeight(c cgo.Widget, o int) float64 {
 	if l.Grow > 0.0 {
 		return l.Grow
 	}
-	var __lt52 bool
+	var __lt54 bool
 	if int(o) == 0 {
-		__lt52 = cgo.GtkWidgetGetHexpand(c)
+		__lt54 = cgo.GtkWidgetGetHexpand(c)
 	} else {
-		__lt52 = cgo.GtkWidgetGetVexpand(c)
+		__lt54 = cgo.GtkWidgetGetVexpand(c)
 	}
-	own := __lt52
-	var __lt53 float64
+	own := __lt54
+	var __lt55 float64
 	if own {
-		__lt53 = 1.0
+		__lt55 = 1.0
 	} else {
-		__lt53 = 0.0
+		__lt55 = 0.0
 	}
-	return __lt53
+	return __lt55
 }
 
 func _boxSpacing(box cgo.Widget) int {
@@ -3516,13 +3682,13 @@ func _flexSizes(box cgo.Widget, o int, along int, across int, kids []cgo.Widget)
 		weights += _lookWeight(kids[i], o)
 		i += 1
 	}
-	var __lt54 int
+	var __lt56 int
 	if spare > 0 {
-		__lt54 = spare
+		__lt56 = spare
 	} else {
-		__lt54 = 0
+		__lt56 = 0
 	}
-	var extra int = __lt54
+	var extra int = __lt56
 	sizes__r2 := _distribute(extra, minimums, naturals)
 	spare = extra
 	i = 0
@@ -3535,13 +3701,13 @@ func _flexSizes(box cgo.Widget, o int, along int, across int, kids []cgo.Widget)
 		if weights > 0.0 {
 			var w float64 = _lookWeight(kids[i], o)
 			if w > 0.0 {
-				var __lt55 int
+				var __lt57 int
 				if w == weights {
-					__lt55 = spare
+					__lt57 = spare
 				} else {
-					__lt55 = int((((float64(spare) * w) / weights) + 0.5))
+					__lt57 = int((((float64(spare) * w) / weights) + 0.5))
 				}
-				var share int = __lt55
+				var share int = __lt57
 				sizes__r2[i] = (sizes__r2[i] + share)
 				spare -= share
 				weights -= w
@@ -3549,13 +3715,13 @@ func _flexSizes(box cgo.Widget, o int, along int, across int, kids []cgo.Widget)
 		}
 		i += 1
 	}
-	var __lt56 int
+	var __lt58 int
 	if weights > 0.0 {
-		__lt56 = 0
+		__lt58 = 0
 	} else {
-		__lt56 = spare
+		__lt58 = spare
 	}
-	return _FlexSizes{Sizes: sizes__r2, Spare: __lt56}
+	return _FlexSizes{Sizes: sizes__r2, Spare: __lt58}
 }
 
 func _place(w cgo.Widget, x int, y int, width int, height int) {
@@ -3576,13 +3742,13 @@ func _gridHeights(kids []cgo.Widget, rows _GridRows) []int {
 			__ref7 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], 1, rows.Widths[i], minimum, natural, nil, nil))
 			minimum = __ref7.Out3
 			natural = __ref7.Out4
-			var __lt57 int
+			var __lt59 int
 			if natural > tall {
-				__lt57 = natural
+				__lt59 = natural
 			} else {
-				__lt57 = tall
+				__lt59 = tall
 			}
-			tall = __lt57
+			tall = __lt59
 			i += 1
 		}
 		heights = append(heights, tall)
@@ -3627,33 +3793,33 @@ func _gridRows(box cgo.Widget, room int, kids []cgo.Widget) _GridRows {
 		natural = __ref8.Out4
 		var w int = natural
 		if width >= 0 {
-			var __lt58 int
+			var __lt60 int
 			if natural < width {
-				__lt58 = natural
+				__lt60 = natural
 			} else {
-				__lt58 = width
+				__lt60 = width
 			}
-			w = __lt58
-			var __lt59 int
+			w = __lt60
+			var __lt61 int
 			if minimum > w {
-				__lt59 = minimum
+				__lt61 = minimum
 			} else {
-				__lt59 = w
+				__lt61 = w
 			}
-			w = __lt59
+			w = __lt61
 		}
 		widths = append(widths, w)
 		if ((run > 0) && (width >= 0)) && (((run + gap) + w) > width) {
 			ends = append(ends, i)
 			run = 0
 		}
-		var __lt60 int
+		var __lt62 int
 		if run > 0 {
-			__lt60 = gap
+			__lt62 = gap
 		} else {
-			__lt60 = 0
+			__lt62 = 0
 		}
-		run += (__lt60 + w)
+		run += (__lt62 + w)
 		i += 1
 	}
 	if n > 0 {
@@ -3707,13 +3873,13 @@ func _distribute(extra int, minimums []int, naturals []int) []int {
 		var k int = order[i]
 		var glue int = ((left + i) / (i + 1))
 		var gap int = (naturals[k] - minimums[k])
-		var __lt61 int
+		var __lt63 int
 		if glue < gap {
-			__lt61 = glue
+			__lt63 = glue
 		} else {
-			__lt61 = gap
+			__lt63 = gap
 		}
-		var add int = __lt61
+		var add int = __lt63
 		sizes__r3[k] = (sizes__r3[k] + add)
 		left -= add
 		i -= 1
@@ -3785,6 +3951,7 @@ func __renderSlot0(parent cgo.Widget) {
 					_rtMenuEntrySetLabel(__n0, it.Label)
 					_rtMenuEntrySetDisabled(__n0, it.Disabled)
 					_rtMenuEntrySetChecked(__n0, it.Checked)
+					_rtMenuEntrySetGroup(__n0, it.Group)
 					_rtMenuEntryOnSelect(__n0, func() {
 						it.Select()
 					})
@@ -3793,9 +3960,20 @@ func __renderSlot0(parent cgo.Widget) {
 						_rtMenuEntrySetLabel(__n1, sub.Label)
 						_rtMenuEntrySetDisabled(__n1, sub.Disabled)
 						_rtMenuEntrySetChecked(__n1, sub.Checked)
+						_rtMenuEntrySetGroup(__n1, sub.Group)
 						_rtMenuEntryOnSelect(__n1, func() {
 							sub.Select()
 						})
+						for _, g := range MenuEntries(sub.Children) {
+							__n2 := _rtMenuEntryNew()
+							_rtMenuEntrySetLabel(__n2, g.Label)
+							_rtMenuEntrySetDisabled(__n2, g.Disabled)
+							_rtMenuEntrySetChecked(__n2, g.Checked)
+							_rtMenuEntryOnSelect(__n2, func() {
+								g.Select()
+							})
+							_rtBoxAppend(__n1, __n2)
+						}
 						_rtBoxAppend(__n0, __n1)
 					}
 					__place0_i_ref0 := snglSome(m.__anchor0)
@@ -3955,8 +4133,14 @@ data class MenuItem__record(
     var label: String = "",
     var disabled: Boolean = false,
     var checked: Boolean = false,
+    var group: Boolean = false,
     var children: List<MenuItem__record> = listOf(),
     var select: () -> Unit = {  -> }
+)
+
+data class MenuSection(
+    var label: String = "",
+    var entries: List<MenuItem__record> = listOf()
 )
 
 fun _snglFloatStr(v: Double): String =
@@ -4001,13 +4185,51 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     state.size = s
 }) }).toTypedArray()), select = {  ->
 })).withIndex()) {
-                SnglMenuAction(label = it.label, enabled = !it.disabled, hasEntries = (it.children.size > 0), modifier = Modifier.testTag("main__menu").then(i.toString().let { __key -> Modifier.semantics { this[SnglCopy] = __key } }), onClick = {
-                    it.select()
-                }) {
-                    for ((j, sub) in it.children.withIndex()) {
-                        SnglMenuEntry(label = sub.label, enabled = !sub.disabled, checked = sub.checked, modifier = Modifier.testTag("main__menu__children").then(((i.toString() + "/") + j.toString()).let { __key -> Modifier.semantics { this[SnglCopy] = __key } }), onClick = {
-                            sub.select()
-                        })
+                if (it.group) {
+                    for (top in menuEntries(it.children)) {
+                        SnglMenuAction(label = top.label, enabled = !top.disabled, hasEntries = (menuEntries(top.children).size > 0), modifier = Modifier, onClick = {
+                            top.select()
+                        }) {
+                            for ((k, t) in menuSections(top.children).withIndex()) {
+                                if ((k > 0)) {
+                                    SnglMenuDivider()
+                                }
+                                for (sub in t.entries) {
+                                    SnglMenuEntry(label = sub.label, enabled = !sub.disabled, checked = sub.checked, modifier = Modifier, onClick = {
+                                        sub.select()
+                                    })
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    SnglMenuAction(label = it.label, enabled = !it.disabled, hasEntries = (menuEntries(it.children).size > 0), modifier = Modifier.testTag("main__menu").then(i.toString().let { __key -> Modifier.semantics { this[SnglCopy] = __key } }), onClick = {
+                        it.select()
+                    }) {
+                        for ((j, sub) in it.children.withIndex()) {
+                            if (menuDividerBefore(it.children, j)) {
+                                SnglMenuDivider()
+                            }
+                            if (sub.group) {
+                                for ((m, g) in sub.children.withIndex()) {
+                                    if (g.group) {
+                                        for (h in menuEntries(g.children)) {
+                                            SnglMenuEntry(label = h.label, enabled = !h.disabled, checked = h.checked, modifier = Modifier, onClick = {
+                                                h.select()
+                                            })
+                                        }
+                                    } else {
+                                        SnglMenuEntry(label = g.label, enabled = !g.disabled, checked = g.checked, modifier = Modifier, onClick = {
+                                            g.select()
+                                        })
+                                    }
+                                }
+                            } else {
+                                SnglMenuEntry(label = sub.label, enabled = !sub.disabled, checked = sub.checked, modifier = Modifier.testTag("main__menu__children").then(((i.toString() + "/") + j.toString()).let { __key -> Modifier.semantics { this[SnglCopy] = __key } }), onClick = {
+                                    sub.select()
+                                })
+                            }
+                        }
                     }
                 }
             }
@@ -4016,6 +4238,56 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
         }
     }
 }
+
+fun menuEntries(items: List<MenuItem__record>): List<MenuItem__record> {
+    var out = mutableListOf<MenuItem__record>()
+    for (it in items) {
+    	if (it.group) {
+    		out = (listOf(*out.toTypedArray(), *menuEntries(it.children).toTypedArray())).toMutableList()
+    	} else {
+    		out = (listOf(*out.toTypedArray(), it)).toMutableList()
+    	}
+    }
+    return out
+}
+
+fun menuSections(items: List<MenuItem__record>): List<MenuSection> {
+    var out = mutableListOf<MenuSection>()
+    var run = mutableListOf<MenuItem__record>()
+    for (it in items) {
+    	if (it.group) {
+    		if ((run.size > 0)) {
+    			out = (listOf(*out.toTypedArray(), MenuSection(entries = run))).toMutableList()
+    			run = (listOf<MenuItem__record>()).toMutableList()
+    		}
+    		var entries = menuEntries(it.children)
+    		if ((entries.size > 0)) {
+    			out = (listOf(*out.toTypedArray(), MenuSection(label = it.label, entries = entries))).toMutableList()
+    		}
+    	} else {
+    		run = (listOf(*run.toTypedArray(), it)).toMutableList()
+    	}
+    }
+    if ((run.size > 0)) {
+    	out = (listOf(*out.toTypedArray(), MenuSection(entries = run))).toMutableList()
+    }
+    return out
+}
+
+fun menuDividerBefore(items: List<MenuItem__record>, k: Int): Boolean {
+    if (!_drawsEntries(items[k])) {
+    	return false
+    }
+    var last = -1
+    for ((i, it) in items.withIndex()) {
+    	if (((i < k) && (!it.group || (menuEntries(it.children).size > 0)))) {
+    		last = i
+    	}
+    }
+    return ((last >= 0) && (items[k].group || items[last].group))
+}
+
+fun _drawsEntries(it: MenuItem__record): Boolean = (!it.group || (menuEntries(it.children).size > 0))
 -- out/kotlin/android/app/src/main/java/test/sngl/app/SnglAppBar.kt --
 package test.sngl.app
 
@@ -4038,6 +4310,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.IconButton
@@ -4209,6 +4482,13 @@ fun SnglMenuAction(
     }
 }
 
+// SnglMenuDivider sets a section of a SnglMenuAction's DropdownMenu apart from
+// the one before it.
+@Composable
+fun SnglMenuDivider() {
+    HorizontalDivider()
+}
+
 // SnglMenuEntry is an entry of a SnglMenuAction's DropdownMenu, a check before
 // it where it is checked, which closes the menu as it runs onClick.
 @Composable
@@ -4334,6 +4614,79 @@ window.__sngl_boot = () => {
   if (typeof window !== "undefined") {
     window.__sngl_state = state;
   }
+  function menuEntries(items) {
+    let out = [];
+    for (const it of items) {
+      ;
+      if (it.group) {
+        ;
+        out = [...out, ...menuEntries(it.children)];
+      } else {
+        ;
+        out = [...out, it];
+      }
+      ;
+    }
+    ;
+    return out;
+  }
+  function menuSections(items) {
+    let out = [];
+    let run = [];
+    for (const it of items) {
+      ;
+      if (it.group) {
+        ;
+        if (run.length > 0) {
+          ;
+          out = [...out, { label: "", entries: run }];
+          run = [];
+        }
+        ;
+        let entries = menuEntries(it.children);
+        if (entries.length > 0) {
+          ;
+          out = [...out, { label: it.label, entries }];
+        }
+        ;
+      } else {
+        ;
+        run = [...run, it];
+      }
+      ;
+    }
+    ;
+    if (run.length > 0) {
+      ;
+      out = [...out, { label: "", entries: run }];
+    }
+    ;
+    return out;
+  }
+  function menuDividerBefore(items, k) {
+    if (!_drawsEntries(items[k])) {
+      ;
+      return false;
+    }
+    ;
+    let last = -1;
+    for (const [i, it] of items.entries()) {
+      ;
+      if (i < k && (!it.group || menuEntries(it.children).length > 0)) {
+        ;
+        last = i;
+      }
+      ;
+    }
+    ;
+    return last >= 0 && (items[k].group || items[last].group);
+  }
+  function _drawsEntries(it) {
+    return !it.group || menuEntries(it.children).length > 0;
+  }
+  if (typeof window !== "undefined") {
+    Object.assign(window, { menuEntries, menuSections, menuDividerBefore, _drawsEntries });
+  }
   var __slot0 = [];
   var __rendering0 = false;
   var __renderAgain0 = false;
@@ -4349,58 +4702,159 @@ window.__sngl_boot = () => {
           let __place0_prev = __slot0;
           let __place0_i = 0;
           __slot0 = [];
-          for (const [i, it] of [{ label: "File", disabled: false, checked: false, children: [{ label: "Save", disabled: false, checked: false, children: [], select: () => {
+          for (const [i, it] of [{ label: "File", disabled: false, checked: false, group: false, children: [{ label: "Save", disabled: false, checked: false, group: false, children: [], select: () => {
             state.saved += 1;
-          } }, { label: "Close", disabled: true, checked: false, children: [], select: () => {
+          } }, { label: "Close", disabled: true, checked: false, group: false, children: [], select: () => {
           } }], select: () => {
-          } }, { label: "Size", disabled: false, checked: false, children: [...sizes.map((s) => ({ label: s, disabled: false, checked: s === state.size, children: [], select: () => {
+          } }, { label: "Size", disabled: false, checked: false, group: false, children: [...sizes.map((s) => ({ label: s, disabled: false, checked: s === state.size, group: false, children: [], select: () => {
             state.size = s;
             $2.textContent = state.size;
             __renderSlot0(__slotAnchor_0);
           } }))], select: () => {
           } }].entries()) {
-            let __n0 = document.createElement("details");
-            __n0.setAttribute("style", "position:relative");
-            let main__menu__items = document.createElement("summary");
-            main__menu__items.setAttribute("data-sngl-id", "main__menu__items");
-            main__menu__items.textContent = it.label;
-            main__menu__items.setAttribute("style", "padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;cursor:pointer;list-style-type:none");
-            main__menu__items.setAttribute("role", "menuitem");
-            main__menu__items.setAttribute("data-sngl-copy", String(i));
-            main__menu__items.addEventListener("click", () => {
-              it.select();
-            });
-            __n0.appendChild(main__menu__items);
-            if (it.children.length > 0) {
-              let __n1 = document.createElement("div");
-              __n1.setAttribute("style", "border:1px solid #ddd;padding:4px;display:flex;flex-direction:column;position:absolute;right:0px;z-index:100;background-color:#ffffff;border-radius:4px");
-              __n1.setAttribute("role", "menu");
-              for (const [j, sub] of it.children.entries()) {
-                let main__menu__items__children = document.createElement("button");
-                main__menu__items__children.setAttribute("data-sngl-id", "main__menu__items__children");
-                main__menu__items__children.setAttribute("role", "menuitemcheckbox");
-                main__menu__items__children.setAttribute("aria-checked", sub.checked ? "true" : "false");
-                main__menu__items__children.disabled = sub.disabled;
-                main__menu__items__children.textContent = sub.checked ? "\u2713 " + sub.label : sub.label;
-                main__menu__items__children.setAttribute("style", "border:none;padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;text-align:left;white-space:nowrap;background-color:#00000000;cursor:pointer");
-                main__menu__items__children.setAttribute("data-sngl-copy", String(i) + "/" + String(j));
-                main__menu__items__children.addEventListener("click", () => {
-                  sub.select();
+            if (it.group) {
+              for (const top of menuEntries(it.children)) {
+                let __n0 = document.createElement("details");
+                __n0.setAttribute("style", "position:relative");
+                let __n1 = document.createElement("summary");
+                __n1.textContent = top.label;
+                __n1.setAttribute("style", "padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;cursor:pointer;list-style-type:none");
+                __n1.setAttribute("role", "menuitem");
+                __n1.addEventListener("click", () => {
+                  top.select();
                 });
-                __n1.appendChild(main__menu__items__children);
+                __n0.appendChild(__n1);
+                if (menuEntries(top.children).length > 0) {
+                  let __n2 = document.createElement("div");
+                  __n2.setAttribute("style", "border:1px solid #ddd;padding:4px;display:flex;flex-direction:column;position:absolute;right:0px;z-index:100;background-color:#ffffff;border-radius:4px");
+                  __n2.setAttribute("role", "menu");
+                  for (const [k, t] of menuSections(top.children).entries()) {
+                    if (k > 0) {
+                      let __n3 = document.createElement("hr");
+                      __n3.setAttribute("role", "separator");
+                      __n3.setAttribute("style", "border:none;margin-top:4px;margin-bottom:4px;height:1px;background-color:#dddddd");
+                      __n2.appendChild(__n3);
+                    }
+                    if (t.label !== "") {
+                      let __n4 = document.createElement("div");
+                      __n4.setAttribute("role", "presentation");
+                      __n4.textContent = t.label;
+                      __n4.setAttribute("style", "padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;font-size:12px;opacity:0.6");
+                      __n2.appendChild(__n4);
+                    }
+                    for (const sub of t.entries) {
+                      let __n5 = document.createElement("button");
+                      __n5.setAttribute("role", "menuitemcheckbox");
+                      __n5.setAttribute("aria-checked", sub.checked ? "true" : "false");
+                      __n5.disabled = sub.disabled;
+                      __n5.textContent = sub.checked ? "\u2713 " + sub.label : sub.label;
+                      __n5.setAttribute("style", "border:none;padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;text-align:left;white-space:nowrap;background-color:#00000000;cursor:pointer");
+                      __n5.addEventListener("click", () => {
+                        sub.select();
+                      });
+                      __n2.appendChild(__n5);
+                    }
+                  }
+                  __n0.appendChild(__n2);
+                }
+                let __place0_i_ref0 = null;
+                if (__place0_i < __place0_prev.length) {
+                  __place0_i_ref0 = __place0_prev[__place0_i];
+                }
+                if (__place0_i_ref0 === __n0) {
+                  __place0_i = __place0_i + 1;
+                } else {
+                  parent.insertBefore(__n0, __place0_i_ref0);
+                }
+                __slot0.push(__n0);
               }
-              __n0.appendChild(__n1);
-            }
-            let __place0_i_ref0 = null;
-            if (__place0_i < __place0_prev.length) {
-              __place0_i_ref0 = __place0_prev[__place0_i];
-            }
-            if (__place0_i_ref0 === __n0) {
-              __place0_i = __place0_i + 1;
             } else {
-              parent.insertBefore(__n0, __place0_i_ref0);
+              let __n6 = document.createElement("details");
+              __n6.setAttribute("style", "position:relative");
+              let main__menu__items = document.createElement("summary");
+              main__menu__items.setAttribute("data-sngl-id", "main__menu__items");
+              main__menu__items.textContent = it.label;
+              main__menu__items.setAttribute("style", "padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;cursor:pointer;list-style-type:none");
+              main__menu__items.setAttribute("role", "menuitem");
+              main__menu__items.setAttribute("data-sngl-copy", String(i));
+              main__menu__items.addEventListener("click", () => {
+                it.select();
+              });
+              __n6.appendChild(main__menu__items);
+              if (menuEntries(it.children).length > 0) {
+                let __n7 = document.createElement("div");
+                __n7.setAttribute("style", "border:1px solid #ddd;padding:4px;display:flex;flex-direction:column;position:absolute;right:0px;z-index:100;background-color:#ffffff;border-radius:4px");
+                __n7.setAttribute("role", "menu");
+                for (const [j, sub] of it.children.entries()) {
+                  if (menuDividerBefore(it.children, j)) {
+                    let __n8 = document.createElement("hr");
+                    __n8.setAttribute("role", "separator");
+                    __n8.setAttribute("style", "border:none;margin-top:4px;margin-bottom:4px;height:1px;background-color:#dddddd");
+                    __n7.appendChild(__n8);
+                  }
+                  if ((sub.group && menuEntries(sub.children).length > 0 ? sub.label : "") !== "") {
+                    let __n9 = document.createElement("div");
+                    __n9.setAttribute("role", "presentation");
+                    __n9.textContent = sub.group && menuEntries(sub.children).length > 0 ? sub.label : "";
+                    __n9.setAttribute("style", "padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;font-size:12px;opacity:0.6");
+                    __n7.appendChild(__n9);
+                  }
+                  if (sub.group) {
+                    for (const [m, g] of sub.children.entries()) {
+                      if (g.group) {
+                        for (const h of menuEntries(g.children)) {
+                          let __n10 = document.createElement("button");
+                          __n10.setAttribute("role", "menuitemcheckbox");
+                          __n10.setAttribute("aria-checked", h.checked ? "true" : "false");
+                          __n10.disabled = h.disabled;
+                          __n10.textContent = h.checked ? "\u2713 " + h.label : h.label;
+                          __n10.setAttribute("style", "border:none;padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;text-align:left;white-space:nowrap;background-color:#00000000;cursor:pointer");
+                          __n10.addEventListener("click", () => {
+                            h.select();
+                          });
+                          __n7.appendChild(__n10);
+                        }
+                      } else {
+                        let __n11 = document.createElement("button");
+                        __n11.setAttribute("role", "menuitemcheckbox");
+                        __n11.setAttribute("aria-checked", g.checked ? "true" : "false");
+                        __n11.disabled = g.disabled;
+                        __n11.textContent = g.checked ? "\u2713 " + g.label : g.label;
+                        __n11.setAttribute("style", "border:none;padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;text-align:left;white-space:nowrap;background-color:#00000000;cursor:pointer");
+                        __n11.addEventListener("click", () => {
+                          g.select();
+                        });
+                        __n7.appendChild(__n11);
+                      }
+                    }
+                  } else {
+                    let main__menu__items__children = document.createElement("button");
+                    main__menu__items__children.setAttribute("data-sngl-id", "main__menu__items__children");
+                    main__menu__items__children.setAttribute("role", "menuitemcheckbox");
+                    main__menu__items__children.setAttribute("aria-checked", sub.checked ? "true" : "false");
+                    main__menu__items__children.disabled = sub.disabled;
+                    main__menu__items__children.textContent = sub.checked ? "\u2713 " + sub.label : sub.label;
+                    main__menu__items__children.setAttribute("style", "border:none;padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;text-align:left;white-space:nowrap;background-color:#00000000;cursor:pointer");
+                    main__menu__items__children.setAttribute("data-sngl-copy", String(i) + "/" + String(j));
+                    main__menu__items__children.addEventListener("click", () => {
+                      sub.select();
+                    });
+                    __n7.appendChild(main__menu__items__children);
+                  }
+                }
+                __n6.appendChild(__n7);
+              }
+              let __place0_i_ref1 = null;
+              if (__place0_i < __place0_prev.length) {
+                __place0_i_ref1 = __place0_prev[__place0_i];
+              }
+              if (__place0_i_ref1 === __n6) {
+                __place0_i = __place0_i + 1;
+              } else {
+                parent.insertBefore(__n6, __place0_i_ref1);
+              }
+              __slot0.push(__n6);
             }
-            __slot0.push(__n0);
           }
           for (const __place0_prev_e of __place0_prev) {
             if (__slot0.indexOf(__place0_prev_e) < 0) {
@@ -4428,12 +4882,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:8d82eadb4788032ff922da70e753311a
+pass sha256:dfb4cc6d2c7d8b76c48c62e7806c2221
 -- run/go/fyne --
-pass sha256:4d9bd36ac571f000505018e382023df3
+pass sha256:4ba65172f082b266087bd66cf3880159
 -- run/go/gtk4 --
-pass sha256:32b389c9bbcedd3ab706aad694bf2569
+pass sha256:347ac099ef36e7c2800b3b9d41388cd8
 -- run/kotlin/android --
-pass sha256:38958223b53a172bd40f869a96ee7074
+pass sha256:975193ad2612e702e0a638dc00948c1c
 -- run/none/html --
-pass sha256:44803f002c23b68c37eff8957328156e
+pass sha256:8b1c42808e8eff89c11694bdf73d9a20

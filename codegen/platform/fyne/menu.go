@@ -20,6 +20,7 @@ func menuSpecFor(tag string, props map[string]ir.Expr) *fyneSpec {
 		sp.Setters["label"] = "SetLabel"
 		sp.Setters["disabled"] = "SetDisabled"
 		sp.Setters["checked"] = "SetChecked"
+		sp.Setters["group"] = "SetGroup"
 		sp.Handlers["select"] = fyneHandler{Field: "OnSelect", Signature: "func()"}
 	case backTag:
 		sp.Add, sp.slotBox = "", ""

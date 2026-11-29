@@ -140,10 +140,13 @@ typedef struct s_platform_gtk4___BackState s_platform_gtk4___BackState;
 typedef struct s_platform_gtk4___MenuEntryState s_platform_gtk4___MenuEntryState;
 typedef struct sngl_lambda7_env sngl_lambda7_env;
 typedef struct sngl_opt__MenuEntryState sngl_opt__MenuEntryState;
+typedef struct sngl_fn_GMenu_p__int sngl_fn_GMenu_p__int;
+typedef struct sngl_lambda8_env sngl_lambda8_env;
+typedef struct sngl_lambda9_env sngl_lambda9_env;
 typedef struct s_platform_gtk4___IconsState s_platform_gtk4___IconsState;
 typedef struct sngl_opt__IconsState sngl_opt__IconsState;
-typedef struct sngl_lambda10_env sngl_lambda10_env;
-typedef struct sngl_lambda11_env sngl_lambda11_env;
+typedef struct sngl_lambda12_env sngl_lambda12_env;
+typedef struct sngl_lambda13_env sngl_lambda13_env;
 typedef struct s_platform_gtk4___TabsState s_platform_gtk4___TabsState;
 typedef struct sngl_opt__TabsState sngl_opt__TabsState;
 typedef struct s_platform_gtk4___TabPageState s_platform_gtk4___TabPageState;
@@ -153,13 +156,13 @@ typedef struct sngl_opt__ImageSourceState sngl_opt__ImageSourceState;
 typedef struct sngl_opt__BackState sngl_opt__BackState;
 typedef struct s_platform_gtk4___NamedKey s_platform_gtk4___NamedKey;
 typedef struct sngl_list__NamedKey sngl_list__NamedKey;
-typedef struct sngl_lambda13_env sngl_lambda13_env;
+typedef struct sngl_lambda15_env sngl_lambda15_env;
 typedef struct sngl_fn_gpointer_gpointer_gpointer__void sngl_fn_gpointer_gpointer_gpointer__void;
 typedef struct sngl_opt_string sngl_opt_string;
 typedef struct s_platform_gtk4___KeyState s_platform_gtk4___KeyState;
 typedef struct sngl_opt__KeyState sngl_opt__KeyState;
 typedef struct s___lambda0_caps s___lambda0_caps;
-typedef struct sngl_lambda54_env sngl_lambda54_env;
+typedef struct sngl_lambda56_env sngl_lambda56_env;
 typedef struct s___lambda0_caps__env s___lambda0_caps__env;
 
 typedef struct sngl_list_GtkWidget_p {
@@ -374,6 +377,7 @@ typedef struct s_platform_gtk4___MenuEntryState {
 	bool labeled;
 	bool disabled;
 	bool checked;
+	bool group;
 	sngl_fn_void__void select;
 } s_platform_gtk4___MenuEntryState;
 
@@ -386,6 +390,26 @@ typedef struct sngl_opt__MenuEntryState {
 	s_platform_gtk4___MenuEntryState value;
 } sngl_opt__MenuEntryState;
 
+typedef struct sngl_fn_GMenu_p__int {
+	int64_t (*fn)(void *env, GMenu *);
+	void *env;
+} sngl_fn_GMenu_p__int;
+
+typedef struct sngl_lambda8_env {
+	sngl_env hdr;
+	GtkWidget * inner;
+	GSimpleActionGroup * group;
+	int64_t n;
+	bool checkable;
+} sngl_lambda8_env;
+
+typedef struct sngl_lambda9_env {
+	sngl_env hdr;
+	GtkWidget * inner;
+	GSimpleActionGroup * group;
+	int64_t n;
+} sngl_lambda9_env;
+
 typedef struct s_platform_gtk4___IconsState {
 	int64_t count;
 	sngl_string dir;
@@ -396,13 +420,13 @@ typedef struct sngl_opt__IconsState {
 	s_platform_gtk4___IconsState value;
 } sngl_opt__IconsState;
 
-typedef struct sngl_lambda10_env {
+typedef struct sngl_lambda12_env {
 	sngl_env hdr;
-} sngl_lambda10_env;
+} sngl_lambda12_env;
 
-typedef struct sngl_lambda11_env {
+typedef struct sngl_lambda13_env {
 	sngl_env hdr;
-} sngl_lambda11_env;
+} sngl_lambda13_env;
 
 typedef struct s_platform_gtk4___TabsState {
 	int64_t selected;
@@ -457,10 +481,10 @@ typedef struct sngl_list__NamedKey {
 	int64_t cap;
 } sngl_list__NamedKey;
 
-typedef struct sngl_lambda13_env {
+typedef struct sngl_lambda15_env {
 	sngl_env hdr;
 	GtkWidget * box;
-} sngl_lambda13_env;
+} sngl_lambda15_env;
 
 typedef struct sngl_fn_gpointer_gpointer_gpointer__void {
 	void (*fn)(void *env, gpointer, gpointer, gpointer);
@@ -486,9 +510,9 @@ typedef struct s___lambda0_caps {
 	s___ref_map_string_pic * p__inst0;
 } s___lambda0_caps;
 
-typedef struct sngl_lambda54_env {
+typedef struct sngl_lambda56_env {
 	sngl_env hdr;
-} sngl_lambda54_env;
+} sngl_lambda56_env;
 
 typedef struct s___lambda0_caps__env {
 	sngl_env hdr;
@@ -582,14 +606,28 @@ static bool s_platform_gtk4___keysPressed(gpointer c, int64_t keyval, int64_t ke
 static void sngl_lambda7(void *env_);
 static bool s_platform_gtk4___keysBack(gpointer c, int64_t keyval, int64_t keycode, int64_t state, gpointer data);
 static void s_platform_gtk4___barApply(GtkWidget * box);
+static int64_t s_platform_gtk4___leavesFrom(GtkWidget * c);
+static GtkWidget * s_platform_gtk4___firstLeafFrom(GtkWidget * c);
+static int64_t s_platform_gtk4___entriesFrom(GtkWidget * c);
+static int64_t s_platform_gtk4___menuLeavesFrom(GtkWidget * c, GMenu * sub, GSimpleActionGroup * group, int64_t n, bool checkable);
+static void *sngl_lambda8_env__keep(const void *p);
+static void sngl_lambda8_env__release(void *p);
+static void sngl_lambda8_env__rekeep(void *p);
+static int64_t sngl_lambda8(void *env_, GMenu * sec);
+static GtkWidget * s_platform_gtk4___sectionless(GtkWidget * c);
+static bool s_platform_gtk4___checkedFrom(GtkWidget * c);
 static int64_t s_platform_gtk4___menuItemsFrom(GtkWidget * c, GMenu * menu, GSimpleActionGroup * group, int64_t n);
+static void *sngl_lambda9_env__keep(const void *p);
+static void sngl_lambda9_env__release(void *p);
+static void sngl_lambda9_env__rekeep(void *p);
+static int64_t sngl_lambda9(void *env_, GMenu * sec);
 static void s_platform_gtk4___iconApply(GtkWidget * toplevel, GtkWidget * source);
 static s_platform_gtk4___IconsState s_platform_gtk4___IconsState__keep(s_platform_gtk4___IconsState v);
 static void s_platform_gtk4___IconsState__drop(s_platform_gtk4___IconsState v);
 static GtkWidget * s_platform_gtk4___slotBox(GtkWidget * w);
 static GtkWidget * s_platform_gtk4___rtToplevelNew(void);
-static void sngl_lambda10(void *env_);
-static void sngl_lambda11(void *env_, bool visible);
+static void sngl_lambda12(void *env_);
+static void sngl_lambda13(void *env_, bool visible);
 static bool s_platform_gtk4___windowAdd(GtkWidget * box, GtkWidget * child);
 static bool s_platform_gtk4___tabsAdd(GtkWidget * box, GtkWidget * page);
 static bool s_platform_gtk4___imageAdopt(GtkWidget * box, GtkWidget * child);
@@ -603,14 +641,13 @@ static bool s_platform_gtk4___composing(GtkWidget * w);
 static sngl_string s_platform_gtk4___keyName(int64_t keyval, int64_t state);
 static bool s_platform_gtk4___windowBack(GtkWidget * box);
 static void s_platform_gtk4___barApplyTo(GtkWidget * box, GtkWindow * win);
-static void *sngl_lambda13_env__keep(const void *p);
-static void sngl_lambda13_env__release(void *p);
-static void sngl_lambda13_env__rekeep(void *p);
-static void sngl_lambda13(void *env_);
-static int64_t s_platform_gtk4___entriesFrom(GtkWidget * c);
+static void *sngl_lambda15_env__keep(const void *p);
+static void sngl_lambda15_env__release(void *p);
+static void sngl_lambda15_env__rekeep(void *p);
+static void sngl_lambda15(void *env_);
 static int64_t s_platform_gtk4___menuAdd(GMenu * menu, GSimpleActionGroup * group, int64_t n, GtkWidget * w, bool checkable);
-static int64_t s_platform_gtk4___menuLeavesFrom(GtkWidget * c, GMenu * sub, GSimpleActionGroup * group, int64_t n, bool checkable);
-static bool s_platform_gtk4___checkedFrom(GtkWidget * c);
+static int64_t s_platform_gtk4___menuSection(GMenu * menu, sngl_string label, sngl_fn_GMenu_p__int fill);
+static GtkWidget * s_platform_gtk4___firstEntryFrom(GtkWidget * c);
 static sngl_string s_platform_gtk4___iconDir(GObject * display);
 static GListStore * s_platform_gtk4___windowsMade(GtkWidget * box);
 static void s_platform_gtk4___setTabs(GtkWidget * box, s_platform_gtk4___TabsState t);
@@ -655,7 +692,7 @@ static void s___effect3_rekey_mark(void);
 static void s___snglTeardown(void);
 static void s___lambda0(s___lambda0_caps state, cairo_t * ctx);
 static sngl_list_GtkWidget_p sngl_list_GtkWidget_p__keep(sngl_list_GtkWidget_p v);
-static void sngl_lambda54(void *env_);
+static void sngl_lambda56(void *env_);
 static sngl_list_float sngl_list_float__keep(sngl_list_float v);
 static sngl_map_string__pic sngl_map_string__pic__keep(sngl_map_string__pic v);
 static void s___ref_map_string_pic__release(void *p);
@@ -1103,6 +1140,40 @@ static void sngl_list_GtkWidget_p_push_kept(sngl_list_GtkWidget_p *l, GtkWidget 
 	sngl_kept_len(l->data, l->len);
 }
 
+static void sngl_lambda8_env__release(void *p) {
+	sngl_lambda8_env *e = p;
+	(void)e;
+}
+
+static void sngl_lambda8_env__rekeep(void *p) {
+	sngl_lambda8_env *e = p;
+	(void)e;
+}
+
+static void *sngl_lambda8_env__keep(const void *p) {
+	sngl_lambda8_env *e = sngl_counted_new(p, sizeof(sngl_lambda8_env), sngl_lambda8_env__release, sngl_lambda8_env__rekeep, NULL);
+	e->hdr.counted = true;
+	sngl_lambda8_env__rekeep(e);
+	return e;
+}
+
+static void sngl_lambda9_env__release(void *p) {
+	sngl_lambda9_env *e = p;
+	(void)e;
+}
+
+static void sngl_lambda9_env__rekeep(void *p) {
+	sngl_lambda9_env *e = p;
+	(void)e;
+}
+
+static void *sngl_lambda9_env__keep(const void *p) {
+	sngl_lambda9_env *e = sngl_counted_new(p, sizeof(sngl_lambda9_env), sngl_lambda9_env__release, sngl_lambda9_env__rekeep, NULL);
+	e->hdr.counted = true;
+	sngl_lambda9_env__rekeep(e);
+	return e;
+}
+
 static sngl_opt__IconsState sngl_held__IconsState(void *p) {
 	sngl_opt__IconsState o = {0};
 	if (p != NULL) {
@@ -1230,20 +1301,20 @@ static sngl_string sngl_from_code_point(int64_t c) {
 	return sngl_string_bytes(b, n);
 }
 
-static void sngl_lambda13_env__release(void *p) {
-	sngl_lambda13_env *e = p;
+static void sngl_lambda15_env__release(void *p) {
+	sngl_lambda15_env *e = p;
 	(void)e;
 }
 
-static void sngl_lambda13_env__rekeep(void *p) {
-	sngl_lambda13_env *e = p;
+static void sngl_lambda15_env__rekeep(void *p) {
+	sngl_lambda15_env *e = p;
 	(void)e;
 }
 
-static void *sngl_lambda13_env__keep(const void *p) {
-	sngl_lambda13_env *e = sngl_counted_new(p, sizeof(sngl_lambda13_env), sngl_lambda13_env__release, sngl_lambda13_env__rekeep, NULL);
+static void *sngl_lambda15_env__keep(const void *p) {
+	sngl_lambda15_env *e = sngl_counted_new(p, sizeof(sngl_lambda15_env), sngl_lambda15_env__release, sngl_lambda15_env__rekeep, NULL);
 	e->hdr.counted = true;
-	sngl_lambda13_env__rekeep(e);
+	sngl_lambda15_env__rekeep(e);
 	return e;
 }
 
@@ -2093,9 +2164,9 @@ static char * s___rel49;
 static char * s___rel59;
 static char * s___rel61;
 static char * s___rel62;
-static char * s___rel81;
 static char * s___rel82;
-static char * s___rel85;
+static char * s___rel83;
+static char * s___rel86;
 static int64_t s_opened;
 static int64_t s_closed;
 static int64_t s_lastClosed;
@@ -2595,7 +2666,12 @@ static void s_platform_gtk4___menuApply(GtkWidget * box) {
 		if (button != NULL) {
 			GMenu * menu = g_menu_new();
 			GSimpleActionGroup * group = g_simple_action_group_new();
-			s_platform_gtk4___menuItemsFrom(gtk_widget_get_first_child(box), menu, group, 0);
+			GtkWidget * only = ((s_platform_gtk4___leavesFrom(gtk_widget_get_first_child(box)) == 1) ? s_platform_gtk4___firstLeafFrom(gtk_widget_get_first_child(box)) : NULL);
+			if ((only != NULL) && (s_platform_gtk4___entriesFrom(gtk_widget_get_first_child(only)) > 0)) {
+				s_platform_gtk4___menuLeavesFrom(s_platform_gtk4___sectionless(gtk_widget_get_first_child(only)), menu, group, 0, s_platform_gtk4___checkedFrom(gtk_widget_get_first_child(only)));
+			} else {
+				s_platform_gtk4___menuItemsFrom(s_platform_gtk4___sectionless(gtk_widget_get_first_child(box)), menu, group, 0);
+			}
 			char * __rel38 = sngl_cstring(SNGL_STR("sngl"));
 			gtk_widget_insert_action_group((GtkWidget *)(win), __rel38, (GActionGroup *)(group));
 			s_x_c__free(__rel38);
@@ -2852,20 +2928,108 @@ static void s_platform_gtk4___barApply(GtkWidget * box) {
 	}
 }
 
-static int64_t s_platform_gtk4___menuItemsFrom(GtkWidget * c, GMenu * menu, GSimpleActionGroup * group, int64_t n) {
+static int64_t s_platform_gtk4___leavesFrom(GtkWidget * c) {
+	if (c != NULL) {
+		int64_t rest = s_platform_gtk4___leavesFrom(gtk_widget_get_next_sibling(c));
+		sngl_opt__MenuEntryState e = s_platform_gtk4___menuEntryOf(c);
+		if ((e).ok) {
+			return (rest + ((e).value.group ? s_platform_gtk4___leavesFrom(gtk_widget_get_first_child(c)) : 1));
+		}
+		return rest;
+	}
+	return 0;
+}
+
+static GtkWidget * s_platform_gtk4___firstLeafFrom(GtkWidget * c) {
+	if (c != NULL) {
+		sngl_opt__MenuEntryState e = s_platform_gtk4___menuEntryOf(c);
+		if ((e).ok) {
+			if (!(e).value.group) {
+				return c;
+			}
+			GtkWidget * inner = s_platform_gtk4___firstLeafFrom(gtk_widget_get_first_child(c));
+			if (inner != NULL) {
+				return inner;
+			}
+		}
+		return s_platform_gtk4___firstLeafFrom(gtk_widget_get_next_sibling(c));
+	}
+	return NULL;
+}
+
+static int64_t s_platform_gtk4___entriesFrom(GtkWidget * c) {
+	if (c != NULL) {
+		int64_t rest = s_platform_gtk4___entriesFrom(gtk_widget_get_next_sibling(c));
+		if ((s_platform_gtk4___menuEntryOf(c)).ok) {
+			return (rest + 1);
+		}
+		return rest;
+	}
+	return 0;
+}
+
+static int64_t s_platform_gtk4___menuLeavesFrom(GtkWidget * c, GMenu * sub, GSimpleActionGroup * group, int64_t n, bool checkable) {
 	if (c != NULL) {
 		int64_t next = n;
 		sngl_opt__MenuEntryState e = s_platform_gtk4___menuEntryOf(c);
 		if ((e).ok) {
-			if (s_platform_gtk4___entriesFrom(gtk_widget_get_first_child(c)) == 0) {
-				next = s_platform_gtk4___menuAdd(menu, group, n, c, (e).value.checked);
+			if (!(e).value.group) {
+				next = s_platform_gtk4___menuAdd(sub, group, n, c, checkable);
 			} else {
-				GMenu * sub = g_menu_new();
-				next = s_platform_gtk4___menuLeavesFrom(gtk_widget_get_first_child(c), sub, group, n, s_platform_gtk4___checkedFrom(gtk_widget_get_first_child(c)));
-				char * __rel52 = sngl_cstring((e).value.label);
-				g_menu_append_submenu(menu, __rel52, (GMenuModel *)(sub));
-				s_x_c__free(__rel52);
-				g_object_unref((gpointer)(sub));
+				if (s_platform_gtk4___leavesFrom(gtk_widget_get_first_child(c)) > 0) {
+					GtkWidget * inner = gtk_widget_get_first_child(c);
+					next = s_platform_gtk4___menuSection(sub, (e).value.label, ((sngl_fn_GMenu_p__int){sngl_lambda8, sngl_alloc_copy(&(sngl_lambda8_env[]){{.hdr = {sngl_lambda8_env__keep, false}, .inner = inner, .group = group, .n = n, .checkable = checkable}}, sizeof(sngl_lambda8_env))}));
+				}
+			}
+		}
+		return s_platform_gtk4___menuLeavesFrom(gtk_widget_get_next_sibling(c), sub, group, next, checkable);
+	}
+	return n;
+}
+
+static GtkWidget * s_platform_gtk4___sectionless(GtkWidget * c) {
+	GtkWidget * first = s_platform_gtk4___firstEntryFrom(c);
+	if ((first != NULL) && (s_platform_gtk4___entriesFrom(c) == 1)) {
+		sngl_opt__MenuEntryState e = s_platform_gtk4___menuEntryOf(first);
+		if (((e).ok && (e).value.group) && sngl_string_eq((e).value.label, SNGL_STR(""))) {
+			return s_platform_gtk4___sectionless(gtk_widget_get_first_child(first));
+		}
+	}
+	return c;
+}
+
+static bool s_platform_gtk4___checkedFrom(GtkWidget * c) {
+	if (c != NULL) {
+		sngl_opt__MenuEntryState e = s_platform_gtk4___menuEntryOf(c);
+		if ((e).ok && ((e).value.checked || ((e).value.group && s_platform_gtk4___checkedFrom(gtk_widget_get_first_child(c))))) {
+			return true;
+		}
+		return s_platform_gtk4___checkedFrom(gtk_widget_get_next_sibling(c));
+	}
+	return false;
+}
+
+static int64_t s_platform_gtk4___menuItemsFrom(GtkWidget * c, GMenu * menu, GSimpleActionGroup * group, int64_t n) {
+	if (c != NULL) {
+		int64_t next = n;
+		sngl_opt__MenuEntryState e = s_platform_gtk4___menuEntryOf(c);
+		if ((e).ok && (e).value.group) {
+			if (s_platform_gtk4___leavesFrom(gtk_widget_get_first_child(c)) > 0) {
+				GtkWidget * inner = gtk_widget_get_first_child(c);
+				next = s_platform_gtk4___menuSection(menu, (e).value.label, ((sngl_fn_GMenu_p__int){sngl_lambda9, sngl_alloc_copy(&(sngl_lambda9_env[]){{.hdr = {sngl_lambda9_env__keep, false}, .inner = inner, .group = group, .n = n}}, sizeof(sngl_lambda9_env))}));
+			}
+		} else {
+			if ((e).ok) {
+				if (s_platform_gtk4___leavesFrom(gtk_widget_get_first_child(c)) == 0) {
+					next = s_platform_gtk4___menuAdd(menu, group, n, c, (e).value.checked);
+				} else {
+					GMenu * sub = g_menu_new();
+					next = s_platform_gtk4___menuLeavesFrom(s_platform_gtk4___sectionless(gtk_widget_get_first_child(c)), sub, group, n, s_platform_gtk4___checkedFrom(gtk_widget_get_first_child(c)));
+					char * __rel52 = sngl_cstring((e).value.label);
+					g_menu_append_submenu(menu, __rel52, (GMenuModel *)(sub));
+					s_x_c__free(__rel52);
+					g_object_unref((gpointer)(sub));
+				}
 			}
 		}
 		return s_platform_gtk4___menuItemsFrom(gtk_widget_get_next_sibling(c), menu, group, next);
@@ -2892,9 +3056,9 @@ static void s_platform_gtk4___iconApply(GtkWidget * toplevel, GtkWidget * source
 			char * __rel55 = sngl_cstring(SNGL_STR("sngl-icons"));
 			g_object_set_data_full(display, __rel55, sngl_heap_copy(&(s_platform_gtk4___IconsState[]){s_platform_gtk4___IconsState__keep((s_platform_gtk4___IconsState){.count = count, .dir = dir})}, sizeof(s_platform_gtk4___IconsState)), (GDestroyNotify)(void (*)(void))sngl_held_release__IconsState);
 			s_x_c__free(__rel55);
-			sngl_string __snglPart8;
-			sngl_string __snglPart9;
-			sngl_string name = (__snglPart8 = sngl_concat(sngl_concat(SNGL_STR("sngl-icon-"), sngl_int_format((int64_t)((int64_t)getpid()))), SNGL_STR("-")), __snglPart9 = sngl_int_format((int64_t)(count)), sngl_concat(__snglPart8, __snglPart9));
+			sngl_string __snglPart10;
+			sngl_string __snglPart11;
+			sngl_string name = (__snglPart10 = sngl_concat(sngl_concat(SNGL_STR("sngl-icon-"), sngl_int_format((int64_t)((int64_t)getpid()))), SNGL_STR("-")), __snglPart11 = sngl_int_format((int64_t)(count)), sngl_concat(__snglPart10, __snglPart11));
 			char * __rel56 = sngl_cstring(sngl_concat(sngl_concat(sngl_concat(dir, SNGL_STR("/")), name), SNGL_STR(".png")));
 			bool __cond57 = (gdk_texture_save_to_png((GdkTexture *)(tex), __rel56) != 0);
 			s_x_c__free(__rel56);
@@ -2920,7 +3084,7 @@ static GtkWidget * s_platform_gtk4___slotBox(GtkWidget * w) {
 
 static GtkWidget * s_platform_gtk4___rtToplevelNew(void) {
 	GtkWidget * box = gtk_box_new((GtkOrientation)(1), (int)(6));
-	s_platform_gtk4___setToplevel(box, (s_platform_gtk4___ToplevelState){.title = SNGL_STR(""), .titled = false, .visible = true, .attached = false, .closed = ((sngl_fn_void__void){sngl_lambda10, NULL}), .shown = ((sngl_fn_bool__void){sngl_lambda11, NULL})});
+	s_platform_gtk4___setToplevel(box, (s_platform_gtk4___ToplevelState){.title = SNGL_STR(""), .titled = false, .visible = true, .attached = false, .closed = ((sngl_fn_void__void){sngl_lambda12, NULL}), .shown = ((sngl_fn_bool__void){sngl_lambda13, NULL})});
 	return (GtkWidget *)(box);
 }
 
@@ -2939,7 +3103,7 @@ static bool s_platform_gtk4___windowAdd(GtkWidget * box, GtkWidget * child) {
 static bool s_platform_gtk4___tabsAdd(GtkWidget * box, GtkWidget * page) {
 	GtkWidget * nb = gtk_widget_get_first_child(box);
 	if ((sngl_held__TabsState(g_object_get_data((GObject *)(box), s___rel61))).ok && (nb != NULL)) {
-		sngl_opt__TabPageState s = sngl_held__TabPageState(g_object_get_data((GObject *)(page), s___rel81));
+		sngl_opt__TabPageState s = sngl_held__TabPageState(g_object_get_data((GObject *)(page), s___rel82));
 		if ((s).ok) {
 			if ((int64_t)gtk_notebook_page_num((GtkNotebook *)(nb), page) < 0) {
 				s_platform_gtk4___tabsQuiet(box, true);
@@ -2982,7 +3146,7 @@ static void s_platform_gtk4___tabsSensitive(GtkNotebook * nb) {
 	while (i < n) {
 		GtkWidget * page = gtk_notebook_get_nth_page(nb, (int)(i));
 		if (page != NULL) {
-			sngl_opt__TabPageState s = sngl_held__TabPageState(g_object_get_data((GObject *)(page), s___rel81));
+			sngl_opt__TabPageState s = sngl_held__TabPageState(g_object_get_data((GObject *)(page), s___rel82));
 			GtkWidget * label = gtk_notebook_get_tab_label(nb, page);
 			if (label != NULL) {
 				gtk_widget_set_sensitive(label, (int)((!((s).ok && (s).value.disabled) ? 1 : 0)));
@@ -3048,7 +3212,7 @@ static bool s_platform_gtk4___composing(GtkWidget * w) {
 }
 
 static sngl_string s_platform_gtk4___keyName(int64_t keyval, int64_t state) {
-	for (struct { sngl_list__NamedKey l; int64_t i; } __loop12 = {sngl_list__NamedKey_of(40, (s_platform_gtk4___NamedKey[]){(s_platform_gtk4___NamedKey){.keyval = 65293, .name = SNGL_STR("Enter")}, (s_platform_gtk4___NamedKey){.keyval = 65421, .name = SNGL_STR("Enter")}, (s_platform_gtk4___NamedKey){.keyval = 65076, .name = SNGL_STR("Enter")}, (s_platform_gtk4___NamedKey){.keyval = 65289, .name = SNGL_STR("Tab")}, (s_platform_gtk4___NamedKey){.keyval = 65417, .name = SNGL_STR("Tab")}, (s_platform_gtk4___NamedKey){.keyval = 65056, .name = SNGL_STR("Tab")}, (s_platform_gtk4___NamedKey){.keyval = 65307, .name = SNGL_STR("Escape")}, (s_platform_gtk4___NamedKey){.keyval = 65288, .name = SNGL_STR("Backspace")}, (s_platform_gtk4___NamedKey){.keyval = 65535, .name = SNGL_STR("Delete")}, (s_platform_gtk4___NamedKey){.keyval = 65439, .name = SNGL_STR("Delete")}, (s_platform_gtk4___NamedKey){.keyval = 65379, .name = SNGL_STR("Insert")}, (s_platform_gtk4___NamedKey){.keyval = 65438, .name = SNGL_STR("Insert")}, (s_platform_gtk4___NamedKey){.keyval = 65362, .name = SNGL_STR("ArrowUp")}, (s_platform_gtk4___NamedKey){.keyval = 65431, .name = SNGL_STR("ArrowUp")}, (s_platform_gtk4___NamedKey){.keyval = 65364, .name = SNGL_STR("ArrowDown")}, (s_platform_gtk4___NamedKey){.keyval = 65433, .name = SNGL_STR("ArrowDown")}, (s_platform_gtk4___NamedKey){.keyval = 65361, .name = SNGL_STR("ArrowLeft")}, (s_platform_gtk4___NamedKey){.keyval = 65430, .name = SNGL_STR("ArrowLeft")}, (s_platform_gtk4___NamedKey){.keyval = 65363, .name = SNGL_STR("ArrowRight")}, (s_platform_gtk4___NamedKey){.keyval = 65432, .name = SNGL_STR("ArrowRight")}, (s_platform_gtk4___NamedKey){.keyval = 65360, .name = SNGL_STR("Home")}, (s_platform_gtk4___NamedKey){.keyval = 65429, .name = SNGL_STR("Home")}, (s_platform_gtk4___NamedKey){.keyval = 65367, .name = SNGL_STR("End")}, (s_platform_gtk4___NamedKey){.keyval = 65436, .name = SNGL_STR("End")}, (s_platform_gtk4___NamedKey){.keyval = 65365, .name = SNGL_STR("PageUp")}, (s_platform_gtk4___NamedKey){.keyval = 65434, .name = SNGL_STR("PageUp")}, (s_platform_gtk4___NamedKey){.keyval = 65366, .name = SNGL_STR("PageDown")}, (s_platform_gtk4___NamedKey){.keyval = 65435, .name = SNGL_STR("PageDown")}, (s_platform_gtk4___NamedKey){.keyval = 65470, .name = SNGL_STR("F1")}, (s_platform_gtk4___NamedKey){.keyval = 65471, .name = SNGL_STR("F2")}, (s_platform_gtk4___NamedKey){.keyval = 65472, .name = SNGL_STR("F3")}, (s_platform_gtk4___NamedKey){.keyval = 65473, .name = SNGL_STR("F4")}, (s_platform_gtk4___NamedKey){.keyval = 65474, .name = SNGL_STR("F5")}, (s_platform_gtk4___NamedKey){.keyval = 65475, .name = SNGL_STR("F6")}, (s_platform_gtk4___NamedKey){.keyval = 65476, .name = SNGL_STR("F7")}, (s_platform_gtk4___NamedKey){.keyval = 65477, .name = SNGL_STR("F8")}, (s_platform_gtk4___NamedKey){.keyval = 65478, .name = SNGL_STR("F9")}, (s_platform_gtk4___NamedKey){.keyval = 65479, .name = SNGL_STR("F10")}, (s_platform_gtk4___NamedKey){.keyval = 65480, .name = SNGL_STR("F11")}, (s_platform_gtk4___NamedKey){.keyval = 65481, .name = SNGL_STR("F12")}}), 0}; __loop12.i < __loop12.l.len; __loop12.i++) { s_platform_gtk4___NamedKey k = __loop12.l.data[__loop12.i];
+	for (struct { sngl_list__NamedKey l; int64_t i; } __loop14 = {sngl_list__NamedKey_of(40, (s_platform_gtk4___NamedKey[]){(s_platform_gtk4___NamedKey){.keyval = 65293, .name = SNGL_STR("Enter")}, (s_platform_gtk4___NamedKey){.keyval = 65421, .name = SNGL_STR("Enter")}, (s_platform_gtk4___NamedKey){.keyval = 65076, .name = SNGL_STR("Enter")}, (s_platform_gtk4___NamedKey){.keyval = 65289, .name = SNGL_STR("Tab")}, (s_platform_gtk4___NamedKey){.keyval = 65417, .name = SNGL_STR("Tab")}, (s_platform_gtk4___NamedKey){.keyval = 65056, .name = SNGL_STR("Tab")}, (s_platform_gtk4___NamedKey){.keyval = 65307, .name = SNGL_STR("Escape")}, (s_platform_gtk4___NamedKey){.keyval = 65288, .name = SNGL_STR("Backspace")}, (s_platform_gtk4___NamedKey){.keyval = 65535, .name = SNGL_STR("Delete")}, (s_platform_gtk4___NamedKey){.keyval = 65439, .name = SNGL_STR("Delete")}, (s_platform_gtk4___NamedKey){.keyval = 65379, .name = SNGL_STR("Insert")}, (s_platform_gtk4___NamedKey){.keyval = 65438, .name = SNGL_STR("Insert")}, (s_platform_gtk4___NamedKey){.keyval = 65362, .name = SNGL_STR("ArrowUp")}, (s_platform_gtk4___NamedKey){.keyval = 65431, .name = SNGL_STR("ArrowUp")}, (s_platform_gtk4___NamedKey){.keyval = 65364, .name = SNGL_STR("ArrowDown")}, (s_platform_gtk4___NamedKey){.keyval = 65433, .name = SNGL_STR("ArrowDown")}, (s_platform_gtk4___NamedKey){.keyval = 65361, .name = SNGL_STR("ArrowLeft")}, (s_platform_gtk4___NamedKey){.keyval = 65430, .name = SNGL_STR("ArrowLeft")}, (s_platform_gtk4___NamedKey){.keyval = 65363, .name = SNGL_STR("ArrowRight")}, (s_platform_gtk4___NamedKey){.keyval = 65432, .name = SNGL_STR("ArrowRight")}, (s_platform_gtk4___NamedKey){.keyval = 65360, .name = SNGL_STR("Home")}, (s_platform_gtk4___NamedKey){.keyval = 65429, .name = SNGL_STR("Home")}, (s_platform_gtk4___NamedKey){.keyval = 65367, .name = SNGL_STR("End")}, (s_platform_gtk4___NamedKey){.keyval = 65436, .name = SNGL_STR("End")}, (s_platform_gtk4___NamedKey){.keyval = 65365, .name = SNGL_STR("PageUp")}, (s_platform_gtk4___NamedKey){.keyval = 65434, .name = SNGL_STR("PageUp")}, (s_platform_gtk4___NamedKey){.keyval = 65366, .name = SNGL_STR("PageDown")}, (s_platform_gtk4___NamedKey){.keyval = 65435, .name = SNGL_STR("PageDown")}, (s_platform_gtk4___NamedKey){.keyval = 65470, .name = SNGL_STR("F1")}, (s_platform_gtk4___NamedKey){.keyval = 65471, .name = SNGL_STR("F2")}, (s_platform_gtk4___NamedKey){.keyval = 65472, .name = SNGL_STR("F3")}, (s_platform_gtk4___NamedKey){.keyval = 65473, .name = SNGL_STR("F4")}, (s_platform_gtk4___NamedKey){.keyval = 65474, .name = SNGL_STR("F5")}, (s_platform_gtk4___NamedKey){.keyval = 65475, .name = SNGL_STR("F6")}, (s_platform_gtk4___NamedKey){.keyval = 65476, .name = SNGL_STR("F7")}, (s_platform_gtk4___NamedKey){.keyval = 65477, .name = SNGL_STR("F8")}, (s_platform_gtk4___NamedKey){.keyval = 65478, .name = SNGL_STR("F9")}, (s_platform_gtk4___NamedKey){.keyval = 65479, .name = SNGL_STR("F10")}, (s_platform_gtk4___NamedKey){.keyval = 65480, .name = SNGL_STR("F11")}, (s_platform_gtk4___NamedKey){.keyval = 65481, .name = SNGL_STR("F12")}}), 0}; __loop14.i < __loop14.l.len; __loop14.i++) { s_platform_gtk4___NamedKey k = __loop14.l.data[__loop14.i];
 		if (k.keyval == keyval) {
 			return k.name;
 		}
@@ -3099,7 +3263,7 @@ static void s_platform_gtk4___barApplyTo(GtkWidget * box, GtkWindow * win) {
 		GtkWidget * button = gtk_button_new_from_icon_name(__rel69);
 		s_x_c__free(__rel69);
 		s_platform_gtk4___setBarPart(box, SNGL_STR("sngl-header-back"), button);
-		s_platform_gtk4___rtSignalConnect((GtkWidget *)(button), SNGL_STR("clicked"), ((sngl_fn_void__void){sngl_lambda13, sngl_alloc_copy(&(sngl_lambda13_env[]){{.hdr = {sngl_lambda13_env__keep, false}, .box = box}}, sizeof(sngl_lambda13_env))}));
+		s_platform_gtk4___rtSignalConnect((GtkWidget *)(button), SNGL_STR("clicked"), ((sngl_fn_void__void){sngl_lambda15, sngl_alloc_copy(&(sngl_lambda15_env[]){{.hdr = {sngl_lambda15_env__keep, false}, .box = box}}, sizeof(sngl_lambda15_env))}));
 		GtkWidget * header = s_platform_gtk4___barPart(box, SNGL_STR("sngl-header"));
 		if (header != NULL) {
 			gtk_header_bar_pack_start((GtkHeaderBar *)(header), button);
@@ -3117,17 +3281,6 @@ static void s_platform_gtk4___barApplyTo(GtkWidget * box, GtkWindow * win) {
 		gtk_widget_set_visible(menu, (int)(((entries > 0) ? 1 : 0)));
 	}
 	sngl_search_apply(box);
-}
-
-static int64_t s_platform_gtk4___entriesFrom(GtkWidget * c) {
-	if (c != NULL) {
-		int64_t rest = s_platform_gtk4___entriesFrom(gtk_widget_get_next_sibling(c));
-		if ((s_platform_gtk4___menuEntryOf(c)).ok) {
-			return (rest + 1);
-		}
-		return rest;
-	}
-	return 0;
 }
 
 static int64_t s_platform_gtk4___menuAdd(GMenu * menu, GSimpleActionGroup * group, int64_t n, GtkWidget * w, bool checkable) {
@@ -3157,32 +3310,30 @@ static int64_t s_platform_gtk4___menuAdd(GMenu * menu, GSimpleActionGroup * grou
 	return (n + 1);
 }
 
-static int64_t s_platform_gtk4___menuLeavesFrom(GtkWidget * c, GMenu * sub, GSimpleActionGroup * group, int64_t n, bool checkable) {
-	if (c != NULL) {
-		int64_t next = n;
-		if ((s_platform_gtk4___menuEntryOf(c)).ok) {
-			next = s_platform_gtk4___menuAdd(sub, group, n, c, checkable);
-		}
-		return s_platform_gtk4___menuLeavesFrom(gtk_widget_get_next_sibling(c), sub, group, next, checkable);
-	}
-	return n;
+static int64_t s_platform_gtk4___menuSection(GMenu * menu, sngl_string label, sngl_fn_GMenu_p__int fill) {
+	GMenu * sec = g_menu_new();
+	int64_t next = (fill).fn((fill).env, sec);
+	char * __rel77 = sngl_cstring(label);
+	sngl_menu_append_section(menu, __rel77, (GMenuModel *)(sec));
+	s_x_c__free(__rel77);
+	g_object_unref((gpointer)(sec));
+	return next;
 }
 
-static bool s_platform_gtk4___checkedFrom(GtkWidget * c) {
+static GtkWidget * s_platform_gtk4___firstEntryFrom(GtkWidget * c) {
 	if (c != NULL) {
-		sngl_opt__MenuEntryState e = s_platform_gtk4___menuEntryOf(c);
-		if ((e).ok && (e).value.checked) {
-			return true;
+		if ((s_platform_gtk4___menuEntryOf(c)).ok) {
+			return c;
 		}
-		return s_platform_gtk4___checkedFrom(gtk_widget_get_next_sibling(c));
+		return s_platform_gtk4___firstEntryFrom(gtk_widget_get_next_sibling(c));
 	}
-	return false;
+	return NULL;
 }
 
 static sngl_string s_platform_gtk4___iconDir(GObject * display) {
-	char * __rel77 = sngl_cstring(SNGL_STR("sngl-icons"));
-	sngl_opt__IconsState icons = sngl_held__IconsState(g_object_get_data(display, __rel77));
-	s_x_c__free(__rel77);
+	char * __rel78 = sngl_cstring(SNGL_STR("sngl-icons"));
+	sngl_opt__IconsState icons = sngl_held__IconsState(g_object_get_data(display, __rel78));
+	s_x_c__free(__rel78);
 	int64_t count = 0;
 	if ((icons).ok) {
 		if (!sngl_string_eq((icons).value.dir, SNGL_STR(""))) {
@@ -3190,18 +3341,18 @@ static sngl_string s_platform_gtk4___iconDir(GObject * display) {
 		}
 		count = (icons).value.count;
 	}
-	char * __rel78 = sngl_cstring(SNGL_STR("sngl-icons-XXXXXX"));
-	sngl_opt_string dir = sngl_freed_opt_g_free(g_dir_make_tmp(__rel78, NULL));
-	s_x_c__free(__rel78);
+	char * __rel79 = sngl_cstring(SNGL_STR("sngl-icons-XXXXXX"));
+	sngl_opt_string dir = sngl_freed_opt_g_free(g_dir_make_tmp(__rel79, NULL));
+	s_x_c__free(__rel79);
 	if (!(dir).ok) {
 		return SNGL_STR("");
 	}
-	char * __rel79 = sngl_cstring((dir).value);
-	gtk_icon_theme_add_search_path(gtk_icon_theme_get_for_display(gdk_display_get_default()), __rel79);
-	s_x_c__free(__rel79);
-	char * __rel80 = sngl_cstring(SNGL_STR("sngl-icons"));
-	g_object_set_data_full(display, __rel80, sngl_heap_copy(&(s_platform_gtk4___IconsState[]){s_platform_gtk4___IconsState__keep((s_platform_gtk4___IconsState){.count = count, .dir = (dir).value})}, sizeof(s_platform_gtk4___IconsState)), (GDestroyNotify)(void (*)(void))sngl_held_release__IconsState);
+	char * __rel80 = sngl_cstring((dir).value);
+	gtk_icon_theme_add_search_path(gtk_icon_theme_get_for_display(gdk_display_get_default()), __rel80);
 	s_x_c__free(__rel80);
+	char * __rel81 = sngl_cstring(SNGL_STR("sngl-icons"));
+	g_object_set_data_full(display, __rel81, sngl_heap_copy(&(s_platform_gtk4___IconsState[]){s_platform_gtk4___IconsState__keep((s_platform_gtk4___IconsState){.count = count, .dir = (dir).value})}, sizeof(s_platform_gtk4___IconsState)), (GDestroyNotify)(void (*)(void))sngl_held_release__IconsState);
+	s_x_c__free(__rel81);
 	return (dir).value;
 }
 
@@ -3233,25 +3384,25 @@ static GtkWidget * s_platform_gtk4___menuHostFrom(GtkWidget * p) {
 }
 
 static bool s_platform_gtk4___hear(GtkWidget * box, sngl_string key, bool ctrl, bool alt, bool shift, bool meta, bool editing, sngl_fn_void__void then) {
-	sngl_opt__KeyState k = sngl_held__KeyState(g_object_get_data((GObject *)(box), s___rel82));
+	sngl_opt__KeyState k = sngl_held__KeyState(g_object_get_data((GObject *)(box), s___rel83));
 	if (!(k).ok) {
 		return false;
 	}
 	s_platform_gtk4___HeardState outer = s_platform_gtk4___heard;
 	{
-	s_platform_gtk4___HeardState __kept14 = s_platform_gtk4___HeardState__keep((s_platform_gtk4___HeardState){.hearing = true, .key = key, .ctrl = ctrl, .alt = alt, .shift = shift, .meta = meta, .editing = editing, .stopped = false, .then = then});
-	s_platform_gtk4___HeardState *__slot14 = &(s_platform_gtk4___heard);
-	s_platform_gtk4___HeardState__drop(*__slot14);
-	*__slot14 = __kept14;
+	s_platform_gtk4___HeardState __kept16 = s_platform_gtk4___HeardState__keep((s_platform_gtk4___HeardState){.hearing = true, .key = key, .ctrl = ctrl, .alt = alt, .shift = shift, .meta = meta, .editing = editing, .stopped = false, .then = then});
+	s_platform_gtk4___HeardState *__slot16 = &(s_platform_gtk4___heard);
+	s_platform_gtk4___HeardState__drop(*__slot16);
+	*__slot16 = __kept16;
 }
 	sngl_fn_void__void run = (k).value.run;
 	(run).fn((run).env);
 	bool stopped = s_platform_gtk4___heard.stopped;
 	{
-	s_platform_gtk4___HeardState __kept15 = s_platform_gtk4___HeardState__keep(outer);
-	s_platform_gtk4___HeardState *__slot15 = &(s_platform_gtk4___heard);
-	s_platform_gtk4___HeardState__drop(*__slot15);
-	*__slot15 = __kept15;
+	s_platform_gtk4___HeardState __kept17 = s_platform_gtk4___HeardState__keep(outer);
+	s_platform_gtk4___HeardState *__slot17 = &(s_platform_gtk4___heard);
+	s_platform_gtk4___HeardState__drop(*__slot17);
+	*__slot17 = __kept17;
 }
 	return stopped;
 }
@@ -3274,9 +3425,9 @@ static void s_platform_gtk4___backPress(GtkWidget * w) {
 }
 
 static void s_platform_gtk4___setBarPart(GtkWidget * box, sngl_string key, GtkWidget * w) {
-	char * __rel83 = sngl_cstring(key);
-	g_object_set_data((GObject *)(box), __rel83, (gpointer)(w));
-	s_x_c__free(__rel83);
+	char * __rel84 = sngl_cstring(key);
+	g_object_set_data((GObject *)(box), __rel84, (gpointer)(w));
+	s_x_c__free(__rel84);
 }
 
 static void s_platform_gtk4___menuActivate(gpointer action, gpointer parameter, gpointer entry) {
@@ -3298,24 +3449,24 @@ static void s_x_c__free(char * s) {
 
 static void s___effect0_enter(void) {
 	{
-	sngl_list_string __kept16 = sngl_list_string__keep(((sngl_list_string){0}));
-	sngl_list_string *__slot16 = &(s___effect0_desired);
-	sngl_list_string__drop(*__slot16);
-	*__slot16 = __kept16;
-}
-	{
-	sngl_list_string __kept17 = sngl_list_string__keep(((sngl_list_string){0}));
-	sngl_list_string *__slot17 = &(s___effect0_paths);
-	sngl_list_string__drop(*__slot17);
-	*__slot17 = __kept17;
-}
-	{
-	sngl_map_string__int __kept18 = sngl_map_string__int__keep(((sngl_map_string__int){0}));
-	sngl_map_string__int *__slot18 = &(s___effect0_pathAt);
-	sngl_map_string__int__drop(*__slot18);
+	sngl_list_string __kept18 = sngl_list_string__keep(((sngl_list_string){0}));
+	sngl_list_string *__slot18 = &(s___effect0_desired);
+	sngl_list_string__drop(*__slot18);
 	*__slot18 = __kept18;
 }
-	for (struct { sngl_list___anon_id_elem_4ccb28 l; int64_t i; } __loop19 = {s___identified0(s_ws), 0}; __loop19.i < __loop19.l.len; __loop19.i++) { int64_t __copy0 = __loop19.i; s___anon_id_elem_4ccb28 k = __loop19.l.data[__loop19.i];
+	{
+	sngl_list_string __kept19 = sngl_list_string__keep(((sngl_list_string){0}));
+	sngl_list_string *__slot19 = &(s___effect0_paths);
+	sngl_list_string__drop(*__slot19);
+	*__slot19 = __kept19;
+}
+	{
+	sngl_map_string__int __kept20 = sngl_map_string__int__keep(((sngl_map_string__int){0}));
+	sngl_map_string__int *__slot20 = &(s___effect0_pathAt);
+	sngl_map_string__int__drop(*__slot20);
+	*__slot20 = __kept20;
+}
+	for (struct { sngl_list___anon_id_elem_4ccb28 l; int64_t i; } __loop21 = {s___identified0(s_ws), 0}; __loop21.i < __loop21.l.len; __loop21.i++) { int64_t __copy0 = __loop21.i; s___anon_id_elem_4ccb28 k = __loop21.l.data[__loop21.i];
 		bool __effect0_fresh = true;
 		int64_t __effect0_at = sngl_map_string__int_get(s___effect0_liveAt, k.id, -1);
 		if (__effect0_at >= 0) {
@@ -3331,54 +3482,54 @@ static void s___effect0_enter(void) {
 		sngl_list_string_push_kept(&(s___effect0_desired), sngl_string_keep(k.id));
 	}
 	{
-	sngl_list_string __kept20 = sngl_list_string__keep(s___effect0_desired);
-	sngl_list_string *__slot20 = &(s___effect0_live);
-	sngl_list_string__drop(*__slot20);
-	*__slot20 = __kept20;
-}
-	{
-	sngl_list_string __kept21 = sngl_list_string__keep(s___effect0_paths);
-	sngl_list_string *__slot21 = &(s___effect0_livePaths);
-	sngl_list_string__drop(*__slot21);
-	*__slot21 = __kept21;
-}
-	{
-	sngl_map_string__int __kept22 = sngl_map_string__int__keep(s___effect0_pathAt);
-	sngl_map_string__int *__slot22 = &(s___effect0_liveAt);
-	sngl_map_string__int__drop(*__slot22);
+	sngl_list_string __kept22 = sngl_list_string__keep(s___effect0_desired);
+	sngl_list_string *__slot22 = &(s___effect0_live);
+	sngl_list_string__drop(*__slot22);
 	*__slot22 = __kept22;
+}
+	{
+	sngl_list_string __kept23 = sngl_list_string__keep(s___effect0_paths);
+	sngl_list_string *__slot23 = &(s___effect0_livePaths);
+	sngl_list_string__drop(*__slot23);
+	*__slot23 = __kept23;
+}
+	{
+	sngl_map_string__int __kept24 = sngl_map_string__int__keep(s___effect0_pathAt);
+	sngl_map_string__int *__slot24 = &(s___effect0_liveAt);
+	sngl_map_string__int__drop(*__slot24);
+	*__slot24 = __kept24;
 }
 }
 
 static void s___effect1_mount(void) {
 	{
-	s___anon_copy_v0_2d5b73 __kept23 = s___anon_copy_v0_2d5b73__keep(s___effect1_key);
-	s___anon_copy_v0_2d5b73 *__slot23 = &((*sngl_map_string____anon_copy_v0_2d5b73_slot_kept(&(s___copied__inst0), s___effect1_key.copy)));
-	s___anon_copy_v0_2d5b73__drop(*__slot23);
-	*__slot23 = __kept23;
+	s___anon_copy_v0_2d5b73 __kept25 = s___anon_copy_v0_2d5b73__keep(s___effect1_key);
+	s___anon_copy_v0_2d5b73 *__slot25 = &((*sngl_map_string____anon_copy_v0_2d5b73_slot_kept(&(s___copied__inst0), s___effect1_key.copy)));
+	s___anon_copy_v0_2d5b73__drop(*__slot25);
+	*__slot25 = __kept25;
 }
 }
 
 static void s___effect1_down(void) {
 	{
-	sngl_list___anon_copy_v0_2d5b73 __kept24 = sngl_list___anon_copy_v0_2d5b73__keep(((sngl_list___anon_copy_v0_2d5b73){0}));
-	sngl_list___anon_copy_v0_2d5b73 *__slot24 = &(s___effect1_desired);
-	sngl_list___anon_copy_v0_2d5b73__drop(*__slot24);
-	*__slot24 = __kept24;
-}
-	{
-	sngl_list_string __kept25 = sngl_list_string__keep(((sngl_list_string){0}));
-	sngl_list_string *__slot25 = &(s___effect1_paths);
-	sngl_list_string__drop(*__slot25);
-	*__slot25 = __kept25;
-}
-	{
-	sngl_map_string__int __kept26 = sngl_map_string__int__keep(((sngl_map_string__int){0}));
-	sngl_map_string__int *__slot26 = &(s___effect1_pathAt);
-	sngl_map_string__int__drop(*__slot26);
+	sngl_list___anon_copy_v0_2d5b73 __kept26 = sngl_list___anon_copy_v0_2d5b73__keep(((sngl_list___anon_copy_v0_2d5b73){0}));
+	sngl_list___anon_copy_v0_2d5b73 *__slot26 = &(s___effect1_desired);
+	sngl_list___anon_copy_v0_2d5b73__drop(*__slot26);
 	*__slot26 = __kept26;
 }
-	for (struct { sngl_list___anon_id_elem_4ccb28 l; int64_t i; } __loop27 = {s___identified0(s_ws), 0}; __loop27.i < __loop27.l.len; __loop27.i++) { int64_t __copy0 = __loop27.i; s___anon_id_elem_4ccb28 k = __loop27.l.data[__loop27.i];
+	{
+	sngl_list_string __kept27 = sngl_list_string__keep(((sngl_list_string){0}));
+	sngl_list_string *__slot27 = &(s___effect1_paths);
+	sngl_list_string__drop(*__slot27);
+	*__slot27 = __kept27;
+}
+	{
+	sngl_map_string__int __kept28 = sngl_map_string__int__keep(((sngl_map_string__int){0}));
+	sngl_map_string__int *__slot28 = &(s___effect1_pathAt);
+	sngl_map_string__int__drop(*__slot28);
+	*__slot28 = __kept28;
+}
+	for (struct { sngl_list___anon_id_elem_4ccb28 l; int64_t i; } __loop29 = {s___identified0(s_ws), 0}; __loop29.i < __loop29.l.len; __loop29.i++) { int64_t __copy0 = __loop29.i; s___anon_id_elem_4ccb28 k = __loop29.l.data[__loop29.i];
 		sngl_list___anon_copy_v0_2d5b73_push_kept(&(s___effect1_desired), s___anon_copy_v0_2d5b73__keep((s___anon_copy_v0_2d5b73){.copy = k.id, .v0 = k.id}));
 		(*sngl_map_string__int_slot_kept(&(s___effect1_pathAt), k.id)) = (s___effect1_paths).len;
 		sngl_list_string_push_kept(&(s___effect1_paths), sngl_string_keep(k.id));
@@ -3386,45 +3537,45 @@ static void s___effect1_down(void) {
 }
 
 static void s___effect1_up(void) {
-	for (struct { sngl_list___anon_copy_v0_2d5b73 l; int64_t i; } __loop28 = {s___effect1_desired, 0}; __loop28.i < __loop28.l.len; __loop28.i++) { int64_t __effect1_i = __loop28.i; s___anon_copy_v0_2d5b73 __effect1_k = __loop28.l.data[__loop28.i];
+	for (struct { sngl_list___anon_copy_v0_2d5b73 l; int64_t i; } __loop30 = {s___effect1_desired, 0}; __loop30.i < __loop30.l.len; __loop30.i++) { int64_t __effect1_i = __loop30.i; s___anon_copy_v0_2d5b73 __effect1_k = __loop30.l.data[__loop30.i];
 		int64_t __effect1_at = sngl_map_string__int_get(s___effect1_liveAt, (*sngl_list_string_at(s___effect1_paths, __effect1_i)), -1);
 		if (__effect1_at < 0) {
 			{
-	s___anon_copy_v0_2d5b73 __kept29 = s___anon_copy_v0_2d5b73__keep(__effect1_k);
-	s___anon_copy_v0_2d5b73 *__slot29 = &(s___effect1_key);
-	s___anon_copy_v0_2d5b73__drop(*__slot29);
-	*__slot29 = __kept29;
+	s___anon_copy_v0_2d5b73 __kept31 = s___anon_copy_v0_2d5b73__keep(__effect1_k);
+	s___anon_copy_v0_2d5b73 *__slot31 = &(s___effect1_key);
+	s___anon_copy_v0_2d5b73__drop(*__slot31);
+	*__slot31 = __kept31;
 }
 			s___effect1_mount();
 		} else {
 			if (!sngl_string_eq((*sngl_list___anon_copy_v0_2d5b73_at(s___effect1_live, __effect1_at)).copy, __effect1_k.copy) || !sngl_string_eq((*sngl_list___anon_copy_v0_2d5b73_at(s___effect1_live, __effect1_at)).v0, __effect1_k.v0)) {
 				{
-	s___anon_copy_v0_2d5b73 __kept30 = s___anon_copy_v0_2d5b73__keep(__effect1_k);
-	s___anon_copy_v0_2d5b73 *__slot30 = &(s___effect1_key);
-	s___anon_copy_v0_2d5b73__drop(*__slot30);
-	*__slot30 = __kept30;
+	s___anon_copy_v0_2d5b73 __kept32 = s___anon_copy_v0_2d5b73__keep(__effect1_k);
+	s___anon_copy_v0_2d5b73 *__slot32 = &(s___effect1_key);
+	s___anon_copy_v0_2d5b73__drop(*__slot32);
+	*__slot32 = __kept32;
 }
 				s___effect1_mount();
 			}
 		}
 	}
 	{
-	sngl_list___anon_copy_v0_2d5b73 __kept31 = sngl_list___anon_copy_v0_2d5b73__keep(s___effect1_desired);
-	sngl_list___anon_copy_v0_2d5b73 *__slot31 = &(s___effect1_live);
-	sngl_list___anon_copy_v0_2d5b73__drop(*__slot31);
-	*__slot31 = __kept31;
-}
-	{
-	sngl_list_string __kept32 = sngl_list_string__keep(s___effect1_paths);
-	sngl_list_string *__slot32 = &(s___effect1_livePaths);
-	sngl_list_string__drop(*__slot32);
-	*__slot32 = __kept32;
-}
-	{
-	sngl_map_string__int __kept33 = sngl_map_string__int__keep(s___effect1_pathAt);
-	sngl_map_string__int *__slot33 = &(s___effect1_liveAt);
-	sngl_map_string__int__drop(*__slot33);
+	sngl_list___anon_copy_v0_2d5b73 __kept33 = sngl_list___anon_copy_v0_2d5b73__keep(s___effect1_desired);
+	sngl_list___anon_copy_v0_2d5b73 *__slot33 = &(s___effect1_live);
+	sngl_list___anon_copy_v0_2d5b73__drop(*__slot33);
 	*__slot33 = __kept33;
+}
+	{
+	sngl_list_string __kept34 = sngl_list_string__keep(s___effect1_paths);
+	sngl_list_string *__slot34 = &(s___effect1_livePaths);
+	sngl_list_string__drop(*__slot34);
+	*__slot34 = __kept34;
+}
+	{
+	sngl_map_string__int __kept35 = sngl_map_string__int__keep(s___effect1_pathAt);
+	sngl_map_string__int *__slot35 = &(s___effect1_liveAt);
+	sngl_map_string__int__drop(*__slot35);
+	*__slot35 = __kept35;
 }
 }
 
@@ -3436,46 +3587,46 @@ static void s___effect2_unmount(void) {
 
 static void s___effect2_down(void) {
 	{
-	sngl_list_string __kept34 = sngl_list_string__keep(((sngl_list_string){0}));
-	sngl_list_string *__slot34 = &(s___effect2_desired);
-	sngl_list_string__drop(*__slot34);
-	*__slot34 = __kept34;
-}
-	{
-	sngl_list_string __kept35 = sngl_list_string__keep(((sngl_list_string){0}));
-	sngl_list_string *__slot35 = &(s___effect2_paths);
-	sngl_list_string__drop(*__slot35);
-	*__slot35 = __kept35;
-}
-	{
-	sngl_map_string__int __kept36 = sngl_map_string__int__keep(((sngl_map_string__int){0}));
-	sngl_map_string__int *__slot36 = &(s___effect2_pathAt);
-	sngl_map_string__int__drop(*__slot36);
+	sngl_list_string __kept36 = sngl_list_string__keep(((sngl_list_string){0}));
+	sngl_list_string *__slot36 = &(s___effect2_desired);
+	sngl_list_string__drop(*__slot36);
 	*__slot36 = __kept36;
 }
-	for (struct { sngl_list___anon_id_elem_4ccb28 l; int64_t i; } __loop37 = {s___identified0(s_ws), 0}; __loop37.i < __loop37.l.len; __loop37.i++) { int64_t __copy0 = __loop37.i; s___anon_id_elem_4ccb28 k = __loop37.l.data[__loop37.i];
+	{
+	sngl_list_string __kept37 = sngl_list_string__keep(((sngl_list_string){0}));
+	sngl_list_string *__slot37 = &(s___effect2_paths);
+	sngl_list_string__drop(*__slot37);
+	*__slot37 = __kept37;
+}
+	{
+	sngl_map_string__int __kept38 = sngl_map_string__int__keep(((sngl_map_string__int){0}));
+	sngl_map_string__int *__slot38 = &(s___effect2_pathAt);
+	sngl_map_string__int__drop(*__slot38);
+	*__slot38 = __kept38;
+}
+	for (struct { sngl_list___anon_id_elem_4ccb28 l; int64_t i; } __loop39 = {s___identified0(s_ws), 0}; __loop39.i < __loop39.l.len; __loop39.i++) { int64_t __copy0 = __loop39.i; s___anon_id_elem_4ccb28 k = __loop39.l.data[__loop39.i];
 		sngl_list_string_push_kept(&(s___effect2_desired), sngl_string_keep(k.id));
 		(*sngl_map_string__int_slot_kept(&(s___effect2_pathAt), k.id)) = (s___effect2_paths).len;
 		sngl_list_string_push_kept(&(s___effect2_paths), sngl_string_keep(k.id));
 	}
-	for (struct { sngl_list_string l; int64_t i; } __loop38 = {s___effect2_live, 0}; __loop38.i < __loop38.l.len; __loop38.i++) { int64_t __effect2_i = __loop38.i; sngl_string _ = __loop38.l.data[__loop38.i];
+	for (struct { sngl_list_string l; int64_t i; } __loop40 = {s___effect2_live, 0}; __loop40.i < __loop40.l.len; __loop40.i++) { int64_t __effect2_i = __loop40.i; sngl_string _ = __loop40.l.data[__loop40.i];
 		int64_t __effect2_j = (((s___effect2_live).len - 1) - __effect2_i);
 		int64_t __effect2_at = sngl_map_string__int_get(s___effect2_pathAt, (*sngl_list_string_at(s___effect2_livePaths, __effect2_j)), -1);
 		if (__effect2_at < 0) {
 			{
-	sngl_string __kept39 = sngl_string_keep((*sngl_list_string_at(s___effect2_live, __effect2_j)));
-	sngl_string *__slot39 = &(s___effect2_key);
-	sngl_drop((*__slot39).ptr);
-	*__slot39 = __kept39;
+	sngl_string __kept41 = sngl_string_keep((*sngl_list_string_at(s___effect2_live, __effect2_j)));
+	sngl_string *__slot41 = &(s___effect2_key);
+	sngl_drop((*__slot41).ptr);
+	*__slot41 = __kept41;
 }
 			s___effect2_unmount();
 		} else {
 			if (!sngl_string_eq((*sngl_list_string_at(s___effect2_desired, __effect2_at)), (*sngl_list_string_at(s___effect2_live, __effect2_j)))) {
 				{
-	sngl_string __kept40 = sngl_string_keep((*sngl_list_string_at(s___effect2_live, __effect2_j)));
-	sngl_string *__slot40 = &(s___effect2_key);
-	sngl_drop((*__slot40).ptr);
-	*__slot40 = __kept40;
+	sngl_string __kept42 = sngl_string_keep((*sngl_list_string_at(s___effect2_live, __effect2_j)));
+	sngl_string *__slot42 = &(s___effect2_key);
+	sngl_drop((*__slot42).ptr);
+	*__slot42 = __kept42;
 }
 				s___effect2_unmount();
 			}
@@ -3485,59 +3636,59 @@ static void s___effect2_down(void) {
 
 static void s___effect2_up(void) {
 	{
-	sngl_list_string __kept41 = sngl_list_string__keep(s___effect2_desired);
-	sngl_list_string *__slot41 = &(s___effect2_live);
-	sngl_list_string__drop(*__slot41);
-	*__slot41 = __kept41;
-}
-	{
-	sngl_list_string __kept42 = sngl_list_string__keep(s___effect2_paths);
-	sngl_list_string *__slot42 = &(s___effect2_livePaths);
-	sngl_list_string__drop(*__slot42);
-	*__slot42 = __kept42;
-}
-	{
-	sngl_map_string__int __kept43 = sngl_map_string__int__keep(s___effect2_pathAt);
-	sngl_map_string__int *__slot43 = &(s___effect2_liveAt);
-	sngl_map_string__int__drop(*__slot43);
+	sngl_list_string __kept43 = sngl_list_string__keep(s___effect2_desired);
+	sngl_list_string *__slot43 = &(s___effect2_live);
+	sngl_list_string__drop(*__slot43);
 	*__slot43 = __kept43;
+}
+	{
+	sngl_list_string __kept44 = sngl_list_string__keep(s___effect2_paths);
+	sngl_list_string *__slot44 = &(s___effect2_livePaths);
+	sngl_list_string__drop(*__slot44);
+	*__slot44 = __kept44;
+}
+	{
+	sngl_map_string__int __kept45 = sngl_map_string__int__keep(s___effect2_pathAt);
+	sngl_map_string__int *__slot45 = &(s___effect2_liveAt);
+	sngl_map_string__int__drop(*__slot45);
+	*__slot45 = __kept45;
 }
 }
 
 static void s___effect2_teardown(void) {
-	for (struct { sngl_list_string l; int64_t i; } __loop44 = {s___effect2_live, 0}; __loop44.i < __loop44.l.len; __loop44.i++) { int64_t __effect2_ti = __loop44.i; sngl_string _ = __loop44.l.data[__loop44.i];
+	for (struct { sngl_list_string l; int64_t i; } __loop46 = {s___effect2_live, 0}; __loop46.i < __loop46.l.len; __loop46.i++) { int64_t __effect2_ti = __loop46.i; sngl_string _ = __loop46.l.data[__loop46.i];
 		{
-	sngl_string __kept45 = sngl_string_keep((*sngl_list_string_at(s___effect2_live, (((s___effect2_live).len - 1) - __effect2_ti))));
-	sngl_string *__slot45 = &(s___effect2_key);
-	sngl_drop((*__slot45).ptr);
-	*__slot45 = __kept45;
+	sngl_string __kept47 = sngl_string_keep((*sngl_list_string_at(s___effect2_live, (((s___effect2_live).len - 1) - __effect2_ti))));
+	sngl_string *__slot47 = &(s___effect2_key);
+	sngl_drop((*__slot47).ptr);
+	*__slot47 = __kept47;
 }
 		s___effect2_unmount();
 	}
 	{
-	sngl_list_string __kept46 = sngl_list_string__keep(((sngl_list_string){0}));
-	sngl_list_string *__slot46 = &(s___effect2_live);
-	sngl_list_string__drop(*__slot46);
-	*__slot46 = __kept46;
-}
-	{
-	sngl_list_string __kept47 = sngl_list_string__keep(((sngl_list_string){0}));
-	sngl_list_string *__slot47 = &(s___effect2_livePaths);
-	sngl_list_string__drop(*__slot47);
-	*__slot47 = __kept47;
-}
-	{
-	sngl_map_string__int __kept48 = sngl_map_string__int__keep(((sngl_map_string__int){0}));
-	sngl_map_string__int *__slot48 = &(s___effect2_liveAt);
-	sngl_map_string__int__drop(*__slot48);
+	sngl_list_string __kept48 = sngl_list_string__keep(((sngl_list_string){0}));
+	sngl_list_string *__slot48 = &(s___effect2_live);
+	sngl_list_string__drop(*__slot48);
 	*__slot48 = __kept48;
+}
+	{
+	sngl_list_string __kept49 = sngl_list_string__keep(((sngl_list_string){0}));
+	sngl_list_string *__slot49 = &(s___effect2_livePaths);
+	sngl_list_string__drop(*__slot49);
+	*__slot49 = __kept49;
+}
+	{
+	sngl_map_string__int __kept50 = sngl_map_string__int__keep(((sngl_map_string__int){0}));
+	sngl_map_string__int *__slot50 = &(s___effect2_liveAt);
+	sngl_map_string__int__drop(*__slot50);
+	*__slot50 = __kept50;
 }
 }
 
 static void s___effect3_update(void) {
 	sngl_string __copyKey = s___effect3_key.copy;
 	s___anon_id_elem_4ccb28 k__at0 = (s___anon_id_elem_4ccb28){.id = SNGL_STR(""), .elem = 0.0};
-	for (struct { sngl_list___anon_id_elem_4ccb28 l; int64_t i; } __loop49 = {s___identified0(s_ws), 0}; __loop49.i < __loop49.l.len; __loop49.i++) { int64_t __copyAt0 = __loop49.i; s___anon_id_elem_4ccb28 __copyElemAt0 = __loop49.l.data[__loop49.i];
+	for (struct { sngl_list___anon_id_elem_4ccb28 l; int64_t i; } __loop51 = {s___identified0(s_ws), 0}; __loop51.i < __loop51.l.len; __loop51.i++) { int64_t __copyAt0 = __loop51.i; s___anon_id_elem_4ccb28 __copyElemAt0 = __loop51.l.data[__loop51.i];
 		if (sngl_string_eq(__copyElemAt0.id, __copyKey)) {
 			k__at0 = __copyElemAt0;
 		}
@@ -3562,12 +3713,12 @@ static void s___effects0_settle(void) {
 				s___effects0_pending = false;
 				s___effects0_steps = (s___effects0_steps + 1);
 				sngl_map_string____anon_copy_on_5fc366 __effect3_next = ((sngl_map_string____anon_copy_on_5fc366){0});
-				for (struct { sngl_list___anon_id_elem_4ccb28 l; int64_t i; } __loop50 = {s___identified0(s_ws), 0}; __loop50.i < __loop50.l.len; __loop50.i++) { int64_t __copy0 = __loop50.i; s___anon_id_elem_4ccb28 k = __loop50.l.data[__loop50.i];
+				for (struct { sngl_list___anon_id_elem_4ccb28 l; int64_t i; } __loop52 = {s___identified0(s_ws), 0}; __loop52.i < __loop52.l.len; __loop52.i++) { int64_t __copy0 = __loop52.i; s___anon_id_elem_4ccb28 k = __loop52.l.data[__loop52.i];
 					{
-	s___anon_copy_on_5fc366 __kept51 = s___anon_copy_on_5fc366__keep((s___anon_copy_on_5fc366){.copy = k.id, .on = k.elem});
-	s___anon_copy_on_5fc366 *__slot51 = &(s___effect3_key);
-	s___anon_copy_on_5fc366__drop(*__slot51);
-	*__slot51 = __kept51;
+	s___anon_copy_on_5fc366 __kept53 = s___anon_copy_on_5fc366__keep((s___anon_copy_on_5fc366){.copy = k.id, .on = k.elem});
+	s___anon_copy_on_5fc366 *__slot53 = &(s___effect3_key);
+	s___anon_copy_on_5fc366__drop(*__slot53);
+	*__slot53 = __kept53;
 }
 					sngl_string __effect3_copy = k.id;
 					if (sngl_map_string____anon_copy_on_5fc366_find(s___effect3_keys, __effect3_copy) >= 0) {
@@ -3579,10 +3730,10 @@ static void s___effects0_settle(void) {
 					(*sngl_map_string____anon_copy_on_5fc366_slot(&(__effect3_next), __effect3_copy)) = s___effect3_key;
 				}
 				{
-	sngl_map_string____anon_copy_on_5fc366 __kept52 = sngl_map_string____anon_copy_on_5fc366__keep(__effect3_next);
-	sngl_map_string____anon_copy_on_5fc366 *__slot52 = &(s___effect3_keys);
-	sngl_map_string____anon_copy_on_5fc366__drop(*__slot52);
-	*__slot52 = __kept52;
+	sngl_map_string____anon_copy_on_5fc366 __kept54 = sngl_map_string____anon_copy_on_5fc366__keep(__effect3_next);
+	sngl_map_string____anon_copy_on_5fc366 *__slot54 = &(s___effect3_keys);
+	sngl_map_string____anon_copy_on_5fc366__drop(*__slot54);
+	*__slot54 = __kept54;
 }
 				s___effect3_dirty = false;
 				s___effect3_rekey = false;
@@ -3626,13 +3777,13 @@ static void s___snglTeardown(void) {
 	s_x_c__free(s___rel59);
 	s_x_c__free(s___rel61);
 	s_x_c__free(s___rel62);
-	s_x_c__free(s___rel81);
 	s_x_c__free(s___rel82);
-	s_x_c__free(s___rel85);
+	s_x_c__free(s___rel83);
+	s_x_c__free(s___rel86);
 }
 
 static void s___lambda0(s___lambda0_caps state, cairo_t * ctx) {
-	for (struct { sngl_list___anon_id_elem_4ccb28 l; int64_t i; } __loop53 = {s___identified0(state.ws), 0}; __loop53.i < __loop53.l.len; __loop53.i++) { int64_t __copy0 = __loop53.i; s___anon_id_elem_4ccb28 k = __loop53.l.data[__loop53.i];
+	for (struct { sngl_list___anon_id_elem_4ccb28 l; int64_t i; } __loop55 = {s___identified0(state.ws), 0}; __loop55.i < __loop55.l.len; __loop55.i++) { int64_t __copy0 = __loop55.i; s___anon_id_elem_4ccb28 k = __loop55.l.data[__loop55.i];
 		cairo_save(ctx);
 		cairo_rectangle(ctx, (double)(0.0), (double)(0.0), (double)((double)(sngl_map_string__pic_get(state.p__inst0->value, k.id, (s_pic){.n = 0}).n)), (double)(k.elem));
 		s_platform_gtk4__paint(ctx, (s_ui_draw__Style){.fill = (s_builtin__color){.r = 0, .g = 0, .b = 0, .a = 0}, .stroke = (s_builtin__color){.r = 0, .g = 0, .b = 0, .a = 0}, .strokeWidth = 1.0, .lineCap = 0, .lineJoin = 0, .fontSize = 16.0, .fontFamily = SNGL_STR("sans-serif")});
@@ -3660,14 +3811,14 @@ static void sngl_init(void) {
 	s___rel59 = sngl_cstring(SNGL_STR("sngl-slot-box"));
 	s___rel61 = sngl_cstring(SNGL_STR("sngl-tabs"));
 	s___rel62 = sngl_cstring(SNGL_STR("sngl-source"));
-	s___rel81 = sngl_cstring(SNGL_STR("sngl-tab-page"));
-	s___rel82 = sngl_cstring(SNGL_STR("sngl-key"));
-	s___rel85 = sngl_cstring(SNGL_STR("sngl-back"));
+	s___rel82 = sngl_cstring(SNGL_STR("sngl-tab-page"));
+	s___rel83 = sngl_cstring(SNGL_STR("sngl-key"));
+	s___rel86 = sngl_cstring(SNGL_STR("sngl-back"));
 	s_opened = 0;
 	s_closed = 0;
 	s_lastClosed = 0;
 	s_platform_gtk4___attached = sngl_list_GtkWidget_p__keep(((sngl_list_GtkWidget_p){0}));
-	s_platform_gtk4___heard = s_platform_gtk4___HeardState__keep((s_platform_gtk4___HeardState){.hearing = false, .key = SNGL_STR(""), .ctrl = false, .alt = false, .shift = false, .meta = false, .editing = false, .stopped = false, .then = ((sngl_fn_void__void){sngl_lambda54, NULL})});
+	s_platform_gtk4___heard = s_platform_gtk4___HeardState__keep((s_platform_gtk4___HeardState){.hearing = false, .key = SNGL_STR(""), .ctrl = false, .alt = false, .shift = false, .meta = false, .editing = false, .stopped = false, .then = ((sngl_fn_void__void){sngl_lambda56, NULL})});
 	s_platform_gtk4___holding = false;
 	s_platform_gtk4___started = false;
 	s_ws = sngl_list_float__keep(sngl_list_float_of(2, (double[]){1.0, 2.0}));
@@ -3753,19 +3904,36 @@ static void sngl_lambda6(void *env_, gpointer self) {
 static void sngl_lambda7(void *env_) {
 }
 
-static void sngl_lambda10(void *env_) {
+static int64_t sngl_lambda8(void *env_, GMenu * sec) {
+	sngl_lambda8_env *env = env_;
+	GtkWidget * inner = env->inner;
+	GSimpleActionGroup * group = env->group;
+	int64_t n = env->n;
+	bool checkable = env->checkable;
+	return s_platform_gtk4___menuLeavesFrom(inner, sec, group, n, checkable);
 }
 
-static void sngl_lambda11(void *env_, bool visible) {
+static int64_t sngl_lambda9(void *env_, GMenu * sec) {
+	sngl_lambda9_env *env = env_;
+	GtkWidget * inner = env->inner;
+	GSimpleActionGroup * group = env->group;
+	int64_t n = env->n;
+	return s_platform_gtk4___menuItemsFrom(inner, sec, group, n);
 }
 
-static void sngl_lambda13(void *env_) {
-	sngl_lambda13_env *env = env_;
+static void sngl_lambda12(void *env_) {
+}
+
+static void sngl_lambda13(void *env_, bool visible) {
+}
+
+static void sngl_lambda15(void *env_) {
+	sngl_lambda15_env *env = env_;
 	GtkWidget * box = env->box;
 	s_platform_gtk4___windowBack(box);
 }
 
-static void sngl_lambda54(void *env_) {
+static void sngl_lambda56(void *env_) {
 }
 -- out/c/gtk4/sngl.build --
 # What this program links, which `sngl build` reads.
@@ -3842,7 +4010,6 @@ typedef struct sngl_fn_HWND__int sngl_fn_HWND__int;
 typedef struct sngl_fn_HWND_int__HWND sngl_fn_HWND_int__HWND;
 typedef struct s__getScrollInfo__result s__getScrollInfo__result;
 typedef struct s_GetWindowRect__result s_GetWindowRect__result;
-typedef struct sngl_lambda31_env sngl_lambda31_env;
 typedef struct sngl_lambda32_env sngl_lambda32_env;
 typedef struct sngl_lambda33_env sngl_lambda33_env;
 typedef struct sngl_lambda34_env sngl_lambda34_env;
@@ -3851,6 +4018,7 @@ typedef struct sngl_lambda36_env sngl_lambda36_env;
 typedef struct sngl_lambda37_env sngl_lambda37_env;
 typedef struct sngl_lambda38_env sngl_lambda38_env;
 typedef struct sngl_lambda39_env sngl_lambda39_env;
+typedef struct sngl_lambda40_env sngl_lambda40_env;
 typedef struct s___lambda0_caps s___lambda0_caps;
 typedef struct sngl_fn_sngl_win32_gfx_p__void sngl_fn_sngl_win32_gfx_p__void;
 typedef struct s___lambda0_caps__env s___lambda0_caps__env;
@@ -3910,6 +4078,7 @@ typedef struct s_platform_win32___Ctl {
 	int64_t id;
 	bool disabled;
 	bool checked;
+	bool group;
 	HMENU menu;
 	int64_t color;
 	int64_t background;
@@ -4250,10 +4419,6 @@ typedef struct s_GetWindowRect__result {
 	s_platform_win32_api__RECT out1;
 } s_GetWindowRect__result;
 
-typedef struct sngl_lambda31_env {
-	sngl_env hdr;
-} sngl_lambda31_env;
-
 typedef struct sngl_lambda32_env {
 	sngl_env hdr;
 } sngl_lambda32_env;
@@ -4285,6 +4450,10 @@ typedef struct sngl_lambda38_env {
 typedef struct sngl_lambda39_env {
 	sngl_env hdr;
 } sngl_lambda39_env;
+
+typedef struct sngl_lambda40_env {
+	sngl_env hdr;
+} sngl_lambda40_env;
 
 typedef struct s___lambda0_caps {
 	sngl_list_float ws;
@@ -4362,6 +4531,8 @@ static sngl_list__Rect s_platform_win32___grid(s_platform_win32___Ctl k, sngl_li
 static s_platform_win32___Flowed s_platform_win32___flow(sngl_list__Kid ks, int64_t x0, int64_t y0, int64_t iw, int64_t gap);
 static sngl_list__Rect s_platform_win32___line(s_platform_win32___Ctl k, sngl_list__Kid ks, int64_t x0, int64_t y0, int64_t iw, int64_t ih, int64_t gap);
 static void s_platform_win32___place(HWND w, int64_t cw, int64_t ch);
+static int64_t s_platform_win32___groupEntries(HWND g);
+static void s_platform_win32___fillGroup(HMENU m, HWND g);
 static void s_platform_win32___addEntry(HMENU m, HWND e);
 static double s_platform_win32___flexOf(HWND w);
 static void s_platform_win32___layOutTabs(HWND tabs, int64_t w, int64_t h);
@@ -4388,15 +4559,15 @@ static void s_platform_win32___showModal(HWND m);
 static void s_platform_win32___layoutMessage(HWND top);
 static void s_platform_win32___refresh(HWND w, int64_t dpi);
 static bool s_platform_win32___close(HWND w);
-static void sngl_lambda31(void *env_);
 static void sngl_lambda32(void *env_);
 static void sngl_lambda33(void *env_);
 static void sngl_lambda34(void *env_);
 static void sngl_lambda35(void *env_);
 static void sngl_lambda36(void *env_);
 static void sngl_lambda37(void *env_);
-static void sngl_lambda38(void *env_, bool visible);
-static void sngl_lambda39(void *env_, double value);
+static void sngl_lambda38(void *env_);
+static void sngl_lambda39(void *env_, bool visible);
+static void sngl_lambda40(void *env_, double value);
 static void s_platform_win32___gone(HWND w, bool counted);
 static void s_platform_win32___activated(HWND w);
 static void s_platform_win32___menuCommand(HWND top, int64_t id);
@@ -6562,7 +6733,7 @@ static void s_platform_win32__Gfx_restore(sngl_win32_gfx * g) {
 
 static void s_platform_win32___made(HWND w, int64_t kind) {
 	{
-	s_platform_win32___Ctl __kept3 = s_platform_win32___Ctl__keep((s_platform_win32___Ctl){.kind = kind, .vertical = ((kind == 0) || (kind == 14)), .flex = 0.0, .gap = 0, .padTop = 0, .padRight = 0, .padBottom = 0, .padLeft = 0, .minW = 0, .exactW = 0, .exactH = 0, .align = 0, .dpi = (int64_t)sngl_win32_dpi_of(w), .laying = false, .mode = 0, .columns = 0, .flowH = 0, .framed = false, .contents = false, .offProp = ((kind == 15) || (kind == 16)), .offLook = false, .selected = 0, .scrollV = false, .scrollH = false, .posX = 0, .posY = 0, .atEnd = false, .maxX = 0, .maxY = 0, .pageX = 0, .pageY = 0, .wheel = 0, .sizeW = 0, .sizeH = 0, .measured = false, .placedL = 0, .placedT = 0, .placedR = 0, .placedB = 0, .laidW = 0, .laidH = 0, .kids = ((sngl_list_HWND){0}), .rows = 0, .text = SNGL_STR(""), .texted = false, .id = 0, .disabled = false, .checked = false, .menu = NULL, .color = (-1), .background = (-1), .brush = NULL, .href = SNGL_STR(""), .tip = SNGL_STR(""), .tipped = false, .row = (-1), .sortCol = 0, .selectable = false, .sortable = false, .fit = 0, .dialog = NULL, .modalOf = NULL, .open = false, .closable = false, .lo = 0.0, .hi = 1.0, .step = 0.0, .at = 0.0, .dragging = false, .pending = false});
+	s_platform_win32___Ctl __kept3 = s_platform_win32___Ctl__keep((s_platform_win32___Ctl){.kind = kind, .vertical = ((kind == 0) || (kind == 14)), .flex = 0.0, .gap = 0, .padTop = 0, .padRight = 0, .padBottom = 0, .padLeft = 0, .minW = 0, .exactW = 0, .exactH = 0, .align = 0, .dpi = (int64_t)sngl_win32_dpi_of(w), .laying = false, .mode = 0, .columns = 0, .flowH = 0, .framed = false, .contents = false, .offProp = ((kind == 15) || (kind == 16)), .offLook = false, .selected = 0, .scrollV = false, .scrollH = false, .posX = 0, .posY = 0, .atEnd = false, .maxX = 0, .maxY = 0, .pageX = 0, .pageY = 0, .wheel = 0, .sizeW = 0, .sizeH = 0, .measured = false, .placedL = 0, .placedT = 0, .placedR = 0, .placedB = 0, .laidW = 0, .laidH = 0, .kids = ((sngl_list_HWND){0}), .rows = 0, .text = SNGL_STR(""), .texted = false, .id = 0, .disabled = false, .checked = false, .group = false, .menu = NULL, .color = (-1), .background = (-1), .brush = NULL, .href = SNGL_STR(""), .tip = SNGL_STR(""), .tipped = false, .row = (-1), .sortCol = 0, .selectable = false, .sortable = false, .fit = 0, .dialog = NULL, .modalOf = NULL, .open = false, .closable = false, .lo = 0.0, .hi = 1.0, .step = 0.0, .at = 0.0, .dragging = false, .pending = false});
 	s_platform_win32___Ctl *__slot3 = &((*sngl_map_HWND___Ctl_slot_kept(&(s_platform_win32___ctls), w)));
 	s_platform_win32___Ctl__drop(*__slot3);
 	*__slot3 = __kept3;
@@ -7205,13 +7376,32 @@ static void s_platform_win32___fillMenu(HMENU m, HWND w, bool top) {
 	if (!(sngl_map_HWND___Ctl_find(s_platform_win32___ctls, w) >= 0)) {
 		return;
 	}
+	bool afterGroup = false;
 	for (struct { sngl_list_HWND l; int64_t i; } __loop15 = {sngl_map_HWND___Ctl_entry(s_platform_win32___ctls, w)->kids, 0}; __loop15.i < __loop15.l.len; __loop15.i++) { HWND child = __loop15.l.data[__loop15.i];
 		if (sngl_map_HWND___Ctl_find(s_platform_win32___ctls, child) >= 0) {
-			if (sngl_map_HWND___Ctl_entry(s_platform_win32___ctls, child)->kind == 16) {
-				s_platform_win32___addEntry(m, child);
-			} else {
+			if ((sngl_map_HWND___Ctl_entry(s_platform_win32___ctls, child)->kind == 16) && sngl_map_HWND___Ctl_entry(s_platform_win32___ctls, child)->group) {
 				if (top) {
 					s_platform_win32___fillMenu(m, child, true);
+				} else {
+					if (s_platform_win32___groupEntries(child) > 0) {
+						if ((int64_t)GetMenuItemCount(m) > 0) {
+							(void)(int64_t)AppendMenuW(m, (UINT)(2048), (UINT_PTR)(0), (const unsigned short *)sngl_utf16(SNGL_STR("")));
+						}
+						s_platform_win32___fillGroup(m, child);
+						afterGroup = true;
+					}
+				}
+			} else {
+				if (sngl_map_HWND___Ctl_entry(s_platform_win32___ctls, child)->kind == 16) {
+					if (afterGroup) {
+						(void)(int64_t)AppendMenuW(m, (UINT)(2048), (UINT_PTR)(0), (const unsigned short *)sngl_utf16(SNGL_STR("")));
+						afterGroup = false;
+					}
+					s_platform_win32___addEntry(m, child);
+				} else {
+					if (top) {
+						s_platform_win32___fillMenu(m, child, true);
+					}
 				}
 			}
 		}
@@ -7378,15 +7568,31 @@ static void s_platform_win32___place(HWND w, int64_t cw, int64_t ch) {
 	}
 }
 
-static void s_platform_win32___addEntry(HMENU m, HWND e) {
-	s_platform_win32___Ctl k = sngl_map_HWND___Ctl_at(s_platform_win32___ctls, e);
-	int64_t subs = 0;
-	for (struct { sngl_list_HWND l; int64_t i; } __loop23 = {k.kids, 0}; __loop23.i < __loop23.l.len; __loop23.i++) { HWND child = __loop23.l.data[__loop23.i];
+static int64_t s_platform_win32___groupEntries(HWND g) {
+	int64_t n = 0;
+	for (struct { sngl_list_HWND l; int64_t i; } __loop23 = {sngl_map_HWND___Ctl_entry(s_platform_win32___ctls, g)->kids, 0}; __loop23.i < __loop23.l.len; __loop23.i++) { HWND child = __loop23.l.data[__loop23.i];
 		if ((sngl_map_HWND___Ctl_find(s_platform_win32___ctls, child) >= 0) && (sngl_map_HWND___Ctl_entry(s_platform_win32___ctls, child)->kind == 16)) {
-			subs += 1;
+			n += (sngl_map_HWND___Ctl_entry(s_platform_win32___ctls, child)->group ? s_platform_win32___groupEntries(child) : 1);
 		}
 	}
-	if (subs > 0) {
+	return n;
+}
+
+static void s_platform_win32___fillGroup(HMENU m, HWND g) {
+	for (struct { sngl_list_HWND l; int64_t i; } __loop24 = {sngl_map_HWND___Ctl_entry(s_platform_win32___ctls, g)->kids, 0}; __loop24.i < __loop24.l.len; __loop24.i++) { HWND child = __loop24.l.data[__loop24.i];
+		if ((sngl_map_HWND___Ctl_find(s_platform_win32___ctls, child) >= 0) && (sngl_map_HWND___Ctl_entry(s_platform_win32___ctls, child)->kind == 16)) {
+			if (sngl_map_HWND___Ctl_entry(s_platform_win32___ctls, child)->group) {
+				s_platform_win32___fillGroup(m, child);
+			} else {
+				s_platform_win32___addEntry(m, child);
+			}
+		}
+	}
+}
+
+static void s_platform_win32___addEntry(HMENU m, HWND e) {
+	s_platform_win32___Ctl k = sngl_map_HWND___Ctl_at(s_platform_win32___ctls, e);
+	if (s_platform_win32___groupEntries(e) > 0) {
 		HMENU sub = CreatePopupMenu();
 		if (sub != NULL) {
 			s_platform_win32___fillMenu(sub, e, false);
@@ -7403,7 +7609,7 @@ static double s_platform_win32___flexOf(HWND w) {
 		return k.flex;
 	}
 	double most = 0.0;
-	for (struct { sngl_list_HWND l; int64_t i; } __loop24 = {k.kids, 0}; __loop24.i < __loop24.l.len; __loop24.i++) { HWND child = __loop24.l.data[__loop24.i];
+	for (struct { sngl_list_HWND l; int64_t i; } __loop25 = {k.kids, 0}; __loop25.i < __loop25.l.len; __loop25.i++) { HWND child = __loop25.l.data[__loop25.i];
 		if (((sngl_map_HWND___Ctl_find(s_platform_win32___ctls, child) >= 0) && !sngl_map_HWND___Ctl_entry(s_platform_win32___ctls, child)->offProp) && !sngl_map_HWND___Ctl_entry(s_platform_win32___ctls, child)->offLook) {
 			double f = s_platform_win32___flexOf(child);
 			most = ((f > most) ? f : most);
@@ -7417,7 +7623,7 @@ static void s_platform_win32___layOutTabs(HWND tabs, int64_t w, int64_t h) {
 	s_platform_win32_api__RECT r = (s_platform_win32_api__RECT){.left = 0, .top = 0, .right = w, .bottom = h};
 	s__sendRect__result __ref13 = sngl_ccall_SendMessageW__sendRect(tabs, (UINT)(4904), (WPARAM)(0), r);
 	r = __ref13.out3;
-	for (struct { sngl_list_HWND l; int64_t i; } __loop25 = {k.kids, 0}; __loop25.i < __loop25.l.len; __loop25.i++) { int64_t i = __loop25.i; HWND page = __loop25.l.data[__loop25.i];
+	for (struct { sngl_list_HWND l; int64_t i; } __loop26 = {k.kids, 0}; __loop26.i < __loop26.l.len; __loop26.i++) { int64_t i = __loop26.i; HWND page = __loop26.l.data[__loop26.i];
 		if (i == k.selected) {
 			(void)(int64_t)SetWindowPos(page, NULL, (int)(r.left), (int)(r.top), (int)((r.right - r.left)), (int)((r.bottom - r.top)), (UINT)(80));
 			s_platform_win32___place(page, (r.right - r.left), (r.bottom - r.top));
@@ -7783,7 +7989,7 @@ static void s_platform_win32___press(HWND w) {
 			}
 		}
 	}
-	for (struct { sngl_list_HWND l; int64_t i; } __loop26 = {chain, 0}; __loop26.i < __loop26.l.len; __loop26.i++) { HWND at = __loop26.l.data[__loop26.i];
+	for (struct { sngl_list_HWND l; int64_t i; } __loop27 = {chain, 0}; __loop27.i < __loop27.l.len; __loop27.i++) { HWND at = __loop27.l.data[__loop27.i];
 		if ((int64_t)IsWindow(at) != 0) {
 			s_platform_win32___clicked(at);
 		}
@@ -7846,10 +8052,10 @@ static bool s_platform_win32___slid(HWND w, int64_t code) {
 		k.dragging = false;
 		k.pending = false;
 		{
-	s_platform_win32___Ctl __kept27 = s_platform_win32___Ctl__keep(k);
-	s_platform_win32___Ctl *__slot27 = &((*sngl_map_HWND___Ctl_slot_kept(&(s_platform_win32___ctls), w)));
-	s_platform_win32___Ctl__drop(*__slot27);
-	*__slot27 = __kept27;
+	s_platform_win32___Ctl __kept28 = s_platform_win32___Ctl__keep(k);
+	s_platform_win32___Ctl *__slot28 = &((*sngl_map_HWND___Ctl_slot_kept(&(s_platform_win32___ctls), w)));
+	s_platform_win32___Ctl__drop(*__slot28);
+	*__slot28 = __kept28;
 }
 		if (told && (sngl_map_HWND___On_find(s_platform_win32___on, w) >= 0)) {
 			sngl_fn_float__void f = sngl_map_HWND___On_entry(s_platform_win32___on, w)->slide;
@@ -7865,10 +8071,10 @@ static bool s_platform_win32___slid(HWND w, int64_t code) {
 	k.at = (k.lo + ((k.hi > k.lo) ? (((k.hi - k.lo) * (double)(pos)) / (double)(n)) : 0.0));
 	k.pending = true;
 	{
-	s_platform_win32___Ctl __kept28 = s_platform_win32___Ctl__keep(k);
-	s_platform_win32___Ctl *__slot28 = &((*sngl_map_HWND___Ctl_slot_kept(&(s_platform_win32___ctls), w)));
-	s_platform_win32___Ctl__drop(*__slot28);
-	*__slot28 = __kept28;
+	s_platform_win32___Ctl __kept29 = s_platform_win32___Ctl__keep(k);
+	s_platform_win32___Ctl *__slot29 = &((*sngl_map_HWND___Ctl_slot_kept(&(s_platform_win32___ctls), w)));
+	s_platform_win32___Ctl__drop(*__slot29);
+	*__slot29 = __kept29;
 }
 	return true;
 }
@@ -7927,7 +8133,7 @@ static void s_platform_win32___scrolled(HWND w, int64_t bar, int64_t request) {
 	(void)(int64_t)SetScrollPos(w, (int)(bar), (int)(pos), (int)(1));
 	int64_t dx = ((bar == 0) ? by : 0);
 	int64_t dy = ((bar == 1) ? by : 0);
-	for (struct { sngl_list_HWND l; int64_t i; } __loop29 = {k.kids, 0}; __loop29.i < __loop29.l.len; __loop29.i++) { HWND child = __loop29.l.data[__loop29.i];
+	for (struct { sngl_list_HWND l; int64_t i; } __loop30 = {k.kids, 0}; __loop30.i < __loop30.l.len; __loop30.i++) { HWND child = __loop30.l.data[__loop30.i];
 		if (sngl_map_HWND___Ctl_find(s_platform_win32___ctls, child) >= 0) {
 			(*sngl_map_HWND___Ctl_slot_kept(&(s_platform_win32___ctls), child)).placedL += dx;
 			(*sngl_map_HWND___Ctl_slot_kept(&(s_platform_win32___ctls), child)).placedR += dx;
@@ -8035,7 +8241,7 @@ static void s_platform_win32___refresh(HWND w, int64_t dpi) {
 		(*sngl_map_HWND___Ctl_slot_kept(&(s_platform_win32___ctls), w)).measured = false;
 		sngl_win32_refont(w, (int)(dpi));
 	}
-	for (struct { sngl_list_HWND l; int64_t i; } __loop30 = {k.kids, 0}; __loop30.i < __loop30.l.len; __loop30.i++) { HWND child = __loop30.l.data[__loop30.i];
+	for (struct { sngl_list_HWND l; int64_t i; } __loop31 = {k.kids, 0}; __loop31.i < __loop31.l.len; __loop31.i++) { HWND child = __loop31.l.data[__loop31.i];
 		s_platform_win32___refresh(child, dpi);
 	}
 }
@@ -8058,7 +8264,7 @@ static bool s_platform_win32___close(HWND w) {
 		return false;
 	}
 	sngl_win32_set_visible(w, (int)(0));
-	s_platform_win32___On h = ((sngl_map_HWND___On_find(s_platform_win32___on, w) >= 0) ? sngl_map_HWND___On_at(s_platform_win32___on, w) : (s_platform_win32___On){.click = ((sngl_fn_void__void){sngl_lambda31, NULL}), .clicks = false, .change = ((sngl_fn_void__void){sngl_lambda32, NULL}), .activate = ((sngl_fn_void__void){sngl_lambda33, NULL}), .activates = false, .closed = ((sngl_fn_void__void){sngl_lambda34, NULL}), .reach = ((sngl_fn_void__void){sngl_lambda35, NULL}), .load = ((sngl_fn_void__void){sngl_lambda36, NULL}), .failed = ((sngl_fn_void__void){sngl_lambda37, NULL}), .visible = ((sngl_fn_bool__void){sngl_lambda38, NULL}), .slide = ((sngl_fn_float__void){sngl_lambda39, NULL})});
+	s_platform_win32___On h = ((sngl_map_HWND___On_find(s_platform_win32___on, w) >= 0) ? sngl_map_HWND___On_at(s_platform_win32___on, w) : (s_platform_win32___On){.click = ((sngl_fn_void__void){sngl_lambda32, NULL}), .clicks = false, .change = ((sngl_fn_void__void){sngl_lambda33, NULL}), .activate = ((sngl_fn_void__void){sngl_lambda34, NULL}), .activates = false, .closed = ((sngl_fn_void__void){sngl_lambda35, NULL}), .reach = ((sngl_fn_void__void){sngl_lambda36, NULL}), .load = ((sngl_fn_void__void){sngl_lambda37, NULL}), .failed = ((sngl_fn_void__void){sngl_lambda38, NULL}), .visible = ((sngl_fn_bool__void){sngl_lambda39, NULL}), .slide = ((sngl_fn_float__void){sngl_lambda40, NULL})});
 	sngl_fn_bool__void visible = h.visible;
 	sngl_fn_void__void closed__r1 = h.closed;
 	(visible).fn((visible).env, false);
@@ -8212,7 +8418,7 @@ static HWND s_platform_win32___findEntry(HWND w, int64_t id) {
 	if ((k.kind == 16) && (k.id == id)) {
 		return (HWND)(w);
 	}
-	for (struct { sngl_list_HWND l; int64_t i; } __loop40 = {k.kids, 0}; __loop40.i < __loop40.l.len; __loop40.i++) { HWND child = __loop40.l.data[__loop40.i];
+	for (struct { sngl_list_HWND l; int64_t i; } __loop41 = {k.kids, 0}; __loop41.i < __loop41.l.len; __loop41.i++) { HWND child = __loop41.l.data[__loop41.i];
 		HWND found = s_platform_win32___findEntry(child, id);
 		if (found != NULL) {
 			return found;
@@ -8230,24 +8436,24 @@ static void s_platform_win32___layOutNow(HWND w) {
 
 static void s___effect0_enter(void) {
 	{
-	sngl_list_string __kept41 = sngl_list_string__keep(((sngl_list_string){0}));
-	sngl_list_string *__slot41 = &(s___effect0_desired);
-	sngl_list_string__drop(*__slot41);
-	*__slot41 = __kept41;
-}
-	{
 	sngl_list_string __kept42 = sngl_list_string__keep(((sngl_list_string){0}));
-	sngl_list_string *__slot42 = &(s___effect0_paths);
+	sngl_list_string *__slot42 = &(s___effect0_desired);
 	sngl_list_string__drop(*__slot42);
 	*__slot42 = __kept42;
 }
 	{
-	sngl_map_string__int __kept43 = sngl_map_string__int__keep(((sngl_map_string__int){0}));
-	sngl_map_string__int *__slot43 = &(s___effect0_pathAt);
-	sngl_map_string__int__drop(*__slot43);
+	sngl_list_string __kept43 = sngl_list_string__keep(((sngl_list_string){0}));
+	sngl_list_string *__slot43 = &(s___effect0_paths);
+	sngl_list_string__drop(*__slot43);
 	*__slot43 = __kept43;
 }
-	for (struct { sngl_list___anon_id_elem_4ccb28 l; int64_t i; } __loop44 = {s___identified0(s_ws), 0}; __loop44.i < __loop44.l.len; __loop44.i++) { int64_t __copy0 = __loop44.i; s___anon_id_elem_4ccb28 k = __loop44.l.data[__loop44.i];
+	{
+	sngl_map_string__int __kept44 = sngl_map_string__int__keep(((sngl_map_string__int){0}));
+	sngl_map_string__int *__slot44 = &(s___effect0_pathAt);
+	sngl_map_string__int__drop(*__slot44);
+	*__slot44 = __kept44;
+}
+	for (struct { sngl_list___anon_id_elem_4ccb28 l; int64_t i; } __loop45 = {s___identified0(s_ws), 0}; __loop45.i < __loop45.l.len; __loop45.i++) { int64_t __copy0 = __loop45.i; s___anon_id_elem_4ccb28 k = __loop45.l.data[__loop45.i];
 		bool __effect0_fresh = true;
 		int64_t __effect0_at = sngl_map_string__int_get(s___effect0_liveAt, k.id, -1);
 		if (__effect0_at >= 0) {
@@ -8263,54 +8469,54 @@ static void s___effect0_enter(void) {
 		sngl_list_string_push_kept(&(s___effect0_desired), sngl_string_keep(k.id));
 	}
 	{
-	sngl_list_string __kept45 = sngl_list_string__keep(s___effect0_desired);
-	sngl_list_string *__slot45 = &(s___effect0_live);
-	sngl_list_string__drop(*__slot45);
-	*__slot45 = __kept45;
-}
-	{
-	sngl_list_string __kept46 = sngl_list_string__keep(s___effect0_paths);
-	sngl_list_string *__slot46 = &(s___effect0_livePaths);
+	sngl_list_string __kept46 = sngl_list_string__keep(s___effect0_desired);
+	sngl_list_string *__slot46 = &(s___effect0_live);
 	sngl_list_string__drop(*__slot46);
 	*__slot46 = __kept46;
 }
 	{
-	sngl_map_string__int __kept47 = sngl_map_string__int__keep(s___effect0_pathAt);
-	sngl_map_string__int *__slot47 = &(s___effect0_liveAt);
-	sngl_map_string__int__drop(*__slot47);
+	sngl_list_string __kept47 = sngl_list_string__keep(s___effect0_paths);
+	sngl_list_string *__slot47 = &(s___effect0_livePaths);
+	sngl_list_string__drop(*__slot47);
 	*__slot47 = __kept47;
+}
+	{
+	sngl_map_string__int __kept48 = sngl_map_string__int__keep(s___effect0_pathAt);
+	sngl_map_string__int *__slot48 = &(s___effect0_liveAt);
+	sngl_map_string__int__drop(*__slot48);
+	*__slot48 = __kept48;
 }
 }
 
 static void s___effect1_mount(void) {
 	{
-	s___anon_copy_v0_2d5b73 __kept48 = s___anon_copy_v0_2d5b73__keep(s___effect1_key);
-	s___anon_copy_v0_2d5b73 *__slot48 = &((*sngl_map_string____anon_copy_v0_2d5b73_slot_kept(&(s___copied__inst0), s___effect1_key.copy)));
-	s___anon_copy_v0_2d5b73__drop(*__slot48);
-	*__slot48 = __kept48;
+	s___anon_copy_v0_2d5b73 __kept49 = s___anon_copy_v0_2d5b73__keep(s___effect1_key);
+	s___anon_copy_v0_2d5b73 *__slot49 = &((*sngl_map_string____anon_copy_v0_2d5b73_slot_kept(&(s___copied__inst0), s___effect1_key.copy)));
+	s___anon_copy_v0_2d5b73__drop(*__slot49);
+	*__slot49 = __kept49;
 }
 }
 
 static void s___effect1_down(void) {
 	{
-	sngl_list___anon_copy_v0_2d5b73 __kept49 = sngl_list___anon_copy_v0_2d5b73__keep(((sngl_list___anon_copy_v0_2d5b73){0}));
-	sngl_list___anon_copy_v0_2d5b73 *__slot49 = &(s___effect1_desired);
-	sngl_list___anon_copy_v0_2d5b73__drop(*__slot49);
-	*__slot49 = __kept49;
-}
-	{
-	sngl_list_string __kept50 = sngl_list_string__keep(((sngl_list_string){0}));
-	sngl_list_string *__slot50 = &(s___effect1_paths);
-	sngl_list_string__drop(*__slot50);
+	sngl_list___anon_copy_v0_2d5b73 __kept50 = sngl_list___anon_copy_v0_2d5b73__keep(((sngl_list___anon_copy_v0_2d5b73){0}));
+	sngl_list___anon_copy_v0_2d5b73 *__slot50 = &(s___effect1_desired);
+	sngl_list___anon_copy_v0_2d5b73__drop(*__slot50);
 	*__slot50 = __kept50;
 }
 	{
-	sngl_map_string__int __kept51 = sngl_map_string__int__keep(((sngl_map_string__int){0}));
-	sngl_map_string__int *__slot51 = &(s___effect1_pathAt);
-	sngl_map_string__int__drop(*__slot51);
+	sngl_list_string __kept51 = sngl_list_string__keep(((sngl_list_string){0}));
+	sngl_list_string *__slot51 = &(s___effect1_paths);
+	sngl_list_string__drop(*__slot51);
 	*__slot51 = __kept51;
 }
-	for (struct { sngl_list___anon_id_elem_4ccb28 l; int64_t i; } __loop52 = {s___identified0(s_ws), 0}; __loop52.i < __loop52.l.len; __loop52.i++) { int64_t __copy0 = __loop52.i; s___anon_id_elem_4ccb28 k = __loop52.l.data[__loop52.i];
+	{
+	sngl_map_string__int __kept52 = sngl_map_string__int__keep(((sngl_map_string__int){0}));
+	sngl_map_string__int *__slot52 = &(s___effect1_pathAt);
+	sngl_map_string__int__drop(*__slot52);
+	*__slot52 = __kept52;
+}
+	for (struct { sngl_list___anon_id_elem_4ccb28 l; int64_t i; } __loop53 = {s___identified0(s_ws), 0}; __loop53.i < __loop53.l.len; __loop53.i++) { int64_t __copy0 = __loop53.i; s___anon_id_elem_4ccb28 k = __loop53.l.data[__loop53.i];
 		sngl_list___anon_copy_v0_2d5b73_push_kept(&(s___effect1_desired), s___anon_copy_v0_2d5b73__keep((s___anon_copy_v0_2d5b73){.copy = k.id, .v0 = k.id}));
 		(*sngl_map_string__int_slot_kept(&(s___effect1_pathAt), k.id)) = (s___effect1_paths).len;
 		sngl_list_string_push_kept(&(s___effect1_paths), sngl_string_keep(k.id));
@@ -8318,45 +8524,45 @@ static void s___effect1_down(void) {
 }
 
 static void s___effect1_up(void) {
-	for (struct { sngl_list___anon_copy_v0_2d5b73 l; int64_t i; } __loop53 = {s___effect1_desired, 0}; __loop53.i < __loop53.l.len; __loop53.i++) { int64_t __effect1_i = __loop53.i; s___anon_copy_v0_2d5b73 __effect1_k = __loop53.l.data[__loop53.i];
+	for (struct { sngl_list___anon_copy_v0_2d5b73 l; int64_t i; } __loop54 = {s___effect1_desired, 0}; __loop54.i < __loop54.l.len; __loop54.i++) { int64_t __effect1_i = __loop54.i; s___anon_copy_v0_2d5b73 __effect1_k = __loop54.l.data[__loop54.i];
 		int64_t __effect1_at = sngl_map_string__int_get(s___effect1_liveAt, (*sngl_list_string_at(s___effect1_paths, __effect1_i)), -1);
 		if (__effect1_at < 0) {
 			{
-	s___anon_copy_v0_2d5b73 __kept54 = s___anon_copy_v0_2d5b73__keep(__effect1_k);
-	s___anon_copy_v0_2d5b73 *__slot54 = &(s___effect1_key);
-	s___anon_copy_v0_2d5b73__drop(*__slot54);
-	*__slot54 = __kept54;
+	s___anon_copy_v0_2d5b73 __kept55 = s___anon_copy_v0_2d5b73__keep(__effect1_k);
+	s___anon_copy_v0_2d5b73 *__slot55 = &(s___effect1_key);
+	s___anon_copy_v0_2d5b73__drop(*__slot55);
+	*__slot55 = __kept55;
 }
 			s___effect1_mount();
 		} else {
 			if (!sngl_string_eq((*sngl_list___anon_copy_v0_2d5b73_at(s___effect1_live, __effect1_at)).copy, __effect1_k.copy) || !sngl_string_eq((*sngl_list___anon_copy_v0_2d5b73_at(s___effect1_live, __effect1_at)).v0, __effect1_k.v0)) {
 				{
-	s___anon_copy_v0_2d5b73 __kept55 = s___anon_copy_v0_2d5b73__keep(__effect1_k);
-	s___anon_copy_v0_2d5b73 *__slot55 = &(s___effect1_key);
-	s___anon_copy_v0_2d5b73__drop(*__slot55);
-	*__slot55 = __kept55;
+	s___anon_copy_v0_2d5b73 __kept56 = s___anon_copy_v0_2d5b73__keep(__effect1_k);
+	s___anon_copy_v0_2d5b73 *__slot56 = &(s___effect1_key);
+	s___anon_copy_v0_2d5b73__drop(*__slot56);
+	*__slot56 = __kept56;
 }
 				s___effect1_mount();
 			}
 		}
 	}
 	{
-	sngl_list___anon_copy_v0_2d5b73 __kept56 = sngl_list___anon_copy_v0_2d5b73__keep(s___effect1_desired);
-	sngl_list___anon_copy_v0_2d5b73 *__slot56 = &(s___effect1_live);
-	sngl_list___anon_copy_v0_2d5b73__drop(*__slot56);
-	*__slot56 = __kept56;
-}
-	{
-	sngl_list_string __kept57 = sngl_list_string__keep(s___effect1_paths);
-	sngl_list_string *__slot57 = &(s___effect1_livePaths);
-	sngl_list_string__drop(*__slot57);
+	sngl_list___anon_copy_v0_2d5b73 __kept57 = sngl_list___anon_copy_v0_2d5b73__keep(s___effect1_desired);
+	sngl_list___anon_copy_v0_2d5b73 *__slot57 = &(s___effect1_live);
+	sngl_list___anon_copy_v0_2d5b73__drop(*__slot57);
 	*__slot57 = __kept57;
 }
 	{
-	sngl_map_string__int __kept58 = sngl_map_string__int__keep(s___effect1_pathAt);
-	sngl_map_string__int *__slot58 = &(s___effect1_liveAt);
-	sngl_map_string__int__drop(*__slot58);
+	sngl_list_string __kept58 = sngl_list_string__keep(s___effect1_paths);
+	sngl_list_string *__slot58 = &(s___effect1_livePaths);
+	sngl_list_string__drop(*__slot58);
 	*__slot58 = __kept58;
+}
+	{
+	sngl_map_string__int __kept59 = sngl_map_string__int__keep(s___effect1_pathAt);
+	sngl_map_string__int *__slot59 = &(s___effect1_liveAt);
+	sngl_map_string__int__drop(*__slot59);
+	*__slot59 = __kept59;
 }
 }
 
@@ -8368,46 +8574,46 @@ static void s___effect2_unmount(void) {
 
 static void s___effect2_down(void) {
 	{
-	sngl_list_string __kept59 = sngl_list_string__keep(((sngl_list_string){0}));
-	sngl_list_string *__slot59 = &(s___effect2_desired);
-	sngl_list_string__drop(*__slot59);
-	*__slot59 = __kept59;
-}
-	{
 	sngl_list_string __kept60 = sngl_list_string__keep(((sngl_list_string){0}));
-	sngl_list_string *__slot60 = &(s___effect2_paths);
+	sngl_list_string *__slot60 = &(s___effect2_desired);
 	sngl_list_string__drop(*__slot60);
 	*__slot60 = __kept60;
 }
 	{
-	sngl_map_string__int __kept61 = sngl_map_string__int__keep(((sngl_map_string__int){0}));
-	sngl_map_string__int *__slot61 = &(s___effect2_pathAt);
-	sngl_map_string__int__drop(*__slot61);
+	sngl_list_string __kept61 = sngl_list_string__keep(((sngl_list_string){0}));
+	sngl_list_string *__slot61 = &(s___effect2_paths);
+	sngl_list_string__drop(*__slot61);
 	*__slot61 = __kept61;
 }
-	for (struct { sngl_list___anon_id_elem_4ccb28 l; int64_t i; } __loop62 = {s___identified0(s_ws), 0}; __loop62.i < __loop62.l.len; __loop62.i++) { int64_t __copy0 = __loop62.i; s___anon_id_elem_4ccb28 k = __loop62.l.data[__loop62.i];
+	{
+	sngl_map_string__int __kept62 = sngl_map_string__int__keep(((sngl_map_string__int){0}));
+	sngl_map_string__int *__slot62 = &(s___effect2_pathAt);
+	sngl_map_string__int__drop(*__slot62);
+	*__slot62 = __kept62;
+}
+	for (struct { sngl_list___anon_id_elem_4ccb28 l; int64_t i; } __loop63 = {s___identified0(s_ws), 0}; __loop63.i < __loop63.l.len; __loop63.i++) { int64_t __copy0 = __loop63.i; s___anon_id_elem_4ccb28 k = __loop63.l.data[__loop63.i];
 		sngl_list_string_push_kept(&(s___effect2_desired), sngl_string_keep(k.id));
 		(*sngl_map_string__int_slot_kept(&(s___effect2_pathAt), k.id)) = (s___effect2_paths).len;
 		sngl_list_string_push_kept(&(s___effect2_paths), sngl_string_keep(k.id));
 	}
-	for (struct { sngl_list_string l; int64_t i; } __loop63 = {s___effect2_live, 0}; __loop63.i < __loop63.l.len; __loop63.i++) { int64_t __effect2_i = __loop63.i; sngl_string _ = __loop63.l.data[__loop63.i];
+	for (struct { sngl_list_string l; int64_t i; } __loop64 = {s___effect2_live, 0}; __loop64.i < __loop64.l.len; __loop64.i++) { int64_t __effect2_i = __loop64.i; sngl_string _ = __loop64.l.data[__loop64.i];
 		int64_t __effect2_j = (((s___effect2_live).len - 1) - __effect2_i);
 		int64_t __effect2_at = sngl_map_string__int_get(s___effect2_pathAt, (*sngl_list_string_at(s___effect2_livePaths, __effect2_j)), -1);
 		if (__effect2_at < 0) {
 			{
-	sngl_string __kept64 = sngl_string_keep((*sngl_list_string_at(s___effect2_live, __effect2_j)));
-	sngl_string *__slot64 = &(s___effect2_key);
-	sngl_drop((*__slot64).ptr);
-	*__slot64 = __kept64;
+	sngl_string __kept65 = sngl_string_keep((*sngl_list_string_at(s___effect2_live, __effect2_j)));
+	sngl_string *__slot65 = &(s___effect2_key);
+	sngl_drop((*__slot65).ptr);
+	*__slot65 = __kept65;
 }
 			s___effect2_unmount();
 		} else {
 			if (!sngl_string_eq((*sngl_list_string_at(s___effect2_desired, __effect2_at)), (*sngl_list_string_at(s___effect2_live, __effect2_j)))) {
 				{
-	sngl_string __kept65 = sngl_string_keep((*sngl_list_string_at(s___effect2_live, __effect2_j)));
-	sngl_string *__slot65 = &(s___effect2_key);
-	sngl_drop((*__slot65).ptr);
-	*__slot65 = __kept65;
+	sngl_string __kept66 = sngl_string_keep((*sngl_list_string_at(s___effect2_live, __effect2_j)));
+	sngl_string *__slot66 = &(s___effect2_key);
+	sngl_drop((*__slot66).ptr);
+	*__slot66 = __kept66;
 }
 				s___effect2_unmount();
 			}
@@ -8417,59 +8623,59 @@ static void s___effect2_down(void) {
 
 static void s___effect2_up(void) {
 	{
-	sngl_list_string __kept66 = sngl_list_string__keep(s___effect2_desired);
-	sngl_list_string *__slot66 = &(s___effect2_live);
-	sngl_list_string__drop(*__slot66);
-	*__slot66 = __kept66;
-}
-	{
-	sngl_list_string __kept67 = sngl_list_string__keep(s___effect2_paths);
-	sngl_list_string *__slot67 = &(s___effect2_livePaths);
+	sngl_list_string __kept67 = sngl_list_string__keep(s___effect2_desired);
+	sngl_list_string *__slot67 = &(s___effect2_live);
 	sngl_list_string__drop(*__slot67);
 	*__slot67 = __kept67;
 }
 	{
-	sngl_map_string__int __kept68 = sngl_map_string__int__keep(s___effect2_pathAt);
-	sngl_map_string__int *__slot68 = &(s___effect2_liveAt);
-	sngl_map_string__int__drop(*__slot68);
+	sngl_list_string __kept68 = sngl_list_string__keep(s___effect2_paths);
+	sngl_list_string *__slot68 = &(s___effect2_livePaths);
+	sngl_list_string__drop(*__slot68);
 	*__slot68 = __kept68;
+}
+	{
+	sngl_map_string__int __kept69 = sngl_map_string__int__keep(s___effect2_pathAt);
+	sngl_map_string__int *__slot69 = &(s___effect2_liveAt);
+	sngl_map_string__int__drop(*__slot69);
+	*__slot69 = __kept69;
 }
 }
 
 static void s___effect2_teardown(void) {
-	for (struct { sngl_list_string l; int64_t i; } __loop69 = {s___effect2_live, 0}; __loop69.i < __loop69.l.len; __loop69.i++) { int64_t __effect2_ti = __loop69.i; sngl_string _ = __loop69.l.data[__loop69.i];
+	for (struct { sngl_list_string l; int64_t i; } __loop70 = {s___effect2_live, 0}; __loop70.i < __loop70.l.len; __loop70.i++) { int64_t __effect2_ti = __loop70.i; sngl_string _ = __loop70.l.data[__loop70.i];
 		{
-	sngl_string __kept70 = sngl_string_keep((*sngl_list_string_at(s___effect2_live, (((s___effect2_live).len - 1) - __effect2_ti))));
-	sngl_string *__slot70 = &(s___effect2_key);
-	sngl_drop((*__slot70).ptr);
-	*__slot70 = __kept70;
+	sngl_string __kept71 = sngl_string_keep((*sngl_list_string_at(s___effect2_live, (((s___effect2_live).len - 1) - __effect2_ti))));
+	sngl_string *__slot71 = &(s___effect2_key);
+	sngl_drop((*__slot71).ptr);
+	*__slot71 = __kept71;
 }
 		s___effect2_unmount();
 	}
 	{
-	sngl_list_string __kept71 = sngl_list_string__keep(((sngl_list_string){0}));
-	sngl_list_string *__slot71 = &(s___effect2_live);
-	sngl_list_string__drop(*__slot71);
-	*__slot71 = __kept71;
-}
-	{
 	sngl_list_string __kept72 = sngl_list_string__keep(((sngl_list_string){0}));
-	sngl_list_string *__slot72 = &(s___effect2_livePaths);
+	sngl_list_string *__slot72 = &(s___effect2_live);
 	sngl_list_string__drop(*__slot72);
 	*__slot72 = __kept72;
 }
 	{
-	sngl_map_string__int __kept73 = sngl_map_string__int__keep(((sngl_map_string__int){0}));
-	sngl_map_string__int *__slot73 = &(s___effect2_liveAt);
-	sngl_map_string__int__drop(*__slot73);
+	sngl_list_string __kept73 = sngl_list_string__keep(((sngl_list_string){0}));
+	sngl_list_string *__slot73 = &(s___effect2_livePaths);
+	sngl_list_string__drop(*__slot73);
 	*__slot73 = __kept73;
+}
+	{
+	sngl_map_string__int __kept74 = sngl_map_string__int__keep(((sngl_map_string__int){0}));
+	sngl_map_string__int *__slot74 = &(s___effect2_liveAt);
+	sngl_map_string__int__drop(*__slot74);
+	*__slot74 = __kept74;
 }
 }
 
 static void s___effect3_update(void) {
 	sngl_string __copyKey = s___effect3_key.copy;
 	s___anon_id_elem_4ccb28 k__at0 = (s___anon_id_elem_4ccb28){.id = SNGL_STR(""), .elem = 0.0};
-	for (struct { sngl_list___anon_id_elem_4ccb28 l; int64_t i; } __loop74 = {s___identified0(s_ws), 0}; __loop74.i < __loop74.l.len; __loop74.i++) { int64_t __copyAt0 = __loop74.i; s___anon_id_elem_4ccb28 __copyElemAt0 = __loop74.l.data[__loop74.i];
+	for (struct { sngl_list___anon_id_elem_4ccb28 l; int64_t i; } __loop75 = {s___identified0(s_ws), 0}; __loop75.i < __loop75.l.len; __loop75.i++) { int64_t __copyAt0 = __loop75.i; s___anon_id_elem_4ccb28 __copyElemAt0 = __loop75.l.data[__loop75.i];
 		if (sngl_string_eq(__copyElemAt0.id, __copyKey)) {
 			k__at0 = __copyElemAt0;
 		}
@@ -8494,12 +8700,12 @@ static void s___effects0_settle(void) {
 				s___effects0_pending = false;
 				s___effects0_steps = (s___effects0_steps + 1);
 				sngl_map_string____anon_copy_on_5fc366 __effect3_next = ((sngl_map_string____anon_copy_on_5fc366){0});
-				for (struct { sngl_list___anon_id_elem_4ccb28 l; int64_t i; } __loop75 = {s___identified0(s_ws), 0}; __loop75.i < __loop75.l.len; __loop75.i++) { int64_t __copy0 = __loop75.i; s___anon_id_elem_4ccb28 k = __loop75.l.data[__loop75.i];
+				for (struct { sngl_list___anon_id_elem_4ccb28 l; int64_t i; } __loop76 = {s___identified0(s_ws), 0}; __loop76.i < __loop76.l.len; __loop76.i++) { int64_t __copy0 = __loop76.i; s___anon_id_elem_4ccb28 k = __loop76.l.data[__loop76.i];
 					{
-	s___anon_copy_on_5fc366 __kept76 = s___anon_copy_on_5fc366__keep((s___anon_copy_on_5fc366){.copy = k.id, .on = k.elem});
-	s___anon_copy_on_5fc366 *__slot76 = &(s___effect3_key);
-	s___anon_copy_on_5fc366__drop(*__slot76);
-	*__slot76 = __kept76;
+	s___anon_copy_on_5fc366 __kept77 = s___anon_copy_on_5fc366__keep((s___anon_copy_on_5fc366){.copy = k.id, .on = k.elem});
+	s___anon_copy_on_5fc366 *__slot77 = &(s___effect3_key);
+	s___anon_copy_on_5fc366__drop(*__slot77);
+	*__slot77 = __kept77;
 }
 					sngl_string __effect3_copy = k.id;
 					if (sngl_map_string____anon_copy_on_5fc366_find(s___effect3_keys, __effect3_copy) >= 0) {
@@ -8511,10 +8717,10 @@ static void s___effects0_settle(void) {
 					(*sngl_map_string____anon_copy_on_5fc366_slot(&(__effect3_next), __effect3_copy)) = s___effect3_key;
 				}
 				{
-	sngl_map_string____anon_copy_on_5fc366 __kept77 = sngl_map_string____anon_copy_on_5fc366__keep(__effect3_next);
-	sngl_map_string____anon_copy_on_5fc366 *__slot77 = &(s___effect3_keys);
-	sngl_map_string____anon_copy_on_5fc366__drop(*__slot77);
-	*__slot77 = __kept77;
+	sngl_map_string____anon_copy_on_5fc366 __kept78 = sngl_map_string____anon_copy_on_5fc366__keep(__effect3_next);
+	sngl_map_string____anon_copy_on_5fc366 *__slot78 = &(s___effect3_keys);
+	sngl_map_string____anon_copy_on_5fc366__drop(*__slot78);
+	*__slot78 = __kept78;
 }
 				s___effect3_dirty = false;
 				s___effect3_rekey = false;
@@ -8542,7 +8748,7 @@ static void s___snglTeardown(void) {
 }
 
 static void s___lambda0(s___lambda0_caps state, sngl_win32_gfx * ctx) {
-	for (struct { sngl_list___anon_id_elem_4ccb28 l; int64_t i; } __loop78 = {s___identified0(state.ws), 0}; __loop78.i < __loop78.l.len; __loop78.i++) { int64_t __copy0 = __loop78.i; s___anon_id_elem_4ccb28 k = __loop78.l.data[__loop78.i];
+	for (struct { sngl_list___anon_id_elem_4ccb28 l; int64_t i; } __loop79 = {s___identified0(state.ws), 0}; __loop79.i < __loop79.l.len; __loop79.i++) { int64_t __copy0 = __loop79.i; s___anon_id_elem_4ccb28 k = __loop79.l.data[__loop79.i];
 		s_platform_win32__Gfx_save(ctx);
 		s_platform_win32__Gfx_rectangle(ctx, 0.0, 0.0, (double)(sngl_map_string__pic_get(state.p__inst0->value, k.id, (s_pic){.n = 0}).n), k.elem);
 		s_platform_win32__paint(ctx, (s_ui_draw__Style){.fill = (s_builtin__color){.r = 0, .g = 0, .b = 0, .a = 0}, .stroke = (s_builtin__color){.r = 0, .g = 0, .b = 0, .a = 0}, .strokeWidth = 1.0, .lineCap = 0, .lineJoin = 0, .fontSize = 16.0, .fontFamily = SNGL_STR("sans-serif")});
@@ -8622,9 +8828,6 @@ int main(void) {
 	return 0;
 }
 
-static void sngl_lambda31(void *env_) {
-}
-
 static void sngl_lambda32(void *env_) {
 }
 
@@ -8643,10 +8846,13 @@ static void sngl_lambda36(void *env_) {
 static void sngl_lambda37(void *env_) {
 }
 
-static void sngl_lambda38(void *env_, bool visible) {
+static void sngl_lambda38(void *env_) {
 }
 
-static void sngl_lambda39(void *env_, double value) {
+static void sngl_lambda39(void *env_, bool visible) {
+}
+
+static void sngl_lambda40(void *env_, double value) {
 }
 -- out/c/win32/sngl.build --
 # What this program links, which `sngl build` reads.
@@ -10024,6 +10230,7 @@ type _MenuEntryState struct {
 	Labeled  bool
 	Disabled bool
 	Checked  bool
+	Group    bool
 	Select   func()
 }
 
@@ -10534,7 +10741,18 @@ func _menuApply(box cgo.Widget) {
 		if button != nil {
 			menu := cgo.GMenuNew()
 			group := cgo.GSimpleActionGroupNew()
-			_menuItemsFrom(cgo.GtkWidgetGetFirstChild(box), menu, group, 0)
+			var __lt0 *cgo.Widget
+			if _leavesFrom(cgo.GtkWidgetGetFirstChild(box)) == 1 {
+				__lt0 = _firstLeafFrom(cgo.GtkWidgetGetFirstChild(box))
+			} else {
+				__lt0 = nil
+			}
+			only := __lt0
+			if (only != nil) && (_entriesFrom(cgo.GtkWidgetGetFirstChild((*(only)))) > 0) {
+				_menuLeavesFrom(_sectionless(cgo.GtkWidgetGetFirstChild((*(only)))), menu, group, 0, _checkedFrom(cgo.GtkWidgetGetFirstChild((*(only)))))
+			} else {
+				_menuItemsFrom(_sectionless(cgo.GtkWidgetGetFirstChild(box)), menu, group, 0)
+			}
 			cgo.GtkWidgetInsertActionGroup((cgo.Widget)(unsafe.Pointer((*(win)))), "sngl", (cgo.Actions)(unsafe.Pointer(group)))
 			cgo.GtkMenuButtonSetPopover((cgo.MenuButton)(unsafe.Pointer((*(button)))), cgo.GtkPopoverMenuNewFromModel((cgo.MenuModel)(unsafe.Pointer(menu))))
 			cgo.GObjectUnref(cgo.Pointer(group))
@@ -10802,7 +11020,68 @@ func _barApply(box cgo.Widget) {
 	}
 }
 
-func _menuItemsFrom(c *cgo.Widget, menu cgo.Menu, group cgo.ActionGroup, n int) int {
+func _leavesFrom(c *cgo.Widget) int {
+	if c != nil {
+		var rest int = _leavesFrom(cgo.GtkWidgetGetNextSibling((*(c))))
+		e := func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
+		if e != nil {
+			var __lt1 int
+			if (*(e)).Group {
+				__lt1 = _leavesFrom(cgo.GtkWidgetGetFirstChild((*(c))))
+			} else {
+				__lt1 = 1
+			}
+			return (rest + __lt1)
+		}
+		return rest
+	}
+	return 0
+}
+
+func _firstLeafFrom(c *cgo.Widget) *cgo.Widget {
+	if c != nil {
+		e := func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
+		if e != nil {
+			if !(*(e)).Group {
+				return c
+			}
+			inner := _firstLeafFrom(cgo.GtkWidgetGetFirstChild((*(c))))
+			if inner != nil {
+				return inner
+			}
+		}
+		return _firstLeafFrom(cgo.GtkWidgetGetNextSibling((*(c))))
+	}
+	return nil
+}
+
+func _entriesFrom(c *cgo.Widget) int {
+	if c != nil {
+		var rest int = _entriesFrom(cgo.GtkWidgetGetNextSibling((*(c))))
+		if func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry")) != nil {
+			return (rest + 1)
+		}
+		return rest
+	}
+	return 0
+}
+
+func _menuLeavesFrom(c *cgo.Widget, sub cgo.Menu, group cgo.ActionGroup, n int, checkable bool) int {
 	if c != nil {
 		var next int = n
 		e := func(h any) *_MenuEntryState {
@@ -10812,13 +11091,76 @@ func _menuItemsFrom(c *cgo.Widget, menu cgo.Menu, group cgo.ActionGroup, n int) 
 			return nil
 		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
 		if e != nil {
-			if _entriesFrom(cgo.GtkWidgetGetFirstChild((*(c)))) == 0 {
-				next = _menuAdd(menu, group, n, (*(c)), (*(e)).Checked)
+			if !(*(e)).Group {
+				next = _menuAdd(sub, group, n, (*(c)), checkable)
 			} else {
-				sub := cgo.GMenuNew()
-				next = _menuLeavesFrom(cgo.GtkWidgetGetFirstChild((*(c))), sub, group, n, _checkedFrom(cgo.GtkWidgetGetFirstChild((*(c)))))
-				cgo.GMenuAppendSubmenu(menu, (*(e)).Label, (cgo.MenuModel)(unsafe.Pointer(sub)))
-				cgo.GObjectUnref(cgo.Pointer(sub))
+				if _leavesFrom(cgo.GtkWidgetGetFirstChild((*(c)))) > 0 {
+					inner := cgo.GtkWidgetGetFirstChild((*(c)))
+					next = _menuSection(sub, (*(e)).Label, func(sec cgo.Menu) int { return _menuLeavesFrom(inner, sec, group, n, checkable) })
+				}
+			}
+		}
+		return _menuLeavesFrom(cgo.GtkWidgetGetNextSibling((*(c))), sub, group, next, checkable)
+	}
+	return n
+}
+
+func _sectionless(c *cgo.Widget) *cgo.Widget {
+	first := _firstEntryFrom(c)
+	if (first != nil) && (_entriesFrom(c) == 1) {
+		e := func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(first)))), "sngl-menu-entry"))
+		if ((e != nil) && (*(e)).Group) && ((*(e)).Label == "") {
+			return _sectionless(cgo.GtkWidgetGetFirstChild((*(first))))
+		}
+	}
+	return c
+}
+
+func _checkedFrom(c *cgo.Widget) bool {
+	if c != nil {
+		e := func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
+		if (e != nil) && ((*(e)).Checked || ((*(e)).Group && _checkedFrom(cgo.GtkWidgetGetFirstChild((*(c)))))) {
+			return true
+		}
+		return _checkedFrom(cgo.GtkWidgetGetNextSibling((*(c))))
+	}
+	return false
+}
+
+func _menuItemsFrom(c *cgo.Widget, menu cgo.Menu, group cgo.ActionGroup, n int) int {
+	if c != nil {
+		var next int = n
+		e := func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
+		if (e != nil) && (*(e)).Group {
+			if _leavesFrom(cgo.GtkWidgetGetFirstChild((*(c)))) > 0 {
+				inner := cgo.GtkWidgetGetFirstChild((*(c)))
+				next = _menuSection(menu, (*(e)).Label, func(sec cgo.Menu) int { return _menuItemsFrom(inner, sec, group, n) })
+			}
+		} else {
+			if e != nil {
+				if _leavesFrom(cgo.GtkWidgetGetFirstChild((*(c)))) == 0 {
+					next = _menuAdd(menu, group, n, (*(c)), (*(e)).Checked)
+				} else {
+					sub := cgo.GMenuNew()
+					next = _menuLeavesFrom(_sectionless(cgo.GtkWidgetGetFirstChild((*(c)))), sub, group, n, _checkedFrom(cgo.GtkWidgetGetFirstChild((*(c)))))
+					cgo.GMenuAppendSubmenu(menu, (*(e)).Label, (cgo.MenuModel)(unsafe.Pointer(sub)))
+					cgo.GObjectUnref(cgo.Pointer(sub))
+				}
 			}
 		}
 		return _menuItemsFrom(cgo.GtkWidgetGetNextSibling((*(c))), menu, group, next)
@@ -11019,13 +11361,13 @@ func _keyName(keyval int, state int) string {
 		return ""
 	}
 	if ((((state / 4) % 2) != 0) || (((state / 8) % 2) != 0)) || ((((state / 268435456) % 2) != 0) || (((state / 67108864) % 2) != 0)) {
-		var __lt0 int
+		var __lt2 int
 		if ((state / 1) % 2) != 0 {
-			__lt0 = int(cgo.GUnicharToupper(int(r)))
+			__lt2 = int(cgo.GUnicharToupper(int(r)))
 		} else {
-			__lt0 = int(cgo.GUnicharTolower(int(r)))
+			__lt2 = int(cgo.GUnicharTolower(int(r)))
 		}
-		r = __lt0
+		r = __lt2
 	}
 	return func(c int) string {
 		if c < 0 || c > utf8.MaxRune {
@@ -11084,22 +11426,6 @@ func _barApplyTo(box cgo.Widget, win cgo.Window) {
 	cgo.SnglSearchApply(box)
 }
 
-func _entriesFrom(c *cgo.Widget) int {
-	if c != nil {
-		var rest int = _entriesFrom(cgo.GtkWidgetGetNextSibling((*(c))))
-		if func(h any) *_MenuEntryState {
-			if v, ok := h.(_MenuEntryState); ok {
-				return &v
-			}
-			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry")) != nil {
-			return (rest + 1)
-		}
-		return rest
-	}
-	return 0
-}
-
 func _menuAdd(menu cgo.Menu, group cgo.ActionGroup, n int, w cgo.Widget, checkable bool) int {
 	e := func(h any) *_MenuEntryState {
 		if v, ok := h.(_MenuEntryState); ok {
@@ -11122,36 +11448,27 @@ func _menuAdd(menu cgo.Menu, group cgo.ActionGroup, n int, w cgo.Widget, checkab
 	return (n + 1)
 }
 
-func _menuLeavesFrom(c *cgo.Widget, sub cgo.Menu, group cgo.ActionGroup, n int, checkable bool) int {
+func _menuSection(menu cgo.Menu, label string, fill func(cgo.Menu) int) int {
+	sec := cgo.GMenuNew()
+	var next int = fill(sec)
+	cgo.SnglMenuAppendSection(menu, label, (cgo.MenuModel)(unsafe.Pointer(sec)))
+	cgo.GObjectUnref(cgo.Pointer(sec))
+	return next
+}
+
+func _firstEntryFrom(c *cgo.Widget) *cgo.Widget {
 	if c != nil {
-		var next int = n
 		if func(h any) *_MenuEntryState {
 			if v, ok := h.(_MenuEntryState); ok {
 				return &v
 			}
 			return nil
 		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry")) != nil {
-			next = _menuAdd(sub, group, n, (*(c)), checkable)
+			return c
 		}
-		return _menuLeavesFrom(cgo.GtkWidgetGetNextSibling((*(c))), sub, group, next, checkable)
+		return _firstEntryFrom(cgo.GtkWidgetGetNextSibling((*(c))))
 	}
-	return n
-}
-
-func _checkedFrom(c *cgo.Widget) bool {
-	if c != nil {
-		e := func(h any) *_MenuEntryState {
-			if v, ok := h.(_MenuEntryState); ok {
-				return &v
-			}
-			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
-		if (e != nil) && (*(e)).Checked {
-			return true
-		}
-		return _checkedFrom(cgo.GtkWidgetGetNextSibling((*(c))))
-	}
-	return false
+	return nil
 }
 
 func _iconDir(display cgo.Object) string {
@@ -11805,6 +12122,7 @@ type _Ctl struct {
 	Id         int
 	Disabled   bool
 	Checked    bool
+	Group      bool
 	Menu       *cgo.Menu
 	Color      int
 	Background int
@@ -13021,13 +13339,32 @@ func _fillMenu(m__r2 cgo.Menu, w cgo.HWND, top bool) {
 	if !func() bool { _, __ok := m._ctls[w]; return __ok }() {
 		return
 	}
+	afterGroup := false
 	for _, child := range m._ctls[w].Kids {
 		if func() bool { _, __ok := m._ctls[child]; return __ok }() {
-			if m._ctls[child].Kind == 16 {
-				_addEntry(m__r2, child)
-			} else {
+			if (m._ctls[child].Kind == 16) && m._ctls[child].Group {
 				if top {
 					_fillMenu(m__r2, child, true)
+				} else {
+					if _groupEntries(child) > 0 {
+						if cgo.GetMenuItemCount(m__r2) > 0 {
+							cgo.AppendMenuW(m__r2, 2048, 0, "")
+						}
+						_fillGroup(m__r2, child)
+						afterGroup = true
+					}
+				}
+			} else {
+				if m._ctls[child].Kind == 16 {
+					if afterGroup {
+						cgo.AppendMenuW(m__r2, 2048, 0, "")
+						afterGroup = false
+					}
+					_addEntry(m__r2, child)
+				} else {
+					if top {
+						_fillMenu(m__r2, child, true)
+					}
 				}
 			}
 		}
@@ -13353,22 +13690,44 @@ func _channel(v int) int {
 	return __lt65
 }
 
-func _addEntry(m__r3 cgo.Menu, e cgo.HWND) {
-	k := m._ctls[e]
-	var subs int = 0
-	for _, child := range k.Kids {
+func _groupEntries(g cgo.HWND) int {
+	var n int = 0
+	for _, child := range m._ctls[g].Kids {
 		if func() bool { _, __ok := m._ctls[child]; return __ok }() && (m._ctls[child].Kind == 16) {
-			subs += 1
+			var __lt66 int
+			if m._ctls[child].Group {
+				__lt66 = _groupEntries(child)
+			} else {
+				__lt66 = 1
+			}
+			n += __lt66
 		}
 	}
-	if subs > 0 {
+	return n
+}
+
+func _fillGroup(m__r3 cgo.Menu, g cgo.HWND) {
+	for _, child := range m._ctls[g].Kids {
+		if func() bool { _, __ok := m._ctls[child]; return __ok }() && (m._ctls[child].Kind == 16) {
+			if m._ctls[child].Group {
+				_fillGroup(m__r3, child)
+			} else {
+				_addEntry(m__r3, child)
+			}
+		}
+	}
+}
+
+func _addEntry(m__r4 cgo.Menu, e cgo.HWND) {
+	k := m._ctls[e]
+	if _groupEntries(e) > 0 {
 		sub := cgo.CreatePopupMenu()
 		if sub != nil {
 			_fillMenu((*(sub)), e, false)
-			cgo.SnglWin32AppendPopup(m__r3, (16 + _entryFlags(k)), (*(sub)), k.Text)
+			cgo.SnglWin32AppendPopup(m__r4, (16 + _entryFlags(k)), (*(sub)), k.Text)
 		}
 	} else {
-		cgo.AppendMenuW(m__r3, _entryFlags(k), k.Id, k.Text)
+		cgo.AppendMenuW(m__r4, _entryFlags(k), k.Id, k.Text)
 	}
 }
 
@@ -13381,13 +13740,13 @@ func _flexOf(w cgo.HWND) float64 {
 	for _, child := range k.Kids {
 		if (func() bool { _, __ok := m._ctls[child]; return __ok }() && !m._ctls[child].OffProp) && !m._ctls[child].OffLook {
 			var f float64 = _flexOf(child)
-			var __lt66 float64
+			var __lt67 float64
 			if f > most {
-				__lt66 = f
+				__lt67 = f
 			} else {
-				__lt66 = most
+				__lt67 = most
 			}
-			most = __lt66
+			most = __lt67
 		}
 	}
 	return most
@@ -13410,19 +13769,19 @@ func _layOutTabs(tabs cgo.HWND, w int, h int) {
 }
 
 func _entryFlags(k _Ctl) int {
-	var __lt67 int
-	if k.Disabled {
-		__lt67 = 1
-	} else {
-		__lt67 = 0
-	}
 	var __lt68 int
-	if k.Checked {
-		__lt68 = 8
+	if k.Disabled {
+		__lt68 = 1
 	} else {
 		__lt68 = 0
 	}
-	return (__lt67 + __lt68)
+	var __lt69 int
+	if k.Checked {
+		__lt69 = 8
+	} else {
+		__lt69 = 0
+	}
+	return (__lt68 + __lt69)
 }
 
 func _hooked() map[cgo.HWND]_Ctl {
@@ -13432,13 +13791,13 @@ func _hooked() map[cgo.HWND]_Ctl {
 
 func _boxProc(w cgo.HWND, msg int, wp int, lp int) int {
 	has := func() bool { _, __ok := m._ctls[w]; return __ok }()
-	var __lt69 int
+	var __lt70 int
 	if has {
-		__lt69 = m._ctls[w].Kind
+		__lt70 = m._ctls[w].Kind
 	} else {
-		__lt69 = -1
+		__lt70 = -1
 	}
-	var kind int = __lt69
+	var kind int = __lt70
 	if msg == 273 {
 		return _command(w, msg, wp, lp, kind)
 	}
@@ -13487,13 +13846,13 @@ func _boxProc(w cgo.HWND, msg int, wp int, lp int) int {
 			if (up != nil) && func() bool { _, __ok := m._ctls[cgo.HWND((*(up)))]; return __ok }() {
 				fit = m._ctls[cgo.HWND((*(up)))].Fit
 			}
-			var __lt70 *cgo.Brush
+			var __lt71 *cgo.Brush
 			if k.Kind == 21 {
-				__lt70 = _inherited(w)
+				__lt71 = _inherited(w)
 			} else {
-				__lt70 = nil
+				__lt71 = nil
 			}
-			backdrop := __lt70
+			backdrop := __lt71
 			return cgo.SnglWin32Paint(w, msg, wp, k.Brush, backdrop, fit, k.PadTop, k.PadRight, k.PadLeft)
 		}
 	}
@@ -13530,13 +13889,13 @@ func _boxProc(w cgo.HWND, msg int, wp int, lp int) int {
 		return 0
 	}
 	if ((msg == 277) || (msg == 276)) && (kind == 14) {
-		var __lt71 int
+		var __lt72 int
 		if msg == 277 {
-			__lt71 = 1
+			__lt72 = 1
 		} else {
-			__lt71 = 0
+			__lt72 = 0
 		}
-		_scrolled(w, __lt71, _loword(wp))
+		_scrolled(w, __lt72, _loword(wp))
 		return 0
 	}
 	if (msg == 522) && (kind == 14) {
@@ -13590,26 +13949,26 @@ func _boxProc(w cgo.HWND, msg int, wp int, lp int) int {
 }
 
 func _controlProc(w cgo.HWND, msg int, wp int, lp int, id int, data int) int {
-	var __lt72 int
+	var __lt73 int
 	if func() bool { _, __ok := m._ctls[w]; return __ok }() {
-		__lt72 = m._ctls[w].Kind
+		__lt73 = m._ctls[w].Kind
 	} else {
-		__lt72 = -1
+		__lt73 = -1
 	}
-	var kind int = __lt72
+	var kind int = __lt73
 	activates := (((kind == 4) && func() bool { _, __ok := m._on[w]; return __ok }()) && m._on[w].Activates)
 	if ((msg == 135) && activates) && (lp != 0) {
-		m__r5 := cgo.MsgOf(lp)
-		var what int = int(cgo.MSGMessage(m__r5))
-		if ((what == 256) || (what == 258)) && (int(cgo.MSGWParam(m__r5)) == 13) {
+		m__r6 := cgo.MsgOf(lp)
+		var what int = int(cgo.MSGMessage(m__r6))
+		if ((what == 256) || (what == 258)) && (int(cgo.MSGWParam(m__r6)) == 13) {
 			var r int = cgo.DefSubclassProc(w, msg, wp, lp)
-			var __lt73 int
+			var __lt74 int
 			if ((r / 4) % 2) == 1 {
-				__lt73 = r
+				__lt74 = r
 			} else {
-				__lt73 = (r + 4)
+				__lt74 = (r + 4)
 			}
-			return __lt73
+			return __lt74
 		}
 	}
 	if ((msg == 256) && (wp == 13)) && activates {
@@ -13636,13 +13995,13 @@ func _controlProc(w cgo.HWND, msg int, wp int, lp int, id int, data int) int {
 }
 
 func _kidCount(w cgo.HWND) int {
-	var __lt74 int
+	var __lt75 int
 	if func() bool { _, __ok := m._ctls[w]; return __ok }() {
-		__lt74 = len(m._ctls[w].Kids)
+		__lt75 = len(m._ctls[w].Kids)
 	} else {
-		__lt74 = 0
+		__lt75 = 0
 	}
-	return __lt74
+	return __lt75
 }
 
 func _kidAt(w cgo.HWND, at int) cgo.HWND {
@@ -13787,24 +14146,24 @@ func _pictureLoaded(w cgo.HWND) {
 }
 
 func _signed16(n int) int {
-	var __lt75 int
+	var __lt76 int
 	if n >= 32768 {
-		__lt75 = (n - 65536)
+		__lt76 = (n - 65536)
 	} else {
-		__lt75 = n
+		__lt76 = n
 	}
-	return __lt75
+	return __lt76
 }
 
 func _loword(n int) int {
 	var lo int = (n % 65536)
-	var __lt76 int
+	var __lt77 int
 	if lo < 0 {
-		__lt76 = (lo + 65536)
+		__lt77 = (lo + 65536)
 	} else {
-		__lt76 = lo
+		__lt77 = lo
 	}
-	return __lt76
+	return __lt77
 }
 
 func _open(href string) {
@@ -13908,13 +14267,13 @@ func _slid(w cgo.HWND, code int) bool {
 	}
 	var n int = _sliderSteps(k)
 	var pos int = int(cgo.SendMessageW(w, 1024, 0, 0))
-	var __lt77 float64
+	var __lt78 float64
 	if k.Hi > k.Lo {
-		__lt77 = (((k.Hi - k.Lo) * float64(pos)) / float64(n))
+		__lt78 = (((k.Hi - k.Lo) * float64(pos)) / float64(n))
 	} else {
-		__lt77 = 0.0
+		__lt78 = 0.0
 	}
-	k.At = (k.Lo + __lt77)
+	k.At = (k.Lo + __lt78)
 	k.Pending = true
 	m._ctls[w] = k
 	return true
@@ -13959,33 +14318,33 @@ func _scrolled(w cgo.HWND, bar int, request int) {
 			}
 		}
 	}
-	var __lt78 int
+	var __lt79 int
 	if bar == 1 {
-		__lt78 = k.MaxY
+		__lt79 = k.MaxY
 	} else {
-		__lt78 = k.MaxX
+		__lt79 = k.MaxX
 	}
-	var most int = __lt78
-	var __lt80 int
-	if pos > most {
-		__lt80 = most
-	} else {
-		var __lt79 int
-		if pos < 0 {
-			__lt79 = 0
-		} else {
-			__lt79 = pos
-		}
-		__lt80 = __lt79
-	}
-	pos = __lt80
+	var most int = __lt79
 	var __lt81 int
-	if bar == 1 {
-		__lt81 = k.PosY
+	if pos > most {
+		__lt81 = most
 	} else {
-		__lt81 = k.PosX
+		var __lt80 int
+		if pos < 0 {
+			__lt80 = 0
+		} else {
+			__lt80 = pos
+		}
+		__lt81 = __lt80
 	}
-	var was int = __lt81
+	pos = __lt81
+	var __lt82 int
+	if bar == 1 {
+		__lt82 = k.PosY
+	} else {
+		__lt82 = k.PosX
+	}
+	var was int = __lt82
 	if pos == was {
 		return
 	}
@@ -14002,20 +14361,20 @@ func _scrolled(w cgo.HWND, bar int, request int) {
 		m._ctls[__entryKey126] = __entry127
 	}
 	cgo.SetScrollPos(w, bar, pos, true)
-	var __lt82 int
-	if bar == 0 {
-		__lt82 = by
-	} else {
-		__lt82 = 0
-	}
-	var dx int = __lt82
 	var __lt83 int
-	if bar == 1 {
+	if bar == 0 {
 		__lt83 = by
 	} else {
 		__lt83 = 0
 	}
-	var dy int = __lt83
+	var dx int = __lt83
+	var __lt84 int
+	if bar == 1 {
+		__lt84 = by
+	} else {
+		__lt84 = 0
+	}
+	var dy int = __lt84
 	for _, child := range k.Kids {
 		if func() bool { _, __ok := m._ctls[child]; return __ok }() {
 			__entryKey128 := child
@@ -14050,29 +14409,29 @@ func _wheeled(w cgo.HWND, delta int) {
 	__entry137 := m._ctls[__entryKey136]
 	__entry137.Wheel = (turned - (lines * 120))
 	m._ctls[__entryKey136] = __entry137
-	var __lt84 int
-	if m._ctls[w].ScrollV {
-		__lt84 = 1
-	} else {
-		__lt84 = 0
-	}
-	var bar int = __lt84
-	var i int = 0
 	var __lt85 int
-	if lines < 0 {
-		__lt85 = (0 - lines)
+	if m._ctls[w].ScrollV {
+		__lt85 = 1
 	} else {
-		__lt85 = lines
+		__lt85 = 0
 	}
-	var count int = __lt85
+	var bar int = __lt85
+	var i int = 0
+	var __lt86 int
+	if lines < 0 {
+		__lt86 = (0 - lines)
+	} else {
+		__lt86 = lines
+	}
+	var count int = __lt86
 	for i < count {
-		var __lt86 int
+		var __lt87 int
 		if lines < 0 {
-			__lt86 = 1
+			__lt87 = 1
 		} else {
-			__lt86 = 0
+			__lt87 = 0
 		}
-		_scrolled(w, bar, __lt86)
+		_scrolled(w, bar, __lt87)
 		i += 1
 	}
 }
@@ -14084,50 +14443,50 @@ func _reached(w cgo.HWND) {
 	}
 }
 
-func _showModal(m__r4 cgo.HWND) {
-	k := m._ctls[m__r4]
+func _showModal(m__r5 cgo.HWND) {
+	k := m._ctls[m__r5]
 	dialog := k.Dialog
 	if dialog == nil {
 		return
 	}
 	d := cgo.HWND((*(dialog)))
-	root := cgo.GetAncestor(m__r4, 2)
-	var __lt87 *cgo.Found
+	root := cgo.GetAncestor(m__r5, 2)
+	var __lt88 *cgo.Found
 	if func() bool { _, __ok := m._ctls[root]; return __ok }() {
-		__lt87 = snglSome(cgo.Found(root))
+		__lt88 = snglSome(cgo.Found(root))
 	} else {
-		__lt87 = nil
+		__lt88 = nil
 	}
-	owner := __lt87
+	owner := __lt88
 	was := cgo.GetWindow(d, 4)
 	if k.Open {
 		if cgo.IsWindowVisible(d) != 0 {
 			return
 		}
 		cgo.SnglWin32SetOwner(d, owner)
-		var __lt88 int
+		var __lt89 int
 		if owner != nil {
-			__lt88 = cgo.SnglWin32DpiOf(cgo.HWND((*(owner))))
+			__lt89 = cgo.SnglWin32DpiOf(cgo.HWND((*(owner))))
 		} else {
-			__lt88 = cgo.SnglWin32DpiOf(cgo.SnglWin32Nothing())
+			__lt89 = cgo.SnglWin32DpiOf(cgo.SnglWin32Nothing())
 		}
-		_refresh(d, __lt88)
+		_refresh(d, __lt89)
 		s := _measure(d)
 		var dpi int = m._ctls[d].Dpi
-		var __lt89 int
-		if s.Cx < _px(240, dpi) {
-			__lt89 = _px(240, dpi)
-		} else {
-			__lt89 = s.Cx
-		}
-		var cw int = __lt89
 		var __lt90 int
-		if s.Cy < _px(80, dpi) {
-			__lt90 = _px(80, dpi)
+		if s.Cx < _px(240, dpi) {
+			__lt90 = _px(240, dpi)
 		} else {
-			__lt90 = s.Cy
+			__lt90 = s.Cx
 		}
-		var ch int = __lt90
+		var cw int = __lt90
+		var __lt91 int
+		if s.Cy < _px(80, dpi) {
+			__lt91 = _px(80, dpi)
+		} else {
+			__lt91 = s.Cy
+		}
+		var ch int = __lt91
 		frame := cgo.SIZE{}
 		frame = cgo.SnglWin32FrameSize(d, cw, ch, frame)
 		var ww int = int(frame.Cx)
@@ -14200,9 +14559,9 @@ func _close(w cgo.HWND) bool {
 	k := m._ctls[w]
 	of := k.ModalOf
 	if of != nil {
-		m__r6 := cgo.HWND((*(of)))
-		if (func() bool { _, __ok := m._ctls[m__r6]; return __ok }() && m._ctls[m__r6].Closable) && func() bool { _, __ok := m._on[m__r6]; return __ok }() {
-			closed__r0 := m._on[m__r6].Closed
+		m__r7 := cgo.HWND((*(of)))
+		if (func() bool { _, __ok := m._ctls[m__r7]; return __ok }() && m._ctls[m__r7].Closable) && func() bool { _, __ok := m._on[m__r7]; return __ok }() {
+			closed__r0 := m._on[m__r7].Closed
 			closed__r0()
 		}
 		return true
@@ -14261,13 +14620,13 @@ func _color(src cgo.HWND, dc cgo.HDC, otherwise int) int {
 		cgo.SetTextColor(dc, ((((k.Color / 65536) % 256) + (((k.Color / 256) % 256) * 256)) + ((k.Color % 256) * 65536)))
 	} else {
 		if k.Kind == 11 {
-			var __lt91 int
+			var __lt92 int
 			if cgo.IsWindowEnabled(src) != 0 {
-				__lt91 = cgo.GetSysColor(26)
+				__lt92 = cgo.GetSysColor(26)
 			} else {
-				__lt91 = cgo.GetSysColor(17)
+				__lt92 = cgo.GetSysColor(17)
 			}
-			cgo.SetTextColor(dc, __lt91)
+			cgo.SetTextColor(dc, __lt92)
 		}
 	}
 	b := k.Brush
@@ -14318,13 +14677,13 @@ func _sliderValue(k _Ctl) float64 {
 func _sliderSteps(k _Ctl) int {
 	if (k.Step > 0.0) && (k.Hi > k.Lo) {
 		var n float64 = ((k.Hi - k.Lo) / k.Step)
-		var __lt92 int
+		var __lt93 int
 		if n < 1.0 {
-			__lt92 = 1
+			__lt93 = 1
 		} else {
-			__lt92 = int((n + 0.5))
+			__lt93 = int((n + 0.5))
 		}
-		return __lt92
+		return __lt93
 	}
 	return 10000
 }
@@ -14339,19 +14698,19 @@ func _fit(top cgo.HWND) {
 	if (s.Cx <= w) && (s.Cy <= h) {
 		return
 	}
-	var __lt93 int
-	if s.Cx > w {
-		__lt93 = s.Cx
-	} else {
-		__lt93 = w
-	}
 	var __lt94 int
-	if s.Cy > h {
-		__lt94 = s.Cy
+	if s.Cx > w {
+		__lt94 = s.Cx
 	} else {
-		__lt94 = h
+		__lt94 = w
 	}
-	cgo.SnglWin32ResizeClient(top, __lt93, __lt94)
+	var __lt95 int
+	if s.Cy > h {
+		__lt95 = s.Cy
+	} else {
+		__lt95 = h
+	}
+	cgo.SnglWin32ResizeClient(top, __lt94, __lt95)
 }
 
 func _forget(w cgo.HWND) {
@@ -14364,10 +14723,10 @@ func _forget(w cgo.HWND) {
 	if (k.Kind == 16) && (k.Id >= 1000) {
 		delete(m._entryIds, k.Id)
 	}
-	m__r7 := k.Menu
-	if m__r7 != nil {
+	m__r8 := k.Menu
+	if m__r8 != nil {
 		cgo.SetMenu(w, nil)
-		cgo.DestroyMenu((*(m__r7)))
+		cgo.DestroyMenu((*(m__r8)))
 	}
 	b := k.Brush
 	if b != nil {
@@ -15046,16 +15405,16 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:71cd2c2ac81cf9a49f7026fcd38db45b
+pass sha256:9bc3efd8f09a8e7f1e9f992d2f9f9ca0
 -- run/c/win32 --
-pass sha256:bba57d9198764bda0f957ac99096ad2c
+pass sha256:27e8081ad76e3871de600ec350035360
 -- run/go/bubbletea --
 pass sha256:182ddc986130d60ba7c588cdbc828251
 -- run/go/fyne --
 pass sha256:fa2ec1ecac46486d478829185ee48e3d
 -- run/go/gtk4 --
-pass sha256:374d9e1d579bf29283748ecde1a9114b
+pass sha256:4f2f0a84dfa55dedabfa75ab9ccbca74
 -- run/go/win32 --
-pass sha256:072525f25b351a4d75ec41e532b7400f
+pass sha256:c1c5c310f0a40747a067a9edb2927524
 -- run/none/html --
 pass sha256:f421c9a95ab06abbbce1bd120fb70d21

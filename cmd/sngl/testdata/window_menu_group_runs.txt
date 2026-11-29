@@ -1,0 +1,188 @@
+# A window's menu with groups in it, on every target: a test reads and picks
+# an entry in a group by its place, `c.main.menu[0].children[1].children[0]`,
+# as it does one in a submenu, and each target's drawing of the group finds
+# the entry it drew for it. A group an `if` leaves empty draws nothing, and
+# the entries after it are still where a test looks for them.
+
+sngl test --platform=none app.sngl
+stdout 'ok   3 tests, 0 failures'
+
+sngl test --platform=html app.sngl
+stdout 'ok   3 tests, 0 failures'
+
+sngl test --platform=bubbletea --language=go app.sngl
+stdout 'ok   3 tests, 0 failures'
+
+sngl test --platform=fyne --language=go app.sngl
+stdout 'ok   3 tests, 0 failures'
+
+sngl test --platform=gtk4 --language=go app.sngl
+stdout 'ok   3 tests, 0 failures'
+
+sngl test --platform=gtk4 --language=c app.sngl
+stdout 'ok   3 tests, 0 failures'
+
+sngl test --platform=android --language=kotlin app.sngl
+stdout 'ok   3 tests, 0 failures'
+
+-- app.sngl --
+import ui "sngl:ui"
+import "sngl:test"
+
+component app root {
+    var unread = false
+    var editing = false
+    var opened = ""
+    var saved = 0
+
+    ui.window #main(title="Feed") {
+        component menu {
+            ui.menuItem(label="More") {
+                ui.menuItem(label="Save", @select { saved += 1 })
+                ui.menuGroup(label="Show") {
+                    ui.menuItem(label="Unread only", checked=unread, @select { unread = !unread })
+                }
+                ui.menuGroup {
+                    if editing {
+                        ui.menuItem(label="Rename", @select { opened = "rename" })
+                    }
+                }
+                ui.menuGroup {
+                    ui.menuItem(label="Filters", @select { opened = "filters" })
+                    ui.menuItem(label="Settings", @select { opened = "settings" })
+                }
+            }
+        }
+        ui.text #shown(value=opened)
+    }
+}
+
+app()
+
+func testAnEntryInAGroupRunsItsHandler(t test.Test, c app) {
+    t.assert(c.main.menu[0].children[3].children[1].label == "Settings")
+    c.main.menu[0].select()
+    c.main.menu[0].children[3].children[1].select()
+    t.assert(c.shown.value == "settings")
+}
+
+func testAToggleInAGroupFollowsItsState(t test.Test, c app) {
+    t.assert(!c.main.menu[0].children[1].children[0].checked)
+    c.main.menu[0].select()
+    c.main.menu[0].children[1].children[0].select()
+    t.assert(c.unread && c.main.menu[0].children[1].children[0].checked)
+}
+
+func testAnEntryBesideAGroupStillRuns(t test.Test, c app) {
+    c.main.menu[0].select()
+    c.main.menu[0].children[0].select()
+    t.assert(c.saved == 1)
+}
+-- testrun/android/kotlin/app.sngl/app/1 --
+sha256:84a6ac6869068343d5fd983b12e6a8b6
+{
+  "results": [
+    {
+      "Desc": "AToggleInAGroupFollowsItsState",
+      "Passed": true
+    },
+    {
+      "Desc": "AnEntryBesideAGroupStillRuns",
+      "Passed": true
+    },
+    {
+      "Desc": "AnEntryInAGroupRunsItsHandler",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/app/1 --
+sha256:817b93eefab32e95d068c9f616e05292
+{
+  "results": [
+    {
+      "Desc": "AToggleInAGroupFollowsItsState",
+      "Passed": true
+    },
+    {
+      "Desc": "AnEntryBesideAGroupStillRuns",
+      "Passed": true
+    },
+    {
+      "Desc": "AnEntryInAGroupRunsItsHandler",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/app/1 --
+sha256:b60b4d2f44a3994ffd2253d9c97bee39
+{
+  "results": [
+    {
+      "Desc": "AToggleInAGroupFollowsItsState",
+      "Passed": true
+    },
+    {
+      "Desc": "AnEntryBesideAGroupStillRuns",
+      "Passed": true
+    },
+    {
+      "Desc": "AnEntryInAGroupRunsItsHandler",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/app/1 --
+sha256:1e10dbd4f705e770aa8febf2922c2e4b
+{
+  "results": [
+    {
+      "Desc": "AnEntryInAGroupRunsItsHandler",
+      "Passed": true
+    },
+    {
+      "Desc": "AToggleInAGroupFollowsItsState",
+      "Passed": true
+    },
+    {
+      "Desc": "AnEntryBesideAGroupStillRuns",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/app/1 --
+sha256:b6f234e481852c899e3fd8968ac4f2d7
+{
+  "results": [
+    {
+      "Desc": "AToggleInAGroupFollowsItsState",
+      "Passed": true
+    },
+    {
+      "Desc": "AnEntryBesideAGroupStillRuns",
+      "Passed": true
+    },
+    {
+      "Desc": "AnEntryInAGroupRunsItsHandler",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/app/1 --
+sha256:0b5ad1afe5c04ce08224d9cf9334ad50
+{
+  "results": [
+    {
+      "Desc": "AToggleInAGroupFollowsItsState",
+      "Passed": true
+    },
+    {
+      "Desc": "AnEntryBesideAGroupStillRuns",
+      "Passed": true
+    },
+    {
+      "Desc": "AnEntryInAGroupRunsItsHandler",
+      "Passed": true
+    }
+  ]
+}

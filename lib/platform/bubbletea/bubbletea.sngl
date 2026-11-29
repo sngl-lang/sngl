@@ -897,7 +897,7 @@ const component ui.menu[platform](style, open, items) {
                 resize = ".SetSize($\{w\}, $\{h\})",
             },
             focus = Focus{enabled=style.display != ui.Display.none},
-            items = items.map(func(it) => it.label),
+            items = ui.menuEntries(items).map(func(it) => it.label),
             look = lookOf(style),
             fit = fitOf(style.whiteSpace, style.display),
             grow = growOf(style.flex, style.display),

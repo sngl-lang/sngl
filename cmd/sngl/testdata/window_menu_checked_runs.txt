@@ -97,7 +97,7 @@ func testAToggleEntryFollowsItsState(t test.Test, c app) {
     t.assert(c.autosave && c.main.menu[0].children[1].checked)
 }
 -- testrun/android/kotlin/app.sngl/app/1 --
-sha256:ab8997a794bb41f17243517ce0b6b417
+sha256:43bdfa1ae6585cab28c9a75ce4ba57e8
 {
   "results": [
     {
@@ -115,7 +115,7 @@ sha256:ab8997a794bb41f17243517ce0b6b417
   ]
 }
 -- testrun/bubbletea/go/app.sngl/app/1 --
-sha256:ee58f5f961b2e29fe4aa0ac4d4e1d5b5
+sha256:551badbe3dd182637a15f85360755909
 {
   "results": [
     {
@@ -133,7 +133,7 @@ sha256:ee58f5f961b2e29fe4aa0ac4d4e1d5b5
   ]
 }
 -- testrun/fyne/go/app.sngl/app/1 --
-sha256:6562e36993366ddacb6ad913da8fa4cd
+sha256:219f57f2fba1e7864886c882d1872ed8
 {
   "results": [
     {
@@ -151,7 +151,7 @@ sha256:6562e36993366ddacb6ad913da8fa4cd
   ]
 }
 -- testrun/gtk4/c/app.sngl/app/1 --
-sha256:ae203567216fc0dd69f98dbc9ef8213c
+sha256:1c032110b6c7d5bb067b0d88ffbc9ded
 {
   "results": [
     {
@@ -169,7 +169,7 @@ sha256:ae203567216fc0dd69f98dbc9ef8213c
   ]
 }
 -- testrun/gtk4/go/app.sngl/app/1 --
-sha256:050ef2ee8f929fff389f3bf603e85a2a
+sha256:2683c6c3ecb8317f5802ebf300ddd70f
 {
   "results": [
     {
@@ -187,7 +187,7 @@ sha256:050ef2ee8f929fff389f3bf603e85a2a
   ]
 }
 -- testrun/html/none/app.sngl/app/1 --
-sha256:ad5d45d1f0152d920d2c9ad81fb3cea5
+sha256:d6fe4e802a8ea9cc2e7afe116e9ee62b
 {
   "results": [
     {
