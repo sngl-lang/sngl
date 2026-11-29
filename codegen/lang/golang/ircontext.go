@@ -336,7 +336,19 @@ func (gc *GoIRContext) Binary(n *ir.Binary, left, right string) string {
 	if (n.Op == ast.BinDiv || n.Op == ast.BinMod) && isZeroLiteral(n.Right) {
 		right = "func() " + typeToGo(n.Right.ExprType(), gc.site()) + " { return " + right + " }()"
 	}
+	if n.Op == ast.BinMod && n.Type != nil && n.Type.Kind == ir.TypeFloat {
+		return gc.floatMod(n.Type, left, right)
+	}
 	return "(" + left + " " + irBinaryOp(n.Op) + " " + right + ")"
+}
+
+// floatMod is `%` on floats, which Go defines only on integers.
+func (gc *GoIRContext) floatMod(t *ir.Type, left, right string) string {
+	gc.RequireImport("math")
+	if t.Bits == 32 {
+		return "float32(math.Mod(float64(" + left + "), float64(" + right + ")))"
+	}
+	return "math.Mod(" + left + ", " + right + ")"
 }
 
 // isZeroLiteral reports whether e is a number literal whose value is zero.
@@ -626,6 +638,9 @@ func (gc *GoIRContext) Conversion(n *ir.Conversion) string { return gc.evalConve
 func (gc *GoIRContext) Lambda(n *ir.Lambda) string         { return gc.evalLambda(n) }
 
 func (gc *GoIRContext) AssignText(n *ir.Assign, target, value string) string {
+	if t := n.Target.ExprType(); n.Op == ast.AssignMod && t != nil && t.Kind == ir.TypeFloat {
+		return target + " = " + gc.floatMod(t, target, value)
+	}
 	return target + " " + irAssignOp(n.Op) + " " + value
 }
 func (gc *GoIRContext) ToggleText(_ *ir.Toggle, target string) string {
