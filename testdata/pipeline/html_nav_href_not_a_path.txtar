@@ -1,0 +1,20 @@
+A page is served at its href, which html holds to be a path. One that is not,
+`0!`, was handed to the Go server as the route "GET 0!" -- which ServeMux
+refuses -- under a handler named `handle0!`, which did not parse. html
+declines the page; a handler's name keeps only what an identifier can hold.
+
+-- main.sngl --
+import ui "sngl:ui"
+import nav "sngl:ui/nav"
+
+output {
+    go {
+        html
+    }
+}
+
+ui.window {
+    nav.stack {
+        nav.page("0!")
+    }
+}

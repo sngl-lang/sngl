@@ -418,7 +418,9 @@ makes a package a program, is described under [Programs](#programs).
 
 A type classifies values and the operations on them. The built-in type names
 listed below are predeclared; `struct`, `enum`, and `unit` introduce
-user-defined types.
+user-defined types. A type is written with a type's name: a var's, a const's,
+a function's or a parameter's names a value, and so does `null`, and writing
+one where a type goes is an error.
 
 ### Predeclared types
 
@@ -825,7 +827,9 @@ written where a value's type goes is an error: every value has a type the
 program can name. A type parameter may also carry a default after its
 constraint (`[T any = struct {}]`), used when nothing binds it; a constraint
 is never a default, so a parameter with no default has none, and
-`[T anyStruct = struct {}]` writes both.
+`[T anyStruct = struct {}]` writes both. A default may not name its own
+struct, directly or through another struct's default: a bare `t` is `t` bound
+by its defaults, so `struct t[T any = t]` would never end, and is an error.
 
 An [alias](#aliases) may name a constraint, `struct Formattable = methodsOf[…]`: a type satisfies the alias exactly when it satisfies what the
 alias names, and where a function `methodsOf` names is called on, the alias
@@ -1503,6 +1507,9 @@ strings, and color and unit literals. An event name is not an operand: the
 handler, and an event is referred to in an expression by its bare name. An
 element reference (`#id`) is not an operand either; it appears only as a
 postfix declaration tag (see [Element references](#element-references-1)).
+A type's name is no value either: it is written only to be called, as a
+conversion (`float(n)`), to select from (`Status.active`, `color.hex(c)`), or
+as what a `for` walks (`for var m = Method`).
 
 <!-- BEGIN GENERATED: grammar-literals -->
 
@@ -1527,7 +1534,9 @@ FuncLit = "func" [ "(" [ ParamList ] ")" ] FuncBodyTail
 
 A **list literal** `[a, b, …]` may contain spread elements `...xs`. A **struct
 literal** is written `Name{field = value, …}` (named) or `{field = value, …}`
-(anonymous), and may spread another struct's fields with `...other`; the same
+(anonymous), and may spread another struct's fields with `...other` -- an
+anonymous literal that spreads takes its type from where it is written, since
+which fields a spread writes depends on their values; the same
 brace syntax denotes a **map literal** when a map type is expected. A struct
 literal whose head is a bare identifier is recognized only outside condition
 position, where a following `{` would otherwise begin a statement block (see
@@ -2299,12 +2308,15 @@ statements form its children, which fill the component's rest slot, and a
 `component` declaration directly in the block populates a named slot. Every
 child must belong to the family the slot it lands in accepts. A node may be
 labeled with an element reference, `Name #id(args)`, naming it for later use.
+`Name` that names a value, such as an `int` const, a `string` var or a node
+already made through its `#id`, is an error: a value is no component, and
+nothing renders it. Nor does a node's own `#id` name what it renders.
 
 ### Element references
 
 Attaching `#id` to a node (`ui.button #id(…)`) names it within the component and
 declares `id` in the component's scope: an opaque, immutable handle to that
-node. The declaration is hoisted there from wherever the node is written, and
+node. `id` is a name, so unlike a color literal it cannot start with a digit. The declaration is hoisted there from wherever the node is written, and
 binds the name as any declaration does: it shadows a name an enclosing scope
 declares (`card #card` beside a package's `component card` makes `card` the
 node throughout the component), and another declaration of the name in the
@@ -2475,6 +2487,8 @@ context's type in brackets, and the default is held to it:
 
 A context may not be assigned, and may not be captured into a `var`, which
 would freeze the value and miss later changes; read it where it is used.
+`context` itself is only this declaration: written as a node anywhere, bare or
+with arguments, it is an error.
 
 ### Timers
 
@@ -2987,7 +3001,8 @@ import "./ui/cards"         // namespace "cards" (last path segment)
 import . "./widgets"        // dot import: Button, unqualified
 ```
 
-A directory path is resolved relative to the importing file. Without an
+A directory path is resolved relative to the importing file, and a directory
+that holds no `.sngl` file is an error of the import. Without an
 explicit alias, the namespace name is the last segment of the path. A member is
 accessed as `namespace.Member`. A dot import lifts the package's exported names
 into the file instead; it is legal, but the qualified form is recommended, and

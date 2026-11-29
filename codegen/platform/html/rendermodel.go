@@ -241,9 +241,11 @@ func (rb *renderBuilder) walkNode(n *ir.NodeInst) {
 			rb.writeRaw(" " + p.Name + `="` + s + `"`)
 			continue
 		}
-		// A number is written as its digits, a measurement's without its
-		// unit -- a canvas's `width=400px` is the attribute `width="400"`,
-		// which is what the client writes of it too.
+		// A number is written as its digits, a measurement as its pixels.
+		if s, ok := measurementAttr(val); ok {
+			rb.writeRaw(" " + p.Name + `="` + s + `"`)
+			continue
+		}
 		if lit, ok := val.(*ir.Literal); ok && lit.Type != nil && (lit.Type.IsNumeric() || lit.Suffix != "") {
 			rb.writeRaw(" " + p.Name + `="` + lit.Value + `"`)
 			continue

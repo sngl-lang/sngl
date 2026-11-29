@@ -1,0 +1,8 @@
+// A node written with no arguments has no argument list to place a missing
+// prop at, and the error was reported with no position at all.
+import ui "sngl:ui"
+
+ui.window {
+    ui.text   // ERROR(check) "missing required prop \"value\""
+    ui.text() // ERROR(check) "missing required prop \"value\""
+}

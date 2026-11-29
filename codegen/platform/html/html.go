@@ -584,7 +584,7 @@ func (c *compilation) BuildMutationModel(req *codegen.Request, analysis *codegen
 				label = fmt.Sprintf("page %q", doc.Page.ID)
 			}
 			if prev, dup := seenPaths[name]; dup {
-				return nil, fmt.Errorf("html: %s is written to %s, as %s is", label, name, prev)
+				return nil, ir.Decline("html", "html: %s is written to %s, as %s is", label, name, prev)
 			}
 			seenPaths[name] = label
 		}
@@ -2897,7 +2897,7 @@ func canvasScalingCSS(n *ir.NodeInst, isCanvas bool) string {
 	case canvasutil.ScaleFit:
 		// aspect-ratio rather than height:auto alone: the backing store's own
 		// dimensions move at runtime, and the box must not follow them.
-		w, h := canvasIntProp(n, "width"), canvasIntProp(n, "height")
+		w, h := n.CanvasPx("width"), n.CanvasPx("height")
 		if w <= 0 || h <= 0 {
 			return "width:100%"
 		}
@@ -3841,6 +3841,9 @@ func (g *htmlGen) evalStaticString(props map[string]ir.Expr, key string) string 
 	}
 	if codegen.IRIsLiteral(v) {
 		if s, ok := codegen.IRLiteralString(v); ok {
+			return s
+		}
+		if s, ok := measurementAttr(v); ok {
 			return s
 		}
 		return fmt.Sprintf("%v", exprLiteralAnyIR(v))

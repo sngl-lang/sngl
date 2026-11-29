@@ -1,0 +1,19 @@
+A window under an `if` over state is made where the branch is taken, from
+props folding rebuilt without `title=""`: a field holding what leaving it out
+would is left out. The instance's constructor is handed the zero of a prop
+left out with no default, `""`, never an untyped `nil` no string takes.
+
+-- app.sngl --
+import ui "sngl:ui"
+
+var details = true
+
+output {
+    go {
+        fyne()
+    }
+}
+
+if details {
+    ui.window("")
+}

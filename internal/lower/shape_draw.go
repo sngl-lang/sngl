@@ -82,8 +82,8 @@ func spliceCanvas(canvas *ir.NodeInst, failed *error) {
 	// which its draw payload declares (drawPayloadWith).
 	emitShapes(canvas.Children, &body, drawEnv{
 		ctx:      &ir.Param{Name: canvasCtxName},
-		width:    nodeIntProp(canvas, "width"),
-		height:   nodeIntProp(canvas, "height"),
+		width:    canvas.CanvasPx("width"),
+		height:   canvas.CanvasPx("height"),
 		inFlight: map[*ir.Component]bool{},
 		locals:   &drawLocals{taken: map[string]bool{}, names: renamer{}},
 		failed:   failed,
@@ -338,7 +338,7 @@ func emitSource(host *ir.NodeInst, stmts []ir.Stmt, body *[]ir.Stmt, env drawEnv
 		case *ir.NodeInst:
 			if ir.IsShapeContainer(v) {
 				inner := env
-				inner.width, inner.height = nodeIntProp(v, "width"), nodeIntProp(v, "height")
+				inner.width, inner.height = v.CanvasPx("width"), v.CanvasPx("height")
 				*body = append(*body, handlerDrawBody(host, ir.DrawSourceEnter, inner, nil)...)
 				emitShapes(v.Children, body, inner)
 				*body = append(*body, handlerDrawBody(host, ir.DrawSourceLeave, inner, nil)...)

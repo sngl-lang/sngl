@@ -45,20 +45,6 @@ func packageHasCanvas(draws *codegen.CanvasDraws) bool {
 	return len(draws.All()) > 0
 }
 
-// canvasIntProp extracts the integer pixel value of a numeric/measurement prop
-// (e.g. canvas `width=400px`) from the NodeInst. Mirrors lower.nodeIntProp
-// (which runs on the flattened CreateNode path used by Go platforms); android
-// keeps the NodeInst, so it reads the prop here. Returns 0 when absent.
-func canvasIntProp(n *ir.NodeInst, name string) int {
-	for _, p := range n.Props {
-		if p.Name == name {
-			px, _ := codegen.MeasurementPx(p.Value, codegen.CanvasEmPx)
-			return int(px)
-		}
-	}
-	return 0
-}
-
 // renderCanvas emits the Compose Canvas composable for a canvas NodeInst whose
 // codegen built the draw func for it, and the body is translated inline into
 // the DrawScope lambda.
@@ -74,7 +60,7 @@ func (cc *irComposeContext) renderCanvas(n *ir.NodeInst) {
 	for _, t := range codegen.CollectTimers(n.Children) {
 		cc.renderSchedule(t)
 	}
-	w, h := canvasIntProp(n, "width"), canvasIntProp(n, "height")
+	w, h := n.CanvasPx("width"), n.CanvasPx("height")
 	if w <= 0 {
 		w = 300
 	}

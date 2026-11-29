@@ -50,9 +50,13 @@ func FuzzPipeline(f *testing.F) {
 	all := os.Getenv("SNGL_FUZZ_TARGETS") == "all"
 	seeds := pipelineSeeds(f)
 	macros := map[string]bool{}
+	bindingStrings := map[string]bool{}
 	for _, s := range seeds {
 		for _, m := range archiveMacros(s.archive) {
 			macros[m] = true
+		}
+		for _, str := range archiveBindingStrings(s.archive) {
+			bindingStrings[str] = true
 		}
 	}
 	for i, s := range seeds {
@@ -86,6 +90,14 @@ func FuzzPipeline(f *testing.F) {
 				t.Skip("a macro no seed writes: " + m)
 			}
 		}
+		// A fyne widget binding is the same claim written as a value: a
+		// Spec's strings are Go the platform splices in, and a mutated
+		// Setter call names a method the widget does not have.
+		for _, str := range archiveBindingStrings(archive) {
+			if !bindingStrings[str] {
+				t.Skip("a fyne binding string no seed writes: " + str)
+			}
+		}
 		if skip := runPipeline(t, archive, lang, plat); skip != "" {
 			t.Skip(skip)
 		}
@@ -93,7 +105,9 @@ func FuzzPipeline(f *testing.F) {
 }
 
 // archiveMacros is the text of every macro, `#[...]`, the archive's SNGL files
-// write, brackets inside a string literal included in the one they sit in.
+// write outside a comment, brackets inside a string literal included in the
+// one they sit in. A binding macro's text carries the declaration it
+// annotates.
 func archiveMacros(archive []byte) []string {
 	var out []string
 	for _, f := range txtar.Parse(archive).Files {
@@ -101,36 +115,165 @@ func archiveMacros(archive []byte) []string {
 			continue
 		}
 		src := string(f.Data)
-		for i := strings.Index(src, "#["); i >= 0; {
-			depth, quote, end := 0, byte(0), -1
-			for j := i + 1; j < len(src) && end < 0; j++ {
-				switch c := src[j]; {
-				case quote != 0:
-					if c == '\\' && quote == '"' {
-						j++
-					} else if c == quote {
-						quote = 0
-					}
-				case c == '"' || c == '`':
-					quote = c
-				case c == '[':
-					depth++
-				case c == ']':
-					if depth--; depth == 0 {
-						end = j + 1
-					}
+		for i := 0; i < len(src); i++ {
+			switch {
+			case strings.HasPrefix(src[i:], "//"):
+				i = lineEnd(src, i)
+			case src[i] == '"' || src[i] == '`':
+				i = literalEnd(src, i)
+			case strings.HasPrefix(src[i:], "#["):
+				end := macroEnd(src, i)
+				macro := src[i:end]
+				if bindingMacro(macro) {
+					macro += declarationAfter(src[end:])
 				}
+				out = append(out, macro)
+				i = end - 1
 			}
-			if end < 0 {
-				out = append(out, src[i:])
-				break
+		}
+	}
+	return out
+}
+
+// lineEnd is the index of the newline ending the line src[i] is on, or
+// len(src).
+func lineEnd(src string, i int) int {
+	if k := strings.IndexByte(src[i:], '\n'); k >= 0 {
+		return i + k
+	}
+	return len(src)
+}
+
+// literalEnd is the index of the quote closing the string literal opening at
+// src[i], or len(src).
+func literalEnd(src string, i int) int {
+	q := src[i]
+	for j := i + 1; j < len(src); j++ {
+		switch src[j] {
+		case '\\':
+			if q == '"' {
+				j++
 			}
-			out = append(out, src[i:end])
-			next := strings.Index(src[end:], "#[")
-			if next < 0 {
-				break
+		case q:
+			return j
+		}
+	}
+	return len(src)
+}
+
+// macroEnd is the index just past the bracket closing the macro opening at
+// src[i], or len(src).
+func macroEnd(src string, i int) int {
+	depth := 0
+	for j := i + 1; j < len(src); j++ {
+		switch src[j] {
+		case '"', '`':
+			j = literalEnd(src, j)
+		case '[':
+			depth++
+		case ']':
+			if depth--; depth == 0 {
+				return j + 1
 			}
-			i = end + next
+		}
+	}
+	return len(src)
+}
+
+// bindingMacro reports whether a macro binds its declaration to a symbol
+// outside SNGL -- go.native, c.native, kt.native, gen.native, c.type, foreign
+// -- so that the declaration's names and types are the claim too: a mutated
+// field of a #[go.native] struct names a Go field that is not there.
+func bindingMacro(macro string) bool {
+	name := strings.TrimPrefix(macro, "#[")
+	if k := strings.IndexAny(name, "(]"); k >= 0 {
+		name = name[:k]
+	}
+	name = strings.TrimSpace(name)
+	return strings.HasSuffix(name, ".native") || strings.HasSuffix(name, "c.type") ||
+		name == "foreign" || strings.HasSuffix(name, ".foreign")
+}
+
+// declarationAfter is the declaration a macro ending at src's start
+// annotates, the macros and comments before it included: up to the brace
+// closing its body, or the end of its line when it has none. A macro on a
+// field or parameter annotates up to the end of that line or list.
+func declarationAfter(src string) string {
+	j := 0
+	for j < len(src) {
+		switch {
+		case strings.ContainsRune(" \t\r\n", rune(src[j])):
+			j++
+		case strings.HasPrefix(src[j:], "//"):
+			j = lineEnd(src, j)
+		case strings.HasPrefix(src[j:], "#["):
+			j = macroEnd(src, j)
+		default:
+			goto decl
+		}
+	}
+decl:
+	depth := 0
+	for ; j < len(src); j++ {
+		switch c := src[j]; c {
+		case '/':
+			if strings.HasPrefix(src[j:], "//") {
+				j = lineEnd(src, j) - 1
+			}
+		case '"', '`':
+			j = literalEnd(src, j)
+		case '{', '(', '[':
+			depth++
+		case '}', ')', ']':
+			if depth--; depth < 0 {
+				return src[:j]
+			}
+			if depth == 0 && c == '}' {
+				return src[:j+1]
+			}
+		case '\n':
+			if depth == 0 && !strings.HasPrefix(strings.TrimSpace(src[j:]), "{") {
+				return src[:j]
+			}
+		}
+	}
+	return src
+}
+
+// fyneBinding finds a literal of one of the sngl:platform/fyne types that
+// carry Go a widget binding splices in, however the import is named.
+var fyneBinding = regexp.MustCompile(`\b(Spec|Native|Setter|Handler|Arg)\s*\{`)
+
+// archiveBindingStrings returns every string literal in an archive's SNGL
+// files when one of them imports sngl:platform/fyne and writes a binding
+// literal, and nothing otherwise.
+func archiveBindingStrings(archive []byte) []string {
+	files := txtar.Parse(archive).Files
+	binds := false
+	for _, f := range files {
+		src := string(f.Data)
+		if path.Ext(f.Name) == ".sngl" && strings.Contains(src, `"sngl:platform/fyne"`) && fyneBinding.MatchString(src) {
+			binds = true
+		}
+	}
+	if !binds {
+		return nil
+	}
+	var out []string
+	for _, f := range files {
+		if path.Ext(f.Name) != ".sngl" {
+			continue
+		}
+		src := string(f.Data)
+		for i := 0; i < len(src); i++ {
+			switch {
+			case strings.HasPrefix(src[i:], "//"):
+				i = lineEnd(src, i)
+			case src[i] == '"' || src[i] == '`':
+				j := literalEnd(src, i)
+				out = append(out, src[i:min(j+1, len(src))])
+				i = j
+			}
 		}
 	}
 	return out

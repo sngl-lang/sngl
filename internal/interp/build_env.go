@@ -258,10 +258,8 @@ func buildUnitTableFromDef(u *ir.UnitDef) *unitTable {
 }
 
 func propSym(comp *ir.Component, name string) ir.Symbol {
-	for _, p := range comp.Props {
-		if p.Name == name && p.Sym != nil {
-			return p.Sym
-		}
+	if p := comp.PropNamed(name); p != nil && p.Sym != nil {
+		return p.Sym
 	}
 	return nil
 }

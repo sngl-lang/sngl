@@ -1,0 +1,9 @@
+# A byte that is no UTF-8 is one character to the lexer and one byte in the
+# source. The lexer counted it as the three bytes U+FFFD takes, so every
+# name after it was sliced past its end, and a short file panicked.
+! sngl check app.sngl
+stderr 'app.sngl:1:1: unexpected character'
+! stderr panic
+
+-- app.sngl --
+ÙÝ½A

@@ -155,6 +155,57 @@ func (c *checker) specializeWith(comp *ir.Component, pinned map[string]*ir.Type)
 	return spec
 }
 
+// unboundComponentParam names a type parameter of comp that an instance,
+// specialized as spec, left unbound while what its rest slot holds names it:
+// no prop, child, written argument or default says what the slot's members
+// are. A func's call is held to the same rule where its result names one
+// (inferredType). Left a parameter, `ui.select {}` reached bubbletea as
+// records of a struct naming T, which no Go declares. A parameter the slot
+// does not name keeps the latitude a func's unpinned one has -- an effect's
+// change parameters, on a key that is no list.
+func (c *checker) unboundComponentParam(comp, spec *ir.Component) string {
+	if comp == nil || len(comp.TypeParams) == 0 || spec == nil {
+		return ""
+	}
+	// A slot holding the family parameter itself, `Stack[F](...component F)`,
+	// takes the family of the position the instance stands in, which no
+	// call site writes.
+	rest := comp.RestSlot()
+	if rest == nil || rest.Content == nil || rest.Content.Kind == ir.TypeTypeParam {
+		return ""
+	}
+	args, specialized := c.specArgs[spec]
+	for i, tp := range comp.TypeParams {
+		if !namesTypeParam(rest.Content, tp.Name) {
+			continue
+		}
+		if !specialized {
+			if tp.Default == nil {
+				return tp.Name
+			}
+			continue
+		}
+		if i >= len(args) {
+			continue
+		}
+		if a := args[i]; a != nil && a.Kind == ir.TypeTypeParam && a.Decl == nil && a.ParamName == tp.Name {
+			return tp.Name
+		}
+	}
+	return ""
+}
+
+// namesTypeParam reports whether t is or is built from the type parameter
+// name.
+func namesTypeParam(t *ir.Type, name string) bool {
+	found := false
+	walkTypeParts(t, func(p *ir.Type) bool {
+		found = p.Kind == ir.TypeTypeParam && p.ParamName == name
+		return !found
+	})
+	return found
+}
+
 // bindFromChildren binds the type parameters a generic family names in the
 // rest slot's type from the children written there, where no prop pinned
 // them: `stack[M any](pages ...component _page[M])` holds pages each of which is

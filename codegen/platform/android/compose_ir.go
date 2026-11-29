@@ -426,11 +426,11 @@ func (cc *irComposeContext) testModifiers(n *ir.NodeInst) []string {
 }
 
 // styleValue is a run's style field as a Compose argument: a measurement is
-// one number of dp, an em being emDp of them (codegen.MeasurementPx), to which
+// one number of dp, an em being emDp of them (ir.MeasurementPx), to which
 // the caller appends the unit its argument takes.
 func (cc *irComposeContext) styleValue(e ir.Expr) string {
 	if e != nil && ir.UnitDeclOf(e.ExprType()) != nil {
-		if px, ok := codegen.MeasurementPx(e, emDp); ok {
+		if px, ok := ir.MeasurementPx(e, emDp); ok {
 			return ir.FormatUnitMagnitude(px)
 		}
 	}

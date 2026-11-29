@@ -411,7 +411,7 @@ func colorFromExpr(e ir.Expr) *fyneColor {
 }
 
 // literalNumber reads a numeric literal: a color's channel. A measurement is
-// codegen.MeasurementPx's.
+// ir.MeasurementPx's.
 func literalNumber(e ir.Expr) (float64, bool) {
 	lit, ok := e.(*ir.Literal)
 	if !ok || lit == nil {

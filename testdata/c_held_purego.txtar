@@ -16,7 +16,7 @@ import test "sngl:test"
 import ui "sngl:ui"
 
 output {
-    go(cgo="purego") {
+    go(cgo=purego) {
         bubbletea
     }
 }

@@ -1442,7 +1442,10 @@ func (gc *GoIRContext) evalCreateComponent(n *ir.Call) (string, bool) {
 		case p.Default != nil:
 			pargs = append(pargs, gc.EvalExpr(p.Default))
 		default:
-			pargs = append(pargs, "nil")
+			// Left out with no default is the type's zero, which is also
+			// what a folded literal drops a field for holding: `title=""`
+			// arrives as no field at all.
+			pargs = append(pargs, ZeroValueGo(gc.goType(p.Type)))
 		}
 	}
 	// A host that builds the component as a record calls the record's ctor,
@@ -2223,11 +2226,13 @@ func (gc *GoIRContext) evalLambda(n *ir.Lambda) string {
 		ft := "func(" + strings.Join(params, ", ") + ")" + goReturnType(n.Func.Return, gc.site())
 		m := codegen.ModelReceiver
 		live, body := gc.withLiveModel(n)
-		snapshot := m + " := " + m + "." + snap + "()\n\t\t"
+		// A body may not read the snapshot at all (`async.start(func {})`),
+		// so it is marked used.
+		snapshot := m + " := " + m + "." + snap + "()\n\t\t_ = " + m + "\n\t\t"
 		// Only a body that posts reads the Model it was made from, and its
 		// post may be all that names the Model, which it shadows.
 		if strings.Contains(body, live) {
-			snapshot = live + " := " + m + "\n\t\t" + snapshot + "_ = " + m + "\n\t\t"
+			snapshot = live + " := " + m + "\n\t\t" + snapshot
 		}
 		return "func() " + ft + " {\n\t\t" + snapshot + "return " + body + "\n\t}()"
 	}

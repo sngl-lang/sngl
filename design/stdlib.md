@@ -572,6 +572,11 @@ Notable stdlib packages:
   - Every Go target embeds the manifest beside the program it writes
     (`golang.EmitI18nManifestEmbed`): gtk4 and win32 wrote none, and a plural
     a fold could not answer read the source's words.
+  - A manifest that does not parse as one is an error of the check
+    (`build.Check`), read with the runtime's own `LoadManifest`: every target
+    reads it, the C ones whether or not the program translates, and each
+    generator used to report it as its own fault
+    (`cmd/sngl/testdata/check_i18n_manifest_malformed.txt`).
 
 ## HTTP and JSON
 

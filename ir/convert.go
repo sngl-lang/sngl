@@ -487,15 +487,7 @@ func (c *converter) convertOutputs(outputs []*Output) *ast.VisualNode {
 
 // declaresProp reports whether a target node declares a prop of this name.
 func declaresProp(comp *Component, name string) bool {
-	if comp == nil {
-		return false
-	}
-	for _, p := range comp.Props {
-		if p.Name == name {
-			return true
-		}
-	}
-	return false
+	return comp.PropNamed(name) != nil
 }
 
 // --- Statement conversion ---

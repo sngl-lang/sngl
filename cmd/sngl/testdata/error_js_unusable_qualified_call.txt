@@ -1,0 +1,21 @@
+# A host function whose types SNGL cannot spell is unusable, and calling it
+# through its package is an error, as reading it is. The qualified call never
+# asked: `api.fetchHello("")` checked clean as a call of an invalid type, and
+# the build failed on it (NoAsyncReactive: "no zero value for type <invalid>").
+
+! sngl check app
+stderr 'api.fetchHello cannot be used: return type: literal type'
+
+-- app/app.sngl --
+import ui "sngl:ui"
+import api "js:./api"
+
+func hello() => api.fetchHello("")
+
+ui.window {
+    ui.text(hello())
+}
+-- app/api.ts --
+export async function fetchHello(name: string): Promise<0> {
+    return 0
+}

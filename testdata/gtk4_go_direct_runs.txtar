@@ -21,7 +21,7 @@ import ui "sngl:ui"
 func say(s string)
 
 output {
-    go(cgo="direct") {
+    go(cgo=direct) {
         gtk4
     }
 }

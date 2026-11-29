@@ -468,7 +468,20 @@ func (c *checker) lookupValue(name string) (sym ir.Symbol, ok, recursive bool) {
 	return nil, false, recursive
 }
 
+// checkTypeOperand checks e where a type is as good as a value: a callee,
+// `P(…)`, or a select's operand, `Color.red`.
+func (c *checker) checkTypeOperand(e ast.Expr, expected *ir.Type) ir.Expr {
+	switch e.(type) {
+	case *ast.IdentExpr, *ast.SelectExpr:
+		c.typeOperand = true
+	}
+	defer func() { c.typeOperand = false }()
+	return c.checkExprExpecting(e, expected)
+}
+
 func (c *checker) inferIdent(x *ast.IdentExpr) ir.Expr {
+	typeOperand := c.typeOperand
+	c.typeOperand = false
 	sym, ok, recursive := c.lookupValue(x.Name)
 	// A method written in a component's body is declared there, so it
 	// shadows what the package declares by its name, as a var written there
@@ -563,6 +576,10 @@ func (c *checker) inferIdent(x *ast.IdentExpr) ir.Expr {
 	// it is named through it, `math.pi`, which inferSelect reads.
 	if _, ok := sym.(*ir.Namespace); ok {
 		c.error(x.Pos, "%s names a package, which is not a value: name one of its members, %s.<name>", x.Name, x.Name)
+		return &ir.Ident{AST: x, Type: TypInvalid, Name: x.Name}
+	}
+	if isTypeSym(sym) && !typeOperand {
+		c.error(x.Pos, "%s is a type, not a value", x.Name)
 		return &ir.Ident{AST: x, Type: TypInvalid, Name: x.Name}
 	}
 	if ctx, ok := sym.(*ir.Context); ok {
@@ -670,16 +687,21 @@ func (c *checker) boundUnderPackage(name string) bool {
 // reportUnusable emits a diagnostic if sym is a scheme-imported declaration
 // that cannot be modeled precisely in SNGL.
 func (c *checker) reportUnusable(pos ast.Pos, name string, sym ir.Symbol) {
-	var reason string
-	switch s := sym.(type) {
-	case *ir.Func:
-		reason = s.Foreign.Unusable
-	case *ir.Var:
-		reason = s.Foreign.Unusable
-	}
-	if reason != "" {
+	if reason := unusableReason(sym); reason != "" {
 		c.error(pos, "%s cannot be used: %s", name, reason)
 	}
+}
+
+// unusableReason is why a host declaration cannot be used (Foreign.Unusable),
+// or "" for one that can, and for anything not a host function or value.
+func unusableReason(sym ir.Symbol) string {
+	switch s := sym.(type) {
+	case *ir.Func:
+		return s.Foreign.Unusable
+	case *ir.Var:
+		return s.Foreign.Unusable
+	}
+	return ""
 }
 
 // optionElem unwraps a well-formed option[T] to T; other types (including a
@@ -1154,6 +1176,18 @@ func (c *checker) inferTernary(x *ast.TernaryExpr) ir.Expr {
 	// expecting the float `g = n != 0 ? 1.0 : 0.0` assigns, its 0 was a float
 	// beside the int n.
 	condExpr := c.checkExprExpecting(x.Cond, ir.TypBool)
+	// A function taking nothing and returning a bool is called, as an if's
+	// condition is.
+	if t := exprType(condExpr); t != nil {
+		if call, _ := c.implicitCall(x.Cond, t, TypBool); call != nil {
+			condExpr = c.checkExprExpecting(call, ir.TypBool)
+		}
+	}
+	// Expecting a bool says what an untyped condition is; it does not refuse
+	// another type, which reached Go as `if n {`.
+	if t := exprType(condExpr); t != nil && t.Kind != ir.TypeInvalid && t.Kind != ir.TypeBool {
+		c.error(x.Pos, "ternary condition must be bool, got %s", t)
+	}
 	// The arms of a ternary are the two branches of an if, so a null test in
 	// the condition narrows them the same way.
 	restorePrelude := c.noPrelude()
@@ -1347,9 +1381,16 @@ func (c *checker) inferCall(x *ast.CallExpr) (out ir.Expr) {
 		}
 	}
 
-	calleeExpr := c.checkExpr(x.Func)
+	calleeExpr := c.checkTypeOperand(x.Func, nil)
 	calleeType := exprType(calleeExpr)
 
+	// A node already made -- `text("a")("b")`, a var holding one -- is a value
+	// of its component's type, not the component's name, and calling it would
+	// make another node from the second argument list alone.
+	if calleeType.Kind == ir.TypeComponent && !namesComponent(calleeExpr) {
+		c.error(x.Pos, "a %s node is not a function: only the component's name makes one", calleeType)
+		return &ir.Call{AST: x, Type: TypInvalid, Args: c.checkCallArgs(x.Args, nil)}
+	}
 	// Component instantiation in expression position: text(value="hi")
 	if calleeType.Kind == ir.TypeComponent {
 		if comp, ok := calleeType.Decl.(*ir.Component); ok {
@@ -1603,6 +1644,14 @@ func (c *checker) inferQualifiedCall(sel *ast.SelectExpr, call *ast.CallExpr, ns
 			if c.rejectUnexported(sel.Pos, fsym) {
 				return &ir.Call{AST: call, Type: TypInvalid, Args: c.checkCallArgs(call.Args, nil)}
 			}
+			// A host declaration whose types SNGL cannot spell is no more
+			// callable through its package than it is read through it
+			// (inferQualified): unreported, `api.f()` checked as a call of
+			// an invalid type and the build failed on it.
+			if reason := unusableReason(fsym); reason != "" {
+				c.reportUnusable(sel.Pos, ident.Name+"."+sel.Field, fsym)
+				return &ir.Call{AST: call, Type: TypInvalid, Args: c.checkCallArgs(call.Args, nil)}
+			}
 			// Component in namespace — validate visibility and props.
 			if comp, ok := fsym.(*ir.Component); ok {
 				// Private component filter: only for imported user
@@ -1704,7 +1753,7 @@ func (c *checker) inferMethodCall(sel *ast.SelectExpr, call *ast.CallExpr) ir.Ex
 	}
 	// Determine if operand is a type name (static call) vs a value (instance call).
 	isStatic := isTypeSym(c.staticReceiverSym(sel.Operand))
-	return c.inferMethodCallOn(sel, call, c.checkExpr(sel.Operand), isStatic)
+	return c.inferMethodCallOn(sel, call, c.checkTypeOperand(sel.Operand, nil), isStatic)
 }
 
 // inferMethodCallOn is inferMethodCall with its operand already checked as
@@ -2104,22 +2153,6 @@ func findNodeAST(stmts []ast.Stmt, id string) *ast.VisualNode {
 	return nil
 }
 
-// isPrimitiveMethodReceiver reports whether a method-call receiver type's full
-// method set is known statically — only stdlib + user-attached methods, no
-// dynamic dispatch. When LookupMethod misses on such a receiver the
-// missing method is a real bug, not a possibility we have to leave open.
-func isPrimitiveMethodReceiver(t *ir.Type) bool {
-	if t == nil {
-		return false
-	}
-	switch t.Kind {
-	case ir.TypeInt, ir.TypeFloat, ir.TypeBool, ir.TypeString,
-		ir.TypeList, ir.TypeOption, ir.TypeMap:
-		return true
-	}
-	return false
-}
-
 // methodNamed reports whether the type declares a method of this name, which
 // is what a field read of a type with no fields usually is: the call left off.
 func (c *checker) methodNamed(t *ir.Type, name string) bool {
@@ -2220,7 +2253,7 @@ func (c *checker) namespaceOperand(e ast.Expr) (*ir.Namespace, *ast.IdentExpr) {
 
 // inferQualified is a member of another package read through the import
 // it was named by, `math.pi`: the member's Ident, qualified by the import.
-func (c *checker) inferQualified(x *ast.SelectExpr, ns *ir.Namespace, ident *ast.IdentExpr) ir.Expr {
+func (c *checker) inferQualified(x *ast.SelectExpr, ns *ir.Namespace, ident *ast.IdentExpr, typeOperand bool) ir.Expr {
 	bad := func() ir.Expr {
 		return &ir.Ident{Type: TypInvalid, Name: x.Field, Qualifier: ns, SelAST: x}
 	}
@@ -2253,6 +2286,10 @@ func (c *checker) inferQualified(x *ast.SelectExpr, ns *ir.Namespace, ident *ast
 			}
 			if _, isNS := fsym.(*ir.Namespace); isNS {
 				c.error(x.Pos, "%s.%s names a package, which is not a value", ident.Name, x.Field)
+				return bad()
+			}
+			if isTypeSym(c.aliasedDecl(fsym)) && !typeOperand {
+				c.error(x.Pos, "%s.%s is a type, not a value", ident.Name, x.Field)
 				return bad()
 			}
 			t := c.symType(fsym)
@@ -2322,15 +2359,17 @@ func (c *checker) bodyMemberRead(x *ast.SelectExpr, operand ir.Expr) ir.Expr {
 }
 
 func (c *checker) inferSelect(x *ast.SelectExpr) ir.Expr {
+	typeOperand := c.typeOperand
+	c.typeOperand = false
 	if ns, ident := c.namespaceOperand(x.Operand); ns != nil {
-		return c.inferQualified(x, ns, ident)
+		return c.inferQualified(x, ns, ident, typeOperand)
 	}
 	if e := c.inferSlotEmpty(x); e != nil {
 		return e
 	}
 	// What the select is expected to be says nothing of what it reads off:
 	// an option expected of `node.left` is no reason to leave `node` wrapped.
-	operandExpr := c.checkExprExpecting(x.Operand, nil)
+	operandExpr := c.checkTypeOperand(x.Operand, nil)
 	operand := exprType(operandExpr)
 
 	if c.rejectVoidReceiver(operand, x.Operand) {
@@ -2654,10 +2693,8 @@ func (c *checker) inferIndex(x *ast.IndexExpr) ir.Expr {
 		t := operand.Elems[0]
 		return &ir.Index{AST: x, Type: t, Operand: operandExpr, Idx: indexExpr}
 	}
-	switch operand.Kind {
-	case ir.TypeBool, ir.TypeInt, ir.TypeFloat, ir.TypeEnum, ir.TypeUnit, ir.TypeFunc, ir.TypeComponent:
+	if operand.Kind != ir.TypeInvalid {
 		c.error(x.Pos, "cannot index %s", operand)
-		return &ir.Index{AST: x, Type: TypInvalid, Operand: operandExpr, Idx: indexExpr}
 	}
 	return &ir.Index{
 		AST:     x,
@@ -2854,6 +2891,13 @@ func (c *checker) inferStructLit(x *ast.StructExpr) ir.Expr {
 	// Nothing named a type, so the literal's own values do.
 	anonFields, ok := c.anonFieldsFromInits(fields)
 	if !ok {
+		// A spread names no field set of the literal's own: which of the
+		// operand's fields it writes is decided by their values. Unreported,
+		// `var x = {...{}}` checked as a value of no type at all, and the
+		// build met it as one.
+		if slices.ContainsFunc(fields, func(f ir.FieldInit) bool { return f.Spread }) {
+			c.error(x.Pos, "a struct literal with a spread takes its type from where it is written, and nothing here gives one: name the type, T{...}")
+		}
 		return &ir.StructLit{AST: x, Type: TypInvalid, Fields: fields}
 	}
 	typ := c.anonStructType(anonFields)
@@ -4012,7 +4056,7 @@ func (c *checker) checkLocalVarDecl(decl *ast.VarDecl) []ir.Stmt {
 		typ := c.varSpecType(spec.Pos, spec.Names, spec.Type, spec.Default)
 		var initExpr ir.Expr
 		if spec.Default != nil {
-			initExpr = c.checkExprExpecting(spec.Default, typ)
+			initExpr = c.checkExprExpecting(spec.Default, annotated(spec.Type, typ))
 			// Capturing a context into a local var would freeze the value and
 			// miss reactive updates. Reject here; read the context at each use site.
 			if _, ok := initExpr.(*ir.ContextRead); ok {
@@ -4141,7 +4185,7 @@ func (c *checker) checkStmt(s ast.Stmt) ir.Stmt {
 		typ := c.varSpecType(x.Pos, []string{x.Name}, x.Type, x.Init)
 		var initExpr ir.Expr
 		if x.Init != nil {
-			initExpr = c.checkExprExpecting(x.Init, typ)
+			initExpr = c.checkExprExpecting(x.Init, annotated(x.Type, typ))
 			// Capturing a context into a local var would freeze the value and
 			// miss reactive updates. Reject here; read the context at each use site.
 			if _, ok := initExpr.(*ir.ContextRead); ok {
@@ -4365,7 +4409,7 @@ func (c *checker) checkStmt(s ast.Stmt) ir.Stmt {
 		if x.Iter == nil {
 			return c.checkHeadlessFor(x, nil)
 		}
-		iterExpr := c.checkExpr(x.Iter)
+		iterExpr := c.checkTypeOperand(x.Iter, nil)
 		iter := exprType(iterExpr)
 		if iter.Kind == ir.TypeBool {
 			return c.checkHeadlessFor(x, iterExpr)
@@ -4920,6 +4964,26 @@ func (c *checker) checkVisualNodeIR(vn *ast.VisualNode) ir.Stmt {
 	return st
 }
 
+// rejectValueAsNode reports a node written where name is a plain value,
+// `count { … }`, which no target renders.
+func (c *checker) rejectValueAsNode(pos ast.Pos, name string, sym ir.Symbol) bool {
+	t := c.symType(sym)
+	if t == nil {
+		return false
+	}
+	switch t.Kind {
+	case ir.TypeBool, ir.TypeInt, ir.TypeFloat, ir.TypeString, ir.TypeStruct, ir.TypeEnum, ir.TypeUnit, ir.TypeMap, ir.TypeList:
+		c.error(pos, "%s is a value of type %s, not a component", name, t)
+		return true
+	case ir.TypeComponent, ir.TypeInstance:
+		if _, ok := sym.(*ir.Component); !ok {
+			c.error(pos, "%s is a %s node already made, not a component: only the component's name makes one", name, t)
+			return true
+		}
+	}
+	return false
+}
+
 func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 	name := visualNodeTarget(vn)
 	// Only a component takes type arguments; a slot, a provider or a
@@ -5076,21 +5140,37 @@ func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 		}
 	}
 
-	// Unknown component check — skip if name resolves to a variable
-	// (e.g. timer condition guard like `running { ... }`), or if a namespace
-	// can resolve it.
+	// A name in scope or reached through an import is not unknown, though a
+	// package or a plain value is still no component.
 	if comp == nil && name != "" {
+		// `w #w { … }`: the id the node declares is not what it renders.
+		if name == vn.ID {
+			c.error(vn.Pos, "unknown component %q: #%s names this node, not what it renders", name, vn.ID)
+			return nil
+		}
 		if sym, inScope := c.scope.Lookup(name); inScope {
 			// `ui { … }`: the package, where one of its components was meant.
 			if _, isNS := sym.(*ir.Namespace); isNS {
 				c.error(vn.Pos, "%s is a package, not a component", name)
 				return nil
 			}
-		} else {
-			if !c.resolveQualifiedIdent(name) {
-				c.error(vn.Pos, "unknown component %q%s", name, c.stdlibHintFor(name, hintComponent))
+			if c.rejectValueAsNode(vn.Pos, name, sym) {
+				return nil
 			}
+		} else if sym, ok := c.lookupQualified(name); ok {
+			if c.rejectValueAsNode(vn.Pos, name, sym) {
+				return nil
+			}
+		} else if !c.resolveQualifiedIdent(name) {
+			c.error(vn.Pos, "unknown component %q%s", name, c.stdlibHintFor(name, hintComponent))
 		}
+	}
+	// A target that is neither a name nor a name in a package -- `ui.ui.vbox`
+	// -- names no component. Unreported, it checked as a node of nothing,
+	// which the lowering met with no family to place it in.
+	if comp == nil && name == "" && vn.Target != nil {
+		c.error(vn.Pos, "%s names no component: a node is a component's name, or its name in a package", exprSpelling(vn.Target))
+		return nil
 	}
 
 	if comp != nil {
@@ -5104,6 +5184,10 @@ func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 		// family's place.
 		if comp.IsFamily() {
 			c.error(vn.Pos, "%s is a family, which is named in a return position or a slot and never placed in a tree", comp.Name)
+			return nil
+		}
+		if comp.Builtin == ir.BuiltinContext {
+			c.error(vn.Pos, "%s declares a context, `%s #name(default)` at the top of a file, and is not a node", name, name)
 			return nil
 		}
 		// A stand-in for a target with no registry here declares no props and
@@ -5153,6 +5237,9 @@ func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 		spec = bound
 		c.specializeHandle(vn.ID, comp, spec)
 	}
+	if name := c.unboundComponentParam(comp, spec); name != "" {
+		c.error(vn.Pos, "cannot infer %s of %s: nothing here binds it; bind it with a prop or a child, or write %s[…]", name, comp.DisplayName(), comp.DisplayName())
+	}
 	if spec != nil && spec.AST != nil {
 		rest := spec.RestSlot()
 		n := len(children)
@@ -5185,7 +5272,13 @@ func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 		})
 	}
 	c.ownArgsID = vn.ID
-	props, handlers, bindings := c.checkAndSplitArgs(vn.Args, spec)
+	// An empty argument list has no position of its own; what it omits is
+	// reported at the node.
+	args := vn.Args
+	if !args.Pos.IsSet() {
+		args.Pos = vn.Pos
+	}
+	props, handlers, bindings := c.checkAndSplitArgs(args, spec)
 	c.ownArgsID = outerArgsID
 
 	emitName := name
@@ -5308,10 +5401,8 @@ func structDeclOf(t *ir.Type) (*ir.StructDef, bool) {
 }
 
 func componentPropType(comp *ir.Component, name string) *ir.Type {
-	for _, p := range comp.Props {
-		if p.Name == name {
-			return p.Type
-		}
+	if p := comp.PropNamed(name); p != nil {
+		return p.Type
 	}
 	// A name nobody declared still has a type when a wildcard prop covers it,
 	// which is what makes its value checkable. The prop is a map keyed by the
@@ -5341,10 +5432,8 @@ func wildcardTarget(comp *ir.Component, name string) *ir.Prop {
 	if comp == nil {
 		return nil
 	}
-	for _, p := range comp.Props {
-		if p.Name == name {
-			return nil
-		}
+	if comp.PropNamed(name) != nil {
+		return nil
 	}
 	p, ok, err := wildcardProp(comp, name)
 	if !ok || err != nil {
@@ -5803,7 +5892,11 @@ func (c *checker) checkComponentCallArgs(call *ast.CallExpr, comp *ir.Component)
 		}
 	}
 
-	c.refuseInheritedProps(call.Args.Pos, comp, boundProps)
+	argsPos := call.Args.Pos
+	if !argsPos.IsSet() {
+		argsPos = *call.Func.ExprPos()
+	}
+	c.refuseInheritedProps(argsPos, comp, boundProps)
 	// Arity: as checkAndSplitArgs.
 	if !comp.RendersFromDeclaration() {
 		for _, p := range comp.Props {
@@ -5818,7 +5911,7 @@ func (c *checker) checkComponentCallArgs(call *ast.CallExpr, comp *ir.Component)
 				continue
 			}
 			if !boundProps[p.Name] && p.Default == nil && !p.DefaultWritten {
-				c.error(call.Args.Pos, "missing required prop %q on component %s", p.Name, comp.Name)
+				c.error(argsPos, "missing required prop %q on component %s", p.Name, comp.Name)
 			}
 		}
 	}
@@ -5855,10 +5948,8 @@ func (c *checker) validateCallStmtComponentArgs(call *ast.CallExpr, comp *ir.Com
 }
 
 func componentHasProp(comp *ir.Component, name string) bool {
-	for _, p := range comp.Props {
-		if p.Name == name {
-			return true
-		}
+	if comp.PropNamed(name) != nil {
+		return true
 	}
 	ok, _ := componentWildcardProp(comp, name)
 	return ok
@@ -6955,4 +7046,15 @@ func (c *checker) eventParamsOf(name string) []*ir.Param {
 		}
 	}
 	return nil
+}
+
+// namesComponent reports whether e is a component's own name, bare or
+// qualified, rather than a value of its type.
+func namesComponent(e ir.Expr) bool {
+	id, ok := e.(*ir.Ident)
+	if !ok {
+		return false
+	}
+	_, ok = id.Sym.(*ir.Component)
+	return ok
 }

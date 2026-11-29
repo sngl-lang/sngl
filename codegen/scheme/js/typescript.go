@@ -9,6 +9,7 @@ import (
 
 	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/ir"
+	"github.com/evanw/esbuild/pkg/api"
 	"github.com/sngl-lang/typescript-go/snglts"
 )
 
@@ -30,6 +31,16 @@ func loadTypeScript(spec, abs, rel string, fsys fs.FS) (*ir.NativeImport, error)
 	sf := snglts.ParseSourceFile(opts, string(src), kind)
 	if sf == nil {
 		return nil, fmt.Errorf("parsing %s: nil SourceFile", abs)
+	}
+	// A file that does not parse is refused here, where the check reports
+	// it, rather than read for what declarations survive and handed to the
+	// bundler, which refuses it at build time.
+	if diags := sf.Diagnostics(); len(diags) > 0 {
+		w := &walker{sf: sf, src: string(src), filePath: rel}
+		return nil, fmt.Errorf("%s: %s", w.posFromOffset(diags[0].Pos()), diags[0].String())
+	}
+	if err := bundlerRefuses(rel, string(src)); err != nil {
+		return nil, err
 	}
 
 	w := &walker{
@@ -437,4 +448,30 @@ func CallsHere(f ir.Foreign) bool {
 	// ordinary call path and was emitted under the SNGL declaration's own
 	// name, which is right only when the two happen to be spelled the same.
 	return f.Path != "" || f.Scheme == Scheme
+}
+
+// bundlerRefuses is the first error esbuild, the bundler a build hands the
+// file to, finds in src, at the place it names, or nil. The TypeScript parser
+// leaves some of what esbuild refuses to its checker -- `{#A}`, a private
+// name outside a class with no `in` after it -- so a file it parses cleanly
+// still reached the build and failed there.
+func bundlerRefuses(rel, src string) error {
+	loader := api.LoaderTS
+	switch strings.ToLower(filepath.Ext(rel)) {
+	case ".tsx":
+		loader = api.LoaderTSX
+	case ".jsx":
+		loader = api.LoaderJSX
+	case ".js", ".mjs", ".cjs":
+		loader = api.LoaderJS
+	}
+	res := api.Transform(src, api.TransformOptions{Loader: loader, Sourcefile: rel, LogLevel: api.LogLevelSilent})
+	if len(res.Errors) == 0 {
+		return nil
+	}
+	e := res.Errors[0]
+	if e.Location == nil {
+		return fmt.Errorf("%s: %s", rel, e.Text)
+	}
+	return fmt.Errorf("%s:%d:%d: %s", rel, e.Location.Line, e.Location.Column+1, e.Text)
 }

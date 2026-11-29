@@ -1,0 +1,22 @@
+// A var written with no type takes its initializer's, and an empty list says
+// nothing of what it holds. The initializer was checked against the invalid
+// type a missing annotation resolves to, which kept it quiet: `var out = []`
+// took a list of nothing that every list accepted, and a generic function
+// returning it as list[T] reached Go as []any.
+import ui "sngl:ui"
+
+var top = [] // ERROR(check) "cannot infer element type of empty list literal"
+
+func blank[T any]() list[T] {
+    var out = [] // ERROR(check) "cannot infer element type of empty list literal"
+    return out
+}
+
+func typed() list[string] {
+    var out list[string] = []
+    return out
+}
+
+ui.window {
+    ui.text("{typed().length}")
+}

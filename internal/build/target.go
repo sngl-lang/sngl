@@ -122,6 +122,20 @@ func ResolveTargets(pkg *ir.Package, cliLang, cliPlat string, cliOpts map[string
 			}
 		}
 		t := Target{Lang: cliLang, Platform: cliPlat, Options: cloneStructLit(base)}
+		if base == nil {
+			// No output block declares this target, so its options carry no
+			// schema; an enum option is still held to its members, as it is
+			// where one is written.
+			for k, v := range cliOpts {
+				ft := codegen.TargetOptionType(cliLang, cliPlat, k)
+				if ft == nil || ft.Kind != ir.TypeEnum {
+					continue
+				}
+				if _, err := enumOption(k, v, ft); err != nil {
+					return nil, err
+				}
+			}
+		}
 		if err := applyCLIOpts(t.Options, cliOpts); err != nil {
 			return nil, err
 		}

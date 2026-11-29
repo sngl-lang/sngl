@@ -1,0 +1,5 @@
+import ui "sngl:ui"
+
+ui.window #0000(title="x") { // ERROR(parse) "element reference #0000 is not a name"
+    ui.text("t")
+}
