@@ -1,6 +1,8 @@
 A page's params travel in its path, so each field is named by a placeholder
 in the href; one that is not is declined at the page.
 
+declines: main.sngl:17:17: page "__page0"'s params have a field "page"
+
 -- main.sngl --
 import nav "sngl:ui/nav"
 import ui "sngl:ui"

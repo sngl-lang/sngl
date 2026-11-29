@@ -2,6 +2,8 @@ bubbletea keeps a component's state only by splicing it where it is written,
 and a recursion is never spliced: a recursive component's own var is declined
 at its declaration.
 
+declines: main.sngl:10:5: the recursive component "frame" declares state of
+
 -- main.sngl --
 import ui "sngl:ui"
 

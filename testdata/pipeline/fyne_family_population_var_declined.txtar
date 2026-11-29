@@ -1,7 +1,9 @@
 A population of records is read as a list, so it holds records, `if`s and
 `for`s; a `var` among them has no place in it, and lower.DataFamilies
-declines it. The decline carries no position: dataFamilies.fail places only a
-node, a `for` and a slot insertion.
+declines it, at the `var`: the decline carried no position, since
+dataFamilies.fail placed only a node, a `for` and a slot insertion.
+
+declines: main.sngl:19:9: a population of fruit holds records, and
 
 -- main.sngl --
 import ui "sngl:ui"

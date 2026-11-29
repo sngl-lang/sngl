@@ -2,6 +2,8 @@ A function of a recursive component that reads its props would be the
 Model's on bubbletea, where the props are not in scope; a recursion is never
 spliced, so the function is declined.
 
+declines: main.sngl:10:5: the recursive component "step" declares "lbl", which
+
 -- main.sngl --
 import ui "sngl:ui"
 

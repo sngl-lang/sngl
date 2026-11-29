@@ -1,6 +1,8 @@
 android starts a page's params in its route's declaration, so params read off
 state were refused with an error that was no ir.Declined.
 
+declines: main.sngl:19:23: android starts a page's params in its
+
 -- main.sngl --
 import nav "sngl:ui/nav"
 import ui "sngl:ui"

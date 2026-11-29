@@ -282,7 +282,8 @@ func archiveBindingStrings(archive []byte) []string {
 // TestPipelinePinned runs each archive testdata/pipeline holds -- a program
 // the fuzzer found, written with the output block naming the targets it was
 // found on -- and holds it to building, or to a target declining it: one that
-// stops at the parse or the check pins nothing.
+// stops at the parse or the check pins nothing. A `declines: <text>` line in
+// the archive's prose names the decline: it must decline, with that text.
 func TestPipelinePinned(t *testing.T) {
 	testinputs.Packages(t, ".", "./pkg/go/...", "./lib/...")
 	names, err := filepath.Glob("testdata/pipeline/*.txtar")
@@ -298,6 +299,15 @@ func TestPipelinePinned(t *testing.T) {
 			skip := runPipeline(t, archive, "", "")
 			if skip != "" && !strings.HasPrefix(skip, "declined: ") && !strings.HasPrefix(skip, "refused: ") {
 				t.Fatalf("stopped short of the build, so pins nothing: %s", skip)
+			}
+			for line := range strings.Lines(string(txtar.Parse(archive).Comment)) {
+				want, ok := strings.CutPrefix(strings.TrimSpace(line), "declines: ")
+				if !ok {
+					continue
+				}
+				if !strings.HasPrefix(skip, "declined: ") || !strings.Contains(skip, want) {
+					t.Errorf("want a decline containing %q, got %q", want, skip)
+				}
 			}
 		})
 	}

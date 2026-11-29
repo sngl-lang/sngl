@@ -1,6 +1,8 @@
 html handlers run on the page's one thread and have no way to hand a closure
 back to it from elsewhere, so `async.do` is declined at the call.
 
+declines: main.sngl:13:17: async.do runs a closure back on the
+
 -- main.sngl --
 import async "sngl:async"
 import ui "sngl:ui"

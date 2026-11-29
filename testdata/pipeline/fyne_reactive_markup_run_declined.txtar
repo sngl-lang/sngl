@@ -3,6 +3,8 @@ out of the position, whose record holds its root as a widget: a fyne run is
 not one, and fyne declines the program rather than write Go that does not
 compile.
 
+declines: fyne: a markup run under an `if` or
+
 -- app.sngl --
 import markup "sngl:ui/markup"
 import ui "sngl:ui"

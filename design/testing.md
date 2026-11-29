@@ -779,7 +779,10 @@ the seed -- or, where the fix is a target declining the program, which neither
 can tell from a fault, by an archive in `testdata/pipeline/` whose `output`
 block names the targets. `TestPipelinePinned` builds each on its own outputs
 and fails one that stops at the parse or the check, since it pins nothing; the
-fuzzer seeds them too. `SNGL_FUZZ_SEEDS` is a regexp the seeds' file names are held to, for
+fuzzer seeds them too. A `declines: <text>` line in an archive's prose names
+the decline it pins, and the archive must decline with that text: without one,
+any decline passed, and an archive drifted to declining for another reason
+unnoticed. `SNGL_FUZZ_SEEDS` is a regexp the seeds' file names are held to, for
 rerunning the ones a fix is about, and `SNGL_FUZZ_TARGETS=all` adds every seed
 on every target.
 

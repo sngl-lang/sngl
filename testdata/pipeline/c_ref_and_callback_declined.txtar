@@ -2,6 +2,8 @@ A C function taking both a ref it fills and a callback checks clean and Go
 builds it, but C writes no such call yet, and failed with a plain error rather
 than an ir.Declined.
 
+declines: c: calling t_get, which takes a ref and
+
 -- main.sngl --
 import ui "sngl:ui"
 import c "sngl:x/c"

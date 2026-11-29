@@ -1,6 +1,8 @@
 A stack's pages are fixed when passNavigation builds it, so a `for` among
 them that iterates state is declined at the `for`.
 
+declines: main.sngl:17:9: a stack's pages are fixed when it
+
 -- main.sngl --
 import nav "sngl:ui/nav"
 import ui "sngl:ui"

@@ -3,6 +3,8 @@ is the calls that paint it. Every target refuses it, as a plain error rather
 than an ir.Declined until now, so a program that checked clean failed as a
 compiler fault.
 
+declines: main.sngl:16:13: shape nest draws itself: a drawing is
+
 -- main.sngl --
 import ui "sngl:ui"
 import draw "sngl:ui/draw"

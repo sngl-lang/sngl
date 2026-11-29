@@ -2,6 +2,8 @@ android carries a page's params in its route, through kotlinx.serialization,
 and a func has no serializer: android refused the params with an error that
 was no ir.Declined.
 
+declines: main.sngl:18:23: android carries a page's params in its
+
 -- main.sngl --
 import nav "sngl:ui/nav"
 import ui "sngl:ui"

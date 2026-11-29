@@ -2,6 +2,8 @@ A component composing records that renders itself ahead of any record it
 composes reaches maxComposeDepth at its own call: lower.DataFamilies declines
 it as a composer rendering itself.
 
+declines: main.sngl:19:13: many renders itself among the records of
+
 -- main.sngl --
 import ui "sngl:ui"
 

@@ -4,6 +4,8 @@ a callback whose declaration names no `#[c.type]` gives the build nothing to
 cast it to, and C declines the call. Go's cgo build calls it through its
 registry and needs none.
 
+declines: c: calling sngl_sum, whose function parameters name no
+
 -- main.sngl --
 import ui "sngl:ui"
 import c "sngl:x/c"

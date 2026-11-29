@@ -2,6 +2,8 @@ Under `--lang go` html writes a Go server beside the page's script; a
 `#[go.native]` const the page reads lands in the script, which is
 JavaScript, so html declines the Go package rather than import it there.
 
+declines: the page's script names syscall, a Go package
+
 -- main.sngl --
 import go "sngl:language/go"
 import ui "sngl:ui"

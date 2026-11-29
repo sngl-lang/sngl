@@ -4,6 +4,8 @@ cannot raise to the site, so there is no one instance's method to call. The
 refusal was a plain error rather than an ir.Declined, and bubbletea panicked
 in Go codegen on a ternary instead.
 
+declines: main.sngl:28:17: `hit.reset()` calls a method of the node
+
 -- main.sngl --
 import ui "sngl:ui"
 

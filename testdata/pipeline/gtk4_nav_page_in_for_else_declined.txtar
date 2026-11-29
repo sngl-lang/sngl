@@ -1,6 +1,8 @@
 A page under a `for`'s else is not one passNavigation numbers: gtk4
 declines it at the `for`.
 
+declines: main.sngl:14:9: a page under a `for`'s else is
+
 -- main.sngl --
 import nav "sngl:ui/nav"
 import ui "sngl:ui"

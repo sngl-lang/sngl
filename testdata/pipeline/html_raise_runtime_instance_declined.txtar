@@ -3,6 +3,8 @@ know which boundary its instance sits under. The refusal was a plain error
 rather than an ir.Declined, so a program that checked clean failed as a
 compiler fault.
 
+declines: main.sngl:33:16: a raise in row cannot reach the
+
 -- main.sngl --
 import seq "sngl:seq"
 import ui "sngl:ui"

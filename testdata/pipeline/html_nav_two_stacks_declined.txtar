@@ -2,6 +2,8 @@ A window's documents are its pages, so html refuses a second nav.stack in one
 window. The refusal was a plain error rather than an ir.Declined, so a program
 that checked clean failed the build as a compiler fault.
 
+declines: main.sngl:18:12: a window's documents are its pages, and
+
 -- main.sngl --
 import nav "sngl:ui/nav"
 import ui "sngl:ui"

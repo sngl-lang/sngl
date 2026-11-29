@@ -3,6 +3,8 @@ function C is handed, written as the parameter's `#[c.type]`: a release
 naming none gives the build nothing to cast the release to, and C declines
 the call.
 
+declines: c: calling sngl_hold, whose release names no C
+
 -- main.sngl --
 import ui "sngl:ui"
 import c "sngl:x/c"

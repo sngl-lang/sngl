@@ -1,6 +1,8 @@
 A stack's pages are fixed when passNavigation builds it, so an `if` among
 them that reads state is declined at the `if`.
 
+declines: main.sngl:17:9: a stack's pages are fixed when it
+
 -- main.sngl --
 import nav "sngl:ui/nav"
 import ui "sngl:ui"

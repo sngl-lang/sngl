@@ -1,6 +1,8 @@
 A document holds its pages or does not, so a stack under an `if` that reads
 state cannot be decided per document: html declines it at the stack.
 
+declines: main.sngl:15:12: a nav.stack under an `if` that reads
+
 -- main.sngl --
 import nav "sngl:ui/nav"
 import ui "sngl:ui"

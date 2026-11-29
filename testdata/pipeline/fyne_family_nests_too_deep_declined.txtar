@@ -3,6 +3,8 @@ and nothing folds `n > 0` while the population is read, so the splicing never
 bottoms out: lower.DataFamilies declines it once a record stands deeper than
 maxComposeDepth.
 
+declines: main.sngl:18:10: fruit nests records deeper than 16
+
 -- main.sngl --
 import ui "sngl:ui"
 

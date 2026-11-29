@@ -2,6 +2,8 @@ A program declaring a fyne widget of its own names the Go constructor and
 type the platform splices in; a Spec naming no Go type leaves the widget's
 field undeclared, and fyne declines the program.
 
+declines: fyne primitive Widget: Spec needs both `new` and
+
 -- app.sngl --
 import fyne "sngl:platform/fyne"
 import ui "sngl:ui"

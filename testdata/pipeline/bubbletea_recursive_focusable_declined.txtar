@@ -2,6 +2,8 @@ bubbletea's focus order reaches only the stops the window renders, and a
 recursion renders each level from a function of its own: a focusable node in
 a recursive component's own body is declined at the node.
 
+declines: main.sngl:11:1: the recursive component "frame" renders a focusable
+
 -- main.sngl --
 import ui "sngl:ui"
 

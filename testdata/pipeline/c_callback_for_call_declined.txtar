@@ -3,6 +3,8 @@ A closure a C function holds for the call alone (no #[c.release], no
 when the call returns; C writes no such call yet, and failed with a plain
 error rather than an ir.Declined.
 
+declines: c: a callback sngl_sum holds for the call
+
 -- main.sngl --
 import ui "sngl:ui"
 import c "sngl:x/c"

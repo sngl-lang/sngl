@@ -3,6 +3,8 @@ a stateful component written in its body was rendered through a method no
 instance declares (`c.renderCounter()`), and the program did not compile. It
 declines, as it does on bubbletea (bubbletea_recursive_callee_state_declined).
 
+declines: main.sngl:17:16: "Counter" has state of its own and
+
 -- main.sngl --
 import ui "sngl:ui"
 

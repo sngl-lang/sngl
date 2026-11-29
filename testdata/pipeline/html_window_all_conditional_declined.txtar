@@ -3,6 +3,8 @@ html writes its document from the first window no `if` over state and no
 whose only window is under an `if` over state has no document to write, and
 is declined at that window.
 
+declines: main.sngl:12:14: this target writes its document from the
+
 -- main.sngl --
 import ui "sngl:ui"
 

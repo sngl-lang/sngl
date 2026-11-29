@@ -1,6 +1,8 @@
 A placeholder arrives as text, so the field it names is one a path can be
 parsed into; a list is not, and the page is declined.
 
+declines: main.sngl:16:17: page "__page0"'s href /t/{tags} names {tags}, which
+
 -- main.sngl --
 import nav "sngl:ui/nav"
 import ui "sngl:ui"

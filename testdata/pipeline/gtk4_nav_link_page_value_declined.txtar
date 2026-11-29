@@ -1,6 +1,8 @@
 A `nav.link` names its page by the page's own handle; one naming it through
 a value is declined at the link.
 
+declines: main.sngl:11:13: a nav.link names its page through a
+
 -- main.sngl --
 import nav "sngl:ui/nav"
 import ui "sngl:ui"

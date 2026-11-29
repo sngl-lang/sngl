@@ -2,6 +2,8 @@ A component that composes pages is spliced into the stack by navigation,
 so state it declares would have nowhere to live: gtk4 declines it at the
 call.
 
+declines: main.sngl:22:9: extras renders pages, and what a stack's
+
 -- main.sngl --
 import nav "sngl:ui/nav"
 import ui "sngl:ui"

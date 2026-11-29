@@ -3,6 +3,8 @@ where the later package's is renamed Style__draw. A program declaring a
 struct of that name takes the rename too, so the build declines and asks for
 the local one to be renamed.
 
+declines: sngl:ui/draw declares struct "Style" and so does sngl:ui
+
 -- main.sngl --
 import ui "sngl:ui"
 import draw "sngl:ui/draw"

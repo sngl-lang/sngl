@@ -2,6 +2,8 @@ A `go` whose params are an option value, which may be absent when the
 program runs, is declined: passNavigation writes the page's params cell from
 a value or from nothing.
 
+declines: main.sngl:19:51: params handed as an option value, which
+
 -- main.sngl --
 import nav "sngl:ui/nav"
 import ui "sngl:ui"

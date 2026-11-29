@@ -2,6 +2,8 @@ A page under a `for` is served at its copy's href, so the href may read the
 loop's variable and nothing else; one that reads state is declined at the
 page.
 
+declines: main.sngl:15:21: page "__page0"'s href is not a constant
+
 -- main.sngl --
 import nav "sngl:ui/nav"
 import ui "sngl:ui"

@@ -2,6 +2,8 @@ Two pages whose hrefs match some of the same paths, neither more specific
 than the other (`/a/{y}` and `/{x}/b` both take `/a/b`), leave a request
 naming no one route, which html refuses.
 
+declines: html: page "a" serves /a/{y} and page "b"
+
 -- main.sngl --
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
