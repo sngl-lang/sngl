@@ -187,7 +187,7 @@ func rewritePropMutationsToEmit(comp *ir.Component, propName string, propType *i
 				}
 				continue
 			}
-			out = append(out, rewriteStmtPropMutation(s, prop, propType, walk))
+			out = append(out, rewriteStmtPropMutation(s, walk))
 		}
 		return out
 	}
@@ -286,7 +286,7 @@ func (p propRef) is(e ir.Expr) bool {
 
 // rewriteStmtPropMutation converts Assign/Toggle targeting propName nested in
 // s into an Emit, recursing into nested blocks.
-func rewriteStmtPropMutation(s ir.Stmt, prop propRef, propType *ir.Type, walk func([]ir.Stmt) []ir.Stmt) ir.Stmt {
+func rewriteStmtPropMutation(s ir.Stmt, walk func([]ir.Stmt) []ir.Stmt) ir.Stmt {
 	switch x := s.(type) {
 	case *ir.If:
 		x.Body = walk(x.Body)
