@@ -4394,13 +4394,13 @@ const component ui.textarea[platform](value, focusable, style, @input, @change) 
 // --- Container widgets ---
 
 const component ui.vbox[platform](style, children) {
-    GtkBox(orientation="vertical", look=boxLookOf(style, 6)) {
+    GtkBox(orientation=vertical, look=boxLookOf(style, 6)) {
         children
     }
 }
 
 const component ui.hbox[platform](style, children) {
-    GtkBox(orientation="horizontal", look=boxLookOf(style, 6)) {
+    GtkBox(orientation=horizontal, look=boxLookOf(style, 6)) {
         children
     }
 }
@@ -4410,7 +4410,7 @@ const component ui.hbox[platform](style, children) {
 // a render slot's anchor is no sibling of, and GtkGrid places each by a
 // position a child append cannot give it.
 const component ui.grid[platform](columns, style, children) {
-    GtkBox(orientation="horizontal", look=gridLookOf(style, columns)) {
+    GtkBox(orientation=horizontal, look=gridLookOf(style, columns)) {
         children
     }
 }
@@ -6020,8 +6020,8 @@ const component ui.popover[platform](style, open, @close, content) {
 // leads each row with a check button that selects it; a sortable header's
 // cells are buttons reporting the column.
 const component ui.table[platform](style, columns, selectable, selected, sortable, @select, @sort, rows) {
-    GtkBox(orientation="vertical", look=boxLookOf(style, 0)) {
-        GtkBox(orientation="horizontal", homogeneous=true) {
+    GtkBox(orientation=vertical, look=boxLookOf(style, 0)) {
+        GtkBox(orientation=horizontal, homogeneous=true) {
             if selectable {
                 GtkLabel(label="") {}
             }
@@ -6035,7 +6035,7 @@ const component ui.table[platform](style, columns, selectable, selected, sortabl
         }
         GtkSeparator() {}
         for var k, row = rows {
-            GtkBox(orientation="horizontal", homogeneous=true) {
+            GtkBox(orientation=horizontal, homogeneous=true) {
                 if selectable {
                     GtkCheckButton(active=(k == selected), @toggled(b) {
                         if checkActive(b) && selected != k {
@@ -6071,7 +6071,7 @@ const func _treeRows(items list[ui.treeItem], indent string) list[_TreeRow] {
 // Every node is shown, expanded or not: a row cannot be hidden and shown by
 // its parent's state without a var, which a const component has none of.
 const component ui.tree[platform](style, selected, @select, items) {
-    GtkBox(orientation="vertical", look=boxLookOf(style, 0)) {
+    GtkBox(orientation=vertical, look=boxLookOf(style, 0)) {
         for var row = _treeRows(items, "") {
             GtkCheckButton(label=row.indent + row.label, active=(row.label == selected), @toggled(b) {
                 if checkActive(b) && selected != row.label {
@@ -6092,7 +6092,7 @@ const component ui.radio[platform](value, disabled, direction, style, @change, o
         }
     }
     if direction == ui.Orientation.horizontal {
-        GtkBox(orientation="horizontal", sensitive=(disabled == false), look=boxLookOf(style, 6)) {
+        GtkBox(orientation=horizontal, sensitive=(disabled == false), look=boxLookOf(style, 6)) {
             for var opt = options {
                 GtkCheckButton(label=opt.label, active=(opt.value == value), @toggled(b) {
                     if checkActive(b) {
@@ -6102,7 +6102,7 @@ const component ui.radio[platform](value, disabled, direction, style, @change, o
             }
         }
     } else {
-        GtkBox(orientation="vertical", sensitive=(disabled == false), look=boxLookOf(style, 6)) {
+        GtkBox(orientation=vertical, sensitive=(disabled == false), look=boxLookOf(style, 6)) {
             for var opt = options {
                 GtkCheckButton(label=opt.label, active=(opt.value == value), @toggled(b) {
                     if checkActive(b) {
@@ -6150,7 +6150,7 @@ func ui.select[T].change[platform](value) {
 // A menu's top-level entries, as html shows them; a submenu has nowhere to
 // open without a var.
 const component ui.menubar[platform](style, items) {
-    GtkBox(orientation="horizontal", look=boxLookOf(style, 4)) {
+    GtkBox(orientation=horizontal, look=boxLookOf(style, 4)) {
         for var it = items {
             GtkButton(label=it.label, sensitive=(it.disabled == false), @clicked { it.select() }) {}
         }
@@ -6159,7 +6159,7 @@ const component ui.menubar[platform](style, items) {
 
 const component ui.menu[platform](style, open, items) {
     if open {
-        GtkBox(orientation="vertical", look=boxLookOf(style, 0)) {
+        GtkBox(orientation=vertical, look=boxLookOf(style, 0)) {
             for var it = items {
                 GtkButton(label=it.label, sensitive=(it.disabled == false), @clicked { it.select() }) {}
             }
@@ -6168,7 +6168,7 @@ const component ui.menu[platform](style, open, items) {
 }
 
 const component ui.toolbar[platform](style, controls) {
-    GtkBox(orientation="horizontal", look=boxLookOf(style, 4)) {
+    GtkBox(orientation=horizontal, look=boxLookOf(style, 4)) {
         controls
     }
 }
@@ -6177,18 +6177,18 @@ const component ui.toolbar[platform](style, controls) {
 // and `position` and its bounds have nothing to reach.
 const component ui.splitview[platform](style, direction, panes) {
     if direction == "vertical" {
-        GtkBox(orientation="vertical", homogeneous=true, look=lookOf(style)) {
+        GtkBox(orientation=vertical, homogeneous=true, look=lookOf(style)) {
             panes
         }
     } else {
-        GtkBox(orientation="horizontal", homogeneous=true, look=lookOf(style)) {
+        GtkBox(orientation=horizontal, homogeneous=true, look=lookOf(style)) {
             panes
         }
     }
 }
 
 const component ui.drawer[platform](style, open, content) {
-    GtkBox(orientation="vertical", visible=open && shown(style), look=boxLookBesideVisible(style, 6)) {
+    GtkBox(orientation=vertical, visible=open && shown(style), look=boxLookBesideVisible(style, 6)) {
         content
     }
 }
@@ -6197,9 +6197,9 @@ const component ui.drawer[platform](style, open, content) {
 // page.
 const component ui.modal[platform](style, open, title, closable, @close, content) {
     GtkFrame(visible=open && shown(style), look=lookBesideVisible(style)) {
-        GtkBox(orientation="vertical", spacing=6) {
+        GtkBox(orientation=vertical, spacing=6) {
             if title != "" || closable {
-                GtkBox(orientation="horizontal", spacing=6) {
+                GtkBox(orientation=horizontal, spacing=6) {
                     GtkLabel(label=title, xalign=0.0, hexpand=true) {}
                     if closable {
                         GtkButton(label="Close", @clicked { close() }) {}

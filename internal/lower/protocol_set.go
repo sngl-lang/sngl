@@ -73,26 +73,26 @@ func setCall(fn *ir.Func, node ir.Expr, value ir.Expr, caps Features) (ir.Expr, 
 // program writes to the host's value for it, and passMatch ran before the op
 // existed, so its subject must be a literal one of its arms names: its `else`
 // is there because a match over a string must have one, and is never taken.
-// A value no arm names, or no literal at all, is one the check let through --
-// a gir: enum property is a string -- so the target declines it.
+// A value no arm names, or no literal at all, is one the check let through,
+// so the target declines it.
 func foldSplice(e ir.Expr, fn *ir.Func) (ir.Expr, error) {
 	var err error
 	fold := func(n ir.Node) (ir.Node, error) {
 		switch x := n.(type) {
 		case *ir.MatchExpr:
-			lit, ok := x.Subject.(*ir.Literal)
+			key, ok := foldKey(x.Subject)
 			if !ok {
 				err = ir.Decline("", "%s folds its match where the prop is written, and only a literal value folds", fn.Name)
 				return n, ir.SkipAll
 			}
 			for _, arm := range x.Arms {
 				for _, p := range arm.Patterns {
-					if pl, ok := p.(*ir.Literal); ok && pl.Value == lit.Value {
+					if pk, ok := foldKey(p); ok && pk == key {
 						return arm.Value, nil
 					}
 				}
 			}
-			err = ir.Decline("", "%q is none of the values %s names", lit.Value, fn.Name)
+			err = ir.Decline("", "%s is none of the values %s names", key, fn.Name)
 			return n, ir.SkipAll
 		case *ir.Ternary:
 			if b, ok := literalBool(x.Cond); ok {
@@ -107,6 +107,31 @@ func foldSplice(e ir.Expr, fn *ir.Func) (ir.Expr, error) {
 	holder := &ir.Return{Value: e}
 	_ = ir.Rewrite(holder, fold)
 	return holder.Value, err
+}
+
+// foldKey is what a match in a set compares e by, and false where e is no
+// value a match folds: a literal by its text, and an enum's member -- a gir:
+// enumeration's -- by its position, through a const that holds either. By
+// position, because passEnum may already have made the value written the
+// integer its position is, while the arms, the frozen library's, are still
+// members.
+func foldKey(e ir.Expr) (string, bool) {
+	switch x := e.(type) {
+	case *ir.Literal:
+		return x.Value, true
+	case *ir.Ident:
+		if x.Member != "" && x.Type != nil {
+			if ed, ok := x.Type.Decl.(*ir.EnumDef); ok {
+				if i := ed.MemberIndex(x.Member); i >= 0 {
+					return strconv.Itoa(i), true
+				}
+			}
+		}
+		if v, ok := x.Sym.(*ir.Var); ok && v.IsConst && v.Init != nil {
+			return foldKey(v.Init)
+		}
+	}
+	return "", false
 }
 
 // literalBool is the value of a bool literal, or of `true` or `false`, which
