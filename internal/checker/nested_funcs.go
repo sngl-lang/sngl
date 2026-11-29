@@ -2,6 +2,7 @@ package checker
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"duckfam.us/sngl/ast"
@@ -36,12 +37,19 @@ type nestedFunc struct {
 // belongs to the component, and it keeps the name it was written under.
 func (c *checker) checkNestedFunc(x *ast.FuncDef) {
 	fn, built := c.nestedFuncs[x]
-	if !built {
+	if built {
+		c.repeatSigDiags(c.nestedSigDiags[x])
+	} else {
+		mark := len(c.diags)
 		fn = c.buildFunc(x)
 		if c.nestedFuncs == nil {
 			c.nestedFuncs = map[*ast.FuncDef]*ir.Func{}
+			c.nestedSigDiags = map[*ast.FuncDef][]ir.Diagnostic{}
 		}
 		c.nestedFuncs[x] = fn
+		if len(c.diags) > mark {
+			c.nestedSigDiags[x] = slices.Clone(c.diags[mark:])
+		}
 		if c.currentFunc != nil {
 			t := c.tables()
 			if t.nested == nil {
@@ -79,6 +87,17 @@ func (c *checker) checkNestedFunc(x *ast.FuncDef) {
 		defer func() { c.nestedHidden, c.scope = hidden, scope }()
 	}
 	c.checkFuncBody(fn)
+}
+
+// repeatSigDiags reports again what building a nested func said about its
+// signature, unless it is still reported: a pass that discarded it is followed
+// by one that reuses the build rather than repeating it.
+func (c *checker) repeatSigDiags(diags []ir.Diagnostic) {
+	for _, d := range diags {
+		if !slices.Contains(c.diags, d) {
+			c.diags = append(c.diags, d)
+		}
+	}
 }
 
 // captureHint explains an unresolved name that the enclosing function body

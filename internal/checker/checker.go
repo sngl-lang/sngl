@@ -682,6 +682,10 @@ type checker struct {
 	// keyed by its declaration. An enclosing body is checked more than once
 	// (preCheckComponentMethods, then checkComponentBody).
 	nestedFuncs map[*ast.FuncDef]*ir.Func
+	// nestedSigDiags is what building each of those reported about its
+	// signature. The pre-pass that builds one discards its diagnostics, and
+	// the pass after it reuses the build, so checkNestedFunc says them again.
+	nestedSigDiags map[*ast.FuncDef][]ir.Diagnostic
 	// nestedOrder is that set in declaration order, so renameNestedFuncs
 	// reads an enclosing name that is already renamed and two bodies never
 	// swap suffixes between runs.
