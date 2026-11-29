@@ -2859,7 +2859,7 @@ func (c *checker) inferStructLit(x *ast.StructExpr) ir.Expr {
 		}
 		// Validate field exists on struct. An unexported field of another
 		// package is already reported by structField.
-		if sd != nil && field == nil && isExportedMemberName(f.Name) {
+		if sd != nil && field == nil && (isExportedMemberName(f.Name) || !c.foreign[sd]) {
 			c.error(x.Pos, "unknown field %q on %s", f.Name, structLabel(sd))
 		}
 		// A spread carries no name, so `{...base, x = 2}` is an override
