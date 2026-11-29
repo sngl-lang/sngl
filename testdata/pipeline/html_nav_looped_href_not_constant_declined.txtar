@@ -1,0 +1,25 @@
+A page under a `for` is served at its copy's href, so the href may read the
+loop's variable and nothing else; one that reads state is declined at the
+page.
+
+-- main.sngl --
+import nav "sngl:ui/nav"
+import ui "sngl:ui"
+
+output {
+    go {
+        html
+    }
+}
+
+var prefix = "/a"
+
+ui.window {
+    nav.stack #pages {
+        for var it = ["x", "y"] {
+            nav.page(href=prefix + "/" + it, title=it) {
+                ui.button(text="more", @click { prefix = prefix + "a" })
+            }
+        }
+    }
+}

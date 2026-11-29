@@ -1,0 +1,28 @@
+A closure handed to a C function crosses in C as the function pointer its
+dispatcher is, which C's own compiler checks against the parameter's type:
+a callback whose declaration names no `#[c.type]` gives the build nothing to
+cast it to, and C declines the call. Go's cgo build calls it through its
+registry and needs none.
+
+-- main.sngl --
+import ui "sngl:ui"
+import c "sngl:x/c"
+
+output {
+    c {
+        gtk4
+    }
+}
+
+c.link(include="calls.h")
+
+#[c.native("sngl_sum")]
+func sum(n int, f func(int) int, #[c.context] data c.pointer) int
+
+var n = 0
+
+ui.window {
+    ui.button(text="{n}", @click {
+        n = sum(4, func(i int) => i * 2)
+    })
+}

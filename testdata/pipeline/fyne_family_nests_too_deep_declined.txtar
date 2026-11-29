@@ -1,0 +1,34 @@
+A component composing records that renders itself is spliced once per level,
+and nothing folds `n > 0` while the population is read, so the splicing never
+bottoms out: lower.DataFamilies declines it once a record stands deeper than
+maxComposeDepth.
+
+-- main.sngl --
+import ui "sngl:ui"
+
+output {
+    go {
+        fyne
+    }
+}
+
+component fruit(name string) fruit
+
+component basket(fruits ...component fruit) ui.node {
+    for var f = fruits {
+        ui.text(value=f.name)
+    }
+}
+
+component many(n int) fruit {
+    fruit(name="x")
+    if n > 0 {
+        many(n=n - 1)
+    }
+}
+
+ui.window {
+    basket {
+        many(n=3)
+    }
+}

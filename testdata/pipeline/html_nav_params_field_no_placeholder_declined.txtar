@@ -1,0 +1,27 @@
+A page's params travel in its path, so each field is named by a placeholder
+in the href; one that is not is declined at the page.
+
+-- main.sngl --
+import nav "sngl:ui/nav"
+import ui "sngl:ui"
+
+output {
+    go {
+        html
+    }
+}
+
+struct P {
+    pkg  string
+    page int
+}
+
+ui.window {
+    nav.stack #pages {
+        nav.page(href=`/p/{pkg}`, title="t", params=P{}) {
+            component content(v P) {
+                ui.text(value="{v.pkg} {v.page}")
+            }
+        }
+    }
+}

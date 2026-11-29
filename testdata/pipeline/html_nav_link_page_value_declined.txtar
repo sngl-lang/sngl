@@ -1,0 +1,25 @@
+html makes a `nav.link` the address of its page, which it knows only where
+the page is named by its own #id: a link naming it through a prop is
+declined at the link.
+
+-- main.sngl --
+import nav "sngl:ui/nav"
+import ui "sngl:ui"
+
+output {
+    go {
+        html
+    }
+}
+
+component jump(to nav.page) ui.node {
+    nav.link(to=to, text="go")
+}
+
+ui.window {
+    nav.stack #pages {
+        nav.page #home(href="/", title="Home") {
+            jump(to=home)
+        }
+    }
+}

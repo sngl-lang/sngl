@@ -1,0 +1,24 @@
+A `nav.link` names its page by the page's own handle; one naming it through
+a value is declined at the link.
+
+-- main.sngl --
+import nav "sngl:ui/nav"
+import ui "sngl:ui"
+
+output {
+    go {
+        gtk4
+    }
+}
+
+component jump(to nav.page) ui.node {
+    nav.link(to=to, text="go")
+}
+
+ui.window {
+    nav.stack #pages {
+        nav.page #home(href="/", title="Home") {
+            jump(to=home)
+        }
+    }
+}

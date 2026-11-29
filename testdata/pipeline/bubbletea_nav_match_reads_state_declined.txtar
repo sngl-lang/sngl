@@ -1,0 +1,34 @@
+A stack's pages are fixed when passNavigation builds it, so a `match` among
+them whose arms read state is declined at the `match`. bubbletea renders a
+view `match` as one, so the decline names it; on gtk4 it is an `if` chain by
+then.
+
+-- main.sngl --
+import nav "sngl:ui/nav"
+import ui "sngl:ui"
+
+output {
+    go {
+        bubbletea
+    }
+}
+
+var mode = 1
+
+ui.window {
+    nav.stack #pages {
+        nav.page(href="/", title="Home") {
+            ui.button(text="next", @click { mode += 1 })
+        }
+        match mode {
+            1 {
+                nav.page(href="/one", title="One") {
+                }
+            }
+            else {
+                nav.page(href="/other", title="Other") {
+                }
+            }
+        }
+    }
+}

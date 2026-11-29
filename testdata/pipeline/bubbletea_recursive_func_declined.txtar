@@ -1,0 +1,30 @@
+A function of a recursive component that reads its props would be the
+Model's on bubbletea, where the props are not in scope; a recursion is never
+spliced, so the function is declined.
+
+-- main.sngl --
+import ui "sngl:ui"
+
+output {
+    go {
+        bubbletea
+    }
+}
+
+component step(n int) ui.node {
+    func lbl() string {
+        return "s{n}"
+    }
+    ui.vbox {
+        ui.text(value=lbl())
+        if n > 0 {
+            step(n=n - 1)
+        }
+    }
+}
+
+ui.window {
+    var depth = 2
+
+    step(n=depth)
+}

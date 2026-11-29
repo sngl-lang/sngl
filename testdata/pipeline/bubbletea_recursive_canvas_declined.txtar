@@ -1,0 +1,30 @@
+bubbletea keeps one surface per canvas the view's walk reaches, and the walk
+never enters a recursion: a canvas in a recursive component is declined at
+the canvas.
+
+-- main.sngl --
+import ui "sngl:ui"
+import draw "sngl:ui/draw"
+
+output {
+    go {
+        bubbletea
+    }
+}
+
+component tower(n int) ui.node {
+    ui.vbox {
+        draw.canvas(width=20px, height=10px) {
+            draw.circle(cx=5.0, cy=5.0, r=float(n) + 1.0)
+        }
+        if n > 0 {
+            tower(n=n - 1)
+        }
+    }
+}
+
+ui.window {
+    var depth = 2
+
+    tower(n=depth)
+}

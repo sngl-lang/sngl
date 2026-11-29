@@ -1,0 +1,29 @@
+A component that composes pages is spliced into the stack by navigation,
+so state it declares would have nowhere to live: gtk4 declines it at the
+call.
+
+-- main.sngl --
+import nav "sngl:ui/nav"
+import ui "sngl:ui"
+
+output {
+    go {
+        gtk4
+    }
+}
+
+component extras {
+    var n = 0
+
+    nav.page(href="/faq", title="FAQ") {
+        ui.button(text="n {n}", @click { n += 1 })
+    }
+}
+
+ui.window {
+    nav.stack #pages {
+        nav.page(href="/", title="Home") {
+        }
+        extras
+    }
+}

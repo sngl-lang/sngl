@@ -1,0 +1,22 @@
+A `#[kt.native]` component is a Compose composable, which only android
+renders: a fyne build declines it. The decline names no position, though the
+node that renders it has one.
+
+-- main.sngl --
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+output {
+    go {
+        fyne
+    }
+}
+
+#[kt.native("SelectionContainer", "androidx.compose.foundation.text.selection.SelectionContainer")]
+component Selectable(content ...component ui.node) ui.node
+
+ui.window {
+    Selectable {
+        ui.text(value="copy me")
+    }
+}

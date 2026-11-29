@@ -1,0 +1,24 @@
+A document holds its pages or does not, so a stack under an `if` that reads
+state cannot be decided per document: html declines it at the stack.
+
+-- main.sngl --
+import nav "sngl:ui/nav"
+import ui "sngl:ui"
+
+output {
+    go {
+        html
+    }
+}
+
+var shown = true
+
+ui.window {
+    ui.button(text="toggle", @click { shown = !shown })
+    if shown {
+        nav.stack #pages {
+            nav.page(href="/", title="Home") {
+            }
+        }
+    }
+}

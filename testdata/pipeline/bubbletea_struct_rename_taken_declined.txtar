@@ -1,0 +1,27 @@
+A canvas promotes both ui.Style and draw.Style into the build's one file,
+where the later package's is renamed Style__draw. A program declaring a
+struct of that name takes the rename too, so the build declines and asks for
+the local one to be renamed.
+
+-- main.sngl --
+import ui "sngl:ui"
+import draw "sngl:ui/draw"
+
+output {
+    go {
+        bubbletea
+    }
+}
+
+struct Style__draw {
+    label string
+}
+
+var tag = Style__draw{label="r"}
+
+ui.window {
+    draw.canvas(width=100px, height=100px) {
+        draw.circle(cx=10.0, cy=10.0, r=5.0)
+    }
+    ui.text(value=tag.label)
+}

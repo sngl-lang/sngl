@@ -1,0 +1,31 @@
+A timer in a recursive component's own body holds a handle bubbletea keeps
+only by splicing, and a recursion is never spliced: it is declined at the
+component's declaration, since the timer is the platform's primitive by then.
+
+-- main.sngl --
+import time "sngl:time"
+import ui "sngl:ui"
+
+output {
+    go {
+        bubbletea
+    }
+}
+
+var ticks = 0
+
+component frame(n int) ui.node {
+    ui.vbox {
+        ui.text(value="level {n} {ticks}")
+        time.timer(interval=100ms, @tick { ticks += 1 })
+        if n > 0 {
+            frame(n=n - 1)
+        }
+    }
+}
+
+ui.window {
+    var depth = 2
+
+    frame(n=depth)
+}

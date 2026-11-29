@@ -1,0 +1,26 @@
+A stack's pages are fixed when passNavigation builds it, so a `for` among
+them that iterates state is declined at the `for`.
+
+-- main.sngl --
+import nav "sngl:ui/nav"
+import ui "sngl:ui"
+
+output {
+    go {
+        gtk4
+    }
+}
+
+var items list[string] = ["a"]
+
+ui.window {
+    nav.stack #pages {
+        nav.page(href="/", title="Home") {
+            ui.button(text="more", @click { items.push("b") })
+        }
+        for var it = items {
+            nav.page(href="/" + it, title=it) {
+            }
+        }
+    }
+}

@@ -1,0 +1,17 @@
+A gtk4 primitive is gtk4's own widget, which bubbletea declares no
+implementation of: the build declines it. The decline names no position,
+though the node that renders it has one.
+
+-- main.sngl --
+import gtk4 "sngl:platform/gtk4"
+import ui "sngl:ui"
+
+output {
+    go {
+        bubbletea
+    }
+}
+
+ui.window {
+    gtk4.GtkCalendar()
+}

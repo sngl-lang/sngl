@@ -1,0 +1,26 @@
+A `go` on one stack naming a page of another is declined at the call: the
+page is not one the stack shows.
+
+-- main.sngl --
+import nav "sngl:ui/nav"
+import ui "sngl:ui"
+
+output {
+    go {
+        gtk4
+    }
+}
+
+ui.window {
+    ui.vbox {
+        nav.stack #left {
+            nav.page #a(href="/", title="A") {
+                ui.button(text="go", @click { left.go(b) })
+            }
+        }
+        nav.stack #right {
+            nav.page #b(href="/", title="B") {
+            }
+        }
+    }
+}

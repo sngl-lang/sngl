@@ -1,0 +1,32 @@
+A `go` whose params are an option value, which may be absent when the
+program runs, is declined: passNavigation writes the page's params cell from
+a value or from nothing.
+
+-- main.sngl --
+import nav "sngl:ui/nav"
+import ui "sngl:ui"
+
+output {
+    go {
+        gtk4
+    }
+}
+
+struct P {
+    name string
+}
+
+var next option[P] = null
+
+ui.window {
+    nav.stack #pages {
+        nav.page #home(href="/", title="Home") {
+            ui.button(text="go", @click { pages.go(pkg, next) })
+        }
+        nav.page #pkg(href="/pkg", title="Pkg", params=P{name="x"}) {
+            component content(p P) {
+                ui.text(value=p.name)
+            }
+        }
+    }
+}

@@ -1,0 +1,32 @@
+Two pages whose hrefs match some of the same paths, neither more specific
+than the other (`/a/{y}` and `/{x}/b` both take `/a/b`), leave a request
+naming no one route, which html refuses.
+
+-- main.sngl --
+import nav "sngl:ui/nav"
+import ui "sngl:ui"
+
+output {
+    go {
+        html
+    }
+}
+
+struct X {
+    x string
+}
+
+struct Y {
+    y string
+}
+
+ui.window {
+    nav.stack {
+        nav.page #a(href=`/a/{y}`, params=Y{}) {
+            ui.text(value="a")
+        }
+        nav.page #b(href=`/{x}/b`, params=X{}) {
+            ui.text(value="b")
+        }
+    }
+}

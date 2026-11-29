@@ -1,0 +1,31 @@
+A component composing records is spliced into the population and read as a
+value, so state it declares would have nowhere to live: lower.DataFamilies
+declines it at the call.
+
+-- main.sngl --
+import ui "sngl:ui"
+
+output {
+    go {
+        fyne
+    }
+}
+
+component fruit(name string) fruit
+
+component basket(fruits ...component fruit) ui.node {
+    for var f = fruits {
+        ui.text(value=f.name)
+    }
+}
+
+component counted(label string) fruit {
+    var n = 0
+    fruit(name=label)
+}
+
+ui.window {
+    basket {
+        counted(label="a")
+    }
+}

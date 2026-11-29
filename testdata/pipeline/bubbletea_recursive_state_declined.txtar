@@ -1,0 +1,29 @@
+bubbletea keeps a component's state only by splicing it where it is written,
+and a recursion is never spliced: a recursive component's own var is declined
+at its declaration.
+
+-- main.sngl --
+import ui "sngl:ui"
+
+output {
+    go {
+        bubbletea
+    }
+}
+
+component frame(n int) ui.node {
+    var hits = 0
+
+    ui.vbox {
+        ui.text(value="level {n} {hits}")
+        if n > 0 {
+            frame(n=n - 1)
+        }
+    }
+}
+
+ui.window {
+    var depth = 2
+
+    frame(n=depth)
+}

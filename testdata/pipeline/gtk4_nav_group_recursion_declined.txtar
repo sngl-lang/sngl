@@ -1,0 +1,31 @@
+A component composing pages that renders itself is spliced once per level,
+whatever the `if` around the call reads: gtk4
+declines it once the splicing passes maxInlinePagesDepth.
+
+-- main.sngl --
+import nav "sngl:ui/nav"
+import ui "sngl:ui"
+
+output {
+    go {
+        gtk4
+    }
+}
+
+var deeper = false
+
+component more() {
+    nav.page(href="/more", title="More") {
+    }
+    if deeper {
+        more()
+    }
+}
+
+ui.window {
+    nav.stack #pages {
+        nav.page(href="/", title="Home") {
+        }
+        more()
+    }
+}

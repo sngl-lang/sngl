@@ -1,0 +1,34 @@
+A `for` among records maps each element to one record. An `if` with an else
+renders one either way, but is read as a spread of a ternary of two lists,
+which nothing flattens yet: lower.DataFamilies declines it.
+
+-- main.sngl --
+import ui "sngl:ui"
+
+output {
+    go {
+        fyne
+    }
+}
+
+component fruit(name string) fruit
+
+component basket(fruits ...component fruit) ui.node {
+    for var f = fruits {
+        ui.text(value=f.name)
+    }
+}
+
+var fruits = ["a", "b"]
+
+ui.window {
+    basket {
+        for var f = fruits {
+            if f == "a" {
+                fruit(name=f)
+            } else {
+                fruit(name="not " + f)
+            }
+        }
+    }
+}

@@ -1,0 +1,29 @@
+bubbletea's focus order reaches only the stops the window renders, and a
+recursion renders each level from a function of its own: a focusable node in
+a recursive component's own body is declined at the node.
+
+-- main.sngl --
+import ui "sngl:ui"
+
+output {
+    go {
+        bubbletea
+    }
+}
+
+var hits = 0
+
+component frame(n int) ui.node {
+    ui.vbox {
+        ui.button(text="level {n} {hits}", @click { hits += 1 })
+        if n > 0 {
+            frame(n=n - 1)
+        }
+    }
+}
+
+ui.window {
+    var depth = 2
+
+    frame(n=depth)
+}
