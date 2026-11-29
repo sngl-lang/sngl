@@ -102,6 +102,16 @@ func promoteForeignStructs(pkg *ir.Package) error {
 	byName := map[string]*ir.StructDef{}
 	for _, sd := range pkg.Structs {
 		have[sd] = true
+		// A directory package's struct is among the program's own already,
+		// and one named like the program's was written into one Go file
+		// beside it, twice.
+		// The merge leaves both with no path, so the declarations are told
+		// apart by what was written. A body's own type is renamed for its
+		// body later, and two bodies may each declare one.
+		if other, clash := byName[sd.Name]; clash && other.AST != nil && sd.AST != nil && other.AST != sd.AST && sd.Foreign.Name == "" && other.Foreign.Name == "" && sd.BodyOwner == "" && other.BodyOwner == "" {
+			return ir.Decline("", "%s: struct %q is declared again at %s, and this build declares both in one file -- rename one of them",
+				sd.AST.Pos, sd.Name, other.AST.Pos)
+		}
 		byName[sd.Name] = sd
 		if sd.PkgPath() != "" {
 			haveDecl[declKey(sd)] = true
