@@ -2699,6 +2699,10 @@ accepts members of its own family and nothing else. Widgets are one family
 (`ui.node`), the shapes a canvas draws are another (`draw.shape`), the windows
 and build directive at the root of a file a third (`root`, declared in `sngl:builtin` and so in scope everywhere).
 
+A shape may not draw itself, directly or through other shapes: a drawing is
+the paint calls its shapes expand to, so a cycle has no end, even one a prop
+bounds at run time.
+
 A family is declared by a component that is a member of `build.family`, the
 family of families in `sngl:build`. It takes no parameters, has no body, holds
 nothing and is never placed in a tree; it *is* the family, identified by its

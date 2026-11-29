@@ -255,14 +255,8 @@ func emitShape(ni *ir.NodeInst, body *[]ir.Stmt, env drawEnv) {
 	// shape names, which rendered any shape it did not recognize as nothing at
 	// all, silently.
 	if ni.Component != nil && len(ni.Component.Stmts) > 0 {
-		// A shape that renders itself has no finite drawing: expanding its body
-		// meets the same call again, and this pass has no depth to stop at the
-		// way an inliner does. Refused where it is written.
-		//
-		// The other inliners leave a recursive component standing and let the
-		// target instantiate it at run time, which is not open here: a drawing
-		// is a list of paint calls, and there is no node left for a target to
-		// instantiate.
+		// The checker refuses a shape that draws itself
+		// (reportRecursiveShapes); this keeps the expansion finite regardless.
 		if env.inFlight[ni.Component] {
 			if *env.failed == nil {
 				*env.failed = ir.Decline("", "%s: shape %s draws itself: a drawing is the calls that paint it, so there is no depth to stop at",

@@ -4059,6 +4059,7 @@ func (c *checker) checkDeclarationBodies(pkg *ir.Package, extra []*ir.Component)
 	c.checkComponentBodies(pkg)
 	c.reportBodyComponentCollisions(pkg)
 	c.reportBodyComponentCapture(pkg)
+	c.reportRecursiveShapes(pkg)
 
 	return owned
 }
