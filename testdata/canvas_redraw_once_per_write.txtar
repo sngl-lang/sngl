@@ -58,10 +58,10 @@ package main
 import (
 	snglcanvas "duckfam.us/sngl/pkg/go/canvas"
 	"duckfam.us/sngl/pkg/go/fynelayout"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/canvas"
+	"image/color"
 	"os"
 )
 
@@ -72,8 +72,8 @@ type Measurement struct {
 }
 
 type Style struct {
-	Fill        snglcolor.Color
-	Stroke      snglcolor.Color
+	Fill        color.NRGBA
+	Stroke      color.NRGBA
 	StrokeWidth float64
 	LineCap     string
 	LineJoin    string
@@ -135,7 +135,7 @@ func (m *Model) __n3_click_handler() {
 
 func (m *Model) _canvasDraw0(ctx *snglcanvas.Context) {
 	ctx.Save()
-	ApplyStyle(ctx, Style{Fill: snglcolor.Color{R: 51, G: 102, B: 255, A: 255}, Stroke: snglcolor.Color{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
+	ApplyStyle(ctx, Style{Fill: color.NRGBA{R: 51, G: 102, B: 255, A: 255}, Stroke: color.NRGBA{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
 	ctx.Circle(20.0, 20.0, float64(m.frame))
 	ctx.Restore()
 }
@@ -191,4 +191,4 @@ func main() {
 	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:f3ade52e5a09eacdc473d6be8caf8677
+pass sha256:adbd9b1f4cf7447bed137f796beebf0c

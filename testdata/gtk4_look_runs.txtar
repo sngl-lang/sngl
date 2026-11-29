@@ -5075,6 +5075,7 @@ import (
 	"duckfam.us/sngl/lib/platform/gtk4/cgo"
 	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fmt"
+	"image/color"
 	"os"
 	"runtime"
 	"slices"
@@ -5156,7 +5157,7 @@ type Style struct {
 	Left           *Measurement
 	Right          *Measurement
 	ZIndex         *int
-	Color          *snglcolor.Color
+	Color          *color.NRGBA
 	FontSize       *Measurement
 	FontFamily     string
 	FontWeight     string
@@ -5164,9 +5165,9 @@ type Style struct {
 	TextAlign      string
 	MaxLines       *int
 	WhiteSpace     string
-	Background     *snglcolor.Color
+	Background     *color.NRGBA
 	BorderRadius   *Measurement
-	BorderColor    *snglcolor.Color
+	BorderColor    *color.NRGBA
 	BorderWidth    *Measurement
 	Border         string
 	BorderBottom   string
@@ -6794,7 +6795,7 @@ func CssOf(s Style) string {
 	if s.Color == nil {
 		__lt38 = ""
 	} else {
-		__lt38 = (*(s.Color)).Hex()
+		__lt38 = snglcolor.Hex((*(s.Color)))
 	}
 	var __lt40 string
 	if s.FontSize == nil {
@@ -6842,7 +6843,7 @@ func CssOf(s Style) string {
 	if s.Background == nil {
 		__lt44 = ""
 	} else {
-		__lt44 = (*(s.Background)).Hex()
+		__lt44 = snglcolor.Hex((*(s.Background)))
 	}
 	var __lt46 string
 	if s.BorderRadius == nil {
@@ -6860,7 +6861,7 @@ func CssOf(s Style) string {
 	if s.BorderColor == nil {
 		__lt47 = ""
 	} else {
-		__lt47 = (*(s.BorderColor)).Hex()
+		__lt47 = snglcolor.Hex((*(s.BorderColor)))
 	}
 	var __lt49 string
 	if s.BorderWidth == nil {
@@ -8941,4 +8942,4 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/c/gtk4 --
 pass sha256:7452e17144f01a1467db2c2066b95bd4
 -- run/go/gtk4 --
-pass sha256:cf71529697091455fa32b7e867d45f80
+pass sha256:5c78e96bebd033aa0846cfb5e5efc2ef

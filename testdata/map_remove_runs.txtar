@@ -4510,6 +4510,7 @@ import (
 	"duckfam.us/sngl/pkg/go/snglcolor"
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
+	"image/color"
 	"maps"
 	"os"
 	"slices"
@@ -4567,7 +4568,7 @@ type Style struct {
 	Left           *Measurement
 	Right          *Measurement
 	ZIndex         *int
-	Color          *snglcolor.Color
+	Color          *color.NRGBA
 	FontSize       *Measurement
 	FontFamily     string
 	FontWeight     string
@@ -4575,9 +4576,9 @@ type Style struct {
 	TextAlign      string
 	MaxLines       *int
 	WhiteSpace     string
-	Background     *snglcolor.Color
+	Background     *color.NRGBA
 	BorderRadius   *Measurement
-	BorderColor    *snglcolor.Color
+	BorderColor    *color.NRGBA
 	BorderWidth    *Measurement
 	Border         string
 	BorderBottom   string
@@ -4688,10 +4689,10 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	}
 	l := lipgloss.NewStyle()
 	if words && (s.Color != nil) {
-		l = l.Foreground(lipgloss.Color((*(s.Color)).Hex()))
+		l = l.Foreground(lipgloss.Color(snglcolor.Hex((*(s.Color)))))
 	}
 	if s.Background != nil {
-		l = l.Background(lipgloss.Color((*(s.Background)).Hex()))
+		l = l.Background(lipgloss.Color(snglcolor.Hex((*(s.Background)))))
 	}
 	if words && ((s.FontWeight == "bold") || (s.FontWeight == "bolder")) {
 		l = l.Bold(true)
@@ -4714,7 +4715,7 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	if __lt1 {
 		l = l.Border(BorderOf(s))
 		if s.BorderColor != nil {
-			l = l.BorderForeground(lipgloss.Color((*(s.BorderColor)).Hex()))
+			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
 		}
 	}
 	l = l.MarginTop(Side(s.Margin, s.MarginY, s.MarginTop, false))
@@ -5278,7 +5279,7 @@ window.__sngl_boot = () => {
 -- run/c/gtk4 --
 pass sha256:ee7382cbe1f99fd6d59eb4ba87db09c7
 -- run/go/bubbletea --
-pass sha256:6652632b61d9ff949127d4597068ba66
+pass sha256:9bcafd144bd04891358ed022166d6939
 -- run/kotlin/android --
 pass sha256:b1582f7cc3a625daec8dc4d55000944d
 -- run/none/html --

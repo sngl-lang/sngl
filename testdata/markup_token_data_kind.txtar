@@ -54,6 +54,7 @@ import (
 	"duckfam.us/sngl/pkg/go/snglcolor"
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
+	"image/color"
 	"os"
 )
 
@@ -76,17 +77,17 @@ type Run struct {
 }
 
 type Palette struct {
-	Plain       snglcolor.Color
-	Keyword     snglcolor.Color
-	Type        snglcolor.Color
-	Function    snglcolor.Color
-	Variable    snglcolor.Color
-	Constant    snglcolor.Color
-	String      snglcolor.Color
-	Number      snglcolor.Color
-	Comment     snglcolor.Color
-	Operator    snglcolor.Color
-	Punctuation snglcolor.Color
+	Plain       color.NRGBA
+	Keyword     color.NRGBA
+	Type        color.NRGBA
+	Function    color.NRGBA
+	Variable    color.NRGBA
+	Constant    color.NRGBA
+	String      color.NRGBA
+	Number      color.NRGBA
+	Comment     color.NRGBA
+	Operator    color.NRGBA
+	Punctuation color.NRGBA
 }
 
 type Style struct {
@@ -120,7 +121,7 @@ type Style struct {
 	Left           *Measurement
 	Right          *Measurement
 	ZIndex         *int
-	Color          *snglcolor.Color
+	Color          *color.NRGBA
 	FontSize       *Measurement
 	FontFamily     string
 	FontWeight     string
@@ -128,9 +129,9 @@ type Style struct {
 	TextAlign      string
 	MaxLines       *int
 	WhiteSpace     string
-	Background     *snglcolor.Color
+	Background     *color.NRGBA
 	BorderRadius   *Measurement
-	BorderColor    *snglcolor.Color
+	BorderColor    *color.NRGBA
 	BorderWidth    *Measurement
 	Border         string
 	BorderBottom   string
@@ -168,7 +169,7 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func TokenColor(p Palette, kind string) snglcolor.Color {
+func TokenColor(p Palette, kind string) color.NRGBA {
 	if kind == "keyword" {
 		return p.Keyword
 	}
@@ -210,10 +211,10 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	}
 	l := lipgloss.NewStyle()
 	if words && (s.Color != nil) {
-		l = l.Foreground(lipgloss.Color((*(s.Color)).Hex()))
+		l = l.Foreground(lipgloss.Color(snglcolor.Hex((*(s.Color)))))
 	}
 	if s.Background != nil {
-		l = l.Background(lipgloss.Color((*(s.Background)).Hex()))
+		l = l.Background(lipgloss.Color(snglcolor.Hex((*(s.Background)))))
 	}
 	if words && ((s.FontWeight == "bold") || (s.FontWeight == "bolder")) {
 		l = l.Bold(true)
@@ -236,7 +237,7 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	if __lt4 {
 		l = l.Border(BorderOf(s))
 		if s.BorderColor != nil {
-			l = l.BorderForeground(lipgloss.Color((*(s.BorderColor)).Hex()))
+			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
 		}
 	}
 	l = l.MarginTop(Side(s.Margin, s.MarginY, s.MarginTop, false))
@@ -423,7 +424,7 @@ func (m Model) View() tea.View {
 	if m.visible__inst0 {
 		content = ""
 		for _, r := range []Run{Run{Kind: "keyword", Text: "func"}, Run{Kind: "function", Text: "main"}} {
-			content += lipgloss.NewStyle().Foreground(lipgloss.Color(TokenColor(Palette{Plain: snglcolor.Color{}, Keyword: snglcolor.Color{}, Type: snglcolor.Color{}, Function: snglcolor.Color{}, Variable: snglcolor.Color{}, Constant: snglcolor.Color{}, String: snglcolor.Color{}, Number: snglcolor.Color{}, Comment: snglcolor.Color{}, Operator: snglcolor.Color{}, Punctuation: snglcolor.Color{}}, r.Kind).Or(tui.TokenColor(r.Kind, "")))).Faint(r.Kind == "comment").Render(fmt.Sprint(r.Text))
+			content += lipgloss.NewStyle().Foreground(lipgloss.Color(snglcolor.Or(TokenColor(Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{}, Type: color.NRGBA{}, Function: color.NRGBA{}, Variable: color.NRGBA{}, Constant: color.NRGBA{}, String: color.NRGBA{}, Number: color.NRGBA{}, Comment: color.NRGBA{}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, r.Kind), tui.TokenColor(r.Kind, "")))).Faint(r.Kind == "comment").Render(fmt.Sprint(r.Text))
 		}
 		content = BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, false).Render(content)
 	}
@@ -448,9 +449,9 @@ package main
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
 	"duckfam.us/sngl/pkg/go/fynetext"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
+	"image/color"
 	"os"
 )
 
@@ -460,17 +461,17 @@ type Run struct {
 }
 
 type Palette struct {
-	Plain       snglcolor.Color
-	Keyword     snglcolor.Color
-	Type        snglcolor.Color
-	Function    snglcolor.Color
-	Variable    snglcolor.Color
-	Constant    snglcolor.Color
-	String      snglcolor.Color
-	Number      snglcolor.Color
-	Comment     snglcolor.Color
-	Operator    snglcolor.Color
-	Punctuation snglcolor.Color
+	Plain       color.NRGBA
+	Keyword     color.NRGBA
+	Type        color.NRGBA
+	Function    color.NRGBA
+	Variable    color.NRGBA
+	Constant    color.NRGBA
+	String      color.NRGBA
+	Number      color.NRGBA
+	Comment     color.NRGBA
+	Operator    color.NRGBA
+	Punctuation color.NRGBA
 }
 
 // Model holds the state for this SNGL UI.
@@ -491,7 +492,7 @@ func New() *Model {
 	return m
 }
 
-func TokenColor(p Palette, kind string) snglcolor.Color {
+func TokenColor(p Palette, kind string) color.NRGBA {
 	if kind == "keyword" {
 		return p.Keyword
 	}
@@ -571,7 +572,7 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__n0 = fynetext.NewFlow()
 	for _, r := range []Run{Run{Kind: "keyword", Text: "func"}, Run{Kind: "function", Text: "main"}} {
 		m.__n1 = fynetext.NewSpan(fynetext.Style().WithToken(r.Kind))
-		m.__n1.SetColor(TokenColor(Palette{Plain: snglcolor.Color{}, Keyword: snglcolor.Color{}, Type: snglcolor.Color{}, Function: snglcolor.Color{}, Variable: snglcolor.Color{}, Constant: snglcolor.Color{}, String: snglcolor.Color{}, Number: snglcolor.Color{}, Comment: snglcolor.Color{}, Operator: snglcolor.Color{}, Punctuation: snglcolor.Color{}}, r.Kind))
+		m.__n1.SetColor(TokenColor(Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{}, Type: color.NRGBA{}, Function: color.NRGBA{}, Variable: color.NRGBA{}, Constant: color.NRGBA{}, String: color.NRGBA{}, Number: color.NRGBA{}, Comment: color.NRGBA{}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, r.Kind))
 		m.__n2 = fynetext.NewSpan(fynetext.Style())
 		m.__n2.SetText(r.Text)
 		m.__n1.Add(m.__n2)
@@ -722,8 +723,8 @@ fun tokenColor(p: Palette, kind: SnglToken): Color {
     return p.plain
 }
 -- run/go/bubbletea --
-pass sha256:2cbe514f4792a88601dc9bd554574450
+pass sha256:f7038d11c4df4f377108eba90cdb6cf3
 -- run/go/fyne --
-pass sha256:ddf884d42471fa672c312d528d5a3301
+pass sha256:c458baf8211f8e726d72c015302bb3ad
 -- run/kotlin/android --
 pass sha256:3059ceaf63edea5735d4362ead8dd9c6

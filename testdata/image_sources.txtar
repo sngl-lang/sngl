@@ -123,6 +123,7 @@ import (
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
 	"image"
+	"image/color"
 	"os"
 	"strings"
 )
@@ -145,8 +146,8 @@ type Measurement struct {
 }
 
 type Style__draw struct {
-	Fill        snglcolor.Color
-	Stroke      snglcolor.Color
+	Fill        color.NRGBA
+	Stroke      color.NRGBA
 	StrokeWidth float64
 	LineCap     string
 	LineJoin    string
@@ -185,7 +186,7 @@ type Style struct {
 	Left           *Measurement
 	Right          *Measurement
 	ZIndex         *int
-	Color          *snglcolor.Color
+	Color          *color.NRGBA
 	FontSize       *Measurement
 	FontFamily     string
 	FontWeight     string
@@ -193,9 +194,9 @@ type Style struct {
 	TextAlign      string
 	MaxLines       *int
 	WhiteSpace     string
-	Background     *snglcolor.Color
+	Background     *color.NRGBA
 	BorderRadius   *Measurement
-	BorderColor    *snglcolor.Color
+	BorderColor    *color.NRGBA
 	BorderWidth    *Measurement
 	Border         string
 	BorderBottom   string
@@ -257,7 +258,7 @@ var _canvasSurface1 snglcanvas.Surface
 
 func (m *Model) _canvasDraw0(ctx *snglcanvas.Context) {
 	ctx.Save()
-	ApplyStyle(ctx, Style__draw{Fill: snglcolor.Color{R: 51, G: 102, B: 204, A: 255}, Stroke: snglcolor.Color{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
+	ApplyStyle(ctx, Style__draw{Fill: color.NRGBA{R: 51, G: 102, B: 204, A: 255}, Stroke: color.NRGBA{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
 	ctx.Circle(8.0, 8.0, m.radius__inst0)
 	ctx.Restore()
 }
@@ -271,7 +272,7 @@ func (m *Model) _canvasDraw1(ctx *snglcanvas.Context) {
 	ctx.Scale(2.0, 2.0)
 	ctx.ClipRect(0.0, 0.0, 8.0, 8.0)
 	ctx.Save()
-	ApplyStyle(ctx, Style__draw{Fill: snglcolor.Color{R: 255, A: 255}, Stroke: snglcolor.Color{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
+	ApplyStyle(ctx, Style__draw{Fill: color.NRGBA{R: 255, A: 255}, Stroke: color.NRGBA{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
 	ctx.Rect(0.0, 0.0, 8.0, 8.0)
 	ctx.Restore()
 	ctx.Restore()
@@ -321,10 +322,10 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	}
 	l := lipgloss.NewStyle()
 	if words && (s.Color != nil) {
-		l = l.Foreground(lipgloss.Color((*(s.Color)).Hex()))
+		l = l.Foreground(lipgloss.Color(snglcolor.Hex((*(s.Color)))))
 	}
 	if s.Background != nil {
-		l = l.Background(lipgloss.Color((*(s.Background)).Hex()))
+		l = l.Background(lipgloss.Color(snglcolor.Hex((*(s.Background)))))
 	}
 	if words && ((s.FontWeight == "bold") || (s.FontWeight == "bolder")) {
 		l = l.Bold(true)
@@ -347,7 +348,7 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	if __lt7 {
 		l = l.Border(BorderOf(s))
 		if s.BorderColor != nil {
-			l = l.BorderForeground(lipgloss.Color((*(s.BorderColor)).Hex()))
+			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
 		}
 	}
 	l = l.MarginTop(Side(s.Margin, s.MarginY, s.MarginTop, false))
@@ -658,7 +659,7 @@ func (m Model) View() tea.View {
 		var content_3 string
 		if m.failed__inst0 || !m.hasPhoto__inst0 {
 			content_3Text := fmt.Sprint("JD")
-			content_3 = tui.Within(BoxLook(Style{Width: snglSome(Measurement{Px: 40}), Height: snglSome(Measurement{Px: 40}), FlexDirection: "unset", AlignItems: "center", JustifyContent: "center", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "center", WhiteSpace: "unset", Background: snglSome(snglcolor.Color{R: 204, G: 204, B: 204, A: 255}), BorderRadius: snglSome(Measurement{Px: 20}), BorderStyle: "unset", Display: "inlineFlex", ListStyleType: "unset"}, true), tui.Avail(m.width), content_3Text).Render(content_3Text)
+			content_3 = tui.Within(BoxLook(Style{Width: snglSome(Measurement{Px: 40}), Height: snglSome(Measurement{Px: 40}), FlexDirection: "unset", AlignItems: "center", JustifyContent: "center", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "center", WhiteSpace: "unset", Background: snglSome(color.NRGBA{R: 204, G: 204, B: 204, A: 255}), BorderRadius: snglSome(Measurement{Px: 20}), BorderStyle: "unset", Display: "inlineFlex", ListStyleType: "unset"}, true), tui.Avail(m.width), content_3Text).Render(content_3Text)
 		} else {
 			content_3Look := BoxLook(Style{Width: snglSome(Measurement{Px: 40}), Height: snglSome(Measurement{Px: 40}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderRadius: snglSome(Measurement{Px: 20}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)
 			var content_3Children []string
@@ -725,12 +726,12 @@ import (
 	snglcanvas "duckfam.us/sngl/pkg/go/canvas"
 	"duckfam.us/sngl/pkg/go/fynelayout"
 	"duckfam.us/sngl/pkg/go/fynetext"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/canvas"
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/widget"
+	"image/color"
 	"os"
 )
 
@@ -741,8 +742,8 @@ type Measurement struct {
 }
 
 type Style struct {
-	Fill        snglcolor.Color
-	Stroke      snglcolor.Color
+	Fill        color.NRGBA
+	Stroke      color.NRGBA
 	StrokeWidth float64
 	LineCap     string
 	LineJoin    string
@@ -830,7 +831,7 @@ func (m *Model) __renderSlot1(__parent *fyne.Container) {
 					__n4 := widget.NewLabel("")
 					__n4__box := fynelayout.NewBox(__n4)
 					__n4.SetText("JD")
-					__n4__box.SetLook(fynelayout.Look{Width: 40.0, Height: 40.0, Cross: 2, Justify: 1, Fill: snglcolor.Color{R: 204, G: 204, B: 204, A: 255}, Stroke: snglcolor.Color{}, Radius: 20.0, TextColor: snglcolor.Color{}, TextAlign: 2})
+					__n4__box.SetLook(fynelayout.Look{Width: 40.0, Height: 40.0, Cross: 2, Justify: 1, Fill: color.NRGBA{R: 204, G: 204, B: 204, A: 255}, Stroke: color.NRGBA{}, Radius: 20.0, TextColor: color.NRGBA{}, TextAlign: 2})
 					fynelayout.InsertBefore(__parent, m.__slot1_at, __n4__box)
 					m.__slot1 = append(m.__slot1, __n4__box)
 				} else {
@@ -925,7 +926,7 @@ func (m *Model) __n16_click_handler() {
 
 func (m *Model) _canvasDraw0(ctx *snglcanvas.Context) {
 	ctx.Save()
-	ApplyStyle(ctx, Style{Fill: snglcolor.Color{R: 51, G: 102, B: 204, A: 255}, Stroke: snglcolor.Color{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
+	ApplyStyle(ctx, Style{Fill: color.NRGBA{R: 51, G: 102, B: 204, A: 255}, Stroke: color.NRGBA{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
 	ctx.Circle(8.0, 8.0, m.radius__inst0)
 	ctx.Restore()
 }
@@ -939,7 +940,7 @@ func (m *Model) _canvasDraw1(ctx *snglcanvas.Context) {
 	ctx.Scale(2.0, 2.0)
 	ctx.ClipRect(0.0, 0.0, 8.0, 8.0)
 	ctx.Save()
-	ApplyStyle(ctx, Style{Fill: snglcolor.Color{R: 255, A: 255}, Stroke: snglcolor.Color{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
+	ApplyStyle(ctx, Style{Fill: color.NRGBA{R: 255, A: 255}, Stroke: color.NRGBA{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
 	ctx.Rect(0.0, 0.0, 8.0, 8.0)
 	ctx.Restore()
 	ctx.Restore()
@@ -947,7 +948,7 @@ func (m *Model) _canvasDraw1(ctx *snglcanvas.Context) {
 
 func (m *Model) _canvasDraw2(ctx *snglcanvas.Context) {
 	ctx.Save()
-	ApplyStyle(ctx, Style{Fill: snglcolor.Color{G: 170, A: 255}, Stroke: snglcolor.Color{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
+	ApplyStyle(ctx, Style{Fill: color.NRGBA{G: 170, A: 255}, Stroke: color.NRGBA{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
 	ctx.Circle(8.0, 8.0, 6.0)
 	ctx.Restore()
 }
@@ -1091,7 +1092,7 @@ func new__child0Instance(__model *Model, __a___p0 bool, __a___p1 string, __a___o
 	c.__n3 = fynelayout.NewImage()
 	c.__n3__box = fynelayout.NewBox(c.__n3)
 	c.__n3.SetFit("cover")
-	c.__n3__box.SetLook(fynelayout.Look{Width: 40.0, Height: 40.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, Radius: 20.0, TextColor: snglcolor.Color{}})
+	c.__n3__box.SetLook(fynelayout.Look{Width: 40.0, Height: 40.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, Radius: 20.0, TextColor: color.NRGBA{}})
 	c.__n3.OnTapped = func() {
 	}
 	c.__n3.OnLoad = func() {
@@ -1169,8 +1170,8 @@ package main
 
 import (
 	"duckfam.us/sngl/lib/platform/gtk4/cgo"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fmt"
+	"image/color"
 	"os"
 	"runtime"
 	"slices"
@@ -1255,8 +1256,8 @@ type _NamedKey struct {
 }
 
 type Style struct {
-	Fill        snglcolor.Color
-	Stroke      snglcolor.Color
+	Fill        color.NRGBA
+	Stroke      color.NRGBA
 	StrokeWidth float64
 	LineCap     string
 	LineJoin    string
@@ -2663,7 +2664,7 @@ func _pictureLetGo(pic cgo.Object) {
 	}
 }
 
-func Source(ctx cgo.CairoContext, c snglcolor.Color) {
+func Source(ctx cgo.CairoContext, c color.NRGBA) {
 	cgo.CairoSetSourceRgba(ctx, (float64(c.R) / 255.0), (float64(c.G) / 255.0), (float64(c.B) / 255.0), (float64(c.A) / 255.0))
 }
 
@@ -5282,7 +5283,7 @@ func __drawing0_paint_handler(ctx cgo.CairoContext) {
 	cgo.CairoSave(ctx)
 	cgo.CairoNewSubPath(ctx)
 	cgo.CairoArc(ctx, 8.0, 8.0, m.radius__inst0, 0.0, 6.283185307179586)
-	Paint(ctx, Style{Fill: snglcolor.Color{R: 51, G: 102, B: 204, A: 255}, Stroke: snglcolor.Color{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
+	Paint(ctx, Style{Fill: color.NRGBA{R: 51, G: 102, B: 204, A: 255}, Stroke: color.NRGBA{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
 	cgo.CairoRestore(ctx)
 }
 
@@ -5295,7 +5296,7 @@ func __drawing1_paint_handler(ctx cgo.CairoContext) {
 	cgo.CairoClip(ctx)
 	cgo.CairoSave(ctx)
 	cgo.CairoRectangle(ctx, 0.0, 0.0, 8.0, 8.0)
-	Paint(ctx, Style{Fill: snglcolor.Color{R: 255, A: 255}, Stroke: snglcolor.Color{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
+	Paint(ctx, Style{Fill: color.NRGBA{R: 255, A: 255}, Stroke: color.NRGBA{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
 	cgo.CairoRestore(ctx)
 	cgo.CairoRestore(ctx)
 }
@@ -5311,7 +5312,7 @@ func __drawing2_paint_handler(ctx cgo.CairoContext) {
 	cgo.CairoSave(ctx)
 	cgo.CairoNewSubPath(ctx)
 	cgo.CairoArc(ctx, 8.0, 8.0, 6.0, 0.0, 6.283185307179586)
-	Paint(ctx, Style{Fill: snglcolor.Color{G: 170, A: 255}, Stroke: snglcolor.Color{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
+	Paint(ctx, Style{Fill: color.NRGBA{G: 170, A: 255}, Stroke: color.NRGBA{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
 	cgo.CairoRestore(ctx)
 }
 
@@ -6718,11 +6719,11 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:de50de046fa35ea9a2c763a8fbea5b84
+pass sha256:13a8111353dcd57a3bf30e26a4b947ac
 -- run/go/fyne --
-pass sha256:c0ce8b5d6eeb32a74db74f654b9fecbb
+pass sha256:e3bce1c47c7bb56e59665bd9cd313f63
 -- run/go/gtk4 --
-pass sha256:0c6dc953dd49500a4f3701b0902387c4
+pass sha256:7e7a77006d07cf9100cd3160c7482cf6
 -- run/kotlin/android --
 pass sha256:d7efa0e4789e15c22d298057dd5858d9
 -- run/none/html --

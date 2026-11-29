@@ -29,10 +29,10 @@ package main
 
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/widget"
+	"image/color"
 	"os"
 )
 
@@ -73,7 +73,7 @@ type Style struct {
 	Left           *Measurement
 	Right          *Measurement
 	ZIndex         *int
-	Color          *snglcolor.Color
+	Color          *color.NRGBA
 	FontSize       *Measurement
 	FontFamily     string
 	FontWeight     string
@@ -81,9 +81,9 @@ type Style struct {
 	TextAlign      string
 	MaxLines       *int
 	WhiteSpace     string
-	Background     *snglcolor.Color
+	Background     *color.NRGBA
 	BorderRadius   *Measurement
-	BorderColor    *snglcolor.Color
+	BorderColor    *color.NRGBA
 	BorderWidth    *Measurement
 	Border         string
 	BorderBottom   string
@@ -203,10 +203,10 @@ func JustifyOf(j string) int {
 	return __lt5
 }
 
-func Paint(c__r0 *snglcolor.Color) snglcolor.Color {
-	var __lt6 snglcolor.Color
+func Paint(c__r0 *color.NRGBA) color.NRGBA {
+	var __lt6 color.NRGBA
 	if c__r0 == nil {
-		__lt6 = snglcolor.Color{}
+		__lt6 = color.NRGBA{}
 	} else {
 		__lt6 = (*(c__r0))
 	}
@@ -340,7 +340,7 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__n0.OnVisible = m.__n0_visible_handler
 	m.__n3 = fynelayout.NewVBox()
 	m.__n3__box = fynelayout.NewBox(m.__n3)
-	m.__n3__box.SetLook(fynelayout.Look{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, Cursor: 4})
+	m.__n3__box.SetLook(fynelayout.Look{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, Cursor: 4})
 	m.__n4 = widget.NewLabel("")
 	m.__n4.SetText("open")
 	m.__n3.Add(m.__n4)
@@ -348,7 +348,7 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__n1__box = fynelayout.NewBox(m.__n1)
 	m.__n1.SetText(m.value__inst0)
 	m.__n1.SetPlaceHolder("")
-	m.__n1__box.SetLook(fynelayout.Look{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, Cursor: 2})
+	m.__n1__box.SetLook(fynelayout.Look{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, Cursor: 2})
 	m.__n1.OnChanged = m.__n1_input_handler
 	m.__n1.OnCommit = m.__n1_change_handler
 	m.__n1.OnSubmitted = m.__n1_submit_handler
@@ -357,7 +357,7 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__n5 = widget.NewLabel("")
 	m.__n5__box = fynelayout.NewBox(m.__n5)
 	m.__n5.SetText("drag")
-	m.__n5__box.SetLook(fynelayout.Look{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, Cursor: 5})
+	m.__n5__box.SetLook(fynelayout.Look{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, Cursor: 5})
 	m.__n3.Add(m.__n5__box)
 	var __lt10 string
 	if m.busy {
@@ -383,4 +383,4 @@ func main() {
 	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:a5726582fd08e4cac65657485afd6bee
+pass sha256:334c4345cabcc5415cfaa398adb56356

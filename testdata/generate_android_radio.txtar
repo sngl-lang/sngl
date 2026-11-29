@@ -69,7 +69,7 @@ package main
 
 import (
 	"duckfam.us/sngl/lib/platform/win32/cgo"
-	"duckfam.us/sngl/pkg/go/snglcolor"
+	"image/color"
 	"runtime"
 	"slices"
 )
@@ -171,7 +171,7 @@ type Style struct {
 	Left           *Measurement
 	Right          *Measurement
 	ZIndex         *int
-	Color          *snglcolor.Color
+	Color          *color.NRGBA
 	FontSize       *Measurement
 	FontFamily     string
 	FontWeight     string
@@ -179,9 +179,9 @@ type Style struct {
 	TextAlign      string
 	MaxLines       *int
 	WhiteSpace     string
-	Background     *snglcolor.Color
+	Background     *color.NRGBA
 	BorderRadius   *Measurement
-	BorderColor    *snglcolor.Color
+	BorderColor    *color.NRGBA
 	BorderWidth    *Measurement
 	Border         string
 	BorderBottom   string
@@ -1545,7 +1545,7 @@ func AlignOf(a string) int {
 	return __lt43
 }
 
-func Rgb(c *snglcolor.Color) int {
+func Rgb(c *color.NRGBA) int {
 	if (c != nil) && ((*(c)).A != 0) {
 		return (((int((*(c)).R) * 65536) + (int((*(c)).G) * 256)) + int((*(c)).B))
 	}
@@ -3608,6 +3608,6 @@ private class FlexedNode : Modifier.Node() {
     }
 }
 -- run/go/win32 --
-pass sha256:151d602765802f01bf65f6b008dee405
+pass sha256:fc90e563c296aad9b8e7092c119a0437
 -- run/kotlin/android --
 pass sha256:e84005c08cf99110ed8f47dd4c1c50c9

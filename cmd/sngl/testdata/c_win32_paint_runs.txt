@@ -102,7 +102,7 @@ sha256:e10da275d75a56ac4bb08f2417272b20
   ]
 }
 -- testrun/win32/go/paint.sngl/main/1 --
-sha256:359fbf8fc387ac856470ab055816329e
+sha256:a0f8c38ad6d69e7dbf15fb2bf5296af7
 {
   "results": [
     {
@@ -112,7 +112,7 @@ sha256:359fbf8fc387ac856470ab055816329e
   ]
 }
 -- testrun/win32/go/paint.sngl/main/2 --
-sha256:03350082e0189e890995eb1c7a34794c
+sha256:c9ff122ed28b21555125abffaa615408
 {
   "results": [
     {

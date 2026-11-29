@@ -51,9 +51,9 @@ package main
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
 	"duckfam.us/sngl/pkg/go/fynetext"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
+	"image/color"
 	"os"
 )
 
@@ -63,17 +63,17 @@ type Run struct {
 }
 
 type Palette struct {
-	Plain       snglcolor.Color
-	Keyword     snglcolor.Color
-	Type        snglcolor.Color
-	Function    snglcolor.Color
-	Variable    snglcolor.Color
-	Constant    snglcolor.Color
-	String      snglcolor.Color
-	Number      snglcolor.Color
-	Comment     snglcolor.Color
-	Operator    snglcolor.Color
-	Punctuation snglcolor.Color
+	Plain       color.NRGBA
+	Keyword     color.NRGBA
+	Type        color.NRGBA
+	Function    color.NRGBA
+	Variable    color.NRGBA
+	Constant    color.NRGBA
+	String      color.NRGBA
+	Number      color.NRGBA
+	Comment     color.NRGBA
+	Operator    color.NRGBA
+	Punctuation color.NRGBA
 }
 
 // Model holds the state for this SNGL UI.
@@ -105,7 +105,7 @@ func New() *Model {
 	return m
 }
 
-func TokenColor(p Palette, kind string) snglcolor.Color {
+func TokenColor(p Palette, kind string) color.NRGBA {
 	if kind == "keyword" {
 		return p.Keyword
 	}
@@ -160,7 +160,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 					__n0 := fynetext.NewFlow()
 					for _, r := range m.runs {
 						__n1 := fynetext.NewSpan(fynetext.Style().WithToken(r.Kind))
-						__n1.SetColor(TokenColor(Palette{Plain: snglcolor.Color{}, Keyword: snglcolor.Color{}, Type: snglcolor.Color{}, Function: snglcolor.Color{}, Variable: snglcolor.Color{}, Constant: snglcolor.Color{}, String: snglcolor.Color{}, Number: snglcolor.Color{}, Comment: snglcolor.Color{}, Operator: snglcolor.Color{}, Punctuation: snglcolor.Color{}}, r.Kind))
+						__n1.SetColor(TokenColor(Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{}, Type: color.NRGBA{}, Function: color.NRGBA{}, Variable: color.NRGBA{}, Constant: color.NRGBA{}, String: color.NRGBA{}, Number: color.NRGBA{}, Comment: color.NRGBA{}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, r.Kind))
 						__n2 := fynetext.NewSpan(fynetext.Style())
 						__n2.SetText(r.Text)
 						__n1.Add(__n2)
@@ -180,7 +180,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 					} else {
 						__lt11 = "type"
 					}
-					__n3.SetColor(TokenColor(Palette{Plain: snglcolor.Color{}, Keyword: snglcolor.Color{}, Type: snglcolor.Color{}, Function: snglcolor.Color{}, Variable: snglcolor.Color{}, Constant: snglcolor.Color{}, String: snglcolor.Color{}, Number: snglcolor.Color{}, Comment: snglcolor.Color{}, Operator: snglcolor.Color{}, Punctuation: snglcolor.Color{}}, __lt11))
+					__n3.SetColor(TokenColor(Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{}, Type: color.NRGBA{}, Function: color.NRGBA{}, Variable: color.NRGBA{}, Constant: color.NRGBA{}, String: color.NRGBA{}, Number: color.NRGBA{}, Comment: color.NRGBA{}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, __lt11))
 					__n4 := fynetext.NewSpan(fynetext.Style())
 					__n4.SetText("t")
 					__n3.Add(__n4)
@@ -276,4 +276,4 @@ func main() {
 	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:7299bd808fd6be1cff539231c53aa213
+pass sha256:ae21588ae2c78a334d7daa86e5ea5610

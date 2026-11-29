@@ -39,9 +39,9 @@ package main
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
 	"duckfam.us/sngl/pkg/go/fynetext"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
+	"image/color"
 	"os"
 )
 
@@ -51,17 +51,17 @@ type Run struct {
 }
 
 type Palette struct {
-	Plain       snglcolor.Color
-	Keyword     snglcolor.Color
-	Type        snglcolor.Color
-	Function    snglcolor.Color
-	Variable    snglcolor.Color
-	Constant    snglcolor.Color
-	String      snglcolor.Color
-	Number      snglcolor.Color
-	Comment     snglcolor.Color
-	Operator    snglcolor.Color
-	Punctuation snglcolor.Color
+	Plain       color.NRGBA
+	Keyword     color.NRGBA
+	Type        color.NRGBA
+	Function    color.NRGBA
+	Variable    color.NRGBA
+	Constant    color.NRGBA
+	String      color.NRGBA
+	Number      color.NRGBA
+	Comment     color.NRGBA
+	Operator    color.NRGBA
+	Punctuation color.NRGBA
 }
 
 // Model holds the state for this SNGL UI.
@@ -82,7 +82,7 @@ func New() *Model {
 	return m
 }
 
-func TokenColor(p Palette, kind string) snglcolor.Color {
+func TokenColor(p Palette, kind string) color.NRGBA {
 	if kind == "keyword" {
 		return p.Keyword
 	}
@@ -162,7 +162,7 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__n0 = fynetext.NewFlow()
 	for _, r := range []Run{Run{Kind: "keyword", Text: "func"}, Run{Kind: "function", Text: "main"}} {
 		m.__n1 = fynetext.NewSpan(fynetext.Style().WithToken(r.Kind))
-		m.__n1.SetColor(TokenColor(Palette{Plain: snglcolor.Color{}, Keyword: snglcolor.Color{}, Type: snglcolor.Color{}, Function: snglcolor.Color{}, Variable: snglcolor.Color{}, Constant: snglcolor.Color{}, String: snglcolor.Color{}, Number: snglcolor.Color{}, Comment: snglcolor.Color{}, Operator: snglcolor.Color{}, Punctuation: snglcolor.Color{}}, r.Kind))
+		m.__n1.SetColor(TokenColor(Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{}, Type: color.NRGBA{}, Function: color.NRGBA{}, Variable: color.NRGBA{}, Constant: color.NRGBA{}, String: color.NRGBA{}, Number: color.NRGBA{}, Comment: color.NRGBA{}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, r.Kind))
 		m.__n2 = fynetext.NewSpan(fynetext.Style())
 		m.__n2.SetText(r.Text)
 		m.__n1.Add(m.__n2)
@@ -181,4 +181,4 @@ func main() {
 	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:ddf884d42471fa672c312d528d5a3301
+pass sha256:c458baf8211f8e726d72c015302bb3ad

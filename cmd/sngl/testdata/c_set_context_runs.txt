@@ -87,7 +87,7 @@ sha256:b6c8250c252fa34f2c11b4396108e37b
   ]
 }
 -- testrun/win32/go/app.sngl/page/1 --
-sha256:4f9f313e8f4ae061f36c146506964656
+sha256:e0b1bb3b36e3d777e1850c3cb9447a8e
 {
   "results": [
     {

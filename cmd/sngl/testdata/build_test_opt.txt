@@ -30,7 +30,7 @@ window {
     main
 }
 -- testrun/build/bubbletea/go/bt.sngl/1 --
-sha256:652bca0a0635e179dadd3fb972ed58a5
+sha256:bac0335ed2df5b84d962d0db50addfe1
 {
   "stdout": "tapp"
 }

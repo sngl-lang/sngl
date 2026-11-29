@@ -50,7 +50,7 @@ window {
     main
 }
 -- testrun/build/bubbletea/go/bt.sngl/1 --
-sha256:99aef59b147d6caeeb9b1b1bd126180b
+sha256:8b8f668670e9a347a9af2fe7557ce079
 {
   "stdout": "np"
 }

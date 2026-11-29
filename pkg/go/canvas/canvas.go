@@ -170,12 +170,11 @@ func (c *Context) ClipRect(x, y, w, h float64) {
 func (c *Context) ApplyStyle(s Style) { c.pending = s }
 
 // Style setters used by generated code (avoids emitting struct literals).
-// Color params are int to match the generated Color struct fields.
-func (c *Context) SetFill(r, g, b, a int) {
-	c.pending.Fill = color.NRGBA{uint8(r), uint8(g), uint8(b), uint8(a)}
+func (c *Context) SetFill(r, g, b, a uint8) {
+	c.pending.Fill = color.NRGBA{r, g, b, a}
 }
-func (c *Context) SetStroke(r, g, b, a int) {
-	c.pending.Stroke = color.NRGBA{uint8(r), uint8(g), uint8(b), uint8(a)}
+func (c *Context) SetStroke(r, g, b, a uint8) {
+	c.pending.Stroke = color.NRGBA{r, g, b, a}
 }
 func (c *Context) SetStrokeWidth(w float64) { c.pending.StrokeWidth = w }
 func (c *Context) SetFont(size float64, family string) {

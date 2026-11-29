@@ -16509,8 +16509,8 @@ package main
 
 import (
 	"duckfam.us/sngl/lib/platform/win32/cgo"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fmt"
+	"image/color"
 	"runtime"
 	"slices"
 	"strings"
@@ -16655,7 +16655,7 @@ type Style struct {
 	Left           *Measurement
 	Right          *Measurement
 	ZIndex         *int
-	Color          *snglcolor.Color
+	Color          *color.NRGBA
 	FontSize       *Measurement
 	FontFamily     string
 	FontWeight     string
@@ -16663,9 +16663,9 @@ type Style struct {
 	TextAlign      string
 	MaxLines       *int
 	WhiteSpace     string
-	Background     *snglcolor.Color
+	Background     *color.NRGBA
 	BorderRadius   *Measurement
-	BorderColor    *snglcolor.Color
+	BorderColor    *color.NRGBA
 	BorderWidth    *Measurement
 	Border         string
 	BorderBottom   string
@@ -17588,7 +17588,7 @@ func AlignOf(a string) int {
 	return __lt18
 }
 
-func Rgb(c *snglcolor.Color) int {
+func Rgb(c *color.NRGBA) int {
 	if (c != nil) && ((*(c)).A != 0) {
 		return (((int((*(c)).R) * 65536) + (int((*(c)).G) * 256)) + int((*(c)).B))
 	}
@@ -19984,4 +19984,4 @@ pass sha256:4115c382295df592c1f48f3a00a7f8ac
 -- run/go/gtk4 --
 pass sha256:ac4beec1bcde6eef3f6c0492e3461347
 -- run/go/win32 --
-pass sha256:6042004a418c92155e71055908bc8147
+pass sha256:1cbde74db9ef382d493c587f9d1e47f8

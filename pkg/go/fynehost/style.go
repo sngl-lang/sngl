@@ -1,13 +1,13 @@
 package fynehost
 
 import (
+	"image/color"
 	"reflect"
 	"strings"
 
 	fyne "fyne.io/fyne/v2"
 
 	"duckfam.us/sngl/pkg/go/fynelayout"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"duckfam.us/sngl/pkg/go/snglhost"
 )
 
@@ -46,16 +46,16 @@ func decodeLook(v any) fynelayout.Look {
 
 func setWire(dst reflect.Value, v any) {
 	switch dst.Interface().(type) {
-	case snglcolor.Color:
+	case color.NRGBA:
 		rec, ok := v.(snglhost.WireStruct)
 		if !ok {
 			return
 		}
-		dst.Set(reflect.ValueOf(snglcolor.Color{
-			R: int(num(structField(rec, "r"))),
-			G: int(num(structField(rec, "g"))),
-			B: int(num(structField(rec, "b"))),
-			A: int(num(structField(rec, "a"))),
+		dst.Set(reflect.ValueOf(color.NRGBA{
+			R: uint8(num(structField(rec, "r"))),
+			G: uint8(num(structField(rec, "g"))),
+			B: uint8(num(structField(rec, "b"))),
+			A: uint8(num(structField(rec, "a"))),
 		}))
 	case bool:
 		b, _ := v.(bool)

@@ -249,7 +249,7 @@ sha256:fbac530db0bd6bc5b9cf9cb20088aa95
   ]
 }
 -- testrun/bubbletea/go/answered.sngl/ended/1 --
-sha256:fb17d56e7fd5e989241a890f2df1c724
+sha256:7b40e0fb97cd070240a7ea9e347d2a15
 {
   "results": [
     {
@@ -259,7 +259,7 @@ sha256:fb17d56e7fd5e989241a890f2df1c724
   ]
 }
 -- testrun/bubbletea/go/ended.sngl/ended/1 --
-sha256:8ca38b0d86fdfe0c58875b034a87d702
+sha256:0c58a9ed268b44863088ec2e203b1a2a
 {
   "results": [
     {

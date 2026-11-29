@@ -2,6 +2,7 @@ package fynelayout_test
 
 import (
 	"fmt"
+	"image/color"
 	"testing"
 
 	"fyne.io/fyne/v2"
@@ -9,7 +10,6 @@ import (
 	"fyne.io/fyne/v2/widget"
 
 	"duckfam.us/sngl/pkg/go/fynelayout"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 )
 
 // BenchmarkSlotRenderUnderABox renders a fifteen-row table of five labels a
@@ -22,7 +22,7 @@ func BenchmarkSlotRenderUnderABox(b *testing.B) {
 			c := fynelayout.NewVBox()
 			box := fynelayout.NewBox(c)
 			if bc.themed {
-				box.SetLook(fynelayout.Look{TextColor: snglcolor.Color{R: 255, A: 255}})
+				box.SetLook(fynelayout.Look{TextColor: color.NRGBA{R: 255, A: 255}})
 			} else {
 				box.SetLook(fynelayout.Look{PaddingTop: 1})
 			}

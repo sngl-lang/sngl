@@ -1464,7 +1464,7 @@ sha256:afff568cd3ed7ed8e93ffcdfa9856500
   ]
 }
 -- testrun/win32/go/app.sngl/controls/1 --
-sha256:4b373d97c3e0c2d485151ca950d2e407
+sha256:677e8ce2ec9b102c344365fc4e498565
 {
   "results": [
     {
@@ -1474,7 +1474,7 @@ sha256:4b373d97c3e0c2d485151ca950d2e407
   ]
 }
 -- testrun/win32/go/app.sngl/controls/2 --
-sha256:a14befb14d54e385e952902dc8879ca5
+sha256:1ff5f8f413f99ae5a0e375c14ae8559d
 {
   "results": [
     {
@@ -1484,7 +1484,7 @@ sha256:a14befb14d54e385e952902dc8879ca5
   ]
 }
 -- testrun/win32/go/app.sngl/grids/1 --
-sha256:2095a53f76c358eb3d00629b1ebe9dd6
+sha256:d03a658d419c92e68b60b9d8025acd1a
 {
   "results": [
     {
@@ -1494,7 +1494,7 @@ sha256:2095a53f76c358eb3d00629b1ebe9dd6
   ]
 }
 -- testrun/win32/go/app.sngl/grids/2 --
-sha256:f8ea995f67625fc7f15f31348cac4141
+sha256:997b25e952faf18924377fee31fff322
 {
   "results": [
     {
@@ -1504,7 +1504,7 @@ sha256:f8ea995f67625fc7f15f31348cac4141
   ]
 }
 -- testrun/win32/go/app.sngl/lines/1 --
-sha256:90383b665084394b9710d1b6d066597a
+sha256:4496ffe8cb8fc6a65016769fd61d1026
 {
   "results": [
     {
@@ -1514,7 +1514,7 @@ sha256:90383b665084394b9710d1b6d066597a
   ]
 }
 -- testrun/win32/go/app.sngl/lines/2 --
-sha256:185c223bd9b2c808ec9b60402ca38c3d
+sha256:1d3be744574f78603fd9019dbe99fb0e
 {
   "results": [
     {
@@ -1524,7 +1524,7 @@ sha256:185c223bd9b2c808ec9b60402ca38c3d
   ]
 }
 -- testrun/win32/go/app.sngl/panels/1 --
-sha256:7291e5adf93d4f0b2e1c6b1571f6ad26
+sha256:f03b3db34cac5a71dd52f322230b37b0
 {
   "results": [
     {
@@ -1534,7 +1534,7 @@ sha256:7291e5adf93d4f0b2e1c6b1571f6ad26
   ]
 }
 -- testrun/win32/go/app.sngl/panels/2 --
-sha256:f3c230d208a7a29a701ff9c820f97725
+sha256:ef438571488dc9511f9c850dc6399416
 {
   "results": [
     {
@@ -1544,7 +1544,7 @@ sha256:f3c230d208a7a29a701ff9c820f97725
   ]
 }
 -- testrun/win32/go/app.sngl/presses/1 --
-sha256:05ac04118da6fa3541b62be48c06a36d
+sha256:9108c7892d4145e8317b6556f4a8a65c
 {
   "results": [
     {
@@ -1554,7 +1554,7 @@ sha256:05ac04118da6fa3541b62be48c06a36d
   ]
 }
 -- testrun/win32/go/app.sngl/presses/2 --
-sha256:2cf6fb623e531425be58c3f6dd056cfd
+sha256:9fcf5d79a92dc43dd383f1c8fd075f03
 {
   "results": [
     {

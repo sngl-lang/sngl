@@ -15,15 +15,21 @@ import (
 	"duckfam.us/sngl/ir"
 )
 
-// SNGL's built-in `color` maps to the shared pkg/go/snglcolor.Color struct
-// (int channels), so both string contexts (via Color.String()) and canvas
-// contexts (reading .R/.G/.B/.A) work off one type. colorImportPath is
+// SNGL's built-in `color` is image/color's NRGBA, whose fields are the
+// struct's own; pkg/go/snglcolor formats one as a string. colorImportPath is
 // registered on demand at the emit sites that actually reference the type:
 // StructLit (a color value) and the canvas emitters (Style decls).
 const (
-	colorImportPath = "duckfam.us/sngl/pkg/go/snglcolor"
-	colorGoType     = "snglcolor.Color"
+	colorImportPath = "image/color"
+	colorGoType     = "color.NRGBA"
+	colorFormatPath = "duckfam.us/sngl/pkg/go/snglcolor"
 )
+
+// ColorString is a color value as its CSS string.
+func (gc *GoIRContext) ColorString(operand string) string {
+	gc.RequireImport(colorFormatPath)
+	return "snglcolor.String(" + operand + ")"
+}
 
 // GoIRContext translates IR expressions and statements into Go code.
 type GoIRContext struct {
@@ -1995,6 +2001,8 @@ func (gc *GoIRContext) evalConversion(n *ir.Conversion) string {
 		// "2024-03-05 00:00:00 +0000 UTC".
 		if src := n.Operand.ExprType(); src != nil {
 			switch {
+			case ir.IsColorStruct(src):
+				return gc.ColorString(operand)
 			case ir.IsDateStruct(src):
 				return operand + `.Format("2006-01-02")`
 			case ir.IsDateTimeStruct(src):

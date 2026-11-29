@@ -244,9 +244,7 @@ func init() {
 	})
 
 	// --- color ---
-	// A method of the value, so nothing to import: a test file naming no
-	// other color imported snglcolor and did not build.
-	reg("color.hex", func(a []string) string { return a[0] + ".Hex()" })
+	regImp("color.hex", []string{"duckfam.us/sngl/pkg/go/snglcolor"}, func(a []string) string { return "snglcolor.Hex(" + a[0] + ")" })
 
 	// --- File ---
 	// Alert.* is deliberately absent: GoIRContext.evalAlertCall owns it, so a

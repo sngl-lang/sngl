@@ -1,0 +1,29 @@
+A color is uint8 channels, and Go holds it as image/color's NRGBA, whose
+channels are too. The runtime's own snglcolor.Color held them as int, so a
+color built from channels known only when the program runs, or a fill
+handed to a canvas, did not compile.
+
+-- main.sngl --
+import ui "sngl:ui"
+import draw "sngl:ui/draw"
+
+output {
+    go {
+        fyne
+    }
+}
+
+func shade(on bool) color {
+    var level uint8 = on ? 200 : 40
+    return color.rgb(level, level, level)
+}
+
+ui.window {
+    var lit = false
+    draw.canvas {
+        draw.rect(0, 0, 10, 10, {fill=shade(lit)})
+    }
+    ui.text(value=shade(lit).hex(), @click {
+        lit = !lit
+    })
+}

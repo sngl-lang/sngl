@@ -71,7 +71,7 @@ window {
     Greeter
 }
 -- testrun/bubbletea/go/app.sngl/Greeter/1 --
-sha256:7e064cfcdeb50014c09c5573ec58db57
+sha256:0131eca4f110e8479be6b807e792da80
 {
   "results": [
     {

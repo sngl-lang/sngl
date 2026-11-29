@@ -92,14 +92,11 @@ var StructDecls = map[string]string{
 		"}\n",
 }
 
-// Color is the SNGL `color` type. On Go it maps to the shared
-// pkg/go/snglcolor.Color struct (int RGBA channels), so a color value is the
-// same type whether it flows into a Style field or is coerced to a CSS
-// string elsewhere. Canvas emitters must register ColorImportPath when they
-// emit Style. Kept in sync with lib/types.sngl by the golang lang layer.
+// Color is the SNGL `color` type, which Go holds as image/color's NRGBA.
+// Canvas emitters must register ColorImportPath when they emit Style.
 const (
-	ColorImportPath = "duckfam.us/sngl/pkg/go/snglcolor"
-	ColorGoType     = "snglcolor.Color"
+	ColorImportPath = "image/color"
+	ColorGoType     = "color.NRGBA"
 )
 
 // StructOrder fixes the emission order of StructDecls.

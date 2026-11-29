@@ -121,7 +121,8 @@ func (vc *irViewContext) withPaletteColor(c spanCascade, e ir.Expr) spanCascade 
 	if fallback == "" {
 		fallback = `""`
 	}
-	c.color = fmt.Sprintf("%s.Or(%s)", vc.gc.EvalExpr(e), fallback)
+	vc.requireImport("duckfam.us/sngl/pkg/go/snglcolor")
+	c.color = fmt.Sprintf("snglcolor.Or(%s, %s)", vc.gc.EvalExpr(e), fallback)
 	return c
 }
 

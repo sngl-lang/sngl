@@ -102,6 +102,7 @@ const imports = [
     "rand",
     "i18n",
     "snglcolor",
+    "color",
     "http",
     "context",
     "sync",
