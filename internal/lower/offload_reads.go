@@ -131,18 +131,22 @@ func offloadedReads(block []ir.Stmt, shared func(ir.Symbol) bool) ([]ir.Symbol, 
 }
 
 // readCopies points block's reads of each copied cell at its copy, leaving
-// what an `async.do` runs on the drawing thread reading the cell.
+// what an `async.do` runs on the drawing thread reading the cell. A read is
+// replaced, not renamed: an updater's copy of a prop shares its leaf Idents
+// with the build path, which renamed in place read the work's local.
 func readCopies(block []ir.Stmt, copies map[ir.Symbol]*ir.Var) []ir.Stmt {
-	_ = ir.Walk(block, func(n ir.Node) error {
+	_ = ir.Rewrite(block, func(n ir.Node) (ir.Node, error) {
 		if postedBack(n) {
-			return ir.SkipDir
+			return n, ir.SkipDir
 		}
 		if id, ok := n.(*ir.Ident); ok {
 			if v, ok := copies[id.Sym]; ok {
-				id.Name, id.Sym = v.Name, v
+				cp := *id
+				cp.Name, cp.Sym = v.Name, v
+				return &cp, nil
 			}
 		}
-		return nil
+		return n, nil
 	})
 	return block
 }
