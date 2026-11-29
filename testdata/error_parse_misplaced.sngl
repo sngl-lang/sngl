@@ -1,0 +1,16 @@
+// Forms the grammar admits but the builder refuses: a node or struct literal
+// naming no declaration, a bare non-name field, a hand-written import value.
+import ui "sngl:ui"
+
+func apply(f func(int) bool) => f(1)
+
+component main {
+    var xs = [ui.text]
+    var p = {1 + 2} // ERROR(parse) "only a bare name is shorthand"
+    var q = a.b.c[int]{v = 1} // ERROR(parse) "a struct literal names its type"
+    var r = import("x://y").Z{} // ERROR(parse) "import is not an expression"
+    var s = apply[func(x int = 1) bool] // ERROR(parse) "a func type's parameter takes no default"
+    view {
+        xs[0]()("a") {} // ERROR(parse) "a node names its component"
+    }
+}

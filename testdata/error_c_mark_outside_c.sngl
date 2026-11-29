@@ -1,0 +1,21 @@
+// #[c.static] and a parameter's #[c.frees] say what a #[c.native] function does
+// with a callback or a string, so on any other function they are refused, and
+// a c.link is fixed before anything runs, so it is written with literals and
+// names the header it includes.
+
+import c "sngl:x/c"
+import go "sngl:language/go"
+
+const header = "calls.h"
+
+c.link(include="calls.h")
+
+c.link(include=header) // ERROR(check) "a c.link is written with literals: a cgo preamble is fixed before anything runs"
+
+c.link(library="m") // ERROR(check) "a c.link names the header it includes"
+
+#[go.native("strings", "Repeat")]
+func goStatic(#[c.static] f func()) // ERROR(check) "#[c.static] marks a callback a #[c.native] function takes, and goStatic is not a C function"
+
+#[go.native("strings", "Fill")]
+func goFrees(#[c.frees("g_free")] out ref[string]) // ERROR(check) "#[c.frees] marks a #[c.native] function's ref[string] parameter, and goFrees is not a C function"

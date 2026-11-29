@@ -1,0 +1,23 @@
+// A slot's component entry is populated by name, so it has one; what fills a
+// slot is written at the call site, so it takes no default; and a data
+// family's slot is read as a list by its name, which no prop may also hold.
+
+import ui "sngl:ui"
+
+component site(page component(component ui.node) ui.node) ui.node { // ERROR(check) "a component entry of slot \"page\" needs a name"
+    page
+}
+
+component framed(header component = ui.text(value="x")) ui.node { // ERROR(check) "slot \"header\" takes no default value"
+    header
+}
+
+component pick(label string) pick
+
+component chooser(options list[string], options ...component pick) ui.node { // ERROR(check) "component chooser: slot \"options\" is read as a list of pick by its name, which a prop already declares"
+    ui.text(value="x")
+}
+
+ui.window {
+    ui.text(value="a")
+}

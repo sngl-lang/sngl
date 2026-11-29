@@ -1,0 +1,28 @@
+// A mark names a declaration returning ir.Macro, through a library package's
+// alias or in scope: a const, a struct or a function answering anything else
+// is not one.
+
+import ui "sngl:ui"
+
+const k = 1
+
+struct point {
+    x int
+}
+
+func notMark() int {
+    return 1
+}
+
+#[k.thing] // ERROR(check) "\"k\" is not a library package, so it declares no macros"
+func a() => 1
+
+#[point] // ERROR(check) "\"point\" is not a macro: it is"
+func b() => 1
+
+#[notMark] // ERROR(check) "\"notMark\" is not a macro: it answers int"
+func c() => 1
+
+ui.window {
+    ui.text(value="a")
+}
