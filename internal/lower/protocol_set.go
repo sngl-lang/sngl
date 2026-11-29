@@ -73,6 +73,8 @@ func setCall(fn *ir.Func, node ir.Expr, value ir.Expr, caps Features) (ir.Expr, 
 // program writes to the host's value for it, and passMatch ran before the op
 // existed, so its subject must be a literal one of its arms names: its `else`
 // is there because a match over a string must have one, and is never taken.
+// A value no arm names, or no literal at all, is one the check let through --
+// a gir: enum property is a string -- so the target declines it.
 func foldSplice(e ir.Expr, fn *ir.Func) (ir.Expr, error) {
 	var err error
 	fold := func(n ir.Node) (ir.Node, error) {
@@ -80,7 +82,7 @@ func foldSplice(e ir.Expr, fn *ir.Func) (ir.Expr, error) {
 		case *ir.MatchExpr:
 			lit, ok := x.Subject.(*ir.Literal)
 			if !ok {
-				err = fmt.Errorf("%s folds its match where the prop is written, and only a literal value folds", fn.Name)
+				err = ir.Decline("", "%s folds its match where the prop is written, and only a literal value folds", fn.Name)
 				return n, ir.SkipAll
 			}
 			for _, arm := range x.Arms {
@@ -90,7 +92,7 @@ func foldSplice(e ir.Expr, fn *ir.Func) (ir.Expr, error) {
 					}
 				}
 			}
-			err = fmt.Errorf("%q is none of the values %s names", lit.Value, fn.Name)
+			err = ir.Decline("", "%q is none of the values %s names", lit.Value, fn.Name)
 			return n, ir.SkipAll
 		case *ir.Ternary:
 			if b, ok := literalBool(x.Cond); ok {
