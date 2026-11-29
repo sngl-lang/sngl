@@ -468,6 +468,10 @@ type checker struct {
 	// inferring is the stack of functions whose return type is being inferred,
 	// so a body that calls itself is reported rather than recurring.
 	inferring map[*ir.Func]bool
+	// uninferable holds each function whose body calls itself before its
+	// return type is known. Found inside an inference whose diagnostics are
+	// rolled back, so the function's own check reports it.
+	uninferable map[*ir.Func]bool
 
 	// Import cycle detection: the stack of directory packages being checked.
 	visited map[string]bool
@@ -1056,9 +1060,12 @@ func (c *checker) ensureReturnType(fn *ir.Func) {
 		return
 	}
 	if c.inferring[fn] {
-		// `func f() => f()` has no type to arrive at. Reported here rather
-		// than left to recur, and typed invalid so the rest of the file checks.
-		c.error(funcDeclPos(fn), "cannot infer the return type of %q from a body that calls itself; annotate it", fn.Name)
+		// `func f() => f()` has no type to arrive at. Typed invalid rather
+		// than left to recur, so the rest of the file checks.
+		if c.uninferable == nil {
+			c.uninferable = map[*ir.Func]bool{}
+		}
+		c.uninferable[fn] = true
 		fn.Return = TypInvalid
 		return
 	}
@@ -4179,6 +4186,12 @@ func (c *checker) enterFuncBody() func() {
 
 func (c *checker) checkFuncBody(fn *ir.Func) {
 	defer c.fileOf(funcDeclPos(fn))()
+	// Deferred: the body's own call is what finds it.
+	defer func() {
+		if c.uninferable[fn] {
+			c.error(funcDeclPos(fn), "cannot infer the return type of %q from a body that calls itself; annotate it", fn.Name)
+		}
+	}()
 	prevFunc, prevOuter, prevNested := c.currentFunc, c.funcOuterScope, c.nestedScope
 	c.currentFunc, c.funcOuterScope, c.nestedScope = fn, c.scope, nil
 	defer func() {
