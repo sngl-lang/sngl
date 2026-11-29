@@ -17,7 +17,7 @@ func notMark() int {
 #[k.thing] // ERROR(check) "\"k\" is not a library package, so it declares no macros"
 func a() => 1
 
-#[point] // ERROR(check) "\"point\" is not a macro: it is"
+#[point] // ERROR(check) "\"point\" is not a macro: it is a struct"
 func b() => 1
 
 #[notMark] // ERROR(check) "\"notMark\" is not a macro: it answers int"

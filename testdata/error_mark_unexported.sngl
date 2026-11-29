@@ -1,0 +1,12 @@
+// sngl:builtin is in every scope, and its unexported marks are the library's:
+// a program applied them to its own declarations, reaching the compiler's
+// built-in table with Go type names in what it said.
+import ui "sngl:ui"
+
+#[_builtin(null)] // ERROR(check) "\"_builtin\" is unexported and cannot be used outside its package"
+const zz = 0
+
+#[_intrinsic("box")] // ERROR(check) "\"_intrinsic\" is unexported"
+component boxy() ui.node {
+    ui.text(value="x")
+}
