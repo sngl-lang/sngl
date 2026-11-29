@@ -739,6 +739,11 @@ func (b *builder) buildEnumDecl(it nodeIter) *ast.EnumDef {
 	if !it.done() && !it.isNonTerminal() && it.tokenType() == LBRACE {
 		lbraceLine = it.token().Line
 	}
+	// `enum[T] { a }`: recovery can end the declaration at its type
+	// parameters, and the parse error already says so.
+	if it.done() {
+		return e
+	}
 	it.skip() // lbrace
 	for !it.done() {
 		if it.isNonTerminal() && it.symbol() == EnumBodyItem {
@@ -1449,6 +1454,11 @@ func (b *builder) buildParam(it nodeIter) ast.ParamOrEventDecl {
 	case KW_CONST:
 		isConst = true
 		it.skip()
+	}
+	// `func f(const)`: recovery leaves the marker with no name after it, and
+	// the parse error already says so.
+	if it.done() {
+		return ast.Param{Attrs: attrs}
 	}
 	nameTok := it.shift()
 	p := ast.Param{
