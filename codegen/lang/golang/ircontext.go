@@ -414,8 +414,12 @@ func (gc *GoIRContext) Unary(n *ir.Unary, operand string) string {
 	return "-" + operand
 }
 
-func (gc *GoIRContext) Ternary(_ *ir.Ternary, _, _, _ string) string {
-	panic("ir.Ternary reached Go codegen — NoTernary cap must be set for all Go platforms")
+// Ternary is a function literal called in place, which evaluates one branch
+// as the ternary does. NoTernary lowers a Go program's own ternaries; this is
+// the rest, such as html's route holes, whose IR keeps the ternaries the page's
+// JavaScript writes and whose server renders them in Go.
+func (gc *GoIRContext) Ternary(n *ir.Ternary, cond, then, els string) string {
+	return fmt.Sprintf("func() %s { if %s { return %s }; return %s }()", gc.goType(n.ExprType()), cond, then, els)
 }
 
 func (gc *GoIRContext) Select(n *ir.Select, operand string) string {
