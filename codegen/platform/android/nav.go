@@ -178,10 +178,10 @@ func collectAndroidNav(ctx *codegen.CodegenCtx) (*androidNav, error) {
 				}
 				if pg.params != nil {
 					if bad, where := unserializable(pg.params, nav.serializable, map[*ir.StructDef]bool{}); bad != nil {
-						fail(fmt.Errorf("%s: android carries a page's params in its route, and %s is a %s, which has no serializer: give the page params of strings, numbers, bools, enums and structs, lists, maps and options of them", nodeAt(p), where, bad))
+						fail(ir.Decline("android", "%s: android carries a page's params in its route, and %s is a %s, which has no serializer: give the page params of strings, numbers, bools, enums and structs, lists, maps and options of them", nodeAt(p), where, bad))
 					}
 					if !constUnder(p.Prop(ir.NavPageParams), loops) {
-						fail(fmt.Errorf("%s: android starts a page's params in its route's declaration, so the params a page is written with are a constant", nodeAt(p)))
+						fail(ir.Decline("android", "%s: android starts a page's params in its route's declaration, so the params a page is written with are a constant", nodeAt(p)))
 					}
 				}
 				st.pages = append(st.pages, pg)
@@ -268,7 +268,7 @@ func emptyStruct(t *ir.Type) bool {
 func checkConstRecord(p *ir.NodeInst, lit *ir.StructLit, loops []*ir.For) error {
 	for _, f := range lit.Fields {
 		if !constUnder(f.Value, loops) {
-			return fmt.Errorf("%s: android reads a page's %s off its route's declaration, so it is a constant", nodeAt(p), f.Name)
+			return ir.Decline("android", "%s: android reads a page's %s off its route's declaration, so it is a constant", nodeAt(p), f.Name)
 		}
 	}
 	return nil
