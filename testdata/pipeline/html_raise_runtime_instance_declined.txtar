@@ -1,0 +1,47 @@
+A raise that a component built at run time lets out, under a boundary, cannot
+know which boundary its instance sits under. The refusal was a plain error
+rather than an ir.Declined, so a program that checked clean failed as a
+compiler fault.
+
+-- main.sngl --
+import seq "sngl:seq"
+import ui "sngl:ui"
+
+output {
+    none {
+        html
+    }
+}
+
+func check(s string) {
+    if s.length == 0 {
+        error.raise("empty", "validation")
+    }
+}
+
+component row ui.node {
+    var after = false
+
+    ui.button(text="go {after}", @click {
+        check("")
+        after = true
+    })
+}
+
+component rows ui.node {
+    var n = 2
+    var problem = "none"
+
+    boundary(@error(e) {
+        problem = e.message
+    }) {
+        for var i = seq.count(n) {
+            row()
+        }
+    }
+    ui.text(value=problem)
+}
+
+ui.window {
+    rows()
+}

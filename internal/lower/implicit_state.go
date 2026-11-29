@@ -616,7 +616,7 @@ func refuseUnsplicedHandleCalls(pkg *ir.Package) error {
 			return nil
 		}
 		if h, _ := handleReceiver(call); h != nil && !intrinsicHandle(h) {
-			bad = fmt.Errorf("%s: `%s.%s()` calls a method of the node `#%s`, which this target does not splice where it is written, so there is no one instance's method to call", handleCallPos(call), h.WrittenName(), fn.Name, h.WrittenName())
+			bad = ir.Decline("", "%s: `%s.%s()` calls a method of the node `#%s`, which this target does not splice where it is written, so there is no one instance's method to call", handleCallPos(call), h.WrittenName(), fn.Name, h.WrittenName())
 		}
 		return nil
 	})

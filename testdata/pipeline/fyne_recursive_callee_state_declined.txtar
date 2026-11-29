@@ -1,0 +1,34 @@
+A recursion is a runtime instance on a target keeping an instance's state, but
+a stateful component written in its body was rendered through a method no
+instance declares (`c.renderCounter()`), and the program did not compile. It
+declines, as it does on bubbletea (bubbletea_recursive_callee_state_declined).
+
+-- main.sngl --
+import ui "sngl:ui"
+
+output {
+    go {
+        fyne
+    }
+}
+
+component Counter ui.node {
+    var hits = 0
+
+    ui.text(value="{hits}")
+}
+
+component frame(n int) ui.node {
+    ui.vbox {
+        Counter()
+        if n > 0 {
+            frame(n=n - 1)
+        }
+    }
+}
+
+ui.window {
+    var depth = 2
+
+    frame(n=depth)
+}

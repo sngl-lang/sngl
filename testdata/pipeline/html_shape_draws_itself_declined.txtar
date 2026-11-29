@@ -1,0 +1,30 @@
+A composed shape that renders itself has no depth to stop at, since a drawing
+is the calls that paint it. Every target refuses it, as a plain error rather
+than an ir.Declined until now, so a program that checked clean failed as a
+compiler fault.
+
+-- main.sngl --
+import ui "sngl:ui"
+import draw "sngl:ui/draw"
+
+output {
+    none {
+        html
+    }
+}
+
+var depth = 3
+
+component nest(n int) draw.shape {
+    draw.circle(cx=1.0, cy=1.0, r=1.0)
+
+    if n > 0 {
+        nest(n=n - 1)
+    }
+}
+
+ui.window {
+    draw.canvas(width=10px, height=10px) {
+        nest(n=depth)
+    }
+}

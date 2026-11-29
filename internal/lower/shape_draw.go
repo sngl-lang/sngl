@@ -1,7 +1,6 @@
 package lower
 
 import (
-	"fmt"
 	"strconv"
 
 	"duckfam.us/sngl/ir"
@@ -266,7 +265,7 @@ func emitShape(ni *ir.NodeInst, body *[]ir.Stmt, env drawEnv) {
 		// instantiate.
 		if env.inFlight[ni.Component] {
 			if *env.failed == nil {
-				*env.failed = fmt.Errorf("%s: shape %s draws itself: a drawing is the calls that paint it, so there is no depth to stop at",
+				*env.failed = ir.Decline("", "%s: shape %s draws itself: a drawing is the calls that paint it, so there is no depth to stop at",
 					nodePos(ni), ni.Component.Name)
 			}
 			return
