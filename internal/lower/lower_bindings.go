@@ -151,40 +151,6 @@ func lowerPropBindings(inst *ir.NodeInst) {
 	inst.Bindings = nil
 }
 
-// bodyHasEmitFor reports whether stmts (recursively) contain an ir.Emit
-// with the given name. Used to detect whether rewritePropMutationsToEmit
-// actually inserted any emits for the prop.
-func bodyHasEmitFor(stmts []ir.Stmt, name string) bool {
-	has := func(f *ir.Func) bool { return f != nil && bodyHasEmitFor(f.Block, name) }
-	for _, s := range stmts {
-		switch n := s.(type) {
-		case *ir.Emit:
-			if n.Name == name {
-				return true
-			}
-		case *ir.NodeInst:
-			for _, h := range n.Handlers {
-				if has(h.Func) {
-					return true
-				}
-			}
-			if slices.ContainsFunc(propLambdas(n), has) {
-				return true
-			}
-		case *ir.ErrorBoundary:
-			if n.Handler != nil && has(n.Handler.Func) {
-				return true
-			}
-		}
-		for _, b := range ir.ViewBlocks(s) {
-			if bodyHasEmitFor(*b, name) {
-				return true
-			}
-		}
-	}
-	return false
-}
-
 // rewritePropMutationsToEmit rewrites every Assign/Toggle targeting propName
 // in comp.Body and comp.Funcs to emit the corresponding event instead.
 func rewritePropMutationsToEmit(comp *ir.Component, propName string, propType *ir.Type) {
