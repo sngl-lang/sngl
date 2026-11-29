@@ -3019,11 +3019,16 @@ func (c *checker) reinterpretStructAsMap(x *ast.StructExpr, mapType *ir.Type) ir
 		return &ir.MapLitIR{Type: mapType, Entries: nil}
 	}
 	var entries []ir.MapEntry
+	written := map[string]bool{}
 	for _, f := range x.Fields {
 		if f.Spread {
 			c.error(x.Pos, "spread not supported in map literal")
 			continue
 		}
+		if written[f.Name] {
+			c.error(f.NamePos, "duplicate key %q in map literal", f.Name)
+		}
+		written[f.Name] = true
 		var keyIR ir.Expr
 		if keyT.Kind == ir.TypeString {
 			keyLit := ast.NewStringLiteral(f.Name)
@@ -3162,8 +3167,19 @@ func (c *checker) inferMapLit(x *ast.MapLit) ir.Expr {
 	}
 	var keyT, valT *ir.Type
 	var entries []ir.MapEntry
+	written := map[string]bool{}
 	for _, e := range x.Entries {
 		k := c.checkExprExpecting(e.Key, keyExpected)
+		if lit, ok := k.(*ir.Literal); ok {
+			if written[lit.Value] {
+				key := lit.Value
+				if lit.Type.Kind == ir.TypeString {
+					key = strconv.Quote(key)
+				}
+				c.error(e.Pos, "duplicate key %s in map literal", key)
+			}
+			written[lit.Value] = true
+		}
 		v := c.checkExprExpecting(e.Value, valExpected)
 		kT := exprType(k)
 		vT := exprType(v)
