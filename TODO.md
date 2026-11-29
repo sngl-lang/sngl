@@ -195,6 +195,10 @@ service, showing a native widget, a slider — not media-specific.
 
 ### gtk4
 
+- [ ] **`ui.toggle` loses its label and stretches.** A GtkSwitch is made
+  with no label beside it and fills the vbox's width, so Cog Feed's
+  Settings shows bare full-width switches. A `ui.radio`'s choices draw as
+  check boxes, not radio buttons, though they act as one.
 - [ ] **`ui.stack` is a GtkStack.** It shows one layer, not one over another
   as android's Box does. A GtkOverlay is the stack's meaning; the mock's
   player draws its controls over the picture only on android.
@@ -342,6 +346,16 @@ service, showing a native widget, a slider — not media-specific.
 
 ## Compiler and runtime bugs
 
+- [ ] **gtk4: a window's menu that reads the page through a func is not
+  redrawn on a page change.** Cog Feed's menu was `if shownMenu() != 0 { … }`,
+  `shownMenu()` a func of the app returning
+  `menuFor(screens.canGoBack(), screens.current.title == "", searching, …)`.
+  Picking Settings pushed the page and redrew slots 81, 82 and 85 but not
+  the menu's, so Settings kept the home page's menu. The same condition
+  written in the slot redraws it. A three-line repro (a func returning
+  `screens.canGoBack()`, or passing it to a package func) redraws, so the
+  trigger is something more in the app; `app/main.sngl` at `component menu`
+  is the case.
 - [ ] **interpreter: a timer gated by what it writes loses its writes beside
   another timer.** `if n < 5 { time.timer(@tick { n += 1 }) }` with a second
   timer mounted fires on schedule, but `n` stays 1: each tick writes into the
