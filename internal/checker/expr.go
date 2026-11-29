@@ -582,6 +582,12 @@ func (c *checker) inferIdent(x *ast.IdentExpr) ir.Expr {
 		c.error(x.Pos, "%s is a type, not a value", x.Name)
 		return &ir.Ident{AST: x, Type: TypInvalid, Name: x.Name}
 	}
+	// A component's name is its own record inside its body, and nothing a
+	// value can hold outside it: `var ks = [shown]` was handed the model.
+	if comp, ok := sym.(*ir.Component); ok && !typeOperand && comp != c.currentComponent {
+		c.error(x.Pos, "%s is a component, not a value: render it as a node, %s(…)", x.Name, x.Name)
+		return &ir.Ident{AST: x, Type: TypInvalid, Name: x.Name}
+	}
 	if ctx, ok := sym.(*ir.Context); ok {
 		typ := ctx.Typ
 		if typ == nil {

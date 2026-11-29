@@ -1510,6 +1510,9 @@ postfix declaration tag (see [Element references](#element-references-1)).
 A type's name is no value either: it is written only to be called, as a
 conversion (`float(n)`), to select from (`Status.active`, `color.hex(c)`), or
 as what a `for` walks (`for var m = Method`).
+Nor is a component's name, outside its own body: it is rendered as a node,
+`shown(…)`, and inside the body it names the component's own state
+(`main.log`).
 
 <!-- BEGIN GENERATED: grammar-literals -->
 
