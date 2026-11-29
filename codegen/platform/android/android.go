@@ -70,7 +70,7 @@ func (g *Generator) PlatformIdentifier() string { return "android" }
 func (g *Generator) Description() string {
 	return "Android app. Emits Jetpack Compose; can mix in Go via gomobile when --language go is used."
 }
-func (g *Generator) SupportedLangs() []string { return []string{"kotlin", "go"} }
+func (g *Generator) SupportedLangs() []string { return []string{"kotlin"} }
 func (g *Generator) PreviewCSS() string       { return previewCSS }
 
 // RendersNative claims `#[kt.native]` components: a composable is called by the
@@ -111,7 +111,7 @@ type compilation struct {
 
 func (c *compilation) BuildRenderModel(req *codegen.Request, analysis *codegen.CommonAnalysis) (*codegen.RenderModel, error) {
 	c.lang = req.Lang.LanguageIdentifier()
-	if c.lang != "kotlin" && c.lang != "go" {
+	if c.lang != "kotlin" {
 		return nil, fmt.Errorf("android: unsupported lang %q", c.lang)
 	}
 	c.ctx = codegen.NewCodegenCtx(req, "android")
@@ -120,9 +120,6 @@ func (c *compilation) BuildRenderModel(req *codegen.Request, analysis *codegen.C
 		return nil, err
 	}
 	c.cfg = cfg
-	if c.lang == "go" {
-		c.cfg.GoLib = true
-	}
 	if nav, _ := collectAndroidNav(c.ctx); nav != nil && len(nav.stacks) > 0 {
 		c.cfg.Nav = true
 	}
@@ -131,7 +128,7 @@ func (c *compilation) BuildRenderModel(req *codegen.Request, analysis *codegen.C
 		return nil, err
 	}
 	c.cfg.bridge = bridge
-	c.cfg.GRPC = c.lang == "kotlin" && kotlin.UsesGRPC(req.Pkg)
+	c.cfg.GRPC = kotlin.UsesGRPC(req.Pkg)
 	var stmts []ir.Stmt
 	if main := c.ctx.RootDecl(); main != nil {
 		stmts = main.Stmts
@@ -140,14 +137,7 @@ func (c *compilation) BuildRenderModel(req *codegen.Request, analysis *codegen.C
 }
 
 func (c *compilation) EmitFromRender(_ *codegen.RenderModel, req *codegen.Request, sink codegen.Sink) error {
-	switch c.lang {
-	case "kotlin":
-		return c.emitKotlin(req, sink)
-	case "go":
-		return c.emitGo(req, sink)
-	default:
-		return fmt.Errorf("android: unsupported lang %q", c.lang)
-	}
+	return c.emitKotlin(req, sink)
 }
 
 func (g *Generator) configFromRequest(req *codegen.Request) (Config, error) {
@@ -161,7 +151,7 @@ func (g *Generator) configFromRequest(req *codegen.Request) (Config, error) {
 func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error {
 	cfg := c.cfg
 	cfg.settings = codegen.UsesSettings(req.Pkg)
-	cfg.sql = c.lang == "kotlin" && kotlin.UsesSQL(req.Pkg)
+	cfg.sql = kotlin.UsesSQL(req.Pkg)
 	ctx := c.ctx
 	// In --opt test=true builds the Compose source needs a hoisted
 	// MainScreenState class so generated tests can construct a state

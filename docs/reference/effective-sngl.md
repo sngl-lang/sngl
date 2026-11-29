@@ -135,7 +135,7 @@ output {
 }
 ```
 
-`none { html }` is a static site with inline JavaScript. The Go platforms are `bubbletea`, `fyne` and `gtk4`; `android` takes `kotlin` or `go`; `html` also takes `go`, which emits a Go HTTP server. A build that names targets on the command line (`--language`, `--platform`) ignores the block.
+`none { html }` is a static site with inline JavaScript. The Go platforms are `bubbletea`, `fyne` and `gtk4`; `android` takes `kotlin`; `html` also takes `go`, which emits a Go HTTP server. A build that names targets on the command line (`--language`, `--platform`) ignores the block.
 
 ### Folding a host function at build time
 

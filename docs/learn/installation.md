@@ -68,16 +68,16 @@ A binary built with `go install` prints `sngl dev (commit none, built unknown)`.
 The `sngl` binary type-checks and generates code for every target on its own.
 Building or running what it generates needs that target's toolchain:
 
-| Platform    | Language             | Needs                                                                                               |
-|-------------|----------------------|-----------------------------------------------------------------------------------------------------|
-| `html`      | `none` (the default) | nothing: the output is static HTML and JavaScript                                                   |
-| `html`      | `go`                 | Go, to build the generated HTTP server                                                              |
-| `bubbletea` | `go`                 | Go                                                                                                  |
-| `fyne`      | `go`                 | Go with cgo, a C compiler, and the OpenGL and X11 development headers                               |
-| `gtk4`      | `go`                 | Go with cgo, a C compiler, and the GTK 4 development files                                          |
-| `gtk4`      | `c`                  | A C compiler and the GTK 4 development files                                                        |
-| `win32`     | `c`                  | MinGW-w64, which cross-compiles from any host; Wine to run or test it off Windows                   |
-| `android`   | `kotlin` or `go`     | The Android SDK (compileSdk 35); `go`, or a `go:` import, also uses gomobile, the NDK and JDK 17–23 |
+| Platform    | Language             | Needs                                                                                     |
+|-------------|----------------------|-------------------------------------------------------------------------------------------|
+| `html`      | `none` (the default) | nothing: the output is static HTML and JavaScript                                         |
+| `html`      | `go`                 | Go, to build the generated HTTP server                                                    |
+| `bubbletea` | `go`                 | Go                                                                                        |
+| `fyne`      | `go`                 | Go with cgo, a C compiler, and the OpenGL and X11 development headers                     |
+| `gtk4`      | `go`                 | Go with cgo, a C compiler, and the GTK 4 development files                                |
+| `gtk4`      | `c`                  | A C compiler and the GTK 4 development files                                              |
+| `win32`     | `c`                  | MinGW-w64, which cross-compiles from any host; Wine to run or test it off Windows         |
+| `android`   | `kotlin`             | The Android SDK (compileSdk 35); a `go:` import also uses gomobile, the NDK and JDK 17–23 |
 
 On Debian or Ubuntu, the desktop targets need:
 

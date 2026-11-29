@@ -63,7 +63,7 @@ wherever it is read.
 | Terminal | bubbletea | `go`                                | Go                                         |
 | Desktop  | fyne      | `go`                                | Go, cgo, OpenGL and X11 headers            |
 | Desktop  | gtk4      | `go`                                | Go, cgo, GTK 4 development files           |
-| Android  | android   | `kotlin`, `go`                      | JDK 17–23 and the Android SDK              |
+| Android  | android   | `kotlin`                            | JDK 17–23 and the Android SDK              |
 
 A program names its targets in an `output` block, for example
 `output { none { html } go { bubbletea } }`; `--platform` and `--language` pick one

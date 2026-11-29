@@ -113,7 +113,7 @@ package name are refused too, since each is one Kotlin object.
 adds the replace** (`internal/golib`): a generated file cannot know where the
 program is, the build finds it the way every temporary module sngl builds
 does (`codegen.HostGoModReplaces`), and gets `golang.org/x/mobile/bind`, which
-gomobile binds through. A golib means Gradle, as `--language go` always did
+gomobile binds through. A golib means Gradle
 (`Config.hasGoLib`), and the serialization plugin, which a nav stack's routes
 already wanted (`scaffoldData.HasSerialization`).
 `testdata/android_go_import_bridge.txtar` imports `testdata/gostore`: a golden

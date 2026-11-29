@@ -72,7 +72,7 @@ ui.window(title="Todos") {
 | Desktop  | fyne      | `go`                                | Go, cgo, OpenGL and X11 headers                      |
 | Desktop  | gtk4      | `go`, `c`                           | Go and cgo, or a C compiler; GTK 4 development files |
 | Desktop  | win32     | `c`                                 | MinGW-w64; Wine to run it off Windows                |
-| Android  | android   | `kotlin`, `go`                      | JDK and the Android SDK                              |
+| Android  | android   | `kotlin`                            | JDK and the Android SDK                              |
 
 ## Next Steps
 

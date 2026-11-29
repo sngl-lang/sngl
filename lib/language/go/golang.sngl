@@ -280,7 +280,7 @@ enum NativeFlag {
 // and the emitted code is the call it wrote.
 //
 // On the *language* axis, so a platform inherits it by not overriding. gtk4
-// and android do override, because cairo and Compose are not this surface.
+// does override, because cairo is not this surface.
 // The runtime package the drawing surface lives in, named once: a mark
 // argument may be a const, so the twenty declarations below do not each spell
 // the import path.
@@ -405,9 +405,9 @@ func applyStyle(ctx DrawContext, style shapes.Style) {
 
 // The shapes, on the language axis: every Go target that draws with pixels
 // shares this surface, so fyne and bubbletea inherit these by not overriding
-// them. gtk4 and android are `--language go` too and do override -- cairo and
-// Compose are their own -- and a platform override wins, which is what makes
-// one implementation serve the two that want it.
+// them. gtk4 is `--language go` too and does override -- cairo is its own --
+// and a platform override wins, which is what makes one implementation serve
+// the ones that want it.
 //
 // Each shape sets only the style it uses and gates each paint on its own
 // alpha, so a fill-only shape does not stroke and a line does not read `fill`

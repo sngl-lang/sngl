@@ -1,18 +1,7 @@
-# A Go target with no way back to the thread it draws on refuses the program
-# rather than emitting a call that freezes the window. The unit test in
-# internal/lower says the refusal happens; this says it survives the CLI as a
-# diagnostic a person can act on -- the file, the line and the column of the
-# call, and the name of the platform that has to change.
-#
-# android under Go is that platform today: its Go is a library the Kotlin
-# screen calls, and nothing in it reaches the main thread. gtk4 has an idle
-# tick, and bubbletea a message Update runs, and both take the same program.
-
-! sngl generate --language go --platform android --out out app.sngl
-stderr 'app\.sngl:13:\d+:'
-stderr 'this call blocks'
-stderr 'android has no way to run anything back on the thread it draws on'
-! exists out
+# A blocking Go call in a handler is moved off the thread a Go target draws on,
+# and its answer posted back: a goroutine and snglPost on gtk4, __snglPost
+# through Update on bubbletea. A target with no way back refuses the program
+# instead (internal/lower's AsyncOffload).
 
 sngl generate --language go --platform gtk4 --out out2 app.sngl
 grep 'go func\(\) \{' out2/main.go

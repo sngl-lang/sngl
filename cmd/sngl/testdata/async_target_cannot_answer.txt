@@ -13,9 +13,8 @@
 # A txtar rather than a golden because a golden runs nothing and this is a
 # refusal: the claim is the exit status and the text, which is the CLI's to make.
 
-# post is answered on the platform axis, and android under Go has no way to
-# reach the main thread: its Go is a library the Kotlin screen calls.
-! sngl generate --platform android --language go -o out post.sngl
+# post is answered on the platform axis, and android has no answer for it.
+! sngl generate --platform android --language kotlin -o out post.sngl
 stderr 'async.do runs a closure back on the thread the target draws on'
 stderr 'android has no way to reach one'
 # The call's own line, not the enclosing statement's: allBlocks hands over a

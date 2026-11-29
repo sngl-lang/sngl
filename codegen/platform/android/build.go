@@ -21,7 +21,7 @@ func (g *Generator) Build(dir string, opts *ir.StructLit) (string, error) {
 		return "", fmt.Errorf("android: %w", err)
 	}
 	cfg = cfg.withDefaults()
-	// If a Go module is present (go+android), run gomobile bind first.
+	// A golib (a `go:` import's bridge) is bound by gomobile first.
 	goLibDir := filepath.Join(dir, "golib")
 	cfg.GoLib = dirExists(goLibDir)
 	useGradle := cfg.UseGradle()

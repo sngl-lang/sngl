@@ -355,8 +355,6 @@ service, showing a native widget, a slider — not media-specific.
   client, which route mode cannot do for one page. html now declines it
   (`ir.Declined`, as the fuzzer wants) naming the window and the remedies,
   not `__renderSlot0`; the program itself still does not build.
-- [ ] Under `--language go` on android, an effect's update function is moved into
-  golib, where it reads the Model it does not have (`m.__effect0_key`).
 - [ ] **`sngl test` off the interpreter.**
   - `t.tick()` throws on html and does not advance time on the Go and
     android agents; `t.test(…)` throws on html and prints no subtest line on

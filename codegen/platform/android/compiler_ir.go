@@ -49,13 +49,13 @@ type Config struct {
 	GoVersion string // Go toolchain version for generated go.mod (default: "1.23")
 
 	// Internal — set by Generate(), not from source.
-	GoLib bool // true when user funcs live in a Go module (gomobile bind)
+	GoLib bool // a golib module is in the project to bind, for a `go:` import's bridge
 	// Nav is set when the program renders a sngl:ui/nav stack, which is a
 	// NavHost and wants navigation-compose and kotlinx.serialization.
 	Nav bool
 	// bridge is what the program's `go:` imports put into golib.aar and
 	// MainScreen.kt (gobridge.go); nil without one. A golib needs gomobile,
-	// and so Gradle, as --language go does.
+	// and so Gradle.
 	bridge *goBridge
 	// GRPC is set when the program calls a gRPC method, which SnglGrpc
 	// carries over OkHttp.
@@ -123,8 +123,8 @@ func (c Config) withDefaults() Config {
 // UseGradle reports whether the build goes through Gradle. The gradle option
 // decides where it is set. Unset, a generated project is a Gradle one, which
 // is what Android Studio opens, and a build or run is gradle-free, which
-// needs no JVM; a test and a Go program still use Gradle, since the
-// gradle-free build runs no Robolectric and does not bind a golib.aar.
+// needs no JVM; a test and a program with a `go:` import still use Gradle,
+// since the gradle-free build runs no Robolectric and does not bind a golib.aar.
 func (c Config) UseGradle() bool {
 	if c.Gradle != nil {
 		return *c.Gradle
@@ -506,7 +506,7 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	view := viewStmts(ctx)
 	mainStacks := nav.stacksIn(view)
 
-	// Collect the non-computed, non-GoLib user funcs we'll emit as
+	// Collect the non-computed user funcs we'll emit as
 	// MainScreenState members in test mode. Need this list in two
 	// places: (1) to register `name → state.name` rewrites so call
 	// sites in the composable route through `state`, and (2) to
@@ -559,19 +559,12 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	}
 	scoped := stateScopedFuncs(ctx, stateNames, stateReaching)
 
-	// Under --lang go the funcs the gomobile module holds (goLib); every
-	// other func is this file's, emitted as under `--lang kotlin`.
-	var golib map[*ir.Func]bool
-	if cfg.GoLib {
-		golib = goLib(ctx.AllFuncs())
-	}
-
 	var stateFuncs []*ir.Func
 	if testMode {
 		composed := componentOwnedFuncs(ctx)
 		allFuncs := ctx.AllFuncs()
 		for _, fn := range allFuncs {
-			if fn.IsTest || codegen.IsComputed(fn) || golib[fn] {
+			if fn.IsTest || codegen.IsComputed(fn) {
 				continue
 			}
 			// A func of a component composed on its own is a local fun of
@@ -628,31 +621,12 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		testRewrites = maps.Clone(rewrites)
 	}
 
-	// Under --language go the user's functions are emitted into the gomobile
-	// module, exported and capitalized, so a Kotlin call site has to name them
-	// there. Without this the module held `func Fib(n int) int` and the Kotlin
-	// called a bare `fib(k)` that existed in neither file.
-	//
-	// The set is emitGoLibIR's (goLib): what that module emits is what can be
-	// called through it.
-	if cfg.GoLib {
-		if kc.IdentRewrites == nil {
-			kc.IdentRewrites = map[string]string{}
-		}
-		for fn := range golib {
-			kc.IdentRewrites[fn.Name] = "golib.Golib." + exportName(fn.Name)
-		}
-	}
-
 	// Pass 1: what the program declares, ahead of every import, so a Compose
 	// name the file imports is aliased around it rather than capturing it.
 	reserveDeclared(kc, ctx.Pkg)
 	// Conditional imports derived from IR analysis (no code scanning needed).
 	if info.NeedsToast {
 		kc.RequireImport("android.widget.Toast")
-	}
-	if cfg.GoLib && len(kc.IdentRewrites) > 0 {
-		kc.RequireImport("golib.Golib")
 	}
 	// i18n import is registered dynamically by kc.RequireImport during
 	// body rendering whenever an I18n.* call is emitted.
@@ -971,7 +945,7 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	// instead, and the call sites are rewritten to reach them there.
 	if !testMode {
 		for _, fn := range calleesFirst(ctx.AllFuncs()) {
-			if !mainOwnFuncs[fn] || fn.IsTest || codegen.IsComputed(fn) || golib[fn] {
+			if !mainOwnFuncs[fn] || fn.IsTest || codegen.IsComputed(fn) {
 				continue
 			}
 			if !scoped[fn] {
@@ -994,7 +968,7 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	// destroyed. Remembered first, so it is forgotten last: every @unmount
 	// and timer below has gone when Teardown releases what lives as long as
 	// the application.
-	if td := ctx.Pkg.Teardown; td != nil && !golib[td] {
+	if td := ctx.Pkg.Teardown; td != nil {
 		fmt.Fprintf(&body, "    %s(Unit) {\n", kc.Name(ktDisposableEffect))
 		body.WriteString("        onDispose {\n")
 		for _, line := range kc.EvalStmt(&ir.CallStmt{Call: &ir.Call{Type: ir.TypVoid, Func: td}}) {
@@ -1044,7 +1018,7 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		emitIRComponentComposable(&body, comp, ctx, kc, cfg, cfg.combo(), screen, nav, present, reads)
 	}
 
-	// User functions (non-GoLib). In test mode the state class holds them,
+	// User functions. In test mode the state class holds them,
 	// with one exception: a method on a struct or an enum is an extension
 	// function either way -- the class is the component's state and a method
 	// on a value of a user type has nothing to do with it. Skipped in both
@@ -1052,7 +1026,7 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	// spelled it.
 	allFuncs := ctx.AllFuncs()
 	for _, fn := range allFuncs {
-		if fn.IsTest || codegen.IsComputed(fn) || golib[fn] {
+		if fn.IsTest || codegen.IsComputed(fn) {
 			continue
 		}
 		if testMode && stateMembers[fn] {
