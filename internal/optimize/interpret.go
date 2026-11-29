@@ -154,6 +154,12 @@ func irFromValue(val any, typ *ir.Type) ir.Expr {
 	return nil
 }
 
+// foldMaxIterations bounds each loop and run of tail calls a fold
+// interprets. A call that does not finish inside it is left to run, where it
+// is the program's to finish or not: isEven(4) recursing past zero hung the
+// build, the interpreter's own bound being ten million turns.
+const foldMaxIterations = 100_000
+
 // interpretFunc runs fn's body via internal/interp with args bound to its
 // params. Returns (value, true) on success; (nil, false) when the
 // interpretation can't proceed cleanly (non-pure func, depth exceeded,
@@ -218,6 +224,8 @@ func interpretFunc(fn *ir.Func, args []any, ctx *evalCtx, depth int) (any, bool)
 	} else {
 		env = interp.NewEnv()
 	}
+
+	env.SetMaxIterations(foldMaxIterations)
 
 	copiedArgs := make([]any, len(args))
 	for i, a := range args {
