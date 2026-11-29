@@ -57,7 +57,9 @@ gen.scheme(name="c", @generate(out, importPath) {
 // Why header cannot be what a C `#include` names, or "" where it can: an
 // include takes no control character, and the delimiter that closes it, `"`
 // or `>`, ends it. Left to the build, `c:` with a NUL in it wrote a Go
-// preamble gofmt refused.
+// preamble gofmt refused. The checker refuses the same of every c.link, this
+// one's included; checked here too, the error names the import rather than
+// the file the scheme wrote.
 func headerFault(header string, system bool) string {
     if header.length() == 0 {
         return "names no header"

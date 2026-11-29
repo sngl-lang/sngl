@@ -487,9 +487,30 @@ func (c *checker) checkCLinks() {
 			c.error(vn.Pos, "a c.link names the header it includes")
 			continue
 		}
+		if fault := headerFault(link.Include, link.System); fault != "" {
+			c.error(vn.Pos, "c.link(include=%q) %s", link.Include, fault)
+			continue
+		}
 		pkg := c.declPkg()
 		pkg.CLinks = append(pkg.CLinks, link)
 	}
+}
+
+// headerFault says why header cannot be what a C #include names, or "" where
+// it can: an include takes no control character, and the delimiter that
+// closes it, `"` or `>`, ends it. Left to the build, a NUL in one wrote a Go
+// preamble gofmt refused. A c: import is a c.link too, so this is its check.
+func headerFault(header string, system bool) string {
+	if header == "" {
+		return "names no header"
+	}
+	if strings.ContainsFunc(header, func(r rune) bool { return r < 32 || r == 127 }) {
+		return "names no header: a header's name holds no control character"
+	}
+	if close := map[bool]string{true: ">", false: `"`}[system]; strings.Contains(header, close) {
+		return "names no header: " + close + " would end the #include that names it"
+	}
+	return ""
 }
 
 // readCSource reads a C file a c.link at pos ships, named relative to the
