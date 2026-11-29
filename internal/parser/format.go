@@ -536,12 +536,12 @@ func (f *formatter) writeStructBodyItemPadded(item ast.StructBodyItem, width int
 // --- enum ---
 
 func (f *formatter) writeEnumDef(e *ast.EnumDef) {
-	f.write("enum ")
+	f.write("enum")
 	if e.Name != "" {
-		f.write(e.Name)
-		f.writeTypeParams(e.TypeParams)
-		f.write(" ")
+		f.write(" " + e.Name)
 	}
+	f.writeTypeParams(e.TypeParams)
+	f.write(" ")
 	if e.Alias != nil {
 		f.write("= ")
 		f.writeType(e.Alias)
@@ -705,6 +705,8 @@ func (f *formatter) writeUnitDef(u *ast.UnitDef) {
 			f.newline()
 		}
 		f.indent--
+		f.write("}")
+	} else if len(u.Suffixes()) == 0 {
 		f.write("}")
 	} else {
 		f.write(" ")
