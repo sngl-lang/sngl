@@ -1,0 +1,35 @@
+A C function taking both a ref it fills and a callback checks clean and Go
+builds it, but C writes no such call yet, and failed with a plain error rather
+than an ir.Declined.
+
+-- main.sngl --
+import ui "sngl:ui"
+import c "sngl:x/c"
+
+output {
+    c {
+        gtk4
+    }
+}
+
+c.link(include="calls.h")
+
+#[c.native("test_win *")]
+struct Win {}
+
+struct P {
+    n int
+}
+
+#[c.native("t_get")]
+func get(x ref[int], #[c.type("fn_t")] cb func(), #[c.context] d c.pointer, #[c.type("rel_t")] #[c.release] r c.pointer)
+
+var n = 0
+var label = ""
+
+ui.window {
+    ui.button(text=label, @click {
+        var k = 1
+        get(&k, func() { n += 1 })
+    })
+}

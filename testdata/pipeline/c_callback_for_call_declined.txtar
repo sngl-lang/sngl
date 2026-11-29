@@ -1,0 +1,27 @@
+A closure a C function holds for the call alone (no #[c.release], no
+#[retains]) is what Go's cgo build calls through its registry and releases
+when the call returns; C writes no such call yet, and failed with a plain
+error rather than an ir.Declined.
+
+-- main.sngl --
+import ui "sngl:ui"
+import c "sngl:x/c"
+
+output {
+    c {
+        gtk4
+    }
+}
+
+c.link(include="calls.h")
+
+#[c.native("sngl_sum")]
+func sum(n int, #[c.type("sngl_fn")] f func(int) int, #[c.context] data c.pointer) int
+
+var n = 0
+
+ui.window {
+    ui.button(text="{n}", @click {
+        n = sum(4, func(i int) => i * 2)
+    })
+}
