@@ -2,6 +2,7 @@ package checker
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -708,6 +709,13 @@ func (c *checker) applyEnumTypeArgs(pos ast.Pos, base *ir.Type, ed *ir.EnumDef, 
 // resolving suffix conversion factors.
 func (c *checker) buildUnitDef(u *ast.UnitDef) *ir.UnitDef {
 	astSuffixes := u.Suffixes()
+	if u.Alias == nil && !slices.ContainsFunc(astSuffixes, func(s *ast.UnitSuffix) bool { return s.Factor == nil }) {
+		name := "unit " + u.Name
+		if u.Name == "" {
+			name = "a unit written in place"
+		}
+		c.error(u.Pos, "%s declares no base: a value of a unit is a magnitude per base, so it has none", name)
+	}
 	suffixes := make([]*ir.UnitSuffix, len(astSuffixes))
 	// Stash factor lookups for suffixes defined earlier in this same unit so
 	// expressions like `s = 1000ms` resolve against `ms` before registration.
