@@ -1,0 +1,11 @@
+// Pins what a constraint refuses: type arguments on `any`, and a function in
+// it that is generic or declared twice.
+func f1[T any[int]](v T) => v // ERROR(check) "`any` takes no type arguments"
+
+struct Sized = methodsOf[struct {
+    func format[U any]() string // ERROR(check) "a constraint's function takes no type parameters"
+    func size() int
+    func size() int // ERROR(check) "duplicate declaration of \"size\" in a constraint"
+}]
+
+func f2[T Sized](v T) => v

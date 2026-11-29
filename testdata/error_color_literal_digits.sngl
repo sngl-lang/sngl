@@ -1,0 +1,10 @@
+// Pins a hex color literal whose digit count is none of 3, 4, 6 or 8.
+import ui "sngl:ui"
+
+component main ui.node {
+    ui.text(value="x", style={color=#12345}) // ERROR(check) "invalid color literal \"#12345\""
+}
+
+ui.window {
+    main
+}

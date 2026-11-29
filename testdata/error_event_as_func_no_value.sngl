@@ -1,0 +1,21 @@
+// Pins an event that carries nothing handed where a callback taking a value
+// is wanted: there is no value to forward.
+import ui "sngl:ui"
+
+func takesString(f func(string)) {
+    f("x")
+}
+
+component silent(@fired) ui.node {
+    ui.effect(@mount {
+        takesString(fired) // ERROR(check) "it carries no value to pass"
+    })
+}
+
+component main ui.node {
+    silent(@fired {})
+}
+
+ui.window {
+    main
+}

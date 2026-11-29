@@ -1,0 +1,29 @@
+// Pins what a match over a payload enum refuses: an arm after else, a member
+// matched twice, and a pattern that is no member. Also arms of a value match
+// whose types disagree.
+enum Shape {
+    empty
+    circle float
+}
+
+func afterElse(s Shape) => match s {
+    else => 1
+    circle => 2 // ERROR(check) "arm is unreachable after else"
+}
+
+func twice(s Shape) => match s {
+    circle => 1
+    circle => 2 // ERROR(check) "pattern circle is already matched by an arm above"
+    else => 3
+}
+
+func notMember(s Shape) => match s {
+    "x" => 1 // ERROR(check) "a pattern of a match over Shape names one of its members"
+    else => 2
+}
+
+func mixed(n int) => match n {
+    0 => "zero"
+    1 => 1 // ERROR(check) "match arms have mismatched types string and int"
+    else => "x"
+}

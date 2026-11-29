@@ -1,0 +1,16 @@
+// Pins c.link and gen.scheme written inside a component, where they say
+// nothing about what it renders.
+import c "sngl:x/c"
+import gen "sngl:x/gen"
+import ui "sngl:ui"
+
+component main ui.node {
+    c.link(include="held.h")                              // ERROR(check) "c.link may only be written at the root of a file: it says what the package links"
+    gen.scheme(name="greet", @generate(out, importPath) { // ERROR(check) "gen.scheme may only be written at the root of a file: it declares an import scheme"
+    })
+    ui.text(value="a")
+}
+
+ui.window {
+    main
+}

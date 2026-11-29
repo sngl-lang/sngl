@@ -1,0 +1,12 @@
+// Pins what a map literal refuses: a spread, a name key of the wrong type, a
+// struct expected in its place, and a key no target can compare.
+struct Point {
+    x int
+}
+
+var other = {a=1}
+var n = 3
+var m1 map[string, int] = {...other} // ERROR(check) "spread not supported in map literal"
+var m2 map[bool, string] = {n="a"}   // ERROR(check) "map key \"n\" is int, not the key type bool"
+var p Point = {1=2}                  // ERROR(check) "map literal cannot be used where a struct is expected"
+var m3 map[int, int] = {[1]=2}       // ERROR(check) "map key type list[int] is not comparable"
