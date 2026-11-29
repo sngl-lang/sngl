@@ -15,42 +15,6 @@ service, showing a native widget, a slider — not media-specific.
 
 ### Build and embedding
 
-- [ ] **gtk4 embedding.** gtk4 generates `package main` with a `main()`
-  whatever `--opt package=` says (`codegen/platform/gtk4/gtk4.go` hardcodes
-  it), so its output can be built but not imported. Default to an importable
-  package as fyne, bubbletea and html do, and document the host side: a Go
-  `main` that owns the `GtkApplication`, builds the generated UI into its
-  window, and keeps running when the window is hidden. getting-started says
-  fyne's `New()` story works for gtk4 too; it does not.
-- [ ] **Android: a native's Gradle dependency and manifest entries.** The
-  app keeps sngl's Gradle project rather than ejecting, and reaches Media3,
-  WorkManager, credentials and the share sheet through `#[kt.native]`
-  wrappers. A wrapper has to carry what it needs into the scaffold the way
-  `#[android.permission]` does: a Gradle dependency, and manifest entries
-  (a `<service>` with its foreground-service type, an intent filter on the
-  activity). Media3's `MediaSessionService` also needs a Service subclass
-  the program can name.
-- [ ] **bubbletea embedding.** The generated `package ui` model already has
-  `New`, `Init`, `Update` and `View`, but it returns `tea.Quit` on ctrl+c
-  itself; the host has to own quitting so it can quit to the background.
-- [ ] **Android: natives carried by marks (parked).** The app now owns its
-  Gradle project: sngl generated it once, and the app adds its own Kotlin,
-  `Application` and a single `gomobile bind` of the generated `golib` plus
-  the core packages its Kotlin implements. What would let a sngl-owned
-  project do the same is marks on a reached declaration, the way
-  `#[android.permission]` works: `#[android.goBind]` (bind a package beside
-  `golib`, under a `-javapkg` prefix), `#[kt.source]` (ship a `.kt` file),
-  `#[android.onCreate]` (a hook from a generated `Application`, with a
-  `Context`, before any service or worker), a Gradle dependency, and manifest
-  entries (a `<service>` with its foreground-service type, an intent filter),
-  and later a `kt:` importer that writes `kt.native` bindings. Some may be
-  omitted. The design is
-  `cog-feed-sngl/docs/superpowers/specs/2026-11-13-android-natives-design.md`.
-- [ ] **A `sngl:secret` package (idea).** A `settings`-style `kept` component
-  plus `load`/`save`/`forget` with typed failures (unavailable, locked,
-  denied, corrupt kept apart from "nothing stored"), over Secret Service,
-  Keystore and so on. It suits an app with no Go core; Cog Feed keeps
-  credentials in core instead.
 - [ ] **`go:` importer: constants and enums.** Exported Go constants aren't
   imported, so a program compares a facade's status field against bare
   literals (cog-feed-sngl `app/main.sngl`, `core/ui`'s `Session*`
