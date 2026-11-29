@@ -259,9 +259,7 @@ func (d *dataFamilies) elems(fam *ir.Component, stmts []ir.Stmt, depth int) []ir
 					d.fail(n, "%s composes members of %s, which are read as a value: what composes them keeps no state of its own", c.Name, fam.Name)
 					return nil
 				}
-				body := substituteParams(deepCloneStmts(c.Stmts), pageBindings(c, n))
-				body = substituteSlots(body, n)
-				out = append(out, d.elems(fam, body, depth+1)...)
+				out = append(out, d.elems(fam, d.composed(c, n, depth), depth+1)...)
 			default:
 				d.fail(n, "%s is not a %s", n.Name, fam.Name)
 			}
@@ -303,6 +301,39 @@ func (d *dataFamilies) elems(fam *ir.Component, stmts []ir.Stmt, depth int) []ir
 		}
 	}
 	return out
+}
+
+// composed is the body of c, a component composing records, as n calls it.
+// A data slot c forwards was read when c's own body was, into a reference to
+// the slot's list, so it is bound to the list n's population renders; bound
+// by name with c's props, it took the slot's empty default.
+func (d *dataFamilies) composed(c *ir.Component, n *ir.NodeInst, depth int) []ir.Stmt {
+	binds := pageBindings(c, n)
+	var forwarded []*ir.SlotDecl
+	for _, slot := range c.Slots {
+		if slot.Values != nil && n.Prop(slot.Name) == nil {
+			delete(binds, slot.Values.Name)
+			forwarded = append(forwarded, slot)
+		}
+	}
+	body := substituteParams(deepCloneStmts(c.Stmts), binds)
+	body = substituteSlots(body, n)
+	for _, slot := range forwarded {
+		if !readsSym(body, slot.Values.Sym) {
+			continue
+		}
+		list := d.slotList(n, slot, depth+1)
+		if list == nil {
+			return nil
+		}
+		body = newExprWalker(func(e ir.Expr) ir.Expr {
+			if id, ok := e.(*ir.Ident); ok && id.Sym == slot.Values.Sym {
+				return deepCloneExpr(list)
+			}
+			return e
+		}).stmts(body)
+	}
+	return body
 }
 
 // loop is what a `for` among members renders: a map over its iterable, and a
