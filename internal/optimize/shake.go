@@ -835,6 +835,11 @@ func walkNames(root any, walk func(ir.Symbol)) {
 			walk(x.Func)
 		case *ir.LocalVar:
 			walkType(x.Type, nil, walk)
+		case *ir.ListLit:
+			// An empty one spells its element type and names nothing else.
+			walkType(x.Type, nil, walk)
+		case *ir.MapLitIR:
+			walkType(x.Type, nil, walk)
 		case *ir.If:
 			// A catch block renders its handler where it stands, so what the
 			// handler names is used here whether or not its owner survived.

@@ -67,25 +67,6 @@ type Measurement struct {
 	Rem float64
 }
 
-type Palette struct {
-	Plain       snglcolor.Color
-	Keyword     snglcolor.Color
-	Type        snglcolor.Color
-	Function    snglcolor.Color
-	Variable    snglcolor.Color
-	Constant    snglcolor.Color
-	String      snglcolor.Color
-	Number      snglcolor.Color
-	Comment     snglcolor.Color
-	Operator    snglcolor.Color
-	Punctuation snglcolor.Color
-}
-
-type __anon_id_elem_c6a818 struct {
-	Id   string
-	Elem string
-}
-
 type _Block struct {
 	Kind    string
 	Anchor  string
@@ -113,6 +94,25 @@ type _Item struct {
 	Marker string
 	Task   string
 	Blocks []_Block
+}
+
+type Palette struct {
+	Plain       snglcolor.Color
+	Keyword     snglcolor.Color
+	Type        snglcolor.Color
+	Function    snglcolor.Color
+	Variable    snglcolor.Color
+	Constant    snglcolor.Color
+	String      snglcolor.Color
+	Number      snglcolor.Color
+	Comment     snglcolor.Color
+	Operator    snglcolor.Color
+	Punctuation snglcolor.Color
+}
+
+type __anon_id_elem_c6a818 struct {
+	Id   string
+	Elem string
 }
 
 type Style struct {
@@ -4350,25 +4350,6 @@ import (
 	"strings"
 )
 
-type Palette struct {
-	Plain       snglcolor.Color
-	Keyword     snglcolor.Color
-	Type        snglcolor.Color
-	Function    snglcolor.Color
-	Variable    snglcolor.Color
-	Constant    snglcolor.Color
-	String      snglcolor.Color
-	Number      snglcolor.Color
-	Comment     snglcolor.Color
-	Operator    snglcolor.Color
-	Punctuation snglcolor.Color
-}
-
-type __anon_id_elem_c6a818 struct {
-	Id   string
-	Elem string
-}
-
 type _Block struct {
 	Kind    string
 	Anchor  string
@@ -4396,6 +4377,25 @@ type _Item struct {
 	Marker string
 	Task   string
 	Blocks []_Block
+}
+
+type Palette struct {
+	Plain       snglcolor.Color
+	Keyword     snglcolor.Color
+	Type        snglcolor.Color
+	Function    snglcolor.Color
+	Variable    snglcolor.Color
+	Constant    snglcolor.Color
+	String      snglcolor.Color
+	Number      snglcolor.Color
+	Comment     snglcolor.Color
+	Operator    snglcolor.Color
+	Punctuation snglcolor.Color
+}
+
+type __anon_id_elem_c6a818 struct {
+	Id   string
+	Elem string
 }
 
 // Model holds the state for this SNGL UI.
@@ -9816,8 +9816,8 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:7354265e0f557b54d464fcc0d220a787
+pass sha256:349e41c2b1b92598d5db2bebbfd3999d
 -- run/go/fyne --
-pass sha256:801f0764bfad796bc6814bfac3df09f8
+pass sha256:24eda00173ee3a4cac9aedb4f1cc4c16
 -- run/none/html --
 pass sha256:975a4f8965a0c49cbd1cc9ced11c95f0
