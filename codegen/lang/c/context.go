@@ -144,6 +144,9 @@ func (c *Context) typeName(t *ir.Type) string {
 		}
 	}
 	s, err := cTypeName(t)
+	if d, ok := err.(*ir.TargetDeclined); ok {
+		return c.declined(d)
+	}
 	if err != nil {
 		return c.fail("%v", err)
 	}
@@ -860,7 +863,7 @@ func (c *Context) Conversion(n *ir.Conversion) string {
 			return "(double)(" + operand + ")"
 		}
 	}
-	return c.fail("converting %s to %s", from, to)
+	return c.decline("converting %s to %s", from, to)
 }
 
 // --- Statements ---

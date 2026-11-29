@@ -1,8 +1,6 @@
 package optimize
 
 import (
-	"fmt"
-
 	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/ir"
 )
@@ -31,7 +29,7 @@ func foldConstArg(value ir.Expr, pos ast.Pos, what string, ctx *evalCtx) ir.Expr
 		if pos.IsSet() {
 			at = pos.String() + ": "
 		}
-		ctx.err = fmt.Errorf("%s%s is const, and its argument does not fold to a literal at build time", at, what)
+		ctx.err = ir.Decline("", "%s%s is const, and its argument does not fold to a literal at build time", at, what)
 	}
 	return folded
 }

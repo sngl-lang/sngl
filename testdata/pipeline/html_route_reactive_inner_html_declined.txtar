@@ -1,0 +1,23 @@
+A server-rendered route writes innerHTML through unescaped, so one that reads
+state would interpolate it into markup: html refused it with an error that was
+no ir.Declined.
+
+declines: innerHTML cannot depend on state in a server-rendered route
+
+-- main.sngl --
+import html "sngl:platform/html"
+import strings "go:strings"
+import ui "sngl:ui"
+
+output {
+    go {
+        html
+    }
+}
+
+var s = "<b>hi</b>"
+
+ui.window {
+    ui.button(text="up", @click { s = strings.ToUpper(s) })
+    html.div(innerHTML=s)
+}

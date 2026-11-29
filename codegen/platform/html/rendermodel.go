@@ -48,6 +48,13 @@ func (rb *renderBuilder) fail(format string, args ...any) {
 	}
 }
 
+// decline is fail for what a valid program asks and a route cannot render.
+func (rb *renderBuilder) decline(format string, args ...any) {
+	if rb.err == nil {
+		rb.err = ir.Decline("html", format, args...)
+	}
+}
+
 func (rb *renderBuilder) writeRaw(s string) { rb.cur.WriteString(s) }
 
 func (rb *renderBuilder) pushHole(h codegen.RouteHole) {
@@ -282,7 +289,7 @@ func (rb *renderBuilder) walkNode(n *ir.NodeInst) {
 	// and not escaping an interpolated value is an injection. Say so.
 	if rawBinding != nil {
 		if rb.exprIsReactive(rawBinding.Value) {
-			rb.fail("innerHTML cannot depend on state in a server-rendered route: the value would be interpolated into markup unescaped")
+			rb.decline("innerHTML cannot depend on state in a server-rendered route: the value would be interpolated into markup unescaped")
 		} else if s, ok := codegen.IRLiteralString(rawBinding.Value); ok {
 			rb.writeRaw(s)
 		}

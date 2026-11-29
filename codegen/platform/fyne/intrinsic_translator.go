@@ -977,7 +977,7 @@ func (t *fyneTranslator) OnPropAssign(ctx context.Context, node ir.Expr, prop st
 		if len(sp.Setters) > 0 {
 			named = strings.Join(slices.Sorted(maps.Keys(sp.Setters)), ", ")
 		}
-		t.fail(fmt.Errorf("fyne: %s has no setter for %q, so the value reaches the screen not at all; its Spec names %s",
+		t.fail(ir.Decline("fyne", "fyne: %s has no setter for %q, so the value reaches the screen not at all; its Spec names %s",
 			sp.GoType.Name, prop, named))
 		return nil
 	}
