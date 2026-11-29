@@ -593,16 +593,21 @@ func (c *checker) checkMemberMatch(m *ast.Match, isExpr bool, expected *ir.Type,
 func (c *checker) memberPattern(p ast.Expr, ed *ir.EnumDef, optional bool) (member *ir.EnumMember, isNull, ok bool) {
 	var name string
 	switch h := p.(type) {
-	case *ast.LiteralExpr:
-		if h.Kind == ast.LiteralNull {
-			if !optional {
-				c.error(h.Pos, "pattern of type null cannot match %s", ed.Name)
-				return nil, false, false
-			}
-			return nil, true, true
-		}
 	case *ast.IdentExpr:
 		name = h.Name
+		// `null` is a declared name, never a LiteralNull, unless the enum
+		// has a member of that name.
+		if ed.Member(name) == nil {
+			if sym, found := c.scope.Lookup(name); found {
+				if t := c.symType(sym); t != nil && t.Kind == ir.TypeNull {
+					if !optional {
+						c.error(h.Pos, "pattern of type null cannot match %s", ed.Name)
+						return nil, false, false
+					}
+					return nil, true, true
+				}
+			}
+		}
 	case *ast.SelectExpr:
 		if id, isIdent := h.Operand.(*ast.IdentExpr); isIdent {
 			if sym, found := c.scope.Lookup(id.Name); found && sym == ir.Symbol(ed) {
