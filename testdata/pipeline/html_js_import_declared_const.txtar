@@ -1,0 +1,22 @@
+A js: import's declaration file declares a const. The importer asked the
+variable statement for its statement list and the declaration list for its
+members, each of which panics on that kind, so any `export const` crashed the
+check.
+
+-- main.sngl --
+import lib "js:./lib"
+import ui "sngl:ui"
+
+output {
+    none {
+        html
+    }
+}
+
+ui.window {
+    ui.text(value="{lib.limit}")
+}
+-- lib/index.d.ts --
+export declare const limit: number;
+-- lib/index.js --
+export const limit = 3;

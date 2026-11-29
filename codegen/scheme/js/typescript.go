@@ -312,21 +312,19 @@ func (w *walker) enumMemberValue(init *snglts.Node) ir.Expr {
 
 func (w *walker) varStmtToVars(s *snglts.Node) []*ir.Var {
 	var out []*ir.Var
-	stmtList := s.StatementList()
-	if stmtList == nil {
-		// Variable statement wraps a VariableDeclarationList — find it.
-		s.ForEachChild(func(n *snglts.Node) bool {
-			if n.Kind == snglts.KindVariableDeclarationList {
-				for _, decl := range n.Members() {
-					if v := w.varDeclToVar(decl); v != nil {
-						out = append(out, v)
-					}
+	// A variable statement wraps a VariableDeclarationList. StatementList is
+	// no question to ask it: it panics on every kind without statements.
+	s.ForEachChild(func(n *snglts.Node) bool {
+		if n.Kind == snglts.KindVariableDeclarationList {
+			for _, decl := range n.AsVariableDeclarationList().Declarations.Nodes {
+				if v := w.varDeclToVar(decl); v != nil {
+					out = append(out, v)
 				}
-				return true
 			}
-			return false
-		})
-	}
+			return true
+		}
+		return false
+	})
 	return out
 }
 
