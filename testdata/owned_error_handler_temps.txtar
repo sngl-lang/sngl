@@ -40,7 +40,7 @@ component handlers ui.node {
     var caught = 0
     var problem = 0
 
-    ui.boundary(@error(e) {
+    boundary(@error(e) {
         problem = size(open(n))
     }) {
         ui.button(text="per call", @click {

@@ -5063,7 +5063,7 @@ func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 		if sym, sok := c.scope.Lookup(ns); sok {
 			if nsSym, nok := sym.(*ir.Namespace); nok {
 				if nsSym.Pkg != nil {
-					if fsym, ok := nsSym.Pkg.Symbols.LookupRootComponent(field); ok {
+					if fsym, ok := packageComponent(nsSym.Pkg, field); ok {
 						if c.rejectUnexported(vn.Pos, fsym) {
 							return nil
 						}
