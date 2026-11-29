@@ -49,7 +49,7 @@ var word = ""
 var problem = ""
 
 ui.window(title="t") {
-    ui.boundary(@error(e) {
+    boundary(@error(e) {
         problem = e.message
     }) {
         ui.button(text="{v}", @click {

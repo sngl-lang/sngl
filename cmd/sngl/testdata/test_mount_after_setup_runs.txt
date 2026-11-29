@@ -30,7 +30,7 @@ component box ui.node {
     var count = 0
     var saved = 0
 
-    ui.effect(
+    effect(
         on = count,
         @update(n) {
             saved += 1

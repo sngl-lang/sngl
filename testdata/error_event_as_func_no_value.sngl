@@ -7,7 +7,7 @@ func takesString(f func(string)) {
 }
 
 component silent(@fired) ui.node {
-    ui.effect(@mount {
+    effect(@mount {
         takesString(fired) // ERROR(check) "it carries no value to pass"
     })
 }

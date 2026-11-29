@@ -3,6 +3,7 @@ package parser
 import (
 	"errors"
 	"fmt"
+	"unicode/utf8"
 
 	"duckfam.us/sngl/ast"
 	"modernc.org/scanner"
@@ -227,6 +228,14 @@ func remapErrors(err error, filtered []Token) error {
 			tok := filtered[idx]
 			errList[i].Pos.Line = tok.Line
 			errList[i].Pos.Column = tok.Column
+			errList[i].Pos.Offset = 0
+		} else if idx >= len(filtered) && len(filtered) > 0 {
+			// The end of the input is past every token: it is reported where
+			// the last one ends, not at its stream offset read as line 1's
+			// column.
+			last := filtered[len(filtered)-1]
+			errList[i].Pos.Line = last.Line
+			errList[i].Pos.Column = last.Column + utf8.RuneCountInString(last.Literal)
 			errList[i].Pos.Offset = 0
 		}
 		if errList[i].Err != nil {

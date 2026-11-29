@@ -58,7 +58,7 @@ time.timer(interval=100ms, @tick {
 // holds them.
 component pair(show bool) ui.node {
     var mounted = 0
-    ui.effect(@mount { mounted += 1 })
+    effect(@mount { mounted += 1 })
     if show {
         ui.text(value="one")
         ui.text(value="two")
@@ -68,7 +68,7 @@ component pair(show bool) ui.node {
 // A contents, one of whose children grows.
 component growing(on bool) ui.node {
     var mounted = 0
-    ui.effect(@mount { mounted += 1 })
+    effect(@mount { mounted += 1 })
     ui.vbox(style=on ? ui.Style{flex=1.0, height=10px} : ui.Style{height=10px}) {}
     ui.text(value="beside")
 }

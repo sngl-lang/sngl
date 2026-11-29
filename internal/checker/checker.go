@@ -3715,7 +3715,17 @@ func (c *checker) resolveComponentSymbol(name string) (ir.Symbol, bool) {
 	if !ok || ns.Pkg == nil {
 		return nil, false
 	}
-	return ns.Pkg.Symbols.LookupRootComponent(field)
+	return packageComponent(ns.Pkg, field)
+}
+
+// packageComponent is the component a package declares under name, or covers
+// with a wildcard. Not one in scope where it was declared: every package's
+// root reaches sngl:builtin, so `ui.boundary` resolved to the built-in.
+func packageComponent(pkg *ir.Package, name string) (ir.Symbol, bool) {
+	if _, own := pkg.Symbols.LookupMember(name); !own && len(pkg.Symbols.Root.WildcardMatches(name)) == 0 {
+		return nil, false
+	}
+	return pkg.Symbols.LookupRootComponent(name)
 }
 
 // visualNodeTarget extracts the target name from a VisualNode.

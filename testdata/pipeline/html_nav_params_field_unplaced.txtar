@@ -1,7 +1,10 @@
 A page whose params have a field its href names no placeholder for cannot be
 served at an address, and html declines it. The refusals NavigationHrefs and
 Navigation make of a program that checked clean were plain errors, which the
-pipeline reports as a fault of the compiler; each is an ir.Declined.
+pipeline reports as a fault of the compiler; each is an ir.Declined. The page
+wrote no href once, and declined for that instead.
+
+declines: params have a field "a" its href / names no placeholder for
 
 -- main.sngl --
 import ui "sngl:ui"
@@ -19,6 +22,6 @@ output {
 
 ui.window {
     nav.stack {
-        nav.page(params=PageParams{})
+        nav.page(href="/", params=PageParams{})
     }
 }

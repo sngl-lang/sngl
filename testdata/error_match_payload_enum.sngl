@@ -1,6 +1,6 @@
 // Pins what a match over a payload enum refuses: an arm after else, a member
-// matched twice, and a pattern that is no member. Also arms of a value match
-// whose types disagree.
+// matched twice, null where the subject is no option, and a pattern that is no
+// member. Also arms of a value match whose types disagree.
 enum Shape {
     empty
     circle float
@@ -15,6 +15,11 @@ func twice(s Shape) => match s {
     circle => 1
     circle => 2 // ERROR(check) "pattern circle is already matched by an arm above"
     else => 3
+}
+
+func nullOfNoOption(s Shape) => match s {
+    null => 1 // ERROR(check) "pattern of type null cannot match Shape"
+    else => 2
 }
 
 func notMember(s Shape) => match s {
