@@ -178,6 +178,12 @@ func StmtPos(s Stmt) ast.Pos {
 		if n.AST != nil {
 			return n.AST.Pos
 		}
+		// A body's var hoisted to a local keeps its declaration on the Var.
+		if n.Sym != nil && n.Sym.AST != nil {
+			if p := n.Sym.AST.StmtPos(); p != nil {
+				return *p
+			}
+		}
 	case *Return:
 		if n.AST != nil {
 			return n.AST.Pos

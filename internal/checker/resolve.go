@@ -299,12 +299,12 @@ func (c *checker) resolveQualifiedType(t *ast.NamedType) *ir.Type {
 	pkg, name, args := t.Package, t.Name, t.TypeArgs
 	sym, ok := c.scope.Lookup(pkg)
 	if !ok {
-		c.error(ast.Pos{}, "unknown namespace %q", pkg)
+		c.error(t.Pos, "unknown namespace %q", pkg)
 		return TypInvalid
 	}
 	ns, ok := sym.(*ir.Namespace)
 	if !ok {
-		c.error(ast.Pos{}, "%q is not a namespace", pkg)
+		c.error(t.Pos, "%q is not a namespace", pkg)
 		return TypInvalid
 	}
 	if ns.Pkg == nil {
@@ -348,7 +348,7 @@ func (c *checker) resolveQualifiedType(t *ast.NamedType) *ir.Type {
 			}
 		}
 		if len(args) > 0 {
-			c.error(ast.Pos{}, "type %q in namespace %q takes no type arguments", name, pkg)
+			c.error(t.Pos, "type %q in namespace %q takes no type arguments", name, pkg)
 		}
 		return typ
 	}
@@ -367,7 +367,7 @@ func (c *checker) resolveQualifiedType(t *ast.NamedType) *ir.Type {
 			return c.dataRecord(f.SymType())
 		}
 	}
-	c.error(ast.Pos{}, "unknown type %q in namespace %q", name, pkg)
+	c.error(t.Pos, "unknown type %q in namespace %q", name, pkg)
 	return TypInvalid
 }
 

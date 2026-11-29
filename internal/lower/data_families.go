@@ -499,6 +499,11 @@ func (d *dataFamilies) fail(at any, format string, args ...any) {
 			d.err = ir.Decline("", "%s: %s", n.AST.Pos, msg)
 			return
 		}
+	case ir.Stmt:
+		if p := ir.StmtPos(n); p.IsValid() {
+			d.err = ir.Decline("", "%s: %s", p, msg)
+			return
+		}
 	}
 	d.err = ir.Decline("", "%s", msg)
 }
