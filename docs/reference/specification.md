@@ -1003,6 +1003,12 @@ package regardless of where it is declared, and a reference need not follow the
 declaration it resolves to in source order. An imported namespace is in scope
 throughout the file that imports it.
 
+A declaration may not read itself through its initializer, directly or through
+other declarations: a constant, a package or component variable, a function
+either one calls, or a node's property read through an `#id`. Such a cycle is
+an error. A lambda's body is not read until it is called, so a variable's
+initializer may hold one that reads the variable.
+
 ### Scopes
 
 Scopes nest from the innermost outward:
