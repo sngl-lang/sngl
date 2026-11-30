@@ -5,6 +5,8 @@ import (
 	"slices"
 	"strings"
 
+	"golang.org/x/mod/module"
+
 	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/internal/imports"
 	"duckfam.us/sngl/ir"
@@ -236,6 +238,13 @@ func markGoNative(m *mark) error {
 	}
 	if _, isField := m.sym.(*ir.StructField); !isField && path == "" {
 		return fmt.Errorf("#[go.native(%q)]: a package path is required; only a struct field may name an identifier alone", name)
+	}
+	// The path is what the generated file imports, so it is one Go accepts:
+	// a byte go/parser refuses would fail the build rather than the check.
+	if path != "" {
+		if err := module.CheckImportPath(path); err != nil {
+			return fmt.Errorf("#[go.native(%q)]: %v", name, err)
+		}
 	}
 	flags, err := uniqueFlags(m.args.Idents("flags"), fmt.Sprintf("#[native(%q)]", name))
 	if err != nil {

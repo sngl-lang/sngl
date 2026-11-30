@@ -1,0 +1,10 @@
+// Pins a plain value handed to a ref parameter the callee writes through,
+// where the write would land in a copy nobody reads.
+func bump(n ref[int]) {
+    *n = *n + 1
+}
+
+func f() {
+    var x = 1
+    bump(x) // ERROR(check) "cannot pass int as ref[int]: bump writes through \"n\" or lets it escape"
+}

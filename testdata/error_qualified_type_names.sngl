@@ -1,0 +1,10 @@
+// A type written through a package, `pkg.Name`, that names no package or no
+// type of one. Each was reported with no position at all.
+import ui "sngl:ui"
+
+const n = 1
+
+var a nope.thing    // ERROR(check) "unknown namespace \"nope\""
+var b n.thing       // ERROR(check) "\"n\" is not a namespace"
+var c ui.nothing    // ERROR(check) "unknown type \"nothing\" in namespace \"ui\""
+var d ui.Style[int] // ERROR(check) "type \"Style\" in namespace \"ui\" takes no type arguments"

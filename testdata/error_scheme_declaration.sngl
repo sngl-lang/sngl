@@ -1,0 +1,30 @@
+// What a gen.scheme refuses about its own declaration: the name it is written
+// with, the handler that writes its package, and a name taken already.
+
+import gen "sngl:x/gen"
+
+const label = "v"
+
+gen.scheme(name=label, @generate(out, importPath) { // ERROR(check) "a scheme's name is written as a string literal"
+    out.file("x.sngl").add("const v = 1\n")
+})
+
+gen.scheme(@generate(out, importPath) { // ERROR(check) "a scheme needs a name"
+    out.file("x.sngl").add("const v = 1\n")
+})
+
+gen.scheme(name="9bad", @generate(out, importPath) { // ERROR(check) "\"9bad\" is not a scheme name"
+    out.file("x.sngl").add("const v = 1\n")
+})
+
+gen.scheme(name="quiet") // ERROR(check) "scheme \"quiet\" writes nothing: it needs an @generate handler"
+
+gen.scheme(name="go", @generate(out, importPath) { // ERROR(check) "scheme \"go\" is built into the compiler"
+    out.file("x.sngl").add("const v = 1\n")
+})
+
+gen.scheme(name="c", @generate(out, importPath) { // ERROR(check) "scheme \"c\" is shipped by the library (sngl:x/scheme/c)"
+    out.file("x.sngl").add("const v = 1\n")
+})
+
+const v = 1

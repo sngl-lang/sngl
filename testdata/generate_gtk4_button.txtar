@@ -38,7 +38,7 @@ output {
 component main ui.node {
     var count int
 
-    gtk.GtkBox(orientation="vertical", tooltipText="a box") {
+    gtk.GtkBox(orientation=vertical, tooltipText="a box") {
         gtk.GtkLabel(label="hello") {}
         gtk.GtkButton(label="click me", sensitive=true, @clicked { count = count + 1 }) {}
     }

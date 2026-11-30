@@ -1,0 +1,7 @@
+// Pins a const in a function body whose initializer reads a const declared
+// after it: unlike a top-level const, a body's consts are read in order.
+func f() int {
+    const a = b // ERROR(check) "const initializer forward-references \"b\""
+    const b = 1
+    return a
+}

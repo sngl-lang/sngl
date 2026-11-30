@@ -59,6 +59,7 @@ import (
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
 	"image"
+	"image/color"
 	"os"
 	"strings"
 )
@@ -82,8 +83,8 @@ type __anon_id_elem_4ccb28 struct {
 }
 
 type Style__draw struct {
-	Fill        snglcolor.Color
-	Stroke      snglcolor.Color
+	Fill        color.NRGBA
+	Stroke      color.NRGBA
 	StrokeWidth float64
 	LineCap     string
 	LineJoin    string
@@ -122,7 +123,7 @@ type Style struct {
 	Left           *Measurement
 	Right          *Measurement
 	ZIndex         *int
-	Color          *snglcolor.Color
+	Color          *color.NRGBA
 	FontSize       *Measurement
 	FontFamily     string
 	FontWeight     string
@@ -130,9 +131,9 @@ type Style struct {
 	TextAlign      string
 	MaxLines       *int
 	WhiteSpace     string
-	Background     *snglcolor.Color
+	Background     *color.NRGBA
 	BorderRadius   *Measurement
-	BorderColor    *snglcolor.Color
+	BorderColor    *color.NRGBA
 	BorderWidth    *Measurement
 	Border         string
 	BorderBottom   string
@@ -236,7 +237,7 @@ func (m Model) __canvasTransmit() tea.Cmd {
 		__canvasRaster0 := func() image.Image {
 			ctx := _canvasSurface0At(__canvasAt0).Begin(16, 16, 0, 0, "")
 			ctx.Save()
-			ApplyStyle(ctx, Style__draw{Fill: snglcolor.Color{R: 255, A: 255}, Stroke: snglcolor.Color{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
+			ApplyStyle(ctx, Style__draw{Fill: color.NRGBA{R: 255, A: 255}, Stroke: color.NRGBA{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
 			var __lt17 float64
 			if func() bool {
 				if __v, __ok := m.big__inst0[s.Id]; __ok {
@@ -318,10 +319,10 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	}
 	l := lipgloss.NewStyle()
 	if words && (s.Color != nil) {
-		l = l.Foreground(lipgloss.Color((*(s.Color)).Hex()))
+		l = l.Foreground(lipgloss.Color(snglcolor.Hex((*(s.Color)))))
 	}
 	if s.Background != nil {
-		l = l.Background(lipgloss.Color((*(s.Background)).Hex()))
+		l = l.Background(lipgloss.Color(snglcolor.Hex((*(s.Background)))))
 	}
 	if words && ((s.FontWeight == "bold") || (s.FontWeight == "bolder")) {
 		l = l.Bold(true)
@@ -344,7 +345,7 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	if __lt4 {
 		l = l.Border(BorderOf(s))
 		if s.BorderColor != nil {
-			l = l.BorderForeground(lipgloss.Color((*(s.BorderColor)).Hex()))
+			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
 		}
 	}
 	l = l.MarginTop(Side(s.Margin, s.MarginY, s.MarginTop, false))
@@ -742,7 +743,7 @@ func (m Model) View() tea.View {
 			__canvasRaster0 := func() image.Image {
 				ctx := _canvasSurface0At(__canvasAt0).Begin(16, 16, 0, 0, "")
 				ctx.Save()
-				ApplyStyle(ctx, Style__draw{Fill: snglcolor.Color{R: 255, A: 255}, Stroke: snglcolor.Color{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
+				ApplyStyle(ctx, Style__draw{Fill: color.NRGBA{R: 255, A: 255}, Stroke: color.NRGBA{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
 				var __lt17 float64
 				if func() bool {
 					if __v, __ok := m.big__inst0[s.Id]; __ok {
@@ -1008,6 +1009,6 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:7a171bc6f12ca4430a200d3be1e96a1d
+pass sha256:573d11a6a9e4d14f851a48222faa5c2b
 -- run/none/html --
 pass sha256:1da6482c71b6a2a4cbd7e8c74680b88e

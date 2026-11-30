@@ -2,6 +2,8 @@ Two pages at one href are two routes serving one path, which html refuses.
 The refusal was a plain error rather than an ir.Declined, so a program that
 checked clean failed the build as a compiler fault.
 
+declines: html: page "a" and page "b" both serve
+
 -- main.sngl --
 import ui "sngl:ui"
 import nav "sngl:ui/nav"

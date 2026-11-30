@@ -151,40 +151,6 @@ func lowerPropBindings(inst *ir.NodeInst) {
 	inst.Bindings = nil
 }
 
-// bodyHasEmitFor reports whether stmts (recursively) contain an ir.Emit
-// with the given name. Used to detect whether rewritePropMutationsToEmit
-// actually inserted any emits for the prop.
-func bodyHasEmitFor(stmts []ir.Stmt, name string) bool {
-	has := func(f *ir.Func) bool { return f != nil && bodyHasEmitFor(f.Block, name) }
-	for _, s := range stmts {
-		switch n := s.(type) {
-		case *ir.Emit:
-			if n.Name == name {
-				return true
-			}
-		case *ir.NodeInst:
-			for _, h := range n.Handlers {
-				if has(h.Func) {
-					return true
-				}
-			}
-			if slices.ContainsFunc(propLambdas(n), has) {
-				return true
-			}
-		case *ir.ErrorBoundary:
-			if n.Handler != nil && has(n.Handler.Func) {
-				return true
-			}
-		}
-		for _, b := range ir.ViewBlocks(s) {
-			if bodyHasEmitFor(*b, name) {
-				return true
-			}
-		}
-	}
-	return false
-}
-
 // rewritePropMutationsToEmit rewrites every Assign/Toggle targeting propName
 // in comp.Body and comp.Funcs to emit the corresponding event instead.
 func rewritePropMutationsToEmit(comp *ir.Component, propName string, propType *ir.Type) {
@@ -221,7 +187,7 @@ func rewritePropMutationsToEmit(comp *ir.Component, propName string, propType *i
 				}
 				continue
 			}
-			out = append(out, rewriteStmtPropMutation(s, prop, propType, walk))
+			out = append(out, rewriteStmtPropMutation(s, walk))
 		}
 		return out
 	}
@@ -320,7 +286,7 @@ func (p propRef) is(e ir.Expr) bool {
 
 // rewriteStmtPropMutation converts Assign/Toggle targeting propName nested in
 // s into an Emit, recursing into nested blocks.
-func rewriteStmtPropMutation(s ir.Stmt, prop propRef, propType *ir.Type, walk func([]ir.Stmt) []ir.Stmt) ir.Stmt {
+func rewriteStmtPropMutation(s ir.Stmt, walk func([]ir.Stmt) []ir.Stmt) ir.Stmt {
 	switch x := s.(type) {
 	case *ir.If:
 		x.Body = walk(x.Body)

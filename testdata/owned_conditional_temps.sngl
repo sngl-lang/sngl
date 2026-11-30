@@ -132,7 +132,7 @@ component later ui.node {
     var total = 0
     var problem = ""
 
-    ui.boundary(@error(e) {
+    boundary(@error(e) {
         problem = e.message
     }) {
         ui.button #go(text="go", @click {

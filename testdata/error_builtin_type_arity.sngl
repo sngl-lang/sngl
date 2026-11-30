@@ -1,0 +1,12 @@
+// Pins the built-in generic types written with the wrong number of type
+// arguments.
+import ui "sngl:ui"
+import family "sngl:family"
+
+var m map[string] = {} // ERROR(check) "map requires exactly 2 type arguments (key, value), got 1"
+var it iter[int, int]  // ERROR(check) "iter requires exactly 1 type argument, got 2"
+var r ref              // ERROR(check) "ref requires a type argument, e.g. ref[int]"
+
+component holder(body component family.one[ui.node, ui.node]) ui.node { // ERROR(check) "family.one takes exactly one type argument"
+    body
+}

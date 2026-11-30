@@ -1,0 +1,36 @@
+A page written under a `for` that takes params starts its params cell from
+the copy the stack starts at, read back by index into the loop's iterable;
+a sequence -- `seq.count(i)`, which no fold makes a list since it reads the
+outer loop's variable -- has no index, so gtk4 declines it at that `for`.
+
+declines: main.sngl:19:13: page "__page0" is written under a `for`
+
+-- main.sngl --
+import nav "sngl:ui/nav"
+import ui "sngl:ui"
+
+output {
+    go {
+        gtk4
+    }
+}
+
+import seq "sngl:seq"
+
+struct P {
+    n int
+}
+
+ui.window {
+    nav.stack #pages {
+        for var i = [1, 2] {
+            for var j = seq.count(i) {
+                nav.page(href="/p{i}/{j}", title="P", params=P{n=j}) {
+                    component content(p P) {
+                        ui.text(value="{p.n}")
+                    }
+                }
+            }
+        }
+    }
+}

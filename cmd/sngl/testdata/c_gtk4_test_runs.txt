@@ -510,7 +510,7 @@ component row(label string, foot component(v int) ui.node) ui.node {
     ui.vbox {
         ui.text(value=summary())
         foot(marks)
-        ui.effect(@mount { mark(2) })
+        effect(@mount { mark(2) })
     }
 }
 
@@ -847,7 +847,7 @@ component counter(tag string, @seen(v string)) ui.node {
 
     ui.vbox {
         ui.text(value="counter {tag} {n}")
-        ui.effect(on="{tag}:{n}", @mount(k) { seen(k) })
+        effect(on="{tag}:{n}", @mount(k) { seen(k) })
     }
 }
 

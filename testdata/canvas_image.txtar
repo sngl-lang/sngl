@@ -50,10 +50,10 @@ package main
 import (
 	"charm.land/bubbletea/v2"
 	snglcanvas "duckfam.us/sngl/pkg/go/canvas"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
 	"image"
+	"image/color"
 	"os"
 	"strings"
 )
@@ -65,8 +65,8 @@ type Measurement struct {
 }
 
 type Style struct {
-	Fill        snglcolor.Color
-	Stroke      snglcolor.Color
+	Fill        color.NRGBA
+	Stroke      color.NRGBA
 	StrokeWidth float64
 	LineCap     string
 	LineJoin    string
@@ -270,6 +270,6 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:8ca57d09c684f76563c34f214bc84e52
+pass sha256:0b06c5c70be4082c9e2831c669e144c3
 -- run/none/html --
 pass sha256:c058555c64d5cf850d825d767895d013

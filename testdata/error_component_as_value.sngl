@@ -1,0 +1,20 @@
+// A component's name is no value outside its own body: it is rendered as a
+// node. Held in a list it checked clean, and every target was handed the
+// program's model in its place.
+import ui "sngl:ui"
+
+component shown() ui.node {
+    ui.text(value="s")
+}
+
+var one = shown    // ERROR(check) "shown is a component, not a value"
+var many = [shown] // ERROR(check) "shown is a component, not a value"
+
+component main ui.node {
+    var log = ""
+
+    ui.button(text=log, @click {
+        main.log = "clicked"
+    })
+    shown()
+}

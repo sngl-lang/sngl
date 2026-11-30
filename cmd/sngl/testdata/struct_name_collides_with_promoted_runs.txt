@@ -75,7 +75,7 @@ sha256:7b6d107b43741c0d9097e5a6c8ae1943
   ]
 }
 -- testrun/bubbletea/go/clash.sngl/main/1 --
-sha256:e3c37bc1be71cbaac7eb0c9808011b9a
+sha256:fec2f1884d143383a319cbeba1204f4f
 {
   "results": [
     {
@@ -85,7 +85,7 @@ sha256:e3c37bc1be71cbaac7eb0c9808011b9a
   ]
 }
 -- testrun/fyne/go/clash.sngl/main/1 --
-sha256:1148adc7f4a80ef6cc9c1ab1d43b2dd3
+sha256:a066543084abc6370627dbd31bed5079
 {
   "results": [
     {
@@ -105,7 +105,7 @@ sha256:1238b29aa4f216dd0740f7406e214709
   ]
 }
 -- testrun/gtk4/go/clash.sngl/main/1 --
-sha256:93ff3b9b38cbaceee8126e197b240095
+sha256:e573076e6c9fa666ab28d386234ab81f
 {
   "results": [
     {
@@ -135,7 +135,7 @@ sha256:7cc4ac89292880be71987dd8f0deadcd
   ]
 }
 -- testrun/win32/go/clash.sngl/main/1 --
-sha256:87044980106aab31a70034fbabdefd51
+sha256:d8441608d3a4adc59a8fea4d11422e78
 {
   "results": [
     {

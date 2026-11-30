@@ -1,0 +1,21 @@
+// What an import names and the checker cannot resolve, and the names two
+// imports or an import and a declaration both claim at file scope.
+
+import ui "sngl:ui"
+import . "sngl:ui"
+import . "sngl:ui/nav" // ERROR(check) "dot import of \"sngl:ui/nav\" lifts \"link\", already lifted by dot import of \"sngl:ui\""
+import ui "sngl:json"  // ERROR(check) "\"ui\" is already bound at file scope by an import alias"
+import async "sngl:async"
+import cob "sngl:language/cobol" // ERROR(check) "unknown language \"cobol\""
+import kv "sngl:internal/kv"     // ERROR(check) "\"sngl:internal/kv\" is internal to the compiler and cannot be imported"
+import nope "sngl:nope"          // ERROR(check) "unknown stdlib package \"nope\""
+import b "sngl:builtin"          // ERROR(check) "sngl:builtin is always in scope; remove the import"
+import missing "nope"            // ERROR(check) "import \"nope\": "
+
+const async = 1 // ERROR(check) "\"async\" is already bound at file scope by an import alias"
+
+func lifetimeID(l async.Lifetime) => l._id // ERROR(check) "Lifetime._id is unexported and cannot be used outside its package"
+
+ui.window {
+    ui.text(value="a")
+}

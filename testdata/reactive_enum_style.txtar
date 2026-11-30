@@ -97,6 +97,7 @@ import (
 	"duckfam.us/sngl/pkg/go/snglcolor"
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
+	"image/color"
 	"os"
 )
 
@@ -148,7 +149,7 @@ type Style struct {
 	Left           *Measurement
 	Right          *Measurement
 	ZIndex         *int
-	Color          *snglcolor.Color
+	Color          *color.NRGBA
 	FontSize       *Measurement
 	FontFamily     string
 	FontWeight     string
@@ -156,9 +157,9 @@ type Style struct {
 	TextAlign      string
 	MaxLines       *int
 	WhiteSpace     string
-	Background     *snglcolor.Color
+	Background     *color.NRGBA
 	BorderRadius   *Measurement
-	BorderColor    *snglcolor.Color
+	BorderColor    *color.NRGBA
 	BorderWidth    *Measurement
 	Border         string
 	BorderBottom   string
@@ -172,7 +173,7 @@ type Style struct {
 }
 
 type SpanStyle struct {
-	Color      snglcolor.Color
+	Color      color.NRGBA
 	FontSize   Measurement
 	FontFamily string
 	FontWeight string
@@ -232,9 +233,9 @@ func SpaceOf(m__r0 *Measurement, across bool) int {
 }
 
 func SeedOf(s Style) SpanStyle {
-	var __lt4 snglcolor.Color
+	var __lt4 color.NRGBA
 	if s.Color == nil {
-		__lt4 = snglcolor.Color{}
+		__lt4 = color.NRGBA{}
 	} else {
 		__lt4 = (*(s.Color))
 	}
@@ -269,10 +270,10 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	}
 	l := lipgloss.NewStyle()
 	if words && (s.Color != nil) {
-		l = l.Foreground(lipgloss.Color((*(s.Color)).Hex()))
+		l = l.Foreground(lipgloss.Color(snglcolor.Hex((*(s.Color)))))
 	}
 	if s.Background != nil {
-		l = l.Background(lipgloss.Color((*(s.Background)).Hex()))
+		l = l.Background(lipgloss.Color(snglcolor.Hex((*(s.Background)))))
 	}
 	if words && ((s.FontWeight == "bold") || (s.FontWeight == "bolder")) {
 		l = l.Bold(true)
@@ -295,7 +296,7 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	if __lt7 {
 		l = l.Border(BorderOf(s))
 		if s.BorderColor != nil {
-			l = l.BorderForeground(lipgloss.Color((*(s.BorderColor)).Hex()))
+			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
 		}
 	}
 	l = l.MarginTop(Side(s.Margin, s.MarginY, s.MarginTop, false))
@@ -647,11 +648,11 @@ func (m Model) View() tea.View {
 		} else {
 			__lt30 = Measurement{Px: 0}
 		}
-		var __lt31 snglcolor.Color
+		var __lt31 color.NRGBA
 		if m.on {
-			__lt31 = snglcolor.Color{R: 255, A: 255}
+			__lt31 = color.NRGBA{R: 255, A: 255}
 		} else {
-			__lt31 = snglcolor.Color{G: 255, A: 255}
+			__lt31 = color.NRGBA{G: 255, A: 255}
 		}
 		var content_30 string
 		content_30Text := fmt.Sprint("box")
@@ -691,7 +692,7 @@ func (m Model) View() tea.View {
 		_ = content_40Seed
 		_ = content_40Seed
 		content_40 = ""
-		content_40 += lipgloss.NewStyle().Foreground(lipgloss.Color(content_40Seed.Color.Or(""))).Bold((content_40Seed.FontWeight == "bold" || content_40Seed.FontWeight == "bolder")).Italic((content_40Seed.FontStyle == "italic" || content_40Seed.FontStyle == "oblique")).Underline(content_40Seed.Underline).Strikethrough(content_40Seed.Strike).Faint((content_40Seed.FontWeight == "lighter")).Render(fmt.Sprint("flow "))
+		content_40 += lipgloss.NewStyle().Foreground(lipgloss.Color(snglcolor.Or(content_40Seed.Color, ""))).Bold((content_40Seed.FontWeight == "bold" || content_40Seed.FontWeight == "bolder")).Italic((content_40Seed.FontStyle == "italic" || content_40Seed.FontStyle == "oblique")).Underline(content_40Seed.Underline).Strikethrough(content_40Seed.Strike).Faint((content_40Seed.FontWeight == "lighter")).Render(fmt.Sprint("flow "))
 		var __lt36 string
 		if m.on {
 			__lt36 = "inherit"
@@ -711,7 +712,7 @@ func (m Model) View() tea.View {
 			__lt38 = Measurement{Px: 0}
 		}
 		_ = __lt38
-		content_40 += lipgloss.NewStyle().Foreground(lipgloss.Color(content_40Seed.Color.Or(""))).Bold((__lt36 == "bold" || __lt36 == "bolder" || __lt36 != "normal" && (content_40Seed.FontWeight == "bold" || content_40Seed.FontWeight == "bolder"))).Italic((__lt37 == "italic" || __lt37 == "oblique" || __lt37 != "normal" && (content_40Seed.FontStyle == "italic" || content_40Seed.FontStyle == "oblique"))).Underline((content_40Seed.Underline || m.on)).Strikethrough(content_40Seed.Strike).Faint((__lt36 == "lighter" || __lt36 != "normal" && (content_40Seed.FontWeight == "lighter"))).Render(fmt.Sprint("run"))
+		content_40 += lipgloss.NewStyle().Foreground(lipgloss.Color(snglcolor.Or(content_40Seed.Color, ""))).Bold((__lt36 == "bold" || __lt36 == "bolder" || __lt36 != "normal" && (content_40Seed.FontWeight == "bold" || content_40Seed.FontWeight == "bolder"))).Italic((__lt37 == "italic" || __lt37 == "oblique" || __lt37 != "normal" && (content_40Seed.FontStyle == "italic" || content_40Seed.FontStyle == "oblique"))).Underline((content_40Seed.Underline || m.on)).Strikethrough(content_40Seed.Strike).Faint((__lt36 == "lighter" || __lt36 != "normal" && (content_40Seed.FontWeight == "lighter"))).Render(fmt.Sprint("run"))
 		if m.on {
 			var __lt39 string
 			if m.n > 2 {
@@ -719,15 +720,15 @@ func (m Model) View() tea.View {
 			} else {
 				__lt39 = "normal"
 			}
-			content_40 += lipgloss.NewStyle().Foreground(lipgloss.Color(content_40Seed.Color.Or(""))).Bold((content_40Seed.FontWeight == "bold" || content_40Seed.FontWeight == "bolder")).Italic((__lt39 == "italic" || __lt39 == "oblique" || __lt39 != "normal" && (content_40Seed.FontStyle == "italic" || content_40Seed.FontStyle == "oblique"))).Underline(content_40Seed.Underline).Strikethrough(content_40Seed.Strike).Faint((content_40Seed.FontWeight == "lighter")).Render(fmt.Sprint(" gated"))
+			content_40 += lipgloss.NewStyle().Foreground(lipgloss.Color(snglcolor.Or(content_40Seed.Color, ""))).Bold((content_40Seed.FontWeight == "bold" || content_40Seed.FontWeight == "bolder")).Italic((__lt39 == "italic" || __lt39 == "oblique" || __lt39 != "normal" && (content_40Seed.FontStyle == "italic" || content_40Seed.FontStyle == "oblique"))).Underline(content_40Seed.Underline).Strikethrough(content_40Seed.Strike).Faint((content_40Seed.FontWeight == "lighter")).Render(fmt.Sprint(" gated"))
 		}
-		var __lt40 snglcolor.Color
+		var __lt40 color.NRGBA
 		if m.on {
-			__lt40 = snglcolor.Color{}
+			__lt40 = color.NRGBA{}
 		} else {
-			__lt40 = snglcolor.Color{R: 255, A: 255}
+			__lt40 = color.NRGBA{R: 255, A: 255}
 		}
-		content_40 += lipgloss.NewStyle().Foreground(lipgloss.Color(__lt40.Or(content_40Seed.Color.Or("")))).Bold((content_40Seed.FontWeight == "bold" || content_40Seed.FontWeight == "bolder")).Italic((content_40Seed.FontStyle == "italic" || content_40Seed.FontStyle == "oblique")).Underline(content_40Seed.Underline).Strikethrough(content_40Seed.Strike).Faint((content_40Seed.FontWeight == "lighter")).Render(fmt.Sprint(" tinted"))
+		content_40 += lipgloss.NewStyle().Foreground(lipgloss.Color(snglcolor.Or(__lt40, snglcolor.Or(content_40Seed.Color, "")))).Bold((content_40Seed.FontWeight == "bold" || content_40Seed.FontWeight == "bolder")).Italic((content_40Seed.FontStyle == "italic" || content_40Seed.FontStyle == "oblique")).Underline(content_40Seed.Underline).Strikethrough(content_40Seed.Strike).Faint((content_40Seed.FontWeight == "lighter")).Render(fmt.Sprint(" tinted"))
 		content_40 = BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontSize: snglSome(__lt33), FontWeight: __lt32, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, false).Render(content_40)
 		contentChildren = append(contentChildren, content_40)
 		content = lipgloss.JoinVertical(lipgloss.Left, contentChildren...)
@@ -1216,6 +1217,6 @@ private class FlexedNode : Modifier.Node() {
     }
 }
 -- run/go/bubbletea --
-pass sha256:33a1e02e6e6a493392b618aaeb5b7bae
+pass sha256:1e6a8510cd7f5295826ab78526cfe6af
 -- run/kotlin/android --
 pass sha256:dffb002e392be0a1b61c75f07f897f57

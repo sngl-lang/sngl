@@ -1,0 +1,23 @@
+android renders sngl:ui/nav through a Compose NavHost, and under `--lang go`
+the funcs a `go` may be written in are emitted into golib, where there is no
+NavController: android declines the program and names Kotlin.
+
+declines: main.sngl:11:8: android renders sngl:ui/nav through a Compose NavHost
+
+-- main.sngl --
+import nav "sngl:ui/nav"
+import ui "sngl:ui"
+
+output {
+    go {
+        android
+    }
+}
+
+ui.window {
+    nav.stack {
+        nav.page #home(href="/", title="Home") {
+            ui.text(value="home")
+        }
+    }
+}

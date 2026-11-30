@@ -576,8 +576,8 @@ func _rtSpanStyle(span cgo.Widget, r int, g int, b int, a int, size float64, wei
 		attrs += ((" font_family=\"" + strings.ReplaceAll(strings.ReplaceAll(strings.ReplaceAll(strings.ReplaceAll(strings.ReplaceAll(family, "&", "&amp;"), "<", "&lt;"), ">", "&gt;"), "'", "&apos;"), "\"", "&quot;")) + "\"")
 	}
 	if a != 0 {
-		color := ((_fill(_baseText(r, 16), 2, "0") + _fill(_baseText(g, 16), 2, "0")) + _fill(_baseText(b, 16), 2, "0"))
-		attrs += ((" foreground=\"#" + strings.ToUpper(color)) + "\"")
+		color__r0 := ((_fill(_baseText(r, 16), 2, "0") + _fill(_baseText(g, 16), 2, "0")) + _fill(_baseText(b, 16), 2, "0"))
+		attrs += ((" foreground=\"#" + strings.ToUpper(color__r0)) + "\"")
 	}
 	if size > 0.0 {
 		attrs += ((" font_desc=\"" + fmt.Sprint(size)) + "px\"")
@@ -3401,6 +3401,6 @@ window.__sngl_boot = () => {
 -- run/go/fyne --
 pass sha256:1a8da2581f3355e85a5c4da8982ec75e
 -- run/go/gtk4 --
-pass sha256:12cd386fb6dacafad758116d189b0e18
+pass sha256:4e27c14f6fad3661b8aa4486af8ff003
 -- run/none/html --
 pass sha256:c7cfab655e9f2a36df0882c9a8a9fc55

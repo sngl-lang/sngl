@@ -1,0 +1,7 @@
+// Pins a cast to a unit or a scalar handed other than one argument.
+unit duration { ms, s = 1000ms }
+
+func f() {
+    var a = duration(1ms, 2ms) // ERROR(check) "duration(): expected 1 argument, got 2"
+    var b = int(1, 2)          // ERROR(check) "int(): expected 1 argument, got 2"
+}

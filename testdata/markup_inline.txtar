@@ -245,6 +245,7 @@ import (
 	"duckfam.us/sngl/pkg/go/snglcolor"
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
+	"image/color"
 	"os"
 )
 
@@ -296,7 +297,7 @@ type Style struct {
 	Left           *Measurement
 	Right          *Measurement
 	ZIndex         *int
-	Color          *snglcolor.Color
+	Color          *color.NRGBA
 	FontSize       *Measurement
 	FontFamily     string
 	FontWeight     string
@@ -304,9 +305,9 @@ type Style struct {
 	TextAlign      string
 	MaxLines       *int
 	WhiteSpace     string
-	Background     *snglcolor.Color
+	Background     *color.NRGBA
 	BorderRadius   *Measurement
-	BorderColor    *snglcolor.Color
+	BorderColor    *color.NRGBA
 	BorderWidth    *Measurement
 	Border         string
 	BorderBottom   string
@@ -362,10 +363,10 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	}
 	l := lipgloss.NewStyle()
 	if words && (s.Color != nil) {
-		l = l.Foreground(lipgloss.Color((*(s.Color)).Hex()))
+		l = l.Foreground(lipgloss.Color(snglcolor.Hex((*(s.Color)))))
 	}
 	if s.Background != nil {
-		l = l.Background(lipgloss.Color((*(s.Background)).Hex()))
+		l = l.Background(lipgloss.Color(snglcolor.Hex((*(s.Background)))))
 	}
 	if words && ((s.FontWeight == "bold") || (s.FontWeight == "bolder")) {
 		l = l.Bold(true)
@@ -388,7 +389,7 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	if __lt7 {
 		l = l.Border(BorderOf(s))
 		if s.BorderColor != nil {
-			l = l.BorderForeground(lipgloss.Color((*(s.BorderColor)).Hex()))
+			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
 		}
 	}
 	l = l.MarginTop(Side(s.Margin, s.MarginY, s.MarginTop, false))
@@ -585,7 +586,7 @@ func (m Model) View() tea.View {
 		content_3 += lipgloss.NewStyle().Foreground(lipgloss.Color("5")).Render(fmt.Sprint("func"))
 		content_3 += fmt.Sprint(" ")
 		content_3 += lipgloss.NewStyle().Foreground(lipgloss.Color("4")).Render(fmt.Sprint("main"))
-		content_3 = BoxLook(Style{Padding: snglSome(Measurement{Px: 12}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(snglcolor.Color{R: 245, G: 245, B: 245, A: 255}), BorderRadius: snglSome(Measurement{Px: 4}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, false).Render(content_3)
+		content_3 = BoxLook(Style{Padding: snglSome(Measurement{Px: 12}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(color.NRGBA{R: 245, G: 245, B: 245, A: 255}), BorderRadius: snglSome(Measurement{Px: 4}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, false).Render(content_3)
 		contentChildren = append(contentChildren, content_3)
 		var content_4 string
 		content_4 = ""
@@ -612,7 +613,7 @@ func (m Model) View() tea.View {
 		var content_8 string
 		content_8 = ""
 		content_8 += lipgloss.NewStyle().Foreground(lipgloss.Color("#666666")).Render(fmt.Sprint("a caption"))
-		content_8 = BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(snglcolor.Color{R: 102, G: 102, B: 102, A: 255}), FontSize: snglSome(Measurement{Px: 13}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, false).Render(content_8)
+		content_8 = BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 102, G: 102, B: 102, A: 255}), FontSize: snglSome(Measurement{Px: 13}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, false).Render(content_8)
 		contentChildren = append(contentChildren, content_8)
 		content = lipgloss.JoinVertical(lipgloss.Left, contentChildren...)
 	}
@@ -637,9 +638,9 @@ package main
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
 	"duckfam.us/sngl/pkg/go/fynetext"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
+	"image/color"
 	"os"
 )
 
@@ -749,7 +750,7 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__n0 = fynelayout.NewVBox()
 	m.__n1 = fynetext.NewFlow()
 	m.__n1__box = fynelayout.NewBox(m.__n1)
-	m.__n1__box.SetLook(fynelayout.Look{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, TextSize: 32.0, Bold: true})
+	m.__n1__box.SetLook(fynelayout.Look{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, TextSize: 32.0, Bold: true})
 	m.__n2 = fynetext.NewSpan(fynetext.Style())
 	m.__n2.SetText("Title")
 	m.__n1.Add(m.__n2)
@@ -779,7 +780,7 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__n0.Add(m.__n5)
 	m.__n12 = fynetext.NewFlow()
 	m.__n12__box = fynelayout.NewBox(m.__n12)
-	m.__n12__box.SetLook(fynelayout.Look{PaddingTop: 12.0, PaddingRight: 12.0, PaddingBottom: 12.0, PaddingLeft: 12.0, Fill: snglcolor.Color{R: 245, G: 245, B: 245, A: 255}, Stroke: snglcolor.Color{}, Radius: 4.0, TextColor: snglcolor.Color{}})
+	m.__n12__box.SetLook(fynelayout.Look{PaddingTop: 12.0, PaddingRight: 12.0, PaddingBottom: 12.0, PaddingLeft: 12.0, Fill: color.NRGBA{R: 245, G: 245, B: 245, A: 255}, Stroke: color.NRGBA{}, Radius: 4.0, TextColor: color.NRGBA{}})
 	m.__n13 = fynetext.NewSpan(fynetext.Style().WithMono())
 	m.__n14 = fynetext.NewSpan(fynetext.Style().WithToken("keyword"))
 	m.__n15 = fynetext.NewSpan(fynetext.Style())
@@ -827,14 +828,14 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__n0.Add(m.__n28)
 	m.__n31 = fynetext.NewFlow()
 	m.__n31__box = fynelayout.NewBox(m.__n31)
-	m.__n31__box.SetLook(fynelayout.Look{PaddingLeft: 12.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, Italic: true})
+	m.__n31__box.SetLook(fynelayout.Look{PaddingLeft: 12.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, Italic: true})
 	m.__n32 = fynetext.NewSpan(fynetext.Style())
 	m.__n32.SetText("quoted")
 	m.__n31.Add(m.__n32)
 	m.__n0.Add(m.__n31__box)
 	m.__n33 = fynetext.NewFlow()
 	m.__n33__box = fynelayout.NewBox(m.__n33)
-	m.__n33__box.SetLook(fynelayout.Look{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{R: 102, G: 102, B: 102, A: 255}, TextSize: 13.0})
+	m.__n33__box.SetLook(fynelayout.Look{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{R: 102, G: 102, B: 102, A: 255}, TextSize: 13.0})
 	m.__n34 = fynetext.NewSpan(fynetext.Style())
 	m.__n34.SetText("a caption")
 	m.__n33.Add(m.__n34)
@@ -1285,8 +1286,8 @@ func _rtSpanStyle(span cgo.Widget, r int, g int, b int, a int, size float64, wei
 		attrs += ((" font_family=\"" + strings.ReplaceAll(strings.ReplaceAll(strings.ReplaceAll(strings.ReplaceAll(strings.ReplaceAll(family, "&", "&amp;"), "<", "&lt;"), ">", "&gt;"), "'", "&apos;"), "\"", "&quot;")) + "\"")
 	}
 	if a != 0 {
-		color := ((_fill(_baseText(r, 16), 2, "0") + _fill(_baseText(g, 16), 2, "0")) + _fill(_baseText(b, 16), 2, "0"))
-		attrs += ((" foreground=\"#" + strings.ToUpper(color)) + "\"")
+		color__r0 := ((_fill(_baseText(r, 16), 2, "0") + _fill(_baseText(g, 16), 2, "0")) + _fill(_baseText(b, 16), 2, "0"))
+		attrs += ((" foreground=\"#" + strings.ToUpper(color__r0)) + "\"")
 	}
 	if size > 0.0 {
 		attrs += ((" font_desc=\"" + fmt.Sprint(size)) + "px\"")
@@ -4527,11 +4528,11 @@ and a newline</span></p>
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:a68fbbe9abd45a8ae168c8a9da3b18a7
+pass sha256:690c9ed4b35c905752520926cae8b7eb
 -- run/go/fyne --
-pass sha256:df897aaadae788893c50d9ac94ca8e8a
+pass sha256:e7891230da2a62cbef7be5109b806b10
 -- run/go/gtk4 --
-pass sha256:cc3c72a059cec9a9c59e17b5ab0c2d65
+pass sha256:4f905cfbedbda1793b1b9ccb022003a6
 -- run/go/html --
 pass sha256:53ed55b98b2e38eca4b42793a849bc0a
 -- run/kotlin/android --

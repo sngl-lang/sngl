@@ -197,7 +197,7 @@ func scanPlacement(pkg *ir.Package) placementScan {
 			// A func value → HTTP route (supported). Anything else is a
 			// constant/data expression: const→file backend, not implemented.
 			if s.err == nil && len(c.Args) > 0 && !isFuncValue(c.Args[0].Value) {
-				s.err = fmt.Errorf("html: html.backend(...) wrapping a constant expression compiles to a lazy-loaded static file, which is not yet implemented — only html.backend of a func/handler (an HTTP route) is supported")
+				s.err = ir.Decline("html", "html: html.backend(...) wrapping a constant expression compiles to a lazy-loaded static file, which is not yet implemented — only html.backend of a func/handler (an HTTP route) is supported")
 			}
 		case htmlFrontendIntrinsic:
 			// A value explicitly pinned server-side (nested html.backend)

@@ -144,6 +144,9 @@ func (c *Context) typeName(t *ir.Type) string {
 		}
 	}
 	s, err := cTypeName(t)
+	if d, ok := err.(*ir.TargetDeclined); ok {
+		return c.declined(d)
+	}
 	if err != nil {
 		return c.fail("%v", err)
 	}
@@ -306,7 +309,7 @@ func (c *Context) Ident(n *ir.Ident) string {
 				return s
 			}
 		}
-		return c.fail("the component %s as a value outside its own record", n.Name)
+		return c.decline("the component %s as a value outside its own record", n.Name)
 	}
 	if n.Member != "" && ir.PayloadEnum(n.Type) != nil {
 		return c.enumLit(n.Type, n.Member, "")
@@ -860,7 +863,7 @@ func (c *Context) Conversion(n *ir.Conversion) string {
 			return "(double)(" + operand + ")"
 		}
 	}
-	return c.fail("converting %s to %s", from, to)
+	return c.decline("converting %s to %s", from, to)
 }
 
 // --- Statements ---
@@ -1513,7 +1516,7 @@ func (c *Context) CCall(n *ir.Call, args []string) string {
 	}
 	call := ir.CCallExpr(fn, args)
 	if free != "" {
-		return c.fail("a callback %s holds for the call alone", fn.Foreign.Name)
+		return c.decline("a callback %s holds for the call alone", fn.Foreign.Name)
 	}
 	if fn.ReturnCAlias.IsCHeld() && fn.Return != nil && fn.Return.Kind == ir.TypeOption {
 		return c.heldRead(fn.Return) + "(" + call + ")"
@@ -1648,7 +1651,7 @@ func (c *Context) refCall(n *ir.Call, args []string) string {
 			}
 			outs = append(outs, out)
 		case p.Type.Kind == ir.TypeFunc || p.CompilerPassed() || p.CAlias.IsCHeld():
-			return c.fail("calling %s, which takes a ref and a callback or a held value", fn.Foreign.Name)
+			return c.decline("calling %s, which takes a ref and a callback or a held value", fn.Foreign.Name)
 		default:
 			ct := "void *"
 			switch t := p.Type; {

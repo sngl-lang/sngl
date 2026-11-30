@@ -1,0 +1,7 @@
+// A package replaces an import path once: two replaces of one path leave the
+// import with two places to come from.
+
+import "widgets" => "widgets"
+import "widgets" => "mainlib" // ERROR(check) "duplicate import replace for \"widgets\""
+
+const v = 1

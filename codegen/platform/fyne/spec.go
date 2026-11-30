@@ -6,7 +6,9 @@ import (
 	"go/parser"
 	"go/printer"
 	"go/token"
+	"maps"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -334,7 +336,8 @@ func checkSpecGo(tag string, sp *fyneSpec) error {
 	for prop, n := range sp.SetterFuncs {
 		natives["the setter of "+prop] = n
 	}
-	for what, n := range natives {
+	for _, what := range slices.Sorted(maps.Keys(natives)) {
+		n := natives[what]
 		if n.Path != "" && module.CheckImportPath(n.Path) != nil {
 			return bad(what+"'s path", n.Path)
 		}
@@ -342,20 +345,22 @@ func checkSpecGo(tag string, sp *fyneSpec) error {
 			return bad(what+"'s name", n.Name)
 		}
 	}
-	for what, v := range map[string]string{"add": sp.Add, "content": sp.Content} {
+	written := map[string]string{"add": sp.Add, "content": sp.Content}
+	for _, what := range slices.Sorted(maps.Keys(written)) {
+		v := written[what]
 		if v != "" && !goIdent.MatchString(v) {
 			return bad(what, v)
 		}
 	}
 	for _, m := range []map[string]string{sp.Setters, sp.Currents} {
-		for _, v := range m {
-			if !goIdent.MatchString(v) {
+		for _, k := range slices.Sorted(maps.Keys(m)) {
+			if v := m[k]; !goIdent.MatchString(v) {
 				return bad("the method or field", v)
 			}
 		}
 	}
-	for _, h := range sp.Handlers {
-		if !goIdent.MatchString(h.Field) {
+	for _, ev := range slices.Sorted(maps.Keys(sp.Handlers)) {
+		if h := sp.Handlers[ev]; !goIdent.MatchString(h.Field) {
 			return bad("the handler field", h.Field)
 		}
 	}

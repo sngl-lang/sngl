@@ -2292,13 +2292,12 @@ const FloatStringDecl = `fun ` + FloatStringFn + `(v: Double): String =
 `
 
 // colorKtType names the Kotlin class SNGL's `color` is carried as, and
-// ColorDecl is its declaration -- the counterpart of Go's
-// pkg/go/snglcolor.Color. Its channels are the UByte its uint8 fields are,
+// ColorDecl is its declaration -- the counterpart of Go's color.NRGBA. Its channels are the UByte its uint8 fields are,
 // so the stdlib's arithmetic on them wraps as everywhere else; what hands one
 // to Compose converts it to the Int Compose takes.
 const colorKtType = "Color"
 
-// toString mirrors snglcolor.Color.String: a color is its complete value, so
+// toString mirrors Go's snglcolor.String: a color is its complete value, so
 // a translucent one keeps its alpha rather than printing as an opaque one.
 const ColorDecl = `data class ` + colorKtType + `(
     var r: UByte = 0u,

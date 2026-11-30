@@ -49,10 +49,10 @@ package main
 
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/widget"
+	"image/color"
 	"os"
 )
 
@@ -97,7 +97,7 @@ type Style struct {
 	Left           *Measurement
 	Right          *Measurement
 	ZIndex         *int
-	Color          *snglcolor.Color
+	Color          *color.NRGBA
 	FontSize       *Measurement
 	FontFamily     string
 	FontWeight     string
@@ -105,9 +105,9 @@ type Style struct {
 	TextAlign      string
 	MaxLines       *int
 	WhiteSpace     string
-	Background     *snglcolor.Color
+	Background     *color.NRGBA
 	BorderRadius   *Measurement
-	BorderColor    *snglcolor.Color
+	BorderColor    *color.NRGBA
 	BorderWidth    *Measurement
 	Border         string
 	BorderBottom   string
@@ -151,7 +151,7 @@ type Model struct {
 // New creates a Model with default values.
 func New() *Model {
 	m := &Model{}
-	m.held = Style{PaddingX: snglSome(Measurement{Px: 8}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(snglcolor.Color{R: 51, G: 102, B: 153, A: 255}), FontSize: snglSome(Measurement{Em: 1}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(snglcolor.Color{R: 238, G: 238, B: 238, A: 255}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
+	m.held = Style{PaddingX: snglSome(Measurement{Px: 8}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 51, G: 102, B: 153, A: 255}), FontSize: snglSome(Measurement{Em: 1}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(color.NRGBA{R: 238, G: 238, B: 238, A: 255}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
 	m.visible__inst0 = true
 	return m
 }
@@ -227,10 +227,10 @@ func JustifyOf(j string) int {
 	return __lt5
 }
 
-func Paint(c__r0 *snglcolor.Color) snglcolor.Color {
-	var __lt6 snglcolor.Color
+func Paint(c__r0 *color.NRGBA) color.NRGBA {
+	var __lt6 color.NRGBA
 	if c__r0 == nil {
-		__lt6 = snglcolor.Color{}
+		__lt6 = color.NRGBA{}
 	} else {
 		__lt6 = (*(c__r0))
 	}
@@ -331,11 +331,11 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__n0.OnVisible = m.__n0_visible_handler
 	m.__n3 = fynelayout.NewVBox()
 	m.__n3__box = fynelayout.NewBox(m.__n3)
-	m.__n3__box.SetLook(fynelayout.Look{PaddingTop: 14.0, PaddingRight: 14.0, PaddingBottom: 14.0, PaddingLeft: 14.0, Gap: 6.0, Cross: 2, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+	m.__n3__box.SetLook(fynelayout.Look{PaddingTop: 14.0, PaddingRight: 14.0, PaddingBottom: 14.0, PaddingLeft: 14.0, Gap: 6.0, Cross: 2, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 	m.__n4 = widget.NewLabel("")
 	m.__n4__box = fynelayout.NewBox(m.__n4)
 	m.__n4.SetText("literal")
-	m.__n4__box.SetLook(fynelayout.Look{PaddingRight: 8.0, PaddingLeft: 8.0, Fill: snglcolor.Color{R: 238, G: 238, B: 238, A: 255}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{R: 51, G: 102, B: 153, A: 255}, TextSize: 14.0})
+	m.__n4__box.SetLook(fynelayout.Look{PaddingRight: 8.0, PaddingLeft: 8.0, Fill: color.NRGBA{R: 238, G: 238, B: 238, A: 255}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{R: 51, G: 102, B: 153, A: 255}, TextSize: 14.0})
 	m.__n3.Add(m.__n4__box)
 	m.__n1 = widget.NewLabel("")
 	m.__n1__box = fynelayout.NewBox(m.__n1)
@@ -350,19 +350,19 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__n5 = widget.NewLabel("")
 	m.__n5__box = fynelayout.NewBox(m.__n5)
 	m.__n5.SetText("dropped")
-	m.__n5__box.SetLook(fynelayout.Look{Width: 200.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{R: 255, A: 255}, StrokeWidth: 2.0, Radius: 4.0, TextColor: snglcolor.Color{}, Monospace: true, TextAlign: 2})
+	m.__n5__box.SetLook(fynelayout.Look{Width: 200.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{R: 255, A: 255}, StrokeWidth: 2.0, Radius: 4.0, TextColor: color.NRGBA{}, Monospace: true, TextAlign: 2})
 	m.__n3.Add(m.__n5__box)
 	m.__n6 = fynelayout.NewHBox()
 	m.__n7 = fynelayout.NewButton("", nil)
 	m.__n7__box = fynelayout.NewBox(m.__n7)
 	m.__n7.SetText("one")
-	m.__n7__box.SetLook(fynelayout.Look{MarginTop: 4.0, MarginRight: 4.0, MarginBottom: 4.0, MarginLeft: 4.0, Grow: 1.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+	m.__n7__box.SetLook(fynelayout.Look{MarginTop: 4.0, MarginRight: 4.0, MarginBottom: 4.0, MarginLeft: 4.0, Grow: 1.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 	m.__n7.OnTapped = m.__n7_click_handler
 	m.__n6.Add(m.__n7__box)
 	m.__n8 = fynelayout.NewButton("", nil)
 	m.__n8__box = fynelayout.NewBox(m.__n8)
 	m.__n8.SetText("two")
-	m.__n8__box.SetLook(fynelayout.Look{MarginLeft: 14.0, Grow: 2.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+	m.__n8__box.SetLook(fynelayout.Look{MarginLeft: 14.0, Grow: 2.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 	m.__n8.OnTapped = m.__n8_click_handler
 	m.__n6.Add(m.__n8__box)
 	m.__n3.Add(m.__n6)
@@ -370,7 +370,7 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__n10 = widget.NewLabel("")
 	m.__n10__box = fynelayout.NewBox(m.__n10)
 	m.__n10.SetText("kept apart")
-	m.__n10__box.SetLook(fynelayout.Look{MarginTop: 8.0, MarginRight: 8.0, MarginBottom: 8.0, MarginLeft: 8.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+	m.__n10__box.SetLook(fynelayout.Look{MarginTop: 8.0, MarginRight: 8.0, MarginBottom: 8.0, MarginLeft: 8.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 	m.__n9.Add(m.__n10__box)
 	m.__n11 = widget.NewLabel("")
 	m.__n11.SetText("beside")
@@ -389,4 +389,4 @@ func main() {
 	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:a3ea1b9d969b8f61415ef880569d9cc1
+pass sha256:363d419e13a07558b46a7b7b460b21d7

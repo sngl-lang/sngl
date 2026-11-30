@@ -327,6 +327,7 @@ func Optimize(pkg *ir.Package, cfg *Config) error {
 // language, and it bridges go: to wasm.
 func declineUnrunnableNative(pkg *ir.Package, cfg *Config) error {
 	scheme := map[*ir.Func]string{}
+	varScheme := map[*ir.Var]string{}
 	for _, imp := range pkg.Imports {
 		if imp.Native == nil {
 			continue
@@ -337,6 +338,9 @@ func declineUnrunnableNative(pkg *ir.Package, cfg *Config) error {
 		}
 		for _, fn := range imp.Native.Funcs {
 			scheme[fn] = imp.Path
+		}
+		for _, v := range imp.Native.Vars {
+			varScheme[v] = imp.Path
 		}
 	}
 	// A declaration marked as another language's -- `#[js.native("btoa")]`
@@ -386,6 +390,17 @@ func declineUnrunnableNative(pkg *ir.Package, cfg *Config) error {
 				decline(x.Func, ast.Pos{})
 			}
 		case *ir.Ident:
+			// `lib.limit`: a const a module declares is read where the program
+			// runs, which is no more this build's than a call is.
+			if v, ok := x.Sym.(*ir.Var); ok && declined == nil {
+				if path, ok := varScheme[v]; ok {
+					pos := ""
+					if x.SelAST != nil {
+						pos = x.SelAST.Pos.String() + ": "
+					}
+					declined = ir.Decline(cfg.Platform, "%s%s is %s's, and a %q build cannot read it at run time", pos, v.Name, path, cfg.Language)
+				}
+			}
 			if fn, ok := x.Sym.(*ir.Func); ok {
 				// A member of another package is written as a select, which
 				// is where its position is (Ident.SelAST).

@@ -189,7 +189,7 @@ func (c *Context) i18nArg(t *ir.Type, v, to, tab string) string {
 			return fmt.Sprintf("%s%s.text = sngl_string_copy(%s[%s]);\n", tab, to, c.memberNames(ed), v)
 		}
 	}
-	return tab + c.fail("a translation's argument of %s", t) + ";\n"
+	return tab + c.decline("a translation's argument of %s", t) + ";\n"
 }
 
 // i18nPlural is a plural or a selectordinal of count over n's forms, a map

@@ -46,6 +46,7 @@ import (
 	"duckfam.us/sngl/pkg/go/snglcolor"
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
+	"image/color"
 	"os"
 	"strings"
 )
@@ -65,25 +66,6 @@ type Measurement struct {
 	Px  float64
 	Em  float64
 	Rem float64
-}
-
-type Palette struct {
-	Plain       snglcolor.Color
-	Keyword     snglcolor.Color
-	Type        snglcolor.Color
-	Function    snglcolor.Color
-	Variable    snglcolor.Color
-	Constant    snglcolor.Color
-	String      snglcolor.Color
-	Number      snglcolor.Color
-	Comment     snglcolor.Color
-	Operator    snglcolor.Color
-	Punctuation snglcolor.Color
-}
-
-type __anon_id_elem_c6a818 struct {
-	Id   string
-	Elem string
 }
 
 type _Block struct {
@@ -113,6 +95,25 @@ type _Item struct {
 	Marker string
 	Task   string
 	Blocks []_Block
+}
+
+type Palette struct {
+	Plain       color.NRGBA
+	Keyword     color.NRGBA
+	Type        color.NRGBA
+	Function    color.NRGBA
+	Variable    color.NRGBA
+	Constant    color.NRGBA
+	String      color.NRGBA
+	Number      color.NRGBA
+	Comment     color.NRGBA
+	Operator    color.NRGBA
+	Punctuation color.NRGBA
+}
+
+type __anon_id_elem_c6a818 struct {
+	Id   string
+	Elem string
 }
 
 type Style struct {
@@ -146,7 +147,7 @@ type Style struct {
 	Left           *Measurement
 	Right          *Measurement
 	ZIndex         *int
-	Color          *snglcolor.Color
+	Color          *color.NRGBA
 	FontSize       *Measurement
 	FontFamily     string
 	FontWeight     string
@@ -154,9 +155,9 @@ type Style struct {
 	TextAlign      string
 	MaxLines       *int
 	WhiteSpace     string
-	Background     *snglcolor.Color
+	Background     *color.NRGBA
 	BorderRadius   *Measurement
-	BorderColor    *snglcolor.Color
+	BorderColor    *color.NRGBA
 	BorderWidth    *Measurement
 	Border         string
 	BorderBottom   string
@@ -265,7 +266,7 @@ func SpaceOf(m__r0 *Measurement, across bool) int {
 	return int(((PxOf(m__r0) / __lt3) + 0.5))
 }
 
-func TokenColor(p Palette, kind string) snglcolor.Color {
+func TokenColor(p Palette, kind string) color.NRGBA {
 	if kind == "keyword" {
 		return p.Keyword
 	}
@@ -307,10 +308,10 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	}
 	l := lipgloss.NewStyle()
 	if words && (s.Color != nil) {
-		l = l.Foreground(lipgloss.Color((*(s.Color)).Hex()))
+		l = l.Foreground(lipgloss.Color(snglcolor.Hex((*(s.Color)))))
 	}
 	if s.Background != nil {
-		l = l.Background(lipgloss.Color((*(s.Background)).Hex()))
+		l = l.Background(lipgloss.Color(snglcolor.Hex((*(s.Background)))))
 	}
 	if words && ((s.FontWeight == "bold") || (s.FontWeight == "bolder")) {
 		l = l.Bold(true)
@@ -333,7 +334,7 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	if __lt7 {
 		l = l.Border(BorderOf(s))
 		if s.BorderColor != nil {
-			l = l.BorderForeground(lipgloss.Color((*(s.BorderColor)).Hex()))
+			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
 		}
 	}
 	l = l.MarginTop(Side(s.Margin, s.MarginY, s.MarginTop, false))
@@ -1695,9 +1696,9 @@ func (m Model) View() tea.View {
 																				if inner.Kind == "code" {
 																					content_0Item_0Item_1_0Item_0Item_1_0Item_0Item_1_0Item = ""
 																					for _, r := range inner.Runs {
-																						content_0Item_0Item_1_0Item_0Item_1_0Item_0Item_1_0Item += lipgloss.NewStyle().Foreground(lipgloss.Color(TokenColor(Palette{Plain: snglcolor.Color{}, Keyword: snglcolor.Color{}, Type: snglcolor.Color{}, Function: snglcolor.Color{}, Variable: snglcolor.Color{}, Constant: snglcolor.Color{}, String: snglcolor.Color{}, Number: snglcolor.Color{}, Comment: snglcolor.Color{}, Operator: snglcolor.Color{}, Punctuation: snglcolor.Color{}}, r.Token).Or(tui.TokenColor(r.Token, "")))).Faint(r.Token == "comment").Render(fmt.Sprint(r.Text))
+																						content_0Item_0Item_1_0Item_0Item_1_0Item_0Item_1_0Item += lipgloss.NewStyle().Foreground(lipgloss.Color(snglcolor.Or(TokenColor(Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{}, Type: color.NRGBA{}, Function: color.NRGBA{}, Variable: color.NRGBA{}, Constant: color.NRGBA{}, String: color.NRGBA{}, Number: color.NRGBA{}, Comment: color.NRGBA{}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, r.Token), tui.TokenColor(r.Token, "")))).Faint(r.Token == "comment").Render(fmt.Sprint(r.Text))
 																					}
-																					content_0Item_0Item_1_0Item_0Item_1_0Item_0Item_1_0Item = BoxLook(Style{Padding: snglSome(Measurement{Px: 12}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(snglcolor.Color{R: 245, G: 245, B: 245, A: 255}), BorderRadius: snglSome(Measurement{Px: 4}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, false).Render(content_0Item_0Item_1_0Item_0Item_1_0Item_0Item_1_0Item)
+																					content_0Item_0Item_1_0Item_0Item_1_0Item_0Item_1_0Item = BoxLook(Style{Padding: snglSome(Measurement{Px: 12}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(color.NRGBA{R: 245, G: 245, B: 245, A: 255}), BorderRadius: snglSome(Measurement{Px: 4}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, false).Render(content_0Item_0Item_1_0Item_0Item_1_0Item_0Item_1_0Item)
 																				} else {
 																					if inner.Kind == "rule" {
 																						content_0Item_0Item_1_0Item_0Item_1_0Item_0Item_1_0ItemText := fmt.Sprint("─")
@@ -2543,9 +2544,9 @@ func (m Model) View() tea.View {
 																		if inner.Kind == "code" {
 																			content_0Item_0Item_1_0Item_0Item_1_0Item = ""
 																			for _, r := range inner.Runs {
-																				content_0Item_0Item_1_0Item_0Item_1_0Item += lipgloss.NewStyle().Foreground(lipgloss.Color(TokenColor(Palette{Plain: snglcolor.Color{}, Keyword: snglcolor.Color{}, Type: snglcolor.Color{}, Function: snglcolor.Color{}, Variable: snglcolor.Color{}, Constant: snglcolor.Color{}, String: snglcolor.Color{}, Number: snglcolor.Color{}, Comment: snglcolor.Color{}, Operator: snglcolor.Color{}, Punctuation: snglcolor.Color{}}, r.Token).Or(tui.TokenColor(r.Token, "")))).Faint(r.Token == "comment").Render(fmt.Sprint(r.Text))
+																				content_0Item_0Item_1_0Item_0Item_1_0Item += lipgloss.NewStyle().Foreground(lipgloss.Color(snglcolor.Or(TokenColor(Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{}, Type: color.NRGBA{}, Function: color.NRGBA{}, Variable: color.NRGBA{}, Constant: color.NRGBA{}, String: color.NRGBA{}, Number: color.NRGBA{}, Comment: color.NRGBA{}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, r.Token), tui.TokenColor(r.Token, "")))).Faint(r.Token == "comment").Render(fmt.Sprint(r.Text))
 																			}
-																			content_0Item_0Item_1_0Item_0Item_1_0Item = BoxLook(Style{Padding: snglSome(Measurement{Px: 12}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(snglcolor.Color{R: 245, G: 245, B: 245, A: 255}), BorderRadius: snglSome(Measurement{Px: 4}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, false).Render(content_0Item_0Item_1_0Item_0Item_1_0Item)
+																			content_0Item_0Item_1_0Item_0Item_1_0Item = BoxLook(Style{Padding: snglSome(Measurement{Px: 12}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(color.NRGBA{R: 245, G: 245, B: 245, A: 255}), BorderRadius: snglSome(Measurement{Px: 4}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, false).Render(content_0Item_0Item_1_0Item_0Item_1_0Item)
 																		} else {
 																			if inner.Kind == "rule" {
 																				content_0Item_0Item_1_0Item_0Item_1_0ItemText := fmt.Sprint("─")
@@ -3392,9 +3393,9 @@ func (m Model) View() tea.View {
 															if inner.Kind == "code" {
 																content_0Item_0Item_1_0Item = ""
 																for _, r := range inner.Runs {
-																	content_0Item_0Item_1_0Item += lipgloss.NewStyle().Foreground(lipgloss.Color(TokenColor(Palette{Plain: snglcolor.Color{}, Keyword: snglcolor.Color{}, Type: snglcolor.Color{}, Function: snglcolor.Color{}, Variable: snglcolor.Color{}, Constant: snglcolor.Color{}, String: snglcolor.Color{}, Number: snglcolor.Color{}, Comment: snglcolor.Color{}, Operator: snglcolor.Color{}, Punctuation: snglcolor.Color{}}, r.Token).Or(tui.TokenColor(r.Token, "")))).Faint(r.Token == "comment").Render(fmt.Sprint(r.Text))
+																	content_0Item_0Item_1_0Item += lipgloss.NewStyle().Foreground(lipgloss.Color(snglcolor.Or(TokenColor(Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{}, Type: color.NRGBA{}, Function: color.NRGBA{}, Variable: color.NRGBA{}, Constant: color.NRGBA{}, String: color.NRGBA{}, Number: color.NRGBA{}, Comment: color.NRGBA{}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, r.Token), tui.TokenColor(r.Token, "")))).Faint(r.Token == "comment").Render(fmt.Sprint(r.Text))
 																}
-																content_0Item_0Item_1_0Item = BoxLook(Style{Padding: snglSome(Measurement{Px: 12}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(snglcolor.Color{R: 245, G: 245, B: 245, A: 255}), BorderRadius: snglSome(Measurement{Px: 4}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, false).Render(content_0Item_0Item_1_0Item)
+																content_0Item_0Item_1_0Item = BoxLook(Style{Padding: snglSome(Measurement{Px: 12}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(color.NRGBA{R: 245, G: 245, B: 245, A: 255}), BorderRadius: snglSome(Measurement{Px: 4}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, false).Render(content_0Item_0Item_1_0Item)
 															} else {
 																if inner.Kind == "rule" {
 																	content_0Item_0Item_1_0ItemText := fmt.Sprint("─")
@@ -4241,9 +4242,9 @@ func (m Model) View() tea.View {
 												if b.Kind == "code" {
 													content_0Item = ""
 													for _, r := range b.Runs {
-														content_0Item += lipgloss.NewStyle().Foreground(lipgloss.Color(TokenColor(Palette{Plain: snglcolor.Color{}, Keyword: snglcolor.Color{}, Type: snglcolor.Color{}, Function: snglcolor.Color{}, Variable: snglcolor.Color{}, Constant: snglcolor.Color{}, String: snglcolor.Color{}, Number: snglcolor.Color{}, Comment: snglcolor.Color{}, Operator: snglcolor.Color{}, Punctuation: snglcolor.Color{}}, r.Token).Or(tui.TokenColor(r.Token, "")))).Faint(r.Token == "comment").Render(fmt.Sprint(r.Text))
+														content_0Item += lipgloss.NewStyle().Foreground(lipgloss.Color(snglcolor.Or(TokenColor(Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{}, Type: color.NRGBA{}, Function: color.NRGBA{}, Variable: color.NRGBA{}, Constant: color.NRGBA{}, String: color.NRGBA{}, Number: color.NRGBA{}, Comment: color.NRGBA{}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, r.Token), tui.TokenColor(r.Token, "")))).Faint(r.Token == "comment").Render(fmt.Sprint(r.Text))
 													}
-													content_0Item = BoxLook(Style{Padding: snglSome(Measurement{Px: 12}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(snglcolor.Color{R: 245, G: 245, B: 245, A: 255}), BorderRadius: snglSome(Measurement{Px: 4}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, false).Render(content_0Item)
+													content_0Item = BoxLook(Style{Padding: snglSome(Measurement{Px: 12}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(color.NRGBA{R: 245, G: 245, B: 245, A: 255}), BorderRadius: snglSome(Measurement{Px: 4}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, false).Render(content_0Item)
 												} else {
 													if b.Kind == "rule" {
 														content_0ItemText := fmt.Sprint("─")
@@ -4340,34 +4341,15 @@ package main
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
 	"duckfam.us/sngl/pkg/go/fynetext"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fmt"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/widget"
+	"image/color"
 	"os"
 	"strings"
 )
-
-type Palette struct {
-	Plain       snglcolor.Color
-	Keyword     snglcolor.Color
-	Type        snglcolor.Color
-	Function    snglcolor.Color
-	Variable    snglcolor.Color
-	Constant    snglcolor.Color
-	String      snglcolor.Color
-	Number      snglcolor.Color
-	Comment     snglcolor.Color
-	Operator    snglcolor.Color
-	Punctuation snglcolor.Color
-}
-
-type __anon_id_elem_c6a818 struct {
-	Id   string
-	Elem string
-}
 
 type _Block struct {
 	Kind    string
@@ -4396,6 +4378,25 @@ type _Item struct {
 	Marker string
 	Task   string
 	Blocks []_Block
+}
+
+type Palette struct {
+	Plain       color.NRGBA
+	Keyword     color.NRGBA
+	Type        color.NRGBA
+	Function    color.NRGBA
+	Variable    color.NRGBA
+	Constant    color.NRGBA
+	String      color.NRGBA
+	Number      color.NRGBA
+	Comment     color.NRGBA
+	Operator    color.NRGBA
+	Punctuation color.NRGBA
+}
+
+type __anon_id_elem_c6a818 struct {
+	Id   string
+	Elem string
 }
 
 // Model holds the state for this SNGL UI.
@@ -4469,7 +4470,7 @@ func __identified1(__xs []string) []__anon_id_elem_c6a818 {
 	return __out
 }
 
-func TokenColor(p Palette, kind string) snglcolor.Color {
+func TokenColor(p Palette, kind string) color.NRGBA {
 	if kind == "keyword" {
 		return p.Keyword
 	}
@@ -4530,11 +4531,11 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 					if b.Kind == "list" {
 						__n2 := fynelayout.NewVBox()
 						__n2__box := fynelayout.NewBox(__n2)
-						__n2__box.SetLook(fynelayout.Look{PaddingLeft: 20.0, Gap: 4.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+						__n2__box.SetLook(fynelayout.Look{PaddingLeft: 20.0, Gap: 4.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 						for _, it := range b.Items {
 							__n3 := fynelayout.NewHBox()
 							__n3__box := fynelayout.NewBox(__n3)
-							__n3__box.SetLook(fynelayout.Look{Gap: 8.0, Cross: 1, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+							__n3__box.SetLook(fynelayout.Look{Gap: 8.0, Cross: 1, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 							if it.Task == "none" {
 								__n4 := widget.NewLabel("")
 								var __lt10 string
@@ -4568,11 +4569,11 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 								if inner.Kind == "list" {
 									__n7 := fynelayout.NewVBox()
 									__n7__box := fynelayout.NewBox(__n7)
-									__n7__box.SetLook(fynelayout.Look{PaddingLeft: 20.0, Gap: 4.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+									__n7__box.SetLook(fynelayout.Look{PaddingLeft: 20.0, Gap: 4.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 									for _, it := range inner.Items {
 										__n8 := fynelayout.NewHBox()
 										__n8__box := fynelayout.NewBox(__n8)
-										__n8__box.SetLook(fynelayout.Look{Gap: 8.0, Cross: 1, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+										__n8__box.SetLook(fynelayout.Look{Gap: 8.0, Cross: 1, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 										if it.Task == "none" {
 											__n9 := widget.NewLabel("")
 											var __lt11 string
@@ -4606,11 +4607,11 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 											if inner.Kind == "list" {
 												__n12 := fynelayout.NewVBox()
 												__n12__box := fynelayout.NewBox(__n12)
-												__n12__box.SetLook(fynelayout.Look{PaddingLeft: 20.0, Gap: 4.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+												__n12__box.SetLook(fynelayout.Look{PaddingLeft: 20.0, Gap: 4.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 												for _, it := range inner.Items {
 													__n13 := fynelayout.NewHBox()
 													__n13__box := fynelayout.NewBox(__n13)
-													__n13__box.SetLook(fynelayout.Look{Gap: 8.0, Cross: 1, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+													__n13__box.SetLook(fynelayout.Look{Gap: 8.0, Cross: 1, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 													if it.Task == "none" {
 														__n14 := widget.NewLabel("")
 														var __lt12 string
@@ -4705,7 +4706,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																								} else {
 																									__lt15 = ""
 																								}
-																								__n29.SetSpanStyle(__lt13, __lt14, __lt15, false, p.Strike, 0.0, snglcolor.Color{})
+																								__n29.SetSpanStyle(__lt13, __lt14, __lt15, false, p.Strike, 0.0, color.NRGBA{})
 																								__n30 := fynetext.NewSpan(fynetext.Style())
 																								__n30.SetText(p.Text)
 																								__n29.Add(__n30)
@@ -4770,7 +4771,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																							} else {
 																								__lt18 = ""
 																							}
-																							__n40.SetSpanStyle(__lt16, __lt17, __lt18, false, r.Strike, 0.0, snglcolor.Color{})
+																							__n40.SetSpanStyle(__lt16, __lt17, __lt18, false, r.Strike, 0.0, color.NRGBA{})
 																							__n41 := fynetext.NewSpan(fynetext.Style())
 																							__n41.SetText(r.Text)
 																							__n40.Add(__n41)
@@ -4788,7 +4789,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 															if inner.Kind == "heading1" {
 																__n42 := fynetext.NewFlow()
 																__n42__box := fynelayout.NewBox(__n42)
-																__n42__box.SetLook(fynelayout.Look{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, TextSize: 32.0, Bold: true})
+																__n42__box.SetLook(fynelayout.Look{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, TextSize: 32.0, Bold: true})
 																for _, r := range inner.Runs {
 																	if r.Image != "" {
 																		__n43 := fynetext.NewSpan(fynetext.Style())
@@ -4851,7 +4852,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																									} else {
 																										__lt21 = ""
 																									}
-																									__n54.SetSpanStyle(__lt19, __lt20, __lt21, false, p.Strike, 0.0, snglcolor.Color{})
+																									__n54.SetSpanStyle(__lt19, __lt20, __lt21, false, p.Strike, 0.0, color.NRGBA{})
 																									__n55 := fynetext.NewSpan(fynetext.Style())
 																									__n55.SetText(p.Text)
 																									__n54.Add(__n55)
@@ -4916,7 +4917,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																								} else {
 																									__lt24 = ""
 																								}
-																								__n65.SetSpanStyle(__lt22, __lt23, __lt24, false, r.Strike, 0.0, snglcolor.Color{})
+																								__n65.SetSpanStyle(__lt22, __lt23, __lt24, false, r.Strike, 0.0, color.NRGBA{})
 																								__n66 := fynetext.NewSpan(fynetext.Style())
 																								__n66.SetText(r.Text)
 																								__n65.Add(__n66)
@@ -4934,7 +4935,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																if inner.Kind == "heading2" {
 																	__n67 := fynetext.NewFlow()
 																	__n67__box := fynelayout.NewBox(__n67)
-																	__n67__box.SetLook(fynelayout.Look{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, TextSize: 26.0, Bold: true})
+																	__n67__box.SetLook(fynelayout.Look{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, TextSize: 26.0, Bold: true})
 																	for _, r := range inner.Runs {
 																		if r.Image != "" {
 																			__n68 := fynetext.NewSpan(fynetext.Style())
@@ -4997,7 +4998,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																										} else {
 																											__lt27 = ""
 																										}
-																										__n79.SetSpanStyle(__lt25, __lt26, __lt27, false, p.Strike, 0.0, snglcolor.Color{})
+																										__n79.SetSpanStyle(__lt25, __lt26, __lt27, false, p.Strike, 0.0, color.NRGBA{})
 																										__n80 := fynetext.NewSpan(fynetext.Style())
 																										__n80.SetText(p.Text)
 																										__n79.Add(__n80)
@@ -5062,7 +5063,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																									} else {
 																										__lt30 = ""
 																									}
-																									__n90.SetSpanStyle(__lt28, __lt29, __lt30, false, r.Strike, 0.0, snglcolor.Color{})
+																									__n90.SetSpanStyle(__lt28, __lt29, __lt30, false, r.Strike, 0.0, color.NRGBA{})
 																									__n91 := fynetext.NewSpan(fynetext.Style())
 																									__n91.SetText(r.Text)
 																									__n90.Add(__n91)
@@ -5080,7 +5081,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																	if inner.Kind == "heading3" {
 																		__n92 := fynetext.NewFlow()
 																		__n92__box := fynelayout.NewBox(__n92)
-																		__n92__box.SetLook(fynelayout.Look{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, TextSize: 21.0, Bold: true})
+																		__n92__box.SetLook(fynelayout.Look{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, TextSize: 21.0, Bold: true})
 																		for _, r := range inner.Runs {
 																			if r.Image != "" {
 																				__n93 := fynetext.NewSpan(fynetext.Style())
@@ -5143,7 +5144,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																											} else {
 																												__lt33 = ""
 																											}
-																											__n104.SetSpanStyle(__lt31, __lt32, __lt33, false, p.Strike, 0.0, snglcolor.Color{})
+																											__n104.SetSpanStyle(__lt31, __lt32, __lt33, false, p.Strike, 0.0, color.NRGBA{})
 																											__n105 := fynetext.NewSpan(fynetext.Style())
 																											__n105.SetText(p.Text)
 																											__n104.Add(__n105)
@@ -5208,7 +5209,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																										} else {
 																											__lt36 = ""
 																										}
-																										__n115.SetSpanStyle(__lt34, __lt35, __lt36, false, r.Strike, 0.0, snglcolor.Color{})
+																										__n115.SetSpanStyle(__lt34, __lt35, __lt36, false, r.Strike, 0.0, color.NRGBA{})
 																										__n116 := fynetext.NewSpan(fynetext.Style())
 																										__n116.SetText(r.Text)
 																										__n115.Add(__n116)
@@ -5226,7 +5227,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																		if inner.Kind == "heading4" {
 																			__n117 := fynetext.NewFlow()
 																			__n117__box := fynelayout.NewBox(__n117)
-																			__n117__box.SetLook(fynelayout.Look{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, TextSize: 18.0, Bold: true})
+																			__n117__box.SetLook(fynelayout.Look{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, TextSize: 18.0, Bold: true})
 																			for _, r := range inner.Runs {
 																				if r.Image != "" {
 																					__n118 := fynetext.NewSpan(fynetext.Style())
@@ -5289,7 +5290,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																												} else {
 																													__lt39 = ""
 																												}
-																												__n129.SetSpanStyle(__lt37, __lt38, __lt39, false, p.Strike, 0.0, snglcolor.Color{})
+																												__n129.SetSpanStyle(__lt37, __lt38, __lt39, false, p.Strike, 0.0, color.NRGBA{})
 																												__n130 := fynetext.NewSpan(fynetext.Style())
 																												__n130.SetText(p.Text)
 																												__n129.Add(__n130)
@@ -5354,7 +5355,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																											} else {
 																												__lt42 = ""
 																											}
-																											__n140.SetSpanStyle(__lt40, __lt41, __lt42, false, r.Strike, 0.0, snglcolor.Color{})
+																											__n140.SetSpanStyle(__lt40, __lt41, __lt42, false, r.Strike, 0.0, color.NRGBA{})
 																											__n141 := fynetext.NewSpan(fynetext.Style())
 																											__n141.SetText(r.Text)
 																											__n140.Add(__n141)
@@ -5372,7 +5373,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																			if inner.Kind == "heading5" {
 																				__n142 := fynetext.NewFlow()
 																				__n142__box := fynelayout.NewBox(__n142)
-																				__n142__box.SetLook(fynelayout.Look{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, TextSize: 16.0, Bold: true})
+																				__n142__box.SetLook(fynelayout.Look{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, TextSize: 16.0, Bold: true})
 																				for _, r := range inner.Runs {
 																					if r.Image != "" {
 																						__n143 := fynetext.NewSpan(fynetext.Style())
@@ -5435,7 +5436,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																													} else {
 																														__lt45 = ""
 																													}
-																													__n154.SetSpanStyle(__lt43, __lt44, __lt45, false, p.Strike, 0.0, snglcolor.Color{})
+																													__n154.SetSpanStyle(__lt43, __lt44, __lt45, false, p.Strike, 0.0, color.NRGBA{})
 																													__n155 := fynetext.NewSpan(fynetext.Style())
 																													__n155.SetText(p.Text)
 																													__n154.Add(__n155)
@@ -5500,7 +5501,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																												} else {
 																													__lt48 = ""
 																												}
-																												__n165.SetSpanStyle(__lt46, __lt47, __lt48, false, r.Strike, 0.0, snglcolor.Color{})
+																												__n165.SetSpanStyle(__lt46, __lt47, __lt48, false, r.Strike, 0.0, color.NRGBA{})
 																												__n166 := fynetext.NewSpan(fynetext.Style())
 																												__n166.SetText(r.Text)
 																												__n165.Add(__n166)
@@ -5518,7 +5519,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																				if inner.Kind == "heading6" {
 																					__n167 := fynetext.NewFlow()
 																					__n167__box := fynelayout.NewBox(__n167)
-																					__n167__box.SetLook(fynelayout.Look{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, TextSize: 14.0, Bold: true})
+																					__n167__box.SetLook(fynelayout.Look{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, TextSize: 14.0, Bold: true})
 																					for _, r := range inner.Runs {
 																						if r.Image != "" {
 																							__n168 := fynetext.NewSpan(fynetext.Style())
@@ -5581,7 +5582,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																														} else {
 																															__lt51 = ""
 																														}
-																														__n179.SetSpanStyle(__lt49, __lt50, __lt51, false, p.Strike, 0.0, snglcolor.Color{})
+																														__n179.SetSpanStyle(__lt49, __lt50, __lt51, false, p.Strike, 0.0, color.NRGBA{})
 																														__n180 := fynetext.NewSpan(fynetext.Style())
 																														__n180.SetText(p.Text)
 																														__n179.Add(__n180)
@@ -5646,7 +5647,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																													} else {
 																														__lt54 = ""
 																													}
-																													__n190.SetSpanStyle(__lt52, __lt53, __lt54, false, r.Strike, 0.0, snglcolor.Color{})
+																													__n190.SetSpanStyle(__lt52, __lt53, __lt54, false, r.Strike, 0.0, color.NRGBA{})
 																													__n191 := fynetext.NewSpan(fynetext.Style())
 																													__n191.SetText(r.Text)
 																													__n190.Add(__n191)
@@ -5664,7 +5665,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																					if inner.Kind == "quote" {
 																						__n192 := fynetext.NewFlow()
 																						__n192__box := fynelayout.NewBox(__n192)
-																						__n192__box.SetLook(fynelayout.Look{PaddingLeft: 12.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, Italic: true})
+																						__n192__box.SetLook(fynelayout.Look{PaddingLeft: 12.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, Italic: true})
 																						for _, r := range inner.Runs {
 																							if r.Image != "" {
 																								__n193 := fynetext.NewSpan(fynetext.Style())
@@ -5727,7 +5728,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																															} else {
 																																__lt57 = ""
 																															}
-																															__n204.SetSpanStyle(__lt55, __lt56, __lt57, false, p.Strike, 0.0, snglcolor.Color{})
+																															__n204.SetSpanStyle(__lt55, __lt56, __lt57, false, p.Strike, 0.0, color.NRGBA{})
 																															__n205 := fynetext.NewSpan(fynetext.Style())
 																															__n205.SetText(p.Text)
 																															__n204.Add(__n205)
@@ -5792,7 +5793,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																														} else {
 																															__lt60 = ""
 																														}
-																														__n215.SetSpanStyle(__lt58, __lt59, __lt60, false, r.Strike, 0.0, snglcolor.Color{})
+																														__n215.SetSpanStyle(__lt58, __lt59, __lt60, false, r.Strike, 0.0, color.NRGBA{})
 																														__n216 := fynetext.NewSpan(fynetext.Style())
 																														__n216.SetText(r.Text)
 																														__n215.Add(__n216)
@@ -5810,11 +5811,11 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																						if inner.Kind == "code" {
 																							__n217 := fynetext.NewFlow()
 																							__n217__box := fynelayout.NewBox(__n217)
-																							__n217__box.SetLook(fynelayout.Look{PaddingTop: 12.0, PaddingRight: 12.0, PaddingBottom: 12.0, PaddingLeft: 12.0, Fill: snglcolor.Color{R: 245, G: 245, B: 245, A: 255}, Stroke: snglcolor.Color{}, Radius: 4.0, TextColor: snglcolor.Color{}})
+																							__n217__box.SetLook(fynelayout.Look{PaddingTop: 12.0, PaddingRight: 12.0, PaddingBottom: 12.0, PaddingLeft: 12.0, Fill: color.NRGBA{R: 245, G: 245, B: 245, A: 255}, Stroke: color.NRGBA{}, Radius: 4.0, TextColor: color.NRGBA{}})
 																							__n218 := fynetext.NewSpan(fynetext.Style().WithMono())
 																							for _, r := range inner.Runs {
 																								__n219 := fynetext.NewSpan(fynetext.Style().WithToken(r.Token))
-																								__n219.SetColor(TokenColor(Palette{Plain: snglcolor.Color{}, Keyword: snglcolor.Color{}, Type: snglcolor.Color{}, Function: snglcolor.Color{}, Variable: snglcolor.Color{}, Constant: snglcolor.Color{}, String: snglcolor.Color{}, Number: snglcolor.Color{}, Comment: snglcolor.Color{}, Operator: snglcolor.Color{}, Punctuation: snglcolor.Color{}}, r.Token))
+																								__n219.SetColor(TokenColor(Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{}, Type: color.NRGBA{}, Function: color.NRGBA{}, Variable: color.NRGBA{}, Constant: color.NRGBA{}, String: color.NRGBA{}, Number: color.NRGBA{}, Comment: color.NRGBA{}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, r.Token))
 																								__n220 := fynetext.NewSpan(fynetext.Style())
 																								__n220.SetText(r.Text)
 																								__n219.Add(__n220)
@@ -5830,27 +5831,27 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																								if inner.Kind == "table" {
 																									__n223 := fynelayout.NewVBox()
 																									__n223__box := fynelayout.NewBox(__n223)
-																									__n223__box.SetLook(fynelayout.Look{Gap: 4.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+																									__n223__box.SetLook(fynelayout.Look{Gap: 4.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 																									__n224 := fynelayout.NewHBox()
 																									__n224__box := fynelayout.NewBox(__n224)
-																									__n224__box.SetLook(fynelayout.Look{Gap: 16.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+																									__n224__box.SetLook(fynelayout.Look{Gap: 16.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 																									for _, cell := range __identified0(inner.Columns) {
 																										__n225 := widget.NewLabel("")
 																										__n225__box := fynelayout.NewBox(__n225)
 																										__n225.SetText(cell.Elem)
-																										__n225__box.SetLook(fynelayout.Look{MinWidth: 80.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, Bold: true})
+																										__n225__box.SetLook(fynelayout.Look{MinWidth: 80.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, Bold: true})
 																										__n224.Add(__n225__box)
 																									}
 																									__n223.Add(__n224__box)
 																									for _, r := range inner.Rows {
 																										__n226 := fynelayout.NewHBox()
 																										__n226__box := fynelayout.NewBox(__n226)
-																										__n226__box.SetLook(fynelayout.Look{Gap: 16.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+																										__n226__box.SetLook(fynelayout.Look{Gap: 16.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 																										for _, cell := range __identified1(r) {
 																											__n227 := widget.NewLabel("")
 																											__n227__box := fynelayout.NewBox(__n227)
 																											__n227.SetText(cell.Elem)
-																											__n227__box.SetLook(fynelayout.Look{MinWidth: 80.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+																											__n227__box.SetLook(fynelayout.Look{MinWidth: 80.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 																											__n226.Add(__n227__box)
 																										}
 																										__n223.Add(__n226__box)
@@ -5937,7 +5938,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																						} else {
 																							__lt63 = ""
 																						}
-																						__n240.SetSpanStyle(__lt61, __lt62, __lt63, false, p.Strike, 0.0, snglcolor.Color{})
+																						__n240.SetSpanStyle(__lt61, __lt62, __lt63, false, p.Strike, 0.0, color.NRGBA{})
 																						__n241 := fynetext.NewSpan(fynetext.Style())
 																						__n241.SetText(p.Text)
 																						__n240.Add(__n241)
@@ -6002,7 +6003,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																					} else {
 																						__lt66 = ""
 																					}
-																					__n251.SetSpanStyle(__lt64, __lt65, __lt66, false, r.Strike, 0.0, snglcolor.Color{})
+																					__n251.SetSpanStyle(__lt64, __lt65, __lt66, false, r.Strike, 0.0, color.NRGBA{})
 																					__n252 := fynetext.NewSpan(fynetext.Style())
 																					__n252.SetText(r.Text)
 																					__n251.Add(__n252)
@@ -6020,7 +6021,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 													if inner.Kind == "heading1" {
 														__n253 := fynetext.NewFlow()
 														__n253__box := fynelayout.NewBox(__n253)
-														__n253__box.SetLook(fynelayout.Look{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, TextSize: 32.0, Bold: true})
+														__n253__box.SetLook(fynelayout.Look{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, TextSize: 32.0, Bold: true})
 														for _, r := range inner.Runs {
 															if r.Image != "" {
 																__n254 := fynetext.NewSpan(fynetext.Style())
@@ -6083,7 +6084,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																							} else {
 																								__lt69 = ""
 																							}
-																							__n265.SetSpanStyle(__lt67, __lt68, __lt69, false, p.Strike, 0.0, snglcolor.Color{})
+																							__n265.SetSpanStyle(__lt67, __lt68, __lt69, false, p.Strike, 0.0, color.NRGBA{})
 																							__n266 := fynetext.NewSpan(fynetext.Style())
 																							__n266.SetText(p.Text)
 																							__n265.Add(__n266)
@@ -6148,7 +6149,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																						} else {
 																							__lt72 = ""
 																						}
-																						__n276.SetSpanStyle(__lt70, __lt71, __lt72, false, r.Strike, 0.0, snglcolor.Color{})
+																						__n276.SetSpanStyle(__lt70, __lt71, __lt72, false, r.Strike, 0.0, color.NRGBA{})
 																						__n277 := fynetext.NewSpan(fynetext.Style())
 																						__n277.SetText(r.Text)
 																						__n276.Add(__n277)
@@ -6166,7 +6167,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 														if inner.Kind == "heading2" {
 															__n278 := fynetext.NewFlow()
 															__n278__box := fynelayout.NewBox(__n278)
-															__n278__box.SetLook(fynelayout.Look{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, TextSize: 26.0, Bold: true})
+															__n278__box.SetLook(fynelayout.Look{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, TextSize: 26.0, Bold: true})
 															for _, r := range inner.Runs {
 																if r.Image != "" {
 																	__n279 := fynetext.NewSpan(fynetext.Style())
@@ -6229,7 +6230,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																								} else {
 																									__lt75 = ""
 																								}
-																								__n290.SetSpanStyle(__lt73, __lt74, __lt75, false, p.Strike, 0.0, snglcolor.Color{})
+																								__n290.SetSpanStyle(__lt73, __lt74, __lt75, false, p.Strike, 0.0, color.NRGBA{})
 																								__n291 := fynetext.NewSpan(fynetext.Style())
 																								__n291.SetText(p.Text)
 																								__n290.Add(__n291)
@@ -6294,7 +6295,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																							} else {
 																								__lt78 = ""
 																							}
-																							__n301.SetSpanStyle(__lt76, __lt77, __lt78, false, r.Strike, 0.0, snglcolor.Color{})
+																							__n301.SetSpanStyle(__lt76, __lt77, __lt78, false, r.Strike, 0.0, color.NRGBA{})
 																							__n302 := fynetext.NewSpan(fynetext.Style())
 																							__n302.SetText(r.Text)
 																							__n301.Add(__n302)
@@ -6312,7 +6313,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 															if inner.Kind == "heading3" {
 																__n303 := fynetext.NewFlow()
 																__n303__box := fynelayout.NewBox(__n303)
-																__n303__box.SetLook(fynelayout.Look{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, TextSize: 21.0, Bold: true})
+																__n303__box.SetLook(fynelayout.Look{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, TextSize: 21.0, Bold: true})
 																for _, r := range inner.Runs {
 																	if r.Image != "" {
 																		__n304 := fynetext.NewSpan(fynetext.Style())
@@ -6375,7 +6376,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																									} else {
 																										__lt81 = ""
 																									}
-																									__n315.SetSpanStyle(__lt79, __lt80, __lt81, false, p.Strike, 0.0, snglcolor.Color{})
+																									__n315.SetSpanStyle(__lt79, __lt80, __lt81, false, p.Strike, 0.0, color.NRGBA{})
 																									__n316 := fynetext.NewSpan(fynetext.Style())
 																									__n316.SetText(p.Text)
 																									__n315.Add(__n316)
@@ -6440,7 +6441,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																								} else {
 																									__lt84 = ""
 																								}
-																								__n326.SetSpanStyle(__lt82, __lt83, __lt84, false, r.Strike, 0.0, snglcolor.Color{})
+																								__n326.SetSpanStyle(__lt82, __lt83, __lt84, false, r.Strike, 0.0, color.NRGBA{})
 																								__n327 := fynetext.NewSpan(fynetext.Style())
 																								__n327.SetText(r.Text)
 																								__n326.Add(__n327)
@@ -6458,7 +6459,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																if inner.Kind == "heading4" {
 																	__n328 := fynetext.NewFlow()
 																	__n328__box := fynelayout.NewBox(__n328)
-																	__n328__box.SetLook(fynelayout.Look{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, TextSize: 18.0, Bold: true})
+																	__n328__box.SetLook(fynelayout.Look{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, TextSize: 18.0, Bold: true})
 																	for _, r := range inner.Runs {
 																		if r.Image != "" {
 																			__n329 := fynetext.NewSpan(fynetext.Style())
@@ -6521,7 +6522,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																										} else {
 																											__lt87 = ""
 																										}
-																										__n340.SetSpanStyle(__lt85, __lt86, __lt87, false, p.Strike, 0.0, snglcolor.Color{})
+																										__n340.SetSpanStyle(__lt85, __lt86, __lt87, false, p.Strike, 0.0, color.NRGBA{})
 																										__n341 := fynetext.NewSpan(fynetext.Style())
 																										__n341.SetText(p.Text)
 																										__n340.Add(__n341)
@@ -6586,7 +6587,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																									} else {
 																										__lt90 = ""
 																									}
-																									__n351.SetSpanStyle(__lt88, __lt89, __lt90, false, r.Strike, 0.0, snglcolor.Color{})
+																									__n351.SetSpanStyle(__lt88, __lt89, __lt90, false, r.Strike, 0.0, color.NRGBA{})
 																									__n352 := fynetext.NewSpan(fynetext.Style())
 																									__n352.SetText(r.Text)
 																									__n351.Add(__n352)
@@ -6604,7 +6605,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																	if inner.Kind == "heading5" {
 																		__n353 := fynetext.NewFlow()
 																		__n353__box := fynelayout.NewBox(__n353)
-																		__n353__box.SetLook(fynelayout.Look{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, TextSize: 16.0, Bold: true})
+																		__n353__box.SetLook(fynelayout.Look{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, TextSize: 16.0, Bold: true})
 																		for _, r := range inner.Runs {
 																			if r.Image != "" {
 																				__n354 := fynetext.NewSpan(fynetext.Style())
@@ -6667,7 +6668,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																											} else {
 																												__lt93 = ""
 																											}
-																											__n365.SetSpanStyle(__lt91, __lt92, __lt93, false, p.Strike, 0.0, snglcolor.Color{})
+																											__n365.SetSpanStyle(__lt91, __lt92, __lt93, false, p.Strike, 0.0, color.NRGBA{})
 																											__n366 := fynetext.NewSpan(fynetext.Style())
 																											__n366.SetText(p.Text)
 																											__n365.Add(__n366)
@@ -6732,7 +6733,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																										} else {
 																											__lt96 = ""
 																										}
-																										__n376.SetSpanStyle(__lt94, __lt95, __lt96, false, r.Strike, 0.0, snglcolor.Color{})
+																										__n376.SetSpanStyle(__lt94, __lt95, __lt96, false, r.Strike, 0.0, color.NRGBA{})
 																										__n377 := fynetext.NewSpan(fynetext.Style())
 																										__n377.SetText(r.Text)
 																										__n376.Add(__n377)
@@ -6750,7 +6751,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																		if inner.Kind == "heading6" {
 																			__n378 := fynetext.NewFlow()
 																			__n378__box := fynelayout.NewBox(__n378)
-																			__n378__box.SetLook(fynelayout.Look{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, TextSize: 14.0, Bold: true})
+																			__n378__box.SetLook(fynelayout.Look{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, TextSize: 14.0, Bold: true})
 																			for _, r := range inner.Runs {
 																				if r.Image != "" {
 																					__n379 := fynetext.NewSpan(fynetext.Style())
@@ -6813,7 +6814,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																												} else {
 																													__lt99 = ""
 																												}
-																												__n390.SetSpanStyle(__lt97, __lt98, __lt99, false, p.Strike, 0.0, snglcolor.Color{})
+																												__n390.SetSpanStyle(__lt97, __lt98, __lt99, false, p.Strike, 0.0, color.NRGBA{})
 																												__n391 := fynetext.NewSpan(fynetext.Style())
 																												__n391.SetText(p.Text)
 																												__n390.Add(__n391)
@@ -6878,7 +6879,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																											} else {
 																												__lt102 = ""
 																											}
-																											__n401.SetSpanStyle(__lt100, __lt101, __lt102, false, r.Strike, 0.0, snglcolor.Color{})
+																											__n401.SetSpanStyle(__lt100, __lt101, __lt102, false, r.Strike, 0.0, color.NRGBA{})
 																											__n402 := fynetext.NewSpan(fynetext.Style())
 																											__n402.SetText(r.Text)
 																											__n401.Add(__n402)
@@ -6896,7 +6897,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																			if inner.Kind == "quote" {
 																				__n403 := fynetext.NewFlow()
 																				__n403__box := fynelayout.NewBox(__n403)
-																				__n403__box.SetLook(fynelayout.Look{PaddingLeft: 12.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, Italic: true})
+																				__n403__box.SetLook(fynelayout.Look{PaddingLeft: 12.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, Italic: true})
 																				for _, r := range inner.Runs {
 																					if r.Image != "" {
 																						__n404 := fynetext.NewSpan(fynetext.Style())
@@ -6959,7 +6960,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																													} else {
 																														__lt105 = ""
 																													}
-																													__n415.SetSpanStyle(__lt103, __lt104, __lt105, false, p.Strike, 0.0, snglcolor.Color{})
+																													__n415.SetSpanStyle(__lt103, __lt104, __lt105, false, p.Strike, 0.0, color.NRGBA{})
 																													__n416 := fynetext.NewSpan(fynetext.Style())
 																													__n416.SetText(p.Text)
 																													__n415.Add(__n416)
@@ -7024,7 +7025,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																												} else {
 																													__lt108 = ""
 																												}
-																												__n426.SetSpanStyle(__lt106, __lt107, __lt108, false, r.Strike, 0.0, snglcolor.Color{})
+																												__n426.SetSpanStyle(__lt106, __lt107, __lt108, false, r.Strike, 0.0, color.NRGBA{})
 																												__n427 := fynetext.NewSpan(fynetext.Style())
 																												__n427.SetText(r.Text)
 																												__n426.Add(__n427)
@@ -7042,11 +7043,11 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																				if inner.Kind == "code" {
 																					__n428 := fynetext.NewFlow()
 																					__n428__box := fynelayout.NewBox(__n428)
-																					__n428__box.SetLook(fynelayout.Look{PaddingTop: 12.0, PaddingRight: 12.0, PaddingBottom: 12.0, PaddingLeft: 12.0, Fill: snglcolor.Color{R: 245, G: 245, B: 245, A: 255}, Stroke: snglcolor.Color{}, Radius: 4.0, TextColor: snglcolor.Color{}})
+																					__n428__box.SetLook(fynelayout.Look{PaddingTop: 12.0, PaddingRight: 12.0, PaddingBottom: 12.0, PaddingLeft: 12.0, Fill: color.NRGBA{R: 245, G: 245, B: 245, A: 255}, Stroke: color.NRGBA{}, Radius: 4.0, TextColor: color.NRGBA{}})
 																					__n429 := fynetext.NewSpan(fynetext.Style().WithMono())
 																					for _, r := range inner.Runs {
 																						__n430 := fynetext.NewSpan(fynetext.Style().WithToken(r.Token))
-																						__n430.SetColor(TokenColor(Palette{Plain: snglcolor.Color{}, Keyword: snglcolor.Color{}, Type: snglcolor.Color{}, Function: snglcolor.Color{}, Variable: snglcolor.Color{}, Constant: snglcolor.Color{}, String: snglcolor.Color{}, Number: snglcolor.Color{}, Comment: snglcolor.Color{}, Operator: snglcolor.Color{}, Punctuation: snglcolor.Color{}}, r.Token))
+																						__n430.SetColor(TokenColor(Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{}, Type: color.NRGBA{}, Function: color.NRGBA{}, Variable: color.NRGBA{}, Constant: color.NRGBA{}, String: color.NRGBA{}, Number: color.NRGBA{}, Comment: color.NRGBA{}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, r.Token))
 																						__n431 := fynetext.NewSpan(fynetext.Style())
 																						__n431.SetText(r.Text)
 																						__n430.Add(__n431)
@@ -7062,27 +7063,27 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																						if inner.Kind == "table" {
 																							__n434 := fynelayout.NewVBox()
 																							__n434__box := fynelayout.NewBox(__n434)
-																							__n434__box.SetLook(fynelayout.Look{Gap: 4.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+																							__n434__box.SetLook(fynelayout.Look{Gap: 4.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 																							__n435 := fynelayout.NewHBox()
 																							__n435__box := fynelayout.NewBox(__n435)
-																							__n435__box.SetLook(fynelayout.Look{Gap: 16.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+																							__n435__box.SetLook(fynelayout.Look{Gap: 16.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 																							for _, cell := range __identified0(inner.Columns) {
 																								__n436 := widget.NewLabel("")
 																								__n436__box := fynelayout.NewBox(__n436)
 																								__n436.SetText(cell.Elem)
-																								__n436__box.SetLook(fynelayout.Look{MinWidth: 80.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, Bold: true})
+																								__n436__box.SetLook(fynelayout.Look{MinWidth: 80.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, Bold: true})
 																								__n435.Add(__n436__box)
 																							}
 																							__n434.Add(__n435__box)
 																							for _, r := range inner.Rows {
 																								__n437 := fynelayout.NewHBox()
 																								__n437__box := fynelayout.NewBox(__n437)
-																								__n437__box.SetLook(fynelayout.Look{Gap: 16.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+																								__n437__box.SetLook(fynelayout.Look{Gap: 16.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 																								for _, cell := range __identified1(r) {
 																									__n438 := widget.NewLabel("")
 																									__n438__box := fynelayout.NewBox(__n438)
 																									__n438.SetText(cell.Elem)
-																									__n438__box.SetLook(fynelayout.Look{MinWidth: 80.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+																									__n438__box.SetLook(fynelayout.Look{MinWidth: 80.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 																									__n437.Add(__n438__box)
 																								}
 																								__n434.Add(__n437__box)
@@ -7170,7 +7171,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																			} else {
 																				__lt111 = ""
 																			}
-																			__n451.SetSpanStyle(__lt109, __lt110, __lt111, false, p.Strike, 0.0, snglcolor.Color{})
+																			__n451.SetSpanStyle(__lt109, __lt110, __lt111, false, p.Strike, 0.0, color.NRGBA{})
 																			__n452 := fynetext.NewSpan(fynetext.Style())
 																			__n452.SetText(p.Text)
 																			__n451.Add(__n452)
@@ -7235,7 +7236,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																		} else {
 																			__lt114 = ""
 																		}
-																		__n462.SetSpanStyle(__lt112, __lt113, __lt114, false, r.Strike, 0.0, snglcolor.Color{})
+																		__n462.SetSpanStyle(__lt112, __lt113, __lt114, false, r.Strike, 0.0, color.NRGBA{})
 																		__n463 := fynetext.NewSpan(fynetext.Style())
 																		__n463.SetText(r.Text)
 																		__n462.Add(__n463)
@@ -7253,7 +7254,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 										if inner.Kind == "heading1" {
 											__n464 := fynetext.NewFlow()
 											__n464__box := fynelayout.NewBox(__n464)
-											__n464__box.SetLook(fynelayout.Look{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, TextSize: 32.0, Bold: true})
+											__n464__box.SetLook(fynelayout.Look{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, TextSize: 32.0, Bold: true})
 											for _, r := range inner.Runs {
 												if r.Image != "" {
 													__n465 := fynetext.NewSpan(fynetext.Style())
@@ -7316,7 +7317,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																				} else {
 																					__lt117 = ""
 																				}
-																				__n476.SetSpanStyle(__lt115, __lt116, __lt117, false, p.Strike, 0.0, snglcolor.Color{})
+																				__n476.SetSpanStyle(__lt115, __lt116, __lt117, false, p.Strike, 0.0, color.NRGBA{})
 																				__n477 := fynetext.NewSpan(fynetext.Style())
 																				__n477.SetText(p.Text)
 																				__n476.Add(__n477)
@@ -7381,7 +7382,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																			} else {
 																				__lt120 = ""
 																			}
-																			__n487.SetSpanStyle(__lt118, __lt119, __lt120, false, r.Strike, 0.0, snglcolor.Color{})
+																			__n487.SetSpanStyle(__lt118, __lt119, __lt120, false, r.Strike, 0.0, color.NRGBA{})
 																			__n488 := fynetext.NewSpan(fynetext.Style())
 																			__n488.SetText(r.Text)
 																			__n487.Add(__n488)
@@ -7399,7 +7400,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 											if inner.Kind == "heading2" {
 												__n489 := fynetext.NewFlow()
 												__n489__box := fynelayout.NewBox(__n489)
-												__n489__box.SetLook(fynelayout.Look{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, TextSize: 26.0, Bold: true})
+												__n489__box.SetLook(fynelayout.Look{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, TextSize: 26.0, Bold: true})
 												for _, r := range inner.Runs {
 													if r.Image != "" {
 														__n490 := fynetext.NewSpan(fynetext.Style())
@@ -7462,7 +7463,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																					} else {
 																						__lt123 = ""
 																					}
-																					__n501.SetSpanStyle(__lt121, __lt122, __lt123, false, p.Strike, 0.0, snglcolor.Color{})
+																					__n501.SetSpanStyle(__lt121, __lt122, __lt123, false, p.Strike, 0.0, color.NRGBA{})
 																					__n502 := fynetext.NewSpan(fynetext.Style())
 																					__n502.SetText(p.Text)
 																					__n501.Add(__n502)
@@ -7527,7 +7528,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																				} else {
 																					__lt126 = ""
 																				}
-																				__n512.SetSpanStyle(__lt124, __lt125, __lt126, false, r.Strike, 0.0, snglcolor.Color{})
+																				__n512.SetSpanStyle(__lt124, __lt125, __lt126, false, r.Strike, 0.0, color.NRGBA{})
 																				__n513 := fynetext.NewSpan(fynetext.Style())
 																				__n513.SetText(r.Text)
 																				__n512.Add(__n513)
@@ -7545,7 +7546,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 												if inner.Kind == "heading3" {
 													__n514 := fynetext.NewFlow()
 													__n514__box := fynelayout.NewBox(__n514)
-													__n514__box.SetLook(fynelayout.Look{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, TextSize: 21.0, Bold: true})
+													__n514__box.SetLook(fynelayout.Look{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, TextSize: 21.0, Bold: true})
 													for _, r := range inner.Runs {
 														if r.Image != "" {
 															__n515 := fynetext.NewSpan(fynetext.Style())
@@ -7608,7 +7609,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																						} else {
 																							__lt129 = ""
 																						}
-																						__n526.SetSpanStyle(__lt127, __lt128, __lt129, false, p.Strike, 0.0, snglcolor.Color{})
+																						__n526.SetSpanStyle(__lt127, __lt128, __lt129, false, p.Strike, 0.0, color.NRGBA{})
 																						__n527 := fynetext.NewSpan(fynetext.Style())
 																						__n527.SetText(p.Text)
 																						__n526.Add(__n527)
@@ -7673,7 +7674,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																					} else {
 																						__lt132 = ""
 																					}
-																					__n537.SetSpanStyle(__lt130, __lt131, __lt132, false, r.Strike, 0.0, snglcolor.Color{})
+																					__n537.SetSpanStyle(__lt130, __lt131, __lt132, false, r.Strike, 0.0, color.NRGBA{})
 																					__n538 := fynetext.NewSpan(fynetext.Style())
 																					__n538.SetText(r.Text)
 																					__n537.Add(__n538)
@@ -7691,7 +7692,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 													if inner.Kind == "heading4" {
 														__n539 := fynetext.NewFlow()
 														__n539__box := fynelayout.NewBox(__n539)
-														__n539__box.SetLook(fynelayout.Look{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, TextSize: 18.0, Bold: true})
+														__n539__box.SetLook(fynelayout.Look{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, TextSize: 18.0, Bold: true})
 														for _, r := range inner.Runs {
 															if r.Image != "" {
 																__n540 := fynetext.NewSpan(fynetext.Style())
@@ -7754,7 +7755,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																							} else {
 																								__lt135 = ""
 																							}
-																							__n551.SetSpanStyle(__lt133, __lt134, __lt135, false, p.Strike, 0.0, snglcolor.Color{})
+																							__n551.SetSpanStyle(__lt133, __lt134, __lt135, false, p.Strike, 0.0, color.NRGBA{})
 																							__n552 := fynetext.NewSpan(fynetext.Style())
 																							__n552.SetText(p.Text)
 																							__n551.Add(__n552)
@@ -7819,7 +7820,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																						} else {
 																							__lt138 = ""
 																						}
-																						__n562.SetSpanStyle(__lt136, __lt137, __lt138, false, r.Strike, 0.0, snglcolor.Color{})
+																						__n562.SetSpanStyle(__lt136, __lt137, __lt138, false, r.Strike, 0.0, color.NRGBA{})
 																						__n563 := fynetext.NewSpan(fynetext.Style())
 																						__n563.SetText(r.Text)
 																						__n562.Add(__n563)
@@ -7837,7 +7838,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 														if inner.Kind == "heading5" {
 															__n564 := fynetext.NewFlow()
 															__n564__box := fynelayout.NewBox(__n564)
-															__n564__box.SetLook(fynelayout.Look{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, TextSize: 16.0, Bold: true})
+															__n564__box.SetLook(fynelayout.Look{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, TextSize: 16.0, Bold: true})
 															for _, r := range inner.Runs {
 																if r.Image != "" {
 																	__n565 := fynetext.NewSpan(fynetext.Style())
@@ -7900,7 +7901,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																								} else {
 																									__lt141 = ""
 																								}
-																								__n576.SetSpanStyle(__lt139, __lt140, __lt141, false, p.Strike, 0.0, snglcolor.Color{})
+																								__n576.SetSpanStyle(__lt139, __lt140, __lt141, false, p.Strike, 0.0, color.NRGBA{})
 																								__n577 := fynetext.NewSpan(fynetext.Style())
 																								__n577.SetText(p.Text)
 																								__n576.Add(__n577)
@@ -7965,7 +7966,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																							} else {
 																								__lt144 = ""
 																							}
-																							__n587.SetSpanStyle(__lt142, __lt143, __lt144, false, r.Strike, 0.0, snglcolor.Color{})
+																							__n587.SetSpanStyle(__lt142, __lt143, __lt144, false, r.Strike, 0.0, color.NRGBA{})
 																							__n588 := fynetext.NewSpan(fynetext.Style())
 																							__n588.SetText(r.Text)
 																							__n587.Add(__n588)
@@ -7983,7 +7984,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 															if inner.Kind == "heading6" {
 																__n589 := fynetext.NewFlow()
 																__n589__box := fynelayout.NewBox(__n589)
-																__n589__box.SetLook(fynelayout.Look{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, TextSize: 14.0, Bold: true})
+																__n589__box.SetLook(fynelayout.Look{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, TextSize: 14.0, Bold: true})
 																for _, r := range inner.Runs {
 																	if r.Image != "" {
 																		__n590 := fynetext.NewSpan(fynetext.Style())
@@ -8046,7 +8047,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																									} else {
 																										__lt147 = ""
 																									}
-																									__n601.SetSpanStyle(__lt145, __lt146, __lt147, false, p.Strike, 0.0, snglcolor.Color{})
+																									__n601.SetSpanStyle(__lt145, __lt146, __lt147, false, p.Strike, 0.0, color.NRGBA{})
 																									__n602 := fynetext.NewSpan(fynetext.Style())
 																									__n602.SetText(p.Text)
 																									__n601.Add(__n602)
@@ -8111,7 +8112,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																								} else {
 																									__lt150 = ""
 																								}
-																								__n612.SetSpanStyle(__lt148, __lt149, __lt150, false, r.Strike, 0.0, snglcolor.Color{})
+																								__n612.SetSpanStyle(__lt148, __lt149, __lt150, false, r.Strike, 0.0, color.NRGBA{})
 																								__n613 := fynetext.NewSpan(fynetext.Style())
 																								__n613.SetText(r.Text)
 																								__n612.Add(__n613)
@@ -8129,7 +8130,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																if inner.Kind == "quote" {
 																	__n614 := fynetext.NewFlow()
 																	__n614__box := fynelayout.NewBox(__n614)
-																	__n614__box.SetLook(fynelayout.Look{PaddingLeft: 12.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, Italic: true})
+																	__n614__box.SetLook(fynelayout.Look{PaddingLeft: 12.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, Italic: true})
 																	for _, r := range inner.Runs {
 																		if r.Image != "" {
 																			__n615 := fynetext.NewSpan(fynetext.Style())
@@ -8192,7 +8193,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																										} else {
 																											__lt153 = ""
 																										}
-																										__n626.SetSpanStyle(__lt151, __lt152, __lt153, false, p.Strike, 0.0, snglcolor.Color{})
+																										__n626.SetSpanStyle(__lt151, __lt152, __lt153, false, p.Strike, 0.0, color.NRGBA{})
 																										__n627 := fynetext.NewSpan(fynetext.Style())
 																										__n627.SetText(p.Text)
 																										__n626.Add(__n627)
@@ -8257,7 +8258,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																									} else {
 																										__lt156 = ""
 																									}
-																									__n637.SetSpanStyle(__lt154, __lt155, __lt156, false, r.Strike, 0.0, snglcolor.Color{})
+																									__n637.SetSpanStyle(__lt154, __lt155, __lt156, false, r.Strike, 0.0, color.NRGBA{})
 																									__n638 := fynetext.NewSpan(fynetext.Style())
 																									__n638.SetText(r.Text)
 																									__n637.Add(__n638)
@@ -8275,11 +8276,11 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																	if inner.Kind == "code" {
 																		__n639 := fynetext.NewFlow()
 																		__n639__box := fynelayout.NewBox(__n639)
-																		__n639__box.SetLook(fynelayout.Look{PaddingTop: 12.0, PaddingRight: 12.0, PaddingBottom: 12.0, PaddingLeft: 12.0, Fill: snglcolor.Color{R: 245, G: 245, B: 245, A: 255}, Stroke: snglcolor.Color{}, Radius: 4.0, TextColor: snglcolor.Color{}})
+																		__n639__box.SetLook(fynelayout.Look{PaddingTop: 12.0, PaddingRight: 12.0, PaddingBottom: 12.0, PaddingLeft: 12.0, Fill: color.NRGBA{R: 245, G: 245, B: 245, A: 255}, Stroke: color.NRGBA{}, Radius: 4.0, TextColor: color.NRGBA{}})
 																		__n640 := fynetext.NewSpan(fynetext.Style().WithMono())
 																		for _, r := range inner.Runs {
 																			__n641 := fynetext.NewSpan(fynetext.Style().WithToken(r.Token))
-																			__n641.SetColor(TokenColor(Palette{Plain: snglcolor.Color{}, Keyword: snglcolor.Color{}, Type: snglcolor.Color{}, Function: snglcolor.Color{}, Variable: snglcolor.Color{}, Constant: snglcolor.Color{}, String: snglcolor.Color{}, Number: snglcolor.Color{}, Comment: snglcolor.Color{}, Operator: snglcolor.Color{}, Punctuation: snglcolor.Color{}}, r.Token))
+																			__n641.SetColor(TokenColor(Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{}, Type: color.NRGBA{}, Function: color.NRGBA{}, Variable: color.NRGBA{}, Constant: color.NRGBA{}, String: color.NRGBA{}, Number: color.NRGBA{}, Comment: color.NRGBA{}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, r.Token))
 																			__n642 := fynetext.NewSpan(fynetext.Style())
 																			__n642.SetText(r.Text)
 																			__n641.Add(__n642)
@@ -8295,27 +8296,27 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																			if inner.Kind == "table" {
 																				__n645 := fynelayout.NewVBox()
 																				__n645__box := fynelayout.NewBox(__n645)
-																				__n645__box.SetLook(fynelayout.Look{Gap: 4.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+																				__n645__box.SetLook(fynelayout.Look{Gap: 4.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 																				__n646 := fynelayout.NewHBox()
 																				__n646__box := fynelayout.NewBox(__n646)
-																				__n646__box.SetLook(fynelayout.Look{Gap: 16.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+																				__n646__box.SetLook(fynelayout.Look{Gap: 16.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 																				for _, cell := range __identified0(inner.Columns) {
 																					__n647 := widget.NewLabel("")
 																					__n647__box := fynelayout.NewBox(__n647)
 																					__n647.SetText(cell.Elem)
-																					__n647__box.SetLook(fynelayout.Look{MinWidth: 80.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, Bold: true})
+																					__n647__box.SetLook(fynelayout.Look{MinWidth: 80.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, Bold: true})
 																					__n646.Add(__n647__box)
 																				}
 																				__n645.Add(__n646__box)
 																				for _, r := range inner.Rows {
 																					__n648 := fynelayout.NewHBox()
 																					__n648__box := fynelayout.NewBox(__n648)
-																					__n648__box.SetLook(fynelayout.Look{Gap: 16.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+																					__n648__box.SetLook(fynelayout.Look{Gap: 16.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 																					for _, cell := range __identified1(r) {
 																						__n649 := widget.NewLabel("")
 																						__n649__box := fynelayout.NewBox(__n649)
 																						__n649.SetText(cell.Elem)
-																						__n649__box.SetLook(fynelayout.Look{MinWidth: 80.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+																						__n649__box.SetLook(fynelayout.Look{MinWidth: 80.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 																						__n648.Add(__n649__box)
 																					}
 																					__n645.Add(__n648__box)
@@ -8404,7 +8405,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																} else {
 																	__lt159 = ""
 																}
-																__n662.SetSpanStyle(__lt157, __lt158, __lt159, false, p.Strike, 0.0, snglcolor.Color{})
+																__n662.SetSpanStyle(__lt157, __lt158, __lt159, false, p.Strike, 0.0, color.NRGBA{})
 																__n663 := fynetext.NewSpan(fynetext.Style())
 																__n663.SetText(p.Text)
 																__n662.Add(__n663)
@@ -8469,7 +8470,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 															} else {
 																__lt162 = ""
 															}
-															__n673.SetSpanStyle(__lt160, __lt161, __lt162, false, r.Strike, 0.0, snglcolor.Color{})
+															__n673.SetSpanStyle(__lt160, __lt161, __lt162, false, r.Strike, 0.0, color.NRGBA{})
 															__n674 := fynetext.NewSpan(fynetext.Style())
 															__n674.SetText(r.Text)
 															__n673.Add(__n674)
@@ -8488,7 +8489,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 							if b.Kind == "heading1" {
 								__n675 := fynetext.NewFlow()
 								__n675__box := fynelayout.NewBox(__n675)
-								__n675__box.SetLook(fynelayout.Look{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, TextSize: 32.0, Bold: true})
+								__n675__box.SetLook(fynelayout.Look{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, TextSize: 32.0, Bold: true})
 								for _, r := range b.Runs {
 									if r.Image != "" {
 										__n676 := fynetext.NewSpan(fynetext.Style())
@@ -8551,7 +8552,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																	} else {
 																		__lt165 = ""
 																	}
-																	__n687.SetSpanStyle(__lt163, __lt164, __lt165, false, p.Strike, 0.0, snglcolor.Color{})
+																	__n687.SetSpanStyle(__lt163, __lt164, __lt165, false, p.Strike, 0.0, color.NRGBA{})
 																	__n688 := fynetext.NewSpan(fynetext.Style())
 																	__n688.SetText(p.Text)
 																	__n687.Add(__n688)
@@ -8616,7 +8617,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																} else {
 																	__lt168 = ""
 																}
-																__n698.SetSpanStyle(__lt166, __lt167, __lt168, false, r.Strike, 0.0, snglcolor.Color{})
+																__n698.SetSpanStyle(__lt166, __lt167, __lt168, false, r.Strike, 0.0, color.NRGBA{})
 																__n699 := fynetext.NewSpan(fynetext.Style())
 																__n699.SetText(r.Text)
 																__n698.Add(__n699)
@@ -8635,7 +8636,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 								if b.Kind == "heading2" {
 									__n700 := fynetext.NewFlow()
 									__n700__box := fynelayout.NewBox(__n700)
-									__n700__box.SetLook(fynelayout.Look{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, TextSize: 26.0, Bold: true})
+									__n700__box.SetLook(fynelayout.Look{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, TextSize: 26.0, Bold: true})
 									for _, r := range b.Runs {
 										if r.Image != "" {
 											__n701 := fynetext.NewSpan(fynetext.Style())
@@ -8698,7 +8699,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																		} else {
 																			__lt171 = ""
 																		}
-																		__n712.SetSpanStyle(__lt169, __lt170, __lt171, false, p.Strike, 0.0, snglcolor.Color{})
+																		__n712.SetSpanStyle(__lt169, __lt170, __lt171, false, p.Strike, 0.0, color.NRGBA{})
 																		__n713 := fynetext.NewSpan(fynetext.Style())
 																		__n713.SetText(p.Text)
 																		__n712.Add(__n713)
@@ -8763,7 +8764,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																	} else {
 																		__lt174 = ""
 																	}
-																	__n723.SetSpanStyle(__lt172, __lt173, __lt174, false, r.Strike, 0.0, snglcolor.Color{})
+																	__n723.SetSpanStyle(__lt172, __lt173, __lt174, false, r.Strike, 0.0, color.NRGBA{})
 																	__n724 := fynetext.NewSpan(fynetext.Style())
 																	__n724.SetText(r.Text)
 																	__n723.Add(__n724)
@@ -8782,7 +8783,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 									if b.Kind == "heading3" {
 										__n725 := fynetext.NewFlow()
 										__n725__box := fynelayout.NewBox(__n725)
-										__n725__box.SetLook(fynelayout.Look{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, TextSize: 21.0, Bold: true})
+										__n725__box.SetLook(fynelayout.Look{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, TextSize: 21.0, Bold: true})
 										for _, r := range b.Runs {
 											if r.Image != "" {
 												__n726 := fynetext.NewSpan(fynetext.Style())
@@ -8845,7 +8846,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																			} else {
 																				__lt177 = ""
 																			}
-																			__n737.SetSpanStyle(__lt175, __lt176, __lt177, false, p.Strike, 0.0, snglcolor.Color{})
+																			__n737.SetSpanStyle(__lt175, __lt176, __lt177, false, p.Strike, 0.0, color.NRGBA{})
 																			__n738 := fynetext.NewSpan(fynetext.Style())
 																			__n738.SetText(p.Text)
 																			__n737.Add(__n738)
@@ -8910,7 +8911,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																		} else {
 																			__lt180 = ""
 																		}
-																		__n748.SetSpanStyle(__lt178, __lt179, __lt180, false, r.Strike, 0.0, snglcolor.Color{})
+																		__n748.SetSpanStyle(__lt178, __lt179, __lt180, false, r.Strike, 0.0, color.NRGBA{})
 																		__n749 := fynetext.NewSpan(fynetext.Style())
 																		__n749.SetText(r.Text)
 																		__n748.Add(__n749)
@@ -8929,7 +8930,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 										if b.Kind == "heading4" {
 											__n750 := fynetext.NewFlow()
 											__n750__box := fynelayout.NewBox(__n750)
-											__n750__box.SetLook(fynelayout.Look{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, TextSize: 18.0, Bold: true})
+											__n750__box.SetLook(fynelayout.Look{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, TextSize: 18.0, Bold: true})
 											for _, r := range b.Runs {
 												if r.Image != "" {
 													__n751 := fynetext.NewSpan(fynetext.Style())
@@ -8992,7 +8993,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																				} else {
 																					__lt183 = ""
 																				}
-																				__n762.SetSpanStyle(__lt181, __lt182, __lt183, false, p.Strike, 0.0, snglcolor.Color{})
+																				__n762.SetSpanStyle(__lt181, __lt182, __lt183, false, p.Strike, 0.0, color.NRGBA{})
 																				__n763 := fynetext.NewSpan(fynetext.Style())
 																				__n763.SetText(p.Text)
 																				__n762.Add(__n763)
@@ -9057,7 +9058,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																			} else {
 																				__lt186 = ""
 																			}
-																			__n773.SetSpanStyle(__lt184, __lt185, __lt186, false, r.Strike, 0.0, snglcolor.Color{})
+																			__n773.SetSpanStyle(__lt184, __lt185, __lt186, false, r.Strike, 0.0, color.NRGBA{})
 																			__n774 := fynetext.NewSpan(fynetext.Style())
 																			__n774.SetText(r.Text)
 																			__n773.Add(__n774)
@@ -9076,7 +9077,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 											if b.Kind == "heading5" {
 												__n775 := fynetext.NewFlow()
 												__n775__box := fynelayout.NewBox(__n775)
-												__n775__box.SetLook(fynelayout.Look{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, TextSize: 16.0, Bold: true})
+												__n775__box.SetLook(fynelayout.Look{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, TextSize: 16.0, Bold: true})
 												for _, r := range b.Runs {
 													if r.Image != "" {
 														__n776 := fynetext.NewSpan(fynetext.Style())
@@ -9139,7 +9140,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																					} else {
 																						__lt189 = ""
 																					}
-																					__n787.SetSpanStyle(__lt187, __lt188, __lt189, false, p.Strike, 0.0, snglcolor.Color{})
+																					__n787.SetSpanStyle(__lt187, __lt188, __lt189, false, p.Strike, 0.0, color.NRGBA{})
 																					__n788 := fynetext.NewSpan(fynetext.Style())
 																					__n788.SetText(p.Text)
 																					__n787.Add(__n788)
@@ -9204,7 +9205,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																				} else {
 																					__lt192 = ""
 																				}
-																				__n798.SetSpanStyle(__lt190, __lt191, __lt192, false, r.Strike, 0.0, snglcolor.Color{})
+																				__n798.SetSpanStyle(__lt190, __lt191, __lt192, false, r.Strike, 0.0, color.NRGBA{})
 																				__n799 := fynetext.NewSpan(fynetext.Style())
 																				__n799.SetText(r.Text)
 																				__n798.Add(__n799)
@@ -9223,7 +9224,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 												if b.Kind == "heading6" {
 													__n800 := fynetext.NewFlow()
 													__n800__box := fynelayout.NewBox(__n800)
-													__n800__box.SetLook(fynelayout.Look{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, TextSize: 14.0, Bold: true})
+													__n800__box.SetLook(fynelayout.Look{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, TextSize: 14.0, Bold: true})
 													for _, r := range b.Runs {
 														if r.Image != "" {
 															__n801 := fynetext.NewSpan(fynetext.Style())
@@ -9286,7 +9287,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																						} else {
 																							__lt195 = ""
 																						}
-																						__n812.SetSpanStyle(__lt193, __lt194, __lt195, false, p.Strike, 0.0, snglcolor.Color{})
+																						__n812.SetSpanStyle(__lt193, __lt194, __lt195, false, p.Strike, 0.0, color.NRGBA{})
 																						__n813 := fynetext.NewSpan(fynetext.Style())
 																						__n813.SetText(p.Text)
 																						__n812.Add(__n813)
@@ -9351,7 +9352,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																					} else {
 																						__lt198 = ""
 																					}
-																					__n823.SetSpanStyle(__lt196, __lt197, __lt198, false, r.Strike, 0.0, snglcolor.Color{})
+																					__n823.SetSpanStyle(__lt196, __lt197, __lt198, false, r.Strike, 0.0, color.NRGBA{})
 																					__n824 := fynetext.NewSpan(fynetext.Style())
 																					__n824.SetText(r.Text)
 																					__n823.Add(__n824)
@@ -9370,7 +9371,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 													if b.Kind == "quote" {
 														__n825 := fynetext.NewFlow()
 														__n825__box := fynelayout.NewBox(__n825)
-														__n825__box.SetLook(fynelayout.Look{PaddingLeft: 12.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, Italic: true})
+														__n825__box.SetLook(fynelayout.Look{PaddingLeft: 12.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, Italic: true})
 														for _, r := range b.Runs {
 															if r.Image != "" {
 																__n826 := fynetext.NewSpan(fynetext.Style())
@@ -9433,7 +9434,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																							} else {
 																								__lt201 = ""
 																							}
-																							__n837.SetSpanStyle(__lt199, __lt200, __lt201, false, p.Strike, 0.0, snglcolor.Color{})
+																							__n837.SetSpanStyle(__lt199, __lt200, __lt201, false, p.Strike, 0.0, color.NRGBA{})
 																							__n838 := fynetext.NewSpan(fynetext.Style())
 																							__n838.SetText(p.Text)
 																							__n837.Add(__n838)
@@ -9498,7 +9499,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																						} else {
 																							__lt204 = ""
 																						}
-																						__n848.SetSpanStyle(__lt202, __lt203, __lt204, false, r.Strike, 0.0, snglcolor.Color{})
+																						__n848.SetSpanStyle(__lt202, __lt203, __lt204, false, r.Strike, 0.0, color.NRGBA{})
 																						__n849 := fynetext.NewSpan(fynetext.Style())
 																						__n849.SetText(r.Text)
 																						__n848.Add(__n849)
@@ -9517,11 +9518,11 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 														if b.Kind == "code" {
 															__n850 := fynetext.NewFlow()
 															__n850__box := fynelayout.NewBox(__n850)
-															__n850__box.SetLook(fynelayout.Look{PaddingTop: 12.0, PaddingRight: 12.0, PaddingBottom: 12.0, PaddingLeft: 12.0, Fill: snglcolor.Color{R: 245, G: 245, B: 245, A: 255}, Stroke: snglcolor.Color{}, Radius: 4.0, TextColor: snglcolor.Color{}})
+															__n850__box.SetLook(fynelayout.Look{PaddingTop: 12.0, PaddingRight: 12.0, PaddingBottom: 12.0, PaddingLeft: 12.0, Fill: color.NRGBA{R: 245, G: 245, B: 245, A: 255}, Stroke: color.NRGBA{}, Radius: 4.0, TextColor: color.NRGBA{}})
 															__n851 := fynetext.NewSpan(fynetext.Style().WithMono())
 															for _, r := range b.Runs {
 																__n852 := fynetext.NewSpan(fynetext.Style().WithToken(r.Token))
-																__n852.SetColor(TokenColor(Palette{Plain: snglcolor.Color{}, Keyword: snglcolor.Color{}, Type: snglcolor.Color{}, Function: snglcolor.Color{}, Variable: snglcolor.Color{}, Constant: snglcolor.Color{}, String: snglcolor.Color{}, Number: snglcolor.Color{}, Comment: snglcolor.Color{}, Operator: snglcolor.Color{}, Punctuation: snglcolor.Color{}}, r.Token))
+																__n852.SetColor(TokenColor(Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{}, Type: color.NRGBA{}, Function: color.NRGBA{}, Variable: color.NRGBA{}, Constant: color.NRGBA{}, String: color.NRGBA{}, Number: color.NRGBA{}, Comment: color.NRGBA{}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, r.Token))
 																__n853 := fynetext.NewSpan(fynetext.Style())
 																__n853.SetText(r.Text)
 																__n852.Add(__n853)
@@ -9539,27 +9540,27 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 																if b.Kind == "table" {
 																	__n856 := fynelayout.NewVBox()
 																	__n856__box := fynelayout.NewBox(__n856)
-																	__n856__box.SetLook(fynelayout.Look{Gap: 4.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+																	__n856__box.SetLook(fynelayout.Look{Gap: 4.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 																	__n857 := fynelayout.NewHBox()
 																	__n857__box := fynelayout.NewBox(__n857)
-																	__n857__box.SetLook(fynelayout.Look{Gap: 16.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+																	__n857__box.SetLook(fynelayout.Look{Gap: 16.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 																	for _, cell := range __identified0(b.Columns) {
 																		__n858 := widget.NewLabel("")
 																		__n858__box := fynelayout.NewBox(__n858)
 																		__n858.SetText(cell.Elem)
-																		__n858__box.SetLook(fynelayout.Look{MinWidth: 80.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, Bold: true})
+																		__n858__box.SetLook(fynelayout.Look{MinWidth: 80.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, Bold: true})
 																		__n857.Add(__n858__box)
 																	}
 																	__n856.Add(__n857__box)
 																	for _, r := range b.Rows {
 																		__n859 := fynelayout.NewHBox()
 																		__n859__box := fynelayout.NewBox(__n859)
-																		__n859__box.SetLook(fynelayout.Look{Gap: 16.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+																		__n859__box.SetLook(fynelayout.Look{Gap: 16.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 																		for _, cell := range __identified1(r) {
 																			__n860 := widget.NewLabel("")
 																			__n860__box := fynelayout.NewBox(__n860)
 																			__n860.SetText(cell.Elem)
-																			__n860__box.SetLook(fynelayout.Look{MinWidth: 80.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+																			__n860__box.SetLook(fynelayout.Look{MinWidth: 80.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 																			__n859.Add(__n860__box)
 																		}
 																		__n856.Add(__n859__box)
@@ -9652,7 +9653,7 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__n1.OnVisible = m.__n1_visible_handler
 	m.__n861 = fynelayout.NewVBox()
 	m.__n861__box = fynelayout.NewBox(m.__n861)
-	m.__n861__box.SetLook(fynelayout.Look{Gap: 12.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+	m.__n861__box.SetLook(fynelayout.Look{Gap: 12.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 	m.__renderSlot0(m.__n861)
 	m.__n1.Add(m.__n861__box)
 	fynelayout.AppAttach(m.__n1)
@@ -9816,8 +9817,8 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:7354265e0f557b54d464fcc0d220a787
+pass sha256:ee9168e3e50e0653a4ed4dd68f96ef08
 -- run/go/fyne --
-pass sha256:801f0764bfad796bc6814bfac3df09f8
+pass sha256:3556079c4a6f25b89f9e01e7225a8791
 -- run/none/html --
 pass sha256:975a4f8965a0c49cbd1cc9ced11c95f0

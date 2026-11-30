@@ -1,0 +1,25 @@
+A const parameter's argument must fold to a literal while the program is
+built, and one that does not is refused. The refusal was a plain error rather
+than an ir.Declined, so a program that checked clean failed as a compiler
+fault.
+
+declines: is const, and its argument does not fold
+
+-- main.sngl --
+import . "sngl:ui"
+import . "sngl:macro"
+
+output {
+    none {
+        html
+    }
+}
+
+#[foreign("js:./api", "add", native)]
+const func add(a int, b int) int
+
+func scaled(const n int) => n * 2
+
+window {
+    text(value="{scaled(add(1, 2))}")
+}

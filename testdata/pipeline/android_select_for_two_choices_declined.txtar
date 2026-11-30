@@ -2,6 +2,8 @@ A `for` writing two choices each time round would map to a list of lists,
 which nothing flattens yet: the population declines rather than fail
 lowering it.
 
+declines: app.sngl:15:9: a `for` among the records of choice
+
 -- app.sngl --
 import ui "sngl:ui"
 

@@ -468,6 +468,10 @@ type checker struct {
 	// inferring is the stack of functions whose return type is being inferred,
 	// so a body that calls itself is reported rather than recurring.
 	inferring map[*ir.Func]bool
+	// uninferable holds each function whose body calls itself before its
+	// return type is known. Found inside an inference whose diagnostics are
+	// rolled back, so the function's own check reports it.
+	uninferable map[*ir.Func]bool
 
 	// Import cycle detection: the stack of directory packages being checked.
 	visited map[string]bool
@@ -678,6 +682,10 @@ type checker struct {
 	// keyed by its declaration. An enclosing body is checked more than once
 	// (preCheckComponentMethods, then checkComponentBody).
 	nestedFuncs map[*ast.FuncDef]*ir.Func
+	// nestedSigDiags is what building each of those reported about its
+	// signature. The pre-pass that builds one discards its diagnostics, and
+	// the pass after it reuses the build, so checkNestedFunc says them again.
+	nestedSigDiags map[*ast.FuncDef][]ir.Diagnostic
 	// nestedOrder is that set in declaration order, so renameNestedFuncs
 	// reads an enclosing name that is already renamed and two bodies never
 	// swap suffixes between runs.
@@ -1056,9 +1064,12 @@ func (c *checker) ensureReturnType(fn *ir.Func) {
 		return
 	}
 	if c.inferring[fn] {
-		// `func f() => f()` has no type to arrive at. Reported here rather
-		// than left to recur, and typed invalid so the rest of the file checks.
-		c.error(funcDeclPos(fn), "cannot infer the return type of %q from a body that calls itself; annotate it", fn.Name)
+		// `func f() => f()` has no type to arrive at. Typed invalid rather
+		// than left to recur, so the rest of the file checks.
+		if c.uninferable == nil {
+			c.uninferable = map[*ir.Func]bool{}
+		}
+		c.uninferable[fn] = true
 		fn.Return = TypInvalid
 		return
 	}
@@ -3708,7 +3719,17 @@ func (c *checker) resolveComponentSymbol(name string) (ir.Symbol, bool) {
 	if !ok || ns.Pkg == nil {
 		return nil, false
 	}
-	return ns.Pkg.Symbols.LookupRootComponent(field)
+	return packageComponent(ns.Pkg, field)
+}
+
+// packageComponent is the component a package declares under name, or covers
+// with a wildcard. Not one in scope where it was declared: every package's
+// root reaches sngl:builtin, so `ui.boundary` resolved to the built-in.
+func packageComponent(pkg *ir.Package, name string) (ir.Symbol, bool) {
+	if _, own := pkg.Symbols.LookupMember(name); !own && len(pkg.Symbols.Root.WildcardMatches(name)) == 0 {
+		return nil, false
+	}
+	return pkg.Symbols.LookupRootComponent(name)
 }
 
 // visualNodeTarget extracts the target name from a VisualNode.
@@ -4042,6 +4063,7 @@ func (c *checker) checkDeclarationBodies(pkg *ir.Package, extra []*ir.Component)
 	c.checkComponentBodies(pkg)
 	c.reportBodyComponentCollisions(pkg)
 	c.reportBodyComponentCapture(pkg)
+	c.reportRecursiveShapes(pkg)
 
 	return owned
 }
@@ -4179,6 +4201,12 @@ func (c *checker) enterFuncBody() func() {
 
 func (c *checker) checkFuncBody(fn *ir.Func) {
 	defer c.fileOf(funcDeclPos(fn))()
+	// Deferred: the body's own call is what finds it.
+	defer func() {
+		if c.uninferable[fn] {
+			c.error(funcDeclPos(fn), "cannot infer the return type of %q from a body that calls itself; annotate it", fn.Name)
+		}
+	}()
 	prevFunc, prevOuter, prevNested := c.currentFunc, c.funcOuterScope, c.nestedScope
 	c.currentFunc, c.funcOuterScope, c.nestedScope = fn, c.scope, nil
 	defer func() {

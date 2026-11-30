@@ -1,0 +1,18 @@
+// Pins a boundary's @error handler declaring more than the one error it is
+// handed, or a parameter of another type.
+import ui "sngl:ui"
+
+component main ui.node {
+    var caught = ""
+
+    boundary(@error(e, f) { caught = "x" }) { // ERROR(check) "@error handler accepts at most one error parameter"
+        ui.text(value="a")
+    }
+    boundary(@error(e int) { caught = "x" }) { // ERROR(check) "@error handler parameter must be error, got int"
+        ui.text(value="b")
+    }
+}
+
+ui.window {
+    main
+}

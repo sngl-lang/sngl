@@ -74,6 +74,7 @@ import (
 	"duckfam.us/sngl/pkg/go/snglcolor"
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
+	"image/color"
 	"os"
 	"slices"
 )
@@ -135,7 +136,7 @@ type Style struct {
 	Left           *Measurement
 	Right          *Measurement
 	ZIndex         *int
-	Color          *snglcolor.Color
+	Color          *color.NRGBA
 	FontSize       *Measurement
 	FontFamily     string
 	FontWeight     string
@@ -143,9 +144,9 @@ type Style struct {
 	TextAlign      string
 	MaxLines       *int
 	WhiteSpace     string
-	Background     *snglcolor.Color
+	Background     *color.NRGBA
 	BorderRadius   *Measurement
-	BorderColor    *snglcolor.Color
+	BorderColor    *color.NRGBA
 	BorderWidth    *Measurement
 	Border         string
 	BorderBottom   string
@@ -223,10 +224,10 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	}
 	l := lipgloss.NewStyle()
 	if words && (s.Color != nil) {
-		l = l.Foreground(lipgloss.Color((*(s.Color)).Hex()))
+		l = l.Foreground(lipgloss.Color(snglcolor.Hex((*(s.Color)))))
 	}
 	if s.Background != nil {
-		l = l.Background(lipgloss.Color((*(s.Background)).Hex()))
+		l = l.Background(lipgloss.Color(snglcolor.Hex((*(s.Background)))))
 	}
 	if words && ((s.FontWeight == "bold") || (s.FontWeight == "bolder")) {
 		l = l.Bold(true)
@@ -249,7 +250,7 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	if __lt0 {
 		l = l.Border(BorderOf(s))
 		if s.BorderColor != nil {
-			l = l.BorderForeground(lipgloss.Color((*(s.BorderColor)).Hex()))
+			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
 		}
 	}
 	l = l.MarginTop(Side(s.Margin, s.MarginY, s.MarginTop, false))
@@ -833,12 +834,12 @@ package main
 
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fmt"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/widget"
+	"image/color"
 	"os"
 	"slices"
 )
@@ -1024,7 +1025,7 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.tabs = fynelayout.NewTabs()
 	m.tabs__box = fynelayout.NewBox(m.tabs)
 	m.tabs.SetSelected(m.idx)
-	m.tabs__box.SetLook(fynelayout.Look{PaddingTop: 8.0, PaddingRight: 8.0, PaddingBottom: 8.0, PaddingLeft: 8.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+	m.tabs__box.SetLook(fynelayout.Look{PaddingTop: 8.0, PaddingRight: 8.0, PaddingBottom: 8.0, PaddingLeft: 8.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 	m.__renderSlot0(m.tabs.Container)
 	content := fyne.CanvasObject(m.tabs__box)
 	return content
@@ -4175,8 +4176,8 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/bubbletea --
-pass sha256:fb55da9509d8b8fabcb14cf67466fefe
+pass sha256:d61cef749722b0f720a79ffe30eb4095
 -- run/go/fyne --
-pass sha256:e30e9bbc54c925d2ba0849a2775250e6
+pass sha256:dbf95d4260e52ab1b66ca5383c8f9b51
 -- run/go/gtk4 --
 pass sha256:0655c081fcdc511b930139183c25fc08

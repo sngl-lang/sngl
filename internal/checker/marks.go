@@ -198,6 +198,25 @@ func (c *checker) resolveMacro(attr ast.MacroAttr) (uri string, fn *ir.Func, ok 
 	return c.macroFrom(attr, member)
 }
 
+// markSymNoun says what a symbol a mark named is, in the program's words.
+func markSymNoun(sym ir.Symbol) string {
+	switch sym.(type) {
+	case *ir.Var:
+		return "value"
+	case *ir.Component:
+		return "component"
+	case *ir.StructDef:
+		return "struct"
+	case *ir.EnumDef:
+		return "enum"
+	case *ir.UnitDef:
+		return "unit"
+	case *ir.Namespace:
+		return "package"
+	}
+	return "declaration"
+}
+
 // macroFrom accepts a resolved symbol as a macro, or says why it is not one.
 //
 // A macro is a declaration whose return type is sngl:internal/ir's Macro, and
@@ -206,7 +225,13 @@ func (c *checker) resolveMacro(attr ast.MacroAttr) (uri string, fn *ir.Func, ok 
 func (c *checker) macroFrom(attr ast.MacroAttr, sym ir.Symbol) (string, *ir.Func, bool) {
 	fn, isFunc := sym.(*ir.Func)
 	if !isFunc {
-		c.error(attr.Pos, "%q is not a macro: it is %T; a mark names a declaration returning ir.Macro", attr.MacroName(), sym)
+		c.error(attr.Pos, "%q is not a macro: it is a %s; a mark names a declaration returning ir.Macro", attr.MacroName(), markSymNoun(sym))
+		return "", nil, false
+	}
+	// `#[_builtin(null)]`: sngl:builtin is in every scope, and its unexported
+	// marks are the library's, which reached a program's declarations.
+	if !isExportedMemberName(fn.Name) && !c.inLibSource() && c.macroHome(fn) != c.declPkg() {
+		c.error(attr.Pos, "%q is unexported and cannot be used outside its package", attr.MacroName())
 		return "", nil, false
 	}
 	if !c.isMacroSig(fn.Return) {

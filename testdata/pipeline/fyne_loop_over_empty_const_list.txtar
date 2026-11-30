@@ -1,0 +1,26 @@
+A loop over an empty const list folds its keyed copy, `__identifiedN(xs)`,
+to an empty literal of the `{id, elem}` struct the copy built. The shake
+kept a struct only where something named its declaration, and an empty
+literal names it only in its own type, so the struct was dropped and every
+Go target named an undeclared type.
+
+-- main.sngl --
+import ui "sngl:ui"
+
+output {
+    go {
+        fyne
+    }
+}
+
+const periods list[int] = []
+
+component ticker(d int) {
+    ui.text("")
+}
+
+ui.window {
+    for var p = periods {
+        ticker(0)
+    }
+}

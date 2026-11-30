@@ -1,0 +1,47 @@
+// Pins a member read through an element ref that names a node per copy of a
+// loop, or no node at all, without picking one first.
+import ui "sngl:ui"
+import test "sngl:test"
+
+component counter ui.node {
+    var shown = false
+    var items list[string] = []
+
+    ui.vbox {
+        if shown {
+            ui.button #maybe(text="-")
+        }
+        for var it = items {
+            ui.text #row(value=it)
+        }
+    }
+}
+
+component guarded ui.node {
+    var items list[string] = ["a"]
+
+    for var it = items {
+        boundary #guard {
+            ui.button #go(text=it)
+
+            component failed {
+                ui.text #gone(value="gone")
+            }
+        }
+    }
+}
+
+func testThroughOption(t test.Test, c counter) {
+    var a = c.maybe.text // ERROR(check) "\"text\" is read through option[button], which may name no node"
+}
+
+func testThroughList(t test.Test, c counter) {
+    var b = c.row.value // ERROR(check) "\"value\" is read through list[text], which names one node per copy"
+}
+
+func testRepeatedFallback(t test.Test, c guarded) {
+    var g = c.guard[0].gone // ERROR(check) "\"gone\" is in the fallback of a boundary a loop repeats"
+}
+
+ui.window {
+}

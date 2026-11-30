@@ -15,7 +15,6 @@ import (
 
 	"duckfam.us/sngl/pkg/go/fynelayout"
 	"duckfam.us/sngl/pkg/go/fynetheme"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 )
 
 // A canvas object refreshes itself when its minimum changes, and that reaches
@@ -283,7 +282,7 @@ func TestAnInsertedRowTakesItsBoxsTheme(t *testing.T) {
 	anchor := fynelayout.SlotAnchor(c, nil)
 	b := fynelayout.NewBox(c)
 	red := color.NRGBA{R: 255, A: 255}
-	b.SetLook(fynelayout.Look{TextColor: snglcolor.Color{R: 255, A: 255}})
+	b.SetLook(fynelayout.Look{TextColor: color.NRGBA{R: 255, A: 255}})
 	w := fynetest.NewWindow(b)
 	defer w.Close()
 	before := old.refreshes
@@ -312,7 +311,7 @@ func TestAnInsertedRowTakesItsBoxsTheme(t *testing.T) {
 func TestRowsAddedBeforeTheBoxShowsTakeItsTheme(t *testing.T) {
 	c := fynelayout.NewVBox()
 	b := fynelayout.NewBox(c)
-	b.SetLook(fynelayout.Look{TextColor: snglcolor.Color{R: 255, A: 255}})
+	b.SetLook(fynelayout.Look{TextColor: color.NRGBA{R: 255, A: 255}})
 	static := widget.NewLabel("static")
 	c.Add(static)
 	anchor := fynelayout.SlotAnchor(c, nil)

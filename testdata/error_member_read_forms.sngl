@@ -1,0 +1,18 @@
+// Pins a method named where a value is read, a family named as a value, and
+// type arguments written on a reference rather than a call.
+import ui "sngl:ui"
+
+struct Point {
+    x int
+}
+
+func Point.len(this Point) => this.x
+
+func g[T any](v T) => v
+
+func f(p Point, l list[int]) {
+    var a = p.len   // ERROR(check) "Point.len is a method; write len() to call it"
+    var b = l.map   // ERROR(check) "list[int].map is a method; write map() to call it"
+    var c = ui.node // ERROR(check) "ui.node names a family, which is not a value"
+    var d = g[int]  // ERROR(check) "type arguments are written where g is called: g[…](…)"
+}

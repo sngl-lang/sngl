@@ -739,6 +739,11 @@ func (b *builder) buildEnumDecl(it nodeIter) *ast.EnumDef {
 	if !it.done() && !it.isNonTerminal() && it.tokenType() == LBRACE {
 		lbraceLine = it.token().Line
 	}
+	// `enum[T] { a }`: recovery can end the declaration at its type
+	// parameters, and the parse error already says so.
+	if it.done() {
+		return e
+	}
 	it.skip() // lbrace
 	for !it.done() {
 		if it.isNonTerminal() && it.symbol() == EnumBodyItem {
@@ -870,8 +875,9 @@ func (b *builder) buildUnitSuffixes(it nodeIter, multiline *bool) []*ast.UnitSuf
 	for !it.done() {
 		if it.isNonTerminal() && it.symbol() == Arg {
 			sub := it.enter()
-			s := b.buildUnitSuffix(sub)
-			suffixes = append(suffixes, s)
+			if s := b.buildUnitSuffix(sub); s != nil {
+				suffixes = append(suffixes, s)
+			}
 		} else {
 			if !it.isNonTerminal() && it.tokenType() == SEMICOLON {
 				*multiline = true
@@ -883,22 +889,38 @@ func (b *builder) buildUnitSuffixes(it nodeIter, multiline *bool) []*ast.UnitSuf
 }
 
 func (b *builder) buildUnitSuffix(it nodeIter) *ast.UnitSuffix {
-	s := &ast.UnitSuffix{}
-	if !it.done() && !it.isNonTerminal() && it.tokenType() == IDENT {
-		nameTok := it.shift()
-		s.Pos = b.posFromToken(nameTok)
-		s.Name = nameTok.Literal
+	start := firstToken(it)
+	bad := func() *ast.UnitSuffix {
+		b.errorf(b.posFromToken(start), "a unit's suffix is a name, or a name = its factor")
+		return nil
 	}
+	if it.done() || it.isNonTerminal() || it.tokenType() != IDENT {
+		return bad()
+	}
+	nameTok := it.shift()
+	s := &ast.UnitSuffix{Pos: b.posFromToken(nameTok), Name: nameTok.Literal}
 	if !it.done() && it.isNonTerminal() && it.symbol() == IdentArgCont {
 		sub := it.enter()
-		if !sub.done() && !sub.isNonTerminal() && sub.tokenType() == ASSIGN {
-			sub.skip() // assign
-			if !sub.done() && sub.isNonTerminal() {
-				s.Factor = b.buildExpr(sub.enter())
-			}
+		if sub.done() || sub.isNonTerminal() || sub.tokenType() != ASSIGN {
+			return bad()
+		}
+		sub.skip() // assign
+		if !sub.done() && sub.isNonTerminal() {
+			s.Factor = b.buildExpr(sub.enter())
 		}
 	}
+	if !it.done() {
+		return bad()
+	}
 	return s
+}
+
+// firstToken is the first token under it.
+func firstToken(it nodeIter) Token {
+	for it.isNonTerminal() {
+		it = it.enter()
+	}
+	return it.token()
 }
 
 // --- Style declaration ---
@@ -1449,6 +1471,11 @@ func (b *builder) buildParam(it nodeIter) ast.ParamOrEventDecl {
 	case KW_CONST:
 		isConst = true
 		it.skip()
+	}
+	// `func f(const)`: recovery leaves the marker with no name after it, and
+	// the parse error already says so.
+	if it.done() {
+		return ast.Param{Attrs: attrs}
 	}
 	nameTok := it.shift()
 	p := ast.Param{

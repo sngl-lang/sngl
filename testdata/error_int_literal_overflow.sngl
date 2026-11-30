@@ -1,0 +1,5 @@
+// Pins an integer literal no 64-bit numeric type can hold, written where
+// nothing says which type it is.
+func f() {
+    var big = 99999999999999999999999 // ERROR(check) "integer literal 99999999999999999999999 overflows int"
+}

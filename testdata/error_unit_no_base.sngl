@@ -1,0 +1,8 @@
+// A value of a unit is a magnitude per base, so a unit with no base has no
+// values. It checked clean, and every Go target wrote a conversion of 0 to a
+// type with no representation.
+unit none {} // ERROR(check) "unit none declares no base"
+
+var x unit {} = 0 // ERROR(check) "a unit written in place declares no base"
+
+unit duration { ms, s = 1000ms }

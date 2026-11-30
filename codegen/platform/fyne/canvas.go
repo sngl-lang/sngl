@@ -180,7 +180,7 @@ func (t *fyneTranslator) emitCanvasCreate(id string) []ir.Stmt {
 	if t.importSink != nil {
 		t.importSink(snglCanvasImportPath)
 		t.importSink("fyne.io/fyne/v2/canvas")
-		// The emitted Style struct decl references snglcolor.Color.
+		// The emitted Style struct decl references color.NRGBA.
 		t.importSink(canvasutil.ColorImportPath)
 	}
 

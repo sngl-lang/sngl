@@ -1,0 +1,67 @@
+# A gir: enumeration is a SNGL enum, so a property GTK types as one takes a
+# member, written bare where the property's type names the enum, and the
+# check refuses a string or a member GTK does not name rather than leaving it
+# to the build.
+sngl check member.sngl
+! sngl check quoted.sngl
+stderr 'quoted.sngl:11:28: cannot use string as GtkOrientation for prop "orientation" on component GtkBox'
+! sngl check unnamed.sngl
+stderr 'unnamed.sngl:11:28: undefined: sideways'
+
+-- member.sngl --
+import gtk "gir:Gtk-4.0"
+import ui "sngl:ui"
+
+output {
+    go {
+        gtk4(gir="builtin")
+    }
+}
+
+component main ui.node {
+    gtk.GtkBox(orientation=vertical) {
+        gtk.GtkLabel(label="hello")
+    }
+}
+
+ui.window(title="Test") {
+    main
+}
+-- quoted.sngl --
+import gtk "gir:Gtk-4.0"
+import ui "sngl:ui"
+
+output {
+    go {
+        gtk4(gir="builtin")
+    }
+}
+
+component main ui.node {
+    gtk.GtkBox(orientation="vertical") {
+        gtk.GtkLabel(label="hello")
+    }
+}
+
+ui.window(title="Test") {
+    main
+}
+-- unnamed.sngl --
+import gtk "gir:Gtk-4.0"
+import ui "sngl:ui"
+
+output {
+    go {
+        gtk4(gir="builtin")
+    }
+}
+
+component main ui.node {
+    gtk.GtkBox(orientation=sideways) {
+        gtk.GtkLabel(label="hello")
+    }
+}
+
+ui.window(title="Test") {
+    main
+}

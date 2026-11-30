@@ -1,0 +1,37 @@
+`#[family.crosses]` lifts the check that a slot inserted in a population is
+of the slot's family, so `box` forwarding its widget content among fruit
+checks clean -- but that slot is no list of records to spread:
+lower.DataFamilies declines it.
+
+declines: main.sngl:20:9: slot content holds no members of fruit
+
+-- main.sngl --
+import family "sngl:family"
+import ui "sngl:ui"
+
+output {
+    go {
+        fyne
+    }
+}
+
+component fruit(name string) fruit
+
+component basket(fruits ...component fruit) ui.node {
+    for var f = fruits {
+        ui.text(value=f.name)
+    }
+}
+
+component box(content ...component ui.node) ui.node {
+    basket {
+        #[family.crosses]
+        content
+    }
+}
+
+ui.window {
+    box {
+        ui.text(value="a")
+    }
+}

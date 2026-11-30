@@ -12,7 +12,7 @@ import c "sngl:x/c"
 component GtkBox(
     spacing     int,
     homogeneous bool,
-    orientation string,
+    orientation GtkOrientation,
     visible     bool,
     sensitive   bool,
     hexpand     bool,
@@ -83,11 +83,10 @@ func _set_GtkBox_homogeneous(self GtkBox, homogeneous bool) {
 func _gtk_orientable_set_orientation(w _p_GtkOrientable, v _c_GtkOrientation)
 
 #[gen.protocol(set)]
-func _set_GtkBox_orientation(self GtkBox, orientation string) {
+func _set_GtkBox_orientation(self GtkBox, orientation GtkOrientation) {
     _gtk_orientable_set_orientation(_as_GtkOrientable(_ptr_GtkBox(self)), (match orientation {
-        "horizontal" => _to_GtkOrientation(0)
-        "vertical" => _to_GtkOrientation(1)
-        else => _to_GtkOrientation(0)
+        GtkOrientation.horizontal => _to_GtkOrientation(0)
+        GtkOrientation.vertical => _to_GtkOrientation(1)
     }))
 }
 
@@ -1175,7 +1174,7 @@ func _set_GtkScrolledWindow_look(self GtkScrolledWindow, look Look) {
 #[gen.renders(identity)]
 #[marks.intrinsic("gtk4:GtkSeparator")]
 component GtkSeparator(
-    orientation string,
+    orientation GtkOrientation,
     visible     bool,
     sensitive   bool,
     hexpand     bool,
@@ -1205,11 +1204,10 @@ func _fire_GtkSeparator_destroy(w GtkSeparator) {
 const func _ptr_GtkSeparator(w GtkSeparator) c.pointer
 
 #[gen.protocol(set)]
-func _set_GtkSeparator_orientation(self GtkSeparator, orientation string) {
+func _set_GtkSeparator_orientation(self GtkSeparator, orientation GtkOrientation) {
     _gtk_orientable_set_orientation(_as_GtkOrientable(_ptr_GtkSeparator(self)), (match orientation {
-        "horizontal" => _to_GtkOrientation(0)
-        "vertical" => _to_GtkOrientation(1)
-        else => _to_GtkOrientation(0)
+        GtkOrientation.horizontal => _to_GtkOrientation(0)
+        GtkOrientation.vertical => _to_GtkOrientation(1)
     }))
 }
 
@@ -1749,6 +1747,11 @@ struct _p_GtkWindow {}
 
 #[c.native("GtkWindow *", cast)]
 const func _as_GtkWindow(p c.pointer) _p_GtkWindow
+
+enum GtkOrientation {
+    horizontal
+    vertical
+}
 
 #[c.native("gpointer", pointer)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SignalPointer")]

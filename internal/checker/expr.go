@@ -582,6 +582,12 @@ func (c *checker) inferIdent(x *ast.IdentExpr) ir.Expr {
 		c.error(x.Pos, "%s is a type, not a value", x.Name)
 		return &ir.Ident{AST: x, Type: TypInvalid, Name: x.Name}
 	}
+	// A component's name is its own record inside its body, and nothing a
+	// value can hold outside it: `var ks = [shown]` was handed the model.
+	if comp, ok := sym.(*ir.Component); ok && !typeOperand && comp != c.currentComponent {
+		c.error(x.Pos, "%s is a component, not a value: render it as a node, %s(…)", x.Name, x.Name)
+		return &ir.Ident{AST: x, Type: TypInvalid, Name: x.Name}
+	}
 	if ctx, ok := sym.(*ir.Context); ok {
 		typ := ctx.Typ
 		if typ == nil {
@@ -2853,7 +2859,7 @@ func (c *checker) inferStructLit(x *ast.StructExpr) ir.Expr {
 		}
 		// Validate field exists on struct. An unexported field of another
 		// package is already reported by structField.
-		if sd != nil && field == nil && isExportedMemberName(f.Name) {
+		if sd != nil && field == nil && (isExportedMemberName(f.Name) || !c.foreign[sd]) {
 			c.error(x.Pos, "unknown field %q on %s", f.Name, structLabel(sd))
 		}
 		// A spread carries no name, so `{...base, x = 2}` is an override
@@ -3013,11 +3019,16 @@ func (c *checker) reinterpretStructAsMap(x *ast.StructExpr, mapType *ir.Type) ir
 		return &ir.MapLitIR{Type: mapType, Entries: nil}
 	}
 	var entries []ir.MapEntry
+	written := map[string]bool{}
 	for _, f := range x.Fields {
 		if f.Spread {
 			c.error(x.Pos, "spread not supported in map literal")
 			continue
 		}
+		if written[f.Name] {
+			c.error(f.NamePos, "duplicate key %q in map literal", f.Name)
+		}
+		written[f.Name] = true
 		var keyIR ir.Expr
 		if keyT.Kind == ir.TypeString {
 			keyLit := ast.NewStringLiteral(f.Name)
@@ -3156,8 +3167,19 @@ func (c *checker) inferMapLit(x *ast.MapLit) ir.Expr {
 	}
 	var keyT, valT *ir.Type
 	var entries []ir.MapEntry
+	written := map[string]bool{}
 	for _, e := range x.Entries {
 		k := c.checkExprExpecting(e.Key, keyExpected)
+		if lit, ok := k.(*ir.Literal); ok {
+			if written[lit.Value] {
+				key := lit.Value
+				if lit.Type.Kind == ir.TypeString {
+					key = strconv.Quote(key)
+				}
+				c.error(e.Pos, "duplicate key %s in map literal", key)
+			}
+			written[lit.Value] = true
+		}
 		v := c.checkExprExpecting(e.Value, valExpected)
 		kT := exprType(k)
 		vT := exprType(v)
@@ -5057,7 +5079,7 @@ func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 		if sym, sok := c.scope.Lookup(ns); sok {
 			if nsSym, nok := sym.(*ir.Namespace); nok {
 				if nsSym.Pkg != nil {
-					if fsym, ok := nsSym.Pkg.Symbols.LookupRootComponent(field); ok {
+					if fsym, ok := packageComponent(nsSym.Pkg, field); ok {
 						if c.rejectUnexported(vn.Pos, fsym) {
 							return nil
 						}

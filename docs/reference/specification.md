@@ -1003,6 +1003,12 @@ package regardless of where it is declared, and a reference need not follow the
 declaration it resolves to in source order. An imported namespace is in scope
 throughout the file that imports it.
 
+A declaration may not read itself through its initializer, directly or through
+other declarations: a constant, a package or component variable, a function
+either one calls, or a node's property read through an `#id`. Such a cycle is
+an error. A lambda's body is not read until it is called, so a variable's
+initializer may hold one that reads the variable.
+
 ### Scopes
 
 Scopes nest from the innermost outward:
@@ -1510,6 +1516,9 @@ postfix declaration tag (see [Element references](#element-references-1)).
 A type's name is no value either: it is written only to be called, as a
 conversion (`float(n)`), to select from (`Status.active`, `color.hex(c)`), or
 as what a `for` walks (`for var m = Method`).
+Nor is a component's name, outside its own body: it is rendered as a node,
+`shown(…)`, and inside the body it names the component's own state
+(`main.log`).
 
 <!-- BEGIN GENERATED: grammar-literals -->
 
@@ -1537,7 +1546,8 @@ literal** is written `Name{field = value, …}` (named) or `{field = value, …}
 (anonymous), and may spread another struct's fields with `...other` -- an
 anonymous literal that spreads takes its type from where it is written, since
 which fields a spread writes depends on their values; the same
-brace syntax denotes a **map literal** when a map type is expected. A struct
+brace syntax denotes a **map literal** when a map type is expected, and writes
+each key once. A struct
 literal whose head is a bare identifier is recognized only outside condition
 position, where a following `{` would otherwise begin a statement block (see
 [Condition expressions](#condition-expressions)).
@@ -2695,6 +2705,10 @@ A user interface is a tree, and it is segmented into **families**: a container
 accepts members of its own family and nothing else. Widgets are one family
 (`ui.node`), the shapes a canvas draws are another (`draw.shape`), the windows
 and build directive at the root of a file a third (`root`, declared in `sngl:builtin` and so in scope everywhere).
+
+A shape may not draw itself, directly or through other shapes: a drawing is
+the paint calls its shapes expand to, so a cycle has no end, even one a prop
+bounds at run time.
 
 A family is declared by a component that is a member of `build.family`, the
 family of families in `sngl:build`. It takes no parameters, has no body, holds

@@ -85,6 +85,7 @@ import (
 	"duckfam.us/sngl/pkg/go/snglcolor"
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
+	"image/color"
 	"os"
 	"strings"
 )
@@ -138,7 +139,7 @@ type Style struct {
 	Left           *Measurement
 	Right          *Measurement
 	ZIndex         *int
-	Color          *snglcolor.Color
+	Color          *color.NRGBA
 	FontSize       *Measurement
 	FontFamily     string
 	FontWeight     string
@@ -146,9 +147,9 @@ type Style struct {
 	TextAlign      string
 	MaxLines       *int
 	WhiteSpace     string
-	Background     *snglcolor.Color
+	Background     *color.NRGBA
 	BorderRadius   *Measurement
-	BorderColor    *snglcolor.Color
+	BorderColor    *color.NRGBA
 	BorderWidth    *Measurement
 	Border         string
 	BorderBottom   string
@@ -289,10 +290,10 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	}
 	l := lipgloss.NewStyle()
 	if words && (s.Color != nil) {
-		l = l.Foreground(lipgloss.Color((*(s.Color)).Hex()))
+		l = l.Foreground(lipgloss.Color(snglcolor.Hex((*(s.Color)))))
 	}
 	if s.Background != nil {
-		l = l.Background(lipgloss.Color((*(s.Background)).Hex()))
+		l = l.Background(lipgloss.Color(snglcolor.Hex((*(s.Background)))))
 	}
 	if words && ((s.FontWeight == "bold") || (s.FontWeight == "bolder")) {
 		l = l.Bold(true)
@@ -345,7 +346,7 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 		}
 		l = l.Border(__lt9)
 		if s.BorderColor != nil {
-			l = l.BorderForeground(lipgloss.Color((*(s.BorderColor)).Hex()))
+			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
 		}
 	}
 	var __lt12 *Measurement
@@ -1039,11 +1040,11 @@ package main
 
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fmt"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/container"
+	"image/color"
 	"os"
 	"strings"
 )
@@ -1254,7 +1255,7 @@ type Style struct {
 	Left           *Measurement
 	Right          *Measurement
 	ZIndex         *int
-	Color          *snglcolor.Color
+	Color          *color.NRGBA
 	FontSize       *Measurement
 	FontFamily     string
 	FontWeight     string
@@ -1262,9 +1263,9 @@ type Style struct {
 	TextAlign      string
 	MaxLines       *int
 	WhiteSpace     string
-	Background     *snglcolor.Color
+	Background     *color.NRGBA
 	BorderRadius   *Measurement
-	BorderColor    *snglcolor.Color
+	BorderColor    *color.NRGBA
 	BorderWidth    *Measurement
 	Border         string
 	BorderBottom   string
@@ -1505,15 +1506,15 @@ func LookOf(s Style) fynelayout.Look {
 	default:
 		__lt24 = 0
 	}
-	var __lt25 snglcolor.Color
+	var __lt25 color.NRGBA
 	if s.Background == nil {
-		__lt25 = snglcolor.Color{}
+		__lt25 = color.NRGBA{}
 	} else {
 		__lt25 = (*(s.Background))
 	}
-	var __lt26 snglcolor.Color
+	var __lt26 color.NRGBA
 	if s.BorderColor == nil {
-		__lt26 = snglcolor.Color{}
+		__lt26 = color.NRGBA{}
 	} else {
 		__lt26 = (*(s.BorderColor))
 	}
@@ -1529,9 +1530,9 @@ func LookOf(s Style) fynelayout.Look {
 	} else {
 		__lt28 = float32(max(((*(s.BorderRadius)).Px + (14.0 * ((*(s.BorderRadius)).Em + (*(s.BorderRadius)).Rem))), 0.0))
 	}
-	var __lt29 snglcolor.Color
+	var __lt29 color.NRGBA
 	if s.Color == nil {
-		__lt29 = snglcolor.Color{}
+		__lt29 = color.NRGBA{}
 	} else {
 		__lt29 = (*(s.Color))
 	}
@@ -1907,6 +1908,7 @@ import (
 	"duckfam.us/sngl/lib/platform/gtk4/cgo"
 	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fmt"
+	"image/color"
 	"os"
 	"runtime"
 	"slices"
@@ -2164,7 +2166,7 @@ type Style struct {
 	Left           *Measurement
 	Right          *Measurement
 	ZIndex         *int
-	Color          *snglcolor.Color
+	Color          *color.NRGBA
 	FontSize       *Measurement
 	FontFamily     string
 	FontWeight     string
@@ -2172,9 +2174,9 @@ type Style struct {
 	TextAlign      string
 	MaxLines       *int
 	WhiteSpace     string
-	Background     *snglcolor.Color
+	Background     *color.NRGBA
 	BorderRadius   *Measurement
-	BorderColor    *snglcolor.Color
+	BorderColor    *color.NRGBA
 	BorderWidth    *Measurement
 	Border         string
 	BorderBottom   string
@@ -3682,7 +3684,7 @@ func CssOf(s Style) string {
 	if s.Color == nil {
 		__lt35 = ""
 	} else {
-		__lt35 = (*(s.Color)).Hex()
+		__lt35 = snglcolor.Hex((*(s.Color)))
 	}
 	var __lt37 string
 	if s.FontSize == nil {
@@ -3730,7 +3732,7 @@ func CssOf(s Style) string {
 	if s.Background == nil {
 		__lt41 = ""
 	} else {
-		__lt41 = (*(s.Background)).Hex()
+		__lt41 = snglcolor.Hex((*(s.Background)))
 	}
 	var __lt43 string
 	if s.BorderRadius == nil {
@@ -3748,7 +3750,7 @@ func CssOf(s Style) string {
 	if s.BorderColor == nil {
 		__lt44 = ""
 	} else {
-		__lt44 = (*(s.BorderColor)).Hex()
+		__lt44 = snglcolor.Hex((*(s.BorderColor)))
 	}
 	var __lt46 string
 	if s.BorderWidth == nil {
@@ -6513,11 +6515,11 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:4c20ce59a916ad615577afac63c41f22
+pass sha256:a9862c872098bade343ec152e4ec2a70
 -- run/go/fyne --
-pass sha256:78bfcf12c5ebea579ac8d19af84c5c86
+pass sha256:2bcffb6a132110f6e2f8cea1574a86d2
 -- run/go/gtk4 --
-pass sha256:9b42526807076642c74ddacfce627e45
+pass sha256:f4ff0e4f0b96d8c9b282b925eb513490
 -- run/kotlin/android --
 pass sha256:7633869dcb4ff2527c40c1990a43bca8
 -- run/none/html --

@@ -1,0 +1,32 @@
+// Pins a population that names an override target at an insertion, one that
+// names a family, and one that types the component entry it binds.
+import ui "sngl:ui"
+
+component site(
+    layout list[component(title string, content component ui.node) ui.node],
+) ui.node {
+    ui.vbox {
+        layout("a") {
+            component ui.text { // ERROR(check) "a population names a component entry of slot \"layout\", not an override target"
+                ui.text(value="x")
+            }
+        }
+    }
+}
+
+component main ui.node {
+    site {
+        component layout(title) ui.node { // ERROR(check) "slot \"layout\": a population names no family"
+            ui.text(value=title)
+        }
+    }
+    site {
+        component layout(title, body ui.node) { // ERROR(check) "\"body\" binds the component entry \"content\", which is inserted rather than typed"
+            ui.text(value=title)
+        }
+    }
+}
+
+ui.window {
+    main
+}

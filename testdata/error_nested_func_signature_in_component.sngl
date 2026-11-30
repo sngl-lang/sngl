@@ -1,0 +1,22 @@
+// A func nested in a component's method is built by the pre-pass that reads
+// the method's signature, which drops what it reports, and reused by the pass
+// after it. What is wrong with the nested func's signature is still said.
+import ui "sngl:ui"
+
+component main ui.node {
+    func reset(a int) int {
+        func mark(k dnt) int { // ERROR(check) "unknown type \"dnt\""
+            return k - 1
+        }
+        return mark(a)
+    }
+
+    func step(a int) int {
+        func mark(k int) nit { // ERROR(check) "unknown type \"nit\""
+            return k * 2
+        }
+        return mark(a)
+    }
+
+    ui.text("{reset(2)} {step(1)}")
+}

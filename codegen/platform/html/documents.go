@@ -1,7 +1,6 @@
 package html
 
 import (
-	"fmt"
 	"iter"
 	"slices"
 
@@ -263,7 +262,7 @@ func documentStack(stmts []ir.Stmt, fold codegen.Fold) (*ir.NodeInst, error) {
 				}
 				if holdsPages(n.Children) {
 					if stack != nil {
-						return fmt.Errorf("%s: a window's documents are its pages, and this is a second nav.stack in it; the first is at %s", ir.NodePos(n), ir.NodePos(stack))
+						return ir.Decline("html", "%s: a window's documents are its pages, and this is a second nav.stack in it; the first is at %s", ir.NodePos(n), ir.NodePos(stack))
 					}
 					stack = n
 					continue
@@ -278,7 +277,7 @@ func documentStack(stmts []ir.Stmt, fold codegen.Fold) (*ir.NodeInst, error) {
 				}
 				if stack != before {
 					if _, ok := fold.Decide(n.Cond); !ok {
-						return fmt.Errorf("%s: a nav.stack under an `if` that reads state cannot be decided per document; write the `if` inside a page", ir.NodePos(stack))
+						return ir.Decline("html", "%s: a nav.stack under an `if` that reads state cannot be decided per document; write the `if` inside a page", ir.NodePos(stack))
 					}
 				}
 				continue
@@ -351,7 +350,7 @@ func documentCopies(stack *ir.NodeInst, fold codegen.Fold) []pageCopy {
 			case *ir.If:
 				v, ok := fold.Decide(n.Cond)
 				if !ok {
-					fold.Fail(fmt.Errorf("%s: a page under an `if` the build cannot decide is in no document and every one at once; decide it from constants", ir.StmtPos(n)))
+					fold.Fail(ir.Decline("html", "%s: a page under an `if` the build cannot decide is in no document and every one at once; decide it from constants", ir.StmtPos(n)))
 					continue
 				}
 				if v {
@@ -362,7 +361,7 @@ func documentCopies(stack *ir.NodeInst, fold codegen.Fold) []pageCopy {
 			case *ir.For:
 				items, ok := fold.LoopItems(n)
 				if !ok {
-					fold.Fail(fmt.Errorf("%s: pages under a `for` whose iterable the build cannot evaluate have no documents; iterate a constant", ir.StmtPos(n)))
+					fold.Fail(ir.Decline("html", "%s: pages under a `for` whose iterable the build cannot evaluate have no documents; iterate a constant", ir.StmtPos(n)))
 					continue
 				}
 				for k, item := range items {
@@ -598,7 +597,7 @@ func refuseUnrolledViewLoops(stmts []ir.Stmt) error {
 						pos = at
 					}
 				}
-				err = fmt.Errorf("%s: this loop is written into the page, and what it iterates cannot be worked out while the page is built: iterate a constant, or state, which the page's script renders", pos)
+				err = ir.Decline("html", "%s: this loop is written into the page, and what it iterates cannot be worked out while the page is built: iterate a constant, or state, which the page's script renders", pos)
 				return
 			}
 			inner := site

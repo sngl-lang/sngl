@@ -51,6 +51,9 @@ type cycleGraph struct {
 	// depends on every one of them.
 	props map[*ir.Var][]string
 	funcs map[*ir.Func]bool
+	// vars is each package or component var with an initializer: in scope
+	// throughout its owner, so its initializer can name it.
+	vars map[*ir.Var]bool
 }
 
 func (g *cycleGraph) vertex(v cycleVertex, at ast.Pos) {
@@ -76,9 +79,16 @@ func (g *cycleGraph) collect(pkg *ir.Package) {
 		}
 		return nil
 	})
-	var consts []*ir.Var
+	g.vars = map[*ir.Var]bool{}
+	var consts, vars []*ir.Var
 	for _, o := range ir.Owners(pkg) {
 		consts = append(consts, o.Consts...)
+		for _, v := range o.Vars {
+			if v != nil && !v.IsConst && v.Init != nil && g.props[v] == nil {
+				g.vars[v] = true
+				vars = append(vars, v)
+			}
+		}
 	}
 	var funcs []*ir.Func
 	funcs = append(funcs, pkg.Funcs...)
@@ -94,6 +104,11 @@ func (g *cycleGraph) collect(pkg *ir.Package) {
 		if k == nil || k.Init == nil {
 			continue
 		}
+		v := cycleVertex{sym: k}
+		g.vertex(v, declPos(k))
+		g.reads(v, k.Init)
+	}
+	for _, k := range vars {
 		v := cycleVertex{sym: k}
 		g.vertex(v, declPos(k))
 		g.reads(v, k.Init)
@@ -128,9 +143,20 @@ func (g *cycleGraph) collect(pkg *ir.Package) {
 // function it calls, a node prop through a handle, and every prop of a handle
 // read whole. A read of self, the handle whose prop v is, is left out.
 func (g *cycleGraph) reads(v cycleVertex, root any, self ...*ir.Var) {
+	g.walkReads(v, root, true, self)
+}
+
+// walkReads is reads, with a var's edges left out where vars is false: a
+// lambda's body runs when it is called, after every var is set.
+func (g *cycleGraph) walkReads(v cycleVertex, root any, vars bool, self []*ir.Var) {
 	isSelf := func(h *ir.Var) bool { return len(self) > 0 && h == self[0] }
 	_ = ir.Walk(root, func(n ir.Node) error {
 		switch x := n.(type) {
+		case *ir.Lambda:
+			if vars {
+				g.walkReads(v, x.Func, false, self)
+				return ir.SkipDir
+			}
 		case *ir.Select:
 			id, ok := x.Operand.(*ir.Ident)
 			if !ok {
@@ -148,7 +174,7 @@ func (g *cycleGraph) reads(v cycleVertex, root any, self ...*ir.Var) {
 			switch s := x.Sym.(type) {
 			case *ir.Var:
 				switch {
-				case s.IsConst && s.Init != nil:
+				case s.IsConst && s.Init != nil, vars && g.vars[s]:
 					g.edge(v, cycleVertex{sym: s}, identPos(x))
 				case g.props[s] != nil && !isSelf(s):
 					for _, p := range g.props[s] {

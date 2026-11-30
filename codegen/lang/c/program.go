@@ -219,7 +219,7 @@ func testCall(ctx *Context, n *ir.Call, step string) (string, bool) {
 	case ir.IsTestCall(n, ir.TestSnapshotID):
 		return "sngl_test_snapshot(" + t() + ", " + ctx.EvalExpr(n.Args[1].Value) + ")", true
 	case ir.IsTestMethodCall(n):
-		ctx.fail("a test's t.%s", n.Func.Name)
+		ctx.decline("a test's t.%s", n.Func.Name)
 		return "(void)0", true
 	}
 	return "", false

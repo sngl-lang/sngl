@@ -50,16 +50,29 @@ func init() {
 // usesPosts reports whether anything in the lowered program posts back to
 // the loop -- a program's own async.do, or the tail passAsyncOffload moved
 // after a blocking call -- or a test waits, which runs what was posted
-// whether or not anything can be.
+// whether or not anything can be. A catch block in spawned work posts its
+// handler, which only If.Catch reaches.
 func usesPosts(pkg *ir.Package) bool {
 	found := false
-	_ = ir.Walk(pkg, func(node ir.Node) error {
-		if c, ok := node.(*ir.Call); ok && c.Func != nil && (c.Func.Intrinsic == lower.AsyncDoIntrinsic || c.Func.Intrinsic == ir.TestWaitID) {
-			found = true
-			return ir.SkipAll
+	var visit func(ir.Node) error
+	visit = func(node ir.Node) error {
+		switch n := node.(type) {
+		case *ir.Call:
+			if n.Func != nil && (n.Func.Intrinsic == lower.AsyncDoIntrinsic || n.Func.Intrinsic == ir.TestWaitID) {
+				found = true
+				return ir.SkipAll
+			}
+		case *ir.If:
+			if n.Catch != nil && n.Catch.Func != nil {
+				_ = ir.Walk(n.Catch.Func.Block, visit)
+				if found {
+					return ir.SkipAll
+				}
+			}
 		}
 		return nil
-	})
+	}
+	_ = ir.Walk(pkg, visit)
 	return found
 }
 

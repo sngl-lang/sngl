@@ -185,7 +185,7 @@ UPDATE books SET lent = $1 WHERE id = $2;
 -- name: RemoveBook :exec
 DELETE FROM books WHERE id = $1;
 -- testrun/bubbletea/go/app.sngl/_/1 --
-sha256:ef2e914ac7cb8b68301840e0e9e3d268
+sha256:f233b303c92d238738e926a7a3cf91f0
 {
   "results": [
     {

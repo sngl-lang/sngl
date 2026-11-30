@@ -11,7 +11,6 @@ import (
 	"fyne.io/fyne/v2/widget"
 
 	"duckfam.us/sngl/pkg/go/fynetheme"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 )
 
 // Look is what a node's box asks of Fyne, in device-independent pixels. The
@@ -34,11 +33,11 @@ type Look struct {
 	Gap            float32
 	Cross, Justify int
 
-	Fill, Stroke snglcolor.Color
+	Fill, Stroke color.NRGBA
 	StrokeWidth  float32
 	Radius       float32
 
-	TextColor               snglcolor.Color
+	TextColor               color.NRGBA
 	TextSize                float32
 	Bold, Italic, Monospace bool
 	TextAlign, Wrap         int
@@ -153,7 +152,7 @@ func (b *Box) Grow() float32 { return b.look.Grow }
 func (b *Box) SetLook(l Look) {
 	regrow := l.Grow != b.look.Grow && b.in != nil
 	b.look = l
-	b.fill.FillColor = nrgba(l.Fill)
+	b.fill.FillColor = l.Fill
 	b.fill.StrokeWidth = l.StrokeWidth
 	b.fill.CornerRadius = l.Radius
 	b.setText(l)
@@ -226,7 +225,7 @@ func (b *Box) retheme() bool {
 	}
 	// An outline with no color of its own is the text's, as CSS's currentColor.
 	if b.look.Stroke.A != 0 {
-		b.fill.StrokeColor = nrgba(b.look.Stroke)
+		b.fill.StrokeColor = b.look.Stroke
 	} else {
 		b.fill.StrokeColor = base.Color(theme.ColorNameForeground, variant())
 	}
@@ -266,18 +265,14 @@ func variant() fyne.ThemeVariant {
 func themeOf(l Look, base fyne.Theme) fynetheme.Theme {
 	t := fynetheme.New(base)
 	if l.Fill.A != 0 {
-		t.Background = nrgba(l.Fill)
+		t.Background = l.Fill
 	}
 	if l.TextColor.A != 0 {
-		t.Foreground = nrgba(l.TextColor)
+		t.Foreground = l.TextColor
 	}
 	t.TextSize, t.Radius = l.TextSize, l.Radius
 	t.Bold, t.Italic, t.Monospace = l.Bold, l.Italic, l.Monospace
 	return t
-}
-
-func nrgba(c snglcolor.Color) color.Color {
-	return color.NRGBA{R: uint8(c.R), G: uint8(c.G), B: uint8(c.B), A: uint8(c.A)}
 }
 
 func (b *Box) CreateRenderer() fyne.WidgetRenderer {

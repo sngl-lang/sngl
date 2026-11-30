@@ -1,0 +1,10 @@
+// Pins the arithmetic, comparison, address and dereference operators applied
+// to operands they are not defined for.
+func f(a int, b float, s string, n int) {
+    var lt = a < b   // ERROR(check) "operator < not defined for int and float (add an explicit conversion)"
+    var m = s * 2    // ERROR(check) "operator * not defined for string and int"
+    var d = s / 2    // ERROR(check) "operator / not defined for string and int"
+    var r = s % 2    // ERROR(check) "operator % not defined for string and int"
+    var p = &(a + 1) // ERROR(check) "cannot take address of non-lvalue expression"
+    var q = *n       // ERROR(check) "cannot dereference non-ref type int"
+}

@@ -45,7 +45,7 @@ func cTypeName(t *ir.Type) (string, error) {
 			return Decl(&sd.DeclInfo), nil
 		}
 	}
-	return "", fmt.Errorf("C does not yet write a %s", t)
+	return "", ir.Decline("c", "C does not yet write a %s", t)
 }
 
 // intType is t, an int, at its width: `int` is 64 bits, as on Go and Kotlin.

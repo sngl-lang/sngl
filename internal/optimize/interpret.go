@@ -154,6 +154,12 @@ func irFromValue(val any, typ *ir.Type) ir.Expr {
 	return nil
 }
 
+// foldMaxIterations bounds each loop and run of tail calls a fold
+// interprets. A call that does not finish inside it is left to run, where it
+// is the program's to finish or not: isEven(4) recursing past zero hung the
+// build, the interpreter's own bound being ten million turns.
+const foldMaxIterations = 100_000
+
 // interpretFunc runs fn's body via internal/interp with args bound to its
 // params. Returns (value, true) on success; (nil, false) when the
 // interpretation can't proceed cleanly (non-pure func, depth exceeded,
@@ -206,17 +212,12 @@ func interpretFunc(fn *ir.Func, args []any, ctx *evalCtx, depth int) (any, bool)
 		return ctx.produce(fn, args)
 	}
 
-	var (
-		env *interp.Env
-		err error
-	)
+	var env *interp.Env
 	if ctx != nil && ctx.pkg != nil {
-		env, err = ctx.interpEnv()
-		if err != nil {
-			return nil, false
-		}
+		env = ctx.interpEnv()
 	} else {
 		env = interp.NewEnv()
+		env.SetMaxIterations(foldMaxIterations)
 	}
 
 	copiedArgs := make([]any, len(args))
@@ -506,22 +507,19 @@ func structFieldType(sd *ir.StructDef, name string) *ir.Type {
 // evaluates every const's initializer and a highlighted code block interprets
 // a token's color once per token -- 160000 builds of a site's search index.
 // A call runs in a Frame over it (interpretFunc), and a pure body writes none of it.
-func (ctx *evalCtx) interpEnv() (*interp.Env, error) {
+func (ctx *evalCtx) interpEnv() *interp.Env {
 	if ctx.interpEnvs == nil {
-		return interp.BuildEnv(ctx.pkg, "", nil)
+		return interp.BuildBoundedEnv(ctx.pkg, foldMaxIterations)
 	}
 	if env, ok := ctx.interpEnvs[ctx.pkg]; ok {
-		return env, nil
+		return env
 	}
-	env, err := interp.BuildEnv(ctx.pkg, "", nil)
-	if err != nil {
-		return nil, err
-	}
+	env := interp.BuildBoundedEnv(ctx.pkg, foldMaxIterations)
 	if ctx.host != nil {
 		env.SetBuildHost(ctx.host)
 	}
 	ctx.interpEnvs[ctx.pkg] = env
-	return env, nil
+	return env
 }
 
 // unitValueExpr spells a unit value back as the sum of a literal per base it

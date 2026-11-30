@@ -1,0 +1,21 @@
+// Pins a node name two components' wildcards both cover.
+import ui "sngl:ui"
+import macro "sngl:macro"
+
+#[macro.wildcard("box[A-Za-z]*", "which")]
+component anyBox(which string = "") ui.node {
+    ui.text(value=which)
+}
+
+#[macro.wildcard("b[a-z]*[A-Z][a-z]*", "w")]
+component anyB(w string = "") ui.node {
+    ui.text(value=w)
+}
+
+component main ui.node {
+    boxRed() // ERROR(check) "\"boxRed\" matches wildcards anyBox and anyB"
+}
+
+ui.window {
+    main
+}

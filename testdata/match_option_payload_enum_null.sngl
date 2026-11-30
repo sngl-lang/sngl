@@ -1,0 +1,23 @@
+// A match over an option of a payload enum takes `null` as a pattern, as one
+// over an option of a plain enum does. `null` is a declared name, never the
+// literal the pattern reader looked for, so it read as a member the enum did
+// not have and the match could only be made exhaustive with an else.
+import test "sngl:test"
+
+enum Shape {
+    empty
+    circle float
+}
+
+func area(s option[Shape]) => match s {
+    null => 0.0
+    empty => 1.0
+    circle => 2.0
+}
+
+func testNullArm(t test.Test) {
+    t.assert(area(null) == 0.0)
+    t.assert(area(Shape.empty) == 1.0)
+    var round Shape = {circle=2.0}
+    t.assert(area(round) == 2.0)
+}
