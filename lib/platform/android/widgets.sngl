@@ -647,12 +647,15 @@ const component ui.card[platform](style, clickable, @click, content) {
     }
 }
 
-const component ui.link[platform](text, style) {
-    Text(
+const component ui.link[platform](text, href, disabled, focusable, style, @click) {
+    SnglLink(
         text = text,
-        modifier = modifierOf(style, flexShare),
+        href = href,
+        enabled = !disabled,
         style = mergeTextStyle(localTextStyle, textStyle(style)),
         color = primaryColor,
+        modifier = focusOf(modifierOf(style, flexShare), focusable),
+        onClick = func() { click() },
     ) {}
 }
 

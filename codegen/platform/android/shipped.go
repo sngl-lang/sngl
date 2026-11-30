@@ -83,6 +83,12 @@ var autofocusKt string
 //go:embed slider.kt
 var sliderKt string
 
+// linkKt is SnglLink's, which follows its href by the platform's handler,
+// which SNGL has no way to reach.
+//
+//go:embed link.kt
+var linkKt string
+
 // iconButtonKt is SnglIconButton's, which draws sngl:ui's icons from paths it
 // carries rather than from material-icons.
 //
@@ -124,6 +130,7 @@ var shippedComposables = []struct {
 	{intrinsic: intrinsicNS + "SnglSlider", name: "SnglSlider", src: sliderKt},
 	{intrinsic: intrinsicNS + "SnglIconButton", name: "SnglIconButton", src: iconButtonKt},
 	{intrinsic: intrinsicNS + "SnglChip", name: "SnglChip", src: chipKt},
+	{intrinsic: intrinsicNS + "SnglLink", name: "SnglLink", src: linkKt},
 	{intrinsic: intrinsicNS + "SnglPager", name: "SnglPager", src: pagerKt},
 }
 

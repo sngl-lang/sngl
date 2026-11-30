@@ -895,6 +895,21 @@ component SnglIconButton(
     onClick        func(),
 ) ui.node
 
+// SnglLink is a link: its text, which a press follows to href, after
+// onClick, by the system's handler for it. Kotlin the platform ships with the
+// app (codegen/platform/android/link.kt).
+#[gen.renders(identity)]
+#[intrinsic("android:SnglLink")]
+component SnglLink(
+    text     string,
+    href     string,
+    enabled  bool,
+    style    TextStyle,
+    color    ComposeColor,
+    modifier Modifier,
+    onClick  func(),
+) ui.node
+
 // SnglChip is a chip: Material's InputChip where removable, its ✕ firing
 // onRemove, and otherwise a FilterChip. Kotlin the platform ships with the
 // app (codegen/platform/android/chip.kt). A color left unspecified is the
