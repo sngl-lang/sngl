@@ -57,6 +57,7 @@ import (
 	"duckfam.us/sngl/pkg/go/snglcolor"
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
+	"image/color"
 	"os"
 )
 
@@ -74,17 +75,17 @@ type Measurement struct {
 }
 
 type Palette struct {
-	Plain       snglcolor.Color
-	Keyword     snglcolor.Color
-	Type        snglcolor.Color
-	Function    snglcolor.Color
-	Variable    snglcolor.Color
-	Constant    snglcolor.Color
-	String      snglcolor.Color
-	Number      snglcolor.Color
-	Comment     snglcolor.Color
-	Operator    snglcolor.Color
-	Punctuation snglcolor.Color
+	Plain       color.NRGBA
+	Keyword     color.NRGBA
+	Type        color.NRGBA
+	Function    color.NRGBA
+	Variable    color.NRGBA
+	Constant    color.NRGBA
+	String      color.NRGBA
+	Number      color.NRGBA
+	Comment     color.NRGBA
+	Operator    color.NRGBA
+	Punctuation color.NRGBA
 }
 
 type Style struct {
@@ -118,7 +119,7 @@ type Style struct {
 	Left           *Measurement
 	Right          *Measurement
 	ZIndex         *int
-	Color          *snglcolor.Color
+	Color          *color.NRGBA
 	FontSize       *Measurement
 	FontFamily     string
 	FontWeight     string
@@ -126,9 +127,9 @@ type Style struct {
 	TextAlign      string
 	MaxLines       *int
 	WhiteSpace     string
-	Background     *snglcolor.Color
+	Background     *color.NRGBA
 	BorderRadius   *Measurement
-	BorderColor    *snglcolor.Color
+	BorderColor    *color.NRGBA
 	BorderWidth    *Measurement
 	Border         string
 	BorderBottom   string
@@ -167,7 +168,7 @@ type modelState struct {
 // New creates a Model with default bind values.
 func New() Model {
 	m := Model{&modelState{}}
-	m.pal = Palette{Plain: snglcolor.Color{}, Keyword: snglcolor.Color{R: 207, G: 34, B: 46, A: 255}, Type: snglcolor.Color{R: 149, G: 56, A: 255}, Function: snglcolor.Color{R: 130, G: 80, B: 223, A: 255}, Variable: snglcolor.Color{}, Constant: snglcolor.Color{R: 5, G: 80, B: 174, A: 255}, String: snglcolor.Color{R: 10, G: 48, B: 105, A: 255}, Number: snglcolor.Color{R: 5, G: 80, B: 174, A: 255}, Comment: snglcolor.Color{R: 110, G: 119, B: 129, A: 255}, Operator: snglcolor.Color{}, Punctuation: snglcolor.Color{}}
+	m.pal = Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{R: 207, G: 34, B: 46, A: 255}, Type: color.NRGBA{R: 149, G: 56, A: 255}, Function: color.NRGBA{R: 130, G: 80, B: 223, A: 255}, Variable: color.NRGBA{}, Constant: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, String: color.NRGBA{R: 10, G: 48, B: 105, A: 255}, Number: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, Comment: color.NRGBA{R: 110, G: 119, B: 129, A: 255}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}
 	m.visible__inst0 = true
 	m.__focusID = 0
 	return m
@@ -189,7 +190,7 @@ func SpaceOf(m__r0 *Measurement, across bool) int {
 	return int(((PxOf(m__r0) / __lt3) + 0.5))
 }
 
-func TokenColor(p Palette, kind string) snglcolor.Color {
+func TokenColor(p Palette, kind string) color.NRGBA {
 	if kind == "keyword" {
 		return p.Keyword
 	}
@@ -231,10 +232,10 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	}
 	l := lipgloss.NewStyle()
 	if words && (s.Color != nil) {
-		l = l.Foreground(lipgloss.Color((*(s.Color)).Hex()))
+		l = l.Foreground(lipgloss.Color(snglcolor.Hex((*(s.Color)))))
 	}
 	if s.Background != nil {
-		l = l.Background(lipgloss.Color((*(s.Background)).Hex()))
+		l = l.Background(lipgloss.Color(snglcolor.Hex((*(s.Background)))))
 	}
 	if words && ((s.FontWeight == "bold") || (s.FontWeight == "bolder")) {
 		l = l.Bold(true)
@@ -257,7 +258,7 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	if __lt7 {
 		l = l.Border(BorderOf(s))
 		if s.BorderColor != nil {
-			l = l.BorderForeground(lipgloss.Color((*(s.BorderColor)).Hex()))
+			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
 		}
 	}
 	l = l.MarginTop(Side(s.Margin, s.MarginY, s.MarginTop, false))
@@ -464,7 +465,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
 			m.__focusPrev()
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
-			m.pal = Palette{Plain: snglcolor.Color{}, Keyword: snglcolor.Color{R: 255, G: 123, B: 114, A: 255}, Type: snglcolor.Color{R: 255, G: 166, B: 87, A: 255}, Function: snglcolor.Color{R: 210, G: 168, B: 255, A: 255}, Variable: snglcolor.Color{}, Constant: snglcolor.Color{R: 121, G: 192, B: 255, A: 255}, String: snglcolor.Color{R: 165, G: 214, B: 255, A: 255}, Number: snglcolor.Color{R: 121, G: 192, B: 255, A: 255}, Comment: snglcolor.Color{R: 139, G: 148, B: 158, A: 255}, Operator: snglcolor.Color{}, Punctuation: snglcolor.Color{}}
+			m.pal = Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{R: 255, G: 123, B: 114, A: 255}, Type: color.NRGBA{R: 255, G: 166, B: 87, A: 255}, Function: color.NRGBA{R: 210, G: 168, B: 255, A: 255}, Variable: color.NRGBA{}, Constant: color.NRGBA{R: 121, G: 192, B: 255, A: 255}, String: color.NRGBA{R: 165, G: 214, B: 255, A: 255}, Number: color.NRGBA{R: 121, G: 192, B: 255, A: 255}, Comment: color.NRGBA{R: 139, G: 148, B: 158, A: 255}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -499,7 +500,7 @@ func (m Model) View() tea.View {
 		contentChildren = append(contentChildren, content_0)
 		var content_1 string
 		content_1 = ""
-		content_1 += lipgloss.NewStyle().Foreground(lipgloss.Color(TokenColor(m.pal, "keyword").Or("5"))).Render(fmt.Sprint("func"))
+		content_1 += lipgloss.NewStyle().Foreground(lipgloss.Color(snglcolor.Or(TokenColor(m.pal, "keyword"), "5"))).Render(fmt.Sprint("func"))
 		content_1 = BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, false).Render(content_1)
 		contentChildren = append(contentChildren, content_1)
 		content = lipgloss.JoinVertical(lipgloss.Left, contentChildren...)
@@ -527,24 +528,24 @@ package main
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
 	"duckfam.us/sngl/pkg/go/fynetext"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
+	"image/color"
 	"os"
 )
 
 type Palette struct {
-	Plain       snglcolor.Color
-	Keyword     snglcolor.Color
-	Type        snglcolor.Color
-	Function    snglcolor.Color
-	Variable    snglcolor.Color
-	Constant    snglcolor.Color
-	String      snglcolor.Color
-	Number      snglcolor.Color
-	Comment     snglcolor.Color
-	Operator    snglcolor.Color
-	Punctuation snglcolor.Color
+	Plain       color.NRGBA
+	Keyword     color.NRGBA
+	Type        color.NRGBA
+	Function    color.NRGBA
+	Variable    color.NRGBA
+	Constant    color.NRGBA
+	String      color.NRGBA
+	Number      color.NRGBA
+	Comment     color.NRGBA
+	Operator    color.NRGBA
+	Punctuation color.NRGBA
 }
 
 // Model holds the state for this SNGL UI.
@@ -565,12 +566,12 @@ type Model struct {
 // New creates a Model with default values.
 func New() *Model {
 	m := &Model{}
-	m.pal = Palette{Plain: snglcolor.Color{}, Keyword: snglcolor.Color{R: 207, G: 34, B: 46, A: 255}, Type: snglcolor.Color{R: 149, G: 56, A: 255}, Function: snglcolor.Color{R: 130, G: 80, B: 223, A: 255}, Variable: snglcolor.Color{}, Constant: snglcolor.Color{R: 5, G: 80, B: 174, A: 255}, String: snglcolor.Color{R: 10, G: 48, B: 105, A: 255}, Number: snglcolor.Color{R: 5, G: 80, B: 174, A: 255}, Comment: snglcolor.Color{R: 110, G: 119, B: 129, A: 255}, Operator: snglcolor.Color{}, Punctuation: snglcolor.Color{}}
+	m.pal = Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{R: 207, G: 34, B: 46, A: 255}, Type: color.NRGBA{R: 149, G: 56, A: 255}, Function: color.NRGBA{R: 130, G: 80, B: 223, A: 255}, Variable: color.NRGBA{}, Constant: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, String: color.NRGBA{R: 10, G: 48, B: 105, A: 255}, Number: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, Comment: color.NRGBA{R: 110, G: 119, B: 129, A: 255}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}
 	m.visible__inst0 = true
 	return m
 }
 
-func TokenColor(p Palette, kind string) snglcolor.Color {
+func TokenColor(p Palette, kind string) color.NRGBA {
 	if kind == "keyword" {
 		return p.Keyword
 	}
@@ -613,7 +614,7 @@ func (m *Model) home_visible_handler(__visible bool) {
 }
 
 func (m *Model) __n2_click_handler() {
-	m.pal = Palette{Plain: snglcolor.Color{}, Keyword: snglcolor.Color{R: 255, G: 123, B: 114, A: 255}, Type: snglcolor.Color{R: 255, G: 166, B: 87, A: 255}, Function: snglcolor.Color{R: 210, G: 168, B: 255, A: 255}, Variable: snglcolor.Color{}, Constant: snglcolor.Color{R: 121, G: 192, B: 255, A: 255}, String: snglcolor.Color{R: 165, G: 214, B: 255, A: 255}, Number: snglcolor.Color{R: 121, G: 192, B: 255, A: 255}, Comment: snglcolor.Color{R: 139, G: 148, B: 158, A: 255}, Operator: snglcolor.Color{}, Punctuation: snglcolor.Color{}}
+	m.pal = Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{R: 255, G: 123, B: 114, A: 255}, Type: color.NRGBA{R: 255, G: 166, B: 87, A: 255}, Function: color.NRGBA{R: 210, G: 168, B: 255, A: 255}, Variable: color.NRGBA{}, Constant: color.NRGBA{R: 121, G: 192, B: 255, A: 255}, String: color.NRGBA{R: 165, G: 214, B: 255, A: 255}, Number: color.NRGBA{R: 121, G: 192, B: 255, A: 255}, Comment: color.NRGBA{R: 139, G: 148, B: 158, A: 255}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}
 	m.__n0.SetColor(TokenColor(m.pal, "keyword"))
 }
 
@@ -694,8 +695,8 @@ package main
 
 import (
 	"duckfam.us/sngl/lib/platform/gtk4/cgo"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fmt"
+	"image/color"
 	"os"
 	"runtime"
 	"slices"
@@ -709,17 +710,17 @@ func snglSome[T any](v T) *T {
 }
 
 type Palette struct {
-	Plain       snglcolor.Color
-	Keyword     snglcolor.Color
-	Type        snglcolor.Color
-	Function    snglcolor.Color
-	Variable    snglcolor.Color
-	Constant    snglcolor.Color
-	String      snglcolor.Color
-	Number      snglcolor.Color
-	Comment     snglcolor.Color
-	Operator    snglcolor.Color
-	Punctuation snglcolor.Color
+	Plain       color.NRGBA
+	Keyword     color.NRGBA
+	Type        color.NRGBA
+	Function    color.NRGBA
+	Variable    color.NRGBA
+	Constant    color.NRGBA
+	String      color.NRGBA
+	Number      color.NRGBA
+	Comment     color.NRGBA
+	Operator    color.NRGBA
+	Punctuation color.NRGBA
 }
 
 type _sizeRequest__result struct {
@@ -1102,8 +1103,8 @@ func _rtSpanStyle(span cgo.Widget, r int, g int, b int, a int, size float64, wei
 		attrs += ((" font_family=\"" + strings.ReplaceAll(strings.ReplaceAll(strings.ReplaceAll(strings.ReplaceAll(strings.ReplaceAll(family, "&", "&amp;"), "<", "&lt;"), ">", "&gt;"), "'", "&apos;"), "\"", "&quot;")) + "\"")
 	}
 	if a != 0 {
-		color := ((_fill(_baseText(r, 16), 2, "0") + _fill(_baseText(g, 16), 2, "0")) + _fill(_baseText(b, 16), 2, "0"))
-		attrs += ((" foreground=\"#" + strings.ToUpper(color)) + "\"")
+		color__r0 := ((_fill(_baseText(r, 16), 2, "0") + _fill(_baseText(g, 16), 2, "0")) + _fill(_baseText(b, 16), 2, "0"))
+		attrs += ((" foreground=\"#" + strings.ToUpper(color__r0)) + "\"")
 	}
 	if size > 0.0 {
 		attrs += ((" font_desc=\"" + fmt.Sprint(size)) + "px\"")
@@ -1243,7 +1244,7 @@ func _captureAlone(width int, height int, root cgo.Widget, wrapper cgo.Widget) {
 	cgo.GtkWindowPresent(win)
 }
 
-func ColorOf(p Palette, fallback Palette, kind string) snglcolor.Color {
+func ColorOf(p Palette, fallback Palette, kind string) color.NRGBA {
 	c := TokenColor(p, kind)
 	if c.A != 0 {
 		return c
@@ -1620,7 +1621,7 @@ func _iconRefresh(box cgo.Widget) {
 	}
 }
 
-func TokenColor(p Palette, kind string) snglcolor.Color {
+func TokenColor(p Palette, kind string) color.NRGBA {
 	if kind == "keyword" {
 		return p.Keyword
 	}
@@ -3742,13 +3743,13 @@ func Home_visible_handler(__visible bool) {
 }
 
 func __n2_clicked_handler() {
-	m.pal = Palette{Plain: snglcolor.Color{}, Keyword: snglcolor.Color{R: 255, G: 123, B: 114, A: 255}, Type: snglcolor.Color{R: 255, G: 166, B: 87, A: 255}, Function: snglcolor.Color{R: 210, G: 168, B: 255, A: 255}, Variable: snglcolor.Color{}, Constant: snglcolor.Color{R: 121, G: 192, B: 255, A: 255}, String: snglcolor.Color{R: 165, G: 214, B: 255, A: 255}, Number: snglcolor.Color{R: 121, G: 192, B: 255, A: 255}, Comment: snglcolor.Color{R: 139, G: 148, B: 158, A: 255}, Operator: snglcolor.Color{}, Punctuation: snglcolor.Color{}}
-	_rtSpanStyle(m.__n0, int(ColorOf(m.pal, Palette{Plain: snglcolor.Color{}, Keyword: snglcolor.Color{R: 207, G: 34, B: 46, A: 255}, Type: snglcolor.Color{R: 149, G: 56, A: 255}, Function: snglcolor.Color{R: 130, G: 80, B: 223, A: 255}, Variable: snglcolor.Color{}, Constant: snglcolor.Color{R: 5, G: 80, B: 174, A: 255}, String: snglcolor.Color{R: 10, G: 48, B: 105, A: 255}, Number: snglcolor.Color{R: 5, G: 80, B: 174, A: 255}, Comment: snglcolor.Color{R: 110, G: 119, B: 129, A: 255}, Operator: snglcolor.Color{}, Punctuation: snglcolor.Color{}}, "keyword").R), int(ColorOf(m.pal, Palette{Plain: snglcolor.Color{}, Keyword: snglcolor.Color{R: 207, G: 34, B: 46, A: 255}, Type: snglcolor.Color{R: 149, G: 56, A: 255}, Function: snglcolor.Color{R: 130, G: 80, B: 223, A: 255}, Variable: snglcolor.Color{}, Constant: snglcolor.Color{R: 5, G: 80, B: 174, A: 255}, String: snglcolor.Color{R: 10, G: 48, B: 105, A: 255}, Number: snglcolor.Color{R: 5, G: 80, B: 174, A: 255}, Comment: snglcolor.Color{R: 110, G: 119, B: 129, A: 255}, Operator: snglcolor.Color{}, Punctuation: snglcolor.Color{}}, "keyword").G), int(ColorOf(m.pal, Palette{Plain: snglcolor.Color{}, Keyword: snglcolor.Color{R: 207, G: 34, B: 46, A: 255}, Type: snglcolor.Color{R: 149, G: 56, A: 255}, Function: snglcolor.Color{R: 130, G: 80, B: 223, A: 255}, Variable: snglcolor.Color{}, Constant: snglcolor.Color{R: 5, G: 80, B: 174, A: 255}, String: snglcolor.Color{R: 10, G: 48, B: 105, A: 255}, Number: snglcolor.Color{R: 5, G: 80, B: 174, A: 255}, Comment: snglcolor.Color{R: 110, G: 119, B: 129, A: 255}, Operator: snglcolor.Color{}, Punctuation: snglcolor.Color{}}, "keyword").B), int(ColorOf(m.pal, Palette{Plain: snglcolor.Color{}, Keyword: snglcolor.Color{R: 207, G: 34, B: 46, A: 255}, Type: snglcolor.Color{R: 149, G: 56, A: 255}, Function: snglcolor.Color{R: 130, G: 80, B: 223, A: 255}, Variable: snglcolor.Color{}, Constant: snglcolor.Color{R: 5, G: 80, B: 174, A: 255}, String: snglcolor.Color{R: 10, G: 48, B: 105, A: 255}, Number: snglcolor.Color{R: 5, G: 80, B: 174, A: 255}, Comment: snglcolor.Color{R: 110, G: 119, B: 129, A: 255}, Operator: snglcolor.Color{}, Punctuation: snglcolor.Color{}}, "keyword").A), 0.0, int(slices.Index([]string{"inherit", "normal", "bold", "lighter", "bolder"}, "inherit")), int(slices.Index([]string{"inherit", "normal", "italic", "oblique"}, "inherit")), false, false, "")
+	m.pal = Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{R: 255, G: 123, B: 114, A: 255}, Type: color.NRGBA{R: 255, G: 166, B: 87, A: 255}, Function: color.NRGBA{R: 210, G: 168, B: 255, A: 255}, Variable: color.NRGBA{}, Constant: color.NRGBA{R: 121, G: 192, B: 255, A: 255}, String: color.NRGBA{R: 165, G: 214, B: 255, A: 255}, Number: color.NRGBA{R: 121, G: 192, B: 255, A: 255}, Comment: color.NRGBA{R: 139, G: 148, B: 158, A: 255}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}
+	_rtSpanStyle(m.__n0, int(ColorOf(m.pal, Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{R: 207, G: 34, B: 46, A: 255}, Type: color.NRGBA{R: 149, G: 56, A: 255}, Function: color.NRGBA{R: 130, G: 80, B: 223, A: 255}, Variable: color.NRGBA{}, Constant: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, String: color.NRGBA{R: 10, G: 48, B: 105, A: 255}, Number: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, Comment: color.NRGBA{R: 110, G: 119, B: 129, A: 255}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, "keyword").R), int(ColorOf(m.pal, Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{R: 207, G: 34, B: 46, A: 255}, Type: color.NRGBA{R: 149, G: 56, A: 255}, Function: color.NRGBA{R: 130, G: 80, B: 223, A: 255}, Variable: color.NRGBA{}, Constant: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, String: color.NRGBA{R: 10, G: 48, B: 105, A: 255}, Number: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, Comment: color.NRGBA{R: 110, G: 119, B: 129, A: 255}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, "keyword").G), int(ColorOf(m.pal, Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{R: 207, G: 34, B: 46, A: 255}, Type: color.NRGBA{R: 149, G: 56, A: 255}, Function: color.NRGBA{R: 130, G: 80, B: 223, A: 255}, Variable: color.NRGBA{}, Constant: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, String: color.NRGBA{R: 10, G: 48, B: 105, A: 255}, Number: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, Comment: color.NRGBA{R: 110, G: 119, B: 129, A: 255}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, "keyword").B), int(ColorOf(m.pal, Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{R: 207, G: 34, B: 46, A: 255}, Type: color.NRGBA{R: 149, G: 56, A: 255}, Function: color.NRGBA{R: 130, G: 80, B: 223, A: 255}, Variable: color.NRGBA{}, Constant: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, String: color.NRGBA{R: 10, G: 48, B: 105, A: 255}, Number: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, Comment: color.NRGBA{R: 110, G: 119, B: 129, A: 255}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, "keyword").A), 0.0, int(slices.Index([]string{"inherit", "normal", "bold", "lighter", "bolder"}, "inherit")), int(slices.Index([]string{"inherit", "normal", "italic", "oblique"}, "inherit")), false, false, "")
 }
 
 func snglInit() {
 	m = &snglState{}
-	m.pal = Palette{Plain: snglcolor.Color{}, Keyword: snglcolor.Color{R: 207, G: 34, B: 46, A: 255}, Type: snglcolor.Color{R: 149, G: 56, A: 255}, Function: snglcolor.Color{R: 130, G: 80, B: 223, A: 255}, Variable: snglcolor.Color{}, Constant: snglcolor.Color{R: 5, G: 80, B: 174, A: 255}, String: snglcolor.Color{R: 10, G: 48, B: 105, A: 255}, Number: snglcolor.Color{R: 5, G: 80, B: 174, A: 255}, Comment: snglcolor.Color{R: 110, G: 119, B: 129, A: 255}, Operator: snglcolor.Color{}, Punctuation: snglcolor.Color{}}
+	m.pal = Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{R: 207, G: 34, B: 46, A: 255}, Type: color.NRGBA{R: 149, G: 56, A: 255}, Function: color.NRGBA{R: 130, G: 80, B: 223, A: 255}, Variable: color.NRGBA{}, Constant: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, String: color.NRGBA{R: 10, G: 48, B: 105, A: 255}, Number: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, Comment: color.NRGBA{R: 110, G: 119, B: 129, A: 255}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}
 	m.visible__inst0 = true
 	m._attached = []cgo.Widget{}
 	m._heard = _HeardState{Then: func() {
@@ -3776,7 +3777,7 @@ func snglBuild() {
 	m.__n4 = _rtSpanNew()
 	_rtSpanStyle(m.__n4, 0, 0, 0, 0, 0.0, int(slices.Index([]string{"inherit", "normal", "bold", "lighter", "bolder"}, "inherit")), int(slices.Index([]string{"inherit", "normal", "italic", "oblique"}, "inherit")), false, false, "monospace")
 	m.__n0 = _rtSpanNew()
-	_rtSpanStyle(m.__n0, int(ColorOf(m.pal, Palette{Plain: snglcolor.Color{}, Keyword: snglcolor.Color{R: 207, G: 34, B: 46, A: 255}, Type: snglcolor.Color{R: 149, G: 56, A: 255}, Function: snglcolor.Color{R: 130, G: 80, B: 223, A: 255}, Variable: snglcolor.Color{}, Constant: snglcolor.Color{R: 5, G: 80, B: 174, A: 255}, String: snglcolor.Color{R: 10, G: 48, B: 105, A: 255}, Number: snglcolor.Color{R: 5, G: 80, B: 174, A: 255}, Comment: snglcolor.Color{R: 110, G: 119, B: 129, A: 255}, Operator: snglcolor.Color{}, Punctuation: snglcolor.Color{}}, "keyword").R), int(ColorOf(m.pal, Palette{Plain: snglcolor.Color{}, Keyword: snglcolor.Color{R: 207, G: 34, B: 46, A: 255}, Type: snglcolor.Color{R: 149, G: 56, A: 255}, Function: snglcolor.Color{R: 130, G: 80, B: 223, A: 255}, Variable: snglcolor.Color{}, Constant: snglcolor.Color{R: 5, G: 80, B: 174, A: 255}, String: snglcolor.Color{R: 10, G: 48, B: 105, A: 255}, Number: snglcolor.Color{R: 5, G: 80, B: 174, A: 255}, Comment: snglcolor.Color{R: 110, G: 119, B: 129, A: 255}, Operator: snglcolor.Color{}, Punctuation: snglcolor.Color{}}, "keyword").G), int(ColorOf(m.pal, Palette{Plain: snglcolor.Color{}, Keyword: snglcolor.Color{R: 207, G: 34, B: 46, A: 255}, Type: snglcolor.Color{R: 149, G: 56, A: 255}, Function: snglcolor.Color{R: 130, G: 80, B: 223, A: 255}, Variable: snglcolor.Color{}, Constant: snglcolor.Color{R: 5, G: 80, B: 174, A: 255}, String: snglcolor.Color{R: 10, G: 48, B: 105, A: 255}, Number: snglcolor.Color{R: 5, G: 80, B: 174, A: 255}, Comment: snglcolor.Color{R: 110, G: 119, B: 129, A: 255}, Operator: snglcolor.Color{}, Punctuation: snglcolor.Color{}}, "keyword").B), int(ColorOf(m.pal, Palette{Plain: snglcolor.Color{}, Keyword: snglcolor.Color{R: 207, G: 34, B: 46, A: 255}, Type: snglcolor.Color{R: 149, G: 56, A: 255}, Function: snglcolor.Color{R: 130, G: 80, B: 223, A: 255}, Variable: snglcolor.Color{}, Constant: snglcolor.Color{R: 5, G: 80, B: 174, A: 255}, String: snglcolor.Color{R: 10, G: 48, B: 105, A: 255}, Number: snglcolor.Color{R: 5, G: 80, B: 174, A: 255}, Comment: snglcolor.Color{R: 110, G: 119, B: 129, A: 255}, Operator: snglcolor.Color{}, Punctuation: snglcolor.Color{}}, "keyword").A), 0.0, int(slices.Index([]string{"inherit", "normal", "bold", "lighter", "bolder"}, "inherit")), int(slices.Index([]string{"inherit", "normal", "italic", "oblique"}, "inherit")), false, false, "")
+	_rtSpanStyle(m.__n0, int(ColorOf(m.pal, Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{R: 207, G: 34, B: 46, A: 255}, Type: color.NRGBA{R: 149, G: 56, A: 255}, Function: color.NRGBA{R: 130, G: 80, B: 223, A: 255}, Variable: color.NRGBA{}, Constant: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, String: color.NRGBA{R: 10, G: 48, B: 105, A: 255}, Number: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, Comment: color.NRGBA{R: 110, G: 119, B: 129, A: 255}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, "keyword").R), int(ColorOf(m.pal, Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{R: 207, G: 34, B: 46, A: 255}, Type: color.NRGBA{R: 149, G: 56, A: 255}, Function: color.NRGBA{R: 130, G: 80, B: 223, A: 255}, Variable: color.NRGBA{}, Constant: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, String: color.NRGBA{R: 10, G: 48, B: 105, A: 255}, Number: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, Comment: color.NRGBA{R: 110, G: 119, B: 129, A: 255}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, "keyword").G), int(ColorOf(m.pal, Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{R: 207, G: 34, B: 46, A: 255}, Type: color.NRGBA{R: 149, G: 56, A: 255}, Function: color.NRGBA{R: 130, G: 80, B: 223, A: 255}, Variable: color.NRGBA{}, Constant: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, String: color.NRGBA{R: 10, G: 48, B: 105, A: 255}, Number: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, Comment: color.NRGBA{R: 110, G: 119, B: 129, A: 255}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, "keyword").B), int(ColorOf(m.pal, Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{R: 207, G: 34, B: 46, A: 255}, Type: color.NRGBA{R: 149, G: 56, A: 255}, Function: color.NRGBA{R: 130, G: 80, B: 223, A: 255}, Variable: color.NRGBA{}, Constant: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, String: color.NRGBA{R: 10, G: 48, B: 105, A: 255}, Number: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, Comment: color.NRGBA{R: 110, G: 119, B: 129, A: 255}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, "keyword").A), 0.0, int(slices.Index([]string{"inherit", "normal", "bold", "lighter", "bolder"}, "inherit")), int(slices.Index([]string{"inherit", "normal", "italic", "oblique"}, "inherit")), false, false, "")
 	m.__n5 = _rtSpanNew()
 	_rtSpanWords(m.__n5, "func")
 	_spanInsert(m.__n0, m.__n5, nil)
@@ -4214,11 +4215,11 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:aac86dd8227e0c91eca6cc3692a5a97e
+pass sha256:ea9b8bea41d4eea693798ffea0009afd
 -- run/go/fyne --
-pass sha256:45339472bcd74c9827716ff5d97aa1fd
+pass sha256:16419dcfc2b16a67fd66b0047b04f354
 -- run/go/gtk4 --
-pass sha256:04c7146ef3d2edbfc8260acf256b7f25
+pass sha256:bd0e95abd42d4dbee534378a2fb30a50
 -- run/kotlin/android --
 pass sha256:b54e277cc6f5ff6b2ac4511367f04982
 -- run/none/html --

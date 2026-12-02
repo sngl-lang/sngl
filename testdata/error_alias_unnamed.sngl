@@ -1,0 +1,2 @@
+// Pins an alias written with no name.
+struct = int // ERROR(check) "an alias names what it stands for: `struct Name = Type`"

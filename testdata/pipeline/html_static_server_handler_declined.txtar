@@ -1,0 +1,21 @@
+A handler that calls a `go:` function is answered on the server, and a
+`none` build writes a static site with no server, so html declines the
+program rather than emit a page posting to nothing.
+
+declines: has a server-side handler (calls a non-js: import) but the build target
+
+-- main.sngl --
+import strings "go:strings"
+import ui "sngl:ui"
+
+output {
+    none {
+        html
+    }
+}
+
+var s = "hi"
+
+ui.window {
+    ui.button(text=s, @click { s = strings.ToUpper(s) })
+}

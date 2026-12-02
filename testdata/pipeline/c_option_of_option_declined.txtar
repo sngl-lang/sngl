@@ -1,0 +1,48 @@
+C does not yet convert an option to an option of it, which a query's answer
+of an option asks for. It failed with a plain error rather than an
+ir.Declined.
+
+declines: converting option[int] to option[option[int]]
+
+-- main.sngl --
+import async "sngl:async"
+import test "sngl:test"
+import ui "sngl:ui"
+
+output {
+    c {
+        gtk4
+    }
+}
+
+func fetchOne(k int, life async.Lifetime) async.Result[option[int]] {
+    return {ok=k}
+}
+
+// The handler's `value` is this component's prop, not the query's.
+component one[F any](
+    n      int,
+    :value option[int] = null,
+) F {
+    async.query #query(
+        on = n,
+        fetch = fetchOne,
+        @load(got) {
+            value = got
+        },
+    )
+}
+
+component main ui.node {
+    var got option[int] = null
+    one(n=3, :value=got)
+    ui.text #shown(value="{got.or(0)}")
+}
+
+func testHandlerWritesItsOwnValue(t test.Test, c main) {
+    t.wait(func() => c.shown.value == "3", 3000)
+}
+
+ui.window {
+    main
+}

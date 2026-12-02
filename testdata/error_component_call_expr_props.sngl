@@ -1,0 +1,18 @@
+// Pins a component called in expression position with a required prop left
+// out, or a prop given twice.
+import ui "sngl:ui"
+
+component box(label string) ui.node {
+    ui.text(value=label)
+}
+
+component main ui.node {
+    var a = ui.text()                 // ERROR(check) "missing required prop \"value\" on component text"
+    var b = box(label="a", label="b") // ERROR(check) "prop \"label\" already provided on component box"
+
+    ui.text(value="x")
+}
+
+ui.window {
+    main
+}

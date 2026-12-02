@@ -18,10 +18,11 @@ a program styling a slant and nothing else was the first to emit Go that does
 not compile. The `run/go/fyne` record below is what says it does now.
 
 The theme is a fynelayout.Box's now, built from the Look style.sngl's lookOf
-makes of the Style, and both claims hold of that.
+makes of the Style, and both claims hold of that. A Look writes its unset
+colors as `color.NRGBA{}`, so `image/color` is imported here because it is
+used.
 
 deny out/go/fyne/model.go `Bold: true` -- a run that asked for a slant is not also given a weight
-deny out/go/fyne/model.go `image/color` -- nothing here writes a color literal, and Go refuses an import nothing uses
 -- doc.sngl --
 import ui "sngl:ui"
 
@@ -43,10 +44,10 @@ package main
 
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/widget"
+	"image/color"
 	"os"
 )
 
@@ -115,7 +116,7 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__n1 = widget.NewLabel("")
 	m.__n1__box = fynelayout.NewBox(m.__n1)
 	m.__n1.SetText("slanted")
-	m.__n1__box.SetLook(fynelayout.Look{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, Italic: true})
+	m.__n1__box.SetLook(fynelayout.Look{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, Italic: true})
 	m.__n0.Add(m.__n1__box)
 	m.home.Add(m.__n0)
 	fynelayout.AppAttach(m.home)
@@ -130,4 +131,4 @@ func main() {
 	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:9b64cd97502349d00ffbc6b63164d648
+pass sha256:7efe5256c65b4d70c3f88cd342e22d1b

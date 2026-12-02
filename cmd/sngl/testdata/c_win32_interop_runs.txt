@@ -312,7 +312,7 @@ const char *interop_item_text(HWND list, int i) {
 }
 
 -- testrun/win32/c/app.sngl/_/1 --
-sha256:cb662262ad50bf6fce5e68802cc5488d
+sha256:3798cb2bb437afba5704dc211f3213e3
 {
   "results": [
     {
@@ -346,7 +346,7 @@ sha256:cb662262ad50bf6fce5e68802cc5488d
   ]
 }
 -- testrun/win32/c/app.sngl/_/2 --
-sha256:36477decd955336f9cc98644070f2891
+sha256:5a922e79e52fefff869b439d503cb557
 {
   "results": [
     {
@@ -380,7 +380,7 @@ sha256:36477decd955336f9cc98644070f2891
   ]
 }
 -- testrun/win32/go/app.sngl/_/1 --
-sha256:bacf5faa466dd2e2ecf68a89e43d4630
+sha256:b6b504e81c28d2b2dbd85e6ef38aad01
 {
   "results": [
     {
@@ -414,7 +414,7 @@ sha256:bacf5faa466dd2e2ecf68a89e43d4630
   ]
 }
 -- testrun/win32/go/app.sngl/_/2 --
-sha256:2eb3323e801d078f2909c9894a708d00
+sha256:faff919939bfccef92428d7a82831bde
 {
   "results": [
     {
@@ -448,7 +448,7 @@ sha256:2eb3323e801d078f2909c9894a708d00
   ]
 }
 -- testrun/win32/go/app.sngl/_/3 --
-sha256:36c315017b29df3871fcda81ee541a9a
+sha256:fc374806fce754d87faf688e0491b5f5
 {
   "results": [
     {
@@ -482,7 +482,7 @@ sha256:36c315017b29df3871fcda81ee541a9a
   ]
 }
 -- testrun/win32/go/app.sngl/_/4 --
-sha256:49363d2a3c073e798a98b6eb5b79ab70
+sha256:16c09484e368bc5830e4466c70fcc893
 {
   "results": [
     {

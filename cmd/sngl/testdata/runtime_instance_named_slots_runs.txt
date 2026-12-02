@@ -279,7 +279,7 @@ sha256:0ca1f1ecfaa6eb41eb20b8cf15ac6591
   }
 }
 -- testrun/bubbletea/go/rebind.sngl/main/1 --
-sha256:9ab1a7008f5603f8a4fa5154ae037f62
+sha256:c2ae8d26d4271882267ac5b098002213
 {
   "results": [
     {

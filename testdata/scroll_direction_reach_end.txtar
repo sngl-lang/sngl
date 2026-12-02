@@ -93,6 +93,7 @@ import (
 	"duckfam.us/sngl/pkg/go/snglcolor"
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
+	"image/color"
 	"os"
 )
 
@@ -147,7 +148,7 @@ type Style struct {
 	Left           *Measurement
 	Right          *Measurement
 	ZIndex         *int
-	Color          *snglcolor.Color
+	Color          *color.NRGBA
 	FontSize       *Measurement
 	FontFamily     string
 	FontWeight     string
@@ -155,9 +156,9 @@ type Style struct {
 	TextAlign      string
 	MaxLines       *int
 	WhiteSpace     string
-	Background     *snglcolor.Color
+	Background     *color.NRGBA
 	BorderRadius   *Measurement
-	BorderColor    *snglcolor.Color
+	BorderColor    *color.NRGBA
 	BorderWidth    *Measurement
 	Border         string
 	BorderBottom   string
@@ -230,10 +231,10 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	}
 	l := lipgloss.NewStyle()
 	if words && (s.Color != nil) {
-		l = l.Foreground(lipgloss.Color((*(s.Color)).Hex()))
+		l = l.Foreground(lipgloss.Color(snglcolor.Hex((*(s.Color)))))
 	}
 	if s.Background != nil {
-		l = l.Background(lipgloss.Color((*(s.Background)).Hex()))
+		l = l.Background(lipgloss.Color(snglcolor.Hex((*(s.Background)))))
 	}
 	if words && ((s.FontWeight == "bold") || (s.FontWeight == "bolder")) {
 		l = l.Bold(true)
@@ -256,7 +257,7 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	if __lt5 {
 		l = l.Border(BorderOf(s))
 		if s.BorderColor != nil {
-			l = l.BorderForeground(lipgloss.Color((*(s.BorderColor)).Hex()))
+			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
 		}
 	}
 	l = l.MarginTop(Side(s.Margin, s.MarginY, s.MarginTop, false))
@@ -624,11 +625,11 @@ package main
 
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fmt"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/widget"
+	"image/color"
 	"os"
 )
 
@@ -724,7 +725,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 					__n1 := widget.NewLabel("")
 					__n1__box := fynelayout.NewBox(__n1)
 					__n1.SetText(("column " + fmt.Sprint(i)))
-					__n1__box.SetLook(fynelayout.Look{Width: 160.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+					__n1__box.SetLook(fynelayout.Look{Width: 160.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 					fynelayout.InsertBefore(__parent, m.__slot0_at, __n1__box)
 					m.__slot0 = append(m.__slot0, __n1__box)
 				}
@@ -754,7 +755,7 @@ func (m *Model) __renderSlot1(__parent *fyne.Container) {
 					__n2 := widget.NewLabel("")
 					__n2__box := fynelayout.NewBox(__n2)
 					__n2.SetText(("row " + fmt.Sprint(i)))
-					__n2__box.SetLook(fynelayout.Look{Width: 800.0, Height: 48.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+					__n2__box.SetLook(fynelayout.Look{Width: 800.0, Height: 48.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 					fynelayout.InsertBefore(__parent, m.__slot1_at, __n2__box)
 					m.__slot1 = append(m.__slot1, __n2__box)
 				}
@@ -836,18 +837,18 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.list = fynelayout.NewReachScroll()
 	m.list__box = fynelayout.NewBox(m.list)
 	m.list.SetDirection("horizontal")
-	m.list__box.SetLook(fynelayout.Look{Height: 120.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+	m.list__box.SetLook(fynelayout.Look{Height: 120.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 	m.list.OnReachEnd = m.list_reachEnd_handler
 	m.__n3 = fynelayout.NewHBox()
 	m.__n3__box = fynelayout.NewBox(m.__n3)
-	m.__n3__box.SetLook(fynelayout.Look{Gap: 8.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+	m.__n3__box.SetLook(fynelayout.Look{Gap: 8.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 	m.__renderSlot0(m.__n3)
 	m.list.Content = m.__n3__box
 	m.__n0.Add(m.list__box)
 	m.cells = fynelayout.NewReachScroll()
 	m.cells__box = fynelayout.NewBox(m.cells)
 	m.cells.SetDirection("both")
-	m.cells__box.SetLook(fynelayout.Look{Height: 240.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+	m.cells__box.SetLook(fynelayout.Look{Height: 240.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 	m.cells.OnReachEnd = m.cells_reachEnd_handler
 	m.__n4 = fynelayout.NewVBox()
 	m.__renderSlot1(m.__n4)
@@ -5414,9 +5415,9 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:9acdbc41ec1fc0d21c56136e044b7f1d
+pass sha256:c8189be23f07683081dd980719438175
 -- run/go/fyne --
-pass sha256:4749d73fe5fa467e53081de1f3c1008b
+pass sha256:34c513962438d82152e8e7edd44d8107
 -- run/go/gtk4 --
 pass sha256:0deda27f7ce1299ce82a37206bbd2b13
 -- run/kotlin/android --

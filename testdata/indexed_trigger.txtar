@@ -86,6 +86,7 @@ import (
 	"duckfam.us/sngl/pkg/go/snglcolor"
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
+	"image/color"
 	"os"
 	"strings"
 )
@@ -142,7 +143,7 @@ type Style struct {
 	Left           *Measurement
 	Right          *Measurement
 	ZIndex         *int
-	Color          *snglcolor.Color
+	Color          *color.NRGBA
 	FontSize       *Measurement
 	FontFamily     string
 	FontWeight     string
@@ -150,9 +151,9 @@ type Style struct {
 	TextAlign      string
 	MaxLines       *int
 	WhiteSpace     string
-	Background     *snglcolor.Color
+	Background     *color.NRGBA
 	BorderRadius   *Measurement
-	BorderColor    *snglcolor.Color
+	BorderColor    *color.NRGBA
 	BorderWidth    *Measurement
 	Border         string
 	BorderBottom   string
@@ -208,7 +209,8 @@ type modelState struct {
 	__focusID           int
 	__focusLoop1_cursor int
 
-	widget0 map[string]textinput.Model
+	widget0          map[string]textinput.Model
+	__widget0_edited map[string]bool
 
 	__clicks      tui.Clicks[snglStop]
 	__pressing    bool
@@ -288,6 +290,7 @@ func (m Model) __mount(preset map[string]bool) Model {
 		m.__focusLoop1_cursor = 0
 	}
 	m.widget0 = map[string]textinput.Model{}
+	m.__widget0_edited = map[string]bool{}
 	m.resizeWidgets()
 	m.__focusSettle()
 	m.widget0FocusSync()
@@ -348,10 +351,10 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	}
 	l := lipgloss.NewStyle()
 	if words && (s.Color != nil) {
-		l = l.Foreground(lipgloss.Color((*(s.Color)).Hex()))
+		l = l.Foreground(lipgloss.Color(snglcolor.Hex((*(s.Color)))))
 	}
 	if s.Background != nil {
-		l = l.Background(lipgloss.Color((*(s.Background)).Hex()))
+		l = l.Background(lipgloss.Color(snglcolor.Hex((*(s.Background)))))
 	}
 	if words && ((s.FontWeight == "bold") || (s.FontWeight == "bolder")) {
 		l = l.Bold(true)
@@ -374,7 +377,7 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	if __lt4 {
 		l = l.Border(BorderOf(s))
 		if s.BorderColor != nil {
-			l = l.BorderForeground(lipgloss.Color((*(s.BorderColor)).Hex()))
+			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
 		}
 	}
 	l = l.MarginTop(Side(s.Margin, s.MarginY, s.MarginTop, false))
@@ -899,11 +902,15 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 						}()
 						__cell2_value__inst0 = __value
 						m.value__inst0[it.Id] = __cell2_value__inst0
+						m.__widget0_edited[__key] = true
 					}
 					if __k, ok := msg.(tea.KeyPressMsg); ok && __k.Code == tea.KeyEnter {
-						__change0 := w.Value()
-						_ = __change0
-						m.log = ((it.Elem + "=") + __change0)
+						if m.__widget0_edited[__key] {
+							delete(m.__widget0_edited, __key)
+							__change0 := w.Value()
+							_ = __change0
+							m.log = ((it.Elem + "=") + __change0)
+						}
 					}
 					return
 				}
@@ -1344,6 +1351,7 @@ func (m *Model) fieldInput(v string) {
 				}()
 				__cell2_value__inst0 = __value
 				m.value__inst0[it.Id] = __cell2_value__inst0
+				m.__widget0_edited[__key] = true
 				return
 			}
 			__n++
@@ -1397,6 +1405,7 @@ func (m *Model) fieldInputAt(key string, v string) {
 				}()
 				__cell2_value__inst0 = __value
 				m.value__inst0[it.Id] = __cell2_value__inst0
+				m.__widget0_edited[__key] = true
 				return
 			}
 		}
@@ -1449,6 +1458,7 @@ func (m *Model) fieldChange(v string) {
 				}()
 				__cell2_value__inst0 = __value
 				m.value__inst0[it.Id] = __cell2_value__inst0
+				delete(m.__widget0_edited, __key)
 				__change0 := v
 				_ = __change0
 				m.log = ((it.Elem + "=") + __change0)
@@ -1505,6 +1515,7 @@ func (m *Model) fieldChangeAt(key string, v string) {
 				}()
 				__cell2_value__inst0 = __value
 				m.value__inst0[it.Id] = __cell2_value__inst0
+				delete(m.__widget0_edited, __key)
 				__change0 := v
 				_ = __change0
 				m.log = ((it.Elem + "=") + __change0)
@@ -2344,6 +2355,7 @@ type __input_state1__inst struct {
 	__prop___copy        string
 	__prop_change        func(string)
 	Value                string
+	Edited__inst0        bool
 	__effect0_key        string
 	__effect0_live       []string
 	__effect0_desired    []string
@@ -2518,28 +2530,27 @@ type _ImageSourceState struct {
 }
 
 type snglState struct {
-	_attached      []cgo.Widget
-	_heard         _HeardState
-	_holding       bool
-	_started       bool
-	box__copies    map[string]cgo.Widget
-	field__copies  map[string]cgo.Widget
-	tap__copies    map[string]cgo.Widget
-	items          []string
-	log            string
-	__slot0        []cgo.Widget
-	__anchor0      cgo.Widget
-	__inst1_live   map[string]*__child0__inst
-	__inst2_live   map[string]*__checkbox_state0__inst
-	__inst3_live   map[string]*__input_state1__inst
-	__rendering0   bool
-	__renderAgain0 bool
-	__n4           cgo.Widget
-	swap           cgo.Widget
-	__n0           cgo.Widget
-	box__held      *cgo.Widget
-	tap__held      *cgo.Widget
-	field__held    *cgo.Widget
+	_attached            []cgo.Widget
+	_heard               _HeardState
+	_holding             bool
+	_started             bool
+	field__state__copies map[string]*__input_state1__inst
+	box__copies          map[string]cgo.Widget
+	tap__copies          map[string]cgo.Widget
+	items                []string
+	log                  string
+	__slot0              []cgo.Widget
+	__anchor0            cgo.Widget
+	__inst1_live         map[string]*__child0__inst
+	__inst2_live         map[string]*__checkbox_state0__inst
+	__inst3_live         map[string]*__input_state1__inst
+	__rendering0         bool
+	__renderAgain0       bool
+	__n3                 cgo.Widget
+	swap                 cgo.Widget
+	__n0                 cgo.Widget
+	box__held            *cgo.Widget
+	tap__held            *cgo.Widget
 }
 
 var m = &snglState{}
@@ -2695,11 +2706,6 @@ func _rtFireFlip(w cgo.Widget, v int) {
 			_rtSignalEmit(w, "toggled")
 		}
 	}
-}
-
-func _rtFireText(e cgo.Widget, text string, signal string) {
-	SetEntryText(e, text)
-	_rtSignalEmit(e, signal)
 }
 
 func _appRun(build func()) int {
@@ -5231,29 +5237,38 @@ func __input_state1__new(__start_value string, __copy string, change func(string
 	__self := &__input_state1__inst{__prop___start_value: __start_value, __prop___copy: __copy, __prop_change: change, __effect0_live: []string{}, __effect0_desired: []string{}}
 	__self.Value = __self.__prop___start_value
 	__self.Field = cgo.GtkEntryNew()
-	m.field__held = snglSome(__self.Field)
 	cgo.GtkWidgetSetCanFocus((cgo.PGtkWidget)(unsafe.Pointer(__self.Field)), cgo.CGboolean(1))
 	_applyLook(__self.Field, Look{})
-	m.field__copies[__self.__prop___copy] = __self.Field
 	_rtSignalConnect(__self.Field, "changed", func() {
 		func(e cgo.Widget) {
 			if cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(e))) != __self.Value {
 				__self.Value = cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(e)))
+				__self.Edited__inst0 = true
 			}
 			__input_state1__effects0_settle(__self)
 		}(__self.Field)
 	})
 	_rtSignalConnect(__self.Field, "activate", func() {
 		func(e cgo.Widget) {
-			__input_value_wrote1 := cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(e)))
-			__self.Value = __input_value_wrote1
-			__self.__prop_change(__input_value_wrote1)
-			__input_state1__effects0_settle(__self)
+			if __self.Edited__inst0 {
+				__input_state1__commit__inst0(__self, cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(e))))
+			}
 		}(__self.Field)
 	})
 	__input_state1__effects0_settle(__self)
 	__self.__root = __self.Field
 	return __self
+}
+
+func __input_state1__commit__inst0(this *__input_state1__inst, v string) {
+	this.Value = v
+	this.Edited__inst0 = false
+	this.__prop_change(v)
+	__input_state1__effects0_settle(this)
+}
+
+func __input_state1__change__trigger__inst0(this *__input_state1__inst, value string) {
+	__input_state1__commit__inst0(this, value)
 }
 
 func __input_state1__effect0_mount(__self *__input_state1__inst) {
@@ -5313,11 +5328,9 @@ func __input_state1__set___start_value(__self *__input_state1__inst, __v string)
 
 func __input_state1__set___copy(__self *__input_state1__inst, __v string) {
 	if __self.__prop___copy == __v {
-		m.field__copies[__self.__prop___copy] = __self.Field
 		return
 	}
 	__self.__prop___copy = __v
-	m.field__copies[__self.__prop___copy] = __self.Field
 }
 
 func __input_state1__set_change(__self *__input_state1__inst, __v func(string)) {
@@ -5325,24 +5338,6 @@ func __input_state1__set_change(__self *__input_state1__inst, __v func(string)) 
 }
 
 func __input_state1__destroy(__self *__input_state1__inst) {
-	if (m.field__held != nil) && ((*(m.field__held)) == __self.Field) {
-		m.field__held = nil
-	}
-	if func() bool { _, __ok := m.field__copies[__self.__prop___copy]; return __ok }() && (m.field__copies[__self.__prop___copy] == __self.Field) {
-		field__copies__kept := map[string]cgo.Widget{}
-		for _, field__copies__k := range func() []string {
-			__ks := make([]string, 0, len(m.field__copies))
-			for __k := range m.field__copies {
-				__ks = append(__ks, __k)
-			}
-			return __ks
-		}() {
-			if field__copies__k != __self.__prop___copy {
-				field__copies__kept[field__copies__k] = m.field__copies[field__copies__k]
-			}
-		}
-		m.field__copies = field__copies__kept
-	}
 	return
 }
 
@@ -5405,9 +5400,9 @@ func __child0__destroy(__self *__child0__inst) {
 }
 
 func __renderSlot0(parent cgo.Widget) {
+	m.field__state__copies = map[string]*__input_state1__inst{}
 	m.tap__copies = map[string]cgo.Widget{}
 	m.box__copies = map[string]cgo.Widget{}
-	m.field__copies = map[string]cgo.Widget{}
 	if m.__rendering0 {
 		m.__renderAgain0 = true
 	} else {
@@ -5542,7 +5537,7 @@ func __renderSlot0(parent cgo.Widget) {
 						}
 					}
 					m.__slot0 = append(m.__slot0, __n2__el)
-					var __n3 *__input_state1__inst
+					var field__state *__input_state1__inst
 					__key4 := fmt.Sprint(it.Id)
 					var __key4_n int = func() int {
 						if __v, __ok := __inst3_seen[__key4]; __ok {
@@ -5555,18 +5550,18 @@ func __renderSlot0(parent cgo.Widget) {
 						__key4 = ((__key4 + "#") + fmt.Sprint(__key4_n))
 					}
 					if func() bool { _, __ok := m.__inst3_live[__key4]; return __ok }() {
-						__n3 = func() *__input_state1__inst {
+						field__state = func() *__input_state1__inst {
 							if __v, __ok := m.__inst3_live[__key4]; __ok {
 								return __v
 							}
 							return nil
 						}()
-						__input_state1__set_change(__n3, func(v string) {
+						__input_state1__set_change(field__state, func(v string) {
 							m.log = ((it.Elem + "=") + v)
 							cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n0)), m.log)
 						})
-						__input_state1__set___start_value(__n3, it.Elem)
-						__input_state1__set___copy(__n3, fmt.Sprint(__copy0))
+						__input_state1__set___start_value(field__state, it.Elem)
+						__input_state1__set___copy(field__state, fmt.Sprint(__copy0))
 					} else {
 						if func() bool { _, __ok := m.__inst3_live[__key4]; return __ok }() {
 							__input_state1__destroy(func() *__input_state1__inst {
@@ -5576,28 +5571,29 @@ func __renderSlot0(parent cgo.Widget) {
 								return nil
 							}())
 						}
-						__n3__made := __input_state1__new(it.Elem, fmt.Sprint(__copy0), func(v string) {
+						field__state__made := __input_state1__new(it.Elem, fmt.Sprint(__copy0), func(v string) {
 							m.log = ((it.Elem + "=") + v)
 							cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n0)), m.log)
 						})
-						__n3 = __n3__made
+						field__state = field__state__made
 					}
-					__inst3_next[__key4] = __n3
-					__n3__el := __n3.__root
+					__inst3_next[__key4] = field__state
+					field__state__el := field__state.__root
+					m.field__state__copies[fmt.Sprint(__copy0)] = field__state
 					__place0_i_ref2 := snglSome(m.__anchor0)
 					if __place0_i < len(__place0_prev) {
 						__place0_i_ref2 = snglSome(__place0_prev[__place0_i])
 					}
-					if snglOptEq(__place0_i_ref2, __n3__el) {
+					if snglOptEq(__place0_i_ref2, field__state__el) {
 						__place0_i = (__place0_i + 1)
 					} else {
 						if __place0_i_ref2 == nil {
-							_rtBoxAppend(parent, __n3__el)
+							_rtBoxAppend(parent, field__state__el)
 						} else {
-							_rtBoxInsertBefore(parent, (*(__place0_i_ref2)), __n3__el)
+							_rtBoxInsertBefore(parent, (*(__place0_i_ref2)), field__state__el)
 						}
 					}
-					m.__slot0 = append(m.__slot0, __n3__el)
+					m.__slot0 = append(m.__slot0, field__state__el)
 				}
 				for __inst1_live_k, __inst1_live_v := range m.__inst1_live {
 					if !func() bool { _, __ok := __inst1_next[__inst1_live_k]; return __ok }() {
@@ -5644,7 +5640,7 @@ func __snglTeardown() {
 
 func Swap_clicked_handler() {
 	m.items = []string{"c", "d", "e"}
-	__renderSlot0(m.__n4)
+	__renderSlot0(m.__n3)
 }
 
 func snglInit() {
@@ -5654,8 +5650,8 @@ func snglInit() {
 	}}
 	m._holding = false
 	m._started = false
+	m.field__state__copies = map[string]*__input_state1__inst{}
 	m.box__copies = map[string]cgo.Widget{}
-	m.field__copies = map[string]cgo.Widget{}
 	m.tap__copies = map[string]cgo.Widget{}
 	m.items = []string{"a", "b"}
 	m.log = ""
@@ -5668,21 +5664,21 @@ func snglInit() {
 }
 
 func snglBuild() {
-	m.__n4 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
-	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(m.__n4)), cgo.CGtkOrientation(1))
-	_applyLook(m.__n4, Look{Spaced: true, Spacing: 6})
+	m.__n3 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
+	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(m.__n3)), cgo.CGtkOrientation(1))
+	_applyLook(m.__n3, Look{Spaced: true, Spacing: 6})
 	m.swap = cgo.GtkButtonNew()
 	cgo.GtkButtonSetLabel((cgo.PGtkButton)(unsafe.Pointer(m.swap)), "swap")
 	cgo.GtkWidgetSetCanFocus((cgo.PGtkWidget)(unsafe.Pointer(m.swap)), cgo.CGboolean(1))
 	_applyLook(m.swap, Look{})
 	_rtSignalConnect(m.swap, "clicked", Swap_clicked_handler)
-	_rtBoxAppend(m.__n4, m.swap)
-	__renderSlot0(m.__n4)
+	_rtBoxAppend(m.__n3, m.swap)
+	__renderSlot0(m.__n3)
 	m.__n0 = _rtTextNew()
 	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n0)), m.log)
 	_applyLook(m.__n0, Look{})
-	_rtBoxAppend(m.__n4, m.__n0)
-	_appAttach(m.__n4)
+	_rtBoxAppend(m.__n3, m.__n0)
+	_appAttach(m.__n3)
 }
 
 func snglTeardown() {
@@ -6315,6 +6311,26 @@ window.__sngl_boot = () => {
     Object.assign(el, p);
     el.dispatchEvent(Object.assign(new Event("change"), p));
   };
+  state.fieldKeydown = (p) => {
+    const el = document.querySelector('[data-sngl-id="field"]');
+    Object.assign(el, p);
+    el.dispatchEvent(Object.assign(new Event("keydown"), p));
+  };
+  state.fieldKeydownAt = (k, p) => {
+    const el = document.querySelector('[data-sngl-id="field"][data-sngl-copy="' + k + '"]');
+    Object.assign(el, p);
+    el.dispatchEvent(Object.assign(new Event("keydown"), p));
+  };
+  state.fieldBlur = (p) => {
+    const el = document.querySelector('[data-sngl-id="field"]');
+    Object.assign(el, p);
+    el.dispatchEvent(Object.assign(new Event("blur"), p));
+  };
+  state.fieldBlurAt = (k, p) => {
+    const el = document.querySelector('[data-sngl-id="field"][data-sngl-copy="' + k + '"]');
+    Object.assign(el, p);
+    el.dispatchEvent(Object.assign(new Event("blur"), p));
+  };
   state.tapClick = () => document.querySelector('[data-sngl-id="tap"]').click();
   state.tapClickAt = (k) => document.querySelector('[data-sngl-id="tap"][data-sngl-copy="' + k + '"]').click();
   state.tapContextmenu = (p) => {
@@ -6474,12 +6490,27 @@ window.__sngl_boot = () => {
     field.addEventListener("input", (e) => {
       value = e.currentTarget.value;
       field.value = value;
+      _snglMarkEdited(e.currentTarget);
     });
     field.addEventListener("change", (e) => {
-      let __input_value_wrote1 = e.currentTarget.value;
-      value = __input_value_wrote1;
-      field.value = value;
-      __prop_change(__input_value_wrote1);
+      if (_snglTakeEdit(e.currentTarget) || e.currentTarget.value !== value) {
+        ;
+        let __input_value_wrote1 = e.currentTarget.value;
+        value = __input_value_wrote1;
+        field.value = value;
+        __prop_change(__input_value_wrote1);
+      }
+      ;
+    });
+    field.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        ;
+        _snglCommitEdit(e.currentTarget);
+      }
+      ;
+    });
+    field.addEventListener("blur", (e) => {
+      _snglCommitEdit(e.currentTarget);
     });
     __root.appendChild(field);
     return {
@@ -6709,6 +6740,17 @@ window.__sngl_boot = () => {
   function String(v) {
     return "" + v;
   }
+  function _snglMarkEdited(el) {
+    el.__snglEdited = true;
+  }
+  function _snglTakeEdit(el) {
+    const e = el.__snglEdited === true;
+    el.__snglEdited = false;
+    return e;
+  }
+  function _snglCommitEdit(el) {
+    if (el.__snglEdited === true) el.dispatchEvent(new Event("change"));
+  }
   var $0 = document.getElementById("$0");
   var __n0 = document.querySelector('[data-sngl-id="__n0"]');
   var __slotAnchor_0 = document.querySelector('[data-sngl-slot="0"]');
@@ -6727,12 +6769,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:1e1008394692537ab583fb2a6989a216
+pass sha256:2fd36de1eb4f2fa253403583ec9b0f79
 -- run/go/fyne --
 pass sha256:c9f935673287d281a9c156184baaefee
 -- run/go/gtk4 --
-pass sha256:eefbb5d0f412054038255067c3332bb1
+pass sha256:b09918388fd50432ab75350398721820
 -- run/kotlin/android --
 pass sha256:07421cfd17ef644d25eadb03ae20131b
 -- run/none/html --
-pass sha256:020f33d540d824c56dc4a1e0db8ed1bd
+pass sha256:079811a31c2fbbe79568738f509cf017

@@ -1,0 +1,21 @@
+import ui "sngl:ui"
+import math "sngl:math"
+
+const limit = 0
+
+var label = "x"
+
+ui.window("w") {
+    limit #c { // ERROR(check) "limit is a value of type int, not a component"
+        ui.text("a")
+    }
+    label { // ERROR(check) "label is a value of type string, not a component"
+    }
+    math.pi { // ERROR(check) "math.pi is a value of type float, not a component"
+    }
+    ui.text #t("b")
+    t { // ERROR(check) "t is a text node already made, not a component"
+    }
+    w #w { // ERROR(check) "unknown component \"w\": #w names this node"
+    }
+}

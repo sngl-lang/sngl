@@ -173,10 +173,8 @@ func walkVisual(stmts []ir.Stmt, fn func(*ir.NodeInst, int) bool, depth int) {
 
 // NodeProp returns the value of a named prop on a NodeInst, or nil.
 func NodeProp(n *ir.NodeInst, name string) ir.Expr {
-	for _, p := range n.Props {
-		if p.Name == name {
-			return p.Value
-		}
+	if v := n.Prop(name); v != nil {
+		return v
 	}
 	// A name no prop declares may still have been written at the call site
 	// and collected by a wildcard prop, which binds under its own name.
@@ -296,29 +294,6 @@ func IRLiteralBool(e ir.Expr) (bool, bool) {
 		return false, false
 	}
 	return lit.Value == "true", true
-}
-
-// IRLiteralNumber extracts the value of an int or float literal. Both kinds
-// answer, because a numeric prop written `0` reaches a float field as an int
-// literal unless something along the way converted it.
-func IRLiteralNumber(e ir.Expr) (float64, bool) {
-	if e == nil {
-		return 0, false
-	}
-	lit, ok := e.(*ir.Literal)
-	if !ok || lit.Type == nil {
-		return 0, false
-	}
-	switch lit.Type.Kind {
-	case ir.TypeInt, ir.TypeFloat:
-	default:
-		return 0, false
-	}
-	v, err := strconv.ParseFloat(lit.Value, 64)
-	if err != nil {
-		return 0, false
-	}
-	return v, true
 }
 
 // IRIsLiteral reports whether an expression is a compile-time literal.

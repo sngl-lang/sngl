@@ -1,0 +1,42 @@
+Two pure functions calling each other in tail position, past the zero that
+would end them: isEven(4) calls isOdd(4), which calls isEven(-4), and on. The
+optimizer folds `var e = isEven(4)` by interpreting it, and a tail call is a
+turn of the interpreter's loop rather than a frame, so nothing bounded it and
+the build hung. A fold now gives up after a bounded number of turns and leaves
+the call to run. Where lowering hoists the var into the package, the
+optimizer meets it again while building the environment it folds in, whose
+initializers ran under the interpreter's own ten million turns: forty seconds
+on html, android and C, until that environment was bounded too.
+
+-- app.sngl --
+import ui "sngl:ui"
+
+output {
+    go {
+        fyne
+    }
+    none {
+        html
+    }
+    c {
+        gtk4
+    }
+}
+
+func isEven(n int) bool {
+    return n == 0 ? true : isOdd(n - 1)
+}
+
+func isOdd(n int) bool {
+    return n == 0 ? false : isEven(n - 8)
+}
+
+component main ui.node {
+    var e = isEven(4)
+
+    ui.text(value=string(e))
+}
+
+ui.window {
+    main
+}

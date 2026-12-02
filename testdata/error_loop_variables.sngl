@@ -1,0 +1,12 @@
+// Pins a loop that ref-binds its index variable, and one over a map that
+// declares one variable.
+func f(xs list[int], m map[string, int]) int {
+    var n = 0
+    for var &i, v = xs { // ERROR(check) "& cannot bind the index variable; write `for var i, &v = …`"
+        n += v
+    }
+    for var k = m { // ERROR(check) "iterating over map requires two variables: for var k, v = m"
+        n += 1
+    }
+    return n
+}

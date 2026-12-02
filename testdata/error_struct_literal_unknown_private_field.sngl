@@ -1,0 +1,14 @@
+// A literal naming a field its own package's struct does not declare is
+// refused whatever the name's case; only another package's private field is
+// refused as unexported instead.
+import ui "sngl:ui"
+
+struct Entry {
+    label string
+}
+
+var e = Entry{_abel="a"} // ERROR(check) "unknown field \"_abel\" on struct Entry"
+
+ui.window {
+    ui.text(value=e.label)
+}

@@ -41,7 +41,7 @@ sha256:294cfba7a0e3ff005c0c80bcf13a9bb5
   ]
 }
 -- testrun/win32/c/app.sngl/panel/1 --
-sha256:983d6c9cb59bd10b1e8e9a00dac3a9c8
+sha256:b10b7364ebb6fa7a4133c9a2ae628ea4
 {
   "results": [
     {

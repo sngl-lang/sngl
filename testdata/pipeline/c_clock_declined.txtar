@@ -2,6 +2,8 @@ C holds a datetime as its RFC 3339 text and implements neither the clock nor
 a datetime's arithmetic yet: it declines the program rather than fail
 generating it.
 
+declines: app.sngl:12:28: intrinsic time.now has no c implementation
+
 -- app.sngl --
 import time "sngl:time"
 import ui "sngl:ui"

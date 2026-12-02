@@ -1,0 +1,11 @@
+// Pins a struct literal whose type argument is a value, and a type
+// parameter's literal written with fields.
+struct Box[T any] {
+    value T
+}
+
+func a() => Box[1]{value=1} // ERROR(check) "a type argument is a type: write a name"
+
+func z[T any]() T {
+    return T{value=1} // ERROR(check) "T is a type parameter: its literal is its zero value, T{}, and takes no fields"
+}

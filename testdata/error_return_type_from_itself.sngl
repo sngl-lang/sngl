@@ -1,0 +1,12 @@
+// A function whose body calls itself before its return type is known has no
+// type to infer. The error was found inside an inference whose diagnostics are
+// rolled back, so the program checked clean, and building it hung.
+func loop() => loop() // ERROR(check) "cannot infer the return type of \"loop\""
+
+func f() => g()
+
+func g() => f() // ERROR(check) "cannot infer the return type of \"g\""
+
+func annotated(x int) int {
+    return annotated(x)
+}

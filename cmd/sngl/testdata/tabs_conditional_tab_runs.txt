@@ -156,7 +156,7 @@ sha256:c0facff8a2a38d59d189685ef6f5d46f
   ]
 }
 -- testrun/bubbletea/go/app.sngl/panes/1 --
-sha256:bba8221cd1c59a2ac3c0419f4e32a453
+sha256:b2165cf7b69fb14c28daa07aa3b1889b
 {
   "results": [
     {

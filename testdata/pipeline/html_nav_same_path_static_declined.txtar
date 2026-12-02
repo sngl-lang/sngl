@@ -1,0 +1,21 @@
+Two pages at one href on a static site are one file, which html refuses as a
+decline rather than a plain error (html_nav_same_path_route_declined).
+
+declines: html: page "b" is written to about/index.html, as
+
+-- main.sngl --
+import ui "sngl:ui"
+import nav "sngl:ui/nav"
+
+output {
+    none {
+        html
+    }
+}
+
+ui.window {
+    nav.stack {
+        nav.page #a(href="/about")
+        nav.page #b(href="/about")
+    }
+}

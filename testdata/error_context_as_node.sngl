@@ -1,0 +1,11 @@
+// `context` declares a context and is no node: written bare it rendered
+// nothing, and fyne emitted a model reading a node it never declared.
+import ui "sngl:ui"
+
+context #depth(0)
+
+ui.window {
+    context    // ERROR(check) "context declares a context"
+    context(1) // ERROR(check) "context declares a context"
+    ui.text(value="{depth}")
+}

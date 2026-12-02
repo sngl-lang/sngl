@@ -73,7 +73,7 @@ func (w *offLoopWrites) block(stmts []ir.Stmt) []ir.Stmt {
 			continue
 		}
 		post := []ir.Stmt{s}
-		for i+1 < len(stmts) && synthesizedCall(stmts[i+1]) {
+		for i+1 < len(stmts) && (synthesizedCall(stmts[i+1]) || writesNodeProp(stmts[i+1])) {
 			i++
 			post = append(post, stmts[i])
 		}
@@ -90,6 +90,22 @@ func (w *offLoopWrites) block(stmts []ir.Stmt) []ir.Stmt {
 		out = append(out, callStmt(AsyncDoIntrinsic, closure(post)))
 	}
 	return out
+}
+
+// writesNodeProp reports whether s is an updater a target without
+// reactivity writes after a write, `__n1.text = …`: it touches a widget,
+// which only the drawing thread may, and reads what the write wrote.
+func writesNodeProp(s ir.Stmt) bool {
+	a, ok := s.(*ir.Assign)
+	if !ok {
+		return false
+	}
+	sel, ok := a.Target.(*ir.Select)
+	if !ok {
+		return false
+	}
+	id, ok := sel.Operand.(*ir.Ident)
+	return ok && id.IsElementRef
 }
 
 // inPlace posts the writes of each function literal s calls where it stands.

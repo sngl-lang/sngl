@@ -198,10 +198,8 @@ func (w *writesAnalysis) propWrites(comp *ir.Component, name string) bool {
 	}
 	w.props[key] = true
 	var sym *ir.Param
-	for _, p := range comp.Props {
-		if p.Name == name {
-			sym = p.Sym
-		}
+	if p := comp.PropNamed(name); p != nil {
+		sym = p.Sym
 	}
 	// An override body binds the prop to a parameter of its own, which is
 	// what the name is matched against there.

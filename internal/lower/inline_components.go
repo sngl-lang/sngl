@@ -41,7 +41,7 @@ func lowerInlineComponents(pkg *ir.Package, feats Features, opts Options) error 
 	for _, c := range pkg.Components {
 		onList[c] = true
 	}
-	st := &inlineCompState{pkg: pkg, main: main, cycles: cycles, reactive: reactive, platform: opts.Platform, placed: feats.Placement, instanceState: feats.InstanceState, nativeEffects: feats.Effects, genericComponents: feats.GenericComponents, onList: onList, names: namesOrOwn(opts.names), demoted: map[*ir.Func]bool{}, handleCells: opts.handleCells, varAt: map[*ir.Var]map[string]*ir.Var{}, handleOrigin: map[*ir.Var]*ir.Var{}, compInsts: map[*ir.Component][]componentInstance{}, methods: map[*ir.Var]map[*ir.Func][]*ir.Func{}, methodOwner: map[*ir.Func]*[]*ir.Func{}, methodOf: map[*ir.Func]handleMethod{}}
+	st := &inlineCompState{pkg: pkg, main: main, cycles: cycles, reactive: reactive, platform: opts.Platform, placed: feats.Placement, instanceState: feats.InstanceState, declarative: feats.Declarative, nativeEffects: feats.Effects, genericComponents: feats.GenericComponents, onList: onList, names: namesOrOwn(opts.names), demoted: map[*ir.Func]bool{}, handleCells: opts.handleCells, varAt: map[*ir.Var]map[string]*ir.Var{}, handleOrigin: map[*ir.Var]*ir.Var{}, compInsts: map[*ir.Component][]componentInstance{}, methods: map[*ir.Var]map[*ir.Func][]*ir.Func{}, methodOwner: map[*ir.Func]*[]*ir.Func{}, methodOf: map[*ir.Func]handleMethod{}}
 	st.readAbroad = handlesReadAbroad(pkg)
 	st.reach = testReachRoots(pkg, main, opts)
 	st.reach.instanceState = feats.InstanceState
@@ -384,6 +384,9 @@ type inlineCompState struct {
 	keep        map[*ir.Component]bool
 	reactive    map[*ir.Var]bool
 	platform    string
+	// declarative is whether the target builds its nodes from a description,
+	// as html and android do; their runtime instances build a stateful callee.
+	declarative bool
 	// placed is Features.Placement: every node is a protocol's, and a test
 	// reads an instance it reaches through the node that carries its id.
 	placed bool
@@ -593,6 +596,9 @@ func (st *inlineCompState) run() error {
 		}
 		return st.refuseCanvasInCycles()
 	}
+	if !st.declarative {
+		return st.refuseStatefulCalleesInCycles()
+	}
 	return nil
 }
 
@@ -696,22 +702,7 @@ func (st *inlineCompState) refuseStateInCycles() error {
 			}
 			return ir.Decline("", "%s: the recursive component %q declares %q, which reads its props; this target makes a component's functions the program's own by splicing it where it is written, and a recursion is never spliced -- pass what %q reads as its arguments, or compute it where %q is rendered", pos, c.Name, fn.Name, fn.Name, c.Name)
 		}
-		var found, lifetime *ir.NodeInst
-		_ = ir.WalkStmts(c.Stmts, func(s ir.Stmt) error {
-			n, ok := s.(*ir.NodeInst)
-			if !ok || found != nil || n.Component == nil || st.cycles[n.Component] {
-				return nil
-			}
-			if ir.IsTimerPrimitive(n.Component) || isEffectNode(n) {
-				lifetime = n
-				return ir.SkipAll
-			}
-			if len(n.Component.Vars) > 0 || holdsLifetime(n.Component.Stmts) {
-				found = n
-				return ir.SkipAll
-			}
-			return nil
-		})
+		found, lifetime := st.statefulInCycle(c)
 		if lifetime != nil {
 			// A timer is the platform override's primitive by now, positioned in
 			// that package; the declaration is the nearest place the program wrote.
@@ -722,10 +713,55 @@ func (st *inlineCompState) refuseStateInCycles() error {
 			return ir.Decline("", "%s: the recursive component %q places a timer or effect in its own body; this target keeps a lifetime's handle only by splicing it where it is written, and a recursion is never spliced -- place it in what renders %q", pos, c.Name, c.Name)
 		}
 		if found != nil {
-			return fmt.Errorf("%s: %q has state of its own and is written in the recursive component %q; this target keeps a component's state only by splicing it where it is written, and a recursion is never spliced -- keep the state in what renders %q and pass it in as props", nodePos(found), found.Component.Name, c.Name, c.Name)
+			return statefulCalleeDecline(found, c)
 		}
 	}
 	return nil
+}
+
+// refuseStatefulCalleesInCycles is what a target keeping an instance's state
+// that is not declarative -- fyne, gtk4, win32 -- still cannot answer: a recursion
+// is a runtime instance there, with state of its own, but a stateful component
+// written in its body was rendered through a method no instance declares, and
+// the program did not compile.
+func (st *inlineCompState) refuseStatefulCalleesInCycles() error {
+	for _, c := range st.pkg.Components {
+		if c == nil || !st.cycles[c] {
+			continue
+		}
+		if found, _ := st.statefulInCycle(c); found != nil {
+			return statefulCalleeDecline(found, c)
+		}
+	}
+	return nil
+}
+
+// statefulInCycle is the first node in the recursive component c's body that
+// keeps state of its own: a timer or effect (lifetime), or a component with
+// vars or a lifetime (found).
+func (st *inlineCompState) statefulInCycle(c *ir.Component) (found, lifetime *ir.NodeInst) {
+	_ = ir.WalkStmts(c.Stmts, func(s ir.Stmt) error {
+		n, ok := s.(*ir.NodeInst)
+		if !ok || found != nil || n.Component == nil || st.cycles[n.Component] {
+			return nil
+		}
+		if ir.IsTimerPrimitive(n.Component) || isEffectNode(n) {
+			if lifetime == nil {
+				lifetime = n
+			}
+			return nil
+		}
+		if len(n.Component.Vars) > 0 || holdsLifetime(n.Component.Stmts) {
+			found = n
+			return ir.SkipAll
+		}
+		return nil
+	})
+	return found, lifetime
+}
+
+func statefulCalleeDecline(found *ir.NodeInst, c *ir.Component) error {
+	return ir.Decline("", "%s: %q has state of its own and is written in the recursive component %q; this target keeps a component's state only by splicing it where it is written, and a recursion is never spliced -- keep the state in what renders %q and pass it in as props", nodePos(found), found.Component.Name, c.Name, c.Name)
 }
 
 // propReadingFunc is a function c declares that reads one of c's props.
@@ -1194,6 +1230,9 @@ func (st *inlineCompState) inlineStmtCtx(s ir.Stmt, rc reactiveCtx) ([]ir.Stmt, 
 			// The one place that knows: this instantiation is built while the
 			// program runs, so the declaration needs a runtime of its own.
 			n.Component.RuntimeInstance = true
+			if st.cycles[n.Component] {
+				st.markCycleRuntime(n.Component)
+			}
 			return []ir.Stmt{n}, chCh || anyHandlerCh, nil
 		}
 		if !st.inlinable(n.Component) {
@@ -1530,26 +1569,11 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 
 	bindings := map[string]ir.Expr{}
 	for _, p := range comp.Props {
-		var val ir.Expr
-		for _, arg := range n.Props {
-			if arg.Name == p.Name {
-				val = arg.Value
-				break
-			}
-		}
-		if val == nil {
-			val = p.Default
-		}
-		if val == nil {
-			// A stdlib prop with no declared default renders as its type's
-			// zero value, which is what leaving one out means. Binding nothing
-			// left the parameter's name standing in the inlined body, which
-			// only ever mattered for a body that *reads* a prop the call site
-			// omitted -- a platform override does, so `style` on a
-			// `rect(x, y, w, h)` emitted an identifier nothing declares.
-			val = ir.ZeroExpr(p.Type)
-		}
-		if val != nil {
+		// A prop left out with no default is bound to its zero, not left
+		// unbound: the parameter's name would stand in the inlined body, and
+		// a platform override reading one -- `style` on a `rect(x, y, w, h)`
+		// -- emitted an identifier nothing declares.
+		if val := n.PropValue(p); val != nil {
 			bindings[p.Name] = val
 		}
 	}

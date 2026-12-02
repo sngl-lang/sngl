@@ -14,12 +14,14 @@ import (
 
 	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/codegen"
+	snglI18n "duckfam.us/sngl/codegen/i18n"
 	"duckfam.us/sngl/internal/buildhost"
 	"duckfam.us/sngl/internal/checker"
 	"duckfam.us/sngl/internal/parser"
 	"duckfam.us/sngl/internal/plugin"
 	"duckfam.us/sngl/internal/trust"
 	"duckfam.us/sngl/ir"
+	goi18n "duckfam.us/sngl/pkg/go/i18n"
 )
 
 // CheckConfig is what a check of one package needs beyond the document.
@@ -113,6 +115,12 @@ func Check(doc *ast.Document, cfg CheckConfig) (*ir.Package, error) {
 			}
 			return pkg, d
 		}
+	}
+	// The project's i18n manifest is part of the program: every target that
+	// carries one reads it, so one that does not parse is this program's
+	// error, not a fault of whichever generator reads it first.
+	if _, err := goi18n.LoadManifest(fsys, snglI18n.ManifestFileName); err != nil {
+		return pkg, fmt.Errorf("%s: %w", snglI18n.ManifestFileName, err)
 	}
 	return pkg, nil
 }

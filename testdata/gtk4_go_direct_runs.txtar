@@ -21,7 +21,7 @@ import ui "sngl:ui"
 func say(s string)
 
 output {
-    go(cgo="direct") {
+    go(cgo=direct) {
         gtk4
     }
 }
@@ -64,8 +64,8 @@ package main
 import "C"
 
 import (
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fmt"
+	"image/color"
 	"os"
 	"runtime"
 	"slices"
@@ -103,8 +103,8 @@ type _NamedKey struct {
 }
 
 type Style struct {
-	Fill        snglcolor.Color
-	Stroke      snglcolor.Color
+	Fill        color.NRGBA
+	Stroke      color.NRGBA
 	StrokeWidth float64
 	LineCap     string
 	LineJoin    string
@@ -1330,7 +1330,7 @@ func _appQuit() {
 	}
 }
 
-func Source(ctx *C.cairo_t, c snglcolor.Color) {
+func Source(ctx *C.cairo_t, c color.NRGBA) {
 	C.cairo_set_source_rgba(ctx, C.double((float64(c.R) / 255.0)), C.double((float64(c.G) / 255.0)), C.double((float64(c.B) / 255.0)), C.double((float64(c.A) / 255.0)))
 }
 
@@ -4141,14 +4141,14 @@ func __drawing0_paint_handler(ctx *C.cairo_t) {
 	C.cairo_save(ctx)
 	C.cairo_new_sub_path(ctx)
 	C.cairo_arc(ctx, C.double(20.0), C.double(20.0), C.double((10.0 + float64(m.ticks))), C.double(0.0), C.double(6.283185307179586))
-	Paint(ctx, Style{Fill: snglcolor.Color{R: 51, G: 102, B: 204, A: 255}, Stroke: snglcolor.Color{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
+	Paint(ctx, Style{Fill: color.NRGBA{R: 51, G: 102, B: 204, A: 255}, Stroke: color.NRGBA{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
 	C.cairo_restore(ctx)
 }
 
 func __drawing1_paint_handler(ctx *C.cairo_t) {
 	C.cairo_save(ctx)
 	C.cairo_rectangle(ctx, C.double(0.0), C.double(0.0), C.double(20.0), C.double(20.0))
-	Paint(ctx, Style{Fill: snglcolor.Color{G: 170, A: 255}, Stroke: snglcolor.Color{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
+	Paint(ctx, Style{Fill: color.NRGBA{G: 170, A: 255}, Stroke: color.NRGBA{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
 	C.cairo_restore(ctx)
 }
 
@@ -4309,9 +4309,9 @@ package main
 #include "sngl_shims.h"
 #include <stdint.h>
 
-extern void snglCallback_gpointer__void_503c80a57db5(gpointer, void *);
-extern void snglCallback_gpointer_gpointer__void_503c80a57db5(gpointer, gpointer, void *);
-extern void snglCallback_void__void_503c80a57db5(void *);
+extern void snglCallback_gpointer__void_816146aa1825(gpointer, void *);
+extern void snglCallback_gpointer_gpointer__void_816146aa1825(gpointer, gpointer, void *);
+extern void snglCallback_void__void_816146aa1825(void *);
 extern void snglStatic__canvasDraw(GtkWidget *, cairo_t *, int, int, gpointer);
 extern void snglStatic__imagePressed(gpointer, int, double, double, gpointer);
 extern int snglStatic__onSignal(gpointer);
@@ -4333,7 +4333,7 @@ extern int snglStatic__labelMode(GtkWidget *);
 extern void snglStatic__labelMeasure(GtkWidget *, int, int, int *, int *, int *, int *);
 extern void snglStatic__labelAllocate(GtkWidget *, int, int, int);
 extern void snglStatic__menuActivate(gpointer, gpointer, gpointer);
-extern void snglRelease_503c80a57db5(void *);
+extern void snglRelease_816146aa1825(void *);
 
 static void *sngl_context(uintptr_t i) { return (void *)i; }
 */
@@ -4367,44 +4367,44 @@ func snglClosure(ctx unsafe.Pointer) any {
 // A value C holds is registered as a closure is, and let go the same way.
 func snglRelease(ctx unsafe.Pointer) { cbind.Release(int(uintptr(ctx)) - snglContextBase) }
 
-//export snglRelease_503c80a57db5
-func snglRelease_503c80a57db5(ctx unsafe.Pointer) { snglRelease(ctx) }
+//export snglRelease_816146aa1825
+func snglRelease_816146aa1825(ctx unsafe.Pointer) { snglRelease(ctx) }
 
 // snglReleasePtr is snglRelease as the function pointer C calls.
-func snglReleasePtr() *[0]byte { return (*[0]byte)(C.snglRelease_503c80a57db5) }
+func snglReleasePtr() *[0]byte { return (*[0]byte)(C.snglRelease_816146aa1825) }
 
-//export snglCallback_gpointer__void_503c80a57db5
-func snglCallback_gpointer__void_503c80a57db5(a0 C.gpointer, ctx unsafe.Pointer) {
+//export snglCallback_gpointer__void_816146aa1825
+func snglCallback_gpointer__void_816146aa1825(a0 C.gpointer, ctx unsafe.Pointer) {
 	fn, ok := snglClosure(ctx).(func(C.gpointer))
 	if ok {
 		fn(a0)
 	}
 }
 
-// snglCallback_gpointer__voidPtr is snglCallback_gpointer__void_503c80a57db5 as the function pointer C calls.
-func snglCallback_gpointer__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_gpointer__void_503c80a57db5) }
+// snglCallback_gpointer__voidPtr is snglCallback_gpointer__void_816146aa1825 as the function pointer C calls.
+func snglCallback_gpointer__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_gpointer__void_816146aa1825) }
 
-//export snglCallback_gpointer_gpointer__void_503c80a57db5
-func snglCallback_gpointer_gpointer__void_503c80a57db5(a0 C.gpointer, a1 C.gpointer, ctx unsafe.Pointer) {
+//export snglCallback_gpointer_gpointer__void_816146aa1825
+func snglCallback_gpointer_gpointer__void_816146aa1825(a0 C.gpointer, a1 C.gpointer, ctx unsafe.Pointer) {
 	fn, ok := snglClosure(ctx).(func(C.gpointer, C.gpointer))
 	if ok {
 		fn(a0, a1)
 	}
 }
 
-// snglCallback_gpointer_gpointer__voidPtr is snglCallback_gpointer_gpointer__void_503c80a57db5 as the function pointer C calls.
-func snglCallback_gpointer_gpointer__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_gpointer_gpointer__void_503c80a57db5) }
+// snglCallback_gpointer_gpointer__voidPtr is snglCallback_gpointer_gpointer__void_816146aa1825 as the function pointer C calls.
+func snglCallback_gpointer_gpointer__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_gpointer_gpointer__void_816146aa1825) }
 
-//export snglCallback_void__void_503c80a57db5
-func snglCallback_void__void_503c80a57db5(ctx unsafe.Pointer) {
+//export snglCallback_void__void_816146aa1825
+func snglCallback_void__void_816146aa1825(ctx unsafe.Pointer) {
 	fn, ok := snglClosure(ctx).(func())
 	if ok {
 		fn()
 	}
 }
 
-// snglCallback_void__voidPtr is snglCallback_void__void_503c80a57db5 as the function pointer C calls.
-func snglCallback_void__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_void__void_503c80a57db5) }
+// snglCallback_void__voidPtr is snglCallback_void__void_816146aa1825 as the function pointer C calls.
+func snglCallback_void__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_void__void_816146aa1825) }
 
 // snglStatic__canvasDrawFn is the program's function C calls snglStatic__canvasDraw for, which the call handing it to C sets.
 var snglStatic__canvasDrawFn func(*C.GtkWidget, *C.cairo_t, int, int, C.gpointer)
@@ -4761,4 +4761,4 @@ static inline void snglFree_g_free(void *p) {
 
 #endif
 -- run/go/gtk4 --
-pass sha256:e220cfd696983ec361a6081e869e7bcf
+pass sha256:95081bd376449fb5430aebf5e1a8c519

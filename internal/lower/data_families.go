@@ -364,6 +364,11 @@ func (d *dataFamilies) loop(fam *ir.Component, fs *ir.For, depth int) ir.Expr {
 			}
 		}
 	}
+	// A body rendering no member contributes no records, whatever the list
+	// holds.
+	if len(body) == 0 {
+		return nil
+	}
 	if len(body) != 1 {
 		d.fail(fs, "a `for` among the records of %s renders one member each time round", fam.Name)
 		return nil
@@ -523,6 +528,10 @@ func (d *dataFamilies) recordType(fam *ir.Component) *ir.Type {
 	return &ir.Type{Kind: ir.TypeStruct, Decl: fam.Record}
 }
 
+// fail records the first population of a data family the lowering cannot
+// turn into records, at the position it was written. Each is a program that
+// checked clean and a shape this lowering has no records for, so it is an
+// ir.Declined, not a fault.
 func (d *dataFamilies) fail(at any, format string, args ...any) {
 	if d.err != nil {
 		return
@@ -530,18 +539,23 @@ func (d *dataFamilies) fail(at any, format string, args ...any) {
 	msg := fmt.Sprintf(format, args...)
 	switch n := at.(type) {
 	case *ir.NodeInst:
-		d.err = fmt.Errorf("%s: %s", ir.NodePos(n), msg)
+		d.err = ir.Decline("", "%s: %s", ir.NodePos(n), msg)
 		return
 	case *ir.For:
 		if n.AST != nil {
-			d.err = fmt.Errorf("%s: %s", n.AST.Pos, msg)
+			d.err = ir.Decline("", "%s: %s", n.AST.Pos, msg)
 			return
 		}
 	case *ir.SlotInst:
 		if n.AST != nil {
-			d.err = fmt.Errorf("%s: %s", n.AST.Pos, msg)
+			d.err = ir.Decline("", "%s: %s", n.AST.Pos, msg)
+			return
+		}
+	case ir.Stmt:
+		if p := ir.StmtPos(n); p.IsValid() {
+			d.err = ir.Decline("", "%s: %s", p, msg)
 			return
 		}
 	}
-	d.err = fmt.Errorf("%s", msg)
+	d.err = ir.Decline("", "%s", msg)
 }

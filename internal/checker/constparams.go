@@ -38,14 +38,8 @@ func (c *checker) deferConstArg(pos ast.Pos, value ir.Expr, what string) {
 // is const. A name no prop declares, or a wildcard's, is left to the checks
 // that report it.
 func (c *checker) deferConstProp(pos ast.Pos, value ir.Expr, comp *ir.Component, name string) {
-	if comp == nil {
-		return
-	}
-	for _, p := range comp.Props {
-		if p.Name == name && p.Const {
-			c.deferConstArg(pos, value, constPropLabel(name, comp))
-			return
-		}
+	if p := comp.PropNamed(name); p != nil && p.Const {
+		c.deferConstArg(pos, value, constPropLabel(name, comp))
 	}
 }
 

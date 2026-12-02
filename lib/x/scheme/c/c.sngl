@@ -13,6 +13,11 @@ import gen "sngl:x/gen"
 // in reasonable time: GTK's takes a C parser minutes.
 gen.scheme(name="c", @generate(out, importPath) {
     if !importPath.startsWith("pkg:") {
+        var fault = headerFault(importPath, false)
+        if fault != "" {
+            error.raise("c:" + importPath + " " + fault, "import")
+            return
+        }
         link(out.file("c.sngl"), importPath, false, [], [], [])
         return
     }
@@ -31,6 +36,11 @@ gen.scheme(name="c", @generate(out, importPath) {
         return
     }
     var header = spec.substring(slash + 1, spec.length())
+    var fault = headerFault(header, true)
+    if fault != "" {
+        error.raise("c:" + importPath + " " + fault, "import")
+        return
+    }
     var cflags = pkgConfig(["--cflags", lib])
     var ldflags = pkgConfig(["--libs", lib])
     // What pkg-config read to answer: the library's .pc file, and the
@@ -43,6 +53,33 @@ gen.scheme(name="c", @generate(out, importPath) {
     }
     link(out.file("c.sngl"), header, true, cflags, ldflags, inputs)
 })
+
+// Why header cannot be what a C `#include` names, or "" where it can: an
+// include takes no control character, and the delimiter that closes it, `"`
+// or `>`, ends it. Left to the build, `c:` with a NUL in it wrote a Go
+// preamble gofmt refused. The checker refuses the same of every c.link, this
+// one's included; checked here too, the error names the import rather than
+// the file the scheme wrote.
+func headerFault(header string, system bool) string {
+    if header.length() == 0 {
+        return "names no header"
+    }
+    var c = 0
+    for c < 32 {
+        if header.contains(string.fromCodePoint(c)) {
+            return "names no header: a header's name holds no control character"
+        }
+        c += 1
+    }
+    if header.contains(string.fromCodePoint(127)) {
+        return "names no header: a header's name holds no control character"
+    }
+    var close = system ? ">" : "\""
+    if header.contains(close) {
+        return "names no header: " + close + " would end the #include that names it"
+    }
+    return ""
+}
 
 // The fields pkg-config prints for args, which fail the import when it does.
 func pkgConfig(args list[string]) list[string] {

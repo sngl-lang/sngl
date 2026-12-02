@@ -106,3 +106,24 @@ component main node {
 		t.Errorf("expected the ordinary parse error, got: %s", err)
 	}
 }
+
+// Recovery can end a parameter at its `const`, `:` or `@` marker, and an enum
+// at its type parameters. The builder read on past the end of either, and the
+// panic surfaced as "parser panic: index out of range" alongside the real
+// errors.
+func TestTruncatedRecoveryDoesNotPanic(t *testing.T) {
+	for _, src := range []string{
+		"func f(const) {}\n",
+		"func f(e enum[T] { a }) {}\n",
+		"var e enum[T] { a }\n",
+	} {
+		_, err := parser.Parse("truncated.sngl", []byte(src))
+		if err == nil {
+			t.Errorf("%q parsed without error", src)
+			continue
+		}
+		if strings.Contains(err.Error(), "parser panic") {
+			t.Errorf("%q: builder panicked: %s", src, err)
+		}
+	}
+}

@@ -114,6 +114,22 @@ func exprLiteralAnyIR(e ir.Expr) any {
 	return codegen.IRLiteralAny(e)
 }
 
+// measurementAttr is a measurement literal as the attribute it is written as:
+// the pixels it comes to, an em being ir.CanvasEmPx of them -- a canvas's
+// `width=400px` is `width="400"` and `2em` is `"32"` -- which is what the
+// client writes of it too (setAttr). Its digits alone made `2em` two pixels.
+func measurementAttr(e ir.Expr) (string, bool) {
+	lit, ok := e.(*ir.Literal)
+	if !ok || lit.Suffix == "" {
+		return "", false
+	}
+	px, ok := ir.MeasurementPx(lit, ir.CanvasEmPx)
+	if !ok {
+		return "", false
+	}
+	return ir.FormatUnitMagnitude(px), true
+}
+
 // copyAttr is the attribute a copy of a node a test indexes carries its key in
 // (ir.CopyProp), beside the data-sngl-id naming the node.
 const copyAttr = "data-sngl-copy"

@@ -584,7 +584,7 @@ func (c *compilation) BuildMutationModel(req *codegen.Request, analysis *codegen
 				label = fmt.Sprintf("page %q", doc.Page.ID)
 			}
 			if prev, dup := seenPaths[name]; dup {
-				return nil, fmt.Errorf("html: %s is written to %s, as %s is", label, name, prev)
+				return nil, ir.Decline("html", "html: %s is written to %s, as %s is", label, name, prev)
 			}
 			seenPaths[name] = label
 		}
@@ -962,6 +962,10 @@ func newHTMLGen(pkg *ir.Package, lang codegen.LangTranslator, opts htmlConfig, s
 // each written where a call reached it.
 var elementHelpers = []struct{ name, js string }{
 	{"_snglFire", "function _snglFire(el, type) { el.dispatchEvent(new Event(type, { bubbles: true })); }"},
+	{"_snglPressKey", "function _snglPressKey(el, key) { el.dispatchEvent(new KeyboardEvent(\"keydown\", { key, bubbles: true })); }"},
+	{"_snglMarkEdited", "function _snglMarkEdited(el) { el.__snglEdited = true; }"},
+	{"_snglTakeEdit", "function _snglTakeEdit(el) { const e = el.__snglEdited === true; el.__snglEdited = false; return e; }"},
+	{"_snglCommitEdit", "function _snglCommitEdit(el) { if (el.__snglEdited === true) el.dispatchEvent(new Event(\"change\")); }"},
 	{"_snglSetValue", "function _snglSetValue(el, v) { el.value = v; }"},
 	{"_snglHoldValue", "function _snglHoldValue(el) { if (Object.hasOwn(el, \"value\")) return; const own = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, \"value\"); Object.defineProperty(el, \"value\", { configurable: true, get() { return own.get.call(el); }, set(v) {} }); const done = () => { removeEventListener(\"pointerup\", done, true); removeEventListener(\"pointercancel\", done, true); delete el.value; }; addEventListener(\"pointerup\", done, true); addEventListener(\"pointercancel\", done, true); }"},
 	{"_snglSetChecked", "function _snglSetChecked(el, v) { el.checked = v; }"},
@@ -2897,7 +2901,7 @@ func canvasScalingCSS(n *ir.NodeInst, isCanvas bool) string {
 	case canvasutil.ScaleFit:
 		// aspect-ratio rather than height:auto alone: the backing store's own
 		// dimensions move at runtime, and the box must not follow them.
-		w, h := canvasIntProp(n, "width"), canvasIntProp(n, "height")
+		w, h := n.CanvasPx("width"), n.CanvasPx("height")
 		if w <= 0 || h <= 0 {
 			return "width:100%"
 		}
@@ -3841,6 +3845,9 @@ func (g *htmlGen) evalStaticString(props map[string]ir.Expr, key string) string 
 	}
 	if codegen.IRIsLiteral(v) {
 		if s, ok := codegen.IRLiteralString(v); ok {
+			return s
+		}
+		if s, ok := measurementAttr(v); ok {
 			return s
 		}
 		return fmt.Sprintf("%v", exprLiteralAnyIR(v))

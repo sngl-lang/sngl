@@ -112,7 +112,7 @@ sha256:87d4ea9b612de26914cc9d77b142c832
   ]
 }
 -- testrun/win32/c/app.sngl/counter/1 --
-sha256:6d197eca7ec2415b9482b85490b575c2
+sha256:4c486046ddb2229ffc042d070efe27ae
 {
   "results": [
     {
@@ -134,7 +134,7 @@ sha256:6d197eca7ec2415b9482b85490b575c2
   ]
 }
 -- testrun/win32/go/app.sngl/counter/1 --
-sha256:7de65ef87b9c37331de26d46322fe0d5
+sha256:2266aa0dee92b50383914ee4efc84bee
 {
   "results": [
     {

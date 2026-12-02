@@ -6621,8 +6621,8 @@ import "C"
 
 import (
 	"duckfam.us/sngl/lib/platform/gtk4/cgo"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fmt"
+	"image/color"
 	"os"
 	"runtime"
 	"slices"
@@ -6700,8 +6700,8 @@ type _NamedKey struct {
 }
 
 type Style struct {
-	Fill        snglcolor.Color
-	Stroke      snglcolor.Color
+	Fill        color.NRGBA
+	Stroke      color.NRGBA
 	StrokeWidth float64
 	LineCap     string
 	LineJoin    string
@@ -6883,7 +6883,7 @@ type snglState struct {
 	fit                 string
 	width               float64
 	iconShown           bool
-	iconColor           snglcolor.Color
+	iconColor           color.NRGBA
 	loads               int
 	failed              string
 	missing             string
@@ -7925,7 +7925,7 @@ func _appQuit() {
 	}
 }
 
-func Source(ctx cgo.CairoContext, c snglcolor.Color) {
+func Source(ctx cgo.CairoContext, c color.NRGBA) {
 	cgo.CairoSetSourceRgba(ctx, (float64(c.R) / 255.0), (float64(c.G) / 255.0), (float64(c.B) / 255.0), (float64(c.A) / 255.0))
 }
 
@@ -10322,7 +10322,7 @@ func __effect0_mount() {
 			_rtImageSetFit(m.frame, m.fit)
 			m.width = 41.5
 			_rtDrawingSetWidth(m.__drawing0, m.width)
-			m.iconColor = snglcolor.Color{B: 255, A: 255}
+			m.iconColor = color.NRGBA{B: 255, A: 255}
 			m.url__r0 = "words.png"
 			for __inst1_live_ui, _ := range m.__inst1_live {
 				__file_state0__set_path(m.__inst1_live[__inst1_live_ui], m.url__r0)
@@ -10568,7 +10568,7 @@ func __renderSlot1(parent cgo.Widget) {
 					_rtDrawingOnPaint(__drawing1, func(ctx cgo.CairoContext) {
 						cgo.CairoSave(ctx)
 						cgo.CairoRectangle(ctx, 0.0, 0.0, 8.0, 8.0)
-						Paint(ctx, Style{Fill: m.iconColor, Stroke: snglcolor.Color{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
+						Paint(ctx, Style{Fill: m.iconColor, Stroke: color.NRGBA{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
 						cgo.CairoRestore(ctx)
 					})
 					__place2_i_ref0 := snglSome(m.__anchor1)
@@ -10622,7 +10622,7 @@ func Frame__1_failed_handler() {
 func __drawing0_paint_handler(ctx cgo.CairoContext) {
 	cgo.CairoSave(ctx)
 	cgo.CairoRectangle(ctx, 0.0, 0.0, m.width, 10.0)
-	Paint(ctx, Style{Fill: snglcolor.Color{G: 255, A: 255}, Stroke: snglcolor.Color{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
+	Paint(ctx, Style{Fill: color.NRGBA{G: 255, A: 255}, Stroke: color.NRGBA{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
 	cgo.CairoRestore(ctx)
 }
 
@@ -10730,7 +10730,7 @@ func snglInit() {
 	m.fit = "contain"
 	m.width = 30.0
 	m.iconShown = true
-	m.iconColor = snglcolor.Color{R: 255, A: 255}
+	m.iconColor = color.NRGBA{R: 255, A: 255}
 	m.loads = 0
 	m.failed = ""
 	m.missing = ""
@@ -10863,4 +10863,4 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/c/gtk4 --
 pass sha256:eb59e9197e9d7188328569b692ec9ce4
 -- run/go/gtk4 --
-pass sha256:8c1c6f0a67f464db59601d4e74a46e2f
+pass sha256:2fbdc74539dec32f54acee9e5b06b93d

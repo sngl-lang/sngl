@@ -1,0 +1,45 @@
+A handler in a branch calls a method of a stateful component through its
+`#id`, and writes a place reading its own parameter, which passHandleBlocks
+cannot raise to the site, so there is no one instance's method to call. The
+refusal was a plain error rather than an ir.Declined, and bubbletea panicked
+in Go codegen on a ternary instead.
+
+declines: main.sngl:28:17: `hit.reset()` calls a method of the node
+
+-- main.sngl --
+import ui "sngl:ui"
+
+output {
+    go {
+        fyne
+        bubbletea
+    }
+}
+
+component counter ui.node {
+    var n = 0
+
+    func reset() {
+        n = 0
+    }
+    ui.button(text="n{n}", @click { n = n + 1 })
+}
+
+component badge ui.node {
+    var open = true
+    var marks = [0, 0]
+
+    ui.vbox {
+        if open {
+            counter #hit
+            ui.checkbox(label="reset", @change(on) {
+                marks[on ? 1 : 0] = 1
+                hit.reset()
+            })
+        }
+    }
+}
+
+ui.window {
+    badge
+}

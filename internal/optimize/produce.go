@@ -54,10 +54,7 @@ func (ctx *evalCtx) produce(fn *ir.Func, args []any) (any, bool) {
 		}
 	}
 
-	env, err := ctx.interpEnv()
-	if err != nil {
-		return nil, false
-	}
+	env := ctx.interpEnv()
 	rec := buildhost.NewRecorder()
 	outer := h.Recorder()
 	restore := h.Recording(rec)

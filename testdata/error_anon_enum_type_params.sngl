@@ -1,0 +1,4 @@
+// An enum written in place takes no type parameters, and the formatter keeps
+// the ones written: it dropped them, which made the error disappear.
+func anonEnum(e enum[T any] { a, b }) { // ERROR(check) "an enum written in place takes no type parameters"
+}

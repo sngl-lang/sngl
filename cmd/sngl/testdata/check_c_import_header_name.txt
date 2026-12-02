@@ -1,0 +1,43 @@
+# A c: import names a header an #include can name: one with no control
+# character, and none of the delimiter that would close the include. Left to
+# the build, a NUL in the name was written into a Go preamble gofmt refused.
+! sngl check empty.sngl
+stderr 'c: names no header'
+! sngl check control.sngl
+stderr 'names no header: a header.s name holds no control character'
+! sngl check quote.sngl
+stderr 'names no header: " would end the #include that names it'
+
+-- empty.sngl --
+import c "sngl:x/c"
+import h "c:"
+import ui "sngl:ui"
+
+#[c.native("abs")]
+func cabs(n int) int
+
+ui.window {
+    ui.text(value=string(cabs(-1)))
+}
+-- control.sngl --
+import c "sngl:x/c"
+import h "c:lib.h"
+import ui "sngl:ui"
+
+#[c.native("abs")]
+func cabs(n int) int
+
+ui.window {
+    ui.text(value=string(cabs(-1)))
+}
+-- quote.sngl --
+import c "sngl:x/c"
+import h "c:lib\".h"
+import ui "sngl:ui"
+
+#[c.native("abs")]
+func cabs(n int) int
+
+ui.window {
+    ui.text(value=string(cabs(-1)))
+}

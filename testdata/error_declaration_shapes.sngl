@@ -1,0 +1,16 @@
+// Pins a struct field or parameter declared twice, a default on a variadic
+// parameter, and an untyped lambda parameter nothing types.
+struct Dup {
+    a int
+    a string // ERROR(check) "duplicate struct field \"a\""
+}
+
+func dup(x int, x string) { // ERROR(check) "duplicate parameter \"x\""
+}
+
+func vari(xs ...int = [1]) { // ERROR(check) "parameter \"xs\" collects the arguments past the others, so it has no default"
+}
+
+func lam() {
+    var f = func(x) => x // ERROR(check) "lambda parameter \"x\" needs a type"
+}

@@ -4662,6 +4662,7 @@ import (
 	"duckfam.us/sngl/lib/platform/gtk4/cgo"
 	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fmt"
+	"image/color"
 	"os"
 	"runtime"
 	"slices"
@@ -4739,7 +4740,7 @@ type Style struct {
 	Left           *Measurement
 	Right          *Measurement
 	ZIndex         *int
-	Color          *snglcolor.Color
+	Color          *color.NRGBA
 	FontSize       *Measurement
 	FontFamily     string
 	FontWeight     string
@@ -4747,9 +4748,9 @@ type Style struct {
 	TextAlign      string
 	MaxLines       *int
 	WhiteSpace     string
-	Background     *snglcolor.Color
+	Background     *color.NRGBA
 	BorderRadius   *Measurement
-	BorderColor    *snglcolor.Color
+	BorderColor    *color.NRGBA
 	BorderWidth    *Measurement
 	Border         string
 	BorderBottom   string
@@ -6380,7 +6381,7 @@ func CssOf(s Style) string {
 	if s.Color == nil {
 		__lt39 = ""
 	} else {
-		__lt39 = (*(s.Color)).Hex()
+		__lt39 = snglcolor.Hex((*(s.Color)))
 	}
 	var __lt41 string
 	if s.FontSize == nil {
@@ -6428,7 +6429,7 @@ func CssOf(s Style) string {
 	if s.Background == nil {
 		__lt45 = ""
 	} else {
-		__lt45 = (*(s.Background)).Hex()
+		__lt45 = snglcolor.Hex((*(s.Background)))
 	}
 	var __lt47 string
 	if s.BorderRadius == nil {
@@ -6446,7 +6447,7 @@ func CssOf(s Style) string {
 	if s.BorderColor == nil {
 		__lt48 = ""
 	} else {
-		__lt48 = (*(s.BorderColor)).Hex()
+		__lt48 = snglcolor.Hex((*(s.BorderColor)))
 	}
 	var __lt50 string
 	if s.BorderWidth == nil {
@@ -7839,16 +7840,16 @@ func __effect0_mount() {
 			m.flip = true
 			var __lt95 Style
 			if m.flip {
-				__lt95 = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(snglcolor.Color{G: 255, B: 255, A: 255}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
+				__lt95 = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(color.NRGBA{G: 255, B: 255, A: 255}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
 			} else {
-				__lt95 = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(snglcolor.Color{B: 255, A: 255}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
+				__lt95 = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(color.NRGBA{B: 255, A: 255}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
 			}
 			_applyLook(m.__n0, LookOf(__lt95))
 			var __lt96 Style
 			if m.flip {
 				__lt96 = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
 			} else {
-				__lt96 = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(snglcolor.Color{R: 255, B: 255, A: 255}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
+				__lt96 = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(color.NRGBA{R: 255, B: 255, A: 255}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
 			}
 			_applyLook(m.__n1, LookOf(__lt96))
 		}
@@ -7976,9 +7977,9 @@ func snglBuild() {
 	_rtBoxAppend(m.__n2, m.__n4)
 	var __lt97 Style
 	if m.flip {
-		__lt97 = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(snglcolor.Color{G: 255, B: 255, A: 255}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
+		__lt97 = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(color.NRGBA{G: 255, B: 255, A: 255}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
 	} else {
-		__lt97 = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(snglcolor.Color{B: 255, A: 255}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
+		__lt97 = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(color.NRGBA{B: 255, A: 255}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
 	}
 	m.__n0 = cgo.GtkButtonNew()
 	cgo.GtkButtonSetLabel((cgo.PGtkButton)(unsafe.Pointer(m.__n0)), "changed")
@@ -7989,7 +7990,7 @@ func snglBuild() {
 	if m.flip {
 		__lt98 = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
 	} else {
-		__lt98 = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(snglcolor.Color{R: 255, B: 255, A: 255}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
+		__lt98 = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(color.NRGBA{R: 255, B: 255, A: 255}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
 	}
 	m.__n1 = cgo.GtkButtonNew()
 	cgo.GtkButtonSetLabel((cgo.PGtkButton)(unsafe.Pointer(m.__n1)), "unstyled")
@@ -8106,4 +8107,4 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/c/gtk4 --
 pass sha256:0dab653ec1ae90ed892cf488be43318e
 -- run/go/gtk4 --
-pass sha256:8e52d57dac6b4429e9a790d52253bc3d
+pass sha256:29afd4a23742123bfdcfa70e69176c7c

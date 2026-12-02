@@ -37,6 +37,7 @@ import (
 	"duckfam.us/sngl/pkg/go/snglcolor"
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
+	"image/color"
 	"os"
 )
 
@@ -88,7 +89,7 @@ type Style struct {
 	Left           *Measurement
 	Right          *Measurement
 	ZIndex         *int
-	Color          *snglcolor.Color
+	Color          *color.NRGBA
 	FontSize       *Measurement
 	FontFamily     string
 	FontWeight     string
@@ -96,9 +97,9 @@ type Style struct {
 	TextAlign      string
 	MaxLines       *int
 	WhiteSpace     string
-	Background     *snglcolor.Color
+	Background     *color.NRGBA
 	BorderRadius   *Measurement
-	BorderColor    *snglcolor.Color
+	BorderColor    *color.NRGBA
 	BorderWidth    *Measurement
 	Border         string
 	BorderBottom   string
@@ -165,10 +166,10 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	}
 	l := lipgloss.NewStyle()
 	if words && (s.Color != nil) {
-		l = l.Foreground(lipgloss.Color((*(s.Color)).Hex()))
+		l = l.Foreground(lipgloss.Color(snglcolor.Hex((*(s.Color)))))
 	}
 	if s.Background != nil {
-		l = l.Background(lipgloss.Color((*(s.Background)).Hex()))
+		l = l.Background(lipgloss.Color(snglcolor.Hex((*(s.Background)))))
 	}
 	if words && ((s.FontWeight == "bold") || (s.FontWeight == "bolder")) {
 		l = l.Bold(true)
@@ -191,7 +192,7 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	if __lt4 {
 		l = l.Border(BorderOf(s))
 		if s.BorderColor != nil {
-			l = l.BorderForeground(lipgloss.Color((*(s.BorderColor)).Hex()))
+			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
 		}
 	}
 	l = l.MarginTop(Side(s.Margin, s.MarginY, s.MarginTop, false))
@@ -414,7 +415,7 @@ func (m Model) View() tea.View {
 		contentChildren = append(contentChildren, content_0)
 		var content_1 string
 		content_1Text := fmt.Sprint("black")
-		content_1 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(snglcolor.Color{A: 255}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(snglcolor.Color{A: 255}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), content_1Text).Render(content_1Text)
+		content_1 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{A: 255}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(color.NRGBA{A: 255}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), content_1Text).Render(content_1Text)
 		contentChildren = append(contentChildren, content_1)
 		var content_2 string
 		content_2Text := fmt.Sprint("flush top")
@@ -448,10 +449,10 @@ package main
 
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/widget"
+	"image/color"
 	"os"
 )
 
@@ -510,11 +511,11 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__n0.OnVisible = m.__n0_visible_handler
 	m.__n1 = fynelayout.NewVBox()
 	m.__n1__box = fynelayout.NewBox(m.__n1)
-	m.__n1__box.SetLook(fynelayout.Look{Gap: 8.0, Cross: 1, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+	m.__n1__box.SetLook(fynelayout.Look{Gap: 8.0, Cross: 1, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 	m.__n2 = fynelayout.NewButton("", nil)
 	m.__n2__box = fynelayout.NewBox(m.__n2)
 	m.__n2.SetText("left")
-	m.__n2__box.SetLook(fynelayout.Look{MinWidth: 200.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}, TextAlign: 1})
+	m.__n2__box.SetLook(fynelayout.Look{MinWidth: 200.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, TextAlign: 1})
 	m.__n2.OnTapped = m.__n2_click_handler
 	m.__n1.Add(m.__n2__box)
 	m.__n3 = widget.NewLabel("")
@@ -523,7 +524,7 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__n4 = widget.NewLabel("")
 	m.__n4__box = fynelayout.NewBox(m.__n4)
 	m.__n4.SetText("flush top")
-	m.__n4__box.SetLook(fynelayout.Look{PaddingRight: 16.0, PaddingBottom: 16.0, PaddingLeft: 16.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+	m.__n4__box.SetLook(fynelayout.Look{PaddingRight: 16.0, PaddingBottom: 16.0, PaddingLeft: 16.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 	m.__n1.Add(m.__n4__box)
 	m.__n5 = widget.NewLabel("")
 	m.__n5.SetText("plain")
@@ -3834,9 +3835,9 @@ private class FlexedNode : Modifier.Node() {
     }
 }
 -- run/go/bubbletea --
-pass sha256:64ce846d370ff4c6c0511dbbdb66e901
+pass sha256:77d8ddbf6458c80c13185f94328bb03e
 -- run/go/fyne --
-pass sha256:1fc8f09790df4a5ed182c98a2b5ef940
+pass sha256:059a42571ef7f9a02277c736ecd1222c
 -- run/go/gtk4 --
 pass sha256:6b6313a198a58a414d86cc2585efb348
 -- run/kotlin/android --

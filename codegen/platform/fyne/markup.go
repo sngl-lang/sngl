@@ -62,10 +62,12 @@ func markupSpec(tag string, props map[string]ir.Expr) (*fyneSpec, error) {
 		// md.document's are -- arrives through this, field by field.
 		sp.Setters["spanStyle"] = "SetSpanStyle"
 		sp.SetterArgs = map[string]func(ir.Expr) []ir.Expr{"spanStyle": spanStyleArgs}
-		if c, ok := props["color"]; ok && !codegen.SpanStyleKnownColor(c) {
-			sp.Setters["color"] = "SetColor"
-		} else {
+		// A color absent from props may still be written: harvestSpec leaves
+		// out a write reading a temp hoisted after the create.
+		if c, ok := props["color"]; ok && codegen.SpanStyleKnownColor(c) {
 			sp.CtorOnly["color"] = true
+		} else {
+			sp.Setters["color"] = "SetColor"
 		}
 	default:
 		return nil, fmt.Errorf("fyne: %s is not a markup primitive", tag)
@@ -122,7 +124,7 @@ func spanStyleArgs(v ir.Expr) []ir.Expr {
 
 // sizePx is a measurement as the float pixels Fyne takes.
 func sizePx(size ir.Expr) ir.Expr {
-	if px, ok := codegen.MeasurementPx(size, emPx); ok {
+	if px, ok := ir.MeasurementPx(size, emPx); ok {
 		return &ir.Literal{Type: ir.TypFloat, Value: ir.FormatUnitMagnitude(px)}
 	}
 	if ud := ir.UnitDeclOf(size.ExprType()); ud != nil {
@@ -166,7 +168,7 @@ func spanStyleChain(props map[string]ir.Expr) string {
 				fmt.Fprintf(&b, ".WithRGBA(%d, %d, %d, %d)", c.R, c.G, c.B, c.A)
 			}
 		case "fontSize":
-			if px, ok := codegen.MeasurementPx(f.Value, emPx); ok && px > 0 {
+			if px, ok := ir.MeasurementPx(f.Value, emPx); ok && px > 0 {
 				fmt.Fprintf(&b, ".WithSize(%s)", float32Lit(px))
 			}
 		case "fontWeight":

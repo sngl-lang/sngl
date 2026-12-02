@@ -36,8 +36,8 @@ package main
 
 import (
 	"duckfam.us/sngl/lib/platform/gtk4/cgo"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fmt"
+	"image/color"
 	"os"
 	"runtime"
 	"slices"
@@ -521,7 +521,7 @@ func CairoContextFont(cr cgo.CairoContext, family string, size float64) {
 	cgo.CairoSetFontSize(cr, size)
 }
 
-func Source(ctx cgo.CairoContext, c snglcolor.Color) {
+func Source(ctx cgo.CairoContext, c color.NRGBA) {
 	cgo.CairoSetSourceRgba(ctx, (float64(c.R) / 255.0), (float64(c.G) / 255.0), (float64(c.B) / 255.0), (float64(c.A) / 255.0))
 }
 
@@ -2851,7 +2851,7 @@ func __n0_visible_handler(__visible bool) {
 func __drawing0_paint_handler(ctx cgo.CairoContext) {
 	cgo.CairoSave(ctx)
 	CairoContextFont(ctx, "serif", 16.0)
-	Source(ctx, snglcolor.Color{})
+	Source(ctx, color.NRGBA{})
 	cgo.CairoMoveTo(ctx, 4.0, 20.0)
 	cgo.CairoShowText(ctx, ("count: " + fmt.Sprint(m.n)))
 	cgo.CairoRestore(ctx)
@@ -2955,4 +2955,4 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/gtk4 --
-pass sha256:5e74245c37686f00c4b63cb26411fda7
+pass sha256:fe5dd846e56f4c74a23e54d43c04a462

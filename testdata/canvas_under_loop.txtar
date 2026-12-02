@@ -65,12 +65,12 @@ package main
 import (
 	snglcanvas "duckfam.us/sngl/pkg/go/canvas"
 	"duckfam.us/sngl/pkg/go/fynelayout"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fmt"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/canvas"
 	"fyne.io/fyne/v2/container"
+	"image/color"
 	"os"
 	"strings"
 )
@@ -90,8 +90,8 @@ type __anon_id_elem_4ccb28 struct {
 }
 
 type Style struct {
-	Fill        snglcolor.Color
-	Stroke      snglcolor.Color
+	Fill        color.NRGBA
+	Stroke      color.NRGBA
 	StrokeWidth float64
 	LineCap     string
 	LineJoin    string
@@ -463,7 +463,7 @@ func (c *__canvas0Instance) Set__on0(__v func()) {
 
 func (c *__canvas0Instance) _canvasDraw0(ctx *snglcanvas.Context) {
 	ctx.Save()
-	ApplyStyle(ctx, Style{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
+	ApplyStyle(ctx, Style{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
 	ctx.Circle(20.0, 20.0, (c.__prop___p0.Elem + c.__prop___p1))
 	ctx.Restore()
 }
@@ -507,7 +507,7 @@ func (c *__canvas1Instance) Set__p0(__v __anon_id_elem_4ccb28) {
 
 func (c *__canvas1Instance) _canvasDraw1(ctx *snglcanvas.Context) {
 	ctx.Save()
-	ApplyStyle(ctx, Style{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
+	ApplyStyle(ctx, Style{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
 	ctx.Circle(20.0, 20.0, c.__prop___p0.Elem)
 	ctx.Restore()
 }
@@ -559,8 +559,8 @@ package main
 
 import (
 	"duckfam.us/sngl/lib/platform/gtk4/cgo"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fmt"
+	"image/color"
 	"os"
 	"runtime"
 	"slices"
@@ -622,8 +622,8 @@ type _NamedKey struct {
 }
 
 type Style struct {
-	Fill        snglcolor.Color
-	Stroke      snglcolor.Color
+	Fill        color.NRGBA
+	Stroke      color.NRGBA
 	StrokeWidth float64
 	LineCap     string
 	LineJoin    string
@@ -1428,7 +1428,7 @@ func _iconRefresh(box cgo.Widget) {
 	}
 }
 
-func Source(ctx cgo.CairoContext, c snglcolor.Color) {
+func Source(ctx cgo.CairoContext, c color.NRGBA) {
 	cgo.CairoSetSourceRgba(ctx, (float64(c.R) / 255.0), (float64(c.G) / 255.0), (float64(c.B) / 255.0), (float64(c.A) / 255.0))
 }
 
@@ -3523,7 +3523,7 @@ func __canvas0__new(__p0 __anon_id_elem_4ccb28, __p1 float64, __on0 func()) *__c
 		cgo.CairoSave(ctx)
 		cgo.CairoNewSubPath(ctx)
 		cgo.CairoArc(ctx, 20.0, 20.0, (__self.__prop___p0.Elem + __self.__prop___p1), 0.0, 6.283185307179586)
-		Paint(ctx, Style{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
+		Paint(ctx, Style{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
 		cgo.CairoRestore(ctx)
 	})
 	__self.__root = __self.__drawing0
@@ -3566,7 +3566,7 @@ func __canvas1__new(__p0 __anon_id_elem_4ccb28) *__canvas1__inst {
 		cgo.CairoSave(ctx)
 		cgo.CairoNewSubPath(ctx)
 		cgo.CairoArc(ctx, 20.0, 20.0, __self.__prop___p0.Elem, 0.0, 6.283185307179586)
-		Paint(ctx, Style{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
+		Paint(ctx, Style{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
 		cgo.CairoRestore(ctx)
 	})
 	__self.__root = __self.__drawing1
@@ -4256,8 +4256,8 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:e5d277f47430950b6ea29e07f632a3ac
+pass sha256:f8777cef9799402add2a0698455ffbd9
 -- run/go/gtk4 --
-pass sha256:1aa1d9b470655a8462cbda0e261987af
+pass sha256:ca00589d3d24949e5e37f01ec032260f
 -- run/none/html --
 pass sha256:b54614866a2ca6128a9d623f40e0dc7b

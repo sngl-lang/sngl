@@ -20,6 +20,18 @@ func BuildEnv(pkg *ir.Package, compName string, clock Clock) (*Env, error) {
 	return BuildSimulatedEnv(pkg, compName, clock, "")
 }
 
+// BuildBoundedEnv is BuildEnv for the package scope alone, with each loop and
+// run of tail calls held to n turns (SetMaxIterations) -- set before the
+// package's initializers run, since one of them may be the loop that never
+// ends, which ran ten million turns while the optimizer built an env to fold
+// with.
+func BuildBoundedEnv(pkg *ir.Package, n int) *Env {
+	env := newPackageEnv(pkg)
+	env.maxIterations = n
+	seedPackageState(env, pkg)
+	return env
+}
+
 // BuildSimulatedEnv is BuildEnv for a package PrepareFor specialized for
 // platform, whose natives it stubs: each call answers a zero value, or a fresh
 // handle where it returns an owned type, and does with its arguments what the
@@ -258,10 +270,8 @@ func buildUnitTableFromDef(u *ir.UnitDef) *unitTable {
 }
 
 func propSym(comp *ir.Component, name string) ir.Symbol {
-	for _, p := range comp.Props {
-		if p.Name == name && p.Sym != nil {
-			return p.Sym
-		}
+	if p := comp.PropNamed(name); p != nil && p.Sym != nil {
+		return p.Sym
 	}
 	return nil
 }

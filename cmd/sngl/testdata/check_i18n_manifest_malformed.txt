@@ -1,0 +1,25 @@
+# The project's i18n manifest is part of the program, which every target that
+# carries one reads: one that does not parse is an error of the check, not a
+# program that checks clean and that the generator reading it then refuses.
+! sngl check .
+stderr 'i18n.manifest.json: unexpected end of JSON input'
+
+-- app.sngl --
+import i18n "sngl:i18n"
+import ui "sngl:ui"
+
+output {
+    kotlin {
+        android
+    }
+}
+
+component main ui.node {
+    var msg = $"hi"
+    ui.text(msg)
+}
+
+ui.window {
+    main
+}
+-- i18n.manifest.json --

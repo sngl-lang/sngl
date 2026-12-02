@@ -79,7 +79,7 @@ func testPaints(t test.Test, c main) {
     t.snapshot("paint")
 }
 -- testrun/win32/c/paint.sngl/main/1 --
-sha256:669fd46e45e5253477131a148568fdae
+sha256:ed3a6473e1405351d326dafa5cb89dff
 {
   "results": [
     {
@@ -92,7 +92,7 @@ sha256:669fd46e45e5253477131a148568fdae
   }
 }
 -- testrun/win32/c/paint.sngl/main/2 --
-sha256:ac3849bf7b7fcae264f2c84e959996cd
+sha256:e20414b9bd59476f352cc78fed1c6877
 {
   "results": [
     {
@@ -102,7 +102,7 @@ sha256:ac3849bf7b7fcae264f2c84e959996cd
   ]
 }
 -- testrun/win32/go/paint.sngl/main/1 --
-sha256:35741c903c524109a0ae58abcbfca28a
+sha256:80ddd59dd3fce9942ab5211624208a83
 {
   "results": [
     {
@@ -112,7 +112,7 @@ sha256:35741c903c524109a0ae58abcbfca28a
   ]
 }
 -- testrun/win32/go/paint.sngl/main/2 --
-sha256:7ddb36689e473d5a8ee3d4f1fdf94700
+sha256:fbe2183646756e458cc97feabb72b837
 {
   "results": [
     {

@@ -203,7 +203,7 @@ sha256:8b739c3577154697e7132063cf784c88
   ]
 }
 -- testrun/gtk4/go/pictures.sngl/pictures/1 --
-sha256:cf3fc82b9dbad74a82a438664ccdd544
+sha256:6c640fadbe34d75e2044c77f5a86eaf3
 {
   "results": [
     {

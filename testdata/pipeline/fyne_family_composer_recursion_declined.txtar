@@ -1,0 +1,35 @@
+A component composing records that renders itself ahead of any record it
+composes reaches maxComposeDepth at its own call: lower.DataFamilies declines
+it as a composer rendering itself.
+
+declines: main.sngl:19:13: many renders itself among the records of
+
+-- main.sngl --
+import ui "sngl:ui"
+
+output {
+    go {
+        fyne
+    }
+}
+
+component fruit(name string) fruit
+
+component basket(fruits ...component fruit) ui.node {
+    for var f = fruits {
+        ui.text(value=f.name)
+    }
+}
+
+component many(n int) fruit {
+    if n > 0 {
+        many(n=n - 1)
+    }
+    fruit(name="x")
+}
+
+ui.window {
+    basket {
+        many(n=3)
+    }
+}

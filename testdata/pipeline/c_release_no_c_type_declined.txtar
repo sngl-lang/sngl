@@ -1,0 +1,33 @@
+A value C holds past the call (`c.held`) is given back through the release
+function C is handed, written as the parameter's `#[c.type]`: a release
+naming none gives the build nothing to cast the release to, and C declines
+the call.
+
+declines: c: calling sngl_hold, whose release names no C
+
+-- main.sngl --
+import ui "sngl:ui"
+import c "sngl:x/c"
+
+output {
+    c {
+        gtk4
+    }
+}
+
+c.link(include="calls.h")
+
+struct State {
+    n int
+}
+
+#[c.native("sngl_hold")]
+func hold(#[c.type("gpointer")] s c.held[State], #[c.release] rel c.pointer)
+
+var n = 0
+
+ui.window {
+    ui.button(text="{n}", @click {
+        hold(State{n=n})
+    })
+}

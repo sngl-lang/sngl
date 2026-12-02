@@ -77,6 +77,19 @@ func comparePos(a, b ast.Pos) int {
 // recursiveComponents is every component of pkg that reaches itself through
 // the components it instantiates -- the ones a backend emits by name.
 func recursiveComponents(pkg *ir.Package) map[*ir.Component]bool {
+	edges := componentEdges(pkg)
+	out := map[*ir.Component]bool{}
+	for _, comp := range pkg.Components {
+		if reachable(edges, edges[comp])[comp] {
+			out[comp] = true
+		}
+	}
+	return out
+}
+
+// componentEdges is, for each component of pkg, the components of pkg its
+// body instantiates.
+func componentEdges(pkg *ir.Package) map[*ir.Component]map[*ir.Component]bool {
 	own := make(map[*ir.Component]bool, len(pkg.Components))
 	for _, comp := range pkg.Components {
 		own[comp] = true
@@ -94,23 +107,44 @@ func recursiveComponents(pkg *ir.Package) map[*ir.Component]bool {
 		})
 		edges[comp] = out
 	}
-	out := map[*ir.Component]bool{}
-	for _, comp := range pkg.Components {
-		seen := map[*ir.Component]bool{}
-		stack := slices.Collect(maps.Keys(edges[comp]))
-		for len(stack) > 0 {
-			next := stack[len(stack)-1]
-			stack = stack[:len(stack)-1]
-			if next == comp {
-				out[comp] = true
-				break
-			}
-			if seen[next] {
-				continue
-			}
-			seen[next] = true
-			stack = append(stack, slices.Collect(maps.Keys(edges[next]))...)
+	return edges
+}
+
+// reachable is from and every component reached from it.
+func reachable(edges map[*ir.Component]map[*ir.Component]bool, from map[*ir.Component]bool) map[*ir.Component]bool {
+	seen := map[*ir.Component]bool{}
+	stack := slices.Collect(maps.Keys(from))
+	for len(stack) > 0 {
+		next := stack[len(stack)-1]
+		stack = stack[:len(stack)-1]
+		if seen[next] {
+			continue
 		}
+		seen[next] = true
+		stack = append(stack, slices.Collect(maps.Keys(edges[next]))...)
 	}
-	return out
+	return seen
+}
+
+// reportRecursiveShapes reports a shape that draws itself, at the first
+// instantiation in its body that leads back to it: shape_draw expands a
+// drawing into its paint calls and has no depth to stop at.
+func (c *checker) reportRecursiveShapes(pkg *ir.Package) {
+	if pkg == nil {
+		return
+	}
+	edges := componentEdges(pkg)
+	for _, comp := range pkg.Components {
+		if comp.Family == nil || !ir.IsShapeFamily(comp.Family) {
+			continue
+		}
+		_ = ir.Walk(comp, func(n ir.Node) error {
+			ni, ok := n.(*ir.NodeInst)
+			if ok && ni.Component != nil && reachable(edges, map[*ir.Component]bool{ni.Component: true})[comp] {
+				c.error(ir.NodePos(ni), "shape %s draws itself: a drawing is the calls that paint it, so there is no depth to stop at", comp.Name)
+				return ir.SkipAll
+			}
+			return nil
+		})
+	}
 }

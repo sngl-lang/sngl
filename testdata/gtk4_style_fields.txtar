@@ -46,6 +46,7 @@ import (
 	"duckfam.us/sngl/lib/platform/gtk4/cgo"
 	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fmt"
+	"image/color"
 	"os"
 	"runtime"
 	"slices"
@@ -95,7 +96,7 @@ type Style struct {
 	Left           *Measurement
 	Right          *Measurement
 	ZIndex         *int
-	Color          *snglcolor.Color
+	Color          *color.NRGBA
 	FontSize       *Measurement
 	FontFamily     string
 	FontWeight     string
@@ -103,9 +104,9 @@ type Style struct {
 	TextAlign      string
 	MaxLines       *int
 	WhiteSpace     string
-	Background     *snglcolor.Color
+	Background     *color.NRGBA
 	BorderRadius   *Measurement
-	BorderColor    *snglcolor.Color
+	BorderColor    *color.NRGBA
 	BorderWidth    *Measurement
 	Border         string
 	BorderBottom   string
@@ -291,7 +292,7 @@ type _ImageSourceState struct {
 
 type snglState struct {
 	held           Style
-	tone           snglcolor.Color
+	tone           color.NRGBA
 	visible__inst0 bool
 	_attached      []cgo.Widget
 	_heard         _HeardState
@@ -2610,12 +2611,12 @@ func Length(m__r3 *Measurement) string {
 	return __lt49
 }
 
-func CssColor(c *snglcolor.Color) string {
+func CssColor(c *color.NRGBA) string {
 	var __lt50 string
 	if c == nil {
 		__lt50 = ""
 	} else {
-		__lt50 = (*(c)).Hex()
+		__lt50 = snglcolor.Hex((*(c)))
 	}
 	return __lt50
 }
@@ -3057,14 +3058,14 @@ func __n0_visible_handler(__visible bool) {
 }
 
 func __n6_clicked_handler() {
-	m.tone = snglcolor.Color{R: 153, G: 51, B: 102, A: 255}
+	m.tone = color.NRGBA{R: 153, G: 51, B: 102, A: 255}
 	_applyLook(m.__n3, LookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(m.tone), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
 }
 
 func snglInit() {
 	m = &snglState{}
-	m.held = Style{PaddingX: snglSome(Measurement{Px: 8}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(snglcolor.Color{R: 51, G: 102, B: 153, A: 255}), FontSize: snglSome(Measurement{Em: 1}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(snglcolor.Color{R: 238, G: 238, B: 238, A: 255}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
-	m.tone = snglcolor.Color{R: 51, G: 102, B: 153, A: 255}
+	m.held = Style{PaddingX: snglSome(Measurement{Px: 8}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 51, G: 102, B: 153, A: 255}), FontSize: snglSome(Measurement{Em: 1}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(color.NRGBA{R: 238, G: 238, B: 238, A: 255}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
+	m.tone = color.NRGBA{R: 51, G: 102, B: 153, A: 255}
 	m.visible__inst0 = true
 	m._attached = []cgo.Widget{}
 	m._heard = _HeardState{Then: func() {
@@ -3199,4 +3200,4 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/gtk4 --
-pass sha256:a9f63014483e5251c5ac403747016d95
+pass sha256:fda496ee193c27fb52c109ae7d7ff919

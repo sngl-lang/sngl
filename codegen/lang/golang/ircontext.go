@@ -15,15 +15,21 @@ import (
 	"duckfam.us/sngl/ir"
 )
 
-// SNGL's built-in `color` maps to the shared pkg/go/snglcolor.Color struct
-// (int channels), so both string contexts (via Color.String()) and canvas
-// contexts (reading .R/.G/.B/.A) work off one type. colorImportPath is
+// SNGL's built-in `color` is image/color's NRGBA, whose fields are the
+// struct's own; pkg/go/snglcolor formats one as a string. colorImportPath is
 // registered on demand at the emit sites that actually reference the type:
 // StructLit (a color value) and the canvas emitters (Style decls).
 const (
-	colorImportPath = "duckfam.us/sngl/pkg/go/snglcolor"
-	colorGoType     = "snglcolor.Color"
+	colorImportPath = "image/color"
+	colorGoType     = "color.NRGBA"
+	colorFormatPath = "duckfam.us/sngl/pkg/go/snglcolor"
 )
+
+// ColorString is a color value as its CSS string.
+func (gc *GoIRContext) ColorString(operand string) string {
+	gc.RequireImport(colorFormatPath)
+	return "snglcolor.String(" + operand + ")"
+}
 
 // GoIRContext translates IR expressions and statements into Go code.
 type GoIRContext struct {
@@ -336,7 +342,19 @@ func (gc *GoIRContext) Binary(n *ir.Binary, left, right string) string {
 	if (n.Op == ast.BinDiv || n.Op == ast.BinMod) && isZeroLiteral(n.Right) {
 		right = "func() " + typeToGo(n.Right.ExprType(), gc.site()) + " { return " + right + " }()"
 	}
+	if n.Op == ast.BinMod && n.Type != nil && n.Type.Kind == ir.TypeFloat {
+		return gc.floatMod(n.Type, left, right)
+	}
 	return "(" + left + " " + irBinaryOp(n.Op) + " " + right + ")"
+}
+
+// floatMod is `%` on floats, which Go defines only on integers.
+func (gc *GoIRContext) floatMod(t *ir.Type, left, right string) string {
+	gc.RequireImport("math")
+	if t.Bits == 32 {
+		return "float32(math.Mod(float64(" + left + "), float64(" + right + ")))"
+	}
+	return "math.Mod(" + left + ", " + right + ")"
 }
 
 // isZeroLiteral reports whether e is a number literal whose value is zero.
@@ -414,8 +432,12 @@ func (gc *GoIRContext) Unary(n *ir.Unary, operand string) string {
 	return "-" + operand
 }
 
-func (gc *GoIRContext) Ternary(_ *ir.Ternary, _, _, _ string) string {
-	panic("ir.Ternary reached Go codegen — NoTernary cap must be set for all Go platforms")
+// Ternary is a function literal called in place, which evaluates one branch
+// as the ternary does. NoTernary lowers a Go program's own ternaries; this is
+// the rest, such as html's route holes, whose IR keeps the ternaries the page's
+// JavaScript writes and whose server renders them in Go.
+func (gc *GoIRContext) Ternary(n *ir.Ternary, cond, then, els string) string {
+	return fmt.Sprintf("func() %s { if %s { return %s }; return %s }()", gc.goType(n.ExprType()), cond, then, els)
 }
 
 func (gc *GoIRContext) Select(n *ir.Select, operand string) string {
@@ -639,6 +661,9 @@ func (gc *GoIRContext) Conversion(n *ir.Conversion) string { return gc.evalConve
 func (gc *GoIRContext) Lambda(n *ir.Lambda) string         { return gc.evalLambda(n) }
 
 func (gc *GoIRContext) AssignText(n *ir.Assign, target, value string) string {
+	if t := n.Target.ExprType(); n.Op == ast.AssignMod && t != nil && t.Kind == ir.TypeFloat {
+		return target + " = " + gc.floatMod(t, target, value)
+	}
 	return target + " " + irAssignOp(n.Op) + " " + value
 }
 func (gc *GoIRContext) ToggleText(_ *ir.Toggle, target string) string {
@@ -1459,7 +1484,10 @@ func (gc *GoIRContext) evalCreateComponent(n *ir.Call) (string, bool) {
 		case p.Default != nil:
 			pargs = append(pargs, gc.EvalExpr(p.Default))
 		default:
-			pargs = append(pargs, "nil")
+			// Left out with no default is the type's zero, which is also
+			// what a folded literal drops a field for holding: `title=""`
+			// arrives as no field at all.
+			pargs = append(pargs, ZeroValueGo(gc.goType(p.Type)))
 		}
 	}
 	// A host that builds the component as a record calls the record's ctor,
@@ -1990,6 +2018,8 @@ func (gc *GoIRContext) evalConversion(n *ir.Conversion) string {
 		// "2024-03-05 00:00:00 +0000 UTC".
 		if src := n.Operand.ExprType(); src != nil {
 			switch {
+			case ir.IsColorStruct(src):
+				return gc.ColorString(operand)
 			case ir.IsDateStruct(src):
 				return operand + `.Format("2006-01-02")`
 			case ir.IsDateTimeStruct(src):
@@ -2240,11 +2270,13 @@ func (gc *GoIRContext) evalLambda(n *ir.Lambda) string {
 		ft := "func(" + strings.Join(params, ", ") + ")" + goReturnType(n.Func.Return, gc.site())
 		m := codegen.ModelReceiver
 		live, body := gc.withLiveModel(n)
-		snapshot := m + " := " + m + "." + snap + "()\n\t\t"
+		// A body may not read the snapshot at all (`async.start(func {})`),
+		// so it is marked used.
+		snapshot := m + " := " + m + "." + snap + "()\n\t\t_ = " + m + "\n\t\t"
 		// Only a body that posts reads the Model it was made from, and its
 		// post may be all that names the Model, which it shadows.
 		if strings.Contains(body, live) {
-			snapshot = live + " := " + m + "\n\t\t" + snapshot + "_ = " + m + "\n\t\t"
+			snapshot = live + " := " + m + "\n\t\t" + snapshot
 		}
 		return "func() " + ft + " {\n\t\t" + snapshot + "return " + body + "\n\t}()"
 	}

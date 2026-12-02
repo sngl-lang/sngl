@@ -78,7 +78,7 @@ component guarded ui.node {
     var fd = 0
     var problem = ""
 
-    ui.boundary(@error(e) {
+    boundary(@error(e) {
         problem = e.message
     }) {
         ui.button #go(text="go", @click {
@@ -124,7 +124,7 @@ component handlers ui.node {
     var caught = 0
     var problem = 0
 
-    ui.boundary(@error(e) {
+    boundary(@error(e) {
         problem = size(open(n))
     }) {
         ui.button #perCall(text="per call", @click {

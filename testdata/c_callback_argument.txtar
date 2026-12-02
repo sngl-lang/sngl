@@ -151,6 +151,7 @@ import (
 	"duckfam.us/sngl/pkg/go/snglcolor"
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
+	"image/color"
 	"os"
 )
 
@@ -201,7 +202,7 @@ type Style struct {
 	Left           *Measurement
 	Right          *Measurement
 	ZIndex         *int
-	Color          *snglcolor.Color
+	Color          *color.NRGBA
 	FontSize       *Measurement
 	FontFamily     string
 	FontWeight     string
@@ -209,9 +210,9 @@ type Style struct {
 	TextAlign      string
 	MaxLines       *int
 	WhiteSpace     string
-	Background     *snglcolor.Color
+	Background     *color.NRGBA
 	BorderRadius   *Measurement
-	BorderColor    *snglcolor.Color
+	BorderColor    *color.NRGBA
 	BorderWidth    *Measurement
 	Border         string
 	BorderBottom   string
@@ -287,10 +288,10 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	}
 	l := lipgloss.NewStyle()
 	if words && (s.Color != nil) {
-		l = l.Foreground(lipgloss.Color((*(s.Color)).Hex()))
+		l = l.Foreground(lipgloss.Color(snglcolor.Hex((*(s.Color)))))
 	}
 	if s.Background != nil {
-		l = l.Background(lipgloss.Color((*(s.Background)).Hex()))
+		l = l.Background(lipgloss.Color(snglcolor.Hex((*(s.Background)))))
 	}
 	if words && ((s.FontWeight == "bold") || (s.FontWeight == "bolder")) {
 		l = l.Bold(true)
@@ -313,7 +314,7 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	if __lt1 {
 		l = l.Border(BorderOf(s))
 		if s.BorderColor != nil {
-			l = l.BorderForeground(lipgloss.Color((*(s.BorderColor)).Hex()))
+			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
 		}
 	}
 	l = l.MarginTop(Side(s.Margin, s.MarginY, s.MarginTop, false))
@@ -660,9 +661,9 @@ package main
 #include "calls.h"
 #include <stdint.h>
 
-extern int snglCallback_int__int_f3ca5779e009(int, void *);
-extern void snglCallback_void__void_f3ca5779e009(void *);
-extern void snglRelease_f3ca5779e009(void *);
+extern int snglCallback_int__int_b7c7b6115b25(int, void *);
+extern void snglCallback_void__void_b7c7b6115b25(void *);
+extern void snglRelease_b7c7b6115b25(void *);
 
 static void *sngl_context(uintptr_t i) { return (void *)i; }
 */
@@ -696,14 +697,14 @@ func snglClosure(ctx unsafe.Pointer) any {
 // A value C holds is registered as a closure is, and let go the same way.
 func snglRelease(ctx unsafe.Pointer) { cbind.Release(int(uintptr(ctx)) - snglContextBase) }
 
-//export snglRelease_f3ca5779e009
-func snglRelease_f3ca5779e009(ctx unsafe.Pointer) { snglRelease(ctx) }
+//export snglRelease_b7c7b6115b25
+func snglRelease_b7c7b6115b25(ctx unsafe.Pointer) { snglRelease(ctx) }
 
 // snglReleasePtr is snglRelease as the function pointer C calls.
-func snglReleasePtr() *[0]byte { return (*[0]byte)(C.snglRelease_f3ca5779e009) }
+func snglReleasePtr() *[0]byte { return (*[0]byte)(C.snglRelease_b7c7b6115b25) }
 
-//export snglCallback_int__int_f3ca5779e009
-func snglCallback_int__int_f3ca5779e009(a0 C.int, ctx unsafe.Pointer) C.int {
+//export snglCallback_int__int_b7c7b6115b25
+func snglCallback_int__int_b7c7b6115b25(a0 C.int, ctx unsafe.Pointer) C.int {
 	fn, ok := snglClosure(ctx).(func(int) int)
 	var r C.int
 	if ok {
@@ -712,18 +713,18 @@ func snglCallback_int__int_f3ca5779e009(a0 C.int, ctx unsafe.Pointer) C.int {
 	return r
 }
 
-// snglCallback_int__intPtr is snglCallback_int__int_f3ca5779e009 as the function pointer C calls.
-func snglCallback_int__intPtr() *[0]byte { return (*[0]byte)(C.snglCallback_int__int_f3ca5779e009) }
+// snglCallback_int__intPtr is snglCallback_int__int_b7c7b6115b25 as the function pointer C calls.
+func snglCallback_int__intPtr() *[0]byte { return (*[0]byte)(C.snglCallback_int__int_b7c7b6115b25) }
 
-//export snglCallback_void__void_f3ca5779e009
-func snglCallback_void__void_f3ca5779e009(ctx unsafe.Pointer) {
+//export snglCallback_void__void_b7c7b6115b25
+func snglCallback_void__void_b7c7b6115b25(ctx unsafe.Pointer) {
 	fn, ok := snglClosure(ctx).(func())
 	if ok {
 		fn()
 	}
 }
 
-// snglCallback_void__voidPtr is snglCallback_void__void_f3ca5779e009 as the function pointer C calls.
-func snglCallback_void__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_void__void_f3ca5779e009) }
+// snglCallback_void__voidPtr is snglCallback_void__void_b7c7b6115b25 as the function pointer C calls.
+func snglCallback_void__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_void__void_b7c7b6115b25) }
 -- run/go/bubbletea --
-pass sha256:ed5d5d1ed2109048cf817f3040956905
+pass sha256:f1e35f5dcfa46132310768046010df02

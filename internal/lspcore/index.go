@@ -937,10 +937,8 @@ func memberDecl(t *ir.Type, name string) (owner, decl any) {
 			return d, f
 		}
 	case *ir.Component:
-		for _, p := range d.Props {
-			if p.Name == name {
-				return d, p
-			}
+		if p := d.PropNamed(name); p != nil {
+			return d, p
 		}
 		for _, v := range d.Vars {
 			if v.Name == name {

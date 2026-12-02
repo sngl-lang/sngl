@@ -1,0 +1,26 @@
+html runs its handlers as JavaScript, which starts no closure apart from the
+page's one thread, so `async.start` is declined at the call.
+
+declines: main.sngl:13:20: async.start runs a closure without waiting for
+
+-- main.sngl --
+import async "sngl:async"
+import ui "sngl:ui"
+
+output {
+    go {
+        html
+    }
+}
+
+component App() ui.node {
+    var n = 0
+    ui.button(text="go", @click {
+        async.start(func() { n = n + 1 })
+    })
+    ui.text(value="{n}")
+}
+
+ui.window {
+    App()
+}

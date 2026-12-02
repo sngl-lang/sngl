@@ -1,0 +1,41 @@
+A directory package's struct and the program's own share a name, and the
+build writes both into one Go file: two `type Point struct` declarations, which
+Go refuses. The merge leaves both with no package path, so the clash check,
+which compared paths, saw one declaration; it compares what was written.
+
+declines: struct "Point" is declared again at main.sngl:
+
+-- main.sngl --
+import geo "./geo"
+import ui "sngl:ui"
+
+output {
+    go {
+        bubbletea
+    }
+}
+
+struct Point {
+    label string
+}
+
+var here = Point{label="a"}
+var x = 0
+
+ui.window {
+    ui.text(value=here.label)
+    ui.button(text="{x}", @click { x = geo.sum(geo.Point{x=x, y=1}) })
+}
+-- geo/geo.sngl --
+struct Point {
+    x int
+    y int
+}
+
+func sum(p Point) int {
+    var t = p.x
+    if p.y > 0 {
+        t += p.y
+    }
+    return t
+}

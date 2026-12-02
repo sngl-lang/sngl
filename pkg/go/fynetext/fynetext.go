@@ -55,8 +55,6 @@ import (
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/theme"
 	"fyne.io/fyne/v2/widget"
-
-	"duckfam.us/sngl/pkg/go/snglcolor"
 )
 
 // Tri is a span style field that may say nothing.
@@ -236,11 +234,11 @@ func (s *Span) SetText(text string) {
 
 // SetColor is the color a palette the program set gives this run, which wins
 // over its token's theme color. The unset color leaves the theme's answer.
-func (s *Span) SetColor(c snglcolor.Color) {
+func (s *Span) SetColor(c color.NRGBA) {
 	if c.A == 0 {
 		s.Style.Color = nil
 	} else {
-		s.Style.Color = color.NRGBA{R: uint8(c.R), G: uint8(c.G), B: uint8(c.B), A: uint8(c.A)}
+		s.Style.Color = c
 	}
 	s.refresh()
 }
@@ -252,7 +250,7 @@ func (s *Span) SetColor(c snglcolor.Color) {
 // (`inherit`) leaving the run to its parent, and a zero size or a transparent
 // color is the run naming none. The token a run was built with is kept: it is
 // what the run is, not how it looks.
-func (s *Span) SetSpanStyle(weight, slant, family string, underline, strike bool, sizePx float64, c snglcolor.Color) {
+func (s *Span) SetSpanStyle(weight, slant, family string, underline, strike bool, sizePx float64, c color.NRGBA) {
 	st := Style().WithToken(s.Style.Token)
 	switch weight {
 	case "bold", "bolder":
@@ -279,7 +277,7 @@ func (s *Span) SetSpanStyle(weight, slant, family string, underline, strike bool
 		st = st.WithSize(float32(sizePx))
 	}
 	if c.A != 0 {
-		st = st.WithRGBA(uint8(c.R), uint8(c.G), uint8(c.B), uint8(c.A))
+		st = st.WithRGBA(c.R, c.G, c.B, c.A)
 	}
 	s.Style = st
 	s.refresh()

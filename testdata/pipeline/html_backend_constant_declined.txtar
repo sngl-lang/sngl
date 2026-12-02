@@ -1,0 +1,27 @@
+html.backend wrapping a constant expression would be a lazy-loaded static
+file, which html does not write yet. The refusal was a plain error rather
+than an ir.Declined.
+
+declines: wrapping a constant expression compiles to a lazy-loaded static file
+
+-- main.sngl --
+import . "sngl:ui"
+import "sngl:platform/html"
+
+output {
+    none {
+        html
+    }
+}
+
+var v int = html.backend(42)
+
+component App node {
+    vbox {
+        text(value="{v}")
+    }
+}
+
+window #main(title="t") {
+    App()
+}

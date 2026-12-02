@@ -291,27 +291,6 @@ func (st *declarativeState) processStmtsForParent(stmts []ir.Stmt, funcs *[]*ir.
 	return out
 }
 
-// nodeIntProp extracts the integer value of a numeric/measurement prop
-// (e.g. a canvas `width=400px`) from a NodeInst. Returns 0 when the prop
-// is absent or not a numeric literal.
-func nodeIntProp(n *ir.NodeInst, name string) int {
-	for _, p := range n.Props {
-		if p.Name != name {
-			continue
-		}
-		if lit, ok := p.Value.(*ir.Literal); ok {
-			raw := strings.TrimSuffix(lit.Value, lit.Suffix)
-			if v, err := strconv.Atoi(raw); err == nil {
-				return v
-			}
-			if f, err := strconv.ParseFloat(raw, 64); err == nil {
-				return int(f)
-			}
-		}
-	}
-	return 0
-}
-
 // lowerNodeIntoStmts emits the flat sequence for a single NodeInst:
 //
 //  1. var __nM <component> = lower.createNode("name")

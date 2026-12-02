@@ -1,0 +1,36 @@
+A stateful component written in a recursive component's body has nowhere to
+keep its state on bubbletea, which never splices a recursion. The refusal was
+a plain error rather than an ir.Declined, so a program that checked clean
+failed as a compiler fault.
+
+declines: main.sngl:17:16: "Counter" has state of its own and
+
+-- main.sngl --
+import ui "sngl:ui"
+
+output {
+    go {
+        bubbletea
+    }
+}
+
+component Counter ui.node {
+    var hits = 0
+
+    ui.text(value="{hits}")
+}
+
+component frame(n int) ui.node {
+    ui.vbox {
+        Counter()
+        if n > 0 {
+            frame(n=n - 1)
+        }
+    }
+}
+
+ui.window {
+    var depth = 2
+
+    frame(n=depth)
+}

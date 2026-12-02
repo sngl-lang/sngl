@@ -1,0 +1,33 @@
+A gir: enum property written with a value worked out at run time. The set
+that maps the member to GTK's value folds its match where the prop is
+written, and a value that is no literal does not fold, so the target declines
+the program. A member no enum names is an error of the check: the property is
+the SNGL enum the gir: package declares for GTK's enumeration.
+
+declines: _set_GtkBox_orientation folds its match where the prop is written, and only a literal value folds
+
+-- main.sngl --
+import gtk "gir:Gtk-4.0"
+import ui "sngl:ui"
+
+output {
+    go {
+        gtk4(gir="builtin")
+    }
+    c {
+        gtk4(gir="builtin")
+    }
+}
+
+component main ui.node {
+    var tall = true
+
+    gtk.GtkBox(orientation=tall ? vertical : horizontal) {
+        gtk.GtkLabel(label="hello")
+        gtk.GtkButton(label="flip", @clicked { tall = !tall })
+    }
+}
+
+ui.window(title="Test") {
+    main
+}

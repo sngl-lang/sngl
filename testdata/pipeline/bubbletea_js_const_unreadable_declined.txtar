@@ -1,0 +1,24 @@
+A const a js: module declares is read where the program runs, and a Go build
+has no JavaScript to read it from: the Go it wrote named the const, which
+nothing declared. A call into the module was declined; a read of its const is
+declined too.
+
+declines: limit is js:./lib's, and a "go" build cannot read it at run time
+
+-- main.sngl --
+import lib "js:./lib"
+import ui "sngl:ui"
+
+output {
+    go {
+        bubbletea
+    }
+}
+
+ui.window {
+    ui.text(value="{lib.limit}")
+}
+-- lib/index.d.ts --
+export declare const limit: number;
+-- lib/index.js --
+export const limit = 3;

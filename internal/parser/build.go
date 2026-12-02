@@ -739,6 +739,11 @@ func (b *builder) buildEnumDecl(it nodeIter) *ast.EnumDef {
 	if !it.done() && !it.isNonTerminal() && it.tokenType() == LBRACE {
 		lbraceLine = it.token().Line
 	}
+	// `enum[T] { a }`: recovery can end the declaration at its type
+	// parameters, and the parse error already says so.
+	if it.done() {
+		return e
+	}
 	it.skip() // lbrace
 	for !it.done() {
 		if it.isNonTerminal() && it.symbol() == EnumBodyItem {
@@ -870,8 +875,9 @@ func (b *builder) buildUnitSuffixes(it nodeIter, multiline *bool) []*ast.UnitSuf
 	for !it.done() {
 		if it.isNonTerminal() && it.symbol() == Arg {
 			sub := it.enter()
-			s := b.buildUnitSuffix(sub)
-			suffixes = append(suffixes, s)
+			if s := b.buildUnitSuffix(sub); s != nil {
+				suffixes = append(suffixes, s)
+			}
 		} else {
 			if !it.isNonTerminal() && it.tokenType() == SEMICOLON {
 				*multiline = true
@@ -883,22 +889,38 @@ func (b *builder) buildUnitSuffixes(it nodeIter, multiline *bool) []*ast.UnitSuf
 }
 
 func (b *builder) buildUnitSuffix(it nodeIter) *ast.UnitSuffix {
-	s := &ast.UnitSuffix{}
-	if !it.done() && !it.isNonTerminal() && it.tokenType() == IDENT {
-		nameTok := it.shift()
-		s.Pos = b.posFromToken(nameTok)
-		s.Name = nameTok.Literal
+	start := firstToken(it)
+	bad := func() *ast.UnitSuffix {
+		b.errorf(b.posFromToken(start), "a unit's suffix is a name, or a name = its factor")
+		return nil
 	}
+	if it.done() || it.isNonTerminal() || it.tokenType() != IDENT {
+		return bad()
+	}
+	nameTok := it.shift()
+	s := &ast.UnitSuffix{Pos: b.posFromToken(nameTok), Name: nameTok.Literal}
 	if !it.done() && it.isNonTerminal() && it.symbol() == IdentArgCont {
 		sub := it.enter()
-		if !sub.done() && !sub.isNonTerminal() && sub.tokenType() == ASSIGN {
-			sub.skip() // assign
-			if !sub.done() && sub.isNonTerminal() {
-				s.Factor = b.buildExpr(sub.enter())
-			}
+		if sub.done() || sub.isNonTerminal() || sub.tokenType() != ASSIGN {
+			return bad()
+		}
+		sub.skip() // assign
+		if !sub.done() && sub.isNonTerminal() {
+			s.Factor = b.buildExpr(sub.enter())
 		}
 	}
+	if !it.done() {
+		return bad()
+	}
 	return s
+}
+
+// firstToken is the first token under it.
+func firstToken(it nodeIter) Token {
+	for it.isNonTerminal() {
+		it = it.enter()
+	}
+	return it.token()
 }
 
 // --- Style declaration ---
@@ -1450,6 +1472,11 @@ func (b *builder) buildParam(it nodeIter) ast.ParamOrEventDecl {
 		isConst = true
 		it.skip()
 	}
+	// `func f(const)`: recovery leaves the marker with no name after it, and
+	// the parse error already says so.
+	if it.done() {
+		return ast.Param{Attrs: attrs}
+	}
 	nameTok := it.shift()
 	p := ast.Param{
 		Pos:           ast.Pos(b.posFromToken(nameTok)),
@@ -1874,6 +1901,9 @@ func (b *builder) applyStmtPostfixOp(it nodeIter, base ast.Expr, lastBlock *ast.
 		// unchanged and hand the id back to the caller, which lands it on
 		// the CallExpr / VisualNode being built.
 		ref := it.shift()
+		if c := ref.Literal[0]; c >= '0' && c <= '9' {
+			b.errorf(b.posFromToken(ref), "element reference #%s is not a name: it starts with a digit", ref.Literal)
+		}
 		return base, lastBlock, lastArgs, ref.Literal
 	case LBRACKET:
 		it.skip() // lbracket
@@ -2776,6 +2806,13 @@ func (b *builder) buildStructLitFields(it nodeIter, multiline *bool) []ast.Struc
 	for !it.done() {
 		if it.isNonTerminal() && it.symbol() == AnonField {
 			r := b.buildAnonField(it.enter())
+			// A named struct's literal has fields, not keys: an entry an
+			// anonymous literal would read as a map's -- `P{func test="a"}`
+			// -- was kept as a field with no name and no value.
+			if r.IsMap {
+				b.errorf(r.MapEntry.Pos, "expected `name = value`: a struct literal's field is named by a bare name")
+				continue
+			}
 			fields = append(fields, r.StructField)
 		} else {
 			switch tok := it.token(); tok.Type {

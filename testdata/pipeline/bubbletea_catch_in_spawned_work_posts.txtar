@@ -1,0 +1,32 @@
+A `fails` native called from work passAsyncOffload spawns raises in a catch
+block whose handler is posted back through `async.do`. Only If.Catch reaches
+that handler, so bubbletea's usesPosts missed the post and never declared
+__snglPost, and the generated Go did not compile.
+
+-- main.sngl --
+import go "sngl:language/go"
+import time "sngl:time"
+import ui "sngl:ui"
+
+output {
+    go {
+        bubbletea
+    }
+}
+
+#[go.native("os", "os.Hostname", fails)]
+#[go.async]
+func host() string
+
+component poller {
+    var name = ""
+
+    time.timer(0, @tick {
+        host()
+    })
+    ui.text(name)
+}
+
+ui.window {
+    poller()
+}
