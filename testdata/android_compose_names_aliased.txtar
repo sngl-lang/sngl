@@ -357,7 +357,7 @@ fun MainScreen() {
                     })
                     Text(text = "check", modifier = Modifier_2)
                 }
-                Text(text = "docs", modifier = Modifier_2, style = LocalTextStyle.current.merge(TextStyle_2.Default), color = MaterialTheme.colorScheme.primary)
+                SnglLink(text = "docs", href = "https://example.com", enabled = true, style = LocalTextStyle.current.merge(TextStyle_2.Default), color = MaterialTheme.colorScheme.primary, modifier = Modifier_2, onClick = {})
                 Text(text = ((a.x.toString() + " ") + t.size.toString()), modifier = Modifier_2, style = LocalTextStyle.current.merge(TextStyle_2.Default))
                 for (l in listOf(__anon_id_elem_c6a818(id = "a", elem = "a"), __anon_id_elem_c6a818(id = "b", elem = "b"))) {
                     key(l.id) {
@@ -621,6 +621,36 @@ private class FlexedNode : Modifier.Node() {
         line = null
     }
 }
+-- out/kotlin/android/SnglLink.kt --
+package test.sngl.app
+
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
+
+// SnglLink is sngl:ui's link: its text, which a press follows to href after
+// onClick, by the system's handler for it (a web address opens the browser).
+// A press while disabled does nothing.
+@Composable
+fun SnglLink(text: String, href: String, enabled: Boolean, style: TextStyle, color: Color, modifier: Modifier, onClick: () -> Unit) {
+    val uris = LocalUriHandler.current
+    Text(
+        text = text,
+        style = style,
+        color = if (enabled) color else color.copy(alpha = 0.38f),
+        modifier = modifier.clickable(enabled = enabled, role = Role.Button) {
+            onClick()
+            if (href.isNotEmpty()) {
+                runCatching { uris.openUri(href) }
+            }
+        },
+    )
+}
 -- out/kotlin/android/SnglScroll.kt --
 package test.sngl.app
 
@@ -673,4 +703,4 @@ fun SnglScroll(
     Column(scrolled.onSizeChanged { extent = if (sideways) it.width else it.height }.snglFlexible(false), content = content)
 }
 -- run/kotlin/android --
-pass sha256:94289ab5cb4f11a29022b85dfaeb4ba6
+pass sha256:4686c1566d7193087491bbe9f599ad5c

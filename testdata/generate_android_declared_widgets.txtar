@@ -325,7 +325,7 @@ fun MainScreen() {
             Badge(modifier = flexed(styleModifier(Style(padding = Measurement(px = 6.0)), false), null, { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), containerColor = BadgeDefaults.containerColor, contentColor = contentColorFor(BadgeDefaults.containerColor)) {
                 Text(text = "7", modifier = Modifier)
             }
-            Text(text = "Home", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default), color = MaterialTheme.colorScheme.primary)
+            SnglLink(text = "Home", href = "/", enabled = true, style = LocalTextStyle.current.merge(TextStyle.Default), color = MaterialTheme.colorScheme.primary, modifier = Modifier, onClick = {})
             SnglImage(modifier = Modifier, fit = "contain", onLoad = {}, onError = {}) {
                 SnglRemoteImage(url = "/logo.png")
             }
@@ -804,5 +804,35 @@ private class FlexedNode : Modifier.Node() {
         line = null
     }
 }
+-- out/kotlin/android/SnglLink.kt --
+package test.sngl.app
+
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
+
+// SnglLink is sngl:ui's link: its text, which a press follows to href after
+// onClick, by the system's handler for it (a web address opens the browser).
+// A press while disabled does nothing.
+@Composable
+fun SnglLink(text: String, href: String, enabled: Boolean, style: TextStyle, color: Color, modifier: Modifier, onClick: () -> Unit) {
+    val uris = LocalUriHandler.current
+    Text(
+        text = text,
+        style = style,
+        color = if (enabled) color else color.copy(alpha = 0.38f),
+        modifier = modifier.clickable(enabled = enabled, role = Role.Button) {
+            onClick()
+            if (href.isNotEmpty()) {
+                runCatching { uris.openUri(href) }
+            }
+        },
+    )
+}
 -- run/kotlin/android --
-pass sha256:fc58d50890db87dea97d5702a933b9d4
+pass sha256:fff31061313dad54a49dea9fa05e22aa

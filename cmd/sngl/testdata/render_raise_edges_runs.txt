@@ -370,7 +370,7 @@ sha256:ff155592878d64bdaac348e2a5f46b35
   ]
 }
 -- testrun/gtk4/go/app.sngl/across/1 --
-sha256:a23ef0b77a0fcd0e2b63ac66e705b267
+sha256:9cd0be3aeba4ff3a5ec7d0c0ab393c88
 {
   "results": [
     {
@@ -380,7 +380,7 @@ sha256:a23ef0b77a0fcd0e2b63ac66e705b267
   ]
 }
 -- testrun/gtk4/go/app.sngl/again/1 --
-sha256:4cc5fd8af413def826e58150a74b79aa
+sha256:234796dbb101b0229a34c2cd14976f9e
 {
   "results": [
     {
@@ -390,7 +390,7 @@ sha256:4cc5fd8af413def826e58150a74b79aa
   ]
 }
 -- testrun/gtk4/go/app.sngl/kinds/1 --
-sha256:58bce75a736cf68008a36624274c9017
+sha256:3ab3ba6fae612e09d8e12d7e166980db
 {
   "results": [
     {
@@ -400,7 +400,7 @@ sha256:58bce75a736cf68008a36624274c9017
   ]
 }
 -- testrun/gtk4/go/app.sngl/rows/1 --
-sha256:bc5030a237c51fcd88dab1556c16ab50
+sha256:f8fa9877440b2023bafab8c1876ddefb
 {
   "results": [
     {
@@ -410,7 +410,7 @@ sha256:bc5030a237c51fcd88dab1556c16ab50
   ]
 }
 -- testrun/gtk4/go/app.sngl/slotted/1 --
-sha256:d67bfa312114f733a86c92f79f6ba383
+sha256:8caef85e2d22c4a042d7a21c7e576989
 {
   "results": [
     {

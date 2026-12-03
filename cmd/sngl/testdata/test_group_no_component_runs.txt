@@ -196,7 +196,7 @@ sha256:dbbeef52aafd058ba21e9037dac59fe8
   ]
 }
 -- testrun/gtk4/go/focus.sngl/panel/1 --
-sha256:17efedd28d9351b6ae24afe9ed14eafd
+sha256:3e57f35d18ed0b766c6e6aea7acada1b
 {
   "results": [
     {

@@ -82,7 +82,7 @@ sha256:30dcbac61b45c130b3da7faa3c0675b0
   ]
 }
 -- testrun/gtk4/go/app.sngl/picker/1 --
-sha256:a49e538832554c65c4158f449021ad6d
+sha256:49f08942455a87127b2e2e98818519dc
 {
   "results": [
     {

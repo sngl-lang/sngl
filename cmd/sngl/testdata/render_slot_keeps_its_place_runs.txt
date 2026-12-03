@@ -56,7 +56,7 @@ ui.window {
     main
 }
 -- testrun/gtk4/c/app.sngl/main/1 --
-sha256:7c7662ac1c9e06c923e2b549ee032760
+sha256:82e0f4e000abbc4f560448afb7cb2c84
 {
   "results": [
     {
@@ -74,7 +74,7 @@ sha256:7c7662ac1c9e06c923e2b549ee032760
   }
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:dbc5c20eabbdad06fc3f3176ae7e7820
+sha256:741064ea6048df0d5a2eeb3eb4325fc4
 {
   "results": [
     {

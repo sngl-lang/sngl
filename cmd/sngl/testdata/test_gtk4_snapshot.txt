@@ -28,7 +28,7 @@ func testGreeterSnapshot(t Test, c greeter) {
 window {
 }
 -- testrun/gtk4/go/app.sngl/greeter/1 --
-sha256:2d520792329a3381b16a86cb7f0fecbe
+sha256:19454be4c699559906b750749a8ea0d5
 {
   "results": [
     {
@@ -41,7 +41,7 @@ sha256:2d520792329a3381b16a86cb7f0fecbe
   }
 }
 -- testrun/gtk4/go/app.sngl/greeter/2 --
-sha256:203a830f5156ea7713b95d204d73c4c8
+sha256:5f60cf0c2b1152a9df687afc05451983
 {
   "results": [
     {

@@ -68,7 +68,7 @@ ui.window {
     counter
 }
 -- testrun/gtk4/c/app.sngl/counter/1 --
-sha256:be11fde3b44ab73969e514448954ea50
+sha256:1dc10195566eca14131849bab96cc9f1
 {
   "results": [
     {
@@ -90,7 +90,7 @@ sha256:be11fde3b44ab73969e514448954ea50
   ]
 }
 -- testrun/gtk4/go/app.sngl/counter/1 --
-sha256:87d4ea9b612de26914cc9d77b142c832
+sha256:a19f7a0d6eb715457972714680c3fbea
 {
   "results": [
     {

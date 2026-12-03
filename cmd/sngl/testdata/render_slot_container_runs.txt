@@ -82,7 +82,7 @@ sha256:e6dd44ee561ea90f00757dd4aa30d6b5
   ]
 }
 -- testrun/gtk4/go/scroll.sngl/main/1 --
-sha256:f56d10cef30b71497b98e51799d9acd1
+sha256:3c6b4ab4d1606711262fb70f8566fb77
 {
   "results": [
     {
@@ -92,7 +92,7 @@ sha256:f56d10cef30b71497b98e51799d9acd1
   ]
 }
 -- testrun/gtk4/go/stack.sngl/main/1 --
-sha256:ff7781fce4a2c347b7b8ac8d2ad16535
+sha256:cd29380eaea997be0c6d731bbadfe4bc
 {
   "results": [
     {

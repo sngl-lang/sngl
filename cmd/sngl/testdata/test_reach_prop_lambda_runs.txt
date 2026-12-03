@@ -68,7 +68,7 @@ sha256:4a8343ac1159f7901db1d880e17199c9
   ]
 }
 -- testrun/gtk4/go/app.sngl/wrapped/1 --
-sha256:13337ec39cc249d60858e54aa1518d4c
+sha256:87ba5078b7949837b893f245c45739c0
 {
   "results": [
     {

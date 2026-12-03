@@ -1164,13 +1164,13 @@ func _keyName(keyval int, state int) string {
 		return ""
 	}
 	if ((((state / 4) % 2) != 0) || (((state / 8) % 2) != 0)) || ((((state / 268435456) % 2) != 0) || (((state / 67108864) % 2) != 0)) {
-		var __lt11 int
+		var __lt14 int
 		if ((state / 1) % 2) != 0 {
-			__lt11 = int(cgo.GUnicharToupper(int(r)))
+			__lt14 = int(cgo.GUnicharToupper(int(r)))
 		} else {
-			__lt11 = int(cgo.GUnicharTolower(int(r)))
+			__lt14 = int(cgo.GUnicharTolower(int(r)))
 		}
-		r = __lt11
+		r = __lt14
 	}
 	return func(c int) string {
 		if c < 0 || c > utf8.MaxRune {
@@ -1444,4 +1444,4 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/gtk4 --
-pass sha256:d06a77bdc6614ce6bc60fab40352a867
+pass sha256:75bbb81f95daeb892ddf6094c2032c3b

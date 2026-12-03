@@ -633,6 +633,11 @@ type _KeyState struct {
 
 type _LookCssState struct {
 	Name string
+	Key  string
+}
+
+type _LooksState struct {
+	Count int
 }
 
 type _MenuEntryState struct {
@@ -657,10 +662,6 @@ type _TabPageState struct {
 
 type _BackState struct {
 	Press func()
-}
-
-type _LooksState struct {
-	Count int
 }
 
 type _ImageSourceState struct {
@@ -1333,38 +1334,75 @@ func _lookOf(w cgo.Widget) _LookState {
 }
 
 func _lookSetCss(w cgo.Widget, decls string) {
-	css := cgo.DataCss((cgo.Object)(unsafe.Pointer(w)), "sngl-look-css")
 	held := func(h any) *_LookCssState {
 		if v, ok := h.(_LookCssState); ok {
 			return &v
 		}
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-class"))
+	var __lt9 string
 	if decls == "" {
-		if (css != nil) && (held != nil) {
-			cgo.GtkWidgetRemoveCssClass(w, (*(held)).Name)
-			cgo.SetData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-css", nil)
-			cgo.SetData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-class", nil)
-		}
+		__lt9 = ""
+	} else {
+		__lt9 = _lookRule(w, "*", decls)
+	}
+	key := __lt9
+	if (held != nil) && ((*(held)).Key == key) {
 		return
 	}
-	name := ""
 	if held != nil {
-		name = (*(held)).Name
+		cgo.GtkWidgetRemoveCssClass(w, (*(held)).Name)
+		cgo.SetData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-css", nil)
+		cgo.SetData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-class", nil)
+	}
+	if key == "" {
+		return
+	}
+	display := (cgo.Object)(unsafe.Pointer(cgo.GdkDisplayGetDefault()))
+	css := cgo.DataCss(display, ("sngl-look:" + key))
+	name := ""
+	if css != nil {
+		share := func(h any) *_LookCssState {
+			if v, ok := h.(_LookCssState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(css)))), "sngl-look-share"))
+		refs := func(h any) *_LooksState {
+			if v, ok := h.(_LooksState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(css)))), "sngl-look-refs"))
+		var __lt10 string
+		if share != nil {
+			__lt10 = (*(share)).Name
+		} else {
+			__lt10 = ""
+		}
+		name = __lt10
+		var __lt11 int
+		if refs != nil {
+			__lt11 = (*(refs)).Count
+		} else {
+			__lt11 = 0
+		}
+		cgo.GObjectSetDataFull((cgo.Object)(unsafe.Pointer((*(css)))), "sngl-look-refs", _LooksState{Count: (__lt11 + 1)})
+		cgo.GObjectRef(cgo.Pointer((*(css))))
+		cgo.HoldCss((cgo.Object)(unsafe.Pointer(w)), "sngl-look-css", cgo.Pointer((*(css))), _cssShareGone)
 	} else {
 		name = _lookClass()
-	}
-	rule := _lookRule(w, name, decls)
-	if css != nil {
-		cgo.SnglCssLoad((*(css)), rule)
-	} else {
 		made := cgo.GtkCssProviderNew()
-		cgo.SnglCssLoad(made, rule)
-		cgo.GObjectSetDataFull((cgo.Object)(unsafe.Pointer(w)), "sngl-look-class", _LookCssState{Name: name})
-		cgo.HoldCss((cgo.Object)(unsafe.Pointer(w)), "sngl-look-css", cgo.Pointer(made), _cssGone)
+		cgo.SnglCssLoad(made, _lookRule(w, name, decls))
+		cgo.GObjectSetDataFull((cgo.Object)(unsafe.Pointer(made)), "sngl-look-share", _LookCssState{Name: name, Key: key})
+		cgo.GObjectSetDataFull((cgo.Object)(unsafe.Pointer(made)), "sngl-look-refs", _LooksState{Count: 1})
+		cgo.HoldCss(display, ("sngl-look:" + key), cgo.Pointer(made), _cssGone)
 		cgo.GtkStyleContextAddProviderForDisplay(cgo.GdkDisplayGetDefault(), (cgo.StyleProvider)(unsafe.Pointer(made)), 600)
-		cgo.GtkWidgetAddCssClass(w, name)
+		cgo.GObjectRef(cgo.Pointer(made))
+		cgo.HoldCss((cgo.Object)(unsafe.Pointer(w)), "sngl-look-css", cgo.Pointer(made), _cssShareGone)
 	}
+	cgo.GObjectSetDataFull((cgo.Object)(unsafe.Pointer(w)), "sngl-look-class", _LookCssState{Name: name, Key: key})
+	cgo.GtkWidgetAddCssClass(w, name)
 }
 
 func _watchParent(w cgo.Widget) {
@@ -1382,13 +1420,13 @@ func _lookPlace(w cgo.Widget) {
 	var cross int = 0
 	if parent != nil {
 		if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer((*(parent))))), cgo.GtkOrientableGetType()) {
-			var __lt9 int
+			var __lt12 int
 			if int(_boxAxis((*(parent)))) == 0 {
-				__lt9 = 0
+				__lt12 = 0
 			} else {
-				__lt9 = 1
+				__lt12 = 1
 			}
-			mainAxis = __lt9
+			mainAxis = __lt12
 		}
 		cross = _lookOf((*(parent))).Cross
 	}
@@ -1413,23 +1451,23 @@ func _lookPlace(w cgo.Widget) {
 		}
 	}
 	l := _lookOf(w)
-	var __lt10 bool
+	var __lt13 bool
 	if mainAxis == 1 {
-		__lt10 = (l.Width > 0)
+		__lt13 = (l.Width > 0)
 	} else {
-		__lt10 = (l.Height > 0)
+		__lt13 = (l.Height > 0)
 	}
-	fixed := __lt10
+	fixed := __lt13
 	if (mainAxis < 0) || ((cross == 0) && !fixed) {
 		_unalign(w)
 	} else {
-		var __lt11 int
+		var __lt14 int
 		if mainAxis == 1 {
-			__lt11 = 0
+			__lt14 = 0
 		} else {
-			__lt11 = 1
+			__lt14 = 1
 		}
-		var axis int = __lt11
+		var axis int = __lt14
 		_lookEnsure(w)
 		_watchParent(w)
 		if _lookOf(w).Aligned && (_lookOf(w).AlignAxis != axis) {
@@ -1442,13 +1480,13 @@ func _lookPlace(w cgo.Widget) {
 			a.Align0 = _alignOn(w, axis)
 			_setLookState(w, a)
 		}
-		var __lt12 int
+		var __lt15 int
 		if cross == 0 {
-			__lt12 = 1
+			__lt15 = 1
 		} else {
-			__lt12 = _crossAlign(cross)
+			__lt15 = _crossAlign(cross)
 		}
-		_setAlignOn(w, axis, __lt12)
+		_setAlignOn(w, axis, __lt15)
 	}
 }
 
@@ -1459,7 +1497,7 @@ func _boxUpdate(box cgo.Widget) {
 		if l.Grid {
 			cgo.GtkWidgetQueueResize(box)
 		} else {
-			need := ((l.Justify != 0) || _weightsUneven(box))
+			need := ((((l.Justify != 0) || (l.Width > 0)) || (l.Height > 0)) || _weightsUneven(box))
 			if need && !ours {
 				own := cgo.GtkWidgetGetLayoutManager(box)
 				if own != nil {
@@ -1721,13 +1759,13 @@ func _leavesFrom(c *cgo.Widget) int {
 			return nil
 		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
 		if e != nil {
-			var __lt13 int
+			var __lt16 int
 			if (*(e)).Group {
-				__lt13 = _leavesFrom(cgo.GtkWidgetGetFirstChild((*(c))))
+				__lt16 = _leavesFrom(cgo.GtkWidgetGetFirstChild((*(c))))
 			} else {
-				__lt13 = 1
+				__lt16 = 1
 			}
-			return (rest + __lt13)
+			return (rest + __lt16)
 		}
 		return rest
 	}
@@ -2038,6 +2076,49 @@ func _backPress(w cgo.Widget) {
 	}
 }
 
+func _lookRule(w cgo.Widget, class string, decls string) string {
+	node := ((cgo.GtkWidgetGetCssName(w) + ".") + class)
+	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkPopoverGetType()) {
+		return (((((node + " > contents, ") + node) + " > arrow { ") + decls) + " }")
+	}
+	rule := (((node + " { ") + decls) + " }")
+	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkButtonGetType()) && (strings.Index(decls, "background") >= 0) {
+		rule = (rule + ((((((" " + node) + ":hover { background-image: image(alpha(currentColor, 0.1)); } ") + node) + ":active, ") + node) + ":checked { background-image: image(alpha(currentColor, 0.2)); }"))
+	}
+	return rule
+}
+
+func _cssShareGone(p cgo.Pointer) {
+	css := (cgo.Object)(unsafe.Pointer((cgo.CssProvider)(unsafe.Pointer(p))))
+	refs := func(h any) *_LooksState {
+		if v, ok := h.(_LooksState); ok {
+			return &v
+		}
+		return nil
+	}(cgo.GObjectGetData(css, "sngl-look-refs"))
+	var __lt23 int
+	if refs != nil {
+		__lt23 = ((*(refs)).Count - 1)
+	} else {
+		__lt23 = 0
+	}
+	var n int = __lt23
+	if n > 0 {
+		cgo.GObjectSetDataFull(css, "sngl-look-refs", _LooksState{Count: n})
+	} else {
+		share := func(h any) *_LookCssState {
+			if v, ok := h.(_LookCssState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData(css, "sngl-look-share"))
+		if share != nil {
+			cgo.SetData((cgo.Object)(unsafe.Pointer(cgo.GdkDisplayGetDefault())), ("sngl-look:" + (*(share)).Key), nil)
+		}
+	}
+	cgo.GObjectUnref(p)
+}
+
 func _lookClass() string {
 	display := (cgo.Object)(unsafe.Pointer(cgo.GdkDisplayGetDefault()))
 	looks := func(h any) *_LooksState {
@@ -2052,18 +2133,6 @@ func _lookClass() string {
 	}
 	cgo.GObjectSetDataFull(display, "sngl-looks", _LooksState{Count: n})
 	return ("sngl-look-" + fmt.Sprint(n))
-}
-
-func _lookRule(w cgo.Widget, class string, decls string) string {
-	node := ((cgo.GtkWidgetGetCssName(w) + ".") + class)
-	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkPopoverGetType()) {
-		return (((((node + " > contents, ") + node) + " > arrow { ") + decls) + " }")
-	}
-	rule := (((node + " { ") + decls) + " }")
-	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkButtonGetType()) && (strings.Index(decls, "background") >= 0) {
-		rule = (rule + ((((((" " + node) + ":hover { background-image: image(alpha(currentColor, 0.1)); } ") + node) + ":active, ") + node) + ":checked { background-image: image(alpha(currentColor, 0.2)); }"))
-	}
-	return rule
 }
 
 func _cssGone(p cgo.Pointer) {
@@ -2096,23 +2165,23 @@ func _restoreExpand(w cgo.Widget) {
 }
 
 func _expand(w cgo.Widget, axis int) bool {
-	var __lt20 bool
+	var __lt24 bool
 	if axis == 0 {
-		__lt20 = cgo.GtkWidgetGetHexpand(w)
+		__lt24 = cgo.GtkWidgetGetHexpand(w)
 	} else {
-		__lt20 = cgo.GtkWidgetGetVexpand(w)
+		__lt24 = cgo.GtkWidgetGetVexpand(w)
 	}
-	return __lt20
+	return __lt24
 }
 
 func _expandSet(w cgo.Widget, axis int) bool {
-	var __lt21 bool
+	var __lt25 bool
 	if axis == 0 {
-		__lt21 = cgo.GtkWidgetGetHexpandSet(w)
+		__lt25 = cgo.GtkWidgetGetHexpandSet(w)
 	} else {
-		__lt21 = cgo.GtkWidgetGetVexpandSet(w)
+		__lt25 = cgo.GtkWidgetGetVexpandSet(w)
 	}
-	return __lt21
+	return __lt25
 }
 
 func _setExpand(w cgo.Widget, axis int, on bool) {
@@ -2160,13 +2229,13 @@ func _lookEnsure(w cgo.Widget) {
 }
 
 func _alignOn(w cgo.Widget, axis int) int {
-	var __lt22 int
+	var __lt26 int
 	if axis == 0 {
-		__lt22 = int(cgo.GtkWidgetGetHalign(w))
+		__lt26 = int(cgo.GtkWidgetGetHalign(w))
 	} else {
-		__lt22 = int(cgo.GtkWidgetGetValign(w))
+		__lt26 = int(cgo.GtkWidgetGetValign(w))
 	}
-	return __lt22
+	return __lt26
 }
 
 func _setAlignOn(w cgo.Widget, axis int, align int) {
@@ -2242,95 +2311,81 @@ func _flexMode(box cgo.Widget) int {
 	if (heightForWidth == 0) && (widthForHeight == 0) {
 		return 2
 	}
-	var __lt23 int
+	var __lt27 int
 	if widthForHeight > heightForWidth {
-		__lt23 = 1
+		__lt27 = 1
 	} else {
-		__lt23 = 0
+		__lt27 = 0
 	}
-	return __lt23
+	return __lt27
 }
 
 func _flexMeasure(box cgo.Widget, orientation int, forSize int) Measured {
-	var axis int = int(_boxAxis(box))
-	kids := _childrenOf(box, true)
-	var n int = len(kids)
-	var minimum int = 0
-	var natural int = 0
-	var i int = 0
-	if orientation == axis {
-		for i < n {
-			var cmin int = 0
-			var cnat int = 0
-			__ref2 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, forSize, cmin, cnat, nil, nil))
-			cmin = __ref2.Out3
-			cnat = __ref2.Out4
-			minimum += cmin
-			natural += cnat
-			i += 1
-		}
-		if n > 1 {
-			minimum += (_boxSpacing(box) * (n - 1))
-			natural += (_boxSpacing(box) * (n - 1))
-		}
+	l := _lookOf(box)
+	var __lt28 int
+	if orientation == 0 {
+		__lt28 = l.Width
 	} else {
-		sized := ((forSize >= 0) && (n > 0))
-		sizes := []int{}
-		if sized {
-			sizes = _flexSizes(box, axis, forSize, -1, kids).Sizes
-		}
-		for i < n {
-			var cmin int = 0
-			var cnat int = 0
-			var __lt24 int
-			if sized {
-				__lt24 = sizes[i]
-			} else {
-				__lt24 = -1
-			}
-			__ref3 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, __lt24, cmin, cnat, nil, nil))
-			cmin = __ref3.Out3
-			cnat = __ref3.Out4
-			var __lt25 int
-			if cmin > minimum {
-				__lt25 = cmin
-			} else {
-				__lt25 = minimum
-			}
-			minimum = __lt25
-			var __lt26 int
-			if cnat > natural {
-				__lt26 = cnat
-			} else {
-				__lt26 = natural
-			}
-			natural = __lt26
-			i += 1
-		}
+		__lt28 = l.Height
 	}
-	return Measured{Minimum: minimum, Natural: natural, MinimumBaseline: -1, NaturalBaseline: -1}
+	var asked int = __lt28
+	var __lt29 int
+	if orientation == 0 {
+		__lt29 = l.Height
+	} else {
+		__lt29 = l.Width
+	}
+	var across int = __lt29
+	var at int = forSize
+	if (at < 0) && (across > 0) {
+		var __lt30 int
+		if orientation == 0 {
+			__lt30 = 1
+		} else {
+			__lt30 = 0
+		}
+		var least int = _flexMeasureKids(box, __lt30, -1).Minimum
+		var __lt31 int
+		if least > across {
+			__lt31 = least
+		} else {
+			__lt31 = across
+		}
+		at = __lt31
+	}
+	m__r6 := _flexMeasureKids(box, orientation, at)
+	if asked > 0 {
+		var __lt32 int
+		if m__r6.Minimum > asked {
+			__lt32 = m__r6.Minimum
+		} else {
+			__lt32 = asked
+		}
+		m__r6.Natural = __lt32
+	}
+	return m__r6
 }
 
 func _flexAllocate(box cgo.Widget, width int, height int, baseline int) {
 	var axis int = int(_boxAxis(box))
 	row := (axis == 0)
-	var __lt27 int
+	var __lt33 int
 	if row {
-		__lt27 = width
+		__lt33 = width
 	} else {
-		__lt27 = height
+		__lt33 = height
 	}
-	var along int = __lt27
+	var along int = __lt33
 	kids := _childrenOf(box, true)
 	var n int = len(kids)
 	if n > 0 {
-		var __lt28 int
+		var __lt34 int
 		if row {
-			__lt28 = height
+			__lt34 = height
 		} else {
-			__lt28 = width
+			__lt34 = width
 		}
-		flex := _flexSizes(box, axis, along, __lt28, kids)
+		flex := _flexSizes(box, axis, along, __lt34, kids)
 		sizes := flex.Sizes
 		var spare int = flex.Spare
 		var lead int = 0
@@ -2367,21 +2422,21 @@ func _flexAllocate(box cgo.Widget, width int, height int, baseline int) {
 		var i int = 0
 		for i < n {
 			if i > 0 {
-				var __lt29 int
+				var __lt35 int
 				if i <= rest {
-					__lt29 = 1
+					__lt35 = 1
 				} else {
-					__lt29 = 0
+					__lt35 = 0
 				}
-				pos += ((spacing + between) + __lt29)
+				pos += ((spacing + between) + __lt35)
 			}
-			var __lt30 int
+			var __lt36 int
 			if rtl {
-				__lt30 = ((along - pos) - sizes[i])
+				__lt36 = ((along - pos) - sizes[i])
 			} else {
-				__lt30 = pos
+				__lt36 = pos
 			}
-			var at int = __lt30
+			var at int = __lt36
 			if row {
 				_place(kids[i], at, 0, sizes[i], height)
 			} else {
@@ -2423,69 +2478,69 @@ func _gridMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 		for i < n {
 			var cmin int = 0
 			var cnat int = 0
-			__ref4 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, -1, cmin, cnat, nil, nil))
-			cmin = __ref4.Out3
-			cnat = __ref4.Out4
-			var __lt31 int
+			__ref2 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, -1, cmin, cnat, nil, nil))
+			cmin = __ref2.Out3
+			cnat = __ref2.Out4
+			var __lt37 int
 			if cmin > widest {
-				__lt31 = cmin
+				__lt37 = cmin
 			} else {
-				__lt31 = widest
+				__lt37 = widest
 			}
-			widest = __lt31
-			var __lt32 int
+			widest = __lt37
+			var __lt38 int
 			if cnat > widestNatural {
-				__lt32 = cnat
+				__lt38 = cnat
 			} else {
-				__lt32 = widestNatural
+				__lt38 = widestNatural
 			}
-			widestNatural = __lt32
+			widestNatural = __lt38
 			sum += cnat
 			i += 1
 		}
 		if columns > 0 {
-			var __lt33 int
+			var __lt39 int
 			if columns < n {
-				__lt33 = columns
+				__lt39 = columns
 			} else {
-				__lt33 = n
+				__lt39 = n
 			}
-			var across int = __lt33
-			var __lt34 int
+			var across int = __lt39
+			var __lt40 int
 			if across > 1 {
-				__lt34 = (gap * (across - 1))
+				__lt40 = (gap * (across - 1))
 			} else {
-				__lt34 = 0
+				__lt40 = 0
 			}
-			var gaps int = __lt34
+			var gaps int = __lt40
 			minimum = ((widest * across) + gaps)
 			natural = ((widestNatural * across) + gaps)
 		} else {
 			minimum = widest
-			var __lt35 int
+			var __lt41 int
 			if n > 1 {
-				__lt35 = (gap * (n - 1))
+				__lt41 = (gap * (n - 1))
 			} else {
-				__lt35 = 0
+				__lt41 = 0
 			}
-			natural = (sum + __lt35)
+			natural = (sum + __lt41)
 		}
 		var asked int = _lookOf(box).Width
 		if asked > 0 {
-			var __lt36 int
+			var __lt42 int
 			if natural < asked {
-				__lt36 = natural
+				__lt42 = natural
 			} else {
-				__lt36 = asked
+				__lt42 = asked
 			}
-			natural = __lt36
-			var __lt37 int
+			natural = __lt42
+			var __lt43 int
 			if minimum > natural {
-				__lt37 = minimum
+				__lt43 = minimum
 			} else {
-				__lt37 = natural
+				__lt43 = natural
 			}
-			natural = __lt37
+			natural = __lt43
 		}
 	} else {
 		if n > 0 {
@@ -2522,13 +2577,13 @@ func _gridAllocate(box cgo.Widget, width int, height int, baseline int) {
 			var x int = 0
 			var i int = start
 			for i < rows.Ends[r] {
-				var __lt38 int
+				var __lt44 int
 				if rtl {
-					__lt38 = ((width - x) - rows.Widths[i])
+					__lt44 = ((width - x) - rows.Widths[i])
 				} else {
-					__lt38 = x
+					__lt44 = x
 				}
-				_place(kids[i], __lt38, y, rows.Widths[i], heights[r])
+				_place(kids[i], __lt44, y, rows.Widths[i], heights[r])
 				x += (rows.Widths[i] + gap)
 				i += 1
 			}
@@ -2600,33 +2655,33 @@ func _lookText(w cgo.Widget, t cgo.Widget, align int, lines int, wrap int) {
 			lb := (cgo.PGtkLabel)(unsafe.Pointer(t))
 			cgo.GtkLabelSetXalign(lb, cgo.CFloat(x))
 			cgo.GtkLabelSetJustify(lb, int(justify))
-			var __lt39 int
+			var __lt45 int
 			if lines > 0 {
-				__lt39 = lines
+				__lt45 = lines
 			} else {
-				__lt39 = l.Lines0
+				__lt45 = l.Lines0
 			}
-			cgo.GtkLabelSetLines(lb, __lt39)
-			var __lt40 int
+			cgo.GtkLabelSetLines(lb, __lt45)
+			var __lt46 int
 			if lines > 0 {
-				__lt40 = 3
+				__lt46 = 3
 			} else {
-				__lt40 = l.Ellipsize0
+				__lt46 = l.Ellipsize0
 			}
-			cgo.GtkLabelSetEllipsize(lb, int(__lt40))
-			var __lt42 bool
+			cgo.GtkLabelSetEllipsize(lb, int(__lt46))
+			var __lt48 bool
 			if (lines > 0) || (wrap == 2) {
-				__lt42 = true
+				__lt48 = true
 			} else {
-				var __lt41 bool
+				var __lt47 bool
 				if wrap == 1 {
-					__lt41 = false
+					__lt47 = false
 				} else {
-					__lt41 = l.Wrap0
+					__lt47 = l.Wrap0
 				}
-				__lt42 = __lt41
+				__lt48 = __lt47
 			}
-			cgo.GtkLabelSetWrap(lb, __lt42)
+			cgo.GtkLabelSetWrap(lb, __lt48)
 		} else {
 			cgo.GtkEditableSetAlignment((cgo.Editable)(unsafe.Pointer(t)), cgo.CFloat(x))
 		}
@@ -2653,18 +2708,18 @@ func _labelMeasure(w cgo.Widget, orientation int, forSize int) Measured {
 	var natural int = 0
 	var minimumBaseline int = -1
 	var naturalBaseline int = -1
-	__ref5 := _classMeasure__result(cgo.GtkWidgetClassMeasure((cgo.WidgetClass)(unsafe.Pointer(cgo.GTypeClassPeek(cgo.GtkLabelGetType()))), w, int(orientation), at, minimum, natural, minimumBaseline, naturalBaseline))
-	minimum = __ref5.Out4
-	natural = __ref5.Out5
-	minimumBaseline = __ref5.Out6
-	naturalBaseline = __ref5.Out7
-	var __lt43 int
+	__ref3 := _classMeasure__result(cgo.GtkWidgetClassMeasure((cgo.WidgetClass)(unsafe.Pointer(cgo.GTypeClassPeek(cgo.GtkLabelGetType()))), w, int(orientation), at, minimum, natural, minimumBaseline, naturalBaseline))
+	minimum = __ref3.Out4
+	natural = __ref3.Out5
+	minimumBaseline = __ref3.Out6
+	naturalBaseline = __ref3.Out7
+	var __lt49 int
 	if orientation == 0 {
-		__lt43 = l.LabelWidth
+		__lt49 = l.LabelWidth
 	} else {
-		__lt43 = l.LabelHeight
+		__lt49 = l.LabelHeight
 	}
-	var want int = __lt43
+	var want int = __lt49
 	if want > 0 {
 		minimum = want
 		natural = want
@@ -2709,13 +2764,13 @@ func _keyName(keyval int, state int) string {
 		return ""
 	}
 	if ((((state / 4) % 2) != 0) || (((state / 8) % 2) != 0)) || ((((state / 268435456) % 2) != 0) || (((state / 67108864) % 2) != 0)) {
-		var __lt44 int
+		var __lt50 int
 		if ((state / 1) % 2) != 0 {
-			__lt44 = int(cgo.GUnicharToupper(int(r)))
+			__lt50 = int(cgo.GUnicharToupper(int(r)))
 		} else {
-			__lt44 = int(cgo.GUnicharTolower(int(r)))
+			__lt50 = int(cgo.GUnicharTolower(int(r)))
 		}
-		r = __lt44
+		r = __lt50
 	}
 	return func(c int) string {
 		if c < 0 || c > utf8.MaxRune {
@@ -2929,32 +2984,80 @@ func _lookWeight(c cgo.Widget, o int) float64 {
 	if l.Grow > 0.0 {
 		return l.Grow
 	}
-	var __lt55 bool
+	var __lt61 bool
 	if int(o) == 0 {
-		__lt55 = cgo.GtkWidgetGetHexpand(c)
+		__lt61 = cgo.GtkWidgetGetHexpand(c)
 	} else {
-		__lt55 = cgo.GtkWidgetGetVexpand(c)
+		__lt61 = cgo.GtkWidgetGetVexpand(c)
 	}
-	own := __lt55
-	var __lt56 float64
+	own := __lt61
+	var __lt62 float64
 	if own {
-		__lt56 = 1.0
+		__lt62 = 1.0
 	} else {
-		__lt56 = 0.0
+		__lt62 = 0.0
 	}
-	return __lt56
+	return __lt62
 }
 
-func _boxSpacing(box cgo.Widget) int {
-	l := _lookOf(box)
-	if l.Spaced {
-		return l.Spacing
+func _flexMeasureKids(box cgo.Widget, orientation int, forSize int) Measured {
+	var axis int = int(_boxAxis(box))
+	kids := _childrenOf(box, true)
+	var n int = len(kids)
+	var minimum int = 0
+	var natural int = 0
+	var i int = 0
+	if orientation == axis {
+		for i < n {
+			var cmin int = 0
+			var cnat int = 0
+			__ref4 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, forSize, cmin, cnat, nil, nil))
+			cmin = __ref4.Out3
+			cnat = __ref4.Out4
+			minimum += cmin
+			natural += cnat
+			i += 1
+		}
+		if n > 1 {
+			minimum += (_boxSpacing(box) * (n - 1))
+			natural += (_boxSpacing(box) * (n - 1))
+		}
+	} else {
+		sized := ((forSize >= 0) && (n > 0))
+		sizes := []int{}
+		if sized {
+			sizes = _flexSizes(box, axis, forSize, -1, kids).Sizes
+		}
+		for i < n {
+			var cmin int = 0
+			var cnat int = 0
+			var __lt63 int
+			if sized {
+				__lt63 = sizes[i]
+			} else {
+				__lt63 = -1
+			}
+			__ref5 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, __lt63, cmin, cnat, nil, nil))
+			cmin = __ref5.Out3
+			cnat = __ref5.Out4
+			var __lt64 int
+			if cmin > minimum {
+				__lt64 = cmin
+			} else {
+				__lt64 = minimum
+			}
+			minimum = __lt64
+			var __lt65 int
+			if cnat > natural {
+				__lt65 = cnat
+			} else {
+				__lt65 = natural
+			}
+			natural = __lt65
+			i += 1
+		}
 	}
-	own := cgo.DataLayout((cgo.Object)(unsafe.Pointer(box)), "sngl-box-layout")
-	if own != nil {
-		return int(cgo.GtkBoxLayoutGetSpacing((cgo.BoxLayout)(unsafe.Pointer((*(own))))))
-	}
-	return cgo.GtkBoxGetSpacing((cgo.PGtkBox)(unsafe.Pointer(box)))
+	return Measured{Minimum: minimum, Natural: natural, MinimumBaseline: -1, NaturalBaseline: -1}
 }
 
 func _flexSizes(box cgo.Widget, o int, along int, across int, kids []cgo.Widget) _FlexSizes {
@@ -2976,13 +3079,13 @@ func _flexSizes(box cgo.Widget, o int, along int, across int, kids []cgo.Widget)
 		weights += _lookWeight(kids[i], o)
 		i += 1
 	}
-	var __lt57 int
+	var __lt66 int
 	if spare > 0 {
-		__lt57 = spare
+		__lt66 = spare
 	} else {
-		__lt57 = 0
+		__lt66 = 0
 	}
-	var extra int = __lt57
+	var extra int = __lt66
 	sizes := _distribute(extra, minimums, naturals)
 	spare = extra
 	i = 0
@@ -2995,13 +3098,13 @@ func _flexSizes(box cgo.Widget, o int, along int, across int, kids []cgo.Widget)
 		if weights > 0.0 {
 			var w float64 = _lookWeight(kids[i], o)
 			if w > 0.0 {
-				var __lt58 int
+				var __lt67 int
 				if w == weights {
-					__lt58 = spare
+					__lt67 = spare
 				} else {
-					__lt58 = int((((float64(spare) * w) / weights) + 0.5))
+					__lt67 = int((((float64(spare) * w) / weights) + 0.5))
 				}
-				var share int = __lt58
+				var share int = __lt67
 				sizes[i] = (sizes[i] + share)
 				spare -= share
 				weights -= w
@@ -3009,13 +3112,25 @@ func _flexSizes(box cgo.Widget, o int, along int, across int, kids []cgo.Widget)
 		}
 		i += 1
 	}
-	var __lt59 int
+	var __lt68 int
 	if weights > 0.0 {
-		__lt59 = 0
+		__lt68 = 0
 	} else {
-		__lt59 = spare
+		__lt68 = spare
 	}
-	return _FlexSizes{Sizes: sizes, Spare: __lt59}
+	return _FlexSizes{Sizes: sizes, Spare: __lt68}
+}
+
+func _boxSpacing(box cgo.Widget) int {
+	l := _lookOf(box)
+	if l.Spaced {
+		return l.Spacing
+	}
+	own := cgo.DataLayout((cgo.Object)(unsafe.Pointer(box)), "sngl-box-layout")
+	if own != nil {
+		return int(cgo.GtkBoxLayoutGetSpacing((cgo.BoxLayout)(unsafe.Pointer((*(own))))))
+	}
+	return cgo.GtkBoxGetSpacing((cgo.PGtkBox)(unsafe.Pointer(box)))
 }
 
 func _place(w cgo.Widget, x int, y int, width int, height int) {
@@ -3036,13 +3151,13 @@ func _gridHeights(kids []cgo.Widget, rows _GridRows) []int {
 			__ref7 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], 1, rows.Widths[i], minimum, natural, nil, nil))
 			minimum = __ref7.Out3
 			natural = __ref7.Out4
-			var __lt60 int
+			var __lt69 int
 			if natural > tall {
-				__lt60 = natural
+				__lt69 = natural
 			} else {
-				__lt60 = tall
+				__lt69 = tall
 			}
-			tall = __lt60
+			tall = __lt69
 			i += 1
 		}
 		heights = append(heights, tall)
@@ -3087,33 +3202,33 @@ func _gridRows(box cgo.Widget, room int, kids []cgo.Widget) _GridRows {
 		natural = __ref8.Out4
 		var w int = natural
 		if width >= 0 {
-			var __lt61 int
+			var __lt70 int
 			if natural < width {
-				__lt61 = natural
+				__lt70 = natural
 			} else {
-				__lt61 = width
+				__lt70 = width
 			}
-			w = __lt61
-			var __lt62 int
+			w = __lt70
+			var __lt71 int
 			if minimum > w {
-				__lt62 = minimum
+				__lt71 = minimum
 			} else {
-				__lt62 = w
+				__lt71 = w
 			}
-			w = __lt62
+			w = __lt71
 		}
 		widths = append(widths, w)
 		if ((run > 0) && (width >= 0)) && (((run + gap) + w) > width) {
 			ends = append(ends, i)
 			run = 0
 		}
-		var __lt63 int
+		var __lt72 int
 		if run > 0 {
-			__lt63 = gap
+			__lt72 = gap
 		} else {
-			__lt63 = 0
+			__lt72 = 0
 		}
-		run += (__lt63 + w)
+		run += (__lt72 + w)
 		i += 1
 	}
 	if n > 0 {
@@ -3167,13 +3282,13 @@ func _distribute(extra int, minimums []int, naturals []int) []int {
 		var k int = order[i]
 		var glue int = ((left + i) / (i + 1))
 		var gap int = (naturals[k] - minimums[k])
-		var __lt64 int
+		var __lt73 int
 		if glue < gap {
-			__lt64 = glue
+			__lt73 = glue
 		} else {
-			__lt64 = gap
+			__lt73 = gap
 		}
-		var add int = __lt64
+		var add int = __lt73
 		sizes[k] = (sizes[k] + add)
 		left -= add
 		i -= 1
@@ -3766,7 +3881,7 @@ pass sha256:463baff1ce795e8dc237d9fb0e541965
 -- run/go/fyne --
 pass sha256:08f3756a805716a6b504b604a06f65e7
 -- run/go/gtk4 --
-pass sha256:cd8d51e5ad5345bedd851f80f5cf4bb9
+pass sha256:f5b6839c50827748124d1ea6add88027
 -- run/kotlin/android --
 pass sha256:04b8a53ceb87901a90d9661f8ff7f589
 -- run/none/html --

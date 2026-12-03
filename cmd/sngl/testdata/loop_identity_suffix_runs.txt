@@ -157,7 +157,7 @@ sha256:3d086c323039f40efc46e532ec9260bf
   ]
 }
 -- testrun/gtk4/go/hash.sngl/page/1 --
-sha256:d23786aba1c5e8c8c963d901c8203f0f
+sha256:3491f7a78f03d676657bf73b2e3756cf
 {
   "results": [
     {
@@ -167,7 +167,7 @@ sha256:d23786aba1c5e8c8c963d901c8203f0f
   ]
 }
 -- testrun/gtk4/go/tilde.sngl/page/1 --
-sha256:976f034ec6a4ebefe24eac9a02863107
+sha256:316433f349dd21433335e7a1a42e5929
 {
   "results": [
     {

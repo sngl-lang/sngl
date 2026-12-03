@@ -93,7 +93,7 @@ sha256:8293d8e8a630b50233e067ce51db1dda
   ]
 }
 -- testrun/gtk4/go/app.sngl/compass/1 --
-sha256:49084de4b9709f1b1a42c5eb5ef8a897
+sha256:7662644c75d9ae73af8d070d1a043843
 {
   "results": [
     {

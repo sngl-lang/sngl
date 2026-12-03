@@ -164,7 +164,7 @@ sha256:b12b5fea3afbd41b2ea68439103cd2c4
   ]
 }
 -- testrun/gtk4/go/adder.sngl/page/1 --
-sha256:1c417eb6903eb3977b5f4a55cb4b3b98
+sha256:46d38d61e7338633b663643c4e097b85
 {
   "results": [
     {
@@ -174,7 +174,7 @@ sha256:1c417eb6903eb3977b5f4a55cb4b3b98
   ]
 }
 -- testrun/gtk4/go/picker.sngl/page/1 --
-sha256:6da9c95086f56e88043c2492e934a30f
+sha256:3dc5d2702bc4c61f276dc5d4610c9faf
 {
   "results": [
     {

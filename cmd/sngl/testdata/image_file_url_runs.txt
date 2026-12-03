@@ -45,7 +45,7 @@ func testMissingFileFails(t Test, c pictures) {
     t.assert(c.failed != "")
 }
 -- testrun/android/kotlin/app.sngl/pictures/1 --
-sha256:4122e7e666f2fe0c8b7001c9de302a9e
+sha256:18f5fdbb141df920082ddc00549508bc
 {
   "results": [
     {
@@ -59,7 +59,7 @@ sha256:4122e7e666f2fe0c8b7001c9de302a9e
   ]
 }
 -- testrun/fyne/go/app.sngl/pictures/1 --
-sha256:04cd4dd101d059c7bae3b813dc52dc27
+sha256:059f33321d595511937cd8219392e566
 {
   "results": [
     {
@@ -73,7 +73,7 @@ sha256:04cd4dd101d059c7bae3b813dc52dc27
   ]
 }
 -- testrun/gtk4/c/app.sngl/pictures/1 --
-sha256:255d416034343e6854cd02971058b2bb
+sha256:dbf0df7f44bdd9a6aa37e158589f71d5
 {
   "results": [
     {
@@ -87,7 +87,7 @@ sha256:255d416034343e6854cd02971058b2bb
   ]
 }
 -- testrun/gtk4/go/app.sngl/pictures/1 --
-sha256:f256365b53130901ecbf329e491e9f3f
+sha256:b79314d62d8374afb2da832bf42a12d8
 {
   "results": [
     {

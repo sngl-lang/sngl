@@ -69,7 +69,7 @@ sha256:79d2b48d700130a9f9cad16bb644d4a8
   ]
 }
 -- testrun/gtk4/go/app.sngl/receipt/1 --
-sha256:85da2e63c0da51b730966a2a60cda1f9
+sha256:897e7f10aebe465533f47b5857eca811
 {
   "results": [
     {

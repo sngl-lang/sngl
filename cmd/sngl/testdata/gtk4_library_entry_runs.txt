@@ -70,8 +70,8 @@ func main() {
 	os.Exit(gui.Run())
 }
 -- testrun/gobuild/.../1 --
-sha256:c8bcb3cfa5eeafebe2dc2750b99d7bd5
+sha256:ebd54737278fffd49b34a025e0a816ec
 {}
 -- testrun/gobuild/.../2 --
-sha256:b3a2475c6d74eeb9f35c931470b94f7f
+sha256:a8cf498a52523d87bc8886b73f3f5484
 {}

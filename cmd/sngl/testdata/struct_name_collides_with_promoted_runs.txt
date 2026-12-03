@@ -95,7 +95,7 @@ sha256:1148adc7f4a80ef6cc9c1ab1d43b2dd3
   ]
 }
 -- testrun/gtk4/c/clash.sngl/main/1 --
-sha256:4063b296990b415cc5cfc1d4187c4588
+sha256:9f148d9b8b827272f9e40d10c07dd01d
 {
   "results": [
     {
@@ -105,7 +105,7 @@ sha256:4063b296990b415cc5cfc1d4187c4588
   ]
 }
 -- testrun/gtk4/go/clash.sngl/main/1 --
-sha256:76ab0a929a803b546df2817caa8f3df3
+sha256:14c895a614cc94312050ee5e965d0ebf
 {
   "results": [
     {

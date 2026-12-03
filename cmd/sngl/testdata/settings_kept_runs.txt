@@ -125,22 +125,22 @@ sha256:09d6c58117801c32ebd245d138e6227c
   "stdout": "count 1\n"
 }
 -- testrun/run/gtk4/c/c.sngl/1 --
-sha256:4f7b65454cf0275414154d04353cc7e1
+sha256:04af263f16a868c17d12054f9ab8dbef
 {
   "stdout": "count 0\n"
 }
 -- testrun/run/gtk4/c/c.sngl/2 --
-sha256:4f7b65454cf0275414154d04353cc7e1
+sha256:04af263f16a868c17d12054f9ab8dbef
 {
   "stdout": "count 1\n"
 }
 -- testrun/run/gtk4/go/app.sngl/1 --
-sha256:608109862acff1240dce75dfa6533daf
+sha256:9986e84ac3cd39f19d88034c1c1b022e
 {
   "stdout": "count 0\n"
 }
 -- testrun/run/gtk4/go/app.sngl/2 --
-sha256:608109862acff1240dce75dfa6533daf
+sha256:9986e84ac3cd39f19d88034c1c1b022e
 {
   "stdout": "count 1\n"
 }

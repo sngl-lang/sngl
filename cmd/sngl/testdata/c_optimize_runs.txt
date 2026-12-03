@@ -166,17 +166,17 @@ ui.window {
     ui.text(value="small")
 }
 -- testrun/build/gtk4/c/app.sngl/1 --
-sha256:0e89fdb1907bf593cff8f9e313f935b8
+sha256:37a39f58085e8e122c67aeb6f1c9190b
 {
   "stdout": "app"
 }
 -- testrun/build/gtk4/c/app.sngl/2 --
-sha256:5daf8dfd40bc8701a3e5e20b9f0c6080
+sha256:c20da531d2075cb49bb9e2bb0ff4fdd2
 {
   "stdout": "app"
 }
 -- testrun/build/gtk4/c/size.sngl/1 --
-sha256:0f5fe8f193887bbbc751a625fa616730
+sha256:246d4d0f07e3e07551e7776dbdf4ca57
 {
   "stdout": "app"
 }
@@ -186,7 +186,7 @@ sha256:cb97fd19f0549d262e3ab6d496fc4af5
   "stdout": "app.exe"
 }
 -- testrun/gtk4/c/app.sngl/main/release/1 --
-sha256:933c405458732d2d021628421e900615
+sha256:3a94944b135a4216e4551339b3e40d84
 {
   "results": [
     {
@@ -196,22 +196,22 @@ sha256:933c405458732d2d021628421e900615
   ]
 }
 -- testrun/run/gtk4/c/app.sngl/1 --
-sha256:f1f9ebb08de65e561599e99b08cc0b9f
+sha256:4c8f1ff35299701a47959e65ba57e788
 {
   "stdout": "squares 385\n"
 }
 -- testrun/run/gtk4/c/app.sngl/2 --
-sha256:6bc7a0997762cb6187581cbcfd6dc89a
+sha256:b4cca5ddf7ee3b50d66b23f492b3a8f5
 {
   "stdout": "squares 385\n"
 }
 -- testrun/run/gtk4/c/app.sngl/3 --
-sha256:0e89fdb1907bf593cff8f9e313f935b8
+sha256:37a39f58085e8e122c67aeb6f1c9190b
 {
   "stdout": "squares 385\n"
 }
 -- testrun/run/gtk4/c/app.sngl/4 --
-sha256:19c00e3a1844b8ba64e59c7db2c72816
+sha256:435d5097daff1b58eba7184aff8eed7c
 {
   "stdout": "squares 385\n"
 }
