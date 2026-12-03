@@ -915,13 +915,15 @@ func _removeCssClass(w Widget, name string)
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SnglCssLoad")]
 func _cssLoad(css _CssProvider, rule string)
 
-// What a widget's CSS is: the class its rules name it by, and the provider
-// holding them.
+// What a widget's CSS is: the class its rules name it by. On a shared
+// provider, also the display's key for it.
 struct _LookCssState {
     name string = ""
+    key  string = ""
 }
 
-// How many widgets the display has named for their looks.
+// How many classes the display has named for looks, or how many widgets
+// hold a shared provider.
 struct _LooksState {
     count int = 0
 }
@@ -953,6 +955,25 @@ func _cssGone(p _Pointer) {
     _unref(p)
 }
 
+#[c.native("GObject *", cast)]
+func _cssObject(css _CssProvider) _Object
+
+// One widget lets go of a shared provider; the last takes it off the display.
+func _cssShareGone(p _Pointer) {
+    var css = _cssObject(_cssOfPointer(p))
+    var refs = _heldLooks(css, "sngl-look-refs")
+    var n = refs != null ? refs.count - 1 : 0
+    if n > 0 {
+        _holdLooks(css, "sngl-look-refs", _LooksState{count=n})
+    } else {
+        var share = _heldLookCss(css, "sngl-look-share")
+        if share != null {
+            _setData(_displayObject(_defaultDisplay()), "sngl-look:" + share.key, null)
+        }
+    }
+    _unref(p)
+}
+
 // A class no other widget has, which the display counts out.
 func _lookClass() string {
     var display = _displayObject(_defaultDisplay())
@@ -965,44 +986,56 @@ func _lookClass() string {
     return "sngl-look-{n}"
 }
 
-// A widget's look is rules naming it by a class of its own, in a provider
-// of its own on the display at application priority, above the theme's:
-// GTK deprecated a provider on one widget's style context and left none in
-// its place. A rule names the widget's own node, and its class, so a node it
+// A widget's look is rules naming it by a class, in a provider on the
+// display at application priority, above the theme's: GTK deprecated a
+// provider on one widget's style context and left none in its place. Widgets
+// whose rules read the same share the class and the provider, which leaves
+// the display with its last holder: each provider added or removed restyles
+// every widget on the display, so a list whose rows each had their own took
+// seconds to build. A rule names the widget's own node, and its class, so a node it
 // draws inside itself (a check button's check) is not restyled with it, nor
 // a widget inside it, which no selector here reaches as a descendant. A
 // popover draws its body on its contents, a widget of its own, and its
 // arrow on a node of the popover's, so its rule names both, as the theme's
-// does. A rule changed is loaded over the provider's; none takes the class
-// off and lets the provider go, as the widget's going does.
+// does. A rule changed, or none, lets go of the class and its provider, as
+// the widget's going does.
 func _lookSetCss(w Widget, decls string) {
-    var css = _dataCss(_object(w), "sngl-look-css")
     var held = _heldLookCss(_object(w), "sngl-look-class")
-    if decls == "" {
-        if css != null && held != null {
-            _removeCssClass(w, held.name)
-            _setData(_object(w), "sngl-look-css", null)
-            _setData(_object(w), "sngl-look-class", null)
-        }
+    var key = decls == "" ? "" : _lookRule(w, "*", decls)
+    if held != null && held.key == key {
         return
     }
-    var name = ""
     if held != null {
-        name = held.name
+        _removeCssClass(w, held.name)
+        _setData(_object(w), "sngl-look-css", null)
+        _setData(_object(w), "sngl-look-class", null)
+    }
+    if key == "" {
+        return
+    }
+    var display = _displayObject(_defaultDisplay())
+    var css = _dataCss(display, "sngl-look:" + key)
+    var name = ""
+    if css != null {
+        var share = _heldLookCss(_cssObject(css), "sngl-look-share")
+        var refs = _heldLooks(_cssObject(css), "sngl-look-refs")
+        name = share != null ? share.name : ""
+        _holdLooks(_cssObject(css), "sngl-look-refs", _LooksState{count=(refs != null ? refs.count : 0) + 1})
+        _ref(_cssPointer(css))
+        _holdCss(_object(w), "sngl-look-css", _cssPointer(css), _cssShareGone)
     } else {
         name = _lookClass()
-    }
-    var rule = _lookRule(w, name, decls)
-    if css != null {
-        _cssLoad(css, rule)
-    } else {
         var made = _cssProviderNew()
-        _cssLoad(made, rule)
-        _holdLookCss(_object(w), "sngl-look-class", _LookCssState{name=name})
-        _holdCss(_object(w), "sngl-look-css", _cssPointer(made), _cssGone)
+        _cssLoad(made, _lookRule(w, name, decls))
+        _holdLookCss(_cssObject(made), "sngl-look-share", _LookCssState{name=name, key=key})
+        _holdLooks(_cssObject(made), "sngl-look-refs", _LooksState{count=1})
+        _holdCss(display, "sngl-look:" + key, _cssPointer(made), _cssGone)
         _displayAddStyle(_defaultDisplay(), _styleProvider(made), _Count(600))
-        _addCssClass(w, name)
+        _ref(_cssPointer(made))
+        _holdCss(_object(w), "sngl-look-css", _cssPointer(made), _cssShareGone)
     }
+    _holdLookCss(_object(w), "sngl-look-class", _LookCssState{name=name, key=key})
+    _addCssClass(w, name)
 }
 
 #[c.native("gtk_widget_get_css_name")]
