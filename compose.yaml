@@ -3,3 +3,36 @@ services:
     build: .
     volumes:
       - ./_site:/src/_site
+
+  # The servers internal/testsql queries, for a host without their binaries:
+  # `docker compose up -d --wait postgresql mysql`. Loopback only, nothing kept.
+  postgresql:
+    image: postgres:17.6-alpine
+    environment:
+      POSTGRES_USER: sngl
+      POSTGRES_HOST_AUTH_METHOD: trust
+    command: ["postgres", "-c", "fsync=off", "-c", "synchronous_commit=off", "-c", "full_page_writes=off"]
+    ports:
+      - "127.0.0.1:47830:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "sngl", "-h", "127.0.0.1"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+
+  mysql:
+    image: mariadb:11.4
+    environment:
+      MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "1"
+    command: ["--innodb-flush-log-at-trx-commit=0"]
+    ports:
+      - "127.0.0.1:47831:3306"
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 1s
+      timeout: 3s
+      retries: 60

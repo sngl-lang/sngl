@@ -1,14 +1,16 @@
 // Package testsql is the PostgreSQL and MySQL servers the programs `sngl test`
-// runs query: the script harness's (cmd/sngl/script_test.go). Each is started
-// on first use, from the binaries on PATH, in a directory of its own, and
-// stopped when the harness is; a program finds it at an address fixed for the
-// reason testhttp.Addr is.
+// runs query: the script harness's (cmd/sngl/script_test.go). A program finds
+// each at an address fixed for the reason testhttp.Addr is. A server already
+// answering there is used as it is (the root compose.yaml runs both);
+// otherwise one is started on first use, from the binaries on PATH, in a
+// directory of its own, and stopped when the harness is.
 package testsql
 
 import (
 	"context"
 	"database/sql"
 	"fmt"
+	"net"
 	"os"
 	"os/exec"
 	"strings"
@@ -33,8 +35,11 @@ func Source(engine, db string) string {
 	return "postgres://sngl@" + PostgresAddr + "/" + db + "?sslmode=disable"
 }
 
-// Available reports whether engine's server can be started here.
+// Available reports whether engine's server answers or can be started here.
 func Available(engine string) bool {
+	if answering(engine) {
+		return true
+	}
 	switch engine {
 	case "postgresql":
 		return onPath("initdb") && onPath("postgres")
@@ -42,6 +47,36 @@ func Available(engine string) bool {
 		return (onPath("mariadb-install-db") && onPath("mariadbd")) || onPath("mysqld")
 	}
 	return false
+}
+
+// admin is what the harness opens on engine's server to make databases.
+func admin(engine string) (driver, source string) {
+	if engine == "mysql" {
+		return "mysql", "root@tcp(" + MySQLAddr + ")/"
+	}
+	return "pgx", Source(engine, "postgres")
+}
+
+// answering reports whether engine's server is already up at its address.
+func answering(engine string) bool {
+	addr := PostgresAddr
+	if engine == "mysql" {
+		addr = MySQLAddr
+	}
+	conn, err := net.DialTimeout("tcp", addr, 500*time.Millisecond)
+	if err != nil {
+		return false
+	}
+	conn.Close()
+	driver, source := admin(engine)
+	db, err := sql.Open(driver, source)
+	if err != nil {
+		return false
+	}
+	defer db.Close()
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	return db.PingContext(ctx) == nil
 }
 
 func onPath(name string) bool {
@@ -67,7 +102,7 @@ var (
 // from one target's run to the next, and each run starts from none.
 func Fresh(engine string, dbs ...string) error {
 	if !Available(engine) {
-		return fmt.Errorf("no %s server on PATH", engine)
+		return fmt.Errorf("no %s server answering or on PATH", engine)
 	}
 	mu.Lock()
 	s := servers[engine]
@@ -100,12 +135,17 @@ func Fresh(engine string, dbs ...string) error {
 }
 
 func (s *server) start(engine string) error {
+	if answering(engine) {
+		var err error
+		s.db, err = sql.Open(admin(engine))
+		return err
+	}
 	dir, err := os.MkdirTemp("", "sngl-"+engine+"-")
 	if err != nil {
 		return err
 	}
 	s.dir = dir
-	var driver, admin string
+	var driver, source string
 	switch engine {
 	case "postgresql":
 		if out, err := exec.Command("initdb", "-D", dir+"/data", "-U", "sngl", "-A", "trust", "--no-sync").CombinedOutput(); err != nil {
@@ -115,7 +155,7 @@ func (s *server) start(engine string) error {
 		// 107 bytes a socket's path may hold.
 		s.cmd = exec.Command("postgres", "-D", dir+"/data", "-p", strings.Split(PostgresAddr, ":")[1],
 			"-k", "", "-c", "listen_addresses=127.0.0.1", "-c", "fsync=off")
-		driver, admin = "pgx", Source(engine, "postgres")
+		driver, source = admin(engine)
 	case "mysql":
 		// MariaDB takes a socket whatever it is told, so it gets one where a
 		// path is short.
@@ -137,7 +177,7 @@ func (s *server) start(engine string) error {
 		}
 		s.cmd = exec.Command(server, "--no-defaults", "--datadir="+dir+"/data", "--port="+strings.Split(MySQLAddr, ":")[1],
 			"--bind-address=127.0.0.1", "--socket="+sock+"/s", "--pid-file="+dir+"/pid", "--skip-grant-tables")
-		driver, admin = "mysql", "root@tcp("+MySQLAddr+")/"
+		driver, source = admin(engine)
 	}
 	log, err := os.Create(dir + "/server.log")
 	if err != nil {
@@ -148,7 +188,7 @@ func (s *server) start(engine string) error {
 	if err := s.cmd.Start(); err != nil {
 		return err
 	}
-	if s.db, err = sql.Open(driver, admin); err != nil {
+	if s.db, err = sql.Open(driver, source); err != nil {
 		return err
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)

@@ -9,7 +9,7 @@ func TestFresh(t *testing.T) {
 	for _, engine := range []string{"postgresql", "mysql"} {
 		t.Run(engine, func(t *testing.T) {
 			if !Available(engine) {
-				t.Skip("no " + engine + " server on PATH")
+				t.Skip("no " + engine + " server answering or on PATH")
 			}
 			t.Cleanup(Stop)
 			if err := Fresh(engine, "probe"); err != nil {
