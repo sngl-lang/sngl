@@ -595,9 +595,9 @@ func _boxRelease(box Widget) {
     }
 }
 
-// A box whose look justifies, or whose growing children ask for unequal
-// shares, is laid out by the runtime's flex layout; one that asks for
-// neither has GTK's own back.
+// A box whose look justifies, sizes it, or whose growing children ask for
+// unequal shares, is laid out by the runtime's flex layout; one that asks
+// for none of them has GTK's own back.
 func _boxUpdate(box Widget) {
     if _isBox(box) {
         var l = _lookOf(box)
@@ -605,7 +605,7 @@ func _boxUpdate(box Widget) {
         if l.grid {
             _queueResize(box)
         } else {
-            var need = l.justify != 0 || _weightsUneven(box)
+            var need = l.justify != 0 || l.width > 0 || l.height > 0 || _weightsUneven(box)
             if need && !ours {
                 var own = _layoutManagerOf(box)
                 if own != null {
@@ -4975,7 +4975,27 @@ func _flexMode(box Widget) int {
     return widthForHeight > heightForWidth ? 1 : 0
 }
 
+// A box its look sizes is naturally that size along each axis it gives,
+// and measured across at it, or at the least what it holds needs there; what
+// it holds widens it only as far as its minimum, as a grid's does. The size
+// request makes it no smaller.
 func _flexMeasure(box Widget, orientation int, forSize int) Measured {
+    var l = _lookOf(box)
+    var asked = orientation == 0 ? l.width : l.height
+    var across = orientation == 0 ? l.height : l.width
+    var at = forSize
+    if at < 0 && across > 0 {
+        var least = _flexMeasureKids(box, orientation == 0 ? 1 : 0, -1).minimum
+        at = least > across ? least : across
+    }
+    var m = _flexMeasureKids(box, orientation, at)
+    if asked > 0 {
+        m.natural = m.minimum > asked ? m.minimum : asked
+    }
+    return m
+}
+
+func _flexMeasureKids(box Widget, orientation int, forSize int) Measured {
     var axis = int(_boxAxis(box))
     var kids = _layoutKids(box)
     var n = kids.length()
