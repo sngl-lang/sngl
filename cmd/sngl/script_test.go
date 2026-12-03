@@ -193,7 +193,7 @@ func scrubEnv(t *testing.T) {
 func scriptKeeps(name string) bool {
 	names := map[string]bool{
 		"PATH": true, "HOME": true, "USER": true, "LOGNAME": true, "SHELL": true,
-		"TMPDIR": true, "LANG": true, "TERM": true, "COLORTERM": true,
+		"TMPDIR": true, "TZ": true, "LANG": true, "TERM": true, "COLORTERM": true,
 		"CI": true, "GITLAB_CI": true,
 		"DISPLAY": true, "WAYLAND_DISPLAY": true, "DBUS_SESSION_BUS_ADDRESS": true,
 		"JAVA_HOME": true, "HTTP_PROXY": true, "HTTPS_PROXY": true, "NO_PROXY": true,

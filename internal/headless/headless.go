@@ -69,6 +69,15 @@ func RuntimeDir() (dir string, cleanup func(), err error) {
 // Accessibility is off. Each GTK application otherwise starts an at-spi bus
 // launcher, which starts a dbus-daemon of its own; nothing here reads the
 // accessibility tree, and those daemons outlived the run.
+//
+// GTK draws its default light Adwaita whatever the host prefers. GTK 4.24.2
+// took a dark host's choice from GSettings and from its own settings.ini,
+// and recorded colors moved with the desktop's theme: GSettings is an empty
+// store in memory, and GTK_THEME outranks settings.ini.
+//
+// GTK renders with cairo. On a host with Mesa its default GL renderer ran on
+// llvmpipe and started slowly enough that a popover opened 100ms in asked for
+// its popup before cage had configured the window, and waited forever.
 func Env(runtimeDir string) []string {
 	return []string{
 		"WLR_BACKENDS=headless",
@@ -77,6 +86,9 @@ func Env(runtimeDir string) []string {
 		"XDG_RUNTIME_DIR=" + runtimeDir,
 		"GTK_A11Y=none",
 		"NO_AT_BRIDGE=1",
+		"GSETTINGS_BACKEND=memory",
+		"GTK_THEME=Adwaita",
+		"GSK_RENDERER=cairo",
 	}
 }
 
