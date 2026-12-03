@@ -22,7 +22,7 @@ c.link(include="sngl_gtk.h", pkgConfig=["gtk4", "libcurl"], ldflags=["-lm"], lib
 // here or in widgets.sngl, so the platform asks for `placement`, and each
 // language writes the program whole. GTK owns its widgets and diffs nothing,
 // so the tree is flattened and each write is explicit.
-#[gen.can(insertBefore, asyncPost, instanceState)]
+#[gen.can(insertBefore, asyncPost, instanceState, copyInstances)]
 #[gen.cannot(reactivity, declarative, inlineComponents, structSpread)]
 #[gen.wants(placement, stdlibContextParam, canvas, reactiveCanvas)]
 #[gen.name("gtk4")]

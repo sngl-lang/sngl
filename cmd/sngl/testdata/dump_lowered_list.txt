@@ -43,16 +43,15 @@ sngl dump --stage lowered --language go --platform fyne --list main.sngl
 stdout '^caps: Toggle,Lambda,Ref,Unit,Enum,Computed,ImplicitRecv,ViewStatements,InstanceState,AsyncPost,AsyncSpawn,CCalls,Match,MatchValue,StringBuilders,StructComponents,StdlibContextParam,Canvas,ReactiveCanvas$'
 stdout ' → SlotChildInstances → '
 
-# gtk4 and win32 are placed: the capabilities are identical, so the gate
-# cannot tell them apart and neither can this list -- which is what the cmp
-# says, rather than two copies of one chain saying it by coincidence.
+# gtk4 and win32 are placed. gtk4 also grants CopyInstances, which gates no
+# pass: the two run one chain, and only the caps line tells them apart.
 sngl dump --stage lowered --language go --platform win32 --list main.sngl
 stdout '^caps: Toggle,Lambda,Ref,Unit,Enum,Computed,ImplicitRecv,ViewStatements,InstanceState,InsertBefore,AsyncPost,AsyncSpawn,CCalls,Match,MatchValue,StringBuilders,StdlibContextParam,Canvas,ReactiveCanvas,Placement$'
 stdout ' → Placement → '
-cp stdout win32.txt
 
 sngl dump --stage lowered --language go --platform gtk4 --list main.sngl
-cmp stdout win32.txt
+stdout '^caps: Toggle,Lambda,Ref,Unit,Enum,Computed,ImplicitRecv,ViewStatements,InstanceState,InsertBefore,CopyInstances,AsyncPost,AsyncSpawn,CCalls,Match,MatchValue,StringBuilders,StdlibContextParam,Canvas,ReactiveCanvas,Placement$'
+stdout ' → Placement → '
 
 # html emits HTML and JS; the language emits only the server half of route
 # mode. So a restriction that exists because the language lacks a construct is

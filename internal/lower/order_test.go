@@ -308,6 +308,10 @@ var soleGate = map[string][]string{
 	// Read by the test-reach repoint passNoInlineComponents makes, which is no
 	// pass of its own.
 
+	// Gates no pass: passInlinePure and passNoInlineComponents read it to
+	// build a component in a loop's body per copy rather than splice it.
+	"CopyInstances": nil,
+
 	// NoReactivity reads it to choose where a reactive `if` among spans
 	// renders; it turns no pass on.
 	"InlineSlots": nil,

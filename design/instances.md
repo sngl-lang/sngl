@@ -274,6 +274,25 @@ built at run time, and a target keeping instance state left the shape to that
 and read the loop variable from a method that never bound it
 (`testdata/canvas_for_shape_state.txtar`).
 
+**A target granting `copyInstances` builds a program's component in a loop's
+body per copy even when it keeps no state** (gtk4). Spliced, the body is
+written into the loop's render slot, and the slot builds every copy afresh
+whenever what it iterates changes: Cog Feed's queue of 500 rows was torn down
+and built again when pausing moved one row's progress, a quarter of a second
+on the main loop. Built per copy, a copy keyed to an element the list still
+holds is handed its props, and a setter whose value is unchanged returns.
+Both inliners ask `copiable`: `passInlinePure` leaves such a call under a
+`for` alone, and `passNoInlineComponents` takes it for an instance where it
+would have spliced it, a list's row included, whose loop is the override's.
+Only a component keeping nothing qualifies -- no vars, functions, lifetimes or
+type parameters, no raise, and no program component it renders that keeps
+something. A function passed as a value had no instance to be read from
+(`FuzzPipeline` seed 1890), a raise could not reach the `@error` around the
+loop (seed 2489), and the Pokédex's `lookup`, which renders a generic
+`cached` holding a query, never asked once it was an instance. Those are
+spliced as before, and what they render is built per copy where the loop is
+(`testdata/gtk4_loop_copy_instances_runs.txtar`).
+
 A loop that holds a component built at run time is a slot too, whatever it
 iterates (`bodyNeedsSlot`): the slot is what keeps the list of live instances,
 and outside one fyne assigned every copy to the one Model field its id named.

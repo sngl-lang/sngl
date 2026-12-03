@@ -41,7 +41,7 @@ func lowerInlineComponents(pkg *ir.Package, feats Features, opts Options) error 
 	for _, c := range pkg.Components {
 		onList[c] = true
 	}
-	st := &inlineCompState{pkg: pkg, main: main, cycles: cycles, reactive: reactive, platform: opts.Platform, placed: feats.Placement, instanceState: feats.InstanceState, nativeEffects: feats.Effects, genericComponents: feats.GenericComponents, onList: onList, names: namesOrOwn(opts.names), demoted: map[*ir.Func]bool{}, handleCells: opts.handleCells, varAt: map[*ir.Var]map[string]*ir.Var{}, handleOrigin: map[*ir.Var]*ir.Var{}, compInsts: map[*ir.Component][]componentInstance{}, methods: map[*ir.Var]map[*ir.Func][]*ir.Func{}, methodOwner: map[*ir.Func]*[]*ir.Func{}, methodOf: map[*ir.Func]handleMethod{}}
+	st := &inlineCompState{pkg: pkg, main: main, cycles: cycles, reactive: reactive, platform: opts.Platform, placed: feats.Placement, instanceState: feats.InstanceState, copyInstances: feats.CopyInstances, nativeEffects: feats.Effects, genericComponents: feats.GenericComponents, onList: onList, names: namesOrOwn(opts.names), demoted: map[*ir.Func]bool{}, handleCells: opts.handleCells, varAt: map[*ir.Var]map[string]*ir.Var{}, handleOrigin: map[*ir.Var]*ir.Var{}, compInsts: map[*ir.Component][]componentInstance{}, methods: map[*ir.Var]map[*ir.Func][]*ir.Func{}, methodOwner: map[*ir.Func]*[]*ir.Func{}, methodOf: map[*ir.Func]handleMethod{}}
 	st.readAbroad = handlesReadAbroad(pkg)
 	st.reach = testReachRoots(pkg, main, opts)
 	st.reach.instanceState = feats.InstanceState
@@ -387,6 +387,9 @@ type inlineCompState struct {
 	// placed is Features.Placement: every node is a protocol's, and a test
 	// reads an instance it reaches through the node that carries its id.
 	placed bool
+	// copyInstances is Features.CopyInstances: a program's component under a
+	// `for` is built per copy whether or not it keeps state.
+	copyInstances bool
 	// instanceState is Features.InstanceState: whether a component built at run
 	// time keeps its own state on this target.
 	instanceState bool
@@ -1186,7 +1189,10 @@ func (st *inlineCompState) inlineStmtCtx(s ir.Stmt, rc reactiveCtx) ([]ir.Stmt, 
 		if rc.drawn && st.captureOnly == nil && n.Component != nil && rc.perCopy(n) && !st.cycles[n.Component] && st.inlinable(n.Component) {
 			return st.expandPerCopy(n, rc)
 		}
-		if st.captureOnly == nil && n.Component != nil && (rc.perCopy(n) || st.cycles[n.Component]) {
+		// A target granting CopyInstances keeps a program's component in a
+		// loop's body as an instance per copy, state or none.
+		copied := st.copyInstances && rc.repeated && copiable(n.Component) && st.inlinable(n.Component)
+		if st.captureOnly == nil && n.Component != nil && (rc.perCopy(n) || copied || st.cycles[n.Component]) {
 			if err := st.instantiateRuntime(n); err != nil {
 				return nil, false, err
 			}
@@ -2302,4 +2308,46 @@ func identAt(sel *ir.Select) *ast.IdentExpr {
 		}
 	}
 	return at
+}
+
+// copiable reports whether a target granting CopyInstances builds c per copy
+// of a loop's body rather than splicing it: one of the program's that keeps
+// nothing -- no vars, functions, lifetimes or type parameters -- raises
+// nothing, which an instance answers only at boundaries it writes itself, and
+// renders only library nodes and components copiable themselves. A component
+// rendering one that keeps something is spliced, as before, so that one is
+// built per copy where the loop is.
+func copiable(c *ir.Component) bool {
+	return copiableIn(c, map[*ir.Component]bool{})
+}
+
+func copiableIn(c *ir.Component, seen map[*ir.Component]bool) bool {
+	if c == nil || c.PkgPath() != "" {
+		return false
+	}
+	if seen[c] {
+		return true
+	}
+	seen[c] = true
+	if len(c.Vars) > 0 || len(c.Funcs) > 0 || len(c.TypeParams) > 0 || holdsLifetime(c.Stmts) {
+		return false
+	}
+	ok := true
+	_ = ir.Walk(c.Stmts, func(n ir.Node) error {
+		switch x := n.(type) {
+		case *ir.NodeInst:
+			if x.Component != nil && x.Component.PkgPath() == "" && !copiableIn(x.Component, seen) {
+				ok = false
+			}
+		case *ir.Call:
+			if x.ErrorMode == ir.ErrorPropagateNative {
+				ok = false
+			}
+		}
+		if !ok {
+			return ir.SkipAll
+		}
+		return nil
+	})
+	return ok
 }

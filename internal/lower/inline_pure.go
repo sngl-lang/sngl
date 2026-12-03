@@ -47,6 +47,8 @@ func lowerInlinePure(pkg *ir.Package, caps Features, opts Options) error {
 		reached:    ir.ReachedHandles(pkg),
 		nullTested: ir.NullTestedIDs(pkg),
 		tested:     testedComponentSet(pkg, opts),
+
+		copyInstances: caps.CopyInstances,
 	}
 	for _, comp := range pkg.Components {
 		st.hoist, st.hoistFuncs, st.hoistMethods = &comp.Vars, &comp.Funcs, true
@@ -124,6 +126,9 @@ type inlinePureState struct {
 	// with state of its own may not be substituted there -- it stays a runtime
 	// instance and the platform gives each row its own record.
 	loopDepth int
+	// copyInstances is Features.CopyInstances: under a `for`, a program's
+	// component is left to passNoInlineComponents, which builds it per copy.
+	copyInstances bool
 	// owned is each program component one node instantiates, whose body that
 	// node's splice may take rather than copy, and spliced counts the spliced
 	// bodies the walk is inside: a node there may be one of several copies.
@@ -507,6 +512,9 @@ func (st *inlinePureState) inlineNodeInst(n *ir.NodeInst) ([]ir.Stmt, error) {
 	}
 
 	pure := st.isPure(comp) || st.constSubstitutable(comp)
+	if pure && st.copyInstances && st.loopDepth > 0 && copiable(comp) {
+		pure = false
+	}
 	strictApplies := isPlatformStdlibComponent(st.pkg, comp)
 	// A wrapper passImplicitState put around a node is reached by the
 	// node's handle, which it carries as Wraps.

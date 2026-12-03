@@ -80,6 +80,15 @@ type Features struct {
 	// cell in itself, and a runtime component there is a render function.
 	InstanceState bool
 
+	// CopyInstances says the platform keeps a component written in a loop's
+	// body as an instance per copy, even one with no state of its own, rather
+	// than splicing it there: a copy whose element is unchanged keeps its
+	// widgets and is only handed the props that changed, where a spliced body
+	// is built afresh for every copy whenever the list changes. A grant for a
+	// retained toolkit, where building a row costs widgets; a 500-row queue
+	// on gtk4 was rebuilt whole when one row's progress moved.
+	CopyInstances bool
+
 	// InsertBefore says the platform's container can put a child at a
 	// position, not only at the end -- so a keyed reconciliation may move one
 	// child instead of rebuilding the run. A toolkit whose container appends
@@ -342,6 +351,7 @@ func (f Features) String() string {
 		{"ViewStatements", f.ViewStatements},
 		{"InstanceState", f.InstanceState},
 		{"InsertBefore", f.InsertBefore},
+		{"CopyInstances", f.CopyInstances},
 		{"InlineSlots", f.InlineSlots},
 		{"AsyncPost", f.AsyncPost},
 		{"AsyncSpawn", f.AsyncSpawn},
