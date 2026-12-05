@@ -1134,7 +1134,21 @@ func (b *Build) typeOf(t *Type) *Type {
 	*nt = *t
 	b.types[t] = nt
 	b.types[nt] = nt
-	b.fixStruct(reflect.ValueOf(nt).Elem(), true, true, nil)
+	// By hand, for what a type holds: it is the most copied struct there is.
+	if len(t.Elems) > 0 {
+		nt.Elems = make([]*Type, len(t.Elems))
+		for i, e := range t.Elems {
+			nt.Elems[i] = b.typeOf(e)
+		}
+	}
+	if t.Decl != nil {
+		if v := reflect.ValueOf(t.Decl); v.Kind() == reflect.Pointer && !v.IsNil() {
+			nt.Decl = b.of(v).Interface().(Symbol)
+		}
+	}
+	if t.Sig != nil {
+		b.fix(reflect.ValueOf(&nt.Sig).Elem(), true, true, nil)
+	}
 	return nt
 }
 
