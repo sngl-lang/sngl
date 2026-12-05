@@ -849,7 +849,9 @@ func (s *sweeper) walk(v reflect.Value) {
 			return
 		}
 		t := v.Type().Elem()
-		if !isIRType(t) || t.Kind() != reflect.Struct || t == reflect.TypeFor[Scope]() || t == reflect.TypeFor[SymbolTable]() || t == reflect.TypeFor[Build]() {
+		// A scope is walked like the rest: a builtin type's methods are
+		// reached through one and nothing else.
+		if !isIRType(t) || t.Kind() != reflect.Struct || t == reflect.TypeFor[Build]() {
 			return
 		}
 		if s.seen[v.Pointer()] {

@@ -130,7 +130,13 @@ func (b *builtinMethods) visit(root any) error {
 	}
 	return ir.Walk(root, func(n ir.Node) error {
 		call, ok := n.(*ir.Call)
-		if !ok || !promotableBuiltinMethod(call.Func) || b.promoted[call.Func] {
+		if !ok {
+			return nil
+		}
+		// The call may name the checked function -- a body spliced from the
+		// library does -- and what is renamed and listed is the build's.
+		call.Func = ir.Of(b.pkg, call.Func)
+		if !promotableBuiltinMethod(call.Func) || b.promoted[call.Func] {
 			return nil
 		}
 		fn := call.Func

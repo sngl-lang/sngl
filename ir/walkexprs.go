@@ -591,12 +591,21 @@ func (w *rewriter) pkg(pkg *Package) {
 	// folded and lowered like any other. Reaching them here is what lets the
 	// consumers below drop their own copies of this walk.
 	for _, s := range pkg.Structs {
+		if s.Frozen && pkg.Build != nil {
+			// A library type the target does not otherwise reach, which the
+			// program came to list: the checked declaration, read as it
+			// stands, as a library context is below.
+			continue
+		}
 		w.own(s, s.Frozen, s.Pkg)
 		for _, f := range s.Fields {
 			f.Default = w.expr(f.Default)
 		}
 	}
 	for _, e := range pkg.Enums {
+		if e.Frozen && pkg.Build != nil {
+			continue
+		}
 		w.own(e, e.Frozen, e.Pkg)
 		for _, m := range e.Members {
 			m.Value = w.expr(m.Value)
