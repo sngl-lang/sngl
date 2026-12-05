@@ -163,6 +163,9 @@ func (b *builtinMethods) rewrite(e ir.Expr) (ir.Expr, error) {
 	if !ok {
 		return e, nil
 	}
+	// A call made from a name the scope answered -- BoundCall's, below --
+	// names the checked function; the build's is what is inlined or listed.
+	call.Func = ir.Of(b.pkg, call.Func)
 	if formatted, ok := ir.BoundCall(b.scope, call); ok {
 		return b.rewrite(formatted)
 	}

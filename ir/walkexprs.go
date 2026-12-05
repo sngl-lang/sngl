@@ -522,6 +522,12 @@ func (w *rewriter) fn(f *Func) {
 	if w.done || f == nil {
 		return
 	}
+	if f.Frozen && f.Pkg != nil && f.Pkg.Swept {
+		// A checked declaration a build did not take a shell of, handed to
+		// the walk as a root or left in a list: visited, not written.
+		w.read(f)
+		return
+	}
 	w.own(f, f.Frozen, f.Pkg)
 	for _, p := range f.Params {
 		if p.Default != nil {
@@ -536,6 +542,12 @@ func (w *rewriter) fn(f *Func) {
 // -- reaches the same set the package walk does.
 func (w *rewriter) component(c *Component) {
 	if w.done || c == nil {
+		return
+	}
+	if c.Frozen && c.Pkg != nil && c.Pkg.Swept {
+		// A checked declaration a build did not take a shell of, handed to
+		// the walk as a root or left in a list: visited, not written.
+		w.read(c)
 		return
 	}
 	w.own(c, c.Frozen, c.Pkg)
@@ -558,6 +570,12 @@ func (w *rewriter) component(c *Component) {
 
 func (w *rewriter) varDecl(v *Var) {
 	if w.done || v == nil {
+		return
+	}
+	if v.Frozen && v.Pkg != nil && v.Pkg.Swept {
+		// A checked declaration a build did not take a shell of, handed to
+		// the walk as a root or left in a list: visited, not written.
+		w.read(v)
 		return
 	}
 	w.own(v, v.Frozen, v.Pkg)
@@ -593,8 +611,11 @@ func (w *rewriter) pkg(pkg *Package) {
 	for _, s := range pkg.Structs {
 		if s.Frozen && pkg.Build != nil {
 			// A library type the target does not otherwise reach, which the
-			// program came to list: the checked declaration, read as it
-			// stands, as a library context is below.
+			// program came to list: the checked declaration, visited as it
+			// stands and not written.
+			for _, f := range s.Fields {
+				w.read(f.Default)
+			}
 			continue
 		}
 		w.own(s, s.Frozen, s.Pkg)
@@ -604,6 +625,9 @@ func (w *rewriter) pkg(pkg *Package) {
 	}
 	for _, e := range pkg.Enums {
 		if e.Frozen && pkg.Build != nil {
+			for _, m := range e.Members {
+				w.read(m.Value)
+			}
 			continue
 		}
 		w.own(e, e.Frozen, e.Pkg)
@@ -633,6 +657,32 @@ func (w *rewriter) pkg(pkg *Package) {
 	// The package's own body, last, so a walk sees declarations before what
 	// renders them -- the same order this walk visits a component in.
 	pkg.Body = w.stmts(pkg.Body)
+}
+
+// read visits what is under the shared root as Walk would, writing nothing:
+// a callback that replaces a node under it is refused, since the replacement
+// would be written into what every build reads.
+func (w *rewriter) read(root any) {
+	if e, ok := root.(Expr); w.done || (ok && e == nil) {
+		return
+	}
+	r := walker{scope: w.scope, visit: func(n Node) error {
+		var nn Node
+		var err error
+		if w.visitScoped != nil {
+			nn, err = w.visitScoped(n, w.scope)
+		} else {
+			nn, err = w.visit(n)
+		}
+		if nn != n {
+			panic(fmt.Sprintf("ir.Rewrite: replacing a %T under a shared declaration: resolve the declaration with ir.Of first", n))
+		}
+		return err
+	}}
+	r.root(root)
+	if r.done {
+		w.done, w.err = true, r.err
+	}
 }
 
 func (w *rewriter) root(root any) {

@@ -44,10 +44,18 @@ func BuildOf(pkg *Package, platform, language string) *Package {
 // each declaration it enters.
 type Build struct {
 	root *Package
-	// making is the shells copyOf has not finished, and wanted those of them
-	// something asked to own meanwhile.
-	making, wanted map[uintptr]bool
-	only           target
+	// made is the shells in the order they were made.
+	made []reflect.Value
+	// making is the shells copyOf has not finished.
+	making map[uintptr]bool
+	// queue is the shells of functions and components whose bodies the build
+	// has yet to make its own, which it does before the call that made them
+	// returns to its caller (leave): no pass sees a body the build has not
+	// read. depth counts the calls in progress.
+	queue    []reflect.Value
+	depth    int
+	draining bool
+	only     target
 	// shells maps a checked struct's address to the build's copy of it, a
 	// pointer value of the same type; canon maps a copy's address back.
 	shells map[uintptr]reflect.Value
@@ -96,6 +104,7 @@ func NewBuild(pkg *Package, platform, language string) *Package {
 		b.types[t] = t
 	}
 	b.reach = ReachedFrom(pkg, platform, language)
+	b.enter()
 	b.share = unreachedLibrary(pkg, b.reach)
 	b.root = b.pkgShell(pkg)
 	out := b.root
@@ -128,7 +137,7 @@ func NewBuild(pkg *Package, platform, language string) *Package {
 	}
 	// A declaration carrying an override of its own for this target, as the
 	// cloner notes while it copies one.
-	for _, sh := range b.shells {
+	for _, sh := range b.made {
 		sym, ok := sh.Interface().(Symbol)
 		if !ok {
 			continue
@@ -140,6 +149,7 @@ func NewBuild(pkg *Package, platform, language string) *Package {
 		}
 	}
 	out.OverriddenFor = b.only.key()
+	b.leave()
 	LoadLists(out)
 	return out
 }
@@ -276,12 +286,32 @@ func frozenIndex(t reflect.Type) []int {
 	return idx
 }
 
+func (b *Build) enter() { b.depth++ }
+
+// leave ends a call into the build, and the outermost one reads the bodies
+// of the declarations the call took shells of.
+func (b *Build) leave() {
+	b.depth--
+	if b.depth > 0 || b.draining {
+		return
+	}
+	b.draining = true
+	defer func() { b.draining = false }()
+	for len(b.queue) > 0 {
+		sh := b.queue[0]
+		b.queue = b.queue[1:]
+		b.ownWith(sh, nil)
+	}
+}
+
 // of is the build's copy of the struct v points at.
 func (b *Build) of(v reflect.Value) reflect.Value {
 	p := v.Pointer()
 	if sh, ok := b.shells[p]; ok {
 		return sh
 	}
+	b.enter()
+	defer b.leave()
 	t := v.Type().Elem()
 	if t == packageType {
 		return reflect.ValueOf(b.pkgShell(v.Interface().(*Package)))
@@ -315,6 +345,7 @@ func (b *Build) copyOf(v reflect.Value) reflect.Value {
 	}
 	b.shells[v.Pointer()] = nv
 	b.canon[nv.Pointer()] = v
+	b.made = append(b.made, nv)
 	// Until the lists below are the shell's own, it still holds the checked
 	// declaration's, and making them so can come back around to this shell
 	// -- its package's shell lists the type whose method names it. Owning it
@@ -324,26 +355,15 @@ func (b *Build) copyOf(v reflect.Value) reflect.Value {
 	}
 	b.making[nv.Pointer()] = true
 	b.fixStruct(nv.Elem(), true, false, nil)
-	wanted := b.wanted[nv.Pointer()]
 	delete(b.making, nv.Pointer())
-	delete(b.wanted, nv.Pointer())
-	defer func() {
-		if wanted {
-			b.own(nv)
-		}
-	}()
-	switch d := nv.Interface().(type) {
-	case *Func:
-		if len(d.Block) > 0 {
-			d.Block = []Stmt{&Unloaded{Decl: d, Build: b}}
-		}
-	case *Component:
-		if len(d.Stmts) > 0 {
-			d.Stmts = []Stmt{&Unloaded{Decl: d, Build: b}}
-		}
+	switch nv.Interface().(type) {
+	case *Func, *Component:
+		// The body is read when the outermost call returns, not here: it
+		// names declarations whose shells are still being made.
+		b.queue = append(b.queue, nv)
 	default:
 		// A var, a parameter, a context, a struct: what it holds is small and
-		// is read as often as its name, so it is the build's from the start.
+		// names little, so it is the build's at once.
 		b.own(nv)
 	}
 	return nv
@@ -410,12 +430,11 @@ func (b *Build) ownWith(sh reflect.Value, own map[uintptr]bool) {
 		return
 	}
 	if b.making[p] {
-		if b.wanted == nil {
-			b.wanted = map[uintptr]bool{}
-		}
-		b.wanted[p] = true
+		// Its lists are still the checked declaration's; copyOf queues it.
 		return
 	}
+	b.enter()
+	defer b.leave()
 	b.owned[p] = true
 	b.restore(sh)
 	if own == nil {
@@ -748,6 +767,8 @@ func (b *Build) pkgShell(q *Package) *Package {
 	if q.Build == b {
 		return q
 	}
+	b.enter()
+	defer b.leave()
 	np := new(Package)
 	*np = *q
 	np.Frozen = false
@@ -769,10 +790,14 @@ func (b *Build) pkgShell(q *Package) *Package {
 					continue
 				}
 				ni := *imp
+				ni.Frozen = false
 				ni.Pkg = b.pkgShell(imp.Pkg)
 				imps[j] = &ni
 			}
 			np.Imports = imps
+			continue
+		case "PointsTo":
+			np.PointsTo = b.pointsTo(q.PointsTo)
 			continue
 		case "Body", "Outputs":
 			if f.Kind() == reflect.Slice && !f.IsNil() {
@@ -809,6 +834,45 @@ func (b *Build) pkgShell(q *Package) *Package {
 		b.fix(f, true, false, nil)
 	}
 	return np
+}
+
+// pointsTo is the checker's funcvar analysis keyed by the build's
+// declarations and types: a slot is named by a parameter, a function, a local
+// or a struct's type, and a body the build owns names the build's.
+func (b *Build) pointsTo(in *PointsToInfo) *PointsToInfo {
+	if in == nil {
+		return nil
+	}
+	key := func(k PointsToKey) PointsToKey {
+		if k.Var != nil {
+			k.Var = b.of(reflect.ValueOf(k.Var)).Interface().(*Var)
+		}
+		if k.Param != nil {
+			k.Param = b.of(reflect.ValueOf(k.Param)).Interface().(*Param)
+		}
+		if k.Func != nil {
+			k.Func = b.of(reflect.ValueOf(k.Func)).Interface().(*Func)
+		}
+		if k.LocalVar != nil {
+			k.LocalVar = b.of(reflect.ValueOf(k.LocalVar)).Interface().(*LocalVar)
+		}
+		if k.Type != nil {
+			k.Type = b.typeOf(k.Type)
+		}
+		return k
+	}
+	out := NewPointsToInfo()
+	for k, fns := range in.Sites {
+		own := make([]*Func, len(fns))
+		for i, fn := range fns {
+			own[i] = b.of(reflect.ValueOf(fn)).Interface().(*Func)
+		}
+		out.Sites[key(k)] = own
+	}
+	for k, c := range in.SlotColor {
+		out.SlotColor[key(k)] = c
+	}
+	return out
 }
 
 // ownerBuild is the build d's package is a shared build's package of, or nil.
@@ -1000,6 +1064,8 @@ func (b *Build) typeOf(t *Type) *Type {
 // ownNode is the build's copy of the shared node n and everything under it,
 // naming the build's declarations.
 func (b *Build) ownNode(n Node) Node {
+	b.enter()
+	defer b.leave()
 	slot := reflect.New(nodeIface).Elem()
 	slot.Set(reflect.ValueOf(n))
 	b.fix(slot, false, true, nil)

@@ -40,19 +40,24 @@ The plan of branch `ir-dynamic-scope` (MR !311). CI's `no-todo` job fails while 
 - Survey: `SNGL_SHARE=1 SNGL_SHARE_RECOVER=1 SNGL_SHARE_WHAT=1 go test . -run TestGolden -count=1`
 - The temporary env diagnostics go away with `SNGL_SHARE` in step 2.
 
-### State (after "a shell is owned only once its own copy is finished")
+### State (after "a build reads a body when it takes the shell")
 
-Default mode green. Under `SNGL_SHARE=1`, 666 of 712 goldens are byte-identical, and no build writes the library. Remaining 46, largest first:
+Default mode green. Under `SNGL_SHARE=1`, 710 of 712 goldens are byte-identical and no build writes the library.
 
-1. 27 "ir.Walk and ir.Rewrite diverge" in lowered IR (18 c/gtk4, 7 go/gtk4, 2 win32; `walkDivergence`): likely the rewriter's skip of frozen structs/enums, or its copy of a shared node, where `Walk` does neither. Make them agree.
-2. 7 `out/kotlin/android/MainScreen.kt`, 5 `go/fyne` + `go/bubbletea` `model.go`, one each html, go/gtk4, go/android: real output differences, not yet read.
-3. One `ir.Rewrite: reached a shared *ir.Func` and one `foldStmt: unhandled stmt *ir.Unloaded`.
+The other two, `gtk4_image_runs` and `gtk4_keys_runs` (C on gtk4), differ for the better and are to be rerecorded when the default flips: the clone emitted a second, unfolded copy of a library function a test entry names through the scope (`_testKey`, `_iconApply`), where the build has one declaration, already folded, so `_toplevelWindow(box)` is inlined there too.
 
-Two causes found on the way, for the design note: a shell reached again while `copyOf` was still making its lists its own was owned through the checked lists (`Build.making`/`wanted` now defer that); and `ir.TargetPackages` read every target's overrides from the checked overlay, where a clone's overlay held only its own target's. `NewBuild` still ranges over the `shells` map to fill `Overridden`: make that order deterministic.
+What changed in the model since the section above was written:
+
+- **No placeholder reaches a pass.** `copyOf` queues a function's or component's shell and the outermost call into the build reads the queued bodies before it returns (`Build.enter`/`leave`). A pass that read a callee's body where it stood (the inliner, about fifty places) saw the `Unloaded` placeholder and silently did nothing. `Unloaded`, `Loaded()`, `LoadLists` and `LoadAll` are now dead weight: delete them in step 2.
+- A shell being made is not owned until its own lists are its own (`Build.making`): owning it earlier wrote through the checked declaration's lists.
+- `ir.TargetPackages` reads only the build's target's overrides out of the checked overlay.
+- `Rewrite` visits a checked declaration it is handed, or a frozen struct/enum a package lists, read-only (`rewriter.read`), and refuses a callback that replaces a node under one.
+- The package shell's `Import` copies are unfrozen (a frozen one hid the imported package from `RewriteTypes`), and `PointsTo` is rekeyed by the build's declarations and types (`Build.pointsTo`).
+- A name the scope answers is a checked declaration: `builtinMethods.rewrite` resolves `call.Func` with `ir.Of` first.
 
 ### Order of work
 
-1. Drive the golden suite to zero differences under `SNGL_SHARE`. Then fixtures, CLI scripts, and the other `ClonePackageFor` callers (`cmd/sngl/dump.go`, `docs/docs.go`, `internal/interp/session.go`, `lsp/color.go`, `playground/api.go`, snapshot, fixtures, testlaunch, `internal/optimize/optimize.go`, `internal/testutil/roots.go`) moved to `BuildOf` or justified.
+1. Golden suite: done but for the two above. Next: `SNGL_SHARE=1` over `TestFixtures`/`TestRunFixtures`, `./internal/...`, `./codegen/...`, `./cmd/sngl` scripts; then the other `ClonePackageFor` callers (`cmd/sngl/dump.go`, `docs/docs.go`, `internal/interp/session.go`, `lsp/color.go`, `playground/api.go`, snapshot, fixtures, testlaunch, `internal/optimize/optimize.go`, `internal/testutil/roots.go`) moved to `BuildOf` or justified.
 2. Flip the default; delete `ClonePackage*`, `SNGL_SHARE` and the temporary diagnostics; keep the fingerprint guard; delete pass-local clones that existed only because later passes mutate in place.
 3. `RewriteTypes` as a walk over what the build owns.
 4. Collect into `DynScope`: build options, async color, override selection.
