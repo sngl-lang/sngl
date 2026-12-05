@@ -40,22 +40,31 @@ The plan of branch `ir-dynamic-scope` (MR !311). CI's `no-todo` job fails while 
 - Survey: `SNGL_SHARE=1 SNGL_SHARE_RECOVER=1 SNGL_SHARE_WHAT=1 go test . -run TestGolden -count=1`
 - The temporary env diagnostics go away with `SNGL_SHARE` in step 2.
 
-### State (after "every build is the shared build")
+### State (`f02853727`: verify green, measured)
 
-`ir.BuildOf` is `ir.NewBuild` for every caller; `SNGL_SHARE` and its diagnostics are gone. `go tool verify` was green but for a guard unit test's message, fixed in the same commit; rerun it before the MR is marked ready.
+Every phase after the check works on a build (`ir.BuildOf`); `ClonePackageFor`, `SNGL_SHARE` and the unread-body placeholder are deleted; the tests take builds; `design/architecture.md`, `design/stdlib.md`, `design/performance.md` and CLAUDE.md describe the model. `go tool verify` exit 0, no FAIL rows.
 
-Rerecorded, each because the build has one copy of a library declaration where the clone emitted a second, unfolded one: goldens `gtk4_image_runs`, `gtk4_keys_runs` (a helper inlined in `_testKey`/`_iconApply`), scripts `c_win32_controls_runs`, `c_win32_senders_runs` (a struct field default `-1` folded, written without parentheses).
+Total change against the `67fcaef06` baseline (benchstat, 6 runs, 25 example/target pairs):
 
-Model notes beyond the section above:
+|                                            | time          | bytes  | allocations |
+|--------------------------------------------|---------------|--------|-------------|
+| `Emit` (one target, geomean)               | -15.9%        | -22.1% | +9.6%       |
+| `EmitAll` (all targets of an example)      | -7.6%         | -14.2% | +11.7%      |
+| making the build's package (was the clone) | +5.7%         | +3.9%  | +75.5%      |
+| golden suite, wall                         | 85-87s -> 76s |        |             |
 
-- **No placeholder reaches a pass.** `copyOf` queues a function's or component's shell and the outermost call into the build reads the queued bodies before it returns (`Build.enter`/`leave`). `Unloaded`, `Loaded()`, `LoadLists` and `LoadAll` are dead weight now.
-- **Shared is the sweep's own mark**, not the load's `Frozen`: `DeclInfo.Shared()` (`SweptAt`), `Package.Swept`, a node's `Frozen`. A target's package stays open to later checks (`libCache.freezeLoaded`), so the sweep never sets a package's or scope's `Frozen`, and sweeps an open library package again on each build (`openPackages`). Risk to write down in the design note: a check merging overrides into a target package while a build reads it.
-- `Rewrite` visits a checked declaration read-only (`rewriter.read`); `ir.TargetPackages` reads only the build's target; `Build.pointsTo` rekeys the funcvar analysis; the package shell's imports are the build's.
+The gain is `RewriteTypes` (its visited set, then its lookups), not sharing: a build copies what the clone copied. The allocation count is the build's reflective copier, which makes more, smaller objects than the cloner did.
+
+### Open, for the owner
+
+- **Is the rest this MR's?** Items 2-4 below are the part that makes sharing pay; each is its own piece of work.
+- `ir.ClonePackage` has one caller left, the optimizer's probe fold (`evalNativeRounds`), which folds a copy of a build's package destructively and discards it.
+- A check merging overrides into an open target package while a build reads it: the clone had the same window, shorter.
 
 ### Order of work
 
-1. Delete what the flip left dead: `ClonePackageFor` and the cloner's `only`/`share`/`overridden` support; `Unloaded`, `Func.Loaded`, `Component.Loaded`, `LoadLists`, `LoadAll` and their call sites (about 55 `.Loaded()`); `SharedRefs`, `Unswept`, `IsShared` if unused. `ClonePackage` has three callers left that copy something other than a checked package for a target: `internal/optimize` `evalNativeRounds` (forks a build for a discarded probe fold), `internal/testutil/roots.go` `RootAt`, `internal/goldentest/walk.go`. Give them a fork of a build or move them to `BuildOf`, then delete it; pass-local clones that existed only because later passes mutate in place go too.
-2. `RewriteTypes` as a walk over what the build owns.
-3. Collect into `DynScope`: build options, async color, override selection.
-4. Real sharing: a body a build only reads is not copied. Needs the readers (codegen, the passes' direct reads of a callee's body) to ask the build; until then a build copies about what the clone did, and the gain is the ownership model.
-5. Docs (`design/architecture.md`, `design/performance.md`, `design/stdlib.md` on clones, the CLAUDE.md rule "every phase after the check works on a copy"), full `go tool verify` (read its own exit and FAIL rows), final measurement against the `67fcaef06` baseline with benchstat (harness: the session's gitignored `tmp/perfbase/run.sh`, the root `BenchmarkEmit` and golden-suite profiles; rebuild it from `design/performance.md` if absent), the MR description, and delete this file.
+1. The probe fold without `ir.ClonePackage`: a fork of a build that shares what the build shares, or a fold that does not write.
+2. Real sharing: a body a build only reads is not copied. Needs each reader of a callee's body (codegen, about fifty direct reads in lowering and the optimizer) to ask the build; the placeholder attempt showed they otherwise read nothing and say nothing.
+3. Collect into `DynScope`: build options, async color, override selection (`Build.only` is the last of these today).
+4. The build's copier: fewer, larger allocations (it allocates 75% more objects than the cloner for the same bytes).
+5. Before merge: `go tool verify` (read its own exit and FAIL rows), the measurement again if 1-4 land (harness: the session's gitignored `tmp/perfbase/run.sh`; `BenchmarkClone` there now times `ir.BuildOf`), the MR description, and delete this file.
