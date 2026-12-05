@@ -2,27 +2,18 @@ package ir
 
 import (
 	"fmt"
-	"os"
 	"reflect"
 	"slices"
 	"sync"
 	"unsafe"
 )
 
-// ShareBuilds selects the shared build: a build reads the checked package and
-// the library where they stand and copies a declaration only when it writes
-// it (NewBuild), where ClonePackageFor copies everything a target reaches
-// before the first pass runs. It is the SNGL_SHARE environment variable while
-// the passes are moved over, and goes when the clone does.
-var ShareBuilds = os.Getenv("SNGL_SHARE") != ""
-
-// BuildOf is the package one target's build works on: NewBuild's under
-// ShareBuilds, ClonePackageFor's otherwise.
+// BuildOf is the package one target's build works on: a view of the checked
+// package pkg, which the build reads where it stands and shares with every
+// other build, holding the build's own copy of each declaration the target
+// reaches (NewBuild).
 func BuildOf(pkg *Package, platform, language string) *Package {
-	if ShareBuilds {
-		return NewBuild(pkg, platform, language)
-	}
-	return ClonePackageFor(pkg, platform, language)
+	return NewBuild(pkg, platform, language)
 }
 
 // Build is one target's view of a checked package it shares with every other

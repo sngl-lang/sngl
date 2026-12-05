@@ -487,7 +487,7 @@ func LangForPlatform(platform string) string {
 // is: a snapshot runs no test, so the program it draws holds none
 // (build.PrepareTarget).
 func prepare(pkg *ir.Package, platform, lang string) *ir.Package {
-	pkg = ir.ClonePackageFor(pkg, platform, lang)
+	pkg = ir.BuildOf(pkg, platform, lang)
 	// No options, so no option it could refuse.
 	build.PrepareTarget(pkg, build.Target{Platform: platform, Lang: lang})
 	return pkg

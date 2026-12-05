@@ -324,7 +324,7 @@ func Prepare(pkg *ir.Package) (*ir.Package, error) {
 // (lower.CMarshal), so a stubbed native is handed the `c.str` the target
 // allocates.
 func PrepareFor(pkg *ir.Package, platform string) (*ir.Package, error) {
-	pkg = ir.ClonePackageFor(pkg, platform, "")
+	pkg = ir.BuildOf(pkg, platform, "")
 	ir.SpecializeForTarget(pkg, platform, "")
 	if err := lower.DataFamilies(pkg, ir.ReachedFrom(pkg, platform, ""), nil); err != nil {
 		return pkg, err

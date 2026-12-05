@@ -481,7 +481,7 @@ func compilePreview(source string) string {
 		return ""
 	}
 
-	pkg = ir.ClonePackageFor(pkg, "html", "none")
+	pkg = ir.BuildOf(pkg, "html", "none")
 	optCfg := &optimize.Config{Platform: "html", Language: "none"}
 	if err := optimize.Optimize(pkg, optCfg); err != nil {
 		return ""

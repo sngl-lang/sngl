@@ -40,26 +40,22 @@ The plan of branch `ir-dynamic-scope` (MR !311). CI's `no-todo` job fails while 
 - Survey: `SNGL_SHARE=1 SNGL_SHARE_RECOVER=1 SNGL_SHARE_WHAT=1 go test . -run TestGolden -count=1`
 - The temporary env diagnostics go away with `SNGL_SHARE` in step 2.
 
-### State (after "a build reads a body when it takes the shell")
+### State (after "every build is the shared build")
 
-Default mode green. Under `SNGL_SHARE=1`, 710 of 712 goldens are byte-identical and no build writes the library.
+`ir.BuildOf` is `ir.NewBuild` for every caller; `SNGL_SHARE` and its diagnostics are gone. `go tool verify` was green but for a guard unit test's message, fixed in the same commit; rerun it before the MR is marked ready.
 
-The other two, `gtk4_image_runs` and `gtk4_keys_runs` (C on gtk4), differ for the better and are to be rerecorded when the default flips: the clone emitted a second, unfolded copy of a library function a test entry names through the scope (`_testKey`, `_iconApply`), where the build has one declaration, already folded, so `_toplevelWindow(box)` is inlined there too.
+Rerecorded, each because the build has one copy of a library declaration where the clone emitted a second, unfolded one: goldens `gtk4_image_runs`, `gtk4_keys_runs` (a helper inlined in `_testKey`/`_iconApply`), scripts `c_win32_controls_runs`, `c_win32_senders_runs` (a struct field default `-1` folded, written without parentheses).
 
-What changed in the model since the section above was written:
+Model notes beyond the section above:
 
-- **No placeholder reaches a pass.** `copyOf` queues a function's or component's shell and the outermost call into the build reads the queued bodies before it returns (`Build.enter`/`leave`). A pass that read a callee's body where it stood (the inliner, about fifty places) saw the `Unloaded` placeholder and silently did nothing. `Unloaded`, `Loaded()`, `LoadLists` and `LoadAll` are now dead weight: delete them in step 2.
-- A shell being made is not owned until its own lists are its own (`Build.making`): owning it earlier wrote through the checked declaration's lists.
-- `ir.TargetPackages` reads only the build's target's overrides out of the checked overlay.
-- `Rewrite` visits a checked declaration it is handed, or a frozen struct/enum a package lists, read-only (`rewriter.read`), and refuses a callback that replaces a node under one.
-- The package shell's `Import` copies are unfrozen (a frozen one hid the imported package from `RewriteTypes`), and `PointsTo` is rekeyed by the build's declarations and types (`Build.pointsTo`).
-- A name the scope answers is a checked declaration: `builtinMethods.rewrite` resolves `call.Func` with `ir.Of` first.
+- **No placeholder reaches a pass.** `copyOf` queues a function's or component's shell and the outermost call into the build reads the queued bodies before it returns (`Build.enter`/`leave`). `Unloaded`, `Loaded()`, `LoadLists` and `LoadAll` are dead weight now.
+- **Shared is the sweep's own mark**, not the load's `Frozen`: `DeclInfo.Shared()` (`SweptAt`), `Package.Swept`, a node's `Frozen`. A target's package stays open to later checks (`libCache.freezeLoaded`), so the sweep never sets a package's or scope's `Frozen`, and sweeps an open library package again on each build (`openPackages`). Risk to write down in the design note: a check merging overrides into a target package while a build reads it.
+- `Rewrite` visits a checked declaration read-only (`rewriter.read`); `ir.TargetPackages` reads only the build's target; `Build.pointsTo` rekeys the funcvar analysis; the package shell's imports are the build's.
 
 ### Order of work
 
-1. Golden suite: done but for the two above. Next: `SNGL_SHARE=1` over `TestFixtures`/`TestRunFixtures`, `./internal/...`, `./codegen/...`, `./cmd/sngl` scripts; then the other `ClonePackageFor` callers (`cmd/sngl/dump.go`, `docs/docs.go`, `internal/interp/session.go`, `lsp/color.go`, `playground/api.go`, snapshot, fixtures, testlaunch, `internal/optimize/optimize.go`, `internal/testutil/roots.go`) moved to `BuildOf` or justified.
-2. Flip the default; delete `ClonePackage*`, `SNGL_SHARE` and the temporary diagnostics; keep the fingerprint guard; delete pass-local clones that existed only because later passes mutate in place.
-3. `RewriteTypes` as a walk over what the build owns.
-4. Collect into `DynScope`: build options, async color, override selection.
-5. Real sharing: codegen stops requiring every reached body loaded (`ir.LoadAll`). Until then this stage copies about what the clone did, and the gain is the ownership model.
-6. Docs (`design/architecture.md`, `design/performance.md`, the CLAUDE.md rule "every phase after the check works on a copy"), full `go tool verify` (read its own exit and FAIL rows), final measurement against the `67fcaef06` baseline with benchstat (the harness is the session's gitignored `tmp/perfbase/run.sh`: the root `BenchmarkEmit` and golden-suite profiles; rebuild it from `design/performance.md` if absent), the MR description, and delete this file.
+1. Delete what the flip left dead: `ClonePackageFor` and the cloner's `only`/`share`/`overridden` support; `Unloaded`, `Func.Loaded`, `Component.Loaded`, `LoadLists`, `LoadAll` and their call sites (about 55 `.Loaded()`); `SharedRefs`, `Unswept`, `IsShared` if unused. `ClonePackage` has three callers left that copy something other than a checked package for a target: `internal/optimize` `evalNativeRounds` (forks a build for a discarded probe fold), `internal/testutil/roots.go` `RootAt`, `internal/goldentest/walk.go`. Give them a fork of a build or move them to `BuildOf`, then delete it; pass-local clones that existed only because later passes mutate in place go too.
+2. `RewriteTypes` as a walk over what the build owns.
+3. Collect into `DynScope`: build options, async color, override selection.
+4. Real sharing: a body a build only reads is not copied. Needs the readers (codegen, the passes' direct reads of a callee's body) to ask the build; until then a build copies about what the clone did, and the gain is the ownership model.
+5. Docs (`design/architecture.md`, `design/performance.md`, `design/stdlib.md` on clones, the CLAUDE.md rule "every phase after the check works on a copy"), full `go tool verify` (read its own exit and FAIL rows), final measurement against the `67fcaef06` baseline with benchstat (harness: the session's gitignored `tmp/perfbase/run.sh`, the root `BenchmarkEmit` and golden-suite profiles; rebuild it from `design/performance.md` if absent), the MR description, and delete this file.

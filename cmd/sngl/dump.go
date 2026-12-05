@@ -168,7 +168,7 @@ func runDump(cmd *cobra.Command, args []string) error {
 		if err != nil {
 			return err
 		}
-		pkg = ir.ClonePackageFor(pkg, target.Platform, target.Lang)
+		pkg = ir.BuildOf(pkg, target.Platform, target.Lang)
 		if err := dumpPrepare(cmd, pkg, target); err != nil {
 			return err
 		}
@@ -204,7 +204,7 @@ func runDump(cmd *cobra.Command, args []string) error {
 		if err != nil {
 			return err
 		}
-		pkg = ir.ClonePackageFor(pkg, target.Platform, target.Lang)
+		pkg = ir.BuildOf(pkg, target.Platform, target.Lang)
 		if err := dumpPrepare(cmd, pkg, target); err != nil {
 			return err
 		}
@@ -249,7 +249,7 @@ func runDumpLowered(cmd *cobra.Command, args []string, f dumpFormat, inp dumpInp
 	if err != nil {
 		return err
 	}
-	pkg = ir.ClonePackageFor(pkg, target.Platform, target.Lang)
+	pkg = ir.BuildOf(pkg, target.Platform, target.Lang)
 	if err := dumpPrepare(cmd, pkg, target); err != nil {
 		return err
 	}
@@ -311,7 +311,7 @@ func runDumpCodegen(cmd *cobra.Command, args []string, inp dumpInput) error {
 	if err != nil {
 		return err
 	}
-	pkg = ir.ClonePackageFor(pkg, target.Platform, target.Lang)
+	pkg = ir.BuildOf(pkg, target.Platform, target.Lang)
 	if err := dumpPrepare(cmd, pkg, target); err != nil {
 		return err
 	}

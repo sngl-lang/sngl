@@ -101,7 +101,7 @@ func Run(ctx context.Context, pkg *ir.Package, cfg Config) (results []*codegen.T
 		// Each group lowers its own clone, the way each build target does: the
 		// pipeline mutates in place, and two groups do not agree on what the
 		// root is.
-		groupPkg := ir.ClonePackageFor(pkg, plat.PlatformIdentifier(), LangIdent(lang))
+		groupPkg := ir.BuildOf(pkg, plat.PlatformIdentifier(), LangIdent(lang))
 		build.IsolateRootComponent(groupPkg, group.Component)
 		if err := build.Refuse(groupPkg, build.Target{Lang: LangIdent(lang), Platform: plat.PlatformIdentifier()}); err != nil {
 			return results, err

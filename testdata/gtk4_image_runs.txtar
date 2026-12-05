@@ -2764,18 +2764,18 @@ static char * s___rel71;
 static char * s___rel74;
 static char * s___rel75;
 static char * s___rel76;
-static char * s___rel86;
-static char * s___rel88;
-static char * s___rel90;
+static char * s___rel87;
+static char * s___rel89;
 static char * s___rel91;
 static char * s___rel92;
 static char * s___rel93;
 static char * s___rel94;
 static char * s___rel95;
 static char * s___rel96;
-static char * s___rel98;
+static char * s___rel97;
 static char * s___rel99;
-static char * s___rel114;
+static char * s___rel100;
+static char * s___rel115;
 static int64_t s_ticks;
 static bool s_ready;
 static sngl_string s_url;
@@ -3855,7 +3855,7 @@ static bool s_platform_gtk4___windowRemove(GtkWidget * box, GtkWidget * child) {
 
 static bool s_platform_gtk4___tabsRemove(GtkWidget * box, GtkWidget * page) {
 	GtkWidget * nb = gtk_widget_get_first_child(box);
-	if ((sngl_held__TabsState(g_object_get_data((GObject *)(box), s___rel90))).ok && (nb != NULL)) {
+	if ((sngl_held__TabsState(g_object_get_data((GObject *)(box), s___rel91))).ok && (nb != NULL)) {
 		int64_t at = (int64_t)gtk_notebook_page_num((GtkNotebook *)(nb), page);
 		if (at >= 0) {
 			s_platform_gtk4___tabsQuiet(box, true);
@@ -4368,10 +4368,12 @@ static int64_t s_platform_gtk4___menuItemsFrom(GtkWidget * c, GMenu * menu, GSim
 }
 
 static void s_platform_gtk4___iconApply(GtkWidget * toplevel, GtkWidget * source) {
-	GtkWindow * win = s_platform_gtk4___toplevelWindow(toplevel);
-	char * __rel85 = sngl_cstring(SNGL_STR("sngl-texture"));
-	gpointer tex = g_object_get_data((GObject *)(source), __rel85);
+	char * __rel85 = sngl_cstring(SNGL_STR("sngl-window"));
+	GtkWindow * win = g_object_get_data((GObject *)(toplevel), __rel85);
 	s_x_c__free(__rel85);
+	char * __rel86 = sngl_cstring(SNGL_STR("sngl-texture"));
+	gpointer tex = g_object_get_data((GObject *)(source), __rel86);
+	s_x_c__free(__rel86);
 	if ((win != NULL) && (tex != NULL)) {
 		GObject * display = (GObject *)(gdk_display_get_default());
 		sngl_string dir = s_platform_gtk4___iconDir(display);
@@ -4403,15 +4405,15 @@ static void s_platform_gtk4___iconApply(GtkWidget * toplevel, GtkWidget * source
 
 static void s_platform_gtk4___pictureFetch(sngl_string url, GObject * pic) {
 	g_object_ref((gpointer)(pic));
-	char * __rel87 = sngl_cstring(url);
-	sngl_http_request * r = sngl_http_start(s___rel86, __rel87, (gsize)(0), NULL, NULL, NULL, (gsize)(0), (SnglHttpDone)(void (*)(void))sngl_static_s_platform_gtk4___pictureFetched, (void *)(pic));
-	s_x_c__free(__rel87);
+	char * __rel88 = sngl_cstring(url);
+	sngl_http_request * r = sngl_http_start(s___rel87, __rel88, (gsize)(0), NULL, NULL, NULL, (gsize)(0), (SnglHttpDone)(void (*)(void))sngl_static_s_platform_gtk4___pictureFetched, (void *)(pic));
+	s_x_c__free(__rel88);
 	if (r == NULL) {
 		g_object_unref((gpointer)(pic));
 		s_platform_gtk4___pictureFailed(pic, SNGL_STR("out of memory"));
 		return;
 	}
-	g_object_set_data(pic, s___rel88, (gpointer)(r));
+	g_object_set_data(pic, s___rel89, (gpointer)(r));
 }
 
 static void s_platform_gtk4___pictureArrived(GObject * pic, GBytes * bytes) {
@@ -4493,16 +4495,16 @@ static bool s_platform_gtk4___windowAdd(GtkWidget * box, GtkWidget * child) {
 
 static bool s_platform_gtk4___tabsAdd(GtkWidget * box, GtkWidget * page) {
 	GtkWidget * nb = gtk_widget_get_first_child(box);
-	if ((sngl_held__TabsState(g_object_get_data((GObject *)(box), s___rel90))).ok && (nb != NULL)) {
-		sngl_opt__TabPageState s = sngl_held__TabPageState(g_object_get_data((GObject *)(page), s___rel114));
+	if ((sngl_held__TabsState(g_object_get_data((GObject *)(box), s___rel91))).ok && (nb != NULL)) {
+		sngl_opt__TabPageState s = sngl_held__TabPageState(g_object_get_data((GObject *)(page), s___rel115));
 		if ((s).ok) {
 			if ((int64_t)gtk_notebook_page_num((GtkNotebook *)(nb), page) < 0) {
 				s_platform_gtk4___tabsQuiet(box, true);
 				(void)(int64_t)gtk_notebook_append_page((GtkNotebook *)(nb), page, NULL);
 				s_platform_gtk4___tabsQuiet(box, false);
-				char * __rel89 = sngl_cstring((s).value.title);
-				gtk_notebook_set_tab_label_text((GtkNotebook *)(nb), page, __rel89);
-				s_x_c__free(__rel89);
+				char * __rel90 = sngl_cstring((s).value.title);
+				gtk_notebook_set_tab_label_text((GtkNotebook *)(nb), page, __rel90);
+				s_x_c__free(__rel90);
 				s_platform_gtk4___tabsSensitive((GtkNotebook *)(nb));
 				s_platform_gtk4___tabsShow(box);
 			}
@@ -4525,7 +4527,7 @@ static bool s_platform_gtk4___imageAdopt(GtkWidget * box, GtkWidget * child) {
 }
 
 static void s_platform_gtk4___tabsQuiet(GtkWidget * box, bool quiet) {
-	sngl_opt__TabsState t = sngl_held__TabsState(g_object_get_data((GObject *)(box), s___rel90));
+	sngl_opt__TabsState t = sngl_held__TabsState(g_object_get_data((GObject *)(box), s___rel91));
 	if ((t).ok) {
 		s_platform_gtk4___setTabs(box, (s_platform_gtk4___TabsState){.selected = (t).value.selected, .quiet = quiet});
 	}
@@ -4537,7 +4539,7 @@ static void s_platform_gtk4___tabsSensitive(GtkNotebook * nb) {
 	while (i < n) {
 		GtkWidget * page = gtk_notebook_get_nth_page(nb, (int)(i));
 		if (page != NULL) {
-			sngl_opt__TabPageState s = sngl_held__TabPageState(g_object_get_data((GObject *)(page), s___rel114));
+			sngl_opt__TabPageState s = sngl_held__TabPageState(g_object_get_data((GObject *)(page), s___rel115));
 			GtkWidget * label = gtk_notebook_get_tab_label(nb, page);
 			if (label != NULL) {
 				gtk_widget_set_sensitive(label, (int)((!((s).ok && (s).value.disabled) ? 1 : 0)));
@@ -4548,7 +4550,7 @@ static void s_platform_gtk4___tabsSensitive(GtkNotebook * nb) {
 }
 
 static void s_platform_gtk4___tabsShow(GtkWidget * box) {
-	sngl_opt__TabsState t = sngl_held__TabsState(g_object_get_data((GObject *)(box), s___rel90));
+	sngl_opt__TabsState t = sngl_held__TabsState(g_object_get_data((GObject *)(box), s___rel91));
 	GtkWidget * nb = gtk_widget_get_first_child(box);
 	if ((t).ok && (nb != NULL)) {
 		if (((t).value.selected >= 0) && ((t).value.selected < (int64_t)gtk_notebook_get_n_pages((GtkNotebook *)(nb)))) {
@@ -4560,13 +4562,13 @@ static void s_platform_gtk4___tabsShow(GtkWidget * box) {
 }
 
 static GtkWidget * s_platform_gtk4___slotBox(GtkWidget * w) {
-	GtkWidget * made = g_object_get_data((GObject *)(w), s___rel91);
+	GtkWidget * made = g_object_get_data((GObject *)(w), s___rel92);
 	if (made != NULL) {
 		return made;
 	}
 	GtkWidget * b = gtk_box_new((GtkOrientation)(1), (int)(6));
 	g_object_ref_sink((gpointer)(b));
-	g_object_set_data_full((GObject *)(w), s___rel91, (gpointer)(b), (GDestroyNotify)(void (*)(void))sngl_static_s_platform_gtk4___unrefData);
+	g_object_set_data_full((GObject *)(w), s___rel92, (gpointer)(b), (GDestroyNotify)(void (*)(void))sngl_static_s_platform_gtk4___unrefData);
 	return b;
 }
 
@@ -4595,12 +4597,12 @@ static GtkWidget * s_platform_gtk4___backFrom(GtkWidget * c) {
 
 static sngl_string s_platform_gtk4___lookClass(void) {
 	GObject * display = (GObject *)(gdk_display_get_default());
-	sngl_opt__LooksState looks = sngl_held__LooksState(g_object_get_data(display, s___rel99));
+	sngl_opt__LooksState looks = sngl_held__LooksState(g_object_get_data(display, s___rel100));
 	int64_t n = 1;
 	if ((looks).ok) {
 		n = ((looks).value.count + 1);
 	}
-	g_object_set_data_full(display, s___rel99, sngl_heap_copy(&(s_platform_gtk4___LooksState[]){(s_platform_gtk4___LooksState){.count = n}}, sizeof(s_platform_gtk4___LooksState)), (GDestroyNotify)(void (*)(void))sngl_held_release__LooksState);
+	g_object_set_data_full(display, s___rel100, sngl_heap_copy(&(s_platform_gtk4___LooksState[]){(s_platform_gtk4___LooksState){.count = n}}, sizeof(s_platform_gtk4___LooksState)), (GDestroyNotify)(void (*)(void))sngl_held_release__LooksState);
 	return sngl_concat(SNGL_STR("sngl-look-"), sngl_int_format((int64_t)(n)));
 }
 
@@ -5108,29 +5110,29 @@ static sngl_string s_platform_gtk4___keyName(int64_t keyval, int64_t state) {
 static void s_platform_gtk4___barApplyTo(GtkWidget * box, GtkWindow * win) {
 	int64_t entries = s_platform_gtk4___entriesFrom(gtk_widget_get_first_child(box));
 	bool canBack = (s_platform_gtk4___backFrom(gtk_widget_get_first_child(box)) != NULL);
-	char * __rel103 = sngl_cstring(SNGL_STR("sngl-header-decided"));
-	bool __cond104 = (g_object_get_data((GObject *)(box), __rel103) == NULL);
-	s_x_c__free(__rel103);
-	if (__cond104) {
-		char * __rel101 = sngl_cstring(SNGL_STR("sngl-header-decided"));
-		g_object_set_data((GObject *)(box), __rel101, (gpointer)(box));
-		s_x_c__free(__rel101);
+	char * __rel104 = sngl_cstring(SNGL_STR("sngl-header-decided"));
+	bool __cond105 = (g_object_get_data((GObject *)(box), __rel104) == NULL);
+	s_x_c__free(__rel104);
+	if (__cond105) {
+		char * __rel102 = sngl_cstring(SNGL_STR("sngl-header-decided"));
+		g_object_set_data((GObject *)(box), __rel102, (gpointer)(box));
+		s_x_c__free(__rel102);
 		if ((entries > 0) || canBack) {
 			GtkWidget * made = gtk_header_bar_new();
 			s_platform_gtk4___setBarPart(box, SNGL_STR("sngl-header"), made);
 			gtk_window_set_titlebar(win, made);
 			GtkWidget * button = gtk_menu_button_new();
 			s_platform_gtk4___setBarPart(box, SNGL_STR("sngl-header-menu"), button);
-			char * __rel100 = sngl_cstring(SNGL_STR("open-menu-symbolic"));
-			gtk_menu_button_set_icon_name((GtkMenuButton *)(button), __rel100);
-			s_x_c__free(__rel100);
+			char * __rel101 = sngl_cstring(SNGL_STR("open-menu-symbolic"));
+			gtk_menu_button_set_icon_name((GtkMenuButton *)(button), __rel101);
+			s_x_c__free(__rel101);
 			gtk_header_bar_pack_end((GtkHeaderBar *)(made), button);
 		}
 	}
 	if ((s_platform_gtk4___barPart(box, SNGL_STR("sngl-header-back")) == NULL) && canBack) {
-		char * __rel102 = sngl_cstring(SNGL_STR("go-previous-symbolic"));
-		GtkWidget * button = gtk_button_new_from_icon_name(__rel102);
-		s_x_c__free(__rel102);
+		char * __rel103 = sngl_cstring(SNGL_STR("go-previous-symbolic"));
+		GtkWidget * button = gtk_button_new_from_icon_name(__rel103);
+		s_x_c__free(__rel103);
 		s_platform_gtk4___setBarPart(box, SNGL_STR("sngl-header-back"), button);
 		s_platform_gtk4___rtSignalConnect((GtkWidget *)(button), SNGL_STR("clicked"), ((sngl_fn_void__void){sngl_lambda23, sngl_alloc_copy(&(sngl_lambda23_env[]){{.hdr = {sngl_lambda23_env__keep, false}, .box = box}}, sizeof(sngl_lambda23_env))}));
 		GtkWidget * header = s_platform_gtk4___barPart(box, SNGL_STR("sngl-header"));
@@ -5166,25 +5168,25 @@ static int64_t s_platform_gtk4___menuAdd(GMenu * menu, GSimpleActionGroup * grou
 	sngl_opt__MenuEntryState e = s_platform_gtk4___menuEntryOf(w);
 	if ((e).ok) {
 		sngl_string name = sngl_concat(SNGL_STR("e"), sngl_int_format((int64_t)(n)));
-		char * __rel106 = sngl_cstring(name);
-		GSimpleAction * a = g_simple_action_new(__rel106, NULL);
-		s_x_c__free(__rel106);
+		char * __rel107 = sngl_cstring(name);
+		GSimpleAction * a = g_simple_action_new(__rel107, NULL);
+		s_x_c__free(__rel107);
 		if (checkable) {
-			char * __rel105 = sngl_cstring(name);
-			a = g_simple_action_new_stateful(__rel105, NULL, g_variant_new_boolean((int)(((e).value.checked ? 1 : 0))));
-			s_x_c__free(__rel105);
+			char * __rel106 = sngl_cstring(name);
+			a = g_simple_action_new_stateful(__rel106, NULL, g_variant_new_boolean((int)(((e).value.checked ? 1 : 0))));
+			s_x_c__free(__rel106);
 		}
 		g_simple_action_set_enabled(a, (int)((!(e).value.disabled ? 1 : 0)));
-		char * __rel107 = sngl_cstring(SNGL_STR("activate"));
-		g_signal_connect_object((gpointer)(a), __rel107, (GCallback)(void (*)(void))sngl_static_s_platform_gtk4___menuActivate, (gpointer)(w), (GConnectFlags)(0));
-		s_x_c__free(__rel107);
+		char * __rel108 = sngl_cstring(SNGL_STR("activate"));
+		g_signal_connect_object((gpointer)(a), __rel108, (GCallback)(void (*)(void))sngl_static_s_platform_gtk4___menuActivate, (gpointer)(w), (GConnectFlags)(0));
+		s_x_c__free(__rel108);
 		g_action_map_add_action((GActionMap *)(group), (GAction *)(a));
 		g_object_unref((gpointer)(a));
-		char * __rel108 = sngl_cstring((e).value.label);
-		char * __rel109 = sngl_cstring(sngl_concat(SNGL_STR("sngl."), name));
-		g_menu_append(menu, __rel108, __rel109);
+		char * __rel109 = sngl_cstring((e).value.label);
+		char * __rel110 = sngl_cstring(sngl_concat(SNGL_STR("sngl."), name));
+		g_menu_append(menu, __rel109, __rel110);
+		s_x_c__free(__rel110);
 		s_x_c__free(__rel109);
-		s_x_c__free(__rel108);
 	}
 	return (n + 1);
 }
@@ -5212,9 +5214,9 @@ static bool s_platform_gtk4___checkedFrom(GtkWidget * c) {
 }
 
 static sngl_string s_platform_gtk4___iconDir(GObject * display) {
-	char * __rel110 = sngl_cstring(SNGL_STR("sngl-icons"));
-	sngl_opt__IconsState icons = sngl_held__IconsState(g_object_get_data(display, __rel110));
-	s_x_c__free(__rel110);
+	char * __rel111 = sngl_cstring(SNGL_STR("sngl-icons"));
+	sngl_opt__IconsState icons = sngl_held__IconsState(g_object_get_data(display, __rel111));
+	s_x_c__free(__rel111);
 	int64_t count = 0;
 	if ((icons).ok) {
 		if (!sngl_string_eq((icons).value.dir, SNGL_STR(""))) {
@@ -5222,26 +5224,26 @@ static sngl_string s_platform_gtk4___iconDir(GObject * display) {
 		}
 		count = (icons).value.count;
 	}
-	char * __rel111 = sngl_cstring(SNGL_STR("sngl-icons-XXXXXX"));
-	sngl_opt_string dir = sngl_freed_opt_g_free(g_dir_make_tmp(__rel111, NULL));
-	s_x_c__free(__rel111);
+	char * __rel112 = sngl_cstring(SNGL_STR("sngl-icons-XXXXXX"));
+	sngl_opt_string dir = sngl_freed_opt_g_free(g_dir_make_tmp(__rel112, NULL));
+	s_x_c__free(__rel112);
 	if (!(dir).ok) {
 		return SNGL_STR("");
 	}
-	char * __rel112 = sngl_cstring((dir).value);
-	gtk_icon_theme_add_search_path(gtk_icon_theme_get_for_display(gdk_display_get_default()), __rel112);
-	s_x_c__free(__rel112);
-	char * __rel113 = sngl_cstring(SNGL_STR("sngl-icons"));
-	g_object_set_data_full(display, __rel113, sngl_heap_copy(&(s_platform_gtk4___IconsState[]){s_platform_gtk4___IconsState__keep((s_platform_gtk4___IconsState){.count = count, .dir = (dir).value})}, sizeof(s_platform_gtk4___IconsState)), (GDestroyNotify)(void (*)(void))sngl_held_release__IconsState);
+	char * __rel113 = sngl_cstring((dir).value);
+	gtk_icon_theme_add_search_path(gtk_icon_theme_get_for_display(gdk_display_get_default()), __rel113);
 	s_x_c__free(__rel113);
+	char * __rel114 = sngl_cstring(SNGL_STR("sngl-icons"));
+	g_object_set_data_full(display, __rel114, sngl_heap_copy(&(s_platform_gtk4___IconsState[]){s_platform_gtk4___IconsState__keep((s_platform_gtk4___IconsState){.count = count, .dir = (dir).value})}, sizeof(s_platform_gtk4___IconsState)), (GDestroyNotify)(void (*)(void))sngl_held_release__IconsState);
+	s_x_c__free(__rel114);
 	return (dir).value;
 }
 
 static void s_platform_gtk4___pictureFetched(sngl_http_answer * a, void * data) {
 	GObject * pic = (GObject *)(data);
-	gpointer r = g_object_get_data(pic, s___rel88);
+	gpointer r = g_object_get_data(pic, s___rel89);
 	if (r != NULL) {
-		g_object_set_data(pic, s___rel88, NULL);
+		g_object_set_data(pic, s___rel89, NULL);
 		sngl_http_cancel((sngl_http_request *)(r));
 	}
 	int64_t status = (int64_t)(a)->status;
@@ -5298,7 +5300,7 @@ static GListStore * s_platform_gtk4___windowsMade(GtkWidget * box) {
 }
 
 static void s_platform_gtk4___setTabs(GtkWidget * box, s_platform_gtk4___TabsState t) {
-	g_object_set_data_full((GObject *)(box), s___rel90, sngl_heap_copy(&(s_platform_gtk4___TabsState[]){t}, sizeof(s_platform_gtk4___TabsState)), (GDestroyNotify)(void (*)(void))sngl_held_release__TabsState);
+	g_object_set_data_full((GObject *)(box), s___rel91, sngl_heap_copy(&(s_platform_gtk4___TabsState[]){t}, sizeof(s_platform_gtk4___TabsState)), (GDestroyNotify)(void (*)(void))sngl_held_release__TabsState);
 }
 
 static void s_platform_gtk4___unpin(GtkWidget * w, int64_t axis) {
@@ -5511,9 +5513,9 @@ static sngl_list_GtkWidget_p s_platform_gtk4___childrenInto(sngl_list_GtkWidget_
 }
 
 static void s_platform_gtk4___setBarPart(GtkWidget * box, sngl_string key, GtkWidget * w) {
-	char * __rel115 = sngl_cstring(key);
-	g_object_set_data((GObject *)(box), __rel115, (gpointer)(w));
-	s_x_c__free(__rel115);
+	char * __rel116 = sngl_cstring(key);
+	g_object_set_data((GObject *)(box), __rel116, (gpointer)(w));
+	s_x_c__free(__rel116);
 }
 
 static void s_platform_gtk4___menuActivate(gpointer action, gpointer parameter, gpointer entry) {
@@ -5798,18 +5800,18 @@ static void s___snglTeardown(void) {
 	s_x_c__free(s___rel74);
 	s_x_c__free(s___rel75);
 	s_x_c__free(s___rel76);
-	s_x_c__free(s___rel86);
-	s_x_c__free(s___rel88);
-	s_x_c__free(s___rel90);
+	s_x_c__free(s___rel87);
+	s_x_c__free(s___rel89);
 	s_x_c__free(s___rel91);
 	s_x_c__free(s___rel92);
 	s_x_c__free(s___rel93);
 	s_x_c__free(s___rel94);
 	s_x_c__free(s___rel95);
 	s_x_c__free(s___rel96);
-	s_x_c__free(s___rel98);
+	s_x_c__free(s___rel97);
 	s_x_c__free(s___rel99);
-	s_x_c__free(s___rel114);
+	s_x_c__free(s___rel100);
+	s_x_c__free(s___rel115);
 }
 
 static void s___renderSlot0(GtkWidget * parent) {
@@ -6154,18 +6156,18 @@ static void sngl_init(void) {
 	s___rel74 = sngl_cstring(SNGL_STR("sngl-toplevel"));
 	s___rel75 = sngl_cstring(SNGL_STR("sngl-windows"));
 	s___rel76 = sngl_cstring(SNGL_STR("sngl-wraps"));
-	s___rel86 = sngl_cstring(SNGL_STR("GET"));
-	s___rel88 = sngl_cstring(SNGL_STR("sngl-fetch"));
-	s___rel90 = sngl_cstring(SNGL_STR("sngl-tabs"));
-	s___rel91 = sngl_cstring(SNGL_STR("sngl-slot-box"));
-	s___rel92 = sngl_cstring(SNGL_STR("activate"));
-	s___rel93 = sngl_cstring(SNGL_STR("backspace"));
-	s___rel94 = sngl_cstring(SNGL_STR("delete-from-cursor"));
-	s___rel95 = sngl_cstring(SNGL_STR("move-cursor"));
-	s___rel96 = sngl_cstring(SNGL_STR("insert-at-cursor"));
-	s___rel98 = sngl_cstring(SNGL_STR("clicked"));
-	s___rel99 = sngl_cstring(SNGL_STR("sngl-looks"));
-	s___rel114 = sngl_cstring(SNGL_STR("sngl-tab-page"));
+	s___rel87 = sngl_cstring(SNGL_STR("GET"));
+	s___rel89 = sngl_cstring(SNGL_STR("sngl-fetch"));
+	s___rel91 = sngl_cstring(SNGL_STR("sngl-tabs"));
+	s___rel92 = sngl_cstring(SNGL_STR("sngl-slot-box"));
+	s___rel93 = sngl_cstring(SNGL_STR("activate"));
+	s___rel94 = sngl_cstring(SNGL_STR("backspace"));
+	s___rel95 = sngl_cstring(SNGL_STR("delete-from-cursor"));
+	s___rel96 = sngl_cstring(SNGL_STR("move-cursor"));
+	s___rel97 = sngl_cstring(SNGL_STR("insert-at-cursor"));
+	s___rel99 = sngl_cstring(SNGL_STR("clicked"));
+	s___rel100 = sngl_cstring(SNGL_STR("sngl-looks"));
+	s___rel115 = sngl_cstring(SNGL_STR("sngl-tab-page"));
 	s_ticks = 0;
 	s_ready = false;
 	s_url = sngl_string_keep(SNGL_STR("dot.png"));
@@ -10508,6 +10510,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/c/gtk4 --
-pass sha256:6fefda43e8ebee30842ba885dda45495
+pass sha256:8af057e832d1ea565ef1e572a9b3c823
 -- run/go/gtk4 --
 pass sha256:7d304200c9b7f90c054da09d0cdb48b6
