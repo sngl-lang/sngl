@@ -234,11 +234,13 @@ var soleGate = map[string][]string{
 	"ListLambdas":   {"NoListLambdas"},
 	"AsyncCalls":    {"NoAsyncCalls", "OffLoopWrites"},
 
-	// Both context flags request the one pass: a target asking for either a
-	// component receiver or a threaded stdlib param needs the context rewrite,
-	// and the pass reads the flags itself to decide how far to thread.
-	"StructComponents":   {"Context"},
-	"StdlibContextParam": {"Context"},
+	// Both context flags request the context rewrites: a target asking for
+	// either a component receiver or a threaded stdlib param needs the runtime
+	// context rewrite (Context), and the compile-time one (ConstContext) that
+	// folds and specializes a `component const` ahead of it. Each pass reads the
+	// flags itself to decide how far to go.
+	"StructComponents":   {"ConstContext", "Context"},
+	"StdlibContextParam": {"ConstContext", "Context"},
 
 	// hasInstanceRuntime reads Reactivity and nothing else, so a target that
 	// keeps its reactivity gets none of the instance machinery.
