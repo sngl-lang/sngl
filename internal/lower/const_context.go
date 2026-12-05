@@ -3,7 +3,6 @@ package lower
 import (
 	"fmt"
 	"slices"
-	"strings"
 
 	"duckfam.us/sngl/ir"
 )
@@ -39,6 +38,21 @@ func applyConstContext(pkg *ir.Package, _ Features, _ Options) error {
 	if pkg == nil || len(pkg.Contexts) == 0 {
 		return nil
 	}
+	s := newConstSpec(pkg)
+	if s == nil {
+		return nil
+	}
+	if err := s.run(); err != nil {
+		return err
+	}
+	// Done: passContext must not also thread these.
+	pkg.Contexts = slices.DeleteFunc(pkg.Contexts, func(ctx *ir.Context) bool { return ctx.Const })
+	return nil
+}
+
+// newConstSpec is the specializer for pkg's const contexts, nil where it
+// declares none.
+func newConstSpec(pkg *ir.Package) *constSpec {
 	var consts []*ir.Context
 	for _, ctx := range pkg.Contexts {
 		if ctx.Const {
@@ -48,23 +62,21 @@ func applyConstContext(pkg *ir.Package, _ Features, _ Options) error {
 	if len(consts) == 0 {
 		return nil
 	}
-
 	extra := collectReachableExternalFuncs(pkg)
 	s := &constSpec{
 		pkg:          pkg,
 		consts:       consts,
+		extra:        extra,
 		reach:        computeReachability(pkg, extra),
-		slots:        computeSlotEnvs(pkg),
-		defaults:     map[*ir.Context]ir.Expr{},
+		root:         ir.RootDynScope(pkg),
+		compConsts:   map[*ir.Component][]*ir.Context{},
+		funcConsts:   map[*ir.Func][]*ir.Context{},
 		compUse:      map[*ir.Component]map[string]*ir.Component{},
 		funcUse:      map[*ir.Func]map[string]*ir.Func{},
 		pristineComp: map[*ir.Component]*ir.Component{},
 		pristineFunc: map[*ir.Func]*ir.Func{},
 		methodOwner:  map[*ir.Func]*ir.Component{},
 		names:        map[string]bool{},
-	}
-	for _, ctx := range consts {
-		s.defaults[ctx] = ctx.Default
 	}
 	for _, c := range pkg.Components {
 		s.names[c.Name] = true
@@ -75,59 +87,103 @@ func applyConstContext(pkg *ir.Package, _ Features, _ Options) error {
 	for _, f := range pkg.Funcs {
 		s.names[f.Name] = true
 	}
+	return s
+}
 
+// run specializes the package. It walks it twice in the same order. The first
+// walk changes nothing and finds, for each const-reading declaration, the
+// distinct tuples it is reached under. The second lowers: a declaration
+// reached under one tuple -- the common case, a `host` that has one value per
+// build and is read all over the platform libraries -- is lowered in place, and
+// only one reached under two or more is copied, once per further tuple, from a
+// copy taken before its first lowering.
+func (s *constSpec) run() error {
+	a := &constUses{s: s, comps: map[*ir.Component]map[string]bool{}, funcs: map[*ir.Func]map[string]bool{}}
+	s.order(a)
+	s.multiComp = map[*ir.Component]bool{}
+	for c, keys := range a.comps {
+		if len(keys) > 1 {
+			s.multiComp[c] = true
+		}
+	}
+	s.multiFunc = map[*ir.Func]bool{}
+	for fn, keys := range a.funcs {
+		if len(keys) > 1 {
+			s.multiFunc[fn] = true
+		}
+	}
+	s.order(s)
+	return s.err
+}
+
+// constOrder is one of run's two walks: what it does with a declaration first
+// reached under a tuple, and with a root.
+type constOrder interface {
+	useComp(c *ir.Component, sc ir.DynScope)
+	useFunc(fn *ir.Func, sc ir.DynScope)
+	used(c *ir.Component, fn *ir.Func) bool
+	stmts(stmts []ir.Stmt, sc ir.DynScope) []ir.Stmt
+	expr(e ir.Expr, sc ir.DynScope) ir.Expr
+}
+
+// order is the walk both of run's passes take, so they reach the same
+// declarations under the same tuples.
+func (s *constSpec) order(o constOrder) {
 	// Roots: the package body (where windows live), top-level vars, and test
 	// functions are each entered with every const context at its default; a
 	// provider inside overrides it for its subtree.
-	pkg.Body = s.lowerStmts(pkg.Body, s.rootActive())
-	for _, v := range pkg.Vars {
-		v.Init = s.lowerExpr(v.Init, s.rootActive())
+	s.pkg.Body = o.stmts(s.pkg.Body, s.root)
+	for _, v := range s.pkg.Vars {
+		v.Init = o.expr(v.Init, s.root)
 	}
-	for _, fn := range pkg.Funcs {
+	for _, fn := range s.pkg.Funcs {
 		if fn.IsTest && hasBody(fn) {
-			fn.Block = s.lowerStmts(fn.Block, s.rootActive())
+			fn.Block = o.stmts(fn.Block, s.root)
 		}
 	}
-
 	// Any const-reading component or function not reached from a root is dead
 	// code the optimizer will drop, but its reads must still be substituted so
-	// none survives to codegen: lower it in place at the defaults.
-	for _, c := range pkg.Components {
-		if s.readsAnyConst(c) && s.compUse[c] == nil {
-			entry := s.entryActiveComp(c, s.rootActive())
-			s.compUse[c] = map[string]*ir.Component{s.tupleKey(entry): c}
-			s.lowerComponentInPlace(c, entry)
+	// none survives to codegen: it is entered at the defaults. A range over a
+	// slice the walk appends copies to sees only the declarations it began with.
+	for _, c := range s.pkg.Components {
+		if s.readsAnyConst(c) && !o.used(c, nil) {
+			o.useComp(c, s.root)
 		}
 	}
-	for _, fn := range contextFuncs(pkg, extra) {
-		if s.readsAnyConstFunc(fn) && s.funcUse[fn] == nil {
-			entry := s.entryActiveFunc(fn, s.rootActive())
-			s.funcUse[fn] = map[string]*ir.Func{s.tupleKey(entry): fn}
-			s.lowerFuncInPlace(fn, entry)
+	for _, fn := range contextFuncs(s.pkg, s.extra) {
+		if s.readsAnyConstFunc(fn) && !o.used(nil, fn) {
+			o.useFunc(fn, s.root)
 		}
 	}
-
-	// Done: passContext must not also thread these.
-	pkg.Contexts = slices.DeleteFunc(pkg.Contexts, func(ctx *ir.Context) bool { return ctx.Const })
-	return nil
 }
 
 // constSpec carries the specializer's state across the recursive walk.
 type constSpec struct {
-	pkg      *ir.Package
-	consts   []*ir.Context
-	reach    Reachable
-	slots    slotEnvs
-	defaults map[*ir.Context]ir.Expr
-	// compUse[c][key] is the component a call under value-key `key` must point
-	// at: the original c for the first key it is reached under, a clone for each
+	pkg    *ir.Package
+	consts []*ir.Context
+	extra  []*ir.Func
+	reach  Reachable
+	// root is the scope every root is entered under: nothing bound, so a const
+	// read answers its default, and the slot table built before any body is
+	// lowered.
+	root ir.DynScope
+	// compConsts and funcConsts are the const contexts a declaration reaches,
+	// in declaration order: the tuple it is specialized on.
+	compConsts map[*ir.Component][]*ir.Context
+	funcConsts map[*ir.Func][]*ir.Context
+	// multiComp and multiFunc are the declarations the first walk found
+	// reached under more than one tuple, the only ones copied.
+	multiComp map[*ir.Component]bool
+	multiFunc map[*ir.Func]bool
+	// compUse[c][key] is the component a call under tuple `key` must point at:
+	// the original c for the first key it is reached under, a clone for each
 	// further one. funcUse is the same for functions (free, methods, wrappers).
 	compUse map[*ir.Component]map[string]*ir.Component
 	funcUse map[*ir.Func]map[string]*ir.Func
-	// pristine holds a clean clone of each specialized declaration's body,
-	// snapshotted before the original is lowered in place for its first tuple:
-	// a clone for a later tuple is made from this, not from the mutated
-	// original, which by then has its reads already folded to the first value.
+	// pristine holds a clean copy of each declaration in multiComp/multiFunc,
+	// taken before the original is lowered in place for its first tuple: a
+	// clone for a later tuple is made from this, not from the original, which
+	// by then has its reads folded to the first value.
 	pristineComp map[*ir.Component]*ir.Component
 	pristineFunc map[*ir.Func]*ir.Func
 	// methodOwner maps a component method to its component, so a specialized
@@ -135,97 +191,97 @@ type constSpec struct {
 	// rather than to the package's free functions.
 	methodOwner map[*ir.Func]*ir.Component
 	names       map[string]bool
-}
-
-func (s *constSpec) rootActive() map[*ir.Context]ir.Expr {
-	out := make(map[*ir.Context]ir.Expr, len(s.consts))
-	for _, ctx := range s.consts {
-		out[ctx] = ctx.Default
-	}
-	return out
+	err         error
 }
 
 func (s *constSpec) readsAnyConst(c *ir.Component) bool {
-	for _, ctx := range s.consts {
-		if s.reach.Components[ctx][c] {
-			return true
-		}
-	}
-	return false
+	return len(s.compTuple(c)) > 0
 }
 
 func (s *constSpec) readsAnyConstFunc(fn *ir.Func) bool {
-	for _, ctx := range s.consts {
-		if s.reach.Funcs[ctx][fn] {
-			return true
-		}
-	}
-	return false
+	return len(s.funcTuple(fn)) > 0
 }
 
-// entryActiveComp restricts active to the const contexts comp reaches, which is
-// the tuple comp is specialized on; the rest do not reach it and need not key
-// its clone.
-func (s *constSpec) entryActiveComp(comp *ir.Component, active map[*ir.Context]ir.Expr) map[*ir.Context]ir.Expr {
-	out := map[*ir.Context]ir.Expr{}
+// compTuple is the const contexts comp reaches, which is the tuple comp is
+// specialized on; the rest do not reach it and need not key its clone.
+func (s *constSpec) compTuple(c *ir.Component) []*ir.Context {
+	if out, ok := s.compConsts[c]; ok {
+		return out
+	}
+	var out []*ir.Context
 	for _, ctx := range s.consts {
-		if s.reach.Components[ctx][comp] {
-			out[ctx] = s.valueOf(ctx, active)
+		if s.reach.Components[ctx][c] {
+			out = append(out, ctx)
 		}
 	}
+	s.compConsts[c] = out
 	return out
 }
 
-func (s *constSpec) entryActiveFunc(fn *ir.Func, active map[*ir.Context]ir.Expr) map[*ir.Context]ir.Expr {
-	out := map[*ir.Context]ir.Expr{}
+func (s *constSpec) funcTuple(fn *ir.Func) []*ir.Context {
+	if out, ok := s.funcConsts[fn]; ok {
+		return out
+	}
+	var out []*ir.Context
 	for _, ctx := range s.consts {
 		if s.reach.Funcs[ctx][fn] {
-			out[ctx] = s.valueOf(ctx, active)
+			out = append(out, ctx)
 		}
 	}
+	s.funcConsts[fn] = out
 	return out
 }
 
-func (s *constSpec) valueOf(ctx *ir.Context, active map[*ir.Context]ir.Expr) ir.Expr {
-	if v, ok := active[ctx]; ok {
-		return v
+func (s *constSpec) used(c *ir.Component, fn *ir.Func) bool {
+	if c != nil {
+		return s.compUse[c] != nil
 	}
-	return s.defaults[ctx]
+	return s.funcUse[fn] != nil
 }
 
-// specComponent returns the component a call to comp under `active` must point
-// at, specializing (cloning) comp per distinct value tuple and lowering each
-// body exactly once. The first tuple a component is reached under is lowered in
-// place; each further tuple gets a clone appended to the package.
-func (s *constSpec) specComponent(comp *ir.Component, active map[*ir.Context]ir.Expr) *ir.Component {
-	entry := s.entryActiveComp(comp, active)
-	key := s.tupleKey(entry)
+func (s *constSpec) useComp(c *ir.Component, sc ir.DynScope) { s.specComponent(c, sc) }
+func (s *constSpec) useFunc(fn *ir.Func, sc ir.DynScope)     { s.specFunc(fn, sc) }
+
+// specComponent returns the component a call to comp under sc must point at,
+// lowering each tuple's body exactly once: the first tuple a component is
+// reached under is lowered in place, and each further one gets a clone appended
+// to the package. sc is the call site's scope, which is what the callee's body
+// is entered with.
+func (s *constSpec) specComponent(comp *ir.Component, sc ir.DynScope) *ir.Component {
+	key := sc.Key(s.compTuple(comp))
 	if s.compUse[comp] == nil {
 		s.compUse[comp] = map[string]*ir.Component{}
 	}
 	if existing, ok := s.compUse[comp][key]; ok {
 		return existing
 	}
-	// First tuple: snapshot a clean copy, then lower the original in place.
-	// Later tuples: clone from the clean copy, since the original is folded now.
 	target := comp
 	if len(s.compUse[comp]) == 0 {
-		s.pristineComp[comp] = ir.InstantiateComponent(comp, nil)
+		if s.multiComp[comp] {
+			s.pristineComp[comp] = ir.InstantiateComponent(comp, nil)
+		}
 	} else {
-		target = ir.InstantiateComponent(s.pristineComp[comp], nil)
+		pristine := s.pristineComp[comp]
+		if pristine == nil {
+			s.fail("component %s", comp.Name)
+			return comp
+		}
+		target = ir.InstantiateComponent(pristine, nil)
 		target.Name = s.fresh(comp.Name)
 		s.pkg.Components = append(s.pkg.Components, target)
 	}
 	// Record before lowering, so a recursive call to comp under the same tuple
 	// finds this target instead of recursing without end.
 	s.compUse[comp][key] = target
-	s.lowerComponentInPlace(target, entry)
+	target.Stmts = s.stmts(target.Stmts, sc)
+	for _, v := range target.Vars {
+		v.Init = s.expr(v.Init, sc)
+	}
 	return target
 }
 
-func (s *constSpec) specFunc(fn *ir.Func, active map[*ir.Context]ir.Expr) *ir.Func {
-	entry := s.entryActiveFunc(fn, active)
-	key := s.tupleKey(entry)
+func (s *constSpec) specFunc(fn *ir.Func, sc ir.DynScope) *ir.Func {
+	key := sc.Key(s.funcTuple(fn))
 	if s.funcUse[fn] == nil {
 		s.funcUse[fn] = map[string]*ir.Func{}
 	}
@@ -234,9 +290,16 @@ func (s *constSpec) specFunc(fn *ir.Func, active map[*ir.Context]ir.Expr) *ir.Fu
 	}
 	target := fn
 	if len(s.funcUse[fn]) == 0 {
-		s.pristineFunc[fn] = ir.CopyFunc(fn)
+		if s.multiFunc[fn] {
+			s.pristineFunc[fn] = ir.CopyFunc(fn)
+		}
 	} else {
-		target = ir.CopyFunc(s.pristineFunc[fn])
+		pristine := s.pristineFunc[fn]
+		if pristine == nil {
+			s.fail("function %s", fn.Name)
+			return fn
+		}
+		target = ir.CopyFunc(pristine)
 		target.Name = s.fresh(fn.Name)
 		// A method copy stays a method of its component; a free function's copy
 		// joins the package's functions.
@@ -247,109 +310,155 @@ func (s *constSpec) specFunc(fn *ir.Func, active map[*ir.Context]ir.Expr) *ir.Fu
 		}
 	}
 	s.funcUse[fn][key] = target
-	s.lowerFuncInPlace(target, entry)
+	target.Block = s.stmts(target.Block, sc)
 	return target
 }
 
-// lowerComponentInPlace lowers a component's body and vars under its entry
-// tuple: substituting const reads, splicing const providers, and specializing
-// every callee it reaches.
-func (s *constSpec) lowerComponentInPlace(comp *ir.Component, entry map[*ir.Context]ir.Expr) {
-	comp.Stmts = s.lowerStmts(comp.Stmts, entry)
-	for _, v := range comp.Vars {
-		v.Init = s.lowerExpr(v.Init, entry)
+// fail records that the lowering reached a declaration under a tuple the first
+// walk did not: the two walks disagree, and the declaration, lowered in place
+// for its first tuple with no copy kept, cannot be specialized again.
+func (s *constSpec) fail(format string, args ...any) {
+	if s.err == nil {
+		s.err = fmt.Errorf("const context: "+format+" reached under a tuple the analysis did not find", args...)
 	}
 }
 
-func (s *constSpec) lowerFuncInPlace(fn *ir.Func, entry map[*ir.Context]ir.Expr) {
-	fn.Block = s.lowerStmts(fn.Block, entry)
-}
-
-// lowerStmts walks stmts under active, then splices every const provider out of
-// this block and of all blocks beneath it. Returns the (possibly reshaped) top
+// stmts lowers stmts under sc, then splices every const provider out of this
+// block and of all blocks beneath it. Returns the (possibly reshaped) top
 // block for the caller to store back.
-func (s *constSpec) lowerStmts(stmts []ir.Stmt, active map[*ir.Context]ir.Expr) []ir.Stmt {
-	s.lowerScope(stmts, active)
+func (s *constSpec) stmts(stmts []ir.Stmt, sc ir.DynScope) []ir.Stmt {
+	w := &constWalker{s: s, o: s}
+	if err := ir.RewriteScoped(stmts, sc, w.rewrite); err != nil {
+		panic(err)
+	}
 	return spliceConstProviders(stmts)
 }
 
-// lowerScope walks stmts under active without splicing: the splice is done once
-// from the top block by lowerStmts. Nested scopes standing under other values
-// recurse through here with their own active.
-func (s *constSpec) lowerScope(stmts []ir.Stmt, active map[*ir.Context]ir.Expr) {
-	w := &constWalker{s: s, active: active}
-	if err := ir.Rewrite(stmts, w.visit); err != nil {
-		panic(err)
-	}
-}
-
-func (s *constSpec) lowerExpr(e ir.Expr, active map[*ir.Context]ir.Expr) ir.Expr {
+func (s *constSpec) expr(e ir.Expr, sc ir.DynScope) ir.Expr {
 	if e == nil {
 		return nil
 	}
-	w := &constWalker{s: s, active: active}
-	out, err := ir.RewriteExpr(e, w.visit)
+	w := &constWalker{s: s, o: s}
+	out, err := ir.RewriteExprScoped(e, sc, w.rewrite)
 	if err != nil {
 		panic(err)
 	}
 	return out
 }
 
-// constWalker is one ir.Rewrite over a scope holding one set of active const
-// values. What turns on a const context -- a read, a provider, a call that must
-// be specialized -- is answered here; a subtree standing under other values is
-// walked by a walker of its own and skipped by this one.
+// constUses is run's first walk: it records each declaration's tuples and
+// changes nothing.
+type constUses struct {
+	s     *constSpec
+	comps map[*ir.Component]map[string]bool
+	funcs map[*ir.Func]map[string]bool
+}
+
+func (a *constUses) used(c *ir.Component, fn *ir.Func) bool {
+	if c != nil {
+		return a.comps[c] != nil
+	}
+	return a.funcs[fn] != nil
+}
+
+func (a *constUses) useComp(c *ir.Component, sc ir.DynScope) {
+	key := sc.Key(a.s.compTuple(c))
+	if a.comps[c][key] {
+		return
+	}
+	if a.comps[c] == nil {
+		a.comps[c] = map[string]bool{}
+	}
+	a.comps[c][key] = true
+	a.walk(c.Stmts, sc)
+	for _, v := range c.Vars {
+		a.walk(v.Init, sc)
+	}
+}
+
+func (a *constUses) useFunc(fn *ir.Func, sc ir.DynScope) {
+	key := sc.Key(a.s.funcTuple(fn))
+	if a.funcs[fn][key] {
+		return
+	}
+	if a.funcs[fn] == nil {
+		a.funcs[fn] = map[string]bool{}
+	}
+	a.funcs[fn][key] = true
+	a.walk(fn.Block, sc)
+}
+
+func (a *constUses) walk(root any, sc ir.DynScope) {
+	w := &constWalker{s: a.s, o: a}
+	_ = ir.WalkScoped(root, sc, w.find)
+}
+
+func (a *constUses) stmts(stmts []ir.Stmt, sc ir.DynScope) []ir.Stmt {
+	a.walk(stmts, sc)
+	return stmts
+}
+
+func (a *constUses) expr(e ir.Expr, sc ir.DynScope) ir.Expr {
+	if e != nil {
+		a.walk(e, sc)
+	}
+	return e
+}
+
+// constWalker is one scoped walk under the const pass: find is the first
+// walk's callback, rewrite the second's. The walk says what each const
+// context holds where -- a provider's value, a slot's -- and what turns on it
+// -- a read, a call that must be specialized -- is answered here.
 type constWalker struct {
 	s          *constSpec
-	active     map[*ir.Context]ir.Expr
+	o          constOrder
 	bareCallee ir.Expr
 }
 
-func (w *constWalker) visit(n ir.Node) (ir.Node, error) {
+func (w *constWalker) find(n ir.Node, sc ir.DynScope) error {
 	switch x := n.(type) {
-	case *ir.ContextProvider:
-		// A runtime provider is left standing for passContext, but a const read
-		// may sit inside its subtree, so descend under the same const values. A
-		// const provider overrides its context for its children, and is spliced
-		// away afterward.
-		x.Value = w.s.lowerExpr(x.Value, w.active)
-		inner := w.active
-		if x.Ref.Const {
-			inner = copyExprMap(w.active)
-			inner[x.Ref] = x.Value
-		}
-		w.s.lowerScope(x.Children, inner)
-		return x, ir.SkipDir
-
 	case *ir.NodeInst:
-		orig := x.Component
-		if orig != nil && w.s.readsAnyConst(orig) {
-			x.Component = w.s.specComponent(orig, w.active)
+		if x.Component != nil && w.s.readsAnyConst(x.Component) {
+			w.o.useComp(x.Component, sc)
 		}
-		for i := range x.Props {
-			x.Props[i].Value = w.s.lowerExpr(x.Props[i].Value, w.active)
+	case *ir.Call:
+		if fn := calledFunc(x); fn != nil && w.s.readsAnyConstFunc(fn) {
+			w.o.useFunc(fn, sc)
 		}
-		for i := range x.Handlers {
-			w.lowerHandler(&x.Handlers[i])
+		if calledFunc(x) != x.Func {
+			w.bareCallee = x.Callee
 		}
-		// A slot population renders where the callee inserts it, under the
-		// providers the callee wraps that insertion in (slotActive), even though
-		// it is written here. The env is the original callee's: a clone shares
-		// its slot structure.
-		env := w.s.slots[orig]
-		entry := w.active
-		if len(env) > 0 {
-			entry = w.calleeEntry(w.active)
+	case *ir.ContextRead:
+		if x.Ref.Const {
+			return ir.SkipDir
 		}
-		w.s.lowerScope(x.Children, w.slotActive(w.active, entry, env[""]))
-		for _, name := range ir.SlotNames(x.Slots) {
-			w.s.lowerScope(x.Slots[name].Body, w.slotActive(w.active, entry, env[name]))
+	case *ir.Ident:
+		if fn, ok := x.Sym.(*ir.Func); ok && ir.Expr(x) != w.bareCallee && w.s.readsAnyConstFunc(fn) {
+			w.o.useFunc(fn, sc)
 		}
-		return x, ir.SkipDir
+	case *ir.Closure:
+		if w.s.readsAnyConstFunc(x.Func) {
+			w.o.useFunc(x.Func, sc)
+		}
+	}
+	return nil
+}
+
+func (w *constWalker) rewrite(n ir.Node, sc ir.DynScope) (ir.Node, error) {
+	if w.s.err != nil {
+		return n, ir.SkipAll
+	}
+	switch x := n.(type) {
+	case *ir.NodeInst:
+		// The walk binds the slots by the component it found here, before this
+		// repoints it: a clone shares the original's slot structure.
+		if orig := x.Component; orig != nil && w.s.readsAnyConst(orig) {
+			x.Component = w.s.specComponent(orig, sc)
+		}
 
 	case *ir.Call:
 		if fn := calledFunc(x); fn != nil && w.s.readsAnyConstFunc(fn) {
-			sp := w.s.specFunc(fn, w.active)
+			sp := w.s.specFunc(fn, sc)
 			if x.Func != nil {
 				x.Func = sp
 			} else if id, ok := x.Callee.(*ir.Ident); ok {
@@ -363,60 +472,25 @@ func (w *constWalker) visit(n ir.Node) (ir.Node, error) {
 
 	case *ir.ContextRead:
 		if x.Ref.Const {
-			return ir.CloneExprSharingDecls(w.s.valueOf(x.Ref, w.active)), ir.SkipDir
+			v, _ := sc.Value(x.Ref)
+			return ir.CloneExprSharingDecls(v), ir.SkipDir
 		}
 
 	case *ir.Ident:
 		// A function taken as a value is bound where it is taken: specialize it
 		// to the const values in scope here.
 		if fn, ok := x.Sym.(*ir.Func); ok && ir.Expr(x) != w.bareCallee && w.s.readsAnyConstFunc(fn) {
-			sp := w.s.specFunc(fn, w.active)
+			sp := w.s.specFunc(fn, sc)
 			x.Sym = sp
 			x.Name = sp.Name
 		}
 
 	case *ir.Closure:
 		if w.s.readsAnyConstFunc(x.Func) {
-			x.Func = w.s.specFunc(x.Func, w.active)
+			x.Func = w.s.specFunc(x.Func, sc)
 		}
 	}
 	return n, nil
-}
-
-func (w *constWalker) lowerHandler(h *ir.EventHandler) {
-	if h != nil && h.Func != nil {
-		w.s.lowerScope(h.Func.Block, w.active)
-	}
-}
-
-// calleeEntry is what a callee reads for each const context on entry: the value
-// active here, or the default where none is.
-func (w *constWalker) calleeEntry(active map[*ir.Context]ir.Expr) map[*ir.Context]ir.Expr {
-	out := copyExprMap(active)
-	for _, ctx := range w.s.consts {
-		if _, ok := out[ctx]; !ok {
-			out[ctx] = w.s.defaults[ctx]
-		}
-	}
-	return out
-}
-
-// slotActive is the active map for content written into a callee's slot: the
-// caller's own values, overridden by whatever the callee's body wraps that slot
-// in (recorded by computeSlotEnvs in the callee's terms, substituted against
-// its entry).
-func (w *constWalker) slotActive(active, entry, env map[*ir.Context]ir.Expr) map[*ir.Context]ir.Expr {
-	if len(env) == 0 {
-		return active
-	}
-	out := copyExprMap(active)
-	for ctx, ex := range env {
-		if !ctx.Const {
-			continue
-		}
-		out[ctx] = substituteReads(ex, entry)
-	}
-	return out
 }
 
 // spliceConstProviders replaces each const ContextProvider in any block under
@@ -439,51 +513,6 @@ func spliceConstProviders(stmts []ir.Stmt) []ir.Stmt {
 		}
 		return out
 	})
-}
-
-// tupleKey is a stable key for a value tuple: the contexts in declaration
-// order, each with a structural key of its const value. Equal values share a
-// key (one clone); distinct values do not.
-func (s *constSpec) tupleKey(active map[*ir.Context]ir.Expr) string {
-	var b strings.Builder
-	for _, ctx := range s.consts {
-		v, ok := active[ctx]
-		if !ok {
-			continue
-		}
-		b.WriteString(ctx.Name)
-		b.WriteByte('=')
-		b.WriteString(constExprKey(v))
-		b.WriteByte(';')
-	}
-	return b.String()
-}
-
-// constExprKey renders a structural key for a constant expression. Two reads of
-// the same enum member, const or target node resolve to the same symbol, so
-// keying an Ident by its symbol identity makes equal values merge. A shape it
-// does not recognize keys by position, which only over-specializes (a separate
-// clone for a value that might have merged) and never merges two distinct ones.
-func constExprKey(e ir.Expr) string {
-	switch x := e.(type) {
-	case *ir.Literal:
-		return fmt.Sprintf("lit(%v:%v)", x.Type, x.Value)
-	case *ir.Ident:
-		if x.Sym != nil {
-			return fmt.Sprintf("sym(%p)", x.Sym)
-		}
-		return "id(" + x.Name + ")"
-	case *ir.Select:
-		return "sel(" + constExprKey(x.Operand) + "." + x.Field + ")"
-	case *ir.Binary:
-		return fmt.Sprintf("bin(%v,%s,%s)", x.Op, constExprKey(x.Left), constExprKey(x.Right))
-	case *ir.Unary:
-		return fmt.Sprintf("un(%v,%s)", x.Op, constExprKey(x.Operand))
-	case nil:
-		return "nil"
-	default:
-		return fmt.Sprintf("node(%p)", e)
-	}
 }
 
 // fresh returns a component or function name not yet used, base plus a numeric

@@ -884,15 +884,22 @@ not name one -- it has no run-time value (`refuseSetContextName`). `passConstCon
 (`internal/lower/const_context.go`), which runs before `passContext` and takes
 the const contexts off `pkg.Contexts`, substitutes each read with the active
 value and **specializes** a component or function reached under two distinct
-values once per value, as `passMonomorphize` does per type argument: it
-snapshots a pristine body before lowering the original in place for its first
-value, and clones from that snapshot for each further one, repointing call
-sites. The reachability (`computeReachability`) and provider-value propagation
-(the `active` map, `substituteReads`, slot environments) are the runtime pass's,
-reused. A read then being a constant, the post-lower optimizer folds `if host == gtk4.host` and drops the dead branch; the interpreter, which runs no post-lower
-optimizer, evaluates the substituted comparison to the same answer. A const read
-that outlived the pass is caught by `passContext`'s `reportSurvivingReads`
-(`testdata/context_const_specialize.txtar`, `testdata/context_const.sngl`).
+values once per value, as `passMonomorphize` does per type argument. It walks
+the program twice in one order (`constSpec.order`): the first walk changes
+nothing and finds the distinct tuples each declaration is reached under, keyed
+by `ir.DynScope.Key`; the second lowers a declaration reached under one tuple in
+place, and copies only one reached under two or more, from a copy taken before
+its first lowering, repointing call sites. Copying every reached declaration
+before its first lowering, as the pass first did, copied the whole of every
+platform library that reads `host`, which has one value per build. The
+reachability (`computeReachability`) is the runtime pass's, and what each
+context holds where -- a provider's value, a slot's -- is the scoped walk's, as
+it is the runtime pass's. A read then being a constant, the post-lower optimizer
+folds `if host == gtk4.host` and drops the dead branch; the interpreter, which
+runs no post-lower optimizer, evaluates the substituted comparison to the same
+answer. A const read that outlived the pass is caught by `passContext`'s
+`reportSurvivingReads` (`testdata/context_const_specialize.txtar`,
+`testdata/context_const_method.txtar`, `testdata/context_const.sngl`).
 
 A context is **dynamically scoped**: a read answers the nearest provider the
 *running* code is under, and where none is, the default. That includes a read
@@ -911,6 +918,18 @@ and is not threaded: the harness calls it with the parameters it declares, and
 `t.setContext` acts as a provider over the statements after it. The optimizer
 does not interpret such a function before the pass (`readsContext`), since its
 interpreter would answer the default; after, the call folds from its argument.
+
+**The scoped walk says what a context holds; the passes do not track it.**
+`ir.WalkScoped` and `ir.RewriteScoped` hand their callback an `ir.DynScope`
+and push it at each binder -- a provider over its children, a component's slot
+over the content written into it, `t.setContext` over what follows it in the
+test -- so `passContext` and `passConstContext` keep no map of their own and
+re-walk no subtree under a new one (`design/architecture.md`, `ir/` under
+*Key Internal Packages*). Reachability asks it too: a read is the scanned body's own unless a
+provider in that body binds its context. The scan it replaced pruned the whole
+subtree under a provider, so `tone("b") { text("{depth}") }` was no reader of
+`depth`, and its read survived the pass
+(`testdata/context_read_under_other_provider.txtar`).
 
 **A function value is bound where it is taken.** `var f = show` and a lambda
 are what the program holds, and a call through one cannot know which function
@@ -936,7 +955,9 @@ no method for the call the effect makes, and the Go targets did not build
 
 **Slot content stands under the providers its component wraps the slot in.**
 The content is the caller's, so the lowering hands it the provider's value as
-the callee wrote it (`collectSlotEnv`) -- a read of the callee's var or prop
+the callee wrote it (the root scope's slot table, `ir.computeSlotEnvs`, which
+the scoped walk binds over the content, rewriting each value under the
+caller's scope, where the callee was entered) -- a read of the callee's var or prop
 in the caller's content. The splice binds those reads as it binds the callee's
 own body, by symbol, after putting the content in the slot
 (`calleeReadsInContent`): it had renamed the var and bound the prop in the

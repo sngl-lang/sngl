@@ -68,7 +68,9 @@ paragraph here per change: this file is loaded into every session.
 - **A capability not written is not held**: a target that says nothing in
   `#[gen.can]` gets every lowering pass.
 - **A walk over a view asks `ir.ViewBlocks`; a walk over everything is
-  `ir.Walk`.** Never hand-write a switch over statement kinds.
+  `ir.Walk`.** Never hand-write a switch over statement kinds. A walk that
+  needs what a provider, slot or test override binds asks the scoped walk
+  (`ir.WalkScoped`, `ir.RewriteScoped`), never tracks it itself.
 - **Write the qualified form of an import** (`ui.text`, `#[marks.builtin]`);
   dot imports are legal but the repository does not use them.
 - **A nil `*trust.Policy` refuses everything.**

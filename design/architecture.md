@@ -411,6 +411,36 @@ target with no way to say a field is meant for one.
   (`ast.LiteralExpr.StringValue`) and `ir.Convert` re-spells on the way out
   (`ast.EscapeString`). Decoding in the lexer instead is what let `sngl fmt`
   rewrite `"a\nb"` with a raw newline in it.
+
+  **A walk that needs what a dynamic scope holds asks the scoped walk.**
+  `ir.WalkScoped`, `ir.RewriteScoped` and `ir.RewriteExprScoped` are `Walk`
+  and `Rewrite` with the binders turned on: the callback gets an `ir.DynScope`,
+  a typed struct passed by value whose fields are the finite set of things a
+  program passes down the tree rather than through parameters. Today that is
+  the context environment, a persistent chain, so a binder pushes in O(1) and a
+  scope captured at a call site stays valid while the walk goes on. The
+  binders are written once, in the one traversal scaffold: a provider binds
+  its context over its children to the value its visit left; a component
+  instance's children and slot bodies stand under the caller's scope
+  overridden by what the callee wraps that slot in, from the table
+  `ir.RootDynScope` builds before a pass changes a body, each value copied and
+  rewritten under the caller's scope before it is bound; and a test's
+  `t.setContext` binds for what the test runs after it, until the walk leaves
+  the provider's, slot's, handler's or declaration's region it was written in.
+  SkipDir prunes the bindings a node would have made with its descent. A plain
+  `Walk` or `Rewrite` pays for none of it, and the lockstep tests hold of the
+  scoped pair as of the plain one (`ir/dynscope_test.go`). The context passes
+  each kept a private copy of this -- an `active` map copied at every
+  provider and slot, a subtree re-walked under it with SkipDir, a shadow set
+  threaded beside it -- and the copies disagreed: the reachability scan's
+  provider rule pruned everything beneath a provider, so a read of another
+  context there was no read, and survived to codegen
+  (`testdata/context_read_under_other_provider.txtar`). A key projected onto a
+  set of contexts (`DynScope.Key`) is how `passConstContext` tells two tuples
+  apart without copying any IR to do it. The struct grows by field as more of
+  what passes thread by hand moves into it -- build options, async color, the
+  version of a declaration a scope reads -- which is how the checked package
+  is to stay frozen with no `ClonePackage` behind it.
 - **`internal/parser/`** — lexer, recursive-descent parser, formatter for `.sngl` syntax
 - **`internal/checker/`** — two-pass type checker (pass1: register declarations, pass2: validate expressions). Both passes run over a *package*: `CheckPackage` takes its documents together, so a type annotated in one file may name a type declared in a sibling, and `Check` is that function for a single document. One set of registrars serves every tier, and one checker checks every package: `loadStdlibPackage` runs the same `pass1`, then the same two declaration halves `pass2` runs -- `checkDeclarationBodies` (every func, component and var-handler body) and `finishDeclarations` (nested-func names, membership, `analyzeEffects` and the purity fixpoint, and the rules judged against it) -- with nothing between them. What `pass2` puts between them is what only a program has: tests, the package body, `output`, schemes, c links, and family inference (a library names its family). A `sngl:` package and a user package otherwise differ in which package a declaration lands in (`declPkg`) and in a few `inLibSource()` policies (internal imports, overrides resolved by the target machinery, a bodyless func answered per target), not in how a declaration is checked. A library loads part-way through a program's check on the same checker, so `enterDeclSet` puts the program's deferred work aside while the library's is done.
 

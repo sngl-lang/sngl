@@ -2,7 +2,6 @@ package lower
 
 import (
 	"fmt"
-	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -138,20 +137,15 @@ func collectReachableExternalFuncs(pkg *ir.Package) []*ir.Func {
 		queue = append(queue, fn)
 	}
 
-	seedFromExpr := func(e ir.Expr) {
-		for _, call := range callsInExpr(e, nil) {
+	seedFrom := func(root any) {
+		for _, call := range callsIn(root) {
 			if call.fn != nil {
 				visit(call.fn)
 			}
 		}
 	}
-	seedFromStmts := func(stmts []ir.Stmt) {
-		for _, call := range callsInBody(stmts, nil) {
-			if call.fn != nil {
-				visit(call.fn)
-			}
-		}
-	}
+	seedFromExpr := func(e ir.Expr) { seedFrom(e) }
+	seedFromStmts := func(stmts []ir.Stmt) { seedFrom(stmts) }
 	seedFromVar := func(v *ir.Var) {
 		seedFromExpr(v.Init)
 	}
@@ -159,7 +153,7 @@ func collectReachableExternalFuncs(pkg *ir.Package) []*ir.Func {
 	// Seed from user package: walk every place an expression or stmt can
 	// host a Call — component bodies, component Vars (Init + Handlers),
 	// component Funcs, component Timers, window bodies, package funcs and
-	// vars. callsInBody alone misses comp.Vars / comp.Funcs because Vars
+	// vars. A body's calls alone miss comp.Vars / comp.Funcs because Vars
 	// aren't part of Body — they hang off the Component struct directly.
 	for _, comp := range pkg.Components {
 		seedFromStmts(comp.Stmts)
@@ -186,11 +180,7 @@ func collectReachableExternalFuncs(pkg *ir.Package) []*ir.Func {
 	// Transitive closure over external funcs.
 	for i := 0; i < len(queue); i++ {
 		fn := queue[i]
-		for _, call := range callsInBody(fn.Block, nil) {
-			if call.fn != nil {
-				visit(call.fn)
-			}
-		}
+		seedFromStmts(fn.Block)
 	}
 	return queue
 }
@@ -206,12 +196,12 @@ type Reachable struct {
 }
 
 // callEdge records one call site inside a caller's body, together with the
-// set of contexts that are shadowed at that call site by an enclosing
-// ContextProvider. Exactly one of comp / fn is non-nil.
+// scope it stands under within that body: a context the scope binds is
+// shadowed there by an enclosing provider. Exactly one of comp / fn is non-nil.
 type callEdge struct {
-	comp     *ir.Component
-	fn       *ir.Func
-	shadowed map[*ir.Context]bool
+	comp  *ir.Component
+	fn    *ir.Func
+	scope ir.DynScope
 }
 
 // hasBody reports whether a func has a body that NoContext should walk. A
@@ -282,12 +272,18 @@ func computeReachability(pkg *ir.Package, extraFuncs []*ir.Func) Reachable {
 			reach.Funcs[ctx][fn] = true
 		}
 	}
-	componentCalls := func(comp *ir.Component) []callEdge {
-		calls := callsInBody(comp.Stmts, nil)
+	// Each caller's edges are read once; the fixpoint below goes over them
+	// until nothing changes.
+	compCalls := make([][]callEdge, len(pkg.Components))
+	for i, comp := range pkg.Components {
+		compCalls[i] = callsIn(comp.Stmts)
 		for _, v := range comp.Vars {
-			calls = append(calls, callsInExpr(v.Init, nil)...)
+			compCalls[i] = append(compCalls[i], callsIn(v.Init)...)
 		}
-		return calls
+	}
+	funcCalls := make([][]callEdge, len(funcs))
+	for i, fn := range funcs {
+		funcCalls[i] = callsIn(fn.Block)
 	}
 	for _, comp := range pkg.Components {
 		out := map[*ir.Context]bool{}
@@ -301,7 +297,7 @@ func computeReachability(pkg *ir.Package, extraFuncs []*ir.Func) Reachable {
 	}
 
 	reaches := func(call callEdge, ctx *ir.Context) bool {
-		if call.shadowed[ctx] {
+		if call.scope.Binds(ctx) {
 			return false
 		}
 		return (call.fn != nil && reach.Funcs[ctx][call.fn]) ||
@@ -309,8 +305,8 @@ func computeReachability(pkg *ir.Package, extraFuncs []*ir.Func) Reachable {
 	}
 	for changed := true; changed; {
 		changed = false
-		for _, caller := range pkg.Components {
-			for _, call := range componentCalls(caller) {
+		for i, caller := range pkg.Components {
+			for _, call := range compCalls[i] {
 				for _, ctx := range pkg.Contexts {
 					if !reach.Components[ctx][caller] && reaches(call, ctx) {
 						reach.Components[ctx][caller] = true
@@ -319,8 +315,8 @@ func computeReachability(pkg *ir.Package, extraFuncs []*ir.Func) Reachable {
 				}
 			}
 		}
-		for _, caller := range funcs {
-			for _, call := range callsInBody(caller.Block, nil) {
+		for i, caller := range funcs {
+			for _, call := range funcCalls[i] {
 				for _, ctx := range pkg.Contexts {
 					if !reach.Funcs[ctx][caller] && reaches(call, ctx) {
 						reach.Funcs[ctx][caller] = true
@@ -347,83 +343,57 @@ func directContextReads(stmts []ir.Stmt) map[*ir.Context]bool {
 // collectContextReads walks root -- a []ir.Stmt, a single statement or an
 // expression -- adding every context read directly under it to out.
 //
-// The walk is ir.Walk rather than a switch of its own. This pass used to carry
-// a full copy of the IR traversal, and what it cost was one line per node kind
-// that the IR had and the copy did not: a read inside a named slot's
-// population, or inside an errorBoundary's @error handler, was simply not
-// found, the component holding it was never marked as a reader, and the read
-// survived the pass to reach codegen as a bare *ir.ContextRead that no
-// emitter has a case for. What is left below is only what this pass answers
-// differently from a plain traversal, and each such answer is a scope rule.
+// The walk is ir.WalkScoped from a scope binding nothing, so a read a provider
+// beneath root answers is told from one the scope being scanned answers by
+// asking the scope -- a provider's value stands outside what it binds, and a
+// read of another context under it is still the scope's. This pass used to
+// carry its own copy of the traversal and then its own provider rule, and each
+// lost a read: in a named slot's population, in an errorBoundary's @error
+// handler, and of one context under another's provider, which pruned the
+// whole subtree. The component holding it was never marked as a reader and
+// the read survived the pass to reach codegen as a bare *ir.ContextRead
+// (testdata/context_read_under_other_provider.txtar).
 func collectContextReads(root any, out map[*ir.Context]bool) {
-	// Walk's callback never returns a real error, so neither does this.
-	_ = ir.Walk(root, func(n ir.Node) error {
-		switch x := n.(type) {
-		case *ir.ContextRead:
+	// The callback never returns a real error, so neither does this.
+	_ = ir.WalkScoped(root, ir.DynScope{}, func(n ir.Node, s ir.DynScope) error {
+		if x, ok := n.(*ir.ContextRead); ok && !s.Binds(x.Ref) {
 			out[x.Ref] = true
-		case *ir.ContextProvider:
-			// A provider answers reads of its own context beneath it, so those
-			// are not reads of the scope being scanned. Its value is, though:
-			// that expression is evaluated outside the scope it establishes.
-			collectContextReads(x.Value, out)
-			return ir.SkipDir
 		}
 		return nil
 	})
 }
 
-func callsInBody(stmts []ir.Stmt, shadow map[*ir.Context]bool) []callEdge {
-	return callsIn(stmts, shadow)
-}
-
-func callsInExpr(e ir.Expr, shadow map[*ir.Context]bool) []callEdge {
-	return callsIn(e, shadow)
-}
-
 // callsIn collects every call edge reachable from root -- a component
-// instantiation or a function call -- each tagged with the set of contexts a
-// provider already answers at that point.
-//
-// Shadowing is why this cannot be a plain ir.Walk: the tag is a property of
-// the path taken to an edge, not of the edge. Only the provider case knows
-// that, so only the provider case recurses by hand.
-func callsIn(root any, shadow map[*ir.Context]bool) []callEdge {
+// instantiation or a function call -- each tagged with the scope it stands
+// under within root, which says which contexts a provider already answers
+// there. The scope binds nothing at root and has no slot table, so content
+// written into a slot is the caller's: a provider the callee wraps the slot in
+// is answered where the content's hidden arguments are threaded, not here.
+func callsIn(root any) []callEdge {
 	var calls []callEdge
-	_ = ir.Walk(root, func(n ir.Node) error {
+	_ = ir.WalkScoped(root, ir.DynScope{}, func(n ir.Node, s ir.DynScope) error {
 		switch x := n.(type) {
 		case *ir.NodeInst:
 			if x.Component != nil {
-				calls = append(calls, callEdge{comp: x.Component, shadowed: shadow})
+				calls = append(calls, callEdge{comp: x.Component, scope: s})
 			}
 		case *ir.Call:
 			if x.Func != nil {
-				calls = append(calls, callEdge{fn: x.Func, shadowed: shadow})
+				calls = append(calls, callEdge{fn: x.Func, scope: s})
 			}
 		case *ir.Closure:
-			calls = append(calls, callEdge{fn: x.Func, shadowed: shadow})
+			calls = append(calls, callEdge{fn: x.Func, scope: s})
 		case *ir.Ident:
 			// A function taken as a value is bound where it is taken
 			// (funcValueUnder), so the scope taking it reads what it reads:
 			// `fetch=lookup` under a provider passes the provider's value.
 			if fn, ok := x.Sym.(*ir.Func); ok {
-				calls = append(calls, callEdge{fn: fn, shadowed: shadow})
+				calls = append(calls, callEdge{fn: fn, scope: s})
 			}
-		case *ir.ContextProvider:
-			inner := copyContextShadow(shadow)
-			inner[x.Ref] = true
-			calls = append(calls, callsIn(x.Value, shadow)...)
-			calls = append(calls, callsIn(x.Children, inner)...)
-			return ir.SkipDir
 		}
 		return nil
 	})
 	return calls
-}
-
-func copyContextShadow(m map[*ir.Context]bool) map[*ir.Context]bool {
-	out := make(map[*ir.Context]bool, len(m)+1)
-	maps.Copy(out, m)
-	return out
 }
 
 // --- Hidden params ---
@@ -592,192 +562,14 @@ func rewriteReads(pkg *ir.Package, reach Reachable, extraFuncs []*ir.Func, hidde
 
 // --- Provider lowering + root defaults ---
 
-// provLower is what the three walkers below need to answer a call site, held
-// together rather than passed as four parameters: the reachability sets, the
-// hidden bindings, each context's default, and the slot environments.
+// provLower is what the lowering needs to answer a call site, held together
+// rather than passed as three parameters: the reachability sets, the hidden
+// bindings, and the contexts in declaration order. What each context holds at a
+// point is the scoped walk's (ir.DynScope), slot environments included.
 type provLower struct {
-	reach    Reachable
-	hidden   hiddenParamIndex
-	defaults map[*ir.Context]ir.Expr
-	slots    slotEnvs
-	order    []*ir.Context
-}
-
-// slotEnvs records, per component and per slot, the context values a provider
-// in that component's body establishes over that slot's insertion point.
-//
-// A provider covers what is *under* it in the rendered tree, and a slot
-// insertion is a hole in that tree the caller fills -- so `list { listItem() }`
-// puts the item under whatever `list`'s body wrapped its `items` around, even
-// though the item is written at the call site. Nothing else in this pass can
-// see that: everywhere else a context is threaded by *lexical* position, and
-// lexically the population is the caller's, outside the callee's provider.
-//
-// The rest slot is keyed by "", which is where a caller's bare children go
-// (ir.NodeInst.Children); a named slot is keyed by its name, matching
-// ir.NodeInst.Slots.
-type slotEnvs map[*ir.Component]map[string]map[*ir.Context]ir.Expr
-
-// computeSlotEnvs builds that table. It runs before any body is lowered,
-// because lowerProviders splices a provider out of the body it was written in
-// and the values recorded here are read long after that.
-//
-// A recorded value is written in the *callee's* terms: its ContextReads are
-// the values the callee was entered with, which is what a call site
-// substitutes. Composition down a chain of providers happens here rather than
-// at the call site, so `depth(depth + 1)` inside `depth(depth + 1)` is one
-// closed expression by the time any caller reads it.
-func computeSlotEnvs(pkg *ir.Package) slotEnvs {
-	out := slotEnvs{}
-	known := map[*ir.Component]bool{}
-	for _, comp := range pkg.Components {
-		known[comp] = true
-	}
-	begun := map[*ir.Component]bool{}
-	var envOf func(*ir.Component) map[string]map[*ir.Context]ir.Expr
-	envOf = func(comp *ir.Component) map[string]map[*ir.Context]ir.Expr {
-		// A component nesting its slot in itself reads its own table as it
-		// stands, empty.
-		if !known[comp] || begun[comp] {
-			return out[comp]
-		}
-		begun[comp] = true
-		per := map[string]map[*ir.Context]ir.Expr{}
-		collectSlotEnv(comp.Stmts, map[*ir.Context]ir.Expr{}, per, envOf)
-		if len(per) > 0 {
-			out[comp] = per
-		}
-		return per
-	}
-	for _, comp := range pkg.Components {
-		envOf(comp)
-	}
-	return out
-}
-
-// collectSlotEnv walks root recording the active provider values at every
-// SlotInst under it. Like callsIn, it cannot be a plain ir.Walk: what it
-// records is a property of the path taken to a slot, not of the slot.
-//
-// A slot inserted into another component's slot stands under what that
-// component wraps its own slot in as well: `ui.vbox { content }` puts the
-// content under the vbox's flexShare, and envOf is the vbox's table.
-func collectSlotEnv(root any, cur map[*ir.Context]ir.Expr, out map[string]map[*ir.Context]ir.Expr, envOf func(*ir.Component) map[string]map[*ir.Context]ir.Expr) {
-	_ = ir.Walk(root, func(n ir.Node) error {
-		switch x := n.(type) {
-		case *ir.ContextProvider:
-			inner := copyExprMap(cur)
-			inner[x.Ref] = substituteReads(x.Value, cur)
-			collectSlotEnv(x.Children, inner, out, envOf)
-			return ir.SkipDir
-		case *ir.NodeInst:
-			if x.Component == nil {
-				return nil
-			}
-			env := envOf(x.Component)
-			if len(env) == 0 {
-				return nil
-			}
-			collectSlotEnv(x.Children, nestedSlotActive(cur, env[""], x), out, envOf)
-			for _, name := range ir.SlotNames(x.Slots) {
-				collectSlotEnv(x.Slots[name].Body, nestedSlotActive(cur, env[name], x), out, envOf)
-			}
-			return ir.SkipDir
-		case *ir.SlotInst:
-			if len(cur) > 0 {
-				key := x.Name
-				if x.Rest {
-					key = ""
-				}
-				out[key] = copyExprMap(cur)
-			}
-		}
-		return nil
-	})
-}
-
-// nestedSlotActive is cur overridden by env, what inst's callee wraps one of
-// its slots in, rewritten from the callee's terms into the caller's: a prop
-// the value reads becomes the argument inst passes it, and a context read the
-// value the callee was entered with.
-func nestedSlotActive(cur, env map[*ir.Context]ir.Expr, inst *ir.NodeInst) map[*ir.Context]ir.Expr {
-	if len(env) == 0 {
-		return cur
-	}
-	props := map[ir.Symbol]ir.Expr{}
-	for _, p := range inst.Component.Props {
-		if p.Sym == nil {
-			continue
-		}
-		if val := inst.PropValue(p); val != nil {
-			props[p.Sym] = val
-		}
-	}
-	bind := newExprWalker(func(e ir.Expr) ir.Expr {
-		if id, ok := e.(*ir.Ident); ok && id.Sym != nil {
-			if v, ok := props[id.Sym]; ok {
-				return ir.CloneExprSharingDecls(v)
-			}
-		}
-		return e
-	})
-	inner := copyExprMap(cur)
-	for ctx, v := range env {
-		inner[ctx] = substituteReads(bind.expr(ir.CloneExprSharingDecls(v)), cur)
-	}
-	return inner
-}
-
-// substituteReads returns a copy of e with every ContextRead that vals answers
-// replaced by its value. The copy is the point: the result is spliced into
-// however many call sites the component has, and this pass and the ones after
-// it rewrite expressions in place.
-func substituteReads(e ir.Expr, vals map[*ir.Context]ir.Expr) ir.Expr {
-	if e == nil {
-		return nil
-	}
-	w := newExprWalker(func(x ir.Expr) ir.Expr {
-		cr, ok := x.(*ir.ContextRead)
-		if !ok {
-			return x
-		}
-		if v, found := vals[cr.Ref]; found {
-			return ir.CloneExprSharingDecls(v)
-		}
-		return x
-	})
-	return w.expr(ir.CloneExprSharingDecls(e))
-}
-
-// slotActive is the active map for content a caller writes into one of inst's
-// slots: the caller's own, overridden by whatever the callee's body wraps that
-// slot in. entry is what the callee reads at its own entry, which is what the
-// recorded values are written against.
-func slotActive(active, entry map[*ir.Context]ir.Expr, env map[*ir.Context]ir.Expr, pc *provLower) map[*ir.Context]ir.Expr {
-	if len(env) == 0 {
-		return active
-	}
-	out := copyExprMap(active)
-	for ctx, ex := range env {
-		// Lowered against entry rather than against active: the expression
-		// came from the callee's body, so a call inside it is threaded with
-		// what the callee holds.
-		out[ctx] = lowerInExpr(substituteReads(ex, entry), entry, pc)
-	}
-	return out
-}
-
-// calleeEntry is what inst's callee reads for each context on entry: the value
-// threaded to it where the caller has one, and the context's default where it
-// does not -- which is exactly what the hidden var's Init would have been.
-func calleeEntry(active map[*ir.Context]ir.Expr, pc *provLower) map[*ir.Context]ir.Expr {
-	out := copyExprMap(active)
-	for ctx, def := range pc.defaults {
-		if _, ok := out[ctx]; !ok {
-			out[ctx] = def
-		}
-	}
-	return out
+	reach  Reachable
+	hidden hiddenParamIndex
+	order  []*ir.Context
 }
 
 // lowerProviders rewrites ContextProvider nodes to plain children, threading
@@ -786,29 +578,26 @@ func calleeEntry(active map[*ir.Context]ir.Expr, pc *provLower) map[*ir.Context]
 // for each context. Func bodies thread the value of their __ctx_<name>
 // param down to any Reach-callees they themselves invoke.
 func lowerProviders(pkg *ir.Package, reach Reachable, extraFuncs []*ir.Func, hidden hiddenParamIndex) {
-	// Build default map: ctx → ctx.Default expression.
-	defaults := make(map[*ir.Context]ir.Expr, len(pkg.Contexts))
-	for _, ctx := range pkg.Contexts {
-		defaults[ctx] = ctx.Default
-	}
 	pc := &provLower{
-		reach:    reach,
-		hidden:   hidden,
-		defaults: defaults,
-		order:    pkg.Contexts,
-		// Recorded before the first body is lowered: this walk splices every
-		// provider out of the body it was written in.
-		slots: computeSlotEnvs(pkg),
+		reach:  reach,
+		hidden: hidden,
+		order:  pkg.Contexts,
+	}
+	// Made before the first body is lowered: its slot table is read long after,
+	// and this walk splices every provider out of the body it was written in.
+	root := ir.RootDynScope(pkg)
+	// A root binds every context to its default.
+	defaults := root
+	for _, ctx := range pkg.Contexts {
+		defaults = defaults.Bind(ctx, ctx.Default)
 	}
 
 	// The package body is a root the same way a window is.
-	pkgBodyActive := copyExprMap(defaults)
-	pkg.Body = lowerInStmts(pkg.Body, pkgBodyActive, pc)
+	pkg.Body = lowerInStmts(pkg.Body, defaults, pc)
 	pkg.Body, pkg.Vars = promoteLocalVarsToVars(pkg.Body, pkg.Vars)
 	// Top-level pkg.Vars: also rooted, seed with defaults.
 	for _, v := range pkg.Vars {
-		pkgActive := copyExprMap(defaults)
-		v.Init = lowerInExpr(v.Init, pkgActive, pc)
+		v.Init = lowerInExpr(v.Init, defaults, pc)
 	}
 
 	// For component bodies: the active value for each ctx is a read of
@@ -817,8 +606,8 @@ func lowerProviders(pkg *ir.Package, reach Reachable, extraFuncs []*ir.Func, hid
 	// codegen overrides Init with the parent-supplied arg, so reads from
 	// the field see the threaded value.
 	for _, comp := range pkg.Components {
-		compActive := hiddenActiveFor(pkg, hidden, comp, nil)
-		comp.Stmts = lowerInStmts(comp.Stmts, compActive, pc)
+		entry := hiddenScope(root, pkg, hidden, comp, nil)
+		comp.Stmts = lowerInStmts(comp.Stmts, entry, pc)
 		// Any LocalVar (`var x = ...` originating from inside a provider
 		// block, now spliced up to component-body level by the provider
 		// unwrap above) is promoted to a component-level *ir.Var so
@@ -827,16 +616,16 @@ func lowerProviders(pkg *ir.Package, reach Reachable, extraFuncs []*ir.Func, hid
 		// function body.
 		comp.Stmts, comp.Vars = promoteLocalVarsToVars(comp.Stmts, comp.Vars)
 		for _, v := range comp.Vars {
-			v.Init = lowerInExpr(v.Init, compActive, pc)
+			v.Init = lowerInExpr(v.Init, entry, pc)
 		}
 	}
 
 	for _, fn := range contextFuncs(pkg, extraFuncs) {
-		fn.Block = lowerInStmts(fn.Block, hiddenActiveFor(pkg, hidden, nil, fn), pc)
+		fn.Block = lowerInStmts(fn.Block, hiddenScope(root, pkg, hidden, nil, fn), pc)
 	}
 	for _, fn := range pkg.Funcs {
 		if fn.IsTest && hasBody(fn) {
-			fn.Block = lowerInStmts(fn.Block, copyExprMap(defaults), pc)
+			fn.Block = lowerInStmts(fn.Block, defaults, pc)
 		}
 	}
 }
@@ -880,99 +669,74 @@ func promoteLocalVarsToVars(stmts []ir.Stmt, vars []*ir.Var) ([]ir.Stmt, []*ir.V
 	return out, vars
 }
 
-// hiddenActiveFor builds the active-context map at the entry of a component
-// or func body: each context the scope is in Reach for reads its hidden var or
-// param. Exactly one of comp / fn is non-nil. For funcs the Ident's Sym is the
+// hiddenScope is root with, at the entry of a component or func body, each
+// context the scope is in Reach for bound to a read of its hidden var or param.
+// Exactly one of comp / fn is non-nil. For funcs the Ident's Sym is the
 // *ir.Param on fn.Params, which is what substituteParams keys on.
-func hiddenActiveFor(pkg *ir.Package, hidden hiddenParamIndex, comp *ir.Component, fn *ir.Func) map[*ir.Context]ir.Expr {
-	out := map[*ir.Context]ir.Expr{}
+func hiddenScope(root ir.DynScope, pkg *ir.Package, hidden hiddenParamIndex, comp *ir.Component, fn *ir.Func) ir.DynScope {
+	out := root
 	for _, ctx := range pkg.Contexts {
 		if comp != nil {
 			if v := hidden.getComp(comp, ctx); v != nil {
-				out[ctx] = hiddenIdent(v, v.Name, v.Type)
+				out = out.Bind(ctx, hiddenIdent(v, v.Name, v.Type))
 			}
 		}
 		if fn != nil {
 			if p := hidden.get(fn, ctx); p != nil {
-				out[ctx] = hiddenIdent(p, p.Name, p.Type)
+				out = out.Bind(ctx, hiddenIdent(p, p.Name, p.Type))
 			}
 		}
 	}
 	return out
 }
 
-// lowerInStmts lowers the context reads and calls in stmts against active,
-// each context's current value expression at this point, and splices every
-// provider out into the block it stood in. A provider's value is what its
-// children see; a component call is handed the hidden arguments of the
+// lowerInStmts lowers the context reads and calls in stmts under s, and
+// splices every provider out into the block it stood in. What each context
+// holds at a point -- a provider's value, a slot's, a test's override -- is the
+// scoped walk's to say; a component call is handed the hidden arguments of the
 // contexts its body reaches, and a func call those of its callee.
-func lowerInStmts(stmts []ir.Stmt, active map[*ir.Context]ir.Expr, pc *provLower) []ir.Stmt {
-	lowerScope(stmts, active, pc)
+func lowerInStmts(stmts []ir.Stmt, s ir.DynScope, pc *provLower) []ir.Stmt {
+	l := contextLowerer{pc: pc}
+	if err := ir.RewriteScoped(stmts, s, l.visit); err != nil {
+		panic(err)
+	}
 	return spliceProviders(stmts)
 }
 
-// lowerScope is lowerInStmts leaving the providers standing, for a block under
-// one that is being lowered: the splice is done once, from the top.
-func lowerScope(stmts []ir.Stmt, active map[*ir.Context]ir.Expr, pc *provLower) {
-	l := contextLowerer{active: active, pc: pc}
-	if err := ir.Rewrite(stmts, l.visit); err != nil {
-		panic(err)
-	}
-}
-
 // lowerInExpr is lowerInStmts for one expression, returning what it became.
-func lowerInExpr(e ir.Expr, active map[*ir.Context]ir.Expr, pc *provLower) ir.Expr {
+func lowerInExpr(e ir.Expr, s ir.DynScope, pc *provLower) ir.Expr {
 	if e == nil {
 		return nil
 	}
-	l := contextLowerer{active: active, pc: pc}
-	e, err := ir.RewriteExpr(e, l.visit)
+	l := contextLowerer{pc: pc}
+	e, err := ir.RewriteExprScoped(e, s, l.visit)
 	if err != nil {
 		panic(err)
 	}
 	return e
 }
 
-func lowerInHandler(h *ir.EventHandler, active map[*ir.Context]ir.Expr, pc *provLower) {
-	if h != nil && h.Func != nil {
-		lowerScope(h.Func.Block, active, pc)
-	}
-}
-
-// contextLowerer is one ir.Rewrite over a scope with one set of active
-// values. Everything the walk reaches is the generic traversal's; what turns
-// on a context -- a block standing under different values, a read, a call
-// that takes them -- is answered here, and the subtree lowered under other
-// values is walked by a lowerer of its own and skipped by this one.
+// contextLowerer is one ir.RewriteScoped over a root. The walk says what each
+// context holds where; what turns on that -- a read, a call that takes the
+// values, a function taken as a value -- is answered here.
 type contextLowerer struct {
-	active map[*ir.Context]ir.Expr
-	pc     *provLower
+	pc *provLower
 	// bareCallee is the callee of the call being visited, where it names the
 	// function the call invokes: a call is not a function value taken, and
 	// funcValueUnder must leave it alone.
 	bareCallee ir.Expr
 }
 
-func (l *contextLowerer) visit(n ir.Node) (ir.Node, error) {
+func (l *contextLowerer) visit(n ir.Node, s ir.DynScope) (ir.Node, error) {
 	switch x := n.(type) {
-	case *ir.ContextProvider:
-		// The value is lowered against the *enclosing* values, not the ones
-		// it establishes: `depth(depth + 1)` reads the value it is
-		// overriding, a strictly outer scope, so the substitution terminates
-		// and nesting accumulates. Installed unlowered, that read stayed an
-		// *ir.ContextRead and reached codegen as a bare identifier nothing
-		// declares. spliceProviders takes the provider out afterwards.
-		x.Value = lowerInExpr(x.Value, l.active, l.pc)
-		inner := copyExprMap(l.active)
-		inner[x.Ref] = x.Value
-		lowerScope(x.Children, inner, l.pc)
-		return x, ir.SkipDir
-
 	case *ir.NodeInst:
-		// The hidden arguments of the contexts the component's body reaches.
+		// The hidden arguments of the contexts the component's body reaches,
+		// from the caller's scope: props and handlers are the caller's own,
+		// and only what the callee renders stands under the callee's
+		// providers (the walk's slot binder).
 		if x.Component != nil {
 			// By name: the order is the props' order, which is output.
-			for _, ctx := range sortedContexts(l.active) {
+			for _, ctx := range sortedContexts(s.Bound()) {
 				if !l.pc.reach.Components[ctx][x.Component] {
 					continue
 				}
@@ -981,63 +745,41 @@ func (l *contextLowerer) visit(n ir.Node) (ir.Node, error) {
 				// lifts in place, and one node shared by two lifted bodies
 				// left the second reading the first's prop.
 				if !hasArgNamed(x.Props, paramName) {
-					x.Props = append(x.Props, ir.Arg{Name: paramName, Value: ir.CloneExprSharingDecls(l.active[ctx])})
+					v, _, _ := s.Lookup(ctx)
+					x.Props = append(x.Props, ir.Arg{Name: paramName, Value: ir.CloneExprSharingDecls(v)})
 				}
 			}
 		}
-		// Props and handlers are the caller's own and stay on the caller's
-		// values -- only what the callee *renders* stands under the callee's
-		// providers.
-		for i := range x.Props {
-			x.Props[i].Value = lowerInExpr(x.Props[i].Value, l.active, l.pc)
-		}
-		for i := range x.Handlers {
-			lowerInHandler(&x.Handlers[i], l.active, l.pc)
-		}
-		// A slot population is rendered where the callee's body inserts it,
-		// so a provider the callee wrapped that insertion in covers it --
-		// even though the population is written here.
-		slots := l.pc.slots[x.Component]
-		entry := l.active
-		if len(slots) > 0 {
-			entry = calleeEntry(l.active, l.pc)
-		}
-		lowerScope(x.Children, slotActive(l.active, entry, slots[""], l.pc), l.pc)
-		for _, name := range ir.SlotNames(x.Slots) {
-			lowerScope(x.Slots[name].Body, slotActive(l.active, entry, slots[name], l.pc), l.pc)
-		}
-		return x, ir.SkipDir
 
 	case *ir.CallStmt:
-		// A test body's override is a provider over the statements after it.
-		if ctx, val := testSetContext(x.Call); ctx != nil {
-			val.Value = lowerInExpr(val.Value, l.active, l.pc)
-			l.active = copyExprMap(l.active)
-			l.active[ctx] = val.Value
-			return x, ir.SkipDir
+		// A test body's override: the walk binds it over what follows. The
+		// argument naming the context becomes the name, since a read would
+		// outlive the pass and a test lowering needs only which context it was.
+		if i, ctx := ir.SetContextArg(x.Call); ctx != nil {
+			x.Call.Args[i].Value = &ir.Literal{Type: ir.TypString, Value: ctx.Name}
 		}
 
 	case *ir.Call:
-		lowerCallInPlace(x, l.active, l.pc)
+		lowerCallInPlace(x, s, l.pc)
 		if calledFunc(x) != x.Func {
 			l.bareCallee = x.Callee
 		}
 
 	case *ir.ContextRead:
-		// Inside a provider, the provider's value. A read outside any
-		// provider is rewriteReads' (the hidden parameter); one with no value
-		// here is left for codegen to refuse.
-		if val, ok := l.active[x.Ref]; ok {
+		// Inside a provider, the provider's value; at a scope's entry, its
+		// hidden var or param. One with no value here is left for codegen to
+		// refuse.
+		if val, _, ok := s.Lookup(x.Ref); ok {
 			return ir.CloneExprSharingDecls(val), ir.SkipDir
 		}
 
 	case *ir.Ident:
 		if fn, ok := x.Sym.(*ir.Func); ok && ir.Expr(x) != l.bareCallee && len(l.pc.hidden.funcs[fn]) > 0 && !fn.IsMethod() {
-			return funcValueUnder(x, fn, l.active, l.pc), ir.SkipDir
+			return funcValueUnder(x, fn, s, l.pc), ir.SkipDir
 		}
 
 	case *ir.Closure:
-		closureUnder(x, l.active, l.pc)
+		closureUnder(x, s, l.pc)
 	}
 	return n, nil
 }
@@ -1047,7 +789,7 @@ func (l *contextLowerer) visit(n ir.Node) (ir.Node, error) {
 // a value: into the closure's state, beside what it captured. A hidden
 // parameter would be one its thunk, which hands it only the lambda's own
 // arguments, never passes (bindClosureContexts takes it back off).
-func closureUnder(x *ir.Closure, active map[*ir.Context]ir.Expr, pc *provLower) {
+func closureUnder(x *ir.Closure, s ir.DynScope, pc *provLower) {
 	hidden := pc.hidden.funcs[x.Func]
 	if len(hidden) == 0 || x.State == nil || len(x.Func.Params) == 0 {
 		return
@@ -1064,10 +806,7 @@ func closureUnder(x *ir.Closure, active map[*ir.Context]ir.Expr, pc *provLower) 
 		if !slices.ContainsFunc(sd.Fields, func(f *ir.StructField) bool { return f.Name == p.Name }) {
 			sd.Fields = append(sd.Fields, &ir.StructField{Name: p.Name, Type: p.Type})
 		}
-		val, ok := active[ctx]
-		if !ok {
-			val = pc.defaults[ctx]
-		}
+		val, _ := s.Value(ctx)
 		x.State.Fields = append(x.State.Fields, ir.FieldInit{Name: p.Name, Value: ir.CloneExprSharingDecls(val)})
 	}
 }
@@ -1099,7 +838,7 @@ func bindClosureContexts(pkg *ir.Package, hidden hiddenParamIndex) {
 }
 
 // spliceProviders replaces each provider under stmts, in whatever block it
-// stands -- a view's, a handler's -- with the children lowerInStmts lowered
+// stands -- a view's, a handler's -- with its children, which the walk lowered
 // under its value.
 func spliceProviders(stmts []ir.Stmt) []ir.Stmt {
 	return ir.RewriteBlocks(stmts, func(block []ir.Stmt) []ir.Stmt {
@@ -1119,12 +858,8 @@ func spliceProviders(stmts []ir.Stmt) []ir.Stmt {
 }
 
 // lowerCallInPlace threads hidden __ctx_<name> args onto a func call site
-// for every context in Reach(callee). active provides the current value
-// expression for each context. Only stdlib-wrapper callees (those that
-// actually carry the hidden Param) receive threading — user pkg.Funcs
-// pick up the hidden state from the pkg-level synth Var directly and
-// expose no Param to thread into.
-func lowerCallInPlace(c *ir.Call, active map[*ir.Context]ir.Expr, pc *provLower) {
+// for every context in Reach(callee), each the value s gives it.
+func lowerCallInPlace(c *ir.Call, s ir.DynScope, pc *provLower) {
 	fn := calledFunc(c)
 	if fn == nil {
 		return
@@ -1135,10 +870,7 @@ func lowerCallInPlace(c *ir.Call, active map[*ir.Context]ir.Expr, pc *provLower)
 		if p == nil || hasCallArgNamed(c.Args, p.Name) {
 			continue
 		}
-		val, ok := active[ctx]
-		if !ok {
-			val = pc.defaults[ctx]
-		}
+		val, _ := s.Value(ctx)
 		c.Args = append(c.Args, ir.CallArg{Name: p.Name, Value: ir.CloneExprSharingDecls(val)})
 	}
 }
@@ -1159,11 +891,11 @@ func calledFunc(c *ir.Call) *ir.Func {
 	return nil
 }
 
-// funcValueUnder is fn taken as a value where active is in scope: a lambda
+// funcValueUnder is fn taken as a value under s: a lambda
 // calling fn with that scope's values. A func value's caller cannot know which
 // function it holds, so it has nothing to thread; the value is therefore
 // bound where it is taken, the same answer a lambda written there gets.
-func funcValueUnder(id *ir.Ident, fn *ir.Func, active map[*ir.Context]ir.Expr, pc *provLower) ir.Expr {
+func funcValueUnder(id *ir.Ident, fn *ir.Func, s ir.DynScope, pc *provLower) ir.Expr {
 	hidden := map[*ir.Param]bool{}
 	for _, p := range pc.hidden.funcs[fn] {
 		hidden[p] = true
@@ -1182,47 +914,13 @@ func funcValueUnder(id *ir.Ident, fn *ir.Func, active map[*ir.Context]ir.Expr, p
 		wrapper.Params = append(wrapper.Params, np)
 		call.Args = append(call.Args, ir.CallArg{Name: p.Name, Value: &ir.Ident{Name: np.Name, Type: np.Type, Sym: np}})
 	}
-	lowerCallInPlace(call, active, pc)
+	lowerCallInPlace(call, s, pc)
 	if fn.Return == nil || fn.Return.Kind == ir.TypeVoid {
 		wrapper.Block = []ir.Stmt{&ir.CallStmt{Call: call}}
 	} else {
 		wrapper.Block = []ir.Stmt{&ir.Return{Value: call}}
 	}
 	return &ir.Lambda{Type: id.Type, Func: wrapper}
-}
-
-// testSetContext recognizes `t.setContext(ctx, value)`, returning the context
-// and the argument holding the value. The context argument names the context
-// rather than reading it, so it becomes the name: a read would outlive the
-// pass, and a test lowering needs only which context it was.
-func testSetContext(c *ir.Call) (*ir.Context, *ir.CallArg) {
-	i, ctx := setContextArg(c)
-	if ctx == nil {
-		return nil, nil
-	}
-	c.Args[i].Value = &ir.Literal{Type: ir.TypString, Value: ctx.Name}
-	return ctx, &c.Args[i+1]
-}
-
-// setContextArg is the index of the argument naming the context
-// `t.setContext` sets, and that context.
-func setContextArg(c *ir.Call) (int, *ir.Context) {
-	if !ir.IsTestCall(c, ir.TestSetContextID) {
-		return 0, nil
-	}
-	for i := range c.Args {
-		if cr, ok := c.Args[i].Value.(*ir.ContextRead); ok && i+1 < len(c.Args) {
-			return i, cr.Ref
-		}
-	}
-	return 0, nil
-}
-
-// copyExprMap returns a shallow copy of m.
-func copyExprMap(m map[*ir.Context]ir.Expr) map[*ir.Context]ir.Expr {
-	out := make(map[*ir.Context]ir.Expr, len(m))
-	maps.Copy(out, m)
-	return out
 }
 
 // hasArgNamed reports whether props already contains a named arg with the
@@ -1340,13 +1038,8 @@ func rereadable(e ir.Expr) bool {
 	return ok
 }
 
-// sortedContexts is active's contexts by name, then by declaration where two
-// share one.
-func sortedContexts(active map[*ir.Context]ir.Expr) []*ir.Context {
-	out := make([]*ir.Context, 0, len(active))
-	for ctx := range active {
-		out = append(out, ctx)
-	}
-	slices.SortStableFunc(out, func(a, b *ir.Context) int { return strings.Compare(a.Name, b.Name) })
-	return out
+// sortedContexts is ctxs by name, stably.
+func sortedContexts(ctxs []*ir.Context) []*ir.Context {
+	slices.SortStableFunc(ctxs, func(a, b *ir.Context) int { return strings.Compare(a.Name, b.Name) })
+	return ctxs
 }

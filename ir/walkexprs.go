@@ -105,6 +105,45 @@ func RewriteExpr(e Expr, visit func(Node) (Node, error)) (Expr, error) {
 	return e, w.err
 }
 
+// RewriteScoped is Rewrite handing the callback the DynScope each node stands
+// under, starting from s. The scope is the walk's to keep: a pass asking what a
+// provider, a slot or a test's override binds here asks it, never tracks it.
+// The binders:
+//
+//   - A *ContextProvider's Value stands under the enclosing scope, and its
+//     Children under that scope with Ref bound to the Value the visit left.
+//   - A *NodeInst's props, bindings, handlers, key, ref, record and start are
+//     the caller's and stand under its scope. Its Children, and each slot's
+//     body, stand under the caller's scope overridden by what the callee's body
+//     wraps that slot's insertion point in (the root scope's slot table). Each
+//     such value is in the callee's terms, so the walk copies it, rewrites the
+//     copy under the caller's scope -- where the callee was entered, and so
+//     where a context read in it answers -- and binds what that left. The
+//     callee is the one the walk found at the node, before its visit.
+//   - A test's `t.setContext(ctx, v)` statement binds ctx to v, as the visit
+//     left it, for everything the walk reaches after it until it leaves the
+//     provider's, slot's or handler's region it was written in -- the
+//     statements after it, and after the blocks enclosing it, as a test runs.
+//
+// SkipDir prunes the descent and with it every binding the pruned node would
+// have made for what is under it: a provider skipped binds nothing, and a slot
+// environment is neither visited nor bound. A `t.setContext` binds for what
+// follows it, not for what is under it, so it holds whatever its visit
+// returned. SkipAll stops the walk.
+func RewriteScoped(root any, s DynScope, visit func(Node, DynScope) (Node, error)) error {
+	w := rewriter{visitScoped: visit, scoped: true, scope: s}
+	w.root(root)
+	return w.err
+}
+
+// RewriteExprScoped is RewriteScoped over the expression e, returning what e
+// became, as RewriteExpr is Rewrite's.
+func RewriteExprScoped(e Expr, s DynScope, visit func(Node, DynScope) (Node, error)) (Expr, error) {
+	w := rewriter{visitScoped: visit, scoped: true, scope: s}
+	e = w.expr(e)
+	return e, w.err
+}
+
 // RewriteExprs rewrites only expressions; statements pass through unchanged.
 func RewriteExprs(root any, fn func(Expr) (Expr, error)) error {
 	return Rewrite(root, func(n Node) (Node, error) {
@@ -119,18 +158,29 @@ func RewriteExprs(root any, fn func(Expr) (Expr, error)) error {
 // done halts the walk (set by SkipAll or a real error) and err holds the real
 // error to surface (nil for SkipAll).
 type rewriter struct {
-	visit func(Node) (Node, error)
+	visit       func(Node) (Node, error)
+	visitScoped func(Node, DynScope) (Node, error)
 	// block, when set, is handed each statement list once its statements
 	// have been walked, and what it returns replaces the list.
 	block func([]Stmt) []Stmt
-	done  bool
-	err   error
+	// scoped turns the binders on, and scope is what the node being visited
+	// stands under (RewriteScoped). A plain rewrite pays for neither.
+	scoped bool
+	scope  DynScope
+	done   bool
+	err    error
 }
 
 // step invokes visit on n and reports the replacement plus whether to descend
 // into its children.
 func (w *rewriter) step(n Node) (repl Node, descend bool) {
-	nn, err := w.visit(n)
+	var nn Node
+	var err error
+	if w.visitScoped != nil {
+		nn, err = w.visitScoped(n, w.scope)
+	} else {
+		nn, err = w.visit(n)
+	}
 	switch {
 	case err == nil:
 		return nn, true
@@ -241,6 +291,15 @@ func (w *rewriter) stmt(s Stmt) Stmt {
 	if w.done || s == nil {
 		return s
 	}
+	// The slot binder answers for the component the walk found here, before
+	// the visit: the table is of the program as the root scope saw it, and a
+	// pass may repoint the node at a copy the table never saw.
+	var callee *Component
+	if w.scoped {
+		if n, ok := s.(*NodeInst); ok {
+			callee = n.Component
+		}
+	}
 	nn, descend := w.step(s)
 	s = nn.(Stmt)
 	if !descend {
@@ -257,17 +316,31 @@ func (w *rewriter) stmt(s Stmt) Stmt {
 		for i := range n.Bindings {
 			n.Bindings[i].Target = w.expr(n.Bindings[i].Target)
 		}
+		outer := w.scope
 		for _, h := range n.Handlers {
 			if h.Func != nil {
 				w.fn(h.Func)
+				w.scope = outer
 			}
 		}
 		n.Key = w.expr(n.Key)
 		n.Ref = w.expr(n.Ref)
 		n.Record = w.expr(n.Record)
 		n.Start = w.expr(n.Start)
+		if !w.scoped {
+			n.Children = w.stmts(n.Children)
+			w.slots(n.Slots)
+			break
+		}
+		w.scope = w.slotScope(outer, callee, "")
 		n.Children = w.stmts(n.Children)
-		w.slots(n.Slots)
+		for _, name := range SlotNames(n.Slots) {
+			if sc := n.Slots[name]; sc != nil {
+				w.scope = w.slotScope(outer, callee, name)
+				sc.Body = w.stmts(sc.Body)
+			}
+		}
+		w.scope = outer
 	case *CallStmt:
 		if n.Call != nil {
 			// The Call is an expression slot — visiting it descends into its
@@ -333,7 +406,12 @@ func (w *rewriter) stmt(s Stmt) Stmt {
 		n.Failed = w.stmts(n.Failed)
 	case *ContextProvider:
 		n.Value = w.expr(n.Value)
+		outer := w.scope
+		if w.scoped {
+			w.scope = outer.Bind(n.Ref, n.Value)
+		}
 		n.Children = w.stmts(n.Children)
+		w.scope = outer
 	case *CanvasRedrawStmt, *Break, *Continue:
 		// No expressions to walk.
 	default:
@@ -354,12 +432,35 @@ func (w *rewriter) slots(slots map[string]*SlotContent) {
 	}
 }
 
+// slotScope is the slot binder: s overridden by what callee wraps slot in,
+// each value a copy rewritten under s, where it was written, and bound as the
+// rewrite left it.
+func (w *rewriter) slotScope(s DynScope, callee *Component, slot string) DynScope {
+	out := s
+	for _, sb := range s.slotEnv(callee, slot) {
+		w.scope = s
+		v := w.expr(CloneExprSharingDecls(sb.value))
+		out = out.bindIn(sb.ctx, v, s)
+	}
+	return out
+}
+
 func (w *rewriter) stmts(stmts []Stmt) []Stmt {
 	for i := range stmts {
 		if w.done {
 			break
 		}
+		if !w.scoped {
+			stmts[i] = w.stmt(stmts[i])
+			continue
+		}
+		// Recognized before the visit, which may rewrite the argument naming
+		// the context; bound after it, to the value it left.
+		cs, j, ctx := setContextOf(stmts[i])
 		stmts[i] = w.stmt(stmts[i])
+		if ctx != nil && j+1 < len(cs.Call.Args) {
+			w.scope = w.scope.Bind(ctx, cs.Call.Args[j+1].Value)
+		}
 	}
 	if w.block != nil && !w.done {
 		stmts = w.block(stmts)
@@ -386,6 +487,10 @@ func (w *rewriter) component(c *Component) {
 	if w.done || c == nil {
 		return
 	}
+	// A declaration is a region of its own: a test's override in one does
+	// not reach the next.
+	base := w.scope
+	defer func() { w.scope = base }()
 	for _, p := range c.Props {
 		p.Default = w.expr(p.Default)
 	}
@@ -394,6 +499,7 @@ func (w *rewriter) component(c *Component) {
 	}
 	for _, f := range c.Funcs {
 		w.fn(f)
+		w.scope = base
 	}
 	c.Stmts = w.stmts(c.Stmts)
 }
@@ -402,6 +508,8 @@ func (w *rewriter) varDecl(v *Var) {
 	if w.done || v == nil {
 		return
 	}
+	base := w.scope
+	defer func() { w.scope = base }()
 	v.Init = w.expr(v.Init)
 }
 
@@ -409,6 +517,7 @@ func (w *rewriter) pkg(pkg *Package) {
 	if pkg == nil {
 		return
 	}
+	base := w.scope
 	// A const is a Var like any other: it can carry handlers, and walking only
 	// its initializer was the reason a handler on one was invisible here.
 	for _, v := range pkg.Consts {
@@ -419,6 +528,7 @@ func (w *rewriter) pkg(pkg *Package) {
 	}
 	for _, f := range pkg.Funcs {
 		w.fn(f)
+		w.scope = base
 	}
 	// Declaration-level defaults are expressions of the declaring scope and are
 	// folded and lowered like any other. Reaching them here is what lets the
