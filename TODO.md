@@ -20,51 +20,48 @@ The plan of branch `ir-dynamic-scope` (MR !311). CI's `no-todo` job fails while 
 
 - `ir.DynScope`, `ir.WalkScoped`, `ir.RewriteScoped`, `ir.RewriteExprScoped`; both context passes ported (`67fcaef06`).
 - `ir.RewriteTypes` keeps its visited set between walks (`80dfe458a`): Emit bytes down 9-35% per target.
-- The shared build, behind `SNGL_SHARE=1` (`1a260de4e` .. `898a33c19`).
+- The shared build is the only one: `ir.BuildOf` everywhere, `ClonePackageFor` deleted (`1a260de4e` .. `f02853727`).
+- A build reaches from its own output block and installs no override of what it does not reach (`b9c35c82d` and the commit after it): golden suite 76s -> 54s.
+- The build's copier allocates less than the cloner did (`2e87556e0`).
 
-### The model as built (`ir/build.go`, comment on `ir.Build`)
+### The model as built
 
-- `SNGL_SHARE=1` selects it; `ir.BuildOf(pkg, platform, lang)` picks between `ir.NewBuild` and `ClonePackageFor`. `internal/build.emitTarget` uses it.
-- **Marks.** Every Expr/Stmt node, every declaration type and every pointer-held sub-struct (Prop, StructField, EnumMember, MatchArm, SlotContent, Output, EventDecl, Import, Alias, UnitSuffix, Param, SlotDecl, LoopVar, TypeParamSym) has `Frozen bool`. `ir.FreezeShared(pkg)` sets them across the checked package and library once (`Package.Swept`, `DeclInfo.SweptAt`); the sweep walks scopes too.
-- **Shell.** `ir.Of(pkg, sym)` is the build's copy of a declaration's own struct, made on first use, stable after. Its directly held lists and sub-structs are the build's; small declarations (var, param, context, struct, enum) are fully owned at once. A func's `Block` / component's `Stmts` is `[]Stmt{&ir.Unloaded{...}}` until owned.
-- **Own.** `ir.Own(pkg, sym)` copies the body; in the copy every reference edge names the build's shell and every `*Type` is the build's (`Build.typeOf`). A reader following a reference out of an owned body needs no `Of`.
-- **Unreached library declarations** (`unreachedLibrary`, `Build.share`) get NO shell: `of` returns the checked declaration, as the clone shared it. Library package shells' lists hold shells for reached, checked for the rest.
-- **Walkers.** `Walk` and `Rewrite` load an `Unloaded` list they are handed and own a shell they enter. `Rewrite` copies a shared node it meets and resolves each visited node's reference edges (`resolveRefs`) when it knows the build: from the package root, a declaration's `Pkg`, or `buildNamedIn` on the first shared node of a bare root. A package walk skips frozen structs and enums. The cloner loads a placeholder before copying it.
-- **Loading.** `ir.LoadLists(pkg)` runs in `NewBuild`, at the top of `optimize.Optimize`, after specialization and before each lowering pass; `ir.LoadAll` before codegen and before the interpreted return. Direct body reads in lower/optimize go through `Func.Loaded()` / `Component.Loaded()`.
-- **Where `Of`/`Own` is still needed by hand:** code that indexes a callee's body without a walker; scope lookups by name (`pkg.Symbols`), which return checked symbols; lists of imported library package shells; anything comparing or keying by a pointer it got from one of those.
+`ir/build.go`, the comment on `ir.Build`; `design/architecture.md` and `design/stdlib.md` describe it, `design/performance.md` what it costs.
 
-### Checks
+- `ir.BuildOf(pkg, platform, lang)` is one target's view of the checked package. The checked package and the library are frozen (`ir.FreezeShared`), shared by every build and never written; the golden harness's fingerprint guard (`internal/goldentest/library.go`) holds every build to that.
+- A build holds a *shell* of each declaration its target reaches (`ir.Of`), with the body copied and every reference in it naming a shell. What the target does not reach stays the checked declaration, one pointer.
+- Reach is the target's own: its output block, its overrides, and no override of a declaration it does not reach.
+- A declaration found by name (a scope lookup) is the checked one; `ir.Of` resolves it.
 
-- The golden harness's fingerprint guard (`internal/goldentest/library.go`) is the "a build wrote nothing it shares" check. `SNGL_SHARE_WHAT=1` lists the written objects, `SNGL_SHARE_UNSWEPT=1` what the sweep missed, `-golden.fingerprint=each` names the fixture.
-- `SNGL_SHARE_RECOVER=1` turns a pass's panic into that fixture's failure with the first non-ir frames. `SNGL_SHARE_REFS=1` traces shared references left after each pass. `SNGL_SHARE_DUMP=dir` writes each failing golden's want/got.
-- Survey: `SNGL_SHARE=1 SNGL_SHARE_RECOVER=1 SNGL_SHARE_WHAT=1 go test . -run TestGolden -count=1`
-- The temporary env diagnostics go away with `SNGL_SHARE` in step 2.
-
-### State (`f02853727`: verify green, measured)
-
-Every phase after the check works on a build (`ir.BuildOf`); `ClonePackageFor`, `SNGL_SHARE` and the unread-body placeholder are deleted; the tests take builds; `design/architecture.md`, `design/stdlib.md`, `design/performance.md` and CLAUDE.md describe the model. `go tool verify` exit 0, no FAIL rows.
+### State (`2e87556e0`: verify green, measured)
 
 Total change against the `67fcaef06` baseline (benchstat, 6 runs, 25 example/target pairs):
 
 |                                            | time          | bytes  | allocations |
 |--------------------------------------------|---------------|--------|-------------|
-| `Emit` (one target, geomean)               | -15.9%        | -22.1% | +9.6%       |
-| `EmitAll` (all targets of an example)      | -7.6%         | -14.2% | +11.7%      |
-| making the build's package (was the clone) | +5.7%         | +3.9%  | +75.5%      |
-| golden suite, wall                         | 85-87s -> 76s |        |             |
+| `Emit` (one target, geomean)               | -29.5%        | -31.8% | -9.1%       |
+| `EmitAll` (all targets of an example)      | -21.0%        | -24.3% | -6.9%       |
+| making the build's package (was the clone) | -33.3%        | -32.2% | -24.9%      |
+| golden suite, wall                         | 85-87s -> 54s |        |             |
 
-The gain is `RewriteTypes` (its visited set, then its lookups), not sharing: a build copies what the clone copied. The allocation count is the build's reflective copier, which makes more, smaller objects than the cloner did.
+### What was measured, and what it says about one library
+
+Taken over the golden suite with a throwaway instrument (the session's gitignored `tmp/cow/zz_stats.go.txt`: hook `ir.RecordLowered` after the second `optimize.Optimize` in `emitTarget`, report from a test that runs last):
+
+- The library is 50% of the IR in a build of pokedex and 85-95% in a small program for gtk4 or win32.
+- About four in five library declarations a build copies leave the pipeline exactly as checked. Not copying them is the open half of this work.
+- 5-15% of library declarations lower differently for two programs of one target: `RuntimeInstance`, pruned events, whether a callee was inlined, a rename out of the program's way (`plus__r0`), counters (`__effect3`), and whether the declaration was live at all. So a library lowered once per target and shared is not sound today.
 
 ### Open, for the owner
 
-- **Is the rest this MR's?** Items 2-4 below are the part that makes sharing pay; each is its own piece of work.
-- `ir.ClonePackage` has one caller left, the optimizer's probe fold (`evalNativeRounds`), which folds a copy of a build's package destructively and discards it.
+- **Not copying a body the build only reads.** Two obstacles, both about the passes rather than the build. (1) A shared body names checked declarations and the build's own are shells, so a reader following a reference out of one must ask the build (`ir.Of`) -- thousands of reads, and a missed one is silent. (2) Lowering writes nodes where they stand in about 260 `ir.Walk` and 50 `ir.Rewrite` callbacks, so only a guard run can say which bodies a build leaves alone. The ways through that were weighed: make every reference a type that cannot be read without the build (compiler-enforced, a mechanical change to most of `lower`, `optimize` and `codegen`); or make `ir.Rewrite` copy on write and convert each callback that writes in place, with the guard naming them. Neither is small, and which one is the owner's call.
+- **A library lowered once per target** needs the program-dependent facts above moved off the library's declarations into the build first; the instrument's `differ` count per target is the measure, and zero is the condition.
+- `ir.ClonePackage` has one caller left, the optimizer's probe fold (`evalNativeRounds`), which folds a copy of a build's package destructively and discards it. It forks a build's own state, not the checked package; it runs only for a program with unresolved pure native calls.
+- `ir.DynScope` holds the context environment only. Build options, async color and override selection are not on it; override selection is `Build.only` and `ir/specialize.go`'s `pick`.
 - A check merging overrides into an open target package while a build reads it: the clone had the same window, shorter.
 
 ### Order of work
 
-1. The probe fold without `ir.ClonePackage`: a fork of a build that shares what the build shares, or a fold that does not write.
-2. Real sharing: a body a build only reads is not copied. Needs each reader of a callee's body (codegen, about fifty direct reads in lowering and the optimizer) to ask the build; the placeholder attempt showed they otherwise read nothing and say nothing.
-3. Collect into `DynScope`: build options, async color, override selection (`Build.only` is the last of these today).
-4. The build's copier: fewer, larger allocations (it allocates 75% more objects than the cloner for the same bytes).
-5. Before merge: `go tool verify` (read its own exit and FAIL rows), the measurement again if 1-4 land (harness: the session's gitignored `tmp/perfbase/run.sh`; `BenchmarkClone` there now times `ir.BuildOf`), the MR description, and delete this file.
+1. The owner's decision on the first item above.
+2. Then that conversion, measured by the instrument (declarations copied and unchanged per target) and the perf harness (`sh tmp/perfbase/run.sh` on an idle machine; baseline `tmp/perfbase/raw-67fcaef06/`).
+3. Before merge: `go tool verify` (read its own exit and FAIL rows), the measurement again, the MR description, and delete this file, moving what is still open into `ISSUES.md`.

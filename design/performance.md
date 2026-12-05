@@ -79,13 +79,39 @@ targets in parallel) is not a saving.
   gives each target a view of the checked package holding its own copy of
   the declarations `ir.ReachedFrom` holds, bodies included; the rest of the
   library is read where it stands. It replaced a reflective deep copy per
-  target (`ir.ClonePackageFor`) and costs about what that did: the passes
-  still write a declaration where it stands, so a build must own what it
-  might write. What it copies beyond need is every reached body a build only
-  reads -- most of a platform's library. Not copying those needs each reader
-  of a callee's body to ask the build for it, which the first attempt (a
-  placeholder for an unread body) showed is about fifty places in lowering
-  and the optimizer that otherwise read nothing and say nothing.
+  target (`ir.ClonePackageFor`): the passes still write a declaration where
+  it stands, so a build must own what it might write.
+- **Reach is the target's, or a build copies another target's library.** A
+  program's output blocks name every target's platform component, and the
+  target's overlay overrides components of packages the program may never
+  import. Reach followed all the output blocks, and installing an override
+  asked for its declaration: an html build copied gtk4's library, and every
+  build the navigation, markup and canvas libraries, for the optimizer to
+  drop. A build holds its own output block (`target.builds`) and installs no
+  override of what it does not reach. That was over a quarter of the golden
+  suite's time (76s to 54s). It was found by comparing what each build copied with what it held
+  when it ended, which is the measurement to repeat before guessing where a
+  build's time goes.
+- **Most of what a build copies it never changes.** The library is half of
+  the IR in a build of the largest example and nine tenths in a small
+  program for gtk4 or win32, and about four in five of the library
+  declarations a build copies leave lowering as they entered it. Not copying
+  those is the open half of the shared build, and two things stand in the
+  way. A shared body names checked declarations where the build's own are
+  its shells, so every read of a reference out of one would have to ask the
+  build (`ir.Of`); a placeholder for an unread body, the first attempt,
+  showed about fifty places in lowering and the optimizer that read a body
+  directly and, finding nothing, said nothing. And a pass writes a node
+  where it stands, in some three hundred walks, so nothing but a guard run
+  over the goldens can say which bodies a build will leave alone.
+- **A library declaration does not lower the same for every program**, so a
+  library lowered once per target is not there for the taking either. Five
+  to fifteen in a hundred differ between two programs of one target: a
+  component's `RuntimeInstance` and its unused events, whether a callee was
+  inlined, a name moved out of a program's way (`plus__r0`), a counter
+  (`__effect3`). Each is a fact about the program written on the library's
+  declaration; a build's own table of them is where they would have to
+  move first.
 - **`ir.RewriteTypes` was a third of what a build allocated**, for the set of
   pointers it had visited, made afresh on each of half a dozen walks. The set
   and the per-type plans are kept between walks (`typeRewriters`), a type is
