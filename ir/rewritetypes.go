@@ -97,7 +97,7 @@ func (w *typeRewriter) walk(v reflect.Value) {
 			return
 		}
 		if v.Type() == packagePtrType {
-			if p := v.Interface().(*Package); p != w.root && (p.Frozen || strings.HasPrefix(p.Path, "sngl:")) {
+			if p := v.Interface().(*Package); p != w.root && (p.Frozen || p.Swept && p.Build == nil || strings.HasPrefix(p.Path, "sngl:")) {
 				return
 			}
 		}
@@ -108,6 +108,11 @@ func (w *typeRewriter) walk(v reflect.Value) {
 		e := v.Elem()
 		if e.Kind() == reflect.Struct && isIRType(e.Type()) {
 			if i := w.planFor(e.Type()).frozen; i != nil && e.FieldByIndex(i).Bool() {
+				return
+			}
+			// A checked declaration a shared build reads, whatever its load
+			// says of it: a target package's stays open to later checks.
+			if d, ok := v.Interface().(interface{ Shared() bool }); ok && d.Shared() {
 				return
 			}
 		}

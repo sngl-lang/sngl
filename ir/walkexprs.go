@@ -522,13 +522,13 @@ func (w *rewriter) fn(f *Func) {
 	if w.done || f == nil {
 		return
 	}
-	if f.Frozen && f.Pkg != nil && f.Pkg.Swept {
+	if f.Shared() {
 		// A checked declaration a build did not take a shell of, handed to
 		// the walk as a root or left in a list: visited, not written.
 		w.read(f)
 		return
 	}
-	w.own(f, f.Frozen, f.Pkg)
+	w.own(f, f.Shared(), f.Pkg)
 	for _, p := range f.Params {
 		if p.Default != nil {
 			p.Default = w.expr(p.Default)
@@ -544,13 +544,13 @@ func (w *rewriter) component(c *Component) {
 	if w.done || c == nil {
 		return
 	}
-	if c.Frozen && c.Pkg != nil && c.Pkg.Swept {
+	if c.Shared() {
 		// A checked declaration a build did not take a shell of, handed to
 		// the walk as a root or left in a list: visited, not written.
 		w.read(c)
 		return
 	}
-	w.own(c, c.Frozen, c.Pkg)
+	w.own(c, c.Shared(), c.Pkg)
 	// A declaration is a region of its own: a test's override in one does
 	// not reach the next.
 	base := w.scope
@@ -572,13 +572,13 @@ func (w *rewriter) varDecl(v *Var) {
 	if w.done || v == nil {
 		return
 	}
-	if v.Frozen && v.Pkg != nil && v.Pkg.Swept {
+	if v.Shared() {
 		// A checked declaration a build did not take a shell of, handed to
 		// the walk as a root or left in a list: visited, not written.
 		w.read(v)
 		return
 	}
-	w.own(v, v.Frozen, v.Pkg)
+	w.own(v, v.Shared(), v.Pkg)
 	base := w.scope
 	defer func() { w.scope = base }()
 	v.Init = w.expr(v.Init)
@@ -609,7 +609,7 @@ func (w *rewriter) pkg(pkg *Package) {
 	// folded and lowered like any other. Reaching them here is what lets the
 	// consumers below drop their own copies of this walk.
 	for _, s := range pkg.Structs {
-		if s.Frozen && pkg.Build != nil {
+		if s.Shared() && pkg.Build != nil {
 			// A library type the target does not otherwise reach, which the
 			// program came to list: the checked declaration, visited as it
 			// stands and not written.
@@ -618,19 +618,19 @@ func (w *rewriter) pkg(pkg *Package) {
 			}
 			continue
 		}
-		w.own(s, s.Frozen, s.Pkg)
+		w.own(s, s.Shared(), s.Pkg)
 		for _, f := range s.Fields {
 			f.Default = w.expr(f.Default)
 		}
 	}
 	for _, e := range pkg.Enums {
-		if e.Frozen && pkg.Build != nil {
+		if e.Shared() && pkg.Build != nil {
 			for _, m := range e.Members {
 				w.read(m.Value)
 			}
 			continue
 		}
-		w.own(e, e.Frozen, e.Pkg)
+		w.own(e, e.Shared(), e.Pkg)
 		for _, m := range e.Members {
 			m.Value = w.expr(m.Value)
 		}
@@ -638,7 +638,7 @@ func (w *rewriter) pkg(pkg *Package) {
 	for _, ctx := range pkg.Contexts {
 		// A library context the build does not reach is the checked one,
 		// shared with every build (ClonePackageFor).
-		if ctx.Frozen {
+		if ctx.Frozen || ctx.Shared() {
 			continue
 		}
 		w.own(ctx, false, ctx.Pkg)
@@ -713,11 +713,6 @@ func (w *rewriter) root(root any) {
 // refused, since the write would be to what every build reads.
 func (w *rewriter) own(decl any, frozen bool, pkg *Package) {
 	if frozen {
-		if pkg != nil && !pkg.Swept {
-			// A library declaration frozen by its load, in a build that
-			// copied everything it reaches: its passes know what they write.
-			return
-		}
 		panic(fmt.Sprintf("ir.Rewrite: reached a shared %T: resolve it with ir.Of first", decl))
 	}
 	if b := ownerBuild(pkg); b != nil {

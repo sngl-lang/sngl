@@ -260,14 +260,33 @@ var nodeIface = reflect.TypeFor[Node]()
 
 func isNodeType(t reflect.Type) bool { return reflect.PointerTo(t).Implements(nodeIface) }
 
-// frozenOf reports whether the struct v points at carries a Frozen mark that
-// is set.
+// frozenOf reports whether the struct v points at carries the mark of what a
+// build shares, and whether it is set. A node's or a sub-struct's is its
+// Frozen field, which only the sweep sets. A declaration's is that the sweep
+// has been to it (DeclInfo.SweptAt) and a package's that it was swept: their
+// own Frozen flags are the library load's, and say whether a check may still
+// write them, which the sweep must not answer.
 func frozenOf(v reflect.Value) (has, frozen bool) {
-	idx := frozenIndex(v.Type().Elem())
+	t := v.Type().Elem()
+	if t == packageType {
+		p := v.Interface().(*Package)
+		return true, p.Swept && p.Build == nil
+	}
+	if isDeclInfoType(t) {
+		return true, v.Interface().(interface{ Shared() bool }).Shared()
+	}
+	idx := frozenIndex(t)
 	if idx == nil {
 		return false, false
 	}
 	return true, v.Elem().FieldByIndex(idx).Bool()
+}
+
+// Shared reports whether the declaration is a checked one a shared build
+// reads and does not write: the sweep has marked it, at this address, so a
+// build's copy of it is not.
+func (d *DeclInfo) Shared() bool {
+	return d != nil && d.SweptAt == uintptr(unsafe.Pointer(d))
 }
 
 var frozenIndexes sync.Map // reflect.Type -> []int
@@ -789,10 +808,15 @@ func (b *Build) pkgShell(q *Package) *Package {
 				if imp == nil {
 					continue
 				}
-				ni := *imp
+				// The import is the build's with what it holds: a scheme
+				// import lists the functions and vars it declared
+				// (Import.Native), which a pass asks of a call by identity.
+				ni := new(Import)
+				*ni = *imp
 				ni.Frozen = false
+				b.fixStruct(reflect.ValueOf(ni).Elem(), true, false, nil)
 				ni.Pkg = b.pkgShell(imp.Pkg)
-				imps[j] = &ni
+				imps[j] = ni
 			}
 			np.Imports = imps
 			continue
@@ -900,22 +924,40 @@ func FreezeShared(pkg *Package) {
 	}
 	sweepMu.Lock()
 	defer sweepMu.Unlock()
-	if pkg.Swept {
-		return
+	s := &sweeper{seen: map[uintptr]bool{}, again: map[*Package]bool{}}
+	// A target's package stays open to the checks after the one that loaded
+	// it, which merge their overrides into it (libCache.freezeLoaded); what
+	// one of them added since the last sweep is marked now.
+	for p := range openPackages {
+		if p.Frozen {
+			delete(openPackages, p)
+			continue
+		}
+		s.again[p] = true
 	}
-	s := &sweeper{seen: map[uintptr]bool{}}
-	s.walk(reflect.ValueOf(pkg))
+	for p := range s.again {
+		s.walk(reflect.ValueOf(p))
+	}
+	if !pkg.Swept {
+		s.walk(reflect.ValueOf(pkg))
+	}
 	for _, p := range s.pkgs {
 		p.Swept = true
-		if p.Symbols != nil && p.Symbols.Root != nil {
-			p.Symbols.Root.Frozen = true
+		if p.Library && !p.Frozen {
+			openPackages[p] = true
 		}
 	}
 }
 
+// openPackages is each library package swept while a check could still write
+// it. Guarded by sweepMu.
+var openPackages = map[*Package]bool{}
+
 type sweeper struct {
 	seen map[uintptr]bool
 	pkgs []*Package
+	// again is the packages to walk though they were swept.
+	again map[*Package]bool
 }
 
 type packaged interface{ declPkg() *Package }
@@ -948,24 +990,42 @@ func (s *sweeper) walk(v reflect.Value) {
 			return
 		}
 		s.seen[v.Pointer()] = true
-		if t == packageType {
+		switch {
+		case t == packageType:
 			p := v.Interface().(*Package)
-			if p.Swept || p.Build != nil {
+			if p.Build != nil || p.Swept && !s.again[p] {
 				return
 			}
-			s.pkgs = append(s.pkgs, p)
-		} else if d, ok := v.Interface().(swept); ok {
-			if d.markSwept() {
+			if !p.Swept {
+				s.pkgs = append(s.pkgs, p)
+			}
+		case isDeclInfoType(t):
+			d := v.Interface().(interface {
+				swept
+				packaged
+			})
+			if d.markSwept() && !s.again[d.declPkg()] {
 				return
 			}
-		}
-		if idx := frozenIndex(t); idx != nil {
-			f := v.Elem().FieldByIndex(idx)
-			if f.Bool() && !isDeclInfoType(t) && t != packageType {
-				// Marked by an earlier sweep, with everything under it.
-				return
+			// The load's own word that a declaration is not to be written
+			// is given too, where the load will not write it again: a pass
+			// that asks a declaration it found by name whether it is the
+			// library's (Frozen) is answered for a program's as well. A
+			// target package still open to later checks keeps its own.
+			if p := d.declPkg(); p == nil || !p.Library || p.Frozen {
+				v.Elem().FieldByIndex(frozenIndex(t)).SetBool(true)
 			}
-			f.SetBool(true)
+		case t == reflect.TypeFor[Scope]():
+			// Walked for what it names; its Frozen is the load's.
+		default:
+			if idx := frozenIndex(t); idx != nil {
+				f := v.Elem().FieldByIndex(idx)
+				if f.Bool() {
+					// Marked by an earlier sweep, with everything under it.
+					return
+				}
+				f.SetBool(true)
+			}
 		}
 		s.walk(v.Elem())
 	case reflect.Interface:
@@ -1128,26 +1188,15 @@ func IsShared(n Node) bool { return n != nil && n.shared() }
 // reads through its shell.
 func declShared(sym any) bool {
 	switch d := sym.(type) {
-	case *Func:
-		return d != nil && d.Frozen
-	case *Var:
-		return d != nil && d.Frozen
 	case *Param:
-		return d != nil && d.Frozen
-	case *Component:
-		return d != nil && d.Frozen
-	case *StructDef:
-		return d != nil && d.Frozen
-	case *EnumDef:
-		return d != nil && d.Frozen
-	case *Context:
 		return d != nil && d.Frozen
 	case *LoopVar:
 		return d != nil && d.Frozen
 	case *SlotDecl:
 		return d != nil && d.Frozen
-	case *UnitDef:
-		return d != nil && d.Frozen
+	case interface{ Shared() bool }:
+		v := reflect.ValueOf(d)
+		return v.Kind() == reflect.Pointer && !v.IsNil() && d.Shared()
 	}
 	return false
 }
@@ -1253,7 +1302,7 @@ func SharedRefs(pkg *Package, limit int) []string {
 		if f == nil {
 			return
 		}
-		if f.Frozen {
+		if f.Shared() {
 			if len(out) < limit {
 				out = append(out, fmt.Sprintf("%s: the list holds checked func %s", in, f.Name))
 			}
@@ -1273,7 +1322,7 @@ func SharedRefs(pkg *Package, limit int) []string {
 		if c == nil {
 			continue
 		}
-		if c.Frozen {
+		if c.Shared() {
 			if len(out) < limit {
 				out = append(out, "pkg: the list holds checked component "+c.Name)
 			}
