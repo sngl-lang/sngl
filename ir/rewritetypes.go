@@ -3,6 +3,7 @@ package ir
 import (
 	"reflect"
 	"strings"
+	"sync"
 )
 
 // RewriteTypes replaces, in place, every *Type held anywhere in the IR
@@ -25,12 +26,25 @@ import (
 // scheme's package, which the build makes, is rewritten with the program. win32's placement retyped `sngl:ui/draw`'s once
 // `sngl:platform/win32/api` imported `sngl:language/go`.
 func RewriteTypes(root any, f func(*Type) *Type) {
-	w := &typeRewriter{seen: map[uintptr]bool{}, f: f, plans: map[reflect.Type]*rewritePlan{}}
+	w := typeRewriters.Get().(*typeRewriter)
+	w.f, w.root = f, nil
 	if p, ok := root.(*Package); ok {
 		w.root = p
 	}
 	w.walk(reflect.ValueOf(root))
+	clear(w.seen)
+	w.f, w.root = nil, nil
+	typeRewriters.Put(w)
 }
+
+// typeRewriters keeps a walk's visited set and its struct plans for the next
+// one. A build rewrites its package's types half a dozen times, and a set
+// made afresh each time -- one entry per pointer in the package -- was a
+// third of what the golden suite allocated; the plans are of the IR's Go
+// types, which no walk changes.
+var typeRewriters = sync.Pool{New: func() any {
+	return &typeRewriter{seen: map[uintptr]bool{}, plans: map[reflect.Type]*rewritePlan{}}
+}}
 
 var packagePtrType = reflect.TypeFor[*Package]()
 
