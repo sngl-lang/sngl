@@ -2,8 +2,10 @@ package ir
 
 import (
 	"fmt"
+	"maps"
 	"reflect"
 	"sync"
+	"sync/atomic"
 	"unsafe"
 )
 
@@ -34,6 +36,8 @@ func BuildOf(pkg *Package, platform, language string) *Package {
 // each declaration it enters.
 type Build struct {
 	root *Package
+	// holdsT is holdsIR's answers, kept by the build.
+	holdsT map[reflect.Type]bool
 	// made is the shells in the order they were made.
 	made []reflect.Value
 	// making is the shells copyOf has not finished.
@@ -295,6 +299,88 @@ func frozenIndex(t reflect.Type) []int {
 	return idx
 }
 
+// tinfo is what the build asks of one IR struct type, worked out once per
+// build: the questions are asked of every value it copies, and each cost a
+// lookup in a shared table or a walk of the type's methods.
+type tinfo struct {
+	// ir says the type is one of the IR's; copyable that it is a struct of
+	// the IR's a build copies -- not a type, a scope or a table.
+	ir, copyable bool
+	// node, decl, declInfo and pkg say which kind of struct it is.
+	node, decl, declInfo, pkg bool
+	// frozen is the index of its Frozen mark, or nil.
+	frozen []int
+	// plan is the cloner's plan of its fields, and holds whether each can
+	// hold IR.
+	plan  []fieldKind
+	holds []bool
+}
+
+func (b *Build) info(t reflect.Type) *tinfo {
+	if ti, ok := (*tinfos.Load())[t]; ok {
+		return ti
+	}
+	ti := &tinfo{ir: isIRType(t)}
+	if t.Kind() == reflect.Struct && ti.ir {
+		ti.copyable = !sharedTypes[t]
+		ti.pkg = t == packageType
+		ti.node = isNodeType(t)
+		ti.decl = isDeclType(t)
+		ti.declInfo = isDeclInfoType(t)
+		ti.frozen = frozenIndex(t)
+		ti.plan = planOf(t)
+		ti.holds = make([]bool, t.NumField())
+		for i := range t.NumField() {
+			ti.holds[i] = holdsIR(t.Field(i).Type)
+		}
+	}
+	// The table is read without a lock by every build and replaced whole
+	// when a type is added, which happens a few hundred times in a process.
+	tinfoMu.Lock()
+	defer tinfoMu.Unlock()
+	old := *tinfos.Load()
+	next := make(map[reflect.Type]*tinfo, len(old)+1)
+	maps.Copy(next, old)
+	next[t] = ti
+	tinfos.Store(&next)
+	return ti
+}
+
+var (
+	tinfos  atomic.Pointer[map[reflect.Type]*tinfo]
+	tinfoMu sync.Mutex
+)
+
+func init() { tinfos.Store(&map[reflect.Type]*tinfo{}) }
+
+// holds is holdsIR, remembered by the build.
+func (b *Build) holds(t reflect.Type) bool {
+	if h, ok := b.holdsT[t]; ok {
+		return h
+	}
+	if b.holdsT == nil {
+		b.holdsT = map[reflect.Type]bool{}
+	}
+	h := holdsIR(t)
+	b.holdsT[t] = h
+	return h
+}
+
+// frozenOf is the package's frozenOf through the build's type table.
+func (b *Build) frozenOf(v reflect.Value) (has, frozen bool) {
+	ti := b.info(v.Type().Elem())
+	switch {
+	case ti.pkg:
+		p := v.Interface().(*Package)
+		return true, p.Swept && p.Build == nil
+	case ti.declInfo:
+		return true, v.Interface().(interface{ Shared() bool }).Shared()
+	case ti.frozen != nil:
+		return true, v.Elem().FieldByIndex(ti.frozen).Bool()
+	}
+	return false, false
+}
+
 func (b *Build) enter() { b.depth++ }
 
 // leave ends a call into the build, and the outermost one reads the bodies
@@ -325,10 +411,10 @@ func (b *Build) of(v reflect.Value) reflect.Value {
 	if t == packageType {
 		return reflect.ValueOf(b.pkgShell(v.Interface().(*Package)))
 	}
-	if !isIRType(t) || sharedTypes[t] || t.Kind() != reflect.Struct {
+	if !b.info(t).copyable {
 		return v
 	}
-	if has, frozen := frozenOf(v); !has || !frozen {
+	if has, frozen := b.frozenOf(v); !has || !frozen {
 		return v
 	}
 	if len(b.share) > 0 {
@@ -349,7 +435,7 @@ func (b *Build) copyOf(v reflect.Value) reflect.Value {
 	v = reflect.ValueOf(v.Interface())
 	nv := reflect.New(v.Type().Elem())
 	nv.Elem().Set(v.Elem())
-	if idx := frozenIndex(v.Type().Elem()); idx != nil {
+	if idx := b.info(v.Type().Elem()).frozen; idx != nil {
 		nv.Elem().FieldByIndex(idx).SetBool(false)
 	}
 	b.shells[v.Pointer()] = nv
@@ -384,7 +470,7 @@ func (b *Build) own(sh reflect.Value) {
 	if b.owned[p] {
 		return
 	}
-	if _, frozen := frozenOf(sh); frozen {
+	if _, frozen := b.frozenOf(sh); frozen {
 		panic(fmt.Sprintf("ir: owning %s, which is shared: resolve it with Of first", sh.Type()))
 	}
 	b.ownWith(sh, nil)
@@ -397,7 +483,7 @@ func (b *Build) ownWith(sh reflect.Value, own map[uintptr]bool) {
 	if b.owned[p] {
 		return
 	}
-	if _, frozen := frozenOf(sh); frozen {
+	if _, frozen := b.frozenOf(sh); frozen {
 		// A checked declaration the build has no shell of -- one the target
 		// does not reach -- is nobody's to own.
 		return
@@ -478,7 +564,7 @@ func (b *Build) fix(slot reflect.Value, fresh, deep bool, own map[uintptr]bool) 
 			}
 			return
 		}
-		if !isIRType(t) || sharedTypes[t] || t.Kind() != reflect.Struct {
+		if !b.info(t).copyable {
 			return
 		}
 		if t == packageType {
@@ -488,20 +574,20 @@ func (b *Build) fix(slot reflect.Value, fresh, deep bool, own map[uintptr]bool) 
 			return
 		}
 		switch {
-		case isNodeType(t):
+		case b.info(t).node:
 			if !deep {
 				return
 			}
-			if _, frozen := frozenOf(slot); frozen {
+			if _, frozen := b.frozenOf(slot); frozen {
 				nv := reflect.New(t)
 				nv.Elem().Set(slot.Elem())
-				nv.Elem().FieldByIndex(frozenIndex(t)).SetBool(false)
+				nv.Elem().FieldByIndex(b.info(t).frozen).SetBool(false)
 				slot.Set(nv)
 				b.fixStruct(nv.Elem(), true, true, own)
 				return
 			}
 			b.fixStruct(slot.Elem(), false, true, own)
-		case isDeclType(t):
+		case b.info(t).decl:
 			if !deep {
 				slot.Set(b.of(slot))
 				return
@@ -527,7 +613,7 @@ func (b *Build) fix(slot reflect.Value, fresh, deep bool, own map[uintptr]bool) 
 			// arm, a slot's content -- is copied with the struct that holds
 			// it. One carrying a mark says for itself whether it is shared;
 			// one without is shared exactly where its holder was just copied.
-			has, frozen := frozenOf(slot)
+			has, frozen := b.frozenOf(slot)
 			if _, mine := b.canon[slot.Pointer()]; mine || (has && !frozen) {
 				b.fixStruct(slot.Elem(), false, deep, own)
 				return
@@ -538,7 +624,7 @@ func (b *Build) fix(slot reflect.Value, fresh, deep bool, own map[uintptr]bool) 
 			nv := reflect.New(t)
 			nv.Elem().Set(slot.Elem())
 			if has {
-				nv.Elem().FieldByIndex(frozenIndex(t)).SetBool(false)
+				nv.Elem().FieldByIndex(b.info(t).frozen).SetBool(false)
 			}
 			b.shells[slot.Pointer()] = nv
 			b.canon[nv.Pointer()] = reflect.ValueOf(slot.Interface())
@@ -560,11 +646,11 @@ func (b *Build) fix(slot reflect.Value, fresh, deep bool, own map[uintptr]bool) 
 			slot.Set(tmp)
 		}
 	case reflect.Struct:
-		if isIRType(slot.Type()) {
+		if b.info(slot.Type()).ir {
 			b.fixStruct(slot, fresh, deep, own)
 		}
 	case reflect.Slice:
-		if slot.IsNil() || !holdsIR(slot.Type().Elem()) {
+		if slot.IsNil() || !b.holds(slot.Type().Elem()) {
 			if fresh && !slot.IsNil() && slot.CanSet() {
 				slot.Set(cloneSlice(slot))
 			}
@@ -585,7 +671,7 @@ func (b *Build) fix(slot reflect.Value, fresh, deep bool, own map[uintptr]bool) 
 			return
 		}
 		kt, vt := slot.Type().Key(), slot.Type().Elem()
-		if !holdsIR(kt) && !holdsIR(vt) {
+		if !b.holds(kt) && !b.holds(vt) {
 			if fresh && slot.CanSet() {
 				out := reflect.MakeMapWithSize(slot.Type(), slot.Len())
 				iter := slot.MapRange()
@@ -653,7 +739,8 @@ func holdsIR(t reflect.Type) bool {
 
 func (b *Build) fixStruct(sv reflect.Value, fresh, deep bool, own map[uintptr]bool) {
 	t := sv.Type()
-	for i, kind := range planOf(t) {
+	ti := b.info(t)
+	for i, kind := range ti.plan {
 		f := sv.Field(i)
 		if !f.CanSet() {
 			continue
@@ -688,7 +775,7 @@ func (b *Build) fixStruct(sv reflect.Value, fresh, deep bool, own map[uintptr]bo
 				continue
 			}
 		}
-		if !holdsIR(f.Type()) {
+		if !ti.holds[i] {
 			if fresh && f.Kind() == reflect.Slice && !f.IsNil() {
 				f.Set(cloneSlice(f))
 			}
@@ -763,7 +850,11 @@ func (b *Build) pkgShell(q *Package) *Package {
 					if et := f.Type().Elem(); et.Kind() == reflect.Pointer && isDeclType(et.Elem()) {
 						for j := range f.Len() {
 							e := f.Index(j)
-							if sym, ok := e.Interface().(Symbol); ok && !e.IsNil() && !b.share[sym] {
+							// Of a library package only what the target
+							// reaches is the build's from the start; the
+							// rest stays the checked declaration until
+							// something names it.
+							if sym, ok := e.Interface().(Symbol); ok && !e.IsNil() && !b.share[sym] && b.reach.Has(sym) {
 								e.Set(b.of(e))
 							}
 						}

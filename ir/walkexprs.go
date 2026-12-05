@@ -596,7 +596,7 @@ func (w *rewriter) pkg(pkg *Package) {
 	// folded and lowered like any other. Reaching them here is what lets the
 	// consumers below drop their own copies of this walk.
 	for _, s := range pkg.Structs {
-		if s.Shared() && pkg.Build != nil {
+		if s.Shared() {
 			// A library type the target does not otherwise reach, which the
 			// program came to list: the checked declaration, visited as it
 			// stands and not written.
@@ -611,7 +611,7 @@ func (w *rewriter) pkg(pkg *Package) {
 		}
 	}
 	for _, e := range pkg.Enums {
-		if e.Shared() && pkg.Build != nil {
+		if e.Shared() {
 			for _, m := range e.Members {
 				w.read(m.Value)
 			}
@@ -631,11 +631,17 @@ func (w *rewriter) pkg(pkg *Package) {
 		w.own(ctx, false, ctx.Pkg)
 		ctx.Default = w.expr(ctx.Default)
 	}
+	// A checked package, handed to the walk itself: what it holds outside a
+	// declaration is visited and not written, as its declarations are.
+	checked := pkg.Swept && pkg.Build == nil
 	for _, o := range pkg.Outputs {
-		if o.Options != nil {
-			if st, ok := w.expr(o.Options).(*StructLit); ok {
-				o.Options = st
-			}
+		if o.Options == nil {
+			continue
+		}
+		if checked {
+			w.read(Expr(o.Options))
+		} else if st, ok := w.expr(o.Options).(*StructLit); ok {
+			o.Options = st
 		}
 	}
 	for _, c := range pkg.Components {
@@ -643,6 +649,10 @@ func (w *rewriter) pkg(pkg *Package) {
 	}
 	// The package's own body, last, so a walk sees declarations before what
 	// renders them -- the same order this walk visits a component in.
+	if checked {
+		w.read(pkg.Body)
+		return
+	}
 	pkg.Body = w.stmts(pkg.Body)
 }
 
@@ -666,7 +676,11 @@ func (w *rewriter) read(root any) {
 		}
 		return err
 	}}
-	r.root(root)
+	if v, ok := root.(*Var); ok {
+		r.varDecl(v)
+	} else {
+		r.root(root)
+	}
 	if r.done {
 		w.done, w.err = true, r.err
 	}

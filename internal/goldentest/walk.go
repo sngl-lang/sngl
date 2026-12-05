@@ -10,11 +10,6 @@ import (
 // differently, or nil. ir's own tests pin the two against synthetic IR; this
 // holds them to every fixture's real IR, checked and lowered.
 func walkDivergence(pkg *ir.Package) error {
-	if pkg != nil && pkg.Build == nil {
-		// A checked package a shared build reads is not Rewrite's to visit,
-		// even with a callback that changes nothing.
-		pkg = ir.ClonePackage(pkg)
-	}
 	controls := []struct {
 		name string
 		ctl  func(i int) error
