@@ -22,6 +22,16 @@ func (c *checker) buildContextProvider(vn *ast.VisualNode, ctx *ir.Context) *ir.
 	val := c.checkExprAs(a.Value, ctx.Typ, slot{mismatch: func(want, got string) string {
 		return fmt.Sprintf("context %q: value type %v is not assignable to context type %v", ctx.Name, got, want)
 	}})
+	// A compile-time context specializes its subtree on the value, so the value
+	// must be known at build time (registerRootContextDecl says the same of the
+	// default).
+	if ctx.Const && val != nil && !ir.IsConst(val) {
+		at := vn.Pos
+		if p := a.Value.ExprPos(); p != nil {
+			at = *p
+		}
+		c.error(at, "a compile-time context's provider value must be constant: component const %s is set to a non-constant here", ctx.Name)
+	}
 	children := c.checkBlockIR(&vn.Block)
 	return &ir.ContextProvider{AST: vn, Ref: ctx, Value: val, Children: children}
 }
@@ -39,12 +49,6 @@ func (c *checker) registerRootContextDecl(d *ast.ContextDecl) {
 		c.error(d.Pos, "a context declaration needs a name: component var name = default")
 	} else if _, exists := c.scope.LookupLocal(name); exists {
 		c.error(d.Pos, "duplicate declaration of %q", name)
-	}
-	if d.Const {
-		// Compile-time contexts (folded reads, per-value specialization) are the
-		// next step; the grammar accepts the keyword so a program can be written
-		// against it, but the checker does not lower one yet.
-		c.error(d.Pos, "component const (a compile-time context) is not implemented yet; use component var")
 	}
 	if d.Default == nil {
 		c.error(d.Pos, "a context needs a default value: component var %s = default", name)
@@ -81,6 +85,16 @@ func (c *checker) registerRootContextDecl(d *ast.ContextDecl) {
 			def = c.checkExpr(d.Default)
 		}
 		c.reportSelfReferentialDefault(d.Pos, ctx, def)
+		// A compile-time context's reads fold to its value, so that value is
+		// known at build time: the default, and every provider's value
+		// (buildContextProvider), must be a constant expression.
+		if d.Const && def != nil && !ir.IsConst(def) {
+			at := d.Pos
+			if p := d.Default.ExprPos(); p != nil {
+				at = *p
+			}
+			c.error(at, "a compile-time context's default must be constant: component const %s = <const value>", name)
+		}
 		ctx.Default = def
 		switch {
 		case stated != nil:
@@ -129,7 +143,17 @@ func (c *checker) refuseSetContextName(e ir.Expr) {
 		return
 	}
 	arg := call.Args[len(call.Args)-2].Value
-	if _, ok := arg.(*ir.ContextRead); ok {
+	if cr, ok := arg.(*ir.ContextRead); ok {
+		// A compile-time context has no run-time value to set: it folds.
+		if cr.Ref != nil && cr.Ref.Const {
+			pos := call.AST.Pos
+			if args := call.AST.Args.Args; len(args) > 0 {
+				if a, ok := args[0].(ast.Arg); ok && a.Value.ExprPos() != nil {
+					pos = *a.Value.ExprPos()
+				}
+			}
+			c.error(pos, "t.setContext cannot set %q: a compile-time context (component const) folds at build time and has no run-time value", cr.Ref.Name)
+		}
 		return
 	}
 	pos := call.AST.Pos

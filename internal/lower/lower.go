@@ -95,6 +95,10 @@ var passes = []pass{
 	passNoListLambdas,
 	passToggle,
 	passUnprovidedContext,
+	// Before passContext: a compile-time context folds and specializes rather
+	// than threading a hidden parameter, and must be taken off pkg.Contexts so
+	// passContext does not also thread it.
+	passConstContext,
 	passContext,
 	passInlinePure,
 	// After InlinePure, which splices a component whose node and caller a

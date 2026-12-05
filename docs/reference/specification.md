@@ -2496,6 +2496,13 @@ A default whose type says too little -- `null`, an empty list -- states the
 context's type between the name and `=`, and the default is held to it:
 `component var who option[User] = null`.
 
+`component const name = value` declares a compile-time context instead. Its
+default and every provider's value must be a constant, and a read of it folds
+to that value at build time: with `host` a `component const`, `if host == gtk4.host` is a constant condition and the branch not taken is removed. A
+component reached under two different values is specialized once per value, as a
+generic is per type argument -- which is what lets one component serve both. A
+compile-time context has no run-time value, so `t.setContext` cannot set one.
+
 A context may not be assigned, and may not be captured into a `var`, which
 would freeze the value and miss later changes; read it where it is used.
 

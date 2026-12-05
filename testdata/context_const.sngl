@@ -1,0 +1,38 @@
+// A `component const` is a compile-time context: its reads fold to the value a
+// provider supplies, or the default where none does. The interpreter evaluates
+// the folded comparison dynamically; a compiled target folds the branch away
+// (context_const_specialize.txtar). `label()` reads the context, so it is
+// specialized per value: "dev" at the root, "prod" under the provider.
+import . "sngl:ui"
+import . "sngl:test"
+
+enum Mode { dev, prod }
+
+component const mode = Mode.dev
+
+func label() string {
+    if mode == Mode.prod {
+        return "prod"
+    }
+    return "dev"
+}
+
+component shows node {
+    text #def(value=label())
+    mode(Mode.prod) {
+        text #over(value=label())
+    }
+}
+
+func testDefaultReadsAtRoot(t Test) {
+    t.assert(label() == "dev")
+}
+
+func testProviderOverridesInTree(t Test, c shows) {
+    t.assert(c.def.value == "dev")
+    t.assert(c.over.value == "prod")
+}
+
+window {
+    shows
+}

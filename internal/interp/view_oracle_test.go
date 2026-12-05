@@ -93,7 +93,16 @@ func oracleByStmts(env *Env, stmts []ir.Stmt, id string, out *[]map[string]any) 
 		case *ir.ErrorBoundary:
 			oracleByStmts(env, n.Children, id, out)
 		case *ir.ContextProvider:
-			oracleByStmts(env, n.Children, id, out)
+			// Apply the provider over its children, as Exec does: a node under
+			// it reads the provided value, not the default. Without this the
+			// walk read every provided context -- runtime or compile-time -- at
+			// its default and disagreed with the tree for any node whose prop
+			// reads one (`testdata/context_const.sngl`).
+			restore, err := env.pushContext(n.Ref, n.Value)
+			if err == nil {
+				oracleByStmts(env, n.Children, id, out)
+			}
+			restore()
 		case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.Emit, *ir.Toggle, *ir.CanvasRedrawStmt:
 			// Imperative stmts contain no rendered nodes.
 		default:

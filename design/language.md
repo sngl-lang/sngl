@@ -874,10 +874,25 @@ and `async_query_loop.sngl` for a query per copy of a loop).
 `ast.ContextDecl`, registered by `registerRootContextDecl`), not by
 instantiating a builtin: the keyword form left-factors on `kw_component` with
 the ordinary component, the builder branching on the `var`/`const` token after
-it (`buildContextDecl`). `component const` (a compile-time context, whose reads
-fold) is reserved by the grammar but rejected by the checker until its lowering
-lands. The provider (`name(value) { … }`) and the read (a bare `name`) are
-unchanged.
+it (`buildContextDecl`). The provider (`name(value) { … }`) and the read (a
+bare `name`) are unchanged.
+
+**A `component const` is a compile-time context, whose reads fold.** Its
+default and every provider's value must be a constant (`ir.IsConst`, checked by
+`registerRootContextDecl` and `buildContextProvider`), and `t.setContext` may
+not name one -- it has no run-time value (`refuseSetContextName`). `passConstContext`
+(`internal/lower/const_context.go`), which runs before `passContext` and takes
+the const contexts off `pkg.Contexts`, substitutes each read with the active
+value and **specializes** a component or function reached under two distinct
+values once per value, as `passMonomorphize` does per type argument: it
+snapshots a pristine body before lowering the original in place for its first
+value, and clones from that snapshot for each further one, repointing call
+sites. The reachability (`computeReachability`) and provider-value propagation
+(the `active` map, `substituteReads`, slot environments) are the runtime pass's,
+reused. A read then being a constant, the post-lower optimizer folds `if host == gtk4.host` and drops the dead branch; the interpreter, which runs no post-lower
+optimizer, evaluates the substituted comparison to the same answer. A const read
+that outlived the pass is caught by `passContext`'s `reportSurvivingReads`
+(`testdata/context_const_specialize.txtar`, `testdata/context_const.sngl`).
 
 A context is **dynamically scoped**: a read answers the nearest provider the
 *running* code is under, and where none is, the default. That includes a read

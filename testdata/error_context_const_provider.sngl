@@ -1,0 +1,18 @@
+// A compile-time context specializes its subtree on the provided value, so the
+// value must be a constant. A component var is run-time state, not a constant.
+import ui "sngl:ui"
+
+enum Mode { dev, prod }
+
+component const mode = Mode.dev
+
+component main ui.node {
+    var chosen = Mode.prod
+    mode(chosen) { // ERROR(check) "provider value must be constant"
+        ui.text(value="a")
+    }
+}
+
+ui.window {
+    main
+}
