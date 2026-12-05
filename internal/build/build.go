@@ -17,7 +17,9 @@ import (
 	"fmt"
 	"io/fs"
 	"log/slog"
+	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"time"
@@ -122,7 +124,17 @@ func Emit(pkg *ir.Package, o Options) ([]Result, error) {
 	return results, nil
 }
 
-func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o Options) (Result, error) {
+func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o Options) (res Result, err error) {
+	if ir.ShareBuilds && os.Getenv("SNGL_SHARE_RECOVER") != "" {
+		// While the passes are moved to the shared build: one fixture's
+		// panic is reported as its failure, with where it came from, so a
+		// run over the suite counts them all.
+		defer func() {
+			if r := recover(); r != nil {
+				err = fmt.Errorf("SHAREPANIC %v\n%s", r, shareFrames())
+			}
+		}()
+	}
 	tpkg := ir.BuildOf(pkg, target.Platform, target.Lang)
 
 	if target.Options == nil {
@@ -518,4 +530,26 @@ func refuseGRPC(pkg *ir.Package, target Target) error {
 		}
 	})
 	return err
+}
+
+// shareFrames is the first frames of the panicking stack outside ir and the
+// runtime: the pass that met something the shared build has not been taught.
+func shareFrames() string {
+	var b strings.Builder
+	pcs := make([]uintptr, 64)
+	frames := runtime.CallersFrames(pcs[:runtime.Callers(3, pcs)])
+	n := 0
+	for {
+		f, more := frames.Next()
+		if strings.Contains(f.Function, "duckfam.us/sngl/") && !strings.Contains(f.Function, "sngl/ir.") {
+			fmt.Fprintf(&b, "  at %s %s:%d\n", f.Function[strings.LastIndex(f.Function, "/")+1:], filepath.Base(f.File), f.Line)
+			if n++; n == 4 {
+				break
+			}
+		}
+		if !more {
+			break
+		}
+	}
+	return b.String()
 }

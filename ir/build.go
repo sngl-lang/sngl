@@ -70,7 +70,7 @@ func NewBuild(pkg *Package, platform, language string) *Package {
 	if pkg == nil {
 		return nil
 	}
-	freezeShared(pkg)
+	FreezeShared(pkg)
 	b := &Build{
 		only:   target{platform, language},
 		shells: map[uintptr]reflect.Value{},
@@ -88,7 +88,7 @@ func NewBuild(pkg *Package, platform, language string) *Package {
 	// stand by the first walk over the package.
 	rv := reflect.ValueOf(out).Elem()
 	for _, name := range []string{"Body", "Outputs"} {
-		b.fix(rv.FieldByName(name), false, true, nil)
+		b.fix(rv.FieldByName(name), true, true, nil)
 	}
 	b.installOverlay(pkg.Targets)
 	b.installOverlay(pkg.Overlay)
@@ -502,12 +502,23 @@ func (b *Build) fix(slot reflect.Value, fresh, deep bool, own map[uintptr]bool) 
 				slot.Set(sh)
 				return
 			}
-			if _, mine := b.canon[slot.Pointer()]; mine || !fresh {
+			// What is neither a declaration nor a node -- a prop, a match
+			// arm, a slot's content -- is copied with the struct that holds
+			// it. One carrying a mark says for itself whether it is shared;
+			// one without is shared exactly where its holder was just copied.
+			has, frozen := frozenOf(slot)
+			if _, mine := b.canon[slot.Pointer()]; mine || (has && !frozen) {
 				b.fixStruct(slot.Elem(), false, deep, own)
+				return
+			}
+			if !has && !fresh {
 				return
 			}
 			nv := reflect.New(t)
 			nv.Elem().Set(slot.Elem())
+			if has {
+				nv.Elem().FieldByIndex(frozenIndex(t)).SetBool(false)
+			}
 			b.shells[slot.Pointer()] = nv
 			b.canon[nv.Pointer()] = reflect.ValueOf(slot.Interface())
 			slot.Set(nv)
@@ -745,13 +756,19 @@ func ownerBuild(p *Package) *Build {
 
 var sweepMu sync.Mutex
 
-// freezeShared marks pkg and every package it reaches as shared: each
+// FreezeShared marks pkg and every package it reaches as shared: each
 // declaration and each statement and expression under one gets its Frozen
 // mark, which is how Of tells a checked declaration from a build's and how a
 // mutating walk tells it has reached something it may not write. A package is
 // swept once; a build of a program whose library another build has swept
 // sweeps only the program.
-func freezeShared(pkg *Package) {
+//
+// NewBuild calls it; a caller that fingerprints the checked package around a
+// build calls it first, so that the marks are not what the build changed.
+func FreezeShared(pkg *Package) {
+	if pkg == nil {
+		return
+	}
 	sweepMu.Lock()
 	defer sweepMu.Unlock()
 	if pkg.Swept {

@@ -208,6 +208,9 @@ func (n *NodeInst) Binding(name string) Expr {
 // SlotContent is what a call site supplies for one named slot. Params are the
 // caller's own names for the insertion's arguments, matched by position.
 type SlotContent struct {
+	// Frozen says the checked package holds it, shared by every build
+	// (FreezeShared). A build's copy is not.
+	Frozen bool `json:"-"`
 	Params []*Param
 	Body   []Stmt
 }

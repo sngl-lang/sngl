@@ -531,6 +531,9 @@ func (p *Package) UsesDrawShapes() bool { return p.usesFamilyRole(BuiltinFamilyS
 
 // Import records a resolved import.
 type Import struct {
+	// Frozen says the checked package holds it, shared by every build
+	// (FreezeShared). A build's copy is not.
+	Frozen  bool `json:"-"`
 	AST     *ast.Import
 	Path    string // local import path (e.g., "widgets", "go:net/http")
 	Alias   string // effective namespace name
@@ -1607,6 +1610,9 @@ func (c *Component) IsExported() bool { return isExportedName(c.Name) }
 
 // Prop is a resolved component property.
 type Prop struct {
+	// Frozen says the checked package holds it, shared by every build
+	// (FreezeShared). A build's copy is not.
+	Frozen        bool `json:"-"`
 	Name          string
 	Type          *Type
 	Default       Expr // nil if no default
@@ -1642,7 +1648,10 @@ type Prop struct {
 
 // EventDecl is a resolved event declaration on a component.
 type EventDecl struct {
-	Name string
+	// Frozen says the checked package holds it, shared by every build
+	// (FreezeShared). A build's copy is not.
+	Frozen bool `json:"-"`
+	Name   string
 	// Params are what a handler receives, in order: the FuncSig shape. A
 	// handler binds them by position, the way a func literal binds its
 	// parameters, and may stop short -- so unlike a slot's, the names here are
@@ -1798,6 +1807,9 @@ type EventHandler struct {
 // option back at the level it was written -- a target's own props are the only
 // record of which level that is.
 type Output struct {
+	// Frozen says the checked package holds it, shared by every build
+	// (FreezeShared). A build's copy is not.
+	Frozen   bool `json:"-"`
 	AST      *ast.VisualNode
 	Lang     string
 	Platform string
@@ -2018,6 +2030,9 @@ func (s *StructDef) SymType() *Type {
 // Foreign.Name is the source-language field name (e.g. Go's "Decls" for SNGL
 // "decls") when the field comes from a scheme import.
 type StructField struct {
+	// Frozen says the checked package holds it, shared by every build
+	// (FreezeShared). A build's copy is not.
+	Frozen  bool `json:"-"`
 	Name    string
 	Type    *Type
 	Default Expr // nil if no default
@@ -2073,6 +2088,9 @@ func (e *EnumDef) IsExported() bool { return isExportedName(e.Name) }
 // carries, nil for one that carries none; a member with a payload has no
 // Value.
 type EnumMember struct {
+	// Frozen says the checked package holds it, shared by every build
+	// (FreezeShared). A build's copy is not.
+	Frozen  bool `json:"-"`
 	Name    string
 	Payload *Type `json:",omitempty"`
 	Value   Expr  // nil for bare members
@@ -2115,6 +2133,9 @@ func (u *UnitDef) IsExported() bool { return isExportedName(u.Name) }
 
 // UnitSuffix is a resolved suffix within a unit declaration.
 type UnitSuffix struct {
+	// Frozen says the checked package holds it, shared by every build
+	// (FreezeShared). A build's copy is not.
+	Frozen   bool `json:"-"`
 	Name     string
 	Factor   float64 // multiplier reducing this suffix into BaseName (1.0 for bases)
 	BaseName string  // the base suffix this one reduces to (== Name when this *is* a base)

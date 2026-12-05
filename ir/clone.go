@@ -159,6 +159,8 @@ var typePtrType = reflect.TypeFor[*Type]()
 
 var buildType = reflect.TypeFor[Build]()
 
+var stmtsType = reflect.TypeFor[[]Stmt]()
+
 var overlayMapType = reflect.TypeFor[map[Symbol]*Overrides]()
 
 func (c *cloner) clone(v reflect.Value) reflect.Value {
@@ -219,6 +221,14 @@ func (c *cloner) clone(v reflect.Value) reflect.Value {
 	case reflect.Slice:
 		if v.IsNil() {
 			return v
+		}
+		if v.Type() == stmtsType {
+			// A body a shared build has not copied yet is copied by that
+			// build first: a copy of the placeholder would stand for the body
+			// of a declaration no build has a shell of.
+			if body, was := loaded(v.Interface().([]Stmt)); was {
+				v = reflect.ValueOf(body)
+			}
 		}
 		out := reflect.MakeSlice(v.Type(), v.Len(), v.Len())
 		for i := 0; i < v.Len(); i++ {

@@ -29,7 +29,10 @@ type MatchArms struct {
 // MatchArm is one arm of a match: its patterns, or Else, and what it does --
 // Body in a statement, Value in an expression.
 type MatchArm struct {
-	Pos ast.Pos
+	// Frozen says the checked package holds it, shared by every build
+	// (FreezeShared). A build's copy is not.
+	Frozen bool `json:"-"`
+	Pos    ast.Pos
 	// Patterns are compared with the subject, or are the conditions of a
 	// headless match. Empty for an else arm, and for an arm every pattern of
 	// which failed to check, which then is never taken.

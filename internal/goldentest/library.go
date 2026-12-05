@@ -3,6 +3,7 @@ package goldentest
 import (
 	"flag"
 	"fmt"
+	"os"
 	"reflect"
 	"strings"
 
@@ -56,13 +57,29 @@ func (g *libraryGuard) around(pkg *ir.Package, build func() error) error {
 	for _, o := range pkg.Overlay.Overrides {
 		delete(g.targets, reflect.ValueOf(o).Pointer())
 	}
+	if ir.ShareBuilds {
+		// The marks a shared build puts on what it shares are not a write
+		// this guard is for; they are made before it looks.
+		ir.FreezeShared(pkg)
+	}
 	before := g.program.Of(pkg)
 	g.baseline()
+	var graph testutil.Graph
+	what := os.Getenv("SNGL_SHARE_WHAT") != ""
+	if what {
+		f := testutil.Fingerprinter{Skip: g.program.Skip}
+		graph = f.Graph(pkg)
+	}
 	if err := build(); err != nil {
 		return err
 	}
 	if g.program.Of(pkg) == before {
 		return nil
+	}
+	if what {
+		f := testutil.Fingerprinter{Skip: g.program.Skip}
+		changed := graph.Changed(f.Graph(pkg))
+		return fmt.Errorf("the build wrote the checked package (%d objects):\n  %s", len(changed), strings.Join(changed[:min(len(changed), 12)], "\n  "))
 	}
 	if g.each {
 		return fmt.Errorf("the build wrote the checked package or the library it reaches")
