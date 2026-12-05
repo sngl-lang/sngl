@@ -515,6 +515,22 @@ func (b *Build) ownWith(sh reflect.Value, own map[uintptr]bool) {
 // ownSet is what the declaration sh is a shell of declares in its own text,
 // by the checked declaration's address: the declarations Own copies with it.
 func (b *Build) ownSet(sh reflect.Value) map[uintptr]bool {
+	// Most declarations a build owns are parameters and variables with no
+	// value written, which declare nothing: no set, which reads as empty.
+	switch d := sh.Interface().(type) {
+	case *Var:
+		if d.Init == nil {
+			return nil
+		}
+	case *Param:
+		if d.Default == nil {
+			return nil
+		}
+	case *Context:
+		if d.Default == nil {
+			return nil
+		}
+	}
 	own := map[uintptr]bool{}
 	switch d := sh.Interface().(type) {
 	case *Func:
@@ -568,93 +584,19 @@ func (b *Build) fix(slot reflect.Value, fresh, deep bool, own map[uintptr]bool) 
 		if slot.IsNil() {
 			return
 		}
-		t := slot.Type().Elem()
-		if slot.Type() == typePtrType {
-			if deep && slot.CanSet() {
-				slot.Set(reflect.ValueOf(b.typeOf(slot.Interface().(*Type))))
-			}
-			return
-		}
-		if !b.info(t).copyable {
-			return
-		}
-		if t == packageType {
-			if slot.CanSet() {
-				slot.Set(reflect.ValueOf(b.pkgShell(slot.Interface().(*Package))))
-			}
-			return
-		}
-		switch {
-		case b.info(t).node:
-			if !deep {
-				return
-			}
-			if _, frozen := b.frozenOf(slot); frozen {
-				nv := reflect.New(t)
-				nv.Elem().Set(slot.Elem())
-				nv.Elem().FieldByIndex(b.info(t).frozen).SetBool(false)
-				slot.Set(nv)
-				b.fixStruct(nv.Elem(), true, true, own)
-				return
-			}
-			b.fixStruct(slot.Elem(), false, true, own)
-		case b.info(t).decl:
-			if !deep {
-				slot.Set(b.of(slot))
-				return
-			}
-			// A reference in a body the build owns names the build's shell,
-			// so a reader follows it without asking. What the body itself
-			// declares -- a local, a lambda -- is owned with it.
-			p := slot.Pointer()
-			if c, ok := b.canon[p]; ok {
-				p = c.Pointer()
-			}
-			sh := b.of(slot)
-			slot.Set(sh)
-			if own[p] {
-				b.ownWith(sh, own)
-			}
-		default:
-			if sh, ok := b.shells[slot.Pointer()]; ok {
-				slot.Set(sh)
-				return
-			}
-			// What is neither a declaration nor a node -- a prop, a match
-			// arm, a slot's content -- is copied with the struct that holds
-			// it. One carrying a mark says for itself whether it is shared;
-			// one without is shared exactly where its holder was just copied.
-			has, frozen := b.frozenOf(slot)
-			if _, mine := b.canon[slot.Pointer()]; mine || (has && !frozen) {
-				b.fixStruct(slot.Elem(), false, deep, own)
-				return
-			}
-			if !has && !fresh {
-				return
-			}
-			nv := reflect.New(t)
-			nv.Elem().Set(slot.Elem())
-			if has {
-				nv.Elem().FieldByIndex(b.info(t).frozen).SetBool(false)
-			}
-			b.shells[slot.Pointer()] = nv
-			b.canon[nv.Pointer()] = reflect.ValueOf(slot.Interface())
-			slot.Set(nv)
-			b.fixStruct(nv.Elem(), true, deep, own)
+		if out := b.fixPtr(slot, fresh, deep, own); out.Pointer() != slot.Pointer() && slot.CanSet() {
+			slot.Set(out)
 		}
 	case reflect.Interface:
 		if slot.IsNil() {
 			return
 		}
 		e := slot.Elem()
-		if e.Kind() != reflect.Pointer {
+		if e.Kind() != reflect.Pointer || e.IsNil() {
 			return
 		}
-		tmp := reflect.New(e.Type()).Elem()
-		tmp.Set(e)
-		b.fix(tmp, fresh, deep, own)
-		if tmp.Pointer() != e.Pointer() {
-			slot.Set(tmp)
+		if out := b.fixPtr(e, fresh, deep, own); out.Pointer() != e.Pointer() {
+			slot.Set(out)
 		}
 	case reflect.Struct:
 		if b.info(slot.Type()).ir {
@@ -707,6 +649,81 @@ func (b *Build) fix(slot reflect.Value, fresh, deep bool, own map[uintptr]bool) 
 		if slot.CanSet() {
 			slot.Set(out)
 		}
+	}
+}
+
+// fixPtr is fix for the non-nil pointer p, wherever it is held: the pointer
+// the holder is to hold in its place, p itself where that is unchanged.
+func (b *Build) fixPtr(p reflect.Value, fresh, deep bool, own map[uintptr]bool) reflect.Value {
+	t := p.Type().Elem()
+	if p.Type() == typePtrType {
+		if deep {
+			return reflect.ValueOf(b.typeOf(p.Interface().(*Type)))
+		}
+		return p
+	}
+	ti := b.info(t)
+	if !ti.copyable {
+		return p
+	}
+	if t == packageType {
+		return reflect.ValueOf(b.pkgShell(p.Interface().(*Package)))
+	}
+	switch {
+	case ti.node:
+		if !deep {
+			return p
+		}
+		if _, frozen := b.frozenOf(p); frozen {
+			nv := reflect.New(t)
+			nv.Elem().Set(p.Elem())
+			nv.Elem().FieldByIndex(ti.frozen).SetBool(false)
+			b.fixStruct(nv.Elem(), true, true, own)
+			return nv
+		}
+		b.fixStruct(p.Elem(), false, true, own)
+		return p
+	case ti.decl:
+		if !deep {
+			return b.of(p)
+		}
+		// A reference in a body the build owns names the build's shell,
+		// so a reader follows it without asking. What the body itself
+		// declares -- a local, a lambda -- is owned with it.
+		at := p.Pointer()
+		if c, ok := b.canon[at]; ok {
+			at = c.Pointer()
+		}
+		sh := b.of(p)
+		if own[at] {
+			b.ownWith(sh, own)
+		}
+		return sh
+	default:
+		if sh, ok := b.shells[p.Pointer()]; ok {
+			return sh
+		}
+		// What is neither a declaration nor a node -- a prop, a match
+		// arm, a slot's content -- is copied with the struct that holds
+		// it. One carrying a mark says for itself whether it is shared;
+		// one without is shared exactly where its holder was just copied.
+		has, frozen := b.frozenOf(p)
+		if _, mine := b.canon[p.Pointer()]; mine || (has && !frozen) {
+			b.fixStruct(p.Elem(), false, deep, own)
+			return p
+		}
+		if !has && !fresh {
+			return p
+		}
+		nv := reflect.New(t)
+		nv.Elem().Set(p.Elem())
+		if has {
+			nv.Elem().FieldByIndex(ti.frozen).SetBool(false)
+		}
+		b.shells[p.Pointer()] = nv
+		b.canon[nv.Pointer()] = reflect.ValueOf(p.Interface())
+		b.fixStruct(nv.Elem(), true, deep, own)
+		return nv
 	}
 }
 
