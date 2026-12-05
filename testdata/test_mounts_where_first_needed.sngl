@@ -8,7 +8,7 @@
 import test "sngl:test"
 import ui "sngl:ui"
 
-context #server("real")
+component var server = "real"
 
 component page(name string = "a") ui.node {
     var shown = name

@@ -42,7 +42,7 @@ ui.window #home(title="depth") {
 import ui "sngl:ui"
 import i18n "sngl:i18n"
 
-context #depth(i18n.defaultLocale())
+component var depth = i18n.defaultLocale()
 
 component article ui.node {
     ui.text(value="depth {depth}")

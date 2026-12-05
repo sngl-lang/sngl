@@ -21,7 +21,7 @@ output {
     }
 }
 
-context #theme("light")
+component var theme = "light"
 
 #[foreign("js:./api", "label")]
 func label() string {

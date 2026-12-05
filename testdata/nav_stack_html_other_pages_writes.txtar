@@ -18,7 +18,7 @@ output {
     }
 }
 
-context #tone("plain")
+component var tone = "plain"
 
 func shout(s string) => tone == "loud" ? "{s}!" : s
 

@@ -29,7 +29,7 @@ output {
     }
 }
 
-context #depth(0)
+component var depth = 0
 
 component main node {
     var xs list[int] = []

@@ -27,7 +27,7 @@ stdout '^ok +2 tests, 0 failures$'
 import test "sngl:test"
 import ui "sngl:ui"
 
-context #suffix("!")
+component var suffix = "!"
 
 func shout(s string) => s + suffix
 

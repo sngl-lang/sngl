@@ -20,7 +20,7 @@ output {
     }
 }
 
-context #server("default")
+component var server = "default"
 
 func where(n int) string {
     return "{server} {n}"

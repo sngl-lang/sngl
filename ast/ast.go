@@ -439,6 +439,25 @@ type ComponentDecl struct {
 	Const bool `json:",omitempty"`
 }
 
+// ContextDecl declares a context: a binding that is dynamically scoped over
+// the component tree rather than lexically. `component var theme = "light"`
+// declares a runtime context; `component const host = none.host` a
+// compile-time one (folded, tree-evaluation only). The name is read like any
+// value and provided for a subtree by `name(value) { ... }`.
+//
+// Type is the optional annotation written between the name and `=`, for a
+// default whose type says too little on its own (`component var who
+// option[User] = null`). Default is required: a context is its default.
+type ContextDecl struct {
+	Pos     Pos
+	Const   bool // `component const` (compile-time) vs `component var` (runtime)
+	Name    string
+	NamePos Pos
+	Type    TypeExpr    // nil when the default's type is enough
+	Default Expr        // the default value; nil only on the malformed `component var x` with no `= …`
+	Attrs   []MacroAttr `json:",omitempty"` // the #[...] marks written on the declaration
+}
+
 // PropList is the parameter list of a component declaration.
 type PropList struct {
 	Pos         Pos
@@ -487,8 +506,7 @@ type VisualNode struct {
 	Pos    Pos
 	Target TargetExpr
 	// TypeArgs are the type arguments written after the target,
-	// `context[option[User]] #who(null)`, as the expressions a type's name is
-	// spelled with.
+	// `tagged[int](v=1)`, as the expressions a type's name is spelled with.
 	TypeArgs []Expr `json:",omitempty"`
 	Args     ArgList
 	ID       string // element ID from #id syntax
@@ -624,6 +642,7 @@ func (c *VarDecl) StmtPos() *Pos       { return &c.Pos }
 func (f *FuncDef) StmtPos() *Pos       { return &f.Pos }
 func (i *Import) StmtPos() *Pos        { return &i.Pos }
 func (c *ComponentDecl) StmtPos() *Pos { return &c.Pos }
+func (c *ContextDecl) StmtPos() *Pos   { return &c.Pos }
 func (vn *VisualNode) StmtPos() *Pos   { return &vn.Pos }
 func (s *IfStmt) StmtPos() *Pos        { return &s.Pos }
 func (s *ForStmt) StmtPos() *Pos       { return &s.Pos }

@@ -40,7 +40,7 @@ ui.window #log(title="Log") {
 -- provided.sngl --
 import ui "sngl:ui"
 
-context #theme("light")
+component var theme = "light"
 
 ui.window(title="Main") {
     ui.text(value="main")

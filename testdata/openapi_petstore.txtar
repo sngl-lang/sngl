@@ -7185,7 +7185,7 @@ import json "sngl:json"
 
 // Where Petstore is: the spec's first server. Provide another to
 // point a subtree, or a test, somewhere else.
-context #server("https://petstore.example")
+component var server = "https://petstore.example"
 
 struct PaginatedPetSummaryList {
     count    int

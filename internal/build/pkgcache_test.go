@@ -23,7 +23,7 @@ func checkKept(t *testing.T, fsys fstest.MapFS, main string) (*ir.Package, error
 // build that kept it adopted them through another import.
 func TestKeptPackageBringsItsImportsContexts(t *testing.T) {
 	fsys := fstest.MapFS{
-		"c/c.sngl": {Data: []byte("context #theme(\"light\")\n\nfunc current() => theme\n")},
+		"c/c.sngl": {Data: []byte("component var theme = \"light\"\n\nfunc current() => theme\n")},
 		"a/a.sngl": {Data: []byte("import ui \"sngl:ui\"\nimport c \"../c\"\n\ncomponent bar ui.node {\n    ui.text(value=c.current())\n}\n")},
 	}
 	const window = "\noutput {\n    none {\n        html\n    }\n}\n\nui.window(title=\"t\") {\n    a.bar\n}\n"

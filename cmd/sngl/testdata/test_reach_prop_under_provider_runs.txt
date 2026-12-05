@@ -28,7 +28,7 @@ stdout 'ok +3 tests, 0 failures'
 import test "sngl:test"
 import ui "sngl:ui"
 
-context #tone("plain")
+component var tone = "plain"
 
 func said(s string) => tone == "plain" ? s : "{s} ({tone})"
 

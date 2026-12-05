@@ -367,25 +367,18 @@ func restSlotName(n *NodeInst) string {
 	return "content"
 }
 
-// convertContext emits a top-level context declaration as the CallStmt that the
-// parser produces for `context #name(default)`. If Default is nil the arg list
-// is omitted (degenerate case; real declarations always carry a default).
-func (c *converter) convertContext(ctx *Context) *ast.CallStmt {
-	call := &ast.CallExpr{
-		Func: &ast.IdentExpr{Name: "context"},
-		ID:   ctx.Name,
-	}
-	if written := c.typeArgExprs(ctx.TypeArgs); len(written) > 0 {
-		call.Func = &ast.IndexExpr{Operand: call.Func, Indices: written}
+// convertContext emits a top-level context declaration, `component var name
+// [Type] = default` (or `component const …`). The type annotation is printed
+// only when the declaration wrote one (ctx.TypeArgs set).
+func (c *converter) convertContext(ctx *Context) *ast.ContextDecl {
+	d := &ast.ContextDecl{Name: ctx.Name, Const: ctx.Const}
+	if len(ctx.TypeArgs) > 0 {
+		d.Type = c.convertType(ctx.TypeArgs[0])
 	}
 	if ctx.Default != nil {
-		call.Args = ast.ArgList{
-			Args: []ast.ArgOrEventHandler{
-				ast.Arg{Value: c.convertExpr(ctx.Default)},
-			},
-		}
+		d.Default = c.convertExpr(ctx.Default)
 	}
-	return &ast.CallStmt{Call: call}
+	return d
 }
 
 // convertContextProvider emits a ContextProvider as an *ast.VisualNode whose

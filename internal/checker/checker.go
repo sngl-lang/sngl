@@ -667,9 +667,6 @@ type checker struct {
 	// so compiler-internal source cannot be captured by user declarations.
 	stdlibScope *ir.Scope
 
-	// contextComp is the declaration `context #name(default)` names. Matching
-	// the mark rather than the word is what lets a program shadow `context`.
-	contextComp *ir.Component
 	// boundaryComp is the #[builtin("errorBoundary")] component. Held for the
 	// payload its @error declares, which is the type every @error handler in
 	// the program defaults its parameter to -- the boundary defines the
@@ -1634,6 +1631,8 @@ func (c *checker) pass1() {
 			switch s := stmt.(type) {
 			case *ast.Import, *ast.EnumDef, *ast.StructDef, *ast.UnitDef, *ast.ComponentDecl:
 				continue // already registered above
+			case *ast.ContextDecl:
+				c.registerRootContextDecl(s)
 			case *ast.ConstDecl:
 				c.registerConstShells(s)
 			case *ast.VarDecl:
@@ -1643,14 +1642,10 @@ func (c *checker) pass1() {
 			case *ast.VisualNode:
 				c.registerRootVisualNode(s)
 			case *ast.CallStmt:
-				// A context declaration is a call statement by syntax and a
-				// declaration by meaning, so it is recognized before anything
-				// else. Everything left is the package's body: `counter()` -- a
+				// Everything here is the package's body: `counter()` -- a
 				// component instantiated with no block -- parses as a call, and is
 				// the composition a top-level body is usually made of.
-				if c.isContextDeclCallStmt(s) {
-					c.registerRootContextDecl(s)
-				} else if vn := c.outputCallStmt(s); vn != nil {
+				if vn := c.outputCallStmt(s); vn != nil {
 					c.registerOutput(vn)
 				} else if vn := c.directiveCallStmt(s); vn != nil {
 					c.registerRootVisualNode(vn)

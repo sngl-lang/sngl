@@ -1385,12 +1385,12 @@ ui.window {
 
 ### Contexts
 
-A `context` supplies a value to everything beneath a point in the tree without threading it through every prop. `context #name(default)` declares one, and `name(value) { ... }` overrides it for a subtree:
+A `context` supplies a value to everything beneath a point in the tree without threading it through every prop. `component var name = default` declares one, and `name(value) { ... }` overrides it for a subtree:
 
 ```sngl
 import ui "sngl:ui"
 
-context #theme("light")
+component var theme = "light"
 
 component Badge ui.node {
     ui.text(value="theme: {theme}")

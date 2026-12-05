@@ -12,7 +12,7 @@ exists out/model.go
 -- app.sngl --
 import ui "sngl:ui"
 
-context #theme("light")
+component var theme = "light"
 
 component rows(items list[string]) ui.node {
     theme("dark") {

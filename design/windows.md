@@ -87,11 +87,11 @@ ScrollDirection" naming neither), and one nothing else declares is the error
 the props alone, so the type error came first. A handler runs once the node is
 built and reads it (`checkbox #box(@change { seen = box.checked })`), as the
 node's content does (Jonathan's call: not Go's func-literal rule).
-The id names the instance the argument list is building, so `window #h(title = h.title)` asks the title for the title. All three forms of a node
-that carries an id are held to it — a window, an element-ref call
-(`text #t(value = t.value)`), and the `context` declaration, whose id *is* its
-own declaration, so `context #depth(depth)` is the same error rather than an
-`undefined` naming the context on the line declaring it. Outside its own
+The id names the instance the argument list is building, so `window #h(title = h.title)` asks the title for the title. A node that carries an id is held to
+it — a window and an element-ref call (`text #t(value = t.value)`). A context's
+default is held the same way, its name *being* its own declaration, so
+`component var depth = depth` is the same error rather than an `undefined`
+naming the context on the line declaring it. Outside its own
 props an id shadows an outer `foo` as any declaration does, and beside a var
 of the component it is a redeclaration (see design/nodes.md); inside them
 `text #foo(value=foo)` beside a package's `foo` reads the package's.

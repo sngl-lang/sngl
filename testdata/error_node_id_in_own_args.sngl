@@ -2,18 +2,18 @@
 // argument of that list cannot read it: a name the id would have shadowed
 // reads what it shadows (testdata/node_id_not_in_own_args.sngl), and one
 // nothing else declares is a recursive declaration. A handler runs once the
-// node is built, and reads it. All three forms of a node that carries
-// an id are held to it: a window, an element-ref call, and the `context`
-// declaration, whose id is its own declaration.
+// node is built, and reads it. A node that carries an id is held to it: a
+// window and an element-ref call. A context's default is held the same way --
+// `component var depth = depth` names the context the line declares.
 //
 // Nothing refused any of them. `window #h(title = h.title)` folded through a
-// re-entry guard and emitted a page with no <title>, in silence; `context
-// #depth(depth)` was an `undefined` naming the context on the line declaring
-// it.
+// re-entry guard and emitted a page with no <title>, in silence; `component
+// var depth = depth` was an `undefined` naming the context on the line
+// declaring it.
 
 import . "sngl:ui"
 
-context #depth(depth) // ERROR(check) "#depth names the context this argument list declares"
+component var depth = depth // ERROR(check) "depth names the context being declared"
 
 component probe node {
     vbox {

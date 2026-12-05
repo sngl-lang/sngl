@@ -870,6 +870,15 @@ and `async_query_loop.sngl` for a query per copy of a loop).
 
 ## Contexts
 
+**A context is declared `component var name [Type] = default`** (parsed as
+`ast.ContextDecl`, registered by `registerRootContextDecl`), not by
+instantiating a builtin: the keyword form left-factors on `kw_component` with
+the ordinary component, the builder branching on the `var`/`const` token after
+it (`buildContextDecl`). `component const` (a compile-time context, whose reads
+fold) is reserved by the grammar but rejected by the checker until its lowering
+lands. The provider (`name(value) { … }`) and the read (a bare `name`) are
+unchanged.
+
 A context is **dynamically scoped**: a read answers the nearest provider the
 *running* code is under, and where none is, the default. That includes a read
 inside a function — `func show() => "{depth}"` called under `depth(5) { … }`
@@ -956,13 +965,12 @@ mount: a mounted node and an effect keep the values they were mounted under
 `testdata/context_read_in_user_func.txtar` and
 `cmd/sngl/testdata/context_read_in_user_func.txt` are the two halves.
 
-**A context's type is its default's**, and `sngl:builtin` says so:
-`component context[V any, F any](default V) F`. The checker reads the default itself
-(`registerRootContextDecl`) rather than binding the declaration's parameters,
-and holds every provider's value to it. A default whose type says too little
--- `null`, `[]` -- states it in brackets, `context[option[User]] #who(null)`:
-the written argument is the context's type and the default is held to it
-(`ir.Context.TypeArgs`, which `ir.Convert` prints back).
+**A context's type is its default's**: the checker reads the default
+(`registerRootContextDecl`) and holds every provider's value to it. A default
+whose type says too little -- `null`, `[]` -- states it between the name and
+`=`, `component var who option[User] = null`: the written type is the context's
+and the default is held to it (`ir.Context.TypeArgs` holds the written type,
+which `ir.Convert` prints back as the annotation).
 `t.setContext[V any](ctx V, value V)` takes any context and a value of its type,
 and a first argument that is not a context is a positioned error
 (`refuseSetContextName`), where it used to fail only when the test ran

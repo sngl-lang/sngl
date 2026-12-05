@@ -183,7 +183,7 @@ window {
 import . "sngl:ui"
 import . "sngl:test"
 
-context #mode(true)
+component var mode = true
 
 component blank node {
     text(value="y")

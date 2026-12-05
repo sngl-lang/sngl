@@ -39,7 +39,7 @@ import ui "sngl:ui"
 
 // A context a provider above the inner instance sets, which puts the instance
 // under a provider as an app's pages are.
-context #shelf("main")
+component var shelf = "main"
 
 component greeting ui.node {
     var count = 1

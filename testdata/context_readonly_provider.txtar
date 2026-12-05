@@ -20,7 +20,7 @@ output {
     }
 }
 
-context #tone("plain")
+component var tone = "plain"
 
 // Reads the environment where the mode names none, so it is no pure function.
 func pick(mode string) => mode != "" ? mode : i18n.defaultLocale()

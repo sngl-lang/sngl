@@ -21,7 +21,7 @@ stdout 'ok +1 tests, 0 failures'
 import test "sngl:test"
 import ui "sngl:ui"
 
-context #tone("plain")
+component var tone = "plain"
 
 func shout(s string) => tone == "loud" ? "{s}!" : s
 

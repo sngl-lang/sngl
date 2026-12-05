@@ -432,7 +432,7 @@ through -- a var or const (`typeFromInit`, the rule seven sites each restated:
 the annotation, or the initializer's type unless it yields nothing), a
 context's default, a prop's default, an expression-bodied function's or
 lambda's result. It refuses a type that is or holds `null` -- `var x = null`,
-`[null]`, `{a=null}`, `context #who(null)` -- as an empty list is refused:
+`[null]`, `{a=null}`, `component var who = null` -- as an empty list is refused:
 `null` says nothing about what it is the absence of, so the declaration would
 hold a type only `null` is assignable to, a context no provider could set
 (`error_null_inferred.sngl`). The literal keeps its type, which `x == null`,
@@ -478,8 +478,8 @@ the target index lives inside `FuncName` too, which keeps `lbracket` out of its
 FOLLOW set.
 
 **A call site may write type arguments**, in the same brackets:
-`empty[int]()`, `xs.map[string](f)`, `tagged[int](v=1)`, `Box[int]{v=1}`,
-`context[option[User]] #who(null)`. A bracket after a name is a postfix index
+`empty[int]()`, `xs.map[string](f)`, `tagged[int](v=1)`, `Box[int]{v=1}`. A
+bracket after a name is a postfix index
 to the parser (`IndexList`, so `ast.IndexExpr.Indices` is a list), and the
 checker says which it is (`internal/checker/typeargs.go`): on a name that
 reads as a declaration -- a func, a component, a struct named as a type, a

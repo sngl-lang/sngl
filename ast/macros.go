@@ -25,6 +25,7 @@ func (s *StructDef) MacroAttrs() []MacroAttr     { return s.Attrs }
 func (f *StructField) MacroAttrs() []MacroAttr   { return f.Attrs }
 func (f *FuncDef) MacroAttrs() []MacroAttr       { return f.Attrs }
 func (c *ComponentDecl) MacroAttrs() []MacroAttr { return c.Attrs }
+func (c *ContextDecl) MacroAttrs() []MacroAttr   { return c.Attrs }
 func (c *ConstDecl) MacroAttrs() []MacroAttr     { return c.Attrs }
 func (v *VarDecl) MacroAttrs() []MacroAttr       { return v.Attrs }
 func (u *UnitDef) MacroAttrs() []MacroAttr       { return u.Attrs }
@@ -49,6 +50,7 @@ func (s *StructDef) SetMacroAttrs(pos Pos, attrs []MacroAttr)     { s.Attrs, s.P
 func (f *StructField) SetMacroAttrs(pos Pos, attrs []MacroAttr)   { f.Attrs, f.Pos = attrs, pos }
 func (f *FuncDef) SetMacroAttrs(pos Pos, attrs []MacroAttr)       { f.Attrs, f.Pos = attrs, pos }
 func (c *ComponentDecl) SetMacroAttrs(pos Pos, attrs []MacroAttr) { c.Attrs, c.Pos = attrs, pos }
+func (c *ContextDecl) SetMacroAttrs(pos Pos, attrs []MacroAttr)   { c.Attrs, c.Pos = attrs, pos }
 func (c *ConstDecl) SetMacroAttrs(pos Pos, attrs []MacroAttr)     { c.Attrs, c.Pos = attrs, pos }
 func (v *VarDecl) SetMacroAttrs(pos Pos, attrs []MacroAttr)       { v.Attrs, v.Pos = attrs, pos }
 func (n *VisualNode) SetMacroAttrs(pos Pos, attrs []MacroAttr)    { n.Attrs, n.Pos = attrs, pos }

@@ -28,7 +28,7 @@ component guarded ui.node {
 // A context override is the third construct the walk reaches through, beside
 // an `if` and a `for`: it sets a value for the nodes under it and puts nothing
 // in the tree itself. `scoped` renders a shape, which a widget body may not.
-context #theme("light")
+component var theme = "light"
 
 component scoped ui.node {
     theme("dark") {

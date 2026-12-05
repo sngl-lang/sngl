@@ -12,7 +12,7 @@ import . "sngl:test"
 // lowering must run AFTER reactivity so the synthesized `var __ltN` decl and
 // its `if` assignment stay together (not split across a render-slot func) and
 // the consumers carry a reactive dep on `dark`.
-context #theme("light")
+component var theme = "light"
 
 component ThemedBox(label = "") node {
     text(value="{label}: {theme}")

@@ -30,7 +30,7 @@ import async "sngl:async"
 import test "sngl:test"
 import ui "sngl:ui"
 
-context #suffix("?")
+component var suffix = "?"
 
 func shout(name string, life async.Lifetime) async.Result[string] {
     return {ok=name + suffix}

@@ -11,7 +11,7 @@ deny out/go/bubbletea/model.go `"1:2"` -- the call is not folded against the def
 import . "sngl:ui"
 import . "sngl:test"
 
-context #depth(1)
+component var depth = 1
 
 func show(x int) => "{depth}:{x}"
 
