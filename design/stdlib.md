@@ -296,17 +296,22 @@ load a target an earlier one never did without writing the declaration both
 read, and the earlier check does not see it
 (`TestFrozenLibraryTakesANewTarget`).
 
-**Every phase after the check works on a copy** (`ir.ClonePackage`,
-`ClonePackageFor`), since the checked package and the library it reaches are
-what every later build reads: `build.Emit` copies for every target, the last
-included, `interp.Prepare` returns the copy a session or a test run uses, and
-the CLI's `dump` stages, the playground's compile and generate, the docs
-preview, every snapshot path, the LSP's color fold and the fixture fold each
-copy before the first phase that writes. A phase handed the checked package itself panics at the first library
-write. TestGolden fingerprints the checked package, and the library it
-reaches, around `Emit`. A target's copy keeps other targets' override entries
-emptied, since a build still asks whether a declaration is overridden for
-*some* target (`cmd/sngl/testdata/emit_family_refused.txt`).
+**Every phase after the check works on a build** (`ir.BuildOf`), since the
+checked package and the library it reaches are what every later build reads:
+`build.Emit` takes one for every target, `interp.Prepare` returns the one a
+session or a test run uses, and the CLI's `dump` stages, the playground's
+compile and generate, the docs preview, every snapshot path, the LSP's color
+fold, the fixture fold and the test launcher each take one before the first
+phase that writes. A build is a view of the checked package, not a copy of it
+(`ir.Build`, `design/architecture.md`): it holds its own copy of each
+declaration the target reaches and reads the rest where it stands. A
+declaration the target does not reach (`ir.ReachedFrom`) stays the checked
+one in the build's lists, and a pass that comes to need one copies it first
+(`thaw`). TestGolden fingerprints the checked package, and the library it
+reaches, around `Emit`; `-golden.fingerprint=each` names the build and the
+objects it wrote. A build keeps other targets' override entries emptied on
+its own declarations, since a build still asks whether a declaration is
+overridden for *some* target (`cmd/sngl/testdata/emit_family_refused.txt`).
 A package var names the package that declares it (`Var.Pkg`), and
 `promoteVars` takes each top-level var of another package a body names --
 an import's, or a target package's, which the program imports none of --

@@ -66,7 +66,7 @@ func renderComponentHTML(t *testing.T, src string) string {
 	// The CLI's pipeline (cmd/sngl/pipeline.go), so a page is what `sngl
 	// generate` emits.
 	optCfg := &optimize.Config{Platform: gen.PlatformIdentifier(), Language: lang.LanguageIdentifier(), Dir: "."}
-	pkg = ir.ClonePackage(pkg)
+	pkg = ir.BuildOf(pkg, gen.PlatformIdentifier(), lang.LanguageIdentifier())
 	if err := optimize.Optimize(pkg, optCfg); err != nil {
 		t.Fatalf("optimize: %v", err)
 	}

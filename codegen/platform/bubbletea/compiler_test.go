@@ -49,8 +49,7 @@ func compileRootedAndVerify(t *testing.T, doc *ast.Document, p *ir.Package, root
 	t.Helper()
 	var opts *ir.StructLit
 	if p != nil {
-		p, opts = testutil.RootAt(p, root)
-		p = ir.ClonePackage(p)
+		p, opts = testutil.RootAt(ir.BuildOf(p, "bubbletea", "go"), root)
 		if err := optimize.Optimize(p, &optimize.Config{Platform: "bubbletea", Language: "go"}); err != nil {
 			t.Fatalf("optimize: %v", err)
 		}

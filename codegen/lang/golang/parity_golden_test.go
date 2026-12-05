@@ -170,7 +170,7 @@ func generateRouteServer(t *testing.T, path string) string {
 	}
 	gen := &htmlplat.Generator{}
 	caps := codegen.CapsOrNone(lang.LanguageIdentifier(), gen.PlatformIdentifier())
-	pkg = ir.ClonePackage(pkg)
+	pkg = ir.BuildOf(pkg, gen.PlatformIdentifier(), lang.LanguageIdentifier())
 	if err := optimize.Optimize(pkg, &optimize.Config{
 		Platform: gen.PlatformIdentifier(),
 		Language: lang.LanguageIdentifier(),

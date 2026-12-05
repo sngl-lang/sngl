@@ -127,7 +127,7 @@ window {
 	lang := codegen.LookupLang("go")
 	caps := codegen.CapsOrNone(lang.LanguageIdentifier(), g.PlatformIdentifier())
 	// A build's pipeline: optimize, lower, and optimize what lowering wrote.
-	pkg = ir.ClonePackage(pkg)
+	pkg = ir.BuildOf(pkg, "fyne", "go")
 	opt := &optimize.Config{Platform: "fyne", Language: "go"}
 	if err := optimize.Optimize(pkg, opt); err != nil {
 		t.Fatalf("optimize: %v", err)

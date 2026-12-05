@@ -37,7 +37,7 @@ window {
 	feats.InlineComponents = false
 	// Go has no ternary, and the library's style function holds one.
 	feats.Ternary = false
-	pkg = ir.ClonePackage(pkg)
+	pkg = ir.BuildOf(pkg, "fyne", "go")
 	optCfg := &optimize.Config{Platform: "fyne", Language: "go"}
 	if err := optimize.Optimize(pkg, optCfg); err != nil {
 		t.Fatalf("optimize: %v", err)

@@ -61,9 +61,11 @@ paragraph here per change: this file is loaded into every session.
   component a target package declares must be const; an override need not be.
 - **Built-ins are declared, not hardcoded.** The compiler finds a built-in by
   its `#[builtin("kind")]` mark, never by name, so every one is shadowable.
-- **Every phase after the check works on a copy** (`ir.ClonePackage`); the
-  checked package and the library are shared and frozen, and writing one
-  panics.
+- **Every phase after the check works on a build** (`ir.BuildOf`), a view
+  that owns what its target reaches; the checked package and the library are
+  shared and never written. A declaration found by name (a scope lookup) is
+  the checked one: resolve it with `ir.Of` before reading its body or
+  writing it.
 - **An AST is immutable once parsed.**
 - **A capability not written is not held**: a target that says nothing in
   `#[gen.can]` gets every lowering pass.

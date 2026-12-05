@@ -16,8 +16,12 @@ var declInfoType = reflect.TypeFor[DeclInfo]()
 // cross-reference — Ident.Sym, Call.Func, StructLit.Def, Type.Decl, the
 // Symbols table, and the LiftedCaptures/AddressedVars maps keyed by node
 // pointer — is re-pointed to the corresponding cloned node, so the result
-// can be optimized and lowered without mutating the original. This is what
-// makes multi-target builds correct: each target lowers its own clone.
+// can be folded without mutating the original.
+//
+// A target's build is not made with it: BuildOf gives each target a view of
+// the checked package that copies what the target reaches. This is for a
+// second copy of a build's package, which the optimizer folds to find the
+// native calls a program makes and then discards (evalNativeRounds).
 //
 // What is NOT cloned (shared with the original):
 //   - AST backreferences (*ast.*): the AST is immutable across compiler

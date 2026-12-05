@@ -75,9 +75,27 @@ targets in parallel) is not a saving.
   refuses one that is no constant (a function, an owned handle); a key made
   with `%v` printed a struct's strings unquoted, so two different arguments
   shared one answer. A hit hands back a copy.
-- **Cloning is the largest remaining cost.** `build.Emit` clones the checked
-  package for every target, and `ir.ClonePackage` copies by reflection
-  everything reachable, library IR included.
+- **A build copies what its target reaches, once, and no more.** `ir.BuildOf`
+  gives each target a view of the checked package holding its own copy of
+  the declarations `ir.ReachedFrom` holds, bodies included; the rest of the
+  library is read where it stands. It replaced a reflective deep copy per
+  target (`ir.ClonePackageFor`) and costs about what that did: the passes
+  still write a declaration where it stands, so a build must own what it
+  might write. What it copies beyond need is every reached body a build only
+  reads -- most of a platform's library. Not copying those needs each reader
+  of a callee's body to ask the build for it, which the first attempt (a
+  placeholder for an unread body) showed is about fifty places in lowering
+  and the optimizer that otherwise read nothing and say nothing.
+- **`ir.RewriteTypes` was a third of what a build allocated**, for the set of
+  pointers it had visited, made afresh on each of half a dozen walks. The set
+  and the per-type plans are kept between walks (`typeRewriters`), a type is
+  looked up once per pointer, and a statement or an expression is not
+  recorded at all: a node is held in one place, and what closes a cycle is a
+  declaration.
+- **What a build asks of a Go type it asks once.** Whether a struct is a
+  node, a declaration, a package; where its `Frozen` mark is; which fields
+  can hold IR: asked per value through `reflect` and shared tables, these
+  were most of the build's own cost (`ir.tinfo`).
 - **A derived function keeps its answer between writes** in the program a
   build writes, on the targets whose reactivity is lowered
   (`internal/lower/memo.go`). Every update reading `rows()` called it, and

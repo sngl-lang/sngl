@@ -30,7 +30,7 @@ func generatePageWith(t *testing.T, src string, opts map[string]any) string {
 	if len(diags) > 0 {
 		t.Fatalf("check: %v", diags[0])
 	}
-	pkg = ir.ClonePackage(pkg)
+	pkg = ir.BuildOf(pkg, gen.PlatformIdentifier(), lang.LanguageIdentifier())
 	if err := optimize.Optimize(pkg, &optimize.Config{Platform: gen.PlatformIdentifier(), Language: lang.LanguageIdentifier()}); err != nil {
 		t.Fatalf("optimize: %v", err)
 	}

@@ -439,8 +439,46 @@ target with no way to say a field is meant for one.
   set of contexts (`DynScope.Key`) is how `passConstContext` tells two tuples
   apart without copying any IR to do it. The struct grows by field as more of
   what passes thread by hand moves into it -- build options, async color, the
-  version of a declaration a scope reads -- which is how the checked package
-  is to stay frozen with no `ClonePackage` behind it.
+  version of a declaration a scope reads.
+- **A build is a view of the checked package** (`ir.Build`, `ir/build.go`;
+  `ir.BuildOf` makes one for a target). The checked package and the library
+  are shared by every build and never written. What tells a build what it
+  shares is the sweep's own mark (`ir.FreezeShared`): `Frozen` on a statement,
+  an expression and each struct one holds by pointer; `DeclInfo.Shared` on a
+  declaration; `Swept` on a package. A declaration's and a package's own
+  `Frozen` stay the library load's, which says whether a check may still
+  write them: a target's package is left open for the checks after the one
+  that loaded it, and a sweep that froze win32's had the next program's check
+  skip it and its Go build call C nothing declared (the pipeline's seed run
+  found it; no one golden builds both). An open library package is swept
+  again by each build, for what a check added since.
+
+  `ir.Of(pkg, sym)` is the build's copy of a declaration -- its *shell*, made
+  on first use and stable after -- and the build reads the body with it:
+  every statement and expression under it copied, each reference naming the
+  build's shell and each type the build's (`Build.typeOf`). So a reader
+  following a reference out of a body a build owns asks nothing. A shell is
+  queued when it is made and its body read when the outermost call into the
+  build returns (`Build.leave`), since a body names declarations whose shells
+  may still be being made: owning one mid-copy wrote through the checked
+  declaration's lists, which is how a build came to write the library's
+  `option.or`.
+
+  `Walk` and `Rewrite` carry the rest. `Rewrite` copies a shared node it
+  meets where a pass spliced one in -- a default into a call, an override's
+  body -- and resolves each visited node's references; handed a checked
+  declaration, or a checked package, it visits and does not write, and
+  refuses a callback that replaces a node there. What still asks `ir.Of` by
+  hand is what did not come out of a body: a name the scope answered
+  (`pkg.Symbols`, `ir.BoundCall`), which is always the checked declaration,
+  and an analysis keyed by declaration that the checker filled
+  (`Build.pointsTo`, a scheme import's `Native` lists).
+
+  What a build does not copy is a library declaration its target does not
+  reach, and anything of another target's: `ir.TargetPackages` reads only the
+  build's own target out of the checked overlay. Reading all of them had a
+  gtk4 build promote win32's protocol functions, and every temp numbered
+  after them move.
 - **`internal/parser/`** — lexer, recursive-descent parser, formatter for `.sngl` syntax
 - **`internal/checker/`** — two-pass type checker (pass1: register declarations, pass2: validate expressions). Both passes run over a *package*: `CheckPackage` takes its documents together, so a type annotated in one file may name a type declared in a sibling, and `Check` is that function for a single document. One set of registrars serves every tier, and one checker checks every package: `loadStdlibPackage` runs the same `pass1`, then the same two declaration halves `pass2` runs -- `checkDeclarationBodies` (every func, component and var-handler body) and `finishDeclarations` (nested-func names, membership, `analyzeEffects` and the purity fixpoint, and the rules judged against it) -- with nothing between them. What `pass2` puts between them is what only a program has: tests, the package body, `output`, schemes, c links, and family inference (a library names its family). A `sngl:` package and a user package otherwise differ in which package a declaration lands in (`declPkg`) and in a few `inLibSource()` policies (internal imports, overrides resolved by the target machinery, a bodyless func answered per target), not in how a declaration is checked. A library loads part-way through a program's check on the same checker, so `enterDeclSet` puts the program's deferred work aside while the library's is done.
 

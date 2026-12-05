@@ -44,15 +44,15 @@ func Roots(pkg *ir.Package) []string {
 	return roots
 }
 
-// RootAt is a copy of pkg built from root, one of Roots, and the options
-// telling the generator so; pkg itself and nil options for the program.
+// RootAt has pkg, a build (ir.BuildOf), render root, one of Roots, and
+// answers the options telling the generator so; nil options, and pkg as it
+// stands, for the program.
 func RootAt(pkg *ir.Package, root string) (*ir.Package, *ir.StructLit) {
 	if root == "" {
 		return pkg, nil
 	}
-	rooted := ir.ClonePackage(pkg)
-	build.IsolateRootComponent(rooted, root)
+	build.IsolateRootComponent(pkg, root)
 	opts := &ir.StructLit{}
 	codegen.SetOptionField(opts, "rootComponent", root)
-	return rooted, opts
+	return pkg, opts
 }
