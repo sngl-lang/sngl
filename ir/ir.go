@@ -671,9 +671,19 @@ func CalledCLinksExcept(pkg *Package, skip func(*Package) bool) []*CLink {
 // own, whose declarations the program's code calls.
 func TargetPackages(pkg *Package) []*Package {
 	var out []*Package
-	for _, o := range pkg.Targets.Overrides {
-		for _, ovs := range []map[string]Override{o.Platform, o.Language} {
-			for _, ov := range ovs {
+	for sym, o := range pkg.Targets.Overrides {
+		if b := pkg.Build; b != nil && b.share[sym] {
+			// As a clone's overlay drops the override of a declaration the
+			// target does not reach.
+			continue
+		}
+		for i, ovs := range []map[string]Override{o.Platform, o.Language} {
+			for key, ov := range ovs {
+				// A build reads the checked package's overlay, which holds
+				// every target's override; only its own target's is in it.
+				if b := pkg.Build; b != nil && key != [2]string{b.only.platform, b.only.language}[i] {
+					continue
+				}
 				for _, st := range ov.Stmts {
 					_ = Walk(st, func(n Node) error {
 						if c, ok := n.(*Call); ok && c.Func != nil && c.Func.Pkg != nil && !slices.Contains(out, c.Func.Pkg) {

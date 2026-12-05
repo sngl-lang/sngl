@@ -44,7 +44,10 @@ func BuildOf(pkg *Package, platform, language string) *Package {
 // each declaration it enters.
 type Build struct {
 	root *Package
-	only target
+	// making is the shells copyOf has not finished, and wanted those of them
+	// something asked to own meanwhile.
+	making, wanted map[uintptr]bool
+	only           target
 	// shells maps a checked struct's address to the build's copy of it, a
 	// pointer value of the same type; canon maps a copy's address back.
 	shells map[uintptr]reflect.Value
@@ -312,7 +315,23 @@ func (b *Build) copyOf(v reflect.Value) reflect.Value {
 	}
 	b.shells[v.Pointer()] = nv
 	b.canon[nv.Pointer()] = v
+	// Until the lists below are the shell's own, it still holds the checked
+	// declaration's, and making them so can come back around to this shell
+	// -- its package's shell lists the type whose method names it. Owning it
+	// then would write through those lists, so that waits for the copy.
+	if b.making == nil {
+		b.making = map[uintptr]bool{}
+	}
+	b.making[nv.Pointer()] = true
 	b.fixStruct(nv.Elem(), true, false, nil)
+	wanted := b.wanted[nv.Pointer()]
+	delete(b.making, nv.Pointer())
+	delete(b.wanted, nv.Pointer())
+	defer func() {
+		if wanted {
+			b.own(nv)
+		}
+	}()
 	switch d := nv.Interface().(type) {
 	case *Func:
 		if len(d.Block) > 0 {
@@ -388,6 +407,13 @@ func (b *Build) ownWith(sh reflect.Value, own map[uintptr]bool) {
 	if _, frozen := frozenOf(sh); frozen {
 		// A checked declaration the build has no shell of -- one the target
 		// does not reach -- is nobody's to own.
+		return
+	}
+	if b.making[p] {
+		if b.wanted == nil {
+			b.wanted = map[uintptr]bool{}
+		}
+		b.wanted[p] = true
 		return
 	}
 	b.owned[p] = true
@@ -1266,7 +1292,13 @@ func Unswept(pkg *Package, limit int) []string {
 			if p, ok := v.Interface().(*Package); ok && p.Build != nil {
 				return
 			}
-			if has, frozen := frozenOf(v); has && !frozen {
+			switch d := v.Interface().(type) {
+			case *Package:
+				path += fmt.Sprintf("<%s lib=%v swept=%v frozen=%v %p>", d.Path, d.Library, d.Swept, d.Frozen, d)
+			case *Func:
+				path += fmt.Sprintf("<%s frozen=%v sweptat=%v %p>", d.Name, d.Frozen, d.SweptAt != 0, d)
+			}
+			if has, frozen := frozenOf(v); has && !frozen && v.Type().Elem() != reflect.TypeFor[Scope]() {
 				out = append(out, fmt.Sprintf("%s (%s)", path, v.Type()))
 				return
 			}

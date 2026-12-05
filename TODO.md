@@ -40,15 +40,15 @@ The plan of branch `ir-dynamic-scope` (MR !311). CI's `no-todo` job fails while 
 - Survey: `SNGL_SHARE=1 SNGL_SHARE_RECOVER=1 SNGL_SHARE_WHAT=1 go test . -run TestGolden -count=1`
 - The temporary env diagnostics go away with `SNGL_SHARE` in step 2.
 
-### State (`898a33c19`, pushed)
+### State (after "a shell is owned only once its own copy is finished")
 
-Default mode green. Under `SNGL_SHARE=1`, 409 of 712 goldens are byte-identical. Remaining, largest first:
+Default mode green. Under `SNGL_SHARE=1`, 666 of 712 goldens are byte-identical, and no build writes the library. Remaining 46, largest first:
 
-1. About 205 go/gtk4 fixtures: ternary temps `__lt0` -> `__lt2`. Two extra functions with ternaries are lowered and then shaken. Dump `pkg.Funcs` at `lowerTernary` (`internal/lower/ternary.go`) in both modes and diff.
-2. "a build wrote the library": builtin methods `format` and `or` are changed in place, and their receiver param `x` is unfrozen and no longer reached. `internal/lower/builtin_methods.go` `visit` writes `fn.Name`/`fn.Receiver` on `call.Func`; it now maps through `ir.Of` first, so find the other writer, and why the sweep misses the receiver.
-3. About 25 "ir.Walk and ir.Rewrite diverge" in lowered IR on gtk4/win32 (`walkDivergence`): likely the rewriter's skip of frozen structs/enums, or its copy of a shared node, where `Walk` does neither. Make them agree.
-4. Eight `Walk: unhandled *ir.Unloaded` (a pass built a list around an unread body) and one `foldStmt: unhandled *ir.Unloaded`.
-5. A few c/gtk4 `__r0` renames (a duplicate declaration seen by reserved names) and android import/order differences.
+1. 27 "ir.Walk and ir.Rewrite diverge" in lowered IR (18 c/gtk4, 7 go/gtk4, 2 win32; `walkDivergence`): likely the rewriter's skip of frozen structs/enums, or its copy of a shared node, where `Walk` does neither. Make them agree.
+2. 7 `out/kotlin/android/MainScreen.kt`, 5 `go/fyne` + `go/bubbletea` `model.go`, one each html, go/gtk4, go/android: real output differences, not yet read.
+3. One `ir.Rewrite: reached a shared *ir.Func` and one `foldStmt: unhandled stmt *ir.Unloaded`.
+
+Two causes found on the way, for the design note: a shell reached again while `copyOf` was still making its lists its own was owned through the checked lists (`Build.making`/`wanted` now defer that); and `ir.TargetPackages` read every target's overrides from the checked overlay, where a clone's overlay held only its own target's. `NewBuild` still ranges over the `shells` map to fill `Overridden`: make that order deterministic.
 
 ### Order of work
 
