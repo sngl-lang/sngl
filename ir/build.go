@@ -128,7 +128,7 @@ func NewBuild(pkg *Package, platform, language string) *Package {
 	}
 	for _, o := range []Overlay{pkg.Targets, pkg.Overlay} {
 		for sym, ov := range o.Overrides {
-			if b.share[sym] {
+			if b.share[sym] || !b.reach.Has(sym) {
 				// An override of a declaration the target does not reach
 				// specializes nothing, as a clone drops it from its overlay.
 				continue
@@ -159,7 +159,9 @@ func NewBuild(pkg *Package, platform, language string) *Package {
 
 func (b *Build) installOverlay(o Overlay) {
 	for sym, ov := range o.Overrides {
-		if b.share[sym] {
+		if b.share[sym] || !b.reach.Has(sym) {
+			// The target's overlay overrides declarations of packages the
+			// program never imports, which no list above named.
 			continue
 		}
 		var plat, lang *map[string]Override
