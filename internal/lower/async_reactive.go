@@ -71,10 +71,10 @@ func isReactiveAsyncComputed(fn *ir.Func) bool {
 	}
 	// Checker stores expression bodies as a single Return statement.
 	// Synthetic hoisted funcs are also shaped this way.
-	if len(fn.Loaded().Block) != 1 {
+	if len(fn.Block) != 1 {
 		return false
 	}
-	ret, ok := fn.Loaded().Block[0].(*ir.Return)
+	ret, ok := fn.Block[0].(*ir.Return)
 	if !ok || ret.Value == nil {
 		return false
 	}
@@ -383,7 +383,7 @@ func lowerNamedAsyncComputed(pkg *ir.Package, fn *ir.Func) error {
 	pkg.Vars = append(pkg.Vars, syntheticVar)
 
 	// The kicker's body: __async_foo = <orig body expr>
-	origRet := fn.Loaded().Block[0].(*ir.Return)
+	origRet := fn.Block[0].(*ir.Return)
 	kickerAssign := &ir.Assign{
 		Target: &ir.Ident{Name: stateVarName, Sym: syntheticVar, Type: retType},
 		Op:     ast.AssignSet,

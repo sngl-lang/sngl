@@ -593,7 +593,7 @@ func (p *placement) clearCopies(pkg *ir.Package) {
 		for _, fn := range r.funcs() {
 			inRecord[fn] = true
 			if guard := setterGuard(fn); guard != nil {
-				guard.Body = append(stampsAgain(append(slices.Clone(guard.Else), fn.Loaded().Block[1:]...), stamps), guard.Body...)
+				guard.Body = append(stampsAgain(append(slices.Clone(guard.Else), fn.Block[1:]...), stamps), guard.Body...)
 			}
 			for _, v := range stamps(fn) {
 				if !slices.Contains(vs, v) {

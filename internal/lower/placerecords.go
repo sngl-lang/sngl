@@ -114,7 +114,7 @@ func collectRecords(pkg *ir.Package) map[*ir.Component]*record {
 func bodyTops(comp *ir.Component) ([]string, *ir.Type) {
 	var made []string
 	var nodeType *ir.Type
-	for _, s := range comp.Loaded().Stmts {
+	for _, s := range comp.Stmts {
 		lv, ok := s.(*ir.LocalVar)
 		if !ok {
 			continue

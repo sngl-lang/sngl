@@ -192,7 +192,7 @@ func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o
 		if err := refuseBuildOnlyCalls(tpkg, target, false); err != nil {
 			return Result{}, err
 		}
-		ir.LoadAll(tpkg)
+		ir.ResolveLists(tpkg)
 		return Result{Target: target, Pkg: tpkg, Files: emitted, Warnings: optCfg.Warnings}, nil
 	}
 
@@ -228,7 +228,7 @@ func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o
 
 	// A backend follows references by hand, so every body the build names is
 	// its own before one starts.
-	ir.LoadAll(tpkg)
+	ir.ResolveLists(tpkg)
 	start = time.Now()
 	files, boilerplate, err := generate(o, tpkg, target, fileAssets, optCfg)
 	if err != nil {

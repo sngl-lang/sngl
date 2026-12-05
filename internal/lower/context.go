@@ -268,7 +268,7 @@ func computeReachability(pkg *ir.Package, extraFuncs []*ir.Func) Reachable {
 	funcs := contextFuncs(pkg, extraFuncs)
 
 	for _, fn := range funcs {
-		for ctx := range directContextReads(fn.Loaded().Block) {
+		for ctx := range directContextReads(fn.Block) {
 			reach.Funcs[ctx][fn] = true
 		}
 	}

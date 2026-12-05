@@ -156,7 +156,7 @@ func mappedRecords(sp *ir.Spread) (ir.Expr, *ir.Lambda) {
 		return nil, nil
 	}
 	fn, ok := call.Args[1].Value.(*ir.Lambda)
-	if !ok || fn.Func == nil || len(fn.Func.Params) != 1 || len(fn.Func.Loaded().Block) != 1 {
+	if !ok || fn.Func == nil || len(fn.Func.Params) != 1 || len(fn.Func.Block) != 1 {
 		return nil, nil
 	}
 	return recv, fn
@@ -164,7 +164,7 @@ func mappedRecords(sp *ir.Spread) (ir.Expr, *ir.Lambda) {
 
 // mappedRecord is the record fn maps iter's element at ix to.
 func mappedRecord(iter ir.Expr, fn *ir.Lambda, ix ir.Expr) *ir.StructLit {
-	ret, ok := fn.Func.Loaded().Block[0].(*ir.Return)
+	ret, ok := fn.Func.Block[0].(*ir.Return)
 	if !ok {
 		return nil
 	}

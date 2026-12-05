@@ -28,7 +28,7 @@ var passCMarshal = pass{
 //
 // Every body the program reaches is rewritten, not only the package's own: on
 // the interpreter a library declaration is called where it is declared. A
-// frozen declaration is one the program does not reach (ir.ClonePackageFor).
+// frozen declaration is one the program does not reach (ir.BuildOf).
 func CMarshal(pkg *ir.Package) error { return marshalC(pkg, "") }
 
 // marshalC is passCMarshal for a build in language, which calls a C
@@ -508,10 +508,10 @@ func convertArg(conv *ir.Func, arg ir.Expr) ir.Expr {
 }
 
 func exprBody(fn *ir.Func) ir.Expr {
-	if len(fn.Loaded().Block) != 1 {
+	if len(fn.Block) != 1 {
 		return nil
 	}
-	if r, ok := fn.Loaded().Block[0].(*ir.Return); ok {
+	if r, ok := fn.Block[0].(*ir.Return); ok {
 		return r.Value
 	}
 	return nil

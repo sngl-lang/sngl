@@ -36,9 +36,9 @@ func TestCloneMapsADeclarationsPackage(t *testing.T) {
 	}
 }
 
-// A clone for one target keeps that target's override bodies and empties the
+// A build for one target keeps that target's override bodies and empties the
 // rest, on both axes.
-func TestCloneForATargetKeepsItsOverrides(t *testing.T) {
+func TestBuildKeepsItsTargetsOverrides(t *testing.T) {
 	body := func() Override { return Override{Vars: []*Var{{Name: "v"}}} }
 	p := &Package{}
 	p.Components = []*Component{{
@@ -47,7 +47,7 @@ func TestCloneForATargetKeepsItsOverrides(t *testing.T) {
 		LanguageOverrides: map[string]Override{"go": body(), "js": body()},
 	}}
 
-	c := ClonePackageFor(p, "fyne", "go").Components[0]
+	c := BuildOf(p, "fyne", "go").Components[0]
 	for name, m := range map[string]map[string]Override{"fyne": c.PlatformOverrides, "go": c.LanguageOverrides} {
 		for key, o := range m {
 			if kept := len(o.Vars) > 0; kept != (key == name) {

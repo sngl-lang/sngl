@@ -161,7 +161,7 @@ func walkPackage(pkg *ir.Package, fns walkFuncs) {
 	for _, f := range pkg.Funcs {
 		if fns.stmts != nil && (fns.skip == nil || !fns.skip(f)) {
 			done[f] = true
-			f.Block = fns.stmts(f.Loaded().Block)
+			f.Block = fns.stmts(f.Block)
 		}
 	}
 	for _, comp := range pkg.Components {
@@ -192,10 +192,10 @@ func walkComponent(c *ir.Component, fns walkFuncs, done map[*ir.Func]bool) {
 	}
 	for _, f := range c.Funcs {
 		if fns.stmts != nil && !done[f] {
-			f.Block = fns.stmts(f.Loaded().Block)
+			f.Block = fns.stmts(f.Block)
 		}
 	}
 	if fns.stmts != nil {
-		c.Stmts = fns.stmts(c.Loaded().Stmts)
+		c.Stmts = fns.stmts(c.Stmts)
 	}
 }

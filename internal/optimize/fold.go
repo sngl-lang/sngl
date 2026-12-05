@@ -900,10 +900,10 @@ func identityMap(call *ir.Call) ir.Expr {
 		return nil
 	}
 	lam, ok := call.Args[1].Value.(*ir.Lambda)
-	if !ok || lam.Func == nil || len(lam.Func.Params) != 1 || len(lam.Func.Loaded().Block) != 1 {
+	if !ok || lam.Func == nil || len(lam.Func.Params) != 1 || len(lam.Func.Block) != 1 {
 		return nil
 	}
-	ret, ok := lam.Func.Loaded().Block[0].(*ir.Return)
+	ret, ok := lam.Func.Block[0].(*ir.Return)
 	if !ok {
 		return nil
 	}

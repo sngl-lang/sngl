@@ -190,7 +190,7 @@ func settleOnSet(c *ir.Component, setters, mounts []*ir.Func, reports map[*ir.Pa
 		if at < 0 {
 			continue
 		}
-		assign := setter.Loaded().Block[at].(*ir.Assign)
+		assign := setter.Block[at].(*ir.Assign)
 		id, ok := assign.Target.(*ir.Ident)
 		if !ok {
 			continue
@@ -392,7 +392,7 @@ func setterGuard(fn *ir.Func) *ir.If {
 	if len(fn.Block) == 0 {
 		return nil
 	}
-	guard, ok := fn.Loaded().Block[0].(*ir.If)
+	guard, ok := fn.Block[0].(*ir.If)
 	if !ok || len(guard.Body) != 1 {
 		return nil
 	}

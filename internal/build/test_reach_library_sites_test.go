@@ -93,7 +93,7 @@ func TestTestReachCopiesALibraryComponentPerSite(t *testing.T) {
 	for _, target := range librarySitesTargets[1:] {
 		lang, plat := target[0], target[1]
 		t.Run(plat, func(t *testing.T) {
-			b := ir.ClonePackageFor(pkg, plat, lang)
+			b := ir.BuildOf(pkg, plat, lang)
 			if err := optimize.Optimize(b, &optimize.Config{Platform: plat, Language: lang}); err != nil {
 				t.Fatal(err)
 			}

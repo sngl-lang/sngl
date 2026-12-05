@@ -61,7 +61,7 @@ ui.window {
 	if err != nil {
 		t.Fatal(err)
 	}
-	pkg := ir.ClonePackageFor(checked, "html", "js")
+	pkg := ir.BuildOf(checked, "html", "js")
 	if err := optimize.Optimize(pkg, &optimize.Config{Platform: "html", Language: "js"}); err != nil {
 		t.Fatal(err)
 	}
@@ -113,7 +113,7 @@ ui.window {
 }
 
 // TestSpecializationReadsTheCopysRecord holds specialization to what
-// ClonePackageFor recorded as overridden: a declaration left off the record
+// ir.BuildOf recorded as overridden: a declaration left off the record
 // keeps its declared body, though it carries an override for the target.
 func TestSpecializationReadsTheCopysRecord(t *testing.T) {
 	fsys := fstest.MapFS{"main.sngl": &fstest.MapFile{Data: []byte(`import ui "sngl:ui"
@@ -130,7 +130,7 @@ ui.window {
 	if err != nil {
 		t.Fatal(err)
 	}
-	pkg := ir.ClonePackageFor(checked, "html", "js")
+	pkg := ir.BuildOf(checked, "html", "js")
 	var window, text *ir.Component
 	kept := pkg.Overridden[:0:0]
 	for _, sym := range pkg.Overridden {
@@ -187,17 +187,19 @@ ui.window {
 		}
 		return out
 	}
-	was, now := ui(checked), ui(ir.ClonePackageFor(checked, "html", "js"))
+	was, now := ui(checked), ui(ir.BuildOf(checked, "html", "js"))
 	if now["text"] == nil || now["text"] == was["text"] {
 		t.Error("ui.text, which the program renders, was not copied")
 	}
 	if now["tabs"] == nil || now["tabs"] != was["tabs"] || !now["tabs"].Frozen {
 		t.Error("ui.tabs, which the program never names, was copied")
 	}
-	cp := ir.ClonePackageFor(checked, "html", "js")
-	for sym := range cp.Targets.Overrides {
+	cp := ir.BuildOf(checked, "html", "js")
+	// The overlay is the checked package's, which a build reads and does
+	// not copy; what it will specialize is what it recorded.
+	for _, sym := range cp.Overridden {
 		if c, ok := sym.(*ir.Component); ok && c == was["tabs"] {
-			t.Error("the copy's overlay still overrides ui.tabs")
+			t.Error("the build specializes ui.tabs, which the program never names")
 		}
 	}
 }

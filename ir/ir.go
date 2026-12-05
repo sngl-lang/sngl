@@ -83,7 +83,7 @@ type Package struct {
 	// as the check found them. Each package owns its overrides, so a build
 	// installs these on its copy beside the program's own (InstallOverlay).
 	Targets Overlay `json:"-"`
-	// Overridden is each declaration of a build's copy (ClonePackageFor) that
+	// Overridden is each declaration of a build's package (BuildOf) that
 	// carries an override for the target OverriddenFor names, in the order
 	// the copy was made. Specialization swaps these and asks no symbol table.
 	Overridden    []Symbol `json:"-"`

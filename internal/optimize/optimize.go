@@ -279,7 +279,7 @@ func Optimize(pkg *ir.Package, cfg *Config) error {
 	ir.SpecializeOverriddenBodies(pkg, cfg.Platform, cfg.Language, reach)
 	// A phase reads the bodies of the program's declarations where they
 	// stand, so a shared build has none of them unread.
-	ir.LoadLists(pkg)
+	ir.ResolveLists(pkg)
 	// A data family's slot is read as the list its call site's population
 	// renders, built before anything folds: the prop is otherwise unwritten,
 	// and would fold to its empty default. A second run finds no population

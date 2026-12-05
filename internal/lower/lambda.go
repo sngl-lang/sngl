@@ -881,7 +881,7 @@ func namesTypeParam(f *ir.Func) bool {
 		return true
 	}
 	found := false
-	for _, s := range f.Loaded().Block {
+	for _, s := range f.Block {
 		_ = ir.Walk(s, func(n ir.Node) error {
 			if e, ok := n.(ir.Expr); ok && open(e.ExprType()) {
 				found = true
@@ -895,7 +895,7 @@ func namesTypeParam(f *ir.Func) bool {
 
 func emits(f *ir.Func) bool {
 	found := false
-	for _, s := range f.Loaded().Block {
+	for _, s := range f.Block {
 		_ = ir.Walk(s, func(n ir.Node) error {
 			if _, ok := n.(*ir.Emit); ok {
 				found = true

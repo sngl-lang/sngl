@@ -483,19 +483,6 @@ func (w *rewriter) slotScope(s DynScope, callee *Component, slot string) DynScop
 }
 
 func (w *rewriter) stmts(stmts []Stmt) []Stmt {
-	// A body a shared build has not copied yet is copied now, and rewritten
-	// where its declaration holds it.
-	if u, ok := unloadedOf(stmts); ok {
-		stmts, _ = loaded(stmts)
-		stmts = w.stmts(stmts)
-		switch d := u.Decl.(type) {
-		case *Func:
-			d.Block = stmts
-		case *Component:
-			d.Stmts = stmts
-		}
-		return stmts
-	}
 	for i := range stmts {
 		if w.done {
 			break
@@ -637,7 +624,7 @@ func (w *rewriter) pkg(pkg *Package) {
 	}
 	for _, ctx := range pkg.Contexts {
 		// A library context the build does not reach is the checked one,
-		// shared with every build (ClonePackageFor).
+		// shared with every build.
 		if ctx.Frozen || ctx.Shared() {
 			continue
 		}

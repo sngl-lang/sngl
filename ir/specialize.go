@@ -128,7 +128,7 @@ func covers(recorded string, t target) bool {
 // rule SpecializeForTarget swaps one in with: the platform's entry, else the
 // language's. A reader that needs a target's body before or without the swap
 // asks here rather than ranging over the maps, which hold every target the
-// build names -- and, in a per-target clone (ClonePackageFor), only this one.
+// build names -- and, in a build (BuildOf), only this one.
 func ComponentOverride(comp *Component, platform, language string) (Override, bool) {
 	if comp == nil {
 		return Override{}, false

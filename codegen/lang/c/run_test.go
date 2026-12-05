@@ -176,7 +176,7 @@ func translate(t *testing.T, src []byte) []byte {
 			t.Fatalf("check: %s", d.Msg)
 		}
 	}
-	pkg = ir.ClonePackageFor(pkg, "none", "c")
+	pkg = ir.BuildOf(pkg, "none", "c")
 	// main.c calls the fixture's functions, which the IR cannot see, so a
 	// test calling each stands for it: a test is a root the shake keeps
 	// what it reaches from, and is itself never written.

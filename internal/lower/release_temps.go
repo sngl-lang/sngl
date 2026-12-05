@@ -61,7 +61,7 @@ var passReleaseTemps = pass{
 // ReleaseTemps is passReleaseTemps for the interpreter, which calls a library
 // declaration where it is declared, so every body the program reaches is
 // rewritten rather than the package's own. A frozen declaration is one the
-// program does not reach (ir.ClonePackageFor).
+// program does not reach (ir.BuildOf).
 func ReleaseTemps(pkg *ir.Package) error {
 	if pkg == nil {
 		return nil

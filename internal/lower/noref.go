@@ -585,7 +585,7 @@ func seedAddressedVarsInExpr(e ir.Expr, set map[*ir.Var]bool) {
 			seedAddressedVarsInExpr(x.Args[i].Value, set)
 		}
 		if x.ErrorHandler != nil && x.ErrorHandler.Func != nil {
-			for _, s := range x.ErrorHandler.Func.Loaded().Block {
+			for _, s := range x.ErrorHandler.Func.Block {
 				seedAddressedVarsInStmt(s, set)
 			}
 		}
@@ -615,13 +615,13 @@ func seedAddressedVarsInExpr(e ir.Expr, set map[*ir.Var]bool) {
 			}
 		}
 		if x.Func != nil {
-			for _, s := range x.Func.Loaded().Block {
+			for _, s := range x.Func.Block {
 				seedAddressedVarsInStmt(s, set)
 			}
 		}
 	case *ir.Lambda:
 		if x.Func != nil {
-			for _, s := range x.Func.Loaded().Block {
+			for _, s := range x.Func.Block {
 				seedAddressedVarsInStmt(s, set)
 			}
 		}
@@ -699,7 +699,7 @@ func seedAddressedVarsInStmt(s ir.Stmt, set map[*ir.Var]bool) {
 			seedAddressedVarsInStmt(t, set)
 		}
 		if n.Handler != nil && n.Handler.Func != nil {
-			for _, t := range n.Handler.Func.Loaded().Block {
+			for _, t := range n.Handler.Func.Block {
 				seedAddressedVarsInStmt(t, set)
 			}
 		}

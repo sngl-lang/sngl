@@ -407,7 +407,7 @@ func Lower(pkg *ir.Package, feats Features, opts Options) error {
 		}
 		// Between passes no declaration the program lists is unread: a pass
 		// reads their bodies where they stand.
-		ir.LoadLists(pkg)
+		ir.ResolveLists(pkg)
 		if err := p.apply(pkg, feats, opts); err != nil {
 			// A refusal written where the pass had no target in hand names
 			// the build's.

@@ -995,10 +995,10 @@ func recordField(e ir.Expr, name string) ir.Expr {
 		return x.Field(name)
 	case *ir.Call:
 		f := x.Func
-		if f == nil || len(f.Loaded().Block) != 1 || len(x.Args) != len(f.Params) {
+		if f == nil || len(f.Block) != 1 || len(x.Args) != len(f.Params) {
 			return nil
 		}
-		ret, ok := f.Loaded().Block[0].(*ir.Return)
+		ret, ok := f.Block[0].(*ir.Return)
 		if !ok {
 			return nil
 		}

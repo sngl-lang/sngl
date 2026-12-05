@@ -318,9 +318,6 @@ func (w *walker) slotScope(s DynScope, callee *Component, slot string) DynScope 
 }
 
 func (w *walker) stmts(stmts []Stmt) {
-	// A body a shared build has not copied yet is copied now: the checked
-	// statements name checked declarations, which are not the build's to read.
-	stmts, _ = loaded(stmts)
 	for i := range stmts {
 		if w.done {
 			break
