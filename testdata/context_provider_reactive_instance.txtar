@@ -29,7 +29,7 @@ output {
     }
 }
 
-context #label("a")
+component var label = "a"
 
 component show(n int) ui.node {
     ui.text(value="{label} {n}")

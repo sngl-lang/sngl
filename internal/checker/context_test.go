@@ -122,7 +122,7 @@ func checkSrc(t *testing.T, src string) []ir.Diagnostic {
 func TestContextNonConstDefaultAccepted(t *testing.T) {
 	errs := checkSrc(t, `
 var x = 1
-context #foo(x)
+component var foo = x
 window #home(title="t") { text(value="") }
 `)
 	if len(errs) != 0 {
@@ -130,10 +130,10 @@ window #home(title="t") { text(value="") }
 	}
 }
 
-// TestContextNoArgsRejected verifies that `context #foo()` with zero args is rejected.
+// TestContextNoArgsRejected verifies that `component var foo` with zero args is rejected.
 func TestContextNoArgsRejected(t *testing.T) {
 	errs := checkSrc(t, `
-context #foo()
+component var foo
 window #home(title="t") { text(value="") }
 `)
 	if len(errs) == 0 {
@@ -145,8 +145,8 @@ window #home(title="t") { text(value="") }
 // the same name produces a duplicate-declaration error.
 func TestContextDuplicateNameRejected(t *testing.T) {
 	errs := checkSrc(t, `
-context #foo("a")
-context #foo("b")
+component var foo = "a"
+component var foo = "b"
 window #home(title="t") { text(value="") }
 `)
 	if len(errs) == 0 {
@@ -227,7 +227,7 @@ func TestContextConsumerBasic(t *testing.T) {
 // TestContextAssignRejected verifies that assigning to a context name is rejected.
 func TestContextAssignRejected(t *testing.T) {
 	errs := checkSrc(t, `
-context #theme("light")
+component var theme = "light"
 window #home(title="t") {
     text(value="x", @click { theme = "dark" })
 }
@@ -240,7 +240,7 @@ window #home(title="t") {
 // TestContextVarInitRejected verifies that capturing a context into a local var is rejected.
 func TestContextVarInitRejected(t *testing.T) {
 	errs := checkSrc(t, `
-context #theme("light")
+component var theme = "light"
 window #home(title="t") {
     var t = theme
     text(value=t)

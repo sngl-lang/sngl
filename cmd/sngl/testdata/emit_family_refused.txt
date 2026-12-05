@@ -352,7 +352,7 @@ component text[go.language](full) {
     gen.node(open="{full}\n")
 }
 
-context #theme("light")
+component var theme = "light"
 
 theme("dark") {
     boundary(@error(e) {}) {

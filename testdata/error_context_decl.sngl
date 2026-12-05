@@ -1,11 +1,9 @@
 // Pins a context declaration and provider written with the wrong arguments.
 import ui "sngl:ui"
 
-context #theme("light")
-context #theme("dark")         // ERROR(check) "duplicate declaration of \"theme\""
-context #noDefault()           // ERROR(check) "context decl requires a default value"
-context #twoDefaults("a", "b") // ERROR(check) "context decl takes exactly one default value"
-context #namedDefault(v="a")   // ERROR(check) "context default must be positional"
+component var theme = "light"
+component var theme = "dark" // ERROR(check) "duplicate declaration of \"theme\""
+component var noDefault      // ERROR(check) "a context needs a default value"
 
 component main ui.node {
     theme() { // ERROR(check) "requires exactly one value argument"

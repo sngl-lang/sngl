@@ -940,9 +940,9 @@ func TestParseTypeParamConstraints(t *testing.T) {
 }
 
 func TestParseContextDecl(t *testing.T) {
-	// Context declarations are parsed as visual nodes at top level.
-	// The syntax is: context #identifier(arg)
-	doc := mustParse(t, `context #theme("light")
+	// A context declaration parses as an *ast.ContextDecl.
+	// The syntax is: component var name [Type] = default
+	doc := mustParse(t, `component var theme = "light"
 
 window #home(title="Home") {
     text(value="hello")
@@ -951,23 +951,18 @@ window #home(title="Home") {
 		t.Fatalf("expected 2 stmts, got %d", len(doc.Stmts))
 	}
 
-	// First statement should be the context declaration (as a CallStmt)
-	cs, ok := doc.Stmts[0].(*ast.CallStmt)
+	cd, ok := doc.Stmts[0].(*ast.ContextDecl)
 	if !ok {
-		t.Fatalf("expected CallStmt for context decl, got %T", doc.Stmts[0])
+		t.Fatalf("expected ContextDecl for context decl, got %T", doc.Stmts[0])
 	}
-
-	// The call's func should be the bare `context` identifier carrying the
-	// element-ref id (`context #theme`).
-	ident, ok := cs.Call.Func.(*ast.IdentExpr)
-	if !ok {
-		t.Fatalf("expected IdentExpr, got %T", cs.Call.Func)
+	if cd.Const {
+		t.Errorf("expected a `component var` (runtime) context, got const")
 	}
-	if ident.Name != "context" {
-		t.Errorf("expected callee 'context', got %q", ident.Name)
+	if cd.Name != "theme" {
+		t.Errorf("expected context name 'theme', got %q", cd.Name)
 	}
-	if cs.Call.ID != "theme" {
-		t.Errorf("expected element-ref id 'theme', got %q", cs.Call.ID)
+	if cd.Default == nil {
+		t.Errorf("expected a default expression")
 	}
 
 	// Second statement should be the window declaration

@@ -125,7 +125,7 @@ component page(name string, form = "", @back(), @open(name string, form string))
     }
 }
 
-context #shelf("none")
+component var shelf = "none"
 
 component main ui.node {
     shelf("local") {

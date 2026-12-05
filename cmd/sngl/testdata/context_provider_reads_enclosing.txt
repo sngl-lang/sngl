@@ -21,7 +21,7 @@ stdout 'ok'
 import . "sngl:ui"
 import . "sngl:test"
 
-context #depth(0)
+component var depth = 0
 
 component probe node {
     depth(depth + 1) {
@@ -43,7 +43,7 @@ window {
 import . "sngl:ui"
 import . "sngl:test"
 
-context #theme("light")
+component var theme = "light"
 
 component probe node {
     theme("dark") {

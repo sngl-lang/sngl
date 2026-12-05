@@ -4242,11 +4242,6 @@ func (c *checker) checkStmt(s ast.Stmt) ir.Stmt {
 		c.requireLoop(x.Pos, "continue")
 		return &ir.Continue{AST: x}
 	case *ast.CallStmt:
-		// context #id(...) is only valid at file top level; reject it here.
-		if c.isContextDeclCallStmt(x) {
-			c.error(x.Pos, "context decl only permitted at file top level")
-			return nil
-		}
 		// `tagged[int](v=1)`: a node written with its component's type
 		// arguments is a node like any other.
 		if ix, ok := x.Call.Func.(*ast.IndexExpr); ok {
@@ -4630,6 +4625,9 @@ func (c *checker) checkStmt(s ast.Stmt) ir.Stmt {
 		// peels it off before the children are checked). Neither reaches here,
 		// so what does is one written where it is neither.
 		c.error(x.Pos, "component %q: a component is declared at the root of a file or of a component body; inside a node's block a component declaration populates one of that node's slots", x.Name)
+		return nil
+	case *ast.ContextDecl:
+		c.error(x.Pos, "a context is declared at the root of a file: component var %s = default", x.Name)
 		return nil
 	case *ast.Import:
 		c.error(x.Pos, "an import may only be written at the root of a file")
@@ -5206,10 +5204,6 @@ func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 		// family's place.
 		if comp.IsFamily() {
 			c.error(vn.Pos, "%s is a family, which is named in a return position or a slot and never placed in a tree", comp.Name)
-			return nil
-		}
-		if comp.Builtin == ir.BuiltinContext {
-			c.error(vn.Pos, "%s declares a context, `%s #name(default)` at the top of a file, and is not a node", name, name)
 			return nil
 		}
 		// A stand-in for a target with no registry here declares no props and

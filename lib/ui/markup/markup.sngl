@@ -285,7 +285,7 @@ const darkPalette = Palette{keyword=#FF7B72, type=#FFA657, function=#D2A8FF, con
 // Material scheme, the defaults above where the host has none. A kind it sets
 // wins on every target, so an application with colors of its own sees them in
 // its code samples too.
-context #palette(Palette{})
+component var palette = Palette{}
 
 // The color `kind` is drawn in: the palette's where it sets one, and the
 // fallback's where it does not.
@@ -423,7 +423,7 @@ component caption(content ...component span) ui.node {
 // How deep the list nesting is, counted by `list` and read by `listItem`.
 // Zero is "not in a list at all", which is a `listItem` written on its own
 // and still has to render something.
-context #listDepth(0)
+component var listDepth = 0
 
 // The bullets, cycling by depth the way a document does: a nested list wants
 // to look different from the one it sits in, and after three levels the eye

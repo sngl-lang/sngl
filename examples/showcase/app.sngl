@@ -183,7 +183,7 @@ component I18nDemo ui.node {
 }
 
 // ----- 12. Reactive context ----------------------------------------
-// `context #name(default)` declares a value that flows down the tree
+// `component var name = default` declares a value that flows down the tree
 // without being threaded through every prop. Inside a window or
 // component, `name(value) { ... }` provides a value for the subtree;
 // any descendant reads it by referencing the bare name. Reads are
@@ -194,7 +194,7 @@ component I18nDemo ui.node {
 // rules; `i18n.locale("xx-YY") { ... }` overrides the active locale for the
 // nested subtree only.
 
-context #theme("light")
+component var theme = "light"
 
 component ThemedBox(label = "") ui.node {
     ui.text(value="{label}: {theme}", style={padding=8px})

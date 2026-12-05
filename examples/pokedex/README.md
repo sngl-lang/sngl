@@ -168,7 +168,7 @@ the species id out of the entry's URL put into `artwork`, a context holding
 where the artwork is:
 
 ```sngl
-context #artwork(`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/{id}.png`)
+component var artwork = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/{id}.png`
 ```
 
 A test provides one with no `{id}` in it, the harness's `/dot.png`, so no card

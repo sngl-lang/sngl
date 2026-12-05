@@ -31,7 +31,7 @@ struct Request {
 // that means to reach the network sets it to `network`:
 // `t.setContext(http.answer, http.network)`.
 #[marks.builtin("httpAnswer")]
-context[option[func(r Request) option[Response]]] #answer(null)
+component var answer option[func(r Request) option[Response]] = null
 
 // What a program answers outside a test: nothing, so each request goes to
 // the network.

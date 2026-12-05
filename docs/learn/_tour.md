@@ -905,14 +905,14 @@ ui.window {
 
 ## Reactive Context
 
-Some values are cross-cutting: a theme, a locale, the current user. Threading them through every prop is tedious. A *context* lets a value flow down the component tree implicitly: a `context #name(default)` declaration at the top level of a file introduces the name; inside any component or window, `name(value) { ... }` provides a value to its subtree; descendants read it by referencing the name.
+Some values are cross-cutting: a theme, a locale, the current user. Threading them through every prop is tedious. A *context* lets a value flow down the component tree implicitly: a `component var name = default` declaration at the top level of a file introduces the name; inside any component or window, `name(value) { ... }` provides a value to its subtree; descendants read it by referencing the name.
 
 Reads are reactive — when a provider's value changes, every consumer below it updates. Providers can nest; the inner block shadows the outer for its subtree only.
 
 ```sngl
 import ui "sngl:ui"
 
-context #theme("light")
+component var theme = "light"
 
 component Card(label = "") ui.node {
     ui.text(value="{label}: {theme}", style={padding=12px})

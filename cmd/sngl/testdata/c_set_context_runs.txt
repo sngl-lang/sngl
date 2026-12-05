@@ -17,7 +17,7 @@ stdout 'ok +3 tests, 0 failures'
 import test "sngl:test"
 import ui "sngl:ui"
 
-context[string] #greeting("hello")
+component var greeting string = "hello"
 
 component page ui.node {
     var said = ""

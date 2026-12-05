@@ -16,13 +16,13 @@ stdout 'ok   2 tests, 0 failures'
 import . "sngl:test"
 import . "sngl:ui"
 
-context #depth(1)
+component var depth = 1
 
 struct Theme {
     primary string
 }
 
-context #theme(Theme{primary="blue"})
+component var theme = Theme{primary="blue"}
 
 func show() => "{depth}:{theme.primary}"
 

@@ -20,7 +20,7 @@ grep '\[1, 2\]\.map\[string\]\(' first.sngl
 grep 't\.assert\(b=' first.sngl
 grep 'empty\[string\]\(\)' first.sngl
 grep 'Box\[int\]\{value=3\}' first.sngl
-grep 'context\[option\[User\]\] #who\(null\)' first.sngl
+grep 'component var who option\[User\] = null' first.sngl
 
 -- app.sngl --
 import . "sngl:test"
@@ -39,7 +39,7 @@ func empty[T any]() list[T] {
     return xs
 }
 
-context[option[User]] #who(null)
+component var who option[User] = null
 
 component main node {
     var box = Box[int]{value=3}

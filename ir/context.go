@@ -2,19 +2,21 @@ package ir
 
 import "duckfam.us/sngl/ast"
 
-// Context represents a top-level `context #name(default)` declaration.
-// Default is the checked default-value expression; Typ is its inferred
-// type. The lowering pass NoContext threads its value through every
-// reachable component as a hidden parameter.
-//
-// At source level, `context #name(default)` without a trailing body parses
-// as *ast.CallStmt (not *ast.VisualNode) — see Phase 1 parser note.
+// Context represents a top-level context declaration, `component var name =
+// default` (runtime) or `component const name = default` (compile-time).
+// Default is the checked default-value expression; Typ is its inferred type.
+// The lowering pass NoContext threads its value through every reachable
+// component as a hidden parameter.
 type Context struct {
-	AST *ast.CallStmt
+	AST *ast.ContextDecl
 	DeclInfo
 	Typ *Type
-	// TypeArgs are the type arguments the declaration wrote,
-	// `context[option[User]] #who(null)`: the first is Typ.
+	// Const is `component const`: a compile-time context, whose reads fold.
+	Const bool `json:",omitempty"`
+	// TypeArgs holds the type the declaration wrote explicitly, when it wrote
+	// one -- `component var who option[User] = null`. Empty when the default's
+	// type is enough; convert prints an annotation only when it is set, and
+	// TypeArgs[0] is Typ.
 	TypeArgs []*Type `json:",omitempty"`
 	Default  Expr
 	// Stdlib marks a context declared by the standard library rather than by

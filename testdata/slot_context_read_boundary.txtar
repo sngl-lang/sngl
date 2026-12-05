@@ -34,7 +34,7 @@ output {
     }
 }
 
-context #theme("light")
+component var theme = "light"
 
 component main node {
     var caught = ""

@@ -36,7 +36,7 @@ func shout(name string) string {
 }
 
 // What a chip says after its label.
-context #suffix("!")
+component var suffix = "!"
 
 // Composed on its own on android, since the provider around it hands it a
 // value of the context.

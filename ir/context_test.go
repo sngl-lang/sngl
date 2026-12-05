@@ -30,22 +30,24 @@ func TestConvertContextDecl(t *testing.T) {
 		},
 	}}
 	doc := Convert(pkg)
-	var cs *ast.CallStmt
+	var cd *ast.ContextDecl
 	for _, s := range doc.Stmts {
-		if c, ok := s.(*ast.CallStmt); ok {
-			cs = c
+		if c, ok := s.(*ast.ContextDecl); ok {
+			cd = c
 			break
 		}
 	}
-	if cs == nil {
-		t.Fatalf("Convert did not emit a CallStmt for the context decl")
+	if cd == nil {
+		t.Fatalf("Convert did not emit a ContextDecl for the context decl")
 	}
-	ident, ok := cs.Call.Func.(*ast.IdentExpr)
-	if !ok || ident.Name != "context" {
-		t.Fatalf("Convert emitted wrong Func shape: %T %+v", cs.Call.Func, ident)
+	if cd.Const {
+		t.Errorf("Const = true, want a runtime (var) context")
 	}
-	if cs.Call.ID != "theme" {
-		t.Errorf("ID = %q, want \"theme\"", cs.Call.ID)
+	if cd.Name != "theme" {
+		t.Errorf("Name = %q, want \"theme\"", cd.Name)
+	}
+	if cd.Default == nil {
+		t.Errorf("Default is nil, want the \"light\" literal")
 	}
 }
 

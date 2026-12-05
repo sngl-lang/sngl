@@ -63,7 +63,7 @@ INSERT INTO people (age, mood, seen, balance, tags) VALUES ($1, $2, $3, $4, $5);
 `)
 	contains(t, p.Source,
 		"import time \"sngl:time\"",
-		"context #source(\"\")",
+		"component var source = \"\"",
 		"enum Mood {\n    happy\n    #[json.identifier(\"not-sure\")]\n    notSure\n    sad\n}",
 		"struct GetPersonRow {\n    id      int64\n    age     int\n    height  option[float]\n    mood    Mood\n    born    option[time.date]\n    seen    time.datetime\n    balance string\n    func_   option[string]\n}",
 		"func getPersonCall(id int64, life async.Lifetime = async.forever) async.Result[option[GetPersonRow]]",
@@ -120,7 +120,7 @@ SELECT count(*) FROM books;
 SELECT id, lent FROM books WHERE lent;
 `)
 	contains(t, p.Source,
-		"context #source(\":memory:\")",
+		"component var source = \":memory:\"",
 		`"CREATE TABLE books (id INTEGER PRIMARY KEY, title TEXT NOT NULL, lent BOOLEAN NOT NULL)",`,
 		`"CREATE TRIGGER t AFTER INSERT ON books BEGIN\n  UPDATE books SET title = CASE WHEN title = '' THEN 'untitled;' ELSE title END WHERE id = new.id;\nEND",`,
 		`"CREATE INDEX books_title ON books (title)",`,

@@ -325,15 +325,14 @@ literal where nothing expects a unit type (`var d = 2s`) is an error.
 ### Element references
 
 An element reference is the `#`-token used as a postfix declaration tag: it
-names a visual node (`ui.button #submit(…)`) or a context declaration
-(`context #locale(…)`). Its value is the text after `#`, and — since the lexer
-does not split `#`-tokens by shape — that name may be any identifier, including
-one made of hex digits (`#deadbeef`). An element reference is never a standalone
-operand; in value position the same token is a [color literal](#color-literals)
-instead. A named node or context is reached elsewhere by its bare name (or, from
-a handle to its container, by ordinary field selection — `c.id.value`) — for
-example to read a node's state or drive its events in a test (see
-[Element references](#element-references-1)).
+names a visual node (`ui.button #submit(…)`). Its value is the text after `#`,
+and — since the lexer does not split `#`-tokens by shape — that name may be any
+identifier, including one made of hex digits (`#deadbeef`). An element reference
+is never a standalone operand; in value position the same token is a
+[color literal](#color-literals) instead. A named node is reached elsewhere by
+its bare name (or, from a handle to its container, by ordinary field selection —
+`c.id.value`) — for example to read a node's state or drive its events in a test
+(see [Element references](#element-references-1)).
 
 ### Macro attributes
 
@@ -2101,7 +2100,9 @@ A **component** is a reusable, parameterized fragment of user interface.
 <!-- BEGIN GENERATED: grammar-components -->
 
 ```ebnf
-ComponentDecl = "component" IDENT [ "." IDENT ] [ NameBracket ] [ "(" [ ParamList ] ")" ] [ Type ] [ StmtBlock ]
+ComponentDecl = 
+    "component" ( ( "var" | "const" ) IDENT [ Type ] [ "=" Expr ]
+    | IDENT [ "." IDENT ] [ NameBracket ] [ "(" [ ParamList ] ")" ] [ Type ] [ StmtBlock ] )
 
 ```
 
@@ -2469,15 +2470,15 @@ a layout, a drawing, or a menu.
 ### Contexts
 
 A context is a value supplied to a subtree rather than passed down as a
-parameter. `context #name(default)` at the root of a file declares one, typed by
-its default, and binds `name`; reading `name` anywhere yields the value supplied
-by the nearest enclosing provider, or the default. Instantiating the context as
-a node, `name(value) { … }`, provides `value` to everything under it:
+parameter. `component var name = default` at the root of a file declares one,
+typed by its default, and binds `name`; reading `name` anywhere yields the value
+supplied by the nearest enclosing provider, or the default. Instantiating the
+context as a node, `name(value) { … }`, provides `value` to everything under it:
 
 ```sngl
 import ui "sngl:ui"
 
-context #theme("light")
+component var theme = "light"
 
 component badge() ui.node {
     ui.text(value="theme: {theme}")
@@ -2492,13 +2493,11 @@ ui.window {
 ```
 
 A default whose type says too little -- `null`, an empty list -- states the
-context's type in brackets, and the default is held to it:
-`context[option[User]] #who(null)`.
+context's type between the name and `=`, and the default is held to it:
+`component var who option[User] = null`.
 
 A context may not be assigned, and may not be captured into a `var`, which
 would freeze the value and miss later changes; read it where it is used.
-`context` itself is only this declaration: written as a node anywhere, bare or
-with arguments, it is an error.
 
 ### Timers
 
@@ -3303,7 +3302,9 @@ EventParams = "(" [ ParamList ] ")"
 ```
 
 ```ebnf
-ComponentDecl = "component" IDENT [ "." IDENT ] [ NameBracket ] [ "(" [ ParamList ] ")" ] [ Type ] [ StmtBlock ]
+ComponentDecl = 
+    "component" ( ( "var" | "const" ) IDENT [ Type ] [ "=" Expr ]
+    | IDENT [ "." IDENT ] [ NameBracket ] [ "(" [ ParamList ] ")" ] [ Type ] [ StmtBlock ] )
 
 ```
 

@@ -221,7 +221,7 @@ window {
 -- proj/shapes/s.sngl --
 import ui "sngl:ui"
 
-context[int] #depth(3)
+component var depth int = 3
 
 component badge ui.node {
     ui.text(value="{depth}")

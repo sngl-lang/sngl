@@ -280,8 +280,8 @@ type CallExpr struct {
 	Func Expr
 	Args ArgList
 	// ID is the element-reference name from `Func #id(args)` declaration
-	// syntax (e.g. `button #inc(...)`, `context #locale(...)`). Empty for
-	// ordinary calls. Node declarations carry it onto VisualNode.ID.
+	// syntax (e.g. `button #inc(...)`). Empty for ordinary calls. Node
+	// declarations carry it onto VisualNode.ID.
 	ID string
 }
 

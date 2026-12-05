@@ -22,7 +22,7 @@ output {
     }
 }
 
-context #label("a")
+component var label = "a"
 
 component show(n int) ui.node {
     var k = 0

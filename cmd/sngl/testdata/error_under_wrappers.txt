@@ -29,7 +29,7 @@ stdout 'underFallback/testRaiseInFallbackIsCaught'
 import . "sngl:ui"
 import . "sngl:test"
 
-context #theme("light")
+component var theme = "light"
 
 component underProvider node {
     var caught = ""

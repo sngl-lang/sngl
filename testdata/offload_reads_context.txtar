@@ -14,7 +14,7 @@ output {
     }
 }
 
-context #server("https://example.com")
+component var server = "https://example.com"
 
 func lookup(key string, life async.Lifetime) async.Result[string] {
     match var r = http.get(url="{server}/{key}", life=life) {

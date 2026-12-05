@@ -4,7 +4,7 @@ import . "sngl:test"
 // t.setContext names the context it sets, so its first argument is a context
 // and nothing else: a string spelling the name named nothing, and was refused
 // only when the test ran.
-context #theme("light")
+component var theme = "light"
 
 component main node {
     text(value=theme)

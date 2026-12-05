@@ -30,7 +30,7 @@ output {
     }
 }
 
-context #depth(1)
+component var depth = 1
 
 var fromWindow = ""
 

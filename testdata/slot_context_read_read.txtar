@@ -35,7 +35,7 @@ output {
     }
 }
 
-context #theme("light")
+component var theme = "light"
 
 component framed(caption component) node {
     caption {

@@ -25,7 +25,7 @@ output {
 
 var initialTheme = "light"
 
-context #theme(initialTheme)
+component var theme = initialTheme
 
 component show ui.node {
     ui.text(value=theme)

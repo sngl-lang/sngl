@@ -1,11 +1,11 @@
 import . "sngl:ui"
 
 window #home(title="Home") {
-    context #theme("light") // ERROR(check) "context decl only permitted at file top level"
+    component var theme = "light" // ERROR(check) "a context is declared at the root of a file"
     text(value="hi")
 }
 
 component Widget node {
-    context #size(42) // ERROR(check) "context decl only permitted at file top level"
+    component var size = 42 // ERROR(check) "a context is declared at the root of a file"
     text(value="x")
 }

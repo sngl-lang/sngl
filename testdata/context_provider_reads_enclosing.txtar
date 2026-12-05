@@ -24,7 +24,7 @@ output {
 
 main()
 
-context #depth(0)
+component var depth = 0
 
 component main() root {
     ui.window(title="t") {

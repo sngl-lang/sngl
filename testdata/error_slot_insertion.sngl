@@ -134,7 +134,7 @@ component relayed(children ...component) node {
     }
 }
 
-context #tone("light")
+component var tone = "light"
 
 component toned(children ...component) node {
     tone("dark") {

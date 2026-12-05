@@ -38,7 +38,7 @@ window {
     page
 }
 -- p/p.sngl --
-context #server("default")
+component var server = "default"
 
 func where() string {
     return server

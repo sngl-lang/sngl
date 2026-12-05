@@ -26,7 +26,7 @@ output {
     }
 }
 
-context #theme("light")
+component var theme = "light"
 
 window #home(title="Home") {
     var name = "alpha"
