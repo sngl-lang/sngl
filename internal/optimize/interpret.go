@@ -325,7 +325,7 @@ func bodyUsesNativeCall(fn *ir.Func) bool {
 			walkExpr(x.Operand)
 		case *ir.Lambda:
 			if x.Func != nil {
-				for _, s := range x.Func.Block {
+				for _, s := range x.Func.Loaded().Block {
 					walkStmt(s)
 				}
 			}
@@ -374,7 +374,7 @@ func bodyUsesNativeCall(fn *ir.Func) bool {
 			walkExpr(x.Call)
 		}
 	}
-	for _, s := range fn.Block {
+	for _, s := range fn.Loaded().Block {
 		walkStmt(s)
 		if hasNative {
 			return true

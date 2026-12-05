@@ -6,6 +6,7 @@ import (
 	"reflect"
 	"slices"
 	"sync"
+	"unsafe"
 )
 
 // ShareBuilds selects the shared build: a build reads the checked package and
@@ -54,6 +55,15 @@ type Build struct {
 	// types maps a checked type to the build's: the same type with the
 	// declaration it names, and those its parts name, the build's shells.
 	types map[*Type]*Type
+	// reach is what the target reaches of the library, as ClonePackageFor
+	// reads it: a library package's lists hold the build's shells for what
+	// it holds and the checked declarations for the rest, which a pass that
+	// promotes one copies first (it asks Frozen).
+	reach *Reached
+	// share is each library declaration the target does not reach. The build
+	// has no shell of one: it stays the checked declaration wherever it is
+	// named, one pointer, as it does in a clone (unreachedLibrary).
+	share map[Symbol]bool
 }
 
 // NewBuild is the package a build of pkg for one target works on, in place of
@@ -82,6 +92,8 @@ func NewBuild(pkg *Package, platform, language string) *Package {
 	for _, t := range []*Type{TypInvalid, TypBool, TypInt, TypFloat, TypString, TypNull, TypVoid} {
 		b.types[t] = t
 	}
+	b.reach = ReachedFrom(pkg, platform, language)
+	b.share = unreachedLibrary(pkg, b.reach)
 	b.root = b.pkgShell(pkg)
 	out := b.root
 	// The package's own body and its output options are written where they
@@ -101,6 +113,11 @@ func NewBuild(pkg *Package, platform, language string) *Package {
 	}
 	for _, o := range []Overlay{pkg.Targets, pkg.Overlay} {
 		for sym, ov := range o.Overrides {
+			if b.share[sym] {
+				// An override of a declaration the target does not reach
+				// specializes nothing, as a clone drops it from its overlay.
+				continue
+			}
 			if _, ok := pick(b.only, ov.Platform, ov.Language); ok {
 				note(Of(out, sym))
 			}
@@ -120,11 +137,15 @@ func NewBuild(pkg *Package, platform, language string) *Package {
 		}
 	}
 	out.OverriddenFor = b.only.key()
+	LoadLists(out)
 	return out
 }
 
 func (b *Build) installOverlay(o Overlay) {
 	for sym, ov := range o.Overrides {
+		if b.share[sym] {
+			continue
+		}
 		var plat, lang *map[string]Override
 		switch d := Of(b.root, sym).(type) {
 		case *Component:
@@ -268,6 +289,11 @@ func (b *Build) of(v reflect.Value) reflect.Value {
 	if has, frozen := frozenOf(v); !has || !frozen {
 		return v
 	}
+	if len(b.share) > 0 {
+		if sym, ok := v.Interface().(Symbol); ok && b.share[sym] {
+			return v
+		}
+	}
 	return b.copyOf(v)
 }
 
@@ -357,6 +383,11 @@ func (b *Build) own(sh reflect.Value) {
 func (b *Build) ownWith(sh reflect.Value, own map[uintptr]bool) {
 	p := sh.Pointer()
 	if b.owned[p] {
+		return
+	}
+	if _, frozen := frozenOf(sh); frozen {
+		// A checked declaration the build has no shell of -- one the target
+		// does not reach -- is nobody's to own.
 		return
 	}
 	b.owned[p] = true
@@ -728,6 +759,14 @@ func (b *Build) pkgShell(q *Package) *Package {
 			case reflect.Slice:
 				if !f.IsNil() {
 					f.Set(cloneSlice(f))
+					if et := f.Type().Elem(); et.Kind() == reflect.Pointer && isDeclType(et.Elem()) {
+						for j := range f.Len() {
+							e := f.Index(j)
+							if sym, ok := e.Interface().(Symbol); ok && !e.IsNil() && !b.share[sym] {
+								e.Set(b.of(e))
+							}
+						}
+					}
 				}
 			case reflect.Map:
 				if !f.IsNil() {
@@ -793,6 +832,16 @@ type packaged interface{ declPkg() *Package }
 
 func (d *DeclInfo) declPkg() *Package { return d.Pkg }
 
+type swept interface{ markSwept() bool }
+
+// markSwept marks the declaration swept and reports whether it already was.
+func (d *DeclInfo) markSwept() bool {
+	self := uintptr(unsafe.Pointer(d))
+	was := d.SweptAt == self
+	d.SweptAt = self
+	return was
+}
+
 func (s *sweeper) walk(v reflect.Value) {
 	switch v.Kind() {
 	case reflect.Pointer:
@@ -813,14 +862,14 @@ func (s *sweeper) walk(v reflect.Value) {
 				return
 			}
 			s.pkgs = append(s.pkgs, p)
-		} else if d, ok := v.Interface().(packaged); ok {
-			if p := d.declPkg(); p != nil && p.Swept {
+		} else if d, ok := v.Interface().(swept); ok {
+			if d.markSwept() {
 				return
 			}
 		}
 		if idx := frozenIndex(t); idx != nil {
 			f := v.Elem().FieldByIndex(idx)
-			if f.Bool() && !isDeclInfoType(t) {
+			if f.Bool() && !isDeclInfoType(t) && t != packageType {
 				// Marked by an earlier sweep, with everything under it.
 				return
 			}
@@ -927,4 +976,348 @@ func (b *Build) ownNode(n Node) Node {
 	slot.Set(reflect.ValueOf(n))
 	b.fix(slot, false, true, nil)
 	return slot.Interface().(Node)
+}
+
+// Loaded is f with its body the build's own where f is a shared build's
+// shell that has not read it yet, and f as it stands otherwise. Code that
+// reads a body where it stands -- indexes Block, ranges over it, asks whether
+// it is one return -- asks first; a walk does it for itself.
+func (f *Func) Loaded() *Func {
+	if f != nil {
+		loaded(f.Block)
+	}
+	return f
+}
+
+// Loaded is Func.Loaded for a component's Stmts.
+func (c *Component) Loaded() *Component {
+	if c != nil {
+		loaded(c.Stmts)
+	}
+	return c
+}
+
+// LoadAll makes every body the build has a shell of the build's own, and
+// every body those name, until none is left unread: what a reader that
+// follows references by hand -- a backend -- needs before it starts.
+func LoadAll(pkg *Package) {
+	if pkg == nil || pkg.Build == nil {
+		return
+	}
+	b := pkg.Build
+	b.resolveLists(pkg)
+	for {
+		var todo []reflect.Value
+		for _, sh := range b.shells {
+			if b.owned[sh.Pointer()] {
+				continue
+			}
+			switch sh.Interface().(type) {
+			case *Func, *Component:
+				todo = append(todo, sh)
+			}
+		}
+		if len(todo) == 0 {
+			return
+		}
+		for _, sh := range todo {
+			b.own(sh)
+		}
+	}
+}
+
+// IsShared reports whether n is a checked package's node, which a build
+// copies before writing.
+func IsShared(n Node) bool { return n != nil && n.shared() }
+
+// declShared reports whether sym is a checked declaration, which a build
+// reads through its shell.
+func declShared(sym any) bool {
+	switch d := sym.(type) {
+	case *Func:
+		return d != nil && d.Frozen
+	case *Var:
+		return d != nil && d.Frozen
+	case *Param:
+		return d != nil && d.Frozen
+	case *Component:
+		return d != nil && d.Frozen
+	case *StructDef:
+		return d != nil && d.Frozen
+	case *EnumDef:
+		return d != nil && d.Frozen
+	case *Context:
+		return d != nil && d.Frozen
+	case *LoopVar:
+		return d != nil && d.Frozen
+	case *SlotDecl:
+		return d != nil && d.Frozen
+	case *UnitDef:
+		return d != nil && d.Frozen
+	}
+	return false
+}
+
+// resolveRefs has the reference edges of n, a node the build owns, name the
+// build's shells. A body the build copied already does; a node a pass made
+// from what it read off a checked body, or found by name in a scope, may not,
+// and a mutating walk settles each node it visits.
+func (b *Build) resolveRefs(n Node) {
+	switch x := n.(type) {
+	case *Ident:
+		if declShared(x.Sym) {
+			x.Sym = b.of(reflect.ValueOf(x.Sym)).Interface().(Symbol)
+		}
+	case *Call:
+		if declShared(x.Func) {
+			x.Func = b.of(reflect.ValueOf(x.Func)).Interface().(*Func)
+		}
+	case *NodeInst:
+		if declShared(x.Component) {
+			x.Component = b.of(reflect.ValueOf(x.Component)).Interface().(*Component)
+		}
+	case *StructLit:
+		if declShared(x.Def) {
+			x.Def = b.of(reflect.ValueOf(x.Def)).Interface().(*StructDef)
+		}
+	case *ContextRead:
+		if declShared(x.Ref) {
+			x.Ref = b.of(reflect.ValueOf(x.Ref)).Interface().(*Context)
+		}
+	case *ContextProvider:
+		if declShared(x.Ref) {
+			x.Ref = b.of(reflect.ValueOf(x.Ref)).Interface().(*Context)
+		}
+	case *Closure:
+		if declShared(x.Func) {
+			x.Func = b.of(reflect.ValueOf(x.Func)).Interface().(*Func)
+		}
+	case *LocalVar:
+		if declShared(x.Sym) {
+			x.Sym = b.of(reflect.ValueOf(x.Sym)).Interface().(*Var)
+		}
+	}
+}
+
+// SharedRefs describes up to limit reference edges under the bodies pkg's
+// build owns that still name a checked declaration rather than the build's
+// shell: what a pass left behind by building a node from something it read
+// off the checked package. Empty for a package that is no shared build's.
+// It is a debugging aid for moving passes to the shared build.
+func SharedRefs(pkg *Package, limit int) []string {
+	if pkg == nil || pkg.Build == nil {
+		return nil
+	}
+	b := pkg.Build
+	var out []string
+	note := func(in, edge string, sym any) {
+		if len(out) < limit && declShared(sym) {
+			name := ""
+			if s, ok := sym.(Symbol); ok {
+				name = s.SymName()
+			}
+			out = append(out, fmt.Sprintf("%s: %s names checked %T %s", in, edge, sym, name))
+		}
+	}
+	check := func(in string, root any) {
+		w := walker{visit: func(n Node) error {
+			if n.shared() {
+				if len(out) < limit {
+					out = append(out, fmt.Sprintf("%s: holds a shared %T", in, n))
+				}
+				return SkipDir
+			}
+			switch x := n.(type) {
+			case *Ident:
+				note(in, "Ident "+x.Name, x.Sym)
+			case *Call:
+				note(in, "Call", x.Func)
+			case *NodeInst:
+				note(in, "NodeInst "+x.Name, x.Component)
+			case *StructLit:
+				note(in, "StructLit", x.Def)
+			case *ContextRead:
+				note(in, "ContextRead", x.Ref)
+			case *Closure:
+				note(in, "Closure", x.Func)
+			case *LocalVar:
+				note(in, "LocalVar "+x.Name, x.Sym)
+			}
+			return nil
+		}}
+		switch r := root.(type) {
+		case []Stmt:
+			if _, un := unloadedOf(r); !un {
+				w.stmts(r)
+			}
+		case Expr:
+			w.expr(r)
+		}
+	}
+	var fn func(in string, f *Func)
+	fn = func(in string, f *Func) {
+		if f == nil {
+			return
+		}
+		if f.Frozen {
+			if len(out) < limit {
+				out = append(out, fmt.Sprintf("%s: the list holds checked func %s", in, f.Name))
+			}
+			return
+		}
+		for _, p := range f.Params {
+			if p != nil && p.Frozen && len(out) < limit {
+				out = append(out, fmt.Sprintf("%s func %s: checked param %s", in, f.Name, p.Name))
+			}
+		}
+		check(in+" func "+f.Name, f.Block)
+	}
+	for _, f := range pkg.Funcs {
+		fn("pkg", f)
+	}
+	for _, c := range pkg.Components {
+		if c == nil {
+			continue
+		}
+		if c.Frozen {
+			if len(out) < limit {
+				out = append(out, "pkg: the list holds checked component "+c.Name)
+			}
+			continue
+		}
+		check("component "+c.Name, c.Stmts)
+		for _, f := range c.Funcs {
+			fn("component "+c.Name, f)
+		}
+		for _, v := range c.Vars {
+			if v != nil {
+				check("component "+c.Name+" var "+v.Name, v.Init)
+			}
+		}
+	}
+	for _, v := range pkg.Vars {
+		if v != nil {
+			check("var "+v.Name, v.Init)
+		}
+	}
+	check("pkg body", pkg.Body)
+	_ = b
+	return out
+}
+
+// LoadLists makes the body of every declaration pkg lists the build's own:
+// its funcs, its components and their methods. A pass reads the bodies of the
+// program's declarations where they stand, all over, so between passes none
+// of them is a placeholder; a library declaration the program only names
+// stays unread until something asks (Loaded, Own, a walk).
+func LoadLists(pkg *Package) {
+	if pkg == nil || pkg.Build == nil {
+		return
+	}
+	b := pkg.Build
+	b.resolveLists(pkg)
+	for _, f := range pkg.Funcs {
+		if f != nil {
+			b.loadDecl(reflect.ValueOf(f))
+		}
+	}
+	for _, c := range pkg.Components {
+		if c == nil {
+			continue
+		}
+		b.loadDecl(reflect.ValueOf(c))
+		for _, f := range c.Funcs {
+			if f != nil {
+				b.loadDecl(reflect.ValueOf(f))
+			}
+		}
+	}
+}
+
+// loadDecl owns the shell sh where it is one and is not yet owned.
+func (b *Build) loadDecl(sh reflect.Value) {
+	if _, mine := b.canon[sh.Pointer()]; mine && !b.owned[sh.Pointer()] {
+		b.own(sh)
+	}
+}
+
+// Unswept describes up to limit structs reachable from pkg that carry a
+// Frozen mark FreezeShared left unset, each with the path of fields that
+// reaches it: a debugging aid for the sweep itself.
+func Unswept(pkg *Package, limit int) []string {
+	var out []string
+	seen := map[uintptr]bool{}
+	var walk func(v reflect.Value, path string)
+	walk = func(v reflect.Value, path string) {
+		if len(out) >= limit {
+			return
+		}
+		switch v.Kind() {
+		case reflect.Pointer:
+			if v.IsNil() || !isIRType(v.Type().Elem()) || v.Type().Elem().Kind() != reflect.Struct || v.Type().Elem() == buildType {
+				return
+			}
+			if seen[v.Pointer()] {
+				return
+			}
+			seen[v.Pointer()] = true
+			if p, ok := v.Interface().(*Package); ok && p.Build != nil {
+				return
+			}
+			if has, frozen := frozenOf(v); has && !frozen {
+				out = append(out, fmt.Sprintf("%s (%s)", path, v.Type()))
+				return
+			}
+			walk(v.Elem(), path)
+		case reflect.Interface:
+			if !v.IsNil() {
+				walk(v.Elem(), path)
+			}
+		case reflect.Struct:
+			if !isIRType(v.Type()) {
+				return
+			}
+			for i := range v.NumField() {
+				if v.Type().Field(i).IsExported() {
+					walk(v.Field(i), path+"."+v.Type().Field(i).Name)
+				}
+			}
+		case reflect.Slice, reflect.Array:
+			for i := range v.Len() {
+				walk(v.Index(i), path+"[]")
+			}
+		case reflect.Map:
+			iter := v.MapRange()
+			for iter.Next() {
+				walk(iter.Key(), path+"{key}")
+				walk(iter.Value(), path+"{}")
+			}
+		}
+	}
+	walk(reflect.ValueOf(pkg), "pkg")
+	return out
+}
+
+// namesShared reports whether a reference edge of n names a checked
+// declaration (resolveRefs).
+func namesShared(n Node) bool {
+	switch x := n.(type) {
+	case *Ident:
+		return declShared(x.Sym)
+	case *Call:
+		return declShared(x.Func)
+	case *NodeInst:
+		return declShared(x.Component)
+	case *StructLit:
+		return declShared(x.Def)
+	case *ContextRead:
+		return declShared(x.Ref)
+	case *ContextProvider:
+		return declShared(x.Ref)
+	case *Closure:
+		return declShared(x.Func)
+	case *LocalVar:
+		return declShared(x.Sym)
+	}
+	return false
 }

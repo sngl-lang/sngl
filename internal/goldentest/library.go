@@ -61,6 +61,11 @@ func (g *libraryGuard) around(pkg *ir.Package, build func() error) error {
 		// The marks a shared build puts on what it shares are not a write
 		// this guard is for; they are made before it looks.
 		ir.FreezeShared(pkg)
+		if os.Getenv("SNGL_SHARE_UNSWEPT") != "" {
+			if u := ir.Unswept(pkg, 8); len(u) > 0 {
+				fmt.Fprintf(os.Stderr, "UNSWEPT:\n  %s\n", strings.Join(u, "\n  "))
+			}
+		}
 	}
 	before := g.program.Of(pkg)
 	g.baseline()

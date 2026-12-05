@@ -1738,7 +1738,7 @@ func (st *inlineCompState) spliceLifted(body []ir.Stmt, varStart, funcStart int,
 		// which reads the splice's props: `all.filter(func(f) => f !=
 		// picked())` called the component's own `picked`, whose prop read
 		// the build folded to the prop's default.
-		for _, s := range f.Block {
+		for _, s := range f.Loaded().Block {
 			_ = ir.Walk(s, func(n ir.Node) error {
 				switch x := n.(type) {
 				case *ir.Closure:

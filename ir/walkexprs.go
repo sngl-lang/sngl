@@ -167,6 +167,11 @@ type rewriter struct {
 	// build is the shared build whose declarations the walk is entering,
 	// known from the package it started at or the first declaration it met.
 	build *Build
+	// rootOf is what the walk started at, kept to find the build by where a
+	// walk over a bare list or expression meets a shared node (buildNamedIn).
+	rootOf any
+	// sought says buildNamedIn has been asked and had no answer.
+	sought bool
 	// scoped turns the binders on, and scope is what the node being visited
 	// stands under (RewriteScoped). A plain rewrite pays for neither.
 	scoped bool
@@ -179,13 +184,32 @@ type rewriter struct {
 // into its children.
 func (w *rewriter) step(n Node) (repl Node, descend bool) {
 	if n.shared() {
-		// A shared node under a declaration the build owns: a pass put it
-		// there -- a default spliced into a call, an override's body swapped
-		// in. It is copied where it stands, the walk writing the copy back.
+		// A shared node in what a build is rewriting: a pass put it there --
+		// a default spliced into a call, an override's body swapped in. It is
+		// copied where it stands, the walk writing the copy back. A walk that
+		// knows whose it is copies it naming that build's declarations; one
+		// handed a bare list or expression naming none of them copies it as
+		// written, and the next walk that does know resolves what it names.
 		if w.build == nil {
-			panic(fmt.Sprintf("ir.Rewrite: reached a shared %T outside any build's declaration: the declaration it is in must be the build's own first (ir.Own)", n))
+			w.build = buildNamedIn(w.rootOf)
 		}
-		n = w.build.ownNode(n)
+		if w.build != nil {
+			n = w.build.ownNode(n)
+		} else {
+			c := newCloner()
+			c.shareDecls = true
+			n = c.clone(reflect.ValueOf(n)).Interface().(Node)
+		}
+	} else if w.build != nil {
+		w.build.resolveRefs(n)
+	} else if !w.sought && namesShared(n) {
+		// A walk over a bare list that names a checked declaration: it is a
+		// build's, with a node some pass made from what it read off the
+		// checked package. Whose is found once, by what else the list names.
+		w.sought = true
+		if w.build = buildNamedIn(w.rootOf); w.build != nil {
+			w.build.resolveRefs(n)
+		}
 	}
 	var nn Node
 	var err error
@@ -603,6 +627,7 @@ func (w *rewriter) pkg(pkg *Package) {
 }
 
 func (w *rewriter) root(root any) {
+	w.rootOf = root
 	switch r := root.(type) {
 	case nil:
 		// no-op
@@ -646,4 +671,56 @@ func (w *rewriter) own(decl any, frozen bool, pkg *Package) {
 	if _, mine := w.build.canon[v.Pointer()]; mine {
 		w.build.own(v)
 	}
+}
+
+// buildNamedIn is the shared build some declaration named under root is a
+// shell of, or nil: how a walk handed a bare statement list or expression,
+// with no declaration to ask, learns whose it is. The list is a build's --
+// one of its passes is rewriting it -- so what it names are that build's
+// shells, apart from a shared node a pass spliced in, which is why the walk
+// is asking.
+func buildNamedIn(root any) *Build {
+	var found *Build
+	note := func(sym any) bool {
+		if d, ok := sym.(packaged); ok && d != nil {
+			if b := ownerBuild(d.declPkg()); b != nil {
+				found = b
+				return true
+			}
+		}
+		return false
+	}
+	w := walker{visit: func(n Node) error {
+		if n.shared() {
+			return SkipDir
+		}
+		switch x := n.(type) {
+		case *Ident:
+			if x.Sym != nil && note(x.Sym) {
+				return SkipAll
+			}
+		case *Call:
+			if x.Func != nil && note(x.Func) {
+				return SkipAll
+			}
+		case *NodeInst:
+			if x.Component != nil && note(x.Component) {
+				return SkipAll
+			}
+		case *StructLit:
+			if x.Def != nil && note(x.Def) {
+				return SkipAll
+			}
+		}
+		return nil
+	}}
+	switch r := root.(type) {
+	case []Stmt:
+		w.stmts(r)
+	case Stmt:
+		w.stmt(r)
+	case Expr:
+		w.expr(r)
+	}
+	return found
 }

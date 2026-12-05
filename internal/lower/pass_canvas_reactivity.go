@@ -396,7 +396,7 @@ func injectIntoFuncs(funcs []*ir.Func, stateVars map[*ir.Var]bool, canvases []ca
 			continue
 		}
 		redrawIfWrites(&fn.Block, stateVars, canvases)
-		for _, l := range lambdaFuncsIn(fn.Block) {
+		for _, l := range lambdaFuncsIn(fn.Loaded().Block) {
 			redrawIfWrites(&l.Block, stateVars, canvases)
 		}
 	}

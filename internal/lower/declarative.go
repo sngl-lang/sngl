@@ -522,8 +522,8 @@ func spliceBody(fn *ir.Func) ir.Expr {
 	if body := exprBody(fn); body != nil {
 		return body
 	}
-	if len(fn.Block) == 1 {
-		if cs, ok := fn.Block[0].(*ir.CallStmt); ok {
+	if len(fn.Loaded().Block) == 1 {
+		if cs, ok := fn.Loaded().Block[0].(*ir.CallStmt); ok {
 			return cs.Call
 		}
 	}
@@ -815,7 +815,7 @@ func destroyBuiltInstances(comp *ir.Component, st *declarativeState) {
 		}
 		return out
 	}
-	for _, s := range top(comp.Stmts) {
+	for _, s := range top(comp.Loaded().Stmts) {
 		lv, ok := s.(*ir.LocalVar)
 		if !ok {
 			continue

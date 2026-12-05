@@ -3,8 +3,10 @@ package lower
 import (
 	"errors"
 	"fmt"
+	"os"
 	"slices"
 	"strconv"
+	"strings"
 
 	"duckfam.us/sngl/internal/imports"
 	"duckfam.us/sngl/ir"
@@ -401,10 +403,27 @@ func Lower(pkg *ir.Package, feats Features, opts Options) error {
 	pkg.Consts = slices.DeleteFunc(pkg.Consts, ir.IsHostValue)
 	pkg.Vars = slices.DeleteFunc(pkg.Vars, ir.IsHostValue)
 
+	traceRefs, prevPass := os.Getenv("SNGL_SHARE_REFS") != "", ""
+	if traceRefs {
+		if refs := ir.SharedRefs(pkg, 6); len(refs) > 0 {
+			fmt.Fprintf(os.Stderr, "SHAREREFS before lowering:\n  %s\n", strings.Join(refs, "\n  "))
+			traceRefs = false
+		}
+	}
 	for _, p := range passes {
 		if !p.enabled(feats) {
 			continue
 		}
+		if traceRefs && prevPass != "" {
+			if refs := ir.SharedRefs(pkg, 6); len(refs) > 0 {
+				traceRefs = false
+				fmt.Fprintf(os.Stderr, "SHAREREFS after pass %s:\n  %s\n", prevPass, strings.Join(refs, "\n  "))
+			}
+		}
+		prevPass = p.name
+		// Between passes no declaration the program lists is unread: a pass
+		// reads their bodies where they stand.
+		ir.LoadLists(pkg)
 		if err := p.apply(pkg, feats, opts); err != nil {
 			// A refusal written where the pass had no target in hand names
 			// the build's.

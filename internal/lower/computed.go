@@ -66,10 +66,10 @@ func collectComputed(funcs []*ir.Func, out map[*ir.Func]ir.Expr) {
 		if !isComputed(f) {
 			continue
 		}
-		if len(f.Block) != 1 {
+		if len(f.Loaded().Block) != 1 {
 			continue
 		}
-		ret, ok := f.Block[0].(*ir.Return)
+		ret, ok := f.Loaded().Block[0].(*ir.Return)
 		if !ok || ret.Value == nil {
 			continue
 		}

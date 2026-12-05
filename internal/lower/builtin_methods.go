@@ -288,10 +288,10 @@ func (b *builtinMethods) packType(t *ir.Type) *ir.Type {
 func inlineSettled(call *ir.Call, depth int) ir.Expr {
 	fn := call.Func
 	if depth > 8 || fn == nil || fn.PkgPath() == "" || fn.Intrinsic != "" || fn.Foreign.Path != "" ||
-		len(fn.TypeParams) > 0 || len(fn.RecvTypeParams) > 0 || fn.RecvParam != nil || len(fn.Block) != 1 {
+		len(fn.TypeParams) > 0 || len(fn.RecvTypeParams) > 0 || fn.RecvParam != nil || len(fn.Loaded().Block) != 1 {
 		return nil
 	}
-	ret, ok := fn.Block[0].(*ir.Return)
+	ret, ok := fn.Loaded().Block[0].(*ir.Return)
 	if !ok || ret.Value == nil {
 		return nil
 	}

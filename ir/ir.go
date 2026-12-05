@@ -685,6 +685,14 @@ func TargetPackages(pkg *Package) []*Package {
 			}
 		}
 	}
+	if pkg.Build != nil {
+		// The overlay is the checked package's, shared; a build reads the
+		// packages it names as its own, whose lists hold its shells.
+		for i, p := range out {
+			out[i] = pkg.Build.pkgShell(p)
+		}
+		out = slices.Compact(out)
+	}
 	slices.SortFunc(out, func(a, b *Package) int { return strings.Compare(a.Path, b.Path) })
 	return out
 }
@@ -822,6 +830,13 @@ type DeclInfo struct {
 	Pkg *Package `json:"-"`
 	// Frozen says the check that declared it has ended (Freeze). A copy is not.
 	Frozen bool `json:"-"`
+	// SweptAt is this DeclInfo's own address once a shared build has marked
+	// the declaration and everything under it frozen (FreezeShared), which
+	// Freeze alone does not: it marks the declarations a package lists and
+	// nothing they own. An address rather than a flag because a declaration
+	// is copied as a struct here and there -- a method bound at its
+	// receiver's types -- and a copy must not claim the sweep was under it.
+	SweptAt uintptr `json:"-"`
 	// Doc is the doc comment of a declaration a scheme imported; a SNGL
 	// declaration's own is read off its AST.
 	Doc string `json:",omitempty"`

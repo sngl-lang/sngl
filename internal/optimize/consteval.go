@@ -1582,10 +1582,10 @@ func evalListLambda(id string, args []any, ctx *evalCtx) (any, bool) {
 		isList = true
 	}
 	fn, isFn := args[1].(constLambda)
-	if !isList || !isFn || len(fn.lam.Func.Params) != 1 || len(fn.lam.Func.Block) != 1 {
+	if !isList || !isFn || len(fn.lam.Func.Params) != 1 || len(fn.lam.Func.Loaded().Block) != 1 {
 		return nil, false
 	}
-	ret, isRet := fn.lam.Func.Block[0].(*ir.Return)
+	ret, isRet := fn.lam.Func.Loaded().Block[0].(*ir.Return)
 	if !isRet || ret.Value == nil {
 		return nil, false
 	}

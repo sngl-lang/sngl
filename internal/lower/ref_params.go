@@ -823,7 +823,7 @@ func (rp *refParams) rewriteBody(f *ir.Func) {
 	rewriteReturns(f.Block, handBack)
 	if n := len(f.Block); n == 0 {
 		f.Block = append(f.Block, &ir.Return{Value: handBack(nil)})
-	} else if _, ok := f.Block[n-1].(*ir.Return); !ok {
+	} else if _, ok := f.Loaded().Block[n-1].(*ir.Return); !ok {
 		f.Block = append(f.Block, &ir.Return{Value: handBack(nil)})
 	}
 	f.Block = append(prelude, f.Block...)

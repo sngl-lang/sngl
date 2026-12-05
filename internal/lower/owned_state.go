@@ -300,10 +300,10 @@ func cellIndex(c *ir.Component, fn *ir.Func, reads []ir.Symbol) int {
 // derivedExpr is what fn computes, where its body is one expression that
 // does not name its receiver, which a var's initializer has no binding for.
 func derivedExpr(fn *ir.Func) ir.Expr {
-	if len(fn.Block) != 1 {
+	if len(fn.Loaded().Block) != 1 {
 		return nil
 	}
-	ret, ok := fn.Block[0].(*ir.Return)
+	ret, ok := fn.Loaded().Block[0].(*ir.Return)
 	if !ok || ret.Value == nil {
 		return nil
 	}
@@ -870,7 +870,7 @@ func (st *ownedStateRun) holderRead(e ir.Expr) bool {
 // timer's `@tick`, a component function -- are released when the node
 // unmounts. A call no component encloses is the checker's to refuse.
 func (st *ownedStateRun) retain(c *ir.Component) {
-	for _, n := range effectNodes(c.Stmts) {
+	for _, n := range effectNodes(c.Loaded().Stmts) {
 		var cells []*ir.Var
 		for _, h := range n.Handlers {
 			if h.Name == ir.EffectUnmount || h.Func == nil {

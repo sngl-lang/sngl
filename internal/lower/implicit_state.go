@@ -440,7 +440,7 @@ func wrappedNode(n *ir.NodeInst) *ir.NodeInst {
 	if n.Wraps == nil || n.Component == nil || len(n.Component.Stmts) != 1 {
 		return nil
 	}
-	inner, _ := n.Component.Stmts[0].(*ir.NodeInst)
+	inner, _ := n.Component.Loaded().Stmts[0].(*ir.NodeInst)
 	return inner
 }
 

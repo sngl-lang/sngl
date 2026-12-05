@@ -550,8 +550,8 @@ func (ti *testInstance) inlineStmt(call *ir.Call, inlining []*ir.Func) ([]ir.Stm
 // has to be one `return` of.
 func (ti *testInstance) inlineValue(call *ir.Call, inlining []*ir.Func) (ir.Expr, error) {
 	fn := call.Func
-	ret, ok := fn.Block[0].(*ir.Return)
-	if len(fn.Block) != 1 || !ok || ret.Value == nil {
+	ret, ok := fn.Loaded().Block[0].(*ir.Return)
+	if len(fn.Loaded().Block) != 1 || !ok || ret.Value == nil {
 		return nil, fmt.Errorf("%s: `%s` is handed the test's instance, so it is inlined into the test, and is called for a value it does more than return", calleePos(call), fn.Name)
 	}
 	env, _, err := ti.bind(call, inlining, false)

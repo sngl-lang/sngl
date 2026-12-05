@@ -352,7 +352,7 @@ func planOf(t reflect.Type) []fieldKind {
 
 func fieldKindOf(t reflect.Type, name string) fieldKind {
 	switch {
-	case name == "Frozen", t == packageType && (name == "Build" || name == "Swept"):
+	case name == "Frozen", name == "SweptAt", t == packageType && (name == "Build" || name == "Swept"):
 		return fieldSkip
 	case name == "Func" && carriesFuncBody(t):
 		return fieldFuncBody

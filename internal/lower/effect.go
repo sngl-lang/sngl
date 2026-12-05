@@ -1200,7 +1200,7 @@ func (st *effectState) checkHandlerScope(n *ir.NodeInst, frames []effectFrame) e
 			continue
 		}
 		var found string
-		for _, s := range h.Func.Block {
+		for _, s := range h.Func.Loaded().Block {
 			_ = ir.WalkExprs(s, func(e ir.Expr) error {
 				if id, isIdent := e.(*ir.Ident); isIdent {
 					if lv, isLoop := id.Sym.(*ir.LoopVar); isLoop && found == "" {

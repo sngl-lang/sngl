@@ -508,10 +508,10 @@ func convertArg(conv *ir.Func, arg ir.Expr) ir.Expr {
 }
 
 func exprBody(fn *ir.Func) ir.Expr {
-	if len(fn.Block) != 1 {
+	if len(fn.Loaded().Block) != 1 {
 		return nil
 	}
-	if r, ok := fn.Block[0].(*ir.Return); ok {
+	if r, ok := fn.Loaded().Block[0].(*ir.Return); ok {
 		return r.Value
 	}
 	return nil

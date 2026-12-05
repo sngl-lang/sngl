@@ -346,7 +346,7 @@ func liftHandler(h *ir.EventHandler, l *lift, bound []*ir.Param, inner []ir.Symb
 	for _, p := range reads {
 		emit.Args = append(emit.Args, ir.CallArg{Value: &ir.Ident{Name: p.Name, Type: p.Type, Sym: p}})
 	}
-	for _, v := range symsRead(h.Func.Block, inner) {
+	for _, v := range symsRead(h.Func.Loaded().Block, inner) {
 		p := &ir.Param{Name: name + "_" + v.SymName(), Type: v.SymType()}
 		rebind(h.Func.Block, v, p)
 		reads = append(reads, p)

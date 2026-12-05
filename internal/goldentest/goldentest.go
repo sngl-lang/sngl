@@ -520,7 +520,14 @@ func sortedKeys(m map[string][]byte) []string {
 
 // firstDiff reports the first differing line with a little context, because a
 // generated file is long and a whole-file dump buries the one line that moved.
+var dumpSeq int
+
 func firstDiff(want, got string) string {
+	if dir := os.Getenv("SNGL_SHARE_DUMP"); dir != "" {
+		dumpSeq++
+		_ = os.WriteFile(filepath.Join(dir, fmt.Sprintf("want%d.txt", dumpSeq)), []byte(want), 0o644)
+		_ = os.WriteFile(filepath.Join(dir, fmt.Sprintf("got%d.txt", dumpSeq)), []byte(got), 0o644)
+	}
 	wl, gl := strings.Split(want, "\n"), strings.Split(got, "\n")
 	for i := 0; i < len(wl) || i < len(gl); i++ {
 		w, g := "", ""

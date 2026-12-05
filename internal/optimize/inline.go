@@ -83,10 +83,10 @@ func inlineCall(call *ir.Call, ctx *evalCtx) ir.Expr {
 	if !hasWrittenBody(f) {
 		return nil // a signature's placeholder return answers nothing
 	}
-	if len(f.Block) != 1 {
+	if len(f.Loaded().Block) != 1 {
 		return nil // only inline single-expression functions
 	}
-	ret, ok := f.Block[0].(*ir.Return)
+	ret, ok := f.Loaded().Block[0].(*ir.Return)
 	if !ok || ret.Value == nil {
 		return nil
 	}
@@ -249,10 +249,10 @@ func argsCopyable(subs map[*ir.Param]ir.Expr, reads func(*ir.Param) int, onlyFie
 func inlineCallStmt(call *ir.Call, ctx *evalCtx) *ir.CallStmt {
 	f := call.Func
 	if f == nil || !builtinMethod(f) || f.Intrinsic != "" || f.Foreign.Path != "" ||
-		len(f.TypeParams) > 0 || !hasWrittenBody(f) || len(f.Block) != 1 {
+		len(f.TypeParams) > 0 || !hasWrittenBody(f) || len(f.Loaded().Block) != 1 {
 		return nil
 	}
-	cs, ok := f.Block[0].(*ir.CallStmt)
+	cs, ok := f.Loaded().Block[0].(*ir.CallStmt)
 	if !ok || cs.Call == nil || callsFunc(cs.Call, f) {
 		return nil
 	}
@@ -373,14 +373,14 @@ func callsFunc(e ir.Expr, target *ir.Func) bool {
 	case *ir.Spread:
 		return callsFunc(x.Operand, target)
 	case *ir.Lambda:
-		for _, s := range x.Func.Block {
+		for _, s := range x.Func.Loaded().Block {
 			if callsFuncStmt(s, target) {
 				return true
 			}
 		}
 	case *ir.Closure:
 		if x.Func != nil {
-			for _, s := range x.Func.Block {
+			for _, s := range x.Func.Loaded().Block {
 				if callsFuncStmt(s, target) {
 					return true
 				}
@@ -451,7 +451,7 @@ func callsFuncStmt(s ir.Stmt, target *ir.Func) bool {
 		}
 		for _, h := range n.Handlers {
 			if h.Func != nil {
-				for _, s := range h.Func.Block {
+				for _, s := range h.Func.Loaded().Block {
 					if callsFuncStmt(s, target) {
 						return true
 					}
@@ -1197,10 +1197,10 @@ func repointRedraws(orig, cp []ir.Stmt) {
 // literal reads the provider where it was written, not where it is called.
 func inlineLambdaCall(call *ir.Call) ir.Expr {
 	lam, ok := call.Callee.(*ir.Lambda)
-	if !ok || call.Func != nil || lam.Func == nil || len(lam.Func.Block) != 1 || len(call.Args) != len(lam.Func.Params) {
+	if !ok || call.Func != nil || lam.Func == nil || len(lam.Func.Loaded().Block) != 1 || len(call.Args) != len(lam.Func.Params) {
 		return nil
 	}
-	ret, ok := lam.Func.Block[0].(*ir.Return)
+	ret, ok := lam.Func.Loaded().Block[0].(*ir.Return)
 	if !ok || ret.Value == nil || containsContextRead(ret.Value) {
 		return nil
 	}

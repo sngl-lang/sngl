@@ -257,7 +257,7 @@ const copyKeyName = "__copyKey"
 // copyKeyLocal is the local fn reads its copy's key into, nil for a handler
 // no splice keyed by its copy.
 func copyKeyLocal(fn *ir.Func) *ir.Var {
-	for _, st := range fn.Block {
+	for _, st := range fn.Loaded().Block {
 		if lv, ok := st.(*ir.LocalVar); ok && lv.Name == copyKeyName && lv.Sym != nil && lv.Sym.Synthesized {
 			return lv.Sym
 		}

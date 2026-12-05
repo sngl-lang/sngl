@@ -272,7 +272,7 @@ func (w *walker) marksOf(t reflect.Type) []bool {
 	var m []bool
 	for i := range t.NumField() {
 		f := t.Field(i)
-		if f.Type.Kind() == reflect.Bool && (f.Name == "Frozen" || f.Name == "Swept") {
+		if f.Name == "SweptAt" || f.Type.Kind() == reflect.Bool && (f.Name == "Frozen" || f.Name == "Swept") {
 			if m == nil {
 				m = make([]bool, t.NumField())
 			}

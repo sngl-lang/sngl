@@ -1799,7 +1799,7 @@ func (st *reactivityState) holdsWriter(e ir.Expr) bool {
 		case *ir.Closure:
 			if x.Func != nil && !seen[x.Func] {
 				seen[x.Func] = true
-				for _, s := range x.Func.Block {
+				for _, s := range x.Func.Loaded().Block {
 					_ = ir.Walk(s, visit)
 				}
 			}
