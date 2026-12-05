@@ -2,6 +2,7 @@ package ir
 
 import (
 	"fmt"
+	"reflect"
 )
 
 // Walk visits every node reachable from root in pre-order, read-only: the
@@ -317,6 +318,9 @@ func (w *walker) slotScope(s DynScope, callee *Component, slot string) DynScope 
 }
 
 func (w *walker) stmts(stmts []Stmt) {
+	// A body a shared build has not copied yet is copied now: the checked
+	// statements name checked declarations, which are not the build's to read.
+	stmts, _ = loaded(stmts)
 	for i := range stmts {
 		if w.done {
 			break
@@ -339,6 +343,7 @@ func (w *walker) fn(f *Func) {
 	if w.done || f == nil {
 		return
 	}
+	ownEntered(f, f.Pkg)
 	for _, p := range f.Params {
 		if p.Default != nil {
 			w.expr(p.Default)
@@ -351,6 +356,7 @@ func (w *walker) component(c *Component) {
 	if w.done || c == nil {
 		return
 	}
+	ownEntered(c, c.Pkg)
 	// A declaration is a region of its own: a test's override in one does
 	// not reach the next.
 	base := w.scope
@@ -433,5 +439,20 @@ func (w *walker) root(root any) {
 		w.expr(r)
 	default:
 		panic(fmt.Sprintf("ir.Walk: unsupported root %T", root))
+	}
+}
+
+// ownEntered makes a declaration a walk is entering a shared build's own
+// where it is that build's shell, so that what the walk reads under it names
+// the build's declarations. A checked declaration is read as it stands: a
+// check, the interpreter and a build's own reach analysis walk those.
+func ownEntered(decl any, pkg *Package) {
+	b := ownerBuild(pkg)
+	if b == nil {
+		return
+	}
+	v := reflect.ValueOf(decl)
+	if _, mine := b.canon[v.Pointer()]; mine {
+		b.own(v)
 	}
 }

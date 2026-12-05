@@ -157,6 +157,8 @@ type cloner struct {
 
 var typePtrType = reflect.TypeFor[*Type]()
 
+var buildType = reflect.TypeFor[Build]()
+
 var overlayMapType = reflect.TypeFor[map[Symbol]*Overrides]()
 
 func (c *cloner) clone(v reflect.Value) reflect.Value {
@@ -187,7 +189,7 @@ func (c *cloner) clone(v reflect.Value) reflect.Value {
 		// Share anything that isn't one of our IR types (AST nodes,
 		// foreign structs). Returning the original pointer preserves its
 		// identity across the whole clone.
-		if !isIRType(v.Type().Elem()) {
+		if !isIRType(v.Type().Elem()) || v.Type().Elem() == buildType {
 			return v
 		}
 		nv := reflect.New(v.Type().Elem())
@@ -340,7 +342,7 @@ func planOf(t reflect.Type) []fieldKind {
 
 func fieldKindOf(t reflect.Type, name string) fieldKind {
 	switch {
-	case name == "Frozen":
+	case name == "Frozen", t == packageType && (name == "Build" || name == "Swept"):
 		return fieldSkip
 	case name == "Func" && carriesFuncBody(t):
 		return fieldFuncBody

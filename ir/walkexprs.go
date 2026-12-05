@@ -3,6 +3,7 @@ package ir
 import (
 	"errors"
 	"fmt"
+	"reflect"
 )
 
 // SkipDir and SkipAll are sentinel errors a visit callback returns to steer the
@@ -163,6 +164,9 @@ type rewriter struct {
 	// block, when set, is handed each statement list once its statements
 	// have been walked, and what it returns replaces the list.
 	block func([]Stmt) []Stmt
+	// build is the shared build whose declarations the walk is entering,
+	// known from the package it started at or the first declaration it met.
+	build *Build
 	// scoped turns the binders on, and scope is what the node being visited
 	// stands under (RewriteScoped). A plain rewrite pays for neither.
 	scoped bool
@@ -174,6 +178,15 @@ type rewriter struct {
 // step invokes visit on n and reports the replacement plus whether to descend
 // into its children.
 func (w *rewriter) step(n Node) (repl Node, descend bool) {
+	if n.shared() {
+		// A shared node under a declaration the build owns: a pass put it
+		// there -- a default spliced into a call, an override's body swapped
+		// in. It is copied where it stands, the walk writing the copy back.
+		if w.build == nil {
+			panic(fmt.Sprintf("ir.Rewrite: reached a shared %T outside any build's declaration: the declaration it is in must be the build's own first (ir.Own)", n))
+		}
+		n = w.build.ownNode(n)
+	}
 	var nn Node
 	var err error
 	if w.visitScoped != nil {
@@ -446,6 +459,19 @@ func (w *rewriter) slotScope(s DynScope, callee *Component, slot string) DynScop
 }
 
 func (w *rewriter) stmts(stmts []Stmt) []Stmt {
+	// A body a shared build has not copied yet is copied now, and rewritten
+	// where its declaration holds it.
+	if u, ok := unloadedOf(stmts); ok {
+		stmts, _ = loaded(stmts)
+		stmts = w.stmts(stmts)
+		switch d := u.Decl.(type) {
+		case *Func:
+			d.Block = stmts
+		case *Component:
+			d.Stmts = stmts
+		}
+		return stmts
+	}
 	for i := range stmts {
 		if w.done {
 			break
@@ -472,6 +498,7 @@ func (w *rewriter) fn(f *Func) {
 	if w.done || f == nil {
 		return
 	}
+	w.own(f, f.Frozen, f.Pkg)
 	for _, p := range f.Params {
 		if p.Default != nil {
 			p.Default = w.expr(p.Default)
@@ -487,6 +514,7 @@ func (w *rewriter) component(c *Component) {
 	if w.done || c == nil {
 		return
 	}
+	w.own(c, c.Frozen, c.Pkg)
 	// A declaration is a region of its own: a test's override in one does
 	// not reach the next.
 	base := w.scope
@@ -508,6 +536,7 @@ func (w *rewriter) varDecl(v *Var) {
 	if w.done || v == nil {
 		return
 	}
+	w.own(v, v.Frozen, v.Pkg)
 	base := w.scope
 	defer func() { w.scope = base }()
 	v.Init = w.expr(v.Init)
@@ -516,6 +545,10 @@ func (w *rewriter) varDecl(v *Var) {
 func (w *rewriter) pkg(pkg *Package) {
 	if pkg == nil {
 		return
+	}
+	if pkg.Build != nil {
+		w.build = pkg.Build
+		pkg.Build.resolveLists(pkg)
 	}
 	base := w.scope
 	// A const is a Var like any other: it can carry handlers, and walking only
@@ -534,11 +567,13 @@ func (w *rewriter) pkg(pkg *Package) {
 	// folded and lowered like any other. Reaching them here is what lets the
 	// consumers below drop their own copies of this walk.
 	for _, s := range pkg.Structs {
+		w.own(s, s.Frozen, s.Pkg)
 		for _, f := range s.Fields {
 			f.Default = w.expr(f.Default)
 		}
 	}
 	for _, e := range pkg.Enums {
+		w.own(e, e.Frozen, e.Pkg)
 		for _, m := range e.Members {
 			m.Value = w.expr(m.Value)
 		}
@@ -549,6 +584,7 @@ func (w *rewriter) pkg(pkg *Package) {
 		if ctx.Frozen {
 			continue
 		}
+		w.own(ctx, false, ctx.Pkg)
 		ctx.Default = w.expr(ctx.Default)
 	}
 	for _, o := range pkg.Outputs {
@@ -584,5 +620,30 @@ func (w *rewriter) root(root any) {
 		w.expr(r)
 	default:
 		panic(fmt.Sprintf("ir.Rewrite: unsupported root %T", root))
+	}
+}
+
+// own makes the declaration the walk is about to write the build's own: a
+// shared build copies a body the first time something writes it, and this
+// walk is that something. A checked declaration -- one no Of resolved -- is
+// refused, since the write would be to what every build reads.
+func (w *rewriter) own(decl any, frozen bool, pkg *Package) {
+	if frozen {
+		if pkg != nil && !pkg.Swept {
+			// A library declaration frozen by its load, in a build that
+			// copied everything it reaches: its passes know what they write.
+			return
+		}
+		panic(fmt.Sprintf("ir.Rewrite: reached a shared %T: resolve it with ir.Of first", decl))
+	}
+	if b := ownerBuild(pkg); b != nil {
+		w.build = b
+	}
+	if w.build == nil {
+		return
+	}
+	v := reflect.ValueOf(decl)
+	if _, mine := w.build.canon[v.Pointer()]; mine {
+		w.build.own(v)
 	}
 }

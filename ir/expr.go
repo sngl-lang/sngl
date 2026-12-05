@@ -16,8 +16,11 @@ type Expr interface {
 
 // Literal is a constant value: int, float, string, bool, null, color, unit.
 type Literal struct {
-	AST  *ast.LiteralExpr
-	Type *Type
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen bool `json:"-"`
+	AST    *ast.LiteralExpr
+	Type   *Type
 	// Value is what the literal stands for, not how it was written: a string
 	// carries its decoded content, and AST.Raw the spelling it was decoded
 	// from. A number carries its digits, which are the same either way.
@@ -27,6 +30,9 @@ type Literal struct {
 
 // Ident is a resolved identifier reference.
 type Ident struct {
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen       bool `json:"-"`
 	AST          *ast.IdentExpr
 	Type         *Type
 	Name         string // original identifier name from source
@@ -50,15 +56,21 @@ type Ident struct {
 
 // Binary is a binary operation.
 type Binary struct {
-	AST   *ast.BinaryExpr // nil for synthetic (desugared interpolation)
-	Type  *Type
-	Op    ast.BinaryOp
-	Left  Expr
-	Right Expr
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen bool            `json:"-"`
+	AST    *ast.BinaryExpr // nil for synthetic (desugared interpolation)
+	Type   *Type
+	Op     ast.BinaryOp
+	Left   Expr
+	Right  Expr
 }
 
 // Unary is a unary operation.
 type Unary struct {
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen  bool `json:"-"`
 	AST     *ast.UnaryExpr
 	Type    *Type
 	Op      ast.UnaryOp
@@ -67,11 +79,14 @@ type Unary struct {
 
 // Ternary is a conditional expression: cond ? then : else.
 type Ternary struct {
-	AST  *ast.TernaryExpr
-	Type *Type
-	Cond Expr
-	Then Expr
-	Else Expr
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen bool `json:"-"`
+	AST    *ast.TernaryExpr
+	Type   *Type
+	Cond   Expr
+	Then   Expr
+	Else   Expr
 }
 
 // Call is a resolved function or method call.
@@ -85,6 +100,9 @@ type Ternary struct {
 //   - Host call on a value (a node handle, a host package alias a codegen
 //     synthesizes): Receiver set.
 type Call struct {
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen   bool `json:"-"`
 	AST      *ast.CallExpr
 	Type     *Type // return type
 	Func     *Func // resolved function (nil for unresolved/dynamic)
@@ -250,6 +268,9 @@ type CallArg struct {
 
 // Conversion is a builtin type coercion: int(x), float(x), string(x), bool(x).
 type Conversion struct {
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen  bool `json:"-"`
 	AST     *ast.CallExpr
 	Type    *Type // target type
 	Operand Expr
@@ -257,6 +278,9 @@ type Conversion struct {
 
 // Select is a resolved field or member access.
 type Select struct {
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen  bool `json:"-"`
 	AST     *ast.SelectExpr
 	Type    *Type
 	Operand Expr
@@ -397,6 +421,9 @@ func RefIn(stmts []Stmt, match func(*NodeInst) bool) (*NodeInst, RefCount) {
 
 // Index is a resolved index operation: operand[index].
 type Index struct {
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen  bool `json:"-"`
 	AST     *ast.IndexExpr
 	Type    *Type
 	Operand Expr
@@ -409,6 +436,9 @@ type Index struct {
 // Field, and one spelling the whole value asks EachField, so nothing reads a
 // field's presence and nothing writes the omitted ones into the IR.
 type StructLit struct {
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen bool `json:"-"`
 	AST    *ast.StructExpr
 	Type   *Type
 	Def    *StructDef // resolved struct definition (nil if anonymous/unresolved)
@@ -498,9 +528,12 @@ type FieldInit struct {
 
 // ListLit is a resolved list literal.
 type ListLit struct {
-	AST   *ast.ListExpr
-	Type  *Type
-	Elems []Expr
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen bool `json:"-"`
+	AST    *ast.ListExpr
+	Type   *Type
+	Elems  []Expr
 }
 
 // MapEntry is one key-value pair in a MapLitIR.
@@ -511,6 +544,9 @@ type MapEntry struct {
 
 // MapLitIR is a resolved map literal.
 type MapLitIR struct {
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen  bool `json:"-"`
 	AST     *ast.MapLit
 	Type    *Type
 	Entries []MapEntry
@@ -518,6 +554,9 @@ type MapLitIR struct {
 
 // Spread is a spread operation: ...expr.
 type Spread struct {
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen  bool `json:"-"`
 	AST     *ast.SpreadExpr
 	Type    *Type
 	Operand Expr
@@ -525,9 +564,12 @@ type Spread struct {
 
 // Lambda is a resolved function literal / closure.
 type Lambda struct {
-	AST  *ast.LambdaExpr
-	Type *Type
-	Func *Func // resolved params, return type, checked body
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen bool `json:"-"`
+	AST    *ast.LambdaExpr
+	Type   *Type
+	Func   *Func // resolved params, return type, checked body
 }
 
 // Closure is a lifted lambda: a top-level Func plus a captured-state struct
@@ -535,10 +577,13 @@ type Lambda struct {
 // closure-supporting target languages never sees a Closure (their cap is
 // off); closure-free targets translate Closure into a (state, fn-ref) pair.
 type Closure struct {
-	AST   *ast.LambdaExpr // original lambda position; nil for synthesized handler lifts
-	Type  *Type           // user-visible TypeFunc — without the synthesized leading state param
-	Func  *Func           // lifted top-level Func; first Param is the state struct
-	State *StructLit      // captured-state struct construction at this site
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen bool            `json:"-"`
+	AST    *ast.LambdaExpr // original lambda position; nil for synthesized handler lifts
+	Type   *Type           // user-visible TypeFunc — without the synthesized leading state param
+	Func   *Func           // lifted top-level Func; first Param is the state struct
+	State  *StructLit      // captured-state struct construction at this site
 }
 
 // --- Expr interface implementations ---

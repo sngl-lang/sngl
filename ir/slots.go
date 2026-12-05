@@ -327,8 +327,11 @@ func SlotBody(si *SlotInst, callsite *NodeInst) (body []Stmt, sc *SlotContent, s
 // RendersNothing), an instance built at run time is handed the answer as a
 // prop, and the interpreter asks the content it mounted.
 type SlotEmpty struct {
-	AST  *ast.SelectExpr
-	Slot *SlotDecl
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen bool `json:"-"`
+	AST    *ast.SelectExpr
+	Slot   *SlotDecl
 }
 
 // SlotEmptyMember is the member a slot's name is read through to ask it.

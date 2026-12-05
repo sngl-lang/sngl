@@ -90,6 +90,12 @@ type Package struct {
 	OverriddenFor string   `json:"-"`
 	// Frozen says the check that loaded the package has ended (Freeze).
 	Frozen bool `json:"-"`
+	// Swept says a shared build has marked everything under the package
+	// frozen (NewBuild).
+	Swept bool `json:"-"`
+	// Build is the shared build this package is the working copy of, nil for
+	// a checked package and for a clone (NewBuild, Of).
+	Build *Build `json:"-"`
 	// Origin is where a package the program reads by path came from: the
 	// program's own, a directory import, a fetched one. Nil for a library
 	// package and a native scheme's shell. A build-time function asks it who
@@ -1657,7 +1663,10 @@ type EventDecl struct {
 // SlotDecl is a resolved slot declaration: a parameter whose type is a
 // component type.
 type SlotDecl struct {
-	Name string
+	// Frozen says the declaration is a checked package's, shared by every
+	// build (Freeze). A build reads its own through Of.
+	Frozen bool `json:"-"`
+	Name   string
 	// Doc is the comment written on the slot in its declaration.
 	Doc string `json:",omitempty"`
 	// Params are what the slot is invoked with. They carry names as well as
@@ -1826,6 +1835,9 @@ const ReceiverParam = "this"
 
 // Param is a resolved function or component parameter.
 type Param struct {
+	// Frozen says the declaration is a checked package's, shared by every
+	// build (Freeze). A build reads its own through Of.
+	Frozen  bool `json:"-"`
 	Name    string
 	Type    *Type
 	Default Expr // nil if no default

@@ -123,7 +123,7 @@ func Emit(pkg *ir.Package, o Options) ([]Result, error) {
 }
 
 func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o Options) (Result, error) {
-	tpkg := ir.ClonePackageFor(pkg, target.Platform, target.Lang)
+	tpkg := ir.BuildOf(pkg, target.Platform, target.Lang)
 
 	if target.Options == nil {
 		target.Options = &ir.StructLit{}

@@ -41,7 +41,10 @@ type MatchArm struct {
 
 // Match is a match statement.
 type Match struct {
-	AST *ast.MatchStmt
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen bool `json:"-"`
+	AST    *ast.MatchStmt
 	MatchArms
 	// Instances is NodeInst.Instances, for a match at the root of a spliced
 	// body, as If.Instances is.
@@ -68,8 +71,11 @@ func ComputesValue(s Stmt) bool {
 
 // MatchExpr is a match expression, whose value is the taken arm's Value.
 type MatchExpr struct {
-	AST  *ast.MatchExpr
-	Type *Type
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen bool `json:"-"`
+	AST    *ast.MatchExpr
+	Type   *Type
 	MatchArms
 }
 

@@ -321,6 +321,9 @@ const (
 // `#[c.native]` alias, and for each call of a `#[c.native(…, cast)]` function. A translator renders it as its
 // language converts to C (codegen.CInterop).
 type CConvert struct {
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen  bool `json:"-"`
 	Kind    CConvertKind
 	To      *CType
 	Operand Expr

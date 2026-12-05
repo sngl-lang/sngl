@@ -39,7 +39,10 @@ func SlotNames(slots map[string]*SlotContent) []string {
 // NodeInst is a resolved component or platform-element instantiation.
 // Component is non-nil when instantiating a user-defined component.
 type NodeInst struct {
-	AST ast.Stmt // original *ast.VisualNode (or *ast.CallStmt for Foo() that's a component)
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen bool     `json:"-"`
+	AST    ast.Stmt // original *ast.VisualNode (or *ast.CallStmt for Foo() that's a component)
 	// WrittenTypeArgs are the type arguments the node was written with,
 	// `tagged[int](v=1)`, kept so the node prints back as written: TypeArgs
 	// is what they and the props bound.
@@ -262,16 +265,22 @@ func (*NodeInst) stmtNode() {}
 
 // CallStmt is a void function call — definitively not a component.
 type CallStmt struct {
-	AST  ast.Stmt // original *ast.CallStmt or *ast.VisualNode
-	Call *Call    // resolved call expression
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen bool     `json:"-"`
+	AST    ast.Stmt // original *ast.CallStmt or *ast.VisualNode
+	Call   *Call    // resolved call expression
 }
 
 func (*CallStmt) stmtNode() {}
 
 // SlotInst is the slot pseudo-element.
 type SlotInst struct {
-	AST  *ast.VisualNode
-	Name string
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen bool `json:"-"`
+	AST    *ast.VisualNode
+	Name   string
 	// Crosses is `#[tree.crosses]` on this insertion: what the slot takes may
 	// stand where its family is not the one accepted (NodeInst.Crosses).
 	Crosses bool `json:",omitempty"`
@@ -299,6 +308,9 @@ func (*SlotInst) stmtNode() {}
 // resolves each fallible call site beneath this node to Handler unless
 // an inner boundary or per-call handler takes precedence.
 type ErrorBoundary struct {
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen  bool `json:"-"`
 	AST     *ast.VisualNode
 	Handler *EventHandler // the @error handler; nil when only Failed was written
 	// Children is what the boundary renders until it catches, and Failed what
@@ -326,6 +338,9 @@ func (*ErrorBoundary) stmtNode() {}
 
 // Assign is a type-checked assignment statement.
 type Assign struct {
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen bool `json:"-"`
 	AST    *ast.AssignStmt
 	Target Expr
 	Op     ast.AssignOp
@@ -336,6 +351,9 @@ func (*Assign) stmtNode() {}
 
 // Toggle is a type-checked toggle statement.
 type Toggle struct {
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen bool `json:"-"`
 	AST    *ast.ToggleStmt
 	Target Expr
 }
@@ -345,19 +363,25 @@ func (*Toggle) stmtNode() {}
 // Emit is a type-checked event emission. It originates from a bare
 // `event(args)` call statement whose name resolves to a declared event.
 type Emit struct {
-	AST  *ast.CallStmt
-	Name string
-	Args []CallArg
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen bool `json:"-"`
+	AST    *ast.CallStmt
+	Name   string
+	Args   []CallArg
 }
 
 func (*Emit) stmtNode() {}
 
 // LocalVar is a local variable declaration with its resolved type.
 type LocalVar struct {
-	AST  *ast.VarStmt
-	Name string
-	Type *Type
-	Init Expr // resolved initializer (nil if none)
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen bool `json:"-"`
+	AST    *ast.VarStmt
+	Name   string
+	Type   *Type
+	Init   Expr // resolved initializer (nil if none)
 	// Sym is the Var that Idents referring to this local resolve to. The
 	// statement and the symbol are separate objects because the checker binds
 	// the name in a scope while emitting the statement; an evaluator that
@@ -385,8 +409,11 @@ func (*LocalVar) stmtNode() {}
 
 // Return is a type-checked return statement.
 type Return struct {
-	AST   *ast.ReturnStmt
-	Value Expr // nil for bare return
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen bool `json:"-"`
+	AST    *ast.ReturnStmt
+	Value  Expr // nil for bare return
 }
 
 func (*Return) stmtNode() {}
@@ -395,7 +422,10 @@ func (*Return) stmtNode() {}
 // loop. There is nothing to type-check about either, so neither carries an
 // expression; the AST node is kept for the position a diagnostic needs.
 type Break struct {
-	AST *ast.BreakStmt
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen bool `json:"-"`
+	AST    *ast.BreakStmt
 	// Label is the loop's For.Label where the break stands in a match the
 	// target writes as its switch: Go's and JavaScript's switch take a bare
 	// break as their own, so the break names the loop it leaves.
@@ -405,17 +435,23 @@ type Break struct {
 func (*Break) stmtNode() {}
 
 type Continue struct {
-	AST *ast.ContinueStmt
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen bool `json:"-"`
+	AST    *ast.ContinueStmt
 }
 
 func (*Continue) stmtNode() {}
 
 // If is a type-checked if statement with IR bodies.
 type If struct {
-	AST  *ast.IfStmt
-	Cond Expr
-	Body []Stmt
-	Else []Stmt
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen bool `json:"-"`
+	AST    *ast.IfStmt
+	Cond   Expr
+	Body   []Stmt
+	Else   []Stmt
 	// LoweredSlotID is set by passReactivity to the slot ID assigned when
 	// the If's Cond depends on a reactive Var. "" when the construct is not
 	// reactive. Pass-2 of passReactivity rewrites these into CallStmt
@@ -499,9 +535,12 @@ func HandOnInstances(from Stmt, stmts []Stmt) []Stmt {
 
 // For is a type-checked for statement with IR bodies and resolved element type.
 type For struct {
-	AST   *ast.ForStmt
-	Key   string // iterator variable name
-	Value string // optional second variable (empty for single-var form)
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen bool `json:"-"`
+	AST    *ast.ForStmt
+	Key    string // iterator variable name
+	Value  string // optional second variable (empty for single-var form)
 	// Iter is what the loop head evaluates to: an iterable to walk, a bool to
 	// test before each iteration, or nil for `for { }`. IterKind is the
 	// classification of the three.
@@ -698,6 +737,9 @@ func constInt(e Expr) (int, bool) {
 // bodies that mutate state vars read by a canvas draw function. Each platform
 // translates this to its native "clear and redraw the canvas" operation.
 type CanvasRedrawStmt struct {
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen bool      `json:"-"`
 	Canvas *NodeInst // the canvas element
 }
 

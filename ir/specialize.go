@@ -1,6 +1,7 @@
 package ir
 
 import (
+	"reflect"
 	"slices"
 	"strings"
 )
@@ -66,11 +67,25 @@ func specializeOverridden(pkg *Package, t target, bodiedOnly bool, reach *Reache
 		switch decl := sym.(type) {
 		case *Component:
 			specializeComp(decl, t, bodiedOnly)
+			reown(decl, decl.Pkg)
 		case *Func:
 			specializeFunc(decl, t, bodiedOnly)
+			reown(decl, decl.Pkg)
 		}
 	}
 	return true
+}
+
+// reown has a shared build own decl again: the swap put an override's body,
+// which is the checked package's, where the build reads the declaration's.
+func reown(decl any, pkg *Package) {
+	b := ownerBuild(pkg)
+	if b == nil {
+		return
+	}
+	v := reflect.ValueOf(decl)
+	delete(b.owned, v.Pointer())
+	b.own(v)
 }
 
 // target is the build's two axes. A declaration may be overridden on either,
