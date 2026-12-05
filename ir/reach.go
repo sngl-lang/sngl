@@ -46,6 +46,9 @@ func ReachedFrom(pkg *Package, platform, language string) *Reached {
 		r.add(c)
 	}
 	for _, o := range pkg.Outputs {
+		if !r.t.builds(o) {
+			continue
+		}
 		if o.Options != nil {
 			r.expr(o.Options)
 		}

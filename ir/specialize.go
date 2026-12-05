@@ -97,6 +97,15 @@ type target struct{ platform, language string }
 // because a declaration may be overridden on either axis.
 func (t target) key() string { return t.platform + "/" + t.language }
 
+// builds reports whether o is an output block a build for t reads: one for
+// its platform and language, an axis the build does not name matching any.
+func (t target) builds(o *Output) bool {
+	if o == nil {
+		return false
+	}
+	return (t.platform == "" || o.Platform == t.platform) && (t.language == "" || o.Lang == t.language)
+}
+
 // covers reports whether a recorded specialization already answers for t.
 //
 // An absent half matches anything. The pipeline's callers disagree about

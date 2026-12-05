@@ -102,6 +102,15 @@ func NewBuild(pkg *Package, platform, language string) *Package {
 	b.share = unreachedLibrary(pkg, b.reach)
 	b.root = b.pkgShell(pkg)
 	out := b.root
+	// Another target's output block names that target's library, which the
+	// build would otherwise hold a copy of; every reader asks for its own.
+	kept := out.Outputs[:0]
+	for _, o := range out.Outputs {
+		if b.only.builds(o) {
+			kept = append(kept, o)
+		}
+	}
+	out.Outputs = kept
 	// The package's own body and its output options are written where they
 	// stand by the first walk over the package.
 	rv := reflect.ValueOf(out).Elem()
