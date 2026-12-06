@@ -16,7 +16,7 @@ func TestEmitMergeFuncsGo(t *testing.T) {
 		{Name: "size", Type: multiBaseUnitType()},
 		{Name: "tags", Type: ir.ListOf(ir.TypString)},
 	}}
-	out := EmitMergeFuncs([]*ir.StructDef{sd}, []ir.MergeSet{{Struct: sd, Field: "flex"}})
+	out := EmitMergeFuncs(nil, []*ir.StructDef{sd}, []ir.MergeSet{{Struct: sd, Field: "flex"}})
 	for _, want := range []string{
 		"func __merge_Style(base, ov Style) Style {",
 		"if ov.Gap != nil { base.Gap = ov.Gap }",

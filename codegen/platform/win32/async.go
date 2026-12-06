@@ -10,7 +10,7 @@ import (
 // the runtime's sngl_post, as C's does itself: Win32 windows are their
 // thread's, and the goroutine the work ran on is another.
 func init() {
-	codegen.RegisterPlatformIntrinsic(platformName, lower.AsyncDoIntrinsic, func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterPlatformIntrinsic(platformName, lower.AsyncDoIntrinsic, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		if len(args) != 1 {
 			return "", nil
 		}
@@ -18,7 +18,7 @@ func init() {
 	})
 	// A Go test waiting for what the loop drives runs the loop while it
 	// waits, since the test runs on the loop's own thread, as C's does.
-	codegen.RegisterPlatformLangIntrinsic(platformName, "go", ir.TestWaitID, func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterPlatformLangIntrinsic(platformName, "go", ir.TestWaitID, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		if len(args) != 3 {
 			return "", nil
 		}

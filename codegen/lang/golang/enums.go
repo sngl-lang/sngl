@@ -16,10 +16,10 @@ import (
 // which no payload field -- an exported member name -- can collide with. An
 // enum carrying nothing is its member's name, as it always was.
 func init() {
-	codegen.RegisterIntrinsic(langGo, ir.EnumIsIntrinsic, func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterIntrinsic(langGo, ir.EnumIsIntrinsic, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		return "(" + tr(args[0]) + ".tag == " + enumTag(args[0].ExprType(), enumMemberArg(args)) + ")", nil
 	})
-	codegen.RegisterIntrinsic(langGo, ir.EnumPayloadIntrinsic, func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterIntrinsic(langGo, ir.EnumPayloadIntrinsic, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		return tr(args[0]) + "." + ExportName(enumMemberArg(args)), nil
 	})
 }

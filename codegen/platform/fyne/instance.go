@@ -76,7 +76,7 @@ func emitComponentInstance(pkg *ir.Package,
 		withInstanceCopies(indexed, modelFieldSink).inRecord().
 		withInvokerSink(func(inv fyneEventInvoker) { invokers = append(invokers, inv) })
 	tr.canvasByID, tr.canvasByNode = canvasByID, canvasByNode
-	bodyStmts := codegen.WalkLowered(context.Background(), comp.Stmts, tr)
+	bodyStmts := codegen.WalkLowered(pkg, context.Background(), comp.Stmts, tr)
 
 	var ctorBody strings.Builder
 	for _, v := range comp.Vars {
@@ -247,7 +247,7 @@ func emitComponentInstance(pkg *ir.Package,
 			Name:   name,
 			Params: params,
 			Return: fn.Return,
-			Block:  codegen.WalkLowered(context.Background(), fn.Block, mtr),
+			Block:  codegen.WalkLowered(mtr.gc.Ctx.Pkg, context.Background(), fn.Block, mtr),
 		}
 		for i, line := range igc.EmitFuncDef(emitted) {
 			methods.WriteString(line)
@@ -285,7 +285,7 @@ func emitComponentInstance(pkg *ir.Package,
 			Name:   cv.Name,
 			Params: []*ir.Param{{Name: "ctx", Type: canvasCtxType()}},
 			Return: ir.TypVoid,
-			Block:  codegen.WalkLowered(context.Background(), cv.Draw, dtr),
+			Block:  codegen.WalkLowered(dtr.gc.Ctx.Pkg, context.Background(), cv.Draw, dtr),
 		}
 		for _, line := range igc.EmitFuncDef(drawn) {
 			methods.WriteString(line)

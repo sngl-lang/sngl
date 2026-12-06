@@ -20,11 +20,16 @@ import (
 // The checker and the ir package make the IR and run before any build; the
 // interpreter binds parameters by the pointers the IR it is handed holds.
 // Theirs are not counted.
+//
+// The five codegen keeps are of those two kinds and stay: an option of a
+// target's output block is read before any build exists
+// (codegen.resolveConst), and a scheme's build-time intrinsic
+// (codegen/scheme/{grpc,openapi,sql,markdown}) is run by the interpreter.
 var rawReads = map[string]int{
 	"internal/lower":    0,
 	"internal/optimize": 0,
 	"internal/build":    0,
-	"codegen":           392,
+	"codegen":           5,
 }
 
 var rawRead = regexp.MustCompile(`\.(Func|Component|Sym|Def|Ref|Via|Family|Record|RecordOf)\.Raw\b`)

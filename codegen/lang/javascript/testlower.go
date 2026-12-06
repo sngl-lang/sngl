@@ -197,7 +197,7 @@ func lowerTestStmt(pkg *ir.Package, s ir.Stmt, jc *JsIRContext) []string {
 	if line, ok := lowerEventTrigger(s, jc); ok {
 		return []string{line}
 	}
-	if name, ok := testSetContext(s); ok {
+	if name, ok := testSetContext(pkg, s); ok {
 		// The page's state holds a context its body reads, which the mount
 		// reads and a later write moves; passContext passed the value to
 		// every call after it too.
@@ -205,7 +205,7 @@ func lowerTestStmt(pkg *ir.Package, s ir.Stmt, jc *JsIRContext) []string {
 		if !codegen.StateFieldNames(jc.Ctx.Pkg)[field] {
 			return []string{fmt.Sprintf("// t.setContext(%s, ...)", name)}
 		}
-		_, val, _ := codegen.TestSetContext(s.(*ir.CallStmt).Call)
+		_, val, _ := codegen.TestSetContext(pkg, s.(*ir.CallStmt).Call)
 		return []string{fmt.Sprintf("%s.%s = %s;", jc.Ctx.StateReceiver, field, jc.EvalExpr(deferFuncRefs(pkg, val)))}
 	}
 	if n, ok := s.(*ir.If); ok {
@@ -246,12 +246,12 @@ func lowerTestStmt(pkg *ir.Package, s ir.Stmt, jc *JsIRContext) []string {
 	return lines
 }
 
-func testSetContext(s ir.Stmt) (string, bool) {
+func testSetContext(pkg *ir.Package, s ir.Stmt) (string, bool) {
 	cs, ok := s.(*ir.CallStmt)
 	if !ok {
 		return "", false
 	}
-	name, _, ok := codegen.TestSetContext(cs.Call)
+	name, _, ok := codegen.TestSetContext(pkg, cs.Call)
 	return name, ok
 }
 

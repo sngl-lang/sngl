@@ -189,7 +189,7 @@ func sanitizeInstanceProp(prop string) string {
 func (t *htmlTranslator) declOf(node ir.Expr) *ir.Component {
 	if id, ok := node.(*ir.Ident); ok {
 		if n := t.idToNode[id.Name]; n != nil {
-			return n.Component.Raw
+			return n.Component.In(t.jc.Ctx.Pkg)
 		}
 	}
 	return t.elem
@@ -534,7 +534,7 @@ func (t *htmlTranslator) OnPropAssign(ctx context.Context, node ir.Expr, prop st
 		return t.assignAttrs(ctx, written, node, value)
 	}
 	if id, ok := node.(*ir.Ident); ok {
-		if t.windows[id.Name] || isWindowPrimitive(t.idToNode[id.Name]) {
+		if t.windows[id.Name] || isWindowPrimitive(t.jc.Ctx.Pkg, t.idToNode[id.Name]) {
 			if stmts, ok := windowPropWrite(node, prop, value); ok {
 				return stmts
 			}
@@ -653,11 +653,11 @@ func (t *htmlTranslator) OnDefault(ctx context.Context, stmt ir.Stmt) []ir.Stmt 
 	// canvas the page rendered as markup is not in canvasByFunc at all.
 	if rs, ok := stmt.(*ir.CanvasRedrawStmt); ok {
 		if m := t.canvasByNode[rs.Canvas]; m != nil {
-			return []ir.Stmt{canvasDrawStmt(m)}
+			return []ir.Stmt{canvasDrawStmt(t.jc.Ctx.Pkg, m)}
 		}
 		if t.pageCanvas != nil {
 			if m := t.pageCanvas(rs.Canvas); m != nil {
-				return []ir.Stmt{canvasDrawStmt(m)}
+				return []ir.Stmt{canvasDrawStmt(t.jc.Ctx.Pkg, m)}
 			}
 		}
 	}
@@ -672,7 +672,7 @@ func (t *htmlTranslator) registerClassRules(node ir.Expr, prop string, value ir.
 		return
 	}
 	t.classProps[id.Name] = append(t.classProps[id.Name], ir.Arg{Name: prop, Value: value})
-	for _, rule := range classRules(&ir.NodeInst{Props: t.classProps[id.Name]}) {
+	for _, rule := range classRules(t.jc.Ctx.Pkg, &ir.NodeInst{Props: t.classProps[id.Name]}) {
 		t.addStyle(rule)
 	}
 }

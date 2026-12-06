@@ -244,7 +244,7 @@ func LowerBindInit(pkg *ir.Package, t *ir.Type, init ir.Expr, gc *GoIRContext) s
 		}
 
 	}
-	return IRLiteralToGo(v.Init)
+	return IRLiteralToGo(pkg, v.Init)
 }
 
 // goScalarUnitScale writes a single-base unit or a duration scaled by a plain

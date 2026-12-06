@@ -155,7 +155,7 @@ func WriteTests(fe *FileEmitter, pkg *ir.Package, step, reset string) error {
 		if !mounts(fn) {
 			b.WriteString("\tsngl_build();\n")
 		}
-		block := SetContexts(fn.Block, func(name string) *ir.Var {
+		block := SetContexts(pkg, fn.Block, func(name string) *ir.Var {
 			for _, v := range pkg.Vars {
 				if v.Name == name {
 					return v
@@ -231,7 +231,7 @@ func testCall(pkg *ir.Package, ctx *Context, n *ir.Call, step string) (string, b
 // it reads there, and every call the test makes after it passContext has
 // already handed v. A context no var of the program's holds is passed only,
 // so its setContext writes nothing.
-func SetContexts(stmts []ir.Stmt, held func(name string) *ir.Var) []ir.Stmt {
+func SetContexts(pkg *ir.Package, stmts []ir.Stmt, held func(name string) *ir.Var) []ir.Stmt {
 	return ir.RewriteBlocks(stmts, func(block []ir.Stmt) []ir.Stmt {
 		out := block[:0:0]
 		for _, s := range block {
@@ -240,7 +240,7 @@ func SetContexts(stmts []ir.Stmt, held func(name string) *ir.Var) []ir.Stmt {
 				out = append(out, s)
 				continue
 			}
-			name, value, ok := codegen.TestSetContext(cs.Call)
+			name, value, ok := codegen.TestSetContext(pkg, cs.Call)
 			if !ok {
 				out = append(out, s)
 				continue

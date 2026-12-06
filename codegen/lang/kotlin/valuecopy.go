@@ -17,7 +17,7 @@ import (
 // copy(), as deep as the type holds one. A struct that can hold
 // itself is a local function calling itself.
 func init() {
-	codegen.RegisterIntrinsic(langKt, ir.ValueCopyIntrinsic, func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterIntrinsic(langKt, ir.ValueCopyIntrinsic, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		if len(args) != 1 {
 			return "null", nil
 		}

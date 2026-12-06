@@ -25,7 +25,7 @@ func init() {
 // descriptor of the type, which reads and writes the program's own Go types
 // by reflection, and the async.Result built from what it handed back.
 func (gc *GoIRContext) codecCall(n *ir.Call) (string, bool) {
-	if !codegen.IsCodecCall(n) {
+	if !codegen.IsCodecCall(gc.Ctx.Pkg, n) {
 		return "", false
 	}
 	t, format, _ := ir.CodecCall(n)
@@ -41,7 +41,7 @@ func (gc *GoIRContext) codecCall(n *ir.Call) (string, bool) {
 	}
 	rt := typeToGo(n.Type, gc.site())
 	str := ir.TypString
-	switch n.Func.Raw.Intrinsic {
+	switch n.Func.In(gc.Ctx.Pkg).Intrinsic {
 	case ir.JSONEncodeIntrinsic:
 		gc.RequireImport(jsonRuntime)
 		return fmt.Sprintf("sngljson.Encode[%s](%s, %s)", typeToGo(t, gc.site()), arg("value"), goCodec(ir.PlanCodec(t, format))), true
@@ -55,7 +55,7 @@ func (gc *GoIRContext) codecCall(n *ir.Call) (string, bool) {
 	}
 	gc.RequireImport(httpRuntime)
 	method := `"GET"`
-	if n.Func.Raw.Intrinsic == ir.HTTPSendIntrinsic {
+	if n.Func.In(gc.Ctx.Pkg).Intrinsic == ir.HTTPSendIntrinsic {
 		method = arg("method")
 	}
 	url := arg("url")
@@ -78,7 +78,7 @@ func (gc *GoIRContext) codecCall(n *ir.Call) (string, bool) {
 		body = "nil"
 	}
 	ctx := "context.Background()"
-	if id := codegen.LifetimeID(n); id != nil {
+	if id := codegen.LifetimeID(gc.Ctx.Pkg, n); id != nil {
 		gc.RequireImport(asyncRuntime)
 		ctx = "snglasync.Context(" + gc.EvalExpr(id) + ")"
 	} else {
@@ -91,7 +91,7 @@ func (gc *GoIRContext) codecCall(n *ir.Call) (string, bool) {
 		none := codegen.HostValue(strconv.Quote(codegen.NoAnswer)+" + __snglURL", str)
 		// A lifetime already ended answers `cancelled`, as the network does.
 		ended := ""
-		if id := codegen.LifetimeID(n); id != nil {
+		if id := codegen.LifetimeID(gc.Ctx.Pkg, n); id != nil {
 			ended = fmt.Sprintf("if snglasync.Ended(%s) { return %s }; ", gc.EvalExpr(id), gc.EvalExpr(codegen.ResultFailed(n.Type, "cancelled", codegen.HostValue(`"cancelled"`, str))))
 		}
 		answer = fmt.Sprintf("__snglURL := %s; if __snglH := %s; __snglH != nil { %s__snglA := (*__snglH)(%s); if __snglA == nil { return %s }; return %s }; ",

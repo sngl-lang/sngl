@@ -14,7 +14,7 @@ import (
 // anything deeper is a function literal copying it part by part. A struct
 // that can hold itself is a function value calling itself.
 func init() {
-	codegen.RegisterIntrinsic(langGo, ir.ValueCopyIntrinsic, func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterIntrinsic(langGo, ir.ValueCopyIntrinsic, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		if len(args) != 1 {
 			return "nil", nil
 		}

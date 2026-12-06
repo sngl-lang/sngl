@@ -501,13 +501,13 @@ func TestComponentParam(fn *ir.Func) string {
 // value. passContext leaves the context argument as its name, since that
 // argument names a context rather than reading one; unlowered it is still the
 // read.
-func TestSetContext(c *ir.Call) (name string, value ir.Expr, ok bool) {
+func TestSetContext(pkg *ir.Package, c *ir.Call) (name string, value ir.Expr, ok bool) {
 	if !ir.IsTestCall(c, ir.TestSetContextID) || len(c.Args) < 2 {
 		return "", nil, false
 	}
 	switch x := c.Args[len(c.Args)-2].Value.(type) {
 	case *ir.ContextRead:
-		name = x.Ref.Raw.Name
+		name = x.Ref.In(pkg).Name
 	case *ir.Literal:
 		name = x.Value
 	default:

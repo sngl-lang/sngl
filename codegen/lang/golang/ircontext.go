@@ -577,14 +577,14 @@ func (gc *GoIRContext) StructLit(n *ir.StructLit, fieldStrs []string) string {
 	if member, _, ok := ir.EnumLitMember(n); ok {
 		return enumLitGo(n.Type, member, fieldStrs[0])
 	}
-	if isColorStructLit(n) {
+	if isColorStructLit(gc.Ctx.Pkg, n) {
 		gc.RequireImport(colorImportPath)
 	}
 	// A channel has no composite literal either, and for the same reason: the
 	// only one that reaches here is the zero the checker synthesizes for an
 	// uninitialized `var done go.chan[bool]`, and a channel's zero is nil.
 	// `make` is what produces a usable one, which is go.makechan.
-	if isChanLit(n) {
+	if isChanLit(gc.Ctx.Pkg, n) {
 		return "nil"
 	}
 	// A builder is Go's []byte, and its zero the empty one, typed so that
@@ -674,7 +674,7 @@ func (gc *GoIRContext) CallStmtLines(n *ir.CallStmt) []string {
 	}
 	// A C call's result converted to Go's type (cCall) is an expression no
 	// statement may discard.
-	if fn := n.Call.Func.Raw; fn != nil && fn.Foreign.Path == ir.CPath && !fn.IsCCast() && wrapper(&fn.Foreign, gc.calls()) == nil && fn.Return != nil && fn.Return.Kind != ir.TypeVoid {
+	if fn := n.Call.Func.In(gc.Ctx.Pkg); fn != nil && fn.Foreign.Path == ir.CPath && !fn.IsCCast() && wrapper(&fn.Foreign, gc.calls()) == nil && fn.Return != nil && fn.Return.Kind != ir.TypeVoid {
 		return []string{"_ = " + gc.EvalExpr(n.Call)}
 	}
 	return []string{gc.EvalExpr(n.Call)}
@@ -683,11 +683,11 @@ func (gc *GoIRContext) CallStmtLines(n *ir.CallStmt) []string {
 // raiseFailure turns a bubbling `fails` native's error result into a raise, so
 // the catch block around it recovers it as one.
 func (gc *GoIRContext) raiseFailure(call *ir.Call) []string {
-	if call.ErrorMode != ir.ErrorBubble || call.Func.Raw == nil || !call.Func.Raw.HasErrorReturn {
+	if call.ErrorMode != ir.ErrorBubble || call.Func.In(gc.Ctx.Pkg) == nil || !call.Func.In(gc.Ctx.Pkg).HasErrorReturn {
 		return nil
 	}
 	head := "if __err := " + gc.evalCall(call) + "; __err != nil {"
-	if call.Func.Raw.Return != nil {
+	if call.Func.In(gc.Ctx.Pkg).Return != nil {
 		head = "if _, __err := " + gc.evalCall(call) + "; __err != nil {"
 	}
 	return []string{head, "\tpanic(ErrorEvent{Message: __err.Error()})", "}"}
@@ -868,10 +868,10 @@ func (gc *GoIRContext) MutTargetIdent(n *ir.Ident) string {
 	if host, ok := gc.hostValueIdent(n); ok {
 		return host
 	}
-	if _, ok := n.Sym.Raw.(*codegen.Receiver); ok {
+	if _, ok := n.Sym.In(gc.Ctx.Pkg).(*codegen.Receiver); ok {
 		return n.Name
 	}
-	if v, ok := gc.shadowedStateVar(n.Sym.Raw); ok {
+	if v, ok := gc.shadowedStateVar(n.Sym.In(gc.Ctx.Pkg)); ok {
 		return gc.recvFor(v) + "." + gc.StateFieldName(n.Name)
 	}
 	sym, kind := gc.Ctx.Resolve(n.Name)
@@ -914,7 +914,7 @@ func (gc *GoIRContext) modelField(n *ir.Select) (string, bool) {
 	// shadows it -- `for var m = entry().typeDoc.methods` in a Model whose receiver
 	// is `m` -- and its fields are its own type's, exported like any other Go
 	// struct's, rather than the Model's unexported state.
-	switch sym := id.Sym.Raw.(type) {
+	switch sym := id.Sym.In(gc.Ctx.Pkg).(type) {
 	case nil, *ir.Component, *codegen.Receiver:
 		// A synthesized receiver read carries no symbol.
 	case *ir.Param:
@@ -1036,10 +1036,10 @@ func (gc *GoIRContext) evalIdent(n *ir.Ident) string {
 	}
 
 	// passNoImplicitRecv's synthesized receiver renders as the Model's `m`.
-	if _, ok := n.Sym.Raw.(*ir.Component); ok {
+	if _, ok := n.Sym.In(gc.Ctx.Pkg).(*ir.Component); ok {
 		return gc.RecvName()
 	}
-	if _, ok := n.Sym.Raw.(*codegen.Receiver); ok {
+	if _, ok := n.Sym.In(gc.Ctx.Pkg).(*codegen.Receiver); ok {
 		return n.Name
 	}
 
@@ -1065,7 +1065,7 @@ func (gc *GoIRContext) evalIdent(n *ir.Ident) string {
 	// on, resolves as nothing else.
 	if gc.Ctx.FreeBody || gc.FreeFuncScope {
 		_, kind := gc.Ctx.Resolve(name)
-		v, _ := n.Sym.Raw.(*ir.Var)
+		v, _ := n.Sym.In(gc.Ctx.Pkg).(*ir.Var)
 		// A var the package holds is that var whatever else the name is: an
 		// import's alias, `#c` beside sngl:x/c's `c`, a test's instance `c`,
 		// whose reads placement made the program's, and a render slot's
@@ -1077,7 +1077,7 @@ func (gc *GoIRContext) evalIdent(n *ir.Ident) string {
 			return gc.Ctx.RenamedName(name)
 		}
 	}
-	if v, ok := n.Sym.Raw.(*ir.Var); ok && v.NodeHandle {
+	if v, ok := n.Sym.In(gc.Ctx.Pkg).(*ir.Var); ok && v.NodeHandle {
 		return gc.NodeRecv(name) + "." + name
 	}
 	if host, ok := gc.hostValueIdent(n); ok {
@@ -1086,7 +1086,7 @@ func (gc *GoIRContext) evalIdent(n *ir.Ident) string {
 	if n.IsElementRef && n.Synthesized {
 		return gc.NodeRecv(name) + "." + name
 	}
-	if v, ok := gc.shadowedStateVar(n.Sym.Raw); ok {
+	if v, ok := gc.shadowedStateVar(n.Sym.In(gc.Ctx.Pkg)); ok {
 		return gc.recvFor(v) + "." + gc.StateFieldName(name)
 	}
 	sym, kind := gc.Ctx.Resolve(name)
@@ -1157,10 +1157,10 @@ func (gc *GoIRContext) evalIdent(n *ir.Ident) string {
 // "needs helper" plumbing through every platform's emit pipeline. Errors are
 // silently discarded; http.go's `nativeMustOK` logs them instead.
 func (gc *GoIRContext) maybeWrapErrorReturn(n *ir.Call, raw string) string {
-	if n.Func.Raw == nil || !n.Func.Raw.HasErrorReturn || n.Func.Raw.Return == nil {
+	if n.Func.In(gc.Ctx.Pkg) == nil || !n.Func.In(gc.Ctx.Pkg).HasErrorReturn || n.Func.In(gc.Ctx.Pkg).Return == nil {
 		return raw
 	}
-	rt := gc.goType(n.Func.Raw.Return)
+	rt := gc.goType(n.Func.In(gc.Ctx.Pkg).Return)
 	return fmt.Sprintf("func() %s { v, _ := %s; return v }()", rt, raw)
 }
 
@@ -1208,7 +1208,7 @@ const RunPostsFunc = "__snglRunPosts"
 // what the loop shows. Anywhere else the platform's registered emitter
 // spells the post.
 func (gc *GoIRContext) evalPost(n *ir.Call) (string, bool) {
-	if gc.OffLoop == nil || gc.LiveModel == "" || n.Func.Raw == nil || n.Func.Raw.Intrinsic != lower.AsyncDoIntrinsic || len(n.Args) != 1 {
+	if gc.OffLoop == nil || gc.LiveModel == "" || n.Func.In(gc.Ctx.Pkg) == nil || n.Func.In(gc.Ctx.Pkg).Intrinsic != lower.AsyncDoIntrinsic || len(n.Args) != 1 {
 		return "", false
 	}
 	l, ok := n.Args[0].Value.(*ir.Lambda)
@@ -1230,7 +1230,7 @@ func (gc *GoIRContext) evalCall(n *ir.Call) string {
 	if out, ok := gc.evalPost(n); ok {
 		return out
 	}
-	if gc.OffLoop != nil && lower.LeavesTheLoop(n.Func.Raw) {
+	if gc.OffLoop != nil && lower.LeavesTheLoop(n.Func.In(gc.Ctx.Pkg)) {
 		if gc.OffLoop.lambdas == nil {
 			gc.OffLoop.lambdas = map[*ir.Lambda]bool{}
 		}
@@ -1258,7 +1258,7 @@ func (gc *GoIRContext) evalCall(n *ir.Call) string {
 	}
 	// Dispatch by intrinsic ID, never by method name. An unregistered ID falls
 	// through to the paths below.
-	if out, imports, ok := codegen.EmitIntrinsicCall(langGo, gc.Ctx.Platform, n, gc.EvalExpr); ok {
+	if out, imports, ok := codegen.EmitIntrinsicCall(gc.Ctx.Pkg, langGo, gc.Ctx.Platform, n, gc.EvalExpr); ok {
 		for _, p := range imports {
 			gc.RequireImport(p)
 		}
@@ -1276,26 +1276,26 @@ func (gc *GoIRContext) evalCall(n *ir.Call) string {
 	if out, ok := gc.evalCreateComponent(n); ok {
 		return out
 	}
-	if n.Qualifier != nil && n.Func.Raw != nil {
+	if n.Qualifier != nil && n.Func.In(gc.Ctx.Pkg) != nil {
 		if out, ok := gc.evalQualifiedCall(n); ok {
 			return out
 		}
 	}
 	// A member nothing declares -- an import that resolved to no package --
 	// is named as the call site wrote it.
-	if n.Qualifier != nil && n.Func.Raw == nil {
+	if n.Qualifier != nil && n.Func.In(gc.Ctx.Pkg) == nil {
 		return n.QualifiedName() + "(" + strings.Join(gc.evalCallArgs(n.Args), ", ") + ")"
 	}
 	if n.Receiver != nil {
 		return gc.evalNamespaceCall(n)
 	}
 
-	if n.Func.Raw != nil && n.Func.Raw.IsMethod() {
+	if n.Func.In(gc.Ctx.Pkg) != nil && n.Func.In(gc.Ctx.Pkg).IsMethod() {
 		return gc.evalTypeMethodCall(n)
 	}
 
-	if n.Func.Raw != nil {
-		fname := n.Func.Raw.Name
+	if n.Func.In(gc.Ctx.Pkg) != nil {
+		fname := n.Func.In(gc.Ctx.Pkg).Name
 		args := gc.evalCallArgs(n.Args)
 
 		// A component-scope func is a method on Model, so it must be called
@@ -1322,7 +1322,7 @@ func (gc *GoIRContext) evalCall(n *ir.Call) string {
 			return gc.FreeFuncName(fname) + "(" + strings.Join(args, ", ") + ")"
 		}
 
-		codegen.RequireIntrinsicFallback(langGo, n)
+		codegen.RequireIntrinsicFallback(gc.Ctx.Pkg, langGo, n)
 		return fname + "(" + strings.Join(args, ", ") + ")"
 	}
 
@@ -1347,10 +1347,10 @@ func (gc *GoIRContext) evalCall(n *ir.Call) string {
 // derives a qualifier from it, because a Go package's name is not a function
 // of its import path. A C function is CInterop's to call (cinterop.go).
 func (gc *GoIRContext) nativeCall(n *ir.Call) (string, bool) {
-	if n.Func.Raw == nil {
+	if n.Func.In(gc.Ctx.Pkg) == nil {
 		return "", false
 	}
-	f := &n.Func.Raw.Foreign
+	f := &n.Func.In(gc.Ctx.Pkg).Foreign
 	if gc.Wrapping == "" {
 		f = spelling(f, gc.calls())
 	}
@@ -1361,8 +1361,8 @@ func (gc *GoIRContext) nativeCall(n *ir.Call) (string, bool) {
 	// it ran, which is the library's own and not rewritten -- c.free's.
 	// One a wrapper makes -- a number made a pointer -- is called as any
 	// wrapper is.
-	if n.Func.Raw.IsCCast() && len(n.Args) == 1 && f.Path == ir.CPath {
-		return gc.CConvert(ir.NewCConvert(n.Func.Raw, n.Args[0].Value)), true
+	if n.Func.In(gc.Ctx.Pkg).IsCCast() && len(n.Args) == 1 && f.Path == ir.CPath {
+		return gc.CConvert(ir.NewCConvert(n.Func.In(gc.Ctx.Pkg), n.Args[0].Value)), true
 	}
 	args := gc.evalCallArgs(n.Args)
 	if f.Path == ir.CPath {
@@ -1370,8 +1370,8 @@ func (gc *GoIRContext) nativeCall(n *ir.Call) (string, bool) {
 	}
 	// A wrapper's `#[c.outs]` callback answers the wrapper package's record,
 	// field for field the program's, which a function converting it adapts.
-	if off := len(args) - len(n.Func.Raw.Params); n.Func.Raw.Foreign.Path == ir.CPath && off >= 0 {
-		for i, p := range n.Func.Raw.Params {
+	if off := len(args) - len(n.Func.In(gc.Ctx.Pkg).Params); n.Func.In(gc.Ctx.Pkg).Foreign.Path == ir.CPath && off >= 0 {
+		for i, p := range n.Func.In(gc.Ctx.Pkg).Params {
 			if !p.CStatic || !p.COuts || p.Type == nil || p.Type.Sig == nil {
 				continue
 			}
@@ -1387,7 +1387,7 @@ func (gc *GoIRContext) nativeCall(n *ir.Call) (string, bool) {
 	}
 	// A method is written on its receiver, never with its qualifier.
 	name := f.Name
-	if n.Func.Raw.NativeMethod {
+	if n.Func.In(gc.Ctx.Pkg).NativeMethod {
 		gc.RequireImport(f.Path)
 	} else {
 		name = gc.Qualified(f.Path, f.Name)
@@ -1396,7 +1396,7 @@ func (gc *GoIRContext) nativeCall(n *ir.Call) (string, bool) {
 	// argument. When the importer flagged HasContextArg, supply
 	// gc.Ctx.ContextVar (e.g. "r.Context()"), defaulting to
 	// context.Background() when unset.
-	if n.Func.Raw.HasContextArg {
+	if n.Func.In(gc.Ctx.Pkg).HasContextArg {
 		ctxVar := ""
 		if gc.Ctx != nil {
 			ctxVar = gc.Ctx.ContextVar
@@ -1411,18 +1411,18 @@ func (gc *GoIRContext) nativeCall(n *ir.Call) (string, bool) {
 	// than handed it: `c.Circle(1, 2)` where the default is
 	// `canvas.Context.Circle(c, 1, 2)`. Both are valid Go for the same
 	// method, and which one a host API wants is the API's to say.
-	if n.Func.Raw.NativeMethod && len(args) > 0 {
+	if n.Func.In(gc.Ctx.Pkg).NativeMethod && len(args) > 0 {
 		return args[0] + "." + methodTail(name) + "(" + strings.Join(args[1:], ", ") + ")", true
 	}
 	call := name + "(" + strings.Join(args, ", ") + ")"
 	// A C function's wrapper answers what a held parameter registered as
 	// it is, and the program asserts it back (CCall).
-	if n.Func.Raw.Foreign.Path == ir.CPath && n.Func.Raw.ReturnCAlias.IsCHeld() && n.Func.Raw.Return != nil && n.Func.Raw.Return.Kind == ir.TypeOption {
-		call = gc.heldOut(n.Func.Raw.Return, call)
+	if n.Func.In(gc.Ctx.Pkg).Foreign.Path == ir.CPath && n.Func.In(gc.Ctx.Pkg).ReturnCAlias.IsCHeld() && n.Func.In(gc.Ctx.Pkg).Return != nil && n.Func.In(gc.Ctx.Pkg).Return.Kind == ir.TypeOption {
+		call = gc.heldOut(n.Func.In(gc.Ctx.Pkg).Return, call)
 	}
 	// The record a call taking a `ref` hands back is lower.RefParams's, and
 	// the wrapper's own is field for field the same, which Go converts.
-	if n.Func.Raw.Foreign.Path == ir.CPath && n.Type != nil && n.Type.Kind == ir.TypeStruct && n.Type != n.Func.Raw.Return && slices.ContainsFunc(n.Func.Raw.Params, func(p *ir.Param) bool { return p.Type != nil && p.Type.Kind == ir.TypeRef }) {
+	if n.Func.In(gc.Ctx.Pkg).Foreign.Path == ir.CPath && n.Type != nil && n.Type.Kind == ir.TypeStruct && n.Type != n.Func.In(gc.Ctx.Pkg).Return && slices.ContainsFunc(n.Func.In(gc.Ctx.Pkg).Params, func(p *ir.Param) bool { return p.Type != nil && p.Type.Kind == ir.TypeRef }) {
 		if sd, ok := n.Type.Decl.(*ir.StructDef); ok && !sd.IsCStruct() && sd.Foreign.Path == "" {
 			call = gc.goType(n.Type) + "(" + call + ")"
 		}
@@ -1445,7 +1445,7 @@ func methodTail(name string) string {
 // component instance: m.render<Comp>(propArgs...), with the prop literal's
 // fields reordered to the component's declared prop order.
 func (gc *GoIRContext) evalCreateComponent(n *ir.Call) (string, bool) {
-	comp := CreateComponentTarget(n)
+	comp := CreateComponentTarget(gc.Ctx.Pkg, n)
 	if comp == nil || !ir.IsNodeOpCall(n) || len(n.Args) != 2 {
 		return "", false
 	}
@@ -1491,7 +1491,7 @@ func (gc *GoIRContext) evalCreateComponent(n *ir.Call) (string, bool) {
 func (gc *GoIRContext) evalQualifiedCall(n *ir.Call) (string, bool) {
 	// An i18n.* entry point is the runtime package's.
 	if ir.IsI18nCall(n) {
-		if result := goBuiltinMethodFromArgs("i18n."+n.Func.Raw.Name, gc.evalCallArgs(n.Args)); result != "" {
+		if result := goBuiltinMethodFromArgs("i18n."+n.Func.In(gc.Ctx.Pkg).Name, gc.evalCallArgs(n.Args)); result != "" {
 			gc.RequireImport(SnglI18nImportPath)
 			return result, true
 		}
@@ -1503,9 +1503,9 @@ func (gc *GoIRContext) evalNamespaceCall(n *ir.Call) string {
 	receiver := gc.EvalExpr(n.Receiver)
 	args := gc.evalCallArgs(n.Args)
 
-	if n.Func.Raw != nil {
-		fname := n.Func.Raw.Name
-		qualName := n.Func.Raw.RecvName() + "." + fname
+	if n.Func.In(gc.Ctx.Pkg) != nil {
+		fname := n.Func.In(gc.Ctx.Pkg).Name
+		qualName := n.Func.In(gc.Ctx.Pkg).RecvName() + "." + fname
 		allArgs := append([]string{receiver}, args...)
 		if result := goBuiltinMethodFromArgs(qualName, allArgs); result != "" {
 			return result
@@ -1514,7 +1514,7 @@ func (gc *GoIRContext) evalNamespaceCall(n *ir.Call) string {
 			return result
 		}
 
-		codegen.RequireIntrinsicFallback(langGo, n)
+		codegen.RequireIntrinsicFallback(gc.Ctx.Pkg, langGo, n)
 		return receiver + "." + fname + "(" + strings.Join(args, ", ") + ")"
 	}
 
@@ -1535,8 +1535,8 @@ func isStructExpr(e ir.Expr) bool {
 }
 
 func (gc *GoIRContext) evalTypeMethodCall(n *ir.Call) string {
-	method := n.Func.Raw.Name
-	receiverName := n.Func.Raw.RecvName()
+	method := n.Func.In(gc.Ctx.Pkg).Name
+	receiverName := n.Func.In(gc.Ctx.Pkg).RecvName()
 	qualName := receiverName + "." + method
 
 	if receiverName == "Alert" {
@@ -1622,7 +1622,7 @@ func (gc *GoIRContext) evalTypeMethodCall(n *ir.Call) string {
 		return goName + "(" + strings.Join(gc.withModelArg(n.Func.In(pkg), args), ", ") + ")"
 	}
 
-	codegen.RequireIntrinsicFallback(langGo, n)
+	codegen.RequireIntrinsicFallback(pkg, langGo, n)
 	if len(args) == 0 {
 		return "/* unresolved method " + qualName + " */"
 	}
@@ -1670,10 +1670,10 @@ func isPrimitiveTypeName(name string) bool {
 // handler effect analysis resolved. Only error.raise is recognized; anything
 // else returns nil and the caller falls back to the expression path.
 func (gc *GoIRContext) evalErrorAwareCall(call *ir.Call) []string {
-	if call == nil || call.Func.Raw == nil {
+	if call == nil || call.Func.In(gc.Ctx.Pkg) == nil {
 		return nil
 	}
-	if !ir.IsErrorRaiseFunc(call.Func.Raw) {
+	if !ir.IsErrorRaiseFunc(call.Func.In(gc.Ctx.Pkg)) {
 		return nil
 	}
 	msg := `""`
@@ -1727,10 +1727,10 @@ func (gc *GoIRContext) catchAtCall(call *ir.Call) []string {
 		}
 		return out
 	}
-	if call.Func.Raw != nil && call.Func.Raw.HasErrorReturn {
+	if call.Func.In(gc.Ctx.Pkg) != nil && call.Func.In(gc.Ctx.Pkg).HasErrorReturn {
 		raw := gc.evalCall(call)
 		head := "if __err := " + raw + "; __err != nil {"
-		if call.Func.Raw.Return != nil {
+		if call.Func.In(gc.Ctx.Pkg).Return != nil {
 			head = "if _, __err := " + raw + "; __err != nil {"
 		}
 		lines := []string{head}
@@ -1985,7 +1985,7 @@ func (gc *GoIRContext) evalConversion(n *ir.Conversion) string {
 		if ud := UnitStringConversion(n); ud != nil {
 			return UnitStringFn(ud) + "(" + operand + ")"
 		}
-		if code, imports, ok := codegen.ColorStringConversion(langGo, n, gc.EvalExpr); ok {
+		if code, imports, ok := codegen.ColorStringConversion(gc.Ctx.Pkg, langGo, n, gc.EvalExpr); ok {
 			for _, imp := range imports {
 				gc.RequireImport(imp)
 			}
@@ -2081,24 +2081,24 @@ func nullFuncStubGo(t *ir.Type) string {
 
 // isColorStructLit reports whether a struct literal is a `color{r,g,b,a}`
 // (including the lowered form of a #rrggbb literal), by type or by Def name.
-func isColorStructLit(n *ir.StructLit) bool {
+func isColorStructLit(pkg *ir.Package, n *ir.StructLit) bool {
 	if n == nil {
 		return false
 	}
 	if ir.IsColorStruct(n.Type) {
 		return true
 	}
-	return n.Def.Raw != nil && n.Def.Raw.Name == "color"
+	return n.Def.In(pkg) != nil && n.Def.In(pkg).Name == "color"
 }
 
 // isChanLit reports whether a literal's type is a channel, resolving the
 // declaration the way structLitTypeName does -- a synthesized zero carries the
 // type on n.Type and leaves Def nil.
-func isChanLit(n *ir.StructLit) bool {
+func isChanLit(pkg *ir.Package, n *ir.StructLit) bool {
 	if n == nil {
 		return false
 	}
-	def := n.Def.Raw
+	def := n.Def.In(pkg)
 	if def == nil && n.Type != nil {
 		if sd, ok := n.Type.Decl.(*ir.StructDef); ok {
 			def = sd
@@ -2127,7 +2127,7 @@ func isChanType(t *ir.Type) bool {
 // spelled from: a folded `go:` value reaches the file as `pkg.Item{…}` with no
 // call beside it to have registered pkg.
 func (gc *GoIRContext) requireForeignStructImport(n *ir.StructLit) {
-	sd := n.Def.Raw
+	sd := n.Def.In(gc.Ctx.Pkg)
 	if sd == nil && n.Type != nil {
 		sd, _ = n.Type.Decl.(*ir.StructDef)
 	}
@@ -2182,7 +2182,7 @@ func (gc *GoIRContext) structLitTypeName(n *ir.StructLit) string {
 	}
 	// An anonymous literal keeps Def nil but carries the target type in
 	// n.Type, which is where the named type the call expects comes from.
-	def := n.Def.Raw
+	def := n.Def.In(gc.Ctx.Pkg)
 	if def == nil && n.Type != nil {
 		if sd, ok := n.Type.Decl.(*ir.StructDef); ok {
 			def = sd
@@ -2600,7 +2600,7 @@ func typeToGo(t *ir.Type, at site) string {
 	}
 }
 
-func IRLiteralToGo(e ir.Expr) string {
+func IRLiteralToGo(pkg *ir.Package, e ir.Expr) string {
 	if e == nil {
 		return `""`
 	}
@@ -2611,7 +2611,7 @@ func IRLiteralToGo(e ir.Expr) string {
 		if ir.IsNullToFuncConv(n) {
 			return nullFuncStubGo(n.Type)
 		}
-		return IRLiteralToGo(n.Operand)
+		return IRLiteralToGo(pkg, n.Operand)
 	case *ir.Literal:
 		if n.Type == nil {
 			return n.Value
@@ -2644,7 +2644,7 @@ func IRLiteralToGo(e ir.Expr) string {
 	case *ir.ListLit:
 		parts := make([]string, len(n.Elems))
 		for i, el := range n.Elems {
-			parts[i] = IRLiteralToGo(el)
+			parts[i] = IRLiteralToGo(pkg, el)
 		}
 		elemType := "any"
 		if n.Type != nil && n.Type.Kind == ir.TypeList && len(n.Type.Elems) > 0 {
@@ -2660,35 +2660,35 @@ func IRLiteralToGo(e ir.Expr) string {
 		}
 		var parts []string
 		for _, e := range n.Entries {
-			parts = append(parts, IRLiteralToGo(e.Key)+": "+IRLiteralToGo(e.Value))
+			parts = append(parts, IRLiteralToGo(pkg, e.Key)+": "+IRLiteralToGo(pkg, e.Value))
 		}
 		return "map[" + keyType + "]" + valType + "{" + strings.Join(parts, ", ") + "}"
 	case *ir.StructLit:
 		name := "struct{}"
-		if isColorStructLit(n) {
+		if isColorStructLit(pkg, n) {
 			name = colorGoType
-		} else if n.Def.Raw != nil {
+		} else if n.Def.In(pkg) != nil {
 			name = IRTypeToGo(n.Type)
 			if name == "any" || name == "" {
-				name = ExportName(n.Def.Raw.Name)
+				name = ExportName(n.Def.In(pkg).Name)
 			}
 		}
 		var parts []string
 		n.EachField(func(f ir.FieldInit) {
 			if !atGoZero(f) {
-				parts = append(parts, ExportName(f.Name)+": "+IRLiteralToGo(f.Value))
+				parts = append(parts, ExportName(f.Name)+": "+IRLiteralToGo(pkg, f.Value))
 			}
 		})
 		return name + "{" + strings.Join(parts, ", ") + "}"
 	case *ir.Lambda:
-		return irLambdaLiteralToGo(n)
+		return irLambdaLiteralToGo(pkg, n)
 	}
 	// Callers may pass a non-literal expr (a component prop default), so ""
 	// is a deliberate fallback rather than a missing case.
 	return `""`
 }
 
-func irLambdaLiteralToGo(n *ir.Lambda) string {
+func irLambdaLiteralToGo(pkg *ir.Package, n *ir.Lambda) string {
 	if n.Func == nil {
 		return "nil"
 	}
@@ -2707,7 +2707,7 @@ func irLambdaLiteralToGo(n *ir.Lambda) string {
 	body := ""
 	if len(n.Func.Block) == 1 {
 		if ret, ok := n.Func.Block[0].(*ir.Return); ok && ret.Value != nil {
-			body = " return " + IRLiteralToGo(ret.Value) + " "
+			body = " return " + IRLiteralToGo(pkg, ret.Value) + " "
 		}
 	}
 	return "func(" + strings.Join(params, ", ") + ")" + retType + " {" + body + "}"
@@ -2943,7 +2943,7 @@ func (gc *GoIRContext) emitFuncBody(lines []string, fn *ir.Func, _ []string) []s
 // nowhere. Ahead of Ctx.Resolve in both, for the reason a node handle is --
 // the names Resolve answers for are this package's, and this one is not.
 func (gc *GoIRContext) hostValueIdent(n *ir.Ident) (string, bool) {
-	v, ok := n.Sym.Raw.(*ir.Var)
+	v, ok := n.Sym.In(gc.Ctx.Pkg).(*ir.Var)
 	if !ok || !ir.IsHostValue(v) {
 		return "", false
 	}

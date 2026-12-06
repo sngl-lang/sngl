@@ -37,7 +37,7 @@ func nodeProps(pkg *ir.Package, n *ir.NodeInst) map[string]ir.Expr {
 	// name; an element's attributes are the names that were written, so the
 	// map is unpacked back into them here — where html turns props
 	// into names.
-	maps.Copy(out, codegen.WildcardProps(n))
+	maps.Copy(out, codegen.WildcardProps(pkg, n))
 	delete(out, attrsProp)
 	return out
 }
@@ -47,8 +47,8 @@ func nodeProps(pkg *ir.Package, n *ir.NodeInst) map[string]ir.Expr {
 // which a call site writing a tag no identifier can spell (a hyphenated custom
 // element) replaces. Only a literal is one: a computed tag would have to be
 // resolved at runtime, and nothing downstream can do that.
-func rawElementTag(n *ir.NodeInst) (string, bool) {
-	expr := codegen.NodeProp(n, tagProp)
+func rawElementTag(pkg *ir.Package, n *ir.NodeInst) (string, bool) {
+	expr := codegen.NodeProp(pkg, n, tagProp)
 	if expr == nil {
 		return "", false
 	}

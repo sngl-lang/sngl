@@ -17,7 +17,7 @@ const CodecHelper = "sngl:codec"
 
 func init() {
 	codegen.DeclareLangImplements(langJS, ir.JSONDecodeIntrinsic, ir.JSONEncodeIntrinsic, ir.HTTPSendIntrinsic, ir.HTTPGetIntrinsic, "async.begin", "async.end", "async.ended")
-	codegen.RegisterIntrinsic(langJS, "http.pathEscape", func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterIntrinsic(langJS, "http.pathEscape", func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		return jsEscape(tr(args[0])), nil
 	})
 }
@@ -31,11 +31,11 @@ func jsEscape(s string) string {
 // lifetimeCall renders a call of sngl:async's lifetime ids over
 // CodecHelperJS, which holds each live lifetime's AbortController.
 func (jc *JsIRContext) lifetimeCall(n *ir.Call) (string, bool) {
-	if n.Func.Raw == nil {
+	if n.Func.In(jc.Ctx.Pkg) == nil {
 		return "", false
 	}
 	var fn string
-	switch n.Func.Raw.Intrinsic {
+	switch n.Func.In(jc.Ctx.Pkg).Intrinsic {
 	case "async.begin":
 		return jc.useCodec("_snglBegin()"), true
 	case "async.end":
@@ -57,7 +57,7 @@ func (jc *JsIRContext) useCodec(s string) string {
 
 // codecCall renders a call of a codec intrinsic over CodecHelperJS.
 func (jc *JsIRContext) codecCall(n *ir.Call) (string, bool) {
-	if !codegen.IsCodecCall(n) {
+	if !codegen.IsCodecCall(jc.Ctx.Pkg, n) {
 		return "", false
 	}
 	if jc.Ctx != nil && jc.Ctx.Helpers != nil {
@@ -71,7 +71,7 @@ func (jc *JsIRContext) codecCall(n *ir.Call) (string, bool) {
 		return "null"
 	}
 	str := ir.TypString
-	switch n.Func.Raw.Intrinsic {
+	switch n.Func.In(jc.Ctx.Pkg).Intrinsic {
 	case ir.JSONEncodeIntrinsic:
 		return fmt.Sprintf("_snglJSONEncode(%s, %s)", arg("value"), jsCodec(ir.PlanCodec(t, format))), true
 	case ir.JSONDecodeIntrinsic:
@@ -80,7 +80,7 @@ func (jc *JsIRContext) codecCall(n *ir.Call) (string, bool) {
 		return fmt.Sprintf("((__r) => __r.e !== undefined ? %s : %s)(_snglJSONDecode(%s, %s))", failed, ok, arg("text"), jsCodec(ir.PlanCodec(t, format))), true
 	}
 	method := `"get"`
-	if n.Func.Raw.Intrinsic == ir.HTTPSendIntrinsic {
+	if n.Func.In(jc.Ctx.Pkg).Intrinsic == ir.HTTPSendIntrinsic {
 		method = arg("method")
 	}
 	url := arg("url")
@@ -89,7 +89,7 @@ func (jc *JsIRContext) codecCall(n *ir.Call) (string, bool) {
 	}
 	headers, body := arg("headers"), arg("body")
 	life := "0"
-	if id := codegen.LifetimeID(n); id != nil {
+	if id := codegen.LifetimeID(jc.Ctx.Pkg, n); id != nil {
 		life = jc.EvalExpr(id)
 	}
 	st, ht, bt := codegen.ResponseFieldTypes(n.Type)

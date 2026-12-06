@@ -45,7 +45,7 @@ func (c *Context) enumLit(t *ir.Type, member string, payload string) string {
 // enumIntrinsic renders enum.is and enum.payload, and reports whether n was
 // one.
 func (c *Context) enumIntrinsic(n *ir.Call) (string, bool) {
-	id := n.Func.Raw.Intrinsic
+	id := n.Func.In(c.Ctx.Pkg).Intrinsic
 	if id != ir.EnumIsIntrinsic && id != ir.EnumPayloadIntrinsic || len(n.Args) != 2 {
 		return "", false
 	}

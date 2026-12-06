@@ -89,7 +89,7 @@ func expandWidgetToken(gc *golang.GoIRContext, token string, n *ir.NodeInst, fie
 		propName = before
 		conv = after
 	}
-	prop := codegen.NodeProp(n, propName)
+	prop := codegen.NodeProp(gc.Ctx.Pkg, n, propName)
 	if prop == nil {
 		// Leave the token in place so the missing prop surfaces as a Go
 		// compile error rather than vanishing.
@@ -212,33 +212,33 @@ type blueprint struct {
 // #[intrinsic] id on the declaration rather than the node's name: a stdlib
 // wrapper inlines to one of these, and matching the name would also match a
 // user component that happened to be called Widget.
-func btIntrinsic(n *ir.NodeInst) string {
-	if n == nil || n.Component.Raw == nil {
+func btIntrinsic(pkg *ir.Package, n *ir.NodeInst) string {
+	if n == nil || n.Component.In(pkg) == nil {
 		return ""
 	}
-	id, ok := strings.CutPrefix(n.Component.Raw.Intrinsic, "bubbletea:")
+	id, ok := strings.CutPrefix(n.Component.In(pkg).Intrinsic, "bubbletea:")
 	if !ok {
 		return ""
 	}
 	return id
 }
 
-func extractBlueprint(n *ir.NodeInst) blueprint {
+func extractBlueprint(pkg *ir.Package, n *ir.NodeInst) blueprint {
 	var bp blueprint
 
-	modelProp := codegen.NodeProp(n, "model")
-	joinProp := codegen.NodeProp(n, "join")
-	placementProp := codegen.NodeProp(n, "placement")
+	modelProp := codegen.NodeProp(pkg, n, "model")
+	joinProp := codegen.NodeProp(pkg, n, "join")
+	placementProp := codegen.NodeProp(pkg, n, "placement")
 
 	switch {
-	case btIntrinsic(n) == "Flow":
+	case btIntrinsic(pkg, n) == "Flow":
 		bp.Kind = bpFlow
-	case btIntrinsic(n) == "Span":
+	case btIntrinsic(pkg, n) == "Span":
 		bp.Kind = bpSpan
-	case btIntrinsic(n) == "Overlay" || placementProp != nil:
+	case btIntrinsic(pkg, n) == "Overlay" || placementProp != nil:
 		bp.Kind = bpOverlay
 		bp.Placement = placementProp
-		if d := codegen.NodeProp(n, "dim"); d != nil {
+		if d := codegen.NodeProp(pkg, n, "dim"); d != nil {
 			bp.Dim, _ = codegen.IRLiteralBool(d)
 		}
 	case modelProp != nil:
@@ -252,15 +252,15 @@ func extractBlueprint(n *ir.NodeInst) blueprint {
 	if joinProp != nil {
 		bp.Join = extractJoinDir(joinProp)
 	}
-	bp.Content = codegen.NodeProp(n, "content")
-	bp.Placeholder = codegen.NodeProp(n, "placeholder")
-	bp.Focus = extractFocus(codegen.NodeProp(n, "focus"))
+	bp.Content = codegen.NodeProp(pkg, n, "content")
+	bp.Placeholder = codegen.NodeProp(pkg, n, "placeholder")
+	bp.Focus = extractFocus(codegen.NodeProp(pkg, n, "focus"))
 
 	if modelProp != nil {
 		bp.Model = extractModel(modelProp)
 	}
-	bp.Binds = extractBinds(codegen.NodeProp(n, "binds"))
-	bp.Events = extractEvents(codegen.NodeProp(n, "events"))
+	bp.Binds = extractBinds(codegen.NodeProp(pkg, n, "binds"))
+	bp.Events = extractEvents(codegen.NodeProp(pkg, n, "events"))
 
 	return bp
 }

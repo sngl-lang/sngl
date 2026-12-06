@@ -151,13 +151,13 @@ func multiBaseUnitEqualJS(ud *ir.UnitDef, op ast.BinaryOp, left, right string) s
 // colorEqualJS renders == or != between two colors channel by channel: a
 // color is an object in JS, and `===` on two objects is reference identity.
 // An operand that is not a literal is bound once, as color.hex binds its own.
-func colorEqualJS(n *ir.Binary, left, right string) (string, bool) {
+func colorEqualJS(pkg *ir.Package, n *ir.Binary, left, right string) (string, bool) {
 	if n.Op != ast.BinEq && n.Op != ast.BinNeq || !ir.IsColorStruct(n.Left.ExprType()) || !ir.IsColorStruct(n.Right.ExprType()) {
 		return "", false
 	}
 	var params, args []string
 	side := func(e ir.Expr, js, name string) func(string) string {
-		if ch, ok := colorLiteralChannels(e); ok {
+		if ch, ok := colorLiteralChannels(pkg, e); ok {
 			return func(c string) string { return ch[c] }
 		}
 		params, args = append(params, name), append(args, js)
@@ -182,13 +182,13 @@ func colorEqualJS(n *ir.Binary, left, right string) (string, bool) {
 
 // colorLiteralChannels reads a color literal's four channels, an omitted one
 // at its declared default.
-func colorLiteralChannels(e ir.Expr) (map[string]string, bool) {
+func colorLiteralChannels(pkg *ir.Package, e ir.Expr) (map[string]string, bool) {
 	sl, ok := e.(*ir.StructLit)
-	if !ok || sl.Def.Raw == nil {
+	if !ok || sl.Def.In(pkg) == nil {
 		return nil, false
 	}
 	ch := map[string]string{}
-	for _, f := range sl.Def.Raw.Fields {
+	for _, f := range sl.Def.In(pkg).Fields {
 		if lit, ok := f.Default.(*ir.Literal); ok {
 			ch[f.Name] = lit.Value
 		}

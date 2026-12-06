@@ -38,34 +38,34 @@ type ScheduledTimer struct {
 // A window is not descended into. ir.Owners reports one as an owner in its own
 // right, so every caller reaches a window's body on its own turn, and
 // descending here would collect its schedules a second time.
-func CollectTimers(stmts []ir.Stmt) []ScheduledTimer {
+func CollectTimers(pkg *ir.Package, stmts []ir.Stmt) []ScheduledTimer {
 	var out []ScheduledTimer
-	collectTimers(stmts, nil, &out)
+	collectTimers(pkg, stmts, nil, &out)
 	return out
 }
 
-func collectTimers(stmts []ir.Stmt, gates []ir.Expr, out *[]ScheduledTimer) {
+func collectTimers(pkg *ir.Package, stmts []ir.Stmt, gates []ir.Expr, out *[]ScheduledTimer) {
 	for _, s := range stmts {
 		switch n := s.(type) {
 		case *ir.NodeInst:
-			if ir.IsTimerPrimitive(n.Component.Raw) {
+			if ir.IsTimerPrimitive(n.Component.In(pkg)) {
 				if t, ok := timerOf(n, gates); ok {
 					*out = append(*out, t)
 				}
 				continue
 			}
-			collectTimers(n.Children, gates, out)
+			collectTimers(pkg, n.Children, gates, out)
 		case *ir.If:
-			collectTimers(n.Body, append(gates[:len(gates):len(gates)], n.Cond), out)
-			collectTimers(n.Else, append(gates[:len(gates):len(gates)], notExpr(n.Cond)), out)
+			collectTimers(pkg, n.Body, append(gates[:len(gates):len(gates)], n.Cond), out)
+			collectTimers(pkg, n.Else, append(gates[:len(gates):len(gates)], notExpr(n.Cond)), out)
 		case *ir.Match:
 			for i, arm := range n.Arms {
-				collectTimers(arm.Body, append(gates[:len(gates):len(gates)], n.Taken(i)), out)
+				collectTimers(pkg, arm.Body, append(gates[:len(gates):len(gates)], n.Taken(i)), out)
 			}
 		case *ir.SlotInst:
-			collectTimers(n.Children, gates, out)
+			collectTimers(pkg, n.Children, gates, out)
 		case *ir.ErrorBoundary:
-			collectTimers(n.Children, gates, out)
+			collectTimers(pkg, n.Children, gates, out)
 		}
 	}
 }
@@ -169,10 +169,10 @@ func notExpr(e ir.Expr) ir.Expr {
 //
 // The slice is returned unchanged when it holds none, which is every list in
 // every program that never wrote a timer.
-func WithoutSchedules(stmts []ir.Stmt) []ir.Stmt {
+func WithoutSchedules(pkg *ir.Package, stmts []ir.Stmt) []ir.Stmt {
 	keep := true
 	for _, s := range stmts {
-		if n, ok := s.(*ir.NodeInst); ok && ir.IsTimerPrimitive(n.Component.Raw) {
+		if n, ok := s.(*ir.NodeInst); ok && ir.IsTimerPrimitive(n.Component.In(pkg)) {
 			keep = false
 			break
 		}
@@ -182,7 +182,7 @@ func WithoutSchedules(stmts []ir.Stmt) []ir.Stmt {
 	}
 	out := make([]ir.Stmt, 0, len(stmts))
 	for _, s := range stmts {
-		if n, ok := s.(*ir.NodeInst); ok && ir.IsTimerPrimitive(n.Component.Raw) {
+		if n, ok := s.(*ir.NodeInst); ok && ir.IsTimerPrimitive(n.Component.In(pkg)) {
 			continue
 		}
 		out = append(out, s)

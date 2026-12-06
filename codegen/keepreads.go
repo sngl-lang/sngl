@@ -9,7 +9,7 @@ import "duckfam.us/sngl/ir"
 // declared ahead of the node, and with the one statement reading it dropped,
 // Go refuses a declared and unused variable. Each such local is read into the
 // blank identifier instead, once.
-func KeepLocalsRead(value ir.Expr) []ir.Stmt {
+func KeepLocalsRead(pkg *ir.Package, value ir.Expr) []ir.Stmt {
 	var out []ir.Stmt
 	seen := map[*ir.Var]bool{}
 	_ = ir.WalkExprs(value, func(e ir.Expr) error {
@@ -17,7 +17,7 @@ func KeepLocalsRead(value ir.Expr) []ir.Stmt {
 		if !ok || !id.Synthesized {
 			return nil
 		}
-		v, ok := id.Sym.Raw.(*ir.Var)
+		v, ok := id.Sym.In(pkg).(*ir.Var)
 		if !ok || !v.Synthesized || seen[v] {
 			return nil
 		}

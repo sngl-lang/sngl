@@ -269,6 +269,9 @@ func assignList(dst reflect.Value, list *ir.ListLit) error {
 func resolveConst(e ir.Expr) ir.Expr {
 	switch v := e.(type) {
 	case *ir.Ident:
+		// Read as stored: an option is read off a target's output block
+		// before any build is made of it, and by a launcher or a build
+		// command handed nothing but the options.
 		c, ok := v.Sym.Raw.(*ir.Var)
 		if !ok || !c.IsConst || c.Init == nil {
 			return e

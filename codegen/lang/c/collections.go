@@ -232,11 +232,11 @@ func (c *Context) seqIntrinsic(n *ir.Call) (string, bool) {
 	var start, end, by string
 	arg := func(i int) string { return c.EvalExpr(n.Args[i].Value) }
 	switch {
-	case n.Func.Raw.Intrinsic == "seq.count" && len(n.Args) == 1:
+	case n.Func.In(c.Ctx.Pkg).Intrinsic == "seq.count" && len(n.Args) == 1:
 		start, end, by = "0", arg(0), "1"
-	case n.Func.Raw.Intrinsic == "seq.range" && len(n.Args) == 2:
+	case n.Func.In(c.Ctx.Pkg).Intrinsic == "seq.range" && len(n.Args) == 2:
 		start, end, by = arg(0), arg(1), "1"
-	case n.Func.Raw.Intrinsic == "seq.step" && len(n.Args) == 3:
+	case n.Func.In(c.Ctx.Pkg).Intrinsic == "seq.step" && len(n.Args) == 3:
 		start, end, by = arg(0), arg(1), arg(2)
 	default:
 		return "", false
@@ -260,7 +260,7 @@ func (c *Context) seqIntrinsic(n *ir.Call) (string, bool) {
 // listIntrinsic renders a call of one of sngl:builtin's list methods, the
 // list its first argument.
 func (c *Context) listIntrinsic(n *ir.Call) (string, bool) {
-	id := n.Func.Raw.Intrinsic
+	id := n.Func.In(c.Ctx.Pkg).Intrinsic
 	if !strings.HasPrefix(id, "list.") || len(n.Args) == 0 {
 		return "", false
 	}
@@ -437,7 +437,7 @@ func (c *Context) listIntrinsic(n *ir.Call) (string, bool) {
 `)
 		return sort + "(&(" + xs + ")" + call, true
 	}
-	return c.declined(codegen.UnemittedIntrinsic(langC, n)), true
+	return c.declined(codegen.UnemittedIntrinsic(c.Ctx.Pkg, langC, n)), true
 }
 
 // less is whether a orders before b, two values of the ordered type t.
@@ -984,7 +984,7 @@ func (c *Context) mapEntry(e ir.Expr, operand string) (string, bool) {
 // mapIntrinsic renders a call of one of sngl:builtin's map methods.
 func (c *Context) mapIntrinsic(n *ir.Call, t *ir.Type, m string) string {
 	arg := func(i int) string { return c.EvalExpr(n.Args[i].Value) }
-	switch n.Func.Raw.Intrinsic {
+	switch n.Func.In(c.Ctx.Pkg).Intrinsic {
 	case "map.length":
 		return "(" + m + ").len"
 	case "map.contains":
@@ -998,7 +998,7 @@ func (c *Context) mapIntrinsic(n *ir.Call, t *ir.Type, m string) string {
 		return get + "(" + m + ", " + arg(1) + ", " + arg(2) + ")"
 	case "map.keys", "map.values":
 		part, elem := "keys", t.Elems[0]
-		if n.Func.Raw.Intrinsic == "map.values" {
+		if n.Func.In(c.Ctx.Pkg).Intrinsic == "map.values" {
 			part, elem = "vals", t.Elems[1]
 		}
 		l := c.listType(ir.ListOf(elem))
@@ -1007,7 +1007,7 @@ func (c *Context) mapIntrinsic(n *ir.Call, t *ir.Type, m string) string {
 		c.file.helper(name, fmt.Sprintf("static %s %s(%s m) {\n\t%s l = {sngl_alloc(sizeof(%s) * (size_t)(m.len + 1)), m.len, m.len};\n\tif (m.len > 0) {\n\t\tmemcpy(l.data, m.%s, sizeof(%s) * (size_t)m.len);\n\t}\n\treturn l;\n}\n", l, name, c.mapType(t), l, et, part, et))
 		return name + "(" + m + ")"
 	}
-	return c.declined(codegen.UnemittedIntrinsic(langC, n))
+	return c.declined(codegen.UnemittedIntrinsic(c.Ctx.Pkg, langC, n))
 }
 
 // mapRemove renders a map's `remove`: the entries but the key's, in their
@@ -1102,14 +1102,14 @@ func (c *Context) stringIntrinsic(n *ir.Call) (string, bool) {
 		"string.trim":      "sngl_string_trim",
 		"string.replace":   "sngl_string_replace",
 	}
-	if n.Func.Raw.Intrinsic == "color.hex" && len(n.Args) == 1 {
+	if n.Func.In(c.Ctx.Pkg).Intrinsic == "color.hex" && len(n.Args) == 1 {
 		return c.colorHex(n.Args[0].Value.ExprType(), c.EvalExpr(n.Args[0].Value)), true
 	}
-	if n.Func.Raw.Intrinsic == "string.fromCodePoint" && len(n.Args) == 1 {
+	if n.Func.In(c.Ctx.Pkg).Intrinsic == "string.fromCodePoint" && len(n.Args) == 1 {
 		return c.fromCodePoint() + "(" + c.EvalExpr(n.Args[0].Value) + ")", true
 	}
-	fn, ok := runtime[n.Func.Raw.Intrinsic]
-	if !ok && n.Func.Raw.Intrinsic != "string.split" {
+	fn, ok := runtime[n.Func.In(c.Ctx.Pkg).Intrinsic]
+	if !ok && n.Func.In(c.Ctx.Pkg).Intrinsic != "string.split" {
 		return "", false
 	}
 	// Rendered once it is known to be one: rendering a lambda lifts it.
@@ -1160,7 +1160,7 @@ func (c *Context) stringIntrinsic(n *ir.Call) (string, bool) {
 // answers it: math.h's, and the least or greatest of a value and the rest of
 // the list it is handed, through a function of the list's.
 func (c *Context) numberIntrinsic(n *ir.Call) (string, bool) {
-	id := n.Func.Raw.Intrinsic
+	id := n.Func.In(c.Ctx.Pkg).Intrinsic
 	if !strings.HasPrefix(id, "int.") && !strings.HasPrefix(id, "float.") && !strings.HasPrefix(id, "math.") {
 		return "", false
 	}
@@ -1232,7 +1232,7 @@ func (c *Context) numberIntrinsic(n *ir.Call) (string, bool) {
 // optionIntrinsic is n, a call of option[T].or, as C answers it: through a
 // function of the option's type.
 func (c *Context) optionIntrinsic(n *ir.Call) (string, bool) {
-	if n.Func.Raw.Intrinsic != "option.or" || len(n.Args) != 2 {
+	if n.Func.In(c.Ctx.Pkg).Intrinsic != "option.or" || len(n.Args) != 2 {
 		return "", false
 	}
 	ot := n.Args[0].Value.ExprType()

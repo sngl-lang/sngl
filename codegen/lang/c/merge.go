@@ -11,7 +11,7 @@ import (
 // __merge_<Struct> writes each field of ov not at its zero over base, and a
 // MergeSet's writes its one field whatever it holds.
 func (c *Context) merge(n *ir.Call, args []string) (string, bool) {
-	fn := n.Func.Raw
+	fn := n.Func.In(c.Ctx.Pkg)
 	if !fn.Synthesized || len(fn.Block) > 0 || len(fn.Params) != 2 || len(args) != 2 {
 		return "", false
 	}

@@ -83,7 +83,7 @@ func lowerTestStmt(s ir.Stmt, gc *GoIRContext) []string {
 			if line, ok := lowerTestWait(c, gc); ok {
 				return []string{line}
 			}
-			return []string{fmt.Sprintf("// TODO: lower t.%s — not implemented in this platform's test runner", c.Func.Raw.Name)}
+			return []string{fmt.Sprintf("// TODO: lower t.%s — not implemented in this platform's test runner", c.Func.In(gc.Ctx.Pkg).Name)}
 		}
 	}
 	if ifStmt, ok := s.(*ir.If); ok {
@@ -208,7 +208,7 @@ func lowerTestFor(s *ir.For, gc *GoIRContext) []string {
 // prevents "declared and not used" errors when the var is referenced nowhere
 // else.
 func lowerTestSetContext(c *ir.Call, gc *GoIRContext) ([]string, bool) {
-	ctxName, val, ok := codegen.TestSetContext(c)
+	ctxName, val, ok := codegen.TestSetContext(gc.Ctx.Pkg, c)
 	if !ok {
 		return nil, false
 	}
@@ -312,7 +312,7 @@ func lowerTestWait(c *ir.Call, gc *GoIRContext) (string, bool) {
 	}
 	// A platform whose test runs on the thread its loop does says how to let
 	// the loop run meanwhile.
-	if out, imports, ok := codegen.EmitIntrinsicCall(langGo, gc.Ctx.Platform, c, gc.EvalExpr); ok {
+	if out, imports, ok := codegen.EmitIntrinsicCall(gc.Ctx.Pkg, langGo, gc.Ctx.Platform, c, gc.EvalExpr); ok {
 		for _, p := range imports {
 			gc.RequireImport(p)
 		}
@@ -325,7 +325,7 @@ func lowerTestWait(c *ir.Call, gc *GoIRContext) (string, bool) {
 
 func lowerTestAssert(call *ir.CallStmt, gc *GoIRContext) (string, bool) {
 	c := call.Call
-	if c == nil || c.Func.Raw == nil {
+	if c == nil || c.Func.In(gc.Ctx.Pkg) == nil {
 		return "", false
 	}
 	var method, name string

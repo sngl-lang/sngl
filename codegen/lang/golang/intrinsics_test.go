@@ -40,7 +40,7 @@ func TestI18nEmittersNameRealRuntimeFuncs(t *testing.T) {
 		}
 		seen++
 		emit := codegen.LookupIntrinsic(langGo, id)
-		code, _ := emit(args, translate)
+		code, _ := emit(nil, args, translate)
 		for _, m := range call.FindAllStringSubmatch(code, -1) {
 			if !exported[m[1]] {
 				t.Errorf("%s emits %q, but pkg/go/i18n has no exported func %s", id, code, m[1])

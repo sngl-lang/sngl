@@ -81,13 +81,13 @@ func initPosts(pkg *ir.Package) string {
 }
 
 func init() {
-	codegen.RegisterPlatformIntrinsic("fyne", lower.AsyncDoIntrinsic, func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterPlatformIntrinsic("fyne", lower.AsyncDoIntrinsic, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		if len(args) != 1 {
 			return "", nil
 		}
 		return postFunc + "(" + tr(args[0]) + ")", nil
 	})
-	codegen.RegisterPlatformIntrinsic("fyne", ir.TestWaitID, func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterPlatformIntrinsic("fyne", ir.TestWaitID, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		if len(args) != 3 {
 			return "", nil
 		}

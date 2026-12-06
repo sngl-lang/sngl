@@ -11,7 +11,7 @@ import (
 // in structs. A spread writes each field of its operand not at its type's
 // zero, so each helper copies the (value-semantics) base and overwrites a
 // field the override holds otherwise (mergeWrites).
-func EmitMergeFuncs(structs []*ir.StructDef, sets []ir.MergeSet) string {
+func EmitMergeFuncs(pkg *ir.Package, structs []*ir.StructDef, sets []ir.MergeSet) string {
 	var b strings.Builder
 	// A field written after a spread is written whatever it holds.
 	for _, set := range sets {
@@ -27,7 +27,7 @@ func EmitMergeFuncs(structs []*ir.StructDef, sets []ir.MergeSet) string {
 		fmt.Fprintf(&b, "func __merge_%s(base, ov %s) %s {\n", name, name, name)
 		for _, f := range sd.Fields {
 			fn := ExportName(f.Name)
-			fmt.Fprintf(&b, "\tif %s { base.%s = ov.%s }\n", mergeWrites(f.Type, "ov."+fn), fn, fn)
+			fmt.Fprintf(&b, "\tif %s { base.%s = ov.%s }\n", mergeWrites(pkg, f.Type, "ov."+fn), fn, fn)
 		}
 		b.WriteString("\treturn base\n}\n\n")
 	}
@@ -39,7 +39,7 @@ func EmitMergeFuncs(structs []*ir.StructDef, sets []ir.MergeSet) string {
 // zero and a list or map empty; anything else is compared with SNGL's zero
 // for it, which for an enum is its first member and for a struct its
 // fields' defaults, not Go's.
-func mergeWrites(t *ir.Type, v string) string {
+func mergeWrites(pkg *ir.Package, t *ir.Type, v string) string {
 	if t == nil {
 		return v + " != nil"
 	}
@@ -60,7 +60,7 @@ func mergeWrites(t *ir.Type, v string) string {
 		}
 	}
 	if zero := ir.ZeroExpr(t); zero != nil {
-		if z := IRLiteralToGo(zero); z != "" {
+		if z := IRLiteralToGo(pkg, zero); z != "" {
 			if !goComparesNatively(t) {
 				return "!" + (&goEqualer{}).equal(t, v, "("+z+")")
 			}

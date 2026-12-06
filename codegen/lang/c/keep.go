@@ -242,7 +242,7 @@ func (c *Context) holder(target ir.Expr) bool {
 	for {
 		switch x := target.(type) {
 		case *ir.Ident:
-			v, ok := x.Sym.Raw.(*ir.Var)
+			v, ok := x.Sym.In(c.Ctx.Pkg).(*ir.Var)
 			if !ok || c.refs[x.Name] {
 				return false
 			}

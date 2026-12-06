@@ -400,8 +400,8 @@ func (kc *KtIRContext) StructLit(n *ir.StructLit, fieldStrs []string) string {
 		return "StringBuilder()"
 	}
 	name := "Any"
-	if n.Def.Raw != nil {
-		name = exportName(n.Def.Raw.Name)
+	if n.Def.In(kc.Ctx.Pkg) != nil {
+		name = exportName(n.Def.In(kc.Ctx.Pkg).Name)
 	}
 	parts := make([]string, 0, len(n.Fields))
 	for i, f := range n.Fields {
@@ -410,7 +410,7 @@ func (kc *KtIRContext) StructLit(n *ir.StructLit, fieldStrs []string) string {
 		}
 		// The data class declares each field's default, so a field holding
 		// it is what the constructor gives one left out.
-		if atDeclaredDefault(n.Def.Raw, f) {
+		if atDeclaredDefault(n.Def.In(kc.Ctx.Pkg), f) {
 			continue
 		}
 		parts = append(parts, SafeIdent(f.Name)+" = "+fieldStrs[i])
@@ -517,10 +517,10 @@ func (kc *KtIRContext) rebuildStructPath(sel *ir.Select, value string) string {
 // mutation applied to a copy, or "" for any other call. A data class's field
 // is a read-only `List`, which has no `add`.
 func (kc *KtIRContext) fieldListMutation(call *ir.Call) string {
-	if call == nil || call.Func.Raw == nil || call.Func.Raw.Intrinsic == "" || len(call.Args) == 0 {
+	if call == nil || call.Func.In(kc.Ctx.Pkg) == nil || call.Func.In(kc.Ctx.Pkg).Intrinsic == "" || len(call.Args) == 0 {
 		return ""
 	}
-	if def, ok := ir.IntrinsicByName(call.Func.Raw.Intrinsic); !ok || !def.MutatesReceiver {
+	if def, ok := ir.IntrinsicByName(call.Func.In(kc.Ctx.Pkg).Intrinsic); !ok || !def.MutatesReceiver {
 		return ""
 	}
 	sel, ok := call.Args[0].Value.(*ir.Select)
@@ -596,7 +596,7 @@ func (kc *KtIRContext) isListFieldPath(sel *ir.Select) bool {
 		return false
 	}
 	_, kind := kc.Ctx.Resolve(id.Name)
-	v, ok := id.Sym.Raw.(*ir.Var)
+	v, ok := id.Sym.In(kc.Ctx.Pkg).(*ir.Var)
 	return ok && !v.IsConst && (kind == codegen.NameLocal || kind == codegen.NameUnknown)
 }
 
@@ -655,7 +655,7 @@ func (kc *KtIRContext) unwritten(e ir.Expr) bool {
 		case *ir.Index:
 			e = x.Operand
 		case *ir.Ident:
-			v, ok := x.Sym.Raw.(*ir.Var)
+			v, ok := x.Sym.In(kc.Ctx.Pkg).(*ir.Var)
 			return !ok || !kc.Ctx.Pkg.MutatedVars[v]
 		default:
 			return true
@@ -692,7 +692,7 @@ func (kc *KtIRContext) CallStmtLines(n *ir.CallStmt) []string {
 // holder, as an entry write does (AssignText) -- up the path where the map is
 // a data class's field. A loop over the map walks the one it began with.
 func (kc *KtIRContext) mapRemove(call *ir.Call) string {
-	if call == nil || call.Func.Raw == nil || call.Func.Raw.Intrinsic != "map.remove" || len(call.Args) != 2 {
+	if call == nil || call.Func.In(kc.Ctx.Pkg) == nil || call.Func.In(kc.Ctx.Pkg).Intrinsic != "map.remove" || len(call.Args) != 2 {
 		return ""
 	}
 	m := call.Args[0].Value
@@ -707,7 +707,7 @@ func (kc *KtIRContext) mapRemove(call *ir.Call) string {
 // raiseFailure turns a bubbling `fails` native's exception into a SnglRaise, so
 // the catch block around it takes it for one.
 func (kc *KtIRContext) raiseFailure(call *ir.Call) []string {
-	if call.ErrorMode != ir.ErrorBubble || call.Func.Raw == nil || !call.Func.Raw.HasErrorReturn {
+	if call.ErrorMode != ir.ErrorBubble || call.Func.In(kc.Ctx.Pkg) == nil || !call.Func.In(kc.Ctx.Pkg).HasErrorReturn {
 		return nil
 	}
 	return []string{
@@ -732,7 +732,7 @@ func (kc *KtIRContext) catchAtCall(call *ir.Call) []string {
 		return nil
 	}
 	caught := "SnglRaise"
-	if call.Func.Raw != nil && call.Func.Raw.HasErrorReturn {
+	if call.Func.In(kc.Ctx.Pkg) != nil && call.Func.In(kc.Ctx.Pkg).HasErrorReturn {
 		caught = "Exception"
 	}
 	lines := []string{
@@ -905,8 +905,8 @@ func (kc *KtIRContext) Indent() string                      { return "\t" }
 // var's name to its hoisted cell, and a parameter spelled the same is not
 // that var: android's checkbox override hands `onCheckedChange` a lambda
 // taking `on`, and a program's `var on` made it `state.on = state.on`.
-func isParamRef(n *ir.Ident) bool {
-	_, ok := n.Sym.Raw.(*ir.Param)
+func isParamRef(pkg *ir.Package, n *ir.Ident) bool {
+	_, ok := n.Sym.In(pkg).(*ir.Param)
 	return ok
 }
 
@@ -914,8 +914,8 @@ func (kc *KtIRContext) MutTargetIdent(n *ir.Ident) string {
 	if host, ok := kc.hostValueIdent(n); ok {
 		return host
 	}
-	if isParamRef(n) {
-		if kc.receiver != nil && n.Sym.Raw == ir.Symbol(kc.receiver) {
+	if isParamRef(kc.Ctx.Pkg, n) {
+		if kc.receiver != nil && n.Sym.In(kc.Ctx.Pkg) == ir.Symbol(kc.receiver) {
 			return "this"
 		}
 		return n.Name
@@ -938,7 +938,7 @@ func (kc *KtIRContext) MutTargetIdent(n *ir.Ident) string {
 // as `state.kind` until a write asked the symbol. A read and a write ask the
 // same.
 func (kc *KtIRContext) stateRewrite(n *ir.Ident) (string, bool) {
-	v, isVar := n.Sym.Raw.(*ir.Var)
+	v, isVar := n.Sym.In(kc.Ctx.Pkg).(*ir.Var)
 	if !isVar || !kc.declared(v) {
 		return "", false
 	}
@@ -1070,7 +1070,7 @@ func (kc *KtIRContext) evalIdent(n *ir.Ident) string {
 		return fmt.Sprintf("%q", n.Member)
 	}
 	// A name the emitted code bound itself (codegen.HostValue).
-	if _, ok := n.Sym.Raw.(*codegen.Receiver); ok {
+	if _, ok := n.Sym.In(kc.Ctx.Pkg).(*codegen.Receiver); ok {
 		return n.Name
 	}
 	name := n.Name
@@ -1080,10 +1080,10 @@ func (kc *KtIRContext) evalIdent(n *ir.Ident) string {
 	if rewritten, ok := kc.stateRewrite(n); ok {
 		return rewritten
 	}
-	if rewritten, ok := kc.identRewrite(name); ok && !isParamRef(n) {
-		return funcReference(n.Sym.Raw, rewritten)
+	if rewritten, ok := kc.identRewrite(name); ok && !isParamRef(kc.Ctx.Pkg, n) {
+		return funcReference(n.Sym.In(kc.Ctx.Pkg), rewritten)
 	}
-	if p, ok := n.Sym.Raw.(*ir.Param); ok {
+	if p, ok := n.Sym.In(kc.Ctx.Pkg).(*ir.Param); ok {
 		if kc.receiver != nil && p == kc.receiver {
 			return "this"
 		}
@@ -1096,7 +1096,7 @@ func (kc *KtIRContext) evalIdent(n *ir.Ident) string {
 	case codegen.NameLocal:
 		return SafeIdent(kc.Ctx.RenamedName(name))
 	default:
-		return funcReference(n.Sym.Raw, SafeIdent(name))
+		return funcReference(n.Sym.In(kc.Ctx.Pkg), SafeIdent(name))
 	}
 }
 
@@ -1136,17 +1136,17 @@ func takesArgs(sym ir.Symbol) bool {
 // take the first -- inside a `DrawScope` the receiver is the scope and the
 // call names none.
 func (kc *KtIRContext) nativeCall(n *ir.Call) (string, bool) {
-	if n.Func.Raw == nil || n.Func.Raw.Foreign.Name == "" || n.Func.Raw.Foreign.Scheme != "kotlin" {
+	if n.Func.In(kc.Ctx.Pkg) == nil || n.Func.In(kc.Ctx.Pkg).Foreign.Name == "" || n.Func.In(kc.Ctx.Pkg).Foreign.Scheme != "kotlin" {
 		return "", false
 	}
-	name := kc.NativeName(n.Func.Raw.Foreign.Path, n.Func.Raw.Foreign.Name)
+	name := kc.NativeName(n.Func.In(kc.Ctx.Pkg).Foreign.Path, n.Func.In(kc.Ctx.Pkg).Foreign.Name)
 	args := kc.evalCallArgs(n.Args)
-	if n.Func.Raw.NativeMethod && len(args) > 0 {
+	if n.Func.In(kc.Ctx.Pkg).NativeMethod && len(args) > 0 {
 		rest := args[1:]
-		if n.Func.Raw.NativeNamedArgs {
+		if n.Func.In(kc.Ctx.Pkg).NativeNamedArgs {
 			// The receiver is args[0], declared as the first parameter or
 			// as the method's receiver.
-			params := n.Func.Raw.Params
+			params := n.Func.In(kc.Ctx.Pkg).Params
 			if len(params) == len(args) {
 				params = params[1:]
 			}
@@ -1154,8 +1154,8 @@ func (kc *KtIRContext) nativeCall(n *ir.Call) (string, bool) {
 		}
 		return args[0] + "." + ktMethodTail(name) + "(" + strings.Join(rest, ", ") + ")", true
 	}
-	if n.Func.Raw.NativeNamedArgs {
-		args = ktNameArgs(n.Func.Raw.Params, args)
+	if n.Func.In(kc.Ctx.Pkg).NativeNamedArgs {
+		args = ktNameArgs(n.Func.In(kc.Ctx.Pkg).Params, args)
 	}
 	return name + "(" + strings.Join(args, ", ") + ")", true
 }
@@ -1200,7 +1200,7 @@ func (kc *KtIRContext) evalCall(n *ir.Call) string {
 	}
 	// Intrinsic dispatch by ID — never by method name. Backends register only
 	// the intrinsics they emit; unregistered IDs fall through.
-	if out, imports, ok := codegen.EmitIntrinsicCall(langKt, kc.Ctx.Platform, n, kc.EvalExpr); ok {
+	if out, imports, ok := codegen.EmitIntrinsicCall(kc.Ctx.Pkg, langKt, kc.Ctx.Platform, n, kc.EvalExpr); ok {
 		for _, p := range imports {
 			kc.RequireImport(p)
 		}
@@ -1213,14 +1213,14 @@ func (kc *KtIRContext) evalCall(n *ir.Call) string {
 	if out, ok := kc.nativeCall(n); ok {
 		return out
 	}
-	if n.Qualifier != nil && n.Func.Raw != nil {
+	if n.Qualifier != nil && n.Func.In(kc.Ctx.Pkg) != nil {
 		if out, ok := kc.evalQualifiedCall(n); ok {
 			return out
 		}
 	}
 	// A member nothing declares -- an import that resolved to no package --
 	// is named as the call site wrote it.
-	if n.Qualifier != nil && n.Func.Raw == nil {
+	if n.Qualifier != nil && n.Func.In(kc.Ctx.Pkg) == nil {
 		return n.QualifiedName() + "(" + strings.Join(kc.evalCallArgs(n.Args), ", ") + ")"
 	}
 	if n.Receiver != nil {
@@ -1229,20 +1229,20 @@ func (kc *KtIRContext) evalCall(n *ir.Call) string {
 	// Before the receiver: the enclosing scope's own declaration wins over the
 	// name the receiver spells, because a method the inliner hoisted onto the
 	// window still names a component that is gone from the package by then.
-	if n.Func.Raw != nil {
-		if name, ok := kc.scopeFuncName(n.Func.Raw); ok {
-			if codegen.IsComputed(n.Func.Raw) {
+	if n.Func.In(kc.Ctx.Pkg) != nil {
+		if name, ok := kc.scopeFuncName(n.Func.In(kc.Ctx.Pkg)); ok {
+			if codegen.IsComputed(n.Func.In(kc.Ctx.Pkg)) {
 				return name
 			}
-			_, args := carriedReceiver(n)
+			_, args := carriedReceiver(kc.Ctx.Pkg, n)
 			return name + "(" + strings.Join(kc.evalCallArgs(args), ", ") + ")"
 		}
 	}
-	if n.Func.Raw != nil && n.Func.Raw.IsMethod() {
+	if n.Func.In(kc.Ctx.Pkg) != nil && n.Func.In(kc.Ctx.Pkg).IsMethod() {
 		return kc.evalTypeMethodCall(n)
 	}
-	if n.Func.Raw != nil {
-		fname := n.Func.Raw.Name
+	if n.Func.In(kc.Ctx.Pkg) != nil {
+		fname := n.Func.In(kc.Ctx.Pkg).Name
 		args := kc.evalCallArgs(n.Args)
 		// Primitive casts string/int/float are materialized as ir.Conversion
 		// by the checker and handled in evalConversion, so they never arrive
@@ -1252,16 +1252,16 @@ func (kc *KtIRContext) evalCall(n *ir.Call) string {
 		// `state.label()` in Android test mode).
 		if kc.IdentRewrites != nil {
 			if rewritten, ok := kc.IdentRewrites[fname]; ok {
-				if kc.isScopeComputed(fname, n.Func.Raw) {
+				if kc.isScopeComputed(fname, n.Func.In(kc.Ctx.Pkg)) {
 					return rewritten
 				}
 				return rewritten + "(" + strings.Join(args, ", ") + ")"
 			}
 		}
-		if kc.isScopeComputed(fname, n.Func.Raw) {
+		if kc.isScopeComputed(fname, n.Func.In(kc.Ctx.Pkg)) {
 			return fname
 		}
-		codegen.RequireIntrinsicFallback(langKt, n)
+		codegen.RequireIntrinsicFallback(kc.Ctx.Pkg, langKt, n)
 		return fname + "(" + strings.Join(args, ", ") + ")"
 	}
 	args := kc.evalCallArgs(n.Args)
@@ -1324,7 +1324,7 @@ func (kc *KtIRContext) waitingLiteralCall(lam *ir.Lambda, args []string) string 
 func (kc *KtIRContext) evalQualifiedCall(n *ir.Call) (string, bool) {
 	// An i18n.* entry point maps to the runtime's I18n object.
 	if ir.IsI18nCall(n) {
-		if result := kotlinBuiltinMethodFromArgs("i18n."+n.Func.Raw.Name, kc.evalCallArgs(n.Args)); result != "" {
+		if result := kotlinBuiltinMethodFromArgs("i18n."+n.Func.In(kc.Ctx.Pkg).Name, kc.evalCallArgs(n.Args)); result != "" {
 			kc.RequireImport(SnglI18nKotlinPackage + ".I18n")
 			return result, true
 		}
@@ -1336,16 +1336,16 @@ func (kc *KtIRContext) evalNamespaceCall(n *ir.Call) string {
 	receiver := kc.EvalExpr(n.Receiver)
 	args := kc.evalCallArgs(n.Args)
 
-	if n.Func.Raw != nil {
-		fname := n.Func.Raw.Name
+	if n.Func.In(kc.Ctx.Pkg) != nil {
+		fname := n.Func.In(kc.Ctx.Pkg).Name
 		allArgs := append([]string{receiver}, args...)
-		if result := kotlinBuiltinMethodFromArgs(n.Func.Raw.RecvName()+"."+fname, allArgs); result != "" {
+		if result := kotlinBuiltinMethodFromArgs(n.Func.In(kc.Ctx.Pkg).RecvName()+"."+fname, allArgs); result != "" {
 			return result
 		}
 		// Only for a receiver whose type the checker could not resolve. With an id
 		// in hand the registry is the answer, and its absence has to reach
 		// RequireIntrinsicFallback rather than be hidden by a name match.
-		if n.Func.Raw.Intrinsic == "" {
+		if n.Func.In(kc.Ctx.Pkg).Intrinsic == "" {
 			if result := kotlinBuiltinMethodFromArgs("*."+fname, allArgs); result != "" {
 				return result
 			}
@@ -1361,7 +1361,7 @@ func (kc *KtIRContext) evalNamespaceCall(n *ir.Call) string {
 		if sel, ok := n.AST.Func.(*ast.SelectExpr); ok && sel.Field != "" {
 			// Nothing above recognized it, so this is the generic emission
 			// and the same guard the other paths carry applies.
-			codegen.RequireIntrinsicFallback(langKt, n)
+			codegen.RequireIntrinsicFallback(kc.Ctx.Pkg, langKt, n)
 			return receiver + "." + sel.Field + "(" + strings.Join(args, ", ") + ")"
 		}
 	}
@@ -1373,10 +1373,10 @@ func (kc *KtIRContext) evalNamespaceCall(n *ir.Call) string {
 // recognized in MVP; returns nil otherwise (callers fall back to normal
 // expression emission).
 func (kc *KtIRContext) evalErrorAwareCall(call *ir.Call) []string {
-	if call == nil || call.Func.Raw == nil {
+	if call == nil || call.Func.In(kc.Ctx.Pkg) == nil {
 		return nil
 	}
-	if !ir.IsErrorRaiseFunc(call.Func.Raw) {
+	if !ir.IsErrorRaiseFunc(call.Func.In(kc.Ctx.Pkg)) {
 		return nil
 	}
 	msg := `""`
@@ -1448,8 +1448,8 @@ func (kc *KtIRContext) emitHandlerInvoke(evt string, handler *ir.EventHandler) [
 }
 
 func (kc *KtIRContext) evalTypeMethodCall(n *ir.Call) string {
-	method := n.Func.Raw.Name
-	receiverName := n.Func.Raw.RecvName()
+	method := n.Func.In(kc.Ctx.Pkg).Name
+	receiverName := n.Func.In(kc.Ctx.Pkg).RecvName()
 	qualName := receiverName + "." + method
 
 	// Component-self method reference (a method on a component, by its
@@ -1459,7 +1459,7 @@ func (kc *KtIRContext) evalTypeMethodCall(n *ir.Call) string {
 	// `<name>()`. Resolve to the bare name here rather than falling through to
 	// the unresolved-method marker below. Routes through IdentRewrites so
 	// test-mode `state.` prefixing still applies.
-	if n.Func.Raw.OnComponent() {
+	if n.Func.In(kc.Ctx.Pkg).OnComponent() {
 		name := method
 		rewritten := false
 		if kc.IdentRewrites != nil {
@@ -1469,11 +1469,11 @@ func (kc *KtIRContext) evalTypeMethodCall(n *ir.Call) string {
 		}
 		// A rewrite already names the method through the instance, and
 		// otherwise the receiver is spelled before the dot.
-		recv, args := carriedReceiver(n)
+		recv, args := carriedReceiver(kc.Ctx.Pkg, n)
 		if recv != nil && !rewritten {
 			name = kc.EvalExpr(recv) + "." + name
 		}
-		if codegen.IsComputed(n.Func.Raw) {
+		if codegen.IsComputed(n.Func.In(kc.Ctx.Pkg)) {
 			return name
 		}
 		callArgs := kc.evalCallArgs(args)
@@ -1487,17 +1487,17 @@ func (kc *KtIRContext) evalTypeMethodCall(n *ir.Call) string {
 	// Only for a receiver whose type the checker could not resolve. With an id
 	// in hand the registry is the answer, and its absence has to reach
 	// RequireIntrinsicFallback rather than be hidden by a name match.
-	if n.Func.Raw == nil || n.Func.Raw.Intrinsic == "" {
+	if n.Func.In(kc.Ctx.Pkg) == nil || n.Func.In(kc.Ctx.Pkg).Intrinsic == "" {
 		if result := kotlinBuiltinMethodFromArgs("*."+method, args); result != "" {
 			return result
 		}
 	}
 
-	codegen.RequireIntrinsicFallback(langKt, n)
+	codegen.RequireIntrinsicFallback(kc.Ctx.Pkg, langKt, n)
 	if len(args) == 0 {
 		return "/* unresolved method " + qualName + " */"
 	}
-	if len(args) == 1 && codegen.IsComputed(n.Func.Raw) {
+	if len(args) == 1 && codegen.IsComputed(n.Func.In(kc.Ctx.Pkg)) {
 		return args[0] + "." + method
 	}
 	return args[0] + "." + method + "(" + strings.Join(args[1:], ", ") + ")"
@@ -1508,8 +1508,8 @@ func (kc *KtIRContext) evalTypeMethodCall(n *ir.Call) string {
 // instance does -- `c.rows().size` -- and the composable's own call leaves
 // implicit. The func takes no such parameter: it is a member of what holds
 // the state. recv is nil for a call carrying none.
-func carriedReceiver(n *ir.Call) (recv ir.Expr, args []ir.CallArg) {
-	fn := n.Func.Raw
+func carriedReceiver(pkg *ir.Package, n *ir.Call) (recv ir.Expr, args []ir.CallArg) {
+	fn := n.Func.In(pkg)
 	if fn != nil && fn.OnComponent() && len(n.Args) > 0 && len(n.Args) == len(fn.Params) && fn.Params[0].Receiver {
 		return n.Args[0].Value, n.Args[1:]
 	}
@@ -1626,7 +1626,7 @@ func (kc *KtIRContext) evalConversion(n *ir.Conversion) string {
 			if s, ok := UnitToStringKt(n, operand); ok {
 				return s
 			}
-			if s, _, ok := codegen.ColorStringConversion(langKt, n, kc.EvalExpr); ok {
+			if s, _, ok := codegen.ColorStringConversion(kc.Ctx.Pkg, langKt, n, kc.EvalExpr); ok {
 				return s
 			}
 			if src := n.Operand.ExprType(); src != nil && src.Kind == ir.TypeFloat {
@@ -2056,7 +2056,7 @@ func IRTypeToKt(t *ir.Type) string {
 }
 
 // IRLiteralToKt converts an IR literal expression to a Kotlin literal.
-func IRLiteralToKt(e ir.Expr) string {
+func IRLiteralToKt(pkg *ir.Package, e ir.Expr) string {
 	if e == nil {
 		return `""`
 	}
@@ -2069,7 +2069,7 @@ func IRLiteralToKt(e ir.Expr) string {
 		}
 		parts := make([]string, len(n.Elems))
 		for i, el := range n.Elems {
-			parts[i] = IRLiteralToKt(el)
+			parts[i] = IRLiteralToKt(pkg, el)
 		}
 		return "listOf(" + strings.Join(parts, ", ") + ")"
 	case *ir.MapLitIR:
@@ -2082,32 +2082,32 @@ func IRLiteralToKt(e ir.Expr) string {
 			if i > 0 {
 				b.WriteString(", ")
 			}
-			b.WriteString(IRLiteralToKt(e.Key))
+			b.WriteString(IRLiteralToKt(pkg, e.Key))
 			b.WriteString(" to ")
-			b.WriteString(IRLiteralToKt(e.Value))
+			b.WriteString(IRLiteralToKt(pkg, e.Value))
 		}
 		b.WriteString(")")
 		return b.String()
 	case *ir.StructLit:
 		if member, payload, ok := ir.EnumLitMember(n); ok {
-			return enumLitKt(n.Type, member, IRLiteralToKt(payload))
+			return enumLitKt(n.Type, member, IRLiteralToKt(pkg, payload))
 		}
 		if ir.IsBuilder(n.Type) {
 			return "StringBuilder()"
 		}
 		name := "Any"
-		if n.Def.Raw != nil {
-			name = exportName(n.Def.Raw.Name)
+		if n.Def.In(pkg) != nil {
+			name = exportName(n.Def.In(pkg).Name)
 		}
 		var parts []string
 		n.EachField(func(f ir.FieldInit) {
-			if !atDeclaredDefault(n.Def.Raw, f) {
-				parts = append(parts, f.Name+" = "+IRLiteralToKt(f.Value))
+			if !atDeclaredDefault(n.Def.In(pkg), f) {
+				parts = append(parts, f.Name+" = "+IRLiteralToKt(pkg, f.Value))
 			}
 		})
 		return name + "(" + strings.Join(parts, ", ") + ")"
 	case *ir.Lambda:
-		return irLambdaLiteralToKt(n)
+		return irLambdaLiteralToKt(pkg, n)
 	case *ir.Ident:
 		// An enum member is a literal value, and the only one that arrives as
 		// an identifier. Falling through to the empty string put `op = ""` in
@@ -2127,14 +2127,14 @@ func IRLiteralToKt(e ir.Expr) string {
 
 // irLambdaLiteralToKt emits a Kotlin lambda literal for a synthetic zero-value
 // lambda (body is always a single Return of another IR literal).
-func irLambdaLiteralToKt(n *ir.Lambda) string {
+func irLambdaLiteralToKt(pkg *ir.Package, n *ir.Lambda) string {
 	if n.Func == nil {
 		return "{}"
 	}
 	body := ""
 	if len(n.Func.Block) == 1 {
 		if ret, ok := n.Func.Block[0].(*ir.Return); ok && ret.Value != nil {
-			body = IRLiteralToKt(ret.Value)
+			body = IRLiteralToKt(pkg, ret.Value)
 		}
 	}
 	if len(n.Func.Params) == 0 {
@@ -2325,7 +2325,7 @@ func (kc *KtIRContext) pkg() *ir.Package {
 // rewrites and of Resolve in each: the names those answer for are this
 // package's, and this one is not.
 func (kc *KtIRContext) hostValueIdent(n *ir.Ident) (string, bool) {
-	v, ok := n.Sym.Raw.(*ir.Var)
+	v, ok := n.Sym.In(kc.Ctx.Pkg).(*ir.Var)
 	if !ok || !ir.IsHostValue(v) {
 		return "", false
 	}

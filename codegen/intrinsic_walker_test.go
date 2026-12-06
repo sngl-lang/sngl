@@ -86,7 +86,7 @@ func TestWalkLoweredDispatchesCreate(t *testing.T) {
 		},
 	}
 	tr := &trace{}
-	WalkLowered(context.Background(), stmts, tr)
+	WalkLowered(nil, context.Background(), stmts, tr)
 	got := strings.Join(tr.lines, "\n")
 	if got != "create __n0 vbox" {
 		t.Errorf("dispatch mismatch:\ngot:  %q\nwant: %q", got, "create __n0 vbox")
@@ -135,7 +135,7 @@ func TestWalkLoweredDispatchesAll(t *testing.T) {
 		}},
 	}
 	tr := &trace{}
-	WalkLowered(context.Background(), stmts, tr)
+	WalkLowered(nil, context.Background(), stmts, tr)
 	want := []string{
 		"create __n0 vbox",
 		"prop __n0 text",
@@ -155,7 +155,7 @@ func TestWalkLowered_SlotReset(t *testing.T) {
 		Value:  &ir.ListLit{Type: ir.ListOf(&ir.Type{Kind: ir.TypeComponent}), Elems: nil},
 	}
 	tr := &trace{}
-	WalkLowered(context.Background(), []ir.Stmt{stmt}, tr)
+	WalkLowered(nil, context.Background(), []ir.Stmt{stmt}, tr)
 	if len(tr.lines) != 1 || tr.lines[0] != "reset __slot0" {
 		t.Errorf("dispatch mismatch: %v", tr.lines)
 	}
@@ -176,7 +176,7 @@ func TestWalkLowered_SlotAppend(t *testing.T) {
 		},
 	}
 	tr := &trace{}
-	WalkLowered(context.Background(), []ir.Stmt{stmt}, tr)
+	WalkLowered(nil, context.Background(), []ir.Stmt{stmt}, tr)
 	if len(tr.lines) != 1 || tr.lines[0] != "append-slot __slot0 __n0" {
 		t.Errorf("dispatch mismatch: %v", tr.lines)
 	}
@@ -203,7 +203,7 @@ func TestWalkLowered_ForIfRecursion(t *testing.T) {
 		},
 	}
 	tr := &trace{}
-	WalkLowered(context.Background(), []ir.Stmt{stmt}, tr)
+	WalkLowered(nil, context.Background(), []ir.Stmt{stmt}, tr)
 	got := strings.Join(tr.lines, "\n")
 	if !strings.Contains(got, "append p c") {
 		t.Errorf("structural recursion missed AppendChild; trace: %v", tr.lines)
@@ -265,7 +265,7 @@ func TestEveryNodeOpIsDispatched(t *testing.T) {
 			continue
 		}
 		tr := &trace{}
-		WalkLowered(context.Background(), []ir.Stmt{shape.stmt}, tr)
+		WalkLowered(nil, context.Background(), []ir.Stmt{shape.stmt}, tr)
 		got := strings.Join(tr.lines, "; ")
 		if got != shape.want {
 			t.Errorf("%s dispatched to %q, want %q", op, got, shape.want)
@@ -298,5 +298,5 @@ func TestInsertBeforeWithoutInserterIsReported(t *testing.T) {
 		}
 	}()
 	stmt := nodeOpShapes()[ir.NodeOpInsertBefore].stmt
-	WalkLowered(context.Background(), []ir.Stmt{stmt}, &noInserter{})
+	WalkLowered(nil, context.Background(), []ir.Stmt{stmt}, &noInserter{})
 }

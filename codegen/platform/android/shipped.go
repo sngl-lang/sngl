@@ -112,13 +112,13 @@ func shippedUses(pkg *ir.Package) (rendered, called map[string]bool) {
 				if triggered == nil {
 					triggered = codegen.TriggeredEvents(pkg)
 				}
-				if screenHearsKeys(n) || n.ID != "" && triggered[n.ID+".key"] {
+				if screenHearsKeys(pkg, n) || n.ID != "" && triggered[n.ID+".key"] {
 					rendered[windowKeys] = true
 				}
 			}
 			// A Screen is every program's window; only one drawing its app
 			// bar needs SnglAppBar.
-			if n.Component.In(pkg) != nil && n.Component.In(pkg).Intrinsic != "" && (n.Component.In(pkg).Intrinsic != intrinsicNS+"Screen" || screenDrawsBar(n)) {
+			if n.Component.In(pkg) != nil && n.Component.In(pkg).Intrinsic != "" && (n.Component.In(pkg).Intrinsic != intrinsicNS+"Screen" || screenDrawsBar(pkg, n)) {
 				rendered[n.Component.In(pkg).Intrinsic] = true
 			}
 		case *ir.Call:

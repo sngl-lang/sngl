@@ -12,11 +12,11 @@ import "duckfam.us/sngl/ir"
 // copied them per instantiation.
 
 // IsCodecCall reports whether c is a call of a codec intrinsic.
-func IsCodecCall(c *ir.Call) bool {
-	if c == nil || c.Func.Raw == nil {
+func IsCodecCall(pkg *ir.Package, c *ir.Call) bool {
+	if c == nil || c.Func.In(pkg) == nil {
 		return false
 	}
-	switch c.Func.Raw.Intrinsic {
+	switch c.Func.In(pkg).Intrinsic {
 	case ir.JSONDecodeIntrinsic, ir.JSONEncodeIntrinsic, ir.HTTPSendIntrinsic, ir.HTTPGetIntrinsic:
 		return true
 	}
@@ -40,8 +40,8 @@ func IsLifetimeCall(pkg *ir.Package, c *ir.Call) bool {
 // LifetimeID is the number of the sngl:async Lifetime an http call is handed,
 // as IR, or nil for a call handed none: a language reads it with its own
 // spelling of the struct's `_id`.
-func LifetimeID(c *ir.Call) ir.Expr {
-	if c == nil || c.Func.Raw == nil || (c.Func.Raw.Intrinsic != ir.HTTPSendIntrinsic && c.Func.Raw.Intrinsic != ir.HTTPGetIntrinsic && !ir.IsGRPC(c.Func.Raw)) {
+func LifetimeID(pkg *ir.Package, c *ir.Call) ir.Expr {
+	if c == nil || c.Func.In(pkg) == nil || (c.Func.In(pkg).Intrinsic != ir.HTTPSendIntrinsic && c.Func.In(pkg).Intrinsic != ir.HTTPGetIntrinsic && !ir.IsGRPC(c.Func.In(pkg))) {
 		return nil
 	}
 	life := c.ArgFor("life")

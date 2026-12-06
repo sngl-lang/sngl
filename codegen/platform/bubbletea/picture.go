@@ -18,7 +18,7 @@ const (
 
 func (vc *irViewContext) renderPicture(n *ir.NodeInst, resultVar string) {
 	vc.requireImport(tuiImportPath)
-	url := vc.gc.EvalExpr(codegen.NodeProp(n, ir.ImageSourceURL))
+	url := vc.gc.EvalExpr(codegen.NodeProp(vc.gc.Ctx.Pkg, n, ir.ImageSourceURL))
 	if vc.pictureLook == "" || vc.pictureLook == plainLook {
 		vc.line("%s = tui.Picture(%s, %d, %d)", resultVar, url, pictureCols, pictureRows)
 		return
@@ -32,7 +32,7 @@ func (vc *irViewContext) renderPicture(n *ir.NodeInst, resultVar string) {
 func usesPictures(pkg *ir.Package) bool {
 	found := false
 	_ = ir.Walk(pkg, func(node ir.Node) error {
-		if n, ok := node.(*ir.NodeInst); ok && btIntrinsic(n) == pictureIntrinsic {
+		if n, ok := node.(*ir.NodeInst); ok && btIntrinsic(pkg, n) == pictureIntrinsic {
 			found = true
 			return ir.SkipAll
 		}

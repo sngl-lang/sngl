@@ -302,7 +302,7 @@ func init() {
 // their emitted text. Go names every type it builds, so a list or map helper
 // has to spell the element type out.
 func regTyped(id string, imports []string, fn func(a []string, ts []*ir.Type) string) {
-	codegen.RegisterIntrinsic(langGo, id, func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterIntrinsic(langGo, id, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		a := make([]string, len(args))
 		ts := make([]*ir.Type, len(args))
 		for i, e := range args {
@@ -319,7 +319,7 @@ func regTyped(id string, imports []string, fn func(a []string, ts []*ir.Type) st
 // it was given, so a form that only some element types take does not declare an
 // import the others would leave unused.
 func regTypedImp(id string, fn func(a []string, ts []*ir.Type) (string, []string)) {
-	codegen.RegisterIntrinsic(langGo, id, func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterIntrinsic(langGo, id, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		a := make([]string, len(args))
 		ts := make([]*ir.Type, len(args))
 		for i, e := range args {
@@ -353,7 +353,7 @@ func goVal(t *ir.Type) string {
 
 // regImp registers an emitter that declares the given Go import paths.
 func regImp(id string, imports []string, fn func(a []string) string) {
-	codegen.RegisterIntrinsic(langGo, id, func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterIntrinsic(langGo, id, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		a := make([]string, len(args))
 		for i, e := range args {
 			a[i] = tr(e)
@@ -367,7 +367,7 @@ func regImp(id string, imports []string, fn func(a []string) string) {
 // included, as math.Min did. A rest that is not a literal list folds over the
 // slice instead, since the builtin takes no slice.
 func regVariadicMinMax(id, builtin string) {
-	codegen.RegisterIntrinsic(langGo, id, func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterIntrinsic(langGo, id, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		if parts, ok := codegen.VariadicArgs(args, tr); ok {
 			return builtin + "(" + strings.Join(parts, ", ") + ")", nil
 		}

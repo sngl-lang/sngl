@@ -609,7 +609,7 @@ func (c *compilation) BuildMutationModel(req *codegen.Request, analysis *codegen
 		if s, ok := codegen.IRLiteralString(win.Surface.Prop(windowTitle)); ok {
 			gen.title = s
 		}
-		if s, ok := codegen.IRLiteralString(icon.Prop(ir.ImageSourceURL)); ok && !isImageDrawing(icon) {
+		if s, ok := codegen.IRLiteralString(icon.Prop(ir.ImageSourceURL)); ok && !isImageDrawing(gen.pkg, icon) {
 			gen.favicon = s
 		} else {
 			gen.faviconNode = icon
@@ -1128,7 +1128,7 @@ func (g *htmlGen) prewalkNode(n *ir.NodeInst) {
 	if g.elemDecl == nil && isElement(n.Component.In(g.pkg)) {
 		g.elemDecl = n.Component.In(g.pkg)
 	}
-	for _, rule := range classRules(n) {
+	for _, rule := range classRules(g.pkg, n) {
 		g.AddStyle(rule)
 	}
 }
@@ -1696,7 +1696,7 @@ func (g *htmlGen) renderIRNode(b *strings.Builder, n *ir.NodeInst, depth int) {
 		}
 		panic(fmt.Sprintf("html.renderIRNode: component %s reached the emitter neither inlined nor an instance", n.Component.In(g.pkg).Name))
 	}
-	if isWindowPrimitive(n) {
+	if isWindowPrimitive(g.pkg, n) {
 		g.renderDialog(b, n, depth)
 		return
 	}
@@ -1831,7 +1831,7 @@ func (g *htmlGen) rootFlexes() bool {
 		// A share is the static text the build read, or a declaration the
 		// page writes, which may ask for one at runtime: handing over the
 		// viewport costs a page that does not.
-		decls, _ := declarationsOf(codegen.NodeProp(n, "style"))
+		decls, _ := declarationsOf(codegen.NodeProp(g.pkg, n, "style"))
 		for _, d := range decls {
 			if d.property == "flex" && (!d.static || d.text != "" && d.text != "0") {
 				return true
@@ -1853,7 +1853,7 @@ func (g *htmlGen) showsDialog() bool {
 		_ = walkThroughCatch(root, func(n ir.Node) error {
 			switch x := n.(type) {
 			case *ir.NodeInst:
-				if isElement(x.Component.In(g.pkg)) && (x.Name == "dialog" || strings.HasSuffix(x.Name, ".dialog")) || inBody && isWindowPrimitive(x) {
+				if isElement(x.Component.In(g.pkg)) && (x.Name == "dialog" || strings.HasSuffix(x.Name, ".dialog")) || inBody && isWindowPrimitive(g.pkg, x) {
 					found = true
 				}
 			case *ir.Call:
@@ -2025,7 +2025,7 @@ func (g *htmlGen) renderRawElementIR(b *strings.Builder, n *ir.NodeInst, depth i
 	// its `tag` prop, and a call site that wrote one of its own — the way a
 	// hyphenated custom element is reached — replaced it there. n.Name is the
 	// fallback for a node that resolved to no component at all.
-	if t, ok := rawElementTag(n); ok {
+	if t, ok := rawElementTag(g.pkg, n); ok {
 		tag = t
 	}
 	tag = elementTag(tag)
@@ -2085,7 +2085,7 @@ func (g *htmlGen) renderRawElementIR(b *strings.Builder, n *ir.NodeInst, depth i
 		})
 	}
 	style := nodeInlineCSS(g.pkg, n)
-	if css := canvasScalingCSS(g.pkg, n, drawing != nil && !isImageDrawing(n)); css != "" {
+	if css := canvasScalingCSS(g.pkg, n, drawing != nil && !isImageDrawing(g.pkg, n)); css != "" {
 		if style != "" {
 			style += ";"
 		}
@@ -2167,7 +2167,7 @@ func (g *htmlGen) renderRawElementIR(b *strings.Builder, n *ir.NodeInst, depth i
 			fmt.Fprintf(b, " data-sngl-id=%q", id)
 		}
 	}
-	for _, rule := range classRules(n) {
+	for _, rule := range classRules(g.pkg, n) {
 		g.AddStyle(rule)
 	}
 	if classExpr := props["class"]; codegen.IRIsLiteral(classExpr) {
@@ -2458,7 +2458,7 @@ func (g *htmlGen) emitScript(b *strings.Builder) {
 		b.WriteString("\n")
 	}
 
-	if mf := javascript.EmitMergeFuncs(g.pkg.MergeStructs, g.pkg.MergeSets); mf != "" {
+	if mf := javascript.EmitMergeFuncs(g.pkg, g.pkg.MergeStructs, g.pkg.MergeSets); mf != "" {
 		b.WriteString(mf)
 		// A test body spreading a struct calls these too, from the module
 		// bundled beside the page.
@@ -2748,8 +2748,8 @@ func (g *htmlGen) emitSynthesizedSlots(b *strings.Builder) {
 		tr := g.newHTMLTranslator(jc)
 		drawn := &ir.Func{
 			Name:   cv.Name,
-			Params: []*ir.Param{{Name: "ctx", Type: drawCtxType(cv.Draw)}},
-			Block:  codegen.WalkLowered(context.Background(), cv.Draw, tr),
+			Params: []*ir.Param{{Name: "ctx", Type: drawCtxType(tr.jc.Ctx.Pkg, cv.Draw)}},
+			Block:  codegen.WalkLowered(tr.jc.Ctx.Pkg, context.Background(), cv.Draw, tr),
 		}
 		for _, line := range jc.EmitFuncDef(drawn) {
 			b.WriteString(line)
@@ -2760,7 +2760,7 @@ func (g *htmlGen) emitSynthesizedSlots(b *strings.Builder) {
 
 	for _, fn := range synthFuncs {
 		tr := g.newHTMLTranslator(jc)
-		body := codegen.WalkLowered(context.Background(), g.heldWrites(fn.Block), tr)
+		body := codegen.WalkLowered(tr.jc.Ctx.Pkg, context.Background(), g.heldWrites(fn.Block), tr)
 		synthesized := &ir.Func{
 			Name:   fn.Name,
 			Params: fn.Params,
@@ -2798,7 +2798,7 @@ func (g *htmlGen) testsCallCodec() bool {
 			continue
 		}
 		_ = ir.Walk(fn.Block, func(n ir.Node) error {
-			if c, ok := n.(*ir.Call); ok && (codegen.IsCodecCall(c) || codegen.IsLifetimeCall(g.pkg, c)) {
+			if c, ok := n.(*ir.Call); ok && (codegen.IsCodecCall(g.pkg, c) || codegen.IsLifetimeCall(g.pkg, c)) {
 				found = true
 			}
 			return nil
@@ -2911,7 +2911,7 @@ func canvasScalingCSS(pkg *ir.Package, n *ir.NodeInst, isCanvas bool) string {
 // canvasScalingMode reads a canvas node's `scalingMode` prop.
 func canvasScalingMode(pkg *ir.Package, n *ir.NodeInst) string {
 	// `center` draws at the size given, which the runtime spells as no mode.
-	if v, ok := codegen.NodeProp(n, "scalingMode").(*ir.Ident); ok && v.Member != canvasutil.ScaleCenter {
+	if v, ok := codegen.NodeProp(pkg, n, "scalingMode").(*ir.Ident); ok && v.Member != canvasutil.ScaleCenter {
 		return v.Member
 	}
 	return ""
@@ -3437,7 +3437,7 @@ func (g *htmlGen) translateBlockWithJC(jc *javascript.JsIRContext, body []ir.Stm
 			regular = append(regular, s)
 		}
 	}
-	fragments := codegen.WalkLowered(context.Background(), regular, tr)
+	fragments := codegen.WalkLowered(g.pkg, context.Background(), regular, tr)
 	var lines []string
 	for _, s := range fragments {
 		g.collectLoweredRefs(s)
@@ -3662,7 +3662,7 @@ func (g *htmlGen) buildCSSStyle(n *ir.NodeInst) string {
 	if n == nil {
 		return ""
 	}
-	return staticCSS(codegen.NodeProp(n, "style"))
+	return staticCSS(codegen.NodeProp(g.pkg, n, "style"))
 }
 
 // receiverParamName is what a component method's receiver is called in its
@@ -3745,7 +3745,7 @@ func (g *htmlGen) emitJSFunc(b *strings.Builder, fn *ir.Func) {
 		jc = jc.WithLocal(name)
 	}
 	tr := g.newHTMLTranslator(jc)
-	lowered := codegen.WalkLowered(context.Background(), g.heldWrites(fn.Block), tr)
+	lowered := codegen.WalkLowered(g.pkg, context.Background(), g.heldWrites(fn.Block), tr)
 	for _, s := range lowered {
 		g.collectLoweredRefs(s)
 		for _, line := range jc.EvalStmt(s) {
@@ -3776,7 +3776,7 @@ func (g *htmlGen) exprToJS(expr ir.Expr) string {
 		return g.scopedJC().EvalExpr(expr)
 	}
 	if codegen.IRIsLiteral(expr) {
-		return g.lang.TranslateIRLiteral(expr)
+		return g.lang.TranslateIRLiteral(g.pkg, expr)
 	}
 	return `""`
 }
@@ -4211,8 +4211,8 @@ func callsUnfoldable(pkg *ir.Package, expr ir.Expr) bool {
 
 // isWindowPrimitive reports whether n is html's Window: a document, or a
 // `<dialog>` in one.
-func isWindowPrimitive(n *ir.NodeInst) bool {
-	return n != nil && n.Component.Raw != nil && n.Component.Raw.Intrinsic == windowIntrinsic
+func isWindowPrimitive(pkg *ir.Package, n *ir.NodeInst) bool {
+	return n != nil && n.Component.In(pkg) != nil && n.Component.In(pkg).Intrinsic == windowIntrinsic
 }
 
 // windowIntrinsic is the id html.sngl gives its Window primitive.

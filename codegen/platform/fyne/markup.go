@@ -53,7 +53,7 @@ func markupSpec(pkg *ir.Package, tag string, props map[string]ir.Expr) (*fyneSpe
 			Type: fyneNative{Path: fynetextPath, Name: "Style"},
 			Raw:  spanStyleChain(props),
 		}
-		if k := props["kind"]; k != nil && enumOrString(k) == "" && !setterAnswers(sp, "kind", k) {
+		if k := props["kind"]; k != nil && enumOrString(k) == "" && !setterAnswers(pkg, sp, "kind", k) {
 			style.Method, style.MethodArg = "WithToken", k
 		}
 		sp.Args = []fyneArg{style}

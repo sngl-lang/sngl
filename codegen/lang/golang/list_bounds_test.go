@@ -67,7 +67,7 @@ func emit(t *testing.T, id string, names []string, types []*ir.Type) (string, []
 	for i, n := range names {
 		args[i] = &ir.Ident{Name: n, Type: types[i]}
 	}
-	return fn(args, func(e ir.Expr) string { return e.(*ir.Ident).Name })
+	return fn(nil, args, func(e ir.Expr) string { return e.(*ir.Ident).Name })
 }
 
 func TestListJoinCompilesForNonStringElements(t *testing.T) {

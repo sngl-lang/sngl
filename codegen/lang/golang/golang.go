@@ -21,7 +21,7 @@ func (t *Translator) GenerateIdentifier(name *ir.Ident) string {
 	return ExportName(name.Name)
 }
 
-func (t *Translator) TranslateIRLiteral(e ir.Expr) string {
+func (t *Translator) TranslateIRLiteral(_ *ir.Package, e ir.Expr) string {
 	if lit, ok := e.(*ir.Literal); ok {
 		return translateIRLiteral(lit)
 	}

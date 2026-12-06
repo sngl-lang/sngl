@@ -15,10 +15,10 @@ import (
 // element itself, from four fifths of its width to a fifth, at half its
 // height.
 func init() {
-	codegen.RegisterIntrinsic(langJS, "mobile.back", func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterIntrinsic(langJS, "mobile.back", func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		return `await new Promise((done) => { addEventListener("popstate", () => setTimeout(done), { once: true }); history.back(); })`, nil
 	})
-	codegen.RegisterIntrinsic(langJS, "mobile.swipe", func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterIntrinsic(langJS, "mobile.swipe", func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		left := fmt.Sprintf(`String(%s) === "left"`, tr(args[1]))
 		if member, ok := codegen.EnumMemberName(args[1]); ok {
 			left = fmt.Sprint(member == "left")

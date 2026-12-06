@@ -16,6 +16,10 @@ type DepTracker struct {
 
 	// Components resolves `this.<field>` when the owning component is known.
 	Components []*ir.Component
+
+	// pkg is the build's package the tracker was derived from, under which
+	// the references in what it walks are read.
+	pkg *ir.Package
 }
 
 // NewDepTracker retains the caller's maps rather than copying them.
@@ -77,6 +81,7 @@ func NewDepTrackerFromPkg(pkg *ir.Package) *DepTracker {
 		ComputedFuncs: computed,
 		ComputedDeps:  computedDeps,
 		Components:    pkg.Components,
+		pkg:           pkg,
 	}
 }
 
@@ -130,6 +135,7 @@ func MutatedFields(currentComp *ir.Component, dt *DepTracker, s ir.Stmt) map[ir.
 // frames that share deps/mutated/visited.
 type depExtractor struct {
 	tracker      *DepTracker
+	pkg          *ir.Package
 	bindings     map[string]ir.Expr
 	visited      map[*ir.Func]struct{}
 	deps         map[ir.Symbol]struct{}
@@ -143,8 +149,13 @@ type depExtractor struct {
 }
 
 func newExtractor(dt *DepTracker, currentComp *ir.Component, tracking bool) *depExtractor {
+	var pkg *ir.Package
+	if dt != nil {
+		pkg = dt.pkg
+	}
 	return &depExtractor{
 		tracker:      dt,
+		pkg:          pkg,
 		visited:      make(map[*ir.Func]struct{}),
 		deps:         make(map[ir.Symbol]struct{}),
 		mutated:      make(map[ir.Symbol]struct{}),
@@ -158,6 +169,7 @@ func newExtractor(dt *DepTracker, currentComp *ir.Component, tracking bool) *dep
 func (w *depExtractor) cloneFrame() *depExtractor {
 	return &depExtractor{
 		tracker:      w.tracker,
+		pkg:          w.pkg,
 		visited:      w.visited,
 		deps:         w.deps,
 		mutated:      w.mutated,
@@ -215,13 +227,13 @@ func (w *depExtractor) resolveVarGuarded(e ir.Expr, seen map[string]struct{}) ir
 	if root.Name == ir.ReceiverParam && w.implicitThis != nil && field != "" {
 		return lookupCompVar(w.implicitThis, field)
 	}
-	switch sym := root.Sym.Raw.(type) {
+	switch sym := root.Sym.In(w.pkg).(type) {
 	case *ir.Var:
 		return sym
 	case *ir.Param:
 		return sym
 	}
-	if comp, ok := root.Sym.Raw.(*ir.Component); ok && field != "" {
+	if comp, ok := root.Sym.In(w.pkg).(*ir.Component); ok && field != "" {
 		return lookupCompVar(comp, field)
 	}
 	return nil
@@ -317,8 +329,8 @@ func (w *depExtractor) walkExpr(e ir.Expr) {
 			}
 		}
 	case *ir.Closure:
-		if n.Func.Raw != nil {
-			for _, s := range n.Func.Raw.Block {
+		if n.Func.In(w.pkg) != nil {
+			for _, s := range n.Func.In(w.pkg).Block {
 				w.walkStmt(s)
 			}
 		}
@@ -341,7 +353,7 @@ func (w *depExtractor) walkCall(c *ir.Call) {
 	for _, a := range c.Args {
 		w.walkExpr(a.Value)
 	}
-	fn := c.Func.Raw
+	fn := c.Func.In(w.pkg)
 	if fn == nil || opaqueFunc(fn) {
 		return
 	}

@@ -294,7 +294,7 @@ func (g *htmlGen) emitComponentFactory(b *strings.Builder, comp *ir.Component) {
 		walked := &ir.Func{
 			Name:   fn.Name,
 			Params: params,
-			Block:  codegen.WalkLowered(context.Background(), fn.Block, tr),
+			Block:  codegen.WalkLowered(tr.jc.Ctx.Pkg, context.Background(), fn.Block, tr),
 			// The color the call sites read, as html.go's synthesized funcs
 			// keep it: a waiting query's mount in a component built at run
 			// time lost it, an await in a sync function.
@@ -319,8 +319,8 @@ func (g *htmlGen) emitComponentFactory(b *strings.Builder, comp *ir.Component) {
 		dtr.sources = maps.Clone(sources)
 		drawn := &ir.Func{
 			Name:   cv.Name,
-			Params: []*ir.Param{{Name: "ctx", Type: drawCtxType(cv.Draw)}},
-			Block:  codegen.WalkLowered(context.Background(), cv.Draw, dtr),
+			Params: []*ir.Param{{Name: "ctx", Type: drawCtxType(dtr.jc.Ctx.Pkg, cv.Draw)}},
+			Block:  codegen.WalkLowered(dtr.jc.Ctx.Pkg, context.Background(), cv.Draw, dtr),
 		}
 		for _, line := range jc.EmitFuncDef(drawn) {
 			b.WriteString("\t" + line + "\n")
@@ -330,7 +330,7 @@ func (g *htmlGen) emitComponentFactory(b *strings.Builder, comp *ir.Component) {
 	tr := g.newHTMLTranslator(jc)
 	tr.own = maps.Clone(own)
 	tr.sources = maps.Clone(sources)
-	body := codegen.WalkLowered(context.Background(), comp.Stmts, tr)
+	body := codegen.WalkLowered(ctx.Pkg, context.Background(), comp.Stmts, tr)
 	topLevel := make(map[string]bool, len(tr.topLevel))
 	for _, id := range tr.topLevel {
 		topLevel[id] = true
@@ -548,7 +548,7 @@ func (g *htmlGen) instancePropJS(v ir.Expr) string {
 		jc = jc.WithLocal(name)
 	}
 	fn := *lam.Func
-	fn.Block = codegen.WalkLowered(context.Background(), lam.Func.Block, g.newHTMLTranslator(jc))
+	fn.Block = codegen.WalkLowered(g.pkg, context.Background(), lam.Func.Block, g.newHTMLTranslator(jc))
 	for _, s := range fn.Block {
 		g.collectLoweredRefs(s)
 	}

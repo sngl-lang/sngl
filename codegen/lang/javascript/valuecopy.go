@@ -13,7 +13,7 @@ import (
 // a list mapped into a new array, as deep as the type holds one. A struct
 // that can hold itself is a named function expression calling itself.
 func init() {
-	codegen.RegisterIntrinsic(langJS, ir.ValueCopyIntrinsic, func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterIntrinsic(langJS, ir.ValueCopyIntrinsic, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		if len(args) != 1 {
 			return "undefined", nil
 		}

@@ -123,11 +123,11 @@ func StructDeclsExcluding(declared map[string]struct{}) string {
 // written against: the platform's own context, which passShapeDraw types from
 // the payload its shapes declare. A drawing with no shapes names none, and is
 // handed the host's.
-func CtxType(draw []ir.Stmt, host *ir.Type) *ir.Type {
+func CtxType(pkg *ir.Package, draw []ir.Stmt, host *ir.Type) *ir.Type {
 	var t *ir.Type
 	_ = ir.WalkExprs(draw, func(e ir.Expr) error {
 		if id, ok := e.(*ir.Ident); ok {
-			if p, ok := id.Sym.Raw.(*ir.Param); ok && p.Name == "ctx" && p.Type != nil {
+			if p, ok := id.Sym.In(pkg).(*ir.Param); ok && p.Name == "ctx" && p.Type != nil {
 				t = p.Type
 				return ir.SkipAll
 			}

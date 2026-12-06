@@ -98,7 +98,7 @@ func (t *fyneTranslator) translateCanvasRedraw(rs *ir.CanvasRedrawStmt) []ir.Stm
 	if m == nil {
 		return nil
 	}
-	if isImageDrawing(m.Node) {
+	if isImageDrawing(t.gc.Ctx.Pkg, m.Node) {
 		return t.paintImageDrawing(m)
 	}
 	// A Raster redraws by asking: Refresh re-runs the generator, at whatever
@@ -302,7 +302,7 @@ func (t *fyneTranslator) attachCanvasClick(id, event string, handler ir.Expr) []
 		}
 	}
 	if t.invokerSink != nil && !strings.HasPrefix(id, "__n") {
-		t.invokerSink(fyneEventInvoker{IDLabel: id, SnglEvent: codegen.TriggerEventName(handler, event), Field: "OnTapped", Target: tap})
+		t.invokerSink(fyneEventInvoker{IDLabel: id, SnglEvent: codegen.TriggerEventName(t.gc.Ctx.Pkg, handler, event), Field: "OnTapped", Target: tap})
 	}
 	tapRef := t.fieldRef(tap)
 	newTap := nativeCallAt("fynelayout.NewTap", fyneLayoutImportPath, []ir.Expr{t.fieldRef(id)}, ir.NativeGoPointerOf("fynelayout.Tap"))
@@ -342,7 +342,7 @@ func newFyneSizeCall(w, h int) *ir.Call {
 func emitIRCanvasDraw(pkg *ir.Package, b *strings.Builder, cv *codegen.Canvas, gc *golang.GoIRContext, byNode map[*ir.NodeInst]*canvasMeta, specs map[string]*fyneSpec, importSink func(string), failSink func(error)) {
 	tr := newFyneTranslator(gc, specs, func(string, string) {}, importSink, failSink)
 	tr.canvasByNode = byNode
-	body := codegen.WalkLowered(context.Background(), cv.Draw, tr)
+	body := codegen.WalkLowered(pkg, context.Background(), cv.Draw, tr)
 	synthesized := &ir.Func{
 		Name:    cv.Name,
 		Lowered: ir.FuncLowering{HostReceiver: "Model"},
@@ -378,7 +378,7 @@ func callingClosure(f ir.Expr) *ir.Lambda {
 func (t *fyneTranslator) canvasFieldRef(m *canvasMeta) ir.Expr {
 	goType := "*canvas.Image"
 	switch {
-	case isImageDrawing(m.Node):
+	case isImageDrawing(t.gc.Ctx.Pkg, m.Node):
 		goType = "*fynelayout.ImageSource"
 	case m.Scaling != "" && m.Scaling != canvasutil.ScaleCenter:
 		goType = "*canvas.Raster"

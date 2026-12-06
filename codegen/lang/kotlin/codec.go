@@ -16,26 +16,26 @@ import (
 
 func init() {
 	codegen.DeclareLangImplements(langKt, ir.JSONDecodeIntrinsic, ir.JSONEncodeIntrinsic, ir.HTTPSendIntrinsic, ir.HTTPGetIntrinsic)
-	codegen.RegisterIntrinsic(langKt, "http.pathEscape", func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterIntrinsic(langKt, "http.pathEscape", func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		return "SnglCodec.escape(" + tr(args[0]) + ")", nil
 	})
 	// A lifetime and a queue are the numbers SnglCodec holds them by.
-	codegen.RegisterIntrinsic(langKt, "async.begin", func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterIntrinsic(langKt, "async.begin", func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		return "SnglCodec.begin()", nil
 	})
-	codegen.RegisterIntrinsic(langKt, "async.end", func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterIntrinsic(langKt, "async.end", func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		return "SnglCodec.end(" + tr(args[0]) + ")", nil
 	})
-	codegen.RegisterIntrinsic(langKt, "async.ended", func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterIntrinsic(langKt, "async.ended", func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		return "SnglCodec.ended(" + tr(args[0]) + ")", nil
 	})
-	codegen.RegisterIntrinsic(langKt, "async.queueOpen", func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterIntrinsic(langKt, "async.queueOpen", func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		return "SnglCodec.queueOpen()", nil
 	})
-	codegen.RegisterIntrinsic(langKt, "async.queueSend", func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterIntrinsic(langKt, "async.queueSend", func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		return "SnglCodec.queueSend(" + tr(args[0]) + ", " + tr(args[1]) + ")", nil
 	})
-	codegen.RegisterIntrinsic(langKt, "async.queueClose", func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterIntrinsic(langKt, "async.queueClose", func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		return "SnglCodec.queueClose(" + tr(args[0]) + ")", nil
 	})
 }
@@ -46,7 +46,7 @@ func init() {
 func UsesCodec(pkg *ir.Package) bool {
 	found := false
 	_ = ir.Walk(pkg, func(n ir.Node) error {
-		if c, ok := n.(*ir.Call); ok && (codegen.IsCodecCall(c) || codegen.IsLifetimeCall(pkg, c) || c.Func.In(pkg) != nil && c.Func.In(pkg).Intrinsic == "http.pathEscape" || ir.IsGRPC(c.Func.In(pkg)) || ir.IsSQL(c.Func.In(pkg))) {
+		if c, ok := n.(*ir.Call); ok && (codegen.IsCodecCall(pkg, c) || codegen.IsLifetimeCall(pkg, c) || c.Func.In(pkg) != nil && c.Func.In(pkg).Intrinsic == "http.pathEscape" || ir.IsGRPC(c.Func.In(pkg)) || ir.IsSQL(c.Func.In(pkg))) {
 			found = true
 		}
 		return nil
@@ -57,7 +57,7 @@ func UsesCodec(pkg *ir.Package) bool {
 // codecCall renders a call of a codec intrinsic over SnglCodec. A request is
 // a call of a suspend function, made where its caller waits for it.
 func (kc *KtIRContext) codecCall(n *ir.Call) (string, bool) {
-	if !codegen.IsCodecCall(n) {
+	if !codegen.IsCodecCall(kc.Ctx.Pkg, n) {
 		return "", false
 	}
 	t, format, _ := ir.CodecCall(n)
@@ -68,7 +68,7 @@ func (kc *KtIRContext) codecCall(n *ir.Call) (string, bool) {
 		return "null"
 	}
 	str := ir.TypString
-	switch n.Func.Raw.Intrinsic {
+	switch n.Func.In(kc.Ctx.Pkg).Intrinsic {
 	case ir.JSONEncodeIntrinsic:
 		return fmt.Sprintf("SnglCodec.encode(%s, %s)", arg("value"), ktCodec(ir.PlanCodec(t, format))), true
 	case ir.JSONDecodeIntrinsic:
@@ -77,7 +77,7 @@ func (kc *KtIRContext) codecCall(n *ir.Call) (string, bool) {
 		return fmt.Sprintf("run { val __r = SnglCodec.decode(%s, %s); if (__r.error != null) %s else %s }", arg("text"), ktCodec(ir.PlanCodec(t, format)), failed, ok), true
 	}
 	method := `"get"`
-	if n.Func.Raw.Intrinsic == ir.HTTPSendIntrinsic {
+	if n.Func.In(kc.Ctx.Pkg).Intrinsic == ir.HTTPSendIntrinsic {
 		method = arg("method") + ".toString()"
 	}
 	url := arg("url")
@@ -89,7 +89,7 @@ func (kc *KtIRContext) codecCall(n *ir.Call) (string, bool) {
 		headers = "emptyMap()"
 	}
 	life := "0"
-	if id := codegen.LifetimeID(n); id != nil {
+	if id := codegen.LifetimeID(kc.Ctx.Pkg, n); id != nil {
 		life = kc.EvalExpr(id)
 	}
 	// A test's answer, where one is set, answers in the network's place.

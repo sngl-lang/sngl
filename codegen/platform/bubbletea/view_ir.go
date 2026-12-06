@@ -258,7 +258,7 @@ func emitIRComponentMethod(b *strings.Builder, cc *codegen.ComponentCtx, ctx *co
 	}
 	params = append(params, slotParams(cc.Component)...)
 	availW := ""
-	if componentGrows(cc.Component, nil) {
+	if componentGrows(ctx.Pkg, cc.Component, nil) {
 		availW = availParam
 		params = append(params, availParam+" int")
 	}
@@ -295,7 +295,7 @@ func emitIRComponentMethod(b *strings.Builder, cc *codegen.ComponentCtx, ctx *co
 // renderChild renders one child of a joining container into its own part var,
 // or emits it where it stands when it renders nothing to join.
 func (vc *irViewContext) renderChild(child ir.Stmt, childVar, childrenVar string) {
-	if !rendersPart(child) {
+	if !rendersPart(vc.gc.Ctx.Pkg, child) {
 		vc.renderStmt(child, "")
 		return
 	}
@@ -328,15 +328,15 @@ func (vc *irViewContext) mayDrawNothing(child ir.Stmt) bool {
 	case nil, *ir.If, *ir.Match, *ir.For:
 		return true
 	case *ir.NodeInst:
-		return hides(n) || n.Component.Raw != nil && vc.isUserComponent(n.Component.Raw)
+		return hides(vc.gc.Ctx.Pkg, n) || n.Component.In(vc.gc.Ctx.Pkg) != nil && vc.isUserComponent(n.Component.In(vc.gc.Ctx.Pkg))
 	}
 	return false
 }
 
 // hides reports whether n's fit may hide it: a literal setting `hidden`, or
 // one the build cannot read.
-func hides(n *ir.NodeInst) bool {
-	f := codegen.NodeProp(n, "fit")
+func hides(pkg *ir.Package, n *ir.NodeInst) bool {
+	f := codegen.NodeProp(pkg, n, "fit")
 	lit, ok := f.(*ir.StructLit)
 	if !ok {
 		return f != nil
@@ -358,7 +358,7 @@ func hides(n *ir.NodeInst) bool {
 // but it draws nothing, so a body is one widget or several by what it renders
 // and not by how many schedules it also placed.
 func (vc *irViewContext) renderBody(stmts []ir.Stmt, single string) {
-	stmts = codegen.WithoutSchedules(stmts)
+	stmts = codegen.WithoutSchedules(vc.gc.Ctx.Pkg, stmts)
 	if len(stmts) == 1 {
 		vc.line("var %s string", single)
 		vc.renderStmt(stmts[0], single)
@@ -375,7 +375,7 @@ func (vc *irViewContext) renderBody(stmts []ir.Stmt, single string) {
 // parent to join. The rest are emitted as imperative Go where they stand — a
 // hoisted `var __ltN` and its value-only If, a synthesized counter — and
 // joining an empty part for one puts a blank line in the rendered box.
-func rendersPart(s ir.Stmt) bool {
+func rendersPart(pkg *ir.Package, s ir.Stmt) bool {
 	switch n := s.(type) {
 	case *ir.NodeInst:
 		// A schedule is not a widget. The timer primitive stays where it was
@@ -383,13 +383,13 @@ func rendersPart(s ir.Stmt) bool {
 		// answered by the tree; what reads it is AnalyzeCommon, and Init()
 		// arms what it found. Nothing is drawn for it here, and a part joined
 		// for one is a blank line in the box.
-		return !ir.IsTimerPrimitive(n.Component.Raw)
+		return !ir.IsTimerPrimitive(n.Component.In(pkg))
 	case *ir.LocalVar:
 		return false
 	case *ir.If, *ir.Match:
 		return !ir.ComputesValue(n)
 	case *ir.For:
-		return !computesOnly(n)
+		return !computesOnly(pkg, n)
 	case *ir.Assign, *ir.CallStmt, *ir.Return, *ir.Emit, *ir.Toggle, *ir.CanvasRedrawStmt,
 		*ir.Break, *ir.Continue:
 		return false
@@ -400,31 +400,32 @@ func rendersPart(s ir.Stmt) bool {
 // computesOnly reports whether a view-body loop draws nothing -- the
 // accumulator NoListLambdas hoists ahead of the widget reading `xs.map(f)`,
 // which runs as statements rather than rendering.
-func computesOnly(f *ir.For) bool {
-	return len(f.Body) > 0 && !slices.ContainsFunc(f.Body, draws) && !slices.ContainsFunc(f.Else, draws)
+func computesOnly(pkg *ir.Package, f *ir.For) bool {
+	drawing := func(s ir.Stmt) bool { return draws(pkg, s) }
+	return len(f.Body) > 0 && !slices.ContainsFunc(f.Body, drawing) && !slices.ContainsFunc(f.Else, drawing)
 }
 
-func draws(s ir.Stmt) bool {
+func draws(pkg *ir.Package, s ir.Stmt) bool {
 	switch n := s.(type) {
 	case *ir.If, *ir.Match:
 		return !ir.ComputesValue(n) && slices.ContainsFunc(ir.TransparentBlocks(n), func(b *[]ir.Stmt) bool {
-			return slices.ContainsFunc(*b, draws)
+			return slices.ContainsFunc(*b, func(s ir.Stmt) bool { return draws(pkg, s) })
 		})
 	case *ir.For:
-		return !computesOnly(n)
+		return !computesOnly(pkg, n)
 	case *ir.NodeInst:
 		// A timer draws nothing either, but as a statement a loop of them is a
 		// loop over nothing whose variable Go refuses as unused.
 		return true
 	}
-	return rendersPart(s)
+	return rendersPart(pkg, s)
 }
 
 // renderScreen draws a window's content, under its title line where it was
 // given a way back (screenGoesBack): the title in bold, `‹` before it while
 // the window can go back.
 func (vc *irViewContext) renderScreen(s *ir.NodeInst, resultVar string) {
-	can := screenGoesBack(s)
+	can := screenGoesBack(vc.gc.Ctx.Pkg, s)
 	if can == nil {
 		vc.renderBranch(s.Children, resultVar)
 		return
@@ -433,7 +434,7 @@ func (vc *irViewContext) renderScreen(s *ir.NodeInst, resultVar string) {
 	vc.line("var %s string", content)
 	vc.renderBranch(s.Children, content)
 	title := `""`
-	if t := codegen.NodeProp(s, "title"); t != nil {
+	if t := codegen.NodeProp(vc.gc.Ctx.Pkg, s, "title"); t != nil {
 		title = vc.gc.EvalExpr(t)
 	}
 	vc.line(`%sBack := "  "`, resultVar)
@@ -446,8 +447,8 @@ func (vc *irViewContext) renderScreen(s *ir.NodeInst, resultVar string) {
 // screenGoesBack is a Screen's `canGoBack`, or nil for one that never goes
 // back: given none, or the literal `false`, so a window that says nothing of
 // going back draws as it did.
-func screenGoesBack(s *ir.NodeInst) ir.Expr {
-	can := codegen.NodeProp(s, "canGoBack")
+func screenGoesBack(pkg *ir.Package, s *ir.NodeInst) ir.Expr {
+	can := codegen.NodeProp(pkg, s, "canGoBack")
 	if lit, ok := can.(*ir.Literal); can == nil || ok && lit.Value == "false" {
 		return nil
 	}
@@ -457,13 +458,13 @@ func screenGoesBack(s *ir.NodeInst) ir.Expr {
 func (vc *irViewContext) renderStmt(stmt ir.Stmt, resultVar string) {
 	switch s := stmt.(type) {
 	case *ir.NodeInst:
-		if ir.IsTimerPrimitive(s.Component.Raw) {
+		if ir.IsTimerPrimitive(s.Component.In(vc.gc.Ctx.Pkg)) {
 			return // see rendersPart
 		}
-		if btIntrinsic(s) == "Screen" {
+		if btIntrinsic(vc.gc.Ctx.Pkg, s) == "Screen" {
 			// The window draws its content as the view, and no box of its own,
 			// while it is visible; what it holds lives on while it is not.
-			if v := codegen.NodeProp(s, "visible"); v != nil {
+			if v := codegen.NodeProp(vc.gc.Ctx.Pkg, s, "visible"); v != nil {
 				vc.line("if %s {", vc.gc.EvalExpr(v))
 				vc.indent++
 				vc.renderScreen(s, resultVar)
@@ -492,7 +493,7 @@ func (vc *irViewContext) renderStmt(stmt ir.Stmt, resultVar string) {
 		}
 		vc.renderIf(s.(*ir.If), resultVar)
 	case *ir.For:
-		if computesOnly(s) {
+		if computesOnly(vc.gc.Ctx.Pkg, s) {
 			vc.emitIRStmt(s)
 			return
 		}
@@ -511,7 +512,7 @@ func (vc *irViewContext) renderStmt(stmt ir.Stmt, resultVar string) {
 		// passIndexedIter puts beside a loop -- which the view reads; any other
 		// write has no visual rendering.
 		if id, ok := s.Target.(*ir.Ident); ok {
-			if v, ok := id.Sym.Raw.(*ir.Var); ok && v.Synthesized {
+			if v, ok := id.Sym.In(vc.gc.Ctx.Pkg).(*ir.Var); ok && v.Synthesized {
 				vc.emitIRStmt(s)
 			}
 		}
@@ -552,7 +553,7 @@ func (vc *irViewContext) renderMatch(s *ir.Match, resultVar string) {
 }
 
 func (vc *irViewContext) renderBranch(stmts []ir.Stmt, resultVar string) {
-	if countParts(stmts) <= 1 {
+	if countParts(vc.gc.Ctx.Pkg, stmts) <= 1 {
 		for _, child := range stmts {
 			vc.renderStmt(child, resultVar)
 		}
@@ -623,7 +624,7 @@ func (vc *irViewContext) renderFor(s *ir.For, resultVar string) {
 	if len(s.Else) > 0 {
 		vc.line("if len(%s) == 0 {", iterExpr)
 		vc.indent++
-		if countParts(s.Else) > 1 {
+		if countParts(loopGC.Ctx.Pkg, s.Else) > 1 {
 			elseVar := resultVar + "Else"
 			vc.line("var %s []string", elseVar)
 			vc.renderSiblings(s.Else, resultVar+"Empty", elseVar)
@@ -640,10 +641,10 @@ func (vc *irViewContext) renderFor(s *ir.For, resultVar string) {
 	vc.gc = savedGC
 }
 
-func countParts(stmts []ir.Stmt) int {
+func countParts(pkg *ir.Package, stmts []ir.Stmt) int {
 	n := 0
-	for _, s := range codegen.WithoutSchedules(stmts) {
-		if rendersPart(s) {
+	for _, s := range codegen.WithoutSchedules(pkg, stmts) {
+		if rendersPart(pkg, s) {
 			n++
 		}
 	}
@@ -653,19 +654,19 @@ func countParts(stmts []ir.Stmt) int {
 // renderSiblings appends what stmts render to list, each part its own entry,
 // so a loop body of several nodes gives the container each of them to join.
 func (vc *irViewContext) renderSiblings(stmts []ir.Stmt, partVar, list string) {
-	if countParts(stmts) <= 1 {
+	if countParts(vc.gc.Ctx.Pkg, stmts) <= 1 {
 		vc.line("var %s string", partVar)
 		var drawn ir.Stmt
 		for _, child := range stmts {
 			vc.renderStmt(child, partVar)
-			if rendersPart(child) {
+			if rendersPart(vc.gc.Ctx.Pkg, child) {
 				drawn = child
 			}
 		}
 		vc.appendPart(drawn, partVar, list)
 		return
 	}
-	for i, child := range codegen.WithoutSchedules(stmts) {
+	for i, child := range codegen.WithoutSchedules(vc.gc.Ctx.Pkg, stmts) {
 		vc.renderChild(child, fmt.Sprintf("%s_%d", partVar, i), list)
 	}
 }
@@ -678,12 +679,12 @@ func (vc *irViewContext) renderNode(n *ir.NodeInst, resultVar string) {
 	}
 
 	// User component — call render method
-	if n.Component.Raw != nil && vc.isUserComponent(n.Component.Raw) {
+	if n.Component.In(vc.gc.Ctx.Pkg) != nil && vc.isUserComponent(n.Component.In(vc.gc.Ctx.Pkg)) {
 		vc.renderUserComponent(n, resultVar)
 		return
 	}
 
-	if btIntrinsic(n) == pictureIntrinsic {
+	if btIntrinsic(vc.gc.Ctx.Pkg, n) == pictureIntrinsic {
 		vc.renderPicture(n, resultVar)
 		return
 	}
@@ -692,13 +693,13 @@ func (vc *irViewContext) renderNode(n *ir.NodeInst, resultVar string) {
 	// stdlib wrapper inlines to one of these at lower time, and the #[intrinsic]
 	// id on the declaration is what identifies one; see bubbletea.sngl +
 	// blueprint.go.
-	if btIntrinsic(n) != "" {
+	if btIntrinsic(vc.gc.Ctx.Pkg, n) != "" {
 		vc.renderBlueprint(n, resultVar)
 		return
 	}
 
-	if codegen.DeclinesNode(n.Component.Raw) {
-		vc.ctx.Fail(codegen.UnimplementedNode(n.Component.Raw, n.AST, n.Name, "bubbletea"))
+	if codegen.DeclinesNode(n.Component.In(vc.gc.Ctx.Pkg)) {
+		vc.ctx.Fail(codegen.UnimplementedNode(n.Component.In(vc.gc.Ctx.Pkg), n.AST, n.Name, "bubbletea"))
 		return
 	}
 	// A user component pruned from Pkg.Components for an empty body.
@@ -719,7 +720,7 @@ func tooltipFocusExpr(stmts []ir.Stmt, gc *golang.GoIRContext) string {
 	for _, s := range stmts {
 		switch n := s.(type) {
 		case *ir.NodeInst:
-			if codegen.NodeProp(n, "__focused") != nil {
+			if codegen.NodeProp(gc.Ctx.Pkg, n, "__focused") != nil {
 				if expr := nodeStaticFocusExpr(n, gc); expr != "" {
 					return expr
 				}
@@ -747,8 +748,8 @@ func tooltipFocusExpr(stmts []ir.Stmt, gc *golang.GoIRContext) string {
 // on a stdlib component name. The primitives are produced when a stdlib
 // component's bubbletea override body is inlined (see bubbletea.sngl).
 func (vc *irViewContext) renderBlueprint(n *ir.NodeInst, resultVar string) {
-	bp := extractBlueprint(n)
-	if g := codegen.NodeProp(n, "grow"); g != nil && vc.sizeTo == nil {
+	bp := extractBlueprint(vc.gc.Ctx.Pkg, n)
+	if g := codegen.NodeProp(vc.gc.Ctx.Pkg, n, "grow"); g != nil && vc.sizeTo == nil {
 		// Not a direct child of a Layout sharing its space, so the share is unread.
 		vc.discard(g)
 	}
@@ -825,7 +826,7 @@ func (vc *irViewContext) renderBlueprint(n *ir.NodeInst, resultVar string) {
 		}
 		vc.requireImport("fmt")
 		text := "fmt.Sprint(" + content + ")"
-		fp := codegen.NodeProp(n, "__focused")
+		fp := codegen.NodeProp(vc.gc.Ctx.Pkg, n, "__focused")
 		if fp != nil {
 			vc.line(`%sFocused := %s`, resultVar, vc.focusedExpr(fp))
 			vc.line(`%sPrefix := " "`, resultVar)
@@ -873,7 +874,7 @@ func (vc *irViewContext) renderBlueprint(n *ir.NodeInst, resultVar string) {
 			view = vc.render(n, style, view)
 		}
 		vc.line(`%s = %s`, resultVar, view)
-		if codegen.NodeProp(n, "__focused") != nil {
+		if codegen.NodeProp(vc.gc.Ctx.Pkg, n, "__focused") != nil {
 			vc.markStop(n, resultVar)
 		}
 	}
@@ -887,9 +888,9 @@ const plainLook = "lipgloss.NewStyle()"
 // host's struct, which ir.ZeroKnown does not answer for, but its literal's
 // fields left out are Go's zero.
 func (vc *irViewContext) fits(n *ir.NodeInst) bool {
-	lit, ok := codegen.NodeProp(n, "fit").(*ir.StructLit)
+	lit, ok := codegen.NodeProp(vc.gc.Ctx.Pkg, n, "fit").(*ir.StructLit)
 	if !ok {
-		return codegen.NodeProp(n, "fit") != nil
+		return codegen.NodeProp(vc.gc.Ctx.Pkg, n, "fit") != nil
 	}
 	for _, f := range lit.Fields {
 		if zero, known := ir.ZeroKnown(f.Value); f.Spread || !zero || !known {
@@ -903,20 +904,20 @@ func (vc *irViewContext) fits(n *ir.NodeInst) bool {
 // look's own Render where the fit says nothing.
 func (vc *irViewContext) render(n *ir.NodeInst, look, text string) string {
 	if !vc.fits(n) {
-		if f := codegen.NodeProp(n, "fit"); f != nil {
+		if f := codegen.NodeProp(vc.gc.Ctx.Pkg, n, "fit"); f != nil {
 			vc.discard(f)
 		}
 		return look + ".Render(" + text + ")"
 	}
 	vc.requireImport(tuiImportPath)
-	return fmt.Sprintf("tui.Render(%s, %s, %s)", look, vc.gc.EvalExpr(codegen.NodeProp(n, "fit")), text)
+	return fmt.Sprintf("tui.Render(%s, %s, %s)", look, vc.gc.EvalExpr(codegen.NodeProp(vc.gc.Ctx.Pkg, n, "fit")), text)
 }
 
 // paint is render for a box holding blocks styled already: its background
 // goes on under each of them (tui.Paint).
 func (vc *irViewContext) paint(n *ir.NodeInst, look, text string) string {
 	if !vc.fits(n) {
-		if f := codegen.NodeProp(n, "fit"); f != nil {
+		if f := codegen.NodeProp(vc.gc.Ctx.Pkg, n, "fit"); f != nil {
 			vc.discard(f)
 		}
 		vc.requireImport(tuiImportPath)
@@ -929,11 +930,11 @@ func (vc *irViewContext) paint(n *ir.NodeInst, look, text string) string {
 // from the node's Style, sized to the share of its parent it grows into.
 func (vc *irViewContext) look(n *ir.NodeInst) string {
 	look := plainLook
-	if v := codegen.NodeProp(n, "look"); v != nil {
+	if v := codegen.NodeProp(vc.gc.Ctx.Pkg, n, "look"); v != nil {
 		look = vc.gc.EvalExpr(v)
 		// A Layout whose look the build reads as drawing nothing renders the
 		// block it joined as it stands.
-		if b := codegen.NodeProp(n, "boxed"); b != nil {
+		if b := codegen.NodeProp(vc.gc.Ctx.Pkg, n, "boxed"); b != nil {
 			if on, ok := codegen.IRLiteralBool(b); ok && !on {
 				vc.discard(v)
 				look = plainLook
@@ -974,7 +975,7 @@ type growSize struct {
 // left edge. A box with no look of its own is the size of what it joined.
 func (vc *irViewContext) stretchAcross(child ir.Stmt) {
 	n, ok := child.(*ir.NodeInst)
-	if !ok || !vc.vertical || vc.availW == "" || vc.joinAt != "lipgloss.Left" || btIntrinsic(n) != "Layout" {
+	if !ok || !vc.vertical || vc.availW == "" || vc.joinAt != "lipgloss.Left" || btIntrinsic(vc.gc.Ctx.Pkg, n) != "Layout" {
 		return
 	}
 	vc.sizeTo = &growSize{horizontal: true, cells: vc.availW, stretch: true}
@@ -982,9 +983,9 @@ func (vc *irViewContext) stretchAcross(child ir.Stmt) {
 
 // grows reports whether n is a primitive its override handed a share of its
 // parent's free space.
-func grows(n *ir.NodeInst) bool {
-	g := codegen.NodeProp(n, "grow")
-	if g == nil || btIntrinsic(n) == "" {
+func grows(pkg *ir.Package, n *ir.NodeInst) bool {
+	g := codegen.NodeProp(pkg, n, "grow")
+	if g == nil || btIntrinsic(pkg, n) == "" {
 		return false
 	}
 	if v, ok := ir.LiteralNumber(g); ok {
@@ -995,9 +996,9 @@ func grows(n *ir.NodeInst) bool {
 
 // gridded reports whether n is a grid, a Layout given a count of columns or
 // told to flow.
-func gridded(n *ir.NodeInst) bool {
-	c := codegen.NodeProp(n, "columns")
-	if c == nil || btIntrinsic(n) != "Layout" {
+func gridded(pkg *ir.Package, n *ir.NodeInst) bool {
+	c := codegen.NodeProp(pkg, n, "columns")
+	if c == nil || btIntrinsic(pkg, n) != "Layout" {
 		return false
 	}
 	v, ok := ir.LiteralNumber(c)
@@ -1006,10 +1007,10 @@ func gridded(n *ir.NodeInst) bool {
 
 // growsWithin reports whether s holds a node that sizes itself to the box
 // it is in: one that grows, or a grid, whose rows are the box's width.
-func growsWithin(s ir.Stmt) bool {
+func growsWithin(pkg *ir.Package, s ir.Stmt) bool {
 	found := false
 	_ = ir.Walk([]ir.Stmt{s}, func(nd ir.Node) error {
-		if n, ok := nd.(*ir.NodeInst); ok && (grows(n) || gridded(n) || componentGrows(n.Component.Raw, nil)) {
+		if n, ok := nd.(*ir.NodeInst); ok && (grows(pkg, n) || gridded(pkg, n) || componentGrows(pkg, n.Component.In(pkg), nil)) {
 			found = true
 			return ir.SkipAll
 		}
@@ -1023,14 +1024,14 @@ func growsWithin(s ir.Stmt) bool {
 // in a column padded around it.
 func (vc *irViewContext) stretches(s ir.Stmt) bool {
 	n, ok := s.(*ir.NodeInst)
-	return ok && vc.cells && btIntrinsic(n) == "Layout"
+	return ok && vc.cells && btIntrinsic(vc.gc.Ctx.Pkg, n) == "Layout"
 }
 
 // directlyGrows reports whether s is a child its Layout renders once the
 // fixed ones are done.
 func (vc *irViewContext) directlyGrows(s ir.Stmt) bool {
 	n, ok := s.(*ir.NodeInst)
-	return ok && grows(n)
+	return ok && grows(vc.gc.Ctx.Pkg, n)
 }
 
 // countAhead numbers the loop focus stops and canvas copies n renders where n
@@ -1045,7 +1046,7 @@ func (vc *irViewContext) countAhead(n *ir.NodeInst, childVar string) map[string]
 		return nil
 	})
 	counters := func(m *ir.NodeInst) (pos, seq string) {
-		if lf, ok := nodeLoopFocus(m); ok {
+		if lf, ok := nodeLoopFocus(vc.gc.Ctx.Pkg, m); ok {
 			pos = lf.pos
 		}
 		if c := vc.ctx.Canvases.ForNode(m); c != nil && vc.canvasSeq[c.Name] {
@@ -1097,7 +1098,7 @@ func (vc *irViewContext) growsAsPart(s ir.Stmt) bool {
 		}
 		blocks = [][]ir.Stmt{x.Body, x.Else}
 	case *ir.For:
-		if computesOnly(x) {
+		if computesOnly(vc.gc.Ctx.Pkg, x) {
 			return false
 		}
 		blocks = [][]ir.Stmt{x.Body, x.Else}
@@ -1127,13 +1128,13 @@ func (vc *irViewContext) renderLayout(n *ir.NodeInst, bp blueprint, resultVar, s
 	// it is given the scroll's width, as CSS gives a block's: what grows
 	// fills it, and what cannot shrink to it spills past it, which a scroll
 	// moving across shows by scrolling.
-	if axis, ok := scrollAxisOf(n); ok && axis != 1 {
+	if axis, ok := scrollAxisOf(vc.gc.Ctx.Pkg, n); ok && axis != 1 {
 		vc.availH = ""
 	}
 	inner := ""
 	outer := vc.buf
 	justify := "0"
-	if v := codegen.NodeProp(n, "justify"); v != nil {
+	if v := codegen.NodeProp(vc.gc.Ctx.Pkg, n, "justify"); v != nil {
 		if c, ok := ir.LiteralNumber(v); !ok || c != 0 {
 			justify = vc.gc.EvalExpr(v)
 		}
@@ -1141,15 +1142,15 @@ func (vc *irViewContext) renderLayout(n *ir.NodeInst, bp blueprint, resultVar, s
 	// A grid's children are a row at a time, `columns` to one or flowing
 	// where that is zero; a Layout given none joins them along its axis.
 	columns := ""
-	if gridded(n) {
-		columns = vc.gc.EvalExpr(codegen.NodeProp(n, "columns"))
+	if gridded(vc.gc.Ctx.Pkg, n) {
+		columns = vc.gc.EvalExpr(codegen.NodeProp(vc.gc.Ctx.Pkg, n, "columns"))
 	}
 	// A box placing its children along it needs its extent, as one whose
 	// child grows does: what they leave of it is what it places them in. A
 	// grid fits its rows to it.
 	// A column whose look has a frame gives its children the width inside
 	// it, which a text breaks its lines at.
-	if columns != "" || justify != "0" || slices.ContainsFunc(n.Children, growsWithin) || !horizontal && vc.availW != "" && style != plainLook {
+	if columns != "" || justify != "0" || slices.ContainsFunc(n.Children, func(s ir.Stmt) bool { return growsWithin(vc.gc.Ctx.Pkg, s) }) || !horizontal && vc.availW != "" && style != plainLook {
 		vc.requireImport(tuiImportPath)
 		look := resultVar + "Look"
 		vc.line("%s := %s", look, style)
@@ -1170,7 +1171,7 @@ func (vc *irViewContext) renderLayout(n *ir.NodeInst, bp blueprint, resultVar, s
 	// gives it a size.
 	prevPicture := vc.pictureLook
 	vc.pictureLook = ""
-	if slices.ContainsFunc(n.Children, isPicture) {
+	if slices.ContainsFunc(n.Children, func(s ir.Stmt) bool { return isPicture(vc.gc.Ctx.Pkg, s) }) {
 		if style == plainLook {
 			vc.pictureLook = plainLook
 		} else {
@@ -1185,7 +1186,7 @@ func (vc *irViewContext) renderLayout(n *ir.NodeInst, bp blueprint, resultVar, s
 	pressAt := vc.pressPosition(n, resultVar)
 	pos := vc.position(n, horizontal)
 	spacing := "0"
-	if v := codegen.NodeProp(n, "spacing"); v != nil {
+	if v := codegen.NodeProp(vc.gc.Ctx.Pkg, n, "spacing"); v != nil {
 		if c, ok := ir.LiteralNumber(v); !ok || c != 0 {
 			spacing = vc.gc.EvalExpr(v)
 		}
@@ -1223,7 +1224,7 @@ func (vc *irViewContext) renderLayout(n *ir.NodeInst, bp blueprint, resultVar, s
 	// __focused prop. If no static focus expression is available (e.g. the
 	// trigger sits inside a for-loop, whose key isn't in scope here), the
 	// tooltip degrades to never showing rather than emitting invalid Go.
-	if tip := codegen.NodeProp(n, "tooltip"); tip != nil {
+	if tip := codegen.NodeProp(vc.gc.Ctx.Pkg, n, "tooltip"); tip != nil {
 		if focusExpr := tooltipFocusExpr(n.Children, vc.gc); focusExpr != "" {
 			vc.requireImport("fmt")
 			text := fmt.Sprintf("lipgloss.NewStyle().Faint(true).Render(fmt.Sprint(%s))", vc.gc.EvalExpr(tip))
@@ -1248,7 +1249,7 @@ func (vc *irViewContext) renderLayout(n *ir.NodeInst, bp blueprint, resultVar, s
 	switch {
 	case columns != "":
 		rowSpacing := "0"
-		if v := codegen.NodeProp(n, "rowSpacing"); v != nil {
+		if v := codegen.NodeProp(vc.gc.Ctx.Pkg, n, "rowSpacing"); v != nil {
 			rowSpacing = vc.gc.EvalExpr(v)
 		}
 		vc.line(`%s = tui.Grid(%s, %s, %s, %s, %s, %s)`, resultVar, columns, pos, spacing, rowSpacing, extent(main), childrenVar)
@@ -1297,23 +1298,23 @@ func (vc *irViewContext) renderLayout(n *ir.NodeInst, bp blueprint, resultVar, s
 
 // pressedStop is the focus stop a Layout given `press` presses, its first,
 // or nil where it presses none.
-func pressedStop(n *ir.NodeInst) *ir.NodeInst {
-	press := codegen.NodeProp(n, "press")
+func pressedStop(pkg *ir.Package, n *ir.NodeInst) *ir.NodeInst {
+	press := codegen.NodeProp(pkg, n, "press")
 	if on, known := codegen.IRLiteralBool(press); press == nil || known && !on {
 		return nil
 	}
-	return firstStop(n.Children)
+	return firstStop(pkg, n.Children)
 }
 
 // pressPosition holds, ahead of a pressing Layout's children, the copy of a
 // loop its stop is: the loop's position moves past it as the stop is drawn,
 // and the Layout is marked after. "" where the stop is in no loop.
 func (vc *irViewContext) pressPosition(n *ir.NodeInst, resultVar string) string {
-	stop := pressedStop(n)
+	stop := pressedStop(vc.gc.Ctx.Pkg, n)
 	if stop == nil {
 		return ""
 	}
-	lf, ok := nodeLoopFocus(stop)
+	lf, ok := nodeLoopFocus(vc.gc.Ctx.Pkg, stop)
 	if !ok {
 		return ""
 	}
@@ -1326,8 +1327,8 @@ func (vc *irViewContext) pressPosition(n *ir.NodeInst, resultVar string) string 
 // stop, so a click on any of the box presses it: a clickable card's stop is
 // the `›` before its face, which was the one cell a click found.
 func (vc *irViewContext) markPress(n *ir.NodeInst, resultVar, at string) {
-	press := codegen.NodeProp(n, "press")
-	stop := pressedStop(n)
+	press := codegen.NodeProp(vc.gc.Ctx.Pkg, n, "press")
+	stop := pressedStop(vc.gc.Ctx.Pkg, n)
 	if stop == nil {
 		if press != nil {
 			vc.discard(press)
@@ -1345,10 +1346,10 @@ func (vc *irViewContext) markPress(n *ir.NodeInst, resultVar, at string) {
 
 // firstStop is the first focus stop stmts render, in a branch or a slot as
 // well as among them.
-func firstStop(stmts []ir.Stmt) *ir.NodeInst {
+func firstStop(pkg *ir.Package, stmts []ir.Stmt) *ir.NodeInst {
 	var found *ir.NodeInst
 	_ = ir.WalkStmts(stmts, func(s ir.Stmt) error {
-		if n, ok := s.(*ir.NodeInst); ok && codegen.NodeProp(n, "__focused") != nil {
+		if n, ok := s.(*ir.NodeInst); ok && codegen.NodeProp(pkg, n, "__focused") != nil {
 			found = n
 			return ir.SkipAll
 		}
@@ -1358,9 +1359,9 @@ func firstStop(stmts []ir.Stmt) *ir.NodeInst {
 }
 
 // isPicture reports whether s is a picture a URL names.
-func isPicture(s ir.Stmt) bool {
+func isPicture(pkg *ir.Package, s ir.Stmt) bool {
 	n, ok := s.(*ir.NodeInst)
-	return ok && btIntrinsic(n) == pictureIntrinsic
+	return ok && btIntrinsic(pkg, n) == pictureIntrinsic
 }
 
 // availParam is a component's render method's parameter for the width it is
@@ -1371,7 +1372,7 @@ const availParam = "__availW"
 // Layout's free space, or a grid, either of which needs the width c is
 // placed in. seen holds the
 // components already asked, for a recursive one.
-func componentGrows(c *ir.Component, seen map[*ir.Component]bool) bool {
+func componentGrows(pkg *ir.Package, c *ir.Component, seen map[*ir.Component]bool) bool {
 	if c == nil || seen[c] {
 		return false
 	}
@@ -1381,7 +1382,7 @@ func componentGrows(c *ir.Component, seen map[*ir.Component]bool) bool {
 	seen[c] = true
 	found := false
 	_ = ir.Walk(c.Body.Stmts, func(nd ir.Node) error {
-		if n, ok := nd.(*ir.NodeInst); ok && (grows(n) || gridded(n) || componentGrows(n.Component.Raw, seen)) {
+		if n, ok := nd.(*ir.NodeInst); ok && (grows(pkg, n) || gridded(pkg, n) || componentGrows(pkg, n.Component.In(pkg), seen)) {
 			found = true
 			return ir.SkipAll
 		}
@@ -1420,13 +1421,13 @@ func (vc *irViewContext) renderPart(child ir.Stmt, childVar, partsVar string, ho
 			return
 		}
 	case *ir.For:
-		if vc.cells && !computesOnly(x) || vc.growsAsPart(x) {
+		if vc.cells && !computesOnly(vc.gc.Ctx.Pkg, x) || vc.growsAsPart(x) {
 			vc.renderForParts(x, childVar, partsVar, horizontal)
 			return
 		}
 	}
 	if !vc.directlyGrows(child) && !vc.stretches(child) {
-		if !rendersPart(child) {
+		if !rendersPart(vc.gc.Ctx.Pkg, child) {
 			vc.renderStmt(child, "")
 			return
 		}
@@ -1448,7 +1449,7 @@ func (vc *irViewContext) renderPart(child ir.Stmt, childVar, partsVar string, ho
 	cells := childVar + "Cells"
 	share := "1.0"
 	if vc.directlyGrows(child) {
-		share = vc.gc.EvalExpr(codegen.NodeProp(n, "grow"))
+		share = vc.gc.EvalExpr(codegen.NodeProp(vc.gc.Ctx.Pkg, n, "grow"))
 	}
 	vc.line("%s = append(%s, tui.Grow(%s, func(%s int) string {", partsVar, partsVar, share, cells)
 	vc.indent++
@@ -1463,7 +1464,7 @@ func (vc *irViewContext) renderPart(child ir.Stmt, childVar, partsVar string, ho
 		vc.availH = cells
 	}
 	vc.sizeTo = &growSize{horizontal: horizontal, cells: cells}
-	if !horizontal && vc.availW != "" && vc.joinAt == "lipgloss.Left" && btIntrinsic(n) == "Layout" {
+	if !horizontal && vc.availW != "" && vc.joinAt == "lipgloss.Left" && btIntrinsic(vc.gc.Ctx.Pkg, n) == "Layout" {
 		vc.sizeTo.across = vc.availW
 	}
 	vc.line("var %s string", childVar)
@@ -1537,7 +1538,7 @@ func (vc *irViewContext) position(n *ir.NodeInst, horizontal bool) string {
 	if horizontal {
 		start, end = "lipgloss.Top", "lipgloss.Bottom"
 	}
-	a := codegen.NodeProp(n, "align")
+	a := codegen.NodeProp(vc.gc.Ctx.Pkg, n, "align")
 	if a == nil {
 		return start
 	}
@@ -1568,23 +1569,23 @@ func (vc *irViewContext) renderUserComponent(n *ir.NodeInst, resultVar string) {
 	methodName := golang.ComponentRenderMethod(n.Name)
 
 	var args []string
-	if n.Component.Raw != nil {
-		for _, p := range n.Component.Raw.Props {
-			propVal := codegen.NodeProp(n, p.Name)
+	if n.Component.In(vc.gc.Ctx.Pkg) != nil {
+		for _, p := range n.Component.In(vc.gc.Ctx.Pkg).Props {
+			propVal := codegen.NodeProp(vc.gc.Ctx.Pkg, n, p.Name)
 			if propVal != nil {
 				args = append(args, vc.gc.EvalExpr(propVal))
 			} else if p.Default != nil {
-				args = append(args, golang.IRLiteralToGo(p.Default))
+				args = append(args, golang.IRLiteralToGo(vc.gc.Ctx.Pkg, p.Default))
 			} else {
 				args = append(args, `""`)
 			}
 		}
 	}
 
-	if n.Component.Raw != nil {
+	if n.Component.In(vc.gc.Ctx.Pkg) != nil {
 		args = append(args, vc.populationArgs(n, resultVar)...)
 	}
-	if componentGrows(n.Component.Raw, nil) {
+	if componentGrows(vc.gc.Ctx.Pkg, n.Component.In(vc.gc.Ctx.Pkg), nil) {
 		args = append(args, extent(vc.availW))
 	}
 
@@ -1593,11 +1594,11 @@ func (vc *irViewContext) renderUserComponent(n *ir.NodeInst, resultVar string) {
 
 func (vc *irViewContext) renderRawTerminal(n *ir.NodeInst, resultVar string) {
 	// A component the build emptied has no override to translate its Style.
-	vc.discardStyle(codegen.NodeStyleFields(n))
+	vc.discardStyle(codegen.NodeStyleFields(vc.gc.Ctx.Pkg, n))
 	style := vc.look(n)
 
 	// Join layout
-	if joinExpr := codegen.NodeProp(n, "join"); joinExpr != nil {
+	if joinExpr := codegen.NodeProp(vc.gc.Ctx.Pkg, n, "join"); joinExpr != nil {
 		if s, ok := codegen.IRLiteralString(joinExpr); ok {
 			childrenVar := resultVar + "Children"
 			vc.line("var %s []string", childrenVar)
@@ -1625,12 +1626,12 @@ func (vc *irViewContext) renderRawTerminal(n *ir.NodeInst, resultVar string) {
 
 	// Default: styled content
 	content := `""`
-	if v := codegen.NodeProp(n, "content"); v != nil {
+	if v := codegen.NodeProp(vc.gc.Ctx.Pkg, n, "content"); v != nil {
 		content = vc.gc.EvalExpr(v)
 	}
 
 	vc.requireImport("fmt")
-	if fp := codegen.NodeProp(n, "__focused"); fp != nil {
+	if fp := codegen.NodeProp(vc.gc.Ctx.Pkg, n, "__focused"); fp != nil {
 		vc.line(`%sFocused := %s`, resultVar, vc.focusedExpr(fp))
 		vc.line(`%sPrefix := " "`, resultVar)
 		vc.line(`if %sFocused { %sPrefix = ">" }`, resultVar, resultVar)

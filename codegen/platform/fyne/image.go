@@ -43,8 +43,8 @@ func imageSpecFor(tag string, props map[string]ir.Expr) *fyneSpec {
 	return sp
 }
 
-func isImageDrawing(n *ir.NodeInst) bool {
-	return n != nil && n.Component.Raw != nil && n.Component.Raw.Name == imageDrawingTag && fynePrimitive(n.Component.Raw) != ""
+func isImageDrawing(pkg *ir.Package, n *ir.NodeInst) bool {
+	return n != nil && n.Component.In(pkg) != nil && n.Component.In(pkg).Name == imageDrawingTag && fynePrimitive(n.Component.In(pkg)) != ""
 }
 
 // emitImageDrawingCreate is a drawn source: the source, and the picture its

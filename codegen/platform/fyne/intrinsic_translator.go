@@ -242,10 +242,10 @@ func (t *fyneTranslator) withIndexed(indexed, present map[string]bool, stmts []i
 			return nil
 		}
 		c, ok := lv.Init.(*ir.Call)
-		if !ok || c.Func.Raw == nil {
+		if !ok || c.Func.In(t.gc.Ctx.Pkg) == nil {
 			return nil
 		}
-		switch c.Func.Raw.Intrinsic {
+		switch c.Func.In(t.gc.Ctx.Pkg).Intrinsic {
 		case ir.NodeOpCreateNode:
 			if indexed[lv.Name] {
 				t.slotNamed = append(t.slotNamed, lv.Name)
@@ -277,10 +277,10 @@ func (t *fyneTranslator) withRecordPresent(present, triggered map[string]bool, s
 			return nil
 		}
 		c, ok := lv.Init.(*ir.Call)
-		if !ok || c.Func.Raw == nil {
+		if !ok || c.Func.In(t.gc.Ctx.Pkg) == nil {
 			return nil
 		}
-		switch c.Func.Raw.Intrinsic {
+		switch c.Func.In(t.gc.Ctx.Pkg).Intrinsic {
 		case ir.NodeOpCreateNode:
 			if present[lv.Name] || triggered[lv.Name] {
 				t.slotPresent = append(t.slotPresent, lv.Name)
@@ -332,7 +332,7 @@ func (t *fyneTranslator) withLocalRefs(local map[string]bool) *fyneTranslator {
 }
 
 func (t *fyneTranslator) withSlotRoot(name string, body []ir.Stmt) *fyneTranslator {
-	t.rootRenders = codegen.RootSlotRenders(body, name)
+	t.rootRenders = codegen.RootSlotRenders(t.gc.Ctx.Pkg, body, name)
 	return t
 }
 
@@ -459,7 +459,7 @@ func methodCall(receiver ir.Expr, method string, args []ir.Expr, retType *ir.Typ
 }
 
 func (t *fyneTranslator) OnCreateNode(ctx context.Context, id, tag string) []ir.Stmt {
-	if m := t.canvasByID[id]; m != nil && isImageDrawing(m.Node) {
+	if m := t.canvasByID[id]; m != nil && isImageDrawing(t.gc.Ctx.Pkg, m.Node) {
 		return t.emitImageDrawingCreate(id)
 	}
 	if tag == "canvas" {
@@ -545,7 +545,7 @@ func (t *fyneTranslator) OnCreateComponent(ctx context.Context, id string, call 
 // this host builds one, and the widget the render returned when it does not.
 func (t *fyneTranslator) instanceGoType(call *ir.Call) string {
 	if t.gc.InstanceRecords {
-		if comp := golang.CreateComponentTarget(call); comp != nil && comp.RuntimeInstance {
+		if comp := golang.CreateComponentTarget(t.gc.Ctx.Pkg, call); comp != nil && comp.RuntimeInstance {
 			return "*" + golang.ComponentInstanceType(comp.Name)
 		}
 	}
@@ -786,8 +786,8 @@ func (t *fyneTranslator) OnAttachHandler(ctx context.Context, node ir.Expr, even
 	// A window whose call site hears no key has a handler that hears
 	// nothing, naming a KeyPress the program declares only where a test
 	// presses one.
-	unheard := h.Set.Name != "" && emptyHandler(handler)
-	t.recordInvoker(bareID, codegen.TriggerEventName(handler, event), h, unheard)
+	unheard := h.Set.Name != "" && emptyHandler(t.gc.Ctx.Pkg, handler)
+	t.recordInvoker(bareID, codegen.TriggerEventName(t.gc.Ctx.Pkg, handler, event), h, unheard)
 	if unheard {
 		return nil
 	}
@@ -814,12 +814,12 @@ func (t *fyneTranslator) OnAttachHandler(ctx context.Context, node ir.Expr, even
 
 // emptyHandler reports whether handler, a promoted handler's func or a
 // lambda, has no body.
-func emptyHandler(handler ir.Expr) bool {
+func emptyHandler(pkg *ir.Package, handler ir.Expr) bool {
 	switch h := handler.(type) {
 	case *ir.Lambda:
 		return h.Func != nil && len(h.Func.Block) == 0
 	case *ir.Ident:
-		fn, ok := h.Sym.Raw.(*ir.Func)
+		fn, ok := h.Sym.In(pkg).(*ir.Func)
 		return ok && len(fn.Block) == 0
 	}
 	return false
@@ -930,7 +930,7 @@ func (t *fyneTranslator) OnPropAssign(ctx context.Context, node ir.Expr, prop st
 	}
 	if prop == lookPropName {
 		if !sp.Boxed {
-			return codegen.KeepLocalsRead(value)
+			return codegen.KeepLocalsRead(t.gc.Ctx.Pkg, value)
 		}
 		return []ir.Stmt{&ir.CallStmt{Call: methodCall(t.boxRef(bareID), "SetLook", []ir.Expr{value}, ir.TypVoid)}}
 	}
@@ -941,7 +941,7 @@ func (t *fyneTranslator) OnPropAssign(ctx context.Context, node ir.Expr, prop st
 		return t.listRoot(id, t.nodeRefFor(bareID), value)
 	}
 	if prop == specPropName {
-		return codegen.KeepLocalsRead(value)
+		return codegen.KeepLocalsRead(t.gc.Ctx.Pkg, value)
 	}
 	// The constructor answers the write it was built from, and a copy of
 	// that write a pass made: the expression, not the pointer, is the value.
@@ -949,7 +949,7 @@ func (t *fyneTranslator) OnPropAssign(ctx context.Context, node ir.Expr, prop st
 	// moved, though, and was dropped -- a document's run kept the kind it
 	// was built with -- so one with a setter goes to it. One with none, a
 	// drawn image's size, is still the constructor's.
-	if sp.CtorOnly[prop] && reflect.DeepEqual(value, sp.CtorProps[prop]) && !setterAnswers(sp, prop, value) {
+	if sp.CtorOnly[prop] && reflect.DeepEqual(value, sp.CtorProps[prop]) && !setterAnswers(t.gc.Ctx.Pkg, sp, prop, value) {
 		return nil
 	}
 	// A window that names no title is built with none.
@@ -1093,7 +1093,7 @@ func (t *fyneTranslator) translateDefault(stmt ir.Stmt) []ir.Stmt {
 		if boxed := t.boxedSlotRenderCall(n); boxed != nil {
 			return boxed
 		}
-		if local := localSlotRenderCall(n, t.isLocalRef); local != nil {
+		if local := localSlotRenderCall(t.gc.Ctx.Pkg, n, t.isLocalRef); local != nil {
 			return []ir.Stmt{local}
 		}
 	}
@@ -1104,7 +1104,7 @@ func (t *fyneTranslator) translateDefault(stmt ir.Stmt) []ir.Stmt {
 // scroll -- into a box that is that child, since the slot adds and removes
 // any number of entries.
 func (t *fyneTranslator) boxedSlotRenderCall(cs *ir.CallStmt) []ir.Stmt {
-	if cs.Call == nil || cs.Call.Func.Raw == nil || !cs.Call.Func.Raw.Lowered.SlotRender || len(cs.Call.Args) != 1 {
+	if cs.Call == nil || cs.Call.Func.In(t.gc.Ctx.Pkg) == nil || !cs.Call.Func.In(t.gc.Ctx.Pkg).Lowered.SlotRender || len(cs.Call.Args) != 1 {
 		return nil
 	}
 	bare := codegen.IdentBareName(cs.Call.Args[0].Value)
@@ -1128,8 +1128,8 @@ func (t *fyneTranslator) boxedSlotRenderCall(cs *ir.CallStmt) []ir.Stmt {
 // localSlotRenderCall rewrites a render slot call whose container is a local
 // of this scope -- a slot nothing but the ctor renders -- to pass the local,
 // which the language context would otherwise spell as a field.
-func localSlotRenderCall(cs *ir.CallStmt, isLocal func(string) bool) *ir.CallStmt {
-	if cs.Call == nil || cs.Call.Func.Raw == nil || !cs.Call.Func.Raw.Lowered.SlotRender || len(cs.Call.Args) != 1 {
+func localSlotRenderCall(pkg *ir.Package, cs *ir.CallStmt, isLocal func(string) bool) *ir.CallStmt {
+	if cs.Call == nil || cs.Call.Func.In(pkg) == nil || !cs.Call.Func.In(pkg).Lowered.SlotRender || len(cs.Call.Args) != 1 {
 		return nil
 	}
 	id, ok := cs.Call.Args[0].Value.(*ir.Ident)
@@ -1266,14 +1266,14 @@ func (t *fyneTranslator) copiesType(id string) *ir.Type {
 
 // readsState reports whether e reads a var or a parameter, or calls anything:
 // a value that may differ each time the write runs.
-func readsState(e ir.Expr) bool {
+func readsState(pkg *ir.Package, e ir.Expr) bool {
 	found := false
 	_ = ir.WalkExprs(e, func(x ir.Expr) error {
 		switch y := x.(type) {
 		case *ir.Call, *ir.Lambda:
 			found = true
 		case *ir.Ident:
-			switch sym := y.Sym.Raw.(type) {
+			switch sym := y.Sym.In(pkg).(type) {
 			case *ir.Var:
 				found = found || !sym.IsConst
 			case *ir.Param:
@@ -1291,8 +1291,8 @@ func readsState(e ir.Expr) bool {
 // setterAnswers reports whether a write of value to a constructor prop goes to
 // its setter rather than the constructor: the constructor's argument for prop
 // has to leave value out, or the two would both say it.
-func setterAnswers(sp *fyneSpec, prop string, value ir.Expr) bool {
-	return readsState(value) && hasSetter(sp, prop)
+func setterAnswers(pkg *ir.Package, sp *fyneSpec, prop string, value ir.Expr) bool {
+	return readsState(pkg, value) && hasSetter(sp, prop)
 }
 
 // hasSetter reports whether sp names something that writes prop.

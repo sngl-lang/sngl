@@ -106,7 +106,7 @@ func KeyedInstanceIDs(pkg *ir.Package) map[string]bool {
 				out[x.ID] = true
 			}
 		case *ir.Call:
-			if isLowerIntrinsic(x, ir.NodeOpComponentRoot) && len(x.Args) == 2 {
+			if isLowerIntrinsic(pkg, x, ir.NodeOpComponentRoot) && len(x.Args) == 2 {
 				if id := IdentBareName(x.Args[0].Value); id != "" {
 					out[id] = true
 				}

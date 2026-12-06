@@ -87,9 +87,9 @@ func (c *Context) Closure(n *ir.Closure) string {
 		}
 	}
 	fnT := c.fnType(n.Type)
-	state := n.Func.Raw.Params[0]
+	state := n.Func.In(c.Ctx.Pkg).Params[0]
 	stateT := c.typeName(state.Type)
-	thunk := funcName(n.Func.Raw) + "__fn"
+	thunk := funcName(n.Func.In(c.Ctx.Pkg)) + "__fn"
 	sig := n.Type.Sig
 	envT := stateT + "__env"
 	params := []string{"void *env"}
@@ -99,12 +99,12 @@ func (c *Context) Closure(n *ir.Closure) string {
 		args = append(args, fmt.Sprintf("a%d", i))
 	}
 	ret := c.typeName(sig.Return)
-	body := funcName(n.Func.Raw) + "(" + strings.Join(args, ", ") + ")"
-	if Bodiless(n.Func.Raw) {
+	body := funcName(n.Func.In(c.Ctx.Pkg)) + "(" + strings.Join(args, ", ") + ")"
+	if Bodiless(n.Func.In(c.Ctx.Pkg)) {
 		// A handler lowering attached where the program wrote none, which
 		// no file declares: its thunk does nothing.
 		if ret != "void" {
-			return c.fail("a closure of %s, which has no body", n.Func.Raw.Name)
+			return c.fail("a closure of %s, which has no body", n.Func.In(c.Ctx.Pkg).Name)
 		}
 		body = "(void)env"
 	} else if ret != "void" {
@@ -314,7 +314,7 @@ func (c *Context) captures(id *ir.Ident) bool {
 	if c.locals[id.Name] {
 		return true
 	}
-	switch sym := id.Sym.Raw.(type) {
+	switch sym := id.Sym.In(c.Ctx.Pkg).(type) {
 	case *ir.Param, *ir.LoopVar:
 		return true
 	case *ir.Var:
@@ -336,7 +336,7 @@ func (c *Context) localSym(block []ir.Stmt, name string) ir.Symbol {
 	var sym ir.Symbol
 	ir.Walk(block, func(node ir.Node) error {
 		if id, ok := node.(*ir.Ident); ok && id.Name == name && sym == nil {
-			sym = id.Sym.Raw
+			sym = id.Sym.In(c.Ctx.Pkg)
 		}
 		return nil
 	})

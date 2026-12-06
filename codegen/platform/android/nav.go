@@ -104,8 +104,8 @@ func (pg *navPageK) titled(params ir.Expr) ir.Expr {
 	return lit
 }
 
-func (pg *navPageK) route() string {
-	return routeName(pg.record.Def.Raw, pg.id)
+func (pg *navPageK) route(pkg *ir.Package) string {
+	return routeName(pg.record.Def.In(pkg), pg.id)
 }
 
 func routeName(def *ir.StructDef, id int) string {
@@ -361,13 +361,13 @@ func (nav *androidNav) emitNavDecls(b *strings.Builder, kc *kotlin.KtIRContext) 
 			fmt.Fprintf(b, "@%s\n", serializable)
 			switch {
 			case pg.looped() && pg.params == nil:
-				fmt.Fprintf(b, "data class %s(val copy: String = \"\")\n\n", pg.route())
+				fmt.Fprintf(b, "data class %s(val copy: String = \"\")\n\n", pg.route(kc.Ctx.Pkg))
 			case pg.looped():
-				fmt.Fprintf(b, "data class %s(val copy: String = \"\", val params: %s? = null)\n\n", pg.route(), kotlin.IRTypeToKt(pg.params))
+				fmt.Fprintf(b, "data class %s(val copy: String = \"\", val params: %s? = null)\n\n", pg.route(kc.Ctx.Pkg), kotlin.IRTypeToKt(pg.params))
 			case pg.params == nil:
-				fmt.Fprintf(b, "class %s\n\n", pg.route())
+				fmt.Fprintf(b, "class %s\n\n", pg.route(kc.Ctx.Pkg))
 			default:
-				fmt.Fprintf(b, "data class %s(val params: %s = %s)\n\n", pg.route(), kotlin.IRTypeToKt(pg.params), kc.EvalExpr(pg.node.Prop(ir.NavPageParams)))
+				fmt.Fprintf(b, "data class %s(val params: %s = %s)\n\n", pg.route(kc.Ctx.Pkg), kotlin.IRTypeToKt(pg.params), kc.EvalExpr(pg.node.Prop(ir.NavPageParams)))
 			}
 		}
 		rec := exportName(def.Name)
@@ -378,19 +378,19 @@ func (nav *androidNav) emitNavDecls(b *strings.Builder, kc *kotlin.KtIRContext) 
 		for _, pg := range nav.pages[def] {
 			if !pg.looped() && lower.PageTitleOf(pg.node) != nil && pg.params != nil {
 				// Titled by what it shows: the params its route carries.
-				fmt.Fprintf(b, "        destination.%s<%s>() -> run {\n", hasRoute, pg.route())
-				fmt.Fprintf(b, "            val __p = entry.%s<%s>().params\n", toRoute, pg.route())
+				fmt.Fprintf(b, "        destination.%s<%s>() -> run {\n", hasRoute, pg.route(kc.Ctx.Pkg))
+				fmt.Fprintf(b, "            val __p = entry.%s<%s>().params\n", toRoute, pg.route(kc.Ctx.Pkg))
 				shown := &ir.Ident{Name: "__p", Type: pg.params}
 				fmt.Fprintf(b, "            %s\n", kc.WithLocal("__p").EvalExpr(pg.titled(shown)))
 				b.WriteString("        }\n")
 				continue
 			}
 			if !pg.looped() {
-				fmt.Fprintf(b, "        destination.%s<%s>() -> %s\n", hasRoute, pg.route(), kc.EvalExpr(pg.titled(pg.node.Prop(ir.NavPageParams))))
+				fmt.Fprintf(b, "        destination.%s<%s>() -> %s\n", hasRoute, pg.route(kc.Ctx.Pkg), kc.EvalExpr(pg.titled(pg.node.Prop(ir.NavPageParams))))
 				continue
 			}
-			fmt.Fprintf(b, "        destination.%s<%s>() -> run {\n", hasRoute, pg.route())
-			fmt.Fprintf(b, "            val __r = entry.%s<%s>()\n", toRoute, pg.route())
+			fmt.Fprintf(b, "        destination.%s<%s>() -> run {\n", hasRoute, pg.route(kc.Ctx.Pkg))
+			fmt.Fprintf(b, "            val __r = entry.%s<%s>()\n", toRoute, pg.route(kc.Ctx.Pkg))
 			bkc := pg.bindCopy("__r", kc, func(l string) { fmt.Fprintf(b, "            %s\n", l) })
 			fmt.Fprintf(b, "            %s\n", bkc.EvalExpr(pg.record))
 			b.WriteString("        }\n")
@@ -546,22 +546,22 @@ func (cc *irComposeContext) renderNavStack(n *ir.NodeInst) {
 	if st == nil || st.start == nil {
 		return
 	}
-	startRoute := st.start.route() + "()"
+	startRoute := st.start.route(cc.kc.Ctx.Pkg) + "()"
 	switch {
 	case st.startSearch != nil:
 		// The route of whichever page the search found.
 		var arms []string
 		for _, pg := range st.pages {
-			route := pg.route() + "()"
+			route := pg.route(cc.kc.Ctx.Pkg) + "()"
 			if pg.looped() {
-				route = fmt.Sprintf("%s(copy = %s__start.copy.joinToString(\".\"))", pg.route(), st.name)
+				route = fmt.Sprintf("%s(copy = %s__start.copy.joinToString(\".\"))", pg.route(cc.kc.Ctx.Pkg), st.name)
 			}
 			arms = append(arms, fmt.Sprintf("%d -> %s", pg.id, route))
 		}
-		arms = append(arms, "else -> "+st.start.route()+"()")
+		arms = append(arms, "else -> "+st.start.route(cc.kc.Ctx.Pkg)+"()")
 		startRoute = fmt.Sprintf("when (%s__start.id) { %s }", st.name, strings.Join(arms, "; "))
 	case st.start.looped() && st.startRecord != nil:
-		startRoute = fmt.Sprintf("%s(copy = %q)", st.start.route(), strings.Join(st.startCopy, "."))
+		startRoute = fmt.Sprintf("%s(copy = %q)", st.start.route(cc.kc.Ctx.Pkg), strings.Join(st.startCopy, "."))
 	}
 	cc.line("%s(navController = %s__nav, startDestination = %s, modifier = %s) {", cc.kc.Name(ktNav+"compose.NavHost"), st.name, startRoute, cc.nodeModifier(n, nil, ""))
 	cc.indent++
@@ -574,20 +574,20 @@ func (cc *irComposeContext) renderNavStack(n *ir.NodeInst) {
 		}
 		switch {
 		case pg.params == nil && !pg.looped():
-			cc.line("%s<%s> {", composable, pg.route())
+			cc.line("%s<%s> {", composable, pg.route(cc.kc.Ctx.Pkg))
 		case pg.params == nil:
-			cc.line("%s<%s> { __entry ->", composable, pg.route())
+			cc.line("%s<%s> { __entry ->", composable, pg.route(cc.kc.Ctx.Pkg))
 		case param == nil && !pg.looped():
-			cc.line("%s<%s>(typeMap = %s) {", composable, pg.route(), typeMapFor(cc.kc, pg))
+			cc.line("%s<%s>(typeMap = %s) {", composable, pg.route(cc.kc.Ctx.Pkg), typeMapFor(cc.kc, pg))
 		default:
-			cc.line("%s<%s>(typeMap = %s) { __entry ->", composable, pg.route(), typeMapFor(cc.kc, pg))
+			cc.line("%s<%s>(typeMap = %s) { __entry ->", composable, pg.route(cc.kc.Ctx.Pkg), typeMapFor(cc.kc, pg))
 		}
 		cc.indent++
 		saved := cc.kc
 		if pg.looped() {
 			// The copy this destination shows: each loop's variables, read
 			// back from the route by index into the loop's iterable.
-			cc.line("val __r = __entry.%s<%s>()", cc.kc.Name(ktNav+"toRoute"), pg.route())
+			cc.line("val __r = __entry.%s<%s>()", cc.kc.Name(ktNav+"toRoute"), pg.route(cc.kc.Ctx.Pkg))
 			cc.kc = pg.bindCopy("__r", cc.kc, func(l string) { cc.line("%s", l) })
 			if param != nil {
 				if pg.params == nil {
@@ -601,7 +601,7 @@ func (cc *irComposeContext) renderNavStack(n *ir.NodeInst) {
 			if pg.params == nil {
 				cc.line("val %s = %s", param.Name, kotlin.KtZeroFor(param.Type))
 			} else {
-				cc.line("val %s = __entry.%s<%s>().params", param.Name, cc.kc.Name(ktNav+"toRoute"), pg.route())
+				cc.line("val %s = __entry.%s<%s>().params", param.Name, cc.kc.Name(ktNav+"toRoute"), pg.route(cc.kc.Ctx.Pkg))
 			}
 			cc.kc = cc.kc.WithLocal(param.Name)
 		}
@@ -659,15 +659,15 @@ func (nav *androidNav) stackFor(n *ir.NodeInst) *navStackK {
 }
 
 // pageFor is the page a record names, and the stack holding it.
-func (nav *androidNav) pageFor(e ir.Expr) (*navStackK, *navPageK) {
+func (nav *androidNav) pageFor(pkg *ir.Package, e ir.Expr) (*navStackK, *navPageK) {
 	lit, ok := e.(*ir.StructLit)
-	if nav == nil || !ok || lit.Def.Raw == nil {
+	if nav == nil || !ok || lit.Def.IsNil() {
 		return nil, nil
 	}
 	id := recordID(lit)
 	for _, st := range nav.stacks {
 		for _, pg := range st.pages {
-			if pg.record.Def.Raw == lit.Def.Raw && pg.id == id {
+			if pg.record.Def.In(pkg) == lit.Def.In(pkg) && pg.id == id {
 				return st, pg
 			}
 		}
@@ -679,7 +679,7 @@ func (nav *androidNav) pageFor(e ir.Expr) (*navStackK, *navPageK) {
 // as a button showing its text, whose click runs the link's own `@click` and
 // then navigates the controller of the stack its page is in.
 func (cc *irComposeContext) renderNavLink(n *ir.NodeInst) {
-	st, pg := cc.nav.pageFor(n.Prop(ir.NavLinkTo))
+	st, pg := cc.nav.pageFor(cc.kc.Ctx.Pkg, n.Prop(ir.NavLinkTo))
 	cc.line("%s(onClick = {", cc.kc.Name(ktButton))
 	cc.indent++
 	if h := codegen.NodeHandler(n, ir.NavLinkClick); h != nil && h.Func != nil {
@@ -694,12 +694,12 @@ func (cc *irComposeContext) renderNavLink(n *ir.NodeInst) {
 		if lit, ok := params.(*ir.Literal); ok && lit.Type != nil && lit.Type.Kind == ir.TypeNull {
 			params = nil
 		}
-		cc.line("%s", navigateTo(st.name+"__nav", pg, params, cc.kc.EvalExpr))
+		cc.line("%s", navigateTo(cc.kc.Ctx.Pkg, st.name+"__nav", pg, params, cc.kc.EvalExpr))
 	}
 	cc.indent--
-	args := []string{"modifier = " + cc.nodeModifier(n, codegen.NodeProp(n, "modifier"), "")}
+	args := []string{"modifier = " + cc.nodeModifier(n, codegen.NodeProp(cc.kc.Ctx.Pkg, n, "modifier"), "")}
 	for _, p := range []string{"colors", "shape"} {
-		if v := codegen.NodeProp(n, p); v != nil {
+		if v := codegen.NodeProp(cc.kc.Ctx.Pkg, n, p); v != nil {
 			args = append(args, p+" = "+cc.kc.EvalExpr(v))
 		}
 	}
@@ -716,7 +716,7 @@ func (cc *irComposeContext) renderNavLink(n *ir.NodeInst) {
 
 // navigateTo is the navigation to pg, handed params or, where they are
 // absent, the page's own -- which is its route's default.
-func navigateTo(nav string, pg *navPageK, params ir.Expr, tr func(ir.Expr) string) string {
+func navigateTo(pkg *ir.Package, nav string, pg *navPageK, params ir.Expr, tr func(ir.Expr) string) string {
 	var args []string
 	if c := recordCopy(pg.record); len(c) > 0 {
 		parts := make([]string, len(c))
@@ -728,7 +728,7 @@ func navigateTo(nav string, pg *navPageK, params ir.Expr, tr func(ir.Expr) strin
 	if v := handedParams(params); v != nil {
 		args = append(args, "params = "+tr(v))
 	}
-	return fmt.Sprintf("%s.navigate(%s(%s))", nav, pg.route(), strings.Join(args, ", "))
+	return fmt.Sprintf("%s.navigate(%s(%s))", nav, pg.route(pkg), strings.Join(args, ", "))
 }
 
 // recordCopy is the indices a record literal's copy holds, none for a page
@@ -815,12 +815,12 @@ func stackRef(e ir.Expr, suffix string, t *ir.Type, tr func(ir.Expr) string) str
 }
 
 // emitNavGo is `pages.go(page, params)`: a navigation to the page's route.
-func emitNavGo(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+func emitNavGo(pkg *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 	if len(args) < 2 {
 		return "", nil
 	}
 	lit, ok := args[1].(*ir.StructLit)
-	if !ok || lit.Def.Raw == nil {
+	if !ok || lit.Def.IsNil() {
 		return "", nil
 	}
 	pg := &navPageK{record: lit, id: recordID(lit)}
@@ -832,12 +832,12 @@ func emitNavGo(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 	if nav == "" {
 		return "", nil
 	}
-	return navigateTo(nav, pg, params, tr), nil
+	return navigateTo(pkg, nav, pg, params, tr), nil
 }
 
 // emitNavBack is `pages.back()`: a pop, and nothing at the bottom, where the
 // system back is the window's.
-func emitNavBack(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+func emitNavBack(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 	if len(args) < 1 {
 		return "", nil
 	}
@@ -852,7 +852,7 @@ func emitNavBack(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 // entry under the one showing. A composable reads the entry state as well, so
 // a navigation recomposes what reads it; a test asks the controller the state
 // class holds.
-func emitNavCanGoBack(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+func emitNavCanGoBack(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 	if len(args) < 1 {
 		return "", nil
 	}
@@ -869,7 +869,7 @@ func emitNavCanGoBack(args []ir.Expr, tr func(ir.Expr) string) (string, []string
 }
 
 // emitNavCurrent is `pages.current`: the record of the entry showing.
-func emitNavCurrent(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+func emitNavCurrent(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 	if len(args) < 1 {
 		return "", nil
 	}

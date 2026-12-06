@@ -57,7 +57,7 @@ func slotParams(comp *ir.Component) []string {
 
 func (vc *irViewContext) populationArgs(n *ir.NodeInst, resultVar string) []string {
 	var out []string
-	for _, s := range n.Component.Raw.Slots {
+	for _, s := range n.Component.In(vc.gc.Ctx.Pkg).Slots {
 		name := resultVar + "_" + s.Name
 		switch sc := n.Slots[s.Name]; {
 		case sc != nil:
@@ -101,7 +101,7 @@ func (vc *irViewContext) slotFunc(name string, decl *ir.SlotDecl, sc *ir.SlotCon
 	}
 	// A recursion calls the func once per level, and Update counts its stops
 	// once, here: it numbers them from here and the count moves on outside it.
-	lf, focus := firstLoopFocus(body)
+	lf, focus := firstLoopFocus(saved.Ctx.Pkg, body)
 	base := ""
 	if focus && vc.focusPos[lf.pos] {
 		base = name + "_focusAt"
@@ -120,7 +120,7 @@ func (vc *irViewContext) slotFunc(name string, decl *ir.SlotDecl, sc *ir.SlotCon
 	vc.gc = saved
 	if base != "" {
 		w := &viewWalk{b: vc.buf, indent: vc.indent, wants: func(n *ir.NodeInst) bool {
-			_, ok := nodeLoopFocus(n)
+			_, ok := nodeLoopFocus(saved.Ctx.Pkg, n)
 			return ok
 		}}
 		w.visit = func(w *viewWalk, _ *ir.NodeInst, _ *golang.GoIRContext) { w.line("%s++", lf.pos) }

@@ -101,7 +101,7 @@ func runtimeInstances(pkg *ir.Package) map[string]*ir.Component {
 			return nil
 		}
 		c, ok := n.(*ir.Call)
-		if !ok || !isLowerIntrinsic(c, ir.NodeOpComponentRoot) || len(c.Args) == 0 {
+		if !ok || !isLowerIntrinsic(pkg, c, ir.NodeOpComponentRoot) || len(c.Args) == 0 {
 			return nil
 		}
 		id := IdentBareName(c.Args[0].Value)

@@ -14,10 +14,10 @@ import (
 // absent for a member carrying none. An enum carrying nothing is its member's
 // name, as it always was.
 func init() {
-	codegen.RegisterIntrinsic(langJS, ir.EnumIsIntrinsic, func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterIntrinsic(langJS, ir.EnumIsIntrinsic, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		return "(" + tr(args[0]) + ".tag === " + strconv.Quote(memberArg(args)) + ")", nil
 	})
-	codegen.RegisterIntrinsic(langJS, ir.EnumPayloadIntrinsic, func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterIntrinsic(langJS, ir.EnumPayloadIntrinsic, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		return tr(args[0]) + ".value", nil
 	})
 }

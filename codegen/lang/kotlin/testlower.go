@@ -93,7 +93,7 @@ func lowerTestStmt(s ir.Stmt, surf TestSurface, compRecvs map[string]bool, ctxCo
 			return []string{"composeTestRule.runOnUiThread {", "    " + line, "}", testIdleLine}
 		}
 		if c := n.Call; ir.IsTestMethodCall(c) {
-			if lines, ok := lowerTestSetContext(c, ctxCounts); ok {
+			if lines, ok := lowerTestSetContext(surf.Pkg, c, ctxCounts); ok {
 				return lines
 			}
 			// t.snapshot(name): agent-mode routes through the testagent
@@ -280,8 +280,8 @@ func writesState(s ir.Stmt, surf TestSurface, compRecvs map[string]bool) bool {
 //
 // The generated statement always compiles: a leading @Suppress annotation
 // prevents unused-variable warnings.
-func lowerTestSetContext(c *ir.Call, ctxCounts map[string]int) ([]string, bool) {
-	ctxName, val, ok := codegen.TestSetContext(c)
+func lowerTestSetContext(pkg *ir.Package, c *ir.Call, ctxCounts map[string]int) ([]string, bool) {
+	ctxName, val, ok := codegen.TestSetContext(pkg, c)
 	if !ok {
 		return nil, false
 	}
@@ -1059,7 +1059,7 @@ func lowerTestSetup(setup []ir.Stmt, surf TestSurface, compRecvs map[string]bool
 	for _, s := range setup {
 		switch x := s.(type) {
 		case *ir.CallStmt:
-			if name, val, ok := codegen.TestSetContext(x.Call); ok {
+			if name, val, ok := codegen.TestSetContext(surf.Pkg, x.Call); ok {
 				out = append(out, fmt.Sprintf("__pre[%q] = %s", "__ctx_"+name, lowerTestExpr(val, surf, compRecvs)))
 			}
 		case *ir.Assign:

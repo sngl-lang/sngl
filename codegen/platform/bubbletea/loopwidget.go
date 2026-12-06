@@ -72,7 +72,7 @@ func widgetLoops(stmts []ir.Stmt) map[*ir.NodeInst][]*ir.For {
 // newLoopWidget is what a widget under loops carries, or nil for one a loop
 // slot's focus does not reach, which there is no copy under the cursor of.
 func newLoopWidget(pkg *ir.Package, n *ir.NodeInst, loops []*ir.For, bindProp string) *loopWidget {
-	lf, ok := nodeLoopFocus(n)
+	lf, ok := nodeLoopFocus(pkg, n)
 	if !ok {
 		return nil
 	}
@@ -193,7 +193,7 @@ func emitLoopWidgetMethods(pkg *ir.Package, b *strings.Builder, w widgetInfo, gc
 // variables bound and lf.pos its ordinal.
 func walkSlot(pkg *ir.Package, b *strings.Builder, w widgetInfo, gc *golang.GoIRContext, indent int, at func(vw *viewWalk, gc *golang.GoIRContext)) {
 	isLoopFocus := func(n *ir.NodeInst) bool {
-		lf, ok := nodeLoopFocus(n)
+		lf, ok := nodeLoopFocus(pkg, n)
 		return ok && lf.slot == w.loop.lf.slot
 	}
 	vw := &viewWalk{b: b, indent: indent, wants: isLoopFocus}

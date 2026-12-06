@@ -51,8 +51,8 @@ func isImageSource(pkg *ir.Package, n *ir.NodeInst) bool {
 	return n != nil && n.Component.In(pkg) != nil && ir.IsImageSourceFamily(n.Component.In(pkg).Family.In(pkg))
 }
 
-func isImageDrawing(n *ir.NodeInst) bool {
-	return n != nil && n.Component.Raw != nil && n.Component.Raw.Intrinsic == imageDrawingIntrinsic
+func isImageDrawing(pkg *ir.Package, n *ir.NodeInst) bool {
+	return n != nil && n.Component.In(pkg) != nil && n.Component.In(pkg).Intrinsic == imageDrawingIntrinsic
 }
 
 // elementTag is the tag a primitive names in place of its own name.

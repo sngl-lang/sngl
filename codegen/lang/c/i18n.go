@@ -20,7 +20,7 @@ import (
 
 // i18nIntrinsic renders a call of sngl:i18n, and reports whether n was one.
 func (c *Context) i18nIntrinsic(n *ir.Call) (string, bool) {
-	id, ok := strings.CutPrefix(n.Func.Raw.Intrinsic, "i18n.")
+	id, ok := strings.CutPrefix(n.Func.In(c.Ctx.Pkg).Intrinsic, "i18n.")
 	if !ok {
 		return "", false
 	}
@@ -96,7 +96,7 @@ func (c *Context) i18nStyle(n *ir.Call, name, otherwise string) string {
 	if t := a.ExprType(); t != nil && t.Kind == ir.TypeString {
 		return "(" + c.EvalExpr(a) + ").ptr"
 	}
-	for _, p := range n.Func.Raw.Params {
+	for _, p := range n.Func.In(c.Ctx.Pkg).Params {
 		if p.Name != name || p.Type == nil {
 			continue
 		}
@@ -123,7 +123,7 @@ func (c *Context) memberNames(ed *ir.EnumDef) string {
 func (c *Context) i18nTemplate(n *ir.Call, op, locale, key, tmpl string) string {
 	a := n.ArgFor("args")
 	if a == nil {
-		return c.fail("i18n.%s without its args", strings.TrimPrefix(n.Func.Raw.Intrinsic, "i18n."))
+		return c.fail("i18n.%s without its args", strings.TrimPrefix(n.Func.In(c.Ctx.Pkg).Intrinsic, "i18n."))
 	}
 	t := a.ExprType()
 	sd, _ := t.Decl.(*ir.StructDef)

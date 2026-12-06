@@ -90,14 +90,14 @@ func (kc *KtIRContext) grpcCall(n *ir.Call) (string, bool) {
 		return `""`
 	}
 	life := "0"
-	if id := codegen.LifetimeID(n); id != nil {
+	if id := codegen.LifetimeID(kc.Ctx.Pkg, n); id != nil {
 		life = kc.EvalExpr(id)
 	}
 	str := ir.TypString
 	reqNode := ir.PlanCodec(req, ir.CodecProto).Root
 	respNode := ir.PlanCodec(resp, ir.CodecProto).Root
 	failed := kc.EvalExpr(codegen.ResultFailedCode(n.Type, "server", codegen.HostValue("__g.message", str), codegen.HostValue("__g.code.toString()", str)))
-	if n.Func.Raw.Intrinsic == ir.GRPCStreamIntrinsic {
+	if n.Func.In(kc.Ctx.Pkg).Intrinsic == ir.GRPCStreamIntrinsic {
 		undecoded := kc.EvalExpr(codegen.ResultFailed(n.Type, "decode", codegen.HostValue("__p!!", str)))
 		got := kc.EvalExpr(codegen.ResultOK(n.Type, codegen.HostValue("__n", ir.TypInt)))
 		queue := kc.EvalExpr(&ir.Select{Operand: n.ArgFor("requests"), Field: "_id", Type: ir.TypInt})

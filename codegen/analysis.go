@@ -207,7 +207,7 @@ func AnalyzeCommonFor(pkg *ir.Package, o AnalyzeOpts) *CommonAnalysis {
 	// here, so a timer in a body this code never heard of is still collected.
 	var schedules []ScheduledTimer
 	for _, o := range ir.Owners(pkg) {
-		schedules = append(schedules, CollectTimers(o.Stmts())...)
+		schedules = append(schedules, CollectTimers(pkg, o.Stmts())...)
 	}
 	for i, t := range schedules {
 		activeVar := ""

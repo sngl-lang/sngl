@@ -150,7 +150,7 @@ func CompileIR(ctx *codegen.CodegenCtx, cfg Config) ([]byte, error) {
 	info := analyzeIR(ctx)
 	body, imports := emitIR(info, ctx, cfg)
 	if info.gc.OffLoop.Used {
-		snap, more := emitSnapshotMethods(info)
+		snap, more := emitSnapshotMethods(ctx.Pkg, info)
 		body += snap
 		imports = append(imports, more...)
 	}
@@ -206,7 +206,7 @@ func CompileIR(ctx *codegen.CodegenCtx, cfg Config) ([]byte, error) {
 // event loop takes of the Model where it is made (golang.OffLoopSnapshots):
 // state of its own, deep enough that no slice or map is shared with the
 // state the loop goes on owning.
-func emitSnapshotMethods(info *irAnalysis) (string, []string) {
+func emitSnapshotMethods(pkg *ir.Package, info *irAnalysis) (string, []string) {
 	var b strings.Builder
 	var imports []string
 	copyOf := codegen.LookupIntrinsic("go", ir.ValueCopyIntrinsic)
@@ -217,7 +217,7 @@ func emitSnapshotMethods(info *irAnalysis) (string, []string) {
 			continue
 		}
 		field := "s." + bind.name
-		code, imps := copyOf([]ir.Expr{&ir.Ident{Name: bind.name, Type: bind.typ}}, func(ir.Expr) string { return field })
+		code, imps := copyOf(pkg, []ir.Expr{&ir.Ident{Name: bind.name, Type: bind.typ}}, func(ir.Expr) string { return field })
 		imports = append(imports, imps...)
 		fmt.Fprintf(&b, "\t%s = %s\n", field, code)
 	}
@@ -386,7 +386,7 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAnalysis {
 	}
 
 	for _, o := range ir.Owners(pkg) {
-		for _, t := range codegen.CollectTimers(o.Stmts()) {
+		for _, t := range codegen.CollectTimers(pkg, o.Stmts()) {
 			info.timers = append(info.timers, codegen.LoopTimer{ScheduledTimer: t})
 		}
 	}
@@ -402,10 +402,10 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAnalysis {
 	view := viewStmts(ctx)
 	loopsOf, tempsOf := widgetLoops(view), loopTemps(view)
 	codegen.WalkVisualTree(view, func(n *ir.NodeInst, _ int) bool {
-		if btIntrinsic(n) != "Widget" {
+		if btIntrinsic(pkg, n) != "Widget" {
 			return false
 		}
-		bp := extractBlueprint(n)
+		bp := extractBlueprint(pkg, n)
 		if bp.Kind != bpWidget {
 			return false
 		}
@@ -518,7 +518,7 @@ func emitIR(info *irAnalysis, ctx *codegen.CodegenCtx, cfg Config) (string, []st
 		gc.RequireImport(imp)
 	}
 	b.WriteString(helpers.Emit())
-	b.WriteString(golang.EmitMergeFuncs(ctx.Pkg.MergeStructs, ctx.Pkg.MergeSets))
+	b.WriteString(golang.EmitMergeFuncs(ctx.Pkg, ctx.Pkg.MergeStructs, ctx.Pkg.MergeSets))
 
 	b.WriteString(golang.EmitUnitTypeDecls(info.Units))
 	b.WriteString(golang.EmitEnumTypeDecls(info.Enums))
@@ -1336,7 +1336,7 @@ func emitIRButtonHandlersWalk(pkg *ir.Package, b *strings.Builder, stmts []ir.St
 	}
 	overlayGuard += pressGuard(info)
 	emitNodeCase := func(n *ir.NodeInst, keyGuard string, block []ir.Stmt) {
-		slotIdx := nodeFocusSlotIdx(n)
+		slotIdx := nodeFocusSlotIdx(pkg, n)
 		if slotIdx < 0 {
 			return
 		}
@@ -1363,7 +1363,7 @@ func emitIRButtonHandlersWalk(pkg *ir.Package, b *strings.Builder, stmts []ir.St
 			// handler for that event name was transferred onto the node during
 			// inlining (see inline_pure.go). Emit one Update() case per event,
 			// keyed on the mapped tea.Key* constant.
-			bp := extractBlueprint(n)
+			bp := extractBlueprint(pkg, n)
 			for _, ev := range bp.Events {
 				h := codegen.NodeHandler(n, ev.On)
 				if h == nil || h.Func == nil {
@@ -1375,14 +1375,14 @@ func emitIRButtonHandlersWalk(pkg *ir.Package, b *strings.Builder, stmts []ir.St
 				}
 				emitNodeCase(n, guard, h.Func.Block)
 				if id := info.triggerID(n); invokerSink != nil && id != nil {
-					if idx := nodeFocusSlotIdx(n); idx >= 0 {
+					if idx := nodeFocusSlotIdx(pkg, n); idx >= 0 {
 						invokerSink(btEventInvoker{IDLabel: id.ID, SnglEvent: ev.On, SlotIdx: idx, KeyExpr: teaKeyMsg(ev.Key)})
 					}
 				}
 			}
 			// Overlay-content handlers stay live while the overlay is open, so
 			// descend into an Overlay primitive with inOverlay set (drops bgGuard).
-			childInOverlay := inOverlay || btIntrinsic(n) == "Overlay"
+			childInOverlay := inOverlay || btIntrinsic(pkg, n) == "Overlay"
 			for _, s := range ir.SuppliedContent(n) {
 				emitIRButtonHandlersWalk(pkg, b, s.Body, temps, info, gc, bgGuard, childInOverlay, invokerSink)
 			}
@@ -1422,7 +1422,7 @@ func collectOverlays(pkg *ir.Package, stmts []ir.Stmt, gate *ir.If, gc *golang.G
 		case *ir.ErrorBoundary:
 			collectOverlays(pkg, n.Children, gate, gc, out)
 		case *ir.NodeInst:
-			if btIntrinsic(n) == "Overlay" {
+			if btIntrinsic(pkg, n) == "Overlay" {
 				oi := overlayInfo{}
 				if gate != nil && gate.Cond != nil {
 					oi.openExpr = gc.EvalExpr(gate.Cond)
@@ -1560,7 +1560,7 @@ func emitBtDirectInvokers(pkg *ir.Package, b *strings.Builder, stmts []ir.Stmt, 
 		}
 		n, ok := s.(*ir.NodeInst)
 		// A window's back is esc, while it can go back.
-		if ok && programID(n) && btIntrinsic(n) == "Screen" && screenGoesBack(n) != nil && triggered[n.ID+".back"] && !done[n.ID+".back"] {
+		if ok && programID(n) && btIntrinsic(pkg, n) == "Screen" && screenGoesBack(pkg, n) != nil && triggered[n.ID+".back"] && !done[n.ID+".back"] {
 			done[n.ID+".back"] = true
 			name := n.ID + "Back"
 			fmt.Fprintf(b, "// %s presses esc, the #%s window's way back; for tests.\n", name, n.ID)
@@ -1573,7 +1573,7 @@ func emitBtDirectInvokers(pkg *ir.Package, b *strings.Builder, stmts []ir.Stmt, 
 		// A key is pressed, as the terminal would press it: the window's
 		// handler hears the test's own KeyPress, and the key goes on through
 		// Update unless it stopped it, which the test's stop is told of.
-		if ok && programID(n) && btIntrinsic(n) == "Screen" && triggered[n.ID+".key"] && !done[n.ID+".key"] && info.keyType != "" {
+		if ok && programID(n) && btIntrinsic(pkg, n) == "Screen" && triggered[n.ID+".key"] && !done[n.ID+".key"] && info.keyType != "" {
 			done[n.ID+".key"] = true
 			name := n.ID + "Key"
 			gc.RequireImport(tuiImportPath)
@@ -1591,12 +1591,12 @@ func emitBtDirectInvokers(pkg *ir.Package, b *strings.Builder, stmts []ir.Stmt, 
 			drawAfterUpdate(b)
 			b.WriteString("}\n\n")
 		}
-		if ok && programID(n) && btIntrinsic(n) == "Screen" {
+		if ok && programID(n) && btIntrinsic(pkg, n) == "Screen" {
 			return true
 		}
 		// A layout takes no input, so nothing else answers its events; a
 		// control's are its keys' and its widget's.
-		if !ok || !programID(n) || extractBlueprint(n).Kind != bpLayout {
+		if !ok || !programID(n) || extractBlueprint(pkg, n).Kind != bpLayout {
 			return true
 		}
 		for _, h := range n.Handlers {
@@ -1974,7 +1974,7 @@ func modelHasFocusMethods(modelType string) bool {
 // whose __focused expression references a loop-local variable (non-static), it
 // returns "" to indicate the focus expression is not available outside the loop.
 func nodeStaticFocusExpr(n *ir.NodeInst, gc *golang.GoIRContext) string {
-	fp := codegen.NodeProp(n, "__focused")
+	fp := codegen.NodeProp(gc.Ctx.Pkg, n, "__focused")
 	if fp == nil {
 		return ""
 	}
@@ -1990,8 +1990,8 @@ func nodeStaticFocusExpr(n *ir.NodeInst, gc *golang.GoIRContext) string {
 
 // nodeFocusSlotIdx extracts the slot index from a static __focused prop
 // (i.e. __focusID == S) on a NodeInst. Returns -1 if absent or compound.
-func nodeFocusSlotIdx(n *ir.NodeInst) int {
-	fp := codegen.NodeProp(n, "__focused")
+func nodeFocusSlotIdx(pkg *ir.Package, n *ir.NodeInst) int {
+	fp := codegen.NodeProp(pkg, n, "__focused")
 	if fp == nil {
 		return -1
 	}
@@ -2081,7 +2081,7 @@ func emitScreenClose(b *strings.Builder, info *irAnalysis, gc *golang.GoIRContex
 	sc := info.screen
 	shown := ""
 	if sc != nil {
-		shown = sc.Shown(gc.EvalExpr)
+		shown = sc.Shown(gc.Ctx.Pkg, gc.EvalExpr)
 	}
 	if shown == "" {
 		if sc != nil {
@@ -2105,7 +2105,7 @@ func emitScreenBack(pkg *ir.Package, b *strings.Builder, info *irAnalysis, gc *g
 	if info.screen == nil {
 		return
 	}
-	can := screenGoesBack(info.screen.Node)
+	can := screenGoesBack(pkg, info.screen.Node)
 	h := codegen.NodeHandler(info.screen.Node, "back")
 	if can == nil || h == nil || h.Func == nil {
 		return
@@ -2174,7 +2174,7 @@ func emitScreenKeyFirst(pkg *ir.Package, b *strings.Builder, info *irAnalysis) {
 			continue
 		}
 		if w.loop != nil {
-			if lf, ok := nodeLoopFocus(w.node); ok {
+			if lf, ok := nodeLoopFocus(pkg, w.node); ok {
 				typing = append(typing, fmt.Sprintf("m.__focusID == %d", lf.slot))
 			}
 		} else if w.focusExpr != "" {
@@ -2206,7 +2206,7 @@ func emitScreenKeyFirst(pkg *ir.Package, b *strings.Builder, info *irAnalysis) {
 
 // typingStop says the focus stop n takes what is typed (`Focus.typing`).
 func typingStop(pkg *ir.Package, n *ir.NodeInst) bool {
-	sl, ok := codegen.NodeProp(n, "focus").(*ir.StructLit)
+	sl, ok := codegen.NodeProp(pkg, n, "focus").(*ir.StructLit)
 	if !ok {
 		return false
 	}

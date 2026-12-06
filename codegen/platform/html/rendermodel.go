@@ -191,7 +191,7 @@ func (rb *renderBuilder) walkNode(n *ir.NodeInst) {
 	// rather than as a bogus <name> literal, so a user component keeps
 	// rendering instead of emitting invalid markup.
 	tag := "div"
-	if t, ok := rawElementTag(n); ok {
+	if t, ok := rawElementTag(rb.pkg, n); ok {
 		tag = t
 	}
 	rb.writeRaw("<" + tag)
@@ -359,7 +359,7 @@ func (rb *renderBuilder) elementAttrs(n *ir.NodeInst) []*ir.Arg {
 		}
 		out = append(out, p)
 	}
-	extra := codegen.WildcardProps(n)
+	extra := codegen.WildcardProps(rb.pkg, n)
 	for _, name := range slices.Sorted(maps.Keys(extra)) {
 		out = append(out, &ir.Arg{Name: name, Value: extra[name]})
 	}

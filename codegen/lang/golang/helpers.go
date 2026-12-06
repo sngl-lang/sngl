@@ -288,15 +288,15 @@ func ComponentRenderMethod(componentName string) string {
 // instantiates, or nil when call is not one. The declaration is the argument,
 // so a platform emitting the handle can name the record's type without
 // re-deriving which component it belongs to.
-func CreateComponentTarget(call *ir.Call) *ir.Component {
-	if call == nil || call.Func.Raw == nil || call.Func.Raw.Name != "CreateComponent" || len(call.Args) == 0 {
+func CreateComponentTarget(pkg *ir.Package, call *ir.Call) *ir.Component {
+	if call == nil || call.Func.In(pkg) == nil || call.Func.In(pkg).Name != "CreateComponent" || len(call.Args) == 0 {
 		return nil
 	}
 	id, ok := call.Args[0].Value.(*ir.Ident)
 	if !ok {
 		return nil
 	}
-	comp, _ := id.Sym.Raw.(*ir.Component)
+	comp, _ := id.Sym.In(pkg).(*ir.Component)
 	return comp
 }
 

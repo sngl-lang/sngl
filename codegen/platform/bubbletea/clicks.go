@@ -29,8 +29,8 @@ const clicksField = "__clicks"
 const pressingField = "__pressing"
 
 // stopKey is the message that presses n, "" for a stop a click only focuses.
-func stopKey(n *ir.NodeInst) string {
-	for _, ev := range extractBlueprint(n).Events {
+func stopKey(pkg *ir.Package, n *ir.NodeInst) string {
+	for _, ev := range extractBlueprint(pkg, n).Events {
 		if k := teaKeyMsg(ev.Key); k != "" {
 			return k
 		}
@@ -48,8 +48,8 @@ func (vc *irViewContext) markStop(n *ir.NodeInst, resultVar string) {
 // at is not "": a block marked after its stop was drawn reads the copy the
 // stop was, which the loop's position has moved past by then.
 func (vc *irViewContext) markStopAt(n *ir.NodeInst, resultVar, at string) {
-	slot, pos := nodeFocusSlotIdx(n), "0"
-	if lf, ok := nodeLoopFocus(n); ok {
+	slot, pos := nodeFocusSlotIdx(vc.gc.Ctx.Pkg, n), "0"
+	if lf, ok := nodeLoopFocus(vc.gc.Ctx.Pkg, n); ok {
 		slot, pos = lf.slot, lf.pos
 		if at != "" {
 			pos = at
@@ -58,7 +58,7 @@ func (vc *irViewContext) markStopAt(n *ir.NodeInst, resultVar, at string) {
 	if slot < 0 {
 		return
 	}
-	key := stopKey(n)
+	key := stopKey(vc.gc.Ctx.Pkg, n)
 	press := "false"
 	if key == "" {
 		key = "tea.KeyPressMsg{}"

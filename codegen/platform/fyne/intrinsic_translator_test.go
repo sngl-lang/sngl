@@ -186,7 +186,7 @@ func TestFyneStmtDispatch_SlotTeardownFor(t *testing.T) {
 		},
 	}
 	tr := newFyneTranslator(gc, specsAt(map[string]*fyneSpec{"__n0": labelSpec(), "__n5": labelSpec()}), func(_, _ string) {}, nil, nil)
-	got := renderStmts(gc, codegen.WalkLowered(context.Background(), []ir.Stmt{stmt}, tr))
+	got := renderStmts(gc, codegen.WalkLowered(gc.Ctx.Pkg, context.Background(), []ir.Stmt{stmt}, tr))
 	if !strings.Contains(got, "for _, __entry := range m.__slot0") {
 		t.Errorf("expected range over m.__slot0; got:\n%s", got)
 	}
@@ -215,7 +215,7 @@ func TestFyneStmtDispatch_IfRecurses(t *testing.T) {
 		},
 	}
 	tr := newFyneTranslator(gc, specsAt(map[string]*fyneSpec{"__n0": labelSpec(), "__n5": labelSpec()}), func(_, _ string) {}, nil, nil)
-	got := renderStmts(gc, codegen.WalkLowered(context.Background(), []ir.Stmt{stmt}, tr))
+	got := renderStmts(gc, codegen.WalkLowered(gc.Ctx.Pkg, context.Background(), []ir.Stmt{stmt}, tr))
 	if !strings.Contains(got, "if ") || !strings.Contains(got, "visible") {
 		t.Errorf("expected 'if visible' shape; got: %s", got)
 	}
@@ -232,7 +232,7 @@ func TestFyneStmtDispatch_SlotReset(t *testing.T) {
 		Value:  &ir.ListLit{Type: ir.ListOf(&ir.Type{Kind: ir.TypeComponent}), Elems: nil},
 	}
 	tr := newFyneTranslator(gc, specsAt(map[string]*fyneSpec{"__n0": labelSpec(), "__n5": labelSpec()}), func(_, _ string) {}, nil, nil)
-	got := renderStmts(gc, codegen.WalkLowered(context.Background(), []ir.Stmt{stmt}, tr))
+	got := renderStmts(gc, codegen.WalkLowered(gc.Ctx.Pkg, context.Background(), []ir.Stmt{stmt}, tr))
 	want := "m.__slot0 = nil\nm.__slot0_at = fynelayout.SlotAnchor(__parent, m.__slot0_at)"
 	if strings.TrimSpace(got) != want {
 		t.Errorf("slot reset dispatch:\ngot:  %q\nwant: %q", got, want)
@@ -256,7 +256,7 @@ func TestFyneStmtDispatch_SlotListPush(t *testing.T) {
 		},
 	}
 	tr := newFyneTranslator(gc, specsAt(map[string]*fyneSpec{"__n0": labelSpec(), "__n5": labelSpec()}), func(_, _ string) {}, nil, nil)
-	got := renderStmts(gc, codegen.WalkLowered(context.Background(), []ir.Stmt{stmt}, tr))
+	got := renderStmts(gc, codegen.WalkLowered(gc.Ctx.Pkg, context.Background(), []ir.Stmt{stmt}, tr))
 	want := "m.__slot0 = append(m.__slot0, m.__n0)"
 	if strings.TrimSpace(got) != want {
 		t.Errorf("slot ListPush dispatch:\ngot:  %q\nwant: %q", got, want)
@@ -295,7 +295,7 @@ func TestFyneStmtDispatch_ReactiveForRecurses(t *testing.T) {
 		},
 	}
 	tr := newFyneTranslator(gc, specsAt(map[string]*fyneSpec{"__n0": labelSpec(), "__n5": labelSpec()}), func(_, _ string) {}, nil, nil)
-	got := renderStmts(gc, codegen.WalkLowered(context.Background(), []ir.Stmt{stmt}, tr))
+	got := renderStmts(gc, codegen.WalkLowered(gc.Ctx.Pkg, context.Background(), []ir.Stmt{stmt}, tr))
 	// The body never reads `item`, and Go refuses a loop variable declared
 	// and not used.
 	if !strings.Contains(got, "for range items {") {

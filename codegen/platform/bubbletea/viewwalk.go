@@ -92,7 +92,7 @@ func (w *viewWalk) stmts(stmts []ir.Stmt, gc *golang.GoIRContext) {
 }
 
 func (w *viewWalk) loop(f *ir.For, gc *golang.GoIRContext) {
-	if c := loopCounter(f); c != nil && !w.declared[c.Name] && w.holds(f.Body) {
+	if c := loopCounter(gc.Ctx.Pkg, f); c != nil && !w.declared[c.Name] && w.holds(f.Body) {
 		for _, l := range gc.EvalStmt(&ir.LocalVar{Name: c.Name, Type: ir.TypInt, Init: &ir.Unary{Op: ast.UnaryNeg, Operand: &ir.Literal{Type: ir.TypInt, Value: "1"}, Type: ir.TypInt}, Sym: c}) {
 			w.line("%s", l)
 		}
@@ -135,7 +135,7 @@ func (w *viewWalk) loop(f *ir.For, gc *golang.GoIRContext) {
 func collectLoopOverlays(pkg *ir.Package, f *ir.For, gate *ir.If, gc *golang.GoIRContext, out *[]overlayInfo) {
 	gates := overlayGates(pkg, []ir.Stmt{f}, nil, map[*ir.NodeInst]*ir.If{})
 	eachRenderedNode([]ir.Stmt{f}, func(n *ir.NodeInst) {
-		if btIntrinsic(n) != "Overlay" {
+		if btIntrinsic(pkg, n) != "Overlay" {
 			return
 		}
 		walk := func(visit func(w *viewWalk, gc *golang.GoIRContext)) string {
@@ -167,7 +167,7 @@ func overlayGates(pkg *ir.Package, stmts []ir.Stmt, gate *ir.If, out map[*ir.Nod
 	for _, s := range stmts {
 		switch n := s.(type) {
 		case *ir.NodeInst:
-			if btIntrinsic(n) == "Overlay" {
+			if btIntrinsic(pkg, n) == "Overlay" {
 				out[n] = gate
 			}
 			overlayGates(pkg, n.Children, gate, out)
@@ -321,7 +321,7 @@ func (w *viewWalk) declare(name string) {
 
 // loopCounter is the counter passIndexedIter gave f, which its body opens by
 // stepping, or nil.
-func loopCounter(f *ir.For) *ir.Var {
+func loopCounter(pkg *ir.Package, f *ir.For) *ir.Var {
 	if len(f.Body) == 0 {
 		return nil
 	}
@@ -333,7 +333,7 @@ func loopCounter(f *ir.For) *ir.Var {
 	if !ok {
 		return nil
 	}
-	v, ok := id.Sym.Raw.(*ir.Var)
+	v, ok := id.Sym.In(pkg).(*ir.Var)
 	if !ok || v == nil || !v.Synthesized {
 		return nil
 	}

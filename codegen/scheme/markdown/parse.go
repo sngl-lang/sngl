@@ -290,14 +290,20 @@ func trimNewline(b []byte) string {
 // records nothing.
 func parseIntrinsic(_ *buildhost.Recorder, call *ir.Call, args []any) (any, error) {
 	src, _ := args[0].(string)
-	if call == nil || call.Func.Raw == nil || call.Func.Raw.Return == nil || len(call.Func.Raw.Return.Elems) != 1 {
+	// The interpreter runs this at build time, and it reads a reference as
+	// stored, as the interpreter does: no build is in reach of a host call.
+	var ret *ir.Type
+	if call != nil && !call.Func.IsNil() {
+		ret = call.Func.Raw.Return
+	}
+	if ret == nil || len(ret.Elems) != 1 {
 		return nil, errors.New("md.parse: no declared return type")
 	}
 	blocks, err := Parse([]byte(src))
 	if err != nil {
 		return nil, fmt.Errorf("md.parse: %w", err)
 	}
-	tb := newTypes(call.Func.Raw.Return.Elems[0])
+	tb := newTypes(ret.Elems[0])
 	if tb == nil {
 		return nil, errors.New("md.parse: the declaration's types are not md._Block, md._Item and md._Run")
 	}

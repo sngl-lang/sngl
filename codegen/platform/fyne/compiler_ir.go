@@ -239,7 +239,7 @@ func emitIR(info *irAnalysis, ctx *codegen.CodegenCtx, cfg Config, lang codegen.
 		}, addWidgetImport, failProp).withLocalRefs(mainScopeLocalRefs(ctx)).
 			withInvokerSink(recordInvoker).withIndexed(indexed, presentIDs, nil)
 		tr.canvasByID, tr.canvasByNode = canvasByID, canvasByNode
-		body := codegen.WalkLowered(context.Background(), bodyStmts, tr)
+		body := codegen.WalkLowered(tr.gc.Ctx.Pkg, context.Background(), bodyStmts, tr)
 		for _, stmt := range body {
 			for _, line := range gc.EvalStmt(stmt) {
 				fmt.Fprintf(&buildBuf, "\t%s\n", line)
@@ -497,7 +497,7 @@ func newIRTemplateData(info *irAnalysis, cfg Config, widgetFields []irWidgetFiel
 	for _, imp := range helpers.Imports() {
 		td.Imports[imp] = true
 	}
-	td.LangHelpers = helpers.Emit() + golang.EmitMergeFuncs(ctx.Pkg.MergeStructs, ctx.Pkg.MergeSets)
+	td.LangHelpers = helpers.Emit() + golang.EmitMergeFuncs(ctx.Pkg, ctx.Pkg.MergeStructs, ctx.Pkg.MergeSets)
 
 	for _, sd := range info.Structs {
 		s := structData{Name: golang.ExportName(sd.Name)}
@@ -662,7 +662,7 @@ func emitIRFyneModelMethod(pkg *ir.Package, b *strings.Builder, fn *ir.Func, gc 
 		Lowered: ir.FuncLowering{HostReceiver: "Model"},
 		Params:  params,
 		Return:  fn.Return,
-		Block:   codegen.WalkLowered(context.Background(), fn.Block, tr),
+		Block:   codegen.WalkLowered(pkg, context.Background(), fn.Block, tr),
 	}
 	for _, line := range gc.EmitFuncDef(synthesized) {
 		b.WriteString(line)
@@ -764,7 +764,7 @@ func renderIRComponentMethod(
 		compFields = append(compFields, irWidgetField{name: name, goType: goType})
 	}, importSink, failSink).withLocalRefs(cc.Component.LocalRefs)
 
-	bodyStmts := codegen.WalkLowered(context.Background(), cc.Body, tr)
+	bodyStmts := codegen.WalkLowered(ctx.Pkg, context.Background(), cc.Body, tr)
 
 	tops := tr.topLevel
 	var trailer string
@@ -1204,7 +1204,7 @@ func emitIRPromotedHandler(pkg *ir.Package, b *strings.Builder, fn *ir.Func, gc 
 	}, importSink, failSink).withLocalRefs(fn.Lowered.LocalRefs)
 	tr.canvasByNode = canvasByNode
 
-	body := codegen.WalkLowered(context.Background(), fn.Block, tr)
+	body := codegen.WalkLowered(pkg, context.Background(), fn.Block, tr)
 
 	synthesized := &ir.Func{
 		Name:    fn.Name,
@@ -1241,7 +1241,7 @@ func emitIRSlotFunc(pkg *ir.Package, b *strings.Builder, fn *ir.Func, gc *golang
 		withInvokerSink(invokerSink).withIndexed(indexed, present, fn.Block)
 	tr.canvasByNode = canvasByNode
 
-	bodyStmts := codegen.WalkLowered(context.Background(), fn.Block, tr)
+	bodyStmts := codegen.WalkLowered(pkg, context.Background(), fn.Block, tr)
 
 	params := fn.Params
 	if fn.Lowered.SlotRender {

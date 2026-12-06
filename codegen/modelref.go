@@ -44,11 +44,11 @@ func SlotAnchorField(slot string) string { return slot + "_at" }
 // that render into the container named root. A handler inside the body
 // renders the same slot into the same container, and is not a position in the
 // body's own layout.
-func RootSlotRenders(body []ir.Stmt, root string) map[ir.Stmt]bool {
+func RootSlotRenders(pkg *ir.Package, body []ir.Stmt, root string) map[ir.Stmt]bool {
 	set := map[ir.Stmt]bool{}
 	for _, s := range body {
 		cs, ok := s.(*ir.CallStmt)
-		if !ok || cs.Call == nil || cs.Call.Func.Raw == nil || !cs.Call.Func.Raw.Lowered.SlotRender || len(cs.Call.Args) != 1 {
+		if !ok || cs.Call == nil || cs.Call.Func.In(pkg) == nil || !cs.Call.Func.In(pkg).Lowered.SlotRender || len(cs.Call.Args) != 1 {
 			continue
 		}
 		if id, ok := cs.Call.Args[0].Value.(*ir.Ident); ok && id.Name == root {
@@ -100,15 +100,15 @@ func IdentBareName(e ir.Expr) string {
 // (ir.FuncLowering.ComponentEvent), because that is the last point both are
 // visible. A platform whose primitive declares the component's own event name
 // gets the same answer from the fallback.
-func TriggerEventName(handler ir.Expr, fallback string) string {
+func TriggerEventName(pkg *ir.Package, handler ir.Expr, fallback string) string {
 	var fn *ir.Func
 	switch h := handler.(type) {
 	case *ir.Ident:
-		fn, _ = h.Sym.Raw.(*ir.Func)
+		fn, _ = h.Sym.In(pkg).(*ir.Func)
 	case *ir.Lambda:
 		fn = h.Func
 	case *ir.Closure:
-		fn = h.Func.Raw
+		fn = h.Func.In(pkg)
 	}
 	if fn == nil || fn.Lowered.ComponentEvent == "" {
 		return fallback

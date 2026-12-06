@@ -14,10 +14,10 @@ import (
 // class answers member by member. An enum carrying nothing is an enum class,
 // as it always was.
 func init() {
-	codegen.RegisterIntrinsic(langKt, ir.EnumIsIntrinsic, func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterIntrinsic(langKt, ir.EnumIsIntrinsic, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		return "(" + tr(args[0]) + " is " + enumVariant(args[0].ExprType(), enumMemberArg(args)) + ")", nil
 	})
-	codegen.RegisterIntrinsic(langKt, ir.EnumPayloadIntrinsic, func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterIntrinsic(langKt, ir.EnumPayloadIntrinsic, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		return "(" + tr(args[0]) + " as " + enumVariant(args[0].ExprType(), enumMemberArg(args)) + ").value", nil
 	})
 }

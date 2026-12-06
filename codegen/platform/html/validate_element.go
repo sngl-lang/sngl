@@ -31,7 +31,7 @@ func validateRawElements(pkg *ir.Package, body []ir.Stmt) error {
 		if !isElement(n.Component.In(pkg)) {
 			return nil
 		}
-		expr := codegen.NodeProp(n, tagProp)
+		expr := codegen.NodeProp(pkg, n, tagProp)
 		if expr == nil {
 			bad = fmt.Errorf("%s: a raw element needs its %q prop to name a tag", nodePos(n), tagProp)
 			return nil
@@ -41,7 +41,7 @@ func validateRawElements(pkg *ir.Package, body []ir.Stmt) error {
 				nodePos(n), tagProp)
 			return nil
 		}
-		if attrs := codegen.NodeProp(n, attrsProp); attrs != nil {
+		if attrs := codegen.NodeProp(pkg, n, attrsProp); attrs != nil {
 			if _, ok := attrs.(*ir.MapLitIR); !ok {
 				bad = fmt.Errorf("%s: %q must be a map literal: each attribute is written by name, and these names are not known until it runs",
 					nodePos(n), attrsProp)

@@ -674,7 +674,7 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 				lit := kotlin.KtFieldZero(f.Type)
 				switch d := f.Default.(type) {
 				case *ir.Literal:
-					if s := kotlin.IRLiteralToKt(f.Default); s != "" {
+					if s := kotlin.IRLiteralToKt(ctx.Pkg, f.Default); s != "" {
 						lit = s
 					}
 				case *ir.StructLit:
@@ -1060,7 +1060,7 @@ func emitIRComponentComposable(b *strings.Builder, cc *codegen.ComponentCtx, ctx
 		def := ""
 		if p.Default != nil {
 			if _, ok := p.Default.(*ir.Literal); ok {
-				def = " = " + kotlin.IRLiteralToKt(p.Default)
+				def = " = " + kotlin.IRLiteralToKt(ctx.Pkg, p.Default)
 			} else if ir.IsConst(p.Default) && !namesParam(ctx.Pkg, p.Default) {
 				// A bodyless declaration's call site omits a defaulted prop and
 				// leaves its default to the body, which is this composable.
@@ -1386,7 +1386,7 @@ func irBindInitKt(pkg *ir.Package, typ *ir.Type, init ir.Expr) string {
 	if init == nil {
 		return ktZeroValue(typ)
 	}
-	return kotlin.IRLiteralToKt(init)
+	return kotlin.IRLiteralToKt(pkg, init)
 }
 
 func irFuncReturnKt(f *ir.Func) string {
@@ -1457,7 +1457,7 @@ func literalStructLit(pkg *ir.Package, n *ir.StructLit) string {
 		if !ok || f.Name == "" {
 			return ""
 		}
-		v := kotlin.IRLiteralToKt(lit)
+		v := kotlin.IRLiteralToKt(pkg, lit)
 		if v == "" {
 			return ""
 		}

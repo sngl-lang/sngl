@@ -24,7 +24,7 @@ const spanStyleProp = "spanStyle"
 // winning over the words. It is also what keeps the client render and the
 // server render from drifting: both ask this.
 func nodeInlineCSS(pkg *ir.Package, n *ir.NodeInst) string {
-	css := staticCSS(codegen.NodeProp(n, "style"))
+	css := staticCSS(codegen.NodeProp(pkg, n, "style"))
 	if span := spanStyleCSS(pkg, n); span != "" {
 		if css != "" {
 			css += ";"
@@ -48,7 +48,7 @@ func nodeInlineCSS(pkg *ir.Package, n *ir.NodeInst) string {
 // sample. The other three are the ones whose zero would be a choice: a size of
 // nought, a color nobody can see, and a decoration that is off.
 func spanStyleCSS(pkg *ir.Package, n *ir.NodeInst) string {
-	sl, ok := codegen.NodeProp(n, spanStyleProp).(*ir.StructLit)
+	sl, ok := codegen.NodeProp(pkg, n, spanStyleProp).(*ir.StructLit)
 	if !ok {
 		return ""
 	}
@@ -125,19 +125,19 @@ const (
 
 // classRules is the stylesheet a node's class asks for: nothing unless the
 // class is a literal and one of the two styles sets something.
-func classRules(n *ir.NodeInst) []string {
+func classRules(pkg *ir.Package, n *ir.NodeInst) []string {
 	var rules []string
-	if namesImageFrame(codegen.NodeProp(n, "class")) {
+	if namesImageFrame(codegen.NodeProp(pkg, n, "class")) {
 		rules = append(rules, imageRules...)
 	}
-	class, ok := codegen.IRLiteralString(codegen.NodeProp(n, "class"))
+	class, ok := codegen.IRLiteralString(codegen.NodeProp(pkg, n, "class"))
 	if !ok || class == "" || strings.ContainsAny(class, " \t\n") {
 		return rules
 	}
-	if css := classCSS(codegen.NodeProp(n, classStyleProp)); css != "" {
+	if css := classCSS(codegen.NodeProp(pkg, n, classStyleProp)); css != "" {
 		rules = append(rules, ":where(."+class+") { "+css+" }")
 	}
-	if css := classCSS(codegen.NodeProp(n, classStyleDarkProp)); css != "" {
+	if css := classCSS(codegen.NodeProp(pkg, n, classStyleDarkProp)); css != "" {
 		rules = append(rules, "@media (prefers-color-scheme: dark) { :where(."+class+") { "+css+" } }")
 	}
 	return rules

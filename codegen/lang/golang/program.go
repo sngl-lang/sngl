@@ -55,7 +55,7 @@ func WriteProgram(fe codegen.FileEmitter, pkg *ir.Package, platform string) erro
 	if pkg.UsesErrorHandling {
 		b.WriteString(ErrorEventDecl)
 	}
-	b.WriteString(EmitMergeFuncs(pkg.MergeStructs, pkg.MergeSets))
+	b.WriteString(EmitMergeFuncs(pkg, pkg.MergeStructs, pkg.MergeSets))
 	b.WriteString(EmitUnitTypeDecls(a.Units))
 	b.WriteString(EmitEnumTypeDecls(a.Enums))
 	structs := a.Structs
@@ -216,7 +216,7 @@ func WriteTests(fe codegen.FileEmitter, pkg *ir.Package, reset string) error {
 		if !mountsProgram(fn) {
 			b.WriteString("\tsnglBuild()\n")
 		}
-		block := clang.SetContexts(fn.Block, func(name string) *ir.Var {
+		block := clang.SetContexts(pkg, fn.Block, func(name string) *ir.Var {
 			for _, v := range pkg.Vars {
 				if v.Name == name {
 					return v
