@@ -334,7 +334,7 @@ func (w *rewriter) stmt(s Stmt) Stmt {
 	var callee *Component
 	if w.scoped {
 		if n, ok := s.(*NodeInst); ok {
-			callee = n.Component.Raw
+			callee = n.Component.In(w.scope)
 		}
 	}
 	nn, descend := w.step(s)
@@ -445,7 +445,7 @@ func (w *rewriter) stmt(s Stmt) Stmt {
 		n.Value = w.expr(n.Value)
 		outer := w.scope
 		if w.scoped {
-			w.scope = outer.Bind(n.Ref.Raw, n.Value)
+			w.scope = outer.Bind(n.Ref.In(outer), n.Value)
 		}
 		n.Children = w.stmts(n.Children)
 		w.scope = outer

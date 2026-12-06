@@ -67,16 +67,19 @@ The owner chose the reference type over a copy-on-write `Rewrite` alone: "1 soun
 
 - The `ir` helpers that return a declaration read off a type or a reference take the view first (`ir.PayloadEnum(pkg, t)`, `UnitDeclOf`, `CStructOf`, `CopiedStruct`, `Func.RecvDecl`, `ReleaseOf`, `RetainOf`, `TypeFamily`, `ResolveMethod` and the format and constraint helpers over it, `StaticCallee`, `SetContextArg`, `Call.ParamFor`, ...). A nil view reads as stored: the interpreter, and checker helpers with no package in reach. Not converted: `ReachedHandles`, whose map is keyed by the stored `*Var`.
 
+- `ir.DynScope` is a view: a scoped walk reads what it meets under its scope, and a callback can (`ref.In(scope)`).
+- `sngl dump --format json|spew` writes a reference as the declaration it names.
+
+### Measured (2026-12-06): what sharing unread bodies would return
+
+By body size, not by count, what a build copies of the library and leaves unchanged is 21-27% for gtk4 and win32, about half for html, android and bubbletea, 71% for fyne, 37% over the golden suite (`tmp/cow/size-report.txt`); the copy is about a fifth of `Emit`'s CPU. So the ceiling is under a tenth of a build. The experiment (`tmp/cow/lazy-experiment.patch`: bodies left checked until `Rewrite` sees a replacement, shells made for all of reach up front) met its first pass that rewrites under a node a read-only walk found (`passLoopIdentity`) at once. Recorded in `design/performance.md`; not pursued unless the owner asks.
+
 ### Order of work
 
-1. **Type equality across a checked declaration and a build's copy.** `sameDecl` has no view and matches a program's declarations by pointer (a library's by package and name), so a build's copy must record the checked declaration it came from before a type naming one can equal a type naming the other. The `Type` methods that answer from a declaration's contents (`ir/types.go`, 33 reads as stored) have no view either: fine while a build's types name its copies (`Build.typeOf`), to be audited when a shared body's types name checked ones.
-2. **`ir.DynScope` as a view**: give it the build so a scoped walk's callback reads `ref.In(scope)`, which is where a platform picked inside a target would be told apart.
-3. **Share a body the build only reads.** With every read under a view: a shell keeps the checked body until a walk that writes enters it; `ir.Walk` is read-only by contract and `ir.Rewrite` copies the path to a node its callback replaces. The guard (`-golden.fingerprint=each`) names each callback that writes a node in place; convert those. Measure with the instrument in `tmp/cow/zz_stats.go.txt`.
-4. **A library lowered the same for every program**: move the program's facts off the library's declarations (`RuntimeInstance`, pruned events, inlining decisions, renames, counters) into the build; the instrument's `differ` count per target is the measure.
-5. Before merge: `go tool verify` (read its own exit and FAIL rows), the measurement again, the MR description, and delete this file, moving what is still open into `ISSUES.md`.
+1. **A library lowered the same for every program**: move the program's facts off the library's declarations (`RuntimeInstance`, pruned events, inlining decisions, renames, counters) into the build; the instrument's `differ` count per target is the measure (`tmp/cow/zz_stats.go.txt`). This is what a target holding several platforms needs for correctness, and what would let a process (the golden suite, the LSP, `sngl test`) lower the library once per target. Needs the owner's go-ahead on scope: it changes what several passes write.
+2. Before merge: `go tool verify` (read its own exit and FAIL rows), the measurement again against `67fcaef06`, the MR description, and delete this file, moving what is still open into `ISSUES.md`.
 
 ### Smaller things open
 
-- `sngl dump --format json|spew` now prints a reference as `{"Raw": ...}`; flatten it in `cmd/sngl/dumpomit.go`.
 - `ir.ClonePackage` has one caller left, the optimizer's probe fold (`evalNativeRounds`), which forks a build's own state.
 - A check merging overrides into an open target package while a build reads it: the clone had the same window, shorter.

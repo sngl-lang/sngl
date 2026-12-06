@@ -67,8 +67,10 @@ paragraph here per change: this file is loaded into every session.
   the checked one: resolve it with `ir.Of` before reading its body or
   writing it.
 - **A reference to a declaration is an `ir.Ref`, read as `ref.In(pkg)`**
-  under the build's package. `ref.Raw` is for the checker, the `ir` package
-  and the interpreter; anywhere else it is counted
+  under the build's package, or `ref.In(scope)` in a scoped walk's callback.
+  `Type.Decl` is one, and an `ir` helper that returns a declaration takes
+  the view first (`ir.PayloadEnum(pkg, t)`). `ref.Raw` is for the checker,
+  the `ir` package and the interpreter; anywhere else it is counted
   (`TestRawReferenceReadsOnlyFall`) and the count only falls.
 - **An AST is immutable once parsed.**
 - **A capability not written is not held**: a target that says nothing in

@@ -489,11 +489,21 @@ target with no way to say a field is meant for one.
   a declaration a build has no copy of is shared whole, with the parameters
   its body binds by pointer. A view that is not the build the body belongs to
   answers wrongly -- the interpreter, handed IR from wherever, reads `Raw` for
-  that reason. `Type.Decl` and what a body declares for itself (a local's
-  `Sym`, a loop's variables) are still pointers. A read with no package in
-  reach was left as `Raw` by the conversion and is counted per tree
-  (`TestRawReferenceReadsOnlyFall`); sharing a body a build only reads waits
-  on those reaching zero in lowering, the optimizer and codegen.
+  that reason. A type's declaration (`Type.Decl`) is one too, and an `ir`
+  helper that hands a declaration out takes the view first
+  (`ir.PayloadEnum(pkg, t)`), so no caller after the check is handed the
+  checked one unasked. An `ir.DynScope` is a view (`ref.In(scope)`), reading
+  as the build its root scope was made for holds things, which is where a
+  scope that picks a declaration's version will answer. What a body declares
+  for itself (a local's `Sym`, a loop's variables) is still a pointer. After
+  the check lowering, the optimizer and `internal/build` read nothing as
+  stored, and codegen only where the interpreter runs it or no build exists
+  yet (`TestRawReferenceReadsOnlyFall`). Three reads went wrong when they
+  first asked the build, each a checked declaration met where the build's
+  was expected: a platform's protocol function taken off the library as
+  loaded (`protocolSplice` resolves it with `ir.Of`), a family read off a
+  type in `DataFamilies`, and the tree-shake adopting the checked `Request`
+  and `Response` of `sngl:http` into a build's struct list beside its own.
 - **`internal/parser/`** — lexer, recursive-descent parser, formatter for `.sngl` syntax
 - **`internal/checker/`** — two-pass type checker (pass1: register declarations, pass2: validate expressions). Both passes run over a *package*: `CheckPackage` takes its documents together, so a type annotated in one file may name a type declared in a sibling, and `Check` is that function for a single document. One set of registrars serves every tier, and one checker checks every package: `loadStdlibPackage` runs the same `pass1`, then the same two declaration halves `pass2` runs -- `checkDeclarationBodies` (every func, component and var-handler body) and `finishDeclarations` (nested-func names, membership, `analyzeEffects` and the purity fixpoint, and the rules judged against it) -- with nothing between them. What `pass2` puts between them is what only a program has: tests, the package body, `output`, schemes, c links, and family inference (a library names its family). A `sngl:` package and a user package otherwise differ in which package a declaration lands in (`declPkg`) and in a few `inLibSource()` policies (internal imports, overrides resolved by the target machinery, a bodyless func answered per target), not in how a declaration is checked. A library loads part-way through a program's check on the same checker, so `enterDeclSet` puts the program's deferred work aside while the library's is done.
 

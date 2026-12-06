@@ -92,18 +92,23 @@ targets in parallel) is not a saving.
   suite's time (76s to 54s). It was found by comparing what each build copied with what it held
   when it ended, which is the measurement to repeat before guessing where a
   build's time goes.
-- **Most of what a build copies it never changes.** The library is half of
-  the IR in a build of the largest example and nine tenths in a small
-  program for gtk4 or win32, and about four in five of the library
-  declarations a build copies leave lowering as they entered it. Not copying
-  those is the open half of the shared build, and two things stand in the
-  way. A shared body names checked declarations where the build's own are
-  its shells, so every read of a reference out of one would have to ask the
-  build (`ir.Of`); a placeholder for an unread body, the first attempt,
-  showed about fifty places in lowering and the optimizer that read a body
-  directly and, finding nothing, said nothing. And a pass writes a node
-  where it stands, in some three hundred walks, so nothing but a guard run
-  over the goldens can say which bodies a build will leave alone.
+- **By size, most of what a build copies it does change.** Four in five of
+  the library declarations a build copies leave lowering as they entered
+  it, but those are the small ones. Weighed by the size of their bodies,
+  what leaves unchanged is 21-27% of the library a gtk4 or win32 build
+  copies, about half for html, android and bubbletea, 71% for fyne, and 37%
+  over the golden suite; a quarter of what is copied belongs to
+  declarations the optimizer then drops. The copy is about a fifth of a
+  build's CPU, so leaving an unread body shared is worth under a tenth of a
+  build. What it would take: a reference in a shared body names the checked
+  declaration, which is why every read of one asks the build (`ir.Ref.In`);
+  and a pass that finds a node in a read-only walk and then rewrites under
+  it (`passLoopIdentity` is the first met) would each have to say which
+  declaration it is about to write. Tried behind a switch with `ir.Rewrite`
+  visiting a shared body read-only and copying it at the first replacement;
+  not pursued for that return.
+- **A reference read under the build is a map lookup** (`Ref.In`, the
+  build's shells by address), about 3% of the golden suite's CPU.
 - **A library declaration does not lower the same for every program**, so a
   library lowered once per target is not there for the taking either. Five
   to fifteen in a hundred differ between two programs of one target: a

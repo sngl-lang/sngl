@@ -45,6 +45,20 @@ type ctxBinding struct {
 // pass makes its root scope.
 type dynProgram struct {
 	slots slotTable
+	// pkg is the package the scope was made for, which is the view a
+	// reference met under the scope is read in.
+	pkg *Package
+}
+
+// viewBuild makes a scope a View: a reference read under one is read as the
+// build the scope was made for holds it, which is where a scope that picks a
+// declaration's version -- a platform inside a target, an async color --
+// answers. The zero scope reads a reference as stored.
+func (s DynScope) viewBuild() *Build {
+	if s.prog == nil {
+		return nil
+	}
+	return s.prog.pkg.viewBuild()
 }
 
 // slotTable records, per component and per slot, the context values a provider
@@ -67,7 +81,7 @@ type slotBinding struct {
 // built, by every walk under the scope, so it is built before the pass that
 // asks for the scope changes a body.
 func RootDynScope(pkg *Package) DynScope {
-	return DynScope{prog: &dynProgram{slots: computeSlotEnvs(pkg)}}
+	return DynScope{prog: &dynProgram{slots: computeSlotEnvs(pkg), pkg: pkg}}
 }
 
 // Bind is s with ctx bound to v, which was written under s.
@@ -157,12 +171,12 @@ func writeValueKey(b *strings.Builder, e Expr, env DynScope) {
 	case *Ident:
 		switch {
 		case x.Sym.Raw != nil:
-			fmt.Fprintf(b, "sym(%p)", x.Sym.Raw)
+			fmt.Fprintf(b, "sym(%p)", x.Sym.In(env))
 		default:
 			b.WriteString("id(" + x.Name + "." + x.Member + ")")
 		}
 	case *ContextRead:
-		v, venv := env.Value(x.Ref.Raw)
+		v, venv := env.Value(x.Ref.In(env))
 		writeValueKey(b, v, venv)
 	case *Select:
 		b.WriteString("sel(")
@@ -204,7 +218,7 @@ func writeValueKey(b *strings.Builder, e Expr, env DynScope) {
 		}
 		b.WriteByte(')')
 	case *StructLit:
-		fmt.Fprintf(b, "struct(%p,", x.Def.Raw)
+		fmt.Fprintf(b, "struct(%p,", x.Def.In(env))
 		for _, f := range x.Fields {
 			b.WriteString(f.Name + ":")
 			key(f.Value)
@@ -212,7 +226,7 @@ func writeValueKey(b *strings.Builder, e Expr, env DynScope) {
 		}
 		b.WriteByte(')')
 	case *Call:
-		fmt.Fprintf(b, "call(%p,", x.Func.Raw)
+		fmt.Fprintf(b, "call(%p,", x.Func.In(env))
 		key(x.Receiver)
 		for _, a := range x.Args {
 			b.WriteString(a.Name + ":")
@@ -237,7 +251,7 @@ func closed(v Expr, env DynScope) Expr {
 		if !ok {
 			return n, nil
 		}
-		if bv, benv, found := env.Lookup(r.Ref.Raw); found {
+		if bv, benv, found := env.Lookup(r.Ref.In(env)); found {
 			return closed(bv, benv), SkipDir
 		}
 		return n, nil
@@ -274,6 +288,9 @@ func computeSlotEnvs(pkg *Package) slotTable {
 	if pkg == nil || len(pkg.Contexts) == 0 {
 		return out
 	}
+	// No table yet, and the package, so the walk reads what it meets as the
+	// build holds it.
+	base := DynScope{prog: &dynProgram{pkg: pkg}}
 	known := map[*Component]bool{}
 	for _, comp := range pkg.Components {
 		known[comp] = true
@@ -286,7 +303,7 @@ func computeSlotEnvs(pkg *Package) slotTable {
 		}
 		begun[comp] = true
 		per := map[string][]slotBinding{}
-		collectSlotEnv(comp.Stmts, DynScope{}, per, envOf)
+		collectSlotEnv(comp.Stmts, base, per, envOf)
 		if len(per) > 0 {
 			out[comp] = per
 		}
@@ -307,10 +324,10 @@ func collectSlotEnv(root any, s DynScope, out map[string][]slotBinding, envOf fu
 	_ = WalkScoped(root, s, func(n Node, s DynScope) error {
 		switch x := n.(type) {
 		case *NodeInst:
-			if x.Component.Raw == nil {
+			if x.Component.In(s) == nil {
 				return nil
 			}
-			env := envOf(x.Component.Raw)
+			env := envOf(x.Component.In(s))
 			if len(env) == 0 {
 				return nil
 			}
@@ -350,7 +367,7 @@ func composeSlot(s DynScope, env []slotBinding, inst *NodeInst) DynScope {
 		return s
 	}
 	props := map[Symbol]Expr{}
-	for _, p := range inst.Component.Raw.Props {
+	for _, p := range inst.Component.In(s).Props {
 		if p.Sym == nil {
 			continue
 		}
@@ -362,7 +379,7 @@ func composeSlot(s DynScope, env []slotBinding, inst *NodeInst) DynScope {
 	for _, sb := range env {
 		v, _ := RewriteExpr(CloneExprSharingDecls(sb.value), func(n Node) (Node, error) {
 			if id, ok := n.(*Ident); ok && id.Sym.Raw != nil {
-				if arg, ok := props[id.Sym.Raw]; ok {
+				if arg, ok := props[id.Sym.In(s)]; ok {
 					return CloneExprSharingDecls(arg), SkipDir
 				}
 			}
