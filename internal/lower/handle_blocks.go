@@ -55,7 +55,7 @@ func lowerHandleBlocks(pkg *ir.Package, caps Features, _ Options) error {
 	if len(callers) == 0 {
 		return nil
 	}
-	hb := &handleBlocks{st: st, callers: callers}
+	hb := &handleBlocks{pkg: pkg, st: st, callers: callers}
 	for i := 0; i < len(pkg.Components); i++ {
 		if c := pkg.Components[i]; c != nil {
 			hb.walk(&c.Stmts, false, c.Family.In(pkg))
@@ -66,6 +66,9 @@ func lowerHandleBlocks(pkg *ir.Package, caps Features, _ Options) error {
 }
 
 type handleBlocks struct {
+	// pkg is the package the pass runs over, which references are read under.
+	pkg *ir.Package
+
 	st *slotChildSynth
 	// callers is, for each handle a method is called through, the handlers
 	// making the calls, and how many reads of the handle there are in all.
@@ -83,14 +86,14 @@ func handleCallers(pkg *ir.Package) map[*ir.Var]*handleUse {
 	eachHandler(pkg, func(fn *ir.Func) {
 		_ = ir.Walk(fn.Block, func(n ir.Node) error {
 			if c, ok := n.(*ir.Call); ok && c.Func.In(pkg) != nil && c.Func.In(pkg).Intrinsic == "" {
-				if h, _ := handleReceiver(c); h != nil {
+				if h, _ := handleReceiver(pkg, c); h != nil {
 					use(out, h).handlers[fn] = true
 				}
 			}
 			return nil
 		})
 	})
-	reads := handleReads(pkg)
+	reads := handleReads(pkg, pkg)
 	for h, u := range out {
 		u.reads = reads[h]
 	}
@@ -124,11 +127,11 @@ func eachHandler(n any, f func(*ir.Func)) {
 }
 
 // handleReads counts the reads of each node handle under n.
-func handleReads(n any) map[*ir.Var]int {
+func handleReads(pkg *ir.Package, n any) map[*ir.Var]int {
 	out := map[*ir.Var]int{}
 	_ = ir.Walk(n, func(node ir.Node) error {
 		if id, ok := node.(*ir.Ident); ok {
-			if v, ok := id.Sym.Raw.(*ir.Var); ok && v.NodeHandle {
+			if v, ok := id.Sym.In(pkg).(*ir.Var); ok && v.NodeHandle {
 				out[v]++
 			}
 		}
@@ -158,7 +161,7 @@ func (hb *handleBlocks) walk(stmts *[]ir.Stmt, wrappable bool, fam *ir.Component
 		// A data component's population is a component value its record
 		// holds, built where the record's owner shows it: a tab's panel.
 		n, node := s.(*ir.NodeInst)
-		held := node && ir.IsDataMember(n.Component.Raw)
+		held := node && ir.IsDataMember(n.Component.In(hb.pkg))
 		for _, b := range ir.ViewBlocks(s) {
 			hb.walk(b, branch || arm || loop || held, fam)
 		}
@@ -194,7 +197,7 @@ func (hb *handleBlocks) keptHandlers(stmts []ir.Stmt) (map[*ir.Func]bool, map[*i
 	if len(handles) == 0 {
 		return nil, nil
 	}
-	reads := handleReads(stmts)
+	reads := handleReads(hb.pkg, stmts)
 	handlers := map[*ir.Func]bool{}
 	eachHandler(stmts, func(fn *ir.Func) { handlers[fn] = true })
 	local := declaredWithin(stmts)
@@ -205,7 +208,7 @@ func (hb *handleBlocks) keptHandlers(stmts []ir.Stmt) (map[*ir.Func]bool, map[*i
 			return nil, nil
 		}
 		for fn := range u.handlers {
-			if !handlers[fn] || !relayable(fn, local) {
+			if !handlers[fn] || !relayable(hb.pkg, fn, local) {
 				return nil, nil
 			}
 			kept[fn] = true
@@ -284,18 +287,18 @@ func blockFamily(pkg *ir.Package, stmts []ir.Stmt) *ir.Component {
 // assignment, a toggle or a call mutating its receiver (`log.push(7)`). A
 // call writing a place through a `ref` argument is none of those, and the
 // block is left as it is.
-func relayable(fn *ir.Func, local map[ir.Symbol]bool) bool {
+func relayable(pkg *ir.Package, fn *ir.Func, local map[ir.Symbol]bool) bool {
 	bound := boundIn(fn, local)
 	ok := true
 	_ = ir.Walk(fn.Block, func(n ir.Node) error {
-		for _, place := range placesWritten(n) {
-			if relayed(place, bound) && readsAny(place, bound) {
+		for _, place := range placesWritten(pkg, n) {
+			if relayed(pkg, place, bound) && readsAny(pkg, place, bound) {
 				ok = false
 			}
 		}
-		if c, isCall := n.(*ir.Call); isCall && mutatingCallReceiver(c) == nil {
+		if c, isCall := n.(*ir.Call); isCall && mutatingCallReceiver(pkg, c) == nil {
 			for _, a := range c.Args {
-				if u, isRef := a.Value.(*ir.Unary); isRef && u.Op == ast.UnaryAddr && relayed(u.Operand, bound) {
+				if u, isRef := a.Value.(*ir.Unary); isRef && u.Op == ast.UnaryAddr && relayed(pkg, u.Operand, bound) {
 					ok = false
 				}
 			}
@@ -320,8 +323,8 @@ func boundIn(fn *ir.Func, local map[ir.Symbol]bool) map[ir.Symbol]bool {
 
 // relayed reports whether a write of place is one relayWrites raises: of
 // state the block does not bind.
-func relayed(place ir.Expr, bound map[ir.Symbol]bool) bool {
-	sym := exprRoot(place)
+func relayed(pkg *ir.Package, place ir.Expr, bound map[ir.Symbol]bool) bool {
+	sym := exprRoot(pkg, place)
 	return sym != nil && liftableSym(sym) && !bound[sym]
 }
 
@@ -356,7 +359,7 @@ func relayWrites(pkg *ir.Package, fn *ir.Func, l *lift, local map[ir.Symbol]bool
 			}
 			switch x := s.(type) {
 			case *ir.Assign:
-				if !relayed(x.Target, bound) {
+				if !relayed(pkg, x.Target, bound) {
 					break
 				}
 				name := "__on" + strconv.Itoa(l.events)
@@ -364,7 +367,7 @@ func relayWrites(pkg *ir.Package, fn *ir.Func, l *lift, local map[ir.Symbol]bool
 				id, whole := x.Target.(*ir.Ident)
 				if !whole {
 					out = append(out, raise([]*ir.Param{p}, []ir.Stmt{&ir.Assign{AST: x.AST, Target: x.Target, Op: x.Op, Value: read}}, []ir.CallArg{{Value: x.Value}}))
-					delete(wrote, exprRoot(x.Target))
+					delete(wrote, exprRoot(pkg, x.Target))
 					continue
 				}
 				cur := ir.Expr(id)
@@ -378,15 +381,15 @@ func relayWrites(pkg *ir.Package, fn *ir.Func, l *lift, local map[ir.Symbol]bool
 				wrote[id.Sym.In(pkg)] = tmp
 				continue
 			case *ir.Toggle:
-				if !relayed(x.Target, bound) {
+				if !relayed(pkg, x.Target, bound) {
 					break
 				}
 				out = append(out, raise(nil, []ir.Stmt{s}, nil))
-				delete(wrote, exprRoot(x.Target))
+				delete(wrote, exprRoot(pkg, x.Target))
 				continue
 			case *ir.CallStmt:
-				recv := mutatingCallReceiver(x.Call)
-				if recv == nil || !relayed(recv, bound) {
+				recv := mutatingCallReceiver(pkg, x.Call)
+				if recv == nil || !relayed(pkg, recv, bound) {
 					break
 				}
 				call := *x.Call
@@ -400,7 +403,7 @@ func relayWrites(pkg *ir.Package, fn *ir.Func, l *lift, local map[ir.Symbol]bool
 					call.Args[i].Value = read
 				}
 				out = append(out, raise(params, []ir.Stmt{&ir.CallStmt{Call: &call}}, args))
-				delete(wrote, exprRoot(recv))
+				delete(wrote, exprRoot(pkg, recv))
 				continue
 			}
 			out = append(out, s)
@@ -417,7 +420,7 @@ func readWrote(pkg *ir.Package, s ir.Stmt, wrote map[ir.Symbol]*ir.Var) {
 	}
 	targets := map[ir.Expr]bool{}
 	_ = ir.Walk(s, func(n ir.Node) error {
-		for _, t := range placesWritten(n) {
+		for _, t := range placesWritten(pkg, n) {
 			targets[t] = true
 		}
 		return nil
@@ -434,9 +437,9 @@ func readWrote(pkg *ir.Package, s ir.Stmt, wrote map[ir.Symbol]*ir.Var) {
 
 // placesWritten is each place n writes: an assignment's or a toggle's
 // target, or the receiver of a call mutating it.
-func placesWritten(n any) []ir.Expr {
+func placesWritten(pkg *ir.Package, n any) []ir.Expr {
 	if c, ok := n.(*ir.Call); ok {
-		if r := mutatingCallReceiver(c); r != nil {
+		if r := mutatingCallReceiver(pkg, c); r != nil {
 			return []ir.Expr{r}
 		}
 		return nil

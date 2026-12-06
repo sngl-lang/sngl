@@ -26,7 +26,7 @@ func lowerErrorScope(pkg *ir.Package, _ Features, _ Options) error {
 	if pkg == nil {
 		return nil
 	}
-	st := &errorScopeState{escapes: map[*ir.Component]bool{}}
+	st := &errorScopeState{pkg: pkg, escapes: map[*ir.Component]bool{}}
 	st.stmts(pkg.Body, nil)
 	for _, c := range pkg.Components {
 		st.stmts(c.Stmts, nil)
@@ -35,6 +35,9 @@ func lowerErrorScope(pkg *ir.Package, _ Features, _ Options) error {
 }
 
 type errorScopeState struct {
+	// pkg is the package the pass runs over, which references are read under.
+	pkg *ir.Package
+
 	escapes map[*ir.Component]bool
 	err     error
 }
@@ -59,8 +62,8 @@ func (st *errorScopeState) stmts(stmts []ir.Stmt, scope []*ir.EventHandler) {
 				resolveEscapes(p.Value, scope)
 			}
 			inner := scope
-			if len(inner) > 0 && n.Component.Raw != nil && n.Component.Raw.RuntimeInstance && st.componentEscapes(n.Component.Raw) && st.err == nil {
-				st.err = ir.Decline("", "%s: a raise in %s cannot reach the @error around this instance: %s is built at run time here, so its body is shared by every instance and answers only to the boundaries it writes itself", ir.StmtPos(n), n.Component.Raw.Name, n.Component.Raw.Name)
+			if len(inner) > 0 && n.Component.In(st.pkg) != nil && n.Component.In(st.pkg).RuntimeInstance && st.componentEscapes(n.Component.In(st.pkg)) && st.err == nil {
+				st.err = ir.Decline("", "%s: a raise in %s cannot reach the @error around this instance: %s is built at run time here, so its body is shared by every instance and answers only to the boundaries it writes itself", ir.StmtPos(n), n.Component.In(st.pkg).Name, n.Component.In(st.pkg).Name)
 			}
 			st.stmts(n.Children, inner)
 			for _, name := range ir.SlotNames(n.Slots) {
@@ -133,7 +136,7 @@ func (st *errorScopeState) componentEscapes(c *ir.Component) bool {
 	_ = ir.Walk(c.Stmts, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.NodeInst:
-			if x.Component.Raw != nil && x.Component.Raw != c && st.componentEscapes(x.Component.Raw) {
+			if x.Component.In(st.pkg) != nil && x.Component.In(st.pkg) != c && st.componentEscapes(x.Component.In(st.pkg)) {
 				found = true
 				return ir.SkipAll
 			}

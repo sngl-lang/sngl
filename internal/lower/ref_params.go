@@ -229,7 +229,7 @@ func (rp *refParams) writes(body []ir.Stmt, p *ir.Param) bool {
 				}
 			}
 			for _, k := range rp.outs[x.Func.In(rp.pkg)] {
-				if a := argAt(x, k); a != nil && rootedAtSym(rp.pkg, a.Value, p) {
+				if a := argAt(rp.pkg, x, k); a != nil && rootedAtSym(rp.pkg, a.Value, p) {
 					found = true
 				}
 			}
@@ -266,11 +266,11 @@ func rootedAtSym(pkg *ir.Package, e ir.Expr, sym ir.Symbol) bool {
 
 // argAt is the argument bound to f's parameter i at c, by name where the
 // call named it.
-func argAt(c *ir.Call, i int) *ir.CallArg {
-	if c.Func.Raw == nil || i >= len(c.Func.Raw.Params) {
+func argAt(pkg *ir.Package, c *ir.Call, i int) *ir.CallArg {
+	if c.Func.In(pkg) == nil || i >= len(c.Func.In(pkg).Params) {
 		return nil
 	}
-	name := c.Func.Raw.Params[i].Name
+	name := c.Func.In(pkg).Params[i].Name
 	for k := range c.Args {
 		if c.Args[k].Name != "" && c.Args[k].Name == name {
 			return &c.Args[k]
@@ -417,7 +417,7 @@ func (rp *refParams) block(stmts []ir.Stmt) ([]ir.Stmt, error) {
 // stmt is s with each call in its own expressions that writes back hoisted
 // ahead of it: the statements to run first, and what stands in for s.
 func (rp *refParams) stmt(s ir.Stmt) (pre, repl []ir.Stmt, err error) {
-	h := &refHoister{rp: rp, at: s}
+	h := &refHoister{pkg: rp.pkg, rp: rp, at: s}
 	switch x := s.(type) {
 	case *ir.CallStmt:
 		if x.Call != nil && rp.writesBack(x.Call) {
@@ -492,6 +492,9 @@ func (rp *refParams) cOuts(f *ir.Func) {
 
 // refHoister rewrites the expressions of one statement.
 type refHoister struct {
+	// pkg is the package the pass runs over, which references are read under.
+	pkg *ir.Package
+
 	rp  *refParams
 	at  ir.Stmt
 	pre []ir.Stmt
@@ -565,7 +568,7 @@ func (h *refHoister) expr(e ir.Expr) ir.Expr {
 			x = h.args(x)
 			return h.hoist(x)
 		}
-		if x.Func.Raw != nil {
+		if x.Func.In(h.pkg) != nil {
 			return h.args(x)
 		}
 		for i := range x.Args {
@@ -584,15 +587,15 @@ func (h *refHoister) args(c *ir.Call) *ir.Call {
 	for i := range c.Args {
 		c.Args[i].Value = h.expr(c.Args[i].Value)
 	}
-	if h.rp.cOnly && c.Func.Raw.Foreign.Path != ir.CPath && !h.rp.lib[c.Func.Raw] {
+	if h.rp.cOnly && c.Func.In(h.pkg).Foreign.Path != ir.CPath && !h.rp.lib[c.Func.In(h.pkg)] {
 		return c
 	}
-	for i, p := range c.Func.Raw.Params {
+	for i, p := range c.Func.In(h.pkg).Params {
 		if !byRef(p) {
 			continue
 		}
-		if a := argAt(c, i); a != nil {
-			a.Value = derefArg(a.Value)
+		if a := argAt(h.pkg, c, i); a != nil {
+			a.Value = derefArg(h.pkg, a.Value)
 		}
 	}
 	return c
@@ -602,7 +605,7 @@ func (h *refHoister) args(c *ir.Call) *ir.Call {
 // `&x` names, or at a by-reference parameter of the caller's, which is a value
 // itself once this pass is done. Any other read through a reference -- an
 // element an unlowered `&` loop binds -- stays one.
-func derefArg(e ir.Expr) ir.Expr {
+func derefArg(pkg *ir.Package, e ir.Expr) ir.Expr {
 	u, ok := e.(*ir.Unary)
 	if !ok {
 		return e
@@ -612,7 +615,7 @@ func derefArg(e ir.Expr) ir.Expr {
 		return u.Operand
 	case ast.UnaryDeref:
 		if id, ok := u.Operand.(*ir.Ident); ok {
-			if p, ok := id.Sym.Raw.(*ir.Param); ok && byRef(p) {
+			if p, ok := id.Sym.In(pkg).(*ir.Param); ok && byRef(p) {
 				return id
 			}
 		}
@@ -622,11 +625,11 @@ func derefArg(e ir.Expr) ir.Expr {
 
 // writeTarget is where a write-back to the argument e lands: the place it
 // names, written through where it is a reference.
-func writeTarget(e ir.Expr) ir.Expr {
-	e = derefArg(e)
+func writeTarget(pkg *ir.Package, e ir.Expr) ir.Expr {
+	e = derefArg(pkg, e)
 	if t := e.ExprType(); t != nil && t.Kind == ir.TypeRef {
 		if id, ok := e.(*ir.Ident); ok {
-			if p, ok := id.Sym.Raw.(*ir.Param); ok && byRef(p) {
+			if p, ok := id.Sym.In(pkg).(*ir.Param); ok && byRef(p) {
 				return e
 			}
 		}
@@ -640,19 +643,19 @@ func writeTarget(e ir.Expr) ir.Expr {
 // made, which nothing else holds.
 func (h *refHoister) targets(c *ir.Call) []ir.Expr {
 	var out []ir.Expr
-	for _, k := range h.rp.outs[c.Func.Raw] {
-		a := argAt(c, k)
-		if a == nil || !assignable(a.Value) {
+	for _, k := range h.rp.outs[c.Func.In(h.pkg)] {
+		a := argAt(h.pkg, c, k)
+		if a == nil || !assignable(h.pkg, a.Value) {
 			out = append(out, nil)
 			continue
 		}
-		out = append(out, writeTarget(ir.CloneExprSharingDecls(a.Value)))
+		out = append(out, writeTarget(h.pkg, ir.CloneExprSharingDecls(a.Value)))
 	}
 	return out
 }
 
 // assignable reports whether e names a place a program may write.
-func assignable(e ir.Expr) bool {
+func assignable(pkg *ir.Package, e ir.Expr) bool {
 	for {
 		switch x := e.(type) {
 		case *ir.Select:
@@ -665,7 +668,7 @@ func assignable(e ir.Expr) bool {
 			}
 			e = x.Operand
 		case *ir.Ident:
-			switch s := x.Sym.Raw.(type) {
+			switch s := x.Sym.In(pkg).(type) {
 			case *ir.Var:
 				return !s.IsConst
 			case *ir.Param, *ir.LoopVar:
@@ -684,9 +687,9 @@ func assignable(e ir.Expr) bool {
 func (h *refHoister) callStmt(c *ir.Call) []ir.Stmt {
 	h.rp.done[c] = true
 	ts := h.targets(c)
-	def := h.rp.result[c.Func.Raw]
+	def := h.rp.result[c.Func.In(h.pkg)]
 	if def == nil {
-		c.Type = valueType(c.Func.Raw.Params[h.rp.outs[c.Func.Raw][0]].Type)
+		c.Type = valueType(c.Func.In(h.pkg).Params[h.rp.outs[c.Func.In(h.pkg)][0]].Type)
 		if ts[0] == nil {
 			return []ir.Stmt{&ir.CallStmt{Call: c}}
 		}
@@ -701,11 +704,11 @@ func (h *refHoister) callStmt(c *ir.Call) []ir.Stmt {
 // writes back from it, and stands the temp's result in for the call.
 func (h *refHoister) hoist(c *ir.Call) ir.Expr {
 	if h.conditional > 0 {
-		h.err = fmt.Errorf("%s: %s writes %s back where this call passed it, and it is made where it may not run, or may run again: call it in a statement of its own", callPos(c, h.at), c.Func.Raw.Name, h.rp.outNames(c.Func.Raw))
+		h.err = fmt.Errorf("%s: %s writes %s back where this call passed it, and it is made where it may not run, or may run again: call it in a statement of its own", callPos(c, h.at), c.Func.In(h.pkg).Name, h.rp.outNames(c.Func.In(h.pkg)))
 		return c
 	}
 	h.rp.done[c] = true
-	def := h.rp.result[c.Func.Raw]
+	def := h.rp.result[c.Func.In(h.pkg)]
 	ts := h.targets(c)
 	tmp, stmts := h.bind(c, def, ts)
 	h.pre = append(h.pre, stmts...)
@@ -723,12 +726,12 @@ func (h *refHoister) bind(c *ir.Call, def *ir.StructDef, ts []ir.Expr) (*ir.Iden
 	v.Name = name
 	tmp := func() *ir.Ident { return &ir.Ident{Name: name, Sym: ir.SymRef(v), Type: t} }
 	stmts := []ir.Stmt{&ir.LocalVar{Name: name, Type: t, Init: c, Sym: v}}
-	for i, k := range h.rp.outs[c.Func.Raw] {
+	for i, k := range h.rp.outs[c.Func.In(h.pkg)] {
 		if ts[i] == nil {
 			continue
 		}
 		field := "out" + strconv.Itoa(k)
-		stmts = append(stmts, &ir.Assign{Target: ts[i], Op: ast.AssignSet, Value: &ir.Select{Operand: tmp(), Field: field, Type: valueType(c.Func.Raw.Params[k].Type)}})
+		stmts = append(stmts, &ir.Assign{Target: ts[i], Op: ast.AssignSet, Value: &ir.Select{Operand: tmp(), Field: field, Type: valueType(c.Func.In(h.pkg).Params[k].Type)}})
 	}
 	return tmp(), stmts
 }

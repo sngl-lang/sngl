@@ -593,11 +593,11 @@ func lowerProviders(pkg *ir.Package, reach Reachable, extraFuncs []*ir.Func, hid
 	}
 
 	// The package body is a root the same way a window is.
-	pkg.Body = lowerInStmts(pkg.Body, defaults, pc)
+	pkg.Body = lowerInStmts(pkg, pkg.Body, defaults, pc)
 	pkg.Body, pkg.Vars = promoteLocalVarsToVars(pkg.Body, pkg.Vars)
 	// Top-level pkg.Vars: also rooted, seed with defaults.
 	for _, v := range pkg.Vars {
-		v.Init = lowerInExpr(v.Init, defaults, pc)
+		v.Init = lowerInExpr(pkg, v.Init, defaults, pc)
 	}
 
 	// For component bodies: the active value for each ctx is a read of
@@ -607,7 +607,7 @@ func lowerProviders(pkg *ir.Package, reach Reachable, extraFuncs []*ir.Func, hid
 	// the field see the threaded value.
 	for _, comp := range pkg.Components {
 		entry := hiddenScope(root, pkg, hidden, comp, nil)
-		comp.Stmts = lowerInStmts(comp.Stmts, entry, pc)
+		comp.Stmts = lowerInStmts(pkg, comp.Stmts, entry, pc)
 		// Any LocalVar (`var x = ...` originating from inside a provider
 		// block, now spliced up to component-body level by the provider
 		// unwrap above) is promoted to a component-level *ir.Var so
@@ -616,16 +616,16 @@ func lowerProviders(pkg *ir.Package, reach Reachable, extraFuncs []*ir.Func, hid
 		// function body.
 		comp.Stmts, comp.Vars = promoteLocalVarsToVars(comp.Stmts, comp.Vars)
 		for _, v := range comp.Vars {
-			v.Init = lowerInExpr(v.Init, entry, pc)
+			v.Init = lowerInExpr(pkg, v.Init, entry, pc)
 		}
 	}
 
 	for _, fn := range contextFuncs(pkg, extraFuncs) {
-		fn.Block = lowerInStmts(fn.Block, hiddenScope(root, pkg, hidden, nil, fn), pc)
+		fn.Block = lowerInStmts(pkg, fn.Block, hiddenScope(root, pkg, hidden, nil, fn), pc)
 	}
 	for _, fn := range pkg.Funcs {
 		if fn.IsTest && hasBody(fn) {
-			fn.Block = lowerInStmts(fn.Block, defaults, pc)
+			fn.Block = lowerInStmts(pkg, fn.Block, defaults, pc)
 		}
 	}
 }
@@ -695,8 +695,8 @@ func hiddenScope(root ir.DynScope, pkg *ir.Package, hidden hiddenParamIndex, com
 // holds at a point -- a provider's value, a slot's, a test's override -- is the
 // scoped walk's to say; a component call is handed the hidden arguments of the
 // contexts its body reaches, and a func call those of its callee.
-func lowerInStmts(stmts []ir.Stmt, s ir.DynScope, pc *provLower) []ir.Stmt {
-	l := contextLowerer{pc: pc}
+func lowerInStmts(pkg *ir.Package, stmts []ir.Stmt, s ir.DynScope, pc *provLower) []ir.Stmt {
+	l := contextLowerer{pkg: pkg, pc: pc}
 	if err := ir.RewriteScoped(stmts, s, l.visit); err != nil {
 		panic(err)
 	}
@@ -704,11 +704,11 @@ func lowerInStmts(stmts []ir.Stmt, s ir.DynScope, pc *provLower) []ir.Stmt {
 }
 
 // lowerInExpr is lowerInStmts for one expression, returning what it became.
-func lowerInExpr(e ir.Expr, s ir.DynScope, pc *provLower) ir.Expr {
+func lowerInExpr(pkg *ir.Package, e ir.Expr, s ir.DynScope, pc *provLower) ir.Expr {
 	if e == nil {
 		return nil
 	}
-	l := contextLowerer{pc: pc}
+	l := contextLowerer{pkg: pkg, pc: pc}
 	e, err := ir.RewriteExprScoped(e, s, l.visit)
 	if err != nil {
 		panic(err)
@@ -720,6 +720,9 @@ func lowerInExpr(e ir.Expr, s ir.DynScope, pc *provLower) ir.Expr {
 // context holds where; what turns on that -- a read, a call that takes the
 // values, a function taken as a value -- is answered here.
 type contextLowerer struct {
+	// pkg is the package the pass runs over, which references are read under.
+	pkg *ir.Package
+
 	pc *provLower
 	// bareCallee is the callee of the call being visited, where it names the
 	// function the call invokes: a call is not a function value taken, and
@@ -734,10 +737,10 @@ func (l *contextLowerer) visit(n ir.Node, s ir.DynScope) (ir.Node, error) {
 		// from the caller's scope: props and handlers are the caller's own,
 		// and only what the callee renders stands under the callee's
 		// providers (the walk's slot binder).
-		if x.Component.Raw != nil {
+		if x.Component.In(l.pkg) != nil {
 			// By name: the order is the props' order, which is output.
 			for _, ctx := range sortedContexts(s.Bound()) {
-				if !l.pc.reach.Components[ctx][x.Component.Raw] {
+				if !l.pc.reach.Components[ctx][x.Component.In(l.pkg)] {
 					continue
 				}
 				paramName := "__ctx_" + ctx.Name
@@ -760,8 +763,8 @@ func (l *contextLowerer) visit(n ir.Node, s ir.DynScope) (ir.Node, error) {
 		}
 
 	case *ir.Call:
-		lowerCallInPlace(x, s, l.pc)
-		if calledFunc(x) != x.Func.Raw {
+		lowerCallInPlace(l.pkg, x, s, l.pc)
+		if calledFunc(l.pkg, x) != x.Func.In(l.pkg) {
 			l.bareCallee = x.Callee
 		}
 
@@ -769,17 +772,17 @@ func (l *contextLowerer) visit(n ir.Node, s ir.DynScope) (ir.Node, error) {
 		// Inside a provider, the provider's value; at a scope's entry, its
 		// hidden var or param. One with no value here is left for codegen to
 		// refuse.
-		if val, _, ok := s.Lookup(x.Ref.Raw); ok {
+		if val, _, ok := s.Lookup(x.Ref.In(l.pkg)); ok {
 			return ir.CloneExprSharingDecls(val), ir.SkipDir
 		}
 
 	case *ir.Ident:
-		if fn, ok := x.Sym.Raw.(*ir.Func); ok && ir.Expr(x) != l.bareCallee && len(l.pc.hidden.funcs[fn]) > 0 && !fn.IsMethod() {
-			return funcValueUnder(x, fn, s, l.pc), ir.SkipDir
+		if fn, ok := x.Sym.In(l.pkg).(*ir.Func); ok && ir.Expr(x) != l.bareCallee && len(l.pc.hidden.funcs[fn]) > 0 && !fn.IsMethod() {
+			return funcValueUnder(l.pkg, x, fn, s, l.pc), ir.SkipDir
 		}
 
 	case *ir.Closure:
-		closureUnder(x, s, l.pc)
+		closureUnder(l.pkg, x, s, l.pc)
 	}
 	return n, nil
 }
@@ -789,12 +792,12 @@ func (l *contextLowerer) visit(n ir.Node, s ir.DynScope) (ir.Node, error) {
 // a value: into the closure's state, beside what it captured. A hidden
 // parameter would be one its thunk, which hands it only the lambda's own
 // arguments, never passes (bindClosureContexts takes it back off).
-func closureUnder(x *ir.Closure, s ir.DynScope, pc *provLower) {
-	hidden := pc.hidden.funcs[x.Func.Raw]
-	if len(hidden) == 0 || x.State == nil || len(x.Func.Raw.Params) == 0 {
+func closureUnder(pkg *ir.Package, x *ir.Closure, s ir.DynScope, pc *provLower) {
+	hidden := pc.hidden.funcs[x.Func.In(pkg)]
+	if len(hidden) == 0 || x.State == nil || len(x.Func.In(pkg).Params) == 0 {
 		return
 	}
-	sd, _ := x.Func.Raw.Params[0].Type.Decl.(*ir.StructDef)
+	sd, _ := x.Func.In(pkg).Params[0].Type.Decl.(*ir.StructDef)
 	if sd == nil {
 		return
 	}
@@ -859,8 +862,8 @@ func spliceProviders(stmts []ir.Stmt) []ir.Stmt {
 
 // lowerCallInPlace threads hidden __ctx_<name> args onto a func call site
 // for every context in Reach(callee), each the value s gives it.
-func lowerCallInPlace(c *ir.Call, s ir.DynScope, pc *provLower) {
-	fn := calledFunc(c)
+func lowerCallInPlace(pkg *ir.Package, c *ir.Call, s ir.DynScope, pc *provLower) {
+	fn := calledFunc(pkg, c)
 	if fn == nil {
 		return
 	}
@@ -877,15 +880,15 @@ func lowerCallInPlace(c *ir.Call, s ir.DynScope, pc *provLower) {
 
 // calledFunc is the declaration a call invokes directly: its Func, or the one
 // a bare callee names, which is how the checker leaves a component method.
-func calledFunc(c *ir.Call) *ir.Func {
+func calledFunc(pkg *ir.Package, c *ir.Call) *ir.Func {
 	if c == nil {
 		return nil
 	}
-	if c.Func.Raw != nil {
-		return c.Func.Raw
+	if c.Func.In(pkg) != nil {
+		return c.Func.In(pkg)
 	}
 	if id, ok := c.Callee.(*ir.Ident); ok {
-		fn, _ := id.Sym.Raw.(*ir.Func)
+		fn, _ := id.Sym.In(pkg).(*ir.Func)
 		return fn
 	}
 	return nil
@@ -895,7 +898,7 @@ func calledFunc(c *ir.Call) *ir.Func {
 // calling fn with that scope's values. A func value's caller cannot know which
 // function it holds, so it has nothing to thread; the value is therefore
 // bound where it is taken, the same answer a lambda written there gets.
-func funcValueUnder(id *ir.Ident, fn *ir.Func, s ir.DynScope, pc *provLower) ir.Expr {
+func funcValueUnder(pkg *ir.Package, id *ir.Ident, fn *ir.Func, s ir.DynScope, pc *provLower) ir.Expr {
 	hidden := map[*ir.Param]bool{}
 	for _, p := range pc.hidden.funcs[fn] {
 		hidden[p] = true
@@ -914,7 +917,7 @@ func funcValueUnder(id *ir.Ident, fn *ir.Func, s ir.DynScope, pc *provLower) ir.
 		wrapper.Params = append(wrapper.Params, np)
 		call.Args = append(call.Args, ir.CallArg{Name: p.Name, Value: &ir.Ident{Name: np.Name, Type: np.Type, Sym: ir.SymRef(np)}})
 	}
-	lowerCallInPlace(call, s, pc)
+	lowerCallInPlace(pkg, call, s, pc)
 	if fn.Return == nil || fn.Return.Kind == ir.TypeVoid {
 		wrapper.Block = []ir.Stmt{&ir.CallStmt{Call: call}}
 	} else {
@@ -962,7 +965,7 @@ func providedContextVars(pkg *ir.Package, comp *ir.Component, args []ir.Arg) map
 			continue
 		}
 		for _, arg := range args {
-			if arg.Name == v.Name && substitutable(v, arg.Value) {
+			if arg.Name == v.Name && substitutable(pkg, v, arg.Value) {
 				if out == nil {
 					out = map[*ir.Var]ir.Expr{}
 				}
@@ -1009,27 +1012,27 @@ func substituteVarsExpr(pkg *ir.Package, e ir.Expr, vals map[*ir.Var]ir.Expr) ir
 // function that reads the environment, the Pokédex's
 // `i18n.locale(offered(language))`, held as a var was copied once, and html's
 // pages never changed language.
-func substitutable(v *ir.Var, val ir.Expr) bool {
-	if rereadable(val) {
+func substitutable(pkg *ir.Package, v *ir.Var, val ir.Expr) bool {
+	if rereadable(pkg, val) {
 		return true
 	}
-	return ir.Reevaluable(val) && !sameCall(val, v.Init)
+	return ir.Reevaluable(val) && !sameCall(pkg, val, v.Init)
 }
 
 // sameCall reports whether a and b are calls of one function with no
 // arguments.
-func sameCall(a, b ir.Expr) bool {
+func sameCall(pkg *ir.Package, a, b ir.Expr) bool {
 	ca, ok := a.(*ir.Call)
 	cb, ok2 := b.(*ir.Call)
-	return ok && ok2 && ca.Func.Raw != nil && ca.Func.Raw == cb.Func.Raw && len(ca.Args) == 0 && len(cb.Args) == 0
+	return ok && ok2 && ca.Func.In(pkg) != nil && ca.Func.In(pkg) == cb.Func.In(pkg) && len(ca.Args) == 0 && len(cb.Args) == 0
 }
 
 // rereadable reports whether e calls nothing but pure functions, so reading
 // it twice is reading one value twice.
-func rereadable(e ir.Expr) bool {
+func rereadable(pkg *ir.Package, e ir.Expr) bool {
 	ok := true
 	_ = ir.WalkExprs(e, func(x ir.Expr) error {
-		if c, isCall := x.(*ir.Call); isCall && (c.Func.Raw == nil || c.Func.Raw.Purity != ir.PurityPure) {
+		if c, isCall := x.(*ir.Call); isCall && (c.Func.In(pkg) == nil || c.Func.In(pkg).Purity != ir.PurityPure) {
 			ok = false
 			return ir.SkipAll
 		}

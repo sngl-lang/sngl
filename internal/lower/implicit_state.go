@@ -182,7 +182,7 @@ func (st *implicitState) stmts(stmts []ir.Stmt, hosted *ir.Component, inLoop, in
 	for i, s := range stmts {
 		inner := hosted
 		if n, ok := s.(*ir.NodeInst); ok {
-			inner = hostedBy(handleType(n))
+			inner = hostedBy(st.pkg, handleType(st.pkg, n))
 		}
 		_, isFor := s.(*ir.For)
 		_, isIf := s.(*ir.If)
@@ -217,7 +217,7 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 	if n.Handle == nil && n.ID == "" {
 		unbound = slices.DeleteFunc(unbound, func(p *ir.Prop) bool { return !hostReports(comp, p) })
 	}
-	if len(unbound) == 0 && !(inLoop && len(comp.Vars) == 0 && holdsLifetime(comp.Stmts)) && !(inBranch && len(comp.Vars) == 0 && derivesOwned(comp)) {
+	if len(unbound) == 0 && !(inLoop && len(comp.Vars) == 0 && holdsLifetime(st.pkg, comp.Stmts)) && !(inBranch && len(comp.Vars) == 0 && derivesOwned(comp)) {
 		return nil, nil
 	}
 	rest := comp.RestSlot()
@@ -523,7 +523,7 @@ func repointHandleCalls(pkg *ir.Package, methods map[*ir.Var]map[*ir.Func][]*ir.
 			if !ok || call.Func.In(pkg) == nil {
 				return n, nil
 			}
-			h, asArg := handleReceiver(call)
+			h, asArg := handleReceiver(pkg, call)
 			if h == nil {
 				return n, nil
 			}
@@ -615,7 +615,7 @@ func refuseUnsplicedHandleCalls(pkg *ir.Package) error {
 		if fn.Intrinsic != "" || fn.Foreign.Name != "" || len(fn.Block) == 0 {
 			return nil
 		}
-		if h, _ := handleReceiver(call); h != nil && !intrinsicHandle(h) {
+		if h, _ := handleReceiver(pkg, call); h != nil && !intrinsicHandle(h) {
 			bad = ir.Decline("", "%s: `%s.%s()` calls a method of the node `#%s`, which this target does not splice where it is written, so there is no one instance's method to call", handleCallPos(call), h.WrittenName(), fn.Name, h.WrittenName())
 		}
 		return nil
@@ -637,15 +637,15 @@ func intrinsicHandle(h *ir.Var) bool {
 // handleReceiver is the node handle a method call is made through, and
 // whether it is passed as the call's first argument -- the receiver-as-param
 // form a component method is called in -- rather than as its Receiver.
-func handleReceiver(call *ir.Call) (*ir.Var, bool) {
+func handleReceiver(pkg *ir.Package, call *ir.Call) (*ir.Var, bool) {
 	if id, ok := call.Receiver.(*ir.Ident); ok {
-		if h, ok := id.Sym.Raw.(*ir.Var); ok && h.NodeHandle {
+		if h, ok := id.Sym.In(pkg).(*ir.Var); ok && h.NodeHandle {
 			return h, false
 		}
 	}
-	if len(call.Args) > 0 && len(call.Func.Raw.Params) > 0 && call.Func.Raw.Params[0].Receiver {
+	if len(call.Args) > 0 && len(call.Func.In(pkg).Params) > 0 && call.Func.In(pkg).Params[0].Receiver {
 		if id, ok := call.Args[0].Value.(*ir.Ident); ok {
-			if h, ok := id.Sym.Raw.(*ir.Var); ok && h.NodeHandle {
+			if h, ok := id.Sym.In(pkg).(*ir.Var); ok && h.NodeHandle {
 				return h, true
 			}
 		}

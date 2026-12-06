@@ -204,7 +204,7 @@ func (st *effectState) notesFor(s ir.Stmt) (before, after []ir.Stmt, dirty []*lo
 	case *ir.Toggle:
 		target = n.Target
 	case *ir.CallStmt:
-		target = mutatingCallReceiver(n.Call)
+		target = mutatingCallReceiver(st.pkg, n.Call)
 		if target != nil {
 			method = n.Call.Func.In(st.pkg).Intrinsic
 		}

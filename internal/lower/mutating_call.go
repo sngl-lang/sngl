@@ -36,7 +36,7 @@ func verifyMutationsAreStatements(pkg *ir.Package) error {
 				stmtCalls[x.Call] = true
 			}
 		case *ir.Call:
-			if mutatingCallReceiver(x) != nil {
+			if mutatingCallReceiver(pkg, x) != nil {
 				mutating = append(mutating, x)
 			}
 		}

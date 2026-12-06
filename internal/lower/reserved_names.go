@@ -64,7 +64,7 @@ func reserveNames(pkg *ir.Package, f Features, opts Options, nodeIDs bool) error
 	for _, n := range reservedFor(pkg, f, opts) {
 		reserved[n] = true
 	}
-	r := &reservedRenamer{
+	r := &reservedRenamer{pkg: pkg,
 		reserved: reserved,
 		names:    namesOrOwn(opts.names),
 		syms:     map[ir.Symbol]string{},
@@ -110,6 +110,9 @@ func reservedFor(pkg *ir.Package, f Features, opts Options) []string {
 }
 
 type reservedRenamer struct {
+	// pkg is the package the pass runs over, which references are read under.
+	pkg *ir.Package
+
 	reserved map[string]bool
 	names    renamer
 	// syms is each renamed declaration and its new name; the declaration's own
@@ -566,7 +569,7 @@ func (r *reservedRenamer) testReach(sel *ir.Select) bool {
 	if !ok {
 		return false
 	}
-	p, ok := id.Sym.Raw.(*ir.Param)
+	p, ok := id.Sym.In(r.pkg).(*ir.Param)
 	return ok && r.tests[p]
 }
 
@@ -581,14 +584,14 @@ func (r *reservedRenamer) funcStrings(fn *ir.Func, renameLocalRefs func(map[stri
 }
 
 func (r *reservedRenamer) callArgNames(call *ir.Call) {
-	if call.Func.Raw == nil || len(r.params) == 0 {
+	if call.Func.In(r.pkg) == nil || len(r.params) == 0 {
 		return
 	}
 	for i, a := range call.Args {
 		if a.Name == "" {
 			continue
 		}
-		for _, p := range call.Func.Raw.Params {
+		for _, p := range call.Func.In(r.pkg).Params {
 			if old, ok := r.params[p]; ok && old == a.Name {
 				call.Args[i].Name = p.Name
 			}

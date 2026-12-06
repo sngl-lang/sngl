@@ -35,7 +35,7 @@ func TestSettledLogic(t *testing.T) {
 		{"roll() || true", ast.BinOr, effect, tru, nil},
 		{"x == true", ast.BinEq, x, tru, nil},
 	} {
-		got := settledLogic(&ir.Binary{Type: ir.TypBool, Op: tc.op, Left: tc.left, Right: tc.right})
+		got := settledLogic(nil, &ir.Binary{Type: ir.TypBool, Op: tc.op, Left: tc.left, Right: tc.right})
 		if tc.want == nil {
 			if got != nil {
 				t.Errorf("%s: settled to %v, want left standing", tc.name, got)

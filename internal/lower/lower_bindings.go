@@ -26,7 +26,7 @@ func lowerAllPropBindings(pkg *ir.Package, _ Features, _ Options) error {
 		return nil
 	}
 	walkPackage(pkg, walkFuncs{
-		stmts: rewritePropBindingStmts,
+		stmts: func(stmts []ir.Stmt) []ir.Stmt { return rewritePropBindingStmts(pkg, stmts) },
 	})
 	// A library component's body is no body of the package's, and a binding
 	// written there -- an override handing its own two-way prop on to the
@@ -52,7 +52,7 @@ func lowerAllPropBindings(pkg *ir.Package, _ Features, _ Options) error {
 			if len(c.Stmts) == 0 {
 				return nil
 			}
-			c.Stmts = rewritePropBindingStmts(c.Stmts)
+			c.Stmts = rewritePropBindingStmts(pkg, c.Stmts)
 			visit(c.Stmts)
 			return nil
 		})
@@ -65,10 +65,10 @@ func lowerAllPropBindings(pkg *ir.Package, _ Features, _ Options) error {
 // wherever it stands in the view: a slot's population and a boundary's
 // fallback are content the program wrote as much as a node's children are.
 // Handlers are walked by walkPackage.
-func rewritePropBindingStmts(stmts []ir.Stmt) []ir.Stmt {
+func rewritePropBindingStmts(pkg *ir.Package, stmts []ir.Stmt) []ir.Stmt {
 	ir.WalkView(stmts, func(s ir.Stmt) bool {
 		if n, ok := s.(*ir.NodeInst); ok && len(n.Bindings) > 0 {
-			lowerPropBindings(n)
+			lowerPropBindings(pkg, n)
 		}
 		return true
 	})
@@ -87,8 +87,8 @@ func rewritePropBindingStmts(stmts []ir.Stmt) []ir.Stmt {
 //  3. Synthesizes an EventHandler{Name:"count"} on inst that writes the
 //     event arg back to the binding target.
 //  4. Clears inst.Bindings.
-func lowerPropBindings(inst *ir.NodeInst) {
-	comp := inst.Component.Raw
+func lowerPropBindings(pkg *ir.Package, inst *ir.NodeInst) {
+	comp := inst.Component.In(pkg)
 	if comp == nil {
 		inst.Bindings = nil
 		return
@@ -112,8 +112,8 @@ func lowerPropBindings(inst *ir.NodeInst) {
 			// which is lowered first so the write it becomes is one of these:
 			// left for later, it was a second report of the prop beside the
 			// emit, and the node carried the handler twice.
-			comp.Stmts = rewritePropBindingStmts(comp.Stmts)
-			rewritePropMutationsToEmit(comp, b.PropName, prop.Type)
+			comp.Stmts = rewritePropBindingStmts(pkg, comp.Stmts)
+			rewritePropMutationsToEmit(pkg, comp, b.PropName, prop.Type)
 		}
 
 		// 3. Synthesize handler on this NodeInst -- unless step 2 already
@@ -153,8 +153,8 @@ func lowerPropBindings(inst *ir.NodeInst) {
 
 // rewritePropMutationsToEmit rewrites every Assign/Toggle targeting propName
 // in comp.Body and comp.Funcs to emit the corresponding event instead.
-func rewritePropMutationsToEmit(comp *ir.Component, propName string, propType *ir.Type) {
-	prop := propRef{name: propName}
+func rewritePropMutationsToEmit(pkg *ir.Package, comp *ir.Component, propName string, propType *ir.Type) {
+	prop := propRef{pkg: pkg, name: propName}
 	for _, p := range comp.Props {
 		if p.Name == propName {
 			prop.sym = p.Sym
@@ -269,6 +269,8 @@ func readWritten(s ir.Stmt, prop propRef, wrote *ir.Var) {
 // lowering wrote the read with none. A parameter of a lambda in the block
 // is a symbol of its own, whatever it is called.
 type propRef struct {
+	// pkg is the package the pass runs over, which references are read under.
+	pkg  *ir.Package
 	name string
 	sym  *ir.Param
 }
@@ -278,10 +280,10 @@ func (p propRef) is(e ir.Expr) bool {
 	if !ok || id.Name != p.name {
 		return false
 	}
-	if id.Sym.Raw == nil {
+	if id.Sym.In(p.pkg) == nil {
 		return true
 	}
-	return p.sym != nil && id.Sym.Raw == ir.Symbol(p.sym)
+	return p.sym != nil && id.Sym.In(p.pkg) == ir.Symbol(p.sym)
 }
 
 // rewriteStmtPropMutation converts Assign/Toggle targeting propName nested in
@@ -371,12 +373,12 @@ var passFoldWrites = pass{
 	name:    "FoldWrites",
 	enabled: func(Features) bool { return true },
 	apply: func(pkg *ir.Package, _ Features, _ Options) error {
-		ir.RewriteBlocks(pkg, foldWrites)
+		ir.RewriteBlocks(pkg, func(stmts []ir.Stmt) []ir.Stmt { return foldWrites(pkg, stmts) })
 		return nil
 	},
 }
 
-func foldWrites(stmts []ir.Stmt) []ir.Stmt {
+func foldWrites(pkg *ir.Package, stmts []ir.Stmt) []ir.Stmt {
 	for i := 0; i+1 < len(stmts); i++ {
 		lv, ok := stmts[i].(*ir.LocalVar)
 		if !ok || lv.Sym == nil || lv.Init == nil || !heldWrite(lv) {
@@ -386,7 +388,7 @@ func foldWrites(stmts []ir.Stmt) []ir.Stmt {
 		if !ok || as.Op != ast.AssignSet {
 			continue
 		}
-		if id, ok := as.Value.(*ir.Ident); !ok || id.Sym.Raw != lv.Sym || readsOf(stmts[i+1:], lv.Sym) != 1 {
+		if id, ok := as.Value.(*ir.Ident); !ok || id.Sym.In(pkg) != lv.Sym || readsOf(pkg, stmts[i+1:], lv.Sym) != 1 {
 			continue
 		}
 		as.Value = lv.Init
@@ -404,10 +406,10 @@ func heldWrite(lv *ir.LocalVar) bool {
 }
 
 // readsOf counts the reads of sym in stmts.
-func readsOf(stmts []ir.Stmt, sym ir.Symbol) int {
+func readsOf(pkg *ir.Package, stmts []ir.Stmt, sym ir.Symbol) int {
 	n := 0
 	_ = ir.WalkExprs(stmts, func(e ir.Expr) error {
-		if id, ok := e.(*ir.Ident); ok && id.Sym.Raw == sym {
+		if id, ok := e.(*ir.Ident); ok && id.Sym.In(pkg) == sym {
 			n++
 		}
 		return nil

@@ -24,7 +24,7 @@ var passErrorCatch = pass{
 func lowerErrorCatch(pkg *ir.Package, _ Features, _ Options) error {
 	blocks := imperativeBlocks(pkg)
 	spawned := spawnedBlocks(pkg)
-	st := &errorCatchState{}
+	st := &errorCatchState{pkg: pkg}
 	for _, block := range blocks {
 		st.perCall(block)
 	}
@@ -46,6 +46,9 @@ func lowerErrorCatch(pkg *ir.Package, _ Features, _ Options) error {
 }
 
 type errorCatchState struct {
+	// pkg is the package the pass runs over, which references are read under.
+	pkg *ir.Package
+
 	counter int
 }
 
@@ -63,7 +66,7 @@ func (st *errorCatchState) perCall(block *[]ir.Stmt) {
 			}
 		case *ir.CallStmt:
 			c := n.Call
-			if c != nil && c.ErrorMode == ir.ErrorPerCall && c.ErrorHandler != nil && !ir.IsErrorRaiseFunc(c.Func.Raw) {
+			if c != nil && c.ErrorMode == ir.ErrorPerCall && c.ErrorHandler != nil && !ir.IsErrorRaiseFunc(c.Func.In(st.pkg)) {
 				out = append(out, st.bindRaisingArgs(c)...)
 			}
 		}

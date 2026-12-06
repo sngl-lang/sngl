@@ -116,7 +116,7 @@ func offloadedReads(pkg *ir.Package, block []ir.Stmt, shared func(ir.Symbol) boo
 		}
 		switch x := n.(type) {
 		case *ir.Assign:
-			if sym := exprRoot(x.Target); sym != nil {
+			if sym := exprRoot(pkg, x.Target); sym != nil {
 				written[sym] = true
 			}
 		case *ir.Ident:

@@ -38,7 +38,7 @@ func lowerCopyKeys(pkg *ir.Package, feats Features, opts Options) error {
 	if len(indexed) == 0 && len(tested) == 0 {
 		return nil
 	}
-	st := &copyKeys{indexed: indexed, tested: tested, rootProps: feats.InstanceState, prefix: map[*ir.Component]*ir.Param{}}
+	st := &copyKeys{pkg: pkg, indexed: indexed, tested: tested, rootProps: feats.InstanceState, prefix: map[*ir.Component]*ir.Param{}}
 	holding := map[*ir.Component]bool{}
 	for changed := true; changed; {
 		changed = false
@@ -87,6 +87,9 @@ func lowerCopyKeys(pkg *ir.Package, feats Features, opts Options) error {
 }
 
 type copyKeys struct {
+	// pkg is the package the pass runs over, which references are read under.
+	pkg *ir.Package
+
 	indexed map[string]bool
 	// tested is every id a test null-tests. A spliced instance of one is
 	// found by its roots (ir.InstancesOf): bubbletea reads those, and where
@@ -104,7 +107,7 @@ type copyKeys struct {
 func (st *copyKeys) holds(stmts []ir.Stmt, holding map[*ir.Component]bool) bool {
 	found := false
 	ir.WalkView(stmts, func(s ir.Stmt) bool {
-		if n, ok := s.(*ir.NodeInst); ok && (st.indexed[n.ID] || holding[n.Component.Raw]) {
+		if n, ok := s.(*ir.NodeInst); ok && (st.indexed[n.ID] || holding[n.Component.In(st.pkg)]) {
 			found = true
 		}
 		if ins := ir.InstancesOf(s); ins != nil && slices.ContainsFunc(*ins, func(id string) bool { return st.indexed[id] }) {
@@ -150,7 +153,7 @@ func (st *copyKeys) stamp(stmts []ir.Stmt, loops []*ir.For, prefix *ir.Param, ro
 			continue
 		}
 		n, isNode := s.(*ir.NodeInst)
-		if isNode && (st.indexed[n.ID] || st.prefix[n.Component.Raw] != nil) {
+		if isNode && (st.indexed[n.ID] || st.prefix[n.Component.In(st.pkg)] != nil) {
 			if key := triggerKey(loops, prefix); key != nil {
 				setCopyProp(n, key)
 			}
@@ -159,7 +162,7 @@ func (st *copyKeys) stamp(stmts []ir.Stmt, loops []*ir.For, prefix *ir.Param, ro
 		// draws is in its own body: a request a page writes with its value
 		// unbound, under a `for`, had every copy's reuse push a prop it has no
 		// setter for. The instance is found by its other roots.
-		if isNode && st.rootProps && !hasRealComponentBody(n.Component.Raw) {
+		if isNode && st.rootProps && !hasRealComponentBody(n.Component.In(st.pkg)) {
 			for _, id := range slices.Sorted(maps.Keys(here)) {
 				var key ir.Expr = stringLit("")
 				if st.indexed[id] {
@@ -223,5 +226,5 @@ func placedUnder(stmts []ir.Stmt, loops []*ir.For, visit func(*ir.NodeInst, []*i
 // time that a test reaches one copy of, which is handed its key to be found by
 // as a node a test indexes is stamped with one.
 func (st *copyKeys) keyedInstance(n *ir.NodeInst) bool {
-	return st.indexed[n.ID] && n.Component.Raw != nil && n.Component.Raw.RuntimeInstance && hasRealComponentBody(n.Component.Raw)
+	return st.indexed[n.ID] && n.Component.In(st.pkg) != nil && n.Component.In(st.pkg).RuntimeInstance && hasRealComponentBody(n.Component.In(st.pkg))
 }

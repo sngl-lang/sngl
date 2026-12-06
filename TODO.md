@@ -59,11 +59,13 @@ The owner chose the reference type over a copy-on-write `Rewrite` alone: "1 soun
 ### Done since
 
 - `ir.Ref` (`bf1b4d20a`): the cross-declaration reference fields are `ir.Ref`, read as `ref.In(pkg)` or `ref.Raw`. Converted by `tmp/reftool` (gitignored; `go run ./tmp/reftool Struct.Field ...` rewrites reads, writes and literals from type information, and `tmp/reftool/fixsym.py` turns `RefTo` into `SymRef` where the field is a `Symbol`). Behavior is unchanged while a build owns every body it reaches.
-- `TestRawReferenceReadsOnlyFall` (root package) records the `Raw` reads left after the check: lowering 289, codegen 392, optimizer 22, `internal/build` 8 (after `tmp/plumb` gave 419 free functions a `pkg` parameter; what is left sits in methods and in functions passed as values).
+- `TestRawReferenceReadsOnlyFall` (root package) records the `Raw` reads left after the check: codegen 392; lowering, the optimizer and `internal/build` are at zero. `tmp/plumb` gave 419 free functions a `pkg` parameter; the methods and callbacks after it got a `pkg` field on the pass's struct or a closure.
+- Two wrong answers the conversion surfaced, both a checked declaration met where the build's was read: a platform's protocol function comes off the library as loaded (`Features.connect`, `Features.platform`) and `protocolSplice` now resolves it with `ir.Of`; a family read off a type (`ir.TypeFamily`) in `DataFamilies` is read under the build. The second is `Type.Decl` (step 2) showing itself.
+- `Ref.In` stays a lookup: made to create the build's copy as `ir.Of` does, a parameter of a function the build shares whole got a copy its body does not name (win32 goldens).
 
 ### Order of work
 
-1. **Bring the `Raw` counts to zero** in `internal/lower`, `internal/optimize`, `internal/build` and `codegen`. Each is a helper with no `*ir.Package` in reach: give it one (a parameter, or the pass's or generator's struct) and read `ref.In(pkg)`. Mechanical, a package at a time, goldens after each; lower the number in `rawReads` with it.
+1. **Bring the `Raw` count to zero** in `codegen` (the other three are there). Each is a helper with no `*ir.Package` in reach: give it one (a parameter, or the pass's or generator's struct) and read `ref.In(pkg)`. Mechanical, a package at a time, goldens after each; lower the number in `rawReads` with it.
 2. **`Type.Decl`** (452 reads) is still a pointer; a build makes its own `*Type` per checked type (`Build.typeOf`). Decide whether a type is read under a view too, or stays the build's.
 3. **`ir.DynScope` as a view**: give it the build so a scoped walk's callback reads `ref.In(scope)`, which is where a platform picked inside a target would be told apart.
 4. **Share a body the build only reads.** With every read under a view: a shell keeps the checked body until a walk that writes enters it; `ir.Walk` is read-only by contract and `ir.Rewrite` copies the path to a node its callback replaces. The guard (`-golden.fingerprint=each`) names each callback that writes a node in place; convert those. Measure with the instrument in `tmp/cow/zz_stats.go.txt`.

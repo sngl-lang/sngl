@@ -666,7 +666,7 @@ func (p *placement) call(s ir.Stmt, call *ir.Call) []ir.Stmt {
 			fn = p.contentsOp(ir.ProtocolRemove)
 		}
 		if fn != nil {
-			put, err := protocolSplice(fn, []ir.Expr{arg(0), arg(1)}, p.language)
+			put, err := protocolSplice(p.pkg, fn, []ir.Expr{arg(0), arg(1)}, p.language)
 			if err != nil {
 				p.fail("%v", err)
 				return nil
@@ -686,7 +686,7 @@ func (p *placement) call(s ir.Stmt, call *ir.Call) []ir.Stmt {
 			p.fail("a render slot's anchor kept where the platform declares no #[gen.protocol(anchor)]")
 			return nil
 		}
-		kept, err := protocolSplice(anchor, []ir.Expr{arg(0), ir.CloneExprSharingDecls(target)}, p.language)
+		kept, err := protocolSplice(p.pkg, anchor, []ir.Expr{arg(0), ir.CloneExprSharingDecls(target)}, p.language)
 		if err != nil {
 			p.fail("%v", err)
 			return nil
@@ -788,7 +788,7 @@ func (p *placement) platformCall(op ir.ProtocolOp, node ir.Expr) []ir.Stmt {
 		p.fail("a node is %sed at the program's root, and the platform declares no #[gen.protocol(%s)]", op, op)
 		return nil
 	}
-	spliced, err := protocolSplice(fn, []ir.Expr{node}, p.language)
+	spliced, err := protocolSplice(p.pkg, fn, []ir.Expr{node}, p.language)
 	if err != nil {
 		p.fail("%v", err)
 		return nil
@@ -817,14 +817,14 @@ func (p *placement) insertBefore(parent, child, ref ir.Expr) []ir.Stmt {
 		p.fail("%s places a child a render slot renders, and declares no #[gen.protocol(insertBefore)] and append to", componentName(parent.ExprType()))
 		return nil
 	}
-	appended, err := protocolSplice(appendFn, []ir.Expr{parent, child}, p.language)
+	appended, err := protocolSplice(p.pkg, appendFn, []ir.Expr{parent, child}, p.language)
 	if err != nil {
 		p.fail("%v", err)
 		return nil
 	}
 	rt := ref.ExprType()
 	if rt == nil || rt.Kind != ir.TypeOption {
-		inserted, err := protocolSplice(insert, []ir.Expr{parent, child, ref}, p.language)
+		inserted, err := protocolSplice(p.pkg, insert, []ir.Expr{parent, child, ref}, p.language)
 		if err != nil {
 			p.fail("%v", err)
 			return nil
@@ -832,7 +832,7 @@ func (p *placement) insertBefore(parent, child, ref ir.Expr) []ir.Stmt {
 		return through(inserted)
 	}
 	before := &ir.Conversion{Type: rt.Elems[0], Operand: ir.CloneExprSharingDecls(ref)}
-	inserted, err := protocolSplice(insert, []ir.Expr{ir.CloneExprSharingDecls(parent), ir.CloneExprSharingDecls(child), before}, p.language)
+	inserted, err := protocolSplice(p.pkg, insert, []ir.Expr{ir.CloneExprSharingDecls(parent), ir.CloneExprSharingDecls(child), before}, p.language)
 	if err != nil {
 		p.fail("%v", err)
 		return nil

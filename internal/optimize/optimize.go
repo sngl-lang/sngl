@@ -508,7 +508,7 @@ func optimizeIR(pkg *ir.Package, cfg *Config, native *nativeEval, reach *ir.Reac
 		done:       map[*ir.Package]bool{},
 		native:     native,
 		root:       pkg,
-		writes:     newWritesAnalysis(cfg.Platform, cfg.Language),
+		writes:     newWritesAnalysis(pkg, cfg.Platform, cfg.Language),
 		interpEnvs: map[*ir.Package]*interp.Env{},
 		readsCtx:   map[*ir.Func]bool{},
 		hostMemo:   map[*ir.Func]bool{},

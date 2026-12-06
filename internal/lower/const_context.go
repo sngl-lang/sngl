@@ -327,7 +327,7 @@ func (s *constSpec) fail(format string, args ...any) {
 // block and of all blocks beneath it. Returns the (possibly reshaped) top
 // block for the caller to store back.
 func (s *constSpec) stmts(stmts []ir.Stmt, sc ir.DynScope) []ir.Stmt {
-	w := &constWalker{s: s, o: s}
+	w := &constWalker{pkg: s.pkg, s: s, o: s}
 	if err := ir.RewriteScoped(stmts, sc, w.rewrite); err != nil {
 		panic(err)
 	}
@@ -338,7 +338,7 @@ func (s *constSpec) expr(e ir.Expr, sc ir.DynScope) ir.Expr {
 	if e == nil {
 		return nil
 	}
-	w := &constWalker{s: s, o: s}
+	w := &constWalker{pkg: s.pkg, s: s, o: s}
 	out, err := ir.RewriteExprScoped(e, sc, w.rewrite)
 	if err != nil {
 		panic(err)
@@ -389,7 +389,7 @@ func (a *constUses) useFunc(fn *ir.Func, sc ir.DynScope) {
 }
 
 func (a *constUses) walk(root any, sc ir.DynScope) {
-	w := &constWalker{s: a.s, o: a}
+	w := &constWalker{pkg: a.s.pkg, s: a.s, o: a}
 	_ = ir.WalkScoped(root, sc, w.find)
 }
 
@@ -410,6 +410,9 @@ func (a *constUses) expr(e ir.Expr, sc ir.DynScope) ir.Expr {
 // context holds where -- a provider's value, a slot's -- and what turns on it
 // -- a read, a call that must be specialized -- is answered here.
 type constWalker struct {
+	// pkg is the package the pass runs over, which references are read under.
+	pkg *ir.Package
+
 	s          *constSpec
 	o          constOrder
 	bareCallee ir.Expr
@@ -418,27 +421,27 @@ type constWalker struct {
 func (w *constWalker) find(n ir.Node, sc ir.DynScope) error {
 	switch x := n.(type) {
 	case *ir.NodeInst:
-		if x.Component.Raw != nil && w.s.readsAnyConst(x.Component.Raw) {
-			w.o.useComp(x.Component.Raw, sc)
+		if x.Component.In(w.pkg) != nil && w.s.readsAnyConst(x.Component.In(w.pkg)) {
+			w.o.useComp(x.Component.In(w.pkg), sc)
 		}
 	case *ir.Call:
-		if fn := calledFunc(x); fn != nil && w.s.readsAnyConstFunc(fn) {
+		if fn := calledFunc(w.pkg, x); fn != nil && w.s.readsAnyConstFunc(fn) {
 			w.o.useFunc(fn, sc)
 		}
-		if calledFunc(x) != x.Func.Raw {
+		if calledFunc(w.pkg, x) != x.Func.In(w.pkg) {
 			w.bareCallee = x.Callee
 		}
 	case *ir.ContextRead:
-		if x.Ref.Raw.Const {
+		if x.Ref.In(w.pkg).Const {
 			return ir.SkipDir
 		}
 	case *ir.Ident:
-		if fn, ok := x.Sym.Raw.(*ir.Func); ok && ir.Expr(x) != w.bareCallee && w.s.readsAnyConstFunc(fn) {
+		if fn, ok := x.Sym.In(w.pkg).(*ir.Func); ok && ir.Expr(x) != w.bareCallee && w.s.readsAnyConstFunc(fn) {
 			w.o.useFunc(fn, sc)
 		}
 	case *ir.Closure:
-		if w.s.readsAnyConstFunc(x.Func.Raw) {
-			w.o.useFunc(x.Func.Raw, sc)
+		if w.s.readsAnyConstFunc(x.Func.In(w.pkg)) {
+			w.o.useFunc(x.Func.In(w.pkg), sc)
 		}
 	}
 	return nil
@@ -452,42 +455,42 @@ func (w *constWalker) rewrite(n ir.Node, sc ir.DynScope) (ir.Node, error) {
 	case *ir.NodeInst:
 		// The walk binds the slots by the component it found here, before this
 		// repoints it: a clone shares the original's slot structure.
-		if orig := x.Component.Raw; orig != nil && w.s.readsAnyConst(orig) {
+		if orig := x.Component.In(w.pkg); orig != nil && w.s.readsAnyConst(orig) {
 			x.Component = ir.RefTo(w.s.specComponent(orig, sc))
 		}
 
 	case *ir.Call:
-		if fn := calledFunc(x); fn != nil && w.s.readsAnyConstFunc(fn) {
+		if fn := calledFunc(w.pkg, x); fn != nil && w.s.readsAnyConstFunc(fn) {
 			sp := w.s.specFunc(fn, sc)
-			if x.Func.Raw != nil {
+			if x.Func.In(w.pkg) != nil {
 				x.Func = ir.RefTo(sp)
 			} else if id, ok := x.Callee.(*ir.Ident); ok {
 				id.Sym = ir.SymRef(sp)
 				id.Name = sp.Name
 			}
 		}
-		if calledFunc(x) != x.Func.Raw {
+		if calledFunc(w.pkg, x) != x.Func.In(w.pkg) {
 			w.bareCallee = x.Callee
 		}
 
 	case *ir.ContextRead:
-		if x.Ref.Raw.Const {
-			v, _ := sc.Value(x.Ref.Raw)
+		if x.Ref.In(w.pkg).Const {
+			v, _ := sc.Value(x.Ref.In(w.pkg))
 			return ir.CloneExprSharingDecls(v), ir.SkipDir
 		}
 
 	case *ir.Ident:
 		// A function taken as a value is bound where it is taken: specialize it
 		// to the const values in scope here.
-		if fn, ok := x.Sym.Raw.(*ir.Func); ok && ir.Expr(x) != w.bareCallee && w.s.readsAnyConstFunc(fn) {
+		if fn, ok := x.Sym.In(w.pkg).(*ir.Func); ok && ir.Expr(x) != w.bareCallee && w.s.readsAnyConstFunc(fn) {
 			sp := w.s.specFunc(fn, sc)
 			x.Sym = ir.SymRef(sp)
 			x.Name = sp.Name
 		}
 
 	case *ir.Closure:
-		if w.s.readsAnyConstFunc(x.Func.Raw) {
-			x.Func = ir.RefTo(w.s.specFunc(x.Func.Raw, sc))
+		if w.s.readsAnyConstFunc(x.Func.In(w.pkg)) {
+			x.Func = ir.RefTo(w.s.specFunc(x.Func.In(w.pkg), sc))
 		}
 	}
 	return n, nil

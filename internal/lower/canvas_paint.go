@@ -43,7 +43,7 @@ func lowerCanvasPaint(pkg *ir.Package, _ Features, _ Options) error {
 	if pkg == nil {
 		return nil
 	}
-	p := &painter{}
+	p := &painter{pkg: pkg}
 	for _, o := range ir.Owners(pkg) {
 		if o.Body != nil {
 			p.findPainted(o.Body)
@@ -53,14 +53,17 @@ func lowerCanvasPaint(pkg *ir.Package, _ Features, _ Options) error {
 }
 
 type painter struct {
+	// pkg is the package the pass runs over, which references are read under.
+	pkg *ir.Package
+
 	// n numbers the ids given canvases written with none.
 	n   int
 	err error
 }
 
 // paintsThrough reports whether canvas is painted through its protocol.
-func paintsThrough(canvas *ir.NodeInst) bool {
-	return canvas != nil && canvas.Component.Raw != nil && canvas.Component.Raw.Protocol.Op(ir.ProtocolRedraw) != nil
+func paintsThrough(pkg *ir.Package, canvas *ir.NodeInst) bool {
+	return canvas != nil && canvas.Component.In(pkg) != nil && canvas.Component.In(pkg).Protocol.Op(ir.ProtocolRedraw) != nil
 }
 
 // findPainted hands the drawing of each canvas in stmts painted through its
@@ -72,7 +75,7 @@ func (p *painter) findPainted(stmts *[]ir.Stmt) {
 		switch v := (*stmts)[i].(type) {
 		case *ir.NodeInst:
 			if ir.IsShapeContainer(v) {
-				if paintsThrough(v) {
+				if paintsThrough(p.pkg, v) {
 					beside, err := p.paintThrough(v)
 					if err != nil && p.err == nil {
 						p.err = err
@@ -106,9 +109,9 @@ func (p *painter) paintThrough(canvas *ir.NodeInst) ([]ir.Stmt, error) {
 		canvas.ID = fmt.Sprintf("__drawing%d", p.n)
 		p.n++
 	}
-	draw, beside := splitLifetimes(canvas.Children)
+	draw, beside := splitLifetimes(p.pkg, canvas.Children)
 	canvas.Children = nil
-	ctx := drawingContext(draw)
+	ctx := drawingContext(p.pkg, draw)
 	if ctx == nil {
 		// A drawing reading no context paints nothing.
 		return beside, nil
@@ -118,15 +121,15 @@ func (p *painter) paintThrough(canvas *ir.NodeInst) ([]ir.Stmt, error) {
 			return beside, fmt.Errorf("%s: %s is painted through its protocol, and holds %s, which paints nothing", nodePos(n), canvas.Name, n.Name)
 		}
 	}
-	for _, e := range canvas.Component.Raw.Events {
+	for _, e := range canvas.Component.In(p.pkg).Events {
 		if len(e.Params) == 1 && e.Params[0].Type != nil && e.Params[0].Type.Equal(ctx.Type) {
-			fn := &ir.Func{Pkg: canvas.Component.Raw.Pkg, Params: []*ir.Param{ctx}, Block: draw}
+			fn := &ir.Func{Pkg: canvas.Component.In(p.pkg).Pkg, Params: []*ir.Param{ctx}, Block: draw}
 			fn.Lowered.Paints = true
 			canvas.Handlers = append(canvas.Handlers, ir.EventHandler{Name: e.Name, Func: fn})
 			return beside, nil
 		}
 	}
-	return beside, fmt.Errorf("%s: %s is painted through its protocol, and declares no event handed the context its shapes paint through", nodePos(canvas), canvas.Component.Raw.Name)
+	return beside, fmt.Errorf("%s: %s is painted through its protocol, and declares no event handed the context its shapes paint through", nodePos(canvas), canvas.Component.In(p.pkg).Name)
 }
 
 // splitLifetimes parts stmts, a drawing, into what paints and the lifetimes
@@ -137,17 +140,17 @@ func (p *painter) paintThrough(canvas *ir.NodeInst) ([]ir.Stmt, error) {
 // and a copy holds its lifetimes, its loop variables its own, for the
 // canvas's parent to place. The two agree on each copy because the copy's
 // cells are keyed by its loop variable (passCopyKeys), which both read.
-func splitLifetimes(stmts []ir.Stmt) (draw, beside []ir.Stmt) {
+func splitLifetimes(pkg *ir.Package, stmts []ir.Stmt) (draw, beside []ir.Stmt) {
 	for _, s := range stmts {
 		switch v := s.(type) {
 		case *ir.NodeInst:
-			if ir.IsTimerPrimitive(v.Component.Raw) || isEffectNode(v) {
+			if ir.IsTimerPrimitive(v.Component.In(pkg)) || isEffectNode(pkg, v) {
 				beside = append(beside, s)
 				continue
 			}
 		case *ir.If:
-			body, bodyLife := splitLifetimes(v.Body)
-			els, elseLife := splitLifetimes(v.Else)
+			body, bodyLife := splitLifetimes(pkg, v.Body)
+			els, elseLife := splitLifetimes(pkg, v.Else)
 			if len(bodyLife)+len(elseLife) > 0 {
 				life := *v
 				life.Cond = ir.CloneExprSharingDecls(v.Cond)
@@ -159,8 +162,8 @@ func splitLifetimes(stmts []ir.Stmt) (draw, beside []ir.Stmt) {
 				}
 			}
 		case *ir.For:
-			body, bodyLife := splitLifetimes(v.Body)
-			els, elseLife := splitLifetimes(v.Else)
+			body, bodyLife := splitLifetimes(pkg, v.Body)
+			els, elseLife := splitLifetimes(pkg, v.Else)
 			if len(bodyLife)+len(elseLife) > 0 {
 				life := *v
 				life.Iter = ir.CloneExprSharingDecls(v.Iter)
@@ -176,7 +179,7 @@ func splitLifetimes(stmts []ir.Stmt) (draw, beside []ir.Stmt) {
 					life.ValueSym = &val
 					renames[v.ValueSym] = &val
 				}
-				life.Body = renameIdents(life.Body, nil, renames)
+				life.Body = renameIdents(pkg, life.Body, nil, renames)
 				v.Body, v.Else = body, els
 				beside = append(beside, &life)
 				if len(body)+len(els) == 0 {
@@ -192,11 +195,11 @@ func splitLifetimes(stmts []ir.Stmt) (draw, beside []ir.Stmt) {
 // drawingContext is the context draw paints through: the parameter
 // passShapeDraw wrote every statement against, typed by the first shape
 // handed it. Nil where no statement reads it.
-func drawingContext(draw []ir.Stmt) *ir.Param {
+func drawingContext(pkg *ir.Package, draw []ir.Stmt) *ir.Param {
 	var ctx *ir.Param
 	_ = ir.Walk(draw, func(n ir.Node) error {
 		if id, ok := n.(*ir.Ident); ok && ctx == nil && id.Name == canvasCtxName {
-			if p, ok := id.Sym.Raw.(*ir.Param); ok && p.Type != nil {
+			if p, ok := id.Sym.In(pkg).(*ir.Param); ok && p.Type != nil {
 				ctx = p
 			}
 		}
@@ -215,10 +218,10 @@ func lowerCanvasRedraw(pkg *ir.Package, f Features, _ Options) error {
 	redraw := func(stmts []ir.Stmt) []ir.Stmt {
 		for i, s := range stmts {
 			r, ok := s.(*ir.CanvasRedrawStmt)
-			if !ok || !paintsThrough(r.Canvas) {
+			if !ok || !paintsThrough(pkg, r.Canvas) {
 				continue
 			}
-			call, err := protocolSplice(r.Canvas.Component.In(pkg).Protocol.Redraw, []ir.Expr{handleRef(r.Canvas.ID, handleType(r.Canvas))}, f.language)
+			call, err := protocolSplice(pkg, r.Canvas.Component.In(pkg).Protocol.Redraw, []ir.Expr{handleRef(r.Canvas.ID, handleType(pkg, r.Canvas))}, f.language)
 			if err != nil {
 				if failed == nil {
 					failed = fmt.Errorf("%s: %w", r.Canvas.Name, err)

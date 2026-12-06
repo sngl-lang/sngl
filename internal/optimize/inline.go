@@ -158,7 +158,7 @@ func inlineCall(call *ir.Call, ctx *evalCtx) ir.Expr {
 	// `func f(s) => (a ? "x" : "") + …`, inlined into a render slot's call
 	// placement made, panicked Go's emitter.
 	if ctx != nil && ctx.noTernary && containsTernary(result) {
-		result = lower.ImmediateTernaries(result, "__lti")
+		result = lower.ImmediateTernaries(ctx.pkg, result, "__lti")
 	}
 	return result
 }

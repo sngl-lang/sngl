@@ -704,7 +704,7 @@ func (st *reactivityState) recreateStatic(n *ir.NodeInst, declSt *declarativeSta
 	elem := instanceTypeOf(n.Component.In(st.pkg))
 	cur := &ir.Var{Name: n.ID, Type: elem, Synthesized: true}
 	fresh := &ir.Var{Name: n.ID + "__re" + n1, Type: elem, Synthesized: true}
-	root := rendersAsType(n.Component.In(st.pkg), declSt.hosted)
+	root := rendersAsType(st.pkg, n.Component.In(st.pkg), declSt.hosted)
 	freshEl := &ir.Var{Name: fresh.Name + ir.InstanceRootSuffix, Type: root, Synthesized: true}
 	prevEl := &ir.Var{Name: n.ID + "__prev" + n1 + ir.InstanceRootSuffix, Type: root, Synthesized: true}
 

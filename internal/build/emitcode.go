@@ -102,6 +102,9 @@ func codeMode(emit *ir.NodeInst) bool {
 
 // codeWalker reads a host's content for a family generated as code.
 type codeWalker struct {
+	// pkg is the package being built, which references are read under.
+	pkg *ir.Package
+
 	t     Target
 	table *codeTable
 	// binds holds, innermost last, the props of each composed member the
@@ -189,12 +192,12 @@ func (w *codeWalker) walkSlot(s *ir.SlotInst) ([]codeStmt, error) {
 
 func (w *codeWalker) walkMember(ni *ir.NodeInst) ([]codeStmt, error) {
 	at := nodePos(ni)
-	comp := ni.Component.Raw
+	comp := ni.Component.In(w.pkg)
 	if len(ni.Slots) > 0 {
 		return nil, posErr(at, "%s is a member of a generated family, which has no slot to fill", comp.Name)
 	}
 	body, ok := override(comp, w.t)
-	if ok && soleGenNode(body.Body, ir.BuiltinGenNode) != nil {
+	if ok && soleGenNode(w.pkg, body.Body, ir.BuiltinGenNode) != nil {
 		if len(ni.Children) > 0 {
 			return nil, posErr(at, "%s contributes a value to its family's code, which has nowhere to put children", comp.Name)
 		}
@@ -215,7 +218,7 @@ func (w *codeWalker) walkMember(ni *ir.NodeInst) ([]codeStmt, error) {
 	}
 	if comp.Bodyless {
 		return nil, posErr(at, "the %s family emits for %s, and %s says nothing about what it contributes: give it an override whose body is a gen.node, or a body of its own",
-			comp.Family.Raw.Name, describe(w.t), comp.Name)
+			comp.Family.In(w.pkg).Name, describe(w.t), comp.Name)
 	}
 	if len(ni.Handlers) > 0 {
 		return nil, posErr(at, "%s composes the members its body renders, and a handler written on it reaches none of them", comp.Name)
@@ -250,7 +253,7 @@ func (w *codeWalker) walkMember(ni *ir.NodeInst) ([]codeStmt, error) {
 // subst is e as written, with the props of each composed member the walk is
 // inside replaced by what they were bound to.
 func (w *codeWalker) subst(e ir.Expr) ir.Expr {
-	return substitute(e, w.lookup)
+	return substitute(w.pkg, e, w.lookup)
 }
 
 func (w *codeWalker) lookup(sym ir.Symbol) (ir.Expr, bool) {
@@ -267,7 +270,7 @@ func (w *codeWalker) substHandler(h *ir.EventHandler) *ir.EventHandler {
 		return h
 	}
 	fn := *h.Func
-	fn.Block = substituteStmts(h.Func.Block, w.lookup)
+	fn.Block = substituteStmts(w.pkg, h.Func.Block, w.lookup)
 	cp := *h
 	cp.Func = &fn
 	return &cp
@@ -275,25 +278,25 @@ func (w *codeWalker) substHandler(h *ir.EventHandler) *ir.EventHandler {
 
 // substitute copies e, replacing each identifier whose symbol bind answers
 // with a copy of what it answers.
-func substitute(e ir.Expr, bind func(ir.Symbol) (ir.Expr, bool)) ir.Expr {
+func substitute(pkg *ir.Package, e ir.Expr, bind func(ir.Symbol) (ir.Expr, bool)) ir.Expr {
 	if e == nil {
 		return nil
 	}
 	holder := []ir.Stmt{&ir.LocalVar{Init: ir.CloneExprSharingDecls(e)}}
-	rewriteIdents(holder, bind)
+	rewriteIdents(pkg, holder, bind)
 	return holder[0].(*ir.LocalVar).Init
 }
 
-func substituteStmts(stmts []ir.Stmt, bind func(ir.Symbol) (ir.Expr, bool)) []ir.Stmt {
+func substituteStmts(pkg *ir.Package, stmts []ir.Stmt, bind func(ir.Symbol) (ir.Expr, bool)) []ir.Stmt {
 	out := ir.CloneStmtsSharingDecls(stmts)
-	rewriteIdents(out, bind)
+	rewriteIdents(pkg, out, bind)
 	return out
 }
 
-func rewriteIdents(root []ir.Stmt, bind func(ir.Symbol) (ir.Expr, bool)) {
+func rewriteIdents(pkg *ir.Package, root []ir.Stmt, bind func(ir.Symbol) (ir.Expr, bool)) {
 	_ = ir.RewriteExprs(root, func(x ir.Expr) (ir.Expr, error) {
-		if id, ok := x.(*ir.Ident); ok && id.Sym.Raw != nil {
-			if v, ok := bind(id.Sym.Raw); ok {
+		if id, ok := x.(*ir.Ident); ok && id.Sym.In(pkg) != nil {
+			if v, ok := bind(id.Sym.In(pkg)); ok {
 				return ir.CloneExprSharingDecls(v), ir.SkipDir
 			}
 		}
@@ -320,7 +323,7 @@ func runSNGL(pkg *ir.Package, h *codeHost, t Target) (ir.Stmt, error) {
 	}
 	elem := listType.Elems[0]
 
-	r := &snglRunner{table: h.table, t: t, family: h.family, elem: elem}
+	r := &snglRunner{pkg: pkg, table: h.table, t: t, family: h.family, elem: elem}
 	r.out = &ir.Var{Name: "__members", Type: listType, Synthesized: true}
 	body, err := r.stmts(h.content)
 	if err != nil {
@@ -358,6 +361,8 @@ func runSNGL(pkg *ir.Package, h *codeHost, t Target) (ir.Stmt, error) {
 }
 
 type snglRunner struct {
+	// pkg is the package being built, which references are read under.
+	pkg    *ir.Package
 	table  *codeTable
 	t      Target
 	family *ir.Component
@@ -413,7 +418,7 @@ func (r *snglRunner) stmts(tree []codeStmt) ([]ir.Stmt, error) {
 func (r *snglRunner) member(at ast.Pos, m *codeMember) (ir.Stmt, error) {
 	comp := r.table.decls[m.decl]
 	body, _ := override(comp, r.t)
-	node := soleGenNode(body.Body, ir.BuiltinGenNode)
+	node := soleGenNode(r.pkg, body.Body, ir.BuiltinGenNode)
 	value := argNamed(node.Props, ir.GenNodeValue)
 	if value == nil {
 		return nil, posErr(at, "the %s family generates code for %s, and %s's gen.node gives no value to contribute", r.family.Name, describe(r.t), comp.Name)
@@ -424,7 +429,7 @@ func (r *snglRunner) member(at ast.Pos, m *codeMember) (ir.Stmt, error) {
 			props[p.Sym] = r.table.exprs[ref]
 		}
 	}
-	v := substitute(value, func(s ir.Symbol) (ir.Expr, bool) {
+	v := substitute(r.pkg, value, func(s ir.Symbol) (ir.Expr, bool) {
 		e, ok := props[s]
 		return e, ok
 	})
@@ -513,7 +518,7 @@ func emitCode(pkg *ir.Package, owner *ir.Component, host *ir.NodeInst, family *i
 	if len(host.Slots) > 0 {
 		return nil, posErr(nodePos(host), "%s's members are written as its children", host.Component.In(pkg).Name)
 	}
-	w := &codeWalker{t: t, table: &codeTable{}}
+	w := &codeWalker{pkg: pkg, t: t, table: &codeTable{}}
 	content, err := w.walk(host.Children)
 	if err != nil {
 		return nil, err

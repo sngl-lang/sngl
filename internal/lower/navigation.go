@@ -82,6 +82,9 @@ type navStack struct {
 }
 
 type navPage struct {
+	// pkg is the package the pass runs over, which references are read under.
+	pkg *ir.Package
+
 	node   *ir.NodeInst
 	stack  *navStack
 	id     int
@@ -348,7 +351,7 @@ func (nv *navigation) addPages(st *navStack, o ir.Owner, stmts []ir.Stmt, loops 
 				st.fam = nv.familyOf(p)
 			}
 			fam := st.fam
-			pg := &navPage{node: p, stack: st, id: fam.next, loops: loops, conds: conds}
+			pg := &navPage{pkg: nv.pkg, node: p, stack: st, id: fam.next, loops: loops, conds: conds}
 			if id, ok := recordID(p.Record); ok {
 				pg.id = id
 			}
@@ -451,7 +454,7 @@ func (pg *navPage) looped() bool { return len(pg.loops) > 0 }
 // href is the page's href, as PropValue answers it: a page that writes none
 // has the declaration's.
 func (pg *navPage) href() ir.Expr {
-	if p := pg.node.Component.Raw.PropNamed(ir.NavPageHref); p != nil {
+	if p := pg.node.Component.In(pg.pkg).PropNamed(ir.NavPageHref); p != nil {
 		return pg.node.PropValue(p)
 	}
 	return pg.node.Prop(ir.NavPageHref)
@@ -475,7 +478,7 @@ func constInLoops(pkg *ir.Package, e ir.Expr, loops []*ir.For) bool {
 	if len(loops) == 0 {
 		return ir.IsConst(e)
 	}
-	return constInLoop(e, loops...)
+	return constInLoop(pkg, e, loops...)
 }
 
 func (nv *navigation) index(v any, n *ir.NodeInst, o ir.Owner) {
@@ -904,8 +907,8 @@ func PageTitleOf(n *ir.NodeInst) ir.Expr {
 func TitleCall(of, params ir.Expr) ir.Expr {
 	args := []ir.CallArg{{Value: params}}
 	if id, ok := of.(*ir.Ident); ok {
-		if fn, ok := id.Sym.Raw.(*ir.Func); ok {
-			return &ir.Call{Type: ir.TypString, Func: ir.RefTo(fn), Args: args}
+		if fn, ok := ir.AsRef[*ir.Func](id.Sym); ok {
+			return &ir.Call{Type: ir.TypString, Func: fn, Args: args}
 		}
 	}
 	return &ir.Call{Type: ir.TypString, Callee: ir.CloneExprSharingDecls(of), Args: args}
@@ -1593,8 +1596,8 @@ func spliceComposedPages(pkg *ir.Package) error {
 						return out
 					}
 					spliced[c] = true
-					body := substituteParams(deepCloneStmts(c.Stmts), pageBindings(c, n))
-					body = substituteSlots(body, n)
+					body := substituteParams(pkg, deepCloneStmts(c.Stmts), pageBindings(c, n))
+					body = substituteSlots(pkg, body, n)
 					out = append(out, pages(body, depth+1)...)
 					continue
 				}

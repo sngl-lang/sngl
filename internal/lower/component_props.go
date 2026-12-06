@@ -290,9 +290,9 @@ func contextProps(pkg *ir.Package, c *ir.Component) {
 	if len(renames) == 0 {
 		return
 	}
-	c.Stmts = renameIdents(c.Stmts, renames, symRenames)
+	c.Stmts = renameIdents(pkg, c.Stmts, renames, symRenames)
 	for _, f := range c.Funcs {
-		f.Block = renameIdents(f.Block, renames, symRenames)
+		f.Block = renameIdents(pkg, f.Block, renames, symRenames)
 	}
 	for _, v := range c.Vars {
 		v.Init = renameInExpr(pkg, v.Init, renames, symRenames)
@@ -340,9 +340,9 @@ func promoteProps(pkg *ir.Package, c *ir.Component) []*ir.Func {
 	// Every read of the parameter becomes a read of the var -- except the
 	// initializers just built, which are the one place the parameter is still
 	// meant to be read.
-	c.Stmts = renameIdents(c.Stmts, renames, symRenames)
+	c.Stmts = renameIdents(pkg, c.Stmts, renames, symRenames)
 	for _, f := range c.Funcs {
-		f.Block = renameIdents(f.Block, renames, symRenames)
+		f.Block = renameIdents(pkg, f.Block, renames, symRenames)
 	}
 	for _, v := range c.Vars {
 		v.Init = renameInExpr(pkg, v.Init, renames, symRenames)

@@ -61,7 +61,7 @@ func TestABlockingCallSplitsTheBodyInThree(t *testing.T) {
 	if !ok {
 		t.Fatalf("the goroutine's first statement is %T, want the blocking call bound to a local", spawn[0])
 	}
-	if !(&offloadState{}).exprWaits(tmp.Init) {
+	if !(&offloadState{pkg: pkg}).exprWaits(tmp.Init) {
 		t.Error("the local the goroutine binds is not the blocking call")
 	}
 	post := intrinsicClosure(pkg, t, spawn[1], AsyncDoIntrinsic)

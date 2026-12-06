@@ -65,7 +65,7 @@ func mountWhereNeeded(block []ir.Stmt, comp *ir.Param, pkg *ir.Package) []ir.Stm
 			}
 			continue
 		}
-		if synthesizedCall(s) {
+		if synthesizedCall(pkg, s) {
 			continue
 		}
 		out = append(out, testMountCall(comp, preset))
@@ -76,9 +76,9 @@ func mountWhereNeeded(block []ir.Stmt, comp *ir.Param, pkg *ir.Package) []ir.Stm
 
 // synthesizedCall reports whether s calls what lowering wrote: a write's
 // redraw, a mark or a settle.
-func synthesizedCall(s ir.Stmt) bool {
+func synthesizedCall(pkg *ir.Package, s ir.Stmt) bool {
 	cs, ok := s.(*ir.CallStmt)
-	return ok && cs.Call != nil && cs.Call.Func.Raw != nil && cs.Call.Func.Raw.Synthesized && cs.Call.Func.Raw.Intrinsic == ""
+	return ok && cs.Call != nil && cs.Call.Func.In(pkg) != nil && cs.Call.Func.In(pkg).Synthesized && cs.Call.Func.In(pkg).Intrinsic == ""
 }
 
 // testMountCall mounts comp's instance with the names in preset left as the

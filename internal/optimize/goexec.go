@@ -125,7 +125,7 @@ func requestPureNativeFunc(ctx *evalCtx, scheme, importPath string, f *ir.Func, 
 		if !ok || funcName == "" || !isExported(funcName) {
 			return nil, nativeFailed, fmt.Errorf("%q is not an exported Go function", f.Foreign.Name)
 		}
-		argSrc, imports, err = renderGoArgs(f, args)
+		argSrc, imports, err = renderGoArgs(ctx.pkg, f, args)
 	case "js":
 		// A JS export is named by its binding alone: there is no package
 		// qualifier to strip, and the importer only ever recorded a
@@ -213,7 +213,7 @@ func isExported(name string) bool {
 // language translator, so the generated call site spells a value exactly the
 // way generated code would. Returns the argument sources and the import paths
 // they reference.
-func renderGoArgs(f *ir.Func, args []any) ([]string, []string, error) {
+func renderGoArgs(pkg *ir.Package, f *ir.Func, args []any) ([]string, []string, error) {
 	if len(args) != len(f.Params) {
 		return nil, nil, fmt.Errorf("%s takes %d arguments, got %d", f.Foreign.Name, len(f.Params), len(args))
 	}
@@ -232,7 +232,7 @@ func renderGoArgs(f *ir.Func, args []any) ([]string, []string, error) {
 		// package under an alias, where only `p0.Item{}` resolves. Refusing
 		// costs this one call; rendering it would be a program that does not
 		// build, and every other value in the batch with it.
-		if sd := unnameableStruct(e); sd != nil {
+		if sd := unnameableStruct(pkg, e); sd != nil {
 			return nil, nil, fmt.Errorf("parameter %s of %s has struct type %s, which the compile-time evaluator cannot spell", f.Params[i].Name, f.Foreign.Name, sd.Name)
 		}
 		src := gc.EvalExpr(e)
@@ -247,10 +247,10 @@ func renderGoArgs(f *ir.Func, args []any) ([]string, []string, error) {
 // unnameableStruct returns the first struct literal in e whose type the batch
 // program has no name for. A color is not one: it renders as the shared
 // snglcolor.Color, whose import the translator registers.
-func unnameableStruct(e ir.Expr) *ir.StructDef {
+func unnameableStruct(pkg *ir.Package, e ir.Expr) *ir.StructDef {
 	switch n := e.(type) {
 	case *ir.StructLit:
-		def := n.Def.Raw
+		def := n.Def.In(pkg)
 		if def == nil && n.Type != nil {
 			def, _ = n.Type.Decl.(*ir.StructDef)
 		}
@@ -258,13 +258,13 @@ func unnameableStruct(e ir.Expr) *ir.StructDef {
 			return def
 		}
 		for _, f := range n.Fields {
-			if sd := unnameableStruct(f.Value); sd != nil {
+			if sd := unnameableStruct(pkg, f.Value); sd != nil {
 				return sd
 			}
 		}
 	case *ir.ListLit:
 		for _, el := range n.Elems {
-			if sd := unnameableStruct(el); sd != nil {
+			if sd := unnameableStruct(pkg, el); sd != nil {
 				return sd
 			}
 		}

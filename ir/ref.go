@@ -75,3 +75,11 @@ func (r Ref[T]) IsNil() bool {
 // SymRef is a reference to the declaration a name resolved to, whatever kind
 // of declaration it is.
 func SymRef(sym Symbol) Ref[Symbol] { return Ref[Symbol]{Raw: sym} }
+
+// AsRef is r as a reference to a declaration of kind T, where that is the
+// kind of declaration it names. It reads nothing of the declaration, so it
+// asks for no view.
+func AsRef[T comparable](r Ref[Symbol]) (Ref[T], bool) {
+	decl, ok := r.Raw.(T)
+	return Ref[T]{Raw: decl}, ok
+}

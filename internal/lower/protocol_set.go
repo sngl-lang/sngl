@@ -52,7 +52,7 @@ func spliceSets(pkg *ir.Package, caps Features) error {
 }
 
 func setCall(pkg *ir.Package, fn *ir.Func, node ir.Expr, value ir.Expr, caps Features) (ir.Expr, error) {
-	call, err := protocolSplice(fn, []ir.Expr{node, value}, caps.language)
+	call, err := protocolSplice(pkg, fn, []ir.Expr{node, value}, caps.language)
 	if err != nil {
 		return nil, err
 	}
@@ -63,7 +63,7 @@ func setCall(pkg *ir.Package, fn *ir.Func, node ir.Expr, value ir.Expr, caps Fea
 	// to hoist into here: a value the set computes from a bool is a call in
 	// place.
 	if !caps.Ternary {
-		call = (&ternState{}).immediateTernaries(call)
+		call = (&ternState{pkg: pkg}).immediateTernaries(call)
 	}
 	return call, nil
 }

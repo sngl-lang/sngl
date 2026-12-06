@@ -596,7 +596,7 @@ func (p *placement) intoContents(owner string, stmts []ir.Stmt, tops []string, r
 		p.fail("#[gen.protocol(contents)] returns a %s, which declares no #[gen.protocol(append)]", box.Name)
 		return nil, false
 	}
-	made, err := protocolSplice(contents, nil, p.language)
+	made, err := protocolSplice(p.pkg, contents, nil, p.language)
 	if err != nil {
 		p.fail("%v", err)
 		return nil, false
@@ -614,7 +614,7 @@ func (p *placement) intoContents(owner string, stmts []ir.Stmt, tops []string, r
 			if lv.Sym != nil {
 				top.Sym = ir.SymRef(lv.Sym)
 			}
-			put, err := protocolSplice(appendFn, []ir.Expr{root(), top}, p.language)
+			put, err := protocolSplice(p.pkg, appendFn, []ir.Expr{root(), top}, p.language)
 			if err != nil {
 				p.fail("%v", err)
 				return false
@@ -667,7 +667,7 @@ func (p *placement) placeRoot(pkg *ir.Package) {
 	}
 	tops, nodeType := p.rootTops, p.rootType
 	attach := func(node ir.Expr) bool {
-		shown, err := protocolSplice(p.plat.Op(ir.ProtocolAttach), []ir.Expr{node}, p.language)
+		shown, err := protocolSplice(pkg, p.plat.Op(ir.ProtocolAttach), []ir.Expr{node}, p.language)
 		if err != nil {
 			p.fail("%v", err)
 			return false

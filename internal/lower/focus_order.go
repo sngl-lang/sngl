@@ -316,7 +316,7 @@ func refuseFocusInRecursion(pkg *ir.Package, comp *ir.Component) error {
 	var at *ir.NodeInst
 	if slots[0].isLoop {
 		_ = ir.Walk(slots[0].loop.forStmt.Body, func(node ir.Node) error {
-			if n, ok := node.(*ir.NodeInst); ok && nodeEffectiveFocusable(n) {
+			if n, ok := node.(*ir.NodeInst); ok && nodeEffectiveFocusable(pkg, n) {
 				at = n
 				return ir.SkipAll
 			}
@@ -389,7 +389,7 @@ func focusReadsParam(pkg *ir.Package, stmts []ir.Stmt, params map[ir.Symbol]bool
 	firstFocusable := func(stmts []ir.Stmt) *ir.NodeInst {
 		var found *ir.NodeInst
 		_ = ir.Walk(stmts, func(node ir.Node) error {
-			if n, ok := node.(*ir.NodeInst); ok && nodeEffectiveFocusable(n) {
+			if n, ok := node.(*ir.NodeInst); ok && nodeEffectiveFocusable(pkg, n) {
 				found = n
 				return ir.SkipAll
 			}
@@ -400,7 +400,7 @@ func focusReadsParam(pkg *ir.Package, stmts []ir.Stmt, params map[ir.Symbol]bool
 	for _, s := range stmts {
 		switch n := s.(type) {
 		case *ir.NodeInst:
-			if nodeEffectiveFocusable(n) {
+			if nodeEffectiveFocusable(pkg, n) {
 				for _, h := range n.Handlers {
 					if h.Func == nil {
 						continue
@@ -471,7 +471,7 @@ func walkForSlots(pkg *ir.Package, stmts []ir.Stmt, slots *[]focusSlot) {
 	for _, s := range stmts {
 		switch n := s.(type) {
 		case *ir.NodeInst:
-			if nodeEffectiveFocusable(n) {
+			if nodeEffectiveFocusable(pkg, n) {
 				idx := len(*slots)
 				*slots = append(*slots, focusSlot{slotIdx: idx, node: n})
 			}
@@ -479,7 +479,7 @@ func walkForSlots(pkg *ir.Package, stmts []ir.Stmt, slots *[]focusSlot) {
 				walkForSlots(pkg, b, slots)
 			}
 		case *ir.For:
-			if hasFocusableNodes(n.Body) || hasFocusableNodes(n.Else) {
+			if hasFocusableNodes(pkg, n.Body) || hasFocusableNodes(pkg, n.Else) {
 				idx := len(*slots)
 				*slots = append(*slots, focusSlot{
 					isLoop:  true,
@@ -499,32 +499,32 @@ func walkForSlots(pkg *ir.Package, stmts []ir.Stmt, slots *[]focusSlot) {
 	}
 }
 
-func hasFocusableNodes(stmts []ir.Stmt) bool {
+func hasFocusableNodes(pkg *ir.Package, stmts []ir.Stmt) bool {
 	for _, s := range stmts {
 		switch n := s.(type) {
 		case *ir.NodeInst:
-			if nodeEffectiveFocusable(n) {
+			if nodeEffectiveFocusable(pkg, n) {
 				return true
 			}
-			if slices.ContainsFunc(suppliedBodies(n), hasFocusableNodes) {
+			if slices.ContainsFunc(suppliedBodies(n), func(stmts []ir.Stmt) bool { return hasFocusableNodes(pkg, stmts) }) {
 				return true
 			}
 		case *ir.For:
-			if hasFocusableNodes(n.Body) || hasFocusableNodes(n.Else) {
+			if hasFocusableNodes(pkg, n.Body) || hasFocusableNodes(pkg, n.Else) {
 				return true
 			}
 		case *ir.If, *ir.Match:
 			for _, b := range ir.TransparentBlocks(n) {
-				if hasFocusableNodes(*b) {
+				if hasFocusableNodes(pkg, *b) {
 					return true
 				}
 			}
 		case *ir.SlotInst:
-			if hasFocusableNodes(n.Children) {
+			if hasFocusableNodes(pkg, n.Children) {
 				return true
 			}
 		case *ir.ErrorBoundary:
-			if hasFocusableNodes(n.Children) {
+			if hasFocusableNodes(pkg, n.Children) {
 				return true
 			}
 		}
@@ -565,7 +565,7 @@ func walkInjectFocused(pkg *ir.Package,
 	for _, s := range stmts {
 		switch n := s.(type) {
 		case *ir.NodeInst:
-			if inLoop != nil && nodeEffectiveFocusable(n) {
+			if inLoop != nil && nodeEffectiveFocusable(pkg, n) {
 				own := shown
 				if e := focusEnabledField(n); e != nil {
 					if _, known := foldedBool(e.Value); !known {
@@ -581,7 +581,7 @@ func walkInjectFocused(pkg *ir.Package,
 					Name:  "__focused",
 					Value: focusEqExpr(focusIDIdent(), slot.slotIdx),
 				})
-			} else if inLoop != nil && nodeEffectiveFocusable(n) {
+			} else if inLoop != nil && nodeEffectiveFocusable(pkg, n) {
 				ls := inLoop.loop
 				n.Props = append(n.Props, ir.Arg{
 					Name: "__focused",
@@ -660,7 +660,7 @@ func focusCountStmts(pkg *ir.Package, stmts []ir.Stmt, count func() *ir.Ident) [
 	for _, s := range stmts {
 		switch n := s.(type) {
 		case *ir.NodeInst:
-			if nodeEffectiveFocusable(n) {
+			if nodeEffectiveFocusable(pkg, n) {
 				var inc ir.Stmt = &ir.Assign{
 					Target: count(),
 					Op:     ast.AssignSet,
@@ -937,7 +937,7 @@ func listElem(e ir.Expr) *ir.Type {
 // nodeEffectiveFocusable returns true when a NodeInst's effective focusable
 // value is true. Checks the explicit prop first; falls back to the component's
 // default for that prop.
-func nodeEffectiveFocusable(n *ir.NodeInst) bool {
+func nodeEffectiveFocusable(pkg *ir.Package, n *ir.NodeInst) bool {
 	// Blueprint primitives (inlined Styled/Widget) declare focusability via a
 	// `focus=Focus{enabled=true}` record rather than a bare `focusable` prop.
 	// One that may be enabled is a stop, which focusShownExprs passes over
@@ -958,10 +958,10 @@ func nodeEffectiveFocusable(n *ir.NodeInst) bool {
 			return true
 		}
 	}
-	if n.Component.Raw == nil {
+	if n.Component.In(pkg) == nil {
 		return false
 	}
-	for _, p := range n.Component.Raw.Props {
+	for _, p := range n.Component.In(pkg).Props {
 		if p.Name == "focusable" && p.Default != nil {
 			if lit, ok := p.Default.(*ir.Literal); ok {
 				return lit.Value == "true"
@@ -1018,7 +1018,7 @@ func recordField(pkg *ir.Package, e ir.Expr, name string) ir.Expr {
 			}
 			bindings[p] = a.Value
 		}
-		out := substituteParams([]ir.Stmt{&ir.Return{Value: deepCloneExpr(v)}}, bindings)
+		out := substituteParams(pkg, []ir.Stmt{&ir.Return{Value: deepCloneExpr(v)}}, bindings)
 		return out[0].(*ir.Return).Value
 	}
 	return nil
@@ -1058,7 +1058,7 @@ func focusField(n *ir.NodeInst, name string) *ir.FieldInit {
 func tabsPast(pkg *ir.Package, stmts []ir.Stmt) bool {
 	stops, past := 0, 0
 	_ = ir.Walk(stmts, func(node ir.Node) error {
-		if n, ok := node.(*ir.NodeInst); ok && nodeEffectiveFocusable(n) {
+		if n, ok := node.(*ir.NodeInst); ok && nodeEffectiveFocusable(pkg, n) {
 			stops++
 			if e := focusTabField(n); e != nil {
 				if on, known := foldedBool(e.Value); known && !on {

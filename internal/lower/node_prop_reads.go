@@ -446,14 +446,14 @@ func answerTestPropRead(pkg *ir.Package, sel *ir.Select, tests map[*ir.Param]boo
 		return nil, false
 	}
 	env := loopBindings(pkg, loops, idxs)
-	out := rebaseOnInstanceUnder(answerOwnHandleReads(pkg, ir.CloneExprSharingDecls(v), comp), comp, inst, env)
+	out := rebaseOnInstanceUnder(pkg, answerOwnHandleReads(pkg, ir.CloneExprSharingDecls(v), comp), comp, inst, env)
 	if out == nil {
 		return nil, true
 	}
 	if reads != nil {
-		out = reads.answer(out, sel, comp, inst, idxs)
+		out = reads.answer(pkg, out, sel, comp, inst, idxs)
 	}
-	out = answerTestEmpty(out, inst, tests)
+	out = answerTestEmpty(pkg, out, inst, tests)
 	if out == nil {
 		return nil, true
 	}
@@ -499,7 +499,7 @@ func answerTestCopyCount(pkg *ir.Package, n ir.Node, tests map[*ir.Param]bool) i
 	if count == nil {
 		return nil
 	}
-	return rebaseOnInstanceUnder(count, comp, inst, env)
+	return rebaseOnInstanceUnder(pkg, count, comp, inst, env)
 }
 
 // loopIter is f's iterable with what env binds of the loops around it in.
@@ -617,7 +617,7 @@ func rebasedProviders(pkg *ir.Package, provs []scopedProvider, comp *ir.Componen
 		if at == nil {
 			continue
 		}
-		if v := rebaseOnInstanceUnder(ir.CloneExprSharingDecls(sp.p.Value), owner, at, env); v != nil {
+		if v := rebaseOnInstanceUnder(pkg, ir.CloneExprSharingDecls(sp.p.Value), owner, at, env); v != nil {
 			out = append(out, provided{ctx: sp.p.Ref.In(pkg), value: v})
 		}
 	}
@@ -634,7 +634,7 @@ func viaInstance(pkg *ir.Package, comp *ir.Component, inst ir.Expr, call *ir.Nod
 	if n, always := ownNode(pkg, comp, call.ID); n != call || !always {
 		return nil
 	}
-	return &ir.Select{Type: handleType(call), Operand: inst, Field: call.ID, Ref: ir.RefOne}
+	return &ir.Select{Type: handleType(pkg, call), Operand: inst, Field: call.ID, Ref: ir.RefOne}
 }
 
 // underProviders is e read under provs, outermost first: a function literal
@@ -664,7 +664,7 @@ func testNodeRef(pkg *ir.Package, e ir.Expr, tests map[*ir.Param]bool) (inst ir.
 		e = unnarrowed(ix.Operand)
 	}
 	sel, isSel := e.(*ir.Select)
-	if !isSel || sel.Ref == ir.RefNone || !rootedAtTest(sel.Operand, tests) {
+	if !isSel || sel.Ref == ir.RefNone || !rootedAtTest(pkg, sel.Operand, tests) {
 		return nil, "", nil, false
 	}
 	return sel.Operand, sel.Field, idxs, true
@@ -831,8 +831,8 @@ func loopBindings(pkg *ir.Package, loops []*ir.For, idxs []ir.Expr) map[ir.Symbo
 // component entry a population forwards is answered by what the component
 // inserting the population populated it with, read through that component's
 // instance. nil where an answer reads what a test cannot name.
-func answerTestEmpty(e ir.Expr, inst ir.Expr, tests map[*ir.Param]bool) ir.Expr {
-	at := testInstanceNode(inst, tests)
+func answerTestEmpty(pkg *ir.Package, e ir.Expr, inst ir.Expr, tests map[*ir.Param]bool) ir.Expr {
+	at := testInstanceNode(pkg, inst, tests)
 	ok := true
 	out := newExprWalker(func(x ir.Expr) ir.Expr {
 		se, isEmpty := x.(*ir.SlotEmpty)
@@ -849,7 +849,7 @@ func answerTestEmpty(e ir.Expr, inst ir.Expr, tests map[*ir.Param]bool) ir.Expr 
 		case at.node == nil:
 			ok = false
 			return x
-		case at.node.Component.Raw != nil && slices.Contains(at.node.Component.Raw.Slots, se.Slot):
+		case at.node.Component.In(pkg) != nil && slices.Contains(at.node.Component.In(pkg).Slots, se.Slot):
 			body, _, supplied := ir.SlotBody(&ir.SlotInst{Name: se.Slot.Name, Rest: se.Slot.Rest}, at.node)
 			if !supplied {
 				return &ir.Literal{Type: ir.TypBool, Value: "true"}
@@ -869,15 +869,15 @@ func answerTestEmpty(e ir.Expr, inst ir.Expr, tests map[*ir.Param]bool) ir.Expr 
 		// in; an entry it forwards is answered through the instance of the
 		// component that populated it, and a slot it forwards by the call
 		// site of the instance it is read through.
-		if answer = rebaseOnInstance(answer, componentOf(at.scope), at.scope); answer == nil {
+		if answer = rebaseOnInstance(pkg, answer, componentOf(at.scope), at.scope); answer == nil {
 			ok = false
 			return x
 		}
-		if answer = at.answerEntries(answer, tests); answer == nil {
+		if answer = at.answerEntries(pkg, answer, tests); answer == nil {
 			ok = false
 			return x
 		}
-		if answer = answerTestEmpty(answer, at.scope, tests); answer == nil {
+		if answer = answerTestEmpty(pkg, answer, at.scope, tests); answer == nil {
 			ok = false
 			return x
 		}
@@ -902,27 +902,27 @@ type testNode struct {
 	slot  *ir.SlotDecl
 }
 
-func testInstanceNode(inst ir.Expr, tests map[*ir.Param]bool) testNode {
+func testInstanceNode(pkg *ir.Package, inst ir.Expr, tests map[*ir.Param]bool) testNode {
 	inst = unnarrowed(inst)
 	for ix, isIx := inst.(*ir.Index); isIx; ix, isIx = inst.(*ir.Index) {
 		inst = unnarrowed(ix.Operand)
 	}
 	sel, ok := inst.(*ir.Select)
 	if !ok {
-		return testNode{root: rootedAtTest(inst, tests)}
+		return testNode{root: rootedAtTest(pkg, inst, tests)}
 	}
 	comp := componentOf(sel.Operand)
 	if comp == nil {
 		return testNode{}
 	}
 	at := testNode{scope: sel.Operand}
-	at.find(comp.Stmts, sel.Field, nil, nil)
+	at.find(pkg, comp.Stmts, sel.Field, nil, nil)
 	return at
 }
 
 // find looks in stmts for the node rendered under id, under the population
 // host supplies for slot.
-func (at *testNode) find(stmts []ir.Stmt, id string, host *ir.NodeInst, slot *ir.SlotDecl) {
+func (at *testNode) find(pkg *ir.Package, stmts []ir.Stmt, id string, host *ir.NodeInst, slot *ir.SlotDecl) {
 	for _, s := range stmts {
 		if at.node != nil {
 			return
@@ -930,7 +930,7 @@ func (at *testNode) find(stmts []ir.Stmt, id string, host *ir.NodeInst, slot *ir
 		n, ok := s.(*ir.NodeInst)
 		if !ok {
 			for _, b := range ir.ViewBlocks(s) {
-				at.find(*b, id, host, slot)
+				at.find(pkg, *b, id, host, slot)
 			}
 			continue
 		}
@@ -938,13 +938,13 @@ func (at *testNode) find(stmts []ir.Stmt, id string, host *ir.NodeInst, slot *ir
 			at.node, at.host, at.slot = n, host, slot
 			return
 		}
-		at.find(n.Children, id, host, slot)
-		if n.Component.Raw == nil {
+		at.find(pkg, n.Children, id, host, slot)
+		if n.Component.In(pkg) == nil {
 			continue
 		}
-		for _, decl := range n.Component.Raw.Slots {
+		for _, decl := range n.Component.In(pkg).Slots {
 			if pop := n.Slots[decl.Name]; pop != nil {
-				at.find(pop.Body, id, n, decl)
+				at.find(pkg, pop.Body, id, n, decl)
 			}
 		}
 	}
@@ -953,11 +953,11 @@ func (at *testNode) find(stmts []ir.Stmt, id string, host *ir.NodeInst, slot *ir
 // answerEntries answers, in answer, each `.empty` of an entry of the slot
 // the node's population populates, by what the component inserting it
 // populated the entry with, read through that component's instance.
-func (at testNode) answerEntries(answer ir.Expr, tests map[*ir.Param]bool) ir.Expr {
+func (at testNode) answerEntries(pkg *ir.Package, answer ir.Expr, tests map[*ir.Param]bool) ir.Expr {
 	if at.slot == nil || len(at.slot.Slots) == 0 {
 		return answer
 	}
-	comp := at.host.Component.Raw
+	comp := at.host.Component.In(pkg)
 	var host ir.Expr
 	if at.host.Handle != nil {
 		host = &ir.Select{Type: at.host.Handle.Type, Operand: ir.CloneExprSharingDecls(at.scope), Field: at.host.ID}
@@ -989,11 +989,11 @@ func (at testNode) answerEntries(answer ir.Expr, tests map[*ir.Param]bool) ir.Ex
 			ok = false
 			return x
 		}
-		if a = rebaseOnInstance(a, comp, host); a == nil {
+		if a = rebaseOnInstance(pkg, a, comp, host); a == nil {
 			ok = false
 			return x
 		}
-		if a = answerTestEmpty(a, host, tests); a == nil {
+		if a = answerTestEmpty(pkg, a, host, tests); a == nil {
 			ok = false
 			return x
 		}
@@ -1006,7 +1006,7 @@ func (at testNode) answerEntries(answer ir.Expr, tests map[*ir.Param]bool) ir.Ex
 }
 
 // rootedAtTest reports whether e is a test's instance or reached through it.
-func rootedAtTest(e ir.Expr, tests map[*ir.Param]bool) bool {
+func rootedAtTest(pkg *ir.Package, e ir.Expr, tests map[*ir.Param]bool) bool {
 	for {
 		switch x := e.(type) {
 		case *ir.Select:
@@ -1016,7 +1016,7 @@ func rootedAtTest(e ir.Expr, tests map[*ir.Param]bool) bool {
 		case *ir.Conversion:
 			e = x.Operand
 		case *ir.Ident:
-			p, ok := x.Sym.Raw.(*ir.Param)
+			p, ok := x.Sym.In(pkg).(*ir.Param)
 			return ok && tests[p]
 		default:
 			return false
@@ -1084,21 +1084,21 @@ func seqElement(pkg *ir.Package, iter, idx ir.Expr) ir.Expr {
 
 // rebaseOnInstance rewrites e, written in comp's body, to read comp's members
 // through inst, or nil where e reads what a test cannot name.
-func rebaseOnInstance(e ir.Expr, comp *ir.Component, inst ir.Expr) ir.Expr {
-	return rebaseOnInstanceUnder(e, comp, inst, nil)
+func rebaseOnInstance(pkg *ir.Package, e ir.Expr, comp *ir.Component, inst ir.Expr) ir.Expr {
+	return rebaseOnInstanceUnder(pkg, e, comp, inst, nil)
 }
 
 // rebaseOnInstanceUnder is rebaseOnInstance where the loop variables env names
 // are bound: each to an expression written in comp's body too, rebased in
 // turn.
-func rebaseOnInstanceUnder(e ir.Expr, comp *ir.Component, inst ir.Expr, env map[ir.Symbol]ir.Expr) ir.Expr {
-	return rebaseKeeping(e, comp, inst, env, nil)
+func rebaseOnInstanceUnder(pkg *ir.Package, e ir.Expr, comp *ir.Component, inst ir.Expr, env map[ir.Symbol]ir.Expr) ir.Expr {
+	return rebaseKeeping(pkg, e, comp, inst, env, nil)
 }
 
 // rebaseKeeping is rebaseOnInstanceUnder where keep names what the rebased
 // code binds itself -- a handler's own locals and loop variables, written
 // into a test with it -- and so may read as it stands.
-func rebaseKeeping(e ir.Expr, comp *ir.Component, inst ir.Expr, env map[ir.Symbol]ir.Expr, keep map[ir.Symbol]bool) ir.Expr {
+func rebaseKeeping(pkg *ir.Package, e ir.Expr, comp *ir.Component, inst ir.Expr, env map[ir.Symbol]ir.Expr, keep map[ir.Symbol]bool) ir.Expr {
 	own := map[ir.Symbol]bool{}
 	for _, v := range comp.Vars {
 		own[v] = true
@@ -1136,10 +1136,10 @@ func rebaseKeeping(e ir.Expr, comp *ir.Component, inst ir.Expr, env map[ir.Symbo
 		}
 		// A method of comp called with its receiver left implicit, as its
 		// own body calls one, is called on inst, as a test calls one.
-		if call, ok := x.(*ir.Call); ok && call.Func.Raw != nil && call.Func.Raw.RecvDecl() == ir.Symbol(comp) && len(call.Args) < len(call.Func.Raw.Params) {
+		if call, ok := x.(*ir.Call); ok && call.Func.In(pkg) != nil && call.Func.In(pkg).RecvDecl() == ir.Symbol(comp) && len(call.Args) < len(call.Func.In(pkg).Params) {
 			args := []ir.CallArg{{Value: ir.CloneExprSharingDecls(inst)}}
 			for _, a := range call.Args {
-				v := rebaseKeeping(a.Value, comp, inst, env, keep)
+				v := rebaseKeeping(pkg, a.Value, comp, inst, env, keep)
 				if v == nil {
 					unnamed = true
 					return x
@@ -1152,24 +1152,24 @@ func rebaseKeeping(e ir.Expr, comp *ir.Component, inst ir.Expr, env map[ir.Symbo
 			return &out
 		}
 		id, ok := x.(*ir.Ident)
-		if !ok || id.Sym.Raw == nil {
+		if !ok || id.Sym.In(pkg) == nil {
 			return x
 		}
-		if own[id.Sym.Raw] {
+		if own[id.Sym.In(pkg)] {
 			return &ir.Select{Type: id.Type, Operand: ir.CloneExprSharingDecls(inst), Field: id.Name}
 		}
-		if keep[id.Sym.Raw] {
+		if keep[id.Sym.In(pkg)] {
 			return x
 		}
-		if bound, ok := env[id.Sym.Raw]; ok {
-			inner := rebaseOnInstanceUnder(ir.CloneExprSharingDecls(bound), comp, inst, env)
+		if bound, ok := env[id.Sym.In(pkg)]; ok {
+			inner := rebaseOnInstanceUnder(pkg, ir.CloneExprSharingDecls(bound), comp, inst, env)
 			if inner == nil {
 				unnamed = true
 				return x
 			}
 			return inner
 		}
-		switch id.Sym.Raw.(type) {
+		switch id.Sym.In(pkg).(type) {
 		case *ir.Param, *ir.LoopVar, *ir.Context:
 			unnamed = true
 		}

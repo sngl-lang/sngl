@@ -27,6 +27,9 @@ import (
 // pageRefresh is what passReactivity plans of the refreshes before it walks
 // any body, and fills once every render slot exists.
 type pageRefresh struct {
+	// pkg is the package the pass runs over, which references are read under.
+	pkg *ir.Package
+
 	// page is the page's function per var, and comps each component's setter.
 	page  map[*ir.Var]*ir.Func
 	comps map[*ir.Component]map[*ir.Var]*ir.Func
@@ -49,7 +52,7 @@ func pageRefreshKey(v *ir.Var) string { return "__page_" + v.Name }
 // The page is the package body and, in a build rooted at a component, that
 // component, whose state and registries are the page's.
 func (st *reactivityState) planPageRefresh(root *ir.Component) {
-	pr := &pageRefresh{
+	pr := &pageRefresh{pkg: st.pkg,
 		page:  map[*ir.Var]*ir.Func{},
 		comps: map[*ir.Component]map[*ir.Var]*ir.Func{},
 		held:  map[*ir.Component][]*ir.NodeInst{},
@@ -218,14 +221,14 @@ func (pr *pageRefresh) reaches(c *ir.Component, v *ir.Var) bool {
 		h := queue[0]
 		queue = queue[1:]
 		for _, n := range pr.held[h] {
-			if k := n.Component.Raw; pr.comps[k][v] != nil && !reached[k] {
+			if k := n.Component.In(pr.pkg); pr.comps[k][v] != nil && !reached[k] {
 				reached[k] = true
 				queue = append(queue, k)
 			}
 		}
 	}
 	for h, ns := range pr.held {
-		if h != nil && !reached[h] && slices.ContainsFunc(ns, func(n *ir.NodeInst) bool { return n.Component.Raw == c }) {
+		if h != nil && !reached[h] && slices.ContainsFunc(ns, func(n *ir.NodeInst) bool { return n.Component.In(pr.pkg) == c }) {
 			return false
 		}
 	}
@@ -314,7 +317,7 @@ func (st *reactivityState) handOn(held []*ir.NodeInst, owner reactivityOwner, v 
 				Type: ir.TypVoid,
 				Func: ir.RefTo(st.intrinsics[ir.NodeOpUpdateComponent]),
 				Args: []ir.CallArg{
-					{Value: handleRef(n.ID, handleType(n))},
+					{Value: handleRef(n.ID, handleType(st.pkg, n))},
 					{Value: &ir.Literal{Type: ir.TypString, Value: pageRefreshKey(v)}},
 					{Value: &ir.Literal{Type: ir.TypBool, Value: "true"}},
 				},

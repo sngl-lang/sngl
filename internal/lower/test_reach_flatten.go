@@ -240,9 +240,9 @@ func (f *reachFlattener) siteComponent(at *ir.Select, site *ir.NodeInst) (*ir.Co
 		}
 		return nil
 	})
-	c.Stmts = renameIdents(c.Stmts, nil, handles)
+	c.Stmts = renameIdents(f.pkg, c.Stmts, nil, handles)
 	for _, fn := range c.Funcs {
-		fn.Block = renameIdents(fn.Block, nil, handles)
+		fn.Block = renameIdents(f.pkg, fn.Block, nil, handles)
 	}
 	for _, v := range c.Vars {
 		v.Init = renameInExpr(f.pkg, v.Init, nil, handles)
@@ -518,7 +518,7 @@ func (f *reachFlattener) inlineFire(at *ir.Call, inst ir.Expr, site *ir.NodeInst
 		decls = append(decls, &ir.LocalVar{Name: tmp.Name, Type: p.Type, Init: val, Sym: tmp})
 		syms[p] = tmp
 	}
-	block := renameIdents(deepCloneStmts(handler.Block), names, syms)
+	block := renameIdents(f.pkg, deepCloneStmts(handler.Block), names, syms)
 	// What the handler binds itself is written into the test with it, each
 	// local under a name of its own: two fires are written into one body.
 	locals := map[ir.Symbol]ir.Symbol{}
@@ -533,7 +533,7 @@ func (f *reachFlattener) inlineFire(at *ir.Call, inst ir.Expr, site *ir.NodeInst
 		return nil
 	})
 	if len(locals) > 0 {
-		block = renameIdents(block, localNames, locals)
+		block = renameIdents(f.pkg, block, localNames, locals)
 		_ = ir.Walk(block, func(n ir.Node) error {
 			if lv, ok := n.(*ir.LocalVar); ok {
 				if to, ok := locals[lv.Sym].(*ir.Var); ok {
@@ -562,7 +562,7 @@ func (f *reachFlattener) inlineFire(at *ir.Call, inst ir.Expr, site *ir.NodeInst
 	})
 	unnamed := false
 	_ = ir.RewriteExprs(block, func(e ir.Expr) (ir.Expr, error) {
-		out := rebaseKeeping(e, owner, inst, env, keep)
+		out := rebaseKeeping(f.pkg, e, owner, inst, env, keep)
 		if out == nil {
 			unnamed = true
 			return e, ir.SkipDir
@@ -883,7 +883,7 @@ func (f *reachFlattener) fireFunc(at *ir.Call, owner *ir.Component, site *ir.Nod
 		idxs[i] = &ir.Ident{Name: p.Name, Type: p.Type, Sym: ir.SymRef(p)}
 	}
 	env := loopBindings(f.pkg, loops, idxs)
-	block := renameIdents(deepCloneStmts(handler.Block), nil, syms)
+	block := renameIdents(f.pkg, deepCloneStmts(handler.Block), nil, syms)
 	unbound := ""
 	block = newExprWalker(func(e ir.Expr) ir.Expr {
 		id, ok := e.(*ir.Ident)
@@ -1170,7 +1170,7 @@ func answerInstancePresence(pkg *ir.Package, fn *ir.Func, params map[*ir.Param]b
 
 func callSitePresence(pkg *ir.Package, b *ir.Binary, params map[*ir.Param]bool) ir.Expr {
 	sel, path, present, ok := ir.NullTestedCopy(b)
-	if !ok || !rootedAtTest(sel.Operand, params) {
+	if !ok || !rootedAtTest(pkg, sel.Operand, params) {
 		return nil
 	}
 	// The instance the call site is written in has to be there first: one
@@ -1213,7 +1213,7 @@ func callSitePresence(pkg *ir.Package, b *ir.Binary, params map[*ir.Param]bool) 
 		if c == nil {
 			return nil
 		}
-		c = rebaseOnInstanceUnder(c, comp, sel.Operand, env)
+		c = rebaseOnInstanceUnder(pkg, c, comp, sel.Operand, env)
 		if c == nil {
 			return nil
 		}

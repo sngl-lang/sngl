@@ -294,14 +294,14 @@ func (st *inlinePureState) isPure(c *ir.Component) bool {
 	}
 	// A lifetime is state as a var is: spliced under a `for`, every copy's
 	// effect shares one key and one handle.
-	if st.loopDepth > 0 && holdsLifetime(c.Stmts) {
+	if st.loopDepth > 0 && holdsLifetime(st.pkg, c.Stmts) {
 		return false
 	}
 	// A library component's state the body would splice is the body's
 	// (splicesLibraryState), and an owned var is a lifetime wherever it
 	// stands: initialized where the owner is built, gtk4's picture was loaded
 	// for a branch not yet shown, reading what the branch guards.
-	if splicesLibraryState(c.Stmts) || slices.ContainsFunc(c.Vars, func(v *ir.Var) bool { return ir.Owned(v.Type) }) {
+	if splicesLibraryState(st.pkg, c.Stmts) || slices.ContainsFunc(c.Vars, func(v *ir.Var) bool { return ir.Owned(v.Type) }) {
 		return false
 	}
 	if len(c.Vars) == 0 {
@@ -762,28 +762,28 @@ func (st *inlinePureState) substitute(comp *ir.Component, callsite *ir.NodeInst)
 			(*st.hoist)[i].Init = substituteVarsExpr(st.pkg, (*st.hoist)[i].Init, provided)
 			(*st.hoist)[i].Init = renameInExpr(st.pkg, (*st.hoist)[i].Init, renames, symRenames)
 		}
-		body = renameIdents(body, renames, nil)
+		body = renameIdents(st.pkg, body, renames, nil)
 		for _, fn := range triggers {
-			fn.Block = renameIdents(fn.Block, renames, nil)
+			fn.Block = renameIdents(st.pkg, fn.Block, renames, nil)
 		}
 	}
 	for _, fn := range triggers {
-		fn.Block = renameIdents(fn.Block, nil, symRenames)
-		fn.Block = substituteParams(fn.Block, unshadowed(fn, bindings))
+		fn.Block = renameIdents(st.pkg, fn.Block, nil, symRenames)
+		fn.Block = substituteParams(st.pkg, fn.Block, unshadowed(fn, bindings))
 		fn.Block = substituteVars(st.pkg, fn.Block, provided)
 		fn.Block = substituteEvents(st.pkg, fn.Block, callsite.Handlers)
 	}
-	body = renameIdents(body, nil, symRenames)
+	body = renameIdents(st.pkg, body, nil, symRenames)
 
 	// The call site's handlers and slot content are spliced into the body's own
 	// handlers below, so a parameter of the body's sharing a name they read
 	// would shadow it wherever a target spells both by name.
-	body = freshenShadowingParams(body, callsiteNames(st.pkg, callsite), st.names)
+	body = freshenShadowingParams(st.pkg, body, callsiteNames(st.pkg, callsite), st.names)
 
 	pressRecords := NameRecordPresses(st.pkg, body, callsite)
 
 	// Apply param substitution (Ident-with-Param-Sym matching by name).
-	body = dropEmptyLoops(st.pkg, substituteParams(body, bindings))
+	body = dropEmptyLoops(st.pkg, substituteParams(st.pkg, body, bindings))
 	// A provided context value is the caller's expression, so it goes in
 	// after the props: substituted first, a `style` it read became this
 	// component's `style`.
@@ -924,13 +924,13 @@ func emittedHandlerNames(stmts []ir.Stmt) map[string]struct{} {
 // A parameter of a function written inside stmts -- a lambda's, a handler's
 // -- is that function's, whatever it is called: `xs.map(func(n int) => n +
 // 1)` in a body whose prop is `n` read the call site's `n`.
-func substituteParams(stmts []ir.Stmt, bindings map[string]ir.Expr) []ir.Stmt {
+func substituteParams(pkg *ir.Package, stmts []ir.Stmt, bindings map[string]ir.Expr) []ir.Stmt {
 	if len(bindings) == 0 {
 		return stmts
 	}
 	inner := innerParams(stmts)
 	prop := func(id *ir.Ident) bool {
-		p, isParam := id.Sym.Raw.(*ir.Param)
+		p, isParam := id.Sym.In(pkg).(*ir.Param)
 		return isParam && !inner[p]
 	}
 	w := newExprWalker(func(e ir.Expr) ir.Expr {
@@ -938,7 +938,7 @@ func substituteParams(stmts []ir.Stmt, bindings map[string]ir.Expr) []ir.Stmt {
 			if id, ok := sel.Operand.(*ir.Ident); ok {
 				if prop(id) {
 					if lit, ok := bindings[id.Name].(*ir.StructLit); ok {
-						if v := literalFieldRead(lit, sel.Field); v != nil {
+						if v := literalFieldRead(pkg, lit, sel.Field); v != nil {
 							return deepCloneExpr(v)
 						}
 					}
@@ -988,8 +988,8 @@ func innerParams(stmts []ir.Stmt) map[*ir.Param]bool {
 // literalFieldRead is what lit holds in field name (ir.StructLit.Field),
 // where reading it alone drops nothing with an effect: no spread, and no call
 // but a pure one in the fields not read.
-func literalFieldRead(lit *ir.StructLit, name string) ir.Expr {
-	if lit.Def.Raw == nil {
+func literalFieldRead(pkg *ir.Package, lit *ir.StructLit, name string) ir.Expr {
+	if lit.Def.In(pkg) == nil {
 		return nil
 	}
 	for _, f := range lit.Fields {
@@ -1001,7 +1001,7 @@ func literalFieldRead(lit *ir.StructLit, name string) ir.Expr {
 		}
 		impure := false
 		_ = ir.WalkExprs(f.Value, func(x ir.Expr) error {
-			if c, ok := x.(*ir.Call); ok && (c.Func.Raw == nil || c.Func.Raw.Purity != ir.PurityPure) {
+			if c, ok := x.(*ir.Call); ok && (c.Func.In(pkg) == nil || c.Func.In(pkg).Purity != ir.PurityPure) {
 				impure = true
 				return ir.SkipAll
 			}
@@ -1017,8 +1017,8 @@ func literalFieldRead(lit *ir.StructLit, name string) ir.Expr {
 // substituteSlots replaces every *ir.SlotInst with what the call site supplied.
 // The inliner binds a scoped slot's arguments by parameter name, since the body
 // it splices has been deep-cloned away from the *ir.Param the populator wrote.
-func substituteSlots(stmts []ir.Stmt, callsite *ir.NodeInst) []ir.Stmt {
-	return substituteSlotsCloning(stmts, callsite, deepCloneStmts)
+func substituteSlots(pkg *ir.Package, stmts []ir.Stmt, callsite *ir.NodeInst) []ir.Stmt {
+	return substituteSlotsCloning(pkg, stmts, callsite, deepCloneStmts)
 }
 
 // spliceSlots is substituteSlots for a call site the splice replaces: content
@@ -1026,7 +1026,7 @@ func substituteSlots(stmts []ir.Stmt, callsite *ir.NodeInst) []ir.Stmt {
 // the call site afterwards.
 func spliceSlots(pkg *ir.Package, stmts []ir.Stmt, callsite *ir.NodeInst) []ir.Stmt {
 	movable := movableContent(stmts, callsite)
-	return substituteSlotsCloning(stmts, callsite, func(body []ir.Stmt) []ir.Stmt {
+	return substituteSlotsCloning(pkg, stmts, callsite, func(body []ir.Stmt) []ir.Stmt {
 		if len(body) > 0 && movable[body[0]] {
 			delete(movable, body[0])
 			return body
@@ -1079,7 +1079,7 @@ func answerSlotEmptyIn(e ir.Expr, callsite *ir.NodeInst) ir.Expr {
 	return ir.SlotSplicer{Clone: deepCloneStmts}.AnswerEmptyIn(e, callsite)
 }
 
-func substituteSlotsCloning(stmts []ir.Stmt, callsite *ir.NodeInst, clone func([]ir.Stmt) []ir.Stmt) []ir.Stmt {
+func substituteSlotsCloning(pkg *ir.Package, stmts []ir.Stmt, callsite *ir.NodeInst, clone func([]ir.Stmt) []ir.Stmt) []ir.Stmt {
 	sp := ir.SlotSplicer{
 		Clone: clone,
 		Bind: func(body []ir.Stmt, sc *ir.SlotContent, si *ir.SlotInst) []ir.Stmt {
@@ -1089,7 +1089,7 @@ func substituteSlotsCloning(stmts []ir.Stmt, callsite *ir.NodeInst, clone func([
 					bindings[p.Name] = si.Args[i]
 				}
 			}
-			return substituteParams(body, bindings)
+			return substituteParams(pkg, body, bindings)
 		},
 	}
 	return sp.Substitute(stmts, callsite)
@@ -1860,7 +1860,7 @@ func callsiteNames(pkg *ir.Package, callsite *ir.NodeInst) map[string]bool {
 // `:value=got` the call site bound wrote `got = got` on html, fyne and gtk4
 // once the query was spliced into a component they build at run time
 // (`cmd/sngl/testdata/spliced_local_shadows_runs.txt`).
-func freshenShadowingParams(body []ir.Stmt, taken map[string]bool, names renamer) []ir.Stmt {
+func freshenShadowingParams(pkg *ir.Package, body []ir.Stmt, taken map[string]bool, names renamer) []ir.Stmt {
 	renames := map[ir.Symbol]string{}
 	symRenames := map[ir.Symbol]ir.Symbol{}
 	_ = ir.Walk(body, func(n ir.Node) error {
@@ -1883,7 +1883,7 @@ func freshenShadowingParams(body []ir.Stmt, taken map[string]bool, names renamer
 		}
 		return nil
 	})
-	return renameIdents(body, renames, symRenames)
+	return renameIdents(pkg, body, renames, symRenames)
 }
 
 // freshenParams renames each of fn's parameters whose name is in taken,
@@ -1919,9 +1919,9 @@ func freshenMethodParams(pkg *ir.Package, fn *ir.Func, taken map[string]bool, na
 		renames := map[ir.Symbol]string{}
 		symRenames := map[ir.Symbol]ir.Symbol{}
 		freshenParams(fn, taken, names, renames, symRenames)
-		fn.Block = renameIdents(fn.Block, renames, symRenames)
+		fn.Block = renameIdents(pkg, fn.Block, renames, symRenames)
 	}
-	fn.Block = freshenShadowingParams(fn.Block, taken, names)
+	fn.Block = freshenShadowingParams(pkg, fn.Block, taken, names)
 }
 
 // freshNodeHandles gives each node in a spliced copy of a body a handle of its

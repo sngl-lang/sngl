@@ -13,7 +13,7 @@ func TestAnalyzeCapturesImmutableRead(t *testing.T) {
 	body := []ir.Stmt{
 		&ir.Return{Value: &ir.Ident{Name: "n", Sym: ir.SymRef(outerN), Type: ir.TypInt}},
 	}
-	caps := analyzeCaptures(body, nil)
+	caps := analyzeCaptures(nil, body, nil)
 	if len(caps) != 1 {
 		t.Fatalf("want 1 capture, got %d", len(caps))
 	}
@@ -33,7 +33,7 @@ func TestAnalyzeCapturesMutableWrite(t *testing.T) {
 			Value:  &ir.Literal{Type: ir.TypInt, Value: "1"},
 		},
 	}
-	caps := analyzeCaptures(body, nil)
+	caps := analyzeCaptures(nil, body, nil)
 	if len(caps) != 1 || !caps[0].Mutable {
 		t.Errorf("expected mutable capture; got %+v", caps)
 	}
@@ -44,7 +44,7 @@ func TestAnalyzeCapturesParamNotCaptured(t *testing.T) {
 	body := []ir.Stmt{
 		&ir.Return{Value: &ir.Ident{Name: "x", Sym: ir.SymRef(p), Type: ir.TypInt}},
 	}
-	caps := analyzeCaptures(body, []*ir.Param{p})
+	caps := analyzeCaptures(nil, body, []*ir.Param{p})
 	if len(caps) != 0 {
 		t.Errorf("param should not be captured: %+v", caps)
 	}
@@ -58,7 +58,7 @@ func TestAnalyzeCapturesLoopVar(t *testing.T) {
 	body := []ir.Stmt{
 		&ir.Return{Value: &ir.Ident{Name: "x", Sym: ir.SymRef(loopX), Type: ir.TypInt}},
 	}
-	caps := analyzeCaptures(body, nil)
+	caps := analyzeCaptures(nil, body, nil)
 	if len(caps) != 1 || caps[0].Sym != loopX {
 		t.Fatalf("expected LoopVar to be captured; got %+v", caps)
 	}
@@ -78,7 +78,7 @@ func TestAnalyzeCapturesOrderStable(t *testing.T) {
 			Type:  ir.TypInt,
 		}},
 	}
-	caps := analyzeCaptures(body, nil)
+	caps := analyzeCaptures(nil, body, nil)
 	if len(caps) != 2 || caps[0].Sym != a || caps[1].Sym != b {
 		t.Errorf("order unstable: %+v", caps)
 	}
@@ -196,7 +196,7 @@ func TestAnalyzeCapturesNestedLambda(t *testing.T) {
 	outerBody := []ir.Stmt{
 		&ir.Return{Value: innerLambda},
 	}
-	caps := analyzeCaptures(outerBody, nil)
+	caps := analyzeCaptures(nil, outerBody, nil)
 	if len(caps) != 1 {
 		t.Fatalf("outer should capture n via inner; got %d caps: %+v", len(caps), caps)
 	}

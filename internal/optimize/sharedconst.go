@@ -123,6 +123,9 @@ func foldPropArg(n *ir.NodeInst, name string, value ir.Expr, ctx *evalCtx) ir.Ex
 // declaration and parameter; a question asked again while it is being answered
 // -- recursion -- is answered yes.
 type writesAnalysis struct {
+	// pkg is the root package of the run, which references are read under.
+	pkg *ir.Package
+
 	funcs map[funcParam]bool
 	props map[compProp]bool
 	// platform and language are the build's target: a component's body is
@@ -140,12 +143,12 @@ type compProp struct {
 	name string
 }
 
-func newWritesAnalysis(platform, language string) *writesAnalysis {
-	return &writesAnalysis{funcs: map[funcParam]bool{}, props: map[compProp]bool{}, platform: platform, language: language}
+func newWritesAnalysis(pkg *ir.Package, platform, language string) *writesAnalysis {
+	return &writesAnalysis{pkg: pkg, funcs: map[funcParam]bool{}, props: map[compProp]bool{}, platform: platform, language: language}
 }
 
 func (w *writesAnalysis) callWrites(call *ir.Call, i int) bool {
-	fn := call.Func.Raw
+	fn := call.Func.In(w.pkg)
 	if fn == nil || w == nil {
 		return true
 	}
@@ -156,7 +159,7 @@ func (w *writesAnalysis) callWrites(call *ir.Call, i int) bool {
 	if fn.Foreign.Name != "" && !fn.Foreign.Marked {
 		return true
 	}
-	p := callParam(call, i)
+	p := callParam(w.pkg, call, i)
 	if p < 0 {
 		return true
 	}
@@ -172,8 +175,8 @@ func (w *writesAnalysis) callWrites(call *ir.Call, i int) bool {
 }
 
 // callParam is the index of the parameter argument i binds, or -1.
-func callParam(call *ir.Call, i int) int {
-	params := call.Func.Raw.Params
+func callParam(pkg *ir.Package, call *ir.Call, i int) int {
+	params := call.Func.In(pkg).Params
 	if name := call.Args[i].Name; name != "" {
 		for j, p := range params {
 			if p.Name == name {
@@ -245,7 +248,7 @@ func (w *writesAnalysis) escapes(body ir.Body, match func(ir.Symbol) bool) bool 
 			e = conv.Operand
 		}
 		id, ok := e.(*ir.Ident)
-		return ok && match(id.Sym.Raw)
+		return ok && match(id.Sym.In(w.pkg))
 	}
 	rooted := func(e ir.Expr) bool {
 		for {
@@ -263,7 +266,7 @@ func (w *writesAnalysis) escapes(body ir.Body, match func(ir.Symbol) bool) bool 
 				e = x.Operand
 				continue
 			case *ir.Ident:
-				return match(x.Sym.Raw)
+				return match(x.Sym.In(w.pkg))
 			}
 			return false
 		}
@@ -305,7 +308,7 @@ func (w *writesAnalysis) escapes(body ir.Body, match func(ir.Symbol) bool) bool 
 		case *ir.Spread:
 			found = bare(n.Operand)
 		case *ir.Call:
-			if def, ok := intrinsicDef(n); ok && def.MutatesReceiver && len(n.Args) > 0 && rooted(n.Args[0].Value) {
+			if def, ok := intrinsicDef(w.pkg, n); ok && def.MutatesReceiver && len(n.Args) > 0 && rooted(n.Args[0].Value) {
 				found = true
 				break
 			}
@@ -317,7 +320,7 @@ func (w *writesAnalysis) escapes(body ir.Body, match func(ir.Symbol) bool) bool 
 			}
 		case *ir.NodeInst:
 			for _, p := range n.Props {
-				if p.Value != nil && bare(p.Value) && w.propWrites(n.Component.Raw, p.Name) {
+				if p.Value != nil && bare(p.Value) && w.propWrites(n.Component.In(w.pkg), p.Name) {
 					found = true
 					break
 				}
@@ -338,9 +341,9 @@ func (w *writesAnalysis) escapes(body ir.Body, match func(ir.Symbol) bool) bool 
 	return found
 }
 
-func intrinsicDef(call *ir.Call) (ir.IntrinsicDef, bool) {
-	if call.Func.Raw == nil || call.Func.Raw.Intrinsic == "" {
+func intrinsicDef(pkg *ir.Package, call *ir.Call) (ir.IntrinsicDef, bool) {
+	if call.Func.In(pkg) == nil || call.Func.In(pkg).Intrinsic == "" {
 		return ir.IntrinsicDef{}, false
 	}
-	return ir.IntrinsicByName(call.Func.Raw.Intrinsic)
+	return ir.IntrinsicByName(call.Func.In(pkg).Intrinsic)
 }

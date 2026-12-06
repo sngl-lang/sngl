@@ -226,13 +226,13 @@ func TestCachedCallNeedsNoBatch(t *testing.T) {
 // Argument lists that differ only in where the split falls must not share a
 // key: the old "%v of []any" key rendered both of these as "[a b]".
 func TestRequestKeyDoesNotCollide(t *testing.T) {
-	one, _, err := renderGoArgs(purepkgFunc("F", []*ir.Param{
+	one, _, err := renderGoArgs(nil, purepkgFunc("F", []*ir.Param{
 		{Type: &ir.Type{Kind: ir.TypeList, Elems: []*ir.Type{ir.TypString}}},
 	}, ir.TypString), []any{[]any{"a b"}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	two, _, err := renderGoArgs(purepkgFunc("F", []*ir.Param{
+	two, _, err := renderGoArgs(nil, purepkgFunc("F", []*ir.Param{
 		{Type: &ir.Type{Kind: ir.TypeList, Elems: []*ir.Type{ir.TypString}}},
 	}, ir.TypString), []any{[]any{"a", "b"}})
 	if err != nil {
@@ -246,7 +246,7 @@ func TestRequestKeyDoesNotCollide(t *testing.T) {
 // Arguments are rendered by the Go language codegen, so a list argument is a
 // typed Go slice literal rather than a []any.
 func TestRenderGoArgs(t *testing.T) {
-	args, _, err := renderGoArgs(fnJoin, []any{[]any{"a", "b"}, "-"})
+	args, _, err := renderGoArgs(nil, fnJoin, []any{[]any{"a", "b"}, "-"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -670,7 +670,7 @@ func TestStructArgIsRefused(t *testing.T) {
 	item := interp.NewStruct(nil, f.Params[0].Type)
 	item.Set("name", "a")
 	item.Set("value", 1)
-	_, _, err := renderGoArgs(f, []any{item})
+	_, _, err := renderGoArgs(nil, f, []any{item})
 	if err == nil {
 		t.Fatal("a struct argument was rendered")
 	}

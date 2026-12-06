@@ -158,7 +158,7 @@ func (st *reactivityState) childOp(op ir.ProtocolOp, parent, child ir.Expr) *ir.
 	if op == ir.ProtocolRemove {
 		name = ir.NodeOpRemoveChild
 	}
-	stmt, err := childOp(st.intrinsics[name], op, parent, child, st.caps.language)
+	stmt, err := childOp(st.pkg, st.intrinsics[name], op, parent, child, st.caps.language)
 	if err != nil {
 		st.failf(ast.Pos{}, "%v", err)
 	}
@@ -508,7 +508,7 @@ func (st *reactivityState) rewriteReactiveStructures(stmts []ir.Stmt, parentRef 
 			// holds is parented as an owner's top level is.
 			if n.Component.In(st.pkg) != nil && ir.IsSurface(n.Component.In(st.pkg)) {
 				if kids := ir.WidgetChildren(n); kids != nil {
-					n.Children = st.rewriteReactiveStructures(kids, handleRef("__root", handleType(n)))
+					n.Children = st.rewriteReactiveStructures(kids, handleRef("__root", handleType(st.pkg, n)))
 				}
 				for _, h := range n.Handlers {
 					if h.Func != nil {
@@ -524,7 +524,7 @@ func (st *reactivityState) rewriteReactiveStructures(stmts []ir.Stmt, parentRef 
 			if n.ID == "" && childrenContainReactiveSlot(kids) {
 				n.ID = st.freshNodeID()
 			}
-			pref := handleRef(n.ID, handleType(n))
+			pref := handleRef(n.ID, handleType(st.pkg, n))
 			if kids != nil {
 				n.Children = st.rewriteReactiveStructures(kids, pref)
 			}
@@ -889,7 +889,7 @@ func (st *reactivityState) registerSlotBodyDeps(s ir.Stmt, slotID string) {
 			case *ir.NodeInst:
 				live := isInstanceNode(st.pkg, n)
 				for _, p := range n.Props {
-					if !live || p.Name == "" || !componentAbsorbs(n.Component.In(st.pkg), p.Name) || readsAny(p.Value, bound) {
+					if !live || p.Name == "" || !componentAbsorbs(n.Component.In(st.pkg), p.Name) || readsAny(st.pkg, p.Value, bound) {
 						slotDeps(p.Value)
 						continue
 					}
@@ -1436,7 +1436,7 @@ func (st *reactivityState) updatersFor(s ir.Stmt) []ir.Stmt {
 	case *ir.Toggle:
 		target = n.Target
 	case *ir.CallStmt:
-		target = mutatingCallReceiver(n.Call)
+		target = mutatingCallReceiver(st.pkg, n.Call)
 		if target == nil {
 			return nil
 		}
@@ -1613,7 +1613,7 @@ func (st *reactivityState) updaterStmts(props []reactiveProp, slots []reactiveSl
 		// NoTernary only ever replaces Ternary nodes, never leaves.
 		//
 		nodeRef := func() ir.Expr {
-			return handleRef(p.NodeID, handleType(p.Node))
+			return handleRef(p.NodeID, handleType(st.pkg, p.Node))
 		}
 		if p.Instance {
 			// A prop the instance cannot absorb is not written through a
@@ -1644,7 +1644,7 @@ func (st *reactivityState) updaterStmts(props []reactiveProp, slots []reactiveSl
 		out = append(out, st.propSetter(p, fieldRewrite, func(rewrite map[ir.Symbol]ir.Expr) ir.Stmt {
 			return &ir.Assign{
 				Target: &ir.Select{
-					Type:    propType(p.Node, p.Key, p.Expr),
+					Type:    propType(st.pkg, p.Node, p.Key, p.Expr),
 					Operand: nodeRef(),
 					Field:   p.Key,
 				},
@@ -1808,7 +1808,7 @@ func (st *reactivityState) holdsWriter(e ir.Expr) bool {
 		case *ir.Toggle:
 			target = x.Target
 		case *ir.CallStmt:
-			target = mutatingCallReceiver(x.Call)
+			target = mutatingCallReceiver(st.pkg, x.Call)
 		}
 		if found {
 			return ir.SkipAll
@@ -1902,11 +1902,11 @@ func (st *reactivityState) declState() *declarativeState {
 // exactly as `tasks = ...` would. The mutation semantics
 // come from the intrinsic metadata — keyed by the func's intrinsic ID, not by
 // method name. For a type-method call the receiver value is Args[0].
-func mutatingCallReceiver(c *ir.Call) ir.Expr {
-	if c == nil || c.Func.Raw == nil || c.Func.Raw.Intrinsic == "" || len(c.Args) == 0 {
+func mutatingCallReceiver(pkg *ir.Package, c *ir.Call) ir.Expr {
+	if c == nil || c.Func.In(pkg) == nil || c.Func.In(pkg).Intrinsic == "" || len(c.Args) == 0 {
 		return nil
 	}
-	if def, ok := ir.IntrinsicByName(c.Func.Raw.Intrinsic); ok && def.MutatesReceiver {
+	if def, ok := ir.IntrinsicByName(c.Func.In(pkg).Intrinsic); ok && def.MutatesReceiver {
 		return c.Args[0].Value
 	}
 	return nil
@@ -2192,7 +2192,7 @@ func (st *reactivityState) synthesizeRenderSlotFunc(slotID string, cond ir.Expr,
 	// Created before the body, because each node it emits places itself.
 	placement := st.newSlotPlacement(slotID, st.synthesizeSlotVar(slotID), parentRef())
 	st.placement = placement
-	restore := st.slotDeclSt.within(hostedBy(parentParam.Type))
+	restore := st.slotDeclSt.within(hostedBy(st.pkg, parentParam.Type))
 	body := st.renderSlotBody(st.slotDeclSt, parentParam, slotID, cond, loop, origBody, origElse)
 	restore()
 	st.placement = nil

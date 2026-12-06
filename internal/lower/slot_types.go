@@ -42,7 +42,7 @@ func (st *reactivityState) typeSlots() {
 // member of the component's family.
 func (st *reactivityState) ownerRootType(o reactivityOwner) *ir.Type {
 	if c, ok := o.(compOwner); ok {
-		return rendersAsType(c.c, nil)
+		return rendersAsType(st.pkg, c.c, nil)
 	}
 	return ir.Published().ApplicationType()
 }
@@ -69,7 +69,7 @@ func (st *reactivityState) typeSlotsIn(stmts []ir.Stmt, parent func() *ir.Type) 
 			st.typeSlotsIn(n.Body, parent)
 			st.typeSlotsIn(n.Else, parent)
 		case *ir.NodeInst:
-			st.typeSlotsIn(ir.WidgetChildren(n), func() *ir.Type { return handleType(n) })
+			st.typeSlotsIn(ir.WidgetChildren(n), func() *ir.Type { return handleType(st.pkg, n) })
 			for _, h := range n.Handlers {
 				if h.Func != nil {
 					st.typeSlotsIn(h.Func.Block, parent)
@@ -88,7 +88,7 @@ func (st *reactivityState) recordSlotTypes(slotID string, parent *ir.Type, body,
 		return
 	}
 	var elem *ir.Type
-	hosted := hostedBy(parent)
+	hosted := hostedBy(st.pkg, parent)
 	st.eachAttached(body, hosted, func(t *ir.Type) { elem = unifyHandles(st.pkg, elem, t) })
 	st.eachAttached(els, hosted, func(t *ir.Type) { elem = unifyHandles(st.pkg, elem, t) })
 	st.slots[slotID] = slotTypes{parent: parent, elem: elem}
@@ -102,9 +102,9 @@ func (st *reactivityState) eachAttached(stmts []ir.Stmt, hosted *ir.Component, f
 		switch n := s.(type) {
 		case *ir.NodeInst:
 			if st.declState().instanceRecords && isInstanceNode(st.pkg, n) {
-				f(rendersAsType(n.Component.In(st.pkg), hosted))
+				f(rendersAsType(st.pkg, n.Component.In(st.pkg), hosted))
 			} else {
-				f(handleType(n))
+				f(handleType(st.pkg, n))
 			}
 		case *ir.If, *ir.For, *ir.Match:
 			for _, b := range ir.TransparentBlocks(n) {

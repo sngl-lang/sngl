@@ -39,7 +39,7 @@ func TestBodyUsesNativeCallReadsALoopsElse(t *testing.T) {
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			fn := &ir.Func{Name: "pick", Purity: ir.PurityPure, Block: []ir.Stmt{tt.loop}}
-			if got := bodyUsesNativeCall(fn); got != tt.want {
+			if got := bodyUsesNativeCall(nil, fn); got != tt.want {
 				t.Errorf("bodyUsesNativeCall = %v, want %v", got, tt.want)
 			}
 		})

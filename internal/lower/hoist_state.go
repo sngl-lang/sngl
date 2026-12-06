@@ -54,7 +54,7 @@ func applyHoistState(pkg *ir.Package, _ Features, opts Options) error {
 	// The package's own top level is its state, as a component's is.
 	pkg.Body, pkg.Vars = promoteLocalVarsToVars(pkg.Body, pkg.Vars)
 	po := st.packageOwner()
-	pkg.Body = st.walk(po, pkg.Body, false, true, hostedBy(ir.Published().ApplicationType()))
+	pkg.Body = st.walk(po, pkg.Body, false, true, hostedBy(pkg, ir.Published().ApplicationType()))
 	for _, comp := range pkg.Components {
 		if comp != nil {
 			comp.Stmts = st.walk(st.componentOwner(comp), comp.Stmts, false, true, comp.Family.In(pkg))
@@ -152,7 +152,7 @@ func (st *blockState) walk(o *stateOwner, stmts []ir.Stmt, dyn, top bool, host *
 			}
 			// A node that takes the family it is placed in names none of its
 			// own, and hosts what its position accepts.
-			n.Children = st.walk(o, n.Children, d, false, orHost(hostedBy(handleType(n)), host))
+			n.Children = st.walk(o, n.Children, d, false, orHost(hostedBy(st.pkg, handleType(st.pkg, n)), host))
 			for _, name := range ir.SlotNames(n.Slots) {
 				// A population renders where the component inserts it, which
 				// may be any number of times.
@@ -327,7 +327,7 @@ type blockRead struct {
 type blockReads map[*ir.Select]blockRead
 
 // answer is out with each var a block of comp's view declares read off inst.
-func (r blockReads) answer(out ir.Expr, at *ir.Select, comp *ir.Component, inst ir.Expr, idxs []ir.Expr) ir.Expr {
+func (r blockReads) answer(pkg *ir.Package, out ir.Expr, at *ir.Select, comp *ir.Component, inst ir.Expr, idxs []ir.Expr) ir.Expr {
 	vars := map[ir.Symbol]bool{}
 	ir.WalkView(comp.Stmts, func(s ir.Stmt) bool {
 		if lv, ok := s.(*ir.LocalVar); ok && lv.Sym != nil {
@@ -341,11 +341,11 @@ func (r blockReads) answer(out ir.Expr, at *ir.Select, comp *ir.Component, inst 
 	node, _ := unnarrowedRef(at.Operand).(*ir.Select)
 	return newExprWalker(func(x ir.Expr) ir.Expr {
 		id, ok := x.(*ir.Ident)
-		if !ok || !vars[id.Sym.Raw] {
+		if !ok || !vars[id.Sym.In(pkg)] {
 			return x
 		}
 		sel := &ir.Select{Type: id.Type, Operand: ir.CloneExprSharingDecls(inst), Field: id.Name}
-		r[sel] = blockRead{v: id.Sym.Raw.(*ir.Var), node: node, idxs: idxs, at: at}
+		r[sel] = blockRead{v: id.Sym.In(pkg).(*ir.Var), node: node, idxs: idxs, at: at}
 		return sel
 	}).expr(out)
 }

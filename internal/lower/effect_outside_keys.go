@@ -96,7 +96,7 @@ func lowerEffectOutsideKeys(pkg *ir.Package, _ Features, opts Options) error {
 					x.Subject = outside(x.Subject)
 				}
 			case *ir.NodeInst:
-				if isEffectNode(x) {
+				if isEffectNode(pkg, x) {
 					for i, arg := range x.Props {
 						if arg.Name == "on" {
 							x.Props[i].Value = outside(arg.Value)
@@ -132,7 +132,7 @@ func lowerEffectOutsideKeys(pkg *ir.Package, _ Features, opts Options) error {
 func holdsEffect(pkg *ir.Package, stmts []ir.Stmt) bool {
 	found := false
 	_ = ir.Walk(stmts, func(n ir.Node) error {
-		if fx, ok := n.(*ir.NodeInst); ok && isEffectNode(fx) {
+		if fx, ok := n.(*ir.NodeInst); ok && isEffectNode(pkg, fx) {
 			found = true
 			return ir.SkipAll
 		}

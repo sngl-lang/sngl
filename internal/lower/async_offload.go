@@ -69,7 +69,7 @@ func applyAsyncOffload(pkg *ir.Package, caps Features, opts Options) error {
 		return nil
 	}
 	recolorAsync(pkg)
-	st := &offloadState{pts: pkg.PointsTo}
+	st := &offloadState{pkg: pkg, pts: pkg.PointsTo}
 	if !caps.AsyncPost {
 		return refuseAsyncOffload(pkg, opts, st)
 	}
@@ -391,6 +391,9 @@ func collectCallees(pkg *ir.Package, stmts []ir.Stmt, out map[*ir.Func]bool) {
 // statement alone: a call through a funcvar names no ir.Func, and the only
 // record of what it may reach is the analysis the checker already ran.
 type offloadState struct {
+	// pkg is the package the pass runs over, which references are read under.
+	pkg *ir.Package
+
 	n    int
 	args int
 	pts  *ir.PointsToInfo
@@ -540,7 +543,7 @@ func (st *offloadState) callWaits(x *ir.Call) bool {
 	if x.Detached {
 		return false
 	}
-	if x.Func.Raw != nil && x.Func.Raw.IsAsync || ir.CallsAsyncValue(x) {
+	if x.Func.In(st.pkg) != nil && x.Func.In(st.pkg).IsAsync || ir.CallsAsyncValue(x) {
 		return true
 	}
 	// A call through a funcvar names no ir.Func at all -- the callee is
@@ -549,7 +552,7 @@ func (st *offloadState) callWaits(x *ir.Call) bool {
 	// only for the flag left `greeting = handler()` on the drawing thread
 	// with no goroutine and no diagnostic, which is the exact failure the
 	// mark exists to prevent.
-	if x.Func.Raw == nil && x.Callee != nil && st.pts != nil {
+	if x.Func.In(st.pkg) == nil && x.Callee != nil && st.pts != nil {
 		if k, ok := ir.CalleeSlotKey(x.Callee); ok {
 			if color, present := st.pts.SlotColor[k]; present {
 				if color == ir.ColorAsync {
@@ -625,8 +628,8 @@ func (st *offloadState) bindArgs(s ir.Stmt) []ir.Stmt {
 		}
 		// So is the value a call through a var calls: a prop's cell, which a
 		// setter on the drawing thread may write while the goroutine reads it.
-		if id, ok := c.Callee.(*ir.Ident); ok && c.Func.Raw == nil {
-			if _, isVar := id.Sym.Raw.(*ir.Var); isVar {
+		if id, ok := c.Callee.(*ir.Ident); ok && c.Func.In(st.pkg) == nil {
+			if _, isVar := id.Sym.In(st.pkg).(*ir.Var); isVar {
 				name := st.freshArg()
 				sym := &ir.Var{Name: name, Type: id.Type, Synthesized: true}
 				pre = append(pre, &ir.LocalVar{Name: name, Type: id.Type, Init: id, Sym: sym})

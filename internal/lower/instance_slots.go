@@ -81,7 +81,7 @@ func lowerInstanceSlots(pkg *ir.Package, _ Features, _ Options) error {
 		c := st.queue[0]
 		st.queue = st.queue[1:]
 		if _, original := st.template[c]; original {
-			c.Stmts = substituteSlots(c.Stmts, nil)
+			c.Stmts = substituteSlots(pkg, c.Stmts, nil)
 		}
 		if err := st.specializeIn(c.Stmts); err != nil {
 			return err
@@ -163,7 +163,7 @@ func (st *instanceSlots) specialize(n *ir.NodeInst) error {
 	st.recordOrigins(body, copyOf.Stmts)
 	copyOf.Props = append(copyOf.Props, lifted.Props...)
 	copyOf.Events = append(copyOf.Events, lifted.Events...)
-	copyOf.Stmts = substituteSlotsCloning(copyOf.Stmts, n, st.cloneRecording)
+	copyOf.Stmts = substituteSlotsCloning(st.pkg, copyOf.Stmts, n, st.cloneRecording)
 	n.Children = nil
 	n.Slots = nil
 	n.Component = ir.RefTo(copyOf)
@@ -382,11 +382,11 @@ func cloneComponent(pkg *ir.Package, comp *ir.Component, name string, body []ir.
 		p.Default = renameInExpr(pkg, p.Default, nil, syms)
 	}
 	for _, f := range out.Funcs {
-		f.Block = renameIdents(f.Block, nil, syms)
+		f.Block = renameIdents(pkg, f.Block, nil, syms)
 		f.Reads = renameVarList(f.Reads, syms)
 		f.Writes = renameVarList(f.Writes, syms)
 	}
-	out.Stmts = renameIdents(deepCloneStmts(body), nil, syms)
+	out.Stmts = renameIdents(pkg, deepCloneStmts(body), nil, syms)
 	return &out
 }
 

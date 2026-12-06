@@ -8,12 +8,12 @@ import (
 
 // handleType is the type of a reference to n: a handle to the component it
 // instantiates, as a program's own `#id` on it is.
-func handleType(n *ir.NodeInst) *ir.Type {
-	if n.Component.Raw == nil {
+func handleType(pkg *ir.Package, n *ir.NodeInst) *ir.Type {
+	if n.Component.In(pkg) == nil {
 		// IR built by hand names an element and no declaration.
 		return &ir.Type{Kind: ir.TypeComponent}
 	}
-	return &ir.Type{Kind: ir.TypeComponent, Decl: n.Component.Raw}
+	return &ir.Type{Kind: ir.TypeComponent, Decl: n.Component.In(pkg)}
 }
 
 // rendersAsType is what an instance of comp attaches to the tree as: the node
@@ -22,8 +22,8 @@ func handleType(n *ir.NodeInst) *ir.Type {
 // family it is placed in names none, and is a member of hosted, the family
 // the position it stands in accepts -- or, where no position is in hand, of
 // the type parameter its declaration's return position names.
-func rendersAsType(comp *ir.Component, hosted *ir.Component) *ir.Type {
-	f := comp.Family.Raw
+func rendersAsType(pkg *ir.Package, comp *ir.Component, hosted *ir.Component) *ir.Type {
+	f := comp.Family.In(pkg)
 	if f == nil {
 		f = hosted
 	}
@@ -40,7 +40,7 @@ func rendersAsType(comp *ir.Component, hosted *ir.Component) *ir.Type {
 
 // hostedBy is the family a node of type t accepts as children: its rest
 // slot's, or for a family value -- some member of it -- its own.
-func hostedBy(t *ir.Type) *ir.Component {
+func hostedBy(pkg *ir.Package, t *ir.Type) *ir.Component {
 	if t == nil {
 		return nil
 	}
@@ -54,7 +54,7 @@ func hostedBy(t *ir.Type) *ir.Component {
 	if f := ir.RestSlotFamily(c); f != nil {
 		return f
 	}
-	return c.Family.Raw
+	return c.Family.In(pkg)
 }
 
 // handleRef is a reference to a node a lowering pass named, typed t.
@@ -70,8 +70,8 @@ func appRef() *ir.Ident {
 
 // propType is the type of n's prop named name: what its component declares,
 // or, for a node whose component declares no such prop, the value written.
-func propType(n *ir.NodeInst, name string, value ir.Expr) *ir.Type {
-	if t := propValueType(n.Component.Raw, name); t != nil {
+func propType(pkg *ir.Package, n *ir.NodeInst, name string, value ir.Expr) *ir.Type {
+	if t := propValueType(n.Component.In(pkg), name); t != nil {
 		return t
 	}
 	if value != nil {

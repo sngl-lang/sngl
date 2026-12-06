@@ -126,11 +126,11 @@ type drawLocals struct {
 // own is a spliced body, its locals (and its lambdas' parameters) renamed
 // where an earlier body in the drawing declared their names, which it then
 // counts as declared.
-func (env drawEnv) own(stmts []ir.Stmt) []ir.Stmt {
+func (env drawEnv) own(pkg *ir.Package, stmts []ir.Stmt) []ir.Stmt {
 	if env.locals == nil {
 		return stmts
 	}
-	stmts = freshenShadowingParams(stmts, env.locals.taken, env.locals.names)
+	stmts = freshenShadowingParams(pkg, stmts, env.locals.taken, env.locals.names)
 	_ = ir.Walk(stmts, func(n ir.Node) error {
 		if v, ok := n.(*ir.LocalVar); ok {
 			env.locals.taken[v.Name] = true
@@ -302,7 +302,7 @@ func primitiveDrawBody(pkg *ir.Package, ni *ir.NodeInst, env drawEnv) ([]ir.Stmt
 		for _, p := range h.Func.Params {
 			bindings[p.Name] = drawPayload(p.Type, env)
 		}
-		out = append(out, env.own(foldPayloadReads(substituteParams(deepCloneStmts(h.Func.Block), bindings)))...)
+		out = append(out, env.own(pkg, foldPayloadReads(substituteParams(pkg, deepCloneStmts(h.Func.Block), bindings)))...)
 	}
 	return out, true
 }
@@ -355,7 +355,7 @@ func handlerDrawBody(pkg *ir.Package, ni *ir.NodeInst, name string, env drawEnv,
 		for _, p := range h.Func.Params {
 			bindings[p.Name] = drawPayloadWith(p.Type, env, src)
 		}
-		return env.own(foldPayloadReads(substituteParams(deepCloneStmts(h.Func.Block), bindings)))
+		return env.own(pkg, foldPayloadReads(substituteParams(pkg, deepCloneStmts(h.Func.Block), bindings)))
 	}
 	return nil
 }
@@ -390,7 +390,7 @@ func shapeBody(pkg *ir.Package, ni *ir.NodeInst) []ir.Stmt {
 	for i := range ni.Props {
 		bindings[ni.Props[i].Name] = ni.Props[i].Value
 	}
-	return substituteParams(deepCloneStmts(ni.Component.In(pkg).Stmts), bindings)
+	return substituteParams(pkg, deepCloneStmts(ni.Component.In(pkg).Stmts), bindings)
 }
 
 // drawPayload is what a draw handler's parameter binds to.

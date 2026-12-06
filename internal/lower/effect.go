@@ -288,7 +288,7 @@ func (st *effectState) stmts(stmts []ir.Stmt, o *ir.Owner, frames []effectFrame)
 	for _, s := range stmts {
 		switch n := s.(type) {
 		case *ir.NodeInst:
-			if isEffectNode(n) {
+			if isEffectNode(st.pkg, n) {
 				if err := st.lowerOne(n, o, frames); err != nil {
 					return nil, err
 				}
@@ -2121,7 +2121,7 @@ func (st *effectState) writtenVars(s ir.Stmt) []*ir.Var {
 	case *ir.Toggle:
 		add(n.Target)
 	case *ir.CallStmt:
-		add(mutatingCallReceiver(n.Call))
+		add(mutatingCallReceiver(st.pkg, n.Call))
 	}
 	return out
 }
@@ -2226,8 +2226,8 @@ func startOf(fn *ir.Func) ir.Stmt {
 
 // isEffectNode reports whether a node is a lifetime bracket, by the kind its
 // declaration carries.
-func isEffectNode(n *ir.NodeInst) bool {
-	return n != nil && n.Component.Raw != nil && n.Component.Raw.Builtin == ir.BuiltinEffect
+func isEffectNode(pkg *ir.Package, n *ir.NodeInst) bool {
+	return n != nil && n.Component.In(pkg) != nil && n.Component.In(pkg).Builtin == ir.BuiltinEffect
 }
 
 // effectKeyExpr is the `on` argument, or nil when the call site wrote none.

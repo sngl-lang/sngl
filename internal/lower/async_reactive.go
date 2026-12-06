@@ -105,10 +105,10 @@ func isReactiveAsyncComputed(fn *ir.Func) bool {
 // async-bearing subtree is hoisted; its interior is not separately hoisted.
 func hoistInlineAsyncReactive(pkg *ir.Package) error {
 	h := &hoister{pkg: pkg}
-	hoistInStmts(h, pkg.Body)
+	hoistInStmts(pkg, h, pkg.Body)
 	// Walk components.
 	for _, comp := range pkg.Components {
-		hoistInStmts(h, comp.Stmts)
+		hoistInStmts(pkg, h, comp.Stmts)
 	}
 	return nil
 }
@@ -127,18 +127,18 @@ func (h *hoister) freshHoistName() string {
 }
 
 // hoistInStmts walks statement slices looking for NodeInst prop expressions.
-func hoistInStmts(h *hoister, stmts []ir.Stmt) {
+func hoistInStmts(pkg *ir.Package, h *hoister, stmts []ir.Stmt) {
 	for _, s := range stmts {
-		hoistInStmt(h, s)
+		hoistInStmt(pkg, h, s)
 	}
 }
 
-func hoistInStmt(h *hoister, s ir.Stmt) {
+func hoistInStmt(pkg *ir.Package, h *hoister, s ir.Stmt) {
 	switch n := s.(type) {
 	case *ir.NodeInst:
 		// Hoist each prop value.
 		for i := range n.Props {
-			n.Props[i].Value = hoistExpr(h, n.Props[i].Value)
+			n.Props[i].Value = hoistExpr(pkg, h, n.Props[i].Value)
 		}
 	case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.CallStmt, *ir.Emit, *ir.Toggle,
 		*ir.Break, *ir.Continue:
@@ -153,7 +153,7 @@ func hoistInStmt(h *hoister, s ir.Stmt) {
 	// What the node or the construct around it holds: children, populations,
 	// a fallback, a provider's content.
 	for _, b := range ir.ViewBlocks(s) {
-		hoistInStmts(h, *b)
+		hoistInStmts(pkg, h, *b)
 	}
 }
 
@@ -161,16 +161,16 @@ func hoistInStmt(h *hoister, s ir.Stmt) {
 // (possibly rewritten) expression. When e itself is hoistable (async and no
 // locals), it returns a Call to a new __hoist_N func. Otherwise it recurses
 // into children that contain async subexpressions, replacing those.
-func hoistExpr(h *hoister, e ir.Expr) ir.Expr {
+func hoistExpr(pkg *ir.Package, h *hoister, e ir.Expr) ir.Expr {
 	if !ir.ExprHasAsyncCall(e) {
 		return e
 	}
 	// If this entire expression is hoistable, hoist it.
-	if !exprHasLocals(e) {
+	if !exprHasLocals(pkg, e) {
 		return synthesizeHoist(h, e)
 	}
 	// Cannot hoist the whole expression — recurse into async-bearing children.
-	return hoistChildren(h, e)
+	return hoistChildren(pkg, h, e)
 }
 
 // synthesizeHoist creates a __hoist_N func whose body returns e, appends it
@@ -198,66 +198,66 @@ func synthesizeHoist(h *hoister, e ir.Expr) ir.Expr {
 // hoistChildren recurses into the children of e that contain async calls,
 // hoisting valid subtrees within them. Returns a structurally-equivalent
 // expression with those subtrees replaced.
-func hoistChildren(h *hoister, e ir.Expr) ir.Expr {
+func hoistChildren(pkg *ir.Package, h *hoister, e ir.Expr) ir.Expr {
 	switch x := e.(type) {
 	case *ir.Binary:
 		cp := *x
-		cp.Left = hoistExpr(h, x.Left)
-		cp.Right = hoistExpr(h, x.Right)
+		cp.Left = hoistExpr(pkg, h, x.Left)
+		cp.Right = hoistExpr(pkg, h, x.Right)
 		return &cp
 	case *ir.Unary:
 		cp := *x
-		cp.Operand = hoistExpr(h, x.Operand)
+		cp.Operand = hoistExpr(pkg, h, x.Operand)
 		return &cp
 	case *ir.Ternary:
 		cp := *x
-		cp.Cond = hoistExpr(h, x.Cond)
-		cp.Then = hoistExpr(h, x.Then)
-		cp.Else = hoistExpr(h, x.Else)
+		cp.Cond = hoistExpr(pkg, h, x.Cond)
+		cp.Then = hoistExpr(pkg, h, x.Then)
+		cp.Else = hoistExpr(pkg, h, x.Else)
 		return &cp
 	case *ir.MatchExpr:
 		cp := *x
-		cp.Subject = hoistExpr(h, x.Subject)
+		cp.Subject = hoistExpr(pkg, h, x.Subject)
 		cp.Arms = make([]*ir.MatchArm, len(x.Arms))
 		for i, arm := range x.Arms {
 			a := *arm
-			a.Value = hoistExpr(h, arm.Value)
+			a.Value = hoistExpr(pkg, h, arm.Value)
 			cp.Arms[i] = &a
 		}
 		return &cp
 	case *ir.Call:
 		cp := *x
 		if cp.Receiver != nil {
-			cp.Receiver = hoistExpr(h, x.Receiver)
+			cp.Receiver = hoistExpr(pkg, h, x.Receiver)
 		}
 		cp.Args = make([]ir.CallArg, len(x.Args))
 		for i, a := range x.Args {
 			cp.Args[i] = a
-			cp.Args[i].Value = hoistExpr(h, a.Value)
+			cp.Args[i].Value = hoistExpr(pkg, h, a.Value)
 		}
 		return &cp
 	case *ir.Conversion:
 		cp := *x
-		cp.Operand = hoistExpr(h, x.Operand)
+		cp.Operand = hoistExpr(pkg, h, x.Operand)
 		return &cp
 	case *ir.CConvert:
 		cp := *x
-		cp.Operand = hoistExpr(h, x.Operand)
+		cp.Operand = hoistExpr(pkg, h, x.Operand)
 		return &cp
 	case *ir.Select:
 		cp := *x
-		cp.Operand = hoistExpr(h, x.Operand)
+		cp.Operand = hoistExpr(pkg, h, x.Operand)
 		return &cp
 	case *ir.Index:
 		cp := *x
-		cp.Operand = hoistExpr(h, x.Operand)
-		cp.Idx = hoistExpr(h, x.Idx)
+		cp.Operand = hoistExpr(pkg, h, x.Operand)
+		cp.Idx = hoistExpr(pkg, h, x.Idx)
 		return &cp
 	case *ir.ListLit:
 		cp := *x
 		cp.Elems = make([]ir.Expr, len(x.Elems))
 		for i, el := range x.Elems {
-			cp.Elems[i] = hoistExpr(h, el)
+			cp.Elems[i] = hoistExpr(pkg, h, el)
 		}
 		return &cp
 	case *ir.StructLit:
@@ -265,7 +265,7 @@ func hoistChildren(h *hoister, e ir.Expr) ir.Expr {
 		cp.Fields = make([]ir.FieldInit, len(x.Fields))
 		for i, f := range x.Fields {
 			cp.Fields[i] = f
-			cp.Fields[i].Value = hoistExpr(h, f.Value)
+			cp.Fields[i].Value = hoistExpr(pkg, h, f.Value)
 		}
 		return &cp
 	case *ir.MapLitIR:
@@ -273,14 +273,14 @@ func hoistChildren(h *hoister, e ir.Expr) ir.Expr {
 		cp.Entries = make([]ir.MapEntry, len(x.Entries))
 		for i, en := range x.Entries {
 			cp.Entries[i] = ir.MapEntry{
-				Key:   hoistExpr(h, en.Key),
-				Value: hoistExpr(h, en.Value),
+				Key:   hoistExpr(pkg, h, en.Key),
+				Value: hoistExpr(pkg, h, en.Value),
 			}
 		}
 		return &cp
 	case *ir.Spread:
 		cp := *x
-		cp.Operand = hoistExpr(h, x.Operand)
+		cp.Operand = hoistExpr(pkg, h, x.Operand)
 		return &cp
 	default:
 		panic(fmt.Sprintf("hoistChildren: unhandled %T", x))
@@ -290,65 +290,65 @@ func hoistChildren(h *hoister, e ir.Expr) ir.Expr {
 // exprHasLocals reports whether e references any local-scoped identifier
 // (*ir.Param or *ir.LoopVar). If it does, the expression cannot be hoisted
 // into a package-level zero-arg computed.
-func exprHasLocals(e ir.Expr) bool {
+func exprHasLocals(pkg *ir.Package, e ir.Expr) bool {
 	if e == nil {
 		return false
 	}
 	switch x := e.(type) {
 	case *ir.Ident:
-		switch x.Sym.Raw.(type) {
+		switch x.Sym.In(pkg).(type) {
 		case *ir.Param, *ir.LoopVar:
 			return true
 		}
 		return false
 	case *ir.Binary:
-		return exprHasLocals(x.Left) || exprHasLocals(x.Right)
+		return exprHasLocals(pkg, x.Left) || exprHasLocals(pkg, x.Right)
 	case *ir.Unary:
-		return exprHasLocals(x.Operand)
+		return exprHasLocals(pkg, x.Operand)
 	case *ir.Ternary:
-		return exprHasLocals(x.Cond) || exprHasLocals(x.Then) || exprHasLocals(x.Else)
+		return exprHasLocals(pkg, x.Cond) || exprHasLocals(pkg, x.Then) || exprHasLocals(pkg, x.Else)
 	case *ir.MatchExpr:
-		if exprHasLocals(x.Subject) {
+		if exprHasLocals(pkg, x.Subject) {
 			return true
 		}
 		for _, arm := range x.Arms {
-			if exprHasLocals(arm.Value) || slices.ContainsFunc(arm.Patterns, exprHasLocals) {
+			if exprHasLocals(pkg, arm.Value) || slices.ContainsFunc(arm.Patterns, func(e ir.Expr) bool { return exprHasLocals(pkg, e) }) {
 				return true
 			}
 		}
 		return false
 	case *ir.Call:
-		if x.Receiver != nil && exprHasLocals(x.Receiver) {
+		if x.Receiver != nil && exprHasLocals(pkg, x.Receiver) {
 			return true
 		}
 		for _, a := range x.Args {
-			if exprHasLocals(a.Value) {
+			if exprHasLocals(pkg, a.Value) {
 				return true
 			}
 		}
 		return false
 	case *ir.Conversion:
-		return exprHasLocals(x.Operand)
+		return exprHasLocals(pkg, x.Operand)
 	case *ir.CConvert:
-		return exprHasLocals(x.Operand)
+		return exprHasLocals(pkg, x.Operand)
 	case *ir.Select:
-		return exprHasLocals(x.Operand)
+		return exprHasLocals(pkg, x.Operand)
 	case *ir.Index:
-		return exprHasLocals(x.Operand) || exprHasLocals(x.Idx)
+		return exprHasLocals(pkg, x.Operand) || exprHasLocals(pkg, x.Idx)
 	case *ir.ListLit:
-		return slices.ContainsFunc(x.Elems, exprHasLocals)
+		return slices.ContainsFunc(x.Elems, func(e ir.Expr) bool { return exprHasLocals(pkg, e) })
 	case *ir.StructLit:
 		for _, f := range x.Fields {
-			if exprHasLocals(f.Value) {
+			if exprHasLocals(pkg, f.Value) {
 				return true
 			}
 		}
 		return false
 	case *ir.Spread:
-		return exprHasLocals(x.Operand)
+		return exprHasLocals(pkg, x.Operand)
 	case *ir.MapLitIR:
 		for _, en := range x.Entries {
-			if exprHasLocals(en.Key) || exprHasLocals(en.Value) {
+			if exprHasLocals(pkg, en.Key) || exprHasLocals(pkg, en.Value) {
 				return true
 			}
 		}

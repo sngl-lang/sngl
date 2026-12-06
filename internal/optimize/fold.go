@@ -76,7 +76,7 @@ func foldExpr(e ir.Expr, ctx *evalCtx) ir.Expr {
 		if lit := settledNullTest(ctx.pkg, x); lit != nil {
 			return lit
 		}
-		if settled := settledLogic(x); settled != nil {
+		if settled := settledLogic(ctx.pkg, x); settled != nil {
 			return settled
 		}
 	case *ir.Unary:
@@ -666,7 +666,7 @@ func settledNullTest(pkg *ir.Package, x *ir.Binary) *ir.Literal {
 		}
 		other = conv.Operand
 	}
-	if !alwaysPresent(other.ExprType()) || !droppable(other) {
+	if !alwaysPresent(other.ExprType()) || !droppable(pkg, other) {
 		return nil
 	}
 	return &ir.Literal{Type: ir.TypBool, Value: strconv.FormatBool(x.Op == ast.BinNeq)}
@@ -677,7 +677,7 @@ func settledNullTest(pkg *ir.Package, x *ir.Binary) *ir.Literal {
 // operand as the whole of it (`x && true` is `x`), and one that decides it is
 // the answer, provided what it replaces is never evaluated or is droppable --
 // `false && x` never reads x, `x && false` does.
-func settledLogic(x *ir.Binary) ir.Expr {
+func settledLogic(pkg *ir.Package, x *ir.Binary) ir.Expr {
 	var decides bool
 	switch x.Op {
 	case ast.BinAnd:
@@ -697,7 +697,7 @@ func settledLogic(x *ir.Binary) ir.Expr {
 		if b != decides {
 			return x.Left
 		}
-		if droppable(x.Left) {
+		if droppable(pkg, x.Left) {
 			return x.Right
 		}
 	}
@@ -745,14 +745,14 @@ func alwaysPresent(t *ir.Type) bool {
 // evaluating it produced; this one replaces it with an answer read off its
 // *type*, so the operand goes unevaluated and a call inside it would never
 // run.
-func droppable(e ir.Expr) bool {
+func droppable(pkg *ir.Package, e ir.Expr) bool {
 	ok := true
 	_ = ir.WalkExprs(e, func(sub ir.Expr) error {
 		call, isCall := sub.(*ir.Call)
 		if !isCall {
 			return nil
 		}
-		if call.Func.Raw == nil || call.Func.Raw.Purity != ir.PurityPure || call.ErrorMode != ir.ErrorNone {
+		if call.Func.In(pkg) == nil || call.Func.In(pkg).Purity != ir.PurityPure || call.ErrorMode != ir.ErrorNone {
 			ok = false
 		}
 		return nil

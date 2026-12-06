@@ -62,7 +62,7 @@ func (st *slotChildSynth) canvasesUnderSlots(stmts []ir.Stmt, under slotKind) {
 	for i, s := range stmts {
 		switch n := s.(type) {
 		case *ir.NodeInst:
-			if ir.IsShapeContainer(n) && (under == slotLoop || under == slotBranch && !paintsThrough(n)) {
+			if ir.IsShapeContainer(n) && (under == slotLoop || under == slotBranch && !paintsThrough(st.pkg, n)) {
 				stmts[i] = st.synthesizeCanvas(n)
 				continue
 			}

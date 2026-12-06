@@ -50,7 +50,7 @@ func expandForStmt(fs *ir.For, ctx *evalCtx) []ir.Stmt {
 		return []ir.Stmt{}
 	}
 
-	keyVar, valueVar := loopVars(fs)
+	keyVar, valueVar := loopVars(ctx.pkg, fs)
 	result := make([]ir.Stmt, 0, len(items))
 	for i, item := range items {
 		childCtx := bindLoopVars(fs, ctx, keyVar, valueVar, i, item)
@@ -68,13 +68,13 @@ func expandForStmt(fs *ir.For, ctx *evalCtx) []ir.Stmt {
 // loopVars is the symbols a loop binds. The checker records them on the loop;
 // a loop built without them is searched for, which misses a variable read only
 // in a handler.
-func loopVars(fs *ir.For) (key, value *ir.LoopVar) {
+func loopVars(pkg *ir.Package, fs *ir.For) (key, value *ir.LoopVar) {
 	key, value = fs.KeySym, fs.ValueSym
 	if key == nil {
-		key = findLoopVar(fs, fs.Key)
+		key = findLoopVar(pkg, fs, fs.Key)
 	}
 	if value == nil {
-		value = findLoopVar(fs, fs.Value)
+		value = findLoopVar(pkg, fs, fs.Value)
 	}
 	return key, value
 }
@@ -82,14 +82,14 @@ func loopVars(fs *ir.For) (key, value *ir.LoopVar) {
 // findLoopVar searches the for-loop's body for a LoopVar with the given name.
 // The checker creates LoopVar symbols and references them from Ident nodes
 // inside the for body.
-func findLoopVar(fs *ir.For, name string) *ir.LoopVar {
+func findLoopVar(pkg *ir.Package, fs *ir.For, name string) *ir.LoopVar {
 	if name == "" {
 		return nil
 	}
 	var found *ir.LoopVar
 	_ = ir.WalkExprs(fs.Body, func(e ir.Expr) error {
 		if id, ok := e.(*ir.Ident); ok {
-			if lv, ok := id.Sym.Raw.(*ir.LoopVar); ok && lv.Name == name {
+			if lv, ok := id.Sym.In(pkg).(*ir.LoopVar); ok && lv.Name == name {
 				found = lv
 			}
 		}

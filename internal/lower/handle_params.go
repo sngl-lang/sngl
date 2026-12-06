@@ -156,8 +156,8 @@ func (st *handleParams) written(fn *ir.Func) map[*ir.Param]bool {
 
 // bindings is each of fn's parameters paired with what call hands it: the
 // receiver, when the call is made through one, to the first.
-func bindings(call *ir.Call) ([]*ir.Param, []ir.Expr) {
-	fn := call.Func.Raw
+func bindings(pkg *ir.Package, call *ir.Call) ([]*ir.Param, []ir.Expr) {
+	fn := call.Func.In(pkg)
 	args := make([]ir.Expr, 0, len(fn.Params))
 	if call.Receiver != nil {
 		args = append(args, call.Receiver)
@@ -181,7 +181,7 @@ func (st *handleParams) handsHandle(call *ir.Call) bool {
 	if len(written) == 0 {
 		return false
 	}
-	params, args := bindings(call)
+	params, args := bindings(st.pkg, call)
 	for i, p := range params {
 		if written[p] && st.handleOf(args[i]) != nil {
 			return true
@@ -238,7 +238,7 @@ func boundThrough(pkg *ir.Package, target, arg ir.Expr) ir.Expr {
 	if comp == nil {
 		return ir.CloneExprSharingDecls(target)
 	}
-	if out := rebaseOnInstance(ir.CloneExprSharingDecls(target), comp, sel.Operand); out != nil {
+	if out := rebaseOnInstance(pkg, ir.CloneExprSharingDecls(target), comp, sel.Operand); out != nil {
 		return out
 	}
 	return ir.CloneExprSharingDecls(target)
@@ -263,7 +263,7 @@ func (st *handleParams) inline(call *ir.Call) ([]ir.Stmt, bool, error) {
 	if returns {
 		return nil, false, fmt.Errorf("%s: `%s` writes a prop of the node it is handed, so it is inlined where it is called, and cannot return from the middle", handleCallPos(call), fn.Name)
 	}
-	params, args := bindings(call)
+	params, args := bindings(st.pkg, call)
 	var out, post []ir.Stmt
 	subst := map[*ir.Param]func() ir.Expr{}
 	nodeOf := map[*ir.Param]*ir.NodeInst{}

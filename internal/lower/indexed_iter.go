@@ -42,7 +42,7 @@ func lowerIndexedIter(pkg *ir.Package, _ Features, _ Options) error {
 	if pkg == nil {
 		return nil
 	}
-	st := &indexedIterState{}
+	st := &indexedIterState{pkg: pkg}
 	walkPackage(pkg, walkFuncs{
 		stmts: func(stmts []ir.Stmt) []ir.Stmt { return st.block(stmts) },
 	})
@@ -75,6 +75,9 @@ func ownedLambdaFuncs(pkg *ir.Package) []*ir.Func {
 }
 
 type indexedIterState struct {
+	// pkg is the package the pass runs over, which references are read under.
+	pkg *ir.Package
+
 	counter int
 }
 
@@ -128,8 +131,8 @@ func (st *indexedIterState) rewriteFor(n *ir.For) []ir.Stmt {
 	idx := &ir.Var{Name: name, Type: ir.TypInt, Synthesized: true}
 	// The body's `i` resolves to the loop's key symbol; it is now an ordinary
 	// local, so every reference has to point at the new one.
-	rewriteIdentSym(n.Body, n.KeySym, idx)
-	rewriteIdentSym(n.Else, n.KeySym, idx)
+	rewriteIdentSym(st.pkg, n.Body, n.KeySym, idx)
+	rewriteIdentSym(st.pkg, n.Else, n.KeySym, idx)
 	n.Body = append([]ir.Stmt{&ir.Assign{
 		Target: &ir.Ident{Name: name, Sym: ir.SymRef(idx), Type: ir.TypInt},
 		Op:     ast.AssignAdd,
@@ -147,9 +150,9 @@ func (st *indexedIterState) rewriteFor(n *ir.For) []ir.Stmt {
 
 // rewriteIdentSym repoints every Ident bound to from at to, in place. The
 // Idents are mutated rather than replaced, so a read-only walk is enough.
-func rewriteIdentSym(stmts []ir.Stmt, from ir.Symbol, to *ir.Var) {
+func rewriteIdentSym(pkg *ir.Package, stmts []ir.Stmt, from ir.Symbol, to *ir.Var) {
 	_ = ir.WalkExprs(stmts, func(e ir.Expr) error {
-		if id, ok := e.(*ir.Ident); ok && id.Sym.Raw == from {
+		if id, ok := e.(*ir.Ident); ok && id.Sym.In(pkg) == from {
 			id.Name = to.Name
 			id.Sym = ir.SymRef(to)
 		}

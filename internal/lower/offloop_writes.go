@@ -40,7 +40,7 @@ func lowerOffLoopWrites(pkg *ir.Package, caps Features, _ Options) error {
 	if pkg == nil || !caps.AsyncPost {
 		return nil
 	}
-	w := &offLoopWrites{state: collectReactiveVars(pkg)}
+	w := &offLoopWrites{pkg: pkg, state: collectReactiveVars(pkg)}
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		c, ok := n.(*ir.Call)
 		if !ok || c.Func.In(pkg) == nil || c.Func.In(pkg).Intrinsic != AsyncStartIntrinsic || len(c.Args) != 1 {
@@ -55,6 +55,9 @@ func lowerOffLoopWrites(pkg *ir.Package, caps Features, _ Options) error {
 }
 
 type offLoopWrites struct {
+	// pkg is the package the pass runs over, which references are read under.
+	pkg *ir.Package
+
 	state map[*ir.Var]bool
 	n     int
 }
@@ -73,7 +76,7 @@ func (w *offLoopWrites) block(stmts []ir.Stmt) []ir.Stmt {
 			continue
 		}
 		post := []ir.Stmt{s}
-		for i+1 < len(stmts) && (synthesizedCall(stmts[i+1]) || writesNodeProp(stmts[i+1])) {
+		for i+1 < len(stmts) && (synthesizedCall(w.pkg, stmts[i+1]) || writesNodeProp(stmts[i+1])) {
 			i++
 			post = append(post, stmts[i])
 		}
@@ -131,8 +134,8 @@ func (w *offLoopWrites) writesState(s ir.Stmt) bool {
 	if cs, ok := s.(*ir.CallStmt); ok {
 		n = cs.Call
 	}
-	for _, place := range placesWritten(n) {
-		if v, ok := exprRoot(place).(*ir.Var); ok && w.state[v] {
+	for _, place := range placesWritten(w.pkg, n) {
+		if v, ok := exprRoot(w.pkg, place).(*ir.Var); ok && w.state[v] {
 			return true
 		}
 	}

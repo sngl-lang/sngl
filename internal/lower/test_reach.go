@@ -608,7 +608,7 @@ func (r *resolver) cellRead(x *ir.Select) (ir.Expr, error) {
 		return nil, nil
 	}
 	env := loopBindings(r.pkg, si.loops, idxs)
-	start := rebaseOnInstanceUnder(ir.CloneExprSharingDecls(init), owner, inst, env)
+	start := rebaseOnInstanceUnder(r.pkg, ir.CloneExprSharingDecls(init), owner, inst, env)
 	if start == nil {
 		return nil, fmt.Errorf("`%s` starts from what the copy was handed, which a test cannot name; read it once the copy has written it", x.Field)
 	}
@@ -620,7 +620,7 @@ func (r *resolver) cellRead(x *ir.Select) (ir.Expr, error) {
 			if fs.Identity != nil {
 				// The copy at the test's index, known by its identity: what
 				// the loop's identity reads of the element there.
-				if part = rebaseOnInstanceUnder(ir.CloneExprSharingDecls(fs.Identity), owner, inst, env); part == nil {
+				if part = rebaseOnInstanceUnder(r.pkg, ir.CloneExprSharingDecls(fs.Identity), owner, inst, env); part == nil {
 					return nil, fmt.Errorf("`%s` is kept by the identity of its copy, which a test cannot name here", x.Field)
 				}
 			}

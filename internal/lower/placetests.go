@@ -265,7 +265,7 @@ func (p *placement) fire(pkg *ir.Package, call *ir.Call, comp, id string, path [
 	for _, a := range call.Args {
 		args = append(args, a.Value)
 	}
-	spliced, err := protocolSplice(fn, args, p.language)
+	spliced, err := protocolSplice(pkg, fn, args, p.language)
 	if err != nil {
 		p.fail("%v", err)
 		return call

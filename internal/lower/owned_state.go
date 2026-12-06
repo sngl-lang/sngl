@@ -934,7 +934,7 @@ func effectNodes(pkg *ir.Package, body []ir.Stmt) []*ir.NodeInst {
 	var visit func(stmts []ir.Stmt)
 	visit = func(stmts []ir.Stmt) {
 		for _, s := range stmts {
-			if n, ok := s.(*ir.NodeInst); ok && isEffectNode(n) {
+			if n, ok := s.(*ir.NodeInst); ok && isEffectNode(pkg, n) {
 				out = append(out, n)
 			}
 			for _, b := range ir.ViewBlocks(s) {

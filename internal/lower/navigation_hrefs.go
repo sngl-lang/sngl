@@ -37,6 +37,9 @@ var passNavigationHrefs = pass{
 }
 
 type navHrefs struct {
+	// pkg is the package the pass runs over, which references are read under.
+	pkg *ir.Package
+
 	nv *navigation
 	// hrefs is each page's, as written.
 	hrefs map[*navPage]string
@@ -50,7 +53,7 @@ func lowerNavigationHrefs(pkg *ir.Package, feats Features, opts Options) error {
 	if nv == nil || err != nil {
 		return err
 	}
-	h := &navHrefs{nv: nv, hrefs: map[*navPage]string{}}
+	h := &navHrefs{pkg: pkg, nv: nv, hrefs: map[*navPage]string{}}
 	// A stack in a surface other than the document is no address: it
 	// navigates in place, and passNavigation lowers it.
 	surfaces, err := findSurfaces(pkg, opts)
@@ -102,7 +105,7 @@ func (h *navHrefs) checkPage(pg *navPage) error {
 		// One page per element: the href is the copy's, known once the copy
 		// is, and the document or route written for it is where a pattern is
 		// refused. It takes no params (addPages), so it names no field.
-		if !constInLoop(pg.href(), pg.loops...) {
+		if !constInLoop(h.pkg, pg.href(), pg.loops...) {
 			return ir.Decline("", "%s: page %q's href is not a constant, and a page is served at its href", ir.NodePos(pg.node), name)
 		}
 		return nil
@@ -208,7 +211,7 @@ func (h *navHrefs) pageCell(pg *navPage) {
 		n.Children = append(n.Children, sc.Body...)
 		delete(n.Slots, name)
 	}
-	current := pg.stack.node.Component.Raw.MethodByIntrinsic(ir.NavCurrentID)
+	current := pg.stack.node.Component.In(h.pkg).MethodByIntrinsic(ir.NavCurrentID)
 	if current == nil || len(n.Children) == 0 {
 		return
 	}
@@ -276,7 +279,7 @@ func (h *navHrefs) calls(stmts []ir.Stmt) error {
 	for _, s := range stmts {
 		switch n := s.(type) {
 		case *ir.CallStmt:
-			if n.Call == nil || n.Call.Func.Raw == nil || n.Call.Func.Raw.Intrinsic != ir.NavGoID {
+			if n.Call == nil || n.Call.Func.In(h.pkg) == nil || n.Call.Func.In(h.pkg).Intrinsic != ir.NavGoID {
 				continue
 			}
 			if st, _ := h.nv.resolve(callArg(n.Call, "", 0)).(*navStack); st != nil && h.surfaces.inSurface(st.node) {
@@ -388,14 +391,14 @@ func pathParseable(t *ir.Type) bool {
 
 // constInLoop reports whether e is a constant once the variables of fs, a loop
 // over a constant, are bound: one value per copy of what the loop writes.
-func constInLoop(e ir.Expr, loops ...*ir.For) bool {
+func constInLoop(pkg *ir.Package, e ir.Expr, loops ...*ir.For) bool {
 	if e == nil {
 		return false
 	}
 	holder := &ir.Return{Value: ir.CloneExprSharingDecls(e)}
 	_ = ir.RewriteExprs(holder, func(x ir.Expr) (ir.Expr, error) {
 		if id, ok := x.(*ir.Ident); ok {
-			if lv, ok := id.Sym.Raw.(*ir.LoopVar); ok {
+			if lv, ok := id.Sym.In(pkg).(*ir.LoopVar); ok {
 				for _, fs := range loops {
 					if lv == fs.KeySym || lv == fs.ValueSym {
 						return &ir.Literal{Type: id.Type, Value: "0"}, ir.SkipDir

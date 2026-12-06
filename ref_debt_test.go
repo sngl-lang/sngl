@@ -21,9 +21,9 @@ import (
 // interpreter binds parameters by the pointers the IR it is handed holds.
 // Theirs are not counted.
 var rawReads = map[string]int{
-	"internal/lower":    289,
-	"internal/optimize": 22,
-	"internal/build":    8,
+	"internal/lower":    0,
+	"internal/optimize": 0,
+	"internal/build":    0,
 	"codegen":           392,
 }
 

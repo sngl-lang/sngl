@@ -124,7 +124,7 @@ func collectCanvases(pkg *ir.Package, stmts []ir.Stmt, stateVars map[*ir.Var]boo
 		case *ir.ContextProvider:
 			collectCanvases(pkg, n.Children, stateVars, out)
 		case *ir.LocalVar:
-			if paintsThrough(n.CanvasNode) {
+			if paintsThrough(pkg, n.CanvasNode) {
 				if deps := canvasStateVars(pkg, n.CanvasNode, stateVars); len(deps) > 0 {
 					*out = append(*out, canvasEntry{canvas: n.CanvasNode, deps: deps})
 				}

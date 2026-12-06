@@ -67,7 +67,7 @@ func lowerRecursionDepth(pkg *ir.Package, _ Features, opts Options) error {
 		if !cycles[c] {
 			continue
 		}
-		st := &recursionState{cycles: cycles, depth: depth, self: depth[c], bounded: map[*ir.NodeInst]bool{}}
+		st := &recursionState{pkg: pkg, cycles: cycles, depth: depth, self: depth[c], bounded: map[*ir.NodeInst]bool{}}
 		st.guard(c, nil)
 	}
 	seedEntryDepth(pkg, depth)
@@ -125,6 +125,9 @@ func addDepthProp(c *ir.Component) *ir.Param {
 }
 
 type recursionState struct {
+	// pkg is the package the pass runs over, which references are read under.
+	pkg *ir.Package
+
 	cycles map[*ir.Component]bool
 	depth  map[*ir.Component]*ir.Param
 	// self is the depth parameter of the component whose body is being walked:
@@ -172,7 +175,7 @@ func (st *recursionState) guard(root any, scope []*ir.EventHandler) {
 			st.guard(n.Children, inner)
 			return node, ir.SkipDir
 		case *ir.NodeInst:
-			if st.bounded[n] || st.depth[n.Component.Raw] == nil {
+			if st.bounded[n] || st.depth[n.Component.In(st.pkg)] == nil {
 				return node, nil
 			}
 			st.bounded[n] = true

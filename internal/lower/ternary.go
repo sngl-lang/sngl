@@ -32,7 +32,7 @@ func lowerTernary(pkg *ir.Package, _ Features, _ Options) error {
 		return nil
 	}
 	pkg.NoTernary = true
-	st := &ternState{}
+	st := &ternState{pkg: pkg}
 	walkPackage(pkg, walkFuncs{
 		stmts: func(stmts []ir.Stmt) []ir.Stmt { return st.transformBlock(stmts) },
 		// An initializer or a default has no statement list to hoist into,
@@ -62,6 +62,9 @@ func lowerTernary(pkg *ir.Package, _ Features, _ Options) error {
 }
 
 type ternState struct {
+	// pkg is the package the pass runs over, which references are read under.
+	pkg *ir.Package
+
 	counter int
 	// prefix names the temps, "__lt" where it is empty.
 	prefix string
@@ -82,8 +85,8 @@ func (st *ternState) freshName() string {
 // already run on (ir.Package.NoTernary). Its temps are named from prefix,
 // apart from the ones NoTernary named, which an argument spliced into one of
 // the functions may read.
-func ImmediateTernaries(e ir.Expr, prefix string) ir.Expr {
-	return (&ternState{prefix: prefix}).immediateTernaries(e)
+func ImmediateTernaries(pkg *ir.Package, e ir.Expr, prefix string) ir.Expr {
+	return (&ternState{pkg: pkg, prefix: prefix}).immediateTernaries(e)
 }
 
 func (st *ternState) transformBlock(block []ir.Stmt) []ir.Stmt {
@@ -291,8 +294,8 @@ func (st *ternState) transformExpr(e ir.Expr) ([]ir.Stmt, ir.Expr) {
 				}
 			}
 		}
-		if x.Func.Raw != nil {
-			x.Func.Raw.Block = st.transformBlock(x.Func.Raw.Block)
+		if x.Func.In(st.pkg) != nil {
+			x.Func.In(st.pkg).Block = st.transformBlock(x.Func.In(st.pkg).Block)
 		}
 		return pre, x
 	case *ir.Lambda:

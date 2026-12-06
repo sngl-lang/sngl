@@ -44,7 +44,7 @@ var passReleaseTemps = pass{
 				return err
 			}
 			fresh := pkg.Funcs[n:]
-			if err := marshalFuncs(fresh, feats.language); err != nil {
+			if err := marshalFuncs(pkg, fresh, feats.language); err != nil {
 				return err
 			}
 			outside := runReach(pkg)
@@ -614,12 +614,12 @@ func (st *releaseTemps) declareAt(e ir.Expr) int {
 func applicationKey(pkg *ir.Package, e ir.Expr) (string, bool) {
 	lit, ok := e.(*ir.StructLit)
 	if !ok {
-		return exprKey(e)
+		return exprKey(pkg, e)
 	}
 	var key strings.Builder
 	key.WriteString("struct(" + identityOf(lit.Def.In(pkg)))
 	for _, f := range lit.Fields {
-		fk, ok := exprKey(f.Value)
+		fk, ok := exprKey(pkg, f.Value)
 		if !ok {
 			return "", false
 		}
@@ -750,6 +750,9 @@ type foundTemp struct {
 // tempCollector finds a statement's temps in the order they are evaluated,
 // an allocation's own arguments before it.
 type tempCollector struct {
+	// pkg is the package the pass runs over, which references are read under.
+	pkg *ir.Package
+
 	found []foundTemp
 }
 
@@ -773,11 +776,11 @@ func (c *tempCollector) visit(slot *ir.Expr, borrowed bool) {
 			c.visit(&x.Callee, true)
 		}
 		off := len(x.Args)
-		if x.Func.Raw != nil {
-			off -= len(x.Func.Raw.Params)
+		if x.Func.In(c.pkg) != nil {
+			off -= len(x.Func.In(c.pkg).Params)
 		}
 		for i := range x.Args {
-			c.visit(&x.Args[i].Value, borrows(x, paramIndex(x, i, off)))
+			c.visit(&x.Args[i].Value, borrows(c.pkg, x, paramIndex(c.pkg, x, i, off)))
 		}
 	case *ir.Conversion:
 		// An owned value converted to a type that holds it -- an option of
@@ -838,8 +841,8 @@ func (c *tempCollector) visit(slot *ir.Expr, borrowed bool) {
 // function value names no declaration, and a parameter of one is a plain
 // borrow: only a bodiless native can say otherwise, and a mark is a
 // declaration's, which a value does not carry.
-func borrows(call *ir.Call, i int) bool {
-	fn := call.Func.Raw
+func borrows(pkg *ir.Package, call *ir.Call, i int) bool {
+	fn := call.Func.In(pkg)
 	if fn == nil {
 		return call.Callee != nil
 	}
@@ -854,9 +857,9 @@ func borrows(call *ir.Call, i int) bool {
 
 // paramIndex is the parameter call's argument i is for: by name where it is
 // named, which the interpreter's unlowered calls may be in any order.
-func paramIndex(call *ir.Call, i, off int) int {
-	if name := call.Args[i].Name; name != "" && call.Func.Raw != nil {
-		for j, p := range call.Func.Raw.Params {
+func paramIndex(pkg *ir.Package, call *ir.Call, i, off int) int {
+	if name := call.Args[i].Name; name != "" && call.Func.In(pkg) != nil {
+		for j, p := range call.Func.In(pkg).Params {
 			if p.Name == name {
 				return j
 			}

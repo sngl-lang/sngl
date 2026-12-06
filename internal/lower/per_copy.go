@@ -26,7 +26,7 @@ import (
 //
 // Keyed by the copy's identity (CopyIdentity), so a list the program reorders
 // keeps each cell with its element; by position where the loop has none.
-func perCopyCells(at string, body []ir.Stmt, vars []*ir.Var, funcs []*ir.Func, loops []*ir.For, rec *loopRecorders) ([]ir.Stmt, error) {
+func perCopyCells(pkg *ir.Package, at string, body []ir.Stmt, vars []*ir.Var, funcs []*ir.Func, loops []*ir.For, rec *loopRecorders) ([]ir.Stmt, error) {
 	cells := map[*ir.Var]ir.Expr{}
 	for _, v := range vars {
 		init := v.Init
@@ -50,7 +50,7 @@ func perCopyCells(at string, body []ir.Stmt, vars []*ir.Var, funcs []*ir.Func, l
 		fn.Params = append(fn.Params, param)
 		fn.Block = rewriteCells(rec.pkg, fn.Block, cells, keyed, temps, func() ir.Expr { return paramIdent(param) })
 	}
-	restore, err := keyEffectsByCopy(at, body, cells, keyed, temps, loops, rec)
+	restore, err := keyEffectsByCopy(pkg, at, body, cells, keyed, temps, loops, rec)
 	if err != nil {
 		return nil, err
 	}
@@ -121,7 +121,7 @@ func uniqueCellTemps(pkg *ir.Package, stmts []ir.Stmt, seen map[string]bool) {
 // The handlers are rewritten here and held out of the body's rewrite, which
 // would otherwise route the cells it already routed a second time; restore
 // puts them back.
-func keyEffectsByCopy(at string, body []ir.Stmt, cells map[*ir.Var]ir.Expr, keyed map[*ir.Func]*ir.Param, temps *int, loops []*ir.For, rec *loopRecorders) (restore func(), err error) {
+func keyEffectsByCopy(pkg *ir.Package, at string, body []ir.Stmt, cells map[*ir.Var]ir.Expr, keyed map[*ir.Func]*ir.Param, temps *int, loops []*ir.For, rec *loopRecorders) (restore func(), err error) {
 	var held []func()
 	restore = func() {
 		for _, f := range held {
@@ -130,7 +130,7 @@ func keyEffectsByCopy(at string, body []ir.Stmt, cells map[*ir.Var]ir.Expr, keye
 	}
 	_ = ir.WalkStmts(body, func(s ir.Stmt) error {
 		n, ok := s.(*ir.NodeInst)
-		if !ok || !isEffectNode(n) || n.Enter || !handlersTouchCells(rec.pkg, n, cells, keyed) && !handlersReadLoops(rec.pkg, n, loops) {
+		if !ok || !isEffectNode(pkg, n) || n.Enter || !handlersTouchCells(rec.pkg, n, cells, keyed) && !handlersReadLoops(rec.pkg, n, loops) {
 			return nil
 		}
 		// Keyed by the copy already, by the splice of a component inside this
@@ -653,7 +653,7 @@ func loopVarsFrom(pkg *ir.Package, block []ir.Stmt, loops []*ir.For, key func() 
 		scan.IterKind = ir.DeriveIterKind(scan)
 		binds = append(binds, scan)
 	}
-	block = renameIdents(block, renames, symRenames)
+	block = renameIdents(pkg, block, renames, symRenames)
 	// After the local the key is read into, where a splice put one.
 	at := 0
 	for i, st := range block {
@@ -1063,7 +1063,7 @@ func writtenCell(pkg *ir.Package, s ir.Stmt, cells map[*ir.Var]ir.Expr) *ir.Var 
 			target = n.Call.Args[0].Value
 		}
 	}
-	if v, ok := exprRoot(target).(*ir.Var); ok && cells[v] != nil {
+	if v, ok := exprRoot(pkg, target).(*ir.Var); ok && cells[v] != nil {
 		return v
 	}
 	return nil
@@ -1082,11 +1082,11 @@ func mutatesReceiver(fn *ir.Func) bool {
 
 // exprRoot is the symbol an lvalue is rooted at: `x`, `x.f` and `x[i]` all
 // write x.
-func exprRoot(e ir.Expr) ir.Symbol {
+func exprRoot(pkg *ir.Package, e ir.Expr) ir.Symbol {
 	for {
 		switch x := e.(type) {
 		case *ir.Ident:
-			return x.Sym.Raw
+			return x.Sym.In(pkg)
 		case *ir.Select:
 			e = x.Operand
 		case *ir.Index:
@@ -1131,8 +1131,8 @@ func retargetCell(pkg *ir.Package, s ir.Stmt, v *ir.Var, tmp *ir.Var) {
 // holdsLifetime reports whether stmts place a timer or an effect: something a
 // render function, which is what a component built at run time is without
 // InstanceState, has nowhere to keep.
-func holdsLifetime(stmts []ir.Stmt) bool {
-	return places(stmts, func(n *ir.NodeInst) bool { return ir.IsTimerPrimitive(n.Component.Raw) || isEffectNode(n) })
+func holdsLifetime(pkg *ir.Package, stmts []ir.Stmt) bool {
+	return places(stmts, func(n *ir.NodeInst) bool { return ir.IsTimerPrimitive(n.Component.In(pkg)) || isEffectNode(pkg, n) })
 }
 
 // splicesLibraryState reports whether stmts instantiate a library component
@@ -1140,17 +1140,17 @@ func holdsLifetime(stmts []ir.Stmt) bool {
 // a splice of stmts splices with them: gtk4's `remote` in the wrapper
 // passImplicitState writes for it under a `for`, whose picture every copy
 // would otherwise share.
-func splicesLibraryState(stmts []ir.Stmt) bool {
+func splicesLibraryState(pkg *ir.Package, stmts []ir.Stmt) bool {
 	seen := map[*ir.Component]bool{}
 	var holds func(stmts []ir.Stmt) bool
 	holds = func(stmts []ir.Stmt) bool {
 		return places(stmts, func(n *ir.NodeInst) bool {
-			c := n.Component.Raw
+			c := n.Component.In(pkg)
 			if c == nil || c.PkgPath() == "" || seen[c] {
 				return false
 			}
 			seen[c] = true
-			return len(c.Vars) > 0 || derivesOwned(c) || holdsLifetime(c.Stmts) || holds(c.Stmts)
+			return len(c.Vars) > 0 || derivesOwned(c) || holdsLifetime(pkg, c.Stmts) || holds(c.Stmts)
 		})
 	}
 	return holds(stmts)

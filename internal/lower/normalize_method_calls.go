@@ -37,7 +37,7 @@ func lowerNoImplicitRecv(pkg *ir.Package, _ Features, _ Options) error {
 	// Walk the same selective root set as before: component bodies/funcs/timer
 	// handlers, package funcs, window bodies/funcs (not var/const inits). A
 	// callback's error (an injection failure) bubbles straight out of Inspect.
-	walk := func(stmts []ir.Stmt) error { return ir.Walk(stmts, recvVisit) }
+	walk := func(stmts []ir.Stmt) error { return ir.Walk(stmts, func(n ir.Node) error { return recvVisit(pkg, n) }) }
 	for _, comp := range pkg.Components {
 		if err := walk(comp.Stmts); err != nil {
 			return err
@@ -63,15 +63,15 @@ func lowerNoImplicitRecv(pkg *ir.Package, _ Features, _ Options) error {
 // into every method Call (the walker descends into args and receiver for us) and
 // returns any injection error to bubble out. It preserves the original quirk
 // that an Assign's target is not visited — only its value.
-func recvVisit(n ir.Node) error {
+func recvVisit(pkg *ir.Package, n ir.Node) error {
 	switch x := n.(type) {
 	case *ir.Assign:
-		if err := ir.Walk(x.Value, recvVisit); err != nil {
+		if err := ir.Walk(x.Value, func(n ir.Node) error { return recvVisit(pkg, n) }); err != nil {
 			return err
 		}
 		return ir.SkipDir
 	case *ir.Call:
-		return injectRecv(x)
+		return injectRecv(pkg, x)
 	}
 	return nil
 }
@@ -79,26 +79,26 @@ func recvVisit(n ir.Node) error {
 // injectRecv prepends the synthesized receiver to a Pattern-A method call. A
 // call that already carries its receiver (Args covers the params), a non-method
 // call, or a receiverless func is left unchanged.
-func injectRecv(c *ir.Call) error {
-	if c.Func.Raw == nil || !c.Func.Raw.IsMethod() {
+func injectRecv(pkg *ir.Package, c *ir.Call) error {
+	if c.Func.In(pkg) == nil || !c.Func.In(pkg).IsMethod() {
 		return nil
 	}
 	// A type method's receiver is always Args[0].
-	switch c.Func.Raw.RecvDecl().(type) {
+	switch c.Func.In(pkg).RecvDecl().(type) {
 	case *ir.StructDef, *ir.EnumDef, *ir.UnitDef:
 		return nil
 	}
-	if len(c.Args) >= len(c.Func.Raw.Params) {
+	if len(c.Args) >= len(c.Func.In(pkg).Params) {
 		return nil
 	}
-	if len(c.Func.Raw.Params) == 0 {
+	if len(c.Func.In(pkg).Params) == 0 {
 		return nil
 	}
-	recvType := c.Func.Raw.Params[0].Type
+	recvType := c.Func.In(pkg).Params[0].Type
 	if recvType == nil {
 		return nil
 	}
-	recv, err := synthRecv(recvType, c.Func.Raw.RecvName())
+	recv, err := synthRecv(recvType, c.Func.In(pkg).RecvName())
 	if err != nil {
 		return err
 	}

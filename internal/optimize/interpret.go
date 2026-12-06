@@ -175,7 +175,7 @@ func interpretFunc(fn *ir.Func, args []any, ctx *evalCtx, depth int) (any, bool)
 	// the runtime environment (host locale, file system state) and must
 	// not be evaluated at compile time even though interp can execute them
 	// against the build host.
-	if bodyUsesNativeCall(fn) {
+	if bodyUsesNativeCall(ctx.pkg, fn) {
 		return nil, false
 	}
 	// A context read answers whatever provider the call runs under, which the
@@ -243,7 +243,7 @@ func interpretFunc(fn *ir.Func, args []any, ctx *evalCtx, depth int) (any, bool)
 // Env-impure intrinsics (i18n.DefaultLocale, file.Pick, file.PickFolder) need
 // no blocklist: the checker propagates their PurityReadonly mark up through
 // stdlib wrappers, and the evalCall purity gate rejects them on that.
-func bodyUsesNativeCall(fn *ir.Func) bool {
+func bodyUsesNativeCall(pkg *ir.Package, fn *ir.Func) bool {
 	var hasNative bool
 	seen := map[*ir.Func]bool{fn: true}
 	var walkExpr func(e ir.Expr)
@@ -257,7 +257,7 @@ func bodyUsesNativeCall(fn *ir.Func) bool {
 			// A host value -- Compose's `Alignment.Top` -- is the target's,
 			// and the interpreter reads it as nil, which folded a const func
 			// returning one to null.
-			if v, ok := x.Sym.Raw.(*ir.Var); ok && ir.IsHostValue(v) {
+			if v, ok := x.Sym.In(pkg).(*ir.Var); ok && ir.IsHostValue(v) {
 				hasNative = true
 			}
 		case *ir.Call:
@@ -270,11 +270,11 @@ func bodyUsesNativeCall(fn *ir.Func) bool {
 			// its return type's zero. That is how every constant-colored
 			// Compose shape became `drawRect(color = null, ...)`, which is no
 			// Kotlin that compiles.
-			if x.Func.Raw == nil || x.Func.Raw.Foreign.Path != "" || isUnfoldableNative(x.Func.Raw) {
+			if x.Func.In(pkg) == nil || x.Func.In(pkg).Foreign.Path != "" || isUnfoldableNative(x.Func.In(pkg)) {
 				hasNative = true
 				return
 			}
-			if calleeCallsNative(x.Func.Raw, seen) {
+			if calleeCallsNative(pkg, x.Func.In(pkg), seen) {
 				hasNative = true
 				return
 			}
@@ -556,7 +556,7 @@ func unitValueExpr(amounts map[string]float64, typ *ir.Type) ir.Expr {
 // calleeCallsNative reports whether f's body, or a body it calls, calls a
 // declared native. A call there with no Func is through a value, which the
 // caller's own walk answers for where the value is written.
-func calleeCallsNative(f *ir.Func, seen map[*ir.Func]bool) bool {
+func calleeCallsNative(pkg *ir.Package, f *ir.Func, seen map[*ir.Func]bool) bool {
 	if seen[f] || !hasWrittenBody(f) {
 		return false
 	}
@@ -564,7 +564,7 @@ func calleeCallsNative(f *ir.Func, seen map[*ir.Func]bool) bool {
 	found := false
 	_ = ir.Walk(f.Block, func(n ir.Node) error {
 		if id, ok := n.(*ir.Ident); ok {
-			if v, ok := id.Sym.Raw.(*ir.Var); ok && ir.IsHostValue(v) {
+			if v, ok := id.Sym.In(pkg).(*ir.Var); ok && ir.IsHostValue(v) {
 				found = true
 				return ir.SkipAll
 			}
@@ -574,10 +574,10 @@ func calleeCallsNative(f *ir.Func, seen map[*ir.Func]bool) bool {
 			return ir.SkipAll
 		}
 		c, ok := n.(*ir.Call)
-		if !ok || c.Func.Raw == nil {
+		if !ok || c.Func.In(pkg) == nil {
 			return nil
 		}
-		if c.Func.Raw.Foreign.Path != "" || isUnfoldableNative(c.Func.Raw) || calleeCallsNative(c.Func.Raw, seen) {
+		if c.Func.In(pkg).Foreign.Path != "" || isUnfoldableNative(c.Func.In(pkg)) || calleeCallsNative(pkg, c.Func.In(pkg), seen) {
 			found = true
 			return ir.SkipAll
 		}
