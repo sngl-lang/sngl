@@ -18,7 +18,7 @@ func EmitMergeFuncs(pkg *ir.Package, structs []*ir.StructDef, sets []ir.MergeSet
 		name := ExportName(set.Struct.Name)
 		ft := "any"
 		if d := ir.FieldNamed(set.Struct.Fields, set.Field); d != nil {
-			ft = IRTypeToGo(d.Type)
+			ft = IRTypeToGo(pkg, d.Type)
 		}
 		fmt.Fprintf(&b, "func %s(base %s, v %s) %s { base.%s = v; return base }\n\n", ir.MergeSetName(set), name, ft, name, ExportName(set.Field))
 	}
@@ -55,18 +55,18 @@ func mergeWrites(pkg *ir.Package, t *ir.Type, v string) string {
 	case ir.TypeInt, ir.TypeFloat:
 		return v + " != 0"
 	case ir.TypeEnum:
-		if ed, ok := t.Decl.(*ir.EnumDef); ok && ir.PayloadEnum(t) == nil && len(ed.Members) > 0 {
+		if ed, ok := t.Decl.In(pkg).(*ir.EnumDef); ok && ir.PayloadEnum(t) == nil && len(ed.Members) > 0 {
 			return fmt.Sprintf("%s != %q", v, ed.Members[0].Name)
 		}
 	}
 	if zero := ir.ZeroExpr(t); zero != nil {
 		if z := IRLiteralToGo(pkg, zero); z != "" {
 			if !goComparesNatively(t) {
-				return "!" + (&goEqualer{}).equal(t, v, "("+z+")")
+				return "!" + (&goEqualer{pkg: pkg}).equal(t, v, "("+z+")")
 			}
 			return v + " != (" + z + ")"
 		}
 	}
-	z := ZeroValueGo(IRTypeToGo(t))
+	z := ZeroValueGo(IRTypeToGo(pkg, t))
 	return v + " != (" + z + ")"
 }

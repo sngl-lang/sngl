@@ -188,7 +188,7 @@ func placedProtocols(pkg *ir.Package) []*ir.Func {
 			note(x.Component.In(pkg))
 		case ir.Expr:
 			if t := x.ExprType(); t != nil {
-				c, _ := t.Decl.(*ir.Component)
+				c, _ := t.Decl.In(pkg).(*ir.Component)
 				note(c)
 			}
 		}
@@ -205,7 +205,7 @@ func placedProtocols(pkg *ir.Package) []*ir.Func {
 			}
 			note(c)
 			if r := c.Protocol.Contents.Return; r != nil {
-				box, _ := r.Decl.(*ir.Component)
+				box, _ := r.Decl.In(tp).(*ir.Component)
 				note(box)
 			}
 		}

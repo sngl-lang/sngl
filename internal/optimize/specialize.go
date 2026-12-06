@@ -624,7 +624,7 @@ func siteInCallerScope(n *ir.NodeInst, params map[string]*ir.Param, ctx *evalCtx
 				ok = false
 				return e, nil
 			}
-			return irFromValue(val, id.Type), ir.SkipDir
+			return irFromValue(ctx.pkg, val, id.Type), ir.SkipDir
 		})
 		return out
 	}

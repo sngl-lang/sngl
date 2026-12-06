@@ -511,7 +511,7 @@ func (r *reservedRenamer) rewrite(pkg *ir.Package) {
 			// `c.range` off a component value: the select holds the member's
 			// name rather than its symbol.
 			if t := x.Operand.ExprType(); t != nil && t.Kind == ir.TypeComponent {
-				if comp, ok := t.Decl.(*ir.Component); ok {
+				if comp, ok := t.Decl.In(pkg).(*ir.Component); ok {
 					if nn, ok := r.members[comp][x.Field]; ok {
 						x.Field = nn
 					} else if nn, ok := r.ids[x.Field]; ok && r.testReach(x) && x.Ref != ir.RefNone {

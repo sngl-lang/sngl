@@ -31,7 +31,7 @@ import (
 // file.
 func (c *Context) fnType(t *ir.Type) string {
 	sig := t.Sig
-	name := "sngl_fn_" + sigToken(sig)
+	name := "sngl_fn_" + sigToken(c.Ctx.Pkg, sig)
 	params := []string{"void *env"}
 	for _, p := range sig.Params {
 		params = append(params, c.typeName(p.Type))
@@ -44,30 +44,30 @@ func (c *Context) fnType(t *ir.Type) string {
 
 // sigToken names a signature by the C types it takes and gives: the name of
 // its function value's type and of the dispatcher C calls it through.
-func sigToken(sig *ir.FuncSig) string {
+func sigToken(pkg *ir.Package, sig *ir.FuncSig) string {
 	var parts []string
 	for _, p := range sig.Params {
-		parts = append(parts, typeToken(p.Type))
+		parts = append(parts, typeToken(pkg, p.Type))
 	}
 	if len(parts) == 0 {
 		parts = []string{"void"}
 	}
 	ret := "void"
 	if sig.Return != nil && sig.Return.Kind != ir.TypeVoid {
-		ret = typeToken(sig.Return)
+		ret = typeToken(pkg, sig.Return)
 	}
 	return strings.Join(parts, "_") + "__" + ret
 }
 
-func typeToken(t *ir.Type) string {
-	if ct := ir.CTypeOf(t); ct != nil && !isProgramStruct(t) {
+func typeToken(pkg *ir.Package, t *ir.Type) string {
+	if ct := ir.CTypeOf(t); ct != nil && !isProgramStruct(pkg, t) {
 		return strings.ReplaceAll(ct.Name, " ", "_") + strings.Repeat("_p", ct.Ptr)
 	}
 	switch t.Kind {
 	case ir.TypeFunc:
-		return "fn_" + sigToken(t.Sig) + "_"
+		return "fn_" + sigToken(pkg, t.Sig) + "_"
 	case ir.TypeStruct:
-		if sd, ok := t.Decl.(*ir.StructDef); ok {
+		if sd, ok := t.Decl.In(pkg).(*ir.StructDef); ok {
 			return mangle(sd.Name)
 		}
 	case ir.TypeNative:
@@ -136,7 +136,7 @@ func (c *Context) envOps(envT string, fields map[string]*ir.Type, order []string
 	fmt.Fprintf(&vis, "static void %s__visit(void *p, sngl_visit fn) {\n\t%s *e = p;\n", envT, envT)
 	for _, f := range order {
 		t := fields[f]
-		if t == nil || !owns(t) {
+		if t == nil || !owns(c.Ctx.Pkg, t) {
 			continue
 		}
 		fmt.Fprintf(&keep, "\te->%s = %s;\n", f, c.keep(t, "e->"+f))
@@ -368,7 +368,7 @@ func (c *Context) callValue(fn string, args []string) string {
 // declares it.
 func (c *Context) cCallback(sig *ir.FuncSig, value string, valueType *ir.Type) (fn, ctx string) {
 	fnT := c.fnType(valueType)
-	name := "sngl_dispatch_" + sigToken(sig)
+	name := "sngl_dispatch_" + sigToken(c.Ctx.Pkg, sig)
 	var params, args []string
 	for i, p := range sig.Params {
 		params = append(params, c.typeName(p.Type)+fmt.Sprintf(" a%d", i))

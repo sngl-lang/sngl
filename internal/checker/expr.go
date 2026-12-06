@@ -751,7 +751,7 @@ func comparableEq(left, right *ir.Type) bool {
 	// value and a member of that family, which compare by identity:
 	// `pages.current == about`.
 	if left.Kind == ir.TypeComponent && right.Kind == ir.TypeComponent &&
-		left.Decl != nil && right.Decl != nil && left.Decl != right.Decl {
+		left.Decl.Raw != nil && right.Decl.Raw != nil && left.Decl.Raw != right.Decl.Raw {
 		return left.IsAssignableTo(right) || right.IsAssignableTo(left)
 	}
 	if left.Kind == right.Kind {
@@ -1373,7 +1373,7 @@ func (c *checker) inferCall(x *ast.CallExpr) (out ir.Expr) {
 						// → runtime error). Struct/enum receivers still need the
 						// explicit `this` selector — their `this` is a real
 						// emitted parameter.
-						if _, isComp := recv.Decl.(*ir.Component); !isComp {
+						if _, isComp := recv.Decl.In(c.pkg).(*ir.Component); !isComp {
 							sel := &ast.SelectExpr{
 								Pos:     ident.Pos,
 								Operand: &ast.IdentExpr{Pos: ident.Pos, Name: ir.ReceiverParam},
@@ -1399,7 +1399,7 @@ func (c *checker) inferCall(x *ast.CallExpr) (out ir.Expr) {
 	}
 	// Component instantiation in expression position: text(value="hi")
 	if calleeType.Kind == ir.TypeComponent {
-		if comp, ok := calleeType.Decl.(*ir.Component); ok {
+		if comp, ok := calleeType.Decl.In(c.pkg).(*ir.Component); ok {
 			c.takeCallTypeArgs(x, comp.TypeParams)
 			args := c.checkComponentCallArgs(x, comp)
 			return &ir.Call{AST: x, Type: calleeType, Args: args}
@@ -1780,8 +1780,8 @@ func (c *checker) inferMethodCallOn(sel *ast.SelectExpr, call *ast.CallExpr, rec
 	}
 
 	typeName := receiver.String()
-	if receiver.Decl != nil {
-		if owner, isSym := receiver.Decl.(ir.Symbol); isSym &&
+	if receiver.Decl.In(c.pkg) != nil {
+		if owner, isSym := receiver.Decl.In(c.pkg).(ir.Symbol); isSym &&
 			c.rejectForeignUnexported(sel.Pos, owner, typeName, sel.Field) {
 			return &ir.Call{AST: call, Type: TypInvalid, Args: c.checkCallArgs(call.Args, nil)}
 		}
@@ -1979,7 +1979,7 @@ func (c *checker) inferMethodCallOn(sel *ast.SelectExpr, call *ast.CallExpr, rec
 	// in the JS codegen (translateIRFuncvarCall) and points-to analysis can
 	// identify it as a SlotField slot.
 	if receiver.Kind == ir.TypeStruct {
-		if sd, ok := receiver.Decl.(*ir.StructDef); ok {
+		if sd, ok := receiver.Decl.In(c.pkg).(*ir.StructDef); ok {
 			if sf := c.structField(sel.Pos, sd, sel.Field); sf != nil {
 				if sf.Type != nil && sf.Type.Kind == ir.TypeFunc {
 					var sig *ir.FuncSig
@@ -2013,7 +2013,7 @@ func (c *checker) inferMethodCallOn(sel *ast.SelectExpr, call *ast.CallExpr, rec
 		// arguments bind: `c.pick.change(Method.egg)` for a select of Methods.
 		params := evt.Params
 		if t := exprType(receiverExpr); t != nil {
-			if comp, ok := t.Decl.(*ir.Component); ok && len(comp.TypeParams) > 0 {
+			if comp, ok := t.Decl.In(c.pkg).(*ir.Component); ok && len(comp.TypeParams) > 0 {
 				params = substituteParams(params, componentArgBindings(t, comp))
 			}
 		}
@@ -2070,7 +2070,7 @@ func (c *checker) elementEvent(recv ir.Expr, event string) *ir.EventDecl {
 	if t == nil || t.Kind != ir.TypeComponent {
 		return nil
 	}
-	comp, ok := t.Decl.(*ir.Component)
+	comp, ok := t.Decl.In(c.pkg).(*ir.Component)
 	if !ok {
 		return nil
 	}
@@ -2165,7 +2165,7 @@ func (c *checker) methodNamed(t *ir.Type, name string) bool {
 	if t == nil {
 		return false
 	}
-	decl, ok := t.Decl.(*ir.StructDef)
+	decl, ok := t.Decl.In(c.pkg).(*ir.StructDef)
 	if !ok {
 		return false
 	}
@@ -2414,8 +2414,8 @@ func (c *checker) inferSelect(x *ast.SelectExpr) ir.Expr {
 		// Enum member access: EnumType.member. Normalize to the same IR shape
 		// as a bare enum member reference so codegen never sees a dangling
 		// EnumType.member select that the target language doesn't define.
-		if operand.Kind == ir.TypeEnum && operand.Decl != nil {
-			if ed, ok := operand.Decl.(*ir.EnumDef); ok {
+		if operand.Kind == ir.TypeEnum && operand.Decl.In(c.pkg) != nil {
+			if ed, ok := operand.Decl.In(c.pkg).(*ir.EnumDef); ok {
 				// Off a value, a member is read: what the value holds.
 				if !namesEnumType(operandExpr, ed) {
 					return c.enumMemberRead(x, operandExpr, operand, ed)
@@ -2428,7 +2428,7 @@ func (c *checker) inferSelect(x *ast.SelectExpr) ir.Expr {
 					// A generic enum's member takes its arguments from where
 					// it is wanted.
 					typ := operand
-					if want := optionElem(c.expected); want != nil && want.Kind == ir.TypeEnum && want.Decl == ed {
+					if want := optionElem(c.expected); want != nil && want.Kind == ir.TypeEnum && want.Decl.In(c.pkg) == ed {
 						typ = want
 					}
 					return &ir.Ident{Type: typ, Name: x.Field, Member: x.Field, Sym: ir.SymRef(ed), SelAST: x}
@@ -2449,8 +2449,8 @@ func (c *checker) inferSelect(x *ast.SelectExpr) ir.Expr {
 			return &ir.Select{AST: x, Type: TypInvalid, Operand: operandExpr, Field: x.Field}
 		}
 
-		if operand.Kind == ir.TypeStruct && operand.Decl != nil {
-			if sd, ok := operand.Decl.(*ir.StructDef); ok {
+		if operand.Kind == ir.TypeStruct && operand.Decl.In(c.pkg) != nil {
+			if sd, ok := operand.Decl.In(c.pkg).(*ir.StructDef); ok {
 				// Build type-arg substitution bindings if the struct is generic and
 				// the operand carries concrete type arguments (e.g. Box[int].value).
 				var typeArgBindings map[string]*ir.Type
@@ -2470,8 +2470,8 @@ func (c *checker) inferSelect(x *ast.SelectExpr) ir.Expr {
 		// A unit answers the same question off the same table: its fields are
 		// its bases (ir.UnitFields), so `m.px` is a float and anything else is
 		// the ordinary unknown-member error.
-		if operand.Kind == ir.TypeUnit && operand.Decl != nil {
-			if ud, ok := operand.Decl.(*ir.UnitDef); ok {
+		if operand.Kind == ir.TypeUnit && operand.Decl.In(c.pkg) != nil {
+			if ud, ok := operand.Decl.In(c.pkg).(*ir.UnitDef); ok {
 				return c.selectDeclaredMember(x, operandExpr, ud, "unit", nil)
 			}
 		}
@@ -2483,8 +2483,8 @@ func (c *checker) inferSelect(x *ast.SelectExpr) ir.Expr {
 		// on a component-typed param/var in ordinary code or a test alike — so
 		// the feature is orthogonal to context. A name matching none of these is
 		// a hard error.
-		if operand.Kind == ir.TypeComponent && operand.Decl != nil {
-			if comp, ok := operand.Decl.(*ir.Component); ok && comp.IsFamily() {
+		if operand.Kind == ir.TypeComponent && operand.Decl.In(c.pkg) != nil {
+			if comp, ok := operand.Decl.In(c.pkg).(*ir.Component); ok && comp.IsFamily() {
 				// A value of a family is a record of the props it declares,
 				// whichever member it holds: nothing a member declares beyond
 				// them is reachable through it.
@@ -2503,7 +2503,7 @@ func (c *checker) inferSelect(x *ast.SelectExpr) ir.Expr {
 			if read := c.bodyMemberRead(x, operandExpr); read != nil {
 				return read
 			}
-			if comp, ok := operand.Decl.(*ir.Component); ok {
+			if comp, ok := operand.Decl.In(c.pkg).(*ir.Component); ok {
 				// What the operand's type arguments bound: `pkg.params` off a
 				// `page[Pkg]` is a Pkg.
 				bindings := componentArgBindings(operand, comp)
@@ -2764,7 +2764,7 @@ func (c *checker) inferStructLit(x *ast.StructExpr) ir.Expr {
 		// `struct { a int }{a = 1}` spells its own type, which wins over
 		// whatever was expected.
 		if t := c.resolveAnonStruct(x.Anon); t.Kind == ir.TypeStruct {
-			sd, _ = t.Decl.(*ir.StructDef)
+			sd, _ = t.Decl.In(c.pkg).(*ir.StructDef)
 		}
 	} else if x.Package != "" {
 		// Qualified: pkg.Struct{...}
@@ -2812,9 +2812,9 @@ func (c *checker) inferStructLit(x *ast.StructExpr) ir.Expr {
 		// reinterpret as a map literal. Only string-keyed maps are supported
 		// for ident keys (the ident name becomes the string key).
 		return c.reinterpretStructAsMap(x, c.expected)
-	} else if c.expected != nil && c.expected.Kind == ir.TypeStruct && c.expected.Decl != nil {
+	} else if c.expected != nil && c.expected.Kind == ir.TypeStruct && c.expected.Decl.In(c.pkg) != nil {
 		// Anonymous struct literal with expected struct type: infer the type.
-		if s, ok := c.expected.Decl.(*ir.StructDef); ok {
+		if s, ok := c.expected.Decl.In(c.pkg).(*ir.StructDef); ok {
 			sd = s
 		}
 	}
@@ -2833,7 +2833,7 @@ func (c *checker) inferStructLit(x *ast.StructExpr) ir.Expr {
 					// An anonymous struct is its fields, not its declaration: each
 					// `struct { v T }` written, and each substitution of one, is a
 					// declaration of its own.
-					srcDecl, _ := srcType.Decl.(*ir.StructDef)
+					srcDecl, _ := srcType.Decl.In(c.pkg).(*ir.StructDef)
 					same := srcDecl == sd || sd.Anon && srcType.Equal(sd.SymType())
 					if srcType.Kind != ir.TypeStruct || !same {
 						c.error(x.Pos, "cannot spread %s into %s", srcType, structLabel(sd))
@@ -2885,7 +2885,7 @@ func (c *checker) inferStructLit(x *ast.StructExpr) ir.Expr {
 		// known expected type (e.g. `var b box[int] = {v=42}`), inherit the
 		// expected type's parameter bindings so downstream method calls
 		// resolve T correctly.
-		if c.expected != nil && c.expected.Kind == ir.TypeStruct && c.expected.Decl == sd {
+		if c.expected != nil && c.expected.Kind == ir.TypeStruct && c.expected.Decl.In(c.pkg) == sd {
 			typ = c.expected
 		} else if len(sd.TypeParams) > 0 && len(x.TypeArgs) == 0 {
 			if t := c.inferStructArgs(x.Pos, sd, fields); t != nil {
@@ -2907,7 +2907,7 @@ func (c *checker) inferStructLit(x *ast.StructExpr) ir.Expr {
 		return &ir.StructLit{AST: x, Type: TypInvalid, Fields: fields}
 	}
 	typ := c.anonStructType(anonFields)
-	return &ir.StructLit{AST: x, Type: typ, Def: ir.RefTo(typ.Decl.(*ir.StructDef)), Fields: fields}
+	return &ir.StructLit{AST: x, Type: typ, Def: ir.RefTo(typ.Decl.In(c.pkg).(*ir.StructDef)), Fields: fields}
 }
 
 // inferStructArgs is a generic struct's type at the arguments its literal's
@@ -2950,7 +2950,7 @@ func (c *checker) inferStructArgs(pos ast.Pos, sd *ir.StructDef, fields []ir.Fie
 	for i := range params {
 		c.checkConstraint(pos, params[i], elems[i], all)
 	}
-	return &ir.Type{Kind: ir.TypeStruct, Decl: sd, Elems: elems}
+	return &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(sd), Elems: elems}
 }
 
 // checkFieldValue holds a struct literal's field value to the rule every
@@ -2993,7 +2993,7 @@ func structLabel(sd *ir.StructDef) string {
 // substituted, which only an expected type supplies; a field still naming a
 // parameter is left for the literal's inference.
 func (c *checker) boundFieldType(field *ir.StructField, sd *ir.StructDef) *ir.Type {
-	if sd == nil || len(sd.TypeParams) == 0 || c.expected == nil || c.expected.Decl != sd || len(c.expected.Elems) != len(sd.TypeParams) {
+	if sd == nil || len(sd.TypeParams) == 0 || c.expected == nil || c.expected.Decl.In(c.pkg) != sd || len(c.expected.Elems) != len(sd.TypeParams) {
 		return field.Type
 	}
 	bindings := make(map[string]*ir.Type, len(sd.TypeParams))
@@ -4433,7 +4433,7 @@ func (c *checker) checkStmt(s ast.Stmt) ir.Stmt {
 		}
 		// An enum's name walks its members, in the order the type declares
 		// them: the loop is over the list of them.
-		if ed, ok := iter.Decl.(*ir.EnumDef); ok && iter.Kind == ir.TypeEnum && namesEnumType(iterExpr, ed) {
+		if ed, ok := iter.Decl.In(c.pkg).(*ir.EnumDef); ok && iter.Kind == ir.TypeEnum && namesEnumType(iterExpr, ed) {
 			iterExpr = c.enumMembers(*x.Iter.ExprPos(), iter, ed)
 			iter = exprType(iterExpr)
 		}
@@ -5409,7 +5409,7 @@ func structDeclOf(t *ir.Type) (*ir.StructDef, bool) {
 	if t == nil || t.Kind != ir.TypeStruct {
 		return nil, false
 	}
-	sd, ok := t.Decl.(*ir.StructDef)
+	sd, ok := t.Decl.Raw.(*ir.StructDef)
 	if !ok || sd.Builtin != ir.BuiltinNone {
 		return nil, false
 	}
@@ -6926,7 +6926,7 @@ func handleComponent(t *ir.Type) *ir.Component {
 	if t == nil || (t.Kind != ir.TypeComponent && t.Kind != ir.TypeInstance) {
 		return nil
 	}
-	comp, _ := t.Decl.(*ir.Component)
+	comp, _ := t.Decl.Raw.(*ir.Component)
 	return comp
 }
 
@@ -6939,7 +6939,7 @@ func handleOwner(e ir.Expr) *ir.Component {
 	if t == nil || t.Kind != ir.TypeComponent {
 		return nil
 	}
-	comp, _ := t.Decl.(*ir.Component)
+	comp, _ := t.Decl.Raw.(*ir.Component)
 	return comp
 }
 
@@ -6964,7 +6964,7 @@ func (c *checker) componentOfIdent(e ast.Expr) *ir.Component {
 	if t == nil || t.Kind != ir.TypeComponent {
 		return nil
 	}
-	comp, _ := t.Decl.(*ir.Component)
+	comp, _ := t.Decl.In(c.pkg).(*ir.Component)
 	return comp
 }
 

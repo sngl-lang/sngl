@@ -221,7 +221,7 @@ func lowerNavigationValues(pkg *ir.Package, feats Features, _ Options) error {
 // nav.link naming it that passes none.
 func (nv *navigation) handLoopedParams() {
 	looped := func(e ir.Expr) *navPage {
-		if pg, ok := nv.resolve(e).(*navPage); ok && pg.looped() && !isEmptyStruct(pageParamsType(pg.node)) {
+		if pg, ok := nv.resolve(e).(*navPage); ok && pg.looped() && !isEmptyStruct(pg.pkg, pageParamsType(pg.node)) {
 			return pg
 		}
 		return nil
@@ -502,7 +502,7 @@ func (nv *navigation) familyOf(p *ir.NodeInst) *navFamily {
 	if fam := nv.families[key]; fam != nil {
 		return fam
 	}
-	fam := &navFamily{comp: p.Component.In(nv.pkg).Family.In(nv.pkg), record: lit.Def.In(nv.pkg), typ: &ir.Type{Kind: ir.TypeStruct, Decl: lit.Def.In(nv.pkg)}, copied: hasField(lit.Def.In(nv.pkg), "copy")}
+	fam := &navFamily{comp: p.Component.In(nv.pkg).Family.In(nv.pkg), record: lit.Def.In(nv.pkg), typ: &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(lit.Def.In(nv.pkg))}, copied: hasField(lit.Def.In(nv.pkg), "copy")}
 	nv.families[key] = fam
 	return fam
 }
@@ -550,7 +550,7 @@ func (nv *navigation) family(f *ir.Component, args []*ir.Type) *navFamily {
 		nv.adoptAnon(cp.Type)
 	}
 	nv.pkg.Structs = append(nv.pkg.Structs, def)
-	fam := &navFamily{comp: f, props: props, record: def, typ: &ir.Type{Kind: ir.TypeStruct, Decl: def}}
+	fam := &navFamily{comp: f, props: props, record: def, typ: &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(def)}}
 	nv.families[key] = fam
 	return fam
 }
@@ -640,7 +640,7 @@ func (nv *navigation) declare(st *navStack) {
 		if sc := pg.node.RestPopulation(); sc != nil && len(sc.Params) > 0 {
 			pg.pparam = sc.Params[0]
 		}
-		if isEmptyStruct(pg.ptype) {
+		if isEmptyStruct(pg.pkg, pg.ptype) {
 			pg.empty = pg.start()
 			continue
 		}
@@ -668,7 +668,7 @@ func (nv *navigation) declare(st *navStack) {
 		vars = append(vars, v)
 		st.current = varIdent(v)
 	}
-	entryT := &ir.Type{Kind: ir.TypeStruct, Decl: st.entry}
+	entryT := &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(st.entry)}
 	st.history = &ir.Var{Name: nv.fresh(st.name + "__history"), Type: ir.ListOf(entryT), Init: &ir.ListLit{Type: ir.ListOf(entryT)}}
 	vars = append(vars, st.history)
 	st.owner.AddVars(vars...)
@@ -802,14 +802,14 @@ func pageParamsType(n *ir.NodeInst) *ir.Type {
 	return &ir.Type{Kind: ir.TypeStruct}
 }
 
-func isEmptyStruct(t *ir.Type) bool {
+func isEmptyStruct(pkg *ir.Package, t *ir.Type) bool {
 	if t == nil || t.Kind != ir.TypeStruct {
 		return false
 	}
-	if t.Decl == nil {
+	if t.Decl.In(pkg) == nil {
 		return true
 	}
-	f, ok := t.Decl.(ir.Fielded)
+	f, ok := t.Decl.In(pkg).(ir.Fielded)
 	return ok && len(f.FieldList()) == 0
 }
 
@@ -1010,7 +1010,7 @@ func (nv *navigation) resolve(e ir.Expr) any {
 		if t == nil {
 			return nil
 		}
-		if c, ok := t.Decl.(*ir.Component); ok {
+		if c, ok := t.Decl.In(nv.pkg).(*ir.Component); ok {
 			return nv.byField[navKey{c, x.Field}]
 		}
 	}
@@ -1062,7 +1062,7 @@ func (nv *navigation) lowerGo(n *ir.CallStmt) ([]ir.Stmt, error) {
 // the current page.
 func (nv *navigation) goStmts(pg *navPage, params ir.Expr) []ir.Stmt {
 	st := pg.stack
-	entryT := &ir.Type{Kind: ir.TypeStruct, Decl: st.entry}
+	entryT := &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(st.entry)}
 	entry := &ir.StructLit{Type: entryT, Def: ir.RefTo(st.entry)}
 	entry.Fields = append(entry.Fields, ir.FieldInit{Name: "page", Value: ir.CloneExprSharingDecls(st.current)})
 	for _, p := range st.pages {
@@ -1096,7 +1096,7 @@ func (nv *navigation) lowerBack(n *ir.CallStmt) ([]ir.Stmt, error) {
 	last := func() ir.Expr {
 		return &ir.Binary{Type: ir.TypInt, Op: ast.BinSub, Left: listLength(hist()), Right: navInt(1)}
 	}
-	entryT := &ir.Type{Kind: ir.TypeStruct, Decl: st.entry}
+	entryT := &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(st.entry)}
 	top := func() ir.Expr { return &ir.Index{Type: entryT, Operand: hist(), Idx: last()} }
 	var body []ir.Stmt
 	for _, p := range st.pages {
@@ -1420,7 +1420,7 @@ func (nv *navigation) copied(e ir.Expr) bool {
 	// A record already: `pages.current` once read as the stack's call.
 	if t := typeOf(e); t != nil {
 		for _, fam := range nv.families {
-			if t.Decl == ir.Symbol(fam.record) {
+			if t.Decl.In(nv.pkg) == ir.Symbol(fam.record) {
 				return fam.copied
 			}
 		}
@@ -1454,7 +1454,7 @@ func (nv *navigation) navFamilyOf(t *ir.Type) *navFamily {
 	if t == nil || t.Kind != ir.TypeComponent {
 		return nil
 	}
-	c, _ := t.Decl.(*ir.Component)
+	c, _ := t.Decl.In(nv.pkg).(*ir.Component)
 	if c == nil {
 		return nil
 	}
@@ -1684,7 +1684,7 @@ func (nv *navigation) adoptAnon(t *ir.Type) {
 	if t == nil {
 		return
 	}
-	if sd, ok := t.Decl.(*ir.StructDef); ok && strings.HasPrefix(sd.Name, "__anon_") && !slices.Contains(nv.pkg.Structs, sd) {
+	if sd, ok := t.Decl.In(nv.pkg).(*ir.StructDef); ok && strings.HasPrefix(sd.Name, "__anon_") && !slices.Contains(nv.pkg.Structs, sd) {
 		nv.pkg.Structs = append(nv.pkg.Structs, sd)
 		for _, f := range sd.Fields {
 			nv.adoptAnon(f.Type)

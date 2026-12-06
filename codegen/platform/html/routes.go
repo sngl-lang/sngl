@@ -587,12 +587,12 @@ func walkInstances(stmts []ir.Stmt, fn func(*ir.NodeInst)) {
 // The server binds the same fields from the same path when it renders the
 // route, but a client-only route ships one document for every request, so the
 // script has to read the request again for itself.
-func routeParamsJS(path string, t *ir.Type, zero string) string {
+func routeParamsJS(pkg *ir.Package, path string, t *ir.Type, zero string) string {
 	holes := extractRouteParams(path)
 	if len(holes) == 0 || t == nil {
 		return ""
 	}
-	sd, _ := t.Decl.(*ir.StructDef)
+	sd, _ := t.Decl.In(pkg).(*ir.StructDef)
 	var re strings.Builder
 	re.WriteString("^")
 	group := map[string]int{}

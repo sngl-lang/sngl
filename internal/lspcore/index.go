@@ -818,7 +818,7 @@ func (x *indexer) ident(v *ir.Ident) {
 		return
 	}
 	if v.Sym.In(x.pkg) == nil && v.Member != "" && v.Type != nil {
-		if ed, ok := v.Type.Decl.(*ir.EnumDef); ok {
+		if ed, ok := v.Type.Decl.In(x.pkg).(*ir.EnumDef); ok {
 			x.members(ed)
 			x.named(v.AST.Pos, v.AST.Name, memberOf(ed, v.Member), KindEnumMember)
 		}
@@ -927,7 +927,7 @@ func memberDecl(t *ir.Type, name string) (owner, decl any) {
 	if t == nil {
 		return nil, nil
 	}
-	switch d := t.Decl.(type) {
+	switch d := t.Decl.Raw.(type) {
 	case *ir.StructDef:
 		if f := fieldOf(d.Fields, name); f != nil {
 			return d, f

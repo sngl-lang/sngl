@@ -304,8 +304,8 @@ func BindTypeParams(pattern, arg *Type, bindings map[string]*Type) {
 	}
 	// A struct copied at its arguments (monomorphizeStructs) binds as the
 	// instantiation it is a copy of.
-	if sd, ok := arg.Decl.(*StructDef); ok && sd.InstanceOf != nil && Symbol(sd.InstanceOf) == pattern.Decl {
-		arg = &Type{Kind: TypeStruct, Decl: sd.InstanceOf, Elems: sd.InstanceArgs}
+	if sd, ok := arg.Decl.Raw.(*StructDef); ok && sd.InstanceOf != nil && Symbol(sd.InstanceOf) == pattern.Decl.Raw {
+		arg = &Type{Kind: TypeStruct, Decl: SymRef(sd.InstanceOf), Elems: sd.InstanceArgs}
 	}
 	if pattern.Kind == TypeFunc {
 		if pattern.Sig != nil && arg.Sig != nil {

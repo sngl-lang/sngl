@@ -82,14 +82,14 @@ func (c *checker) lookupMarkRef(e ast.Expr) (ir.Symbol, string, bool) {
 func (c *checker) checkOwnedReleases() {
 	for _, om := range c.ownedMarks {
 		fn := om.def.Release
-		ok := len(fn.Params) == 1 && fn.Params[0].Type != nil && fn.Params[0].Type.Decl == om.def &&
+		ok := len(fn.Params) == 1 && fn.Params[0].Type != nil && fn.Params[0].Type.Decl.In(c.pkg) == om.def &&
 			(fn.Return == nil || fn.Return.Kind == ir.TypeVoid)
 		if !ok {
 			c.error(om.pos, "#[owned]: release %s must be func(%s), taking the value it gives back and answering nothing; it is %s", fn.Name, om.def.Name, fn.SymType())
 		}
 		if rt := om.def.Retain; rt != nil {
-			ok := len(rt.Params) == 1 && rt.Params[0].Type != nil && rt.Params[0].Type.Decl == om.def &&
-				rt.Return != nil && rt.Return.Decl == om.def
+			ok := len(rt.Params) == 1 && rt.Params[0].Type != nil && rt.Params[0].Type.Decl.In(c.pkg) == om.def &&
+				rt.Return != nil && rt.Return.Decl.In(c.pkg) == om.def
 			if !ok {
 				c.error(om.pos, "#[owned]: retain %s must be func(%s) %s, taking the value a second holder stores and answering it; it is %s", rt.Name, om.def.Name, om.def.Name, rt.SymType())
 			}

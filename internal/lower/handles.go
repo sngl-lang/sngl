@@ -13,7 +13,7 @@ func handleType(pkg *ir.Package, n *ir.NodeInst) *ir.Type {
 		// IR built by hand names an element and no declaration.
 		return &ir.Type{Kind: ir.TypeComponent}
 	}
-	return &ir.Type{Kind: ir.TypeComponent, Decl: n.Component.In(pkg)}
+	return &ir.Type{Kind: ir.TypeComponent, Decl: ir.SymRef(n.Component.In(pkg))}
 }
 
 // rendersAsType is what an instance of comp attaches to the tree as: the node
@@ -28,7 +28,7 @@ func rendersAsType(pkg *ir.Package, comp *ir.Component, hosted *ir.Component) *i
 		f = hosted
 	}
 	if f != nil {
-		return &ir.Type{Kind: ir.TypeComponent, Decl: f}
+		return &ir.Type{Kind: ir.TypeComponent, Decl: ir.SymRef(f)}
 	}
 	// Asked of the declaration rather than of an instance standing
 	// somewhere: its family is the type parameter its return position names.
@@ -44,7 +44,7 @@ func hostedBy(pkg *ir.Package, t *ir.Type) *ir.Component {
 	if t == nil {
 		return nil
 	}
-	c, ok := t.Decl.(*ir.Component)
+	c, ok := t.Decl.In(pkg).(*ir.Component)
 	if !ok || c == nil {
 		return nil
 	}
@@ -92,7 +92,7 @@ func propsRecordType(comp *ir.Component, fields []ir.FieldInit) *ir.Type {
 		}
 		sd.Fields = append(sd.Fields, &ir.StructField{Name: f.Name, Type: t})
 	}
-	return &ir.Type{Kind: ir.TypeStruct, Decl: sd}
+	return &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(sd)}
 }
 
 // nodeFamily is the family n's component is a member of, or nil.

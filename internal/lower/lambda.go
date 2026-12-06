@@ -554,7 +554,7 @@ func (l *lifter) Lift(body []ir.Stmt, params []*ir.Param, ret *ir.Type, src *ast
 	}
 	l.pkg.Structs = append(l.pkg.Structs, capsDef)
 
-	capsType := &ir.Type{Kind: ir.TypeStruct, Decl: capsDef}
+	capsType := &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(capsDef)}
 
 	// Synthesize the state Param.
 	stateParam := &ir.Param{Name: "state", Type: capsType}

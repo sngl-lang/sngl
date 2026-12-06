@@ -556,7 +556,7 @@ func (st *effectState) lowerEnter(n *ir.NodeInst, o *ir.Owner, frames []effectFr
 			&ir.LocalVar{Name: atSym.Name, Type: ir.TypInt, Sym: atSym, Init: st.pathIndex(fx.liveAt, paths())},
 			&ir.If{
 				Cond: &ir.Binary{Type: ir.TypBool, Op: ast.BinGte, Left: atRef(), Right: intLiteralLit(0)},
-				Body: []ir.Stmt{&ir.Assign{Target: fresh(), Op: ast.AssignSet, Value: rebuildDiffers(
+				Body: []ir.Stmt{&ir.Assign{Target: fresh(), Op: ast.AssignSet, Value: rebuildDiffers(st.pkg,
 					&ir.Index{Type: fx.elem, Operand: st.varIdent(fx.live), Idx: atRef()},
 					push(),
 					fx.elem,
@@ -567,7 +567,7 @@ func (st *effectState) lowerEnter(n *ir.NodeInst, o *ir.Owner, frames []effectFr
 	} else {
 		leaf = append(leaf, &ir.If{
 			Cond: &ir.Binary{Type: ir.TypBool, Op: ast.BinLt, Left: at(), Right: callListLength(st.varIdent(fx.live))},
-			Body: []ir.Stmt{&ir.Assign{Target: fresh(), Op: ast.AssignSet, Value: rebuildDiffers(
+			Body: []ir.Stmt{&ir.Assign{Target: fresh(), Op: ast.AssignSet, Value: rebuildDiffers(st.pkg,
 				&ir.Index{Type: fx.elem, Operand: st.varIdent(fx.live), Idx: at()},
 				push(),
 				fx.elem,
@@ -677,7 +677,7 @@ func (st *effectState) downFunc(prefix string, fx *loweredEffect, key ir.Expr, f
 			Cond: &ir.Binary{Type: ir.TypBool, Op: ast.BinGte, Left: j(), Right: callListLength(desired())},
 			Body: run,
 			Else: []ir.Stmt{&ir.If{
-				Cond: rebuildDiffers(
+				Cond: rebuildDiffers(st.pkg,
 					&ir.Index{Type: fx.elem, Operand: desired(), Idx: j()},
 					&ir.Index{Type: fx.elem, Operand: st.varIdent(fx.live), Idx: j()},
 					fx.elem,
@@ -700,7 +700,7 @@ func (st *effectState) downFunc(prefix string, fx *loweredEffect, key ir.Expr, f
 					Cond: &ir.Binary{Type: ir.TypBool, Op: ast.BinLt, Left: atRef(), Right: intLiteralLit(0)},
 					Body: run,
 					Else: []ir.Stmt{&ir.If{
-						Cond: rebuildDiffers(
+						Cond: rebuildDiffers(st.pkg,
 							&ir.Index{Type: fx.elem, Operand: desired(), Idx: atRef()},
 							&ir.Index{Type: fx.elem, Operand: st.varIdent(fx.live), Idx: j()},
 							fx.elem,
@@ -774,7 +774,7 @@ func (st *effectState) upFunc(prefix string, fx *loweredEffect) *ir.Func {
 			Cond: &ir.Binary{Type: ir.TypBool, Op: ast.BinGte, Left: idxRef(), Right: callListLength(st.varIdent(fx.live))},
 			Body: run,
 			Else: []ir.Stmt{&ir.If{
-				Cond: rebuildDiffers(
+				Cond: rebuildDiffers(st.pkg,
 					&ir.Index{Type: fx.elem, Operand: st.varIdent(fx.live), Idx: idxRef()},
 					elemRef(),
 					fx.elem,
@@ -797,7 +797,7 @@ func (st *effectState) upFunc(prefix string, fx *loweredEffect) *ir.Func {
 					Cond: &ir.Binary{Type: ir.TypBool, Op: ast.BinLt, Left: atRef(), Right: intLiteralLit(0)},
 					Body: run,
 					Else: []ir.Stmt{&ir.If{
-						Cond: rebuildDiffers(
+						Cond: rebuildDiffers(st.pkg,
 							&ir.Index{Type: fx.elem, Operand: st.varIdent(fx.live), Idx: atRef()},
 							elemRef(),
 							fx.elem,
@@ -1111,7 +1111,7 @@ func (st *effectState) keysReportBlock(prefix string, fx *loweredEffect) []ir.St
 	or := func(a, b ir.Expr) ir.Expr { return &ir.Binary{Type: ir.TypBool, Op: ast.BinOr, Left: a, Right: b} }
 	and := func(a, b ir.Expr) ir.Expr { return &ir.Binary{Type: ir.TypBool, Op: ast.BinAnd, Left: a, Right: b} }
 	prev := &ir.Var{Name: fx.prefix + "_prev", Type: keyT, Synthesized: true}
-	owed := or(st.varIdent(fx.dirty), and(st.varIdent(fx.rekey), rebuildDiffers(st.varIdent(prev), st.varIdent(fx.keyVar), keyT)))
+	owed := or(st.varIdent(fx.dirty), and(st.varIdent(fx.rekey), rebuildDiffers(st.pkg, st.varIdent(prev), st.varIdent(fx.keyVar), keyT)))
 	leaf := []ir.Stmt{
 		&ir.Assign{Target: st.varIdent(fx.keyVar), Op: ast.AssignSet, Value: deepCloneExpr(fx.key)},
 		&ir.LocalVar{Name: copyVar.Name, Type: copyVar.Type, Sym: copyVar, Init: CopyIdentity(fx.loops)},
@@ -2136,7 +2136,7 @@ func testMemberVar(pkg *ir.Package, target ir.Expr) *ir.Var {
 		case *ir.Select:
 			if id, isIdent := n.Operand.(*ir.Ident); isIdent {
 				if _, isParam := id.Sym.In(pkg).(*ir.Param); isParam {
-					if comp := componentOf(id); comp != nil {
+					if comp := componentOf(pkg, id); comp != nil {
 						for _, v := range comp.Vars {
 							if v.Name == n.Field {
 								return v

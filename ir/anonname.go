@@ -58,7 +58,7 @@ func writeDeclIDs(b *strings.Builder, t *Type, exact bool) {
 		b.WriteString("}")
 		return
 	}
-	if id, ok := declID(t.Decl, exact); ok {
+	if id, ok := declID(t.Decl.Raw, exact); ok {
 		b.WriteString("@")
 		b.WriteString(id)
 	}

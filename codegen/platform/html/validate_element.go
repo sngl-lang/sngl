@@ -76,7 +76,7 @@ func firstUnrenderedNode(pkg *ir.Package) error {
 			if n.NodeAST == nil || n.CanvasNode != nil || n.Type == nil || n.Type.Kind != ir.TypeComponent {
 				return nil
 			}
-			comp, _ := n.Type.Decl.(*ir.Component)
+			comp, _ := n.Type.Decl.In(pkg).(*ir.Component)
 			if declines(comp) {
 				bad = codegen.UnimplementedNode(comp, n.NodeAST, n.Name, "html")
 			}

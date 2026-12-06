@@ -70,11 +70,11 @@ func (kc *KtIRContext) codecCall(n *ir.Call) (string, bool) {
 	str := ir.TypString
 	switch n.Func.In(kc.Ctx.Pkg).Intrinsic {
 	case ir.JSONEncodeIntrinsic:
-		return fmt.Sprintf("SnglCodec.encode(%s, %s)", arg("value"), ktCodec(ir.PlanCodec(t, format))), true
+		return fmt.Sprintf("SnglCodec.encode(%s, %s)", arg("value"), ktCodec(kc.Ctx.Pkg, ir.PlanCodec(t, format))), true
 	case ir.JSONDecodeIntrinsic:
-		failed := kc.EvalExpr(codegen.ResultFailed(n.Type, "decode", codegen.HostValue("__r.error!!", str)))
+		failed := kc.EvalExpr(codegen.ResultFailed(kc.Ctx.Pkg, n.Type, "decode", codegen.HostValue("__r.error!!", str)))
 		ok := kc.EvalExpr(codegen.ResultOK(n.Type, codegen.HostValue("__r.value", t)))
-		return fmt.Sprintf("run { val __r = SnglCodec.decode(%s, %s); if (__r.error != null) %s else %s }", arg("text"), ktCodec(ir.PlanCodec(t, format)), failed, ok), true
+		return fmt.Sprintf("run { val __r = SnglCodec.decode(%s, %s); if (__r.error != null) %s else %s }", arg("text"), ktCodec(kc.Ctx.Pkg, ir.PlanCodec(t, format)), failed, ok), true
 	}
 	method := `"get"`
 	if n.Func.In(kc.Ctx.Pkg).Intrinsic == ir.HTTPSendIntrinsic {
@@ -82,7 +82,7 @@ func (kc *KtIRContext) codecCall(n *ir.Call) (string, bool) {
 	}
 	url := arg("url")
 	if t != nil && len(ir.PlanCodec(t, format).Root.Fields) > 0 {
-		url = fmt.Sprintf("SnglCodec.withQuery(%s, %s, %s)", url, arg("query"), ktCodec(ir.PlanCodec(t, format)))
+		url = fmt.Sprintf("SnglCodec.withQuery(%s, %s, %s)", url, arg("query"), ktCodec(kc.Ctx.Pkg, ir.PlanCodec(t, format)))
 	}
 	headers := arg("headers")
 	if n.ArgFor("headers") == nil {
@@ -93,25 +93,25 @@ func (kc *KtIRContext) codecCall(n *ir.Call) (string, bool) {
 		life = kc.EvalExpr(id)
 	}
 	// A test's answer, where one is set, answers in the network's place.
-	hook, req := codegen.HTTPHook(n, codegen.HostValue("__u", str))
+	hook, req := codegen.HTTPHook(kc.Ctx.Pkg, n, codegen.HostValue("__u", str))
 	sendURL := url
 	if hook != nil {
 		sendURL = "__u"
 	}
 	st, ht, bt := codegen.ResponseFieldTypes(n.Type)
 	msg := codegen.HostValue("__r.message", str)
-	resp := codegen.CodecResponse(n.Type, codegen.HostValue("__r.status", st), codegen.HostValue("__r.headers", ht), codegen.HostValue("__r.body", bt))
+	resp := codegen.CodecResponse(kc.Ctx.Pkg, n.Type, codegen.HostValue("__r.status", st), codegen.HostValue("__r.headers", ht), codegen.HostValue("__r.body", bt))
 	call := fmt.Sprintf("run { val __r = SnglCodec.send(%s, %s, %s, %s, %s); if (__r.failed) (if (__r.cancelled) %s else if (__r.timeout) %s else %s) else %s }",
 		method, sendURL, headers, arg("body"), life,
-		kc.EvalExpr(codegen.ResultFailed(n.Type, "cancelled", msg)), kc.EvalExpr(codegen.ResultFailed(n.Type, "timeout", msg)), kc.EvalExpr(codegen.ResultFailed(n.Type, "transport", msg)),
+		kc.EvalExpr(codegen.ResultFailed(kc.Ctx.Pkg, n.Type, "cancelled", msg)), kc.EvalExpr(codegen.ResultFailed(kc.Ctx.Pkg, n.Type, "timeout", msg)), kc.EvalExpr(codegen.ResultFailed(kc.Ctx.Pkg, n.Type, "transport", msg)),
 		kc.EvalExpr(codegen.ResultOK(n.Type, resp)))
 	if hook != nil {
 		none := codegen.HostValue(Quote(codegen.NoAnswer)+" + __u", str)
 		got := codegen.HostValue("__a", ir.MemberPayload(n.Type, "ok"))
 		// A lifetime already ended answers `cancelled`, as the network does.
-		cancelled := kc.EvalExpr(codegen.ResultFailed(n.Type, "cancelled", codegen.HostValue(`"cancelled"`, str)))
+		cancelled := kc.EvalExpr(codegen.ResultFailed(kc.Ctx.Pkg, n.Type, "cancelled", codegen.HostValue(`"cancelled"`, str)))
 		call = fmt.Sprintf("run { val __u = %s; val __h = %s; if (__h != null) { if (SnglCodec.ended(%s)) %s else { val __a = __h(%s); if (__a == null) %s else %s } } else %s }",
-			url, kc.EvalExpr(hook), life, cancelled, kc.EvalExpr(req), kc.EvalExpr(codegen.ResultFailed(n.Type, "transport", none)), kc.EvalExpr(codegen.ResultOK(n.Type, got)), call)
+			url, kc.EvalExpr(hook), life, cancelled, kc.EvalExpr(req), kc.EvalExpr(codegen.ResultFailed(kc.Ctx.Pkg, n.Type, "transport", none)), kc.EvalExpr(codegen.ResultOK(n.Type, got)), call)
 	}
 	return call, true
 }
@@ -125,9 +125,9 @@ func (kc *KtIRContext) codecCall(n *ir.Call) (string, bool) {
 // `a.at(i)`, typed by the constructor parameter it is passed to. Each was
 // `a[i] as T`, which Kotlin cannot check for a List<T> or a Map, and warned
 // about at every such field.
-func ktCodec(p *ir.CodecPlan) string {
+func ktCodec(pkg *ir.Package, p *ir.CodecPlan) string {
 	if len(p.Named) == 0 {
-		return ktCodecNode(p.Root)
+		return ktCodecNode(pkg, p.Root)
 	}
 	var b strings.Builder
 	b.WriteString("run { ")
@@ -136,7 +136,7 @@ func ktCodec(p *ir.CodecPlan) string {
 		if n.Kind == ir.CodecEnum {
 			kind = "ENUM"
 		}
-		fmt.Fprintf(&b, "val c%d = SnglCodec<%s>(SnglCodec.%s); ", n.ID, IRTypeToKt(n.Type), kind)
+		fmt.Fprintf(&b, "val c%d = SnglCodec<%s>(SnglCodec.%s); ", n.ID, IRTypeToKt(pkg, n.Type), kind)
 	}
 	for _, n := range p.Named {
 		if n.Kind == ir.CodecEnum {
@@ -144,17 +144,17 @@ func ktCodec(p *ir.CodecPlan) string {
 			values := make([]string, len(n.Members))
 			for i, m := range n.Members {
 				wires[i] = Quote(m.WireName())
-				values[i] = EnumName(n.Type.Decl) + "." + EnumEntry(m.Name)
+				values[i] = EnumName(n.Type.Decl.In(pkg)) + "." + EnumEntry(m.Name)
 			}
 			fmt.Fprintf(&b, "c%d.wires = listOf(%s); c%d.values = listOf(%s); ", n.ID, strings.Join(wires, ", "), n.ID, strings.Join(values, ", "))
 			continue
 		}
-		cls := IRTypeToKt(n.Type)
+		cls := IRTypeToKt(pkg, n.Type)
 		fields := make([]string, len(n.Fields))
 		args := make([]string, len(n.Fields))
 		reads := make([]string, len(n.Fields))
 		for i, f := range n.Fields {
-			fields[i] = fmt.Sprintf("SnglCodecField(%s, %s)", Quote(f.Wire), ktCodecNode(f.Codec))
+			fields[i] = fmt.Sprintf("SnglCodecField(%s, %s)", Quote(f.Wire), ktCodecNode(pkg, f.Codec))
 			args[i] = fmt.Sprintf("%s = a.at(%d)", SafeIdent(f.Name), i)
 			reads[i] = "v." + SafeIdent(f.Name)
 		}
@@ -162,34 +162,34 @@ func ktCodec(p *ir.CodecPlan) string {
 		fmt.Fprintf(&b, "c%d.make = { a -> %s(%s) }; ", n.ID, cls, strings.Join(args, ", "))
 		fmt.Fprintf(&b, "c%d.read = { v -> listOf<Any?>(%s) }; ", n.ID, strings.Join(reads, ", "))
 	}
-	fmt.Fprintf(&b, "%s }", ktCodecNode(p.Root))
+	fmt.Fprintf(&b, "%s }", ktCodecNode(pkg, p.Root))
 	return b.String()
 }
 
-func ktCodecNode(c *ir.Codec) string {
+func ktCodecNode(pkg *ir.Package, c *ir.Codec) string {
 	switch c.Kind {
 	case ir.CodecStruct, ir.CodecEnum:
 		return "c" + strconv.Itoa(c.ID)
 	case ir.CodecOption:
-		return "SnglCodec.option(" + ktCodecNode(c.Elem) + ")"
+		return "SnglCodec.option(" + ktCodecNode(pkg, c.Elem) + ")"
 	case ir.CodecList:
-		return "SnglCodec.list(" + ktCodecNode(c.Elem) + ")"
+		return "SnglCodec.list(" + ktCodecNode(pkg, c.Elem) + ")"
 	case ir.CodecMap:
-		return "SnglCodec.map(" + ktCodecNode(c.Elem) + ")"
+		return "SnglCodec.map(" + ktCodecNode(pkg, c.Elem) + ")"
 	}
-	return "SnglCodec." + ktCodecScalar(c) + "()"
+	return "SnglCodec." + ktCodecScalar(pkg, c) + "()"
 }
 
 // ktCodecScalar names the factory of a scalar's codec: one per Kotlin type,
 // since each integer width reads and writes its own type.
-func ktCodecScalar(c *ir.Codec) string {
+func ktCodecScalar(pkg *ir.Package, c *ir.Codec) string {
 	switch c.Kind {
 	case ir.CodecBool:
 		return "bool"
 	case ir.CodecInt:
 		return strings.ToLower(ktIntType(c.Type))
 	case ir.CodecFloat:
-		if IRTypeToKt(c.Type) == "Float" {
+		if IRTypeToKt(pkg, c.Type) == "Float" {
 			return "float32"
 		}
 		return "float"

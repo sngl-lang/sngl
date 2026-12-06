@@ -48,8 +48,8 @@ func runTestFunc(pkg *ir.Package, fn *ir.Func, simulate string) *codegen.TestRes
 
 	var compName string
 	if len(fn.Params) >= 2 {
-		if fn.Params[1].Type != nil && fn.Params[1].Type.Decl != nil {
-			if c, ok := fn.Params[1].Type.Decl.(*ir.Component); ok {
+		if fn.Params[1].Type != nil && fn.Params[1].Type.Decl.Raw != nil {
+			if c, ok := fn.Params[1].Type.Decl.Raw.(*ir.Component); ok {
 				compName = c.Name
 			}
 		}

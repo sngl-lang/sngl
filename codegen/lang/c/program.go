@@ -136,7 +136,7 @@ func WriteTests(fe *FileEmitter, pkg *ir.Package, step, reset string) error {
 	// What the last test's package vars kept goes back before sngl_init
 	// sets them afresh.
 	for _, v := range append(append([]*ir.Var(nil), pkg.Consts...), pkg.Vars...) {
-		if v.Init != nil && owns(v.Type) {
+		if v.Init != nil && owns(pkg, v.Type) {
 			teardown += "\t\t" + ctx.drop(v.Type, Decl(&v.DeclInfo)) + "\n"
 		}
 	}
@@ -250,7 +250,7 @@ func SetContexts(pkg *ir.Package, stmts []ir.Stmt, held func(name string) *ir.Va
 				continue
 			}
 			var target ir.Expr = &ir.Ident{Name: v.Name, Sym: ir.SymRef(v), Type: v.Type, Synthesized: true}
-			if sd, ok := v.Type.Decl.(*ir.StructDef); ok && v.Type.Kind == ir.TypeStruct && sd.RefBox {
+			if sd, ok := v.Type.Decl.In(pkg).(*ir.StructDef); ok && v.Type.Kind == ir.TypeStruct && sd.RefBox {
 				target = &ir.Select{Operand: target, Field: "value", Type: sd.Fields[0].Type}
 			}
 			out = append(out, &ir.Assign{Target: target, Op: ast.AssignSet, Value: value})

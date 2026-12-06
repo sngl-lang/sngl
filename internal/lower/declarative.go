@@ -578,11 +578,11 @@ func childOp(pkg *ir.Package, intrinsic *ir.Func, op ir.ProtocolOp, parent, chil
 	if t == nil {
 		return stmt, nil
 	}
-	comp, _ := t.Decl.(*ir.Component)
+	comp, _ := t.Decl.In(pkg).(*ir.Component)
 	if comp == nil || comp.Protocol == nil {
 		return stmt, nil
 	}
-	if isNoWidget(child) {
+	if isNoWidget(pkg, child) {
 		return stmt, nil
 	}
 	fn := comp.Protocol.Op(op)
@@ -605,12 +605,12 @@ func childOp(pkg *ir.Package, intrinsic *ir.Func, op ir.ProtocolOp, parent, chil
 // does: a node the platform reads off the tree rather than builds, such as
 // gtk4's span, a piece of its flow's markup. Nothing is put into the parent
 // for it.
-func isNoWidget(child ir.Expr) bool {
+func isNoWidget(pkg *ir.Package, child ir.Expr) bool {
 	t := child.ExprType()
 	if t == nil {
 		return false
 	}
-	comp, _ := t.Decl.(*ir.Component)
+	comp, _ := t.Decl.In(pkg).(*ir.Component)
 	return comp != nil && comp.Intrinsic != "" && comp.Protocol == nil
 }
 
@@ -640,7 +640,7 @@ func (st *declarativeState) componentCreateCall(n *ir.NodeInst) *ir.Call {
 	compIdent := &ir.Ident{
 		Name: n.Component.In(st.pkg).Name,
 		Sym:  ir.SymRef(n.Component.In(st.pkg)),
-		Type: &ir.Type{Kind: ir.TypeComponent, Decl: n.Component.In(st.pkg)},
+		Type: &ir.Type{Kind: ir.TypeComponent, Decl: ir.SymRef(n.Component.In(st.pkg))},
 	}
 	fields := make([]ir.FieldInit, 0, len(n.Props))
 	for _, p := range n.Props {
@@ -720,7 +720,7 @@ func (st *declarativeState) lowerComponentNodeIntoStmts(n *ir.NodeInst, id strin
 
 	instance := &ir.LocalVar{
 		Name: id,
-		Type: &ir.Type{Kind: ir.TypeComponent, Decl: n.Component.In(st.pkg)},
+		Type: &ir.Type{Kind: ir.TypeComponent, Decl: ir.SymRef(n.Component.In(st.pkg))},
 		Init: createCall,
 	}
 	// On a target whose instance is still a method returning a widget, the one

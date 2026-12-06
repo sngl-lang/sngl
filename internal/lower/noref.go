@@ -49,7 +49,7 @@ func lowerNoRef(pkg *ir.Package, _ Features, _ Options) error {
 		boxed[v] = true
 		elem := v.Type
 		boxDef := reg.boxFor(elem)
-		boxType := &ir.Type{Kind: ir.TypeStruct, Decl: boxDef}
+		boxType := &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(boxDef)}
 		oldInit := v.Init
 		v.Type = boxType
 		v.Init = &ir.StructLit{
@@ -73,7 +73,7 @@ func lowerNoRef(pkg *ir.Package, _ Features, _ Options) error {
 		boxed[lv.Sym] = true
 		elem := lv.Type
 		boxDef := reg.boxFor(elem)
-		boxType := &ir.Type{Kind: ir.TypeStruct, Decl: boxDef}
+		boxType := &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(boxDef)}
 		lv.Sym.Type = boxType
 		lv.Type = boxType
 		lv.Init = &ir.StructLit{
@@ -244,7 +244,7 @@ func (r *refRewriter) rewriteType(t *ir.Type) *ir.Type {
 			elem = r.rewriteType(t.Elems[0])
 		}
 		boxDef := r.reg.boxFor(elem)
-		return &ir.Type{Kind: ir.TypeStruct, Decl: boxDef}
+		return &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(boxDef)}
 	}
 	if len(t.Elems) > 0 {
 		newElems := make([]*ir.Type, len(t.Elems))
@@ -262,7 +262,7 @@ func (r *refRewriter) rewriteType(t *ir.Type) *ir.Type {
 		return &ir.Type{
 			Kind:      t.Kind,
 			Elems:     newElems,
-			Decl:      t.Decl,
+			Decl:      ir.RefTo(t.Decl.In(r.pkg)),
 			Sig:       t.Sig,
 			ParamName: t.ParamName,
 			Package:   t.Package,
@@ -321,7 +321,7 @@ func (r *refRewriter) rewriteExpr1(e ir.Expr) ir.Expr {
 			// select reads through sees one.
 			elem := v.Type
 			if v.Type != nil && v.Type.Kind == ir.TypeStruct {
-				if def, ok := v.Type.Decl.(*ir.StructDef); ok && len(def.Fields) > 0 {
+				if def, ok := v.Type.Decl.In(r.pkg).(*ir.StructDef); ok && len(def.Fields) > 0 {
 					elem = def.Fields[0].Type
 				}
 			}
@@ -757,7 +757,7 @@ func newBoxRegistry(pkg *ir.Package) *boxRegistry {
 // boxFor returns the synthesized one-field struct definition that boxes elem.
 // Reuses an existing __ref_<elem> if one was already synthesized this pass.
 func (r *boxRegistry) boxFor(elem *ir.Type) *ir.StructDef {
-	key := canonicalTypeName(elem)
+	key := canonicalTypeName(r.pkg, elem)
 	if def, ok := r.byElem[key]; ok {
 		return def
 	}
@@ -776,7 +776,7 @@ func (r *boxRegistry) boxFor(elem *ir.Type) *ir.StructDef {
 
 // canonicalTypeName produces a stable, identifier-safe name for elem suitable
 // as a suffix of __ref_. Collisions are avoided by structural-name encoding.
-func canonicalTypeName(t *ir.Type) string {
+func canonicalTypeName(pkg *ir.Package, t *ir.Type) string {
 	if t == nil {
 		return "none"
 	}
@@ -790,20 +790,20 @@ func canonicalTypeName(t *ir.Type) string {
 	case ir.TypeBool:
 		return "bool"
 	case ir.TypeStruct:
-		if t.Decl != nil {
-			return t.Decl.SymName()
+		if t.Decl.In(pkg) != nil {
+			return t.Decl.In(pkg).SymName()
 		}
 		return "anon_struct"
 	case ir.TypeComponent:
-		if t.Decl != nil {
-			if c, ok := t.Decl.(interface{ SymName() string }); ok {
+		if t.Decl.In(pkg) != nil {
+			if c, ok := t.Decl.In(pkg).(interface{ SymName() string }); ok {
 				return c.SymName()
 			}
 		}
 		return "component"
 	case ir.TypeInstance:
-		if t.Decl != nil {
-			if c, ok := t.Decl.(interface{ SymName() string }); ok {
+		if t.Decl.In(pkg) != nil {
+			if c, ok := t.Decl.In(pkg).(interface{ SymName() string }); ok {
 				return "instance_" + c.SymName()
 			}
 		}
@@ -813,13 +813,13 @@ func canonicalTypeName(t *ir.Type) string {
 		if len(t.Elems) > 0 {
 			elem = t.Elems[0]
 		}
-		return "list_" + canonicalTypeName(elem)
+		return "list_" + canonicalTypeName(pkg, elem)
 	case ir.TypeOption:
 		var elem *ir.Type
 		if len(t.Elems) > 0 {
 			elem = t.Elems[0]
 		}
-		return "option_" + canonicalTypeName(elem)
+		return "option_" + canonicalTypeName(pkg, elem)
 	case ir.TypeFunc:
 		// A func() keeps its plain name; any other signature is spelled out,
 		// since two func types boxed under one name were one C struct.
@@ -828,19 +828,19 @@ func canonicalTypeName(t *ir.Type) string {
 			return name
 		}
 		for _, p := range t.Sig.Params {
-			name += "_" + canonicalTypeName(p.Type)
+			name += "_" + canonicalTypeName(pkg, p.Type)
 		}
 		if t.Sig.Return != nil && t.Sig.Return.Kind != ir.TypeVoid {
-			name += "__" + canonicalTypeName(t.Sig.Return)
+			name += "__" + canonicalTypeName(pkg, t.Sig.Return)
 		}
 		return name
 	case ir.TypeMap:
 		if len(t.Elems) == 2 {
-			return "map_" + canonicalTypeName(t.Elems[0]) + "_" + canonicalTypeName(t.Elems[1])
+			return "map_" + canonicalTypeName(pkg, t.Elems[0]) + "_" + canonicalTypeName(pkg, t.Elems[1])
 		}
 	case ir.TypeEnum:
-		if t.Decl != nil {
-			return t.Decl.SymName()
+		if t.Decl.In(pkg) != nil {
+			return t.Decl.In(pkg).SymName()
 		}
 	}
 	return t.Kind.String()

@@ -8,7 +8,7 @@ import (
 
 func TestNoImplicitRecv_SynthesizesComponentSelf(t *testing.T) {
 	main := &ir.Component{Name: "main"}
-	thisType := &ir.Type{Kind: ir.TypeComponent, Decl: main}
+	thisType := &ir.Type{Kind: ir.TypeComponent, Decl: ir.SymRef(main)}
 
 	status := &ir.Func{
 		Receiver: ir.ReceiverNamed("main"),
@@ -44,7 +44,7 @@ func TestNoImplicitRecv_SynthesizesComponentSelf(t *testing.T) {
 
 func TestNoImplicitRecv_LeavesExplicitRecvUnchanged(t *testing.T) {
 	main := &ir.Component{Name: "main"}
-	thisType := &ir.Type{Kind: ir.TypeComponent, Decl: main}
+	thisType := &ir.Type{Kind: ir.TypeComponent, Decl: ir.SymRef(main)}
 	status := &ir.Func{
 		Receiver: ir.ReceiverNamed("main"),
 		Name:     "status",

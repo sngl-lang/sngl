@@ -183,7 +183,7 @@ func lowerTestStmt(s ir.Stmt, surf TestSurface, compRecvs map[string]bool, ctxCo
 			return []string{surf.translator().LocalVarText(n, lowerTestExpr(n.Init, surf, compRecvs))}
 		}
 		if ir.PayloadEnum(n.Type) != nil {
-			return []string{fmt.Sprintf("var %s: %s = null", n.Name, IRTypeToKt(n.Type))}
+			return []string{fmt.Sprintf("var %s: %s = null", n.Name, IRTypeToKt(surf.Pkg, n.Type))}
 		}
 		return []string{fmt.Sprintf("var %s = null", n.Name)}
 	case *ir.Assign, *ir.Toggle:
@@ -374,7 +374,7 @@ func windowHandle(pkg *ir.Package, e ir.Expr) bool {
 	if t == nil || t.Kind != ir.TypeComponent {
 		return false
 	}
-	comp, ok := t.Decl.(*ir.Component)
+	comp, ok := t.Decl.In(pkg).(*ir.Component)
 	return ok && comp.Name == "window" && comp.Family.In(pkg) != nil && comp.Family.In(pkg).Name == "root"
 }
 
@@ -561,13 +561,13 @@ func lowerTestExpr(e ir.Expr, surf TestSurface, compRecvs map[string]bool) strin
 			return id.Name + "." + SafeIdent(n.Field)
 		}
 		if t := n.Operand.ExprType(); ir.PayloadEnum(t) != nil {
-			return "(" + lowerTestExpr(n.Operand, surf, compRecvs) + " as? " + enumVariant(t, n.Field) + ")?.value"
+			return "(" + lowerTestExpr(n.Operand, surf, compRecvs) + " as? " + enumVariant(surf.Pkg, t, n.Field) + ")?.value"
 		}
 		return lowerTestExpr(n.Operand, surf, compRecvs) + "." + selectField(n)
 	case *ir.Index:
 		operand := lowerTestExpr(n.Operand, surf, compRecvs)
 		idx := lowerTestExpr(n.Idx, surf, compRecvs)
-		return indexExpr(n, operand, idx)
+		return indexExpr(surf.Pkg, n, operand, idx)
 	case *ir.Call:
 		// `c.f(…)` on the instance: a method of the state object, or a
 		// `derivedStateOf` property when f is a computed.
@@ -837,7 +837,7 @@ func lowerInstanceRead(e ir.Expr, surf TestSurface, compRecvs map[string]bool) (
 	}
 	call := InstanceMemberCall(entry, r.Member, "listOf("+strings.Join(vals, ", ")+")")
 	if t := r.Type(); t != nil && t.Kind != ir.TypeVoid {
-		return "(" + call + " as " + IRTypeToKt(t) + ")", true
+		return "(" + call + " as " + IRTypeToKt(surf.Pkg, t) + ")", true
 	}
 	return call, true
 }

@@ -1154,7 +1154,7 @@ func (b *Build) typeOf(t *Type) *Type {
 	if nt, ok := b.types[t]; ok {
 		return nt
 	}
-	if !t.Any(func(c *Type) bool { return c.Decl != nil }) && t.Sig == nil {
+	if !t.Any(func(c *Type) bool { return c.Decl.Raw != nil }) && t.Sig == nil {
 		b.types[t] = t
 		return t
 	}
@@ -1169,9 +1169,9 @@ func (b *Build) typeOf(t *Type) *Type {
 			nt.Elems[i] = b.typeOf(e)
 		}
 	}
-	if t.Decl != nil {
-		if v := reflect.ValueOf(t.Decl); v.Kind() == reflect.Pointer && !v.IsNil() {
-			nt.Decl = b.of(v).Interface().(Symbol)
+	if t.Decl.Raw != nil {
+		if v := reflect.ValueOf(t.Decl.Raw); v.Kind() == reflect.Pointer && !v.IsNil() {
+			nt.Decl = RefTo(b.of(v).Interface().(Symbol))
 		}
 	}
 	if t.Sig != nil {

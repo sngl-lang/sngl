@@ -27,13 +27,13 @@ func TestExportName(t *testing.T) {
 
 func TestIRTypeToGo_TypeRef(t *testing.T) {
 	refInt := &ir.Type{Kind: ir.TypeRef, Elems: []*ir.Type{{Kind: ir.TypeInt}}}
-	if got := IRTypeToGo(refInt); got != "*int" {
+	if got := IRTypeToGo(nil, refInt); got != "*int" {
 		t.Errorf("TypeRef<int> = %q, want %q", got, "*int")
 	}
 
 	// ref with no elems falls back to unsafe.Pointer
 	refEmpty := &ir.Type{Kind: ir.TypeRef}
-	if got := IRTypeToGo(refEmpty); got != "unsafe.Pointer" {
+	if got := IRTypeToGo(nil, refEmpty); got != "unsafe.Pointer" {
 		t.Errorf("TypeRef<> = %q, want %q", got, "unsafe.Pointer")
 	}
 }

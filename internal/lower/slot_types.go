@@ -122,20 +122,20 @@ func unifyHandles(pkg *ir.Package, a, b *ir.Type) *ir.Type {
 	if a == nil {
 		return b
 	}
-	if a.Decl == b.Decl {
+	if a.Decl.In(pkg) == b.Decl.In(pkg) {
 		return a
 	}
 	fa, fb := handleFamily(pkg, a), handleFamily(pkg, b)
 	if fa == nil || fa != fb {
 		panic(fmt.Sprintf("lower: a render slot attaches %s and %s, which share no family", a, b))
 	}
-	return &ir.Type{Kind: ir.TypeComponent, Decl: fa}
+	return &ir.Type{Kind: ir.TypeComponent, Decl: ir.SymRef(fa)}
 }
 
 // handleFamily is the family a handle's node is a member of, or the family a
 // family value already names.
 func handleFamily(pkg *ir.Package, t *ir.Type) *ir.Component {
-	c, ok := t.Decl.(*ir.Component)
+	c, ok := t.Decl.In(pkg).(*ir.Component)
 	if !ok || c == nil {
 		return nil
 	}

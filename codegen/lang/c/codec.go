@@ -48,7 +48,7 @@ func (c *Context) codecIntrinsic(n *ir.Call) (string, bool) {
 		return c.decodeCall(n, t) + "(" + arg(0) + ")", true
 	case ir.JSONEncodeIntrinsic:
 		root := ir.PlanCodec(t, format).Root
-		name := "sngl_jenc_" + typeToken(root.Type)
+		name := "sngl_jenc_" + typeToken(c.Ctx.Pkg, root.Type)
 		enc := c.encoder(root)
 		c.file.helper(name, fmt.Sprintf("static sngl_string %s(%s v) {\n\tsngl_buf b = {0};\n\t%s(&b, v);\n\treturn sngl_buf_string(&b);\n}\n", name, c.typeName(root.Type), enc))
 		return name + "(" + arg(0) + ")", true
@@ -60,11 +60,11 @@ func (c *Context) codecIntrinsic(n *ir.Call) (string, bool) {
 func (c *Context) decodeCall(n *ir.Call, t *ir.Type) string {
 	root := ir.PlanCodec(t, ir.CodecJSON).Root
 	rt := c.typeName(n.Type)
-	name := "sngl_jdecode_" + typeToken(n.Type)
+	name := "sngl_jdecode_" + typeToken(c.Ctx.Pkg, n.Type)
 	dec := c.decoder(root)
 	str := ir.TypString
-	notJSON := c.EvalExpr(codegen.ResultFailed(n.Type, "decode", codegen.HostValue("__snglNotJSON", str)))
-	failed := c.EvalExpr(codegen.ResultFailed(n.Type, "decode", codegen.HostValue("sngl_json_failure", str)))
+	notJSON := c.EvalExpr(codegen.ResultFailed(c.Ctx.Pkg, n.Type, "decode", codegen.HostValue("__snglNotJSON", str)))
+	failed := c.EvalExpr(codegen.ResultFailed(c.Ctx.Pkg, n.Type, "decode", codegen.HostValue("sngl_json_failure", str)))
 	ok := c.EvalExpr(codegen.ResultOK(n.Type, codegen.HostValue("__snglV", t)))
 	c.file.helper(name, fmt.Sprintf(`static %s %s(sngl_string text) {
 	const sngl_json *v = sngl_json_parse(text);
@@ -100,7 +100,7 @@ func (c *Context) codecFunc(name, sig string) bool {
 func (c *Context) decoder(node *ir.Codec) string {
 	t := node.Type
 	ct := c.typeName(t)
-	name := "sngl_jd_" + typeToken(t)
+	name := "sngl_jd_" + typeToken(c.Ctx.Pkg, t)
 	sig := fmt.Sprintf("static bool %s(const sngl_json *v, const sngl_json_path *p, %s *out)", name, ct)
 	if !c.codecFunc(name, sig) {
 		return name
@@ -193,7 +193,7 @@ func (c *Context) decoder(node *ir.Codec) string {
 func (c *Context) encoder(node *ir.Codec) string {
 	t := node.Type
 	ct := c.typeName(t)
-	name := "sngl_je_" + typeToken(t)
+	name := "sngl_je_" + typeToken(c.Ctx.Pkg, t)
 	sig := fmt.Sprintf("static void %s(sngl_buf *b, %s v)", name, ct)
 	if !c.codecFunc(name, sig) {
 		return name
@@ -267,7 +267,7 @@ func (c *Context) encoder(node *ir.Codec) string {
 // a list repeating its key.
 func (c *Context) queryWriter(node *ir.Codec) string {
 	t := node.Type
-	name := "sngl_jq_" + typeToken(t)
+	name := "sngl_jq_" + typeToken(c.Ctx.Pkg, t)
 	sig := fmt.Sprintf("static void %s(sngl_buf *b, %s v)", name, c.typeName(t))
 	if !c.codecFunc(name, sig) {
 		return name
@@ -360,7 +360,7 @@ func (c *Context) requestCall(n *ir.Call, t *ir.Type, format ir.CodecFormat) str
 		return ""
 	}
 	failed := func(kind, msg string) string {
-		return c.EvalExpr(codegen.ResultFailed(n.Type, kind, codegen.HostValue(msg, str)))
+		return c.EvalExpr(codegen.ResultFailed(c.Ctx.Pkg, n.Type, kind, codegen.HostValue(msg, str)))
 	}
 	var b strings.Builder
 	fmt.Fprintf(&b, "static %s %s(%s) {\n", rt, name, strings.Join(params, ", "))
@@ -375,7 +375,7 @@ func (c *Context) requestCall(n *ir.Call, t *ir.Type, format ir.CodecFormat) str
 	if id := codegen.LifetimeID(c.Ctx.Pkg, &at); id != nil {
 		life = c.EvalExpr(id)
 	}
-	if hook, req := codegen.HTTPHook(&at, codegen.HostValue("__snglURL", str)); hook != nil {
+	if hook, req := codegen.HTTPHook(c.Ctx.Pkg, &at, codegen.HostValue("__snglURL", str)); hook != nil {
 		ht := hook.ExprType()
 		answer := ht.Elems[0].Sig.Return
 		got := codegen.HostValue("__snglGot", ir.MemberPayload(n.Type, "ok"))
@@ -396,7 +396,7 @@ func (c *Context) requestCall(n *ir.Call, t *ir.Type, format ir.CodecFormat) str
 		var ed *ir.EnumDef
 		for _, p := range n.Func.In(c.Ctx.Pkg).Params {
 			if p.Name == "method" && p.Type != nil {
-				ed, _ = p.Type.Decl.(*ir.EnumDef)
+				ed, _ = p.Type.Decl.In(c.Ctx.Pkg).(*ir.EnumDef)
 			}
 		}
 		if ed == nil || m == nil {
@@ -429,7 +429,7 @@ func (c *Context) requestCall(n *ir.Call, t *ir.Type, format ir.CodecFormat) str
 	fmt.Fprintf(&b, "\tcase SNGL_HTTP_CANCELLED:\n\t\treturn %s;\n", failed("cancelled", "__snglMsg"))
 	fmt.Fprintf(&b, "\tcase SNGL_HTTP_TIMEOUT:\n\t\treturn %s;\n", failed("timeout", "__snglMsg"))
 	fmt.Fprintf(&b, "\tcase SNGL_HTTP_TRANSPORT:\n\t\treturn %s;\n\t}\n", failed("transport", "__snglMsg"))
-	resp := codegen.CodecResponse(n.Type, codegen.HostValue("__snglStatus", st), codegen.HostValue("__snglHeaders", ht), codegen.HostValue("__snglBody", bt))
+	resp := codegen.CodecResponse(c.Ctx.Pkg, n.Type, codegen.HostValue("__snglStatus", st), codegen.HostValue("__snglHeaders", ht), codegen.HostValue("__snglBody", bt))
 	fmt.Fprintf(&b, "\treturn %s;\n}\n", c.EvalExpr(codegen.ResultOK(n.Type, resp)))
 	c.file.protos = append(c.file.protos, fmt.Sprintf("static %s %s(%s);", rt, name, strings.Join(params, ", ")))
 	c.file.helper(name, b.String())

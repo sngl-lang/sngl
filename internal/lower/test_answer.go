@@ -36,7 +36,7 @@ var passTestAnswer = pass{
 			if fn == nil || !fn.IsTest || len(fn.Params) == 0 {
 				continue
 			}
-			set := setContextOf(fn.Params[0])
+			set := setContextOf(pkg, fn.Params[0])
 			if set == nil {
 				continue
 			}
@@ -79,11 +79,11 @@ func markedFunc(pkg *ir.Package, kind ir.BuiltinKind) *ir.Func {
 }
 
 // setContextOf is `setContext` of the test type t is a parameter of, or nil.
-func setContextOf(t *ir.Param) *ir.Func {
+func setContextOf(pkg *ir.Package, t *ir.Param) *ir.Func {
 	if t.Type == nil {
 		return nil
 	}
-	sd, ok := t.Type.Decl.(*ir.StructDef)
+	sd, ok := t.Type.Decl.In(pkg).(*ir.StructDef)
 	if !ok || sd.Pkg == nil {
 		return nil
 	}

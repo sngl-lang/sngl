@@ -123,7 +123,7 @@ func TestCollectConstraints_StructField(t *testing.T) {
 	sd := &ir.StructDef{Name: "Handler", Fields: []*ir.StructField{
 		{Name: "onClick", Type: funcType()},
 	}}
-	structType := &ir.Type{Kind: ir.TypeStruct, Decl: sd}
+	structType := &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(sd)}
 	sVar := &ir.Var{Name: "s", Type: structType}
 
 	selectExpr := &ir.Select{

@@ -303,7 +303,7 @@ func emitComponentInstance(pkg *ir.Package,
 	fmt.Fprintf(b, "\t%s fyne.CanvasObject\n", golang.ComponentRootField)
 	fmt.Fprintf(b, "\t%s *%s\n", golang.InstanceModelField, codegen.ModelTypeName)
 	for _, v := range comp.Vars {
-		goType := instanceVarGoType(v)
+		goType := instanceVarGoType(pkg, v)
 		fmt.Fprintf(b, "\t%s %s\n", v.Name, goType)
 		requireTypeImports(igc, goType)
 		if v.Synthesized && ir.IsSlotVarName(v.Name) {
@@ -323,7 +323,7 @@ func emitComponentInstance(pkg *ir.Package,
 
 	params := []string{golang.InstanceModelField + " *" + codegen.ModelTypeName}
 	for _, p := range cc.Props {
-		params = append(params, golang.InstanceCtorParam(p.Name)+" "+golang.IRTypeToGo(p.Type))
+		params = append(params, golang.InstanceCtorParam(p.Name)+" "+golang.IRTypeToGo(pkg, p.Type))
 	}
 	fmt.Fprintf(b, "func %s(%s) *%s {\n", golang.ComponentInstanceCtor(comp.Name), strings.Join(params, ", "), typeName)
 	fmt.Fprintf(b, "\t%s := &%s{}\n", instanceReceiver, typeName)
@@ -411,14 +411,14 @@ func componentDeclaresFunc(comp *ir.Component, name string) bool {
 
 // instanceVarGoType is the Go type a component var takes as a record field --
 // the same three answers the Model makes for its own state.
-func instanceVarGoType(v *ir.Var) string {
+func instanceVarGoType(pkg *ir.Package, v *ir.Var) string {
 	switch {
 	case v.Synthesized && ir.IsSlotVarName(v.Name):
 		return "[]fyne.CanvasObject"
 	case v.Synthesized && v.Name == instanceRootVar:
 		return "*fyne.Container"
 	}
-	return golang.VarGoType(v)
+	return golang.VarGoType(pkg, v)
 }
 
 func instanceVarInit(pkg *ir.Package, v *ir.Var, igc *golang.GoIRContext) string {

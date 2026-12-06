@@ -74,7 +74,7 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAnalysis {
 			// the accessor (APP_NAME field + APP_NAME() method).
 			info.binds = append(info.binds, irBind{
 				name:        v.Name,
-				goType:      golang.VarGoType(v),
+				goType:      golang.VarGoType(pkg, v),
 				init:        v.Init,
 				noAccessors: true,
 			})
@@ -102,7 +102,7 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAnalysis {
 			if strings.HasPrefix(v.Name, "__ctx_") {
 				info.binds = append(info.binds, irBind{
 					name:        v.Name,
-					goType:      golang.VarGoType(v),
+					goType:      golang.VarGoType(pkg, v),
 					init:        v.Init,
 					noAccessors: true,
 				})
@@ -132,7 +132,7 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAnalysis {
 				continue
 			}
 		}
-		goType := golang.BindGoType(ov.Type(), ov.Init())
+		goType := golang.BindGoType(pkg, ov.Type(), ov.Init())
 		if strings.HasPrefix(goType, "time.") {
 			gc.RequireImport("time")
 		}
@@ -156,7 +156,7 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAnalysis {
 		if codegen.IsComputed(f) {
 			info.computeds = append(info.computeds, irComputed{
 				name:   f.Name,
-				goType: golang.FuncReturnGoType(f),
+				goType: golang.FuncReturnGoType(pkg, f),
 				fn:     f,
 			})
 		}
@@ -390,7 +390,7 @@ func emitIR(info *irAnalysis, ctx *codegen.CodegenCtx, cfg Config, lang codegen.
 		emitIRCanvasDraw(ctx.Pkg, &funcBuf, &all[i], gc, canvasByNode, nodeSpecs, addWidgetImport, failProp)
 	}
 
-	emitFyneEventInvokers(&funcBuf, eventInvokers, codegen.TriggeredEvents(ctx.Pkg))
+	emitFyneEventInvokers(ctx.Pkg, &funcBuf, eventInvokers, codegen.TriggeredEvents(ctx.Pkg))
 	emitCopyRegistries(&funcBuf, widgetFields)
 	if keyedInstances(ctx.Pkg) {
 		emitUnlistInstance(&funcBuf, widgetFields, len(gc.Ctx.InstanceRootIDs()) > 0)
@@ -400,7 +400,7 @@ func emitIR(info *irAnalysis, ctx *codegen.CodegenCtx, cfg Config, lang codegen.
 	for _, h := range golang.InstanceHolds(gc.InstanceReads) {
 		widgetFields = append(widgetFields, irWidgetField{name: h[0], goType: h[1]})
 	}
-	golang.EmitInstanceReads(&funcBuf, gc.InstanceReads, instanceMethodName, instanceVarGoType)
+	golang.EmitInstanceReads(ctx.Pkg, &funcBuf, gc.InstanceReads, instanceMethodName, func(v *ir.Var) string { return instanceVarGoType(ctx.Pkg, v) })
 
 	td, err := newIRTemplateData(info, cfg, widgetFields, entrySync, widgetImports, funcBuf.String(), gc, ctx, lang)
 	if hasCanvas {
@@ -491,7 +491,7 @@ func newIRTemplateData(info *irAnalysis, cfg Config, widgetFields []irWidgetFiel
 	}
 
 	// `duration` is special-cased to time.Duration.
-	td.UnitDecls = golang.EmitUnitTypeDecls(info.Units) + golang.EmitEnumTypeDecls(info.Enums)
+	td.UnitDecls = golang.EmitUnitTypeDecls(info.Units) + golang.EmitEnumTypeDecls(ctx.Pkg, info.Enums)
 
 	helpers := golang.HelpersNeeded(ctx.Pkg)
 	for _, imp := range helpers.Imports() {
@@ -502,12 +502,12 @@ func newIRTemplateData(info *irAnalysis, cfg Config, widgetFields []irWidgetFiel
 	for _, sd := range info.Structs {
 		s := structData{Name: golang.ExportName(sd.Name)}
 		for _, f := range sd.Fields {
-			for _, p := range golang.TypeImports(f.Type) {
+			for _, p := range golang.TypeImports(ctx.Pkg, f.Type) {
 				gc.RequireImport(p)
 			}
 			s.Fields = append(s.Fields, structFieldData{
 				Name: golang.ExportName(f.Name),
-				Type: golang.IRTypeToGo(f.Type),
+				Type: golang.IRTypeToGo(ctx.Pkg, f.Type),
 			})
 		}
 		td.Structs = append(td.Structs, s)
@@ -1080,7 +1080,7 @@ func harvestNodes(pkg *ir.Package, specs map[string]*fyneSpec, stmts []ir.Stmt) 
 func harvestSpec(pkg *ir.Package, specs map[string]*fyneSpec, lv *ir.LocalVar, tag string, rest []ir.Stmt) error {
 	var comp *ir.Component
 	if lv.Type != nil && lv.Type.Kind == ir.TypeComponent {
-		comp, _ = lv.Type.Decl.(*ir.Component)
+		comp, _ = lv.Type.Decl.In(pkg).(*ir.Component)
 	}
 	if comp == nil || fynePrimitive(comp) == "" {
 		if lv.CanvasNode == nil && codegen.DeclinesNode(comp) {

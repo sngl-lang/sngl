@@ -5582,7 +5582,7 @@ func isOwnReceiver(e ir.Expr, comp *ir.Component) bool {
 		return false
 	}
 	p, ok := id.Sym.Raw.(*ir.Param)
-	return ok && p.Receiver && p.Type != nil && p.Type.Decl == ir.Symbol(comp)
+	return ok && p.Receiver && p.Type != nil && p.Type.Decl.Raw == ir.Symbol(comp)
 }
 
 // refuseVarHandlers reports a handler written on a var. `var x = 0 @change {

@@ -36,7 +36,7 @@ func (t *Translator) TranslateIRLiteral(pkg *ir.Package, e ir.Expr) string {
 			if ir.PayloadEnum(n.Type) != nil {
 				return enumLitJS(n.Member, "")
 			}
-			if src, ok := nativeEnumMemberJS(n.Type, n.Member); ok {
+			if src, ok := nativeEnumMemberJS(pkg, n.Type, n.Member); ok {
 				return src
 			}
 			return strconv.Quote(n.Member)

@@ -32,7 +32,7 @@ type TypeParamSym struct {
 
 func (t *TypeParamSym) SymName() string { return t.Name }
 func (t *TypeParamSym) SymType() *Type {
-	return &Type{Kind: TypeTypeParam, ParamName: t.Name, Decl: t}
+	return &Type{Kind: TypeTypeParam, ParamName: t.Name, Decl: SymRef(t)}
 }
 
 // LoopVar is a for-loop iteration variable.

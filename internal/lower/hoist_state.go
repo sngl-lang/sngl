@@ -375,7 +375,7 @@ func (st *blockState) placeTestReads(reads blockReads, names renamer) error {
 		}
 		param, isParam := unnarrowed(sel.Operand).(*ir.Ident)
 		refuse := fmt.Errorf("%s: `%s` reads `%s`, state of a block rendered once per copy or branch, which a test reaches only where the block is written in the body of the component the test takes, outside any other such block; assert on what the state is written from", exprPos(r.at), r.at.Field, r.v.Name)
-		if !isParam || r.node == nil || st.parent[home] != componentOf(param) {
+		if !isParam || r.node == nil || st.parent[home] != componentOf(st.pkg, param) {
 			return refuse
 		}
 		_, inner := ir.RefIn(home.Stmts, func(n *ir.NodeInst) bool { return n.ID == r.node.Field })

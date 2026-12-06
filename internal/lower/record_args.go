@@ -35,7 +35,7 @@ func RecordArgs(pkg *ir.Package) error {
 		if i < 0 || i >= len(call.Args) {
 			return e, nil
 		}
-		if lit := recordLiteral(call.Args[i].Value); lit != nil {
+		if lit := recordLiteral(pkg, call.Args[i].Value); lit != nil {
 			call.Args[i].Value = lit
 		}
 		return e, nil
@@ -44,7 +44,7 @@ func RecordArgs(pkg *ir.Package) error {
 
 // recordLiteral is the struct literal standing for a struct value, field by
 // field, or nil where v is not one or already is one.
-func recordLiteral(v ir.Expr) *ir.StructLit {
+func recordLiteral(pkg *ir.Package, v ir.Expr) *ir.StructLit {
 	t := v.ExprType()
 	if t == nil || t.Kind != ir.TypeStruct {
 		return nil
@@ -52,7 +52,7 @@ func recordLiteral(v ir.Expr) *ir.StructLit {
 	if lit, ok := v.(*ir.StructLit); ok && !hasSpreadField(lit) {
 		return nil
 	}
-	sd, _ := t.Decl.(*ir.StructDef)
+	sd, _ := t.Decl.In(pkg).(*ir.StructDef)
 	if sd == nil {
 		return nil
 	}

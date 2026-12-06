@@ -57,12 +57,12 @@ const (
 // Zero value is TypeInvalid.
 type Type struct {
 	Kind      TypeKind
-	Elems     []*Type  // type arguments: list[T], option[T], map[K, V], etc.
-	Decl      Symbol   // struct, enum, unit, component declaration
-	Sig       *FuncSig // function types
-	ParamName string   // generic type param name ("T")
-	Package   string   // import origin for qualified types
-	Meta      any      // importer-provided side-channel (e.g. Go types.Type) read by language codegen
+	Elems     []*Type     // type arguments: list[T], option[T], map[K, V], etc.
+	Decl      Ref[Symbol] // struct, enum, unit, component declaration, read under a view
+	Sig       *FuncSig    // function types
+	ParamName string      // generic type param name ("T")
+	Package   string      // import origin for qualified types
+	Meta      any         // importer-provided side-channel (e.g. Go types.Type) read by language codegen
 
 	// Bits is the explicit width of a sized numeric type (TypeInt: 8/16/32/64;
 	// TypeFloat: 32/64). Bits==0 means unspecified width — the default int/
@@ -189,13 +189,13 @@ func (t *Type) String() string {
 		return "any"
 	case TypeConstraint:
 		// The constraint as written: `fieldsOf[struct { name string }]`.
-		if t.Decl == nil {
+		if t.Decl.Raw == nil {
 			return "constraint"
 		}
 		if len(t.Elems) == 0 {
-			return t.Decl.SymName()
+			return t.Decl.Raw.SymName()
 		}
-		return t.Decl.SymName() + "[" + t.Elems[0].String() + "]"
+		return t.Decl.Raw.SymName() + "[" + t.Elems[0].String() + "]"
 	case TypeBool:
 		return "bool"
 	case TypeInt:
@@ -246,14 +246,14 @@ func (t *Type) String() string {
 	case TypeStruct:
 		name := "struct"
 		// A diagnostic says what the program wrote, never the synthesized name.
-		if sd, ok := t.Decl.(*StructDef); ok && sd.Anon {
+		if sd, ok := t.Decl.Raw.(*StructDef); ok && sd.Anon {
 			return anonStructString(sd)
 		}
-		if t.Decl != nil {
-			name = t.Decl.SymName()
+		if t.Decl.Raw != nil {
+			name = t.Decl.Raw.SymName()
 		}
 		// A data component's record is written as the component's name.
-		if sd, ok := t.Decl.(*StructDef); ok && sd.RecordOf.Raw != nil {
+		if sd, ok := t.Decl.Raw.(*StructDef); ok && sd.RecordOf.Raw != nil {
 			name = sd.RecordOf.Raw.Name
 		}
 		// A generic instantiation prints its arguments: two Box types that
@@ -268,20 +268,20 @@ func (t *Type) String() string {
 		}
 		return name
 	case TypeEnum:
-		if t.Decl != nil {
+		if t.Decl.Raw != nil {
 			if len(t.Elems) > 0 {
 				args := make([]string, len(t.Elems))
 				for i, e := range t.Elems {
 					args[i] = e.String()
 				}
-				return t.Decl.SymName() + "[" + strings.Join(args, ", ") + "]"
+				return t.Decl.Raw.SymName() + "[" + strings.Join(args, ", ") + "]"
 			}
-			return t.Decl.SymName()
+			return t.Decl.Raw.SymName()
 		}
 		return "enum"
 	case TypeUnit:
-		if t.Decl != nil {
-			return t.Decl.SymName()
+		if t.Decl.Raw != nil {
+			return t.Decl.Raw.SymName()
 		}
 		return "unit"
 	case TypeFunc:
@@ -301,20 +301,20 @@ func (t *Type) String() string {
 		}
 		return sig
 	case TypeComponent:
-		if t.Decl == nil {
+		if t.Decl.Raw == nil {
 			return "component"
 		}
 		if len(t.Elems) == 0 {
-			return t.Decl.SymName()
+			return t.Decl.Raw.SymName()
 		}
 		args := make([]string, len(t.Elems))
 		for i, e := range t.Elems {
 			args[i] = e.String()
 		}
-		return t.Decl.SymName() + "[" + strings.Join(args, ", ") + "]"
+		return t.Decl.Raw.SymName() + "[" + strings.Join(args, ", ") + "]"
 	case TypeInstance:
-		if t.Decl != nil {
-			return "instance[" + t.Decl.SymName() + "]"
+		if t.Decl.Raw != nil {
+			return "instance[" + t.Decl.Raw.SymName() + "]"
 		}
 		return "instance"
 	case TypeNative:
@@ -347,10 +347,10 @@ func (t *Type) IsNumericOrUnit() bool {
 // IsSingleBaseUnit reports whether a unit type has exactly one base suffix,
 // meaning all suffixes are convertible to a common base.
 func (t *Type) IsSingleBaseUnit() bool {
-	if t.Kind != TypeUnit || t.Decl == nil {
+	if t.Kind != TypeUnit || t.Decl.Raw == nil {
 		return false
 	}
-	ud, ok := t.Decl.(*UnitDef)
+	ud, ok := t.Decl.Raw.(*UnitDef)
 	if !ok {
 		return false
 	}
@@ -368,7 +368,7 @@ func (t *Type) IsSingleBaseUnit() bool {
 // second load of the library is still that unit, so unit arithmetic must not
 // depend on which check declared the operands.
 func (t *Type) SameUnitType(other *Type) bool {
-	return t.Kind == TypeUnit && other.Kind == TypeUnit && t.Decl != nil && other.Decl != nil && sameDecl(t, other)
+	return t.Kind == TypeUnit && other.Kind == TypeUnit && t.Decl.Raw != nil && other.Decl.Raw != nil && sameDecl(t, other)
 }
 
 // nativeIdentity returns the descriptor the importer recorded for a foreign
@@ -422,20 +422,20 @@ func declIdentity(sym Symbol) (declRef, bool) {
 // same type again — and keeps a program's own `unit duration` a different one,
 // since a program records no package.
 func sameDecl(t, other *Type) bool {
-	if t.Decl == other.Decl {
+	if t.Decl.Raw == other.Decl.Raw {
 		return true
 	}
 	// A foreign declaration is keyed by its importer's descriptor, which is a
 	// stronger key than any string; one that has it is never matched by name.
-	if a, aok := nativeIdentity(t.Decl); aok {
-		b, bok := nativeIdentity(other.Decl)
+	if a, aok := nativeIdentity(t.Decl.Raw); aok {
+		b, bok := nativeIdentity(other.Decl.Raw)
 		return bok && a == b
 	}
-	if _, bok := nativeIdentity(other.Decl); bok {
+	if _, bok := nativeIdentity(other.Decl.Raw); bok {
 		return false
 	}
-	a, aok := declIdentity(t.Decl)
-	b, bok := declIdentity(other.Decl)
+	a, aok := declIdentity(t.Decl.Raw)
+	b, bok := declIdentity(other.Decl.Raw)
 	return aok && bok && a == b
 }
 
@@ -444,12 +444,12 @@ func sameDecl(t, other *Type) bool {
 // declaration records one, and otherwise the source position, which is what a
 // program's own declaration has instead.
 func typeOrigin(t *Type) string {
-	if t == nil || t.Decl == nil {
+	if t == nil || t.Decl.Raw == nil {
 		return ""
 	}
 	var pkg string
 	var pos ast.Pos
-	switch d := t.Decl.(type) {
+	switch d := t.Decl.Raw.(type) {
 	case *StructDef:
 		pkg = d.PkgPath()
 		if d.AST != nil {
@@ -669,8 +669,8 @@ func (t *Type) IsAssignableTo(target *Type) bool {
 	// way only -- nothing turns a family value back into a member, since
 	// which member it holds is known only when the program runs.
 	if t.Kind == TypeComponent && target.Kind == TypeComponent {
-		if f, ok := target.Decl.(*Component); ok && f.IsFamily() {
-			m, ok := t.Decl.(*Component)
+		if f, ok := target.Decl.Raw.(*Component); ok && f.IsFamily() {
+			m, ok := t.Decl.Raw.(*Component)
 			if !ok || m.IsFamily() || !IsFamilyValue(m) || m.Family.Raw != f {
 				return false
 			}
@@ -699,7 +699,7 @@ func builtinOf(t *Type) BuiltinKind {
 	if t == nil {
 		return BuiltinNone
 	}
-	sd, ok := t.Decl.(*StructDef)
+	sd, ok := t.Decl.Raw.(*StructDef)
 	if !ok {
 		return BuiltinNone
 	}
@@ -822,7 +822,7 @@ func NativeGoNamed(name string) *Type {
 // anonStructDef is t's declaration when it is an anonymous struct the checker
 // interned, nil otherwise.
 func anonStructDef(t *Type) *StructDef {
-	sd, ok := t.Decl.(*StructDef)
+	sd, ok := t.Decl.Raw.(*StructDef)
 	if !ok || !sd.Anon || len(t.Elems) > 0 {
 		return nil
 	}
@@ -882,7 +882,7 @@ func FieldsOf(t *Type) (fields []*StructField, ok bool) {
 	if t.Kind != TypeStruct {
 		return nil, false
 	}
-	sd, _ := t.Decl.(*StructDef)
+	sd, _ := t.Decl.Raw.(*StructDef)
 	if sd == nil {
 		return nil, false
 	}

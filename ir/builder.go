@@ -17,7 +17,7 @@ func IsBuilder(t *Type) bool {
 	if t == nil || t.Kind != TypeStruct {
 		return false
 	}
-	def, ok := t.Decl.(*StructDef)
+	def, ok := t.Decl.Raw.(*StructDef)
 	return ok && def != nil && def.Intrinsic == BuilderIntrinsic
 }
 

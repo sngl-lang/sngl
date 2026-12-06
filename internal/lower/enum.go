@@ -64,8 +64,8 @@ func rewriteEnumExpr(pkg *ir.Package, e ir.Expr, memberOrdinal func(*ir.EnumDef,
 	case *ir.Ident:
 		// Bare-member shorthand resolved against context enum. A value of an
 		// enum carrying payloads is no ordinal.
-		if x.Member != "" && ir.PayloadEnum(x.Type) == nil && x.Type != nil && x.Type.Kind == ir.TypeEnum && x.Type.Decl != nil {
-			if decl, ok := x.Type.Decl.(*ir.EnumDef); ok {
+		if x.Member != "" && ir.PayloadEnum(x.Type) == nil && x.Type != nil && x.Type.Kind == ir.TypeEnum && x.Type.Decl.In(pkg) != nil {
+			if decl, ok := x.Type.Decl.In(pkg).(*ir.EnumDef); ok {
 				if ord, ok := memberOrdinal(decl, x.Member); ok {
 					return intLiteral(ord)
 				}
@@ -112,7 +112,7 @@ func rewriteEnumExpr(pkg *ir.Package, e ir.Expr, memberOrdinal func(*ir.EnumDef,
 	case *ir.Conversion:
 		var decl *ir.EnumDef
 		if x.Type != nil && x.Type.Kind == ir.TypeString {
-			decl = namedEnum(x.Operand.ExprType())
+			decl = namedEnum(pkg, x.Operand.ExprType())
 		}
 		x.Operand = rewriteEnumExpr(pkg, x.Operand, memberOrdinal)
 		if decl != nil {
@@ -165,15 +165,15 @@ func enumFormatted(pkg *ir.Package, c *ir.Call) *ir.EnumDef {
 	if c.Func.In(pkg) == nil || c.Func.In(pkg).Name != "format" || !c.Func.In(pkg).IsMethod() || len(c.Args) != 1 {
 		return nil
 	}
-	return namedEnum(c.Args[0].Value.ExprType())
+	return namedEnum(pkg, c.Args[0].Value.ExprType())
 }
 
 // namedEnum is t's declaration where t is an enum NoEnum makes ordinals of.
-func namedEnum(t *ir.Type) *ir.EnumDef {
+func namedEnum(pkg *ir.Package, t *ir.Type) *ir.EnumDef {
 	if t == nil || t.Kind != ir.TypeEnum || ir.PayloadEnum(t) != nil {
 		return nil
 	}
-	decl, _ := t.Decl.(*ir.EnumDef)
+	decl, _ := t.Decl.In(pkg).(*ir.EnumDef)
 	return decl
 }
 

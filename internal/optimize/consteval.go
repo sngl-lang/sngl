@@ -1555,7 +1555,7 @@ func heldLambda(lam *ir.Lambda, ctx *evalCtx) (any, bool) {
 		if !bound {
 			return e, nil
 		}
-		repl := irFromValue(v, id.Type)
+		repl := irFromValue(ctx.pkg, v, id.Type)
 		if repl == nil {
 			ok = false
 			return e, ir.SkipAll
@@ -1615,7 +1615,7 @@ func evalListLambda(id string, args []any, ctx *evalCtx) (any, bool) {
 // literals compare. It reports whether every field now has a value.
 func fillOmittedFields(s *interp.Struct, def *ir.StructDef, ctx *evalCtx) bool {
 	if def == nil {
-		def = expectedStructDef(s.Type)
+		def = expectedStructDef(ctx.pkg, s.Type)
 	}
 	if def == nil {
 		return false
@@ -1652,7 +1652,7 @@ func completeStruct(s *interp.Struct, def *ir.StructDef, ctx *evalCtx) {
 	fillOmittedFields(s, def, ctx)
 	for _, f := range s.Fields {
 		if inner, ok := f.Value.(*interp.Struct); ok {
-			completeStruct(inner, expectedStructDef(structFieldType(def, f.Name)), ctx)
+			completeStruct(inner, expectedStructDef(ctx.pkg, structFieldType(def, f.Name)), ctx)
 		}
 	}
 }

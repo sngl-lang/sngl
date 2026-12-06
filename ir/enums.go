@@ -74,7 +74,7 @@ func PayloadEnum(t *Type) *EnumDef {
 	if t == nil || t.Kind != TypeEnum {
 		return nil
 	}
-	if ed, ok := t.Decl.(*EnumDef); ok && ed.Carries() {
+	if ed, ok := t.Decl.Raw.(*EnumDef); ok && ed.Carries() {
 		return ed
 	}
 	return nil
@@ -83,7 +83,7 @@ func PayloadEnum(t *Type) *EnumDef {
 // MemberPayload is the type member carries in a value of t, the enum's type
 // parameters bound to t's arguments; nil for a member with no payload.
 func MemberPayload(t *Type, member string) *Type {
-	ed, _ := t.Decl.(*EnumDef)
+	ed, _ := t.Decl.Raw.(*EnumDef)
 	m := ed.Member(member)
 	if m == nil || m.Payload == nil {
 		return nil
@@ -94,7 +94,7 @@ func MemberPayload(t *Type, member string) *Type {
 // EnumBindings binds an enum's type parameters to t's arguments, or is nil
 // for an enum that has none.
 func EnumBindings(t *Type) map[string]*Type {
-	ed, _ := t.Decl.(*EnumDef)
+	ed, _ := t.Decl.Raw.(*EnumDef)
 	if ed == nil || len(ed.TypeParams) == 0 || len(t.Elems) == 0 {
 		return nil
 	}

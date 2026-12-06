@@ -153,7 +153,7 @@ func handleThrough(pkg *ir.Package, e ir.Expr, through map[*ir.Component]map[str
 		}
 	case *ir.Select:
 		if t := typeOf(x.Operand); t != nil {
-			if c, ok := t.Decl.(*ir.Component); ok {
+			if c, ok := t.Decl.In(pkg).(*ir.Component); ok {
 				return through[c][x.Field]
 			}
 		}
@@ -462,7 +462,7 @@ func wrapperFamily(pkg *ir.Package, comp *ir.Component, bound map[string]*ir.Typ
 		return comp.Family.In(pkg)
 	}
 	if t := comp.FamilyParam.Substitute(bound); t != nil {
-		if f, ok := t.Decl.(*ir.Component); ok {
+		if f, ok := t.Decl.In(pkg).(*ir.Component); ok {
 			return f
 		}
 	}
@@ -615,7 +615,7 @@ func refuseUnsplicedHandleCalls(pkg *ir.Package) error {
 		if fn.Intrinsic != "" || fn.Foreign.Name != "" || len(fn.Block) == 0 {
 			return nil
 		}
-		if h, _ := handleReceiver(pkg, call); h != nil && !intrinsicHandle(h) {
+		if h, _ := handleReceiver(pkg, call); h != nil && !intrinsicHandle(pkg, h) {
 			bad = ir.Decline("", "%s: `%s.%s()` calls a method of the node `#%s`, which this target does not splice where it is written, so there is no one instance's method to call", handleCallPos(call), h.WrittenName(), fn.Name, h.WrittenName())
 		}
 		return nil
@@ -626,11 +626,11 @@ func refuseUnsplicedHandleCalls(pkg *ir.Package) error {
 // intrinsicHandle reports whether h names a node the target makes itself, an
 // #[intrinsic] component, whose method is a function of the node -- a GTK
 // widget's action, `bar.pulse()` -- and not one instance's.
-func intrinsicHandle(h *ir.Var) bool {
+func intrinsicHandle(pkg *ir.Package, h *ir.Var) bool {
 	if h.Type == nil {
 		return false
 	}
-	comp, ok := h.Type.Decl.(*ir.Component)
+	comp, ok := h.Type.Decl.In(pkg).(*ir.Component)
 	return ok && comp.Intrinsic != ""
 }
 

@@ -535,7 +535,7 @@ func isPlacedNode(pkg *ir.Package, t *ir.Type) bool {
 	if t == nil || t.Kind != ir.TypeComponent {
 		return false
 	}
-	c, _ := t.Decl.(*ir.Component)
+	c, _ := t.Decl.In(pkg).(*ir.Component)
 	switch {
 	case c == nil:
 		return false
@@ -593,7 +593,7 @@ func (p *placement) stmt(s ir.Stmt) []ir.Stmt {
 				// A node the platform has nothing to make, named as the
 				// program wrote it, as every platform names one.
 				tag, _ := call.Args[0].Value.(*ir.Literal)
-				comp, _ := n.Type.Decl.(*ir.Component)
+				comp, _ := n.Type.Decl.In(p.pkg).(*ir.Component)
 				if p.err == nil {
 					p.err = ir.UnimplementedNode(comp, n.NodeAST, litValue(tag), p.platform)
 				}
@@ -624,7 +624,7 @@ func (p *placement) stmt(s ir.Stmt) []ir.Stmt {
 			return []ir.Stmt{p.copyWriteAs(inst, id, n.Value)}
 		}
 		// spliceSets put the prop's set in as the value written.
-		comp, _ := id.Type.Decl.(*ir.Component)
+		comp, _ := id.Type.Decl.In(p.pkg).(*ir.Component)
 		if set, ok := n.Value.(*ir.Call); ok && comp.Protocol.Setter(sel.Field) != nil {
 			return []ir.Stmt{&ir.CallStmt{Call: set}}
 		}
@@ -652,7 +652,7 @@ func (p *placement) call(s ir.Stmt, call *ir.Call) []ir.Stmt {
 		if len(call.Args) == 3 {
 			return through(arg(2))
 		}
-		if isNoWidget(arg(1)) {
+		if isNoWidget(p.pkg, arg(1)) {
 			return nil
 		}
 		pop := ir.ProtocolAppend
@@ -662,7 +662,7 @@ func (p *placement) call(s ir.Stmt, call *ir.Call) []ir.Stmt {
 		fn := p.rootContainerOp(arg(0), pop)
 		// What a slot renders into a container of one child is taken out of
 		// the box it was put in (insertBefore).
-		if comp, _ := arg(0).ExprType().Decl.(*ir.Component); fn == nil && op == ir.NodeOpRemoveChild && comp != nil && comp.Intrinsic != "" && comp.Protocol.Op(ir.ProtocolInsertBefore) == nil {
+		if comp, _ := arg(0).ExprType().Decl.In(p.pkg).(*ir.Component); fn == nil && op == ir.NodeOpRemoveChild && comp != nil && comp.Intrinsic != "" && comp.Protocol.Op(ir.ProtocolInsertBefore) == nil {
 			fn = p.contentsOp(ir.ProtocolRemove)
 		}
 		if fn != nil {
@@ -673,7 +673,7 @@ func (p *placement) call(s ir.Stmt, call *ir.Call) []ir.Stmt {
 			}
 			return through(put)
 		}
-		p.fail("%s takes no child: it declares no #[gen.protocol(append)]", componentName(arg(0).ExprType()))
+		p.fail("%s takes no child: it declares no #[gen.protocol(append)]", componentName(p.pkg, arg(0).ExprType()))
 		return nil
 	case ir.NodeOpInsertBefore:
 		return p.insertBefore(arg(0), arg(1), arg(2))
@@ -707,10 +707,10 @@ func (p *placement) call(s ir.Stmt, call *ir.Call) []ir.Stmt {
 			event, _ := arg(1).(*ir.Literal)
 			// An event the node does not declare is a spliced component's,
 			// which its own body raises (passDeclarative's connected).
-			if !declaresEvent(arg(0).ExprType(), litValue(event)) {
+			if !declaresEvent(p.pkg, arg(0).ExprType(), litValue(event)) {
 				return nil
 			}
-			p.fail("@%s of %s is handled, and it declares no #[gen.protocol(on)] for it", litValue(event), componentName(arg(0).ExprType()))
+			p.fail("@%s of %s is handled, and it declares no #[gen.protocol(on)] for it", litValue(event), componentName(p.pkg, arg(0).ExprType()))
 			return nil
 		}
 		// The connect's handler parameter is the one its splice left
@@ -745,11 +745,11 @@ func (p *placement) call(s ir.Stmt, call *ir.Call) []ir.Stmt {
 
 // declaresEvent reports whether t, a node's type, is a component declaring
 // the event name.
-func declaresEvent(t *ir.Type, name string) bool {
+func declaresEvent(pkg *ir.Package, t *ir.Type, name string) bool {
 	if t == nil {
 		return true
 	}
-	comp, ok := t.Decl.(*ir.Component)
+	comp, ok := t.Decl.In(pkg).(*ir.Component)
 	if !ok {
 		return true
 	}
@@ -799,7 +799,7 @@ func (p *placement) platformCall(op ir.ProtocolOp, node ir.Expr) []ir.Stmt {
 // insertBefore puts child into parent ahead of ref, a node or null for the
 // end, through the parent's insertBefore -- or its append, at the end.
 func (p *placement) insertBefore(parent, child, ref ir.Expr) []ir.Stmt {
-	comp, _ := parent.ExprType().Decl.(*ir.Component)
+	comp, _ := parent.ExprType().Decl.In(p.pkg).(*ir.Component)
 	var insert, appendFn *ir.Func
 	if comp != nil {
 		insert, appendFn = comp.Protocol.Op(ir.ProtocolInsertBefore), comp.Protocol.Op(ir.ProtocolAppend)
@@ -814,7 +814,7 @@ func (p *placement) insertBefore(parent, child, ref ir.Expr) []ir.Stmt {
 		insert, appendFn = p.contentsOp(ir.ProtocolInsertBefore), p.contentsOp(ir.ProtocolAppend)
 	}
 	if insert == nil || appendFn == nil {
-		p.fail("%s places a child a render slot renders, and declares no #[gen.protocol(insertBefore)] and append to", componentName(parent.ExprType()))
+		p.fail("%s places a child a render slot renders, and declares no #[gen.protocol(insertBefore)] and append to", componentName(p.pkg, parent.ExprType()))
 		return nil
 	}
 	appended, err := protocolSplice(p.pkg, appendFn, []ir.Expr{parent, child}, p.language)
@@ -848,14 +848,14 @@ func (p *placement) insertBefore(parent, child, ref ir.Expr) []ir.Stmt {
 // where parent is typed only as a node: a slot rendering at its component's
 // top renders into that container (intoContents). Nil otherwise.
 func (p *placement) rootContainerOp(parent ir.Expr, op ir.ProtocolOp) *ir.Func {
-	if comp, _ := parent.ExprType().Decl.(*ir.Component); comp != nil && comp.Intrinsic != "" {
+	if comp, _ := parent.ExprType().Decl.In(p.pkg).(*ir.Component); comp != nil && comp.Intrinsic != "" {
 		return nil
 	}
 	contents := p.plat.Op(ir.ProtocolContents)
 	if contents == nil {
 		return nil
 	}
-	box, _ := contents.Return.Decl.(*ir.Component)
+	box, _ := contents.Return.Decl.In(p.pkg).(*ir.Component)
 	return box.Protocol.Op(op)
 }
 
@@ -865,7 +865,7 @@ func (p *placement) contentsOp(op ir.ProtocolOp) *ir.Func {
 	if contents == nil {
 		return nil
 	}
-	box, _ := contents.Return.Decl.(*ir.Component)
+	box, _ := contents.Return.Decl.In(p.pkg).(*ir.Component)
 	return box.Protocol.Op(op)
 }
 
@@ -880,9 +880,9 @@ func unwrittenHandler(pkg *ir.Package, h ir.Expr) bool {
 	return ok && len(fn.Block) == 0 && fn.Foreign.Name == "" && fn.Intrinsic == ""
 }
 
-func componentName(t *ir.Type) string {
+func componentName(pkg *ir.Package, t *ir.Type) string {
 	if t != nil {
-		if c, ok := t.Decl.(*ir.Component); ok {
+		if c, ok := t.Decl.In(pkg).(*ir.Component); ok {
 			return c.Name
 		}
 	}

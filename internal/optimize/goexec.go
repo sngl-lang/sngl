@@ -223,7 +223,7 @@ func renderGoArgs(pkg *ir.Package, f *ir.Func, args []any) ([]string, []string, 
 	gc := golang.NewIRContext(codegen.NewExprCtx(nil))
 	out := make([]string, len(args))
 	for i, a := range args {
-		e := irFromValue(a, f.Params[i].Type)
+		e := irFromValue(pkg, a, f.Params[i].Type)
 		if e == nil {
 			return nil, nil, fmt.Errorf("argument %d of %s (%T) has no IR form", i, f.Foreign.Name, a)
 		}
@@ -252,7 +252,7 @@ func unnameableStruct(pkg *ir.Package, e ir.Expr) *ir.StructDef {
 	case *ir.StructLit:
 		def := n.Def.In(pkg)
 		if def == nil && n.Type != nil {
-			def, _ = n.Type.Decl.(*ir.StructDef)
+			def, _ = n.Type.Decl.In(pkg).(*ir.StructDef)
 		}
 		if def != nil && !ir.IsColorStruct(n.Type) && def.Name != "color" {
 			return def

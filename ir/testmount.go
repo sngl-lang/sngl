@@ -77,7 +77,7 @@ func componentField(comp *Param, name string) Symbol {
 	if comp.Type == nil {
 		return nil
 	}
-	c, ok := comp.Type.Decl.(*Component)
+	c, ok := comp.Type.Decl.Raw.(*Component)
 	if !ok {
 		return nil
 	}

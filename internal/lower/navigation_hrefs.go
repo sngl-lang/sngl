@@ -122,7 +122,7 @@ func (h *navHrefs) checkPage(pg *navPage) error {
 	}
 	h.hrefs[pg] = href
 	holes := ir.HrefPlaceholders(href)
-	sd, _ := pageParamsType(pg.node).Decl.(*ir.StructDef)
+	sd, _ := pageParamsType(pg.node).Decl.In(h.pkg).(*ir.StructDef)
 	for _, hole := range holes {
 		f := structField(sd, hole)
 		if f == nil {

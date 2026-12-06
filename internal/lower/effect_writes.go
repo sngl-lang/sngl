@@ -665,7 +665,7 @@ func (st *effectState) lowerChanges(n *ir.NodeInst, o *ir.Owner, fx *loweredEffe
 // A generic or host struct is read as it is: neither has a literal every
 // target can write.
 func copiedValue(pkg *ir.Package, read func() ir.Expr, t *ir.Type) ir.Expr {
-	def, isStruct := structDefOfType(t)
+	def, isStruct := structDefOfType(pkg, t)
 	if !isStruct || len(def.TypeParams) > 0 || def.Foreign.Name != "" || def.RecordOf.In(pkg) != nil {
 		return read()
 	}
@@ -681,10 +681,10 @@ func copiedValue(pkg *ir.Package, read func() ir.Expr, t *ir.Type) ir.Expr {
 	return lit
 }
 
-func structDefOfType(t *ir.Type) (*ir.StructDef, bool) {
+func structDefOfType(pkg *ir.Package, t *ir.Type) (*ir.StructDef, bool) {
 	if t == nil || t.Kind != ir.TypeStruct {
 		return nil, false
 	}
-	def, ok := t.Decl.(*ir.StructDef)
+	def, ok := t.Decl.In(pkg).(*ir.StructDef)
 	return def, ok && def != nil
 }

@@ -1548,7 +1548,7 @@ func intrinsicMethod(t *ir.Type, field string) func([]any) (any, error) {
 	if t == nil || t.Kind != ir.TypeComponent {
 		return nil
 	}
-	comp, ok := t.Decl.(*ir.Component)
+	comp, ok := t.Decl.Raw.(*ir.Component)
 	if !ok {
 		return nil
 	}
@@ -1659,7 +1659,7 @@ func enumIndex(t *ir.Type, v any) (int, bool) {
 	if t == nil || t.Kind != ir.TypeEnum {
 		return 0, false
 	}
-	ed, ok := t.Decl.(*ir.EnumDef)
+	ed, ok := t.Decl.Raw.(*ir.EnumDef)
 	if !ok {
 		return 0, false
 	}
@@ -3739,7 +3739,7 @@ func enumOrdinals(x ir.Expr, v, other any) any {
 	if t == nil || t.Kind != ir.TypeEnum || ir.PayloadEnum(t) != nil {
 		return v
 	}
-	ed, _ := t.Decl.(*ir.EnumDef)
+	ed, _ := t.Decl.Raw.(*ir.EnumDef)
 	if ed == nil {
 		return v
 	}

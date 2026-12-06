@@ -37,10 +37,10 @@ func ZeroExpr(t *Type) Expr {
 		case IsDateTimeStruct(t):
 			return &Literal{Type: t, Value: "0001-01-01 00:00:00"}
 		}
-		sd, _ := t.Decl.(*StructDef)
+		sd, _ := t.Decl.Raw.(*StructDef)
 		return &StructLit{Type: t, Def: RefTo(sd)}
 	case TypeEnum:
-		ed, _ := t.Decl.(*EnumDef)
+		ed, _ := t.Decl.Raw.(*EnumDef)
 		if ed == nil || len(ed.Members) == 0 {
 			return nil
 		}
@@ -54,7 +54,7 @@ func ZeroExpr(t *Type) Expr {
 		}
 		return &Ident{Type: t, Name: ed.Members[0].Name, Member: ed.Members[0].Name, Sym: SymRef(ed)}
 	case TypeUnit:
-		ud, _ := t.Decl.(*UnitDef)
+		ud, _ := t.Decl.Raw.(*UnitDef)
 		suffix := ""
 		if ud != nil {
 			for _, s := range ud.Suffixes {
@@ -449,7 +449,7 @@ func ZeroKnown(e Expr) (zero, known bool) {
 		if x.Member == "" || x.Type == nil || x.Type.Kind != TypeEnum {
 			return false, false
 		}
-		ed, _ := x.Type.Decl.(*EnumDef)
+		ed, _ := x.Type.Decl.Raw.(*EnumDef)
 		if ed == nil || len(ed.Members) == 0 {
 			return false, false
 		}

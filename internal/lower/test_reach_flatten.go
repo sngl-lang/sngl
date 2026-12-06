@@ -182,7 +182,7 @@ func (f *reachFlattener) ref(e ir.Expr) (*reached, bool, error) {
 	if !ok || sel.Ref == ir.RefNone || sel.Populated {
 		return nil, false, nil
 	}
-	comp := componentOf(sel.Operand)
+	comp := componentOf(f.pkg, sel.Operand)
 	if comp == nil {
 		return nil, false, nil
 	}
@@ -263,11 +263,11 @@ func (f *reachFlattener) repointThroughSite(site *ir.NodeInst, from, to *ir.Comp
 		return
 	}
 	retype := func(t *ir.Type) *ir.Type {
-		if t == nil || t.Decl != ir.Symbol(from) {
+		if t == nil || t.Decl.In(f.pkg) != ir.Symbol(from) {
 			return t
 		}
 		cp := *t
-		cp.Decl = to
+		cp.Decl = ir.SymRef(to)
 		return &cp
 	}
 	h.Type = retype(h.Type)
@@ -463,7 +463,7 @@ func (f *reachFlattener) inlineRecursiveFires(fn *ir.Func) error {
 				out = append(out, s)
 				continue
 			}
-			owner := componentOf(inst)
+			owner := componentOf(f.pkg, inst)
 			if owner == nil || !rendersItself(f.pkg, owner) {
 				out = append(out, s)
 				continue
@@ -504,7 +504,7 @@ func (f *reachFlattener) inlineFire(at *ir.Call, inst ir.Expr, site *ir.NodeInst
 	if handler == nil {
 		return nil, fmt.Errorf("%s: the test fires @%s on `#%s`, whose call site handles none of it", handleCallPos(at), event, writtenID(site))
 	}
-	owner := componentOf(inst)
+	owner := componentOf(f.pkg, inst)
 	syms := map[ir.Symbol]ir.Symbol{}
 	names := map[ir.Symbol]string{}
 	var decls []ir.Stmt
@@ -589,7 +589,7 @@ func (f *reachFlattener) inlineFire(at *ir.Call, inst ir.Expr, site *ir.NodeInst
 				// The test's own instance has no call site.
 				continue
 			}
-			pcomp := componentOf(parent)
+			pcomp := componentOf(f.pkg, parent)
 			if pcomp == nil {
 				continue
 			}
@@ -821,7 +821,7 @@ func (f *reachFlattener) fireTriggers(fn *ir.Func) error {
 		if !ok {
 			return n, nil
 		}
-		owner := componentOf(inst)
+		owner := componentOf(f.pkg, inst)
 		if owner == nil {
 			return n, nil
 		}
@@ -1089,7 +1089,7 @@ func (f *reachFlattener) applyRenames() {
 		}
 		_ = ir.Walk(f.pkg, func(x ir.Node) error {
 			if sel, ok := x.(*ir.Select); ok && sel.Ref != ir.RefNone {
-				if name, ok := members[componentOf(unnarrowed(sel.Operand))][sel.Field]; ok {
+				if name, ok := members[componentOf(f.pkg, unnarrowed(sel.Operand))][sel.Field]; ok {
 					sel.Field = name
 				}
 			}
@@ -1179,7 +1179,7 @@ func callSitePresence(pkg *ir.Package, b *ir.Binary, params map[*ir.Param]bool) 
 	if !ok {
 		return nil
 	}
-	comp := componentOf(sel.Operand)
+	comp := componentOf(pkg, sel.Operand)
 	if comp == nil {
 		return nil
 	}

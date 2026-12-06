@@ -466,7 +466,7 @@ func rehomeReceiver(pkg *ir.Package, fn *ir.Func, comp *ir.Component) {
 	if comp == nil || fn.Receiver == nil {
 		return
 	}
-	from, ok := fn.Receiver.Decl.(*ir.Component)
+	from, ok := fn.Receiver.Decl.In(pkg).(*ir.Component)
 	if !ok || from == comp {
 		return
 	}
@@ -2116,7 +2116,7 @@ func (st *inlineCompState) expandPerCopy(n *ir.NodeInst, rc reactiveCtx) ([]ir.S
 	}
 	funcs := slices.Clone((*st.hoist.funcs)[funcStart:])
 	if st.effect == nil {
-		st.effect = effectComponent()
+		st.effect = effectComponent(st.pkg)
 	}
 	rec := &loopRecorders{effect: st.effect, pkg: st.pkg, name: func(base string) string { return st.names.next(base, "inst") }}
 	body, err = perCopyCells(st.pkg, nodePos(n), body, vars, funcs, rc.loops, rec)
@@ -2158,7 +2158,7 @@ func (st *inlineCompState) restartOnEntry(vars []*ir.Var, loops []*ir.For) *ir.N
 		return nil
 	}
 	if st.effect == nil {
-		st.effect = effectComponent()
+		st.effect = effectComponent(st.pkg)
 	}
 	n := &ir.NodeInst{Name: "effect", Component: ir.RefTo(st.effect), Enter: true, Handlers: []ir.EventHandler{
 		{Name: ir.EffectMount, Func: &ir.Func{Pkg: st.pkg, Block: block}},

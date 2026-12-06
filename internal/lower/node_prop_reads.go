@@ -372,7 +372,7 @@ func testInstances(pkg *ir.Package, opts Options) map[*ir.Param]bool {
 			if p.Type == nil || p.Type.Kind != ir.TypeComponent {
 				continue
 			}
-			if c, ok := p.Type.Decl.(*ir.Component); ok && (opts.RootComponent == "" || c.Name == opts.RootComponent) {
+			if c, ok := p.Type.Decl.In(pkg).(*ir.Component); ok && (opts.RootComponent == "" || c.Name == opts.RootComponent) {
 				out[p] = true
 			}
 		}
@@ -433,7 +433,7 @@ func answerTestPropRead(pkg *ir.Package, sel *ir.Select, tests map[*ir.Param]boo
 	if !ok {
 		return nil, false
 	}
-	comp := componentOf(inst)
+	comp := componentOf(pkg, inst)
 	if comp == nil {
 		return nil, false
 	}
@@ -486,7 +486,7 @@ func answerTestCopyCount(pkg *ir.Package, n ir.Node, tests map[*ir.Param]bool) i
 	if !ok {
 		return nil
 	}
-	comp := componentOf(inst)
+	comp := componentOf(pkg, inst)
 	if comp == nil {
 		return nil
 	}
@@ -589,7 +589,7 @@ func providersAround(pkg *ir.Package, inst ir.Expr, tests map[*ir.Param]bool) []
 	if !ok {
 		return nil
 	}
-	comp := componentOf(outer)
+	comp := componentOf(pkg, outer)
 	if comp == nil {
 		return nil
 	}
@@ -842,7 +842,7 @@ func answerTestEmpty(pkg *ir.Package, e ir.Expr, inst ir.Expr, tests map[*ir.Par
 		var answer ir.Expr
 		switch {
 		case at.root:
-			if comp := componentOf(inst); comp != nil && slices.Contains(comp.Slots, se.Slot) {
+			if comp := componentOf(pkg, inst); comp != nil && slices.Contains(comp.Slots, se.Slot) {
 				return &ir.Literal{Type: ir.TypBool, Value: "true"}
 			}
 			return x
@@ -869,7 +869,7 @@ func answerTestEmpty(pkg *ir.Package, e ir.Expr, inst ir.Expr, tests map[*ir.Par
 		// in; an entry it forwards is answered through the instance of the
 		// component that populated it, and a slot it forwards by the call
 		// site of the instance it is read through.
-		if answer = rebaseOnInstance(pkg, answer, componentOf(at.scope), at.scope); answer == nil {
+		if answer = rebaseOnInstance(pkg, answer, componentOf(pkg, at.scope), at.scope); answer == nil {
 			ok = false
 			return x
 		}
@@ -911,7 +911,7 @@ func testInstanceNode(pkg *ir.Package, inst ir.Expr, tests map[*ir.Param]bool) t
 	if !ok {
 		return testNode{root: rootedAtTest(pkg, inst, tests)}
 	}
-	comp := componentOf(sel.Operand)
+	comp := componentOf(pkg, sel.Operand)
 	if comp == nil {
 		return testNode{}
 	}
@@ -1024,12 +1024,12 @@ func rootedAtTest(pkg *ir.Package, e ir.Expr, tests map[*ir.Param]bool) bool {
 	}
 }
 
-func componentOf(e ir.Expr) *ir.Component {
+func componentOf(pkg *ir.Package, e ir.Expr) *ir.Component {
 	t := e.ExprType()
 	if t == nil || t.Kind != ir.TypeComponent {
 		return nil
 	}
-	c, _ := t.Decl.(*ir.Component)
+	c, _ := t.Decl.In(pkg).(*ir.Component)
 	return c
 }
 

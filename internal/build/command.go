@@ -164,7 +164,7 @@ func ResolveOptions(pkg *ir.Package, t Target) (*ir.StructLit, error) {
 		if !set || !isText || p.Type == nil || p.Type.Kind != ir.TypeEnum {
 			continue
 		}
-		member, err := enumOption(p.Name, codegen.OptionString(out, p.Name), p.Type)
+		member, err := enumOption(pkg, p.Name, codegen.OptionString(out, p.Name), p.Type)
 		if err != nil {
 			return nil, err
 		}

@@ -797,7 +797,7 @@ func closureUnder(pkg *ir.Package, x *ir.Closure, s ir.DynScope, pc *provLower) 
 	if len(hidden) == 0 || x.State == nil || len(x.Func.In(pkg).Params) == 0 {
 		return
 	}
-	sd, _ := x.Func.In(pkg).Params[0].Type.Decl.(*ir.StructDef)
+	sd, _ := x.Func.In(pkg).Params[0].Type.Decl.In(pkg).(*ir.StructDef)
 	if sd == nil {
 		return
 	}

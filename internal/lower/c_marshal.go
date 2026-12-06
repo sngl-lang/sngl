@@ -192,8 +192,8 @@ func (m *cMarshal) rewriteCasts(n ir.Node) (ir.Node, error) {
 		if c.Func.In(m.pkg).CCastFromInt() && m.wrapped(&c.Func.In(m.pkg).Foreign) {
 			return n, nil
 		}
-		if sd, ok := c.Func.In(m.pkg).Return.Decl.(*ir.StructDef); ok && m.wrapped(&sd.Foreign) {
-			if t := c.Args[0].Value.ExprType(); t == nil || t.Kind == ir.TypeComponent || t.Decl == sd {
+		if sd, ok := c.Func.In(m.pkg).Return.Decl.In(m.pkg).(*ir.StructDef); ok && m.wrapped(&sd.Foreign) {
+			if t := c.Args[0].Value.ExprType(); t == nil || t.Kind == ir.TypeComponent || t.Decl.In(m.pkg) == sd {
 				return c.Args[0].Value, nil
 			}
 		}
@@ -267,7 +267,7 @@ func (m *cMarshal) call(c *ir.Call) error {
 	// A cast to a type the wrapper declares converts the language's own value
 	// (rewriteCasts), which no C value is first made of.
 	if fn.IsCCast() && fn.Return != nil {
-		if sd, ok := fn.Return.Decl.(*ir.StructDef); ok && m.wrapped(&sd.Foreign) {
+		if sd, ok := fn.Return.Decl.In(m.pkg).(*ir.StructDef); ok && m.wrapped(&sd.Foreign) {
 			return nil
 		}
 	}

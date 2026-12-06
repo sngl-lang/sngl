@@ -40,7 +40,7 @@ func enumTag(t *ir.Type, name string) string {
 // EmitEnumTypeDecls declares a struct per enum carrying payloads. A generic
 // one is declared once per instantiation, which passMonomorphize has made a
 // declaration of its own by now.
-func EmitEnumTypeDecls(enums []*ir.EnumDef) string {
+func EmitEnumTypeDecls(pkg *ir.Package, enums []*ir.EnumDef) string {
 	var b strings.Builder
 	for _, ed := range enums {
 		if !ed.Carries() || len(ed.TypeParams) > 0 {
@@ -49,7 +49,7 @@ func EmitEnumTypeDecls(enums []*ir.EnumDef) string {
 		fmt.Fprintf(&b, "type %s struct {\n\ttag int\n", ExportName(ed.Name))
 		for _, m := range ed.Members {
 			if m.Payload != nil {
-				fmt.Fprintf(&b, "\t%s %s\n", ExportName(m.Name), IRTypeToGo(m.Payload))
+				fmt.Fprintf(&b, "\t%s %s\n", ExportName(m.Name), IRTypeToGo(pkg, m.Payload))
 			}
 		}
 		b.WriteString("}\n\n")
@@ -58,20 +58,20 @@ func EmitEnumTypeDecls(enums []*ir.EnumDef) string {
 }
 
 // enumLitGo is the value a literal or a member Ident of a payload enum builds.
-func enumLitGo(t *ir.Type, member, payload string) string {
+func enumLitGo(pkg *ir.Package, t *ir.Type, member, payload string) string {
 	tag := enumTag(t, member)
 	if payload == "" {
-		return IRTypeToGo(t) + "{tag: " + tag + "}"
+		return IRTypeToGo(pkg, t) + "{tag: " + tag + "}"
 	}
-	return IRTypeToGo(t) + "{tag: " + tag + ", " + ExportName(member) + ": " + payload + "}"
+	return IRTypeToGo(pkg, t) + "{tag: " + tag + ", " + ExportName(member) + ": " + payload + "}"
 }
 
 // enumSelectGo is `v.member` off a value of a payload enum, the option Go
 // spells as a pointer: the payload's address where v holds member, nil where
 // it holds another. The value is a copy the function took, so its address is
 // no alias of the value read.
-func enumSelectGo(t *ir.Type, member, operand string) string {
-	goT := IRTypeToGo(t)
-	payload := IRTypeToGo(ir.MemberPayload(t, member))
+func enumSelectGo(pkg *ir.Package, t *ir.Type, member, operand string) string {
+	goT := IRTypeToGo(pkg, t)
+	payload := IRTypeToGo(pkg, ir.MemberPayload(t, member))
 	return "func(e " + goT + ") *" + payload + " { if e.tag == " + enumTag(t, member) + " { return &e." + ExportName(member) + " }; return nil }(" + operand + ")"
 }

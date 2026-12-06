@@ -221,7 +221,7 @@ func CTypeOf(t *Type) *CType {
 	if t == nil || t.Kind != TypeStruct {
 		return nil
 	}
-	if sd, ok := t.Decl.(*StructDef); ok && sd.Foreign.Path == CPath {
+	if sd, ok := t.Decl.Raw.(*StructDef); ok && sd.Foreign.Path == CPath {
 		return sd.Foreign.C
 	}
 	return nil
@@ -240,7 +240,7 @@ func IsCPointerOption(t *Type) bool {
 	if ct == nil || CStructOf(elem) != nil {
 		return false
 	}
-	sd, _ := elem.Decl.(*StructDef)
+	sd, _ := elem.Decl.Raw.(*StructDef)
 	return ct.Ptr > 0 || sd.Foreign.CPointer
 }
 
@@ -261,7 +261,7 @@ func CStructOf(t *Type) *StructDef {
 	if t == nil || t.Kind != TypeStruct {
 		return nil
 	}
-	if sd, ok := t.Decl.(*StructDef); ok && sd.IsCStruct() {
+	if sd, ok := t.Decl.Raw.(*StructDef); ok && sd.IsCStruct() {
 		return sd
 	}
 	return nil
@@ -502,7 +502,7 @@ func (p *Param) CIntPointer() bool {
 	if ct == nil || CStructOf(t) != nil || ct.IsVoidPointer() {
 		return false
 	}
-	sd, _ := t.Decl.(*StructDef)
+	sd, _ := t.Decl.Raw.(*StructDef)
 	return sd == nil || !sd.Foreign.CPointer
 }
 

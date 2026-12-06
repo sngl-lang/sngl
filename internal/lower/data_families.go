@@ -139,7 +139,7 @@ func (d *dataFamilies) node(n *ir.NodeInst) {
 // records it forwards, an insertion of the content slot of the component it is
 // written in for the rest.
 func (d *dataFamilies) populateContent(n *ir.NodeInst, slot *ir.SlotDecl) {
-	fam := slot.Params[0].Type.Decl.(*ir.StructDef).RecordOf.In(d.pkg)
+	fam := slot.Params[0].Type.Decl.In(d.pkg).(*ir.StructDef).RecordOf.In(d.pkg)
 	contents := d.contents[fam]
 	var rest []ir.Stmt
 	r := &ir.Param{Name: "__record", Type: slot.Params[0].Type}
@@ -368,7 +368,7 @@ func (d *dataFamilies) lambda(fs *ir.For, e ir.Expr, ret *ir.Type) *ir.Lambda {
 
 // method is a call of one of sngl:builtin's list methods on recv.
 func (d *dataFamilies) method(recv ir.Expr, name string, ret *ir.Type, fn *ir.Lambda) ir.Expr {
-	m, ok := ir.MemberOf(recv.ExprType().Decl, name)
+	m, ok := ir.MemberOf(recv.ExprType().Decl.In(d.pkg), name)
 	if !ok {
 		panic(fmt.Sprintf("DataFamilies: list has no %s", name))
 	}
@@ -476,10 +476,10 @@ func (d *dataFamilies) eventFunc(e *ir.EventDecl, n *ir.NodeInst) *ir.Lambda {
 // recordType is the type of a record of fam in the slot being read: the
 // slot's, which binds a generic record's parameters.
 func (d *dataFamilies) recordType(fam *ir.Component) *ir.Type {
-	if d.rec != nil && d.rec.Decl == ir.Symbol(fam.Record.In(d.pkg)) {
+	if d.rec != nil && d.rec.Decl.In(d.pkg) == ir.Symbol(fam.Record.In(d.pkg)) {
 		return d.rec
 	}
-	return &ir.Type{Kind: ir.TypeStruct, Decl: fam.Record.In(d.pkg)}
+	return &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(fam.Record.In(d.pkg))}
 }
 
 // fail records the first population of a data family the lowering cannot

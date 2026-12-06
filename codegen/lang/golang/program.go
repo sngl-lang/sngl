@@ -57,7 +57,7 @@ func WriteProgram(fe codegen.FileEmitter, pkg *ir.Package, platform string) erro
 	}
 	b.WriteString(EmitMergeFuncs(pkg, pkg.MergeStructs, pkg.MergeSets))
 	b.WriteString(EmitUnitTypeDecls(a.Units))
-	b.WriteString(EmitEnumTypeDecls(a.Enums))
+	b.WriteString(EmitEnumTypeDecls(pkg, a.Enums))
 	structs := a.Structs
 	if pkg.CCalls != ir.CCallsWrapper {
 		// A test build's copy of the program's own is the program's,
@@ -71,10 +71,10 @@ func WriteProgram(fe codegen.FileEmitter, pkg *ir.Package, platform string) erro
 	for _, sd := range structs {
 		fmt.Fprintf(&b, "type %s struct {\n", ExportName(sd.Name))
 		for _, fd := range sd.Fields {
-			for _, p := range typeImports(fd.Type, pkg.CCalls) {
+			for _, p := range typeImports(pkg, fd.Type, pkg.CCalls) {
 				gc.RequireImport(p)
 			}
-			fmt.Fprintf(&b, "\t%s %s\n", ExportName(fd.Name), typeToGo(fd.Type, site{calls: pkg.CCalls, qualify: gc.Qualified}))
+			fmt.Fprintf(&b, "\t%s %s\n", ExportName(fd.Name), typeToGo(fd.Type, site{pkg: pkg, calls: pkg.CCalls, qualify: gc.Qualified}))
 		}
 		b.WriteString("}\n\n")
 	}
@@ -82,10 +82,10 @@ func WriteProgram(fe codegen.FileEmitter, pkg *ir.Package, platform string) erro
 
 	b.WriteString("type snglState struct {\n")
 	for _, v := range pkg.Vars {
-		for _, p := range typeImports(v.Type, pkg.CCalls) {
+		for _, p := range typeImports(pkg, v.Type, pkg.CCalls) {
 			gc.RequireImport(p)
 		}
-		fmt.Fprintf(&b, "\t%s %s\n", gc.StateFieldName(v.Name), typeToGo(v.Type, site{calls: pkg.CCalls, qualify: gc.Qualified}))
+		fmt.Fprintf(&b, "\t%s %s\n", gc.StateFieldName(v.Name), typeToGo(v.Type, site{pkg: pkg, calls: pkg.CCalls, qualify: gc.Qualified}))
 	}
 	fmt.Fprintf(&b, "}\n\nvar %s = &snglState{}\n", gc.RecvName())
 

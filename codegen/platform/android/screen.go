@@ -132,7 +132,7 @@ func (cc *irComposeContext) renderScreen(n *ir.NodeInst) {
 		if c := screenCanGoBack(cc.kc.Ctx.Pkg, n); c != nil {
 			escapes = cc.kc.EvalExpr(c)
 		}
-		cc.line("SnglWindowKeys(passEscape = %s, press = %s, %s)", escapes, screenKeyPress(lam), cc.lambdaArg("onKey", lam, 2))
+		cc.line("SnglWindowKeys(passEscape = %s, press = %s, %s)", escapes, screenKeyPress(cc.ctx.Pkg, lam), cc.lambdaArg("onKey", lam, 2))
 	}
 	if !screenDrawsBar(cc.kc.Ctx.Pkg, n) {
 		cc.renderContent(n.Children)
@@ -218,12 +218,12 @@ func (cc *irComposeContext) screenIcon(n *ir.NodeInst) string {
 
 // screenKeyPress is the lambda SnglWindowKeys builds the program's KeyPress
 // with from the SnglKeyPress it heard, field by field.
-func screenKeyPress(lam *ir.Lambda) string {
+func screenKeyPress(pkg *ir.Package, lam *ir.Lambda) string {
 	var parts []string
 	for _, f := range []string{"key", "ctrl", "alt", "shift", "meta", "editing"} {
 		parts = append(parts, f+" = it."+f)
 	}
-	return "{ " + kotlin.IRTypeToKt(lam.Func.Params[0].Type) + "(" + strings.Join(parts, ", ") + ") }"
+	return "{ " + kotlin.IRTypeToKt(pkg, lam.Func.Params[0].Type) + "(" + strings.Join(parts, ", ") + ") }"
 }
 
 // screenHearsKeys reports whether a Screen's `onKey` does anything: the

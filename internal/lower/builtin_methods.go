@@ -283,7 +283,7 @@ func (b *builtinMethods) packType(t *ir.Type) *ir.Type {
 		g.DefaultWritten = false
 		fields[i] = &g
 	}
-	out := &ir.Type{Kind: ir.TypeStruct, Decl: &ir.StructDef{Anon: true, Fields: fields}}
+	out := &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(&ir.StructDef{Anon: true, Fields: fields})}
 	b.packs[t] = out
 	return out
 }

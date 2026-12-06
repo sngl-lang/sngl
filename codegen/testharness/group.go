@@ -15,11 +15,11 @@ import (
 // launcher (internal/testlaunch) to avoid round-tripping IR through
 // ir.Convert + Promote + re-check, which is lossy for maps, contexts,
 // and inferred types.
-func GroupIR(testFuncs []*ir.Func) []TestGroup {
+func GroupIR(pkg *ir.Package, testFuncs []*ir.Func) []TestGroup {
 	order := []string{}
 	idx := map[string]int{}
 	for _, fn := range testFuncs {
-		comp := componentOfIR(fn)
+		comp := componentOfIR(pkg, fn)
 		if _, ok := idx[comp]; !ok {
 			idx[comp] = len(order)
 			order = append(order, comp)
@@ -30,24 +30,24 @@ func GroupIR(testFuncs []*ir.Func) []TestGroup {
 		groups[i].Component = comp
 	}
 	for _, fn := range testFuncs {
-		comp := componentOfIR(fn)
+		comp := componentOfIR(pkg, fn)
 		groups[idx[comp]].Funcs = append(groups[idx[comp]].Funcs, TestFunc{Name: fn.Name, Component: comp})
 	}
 	return groups
 }
 
-func componentOfIR(fn *ir.Func) string {
+func componentOfIR(pkg *ir.Package, fn *ir.Func) string {
 	if fn == nil || len(fn.Params) < 2 {
 		return ""
 	}
 	p := fn.Params[1]
-	if p == nil || p.Type == nil || p.Type.Decl == nil {
+	if p == nil || p.Type == nil || p.Type.Decl.In(pkg) == nil {
 		return ""
 	}
-	if _, ok := p.Type.Decl.(*ir.Component); !ok {
+	if _, ok := p.Type.Decl.In(pkg).(*ir.Component); !ok {
 		return ""
 	}
-	return p.Type.Decl.SymName()
+	return p.Type.Decl.In(pkg).SymName()
 }
 
 // Group bins test FuncDefs by the component named in their second

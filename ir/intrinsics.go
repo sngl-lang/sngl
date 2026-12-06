@@ -236,7 +236,7 @@ func isPluralKeyType(t *Type) bool {
 	if t == nil || t.Kind != TypeStruct {
 		return false
 	}
-	sd, ok := t.Decl.(*StructDef)
+	sd, ok := t.Decl.Raw.(*StructDef)
 	return ok && sd.Name == pluralKeyTypeName
 }
 

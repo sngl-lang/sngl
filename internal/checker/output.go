@@ -193,7 +193,7 @@ func (c *checker) collectOutputs(root *ir.NodeInst) {
 // from `output(test = true) { go { bubbletea(tests = false) } }`.
 func outputOptions(nodes ...*ir.NodeInst) *ir.StructLit {
 	def := &ir.StructDef{Name: "Options"}
-	lit := &ir.StructLit{Def: ir.RefTo(def), Type: &ir.Type{Kind: ir.TypeStruct, Decl: def}}
+	lit := &ir.StructLit{Def: ir.RefTo(def), Type: &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(def)}}
 	set := func(name string, value ir.Expr, pos ast.Pos) {
 		for i := range lit.Fields {
 			if lit.Fields[i].Name == name {

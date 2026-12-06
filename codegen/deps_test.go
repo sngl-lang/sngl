@@ -61,7 +61,7 @@ func TestExtractor_SubstituteOneCall(t *testing.T) {
 	comp := makeComp("main", x)
 
 	// func double(c main) => c.x * 2
-	cParam := &ir.Param{Name: "c", Type: &ir.Type{Kind: ir.TypeComponent, Decl: comp}}
+	cParam := &ir.Param{Name: "c", Type: &ir.Type{Kind: ir.TypeComponent, Decl: ir.SymRef(comp)}}
 	body := &ir.Binary{
 		Op: ast.BinMul,
 		Left: &ir.Select{
@@ -116,7 +116,7 @@ func TestExtractor_WriteThroughCompParam(t *testing.T) {
 	x := makeVar("x")
 	comp := makeComp("main", x)
 
-	cParam := &ir.Param{Name: "c", Type: &ir.Type{Kind: ir.TypeComponent, Decl: comp}}
+	cParam := &ir.Param{Name: "c", Type: &ir.Type{Kind: ir.TypeComponent, Decl: ir.SymRef(comp)}}
 	body := &ir.Assign{
 		Target: &ir.Select{
 			Operand: &ir.Ident{Name: "c", Sym: ir.SymRef(cParam)},
@@ -153,7 +153,7 @@ func TestExtractor_WriteThroughValueStructParam(t *testing.T) {
 	pointDef := &ir.StructDef{Name: "Point", Fields: []*ir.StructField{
 		{Name: "x", Type: &ir.Type{Kind: ir.TypeInt}},
 	}}
-	pointType := &ir.Type{Kind: ir.TypeStruct, Decl: pointDef}
+	pointType := &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(pointDef)}
 
 	p := &ir.Var{Name: "p", Type: pointType}
 	comp := makeComp("main", p)
@@ -213,7 +213,7 @@ func TestExtractor_Recursion(t *testing.T) {
 	x := makeVar("x")
 	comp := makeComp("main", x)
 
-	cParam := &ir.Param{Name: "c", Type: &ir.Type{Kind: ir.TypeComponent, Decl: comp}}
+	cParam := &ir.Param{Name: "c", Type: &ir.Type{Kind: ir.TypeComponent, Decl: ir.SymRef(comp)}}
 	loop := &ir.Func{
 		Name:     "loop",
 		Receiver: ir.ReceiverNamed("main"),

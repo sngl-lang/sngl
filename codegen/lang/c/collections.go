@@ -39,7 +39,7 @@ func listed(t *ir.Type) *ir.Type {
 func (c *Context) listType(t *ir.Type) string {
 	elem := t.Elems[0]
 	et := c.typeName(elem)
-	name := "sngl_list_" + typeToken(elem)
+	name := "sngl_list_" + typeToken(c.Ctx.Pkg, elem)
 	// Its elements are pointed to, so the element type need only be declared.
 	c.file.define(name, fmt.Sprintf("typedef struct %s {\n\t%s *data;\n\tint64_t len;\n\tint64_t cap;\n} %s;\n", name, et, name))
 	return name
@@ -51,10 +51,10 @@ func (c *Context) optType(t *ir.Type) string {
 	et := c.typeName(elem)
 	// An option of what C holds by pointer -- a widget, a record, a C
 	// object -- is the pointer, NULL where it holds none.
-	if strings.HasSuffix(et, "*") || cHandle(elem) {
+	if strings.HasSuffix(et, "*") || cHandle(c.Ctx.Pkg, elem) {
 		return et
 	}
-	name := "sngl_opt_" + typeToken(elem)
+	name := "sngl_opt_" + typeToken(c.Ctx.Pkg, elem)
 	c.file.define(name, fmt.Sprintf("typedef struct %s {\n\tbool ok;\n\t%s value;\n} %s;\n", name, et, name), et)
 	return name
 }
@@ -62,11 +62,11 @@ func (c *Context) optType(t *ir.Type) string {
 // cHandle reports whether t is a C type its declaration says is a typedef
 // of a pointer (`#[c.native(…, pointer)]`), as GLib's gpointer is: an option
 // of it is the pointer, NULL where it holds none.
-func cHandle(t *ir.Type) bool {
+func cHandle(pkg *ir.Package, t *ir.Type) bool {
 	if t == nil || t.Kind != ir.TypeStruct {
 		return false
 	}
-	sd, ok := t.Decl.(*ir.StructDef)
+	sd, ok := t.Decl.In(pkg).(*ir.StructDef)
 	return ok && sd.Foreign.Path == ir.CPath && sd.Foreign.CPointer
 }
 
@@ -300,7 +300,7 @@ func (c *Context) listIntrinsic(n *ir.Call) (string, bool) {
 		// What a holder's list held, it gives back.
 		if held {
 			drop := ""
-			if owns(t.Elems[0]) {
+			if owns(c.Ctx.Pkg, t.Elems[0]) {
 				drop = "\tfor (int64_t i = 0; i < l->len; i++) {\n\t\t" + c.drop(t.Elems[0], "l->data[i]") + "\n\t}\n"
 			}
 			clear := c.listOp(t, "clear_kept", "void NAME(L *l)", before+drop+"\tl->len = 0;\n"+after)
@@ -310,7 +310,7 @@ func (c *Context) listIntrinsic(n *ir.Call) (string, bool) {
 	case "list.remove":
 		suffix, held := c.kept(recv)
 		drop := ""
-		if held && owns(t.Elems[0]) {
+		if held && owns(c.Ctx.Pkg, t.Elems[0]) {
 			drop = "\t" + c.drop(t.Elems[0], "l->data[i]") + "\n"
 		}
 		rm := c.listOp(t, "remove"+suffix, "void NAME(L *l, int64_t i)", `	if (i < 0 || i >= l->len) {
@@ -326,7 +326,7 @@ func (c *Context) listIntrinsic(n *ir.Call) (string, bool) {
 		// The holder's copy, kept as the argument was, goes back where the
 		// index is out of range and nothing takes it.
 		drop := ""
-		if held && owns(t.Elems[0]) {
+		if held && owns(c.Ctx.Pkg, t.Elems[0]) {
 			drop = "\t\t" + c.drop(t.Elems[0], "v") + "\n"
 		}
 		ins := c.listOp(t, "insert"+suffix, "void NAME(L *l, int64_t i, T v)", `	if (i < 0 || i > l->len) {
@@ -399,7 +399,7 @@ func (c *Context) listIntrinsic(n *ir.Call) (string, bool) {
 		out := ir.ListOf(ft.Sig.Return)
 		ol := c.listType(out)
 		fnT := c.fnType(ft)
-		name := c.listType(t) + "_map_" + typeToken(ft.Sig.Return)
+		name := c.listType(t) + "_map_" + typeToken(c.Ctx.Pkg, ft.Sig.Return)
 		c.file.helper(name, fmt.Sprintf(`static %s %s(%s l, %s f) {
 	%s out = {sngl_alloc(sizeof(%s) * (size_t)(l.len + 1)), l.len, l.len};
 	for (int64_t i = 0; i < l.len; i++) {
@@ -599,8 +599,8 @@ func (c *Context) copyValue(t *ir.Type, v string) string {
 		c.file.helper(name, "static "+ot+" "+name+"("+ot+" o) {\n\tif (o.ok) {\n\t\to.value = "+c.copyValue(t.Elems[0], "o.value")+";\n\t}\n\treturn o;\n}\n")
 		return name + "(" + v + ")"
 	case ir.TypeStruct:
-		sd, ok := t.Decl.(*ir.StructDef)
-		if !ok || sd.RefBox || !isProgramStruct(t) {
+		sd, ok := t.Decl.In(c.Ctx.Pkg).(*ir.StructDef)
+		if !ok || sd.RefBox || !isProgramStruct(c.Ctx.Pkg, t) {
 			return v
 		}
 		st := c.typeName(t)
@@ -643,7 +643,7 @@ func (c *Context) copyValue(t *ir.Type, v string) string {
 // mapType names map[k, v]'s C struct, defined in the file.
 func (c *Context) mapType(t *ir.Type) string {
 	kt, vt := c.typeName(t.Elems[0]), c.typeName(t.Elems[1])
-	name := "sngl_map_" + typeToken(t.Elems[0]) + "__" + typeToken(t.Elems[1])
+	name := "sngl_map_" + typeToken(c.Ctx.Pkg, t.Elems[0]) + "__" + typeToken(c.Ctx.Pkg, t.Elems[1])
 	c.file.define(name, fmt.Sprintf("typedef struct %s {\n\t%s *keys;\n\t%s *vals;\n\tint64_t len;\n\tint64_t cap;\n\tuint32_t *idx;\n} %s;\n", name, kt, vt, name))
 	return name
 }
@@ -837,10 +837,10 @@ func (c *Context) hash(t *ir.Type, v string) string {
 	case ir.TypeString:
 		return str(v)
 	case ir.TypeStruct:
-		if !isProgramStruct(t) || isBox(t) {
+		if !isProgramStruct(c.Ctx.Pkg, t) || isBox(c.Ctx.Pkg, t) {
 			break
 		}
-		sd := t.Decl.(*ir.StructDef)
+		sd := t.Decl.In(c.Ctx.Pkg).(*ir.StructDef)
 		return c.hashHelper(t, v, func() string {
 			var b strings.Builder
 			b.WriteString("\tuint64_t h = 0;\n")
@@ -1237,7 +1237,7 @@ func (c *Context) optionIntrinsic(n *ir.Call) (string, bool) {
 	}
 	ot := n.Args[0].Value.ExprType()
 	opt, t := c.typeName(ot), c.typeName(n.Type)
-	name := "sngl_opt_or_" + typeToken(n.Type)
+	name := "sngl_opt_or_" + typeToken(c.Ctx.Pkg, n.Type)
 	if c.ptrOption(ot) {
 		c.file.helper(name, "static "+t+" "+name+"("+opt+" o, "+t+" otherwise) {\n\treturn o != NULL ? o : otherwise;\n}\n")
 	} else {
@@ -1249,7 +1249,7 @@ func (c *Context) optionIntrinsic(n *ir.Call) (string, bool) {
 // ptrOption reports whether t is an option C holds as the pointer it is
 // (optType).
 func (c *Context) ptrOption(t *ir.Type) bool {
-	return t != nil && t.Kind == ir.TypeOption && len(t.Elems) == 1 && (c.isPointer(t.Elems[0]) || cHandle(t.Elems[0]))
+	return t != nil && t.Kind == ir.TypeOption && len(t.Elems) == 1 && (c.isPointer(t.Elems[0]) || cHandle(c.Ctx.Pkg, t.Elems[0]))
 }
 
 // keptArg is v, an element pushed into recv, a list of type t, as recv keeps

@@ -359,7 +359,7 @@ func propValueType(comp *ir.Component, prop string) *ir.Type {
 
 // instanceTypeOf is the handle type an instantiation of comp is held as.
 func instanceTypeOf(comp *ir.Component) *ir.Type {
-	return &ir.Type{Kind: ir.TypeInstance, Decl: comp}
+	return &ir.Type{Kind: ir.TypeInstance, Decl: ir.SymRef(comp)}
 }
 
 // emptyOf is the empty value a registry starts each render from.
@@ -598,7 +598,7 @@ func (st *reactivityState) reuseOrCreate(si *slotInstance, n *ir.NodeInst, declS
 	}
 
 	out = append(out, &ir.If{
-		Cond: si.reusable(has, entry),
+		Cond: si.reusable(st.pkg, has, entry),
 		Body: reuse,
 		Else: append([]ir.Stmt{discard}, create...),
 	})
@@ -652,14 +652,14 @@ func boolOrder(b bool) int {
 // reusable is the condition under which the instance a position holds may be
 // kept: one is held, and every construct prop it was built from is what this
 // render describes.
-func (si *slotInstance) reusable(has func() ir.Expr, entry func(*ir.Var) ir.Expr) ir.Expr {
+func (si *slotInstance) reusable(pkg *ir.Package, has func() ir.Expr, entry func(*ir.Var) ir.Expr) ir.Expr {
 	cond := has()
 	for _, cp := range si.ctor {
 		cond = &ir.Binary{
 			Type:  ir.TypBool,
 			Op:    ast.BinAnd,
 			Left:  cond,
-			Right: rebuildSame(entry(cp.live), cp.value, cp.next.Type.Elems[len(cp.next.Type.Elems)-1]),
+			Right: rebuildSame(pkg, entry(cp.live), cp.value, cp.next.Type.Elems[len(cp.next.Type.Elems)-1]),
 		}
 	}
 	return cond

@@ -135,7 +135,7 @@ func promoteForeignStructs(pkg *ir.Package) error {
 	// where nothing held either.
 	wantPayloads := func(ed *ir.EnumDef) {
 		for _, m := range ed.Members {
-			if m.Payload != nil && !namesBuiltinStruct(m.Payload) {
+			if m.Payload != nil && !namesBuiltinStruct(pkg, m.Payload) {
 				want(m.Payload)
 			}
 		}
@@ -153,11 +153,11 @@ func promoteForeignStructs(pkg *ir.Package) error {
 		// `func(r Request) option[Response]`, which a test hands in.
 		if t != nil && t.Kind == ir.TypeFunc && t.Sig != nil {
 			for _, p := range t.Sig.Params {
-				if p != nil && !namesBuiltinStruct(p.Type) {
+				if p != nil && !namesBuiltinStruct(pkg, p.Type) {
 					want(p.Type)
 				}
 			}
-			if !namesBuiltinStruct(t.Sig.Return) {
+			if !namesBuiltinStruct(pkg, t.Sig.Return) {
 				want(t.Sig.Return)
 			}
 			return
@@ -165,7 +165,7 @@ func promoteForeignStructs(pkg *ir.Package) error {
 		// A unit is a type of its own on a target that declares one, as
 		// Go's `Measurement` is, which a ui.Style's fields name.
 		if t != nil && t.Kind == ir.TypeUnit {
-			if ud, ok := t.Decl.(*ir.UnitDef); ok && ud != nil && !haveUnit[ud] && ud.PkgPath() != "" && ud.Builtin == "" {
+			if ud, ok := t.Decl.In(pkg).(*ir.UnitDef); ok && ud != nil && !haveUnit[ud] && ud.PkgPath() != "" && ud.Builtin == "" {
 				haveUnit[ud] = true
 				addedUnits = append(addedUnits, ud)
 			}
@@ -174,7 +174,7 @@ func promoteForeignStructs(pkg *ir.Package) error {
 		if t != nil && t.Kind == ir.TypeEnum {
 			// Kotlin emits an enum as a class of its own, so a helper taking
 			// `markup.Token` named a type the file never declared.
-			if ed, ok := t.Decl.(*ir.EnumDef); ok && ed != nil && !haveEnum[ed] && ed.PkgPath() != "" && ed.Foreign.Name == "" {
+			if ed, ok := t.Decl.In(pkg).(*ir.EnumDef); ok && ed != nil && !haveEnum[ed] && ed.PkgPath() != "" && ed.Foreign.Name == "" {
 				haveEnum[ed] = true
 				addedEnums = append(addedEnums, ed)
 				wantPayloads(ed)
@@ -184,7 +184,7 @@ func promoteForeignStructs(pkg *ir.Package) error {
 		if t == nil || t.Kind != ir.TypeStruct {
 			return
 		}
-		sd, ok := t.Decl.(*ir.StructDef)
+		sd, ok := t.Decl.In(pkg).(*ir.StructDef)
 		if !ok || sd == nil || have[sd] || sd.PkgPath() == "" || sd.Foreign.Name != "" {
 			return
 		}
@@ -200,7 +200,7 @@ func promoteForeignStructs(pkg *ir.Package) error {
 		// have to be declared beside it: `_Item` holds `list[_Block]`. A
 		// builtin kind's (`color`) is each backend's own to spell.
 		for _, f := range sd.Fields {
-			if !namesBuiltinStruct(f.Type) {
+			if !namesBuiltinStruct(pkg, f.Type) {
 				want(f.Type)
 			}
 		}
@@ -212,7 +212,7 @@ func promoteForeignStructs(pkg *ir.Package) error {
 	// After lowering such a loop may stand in a render slot's func rather than
 	// a view, so every loop is asked.
 	_ = ir.Walk(pkg, func(n ir.Node) error {
-		if f, ok := n.(*ir.For); ok && f.Iter != nil && !namesBuiltinStruct(f.Iter.ExprType()) {
+		if f, ok := n.(*ir.For); ok && f.Iter != nil && !namesBuiltinStruct(pkg, f.Iter.ExprType()) {
 			want(f.Iter.ExprType())
 		}
 		return nil
@@ -222,14 +222,14 @@ func promoteForeignStructs(pkg *ir.Package) error {
 	for _, c := range pkg.Components {
 		if c != nil && c.RuntimeInstance {
 			for _, p := range c.Props {
-				if !namesBuiltinStruct(p.Type) {
+				if !namesBuiltinStruct(pkg, p.Type) {
 					want(p.Type)
 				}
 			}
 		}
 	}
 	for _, ctx := range pkg.Contexts {
-		if ctx != nil && !namesBuiltinStruct(ctx.Typ) {
+		if ctx != nil && !namesBuiltinStruct(pkg, ctx.Typ) {
 			want(ctx.Typ)
 		}
 	}
@@ -238,11 +238,11 @@ func promoteForeignStructs(pkg *ir.Package) error {
 			continue
 		}
 		for _, p := range fn.Params {
-			if !namesBuiltinStruct(p.Type) {
+			if !namesBuiltinStruct(pkg, p.Type) {
 				want(p.Type)
 			}
 		}
-		if !namesBuiltinStruct(fn.Return) {
+		if !namesBuiltinStruct(pkg, fn.Return) {
 			want(fn.Return)
 		}
 	}
@@ -253,7 +253,7 @@ func promoteForeignStructs(pkg *ir.Package) error {
 	// record nothing declared.
 	record := func(t *ir.Type) {
 		if t.Any(func(t *ir.Type) bool {
-			sd, ok := t.Decl.(*ir.StructDef)
+			sd, ok := t.Decl.In(pkg).(*ir.StructDef)
 			return ok && sd != nil && sd.RecordOf.In(pkg) != nil
 		}) {
 			want(t)
@@ -263,7 +263,7 @@ func promoteForeignStructs(pkg *ir.Package) error {
 		switch x := n.(type) {
 		case *ir.StructLit:
 			if x.Def.In(pkg) != nil && x.Def.In(pkg).RecordOf.In(pkg) != nil {
-				want(&ir.Type{Kind: ir.TypeStruct, Decl: x.Def.In(pkg)})
+				want(&ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(x.Def.In(pkg))})
 			}
 		case *ir.ListLit:
 			record(x.Type)
@@ -281,7 +281,7 @@ func promoteForeignStructs(pkg *ir.Package) error {
 	// into the box's append, left `h.(_ImageSourceState)` in a program
 	// with no image and nothing else naming it.
 	_ = ir.Walk(pkg, func(n ir.Node) error {
-		if c, ok := n.(*ir.Call); ok && c.Func.In(pkg) != nil && c.Func.In(pkg).ReturnCAlias.IsCHeld() && !namesBuiltinStruct(c.Func.In(pkg).Return) {
+		if c, ok := n.(*ir.Call); ok && c.Func.In(pkg) != nil && c.Func.In(pkg).ReturnCAlias.IsCHeld() && !namesBuiltinStruct(pkg, c.Func.In(pkg).Return) {
 			want(c.Func.In(pkg).Return)
 		}
 		return nil
@@ -294,7 +294,7 @@ func promoteForeignStructs(pkg *ir.Package) error {
 	for _, t := range handlerPayloadTypes(pkg) {
 		// sngl:builtin's `error`, an @error handler's, is each backend's own
 		// to spell.
-		if sd, ok := t.Decl.(*ir.StructDef); ok && sd != nil && sd.Builtin == ir.BuiltinNone && sd.PkgPath() != "sngl:builtin" {
+		if sd, ok := t.Decl.In(pkg).(*ir.StructDef); ok && sd != nil && sd.Builtin == ir.BuiltinNone && sd.PkgPath() != "sngl:builtin" {
 			want(t)
 		}
 	}
@@ -376,13 +376,13 @@ func canonicalStructs(pkg *ir.Package, canon map[string]*ir.StructDef) {
 			return nil
 		}
 		t = t.MapChildren(swap)
-		sd, ok := t.Decl.(*ir.StructDef)
+		sd, ok := t.Decl.In(pkg).(*ir.StructDef)
 		if !ok || sd == nil || t.Kind != ir.TypeStruct || sd.PkgPath() == "" {
 			return t
 		}
 		if c := canon[declKey(sd)]; c != nil && c != sd {
 			cp := *t
-			cp.Decl = c
+			cp.Decl = ir.SymRef(c)
 			return &cp
 		}
 		return t
@@ -392,7 +392,7 @@ func canonicalStructs(pkg *ir.Package, canon map[string]*ir.StructDef) {
 
 // namesBuiltinStruct reports whether t is, or holds, a struct of a builtin
 // kind -- `color`, `date` -- which each backend spells itself.
-func namesBuiltinStruct(t *ir.Type) bool {
+func namesBuiltinStruct(pkg *ir.Package, t *ir.Type) bool {
 	for t != nil {
 		switch t.Kind {
 		case ir.TypeList, ir.TypeOption, ir.TypeIter:
@@ -408,7 +408,7 @@ func namesBuiltinStruct(t *ir.Type) bool {
 			t = t.Elems[1]
 			continue
 		case ir.TypeStruct:
-			sd, ok := t.Decl.(*ir.StructDef)
+			sd, ok := t.Decl.In(pkg).(*ir.StructDef)
 			return ok && sd != nil && sd.Builtin != ir.BuiltinNone
 		}
 		return false
@@ -433,7 +433,7 @@ func storedStructTypes(pkg *ir.Package) []*ir.Type {
 		for _, e := range t.Elems {
 			add(e)
 		}
-		sd, ok := t.Decl.(*ir.StructDef)
+		sd, ok := t.Decl.In(pkg).(*ir.StructDef)
 		if t.Kind != ir.TypeStruct || !ok || sd == nil || sd.PkgPath() == "" || sd.PkgPath() == "sngl:builtin" || sd.Builtin != ir.BuiltinNone || seen[sd] {
 			return
 		}
@@ -511,7 +511,7 @@ func handlerPayloadTypes(pkg *ir.Package) []*ir.Type {
 			// handler, off records the test builds.
 			if field, ok := v.Callee.(*ir.Select); ok {
 				if t := field.Operand.ExprType(); t != nil && t.Kind == ir.TypeStruct {
-					if sd, ok := t.Decl.(*ir.StructDef); ok && sd.RecordOf.In(pkg) != nil {
+					if sd, ok := t.Decl.In(pkg).(*ir.StructDef); ok && sd.RecordOf.In(pkg) != nil {
 						out = append(out, t)
 					}
 				}
@@ -634,12 +634,12 @@ func collectUsedSymbols(pkg *ir.Package, documents bool) (used, build map[ir.Sym
 				return
 			}
 			build[sym] = true
-			walkType(s.Type, used, buildWalk)
+			walkType(pkg, s.Type, used, buildWalk)
 			walkExpr(pkg, s.Init, used, buildWalk)
 		case *ir.StructDef:
 			build[sym] = true
 			for _, f := range s.Fields {
-				walkType(f.Type, used, buildWalk)
+				walkType(pkg, f.Type, used, buildWalk)
 				walkExpr(pkg, f.Default, used, buildWalk)
 			}
 		default:
@@ -659,20 +659,20 @@ func collectUsedSymbols(pkg *ir.Package, documents bool) (used, build map[ir.Sym
 			// type (e.g. `var x option[User] = null`) must stay reachable,
 			// or the shaker prunes its definition while codegen still emits
 			// the type reference → "undefined: User".
-			walkType(s.Type, used, walk)
+			walkType(pkg, s.Type, used, walk)
 			walkExpr(pkg, s.Init, used, walk)
 		case *ir.Func:
 			walkStmts(pkg, s.Block, used, walk)
 			for _, p := range s.Params {
-				walkType(p.Type, used, walk)
+				walkType(pkg, p.Type, used, walk)
 				if p.Default != nil {
 					walkExpr(pkg, p.Default, used, walk)
 				}
 			}
-			walkType(s.Return, used, walk)
+			walkType(pkg, s.Return, used, walk)
 		case *ir.StructDef:
 			for _, f := range s.Fields {
-				walkType(f.Type, used, walk)
+				walkType(pkg, f.Type, used, walk)
 				if f.Default != nil {
 					walkExpr(pkg, f.Default, used, walk)
 				}
@@ -690,7 +690,7 @@ func collectUsedSymbols(pkg *ir.Package, documents bool) (used, build map[ir.Sym
 				// A payload enum's declaration names what each member
 				// carries: Go's `Result__Response` holds a `Response`
 				// and a `Failure`, which nothing else may name.
-				walkType(m.Payload, used, walk)
+				walkType(pkg, m.Payload, used, walk)
 				if m.Value != nil {
 					walkExpr(pkg, m.Value, used, walk)
 				}
@@ -700,15 +700,15 @@ func collectUsedSymbols(pkg *ir.Package, documents bool) (used, build map[ir.Sym
 			// provides one, and the lowering writes the default there after
 			// this walk has run: unwalked, `component var t = initial` left `initial`
 			// shaken and every Go target and android naming it undeclared.
-			walkType(s.Typ, used, walk)
+			walkType(pkg, s.Typ, used, walk)
 			walkExpr(pkg, s.Default, used, walk)
 		case componentType:
 			for _, p := range s.Props {
-				walkType(p.Type, used, walk)
+				walkType(pkg, p.Type, used, walk)
 			}
 		case *ir.Component:
 			for _, p := range s.Props {
-				walkType(p.Type, used, walk)
+				walkType(pkg, p.Type, used, walk)
 				if p.Default != nil {
 					walkExpr(pkg, p.Default, used, walk)
 				}
@@ -834,12 +834,12 @@ func walkNames(pkg *ir.Package, root any, walk func(ir.Symbol)) {
 			// closure is what names it.
 			walk(x.Func.In(pkg))
 		case *ir.LocalVar:
-			walkType(x.Type, nil, walk)
+			walkType(pkg, x.Type, nil, walk)
 		case *ir.ListLit:
 			// An empty one spells its element type and names nothing else.
-			walkType(x.Type, nil, walk)
+			walkType(pkg, x.Type, nil, walk)
 		case *ir.MapLitIR:
-			walkType(x.Type, nil, walk)
+			walkType(pkg, x.Type, nil, walk)
 		case *ir.If:
 			// A catch block renders its handler where it stands, so what the
 			// handler names is used here whether or not its owner survived.
@@ -858,11 +858,11 @@ func walkNames(pkg *ir.Package, root any, walk func(ir.Symbol)) {
 // component walks that.
 type componentType struct{ *ir.Component }
 
-func walkType(t *ir.Type, used map[ir.Symbol]bool, walk func(ir.Symbol)) {
+func walkType(pkg *ir.Package, t *ir.Type, used map[ir.Symbol]bool, walk func(ir.Symbol)) {
 	if t == nil {
 		return
 	}
-	switch d := t.Decl.(type) {
+	switch d := t.Decl.In(pkg).(type) {
 	case nil:
 	case *ir.Component:
 		walk(componentType{d})
@@ -870,13 +870,13 @@ func walkType(t *ir.Type, used map[ir.Symbol]bool, walk func(ir.Symbol)) {
 		walk(d)
 	}
 	for _, elem := range t.Elems {
-		walkType(elem, used, walk)
+		walkType(pkg, elem, used, walk)
 	}
 	if t.Sig != nil {
 		for _, p := range t.Sig.Params {
-			walkType(p.Type, used, walk)
+			walkType(pkg, p.Type, used, walk)
 		}
-		walkType(t.Sig.Return, used, walk)
+		walkType(pkg, t.Sig.Return, used, walk)
 	}
 }
 
@@ -962,7 +962,7 @@ func walkNodeRefs(pkg *ir.Package, n *ir.NodeInst, walk func(ir.Symbol)) {
 		walk(n.Component.In(pkg))
 	}
 	if n.Params != nil {
-		walkType(n.Params.Type, nil, walk)
+		walkType(pkg, n.Params.Type, nil, walk)
 	}
 }
 

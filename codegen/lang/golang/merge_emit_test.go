@@ -12,7 +12,7 @@ func TestEmitMergeFuncsGo(t *testing.T) {
 		{Name: "gap", Type: ir.OptionOf(ir.TypInt)},
 		{Name: "color", Type: ir.OptionOf(ir.TypString)},
 		{Name: "flex", Type: ir.TypFloat}, // plain field → type-zero test
-		{Name: "weight", Type: &ir.Type{Kind: ir.TypeEnum, Decl: &ir.EnumDef{Name: "W", Members: []*ir.EnumMember{{Name: "unset"}, {Name: "bold"}}}}},
+		{Name: "weight", Type: &ir.Type{Kind: ir.TypeEnum, Decl: ir.SymRef(&ir.EnumDef{Name: "W", Members: []*ir.EnumMember{{Name: "unset"}, {Name: "bold"}}})}},
 		{Name: "size", Type: multiBaseUnitType()},
 		{Name: "tags", Type: ir.ListOf(ir.TypString)},
 	}}

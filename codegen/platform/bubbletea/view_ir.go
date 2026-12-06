@@ -253,10 +253,10 @@ func emitIRComponentMethod(b *strings.Builder, cc *codegen.ComponentCtx, ctx *co
 
 	var params []string
 	for _, p := range cc.Props {
-		goType := golang.IRTypeToGo(p.Type)
+		goType := golang.IRTypeToGo(ctx.Pkg, p.Type)
 		params = append(params, bindName(p.Name)+" "+goType)
 	}
-	params = append(params, slotParams(cc.Component)...)
+	params = append(params, slotParams(ctx.Pkg, cc.Component)...)
 	availW := ""
 	if componentGrows(ctx.Pkg, cc.Component, nil) {
 		availW = availParam

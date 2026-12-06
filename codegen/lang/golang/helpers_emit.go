@@ -19,6 +19,9 @@ import (
 // and its import are recorded here and every platform picks them up
 // automatically.
 type HelperSet struct {
+	// pkg is the build's package the helpers are recorded for and written
+	// under.
+	pkg *ir.Package
 	// The parse helpers, one per date/time family member. Each is recorded
 	// where a value of that type is *built* -- a literal, or a conversion's
 	// target -- because that is the only place Go needs something to build
@@ -136,7 +139,7 @@ func HelpersNeeded(pkg *ir.Package) HelperSet {
 }
 
 func helpersNeeded(pkg *ir.Package) HelperSet {
-	var h HelperSet
+	h := HelperSet{pkg: pkg}
 	if pkg == nil {
 		return h
 	}
@@ -164,9 +167,9 @@ func helpersNeeded(pkg *ir.Package) HelperSet {
 	ir.WalkExprs(pkg, func(e ir.Expr) error {
 		switch n := e.(type) {
 		case *ir.Literal:
-			recordValueHelpers(&h, n.Type)
+			recordValueHelpers(pkg, &h, n.Type)
 		case *ir.Conversion:
-			recordValueHelpers(&h, n.Type)
+			recordValueHelpers(pkg, &h, n.Type)
 			if ir.IsOptionWrap(n) {
 				h.NeedSome = true
 			}
@@ -177,7 +180,7 @@ func helpersNeeded(pkg *ir.Package) HelperSet {
 			if _, _, ok := OptionCompare(n); ok {
 				h.NeedOptEq = true
 			}
-			(&goEqualer{h: &h}).binary(n, "a", "b")
+			(&goEqualer{pkg: pkg, h: &h}).binary(n, "a", "b")
 		}
 		return nil
 	})
@@ -185,7 +188,7 @@ func helpersNeeded(pkg *ir.Package) HelperSet {
 	for _, sd := range pkg.MergeStructs {
 		for _, f := range sd.Fields {
 			if !goComparesNatively(f.Type) {
-				(&goEqualer{h: &h}).equal(f.Type, "a", "b")
+				(&goEqualer{pkg: pkg, h: &h}).equal(f.Type, "a", "b")
 			}
 		}
 	}
@@ -251,7 +254,7 @@ func (h HelperSet) Imports() []string {
 func (h HelperSet) EmitUnitStringFuncs() string {
 	var b strings.Builder
 	for _, ud := range h.UnitStrings {
-		fmt.Fprintf(&b, "func %s(v %s) string {\n", UnitStringFn(ud), IRTypeToGo(unitTypeOf(ud)))
+		fmt.Fprintf(&b, "func %s(v %s) string {\n", UnitStringFn(ud), IRTypeToGo(h.pkg, unitTypeOf(ud)))
 		switch ClassifyUnit(ud) {
 		case UnitDuration:
 			// A time.Duration counts nanoseconds and the declared base is ms,
@@ -279,7 +282,7 @@ func (h HelperSet) EmitUnitStringFuncs() string {
 // unitTypeOf rebuilds the ir.Type for a UnitDef so IRTypeToGo can name it --
 // duration included, which is time.Duration and not a type this package emits.
 func unitTypeOf(ud *ir.UnitDef) *ir.Type {
-	return &ir.Type{Kind: ir.TypeUnit, Decl: ud}
+	return &ir.Type{Kind: ir.TypeUnit, Decl: ir.SymRef(ud)}
 }
 
 // Emit returns the Go source for the helper functions recorded on h,
@@ -443,22 +446,22 @@ func (h HelperSet) Emit() string {
 `)
 	}
 	b.WriteString(h.EmitUnitStringFuncs())
-	b.WriteString(h.Proto.emit())
+	b.WriteString(h.Proto.emit(h.pkg))
 	return b.String()
 }
 
 // recordTypeHelpers records what a type *annotation* needs, which is the
 // `time` import and nothing else: a Go `time.Time` field needs the package
 // spelled, and nothing there parses anything.
-func recordTypeHelpers(h *HelperSet, t *ir.Type) {
+func recordTypeHelpers(pkg *ir.Package, h *HelperSet, t *ir.Type) {
 	if t == nil {
 		return
 	}
-	if namesTimePackage(t) {
+	if namesTimePackage(pkg, t) {
 		h.NeedTimeImport = true
 	}
 	for _, el := range t.Elems {
-		recordTypeHelpers(h, el)
+		recordTypeHelpers(pkg, h, el)
 	}
 }
 
@@ -469,9 +472,9 @@ func recordTypeHelpers(h *HelperSet, t *ir.Type) {
 // plain string behind, so neither half says on its own that a helper is
 // wanted.
 func recordInitHelpers(pkg *ir.Package, h *HelperSet, t *ir.Type, init ir.Expr) {
-	recordTypeHelpers(h, t)
+	recordTypeHelpers(pkg, h, t)
 	if _, isLit := init.(*ir.Literal); isLit {
-		recordValueHelpers(h, t)
+		recordValueHelpers(pkg, h, t)
 	}
 	recordExprHelpers(pkg, h, init)
 }
@@ -479,7 +482,7 @@ func recordInitHelpers(pkg *ir.Package, h *HelperSet, t *ir.Type, init ir.Expr) 
 // recordValueHelpers is the same question asked where a value of the type is
 // *built* -- a literal, or a conversion's target -- which is what the parse
 // helpers are for.
-func recordValueHelpers(h *HelperSet, t *ir.Type) {
+func recordValueHelpers(pkg *ir.Package, h *HelperSet, t *ir.Type) {
 	if t == nil {
 		return
 	}
@@ -492,18 +495,18 @@ func recordValueHelpers(h *HelperSet, t *ir.Type) {
 		h.NeedDateTime = true
 	}
 	for _, el := range t.Elems {
-		recordValueHelpers(h, el)
+		recordValueHelpers(pkg, h, el)
 	}
-	recordTypeHelpers(h, t)
+	recordTypeHelpers(pkg, h, t)
 }
 
 // namesTimePackage reports whether t is spelled with Go's `time` package.
-func namesTimePackage(t *ir.Type) bool {
+func namesTimePackage(pkg *ir.Package, t *ir.Type) bool {
 	if ir.IsDateStruct(t) || ir.IsTimeStruct(t) || ir.IsDateTimeStruct(t) {
 		return true
 	}
 	if t.Kind == ir.TypeUnit {
-		ud, ok := t.Decl.(*ir.UnitDef)
+		ud, ok := t.Decl.In(pkg).(*ir.UnitDef)
 		return ok && ud.Builtin == ir.BuiltinDuration
 	}
 	return false
@@ -525,15 +528,15 @@ func recordHelpers(pkg *ir.Package, h *HelperSet, root any) {
 		}
 		for _, p := range f.Params {
 			if p != nil {
-				recordTypeHelpers(h, p.Type)
+				recordTypeHelpers(pkg, h, p.Type)
 			}
 		}
-		recordTypeHelpers(h, f.Return)
+		recordTypeHelpers(pkg, h, f.Return)
 	}
 	_ = ir.Walk(root, func(n ir.Node) error {
 		switch n := n.(type) {
 		case *ir.Conversion:
-			recordValueHelpers(h, n.Type)
+			recordValueHelpers(pkg, h, n.Type)
 			switch StringToNumberHelper(n) {
 			case "snglParseInt":
 				h.NeedParseInt = true
@@ -541,11 +544,11 @@ func recordHelpers(pkg *ir.Package, h *HelperSet, root any) {
 				h.NeedParseFloat = true
 			}
 		case *ir.Literal:
-			recordValueHelpers(h, n.Type)
+			recordValueHelpers(pkg, h, n.Type)
 		case *ir.LocalVar:
-			recordTypeHelpers(h, n.Type)
+			recordTypeHelpers(pkg, h, n.Type)
 			if _, isLit := n.Init.(*ir.Literal); isLit {
-				recordValueHelpers(h, n.Type)
+				recordValueHelpers(pkg, h, n.Type)
 			}
 		case *ir.Lambda:
 			sig(n.Func)
@@ -571,10 +574,10 @@ func recordFuncHelpers(pkg *ir.Package, h *HelperSet, f *ir.Func) {
 	}
 	for _, p := range f.Params {
 		if p != nil {
-			recordTypeHelpers(h, p.Type)
+			recordTypeHelpers(pkg, h, p.Type)
 		}
 	}
-	recordTypeHelpers(h, f.Return)
+	recordTypeHelpers(pkg, h, f.Return)
 	recordStmtHelpers(pkg, h, f.Block)
 }
 

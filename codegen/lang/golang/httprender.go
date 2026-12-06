@@ -157,12 +157,12 @@ func emitSessionStore(b *bytes.Buffer, gc *GoIRContext) {
 // emitState writes the per-route State struct (one exported field per StateVar)
 // plus a session loader that returns the request's *snglSession (whose mutex the
 // caller locks) and a *State view onto its stored value.
-func emitState(b *bytes.Buffer, r codegen.HTTPRoute) {
+func emitState(pkg *ir.Package, b *bytes.Buffer, r codegen.HTTPRoute) {
 	stateType := routeStateType(r)
 	fmt.Fprintf(b, "// %s is the per-session server state for route %q.\n", stateType, r.Path)
 	fmt.Fprintf(b, "type %s struct {\n", stateType)
 	for _, sv := range r.StateVars {
-		fmt.Fprintf(b, "\t%s %s\n", ExportName(sv.Name), IRTypeToGo(sv.Type))
+		fmt.Fprintf(b, "\t%s %s\n", ExportName(sv.Name), IRTypeToGo(pkg, sv.Type))
 	}
 	fmt.Fprintln(b, `}`)
 	fmt.Fprintln(b)
@@ -197,7 +197,7 @@ func emitRenderRoute(b *bytes.Buffer, req *codegen.HTTPRequest, r codegen.HTTPRo
 	var sig strings.Builder
 	sig.WriteString(loc.state + " *" + stateType)
 	if p := routeParamsVar(r); p != nil {
-		sig.WriteString(", " + p.Name + " " + IRTypeToGo(p.Type))
+		sig.WriteString(", " + p.Name + " " + IRTypeToGo(gc.Ctx.Pkg, p.Type))
 	}
 	fmt.Fprintf(b, "func %s(%s) string {\n", fnName, sig.String())
 	if p := routeParamsVar(r); p != nil {
@@ -266,7 +266,7 @@ func writeRenderBody(b *bytes.Buffer, indent, bv string, rr *codegen.RouteRender
 // emits).
 func holeStringExpr(h codegen.RouteHole, gc *GoIRContext) string {
 	expr := gc.EvalExpr(h.Expr)
-	if t := h.Expr.ExprType(); t == nil || IRTypeToGo(t) != "string" {
+	if t := h.Expr.ExprType(); t == nil || IRTypeToGo(gc.Ctx.Pkg, t) != "string" {
 		gc.RequireImport("fmt")
 		expr = "fmt.Sprint(" + expr + ")"
 	}

@@ -13,14 +13,14 @@ import (
 // (`#[c.native]` with fields) included: it is converted field by field at
 // each call, as on Go, since its fields are SNGL's numbers and C's are its
 // own. A `#[c.native]` type with no fields is the C type its name spells.
-func cTypeName(t *ir.Type) (string, error) {
+func cTypeName(pkg *ir.Package, t *ir.Type) (string, error) {
 	if t == nil {
 		return "void", nil
 	}
 	if textual(t) {
 		return "sngl_string", nil
 	}
-	if ct := ir.CTypeOf(t); ct != nil && !isProgramStruct(t) {
+	if ct := ir.CTypeOf(t); ct != nil && !isProgramStruct(pkg, t) {
 		return ct.String(), nil
 	}
 	switch t.Kind {
@@ -41,7 +41,7 @@ func cTypeName(t *ir.Type) (string, error) {
 		// passEnum makes a member the integer its position is.
 		return "int64_t", nil
 	case ir.TypeStruct:
-		if sd, ok := t.Decl.(*ir.StructDef); ok {
+		if sd, ok := t.Decl.In(pkg).(*ir.StructDef); ok {
 			return Decl(&sd.DeclInfo), nil
 		}
 	}
@@ -62,11 +62,11 @@ func intType(t *ir.Type) string {
 
 // isProgramStruct reports whether t is a struct the program declares in C,
 // which a C struct with fields is: the program holds its own.
-func isProgramStruct(t *ir.Type) bool {
+func isProgramStruct(pkg *ir.Package, t *ir.Type) bool {
 	if t == nil || t.Kind != ir.TypeStruct {
 		return false
 	}
-	sd, ok := t.Decl.(*ir.StructDef)
+	sd, ok := t.Decl.In(pkg).(*ir.StructDef)
 	return ok && (sd.Foreign.C == nil || sd.IsCStruct())
 }
 

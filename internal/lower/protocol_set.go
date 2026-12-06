@@ -32,7 +32,7 @@ func spliceSets(pkg *ir.Package, caps Features) error {
 		if !ok || !node.IsElementRef || node.Type == nil {
 			return nil
 		}
-		comp, _ := node.Type.Decl.(*ir.Component)
+		comp, _ := node.Type.Decl.In(pkg).(*ir.Component)
 		if comp == nil {
 			return nil
 		}
@@ -121,7 +121,7 @@ func foldKey(pkg *ir.Package, e ir.Expr) (string, bool) {
 		return x.Value, true
 	case *ir.Ident:
 		if x.Member != "" && x.Type != nil {
-			if ed, ok := x.Type.Decl.(*ir.EnumDef); ok {
+			if ed, ok := x.Type.Decl.In(pkg).(*ir.EnumDef); ok {
 				if i := ed.MemberIndex(x.Member); i >= 0 {
 					return strconv.Itoa(i), true
 				}

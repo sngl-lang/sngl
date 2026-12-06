@@ -184,6 +184,7 @@ func bodyHandles(stmts []ir.Stmt) map[string]*ir.Var {
 // spliced like any other, and reached through what the splice made of it,
 // which is one instance only where the program renders the component once.
 type testReach struct {
+	pkg    *ir.Package
 	params map[*ir.Param]bool
 	root   *ir.Component
 	nodes  map[*ir.Component]map[string]*ir.Var
@@ -196,9 +197,9 @@ type testReach struct {
 }
 
 func testReachRoots(pkg *ir.Package, root *ir.Component, opts Options) *testReach {
-	r := &testReach{params: testInstances(pkg, opts), root: root, nodes: map[*ir.Component]map[string]*ir.Var{}}
+	r := &testReach{pkg: pkg, params: testInstances(pkg, opts), root: root, nodes: map[*ir.Component]map[string]*ir.Var{}}
 	for p := range r.params {
-		if c, ok := p.Type.Decl.(*ir.Component); ok && c == root && r.nodes[c] == nil {
+		if c, ok := p.Type.Decl.In(pkg).(*ir.Component); ok && c == root && r.nodes[c] == nil {
 			r.nodes[c] = bodyNodes(c.Stmts)
 			r.handles = bodyHandles(c.Stmts)
 		}
@@ -213,7 +214,7 @@ func (r *testReach) takes(comp *ir.Component) bool {
 		return false
 	}
 	for p := range r.params {
-		if p.Type.Decl == comp {
+		if p.Type.Decl.In(r.pkg) == comp {
 			return true
 		}
 	}
@@ -247,7 +248,7 @@ func (r *resolver) testParam(e ir.Expr) *ir.Param {
 func (r *resolver) instOf(e ir.Expr) *splicedInstance {
 	e = unnarrowed(e)
 	if p := r.testParam(e); p != nil {
-		if c, _ := p.Type.Decl.(*ir.Component); c != nil && c != r.root {
+		if c, _ := p.Type.Decl.In(r.pkg).(*ir.Component); c != nil && c != r.root {
 			if copies := r.rendered[c]; len(copies) == 1 {
 				return copies[0]
 			}
@@ -269,7 +270,7 @@ func (r *resolver) nodeIn(x ir.Expr, id string) *ir.Var {
 		return si.nodes[id]
 	}
 	if p := r.testParam(x); p != nil {
-		if c, _ := p.Type.Decl.(*ir.Component); c != nil {
+		if c, _ := p.Type.Decl.In(r.pkg).(*ir.Component); c != nil {
 			if h := r.nodes[c][id]; h != nil {
 				return h
 			}
@@ -603,7 +604,7 @@ func (r *resolver) cellRead(x *ir.Select) (ir.Expr, error) {
 		init = ir.ZeroExpr(x.Type)
 	}
 	inst := r.instance(operand)
-	owner := componentOf(inst)
+	owner := componentOf(r.pkg, inst)
 	if owner == nil {
 		return nil, nil
 	}
@@ -638,7 +639,7 @@ func (r *resolver) cellRead(x *ir.Select) (ir.Expr, error) {
 // component nothing spliced: one built at run time, or one the program
 // renders more than once, neither of which a select can name one instance of.
 func (r *resolver) refuseUnspliced(x ir.Expr, member string, fail func(ir.Expr, string, ...any)) {
-	comp := componentOf(x)
+	comp := componentOf(r.pkg, x)
 	x = unnarrowed(x)
 	if comp == nil || comp == r.root || !reachesInto(comp, member) {
 		return

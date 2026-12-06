@@ -135,7 +135,7 @@ func TestJsLiteral_QuotedScalarTypes(t *testing.T) {
 		"time":     ir.BuiltinTime,
 		"datetime": ir.BuiltinDateTime,
 	} {
-		typ := &ir.Type{Kind: ir.TypeStruct, Decl: &ir.StructDef{Name: name, Builtin: kind}}
+		typ := &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(&ir.StructDef{Name: name, Builtin: kind})}
 		lit := &ir.Literal{Type: typ, Value: "val"}
 		got := jc.evalLiteral(lit)
 		if got != `"val"` {
@@ -521,7 +521,7 @@ func TestUnimplementedIntrinsicPanics(t *testing.T) {
 // A select on a predeclared PluralKey constant is identified by its type, so
 // a hand-built one has to carry it.
 func pluralKeyType() *ir.Type {
-	return &ir.Type{Kind: ir.TypeStruct, Decl: &ir.StructDef{Name: "PluralKey"}}
+	return &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(&ir.StructDef{Name: "PluralKey"})}
 }
 
 // pluralKeyRef is a read of one of i18n's predeclared PluralKey constants

@@ -30,7 +30,7 @@ func (p *placement) recordFire(node ir.Expr, event string, handler ir.Expr) {
 	if !ok {
 		return
 	}
-	comp, _ := id.Type.Decl.(*ir.Component)
+	comp, _ := id.Type.Decl.In(p.pkg).(*ir.Component)
 	if comp == nil {
 		return
 	}
@@ -214,7 +214,7 @@ func (p *placement) instanceRead(pkg *ir.Package, sel *ir.Select) ir.Expr {
 		return sel
 	}
 	ref := &ir.Ident{Name: v.Name, Sym: ir.SymRef(v), Type: v.Type, Synthesized: true}
-	if sd, ok := v.Type.Decl.(*ir.StructDef); ok && v.Type.Kind == ir.TypeStruct && sd.RefBox {
+	if sd, ok := v.Type.Decl.In(pkg).(*ir.StructDef); ok && v.Type.Kind == ir.TypeStruct && sd.RefBox {
 		return &ir.Select{Operand: ref, Field: "value", Type: sd.Fields[0].Type}
 	}
 	return ref
@@ -438,7 +438,7 @@ func (p *placement) recordReads(fn *ir.Func) {
 				if f.Name != x.Field || f.Type == nil || f.Type.Equal(x.Type) {
 					continue
 				}
-				if sd, ok := f.Type.Decl.(*ir.StructDef); ok && f.Type.Kind == ir.TypeStruct && sd.RefBox {
+				if sd, ok := f.Type.Decl.In(p.pkg).(*ir.StructDef); ok && f.Type.Kind == ir.TypeStruct && sd.RefBox {
 					return &ir.Select{Operand: &ir.Select{Operand: x.Operand, Field: x.Field, Type: f.Type}, Field: "value", Type: sd.Fields[0].Type}, ir.SkipDir
 				}
 			}

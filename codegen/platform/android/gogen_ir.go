@@ -126,7 +126,7 @@ func emitGoLibIR(ctx *codegen.CodegenCtx) []byte {
 	}
 	var consts strings.Builder
 	for _, c := range goLibConsts(ctx.Pkg, allFuncs, golib) {
-		fmt.Fprintf(&consts, "\nvar %s %s = %s\n", c.Name, golang.IRTypeToGo(c.Type), golang.LowerVarInit(ctx.Pkg, c, gc))
+		fmt.Fprintf(&consts, "\nvar %s %s = %s\n", c.Name, golang.IRTypeToGo(ctx.Pkg, c.Type), golang.LowerVarInit(ctx.Pkg, c, gc))
 	}
 
 	// Build output: package clause, conditional import block, then code.
@@ -275,13 +275,13 @@ func goMobileBasic(t *ir.Type) bool {
 
 // declaresType is whether t, or a type inside it, is one the module would
 // have to declare.
-func declaresType(t *ir.Type) bool {
+func declaresType(pkg *ir.Package, t *ir.Type) bool {
 	return t != nil && t.Any(func(t *ir.Type) bool {
 		switch t.Kind {
 		case ir.TypeStruct, ir.TypeEnum, ir.TypeUnit, ir.TypeComponent, ir.TypeInstance, ir.TypeNative, ir.TypeAny, ir.TypeTypeParam:
 			return true
 		}
-		return t.Decl != nil
+		return t.Decl.In(pkg) != nil
 	})
 }
 
@@ -290,7 +290,7 @@ func goLibBody(pkg *ir.Package, fn *ir.Func, in map[*ir.Func]bool) bool {
 	_ = ir.Walk(fn, func(n ir.Node) error {
 		switch n := n.(type) {
 		case *ir.LocalVar:
-			if declaresType(n.Type) {
+			if declaresType(pkg, n.Type) {
 				ok = false
 			}
 		case *ir.Ident:
@@ -302,7 +302,7 @@ func goLibBody(pkg *ir.Package, fn *ir.Func, in map[*ir.Func]bool) bool {
 				ok = false
 			}
 		}
-		if e, isExpr := n.(ir.Expr); isExpr && declaresType(e.ExprType()) {
+		if e, isExpr := n.(ir.Expr); isExpr && declaresType(pkg, e.ExprType()) {
 			ok = false
 		}
 		if !ok {

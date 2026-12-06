@@ -1170,7 +1170,7 @@ func (t *fyneTranslator) recordInvoker(id, event string, h fyneHandler, unheard 
 // emitFyneEventInvokers writes one Model method per (id, event) pair, invoking
 // the widget's declared callback field, and for a widget whose copies are
 // kept by key an `At` method driving the copy with a key.
-func emitFyneEventInvokers(b *strings.Builder, invokers []fyneEventInvoker, triggered map[string]bool) {
+func emitFyneEventInvokers(pkg *ir.Package, b *strings.Builder, invokers []fyneEventInvoker, triggered map[string]bool) {
 	seen := map[string]bool{}
 	keyed := map[string]bool{}
 	for _, inv := range invokers {
@@ -1196,22 +1196,22 @@ func emitFyneEventInvokers(b *strings.Builder, invokers []fyneEventInvoker, trig
 			fmt.Fprintf(b, "// %s invokes the %s callback on the #%s widget; for tests.\n",
 				name, inv.Field, inv.IDLabel)
 		}
-		emitFyneInvoker(b, inv, name, nil, "m."+target)
+		emitFyneInvoker(pkg, b, inv, name, nil, "m."+target)
 		if !keyed[inv.IDLabel] {
 			continue
 		}
 		fmt.Fprintf(b, "// %s invokes it on the copy of #%s with the key; for tests.\n",
 			codegen.InvokerAt(name), inv.IDLabel)
-		emitFyneInvoker(b, inv, codegen.InvokerAt(name), []string{"key string"}, fmt.Sprintf("m.%s[key]", copiesField(inv.IDLabel)))
+		emitFyneInvoker(pkg, b, inv, codegen.InvokerAt(name), []string{"key string"}, fmt.Sprintf("m.%s[key]", copiesField(inv.IDLabel)))
 	}
 }
 
 // emitFyneInvoker writes one invoker, driving the widget w spells.
-func emitFyneInvoker(b *strings.Builder, inv fyneEventInvoker, name string, lead []string, w string) {
+func emitFyneInvoker(pkg *ir.Package, b *strings.Builder, inv fyneEventInvoker, name string, lead []string, w string) {
 	decl := append([]string{}, lead...)
 	var call []string
 	for _, p := range inv.Params {
-		decl = append(decl, p.Name+" "+golang.IRTypeToGo(p.Type))
+		decl = append(decl, p.Name+" "+golang.IRTypeToGo(pkg, p.Type))
 		call = append(call, p.Name)
 	}
 	fmt.Fprintf(b, "func (m *Model) %s(%s) {\n", name, strings.Join(decl, ", "))
@@ -1235,7 +1235,7 @@ func emitFyneInvoker(b *strings.Builder, inv fyneEventInvoker, name string, lead
 	// submit what they have not typed. Put it there first without firing
 	// OnChanged, as gtk4's invoker does, or a binding's write-back setting it
 	// would fire @input.
-	if (inv.Field == "OnSubmitted" || inv.Field == "OnCommit") && len(inv.Params) == 1 && golang.IRTypeToGo(inv.Params[0].Type) == "string" {
+	if (inv.Field == "OnSubmitted" || inv.Field == "OnCommit") && len(inv.Params) == 1 && golang.IRTypeToGo(pkg, inv.Params[0].Type) == "string" {
 		v := inv.Params[0].Name
 		fmt.Fprintf(b, "\tif oc := %s.OnChanged; %s.Text != %s {\n\t\t%s.OnChanged = nil\n\t\t%s.SetText(%s)\n\t\t%s.OnChanged = oc\n\t}\n",
 			w, w, v, w, w, v, w)

@@ -98,7 +98,7 @@ func injectRecv(pkg *ir.Package, c *ir.Call) error {
 	if recvType == nil {
 		return nil
 	}
-	recv, err := synthRecv(recvType, c.Func.In(pkg).RecvName())
+	recv, err := synthRecv(pkg, recvType, c.Func.In(pkg).RecvName())
 	if err != nil {
 		return err
 	}
@@ -112,8 +112,8 @@ func injectRecv(pkg *ir.Package, c *ir.Call) error {
 // *ir.Component (codegen translates this to per-target state).
 //
 // Struct and enum receivers should never reach this path.
-func synthRecv(recvType *ir.Type, receiverName string) (ir.Expr, error) {
-	switch d := recvType.Decl.(type) {
+func synthRecv(pkg *ir.Package, recvType *ir.Type, receiverName string) (ir.Expr, error) {
+	switch d := recvType.Decl.In(pkg).(type) {
 	case *ir.Component:
 		return &ir.Ident{
 			Name: d.Name,

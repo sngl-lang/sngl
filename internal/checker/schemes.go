@@ -779,7 +779,7 @@ func cTypeNames(p *ir.Param) bool {
 	if ct == nil || ir.CStructOf(t) != nil {
 		return false
 	}
-	sd, _ := t.Decl.(*ir.StructDef)
+	sd, _ := t.Decl.Raw.(*ir.StructDef)
 	return ct.IsVoidPointer() || sd != nil && sd.Foreign.CPointer
 }
 
@@ -897,7 +897,7 @@ func cStaticRefusal(p *ir.Param) string {
 	if p.COuts {
 		var sd *ir.StructDef
 		if r != nil {
-			sd, _ = r.Decl.(*ir.StructDef)
+			sd, _ = r.Decl.Raw.(*ir.StructDef)
 		}
 		if sd == nil || r.Kind != ir.TypeStruct || len(sd.Fields) == 0 || ir.CTypeOf(r) != nil {
 			return fmt.Sprintf("is marked #[c.outs] and answers %s: what C reads through the pointers it hands the callback is a struct of the program's, a field for each", typeOrNothing(r))

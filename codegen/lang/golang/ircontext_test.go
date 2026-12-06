@@ -179,7 +179,7 @@ func multiBaseUnitType() *ir.Type {
 			{Name: "em", Factor: 1.0, BaseName: "em"},
 		},
 	}
-	return &ir.Type{Kind: ir.TypeUnit, Decl: ud}
+	return &ir.Type{Kind: ir.TypeUnit, Decl: ir.SymRef(ud)}
 }
 
 // TestGoBinary_MultiBaseUnit characterizes GoIRContext.Binary's expansion of a
@@ -298,17 +298,17 @@ func TestEvalStmt_IfElse(t *testing.T) {
 
 func TestIRTypeToGo_NativeCgoPointer(t *testing.T) {
 	typ := ir.NativePointerOf("GtkLabel")
-	got := IRTypeToGo(typ)
+	got := IRTypeToGo(nil, typ)
 	if got != "*C.GtkLabel" {
-		t.Errorf("IRTypeToGo(NativePointer GtkLabel) = %q; want %q", got, "*C.GtkLabel")
+		t.Errorf("IRTypeToGo(nil, NativePointer GtkLabel) = %q; want %q", got, "*C.GtkLabel")
 	}
 }
 
 func TestIRTypeToGo_NativeGoPointer(t *testing.T) {
 	typ := ir.NativeGoPointerOf("fyne.Container")
-	got := IRTypeToGo(typ)
+	got := IRTypeToGo(nil, typ)
 	if got != "*fyne.Container" {
-		t.Errorf("IRTypeToGo(NativeGoPointer fyne.Container) = %q; want %q", got, "*fyne.Container")
+		t.Errorf("IRTypeToGo(nil, NativeGoPointer fyne.Container) = %q; want %q", got, "*fyne.Container")
 	}
 }
 
@@ -426,8 +426,8 @@ func TestRequireImportAs_Idempotent(t *testing.T) {
 func TestIRTypeToGo_NativeGoNamed(t *testing.T) {
 	// Bare: the name is already pointer-like or an interface, so no "*".
 	for _, name := range []string{"unsafe.Pointer", "fyne.CanvasObject", "cbind.Handle"} {
-		if got := IRTypeToGo(ir.NativeGoNamed(name)); got != name {
-			t.Errorf("IRTypeToGo(NativeGoNamed %q) = %q; want %q", name, got, name)
+		if got := IRTypeToGo(nil, ir.NativeGoNamed(name)); got != name {
+			t.Errorf("IRTypeToGo(nil, NativeGoNamed %q) = %q; want %q", name, got, name)
 		}
 	}
 }

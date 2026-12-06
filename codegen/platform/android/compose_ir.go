@@ -805,13 +805,13 @@ func (cc *irComposeContext) lambdaArg(name string, lam *ir.Lambda, arity int) st
 func (cc *irComposeContext) anonFuncArg(name string, lam *ir.Lambda, body []string) string {
 	params := make([]string, 0, len(lam.Func.Params))
 	for _, p := range lam.Func.Params {
-		params = append(params, p.Name+": "+kotlin.IRTypeToKt(p.Type))
+		params = append(params, p.Name+": "+kotlin.IRTypeToKt(cc.ctx.Pkg, p.Type))
 	}
 	outer := strings.Repeat("    ", cc.indent)
 	var b strings.Builder
 	ret := "Unit"
 	if lam.Func.Return != nil {
-		ret = kotlin.IRTypeToKt(lam.Func.Return)
+		ret = kotlin.IRTypeToKt(cc.ctx.Pkg, lam.Func.Return)
 	}
 	fmt.Fprintf(&b, "%s = fun(%s): %s {", name, strings.Join(params, ", "), ret)
 	for _, line := range body {

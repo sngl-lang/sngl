@@ -41,7 +41,7 @@ func ProtoHelpers(pkg *ir.Package, ktPkg string) string {
 			return
 		}
 		for _, n := range ir.PlanCodec(t, ir.CodecProto).Named {
-			if k := protoName(n); !seen[k] {
+			if k := protoName(pkg, n); !seen[k] {
 				seen[k] = true
 				nodes = append(nodes, n)
 			}
@@ -65,10 +65,10 @@ func ProtoHelpers(pkg *ir.Package, ktPkg string) string {
 		switch n.Kind {
 		case ir.CodecOneof:
 		case ir.CodecEnum:
-			emitKtProtoEnum(&b, n)
+			emitKtProtoEnum(pkg, &b, n)
 		default:
-			emitKtProtoWriter(&b, n)
-			emitKtProtoReader(&b, n)
+			emitKtProtoWriter(pkg, &b, n)
+			emitKtProtoReader(pkg, &b, n)
 		}
 	}
 	b.WriteString("}\n")
@@ -96,24 +96,24 @@ func (kc *KtIRContext) grpcCall(n *ir.Call) (string, bool) {
 	str := ir.TypString
 	reqNode := ir.PlanCodec(req, ir.CodecProto).Root
 	respNode := ir.PlanCodec(resp, ir.CodecProto).Root
-	failed := kc.EvalExpr(codegen.ResultFailedCode(n.Type, "server", codegen.HostValue("__g.message", str), codegen.HostValue("__g.code.toString()", str)))
+	failed := kc.EvalExpr(codegen.ResultFailedCode(kc.Ctx.Pkg, n.Type, "server", codegen.HostValue("__g.message", str), codegen.HostValue("__g.code.toString()", str)))
 	if n.Func.In(kc.Ctx.Pkg).Intrinsic == ir.GRPCStreamIntrinsic {
-		undecoded := kc.EvalExpr(codegen.ResultFailed(n.Type, "decode", codegen.HostValue("__p!!", str)))
+		undecoded := kc.EvalExpr(codegen.ResultFailed(kc.Ctx.Pkg, n.Type, "decode", codegen.HostValue("__p!!", str)))
 		got := kc.EvalExpr(codegen.ResultOK(n.Type, codegen.HostValue("__n", ir.TypInt)))
 		queue := kc.EvalExpr(&ir.Select{Operand: n.ArgFor("requests"), Field: "_id", Type: ir.TypInt})
 		return fmt.Sprintf("run { val __e = %s; var __n = 0; var __p: String? = null; val __g = SnglGrpc.stream(%s, %s, %s, { __r -> SnglProto.write { SnglProto.write%s(it, __r as %s) } }, %s) { __b -> val __d = SnglProto.decode { SnglProto.read%s(SnglPbReader(__b), \"$\") }; if (__d.error != null) { __p = __d.error; false } else { __n++; __e(__d.value!!); true } }; if (__p != null) %s else if (__g.code != 0) %s else %s }",
-			arg("each"), arg("server"), arg("method"), queue, protoName(reqNode), IRTypeToKt(req), life, protoName(respNode), undecoded, failed, got), true
+			arg("each"), arg("server"), arg("method"), queue, protoName(kc.Ctx.Pkg, reqNode), IRTypeToKt(kc.Ctx.Pkg, req), life, protoName(kc.Ctx.Pkg, respNode), undecoded, failed, got), true
 	}
-	undecoded := kc.EvalExpr(codegen.ResultFailed(n.Type, "decode", codegen.HostValue("__d.error", str)))
+	undecoded := kc.EvalExpr(codegen.ResultFailed(kc.Ctx.Pkg, n.Type, "decode", codegen.HostValue("__d.error", str)))
 	got := kc.EvalExpr(codegen.ResultOK(n.Type, codegen.HostValue("__d.value!!", resp)))
 	return fmt.Sprintf("run { val __g = SnglGrpc.call(%s, %s, SnglProto.write { SnglProto.write%s(it, %s) }, %s); if (__g.code != 0) %s else { val __d = SnglProto.decode { SnglProto.read%s(SnglPbReader(__g.body), \"$\") }; if (__d.error != null) %s else %s } }",
-		arg("server"), arg("method"), protoName(reqNode), arg("request"), life, failed, protoName(respNode), undecoded, got), true
+		arg("server"), arg("method"), protoName(kc.Ctx.Pkg, reqNode), arg("request"), life, failed, protoName(kc.Ctx.Pkg, respNode), undecoded, got), true
 }
 
 // protoName is what a message's or an enum's helpers are named after.
-func protoName(n *ir.Codec) string {
-	name := IRTypeToKt(n.Type)
-	if ed, ok := n.Type.Decl.(*ir.EnumDef); ok {
+func protoName(pkg *ir.Package, n *ir.Codec) string {
+	name := IRTypeToKt(pkg, n.Type)
+	if ed, ok := n.Type.Decl.In(pkg).(*ir.EnumDef); ok {
 		name = EnumName(ed)
 	}
 	var b strings.Builder
@@ -125,8 +125,8 @@ func protoName(n *ir.Codec) string {
 	return b.String()
 }
 
-func emitKtProtoEnum(b *strings.Builder, n *ir.Codec) {
-	name, cls := protoName(n), EnumName(n.Type.Decl)
+func emitKtProtoEnum(pkg *ir.Package, b *strings.Builder, n *ir.Codec) {
+	name, cls := protoName(pkg, n), EnumName(n.Type.Decl.In(pkg))
 	fmt.Fprintf(b, "\n    fun num%s(v: %s): Long = when (v) {\n", name, cls)
 	for i, m := range n.Members {
 		fmt.Fprintf(b, "        %s.%s -> %dL\n", cls, EnumEntry(m.Name), m.ProtoNumber(i))
@@ -158,34 +158,34 @@ func ktWireType(kind ir.ProtoKind) int {
 	return 0
 }
 
-func emitKtProtoWriter(b *strings.Builder, n *ir.Codec) {
-	fmt.Fprintf(b, "\n    fun write%s(w: SnglPbWriter, m: %s) {\n", protoName(n), IRTypeToKt(n.Type))
+func emitKtProtoWriter(pkg *ir.Package, b *strings.Builder, n *ir.Codec) {
+	fmt.Fprintf(b, "\n    fun write%s(w: SnglPbWriter, m: %s) {\n", protoName(pkg, n), IRTypeToKt(pkg, n.Type))
 	for _, f := range n.Fields {
 		field := "m." + SafeIdent(f.Name)
 		c := f.Codec
 		switch c.Kind {
 		case ir.CodecOption:
-			fmt.Fprintf(b, "        %s?.let { x -> %s }\n", field, ktAppend("w", f.Number, f.Proto, "x", c.Elem))
+			fmt.Fprintf(b, "        %s?.let { x -> %s }\n", field, ktAppend(pkg, "w", f.Number, f.Proto, "x", c.Elem))
 		case ir.CodecList:
 			if ktWireType(f.Proto) != 2 {
-				fmt.Fprintf(b, "        if (%s.isNotEmpty()) {\n            w.tag(%d, 2)\n            w.sub { p -> for (v in %s) %s }\n        }\n", field, f.Number, field, ktAppendValue("p", f.Proto, "v", c.Elem))
+				fmt.Fprintf(b, "        if (%s.isNotEmpty()) {\n            w.tag(%d, 2)\n            w.sub { p -> for (v in %s) %s }\n        }\n", field, f.Number, field, ktAppendValue(pkg, "p", f.Proto, "v", c.Elem))
 			} else {
-				fmt.Fprintf(b, "        for (v in %s) { %s }\n", field, ktAppend("w", f.Number, f.Proto, "v", c.Elem))
+				fmt.Fprintf(b, "        for (v in %s) { %s }\n", field, ktAppend(pkg, "w", f.Number, f.Proto, "v", c.Elem))
 			}
 		case ir.CodecMap:
-			fmt.Fprintf(b, "        for (k in %s.keys.sorted()) {\n            w.tag(%d, 2)\n            w.sub { e -> e.tag(1, 2); e.string(k); %s }\n        }\n", field, f.Number, ktAppend("e", 2, f.Proto, field+".getValue(k)", c.Elem))
+			fmt.Fprintf(b, "        for (k in %s.keys.sorted()) {\n            w.tag(%d, 2)\n            w.sub { e -> e.tag(1, 2); e.string(k); %s }\n        }\n", field, f.Number, ktAppend(pkg, "e", 2, f.Proto, field+".getValue(k)", c.Elem))
 		case ir.CodecStruct:
-			fmt.Fprintf(b, "        %s\n", ktAppend("w", f.Number, f.Proto, field, c))
+			fmt.Fprintf(b, "        %s\n", ktAppend(pkg, "w", f.Number, f.Proto, field, c))
 		case ir.CodecOneof:
 			fmt.Fprintf(b, "        when (val o = %s) {\n", field)
 			for _, mem := range c.Fields {
 				if mem.Codec != nil {
-					fmt.Fprintf(b, "            is %s -> { %s }\n", enumVariant(c.Type, mem.Name), ktAppend("w", mem.Number, mem.Proto, "o.value", mem.Codec))
+					fmt.Fprintf(b, "            is %s -> { %s }\n", enumVariant(pkg, c.Type, mem.Name), ktAppend(pkg, "w", mem.Number, mem.Proto, "o.value", mem.Codec))
 				}
 			}
 			b.WriteString("            else -> {}\n        }\n")
 		default:
-			fmt.Fprintf(b, "        if (%s != %s) { %s }\n", field, ktProtoZero(c), ktAppend("w", f.Number, f.Proto, field, c))
+			fmt.Fprintf(b, "        if (%s != %s) { %s }\n", field, ktProtoZero(pkg, c), ktAppend(pkg, "w", f.Number, f.Proto, field, c))
 		}
 	}
 	b.WriteString("    }\n")
@@ -193,15 +193,15 @@ func emitKtProtoWriter(b *strings.Builder, n *ir.Codec) {
 
 // ktAppend is the statements writing one record: the tag, and v written as
 // kind.
-func ktAppend(w string, num int, kind ir.ProtoKind, v string, c *ir.Codec) string {
-	return fmt.Sprintf("%s.tag(%d, %d); %s", w, num, ktWireType(kind), ktAppendValue(w, kind, v, c))
+func ktAppend(pkg *ir.Package, w string, num int, kind ir.ProtoKind, v string, c *ir.Codec) string {
+	return fmt.Sprintf("%s.tag(%d, %d); %s", w, num, ktWireType(kind), ktAppendValue(pkg, w, kind, v, c))
 }
 
 // ktAppendValue writes v as kind, untagged.
-func ktAppendValue(w string, kind ir.ProtoKind, v string, c *ir.Codec) string {
+func ktAppendValue(pkg *ir.Package, w string, kind ir.ProtoKind, v string, c *ir.Codec) string {
 	switch kind {
 	case ir.ProtoMessage:
-		return fmt.Sprintf("%s.sub { s -> write%s(s, %s) }", w, protoName(c), v)
+		return fmt.Sprintf("%s.sub { s -> write%s(s, %s) }", w, protoName(pkg, c), v)
 	case ir.ProtoString:
 		return fmt.Sprintf("%s.string(%s)", w, v)
 	case ir.ProtoBytes:
@@ -209,7 +209,7 @@ func ktAppendValue(w string, kind ir.ProtoKind, v string, c *ir.Codec) string {
 	case ir.ProtoBool:
 		return fmt.Sprintf("%s.varint(if (%s) 1L else 0L)", w, v)
 	case ir.ProtoEnum:
-		return fmt.Sprintf("%s.varint(num%s(%s))", w, protoName(c), v)
+		return fmt.Sprintf("%s.varint(num%s(%s))", w, protoName(pkg, c), v)
 	case ir.ProtoFloat:
 		return fmt.Sprintf("%s.fixed32(%s.toFloat().toRawBits())", w, v)
 	case ir.ProtoDouble:
@@ -232,14 +232,14 @@ func ktAppendValue(w string, kind ir.ProtoKind, v string, c *ir.Codec) string {
 
 // ktProtoZero is proto3's zero for a scalar, typed as the field is: a field
 // holding it is not written.
-func ktProtoZero(c *ir.Codec) string {
+func ktProtoZero(pkg *ir.Package, c *ir.Codec) string {
 	switch c.Kind {
 	case ir.CodecBool:
 		return "false"
 	case ir.CodecString:
 		return `""`
 	case ir.CodecFloat:
-		if IRTypeToKt(c.Type) == "Float" {
+		if IRTypeToKt(pkg, c.Type) == "Float" {
 			return "0.0f"
 		}
 		return "0.0"
@@ -256,7 +256,7 @@ func ktProtoZero(c *ir.Codec) string {
 		}
 		return "0" + ktFromLong(ktIntType(c.Type))
 	case ir.CodecEnum:
-		cls := EnumName(c.Type.Decl)
+		cls := EnumName(c.Type.Decl.In(pkg))
 		for i, m := range c.Members {
 			if m.ProtoNumber(i) == 0 {
 				return cls + "." + EnumEntry(m.Name)
@@ -310,7 +310,7 @@ func ktNarrow(read string, kind ir.ProtoKind, kt, at string) string {
 }
 
 // ktProtoStart is what a field of c holds before any record of it is read.
-func ktProtoStart(c *ir.Codec) string {
+func ktProtoStart(pkg *ir.Package, c *ir.Codec) string {
 	switch c.Kind {
 	case ir.CodecOption:
 		return "null"
@@ -319,29 +319,29 @@ func ktProtoStart(c *ir.Codec) string {
 	case ir.CodecMap:
 		return "LinkedHashMap()"
 	case ir.CodecStruct:
-		return "read" + protoName(c) + "(SnglPbReader(ByteArray(0)), path)"
+		return "read" + protoName(pkg, c) + "(SnglPbReader(ByteArray(0)), path)"
 	case ir.CodecOneof:
-		return enumVariant(c.Type, c.Fields[0].Name)
+		return enumVariant(pkg, c.Type, c.Fields[0].Name)
 	}
-	return ktProtoZero(c)
+	return ktProtoZero(pkg, c)
 }
 
 // ktLocalType is the type of the local a field is read into: a list or a
 // map the reader adds to.
-func ktLocalType(c *ir.Codec) string {
+func ktLocalType(pkg *ir.Package, c *ir.Codec) string {
 	switch c.Kind {
 	case ir.CodecList:
-		return "ArrayList<" + IRTypeToKt(c.Elem.Type) + ">"
+		return "ArrayList<" + IRTypeToKt(pkg, c.Elem.Type) + ">"
 	case ir.CodecMap:
-		return "LinkedHashMap<String, " + IRTypeToKt(c.Elem.Type) + ">"
+		return "LinkedHashMap<String, " + IRTypeToKt(pkg, c.Elem.Type) + ">"
 	}
-	return IRTypeToKt(c.Type)
+	return IRTypeToKt(pkg, c.Type)
 }
 
-func emitKtProtoReader(b *strings.Builder, n *ir.Codec) {
-	fmt.Fprintf(b, "\n    fun read%s(r: SnglPbReader, path: String): %s {\n", protoName(n), IRTypeToKt(n.Type))
+func emitKtProtoReader(pkg *ir.Package, b *strings.Builder, n *ir.Codec) {
+	fmt.Fprintf(b, "\n    fun read%s(r: SnglPbReader, path: String): %s {\n", protoName(pkg, n), IRTypeToKt(pkg, n.Type))
 	for i, f := range n.Fields {
-		fmt.Fprintf(b, "        var f%d: %s = %s\n", i, ktLocalType(f.Codec), ktProtoStart(f.Codec))
+		fmt.Fprintf(b, "        var f%d: %s = %s\n", i, ktLocalType(pkg, f.Codec), ktProtoStart(pkg, f.Codec))
 	}
 	b.WriteString("        while (r.more()) {\n            val t = r.tag(path)\n            when ((t ushr 3).toInt()) {\n")
 	for i, f := range n.Fields {
@@ -355,26 +355,26 @@ func emitKtProtoReader(b *strings.Builder, n *ir.Codec) {
 					continue
 				}
 				mat := `path + ".` + f.Name + "." + mem.Name + `"`
-				fmt.Fprintf(b, "                %d -> { r.want(t, %d, %s, %q); %s = %s(%s) }\n", mem.Number, ktWireType(mem.Proto), mat, mem.Proto, local, enumVariant(c.Type, mem.Name), ktReadValue("r", mem.Proto, mem.Codec, mat))
+				fmt.Fprintf(b, "                %d -> { r.want(t, %d, %s, %q); %s = %s(%s) }\n", mem.Number, ktWireType(mem.Proto), mat, mem.Proto, local, enumVariant(pkg, c.Type, mem.Name), ktReadValue(pkg, "r", mem.Proto, mem.Codec, mat))
 			}
 			continue
 		case ir.CodecList:
 			if wt := ktWireType(f.Proto); wt != 2 {
 				fmt.Fprintf(b, "                %d -> if ((t and 7L).toInt() == 2) { val p = r.sub(); while (p.more()) %s.add(%s) } else { r.want(t, %d, %s, %q); %s.add(%s) }\n",
-					f.Number, local, ktReadValue("p", f.Proto, c.Elem, at), wt, at, f.Proto, local, ktReadValue("r", f.Proto, c.Elem, at))
+					f.Number, local, ktReadValue(pkg, "p", f.Proto, c.Elem, at), wt, at, f.Proto, local, ktReadValue(pkg, "r", f.Proto, c.Elem, at))
 			} else {
-				fmt.Fprintf(b, "                %d -> { r.want(t, 2, %s, %q); %s.add(%s) }\n", f.Number, at, f.Proto, local, ktReadValue("r", f.Proto, c.Elem, at))
+				fmt.Fprintf(b, "                %d -> { r.want(t, 2, %s, %q); %s.add(%s) }\n", f.Number, at, f.Proto, local, ktReadValue(pkg, "r", f.Proto, c.Elem, at))
 			}
 		case ir.CodecMap:
-			fmt.Fprintf(b, "                %d -> {\n                    r.want(t, 2, %s, \"map\")\n                    val e = r.sub()\n                    var k = \"\"\n                    var v: %s = %s\n", f.Number, at, IRTypeToKt(c.Elem.Type), ktProtoStart(c.Elem))
+			fmt.Fprintf(b, "                %d -> {\n                    r.want(t, 2, %s, \"map\")\n                    val e = r.sub()\n                    var k = \"\"\n                    var v: %s = %s\n", f.Number, at, IRTypeToKt(pkg, c.Elem.Type), ktProtoStart(pkg, c.Elem))
 			b.WriteString("                    while (e.more()) {\n                        val et = e.tag(path)\n                        when ((et ushr 3).toInt()) {\n")
 			fmt.Fprintf(b, "                            1 -> { e.want(et, 2, %s, \"string\"); k = e.string() }\n", at)
-			fmt.Fprintf(b, "                            2 -> { e.want(et, %d, %s, %q); v = %s }\n", ktWireType(f.Proto), at, f.Proto, ktReadValue("e", f.Proto, c.Elem, at))
+			fmt.Fprintf(b, "                            2 -> { e.want(et, %d, %s, %q); v = %s }\n", ktWireType(f.Proto), at, f.Proto, ktReadValue(pkg, "e", f.Proto, c.Elem, at))
 			fmt.Fprintf(b, "                            else -> e.skip(et, %s)\n                        }\n                    }\n                    %s[k] = v\n                }\n", at, local)
 		case ir.CodecOption:
-			fmt.Fprintf(b, "                %d -> { r.want(t, %d, %s, %q); %s = %s }\n", f.Number, ktWireType(f.Proto), at, f.Proto, local, ktReadValue("r", f.Proto, c.Elem, at))
+			fmt.Fprintf(b, "                %d -> { r.want(t, %d, %s, %q); %s = %s }\n", f.Number, ktWireType(f.Proto), at, f.Proto, local, ktReadValue(pkg, "r", f.Proto, c.Elem, at))
 		default:
-			fmt.Fprintf(b, "                %d -> { r.want(t, %d, %s, %q); %s = %s }\n", f.Number, ktWireType(f.Proto), at, f.Proto, local, ktReadValue("r", f.Proto, c, at))
+			fmt.Fprintf(b, "                %d -> { r.want(t, %d, %s, %q); %s = %s }\n", f.Number, ktWireType(f.Proto), at, f.Proto, local, ktReadValue(pkg, "r", f.Proto, c, at))
 		}
 	}
 	b.WriteString("                else -> r.skip(t, path)\n            }\n        }\n")
@@ -382,11 +382,11 @@ func emitKtProtoReader(b *strings.Builder, n *ir.Codec) {
 	for i, f := range n.Fields {
 		args[i] = fmt.Sprintf("%s = f%d", SafeIdent(f.Name), i)
 	}
-	fmt.Fprintf(b, "        return %s(%s)\n    }\n", IRTypeToKt(n.Type), strings.Join(args, ", "))
+	fmt.Fprintf(b, "        return %s(%s)\n    }\n", IRTypeToKt(pkg, n.Type), strings.Join(args, ", "))
 }
 
 // ktReadValue reads one value of kind from r, as the Kotlin type c is.
-func ktReadValue(r string, kind ir.ProtoKind, c *ir.Codec, at string) string {
+func ktReadValue(pkg *ir.Package, r string, kind ir.ProtoKind, c *ir.Codec, at string) string {
 	wrap := func(read string) string {
 		return fmt.Sprintf("try { %s } catch (e: SnglPbFail) { throw SnglPbFail(%s + \": want %s\") }", read, at, kind)
 	}
@@ -398,9 +398,9 @@ func ktReadValue(r string, kind ir.ProtoKind, c *ir.Codec, at string) string {
 	}
 	switch kind {
 	case ir.ProtoMessage:
-		return fmt.Sprintf("read%s(%s, %s)", protoName(c), wrap(r+".sub()"), at)
+		return fmt.Sprintf("read%s(%s, %s)", protoName(pkg, c), wrap(r+".sub()"), at)
 	case ir.ProtoEnum:
-		return fmt.Sprintf("member%s(%s, %s)", protoName(c), wrap(r+".varint()"), at)
+		return fmt.Sprintf("member%s(%s, %s)", protoName(pkg, c), wrap(r+".varint()"), at)
 	case ir.ProtoString:
 		return wrap(r + ".string()")
 	case ir.ProtoBytes:
@@ -408,12 +408,12 @@ func ktReadValue(r string, kind ir.ProtoKind, c *ir.Codec, at string) string {
 	case ir.ProtoBool:
 		return "(" + wrap(r+".varint()") + " != 0L)"
 	case ir.ProtoFloat:
-		if IRTypeToKt(c.Type) == "Float" {
+		if IRTypeToKt(pkg, c.Type) == "Float" {
 			return "Float.fromBits(" + wrap(r+".fixed32()") + ")"
 		}
 		return "Float.fromBits(" + wrap(r+".fixed32()") + ").toDouble()"
 	case ir.ProtoDouble:
-		if IRTypeToKt(c.Type) == "Float" {
+		if IRTypeToKt(pkg, c.Type) == "Float" {
 			return "Double.fromBits(" + wrap(r+".fixed64()") + ").toFloat()"
 		}
 		return "Double.fromBits(" + wrap(r+".fixed64()") + ")"

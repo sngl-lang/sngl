@@ -209,7 +209,7 @@ func LowerVarInit(pkg *ir.Package, v *ir.Var, gc *GoIRContext) string {
 func LowerBindInit(pkg *ir.Package, t *ir.Type, init ir.Expr, gc *GoIRContext) string {
 	v := &ir.Var{Type: t, Init: init}
 	if v.Init == nil {
-		return ZeroValueGo(IRTypeToGo(v.Type))
+		return ZeroValueGo(IRTypeToGo(pkg, v.Type))
 	}
 	// The checker wraps implicit type coercions (string → date, etc.)
 	// in ir.Conversion; peel so typed-literal fast paths see the
@@ -256,7 +256,7 @@ func LowerBindInit(pkg *ir.Package, t *ir.Type, init ir.Expr, gc *GoIRContext) s
 // scalar cannot express, since time.Duration is an integer count of
 // nanoseconds and `time.Duration(0.5)` is zero; the product is taken in
 // float64 and converted back, which is what a fraction of a duration means.
-func goScalarUnitScale(n *ir.Binary, left, right string) (string, bool) {
+func goScalarUnitScale(pkg *ir.Package, n *ir.Binary, left, right string) (string, bool) {
 	if n.Op != ast.BinMul && n.Op != ast.BinDiv {
 		return "", false
 	}
@@ -265,7 +265,7 @@ func goScalarUnitScale(n *ir.Binary, left, right string) (string, bool) {
 		return "", false
 	}
 	kind := ClassifyUnit(ud)
-	goT := IRTypeToGo(n.ExprType())
+	goT := IRTypeToGo(pkg, n.ExprType())
 	scalarT := scalar.ExprType()
 	if kind == UnitDuration && scalarT.Kind == ir.TypeFloat {
 		if unitLeft {
@@ -332,7 +332,7 @@ func PackageConstDecls(pkg *ir.Package, gc *GoIRContext) string {
 	}
 	var b strings.Builder
 	for _, c := range pkg.Consts {
-		fmt.Fprintf(&b, "var %s %s = %s\n", c.Name, IRTypeToGo(c.Type), LowerVarInit(pkg, c, &free))
+		fmt.Fprintf(&b, "var %s %s = %s\n", c.Name, IRTypeToGo(pkg, c.Type), LowerVarInit(pkg, c, &free))
 	}
 	b.WriteString("\n")
 	return b.String()

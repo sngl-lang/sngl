@@ -718,7 +718,7 @@ func (h *refHoister) hoist(c *ir.Call) ir.Expr {
 // bind binds c's record to a fresh temp and assigns each field it hands back
 // to its target.
 func (h *refHoister) bind(c *ir.Call, def *ir.StructDef, ts []ir.Expr) (*ir.Ident, []ir.Stmt) {
-	t := &ir.Type{Kind: ir.TypeStruct, Decl: def}
+	t := &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(def)}
 	c.Type = t
 	name := "__ref" + strconv.Itoa(h.rp.temps)
 	h.rp.temps++
@@ -812,7 +812,7 @@ func (rp *refParams) rewriteBody(f *ir.Func) {
 			p := f.Params[rp.outs[f][0]]
 			return &ir.Ident{Name: own[p].Name, Sym: ir.SymRef(own[p]), Type: own[p].Type}
 		}
-		t := &ir.Type{Kind: ir.TypeStruct, Decl: def}
+		t := &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(def)}
 		lit := &ir.StructLit{Type: t, Def: ir.RefTo(def)}
 		if result != nil {
 			lit.Fields = append(lit.Fields, ir.FieldInit{Name: "result", Value: result})
@@ -831,7 +831,7 @@ func (rp *refParams) rewriteBody(f *ir.Func) {
 	}
 	f.Block = append(prelude, f.Block...)
 	if def != nil {
-		f.Return = &ir.Type{Kind: ir.TypeStruct, Decl: def}
+		f.Return = &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(def)}
 	} else {
 		f.Return = own[f.Params[rp.outs[f][0]]].Type
 	}

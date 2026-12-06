@@ -348,7 +348,7 @@ func effectKeyHint(t *ir.Type) string {
 	case ir.TypeStruct:
 		// An unresolved struct type. An anonymous literal is not one: the
 		// checker interns a declaration for it, fields and all.
-		if t.Decl == nil {
+		if t.Decl.Raw == nil {
 			return "; a key over several values is a struct of them, and the struct has to be declared"
 		}
 	}

@@ -37,7 +37,7 @@ func CopiedStruct(t *Type) *StructDef {
 	if t == nil || t.Kind != TypeStruct {
 		return nil
 	}
-	def, ok := t.Decl.(*StructDef)
+	def, ok := t.Decl.Raw.(*StructDef)
 	if !ok || def == nil || def.Builtin != "" || def.Intrinsic != "" {
 		return nil
 	}

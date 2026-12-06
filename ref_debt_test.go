@@ -21,18 +21,19 @@ import (
 // interpreter binds parameters by the pointers the IR it is handed holds.
 // Theirs are not counted.
 //
-// The five codegen keeps are of those two kinds and stay: an option of a
+// The ten codegen keeps are of those two kinds and stay: an option of a
 // target's output block is read before any build exists
 // (codegen.resolveConst), and a scheme's build-time intrinsic
-// (codegen/scheme/{grpc,openapi,sql,markdown}) is run by the interpreter.
+// (codegen/scheme/{grpc,openapi,sql,markdown}) is run by the interpreter,
+// reading its call's callee and the declaration its return type names.
 var rawReads = map[string]int{
 	"internal/lower":    0,
 	"internal/optimize": 0,
 	"internal/build":    0,
-	"codegen":           5,
+	"codegen":           10,
 }
 
-var rawRead = regexp.MustCompile(`\.(Func|Component|Sym|Def|Ref|Via|Family|Record|RecordOf)\.Raw\b`)
+var rawRead = regexp.MustCompile(`\.(Func|Component|Sym|Def|Ref|Via|Family|Record|RecordOf|Decl)\.Raw\b`)
 
 func TestRawReferenceReadsOnlyFall(t *testing.T) {
 	for dir, budget := range rawReads {

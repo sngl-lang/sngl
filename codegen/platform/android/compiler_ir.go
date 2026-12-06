@@ -316,7 +316,7 @@ func computedCalcKt(comp irAndroidComputed, cfg Config, kc *kotlin.KtIRContext, 
 	// a component's computed is rendered here from Compose state, because that
 	// module has no Model for its body to read component state through.
 	if comp.fn == nil || len(comp.fn.Block) == 0 {
-		return kc.Name(ktDerivedStateOf) + " { " + ktComputedZero(comp) + " }"
+		return kc.Name(ktDerivedStateOf) + " { " + ktComputedZero(kc.Ctx.Pkg, comp) + " }"
 	}
 	if len(comp.fn.Block) == 1 {
 		if ret, ok := comp.fn.Block[0].(*ir.Return); ok && ret.Value != nil {
@@ -349,7 +349,7 @@ func computedGetterKt(comp irAndroidComputed, kc *kotlin.KtIRContext, indent str
 	}
 	head := fmt.Sprintf("%sval %s: %s get()", indent, comp.name, retType)
 	if comp.fn == nil || len(comp.fn.Block) == 0 {
-		return head + " = " + ktComputedZero(comp) + "\n"
+		return head + " = " + ktComputedZero(kc.Ctx.Pkg, comp) + "\n"
 	}
 	if len(comp.fn.Block) == 1 {
 		if ret, ok := comp.fn.Block[0].(*ir.Return); ok && ret.Value != nil {
@@ -372,9 +372,9 @@ func computedGetterKt(comp irAndroidComputed, kc *kotlin.KtIRContext, indent str
 // ktComputedZero is the value for a computed with no body to evaluate — typed
 // from its return type, because `derivedStateOf { "" }` on an Int computed is
 // a Kotlin type error rather than a wrong number.
-func ktComputedZero(comp irAndroidComputed) string {
+func ktComputedZero(pkg *ir.Package, comp irAndroidComputed) string {
 	if comp.fn != nil {
-		return kotlin.KtZeroFor(comp.fn.Return)
+		return kotlin.KtZeroFor(pkg, comp.fn.Return)
 	}
 	return `""`
 }
@@ -396,7 +396,7 @@ func bindForVar(pkg *ir.Package, v *ir.Var) irAndroidBind {
 // a document's route parameters, which the slot population declares and the
 // request fills.
 func bindFor(pkg *ir.Package, name string, typ *ir.Type, init ir.Expr) irAndroidBind {
-	ktType := kotlin.IRTypeToKt(typ)
+	ktType := kotlin.IRTypeToKt(pkg, typ)
 	initVal := irBindInitKt(pkg, typ, init)
 	isList := typ != nil && typ.Kind == ir.TypeList
 	// Judged on the node, not on the text IRLiteralToKt returned: a composite
@@ -457,7 +457,7 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAndroidAnalysis {
 		if codegen.IsComputed(f) && !owned[f] {
 			info.computeds = append(info.computeds, irAndroidComputed{
 				name:   f.Name,
-				ktType: irFuncReturnKt(f),
+				ktType: irFuncReturnKt(ctx.Pkg, f),
 				fn:     f,
 			})
 		}
@@ -661,8 +661,8 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		}
 		fmt.Fprintf(&body, "data class %s(\n", exportName(sd.Name))
 		for i, f := range sd.Fields {
-			ktType := kotlin.IRTypeToKt(f.Type)
-			def := " = " + kotlin.KtFieldZero(f.Type)
+			ktType := kotlin.IRTypeToKt(ctx.Pkg, f.Type)
+			def := " = " + kotlin.KtFieldZero(ctx.Pkg, f.Type)
 			if f.Default != nil {
 				// A literal default is emitted as written, and so is a struct
 				// literal of them -- `fill color = color{a=0}` is the one
@@ -671,7 +671,7 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 				// cannot hold — `false` is a constant declaration whose own
 				// initializer is `0 != 0` — so the field takes the type's
 				// Kotlin zero.
-				lit := kotlin.KtFieldZero(f.Type)
+				lit := kotlin.KtFieldZero(ctx.Pkg, f.Type)
 				switch d := f.Default.(type) {
 				case *ir.Literal:
 					if s := kotlin.IRLiteralToKt(ctx.Pkg, f.Default); s != "" {
@@ -729,7 +729,7 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	body.WriteString("\n")
 
 	// Struct-merge helpers for opaque spreads (flatten_struct_spread lowering).
-	if mf := kotlin.EmitMergeFuncs(ctx.Pkg.MergeStructs, ctx.Pkg.MergeSets); mf != "" {
+	if mf := kotlin.EmitMergeFuncs(ctx.Pkg, ctx.Pkg.MergeStructs, ctx.Pkg.MergeSets); mf != "" {
 		body.WriteString(mf)
 	}
 
@@ -741,7 +741,7 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 			continue
 		}
 		declaredEnums[name] = true
-		body.WriteString(kotlin.EnumDecl(ed))
+		body.WriteString(kotlin.EnumDecl(ctx.Pkg, ed))
 		body.WriteString("\n")
 	}
 
@@ -749,7 +749,7 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		if c.Init == nil {
 			continue
 		}
-		fmt.Fprintf(&body, "val %s: %s = %s\n\n", c.Name, kotlin.IRTypeToKt(c.Type), kc.EvalExpr(c.Init))
+		fmt.Fprintf(&body, "val %s: %s = %s\n\n", c.Name, kotlin.IRTypeToKt(ctx.Pkg, c.Type), kc.EvalExpr(c.Init))
 	}
 
 	nav.emitNavDecls(&body, kc)
@@ -1056,7 +1056,7 @@ func emitIRComponentComposable(b *strings.Builder, cc *codegen.ComponentCtx, ctx
 	fmt.Fprintf(b, "\n@%s\n", kc.Name(ktComposable))
 	var params []string
 	for _, p := range cc.Props {
-		ktType := kotlin.IRTypeToKt(p.Type)
+		ktType := kotlin.IRTypeToKt(ctx.Pkg, p.Type)
 		def := ""
 		if p.Default != nil {
 			if _, ok := p.Default.(*ir.Literal); ok {
@@ -1075,8 +1075,8 @@ func emitIRComponentComposable(b *strings.Builder, cc *codegen.ComponentCtx, ctx
 			scoped[d] = kc.Name(r)
 		}
 	}
-	params = append(params, slotParams(cc.Component, kc.Name(ktComposable), scoped)...)
-	params = append(params, eventParams(cc.Component)...)
+	params = append(params, slotParams(ctx.Pkg, cc.Component, kc.Name(ktComposable), scoped)...)
+	params = append(params, eventParams(ctx.Pkg, cc.Component)...)
 	own := readsOf(reads, cc.Component)
 	if len(own) > 0 {
 		params = append(params, kotlin.InstanceKeyParam+`: String = ""`)
@@ -1118,7 +1118,7 @@ func emitIRComponentComposable(b *strings.Builder, cc *codegen.ComponentCtx, ctx
 	// Before the computeds and funcs, which may read a stack, as MainScreen's.
 	emitNavState(ctx.Pkg, b, nav.stacksIn(cc.Body), compKC, false)
 	for _, fn := range cc.Computeds {
-		comp := irAndroidComputed{name: fn.Name, ktType: irFuncReturnKt(fn), fn: fn}
+		comp := irAndroidComputed{name: fn.Name, ktType: irFuncReturnKt(ctx.Pkg, fn), fn: fn}
 		stateDelegate(kc)
 		fmt.Fprintf(b, "    val %s by %s { %s }\n", comp.name, kc.Name(ktRemember), computedCalcKt(comp, cfg, compKC, "    "))
 		decls++
@@ -1210,7 +1210,7 @@ func emitInstanceRegistration(b *strings.Builder, reads []codegen.InstanceRead, 
 				if p.Receiver {
 					continue
 				}
-				args = append(args, fmt.Sprintf("a[%d] as %s", i, kotlin.IRTypeToKt(p.Type)))
+				args = append(args, fmt.Sprintf("a[%d] as %s", i, kotlin.IRTypeToKt(kc.Ctx.Pkg, p.Type)))
 				i++
 			}
 			fmt.Fprintf(b, "            %q to { a -> %s(%s) },\n", r.Member, r.Func.Name, strings.Join(args, ", "))
@@ -1243,14 +1243,14 @@ func emitIRKtMemberFunc(b *strings.Builder, fn *ir.Func, kc *kotlin.KtIRContext)
 	}
 	params := make([]string, len(fnParams))
 	for i, p := range fnParams {
-		ktType := kotlin.IRTypeToKt(p.Type)
+		ktType := kotlin.IRTypeToKt(kc.Ctx.Pkg, p.Type)
 		params[i] = kotlin.SafeIdent(p.Name) + ": " + ktType
 	}
 	paramStr := strings.Join(params, ", ")
 
 	retType := ""
 	if fn.Return != nil && fn.Return.Kind != ir.TypeVoid {
-		retType = ": " + kotlin.IRTypeToKt(fn.Return)
+		retType = ": " + kotlin.IRTypeToKt(kc.Ctx.Pkg, fn.Return)
 	}
 
 	localKC := kc
@@ -1305,7 +1305,7 @@ func isReceiverParam(fn *ir.Func, p *ir.Param) bool {
 func emitIRKtMethod(b *strings.Builder, fn *ir.Func, kc *kotlin.KtIRContext) {
 	recv := exportName(fn.RecvName())
 	if len(fn.Params) > 0 && isReceiverParam(fn, fn.Params[0]) {
-		recv = kotlin.IRTypeToKt(fn.Params[0].Type)
+		recv = kotlin.IRTypeToKt(kc.Ctx.Pkg, fn.Params[0].Type)
 	}
 	fnCopy := *fn
 	fnCopy.Name = recv + "." + fn.Name
@@ -1341,14 +1341,14 @@ func emitIRKtFunc(b *strings.Builder, fn *ir.Func, kc *kotlin.KtIRContext) {
 	}
 	params := make([]string, len(fnParams))
 	for i, p := range fnParams {
-		ktType := kotlin.IRTypeToKt(p.Type)
+		ktType := kotlin.IRTypeToKt(kc.Ctx.Pkg, p.Type)
 		params[i] = kotlin.SafeIdent(p.Name) + ": " + ktType
 	}
 	paramStr := strings.Join(params, ", ")
 
 	retType := ""
 	if fn.Return != nil && fn.Return.Kind != ir.TypeVoid {
-		retType = ": " + kotlin.IRTypeToKt(fn.Return)
+		retType = ": " + kotlin.IRTypeToKt(kc.Ctx.Pkg, fn.Return)
 	}
 
 	localKC := kc
@@ -1384,26 +1384,26 @@ func emitIRKtFunc(b *strings.Builder, fn *ir.Func, kc *kotlin.KtIRContext) {
 
 func irBindInitKt(pkg *ir.Package, typ *ir.Type, init ir.Expr) string {
 	if init == nil {
-		return ktZeroValue(typ)
+		return ktZeroValue(pkg, typ)
 	}
 	return kotlin.IRLiteralToKt(pkg, init)
 }
 
-func irFuncReturnKt(f *ir.Func) string {
+func irFuncReturnKt(pkg *ir.Package, f *ir.Func) string {
 	if f.Return != nil {
-		return kotlin.IRTypeToKt(f.Return)
+		return kotlin.IRTypeToKt(pkg, f.Return)
 	}
 	if len(f.Block) == 1 {
 		if ret, ok := f.Block[0].(*ir.Return); ok && ret.Value != nil {
 			if t := ret.Value.ExprType(); t != nil {
-				return kotlin.IRTypeToKt(t)
+				return kotlin.IRTypeToKt(pkg, t)
 			}
 		}
 	}
 	return "Any"
 }
 
-func ktZeroValue(t *ir.Type) string {
+func ktZeroValue(pkg *ir.Package, t *ir.Type) string {
 	if t == nil {
 		return `""`
 	}
@@ -1422,7 +1422,7 @@ func ktZeroValue(t *ir.Type) string {
 		// The language's zero, which for an enum is its first member. An empty
 		// string is not one, and a constructor call carrying it did not
 		// type-check.
-		return kotlin.KtZeroFor(t)
+		return kotlin.KtZeroFor(pkg, t)
 	default:
 		return `""`
 	}

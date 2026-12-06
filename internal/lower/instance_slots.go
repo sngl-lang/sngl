@@ -350,9 +350,9 @@ func cloneComponent(pkg *ir.Package, comp *ir.Component, name string, body []ir.
 			cf.Receiver = out.SymType()
 		}
 		// A method's `this` (ReceiverParam) names the copy too.
-		if len(f.Params) > 0 && f.Params[0].Type != nil && f.Params[0].Type.Decl == ir.Symbol(comp) {
+		if len(f.Params) > 0 && f.Params[0].Type != nil && f.Params[0].Type.Decl.In(pkg) == ir.Symbol(comp) {
 			this, t := *f.Params[0], *f.Params[0].Type
-			t.Decl = &out
+			t.Decl = ir.SymRef(&out)
 			this.Type = &t
 			cf.Params = append([]*ir.Param{&this}, f.Params[1:]...)
 			syms[f.Params[0]] = &this

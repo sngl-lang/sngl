@@ -91,7 +91,7 @@ func (c *checker) namedConstraint(t *ast.NamedType, self *ir.Type) (*ir.Type, bo
 	if sd == nil || !sd.Builtin.IsConstraint() {
 		return nil, false
 	}
-	con := &ir.Type{Kind: ir.TypeConstraint, Decl: sd}
+	con := &ir.Type{Kind: ir.TypeConstraint, Decl: ir.SymRef(sd)}
 	switch sd.Builtin {
 	case ir.BuiltinAnyStruct, ir.BuiltinAnyFields, ir.BuiltinOrdered:
 		if len(t.TypeArgs) > 0 {
@@ -178,7 +178,7 @@ func paramFields(t *ir.Type) (fields []*ir.StructField, con *ir.Type, ok bool) {
 	if t == nil || t.Kind != ir.TypeTypeParam {
 		return nil, nil, false
 	}
-	sym, _ := t.Decl.(*ir.TypeParamSym)
+	sym, _ := t.Decl.Raw.(*ir.TypeParamSym)
 	if sym == nil || !ir.ConstraintFielded(sym.Constraint) {
 		return nil, nil, false
 	}
@@ -203,7 +203,7 @@ func (c *checker) unsatisfied(t, constraint *ir.Type, bindings map[string]*ir.Ty
 	case ir.TypeInvalid:
 		return ""
 	case ir.TypeTypeParam:
-		sym, _ := t.Decl.(*ir.TypeParamSym)
+		sym, _ := t.Decl.In(c.pkg).(*ir.TypeParamSym)
 		if sym == nil {
 			return ""
 		}
@@ -219,7 +219,7 @@ func (c *checker) unsatisfied(t, constraint *ir.Type, bindings map[string]*ir.Ty
 			return "its constraint says nothing about its fields"
 		}
 	case ir.TypeStruct:
-		if t.Decl == nil {
+		if t.Decl.In(c.pkg) == nil {
 			return ""
 		}
 	}
@@ -241,7 +241,7 @@ func (c *checker) unsatisfied(t, constraint *ir.Type, bindings map[string]*ir.Ty
 		if t.Kind == ir.TypeTypeParam {
 			return ""
 		}
-		if sd, _ := t.Decl.(*ir.StructDef); t.Kind != ir.TypeStruct || sd == nil || sd.RecordOf.In(c.pkg) != nil {
+		if sd, _ := t.Decl.In(c.pkg).(*ir.StructDef); t.Kind != ir.TypeStruct || sd == nil || sd.RecordOf.In(c.pkg) != nil {
 			return "it is no struct"
 		}
 		return ""
@@ -269,7 +269,7 @@ func ordered(t *ir.Type) bool {
 		return false
 	}
 	if t.Kind == ir.TypeTypeParam {
-		sym, _ := t.Decl.(*ir.TypeParamSym)
+		sym, _ := t.Decl.Raw.(*ir.TypeParamSym)
 		return sym != nil && ir.ConstraintKind(sym.Constraint) == ir.BuiltinOrdered
 	}
 	return t.IsNumeric() || t.Kind == ir.TypeString || t.IsSingleBaseUnit()

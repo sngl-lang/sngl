@@ -95,7 +95,7 @@ func Run(ctx context.Context, pkg *ir.Package, cfg Config) (results []*codegen.T
 			testFns = append(testFns, f)
 		}
 	}
-	groups := testharness.GroupIR(testFns)
+	groups := testharness.GroupIR(pkg, testFns)
 
 	for _, group := range groups {
 		// Each group lowers its own clone, the way each build target does: the

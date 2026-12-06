@@ -47,7 +47,7 @@ func owned(t *Type, seen map[*StructDef]bool) bool {
 	case TypeMap:
 		return len(t.Elems) == 2 && owned(t.Elems[1], seen)
 	case TypeStruct:
-		sd, ok := t.Decl.(*StructDef)
+		sd, ok := t.Decl.Raw.(*StructDef)
 		if !ok {
 			return false
 		}
@@ -134,7 +134,7 @@ func (p *Package) releaseBody(t *Type, v Expr) []Stmt {
 		}}
 	case TypeStruct:
 		var out []Stmt
-		for _, f := range slices.Backward(t.Decl.(*StructDef).Fields) {
+		for _, f := range slices.Backward(t.Decl.In(p).(*StructDef).Fields) {
 			if Owned(f.Type) {
 				out = append(out, release(f.Type, &Select{Operand: CloneExprSharingDecls(v), Field: f.Name, Type: f.Type}))
 			}
@@ -156,7 +156,7 @@ func releaseKey(t *Type) string {
 	case TypeMap:
 		return "map[" + t.Elems[0].String() + "," + releaseKey(t.Elems[1]) + "]"
 	case TypeStruct:
-		return fmt.Sprintf("%s#%p", t.String(), t.Decl)
+		return fmt.Sprintf("%s#%p", t.String(), t.Decl.Raw)
 	}
 	return t.String()
 }

@@ -349,7 +349,7 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAnalysis {
 		// A const is a Model field as well, so `c.<name>` and `m.<name>`
 		// reach it; a top-level one also gets a file-scope `var` for the
 		// free functions, which are not Model methods.
-		goType := golang.BindGoType(ov.Type(), ov.Init())
+		goType := golang.BindGoType(pkg, ov.Type(), ov.Init())
 		initVal := golang.LowerBindInit(pkg, ov.Type(), ov.Init(), gc)
 		if strings.HasPrefix(goType, "time.") {
 			gc.RequireImport("time")
@@ -376,7 +376,7 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAnalysis {
 		}
 		seenFn[f] = true
 		if codegen.IsComputed(f) {
-			goType := golang.FuncReturnGoType(f)
+			goType := golang.FuncReturnGoType(pkg, f)
 			info.computeds = append(info.computeds, irComputed{
 				name:   f.Name,
 				goType: goType,
@@ -521,13 +521,13 @@ func emitIR(info *irAnalysis, ctx *codegen.CodegenCtx, cfg Config) (string, []st
 	b.WriteString(golang.EmitMergeFuncs(ctx.Pkg, ctx.Pkg.MergeStructs, ctx.Pkg.MergeSets))
 
 	b.WriteString(golang.EmitUnitTypeDecls(info.Units))
-	b.WriteString(golang.EmitEnumTypeDecls(info.Enums))
+	b.WriteString(golang.EmitEnumTypeDecls(ctx.Pkg, info.Enums))
 
 	for _, sd := range info.Structs {
 		fmt.Fprintf(&b, "type %s struct {\n", golang.ExportName(sd.Name))
 		for _, f := range sd.Fields {
-			goType := golang.IRTypeToGo(f.Type)
-			for _, p := range golang.TypeImports(f.Type) {
+			goType := golang.IRTypeToGo(ctx.Pkg, f.Type)
+			for _, p := range golang.TypeImports(ctx.Pkg, f.Type) {
 				gc.RequireImport(p)
 			}
 			fmt.Fprintf(&b, "\t%s %s\n", golang.ExportName(f.Name), goType)
@@ -855,7 +855,7 @@ func emitIR(info *irAnalysis, ctx *codegen.CodegenCtx, cfg Config) (string, []st
 	// ship has none, emits none: the Pokédex shipped twenty-six of them,
 	// some two hundred lines each.
 	if info.tests {
-		emitBtEventInvokers(&b, eventInvokers, codegen.TriggerArgs(ctx.Pkg), usesPosts(ctx.Pkg), info.settles)
+		emitBtEventInvokers(ctx.Pkg, &b, eventInvokers, codegen.TriggerArgs(ctx.Pkg), usesPosts(ctx.Pkg), info.settles)
 	}
 	emitBtDirectInvokers(ctx.Pkg, &b, viewStmts(ctx), eventInvokers, info, gc, codegen.TriggeredEvents(ctx.Pkg))
 	presentIDs, keyedPresent := codegen.NullTestedRefs(ctx.Pkg)
@@ -1503,7 +1503,7 @@ func teaKeyMsg(key string) string {
 //
 // A widget Tab passes over takes its key from an invoker as from a click,
 // which says so in pressing, where the model has stops that may not be shown.
-func emitBtEventInvokers(b *strings.Builder, invokers []btEventInvoker, args map[string][]*ir.Type, posts, pressing bool) {
+func emitBtEventInvokers(pkg *ir.Package, b *strings.Builder, invokers []btEventInvoker, args map[string][]*ir.Type, posts, pressing bool) {
 	seen := map[string]bool{}
 	for _, inv := range invokers {
 		name := inv.IDLabel + golang.ExportName(inv.SnglEvent)
@@ -1513,7 +1513,7 @@ func emitBtEventInvokers(b *strings.Builder, invokers []btEventInvoker, args map
 		seen[name] = true
 		params := make([]string, 0, len(args[inv.IDLabel+"."+inv.SnglEvent]))
 		for _, t := range args[inv.IDLabel+"."+inv.SnglEvent] {
-			params = append(params, "_ "+golang.IRTypeToGo(t))
+			params = append(params, "_ "+golang.IRTypeToGo(pkg, t))
 		}
 		if inv.Cursor != "" {
 			emitBtLoopInvokers(b, inv, name, params, posts, pressing)
@@ -2150,11 +2150,11 @@ func windowKeyType(info *irAnalysis, pkg *ir.Package) string {
 		return ""
 	}
 	if ps := h.Func.Params; len(ps) > 0 {
-		return golang.IRTypeToGo(ps[0].Type)
+		return golang.IRTypeToGo(pkg, ps[0].Type)
 	}
 	for k, ts := range codegen.TriggerArgs(pkg) {
 		if strings.HasSuffix(k, ".key") && len(ts) > 0 {
-			return golang.IRTypeToGo(ts[0])
+			return golang.IRTypeToGo(pkg, ts[0])
 		}
 	}
 	return ""

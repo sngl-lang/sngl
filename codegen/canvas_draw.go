@@ -236,7 +236,7 @@ func enumMemberAt(pkg *ir.Package, n *ir.NodeInst, name string, lit *ir.Literal)
 		if p.Name != name || p.Type == nil || p.Type.Kind != ir.TypeEnum {
 			continue
 		}
-		ed, ok := p.Type.Decl.(*ir.EnumDef)
+		ed, ok := p.Type.Decl.In(pkg).(*ir.EnumDef)
 		i, err := strconv.Atoi(lit.Value)
 		if !ok || err != nil || i < 0 || i >= len(ed.Members) {
 			return "", false

@@ -87,7 +87,7 @@ func collectRecords(pkg *ir.Package) map[*ir.Component]*record {
 			return nil
 		}
 		sd := &ir.StructDef{Name: comp.Name + "__inst", RefBox: true}
-		r := &record{comp: comp, sd: sd, typ: &ir.Type{Kind: ir.TypeStruct, Decl: sd}}
+		r := &record{comp: comp, sd: sd, typ: &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(sd)}}
 		r.new = &ir.Func{Name: comp.Name + "__new", Return: r.typ}
 		r.destroy = &ir.Func{Name: comp.Name + "__destroy", Return: ir.TypVoid, Params: []*ir.Param{{Name: recordSelf, Type: r.typ}}, Frees: true}
 		for _, p := range comp.Props {
@@ -154,7 +154,7 @@ func (p *placement) recordOf(t *ir.Type) *record {
 	if t == nil || t.Kind != ir.TypeComponent && t.Kind != ir.TypeInstance {
 		return nil
 	}
-	comp, _ := t.Decl.(*ir.Component)
+	comp, _ := t.Decl.In(p.pkg).(*ir.Component)
 	return p.records[comp]
 }
 
@@ -198,7 +198,7 @@ func (p *placement) instanceOp(call *ir.Call) (ir.Expr, bool) {
 	case ir.NodeOpComponentRoot:
 		r := p.recordOf(arg(0).ExprType())
 		if r == nil {
-			p.fail("the root of a %s, which is built at run time by no record", componentName(arg(0).ExprType()))
+			p.fail("the root of a %s, which is built at run time by no record", componentName(p.pkg, arg(0).ExprType()))
 			return nil, true
 		}
 		return &ir.Select{Operand: arg(0), Field: recordRoot, Type: r.nodeType}, true
@@ -206,7 +206,7 @@ func (p *placement) instanceOp(call *ir.Call) (ir.Expr, bool) {
 		r := p.recordOf(arg(0).ExprType())
 		prop, _ := arg(1).(*ir.Literal)
 		if r == nil || prop == nil {
-			p.fail("a prop written to a %s built at run time by no record", componentName(arg(0).ExprType()))
+			p.fail("a prop written to a %s built at run time by no record", componentName(p.pkg, arg(0).ExprType()))
 			return nil, true
 		}
 		setter := ir.ComponentSetter(prop.Value)
@@ -219,7 +219,7 @@ func (p *placement) instanceOp(call *ir.Call) (ir.Expr, bool) {
 	case ir.NodeOpDestroyComponent:
 		r := p.recordOf(arg(0).ExprType())
 		if r == nil {
-			p.fail("a %s destroyed, which is built at run time by no record", componentName(arg(0).ExprType()))
+			p.fail("a %s destroyed, which is built at run time by no record", componentName(p.pkg, arg(0).ExprType()))
 			return nil, true
 		}
 		return &ir.Call{Func: ir.RefTo(r.destroy), Args: []ir.CallArg{{Value: arg(0)}}, Type: ir.TypVoid}, true
@@ -325,7 +325,7 @@ func (p *placement) buildRecord(pkg *ir.Package, r *record) {
 	arity := map[*ir.Func]int{}
 	for _, fn := range comp.Funcs {
 		funcs[fn] = true
-		selfTaking[fn] = takesSelf(fn, r)
+		selfTaking[fn] = takesSelf(pkg, fn, r)
 		arity[fn] = len(fn.Params)
 	}
 	// fieldOf is the record's field x reads, or nil.
@@ -520,7 +520,7 @@ func (p *placement) buildRecord(pkg *ir.Package, r *record) {
 				return nil
 			}
 			state := cl.Func.In(pkg).Params[0]
-			sd, ok := state.Type.Decl.(*ir.StructDef)
+			sd, ok := state.Type.Decl.In(pkg).(*ir.StructDef)
 			if !ok {
 				p.fail("a closure %s makes reads it, and its state is no struct", comp.Name)
 				return nil
@@ -554,7 +554,7 @@ type closureHost struct {
 // takesSelf reports whether fn, a function of r's component, already takes
 // the record first: a method the program declared on it, whose receiver it
 // is.
-func takesSelf(fn *ir.Func, r *record) bool {
+func takesSelf(pkg *ir.Package, fn *ir.Func, r *record) bool {
 	if len(fn.Params) == 0 {
 		return false
 	}
@@ -562,7 +562,7 @@ func takesSelf(fn *ir.Func, r *record) bool {
 	if t == r.typ {
 		return true
 	}
-	return fn.Params[0].Receiver && t != nil && t.Decl == r.comp
+	return fn.Params[0].Receiver && t != nil && t.Decl.In(pkg) == r.comp
 }
 
 // usesRoot reports whether comp renders into its own __root -- a slot at the
@@ -590,7 +590,7 @@ func (p *placement) intoContents(owner string, stmts []ir.Stmt, tops []string, r
 		p.fail("%s renders more than one node, or a slot, at its top, and the platform declares no #[gen.protocol(contents)] to hold them", owner)
 		return nil, false
 	}
-	box, _ := contents.Return.Decl.(*ir.Component)
+	box, _ := contents.Return.Decl.In(p.pkg).(*ir.Component)
 	appendFn := box.Protocol.Op(ir.ProtocolAppend)
 	if appendFn == nil {
 		p.fail("#[gen.protocol(contents)] returns a %s, which declares no #[gen.protocol(append)]", box.Name)

@@ -350,20 +350,20 @@ func selectField(n *ir.Select) string {
 
 func (kc *KtIRContext) Select(n *ir.Select, operand string) string {
 	if t := n.Operand.ExprType(); ir.PayloadEnum(t) != nil {
-		return "(" + operand + " as? " + enumVariant(t, n.Field) + ")?.value"
+		return "(" + operand + " as? " + enumVariant(kc.Ctx.Pkg, t, n.Field) + ")?.value"
 	}
 	return operand + "." + selectField(n)
 }
 
 func (kc *KtIRContext) Index(n *ir.Index, operand, idx string) string {
-	return indexExpr(n, operand, idx)
+	return indexExpr(kc.Ctx.Pkg, n, operand, idx)
 }
 
 // indexExpr reads a map's missing key as its value type's zero, as SNGL
 // does, where Kotlin's own get answers null.
-func indexExpr(n *ir.Index, operand, idx string) string {
+func indexExpr(pkg *ir.Package, n *ir.Index, operand, idx string) string {
 	if t := n.Operand.ExprType(); t != nil && t.Kind == ir.TypeMap {
-		valZero := ktMapValZero(t)
+		valZero := ktMapValZero(pkg, t)
 		return "(" + operand + "[" + idx + "] ?: " + valZero + ")"
 	}
 	return operand + "[" + idx + "]"
@@ -371,13 +371,13 @@ func indexExpr(n *ir.Index, operand, idx string) string {
 func (kc *KtIRContext) ListLit(n *ir.ListLit, elems []string) string {
 	// An empty literal says nothing Kotlin can infer its element from.
 	if len(elems) == 0 && n != nil && n.Type != nil && n.Type.Kind == ir.TypeList && len(n.Type.Elems) == 1 && !n.Type.Elems[0].HasTypeParam() {
-		return "listOf<" + IRTypeToKt(n.Type.Elems[0]) + ">()"
+		return "listOf<" + IRTypeToKt(kc.Ctx.Pkg, n.Type.Elems[0]) + ">()"
 	}
 	return "listOf(" + strings.Join(elems, ", ") + ")"
 }
 func (kc *KtIRContext) MapLit(n *ir.MapLitIR, keys, vals []string) string {
 	if len(keys) == 0 && n != nil && n.Type != nil && n.Type.Kind == ir.TypeMap && len(n.Type.Elems) == 2 && !slices.ContainsFunc(n.Type.Elems, (*ir.Type).HasTypeParam) {
-		return "mapOf<" + IRTypeToKt(n.Type.Elems[0]) + ", " + IRTypeToKt(n.Type.Elems[1]) + ">()"
+		return "mapOf<" + IRTypeToKt(kc.Ctx.Pkg, n.Type.Elems[0]) + ", " + IRTypeToKt(kc.Ctx.Pkg, n.Type.Elems[1]) + ">()"
 	}
 	var b strings.Builder
 	b.WriteString("mapOf(")
@@ -394,7 +394,7 @@ func (kc *KtIRContext) MapLit(n *ir.MapLitIR, keys, vals []string) string {
 }
 func (kc *KtIRContext) StructLit(n *ir.StructLit, fieldStrs []string) string {
 	if member, _, ok := ir.EnumLitMember(n); ok {
-		return enumLitKt(n.Type, member, fieldStrs[0])
+		return enumLitKt(kc.Ctx.Pkg, n.Type, member, fieldStrs[0])
 	}
 	if ir.IsBuilder(n.Type) {
 		return "StringBuilder()"
@@ -451,7 +451,7 @@ func (kc *KtIRContext) AssignText(n *ir.Assign, target, value string) string {
 		recv := irwalk.EvalMutTarget(kc, idx.Operand)
 		key := kc.EvalExpr(idx.Idx)
 		if n.Op != ast.AssignSet {
-			value = compound(n.Target.ExprType(), "("+recv+"["+key+"] ?: "+ktMapValZero(idx.Operand.ExprType())+")", n.Op, value)
+			value = compound(n.Target.ExprType(), "("+recv+"["+key+"] ?: "+ktMapValZero(kc.Ctx.Pkg, idx.Operand.ExprType())+")", n.Op, value)
 		}
 		// A map in a field of a struct held by state is rebuilt and copied
 		// back up the path, as a field write is below: assigned in place,
@@ -549,7 +549,7 @@ func (kc *KtIRContext) isStateStructField(sel *ir.Select) bool {
 		if t == nil || t.Kind != ir.TypeStruct || ir.StringReprStruct(t) {
 			return false
 		}
-		if sd, ok := t.Decl.(*ir.StructDef); !ok || sd.Foreign.Name != "" {
+		if sd, ok := t.Decl.In(kc.Ctx.Pkg).(*ir.StructDef); !ok || sd.Foreign.Name != "" {
 			return false
 		}
 		e = s.Operand
@@ -586,7 +586,7 @@ func (kc *KtIRContext) isListFieldPath(sel *ir.Select) bool {
 		if t == nil || t.Kind != ir.TypeStruct || ir.StringReprStruct(t) {
 			return false
 		}
-		if sd, ok := t.Decl.(*ir.StructDef); !ok || sd.Foreign.Name != "" {
+		if sd, ok := t.Decl.In(kc.Ctx.Pkg).(*ir.StructDef); !ok || sd.Foreign.Name != "" {
 			return false
 		}
 		e = s.Operand
@@ -801,7 +801,7 @@ func (kc *KtIRContext) LocalVarText(n *ir.LocalVar, initStr string) string {
 			if ll, ok := n.Init.(*ir.ListLit); ok {
 				elem := "Any"
 				if len(n.Type.Elems) > 0 {
-					elem = IRTypeToKt(n.Type.Elems[0])
+					elem = IRTypeToKt(kc.Ctx.Pkg, n.Type.Elems[0])
 				}
 				if len(ll.Elems) == 0 {
 					return "var " + n.Name + " = mutableListOf<" + elem + ">()"
@@ -815,18 +815,18 @@ func (kc *KtIRContext) LocalVarText(n *ir.LocalVar, initStr string) string {
 		// may hold another variant of, `null` alone infers `Nothing?`, and a
 		// host value may be narrower than the type SNGL declared -- Compose's
 		// empty `Modifier` is its companion object.
-		sd, host := hostStruct(n.Type)
+		sd, host := hostStruct(kc.Ctx.Pkg, n.Type)
 		// An option holding a value at first infers the value's type, which
 		// a later `null` does not fit; `null` alone infers `Nothing?`.
 		option := n.Type != nil && n.Type.Kind == ir.TypeOption
 		if ir.PayloadEnum(n.Type) != nil || option || host && sd.Foreign.Scheme == "kotlin" {
-			return "var " + n.Name + ": " + IRTypeToKt(n.Type) + " = " + kc.valueCopyFor(n, initStr)
+			return "var " + n.Name + ": " + IRTypeToKt(kc.Ctx.Pkg, n.Type) + " = " + kc.valueCopyFor(n, initStr)
 		}
 		return "var " + n.Name + " = " + kc.valueCopyFor(n, initStr)
 	}
 	goType := "Any"
 	if n.Type != nil {
-		goType = IRTypeToKt(n.Type)
+		goType = IRTypeToKt(kc.Ctx.Pkg, n.Type)
 	}
 	return "var " + n.Name + ": " + goType
 }
@@ -1060,12 +1060,12 @@ func (kc *KtIRContext) evalIdent(n *ir.Ident) string {
 	}
 	if n.Member != "" {
 		if ir.PayloadEnum(n.Type) != nil {
-			return enumLitKt(n.Type, n.Member, "")
+			return enumLitKt(kc.Ctx.Pkg, n.Type, n.Member, "")
 		}
 		// Enum member: emit qualified Kotlin enum value (Gender.female)
 		// so the value matches the declared enum type at the use site.
-		if n.Type != nil && n.Type.Kind == ir.TypeEnum && n.Type.Decl != nil {
-			return EnumName(n.Type.Decl) + "." + EnumEntry(n.Member)
+		if n.Type != nil && n.Type.Kind == ir.TypeEnum && n.Type.Decl.In(kc.Ctx.Pkg) != nil {
+			return EnumName(n.Type.Decl.In(kc.Ctx.Pkg)) + "." + EnumEntry(n.Member)
 		}
 		return fmt.Sprintf("%q", n.Member)
 	}
@@ -1593,7 +1593,7 @@ func ktNumberConvMethod(t *ir.Type) string {
 
 func (kc *KtIRContext) evalConversion(n *ir.Conversion) string {
 	if ir.IsNullToFuncConv(n) {
-		return nullFuncStubKt(n.Type)
+		return nullFuncStubKt(kc.Ctx.Pkg, n.Type)
 	}
 	operand := kc.EvalExpr(n.Operand)
 	// A narrowed option: Kotlin's option[T] is T?, and the null test is what
@@ -1640,7 +1640,7 @@ func (kc *KtIRContext) evalConversion(n *ir.Conversion) string {
 	return operand
 }
 
-func nullFuncStubKt(t *ir.Type) string {
+func nullFuncStubKt(pkg *ir.Package, t *ir.Type) string {
 	if t == nil || t.Sig == nil {
 		return "{ }"
 	}
@@ -1649,7 +1649,7 @@ func nullFuncStubKt(t *ir.Type) string {
 	for i := range params {
 		params[i] = "_"
 	}
-	zero := ktZeroFor(t.Sig.Return)
+	zero := ktZeroFor(pkg, t.Sig.Return)
 	if arity == 0 {
 		return "{ " + zero + " }"
 	}
@@ -1659,9 +1659,9 @@ func nullFuncStubKt(t *ir.Type) string {
 // KtZeroFor returns the Kotlin zero/default-value expression for an IR type.
 // Exported for platform emitters that need a concrete initializer (e.g. data
 // class field defaults whose source value isn't carried on the IR placeholder).
-func KtZeroFor(t *ir.Type) string { return ktZeroFor(t) }
+func KtZeroFor(pkg *ir.Package, t *ir.Type) string { return ktZeroFor(pkg, t) }
 
-func ktZeroFor(t *ir.Type) string {
+func ktZeroFor(pkg *ir.Package, t *ir.Type) string {
 	if t == nil {
 		return "Unit"
 	}
@@ -1684,12 +1684,12 @@ func ktZeroFor(t *ir.Type) string {
 		return "listOf()"
 	case ir.TypeEnum:
 		if ir.PayloadEnum(t) != nil {
-			return enumZeroKt(t)
+			return enumZeroKt(pkg, t)
 		}
 		// An enum's zero is its first member, as it is on every other target.
 		// `null` is not a value of a non-nullable Kotlin enum, so a struct
 		// field left at its default did not compile.
-		if ed, ok := t.Decl.(*ir.EnumDef); ok && len(ed.Members) > 0 {
+		if ed, ok := t.Decl.In(pkg).(*ir.EnumDef); ok && len(ed.Members) > 0 {
 			return EnumName(ed) + "." + EnumEntry(ed.Members[0].Name)
 		}
 	case ir.TypeFunc:
@@ -1697,11 +1697,11 @@ func ktZeroFor(t *ir.Type) string {
 		if t.Sig != nil {
 			params := make([]string, len(t.Sig.Params))
 			for i, p := range t.Sig.Params {
-				params[i] = "_: " + IRTypeToKt(p.Type)
+				params[i] = "_: " + IRTypeToKt(pkg, p.Type)
 			}
 			body := ""
 			if t.Sig.Return != nil && t.Sig.Return.Kind != ir.TypeVoid {
-				body = " " + ktZeroFor(t.Sig.Return)
+				body = " " + ktZeroFor(pkg, t.Sig.Return)
 			}
 			return "{ " + strings.Join(params, ", ") + " ->" + body + " }"
 		}
@@ -1751,12 +1751,12 @@ func EnumName(decl ir.Symbol) string {
 //
 // An enum carrying payloads is a sealed class instead (PayloadEnumDecl), and a
 // generic one is declared per instantiation passMonomorphize made.
-func EnumDecl(ed *ir.EnumDef) string {
+func EnumDecl(pkg *ir.Package, ed *ir.EnumDef) string {
 	if len(ed.TypeParams) > 0 {
 		return ""
 	}
 	if ed.Carries() {
-		return PayloadEnumDecl(ed)
+		return PayloadEnumDecl(pkg, ed)
 	}
 	var b strings.Builder
 	fmt.Fprintf(&b, "enum class %s(private val sngl: String) {\n", EnumName(ed))
@@ -1777,7 +1777,7 @@ func (kc *KtIRContext) evalLambda(n *ir.Lambda) string {
 	for i, p := range n.Func.Params {
 		params[i] = p.Name
 		if p.Type != nil {
-			params[i] += ": " + IRTypeToKt(p.Type)
+			params[i] += ": " + IRTypeToKt(kc.Ctx.Pkg, p.Type)
 		}
 	}
 	for _, name := range codegen.BodyLocals(n.Func.Block) {
@@ -1933,7 +1933,7 @@ func ktIntType(t *ir.Type) string {
 	return "Int"
 }
 
-func IRTypeToKt(t *ir.Type) string {
+func IRTypeToKt(pkg *ir.Package, t *ir.Type) string {
 	if t == nil {
 		return "Any"
 	}
@@ -1951,17 +1951,17 @@ func IRTypeToKt(t *ir.Type) string {
 		return "String"
 	case ir.TypeList:
 		if len(t.Elems) > 0 {
-			return "List<" + IRTypeToKt(t.Elems[0]) + ">"
+			return "List<" + IRTypeToKt(pkg, t.Elems[0]) + ">"
 		}
 		return "List<Any>"
 	case ir.TypeMap:
 		if len(t.Elems) == 2 {
-			return "Map<" + IRTypeToKt(t.Elems[0]) + ", " + IRTypeToKt(t.Elems[1]) + ">"
+			return "Map<" + IRTypeToKt(pkg, t.Elems[0]) + ", " + IRTypeToKt(pkg, t.Elems[1]) + ">"
 		}
 		return "Map<Any, Any>"
 	case ir.TypeOption:
 		if len(t.Elems) > 0 {
-			inner := IRTypeToKt(t.Elems[0])
+			inner := IRTypeToKt(pkg, t.Elems[0])
 			// `(T) -> R?` is a function returning a nullable R.
 			if t.Elems[0].Kind == ir.TypeFunc && t.Elems[0].Sig != nil {
 				inner = "(" + inner + ")"
@@ -1986,10 +1986,10 @@ func IRTypeToKt(t *ir.Type) string {
 		if ir.StringReprStruct(t) {
 			return "String"
 		}
-		if t.Decl != nil {
+		if t.Decl.In(pkg) != nil {
 			// i18n.PluralKey is represented as String in Kotlin — the Kotlin i18n
 			// runtime uses string plural categories exclusively.
-			if t.Decl.SymName() == "PluralKey" {
+			if t.Decl.In(pkg).SymName() == "PluralKey" {
 				return "String"
 			}
 			// An unmarked native struct *is* the Kotlin type, so the
@@ -1997,15 +1997,15 @@ func IRTypeToKt(t *ir.Type) string {
 			// `#[kt.native("androidx.compose.ui.graphics.StrokeCap")]` came
 			// out as the undeclared `StrokeCap`. The same rule IRTypeToGo
 			// already applies.
-			if sd, ok := t.Decl.(*ir.StructDef); ok && sd.Foreign.Name != "" && !sd.Foreign.Marked {
+			if sd, ok := t.Decl.In(pkg).(*ir.StructDef); ok && sd.Foreign.Name != "" && !sd.Foreign.Marked {
 				return sd.Foreign.Name
 			}
-			return exportName(t.Decl.SymName())
+			return exportName(t.Decl.In(pkg).SymName())
 		}
 		return "Any"
 	case ir.TypeEnum:
-		if t.Decl != nil {
-			return EnumName(t.Decl)
+		if t.Decl.In(pkg) != nil {
+			return EnumName(t.Decl.In(pkg))
 		}
 		return "String"
 	case ir.TypeUnit:
@@ -2019,11 +2019,11 @@ func IRTypeToKt(t *ir.Type) string {
 		}
 		params := make([]string, len(t.Sig.Params))
 		for i, p := range t.Sig.Params {
-			params[i] = IRTypeToKt(p.Type)
+			params[i] = IRTypeToKt(pkg, p.Type)
 		}
 		ret := "Unit"
 		if t.Sig.Return != nil && t.Sig.Return.Kind != ir.TypeVoid {
-			ret = IRTypeToKt(t.Sig.Return)
+			ret = IRTypeToKt(pkg, t.Sig.Return)
 		}
 		// One that waits is a suspend function, as an async function is
 		// declared: a query's fetch prop is handed `::fetchBook`.
@@ -2039,7 +2039,7 @@ func IRTypeToKt(t *ir.Type) string {
 		// and so is the IntProgression sngl:seq produces. It is also why a
 		// list reaching an iter[T] position needs no conversion emitted.
 		if len(t.Elems) == 1 {
-			return "Iterable<" + IRTypeToKt(t.Elems[0]) + ">"
+			return "Iterable<" + IRTypeToKt(pkg, t.Elems[0]) + ">"
 		}
 		return "Iterable<Any>"
 	case ir.TypeVoid, ir.TypeComponent, ir.TypeInstance, ir.TypeTypeParam,
@@ -2090,7 +2090,7 @@ func IRLiteralToKt(pkg *ir.Package, e ir.Expr) string {
 		return b.String()
 	case *ir.StructLit:
 		if member, payload, ok := ir.EnumLitMember(n); ok {
-			return enumLitKt(n.Type, member, IRLiteralToKt(pkg, payload))
+			return enumLitKt(pkg, n.Type, member, IRLiteralToKt(pkg, payload))
 		}
 		if ir.IsBuilder(n.Type) {
 			return "StringBuilder()"
@@ -2114,10 +2114,10 @@ func IRLiteralToKt(pkg *ir.Package, e ir.Expr) string {
 		// a constructor call whose parameter is an enum.
 		if n.Member != "" {
 			if ir.PayloadEnum(n.Type) != nil {
-				return enumLitKt(n.Type, n.Member, "")
+				return enumLitKt(pkg, n.Type, n.Member, "")
 			}
-			if n.Type != nil && n.Type.Kind == ir.TypeEnum && n.Type.Decl != nil {
-				return EnumName(n.Type.Decl) + "." + EnumEntry(n.Member)
+			if n.Type != nil && n.Type.Kind == ir.TypeEnum && n.Type.Decl.In(pkg) != nil {
+				return EnumName(n.Type.Decl.In(pkg)) + "." + EnumEntry(n.Member)
 			}
 			return fmt.Sprintf("%q", n.Member)
 		}
@@ -2252,7 +2252,7 @@ func kotlinBuiltinMethodFromArgs(qualName string, argExprs []string) string {
 }
 
 // ktMapValZero returns the Kotlin zero value for the value type of a map IR type.
-func ktMapValZero(t *ir.Type) string {
+func ktMapValZero(pkg *ir.Package, t *ir.Type) string {
 	if t == nil || len(t.Elems) < 2 {
 		return "null"
 	}
@@ -2260,13 +2260,13 @@ func ktMapValZero(t *ir.Type) string {
 	// default, so its zero is the class called with none. `null` was no value
 	// of it: `(facts[m] ?: null).kind` did not compile.
 	if v := t.Elems[1]; v.Kind == ir.TypeStruct && !ir.IsColorStruct(v) && !ir.StringReprStruct(v) {
-		if sd, ok := v.Decl.(*ir.StructDef); ok && sd.Foreign.Name == "" {
-			if name := IRTypeToKt(v); name != "String" {
+		if sd, ok := v.Decl.In(pkg).(*ir.StructDef); ok && sd.Foreign.Name == "" {
+			if name := IRTypeToKt(pkg, v); name != "String" {
 				return name + "()"
 			}
 		}
 	}
-	return ktZeroFor(t.Elems[1])
+	return ktZeroFor(pkg, t.Elems[1])
 }
 
 // FloatStringFn names the helper `string(<float>)` lowers to, and
@@ -2332,11 +2332,11 @@ func (kc *KtIRContext) hostValueIdent(n *ir.Ident) (string, bool) {
 	return kc.NativeName(v.Foreign.Path, v.Foreign.Name), true
 }
 
-func hostStruct(t *ir.Type) (*ir.StructDef, bool) {
+func hostStruct(pkg *ir.Package, t *ir.Type) (*ir.StructDef, bool) {
 	if t == nil || t.Kind != ir.TypeStruct {
 		return nil, false
 	}
-	sd, ok := t.Decl.(*ir.StructDef)
+	sd, ok := t.Decl.In(pkg).(*ir.StructDef)
 	return sd, ok && sd != nil
 }
 

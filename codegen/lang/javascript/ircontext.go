@@ -59,7 +59,7 @@ func (jc *JsIRContext) Binary(n *ir.Binary, left, right string) string {
 	if out, ok := colorEqualJS(jc.Ctx.Pkg, n, left, right); ok {
 		return out
 	}
-	if out, ok := enumEqualJS(n, left, right); ok {
+	if out, ok := enumEqualJS(jc.Ctx.Pkg, n, left, right); ok {
 		return out
 	}
 	if n.Op == ast.BinDiv && isIntIR(n.Left) && isIntIR(n.Right) {
@@ -108,7 +108,7 @@ func (jc *JsIRContext) Select(n *ir.Select, operand string) string {
 // a second, lowercase property alongside the one the module declared.
 func (jc *JsIRContext) fieldKey(n *ir.Select) string {
 	if t := n.Operand.ExprType(); t != nil && t.Kind == ir.TypeStruct {
-		sd, _ := t.Decl.(*ir.StructDef)
+		sd, _ := t.Decl.In(jc.Ctx.Pkg).(*ir.StructDef)
 		return jsFieldKey(sd, n.Field)
 	}
 	return n.Field
@@ -123,7 +123,7 @@ func (jc *JsIRContext) ListLit(_ *ir.ListLit, elems []string) string {
 	return "[" + strings.Join(elems, ", ") + "]"
 }
 func (jc *JsIRContext) MapLit(n *ir.MapLitIR, keys, vals []string) string {
-	if isPluralKeyMapType(n.Type) {
+	if isPluralKeyMapType(jc.Ctx.Pkg, n.Type) {
 		var b strings.Builder
 		b.WriteString("{")
 		for i := range keys {
@@ -577,7 +577,7 @@ func (jc *JsIRContext) evalIdent(n *ir.Ident) string {
 		if ir.PayloadEnum(n.Type) != nil {
 			return enumLitJS(n.Member, "")
 		}
-		if src, ok := nativeEnumMemberJS(n.Type, n.Member); ok {
+		if src, ok := nativeEnumMemberJS(jc.Ctx.Pkg, n.Type, n.Member); ok {
 			return src
 		}
 		return fmt.Sprintf("%q", n.Member)
@@ -648,11 +648,11 @@ func (jc *JsIRContext) evalIdent(n *ir.Ident) string {
 // the value its declaration gives it, and that value is what the module's own
 // code compares against. Which of the two applies is the scheme's answer, read
 // off Origin the way jsFieldKey reads it for a field.
-func nativeEnumMemberJS(t *ir.Type, member string) (string, bool) {
+func nativeEnumMemberJS(pkg *ir.Package, t *ir.Type, member string) (string, bool) {
 	if t == nil || t.Kind != ir.TypeEnum {
 		return "", false
 	}
-	ed, _ := t.Decl.(*ir.EnumDef)
+	ed, _ := t.Decl.In(pkg).(*ir.EnumDef)
 	if ed == nil || !jsscheme.DeclaredHere(ed.Foreign) {
 		return "", false
 	}

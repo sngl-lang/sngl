@@ -188,8 +188,8 @@ func (r *Reached) typ(t *Type) {
 	if t == nil {
 		return
 	}
-	if t.Decl != nil {
-		r.add(t.Decl)
+	if t.Decl.Raw != nil {
+		r.add(t.Decl.Raw)
 	}
 	for _, e := range t.Elems {
 		r.typ(e)

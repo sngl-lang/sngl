@@ -19,7 +19,7 @@ func (c *checker) literalEnum(x *ast.StructExpr) *ir.EnumDef {
 	}
 	if x.Name == "" {
 		if c.expected != nil && c.expected.Kind == ir.TypeEnum {
-			ed, _ := c.expected.Decl.(*ir.EnumDef)
+			ed, _ := c.expected.Decl.In(c.pkg).(*ir.EnumDef)
 			return ed
 		}
 		return nil
@@ -49,7 +49,7 @@ func (c *checker) literalEnum(x *ast.StructExpr) *ir.EnumDef {
 func (c *checker) inferEnumLit(x *ast.StructExpr, ed *ir.EnumDef) ir.Expr {
 	invalid := &ir.Literal{Type: TypInvalid}
 	typ := ed.SymType()
-	if c.expected != nil && c.expected.Kind == ir.TypeEnum && c.expected.Decl == ed {
+	if c.expected != nil && c.expected.Kind == ir.TypeEnum && c.expected.Decl.In(c.pkg) == ed {
 		typ = c.expected
 	}
 	if len(x.Fields) != 1 || x.Fields[0].Spread {
@@ -88,7 +88,7 @@ func (c *checker) inferEnumLit(x *ast.StructExpr, ed *ir.EnumDef) ir.Expr {
 			}
 			elems[i] = b
 		}
-		typ = &ir.Type{Kind: ir.TypeEnum, Decl: ed, Elems: elems}
+		typ = &ir.Type{Kind: ir.TypeEnum, Decl: ir.SymRef(ed), Elems: elems}
 		val = c.coerce(f.Value, val, ir.MemberPayload(typ, m.Name), c.payloadSlot(ed, m))
 		return &ir.StructLit{AST: x, Type: typ, Fields: []ir.FieldInit{{Name: m.Name, NamePos: f.NamePos, Value: val}}}
 	}

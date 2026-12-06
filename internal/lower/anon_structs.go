@@ -76,7 +76,7 @@ func lowerAnonStructs(pkg *ir.Package, _ Features, _ Options) error {
 		if !ok || lit.Def.In(pkg) == nil || lit.Type == nil || !(ir.IsUninternedAnon(lit.Def.In(pkg)) || a.merged[lit.Def.In(pkg)] != nil) {
 			return nil
 		}
-		if sd, ok := lit.Type.Decl.(*ir.StructDef); ok {
+		if sd, ok := lit.Type.Decl.In(pkg).(*ir.StructDef); ok {
 			lit.Def = ir.RefTo(sd)
 		}
 		return nil

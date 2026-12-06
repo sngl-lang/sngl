@@ -73,11 +73,11 @@ func (jc *JsIRContext) codecCall(n *ir.Call) (string, bool) {
 	str := ir.TypString
 	switch n.Func.In(jc.Ctx.Pkg).Intrinsic {
 	case ir.JSONEncodeIntrinsic:
-		return fmt.Sprintf("_snglJSONEncode(%s, %s)", arg("value"), jsCodec(ir.PlanCodec(t, format))), true
+		return fmt.Sprintf("_snglJSONEncode(%s, %s)", arg("value"), jsCodec(jc.Ctx.Pkg, ir.PlanCodec(t, format))), true
 	case ir.JSONDecodeIntrinsic:
-		failed := jc.EvalExpr(codegen.ResultFailed(n.Type, "decode", codegen.HostValue("__r.e", str)))
+		failed := jc.EvalExpr(codegen.ResultFailed(jc.Ctx.Pkg, n.Type, "decode", codegen.HostValue("__r.e", str)))
 		ok := jc.EvalExpr(codegen.ResultOK(n.Type, codegen.HostValue("__r.v", t)))
-		return fmt.Sprintf("((__r) => __r.e !== undefined ? %s : %s)(_snglJSONDecode(%s, %s))", failed, ok, arg("text"), jsCodec(ir.PlanCodec(t, format))), true
+		return fmt.Sprintf("((__r) => __r.e !== undefined ? %s : %s)(_snglJSONDecode(%s, %s))", failed, ok, arg("text"), jsCodec(jc.Ctx.Pkg, ir.PlanCodec(t, format))), true
 	}
 	method := `"get"`
 	if n.Func.In(jc.Ctx.Pkg).Intrinsic == ir.HTTPSendIntrinsic {
@@ -85,7 +85,7 @@ func (jc *JsIRContext) codecCall(n *ir.Call) (string, bool) {
 	}
 	url := arg("url")
 	if t != nil && len(ir.PlanCodec(t, format).Root.Fields) > 0 {
-		url = fmt.Sprintf("_snglWithQuery(%s, %s, %s)", url, arg("query"), jsCodec(ir.PlanCodec(t, format)))
+		url = fmt.Sprintf("_snglWithQuery(%s, %s, %s)", url, arg("query"), jsCodec(jc.Ctx.Pkg, ir.PlanCodec(t, format)))
 	}
 	headers, body := arg("headers"), arg("body")
 	life := "0"
@@ -94,23 +94,23 @@ func (jc *JsIRContext) codecCall(n *ir.Call) (string, bool) {
 	}
 	st, ht, bt := codegen.ResponseFieldTypes(n.Type)
 	msg := codegen.HostValue("__r.m", str)
-	resp := codegen.CodecResponse(n.Type, codegen.HostValue("__r.s", st), codegen.HostValue("__r.h", ht), codegen.HostValue("__r.b", bt))
+	resp := codegen.CodecResponse(jc.Ctx.Pkg, n.Type, codegen.HostValue("__r.s", st), codegen.HostValue("__r.h", ht), codegen.HostValue("__r.b", bt))
 	// A test's answer, where one is set, answers in the network's place.
-	hook, req := codegen.HTTPHook(n, codegen.HostValue("__u", str))
+	hook, req := codegen.HTTPHook(jc.Ctx.Pkg, n, codegen.HostValue("__u", str))
 	sendURL := url
 	if hook != nil {
 		sendURL = "__u"
 	}
 	call := fmt.Sprintf("((__r) => __r.f ? (__r.c ? %s : __r.t ? %s : %s) : %s)(await _snglHTTPSend(%s, %s, %s, %s, %s))",
-		jc.EvalExpr(codegen.ResultFailed(n.Type, "cancelled", msg)), jc.EvalExpr(codegen.ResultFailed(n.Type, "timeout", msg)), jc.EvalExpr(codegen.ResultFailed(n.Type, "transport", msg)),
+		jc.EvalExpr(codegen.ResultFailed(jc.Ctx.Pkg, n.Type, "cancelled", msg)), jc.EvalExpr(codegen.ResultFailed(jc.Ctx.Pkg, n.Type, "timeout", msg)), jc.EvalExpr(codegen.ResultFailed(jc.Ctx.Pkg, n.Type, "transport", msg)),
 		jc.EvalExpr(codegen.ResultOK(n.Type, resp)), method, sendURL, headers, body, life)
 	if hook != nil {
 		none := codegen.HostValue(strconv.Quote(codegen.NoAnswer)+" + __u", str)
 		got := codegen.HostValue("__a", ir.MemberPayload(n.Type, "ok"))
 		// A lifetime already ended answers `cancelled`, as the network does.
-		cancelled := jc.EvalExpr(codegen.ResultFailed(n.Type, "cancelled", codegen.HostValue(`"cancelled"`, str)))
+		cancelled := jc.EvalExpr(codegen.ResultFailed(jc.Ctx.Pkg, n.Type, "cancelled", codegen.HostValue(`"cancelled"`, str)))
 		call = fmt.Sprintf("(await (async (__u) => { const __h = %s; if (__h != null) { if (_snglEnded(%s)) return %s; const __a = __h(%s); return __a == null ? %s : %s; } return %s; })(%s))",
-			jc.EvalExpr(hook), life, cancelled, jc.EvalExpr(req), jc.EvalExpr(codegen.ResultFailed(n.Type, "transport", none)), jc.EvalExpr(codegen.ResultOK(n.Type, got)), call, url)
+			jc.EvalExpr(hook), life, cancelled, jc.EvalExpr(req), jc.EvalExpr(codegen.ResultFailed(jc.Ctx.Pkg, n.Type, "transport", none)), jc.EvalExpr(codegen.ResultOK(n.Type, got)), call, url)
 	}
 	if n.Detached {
 		// Started rather than awaited: the request runs, and nothing waits
@@ -123,7 +123,7 @@ func (jc *JsIRContext) codecCall(n *ir.Call) (string, bool) {
 // jsCodec spells a codec plan as the descriptor CodecHelperJS reads: an
 // object, or a function declaring each struct and enum first where the plan
 // names any, so a type that holds itself points back at its own.
-func jsCodec(p *ir.CodecPlan) string {
+func jsCodec(pkg *ir.Package, p *ir.CodecPlan) string {
 	if len(p.Named) == 0 {
 		return jsCodecNode(p.Root)
 	}
@@ -146,7 +146,7 @@ func jsCodec(p *ir.CodecPlan) string {
 		if n.Kind != ir.CodecStruct {
 			continue
 		}
-		sd, _ := n.Type.Decl.(*ir.StructDef)
+		sd, _ := n.Type.Decl.In(pkg).(*ir.StructDef)
 		fields := make([]string, len(n.Fields))
 		for i, f := range n.Fields {
 			fields[i] = fmt.Sprintf("[%s, %s, %s]", strconv.Quote(jsFieldKey(sd, f.Name)), strconv.Quote(f.Wire), jsCodecNode(f.Codec))

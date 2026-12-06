@@ -282,7 +282,7 @@ func (vc *irViewContext) spanStyleFields(e ir.Expr, local string) ir.Expr {
 	if _, ok := e.(*ir.StructLit); ok {
 		return e
 	}
-	sd, ok := e.ExprType().Decl.(*ir.StructDef)
+	sd, ok := e.ExprType().Decl.In(vc.gc.Ctx.Pkg).(*ir.StructDef)
 	if !ok || sd == nil {
 		return nil
 	}

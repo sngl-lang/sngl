@@ -326,7 +326,7 @@ func newTypes(block *ir.Type) *types {
 }
 
 func fieldType(t *ir.Type, name string) *ir.Type {
-	def, _ := t.Decl.(*ir.StructDef)
+	def, _ := t.Decl.Raw.(*ir.StructDef)
 	if def == nil {
 		return nil
 	}
@@ -339,7 +339,7 @@ func fieldType(t *ir.Type, name string) *ir.Type {
 }
 
 func newStruct(t *ir.Type) *interp.Struct {
-	def, _ := t.Decl.(*ir.StructDef)
+	def, _ := t.Decl.Raw.(*ir.StructDef)
 	return interp.NewStruct(def, t)
 }
 

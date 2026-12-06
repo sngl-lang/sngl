@@ -300,7 +300,7 @@ func primitiveDrawBody(pkg *ir.Package, ni *ir.NodeInst, env drawEnv) ([]ir.Stmt
 		// binding reads the parameter's own type rather than counting.
 		bindings := map[string]ir.Expr{}
 		for _, p := range h.Func.Params {
-			bindings[p.Name] = drawPayload(p.Type, env)
+			bindings[p.Name] = drawPayload(pkg, p.Type, env)
 		}
 		out = append(out, env.own(pkg, foldPayloadReads(substituteParams(pkg, deepCloneStmts(h.Func.Block), bindings)))...)
 	}
@@ -353,7 +353,7 @@ func handlerDrawBody(pkg *ir.Package, ni *ir.NodeInst, name string, env drawEnv,
 		}
 		bindings := map[string]ir.Expr{}
 		for _, p := range h.Func.Params {
-			bindings[p.Name] = drawPayloadWith(p.Type, env, src)
+			bindings[p.Name] = drawPayloadWith(pkg, p.Type, env, src)
 		}
 		return env.own(pkg, foldPayloadReads(substituteParams(pkg, deepCloneStmts(h.Func.Block), bindings)))
 	}
@@ -399,14 +399,14 @@ func shapeBody(pkg *ir.Package, ni *ir.NodeInst) []ir.Stmt {
 // type is not a dimension gets the context, and `width`/`height` get the
 // canvas's own declared size -- a compile-time property, so they arrive as
 // literals and no platform's draw-function signature has to grow.
-func drawPayload(t *ir.Type, env drawEnv) ir.Expr {
-	return drawPayloadWith(t, env, nil)
+func drawPayload(pkg *ir.Package, t *ir.Type, env drawEnv) ir.Expr {
+	return drawPayloadWith(pkg, t, env, nil)
 }
 
 // drawPayloadWith is drawPayload with each field named as a prop of src
 // holding that prop's value.
-func drawPayloadWith(t *ir.Type, env drawEnv, src *ir.NodeInst) ir.Expr {
-	sd := payloadStruct(t)
+func drawPayloadWith(pkg *ir.Package, t *ir.Type, env drawEnv, src *ir.NodeInst) ir.Expr {
+	sd := payloadStruct(pkg, t)
 	if sd == nil {
 		return ctxExprAs(env.ctx, t)
 	}
@@ -441,11 +441,11 @@ func drawPayloadWith(t *ir.Type, env drawEnv, src *ir.NodeInst) ir.Expr {
 
 // payloadStruct is the struct a payload type names, or nil when the payload is
 // the context itself.
-func payloadStruct(t *ir.Type) *ir.StructDef {
-	if t == nil || t.Decl == nil {
+func payloadStruct(pkg *ir.Package, t *ir.Type) *ir.StructDef {
+	if t == nil || t.Decl.In(pkg) == nil {
 		return nil
 	}
-	sd, ok := t.Decl.(*ir.StructDef)
+	sd, ok := t.Decl.In(pkg).(*ir.StructDef)
 	if !ok || len(sd.Fields) == 0 {
 		return nil
 	}

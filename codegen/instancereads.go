@@ -106,7 +106,7 @@ func runtimeInstances(pkg *ir.Package) map[string]*ir.Component {
 		}
 		id := IdentBareName(c.Args[0].Value)
 		if t := c.Args[0].Value.ExprType(); id != "" && t != nil && t.Kind == ir.TypeComponent {
-			if comp, ok := t.Decl.(*ir.Component); ok && comp.RuntimeInstance {
+			if comp, ok := t.Decl.In(pkg).(*ir.Component); ok && comp.RuntimeInstance {
 				out[id] = comp
 			}
 		}

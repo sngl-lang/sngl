@@ -41,7 +41,7 @@ func monomorphizeStructs(pkg *ir.Package, names map[string]bool) {
 	// A literal names its declaration as well as its type.
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		if lit, ok := n.(*ir.StructLit); ok && lit.Type != nil {
-			if sd, ok := lit.Type.Decl.(*ir.StructDef); ok && lit.Def.In(pkg) != sd && generic[lit.Def.In(pkg)] {
+			if sd, ok := lit.Type.Decl.In(pkg).(*ir.StructDef); ok && lit.Def.In(pkg) != sd && generic[lit.Def.In(pkg)] {
 				lit.Def = ir.RefTo(sd)
 			}
 		}
@@ -56,7 +56,7 @@ func monomorphizeStructs(pkg *ir.Package, names map[string]bool) {
 			if fn.Receiver == nil || len(fn.TypeParams)+len(fn.RecvTypeParams) > 0 {
 				continue
 			}
-			orig, ok := fn.Receiver.Decl.(*ir.StructDef)
+			orig, ok := fn.Receiver.Decl.In(pkg).(*ir.StructDef)
 			if !ok || !generic[orig] {
 				continue
 			}
@@ -73,7 +73,7 @@ func monomorphizeStructs(pkg *ir.Package, names map[string]bool) {
 			if recv == nil || recv.Type == nil {
 				continue
 			}
-			if inst, ok := recv.Type.Decl.(*ir.StructDef); ok && ms.copyOf[inst] == orig {
+			if inst, ok := recv.Type.Decl.In(pkg).(*ir.StructDef); ok && ms.copyOf[inst] == orig {
 				fn.Receiver = recv.Type
 			}
 		}
@@ -85,7 +85,7 @@ func monomorphizeStructs(pkg *ir.Package, names map[string]bool) {
 	// An original nothing names any more is declared by nobody.
 	still := map[*ir.StructDef]bool{}
 	ir.RewriteTypes(pkg, func(t *ir.Type) *ir.Type {
-		markStructs(t, generic, still)
+		markStructs(pkg, t, generic, still)
 		return nil
 	})
 	pkg.Structs = slices.DeleteFunc(pkg.Structs, func(sd *ir.StructDef) bool {
@@ -113,7 +113,7 @@ func (ms *monoStructs) rewrite(t *ir.Type) *ir.Type {
 		return t
 	}
 	t = t.MapChildren(ms.rewrite)
-	if sd, ok := t.Decl.(*ir.StructDef); ok && t.Kind == ir.TypeStruct && ms.generic[sd] &&
+	if sd, ok := t.Decl.In(ms.pkg).(*ir.StructDef); ok && t.Kind == ir.TypeStruct && ms.generic[sd] &&
 		len(t.Elems) == len(sd.TypeParams) && !t.HasTypeParam() {
 		return ms.instance(sd, t.Elems).SymType()
 	}
@@ -159,9 +159,9 @@ func (ms *monoStructs) instance(sd *ir.StructDef, args []*ir.Type) *ir.StructDef
 }
 
 // markStructs records which of generic t still names, anywhere in it.
-func markStructs(t *ir.Type, generic, still map[*ir.StructDef]bool) {
+func markStructs(pkg *ir.Package, t *ir.Type, generic, still map[*ir.StructDef]bool) {
 	t.Any(func(c *ir.Type) bool {
-		if sd, ok := c.Decl.(*ir.StructDef); ok && generic[sd] {
+		if sd, ok := c.Decl.In(pkg).(*ir.StructDef); ok && generic[sd] {
 			still[sd] = true
 		}
 		return false

@@ -7,7 +7,7 @@ func ConstraintKind(con *Type) BuiltinKind {
 	if con == nil || con.Kind != TypeConstraint {
 		return BuiltinAny
 	}
-	sd, _ := con.Decl.(*StructDef)
+	sd, _ := con.Decl.Raw.(*StructDef)
 	if sd == nil {
 		return BuiltinAny
 	}
@@ -63,7 +63,7 @@ func paramConstraint(t *Type) *Type {
 	if t == nil || t.Kind != TypeTypeParam {
 		return nil
 	}
-	sym, _ := t.Decl.(*TypeParamSym)
+	sym, _ := t.Decl.Raw.(*TypeParamSym)
 	if sym == nil {
 		return nil
 	}

@@ -184,7 +184,7 @@ func (env *Env) hostValue(t *ir.Type, src *Node) (any, error) {
 	if t == nil || t.Kind != ir.TypeStruct {
 		return zeroValueFor(t), nil
 	}
-	def, _ := t.Decl.(*ir.StructDef)
+	def, _ := t.Decl.Raw.(*ir.StructDef)
 	if def == nil || def.Foreign.Name != "" || ir.ReleaseOf(t) != nil {
 		if ir.ReleaseOf(t) != nil {
 			return nil, nil

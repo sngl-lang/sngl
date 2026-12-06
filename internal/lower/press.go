@@ -84,7 +84,7 @@ func windowPresses(pkg *ir.Package, body []ir.Stmt, callsite *ir.NodeInst) {
 				return nil
 			}
 			sel := triggerSelect(c.Receiver)
-			if sel == nil || sel.Field != callsite.ID || !sameComponent(sel.Type, callsite.Component.In(pkg)) {
+			if sel == nil || sel.Field != callsite.ID || !sameComponent(pkg, sel.Type, callsite.Component.In(pkg)) {
 				return nil
 			}
 			if ir.ReportsAtRoot(body, c.Event) {
@@ -175,7 +175,7 @@ func triggersThrough(pkg *ir.Package, callsite *ir.NodeInst) (waiting []*ir.Call
 			if sel == nil {
 				return nil
 			}
-			if len(c.Args) == 1 && sel.Field == callsite.ID && sameComponent(sel.Type, callsite.Component.In(pkg)) {
+			if len(c.Args) == 1 && sel.Field == callsite.ID && sameComponent(pkg, sel.Type, callsite.Component.In(pkg)) {
 				waiting = append(waiting, c)
 			} else if event, ok := strings.CutPrefix(sel.Field, callsite.ID+"__"); ok && len(c.Args) == 0 {
 				pressed[event] = true
@@ -206,14 +206,14 @@ func triggerSelect(r ir.Expr) *ir.Select {
 // sameComponent reports whether t, a node ref's type under whatever lists and
 // options its count wraps it in, is an instance of comp: of the declaration,
 // or of the copy a target's override was composed into.
-func sameComponent(t *ir.Type, comp *ir.Component) bool {
+func sameComponent(pkg *ir.Package, t *ir.Type, comp *ir.Component) bool {
 	for t != nil && (t.Kind == ir.TypeList || t.Kind == ir.TypeOption) && len(t.Elems) > 0 {
 		t = t.Elems[0]
 	}
 	if t == nil || comp == nil {
 		return false
 	}
-	c, ok := t.Decl.(*ir.Component)
+	c, ok := t.Decl.In(pkg).(*ir.Component)
 	return ok && c.Name == comp.Name && c.PkgPath() == comp.PkgPath()
 }
 
@@ -271,7 +271,7 @@ func NameRecordPresses(pkg *ir.Package, body []ir.Stmt, callsite *ir.NodeInst) (
 	found := map[string]named{}
 	var mine []*ir.Call
 	for c, p := range pkg.RecordPicks {
-		if p.Root.Field != callsite.ID || !sameComponent(p.Root.Type, callsite.Component.In(pkg)) {
+		if p.Root.Field != callsite.ID || !sameComponent(pkg, p.Root.Type, callsite.Component.In(pkg)) {
 			continue
 		}
 		key := strings.Join(p.Slots, "__") + "@" + p.Event

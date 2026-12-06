@@ -22,8 +22,8 @@ const maxInterpDepth = 256
 //
 // What the value carries beyond its type — the declaration, and the order its
 // fields were checked in — typ cannot supply at all, and is kept.
-func irFromValue(val any, typ *ir.Type) ir.Expr {
-	if m := enumMemberIdent(val, typ); m != nil {
+func irFromValue(pkg *ir.Package, val any, typ *ir.Type) ir.Expr {
+	if m := enumMemberIdent(pkg, val, typ); m != nil {
 		return m
 	}
 	if typ != nil && val != nil {
@@ -31,7 +31,7 @@ func irFromValue(val any, typ *ir.Type) ir.Expr {
 		// checker writes as a conversion around the element: Go's option is a
 		// pointer, and the bare value there does not compile.
 		if typ.Kind == ir.TypeOption && len(typ.Elems) == 1 && typ.Elems[0] != nil {
-			if inner := irFromValue(val, typ.Elems[0]); inner != nil {
+			if inner := irFromValue(pkg, val, typ.Elems[0]); inner != nil {
 				return &ir.Conversion{Type: typ, Operand: inner}
 			}
 		}
@@ -66,7 +66,7 @@ func irFromValue(val any, typ *ir.Type) ir.Expr {
 		if pt == nil {
 			return &ir.Ident{Type: t, Name: v.Member, Member: v.Member}
 		}
-		payload := irFromValue(v.Payload, pt)
+		payload := irFromValue(pkg, v.Payload, pt)
 		if payload == nil {
 			return nil
 		}
@@ -85,7 +85,7 @@ func irFromValue(val any, typ *ir.Type) ir.Expr {
 			sd, t = nil, typ
 		}
 		if sd == nil {
-			sd = expectedStructDef(typ)
+			sd = expectedStructDef(pkg, typ)
 		}
 		if t == nil {
 			t = typ
@@ -104,7 +104,7 @@ func irFromValue(val any, typ *ir.Type) ir.Expr {
 					ft = d.Type
 				}
 			}
-			fv := irFromValue(f.Value, ft)
+			fv := irFromValue(pkg, f.Value, ft)
 			if fv == nil {
 				// A field no literal writes leaves the struct unwritten too.
 				return nil
@@ -128,7 +128,7 @@ func irFromValue(val any, typ *ir.Type) ir.Expr {
 			}
 			entries = append(entries, ir.MapEntry{
 				Key:   &ir.Literal{Type: ir.TypString, Value: k},
-				Value: irFromValue(v[k], valType),
+				Value: irFromValue(pkg, v[k], valType),
 			})
 		}
 		return &ir.MapLitIR{Type: typ, Entries: entries}
@@ -139,7 +139,7 @@ func irFromValue(val any, typ *ir.Type) ir.Expr {
 		}
 		elems := make([]ir.Expr, 0, len(v))
 		for _, e := range v {
-			elems = append(elems, irFromValue(e, elemType))
+			elems = append(elems, irFromValue(pkg, e, elemType))
 		}
 		// A folded sequence lands in an iter[T] position, and a list literal
 		// is not one: an iter[T] is a pull sequence in every backend that
@@ -204,7 +204,7 @@ func interpretFunc(fn *ir.Func, args []any, ctx *evalCtx, depth int) (any, bool)
 	}
 	for i, a := range args {
 		if s, ok := a.(*interp.Struct); ok {
-			completeStruct(s, expectedStructDef(fn.Params[i].Type), ctx)
+			completeStruct(s, expectedStructDef(ctx.pkg, fn.Params[i].Type), ctx)
 		}
 	}
 	// A body that reads the host is a producer: stored, gated, recorded.
@@ -461,12 +461,12 @@ func sortedMapKeys(m map[string]any) []string {
 // for. A member is its name in the value model, so the declaration the
 // position names is what says which member that is. A name that matches none
 // is not a member of this enum and stays the string it is.
-func enumMemberIdent(val any, typ *ir.Type) ir.Expr {
+func enumMemberIdent(pkg *ir.Package, val any, typ *ir.Type) ir.Expr {
 	name, ok := val.(string)
 	if !ok || typ == nil || typ.Kind != ir.TypeEnum {
 		return nil
 	}
-	ed, _ := typ.Decl.(*ir.EnumDef)
+	ed, _ := typ.Decl.In(pkg).(*ir.EnumDef)
 	if ed == nil {
 		return nil
 	}
@@ -479,11 +479,11 @@ func enumMemberIdent(val any, typ *ir.Type) ir.Expr {
 }
 
 // expectedStructDef returns the struct declaration t names, or nil.
-func expectedStructDef(t *ir.Type) *ir.StructDef {
+func expectedStructDef(pkg *ir.Package, t *ir.Type) *ir.StructDef {
 	if t == nil || t.Kind != ir.TypeStruct {
 		return nil
 	}
-	sd, _ := t.Decl.(*ir.StructDef)
+	sd, _ := t.Decl.In(pkg).(*ir.StructDef)
 	return sd
 }
 

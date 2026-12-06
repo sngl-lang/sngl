@@ -67,14 +67,14 @@ func structType(name string) *ir.Type {
 	sd := &ir.StructDef{Name: name, Fields: []*ir.StructField{
 		{Name: "a", Type: ir.TypInt}, {Name: "b", Type: ir.TypInt},
 	}}
-	return &ir.Type{Kind: ir.TypeStruct, Decl: sd}
+	return &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(sd)}
 }
 
 func TestFlattenOpaqueSpreadBuildsMergeChain(t *testing.T) {
 	st := structType("Cfg")
 	pkg := &ir.Package{}
 	// {a=1, ...op, b=2}  →  __merge_Cfg(__merge_Cfg(Cfg{a:1}, op), Cfg{b:2})
-	in := &ir.StructLit{Type: st, Def: ir.RefTo(st.Decl.(*ir.StructDef)), Fields: []ir.FieldInit{
+	in := &ir.StructLit{Type: st, Def: ir.RefTo(st.Decl.In(pkg).(*ir.StructDef)), Fields: []ir.FieldInit{
 		{Name: "a", Value: intLit("1")},
 		{Spread: true, Value: &ir.Ident{Name: "op", Type: st}},
 		{Name: "b", Value: intLit("2")},

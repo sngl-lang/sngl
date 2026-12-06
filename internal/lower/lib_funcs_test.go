@@ -12,7 +12,7 @@ import (
 // spread to write it with.
 func TestLibFuncSpreadIsLowered(t *testing.T) {
 	st := structType("Cfg")
-	sd := st.Decl.(*ir.StructDef)
+	sd := st.Decl.Raw.(*ir.StructDef)
 	c := &ir.Param{Name: "c", Type: st}
 	padded := &ir.Func{
 		Name: "padded", Pkg: &ir.Package{Path: "sngl:fake"},

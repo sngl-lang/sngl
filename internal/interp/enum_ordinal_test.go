@@ -14,7 +14,7 @@ import (
 // lost the border every other target draws.
 func TestEnumZeroComparesWithItsOrdinal(t *testing.T) {
 	ed := &ir.EnumDef{Name: "BorderStyle", Members: []*ir.EnumMember{{Name: "unset"}, {Name: "none"}}}
-	typ := &ir.Type{Kind: ir.TypeEnum, Decl: ed}
+	typ := &ir.Type{Kind: ir.TypeEnum, Decl: ir.SymRef(ed)}
 	sd := &ir.StructDef{Name: "Style", Fields: []*ir.StructField{{Name: "borderStyle", Type: typ}}}
 	st := sd.SymType()
 	field := &ir.Select{Operand: &ir.StructLit{Type: st, Def: ir.RefTo(sd)}, Field: "borderStyle", Type: typ}

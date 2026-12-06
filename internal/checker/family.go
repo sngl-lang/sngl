@@ -39,7 +39,7 @@ func (c *checker) bindFamily(decl *ast.ComponentDecl, comp *ir.Component, pkg *i
 	}
 	// A component naming itself is data: a record of its props, its own
 	// family and the only member of it.
-	if named.Kind == ir.TypeComponent && named.Decl == comp {
+	if named.Kind == ir.TypeComponent && named.Decl.In(pkg) == comp {
 		comp.Family, comp.Data = ir.RefTo(comp), true
 		// `choice[T any](…) choice[T]` is a member at the arguments it was
 		// called with, which is what a container's slot binds its T from.
@@ -296,7 +296,7 @@ func familyName(f, member *ir.Component) string {
 	if len(member.FamilyTypeArgs) == 0 {
 		return f.Name
 	}
-	return (&ir.Type{Kind: ir.TypeComponent, Decl: f, Elems: member.FamilyTypeArgs}).String()
+	return (&ir.Type{Kind: ir.TypeComponent, Decl: ir.SymRef(f), Elems: member.FamilyTypeArgs}).String()
 }
 
 // familyOptional reports the declarations an omitted return position is still

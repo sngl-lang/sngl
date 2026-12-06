@@ -13,7 +13,7 @@ func TestPointsToKey_VarAndField(t *testing.T) {
 		t.Fatalf("SlotVarKey(v) malformed: %+v", k1)
 	}
 	sd := &ir.StructDef{Name: "Handler"}
-	sty := &ir.Type{Kind: ir.TypeStruct, Decl: sd}
+	sty := &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(sd)}
 	k2 := ir.SlotFieldKey(sty, "onClick")
 	if k2.Kind != ir.SlotField || k2.Type != sty || k2.Field != "onClick" {
 		t.Fatalf("SlotFieldKey malformed: %+v", k2)

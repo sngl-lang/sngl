@@ -177,7 +177,7 @@ func (c *checker) checkI18nPlaceholder(ph *ast.I18nPlaceholderExpr) {
 			switch vT.Kind {
 			case ir.TypeString, ir.TypeInvalid:
 			case ir.TypeEnum:
-				if d, ok := vT.Decl.(*ir.EnumDef); ok {
+				if d, ok := vT.Decl.In(c.pkg).(*ir.EnumDef); ok {
 					enumDecl = d
 				}
 			default:
@@ -482,5 +482,5 @@ func (c *checker) i18nArgsRecord(fields []ir.FieldInit) *ir.StructLit {
 		return &ir.StructLit{Type: &ir.Type{Kind: ir.TypeStruct}, Fields: fields}
 	}
 	typ := c.anonStructType(anonFields)
-	return &ir.StructLit{Type: typ, Def: ir.RefTo(typ.Decl.(*ir.StructDef)), Fields: fields}
+	return &ir.StructLit{Type: typ, Def: ir.RefTo(typ.Decl.In(c.pkg).(*ir.StructDef)), Fields: fields}
 }

@@ -49,5 +49,5 @@ func (t *Translator) mergeWrites(pkg *ir.Package, ft *ir.Type, v string) string 
 	if zero == nil {
 		return v + " != null"
 	}
-	return v + " != null && !" + jsEqualExpr(ft, v, "("+t.TranslateIRLiteral(pkg, zero)+")")
+	return v + " != null && !" + jsEqualExpr(pkg, ft, v, "("+t.TranslateIRLiteral(pkg, zero)+")")
 }

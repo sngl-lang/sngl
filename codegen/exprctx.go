@@ -531,7 +531,7 @@ func TestNamedStructs(pkg *ir.Package) map[string]bool {
 		}
 		_ = ir.WalkExprs(fn.Block, func(e ir.Expr) error {
 			if t := e.ExprType(); t != nil {
-				if sd, ok := t.Decl.(*ir.StructDef); ok && sd != nil {
+				if sd, ok := t.Decl.In(pkg).(*ir.StructDef); ok && sd != nil {
 					out[sd.Name] = true
 				}
 			}
@@ -605,7 +605,7 @@ func TriggerArgs(pkg *ir.Package) map[string][]*ir.Type {
 			// a window's menu on bubbletea -- is one the test builds.
 			if field, ok := c.Callee.(*ir.Select); ok {
 				if t := field.Operand.ExprType(); t != nil {
-					if sd, ok := t.Decl.(*ir.StructDef); ok && sd.RecordOf.In(pkg) != nil {
+					if sd, ok := t.Decl.In(pkg).(*ir.StructDef); ok && sd.RecordOf.In(pkg) != nil {
 						out["record."+sd.Name] = []*ir.Type{t}
 					}
 				}

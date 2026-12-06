@@ -169,7 +169,7 @@ func collectAndroidNav(ctx *codegen.CodegenCtx) (*androidNav, error) {
 				}
 				pg := &navPageK{node: p, record: lit, id: recordID(lit), loops: loops}
 				if e := p.Prop(ir.NavPageParams); e != nil {
-					if t := e.ExprType(); t != nil && !emptyStruct(t) {
+					if t := e.ExprType(); t != nil && !emptyStruct(ctx.Pkg, t) {
 						pg.params = t
 					}
 				}
@@ -177,7 +177,7 @@ func collectAndroidNav(ctx *codegen.CodegenCtx) (*androidNav, error) {
 					fail(err)
 				}
 				if pg.params != nil {
-					if bad, where := unserializable(pg.params, nav.serializable, map[*ir.StructDef]bool{}); bad != nil {
+					if bad, where := unserializable(ctx.Pkg, pg.params, nav.serializable, map[*ir.StructDef]bool{}); bad != nil {
 						fail(ir.Decline("android", "%s: android carries a page's params in its route, and %s is a %s, which has no serializer: give the page params of strings, numbers, bools, enums and structs, lists, maps and options of them", nodeAt(p), where, bad))
 					}
 					if !constUnder(ctx.Pkg, p.Prop(ir.NavPageParams), loops) {
@@ -257,12 +257,12 @@ func recordID(lit *ir.StructLit) int {
 	return 0
 }
 
-func emptyStruct(t *ir.Type) bool {
+func emptyStruct(pkg *ir.Package, t *ir.Type) bool {
 	if t == nil || t.Kind != ir.TypeStruct {
 		return false
 	}
-	f, ok := t.Decl.(ir.Fielded)
-	return t.Decl == nil || ok && len(f.FieldList()) == 0
+	f, ok := t.Decl.In(pkg).(ir.Fielded)
+	return t.Decl.In(pkg) == nil || ok && len(f.FieldList()) == 0
 }
 
 func checkConstRecord(pkg *ir.Package, p *ir.NodeInst, lit *ir.StructLit, loops []*ir.For) error {
@@ -277,7 +277,7 @@ func checkConstRecord(pkg *ir.Package, p *ir.NodeInst, lit *ir.StructLit, loops 
 // unserializable is the first type t reaches that kotlinx.serialization has no
 // serializer for, and the field that reaches it; nil when there is none. Each
 // struct reached is recorded in ok, to be declared @Serializable.
-func unserializable(t *ir.Type, ok map[*ir.StructDef]bool, seen map[*ir.StructDef]bool) (*ir.Type, string) {
+func unserializable(pkg *ir.Package, t *ir.Type, ok map[*ir.StructDef]bool, seen map[*ir.StructDef]bool) (*ir.Type, string) {
 	if t == nil {
 		return nil, ""
 	}
@@ -286,13 +286,13 @@ func unserializable(t *ir.Type, ok map[*ir.StructDef]bool, seen map[*ir.StructDe
 		return nil, ""
 	case ir.TypeList, ir.TypeMap, ir.TypeOption:
 		for _, e := range t.Elems {
-			if bad, where := unserializable(e, ok, seen); bad != nil {
+			if bad, where := unserializable(pkg, e, ok, seen); bad != nil {
 				return bad, where
 			}
 		}
 		return nil, ""
 	case ir.TypeStruct:
-		sd, isDef := t.Decl.(*ir.StructDef)
+		sd, isDef := t.Decl.In(pkg).(*ir.StructDef)
 		if !isDef || sd.Builtin != ir.BuiltinNone || len(sd.TypeParams) > 0 {
 			return t, t.String()
 		}
@@ -301,7 +301,7 @@ func unserializable(t *ir.Type, ok map[*ir.StructDef]bool, seen map[*ir.StructDe
 		}
 		seen[sd] = true
 		for _, f := range sd.Fields {
-			if bad, where := unserializable(f.Type, ok, seen); bad != nil {
+			if bad, where := unserializable(pkg, f.Type, ok, seen); bad != nil {
 				if where == bad.String() {
 					where = sd.Name + "." + f.Name
 				}
@@ -336,7 +336,7 @@ func (nav *androidNav) emitNavDecls(b *strings.Builder, kc *kotlin.KtIRContext) 
 				if pg.params == nil {
 					continue
 				}
-				t := kotlin.IRTypeToKt(pg.params)
+				t := kotlin.IRTypeToKt(kc.Ctx.Pkg, pg.params)
 				if pg.looped() {
 					// A copy's route holds its params only where they were
 					// handed; none is the copy's own, read where its loops
@@ -363,11 +363,11 @@ func (nav *androidNav) emitNavDecls(b *strings.Builder, kc *kotlin.KtIRContext) 
 			case pg.looped() && pg.params == nil:
 				fmt.Fprintf(b, "data class %s(val copy: String = \"\")\n\n", pg.route(kc.Ctx.Pkg))
 			case pg.looped():
-				fmt.Fprintf(b, "data class %s(val copy: String = \"\", val params: %s? = null)\n\n", pg.route(kc.Ctx.Pkg), kotlin.IRTypeToKt(pg.params))
+				fmt.Fprintf(b, "data class %s(val copy: String = \"\", val params: %s? = null)\n\n", pg.route(kc.Ctx.Pkg), kotlin.IRTypeToKt(kc.Ctx.Pkg, pg.params))
 			case pg.params == nil:
 				fmt.Fprintf(b, "class %s\n\n", pg.route(kc.Ctx.Pkg))
 			default:
-				fmt.Fprintf(b, "data class %s(val params: %s = %s)\n\n", pg.route(kc.Ctx.Pkg), kotlin.IRTypeToKt(pg.params), kc.EvalExpr(pg.node.Prop(ir.NavPageParams)))
+				fmt.Fprintf(b, "data class %s(val params: %s = %s)\n\n", pg.route(kc.Ctx.Pkg), kotlin.IRTypeToKt(kc.Ctx.Pkg, pg.params), kc.EvalExpr(pg.node.Prop(ir.NavPageParams)))
 			}
 		}
 		rec := exportName(def.Name)
@@ -591,7 +591,7 @@ func (cc *irComposeContext) renderNavStack(n *ir.NodeInst) {
 			cc.kc = pg.bindCopy("__r", cc.kc, func(l string) { cc.line("%s", l) })
 			if param != nil {
 				if pg.params == nil {
-					cc.line("val %s = %s", param.Name, kotlin.KtZeroFor(param.Type))
+					cc.line("val %s = %s", param.Name, kotlin.KtZeroFor(saved.Ctx.Pkg, param.Type))
 				} else {
 					cc.line("val %s = __r.params ?: %s", param.Name, cc.kc.EvalExpr(pg.node.Prop(ir.NavPageParams)))
 				}
@@ -599,7 +599,7 @@ func (cc *irComposeContext) renderNavStack(n *ir.NodeInst) {
 			}
 		} else if param != nil {
 			if pg.params == nil {
-				cc.line("val %s = %s", param.Name, kotlin.KtZeroFor(param.Type))
+				cc.line("val %s = %s", param.Name, kotlin.KtZeroFor(saved.Ctx.Pkg, param.Type))
 			} else {
 				cc.line("val %s = __entry.%s<%s>().params", param.Name, cc.kc.Name(ktNav+"toRoute"), pg.route(cc.kc.Ctx.Pkg))
 			}
@@ -626,7 +626,7 @@ func (cc *irComposeContext) renderNavStack(n *ir.NodeInst) {
 // typeMapFor is the destination's typeMap: its params' type, as the NavType
 // that carries it.
 func typeMapFor(kc *kotlin.KtIRContext, pg *navPageK) string {
-	t := kotlin.IRTypeToKt(pg.params)
+	t := kotlin.IRTypeToKt(kc.Ctx.Pkg, pg.params)
 	if pg.looped() {
 		t += "?"
 	}
@@ -869,11 +869,11 @@ func emitNavCanGoBack(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (s
 }
 
 // emitNavCurrent is `pages.current`: the record of the entry showing.
-func emitNavCurrent(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+func emitNavCurrent(pkg *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 	if len(args) < 1 {
 		return "", nil
 	}
-	if ref := stackRef(args[0], "__current", currentType(args[0]), tr); ref != "" {
+	if ref := stackRef(args[0], "__current", currentType(pkg, args[0]), tr); ref != "" {
 		return ref, nil
 	}
 	return "", nil
@@ -907,9 +907,9 @@ func constUnder(pkg *ir.Package, e ir.Expr, loops []*ir.For) bool {
 
 // currentType is what a stack's `current` reads: a value of the page family,
 // at the type its handle binds.
-func currentType(stack ir.Expr) *ir.Type {
+func currentType(pkg *ir.Package, stack ir.Expr) *ir.Type {
 	t := stack.ExprType()
-	comp, _ := t.Decl.(*ir.Component)
+	comp, _ := t.Decl.In(pkg).(*ir.Component)
 	fn := comp.MethodByIntrinsic("nav.current")
 	if fn == nil || fn.Return == nil {
 		return nil

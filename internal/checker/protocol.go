@@ -50,7 +50,7 @@ func (c *checker) bindProtocols() {
 		case ir.ProtocolRedraw:
 			served, verb = fn.Params[0].Type, "redraws"
 		}
-		comp, _ := served.Decl.(*ir.Component)
+		comp, _ := served.Decl.In(c.pkg).(*ir.Component)
 		switch {
 		case comp == nil || comp.Intrinsic == "":
 			name := "it"

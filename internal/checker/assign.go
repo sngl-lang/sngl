@@ -67,7 +67,7 @@ func structConversionHint(want *ir.Type) string {
 	if want.Kind == ir.TypeList && len(want.Elems) == 1 {
 		elem = want.Elems[0]
 	}
-	sd, ok := elem.Decl.(*ir.StructDef)
+	sd, ok := elem.Decl.Raw.(*ir.StructDef)
 	if !ok || sd.Pkg == nil {
 		return ""
 	}
@@ -75,7 +75,7 @@ func structConversionHint(want *ir.Type) string {
 		if len(fn.Params) != 1 || !exported(fn) || fn.Return == nil || !fn.Return.Equal(want) {
 			continue
 		}
-		from, ok := fn.Params[0].Type.Decl.(*ir.StructDef)
+		from, ok := fn.Params[0].Type.Decl.Raw.(*ir.StructDef)
 		if !ok || fn.Params[0].Type.Kind != ir.TypeStruct {
 			continue
 		}

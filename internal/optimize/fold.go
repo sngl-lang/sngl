@@ -25,7 +25,7 @@ func foldExpr(e ir.Expr, ctx *evalCtx) ir.Expr {
 	// only itself.
 	if _, lambda := e.(*ir.Lambda); !lambda {
 		if val, ok := evalExpr(e, ctx); ok && !ctx.keepsReference(e, val) {
-			if expr := irFromValue(val, e.ExprType()); expr != nil {
+			if expr := irFromValue(ctx.pkg, val, e.ExprType()); expr != nil {
 				return expr
 			}
 		}
@@ -286,7 +286,7 @@ func foldExpr(e ir.Expr, ctx *evalCtx) ir.Expr {
 	// `float(option[float](2.0)) / 10.0` evaluated to nothing whole while both
 	// its operands folded -- and gtk4 emitted the division for cgo to do.
 	if val, ok := evalExpr(e, ctx); ok && !ctx.keepsReference(e, val) {
-		if expr := irFromValue(val, e.ExprType()); expr != nil {
+		if expr := irFromValue(ctx.pkg, val, e.ExprType()); expr != nil {
 			return expr
 		}
 	}
@@ -666,7 +666,7 @@ func settledNullTest(pkg *ir.Package, x *ir.Binary) *ir.Literal {
 		}
 		other = conv.Operand
 	}
-	if !alwaysPresent(other.ExprType()) || !droppable(pkg, other) {
+	if !alwaysPresent(pkg, other.ExprType()) || !droppable(pkg, other) {
 		return nil
 	}
 	return &ir.Literal{Type: ir.TypBool, Value: strconv.FormatBool(x.Op == ast.BinNeq)}
@@ -721,7 +721,7 @@ func boolLiteral(e ir.Expr) (bool, bool) {
 // but also an unbound type parameter, a foreign handle that is a host pointer,
 // and a `remote` still in flight. Listed the other way round, each new kind
 // would join the fold by default and be wrong there in silence.
-func alwaysPresent(t *ir.Type) bool {
+func alwaysPresent(pkg *ir.Package, t *ir.Type) bool {
 	if t == nil {
 		return false
 	}
@@ -734,7 +734,7 @@ func alwaysPresent(t *ir.Type) bool {
 		// pointer more often than not: gtk4's Widget is a GtkWidget*, and a
 		// test's `c.w == null` of a node the program never built folded to
 		// false.
-		sd, _ := t.Decl.(*ir.StructDef)
+		sd, _ := t.Decl.In(pkg).(*ir.StructDef)
 		return sd == nil || sd.Foreign.Path == "" || len(sd.Fields) > 0
 	}
 	return false

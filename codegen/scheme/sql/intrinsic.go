@@ -50,7 +50,7 @@ func generateIntrinsic(_ *buildhost.Recorder, call *ir.Call, args []any) (any, e
 	if ret == nil {
 		return nil, errors.New("sql.generate: no declared return type")
 	}
-	def, _ := ret.Decl.(*ir.StructDef)
+	def, _ := ret.Decl.Raw.(*ir.StructDef)
 	if def == nil {
 		return nil, errors.New("sql.generate: the declared return type is no struct")
 	}

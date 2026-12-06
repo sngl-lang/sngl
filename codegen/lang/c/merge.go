@@ -18,7 +18,7 @@ func (c *Context) merge(n *ir.Call, args []string) (string, bool) {
 	name := funcName(fn)
 	if strings.HasPrefix(fn.Name, "__merge_") {
 		t := fn.Params[0].Type
-		sd, ok := t.Decl.(*ir.StructDef)
+		sd, ok := t.Decl.In(c.Ctx.Pkg).(*ir.StructDef)
 		if !ok || t.Kind != ir.TypeStruct {
 			return "", false
 		}

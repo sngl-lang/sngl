@@ -152,7 +152,7 @@ func mappedRecords(pkg *ir.Package, sp *ir.Spread) (ir.Expr, *ir.Lambda) {
 		return nil, nil
 	}
 	recv := call.Args[0].Value
-	if m, ok := ir.MemberOf(recv.ExprType().Decl, "map"); !ok || m != call.Func.In(pkg) {
+	if m, ok := ir.MemberOf(recv.ExprType().Decl.In(pkg), "map"); !ok || m != call.Func.In(pkg) {
 		return nil, nil
 	}
 	fn, ok := call.Args[1].Value.(*ir.Lambda)

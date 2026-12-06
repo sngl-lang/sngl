@@ -136,7 +136,7 @@ func (g *htmlGen) adoptElemDeclIn(stmts []ir.Stmt) {
 		switch n := s.(type) {
 		case *ir.LocalVar:
 			if n.Type != nil && n.Type.Kind == ir.TypeComponent {
-				if c, ok := n.Type.Decl.(*ir.Component); ok && isElement(c) {
+				if c, ok := n.Type.Decl.In(g.pkg).(*ir.Component); ok && isElement(c) {
 					g.elemDecl = c
 				}
 			}

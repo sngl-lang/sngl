@@ -170,7 +170,7 @@ func resultFailed(t *ir.Type, kind, message, code string) EnumValue {
 // newStructOf is a struct of type t holding vals by field name, its fields in
 // the order t declares them.
 func newStructOf(t *ir.Type, vals map[string]any) *Struct {
-	def, _ := t.Decl.(*ir.StructDef)
+	def, _ := t.Decl.Raw.(*ir.StructDef)
 	s := NewStruct(def, t)
 	fields, _ := ir.FieldsOf(t)
 	for _, f := range fields {

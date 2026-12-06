@@ -131,7 +131,7 @@ func ResolveTargets(pkg *ir.Package, cliLang, cliPlat string, cliOpts map[string
 				if ft == nil || ft.Kind != ir.TypeEnum {
 					continue
 				}
-				if _, err := enumOption(k, v, ft); err != nil {
+				if _, err := enumOption(pkg, k, v, ft); err != nil {
 					return nil, err
 				}
 			}
@@ -246,7 +246,7 @@ func applyCLIOpts(pkg *ir.Package, opts *ir.StructLit, kv map[string]string) err
 			continue
 		}
 		if ft != nil && ft.Kind == ir.TypeEnum {
-			member, err := enumOption(k, v, ft)
+			member, err := enumOption(pkg, k, v, ft)
 			if err != nil {
 				return err
 			}
@@ -298,8 +298,8 @@ func optionFieldType(pkg *ir.Package, opts *ir.StructLit, name string) *ir.Type 
 // in its output block, `optimize=o2`. A name that is no member is refused,
 // naming the members; so is one that carries a payload, which no command line
 // can write.
-func enumOption(name, raw string, t *ir.Type) (ir.Expr, error) {
-	def, _ := t.Decl.(*ir.EnumDef)
+func enumOption(pkg *ir.Package, name, raw string, t *ir.Type) (ir.Expr, error) {
+	def, _ := t.Decl.In(pkg).(*ir.EnumDef)
 	if def == nil {
 		return nil, fmt.Errorf("--opt %s=%q: its type declares no members", name, raw)
 	}

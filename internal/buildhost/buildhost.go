@@ -537,7 +537,7 @@ func (h *Host) exec(rec *Recorder, ow *Owner, call *ir.Call, cmd, prefix, banFla
 	var typ *ir.Type
 	if call != nil && call.Func.In(ow.pkg) != nil && call.Func.In(ow.pkg).Return != nil {
 		typ = call.Func.In(ow.pkg).Return
-		def, _ = typ.Decl.(*ir.StructDef)
+		def, _ = typ.Decl.In(ow.pkg).(*ir.StructDef)
 	}
 	v := interp.NewStruct(def, typ)
 	v.Fields = []interp.Field{{Name: "stdout", Value: st}}

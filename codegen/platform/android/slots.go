@@ -21,13 +21,13 @@ func slotParamName(s *ir.SlotDecl) string {
 
 // composable is what the file calls the @Composable annotation, and receiver
 // the scope the content is composed in, or "".
-func slotParamType(s *ir.SlotDecl, composable, receiver string) string {
+func slotParamType(pkg *ir.Package, s *ir.SlotDecl, composable, receiver string) string {
 	params := make([]string, s.Arity())
 	for i := range params {
 		if entry, v := s.EntryAt(i); entry != nil {
-			params[i] = slotParamType(entry, composable, "")
+			params[i] = slotParamType(pkg, entry, composable, "")
 		} else {
-			params[i] = kotlin.IRTypeToKt(s.Params[v].Type)
+			params[i] = kotlin.IRTypeToKt(pkg, s.Params[v].Type)
 		}
 	}
 	if receiver != "" {
@@ -36,10 +36,10 @@ func slotParamType(s *ir.SlotDecl, composable, receiver string) string {
 	return "(@" + composable + " " + receiver + "(" + strings.Join(params, ", ") + ") -> Unit)?"
 }
 
-func slotParams(comp *ir.Component, composable string, receivers map[*ir.SlotDecl]string) []string {
+func slotParams(pkg *ir.Package, comp *ir.Component, composable string, receivers map[*ir.SlotDecl]string) []string {
 	var out []string
 	for _, s := range comp.Slots {
-		out = append(out, slotParamName(s)+": "+slotParamType(s, composable, receivers[s])+" = null")
+		out = append(out, slotParamName(s)+": "+slotParamType(pkg, s, composable, receivers[s])+" = null")
 	}
 	return out
 }
@@ -110,12 +110,12 @@ func layoutScope(pkg *ir.Package, n *ir.NodeInst) string {
 // eventParamName must agree with the name KtIRContext.EmitText invokes.
 func eventParamName(e string) string { return "on" + strings.ToUpper(e[:1]) + e[1:] }
 
-func eventParams(comp *ir.Component) []string {
+func eventParams(pkg *ir.Package, comp *ir.Component) []string {
 	var out []string
 	for _, e := range comp.Events {
 		types := make([]string, len(e.Params))
 		for i, p := range e.Params {
-			types[i] = kotlin.IRTypeToKt(p.Type)
+			types[i] = kotlin.IRTypeToKt(pkg, p.Type)
 		}
 		out = append(out, eventParamName(e.Name)+": (("+strings.Join(types, ", ")+") -> Unit)? = null")
 	}

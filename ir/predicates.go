@@ -110,7 +110,7 @@ func IsTestType(t *Type) bool {
 	if t == nil || t.Kind != TypeStruct {
 		return false
 	}
-	sd, ok := t.Decl.(*StructDef)
+	sd, ok := t.Decl.Raw.(*StructDef)
 	return ok && sd.Name == "Test" && sd.PkgPath() == "sngl:test"
 }
 
@@ -242,7 +242,7 @@ func ReleaseOf(t *Type) *Func {
 	if t == nil || t.Kind != TypeStruct {
 		return nil
 	}
-	if sd, ok := t.Decl.(*StructDef); ok {
+	if sd, ok := t.Decl.Raw.(*StructDef); ok {
 		return sd.Release
 	}
 	return nil
@@ -270,7 +270,7 @@ func RetainOf(t *Type) *Func {
 	if t == nil || t.Kind != TypeStruct {
 		return nil
 	}
-	if sd, ok := t.Decl.(*StructDef); ok {
+	if sd, ok := t.Decl.Raw.(*StructDef); ok {
 		return sd.Retain
 	}
 	return nil
@@ -364,7 +364,7 @@ func rebuildIncomparable(t *Type, seen []*StructDef) (string, []string) {
 		// the value passed through on the way down.
 		return "", nil
 	case TypeStruct:
-		sd, _ := t.Decl.(*StructDef)
+		sd, _ := t.Decl.Raw.(*StructDef)
 		if sd == nil {
 			// An unresolved struct type: no fields to walk.
 			return t.String(), nil

@@ -54,7 +54,7 @@ func UnitDeclOf(t *Type) *UnitDef {
 	if t == nil || t.Kind != TypeUnit {
 		return nil
 	}
-	ud, _ := t.Decl.(*UnitDef)
+	ud, _ := t.Decl.Raw.(*UnitDef)
 	return ud
 }
 

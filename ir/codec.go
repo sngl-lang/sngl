@@ -190,7 +190,7 @@ func (p *CodecPlan) node(t *Type, format CodecFormat, seen map[string]*Codec) *C
 		if n := seen[key]; n != nil {
 			return n
 		}
-		ed := t.Decl.(*EnumDef)
+		ed := t.Decl.Raw.(*EnumDef)
 		n := &Codec{Kind: CodecEnum, Type: t, Members: ed.Members, ID: len(p.Named)}
 		seen[key] = n
 		p.Named = append(p.Named, n)
@@ -240,7 +240,7 @@ func (p *CodecPlan) node(t *Type, format CodecFormat, seen map[string]*Codec) *C
 // wireName is f's name on the wire, read off the declaration: FieldsOf hands
 // back a fresh field for a generic struct's, which carries no mark.
 func wireName(t *Type, f *StructField, format CodecFormat) string {
-	if sd, ok := t.Decl.(*StructDef); ok {
+	if sd, ok := t.Decl.Raw.(*StructDef); ok {
 		for _, df := range sd.Fields {
 			if df.Name == f.Name {
 				return df.WireName(format)
@@ -250,7 +250,7 @@ func wireName(t *Type, f *StructField, format CodecFormat) string {
 	return f.WireName(format)
 }
 
-func codecKey(t *Type) string { return fmt.Sprintf("%p%s", t.Decl, t) }
+func codecKey(t *Type) string { return fmt.Sprintf("%p%s", t.Decl.Raw, t) }
 
 func codecUnwrap(t *Type) *Type {
 	for t != nil && t.Kind == TypeReadonly && len(t.Elems) == 1 {
@@ -306,7 +306,7 @@ func jsonProblem(t *Type, seen map[string]bool, open bool) string {
 		case IsTimeStruct(t), IsColorStruct(t):
 			return fmt.Sprintf("%s, which has no JSON form yet", t)
 		}
-		sd, ok := t.Decl.(*StructDef)
+		sd, ok := t.Decl.Raw.(*StructDef)
 		if !ok || sd.Builtin != "" || sd.Intrinsic != "" || (sd.Foreign.Name != "" && !sd.Foreign.Marked) {
 			return fmt.Sprintf("%s, a host type with no fields to write", t)
 		}
@@ -341,7 +341,7 @@ func enumProblem(t *Type) string {
 	if PayloadEnum(t) != nil {
 		return fmt.Sprintf("%s, an enum whose members carry payloads, which has no JSON form yet", t)
 	}
-	ed, ok := t.Decl.(*EnumDef)
+	ed, ok := t.Decl.Raw.(*EnumDef)
 	if !ok {
 		return fmt.Sprintf("%s, which has no JSON form", t)
 	}
@@ -373,7 +373,7 @@ func queryProblem(t *Type, open bool) string {
 	if t.Kind != TypeStruct {
 		return ""
 	}
-	sd, ok := t.Decl.(*StructDef)
+	sd, ok := t.Decl.Raw.(*StructDef)
 	if !ok || StringReprStruct(t) {
 		return fmt.Sprintf("%s, which is not a struct of parameters", t)
 	}

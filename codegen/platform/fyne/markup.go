@@ -61,7 +61,7 @@ func markupSpec(pkg *ir.Package, tag string, props map[string]ir.Expr) (*fyneSpe
 		// computed while the program runs -- a run's styles read from data, as
 		// md.document's are -- arrives through this, field by field.
 		sp.Setters["spanStyle"] = "SetSpanStyle"
-		sp.SetterArgs = map[string]func(ir.Expr) []ir.Expr{"spanStyle": spanStyleArgs}
+		sp.SetterArgs = map[string]func(ir.Expr) []ir.Expr{"spanStyle": func(v ir.Expr) []ir.Expr { return spanStyleArgs(pkg, v) }}
 		// A color absent from props may still be written: harvestSpec leaves
 		// out a write reading a temp hoisted after the create.
 		if c, ok := props["color"]; ok && codegen.SpanStyleKnownColor(c) {
@@ -80,8 +80,8 @@ func markupSpec(pkg *ir.Package, tag string, props map[string]ir.Expr) (*fyneSpe
 // strings Go spells their values with, the two decorations, the size in px
 // and the color. A literal hands over its fields; anything else is read a
 // field at a time.
-func spanStyleArgs(v ir.Expr) []ir.Expr {
-	def, _ := v.ExprType().Decl.(*ir.StructDef)
+func spanStyleArgs(pkg *ir.Package, v ir.Expr) []ir.Expr {
+	def, _ := v.ExprType().Decl.In(pkg).(*ir.StructDef)
 	field := func(name string) ir.Expr {
 		var decl *ir.StructField
 		if def != nil {

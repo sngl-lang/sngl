@@ -90,7 +90,7 @@ func queueItem(t *Type) *Type {
 	if len(t.Elems) == 1 {
 		return t.Elems[0]
 	}
-	if sd, ok := t.Decl.(*StructDef); ok && len(sd.InstanceArgs) == 1 {
+	if sd, ok := t.Decl.Raw.(*StructDef); ok && len(sd.InstanceArgs) == 1 {
 		return sd.InstanceArgs[0]
 	}
 	return nil
@@ -140,7 +140,7 @@ func protoKindOf(t *Type, marked ProtoKind) ProtoKind {
 // protoField is f's declared mark, read off the declaration as wireName reads
 // its name.
 func protoField(t *Type, f *StructField) ProtoField {
-	if sd, ok := t.Decl.(*StructDef); ok {
+	if sd, ok := t.Decl.Raw.(*StructDef); ok {
 		for _, df := range sd.Fields {
 			if df.Name == f.Name {
 				return df.Proto
@@ -151,7 +151,7 @@ func protoField(t *Type, f *StructField) ProtoField {
 }
 
 func protoMessage(t *Type) string {
-	if sd, ok := t.Decl.(*StructDef); ok {
+	if sd, ok := t.Decl.Raw.(*StructDef); ok {
 		if sd.InstanceOf != nil && sd.Proto == "" {
 			return sd.InstanceOf.Proto
 		}
@@ -179,7 +179,7 @@ func protoProblem(t *Type, seen map[string]bool, open bool) string {
 	if t.Kind != TypeStruct {
 		return fmt.Sprintf("%s, which is no message", t)
 	}
-	sd, ok := t.Decl.(*StructDef)
+	sd, ok := t.Decl.Raw.(*StructDef)
 	if !ok || sd.Builtin != "" || sd.Intrinsic != "" || IsDateStruct(t) || IsDateTimeStruct(t) || IsTimeStruct(t) || IsColorStruct(t) {
 		return fmt.Sprintf("%s, which has no protobuf form", t)
 	}
@@ -220,7 +220,7 @@ func protoProblem(t *Type, seen map[string]bool, open bool) string {
 // carrying a payload is numbered, apart from every other field of the
 // message, with a payload a oneof can hold.
 func oneofProblem(e *Type, numbers map[int]string, seen map[string]bool, open bool) string {
-	ed := e.Decl.(*EnumDef)
+	ed := e.Decl.Raw.(*EnumDef)
 	if ed.Members[0].Payload != nil {
 		return fmt.Sprintf("%s, a oneof whose first member %s carries a payload: the first is the oneof set to none, and carries nothing", e, ed.Members[0].Name)
 	}

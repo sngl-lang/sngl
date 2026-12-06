@@ -83,15 +83,15 @@ func isIntIR(e ir.Expr) bool {
 // isPluralKeyMapType reports whether t is map[i18n.PluralKey, V].
 // The JS translator lowers such maps to plain objects with string keys,
 // because the JS i18n runtime uses string plural categories exclusively.
-func isPluralKeyMapType(t *ir.Type) bool {
+func isPluralKeyMapType(pkg *ir.Package, t *ir.Type) bool {
 	if t == nil || t.Kind != ir.TypeMap || len(t.Elems) < 1 {
 		return false
 	}
 	k := t.Elems[0]
-	if k == nil || k.Kind != ir.TypeStruct || k.Decl == nil {
+	if k == nil || k.Kind != ir.TypeStruct || k.Decl.In(pkg) == nil {
 		return false
 	}
-	return k.Decl.SymName() == "PluralKey"
+	return k.Decl.In(pkg).SymName() == "PluralKey"
 }
 
 // isBundledImport reports whether a native import is routed through the JS

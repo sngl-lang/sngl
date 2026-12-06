@@ -2347,7 +2347,7 @@ func (g *htmlGen) emitScript(b *strings.Builder) {
 	for _, dv := range stateVars {
 		val := g.literalToJS(dv.Init())
 		if g.irWindow != nil && dv.Sym == ir.Symbol(g.irWindow.Params) {
-			if read := routeParamsJS(g.routePath, g.irWindow.Params.Type, val); read != "" {
+			if read := routeParamsJS(g.pkg, g.routePath, g.irWindow.Params.Type, val); read != "" {
 				stateFields = append(stateFields, dv.Name()+": null")
 				deferredInits = append(deferredInits, struct{ name, value string }{dv.Name(), read})
 				continue
@@ -4527,7 +4527,7 @@ func declineGoModules(pkg *ir.Package, mods []string) error {
 		if e, ok := n.(ir.Expr); ok {
 			if t := e.ExprType(); t != nil {
 				t.Any(func(t *ir.Type) bool {
-					if sd, ok := t.Decl.(*ir.StructDef); ok {
+					if sd, ok := t.Decl.In(pkg).(*ir.StructDef); ok {
 						note(sd.Foreign)
 					}
 					return false

@@ -22,7 +22,7 @@ var passEventTriggers = pass{
 	apply: func(pkg *ir.Package, _ Features, opts Options) error {
 		_ = ir.Walk(pkg, func(n ir.Node) error {
 			if call, ok := n.(*ir.Call); ok && call.Event != "" && call.Receiver != nil {
-				rewriteEventTrigger(call, opts)
+				rewriteEventTrigger(pkg, call, opts)
 			}
 			return nil
 		})
@@ -30,12 +30,12 @@ var passEventTriggers = pass{
 	},
 }
 
-func rewriteEventTrigger(call *ir.Call, opts Options) {
+func rewriteEventTrigger(pkg *ir.Package, call *ir.Call, opts Options) {
 	t := call.Receiver.ExprType()
 	if t == nil || t.Kind != ir.TypeComponent {
 		return
 	}
-	comp, ok := t.Decl.(*ir.Component)
+	comp, ok := t.Decl.In(pkg).(*ir.Component)
 	if !ok {
 		return
 	}

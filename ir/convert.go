@@ -1110,7 +1110,7 @@ func takesReceiver(fn *Func) bool {
 		return false
 	}
 	p := fn.Params[0]
-	return p.Receiver || p.Type.Decl != nil && p.Type.Decl == fn.RecvDecl()
+	return p.Receiver || p.Type.Decl.Raw != nil && p.Type.Decl.Raw == fn.RecvDecl()
 }
 
 // typeArgCallee is callee with the type arguments call was written with.
@@ -1176,9 +1176,9 @@ func (c *converter) convertStructLit(sl *StructLit) *ast.StructExpr {
 		if len(sl.Def.Raw.TypeParams) > 0 && sl.Type != nil && len(sl.Type.Elems) == len(sl.Def.Raw.TypeParams) {
 			se.TypeArgs = c.typeArgExprs(sl.Type.Elems)
 		}
-	} else if sl.Type != nil && sl.Type.Decl != nil {
-		se.Name = sl.Type.Decl.SymName()
-		if ed, ok := sl.Type.Decl.(*EnumDef); ok && len(ed.TypeParams) > 0 && len(sl.Type.Elems) == len(ed.TypeParams) {
+	} else if sl.Type != nil && sl.Type.Decl.Raw != nil {
+		se.Name = sl.Type.Decl.Raw.SymName()
+		if ed, ok := sl.Type.Decl.Raw.(*EnumDef); ok && len(ed.TypeParams) > 0 && len(sl.Type.Elems) == len(ed.TypeParams) {
 			se.TypeArgs = c.typeArgExprs(sl.Type.Elems)
 		}
 	}
@@ -1262,15 +1262,15 @@ func (c *converter) convertType(t *Type) ast.TypeExpr {
 	case TypeStruct, TypeEnum, TypeUnit, TypeComponent, TypeInstance:
 		// An anonymous struct's spelling is its fields: the synthesized name
 		// resolves to nothing where the printed source is read back.
-		if sd, ok := t.Decl.(*StructDef); ok && sd.Anon {
+		if sd, ok := t.Decl.Raw.(*StructDef); ok && sd.Anon {
 			return c.convertAnonStructType(sd)
 		}
 		// Bare `component` carries no declaration — it is the widest component
 		// type, not an unresolved one, so it has a spelling of its own.
 		name := "<invalid>" // anonymous/unresolved declaration, which no source names
 		switch {
-		case t.Decl != nil:
-			name = t.Decl.SymName()
+		case t.Decl.Raw != nil:
+			name = t.Decl.Raw.SymName()
 		case t.Kind == TypeComponent:
 			name = "component"
 		}
@@ -1280,12 +1280,12 @@ func (c *converter) convertType(t *Type) ast.TypeExpr {
 		}
 		// A parameterized struct holds its bound arguments in Elems, in the
 		// declaration order the spelling wants them back in.
-		if sd, ok := t.Decl.(*StructDef); ok && len(sd.TypeParams) > 0 {
+		if sd, ok := t.Decl.Raw.(*StructDef); ok && len(sd.TypeParams) > 0 {
 			for _, e := range t.Elems {
 				nt.TypeArgs = append(nt.TypeArgs, c.convertType(e))
 			}
 		}
-		if ed, ok := t.Decl.(*EnumDef); ok && len(ed.TypeParams) > 0 {
+		if ed, ok := t.Decl.Raw.(*EnumDef); ok && len(ed.TypeParams) > 0 {
 			for _, e := range t.Elems {
 				nt.TypeArgs = append(nt.TypeArgs, c.convertType(e))
 			}
@@ -1293,8 +1293,8 @@ func (c *converter) convertType(t *Type) ast.TypeExpr {
 		return nt
 	case TypeConstraint:
 		nt := &ast.NamedType{Name: "constraint"}
-		if t.Decl != nil {
-			nt.Name = t.Decl.SymName()
+		if t.Decl.Raw != nil {
+			nt.Name = t.Decl.Raw.SymName()
 		}
 		for _, e := range t.Elems {
 			nt.TypeArgs = append(nt.TypeArgs, c.convertType(e))

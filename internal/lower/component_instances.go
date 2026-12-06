@@ -47,7 +47,7 @@ func (st *inlineCompState) instantiateRuntime(n *ir.NodeInst) error {
 		return err
 	}
 	if n.Handle != nil {
-		n.Handle.Type = retypeComponent(n.Handle.Type, c, inst)
+		n.Handle.Type = retypeComponent(st.pkg, n.Handle.Type, c, inst)
 	}
 	n.Component = ir.RefTo(inst)
 	n.Name = inst.Name
@@ -146,17 +146,17 @@ func (st *inlineCompState) declNames() map[string]bool {
 
 // retypeComponent is t with every component type naming from naming to
 // instead: a handle's type, under whatever list or option its count gave it.
-func retypeComponent(t *ir.Type, from, to *ir.Component) *ir.Type {
+func retypeComponent(pkg *ir.Package, t *ir.Type, from, to *ir.Component) *ir.Type {
 	if t == nil {
 		return nil
 	}
-	if t.Kind == ir.TypeComponent && t.Decl == ir.Symbol(from) {
+	if t.Kind == ir.TypeComponent && t.Decl.In(pkg) == ir.Symbol(from) {
 		cp := *t
-		cp.Decl = to
+		cp.Decl = ir.SymRef(to)
 		cp.Elems = nil
 		return &cp
 	}
-	return t.MapChildren(func(c *ir.Type) *ir.Type { return retypeComponent(c, from, to) })
+	return t.MapChildren(func(c *ir.Type) *ir.Type { return retypeComponent(pkg, c, from, to) })
 }
 
 // retypeThis makes a method of inst, a copy of c, take the copy as its
@@ -167,14 +167,14 @@ func retypeThis(pkg *ir.Package, inst, c *ir.Component) {
 	for _, f := range inst.Funcs {
 		for _, p := range append([]*ir.Param{f.RecvParam}, f.Params...) {
 			if p != nil {
-				p.Type = retypeComponent(p.Type, c, inst)
+				p.Type = retypeComponent(pkg, p.Type, c, inst)
 			}
 		}
 	}
 	_ = ir.Walk(inst, func(n ir.Node) error {
 		if id, ok := n.(*ir.Ident); ok && id.Sym.In(pkg) == ir.Symbol(c) {
 			id.Sym = ir.SymRef(inst)
-			id.Type = retypeComponent(id.Type, c, inst)
+			id.Type = retypeComponent(pkg, id.Type, c, inst)
 		}
 		return nil
 	})

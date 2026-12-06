@@ -60,7 +60,7 @@ func testedComponents(pkg *ir.Package, opts Options) []*ir.Component {
 			continue
 		}
 		for _, p := range fn.Params {
-			if c, ok := p.Type.Decl.(*ir.Component); ok && params[p] && !slices.Contains(out, c) {
+			if c, ok := p.Type.Decl.In(pkg).(*ir.Component); ok && params[p] && !slices.Contains(out, c) {
 				out = append(out, c)
 			}
 		}
@@ -101,7 +101,7 @@ func testReachedIDs(pkg *ir.Package, comp *ir.Component) map[string]bool {
 			if !ok || !written[sel.Field] {
 				return nil
 			}
-			if t := unnarrowed(sel.Operand).ExprType(); t != nil && t.Kind == ir.TypeComponent && t.Decl == comp {
+			if t := unnarrowed(sel.Operand).ExprType(); t != nil && t.Kind == ir.TypeComponent && t.Decl.In(pkg) == comp {
 				out[sel.Field] = true
 			}
 			return nil
@@ -247,7 +247,7 @@ func renameForeignTestIDs(pkg *ir.Package, keepers map[string]*ir.Component, bod
 			return nil
 		}
 		if t := unnarrowed(sel.Operand).ExprType(); t != nil && t.Kind == ir.TypeComponent {
-			if c, ok := t.Decl.(*ir.Component); ok {
+			if c, ok := t.Decl.In(pkg).(*ir.Component); ok {
 				if name, ok := members[c][sel.Field]; ok {
 					sel.Field = name
 				}

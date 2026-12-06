@@ -520,7 +520,7 @@ func TypeFamily(t *Type) *Component {
 	if t == nil || t.Kind != TypeComponent {
 		return nil
 	}
-	if f, ok := t.Decl.(*Component); ok && (f.IsFamily() || f.Data) {
+	if f, ok := t.Decl.Raw.(*Component); ok && (f.IsFamily() || f.Data) {
 		return f
 	}
 	return nil
@@ -1299,7 +1299,7 @@ func (f *Func) RecvDecl() Symbol {
 	if f.Receiver == nil {
 		return nil
 	}
-	return f.Receiver.Decl
+	return f.Receiver.Decl.Raw
 }
 
 // OnComponent reports whether f is a method of a component, whose receiver is
@@ -1334,13 +1334,13 @@ func (f *Func) IsStatic() bool {
 	if t.Kind == TypeRef && len(t.Elems) == 1 {
 		t = t.Elems[0]
 	}
-	if t.Decl == nil {
+	if t.Decl.Raw == nil {
 		return true
 	}
-	if t.Decl == recv {
+	if t.Decl.Raw == recv {
 		return false
 	}
-	sd, ok := t.Decl.(*StructDef)
+	sd, ok := t.Decl.Raw.(*StructDef)
 	return !ok || sd.InstanceOf == nil || Symbol(sd.InstanceOf) != recv
 }
 
@@ -1350,8 +1350,8 @@ func receiverName(t *Type) string {
 	if t == nil {
 		return ""
 	}
-	if t.Decl != nil {
-		return t.Decl.SymName()
+	if t.Decl.Raw != nil {
+		return t.Decl.Raw.SymName()
 	}
 	switch t.Kind {
 	case TypeList:
@@ -1381,7 +1381,7 @@ func receiverName(t *Type) string {
 // what the method is called: invalid, carrying the name, which is all a
 // reader takes off one.
 func ReceiverNamed(name string) *Type {
-	return &Type{Kind: TypeInvalid, Decl: &Namespace{Name: name}}
+	return &Type{Kind: TypeInvalid, Decl: SymRef(&Namespace{Name: name})}
 }
 
 func (f *Func) IsExported() bool {
@@ -1627,7 +1627,7 @@ func (c *Component) RestSlot() *SlotDecl {
 }
 
 func (c *Component) SymName() string { return c.Name }
-func (c *Component) SymType() *Type  { return &Type{Kind: TypeComponent, Decl: c} }
+func (c *Component) SymType() *Type  { return &Type{Kind: TypeComponent, Decl: SymRef(c)} }
 
 // IsExported reports whether the component is part of its package's
 // public API.
@@ -2043,7 +2043,7 @@ func (s *StructDef) FieldList() []*StructField { return s.Fields }
 func (s *StructDef) IsExported() bool { return isExportedName(s.Name) }
 
 func (s *StructDef) SymType() *Type {
-	t := &Type{Kind: TypeStruct, Decl: s}
+	t := &Type{Kind: TypeStruct, Decl: SymRef(s)}
 	if s.Foreign.Name != "" {
 		t.Meta = s.Foreign.Name
 	}
@@ -2104,7 +2104,7 @@ type EnumDef struct {
 }
 
 func (e *EnumDef) SymName() string { return e.Name }
-func (e *EnumDef) SymType() *Type  { return &Type{Kind: TypeEnum, Decl: e} }
+func (e *EnumDef) SymType() *Type  { return &Type{Kind: TypeEnum, Decl: SymRef(e)} }
 
 // IsExported reports whether the enum is part of its package's public API.
 func (e *EnumDef) IsExported() bool { return isExportedName(e.Name) }
@@ -2151,7 +2151,7 @@ type UnitDef struct {
 
 func (u *UnitDef) SymName() string           { return u.Name }
 func (u *UnitDef) FieldList() []*StructField { return u.Fields }
-func (u *UnitDef) SymType() *Type            { return &Type{Kind: TypeUnit, Decl: u} }
+func (u *UnitDef) SymType() *Type            { return &Type{Kind: TypeUnit, Decl: SymRef(u)} }
 
 // IsExported reports whether the unit is part of its package's public API.
 func (u *UnitDef) IsExported() bool { return isExportedName(u.Name) }

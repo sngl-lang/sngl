@@ -15,7 +15,7 @@ func ResolveMethod(scope *Scope, receiver *Type, field string) (*Func, *Type, bo
 	if fn := ConstraintMethod(receiver, field); fn != nil {
 		return fn, receiver, true
 	}
-	if sym, ok := receiver.Decl.(Symbol); ok {
+	if sym, ok := receiver.Decl.Raw.(Symbol); ok {
 		if fn, ok := MethodOn(scope, sym, field); ok {
 			return fn, receiver, true
 		}
@@ -46,7 +46,7 @@ func ResolveMethod(scope *Scope, receiver *Type, field string) (*Func, *Type, bo
 	// still wins.
 	if receiver.Kind == TypeOption && len(receiver.Elems) == 1 &&
 		receiver.Elems[0] != nil && receiver.Elems[0].Kind == TypeStruct {
-		if sym, ok := receiver.Elems[0].Decl.(Symbol); ok {
+		if sym, ok := receiver.Elems[0].Decl.Raw.(Symbol); ok {
 			if fn, ok := MethodOn(scope, sym, field); ok {
 				return fn, receiver.Elems[0], true
 			}
@@ -61,7 +61,7 @@ func IsFormatArgs(t *Type) bool {
 	if t == nil || t.Kind != TypeStruct || len(t.Elems) != 1 {
 		return false
 	}
-	sd, ok := t.Decl.(*StructDef)
+	sd, ok := t.Decl.Raw.(*StructDef)
 	return ok && sd.Builtin == BuiltinFormatArgs
 }
 
@@ -278,7 +278,7 @@ func DefaultFormat(t *Type) *Func {
 	if t == nil {
 		return nil
 	}
-	switch d := t.Decl.(type) {
+	switch d := t.Decl.Raw.(type) {
 	case *EnumDef:
 		if !d.Carries() && len(t.Elems) == 0 {
 			return d.Format

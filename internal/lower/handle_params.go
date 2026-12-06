@@ -215,7 +215,7 @@ func (st *handleParams) testHandle(sel *ir.Select) *ir.NodeInst {
 	if p, ok := id.Sym.In(st.pkg).(*ir.Param); !ok || !st.tests[p] {
 		return nil
 	}
-	comp := componentOf(id)
+	comp := componentOf(st.pkg, id)
 	if comp == nil {
 		return nil
 	}
@@ -234,7 +234,7 @@ func boundThrough(pkg *ir.Package, target, arg ir.Expr) ir.Expr {
 	if !ok {
 		return ir.CloneExprSharingDecls(target)
 	}
-	comp := componentOf(sel.Operand)
+	comp := componentOf(pkg, sel.Operand)
 	if comp == nil {
 		return ir.CloneExprSharingDecls(target)
 	}

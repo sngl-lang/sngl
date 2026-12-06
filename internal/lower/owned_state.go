@@ -170,7 +170,7 @@ func ownedState(pkg *ir.Package, comps []*ir.Component, roots []any) error {
 
 func (st *ownedStateRun) effectComponent() *ir.Component {
 	if st.effect == nil {
-		st.effect = effectComponent()
+		st.effect = effectComponent(st.pkg)
 	}
 	return st.effect
 }
@@ -180,9 +180,9 @@ func (st *ownedStateRun) effectComponent() *ir.Component {
 // a program that writes no effect does not reach the declaration, so the
 // build shares the library's own, and a pass flagging the component behind a
 // node (InlineComponents' RuntimeInstance) would write the library.
-func effectComponent() *ir.Component {
+func effectComponent(pkg *ir.Package) *ir.Component {
 	if t := ir.Published().ApplicationType(); t != nil {
-		if app, ok := t.Decl.(*ir.Component); ok && app.Pkg != nil {
+		if app, ok := t.Decl.In(pkg).(*ir.Component); ok && app.Pkg != nil {
 			for _, c := range app.Pkg.Components {
 				if c.Builtin == ir.BuiltinEffect {
 					cp := *c
@@ -696,7 +696,7 @@ func (st *ownedStateRun) assigned(a *ir.Assign) *ir.Var {
 			return v
 		}
 	case *ir.Select:
-		if comp, ok := t.Operand.ExprType().Decl.(*ir.Component); ok && t.Operand.ExprType().Kind == ir.TypeComponent {
+		if comp, ok := t.Operand.ExprType().Decl.In(st.pkg).(*ir.Component); ok && t.Operand.ExprType().Kind == ir.TypeComponent {
 			if i := slices.IndexFunc(comp.Vars, func(v *ir.Var) bool { return v.Name == t.Field }); i >= 0 && st.owned[comp.Vars[i]] {
 				return comp.Vars[i]
 			}

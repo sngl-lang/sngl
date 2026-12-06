@@ -162,7 +162,7 @@ func soleInstances(pkg *ir.Package, caps Features, opts Options) map[*ir.Compone
 			if p.Type == nil {
 				continue
 			}
-			if c, ok := p.Type.Decl.(*ir.Component); ok {
+			if c, ok := p.Type.Decl.In(pkg).(*ir.Component); ok {
 				tested[c] = true
 			}
 		}
@@ -1246,7 +1246,7 @@ func bindEventParams(pkg *ir.Package, stmts []ir.Stmt, params []*ir.Param, args 
 		}
 		if i < len(args) {
 			bindings[p] = args[i].Value
-			if f, ok := soleFieldGiven(p.Type, args[i].Value); ok {
+			if f, ok := soleFieldGiven(pkg, p.Type, args[i].Value); ok {
 				payloadValues[field{p, f}] = args[i].Value
 			}
 			// A payload the wrapper builds in place is read field by field,
@@ -1362,11 +1362,11 @@ func payloadFieldStable(pkg *ir.Package, e ir.Expr) bool {
 // with no event to pass has only the second — so the handler's read of the
 // field resolves to it. Anything else (a payload passed as itself, a payload
 // of more than one field) is left to the ordinary parameter binding.
-func soleFieldGiven(payload *ir.Type, arg ir.Expr) (string, bool) {
+func soleFieldGiven(pkg *ir.Package, payload *ir.Type, arg ir.Expr) (string, bool) {
 	if payload == nil || payload.Kind != ir.TypeStruct || arg == nil {
 		return "", false
 	}
-	sd, ok := payload.Decl.(*ir.StructDef)
+	sd, ok := payload.Decl.In(pkg).(*ir.StructDef)
 	if !ok || len(sd.Fields) != 1 {
 		return "", false
 	}

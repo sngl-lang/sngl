@@ -104,7 +104,7 @@ func spreadFieldsOf(operand ir.Expr) ([]spreadField, bool) {
 	t := exprType(operand)
 	var sd *ir.StructDef
 	if t != nil && t.Kind == ir.TypeStruct {
-		sd, _ = t.Decl.(*ir.StructDef)
+		sd, _ = t.Decl.Raw.(*ir.StructDef)
 	}
 	// A T a constraint gives fields spreads them: they are all
 	// a generic body knows the value has.

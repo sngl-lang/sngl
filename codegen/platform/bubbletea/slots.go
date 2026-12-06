@@ -35,22 +35,22 @@ func slotParamName(s *ir.SlotDecl) string {
 	return bindName(s.Name)
 }
 
-func slotFuncType(s *ir.SlotDecl) string {
+func slotFuncType(pkg *ir.Package, s *ir.SlotDecl) string {
 	params := make([]string, s.Arity())
 	for i := range params {
 		if entry, v := s.EntryAt(i); entry != nil {
-			params[i] = slotFuncType(entry)
+			params[i] = slotFuncType(pkg, entry)
 		} else {
-			params[i] = golang.IRTypeToGo(s.Params[v].Type)
+			params[i] = golang.IRTypeToGo(pkg, s.Params[v].Type)
 		}
 	}
 	return "func(" + strings.Join(params, ", ") + ") string"
 }
 
-func slotParams(comp *ir.Component) []string {
+func slotParams(pkg *ir.Package, comp *ir.Component) []string {
 	var out []string
 	for _, s := range comp.Slots {
-		out = append(out, slotParamName(s)+" "+slotFuncType(s))
+		out = append(out, slotParamName(s)+" "+slotFuncType(pkg, s))
 	}
 	return out
 }
@@ -83,12 +83,12 @@ func (vc *irViewContext) slotFunc(name string, decl *ir.SlotDecl, sc *ir.SlotCon
 		entry, v := decl.EntryAt(i)
 		typ := ""
 		if entry != nil {
-			typ = slotFuncType(entry)
+			typ = slotFuncType(saved.Ctx.Pkg, entry)
 			if b := entryBinding(body, entry); b != "" {
 				bound = b
 			}
 		} else {
-			typ = golang.IRTypeToGo(decl.Params[v].Type)
+			typ = golang.IRTypeToGo(vc.ctx.Pkg, decl.Params[v].Type)
 			if sc != nil && v < len(sc.Params) {
 				bound = sc.Params[v].Name
 			}

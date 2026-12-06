@@ -164,7 +164,7 @@ func (st *handleParams) passesProps(fn *ir.Func, calls []*ir.Call) bool {
 			if a.Name != "" && a.Name != fn.Params[i].Name {
 				return false
 			}
-			if nodeParam(fn.Params[i]) != nil && !isPath(a.Value) {
+			if nodeParam(st.pkg, fn.Params[i]) != nil && !isPath(a.Value) {
 				return false
 			}
 		}
@@ -172,11 +172,11 @@ func (st *handleParams) passesProps(fn *ir.Func, calls []*ir.Call) bool {
 	return true
 }
 
-func nodeParam(p *ir.Param) *ir.Component {
+func nodeParam(pkg *ir.Package, p *ir.Param) *ir.Component {
 	if p.Type == nil || p.Type.Kind != ir.TypeComponent {
 		return nil
 	}
-	c, _ := p.Type.Decl.(*ir.Component)
+	c, _ := p.Type.Decl.In(pkg).(*ir.Component)
 	return c
 }
 
@@ -215,7 +215,7 @@ func (st *handleParams) specializePropParams(fn *ir.Func, calls []*ir.Call) bool
 		if !ok || written[p] || !own[p] {
 			return nil, false
 		}
-		comp := nodeParam(p)
+		comp := nodeParam(st.pkg, p)
 		if comp == nil || !slices.ContainsFunc(comp.Props, func(q *ir.Prop) bool { return q.Name == sel.Field }) {
 			return nil, false
 		}

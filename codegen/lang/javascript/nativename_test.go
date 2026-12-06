@@ -78,7 +78,7 @@ func TestEnumMemberKeepsSnglNameForOtherSchemes(t *testing.T) {
 			{Name: "Green", Value: &ir.Literal{Value: "1", Type: &ir.Type{Kind: ir.TypeInt}}},
 		},
 	}
-	if src, ok := nativeEnumMemberJS(&ir.Type{Kind: ir.TypeEnum, Decl: ed}, "Green"); ok {
+	if src, ok := nativeEnumMemberJS(nil, &ir.Type{Kind: ir.TypeEnum, Decl: ir.SymRef(ed)}, "Green"); ok {
 		t.Errorf("nativeEnumMemberJS = %s, want no erasure", src)
 	}
 }

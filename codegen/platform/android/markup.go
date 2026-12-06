@@ -393,7 +393,7 @@ func (cc *irComposeContext) tokenColor(kind ir.Expr) string {
 		}
 		return ""
 	}
-	ed, ok := kind.ExprType().Decl.(*ir.EnumDef)
+	ed, ok := kind.ExprType().Decl.In(cc.kc.Ctx.Pkg).(*ir.EnumDef)
 	if !ok || ed == nil {
 		return ""
 	}

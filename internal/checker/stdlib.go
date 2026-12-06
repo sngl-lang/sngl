@@ -658,7 +658,7 @@ func (c *checker) isMacroSig(t *ir.Type) bool {
 	if t == nil || t.Kind != ir.TypeStruct {
 		return false
 	}
-	sd, ok := t.Decl.(*ir.StructDef)
+	sd, ok := t.Decl.In(c.pkg).(*ir.StructDef)
 	if !ok {
 		return false
 	}

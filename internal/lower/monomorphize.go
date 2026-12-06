@@ -312,7 +312,7 @@ func (m *monomorph) instance(fn *ir.Func, b map[string]*ir.Type) *ir.Func {
 	// `box[T].from` at T=int is box[int]'s, and the struct pass makes that
 	// box__int's.
 	if r := fn.Receiver; r != nil && len(fn.RecvTypeParams) > 0 && len(r.Elems) == 0 {
-		if sd, ok := r.Decl.(*ir.StructDef); ok && len(sd.TypeParams) == len(fn.RecvTypeParams) {
+		if sd, ok := r.Decl.In(m.pkg).(*ir.StructDef); ok && len(sd.TypeParams) == len(fn.RecvTypeParams) {
 			cp := *r
 			cp.Elems = args[:len(fn.RecvTypeParams)]
 			inst.Receiver = &cp

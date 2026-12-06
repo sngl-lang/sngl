@@ -273,14 +273,14 @@ func structDefOf(pkg *ir.Package, sl *ir.StructLit) *ir.StructDef {
 		return sl.Def.In(pkg)
 	}
 	if sl.Type != nil {
-		if sd, ok := sl.Type.Decl.(*ir.StructDef); ok {
+		if sd, ok := sl.Type.Decl.In(pkg).(*ir.StructDef); ok {
 			return sd
 		}
 	}
 	for _, f := range sl.Fields {
 		if f.Spread && f.Value != nil {
 			if t := f.Value.ExprType(); t != nil {
-				if sd, ok := t.Decl.(*ir.StructDef); ok {
+				if sd, ok := t.Decl.In(pkg).(*ir.StructDef); ok {
 					return sd
 				}
 			}

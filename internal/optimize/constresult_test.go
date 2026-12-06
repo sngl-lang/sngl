@@ -134,7 +134,7 @@ func TestDurationKeepsItsUnit(t *testing.T) {
 	if want == nil || want.Kind != ir.TypeUnit {
 		t.Fatalf("time.Duration imported as %v, want a unit type", want)
 	}
-	if got := unitBuiltin(want); got != ir.BuiltinDuration {
+	if got := unitBuiltin(nil, want); got != ir.BuiltinDuration {
 		t.Fatalf("time.Duration imported as a unit marked %q, want duration", got)
 	}
 
@@ -151,11 +151,11 @@ func TestDurationKeepsItsUnit(t *testing.T) {
 }
 
 // unitBuiltin is the #[builtin] mark on a unit type's declaration.
-func unitBuiltin(t *ir.Type) ir.BuiltinKind {
+func unitBuiltin(pkg *ir.Package, t *ir.Type) ir.BuiltinKind {
 	if t == nil || t.Kind != ir.TypeUnit {
 		return ir.BuiltinNone
 	}
-	ud, _ := t.Decl.(*ir.UnitDef)
+	ud, _ := t.Decl.In(pkg).(*ir.UnitDef)
 	if ud == nil {
 		return ir.BuiltinNone
 	}
