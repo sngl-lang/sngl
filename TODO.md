@@ -106,7 +106,6 @@ sngl build --opt env=prod
 1. [X] **Build options** on a `const` (a `component const` and a list value are not done). The mark, the checker's rule for what may carry it, the build writing the command line's value, `--opt` routed to a declared option first and to today's generator options while those exist.
 2. [X] **Artifacts and hosts** over today's backends, one host per artifact: the `build.program` and `ui.surface` families, `ui.window` in `ui.surface`, `--target` on `generate`, `build` and `run`. `go.binary`, `c.binary`, `android.app`, `html.site`; `gtk4.app`, `fyne.app`, `win32.app`, `bubbletea.program`, `html.server`. Left for the steps below:
    - `root` still takes a surface (`checker.familyAccepts`, `ir.HoldsSurfaces`), for the programs `output` builds; step 5 removes both.
-   - `host` is not provided yet; step 4, where it replaces `PLATFORM`.
    - An artifact's props repeat the options of `output` and of its language's and platform's nodes, which stay the schema until step 5 moves them.
    - `android.app`'s `color` is the platform's hex string, not a `color`.
    - `go.library`; `main` is still the command's (`sngl build` sets it), not the artifact's.
@@ -119,7 +118,10 @@ sngl build --opt env=prod
    - `id` reaches android's `package` only (no other artifact has an id option), and `color` is android's hex string.
    - Content cannot hold state the app's own props read (`title="Count {count}"` with `var count` in the block): a node's arguments do not see its block, as for `ui.window`. The design's calculator example assumes they do.
    - A `ui.app` beside explicit roots: `--platform` builds the app, a build with no flags the roots; unspecified.
-4. [ ] **`host` replaces `PLATFORM` and `LANGUAGE`** in the library and the examples.
+4. [X] **`host`**, a compile-time context `sngl:builtin` declares as `component const host build.platform = PLATFORM`; the examples, the website and the docs read it in place of `PLATFORM`. The library read neither. Left:
+   - Its values are the platforms' nodes, `host == gtk4.platform`, not the design's `gtk4.host`: renaming the node renames every `[platform]` override and belongs with step 5's sweep, if the name is wanted.
+   - No host provides it: with one host to a build the root value is the host's. `gtk4.app` providing `host(gtk4.platform)` to its content is for several hosts in one binary.
+   - `PLATFORM` and `LANGUAGE` are still declared, for the fixtures step 5 migrates. What replaces `LANGUAGE` is not designed: nothing in the library or the examples reads it, and the language is the artifact's rather than the host's.
 5. [ ] **Migrate** every fixture, golden, script, example and doc off `output`; remove `output`, `ir.Output`, `--lang`, and the spec's section. The test launcher keeps its own way to pick a platform's second language (gtk4 and win32 in C). Full rerecord.
 6. [ ] Before merge: `go tool verify` green, MR description, this file deleted.
 

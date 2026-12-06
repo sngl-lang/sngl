@@ -106,6 +106,11 @@ type Config struct {
 	// requestPureNativeFunc evaluates it on its own: the same approximation
 	// hasUnresolvedNativeCall is allowed.
 	nativeSettled bool
+
+	// reach is what the first Optimize found the target to reach, kept for
+	// the question a fold asks of it after: whether anything provides a
+	// compile-time context (evalExpr).
+	reach *ir.Reached
 }
 
 // FileAsset records a file that must be copied to the output directory.
@@ -117,8 +122,11 @@ type FileAsset struct {
 
 // evalCtx carries state needed during optimization.
 type evalCtx struct {
-	platform      string
-	language      string
+	platform string
+	language string
+	// reach is Config.reach; nil where no build's reach is known, and then
+	// no context read folds.
+	reach         *ir.Reached
 	dir           string
 	noCacheBust   bool
 	noTernary     bool
@@ -300,6 +308,9 @@ func Optimize(pkg *ir.Package, cfg *Config) error {
 	// A phase reads the bodies of the program's declarations where they
 	// stand, so a shared build has none of them unread.
 	ir.ResolveLists(pkg)
+	if cfg.runs == 0 {
+		cfg.reach = reach
+	}
 	// A data family's slot is read as the list its call site's population
 	// renders, built before anything folds: the prop is otherwise unwritten,
 	// and would fold to its empty default. A second run finds no population
@@ -915,6 +926,7 @@ func (r *optimizerRun) newCtx(pkg *ir.Package) *evalCtx {
 		nativeErr:       r.cfg.nativeErr,
 		platform:        r.cfg.Platform,
 		language:        r.cfg.Language,
+		reach:           r.cfg.reach,
 		dir:             r.cfg.Dir,
 		noCacheBust:     r.cfg.NoCacheBust,
 		noTernary:       pkg.NoTernary,

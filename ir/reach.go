@@ -13,6 +13,15 @@ type Reached struct {
 	queue []Symbol
 	t     target
 	root  *Package
+	// provided is every context a reached provider sets.
+	provided map[*Context]bool
+}
+
+// Provides reports whether anything the target reaches provides ctx: a
+// compile-time context nothing provides is its default wherever it is read.
+// A nil *Reached, which reaches everything, provides every context.
+func (r *Reached) Provides(ctx Ref[*Context]) bool {
+	return r == nil || r.provided[ctx.Raw]
 }
 
 // ReachedFrom walks pkg for the target named by platform and language.
@@ -224,6 +233,13 @@ func (r *Reached) visit(n Node) error {
 		r.typ(e.ExprType())
 	}
 	switch x := n.(type) {
+	case *ContextProvider:
+		if x.Ref.Raw != nil {
+			if r.provided == nil {
+				r.provided = map[*Context]bool{}
+			}
+			r.provided[x.Ref.Raw] = true
+		}
 	case *Ident:
 		if x.Sym.Raw != nil {
 			r.add(x.Sym.Raw)

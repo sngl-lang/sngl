@@ -191,7 +191,7 @@ component PlatformCarousel() ui.node {
 }
 
 component PageLayout(title = "", currentHref = "", children ...component) ui.node {
-    if PLATFORM == html.platform {
+    if host == html.platform {
         html.div(class="site") {
             html.div(innerHTML="<input type='checkbox' id='nav-toggle' class='nav-toggle'><label class='nav-hamburger' for='nav-toggle'>&#9776;</label>")
             NavSidebar(currentHref=currentHref)
@@ -227,7 +227,7 @@ component PageLayout(title = "", currentHref = "", children ...component) ui.nod
 }
 
 component PlaygroundContent() ui.node {
-    if PLATFORM == html.platform {
+    if host == html.platform {
         html.link(rel="stylesheet", href=pgAssets.path("playground.css"))
         html.link(rel="stylesheet", href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css")
         html.div(class="playground-toolbar") {
@@ -278,7 +278,7 @@ component PlaygroundContent() ui.node {
 }
 
 component TutorialContent() ui.node {
-    if PLATFORM == html.platform {
+    if host == html.platform {
         html.link(rel="stylesheet", href=pgAssets.path("playground.css"))
         html.link(rel="stylesheet", href=pgAssets.path("tutorial.css"))
         html.div(class="tutorial-layout") {

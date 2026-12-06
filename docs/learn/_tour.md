@@ -706,9 +706,9 @@ ui.window {
 
 ## Customizing Components Per Platform
 
-`PLATFORM` is the target this build is for, and every target's package carries its own identity — `html.platform`, `bubbletea.platform` — so `if PLATFORM == html.platform { … }` gates a body on the target. The comparison folds at build time and the branch not taken is removed, which makes this the escape hatch for "mostly shared, slightly different per target": a real `<details>` widget on the web, an inline print on a TUI, the default layout everywhere else.
+`host` is the platform showing this part of the program, and every target's package carries its own identity — `html.platform`, `bubbletea.platform` — so `if host == html.platform { … }` gates a body on the target. The comparison folds at build time and the branch not taken is removed, which makes this the escape hatch for "mostly shared, slightly different per target": a real `<details>` widget on the web, an inline print on a TUI, the default layout everywhere else.
 
-`PLATFORM` is not a string, so `PLATFORM == "html"` does not compile — a misspelled target name is an error rather than a branch that is silently never taken.
+`host` is not a string, so `host == "html"` does not compile — a misspelled target name is an error rather than a branch that is silently never taken.
 
 `Collapsible` below ships three renderings:
 
@@ -724,12 +724,12 @@ import "sngl:platform/html"
 import ui "sngl:ui"
 
 component Collapsible(title = "", body = "") ui.node {
-    if PLATFORM == html.platform {
+    if host == html.platform {
         html.details(style=html.css({padding=8px, background=#e0f7fa, borderRadius=6px})) {
             html.summary(innerText=title, style=html.css({fontWeight=bold}))
             html.p(innerText=body, style=html.css({marginTop=6px, color=#555555}))
         }
-    } else if PLATFORM == bubbletea.platform {
+    } else if host == bubbletea.platform {
         ui.text(value="[" + title + "] " + body)
     } else {
         ui.vbox(style={gap=4px, padding=10px, background=#fff8dc, borderRadius=6px}) {
@@ -743,7 +743,7 @@ ui.window {
     ui.vbox(style={gap=8px, padding=16px}) {
         ui.text(value="Each row renders differently per platform.", style={color=#555555})
         ui.text(value="In this HTML playground: click to expand.", style={color=#555555})
-        Collapsible(title="Why gate on PLATFORM?", body="One component adapts without forking the whole tree.")
+        Collapsible(title="Why gate on host?", body="One component adapts without forking the whole tree.")
         Collapsible(title="What happens elsewhere?", body="BubbleTea prints inline; the desktop and Android targets use the default body.")
     }
 }

@@ -38,7 +38,7 @@ about strings.
 turns a character into a `Glyph` — seven booleans and a decimal point.
 `canvas.sngl` paints each Glyph as seven rectangles on a `sngl:ui/draw` canvas;
 `ascii.sngl` renders the same Glyph as three rows of `_` and `|` inside a
-box-drawing frame. `readout.sngl` picks between them on `PLATFORM == bubbletea.platform`, which folds at build time — the web build carries no box
+box-drawing frame. `readout.sngl` picks between them on `host == bubbletea.platform`, which folds at build time — the web build carries no box
 characters and the terminal build carries no canvas.
 
 **The keypad is data.** `keypad/key.sngl` declares a `Key` carrying what

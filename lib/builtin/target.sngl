@@ -16,3 +16,10 @@ const PLATFORM build.platform
 // sngl:build's `language` family. Behaves like PLATFORM in every respect.
 #[_builtin(targetLanguage)]
 const LANGUAGE build.language
+
+// The platform showing this part of the tree: `host == html.platform`. It is
+// a compile-time context, so a read of it is a constant and a comparison folds
+// at build time, the branch not taken removed; a component reached under two
+// values is built once for each. Its value at the root is the platform the
+// build is for.
+component const host build.platform = PLATFORM

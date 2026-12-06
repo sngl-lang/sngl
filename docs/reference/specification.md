@@ -1041,18 +1041,20 @@ Apart from `bool`, everything predeclared is an ordinary declaration
 in `sngl:builtin`: the scalar and collection types (`int`, `float`, `string`,
 `color`, `list`, `map`, `option`, `ref`, `iter`) with their methods; the
 constraint `any`; the constants
-`true`, `false`, `null`, `PLATFORM` and `LANGUAGE`; the `platform` and
-`language` target-identity types; the `error` type; and the compiler's node
+`true`, `false`, `null`, `PLATFORM` and `LANGUAGE`; the compile-time context
+`host`; the `platform` and `language` target-identity types; the `error` type; and the compiler's node
 constructs `output`, `effect`, `context` and `boundary`. That package is in
 scope in every file implicitly and cannot be imported explicitly; it is the
 only implicit import in the language.
 
-`PLATFORM` and `LANGUAGE` name the target a build is producing. Their types are
+`host` is the platform showing the part of the tree that reads it, a
+[compile-time context](#contexts) declared `component const host platform = PLATFORM`: at the root it is the platform a build is producing. `PLATFORM` and
+`LANGUAGE` name the target a build is producing. Their types are
 `platform` and `language`, which have no literal: a value of one is the
 build-target node a target's own package declares, read as a value, so a
 platform is compared as
-`PLATFORM == html.platform` (after `import html "sngl:platform/html"`), and
-`PLATFORM == "html"` is a type error. The comparison folds at build time and
+`host == html.platform` (after `import html "sngl:platform/html"`), and
+`host == "html"` is a type error. The comparison folds at build time and
 the branch not taken is removed. See
 [Target-dependent code](#target-dependent-code).
 
@@ -1831,7 +1833,7 @@ The condition must be `bool`; a parameterless `bool`-returning
 computed is called implicitly. The `if` body and the optional `else` body are
 each their own scope; `else if` chains without nesting braces.
 
-A comparison of `PLATFORM` or `LANGUAGE` against a target identity folds at
+A comparison of `host`, `PLATFORM` or `LANGUAGE` against a target identity folds at
 build time, so the branch not taken is removed rather than tested at run time
 (see [Target-dependent code](#target-dependent-code)).
 
@@ -3163,8 +3165,8 @@ scheme import are namespaced exactly like directory imports.
 A program is written once for every target, and says where it differs in two
 ways.
 
-**A comparison against the target identity.** `PLATFORM` and `LANGUAGE` hold
-the target a build produces. Each target's package declares its build-target
+**A comparison against the target identity.** `host` is the platform showing
+this part of the tree, and `LANGUAGE` the language a build produces. Each target's package declares its build-target
 node, named for its tier — `html.platform`, `go.language` — and a comparison
 against one folds at build time, removing the branch not taken:
 
@@ -3174,7 +3176,7 @@ against one folds at build time, removing the branch not taken:
 import html "sngl:platform/html"
 import ui "sngl:ui"
 
-if PLATFORM == html.platform {
+if host == html.platform {
     ui.text(value="Running in a browser")
 } else {
     ui.text(value="Running natively")

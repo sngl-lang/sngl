@@ -34,7 +34,7 @@ component language family
 
 // The family a build-target platform belongs to: the members a language node
 // hosts. A member read as a value is that platform's identity --
-// `html.platform` -- and PLATFORM is one.
+// `html.platform` -- and `host` and PLATFORM are each one.
 #[marks.builtin("familyPlatform")]
 component platform family
 
