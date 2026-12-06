@@ -479,6 +479,21 @@ target with no way to say a field is meant for one.
   build's own target out of the checked overlay. Reading all of them had a
   gtk4 build promote win32's protocol functions, and every temp numbered
   after them move.
+- **A reference is read under a view** (`ir.Ref`, `ir/ref.go`). The edges that
+  close every cycle in the IR -- `Call.Func`, `NodeInst.Component`,
+  `Ident.Sym`, `StructLit.Def`, `Closure.Func`, a context's `Ref`,
+  `CConvert.Via`, a component's `Family` and `Record` -- hold an `ir.Ref`
+  rather than a pointer, so a read says whose declaration it wants:
+  `ref.In(pkg)` is the build's copy under a build's package and the pointer
+  as stored under a checked one. It looks a copy up and never makes one, since
+  a declaration a build has no copy of is shared whole, with the parameters
+  its body binds by pointer. A view that is not the build the body belongs to
+  answers wrongly -- the interpreter, handed IR from wherever, reads `Raw` for
+  that reason. `Type.Decl` and what a body declares for itself (a local's
+  `Sym`, a loop's variables) are still pointers. A read with no package in
+  reach was left as `Raw` by the conversion and is counted per tree
+  (`TestRawReferenceReadsOnlyFall`); sharing a body a build only reads waits
+  on those reaching zero in lowering, the optimizer and codegen.
 - **`internal/parser/`** — lexer, recursive-descent parser, formatter for `.sngl` syntax
 - **`internal/checker/`** — two-pass type checker (pass1: register declarations, pass2: validate expressions). Both passes run over a *package*: `CheckPackage` takes its documents together, so a type annotated in one file may name a type declared in a sibling, and `Check` is that function for a single document. One set of registrars serves every tier, and one checker checks every package: `loadStdlibPackage` runs the same `pass1`, then the same two declaration halves `pass2` runs -- `checkDeclarationBodies` (every func, component and var-handler body) and `finishDeclarations` (nested-func names, membership, `analyzeEffects` and the purity fixpoint, and the rules judged against it) -- with nothing between them. What `pass2` puts between them is what only a program has: tests, the package body, `output`, schemes, c links, and family inference (a library names its family). A `sngl:` package and a user package otherwise differ in which package a declaration lands in (`declPkg`) and in a few `inLibSource()` policies (internal imports, overrides resolved by the target machinery, a bodyless func answered per target), not in how a declaration is checked. A library loads part-way through a program's check on the same checker, so `enterDeclSet` puts the program's deferred work aside while the library's is done.
 

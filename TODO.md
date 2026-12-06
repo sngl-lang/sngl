@@ -52,16 +52,26 @@ Taken over the golden suite with a throwaway instrument (the session's gitignore
 - About four in five library declarations a build copies leave the pipeline exactly as checked. Not copying them is the open half of this work.
 - 5-15% of library declarations lower differently for two programs of one target: `RuntimeInstance`, pruned events, whether a callee was inlined, a rename out of the program's way (`plus__r0`), counters (`__effect3`), and whether the declaration was live at all. So a library lowered once per target and shared is not sound today.
 
-### Open, for the owner
+### Decided (2026-12-06)
 
-- **Not copying a body the build only reads.** Two obstacles, both about the passes rather than the build. (1) A shared body names checked declarations and the build's own are shells, so a reader following a reference out of one must ask the build (`ir.Of`) -- thousands of reads, and a missed one is silent. (2) Lowering writes nodes where they stand in about 260 `ir.Walk` and 50 `ir.Rewrite` callbacks, so only a guard run can say which bodies a build leaves alone. The ways through that were weighed: make every reference a type that cannot be read without the build (compiler-enforced, a mechanical change to most of `lower`, `optimize` and `codegen`); or make `ir.Rewrite` copy on write and convert each callback that writes in place, with the guard naming them. Neither is small, and which one is the owner's call.
-- **A library lowered once per target** needs the program-dependent facts above moved off the library's declarations into the build first; the instrument's `differ` count per target is the measure, and zero is the condition.
-- `ir.ClonePackage` has one caller left, the optimizer's probe fold (`evalNativeRounds`), which folds a copy of a build's package destructively and discards it. It forks a build's own state, not the checked package; it runs only for a program with unresolved pure native calls.
-- `ir.DynScope` holds the context environment only. Build options, async color and override selection are not on it; override selection is `Build.only` and `ir/specialize.go`'s `pick`.
-- A check merging overrides into an open target package while a build reads it: the clone had the same window, shorter.
+The owner chose the reference type over a copy-on-write `Rewrite` alone: "1 sounds like the way to go for correctness, performance, and regressions." A target will later hold more than one platform, where a reference must resolve through scope anyway, and the library must then lower the same for every program.
+
+### Done since
+
+- `ir.Ref` (`bf1b4d20a`): the cross-declaration reference fields are `ir.Ref`, read as `ref.In(pkg)` or `ref.Raw`. Converted by `tmp/reftool` (gitignored; `go run ./tmp/reftool Struct.Field ...` rewrites reads, writes and literals from type information, and `tmp/reftool/fixsym.py` turns `RefTo` into `SymRef` where the field is a `Symbol`). Behavior is unchanged while a build owns every body it reaches.
+- `TestRawReferenceReadsOnlyFall` (root package) records the `Raw` reads left after the check: lowering 635, codegen 503, optimizer 67, `internal/build` 27.
 
 ### Order of work
 
-1. The owner's decision on the first item above.
-2. Then that conversion, measured by the instrument (declarations copied and unchanged per target) and the perf harness (`sh tmp/perfbase/run.sh` on an idle machine; baseline `tmp/perfbase/raw-67fcaef06/`).
-3. Before merge: `go tool verify` (read its own exit and FAIL rows), the measurement again, the MR description, and delete this file, moving what is still open into `ISSUES.md`.
+1. **Bring the `Raw` counts to zero** in `internal/lower`, `internal/optimize`, `internal/build` and `codegen`. Each is a helper with no `*ir.Package` in reach: give it one (a parameter, or the pass's or generator's struct) and read `ref.In(pkg)`. Mechanical, a package at a time, goldens after each; lower the number in `rawReads` with it.
+2. **`Type.Decl`** (452 reads) is still a pointer; a build makes its own `*Type` per checked type (`Build.typeOf`). Decide whether a type is read under a view too, or stays the build's.
+3. **`ir.DynScope` as a view**: give it the build so a scoped walk's callback reads `ref.In(scope)`, which is where a platform picked inside a target would be told apart.
+4. **Share a body the build only reads.** With every read under a view: a shell keeps the checked body until a walk that writes enters it; `ir.Walk` is read-only by contract and `ir.Rewrite` copies the path to a node its callback replaces. The guard (`-golden.fingerprint=each`) names each callback that writes a node in place; convert those. Measure with the instrument in `tmp/cow/zz_stats.go.txt`.
+5. **A library lowered the same for every program**: move the program's facts off the library's declarations (`RuntimeInstance`, pruned events, inlining decisions, renames, counters) into the build; the instrument's `differ` count per target is the measure.
+6. Before merge: `go tool verify` (read its own exit and FAIL rows), the measurement again, the MR description, and delete this file, moving what is still open into `ISSUES.md`.
+
+### Smaller things open
+
+- `sngl dump --format json|spew` now prints a reference as `{"Raw": ...}`; flatten it in `cmd/sngl/dumpomit.go`.
+- `ir.ClonePackage` has one caller left, the optimizer's probe fold (`evalNativeRounds`), which forks a build's own state.
+- A check merging overrides into an open target package while a build reads it: the clone had the same window, shorter.
