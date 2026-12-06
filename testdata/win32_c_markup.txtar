@@ -1860,9 +1860,9 @@ static void s_platform_win32___look(HWND n, s_platform_win32__Look look) {
 }
 
 static HWND s_platform_win32___rtFlow(void) {
-	HWND n__r0 = sngl_win32_flow();
-	s_platform_win32___made((HWND)(n__r0), 23);
-	return n__r0;
+	HWND n__l0 = sngl_win32_flow();
+	s_platform_win32___made((HWND)(n__l0), 23);
+	return n__l0;
 }
 
 static void s_platform_win32___rtSetSpanStyle(HWND w, int64_t color, int64_t size, int64_t weight, int64_t slant, bool underline, bool strike, sngl_string family) {
@@ -1879,9 +1879,9 @@ static int64_t s_platform_win32__rgb(sngl_opt_color c) {
 }
 
 static HWND s_platform_win32___rtSpan(void) {
-	HWND n__r1 = sngl_win32_span();
-	s_platform_win32___made((HWND)(n__r1), 24);
-	return n__r1;
+	HWND n__l0 = sngl_win32_span();
+	s_platform_win32___made((HWND)(n__l0), 24);
+	return n__l0;
 }
 
 static void s_platform_win32___rtSpanStyle(HWND w, int64_t color, int64_t size, int64_t weight, int64_t slant, bool underline, bool strike, sngl_string family) {
@@ -1897,9 +1897,9 @@ static void s_platform_win32___rtSetWords(HWND w, sngl_string words) {
 }
 
 static HWND s_platform_win32___rtButton(void) {
-	HWND n__r2 = sngl_win32_button();
-	s_platform_win32___made((HWND)(n__r2), 3);
-	return n__r2;
+	HWND n__l0 = sngl_win32_button();
+	s_platform_win32___made((HWND)(n__l0), 3);
+	return n__l0;
 }
 
 static HWND s_platform_win32___slotAnchor(HWND parent, HWND anchor) {
@@ -1979,9 +1979,9 @@ static void s_platform_win32___removeFrom(HWND parent, HWND child) {
 		s_platform_win32___menuSync(host);
 	}
 	if (had && (sngl_map_HWND___Ctl_entry(s_platform_win32___ctls, host)->kind == 13)) {
-		int64_t n__r3 = ((*sngl_map_HWND___Ctl_slot_kept(&(s_platform_win32___ctls), host)).kids).len;
-		if (sngl_map_HWND___Ctl_entry(s_platform_win32___ctls, host)->selected >= n__r3) {
-			(*sngl_map_HWND___Ctl_slot_kept(&(s_platform_win32___ctls), host)).selected = ((n__r3 > 0) ? (n__r3 - 1) : 0);
+		int64_t n__l0 = ((*sngl_map_HWND___Ctl_slot_kept(&(s_platform_win32___ctls), host)).kids).len;
+		if (sngl_map_HWND___Ctl_entry(s_platform_win32___ctls, host)->selected >= n__l0) {
+			(*sngl_map_HWND___Ctl_slot_kept(&(s_platform_win32___ctls), host)).selected = ((n__l0 > 0) ? (n__l0 - 1) : 0);
 		}
 		s_platform_win32___tabsSync(host);
 	}
@@ -2160,9 +2160,9 @@ static void s_platform_win32___setText(HWND w, sngl_string text) {
 }
 
 static HWND s_platform_win32___rtSpacer(void) {
-	HWND n__r4 = sngl_win32_spacer();
-	s_platform_win32___made((HWND)(n__r4), 6);
-	return n__r4;
+	HWND n__l0 = sngl_win32_spacer();
+	s_platform_win32___made((HWND)(n__l0), 6);
+	return n__l0;
 }
 
 static void s_platform_win32___adopt(HWND parent, HWND child, int64_t at) {
@@ -2247,9 +2247,9 @@ static s_platform_win32___Size s_platform_win32___measure(HWND w) {
 						}
 					} else {
 						if (k.kind == 23) {
-							s_platform_win32_api__SIZE n__r5 = (s_platform_win32_api__SIZE){.cx = 0, .cy = 0};
-							n__r5 = sngl_ccall_sngl_win32_natural__natural(w, n__r5);
-							s = (s_platform_win32___Size){.cx = n__r5.cx, .cy = ((k.flowH > 0) ? k.flowH : n__r5.cy)};
+							s_platform_win32_api__SIZE n__l0 = (s_platform_win32_api__SIZE){.cx = 0, .cy = 0};
+							n__l0 = sngl_ccall_sngl_win32_natural__natural(w, n__l0);
+							s = (s_platform_win32___Size){.cx = n__l0.cx, .cy = ((k.flowH > 0) ? k.flowH : n__l0.cy)};
 						} else {
 							if ((k.kind == 2) || (k.kind == 11)) {
 								s = s_platform_win32___textSize(w);
@@ -2294,9 +2294,9 @@ static s_platform_win32___Size s_platform_win32___measure(HWND w) {
 														s = s_platform_win32___tableSize(w, k);
 													} else {
 														if (((((k.kind != 24) && (k.kind != 21)) && (k.kind != 15)) && (k.kind != 16)) && (k.kind != 6)) {
-															s_platform_win32_api__SIZE n__r6 = (s_platform_win32_api__SIZE){.cx = 0, .cy = 0};
-															n__r6 = sngl_ccall_sngl_win32_natural__natural(w, n__r6);
-															s = (s_platform_win32___Size){.cx = n__r6.cx, .cy = n__r6.cy};
+															s_platform_win32_api__SIZE n__l1 = (s_platform_win32_api__SIZE){.cx = 0, .cy = 0};
+															n__l1 = sngl_ccall_sngl_win32_natural__natural(w, n__l1);
+															s = (s_platform_win32___Size){.cx = n__l1.cx, .cy = n__l1.cy};
 														}
 													}
 												}
@@ -2416,7 +2416,7 @@ static HWND s_platform_win32___dialogOf(HWND m) {
 static s_platform_win32___Size s_platform_win32___boxMeasure(s_platform_win32___Ctl k) {
 	int64_t gap = s_platform_win32___px(k.gap, k.dpi);
 	sngl_list__Kid ks = s_platform_win32___laidKids(k);
-	int64_t n__r7 = (ks).len;
+	int64_t n__l0 = (ks).len;
 	int64_t mostX = 0;
 	int64_t mostY = 0;
 	for (struct { sngl_list__Kid l; int64_t i; } __loop18 = {ks, 0}; __loop18.i < __loop18.l.len; __loop18.i++) { s_platform_win32___Kid it = __loop18.l.data[__loop18.i];
@@ -2427,13 +2427,13 @@ static s_platform_win32___Size s_platform_win32___boxMeasure(s_platform_win32___
 	int64_t sy = 0;
 	if (k.mode == 1) {
 		int64_t cols = ((k.columns > 0) ? k.columns : 1);
-		int64_t rows = sngl_div(((n__r7 + cols) - 1), cols);
+		int64_t rows = sngl_div(((n__l0 + cols) - 1), cols);
 		sx = ((cols * mostX) + ((cols - 1) * gap));
 		int64_t r = 0;
 		while (r < rows) {
 			int64_t h = 0;
 			int64_t i = (r * cols);
-			while ((i < n__r7) && (i < ((r + 1) * cols))) {
+			while ((i < n__l0) && (i < ((r + 1) * cols))) {
 				h = (((*sngl_list__Kid_at(ks, i)).cy > h) ? (*sngl_list__Kid_at(ks, i)).cy : h);
 				i += 1;
 			}
@@ -2452,9 +2452,9 @@ static s_platform_win32___Size s_platform_win32___boxMeasure(s_platform_win32___
 				if (k.mode == 4) {
 					if (k.vertical) {
 						sx = mostX;
-						sy = ((n__r7 * mostY) + ((n__r7 > 0) ? ((n__r7 - 1) * gap) : 0));
+						sy = ((n__l0 * mostY) + ((n__l0 > 0) ? ((n__l0 - 1) * gap) : 0));
 					} else {
-						sx = ((n__r7 * mostX) + ((n__r7 > 0) ? ((n__r7 - 1) * gap) : 0));
+						sx = ((n__l0 * mostX) + ((n__l0 > 0) ? ((n__l0 - 1) * gap) : 0));
 						sy = mostY;
 					}
 				} else {
@@ -2483,10 +2483,10 @@ static s_platform_win32___Size s_platform_win32___tabsSize(HWND w, s_platform_wi
 	s__sendRect__result __ref0 = sngl_ccall_SendMessageW__sendRect(w, (UINT)(4904), (WPARAM)(1), r);
 	r = __ref0.out3;
 	s_platform_win32___Size s = (s_platform_win32___Size){.cx = (r.right - r.left), .cy = (r.bottom - r.top)};
-	int64_t n__r8 = (int64_t)SendMessageW(w, (UINT)(4868), (WPARAM)(0), (LPARAM)(0));
-	if (n__r8 > 0) {
+	int64_t n__l0 = (int64_t)SendMessageW(w, (UINT)(4868), (WPARAM)(0), (LPARAM)(0));
+	if (n__l0 > 0) {
 		s_platform_win32_api__RECT last = (s_platform_win32_api__RECT){.left = 0, .top = 0, .right = 0, .bottom = 0};
-		s__sendRect__result __ref1 = sngl_ccall_SendMessageW__sendRect(w, (UINT)(4874), (WPARAM)((n__r8 - 1)), last);
+		s__sendRect__result __ref1 = sngl_ccall_SendMessageW__sendRect(w, (UINT)(4874), (WPARAM)((n__l0 - 1)), last);
 		last = __ref1.out3;
 		int64_t got = __ref1.result;
 		if ((got != 0) && ((last.right + s_platform_win32___px(4, k.dpi)) > s.cx)) {
@@ -2609,9 +2609,9 @@ static void s_platform_win32___layOut(HWND box, int64_t width, int64_t height) {
 		s_platform_win32___reach(box);
 	}
 	sngl_list__Kid ks = s_platform_win32___laidKids(k);
-	int64_t n__r9 = (ks).len;
+	int64_t n__l0 = (ks).len;
 	sngl_list__Rect at = ((sngl_list__Rect){0});
-	if (n__r9 > 0) {
+	if (n__l0 > 0) {
 		if (k.mode == 1) {
 			at = s_platform_win32___grid(k, ks, x0, y0, iw, gap);
 		} else {
@@ -2633,7 +2633,7 @@ static void s_platform_win32___layOut(HWND box, int64_t width, int64_t height) {
 			}
 		}
 	}
-	HDWP batch = BeginDeferWindowPos((int)(((n__r9 > 0) ? n__r9 : 1)));
+	HDWP batch = BeginDeferWindowPos((int)(((n__l0 > 0) ? n__l0 : 1)));
 	for (struct { sngl_list__Kid l; int64_t i; } __loop21 = {ks, 0}; __loop21.i < __loop21.l.len; __loop21.i++) { int64_t i = __loop21.i; s_platform_win32___Kid it = __loop21.l.data[__loop21.i];
 		s_platform_win32___Rect r = (*sngl_list__Rect_at(at, i));
 		int64_t ch = (r.b - r.t);
@@ -2657,9 +2657,9 @@ static void s_platform_win32___layOut(HWND box, int64_t width, int64_t height) {
 		(void)(int64_t)EndDeferWindowPos(done);
 	}
 	if (k.mode == 3) {
-		int64_t i = (n__r9 - 1);
+		int64_t i = (n__l0 - 1);
 		while (i >= 0) {
-			if (i == (n__r9 - 1)) {
+			if (i == (n__l0 - 1)) {
 				(void)(int64_t)SetWindowPos((*sngl_list__Kid_at(ks, i)).w, NULL, (int)(0), (int)(0), (int)(0), (int)(0), (UINT)(19));
 			} else {
 				(void)(int64_t)SetWindowPos((*sngl_list__Kid_at(ks, i)).w, (HWND)((*sngl_list__Kid_at(ks, (i + 1))).w), (int)(0), (int)(0), (int)(0), (int)(0), (UINT)(19));
@@ -2720,18 +2720,18 @@ static sngl_list__Rect s_platform_win32___grid(s_platform_win32___Ctl k, sngl_li
 	int64_t cols = ((k.columns > 0) ? k.columns : 1);
 	int64_t cw = sngl_div((iw - (gap * (cols - 1))), cols);
 	int64_t y = y0;
-	int64_t n__r10 = (ks).len;
+	int64_t n__l0 = (ks).len;
 	sngl_list__Rect at = ((sngl_list__Rect){0});
 	int64_t r = 0;
-	while ((r * cols) < n__r10) {
+	while ((r * cols) < n__l0) {
 		int64_t h = 0;
 		int64_t i = (r * cols);
-		while ((i < n__r10) && (i < ((r + 1) * cols))) {
+		while ((i < n__l0) && (i < ((r + 1) * cols))) {
 			h = (((*sngl_list__Kid_at(ks, i)).cy > h) ? (*sngl_list__Kid_at(ks, i)).cy : h);
 			i += 1;
 		}
 		i = (r * cols);
-		while ((i < n__r10) && (i < ((r + 1) * cols))) {
+		while ((i < n__l0) && (i < ((r + 1) * cols))) {
 			int64_t x = (x0 + ((i - (r * cols)) * (cw + gap)));
 			sngl_list__Rect_push(&(at), (s_platform_win32___Rect){.l = x, .t = y, .r = (x + cw), .b = (y + h)});
 			i += 1;
@@ -2761,8 +2761,8 @@ static s_platform_win32___Flowed s_platform_win32___flow(sngl_list__Kid ks, int6
 }
 
 static sngl_list__Rect s_platform_win32___line(s_platform_win32___Ctl k, sngl_list__Kid ks, int64_t x0, int64_t y0, int64_t iw, int64_t ih, int64_t gap) {
-	int64_t n__r11 = (ks).len;
-	int64_t avail = ((k.vertical ? ih : iw) - (gap * (n__r11 - 1)));
+	int64_t n__l0 = (ks).len;
+	int64_t avail = ((k.vertical ? ih : iw) - (gap * (n__l0 - 1)));
 	sngl_list_int size = ((sngl_list_int){0});
 	int64_t total = 0;
 	double flex = 0.0;
@@ -2775,18 +2775,18 @@ static sngl_list__Rect s_platform_win32___line(s_platform_win32___Ctl k, sngl_li
 	int64_t spare = (avail - total);
 	if (k.mode == 4) {
 		for (struct { sngl_list__Kid l; int64_t i; } __loop27 = {ks, 0}; __loop27.i < __loop27.l.len; __loop27.i++) { int64_t i = __loop27.i; s_platform_win32___Kid it = __loop27.l.data[__loop27.i];
-			(*sngl_list_int_at(size, i)) = sngl_div(avail, n__r11);
+			(*sngl_list_int_at(size, i)) = sngl_div(avail, n__l0);
 		}
-		(*sngl_list_int_at(size, (n__r11 - 1))) += (avail - (sngl_div(avail, n__r11) * n__r11));
+		(*sngl_list_int_at(size, (n__l0 - 1))) += (avail - (sngl_div(avail, n__l0) * n__l0));
 	} else {
 		if ((spare > 0) && (flex > 0.0)) {
 			int64_t given = 0;
 			int64_t last = -1;
 			for (struct { sngl_list__Kid l; int64_t i; } __loop28 = {ks, 0}; __loop28.i < __loop28.l.len; __loop28.i++) { int64_t i = __loop28.i; s_platform_win32___Kid it = __loop28.l.data[__loop28.i];
 				if (it.flex > 0.0) {
-					int64_t more__r0 = sngl_float_int(((double)(spare) * (it.flex / flex)));
-					(*sngl_list_int_at(size, i)) += more__r0;
-					given += more__r0;
+					int64_t more__l0 = sngl_float_int(((double)(spare) * (it.flex / flex)));
+					(*sngl_list_int_at(size, i)) += more__l0;
+					given += more__l0;
 					last = i;
 				}
 			}
@@ -3875,4 +3875,4 @@ const sngl_win32_asset sngl_win32_assets[] = {
 	{NULL, NULL, 0},
 };
 -- run/c/win32 --
-pass sha256:957d7c6a0765905f24ffbeccf01a3485
+pass sha256:6ae81af19723f4e75455a4caa0575466

@@ -1895,13 +1895,13 @@ static void s_platform_gtk4___applyLook(GtkWidget * w, s_platform_gtk4__Look loo
 	s_platform_gtk4__Look given = look;
 	given.width = (double)(width);
 	given.height = (double)(height);
-	s_platform_gtk4___LookState l__r0 = s_platform_gtk4___lookOf(w);
-	if (l__r0.isGiven && s_platform_gtk4__Look__eq(l__r0.given, given)) {
+	s_platform_gtk4___LookState l__l0 = s_platform_gtk4___lookOf(w);
+	if (l__l0.isGiven && s_platform_gtk4__Look__eq(l__l0.given, given)) {
 		return;
 	}
-	l__r0.given = given;
-	l__r0.isGiven = true;
-	s_platform_gtk4___setLookState(w, l__r0);
+	l__l0.given = given;
+	l__l0.isGiven = true;
+	s_platform_gtk4___setLookState(w, l__l0);
 	s_platform_gtk4___lookSetCss(w, look.css);
 	s_platform_gtk4___LookState s = s_platform_gtk4___lookOf(w);
 	if (((width != 0) || (height != 0)) && !s.sized) {
@@ -2229,9 +2229,9 @@ static bool s_platform_gtk4___windowBack(GtkWidget * box) {
 }
 
 static s_platform_gtk4___LookState s_platform_gtk4___lookOf(GtkWidget * w) {
-	sngl_opt__LookState l__r1 = sngl_held__LookState(g_object_get_data((GObject *)(w), s___rel_b8ac261c));
-	if ((l__r1).ok) {
-		return (l__r1).value;
+	sngl_opt__LookState l__l0 = sngl_held__LookState(g_object_get_data((GObject *)(w), s___rel_b8ac261c));
+	if ((l__l0).ok) {
+		return (l__l0).value;
 	}
 	return (s_platform_gtk4___LookState){.given = (s_platform_gtk4__Look){.css = SNGL_STR(""), .width = 0.0, .height = 0.0, .grow = 0.0, .cross = 0, .textAlign = 0, .lines = 0, .wrap = 0, .hidden = false, .cursor = SNGL_STR(""), .justify = 0, .spaced = false, .spacing = 0, .grid = false, .columns = 0}, .isGiven = false, .width = 0, .height = 0, .sized = false, .width0 = 0, .height0 = 0, .grow = 0.0, .growAxis = -1, .expand0 = false, .expandSet0 = false, .growers = 0, .boxExpand0 = false, .boxExpandSet0 = false, .watching = false, .aligned = false, .alignAxis = 0, .align0 = 0, .cross = 0, .kidsHandler = 0, .textSaved = false, .xalign0 = 0.0, .justify0 = 0, .wrap0 = false, .lines0 = 0, .ellipsize0 = 0, .labelSized = false, .labelWidth = 0, .labelHeight = 0, .hidden = false, .visible0 = false, .cursor = false, .justify = 0, .spaced = false, .spacing = 0, .contents = false, .grid = false, .columns = 0};
 }
@@ -2275,10 +2275,10 @@ static void s_platform_gtk4___lookSetCss(GtkWidget * w, sngl_string decls) {
 }
 
 static void s_platform_gtk4___watchParent(GtkWidget * w) {
-	s_platform_gtk4___LookState l__r2 = s_platform_gtk4___lookOf(w);
-	if (!l__r2.watching) {
-		l__r2.watching = true;
-		s_platform_gtk4___setLookState(w, l__r2);
+	s_platform_gtk4___LookState l__l0 = s_platform_gtk4___lookOf(w);
+	if (!l__l0.watching) {
+		l__l0.watching = true;
+		s_platform_gtk4___setLookState(w, l__l0);
 		(void)(int64_t)g_signal_connect_object((gpointer)(w), s___rel_a88c151b, (GCallback)(void (*)(void))sngl_static_s_platform_gtk4___lookParentChanged, (gpointer)(w), (GConnectFlags)(0));
 	}
 }
@@ -2294,8 +2294,8 @@ static void s_platform_gtk4___lookPlace(GtkWidget * w) {
 		cross = s_platform_gtk4___lookOf(parent).cross;
 	}
 	if ((sngl_held__LookState(g_object_get_data((GObject *)(w), s___rel_b8ac261c))).ok) {
-		s_platform_gtk4___LookState l__r3 = s_platform_gtk4___lookOf(w);
-		if ((l__r3.growAxis >= 0) && ((l__r3.grow <= 0.0) || (l__r3.growAxis != mainAxis))) {
+		s_platform_gtk4___LookState l__l0 = s_platform_gtk4___lookOf(w);
+		if ((l__l0.growAxis >= 0) && ((l__l0.grow <= 0.0) || (l__l0.growAxis != mainAxis))) {
 			s_platform_gtk4___restoreExpand(w);
 		}
 		s_platform_gtk4___LookState g = s_platform_gtk4___lookOf(w);
@@ -2308,8 +2308,8 @@ static void s_platform_gtk4___lookPlace(GtkWidget * w) {
 			s_platform_gtk4___pin(parent, w, mainAxis);
 		}
 	}
-	s_platform_gtk4___LookState l__r4 = s_platform_gtk4___lookOf(w);
-	bool fixed = ((mainAxis == 1) ? (l__r4.width > 0) : (l__r4.height > 0));
+	s_platform_gtk4___LookState l__l1 = s_platform_gtk4___lookOf(w);
+	bool fixed = ((mainAxis == 1) ? (l__l1.width > 0) : (l__l1.height > 0));
 	if ((mainAxis < 0) || ((cross == 0) && !fixed)) {
 		s_platform_gtk4___unalign(w);
 	} else {
@@ -2332,12 +2332,12 @@ static void s_platform_gtk4___lookPlace(GtkWidget * w) {
 
 static void s_platform_gtk4___boxUpdate(GtkWidget * box) {
 	if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(box)), (GType)((int64_t)gtk_box_get_type())) != 0) {
-		s_platform_gtk4___LookState l__r5 = s_platform_gtk4___lookOf(box);
+		s_platform_gtk4___LookState l__l0 = s_platform_gtk4___lookOf(box);
 		bool ours = (g_object_get_data((GObject *)(box), s___rel_87897945) != NULL);
-		if (l__r5.grid) {
+		if (l__l0.grid) {
 			gtk_widget_queue_resize(box);
 		} else {
-			bool need = ((l__r5.justify != 0) || s_platform_gtk4___weightsUneven(box));
+			bool need = ((l__l0.justify != 0) || s_platform_gtk4___weightsUneven(box));
 			if (need && !ours) {
 				GtkLayoutManager * own = gtk_widget_get_layout_manager(box);
 				if (own != NULL) {
@@ -2362,10 +2362,10 @@ static void s_platform_gtk4___boxUpdate(GtkWidget * box) {
 
 static void s_platform_gtk4___lookSetSpacing(GtkWidget * w, bool spaced, int64_t spacing) {
 	if (spaced && (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_box_get_type())) != 0)) {
-		s_platform_gtk4___LookState l__r6 = s_platform_gtk4___lookOf(w);
-		l__r6.spaced = true;
-		l__r6.spacing = spacing;
-		s_platform_gtk4___setLookState(w, l__r6);
+		s_platform_gtk4___LookState l__l0 = s_platform_gtk4___lookOf(w);
+		l__l0.spaced = true;
+		l__l0.spacing = spacing;
+		s_platform_gtk4___setLookState(w, l__l0);
 		if (g_object_get_data((GObject *)(w), s___rel_87897945) != NULL) {
 			gtk_widget_queue_resize(w);
 		} else {
@@ -2376,12 +2376,12 @@ static void s_platform_gtk4___lookSetSpacing(GtkWidget * w, bool spaced, int64_t
 
 static void s_platform_gtk4___lookSetGrid(GtkWidget * box, bool grid, int64_t columns) {
 	if (grid && (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(box)), (GType)((int64_t)gtk_box_get_type())) != 0)) {
-		s_platform_gtk4___LookState l__r7 = s_platform_gtk4___lookOf(box);
-		bool changed = (l__r7.columns != columns);
-		bool was = l__r7.grid;
-		l__r7.columns = columns;
-		l__r7.grid = true;
-		s_platform_gtk4___setLookState(box, l__r7);
+		s_platform_gtk4___LookState l__l0 = s_platform_gtk4___lookOf(box);
+		bool changed = (l__l0.columns != columns);
+		bool was = l__l0.grid;
+		l__l0.columns = columns;
+		l__l0.grid = true;
+		s_platform_gtk4___setLookState(box, l__l0);
 		if (!was) {
 			if (g_object_get_data((GObject *)(box), s___rel_87897945) == NULL) {
 				GtkLayoutManager * own = gtk_widget_get_layout_manager(box);
@@ -2401,21 +2401,21 @@ static void s_platform_gtk4___lookSetGrid(GtkWidget * box, bool grid, int64_t co
 }
 
 static void s_platform_gtk4___lookSetCross(GtkWidget * w, int64_t cross) {
-	s_platform_gtk4___LookState l__r8 = s_platform_gtk4___lookOf(w);
-	if (cross != l__r8.cross) {
-		l__r8.cross = cross;
+	s_platform_gtk4___LookState l__l0 = s_platform_gtk4___lookOf(w);
+	if (cross != l__l0.cross) {
+		l__l0.cross = cross;
 		gpointer kids = g_object_get_data((GObject *)(w), s___rel_04489a82);
 		if ((cross != 0) && (kids == NULL)) {
 			GListModel * m = gtk_widget_observe_children(w);
-			l__r8.kidsHandler = (int64_t)g_signal_connect_object((gpointer)(m), s___rel_88a3f6b3, (GCallback)(void (*)(void))sngl_static_s_platform_gtk4___lookKidsChanged, (gpointer)(w), (GConnectFlags)(0));
+			l__l0.kidsHandler = (int64_t)g_signal_connect_object((gpointer)(m), s___rel_88a3f6b3, (GCallback)(void (*)(void))sngl_static_s_platform_gtk4___lookKidsChanged, (gpointer)(w), (GConnectFlags)(0));
 			g_object_set_data_full((GObject *)(w), s___rel_04489a82, (gpointer)(m), (GDestroyNotify)(void (*)(void))sngl_static_s_platform_gtk4___unrefData);
 		} else {
 			if ((cross == 0) && (kids != NULL)) {
-				g_signal_handler_disconnect(kids, (gulong)(l__r8.kidsHandler));
+				g_signal_handler_disconnect(kids, (gulong)(l__l0.kidsHandler));
 				g_object_set_data((GObject *)(w), s___rel_04489a82, NULL);
 			}
 		}
-		s_platform_gtk4___setLookState(w, l__r8);
+		s_platform_gtk4___setLookState(w, l__l0);
 		s_platform_gtk4___placeKids(w);
 	}
 }
@@ -2437,16 +2437,16 @@ static void s_platform_gtk4___lookSetText(GtkWidget * w, int64_t align, int64_t 
 }
 
 static void s_platform_gtk4___lookSizeLabel(GtkWidget * w, int64_t wrap) {
-	s_platform_gtk4___LookState l__r9 = s_platform_gtk4___lookOf(w);
-	if ((g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_label_get_type())) != 0) && (((l__r9.width != 0) || (l__r9.height != 0)) || l__r9.labelSized)) {
-		if (!l__r9.labelSized) {
-			l__r9.labelSized = true;
+	s_platform_gtk4___LookState l__l0 = s_platform_gtk4___lookOf(w);
+	if ((g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_label_get_type())) != 0) && (((l__l0.width != 0) || (l__l0.height != 0)) || l__l0.labelSized)) {
+		if (!l__l0.labelSized) {
+			l__l0.labelSized = true;
 			gtk_widget_set_layout_manager(w, gtk_custom_layout_new((GtkCustomRequestModeFunc)(void (*)(void))sngl_static_s_platform_gtk4___labelMode, (GtkCustomMeasureFunc)(void (*)(void))sngl_static_s_platform_gtk4___labelMeasure, (GtkCustomAllocateFunc)(void (*)(void))sngl_static_s_platform_gtk4___labelAllocate));
 		}
-		l__r9.labelWidth = l__r9.width;
-		l__r9.labelHeight = l__r9.height;
-		s_platform_gtk4___setLookState(w, l__r9);
-		if ((l__r9.width > 0) && (wrap != 1)) {
+		l__l0.labelWidth = l__l0.width;
+		l__l0.labelHeight = l__l0.height;
+		s_platform_gtk4___setLookState(w, l__l0);
+		if ((l__l0.width > 0) && (wrap != 1)) {
 			gtk_label_set_wrap((GtkLabel *)(w), (int)(1));
 		}
 		gtk_widget_queue_resize(w);
@@ -2689,9 +2689,9 @@ static void s_platform_gtk4___tabsQuiet(GtkWidget * box, bool quiet) {
 }
 
 static void s_platform_gtk4___tabsSensitive(GtkNotebook * nb) {
-	int64_t n__r0 = (int64_t)gtk_notebook_get_n_pages(nb);
+	int64_t n__l0 = (int64_t)gtk_notebook_get_n_pages(nb);
 	int64_t i = 0;
-	while (i < n__r0) {
+	while (i < n__l0) {
 		GtkWidget * page = gtk_notebook_get_nth_page(nb, (int)(i));
 		if (page != NULL) {
 			sngl_opt__TabPageState s = sngl_held__TabPageState(g_object_get_data((GObject *)(page), s___rel_ee79954a));
@@ -2768,12 +2768,12 @@ static void s_platform_gtk4___backPress(GtkWidget * w) {
 static sngl_string s_platform_gtk4___lookClass(void) {
 	GObject * display = (GObject *)(gdk_display_get_default());
 	sngl_opt__LooksState looks = sngl_held__LooksState(g_object_get_data(display, s___rel_260080bd));
-	int64_t n__r1 = 1;
+	int64_t n__l0 = 1;
 	if ((looks).ok) {
-		n__r1 = ((looks).value.count + 1);
+		n__l0 = ((looks).value.count + 1);
 	}
-	g_object_set_data_full(display, s___rel_260080bd, sngl_heap_copy(&(s_platform_gtk4___LooksState[]){(s_platform_gtk4___LooksState){.count = n__r1}}, sizeof(s_platform_gtk4___LooksState)), (GDestroyNotify)(void (*)(void))sngl_held_release__LooksState);
-	return sngl_concat(SNGL_STR("sngl-look-"), sngl_int_format((int64_t)(n__r1)));
+	g_object_set_data_full(display, s___rel_260080bd, sngl_heap_copy(&(s_platform_gtk4___LooksState[]){(s_platform_gtk4___LooksState){.count = n__l0}}, sizeof(s_platform_gtk4___LooksState)), (GDestroyNotify)(void (*)(void))sngl_held_release__LooksState);
+	return sngl_concat(SNGL_STR("sngl-look-"), sngl_int_format((int64_t)(n__l0)));
 }
 
 static sngl_string s_platform_gtk4___lookRule(GtkWidget * w, sngl_string class, sngl_string decls) {
@@ -2811,11 +2811,11 @@ static void s_platform_gtk4___restoreExpand(GtkWidget * w) {
 	int64_t axis = s_platform_gtk4___lookOf(w).growAxis;
 	if (axis >= 0) {
 		s_platform_gtk4___unpin(w, axis);
-		s_platform_gtk4___LookState l__r10 = s_platform_gtk4___lookOf(w);
-		s_platform_gtk4___setExpand(w, axis, l__r10.expand0);
-		s_platform_gtk4___setExpandSet(w, axis, l__r10.expandSet0);
-		l__r10.growAxis = -1;
-		s_platform_gtk4___setLookState(w, l__r10);
+		s_platform_gtk4___LookState l__l0 = s_platform_gtk4___lookOf(w);
+		s_platform_gtk4___setExpand(w, axis, l__l0.expand0);
+		s_platform_gtk4___setExpandSet(w, axis, l__l0.expandSet0);
+		l__l0.growAxis = -1;
+		s_platform_gtk4___setLookState(w, l__l0);
 	}
 }
 
@@ -2844,11 +2844,11 @@ static void s_platform_gtk4___pin(GtkWidget * box, GtkWidget * w, int64_t axis) 
 }
 
 static void s_platform_gtk4___unalign(GtkWidget * w) {
-	s_platform_gtk4___LookState l__r11 = s_platform_gtk4___lookOf(w);
-	if (l__r11.aligned) {
-		s_platform_gtk4___setAlignOn(w, l__r11.alignAxis, l__r11.align0);
-		l__r11.aligned = false;
-		s_platform_gtk4___setLookState(w, l__r11);
+	s_platform_gtk4___LookState l__l0 = s_platform_gtk4___lookOf(w);
+	if (l__l0.aligned) {
+		s_platform_gtk4___setAlignOn(w, l__l0.alignAxis, l__l0.align0);
+		l__l0.aligned = false;
+		s_platform_gtk4___setLookState(w, l__l0);
 	}
 }
 
@@ -2937,12 +2937,12 @@ static int64_t s_platform_gtk4___flexMode(GtkWidget * box) {
 static s_platform_gtk4__Measured s_platform_gtk4___flexMeasure(GtkWidget * box, int64_t orientation, int64_t forSize) {
 	int64_t axis = s_platform_gtk4___boxAxis(box);
 	sngl_list_GtkWidget_p kids = s_platform_gtk4___childrenOf(box, true);
-	int64_t n__r2 = (kids).len;
+	int64_t n__l0 = (kids).len;
 	int64_t minimum = 0;
 	int64_t natural = 0;
 	int64_t i = 0;
 	if (orientation == axis) {
-		while (i < n__r2) {
+		while (i < n__l0) {
 			int64_t cmin = 0;
 			int64_t cnat = 0;
 			s__measureWidget__result __ref0 = sngl_ccall_gtk_widget_measure__measureWidget((*sngl_list_GtkWidget_p_at(kids, i)), (GtkOrientation)(orientation), (int)(forSize), cmin, cnat, NULL, NULL);
@@ -2952,17 +2952,17 @@ static s_platform_gtk4__Measured s_platform_gtk4___flexMeasure(GtkWidget * box, 
 			natural += cnat;
 			i += 1;
 		}
-		if (n__r2 > 1) {
-			minimum += (s_platform_gtk4___boxSpacing(box) * (n__r2 - 1));
-			natural += (s_platform_gtk4___boxSpacing(box) * (n__r2 - 1));
+		if (n__l0 > 1) {
+			minimum += (s_platform_gtk4___boxSpacing(box) * (n__l0 - 1));
+			natural += (s_platform_gtk4___boxSpacing(box) * (n__l0 - 1));
 		}
 	} else {
-		bool sized = ((forSize >= 0) && (n__r2 > 0));
+		bool sized = ((forSize >= 0) && (n__l0 > 0));
 		sngl_list_int sizes = ((sngl_list_int){0});
 		if (sized) {
 			sizes = s_platform_gtk4___flexSizes(box, axis, forSize, -1, kids).sizes;
 		}
-		while (i < n__r2) {
+		while (i < n__l0) {
 			int64_t cmin = 0;
 			int64_t cnat = 0;
 			s__measureWidget__result __ref1 = sngl_ccall_gtk_widget_measure__measureWidget((*sngl_list_GtkWidget_p_at(kids, i)), (GtkOrientation)(orientation), (int)((sized ? (*sngl_list_int_at(sizes, i)) : -1)), cmin, cnat, NULL, NULL);
@@ -2981,8 +2981,8 @@ static void s_platform_gtk4___flexAllocate(GtkWidget * box, int64_t width, int64
 	bool row = (axis == 0);
 	int64_t along = (row ? width : height);
 	sngl_list_GtkWidget_p kids = s_platform_gtk4___childrenOf(box, true);
-	int64_t n__r3 = (kids).len;
-	if (n__r3 > 0) {
+	int64_t n__l0 = (kids).len;
+	if (n__l0 > 0) {
 		s_platform_gtk4___FlexSizes flex = s_platform_gtk4___flexSizes(box, axis, along, (row ? height : width), kids);
 		sngl_list_int sizes = flex.sizes;
 		int64_t spare = flex.spare;
@@ -2997,17 +2997,17 @@ static void s_platform_gtk4___flexAllocate(GtkWidget * box, int64_t width, int64
 				lead = spare;
 			} else {
 				if (justify == 3) {
-					if (n__r3 > 1) {
-						between = sngl_div(spare, (n__r3 - 1));
-						rest = sngl_mod(spare, (n__r3 - 1));
+					if (n__l0 > 1) {
+						between = sngl_div(spare, (n__l0 - 1));
+						rest = sngl_mod(spare, (n__l0 - 1));
 					}
 				} else {
 					if (justify == 4) {
-						lead = sngl_div(spare, (2 * n__r3));
-						between = sngl_div(spare, n__r3);
+						lead = sngl_div(spare, (2 * n__l0));
+						between = sngl_div(spare, n__l0);
 					} else {
 						if (justify == 5) {
-							lead = sngl_div(spare, (n__r3 + 1));
+							lead = sngl_div(spare, (n__l0 + 1));
 							between = lead;
 						}
 					}
@@ -3018,7 +3018,7 @@ static void s_platform_gtk4___flexAllocate(GtkWidget * box, int64_t width, int64
 		int64_t spacing = s_platform_gtk4___boxSpacing(box);
 		int64_t pos = lead;
 		int64_t i = 0;
-		while (i < n__r3) {
+		while (i < n__l0) {
 			if (i > 0) {
 				pos += ((spacing + between) + ((i <= rest) ? 1 : 0));
 			}
@@ -3037,9 +3037,9 @@ static void s_platform_gtk4___flexAllocate(GtkWidget * box, int64_t width, int64
 static void s_platform_gtk4___boxRelease(GtkWidget * box) {
 	GtkLayoutManager * own = g_object_steal_data((GObject *)(box), s___rel_87897945);
 	if (own != NULL) {
-		s_platform_gtk4___LookState l__r12 = s_platform_gtk4___lookOf(box);
-		if (l__r12.spaced) {
-			gtk_box_layout_set_spacing((GtkBoxLayout *)(own), (guint)(l__r12.spacing));
+		s_platform_gtk4___LookState l__l0 = s_platform_gtk4___lookOf(box);
+		if (l__l0.spaced) {
+			gtk_box_layout_set_spacing((GtkBoxLayout *)(own), (guint)(l__l0.spacing));
 		}
 		gtk_widget_set_layout_manager(box, own);
 	}
@@ -3051,7 +3051,7 @@ static int64_t s_platform_gtk4___gridMode(GtkWidget * box) {
 
 static s_platform_gtk4__Measured s_platform_gtk4___gridMeasure(GtkWidget * box, int64_t orientation, int64_t forSize) {
 	sngl_list_GtkWidget_p kids = s_platform_gtk4___childrenOf(box, true);
-	int64_t n__r4 = (kids).len;
+	int64_t n__l0 = (kids).len;
 	int64_t columns = s_platform_gtk4___lookOf(box).columns;
 	int64_t gap = s_platform_gtk4___boxSpacing(box);
 	int64_t minimum = 0;
@@ -3061,7 +3061,7 @@ static s_platform_gtk4__Measured s_platform_gtk4___gridMeasure(GtkWidget * box, 
 		int64_t widestNatural = 0;
 		int64_t sum = 0;
 		int64_t i = 0;
-		while (i < n__r4) {
+		while (i < n__l0) {
 			int64_t cmin = 0;
 			int64_t cnat = 0;
 			s__measureWidget__result __ref0 = sngl_ccall_gtk_widget_measure__measureWidget((*sngl_list_GtkWidget_p_at(kids, i)), (GtkOrientation)(orientation), (int)(-1), cmin, cnat, NULL, NULL);
@@ -3073,13 +3073,13 @@ static s_platform_gtk4__Measured s_platform_gtk4___gridMeasure(GtkWidget * box, 
 			i += 1;
 		}
 		if (columns > 0) {
-			int64_t across = ((columns < n__r4) ? columns : n__r4);
+			int64_t across = ((columns < n__l0) ? columns : n__l0);
 			int64_t gaps = ((across > 1) ? (gap * (across - 1)) : 0);
 			minimum = ((widest * across) + gaps);
 			natural = ((widestNatural * across) + gaps);
 		} else {
 			minimum = widest;
-			natural = (sum + ((n__r4 > 1) ? (gap * (n__r4 - 1)) : 0));
+			natural = (sum + ((n__l0 > 1) ? (gap * (n__l0 - 1)) : 0));
 		}
 		int64_t asked = s_platform_gtk4___lookOf(box).width;
 		if (asked > 0) {
@@ -3087,7 +3087,7 @@ static s_platform_gtk4__Measured s_platform_gtk4___gridMeasure(GtkWidget * box, 
 			natural = ((minimum > natural) ? minimum : natural);
 		}
 	} else {
-		if (n__r4 > 0) {
+		if (n__l0 > 0) {
 			int64_t width = forSize;
 			if (width < 0) {
 				width = s_platform_gtk4___gridMeasure(box, 0, -1).natural;
@@ -3145,23 +3145,23 @@ static void s_platform_gtk4___placeKids(GtkWidget * box) {
 }
 
 static void s_platform_gtk4___lookText(GtkWidget * w, GtkWidget * t, int64_t align, int64_t lines, int64_t wrap) {
-	s_platform_gtk4___LookState l__r13 = s_platform_gtk4___lookOf(w);
-	if (((l__r13.textSaved || (align != 0)) || (lines != 0)) || (wrap != 0)) {
-		if (!l__r13.textSaved) {
-			l__r13.textSaved = true;
+	s_platform_gtk4___LookState l__l0 = s_platform_gtk4___lookOf(w);
+	if (((l__l0.textSaved || (align != 0)) || (lines != 0)) || (wrap != 0)) {
+		if (!l__l0.textSaved) {
+			l__l0.textSaved = true;
 			if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(t)), (GType)((int64_t)gtk_label_get_type())) != 0) {
 				GtkLabel * lb = (GtkLabel *)(t);
-				l__r13.xalign0 = (double)gtk_label_get_xalign(lb);
-				l__r13.justify0 = (int64_t)gtk_label_get_justify(lb);
-				l__r13.wrap0 = (gtk_label_get_wrap(lb) != 0);
-				l__r13.lines0 = (int64_t)gtk_label_get_lines(lb);
-				l__r13.ellipsize0 = (int64_t)gtk_label_get_ellipsize(lb);
+				l__l0.xalign0 = (double)gtk_label_get_xalign(lb);
+				l__l0.justify0 = (int64_t)gtk_label_get_justify(lb);
+				l__l0.wrap0 = (gtk_label_get_wrap(lb) != 0);
+				l__l0.lines0 = (int64_t)gtk_label_get_lines(lb);
+				l__l0.ellipsize0 = (int64_t)gtk_label_get_ellipsize(lb);
 			} else {
-				l__r13.xalign0 = (double)gtk_editable_get_alignment((GtkEditable *)(t));
+				l__l0.xalign0 = (double)gtk_editable_get_alignment((GtkEditable *)(t));
 			}
-			s_platform_gtk4___setLookState(w, l__r13);
+			s_platform_gtk4___setLookState(w, l__l0);
 		}
-		double x = l__r13.xalign0;
+		double x = l__l0.xalign0;
 		if (align == 1) {
 			x = 0.5;
 		} else {
@@ -3174,7 +3174,7 @@ static void s_platform_gtk4___lookText(GtkWidget * w, GtkWidget * t, int64_t ali
 			}
 		}
 		if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(t)), (GType)((int64_t)gtk_label_get_type())) != 0) {
-			int64_t justify = l__r13.justify0;
+			int64_t justify = l__l0.justify0;
 			if (align == 1) {
 				justify = 2;
 			} else {
@@ -3193,9 +3193,9 @@ static void s_platform_gtk4___lookText(GtkWidget * w, GtkWidget * t, int64_t ali
 			GtkLabel * lb = (GtkLabel *)(t);
 			gtk_label_set_xalign(lb, (float)((double)(x)));
 			gtk_label_set_justify(lb, (GtkJustification)(justify));
-			gtk_label_set_lines(lb, (int)(((lines > 0) ? lines : l__r13.lines0)));
-			gtk_label_set_ellipsize(lb, (PangoEllipsizeMode)(((lines > 0) ? 3 : l__r13.ellipsize0)));
-			gtk_label_set_wrap(lb, (int)(((((lines > 0) || (wrap == 2)) ? true : ((wrap == 1) ? false : l__r13.wrap0)) ? 1 : 0)));
+			gtk_label_set_lines(lb, (int)(((lines > 0) ? lines : l__l0.lines0)));
+			gtk_label_set_ellipsize(lb, (PangoEllipsizeMode)(((lines > 0) ? 3 : l__l0.ellipsize0)));
+			gtk_label_set_wrap(lb, (int)(((((lines > 0) || (wrap == 2)) ? true : ((wrap == 1) ? false : l__l0.wrap0)) ? 1 : 0)));
 		} else {
 			gtk_editable_set_alignment((GtkEditable *)(t), (float)((double)(x)));
 		}
@@ -3213,10 +3213,10 @@ static int64_t s_platform_gtk4___labelMode(GtkWidget * w) {
 }
 
 static s_platform_gtk4__Measured s_platform_gtk4___labelMeasure(GtkWidget * w, int64_t orientation, int64_t forSize) {
-	s_platform_gtk4___LookState l__r14 = s_platform_gtk4___lookOf(w);
+	s_platform_gtk4___LookState l__l0 = s_platform_gtk4___lookOf(w);
 	int64_t at = forSize;
-	if ((orientation == 1) && (l__r14.labelWidth > 0)) {
-		at = l__r14.labelWidth;
+	if ((orientation == 1) && (l__l0.labelWidth > 0)) {
+		at = l__l0.labelWidth;
 	}
 	int64_t minimum = 0;
 	int64_t natural = 0;
@@ -3227,7 +3227,7 @@ static s_platform_gtk4__Measured s_platform_gtk4___labelMeasure(GtkWidget * w, i
 	natural = __ref0.out5;
 	minimumBaseline = __ref0.out6;
 	naturalBaseline = __ref0.out7;
-	int64_t want = ((orientation == 0) ? l__r14.labelWidth : l__r14.labelHeight);
+	int64_t want = ((orientation == 0) ? l__l0.labelWidth : l__l0.labelHeight);
 	if (want > 0) {
 		minimum = want;
 		natural = want;
@@ -3241,10 +3241,10 @@ static void s_platform_gtk4___labelAllocate(GtkWidget * w, int64_t width, int64_
 
 static bool s_platform_gtk4___composing(GtkWidget * w) {
 	GListModel * controllers = gtk_widget_observe_controllers(w);
-	int64_t n__r5 = (int64_t)g_list_model_get_n_items(controllers);
+	int64_t n__l0 = (int64_t)g_list_model_get_n_items(controllers);
 	bool composing = false;
 	int64_t i = 0;
-	while ((i < n__r5) && !composing) {
+	while ((i < n__l0) && !composing) {
 		gpointer c = g_list_model_get_item(controllers, (guint)(i));
 		if (g_type_check_instance_is_a((GTypeInstance *)(c), (GType)((int64_t)gtk_event_controller_key_get_type())) != 0) {
 			GtkIMContext * im = gtk_event_controller_key_get_im_context((GtkEventControllerKey *)(c));
@@ -3463,8 +3463,8 @@ static void s_platform_gtk4___setExpandSet(GtkWidget * w, int64_t axis, bool on)
 }
 
 static void s_platform_gtk4___contentsUpdate(GtkWidget * box) {
-	s_platform_gtk4___LookState l__r15 = s_platform_gtk4___lookOf(box);
-	if (l__r15.contents) {
+	s_platform_gtk4___LookState l__l0 = s_platform_gtk4___lookOf(box);
+	if (l__l0.contents) {
 		double grow = 0.0;
 		for (struct { sngl_list_GtkWidget_p l; int64_t i; } __loop18 = {s_platform_gtk4___childrenOf(box, false), 0}; __loop18.i < __loop18.l.len; __loop18.i++) { GtkWidget * c = __loop18.l.data[__loop18.i];
 			s_platform_gtk4___LookState cl = s_platform_gtk4___lookOf(c);
@@ -3475,9 +3475,9 @@ static void s_platform_gtk4___contentsUpdate(GtkWidget * box) {
 				}
 			}
 		}
-		if (grow != l__r15.grow) {
-			l__r15.grow = grow;
-			s_platform_gtk4___setLookState(box, l__r15);
+		if (grow != l__l0.grow) {
+			l__l0.grow = grow;
+			s_platform_gtk4___setLookState(box, l__l0);
 			if (grow > 0.0) {
 				s_platform_gtk4___watchParent(box);
 			}
@@ -3491,18 +3491,18 @@ static void s_platform_gtk4___contentsUpdate(GtkWidget * box) {
 }
 
 static double s_platform_gtk4___lookWeight(GtkWidget * c, int64_t o) {
-	s_platform_gtk4___LookState l__r16 = s_platform_gtk4___lookOf(c);
-	if (l__r16.grow > 0.0) {
-		return l__r16.grow;
+	s_platform_gtk4___LookState l__l0 = s_platform_gtk4___lookOf(c);
+	if (l__l0.grow > 0.0) {
+		return l__l0.grow;
 	}
 	bool own = ((o == 0) ? (gtk_widget_get_hexpand(c) != 0) : (gtk_widget_get_vexpand(c) != 0));
 	return (own ? 1.0 : 0.0);
 }
 
 static int64_t s_platform_gtk4___boxSpacing(GtkWidget * box) {
-	s_platform_gtk4___LookState l__r17 = s_platform_gtk4___lookOf(box);
-	if (l__r17.spaced) {
-		return l__r17.spacing;
+	s_platform_gtk4___LookState l__l0 = s_platform_gtk4___lookOf(box);
+	if (l__l0.spaced) {
+		return l__l0.spacing;
 	}
 	GtkLayoutManager * own = g_object_get_data((GObject *)(box), s___rel_87897945);
 	if (own != NULL) {
@@ -3512,13 +3512,13 @@ static int64_t s_platform_gtk4___boxSpacing(GtkWidget * box) {
 }
 
 static s_platform_gtk4___FlexSizes s_platform_gtk4___flexSizes(GtkWidget * box, int64_t o, int64_t along, int64_t across, sngl_list_GtkWidget_p kids) {
-	int64_t n__r6 = (kids).len;
-	int64_t spare = (along - (s_platform_gtk4___boxSpacing(box) * (n__r6 - 1)));
+	int64_t n__l0 = (kids).len;
+	int64_t spare = (along - (s_platform_gtk4___boxSpacing(box) * (n__l0 - 1)));
 	double weights = 0.0;
 	sngl_list_int minimums = ((sngl_list_int){0});
 	sngl_list_int naturals = ((sngl_list_int){0});
 	int64_t i = 0;
-	while (i < n__r6) {
+	while (i < n__l0) {
 		int64_t minimum = 0;
 		int64_t natural = 0;
 		s__measureWidget__result __ref0 = sngl_ccall_gtk_widget_measure__measureWidget((*sngl_list_GtkWidget_p_at(kids, i)), (GtkOrientation)(o), (int)(across), minimum, natural, NULL, NULL);
@@ -3534,12 +3534,12 @@ static s_platform_gtk4___FlexSizes s_platform_gtk4___flexSizes(GtkWidget * box, 
 	sngl_list_int sizes = s_platform_gtk4___distribute(extra, minimums, naturals);
 	spare = extra;
 	i = 0;
-	while (i < n__r6) {
+	while (i < n__l0) {
 		spare -= ((*sngl_list_int_at(sizes, i)) - (*sngl_list_int_at(minimums, i)));
 		i += 1;
 	}
 	i = 0;
-	while (i < n__r6) {
+	while (i < n__l0) {
 		if (weights > 0.0) {
 			double w = s_platform_gtk4___lookWeight((*sngl_list_GtkWidget_p_at(kids, i)), o);
 			if (w > 0.0) {
@@ -3584,7 +3584,7 @@ static sngl_list_int s_platform_gtk4___gridHeights(sngl_list_GtkWidget_p kids, s
 
 static s_platform_gtk4___GridRows s_platform_gtk4___gridRows(GtkWidget * box, int64_t room, sngl_list_GtkWidget_p kids) {
 	int64_t width = room;
-	int64_t n__r7 = (kids).len;
+	int64_t n__l0 = (kids).len;
 	int64_t columns = s_platform_gtk4___lookOf(box).columns;
 	int64_t gap = s_platform_gtk4___boxSpacing(box);
 	sngl_list_int widths = ((sngl_list_int){0});
@@ -3599,9 +3599,9 @@ static s_platform_gtk4___GridRows s_platform_gtk4___gridRows(GtkWidget * box, in
 		if (column < 0) {
 			column = 0;
 		}
-		while (i < n__r7) {
+		while (i < n__l0) {
 			sngl_list_int_push(&(widths), column);
-			if ((sngl_mod((i + 1), columns) == 0) || (i == (n__r7 - 1))) {
+			if ((sngl_mod((i + 1), columns) == 0) || (i == (n__l0 - 1))) {
 				sngl_list_int_push(&(ends), (i + 1));
 			}
 			i += 1;
@@ -3609,7 +3609,7 @@ static s_platform_gtk4___GridRows s_platform_gtk4___gridRows(GtkWidget * box, in
 		return (s_platform_gtk4___GridRows){.widths = widths, .ends = ends};
 	}
 	int64_t run = 0;
-	while (i < n__r7) {
+	while (i < n__l0) {
 		int64_t minimum = 0;
 		int64_t natural = 0;
 		s__measureWidget__result __ref0 = sngl_ccall_gtk_widget_measure__measureWidget((*sngl_list_GtkWidget_p_at(kids, i)), (GtkOrientation)(0), (int)(-1), minimum, natural, NULL, NULL);
@@ -3628,8 +3628,8 @@ static s_platform_gtk4___GridRows s_platform_gtk4___gridRows(GtkWidget * box, in
 		run += (((run > 0) ? gap : 0) + w);
 		i += 1;
 	}
-	if (n__r7 > 0) {
-		sngl_list_int_push(&(ends), n__r7);
+	if (n__l0 > 0) {
+		sngl_list_int_push(&(ends), n__l0);
 	}
 	return (s_platform_gtk4___GridRows){.widths = widths, .ends = ends};
 }
@@ -3656,10 +3656,10 @@ static void s_platform_gtk4___menuActivate(gpointer action, gpointer parameter, 
 }
 
 static sngl_list_int s_platform_gtk4___distribute(int64_t extra, sngl_list_int minimums, sngl_list_int naturals) {
-	int64_t n__r8 = (minimums).len;
+	int64_t n__l0 = (minimums).len;
 	sngl_list_int order = ((sngl_list_int){0});
 	int64_t i = 0;
-	while (i < n__r8) {
+	while (i < n__l0) {
 		int64_t at = 0;
 		while ((at < (order).len) && s_platform_gtk4___spreadsBefore((*sngl_list_int_at(order, at)), i, minimums, naturals)) {
 			at += 1;
@@ -3669,12 +3669,12 @@ static sngl_list_int s_platform_gtk4___distribute(int64_t extra, sngl_list_int m
 	}
 	sngl_list_int sizes = ((sngl_list_int){0});
 	i = 0;
-	while (i < n__r8) {
+	while (i < n__l0) {
 		sngl_list_int_push(&(sizes), (*sngl_list_int_at(minimums, i)));
 		i += 1;
 	}
 	int64_t left = extra;
-	i = (n__r8 - 1);
+	i = (n__l0 - 1);
 	while ((left > 0) && (i >= 0)) {
 		int64_t k = (*sngl_list_int_at(order, i));
 		int64_t glue = sngl_div((left + i), (i + 1));
@@ -3881,4 +3881,4 @@ const SnglAsset sngl_assets[] = {
 	{NULL, NULL, 0},
 };
 -- run/c/gtk4 --
-pass sha256:4d760134557a8ea87926129d9057d4c9
+pass sha256:13eee0b89f4c12e9b99c0cc2093f4296

@@ -37,19 +37,24 @@ var passEntryWrites = pass{
 }
 
 func lowerEntryWrites(pkg *ir.Package, _ Features, _ Options) error {
-	n := 0
-	name := func(prefix string) string {
-		s := prefix + strconv.Itoa(n)
-		n++
-		return s
-	}
-	ir.RewriteBlocks(pkg, func(stmts []ir.Stmt) []ir.Stmt {
+	temps := newDeclCounter(pkg)
+	name := func(prefix string) string { return prefix + strconv.Itoa(temps.next()) }
+	rewrite := func(stmts []ir.Stmt) []ir.Stmt {
 		var out []ir.Stmt
 		for _, s := range stmts {
 			out = append(out, entryWrite(pkg, s, name)...)
 		}
 		return out
-	})
+	}
+	// Each declaration's blocks first, so its temps are numbered within it;
+	// then whatever statement list those leave, which a rewritten write is
+	// not found in again.
+	for _, block := range allBlocks(pkg) {
+		temps.in(block)
+		*block = ir.RewriteBlocks(*block, rewrite)
+	}
+	temps.in(nil)
+	ir.RewriteBlocks(pkg, rewrite)
 	return nil
 }
 

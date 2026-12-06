@@ -6502,9 +6502,9 @@ func _lookSetCross(w cgo.Widget, cross int) {
 		l.Cross = cross
 		kids := cgo.Data((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids")
 		if (cross != 0) && (kids == nil) {
-			m__r5 := cgo.GtkWidgetObserveChildren(w)
-			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__r5), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
-			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__r5), _unrefData)
+			m__l0 := cgo.GtkWidgetObserveChildren(w)
+			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__l0), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
+			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__l0), _unrefData)
 		} else {
 			if (cross == 0) && (kids != nil) {
 				cgo.GSignalHandlerDisconnect((*(kids)), int(l.KidsHandler))
@@ -7417,7 +7417,7 @@ func _gridAllocate(box cgo.Widget, width int, height int, baseline int) {
 	}
 }
 
-func _lookKidsChanged(m__r2 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
+func _lookKidsChanged(m__l0 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
 	if added > 0 {
 		_placeKids((cgo.Widget)(unsafe.Pointer(box)))
 	}
@@ -8449,4 +8449,4 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/c/gtk4 --
 pass sha256:d0b7864b799e60484faf678b357991f6
 -- run/go/gtk4 --
-pass sha256:072bc4722f3067a416911a8e93147265
+pass sha256:d1e5f37033222a5e0d2c562c9c4101d9

@@ -181,14 +181,14 @@ func (m Model) status() string {
 	return (("Todo List (" + fmt.Sprint(len(m.todos))) + " items)")
 }
 
-func SpaceOf(m__r0 *Measurement, across bool) int {
+func SpaceOf(m__l0 *Measurement, across bool) int {
 	var __lt0 float64
 	if across {
 		__lt0 = 8.0
 	} else {
 		__lt0 = 16.0
 	}
-	return int(((PxOf(m__r0) / __lt0) + 0.5))
+	return int(((PxOf(m__l0) / __lt0) + 0.5))
 }
 
 func BoxLook(s Style, words bool) lipgloss.Style {
@@ -257,12 +257,12 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	return l
 }
 
-func PxOf(m__r1 *Measurement) float64 {
+func PxOf(m__l0 *Measurement) float64 {
 	var __lt0 float64
-	if m__r1 == nil {
+	if m__l0 == nil {
 		__lt0 = 0.0
 	} else {
-		__lt0 = ((*(m__r1)).Px + (16.0 * ((*(m__r1)).Em + (*(m__r1)).Rem)))
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
 	}
 	return __lt0
 }
@@ -315,8 +315,8 @@ func Side(all *Measurement, axis *Measurement, own *Measurement, across bool) in
 	return SpaceOf(__lt1, across)
 }
 
-func CellsOf(m__r2 *Measurement) int {
-	var px float64 = PxOf(m__r2)
+func CellsOf(m__l0 *Measurement) int {
+	var px float64 = PxOf(m__l0)
 	var __lt0 int
 	if px <= 0.0 {
 		__lt0 = 0
@@ -326,8 +326,8 @@ func CellsOf(m__r2 *Measurement) int {
 	return __lt0
 }
 
-func RowsOf(m__r3 *Measurement) int {
-	var px float64 = PxOf(m__r3)
+func RowsOf(m__l0 *Measurement) int {
+	var px float64 = PxOf(m__l0)
 	var __lt0 int
 	if px <= 0.0 {
 		__lt0 = 0
@@ -337,16 +337,16 @@ func RowsOf(m__r3 *Measurement) int {
 	return __lt0
 }
 
-func LineCap(height__r0 int, lines int) int {
+func LineCap(height__l0 int, lines int) int {
 	var __lt1 int
-	if height__r0 == 0 {
+	if height__l0 == 0 {
 		__lt1 = lines
 	} else {
 		var __lt0 int
 		if lines == 0 {
-			__lt0 = height__r0
+			__lt0 = height__l0
 		} else {
-			__lt0 = min(height__r0, lines)
+			__lt0 = min(height__l0, lines)
 		}
 		__lt1 = __lt0
 	}

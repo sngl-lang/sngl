@@ -391,7 +391,7 @@ func (m *Model) SetTerminalSize(w, h int) {
 
 func (m Model) run() string {
 	ch := ChangeFunc(2026)
-	var v__r0 int = int(C.test_by_value(func(v Change) C.test_change {
+	var v__l0 int = int(C.test_by_value(func(v Change) C.test_change {
 		return C.test_change{hdr: func(v Header) C.test_header { return C.test_header{from: v.From, id: C.int(v.Id), code: C.int(v.Code)} }(v.Hdr), flags: C.int(v.Flags), st: func(v Time) C.test_time {
 			return C.test_time{year: C.test_word(v.Year), month: C.test_word(v.Month), day: C.test_word(v.Day)}
 		}(v.St)}
@@ -454,7 +454,7 @@ func (m Model) run() string {
 	}()
 	l = __ref2.Out0
 	var n int = __ref2.Result
-	return ((((((((((((((((((fmt.Sprint(v__r0) + " | ") + fmt.Sprint(r)) + " ") + Shown(ch)) + " | ") + fmt.Sprint(s)) + " ") + Shown(ch2)) + " | ") + Shown(a)) + " | ") + fmt.Sprint(n)) + " ") + l.Label.Text) + " ") + fmt.Sprint(l.Label.N)) + " ") + fmt.Sprint(l.On))
+	return ((((((((((((((((((fmt.Sprint(v__l0) + " | ") + fmt.Sprint(r)) + " ") + Shown(ch)) + " | ") + fmt.Sprint(s)) + " ") + Shown(ch2)) + " | ") + Shown(a)) + " | ") + fmt.Sprint(n)) + " ") + l.Label.Text) + " ") + fmt.Sprint(l.Label.N)) + " ") + fmt.Sprint(l.On))
 }
 
 func ChangeFunc(year int) Change {
@@ -544,12 +544,12 @@ func AlignOf(a string) lipgloss.Position {
 	return __lt0
 }
 
-func PxOf(m__r0 *Measurement) float64 {
+func PxOf(m__l0 *Measurement) float64 {
 	var __lt0 float64
-	if m__r0 == nil {
+	if m__l0 == nil {
 		__lt0 = 0.0
 	} else {
-		__lt0 = ((*(m__r0)).Px + (16.0 * ((*(m__r0)).Em + (*(m__r0)).Rem)))
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
 	}
 	return __lt0
 }
@@ -589,8 +589,8 @@ func Side(all *Measurement, axis *Measurement, own *Measurement, across bool) in
 	return SpaceOf(__lt1, across)
 }
 
-func CellsOf(m__r1 *Measurement) int {
-	var px float64 = PxOf(m__r1)
+func CellsOf(m__l0 *Measurement) int {
+	var px float64 = PxOf(m__l0)
 	var __lt0 int
 	if px <= 0.0 {
 		__lt0 = 0
@@ -600,8 +600,8 @@ func CellsOf(m__r1 *Measurement) int {
 	return __lt0
 }
 
-func RowsOf(m__r2 *Measurement) int {
-	var px float64 = PxOf(m__r2)
+func RowsOf(m__l0 *Measurement) int {
+	var px float64 = PxOf(m__l0)
 	var __lt0 int
 	if px <= 0.0 {
 		__lt0 = 0
@@ -611,30 +611,30 @@ func RowsOf(m__r2 *Measurement) int {
 	return __lt0
 }
 
-func LineCap(height__r0 int, lines int) int {
+func LineCap(height__l0 int, lines int) int {
 	var __lt1 int
-	if height__r0 == 0 {
+	if height__l0 == 0 {
 		__lt1 = lines
 	} else {
 		var __lt0 int
 		if lines == 0 {
-			__lt0 = height__r0
+			__lt0 = height__l0
 		} else {
-			__lt0 = min(height__r0, lines)
+			__lt0 = min(height__l0, lines)
 		}
 		__lt1 = __lt0
 	}
 	return __lt1
 }
 
-func SpaceOf(m__r3 *Measurement, across bool) int {
+func SpaceOf(m__l0 *Measurement, across bool) int {
 	var __lt0 float64
 	if across {
 		__lt0 = 8.0
 	} else {
 		__lt0 = 16.0
 	}
-	return int(((PxOf(m__r3) / __lt0) + 0.5))
+	return int(((PxOf(m__l0) / __lt0) + 0.5))
 }
 
 func (m *Model) __focusNext() {
@@ -785,4 +785,4 @@ static inline test_param snglP_send(int a0, test_change * a1) {
 
 #endif
 -- run/go/bubbletea --
-pass sha256:8e1d2eae458cbb06921f82ad049b0272
+pass sha256:5630892d6ff94e1c1140fd5dd49c34ad

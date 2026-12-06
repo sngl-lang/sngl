@@ -190,14 +190,14 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func SpaceOf(m__r0 *Measurement, across bool) int {
+func SpaceOf(m__l0 *Measurement, across bool) int {
 	var __lt0 float64
 	if across {
 		__lt0 = 8.0
 	} else {
 		__lt0 = 16.0
 	}
-	return int(((PxOf(m__r0) / __lt0) + 0.5))
+	return int(((PxOf(m__l0) / __lt0) + 0.5))
 }
 
 func BoxLook(s Style, words bool) lipgloss.Style {
@@ -266,12 +266,12 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	return l
 }
 
-func PxOf(m__r1 *Measurement) float64 {
+func PxOf(m__l0 *Measurement) float64 {
 	var __lt0 float64
-	if m__r1 == nil {
+	if m__l0 == nil {
 		__lt0 = 0.0
 	} else {
-		__lt0 = ((*(m__r1)).Px + (16.0 * ((*(m__r1)).Em + (*(m__r1)).Rem)))
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
 	}
 	return __lt0
 }
@@ -324,8 +324,8 @@ func Side(all *Measurement, axis *Measurement, own *Measurement, across bool) in
 	return SpaceOf(__lt1, across)
 }
 
-func CellsOf(m__r2 *Measurement) int {
-	var px float64 = PxOf(m__r2)
+func CellsOf(m__l0 *Measurement) int {
+	var px float64 = PxOf(m__l0)
 	var __lt0 int
 	if px <= 0.0 {
 		__lt0 = 0
@@ -335,8 +335,8 @@ func CellsOf(m__r2 *Measurement) int {
 	return __lt0
 }
 
-func RowsOf(m__r3 *Measurement) int {
-	var px float64 = PxOf(m__r3)
+func RowsOf(m__l0 *Measurement) int {
+	var px float64 = PxOf(m__l0)
 	var __lt0 int
 	if px <= 0.0 {
 		__lt0 = 0
@@ -346,16 +346,16 @@ func RowsOf(m__r3 *Measurement) int {
 	return __lt0
 }
 
-func LineCap(height__r0 int, lines int) int {
+func LineCap(height__l0 int, lines int) int {
 	var __lt1 int
-	if height__r0 == 0 {
+	if height__l0 == 0 {
 		__lt1 = lines
 	} else {
 		var __lt0 int
 		if lines == 0 {
-			__lt0 = height__r0
+			__lt0 = height__l0
 		} else {
-			__lt0 = min(height__r0, lines)
+			__lt0 = min(height__l0, lines)
 		}
 		__lt1 = __lt0
 	}
@@ -771,15 +771,15 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 				m.__slot0_at = fynelayout.SlotAnchor(__parent, m.__slot0_at)
 				__inst0_next := []*__child0Instance{}
 				var __inst0_i int = 0
-				for k, c__r1 := range []Card__record{Card__record{Label: "one"}, Card__record{Label: "two", __id: 1}} {
+				for k, c__l0 := range []Card__record{Card__record{Label: "one"}, Card__record{Label: "two", __id: 1}} {
 					if k == m.shown {
-						if c__r1.__id == 0 {
+						if c__l0.__id == 0 {
 							__n2 := widget.NewLabel("")
 							__n2.SetText("first")
 							fynelayout.InsertBefore(__parent, m.__slot0_at, __n2)
 							m.__slot0 = append(m.__slot0, __n2)
 						} else {
-							if c__r1.__id == 1 {
+							if c__l0.__id == 1 {
 								__n3 := fynelayout.NewButton("", nil)
 								__n3.SetText("hit")
 								__n3.OnTapped = func() {
@@ -873,9 +873,9 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__n1.OnClosed = m.__n1_closed_handler
 	m.__n1.OnVisible = m.__n1_visible_handler
 	m.__n5 = fynelayout.NewHBox()
-	for k, c__r2 := range []Card__record{Card__record{Label: "one"}, Card__record{Label: "two", __id: 1}} {
+	for k, c__r3 := range []Card__record{Card__record{Label: "one"}, Card__record{Label: "two", __id: 1}} {
 		m.__n6 = fynelayout.NewButton("", nil)
-		m.__n6.SetText(c__r2.Label)
+		m.__n6.SetText(c__r3.Label)
 		m.__n6.OnTapped = func() {
 			m.shown = k
 			m.__renderSlot0(m.__n1.Container)
@@ -2173,9 +2173,9 @@ func _lookSetCross(w cgo.Widget, cross int) {
 		l.Cross = cross
 		kids := cgo.Data((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids")
 		if (cross != 0) && (kids == nil) {
-			m__r5 := cgo.GtkWidgetObserveChildren(w)
-			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__r5), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
-			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__r5), _unrefData)
+			m__l0 := cgo.GtkWidgetObserveChildren(w)
+			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__l0), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
+			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__l0), _unrefData)
 		} else {
 			if (cross == 0) && (kids != nil) {
 				cgo.GSignalHandlerDisconnect((*(kids)), int(l.KidsHandler))
@@ -2270,8 +2270,8 @@ func _toplevelHidden(box cgo.Widget) {
 	if t != nil {
 		if (*(t)).Visible {
 			_setToplevel(box, _ToplevelState{Title: (*(t)).Title, Titled: (*(t)).Titled, Attached: (*(t)).Attached, Closed: (*(t)).Closed, Shown: (*(t)).Shown})
-			shown__r0 := (*(t)).Shown
-			shown__r0(false)
+			shown__l0 := (*(t)).Shown
+			shown__l0(false)
 		}
 	}
 }
@@ -3069,7 +3069,7 @@ func _gridAllocate(box cgo.Widget, width int, height int, baseline int) {
 	}
 }
 
-func _lookKidsChanged(m__r2 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
+func _lookKidsChanged(m__l0 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
 	if added > 0 {
 		_placeKids((cgo.Widget)(unsafe.Pointer(box)))
 	}
@@ -4397,11 +4397,11 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:6a442ce93a3b4f4b3d90619202c52a24
+pass sha256:5abb96f82505345b0d5c1973bd499b10
 -- run/go/fyne --
-pass sha256:41cb32470448bb6707b64136634913f9
+pass sha256:3a0ba988a60e04c083c16efb473f767d
 -- run/go/gtk4 --
-pass sha256:bd724ee7b651d5be5fbe59b9a422f02a
+pass sha256:6bd71323dd9ee00f92e0f209f5e37ca6
 -- run/kotlin/android --
 pass sha256:daf5ca92bfb8648aec9c730d0a02e28a
 -- run/none/html --

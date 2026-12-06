@@ -181,14 +181,14 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func SpaceOf(m__r0 *Measurement, across bool) int {
+func SpaceOf(m__l0 *Measurement, across bool) int {
 	var __lt0 float64
 	if across {
 		__lt0 = 8.0
 	} else {
 		__lt0 = 16.0
 	}
-	return int(((PxOf(m__r0) / __lt0) + 0.5))
+	return int(((PxOf(m__l0) / __lt0) + 0.5))
 }
 
 func BoxLook(s Style, words bool) lipgloss.Style {
@@ -257,12 +257,12 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	return l
 }
 
-func PxOf(m__r1 *Measurement) float64 {
+func PxOf(m__l0 *Measurement) float64 {
 	var __lt0 float64
-	if m__r1 == nil {
+	if m__l0 == nil {
 		__lt0 = 0.0
 	} else {
-		__lt0 = ((*(m__r1)).Px + (16.0 * ((*(m__r1)).Em + (*(m__r1)).Rem)))
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
 	}
 	return __lt0
 }
@@ -315,8 +315,8 @@ func Side(all *Measurement, axis *Measurement, own *Measurement, across bool) in
 	return SpaceOf(__lt1, across)
 }
 
-func CellsOf(m__r2 *Measurement) int {
-	var px float64 = PxOf(m__r2)
+func CellsOf(m__l0 *Measurement) int {
+	var px float64 = PxOf(m__l0)
 	var __lt0 int
 	if px <= 0.0 {
 		__lt0 = 0
@@ -326,8 +326,8 @@ func CellsOf(m__r2 *Measurement) int {
 	return __lt0
 }
 
-func RowsOf(m__r3 *Measurement) int {
-	var px float64 = PxOf(m__r3)
+func RowsOf(m__l0 *Measurement) int {
+	var px float64 = PxOf(m__l0)
 	var __lt0 int
 	if px <= 0.0 {
 		__lt0 = 0
@@ -337,16 +337,16 @@ func RowsOf(m__r3 *Measurement) int {
 	return __lt0
 }
 
-func LineCap(height__r0 int, lines int) int {
+func LineCap(height__l0 int, lines int) int {
 	var __lt1 int
-	if height__r0 == 0 {
+	if height__l0 == 0 {
 		__lt1 = lines
 	} else {
 		var __lt0 int
 		if lines == 0 {
-			__lt0 = height__r0
+			__lt0 = height__l0
 		} else {
-			__lt0 = min(height__r0, lines)
+			__lt0 = min(height__l0, lines)
 		}
 		__lt1 = __lt0
 	}
@@ -978,14 +978,14 @@ func _rtToplevelNew() cgo.Widget {
 
 func _rtToplevelSetTitle(w cgo.Widget, title string) {
 	box := w
-	t__r0 := func(h any) *_ToplevelState {
+	t__l0 := func(h any) *_ToplevelState {
 		if v, ok := h.(_ToplevelState); ok {
 			return &v
 		}
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel"))
-	if t__r0 != nil {
-		_setToplevel(box, _ToplevelState{Title: title, Titled: true, Visible: (*(t__r0)).Visible, Attached: (*(t__r0)).Attached, Closed: (*(t__r0)).Closed, Shown: (*(t__r0)).Shown})
+	if t__l0 != nil {
+		_setToplevel(box, _ToplevelState{Title: title, Titled: true, Visible: (*(t__l0)).Visible, Attached: (*(t__l0)).Attached, Closed: (*(t__l0)).Closed, Shown: (*(t__l0)).Shown})
 		win := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 		if win != nil {
 			cgo.GtkWindowSetTitle((*(win)), title)
@@ -995,15 +995,15 @@ func _rtToplevelSetTitle(w cgo.Widget, title string) {
 
 func _rtToplevelSetVisible(w cgo.Widget, visible bool) {
 	box := w
-	t__r1 := func(h any) *_ToplevelState {
+	t__l0 := func(h any) *_ToplevelState {
 		if v, ok := h.(_ToplevelState); ok {
 			return &v
 		}
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel"))
-	if t__r1 != nil {
-		if (*(t__r1)).Visible != visible {
-			_setToplevel(box, _ToplevelState{Title: (*(t__r1)).Title, Titled: (*(t__r1)).Titled, Visible: visible, Attached: (*(t__r1)).Attached, Closed: (*(t__r1)).Closed, Shown: (*(t__r1)).Shown})
+	if t__l0 != nil {
+		if (*(t__l0)).Visible != visible {
+			_setToplevel(box, _ToplevelState{Title: (*(t__l0)).Title, Titled: (*(t__l0)).Titled, Visible: visible, Attached: (*(t__l0)).Attached, Closed: (*(t__l0)).Closed, Shown: (*(t__l0)).Shown})
 			win := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 			if win != nil {
 				if visible {
@@ -1018,14 +1018,14 @@ func _rtToplevelSetVisible(w cgo.Widget, visible bool) {
 
 func _rtToplevelOnVisible(w cgo.Widget, fn func(bool)) {
 	box := w
-	t__r3 := func(h any) *_ToplevelState {
+	t__l0 := func(h any) *_ToplevelState {
 		if v, ok := h.(_ToplevelState); ok {
 			return &v
 		}
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel"))
-	if t__r3 != nil {
-		_setToplevel(box, _ToplevelState{Title: (*(t__r3)).Title, Titled: (*(t__r3)).Titled, Visible: (*(t__r3)).Visible, Attached: (*(t__r3)).Attached, Closed: (*(t__r3)).Closed, Shown: fn})
+	if t__l0 != nil {
+		_setToplevel(box, _ToplevelState{Title: (*(t__l0)).Title, Titled: (*(t__l0)).Titled, Visible: (*(t__l0)).Visible, Attached: (*(t__l0)).Attached, Closed: (*(t__l0)).Closed, Shown: fn})
 	}
 }
 
@@ -1054,15 +1054,15 @@ func _appRun(build func()) int {
 }
 
 func _toplevelDetach(box cgo.Widget) {
-	t__r4 := func(h any) *_ToplevelState {
+	t__l0 := func(h any) *_ToplevelState {
 		if v, ok := h.(_ToplevelState); ok {
 			return &v
 		}
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel"))
-	if t__r4 != nil {
-		if (*(t__r4)).Attached {
-			_setToplevel(box, _ToplevelState{Title: (*(t__r4)).Title, Titled: (*(t__r4)).Titled, Visible: (*(t__r4)).Visible, Closed: (*(t__r4)).Closed, Shown: (*(t__r4)).Shown})
+	if t__l0 != nil {
+		if (*(t__l0)).Attached {
+			_setToplevel(box, _ToplevelState{Title: (*(t__l0)).Title, Titled: (*(t__l0)).Titled, Visible: (*(t__l0)).Visible, Closed: (*(t__l0)).Closed, Shown: (*(t__l0)).Shown})
 			var at int = slices.Index(m._attached, box)
 			if at >= 0 {
 				if __i := at; __i >= 0 && __i < len(m._attached) {
@@ -1086,15 +1086,15 @@ func _toplevelCreate(box cgo.Widget) {
 	if cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window") == nil {
 		win := (cgo.Window)(unsafe.Pointer(_windowFor(cgo.GApplicationGetDefault())))
 		cgo.GtkWindowSetDefaultSize(win, 480, 640)
-		t__r5 := func(h any) *_ToplevelState {
+		t__l0 := func(h any) *_ToplevelState {
 			if v, ok := h.(_ToplevelState); ok {
 				return &v
 			}
 			return nil
 		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel"))
-		if t__r5 != nil {
-			if (*(t__r5)).Titled {
-				cgo.GtkWindowSetTitle(win, (*(t__r5)).Title)
+		if t__l0 != nil {
+			if (*(t__l0)).Titled {
+				cgo.GtkWindowSetTitle(win, (*(t__l0)).Title)
 			}
 		}
 		cgo.WindowSetChild(win, box)
@@ -1306,14 +1306,14 @@ func _windowFor(app *cgo.GApplication) cgo.Widget {
 func _closeRequest(win cgo.Pointer, box cgo.Pointer) bool {
 	cgo.SetVisible((cgo.Widget)(unsafe.Pointer(win)), false)
 	_toplevelHidden((cgo.Widget)(unsafe.Pointer(box)))
-	t__r6 := func(h any) *_ToplevelState {
+	t__l0 := func(h any) *_ToplevelState {
 		if v, ok := h.(_ToplevelState); ok {
 			return &v
 		}
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((cgo.Widget)(unsafe.Pointer(box)))), "sngl-toplevel"))
-	if t__r6 != nil {
-		closed := (*(t__r6)).Closed
+	if t__l0 != nil {
+		closed := (*(t__l0)).Closed
 		closed()
 	}
 	if !_anyOnScreen() {
@@ -1701,9 +1701,9 @@ func _lookSetCross(w cgo.Widget, cross int) {
 		l.Cross = cross
 		kids := cgo.Data((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids")
 		if (cross != 0) && (kids == nil) {
-			m__r5 := cgo.GtkWidgetObserveChildren(w)
-			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__r5), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
-			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__r5), _unrefData)
+			m__l0 := cgo.GtkWidgetObserveChildren(w)
+			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__l0), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
+			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__l0), _unrefData)
 		} else {
 			if (cross == 0) && (kids != nil) {
 				cgo.GSignalHandlerDisconnect((*(kids)), int(l.KidsHandler))
@@ -1762,15 +1762,15 @@ func _stackPutLast(box cgo.Widget, child cgo.Widget) bool {
 }
 
 func _toplevelAttach(box cgo.Widget) {
-	t__r7 := func(h any) *_ToplevelState {
+	t__l0 := func(h any) *_ToplevelState {
 		if v, ok := h.(_ToplevelState); ok {
 			return &v
 		}
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel"))
-	if t__r7 != nil {
-		if !(*(t__r7)).Attached {
-			_setToplevel(box, _ToplevelState{Title: (*(t__r7)).Title, Titled: (*(t__r7)).Titled, Visible: (*(t__r7)).Visible, Attached: true, Closed: (*(t__r7)).Closed, Shown: (*(t__r7)).Shown})
+	if t__l0 != nil {
+		if !(*(t__l0)).Attached {
+			_setToplevel(box, _ToplevelState{Title: (*(t__l0)).Title, Titled: (*(t__l0)).Titled, Visible: (*(t__l0)).Visible, Attached: true, Closed: (*(t__l0)).Closed, Shown: (*(t__l0)).Shown})
 			m._attached = append(m._attached, box)
 			if m._started {
 				_toplevelCreate(box)
@@ -1789,31 +1789,31 @@ func _wrapNew(box cgo.Widget) cgo.Widget {
 }
 
 func _toplevelHidden(box cgo.Widget) {
-	t__r8 := func(h any) *_ToplevelState {
+	t__l0 := func(h any) *_ToplevelState {
 		if v, ok := h.(_ToplevelState); ok {
 			return &v
 		}
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel"))
-	if t__r8 != nil {
-		if (*(t__r8)).Visible {
-			_setToplevel(box, _ToplevelState{Title: (*(t__r8)).Title, Titled: (*(t__r8)).Titled, Attached: (*(t__r8)).Attached, Closed: (*(t__r8)).Closed, Shown: (*(t__r8)).Shown})
-			shown := (*(t__r8)).Shown
+	if t__l0 != nil {
+		if (*(t__l0)).Visible {
+			_setToplevel(box, _ToplevelState{Title: (*(t__l0)).Title, Titled: (*(t__l0)).Titled, Attached: (*(t__l0)).Attached, Closed: (*(t__l0)).Closed, Shown: (*(t__l0)).Shown})
+			shown := (*(t__l0)).Shown
 			shown(false)
 		}
 	}
 }
 
 func _toplevelShow(box cgo.Widget) {
-	t__r9 := func(h any) *_ToplevelState {
+	t__l0 := func(h any) *_ToplevelState {
 		if v, ok := h.(_ToplevelState); ok {
 			return &v
 		}
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel"))
 	win := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
-	if (t__r9 != nil) && (win != nil) {
-		if (*(t__r9)).Visible {
+	if (t__l0 != nil) && (win != nil) {
+		if (*(t__l0)).Visible {
 			cgo.GtkWindowPresent((*(win)))
 		}
 	}
@@ -1989,14 +1989,14 @@ func _imageAdopt(box cgo.Widget, child cgo.Widget) bool {
 }
 
 func _tabsQuiet(box cgo.Widget, quiet bool) {
-	t__r10 := func(h any) *_TabsState {
+	t__l0 := func(h any) *_TabsState {
 		if v, ok := h.(_TabsState); ok {
 			return &v
 		}
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-tabs"))
-	if t__r10 != nil {
-		_setTabs(box, _TabsState{Selected: (*(t__r10)).Selected, Quiet: quiet})
+	if t__l0 != nil {
+		_setTabs(box, _TabsState{Selected: (*(t__l0)).Selected, Quiet: quiet})
 	}
 }
 
@@ -2022,17 +2022,17 @@ func _tabsSensitive(nb cgo.Notebook) {
 }
 
 func _tabsShow(box cgo.Widget) {
-	t__r11 := func(h any) *_TabsState {
+	t__l0 := func(h any) *_TabsState {
 		if v, ok := h.(_TabsState); ok {
 			return &v
 		}
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-tabs"))
 	nb := cgo.GtkWidgetGetFirstChild(box)
-	if (t__r11 != nil) && (nb != nil) {
-		if ((*(t__r11)).Selected >= 0) && ((*(t__r11)).Selected < cgo.GtkNotebookGetNPages((cgo.Notebook)(unsafe.Pointer((*(nb)))))) {
+	if (t__l0 != nil) && (nb != nil) {
+		if ((*(t__l0)).Selected >= 0) && ((*(t__l0)).Selected < cgo.GtkNotebookGetNPages((cgo.Notebook)(unsafe.Pointer((*(nb)))))) {
 			_tabsQuiet(box, true)
-			cgo.GtkNotebookSetCurrentPage((cgo.Notebook)(unsafe.Pointer((*(nb)))), (*(t__r11)).Selected)
+			cgo.GtkNotebookSetCurrentPage((cgo.Notebook)(unsafe.Pointer((*(nb)))), (*(t__l0)).Selected)
 			_tabsQuiet(box, false)
 		}
 	}
@@ -2584,7 +2584,7 @@ func _gridAllocate(box cgo.Widget, width int, height int, baseline int) {
 	}
 }
 
-func _lookKidsChanged(m__r2 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
+func _lookKidsChanged(m__l0 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
 	if added > 0 {
 		_placeKids((cgo.Widget)(unsafe.Pointer(box)))
 	}
@@ -3671,11 +3671,11 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:033010224050069c378151ac9ed1c1ea
+pass sha256:3217b46a77472a0a4c8c39b9b024a39b
 -- run/go/fyne --
 pass sha256:8e7e92e01086db7223fba8eef56d139a
 -- run/go/gtk4 --
-pass sha256:38da04ff61fb4259b2ffbc2ab62ab120
+pass sha256:a91b0aaecc30ca78e8361cfd5a77e9de
 -- run/kotlin/android --
 pass sha256:e81da1ad9b330dfdae75570471acf26c
 -- run/none/html --

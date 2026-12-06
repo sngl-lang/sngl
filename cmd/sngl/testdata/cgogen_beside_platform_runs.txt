@@ -118,7 +118,7 @@ func testItShows(t test.Test, c main) {
     t.assert(c.said == "7 7")
 }
 -- testrun/gtk4/go/app.sngl/_/1 --
-sha256:d06ce3023e19d89cb5e65e076a52adc3
+sha256:5ce38c23eb5e4f5b3b2cd0e02292e9c8
 {
   "results": [
     {
@@ -128,7 +128,7 @@ sha256:d06ce3023e19d89cb5e65e076a52adc3
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:b5070e21c7554959c9eabfcc82b0cd1b
+sha256:f1038c2790d8a4ba52a13a7d0673ce0a
 {
   "results": [
     {
@@ -138,7 +138,7 @@ sha256:b5070e21c7554959c9eabfcc82b0cd1b
   ]
 }
 -- testrun/win32/go/app.sngl/_/1 --
-sha256:62a51a15c1ded9906ea0b9fd83b7efa0
+sha256:bfa3018b405a60e70dfb44568e559416
 {
   "results": [
     {
@@ -148,7 +148,7 @@ sha256:62a51a15c1ded9906ea0b9fd83b7efa0
   ]
 }
 -- testrun/win32/go/app.sngl/_/2 --
-sha256:49a8d03bc6bbb8d0ab8ef86450f6a189
+sha256:b5193f4329b81248d5135a44a7b61126
 {
   "results": [
     {
@@ -158,7 +158,7 @@ sha256:49a8d03bc6bbb8d0ab8ef86450f6a189
   ]
 }
 -- testrun/win32/go/app.sngl/main/1 --
-sha256:829e88d9c783505622945dcda2495128
+sha256:953782becba6c9c2270e8942cfa3c94c
 {
   "results": [
     {
@@ -168,7 +168,7 @@ sha256:829e88d9c783505622945dcda2495128
   ]
 }
 -- testrun/win32/go/app.sngl/main/2 --
-sha256:b5bb38b3221184856ae1206b59e0b625
+sha256:ac9da21c7cf7c961615c60b08f6df9fd
 {
   "results": [
     {

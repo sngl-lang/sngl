@@ -153,14 +153,14 @@ func (m Model) entry() lookup.Entry {
 	return lookup.Resolve(m.path, m.ident1, m.ident2)
 }
 
-func SpaceOf(m__r0 *Measurement, across bool) int {
+func SpaceOf(m__l0 *Measurement, across bool) int {
 	var __lt0 float64
 	if across {
 		__lt0 = 8.0
 	} else {
 		__lt0 = 16.0
 	}
-	return int(((PxOf(m__r0) / __lt0) + 0.5))
+	return int(((PxOf(m__l0) / __lt0) + 0.5))
 }
 
 func BoxLook(s Style, words bool) lipgloss.Style {
@@ -229,12 +229,12 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	return l
 }
 
-func PxOf(m__r1 *Measurement) float64 {
+func PxOf(m__l0 *Measurement) float64 {
 	var __lt0 float64
-	if m__r1 == nil {
+	if m__l0 == nil {
 		__lt0 = 0.0
 	} else {
-		__lt0 = ((*(m__r1)).Px + (16.0 * ((*(m__r1)).Em + (*(m__r1)).Rem)))
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
 	}
 	return __lt0
 }
@@ -287,8 +287,8 @@ func Side(all *Measurement, axis *Measurement, own *Measurement, across bool) in
 	return SpaceOf(__lt1, across)
 }
 
-func CellsOf(m__r2 *Measurement) int {
-	var px float64 = PxOf(m__r2)
+func CellsOf(m__l0 *Measurement) int {
+	var px float64 = PxOf(m__l0)
 	var __lt0 int
 	if px <= 0.0 {
 		__lt0 = 0
@@ -298,8 +298,8 @@ func CellsOf(m__r2 *Measurement) int {
 	return __lt0
 }
 
-func RowsOf(m__r3 *Measurement) int {
-	var px float64 = PxOf(m__r3)
+func RowsOf(m__l0 *Measurement) int {
+	var px float64 = PxOf(m__l0)
 	var __lt0 int
 	if px <= 0.0 {
 		__lt0 = 0
@@ -309,16 +309,16 @@ func RowsOf(m__r3 *Measurement) int {
 	return __lt0
 }
 
-func LineCap(height__r0 int, lines int) int {
+func LineCap(height__l0 int, lines int) int {
 	var __lt1 int
-	if height__r0 == 0 {
+	if height__l0 == 0 {
 		__lt1 = lines
 	} else {
 		var __lt0 int
 		if lines == 0 {
-			__lt0 = height__r0
+			__lt0 = height__l0
 		} else {
-			__lt0 = min(height__r0, lines)
+			__lt0 = min(height__l0, lines)
 		}
 		__lt1 = __lt0
 	}
@@ -623,10 +623,10 @@ func (m Model) View() tea.View {
 			content_2Children = append(content_2Children, content_2_7)
 			var content_2_8 string
 			var content_2_8Items []string
-			for _, t__r0 := range m.entry().Index.Types {
-				_ = t__r0
+			for _, t__r1 := range m.entry().Index.Types {
+				_ = t__r1
 				var content_2_8Item string
-				content_2_8ItemText := fmt.Sprint(((("  " + t__r0.Name) + " — ") + t__r0.Doc))
+				content_2_8ItemText := fmt.Sprint(((("  " + t__r1.Name) + " — ") + t__r1.Doc))
 				content_2_8Item = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_2_8ItemText).Render(content_2_8ItemText)
 				content_2_8Items = append(content_2_8Items, content_2_8Item)
 			}
@@ -824,10 +824,10 @@ func (m Model) View() tea.View {
 			content_4Children = append(content_4Children, content_4_4)
 			var content_4_5 string
 			var content_4_5Items []string
-			for _, m__r4 := range m.entry().TypeDoc.Methods {
-				_ = m__r4
+			for _, m__r5 := range m.entry().TypeDoc.Methods {
+				_ = m__r5
 				var content_4_5Item string
-				content_4_5ItemText := fmt.Sprint(((("  ." + m__r4.Short) + "  ") + m__r4.Doc))
+				content_4_5ItemText := fmt.Sprint(((("  ." + m__r5.Short) + "  ") + m__r5.Doc))
 				content_4_5Item = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_4_5ItemText).Render(content_4_5ItemText)
 				content_4_5Items = append(content_4_5Items, content_4_5Item)
 			}
@@ -853,10 +853,10 @@ func (m Model) View() tea.View {
 			content_5Children = append(content_5Children, content_5_1)
 			var content_5_2 string
 			var content_5_2Items []string
-			for _, m__r5 := range m.entry().EnumDoc.Members {
-				_ = m__r5
+			for _, m__r7 := range m.entry().EnumDoc.Members {
+				_ = m__r7
 				var content_5_2Item string
-				content_5_2ItemText := fmt.Sprint(("  • " + m__r5.Name))
+				content_5_2ItemText := fmt.Sprint(("  • " + m__r7.Name))
 				content_5_2Item = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_5_2ItemText).Render(content_5_2ItemText)
 				content_5_2Items = append(content_5_2Items, content_5_2Item)
 			}

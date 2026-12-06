@@ -341,12 +341,12 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	return l
 }
 
-func SpaceOf(m__r0 *Measurement, across bool) int {
+func SpaceOf(m__l0 *Measurement, across bool) int {
 	var __lt0 float64
-	if m__r0 == nil {
+	if m__l0 == nil {
 		__lt0 = 0.0
 	} else {
-		__lt0 = ((*(m__r0)).Px + (16.0 * ((*(m__r0)).Em + (*(m__r0)).Rem)))
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
 	}
 	var __lt1 float64
 	if across {
@@ -357,12 +357,12 @@ func SpaceOf(m__r0 *Measurement, across bool) int {
 	return int(((__lt0 / __lt1) + 0.5))
 }
 
-func CellsOf(m__r1 *Measurement) int {
+func CellsOf(m__l0 *Measurement) int {
 	var __lt0 float64
-	if m__r1 == nil {
+	if m__l0 == nil {
 		__lt0 = 0.0
 	} else {
-		__lt0 = ((*(m__r1)).Px + (16.0 * ((*(m__r1)).Em + (*(m__r1)).Rem)))
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
 	}
 	var px float64 = __lt0
 	var __lt1 int
@@ -374,12 +374,12 @@ func CellsOf(m__r1 *Measurement) int {
 	return __lt1
 }
 
-func RowsOf(m__r2 *Measurement) int {
+func RowsOf(m__l0 *Measurement) int {
 	var __lt0 float64
-	if m__r2 == nil {
+	if m__l0 == nil {
 		__lt0 = 0.0
 	} else {
-		__lt0 = ((*(m__r2)).Px + (16.0 * ((*(m__r2)).Em + (*(m__r2)).Rem)))
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
 	}
 	var px float64 = __lt0
 	var __lt1 int
@@ -551,4 +551,4 @@ func main() {
 	}
 }
 -- run/go/bubbletea --
-pass sha256:6223294a1666a74a11fa42d3b506d55a
+pass sha256:2b693e23c721f257e55aee64f73c1309

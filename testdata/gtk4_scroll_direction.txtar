@@ -412,12 +412,12 @@ func _rtScrollNew(layout cgo.LayoutManager) cgo.Widget {
 	_rtNotifyConnect((cgo.Widget)(unsafe.Pointer(sw)), "notify::child", func() {
 		_scrollChild(sw)
 	})
-	down__r0 := cgo.Pointer(cgo.GtkScrolledWindowGetVadjustment((cgo.PGtkScrolledWindow)(unsafe.Pointer(sw))))
-	across__r0 := cgo.Pointer(cgo.GtkScrolledWindowGetHadjustment((cgo.PGtkScrolledWindow)(unsafe.Pointer(sw))))
-	cgo.ConnectObject(down__r0, "changed", _scrollAdjusted, cgo.Pointer(sw), 0)
-	cgo.ConnectObject(down__r0, "value-changed", _scrollAdjusted, cgo.Pointer(sw), 0)
-	cgo.ConnectObject(across__r0, "changed", _scrollAdjusted, cgo.Pointer(sw), 0)
-	cgo.ConnectObject(across__r0, "value-changed", _scrollAdjusted, cgo.Pointer(sw), 0)
+	down__l0 := cgo.Pointer(cgo.GtkScrolledWindowGetVadjustment((cgo.PGtkScrolledWindow)(unsafe.Pointer(sw))))
+	across__l0 := cgo.Pointer(cgo.GtkScrolledWindowGetHadjustment((cgo.PGtkScrolledWindow)(unsafe.Pointer(sw))))
+	cgo.ConnectObject(down__l0, "changed", _scrollAdjusted, cgo.Pointer(sw), 0)
+	cgo.ConnectObject(down__l0, "value-changed", _scrollAdjusted, cgo.Pointer(sw), 0)
+	cgo.ConnectObject(across__l0, "changed", _scrollAdjusted, cgo.Pointer(sw), 0)
+	cgo.ConnectObject(across__l0, "value-changed", _scrollAdjusted, cgo.Pointer(sw), 0)
 	_scrollPolicies(sw)
 	return (cgo.Widget)(unsafe.Pointer(sw))
 }
@@ -1362,9 +1362,9 @@ func _lookSetCross(w cgo.Widget, cross int) {
 		l.Cross = cross
 		kids := cgo.Data((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids")
 		if (cross != 0) && (kids == nil) {
-			m__r5 := cgo.GtkWidgetObserveChildren(w)
-			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__r5), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
-			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__r5), _unrefData)
+			m__l0 := cgo.GtkWidgetObserveChildren(w)
+			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__l0), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
+			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__l0), _unrefData)
 		} else {
 			if (cross == 0) && (kids != nil) {
 				cgo.GSignalHandlerDisconnect((*(kids)), int(l.KidsHandler))
@@ -2189,16 +2189,16 @@ func _gridMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 			} else {
 				__lt2 = n
 			}
-			var across__r1 int = __lt2
+			var across__l0 int = __lt2
 			var __lt3 int
-			if across__r1 > 1 {
-				__lt3 = (gap * (across__r1 - 1))
+			if across__l0 > 1 {
+				__lt3 = (gap * (across__l0 - 1))
 			} else {
 				__lt3 = 0
 			}
 			var gaps int = __lt3
-			minimum = ((widest * across__r1) + gaps)
-			natural = ((widestNatural * across__r1) + gaps)
+			minimum = ((widest * across__l0) + gaps)
+			natural = ((widestNatural * across__l0) + gaps)
 		} else {
 			minimum = widest
 			var __lt4 int
@@ -2278,7 +2278,7 @@ func _gridAllocate(box cgo.Widget, width int, height int, baseline int) {
 	}
 }
 
-func _lookKidsChanged(m__r2 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
+func _lookKidsChanged(m__l0 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
 	if added > 0 {
 		_placeKids((cgo.Widget)(unsafe.Pointer(box)))
 	}
@@ -3085,4 +3085,4 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/gtk4 --
-pass sha256:545523437fd42d7960ead2634be87b5d
+pass sha256:a1b5dffd17771c9d5eba58f9dbb76939

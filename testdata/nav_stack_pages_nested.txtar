@@ -327,12 +327,12 @@ func AlignOf(a string) lipgloss.Position {
 	return __lt0
 }
 
-func PxOf(m__r0 *Measurement) float64 {
+func PxOf(m__l0 *Measurement) float64 {
 	var __lt0 float64
-	if m__r0 == nil {
+	if m__l0 == nil {
 		__lt0 = 0.0
 	} else {
-		__lt0 = ((*(m__r0)).Px + (16.0 * ((*(m__r0)).Em + (*(m__r0)).Rem)))
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
 	}
 	return __lt0
 }
@@ -372,8 +372,8 @@ func Side(all *Measurement, axis *Measurement, own *Measurement, across bool) in
 	return SpaceOf(__lt1, across)
 }
 
-func CellsOf(m__r1 *Measurement) int {
-	var px float64 = PxOf(m__r1)
+func CellsOf(m__l0 *Measurement) int {
+	var px float64 = PxOf(m__l0)
 	var __lt0 int
 	if px <= 0.0 {
 		__lt0 = 0
@@ -383,8 +383,8 @@ func CellsOf(m__r1 *Measurement) int {
 	return __lt0
 }
 
-func RowsOf(m__r2 *Measurement) int {
-	var px float64 = PxOf(m__r2)
+func RowsOf(m__l0 *Measurement) int {
+	var px float64 = PxOf(m__l0)
 	var __lt0 int
 	if px <= 0.0 {
 		__lt0 = 0
@@ -394,30 +394,30 @@ func RowsOf(m__r2 *Measurement) int {
 	return __lt0
 }
 
-func LineCap(height__r0 int, lines int) int {
+func LineCap(height__l0 int, lines int) int {
 	var __lt1 int
-	if height__r0 == 0 {
+	if height__l0 == 0 {
 		__lt1 = lines
 	} else {
 		var __lt0 int
 		if lines == 0 {
-			__lt0 = height__r0
+			__lt0 = height__l0
 		} else {
-			__lt0 = min(height__r0, lines)
+			__lt0 = min(height__l0, lines)
 		}
 		__lt1 = __lt0
 	}
 	return __lt1
 }
 
-func SpaceOf(m__r3 *Measurement, across bool) int {
+func SpaceOf(m__l0 *Measurement, across bool) int {
 	var __lt0 float64
 	if across {
 		__lt0 = 8.0
 	} else {
 		__lt0 = 16.0
 	}
-	return int(((PxOf(m__r3) / __lt0) + 0.5))
+	return int(((PxOf(m__l0) / __lt0) + 0.5))
 }
 
 func (m *Model) __focusLoop0_len() int {
@@ -928,10 +928,10 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 				__inst1_next := map[string]*__child1Instance{}
 				__inst1_seen := map[string]int{}
 				for __copy, r := range m.rows {
-					for __copy1, c__r2 := range __identified0(r.Cols) {
+					for __copy1, c__l0 := range __identified0(r.Cols) {
 						if (m.pages__current__inst0.Id == 0) && (((len(m.pages__current__inst0.Copy) == 2) && (m.pages__current__inst0.Copy[0] == __copy)) && (m.pages__current__inst0.Copy[1] == __copy1)) {
 							var __n2 *__child0Instance
-							__key1 := fmt.Sprint(((fmt.Sprint(__copy) + "\x1f") + c__r2.Id))
+							__key1 := fmt.Sprint(((fmt.Sprint(__copy) + "\x1f") + c__l0.Id))
 							var __key1_n int = func() int {
 								if __v, __ok := __inst0_seen[__key1]; __ok {
 									return __v
@@ -950,7 +950,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 									return nil
 								}()
 								__n2.Set__p0(r)
-								__n2.Set__p1(c__r2)
+								__n2.Set__p1(c__l0)
 								__n2.Set__p2(m.cell__params__inst0)
 							} else {
 								if func() bool { _, __ok := m.__inst0_live[__key1]; return __ok }() {
@@ -961,7 +961,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 										return nil
 									}().Destroy()
 								}
-								__n2__made := new__child0Instance(m, r, c__r2, m.cell__params__inst0)
+								__n2__made := new__child0Instance(m, r, c__l0, m.cell__params__inst0)
 								__n2 = __n2__made
 							}
 							__inst0_next[__key1] = __n2
@@ -969,7 +969,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 							fynelayout.InsertBefore(__parent, m.__slot0_at, __n2__el)
 							m.__slot0 = append(m.__slot0, __n2__el)
 							var __n3 *__child1Instance
-							__key2 := fmt.Sprint(((fmt.Sprint(__copy) + "\x1f") + c__r2.Id))
+							__key2 := fmt.Sprint(((fmt.Sprint(__copy) + "\x1f") + c__l0.Id))
 							var __key2_n int = func() int {
 								if __v, __ok := __inst1_seen[__key2]; __ok {
 									return __v
@@ -1015,12 +1015,12 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 									__inst0_live_uv.Set__p2(m.cell__params__inst0)
 								}
 								var __lt0 string
-								if c__r2.Elem == "3" {
+								if c__l0.Elem == "3" {
 									__lt0 = "/"
 								} else {
-									__lt0 = ((("/" + r.Name) + "/") + c__r2.Elem)
+									__lt0 = ((("/" + r.Name) + "/") + c__l0.Elem)
 								}
-								m.pages__current__inst0 = _page__value{Href: __lt0, Title: (r.Name + c__r2.Elem), Meta: __anon_e3b0c4{}, Copy: []int{__copy, __copy1}}
+								m.pages__current__inst0 = _page__value{Href: __lt0, Title: (r.Name + c__l0.Elem), Meta: __anon_e3b0c4{}, Copy: []int{__copy, __copy1}}
 								m.heading.SetText(m.pages__current__inst0.Title)
 								m.__renderSlot0(m.__n1.Container)
 								m.__renderSlot1(m.__n1.Container)
@@ -2637,9 +2637,9 @@ func _lookSetCross(w cgo.Widget, cross int) {
 		l.Cross = cross
 		kids := cgo.Data((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids")
 		if (cross != 0) && (kids == nil) {
-			m__r5 := cgo.GtkWidgetObserveChildren(w)
-			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__r5), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
-			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__r5), _unrefData)
+			m__l0 := cgo.GtkWidgetObserveChildren(w)
+			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__l0), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
+			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__l0), _unrefData)
 		} else {
 			if (cross == 0) && (kids != nil) {
 				cgo.GSignalHandlerDisconnect((*(kids)), int(l.KidsHandler))
@@ -3505,35 +3505,35 @@ func _gridMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 func _gridAllocate(box cgo.Widget, width int, height int, baseline int) {
 	kids := _childrenOf(box, true)
 	if len(kids) > 0 {
-		rows__r0 := _gridRows(box, width, kids)
-		heights := _gridHeights(kids, rows__r0)
+		rows__l0 := _gridRows(box, width, kids)
+		heights := _gridHeights(kids, rows__l0)
 		rtl := (int(cgo.GtkWidgetGetDirection(box)) == 2)
 		var gap int = _boxSpacing(box)
 		var y int = 0
 		var start int = 0
 		var r int = 0
-		for r < len(rows__r0.Ends) {
+		for r < len(rows__l0.Ends) {
 			var x int = 0
 			var i int = start
-			for i < rows__r0.Ends[r] {
+			for i < rows__l0.Ends[r] {
 				var __lt0 int
 				if rtl {
-					__lt0 = ((width - x) - rows__r0.Widths[i])
+					__lt0 = ((width - x) - rows__l0.Widths[i])
 				} else {
 					__lt0 = x
 				}
-				_place(kids[i], __lt0, y, rows__r0.Widths[i], heights[r])
-				x += (rows__r0.Widths[i] + gap)
+				_place(kids[i], __lt0, y, rows__l0.Widths[i], heights[r])
+				x += (rows__l0.Widths[i] + gap)
 				i += 1
 			}
 			y += (heights[r] + gap)
-			start = rows__r0.Ends[r]
+			start = rows__l0.Ends[r]
 			r += 1
 		}
 	}
 }
 
-func _lookKidsChanged(m__r2 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
+func _lookKidsChanged(m__l0 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
 	if added > 0 {
 		_placeKids((cgo.Widget)(unsafe.Pointer(box)))
 	}
@@ -3748,9 +3748,9 @@ func _barApplyTo(box cgo.Widget, win cgo.Window) {
 			cgo.GtkBoxPrepend((cgo.PGtkBox)(unsafe.Pointer(box)), button)
 		}
 	}
-	back__r0 := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-header-back")
-	if back__r0 != nil {
-		cgo.SetVisible((*(back__r0)), canBack)
+	back__l0 := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-header-back")
+	if back__l0 != nil {
+		cgo.SetVisible((*(back__l0)), canBack)
 	}
 	menu := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-header-menu")
 	if menu != nil {
@@ -4890,10 +4890,10 @@ fun __identified0(__xs: List<String>): List<__anon_id_elem_c6a818> {
     return __out
 }
 -- run/go/bubbletea --
-pass sha256:7036064d8356f03442841a22a2a05002
+pass sha256:589abb2ec297930987e7be7a7067214e
 -- run/go/fyne --
-pass sha256:bd17a43ead12ece326dbe7b51761b137
+pass sha256:49c442b0cf63a8321b3de64b79f21c97
 -- run/go/gtk4 --
-pass sha256:5e5769fcce3fdef351cabcfd3a7c2e2f
+pass sha256:c7099634cb7a0567035746f1b6f4f826
 -- run/kotlin/android --
 pass sha256:809fe68da24f4f90ae5a726a36919015

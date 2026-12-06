@@ -166,9 +166,9 @@ func (m *Model) SetTerminalSize(w, h int) {
 }
 
 func Label(x int) string {
-	t__r0 := State{N: 3}
-	t__r0.N = (t__r0.N + x)
-	return fmt.Sprint(t__r0.N)
+	t__l0 := State{N: 3}
+	t__l0.N = (t__l0.N + x)
+	return fmt.Sprint(t__l0.N)
 }
 
 func BoxLook(s Style, words bool) lipgloss.Style {
@@ -363,12 +363,12 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	return l
 }
 
-func SpaceOf(m__r0 *Measurement, across bool) int {
+func SpaceOf(m__l0 *Measurement, across bool) int {
 	var __lt0 float64
-	if m__r0 == nil {
+	if m__l0 == nil {
 		__lt0 = 0.0
 	} else {
-		__lt0 = ((*(m__r0)).Px + (16.0 * ((*(m__r0)).Em + (*(m__r0)).Rem)))
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
 	}
 	var __lt1 float64
 	if across {
@@ -379,12 +379,12 @@ func SpaceOf(m__r0 *Measurement, across bool) int {
 	return int(((__lt0 / __lt1) + 0.5))
 }
 
-func CellsOf(m__r1 *Measurement) int {
+func CellsOf(m__l0 *Measurement) int {
 	var __lt0 float64
-	if m__r1 == nil {
+	if m__l0 == nil {
 		__lt0 = 0.0
 	} else {
-		__lt0 = ((*(m__r1)).Px + (16.0 * ((*(m__r1)).Em + (*(m__r1)).Rem)))
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
 	}
 	var px float64 = __lt0
 	var __lt1 int
@@ -396,12 +396,12 @@ func CellsOf(m__r1 *Measurement) int {
 	return __lt1
 }
 
-func RowsOf(m__r2 *Measurement) int {
+func RowsOf(m__l0 *Measurement) int {
 	var __lt0 float64
-	if m__r2 == nil {
+	if m__l0 == nil {
 		__lt0 = 0.0
 	} else {
-		__lt0 = ((*(m__r2)).Px + (16.0 * ((*(m__r2)).Em + (*(m__r2)).Rem)))
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
 	}
 	var px float64 = __lt0
 	var __lt1 int
@@ -413,16 +413,16 @@ func RowsOf(m__r2 *Measurement) int {
 	return __lt1
 }
 
-func LineCap(height__r0 int, lines int) int {
+func LineCap(height__l0 int, lines int) int {
 	var __lt1 int
-	if height__r0 == 0 {
+	if height__l0 == 0 {
 		__lt1 = lines
 	} else {
 		var __lt0 int
 		if lines == 0 {
-			__lt0 = height__r0
+			__lt0 = height__l0
 		} else {
-			__lt0 = min(height__r0, lines)
+			__lt0 = min(height__l0, lines)
 		}
 		__lt1 = __lt0
 	}
@@ -593,6 +593,6 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:6ac8a623269e0f5433bb7bc82aee134d
+pass sha256:1dcdb25647c45d1307e79415d040a733
 -- run/none/html --
 pass sha256:a9aa352b4c660b34ab8290f194b46544

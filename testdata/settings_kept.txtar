@@ -2048,8 +2048,8 @@ func _toplevelHidden(box cgo.Widget) {
 	if t != nil {
 		if (*(t)).Visible {
 			_setToplevel(box, _ToplevelState{Title: (*(t)).Title, Titled: (*(t)).Titled, Attached: (*(t)).Attached, Closed: (*(t)).Closed, Shown: (*(t)).Shown})
-			shown__r0 := (*(t)).Shown
-			shown__r0(false)
+			shown__l0 := (*(t)).Shown
+			shown__l0(false)
 		}
 	}
 }
@@ -2161,7 +2161,7 @@ func _iconApply(toplevel cgo.Widget, source cgo.Widget) {
 		display := (cgo.Object)(unsafe.Pointer(cgo.GdkDisplayGetDefault()))
 		dir := _iconDir(display)
 		if dir != "" {
-			var count__r0 int = 1
+			var count__l0 int = 1
 			icons := func(h any) *_IconsState {
 				if v, ok := h.(_IconsState); ok {
 					return &v
@@ -2169,10 +2169,10 @@ func _iconApply(toplevel cgo.Widget, source cgo.Widget) {
 				return nil
 			}(cgo.GObjectGetData(display, "sngl-icons"))
 			if icons != nil {
-				count__r0 = ((*(icons)).Count + 1)
+				count__l0 = ((*(icons)).Count + 1)
 			}
-			cgo.GObjectSetDataFull(display, "sngl-icons", _IconsState{Count: count__r0, Dir: dir})
-			name := ((("sngl-icon-" + fmt.Sprint(cgo.Getpid())) + "-") + fmt.Sprint(count__r0))
+			cgo.GObjectSetDataFull(display, "sngl-icons", _IconsState{Count: count__l0, Dir: dir})
+			name := ((("sngl-icon-" + fmt.Sprint(cgo.Getpid())) + "-") + fmt.Sprint(count__l0))
 			if cgo.GdkTextureSaveToPng((cgo.Texture)(unsafe.Pointer((*(tex)))), (((dir + "/") + name) + ".png")) {
 				cgo.GtkWindowSetIconName((*(win)), name)
 			}
@@ -2354,19 +2354,19 @@ func _iconDir(display cgo.Object) string {
 		}
 		return nil
 	}(cgo.GObjectGetData(display, "sngl-icons"))
-	var count__r1 int = 0
+	var count__l0 int = 0
 	if icons != nil {
 		if (*(icons)).Dir != "" {
 			return (*(icons)).Dir
 		}
-		count__r1 = (*(icons)).Count
+		count__l0 = (*(icons)).Count
 	}
 	dir := cgo.GDirMakeTmp("sngl-icons-XXXXXX", nil)
 	if dir == nil {
 		return ""
 	}
 	cgo.GtkIconThemeAddSearchPath(cgo.GtkIconThemeGetForDisplay(cgo.GdkDisplayGetDefault()), (*(dir)))
-	cgo.GObjectSetDataFull(display, "sngl-icons", _IconsState{Count: count__r1, Dir: (*(dir))})
+	cgo.GObjectSetDataFull(display, "sngl-icons", _IconsState{Count: count__l0, Dir: (*(dir))})
 	return (*(dir))
 }
 
@@ -4096,7 +4096,7 @@ pass sha256:9ed24a2ffe64ed35990e28dcf2d4cac9
 -- run/go/fyne --
 pass sha256:dad5d5e7a582d4f0c06823acefc1a1a0
 -- run/go/gtk4 --
-pass sha256:e7b8c4fb3953894b5071196c98c13617
+pass sha256:3d2383cd5d8e31be5e518076cb95936b
 -- run/kotlin/android --
 pass sha256:1f3499e5a2ff2e392af5ef98fffa77eb
 -- run/none/html --

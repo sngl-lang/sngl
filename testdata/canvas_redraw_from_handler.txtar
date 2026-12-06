@@ -753,8 +753,8 @@ func _canvasDraw(area cgo.Widget, cr cgo.CairoContext, pw int, ph int, data cgo.
 		}
 		cgo.CairoScale(cr, sx, sy)
 	}
-	paint__r0 := s.Paint
-	paint__r0(cr)
+	paint__l0 := s.Paint
+	paint__l0(cr)
 }
 
 func _canvasOf(w cgo.Widget) _CanvasState {
@@ -991,9 +991,9 @@ func _menuApply(box cgo.Widget) {
 }
 
 func _iconRefresh(box cgo.Widget) {
-	source__r0 := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-icon")
-	if source__r0 != nil {
-		_iconApply(box, (*(source__r0)))
+	source__l0 := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-icon")
+	if source__l0 != nil {
+		_iconApply(box, (*(source__l0)))
 	}
 }
 
@@ -1001,8 +1001,8 @@ func Source(ctx cgo.CairoContext, c color.NRGBA) {
 	cgo.CairoSetSourceRgba(ctx, (float64(c.R) / 255.0), (float64(c.G) / 255.0), (float64(c.B) / 255.0), (float64(c.A) / 255.0))
 }
 
-func CairoContextSetLineCap(cr cgo.CairoContext, cap__r0 int) {
-	cgo.CairoSetLineCap(cr, int(cap__r0))
+func CairoContextSetLineCap(cr cgo.CairoContext, cap__l0 int) {
+	cgo.CairoSetLineCap(cr, int(cap__l0))
 }
 
 func CairoContextSetLineJoin(cr cgo.CairoContext, join int) {
@@ -1353,9 +1353,9 @@ func _lookSetCross(w cgo.Widget, cross int) {
 		l.Cross = cross
 		kids := cgo.Data((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids")
 		if (cross != 0) && (kids == nil) {
-			m__r5 := cgo.GtkWidgetObserveChildren(w)
-			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__r5), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
-			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__r5), _unrefData)
+			m__l0 := cgo.GtkWidgetObserveChildren(w)
+			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__l0), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
+			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__l0), _unrefData)
 		} else {
 			if (cross == 0) && (kids != nil) {
 				cgo.GSignalHandlerDisconnect((*(kids)), int(l.KidsHandler))
@@ -2191,10 +2191,10 @@ func _gridMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 				width = _gridMeasure(box, 0, -1).Natural
 			}
 			heights := _gridHeights(kids, _gridRows(box, width, kids))
-			var r__r0 int = 0
-			for r__r0 < len(heights) {
-				minimum += heights[r__r0]
-				r__r0 += 1
+			var r__l0 int = 0
+			for r__l0 < len(heights) {
+				minimum += heights[r__l0]
+				r__l0 += 1
 			}
 			if len(heights) > 1 {
 				minimum += (gap * (len(heights) - 1))
@@ -2214,29 +2214,29 @@ func _gridAllocate(box cgo.Widget, width int, height int, baseline int) {
 		var gap int = _boxSpacing(box)
 		var y int = 0
 		var start int = 0
-		var r__r1 int = 0
-		for r__r1 < len(rows.Ends) {
+		var r__l0 int = 0
+		for r__l0 < len(rows.Ends) {
 			var x int = 0
 			var i int = start
-			for i < rows.Ends[r__r1] {
+			for i < rows.Ends[r__l0] {
 				var __lt0 int
 				if rtl {
 					__lt0 = ((width - x) - rows.Widths[i])
 				} else {
 					__lt0 = x
 				}
-				_place(kids[i], __lt0, y, rows.Widths[i], heights[r__r1])
+				_place(kids[i], __lt0, y, rows.Widths[i], heights[r__l0])
 				x += (rows.Widths[i] + gap)
 				i += 1
 			}
-			y += (heights[r__r1] + gap)
-			start = rows.Ends[r__r1]
-			r__r1 += 1
+			y += (heights[r__l0] + gap)
+			start = rows.Ends[r__l0]
+			r__l0 += 1
 		}
 	}
 }
 
-func _lookKidsChanged(m__r3 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
+func _lookKidsChanged(m__l0 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
 	if added > 0 {
 		_placeKids((cgo.Widget)(unsafe.Pointer(box)))
 	}
@@ -2401,25 +2401,25 @@ func _keyName(keyval int, state int) string {
 			return k.Name
 		}
 	}
-	var r__r2 int = int(cgo.GdkKeyvalToUnicode(int(keyval)))
-	if (((r__r2 < 32) || (r__r2 == 127)) || ((r__r2 >= 128) && (r__r2 < 160))) || !cgo.GUnicharValidate(int(r__r2)) {
+	var r__l0 int = int(cgo.GdkKeyvalToUnicode(int(keyval)))
+	if (((r__l0 < 32) || (r__l0 == 127)) || ((r__l0 >= 128) && (r__l0 < 160))) || !cgo.GUnicharValidate(int(r__l0)) {
 		return ""
 	}
 	if ((((state / 4) % 2) != 0) || (((state / 8) % 2) != 0)) || ((((state / 268435456) % 2) != 0) || (((state / 67108864) % 2) != 0)) {
 		var __lt0 int
 		if ((state / 1) % 2) != 0 {
-			__lt0 = int(cgo.GUnicharToupper(int(r__r2)))
+			__lt0 = int(cgo.GUnicharToupper(int(r__l0)))
 		} else {
-			__lt0 = int(cgo.GUnicharTolower(int(r__r2)))
+			__lt0 = int(cgo.GUnicharTolower(int(r__l0)))
 		}
-		r__r2 = __lt0
+		r__l0 = __lt0
 	}
 	return func(c int) string {
 		if c < 0 || c > utf8.MaxRune {
 			return string(utf8.RuneError)
 		}
 		return string(rune(c))
-	}(r__r2)
+	}(r__l0)
 }
 
 func _barApplyTo(box cgo.Widget, win cgo.Window) {
@@ -2747,11 +2747,11 @@ func _place(w cgo.Widget, x int, y int, width int, height int) {
 func _gridHeights(kids []cgo.Widget, rows _GridRows) []int {
 	heights := []int{}
 	var start int = 0
-	var r__r3 int = 0
-	for r__r3 < len(rows.Ends) {
+	var r__l0 int = 0
+	for r__l0 < len(rows.Ends) {
 		var tall int = 0
 		var i int = start
-		for i < rows.Ends[r__r3] {
+		for i < rows.Ends[r__l0] {
 			var minimum int = 0
 			var natural int = 0
 			__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], 1, rows.Widths[i], minimum, natural, nil, nil))
@@ -2767,8 +2767,8 @@ func _gridHeights(kids []cgo.Widget, rows _GridRows) []int {
 			i += 1
 		}
 		heights = append(heights, tall)
-		start = rows.Ends[r__r3]
-		r__r3 += 1
+		start = rows.Ends[r__l0]
+		r__l0 += 1
 	}
 	return heights
 }
@@ -3172,6 +3172,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/fyne --
 pass sha256:1d06fda6cb34fbe1973cb1963b2e3833
 -- run/go/gtk4 --
-pass sha256:648fe942c1409556d83118c0f4057706
+pass sha256:6ef4f697145fa5067c71268a52023a39
 -- run/none/html --
 pass sha256:d8153d2510526fe79a9754b1d26539d5

@@ -160,12 +160,12 @@ func Side(all *Measurement, axis *Measurement, own *Measurement) float32 {
 	return Inset(__lt1)
 }
 
-func Inset(m__r0 *Measurement) float32 {
+func Inset(m__l0 *Measurement) float32 {
 	var __lt0 float32
-	if m__r0 == nil {
+	if m__l0 == nil {
 		__lt0 = 0.0
 	} else {
-		__lt0 = float32(max(((*(m__r0)).Px + (14.0 * ((*(m__r0)).Em + (*(m__r0)).Rem))), 0.0))
+		__lt0 = float32(max(((*(m__l0)).Px + (14.0 * ((*(m__l0)).Em + (*(m__l0)).Rem))), 0.0))
 	}
 	return __lt0
 }
@@ -204,12 +204,12 @@ func JustifyOf(j string) int {
 	return __lt0
 }
 
-func Paint(c__r0 *color.NRGBA) color.NRGBA {
+func Paint(c__l0 *color.NRGBA) color.NRGBA {
 	var __lt0 color.NRGBA
-	if c__r0 == nil {
+	if c__l0 == nil {
 		__lt0 = color.NRGBA{}
 	} else {
-		__lt0 = (*(c__r0))
+		__lt0 = (*(c__l0))
 	}
 	return __lt0
 }
@@ -1465,9 +1465,9 @@ func _lookSetCross(w cgo.Widget, cross int) {
 		l.Cross = cross
 		kids := cgo.Data((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids")
 		if (cross != 0) && (kids == nil) {
-			m__r5 := cgo.GtkWidgetObserveChildren(w)
-			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__r5), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
-			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__r5), _unrefData)
+			m__l0 := cgo.GtkWidgetObserveChildren(w)
+			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__l0), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
+			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__l0), _unrefData)
 		} else {
 			if (cross == 0) && (kids != nil) {
 				cgo.GSignalHandlerDisconnect((*(kids)), int(l.KidsHandler))
@@ -1705,12 +1705,12 @@ func CssOf(s Style) string {
 	return css
 }
 
-func Inset(m__r1 *Measurement) float64 {
+func Inset(m__l0 *Measurement) float64 {
 	var __lt0 float64
-	if m__r1 == nil {
+	if m__l0 == nil {
 		__lt0 = 0.0
 	} else {
-		__lt0 = max(((*(m__r1)).Px + (16.0 * ((*(m__r1)).Em + (*(m__r1)).Rem))), 0.0)
+		__lt0 = max(((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem))), 0.0)
 	}
 	return __lt0
 }
@@ -2435,7 +2435,7 @@ func _gridAllocate(box cgo.Widget, width int, height int, baseline int) {
 	}
 }
 
-func _lookKidsChanged(m__r2 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
+func _lookKidsChanged(m__l0 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
 	if added > 0 {
 		_placeKids((cgo.Widget)(unsafe.Pointer(box)))
 	}
@@ -2779,16 +2779,16 @@ func Side(all *Measurement, axis *Measurement, own *Measurement) string {
 	return Length(__lt1)
 }
 
-func Length(m__r3 *Measurement) string {
+func Length(m__l0 *Measurement) string {
 	var __lt1 string
-	if m__r3 == nil {
+	if m__l0 == nil {
 		__lt1 = ""
 	} else {
 		var __lt0 float64
-		if m__r3 == nil {
+		if m__l0 == nil {
 			__lt0 = 0.0
 		} else {
-			__lt0 = max(((*(m__r3)).Px + (16.0 * ((*(m__r3)).Em + (*(m__r3)).Rem))), 0.0)
+			__lt0 = max(((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem))), 0.0)
 		}
 		__lt1 = (fmt.Sprint(__lt0) + "px")
 	}
@@ -3390,8 +3390,8 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:8fca4b9219c735f3bafd3b03f87e9b3c
+pass sha256:d49e26f24449c22c685668acdf841105
 -- run/go/gtk4 --
-pass sha256:38466918b28fe4d3472b780223457b27
+pass sha256:5ff6ef89a2f8174d27a950f52b58890c
 -- run/none/html --
 pass sha256:9b54f70edec4a3b3508d43ba7554bdba

@@ -31,7 +31,7 @@ ui.window {
     panel
 }
 -- testrun/gtk4/c/app.sngl/panel/1 --
-sha256:ddf88afd49c5647340aeb8ee567f3903
+sha256:50b588743fec90b8c5a2a1f04212cd80
 {
   "results": [
     {

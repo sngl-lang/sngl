@@ -239,7 +239,7 @@ sha256:f306919bcdd8630fbeed50bb26c18be6
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:bf6264467934617cfea43f74a42412ee
+sha256:da52de869a9e4fe32ba8523d99dd8929
 {
   "results": [
     {
@@ -249,7 +249,7 @@ sha256:bf6264467934617cfea43f74a42412ee
   ]
 }
 -- testrun/gtk4/go/boundary.sngl/main/1 --
-sha256:619dd35bc7b1952f670b44329bf49f97
+sha256:3599afdb2bd87f073b5b022f95d2eee9
 {
   "results": [
     {

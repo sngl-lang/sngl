@@ -19,7 +19,7 @@ window {
     main
 }
 -- testrun/build/bubbletea/go/app.sngl/1 --
-sha256:bf2e6ec9e4f23f0aaf8b9b6703f5ee3f
+sha256:504cb626c935176d4b86ee839fbe6ced
 {
   "stdout": "myapp"
 }

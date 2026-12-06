@@ -96,7 +96,7 @@ window {
     form()
 }
 -- testrun/gtk4/c/app.sngl/form/1 --
-sha256:e9b4f92e93d9a064f446a09a5ce20e09
+sha256:af884c50466fe8ed04aec420a9d2a581
 {
   "results": [
     {
@@ -110,7 +110,7 @@ sha256:e9b4f92e93d9a064f446a09a5ce20e09
   ]
 }
 -- testrun/gtk4/go/app.sngl/form/1 --
-sha256:dc01dee63178fe3995539d82f209edc1
+sha256:c755f8171575442d10b4e15281cf7f58
 {
   "results": [
     {

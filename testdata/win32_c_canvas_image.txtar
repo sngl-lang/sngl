@@ -3706,11 +3706,11 @@ static void s_platform_win32___paintButton(DRAWITEMSTRUCT * di, HWND w) {
 static void s_platform_win32___pictureLoaded(HWND w) {
 	HWND up = GetParent(w);
 	if (up != NULL) {
-		HWND frame__r0 = (HWND)(up);
-		if ((sngl_map_HWND___Ctl_find(s_platform_win32___ctls, frame__r0) >= 0) && (sngl_map_HWND___Ctl_entry(s_platform_win32___ctls, frame__r0)->kind == 20)) {
-			int64_t got = (int64_t)sngl_win32_loaded(w, frame__r0);
-			if ((got != 0) && (sngl_map_HWND___On_find(s_platform_win32___on, frame__r0) >= 0)) {
-				s_platform_win32___On h = sngl_map_HWND___On_at(s_platform_win32___on, frame__r0);
+		HWND frame__l0 = (HWND)(up);
+		if ((sngl_map_HWND___Ctl_find(s_platform_win32___ctls, frame__l0) >= 0) && (sngl_map_HWND___Ctl_entry(s_platform_win32___ctls, frame__l0)->kind == 20)) {
+			int64_t got = (int64_t)sngl_win32_loaded(w, frame__l0);
+			if ((got != 0) && (sngl_map_HWND___On_find(s_platform_win32___on, frame__l0) >= 0)) {
+				s_platform_win32___On h = sngl_map_HWND___On_at(s_platform_win32___on, frame__l0);
 				if (got == 1) {
 					sngl_fn_void__void load = h.load;
 					(load).fn((load).env);
@@ -3918,10 +3918,10 @@ static void s_platform_win32___showModal(HWND m) {
 		int64_t cw = ((s.cx < __cse0) ? __cse0 : s.cx);
 		int64_t __cse1 = s_platform_win32___px(80, dpi);
 		int64_t ch = ((s.cy < __cse1) ? __cse1 : s.cy);
-		s_platform_win32_api__SIZE frame__r1 = (s_platform_win32_api__SIZE){.cx = 0, .cy = 0};
-		frame__r1 = sngl_ccall_sngl_win32_frame_size__frameSize(d, (int)(cw), (int)(ch), frame__r1);
-		int64_t ww = frame__r1.cx;
-		int64_t wh = frame__r1.cy;
+		s_platform_win32_api__SIZE frame__l0 = (s_platform_win32_api__SIZE){.cx = 0, .cy = 0};
+		frame__l0 = sngl_ccall_sngl_win32_frame_size__frameSize(d, (int)(cw), (int)(ch), frame__l0);
+		int64_t ww = frame__l0.cx;
+		int64_t wh = frame__l0.cy;
 		int64_t x = 0;
 		int64_t y = 0;
 		if (owner != NULL) {
@@ -4351,4 +4351,4 @@ const sngl_win32_asset sngl_win32_assets[] = {
 	{NULL, NULL, 0},
 };
 -- run/c/win32 --
-pass sha256:3fa04fc797623c09707577da5cb4460d
+pass sha256:2ead2a079b3c226cdbb32b2c89bbc2b5

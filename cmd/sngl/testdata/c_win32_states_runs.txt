@@ -82,7 +82,7 @@ func testDraws(t test.Test, c main) {
     t.snapshot("flipped")
 }
 -- testrun/win32/c/states.sngl/main/1 --
-sha256:aa50823d3e416ba88a1fe0099e879dc1
+sha256:06193820d357b5fbd53ab9c4a8a313f1
 {
   "results": [
     {
@@ -106,7 +106,7 @@ sha256:aa50823d3e416ba88a1fe0099e879dc1
   }
 }
 -- testrun/win32/c/states.sngl/main/2 --
-sha256:b52bab5ba65fdb7156bd9b18772e7a67
+sha256:b95b95f3e3cd117b8aacf3c3f7ae213e
 {
   "results": [
     {
@@ -124,7 +124,7 @@ sha256:b52bab5ba65fdb7156bd9b18772e7a67
   ]
 }
 -- testrun/win32/go/states.sngl/main/1 --
-sha256:6cc8accb79c5136039bacd5ba9c21115
+sha256:7310bec1c047e0decfa4086adb2b6ba6
 {
   "results": [
     {
@@ -142,7 +142,7 @@ sha256:6cc8accb79c5136039bacd5ba9c21115
   ]
 }
 -- testrun/win32/go/states.sngl/main/2 --
-sha256:6fc144bd8ee0f701568fc50175110a9b
+sha256:88c6bc279df3ad33b36f65e537b90713
 {
   "results": [
     {

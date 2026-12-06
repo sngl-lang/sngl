@@ -119,7 +119,7 @@ sha256:71021449b8983385558f9485439672f8
   ]
 }
 -- testrun/bubbletea/go/app.sngl/reader/1 --
-sha256:26dd64b02d7baba04dc5a1657907640d
+sha256:d7cc9323adacd244599d87de158fd7d1
 {
   "results": [
     {
@@ -129,7 +129,7 @@ sha256:26dd64b02d7baba04dc5a1657907640d
   ]
 }
 -- testrun/bubbletea/go/bound.sngl/form/1 --
-sha256:d16ac8cfc79de7a92206fac4dea479af
+sha256:c1f41ca4925ac85a50604a99dd968ba6
 {
   "results": [
     {
@@ -159,7 +159,7 @@ sha256:9cb594d65a49adbaf6b346304f236903
   ]
 }
 -- testrun/gtk4/c/app.sngl/reader/1 --
-sha256:56b5128c41d104dee314a20b101a7347
+sha256:3cd84c3663c3b1815f86ae9e8297dae8
 {
   "results": [
     {
@@ -169,7 +169,7 @@ sha256:56b5128c41d104dee314a20b101a7347
   ]
 }
 -- testrun/gtk4/c/bound.sngl/form/1 --
-sha256:2ee75f4887a0cf95a9720667f8348a84
+sha256:4caf3736b15db2b25d9c40c5ecfe9ff7
 {
   "results": [
     {
@@ -179,7 +179,7 @@ sha256:2ee75f4887a0cf95a9720667f8348a84
   ]
 }
 -- testrun/gtk4/go/app.sngl/reader/1 --
-sha256:fc35ada9a646bed22e689b637676e21c
+sha256:fa70d379d5de3def0f7e07de7f7194f6
 {
   "results": [
     {
@@ -189,7 +189,7 @@ sha256:fc35ada9a646bed22e689b637676e21c
   ]
 }
 -- testrun/gtk4/go/bound.sngl/form/1 --
-sha256:fb97d8e312b9a901b2581948f0fd5d5b
+sha256:3970adcbefb833afc09fbd5467e85488
 {
   "results": [
     {
@@ -219,7 +219,7 @@ sha256:b74caa20eec19cec954462f54e72510f
   ]
 }
 -- testrun/win32/c/app.sngl/reader/1 --
-sha256:ca18f32385d6dae816658891d9dd0669
+sha256:62560c247eef2e2bd3af673b06f248b7
 {
   "results": [
     {
@@ -229,7 +229,7 @@ sha256:ca18f32385d6dae816658891d9dd0669
   ]
 }
 -- testrun/win32/c/bound.sngl/form/1 --
-sha256:543fe50bb1eaf27abc2f5f78be24da62
+sha256:8dc7d18526a0989052fafb2a358bd1c0
 {
   "results": [
     {
@@ -239,7 +239,7 @@ sha256:543fe50bb1eaf27abc2f5f78be24da62
   ]
 }
 -- testrun/win32/go/app.sngl/reader/1 --
-sha256:135fed88cbcb2f3bf91b2b6274db0c94
+sha256:9f246551d32876119281ced357a8ae73
 {
   "results": [
     {
@@ -249,7 +249,7 @@ sha256:135fed88cbcb2f3bf91b2b6274db0c94
   ]
 }
 -- testrun/win32/go/bound.sngl/form/1 --
-sha256:ebd027fec6265911906dbc2f47be51a1
+sha256:3f636af158406f06d34dca593c99bb36
 {
   "results": [
     {

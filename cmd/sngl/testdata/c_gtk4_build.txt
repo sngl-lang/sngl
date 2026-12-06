@@ -261,17 +261,17 @@ sha256:22de828aac7de43efa91578c42f27d14
   "stdout": "app"
 }
 -- testrun/build/gtk4/c/generic.sngl/1 --
-sha256:cba929804e88dc639b0492ba5ee27f33
+sha256:45039d24548d818b70927716e84516c9
 {
   "stdout": "app"
 }
 -- testrun/build/gtk4/c/pages.sngl/1 --
-sha256:2321af892a0c710a0e312dbec4522b1a
+sha256:aff14fefc4402924cbb6d17e44cdcd25
 {
   "stdout": "app"
 }
 -- testrun/build/gtk4/c/shared.sngl/1 --
-sha256:150dd447bbda327d18adac61df5189e6
+sha256:3d62fb78f8719bd9dcc8e2d8ad9cf839
 {
   "stdout": "app"
 }

@@ -262,14 +262,14 @@ func ChoiceLabeled__string(options []Choice__record__string, label string) int {
 	return -1
 }
 
-func SpaceOf(m__r0 *Measurement, across bool) int {
+func SpaceOf(m__l0 *Measurement, across bool) int {
 	var __lt0 float64
 	if across {
 		__lt0 = 8.0
 	} else {
 		__lt0 = 16.0
 	}
-	return int(((PxOf(m__r0) / __lt0) + 0.5))
+	return int(((PxOf(m__l0) / __lt0) + 0.5))
 }
 
 func BoxLook(s Style, words bool) lipgloss.Style {
@@ -338,12 +338,12 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	return l
 }
 
-func PxOf(m__r1 *Measurement) float64 {
+func PxOf(m__l0 *Measurement) float64 {
 	var __lt0 float64
-	if m__r1 == nil {
+	if m__l0 == nil {
 		__lt0 = 0.0
 	} else {
-		__lt0 = ((*(m__r1)).Px + (16.0 * ((*(m__r1)).Em + (*(m__r1)).Rem)))
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
 	}
 	return __lt0
 }
@@ -396,8 +396,8 @@ func Side(all *Measurement, axis *Measurement, own *Measurement, across bool) in
 	return SpaceOf(__lt1, across)
 }
 
-func CellsOf(m__r2 *Measurement) int {
-	var px float64 = PxOf(m__r2)
+func CellsOf(m__l0 *Measurement) int {
+	var px float64 = PxOf(m__l0)
 	var __lt0 int
 	if px <= 0.0 {
 		__lt0 = 0
@@ -407,8 +407,8 @@ func CellsOf(m__r2 *Measurement) int {
 	return __lt0
 }
 
-func RowsOf(m__r3 *Measurement) int {
-	var px float64 = PxOf(m__r3)
+func RowsOf(m__l0 *Measurement) int {
+	var px float64 = PxOf(m__l0)
 	var __lt0 int
 	if px <= 0.0 {
 		__lt0 = 0
@@ -418,16 +418,16 @@ func RowsOf(m__r3 *Measurement) int {
 	return __lt0
 }
 
-func LineCap(height__r0 int, lines int) int {
+func LineCap(height__l0 int, lines int) int {
 	var __lt1 int
-	if height__r0 == 0 {
+	if height__l0 == 0 {
 		__lt1 = lines
 	} else {
 		var __lt0 int
 		if lines == 0 {
-			__lt0 = height__r0
+			__lt0 = height__l0
 		} else {
-			__lt0 = min(height__r0, lines)
+			__lt0 = min(height__l0, lines)
 		}
 		__lt1 = __lt0
 	}
@@ -1506,17 +1506,17 @@ func DropDownLabel(d cgo.Widget) string {
 func OfferChoices(d cgo.Widget, labels string, chosen string) {
 	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(d))), cgo.GtkDropDownGetType()) {
 		w := d
-		drop__r0 := (cgo.DropDown)(unsafe.Pointer(w))
+		drop__l0 := (cgo.DropDown)(unsafe.Pointer(w))
 		var notify int = cgo.GSignalLookup("notify", cgo.GObjectGetType())
 		var selected int = cgo.GQuarkFromString("selected")
 		cgo.GSignalHandlersBlockMatched(cgo.Pointer(w), 3, notify, selected, nil, nil, nil)
 		split := _labelsOf(labels)
-		if !_holds(cgo.GtkDropDownGetModel(drop__r0), split) {
+		if !_holds(cgo.GtkDropDownGetModel(drop__l0), split) {
 			made := cgo.GtkStringListNew(nil)
 			for _, s := range split {
 				cgo.GtkStringListAppend(made, s)
 			}
-			cgo.GtkDropDownSetModel(drop__r0, snglSome((cgo.Model)(unsafe.Pointer(made))))
+			cgo.GtkDropDownSetModel(drop__l0, snglSome((cgo.Model)(unsafe.Pointer(made))))
 			cgo.GObjectUnref(cgo.Pointer(made))
 		}
 		var at int = 4294967295
@@ -1527,7 +1527,7 @@ func OfferChoices(d cgo.Widget, labels string, chosen string) {
 			}
 			i -= 1
 		}
-		cgo.GtkDropDownSetSelected(drop__r0, int(at))
+		cgo.GtkDropDownSetSelected(drop__l0, int(at))
 		cgo.GSignalHandlersUnblockMatched(cgo.Pointer(w), 3, notify, selected, nil, nil, nil)
 	}
 }
@@ -1778,18 +1778,18 @@ func _labelsOf(labels string) []string {
 	return strings.Split(labels, "\n")
 }
 
-func _holds(m__r1 *cgo.Model, labels []string) bool {
-	if m__r1 != nil {
-		if !cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer((*(m__r1)))), cgo.GtkStringListGetType()) {
+func _holds(m__l0 *cgo.Model, labels []string) bool {
+	if m__l0 != nil {
+		if !cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer((*(m__l0)))), cgo.GtkStringListGetType()) {
 			return false
 		}
 		var n int = len(labels)
-		if int(cgo.GListModelGetNItems((*(m__r1)))) != n {
+		if int(cgo.GListModelGetNItems((*(m__l0)))) != n {
 			return false
 		}
 		var i int = 0
 		for i < n {
-			if cgo.GtkStringListGetString((cgo.StringList)(unsafe.Pointer((*(m__r1)))), int(i)) != labels[i] {
+			if cgo.GtkStringListGetString((cgo.StringList)(unsafe.Pointer((*(m__l0)))), int(i)) != labels[i] {
 				return false
 			}
 			i += 1
@@ -2145,9 +2145,9 @@ func _lookSetCross(w cgo.Widget, cross int) {
 		l.Cross = cross
 		kids := cgo.Data((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids")
 		if (cross != 0) && (kids == nil) {
-			m__r6 := cgo.GtkWidgetObserveChildren(w)
-			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__r6), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
-			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__r6), _unrefData)
+			m__l0 := cgo.GtkWidgetObserveChildren(w)
+			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__l0), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
+			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__l0), _unrefData)
 		} else {
 			if (cross == 0) && (kids != nil) {
 				cgo.GSignalHandlerDisconnect((*(kids)), int(l.KidsHandler))
@@ -3029,7 +3029,7 @@ func _gridAllocate(box cgo.Widget, width int, height int, baseline int) {
 	}
 }
 
-func _lookKidsChanged(m__r3 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
+func _lookKidsChanged(m__l0 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
 	if added > 0 {
 		_placeKids((cgo.Widget)(unsafe.Pointer(box)))
 	}
@@ -4426,11 +4426,11 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:b33e73b031c14c127590e8f8baca4ef7
+pass sha256:f36cf188dfabc79ef2150af86d402493
 -- run/go/fyne --
 pass sha256:505d89fe887c5b823d10f7b7eec869d4
 -- run/go/gtk4 --
-pass sha256:ec8f2434d763958c3e1f6ef2e4630ab6
+pass sha256:ee618f32d976441c2a681c80732e9bdd
 -- run/kotlin/android --
 pass sha256:2a93448725330676a8d7771074ca8707
 -- run/none/html --

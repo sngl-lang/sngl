@@ -978,8 +978,8 @@ func _canvasDraw(area *C.GtkWidget, cr *C.cairo_t, pw int, ph int, data C.gpoint
 		}
 		C.cairo_scale(cr, C.double(sx), C.double(sy))
 	}
-	paint__r0 := s.Paint
-	paint__r0(cr)
+	paint__l0 := s.Paint
+	paint__l0(cr)
 }
 
 func _canvasOf(w *C.GtkWidget) _CanvasState {
@@ -1064,14 +1064,14 @@ func _drawingPaint(w *C.GtkWidget) {
 			var height int = (*(s)).Height
 			surface := C.cairo_image_surface_create(C.cairo_format_t(0), C.int(width), C.int(height))
 			cr := C.cairo_create(surface)
-			paint__r1 := (*(s)).Paint
-			paint__r1(cr)
+			paint__l0 := (*(s)).Paint
+			paint__l0(cr)
 			C.cairo_destroy(cr)
 			C.cairo_surface_flush(surface)
 			var stride int = int(C.cairo_image_surface_get_stride(surface))
-			px__r0 := C.g_bytes_new(C.gconstpointer(C.cairo_image_surface_get_data(surface)), C.gsize(int((stride * height))))
-			tex := C.gdk_memory_texture_new(C.int(width), C.int(height), C.GdkMemoryFormat(0), px__r0, C.gsize(int(stride)))
-			C.g_bytes_unref(px__r0)
+			px__l0 := C.g_bytes_new(C.gconstpointer(C.cairo_image_surface_get_data(surface)), C.gsize(int((stride * height))))
+			tex := C.gdk_memory_texture_new(C.int(width), C.int(height), C.GdkMemoryFormat(0), px__l0, C.gsize(int(stride)))
+			C.g_bytes_unref(px__l0)
 			C.cairo_surface_destroy(surface)
 			_imageSourceUnwatch(w)
 			_imageSourceShow(w, tex, "")
@@ -1261,7 +1261,7 @@ func _menuApply(box *C.GtkWidget) {
 
 func _iconRefresh(box *C.GtkWidget) {
 	__rel0 := C.CString("sngl-icon")
-	source__r0 := func() **C.GtkWidget {
+	source__l0 := func() **C.GtkWidget {
 		p := (*C.GtkWidget)(C.g_object_get_data((*C.GObject)(unsafe.Pointer(box)), __rel0))
 		if p == nil {
 			return nil
@@ -1269,8 +1269,8 @@ func _iconRefresh(box *C.GtkWidget) {
 		return &p
 	}()
 	Free(__rel0)
-	if source__r0 != nil {
-		_iconApply(box, (*(source__r0)))
+	if source__l0 != nil {
+		_iconApply(box, (*(source__l0)))
 	}
 }
 
@@ -1291,8 +1291,8 @@ func Source(ctx *C.cairo_t, c color.NRGBA) {
 	C.cairo_set_source_rgba(ctx, C.double((float64(c.R) / 255.0)), C.double((float64(c.G) / 255.0)), C.double((float64(c.B) / 255.0)), C.double((float64(c.A) / 255.0)))
 }
 
-func CairoContextSetLineCap(cr *C.cairo_t, cap__r0 int) {
-	C.cairo_set_line_cap(cr, C.cairo_line_cap_t(int(cap__r0)))
+func CairoContextSetLineCap(cr *C.cairo_t, cap__l0 int) {
+	C.cairo_set_line_cap(cr, C.cairo_line_cap_t(int(cap__l0)))
 }
 
 func CairoContextSetLineJoin(cr *C.cairo_t, join int) {
@@ -1709,12 +1709,12 @@ func _lookSetCross(w *C.GtkWidget, cross int) {
 			return &p
 		}()
 		if (cross != 0) && (kids == nil) {
-			m__r4 := C.gtk_widget_observe_children(w)
-			l.KidsHandler = int(int(C.g_signal_connect_object(C.gpointer(m__r4), m.__rel_88a3f6b3, func() *[0]byte {
+			m__l0 := C.gtk_widget_observe_children(w)
+			l.KidsHandler = int(int(C.g_signal_connect_object(C.gpointer(m__l0), m.__rel_88a3f6b3, func() *[0]byte {
 				snglStatic__lookKidsChangedFn = _lookKidsChanged
 				return snglStatic__lookKidsChangedPtr()
 			}(), C.gpointer(w), C.GConnectFlags(0))))
-			C.g_object_set_data_full((*C.GObject)(unsafe.Pointer(w)), m.__rel_04489a82, C.gpointer(m__r4), func() *[0]byte { snglStatic__unrefDataFn = _unrefData; return snglStatic__unrefDataPtr() }())
+			C.g_object_set_data_full((*C.GObject)(unsafe.Pointer(w)), m.__rel_04489a82, C.gpointer(m__l0), func() *[0]byte { snglStatic__unrefDataFn = _unrefData; return snglStatic__unrefDataPtr() }())
 		} else {
 			if (cross == 0) && (kids != nil) {
 				C.g_signal_handler_disconnect((*(kids)), C.gulong(int(l.KidsHandler)))
@@ -1789,7 +1789,7 @@ func _imageSourceParented(w *C.GtkWidget) {
 		}(snglClosure(unsafe.Pointer(C.g_object_get_data((*C.GObject)(unsafe.Pointer((*(parent)))), m.__rel_7ea0dcec))))
 		if img != nil {
 			C.gtk_picture_set_content_fit((*C.GtkPicture)(unsafe.Pointer(w)), C.GtkContentFit(int((*(img)).Fit)))
-			frame__r0 := func() **C.GtkWidget {
+			frame__l0 := func() **C.GtkWidget {
 				p := (*C.GtkWidget)(C.g_object_get_data((*C.GObject)(unsafe.Pointer(w)), m.__rel_076a5e5c))
 				if p == nil {
 					return nil
@@ -1797,8 +1797,8 @@ func _imageSourceParented(w *C.GtkWidget) {
 				return &p
 			}()
 			same := false
-			if frame__r0 != nil {
-				same = ((*(frame__r0)) == (*(parent)))
+			if frame__l0 != nil {
+				same = ((*(frame__l0)) == (*(parent)))
 			}
 			if !same {
 				C.g_object_set_data((*C.GObject)(unsafe.Pointer(w)), m.__rel_076a5e5c, C.gpointer((*(parent))))
@@ -2865,7 +2865,7 @@ func _gridAllocate(box *C.GtkWidget, width int, height int, baseline int) {
 	}
 }
 
-func _lookKidsChanged(m__r2 C.gpointer, at int, removed int, added int, box C.gpointer) {
+func _lookKidsChanged(m__l0 C.gpointer, at int, removed int, added int, box C.gpointer) {
 	if added > 0 {
 		_placeKids((*C.GtkWidget)(unsafe.Pointer(box)))
 	}
@@ -4556,4 +4556,4 @@ static inline void snglFree_g_free(void *p) {
 
 #endif
 -- run/go/gtk4 --
-pass sha256:c1c6377ede3bb4bab31c0e57d3f9a306
+pass sha256:603550cff24900579a928f7b04731271

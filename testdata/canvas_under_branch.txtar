@@ -2411,8 +2411,8 @@ static void s_platform_gtk4___canvasDraw(GtkWidget * area, cairo_t * cr, int64_t
 		}
 		cairo_scale(cr, (double)(sx), (double)(sy));
 	}
-	sngl_fn_cairo_t_p__void paint__r0 = s.paint;
-	(paint__r0).fn((paint__r0).env, cr);
+	sngl_fn_cairo_t_p__void paint__l0 = s.paint;
+	(paint__l0).fn((paint__l0).env, cr);
 }
 
 static s_platform_gtk4___CanvasState s_platform_gtk4___canvasOf(GtkWidget * w) {
@@ -2598,10 +2598,10 @@ static void s_platform_gtk4___menuApply(GtkWidget * box) {
 
 static void s_platform_gtk4___iconRefresh(GtkWidget * box) {
 	char * __rel0 = sngl_cstring(SNGL_STR("sngl-icon"));
-	GtkWidget * source__r0 = g_object_get_data((GObject *)(box), __rel0);
+	GtkWidget * source__l0 = g_object_get_data((GObject *)(box), __rel0);
 	s_x_c__free(__rel0);
-	if (source__r0 != NULL) {
-		s_platform_gtk4___iconApply(box, source__r0);
+	if (source__l0 != NULL) {
+		s_platform_gtk4___iconApply(box, source__l0);
 	}
 }
 
@@ -4013,20 +4013,20 @@ static void s_platform_gtk4___setExpandSet(GtkWidget * w, int64_t axis, bool on)
 static void s_platform_gtk4___contentsUpdate(GtkWidget * box) {
 	s_platform_gtk4___LookState l = s_platform_gtk4___lookOf(box);
 	if (l.contents) {
-		double grow__r0 = 0.0;
+		double grow__l0 = 0.0;
 		for (struct { sngl_list_GtkWidget_p l; int64_t i; } __loop20 = {s_platform_gtk4___childrenOf(box, false), 0}; __loop20.i < __loop20.l.len; __loop20.i++) { GtkWidget * c = __loop20.l.data[__loop20.i];
 			s_platform_gtk4___LookState cl = s_platform_gtk4___lookOf(c);
 			GtkWidget * in = sngl_weak((GObject *)(c), s___rel_97f970ac);
 			if (in != NULL) {
-				if ((in == box) && (cl.grow > grow__r0)) {
-					grow__r0 = cl.grow;
+				if ((in == box) && (cl.grow > grow__l0)) {
+					grow__l0 = cl.grow;
 				}
 			}
 		}
-		if (grow__r0 != l.grow) {
-			l.grow = grow__r0;
+		if (grow__l0 != l.grow) {
+			l.grow = grow__l0;
 			s_platform_gtk4___setLookState(box, l);
-			if (grow__r0 > 0.0) {
+			if (grow__l0 > 0.0) {
 				s_platform_gtk4___watchParent(box);
 			}
 			s_platform_gtk4___lookPlace(box);
@@ -9962,8 +9962,8 @@ func _canvasDraw(area cgo.Widget, cr cgo.CairoContext, pw int, ph int, data cgo.
 		}
 		cgo.CairoScale(cr, sx, sy)
 	}
-	paint__r0 := s.Paint
-	paint__r0(cr)
+	paint__l0 := s.Paint
+	paint__l0(cr)
 }
 
 func _canvasOf(w cgo.Widget) _CanvasState {
@@ -10150,9 +10150,9 @@ func _menuApply(box cgo.Widget) {
 }
 
 func _iconRefresh(box cgo.Widget) {
-	source__r0 := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-icon")
-	if source__r0 != nil {
-		_iconApply(box, (*(source__r0)))
+	source__l0 := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-icon")
+	if source__l0 != nil {
+		_iconApply(box, (*(source__l0)))
 	}
 }
 
@@ -10160,8 +10160,8 @@ func Source(ctx cgo.CairoContext, c color.NRGBA) {
 	cgo.CairoSetSourceRgba(ctx, (float64(c.R) / 255.0), (float64(c.G) / 255.0), (float64(c.B) / 255.0), (float64(c.A) / 255.0))
 }
 
-func CairoContextSetLineCap(cr cgo.CairoContext, cap__r0 int) {
-	cgo.CairoSetLineCap(cr, int(cap__r0))
+func CairoContextSetLineCap(cr cgo.CairoContext, cap__l0 int) {
+	cgo.CairoSetLineCap(cr, int(cap__l0))
 }
 
 func CairoContextSetLineJoin(cr cgo.CairoContext, join int) {
@@ -10535,9 +10535,9 @@ func _lookSetCross(w cgo.Widget, cross int) {
 		l.Cross = cross
 		kids := cgo.Data((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids")
 		if (cross != 0) && (kids == nil) {
-			m__r5 := cgo.GtkWidgetObserveChildren(w)
-			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__r5), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
-			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__r5), _unrefData)
+			m__l0 := cgo.GtkWidgetObserveChildren(w)
+			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__l0), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
+			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__l0), _unrefData)
 		} else {
 			if (cross == 0) && (kids != nil) {
 				cgo.GSignalHandlerDisconnect((*(kids)), int(l.KidsHandler))
@@ -11431,7 +11431,7 @@ func _gridAllocate(box cgo.Widget, width int, height int, baseline int) {
 	}
 }
 
-func _lookKidsChanged(m__r3 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
+func _lookKidsChanged(m__l0 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
 	if added > 0 {
 		_placeKids((cgo.Widget)(unsafe.Pointer(box)))
 	}
@@ -11815,20 +11815,20 @@ func _setExpandSet(w cgo.Widget, axis int, on bool) {
 func _contentsUpdate(box cgo.Widget) {
 	l := _lookOf(box)
 	if l.Contents {
-		var grow__r0 float64 = 0.0
+		var grow__l0 float64 = 0.0
 		for _, c := range _childrenOf(box, false) {
 			cl := _lookOf(c)
 			in := cgo.SnglWeak((cgo.Object)(unsafe.Pointer(c)), "sngl-grow-box")
 			if in != nil {
-				if ((*(in)) == box) && (cl.Grow > grow__r0) {
-					grow__r0 = cl.Grow
+				if ((*(in)) == box) && (cl.Grow > grow__l0) {
+					grow__l0 = cl.Grow
 				}
 			}
 		}
-		if grow__r0 != l.Grow {
-			l.Grow = grow__r0
+		if grow__l0 != l.Grow {
+			l.Grow = grow__l0
 			_setLookState(box, l)
-			if grow__r0 > 0.0 {
+			if grow__l0 > 0.0 {
 				_watchParent(box)
 			}
 			_lookPlace(box)
@@ -12520,12 +12520,12 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:bd2a0961abdd05c4ecbd64591f2a00e7
+pass sha256:0ed20c9389817b88a5c3acff61adb2ca
 -- run/c/win32 --
 pass sha256:8f9c60a327ee0f5e8aa78987a236fff7
 -- run/go/fyne --
 pass sha256:c2d09ca7f506978fe7d680e3b318b5f4
 -- run/go/gtk4 --
-pass sha256:6b34b88a9ba207d243335a8376650997
+pass sha256:da91a01f4b46fad32b2ce0c67e031308
 -- run/none/html --
 pass sha256:81032b57fce60a42f1f5a5719a65b7f2

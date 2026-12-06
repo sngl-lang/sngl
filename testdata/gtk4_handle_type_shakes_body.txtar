@@ -482,8 +482,8 @@ func _captureAlone(width int, height int, root cgo.Widget, wrapper cgo.Widget) {
 	cgo.GtkWindowPresent(win)
 }
 
-func SelectDay(cal cgo.Widget, y int, m__r0 int, d int) {
-	day := cgo.GDateTimeNewUtc(y, m__r0, d, 0, 0, 0.0)
+func SelectDay(cal cgo.Widget, y int, m__l0 int, d int) {
+	day := cgo.GDateTimeNewUtc(y, m__l0, d, 0, 0, 0.0)
 	if day != nil {
 		w := cal
 		var id int = cgo.GSignalLookup("day-selected", cgo.GtkCalendarGetType())
@@ -608,9 +608,9 @@ func ParseDate(s string) *time.Time {
 		return unset
 	}
 	var y int = snglopt.Or(snglparse.Int(string([]rune(s)[0:4]), 10), 0)
-	var m__r7 int = snglopt.Or(snglparse.Int(string([]rune(s)[5:7]), 10), 0)
-	var d__r0 int = snglopt.Or(snglparse.Int(string([]rune(s)[8:10]), 10), 0)
-	if (((m__r7 < 1) || (m__r7 > 12)) || (d__r0 < 1)) || (d__r0 > _daysIn(y, m__r7)) {
+	var m__l0 int = snglopt.Or(snglparse.Int(string([]rune(s)[5:7]), 10), 0)
+	var d__l0 int = snglopt.Or(snglparse.Int(string([]rune(s)[8:10]), 10), 0)
+	if (((m__l0 < 1) || (m__l0 > 12)) || (d__l0 < 1)) || (d__l0 > _daysIn(y, m__l0)) {
 		return unset
 	}
 	return snglSome(mustParseDate(s))
@@ -1100,9 +1100,9 @@ func _lookSetCross(w cgo.Widget, cross int) {
 		l.Cross = cross
 		kids := cgo.Data((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids")
 		if (cross != 0) && (kids == nil) {
-			m__r8 := cgo.GtkWidgetObserveChildren(w)
-			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__r8), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
-			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__r8), _unrefData)
+			m__l0 := cgo.GtkWidgetObserveChildren(w)
+			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__l0), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
+			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__l0), _unrefData)
 		} else {
 			if (cross == 0) && (kids != nil) {
 				cgo.GSignalHandlerDisconnect((*(kids)), int(l.KidsHandler))
@@ -1156,14 +1156,14 @@ func _digits(t string) bool {
 	return ((strings.Index("0123456789", string([]rune(t)[0:1])) >= 0) && _digits(string([]rune(t)[1:utf8.RuneCountInString(t)])))
 }
 
-func _daysIn(y int, m__r2 int) int {
-	if m__r2 == 2 {
+func _daysIn(y int, m__l0 int) int {
+	if m__l0 == 2 {
 		if (((y % 4) == 0) && ((y % 100) != 0)) || ((y % 400) == 0) {
 			return 29
 		}
 		return 28
 	}
-	if (((m__r2 == 4) || (m__r2 == 6)) || (m__r2 == 9)) || (m__r2 == 11) {
+	if (((m__l0 == 4) || (m__l0 == 6)) || (m__l0 == 9)) || (m__l0 == 11) {
 		return 30
 	}
 	return 31
@@ -2011,7 +2011,7 @@ func _gridAllocate(box cgo.Widget, width int, height int, baseline int) {
 	}
 }
 
-func _lookKidsChanged(m__r4 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
+func _lookKidsChanged(m__l0 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
 	if added > 0 {
 		_placeKids((cgo.Widget)(unsafe.Pointer(box)))
 	}
@@ -2857,4 +2857,4 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/gtk4 --
-pass sha256:1fd2bab993a62643fc4d9311dcb75df8
+pass sha256:752c358ad157dea9c16e5fc1b7c804ac

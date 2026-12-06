@@ -2893,8 +2893,8 @@ static void s_platform_gtk4___toplevelHidden(GtkWidget * box) {
 	if ((t).ok) {
 		if ((t).value.visible) {
 			s_platform_gtk4___setToplevel(box, (s_platform_gtk4___ToplevelState){.title = (t).value.title, .titled = (t).value.titled, .visible = false, .attached = (t).value.attached, .closed = (t).value.closed, .shown = (t).value.shown});
-			sngl_fn_bool__void shown__r0 = (t).value.shown;
-			(shown__r0).fn((shown__r0).env, false);
+			sngl_fn_bool__void shown__l0 = (t).value.shown;
+			(shown__l0).fn((shown__l0).env, false);
 		}
 	}
 }
@@ -5707,9 +5707,9 @@ func _lookSetCross(w cgo.Widget, cross int) {
 		l.Cross = cross
 		kids := cgo.Data((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids")
 		if (cross != 0) && (kids == nil) {
-			m__r3 := cgo.GtkWidgetObserveChildren(w)
-			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__r3), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
-			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__r3), _unrefData)
+			m__l0 := cgo.GtkWidgetObserveChildren(w)
+			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__l0), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
+			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__l0), _unrefData)
 		} else {
 			if (cross == 0) && (kids != nil) {
 				cgo.GSignalHandlerDisconnect((*(kids)), int(l.KidsHandler))
@@ -5822,8 +5822,8 @@ func _toplevelHidden(box cgo.Widget) {
 	if t != nil {
 		if (*(t)).Visible {
 			_setToplevel(box, _ToplevelState{Title: (*(t)).Title, Titled: (*(t)).Titled, Attached: (*(t)).Attached, Closed: (*(t)).Closed, Shown: (*(t)).Shown})
-			shown__r0 := (*(t)).Shown
-			shown__r0(false)
+			shown__l0 := (*(t)).Shown
+			shown__l0(false)
 		}
 	}
 }
@@ -6824,7 +6824,7 @@ func _gridAllocate(box cgo.Widget, width int, height int, baseline int) {
 	}
 }
 
-func _lookKidsChanged(m__r1 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
+func _lookKidsChanged(m__l0 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
 	if added > 0 {
 		_placeKids((cgo.Widget)(unsafe.Pointer(box)))
 	}
@@ -7152,16 +7152,16 @@ func Decl(name string, value string) string {
 	return __lt0
 }
 
-func Length(m__r2 *Measurement) string {
+func Length(m__l0 *Measurement) string {
 	var __lt1 string
-	if m__r2 == nil {
+	if m__l0 == nil {
 		__lt1 = ""
 	} else {
 		var __lt0 float64
-		if m__r2 == nil {
+		if m__l0 == nil {
 			__lt0 = 0.0
 		} else {
-			__lt0 = max(((*(m__r2)).Px + (16.0 * ((*(m__r2)).Em + (*(m__r2)).Rem))), 0.0)
+			__lt0 = max(((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem))), 0.0)
 		}
 		__lt1 = (fmt.Sprint(__lt0) + "px")
 	}
@@ -7808,6 +7808,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/c/gtk4 --
-pass sha256:aae00f39c4ca5ea45424521c0b37a805
+pass sha256:d40aa2ff2654e2ae8526ceafc8e9cd2c
 -- run/go/gtk4 --
-pass sha256:3bd0dfe6f59990c40143ff9f1e3c4d91
+pass sha256:53d7e9b020f104d7790ff1eabea2dc19

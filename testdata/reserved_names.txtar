@@ -297,10 +297,10 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func Bump(m__r1 int, fmt__r0 int, class int) int {
-	var cmds__r0 int = (m__r1 + fmt__r0)
-	var msg__r0 int = (cmds__r0 + class)
-	return msg__r0
+func Bump(m__l0 int, fmt__l0 int, class int) int {
+	var cmds__l0 int = (m__l0 + fmt__l0)
+	var msg__l0 int = (cmds__l0 + class)
+	return msg__l0
 }
 
 func (m *Model) add(state int) {
@@ -327,12 +327,12 @@ func __identified0(__xs []int) []__anon_id_elem_cdfd47 {
 	return __out
 }
 
-func SpaceOf(m__r2 *Measurement, across bool) int {
+func SpaceOf(m__l0 *Measurement, across bool) int {
 	var __lt0 float64
-	if m__r2 == nil {
+	if m__l0 == nil {
 		__lt0 = 0.0
 	} else {
-		__lt0 = ((*(m__r2)).Px + (16.0 * ((*(m__r2)).Em + (*(m__r2)).Rem)))
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
 	}
 	var __lt1 float64
 	if across {
@@ -535,12 +535,12 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	return l
 }
 
-func CellsOf(m__r3 *Measurement) int {
+func CellsOf(m__l0 *Measurement) int {
 	var __lt0 float64
-	if m__r3 == nil {
+	if m__l0 == nil {
 		__lt0 = 0.0
 	} else {
-		__lt0 = ((*(m__r3)).Px + (16.0 * ((*(m__r3)).Em + (*(m__r3)).Rem)))
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
 	}
 	var px float64 = __lt0
 	var __lt1 int
@@ -552,12 +552,12 @@ func CellsOf(m__r3 *Measurement) int {
 	return __lt1
 }
 
-func RowsOf(m__r4 *Measurement) int {
+func RowsOf(m__l0 *Measurement) int {
 	var __lt0 float64
-	if m__r4 == nil {
+	if m__l0 == nil {
 		__lt0 = 0.0
 	} else {
-		__lt0 = ((*(m__r4)).Px + (16.0 * ((*(m__r4)).Em + (*(m__r4)).Rem)))
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
 	}
 	var px float64 = __lt0
 	var __lt1 int
@@ -569,16 +569,16 @@ func RowsOf(m__r4 *Measurement) int {
 	return __lt1
 }
 
-func LineCap(height__r0 int, lines int) int {
+func LineCap(height__l0 int, lines int) int {
 	var __lt1 int
-	if height__r0 == 0 {
+	if height__l0 == 0 {
 		__lt1 = lines
 	} else {
 		var __lt0 int
 		if lines == 0 {
-			__lt0 = height__r0
+			__lt0 = height__l0
 		} else {
-			__lt0 = min(height__r0, lines)
+			__lt0 = min(height__l0, lines)
 		}
 		__lt1 = __lt0
 	}
@@ -1154,8 +1154,8 @@ func New() *Model {
 	return m
 }
 
-func Bump(m__r1 int, fmt__r0 int, class int) int {
-	var cmds int = (m__r1 + fmt__r0)
+func Bump(m__l0 int, fmt__l0 int, class int) int {
+	var cmds int = (m__l0 + fmt__l0)
 	var msg int = (cmds + class)
 	return msg
 }
@@ -1687,8 +1687,8 @@ type snglState struct {
 
 var m = &snglState{}
 
-func Bump(m__r1 int, fmt__r0 int, class int) int {
-	var cmds int = (m__r1 + fmt__r0)
+func Bump(m__l0 int, fmt__l0 int, class int) int {
+	var cmds int = (m__l0 + fmt__l0)
 	var msg int = (cmds + class)
 	return msg
 }
@@ -1955,21 +1955,21 @@ func _captureAlone(width int, height int, root cgo.Widget, wrapper cgo.Widget) {
 }
 
 func _applyLook(w cgo.Widget, look Look) {
-	var width__r0 int = int((look.Width + 0.5))
+	var width__l0 int = int((look.Width + 0.5))
 	var height int = int((look.Height + 0.5))
 	if (((((((((((!(func(h any) *_LookState {
 		if v, ok := h.(_LookState); ok {
 			return &v
 		}
 		return nil
-	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-look")) != nil) && (look.Css == "")) && (width__r0 == 0)) && (height == 0)) && (look.Grow <= 0.0)) && (look.Cross == 0)) && (look.TextAlign == 0)) && (look.Lines == 0)) && (look.Wrap == 0)) && !look.Hidden) && (look.Cursor == "")) && (look.Justify == 0)) && !look.Grid {
+	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-look")) != nil) && (look.Css == "")) && (width__l0 == 0)) && (height == 0)) && (look.Grow <= 0.0)) && (look.Cross == 0)) && (look.TextAlign == 0)) && (look.Lines == 0)) && (look.Wrap == 0)) && !look.Hidden) && (look.Cursor == "")) && (look.Justify == 0)) && !look.Grid {
 		if look.Spaced && cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkBoxGetType()) {
 			cgo.GtkBoxSetSpacing((cgo.PGtkBox)(unsafe.Pointer(w)), look.Spacing)
 		}
 		return
 	}
 	given := look
-	given.Width = float64(width__r0)
+	given.Width = float64(width__l0)
 	given.Height = float64(height)
 	l := _lookOf(w)
 	if l.IsGiven && (l.Given == given) {
@@ -1980,7 +1980,7 @@ func _applyLook(w cgo.Widget, look Look) {
 	_setLookState(w, l)
 	_lookSetCss(w, look.Css)
 	s := _lookOf(w)
-	if ((width__r0 != 0) || (height != 0)) && !s.Sized {
+	if ((width__l0 != 0) || (height != 0)) && !s.Sized {
 		s.Sized = true
 		var width0 int = 0
 		var height0 int = 0
@@ -1992,8 +1992,8 @@ func _applyLook(w cgo.Widget, look Look) {
 	}
 	if s.Sized {
 		var __lt0 int
-		if width__r0 > 0 {
-			__lt0 = width__r0
+		if width__l0 > 0 {
+			__lt0 = width__l0
 		} else {
 			__lt0 = s.Width0
 		}
@@ -2005,11 +2005,11 @@ func _applyLook(w cgo.Widget, look Look) {
 		}
 		cgo.GtkWidgetSetSizeRequest(w, __lt0, __lt1)
 	}
-	s.Width = width__r0
+	s.Width = width__l0
 	s.Height = height
 	s.Grow = look.Grow
 	_setLookState(w, s)
-	if ((look.Grow > 0.0) || (width__r0 != 0)) || (height != 0) {
+	if ((look.Grow > 0.0) || (width__l0 != 0)) || (height != 0) {
 		_watchParent(w)
 	}
 	_lookPlace(w)
@@ -2439,9 +2439,9 @@ func _lookSetCross(w cgo.Widget, cross int) {
 		l.Cross = cross
 		kids := cgo.Data((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids")
 		if (cross != 0) && (kids == nil) {
-			m__r5 := cgo.GtkWidgetObserveChildren(w)
-			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__r5), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
-			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__r5), _unrefData)
+			m__l0 := cgo.GtkWidgetObserveChildren(w)
+			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__l0), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
+			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__l0), _unrefData)
 		} else {
 			if (cross == 0) && (kids != nil) {
 				cgo.GSignalHandlerDisconnect((*(kids)), int(l.KidsHandler))
@@ -3273,11 +3273,11 @@ func _gridMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 		}
 	} else {
 		if n > 0 {
-			var width__r1 int = forSize
-			if width__r1 < 0 {
-				width__r1 = _gridMeasure(box, 0, -1).Natural
+			var width__l0 int = forSize
+			if width__l0 < 0 {
+				width__l0 = _gridMeasure(box, 0, -1).Natural
 			}
-			heights := _gridHeights(kids, _gridRows(box, width__r1, kids))
+			heights := _gridHeights(kids, _gridRows(box, width__l0, kids))
 			var r int = 0
 			for r < len(heights) {
 				minimum += heights[r]
@@ -3295,35 +3295,35 @@ func _gridMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 func _gridAllocate(box cgo.Widget, width int, height int, baseline int) {
 	kids := _childrenOf(box, true)
 	if len(kids) > 0 {
-		rows__r0 := _gridRows(box, width, kids)
-		heights := _gridHeights(kids, rows__r0)
+		rows__l0 := _gridRows(box, width, kids)
+		heights := _gridHeights(kids, rows__l0)
 		rtl := (int(cgo.GtkWidgetGetDirection(box)) == 2)
 		var gap int = _boxSpacing(box)
 		var y int = 0
 		var start int = 0
 		var r int = 0
-		for r < len(rows__r0.Ends) {
+		for r < len(rows__l0.Ends) {
 			var x int = 0
 			var i int = start
-			for i < rows__r0.Ends[r] {
+			for i < rows__l0.Ends[r] {
 				var __lt0 int
 				if rtl {
-					__lt0 = ((width - x) - rows__r0.Widths[i])
+					__lt0 = ((width - x) - rows__l0.Widths[i])
 				} else {
 					__lt0 = x
 				}
-				_place(kids[i], __lt0, y, rows__r0.Widths[i], heights[r])
-				x += (rows__r0.Widths[i] + gap)
+				_place(kids[i], __lt0, y, rows__l0.Widths[i], heights[r])
+				x += (rows__l0.Widths[i] + gap)
 				i += 1
 			}
 			y += (heights[r] + gap)
-			start = rows__r0.Ends[r]
+			start = rows__l0.Ends[r]
 			r += 1
 		}
 	}
 }
 
-func _lookKidsChanged(m__r3 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
+func _lookKidsChanged(m__l0 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
 	if added > 0 {
 		_placeKids((cgo.Widget)(unsafe.Pointer(box)))
 	}
@@ -3995,19 +3995,19 @@ func _gridHeights(kids []cgo.Widget, rows _GridRows) []int {
 }
 
 func _gridRows(box cgo.Widget, room int, kids []cgo.Widget) _GridRows {
-	var width__r2 int = room
+	var width__l0 int = room
 	var n int = len(kids)
 	var columns int = _lookOf(box).Columns
 	var gap int = _boxSpacing(box)
 	widths := []int{}
 	ends := []int{}
 	var asked int = _lookOf(box).Width
-	if (asked > 0) && ((width__r2 < 0) || (width__r2 > asked)) {
-		width__r2 = asked
+	if (asked > 0) && ((width__l0 < 0) || (width__l0 > asked)) {
+		width__l0 = asked
 	}
 	var i int = 0
 	if columns > 0 {
-		var column int = ((width__r2 - (gap * (columns - 1))) / columns)
+		var column int = ((width__l0 - (gap * (columns - 1))) / columns)
 		if column < 0 {
 			column = 0
 		}
@@ -4028,12 +4028,12 @@ func _gridRows(box cgo.Widget, room int, kids []cgo.Widget) _GridRows {
 		minimum = __ref0.Out3
 		natural = __ref0.Out4
 		var w int = natural
-		if width__r2 >= 0 {
+		if width__l0 >= 0 {
 			var __lt0 int
-			if natural < width__r2 {
+			if natural < width__l0 {
 				__lt0 = natural
 			} else {
-				__lt0 = width__r2
+				__lt0 = width__l0
 			}
 			w = __lt0
 			var __lt1 int
@@ -4045,7 +4045,7 @@ func _gridRows(box cgo.Widget, room int, kids []cgo.Widget) _GridRows {
 			w = __lt1
 		}
 		widths = append(widths, w)
-		if ((run > 0) && (width__r2 >= 0)) && (((run + gap) + w) > width__r2) {
+		if ((run > 0) && (width__l0 >= 0)) && (((run + gap) + w) > width__l0) {
 			ends = append(ends, i)
 			run = 0
 		}
@@ -4147,9 +4147,9 @@ func _distribute(extra int, minimums []int, naturals []int) []int {
 		} else {
 			__lt0 = gap
 		}
-		var add__r0 int = __lt0
-		sizes[k] = (sizes[k] + add__r0)
-		left -= add__r0
+		var add__l0 int = __lt0
+		sizes[k] = (sizes[k] + add__l0)
+		left -= add__l0
 		i -= 1
 	}
 	return sizes
@@ -4493,8 +4493,8 @@ fun MainScreen() {
     var visible__inst0 by remember { mutableStateOf(true) }
 
 
-    fun add(state__r0: Int) {
-        object__r0 = (object__r0 + state__r0)
+    fun add(state__l0: Int) {
+        object__r0 = (object__r0 + state__l0)
     }
 
     if (visible__inst0) {
@@ -4541,9 +4541,9 @@ fun Modifier(label: String = "", __ctx_flexShare: (Float) -> androidx.compose.ui
     }
 }
 
-fun bump(m: Int, fmt: Int, class__r0: Int): Int {
+fun bump(m: Int, fmt: Int, class__l0: Int): Int {
     var cmds = (m + fmt)
-    var msg = (cmds + class__r0)
+    var msg = (cmds + class__l0)
     return msg
 }
 
@@ -4735,13 +4735,13 @@ body { font-family: system-ui, sans-serif; }
   var state = { range: 1, chan: 2, m: 3, cmd: 4, object: 5, width: 6, it: null, mod: null, rows: [1, 2], visible__inst0: true };
   state.it = { type: "a", class: 1 };
   state.mod = { n: 1 };
-  function bump(m, fmt, class__r0) {
+  function bump(m, fmt, class__l0) {
     let cmds = m + fmt;
-    let msg = cmds + class__r0;
+    let msg = cmds + class__l0;
     return msg;
   }
-  function add(state__r0) {
-    state.object = state.object + state__r0;
+  function add(state__l0) {
+    state.object = state.object + state__l0;
     __n2.textContent = "go " + String(state.range) + " " + String(state.chan) + " " + String(state.m) + " " + String(state.cmd) + " " + String(state.object) + " " + String(state.width) + " " + state.it.type + " " + String(state.it.class) + " " + String(state.mod.n);
   }
   function __identified0(__xs) {
@@ -4902,12 +4902,12 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:b5d3f3c98562f6e7a98c8ad43cdf4c1b
+pass sha256:f0dd09deb45fe4e8291375da1a1a19bf
 -- run/go/fyne --
-pass sha256:f1a9c4e11a646bc9894981f5df859780
+pass sha256:7d9e9bd93bb45ebc566b7c410e20f603
 -- run/go/gtk4 --
-pass sha256:ad9679bf9e43f87a3d64c86d111ebd3e
+pass sha256:a0a890efdb86e7528e2f8121e54a53c5
 -- run/kotlin/android --
-pass sha256:4a50ab40ead2aa32828dbabb1800059e
+pass sha256:fc513681f01cedb0a41834f4b61912e1
 -- run/none/html --
-pass sha256:c957844cbcb2e15d93ca941620164b67
+pass sha256:df312f48e60da7e60c0367077b61aa65

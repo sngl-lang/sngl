@@ -117,7 +117,7 @@ sha256:4aca41af49e18005316466313e6ecd18
   ]
 }
 -- testrun/bubbletea/go/hash.sngl/page/1 --
-sha256:b0c908fe9c03f36c8671571ecebdf0cb
+sha256:baec5a1790dad9b2c76f5d5cd29c7f40
 {
   "results": [
     {
@@ -127,7 +127,7 @@ sha256:b0c908fe9c03f36c8671571ecebdf0cb
   ]
 }
 -- testrun/bubbletea/go/tilde.sngl/page/1 --
-sha256:46a3cb582db69b1d3aae7529f0de8407
+sha256:8e1d1a54e243826c41af73c86bb608eb
 {
   "results": [
     {
@@ -157,7 +157,7 @@ sha256:3d086c323039f40efc46e532ec9260bf
   ]
 }
 -- testrun/gtk4/go/hash.sngl/page/1 --
-sha256:10ccf1644ad9d72f629f696da87b2995
+sha256:66ee961a43d610531dd5e4d4fcec8ba7
 {
   "results": [
     {
@@ -167,7 +167,7 @@ sha256:10ccf1644ad9d72f629f696da87b2995
   ]
 }
 -- testrun/gtk4/go/tilde.sngl/page/1 --
-sha256:9964a1903f9be17f07cf9fa6c14ea028
+sha256:e29cd06cfeb6c3e98733131a6258dc3f
 {
   "results": [
     {

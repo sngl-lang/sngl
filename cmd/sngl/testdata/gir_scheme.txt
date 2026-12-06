@@ -1099,7 +1099,7 @@ sha256:18cfd71e838c66731c330cc3757edcb5
   ]
 }
 -- testrun/gtk4/go/level.sngl/meter/1 --
-sha256:74f758b6aff6d2932389ee205e002719
+sha256:b370c34623da2c12090cb515ab9cbbf0
 {
   "results": [
     {

@@ -4222,9 +4222,9 @@ static s_platform_gtk4__Measured s_platform_gtk4___gridMeasure(GtkWidget * box, 
 			minimum = widest;
 			natural = (sum + ((n > 1) ? (gap * (n - 1)) : 0));
 		}
-		int64_t asked__r0 = s_platform_gtk4___lookOf(box).width;
-		if (asked__r0 > 0) {
-			natural = ((natural < asked__r0) ? natural : asked__r0);
+		int64_t asked__l0 = s_platform_gtk4___lookOf(box).width;
+		if (asked__l0 > 0) {
+			natural = ((natural < asked__l0) ? natural : asked__l0);
 			natural = ((minimum > natural) ? minimum : natural);
 		}
 	} else {
@@ -4251,23 +4251,23 @@ static s_platform_gtk4__Measured s_platform_gtk4___gridMeasure(GtkWidget * box, 
 static void s_platform_gtk4___gridAllocate(GtkWidget * box, int64_t width, int64_t height, int64_t baseline) {
 	sngl_list_GtkWidget_p kids = s_platform_gtk4___childrenOf(box, true);
 	if ((kids).len > 0) {
-		s_platform_gtk4___GridRows rows__r0 = s_platform_gtk4___gridRows(box, width, kids);
-		sngl_list_int heights = s_platform_gtk4___gridHeights(kids, rows__r0);
+		s_platform_gtk4___GridRows rows__l0 = s_platform_gtk4___gridRows(box, width, kids);
+		sngl_list_int heights = s_platform_gtk4___gridHeights(kids, rows__l0);
 		bool rtl = ((int64_t)gtk_widget_get_direction(box) == 2);
 		int64_t gap = s_platform_gtk4___boxSpacing(box);
 		int64_t y = 0;
 		int64_t start = 0;
 		int64_t r = 0;
-		while (r < (rows__r0.ends).len) {
+		while (r < (rows__l0.ends).len) {
 			int64_t x = 0;
 			int64_t i = start;
-			while (i < (*sngl_list_int_at(rows__r0.ends, r))) {
-				s_platform_gtk4___place((*sngl_list_GtkWidget_p_at(kids, i)), (rtl ? ((width - x) - (*sngl_list_int_at(rows__r0.widths, i))) : x), y, (*sngl_list_int_at(rows__r0.widths, i)), (*sngl_list_int_at(heights, r)));
-				x += ((*sngl_list_int_at(rows__r0.widths, i)) + gap);
+			while (i < (*sngl_list_int_at(rows__l0.ends, r))) {
+				s_platform_gtk4___place((*sngl_list_GtkWidget_p_at(kids, i)), (rtl ? ((width - x) - (*sngl_list_int_at(rows__l0.widths, i))) : x), y, (*sngl_list_int_at(rows__l0.widths, i)), (*sngl_list_int_at(heights, r)));
+				x += ((*sngl_list_int_at(rows__l0.widths, i)) + gap);
 				i += 1;
 			}
 			y += ((*sngl_list_int_at(heights, r)) + gap);
-			start = (*sngl_list_int_at(rows__r0.ends, r));
+			start = (*sngl_list_int_at(rows__l0.ends, r));
 			r += 1;
 		}
 	}
@@ -4753,9 +4753,9 @@ static s_platform_gtk4___GridRows s_platform_gtk4___gridRows(GtkWidget * box, in
 	int64_t gap = s_platform_gtk4___boxSpacing(box);
 	sngl_list_int widths = ((sngl_list_int){0});
 	sngl_list_int ends = ((sngl_list_int){0});
-	int64_t asked__r1 = s_platform_gtk4___lookOf(box).width;
-	if ((asked__r1 > 0) && ((width < 0) || (width > asked__r1))) {
-		width = asked__r1;
+	int64_t asked__l0 = s_platform_gtk4___lookOf(box).width;
+	if ((asked__l0 > 0) && ((width < 0) || (width > asked__l0))) {
+		width = asked__l0;
 	}
 	int64_t i = 0;
 	if (columns > 0) {
@@ -6746,9 +6746,9 @@ func _lookSetCross(w cgo.Widget, cross int) {
 		l.Cross = cross
 		kids := cgo.Data((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids")
 		if (cross != 0) && (kids == nil) {
-			m__r3 := cgo.GtkWidgetObserveChildren(w)
-			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__r3), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
-			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__r3), _unrefData)
+			m__l0 := cgo.GtkWidgetObserveChildren(w)
+			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__l0), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
+			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__l0), _unrefData)
 		} else {
 			if (cross == 0) && (kids != nil) {
 				cgo.GSignalHandlerDisconnect((*(kids)), int(l.KidsHandler))
@@ -7646,13 +7646,13 @@ func _gridMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 			}
 			natural = (sum + __lt4)
 		}
-		var asked__r0 int = _lookOf(box).Width
-		if asked__r0 > 0 {
+		var asked__l0 int = _lookOf(box).Width
+		if asked__l0 > 0 {
 			var __lt5 int
-			if natural < asked__r0 {
+			if natural < asked__l0 {
 				__lt5 = natural
 			} else {
-				__lt5 = asked__r0
+				__lt5 = asked__l0
 			}
 			natural = __lt5
 			var __lt6 int
@@ -7687,35 +7687,35 @@ func _gridMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 func _gridAllocate(box cgo.Widget, width int, height int, baseline int) {
 	kids := _childrenOf(box, true)
 	if len(kids) > 0 {
-		rows__r0 := _gridRows(box, width, kids)
-		heights := _gridHeights(kids, rows__r0)
+		rows__l0 := _gridRows(box, width, kids)
+		heights := _gridHeights(kids, rows__l0)
 		rtl := (int(cgo.GtkWidgetGetDirection(box)) == 2)
 		var gap int = _boxSpacing(box)
 		var y int = 0
 		var start int = 0
 		var r int = 0
-		for r < len(rows__r0.Ends) {
+		for r < len(rows__l0.Ends) {
 			var x int = 0
 			var i int = start
-			for i < rows__r0.Ends[r] {
+			for i < rows__l0.Ends[r] {
 				var __lt0 int
 				if rtl {
-					__lt0 = ((width - x) - rows__r0.Widths[i])
+					__lt0 = ((width - x) - rows__l0.Widths[i])
 				} else {
 					__lt0 = x
 				}
-				_place(kids[i], __lt0, y, rows__r0.Widths[i], heights[r])
-				x += (rows__r0.Widths[i] + gap)
+				_place(kids[i], __lt0, y, rows__l0.Widths[i], heights[r])
+				x += (rows__l0.Widths[i] + gap)
 				i += 1
 			}
 			y += (heights[r] + gap)
-			start = rows__r0.Ends[r]
+			start = rows__l0.Ends[r]
 			r += 1
 		}
 	}
 }
 
-func _lookKidsChanged(m__r1 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
+func _lookKidsChanged(m__l0 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
 	if added > 0 {
 		_placeKids((cgo.Widget)(unsafe.Pointer(box)))
 	}
@@ -8292,9 +8292,9 @@ func _gridRows(box cgo.Widget, room int, kids []cgo.Widget) _GridRows {
 	var gap int = _boxSpacing(box)
 	widths := []int{}
 	ends := []int{}
-	var asked__r1 int = _lookOf(box).Width
-	if (asked__r1 > 0) && ((width < 0) || (width > asked__r1)) {
-		width = asked__r1
+	var asked__l0 int = _lookOf(box).Width
+	if (asked__l0 > 0) && ((width < 0) || (width > asked__l0)) {
+		width = asked__l0
 	}
 	var i int = 0
 	if columns > 0 {
@@ -8776,6 +8776,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/c/gtk4 --
-pass sha256:03ec79d083c56fbfb8035bd904f10db0
+pass sha256:43b514d9e220ffc8bf5d7c3c68ad5b8c
 -- run/go/gtk4 --
-pass sha256:a5ae52c36f1947d555f089bbebc1af06
+pass sha256:70954896079647055fbb9e88b787225f

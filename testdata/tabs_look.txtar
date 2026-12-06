@@ -295,12 +295,12 @@ func AlignOf(a string) lipgloss.Position {
 	return __lt0
 }
 
-func PxOf(m__r0 *Measurement) float64 {
+func PxOf(m__l0 *Measurement) float64 {
 	var __lt0 float64
-	if m__r0 == nil {
+	if m__l0 == nil {
 		__lt0 = 0.0
 	} else {
-		__lt0 = ((*(m__r0)).Px + (16.0 * ((*(m__r0)).Em + (*(m__r0)).Rem)))
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
 	}
 	return __lt0
 }
@@ -340,8 +340,8 @@ func Side(all *Measurement, axis *Measurement, own *Measurement, across bool) in
 	return SpaceOf(__lt1, across)
 }
 
-func CellsOf(m__r1 *Measurement) int {
-	var px float64 = PxOf(m__r1)
+func CellsOf(m__l0 *Measurement) int {
+	var px float64 = PxOf(m__l0)
 	var __lt0 int
 	if px <= 0.0 {
 		__lt0 = 0
@@ -351,8 +351,8 @@ func CellsOf(m__r1 *Measurement) int {
 	return __lt0
 }
 
-func RowsOf(m__r2 *Measurement) int {
-	var px float64 = PxOf(m__r2)
+func RowsOf(m__l0 *Measurement) int {
+	var px float64 = PxOf(m__l0)
 	var __lt0 int
 	if px <= 0.0 {
 		__lt0 = 0
@@ -362,30 +362,30 @@ func RowsOf(m__r2 *Measurement) int {
 	return __lt0
 }
 
-func LineCap(height__r0 int, lines int) int {
+func LineCap(height__l0 int, lines int) int {
 	var __lt1 int
-	if height__r0 == 0 {
+	if height__l0 == 0 {
 		__lt1 = lines
 	} else {
 		var __lt0 int
 		if lines == 0 {
-			__lt0 = height__r0
+			__lt0 = height__l0
 		} else {
-			__lt0 = min(height__r0, lines)
+			__lt0 = min(height__l0, lines)
 		}
 		__lt1 = __lt0
 	}
 	return __lt1
 }
 
-func SpaceOf(m__r3 *Measurement, across bool) int {
+func SpaceOf(m__l0 *Measurement, across bool) int {
 	var __lt0 float64
 	if across {
 		__lt0 = 8.0
 	} else {
 		__lt0 = 16.0
 	}
-	return int(((PxOf(m__r3) / __lt0) + 0.5))
+	return int(((PxOf(m__l0) / __lt0) + 0.5))
 }
 
 func (m *Model) __focusLoop0_len() int {
@@ -396,8 +396,8 @@ func (m *Model) __focusLoop0_len() int {
 	} else {
 		__lt0 = []Tab__record{}
 	}
-	for _, t__r0 := range slices.Concat([]Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Off", Disabled: true, __id: 1}}, __lt0) {
-		if !t__r0.Disabled {
+	for _, t__l0 := range slices.Concat([]Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Off", Disabled: true, __id: 1}}, __lt0) {
+		if !t__l0.Disabled {
 			__focusCount = (__focusCount + 1)
 		}
 	}
@@ -538,10 +538,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				} else {
 					__lt1 = []Tab__record{}
 				}
-				for k, t__r0 := range slices.Concat([]Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Off", Disabled: true, __id: 1}}, __lt1) {
+				for k, t__l0 := range slices.Concat([]Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Off", Disabled: true, __id: 1}}, __lt1) {
 					_ = k
-					_ = t__r0
-					if !t__r0.Disabled {
+					_ = t__l0
+					if !t__l0.Disabled {
 						if m.__focusLoop0_cursor == __focusPos0 {
 							m.idx = k
 							m.changed = k
@@ -599,10 +599,10 @@ func (m *Model) tabs__changeClick() {
 		} else {
 			__lt1 = []Tab__record{}
 		}
-		for k, t__r0 := range slices.Concat([]Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Off", Disabled: true, __id: 1}}, __lt1) {
+		for k, t__l0 := range slices.Concat([]Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Off", Disabled: true, __id: 1}}, __lt1) {
 			_ = k
-			_ = t__r0
-			if !t__r0.Disabled {
+			_ = t__l0
+			if !t__l0.Disabled {
 				__at = append(__at, struct {
 					key string
 					pos int
@@ -648,10 +648,10 @@ func (m *Model) tabs__changeClickAt(key string) {
 		} else {
 			__lt1 = []Tab__record{}
 		}
-		for k, t__r0 := range slices.Concat([]Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Off", Disabled: true, __id: 1}}, __lt1) {
+		for k, t__l0 := range slices.Concat([]Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Off", Disabled: true, __id: 1}}, __lt1) {
 			_ = k
-			_ = t__r0
-			if !t__r0.Disabled {
+			_ = t__l0
+			if !t__l0.Disabled {
 				__at = append(__at, struct {
 					key string
 					pos int
@@ -701,18 +701,18 @@ func (m Model) View() tea.View {
 	__focusPos0 := 0
 	_ = __focusPos0
 	var content_0_2Items []string
-	for k, t__r0 := range slices.Concat([]Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Off", Disabled: true, __id: 1}}, __lt1) {
+	for k, t__l0 := range slices.Concat([]Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Off", Disabled: true, __id: 1}}, __lt1) {
 		_ = k
-		_ = t__r0
+		_ = t__l0
 		var content_0_2Item string
 		content_0_2ItemFocused := ((m.__focusID == 0) && (m.__focusLoop0_cursor == __focusPos0)) && m.__focusShown()
 		content_0_2ItemPrefix := " "
 		if content_0_2ItemFocused {
 			content_0_2ItemPrefix = ">"
 		}
-		content_0_2Item = tui.Focused(tui.TabLook((k == m.idx), (k == 0), t__r0.Disabled, "underline"), content_0_2ItemFocused).Render(content_0_2ItemPrefix + " " + fmt.Sprint(t__r0.Label))
+		content_0_2Item = tui.Focused(tui.TabLook((k == m.idx), (k == 0), t__l0.Disabled, "underline"), content_0_2ItemFocused).Render(content_0_2ItemPrefix + " " + fmt.Sprint(t__l0.Label))
 		content_0_2Item = m.__clicks.Mark(snglStop{slot: 0, pos: __focusPos0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, content_0_2Item)
-		if !t__r0.Disabled {
+		if !t__l0.Disabled {
 			__focusPos0++
 		}
 		content_0_2Items = append(content_0_2Items, content_0_2Item)
@@ -747,21 +747,21 @@ func (m Model) View() tea.View {
 		}
 		var content_1_0_2 string
 		var content_1_0_2Items []string
-		for k, t__r1 := range slices.Concat([]Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Off", Disabled: true, __id: 1}}, __lt2) {
+		for k, t__l1 := range slices.Concat([]Tab__record{Tab__record{Label: "One"}, Tab__record{Label: "Off", Disabled: true, __id: 1}}, __lt2) {
 			_ = k
-			_ = t__r1
+			_ = t__l1
 			var content_1_0_2Item string
 			var content_1_0_2ItemChildren []string
 			var content_1_0_2Item_0 string
-			if t__r1.__id == 0 {
+			if t__l1.__id == 0 {
 				content_1_0_2Item_0Text := fmt.Sprint("first panel")
 				content_1_0_2Item_0 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), content_1_0W, content_1_0_2Item_0Text).Render(content_1_0_2Item_0Text)
 			} else {
-				if t__r1.__id == 1 {
+				if t__l1.__id == 1 {
 					content_1_0_2Item_0Text := fmt.Sprint("second panel")
 					content_1_0_2Item_0 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), content_1_0W, content_1_0_2Item_0Text).Render(content_1_0_2Item_0Text)
 				} else {
-					if t__r1.__id == 2 {
+					if t__l1.__id == 2 {
 						content_1_0_2Item_0Text := fmt.Sprint("more panel")
 						content_1_0_2Item_0 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), content_1_0W, content_1_0_2Item_0Text).Render(content_1_0_2Item_0Text)
 					}
@@ -2387,7 +2387,7 @@ func _lookSetSpacing(w cgo.Widget, spaced bool, spacing int) {
 func _lookSetGrid(box cgo.Widget, grid bool, columns int) {
 	if grid && cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(box))), cgo.GtkBoxGetType()) {
 		l := _lookOf(box)
-		changed__r0 := (l.Columns != columns)
+		changed__l0 := (l.Columns != columns)
 		was := l.Grid
 		l.Columns = columns
 		l.Grid = true
@@ -2405,7 +2405,7 @@ func _lookSetGrid(box cgo.Widget, grid bool, columns int) {
 				return cgo.GridLayoutMeasure(_gridMeasure(a0, a1, a2))
 			}, _gridAllocate))
 		} else {
-			if changed__r0 {
+			if changed__l0 {
 				cgo.GtkWidgetQueueResize(box)
 			}
 		}
@@ -2418,9 +2418,9 @@ func _lookSetCross(w cgo.Widget, cross int) {
 		l.Cross = cross
 		kids := cgo.Data((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids")
 		if (cross != 0) && (kids == nil) {
-			m__r5 := cgo.GtkWidgetObserveChildren(w)
-			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__r5), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
-			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__r5), _unrefData)
+			m__l0 := cgo.GtkWidgetObserveChildren(w)
+			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__l0), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
+			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__l0), _unrefData)
 		} else {
 			if (cross == 0) && (kids != nil) {
 				cgo.GSignalHandlerDisconnect((*(kids)), int(l.KidsHandler))
@@ -3249,7 +3249,7 @@ func _gridAllocate(box cgo.Widget, width int, height int, baseline int) {
 	}
 }
 
-func _lookKidsChanged(m__r2 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
+func _lookKidsChanged(m__l0 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
 	if added > 0 {
 		_placeKids((cgo.Widget)(unsafe.Pointer(box)))
 	}
@@ -3729,9 +3729,9 @@ func _flexSizes(box cgo.Widget, o int, along int, across int, kids []cgo.Widget)
 	} else {
 		__lt0 = 0
 	}
-	var extra__r0 int = __lt0
-	sizes := _distribute(extra__r0, minimums, naturals)
-	spare = extra__r0
+	var extra__l0 int = __lt0
+	sizes := _distribute(extra__l0, minimums, naturals)
+	spare = extra__l0
 	i = 0
 	for i < n {
 		spare -= (sizes[i] - minimums[i])
@@ -4176,8 +4176,8 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/bubbletea --
-pass sha256:98d2c425183eaf80f5e19869039449ce
+pass sha256:ce5a90e8158f196633d4f314ea62464e
 -- run/go/fyne --
 pass sha256:c856a2668e3a183398cfbfbce501bdc4
 -- run/go/gtk4 --
-pass sha256:073dcc6e9f9846c7555961d093662456
+pass sha256:cfe24afb9f02dbf3f8ff8876da2e4c32

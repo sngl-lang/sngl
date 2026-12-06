@@ -1058,7 +1058,7 @@ sha256:5b8b17bbdc3a3237532a62c159029665
   ]
 }
 -- testrun/gtk4/go/app.sngl/bars/1 --
-sha256:982dd79aa103b89851c9157f7e055bfa
+sha256:e143c3b47e436a2eaf925c265038ae2e
 {
   "results": [
     {

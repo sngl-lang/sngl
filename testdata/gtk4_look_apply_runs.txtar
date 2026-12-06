@@ -4724,23 +4724,23 @@ static s_platform_gtk4__Measured s_platform_gtk4___gridMeasure(GtkWidget * box, 
 static void s_platform_gtk4___gridAllocate(GtkWidget * box, int64_t width, int64_t height, int64_t baseline) {
 	sngl_list_GtkWidget_p kids = s_platform_gtk4___childrenOf(box, true);
 	if ((kids).len > 0) {
-		s_platform_gtk4___GridRows rows__r0 = s_platform_gtk4___gridRows(box, width, kids);
-		sngl_list_int heights = s_platform_gtk4___gridHeights(kids, rows__r0);
+		s_platform_gtk4___GridRows rows__l0 = s_platform_gtk4___gridRows(box, width, kids);
+		sngl_list_int heights = s_platform_gtk4___gridHeights(kids, rows__l0);
 		bool rtl = ((int64_t)gtk_widget_get_direction(box) == 2);
 		int64_t gap = s_platform_gtk4___boxSpacing(box);
 		int64_t y = 0;
 		int64_t start = 0;
 		int64_t r = 0;
-		while (r < (rows__r0.ends).len) {
+		while (r < (rows__l0.ends).len) {
 			int64_t x = 0;
 			int64_t i = start;
-			while (i < (*sngl_list_int_at(rows__r0.ends, r))) {
-				s_platform_gtk4___place((*sngl_list_GtkWidget_p_at(kids, i)), (rtl ? ((width - x) - (*sngl_list_int_at(rows__r0.widths, i))) : x), y, (*sngl_list_int_at(rows__r0.widths, i)), (*sngl_list_int_at(heights, r)));
-				x += ((*sngl_list_int_at(rows__r0.widths, i)) + gap);
+			while (i < (*sngl_list_int_at(rows__l0.ends, r))) {
+				s_platform_gtk4___place((*sngl_list_GtkWidget_p_at(kids, i)), (rtl ? ((width - x) - (*sngl_list_int_at(rows__l0.widths, i))) : x), y, (*sngl_list_int_at(rows__l0.widths, i)), (*sngl_list_int_at(heights, r)));
+				x += ((*sngl_list_int_at(rows__l0.widths, i)) + gap);
 				i += 1;
 			}
 			y += ((*sngl_list_int_at(heights, r)) + gap);
-			start = (*sngl_list_int_at(rows__r0.ends, r));
+			start = (*sngl_list_int_at(rows__l0.ends, r));
 			r += 1;
 		}
 	}
@@ -7323,10 +7323,10 @@ func _setLookState(w cgo.Widget, l _LookState) {
 	cgo.GObjectSetDataFull((cgo.Object)(unsafe.Pointer(w)), "sngl-look", l)
 }
 
-func _contentsKids(m__r0 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
+func _contentsKids(m__l0 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
 	var i int = at
 	for i < (at + added) {
-		c := cgo.GListModelGetItem((cgo.Model)(unsafe.Pointer(m__r0)), int(i))
+		c := cgo.GListModelGetItem((cgo.Model)(unsafe.Pointer(m__l0)), int(i))
 		cgo.ConnectChildShown(c, "notify::visible", _contentsChildShown, box, 0)
 		cgo.GObjectUnref(c)
 		i += 1
@@ -7832,9 +7832,9 @@ func _lookSetCross(w cgo.Widget, cross int) {
 		l.Cross = cross
 		kids := cgo.Data((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids")
 		if (cross != 0) && (kids == nil) {
-			m__r3 := cgo.GtkWidgetObserveChildren(w)
-			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__r3), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
-			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__r3), _unrefData)
+			m__l0 := cgo.GtkWidgetObserveChildren(w)
+			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__l0), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
+			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__l0), _unrefData)
 		} else {
 			if (cross == 0) && (kids != nil) {
 				cgo.GSignalHandlerDisconnect((*(kids)), int(l.KidsHandler))
@@ -8103,12 +8103,12 @@ func _contentsShown(box cgo.Widget) {
 		}
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-look")) != nil) && !_lookOf(box).Hidden {
-		any__r0 := false
+		any__l0 := false
 		for _, c := range _childrenOf(box, false) {
-			any__r0 = (any__r0 || cgo.GtkWidgetGetVisible(c))
+			any__l0 = (any__l0 || cgo.GtkWidgetGetVisible(c))
 		}
-		if cgo.GtkWidgetGetVisible(box) != any__r0 {
-			cgo.SetVisible(box, any__r0)
+		if cgo.GtkWidgetGetVisible(box) != any__l0 {
+			cgo.SetVisible(box, any__l0)
 		}
 	}
 }
@@ -9019,35 +9019,35 @@ func _gridMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 func _gridAllocate(box cgo.Widget, width int, height int, baseline int) {
 	kids := _childrenOf(box, true)
 	if len(kids) > 0 {
-		rows__r0 := _gridRows(box, width, kids)
-		heights := _gridHeights(kids, rows__r0)
+		rows__l0 := _gridRows(box, width, kids)
+		heights := _gridHeights(kids, rows__l0)
 		rtl := (int(cgo.GtkWidgetGetDirection(box)) == 2)
 		var gap int = _boxSpacing(box)
 		var y int = 0
 		var start int = 0
 		var r int = 0
-		for r < len(rows__r0.Ends) {
+		for r < len(rows__l0.Ends) {
 			var x int = 0
 			var i int = start
-			for i < rows__r0.Ends[r] {
+			for i < rows__l0.Ends[r] {
 				var __lt0 int
 				if rtl {
-					__lt0 = ((width - x) - rows__r0.Widths[i])
+					__lt0 = ((width - x) - rows__l0.Widths[i])
 				} else {
 					__lt0 = x
 				}
-				_place(kids[i], __lt0, y, rows__r0.Widths[i], heights[r])
-				x += (rows__r0.Widths[i] + gap)
+				_place(kids[i], __lt0, y, rows__l0.Widths[i], heights[r])
+				x += (rows__l0.Widths[i] + gap)
 				i += 1
 			}
 			y += (heights[r] + gap)
-			start = rows__r0.Ends[r]
+			start = rows__l0.Ends[r]
 			r += 1
 		}
 	}
 }
 
-func _lookKidsChanged(m__r1 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
+func _lookKidsChanged(m__l0 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
 	if added > 0 {
 		_placeKids((cgo.Widget)(unsafe.Pointer(box)))
 	}
@@ -9522,16 +9522,16 @@ func Decl(name string, value string) string {
 	return __lt0
 }
 
-func Length(m__r2 *Measurement) string {
+func Length(m__l0 *Measurement) string {
 	var __lt1 string
-	if m__r2 == nil {
+	if m__l0 == nil {
 		__lt1 = ""
 	} else {
 		var __lt0 float64
-		if m__r2 == nil {
+		if m__l0 == nil {
 			__lt0 = 0.0
 		} else {
-			__lt0 = max(((*(m__r2)).Px + (16.0 * ((*(m__r2)).Em + (*(m__r2)).Rem))), 0.0)
+			__lt0 = max(((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem))), 0.0)
 		}
 		__lt1 = (fmt.Sprint(__lt0) + "px")
 	}
@@ -10807,6 +10807,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/c/gtk4 --
-pass sha256:79fd60f1fd4d64b049552d65c0e7321c
+pass sha256:77706009e7565e0b85687cb055f61c23
 -- run/go/gtk4 --
-pass sha256:a7d9aa3697027bd5f7a563c77c7d0006
+pass sha256:969b6b623e293c916831ee372f7c8e92

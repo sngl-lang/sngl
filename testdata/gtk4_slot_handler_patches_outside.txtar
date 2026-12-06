@@ -812,10 +812,10 @@ func _setLookState(w cgo.Widget, l _LookState) {
 	cgo.GObjectSetDataFull((cgo.Object)(unsafe.Pointer(w)), "sngl-look", l)
 }
 
-func _contentsKids(m__r0 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
+func _contentsKids(m__l0 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
 	var i int = at
 	for i < (at + added) {
-		c := cgo.GListModelGetItem((cgo.Model)(unsafe.Pointer(m__r0)), int(i))
+		c := cgo.GListModelGetItem((cgo.Model)(unsafe.Pointer(m__l0)), int(i))
 		cgo.ConnectChildShown(c, "notify::visible", _contentsChildShown, box, 0)
 		cgo.GObjectUnref(c)
 		i += 1
@@ -1254,9 +1254,9 @@ func _lookSetCross(w cgo.Widget, cross int) {
 		l.Cross = cross
 		kids := cgo.Data((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids")
 		if (cross != 0) && (kids == nil) {
-			m__r5 := cgo.GtkWidgetObserveChildren(w)
-			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__r5), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
-			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__r5), _unrefData)
+			m__l0 := cgo.GtkWidgetObserveChildren(w)
+			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__l0), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
+			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__l0), _unrefData)
 		} else {
 			if (cross == 0) && (kids != nil) {
 				cgo.GSignalHandlerDisconnect((*(kids)), int(l.KidsHandler))
@@ -1314,12 +1314,12 @@ func _contentsShown(box cgo.Widget) {
 		}
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-look")) != nil) && !_lookOf(box).Hidden {
-		any__r0 := false
+		any__l0 := false
 		for _, c := range _childrenOf(box, false) {
-			any__r0 = (any__r0 || cgo.GtkWidgetGetVisible(c))
+			any__l0 = (any__l0 || cgo.GtkWidgetGetVisible(c))
 		}
-		if cgo.GtkWidgetGetVisible(box) != any__r0 {
-			cgo.SetVisible(box, any__r0)
+		if cgo.GtkWidgetGetVisible(box) != any__l0 {
+			cgo.SetVisible(box, any__l0)
 		}
 	}
 }
@@ -2160,35 +2160,35 @@ func _gridMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 func _gridAllocate(box cgo.Widget, width int, height int, baseline int) {
 	kids := _childrenOf(box, true)
 	if len(kids) > 0 {
-		rows__r0 := _gridRows(box, width, kids)
-		heights := _gridHeights(kids, rows__r0)
+		rows__l0 := _gridRows(box, width, kids)
+		heights := _gridHeights(kids, rows__l0)
 		rtl := (int(cgo.GtkWidgetGetDirection(box)) == 2)
 		var gap int = _boxSpacing(box)
 		var y int = 0
 		var start int = 0
 		var r int = 0
-		for r < len(rows__r0.Ends) {
+		for r < len(rows__l0.Ends) {
 			var x int = 0
 			var i int = start
-			for i < rows__r0.Ends[r] {
+			for i < rows__l0.Ends[r] {
 				var __lt0 int
 				if rtl {
-					__lt0 = ((width - x) - rows__r0.Widths[i])
+					__lt0 = ((width - x) - rows__l0.Widths[i])
 				} else {
 					__lt0 = x
 				}
-				_place(kids[i], __lt0, y, rows__r0.Widths[i], heights[r])
-				x += (rows__r0.Widths[i] + gap)
+				_place(kids[i], __lt0, y, rows__l0.Widths[i], heights[r])
+				x += (rows__l0.Widths[i] + gap)
 				i += 1
 			}
 			y += (heights[r] + gap)
-			start = rows__r0.Ends[r]
+			start = rows__l0.Ends[r]
 			r += 1
 		}
 	}
 }
 
-func _lookKidsChanged(m__r2 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
+func _lookKidsChanged(m__l0 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
 	if added > 0 {
 		_placeKids((cgo.Widget)(unsafe.Pointer(box)))
 	}
@@ -3355,4 +3355,4 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
 pass sha256:c37465378a73f6c5c54f76c0ae359d2a
 -- run/go/gtk4 --
-pass sha256:62e592d7a76ebd116e81846744518747
+pass sha256:8e053e2cfdf8c66443c22b9f3fd453c6

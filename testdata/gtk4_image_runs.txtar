@@ -3315,16 +3315,16 @@ static void s_platform_gtk4___fitFrom(GtkWidget * c, int64_t fit) {
 }
 
 static void s_platform_gtk4___applyLook(GtkWidget * w, s_platform_gtk4__Look look) {
-	int64_t width__r0 = sngl_float_int((look.width + 0.5));
+	int64_t width__l0 = sngl_float_int((look.width + 0.5));
 	int64_t height = sngl_float_int((look.height + 0.5));
-	if ((((((((((((!(sngl_held__LookState(g_object_get_data((GObject *)(w), s___rel_b8ac261c))).ok && sngl_string_eq(look.css, SNGL_STR(""))) && (width__r0 == 0)) && (height == 0)) && (look.grow <= 0.0)) && (look.cross == 0)) && (look.textAlign == 0)) && (look.lines == 0)) && (look.wrap == 0)) && !look.hidden) && sngl_string_eq(look.cursor, SNGL_STR(""))) && (look.justify == 0)) && !look.grid) {
+	if ((((((((((((!(sngl_held__LookState(g_object_get_data((GObject *)(w), s___rel_b8ac261c))).ok && sngl_string_eq(look.css, SNGL_STR(""))) && (width__l0 == 0)) && (height == 0)) && (look.grow <= 0.0)) && (look.cross == 0)) && (look.textAlign == 0)) && (look.lines == 0)) && (look.wrap == 0)) && !look.hidden) && sngl_string_eq(look.cursor, SNGL_STR(""))) && (look.justify == 0)) && !look.grid) {
 		if (look.spaced && (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_box_get_type())) != 0)) {
 			gtk_box_set_spacing((GtkBox *)(w), (int)(look.spacing));
 		}
 		return;
 	}
 	s_platform_gtk4__Look given = look;
-	given.width = (double)(width__r0);
+	given.width = (double)(width__l0);
 	given.height = (double)(height);
 	s_platform_gtk4___LookState l = s_platform_gtk4___lookOf(w);
 	if (l.isGiven && s_platform_gtk4__Look__eq(l.given, given)) {
@@ -3335,7 +3335,7 @@ static void s_platform_gtk4___applyLook(GtkWidget * w, s_platform_gtk4__Look loo
 	s_platform_gtk4___setLookState(w, l);
 	s_platform_gtk4___lookSetCss(w, look.css);
 	s_platform_gtk4___LookState s = s_platform_gtk4___lookOf(w);
-	if (((width__r0 != 0) || (height != 0)) && !s.sized) {
+	if (((width__l0 != 0) || (height != 0)) && !s.sized) {
 		s.sized = true;
 		int64_t width0 = 0;
 		int64_t height0 = 0;
@@ -3346,13 +3346,13 @@ static void s_platform_gtk4___applyLook(GtkWidget * w, s_platform_gtk4__Look loo
 		s.height0 = height0;
 	}
 	if (s.sized) {
-		gtk_widget_set_size_request(w, (int)(((width__r0 > 0) ? width__r0 : s.width0)), (int)(((height > 0) ? height : s.height0)));
+		gtk_widget_set_size_request(w, (int)(((width__l0 > 0) ? width__l0 : s.width0)), (int)(((height > 0) ? height : s.height0)));
 	}
-	s.width = width__r0;
+	s.width = width__l0;
 	s.height = height;
 	s.grow = look.grow;
 	s_platform_gtk4___setLookState(w, s);
-	if (((look.grow > 0.0) || (width__r0 != 0)) || (height != 0)) {
+	if (((look.grow > 0.0) || (width__l0 != 0)) || (height != 0)) {
 		s_platform_gtk4___watchParent(w);
 	}
 	s_platform_gtk4___lookPlace(w);
@@ -3404,17 +3404,17 @@ static void s_platform_gtk4___drawingPaint(GtkWidget * w) {
 	sngl_opt__ImageSourceState s = sngl_held__ImageSourceState(g_object_get_data((GObject *)(w), s___rel_91bd6722));
 	if ((s).ok) {
 		if (((s).value.painted && ((s).value.width > 0)) && ((s).value.height > 0)) {
-			int64_t width__r1 = (s).value.width;
+			int64_t width__l0 = (s).value.width;
 			int64_t height = (s).value.height;
-			cairo_surface_t * surface = cairo_image_surface_create((cairo_format_t)(0), (int)(width__r1), (int)(height));
+			cairo_surface_t * surface = cairo_image_surface_create((cairo_format_t)(0), (int)(width__l0), (int)(height));
 			cairo_t * cr = cairo_create(surface);
-			sngl_fn_cairo_t_p__void paint__r0 = (s).value.paint;
-			(paint__r0).fn((paint__r0).env, cr);
+			sngl_fn_cairo_t_p__void paint__l0 = (s).value.paint;
+			(paint__l0).fn((paint__l0).env, cr);
 			cairo_destroy(cr);
 			cairo_surface_flush(surface);
 			int64_t stride = (int64_t)cairo_image_surface_get_stride(surface);
 			GBytes * px = g_bytes_new((gconstpointer)(cairo_image_surface_get_data(surface)), (gsize)((stride * height)));
-			GdkTexture * tex = gdk_memory_texture_new((int)(width__r1), (int)(height), (GdkMemoryFormat)(0), px, (gsize)(stride));
+			GdkTexture * tex = gdk_memory_texture_new((int)(width__l0), (int)(height), (GdkMemoryFormat)(0), px, (gsize)(stride));
 			g_bytes_unref(px);
 			cairo_surface_destroy(surface);
 			s_platform_gtk4___imageSourceUnwatch(w);
@@ -3647,10 +3647,10 @@ static void s_platform_gtk4___menuApply(GtkWidget * box) {
 
 static void s_platform_gtk4___iconRefresh(GtkWidget * box) {
 	char * __rel0 = sngl_cstring(SNGL_STR("sngl-icon"));
-	GtkWidget * source__r0 = g_object_get_data((GObject *)(box), __rel0);
+	GtkWidget * source__l0 = g_object_get_data((GObject *)(box), __rel0);
 	s_x_c__free(__rel0);
-	if (source__r0 != NULL) {
-		s_platform_gtk4___iconApply(box, source__r0);
+	if (source__l0 != NULL) {
+		s_platform_gtk4___iconApply(box, source__l0);
 	}
 }
 
@@ -3674,13 +3674,13 @@ static void s_platform_gtk4___pictureRead(sngl_string url, GObject * pic) {
 		return;
 	}
 	gchar * contents = NULL;
-	int64_t length__r0 = 0;
+	int64_t length__l0 = 0;
 	GError * err = NULL;
 	char * __rel1 = sngl_cstring(name);
-	s__fileGetContents__result __ref0 = sngl_ccall_g_file_get_contents__fileGetContents(__rel1, contents, length__r0, err);
+	s__fileGetContents__result __ref0 = sngl_ccall_g_file_get_contents__fileGetContents(__rel1, contents, length__l0, err);
 	s_x_c__free(__rel1);
 	contents = __ref0.out1;
-	length__r0 = __ref0.out2;
+	length__l0 = __ref0.out2;
 	err = __ref0.out3;
 	bool read = __ref0.result;
 	if (!read || (contents == NULL)) {
@@ -3692,7 +3692,7 @@ static void s_platform_gtk4___pictureRead(sngl_string url, GObject * pic) {
 		s_platform_gtk4___pictureFailed(pic, why);
 		return;
 	}
-	GBytes * b = g_bytes_new_take((gpointer)(contents), (gsize)(length__r0));
+	GBytes * b = g_bytes_new_take((gpointer)(contents), (gsize)(length__l0));
 	s_platform_gtk4___pictureArrived(pic, b);
 	g_bytes_unref(b);
 }
@@ -3755,10 +3755,10 @@ static void s_platform_gtk4___imageSourceParented(GtkWidget * w) {
 		sngl_opt__ImageState img = sngl_held__ImageState(g_object_get_data((GObject *)(parent), s___rel_7ea0dcec));
 		if ((img).ok) {
 			gtk_picture_set_content_fit((GtkPicture *)(w), (GtkContentFit)((img).value.fit));
-			GtkWidget * frame__r0 = g_object_get_data((GObject *)(w), s___rel_076a5e5c);
+			GtkWidget * frame__l0 = g_object_get_data((GObject *)(w), s___rel_076a5e5c);
 			bool same = false;
-			if (frame__r0 != NULL) {
-				same = (frame__r0 == parent);
+			if (frame__l0 != NULL) {
+				same = (frame__l0 == parent);
 			}
 			if (!same) {
 				g_object_set_data((GObject *)(w), s___rel_076a5e5c, (gpointer)(parent));
@@ -4918,11 +4918,11 @@ static s_platform_gtk4__Measured s_platform_gtk4___gridMeasure(GtkWidget * box, 
 		}
 	} else {
 		if (n > 0) {
-			int64_t width__r2 = forSize;
-			if (width__r2 < 0) {
-				width__r2 = s_platform_gtk4___gridMeasure(box, 0, -1).natural;
+			int64_t width__l0 = forSize;
+			if (width__l0 < 0) {
+				width__l0 = s_platform_gtk4___gridMeasure(box, 0, -1).natural;
 			}
-			sngl_list_int heights = s_platform_gtk4___gridHeights(kids, s_platform_gtk4___gridRows(box, width__r2, kids));
+			sngl_list_int heights = s_platform_gtk4___gridHeights(kids, s_platform_gtk4___gridRows(box, width__l0, kids));
 			int64_t r = 0;
 			while (r < (heights).len) {
 				minimum += (*sngl_list_int_at(heights, r));
@@ -5450,19 +5450,19 @@ static sngl_list_int s_platform_gtk4___gridHeights(sngl_list_GtkWidget_p kids, s
 }
 
 static s_platform_gtk4___GridRows s_platform_gtk4___gridRows(GtkWidget * box, int64_t room, sngl_list_GtkWidget_p kids) {
-	int64_t width__r3 = room;
+	int64_t width__l0 = room;
 	int64_t n = (kids).len;
 	int64_t columns = s_platform_gtk4___lookOf(box).columns;
 	int64_t gap = s_platform_gtk4___boxSpacing(box);
 	sngl_list_int widths = ((sngl_list_int){0});
 	sngl_list_int ends = ((sngl_list_int){0});
 	int64_t asked = s_platform_gtk4___lookOf(box).width;
-	if ((asked > 0) && ((width__r3 < 0) || (width__r3 > asked))) {
-		width__r3 = asked;
+	if ((asked > 0) && ((width__l0 < 0) || (width__l0 > asked))) {
+		width__l0 = asked;
 	}
 	int64_t i = 0;
 	if (columns > 0) {
-		int64_t column = sngl_div((width__r3 - (gap * (columns - 1))), columns);
+		int64_t column = sngl_div((width__l0 - (gap * (columns - 1))), columns);
 		if (column < 0) {
 			column = 0;
 		}
@@ -5483,12 +5483,12 @@ static s_platform_gtk4___GridRows s_platform_gtk4___gridRows(GtkWidget * box, in
 		minimum = __ref0.out3;
 		natural = __ref0.out4;
 		int64_t w = natural;
-		if (width__r3 >= 0) {
-			w = ((natural < width__r3) ? natural : width__r3);
+		if (width__l0 >= 0) {
+			w = ((natural < width__l0) ? natural : width__l0);
 			w = ((minimum > w) ? minimum : w);
 		}
 		sngl_list_int_push(&(widths), w);
-		if (((run > 0) && (width__r3 >= 0)) && (((run + gap) + w) > width__r3)) {
+		if (((run > 0) && (width__l0 >= 0)) && (((run + gap) + w) > width__l0)) {
 			sngl_list_int_push(&(ends), i);
 			run = 0;
 		}
@@ -6831,7 +6831,7 @@ func _rtImageUrlSetPicture(source cgo.Widget, picture cgo.Picture) {
 	}
 }
 
-func _rtImageUrlSetUrl(source cgo.Widget, url__r1 string) {
+func _rtImageUrlSetUrl(source cgo.Widget, url__l0 string) {
 	w := source
 	s := func(h any) *_ImageSourceState {
 		if v, ok := h.(_ImageSourceState); ok {
@@ -6840,7 +6840,7 @@ func _rtImageUrlSetUrl(source cgo.Widget, url__r1 string) {
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-source"))
 	if s != nil {
-		_setImageSource(w, _ImageSourceState{Url: url__r1, Ready: (*(s)).Ready, Err: (*(s)).Err, Told: (*(s)).Told, Width: (*(s)).Width, Height: (*(s)).Height, Painted: (*(s)).Painted, Paint: (*(s)).Paint})
+		_setImageSource(w, _ImageSourceState{Url: url__l0, Ready: (*(s)).Ready, Err: (*(s)).Err, Told: (*(s)).Told, Width: (*(s)).Width, Height: (*(s)).Height, Painted: (*(s)).Painted, Paint: (*(s)).Paint})
 	}
 }
 
@@ -7108,11 +7108,11 @@ func _captureAlone(width int, height int, root cgo.Widget, wrapper cgo.Widget) {
 	cgo.GtkWindowPresent(win)
 }
 
-func LoadPicture(url__r2 string) cgo.Picture {
+func LoadPicture(url__l0 string) cgo.Picture {
 	pic := (cgo.Object)(unsafe.Pointer(cgo.GObjectNew(cgo.GObjectGetType(), nil)))
-	_setPictureState(pic, _PictureState{Url: url__r2, Holders: 1})
+	_setPictureState(pic, _PictureState{Url: url__l0, Holders: 1})
 	picture := (cgo.Picture)(unsafe.Pointer(pic))
-	_pictureRead(url__r2, pic)
+	_pictureRead(url__l0, pic)
 	return picture
 }
 
@@ -7257,21 +7257,21 @@ func _fitFrom(c *cgo.Widget, fit int) {
 }
 
 func _applyLook(w cgo.Widget, look Look) {
-	var width__r0 int = int((look.Width + 0.5))
+	var width__l0 int = int((look.Width + 0.5))
 	var height int = int((look.Height + 0.5))
 	if (((((((((((!(func(h any) *_LookState {
 		if v, ok := h.(_LookState); ok {
 			return &v
 		}
 		return nil
-	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-look")) != nil) && (look.Css == "")) && (width__r0 == 0)) && (height == 0)) && (look.Grow <= 0.0)) && (look.Cross == 0)) && (look.TextAlign == 0)) && (look.Lines == 0)) && (look.Wrap == 0)) && !look.Hidden) && (look.Cursor == "")) && (look.Justify == 0)) && !look.Grid {
+	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-look")) != nil) && (look.Css == "")) && (width__l0 == 0)) && (height == 0)) && (look.Grow <= 0.0)) && (look.Cross == 0)) && (look.TextAlign == 0)) && (look.Lines == 0)) && (look.Wrap == 0)) && !look.Hidden) && (look.Cursor == "")) && (look.Justify == 0)) && !look.Grid {
 		if look.Spaced && cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkBoxGetType()) {
 			cgo.GtkBoxSetSpacing((cgo.PGtkBox)(unsafe.Pointer(w)), look.Spacing)
 		}
 		return
 	}
 	given := look
-	given.Width = float64(width__r0)
+	given.Width = float64(width__l0)
 	given.Height = float64(height)
 	l := _lookOf(w)
 	if l.IsGiven && (l.Given == given) {
@@ -7282,7 +7282,7 @@ func _applyLook(w cgo.Widget, look Look) {
 	_setLookState(w, l)
 	_lookSetCss(w, look.Css)
 	s := _lookOf(w)
-	if ((width__r0 != 0) || (height != 0)) && !s.Sized {
+	if ((width__l0 != 0) || (height != 0)) && !s.Sized {
 		s.Sized = true
 		var width0 int = 0
 		var height0 int = 0
@@ -7294,8 +7294,8 @@ func _applyLook(w cgo.Widget, look Look) {
 	}
 	if s.Sized {
 		var __lt0 int
-		if width__r0 > 0 {
-			__lt0 = width__r0
+		if width__l0 > 0 {
+			__lt0 = width__l0
 		} else {
 			__lt0 = s.Width0
 		}
@@ -7307,11 +7307,11 @@ func _applyLook(w cgo.Widget, look Look) {
 		}
 		cgo.GtkWidgetSetSizeRequest(w, __lt0, __lt1)
 	}
-	s.Width = width__r0
+	s.Width = width__l0
 	s.Height = height
 	s.Grow = look.Grow
 	_setLookState(w, s)
-	if ((look.Grow > 0.0) || (width__r0 != 0)) || (height != 0) {
+	if ((look.Grow > 0.0) || (width__l0 != 0)) || (height != 0) {
 		_watchParent(w)
 	}
 	_lookPlace(w)
@@ -7371,17 +7371,17 @@ func _drawingPaint(w cgo.Widget) {
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-source"))
 	if s != nil {
 		if ((*(s)).Painted && ((*(s)).Width > 0)) && ((*(s)).Height > 0) {
-			var width__r1 int = (*(s)).Width
+			var width__l0 int = (*(s)).Width
 			var height int = (*(s)).Height
-			surface := cgo.CairoImageSurfaceCreate(0, width__r1, height)
+			surface := cgo.CairoImageSurfaceCreate(0, width__l0, height)
 			cr := cgo.CairoCreate(surface)
-			paint__r0 := (*(s)).Paint
-			paint__r0(cr)
+			paint__l0 := (*(s)).Paint
+			paint__l0(cr)
 			cgo.CairoDestroy(cr)
 			cgo.CairoSurfaceFlush(surface)
 			var stride int = cgo.CairoImageSurfaceGetStride(surface)
 			px := cgo.GBytesNew(cgo.ConstPointer(cgo.CairoImageSurfaceGetData(surface)), int((stride * height)))
-			tex := cgo.GdkMemoryTextureNew(width__r1, height, 0, px, int(stride))
+			tex := cgo.GdkMemoryTextureNew(width__l0, height, 0, px, int(stride))
 			cgo.GBytesUnref(px)
 			cgo.CairoSurfaceDestroy(surface)
 			_imageSourceUnwatch(w)
@@ -7595,9 +7595,9 @@ func _menuApply(box cgo.Widget) {
 }
 
 func _iconRefresh(box cgo.Widget) {
-	source__r0 := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-icon")
-	if source__r0 != nil {
-		_iconApply(box, (*(source__r0)))
+	source__l0 := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-icon")
+	if source__l0 != nil {
+		_iconApply(box, (*(source__l0)))
 	}
 }
 
@@ -7605,16 +7605,16 @@ func _setPictureState(pic cgo.Object, s _PictureState) {
 	cgo.GObjectSetDataFull(pic, "sngl-picture", s)
 }
 
-func _pictureRead(url__r3 string, pic cgo.Object) {
-	if (string([]rune(url__r3)[0:7]) == "http://") || (string([]rune(url__r3)[0:8]) == "https://") {
-		_pictureFetch(url__r3, pic)
+func _pictureRead(url__l0 string, pic cgo.Object) {
+	if (string([]rune(url__l0)[0:7]) == "http://") || (string([]rune(url__l0)[0:8]) == "https://") {
+		_pictureFetch(url__l0, pic)
 		return
 	}
 	var __lt0 string
-	if string([]rune(url__r3)[0:1]) == "/" {
-		__lt0 = string([]rune(url__r3)[1:utf8.RuneCountInString(url__r3)])
+	if string([]rune(url__l0)[0:1]) == "/" {
+		__lt0 = string([]rune(url__l0)[1:utf8.RuneCountInString(url__l0)])
 	} else {
-		__lt0 = url__r3
+		__lt0 = url__l0
 	}
 	name := __lt0
 	a := cgo.SnglCarried(name)
@@ -7625,11 +7625,11 @@ func _pictureRead(url__r3 string, pic cgo.Object) {
 		return
 	}
 	var contents *cgo.Contents
-	var length__r0 int = 0
+	var length__l0 int = 0
 	var err *cgo.Error
-	__ref0 := _fileGetContents__result(cgo.GFileGetContents(name, contents, length__r0, err))
+	__ref0 := _fileGetContents__result(cgo.GFileGetContents(name, contents, length__l0, err))
 	contents = __ref0.Out1
-	length__r0 = __ref0.Out2
+	length__l0 = __ref0.Out2
 	err = __ref0.Out3
 	read := __ref0.Result
 	if !read || (contents == nil) {
@@ -7641,7 +7641,7 @@ func _pictureRead(url__r3 string, pic cgo.Object) {
 		_pictureFailed(pic, why)
 		return
 	}
-	b := cgo.GBytesNewTake(cgo.Pointer((*(contents))), length__r0)
+	b := cgo.GBytesNewTake(cgo.Pointer((*(contents))), length__l0)
 	_pictureArrived(pic, b)
 	cgo.GBytesUnref(b)
 }
@@ -7685,8 +7685,8 @@ func Source(ctx cgo.CairoContext, c color.NRGBA) {
 	cgo.CairoSetSourceRgba(ctx, (float64(c.R) / 255.0), (float64(c.G) / 255.0), (float64(c.B) / 255.0), (float64(c.A) / 255.0))
 }
 
-func CairoContextSetLineCap(cr cgo.CairoContext, cap__r0 int) {
-	cgo.CairoSetLineCap(cr, int(cap__r0))
+func CairoContextSetLineCap(cr cgo.CairoContext, cap__l0 int) {
+	cgo.CairoSetLineCap(cr, int(cap__l0))
 }
 
 func CairoContextSetLineJoin(cr cgo.CairoContext, join int) {
@@ -7714,10 +7714,10 @@ func _imageSourceParented(w cgo.Widget) {
 		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(parent)))), "sngl-image"))
 		if img != nil {
 			cgo.GtkPictureSetContentFit((cgo.GtkPicture)(unsafe.Pointer(w)), int((*(img)).Fit))
-			frame__r0 := cgo.DataWidget((cgo.Object)(unsafe.Pointer(w)), "sngl-frame")
+			frame__l0 := cgo.DataWidget((cgo.Object)(unsafe.Pointer(w)), "sngl-frame")
 			same := false
-			if frame__r0 != nil {
-				same = ((*(frame__r0)) == (*(parent)))
+			if frame__l0 != nil {
+				same = ((*(frame__l0)) == (*(parent)))
 			}
 			if !same {
 				cgo.GObjectSetData((cgo.Object)(unsafe.Pointer(w)), "sngl-frame", cgo.Pointer((*(parent))))
@@ -8182,9 +8182,9 @@ func _lookSetCross(w cgo.Widget, cross int) {
 		l.Cross = cross
 		kids := cgo.Data((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids")
 		if (cross != 0) && (kids == nil) {
-			m__r3 := cgo.GtkWidgetObserveChildren(w)
-			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__r3), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
-			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__r3), _unrefData)
+			m__l0 := cgo.GtkWidgetObserveChildren(w)
+			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__l0), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
+			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__l0), _unrefData)
 		} else {
 			if (cross == 0) && (kids != nil) {
 				cgo.GSignalHandlerDisconnect((*(kids)), int(l.KidsHandler))
@@ -8422,9 +8422,9 @@ func _iconApply(toplevel cgo.Widget, source cgo.Widget) {
 	}
 }
 
-func _pictureFetch(url__r4 string, pic cgo.Object) {
+func _pictureFetch(url__l0 string, pic cgo.Object) {
 	cgo.GObjectRef(cgo.Pointer(pic))
-	r := cgo.SnglHttpStart("GET", url__r4, 0, nil, nil, nil, 0, _pictureFetched, unsafe.Pointer(pic))
+	r := cgo.SnglHttpStart("GET", url__l0, 0, nil, nil, nil, 0, _pictureFetched, unsafe.Pointer(pic))
 	if r == nil {
 		cgo.GObjectUnref(cgo.Pointer(pic))
 		_pictureFailed(pic, "out of memory")
@@ -9127,11 +9127,11 @@ func _gridMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 		}
 	} else {
 		if n > 0 {
-			var width__r2 int = forSize
-			if width__r2 < 0 {
-				width__r2 = _gridMeasure(box, 0, -1).Natural
+			var width__l0 int = forSize
+			if width__l0 < 0 {
+				width__l0 = _gridMeasure(box, 0, -1).Natural
 			}
-			heights := _gridHeights(kids, _gridRows(box, width__r2, kids))
+			heights := _gridHeights(kids, _gridRows(box, width__l0, kids))
 			var r int = 0
 			for r < len(heights) {
 				minimum += heights[r]
@@ -9177,7 +9177,7 @@ func _gridAllocate(box cgo.Widget, width int, height int, baseline int) {
 	}
 }
 
-func _lookKidsChanged(m__r1 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
+func _lookKidsChanged(m__l0 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
 	if added > 0 {
 		_placeKids((cgo.Widget)(unsafe.Pointer(box)))
 	}
@@ -9764,19 +9764,19 @@ func _gridHeights(kids []cgo.Widget, rows _GridRows) []int {
 }
 
 func _gridRows(box cgo.Widget, room int, kids []cgo.Widget) _GridRows {
-	var width__r3 int = room
+	var width__l0 int = room
 	var n int = len(kids)
 	var columns int = _lookOf(box).Columns
 	var gap int = _boxSpacing(box)
 	widths := []int{}
 	ends := []int{}
 	var asked int = _lookOf(box).Width
-	if (asked > 0) && ((width__r3 < 0) || (width__r3 > asked)) {
-		width__r3 = asked
+	if (asked > 0) && ((width__l0 < 0) || (width__l0 > asked)) {
+		width__l0 = asked
 	}
 	var i int = 0
 	if columns > 0 {
-		var column int = ((width__r3 - (gap * (columns - 1))) / columns)
+		var column int = ((width__l0 - (gap * (columns - 1))) / columns)
 		if column < 0 {
 			column = 0
 		}
@@ -9797,12 +9797,12 @@ func _gridRows(box cgo.Widget, room int, kids []cgo.Widget) _GridRows {
 		minimum = __ref0.Out3
 		natural = __ref0.Out4
 		var w int = natural
-		if width__r3 >= 0 {
+		if width__l0 >= 0 {
 			var __lt0 int
-			if natural < width__r3 {
+			if natural < width__l0 {
 				__lt0 = natural
 			} else {
-				__lt0 = width__r3
+				__lt0 = width__l0
 			}
 			w = __lt0
 			var __lt1 int
@@ -9814,7 +9814,7 @@ func _gridRows(box cgo.Widget, room int, kids []cgo.Widget) _GridRows {
 			w = __lt1
 		}
 		widths = append(widths, w)
-		if ((run > 0) && (width__r3 >= 0)) && (((run + gap) + w) > width__r3) {
+		if ((run > 0) && (width__l0 >= 0)) && (((run + gap) + w) > width__l0) {
 			ends = append(ends, i)
 			run = 0
 		}
@@ -10510,6 +10510,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/c/gtk4 --
-pass sha256:330ae63175b85b519083889feb8c7813
+pass sha256:57fa9333a632e4286e74b4823fd92d18
 -- run/go/gtk4 --
-pass sha256:81a68a16b0c5ab0a71bae21d7536d36b
+pass sha256:feb4bafca79e67d9782688d933452e08

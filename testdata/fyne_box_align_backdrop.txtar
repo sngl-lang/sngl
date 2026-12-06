@@ -180,12 +180,12 @@ func Side(all *Measurement, axis *Measurement, own *Measurement) float32 {
 	return Inset(__lt1)
 }
 
-func Inset(m__r0 *Measurement) float32 {
+func Inset(m__l0 *Measurement) float32 {
 	var __lt0 float32
-	if m__r0 == nil {
+	if m__l0 == nil {
 		__lt0 = 0.0
 	} else {
-		__lt0 = float32(max(((*(m__r0)).Px + (14.0 * ((*(m__r0)).Em + (*(m__r0)).Rem))), 0.0))
+		__lt0 = float32(max(((*(m__l0)).Px + (14.0 * ((*(m__l0)).Em + (*(m__l0)).Rem))), 0.0))
 	}
 	return __lt0
 }
@@ -224,12 +224,12 @@ func JustifyOf(j string) int {
 	return __lt0
 }
 
-func Paint(c__r0 *color.NRGBA) color.NRGBA {
+func Paint(c__l0 *color.NRGBA) color.NRGBA {
 	var __lt0 color.NRGBA
-	if c__r0 == nil {
+	if c__l0 == nil {
 		__lt0 = color.NRGBA{}
 	} else {
-		__lt0 = (*(c__r0))
+		__lt0 = (*(c__l0))
 	}
 	return __lt0
 }
@@ -382,4 +382,4 @@ func main() {
 	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:de399dbd52a1f41f07a43b69fb940643
+pass sha256:2a560845289da5d1f3cdb36e6e8c4826

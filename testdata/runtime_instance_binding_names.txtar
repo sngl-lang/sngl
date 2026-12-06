@@ -203,14 +203,14 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func SpaceOf(m__r0 *Measurement, across bool) int {
+func SpaceOf(m__l0 *Measurement, across bool) int {
 	var __lt0 float64
 	if across {
 		__lt0 = 8.0
 	} else {
 		__lt0 = 16.0
 	}
-	return int(((PxOf(m__r0) / __lt0) + 0.5))
+	return int(((PxOf(m__l0) / __lt0) + 0.5))
 }
 
 func BoxLook(s Style, words bool) lipgloss.Style {
@@ -279,12 +279,12 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	return l
 }
 
-func PxOf(m__r1 *Measurement) float64 {
+func PxOf(m__l0 *Measurement) float64 {
 	var __lt0 float64
-	if m__r1 == nil {
+	if m__l0 == nil {
 		__lt0 = 0.0
 	} else {
-		__lt0 = ((*(m__r1)).Px + (16.0 * ((*(m__r1)).Em + (*(m__r1)).Rem)))
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
 	}
 	return __lt0
 }
@@ -337,8 +337,8 @@ func Side(all *Measurement, axis *Measurement, own *Measurement, across bool) in
 	return SpaceOf(__lt1, across)
 }
 
-func CellsOf(m__r2 *Measurement) int {
-	var px float64 = PxOf(m__r2)
+func CellsOf(m__l0 *Measurement) int {
+	var px float64 = PxOf(m__l0)
 	var __lt0 int
 	if px <= 0.0 {
 		__lt0 = 0
@@ -348,8 +348,8 @@ func CellsOf(m__r2 *Measurement) int {
 	return __lt0
 }
 
-func RowsOf(m__r3 *Measurement) int {
-	var px float64 = PxOf(m__r3)
+func RowsOf(m__l0 *Measurement) int {
+	var px float64 = PxOf(m__l0)
 	var __lt0 int
 	if px <= 0.0 {
 		__lt0 = 0
@@ -359,16 +359,16 @@ func RowsOf(m__r3 *Measurement) int {
 	return __lt0
 }
 
-func LineCap(height__r0 int, lines int) int {
+func LineCap(height__l0 int, lines int) int {
 	var __lt1 int
-	if height__r0 == 0 {
+	if height__l0 == 0 {
 		__lt1 = lines
 	} else {
 		var __lt0 int
 		if lines == 0 {
-			__lt0 = height__r0
+			__lt0 = height__l0
 		} else {
-			__lt0 = min(height__r0, lines)
+			__lt0 = min(height__l0, lines)
 		}
 		__lt1 = __lt0
 	}
@@ -434,9 +434,9 @@ func (m Model) View() tea.View {
 	var content string
 	var contentChildren []string
 	var content_0 string
-	content_0_part := func(m__r4 int) string {
+	content_0_part := func(m__l0 int) string {
 		var result string
-		resultText := fmt.Sprint(((("level " + fmt.Sprint(m__r4)) + " ") + m.mark))
+		resultText := fmt.Sprint(((("level " + fmt.Sprint(m__l0)) + " ") + m.mark))
 		result = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), resultText).Render(resultText)
 		return result
 	}
@@ -2616,9 +2616,9 @@ func _lookSetCross(w cgo.Widget, cross int) {
 		l.Cross = cross
 		kids := cgo.Data((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids")
 		if (cross != 0) && (kids == nil) {
-			m__r11 := cgo.GtkWidgetObserveChildren(w)
-			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__r11), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
-			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__r11), _unrefData)
+			m__l0 := cgo.GtkWidgetObserveChildren(w)
+			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__l0), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
+			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__l0), _unrefData)
 		} else {
 			if (cross == 0) && (kids != nil) {
 				cgo.GSignalHandlerDisconnect((*(kids)), int(l.KidsHandler))
@@ -3479,7 +3479,7 @@ func _gridAllocate(box cgo.Widget, width int, height int, baseline int) {
 	}
 }
 
-func _lookKidsChanged(m__r2 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
+func _lookKidsChanged(m__l0 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
 	if added > 0 {
 		_placeKids((cgo.Widget)(unsafe.Pointer(box)))
 	}
@@ -4302,8 +4302,8 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 	return ((ga > gb) || ((ga == gb) && (a > b)))
 }
 
-func Frame__slot6__new(result int, m__r5 string, __depth int, __p0 string) *Frame__slot6__inst {
-	__self := &Frame__slot6__inst{__prop_result: result, __prop_m: m__r5, __prop___depth: __depth, __prop___p0: __p0, __slot0: []cgo.Widget{}, __inst1_live: []*Frame__slot6__inst{}}
+func Frame__slot6__new(result int, m__l0 string, __depth int, __p0 string) *Frame__slot6__inst {
+	__self := &Frame__slot6__inst{__prop_result: result, __prop_m: m__l0, __prop___depth: __depth, __prop___p0: __p0, __slot0: []cgo.Widget{}, __inst1_live: []*Frame__slot6__inst{}}
 	__self.__n16 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
 	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(__self.__n16)), cgo.CGtkOrientation(1))
 	_applyLook(__self.__n16, Look{Spaced: true, Spacing: 6})
@@ -4449,8 +4449,8 @@ func Frame__slot6__destroy(__self *Frame__slot6__inst) {
 	return
 }
 
-func Frame__slot5__new(result int, m__r6 string, __depth int, __p0 string) *Frame__slot5__inst {
-	__self := &Frame__slot5__inst{__prop_result: result, __prop_m: m__r6, __prop___depth: __depth, __prop___p0: __p0, __slot1: []cgo.Widget{}, __inst3_live: []*Frame__slot5__inst{}}
+func Frame__slot5__new(result int, m__l0 string, __depth int, __p0 string) *Frame__slot5__inst {
+	__self := &Frame__slot5__inst{__prop_result: result, __prop_m: m__l0, __prop___depth: __depth, __prop___p0: __p0, __slot1: []cgo.Widget{}, __inst3_live: []*Frame__slot5__inst{}}
 	__self.__n18 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
 	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(__self.__n18)), cgo.CGtkOrientation(1))
 	_applyLook(__self.__n18, Look{Spaced: true, Spacing: 6})
@@ -4596,8 +4596,8 @@ func Frame__slot5__destroy(__self *Frame__slot5__inst) {
 	return
 }
 
-func Frame__slot4__new(result int, m__r7 string, __depth int, __p0 string) *Frame__slot4__inst {
-	__self := &Frame__slot4__inst{__prop_result: result, __prop_m: m__r7, __prop___depth: __depth, __prop___p0: __p0, __slot2: []cgo.Widget{}, __inst5_live: []*Frame__slot4__inst{}}
+func Frame__slot4__new(result int, m__l0 string, __depth int, __p0 string) *Frame__slot4__inst {
+	__self := &Frame__slot4__inst{__prop_result: result, __prop_m: m__l0, __prop___depth: __depth, __prop___p0: __p0, __slot2: []cgo.Widget{}, __inst5_live: []*Frame__slot4__inst{}}
 	__self.__n20 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
 	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(__self.__n20)), cgo.CGtkOrientation(1))
 	_applyLook(__self.__n20, Look{Spaced: true, Spacing: 6})
@@ -4743,8 +4743,8 @@ func Frame__slot4__destroy(__self *Frame__slot4__inst) {
 	return
 }
 
-func Frame__slot2__new(result int, m__r8 string, __depth int, __p0 string) *Frame__slot2__inst {
-	__self := &Frame__slot2__inst{__prop_result: result, __prop_m: m__r8, __prop___depth: __depth, __prop___p0: __p0, __slot3: []cgo.Widget{}, __inst7_live: []*Frame__slot6__inst{}}
+func Frame__slot2__new(result int, m__l0 string, __depth int, __p0 string) *Frame__slot2__inst {
+	__self := &Frame__slot2__inst{__prop_result: result, __prop_m: m__l0, __prop___depth: __depth, __prop___p0: __p0, __slot3: []cgo.Widget{}, __inst7_live: []*Frame__slot6__inst{}}
 	__self.__n22 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
 	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(__self.__n22)), cgo.CGtkOrientation(1))
 	_applyLook(__self.__n22, Look{Spaced: true, Spacing: 6})
@@ -4837,8 +4837,8 @@ func Frame__slot2__renderSlot3(__self *Frame__slot2__inst, parent cgo.Widget) {
 	}
 }
 
-func Frame__slot1__new(result int, m__r9 string, __depth int, __p0 string) *Frame__slot1__inst {
-	__self := &Frame__slot1__inst{__prop_result: result, __prop_m: m__r9, __prop___depth: __depth, __prop___p0: __p0, __slot4: []cgo.Widget{}, __inst9_live: []*Frame__slot5__inst{}}
+func Frame__slot1__new(result int, m__l0 string, __depth int, __p0 string) *Frame__slot1__inst {
+	__self := &Frame__slot1__inst{__prop_result: result, __prop_m: m__l0, __prop___depth: __depth, __prop___p0: __p0, __slot4: []cgo.Widget{}, __inst9_live: []*Frame__slot5__inst{}}
 	__self.__n24 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
 	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(__self.__n24)), cgo.CGtkOrientation(1))
 	_applyLook(__self.__n24, Look{Spaced: true, Spacing: 6})
@@ -4931,8 +4931,8 @@ func Frame__slot1__renderSlot4(__self *Frame__slot1__inst, parent cgo.Widget) {
 	}
 }
 
-func Frame__slot0__new(result int, m__r10 string, __depth int, __p0 string) *Frame__slot0__inst {
-	__self := &Frame__slot0__inst{__prop_result: result, __prop_m: m__r10, __prop___depth: __depth, __prop___p0: __p0, __slot5: []cgo.Widget{}, __inst11_live: []*Frame__slot4__inst{}}
+func Frame__slot0__new(result int, m__l0 string, __depth int, __p0 string) *Frame__slot0__inst {
+	__self := &Frame__slot0__inst{__prop_result: result, __prop_m: m__l0, __prop___depth: __depth, __prop___p0: __p0, __slot5: []cgo.Widget{}, __inst11_live: []*Frame__slot4__inst{}}
 	__self.__n26 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
 	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(__self.__n26)), cgo.CGtkOrientation(1))
 	_applyLook(__self.__n26, Look{Spaced: true, Spacing: 6})
@@ -5169,8 +5169,8 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
         Frame(result = (state.depth - 1), m = "second", __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }, __depth = 0, part = { result ->
             Text(text = ((("r " + result.toString()) + " ") + state.mark), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
         })
-        Frame(result = (state.depth - 2), m = "third", __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }, __depth = 0, part = { in__r0 ->
-            Text(text = ((("in " + in__r0.toString()) + " ") + state.mark), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+        Frame(result = (state.depth - 2), m = "third", __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }, __depth = 0, part = { in__l0 ->
+            Text(text = ((("in " + in__l0.toString()) + " ") + state.mark), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
         })
     }
 }
@@ -6298,12 +6298,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:ca3cebfff1709fb8ca7c2e1c360a2ac4
+pass sha256:56cc2d24eb15785ad9390383339c7047
 -- run/go/fyne --
 pass sha256:0348fc5e263276ffcc5edb42a0edabd8
 -- run/go/gtk4 --
-pass sha256:d5cb2771fe7941cce6a7f457cff35fbb
+pass sha256:0783d9d233a83cb753c64787b5fc764c
 -- run/kotlin/android --
-pass sha256:67255b602693438bdaef79a5ddf7c0fe
+pass sha256:67132c4912c7ce6aefa51c619de46084
 -- run/none/html --
 pass sha256:207a067cece73fbf9d3deef7a94e1c1a

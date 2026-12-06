@@ -268,8 +268,8 @@ func Local__secondShout(this Local__second, n int) string {
 }
 
 func Pick(n int) int {
-	v__r0 := Local__pick{C: n}
-	return v__r0.C
+	v__l0 := Local__pick{C: n}
+	return v__l0.C
 }
 
 func BoxLook(s Style, words bool) lipgloss.Style {
@@ -351,12 +351,12 @@ func AlignOf(a string) lipgloss.Position {
 	return __lt0
 }
 
-func PxOf(m__r0 *Measurement) float64 {
+func PxOf(m__l0 *Measurement) float64 {
 	var __lt0 float64
-	if m__r0 == nil {
+	if m__l0 == nil {
 		__lt0 = 0.0
 	} else {
-		__lt0 = ((*(m__r0)).Px + (16.0 * ((*(m__r0)).Em + (*(m__r0)).Rem)))
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
 	}
 	return __lt0
 }
@@ -396,8 +396,8 @@ func Side(all *Measurement, axis *Measurement, own *Measurement, across bool) in
 	return SpaceOf(__lt1, across)
 }
 
-func CellsOf(m__r1 *Measurement) int {
-	var px float64 = PxOf(m__r1)
+func CellsOf(m__l0 *Measurement) int {
+	var px float64 = PxOf(m__l0)
 	var __lt0 int
 	if px <= 0.0 {
 		__lt0 = 0
@@ -407,8 +407,8 @@ func CellsOf(m__r1 *Measurement) int {
 	return __lt0
 }
 
-func RowsOf(m__r2 *Measurement) int {
-	var px float64 = PxOf(m__r2)
+func RowsOf(m__l0 *Measurement) int {
+	var px float64 = PxOf(m__l0)
 	var __lt0 int
 	if px <= 0.0 {
 		__lt0 = 0
@@ -418,30 +418,30 @@ func RowsOf(m__r2 *Measurement) int {
 	return __lt0
 }
 
-func LineCap(height__r0 int, lines int) int {
+func LineCap(height__l0 int, lines int) int {
 	var __lt1 int
-	if height__r0 == 0 {
+	if height__l0 == 0 {
 		__lt1 = lines
 	} else {
 		var __lt0 int
 		if lines == 0 {
-			__lt0 = height__r0
+			__lt0 = height__l0
 		} else {
-			__lt0 = min(height__r0, lines)
+			__lt0 = min(height__l0, lines)
 		}
 		__lt1 = __lt0
 	}
 	return __lt1
 }
 
-func SpaceOf(m__r3 *Measurement, across bool) int {
+func SpaceOf(m__l0 *Measurement, across bool) int {
 	var __lt0 float64
 	if across {
 		__lt0 = 8.0
 	} else {
 		__lt0 = 16.0
 	}
-	return int(((PxOf(m__r3) / __lt0) + 0.5))
+	return int(((PxOf(m__l0) / __lt0) + 0.5))
 }
 
 func (m Model) Seed__inst0() int {
@@ -821,13 +821,13 @@ body { font-family: system-ui, sans-serif; }
   state.p__inst0 = "done";
   state.here__inst1 = { bField: "two" };
   state.p__inst1 = "ready";
-  function Local__second_shout(this__r0, n) {
+  function Local__second_shout(this__l0, n) {
     if (n <= 0) {
       ;
-      return this__r0.bField;
+      return this__l0.bField;
     }
     ;
-    return Local__second_shout(this__r0, n - 1);
+    return Local__second_shout(this__l0, n - 1);
   }
   function pick(n) {
     let v = { c: n };
@@ -939,8 +939,8 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:de7f3958d8eded7fbd5f4e0165dae1a9
+pass sha256:b3bc2b38287416c5d55acbdf5f5138ea
 -- run/kotlin/android --
 pass sha256:06874a2d5a486a6b23303a17f21d95cb
 -- run/none/html --
-pass sha256:9663d6438e08ddba107f5ec97285185a
+pass sha256:c2139140759e6ecf046894ca259511e3

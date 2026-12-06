@@ -48,7 +48,7 @@ window {
     main
 }
 -- testrun/build/bubbletea/go/bt.sngl/1 --
-sha256:2df674322e97bde6e3163e3b2c1bf117
+sha256:810fb34ec9fff9dbe596f16bdfb4fc0b
 {
   "stdout": "sd"
 }

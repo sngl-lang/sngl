@@ -408,12 +408,12 @@ func AlignOf(a string) lipgloss.Position {
 	return __lt0
 }
 
-func PxOf(m__r0 *Measurement) float64 {
+func PxOf(m__l0 *Measurement) float64 {
 	var __lt0 float64
-	if m__r0 == nil {
+	if m__l0 == nil {
 		__lt0 = 0.0
 	} else {
-		__lt0 = ((*(m__r0)).Px + (16.0 * ((*(m__r0)).Em + (*(m__r0)).Rem)))
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
 	}
 	return __lt0
 }
@@ -453,8 +453,8 @@ func Side(all *Measurement, axis *Measurement, own *Measurement, across bool) in
 	return SpaceOf(__lt1, across)
 }
 
-func CellsOf(m__r1 *Measurement) int {
-	var px float64 = PxOf(m__r1)
+func CellsOf(m__l0 *Measurement) int {
+	var px float64 = PxOf(m__l0)
 	var __lt0 int
 	if px <= 0.0 {
 		__lt0 = 0
@@ -464,8 +464,8 @@ func CellsOf(m__r1 *Measurement) int {
 	return __lt0
 }
 
-func RowsOf(m__r2 *Measurement) int {
-	var px float64 = PxOf(m__r2)
+func RowsOf(m__l0 *Measurement) int {
+	var px float64 = PxOf(m__l0)
 	var __lt0 int
 	if px <= 0.0 {
 		__lt0 = 0
@@ -475,30 +475,30 @@ func RowsOf(m__r2 *Measurement) int {
 	return __lt0
 }
 
-func LineCap(height__r0 int, lines int) int {
+func LineCap(height__l0 int, lines int) int {
 	var __lt1 int
-	if height__r0 == 0 {
+	if height__l0 == 0 {
 		__lt1 = lines
 	} else {
 		var __lt0 int
 		if lines == 0 {
-			__lt0 = height__r0
+			__lt0 = height__l0
 		} else {
-			__lt0 = min(height__r0, lines)
+			__lt0 = min(height__l0, lines)
 		}
 		__lt1 = __lt0
 	}
 	return __lt1
 }
 
-func SpaceOf(m__r3 *Measurement, across bool) int {
+func SpaceOf(m__l0 *Measurement, across bool) int {
 	var __lt0 float64
 	if across {
 		__lt0 = 8.0
 	} else {
 		__lt0 = 16.0
 	}
-	return int(((PxOf(m__r3) / __lt0) + 0.5))
+	return int(((PxOf(m__l0) / __lt0) + 0.5))
 }
 
 func (m *Model) __focusNext() {
@@ -901,11 +901,11 @@ fun MainScreen() {
     }
 
 
-    fun Box__int_get__int(this__r0: Box__int): Int {
+    fun Box__int_get__int(this__l0: Box__int): Int {
         if ((n < 0)) {
-        	return this__r0.inner.v
+        	return this__l0.inner.v
         }
-        return this__r0.inner.v
+        return this__l0.inner.v
     }
 
     if (visible__inst0) {
@@ -990,13 +990,13 @@ body { font-family: system-ui, sans-serif; }
     ;
     return { v: x };
   }
-  function Box_get(this__r0) {
+  function Box_get(this__l0) {
     if (state.n < 0) {
       ;
-      return this__r0.inner.v;
+      return this__l0.inner.v;
     }
     ;
-    return this__r0.inner.v;
+    return this__l0.inner.v;
   }
   function held(x) {
     return { v: x };
@@ -1030,8 +1030,8 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:91e8ba121bdb3000d1e5523ebaa8c803
+pass sha256:d7d57961a4ed02312f9e05e8b9280fa3
 -- run/kotlin/android --
-pass sha256:366faf4aea0ac59931c1de7eea1409a6
+pass sha256:476780aa5cae6a7ec6256bbebaa68e26
 -- run/none/html --
-pass sha256:85b78c647fab79c2dd9ea5f35ed97112
+pass sha256:d4a412e9ea12df31f4379bba92ac3951

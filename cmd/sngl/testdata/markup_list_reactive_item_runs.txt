@@ -83,7 +83,7 @@ window {
     main
 }
 -- testrun/gtk4/go/nosnap.sngl/main/1 --
-sha256:c42be48a9e00f91aa509511c11b38fa9
+sha256:5b3d038a999ba7e771d8a29b977414e5
 {
   "results": [
     {

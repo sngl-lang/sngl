@@ -340,9 +340,9 @@ func Reset(s Stack) Stack {
 	return s__own
 }
 
-func SetTo(x int, v__r0 int) int {
+func SetTo(x int, v__l0 int) int {
 	var x__own int = x
-	x__own = v__r0
+	x__own = v__l0
 	return x__own
 }
 
@@ -364,9 +364,9 @@ func CounterBump(c Counter) Counter {
 	return c__own
 }
 
-func Box__stringSet__string(this Box__string, v__r1 string) Box__string {
+func Box__stringSet__string(this Box__string, v__l0 string) Box__string {
 	this__own := this
-	this__own.Value = v__r1
+	this__own.Value = v__l0
 	return this__own
 }
 
@@ -486,12 +486,12 @@ func AlignOf(a string) lipgloss.Position {
 	return __lt0
 }
 
-func PxOf(m__r0 *Measurement) float64 {
+func PxOf(m__l0 *Measurement) float64 {
 	var __lt0 float64
-	if m__r0 == nil {
+	if m__l0 == nil {
 		__lt0 = 0.0
 	} else {
-		__lt0 = ((*(m__r0)).Px + (16.0 * ((*(m__r0)).Em + (*(m__r0)).Rem)))
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
 	}
 	return __lt0
 }
@@ -531,8 +531,8 @@ func Side(all *Measurement, axis *Measurement, own *Measurement, across bool) in
 	return SpaceOf(__lt1, across)
 }
 
-func CellsOf(m__r1 *Measurement) int {
-	var px float64 = PxOf(m__r1)
+func CellsOf(m__l0 *Measurement) int {
+	var px float64 = PxOf(m__l0)
 	var __lt0 int
 	if px <= 0.0 {
 		__lt0 = 0
@@ -542,8 +542,8 @@ func CellsOf(m__r1 *Measurement) int {
 	return __lt0
 }
 
-func RowsOf(m__r2 *Measurement) int {
-	var px float64 = PxOf(m__r2)
+func RowsOf(m__l0 *Measurement) int {
+	var px float64 = PxOf(m__l0)
 	var __lt0 int
 	if px <= 0.0 {
 		__lt0 = 0
@@ -553,30 +553,30 @@ func RowsOf(m__r2 *Measurement) int {
 	return __lt0
 }
 
-func LineCap(height__r0 int, lines int) int {
+func LineCap(height__l0 int, lines int) int {
 	var __lt1 int
-	if height__r0 == 0 {
+	if height__l0 == 0 {
 		__lt1 = lines
 	} else {
 		var __lt0 int
 		if lines == 0 {
-			__lt0 = height__r0
+			__lt0 = height__l0
 		} else {
-			__lt0 = min(height__r0, lines)
+			__lt0 = min(height__l0, lines)
 		}
 		__lt1 = __lt0
 	}
 	return __lt1
 }
 
-func SpaceOf(m__r3 *Measurement, across bool) int {
+func SpaceOf(m__l0 *Measurement, across bool) int {
 	var __lt0 float64
 	if across {
 		__lt0 = 8.0
 	} else {
 		__lt0 = 16.0
 	}
-	return int(((PxOf(m__r3) / __lt0) + 0.5))
+	return int(((PxOf(m__l0) / __lt0) + 0.5))
 }
 
 func (m *Model) __focusNext() {
@@ -1053,20 +1053,20 @@ body { font-family: system-ui, sans-serif; }
   var state = { st__inst0: null, all__inst0: null, k__inst0: 0, out__inst0: "", visible__inst0: true };
   state.st__inst0 = { items: [], pushes: 0 };
   state.all__inst0 = [{ items: [], pushes: 0 }, { items: [], pushes: 0 }];
-  function Stack_add(this__r0, x) {
-    let this__own = ((_s1) => ({ ..._s1, items: [..._s1.items] }))(this__r0);
+  function Stack_add(this__l0, x) {
+    let this__own = ((_s1) => ({ ..._s1, items: [..._s1.items] }))(this__l0);
     this__own.items.push(x);
     this__own.pushes += 1;
     return this__own;
   }
-  function Stack_addTwice(this__r1, x) {
-    let this__own = this__r1;
+  function Stack_addTwice(this__l0, x) {
+    let this__own = this__l0;
     this__own = Stack_add(this__own, x);
     this__own = Stack_add(this__own, x);
     return this__own;
   }
-  function Stack_pop(this__r2) {
-    let this__own = ((_s1) => ({ ..._s1, items: [..._s1.items] }))(this__r2);
+  function Stack_pop(this__l0) {
+    let this__own = ((_s1) => ({ ..._s1, items: [..._s1.items] }))(this__l0);
     let top = this__own.items[this__own.items.length - 1];
     ((__l, __i) => {
       if (__i >= 0 && __i < __l.length) __l.splice(__i, 1);
@@ -1093,8 +1093,8 @@ body { font-family: system-ui, sans-serif; }
     s__own = Stack_add(s__own, 1);
     return s__own.items.length;
   }
-  function Counter_bumpCopy(this__r3) {
-    let this__own = { ...this__r3 };
+  function Counter_bumpCopy(this__l0) {
+    let this__own = { ...this__l0 };
     this__own.n += 1;
     return this__own.n;
   }
@@ -1103,8 +1103,8 @@ body { font-family: system-ui, sans-serif; }
     c__own.n += 1;
     return c__own;
   }
-  function Box_set(this__r4, v) {
-    let this__own = { ...this__r4 };
+  function Box_set(this__l0, v) {
+    let this__own = { ...this__l0 };
     this__own.value = v;
     return this__own;
   }
@@ -1175,8 +1175,8 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:e27e712bf8b58242329d1b6cc3a78773
+pass sha256:aec05c9968554e14ac34e8465ca7028e
 -- run/kotlin/android --
 pass sha256:a9dd6ac0eb214f0f38441a0da12d0966
 -- run/none/html --
-pass sha256:4d79e6aef4cca5448bc35831a3589112
+pass sha256:037a64e8b445de384b81c6ffe41a1e5d

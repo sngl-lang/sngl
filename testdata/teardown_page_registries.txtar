@@ -182,14 +182,14 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func SpaceOf(m__r0 *Measurement, across bool) int {
+func SpaceOf(m__l0 *Measurement, across bool) int {
 	var __lt0 float64
 	if across {
 		__lt0 = 8.0
 	} else {
 		__lt0 = 16.0
 	}
-	return int(((PxOf(m__r0) / __lt0) + 0.5))
+	return int(((PxOf(m__l0) / __lt0) + 0.5))
 }
 
 func BoxLook(s Style, words bool) lipgloss.Style {
@@ -258,12 +258,12 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	return l
 }
 
-func PxOf(m__r1 *Measurement) float64 {
+func PxOf(m__l0 *Measurement) float64 {
 	var __lt0 float64
-	if m__r1 == nil {
+	if m__l0 == nil {
 		__lt0 = 0.0
 	} else {
-		__lt0 = ((*(m__r1)).Px + (16.0 * ((*(m__r1)).Em + (*(m__r1)).Rem)))
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
 	}
 	return __lt0
 }
@@ -316,8 +316,8 @@ func Side(all *Measurement, axis *Measurement, own *Measurement, across bool) in
 	return SpaceOf(__lt1, across)
 }
 
-func CellsOf(m__r2 *Measurement) int {
-	var px float64 = PxOf(m__r2)
+func CellsOf(m__l0 *Measurement) int {
+	var px float64 = PxOf(m__l0)
 	var __lt0 int
 	if px <= 0.0 {
 		__lt0 = 0
@@ -327,8 +327,8 @@ func CellsOf(m__r2 *Measurement) int {
 	return __lt0
 }
 
-func RowsOf(m__r3 *Measurement) int {
-	var px float64 = PxOf(m__r3)
+func RowsOf(m__l0 *Measurement) int {
+	var px float64 = PxOf(m__l0)
 	var __lt0 int
 	if px <= 0.0 {
 		__lt0 = 0
@@ -338,16 +338,16 @@ func RowsOf(m__r3 *Measurement) int {
 	return __lt0
 }
 
-func LineCap(height__r0 int, lines int) int {
+func LineCap(height__l0 int, lines int) int {
 	var __lt1 int
-	if height__r0 == 0 {
+	if height__l0 == 0 {
 		__lt1 = lines
 	} else {
 		var __lt0 int
 		if lines == 0 {
-			__lt0 = height__r0
+			__lt0 = height__l0
 		} else {
-			__lt0 = min(height__r0, lines)
+			__lt0 = min(height__l0, lines)
 		}
 		__lt1 = __lt0
 	}
@@ -725,7 +725,7 @@ func newPageInstance(__model *Model) *PageInstance {
 	}
 	__n5.OnLoad = func() {
 	}
-	__n5.OnError = func(m__r2 string) {
+	__n5.OnError = func(m__l0 string) {
 	}
 	__n0 := fynelayout.NewImageSource()
 	__n0.SetURL(c.src)
@@ -1197,7 +1197,7 @@ func _rtImageUrlSetPicture(source cgo.Widget, picture cgo.Picture) {
 	}
 }
 
-func _rtImageUrlSetUrl(source cgo.Widget, url__r0 string) {
+func _rtImageUrlSetUrl(source cgo.Widget, url__l0 string) {
 	w := source
 	s := func(h any) *_ImageSourceState {
 		if v, ok := h.(_ImageSourceState); ok {
@@ -1206,7 +1206,7 @@ func _rtImageUrlSetUrl(source cgo.Widget, url__r0 string) {
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-source"))
 	if s != nil {
-		_setImageSource(w, _ImageSourceState{Url: url__r0, Ready: (*(s)).Ready, Err: (*(s)).Err, Told: (*(s)).Told, Width: (*(s)).Width, Height: (*(s)).Height, Painted: (*(s)).Painted, Paint: (*(s)).Paint})
+		_setImageSource(w, _ImageSourceState{Url: url__l0, Ready: (*(s)).Ready, Err: (*(s)).Err, Told: (*(s)).Told, Width: (*(s)).Width, Height: (*(s)).Height, Painted: (*(s)).Painted, Paint: (*(s)).Paint})
 	}
 }
 
@@ -1355,11 +1355,11 @@ func _captureAlone(width int, height int, root cgo.Widget, wrapper cgo.Widget) {
 	cgo.GtkWindowPresent(win)
 }
 
-func LoadPicture(url__r1 string) cgo.Picture {
+func LoadPicture(url__l0 string) cgo.Picture {
 	pic := (cgo.Object)(unsafe.Pointer(cgo.GObjectNew(cgo.GObjectGetType(), nil)))
-	_setPictureState(pic, _PictureState{Url: url__r1, Holders: 1})
+	_setPictureState(pic, _PictureState{Url: url__l0, Holders: 1})
 	picture := (cgo.Picture)(unsafe.Pointer(pic))
-	_pictureRead(url__r1, pic)
+	_pictureRead(url__l0, pic)
 	return picture
 }
 
@@ -1719,16 +1719,16 @@ func _setPictureState(pic cgo.Object, s _PictureState) {
 	cgo.GObjectSetDataFull(pic, "sngl-picture", s)
 }
 
-func _pictureRead(url__r2 string, pic cgo.Object) {
-	if (string([]rune(url__r2)[0:7]) == "http://") || (string([]rune(url__r2)[0:8]) == "https://") {
-		_pictureFetch(url__r2, pic)
+func _pictureRead(url__l0 string, pic cgo.Object) {
+	if (string([]rune(url__l0)[0:7]) == "http://") || (string([]rune(url__l0)[0:8]) == "https://") {
+		_pictureFetch(url__l0, pic)
 		return
 	}
 	var __lt0 string
-	if string([]rune(url__r2)[0:1]) == "/" {
-		__lt0 = string([]rune(url__r2)[1:utf8.RuneCountInString(url__r2)])
+	if string([]rune(url__l0)[0:1]) == "/" {
+		__lt0 = string([]rune(url__l0)[1:utf8.RuneCountInString(url__l0)])
 	} else {
-		__lt0 = url__r2
+		__lt0 = url__l0
 	}
 	name := __lt0
 	a := cgo.SnglCarried(name)
@@ -1739,11 +1739,11 @@ func _pictureRead(url__r2 string, pic cgo.Object) {
 		return
 	}
 	var contents *cgo.Contents
-	var length__r0 int = 0
+	var length__l0 int = 0
 	var err *cgo.Error
-	__ref0 := _fileGetContents__result(cgo.GFileGetContents(name, contents, length__r0, err))
+	__ref0 := _fileGetContents__result(cgo.GFileGetContents(name, contents, length__l0, err))
 	contents = __ref0.Out1
-	length__r0 = __ref0.Out2
+	length__l0 = __ref0.Out2
 	err = __ref0.Out3
 	read := __ref0.Result
 	if !read || (contents == nil) {
@@ -1755,7 +1755,7 @@ func _pictureRead(url__r2 string, pic cgo.Object) {
 		_pictureFailed(pic, why)
 		return
 	}
-	b := cgo.GBytesNewTake(cgo.Pointer((*(contents))), length__r0)
+	b := cgo.GBytesNewTake(cgo.Pointer((*(contents))), length__l0)
 	_pictureArrived(pic, b)
 	cgo.GBytesUnref(b)
 }
@@ -2065,9 +2065,9 @@ func _lookSetCross(w cgo.Widget, cross int) {
 		l.Cross = cross
 		kids := cgo.Data((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids")
 		if (cross != 0) && (kids == nil) {
-			m__r5 := cgo.GtkWidgetObserveChildren(w)
-			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__r5), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
-			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__r5), _unrefData)
+			m__l0 := cgo.GtkWidgetObserveChildren(w)
+			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__l0), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
+			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__l0), _unrefData)
 		} else {
 			if (cross == 0) && (kids != nil) {
 				cgo.GSignalHandlerDisconnect((*(kids)), int(l.KidsHandler))
@@ -2317,8 +2317,8 @@ func _toplevelHidden(box cgo.Widget) {
 	if t != nil {
 		if (*(t)).Visible {
 			_setToplevel(box, _ToplevelState{Title: (*(t)).Title, Titled: (*(t)).Titled, Attached: (*(t)).Attached, Closed: (*(t)).Closed, Shown: (*(t)).Shown})
-			shown__r0 := (*(t)).Shown
-			shown__r0(false)
+			shown__l0 := (*(t)).Shown
+			shown__l0(false)
 		}
 	}
 }
@@ -2449,9 +2449,9 @@ func _iconApply(toplevel cgo.Widget, source cgo.Widget) {
 	}
 }
 
-func _pictureFetch(url__r3 string, pic cgo.Object) {
+func _pictureFetch(url__l0 string, pic cgo.Object) {
 	cgo.GObjectRef(cgo.Pointer(pic))
-	r := cgo.SnglHttpStart("GET", url__r3, 0, nil, nil, nil, 0, _pictureFetched, unsafe.Pointer(pic))
+	r := cgo.SnglHttpStart("GET", url__l0, 0, nil, nil, nil, 0, _pictureFetched, unsafe.Pointer(pic))
 	if r == nil {
 		cgo.GObjectUnref(cgo.Pointer(pic))
 		_pictureFailed(pic, "out of memory")
@@ -3072,7 +3072,7 @@ func _gridAllocate(box cgo.Widget, width int, height int, baseline int) {
 	}
 }
 
-func _lookKidsChanged(m__r2 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
+func _lookKidsChanged(m__l0 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
 	if added > 0 {
 		_placeKids((cgo.Widget)(unsafe.Pointer(box)))
 	}
@@ -3571,15 +3571,15 @@ func _pictureDecode(pic cgo.Object, bytes cgo.Bytes) bool {
 	if wrote && closed {
 		pb := cgo.GdkPixbufLoaderGetPixbuf(l)
 		if pb != nil {
-			px__r0 := cgo.GdkPixbufReadPixelBytes((*(pb)))
+			px__l0 := cgo.GdkPixbufReadPixelBytes((*(pb)))
 			var __lt0 int
 			if cgo.GdkPixbufGetHasAlpha((*(pb))) {
 				__lt0 = 5
 			} else {
 				__lt0 = 7
 			}
-			tex := cgo.GdkMemoryTextureNew(cgo.GdkPixbufGetWidth((*(pb))), cgo.GdkPixbufGetHeight((*(pb))), int(__lt0), px__r0, int(cgo.GdkPixbufGetRowstride((*(pb)))))
-			cgo.GBytesUnref(px__r0)
+			tex := cgo.GdkMemoryTextureNew(cgo.GdkPixbufGetWidth((*(pb))), cgo.GdkPixbufGetHeight((*(pb))), int(__lt0), px__l0, int(cgo.GdkPixbufGetRowstride((*(pb)))))
+			cgo.GBytesUnref(px__l0)
 			cgo.HoldData(pic, "sngl-texture", cgo.Pointer(tex), _unrefData)
 			made = true
 		}
@@ -4299,8 +4299,8 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/bubbletea --
-pass sha256:38b527961b33eb97dbcabd7d1bd48fa0
+pass sha256:13e5c94cefb5427970fb1469de02735f
 -- run/go/fyne --
-pass sha256:ccfc8d6dbd0f4251be96ecc72b17893d
+pass sha256:8d31e7739c5c5b522f9ac8586461464e
 -- run/go/gtk4 --
-pass sha256:024527857b72880b900c8e7b5c6a7b2d
+pass sha256:a73dc90e3296205bb0a612f5a6a5119d

@@ -11,7 +11,7 @@ import (
 // reserves.
 //
 //	var range = 1           ->  var range__r0 = 1      (a Go keyword)
-//	func f(m int) { … }     ->  func f(m__r0 int)      (the Go Model's receiver)
+//	func f(m int) { … }     ->  func f(m__l0 int)      (the Go Model's receiver)
 //	button #go(…)           ->  button #go__r0(…)
 //
 // What a build reserves is what its two build-tree nodes declare in a const
@@ -68,6 +68,7 @@ func reserveNames(pkg *ir.Package, f Features, opts Options, nodeIDs bool) error
 		reserved: reserved,
 		names:    namesOrOwn(opts.names),
 		syms:     map[ir.Symbol]string{},
+		scoped:   map[any]renamer{},
 		params:   map[*ir.Param]string{},
 		ids:      map[string]string{},
 		comps:    map[*ir.Component]string{},
@@ -150,9 +151,44 @@ type reservedRenamer struct {
 	// and the node then stands in the body of whatever rendered the instance,
 	// so no member of the instance's component says it was renamed.
 	tests map[*ir.Param]bool
+	// scope is the declaration whose bodies are being collected, scoped its
+	// names (freshLocal), and binding says sym is naming what a body binds.
+	scope   any
+	scoped  map[any]renamer
+	binding bool
 }
 
 func (r *reservedRenamer) fresh(old string) string { return r.names.next(old, "r") }
+
+// freshLocal is fresh for what a body binds -- a parameter, a local, a loop
+// variable -- numbered within the declaration the body belongs to (scope) and
+// spelled `__l`, apart from what fresh names across the build. A library
+// function then spells its renamed parameter the same in every program, and
+// a local renamed here cannot be given the name a top-level declaration of
+// the same spelling got.
+func (r *reservedRenamer) freshLocal(old string) string {
+	if r.scope == nil {
+		return r.fresh(old)
+	}
+	names := r.scoped[r.scope]
+	if names == nil {
+		names = renamer{}
+		r.scoped[r.scope] = names
+	}
+	return names.next(old, "l")
+}
+
+// within runs f with scope the declaration whose bodies f walks, unless one
+// is already set: a handler or a lambda is its declaration's.
+func (r *reservedRenamer) within(scope any, f func()) {
+	if r.scope != nil {
+		f()
+		return
+	}
+	r.scope = scope
+	f()
+	r.scope = nil
+}
 
 // sym renames a declaration whose name is reserved, once, and answers its
 // new name, or "" when it keeps the one it has.
@@ -167,6 +203,9 @@ func (r *reservedRenamer) sym(s ir.Symbol, name string, set func(string)) string
 		return ""
 	}
 	n := r.fresh(name)
+	if r.binding {
+		n = r.freshLocal(name)
+	}
 	r.syms[s] = n
 	set(n)
 	return n
@@ -230,12 +269,18 @@ func (r *reservedRenamer) fn(fn *ir.Func, owner *ir.Component) {
 	if fn.IsTest {
 		return
 	}
-	for _, p := range fn.Params {
-		r.param(p)
+	scope := any(fn)
+	if owner != nil {
+		scope = owner
 	}
-	if fn.RecvParam != nil {
-		r.param(fn.RecvParam)
-	}
+	r.within(scope, func() {
+		for _, p := range fn.Params {
+			r.param(p)
+		}
+		if fn.RecvParam != nil {
+			r.param(fn.RecvParam)
+		}
+	})
 }
 
 func (r *reservedRenamer) param(p *ir.Param) {
@@ -243,9 +288,11 @@ func (r *reservedRenamer) param(p *ir.Param) {
 		return
 	}
 	old := p.Name
+	r.binding = true
 	if _, seen := r.params[p]; !seen && r.sym(p, old, func(n string) { p.Name = n }) != "" {
 		r.params[p] = old
 	}
+	r.binding = false
 }
 
 // typeDecl renames a struct, enum or unit, and the methods that spell their
@@ -386,7 +433,7 @@ func (r *reservedRenamer) collect(pkg *ir.Package) {
 	}
 	r.outer = top
 	for _, fn := range pkg.Funcs {
-		_ = ir.Walk(fn, visit)
+		r.within(fn, func() { _ = ir.Walk(fn, visit) })
 	}
 	for _, v := range append(append([]*ir.Var{}, pkg.Consts...), pkg.Vars...) {
 		_ = ir.Walk(v.Init, visit)
@@ -400,7 +447,7 @@ func (r *reservedRenamer) collect(pkg *ir.Package) {
 		for _, fn := range comp.Funcs {
 			r.outer[fn.Name] = true
 		}
-		_ = ir.Walk(comp, visit)
+		r.within(comp, func() { _ = ir.Walk(comp, visit) })
 	}
 	r.outer = nil
 }
@@ -453,10 +500,12 @@ func (r *reservedRenamer) libFuncs(pkg *ir.Package) {
 // one outer holds, once, as sym does.
 func (r *reservedRenamer) local(s ir.Symbol, name string, set func(string)) {
 	if _, done := r.syms[s]; done || !r.outer[name] || strings.HasPrefix(name, "__") {
+		r.binding = true
 		r.sym(s, name, set)
+		r.binding = false
 		return
 	}
-	n := r.fresh(name)
+	n := r.freshLocal(name)
 	r.syms[s] = n
 	set(n)
 }

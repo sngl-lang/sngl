@@ -242,25 +242,25 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func (m *Model) nameOf__User(v__r0 User) string {
+func (m *Model) nameOf__User(v__l0 User) string {
 	if m.n < 0 {
 		return ""
 	}
-	return v__r0.Name
+	return v__l0.Name
 }
 
-func (m *Model) nameOf__Pet(v__r1 Pet) string {
+func (m *Model) nameOf__Pet(v__l0 Pet) string {
 	if m.n < 0 {
 		return ""
 	}
-	return v__r1.Name
+	return v__l0.Name
 }
 
-func (m *Model) greetAll__User(v__r2 User) string {
+func (m *Model) greetAll__User(v__l0 User) string {
 	if m.n < 0 {
 		return ""
 	}
-	return ("hi " + v__r2.Name)
+	return ("hi " + v__l0.Name)
 }
 
 func (m *Model) valueOf__int_Cell(u Cell) int {
@@ -356,12 +356,12 @@ func AlignOf(a string) lipgloss.Position {
 	return __lt0
 }
 
-func PxOf(m__r0 *Measurement) float64 {
+func PxOf(m__l0 *Measurement) float64 {
 	var __lt0 float64
-	if m__r0 == nil {
+	if m__l0 == nil {
 		__lt0 = 0.0
 	} else {
-		__lt0 = ((*(m__r0)).Px + (16.0 * ((*(m__r0)).Em + (*(m__r0)).Rem)))
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
 	}
 	return __lt0
 }
@@ -401,8 +401,8 @@ func Side(all *Measurement, axis *Measurement, own *Measurement, across bool) in
 	return SpaceOf(__lt1, across)
 }
 
-func CellsOf(m__r1 *Measurement) int {
-	var px float64 = PxOf(m__r1)
+func CellsOf(m__l0 *Measurement) int {
+	var px float64 = PxOf(m__l0)
 	var __lt0 int
 	if px <= 0.0 {
 		__lt0 = 0
@@ -412,8 +412,8 @@ func CellsOf(m__r1 *Measurement) int {
 	return __lt0
 }
 
-func RowsOf(m__r2 *Measurement) int {
-	var px float64 = PxOf(m__r2)
+func RowsOf(m__l0 *Measurement) int {
+	var px float64 = PxOf(m__l0)
 	var __lt0 int
 	if px <= 0.0 {
 		__lt0 = 0
@@ -423,30 +423,30 @@ func RowsOf(m__r2 *Measurement) int {
 	return __lt0
 }
 
-func LineCap(height__r0 int, lines int) int {
+func LineCap(height__l0 int, lines int) int {
 	var __lt1 int
-	if height__r0 == 0 {
+	if height__l0 == 0 {
 		__lt1 = lines
 	} else {
 		var __lt0 int
 		if lines == 0 {
-			__lt0 = height__r0
+			__lt0 = height__l0
 		} else {
-			__lt0 = min(height__r0, lines)
+			__lt0 = min(height__l0, lines)
 		}
 		__lt1 = __lt0
 	}
 	return __lt1
 }
 
-func SpaceOf(m__r3 *Measurement, across bool) int {
+func SpaceOf(m__l0 *Measurement, across bool) int {
 	var __lt0 float64
 	if across {
 		__lt0 = 8.0
 	} else {
 		__lt0 = 16.0
 	}
-	return int(((PxOf(m__r3) / __lt0) + 0.5))
+	return int(((PxOf(m__l0) / __lt0) + 0.5))
 }
 
 func (m *Model) __focusNext() {
@@ -743,11 +743,11 @@ fun MainScreen() {
     }
 
 
-    fun Holder__Pet_label__Pet(this__r0: Holder__Pet): String {
+    fun Holder__Pet_label__Pet(this__l0: Holder__Pet): String {
         if ((n < 0)) {
         	return ""
         }
-        return this__r0.item.name
+        return this__l0.item.name
     }
 
     if (visible__inst0) {
@@ -821,13 +821,13 @@ body { font-family: system-ui, sans-serif; }
     ;
     return u.value;
   }
-  function Holder_label(this__r0) {
+  function Holder_label(this__l0) {
     if (state.n < 0) {
       ;
       return "";
     }
     ;
-    return this__r0.item.name;
+    return this__l0.item.name;
   }
   function String(v) {
     return "" + v;
@@ -848,8 +848,8 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:4cf50b660273ce5e524f09868b834cfc
+pass sha256:53bb6a0f3783c43e7b3ef958a316c04d
 -- run/kotlin/android --
-pass sha256:f4984733104c00ce847d4eabec60fdb1
+pass sha256:baf2d3b14853f15bd1c3e53ab38389d5
 -- run/none/html --
-pass sha256:b316a89fb34066b2bada2a3f67d6f4d5
+pass sha256:faccf5a4efde8dc0da0b54a345f47a89

@@ -174,16 +174,16 @@ func _baseText(x int, base int) string {
 		return "0"
 	}
 	out := ""
-	var m__r2 int = func(x int) int {
+	var m__l0 int = func(x int) int {
 		if x < 0 {
 			return -x
 		}
 		return x
 	}(x)
-	for m__r2 > 0 {
-		var d int = (m__r2 % base)
+	for m__l0 > 0 {
+		var d int = (m__l0 % base)
 		out = (string([]rune("0123456789abcdefghijklmnopqrstuvwxyz")[d:(d+1)]) + out)
-		m__r2 = (m__r2 / base)
+		m__l0 = (m__l0 / base)
 	}
 	var __lt0 string
 	if x < 0 {
@@ -550,9 +550,9 @@ fun joined(xs: List<Int>, hs: List<Hue>): String {
     return b.toString()
 }
 
-fun __list_appendFormat__list_int(this__r0: List<Int>, out: StringBuilder, sep: String, _item: __anon_base_width_pad_d16e3f): StringBuilder {
+fun __list_appendFormat__list_int(this__l0: List<Int>, out: StringBuilder, sep: String, _item: __anon_base_width_pad_d16e3f): StringBuilder {
     var out__own = StringBuilder(out)
-    for ((i, x) in this__r0.withIndex()) {
+    for ((i, x) in this__l0.withIndex()) {
     	if ((i > 0)) {
     		out__own.append(sep)
     	}
@@ -561,9 +561,9 @@ fun __list_appendFormat__list_int(this__r0: List<Int>, out: StringBuilder, sep: 
     return out__own
 }
 
-fun __list_appendFormat__list_Hue(this__r1: List<Hue>, out: StringBuilder, sep: String, _item: __anon_e3b0c4): StringBuilder {
+fun __list_appendFormat__list_Hue(this__l0: List<Hue>, out: StringBuilder, sep: String, _item: __anon_e3b0c4): StringBuilder {
     var out__own = StringBuilder(out)
-    for ((i, x) in this__r1.withIndex()) {
+    for ((i, x) in this__l0.withIndex()) {
     	if ((i > 0)) {
     		out__own.append(sep)
     	}
@@ -711,9 +711,9 @@ window.__sngl_boot = () => {
     b = __list_appendFormat__list_Hue(hs, b, "/", {});
     return b;
   }
-  function __list_appendFormat__list_int(this__r0, out, sep, _item) {
+  function __list_appendFormat__list_int(this__l0, out, sep, _item) {
     let out__own = out;
-    for (const [i, x] of this__r0.entries()) {
+    for (const [i, x] of this__l0.entries()) {
       ;
       if (i > 0) {
         ;
@@ -725,9 +725,9 @@ window.__sngl_boot = () => {
     ;
     return out__own;
   }
-  function __list_appendFormat__list_Hue(this__r1, out, sep, _item) {
+  function __list_appendFormat__list_Hue(this__l0, out, sep, _item) {
     let out__own = out;
-    for (const [i, x] of this__r1.entries()) {
+    for (const [i, x] of this__l0.entries()) {
       ;
       if (i > 0) {
         ;
@@ -825,8 +825,8 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:3029f46a22c94b7a4b26174bec065788
+pass sha256:40c3b2c2c0aea2f1e6b34c24508ef53a
 -- run/kotlin/android --
-pass sha256:9422efdfc57305b33e7cd1a47eb94e20
+pass sha256:a355008ebac65e2b6a105f05293013c8
 -- run/none/html --
-pass sha256:c9830b8571fa22c37e7c3c78e32bdc76
+pass sha256:06c21d5ed3b2e4573cd7fa5caf103868

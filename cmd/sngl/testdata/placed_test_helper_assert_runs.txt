@@ -68,7 +68,7 @@ ui.window {
     counter
 }
 -- testrun/gtk4/c/app.sngl/counter/1 --
-sha256:81a7fc3d360a57d1bb3b83c84a8c4548
+sha256:4caf5d4d9cd526c4c4543707a010cfe6
 {
   "results": [
     {
@@ -90,7 +90,7 @@ sha256:81a7fc3d360a57d1bb3b83c84a8c4548
   ]
 }
 -- testrun/gtk4/go/app.sngl/counter/1 --
-sha256:b0cfe372b2ae44dde98554e067ef2f4d
+sha256:7f2e93fcca15f090a7a98630f7612126
 {
   "results": [
     {
@@ -112,7 +112,7 @@ sha256:b0cfe372b2ae44dde98554e067ef2f4d
   ]
 }
 -- testrun/win32/c/app.sngl/counter/1 --
-sha256:29b4c5a58139c3c329beaf70715f2ca7
+sha256:d26fcf51362b746c54b2dde56e53553c
 {
   "results": [
     {
@@ -134,7 +134,7 @@ sha256:29b4c5a58139c3c329beaf70715f2ca7
   ]
 }
 -- testrun/win32/go/app.sngl/counter/1 --
-sha256:f6f0d3f8b556dcdd8a98399a3d95690e
+sha256:35ea231ea5adc19699e42006cd2a8877
 {
   "results": [
     {

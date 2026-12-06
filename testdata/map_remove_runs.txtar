@@ -4650,10 +4650,10 @@ func (m *Model) forget(k int) {
 	delete(m.shared, k)
 }
 
-func SortedKeys(m__r0 map[string]int) string {
+func SortedKeys(m__l0 map[string]int) string {
 	ks := func() []string {
-		__ks := make([]string, 0, len(m__r0))
-		for __k := range m__r0 {
+		__ks := make([]string, 0, len(m__l0))
+		for __k := range m__l0 {
 			__ks = append(__ks, __k)
 		}
 		return __ks
@@ -4663,15 +4663,15 @@ func SortedKeys(m__r0 map[string]int) string {
 }
 
 func Evens() string {
-	m__r5 := map[string]int{"a": 1, "b": 2, "c": 3, "d": 4, "e": 5, "f": 6}
+	m__l0 := map[string]int{"a": 1, "b": 2, "c": 3, "d": 4, "e": 5, "f": 6}
 	var seen int = 0
-	for k, v__r0 := range m__r5 {
+	for k, v__l0 := range m__l0 {
 		seen += 1
-		if (v__r0 % 2) == 0 {
-			delete(m__r5, k)
+		if (v__l0 % 2) == 0 {
+			delete(m__l0, k)
 		}
 	}
-	return ((fmt.Sprint(seen) + " ") + SortedKeys(m__r5))
+	return ((fmt.Sprint(seen) + " ") + SortedKeys(m__l0))
 }
 
 func Copies() string {
@@ -4760,12 +4760,12 @@ func AlignOf(a string) lipgloss.Position {
 	return __lt0
 }
 
-func PxOf(m__r1 *Measurement) float64 {
+func PxOf(m__l0 *Measurement) float64 {
 	var __lt0 float64
-	if m__r1 == nil {
+	if m__l0 == nil {
 		__lt0 = 0.0
 	} else {
-		__lt0 = ((*(m__r1)).Px + (16.0 * ((*(m__r1)).Em + (*(m__r1)).Rem)))
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
 	}
 	return __lt0
 }
@@ -4805,8 +4805,8 @@ func Side(all *Measurement, axis *Measurement, own *Measurement, across bool) in
 	return SpaceOf(__lt1, across)
 }
 
-func CellsOf(m__r2 *Measurement) int {
-	var px float64 = PxOf(m__r2)
+func CellsOf(m__l0 *Measurement) int {
+	var px float64 = PxOf(m__l0)
 	var __lt0 int
 	if px <= 0.0 {
 		__lt0 = 0
@@ -4816,8 +4816,8 @@ func CellsOf(m__r2 *Measurement) int {
 	return __lt0
 }
 
-func RowsOf(m__r3 *Measurement) int {
-	var px float64 = PxOf(m__r3)
+func RowsOf(m__l0 *Measurement) int {
+	var px float64 = PxOf(m__l0)
 	var __lt0 int
 	if px <= 0.0 {
 		__lt0 = 0
@@ -4827,30 +4827,30 @@ func RowsOf(m__r3 *Measurement) int {
 	return __lt0
 }
 
-func LineCap(height__r0 int, lines int) int {
+func LineCap(height__l0 int, lines int) int {
 	var __lt1 int
-	if height__r0 == 0 {
+	if height__l0 == 0 {
 		__lt1 = lines
 	} else {
 		var __lt0 int
 		if lines == 0 {
-			__lt0 = height__r0
+			__lt0 = height__l0
 		} else {
-			__lt0 = min(height__r0, lines)
+			__lt0 = min(height__l0, lines)
 		}
 		__lt1 = __lt0
 	}
 	return __lt1
 }
 
-func SpaceOf(m__r4 *Measurement, across bool) int {
+func SpaceOf(m__l0 *Measurement, across bool) int {
 	var __lt0 float64
 	if across {
 		__lt0 = 8.0
 	} else {
 		__lt0 = 16.0
 	}
-	return int(((PxOf(m__r4) / __lt0) + 0.5))
+	return int(((PxOf(m__l0) / __lt0) + 0.5))
 }
 
 func (m *Model) __focusNext() {
@@ -5279,7 +5279,7 @@ window.__sngl_boot = () => {
 -- run/c/gtk4 --
 pass sha256:e2929512f4359ec6709b7fec6bc1fab6
 -- run/go/bubbletea --
-pass sha256:c81fd9704f095cbf8562fa6aa49d65d0
+pass sha256:9ac7ec376defa4a09916df382412cf5a
 -- run/kotlin/android --
 pass sha256:b1582f7cc3a625daec8dc4d55000944d
 -- run/none/html --

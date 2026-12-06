@@ -240,12 +240,12 @@ func AlignOf(a string) lipgloss.Position {
 	return __lt0
 }
 
-func PxOf(m__r0 *Measurement) float64 {
+func PxOf(m__l0 *Measurement) float64 {
 	var __lt0 float64
-	if m__r0 == nil {
+	if m__l0 == nil {
 		__lt0 = 0.0
 	} else {
-		__lt0 = ((*(m__r0)).Px + (16.0 * ((*(m__r0)).Em + (*(m__r0)).Rem)))
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
 	}
 	return __lt0
 }
@@ -285,8 +285,8 @@ func Side(all *Measurement, axis *Measurement, own *Measurement, across bool) in
 	return SpaceOf(__lt1, across)
 }
 
-func CellsOf(m__r1 *Measurement) int {
-	var px float64 = PxOf(m__r1)
+func CellsOf(m__l0 *Measurement) int {
+	var px float64 = PxOf(m__l0)
 	var __lt0 int
 	if px <= 0.0 {
 		__lt0 = 0
@@ -296,8 +296,8 @@ func CellsOf(m__r1 *Measurement) int {
 	return __lt0
 }
 
-func RowsOf(m__r2 *Measurement) int {
-	var px float64 = PxOf(m__r2)
+func RowsOf(m__l0 *Measurement) int {
+	var px float64 = PxOf(m__l0)
 	var __lt0 int
 	if px <= 0.0 {
 		__lt0 = 0
@@ -307,30 +307,30 @@ func RowsOf(m__r2 *Measurement) int {
 	return __lt0
 }
 
-func LineCap(height__r0 int, lines int) int {
+func LineCap(height__l0 int, lines int) int {
 	var __lt1 int
-	if height__r0 == 0 {
+	if height__l0 == 0 {
 		__lt1 = lines
 	} else {
 		var __lt0 int
 		if lines == 0 {
-			__lt0 = height__r0
+			__lt0 = height__l0
 		} else {
-			__lt0 = min(height__r0, lines)
+			__lt0 = min(height__l0, lines)
 		}
 		__lt1 = __lt0
 	}
 	return __lt1
 }
 
-func SpaceOf(m__r3 *Measurement, across bool) int {
+func SpaceOf(m__l0 *Measurement, across bool) int {
 	var __lt0 float64
 	if across {
 		__lt0 = 8.0
 	} else {
 		__lt0 = 16.0
 	}
-	return int(((PxOf(m__r3) / __lt0) + 0.5))
+	return int(((PxOf(m__l0) / __lt0) + 0.5))
 }
 
 func (m Model) Visible__inst0() bool {
@@ -904,8 +904,8 @@ func _rtSpanStyle(span cgo.Widget, r int, g int, b int, a int, size float64, wei
 		attrs += ((" font_family=\"" + strings.ReplaceAll(strings.ReplaceAll(strings.ReplaceAll(strings.ReplaceAll(strings.ReplaceAll(family, "&", "&amp;"), "<", "&lt;"), ">", "&gt;"), "'", "&apos;"), "\"", "&quot;")) + "\"")
 	}
 	if a != 0 {
-		color__r0 := ((_fill(_baseText(r, 16), 2, "0") + _fill(_baseText(g, 16), 2, "0")) + _fill(_baseText(b, 16), 2, "0"))
-		attrs += ((" foreground=\"#" + strings.ToUpper(color__r0)) + "\"")
+		color__l0 := ((_fill(_baseText(r, 16), 2, "0") + _fill(_baseText(g, 16), 2, "0")) + _fill(_baseText(b, 16), 2, "0"))
+		attrs += ((" foreground=\"#" + strings.ToUpper(color__l0)) + "\"")
 	}
 	if size > 0.0 {
 		attrs += ((" font_desc=\"" + fmt.Sprint(size)) + "px\"")
@@ -913,7 +913,7 @@ func _rtSpanStyle(span cgo.Widget, r int, g int, b int, a int, size float64, wei
 	bold := ((weight == 2) || (weight == 4))
 	italic := ((slant == 2) || (slant == 3))
 	open := ""
-	close__r0 := ""
+	close__l0 := ""
 	if bold {
 		open += "<b>"
 	}
@@ -931,26 +931,26 @@ func _rtSpanStyle(span cgo.Widget, r int, g int, b int, a int, size float64, wei
 	}
 	if attrs != "" {
 		open += (("<span" + attrs) + ">")
-		close__r0 += "</span>"
+		close__l0 += "</span>"
 	}
 	if mono {
-		close__r0 += "</tt>"
+		close__l0 += "</tt>"
 	}
 	if strike {
-		close__r0 += "</s>"
+		close__l0 += "</s>"
 	}
 	if underline {
-		close__r0 += "</u>"
+		close__l0 += "</u>"
 	}
 	if italic {
-		close__r0 += "</i>"
+		close__l0 += "</i>"
 	}
 	if bold {
-		close__r0 += "</b>"
+		close__l0 += "</b>"
 	}
 	w := span
 	s := _spanSaid(w)
-	_setSpan(w, _SpanState{Words: s.Words, Href: s.Href, Open: open, Close: close__r0, Sunk: s.Sunk})
+	_setSpan(w, _SpanState{Words: s.Words, Href: s.Href, Open: open, Close: close__l0, Sunk: s.Sunk})
 	_spanChanged(w)
 }
 
@@ -1249,16 +1249,16 @@ func _baseText(x int, base int) string {
 		return "0"
 	}
 	out := ""
-	var m__r5 int = func(x int) int {
+	var m__l0 int = func(x int) int {
 		if x < 0 {
 			return -x
 		}
 		return x
 	}(x)
-	for m__r5 > 0 {
-		var d int = (m__r5 % base)
+	for m__l0 > 0 {
+		var d int = (m__l0 % base)
 		out = (string([]rune("0123456789abcdefghijklmnopqrstuvwxyz")[d:(d+1)]) + out)
-		m__r5 = (m__r5 / base)
+		m__l0 = (m__l0 / base)
 	}
 	var __lt0 string
 	if x < 0 {
@@ -1772,9 +1772,9 @@ func _lookSetCross(w cgo.Widget, cross int) {
 		l.Cross = cross
 		kids := cgo.Data((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids")
 		if (cross != 0) && (kids == nil) {
-			m__r6 := cgo.GtkWidgetObserveChildren(w)
-			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__r6), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
-			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__r6), _unrefData)
+			m__l0 := cgo.GtkWidgetObserveChildren(w)
+			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__l0), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
+			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__l0), _unrefData)
 		} else {
 			if (cross == 0) && (kids != nil) {
 				cgo.GSignalHandlerDisconnect((*(kids)), int(l.KidsHandler))
@@ -2668,7 +2668,7 @@ func _gridAllocate(box cgo.Widget, width int, height int, baseline int) {
 	}
 }
 
-func _lookKidsChanged(m__r3 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
+func _lookKidsChanged(m__l0 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
 	if added > 0 {
 		_placeKids((cgo.Widget)(unsafe.Pointer(box)))
 	}
@@ -3570,11 +3570,11 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:e16462fd34173fdc84993161e53af374
+pass sha256:361b9b737c92f2c2e10d46067a6ca431
 -- run/go/fyne --
 pass sha256:4cb40b2485d7b46ef74a968719b557cc
 -- run/go/gtk4 --
-pass sha256:c96870058f79d48fe32431443ce2c628
+pass sha256:977fa8429af292a732b49bff07be44c0
 -- run/kotlin/android --
 pass sha256:87c510780598cdd0670e5695b4a347df
 -- run/none/html --

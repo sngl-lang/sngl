@@ -374,17 +374,17 @@ fun classify(f: Failure): Failure {
     	}
     } else {
     	if ((c.length == 5)) {
-    		var class__r0 = c.substring(0, 2)
-    		if ((class__r0 == "08")) {
+    		var class__l0 = c.substring(0, 2)
+    		if ((class__l0 == "08")) {
     			kind = SnglFailureKind.TRANSPORT
     		} else {
-    			if (((class__r0 == "28") || ((class__r0 == "42") && (c == "42501")))) {
+    			if (((class__l0 == "28") || ((class__l0 == "42") && (c == "42501")))) {
     				kind = SnglFailureKind.AUTH
     			} else {
     				if ((c == "57014")) {
     					kind = SnglFailureKind.CANCELLED
     				} else {
-    					if (((((((class__r0 == "02") || (class__r0 == "21")) || (class__r0 == "22")) || (class__r0 == "23")) || (class__r0 == "42")) || (class__r0 == "44"))) {
+    					if (((((((class__l0 == "02") || (class__l0 == "21")) || (class__l0 == "22")) || (class__l0 == "23")) || (class__l0 == "42")) || (class__l0 == "44"))) {
     						kind = SnglFailureKind.REQUEST
     					}
     				}
@@ -1051,4 +1051,4 @@ object SnglSql {
     }
 }
 -- run/kotlin/android --
-pass sha256:e1c93abcf5341df2d13296b404cddfbc
+pass sha256:6a98ed414acb5ba9f83cc36f51f9b148

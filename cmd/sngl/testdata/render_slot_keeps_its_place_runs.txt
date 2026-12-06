@@ -56,7 +56,7 @@ ui.window {
     main
 }
 -- testrun/gtk4/c/app.sngl/main/1 --
-sha256:7bd65993892c399487e34fa055ccb603
+sha256:0912c10b611ab210245db977c95c2ff6
 {
   "results": [
     {
@@ -74,7 +74,7 @@ sha256:7bd65993892c399487e34fa055ccb603
   }
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:72ca6ed004ad2c61343622f3afe0ab70
+sha256:62a9efb51f509ef4a1b267af37e3590a
 {
   "results": [
     {
@@ -110,7 +110,7 @@ sha256:fbeb512e36213f3ded9254a1546ea00c
   }
 }
 -- testrun/win32/go/app.sngl/main/1 --
-sha256:7bff098a16b4cee751e3e1545caed738
+sha256:0e457588c6812794ad33a16a6804f947
 {
   "results": [
     {

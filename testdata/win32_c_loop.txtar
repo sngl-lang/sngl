@@ -2228,7 +2228,7 @@ static HWND s___n2;
 
 static sngl_list___anon_id_elem_c6a818 s___identified0(sngl_list_string __xs) {
 	sngl_map_string__int __seen = ((sngl_map_string__int){0});
-	sngl_list___anon_id_elem_c6a818 __out__r0 = ((sngl_list___anon_id_elem_c6a818){0});
+	sngl_list___anon_id_elem_c6a818 __out__l0 = ((sngl_list___anon_id_elem_c6a818){0});
 	for (struct { sngl_list_string l; int64_t i; } __loop1 = {__xs, 0}; __loop1.i < __loop1.l.len; __loop1.i++) { sngl_string __x = __loop1.l.data[__loop1.i];
 		sngl_string __id = sngl_string_replace(__x, SNGL_STR("#"), SNGL_STR("##"));
 		int64_t __n = sngl_map_string__int_get(__seen, __id, 0);
@@ -2236,9 +2236,9 @@ static sngl_list___anon_id_elem_c6a818 s___identified0(sngl_list_string __xs) {
 		if (__n > 0) {
 			__id = sngl_concat(sngl_concat(__id, SNGL_STR("#")), sngl_int_format((int64_t)(__n)));
 		}
-		sngl_list___anon_id_elem_c6a818_push(&(__out__r0), (s___anon_id_elem_c6a818){.id = __id, .elem = __x});
+		sngl_list___anon_id_elem_c6a818_push(&(__out__l0), (s___anon_id_elem_c6a818){.id = __id, .elem = __x});
 	}
-	return __out__r0;
+	return __out__l0;
 }
 
 static HWND s_platform_win32___rtToplevel(void) {
@@ -4325,4 +4325,4 @@ const sngl_win32_asset sngl_win32_assets[] = {
 	{NULL, NULL, 0},
 };
 -- run/c/win32 --
-pass sha256:f3d428eb0ef29c699ac3ba42b685b17d
+pass sha256:a1a1dece954254553cbb9eb94d02310e

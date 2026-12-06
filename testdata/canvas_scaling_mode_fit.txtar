@@ -454,29 +454,29 @@ func _rtCanvasNew() cgo.Widget {
 }
 
 func _rtCanvasSetHeight(c cgo.Widget, height int) {
-	w__r0 := c
-	s := _canvasOf(w__r0)
+	w__l0 := c
+	s := _canvasOf(w__l0)
 	s.Height = height
-	_setCanvas(w__r0, s)
-	cgo.GtkDrawingAreaSetContentHeight((cgo.DrawingArea)(unsafe.Pointer(w__r0)), height)
+	_setCanvas(w__l0, s)
+	cgo.GtkDrawingAreaSetContentHeight((cgo.DrawingArea)(unsafe.Pointer(w__l0)), height)
 }
 
 func _rtCanvasSetScaling(c cgo.Widget, mode int) {
-	w__r1 := c
-	s := _canvasOf(w__r1)
+	w__l0 := c
+	s := _canvasOf(w__l0)
 	s.Mode = mode
-	_setCanvas(w__r1, s)
-	cgo.SetHexpand(w__r1, (mode != 0))
-	cgo.SetVexpand(w__r1, (mode != 0))
-	cgo.GtkWidgetQueueDraw(w__r1)
+	_setCanvas(w__l0, s)
+	cgo.SetHexpand(w__l0, (mode != 0))
+	cgo.SetVexpand(w__l0, (mode != 0))
+	cgo.GtkWidgetQueueDraw(w__l0)
 }
 
 func _rtCanvasSetWidth(c cgo.Widget, width int) {
-	w__r2 := c
-	s := _canvasOf(w__r2)
+	w__l0 := c
+	s := _canvasOf(w__l0)
 	s.Width = width
-	_setCanvas(w__r2, s)
-	cgo.GtkDrawingAreaSetContentWidth((cgo.DrawingArea)(unsafe.Pointer(w__r2)), width)
+	_setCanvas(w__l0, s)
+	cgo.GtkDrawingAreaSetContentWidth((cgo.DrawingArea)(unsafe.Pointer(w__l0)), width)
 }
 
 func _rtCanvasOnPaint(w cgo.Widget, fn func(cgo.CairoContext)) {
@@ -625,8 +625,8 @@ func _canvasDraw(area cgo.Widget, cr cgo.CairoContext, pw int, ph int, data cgo.
 		}
 		cgo.CairoScale(cr, sx, sy)
 	}
-	paint__r0 := s.Paint
-	paint__r0(cr)
+	paint__l0 := s.Paint
+	paint__l0(cr)
 }
 
 func _canvasOf(w cgo.Widget) _CanvasState {
@@ -666,9 +666,9 @@ func _appAttach(box cgo.Widget) {
 		}
 		var i int = 0
 		for i < int(cgo.GListModelGetNItems((cgo.Model)(unsafe.Pointer((*(ws)))))) {
-			w__r4 := cgo.GListModelGetItem((cgo.Model)(unsafe.Pointer((*(ws)))), int(i))
-			_appAttach((cgo.Widget)(unsafe.Pointer(w__r4)))
-			cgo.GObjectUnref(w__r4)
+			w__l0 := cgo.GListModelGetItem((cgo.Model)(unsafe.Pointer((*(ws)))), int(i))
+			_appAttach((cgo.Widget)(unsafe.Pointer(w__l0)))
+			cgo.GObjectUnref(w__l0)
 			i += 1
 		}
 		return
@@ -766,9 +766,9 @@ func _menuApply(box cgo.Widget) {
 }
 
 func _iconRefresh(box cgo.Widget) {
-	source__r0 := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-icon")
-	if source__r0 != nil {
-		_iconApply(box, (*(source__r0)))
+	source__l0 := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-icon")
+	if source__l0 != nil {
+		_iconApply(box, (*(source__l0)))
 	}
 }
 
@@ -776,8 +776,8 @@ func Source(ctx cgo.CairoContext, c color.NRGBA) {
 	cgo.CairoSetSourceRgba(ctx, (float64(c.R) / 255.0), (float64(c.G) / 255.0), (float64(c.B) / 255.0), (float64(c.A) / 255.0))
 }
 
-func CairoContextSetLineCap(cr cgo.CairoContext, cap__r0 int) {
-	cgo.CairoSetLineCap(cr, int(cap__r0))
+func CairoContextSetLineCap(cr cgo.CairoContext, cap__l0 int) {
+	cgo.CairoSetLineCap(cr, int(cap__l0))
 }
 
 func CairoContextSetLineJoin(cr cgo.CairoContext, join int) {
@@ -1920,7 +1920,7 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/fyne --
 pass sha256:27e45a3819b395d467621c4fabffeec1
 -- run/go/gtk4 --
-pass sha256:7a44f02bca2f0f564ae98b139aafa4bc
+pass sha256:95a063ef009413e023c746a39012b2d4
 -- run/kotlin/android --
 pass sha256:31b2ceb5c9eef1092aa206692d83a786
 -- run/none/html --

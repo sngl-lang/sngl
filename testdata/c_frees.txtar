@@ -408,12 +408,12 @@ func AlignOf(a string) lipgloss.Position {
 	return __lt0
 }
 
-func PxOf(m__r0 *Measurement) float64 {
+func PxOf(m__l0 *Measurement) float64 {
 	var __lt0 float64
-	if m__r0 == nil {
+	if m__l0 == nil {
 		__lt0 = 0.0
 	} else {
-		__lt0 = ((*(m__r0)).Px + (16.0 * ((*(m__r0)).Em + (*(m__r0)).Rem)))
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
 	}
 	return __lt0
 }
@@ -453,8 +453,8 @@ func Side(all *Measurement, axis *Measurement, own *Measurement, across bool) in
 	return SpaceOf(__lt1, across)
 }
 
-func CellsOf(m__r1 *Measurement) int {
-	var px float64 = PxOf(m__r1)
+func CellsOf(m__l0 *Measurement) int {
+	var px float64 = PxOf(m__l0)
 	var __lt0 int
 	if px <= 0.0 {
 		__lt0 = 0
@@ -464,8 +464,8 @@ func CellsOf(m__r1 *Measurement) int {
 	return __lt0
 }
 
-func RowsOf(m__r2 *Measurement) int {
-	var px float64 = PxOf(m__r2)
+func RowsOf(m__l0 *Measurement) int {
+	var px float64 = PxOf(m__l0)
 	var __lt0 int
 	if px <= 0.0 {
 		__lt0 = 0
@@ -475,30 +475,30 @@ func RowsOf(m__r2 *Measurement) int {
 	return __lt0
 }
 
-func LineCap(height__r0 int, lines int) int {
+func LineCap(height__l0 int, lines int) int {
 	var __lt1 int
-	if height__r0 == 0 {
+	if height__l0 == 0 {
 		__lt1 = lines
 	} else {
 		var __lt0 int
 		if lines == 0 {
-			__lt0 = height__r0
+			__lt0 = height__l0
 		} else {
-			__lt0 = min(height__r0, lines)
+			__lt0 = min(height__l0, lines)
 		}
 		__lt1 = __lt0
 	}
 	return __lt1
 }
 
-func SpaceOf(m__r3 *Measurement, across bool) int {
+func SpaceOf(m__l0 *Measurement, across bool) int {
 	var __lt0 float64
 	if across {
 		__lt0 = 8.0
 	} else {
 		__lt0 = 16.0
 	}
-	return int(((PxOf(m__r3) / __lt0) + 0.5))
+	return int(((PxOf(m__l0) / __lt0) + 0.5))
 }
 
 func (m *Model) __snglTeardown() {
@@ -687,7 +687,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
 			m.first = func(p *C.char) string { defer C.snglFree_owned_free(unsafe.Pointer(p)); return C.GoString(p) }(C.owned_name(C.int(1)))
 			m.second = func(p *C.char) string { defer C.snglFree_owned_free(unsafe.Pointer(p)); return C.GoString(p) }(C.owned_name(C.int(2)))
-			m__r4 := func(p *C.char) *string {
+			m__l0 := func(p *C.char) *string {
 				if p == nil {
 					return nil
 				}
@@ -695,7 +695,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				s := C.GoString(p)
 				return &s
 			}(C.owned_maybe(C.int(2)))
-			m.some = ((m__r4 != nil) && ((*(m__r4)) == "née 2"))
+			m.some = ((m__l0 != nil) && ((*(m__l0)) == "née 2"))
 			m.none = (func(p *C.char) *string {
 				if p == nil {
 					return nil
@@ -826,4 +826,4 @@ static inline const char * snglV_join2(int a0, const char * a1, const char * a2)
 
 #endif
 -- run/go/bubbletea --
-pass sha256:8a11e4a845742d55c69a02fccbaab2a6
+pass sha256:6266b2c16f564082342c86623d0d9b1c

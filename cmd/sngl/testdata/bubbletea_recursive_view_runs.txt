@@ -87,7 +87,7 @@ window {
     main
 }
 -- testrun/bubbletea/go/app.sngl/forwarded/1 --
-sha256:5786fcef4272454dbf7d4027b83760e1
+sha256:4a1fae4f5533f03056711bb3edbfe4d0
 {
   "results": [
     {
@@ -100,7 +100,7 @@ sha256:5786fcef4272454dbf7d4027b83760e1
   }
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:f21b5031ab595616664fcefdfc3d2ea6
+sha256:f272312db1c972e5efed62acbe33f554
 {
   "results": [
     {

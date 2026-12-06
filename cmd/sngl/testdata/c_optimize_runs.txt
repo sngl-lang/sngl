@@ -181,12 +181,12 @@ sha256:91fd468406364bd59c7feb6bf755c0a8
   "stdout": "app"
 }
 -- testrun/build/win32/c/app.sngl/1 --
-sha256:e0ec04ba581a0401211fefc645b37c94
+sha256:fbf623cf3f8cc97f7be44eb08e84a149
 {
   "stdout": "app.exe"
 }
 -- testrun/gtk4/c/app.sngl/main/release/1 --
-sha256:496714d23ee5ed5a532d56d07a7029d8
+sha256:3c67caaa40e2fd29b98d7c9120de4692
 {
   "results": [
     {

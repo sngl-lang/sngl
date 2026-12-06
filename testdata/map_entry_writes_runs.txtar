@@ -3064,10 +3064,10 @@ static s_platform_gtk4___LookState s_platform_gtk4___lookOf(GtkWidget * w) {
 
 static void s_platform_gtk4___lookSetCss(GtkWidget * w, sngl_string decls) {
 	GtkCssProvider * css = g_object_get_data((GObject *)(w), s___rel_a44298ce);
-	sngl_opt__LookCssState held__r0 = sngl_held__LookCssState(g_object_get_data((GObject *)(w), s___rel_e33e71f5));
+	sngl_opt__LookCssState held__l0 = sngl_held__LookCssState(g_object_get_data((GObject *)(w), s___rel_e33e71f5));
 	if (sngl_string_eq(decls, SNGL_STR(""))) {
-		if ((css != NULL) && (held__r0).ok) {
-			char * __rel0 = sngl_cstring((held__r0).value.name);
+		if ((css != NULL) && (held__l0).ok) {
+			char * __rel0 = sngl_cstring((held__l0).value.name);
 			gtk_widget_remove_css_class(w, __rel0);
 			s_x_c__free(__rel0);
 			g_object_set_data((GObject *)(w), s___rel_a44298ce, NULL);
@@ -3076,8 +3076,8 @@ static void s_platform_gtk4___lookSetCss(GtkWidget * w, sngl_string decls) {
 		return;
 	}
 	sngl_string name = SNGL_STR("");
-	if ((held__r0).ok) {
-		name = (held__r0).value.name;
+	if ((held__l0).ok) {
+		name = (held__l0).value.name;
 	} else {
 		name = s_platform_gtk4___lookClass();
 	}
@@ -5057,16 +5057,16 @@ func (m *Model) touch(k int) {
 }
 
 func Local() string {
-	m__r4 := map[string]Node{"x": Node{Kids: []int{}, Marks: map[string]int{}}}
-	__entryKey10 := "x"
-	__entry11 := m__r4[__entryKey10]
-	__entry11.Hits = 7
-	m__r4[__entryKey10] = __entry11
-	__entryKey12 := "x"
-	__entry13 := m__r4[__entryKey12]
-	__entry13.Seen = !__entry13.Seen
-	m__r4[__entryKey12] = __entry13
-	copy__r0 := func(_m1 map[string]Node) map[string]Node {
+	m__l0 := map[string]Node{"x": Node{Kids: []int{}, Marks: map[string]int{}}}
+	__entryKey0 := "x"
+	__entry1 := m__l0[__entryKey0]
+	__entry1.Hits = 7
+	m__l0[__entryKey0] = __entry1
+	__entryKey2 := "x"
+	__entry3 := m__l0[__entryKey2]
+	__entry3.Seen = !__entry3.Seen
+	m__l0[__entryKey2] = __entry3
+	copy__l0 := func(_m1 map[string]Node) map[string]Node {
 		if _m1 == nil {
 			return nil
 		}
@@ -5075,12 +5075,12 @@ func Local() string {
 			_out2[_k3] = func(_s5 Node) Node { _s5.Kids = slices.Clone(_s5.Kids); _s5.Marks = maps.Clone(_s5.Marks); return _s5 }(_e4)
 		}
 		return _out2
-	}(m__r4)
-	__entryKey14 := "x"
-	__entry15 := copy__r0[__entryKey14]
-	__entry15.Hits = 9
-	copy__r0[__entryKey14] = __entry15
-	return ((((fmt.Sprint(m__r4["x"].Hits) + " ") + fmt.Sprint(m__r4["x"].Seen)) + " ") + fmt.Sprint(copy__r0["x"].Hits))
+	}(m__l0)
+	__entryKey4 := "x"
+	__entry5 := copy__l0[__entryKey4]
+	__entry5.Hits = 9
+	copy__l0[__entryKey4] = __entry5
+	return ((((fmt.Sprint(m__l0["x"].Hits) + " ") + fmt.Sprint(m__l0["x"].Seen)) + " ") + fmt.Sprint(copy__l0["x"].Hits))
 }
 
 func BoxLook(s Style, words bool) lipgloss.Style {
@@ -5162,12 +5162,12 @@ func AlignOf(a string) lipgloss.Position {
 	return __lt0
 }
 
-func PxOf(m__r0 *Measurement) float64 {
+func PxOf(m__l0 *Measurement) float64 {
 	var __lt0 float64
-	if m__r0 == nil {
+	if m__l0 == nil {
 		__lt0 = 0.0
 	} else {
-		__lt0 = ((*(m__r0)).Px + (16.0 * ((*(m__r0)).Em + (*(m__r0)).Rem)))
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
 	}
 	return __lt0
 }
@@ -5207,8 +5207,8 @@ func Side(all *Measurement, axis *Measurement, own *Measurement, across bool) in
 	return SpaceOf(__lt1, across)
 }
 
-func CellsOf(m__r1 *Measurement) int {
-	var px float64 = PxOf(m__r1)
+func CellsOf(m__l0 *Measurement) int {
+	var px float64 = PxOf(m__l0)
 	var __lt0 int
 	if px <= 0.0 {
 		__lt0 = 0
@@ -5218,8 +5218,8 @@ func CellsOf(m__r1 *Measurement) int {
 	return __lt0
 }
 
-func RowsOf(m__r2 *Measurement) int {
-	var px float64 = PxOf(m__r2)
+func RowsOf(m__l0 *Measurement) int {
+	var px float64 = PxOf(m__l0)
 	var __lt0 int
 	if px <= 0.0 {
 		__lt0 = 0
@@ -5229,30 +5229,30 @@ func RowsOf(m__r2 *Measurement) int {
 	return __lt0
 }
 
-func LineCap(height__r0 int, lines int) int {
+func LineCap(height__l0 int, lines int) int {
 	var __lt1 int
-	if height__r0 == 0 {
+	if height__l0 == 0 {
 		__lt1 = lines
 	} else {
 		var __lt0 int
 		if lines == 0 {
-			__lt0 = height__r0
+			__lt0 = height__l0
 		} else {
-			__lt0 = min(height__r0, lines)
+			__lt0 = min(height__l0, lines)
 		}
 		__lt1 = __lt0
 	}
 	return __lt1
 }
 
-func SpaceOf(m__r3 *Measurement, across bool) int {
+func SpaceOf(m__l0 *Measurement, across bool) int {
 	var __lt0 float64
 	if across {
 		__lt0 = 8.0
 	} else {
 		__lt0 = 16.0
 	}
-	return int(((PxOf(m__r3) / __lt0) + 0.5))
+	return int(((PxOf(m__l0) / __lt0) + 0.5))
 }
 
 func (m *Model) __focusNext() {
@@ -5347,14 +5347,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
 			m.touch(1)
 			m.touch(2)
-			__entryKey16 := "a"
-			__entry17 := m.held[__entryKey16]
-			__entry17.Kids = append(__entry17.Kids, 3)
-			m.held[__entryKey16] = __entry17
-			__entryKey18 := "b"
-			__entry19 := m.held[__entryKey18]
-			__entry19.Hits = 4
-			m.held[__entryKey18] = __entry19
+			__entryKey0 := "a"
+			__entry1 := m.held[__entryKey0]
+			__entry1.Kids = append(__entry1.Kids, 3)
+			m.held[__entryKey0] = __entry1
+			__entryKey2 := "b"
+			__entry3 := m.held[__entryKey2]
+			__entry3.Hits = 4
+			m.held[__entryKey2] = __entry3
 			__list0 := []string{}
 			for _, __item0 := range m.nodes[1].Kids {
 				__list0 = append(__list0, fmt.Sprint(__item0))
@@ -5531,14 +5531,14 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
         Button(onClick = {
             state.touch(1)
             state.touch(2)
-            var __entryKey16 = "a"
-            var __entry17 = (state.held[__entryKey16] ?: Node())
-            __entry17 = __entry17.copy(kids = __entry17.kids.toMutableList().also { it.add(3) })
-            state.held = state.held + (__entryKey16 to __entry17)
-            var __entryKey18 = "b"
-            var __entry19 = (state.held[__entryKey18] ?: Node())
-            __entry19.hits = 4
-            state.held = state.held + (__entryKey18 to __entry19)
+            var __entryKey0 = "a"
+            var __entry1 = (state.held[__entryKey0] ?: Node())
+            __entry1 = __entry1.copy(kids = __entry1.kids.toMutableList().also { it.add(3) })
+            state.held = state.held + (__entryKey0 to __entry1)
+            var __entryKey2 = "b"
+            var __entry3 = (state.held[__entryKey2] ?: Node())
+            __entry3.hits = 4
+            state.held = state.held + (__entryKey2 to __entry3)
             state.said = (((((((((((((((((((state.nodes[1] ?: Node()).seen.toString() + " ") + (state.nodes[1] ?: Node()).hits.toString()) + " ") + (state.nodes[1] ?: Node()).kids.map({ x: Int -> x.toString() }).joinToString(", ")) + " ") + ((state.nodes[1] ?: Node()).marks["a"] ?: 0).toString()) + " ") + state.nodes.size.toString()) + " ") + (state.nodes[2] ?: Node()).kids.map({ x: Int -> x.toString() }).joinToString(", ")) + "|") + local()) + "|") + (state.held["a"] ?: Node()).kids.map({ x: Int -> x.toString() }).joinToString(", ")) + " ") + (state.held["b"] ?: Node()).hits.toString()) + " ") + state.held.size.toString())
         }, modifier = Modifier.testTag("read").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "read", modifier = Modifier)
@@ -5549,19 +5549,19 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
 
 fun local(): String {
     var m = mapOf("x" to Node())
-    var __entryKey10 = "x"
-    var __entry11 = (m[__entryKey10] ?: Node())
-    __entry11.hits = 7
-    m = m + (__entryKey10 to __entry11)
-    var __entryKey12 = "x"
-    var __entry13 = (m[__entryKey12] ?: Node())
-    __entry13.seen = !__entry13.seen
-    m = m + (__entryKey12 to __entry13)
+    var __entryKey0 = "x"
+    var __entry1 = (m[__entryKey0] ?: Node())
+    __entry1.hits = 7
+    m = m + (__entryKey0 to __entry1)
+    var __entryKey2 = "x"
+    var __entry3 = (m[__entryKey2] ?: Node())
+    __entry3.seen = !__entry3.seen
+    m = m + (__entryKey2 to __entry3)
     var copy = m.mapValues { _e1 -> _e1.value.let { _s2 -> _s2.copy(kids = _s2.kids.toMutableList(), marks = _s2.marks.toMap()) } }
-    var __entryKey14 = "x"
-    var __entry15 = (copy[__entryKey14] ?: Node())
-    __entry15.hits = 9
-    copy = copy + (__entryKey14 to __entry15)
+    var __entryKey4 = "x"
+    var __entry5 = (copy[__entryKey4] ?: Node())
+    __entry5.hits = 9
+    copy = copy + (__entryKey4 to __entry5)
     return (((((m["x"] ?: Node()).hits.toString() + " ") + (m["x"] ?: Node()).seen.toString()) + " ") + (copy["x"] ?: Node()).hits.toString())
 }
 -- out/kotlin/android/app/src/test/kotlin/test/sngl/app/MainScreenTest.kt --
@@ -5682,10 +5682,10 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:c9a878934765f4ad451b43b182f6501e
+pass sha256:1512805ff89835b72805de80f14221a7
 -- run/go/bubbletea --
-pass sha256:edeea7d4c77e301808f1676164f1eaee
+pass sha256:a580b28bea4850512cce707623dc9c48
 -- run/kotlin/android --
-pass sha256:16d8f46a185268ef3113b56e7a52116f
+pass sha256:859dd9bd6cb0f45ee5f23e0d3b8cdb0c
 -- run/none/html --
 pass sha256:1c1d4c74b66ea45a469530c02d523891

@@ -60,7 +60,7 @@ func testContinueMeansTheBodyRan(t Test, c box) {
 window {
 }
 -- testrun/bubbletea/go/app.sngl/box/1 --
-sha256:63ae64696e94cdc2c19c0c447f010a4f
+sha256:cd67dc2d1a02911c461437ccb2742fd0
 {
   "results": [
     {

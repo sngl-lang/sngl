@@ -3062,7 +3062,7 @@ static void s_platform_gtk4___captureAlone(int64_t width, int64_t height, GtkWid
 static void s_platform_gtk4__offerChoices(GtkWidget * d, sngl_string labels, sngl_string chosen) {
 	if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)((GtkWidget *)(d))), (GType)((int64_t)gtk_drop_down_get_type())) != 0) {
 		GtkWidget * w = (GtkWidget *)(d);
-		GtkDropDown * drop__r0 = (GtkDropDown *)(w);
+		GtkDropDown * drop__l0 = (GtkDropDown *)(w);
 		char * __rel1 = sngl_cstring(SNGL_STR("notify"));
 		int64_t notify = (int64_t)g_signal_lookup(__rel1, (GType)((int64_t)g_object_get_type()));
 		s_x_c__free(__rel1);
@@ -3071,14 +3071,14 @@ static void s_platform_gtk4__offerChoices(GtkWidget * d, sngl_string labels, sng
 		s_x_c__free(__rel2);
 		(void)(int64_t)g_signal_handlers_block_matched((gpointer)(w), (GSignalMatchType)(3), (guint)(notify), (GQuark)(selected), NULL, NULL, NULL);
 		sngl_list_string split = s_platform_gtk4___labelsOf(labels);
-		if (!s_platform_gtk4___holds(gtk_drop_down_get_model(drop__r0), split)) {
+		if (!s_platform_gtk4___holds(gtk_drop_down_get_model(drop__l0), split)) {
 			GtkStringList * made = gtk_string_list_new(NULL);
 			for (struct { sngl_list_string l; int64_t i; } __loop8 = {split, 0}; __loop8.i < __loop8.l.len; __loop8.i++) { sngl_string s = __loop8.l.data[__loop8.i];
 				char * __rel0 = sngl_cstring(s);
 				gtk_string_list_append(made, __rel0);
 				s_x_c__free(__rel0);
 			}
-			gtk_drop_down_set_model(drop__r0, (GListModel *)(made));
+			gtk_drop_down_set_model(drop__l0, (GListModel *)(made));
 			g_object_unref((gpointer)(made));
 		}
 		int64_t at = INT64_C(4294967295);
@@ -3089,7 +3089,7 @@ static void s_platform_gtk4__offerChoices(GtkWidget * d, sngl_string labels, sng
 			}
 			i -= 1;
 		}
-		gtk_drop_down_set_selected(drop__r0, (guint)(at));
+		gtk_drop_down_set_selected(drop__l0, (guint)(at));
 		(void)(int64_t)g_signal_handlers_unblock_matched((gpointer)(w), (GSignalMatchType)(3), (guint)(notify), (GQuark)(selected), NULL, NULL, NULL);
 	}
 }
@@ -3106,8 +3106,8 @@ static sngl_string s_platform_gtk4__dropDownLabel(GtkWidget * d) {
 
 static void s_platform_gtk4__selectLabel(GtkWidget * d, sngl_string label) {
 	GtkWidget * w = (GtkWidget *)(d);
-	GtkDropDown * drop__r1 = (GtkDropDown *)(w);
-	GListModel * m = gtk_drop_down_get_model(drop__r1);
+	GtkDropDown * drop__l0 = (GtkDropDown *)(w);
+	GListModel * m = gtk_drop_down_get_model(drop__l0);
 	if (m != NULL) {
 		if (g_type_check_instance_is_a((GTypeInstance *)(m), (GType)((int64_t)gtk_string_list_get_type())) != 0) {
 			int64_t n = (int64_t)g_list_model_get_n_items(m);
@@ -3115,7 +3115,7 @@ static void s_platform_gtk4__selectLabel(GtkWidget * d, sngl_string label) {
 			while (i < n) {
 				if (sngl_string_eq(sngl_string_copy(gtk_string_list_get_string((GtkStringList *)(m), (guint)(i))), label)) {
 					g_object_ref((gpointer)(w));
-					gtk_drop_down_set_selected(drop__r1, (guint)(i));
+					gtk_drop_down_set_selected(drop__l0, (guint)(i));
 					g_object_unref((gpointer)(w));
 					return;
 				}
@@ -3126,16 +3126,16 @@ static void s_platform_gtk4__selectLabel(GtkWidget * d, sngl_string label) {
 }
 
 static void s_platform_gtk4__selectDay(GtkWidget * cal, int64_t y, int64_t m, int64_t d) {
-	GDateTime * day__r0 = g_date_time_new_utc((int)(y), (int)(m), (int)(d), (int)(0), (int)(0), (double)(0.0));
-	if (day__r0 != NULL) {
+	GDateTime * day__l0 = g_date_time_new_utc((int)(y), (int)(m), (int)(d), (int)(0), (int)(0), (double)(0.0));
+	if (day__l0 != NULL) {
 		GtkWidget * w = (GtkWidget *)(cal);
 		char * __rel0 = sngl_cstring(SNGL_STR("day-selected"));
 		int64_t id = (int64_t)g_signal_lookup(__rel0, (GType)((int64_t)gtk_calendar_get_type()));
 		s_x_c__free(__rel0);
 		(void)(int64_t)g_signal_handlers_block_matched((gpointer)(w), (GSignalMatchType)(1), (guint)(id), (GQuark)(0), NULL, NULL, NULL);
-		sngl_calendar_select_date(w, day__r0);
+		sngl_calendar_select_date(w, day__l0);
 		(void)(int64_t)g_signal_handlers_unblock_matched((gpointer)(w), (GSignalMatchType)(1), (guint)(id), (GQuark)(0), NULL, NULL, NULL);
-		g_date_time_unref(day__r0);
+		g_date_time_unref(day__l0);
 	}
 }
 
@@ -3166,9 +3166,9 @@ static sngl_string s_platform_gtk4___rtCalendarDay(GtkWidget * c) {
 	sngl_string __snglPart14;
 	sngl_string __snglPart15;
 	sngl_string __snglPart16;
-	sngl_string day__r1 = (__snglPart15 = sngl_concat((__snglPart13 = sngl_concat(s_platform_gtk4___padded((int64_t)g_date_time_get_year(t), 4), SNGL_STR("-")), __snglPart14 = s_platform_gtk4___padded((int64_t)g_date_time_get_month(t), 2), sngl_concat(__snglPart13, __snglPart14)), SNGL_STR("-")), __snglPart16 = s_platform_gtk4___padded((int64_t)g_date_time_get_day_of_month(t), 2), sngl_concat(__snglPart15, __snglPart16));
+	sngl_string day__l0 = (__snglPart15 = sngl_concat((__snglPart13 = sngl_concat(s_platform_gtk4___padded((int64_t)g_date_time_get_year(t), 4), SNGL_STR("-")), __snglPart14 = s_platform_gtk4___padded((int64_t)g_date_time_get_month(t), 2), sngl_concat(__snglPart13, __snglPart14)), SNGL_STR("-")), __snglPart16 = s_platform_gtk4___padded((int64_t)g_date_time_get_day_of_month(t), 2), sngl_concat(__snglPart15, __snglPart16));
 	g_date_time_unref(t);
-	return day__r1;
+	return day__l0;
 }
 
 static void s_platform_gtk4__setEntryText(GtkWidget * e, sngl_string text) {
@@ -6021,8 +6021,8 @@ func Choose(label string) {
 	Free(__rel0)
 }
 
-func Select__r0(y int, m__r0 int, d int) {
-	SelectDay(m.cal, y, m__r0, d)
+func Select__r0(y int, m__l0 int, d int) {
+	SelectDay(m.cal, y, m__l0, d)
 	C.peek_cal((*C.GtkWidget)(unsafe.Pointer(m.cal)))
 	on := ParseDate(_rtCalendarDay(m.cal))
 	var __lt0 string
@@ -6303,17 +6303,17 @@ func _captureAlone(width int, height int, root cgo.Widget, wrapper cgo.Widget) {
 func OfferChoices(d cgo.Widget, labels string, chosen string) {
 	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(d))), cgo.GtkDropDownGetType()) {
 		w := d
-		drop__r0 := (cgo.DropDown)(unsafe.Pointer(w))
+		drop__l0 := (cgo.DropDown)(unsafe.Pointer(w))
 		var notify int = cgo.GSignalLookup("notify", cgo.GObjectGetType())
 		var selected int = cgo.GQuarkFromString("selected")
 		cgo.GSignalHandlersBlockMatched(cgo.Pointer(w), 3, notify, selected, nil, nil, nil)
 		split := _labelsOf(labels)
-		if !_holds(cgo.GtkDropDownGetModel(drop__r0), split) {
+		if !_holds(cgo.GtkDropDownGetModel(drop__l0), split) {
 			made := cgo.GtkStringListNew(nil)
 			for _, s := range split {
 				cgo.GtkStringListAppend(made, s)
 			}
-			cgo.GtkDropDownSetModel(drop__r0, snglSome((cgo.Model)(unsafe.Pointer(made))))
+			cgo.GtkDropDownSetModel(drop__l0, snglSome((cgo.Model)(unsafe.Pointer(made))))
 			cgo.GObjectUnref(cgo.Pointer(made))
 		}
 		var at int = 4294967295
@@ -6324,7 +6324,7 @@ func OfferChoices(d cgo.Widget, labels string, chosen string) {
 			}
 			i -= 1
 		}
-		cgo.GtkDropDownSetSelected(drop__r0, int(at))
+		cgo.GtkDropDownSetSelected(drop__l0, int(at))
 		cgo.GSignalHandlersUnblockMatched(cgo.Pointer(w), 3, notify, selected, nil, nil, nil)
 	}
 }
@@ -6341,16 +6341,16 @@ func DropDownLabel(d cgo.Widget) string {
 
 func SelectLabel(d cgo.Widget, label string) {
 	w := d
-	drop__r1 := (cgo.DropDown)(unsafe.Pointer(w))
-	m__r7 := cgo.GtkDropDownGetModel(drop__r1)
-	if m__r7 != nil {
-		if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer((*(m__r7)))), cgo.GtkStringListGetType()) {
-			var n int = int(cgo.GListModelGetNItems((*(m__r7))))
+	drop__l0 := (cgo.DropDown)(unsafe.Pointer(w))
+	m__l0 := cgo.GtkDropDownGetModel(drop__l0)
+	if m__l0 != nil {
+		if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer((*(m__l0)))), cgo.GtkStringListGetType()) {
+			var n int = int(cgo.GListModelGetNItems((*(m__l0))))
 			var i int = 0
 			for i < n {
-				if cgo.GtkStringListGetString((cgo.StringList)(unsafe.Pointer((*(m__r7)))), int(i)) == label {
+				if cgo.GtkStringListGetString((cgo.StringList)(unsafe.Pointer((*(m__l0)))), int(i)) == label {
 					cgo.GObjectRef(cgo.Pointer(w))
-					cgo.GtkDropDownSetSelected(drop__r1, int(i))
+					cgo.GtkDropDownSetSelected(drop__l0, int(i))
 					cgo.GObjectUnref(cgo.Pointer(w))
 					return
 				}
@@ -6360,15 +6360,15 @@ func SelectLabel(d cgo.Widget, label string) {
 	}
 }
 
-func SelectDay(cal cgo.Widget, y int, m__r1 int, d int) {
-	day__r0 := cgo.GDateTimeNewUtc(y, m__r1, d, 0, 0, 0.0)
-	if day__r0 != nil {
+func SelectDay(cal cgo.Widget, y int, m__l0 int, d int) {
+	day__l0 := cgo.GDateTimeNewUtc(y, m__l0, d, 0, 0, 0.0)
+	if day__l0 != nil {
 		w := cal
 		var id int = cgo.GSignalLookup("day-selected", cgo.GtkCalendarGetType())
 		cgo.GSignalHandlersBlockMatched(cgo.Pointer(w), 1, id, 0, nil, nil, nil)
-		cgo.SnglCalendarSelectDate(w, (*(day__r0)))
+		cgo.SnglCalendarSelectDate(w, (*(day__l0)))
 		cgo.GSignalHandlersUnblockMatched(cgo.Pointer(w), 1, id, 0, nil, nil, nil)
-		cgo.GDateTimeUnref((*(day__r0)))
+		cgo.GDateTimeUnref((*(day__l0)))
 	}
 }
 
@@ -6381,9 +6381,9 @@ func ParseDate(s string) *time.Time {
 		return unset
 	}
 	var y int = snglopt.Or(snglparse.Int(string([]rune(s)[0:4]), 10), 0)
-	var m__r8 int = snglopt.Or(snglparse.Int(string([]rune(s)[5:7]), 10), 0)
+	var m__l0 int = snglopt.Or(snglparse.Int(string([]rune(s)[5:7]), 10), 0)
 	var d int = snglopt.Or(snglparse.Int(string([]rune(s)[8:10]), 10), 0)
-	if (((m__r8 < 1) || (m__r8 > 12)) || (d < 1)) || (d > _daysIn(y, m__r8)) {
+	if (((m__l0 < 1) || (m__l0 > 12)) || (d < 1)) || (d > _daysIn(y, m__l0)) {
 		return unset
 	}
 	return snglSome(mustParseDate(s))
@@ -6391,9 +6391,9 @@ func ParseDate(s string) *time.Time {
 
 func _rtCalendarDay(c cgo.Widget) string {
 	t := cgo.GtkCalendarGetDate((cgo.Calendar)(unsafe.Pointer(c)))
-	day__r1 := ((((_padded(cgo.GDateTimeGetYear(t), 4) + "-") + _padded(cgo.GDateTimeGetMonth(t), 2)) + "-") + _padded(cgo.GDateTimeGetDayOfMonth(t), 2))
+	day__l0 := ((((_padded(cgo.GDateTimeGetYear(t), 4) + "-") + _padded(cgo.GDateTimeGetMonth(t), 2)) + "-") + _padded(cgo.GDateTimeGetDayOfMonth(t), 2))
 	cgo.GDateTimeUnref(t)
-	return day__r1
+	return day__l0
 }
 
 func SetEntryText(e cgo.Widget, text string) {
@@ -6654,18 +6654,18 @@ func _labelsOf(labels string) []string {
 	return strings.Split(labels, "\n")
 }
 
-func _holds(m__r3 *cgo.Model, labels []string) bool {
-	if m__r3 != nil {
-		if !cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer((*(m__r3)))), cgo.GtkStringListGetType()) {
+func _holds(m__l0 *cgo.Model, labels []string) bool {
+	if m__l0 != nil {
+		if !cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer((*(m__l0)))), cgo.GtkStringListGetType()) {
 			return false
 		}
 		var n int = len(labels)
-		if int(cgo.GListModelGetNItems((*(m__r3)))) != n {
+		if int(cgo.GListModelGetNItems((*(m__l0)))) != n {
 			return false
 		}
 		var i int = 0
 		for i < n {
-			if cgo.GtkStringListGetString((cgo.StringList)(unsafe.Pointer((*(m__r3)))), int(i)) != labels[i] {
+			if cgo.GtkStringListGetString((cgo.StringList)(unsafe.Pointer((*(m__l0)))), int(i)) != labels[i] {
 				return false
 			}
 			i += 1
@@ -6682,14 +6682,14 @@ func _digits(t string) bool {
 	return ((strings.Index("0123456789", string([]rune(t)[0:1])) >= 0) && _digits(string([]rune(t)[1:utf8.RuneCountInString(t)])))
 }
 
-func _daysIn(y int, m__r4 int) int {
-	if m__r4 == 2 {
+func _daysIn(y int, m__l0 int) int {
+	if m__l0 == 2 {
 		if (((y % 4) == 0) && ((y % 100) != 0)) || ((y % 400) == 0) {
 			return 29
 		}
 		return 28
 	}
-	if (((m__r4 == 4) || (m__r4 == 6)) || (m__r4 == 9)) || (m__r4 == 11) {
+	if (((m__l0 == 4) || (m__l0 == 6)) || (m__l0 == 9)) || (m__l0 == 11) {
 		return 30
 	}
 	return 31
@@ -7056,9 +7056,9 @@ func _lookSetCross(w cgo.Widget, cross int) {
 		l.Cross = cross
 		kids := cgo.Data((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids")
 		if (cross != 0) && (kids == nil) {
-			m__r9 := cgo.GtkWidgetObserveChildren(w)
-			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__r9), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
-			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__r9), _unrefData)
+			m__l0 := cgo.GtkWidgetObserveChildren(w)
+			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__l0), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
+			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__l0), _unrefData)
 		} else {
 			if (cross == 0) && (kids != nil) {
 				cgo.GSignalHandlerDisconnect((*(kids)), int(l.KidsHandler))
@@ -7933,7 +7933,7 @@ func _gridAllocate(box cgo.Widget, width int, height int, baseline int) {
 	}
 }
 
-func _lookKidsChanged(m__r5 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
+func _lookKidsChanged(m__l0 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
 	if added > 0 {
 		_placeKids((cgo.Widget)(unsafe.Pointer(box)))
 	}
@@ -9094,6 +9094,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/c/gtk4 --
-pass sha256:daef57b4d89be3f318173d43465f188a
+pass sha256:8948e7845974a31a452530832534b377
 -- run/go/gtk4 --
-pass sha256:ecf2b925e91a843cba497eeb7362555c
+pass sha256:0b5df50ec3419bcce00aa9db8aa4a91d

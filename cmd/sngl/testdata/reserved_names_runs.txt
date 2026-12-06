@@ -82,7 +82,7 @@ func testClickReachesTheRenamed(t Test, c main) {
     t.assert(c.it.class == 2)
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:b39652750de96816f30b94843dc1263d
+sha256:68fc0b937cb77f4ba75d917c88571b4f
 {
   "results": [
     {
@@ -96,7 +96,7 @@ sha256:b39652750de96816f30b94843dc1263d
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:155260b69364b348dd39ed4f3ba853d0
+sha256:e1674ac7d7539d5d6bd993bbe8353123
 {
   "results": [
     {
@@ -110,7 +110,7 @@ sha256:155260b69364b348dd39ed4f3ba853d0
   ]
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:ad82a495c45af72760b142f94f3fd38b
+sha256:4540eace8ab0c89f492d5e137a2a3663
 {
   "results": [
     {
@@ -124,7 +124,7 @@ sha256:ad82a495c45af72760b142f94f3fd38b
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:8733cbb4e3e08273bde4eaa36a59f796
+sha256:2ad075e3c67660fcf7c81df4130a81d9
 {
   "results": [
     {
@@ -138,7 +138,7 @@ sha256:8733cbb4e3e08273bde4eaa36a59f796
   ]
 }
 -- testrun/html/none/app.sngl/main/1 --
-sha256:d2c32d84fbe58f1221ec925bcba5bca3
+sha256:b894e4dc1552be66b7f29fca84432f2c
 {
   "results": [
     {

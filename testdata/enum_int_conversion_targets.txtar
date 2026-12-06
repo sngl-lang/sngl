@@ -1759,13 +1759,13 @@ static s_platform_win32___Size s_platform_win32___measure(HWND w) {
 					s = s_platform_win32___boxMeasure(k);
 					int64_t most = s_platform_win32___px(200, k.dpi);
 					if (k.scrollV) {
-						int64_t cap__r0 = ((k.exactH > 0) ? 0 : most);
-						s.cy = ((s.cy < cap__r0) ? s.cy : cap__r0);
+						int64_t cap__l0 = ((k.exactH > 0) ? 0 : most);
+						s.cy = ((s.cy < cap__l0) ? s.cy : cap__l0);
 						s.cx += (int64_t)GetSystemMetrics((int)(2));
 					}
 					if (k.scrollH) {
-						int64_t cap__r1 = (((k.minW > 0) || (k.exactW > 0)) ? 0 : most);
-						s.cx = ((s.cx < cap__r1) ? s.cx : cap__r1);
+						int64_t cap__l1 = (((k.minW > 0) || (k.exactW > 0)) ? 0 : most);
+						s.cx = ((s.cx < cap__l1) ? s.cx : cap__l1);
 						s.cy += (int64_t)GetSystemMetrics((int)(3));
 					}
 				} else {
@@ -3496,12 +3496,12 @@ func AlignOf(a string) lipgloss.Position {
 	return __lt0
 }
 
-func PxOf(m__r0 *Measurement) float64 {
+func PxOf(m__l0 *Measurement) float64 {
 	var __lt0 float64
-	if m__r0 == nil {
+	if m__l0 == nil {
 		__lt0 = 0.0
 	} else {
-		__lt0 = ((*(m__r0)).Px + (16.0 * ((*(m__r0)).Em + (*(m__r0)).Rem)))
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
 	}
 	return __lt0
 }
@@ -3541,8 +3541,8 @@ func Side(all *Measurement, axis *Measurement, own *Measurement, across bool) in
 	return SpaceOf(__lt1, across)
 }
 
-func CellsOf(m__r1 *Measurement) int {
-	var px float64 = PxOf(m__r1)
+func CellsOf(m__l0 *Measurement) int {
+	var px float64 = PxOf(m__l0)
 	var __lt0 int
 	if px <= 0.0 {
 		__lt0 = 0
@@ -3552,8 +3552,8 @@ func CellsOf(m__r1 *Measurement) int {
 	return __lt0
 }
 
-func RowsOf(m__r2 *Measurement) int {
-	var px float64 = PxOf(m__r2)
+func RowsOf(m__l0 *Measurement) int {
+	var px float64 = PxOf(m__l0)
 	var __lt0 int
 	if px <= 0.0 {
 		__lt0 = 0
@@ -3563,30 +3563,30 @@ func RowsOf(m__r2 *Measurement) int {
 	return __lt0
 }
 
-func LineCap(height__r0 int, lines int) int {
+func LineCap(height__l0 int, lines int) int {
 	var __lt1 int
-	if height__r0 == 0 {
+	if height__l0 == 0 {
 		__lt1 = lines
 	} else {
 		var __lt0 int
 		if lines == 0 {
-			__lt0 = height__r0
+			__lt0 = height__l0
 		} else {
-			__lt0 = min(height__r0, lines)
+			__lt0 = min(height__l0, lines)
 		}
 		__lt1 = __lt0
 	}
 	return __lt1
 }
 
-func SpaceOf(m__r3 *Measurement, across bool) int {
+func SpaceOf(m__l0 *Measurement, across bool) int {
 	var __lt0 float64
 	if across {
 		__lt0 = 8.0
 	} else {
 		__lt0 = 16.0
 	}
-	return int(((PxOf(m__r3) / __lt0) + 0.5))
+	return int(((PxOf(m__l0) / __lt0) + 0.5))
 }
 
 func (m Model) Cap__r0() string {
@@ -3696,6 +3696,6 @@ func mountTestComponent(m Model, preset map[string]bool) Model {
 	return m
 }
 -- run/c/win32 --
-pass sha256:5848e97a4eb910a80d5d66e3adc980b3
+pass sha256:c70b1e0065d7e559bc49bee7242cf88a
 -- run/go/bubbletea --
-pass sha256:02cd2012c6b26fa7a5b68b25a1263410
+pass sha256:0fd1a5038c3b8829f556cc35738e1820

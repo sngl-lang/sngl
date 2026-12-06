@@ -1241,12 +1241,12 @@ func _lookPlace(w cgo.Widget) {
 		if _lookOf(w).Aligned && (_lookOf(w).AlignAxis != axis) {
 			_unalign(w)
 		}
-		a__r0 := _lookOf(w)
-		if !a__r0.Aligned {
-			a__r0.Aligned = true
-			a__r0.AlignAxis = axis
-			a__r0.Align0 = _alignOn(w, axis)
-			_setLookState(w, a__r0)
+		a__l0 := _lookOf(w)
+		if !a__l0.Aligned {
+			a__l0.Aligned = true
+			a__l0.AlignAxis = axis
+			a__l0.Align0 = _alignOn(w, axis)
+			_setLookState(w, a__l0)
 		}
 		var __lt3 int
 		if cross == 0 {
@@ -1338,9 +1338,9 @@ func _lookSetCross(w cgo.Widget, cross int) {
 		l.Cross = cross
 		kids := cgo.Data((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids")
 		if (cross != 0) && (kids == nil) {
-			m__r5 := cgo.GtkWidgetObserveChildren(w)
-			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__r5), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
-			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__r5), _unrefData)
+			m__l0 := cgo.GtkWidgetObserveChildren(w)
+			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__l0), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
+			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__l0), _unrefData)
 		} else {
 			if (cross == 0) && (kids != nil) {
 				cgo.GSignalHandlerDisconnect((*(kids)), int(l.KidsHandler))
@@ -2201,7 +2201,7 @@ func _gridAllocate(box cgo.Widget, width int, height int, baseline int) {
 	}
 }
 
-func _lookKidsChanged(m__r2 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
+func _lookKidsChanged(m__l0 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
 	if added > 0 {
 		_placeKids((cgo.Widget)(unsafe.Pointer(box)))
 	}
@@ -2536,14 +2536,14 @@ func _menuAdd(menu cgo.Menu, group cgo.ActionGroup, n int, w cgo.Widget, checkab
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-menu-entry"))
 	if e != nil {
 		name := ("e" + fmt.Sprint(n))
-		a__r1 := cgo.GSimpleActionNew(name, nil)
+		a__l0 := cgo.GSimpleActionNew(name, nil)
 		if checkable {
-			a__r1 = cgo.GSimpleActionNewStateful(name, nil, cgo.GVariantNewBoolean((*(e)).Checked))
+			a__l0 = cgo.GSimpleActionNewStateful(name, nil, cgo.GVariantNewBoolean((*(e)).Checked))
 		}
-		cgo.GSimpleActionSetEnabled(a__r1, !(*(e)).Disabled)
-		cgo.ConnectActivate(cgo.Pointer(a__r1), "activate", _menuActivate, cgo.Pointer(w), 0)
-		cgo.GActionMapAddAction((cgo.ActionMap)(unsafe.Pointer(group)), (cgo.Action)(unsafe.Pointer(a__r1)))
-		cgo.GObjectUnref(cgo.Pointer(a__r1))
+		cgo.GSimpleActionSetEnabled(a__l0, !(*(e)).Disabled)
+		cgo.ConnectActivate(cgo.Pointer(a__l0), "activate", _menuActivate, cgo.Pointer(w), 0)
+		cgo.GActionMapAddAction((cgo.ActionMap)(unsafe.Pointer(group)), (cgo.Action)(unsafe.Pointer(a__l0)))
+		cgo.GObjectUnref(cgo.Pointer(a__l0))
 		cgo.GMenuAppend(menu, (*(e)).Label, ("sngl." + name))
 	}
 	return (n + 1)
@@ -2768,8 +2768,8 @@ func _flexSizes(box cgo.Widget, o int, along int, across int, kids []cgo.Widget)
 }
 
 func _place(w cgo.Widget, x int, y int, width int, height int) {
-	a__r2 := cgo.Allocation{X: x, Y: y, Width: width, Height: height}
-	a__r2 = cgo.GtkWidgetSizeAllocate(w, a__r2, -1)
+	a__l0 := cgo.Allocation{X: x, Y: y, Width: width, Height: height}
+	a__l0 = cgo.GtkWidgetSizeAllocate(w, a__l0, -1)
 }
 
 func _gridHeights(kids []cgo.Widget, rows _GridRows) []int {
@@ -3307,4 +3307,4 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
 pass sha256:6096eb21f97e383f271d3b3cc8f2bb2a
 -- run/go/gtk4 --
-pass sha256:35160d35193fbff38fd74cbaabf1f797
+pass sha256:eacccde0a28c2ea13eb5d5afeba6d3be

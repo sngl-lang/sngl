@@ -866,10 +866,10 @@ func _keysWatch(win cgo.Widget) {
 	cgo.GtkEventControllerSetPropagationPhase(c, 1)
 	cgo.ConnectKeyPressed(cgo.Pointer(c), "key-pressed", _keysPressed, cgo.Pointer(win), 0)
 	cgo.GtkWidgetAddController(win, c)
-	b__r0 := cgo.GtkEventControllerKeyNew()
-	cgo.GtkEventControllerSetPropagationPhase(b__r0, 2)
-	cgo.ConnectKeyBack(cgo.Pointer(b__r0), "key-pressed", _keysBack, cgo.Pointer(win), 0)
-	cgo.GtkWidgetAddController(win, b__r0)
+	b__l0 := cgo.GtkEventControllerKeyNew()
+	cgo.GtkEventControllerSetPropagationPhase(b__l0, 2)
+	cgo.ConnectKeyBack(cgo.Pointer(b__l0), "key-pressed", _keysBack, cgo.Pointer(win), 0)
+	cgo.GtkWidgetAddController(win, b__l0)
 }
 
 func _menuApply(box cgo.Widget) {
@@ -941,21 +941,21 @@ func _slotHost(w cgo.Widget) cgo.Widget {
 	if (!cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkWidgetGetType()) || cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkBoxGetType())) || cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkStackGetType()) {
 		return w
 	}
-	b__r1 := _slotBox(w)
-	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(b__r1)))), cgo.GtkWidgetGetType()) {
-		return b__r1
+	b__l0 := _slotBox(w)
+	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(b__l0)))), cgo.GtkWidgetGetType()) {
+		return b__l0
 	}
 	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkScrolledWindowGetType()) {
-		cgo.ScrolledSetBox((cgo.PGtkScrolledWindow)(unsafe.Pointer(w)), b__r1)
+		cgo.ScrolledSetBox((cgo.PGtkScrolledWindow)(unsafe.Pointer(w)), b__l0)
 	} else {
 		if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkFrameGetType()) {
-			cgo.FrameSetChild((cgo.PGtkFrame)(unsafe.Pointer(w)), b__r1)
+			cgo.FrameSetChild((cgo.PGtkFrame)(unsafe.Pointer(w)), b__l0)
 		} else {
 			if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkButtonGetType()) {
-				cgo.ButtonSetChild((cgo.PGtkButton)(unsafe.Pointer(w)), b__r1)
+				cgo.ButtonSetChild((cgo.PGtkButton)(unsafe.Pointer(w)), b__l0)
 			} else {
 				if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkWindowGetType()) {
-					cgo.WindowSetChild((cgo.Window)(unsafe.Pointer(w)), b__r1)
+					cgo.WindowSetChild((cgo.Window)(unsafe.Pointer(w)), b__l0)
 				} else {
 					cgo.GLog(nil, 8, "%s", (("a slot renders into a " + cgo.GTypeNameFromInstance((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))))) + ", which holds no box"))
 					return w
@@ -963,7 +963,7 @@ func _slotHost(w cgo.Widget) cgo.Widget {
 			}
 		}
 	}
-	return b__r1
+	return b__l0
 }
 
 func _menuMoved(box cgo.Widget, child cgo.Widget) {
@@ -1019,9 +1019,9 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 }
 
 func _windowBack(box cgo.Widget) bool {
-	b__r2 := _backFrom(cgo.GtkWidgetGetFirstChild(box))
-	if b__r2 != nil {
-		_backPress((*(b__r2)))
+	b__l0 := _backFrom(cgo.GtkWidgetGetFirstChild(box))
+	if b__l0 != nil {
+		_backPress((*(b__l0)))
 		return true
 	}
 	return false
@@ -1143,12 +1143,12 @@ func _lookPlace(w cgo.Widget) {
 		if _lookOf(w).Aligned && (_lookOf(w).AlignAxis != axis) {
 			_unalign(w)
 		}
-		a__r0 := _lookOf(w)
-		if !a__r0.Aligned {
-			a__r0.Aligned = true
-			a__r0.AlignAxis = axis
-			a__r0.Align0 = _alignOn(w, axis)
-			_setLookState(w, a__r0)
+		a__l0 := _lookOf(w)
+		if !a__l0.Aligned {
+			a__l0.Aligned = true
+			a__l0.AlignAxis = axis
+			a__l0.Align0 = _alignOn(w, axis)
+			_setLookState(w, a__l0)
 		}
 		var __lt3 int
 		if cross == 0 {
@@ -1240,9 +1240,9 @@ func _lookSetCross(w cgo.Widget, cross int) {
 		l.Cross = cross
 		kids := cgo.Data((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids")
 		if (cross != 0) && (kids == nil) {
-			m__r5 := cgo.GtkWidgetObserveChildren(w)
-			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__r5), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
-			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__r5), _unrefData)
+			m__l0 := cgo.GtkWidgetObserveChildren(w)
+			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__l0), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
+			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__l0), _unrefData)
 		} else {
 			if (cross == 0) && (kids != nil) {
 				cgo.GSignalHandlerDisconnect((*(kids)), int(l.KidsHandler))
@@ -1582,10 +1582,10 @@ func _slotBox(w cgo.Widget) cgo.Widget {
 	if made != nil {
 		return (*(made))
 	}
-	b__r3 := cgo.BoxNew(1, 6)
-	cgo.GObjectRefSink(cgo.Pointer(b__r3))
-	cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-slot-box", cgo.Pointer(b__r3), _unrefData)
-	return b__r3
+	b__l0 := cgo.BoxNew(1, 6)
+	cgo.GObjectRefSink(cgo.Pointer(b__l0))
+	cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-slot-box", cgo.Pointer(b__l0), _unrefData)
+	return b__l0
 }
 
 func _entryChanged(w cgo.Widget) {
@@ -1611,14 +1611,14 @@ func _backFrom(c *cgo.Widget) *cgo.Widget {
 }
 
 func _backPress(w cgo.Widget) {
-	b__r4 := func(h any) *_BackState {
+	b__l0 := func(h any) *_BackState {
 		if v, ok := h.(_BackState); ok {
 			return &v
 		}
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-back"))
-	if b__r4 != nil {
-		(*(b__r4)).Press()
+	if b__l0 != nil {
+		(*(b__l0)).Press()
 	}
 }
 
@@ -2123,7 +2123,7 @@ func _gridAllocate(box cgo.Widget, width int, height int, baseline int) {
 	}
 }
 
-func _lookKidsChanged(m__r2 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
+func _lookKidsChanged(m__l0 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
 	if added > 0 {
 		_placeKids((cgo.Widget)(unsafe.Pointer(box)))
 	}
@@ -2373,14 +2373,14 @@ func _menuAdd(menu cgo.Menu, group cgo.ActionGroup, n int, w cgo.Widget, checkab
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-menu-entry"))
 	if e != nil {
 		name := ("e" + fmt.Sprint(n))
-		a__r1 := cgo.GSimpleActionNew(name, nil)
+		a__l0 := cgo.GSimpleActionNew(name, nil)
 		if checkable {
-			a__r1 = cgo.GSimpleActionNewStateful(name, nil, cgo.GVariantNewBoolean((*(e)).Checked))
+			a__l0 = cgo.GSimpleActionNewStateful(name, nil, cgo.GVariantNewBoolean((*(e)).Checked))
 		}
-		cgo.GSimpleActionSetEnabled(a__r1, !(*(e)).Disabled)
-		cgo.ConnectActivate(cgo.Pointer(a__r1), "activate", _menuActivate, cgo.Pointer(w), 0)
-		cgo.GActionMapAddAction((cgo.ActionMap)(unsafe.Pointer(group)), (cgo.Action)(unsafe.Pointer(a__r1)))
-		cgo.GObjectUnref(cgo.Pointer(a__r1))
+		cgo.GSimpleActionSetEnabled(a__l0, !(*(e)).Disabled)
+		cgo.ConnectActivate(cgo.Pointer(a__l0), "activate", _menuActivate, cgo.Pointer(w), 0)
+		cgo.GActionMapAddAction((cgo.ActionMap)(unsafe.Pointer(group)), (cgo.Action)(unsafe.Pointer(a__l0)))
+		cgo.GObjectUnref(cgo.Pointer(a__l0))
 		cgo.GMenuAppend(menu, (*(e)).Label, ("sngl." + name))
 	}
 	return (n + 1)
@@ -2627,8 +2627,8 @@ func _flexSizes(box cgo.Widget, o int, along int, across int, kids []cgo.Widget)
 }
 
 func _place(w cgo.Widget, x int, y int, width int, height int) {
-	a__r2 := cgo.Allocation{X: x, Y: y, Width: width, Height: height}
-	a__r2 = cgo.GtkWidgetSizeAllocate(w, a__r2, -1)
+	a__l0 := cgo.Allocation{X: x, Y: y, Width: width, Height: height}
+	a__l0 = cgo.GtkWidgetSizeAllocate(w, a__l0, -1)
 }
 
 func _gridHeights(kids []cgo.Widget, rows _GridRows) []int {
@@ -3060,6 +3060,6 @@ dialog { margin: auto; padding: 1em; }
 -- run/go/fyne --
 pass sha256:867ed9b6876d1027be4e54d7f9476254
 -- run/go/gtk4 --
-pass sha256:e98c2a5243c83b8d1f308c3289b76530
+pass sha256:85613a3742e6aa563c4b3660030c7b2a
 -- run/none/html --
 pass sha256:e04fcd221a40373b10f1e666820f601e
