@@ -1,0 +1,64 @@
+# `ui.app` is the generic root: each platform overrides it as the artifact it
+# builds, the host that runs in it and one window, so a build is for the
+# platform --platform names. Its `name` is the artifact's.
+sngl generate -q --platform bubbletea -o tui app.sngl
+exists tui/model.go
+
+sngl generate -q --platform html -o web app.sngl
+exists web/index.html
+grep '<title>Counter</title>' web/index.html
+
+sngl generate -q --platform gtk4 -o desktop app.sngl
+exists desktop/main.go
+
+# The platform's other language is the command line's to choose.
+sngl generate -q --platform gtk4 --lang c -o desktopc app.sngl
+exists desktopc/main.c
+
+# There is no default platform.
+! sngl generate -q -o none app.sngl
+stderr 'a ui.app is built for the platform --platform names, and none is named \(available: \[android bubbletea fyne gtk4 html none win32\]\)'
+
+# A check is for no platform, and a test runs on the interpreter or on one.
+sngl check app.sngl
+sngl test app.sngl
+stdout 'ok   1 tests, 0 failures'
+sngl test --platform=bubbletea app.sngl
+stdout 'ok   1 tests, 0 failures'
+
+# A build names what it wrote by the app's `name`.
+sngl build --platform bubbletea -o bin app.sngl
+stdout 'counter$'
+
+-- app.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+ui.app #main(name="counter", title="Counter") {
+    Counter()
+}
+
+component Counter ui.node {
+    var count = 0
+    ui.button #add("Add {count}", @click { count += 1 })
+}
+
+func testAdd(t test.Test, c Counter) {
+    c.add.click()
+    t.assert(c.count == 1)
+}
+-- testrun/bubbletea/go/app.sngl/Counter/1 --
+sha256:5de997d366db75ba6581b4a93f257656
+{
+  "results": [
+    {
+      "Desc": "Add",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/build/bubbletea/go/main/app.sngl/1 --
+sha256:e0057b840ff5d2affdd5df1404859b42
+{
+  "stdout": "counter"
+}

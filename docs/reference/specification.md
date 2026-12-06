@@ -3038,6 +3038,35 @@ widget written in a host are each a tree-membership error. An artifact's
 named, and a build naming none builds every one. A host that declares the
 event takes `@run(args, run)` as a platform node does.
 
+### The generic root
+
+`sngl:ui`'s `app` is a root that names no target: a whole application,
+written once.
+
+```sngl
+import ui "sngl:ui"
+
+ui.app #counter(name="counter", title="Counter") {
+    Counter()
+}
+
+component Counter ui.node {
+    var count = 0
+    ui.button("Add {count}", @click { count += 1 })
+}
+```
+
+Its content is the content of one window, members of `node`. Every platform
+overrides it as the artifact that platform builds, the host that runs in it
+and that window, so a build of one is for the platform `--platform` names, in
+the language the platform's override chooses unless `--lang` names another the
+platform supports. There is no default platform: a build that names none is an
+error listing them. `name`, `icon`, `description`, `version`, `id` and `color`
+are constant and are the artifact's options of those names where the platform
+has them; `title`, `canGoBack`, `@back`, `@key` and `@error` are the window's.
+It has no option of one platform's and no second window: a program that wants
+either writes the artifact and the host.
+
 ## Modules
 
 A program is organized into **packages**. A package is the set of `.sngl` files

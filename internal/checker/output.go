@@ -324,18 +324,6 @@ func asksBuild(e ir.Expr, memo map[*ir.Func]bool) bool {
 	return found
 }
 
-// artifactTarget is the target name an artifact or a host carries, its
-// #[gen.name], or "" for any other component.
-func artifactTarget(comp *ir.Component) string {
-	if comp == nil || comp.Gen == nil {
-		return ""
-	}
-	if _, _, tier := ir.TargetNode(comp); tier {
-		return ""
-	}
-	return comp.Gen.TargetName
-}
-
 // collectArtifacts projects each artifact the package body holds into an
 // ir.Output, as an output block's pairs are, and returns the body unchanged:
 // an artifact stays a node of it, which is how every walk over the checked
@@ -354,7 +342,11 @@ func (c *checker) collectArtifacts(body []ir.Stmt) {
 			continue
 		}
 		comp := node.Component.In(c.pkg)
-		lang := artifactTarget(comp)
+		if comp != nil && comp.Builtin == ir.BuiltinApp {
+			c.apps = append(c.apps, node)
+			continue
+		}
+		lang := ir.ArtifactTarget(comp)
 		if lang == "" || comp.Family.In(c.pkg) != c.rootFamily {
 			continue
 		}
@@ -375,7 +367,7 @@ func (c *checker) collectArtifacts(body []ir.Stmt) {
 				break
 			}
 			h, ok := child.(*ir.NodeInst)
-			if !ok || artifactTarget(h.Component.In(c.pkg)) == "" || h.Component.In(c.pkg).Family.In(c.pkg) != c.programFamily {
+			if !ok || ir.ArtifactTarget(h.Component.In(c.pkg)) == "" || h.Component.In(c.pkg).Family.In(c.pkg) != c.programFamily {
 				continue
 			}
 			if host != nil {
@@ -400,7 +392,7 @@ func (c *checker) collectArtifacts(body []ir.Stmt) {
 		}
 		nodes := []*ir.NodeInst{node}
 		if host != node {
-			plat = artifactTarget(host.Component.In(c.pkg))
+			plat = ir.ArtifactTarget(host.Component.In(c.pkg))
 			nodes = append(nodes, host)
 		}
 		langComp, platComp := c.targetNode(lang, 1), c.targetNode(plat, 2)
@@ -449,4 +441,108 @@ func hasNode(stmts []ir.Stmt) bool {
 		}
 	}
 	return false
+}
+
+// collectApps projects each generic root, a `ui.app`, into one ir.Output per
+// platform this check was asked for. What the output is -- its language, its
+// platform, its options -- is what the platform's override of the app says:
+// the artifact the override's body is, and the host in it. The override's
+// artifact and host take the app's own const props or literals, so their
+// values are read here, off the app as it was written, and the build takes
+// the two apart once the override is the app's body.
+//
+// Last in the check, since a platform's package may load, and its overrides
+// merge, after the program's body is checked. A check for no platform
+// projects nothing, and a build of one is refused for having no target
+// (build.Emit), which names the platforms.
+func (c *checker) collectApps() {
+	for _, node := range c.apps {
+		comp := node.Component.In(c.pkg)
+		at := c.nodePos(node)
+		if !c.cfg.IsMain {
+			c.error(at, "%s is only permitted in the program's own package", comp.Name)
+			continue
+		}
+		seen := map[string]bool{}
+		for _, t := range c.cfg.Targets {
+			if t.Platform == "" || seen[t.Platform] {
+				continue
+			}
+			seen[t.Platform] = true
+			ov, ok := c.overridesOf(comp).Platform[t.Platform]
+			if !ok {
+				c.error(at, "platform %s has no %s: write the artifact and its host for it", t.Platform, comp.Name)
+				continue
+			}
+			var artifact, host *ir.NodeInst
+			for _, st := range ov.Stmts {
+				if n, ok := st.(*ir.NodeInst); ok && ir.ArtifactTarget(n.Component.In(c.pkg)) != "" {
+					artifact = n
+					break
+				}
+			}
+			// A platform that builds nothing, the interpreter, overrides the
+			// app as its window alone, in whichever language was chosen.
+			lang, plat := t.Language, t.Platform
+			var nodes []*ir.NodeInst
+			if artifact != nil {
+				ac := artifact.Component.In(c.pkg)
+				lang, plat = ir.ArtifactTarget(ac), ""
+				nodes = append(nodes, c.appArgs(node, comp, artifact))
+				if slotFamily(ac, ac.RestSlot()) == c.surfaceFamily && c.surfaceFamily != nil {
+					host, plat, lang = artifact, lang, ac.Gen.TargetLanguage
+				}
+				for _, child := range artifact.Children {
+					if h, ok := child.(*ir.NodeInst); ok && host == nil && ir.ArtifactTarget(h.Component.In(c.pkg)) != "" {
+						host, plat = h, ir.ArtifactTarget(h.Component.In(c.pkg))
+						nodes = append(nodes, c.appArgs(node, comp, h))
+					}
+				}
+				if host == nil {
+					c.error(at, "platform %s's %s holds no host", t.Platform, comp.Name)
+					continue
+				}
+			}
+			langComp, platComp := c.targetNode(lang, 1), c.targetNode(plat, 2)
+			out := &ir.Output{
+				Name:     node.ID,
+				Lang:     lang,
+				Platform: plat,
+				LangComp: langComp,
+				PlatComp: platComp,
+				Options:  outputOptions([]*ir.Component{OutputNode(), langComp, platComp}, nodes...),
+				Node:     node,
+			}
+			if vn, ok := node.AST.(*ast.VisualNode); ok {
+				out.AST = vn
+			}
+			c.pkg.Outputs = append(c.pkg.Outputs, out)
+		}
+	}
+}
+
+// appArgs is a node of a platform's app override -- its artifact or its host
+// -- with each prop that names one of the app's own given the value the app
+// was written with. A prop the app leaves unwritten is left out, as an
+// artifact's own unwritten prop is, and takes the artifact's default.
+func (c *checker) appArgs(app *ir.NodeInst, comp *ir.Component, n *ir.NodeInst) *ir.NodeInst {
+	cp := *n
+	cp.Props = nil
+	for _, prop := range n.Props {
+		id, ok := prop.Value.(*ir.Ident)
+		if !ok || comp.PropNamed(id.Name) == nil {
+			cp.Props = append(cp.Props, prop)
+			continue
+		}
+		written := false
+		for _, arg := range app.Props {
+			if arg.Name == id.Name {
+				prop.Value, written = arg.Value, true
+			}
+		}
+		if written {
+			cp.Props = append(cp.Props, prop)
+		}
+	}
+	return &cp
 }

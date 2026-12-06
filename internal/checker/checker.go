@@ -339,6 +339,7 @@ func CheckPackage(docs []*ast.Document, cfg *Config) (*ir.Package, []ir.Diagnost
 	// Last, because it needs every lib package loaded and every target's
 	// overrides merged.
 	c.reportBodylessLibComponents()
+	c.collectApps()
 	c.reportTargetNames()
 	c.reportEmitterPlacement()
 	c.reportHandleCallDefaults()
@@ -746,6 +747,9 @@ type checker struct {
 	// programFamily `sngl:build`'s `program`, what an artifact holds.
 	surfaceFamily *ir.Component
 	programFamily *ir.Component
+	// apps are the generic roots the package body holds, projected once the
+	// platforms' overrides are known (collectApps).
+	apps []*ir.NodeInst
 	// applicationComp is sngl:builtin's `_application`, the #[builtin
 	// ("application")] the package body's nodes attach to.
 	applicationComp *ir.Component

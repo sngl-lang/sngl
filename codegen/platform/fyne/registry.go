@@ -27,7 +27,9 @@ func OverriddenComponents(pkg *ir.Package) []*ir.Component {
 	var out []*ir.Component
 	pkg.Symbols.EachSymbol(func(sym ir.Symbol) bool {
 		c, ok := sym.(*ir.Component)
-		if !ok {
+		// The generic root is no widget: its override is an artifact, the
+		// host in it and a window, which is a component here already.
+		if !ok || c.Builtin == ir.BuiltinApp {
 			return true
 		}
 		if b, has := pkg.OverridesOf(c).Platform["fyne"]; has && len(b.Stmts) > 0 {

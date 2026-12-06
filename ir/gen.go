@@ -191,6 +191,20 @@ func TargetTier(f *Component) BuiltinKind {
 	return ""
 }
 
+// ArtifactTarget is the target name an artifact or a host carries, its
+// #[gen.name], or "" for any other component: `go.binary` is "go" and
+// `gtk4.app` "gtk4", where the tier nodes those names also belong to are
+// neither.
+func ArtifactTarget(comp *Component) string {
+	if comp == nil || comp.Gen == nil {
+		return ""
+	}
+	if _, _, tier := TargetNode(comp); tier {
+		return ""
+	}
+	return comp.Gen.TargetName
+}
+
 // TargetNodeOf is the build-target node of the given tier pkg declares: the
 // one component whose family is that tier and that carries #[gen.name]. Found
 // by what it is rather than by what it is called, which is a convention.

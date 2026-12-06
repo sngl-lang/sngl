@@ -331,6 +331,15 @@ const component ui.window[platform](@error, @back, @key, content) {
     }
 }
 
+// The generic root on the interpreter, which builds nothing: the main window
+// alone.
+component ui.app[platform](title, canGoBack, @error, @back, @key, content) {
+    var shown = true
+    ui.window(title=title, :visible=shown, canGoBack=canGoBack, @error(e) { error(e) }, @back { back() }, @key(e, stop) { key(e, stop) }) {
+        content
+    }
+}
+
 #[intrinsic("none:Stack")]
 component Stack[F any](pages ...component F) ui.node
 

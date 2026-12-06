@@ -611,6 +611,26 @@ of the node was. And a platform is configured before the check from a host's
 literal options as from an output block's (`hostOptions`), with the language
 of the artifact holding it.
 
+**`ui.app` is a builtin every platform overrides as an artifact, and the
+build takes the artifact apart.** The override's body is the shape a program
+would write -- `go.binary(name=name) { app { ui.window(title=title, …) { content } } }` on gtk4 -- so what the platform builds is said in SNGL and read
+off it: `collectApps`, last in the check so every platform's overrides have
+merged, projects the app into one `ir.Output` per platform the check was asked
+for, with the language and platform the override's artifact and host name and
+the options their props carry, each prop that names one of the app's own
+answered with what the app was written with (`appArgs`). A check for no
+platform projects nothing, and `build.Emit` refuses a build with no target by
+naming the platforms. A build of the output has the app itself as its body
+(`ir.BuildBody`); `SpecializeForTarget` swaps the override in and drops the
+artifact and the host from it (`dissolveArtifacts`), leaving the window for a
+backend that knows neither. A command line's pair selects an app's output by
+platform alone (`ResolveTargets`), which is how gtk4 and win32 are built in C.
+The interpreter's override is the window with no artifact, and its output the
+pair the check named. Each override holds a `var shown` for the window's
+`:visible`: ImplicitState gives an unbound two-way prop a cell only in a
+program's own bodies, and bubbletea's window writes `visible` when it closes
+(`true = false` in the generated Go). `cmd/sngl/testdata/ui_app.txt`.
+
 **A window is a member of `ui.surface`, and `root` takes one for now.** A
 position taking `root` accepts a surface too (`checker.familyAccepts`) while
 `output` still builds a program, so a window at the root of a file and a

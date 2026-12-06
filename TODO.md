@@ -113,7 +113,12 @@ sngl build --opt env=prod
    - A node's `#id` at the root of a file is the package's, so two artifacts each writing `ui.window #main` directly are a duplicate id; state and ids belong in the surface component.
    - gtk4 and win32 are configured for one language per check (the first host's artifact), as with two `output` pairs.
    - `sngl generate` of several targets writes them into one directory, as it does for an `output` block.
-3. [ ] **`ui.app`**, bodyless in `sngl:ui`, overridden by every platform; the `platform` option and the no-platform error.
+3. [X] **`ui.app`**, bodyless in `sngl:ui`, overridden by every platform as an artifact, a host and a window; a build with no `--platform` is an error naming the platforms. Left:
+   - `--platform` takes one platform, not a list.
+   - `menu` is not forwarded: a slot of `menuItem` data cannot be handed on to another component's slot. Needs a way to pass a data slot through.
+   - `id` reaches android's `package` only (no other artifact has an id option), and `color` is android's hex string.
+   - Content cannot hold state the app's own props read (`title="Count {count}"` with `var count` in the block): a node's arguments do not see its block, as for `ui.window`. The design's calculator example assumes they do.
+   - A `ui.app` beside explicit roots: `--platform` builds the app, a build with no flags the roots; unspecified.
 4. [ ] **`host` replaces `PLATFORM` and `LANGUAGE`** in the library and the examples.
 5. [ ] **Migrate** every fixture, golden, script, example and doc off `output`; remove `output`, `ir.Output`, `--lang`, and the spec's section. The test launcher keeps its own way to pick a platform's second language (gtk4 and win32 in C). Full rerecord.
 6. [ ] Before merge: `go tool verify` green, MR description, this file deleted.

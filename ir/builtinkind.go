@@ -96,6 +96,9 @@ const (
 	// FamilyProgram is `sngl:build`'s `program`: what an artifact holds, a
 	// host showing surfaces.
 	BuiltinFamilyProgram BuiltinKind = "familyProgram"
+	// App is `sngl:ui`'s `app`, the generic root: the platform a build is for
+	// overrides it as an artifact, a host and the main window.
+	BuiltinApp BuiltinKind = "app"
 	// TreeSpan is the inline rich-text family. A node hosting its members is a
 	// flow, which passReactivity makes the render slot where a target cannot
 	// render one among spans (slotFlows).
@@ -344,7 +347,7 @@ func AllBuiltinKinds() []BuiltinKind {
 		BuiltinFamilyOne, BuiltinFamilyOfFamilies, BuiltinFamilyRoot, BuiltinFamilySurface, BuiltinFamilyProgram, BuiltinFamilySpan, BuiltinFamilyShape, BuiltinFamilyImageSource,
 		BuiltinFamilyLanguage, BuiltinFamilyPlatform,
 		BuiltinErrorBoundary, BuiltinContext, BuiltinEffect,
-		BuiltinNavStack, BuiltinNavPage, BuiltinNavLink, BuiltinApplication,
+		BuiltinNavStack, BuiltinNavPage, BuiltinNavLink, BuiltinApplication, BuiltinApp,
 		BuiltinOutput, BuiltinGenInputs, BuiltinGenScheme, BuiltinCLink, BuiltinGenEmit, BuiltinGenNode, BuiltinGenRun, BuiltinGenBuild,
 		BuiltinCString, BuiltinCInt, BuiltinCDouble, BuiltinCBool, BuiltinCHeld, BuiltinText,
 		BuiltinFormatArgs, BuiltinFormatWith, BuiltinAppendFormatWith,
@@ -356,7 +359,7 @@ func AllBuiltinKinds() []BuiltinKind {
 // Valid reports whether the kind names a built-in (i.e. is not BuiltinNone and
 // not an unrecognized string).
 func (b BuiltinKind) Valid() bool {
-	return b == BuiltinAny || b.IsConstraint() || b == BuiltinApplication || b.IsPrimitive() || b.IsStringRepr() || b.IsUnit() || b.IsGeneric() ||
+	return b == BuiltinAny || b.IsConstraint() || b == BuiltinApplication || b == BuiltinApp || b.IsPrimitive() || b.IsStringRepr() || b.IsUnit() || b.IsGeneric() ||
 		b.IsSlotBound() || b.IsFamilyRole() || b.IsNode() || b.IsDirective() || b.IsEmitter() || b.IsCommand() || b.IsCMarshal() || b.IsConst() || b == BuiltinText || b == BuiltinCHeld ||
 		b == BuiltinFormatArgs || b == BuiltinFormatWith || b == BuiltinAppendFormatWith || b == BuiltinHTTPAnswer || b == BuiltinHTTPClosed
 }

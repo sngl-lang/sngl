@@ -1,0 +1,39 @@
+import marks "sngl:internal/marks"
+
+// A whole application, written once for every platform: what it is called,
+// and the content of its main window.
+//
+//     ui.app #calculator(name="Calculator", title="Calculator") {
+//         ui.vbox { … }
+//     }
+//
+// It is a root of a file and the generic one. Each platform implements it as
+// the artifact that platform builds, the host that runs in it and one window
+// holding the content, so a build is for the platform `--platform` names and
+// there is no default: a build that names none is an error listing them. The
+// language is the platform's own choice.
+//
+// It holds what every platform has. `name`, `icon`, `description`, `version`
+// and `id` describe the application and are each the artifact's option of
+// that name, where the platform has one; `color` is its brand color, a hex
+// string, where the platform takes one. The rest is the main window's:
+// `title`, `canGoBack`, `@back`, `@key` and `@error` are `window`'s.
+//
+// A program that wants an option of one platform's, a second window, or two
+// targets built differently writes the artifact and the host itself:
+// `go.binary #desktop { gtk4.app { … } }`.
+#[marks.builtin("app")]
+component app(
+    const name        string = "",
+    const icon        string = "",
+    const description string = "",
+    const version     string = "",
+    const id          string = "",
+    const color       string = "",
+    title             string = "",
+    canGoBack         bool = false,
+    @error(e error),
+    @back(),
+    @key(e KeyPress, stop func()),
+    content           ...component node,
+) root

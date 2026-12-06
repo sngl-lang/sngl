@@ -101,6 +101,19 @@ component app(
     surfaces      ...component ui.surface,
 ) build.program {}
 
+// The generic root on win32: a Go binary running this platform, showing one
+// window. A program built in C writes `c.binary` itself.
+component ui.app[platform](name, icon, description, version, title, canGoBack, @error, @back, @key, content) {
+    var shown = true
+    go.binary(name=name, icon=icon, description=description, version=version) {
+        app {
+            ui.window(title=title, :visible=shown, canGoBack=canGoBack, @error(e) { error(e) }, @back { back() }, @key(e, stop) { key(e, stop) }) {
+                content
+            }
+        }
+    }
+}
+
 // The `win32` node of a build directive: `output { c { win32() } }`.
 //
 // Every node is a window the runtime makes, and every operation on one a

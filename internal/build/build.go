@@ -107,6 +107,9 @@ func Emit(pkg *ir.Package, o Options) ([]Result, error) {
 	if targets, err = SelectTargets(targets, o.Targets); err != nil {
 		return nil, fmt.Errorf("%s: %w", o.Dir, err)
 	}
+	if len(targets) == 0 && hasApp(pkg) {
+		return nil, fmt.Errorf("%s: a ui.app is built for the platform --platform names, and none is named (available: %v)", o.Dir, codegen.Platforms())
+	}
 	if len(targets) == 0 {
 		return nil, fmt.Errorf("%s: no output target specified (use --lang/--platform flags or add an output node)", o.Dir)
 	}
@@ -134,6 +137,16 @@ func Emit(pkg *ir.Package, o Options) ([]Result, error) {
 		results = append(results, res)
 	}
 	return results, nil
+}
+
+// hasApp reports whether the package body holds a generic root, `ui.app`.
+func hasApp(pkg *ir.Package) bool {
+	for _, st := range pkg.Body {
+		if n, ok := st.(*ir.NodeInst); ok && n.Component.In(pkg) != nil && n.Component.In(pkg).Builtin == ir.BuiltinApp {
+			return true
+		}
+	}
+	return false
 }
 
 func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o Options) (res Result, err error) {

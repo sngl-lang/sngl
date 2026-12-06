@@ -78,6 +78,19 @@ component app(
     surfaces      ...component ui.surface,
 ) build.program {}
 
+// The generic root on gtk4: a Go binary running this platform, showing one
+// window. A program built in C writes `c.binary` itself.
+component ui.app[platform](name, icon, description, version, title, canGoBack, @error, @back, @key, content) {
+    var shown = true
+    go.binary(name=name, icon=icon, description=description, version=version) {
+        app {
+            ui.window(title=title, :visible=shown, canGoBack=canGoBack, @error(e) { error(e) }, @back { back() }, @key(e, stop) { key(e, stop) }) {
+                content
+            }
+        }
+    }
+}
+
 // Every node is a widget, held as its pointer. A protocol function handing a
 // node to GTK reaches the pointer through this.
 #[c.native("GtkWidget *")]

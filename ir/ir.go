@@ -1902,6 +1902,12 @@ func BuildBody(pkg *Package, out *Output) []Stmt {
 	if out != nil && out.Host != nil {
 		return out.Host.Children
 	}
+	// A generic root is built as itself: the platform's override of it is
+	// the artifact and the host, which the build takes apart once it is
+	// the body (dissolveArtifacts).
+	if out != nil && out.Node != nil {
+		return []Stmt{out.Node}
+	}
 	var artifacts map[Stmt]bool
 	for _, o := range pkg.Outputs {
 		if o.Node != nil {

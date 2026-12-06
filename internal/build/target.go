@@ -123,7 +123,9 @@ func ResolveTargets(pkg *ir.Package, cliLang, cliPlat string, cliOpts map[string
 		var base *ir.StructLit
 		t := Target{Lang: cliLang, Platform: cliPlat}
 		for _, o := range pkg.Outputs {
-			if o.Lang == cliLang && o.Platform == cliPlat {
+			// A generic root is the platform's, in whichever of its
+			// languages the command line chose.
+			if o.Platform == cliPlat && (o.Lang == cliLang || o.Node != nil && o.Host == nil) {
 				base = o.Options
 				if o.Node != nil {
 					t.Name, t.Output = o.Name, o

@@ -40,6 +40,17 @@ component app(
     surfaces            ...component ui.surface,
 ) root {}
 
+// The generic root on android: the application, showing one window. Its `id`
+// is the package.
+component ui.app[platform](name, icon, description, version, id, color, title, canGoBack, @error, @back, @key, content) {
+    var shown = true
+    app(name=name, icon=icon, description=description, version=version, package=id, color=color) {
+        ui.window(title=title, :visible=shown, canGoBack=canGoBack, @error(e) { error(e) }, @back { back() }, @key(e, stop) { key(e, stop) }) {
+            content
+        }
+    }
+}
+
 // The `android` node of a build directive:
 // `output { kotlin { android(main = true) } }`.
 // Compose brackets a keyed lifetime itself: DisposableEffect is the same
