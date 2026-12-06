@@ -122,6 +122,9 @@ targets in parallel) is not a saving.
   package in every program costs generated code about one part in a hundred
   over the golden suite: a helper is inlined into a target's function where
   it used to stay a call in the programs that did not import the platform.
+  A build pays for it too: about three points of what `Emit` allocates in
+  bytes, four of its allocations, and four seconds of the golden suite's
+  sixty.
 - **`ir.RewriteTypes` was a third of what a build allocated**, for the set of
   pointers it had visited, made afresh on each of half a dozen walks. The set
   and the per-type plans are kept between walks (`typeRewriters`), a type is
