@@ -14,7 +14,7 @@ func TestEmitMergeFuncsJS(t *testing.T) {
 		{Name: "name", Type: ir.TypString},
 		{Name: "tags", Type: ir.ListOf(ir.TypString)},
 	}}
-	out := EmitMergeFuncs([]*ir.StructDef{sd}, []ir.MergeSet{{Struct: sd, Field: "name"}})
+	out := EmitMergeFuncs(nil, []*ir.StructDef{sd}, []ir.MergeSet{{Struct: sd, Field: "name"}})
 	for _, want := range []string{
 		"function __merge_Style(base, ov) {",
 		"const r = { ...base };",

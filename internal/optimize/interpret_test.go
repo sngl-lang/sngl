@@ -24,7 +24,7 @@ func TestIRFromValue_Primitives(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := irFromValue(tt.val, nil)
+			got := irFromValue(nil, tt.val, nil)
 			lit, ok := got.(*ir.Literal)
 			if !ok {
 				t.Fatalf("got %T, want *ir.Literal", got)
@@ -51,13 +51,13 @@ func TestIRFromValue_Struct(t *testing.T) {
 	}{{"r", 255}, {"g", 128}, {"b", 64}, {"a", 255}} {
 		val.Set(f.name, f.v)
 	}
-	got := irFromValue(val, nil)
+	got := irFromValue(nil, val, nil)
 	sl, ok := got.(*ir.StructLit)
 	if !ok {
 		t.Fatalf("got %T, want *ir.StructLit", got)
 	}
-	if sl.Def != def {
-		t.Errorf("Def = %v, want the declaration the value carried", sl.Def)
+	if sl.Def.Raw != def {
+		t.Errorf("Def = %v, want the declaration the value carried", sl.Def.Raw)
 	}
 	var names []string
 	for _, f := range sl.Fields {
@@ -75,7 +75,7 @@ func TestIRFromValue_Struct(t *testing.T) {
 // which is a different type with different codegen; nothing told the two apart
 // while both were a Go map.
 func TestIRFromValue_Map(t *testing.T) {
-	got := irFromValue(map[string]any{"b": 2, "a": 1}, nil)
+	got := irFromValue(nil, map[string]any{"b": 2, "a": 1}, nil)
 	ml, ok := got.(*ir.MapLitIR)
 	if !ok {
 		t.Fatalf("got %T, want *ir.MapLitIR", got)
@@ -90,7 +90,7 @@ func TestIRFromValue_Map(t *testing.T) {
 
 func TestIRFromValue_Slice(t *testing.T) {
 	val := []any{1, 2, 3}
-	got := irFromValue(val, nil)
+	got := irFromValue(nil, val, nil)
 	ll, ok := got.(*ir.ListLit)
 	if !ok {
 		t.Fatalf("got %T, want *ir.ListLit", got)
@@ -101,7 +101,7 @@ func TestIRFromValue_Slice(t *testing.T) {
 }
 
 func TestIRFromValue_Nil(t *testing.T) {
-	got := irFromValue(nil, nil)
+	got := irFromValue(nil, nil, nil)
 	lit, ok := got.(*ir.Literal)
 	if !ok || lit.Value != "null" {
 		t.Errorf("got %v, want null Literal", got)

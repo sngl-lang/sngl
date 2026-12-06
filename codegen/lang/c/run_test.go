@@ -176,7 +176,7 @@ func translate(t *testing.T, src []byte) []byte {
 			t.Fatalf("check: %s", d.Msg)
 		}
 	}
-	pkg = ir.ClonePackageFor(pkg, "none", "c")
+	pkg = ir.BuildOf(pkg, "none", "c")
 	// main.c calls the fixture's functions, which the IR cannot see, so a
 	// test calling each stands for it: a test is a root the shake keeps
 	// what it reaches from, and is itself never written.
@@ -202,7 +202,7 @@ func translate(t *testing.T, src []byte) []byte {
 		if slices.ContainsFunc(args, func(a ir.CallArg) bool { return a.Value == nil }) {
 			continue
 		}
-		keep.Block = append(keep.Block, &ir.CallStmt{Call: &ir.Call{Func: fn, Type: fn.Return, Args: args}})
+		keep.Block = append(keep.Block, &ir.CallStmt{Call: &ir.Call{Func: ir.RefTo(fn), Type: fn.Return, Args: args}})
 	}
 	pkg.Funcs = append(pkg.Funcs, keep)
 	feats, err := codegen.CapsFor("c", "none")

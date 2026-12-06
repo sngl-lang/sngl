@@ -53,13 +53,13 @@ func (jc *JsIRContext) Literal(n *ir.Literal) string { return jc.evalLiteral(n) 
 func (jc *JsIRContext) Ident(n *ir.Ident) string     { return jc.evalIdent(n) }
 
 func (jc *JsIRContext) Binary(n *ir.Binary, left, right string) string {
-	if out, ok := multiBaseUnitBinaryJS(n, left, right); ok {
+	if out, ok := multiBaseUnitBinaryJS(jc.Ctx.Pkg, n, left, right); ok {
 		return out
 	}
-	if out, ok := colorEqualJS(n, left, right); ok {
+	if out, ok := colorEqualJS(jc.Ctx.Pkg, n, left, right); ok {
 		return out
 	}
-	if out, ok := enumEqualJS(n, left, right); ok {
+	if out, ok := enumEqualJS(jc.Ctx.Pkg, n, left, right); ok {
 		return out
 	}
 	if n.Op == ast.BinDiv && isIntIR(n.Left) && isIntIR(n.Right) {
@@ -97,7 +97,7 @@ func (jc *JsIRContext) Select(n *ir.Select, operand string) string {
 			return operand + ".size"
 		}
 	}
-	if ir.PayloadEnum(n.Operand.ExprType()) != nil {
+	if ir.PayloadEnum(jc.Ctx.Pkg, n.Operand.ExprType()) != nil {
 		return enumSelectJS(n.Field, operand)
 	}
 	return operand + "." + jc.fieldKey(n)
@@ -108,7 +108,7 @@ func (jc *JsIRContext) Select(n *ir.Select, operand string) string {
 // a second, lowercase property alongside the one the module declared.
 func (jc *JsIRContext) fieldKey(n *ir.Select) string {
 	if t := n.Operand.ExprType(); t != nil && t.Kind == ir.TypeStruct {
-		sd, _ := t.Decl.(*ir.StructDef)
+		sd, _ := t.Decl.In(jc.Ctx.Pkg).(*ir.StructDef)
 		return jsFieldKey(sd, n.Field)
 	}
 	return n.Field
@@ -123,7 +123,7 @@ func (jc *JsIRContext) ListLit(_ *ir.ListLit, elems []string) string {
 	return "[" + strings.Join(elems, ", ") + "]"
 }
 func (jc *JsIRContext) MapLit(n *ir.MapLitIR, keys, vals []string) string {
-	if isPluralKeyMapType(n.Type) {
+	if isPluralKeyMapType(jc.Ctx.Pkg, n.Type) {
 		var b strings.Builder
 		b.WriteString("{")
 		for i := range keys {
@@ -162,7 +162,7 @@ func (jc *JsIRContext) StructLit(n *ir.StructLit, fieldStrs []string) string {
 		if f.Spread {
 			panic("javascript: struct spread must be lowered by flatten_struct_spread")
 		}
-		parts[i] = jsFieldKey(n.Def, f.Name) + ": " + fieldStrs[i]
+		parts[i] = jsFieldKey(n.Def.In(jc.Ctx.Pkg), f.Name) + ": " + fieldStrs[i]
 	}
 	return "{" + strings.Join(parts, ", ") + "}"
 }
@@ -267,7 +267,7 @@ func (jc *JsIRContext) CallStmtLines(n *ir.CallStmt) []string {
 // raiseFailure turns a bubbling `fails` native's exception into a raise, so the
 // catch block around it takes it for one.
 func (jc *JsIRContext) raiseFailure(call *ir.Call) []string {
-	if call.ErrorMode != ir.ErrorBubble || call.Func == nil || !call.Func.HasErrorReturn {
+	if call.ErrorMode != ir.ErrorBubble || call.Func.In(jc.Ctx.Pkg) == nil || !call.Func.In(jc.Ctx.Pkg).HasErrorReturn {
 		return nil
 	}
 	return []string{
@@ -295,7 +295,7 @@ func (jc *JsIRContext) catchAtCall(call *ir.Call) []string {
 		"\t" + jc.EvalExpr(call),
 		"} catch (__err) {",
 	}
-	if call.Func == nil || !call.Func.HasErrorReturn {
+	if call.Func.In(jc.Ctx.Pkg) == nil || !call.Func.In(jc.Ctx.Pkg).HasErrorReturn {
 		lines = append(lines, "\tif (__err?.kind === undefined) throw __err;")
 	}
 	if len(handler.Func.Params) > 0 {
@@ -445,7 +445,7 @@ func (jc *JsIRContext) shadowedState(n *ir.Ident) (string, bool) {
 	if jc.Ctx.ClosureMethods {
 		return "", false
 	}
-	if _, ok := jc.Ctx.ShadowedStateVar(n.Sym); !ok {
+	if _, ok := jc.Ctx.ShadowedStateVar(n.Sym.In(jc.Ctx.Pkg)); !ok {
 		return "", false
 	}
 	return jc.stateRecv() + "." + n.Name, true
@@ -470,10 +470,10 @@ func (jc *JsIRContext) Scoped(name string) irwalk.Renderer { return jc.WithLocal
 // handler effect analysis resolved. Only error.raise is recognized; anything
 // else returns nil and falls back to the normal call path.
 func (jc *JsIRContext) evalErrorAwareCall(call *ir.Call) []string {
-	if call == nil || call.Func == nil {
+	if call == nil || call.Func.In(jc.Ctx.Pkg) == nil {
 		return nil
 	}
-	if !ir.IsErrorRaiseFunc(call.Func) {
+	if !ir.IsErrorRaiseFunc(call.Func.In(jc.Ctx.Pkg)) {
 		return nil
 	}
 	msg := `""`
@@ -556,7 +556,7 @@ func (jc *JsIRContext) emitHandlerInvoke(evt string, handler *ir.EventHandler) [
 // evalLiteral defers to the package-level translateIRLiteral so the IRContext
 // and lang-translator paths stay identical.
 func (jc *JsIRContext) evalLiteral(n *ir.Literal) string {
-	return translateIRLiteral(n)
+	return translateIRLiteral(jc.Ctx.Pkg, n)
 }
 
 func (jc *JsIRContext) evalIdent(n *ir.Ident) string {
@@ -574,10 +574,10 @@ func (jc *JsIRContext) evalIdent(n *ir.Ident) string {
 		}
 	}
 	if n.Member != "" {
-		if ir.PayloadEnum(n.Type) != nil {
+		if ir.PayloadEnum(jc.Ctx.Pkg, n.Type) != nil {
 			return enumLitJS(n.Member, "")
 		}
-		if src, ok := nativeEnumMemberJS(n.Type, n.Member); ok {
+		if src, ok := nativeEnumMemberJS(jc.Ctx.Pkg, n.Type, n.Member); ok {
 			return src
 		}
 		return fmt.Sprintf("%q", n.Member)
@@ -588,7 +588,7 @@ func (jc *JsIRContext) evalIdent(n *ir.Ident) string {
 	// synthesized one is promoted with the rest, so a context provider inside
 	// an imported component declared `state.__ctx_depth_1` and read a bare
 	// `__ctx_depth` that nothing bound.
-	if v, ok := n.Sym.(*ir.Var); ok && v.NodeHandle && jc.Ctx.NodeVar != nil {
+	if v, ok := n.Sym.In(jc.Ctx.Pkg).(*ir.Var); ok && v.NodeHandle && jc.Ctx.NodeVar != nil {
 		if el, ok := jc.Ctx.NodeVar(n); ok {
 			return el
 		}
@@ -603,14 +603,14 @@ func (jc *JsIRContext) evalIdent(n *ir.Ident) string {
 	// node.
 	//
 	// passNoImplicitRecv's synthesized receiver renders as `state`.
-	if _, ok := n.Sym.(*ir.Component); ok {
+	if _, ok := n.Sym.In(jc.Ctx.Pkg).(*ir.Component); ok {
 		return "state"
 	}
 	if host, ok := jc.hostValueIdent(n); ok {
 		return host
 	}
 	name := n.Name
-	if jc.EventVar != "" && jc.EventParam != nil && n.Sym == jc.EventParam {
+	if jc.EventVar != "" && jc.EventParam != nil && n.Sym.In(jc.Ctx.Pkg) == jc.EventParam {
 		return jc.EventVar
 	}
 	if field, ok := jc.shadowedState(n); ok {
@@ -648,11 +648,11 @@ func (jc *JsIRContext) evalIdent(n *ir.Ident) string {
 // the value its declaration gives it, and that value is what the module's own
 // code compares against. Which of the two applies is the scheme's answer, read
 // off Origin the way jsFieldKey reads it for a field.
-func nativeEnumMemberJS(t *ir.Type, member string) (string, bool) {
+func nativeEnumMemberJS(pkg *ir.Package, t *ir.Type, member string) (string, bool) {
 	if t == nil || t.Kind != ir.TypeEnum {
 		return "", false
 	}
-	ed, _ := t.Decl.(*ir.EnumDef)
+	ed, _ := t.Decl.In(pkg).(*ir.EnumDef)
 	if ed == nil || !jsscheme.DeclaredHere(ed.Foreign) {
 		return "", false
 	}
@@ -688,7 +688,7 @@ func (jc *JsIRContext) evalCall(n *ir.Call) string {
 	if out, ok := jc.lifetimeCall(n); ok {
 		return out
 	}
-	if out, _, ok := codegen.EmitIntrinsicCall(langJS, jc.Ctx.Platform, n, jc.EvalExpr); ok {
+	if out, _, ok := codegen.EmitIntrinsicCall(jc.Ctx.Pkg, langJS, jc.Ctx.Platform, n, jc.EvalExpr); ok {
 		// The style intrinsic's expansion names a page helper. Recorded here
 		// because the expansion is a package-level registration with no access
 		// to the per-build Emission, and this is the one place that knows the
@@ -702,34 +702,34 @@ func (jc *JsIRContext) evalCall(n *ir.Call) string {
 	// module → name binding for top-level `import * as` emission. Only for a
 	// declaration JavaScript has: a #[foreign] mark naming another language
 	// would otherwise rewrite the call to a name nothing here declares.
-	if n.Func != nil && jsscheme.CallsHere(n.Func.Foreign) {
+	if n.Func.In(jc.Ctx.Pkg) != nil && jsscheme.CallsHere(n.Func.In(jc.Ctx.Pkg).Foreign) {
 		return jc.evalNativeCall(n)
 	}
 	if out, ok := jc.evalCreateComponent(n); ok {
 		return out
 	}
-	if n.Qualifier != nil && n.Func != nil {
+	if n.Qualifier != nil && n.Func.In(jc.Ctx.Pkg) != nil {
 		if out, ok := jc.evalQualifiedCall(n); ok {
 			return out
 		}
 	}
 	// A member nothing declares -- an import that resolved to no package --
 	// is named as the call site wrote it.
-	if n.Qualifier != nil && n.Func == nil {
+	if n.Qualifier != nil && n.Func.In(jc.Ctx.Pkg) == nil {
 		return n.QualifiedName() + "(" + strings.Join(jc.evalCallArgs(n.Args), ", ") + ")"
 	}
 	if n.Receiver != nil {
 		return jc.evalNamespaceCall(n)
 	}
-	if n.Func != nil && n.Func.IsMethod() {
+	if n.Func.In(jc.Ctx.Pkg) != nil && n.Func.In(jc.Ctx.Pkg).IsMethod() {
 		return jc.evalTypeMethodCall(n)
 	}
-	if n.Func != nil {
-		fname := n.Func.Name
+	if n.Func.In(jc.Ctx.Pkg) != nil {
+		fname := n.Func.In(jc.Ctx.Pkg).Name
 		args := jc.evalCallArgs(n.Args)
-		codegen.RequireIntrinsicFallback(langJS, n)
+		codegen.RequireIntrinsicFallback(jc.Ctx.Pkg, langJS, n)
 		call := fname + "(" + strings.Join(args, ", ") + ")"
-		if n.Func.IsAsync && !n.Detached {
+		if n.Func.In(jc.Ctx.Pkg).IsAsync && !n.Detached {
 			call = "await " + call
 		}
 		return call
@@ -746,10 +746,10 @@ func (jc *JsIRContext) evalCall(n *ir.Call) string {
 }
 
 func (jc *JsIRContext) evalNativeCall(n *ir.Call) string {
-	mod := n.Func.Foreign.Path
-	name := n.Func.Foreign.Name
+	mod := n.Func.In(jc.Ctx.Pkg).Foreign.Path
+	name := n.Func.In(jc.Ctx.Pkg).Foreign.Name
 	if name == "" {
-		name = n.Func.Name
+		name = n.Func.In(jc.Ctx.Pkg).Name
 	}
 	bundled := isBundledNativePkg(jc.Ctx.Pkg, mod)
 	if bundled {
@@ -767,14 +767,14 @@ func (jc *JsIRContext) evalNativeCall(n *ir.Call) string {
 	switch {
 	// `method` says the identifier is a method of its first argument, which is
 	// the only shape a DOM API has: `ctx.arc(x, y, r)`, never `arc(ctx, …)`.
-	case n.Func.NativeMethod && len(args) > 0:
+	case n.Func.In(jc.Ctx.Pkg).NativeMethod && len(args) > 0:
 		call = args[0] + "." + jsMethodTail(name) + "(" + strings.Join(args[1:], ", ") + ")"
 	case bundled:
 		call = codegen.NativeAlias(mod) + "." + name + "(" + strings.Join(args, ", ") + ")"
 	default:
 		call = name + "(" + strings.Join(args, ", ") + ")"
 	}
-	if n.Func.IsAsync && !n.Detached {
+	if n.Func.In(jc.Ctx.Pkg).IsAsync && !n.Detached {
 		call = "await " + call
 	}
 	return call
@@ -842,7 +842,7 @@ func (jc *JsIRContext) registerNativeImport(mod, name string) {
 // evalCreateComponent is lower.CreateComponent(comp, props), which builds a
 // component instance: __cf_<name>(props).
 func (jc *JsIRContext) evalCreateComponent(n *ir.Call) (string, bool) {
-	if !ir.IsNodeOpCall(n) || n.Func.Intrinsic != "CreateComponent" {
+	if !ir.IsNodeOpCall(n) || n.Func.In(jc.Ctx.Pkg).Intrinsic != "CreateComponent" {
 		return "", false
 	}
 	if len(n.Args) != 2 {
@@ -852,7 +852,7 @@ func (jc *JsIRContext) evalCreateComponent(n *ir.Call) (string, bool) {
 	if !ok {
 		return "/* CreateComponent: arg[0] not an Ident */", true
 	}
-	comp, ok := compIdent.Sym.(*ir.Component)
+	comp, ok := compIdent.Sym.In(jc.Ctx.Pkg).(*ir.Component)
 	if !ok {
 		return "/* CreateComponent: arg[0].Sym not a Component */", true
 	}
@@ -864,7 +864,7 @@ func (jc *JsIRContext) evalCreateComponent(n *ir.Call) (string, bool) {
 // emitted into this very module, so for one of those the alias names nothing
 // and the call is an ordinary one: false.
 func (jc *JsIRContext) evalQualifiedCall(n *ir.Call) (string, bool) {
-	fname := n.Func.Name
+	fname := n.Func.In(jc.Ctx.Pkg).Name
 	qualName := n.Qualifier.Name + "." + fname
 	args := jc.evalCallArgs(n.Args)
 	// An i18n.* entry point maps to the runtime's module object.
@@ -873,13 +873,13 @@ func (jc *JsIRContext) evalQualifiedCall(n *ir.Call) (string, bool) {
 			return result, true
 		}
 	}
-	if n.Func.Foreign.Path == "" {
+	if n.Func.In(jc.Ctx.Pkg).Foreign.Path == "" {
 		return "", false
 	}
 	// A native import JavaScript does not call here: named through its alias.
-	codegen.RequireIntrinsicFallback(langJS, n)
+	codegen.RequireIntrinsicFallback(jc.Ctx.Pkg, langJS, n)
 	call := qualName + "(" + strings.Join(args, ", ") + ")"
-	if n.Func.IsAsync && !n.Detached {
+	if n.Func.In(jc.Ctx.Pkg).IsAsync && !n.Detached {
 		call = "await " + call
 	}
 	return call, true
@@ -889,12 +889,12 @@ func (jc *JsIRContext) evalNamespaceCall(n *ir.Call) string {
 	receiver := jc.EvalExpr(n.Receiver)
 	args := jc.evalCallArgs(n.Args)
 
-	if n.Func != nil {
-		fname := n.Func.Name
+	if n.Func.In(jc.Ctx.Pkg) != nil {
+		fname := n.Func.In(jc.Ctx.Pkg).Name
 		// A package function called through its import has no receiver on the
 		// declaration — the namespace is the alias at the call site. Name it
 		// from there so a qualified call reads the same either way.
-		receiverName := n.Func.RecvName()
+		receiverName := n.Func.In(jc.Ctx.Pkg).RecvName()
 		qualName := receiverName + "." + fname
 
 		allArgs := append([]string{receiver}, args...)
@@ -904,7 +904,7 @@ func (jc *JsIRContext) evalNamespaceCall(n *ir.Call) string {
 		// Only for a receiver whose type the checker could not resolve. With an id
 		// in hand the registry is the answer, and its absence has to reach
 		// RequireIntrinsicFallback rather than be hidden by a name match.
-		if nameMatchable(n.Func) {
+		if nameMatchable(n.Func.In(jc.Ctx.Pkg)) {
 			if result := jsBuiltinMethodFromArgs("*."+fname, allArgs); result != "" {
 				return result
 			}
@@ -918,7 +918,7 @@ func (jc *JsIRContext) evalNamespaceCall(n *ir.Call) string {
 		// type-method path uses).
 		// Nothing above recognized it, so this is the generic emission and
 		// the same guard the other paths carry applies.
-		codegen.RequireIntrinsicFallback(langJS, n)
+		codegen.RequireIntrinsicFallback(jc.Ctx.Pkg, langJS, n)
 		var call string
 		if jc.Ctx != nil && jc.Ctx.Pkg != nil && jc.userFuncMatches(receiverName, fname) {
 			jsName := strings.ReplaceAll(qualName, ".", "_")
@@ -926,7 +926,7 @@ func (jc *JsIRContext) evalNamespaceCall(n *ir.Call) string {
 		} else {
 			call = receiver + "." + fname + "(" + strings.Join(args, ", ") + ")"
 		}
-		if n.Func.IsAsync && !n.Detached {
+		if n.Func.In(jc.Ctx.Pkg).IsAsync && !n.Detached {
 			call = "await " + call
 		}
 		return call
@@ -971,15 +971,15 @@ func (jc *JsIRContext) userFuncMatches(receiver, name string) bool {
 }
 
 func (jc *JsIRContext) evalTypeMethodCall(n *ir.Call) string {
-	method := n.Func.Name
-	receiverName := n.Func.RecvName()
+	method := n.Func.In(jc.Ctx.Pkg).Name
+	receiverName := n.Func.In(jc.Ctx.Pkg).RecvName()
 	qualName := receiverName + "." + method
 
 	args := jc.evalCallArgs(n.Args)
 	if jc.Ctx != nil && jc.Ctx.ClosureMethods && jc.Ctx.Component != nil &&
-		slices.Contains(jc.Ctx.Component.Funcs, n.Func) && len(args) > 0 {
+		slices.Contains(jc.Ctx.Component.Funcs, n.Func.In(jc.Ctx.Pkg)) && len(args) > 0 {
 		call := method + "(" + strings.Join(args[1:], ", ") + ")"
-		if n.Func.IsAsync && !n.Detached {
+		if n.Func.In(jc.Ctx.Pkg).IsAsync && !n.Detached {
 			call = "await " + call
 		}
 		return call
@@ -990,7 +990,7 @@ func (jc *JsIRContext) evalTypeMethodCall(n *ir.Call) string {
 	// Only for a receiver whose type the checker could not resolve. With an id
 	// in hand the registry is the answer, and its absence has to reach
 	// RequireIntrinsicFallback rather than be hidden by a name match.
-	if nameMatchable(n.Func) {
+	if nameMatchable(n.Func.In(jc.Ctx.Pkg)) {
 		if result := jsBuiltinMethodFromArgs("*."+method, args); result != "" {
 			return result
 		}
@@ -1012,7 +1012,7 @@ func (jc *JsIRContext) evalTypeMethodCall(n *ir.Call) string {
 		}
 	}
 
-	codegen.RequireIntrinsicFallback(langJS, n)
+	codegen.RequireIntrinsicFallback(jc.Ctx.Pkg, langJS, n)
 	if len(args) >= 1 {
 		recv := args[0]
 		rest := args[1:]
@@ -1045,10 +1045,10 @@ func (jc *JsIRContext) evalConversion(n *ir.Conversion) string {
 			// translateIRConversion. The plain-call string(x) path flags it
 			// too; without this, an ir.Conversion-to-string would drop the
 			// `function String(v)` helper once emitJSFunc/exprToJS migrate.
-			if s, ok := UnitToString(n, operand); ok {
+			if s, ok := UnitToString(jc.Ctx.Pkg, n, operand); ok {
 				return s
 			}
-			if s, _, ok := codegen.ColorStringConversion(langJS, n, jc.EvalExpr); ok {
+			if s, _, ok := codegen.ColorStringConversion(jc.Ctx.Pkg, langJS, n, jc.EvalExpr); ok {
 				return s
 			}
 			if jc.Ctx != nil && jc.Ctx.Helpers != nil {
@@ -1329,7 +1329,7 @@ func (jc *JsIRContext) EmitFuncDef(fn *ir.Func) []string {
 // has one. Nothing is emitted for the declaration. Asked on the read and the
 // write path both, a host var being assignable.
 func (jc *JsIRContext) hostValueIdent(n *ir.Ident) (string, bool) {
-	v, ok := n.Sym.(*ir.Var)
+	v, ok := n.Sym.In(jc.Ctx.Pkg).(*ir.Var)
 	if !ok || !ir.IsHostValue(v) {
 		return "", false
 	}

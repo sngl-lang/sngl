@@ -69,15 +69,15 @@ func PackageStateFuncs(pkg *ir.Package) map[*ir.Func]bool {
 				// A node's `#id` handle is kept wherever the target keeps the
 				// tree -- a Model field on the Go targets -- so reading one
 				// reaches into the scope as a state var does.
-				if v, isVar := e.Sym.(*ir.Var); state[e.Sym] || (isVar && v.NodeHandle) {
+				if v, isVar := e.Sym.In(pkg).(*ir.Var); state[e.Sym.In(pkg)] || (isVar && v.NodeHandle) {
 					touches[fn] = true
 				}
-				if callee, ok := e.Sym.(*ir.Func); ok {
+				if callee, ok := e.Sym.In(pkg).(*ir.Func); ok {
 					calls[fn] = append(calls[fn], callee)
 				}
 			case *ir.Call:
-				if e.Func != nil {
-					calls[fn] = append(calls[fn], e.Func)
+				if e.Func.In(pkg) != nil {
+					calls[fn] = append(calls[fn], e.Func.In(pkg))
 				}
 				// A boundary's or window's handler is inlined at the call it
 				// catches, and ir.Walk does not follow ResolvedHandler there.

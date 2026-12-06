@@ -76,7 +76,7 @@ func MustWriteDecl(sym Symbol, what string) {
 }
 
 func (d *DeclInfo) mustWrite(what string) {
-	if d.Frozen {
+	if d.Frozen || d.Shared() {
 		panic(fmt.Sprintf("ir: %s writes %s, which is frozen", what, d.PkgPath()))
 	}
 }

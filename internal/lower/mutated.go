@@ -55,7 +55,7 @@ func writtenVars(pkg *ir.Package) map[*ir.Var]bool {
 			case *ir.Index:
 				e = x.Operand
 			case *ir.Ident:
-				if v, ok := x.Sym.(*ir.Var); ok {
+				if v, ok := x.Sym.In(pkg).(*ir.Var); ok {
 					out[v] = true
 				}
 				return
@@ -79,12 +79,12 @@ func writtenVars(pkg *ir.Package) map[*ir.Var]bool {
 		case *ir.Toggle:
 			mark(s.Target)
 		case *ir.Call:
-			if s.Func == nil {
+			if s.Func.In(pkg) == nil {
 				return nil
 			}
 			// A pass's call of an intrinsic (ir.IntrinsicMethod) carries no
 			// marks: the intrinsic's own says whether it writes.
-			if def := ir.LookupIntrinsic(s.Func.Intrinsic); !s.Func.MutatesReceiver && (def == nil || !def.MutatesReceiver) {
+			if def := ir.LookupIntrinsic(s.Func.In(pkg).Intrinsic); !s.Func.In(pkg).MutatesReceiver && (def == nil || !def.MutatesReceiver) {
 				return nil
 			}
 			// The declaration says this call writes through its argument,

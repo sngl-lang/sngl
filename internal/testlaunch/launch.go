@@ -95,13 +95,13 @@ func Run(ctx context.Context, pkg *ir.Package, cfg Config) (results []*codegen.T
 			testFns = append(testFns, f)
 		}
 	}
-	groups := testharness.GroupIR(testFns)
+	groups := testharness.GroupIR(pkg, testFns)
 
 	for _, group := range groups {
 		// Each group lowers its own clone, the way each build target does: the
 		// pipeline mutates in place, and two groups do not agree on what the
 		// root is.
-		groupPkg := ir.ClonePackageFor(pkg, plat.PlatformIdentifier(), LangIdent(lang))
+		groupPkg := ir.BuildOf(pkg, plat.PlatformIdentifier(), LangIdent(lang))
 		build.IsolateRootComponent(groupPkg, group.Component)
 		if err := build.Refuse(groupPkg, build.Target{Lang: LangIdent(lang), Platform: plat.PlatformIdentifier()}); err != nil {
 			return results, err
@@ -214,7 +214,7 @@ func launchOneGroup(ctx context.Context, cfg Config, launcher codegen.TestLaunch
 
 	// The launcher compiles outside the language node's own command, so it is
 	// handed the options with their defaults as this build reads them.
-	launchOpts, err := build.ResolveOptions(build.Target{Lang: LangIdent(lang), Platform: plat.PlatformIdentifier(), Options: opts, Release: cfg.Release})
+	launchOpts, err := build.ResolveOptions(pkg, build.Target{Lang: LangIdent(lang), Platform: plat.PlatformIdentifier(), Options: opts, Release: cfg.Release})
 	if err != nil {
 		return nil, err
 	}

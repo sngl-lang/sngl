@@ -83,13 +83,19 @@ type Package struct {
 	// as the check found them. Each package owns its overrides, so a build
 	// installs these on its copy beside the program's own (InstallOverlay).
 	Targets Overlay `json:"-"`
-	// Overridden is each declaration of a build's copy (ClonePackageFor) that
+	// Overridden is each declaration of a build's package (BuildOf) that
 	// carries an override for the target OverriddenFor names, in the order
 	// the copy was made. Specialization swaps these and asks no symbol table.
 	Overridden    []Symbol `json:"-"`
 	OverriddenFor string   `json:"-"`
 	// Frozen says the check that loaded the package has ended (Freeze).
 	Frozen bool `json:"-"`
+	// Swept says a shared build has marked everything under the package
+	// frozen (NewBuild).
+	Swept bool `json:"-"`
+	// Build is the shared build this package is the working copy of, nil for
+	// a checked package and for a clone (NewBuild, Of).
+	Build *Build `json:"-"`
 	// Origin is where a package the program reads by path came from: the
 	// program's own, a directory import, a fetched one. Nil for a library
 	// package and a native scheme's shell. A build-time function asks it who
@@ -135,6 +141,21 @@ type Package struct {
 	// package — by user code via `&v`, or by NoLambda's lifter when emitting
 	// mutable-capture init. NoRef reads this set to decide which Vars to box.
 	AddressedVars map[*Var]bool
+	// RuntimeInstances is each component the inliner met an instantiation of
+	// it could not flatten -- one inside reactive control flow, or in a
+	// recursive cycle -- so instances of it are built while the program runs
+	// (RuntimeInstance, MarkRuntimeInstance).
+	//
+	// Recorded by the pass that made the decision, because nothing downstream
+	// can retell it: a component stays on Package.Components for several
+	// reasons, and "still declared" is not the same question as "instantiated
+	// at run time". Answering the first for the second gave a factory to every
+	// component the page renders as markup.
+	//
+	// Held by the build's package rather than written on the component: it is
+	// a fact about the program, and a library component reads the same for
+	// every program that reaches it.
+	RuntimeInstances map[*Component]bool `json:"-"`
 	// MutatedVars records every Var that is written after it is bound --
 	// assigned to, assigned through (a field or an element of it), had its
 	// address taken, or handed to a call that writes through its argument.
@@ -273,7 +294,7 @@ func (p *Package) RootMounts() []Stmt {
 	var out []Stmt
 	for _, st := range p.Body {
 		cs, ok := st.(*CallStmt)
-		if ok && cs.Call != nil && slices.Contains(p.Mounts, cs.Call.Func) {
+		if ok && cs.Call != nil && slices.Contains(p.Mounts, cs.Call.Func.In(p)) {
 			out = append(out, st)
 		}
 	}
@@ -443,13 +464,13 @@ func IsDataMember(c *Component) bool {
 // question: a member declaring the props may compose others too, and either
 // kind is inlined where its family's members are collected.
 func IsFamilyValue(c *Component) bool {
-	if c == nil || c.Family == nil {
+	if c == nil || c.Family.Raw == nil {
 		return false
 	}
-	if len(c.Family.Props) == 0 {
+	if len(c.Family.Raw.Props) == 0 {
 		return true
 	}
-	for _, fp := range c.Family.Props {
+	for _, fp := range c.Family.Raw.Props {
 		for _, p := range c.Props {
 			if p.Name == fp.Name {
 				return true
@@ -463,7 +484,7 @@ func IsFamilyValue(c *Component) bool {
 // member of `build.family`. The family of families is the one declaration that
 // is a member of itself, which is what its #[builtin("familyOfFamilies")] mark says.
 func (c *Component) IsFamily() bool {
-	return c != nil && c.Family != nil && c.Family.Builtin == BuiltinFamilyOfFamilies
+	return c != nil && c.Family.Raw != nil && c.Family.Raw.Builtin == BuiltinFamilyOfFamilies
 }
 
 // isFamilyRole reports whether f is the family carrying kind. The roles a phase
@@ -486,7 +507,6 @@ func IsImageSourceFamily(f *Component) bool { return isFamilyRole(f, BuiltinFami
 // IsRootFamily reports whether f is the family a package body accepts.
 func IsRootFamily(f *Component) bool { return isFamilyRole(f, BuiltinFamilyRoot) }
 
-// TypeFamily is the family t names in a return position or a slot, or nil.
 // FamilyArgs is what a member's type, at the type arguments it carries, hands
 // its family's type parameters: `page[Pkg, Meta]` is a `_page[Meta]`. A
 // member written bare is its defaults, as a struct type is.
@@ -510,11 +530,13 @@ func FamilyArgs(m *Component, args []*Type) []*Type {
 	return out
 }
 
-func TypeFamily(t *Type) *Component {
+// TypeFamily is the family t names in a return position or a slot, as v
+// holds it, or nil.
+func TypeFamily(v View, t *Type) *Component {
 	if t == nil || t.Kind != TypeComponent {
 		return nil
 	}
-	if f, ok := t.Decl.(*Component); ok && (f.IsFamily() || f.Data) {
+	if f, ok := t.Decl.In(v).(*Component); ok && (f.IsFamily() || f.Data) {
 		return f
 	}
 	return nil
@@ -525,6 +547,9 @@ func (p *Package) UsesDrawShapes() bool { return p.usesFamilyRole(BuiltinFamilyS
 
 // Import records a resolved import.
 type Import struct {
+	// Frozen says the checked package holds it, shared by every build
+	// (FreezeShared). A build's copy is not.
+	Frozen  bool `json:"-"`
 	AST     *ast.Import
 	Path    string // local import path (e.g., "widgets", "go:net/http")
 	Alias   string // effective namespace name
@@ -642,12 +667,12 @@ func CalledCLinksExcept(pkg *Package, skip func(*Package) bool) []*CLink {
 	_ = Walk(pkg, func(n Node) error {
 		switch x := n.(type) {
 		case *Call:
-			if x.Func != nil && x.Func.Foreign.Path == CPath {
-				add(x.Func.Pkg)
+			if x.Func.In(pkg) != nil && x.Func.In(pkg).Foreign.Path == CPath {
+				add(x.Func.In(pkg).Pkg)
 			}
 		case *CConvert:
-			if x.Via != nil {
-				add(x.Via.Pkg)
+			if x.Via.In(pkg) != nil {
+				add(x.Via.In(pkg).Pkg)
 			}
 		}
 		return nil
@@ -662,19 +687,37 @@ func CalledCLinksExcept(pkg *Package, skip func(*Package) bool) []*CLink {
 // own, whose declarations the program's code calls.
 func TargetPackages(pkg *Package) []*Package {
 	var out []*Package
-	for _, o := range pkg.Targets.Overrides {
-		for _, ovs := range []map[string]Override{o.Platform, o.Language} {
-			for _, ov := range ovs {
+	for sym, o := range pkg.Targets.Overrides {
+		if b := pkg.Build; b != nil && b.share[sym] {
+			// As a clone's overlay drops the override of a declaration the
+			// target does not reach.
+			continue
+		}
+		for i, ovs := range []map[string]Override{o.Platform, o.Language} {
+			for key, ov := range ovs {
+				// A build reads the checked package's overlay, which holds
+				// every target's override; only its own target's is in it.
+				if b := pkg.Build; b != nil && key != [2]string{b.only.platform, b.only.language}[i] {
+					continue
+				}
 				for _, st := range ov.Stmts {
 					_ = Walk(st, func(n Node) error {
-						if c, ok := n.(*Call); ok && c.Func != nil && c.Func.Pkg != nil && !slices.Contains(out, c.Func.Pkg) {
-							out = append(out, c.Func.Pkg)
+						if c, ok := n.(*Call); ok && c.Func.In(pkg) != nil && c.Func.In(pkg).Pkg != nil && !slices.Contains(out, c.Func.In(pkg).Pkg) {
+							out = append(out, c.Func.In(pkg).Pkg)
 						}
 						return nil
 					})
 				}
 			}
 		}
+	}
+	if pkg.Build != nil {
+		// The overlay is the checked package's, shared; a build reads the
+		// packages it names as its own, whose lists hold its shells.
+		for i, p := range out {
+			out[i] = pkg.Build.pkgShell(p)
+		}
+		out = slices.Compact(out)
 	}
 	slices.SortFunc(out, func(a, b *Package) int { return strings.Compare(a.Path, b.Path) })
 	return out
@@ -813,6 +856,13 @@ type DeclInfo struct {
 	Pkg *Package `json:"-"`
 	// Frozen says the check that declared it has ended (Freeze). A copy is not.
 	Frozen bool `json:"-"`
+	// SweptAt is this DeclInfo's own address once a shared build has marked
+	// the declaration and everything under it frozen (FreezeShared), which
+	// Freeze alone does not: it marks the declarations a package lists and
+	// nothing they own. An address rather than a flag because a declaration
+	// is copied as a struct here and there -- a method bound at its
+	// receiver's types -- and a copy must not claim the sweep was under it.
+	SweptAt uintptr `json:"-"`
 	// Doc is the doc comment of a declaration a scheme imported; a SNGL
 	// declaration's own is read off its AST.
 	Doc string `json:",omitempty"`
@@ -1260,19 +1310,20 @@ func (f *Func) RecvName() string {
 	return receiverName(f.Receiver)
 }
 
-// RecvDecl is the declaration f is a method of, nil for a plain function.
-func (f *Func) RecvDecl() Symbol {
+// RecvDecl is the declaration f is a method of, as v holds it, nil for a
+// plain function.
+func (f *Func) RecvDecl(v View) Symbol {
 	if f.Receiver == nil {
 		return nil
 	}
-	return f.Receiver.Decl
+	return f.Receiver.Decl.In(v)
 }
 
 // OnComponent reports whether f is a method of a component, whose receiver is
 // the instance's state, rather than of a type, whose receiver is a value the
 // caller passes.
 func (f *Func) OnComponent() bool {
-	_, ok := f.RecvDecl().(*Component)
+	_, ok := f.RecvDecl(nil).(*Component)
 	return ok
 }
 
@@ -1285,7 +1336,7 @@ func (f *Func) OnType() bool { return f.IsMethod() && !f.OnComponent() }
 // first parameter, if any, is not the type, nor a copy of the generic one it
 // was declared on.
 func (f *Func) IsStatic() bool {
-	recv := f.RecvDecl()
+	recv := f.RecvDecl(nil)
 	if !f.OnType() || recv == nil || f.RecvParam != nil || f.Lowered.HostReceiver != "" {
 		return false
 	}
@@ -1300,13 +1351,13 @@ func (f *Func) IsStatic() bool {
 	if t.Kind == TypeRef && len(t.Elems) == 1 {
 		t = t.Elems[0]
 	}
-	if t.Decl == nil {
+	if t.Decl.Raw == nil {
 		return true
 	}
-	if t.Decl == recv {
+	if t.Decl.Raw == recv {
 		return false
 	}
-	sd, ok := t.Decl.(*StructDef)
+	sd, ok := t.Decl.Raw.(*StructDef)
 	return !ok || sd.InstanceOf == nil || Symbol(sd.InstanceOf) != recv
 }
 
@@ -1316,8 +1367,8 @@ func receiverName(t *Type) string {
 	if t == nil {
 		return ""
 	}
-	if t.Decl != nil {
-		return t.Decl.SymName()
+	if t.Decl.Raw != nil {
+		return t.Decl.Raw.SymName()
 	}
 	switch t.Kind {
 	case TypeList:
@@ -1347,7 +1398,7 @@ func receiverName(t *Type) string {
 // what the method is called: invalid, carrying the name, which is all a
 // reader takes off one.
 func ReceiverNamed(name string) *Type {
-	return &Type{Kind: TypeInvalid, Decl: &Namespace{Name: name}}
+	return &Type{Kind: TypeInvalid, Decl: SymRef(&Namespace{Name: name})}
 }
 
 func (f *Func) IsExported() bool {
@@ -1468,7 +1519,7 @@ type Component struct {
 	// position: a component that is itself a member of `build.family`. Nil for
 	// a component that belongs to no family: it may be placed in any of them
 	// and may contain none of their members.
-	Family *Component `json:"-"`
+	Family Ref[*Component] `json:"-"`
 	// FamilyTypeArgs are the type arguments the return position hands a generic
 	// family, in terms of the member's own type parameters: `page[T, M]`
 	// returning `_page[M]` holds M here. Nil for a family that takes none.
@@ -1482,7 +1533,7 @@ type Component struct {
 	Data bool `json:",omitempty"`
 	// Record is the struct a data component's values are: a field per prop.
 	// Nil for any other component.
-	Record *StructDef `json:"-"`
+	Record Ref[*StructDef] `json:"-"`
 	// FamilyParam is the return position when it names one of the component's
 	// own type parameters, for a wrapper whose family is whatever it was
 	// handed: the TypeTypeParam it resolved to, as Tree is the family it
@@ -1505,16 +1556,6 @@ type Component struct {
 	// component when the pattern matches the whole name. Empty for an
 	// ordinary component, which only its own name reaches.
 	Wildcard string `json:",omitempty"`
-	// RuntimeInstance says the inliner met an instantiation of this component
-	// it could not flatten -- one inside reactive control flow, or in a
-	// recursive cycle -- so instances of it are built while the program runs.
-	//
-	// Recorded by the pass that made the decision, because nothing downstream
-	// can retell it: a component stays on Package.Components for several
-	// reasons, and "still declared" is not the same question as "instantiated
-	// at run time". Answering the first for the second gave a factory to every
-	// component the page renders as markup.
-	RuntimeInstance bool `json:",omitempty"`
 	// KeyedCopy marks a component built at run time a test reaches one copy
 	// of an instance of, which is handed the copy's key (ir.CopyProp) and
 	// listed under it where its root is bound.
@@ -1593,7 +1634,7 @@ func (c *Component) RestSlot() *SlotDecl {
 }
 
 func (c *Component) SymName() string { return c.Name }
-func (c *Component) SymType() *Type  { return &Type{Kind: TypeComponent, Decl: c} }
+func (c *Component) SymType() *Type  { return &Type{Kind: TypeComponent, Decl: SymRef(c)} }
 
 // IsExported reports whether the component is part of its package's
 // public API.
@@ -1601,6 +1642,9 @@ func (c *Component) IsExported() bool { return isExportedName(c.Name) }
 
 // Prop is a resolved component property.
 type Prop struct {
+	// Frozen says the checked package holds it, shared by every build
+	// (FreezeShared). A build's copy is not.
+	Frozen        bool `json:"-"`
 	Name          string
 	Type          *Type
 	Default       Expr // nil if no default
@@ -1636,7 +1680,10 @@ type Prop struct {
 
 // EventDecl is a resolved event declaration on a component.
 type EventDecl struct {
-	Name string
+	// Frozen says the checked package holds it, shared by every build
+	// (FreezeShared). A build's copy is not.
+	Frozen bool `json:"-"`
+	Name   string
 	// Params are what a handler receives, in order: the FuncSig shape. A
 	// handler binds them by position, the way a func literal binds its
 	// parameters, and may stop short -- so unlike a slot's, the names here are
@@ -1657,7 +1704,10 @@ type EventDecl struct {
 // SlotDecl is a resolved slot declaration: a parameter whose type is a
 // component type.
 type SlotDecl struct {
-	Name string
+	// Frozen says the declaration is a checked package's, shared by every
+	// build (Freeze). A build reads its own through Of.
+	Frozen bool `json:"-"`
+	Name   string
 	// Doc is the comment written on the slot in its declaration.
 	Doc string `json:",omitempty"`
 	// Params are what the slot is invoked with. They carry names as well as
@@ -1789,6 +1839,9 @@ type EventHandler struct {
 // option back at the level it was written -- a target's own props are the only
 // record of which level that is.
 type Output struct {
+	// Frozen says the checked package holds it, shared by every build
+	// (FreezeShared). A build's copy is not.
+	Frozen   bool `json:"-"`
 	AST      *ast.VisualNode
 	Lang     string
 	Platform string
@@ -1826,6 +1879,9 @@ const ReceiverParam = "this"
 
 // Param is a resolved function or component parameter.
 type Param struct {
+	// Frozen says the declaration is a checked package's, shared by every
+	// build (Freeze). A build reads its own through Of.
+	Frozen  bool `json:"-"`
 	Name    string
 	Type    *Type
 	Default Expr // nil if no default
@@ -1938,7 +1994,7 @@ type StructDef struct {
 	Fields     []*StructField
 	// RecordOf is the data family this struct is the record of
 	// (Component.Record), nil for any other.
-	RecordOf *Component `json:"-"`
+	RecordOf Ref[*Component] `json:"-"`
 	// Anon says the declaration was synthesized for an anonymous struct, one
 	// per canonical field signature. It is an ordinary declaration in every
 	// other respect — a backend emits it and a value names it — and this only
@@ -1994,7 +2050,7 @@ func (s *StructDef) FieldList() []*StructField { return s.Fields }
 func (s *StructDef) IsExported() bool { return isExportedName(s.Name) }
 
 func (s *StructDef) SymType() *Type {
-	t := &Type{Kind: TypeStruct, Decl: s}
+	t := &Type{Kind: TypeStruct, Decl: SymRef(s)}
 	if s.Foreign.Name != "" {
 		t.Meta = s.Foreign.Name
 	}
@@ -2006,6 +2062,9 @@ func (s *StructDef) SymType() *Type {
 // Foreign.Name is the source-language field name (e.g. Go's "Decls" for SNGL
 // "decls") when the field comes from a scheme import.
 type StructField struct {
+	// Frozen says the checked package holds it, shared by every build
+	// (FreezeShared). A build's copy is not.
+	Frozen  bool `json:"-"`
 	Name    string
 	Type    *Type
 	Default Expr // nil if no default
@@ -2052,7 +2111,7 @@ type EnumDef struct {
 }
 
 func (e *EnumDef) SymName() string { return e.Name }
-func (e *EnumDef) SymType() *Type  { return &Type{Kind: TypeEnum, Decl: e} }
+func (e *EnumDef) SymType() *Type  { return &Type{Kind: TypeEnum, Decl: SymRef(e)} }
 
 // IsExported reports whether the enum is part of its package's public API.
 func (e *EnumDef) IsExported() bool { return isExportedName(e.Name) }
@@ -2061,6 +2120,9 @@ func (e *EnumDef) IsExported() bool { return isExportedName(e.Name) }
 // carries, nil for one that carries none; a member with a payload has no
 // Value.
 type EnumMember struct {
+	// Frozen says the checked package holds it, shared by every build
+	// (FreezeShared). A build's copy is not.
+	Frozen  bool `json:"-"`
 	Name    string
 	Payload *Type `json:",omitempty"`
 	Value   Expr  // nil for bare members
@@ -2096,13 +2158,16 @@ type UnitDef struct {
 
 func (u *UnitDef) SymName() string           { return u.Name }
 func (u *UnitDef) FieldList() []*StructField { return u.Fields }
-func (u *UnitDef) SymType() *Type            { return &Type{Kind: TypeUnit, Decl: u} }
+func (u *UnitDef) SymType() *Type            { return &Type{Kind: TypeUnit, Decl: SymRef(u)} }
 
 // IsExported reports whether the unit is part of its package's public API.
 func (u *UnitDef) IsExported() bool { return isExportedName(u.Name) }
 
 // UnitSuffix is a resolved suffix within a unit declaration.
 type UnitSuffix struct {
+	// Frozen says the checked package holds it, shared by every build
+	// (FreezeShared). A build's copy is not.
+	Frozen   bool `json:"-"`
 	Name     string
 	Factor   float64 // multiplier reducing this suffix into BaseName (1.0 for bases)
 	BaseName string  // the base suffix this one reduces to (== Name when this *is* a base)

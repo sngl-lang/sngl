@@ -111,7 +111,7 @@ func TestInterface(t *testing.T) {
 	if mk == nil {
 		t.Fatalf("makeUser not found")
 	}
-	if mk.Return == nil || mk.Return.Decl != user {
+	if mk.Return == nil || mk.Return.Decl.Raw != user {
 		t.Errorf("makeUser return wrong: %v", mk.Return)
 	}
 }
@@ -129,7 +129,7 @@ func TestJSON(t *testing.T) {
 	if v.Type == nil || v.Type.Kind != ir.TypeStruct {
 		t.Fatalf("Var.Type = %v, want struct", v.Type)
 	}
-	root := v.Type.Decl.(*ir.StructDef)
+	root := v.Type.Decl.Raw.(*ir.StructDef)
 	if len(root.Fields) != 4 {
 		t.Errorf("root fields: %d, want 4", len(root.Fields))
 	}

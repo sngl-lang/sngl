@@ -39,7 +39,7 @@ component focusLoop node {
 	if lang == nil {
 		t.Fatal("go lang not registered")
 	}
-	pkg = ir.ClonePackage(pkg)
+	pkg = ir.BuildOf(pkg, "fyne", "go")
 	if err := lower.Lower(pkg, codegen.CapsOrNone(lang.LanguageIdentifier(), g.PlatformIdentifier()), lower.Options{Platform: "fyne", Language: "go"}); err != nil {
 		t.Fatalf("lower: %v", err)
 	}

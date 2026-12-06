@@ -296,17 +296,65 @@ load a target an earlier one never did without writing the declaration both
 read, and the earlier check does not see it
 (`TestFrozenLibraryTakesANewTarget`).
 
-**Every phase after the check works on a copy** (`ir.ClonePackage`,
-`ClonePackageFor`), since the checked package and the library it reaches are
-what every later build reads: `build.Emit` copies for every target, the last
-included, `interp.Prepare` returns the copy a session or a test run uses, and
-the CLI's `dump` stages, the playground's compile and generate, the docs
-preview, every snapshot path, the LSP's color fold and the fixture fold each
-copy before the first phase that writes. A phase handed the checked package itself panics at the first library
-write. TestGolden fingerprints the checked package, and the library it
-reaches, around `Emit`. A target's copy keeps other targets' override entries
-emptied, since a build still asks whether a declaration is overridden for
-*some* target (`cmd/sngl/testdata/emit_family_refused.txt`).
+**Every phase after the check works on a build** (`ir.BuildOf`), since the
+checked package and the library it reaches are what every later build reads:
+`build.Emit` takes one for every target, `interp.Prepare` returns the one a
+session or a test run uses, and the CLI's `dump` stages, the playground's
+compile and generate, the docs preview, every snapshot path, the LSP's color
+fold, the fixture fold and the test launcher each take one before the first
+phase that writes. A build is a view of the checked package, not a copy of it
+(`ir.Build`, `design/architecture.md`): it holds its own copy of each
+declaration the target reaches and reads the rest where it stands. A
+declaration the target does not reach (`ir.ReachedFrom`) stays the checked
+one in the build's lists, and a pass that comes to need one copies it first
+(`thaw`). TestGolden fingerprints the checked package, and the library it
+reaches, around `Emit`; `-golden.fingerprint=each` names the build and the
+objects it wrote. A build holds its own target's override entry on its
+declarations and no other (`pickOverrides`): which targets a program's
+packages override a library declaration for is the program's, and a key per
+target, even an empty one, had the declaration read differently for two
+programs of one target.
+
+**A library declaration lowers the same for every program of a target**, or
+is meant to: a target will hold more than one platform, and a library lowered
+once is then shared by programs that do not know of each other. So a fact
+about the program is not written on a library declaration. Whether a
+component is built at run time is a set the build's package holds
+(`ir.Package.RuntimeInstances`, asked as `ir.RuntimeInstance(pkg, c)`), where
+a field on the component had a library component read differently in a
+program that put it under a loop. A temp is numbered within the declaration
+it is made in (`declCounter`), not across the build. A library function that
+writes state calls a hook named for the function alone after the write, and
+the hook's body is the program's (*Settle hooks*, `design/instances.md`). A
+library function's local is renamed away from a top-level name only when its
+own body reads that name (`reservedRenamer.readsOutside`): renamed away from
+every top-level name the build holds, `height` was `height__l0` in the one
+program that declared a `height`. A component built at run time numbers its
+effects within itself (`effectState.number`), its state and functions being
+the instance's own.
+
+When a library declaration is folded is no program's to decide either. The
+optimizer folds one where it stands once, when the build comes to hold it:
+the target's packages are folded with the program's imports
+(`ir.TargetPackages`), whether or not the program imports one, and a
+declaration lowering reaches later is folded as the build takes its copy of
+it (`ir.NoteReached`, which the build calls as it makes a shell and
+`passLibFuncs` as it thaws a function; `optimize.foldReached`). A call folded
+ahead of lowering is inlined from the callee's body as the build first held
+it, not as its own fold left it (`evalCtx.inlinedBody`, `Config.pristine`):
+`n.format()` settles against the call's `base` of 10 only while `_intText`
+is still a call in `format`'s body, and which of two functions a build had
+folded first was the program's. After lowering the callee is folded before
+the call is. Lowering's own inliner of a builtin method reads the checked
+body for the same reason (`inlineSettled`, `ir.Checked`). A library struct's
+defaults are never folded: a literal that leaves a field out is written from
+them (`unfoldedDefaults`), and a struct folded in the programs that reached
+it early wrote that literal two ways. A declaration the build reaches by now
+and did not when it was made is still the shared one, and is not folded
+where it stands (`DeclInfo.Shared`): a test build reaches more, and wrote
+the library every later build in the process read.
+
+What is left is in `ISSUES.md` (*A library lowered once*).
 A package var names the package that declares it (`Var.Pkg`), and
 `promoteVars` takes each top-level var of another package a body names --
 an import's, or a target package's, which the program imports none of --

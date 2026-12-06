@@ -49,6 +49,10 @@ func (r *Runner) Emit(e Emit) (map[string][]byte, error) {
 		host = buildhost.New(r.Trust, r.Root, e.Pkg, nil)
 	}
 	ow := host.OwnerFor(fn)
+	pkg := e.Pkg
+	if pkg == nil {
+		pkg = e.Program
+	}
 
 	var listType, memberType *ir.Type
 	if len(fn.Params) > 1 {
@@ -67,7 +71,7 @@ func (r *Runner) Emit(e Emit) (map[string][]byte, error) {
 		store = gencache.Default()
 	}
 	req, storable := gencache.Request{}, false
-	if enc, ok := encodeMembers(e.Members, valueType); ok {
+	if enc, ok := encodeMembers(pkg, e.Members, valueType); ok {
 		if b, err := json.Marshal(enc); err == nil {
 			params := append(host.Key(ow), e.Key...)
 			req = gencache.Request{Producer: EmitProducer, Params: append(params, string(b)), Identity: ow.Closure()}
@@ -78,11 +82,6 @@ func (r *Runner) Emit(e Emit) (map[string][]byte, error) {
 		if data, ok := store.Lookup(req); ok {
 			return filesOf(splitFiles(gencache.Body(data))), nil
 		}
-	}
-
-	pkg := e.Pkg
-	if pkg == nil {
-		pkg = e.Program
 	}
 	env, err := interp.BuildEnv(pkg, "", nil)
 	if err != nil {
@@ -98,7 +97,7 @@ func (r *Runner) Emit(e Emit) (map[string][]byte, error) {
 		t := fn.Params[0].Type
 		var def *ir.StructDef
 		if t != nil {
-			def, _ = t.Decl.(*ir.StructDef)
+			def, _ = t.Decl.In(pkg).(*ir.StructDef)
 		}
 		args = append(args, interp.NewStruct(def, t))
 	}
@@ -140,7 +139,7 @@ func filesOf(out *buildhost.Output) map[string][]byte {
 func memberValues(ms []Member, t *ir.Type) []any {
 	var def *ir.StructDef
 	if t != nil {
-		def, _ = t.Decl.(*ir.StructDef)
+		def, _ = t.Decl.Raw.(*ir.StructDef)
 	}
 	out := make([]any, len(ms))
 	for i, m := range ms {
@@ -155,14 +154,14 @@ func memberValues(ms []Member, t *ir.Type) []any {
 }
 
 // encodeMembers is the members' stored form: what the request is keyed by.
-func encodeMembers(ms []Member, t *ir.Type) (any, bool) {
+func encodeMembers(pkg *ir.Package, ms []Member, t *ir.Type) (any, bool) {
 	out := make([]any, len(ms))
 	for i, m := range ms {
-		v, ok := optimize.EncodeValue(m.Value, t)
+		v, ok := optimize.EncodeValue(pkg, m.Value, t)
 		if !ok {
 			return nil, false
 		}
-		c, ok := encodeMembers(m.Children, t)
+		c, ok := encodeMembers(pkg, m.Children, t)
 		if !ok {
 			return nil, false
 		}

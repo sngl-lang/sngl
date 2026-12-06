@@ -61,14 +61,24 @@ paragraph here per change: this file is loaded into every session.
   component a target package declares must be const; an override need not be.
 - **Built-ins are declared, not hardcoded.** The compiler finds a built-in by
   its `#[builtin("kind")]` mark, never by name, so every one is shadowable.
-- **Every phase after the check works on a copy** (`ir.ClonePackage`); the
-  checked package and the library are shared and frozen, and writing one
-  panics.
+- **Every phase after the check works on a build** (`ir.BuildOf`), a view
+  that owns what its target reaches; the checked package and the library are
+  shared and never written. A declaration found by name (a scope lookup) is
+  the checked one: resolve it with `ir.Of` before reading its body or
+  writing it.
+- **A reference to a declaration is an `ir.Ref`, read as `ref.In(pkg)`**
+  under the build's package, or `ref.In(scope)` in a scoped walk's callback.
+  `Type.Decl` is one, and an `ir` helper that returns a declaration takes
+  the view first (`ir.PayloadEnum(pkg, t)`). `ref.Raw` is for the checker,
+  the `ir` package and the interpreter; anywhere else it is counted
+  (`TestRawReferenceReadsOnlyFall`) and the count only falls.
 - **An AST is immutable once parsed.**
 - **A capability not written is not held**: a target that says nothing in
   `#[gen.can]` gets every lowering pass.
 - **A walk over a view asks `ir.ViewBlocks`; a walk over everything is
-  `ir.Walk`.** Never hand-write a switch over statement kinds.
+  `ir.Walk`.** Never hand-write a switch over statement kinds. A walk that
+  needs what a provider, slot or test override binds asks the scoped walk
+  (`ir.WalkScoped`, `ir.RewriteScoped`), never tracks it itself.
 - **Write the qualified form of an import** (`ui.text`, `#[marks.builtin]`);
   dot imports are legal but the repository does not use them.
 - **A nil `*trust.Policy` refuses everything.**

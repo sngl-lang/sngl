@@ -115,32 +115,32 @@ ui.window {
 }
 
 -- testrun/run/fyne/go/app.sngl/1 --
-sha256:02dca1fb1aa5ecdcea7245f3f02ac43b
+sha256:f35c8bf81aede062ede80a3009e08e17
 {
   "stdout": "count 0\n"
 }
 -- testrun/run/fyne/go/app.sngl/2 --
-sha256:02dca1fb1aa5ecdcea7245f3f02ac43b
+sha256:f35c8bf81aede062ede80a3009e08e17
 {
   "stdout": "count 1\n"
 }
 -- testrun/run/gtk4/c/c.sngl/1 --
-sha256:cd59ec53cba0841086fb07a6006cc7eb
+sha256:7c9cbb76af64aba5aa7d34ad7a276a58
 {
   "stdout": "count 0\n"
 }
 -- testrun/run/gtk4/c/c.sngl/2 --
-sha256:cd59ec53cba0841086fb07a6006cc7eb
+sha256:7c9cbb76af64aba5aa7d34ad7a276a58
 {
   "stdout": "count 1\n"
 }
 -- testrun/run/gtk4/go/app.sngl/1 --
-sha256:d94087410535cbf9d12f48dea08bc376
+sha256:92e35c8d1806e3cd26d6fde392c4750d
 {
   "stdout": "count 0\n"
 }
 -- testrun/run/gtk4/go/app.sngl/2 --
-sha256:d94087410535cbf9d12f48dea08bc376
+sha256:92e35c8d1806e3cd26d6fde392c4750d
 {
   "stdout": "count 1\n"
 }

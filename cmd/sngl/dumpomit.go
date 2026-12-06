@@ -181,6 +181,14 @@ type pointerKey struct {
 	typ  reflect.Type
 }
 
+// isRef reports whether t is an ir.Ref, which a dump writes as the
+// declaration it names.
+func isRef(t reflect.Type) bool {
+	return t.Kind() == reflect.Struct && t.PkgPath() == refPkgPath && strings.HasPrefix(t.Name(), "Ref[")
+}
+
+var refPkgPath = reflect.TypeFor[ir.Package]().PkgPath()
+
 func keyOf(v reflect.Value) pointerKey { return pointerKey{v.Pointer(), v.Type()} }
 
 func isSymbol(v reflect.Value) bool {
@@ -289,9 +297,16 @@ func (d *dumper) build(v reflect.Value, owning bool) any {
 		return d.build(v.Elem(), owning)
 
 	case reflect.Struct:
+		if isRef(v.Type()) {
+			return d.build(v.Field(0), owning)
+		}
 		o := &dumpObject{typ: v.Type().String()}
 		for _, f := range d.typeFields(v.Type()) {
 			fv, ok := fieldValue(v, f.index)
+			if ok && isRef(fv.Type()) {
+				// A reference is written as what it names.
+				fv = fv.Field(0)
+			}
 			if !ok || omits(fv, f.opts) {
 				continue
 			}

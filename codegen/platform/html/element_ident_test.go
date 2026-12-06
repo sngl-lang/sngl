@@ -36,8 +36,8 @@ func firstElementDecl(t *testing.T, pkg *ir.Package) *ir.Component {
 	t.Helper()
 	var found *ir.Component
 	ir.WalkStmts(pkg, func(s ir.Stmt) error {
-		if n, ok := s.(*ir.NodeInst); ok && isElement(n.Component) {
-			found = n.Component
+		if n, ok := s.(*ir.NodeInst); ok && isElement(n.Component.In(pkg)) {
+			found = n.Component.In(pkg)
 			return ir.SkipAll
 		}
 		return nil

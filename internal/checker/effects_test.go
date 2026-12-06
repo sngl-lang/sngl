@@ -12,8 +12,8 @@ func findCallStmt(stmts []ir.Stmt, funcName string) *ir.Call {
 	for _, s := range stmts {
 		switch x := s.(type) {
 		case *ir.CallStmt:
-			if x.Call != nil && x.Call.Func != nil {
-				fn := x.Call.Func
+			if x.Call != nil && x.Call.Func.Raw != nil {
+				fn := x.Call.Func.Raw
 				if fn.Name == funcName || fn.Intrinsic == funcName {
 					return x.Call
 				}

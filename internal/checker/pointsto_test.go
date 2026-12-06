@@ -13,7 +13,7 @@ func funcType() *ir.Type {
 
 // identTo builds an *ir.Ident referring to the given Symbol.
 func identTo(sym ir.Symbol) *ir.Ident {
-	return &ir.Ident{Name: sym.SymName(), Sym: sym, Type: sym.SymType()}
+	return &ir.Ident{Name: sym.SymName(), Sym: ir.RefTo(sym), Type: sym.SymType()}
 }
 
 // equalConstraint compares two constraint values for testing.
@@ -43,7 +43,7 @@ func TestCollectConstraints_DirectAssign(t *testing.T) {
 	v := &ir.Var{
 		Name: "v",
 		Type: funcType(),
-		Init: &ir.Ident{Name: "syncFn", Sym: syncFn, Type: funcType()},
+		Init: &ir.Ident{Name: "syncFn", Sym: ir.SymRef(syncFn), Type: funcType()},
 	}
 	pkg := &ir.Package{Vars: []*ir.Var{v}, Funcs: []*ir.Func{syncFn}}
 
@@ -70,7 +70,7 @@ func TestCollectConstraints_FuncvarParamPassthrough(t *testing.T) {
 		Block: []ir.Stmt{
 			&ir.CallStmt{
 				Call: &ir.Call{
-					Func: g,
+					Func: ir.RefTo(g),
 					Args: []ir.CallArg{{Value: identTo(syncFn)}},
 					Type: ir.TypVoid,
 				},
@@ -123,7 +123,7 @@ func TestCollectConstraints_StructField(t *testing.T) {
 	sd := &ir.StructDef{Name: "Handler", Fields: []*ir.StructField{
 		{Name: "onClick", Type: funcType()},
 	}}
-	structType := &ir.Type{Kind: ir.TypeStruct, Decl: sd}
+	structType := &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(sd)}
 	sVar := &ir.Var{Name: "s", Type: structType}
 
 	selectExpr := &ir.Select{

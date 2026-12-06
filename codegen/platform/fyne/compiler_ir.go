@@ -74,7 +74,7 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAnalysis {
 			// the accessor (APP_NAME field + APP_NAME() method).
 			info.binds = append(info.binds, irBind{
 				name:        v.Name,
-				goType:      golang.VarGoType(v),
+				goType:      golang.VarGoType(pkg, v),
 				init:        v.Init,
 				noAccessors: true,
 			})
@@ -87,7 +87,7 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAnalysis {
 				initCall := &ir.Call{
 					Type:     ir.NativeGoPointerOf("fyne.Container"),
 					Receiver: &ir.Ident{Name: "container"},
-					Func:     &ir.Func{Foreign: ir.Foreign{Path: "fyne.io/fyne/v2/container", Name: "container.NewVBox"}},
+					Func:     ir.RefTo(&ir.Func{Foreign: ir.Foreign{Path: "fyne.io/fyne/v2/container", Name: "container.NewVBox"}}),
 				}
 				info.binds = append(info.binds, irBind{
 					name:        v.Name,
@@ -102,7 +102,7 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAnalysis {
 			if strings.HasPrefix(v.Name, "__ctx_") {
 				info.binds = append(info.binds, irBind{
 					name:        v.Name,
-					goType:      golang.VarGoType(v),
+					goType:      golang.VarGoType(pkg, v),
 					init:        v.Init,
 					noAccessors: true,
 				})
@@ -132,7 +132,7 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAnalysis {
 				continue
 			}
 		}
-		goType := golang.BindGoType(ov.Type(), ov.Init())
+		goType := golang.BindGoType(pkg, ov.Type(), ov.Init())
 		if strings.HasPrefix(goType, "time.") {
 			gc.RequireImport("time")
 		}
@@ -156,7 +156,7 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAnalysis {
 		if codegen.IsComputed(f) {
 			info.computeds = append(info.computeds, irComputed{
 				name:   f.Name,
-				goType: golang.FuncReturnGoType(f),
+				goType: golang.FuncReturnGoType(pkg, f),
 				fn:     f,
 			})
 		}
@@ -239,7 +239,7 @@ func emitIR(info *irAnalysis, ctx *codegen.CodegenCtx, cfg Config, lang codegen.
 		}, addWidgetImport, failProp).withLocalRefs(mainScopeLocalRefs(ctx)).
 			withInvokerSink(recordInvoker).withIndexed(indexed, presentIDs, nil)
 		tr.canvasByID, tr.canvasByNode = canvasByID, canvasByNode
-		body := codegen.WalkLowered(context.Background(), bodyStmts, tr)
+		body := codegen.WalkLowered(tr.gc.Ctx.Pkg, context.Background(), bodyStmts, tr)
 		for _, stmt := range body {
 			for _, line := range gc.EvalStmt(stmt) {
 				fmt.Fprintf(&buildBuf, "\t%s\n", line)
@@ -287,9 +287,9 @@ func emitIR(info *irAnalysis, ctx *codegen.CodegenCtx, cfg Config, lang codegen.
 		// A component the build renders as a live instance gets a record of
 		// its own; its widget fields and its state stay off the Model, which
 		// is the whole point. See emitComponentInstance.
-		if isInstanceComponent(cc.Component) {
+		if isInstanceComponent(ctx.Pkg, cc.Component) {
 			var ib strings.Builder
-			emitComponentInstance(&ib, cc, gc, instanceSpecs[cc.Component], addWidgetImport, canvasByID, canvasByNode, ctx.Canvases.All(), failProp,
+			emitComponentInstance(ctx.Pkg, &ib, cc, gc, instanceSpecs[cc.Component], addWidgetImport, canvasByID, canvasByNode, ctx.Canvases.All(), failProp,
 				recordInvoker,
 				func(name, goType string) {
 					widgetFields = append(widgetFields, irWidgetField{name: name, goType: goType})
@@ -363,14 +363,14 @@ func emitIR(info *irAnalysis, ctx *codegen.CodegenCtx, cfg Config, lang codegen.
 		// A promoted node handler routes to emitIRPromotedHandler even when
 		// Synthesized: the two-way-bind writeback handler is both.
 		if fn.Lowered.Tag != "" {
-			emitIRPromotedHandler(&funcBuf, fn, gc, &widgetFields, nodeSpecs, addWidgetImport, canvasByNode, failProp)
+			emitIRPromotedHandler(ctx.Pkg, &funcBuf, fn, gc, &widgetFields, nodeSpecs, addWidgetImport, canvasByNode, failProp)
 			continue
 		}
 		if fn.Synthesized {
-			emitIRSlotFunc(&funcBuf, fn, gc, &widgetFields, nodeSpecs, addWidgetImport, canvasByNode, failProp, indexed, presentIDs, recordInvoker)
+			emitIRSlotFunc(ctx.Pkg, &funcBuf, fn, gc, &widgetFields, nodeSpecs, addWidgetImport, canvasByNode, failProp, indexed, presentIDs, recordInvoker)
 			continue
 		}
-		emitIRFyneModelMethod(&funcBuf, fn, gc, &widgetFields, nodeSpecs, addWidgetImport, canvasByNode, failProp)
+		emitIRFyneModelMethod(ctx.Pkg, &funcBuf, fn, gc, &widgetFields, nodeSpecs, addWidgetImport, canvasByNode, failProp)
 	}
 
 	// The draw routines are codegen's own and are in no func list, so they
@@ -384,13 +384,13 @@ func emitIR(info *irAnalysis, ctx *codegen.CodegenCtx, cfg Config, lang codegen.
 		// A drawing inside a component with a record of its own is that
 		// record's: emitComponentInstance emits it with the instance receiver,
 		// because the widget and the context it paints into are fields there.
-		if isInstanceComponent(all[i].Owner) {
+		if isInstanceComponent(ctx.Pkg, all[i].Owner) {
 			continue
 		}
-		emitIRCanvasDraw(&funcBuf, &all[i], gc, canvasByNode, nodeSpecs, addWidgetImport, failProp)
+		emitIRCanvasDraw(ctx.Pkg, &funcBuf, &all[i], gc, canvasByNode, nodeSpecs, addWidgetImport, failProp)
 	}
 
-	emitFyneEventInvokers(&funcBuf, eventInvokers, codegen.TriggeredEvents(ctx.Pkg))
+	emitFyneEventInvokers(ctx.Pkg, &funcBuf, eventInvokers, codegen.TriggeredEvents(ctx.Pkg))
 	emitCopyRegistries(&funcBuf, widgetFields)
 	if keyedInstances(ctx.Pkg) {
 		emitUnlistInstance(&funcBuf, widgetFields, len(gc.Ctx.InstanceRootIDs()) > 0)
@@ -400,7 +400,7 @@ func emitIR(info *irAnalysis, ctx *codegen.CodegenCtx, cfg Config, lang codegen.
 	for _, h := range golang.InstanceHolds(gc.InstanceReads) {
 		widgetFields = append(widgetFields, irWidgetField{name: h[0], goType: h[1]})
 	}
-	golang.EmitInstanceReads(&funcBuf, gc.InstanceReads, instanceMethodName, instanceVarGoType)
+	golang.EmitInstanceReads(ctx.Pkg, &funcBuf, gc.InstanceReads, instanceMethodName, func(v *ir.Var) string { return instanceVarGoType(ctx.Pkg, v) })
 
 	td, err := newIRTemplateData(info, cfg, widgetFields, entrySync, widgetImports, funcBuf.String(), gc, ctx, lang)
 	if hasCanvas {
@@ -491,23 +491,23 @@ func newIRTemplateData(info *irAnalysis, cfg Config, widgetFields []irWidgetFiel
 	}
 
 	// `duration` is special-cased to time.Duration.
-	td.UnitDecls = golang.EmitUnitTypeDecls(info.Units) + golang.EmitEnumTypeDecls(info.Enums)
+	td.UnitDecls = golang.EmitUnitTypeDecls(info.Units) + golang.EmitEnumTypeDecls(ctx.Pkg, info.Enums)
 
 	helpers := golang.HelpersNeeded(ctx.Pkg)
 	for _, imp := range helpers.Imports() {
 		td.Imports[imp] = true
 	}
-	td.LangHelpers = helpers.Emit() + golang.EmitMergeFuncs(ctx.Pkg.MergeStructs, ctx.Pkg.MergeSets)
+	td.LangHelpers = helpers.Emit() + golang.EmitMergeFuncs(ctx.Pkg, ctx.Pkg.MergeStructs, ctx.Pkg.MergeSets)
 
 	for _, sd := range info.Structs {
 		s := structData{Name: golang.ExportName(sd.Name)}
 		for _, f := range sd.Fields {
-			for _, p := range golang.TypeImports(f.Type) {
+			for _, p := range golang.TypeImports(ctx.Pkg, f.Type) {
 				gc.RequireImport(p)
 			}
 			s.Fields = append(s.Fields, structFieldData{
 				Name: golang.ExportName(f.Name),
-				Type: golang.IRTypeToGo(f.Type),
+				Type: golang.IRTypeToGo(ctx.Pkg, f.Type),
 			})
 		}
 		td.Structs = append(td.Structs, s)
@@ -525,7 +525,7 @@ func newIRTemplateData(info *irAnalysis, cfg Config, widgetFields []irWidgetFiel
 				// Routed through LowerVarInit so the declared type drives
 				// temporal literal lowering: a `date` var initialized from a
 				// string emits mustParseDate(...) rather than a bare string.
-				initStr = golang.LowerVarInit(bind.varRef, renderGC)
+				initStr = golang.LowerVarInit(ctx.Pkg, bind.varRef, renderGC)
 			} else {
 				initStr = renderGC.EvalExpr(bind.init)
 			}
@@ -644,7 +644,7 @@ func emitIRFyneFreeFunc(b *strings.Builder, fn *ir.Func, gc *golang.GoIRContext)
 // injects updaters into a top-level func's body as readily as into a
 // component's -- and a window owning nothing widened the gap to every effect
 // entry point, since those are the package's funcs now.
-func emitIRFyneModelMethod(b *strings.Builder, fn *ir.Func, gc *golang.GoIRContext, widgetFields *[]irWidgetField, nodeSpecs map[string]*fyneSpec, importSink func(string), canvasByNode map[*ir.NodeInst]*canvasMeta, failSink func(error)) {
+func emitIRFyneModelMethod(pkg *ir.Package, b *strings.Builder, fn *ir.Func, gc *golang.GoIRContext, widgetFields *[]irWidgetField, nodeSpecs map[string]*fyneSpec, importSink func(string), canvasByNode map[*ir.NodeInst]*canvasMeta, failSink func(error)) {
 	if !codegen.HasBody(fn) {
 		return
 	}
@@ -662,7 +662,7 @@ func emitIRFyneModelMethod(b *strings.Builder, fn *ir.Func, gc *golang.GoIRConte
 		Lowered: ir.FuncLowering{HostReceiver: "Model"},
 		Params:  params,
 		Return:  fn.Return,
-		Block:   codegen.WalkLowered(context.Background(), fn.Block, tr),
+		Block:   codegen.WalkLowered(pkg, context.Background(), fn.Block, tr),
 	}
 	for _, line := range gc.EmitFuncDef(synthesized) {
 		b.WriteString(line)
@@ -764,7 +764,7 @@ func renderIRComponentMethod(
 		compFields = append(compFields, irWidgetField{name: name, goType: goType})
 	}, importSink, failSink).withLocalRefs(cc.Component.LocalRefs)
 
-	bodyStmts := codegen.WalkLowered(context.Background(), cc.Body, tr)
+	bodyStmts := codegen.WalkLowered(ctx.Pkg, context.Background(), cc.Body, tr)
 
 	tops := tr.topLevel
 	var trailer string
@@ -997,7 +997,7 @@ func collectNodes(pkg *ir.Package, funcs []*ir.Func) (map[string]*fyneSpec, map[
 	specs := map[string]*fyneSpec{}
 	var firstErr error
 	harvest := func(into map[string]*fyneSpec, stmts []ir.Stmt) {
-		if err := harvestNodes(into, stmts); err != nil && firstErr == nil {
+		if err := harvestNodes(pkg, into, stmts); err != nil && firstErr == nil {
 			firstErr = err
 		}
 	}
@@ -1013,7 +1013,7 @@ func collectNodes(pkg *ir.Package, funcs []*ir.Func) (map[string]*fyneSpec, map[
 	own := map[*ir.Component]map[string]*fyneSpec{}
 	for _, comp := range pkg.Components {
 		into := specs
-		if isInstanceComponent(comp) {
+		if isInstanceComponent(pkg, comp) {
 			into = map[string]*fyneSpec{}
 			own[comp] = into
 		}
@@ -1040,25 +1040,25 @@ func collectNodes(pkg *ir.Package, funcs []*ir.Func) (map[string]*fyneSpec, map[
 }
 
 // harvestNodes adds the Spec of each node stmts create to specs.
-func harvestNodes(specs map[string]*fyneSpec, stmts []ir.Stmt) error {
+func harvestNodes(pkg *ir.Package, specs map[string]*fyneSpec, stmts []ir.Stmt) error {
 	var firstErr error
 	for i, s := range stmts {
 		var err error
 		switch n := s.(type) {
 		case *ir.LocalVar:
-			if call, ok := n.Init.(*ir.Call); ok && call.Func != nil && call.Func.Intrinsic == "CreateNode" && len(call.Args) >= 1 {
+			if call, ok := n.Init.(*ir.Call); ok && call.Func.In(pkg) != nil && call.Func.In(pkg).Intrinsic == "CreateNode" && len(call.Args) >= 1 {
 				if lit, ok := call.Args[0].Value.(*ir.Literal); ok && lit.Type == ir.TypString {
-					err = harvestSpec(specs, n, lit.Value, stmts[i+1:])
+					err = harvestSpec(pkg, specs, n, lit.Value, stmts[i+1:])
 				}
 			}
 		case *ir.If, *ir.For, *ir.Match:
 			for _, b := range ir.TransparentBlocks(n) {
-				if e := harvestNodes(specs, *b); e != nil && err == nil {
+				if e := harvestNodes(pkg, specs, *b); e != nil && err == nil {
 					err = e
 				}
 			}
 		case *ir.NodeInst:
-			err = harvestNodes(specs, n.Children)
+			err = harvestNodes(pkg, specs, n.Children)
 		case *ir.CallStmt, *ir.SlotInst, *ir.Assign, *ir.Return, *ir.Emit, *ir.Toggle, *ir.CanvasRedrawStmt,
 			*ir.Break, *ir.Continue:
 			// No CreateNode call to harvest.
@@ -1077,10 +1077,10 @@ func harvestNodes(specs map[string]*fyneSpec, stmts []ir.Stmt) error {
 // assignments there and nowhere else, so it is both where the `spec` record is
 // found and the only place a constructor-argument prop's expression is known
 // to be in scope.
-func harvestSpec(specs map[string]*fyneSpec, lv *ir.LocalVar, tag string, rest []ir.Stmt) error {
+func harvestSpec(pkg *ir.Package, specs map[string]*fyneSpec, lv *ir.LocalVar, tag string, rest []ir.Stmt) error {
 	var comp *ir.Component
 	if lv.Type != nil && lv.Type.Kind == ir.TypeComponent {
-		comp, _ = lv.Type.Decl.(*ir.Component)
+		comp, _ = lv.Type.Decl.In(pkg).(*ir.Component)
 	}
 	if comp == nil || fynePrimitive(comp) == "" {
 		if lv.CanvasNode == nil && codegen.DeclinesNode(comp) {
@@ -1117,7 +1117,7 @@ func harvestSpec(specs map[string]*fyneSpec, lv *ir.LocalVar, tag string, rest [
 		}
 		props[sel.Field] = asn.Value
 	}
-	sp, err := specFromProps(tag, props)
+	sp, err := specFromProps(pkg, tag, props)
 	if err != nil {
 		return err
 	}
@@ -1174,7 +1174,7 @@ func valueTemp(s ir.Stmt) bool {
 // The node is found by Lowered.Node rather than Lowered.Tag: a tag
 // names one of three primitives, so it says which children contract the
 // widget has and nothing about its callbacks.
-func emitIRPromotedHandler(b *strings.Builder, fn *ir.Func, gc *golang.GoIRContext, widgetFields *[]irWidgetField, nodeSpecs map[string]*fyneSpec, importSink func(string), canvasByNode map[*ir.NodeInst]*canvasMeta, failSink func(error)) {
+func emitIRPromotedHandler(pkg *ir.Package, b *strings.Builder, fn *ir.Func, gc *golang.GoIRContext, widgetFields *[]irWidgetField, nodeSpecs map[string]*fyneSpec, importSink func(string), canvasByNode map[*ir.NodeInst]*canvasMeta, failSink func(error)) {
 	var binding fyneHandler
 	if sp, ok := nodeSpecs[fn.Lowered.Node]; ok {
 		binding = sp.Handlers[fn.Lowered.Event]
@@ -1204,7 +1204,7 @@ func emitIRPromotedHandler(b *strings.Builder, fn *ir.Func, gc *golang.GoIRConte
 	}, importSink, failSink).withLocalRefs(fn.Lowered.LocalRefs)
 	tr.canvasByNode = canvasByNode
 
-	body := codegen.WalkLowered(context.Background(), fn.Block, tr)
+	body := codegen.WalkLowered(pkg, context.Background(), fn.Block, tr)
 
 	synthesized := &ir.Func{
 		Name:    fn.Name,
@@ -1234,14 +1234,14 @@ func emitIRPromotedHandler(b *strings.Builder, fn *ir.Func, gc *golang.GoIRConte
 // A widget a render func builds is one a test drives as much as one BuildUI
 // builds, so the func records its invokers too; one of an id a test indexes
 // is listed as it is built (withIndexed).
-func emitIRSlotFunc(b *strings.Builder, fn *ir.Func, gc *golang.GoIRContext, widgetFields *[]irWidgetField, specs map[string]*fyneSpec, importSink func(string), canvasByNode map[*ir.NodeInst]*canvasMeta, failSink func(error), indexed, present map[string]bool, invokerSink func(fyneEventInvoker)) {
+func emitIRSlotFunc(pkg *ir.Package, b *strings.Builder, fn *ir.Func, gc *golang.GoIRContext, widgetFields *[]irWidgetField, specs map[string]*fyneSpec, importSink func(string), canvasByNode map[*ir.NodeInst]*canvasMeta, failSink func(error), indexed, present map[string]bool, invokerSink func(fyneEventInvoker)) {
 	tr := newFyneTranslator(gc, specs, func(name, goType string) {
 		*widgetFields = append(*widgetFields, irWidgetField{name: name, goType: goType})
 	}, importSink, failSink).withLocalRefs(fn.Lowered.LocalRefs).
 		withInvokerSink(invokerSink).withIndexed(indexed, present, fn.Block)
 	tr.canvasByNode = canvasByNode
 
-	bodyStmts := codegen.WalkLowered(context.Background(), fn.Block, tr)
+	bodyStmts := codegen.WalkLowered(pkg, context.Background(), fn.Block, tr)
 
 	params := fn.Params
 	if fn.Lowered.SlotRender {

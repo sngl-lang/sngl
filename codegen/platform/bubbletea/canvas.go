@@ -91,7 +91,7 @@ func (vc *irViewContext) renderCanvas(n *ir.NodeInst, c *codegen.Canvas, resultV
 	vc.requireImport(canvasutil.ColorImportPath)
 	// A canvas's style is draw.Style, what its shapes are painted with; the
 	// cells it fills take none of it.
-	vc.discardStyle(codegen.NodeStyleFields(n))
+	vc.discardStyle(codegen.NodeStyleFields(vc.gc.Ctx.Pkg, n))
 	if vc.canvasSeq[c.Name] {
 		id, raster := emitLoopCanvasRaster(vc.line, c, vc.gc)
 		vc.line("%s = tui.RenderTerminal(%d, %d, %s, %s)", resultVar, cols, rows, id, raster)

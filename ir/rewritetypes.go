@@ -3,6 +3,7 @@ package ir
 import (
 	"reflect"
 	"strings"
+	"sync"
 )
 
 // RewriteTypes replaces, in place, every *Type held anywhere in the IR
@@ -25,12 +26,25 @@ import (
 // scheme's package, which the build makes, is rewritten with the program. win32's placement retyped `sngl:ui/draw`'s once
 // `sngl:platform/win32/api` imported `sngl:language/go`.
 func RewriteTypes(root any, f func(*Type) *Type) {
-	w := &typeRewriter{seen: map[uintptr]bool{}, f: f, plans: map[reflect.Type]*rewritePlan{}}
+	w := typeRewriters.Get().(*typeRewriter)
+	w.f, w.root = f, nil
 	if p, ok := root.(*Package); ok {
 		w.root = p
 	}
 	w.walk(reflect.ValueOf(root))
+	clear(w.seen)
+	w.f, w.root = nil, nil
+	typeRewriters.Put(w)
 }
+
+// typeRewriters keeps a walk's visited set and its struct plans for the next
+// one. A build rewrites its package's types half a dozen times, and a set
+// made afresh each time -- one entry per pointer in the package -- was a
+// third of what the golden suite allocated; the plans are of the IR's Go
+// types, which no walk changes.
+var typeRewriters = sync.Pool{New: func() any {
+	return &typeRewriter{seen: map[uintptr]bool{}, plans: map[reflect.Type]*rewritePlan{}}
+}}
 
 var packagePtrType = reflect.TypeFor[*Package]()
 
@@ -42,6 +56,7 @@ type typeRewriter struct {
 	// meets the type: asked per value, the field checks were most of a
 	// golden's lowering.
 	plans map[reflect.Type]*rewritePlan
+	infos map[reflect.Type]*rewriteInfo
 }
 
 // rewritePlan is what the walk visits of one struct type: the exported
@@ -76,40 +91,83 @@ func (w *typeRewriter) planFor(t reflect.Type) *rewritePlan {
 	return p
 }
 
+// rewriteInfo is what the walk asks of one type, once: whether it is the
+// IR's, its plan where it is a struct, and whether it is a statement or an
+// expression, or a declaration that can say it is shared.
+type rewriteInfo struct {
+	ir, node, decl bool
+	plan           *rewritePlan
+}
+
+func (w *typeRewriter) info(t reflect.Type) *rewriteInfo {
+	if in, ok := w.infos[t]; ok {
+		return in
+	}
+	in := &rewriteInfo{ir: isIRType(t)}
+	if in.ir && t.Kind() == reflect.Struct {
+		in.plan = w.planFor(t)
+		in.node = isNodeType(t)
+		in.decl = isDeclInfoType(t)
+	}
+	if w.infos == nil {
+		w.infos = map[reflect.Type]*rewriteInfo{}
+	}
+	w.infos[t] = in
+	return in
+}
+
 func (w *typeRewriter) walk(v reflect.Value) {
 	switch v.Kind() {
 	case reflect.Pointer:
-		if v.IsNil() || !isIRType(v.Type().Elem()) || v.Type() == typePtrType {
+		if v.IsNil() || v.Type() == typePtrType {
+			return
+		}
+		in := w.info(v.Type().Elem())
+		if !in.ir {
 			return
 		}
 		if v.Type() == packagePtrType {
-			if p := v.Interface().(*Package); p != w.root && (p.Frozen || strings.HasPrefix(p.Path, "sngl:")) {
+			if p := v.Interface().(*Package); p != w.root && (p.Frozen || p.Swept && p.Build == nil || strings.HasPrefix(p.Path, "sngl:")) {
 				return
 			}
 		}
-		if w.seen[v.Pointer()] {
+		// A statement or an expression is held in one place, and what
+		// closes a cycle is a declaration: only the rest is remembered.
+		if !in.node {
+			if w.seen[v.Pointer()] {
+				return
+			}
+			w.seen[v.Pointer()] = true
+		}
+		e := v.Elem()
+		if in.plan == nil {
+			w.walk(e)
 			return
 		}
-		w.seen[v.Pointer()] = true
-		e := v.Elem()
-		if e.Kind() == reflect.Struct && isIRType(e.Type()) {
-			if i := w.planFor(e.Type()).frozen; i != nil && e.FieldByIndex(i).Bool() {
-				return
-			}
+		if i := in.plan.frozen; i != nil && e.FieldByIndex(i).Bool() {
+			return
 		}
-		w.walk(e)
+		// A checked declaration a shared build reads, whatever its load
+		// says of it: a target package's stays open to later checks.
+		if in.decl && v.Interface().(interface{ Shared() bool }).Shared() {
+			return
+		}
+		for _, i := range in.plan.fields {
+			w.slot(e.Field(i))
+		}
 	case reflect.Interface:
 		if !v.IsNil() {
 			w.walk(v.Elem())
 		}
 	case reflect.Struct:
-		if !isIRType(v.Type()) {
+		in := w.info(v.Type())
+		if in.plan == nil {
 			return
 		}
 		// A declaration's package is where it came from, not part of it,
 		// and a reference the cloner shares is no clone's to write
 		// (planFor).
-		for _, i := range w.planFor(v.Type()).fields {
+		for _, i := range in.plan.fields {
 			w.slot(v.Field(i))
 		}
 	case reflect.Slice, reflect.Array:

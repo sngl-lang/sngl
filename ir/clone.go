@@ -16,8 +16,12 @@ var declInfoType = reflect.TypeFor[DeclInfo]()
 // cross-reference — Ident.Sym, Call.Func, StructLit.Def, Type.Decl, the
 // Symbols table, and the LiftedCaptures/AddressedVars maps keyed by node
 // pointer — is re-pointed to the corresponding cloned node, so the result
-// can be optimized and lowered without mutating the original. This is what
-// makes multi-target builds correct: each target lowers its own clone.
+// can be folded without mutating the original.
+//
+// A target's build is not made with it: BuildOf gives each target a view of
+// the checked package that copies what the target reaches. This is for a
+// second copy of a build's package, which the optimizer folds to find the
+// native calls a program makes and then discards (evalNativeRounds).
 //
 // What is NOT cloned (shared with the original):
 //   - AST backreferences (*ast.*): the AST is immutable across compiler
@@ -38,49 +42,6 @@ func ClonePackage(pkg *Package) *Package {
 	out := newCloner().clone(reflect.ValueOf(pkg)).Interface().(*Package)
 	InstallOverlay(out)
 	return out
-}
-
-// ClonePackageFor is ClonePackage for a clone that one target will build: of
-// each declaration's override bodies, only the ones that target can pick are
-// copied, so the clone carries no other target's.
-//
-// A library component carries a body for every target the build names, and a
-// clone per target copied all of them for a target that reads one. Nothing in
-// a target's build reads another's: the swap (SpecializeForTarget) picks this
-// target's entry, and every reader after it asks for this target's key.
-//
-// The copy records each declaration it carries an override of for that target
-// (Package.Overridden), whether the override is its own or the overlay's.
-//
-// A library declaration the program does not reach (ReachedFrom) is not
-// copied: the copy's lists and scopes name the checked one, frozen, and the
-// overlays drop its overrides, so nothing in the build specializes it.
-func ClonePackageFor(pkg *Package, platform, language string) *Package {
-	if pkg == nil {
-		return nil
-	}
-	c := newCloner()
-	c.only = &target{platform, language}
-	c.share = unreachedLibrary(pkg, ReachedFrom(pkg, platform, language))
-	c.overridden = map[Symbol]bool{}
-	out := c.clone(reflect.ValueOf(pkg)).Interface().(*Package)
-	InstallOverlay(out)
-	for _, o := range []Overlay{out.Targets, out.Overlay} {
-		for sym, ov := range o.Overrides {
-			if _, ok := pick(*c.only, ov.Platform, ov.Language); ok {
-				c.noteOverridden(sym)
-			}
-		}
-	}
-	out.Overridden, out.OverriddenFor = c.overriddenList, c.only.key()
-	return out
-}
-
-func (c *cloner) noteOverridden(sym Symbol) {
-	if !c.overridden[sym] {
-		c.overridden[sym] = true
-		c.overriddenList = append(c.overriddenList, sym)
-	}
 }
 
 // CloneExpr returns a deep, independent copy of one expression, on the same
@@ -140,22 +101,17 @@ type cloner struct {
 	// e.g. a *Var in pkg.Vars and referenced again via Ident.Sym — clones
 	// once and all references share the single clone.
 	seen map[uintptr]reflect.Value
-	// only, when set, is the target the clone is for: an override map keeps
-	// only the entry that target picks. See ClonePackageFor.
-	only *target
 	// subst and own are InstantiateFunc's: the bindings every type is
 	// rewritten under, and the declarations copied although shareDecls is set.
 	subst map[string]*Type
 	own   map[uintptr]bool
-	// overridden collects, for ClonePackageFor, each copy carrying an
-	// override for only.
-	overridden     map[Symbol]bool
-	overriddenList []Symbol
-	// share holds the declarations ClonePackageFor leaves shared.
-	share map[Symbol]bool
 }
 
 var typePtrType = reflect.TypeFor[*Type]()
+
+var buildType = reflect.TypeFor[Build]()
+
+var stmtsType = reflect.TypeFor[[]Stmt]()
 
 var overlayMapType = reflect.TypeFor[map[Symbol]*Overrides]()
 
@@ -179,15 +135,10 @@ func (c *cloner) clone(v reflect.Value) reflect.Value {
 		if c.shareDecls && !deep && !c.own[ptr] && isDeclType(v.Type().Elem()) {
 			return v
 		}
-		if c.share != nil && isDeclType(v.Type().Elem()) {
-			if s, ok := v.Interface().(Symbol); ok && c.share[s] {
-				return v
-			}
-		}
 		// Share anything that isn't one of our IR types (AST nodes,
 		// foreign structs). Returning the original pointer preserves its
 		// identity across the whole clone.
-		if !isIRType(v.Type().Elem()) {
+		if !isIRType(v.Type().Elem()) || v.Type().Elem() == buildType {
 			return v
 		}
 		nv := reflect.New(v.Type().Elem())
@@ -231,9 +182,6 @@ func (c *cloner) clone(v reflect.Value) reflect.Value {
 		out := reflect.MakeMapWithSize(v.Type(), v.Len())
 		iter := v.MapRange()
 		for iter.Next() {
-			if c.share != nil && v.Type() == overlayMapType && c.share[iter.Key().Interface().(Symbol)] {
-				continue
-			}
 			out.SetMapIndex(c.clone(iter.Key()), c.clone(iter.Value()))
 		}
 		return out
@@ -255,10 +203,21 @@ func (c *cloner) clone(v reflect.Value) reflect.Value {
 // it will live rather than built in a temporary and copied there.
 func (c *cloner) cloneInto(dst, v reflect.Value) {
 	if v.Kind() == reflect.Struct && isIRType(v.Type()) {
+		if isRefType(v.Type()) {
+			// A reference is its holder's field: what the holder's plan
+			// said of the hop holds for the pointer inside.
+			dst.Field(0).Set(c.clone(v.Field(0)))
+			return
+		}
 		c.cloneStruct(dst, v)
 		return
 	}
 	dst.Set(c.clone(v))
+}
+
+// isRefType reports whether t is a Ref.
+func isRefType(t reflect.Type) bool {
+	return t.Kind() == reflect.Struct && t.NumField() == 1 && t.Field(0).Name == "Raw" && t.PkgPath() == irPkgPath
 }
 
 func (c *cloner) cloneStruct(out, v reflect.Value) {
@@ -278,20 +237,6 @@ func (c *cloner) cloneStruct(out, v reflect.Value) {
 		case fieldShare:
 			out.Field(i).Set(v.Field(i))
 			continue
-		case fieldPlatformOverrides, fieldLanguageOverrides:
-			if c.only != nil {
-				key := c.only.platform
-				if kind == fieldLanguageOverrides {
-					key = c.only.language
-				}
-				out.Field(i).Set(c.cloneOverride(v.Field(i), key))
-				if c.overridden != nil && key != "" && v.Field(i).MapIndex(reflect.ValueOf(key)).IsValid() {
-					if sym, ok := out.Addr().Interface().(Symbol); ok {
-						c.noteOverridden(sym)
-					}
-				}
-				continue
-			}
 		}
 		c.cloneInto(out.Field(i), v.Field(i))
 	}
@@ -340,7 +285,7 @@ func planOf(t reflect.Type) []fieldKind {
 
 func fieldKindOf(t reflect.Type, name string) fieldKind {
 	switch {
-	case name == "Frozen":
+	case name == "Frozen", name == "SweptAt", t == packageType && (name == "Build" || name == "Swept"):
 		return fieldSkip
 	case name == "Func" && carriesFuncBody(t):
 		return fieldFuncBody
@@ -360,26 +305,6 @@ func fieldKindOf(t reflect.Type, name string) fieldKind {
 // override maps.
 func carriesOverrides(t reflect.Type) bool {
 	return t == reflect.TypeFor[Component]() || t == reflect.TypeFor[Func]() || t == reflect.TypeFor[Overrides]()
-}
-
-// cloneOverride copies the entry of an override map that key names, and every
-// other entry empty: pick reads only its own target's, and a build still asks
-// whether a declaration is overridden for some target -- a generated family is
-// refused on a target its emitter says nothing about.
-func (c *cloner) cloneOverride(m reflect.Value, key string) reflect.Value {
-	if m.IsNil() {
-		return m
-	}
-	out := reflect.MakeMapWithSize(m.Type(), m.Len())
-	iter := m.MapRange()
-	for iter.Next() {
-		if key != "" && iter.Key().String() == key {
-			out.SetMapIndex(iter.Key(), c.clone(iter.Value()))
-		} else {
-			out.SetMapIndex(iter.Key(), reflect.Zero(m.Type().Elem()))
-		}
-	}
-	return out
 }
 
 // declTypes is what CloneExprSharingDecls shares: the kinds an expression

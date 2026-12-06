@@ -54,7 +54,7 @@ func TestConvertContextDecl(t *testing.T) {
 func TestConvertContextProvider(t *testing.T) {
 	ctx := &Context{Name: "theme", Typ: &Type{Kind: TypeString}}
 	prov := &ContextProvider{
-		Ref:   ctx,
+		Ref:   RefTo(ctx),
 		Value: &Literal{Type: &Type{Kind: TypeString}, Value: "dark"},
 	}
 	s := (&converter{}).convertStmt(prov)
@@ -70,7 +70,7 @@ func TestConvertContextProvider(t *testing.T) {
 
 func TestConvertContextRead(t *testing.T) {
 	ctx := &Context{Name: "theme", Typ: &Type{Kind: TypeString}}
-	r := &ContextRead{Ref: ctx, Typ: ctx.Typ}
+	r := &ContextRead{Ref: RefTo(ctx), Typ: ctx.Typ}
 	e := (&converter{}).convertExpr(r)
 	ident, ok := e.(*ast.IdentExpr)
 	if !ok || ident.Name != "theme" {

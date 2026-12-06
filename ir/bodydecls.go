@@ -93,12 +93,12 @@ func CapturesEnclosingState(nested *Component, owners map[*Component]*Component)
 	_ = Walk(nested, func(n Node) error {
 		switch e := n.(type) {
 		case *Ident:
-			if e.Sym != nil && enclosing[e.Sym] {
+			if e.Sym.Raw != nil && enclosing[e.Sym.Raw] {
 				found = true
 			}
 		case *Call:
 			// A call names its callee on Func, not through an Ident.
-			if e.Func != nil && enclosing[e.Func] {
+			if e.Func.Raw != nil && enclosing[e.Func.Raw] {
 				found = true
 			}
 		}

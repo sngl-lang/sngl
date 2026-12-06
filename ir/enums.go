@@ -68,13 +68,13 @@ func (e *EnumDef) MemberIndex(name string) int {
 	return -1
 }
 
-// PayloadEnum is t's declaration when t is an enum some member of which
-// carries a payload, and nil for any other type.
-func PayloadEnum(t *Type) *EnumDef {
+// PayloadEnum is t's declaration, as v holds it, when t is an enum some
+// member of which carries a payload, and nil for any other type.
+func PayloadEnum(v View, t *Type) *EnumDef {
 	if t == nil || t.Kind != TypeEnum {
 		return nil
 	}
-	if ed, ok := t.Decl.(*EnumDef); ok && ed.Carries() {
+	if ed, ok := t.Decl.In(v).(*EnumDef); ok && ed.Carries() {
 		return ed
 	}
 	return nil
@@ -83,7 +83,7 @@ func PayloadEnum(t *Type) *EnumDef {
 // MemberPayload is the type member carries in a value of t, the enum's type
 // parameters bound to t's arguments; nil for a member with no payload.
 func MemberPayload(t *Type, member string) *Type {
-	ed, _ := t.Decl.(*EnumDef)
+	ed, _ := t.Decl.Raw.(*EnumDef)
 	m := ed.Member(member)
 	if m == nil || m.Payload == nil {
 		return nil
@@ -94,7 +94,7 @@ func MemberPayload(t *Type, member string) *Type {
 // EnumBindings binds an enum's type parameters to t's arguments, or is nil
 // for an enum that has none.
 func EnumBindings(t *Type) map[string]*Type {
-	ed, _ := t.Decl.(*EnumDef)
+	ed, _ := t.Decl.Raw.(*EnumDef)
 	if ed == nil || len(ed.TypeParams) == 0 || len(t.Elems) == 0 {
 		return nil
 	}
@@ -112,13 +112,13 @@ func EnumIs(e Expr, member string) *Call {
 	t := e.ExprType()
 	return &Call{
 		Type: TypBool,
-		Func: &Func{
+		Func: RefTo(&Func{
 			Name:      "is",
 			Intrinsic: EnumIsIntrinsic,
 			Params:    []*Param{{Name: "v", Type: t}, {Name: "member", Type: TypString}},
 			Return:    TypBool,
 			Purity:    PurityPure,
-		},
+		}),
 		Args: []CallArg{{Value: e}, {Value: &Literal{Type: TypString, Value: member}}},
 	}
 }
@@ -129,13 +129,13 @@ func EnumPayloadRead(e Expr, member string) *Call {
 	payload := MemberPayload(t, member)
 	return &Call{
 		Type: payload,
-		Func: &Func{
+		Func: RefTo(&Func{
 			Name:      "payload",
 			Intrinsic: EnumPayloadIntrinsic,
 			Params:    []*Param{{Name: "v", Type: t}, {Name: "member", Type: TypString}},
 			Return:    payload,
 			Purity:    PurityPure,
-		},
+		}),
 		Args: []CallArg{{Value: e}, {Value: &Literal{Type: TypString, Value: member}}},
 	}
 }
@@ -144,17 +144,17 @@ func EnumPayloadRead(e Expr, member string) *Call {
 // made, and which of the two it is.
 func EnumRead(e Expr) (operand Expr, member, intrinsic string, ok bool) {
 	c, isCall := e.(*Call)
-	if !isCall || c.Func == nil || len(c.Args) != 2 {
+	if !isCall || c.Func.Raw == nil || len(c.Args) != 2 {
 		return nil, "", "", false
 	}
-	if c.Func.Intrinsic != EnumIsIntrinsic && c.Func.Intrinsic != EnumPayloadIntrinsic {
+	if c.Func.Raw.Intrinsic != EnumIsIntrinsic && c.Func.Raw.Intrinsic != EnumPayloadIntrinsic {
 		return nil, "", "", false
 	}
 	lit, isLit := c.Args[1].Value.(*Literal)
 	if !isLit {
 		return nil, "", "", false
 	}
-	return c.Args[0].Value, lit.Value, c.Func.Intrinsic, true
+	return c.Args[0].Value, lit.Value, c.Func.Raw.Intrinsic, true
 }
 
 // EnumLitMember is the member a value of a payload enum holds where e
@@ -163,12 +163,12 @@ func EnumRead(e Expr) (operand Expr, member, intrinsic string, ok bool) {
 func EnumLitMember(e Expr) (member string, payload Expr, ok bool) {
 	switch x := e.(type) {
 	case *StructLit:
-		if PayloadEnum(x.Type) == nil || len(x.Fields) != 1 {
+		if PayloadEnum(nil, x.Type) == nil || len(x.Fields) != 1 {
 			return "", nil, false
 		}
 		return x.Fields[0].Name, x.Fields[0].Value, true
 	case *Ident:
-		if PayloadEnum(x.Type) == nil || x.Member == "" {
+		if PayloadEnum(nil, x.Type) == nil || x.Member == "" {
 			return "", nil, false
 		}
 		return x.Member, nil, true

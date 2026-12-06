@@ -41,7 +41,7 @@ func documentsOf(pkg *ir.Package, fold codegen.Fold, static bool) iter.Seq2[*cod
 			}
 			want := func(i int) bool { return askers == nil || askers[i] }
 			asked, before := map[int]bool{}, probe.NativesAsked()
-			_, err := surfaceDocuments(doc, probe, static, want, func(i int, _ *codegen.Document, dfold codegen.Fold) bool {
+			_, err := surfaceDocuments(pkg, doc, probe, static, want, func(i int, _ *codegen.Document, dfold codegen.Fold) bool {
 				if n := dfold.NativesAsked(); n > before {
 					asked[i], before = true, n
 				}
@@ -58,12 +58,12 @@ func documentsOf(pkg *ir.Package, fold codegen.Fold, static bool) iter.Seq2[*cod
 		}
 
 		if doc, body := documentSurface(pkg); doc != nil {
-			before, after := bodyAround(body, doc)
-			_, err := surfaceDocuments(doc, fold, static, nil, func(_ int, d *codegen.Document, dfold codegen.Fold) bool {
+			before, after := bodyAround(pkg, body, doc)
+			_, err := surfaceDocuments(pkg, doc, fold, static, nil, func(_ int, d *codegen.Document, dfold codegen.Fold) bool {
 				if len(before)+len(after) > 0 {
 					d.Body = slices.Concat(dfold.Stmts(dfold.Clone(before)), d.Body, dfold.Stmts(dfold.Clone(after)))
 				}
-				return yieldDocument(yield, d, dfold, static)
+				return yieldDocument(pkg, yield, d, dfold, static)
 			})
 			if err != nil {
 				yield(nil, err)
@@ -75,7 +75,7 @@ func documentsOf(pkg *ir.Package, fold codegen.Fold, static bool) iter.Seq2[*cod
 			return
 		}
 		// A harness renders its root component in place of a surface.
-		stack, err := documentStack(root.Stmts, fold)
+		stack, err := documentStack(pkg, root.Stmts, fold)
 		if err != nil {
 			yield(nil, err)
 			return
@@ -83,7 +83,7 @@ func documentsOf(pkg *ir.Package, fold codegen.Fold, static bool) iter.Seq2[*cod
 		if stack == nil {
 			dfold := fold.Child()
 			body := dfold.Stmts(dfold.Clone(root.Stmts))
-			yieldDocument(yield, &codegen.Document{Body: body}, dfold, static)
+			yieldDocument(pkg, yield, &codegen.Document{Body: body}, dfold, static)
 			return
 		}
 		for _, pc := range documentCopies(stack, fold) {
@@ -92,26 +92,26 @@ func documentsOf(pkg *ir.Package, fold codegen.Fold, static bool) iter.Seq2[*cod
 			page := pageDocument(&body, pc, dfold, true)
 			body = dfold.Stmts(body)
 			gone := otherPagesNodes(body, stack)
-			body = dropWritesTo(body, gone)
-			if !yieldDocument(yield, &codegen.Document{Body: body, Page: page.node, Absent: gone}, dfold, static) {
+			body = dropWritesTo(pkg, body, gone)
+			if !yieldDocument(pkg, yield, &codegen.Document{Body: body, Page: page.node, Absent: gone}, dfold, static) {
 				return
 			}
 		}
 	}
 }
 
-func yieldDocument(yield func(*codegen.Document, error) bool, doc *codegen.Document, fold codegen.Fold, static bool) bool {
+func yieldDocument(pkg *ir.Package, yield func(*codegen.Document, error) bool, doc *codegen.Document, fold codegen.Fold, static bool) bool {
 	if err := fold.Err(); err != nil {
 		yield(nil, err)
 		return false
 	}
 	// The build left a call only it can answer in the view for the fold to
 	// answer per document; one still standing has nothing left to answer it.
-	if err := codegen.RefuseUnfoldedBuildCalls(doc.Body); err != nil {
+	if err := codegen.RefuseUnfoldedBuildCalls(pkg, doc.Body); err != nil {
 		yield(nil, err)
 		return false
 	}
-	if err := validateRawElements(doc.Body); err != nil {
+	if err := validateRawElements(pkg, doc.Body); err != nil {
 		yield(nil, err)
 		return false
 	}
@@ -139,7 +139,7 @@ func documentSurface(pkg *ir.Package) (*ir.NodeInst, []ir.Stmt) {
 	var walk func(stmts []ir.Stmt) (*ir.NodeInst, []ir.Stmt)
 	walk = func(stmts []ir.Stmt) (*ir.NodeInst, []ir.Stmt) {
 		for _, s := range stmts {
-			if n, ok := s.(*ir.NodeInst); ok && n.Document && ir.IsSurface(n.Component) {
+			if n, ok := s.(*ir.NodeInst); ok && n.Document && ir.IsSurface(n.Component.In(pkg)) {
 				return n, stmts
 			}
 			for _, b := range ir.TransparentBlocks(s) {
@@ -163,7 +163,7 @@ func documentSurface(pkg *ir.Package) (*ir.NodeInst, []ir.Stmt) {
 // in it: the other surfaces this platform shows inside its document, placed
 // where they were written, and the render slots of those under an `if`. Every
 // document doc is written as carries them, a page's included.
-func bodyAround(body []ir.Stmt, doc *ir.NodeInst) (before, after []ir.Stmt) {
+func bodyAround(pkg *ir.Package, body []ir.Stmt, doc *ir.NodeInst) (before, after []ir.Stmt) {
 	i := slices.IndexFunc(body, func(s ir.Stmt) bool { return s == ir.Stmt(doc) })
 	if i < 0 {
 		return nil, nil
@@ -175,7 +175,7 @@ func bodyAround(body []ir.Stmt, doc *ir.NodeInst) (before, after []ir.Stmt) {
 			case *ir.NodeInst:
 				out = append(out, n)
 			case *ir.CallStmt:
-				if n.Call != nil && n.Call.Func != nil && n.Call.Func.Lowered.SlotRender {
+				if n.Call != nil && n.Call.Func.In(pkg) != nil && n.Call.Func.In(pkg).Lowered.SlotRender {
 					out = append(out, n)
 				}
 			}
@@ -202,8 +202,8 @@ func bodyAround(body []ir.Stmt, doc *ir.NodeInst) (before, after []ir.Stmt) {
 // loop around it, the iteration it is. The surface is cloned holding that one
 // page, the loops' variables bound for the iteration, so a site of a thousand
 // pages holds one page's tree at a time.
-func surfaceDocuments(w *ir.NodeInst, wfold codegen.Fold, static bool, want func(int) bool, yield func(int, *codegen.Document, codegen.Fold) bool) (bool, error) {
-	stack, err := documentStack(w.Children, wfold)
+func surfaceDocuments(pkg *ir.Package, w *ir.NodeInst, wfold codegen.Fold, static bool, want func(int) bool, yield func(int, *codegen.Document, codegen.Fold) bool) (bool, error) {
+	stack, err := documentStack(pkg, w.Children, wfold)
 	if err != nil {
 		return false, err
 	}
@@ -237,7 +237,7 @@ func surfaceDocuments(w *ir.NodeInst, wfold codegen.Fold, static bool, want func
 			return false, err
 		}
 		gone := otherPagesNodes(doc.Children, stack)
-		doc.Children = dropWritesTo(doc.Children, gone)
+		doc.Children = dropWritesTo(pkg, doc.Children, gone)
 		if !yield(i, &codegen.Document{Surface: doc, Body: doc.Children, Page: page.node, Absent: gone}, dfold) {
 			return false, nil
 		}
@@ -249,7 +249,7 @@ func surfaceDocuments(w *ir.NodeInst, wfold codegen.Fold, static bool, want func
 // cannot be decided per document: a second stack, which would make the
 // documents a product of the two, and a stack under an `if` the build cannot
 // fold, whose pages a document can neither hold nor leave out.
-func documentStack(stmts []ir.Stmt, fold codegen.Fold) (*ir.NodeInst, error) {
+func documentStack(pkg *ir.Package, stmts []ir.Stmt, fold codegen.Fold) (*ir.NodeInst, error) {
 	var stack *ir.NodeInst
 	var walk func(stmts []ir.Stmt) error
 	walk = func(stmts []ir.Stmt) error {
@@ -257,7 +257,7 @@ func documentStack(stmts []ir.Stmt, fold codegen.Fold) (*ir.NodeInst, error) {
 			switch n := s.(type) {
 			case *ir.NodeInst:
 				// A surface shown inside the document navigates in place.
-				if ir.IsSurface(n.Component) {
+				if ir.IsSurface(n.Component.In(pkg)) {
 					continue
 				}
 				if holdsPages(n.Children) {
@@ -414,23 +414,23 @@ func otherPagesNodes(body []ir.Stmt, stack *ir.NodeInst) map[string]bool {
 
 // dropWritesTo is body without its writes to the nodes gone names, rewritten
 // in place.
-func dropWritesTo(body []ir.Stmt, gone map[string]bool) []ir.Stmt {
+func dropWritesTo(pkg *ir.Package, body []ir.Stmt, gone map[string]bool) []ir.Stmt {
 	if len(gone) == 0 {
 		return body
 	}
 	return ir.RewriteBlocks(body, func(block []ir.Stmt) []ir.Stmt {
 		return slices.DeleteFunc(block, func(s ir.Stmt) bool {
 			a, ok := s.(*ir.Assign)
-			return ok && writesNodeOf(a.Target, gone)
+			return ok && writesNodeOf(pkg, a.Target, gone)
 		})
 	})
 }
 
 // writesTo reports whether body writes a node gone names.
-func writesTo(body []ir.Stmt, gone map[string]bool) bool {
+func writesTo(pkg *ir.Package, body []ir.Stmt, gone map[string]bool) bool {
 	found := false
 	_ = ir.Walk(body, func(n ir.Node) error {
-		if a, ok := n.(*ir.Assign); ok && writesNodeOf(a.Target, gone) {
+		if a, ok := n.(*ir.Assign); ok && writesNodeOf(pkg, a.Target, gone) {
 			found = true
 			return ir.SkipAll
 		}
@@ -442,15 +442,15 @@ func writesTo(body []ir.Stmt, gone map[string]bool) bool {
 // heldWrites is block, a func every document shares, without its writes to
 // the nodes this document does not hold.
 func (g *htmlGen) heldWrites(block []ir.Stmt) []ir.Stmt {
-	if !writesTo(block, g.absent) {
+	if !writesTo(g.pkg, block, g.absent) {
 		return block
 	}
-	return dropWritesTo(ir.CloneStmtsSharingDecls(block), g.absent)
+	return dropWritesTo(g.pkg, ir.CloneStmtsSharingDecls(block), g.absent)
 }
 
 // writesNodeOf reports whether target is a prop of a node whose handle is
 // one of ids.
-func writesNodeOf(target ir.Expr, ids map[string]bool) bool {
+func writesNodeOf(pkg *ir.Package, target ir.Expr, ids map[string]bool) bool {
 	for {
 		switch x := target.(type) {
 		case *ir.Select:
@@ -458,7 +458,7 @@ func writesNodeOf(target ir.Expr, ids map[string]bool) bool {
 		case *ir.Index:
 			target = x.Operand
 		case *ir.Ident:
-			v, handle := x.Sym.(*ir.Var)
+			v, handle := x.Sym.In(pkg).(*ir.Var)
 			return (x.IsElementRef || handle && v.NodeHandle) && ids[x.Name]
 		default:
 			return false

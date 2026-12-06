@@ -101,7 +101,7 @@ const (
 
 // IsTestCall reports whether c calls the sngl:test method marked id.
 func IsTestCall(c *Call, id string) bool {
-	return c != nil && c.Func != nil && c.Func.Intrinsic == id
+	return c != nil && c.Func.Raw != nil && c.Func.Raw.Intrinsic == id
 }
 
 // IsTestType reports whether t is sngl:test's Test, the value a test's
@@ -110,7 +110,7 @@ func IsTestType(t *Type) bool {
 	if t == nil || t.Kind != TypeStruct {
 		return false
 	}
-	sd, ok := t.Decl.(*StructDef)
+	sd, ok := t.Decl.Raw.(*StructDef)
 	return ok && sd.Name == "Test" && sd.PkgPath() == "sngl:test"
 }
 
@@ -131,10 +131,10 @@ func TakesTest(fn *Func) bool {
 
 // IsTestMethodCall reports whether c calls any sngl:test method.
 func IsTestMethodCall(c *Call) bool {
-	if c == nil || c.Func == nil {
+	if c == nil || c.Func.Raw == nil {
 		return false
 	}
-	switch c.Func.Intrinsic {
+	switch c.Func.Raw.Intrinsic {
 	case TestAssertID, TestMustID, TestSetLocaleID, TestSetContextID, TestWaitID, TestSnapshotID, TestTickID, TestSubtestID:
 		return true
 	}
@@ -236,13 +236,13 @@ func IsOwnedDerived(fn *Func) bool {
 	return true
 }
 
-// ReleaseOf is the function that gives a value of t back, or nil when t is
-// not owned.
-func ReleaseOf(t *Type) *Func {
+// ReleaseOf is the function that gives a value of t back, the one t's
+// declaration names as v holds it, or nil when t is not owned.
+func ReleaseOf(v View, t *Type) *Func {
 	if t == nil || t.Kind != TypeStruct {
 		return nil
 	}
-	if sd, ok := t.Decl.(*StructDef); ok {
+	if sd, ok := t.Decl.In(v).(*StructDef); ok {
 		return sd.Release
 	}
 	return nil
@@ -261,16 +261,16 @@ func WroteBody(fn *Func) bool {
 // IsRelease reports whether fn is the release some owned type declares, or
 // the one synthesized for a type owned by what it holds.
 func IsRelease(fn *Func) bool {
-	return fn != nil && (fn.Releases != nil || len(fn.Params) == 1 && ReleaseOf(fn.Params[0].Type) == fn)
+	return fn != nil && (fn.Releases != nil || len(fn.Params) == 1 && ReleaseOf(nil, fn.Params[0].Type) == fn)
 }
 
-// RetainOf is the retain an owned struct declares beside its release, nil
-// for a type that declares none or is not a struct.
-func RetainOf(t *Type) *Func {
+// RetainOf is the retain an owned struct, as v holds it, declares beside its
+// release, nil for a type that declares none or is not a struct.
+func RetainOf(v View, t *Type) *Func {
 	if t == nil || t.Kind != TypeStruct {
 		return nil
 	}
-	if sd, ok := t.Decl.(*StructDef); ok {
+	if sd, ok := t.Decl.In(v).(*StructDef); ok {
 		return sd.Retain
 	}
 	return nil
@@ -278,7 +278,7 @@ func RetainOf(t *Type) *Func {
 
 // IsRetain reports whether fn is the retain some owned type declares.
 func IsRetain(fn *Func) bool {
-	return fn != nil && len(fn.Params) == 1 && RetainOf(fn.Params[0].Type) == fn
+	return fn != nil && len(fn.Params) == 1 && RetainOf(nil, fn.Params[0].Type) == fn
 }
 
 // RebuildIncomparable is "" when two values of t can be asked "is this the
@@ -324,7 +324,7 @@ func rebuildIncomparable(t *Type, seen []*StructDef) (string, []string) {
 	switch t.Kind {
 	case TypeEnum:
 		// A value compares as the member it holds and that member's payload.
-		ed := PayloadEnum(t)
+		ed := PayloadEnum(nil, t)
 		if ed == nil {
 			return "", nil
 		}
@@ -364,7 +364,7 @@ func rebuildIncomparable(t *Type, seen []*StructDef) (string, []string) {
 		// the value passed through on the way down.
 		return "", nil
 	case TypeStruct:
-		sd, _ := t.Decl.(*StructDef)
+		sd, _ := t.Decl.Raw.(*StructDef)
 		if sd == nil {
 			// An unresolved struct type: no fields to walk.
 			return t.String(), nil
@@ -409,7 +409,7 @@ func ComponentSelfRefs(comp *Component) bool {
 	}
 	found := false
 	Walk(comp.Stmts, func(n Node) error {
-		if inst, ok := n.(*NodeInst); ok && inst.Component == comp {
+		if inst, ok := n.(*NodeInst); ok && inst.Component.Raw == comp {
 			found = true
 		}
 		return nil

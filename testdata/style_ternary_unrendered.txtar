@@ -115,135 +115,257 @@ func New() *Model {
 }
 
 func LookOf(s Style) fynelayout.Look {
-	var __lt0 float32
-	if s.Flex == nil {
-		__lt0 = 0.0
+	var __lt1 *Measurement
+	if s.MarginTop != nil {
+		__lt1 = s.MarginTop
 	} else {
-		__lt0 = float32((*(s.Flex)))
+		var __lt0 *Measurement
+		if s.MarginY != nil {
+			__lt0 = s.MarginY
+		} else {
+			__lt0 = s.Margin
+		}
+		__lt1 = __lt0
 	}
-	look := fynelayout.Look{MarginTop: Side(s.Margin, s.MarginY, s.MarginTop), MarginRight: Side(s.Margin, s.MarginX, s.MarginRight), MarginBottom: Side(s.Margin, s.MarginY, s.MarginBottom), MarginLeft: Side(s.Margin, s.MarginX, s.MarginLeft), PaddingTop: Side(s.Padding, s.PaddingY, s.PaddingTop), PaddingRight: Side(s.Padding, s.PaddingX, s.PaddingRight), PaddingBottom: Side(s.Padding, s.PaddingY, s.PaddingBottom), PaddingLeft: Side(s.Padding, s.PaddingX, s.PaddingLeft), Width: Inset(s.Width), Height: Inset(s.Height), MinWidth: Inset(s.MinWidth), MaxWidth: Inset(s.MaxWidth), MaxHeight: Inset(s.MaxHeight), Grow: __lt0, Gap: Inset(s.Gap), Cross: CrossOf(s.AlignItems), Justify: JustifyOf(s.JustifyContent), Fill: Paint(s.Background), Stroke: Paint(s.BorderColor), StrokeWidth: Inset(s.BorderWidth), Radius: Inset(s.BorderRadius), TextColor: Paint(s.Color), TextSize: Inset(s.FontSize), Bold: ((s.FontWeight == "bold") || (s.FontWeight == "bolder")), Italic: ((s.FontStyle == "italic") || (s.FontStyle == "oblique")), Monospace: (s.FontFamily == "monospace"), TextAlign: TextAlignOf(s.TextAlign), Wrap: WrapOf(s.WhiteSpace), Cursor: CursorOf(s.Cursor), Hidden: (s.Display == "none")}
+	var __lt3 *Measurement
+	if s.MarginRight != nil {
+		__lt3 = s.MarginRight
+	} else {
+		var __lt2 *Measurement
+		if s.MarginX != nil {
+			__lt2 = s.MarginX
+		} else {
+			__lt2 = s.Margin
+		}
+		__lt3 = __lt2
+	}
+	var __lt5 *Measurement
+	if s.MarginBottom != nil {
+		__lt5 = s.MarginBottom
+	} else {
+		var __lt4 *Measurement
+		if s.MarginY != nil {
+			__lt4 = s.MarginY
+		} else {
+			__lt4 = s.Margin
+		}
+		__lt5 = __lt4
+	}
+	var __lt7 *Measurement
+	if s.MarginLeft != nil {
+		__lt7 = s.MarginLeft
+	} else {
+		var __lt6 *Measurement
+		if s.MarginX != nil {
+			__lt6 = s.MarginX
+		} else {
+			__lt6 = s.Margin
+		}
+		__lt7 = __lt6
+	}
+	var __lt9 *Measurement
+	if s.PaddingTop != nil {
+		__lt9 = s.PaddingTop
+	} else {
+		var __lt8 *Measurement
+		if s.PaddingY != nil {
+			__lt8 = s.PaddingY
+		} else {
+			__lt8 = s.Padding
+		}
+		__lt9 = __lt8
+	}
+	var __lt11 *Measurement
+	if s.PaddingRight != nil {
+		__lt11 = s.PaddingRight
+	} else {
+		var __lt10 *Measurement
+		if s.PaddingX != nil {
+			__lt10 = s.PaddingX
+		} else {
+			__lt10 = s.Padding
+		}
+		__lt11 = __lt10
+	}
+	var __lt13 *Measurement
+	if s.PaddingBottom != nil {
+		__lt13 = s.PaddingBottom
+	} else {
+		var __lt12 *Measurement
+		if s.PaddingY != nil {
+			__lt12 = s.PaddingY
+		} else {
+			__lt12 = s.Padding
+		}
+		__lt13 = __lt12
+	}
+	var __lt15 *Measurement
+	if s.PaddingLeft != nil {
+		__lt15 = s.PaddingLeft
+	} else {
+		var __lt14 *Measurement
+		if s.PaddingX != nil {
+			__lt14 = s.PaddingX
+		} else {
+			__lt14 = s.Padding
+		}
+		__lt15 = __lt14
+	}
+	var __lt16 float32
+	if s.Width == nil {
+		__lt16 = 0.0
+	} else {
+		__lt16 = float32(max(((*(s.Width)).Px + (14.0 * ((*(s.Width)).Em + (*(s.Width)).Rem))), 0.0))
+	}
+	var __lt17 float32
+	if s.Height == nil {
+		__lt17 = 0.0
+	} else {
+		__lt17 = float32(max(((*(s.Height)).Px + (14.0 * ((*(s.Height)).Em + (*(s.Height)).Rem))), 0.0))
+	}
+	var __lt18 float32
+	if s.MinWidth == nil {
+		__lt18 = 0.0
+	} else {
+		__lt18 = float32(max(((*(s.MinWidth)).Px + (14.0 * ((*(s.MinWidth)).Em + (*(s.MinWidth)).Rem))), 0.0))
+	}
+	var __lt19 float32
+	if s.MaxWidth == nil {
+		__lt19 = 0.0
+	} else {
+		__lt19 = float32(max(((*(s.MaxWidth)).Px + (14.0 * ((*(s.MaxWidth)).Em + (*(s.MaxWidth)).Rem))), 0.0))
+	}
+	var __lt20 float32
+	if s.MaxHeight == nil {
+		__lt20 = 0.0
+	} else {
+		__lt20 = float32(max(((*(s.MaxHeight)).Px + (14.0 * ((*(s.MaxHeight)).Em + (*(s.MaxHeight)).Rem))), 0.0))
+	}
+	var __lt21 float32
+	if s.Flex == nil {
+		__lt21 = 0.0
+	} else {
+		__lt21 = float32((*(s.Flex)))
+	}
+	var __lt22 float32
+	if s.Gap == nil {
+		__lt22 = 0.0
+	} else {
+		__lt22 = float32(max(((*(s.Gap)).Px + (14.0 * ((*(s.Gap)).Em + (*(s.Gap)).Rem))), 0.0))
+	}
+	var __lt23 int
+	switch s.AlignItems {
+	case "start":
+		__lt23 = 1
+	case "center":
+		__lt23 = 2
+	case "end":
+		__lt23 = 3
+	default:
+		__lt23 = 0
+	}
+	var __lt24 int
+	switch s.JustifyContent {
+	case "center":
+		__lt24 = 1
+	case "end":
+		__lt24 = 2
+	case "spaceBetween":
+		__lt24 = 3
+	case "spaceAround":
+		__lt24 = 4
+	case "spaceEvenly":
+		__lt24 = 5
+	default:
+		__lt24 = 0
+	}
+	var __lt25 color.NRGBA
+	if s.Background == nil {
+		__lt25 = color.NRGBA{}
+	} else {
+		__lt25 = (*(s.Background))
+	}
+	var __lt26 color.NRGBA
+	if s.BorderColor == nil {
+		__lt26 = color.NRGBA{}
+	} else {
+		__lt26 = (*(s.BorderColor))
+	}
+	var __lt27 float32
+	if s.BorderWidth == nil {
+		__lt27 = 0.0
+	} else {
+		__lt27 = float32(max(((*(s.BorderWidth)).Px + (14.0 * ((*(s.BorderWidth)).Em + (*(s.BorderWidth)).Rem))), 0.0))
+	}
+	var __lt28 float32
+	if s.BorderRadius == nil {
+		__lt28 = 0.0
+	} else {
+		__lt28 = float32(max(((*(s.BorderRadius)).Px + (14.0 * ((*(s.BorderRadius)).Em + (*(s.BorderRadius)).Rem))), 0.0))
+	}
+	var __lt29 color.NRGBA
+	if s.Color == nil {
+		__lt29 = color.NRGBA{}
+	} else {
+		__lt29 = (*(s.Color))
+	}
+	var __lt30 float32
+	if s.FontSize == nil {
+		__lt30 = 0.0
+	} else {
+		__lt30 = float32(max(((*(s.FontSize)).Px + (14.0 * ((*(s.FontSize)).Em + (*(s.FontSize)).Rem))), 0.0))
+	}
+	var __lt31 int
+	switch s.TextAlign {
+	case "left", "justify":
+		__lt31 = 1
+	case "center":
+		__lt31 = 2
+	case "right":
+		__lt31 = 3
+	default:
+		__lt31 = 0
+	}
+	var __lt32 int
+	switch s.WhiteSpace {
+	case "pre", "nowrap":
+		__lt32 = 1
+	case "preWrap", "preLine":
+		__lt32 = 2
+	default:
+		__lt32 = 0
+	}
+	var __lt33 int
+	switch s.Cursor {
+	case "", "auto":
+		__lt33 = 0
+	case "text", "vertical-text":
+		__lt33 = 2
+	case "crosshair", "cell":
+		__lt33 = 3
+	case "pointer":
+		__lt33 = 4
+	case "ew-resize", "col-resize", "e-resize", "w-resize":
+		__lt33 = 5
+	case "ns-resize", "row-resize", "n-resize", "s-resize":
+		__lt33 = 6
+	case "none":
+		__lt33 = 7
+	default:
+		__lt33 = 1
+	}
+	look := fynelayout.Look{MarginTop: Inset(__lt1), MarginRight: Inset(__lt3), MarginBottom: Inset(__lt5), MarginLeft: Inset(__lt7), PaddingTop: Inset(__lt9), PaddingRight: Inset(__lt11), PaddingBottom: Inset(__lt13), PaddingLeft: Inset(__lt15), Width: __lt16, Height: __lt17, MinWidth: __lt18, MaxWidth: __lt19, MaxHeight: __lt20, Grow: __lt21, Gap: __lt22, Cross: __lt23, Justify: __lt24, Fill: __lt25, Stroke: __lt26, StrokeWidth: __lt27, Radius: __lt28, TextColor: __lt29, TextSize: __lt30, Bold: ((s.FontWeight == "bold") || (s.FontWeight == "bolder")), Italic: ((s.FontStyle == "italic") || (s.FontStyle == "oblique")), Monospace: (s.FontFamily == "monospace"), TextAlign: __lt31, Wrap: __lt32, Cursor: __lt33, Hidden: (s.Display == "none")}
 	return look
 }
 
-func Side(all *Measurement, axis *Measurement, own *Measurement) float32 {
-	var __lt2 *Measurement
-	if own != nil {
-		__lt2 = own
+func Inset(m__l0 *Measurement) float32 {
+	var __lt0 float32
+	if m__l0 == nil {
+		__lt0 = 0.0
 	} else {
-		var __lt1 *Measurement
-		if axis != nil {
-			__lt1 = axis
-		} else {
-			__lt1 = all
-		}
-		__lt2 = __lt1
+		__lt0 = float32(max(((*(m__l0)).Px + (14.0 * ((*(m__l0)).Em + (*(m__l0)).Rem))), 0.0))
 	}
-	return Inset(__lt2)
-}
-
-func Inset(m__r0 *Measurement) float32 {
-	var __lt3 float32
-	if m__r0 == nil {
-		__lt3 = 0.0
-	} else {
-		__lt3 = float32(max(((*(m__r0)).Px + (14.0 * ((*(m__r0)).Em + (*(m__r0)).Rem))), 0.0))
-	}
-	return __lt3
-}
-
-func CrossOf(a string) int {
-	var __lt4 int
-	switch a {
-	case "start":
-		__lt4 = 1
-	case "center":
-		__lt4 = 2
-	case "end":
-		__lt4 = 3
-	default:
-		__lt4 = 0
-	}
-	return __lt4
-}
-
-func JustifyOf(j string) int {
-	var __lt5 int
-	switch j {
-	case "center":
-		__lt5 = 1
-	case "end":
-		__lt5 = 2
-	case "spaceBetween":
-		__lt5 = 3
-	case "spaceAround":
-		__lt5 = 4
-	case "spaceEvenly":
-		__lt5 = 5
-	default:
-		__lt5 = 0
-	}
-	return __lt5
-}
-
-func Paint(c__r0 *color.NRGBA) color.NRGBA {
-	var __lt6 color.NRGBA
-	if c__r0 == nil {
-		__lt6 = color.NRGBA{}
-	} else {
-		__lt6 = (*(c__r0))
-	}
-	return __lt6
-}
-
-func TextAlignOf(a string) int {
-	var __lt7 int
-	switch a {
-	case "left", "justify":
-		__lt7 = 1
-	case "center":
-		__lt7 = 2
-	case "right":
-		__lt7 = 3
-	default:
-		__lt7 = 0
-	}
-	return __lt7
-}
-
-func WrapOf(w string) int {
-	var __lt8 int
-	switch w {
-	case "pre", "nowrap":
-		__lt8 = 1
-	case "preWrap", "preLine":
-		__lt8 = 2
-	default:
-		__lt8 = 0
-	}
-	return __lt8
-}
-
-func CursorOf(name string) int {
-	var __lt9 int
-	switch name {
-	case "", "auto":
-		__lt9 = 0
-	case "text", "vertical-text":
-		__lt9 = 2
-	case "crosshair", "cell":
-		__lt9 = 3
-	case "pointer":
-		__lt9 = 4
-	case "ew-resize", "col-resize", "e-resize", "w-resize":
-		__lt9 = 5
-	case "ns-resize", "row-resize", "n-resize", "s-resize":
-		__lt9 = 6
-	case "none":
-		__lt9 = 7
-	default:
-		__lt9 = 1
-	}
-	return __lt9
+	return __lt0
 }
 
 func (m *Model) __n0_closed_handler() {
@@ -256,13 +378,13 @@ func (m *Model) __n0_visible_handler(__visible bool) {
 
 func (m *Model) __n1_click_handler() {
 	m.on = !m.on
-	var __lt11 string
+	var __lt1 string
 	if m.on {
-		__lt11 = "bold"
+		__lt1 = "bold"
 	} else {
-		__lt11 = "normal"
+		__lt1 = "normal"
 	}
-	m.__n1__box.SetLook(LookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: __lt11, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	m.__n1__box.SetLook(LookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: __lt1, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
 }
 
 func (m *Model) On() bool {
@@ -291,16 +413,16 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__n0.SetVisible(m.visible__inst0)
 	m.__n0.OnClosed = m.__n0_closed_handler
 	m.__n0.OnVisible = m.__n0_visible_handler
-	var __lt10 string
+	var __lt0 string
 	if m.on {
-		__lt10 = "bold"
+		__lt0 = "bold"
 	} else {
-		__lt10 = "normal"
+		__lt0 = "normal"
 	}
 	m.__n1 = fynelayout.NewButton("", nil)
 	m.__n1__box = fynelayout.NewBox(m.__n1)
 	m.__n1.SetText("x")
-	m.__n1__box.SetLook(LookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: __lt10, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	m.__n1__box.SetLook(LookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: __lt0, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
 	m.__n1.OnTapped = m.__n1_click_handler
 	m.__n0.Add(m.__n1__box)
 	fynelayout.AppAttach(m.__n0)
@@ -585,10 +707,12 @@ func _init() {
 
 func _hold() {
 	m._holding = true
+	__after_sngl_platform_gtk4__hold()
 }
 
 func _present() {
 	m._holding = false
+	__after_sngl_platform_gtk4__present()
 }
 
 func _run() int {
@@ -612,6 +736,7 @@ func _reset() {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__reset()
 }
 
 func _captureWindow(width int, height int) *cgo.Widget {
@@ -772,6 +897,7 @@ func _toplevelDetach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelDetach()
 }
 
 func _toplevelCreate(box cgo.Widget) {
@@ -977,6 +1103,7 @@ func _appActivated(app cgo.Application, build func()) {
 		_toplevelShow(box)
 		i += 1
 	}
+	__after_sngl_platform_gtk4__appActivated()
 }
 
 func _onSignal(data cgo.Pointer) bool {
@@ -1055,6 +1182,18 @@ func _iconRefresh(box cgo.Widget) {
 }
 
 func LookHidden(s Style, hidden bool, spaced bool, spacing int) Look {
+	var __lt0 float64
+	if s.Width == nil {
+		__lt0 = 0.0
+	} else {
+		__lt0 = max(((*(s.Width)).Px + (16.0 * ((*(s.Width)).Em + (*(s.Width)).Rem))), 0.0)
+	}
+	var __lt1 float64
+	if s.Height == nil {
+		__lt1 = 0.0
+	} else {
+		__lt1 = max(((*(s.Height)).Px + (16.0 * ((*(s.Height)).Em + (*(s.Height)).Rem))), 0.0)
+	}
 	var __lt2 float64
 	if s.Flex == nil {
 		__lt2 = 0.0
@@ -1062,12 +1201,62 @@ func LookHidden(s Style, hidden bool, spaced bool, spacing int) Look {
 		__lt2 = (*(s.Flex))
 	}
 	var __lt3 int
-	if s.MaxLines == nil {
+	switch s.AlignItems {
+	case "start":
+		__lt3 = 1
+	case "center":
+		__lt3 = 2
+	case "end":
+		__lt3 = 3
+	case "baseline":
+		__lt3 = 4
+	default:
 		__lt3 = 0
-	} else {
-		__lt3 = (*(s.MaxLines))
 	}
-	look := Look{Css: CssOf(s), Width: Inset(s.Width), Height: Inset(s.Height), Grow: __lt2, Cross: CrossOf(s.AlignItems), TextAlign: TextAlignOf(s.TextAlign), Lines: __lt3, Wrap: WrapOf(s.WhiteSpace), Hidden: hidden, Cursor: s.Cursor, Justify: JustifyOf(s.JustifyContent), Spaced: spaced, Spacing: spacing}
+	var __lt4 int
+	switch s.TextAlign {
+	case "center":
+		__lt4 = 1
+	case "right":
+		__lt4 = 2
+	case "justify":
+		__lt4 = 3
+	case "left":
+		__lt4 = 4
+	default:
+		__lt4 = 0
+	}
+	var __lt5 int
+	if s.MaxLines == nil {
+		__lt5 = 0
+	} else {
+		__lt5 = (*(s.MaxLines))
+	}
+	var __lt6 int
+	switch s.WhiteSpace {
+	case "pre", "nowrap":
+		__lt6 = 1
+	case "preWrap", "preLine":
+		__lt6 = 2
+	default:
+		__lt6 = 0
+	}
+	var __lt7 int
+	switch s.JustifyContent {
+	case "center":
+		__lt7 = 1
+	case "end":
+		__lt7 = 2
+	case "spaceBetween":
+		__lt7 = 3
+	case "spaceAround":
+		__lt7 = 4
+	case "spaceEvenly":
+		__lt7 = 5
+	default:
+		__lt7 = 0
+	}
+	look := Look{Css: CssOf(s), Width: __lt0, Height: __lt1, Grow: __lt2, Cross: __lt3, TextAlign: __lt4, Lines: __lt5, Wrap: __lt6, Hidden: hidden, Cursor: s.Cursor, Justify: __lt7, Spaced: spaced, Spacing: spacing}
 	return look
 }
 
@@ -1182,6 +1371,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-key"))
 	if k == nil {
+		__after_sngl_platform_gtk4__hear()
 		return false
 	}
 	outer := m._heard
@@ -1190,6 +1380,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 	run()
 	stopped := m._heard.Stopped
 	m._heard = outer
+	__after_sngl_platform_gtk4__hear()
 	return stopped
 }
 
@@ -1265,13 +1456,13 @@ func _lookPlace(w cgo.Widget) {
 	var cross int = 0
 	if parent != nil {
 		if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer((*(parent))))), cgo.GtkOrientableGetType()) {
-			var __lt5 int
+			var __lt0 int
 			if int(_boxAxis((*(parent)))) == 0 {
-				__lt5 = 0
+				__lt0 = 0
 			} else {
-				__lt5 = 1
+				__lt0 = 1
 			}
-			mainAxis = __lt5
+			mainAxis = __lt0
 		}
 		cross = _lookOf((*(parent))).Cross
 	}
@@ -1288,31 +1479,43 @@ func _lookPlace(w cgo.Widget) {
 		g := _lookOf(w)
 		if (((g.Grow > 0.0) && (mainAxis >= 0)) && (g.GrowAxis < 0)) && (parent != nil) {
 			g.GrowAxis = mainAxis
-			g.Expand0 = _expand(w, mainAxis)
-			g.ExpandSet0 = _expandSet(w, mainAxis)
+			var __lt1 bool
+			if mainAxis == 0 {
+				__lt1 = cgo.GtkWidgetGetHexpand(w)
+			} else {
+				__lt1 = cgo.GtkWidgetGetVexpand(w)
+			}
+			g.Expand0 = __lt1
+			var __lt2 bool
+			if mainAxis == 0 {
+				__lt2 = cgo.GtkWidgetGetHexpandSet(w)
+			} else {
+				__lt2 = cgo.GtkWidgetGetVexpandSet(w)
+			}
+			g.ExpandSet0 = __lt2
 			_setLookState(w, g)
 			_setExpand(w, mainAxis, true)
 			_pin((*(parent)), w, mainAxis)
 		}
 	}
 	l := _lookOf(w)
-	var __lt6 bool
+	var __lt3 bool
 	if mainAxis == 1 {
-		__lt6 = (l.Width > 0)
+		__lt3 = (l.Width > 0)
 	} else {
-		__lt6 = (l.Height > 0)
+		__lt3 = (l.Height > 0)
 	}
-	fixed := __lt6
+	fixed := __lt3
 	if (mainAxis < 0) || ((cross == 0) && !fixed) {
 		_unalign(w)
 	} else {
-		var __lt7 int
+		var __lt4 int
 		if mainAxis == 1 {
-			__lt7 = 0
+			__lt4 = 0
 		} else {
-			__lt7 = 1
+			__lt4 = 1
 		}
-		var axis int = __lt7
+		var axis int = __lt4
 		_lookEnsure(w)
 		_watchParent(w)
 		if _lookOf(w).Aligned && (_lookOf(w).AlignAxis != axis) {
@@ -1322,16 +1525,22 @@ func _lookPlace(w cgo.Widget) {
 		if !a.Aligned {
 			a.Aligned = true
 			a.AlignAxis = axis
-			a.Align0 = _alignOn(w, axis)
+			var __lt5 int
+			if axis == 0 {
+				__lt5 = int(cgo.GtkWidgetGetHalign(w))
+			} else {
+				__lt5 = int(cgo.GtkWidgetGetValign(w))
+			}
+			a.Align0 = __lt5
 			_setLookState(w, a)
 		}
-		var __lt8 int
+		var __lt6 int
 		if cross == 0 {
-			__lt8 = 1
+			__lt6 = 1
 		} else {
-			__lt8 = _crossAlign(cross)
+			__lt6 = _crossAlign(cross)
 		}
-		_setAlignOn(w, axis, __lt8)
+		_setAlignOn(w, axis, __lt6)
 	}
 }
 
@@ -1415,9 +1624,9 @@ func _lookSetCross(w cgo.Widget, cross int) {
 		l.Cross = cross
 		kids := cgo.Data((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids")
 		if (cross != 0) && (kids == nil) {
-			m__r5 := cgo.GtkWidgetObserveChildren(w)
-			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__r5), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
-			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__r5), _unrefData)
+			m__l0 := cgo.GtkWidgetObserveChildren(w)
+			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__l0), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
+			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__l0), _unrefData)
 		} else {
 			if (cross == 0) && (kids != nil) {
 				cgo.GSignalHandlerDisconnect((*(kids)), int(l.KidsHandler))
@@ -1492,6 +1701,7 @@ func _toplevelAttach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelAttach()
 }
 
 func _wrapNew(box cgo.Widget) cgo.Widget {
@@ -1645,90 +1855,245 @@ func _iconApply(toplevel cgo.Widget, source cgo.Widget) {
 }
 
 func CssOf(s Style) string {
-	var __lt9 string
+	var __lt1 *Measurement
+	if s.MarginTop != nil {
+		__lt1 = s.MarginTop
+	} else {
+		var __lt0 *Measurement
+		if s.MarginY != nil {
+			__lt0 = s.MarginY
+		} else {
+			__lt0 = s.Margin
+		}
+		__lt1 = __lt0
+	}
+	var __lt3 *Measurement
+	if s.MarginRight != nil {
+		__lt3 = s.MarginRight
+	} else {
+		var __lt2 *Measurement
+		if s.MarginX != nil {
+			__lt2 = s.MarginX
+		} else {
+			__lt2 = s.Margin
+		}
+		__lt3 = __lt2
+	}
+	var __lt5 *Measurement
+	if s.MarginBottom != nil {
+		__lt5 = s.MarginBottom
+	} else {
+		var __lt4 *Measurement
+		if s.MarginY != nil {
+			__lt4 = s.MarginY
+		} else {
+			__lt4 = s.Margin
+		}
+		__lt5 = __lt4
+	}
+	var __lt7 *Measurement
+	if s.MarginLeft != nil {
+		__lt7 = s.MarginLeft
+	} else {
+		var __lt6 *Measurement
+		if s.MarginX != nil {
+			__lt6 = s.MarginX
+		} else {
+			__lt6 = s.Margin
+		}
+		__lt7 = __lt6
+	}
+	var __lt9 *Measurement
+	if s.PaddingTop != nil {
+		__lt9 = s.PaddingTop
+	} else {
+		var __lt8 *Measurement
+		if s.PaddingY != nil {
+			__lt8 = s.PaddingY
+		} else {
+			__lt8 = s.Padding
+		}
+		__lt9 = __lt8
+	}
+	var __lt11 *Measurement
+	if s.PaddingRight != nil {
+		__lt11 = s.PaddingRight
+	} else {
+		var __lt10 *Measurement
+		if s.PaddingX != nil {
+			__lt10 = s.PaddingX
+		} else {
+			__lt10 = s.Padding
+		}
+		__lt11 = __lt10
+	}
+	var __lt13 *Measurement
+	if s.PaddingBottom != nil {
+		__lt13 = s.PaddingBottom
+	} else {
+		var __lt12 *Measurement
+		if s.PaddingY != nil {
+			__lt12 = s.PaddingY
+		} else {
+			__lt12 = s.Padding
+		}
+		__lt13 = __lt12
+	}
+	var __lt15 *Measurement
+	if s.PaddingLeft != nil {
+		__lt15 = s.PaddingLeft
+	} else {
+		var __lt14 *Measurement
+		if s.PaddingX != nil {
+			__lt14 = s.PaddingX
+		} else {
+			__lt14 = s.Padding
+		}
+		__lt15 = __lt14
+	}
+	var __lt17 string
+	if s.MinWidth == nil {
+		__lt17 = ""
+	} else {
+		var __lt16 float64
+		if s.MinWidth == nil {
+			__lt16 = 0.0
+		} else {
+			__lt16 = max(((*(s.MinWidth)).Px + (16.0 * ((*(s.MinWidth)).Em + (*(s.MinWidth)).Rem))), 0.0)
+		}
+		__lt17 = (fmt.Sprint(__lt16) + "px")
+	}
+	var __lt18 string
+	if s.Color == nil {
+		__lt18 = ""
+	} else {
+		__lt18 = snglcolor.Hex((*(s.Color)))
+	}
+	var __lt20 string
+	if s.FontSize == nil {
+		__lt20 = ""
+	} else {
+		var __lt19 float64
+		if s.FontSize == nil {
+			__lt19 = 0.0
+		} else {
+			__lt19 = max(((*(s.FontSize)).Px + (16.0 * ((*(s.FontSize)).Em + (*(s.FontSize)).Rem))), 0.0)
+		}
+		__lt20 = (fmt.Sprint(__lt19) + "px")
+	}
+	var __lt21 string
+	if s.FontFamily == "" {
+		__lt21 = ""
+	} else {
+		__lt21 = (("font-family: " + s.FontFamily) + "; ")
+	}
+	var __lt22 string
+	switch s.FontWeight {
+	case "normal":
+		__lt22 = "normal"
+	case "bold":
+		__lt22 = "bold"
+	case "bolder":
+		__lt22 = "bolder"
+	case "lighter":
+		__lt22 = "lighter"
+	default:
+		__lt22 = ""
+	}
+	var __lt23 string
+	switch s.FontStyle {
+	case "normal":
+		__lt23 = "normal"
+	case "italic":
+		__lt23 = "italic"
+	case "oblique":
+		__lt23 = "oblique"
+	default:
+		__lt23 = ""
+	}
+	var __lt24 string
+	if s.Background == nil {
+		__lt24 = ""
+	} else {
+		__lt24 = snglcolor.Hex((*(s.Background)))
+	}
+	var __lt26 string
+	if s.BorderRadius == nil {
+		__lt26 = ""
+	} else {
+		var __lt25 float64
+		if s.BorderRadius == nil {
+			__lt25 = 0.0
+		} else {
+			__lt25 = max(((*(s.BorderRadius)).Px + (16.0 * ((*(s.BorderRadius)).Em + (*(s.BorderRadius)).Rem))), 0.0)
+		}
+		__lt26 = (fmt.Sprint(__lt25) + "px")
+	}
+	var __lt27 string
+	if s.BorderColor == nil {
+		__lt27 = ""
+	} else {
+		__lt27 = snglcolor.Hex((*(s.BorderColor)))
+	}
+	var __lt29 string
+	if s.BorderWidth == nil {
+		__lt29 = ""
+	} else {
+		var __lt28 float64
+		if s.BorderWidth == nil {
+			__lt28 = 0.0
+		} else {
+			__lt28 = max(((*(s.BorderWidth)).Px + (16.0 * ((*(s.BorderWidth)).Em + (*(s.BorderWidth)).Rem))), 0.0)
+		}
+		__lt29 = (fmt.Sprint(__lt28) + "px")
+	}
+	var __lt30 string
+	switch s.BorderStyle {
+	case "solid":
+		__lt30 = "solid"
+	case "dashed":
+		__lt30 = "dashed"
+	case "dotted":
+		__lt30 = "dotted"
+	case "double":
+		__lt30 = "double"
+	case "none":
+		__lt30 = "none"
+	default:
+		var __lt31 string
+		if s.BorderWidth != nil {
+			__lt31 = "solid"
+		} else {
+			__lt31 = ""
+		}
+		__lt30 = __lt31
+	}
+	var __lt32 string
+	if s.Border == "" {
+		__lt32 = ""
+	} else {
+		__lt32 = (("border: " + s.Border) + "; ")
+	}
+	var __lt33 string
+	if s.BorderBottom == "" {
+		__lt33 = ""
+	} else {
+		__lt33 = (("border-bottom: " + s.BorderBottom) + "; ")
+	}
+	var __lt34 string
+	if s.BorderLeft == "" {
+		__lt34 = ""
+	} else {
+		__lt34 = (("border-left: " + s.BorderLeft) + "; ")
+	}
+	var __lt35 string
 	if s.Opacity == nil {
-		__lt9 = ""
+		__lt35 = ""
 	} else {
-		__lt9 = fmt.Sprint((*(s.Opacity)))
+		__lt35 = fmt.Sprint((*(s.Opacity)))
 	}
-	css := ((((((((((((((((((((((Decl("margin-top", Side(s.Margin, s.MarginY, s.MarginTop)) + Decl("margin-right", Side(s.Margin, s.MarginX, s.MarginRight))) + Decl("margin-bottom", Side(s.Margin, s.MarginY, s.MarginBottom))) + Decl("margin-left", Side(s.Margin, s.MarginX, s.MarginLeft))) + Decl("padding-top", Side(s.Padding, s.PaddingY, s.PaddingTop))) + Decl("padding-right", Side(s.Padding, s.PaddingX, s.PaddingRight))) + Decl("padding-bottom", Side(s.Padding, s.PaddingY, s.PaddingBottom))) + Decl("padding-left", Side(s.Padding, s.PaddingX, s.PaddingLeft))) + Decl("min-width", Length(s.MinWidth))) + Decl("color", CssColor(s.Color))) + Decl("font-size", Length(s.FontSize))) + Decl("font-family", s.FontFamily)) + Decl("font-weight", WeightOf(s.FontWeight))) + Decl("font-style", SlantOf(s.FontStyle))) + Decl("background", CssColor(s.Background))) + Decl("border-radius", Length(s.BorderRadius))) + Decl("border-color", CssColor(s.BorderColor))) + Decl("border-width", Length(s.BorderWidth))) + Decl("border-style", LineOf(s))) + Decl("border", s.Border)) + Decl("border-bottom", s.BorderBottom)) + Decl("border-left", s.BorderLeft)) + Decl("opacity", __lt9))
+	css := ((((((((((((((((((((((Decl("margin-top", Length(__lt1)) + Decl("margin-right", Length(__lt3))) + Decl("margin-bottom", Length(__lt5))) + Decl("margin-left", Length(__lt7))) + Decl("padding-top", Length(__lt9))) + Decl("padding-right", Length(__lt11))) + Decl("padding-bottom", Length(__lt13))) + Decl("padding-left", Length(__lt15))) + Decl("min-width", __lt17)) + Decl("color", __lt18)) + Decl("font-size", __lt20)) + __lt21) + Decl("font-weight", __lt22)) + Decl("font-style", __lt23)) + Decl("background", __lt24)) + Decl("border-radius", __lt26)) + Decl("border-color", __lt27)) + Decl("border-width", __lt29)) + Decl("border-style", __lt30)) + __lt32) + __lt33) + __lt34) + Decl("opacity", __lt35))
 	return css
-}
-
-func Inset(m__r1 *Measurement) float64 {
-	var __lt10 float64
-	if m__r1 == nil {
-		__lt10 = 0.0
-	} else {
-		__lt10 = max(((*(m__r1)).Px + (16.0 * ((*(m__r1)).Em + (*(m__r1)).Rem))), 0.0)
-	}
-	return __lt10
-}
-
-func CrossOf(a string) int {
-	var __lt11 int
-	switch a {
-	case "start":
-		__lt11 = 1
-	case "center":
-		__lt11 = 2
-	case "end":
-		__lt11 = 3
-	case "baseline":
-		__lt11 = 4
-	default:
-		__lt11 = 0
-	}
-	return __lt11
-}
-
-func TextAlignOf(a string) int {
-	var __lt12 int
-	switch a {
-	case "center":
-		__lt12 = 1
-	case "right":
-		__lt12 = 2
-	case "justify":
-		__lt12 = 3
-	case "left":
-		__lt12 = 4
-	default:
-		__lt12 = 0
-	}
-	return __lt12
-}
-
-func WrapOf(w string) int {
-	var __lt13 int
-	switch w {
-	case "pre", "nowrap":
-		__lt13 = 1
-	case "preWrap", "preLine":
-		__lt13 = 2
-	default:
-		__lt13 = 0
-	}
-	return __lt13
-}
-
-func JustifyOf(j string) int {
-	var __lt14 int
-	switch j {
-	case "center":
-		__lt14 = 1
-	case "end":
-		__lt14 = 2
-	case "spaceBetween":
-		__lt14 = 3
-	case "spaceAround":
-		__lt14 = 4
-	case "spaceEvenly":
-		__lt14 = 5
-	default:
-		__lt14 = 0
-	}
-	return __lt14
 }
 
 func _windowAdd(box cgo.Widget, child cgo.Widget) bool {
@@ -1941,26 +2306,6 @@ func _restoreExpand(w cgo.Widget) {
 	}
 }
 
-func _expand(w cgo.Widget, axis int) bool {
-	var __lt17 bool
-	if axis == 0 {
-		__lt17 = cgo.GtkWidgetGetHexpand(w)
-	} else {
-		__lt17 = cgo.GtkWidgetGetVexpand(w)
-	}
-	return __lt17
-}
-
-func _expandSet(w cgo.Widget, axis int) bool {
-	var __lt18 bool
-	if axis == 0 {
-		__lt18 = cgo.GtkWidgetGetHexpandSet(w)
-	} else {
-		__lt18 = cgo.GtkWidgetGetVexpandSet(w)
-	}
-	return __lt18
-}
-
 func _setExpand(w cgo.Widget, axis int, on bool) {
 	if axis == 0 {
 		cgo.SetHexpand(w, on)
@@ -1972,8 +2317,20 @@ func _setExpand(w cgo.Widget, axis int, on bool) {
 func _pin(box cgo.Widget, w cgo.Widget, axis int) {
 	bl := _lookOf(box)
 	if bl.Growers == 0 {
-		bl.BoxExpand0 = _expand(box, axis)
-		bl.BoxExpandSet0 = _expandSet(box, axis)
+		var __lt0 bool
+		if axis == 0 {
+			__lt0 = cgo.GtkWidgetGetHexpand(box)
+		} else {
+			__lt0 = cgo.GtkWidgetGetVexpand(box)
+		}
+		bl.BoxExpand0 = __lt0
+		var __lt1 bool
+		if axis == 0 {
+			__lt1 = cgo.GtkWidgetGetHexpandSet(box)
+		} else {
+			__lt1 = cgo.GtkWidgetGetVexpandSet(box)
+		}
+		bl.BoxExpandSet0 = __lt1
 		if !bl.BoxExpandSet0 {
 			_setExpand(box, axis, false)
 		}
@@ -2003,16 +2360,6 @@ func _lookEnsure(w cgo.Widget) {
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-look")) != nil) {
 		_setLookState(w, _LookState{Given: Look{}, GrowAxis: -1})
 	}
-}
-
-func _alignOn(w cgo.Widget, axis int) int {
-	var __lt19 int
-	if axis == 0 {
-		__lt19 = int(cgo.GtkWidgetGetHalign(w))
-	} else {
-		__lt19 = int(cgo.GtkWidgetGetValign(w))
-	}
-	return __lt19
 }
 
 func _setAlignOn(w cgo.Widget, axis int, align int) {
@@ -2088,13 +2435,13 @@ func _flexMode(box cgo.Widget) int {
 	if (heightForWidth == 0) && (widthForHeight == 0) {
 		return 2
 	}
-	var __lt20 int
+	var __lt0 int
 	if widthForHeight > heightForWidth {
-		__lt20 = 1
+		__lt0 = 1
 	} else {
-		__lt20 = 0
+		__lt0 = 0
 	}
-	return __lt20
+	return __lt0
 }
 
 func _flexMeasure(box cgo.Widget, orientation int, forSize int) Measured {
@@ -2108,9 +2455,9 @@ func _flexMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 		for i < n {
 			var cmin int = 0
 			var cnat int = 0
-			__ref2 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, forSize, cmin, cnat, nil, nil))
-			cmin = __ref2.Out3
-			cnat = __ref2.Out4
+			__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, forSize, cmin, cnat, nil, nil))
+			cmin = __ref0.Out3
+			cnat = __ref0.Out4
 			minimum += cmin
 			natural += cnat
 			i += 1
@@ -2128,29 +2475,29 @@ func _flexMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 		for i < n {
 			var cmin int = 0
 			var cnat int = 0
-			var __lt21 int
+			var __lt0 int
 			if sized {
-				__lt21 = sizes[i]
+				__lt0 = sizes[i]
 			} else {
-				__lt21 = -1
+				__lt0 = -1
 			}
-			__ref3 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, __lt21, cmin, cnat, nil, nil))
-			cmin = __ref3.Out3
-			cnat = __ref3.Out4
-			var __lt22 int
+			__ref1 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, __lt0, cmin, cnat, nil, nil))
+			cmin = __ref1.Out3
+			cnat = __ref1.Out4
+			var __lt1 int
 			if cmin > minimum {
-				__lt22 = cmin
+				__lt1 = cmin
 			} else {
-				__lt22 = minimum
+				__lt1 = minimum
 			}
-			minimum = __lt22
-			var __lt23 int
+			minimum = __lt1
+			var __lt2 int
 			if cnat > natural {
-				__lt23 = cnat
+				__lt2 = cnat
 			} else {
-				__lt23 = natural
+				__lt2 = natural
 			}
-			natural = __lt23
+			natural = __lt2
 			i += 1
 		}
 	}
@@ -2160,23 +2507,23 @@ func _flexMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 func _flexAllocate(box cgo.Widget, width int, height int, baseline int) {
 	var axis int = int(_boxAxis(box))
 	row := (axis == 0)
-	var __lt24 int
+	var __lt0 int
 	if row {
-		__lt24 = width
+		__lt0 = width
 	} else {
-		__lt24 = height
+		__lt0 = height
 	}
-	var along int = __lt24
+	var along int = __lt0
 	kids := _childrenOf(box, true)
 	var n int = len(kids)
 	if n > 0 {
-		var __lt25 int
+		var __lt1 int
 		if row {
-			__lt25 = height
+			__lt1 = height
 		} else {
-			__lt25 = width
+			__lt1 = width
 		}
-		flex := _flexSizes(box, axis, along, __lt25, kids)
+		flex := _flexSizes(box, axis, along, __lt1, kids)
 		sizes := flex.Sizes
 		var spare int = flex.Spare
 		var lead int = 0
@@ -2213,21 +2560,21 @@ func _flexAllocate(box cgo.Widget, width int, height int, baseline int) {
 		var i int = 0
 		for i < n {
 			if i > 0 {
-				var __lt26 int
+				var __lt2 int
 				if i <= rest {
-					__lt26 = 1
+					__lt2 = 1
 				} else {
-					__lt26 = 0
+					__lt2 = 0
 				}
-				pos += ((spacing + between) + __lt26)
+				pos += ((spacing + between) + __lt2)
 			}
-			var __lt27 int
+			var __lt3 int
 			if rtl {
-				__lt27 = ((along - pos) - sizes[i])
+				__lt3 = ((along - pos) - sizes[i])
 			} else {
-				__lt27 = pos
+				__lt3 = pos
 			}
-			var at int = __lt27
+			var at int = __lt3
 			if row {
 				_place(kids[i], at, 0, sizes[i], height)
 			} else {
@@ -2269,69 +2616,69 @@ func _gridMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 		for i < n {
 			var cmin int = 0
 			var cnat int = 0
-			__ref4 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, -1, cmin, cnat, nil, nil))
-			cmin = __ref4.Out3
-			cnat = __ref4.Out4
-			var __lt28 int
+			__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, -1, cmin, cnat, nil, nil))
+			cmin = __ref0.Out3
+			cnat = __ref0.Out4
+			var __lt0 int
 			if cmin > widest {
-				__lt28 = cmin
+				__lt0 = cmin
 			} else {
-				__lt28 = widest
+				__lt0 = widest
 			}
-			widest = __lt28
-			var __lt29 int
+			widest = __lt0
+			var __lt1 int
 			if cnat > widestNatural {
-				__lt29 = cnat
+				__lt1 = cnat
 			} else {
-				__lt29 = widestNatural
+				__lt1 = widestNatural
 			}
-			widestNatural = __lt29
+			widestNatural = __lt1
 			sum += cnat
 			i += 1
 		}
 		if columns > 0 {
-			var __lt30 int
+			var __lt2 int
 			if columns < n {
-				__lt30 = columns
+				__lt2 = columns
 			} else {
-				__lt30 = n
+				__lt2 = n
 			}
-			var across int = __lt30
-			var __lt31 int
+			var across int = __lt2
+			var __lt3 int
 			if across > 1 {
-				__lt31 = (gap * (across - 1))
+				__lt3 = (gap * (across - 1))
 			} else {
-				__lt31 = 0
+				__lt3 = 0
 			}
-			var gaps int = __lt31
+			var gaps int = __lt3
 			minimum = ((widest * across) + gaps)
 			natural = ((widestNatural * across) + gaps)
 		} else {
 			minimum = widest
-			var __lt32 int
+			var __lt4 int
 			if n > 1 {
-				__lt32 = (gap * (n - 1))
+				__lt4 = (gap * (n - 1))
 			} else {
-				__lt32 = 0
+				__lt4 = 0
 			}
-			natural = (sum + __lt32)
+			natural = (sum + __lt4)
 		}
 		var asked int = _lookOf(box).Width
 		if asked > 0 {
-			var __lt33 int
+			var __lt5 int
 			if natural < asked {
-				__lt33 = natural
+				__lt5 = natural
 			} else {
-				__lt33 = asked
+				__lt5 = asked
 			}
-			natural = __lt33
-			var __lt34 int
+			natural = __lt5
+			var __lt6 int
 			if minimum > natural {
-				__lt34 = minimum
+				__lt6 = minimum
 			} else {
-				__lt34 = natural
+				__lt6 = natural
 			}
-			natural = __lt34
+			natural = __lt6
 		}
 	} else {
 		if n > 0 {
@@ -2368,13 +2715,13 @@ func _gridAllocate(box cgo.Widget, width int, height int, baseline int) {
 			var x int = 0
 			var i int = start
 			for i < rows.Ends[r] {
-				var __lt35 int
+				var __lt0 int
 				if rtl {
-					__lt35 = ((width - x) - rows.Widths[i])
+					__lt0 = ((width - x) - rows.Widths[i])
 				} else {
-					__lt35 = x
+					__lt0 = x
 				}
-				_place(kids[i], __lt35, y, rows.Widths[i], heights[r])
+				_place(kids[i], __lt0, y, rows.Widths[i], heights[r])
 				x += (rows.Widths[i] + gap)
 				i += 1
 			}
@@ -2385,7 +2732,7 @@ func _gridAllocate(box cgo.Widget, width int, height int, baseline int) {
 	}
 }
 
-func _lookKidsChanged(m__r2 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
+func _lookKidsChanged(m__l0 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
 	if added > 0 {
 		_placeKids((cgo.Widget)(unsafe.Pointer(box)))
 	}
@@ -2446,33 +2793,33 @@ func _lookText(w cgo.Widget, t cgo.Widget, align int, lines int, wrap int) {
 			lb := (cgo.PGtkLabel)(unsafe.Pointer(t))
 			cgo.GtkLabelSetXalign(lb, cgo.CFloat(x))
 			cgo.GtkLabelSetJustify(lb, int(justify))
-			var __lt36 int
+			var __lt0 int
 			if lines > 0 {
-				__lt36 = lines
+				__lt0 = lines
 			} else {
-				__lt36 = l.Lines0
+				__lt0 = l.Lines0
 			}
-			cgo.GtkLabelSetLines(lb, __lt36)
-			var __lt37 int
+			cgo.GtkLabelSetLines(lb, __lt0)
+			var __lt1 int
 			if lines > 0 {
-				__lt37 = 3
+				__lt1 = 3
 			} else {
-				__lt37 = l.Ellipsize0
+				__lt1 = l.Ellipsize0
 			}
-			cgo.GtkLabelSetEllipsize(lb, int(__lt37))
-			var __lt39 bool
+			cgo.GtkLabelSetEllipsize(lb, int(__lt1))
+			var __lt3 bool
 			if (lines > 0) || (wrap == 2) {
-				__lt39 = true
+				__lt3 = true
 			} else {
-				var __lt38 bool
+				var __lt2 bool
 				if wrap == 1 {
-					__lt38 = false
+					__lt2 = false
 				} else {
-					__lt38 = l.Wrap0
+					__lt2 = l.Wrap0
 				}
-				__lt39 = __lt38
+				__lt3 = __lt2
 			}
-			cgo.GtkLabelSetWrap(lb, __lt39)
+			cgo.GtkLabelSetWrap(lb, __lt3)
 		} else {
 			cgo.GtkEditableSetAlignment((cgo.Editable)(unsafe.Pointer(t)), cgo.CFloat(x))
 		}
@@ -2499,18 +2846,18 @@ func _labelMeasure(w cgo.Widget, orientation int, forSize int) Measured {
 	var natural int = 0
 	var minimumBaseline int = -1
 	var naturalBaseline int = -1
-	__ref5 := _classMeasure__result(cgo.GtkWidgetClassMeasure((cgo.WidgetClass)(unsafe.Pointer(cgo.GTypeClassPeek(cgo.GtkLabelGetType()))), w, int(orientation), at, minimum, natural, minimumBaseline, naturalBaseline))
-	minimum = __ref5.Out4
-	natural = __ref5.Out5
-	minimumBaseline = __ref5.Out6
-	naturalBaseline = __ref5.Out7
-	var __lt40 int
+	__ref0 := _classMeasure__result(cgo.GtkWidgetClassMeasure((cgo.WidgetClass)(unsafe.Pointer(cgo.GTypeClassPeek(cgo.GtkLabelGetType()))), w, int(orientation), at, minimum, natural, minimumBaseline, naturalBaseline))
+	minimum = __ref0.Out4
+	natural = __ref0.Out5
+	minimumBaseline = __ref0.Out6
+	naturalBaseline = __ref0.Out7
+	var __lt0 int
 	if orientation == 0 {
-		__lt40 = l.LabelWidth
+		__lt0 = l.LabelWidth
 	} else {
-		__lt40 = l.LabelHeight
+		__lt0 = l.LabelHeight
 	}
-	var want int = __lt40
+	var want int = __lt0
 	if want > 0 {
 		minimum = want
 		natural = want
@@ -2555,13 +2902,13 @@ func _keyName(keyval int, state int) string {
 		return ""
 	}
 	if ((((state / 4) % 2) != 0) || (((state / 8) % 2) != 0)) || ((((state / 268435456) % 2) != 0) || (((state / 67108864) % 2) != 0)) {
-		var __lt41 int
+		var __lt0 int
 		if ((state / 1) % 2) != 0 {
-			__lt41 = int(cgo.GUnicharToupper(int(r)))
+			__lt0 = int(cgo.GUnicharToupper(int(r)))
 		} else {
-			__lt41 = int(cgo.GUnicharTolower(int(r)))
+			__lt0 = int(cgo.GUnicharTolower(int(r)))
 		}
-		r = __lt41
+		r = __lt0
 	}
 	return func(c int) string {
 		if c < 0 || c > utf8.MaxRune {
@@ -2704,112 +3051,29 @@ func _iconDir(display cgo.Object) string {
 }
 
 func Decl(name string, value string) string {
-	var __lt42 string
+	var __lt0 string
 	if value == "" {
-		__lt42 = ""
+		__lt0 = ""
 	} else {
-		__lt42 = (((name + ": ") + value) + "; ")
+		__lt0 = (((name + ": ") + value) + "; ")
 	}
-	return __lt42
+	return __lt0
 }
 
-func Side(all *Measurement, axis *Measurement, own *Measurement) string {
-	var __lt44 *Measurement
-	if own != nil {
-		__lt44 = own
+func Length(m__l0 *Measurement) string {
+	var __lt1 string
+	if m__l0 == nil {
+		__lt1 = ""
 	} else {
-		var __lt43 *Measurement
-		if axis != nil {
-			__lt43 = axis
+		var __lt0 float64
+		if m__l0 == nil {
+			__lt0 = 0.0
 		} else {
-			__lt43 = all
+			__lt0 = max(((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem))), 0.0)
 		}
-		__lt44 = __lt43
+		__lt1 = (fmt.Sprint(__lt0) + "px")
 	}
-	return Length(__lt44)
-}
-
-func Length(m__r3 *Measurement) string {
-	var __lt46 string
-	if m__r3 == nil {
-		__lt46 = ""
-	} else {
-		var __lt45 float64
-		if m__r3 == nil {
-			__lt45 = 0.0
-		} else {
-			__lt45 = max(((*(m__r3)).Px + (16.0 * ((*(m__r3)).Em + (*(m__r3)).Rem))), 0.0)
-		}
-		__lt46 = (fmt.Sprint(__lt45) + "px")
-	}
-	return __lt46
-}
-
-func CssColor(c *color.NRGBA) string {
-	var __lt47 string
-	if c == nil {
-		__lt47 = ""
-	} else {
-		__lt47 = snglcolor.Hex((*(c)))
-	}
-	return __lt47
-}
-
-func WeightOf(w string) string {
-	var __lt48 string
-	switch w {
-	case "normal":
-		__lt48 = "normal"
-	case "bold":
-		__lt48 = "bold"
-	case "bolder":
-		__lt48 = "bolder"
-	case "lighter":
-		__lt48 = "lighter"
-	default:
-		__lt48 = ""
-	}
-	return __lt48
-}
-
-func SlantOf(s string) string {
-	var __lt49 string
-	switch s {
-	case "normal":
-		__lt49 = "normal"
-	case "italic":
-		__lt49 = "italic"
-	case "oblique":
-		__lt49 = "oblique"
-	default:
-		__lt49 = ""
-	}
-	return __lt49
-}
-
-func LineOf(s Style) string {
-	var __lt50 string
-	switch s.BorderStyle {
-	case "solid":
-		__lt50 = "solid"
-	case "dashed":
-		__lt50 = "dashed"
-	case "dotted":
-		__lt50 = "dotted"
-	case "double":
-		__lt50 = "double"
-	case "none":
-		__lt50 = "none"
-	default:
-		var __lt51 string
-		if s.BorderWidth != nil {
-			__lt51 = "solid"
-		} else {
-			__lt51 = ""
-		}
-		__lt50 = __lt51
-	}
-	return __lt50
+	return __lt1
 }
 
 func _windowsMade(box cgo.Widget) cgo.Store {
@@ -2908,20 +3172,20 @@ func _lookWeight(c cgo.Widget, o int) float64 {
 	if l.Grow > 0.0 {
 		return l.Grow
 	}
-	var __lt52 bool
+	var __lt0 bool
 	if int(o) == 0 {
-		__lt52 = cgo.GtkWidgetGetHexpand(c)
+		__lt0 = cgo.GtkWidgetGetHexpand(c)
 	} else {
-		__lt52 = cgo.GtkWidgetGetVexpand(c)
+		__lt0 = cgo.GtkWidgetGetVexpand(c)
 	}
-	own := __lt52
-	var __lt53 float64
+	own := __lt0
+	var __lt1 float64
 	if own {
-		__lt53 = 1.0
+		__lt1 = 1.0
 	} else {
-		__lt53 = 0.0
+		__lt1 = 0.0
 	}
-	return __lt53
+	return __lt1
 }
 
 func _boxSpacing(box cgo.Widget) int {
@@ -2946,22 +3210,22 @@ func _flexSizes(box cgo.Widget, o int, along int, across int, kids []cgo.Widget)
 	for i < n {
 		var minimum int = 0
 		var natural int = 0
-		__ref6 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], o, across, minimum, natural, nil, nil))
-		minimum = __ref6.Out3
-		natural = __ref6.Out4
+		__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], o, across, minimum, natural, nil, nil))
+		minimum = __ref0.Out3
+		natural = __ref0.Out4
 		minimums = append(minimums, minimum)
 		naturals = append(naturals, natural)
 		spare -= minimum
 		weights += _lookWeight(kids[i], o)
 		i += 1
 	}
-	var __lt54 int
+	var __lt0 int
 	if spare > 0 {
-		__lt54 = spare
+		__lt0 = spare
 	} else {
-		__lt54 = 0
+		__lt0 = 0
 	}
-	var extra int = __lt54
+	var extra int = __lt0
 	sizes := _distribute(extra, minimums, naturals)
 	spare = extra
 	i = 0
@@ -2974,13 +3238,13 @@ func _flexSizes(box cgo.Widget, o int, along int, across int, kids []cgo.Widget)
 		if weights > 0.0 {
 			var w float64 = _lookWeight(kids[i], o)
 			if w > 0.0 {
-				var __lt55 int
+				var __lt1 int
 				if w == weights {
-					__lt55 = spare
+					__lt1 = spare
 				} else {
-					__lt55 = int((((float64(spare) * w) / weights) + 0.5))
+					__lt1 = int((((float64(spare) * w) / weights) + 0.5))
 				}
-				var share int = __lt55
+				var share int = __lt1
 				sizes[i] = (sizes[i] + share)
 				spare -= share
 				weights -= w
@@ -2988,13 +3252,13 @@ func _flexSizes(box cgo.Widget, o int, along int, across int, kids []cgo.Widget)
 		}
 		i += 1
 	}
-	var __lt56 int
+	var __lt2 int
 	if weights > 0.0 {
-		__lt56 = 0
+		__lt2 = 0
 	} else {
-		__lt56 = spare
+		__lt2 = spare
 	}
-	return _FlexSizes{Sizes: sizes, Spare: __lt56}
+	return _FlexSizes{Sizes: sizes, Spare: __lt2}
 }
 
 func _place(w cgo.Widget, x int, y int, width int, height int) {
@@ -3012,16 +3276,16 @@ func _gridHeights(kids []cgo.Widget, rows _GridRows) []int {
 		for i < rows.Ends[r] {
 			var minimum int = 0
 			var natural int = 0
-			__ref7 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], 1, rows.Widths[i], minimum, natural, nil, nil))
-			minimum = __ref7.Out3
-			natural = __ref7.Out4
-			var __lt57 int
+			__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], 1, rows.Widths[i], minimum, natural, nil, nil))
+			minimum = __ref0.Out3
+			natural = __ref0.Out4
+			var __lt0 int
 			if natural > tall {
-				__lt57 = natural
+				__lt0 = natural
 			} else {
-				__lt57 = tall
+				__lt0 = tall
 			}
-			tall = __lt57
+			tall = __lt0
 			i += 1
 		}
 		heights = append(heights, tall)
@@ -3061,38 +3325,38 @@ func _gridRows(box cgo.Widget, room int, kids []cgo.Widget) _GridRows {
 	for i < n {
 		var minimum int = 0
 		var natural int = 0
-		__ref8 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], 0, -1, minimum, natural, nil, nil))
-		minimum = __ref8.Out3
-		natural = __ref8.Out4
+		__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], 0, -1, minimum, natural, nil, nil))
+		minimum = __ref0.Out3
+		natural = __ref0.Out4
 		var w int = natural
 		if width >= 0 {
-			var __lt58 int
+			var __lt0 int
 			if natural < width {
-				__lt58 = natural
+				__lt0 = natural
 			} else {
-				__lt58 = width
+				__lt0 = width
 			}
-			w = __lt58
-			var __lt59 int
+			w = __lt0
+			var __lt1 int
 			if minimum > w {
-				__lt59 = minimum
+				__lt1 = minimum
 			} else {
-				__lt59 = w
+				__lt1 = w
 			}
-			w = __lt59
+			w = __lt1
 		}
 		widths = append(widths, w)
 		if ((run > 0) && (width >= 0)) && (((run + gap) + w) > width) {
 			ends = append(ends, i)
 			run = 0
 		}
-		var __lt60 int
+		var __lt2 int
 		if run > 0 {
-			__lt60 = gap
+			__lt2 = gap
 		} else {
-			__lt60 = 0
+			__lt2 = 0
 		}
-		run += (__lt60 + w)
+		run += (__lt2 + w)
 		i += 1
 	}
 	if n > 0 {
@@ -3146,13 +3410,13 @@ func _distribute(extra int, minimums []int, naturals []int) []int {
 		var k int = order[i]
 		var glue int = ((left + i) / (i + 1))
 		var gap int = (naturals[k] - minimums[k])
-		var __lt61 int
+		var __lt0 int
 		if glue < gap {
-			__lt61 = glue
+			__lt0 = glue
 		} else {
-			__lt61 = gap
+			__lt0 = gap
 		}
-		var add int = __lt61
+		var add int = __lt0
 		sizes[k] = (sizes[k] + add)
 		left -= add
 		i -= 1
@@ -3186,6 +3450,34 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 	return ((ga > gb) || ((ga == gb) && (a > b)))
 }
 
+func __after_sngl_platform_gtk4__hold() {
+	return
+}
+
+func __after_sngl_platform_gtk4__present() {
+	return
+}
+
+func __after_sngl_platform_gtk4__reset() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelDetach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__appActivated() {
+	return
+}
+
+func __after_sngl_platform_gtk4__hear() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelAttach() {
+	return
+}
+
 func __n0_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
 	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
@@ -3193,13 +3485,13 @@ func __n0_visible_handler(__visible bool) {
 
 func __n1_clicked_handler() {
 	m.on = !m.on
-	var __lt63 string
+	var __lt1 string
 	if m.on {
-		__lt63 = "bold"
+		__lt1 = "bold"
 	} else {
-		__lt63 = "normal"
+		__lt1 = "normal"
 	}
-	_applyLook(m.__n1, LookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: __lt63, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	_applyLook(m.__n1, LookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: __lt1, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
 }
 
 func snglInit() {
@@ -3218,16 +3510,16 @@ func snglBuild() {
 	_rtToplevelSetTitle(m.__n0, "")
 	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
 	_rtToplevelOnVisible(m.__n0, __n0_visible_handler)
-	var __lt62 string
+	var __lt0 string
 	if m.on {
-		__lt62 = "bold"
+		__lt0 = "bold"
 	} else {
-		__lt62 = "normal"
+		__lt0 = "normal"
 	}
 	m.__n1 = cgo.GtkButtonNew()
 	cgo.GtkButtonSetLabel((cgo.PGtkButton)(unsafe.Pointer(m.__n1)), "x")
 	cgo.GtkWidgetSetCanFocus((cgo.PGtkWidget)(unsafe.Pointer(m.__n1)), cgo.CGboolean(1))
-	_applyLook(m.__n1, LookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: __lt62, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	_applyLook(m.__n1, LookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: __lt0, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
 	_rtSignalConnect(m.__n1, "clicked", __n1_clicked_handler)
 	_rtBoxAppend(m.__n0, m.__n1)
 	_appAttach(m.__n0)
@@ -3295,6 +3587,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
-pass sha256:b5f0e6c5765b7ed7d496876c2984514d
+pass sha256:2a7fbd8753c41d7d9075a721b2f7f043
 -- run/go/gtk4 --
-pass sha256:253c259f0dea8a13be3cb9c520c1b13d
+pass sha256:75e34b5180a2efd56adee97b3ac096cc

@@ -2,6 +2,7 @@ package ir
 
 import (
 	"fmt"
+	"reflect"
 )
 
 // Walk visits every node reachable from root in pre-order, read-only: the
@@ -34,14 +35,30 @@ func WalkExprs(root any, fn func(Expr) error) error {
 	return w.err
 }
 
-// walker is rewriter without the write-back. Exactly one of the three visit
-// funcs is set; a node the set one does not take is descended into.
+// WalkScoped is Walk handing the callback the DynScope each node stands
+// under, starting from s. It visits what Walk visits, in the same order, plus
+// the values a slot binder synthesizes; see RewriteScoped for the binders and
+// for how SkipDir meets them. The values it binds are the ones written, not
+// copies.
+func WalkScoped(root any, s DynScope, visit func(Node, DynScope) error) error {
+	w := walker{visitScoped: visit, scoped: true, scope: s}
+	w.root(root)
+	return w.err
+}
+
+// walker is rewriter without the write-back. Exactly one of the visit funcs is
+// set; a node the set one does not take is descended into.
 type walker struct {
-	visit     func(Node) error
-	visitExpr func(Expr) error
-	visitStmt func(Stmt) error
-	done      bool
-	err       error
+	visit       func(Node) error
+	visitExpr   func(Expr) error
+	visitStmt   func(Stmt) error
+	visitScoped func(Node, DynScope) error
+	// scoped turns the binders on, and scope is what the node being visited
+	// stands under. A plain walk pays for neither.
+	scoped bool
+	scope  DynScope
+	done   bool
+	err    error
 }
 
 func (w *walker) control(err error) (descend bool) {
@@ -71,6 +88,10 @@ func (w *walker) expr(e Expr) {
 		}
 	case w.visitExpr != nil:
 		if !w.control(w.visitExpr(e)) {
+			return
+		}
+	case w.visitScoped != nil:
+		if !w.control(w.visitScoped(e, w.scope)) {
 			return
 		}
 	}
@@ -144,6 +165,14 @@ func (w *walker) stmt(s Stmt) {
 	if w.done || s == nil {
 		return
 	}
+	// The slot binder answers for the component the walk found here, before
+	// the visit: the table is of the program as the root scope saw it.
+	var callee *Component
+	if w.scoped {
+		if n, ok := s.(*NodeInst); ok {
+			callee = n.Component.In(w.scope)
+		}
+	}
 	switch {
 	case w.visit != nil:
 		if !w.control(w.visit(s)) {
@@ -151,6 +180,10 @@ func (w *walker) stmt(s Stmt) {
 		}
 	case w.visitStmt != nil:
 		if !w.control(w.visitStmt(s)) {
+			return
+		}
+	case w.visitScoped != nil:
+		if !w.control(w.visitScoped(s, w.scope)) {
 			return
 		}
 	}
@@ -162,17 +195,31 @@ func (w *walker) stmt(s Stmt) {
 		for i := range n.Bindings {
 			w.expr(n.Bindings[i].Target)
 		}
+		outer := w.scope
 		for _, h := range n.Handlers {
 			if h.Func != nil {
 				w.fn(h.Func)
+				w.scope = outer
 			}
 		}
 		w.expr(n.Key)
 		w.expr(n.Ref)
 		w.expr(n.Record)
 		w.expr(n.Start)
+		if !w.scoped {
+			w.stmts(n.Children)
+			w.slots(n.Slots)
+			break
+		}
+		w.scope = w.slotScope(outer, callee, "")
 		w.stmts(n.Children)
-		w.slots(n.Slots)
+		for _, name := range SlotNames(n.Slots) {
+			if sc := n.Slots[name]; sc != nil {
+				w.scope = w.slotScope(outer, callee, name)
+				w.stmts(sc.Body)
+			}
+		}
+		w.scope = outer
 	case *CallStmt:
 		if n.Call != nil {
 			w.expr(n.Call)
@@ -225,7 +272,12 @@ func (w *walker) stmt(s Stmt) {
 		w.stmts(n.Failed)
 	case *ContextProvider:
 		w.expr(n.Value)
+		outer := w.scope
+		if w.scoped {
+			w.scope = outer.Bind(n.Ref.In(outer), n.Value)
+		}
 		w.stmts(n.Children)
+		w.scope = outer
 	case *CanvasRedrawStmt, *Break, *Continue:
 	default:
 		panic(fmt.Sprintf("ir.Walk: unhandled ir.Stmt %T", n))
@@ -253,12 +305,34 @@ func (w *walker) slots(slots map[string]*SlotContent) {
 	}
 }
 
+// slotScope is the slot binder: s overridden by what callee wraps slot in,
+// each value visited under s, where it was written, and bound as written.
+func (w *walker) slotScope(s DynScope, callee *Component, slot string) DynScope {
+	out := s
+	for _, sb := range s.slotEnv(callee, slot) {
+		w.scope = s
+		w.expr(sb.value)
+		out = out.bindIn(sb.ctx, sb.value, s)
+	}
+	return out
+}
+
 func (w *walker) stmts(stmts []Stmt) {
 	for i := range stmts {
 		if w.done {
 			break
 		}
+		if !w.scoped {
+			w.stmt(stmts[i])
+			continue
+		}
+		// Recognized before the visit, which may rewrite the argument naming
+		// the context; bound after it, to the value it left.
+		cs, j, ctx := setContextOf(stmts[i])
 		w.stmt(stmts[i])
+		if ctx != nil && j+1 < len(cs.Call.Args) {
+			w.scope = w.scope.Bind(ctx, cs.Call.Args[j+1].Value)
+		}
 	}
 }
 
@@ -266,6 +340,7 @@ func (w *walker) fn(f *Func) {
 	if w.done || f == nil {
 		return
 	}
+	ownEntered(f, f.Pkg)
 	for _, p := range f.Params {
 		if p.Default != nil {
 			w.expr(p.Default)
@@ -278,6 +353,11 @@ func (w *walker) component(c *Component) {
 	if w.done || c == nil {
 		return
 	}
+	ownEntered(c, c.Pkg)
+	// A declaration is a region of its own: a test's override in one does
+	// not reach the next.
+	base := w.scope
+	defer func() { w.scope = base }()
 	for _, p := range c.Props {
 		w.expr(p.Default)
 	}
@@ -286,6 +366,7 @@ func (w *walker) component(c *Component) {
 	}
 	for _, f := range c.Funcs {
 		w.fn(f)
+		w.scope = base
 	}
 	w.stmts(c.Stmts)
 }
@@ -294,6 +375,8 @@ func (w *walker) varDecl(v *Var) {
 	if w.done || v == nil {
 		return
 	}
+	base := w.scope
+	defer func() { w.scope = base }()
 	w.expr(v.Init)
 }
 
@@ -301,6 +384,7 @@ func (w *walker) pkg(pkg *Package) {
 	if pkg == nil {
 		return
 	}
+	base := w.scope
 	for _, v := range pkg.Consts {
 		w.varDecl(v)
 	}
@@ -309,6 +393,7 @@ func (w *walker) pkg(pkg *Package) {
 	}
 	for _, f := range pkg.Funcs {
 		w.fn(f)
+		w.scope = base
 	}
 	for _, s := range pkg.Structs {
 		for _, f := range s.Fields {
@@ -351,5 +436,20 @@ func (w *walker) root(root any) {
 		w.expr(r)
 	default:
 		panic(fmt.Sprintf("ir.Walk: unsupported root %T", root))
+	}
+}
+
+// ownEntered makes a declaration a walk is entering a shared build's own
+// where it is that build's shell, so that what the walk reads under it names
+// the build's declarations. A checked declaration is read as it stands: a
+// check, the interpreter and a build's own reach analysis walk those.
+func ownEntered(decl any, pkg *Package) {
+	b := ownerBuild(pkg)
+	if b == nil {
+		return
+	}
+	v := reflect.ValueOf(decl)
+	if _, mine := b.canon[v.Pointer()]; mine {
+		b.own(v)
 	}
 }

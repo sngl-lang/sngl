@@ -96,7 +96,7 @@ component main node {
 	if !ok {
 		t.Fatalf("Label body[0] = %T; want *ir.NodeInst", label.Stmts[0])
 	}
-	if inst.Component != text {
-		t.Errorf("text in the imported package is %p; the program holds %p — two identities", inst.Component, text)
+	if inst.Component.In(pkg) != text {
+		t.Errorf("text in the imported package is %p; the program holds %p — two identities", inst.Component.In(pkg), text)
 	}
 }

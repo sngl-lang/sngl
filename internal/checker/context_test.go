@@ -172,8 +172,8 @@ func TestContextProviderBasic(t *testing.T) {
 	if prov == nil {
 		t.Fatalf("no ContextProvider found in window body; got: %v", stmtTypes(win.Children))
 	}
-	if prov.Ref == nil || prov.Ref.Name != "theme" {
-		t.Errorf("Ref = %+v, want context named \"theme\"", prov.Ref)
+	if prov.Ref.In(pkg) == nil || prov.Ref.In(pkg).Name != "theme" {
+		t.Errorf("Ref = %+v, want context named \"theme\"", prov.Ref.In(pkg))
 	}
 	if prov.Value == nil {
 		t.Errorf("Value is nil")
@@ -216,8 +216,8 @@ func TestContextConsumerBasic(t *testing.T) {
 	if found == nil {
 		t.Fatalf("no ContextRead found in Toolbar.Body")
 	}
-	if found.Ref == nil || found.Ref.Name != "theme" {
-		t.Errorf("Ref = %+v, want context theme", found.Ref)
+	if found.Ref.In(pkg) == nil || found.Ref.In(pkg).Name != "theme" {
+		t.Errorf("Ref = %+v, want context theme", found.Ref.In(pkg))
 	}
 	if found.Typ == nil || found.Typ.Kind != ir.TypeString {
 		t.Errorf("Typ = %v, want string", found.Typ)

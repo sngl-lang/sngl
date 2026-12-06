@@ -19,7 +19,7 @@ func (c *checker) literalEnum(x *ast.StructExpr) *ir.EnumDef {
 	}
 	if x.Name == "" {
 		if c.expected != nil && c.expected.Kind == ir.TypeEnum {
-			ed, _ := c.expected.Decl.(*ir.EnumDef)
+			ed, _ := c.expected.Decl.In(c.pkg).(*ir.EnumDef)
 			return ed
 		}
 		return nil
@@ -49,7 +49,7 @@ func (c *checker) literalEnum(x *ast.StructExpr) *ir.EnumDef {
 func (c *checker) inferEnumLit(x *ast.StructExpr, ed *ir.EnumDef) ir.Expr {
 	invalid := &ir.Literal{Type: TypInvalid}
 	typ := ed.SymType()
-	if c.expected != nil && c.expected.Kind == ir.TypeEnum && c.expected.Decl == ed {
+	if c.expected != nil && c.expected.Kind == ir.TypeEnum && c.expected.Decl.In(c.pkg) == ed {
 		typ = c.expected
 	}
 	if len(x.Fields) != 1 || x.Fields[0].Spread {
@@ -88,7 +88,7 @@ func (c *checker) inferEnumLit(x *ast.StructExpr, ed *ir.EnumDef) ir.Expr {
 			}
 			elems[i] = b
 		}
-		typ = &ir.Type{Kind: ir.TypeEnum, Decl: ed, Elems: elems}
+		typ = &ir.Type{Kind: ir.TypeEnum, Decl: ir.SymRef(ed), Elems: elems}
 		val = c.coerce(f.Value, val, ir.MemberPayload(typ, m.Name), c.payloadSlot(ed, m))
 		return &ir.StructLit{AST: x, Type: typ, Fields: []ir.FieldInit{{Name: m.Name, NamePos: f.NamePos, Value: val}}}
 	}
@@ -121,7 +121,7 @@ func payloadMembers(ed *ir.EnumDef) []string {
 // `Shape.empty`, rather than a value of it.
 func namesEnumType(e ir.Expr, ed *ir.EnumDef) bool {
 	id, ok := e.(*ir.Ident)
-	return ok && id.Member == "" && id.Sym == ir.Symbol(ed)
+	return ok && id.Member == "" && id.Sym.Raw == ir.Symbol(ed)
 }
 
 // enumMembers is the list of ed's members a `for` over its name walks, in the
@@ -142,7 +142,7 @@ func (c *checker) enumMembers(pos ast.Pos, typ *ir.Type, ed *ir.EnumDef) ir.Expr
 		if c.foreign[ed] && !isExportedMemberName(m.Name) {
 			continue
 		}
-		list.Elems = append(list.Elems, &ir.Ident{Type: typ, Name: m.Name, Member: m.Name, Sym: ed})
+		list.Elems = append(list.Elems, &ir.Ident{Type: typ, Name: m.Name, Member: m.Name, Sym: ir.SymRef(ed)})
 	}
 	return list
 }
@@ -164,7 +164,7 @@ func (c *checker) enumMemberRead(x *ast.SelectExpr, operandExpr ir.Expr, operand
 			call := ir.EnumIs(operandExpr, m.Name)
 			return call
 		}
-		member := &ir.Ident{Type: operand, Name: m.Name, Member: m.Name, Sym: ed}
+		member := &ir.Ident{Type: operand, Name: m.Name, Member: m.Name, Sym: ir.SymRef(ed)}
 		return &ir.Binary{Type: TypBool, Op: ast.BinEq, Left: operandExpr, Right: member}
 	}
 	payload := ir.MemberPayload(operand, m.Name)
@@ -192,7 +192,7 @@ func exprSpelling(e ast.Expr) string {
 // member and that member's payload.
 func (c *checker) refuseIncomparableEnum(pos ast.Pos, left, right *ir.Type) {
 	for _, t := range []*ir.Type{optionElem(left), optionElem(right)} {
-		if ir.PayloadEnum(t) == nil {
+		if ir.PayloadEnum(c.pkg, t) == nil {
 			continue
 		}
 		if bad := ir.RebuildIncomparable(t); bad != "" {

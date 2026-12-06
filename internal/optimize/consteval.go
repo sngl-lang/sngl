@@ -38,17 +38,17 @@ func isConstExpr(e ir.Expr, ctx *evalCtx) bool {
 		}
 		// A const the compiler supplies no value for -- i18n's plural keys,
 		// whose value is the runtime's -- does not fold.
-		if v, ok := x.Sym.(*ir.Var); ok && v.IsConst && (v.Init != nil || v.Builtin.IsConst()) {
+		if v, ok := x.Sym.In(ctx.pkg).(*ir.Var); ok && v.IsConst && (v.Init != nil || v.Builtin.IsConst()) {
 			return true
 		}
-		if _, _, ok := ir.TargetNode(x.Sym); ok {
+		if _, _, ok := ir.TargetNode(x.Sym.In(ctx.pkg)); ok {
 			return true // a target's identity is its name
 		}
 		// Any symbol bound by a parent context (loop vars during expansion,
 		// component params during call-site inlining) becomes a const for
 		// the duration of that scope.
-		if x.Sym != nil {
-			if _, found := ctx.values[x.Sym]; found {
+		if x.Sym.In(ctx.pkg) != nil {
+			if _, found := ctx.values[x.Sym.In(ctx.pkg)]; found {
 				return true
 			}
 		}
@@ -81,8 +81,8 @@ func isConstExpr(e ir.Expr, ctx *evalCtx) bool {
 		}
 		return true
 	case *ir.Call:
-		if x.Func != nil && x.Func.Intrinsic != "" {
-			if _, ok := ctx.answers[x.Func.Intrinsic]; ok {
+		if x.Func.In(ctx.pkg) != nil && x.Func.In(ctx.pkg).Intrinsic != "" {
+			if _, ok := ctx.answers[x.Func.In(ctx.pkg).Intrinsic]; ok {
 				return true // answered for this fold: the page a document is for
 			}
 		}
@@ -94,7 +94,7 @@ func isConstExpr(e ir.Expr, ctx *evalCtx) bool {
 		if x.Receiver != nil && !isConstExpr(x.Receiver, ctx) {
 			return false
 		}
-		if x.Func != nil && x.Func.Purity == ir.PurityPure {
+		if x.Func.In(ctx.pkg) != nil && x.Func.In(ctx.pkg).Purity == ir.PurityPure {
 			return true
 		}
 		// Check native import pure functions.
@@ -150,7 +150,7 @@ func nativeCallTarget(call *ir.Call, ctx *evalCtx) (name string, ns *ir.NativeIm
 
 // isNativePureCall checks if an unresolved call is to a pure native function.
 func isNativePureCall(call *ir.Call, ctx *evalCtx) bool {
-	if call.Func != nil {
+	if call.Func.In(ctx.pkg) != nil {
 		return false // already resolved
 	}
 	name, ns, ok := nativeCallTarget(call, ctx)
@@ -177,7 +177,7 @@ func evalExpr(e ir.Expr, ctx *evalCtx) (any, bool) {
 	case *ir.Lambda:
 		return heldLambda(x, ctx)
 	case *ir.Literal:
-		val := parseLiteral(x, ctx.evalCache())
+		val := parseLiteral(ctx.pkg, x, ctx.evalCache())
 		// parseLiteral returns nil for kinds it can't represent (units, etc.);
 		// signal non-foldable so the original literal is preserved.
 		if val == nil && x.Type != nil && x.Type.Kind != ir.TypeNull {
@@ -240,7 +240,7 @@ func evalExpr(e ir.Expr, ctx *evalCtx) (any, bool) {
 		// The format the compiler declared for an enum or a unit is the
 		// conversion its body is, folded as one: evaluated as a call, a
 		// unit's argument arrives a bare magnitude and was spelled `250`.
-		if ir.IsDefaultFormat(x.Func) && len(x.Args) == 1 {
+		if ir.IsDefaultFormat(x.Func.In(ctx.pkg)) && len(x.Args) == 1 {
 			return evalConversion(&ir.Conversion{Type: x.Type, Operand: x.Args[0].Value}, ctx)
 		}
 		return evalCall(x, ctx)
@@ -270,7 +270,7 @@ func evalExpr(e ir.Expr, ctx *evalCtx) (any, bool) {
 		// defaults, as the interpreter fills them: the optimizer drops a
 		// field written as its default, so `#336699` reached a partly
 		// constant Style without its `a`, and its hex read 0 there.
-		result := interp.NewStruct(x.Def, x.Type)
+		result := interp.NewStruct(x.Def.In(ctx.pkg), x.Type)
 		ok := true
 		x.EachField(func(f ir.FieldInit) {
 			if !ok {
@@ -371,10 +371,10 @@ func evalIdent(x *ir.Ident, ctx *evalCtx) (any, bool) {
 	// ordinary const and folds to whatever it was declared as.
 	// A build-target node read as a value is the target's identity, and that
 	// is its registered name -- the value PLATFORM and LANGUAGE fold to.
-	if _, name, ok := ir.TargetNode(x.Sym); ok {
+	if _, name, ok := ir.TargetNode(x.Sym.In(ctx.pkg)); ok {
 		return name, true
 	}
-	if v, ok := x.Sym.(*ir.Var); ok && v.IsConst {
+	if v, ok := x.Sym.In(ctx.pkg).(*ir.Var); ok && v.IsConst {
 		switch v.Builtin {
 		case ir.BuiltinTargetPlatform:
 			return ctx.platform, true
@@ -418,7 +418,7 @@ func evalIdent(x *ir.Ident, ctx *evalCtx) (any, bool) {
 		}
 	}
 	// Loop variable during expansion.
-	if val, found := ctx.values[x.Sym]; found {
+	if val, found := ctx.values[x.Sym.In(ctx.pkg)]; found {
 		return val, true
 	}
 	return nil, false
@@ -428,8 +428,8 @@ func evalCall(call *ir.Call, ctx *evalCtx) (any, bool) {
 	// What this fold answers the intrinsic with: in a document written for
 	// one page of a stack, what the stack shows is that page, whatever handle
 	// names the stack.
-	if call.Func != nil && call.Func.Intrinsic != "" {
-		if v, ok := ctx.answers[call.Func.Intrinsic]; ok {
+	if call.Func.In(ctx.pkg) != nil && call.Func.In(ctx.pkg).Intrinsic != "" {
+		if v, ok := ctx.answers[call.Func.In(ctx.pkg).Intrinsic]; ok {
 			return v, true
 		}
 	}
@@ -452,11 +452,11 @@ func evalCall(call *ir.Call, ctx *evalCtx) (any, bool) {
 	// Dispatch by intrinsic id before anything name-based: sngl:seq declares
 	// `range` as a package function, and the by-name paths below would fold a
 	// program's own function of that name too.
-	if call.Func != nil && call.Func.Intrinsic != "" {
-		if v, ok := evalIntrinsic(call.Func.Intrinsic, args, ctx.unroll); ok {
+	if call.Func.In(ctx.pkg) != nil && call.Func.In(ctx.pkg).Intrinsic != "" {
+		if v, ok := evalIntrinsic(call.Func.In(ctx.pkg).Intrinsic, args, ctx.unroll); ok {
 			return v, true
 		}
-		if v, ok := evalListLambda(call.Func.Intrinsic, args, ctx); ok {
+		if v, ok := evalListLambda(call.Func.In(ctx.pkg).Intrinsic, args, ctx); ok {
 			return v, true
 		}
 	}
@@ -465,8 +465,8 @@ func evalCall(call *ir.Call, ctx *evalCtx) (any, bool) {
 	// declaration marked #[intrinsic] is skipped here and retried below: the
 	// folder has its own implementation of the id, and most of those bodies
 	// are placeholders a backend is expected to replace.
-	if canFoldBody(call.Func) && call.Func.Intrinsic == "" {
-		if v, ok := interpretCached(call.Func, args, ctx); ok {
+	if canFoldBody(call.Func.In(ctx.pkg)) && call.Func.In(ctx.pkg).Intrinsic == "" {
+		if v, ok := interpretCached(call.Func.In(ctx.pkg), args, ctx); ok {
 			return v, true
 		}
 	}
@@ -476,10 +476,10 @@ func evalCall(call *ir.Call, ctx *evalCtx) (any, bool) {
 	// Func.Receiver is set and the receiver value is Args[0].
 	// An intrinsic is asked by its id, which is what a package function such
 	// as math.sin has in place of a receiver.
-	if call.Func != nil {
-		qualName := call.Func.Intrinsic
-		if qualName == "" && call.Func.IsMethod() {
-			qualName = call.Func.RecvName() + "." + call.Func.Name
+	if call.Func.In(ctx.pkg) != nil {
+		qualName := call.Func.In(ctx.pkg).Intrinsic
+		if qualName == "" && call.Func.In(ctx.pkg).IsMethod() {
+			qualName = call.Func.In(ctx.pkg).RecvName() + "." + call.Func.In(ctx.pkg).Name
 		}
 		if qualName != "" {
 			if v, ok := evalQualifiedMethod(qualName, args); ok {
@@ -492,8 +492,8 @@ func evalCall(call *ir.Call, ctx *evalCtx) (any, bool) {
 	// the declaration says the answer is the arguments' alone: `color.hex` of
 	// a constant color, reached once a function reading a Style is spliced
 	// where its node is.
-	if call.Func != nil && call.Func.Intrinsic != "" && call.Func.Purity == ir.PurityPure {
-		if v, ok, err := interp.RunIntrinsic(call.Func.Intrinsic, args); ok && err == nil {
+	if call.Func.In(ctx.pkg) != nil && call.Func.In(ctx.pkg).Intrinsic != "" && call.Func.In(ctx.pkg).Purity == ir.PurityPure {
+		if v, ok, err := interp.RunIntrinsic(call.Func.In(ctx.pkg).Intrinsic, args); ok && err == nil {
 			return v, true
 		}
 	}
@@ -501,8 +501,8 @@ func evalCall(call *ir.Call, ctx *evalCtx) (any, bool) {
 	// An intrinsic the folder does not implement. A body it still has is one
 	// the declaration said computes the right answer; the placeholders were
 	// dropped after type checking.
-	if canFoldBody(call.Func) && call.Func.Intrinsic != "" {
-		if v, ok := interpretCached(call.Func, args, ctx); ok {
+	if canFoldBody(call.Func.In(ctx.pkg)) && call.Func.In(ctx.pkg).Intrinsic != "" {
+		if v, ok := interpretCached(call.Func.In(ctx.pkg), args, ctx); ok {
 			return v, true
 		}
 	}
@@ -740,7 +740,7 @@ func evalConversion(conv *ir.Conversion, ctx *evalCtx) (any, bool) {
 		return evalExpr(conv.Operand, ctx)
 	}
 	if conv.Type.Kind == ir.TypeString {
-		if s, ok := multiBaseUnitString(conv.Operand); ok {
+		if s, ok := multiBaseUnitString(ctx.pkg, conv.Operand); ok {
 			return s, true
 		}
 	}
@@ -748,7 +748,7 @@ func evalConversion(conv *ir.Conversion, ctx *evalCtx) (any, bool) {
 	if !ok {
 		return nil, false
 	}
-	if ud := ir.UnitDeclOf(conv.Type); ud != nil && !ud.IsSingleBase() {
+	if ud := ir.UnitDeclOf(ctx.pkg, conv.Type); ud != nil && !ud.IsSingleBase() {
 		if src := conv.Operand.ExprType(); src != nil && src.Kind == ir.TypeInt {
 			return interp.UnitZero(ud, &ctx.evalCache().units), true
 		}
@@ -758,7 +758,7 @@ func evalConversion(conv *ir.Conversion, ctx *evalCtx) (any, bool) {
 		// A folded unit arrives as the bare float64 its magnitude is, so
 		// without this the constant `"{500ms}"` was "500" on every target
 		// while the same read off a var was the target's own spelling.
-		if s, ok := unitConversionString(conv, operand); ok {
+		if s, ok := unitConversionString(ctx.pkg, conv, operand); ok {
 			return s, true
 		}
 		return fmt.Sprintf("%v", operand), true
@@ -802,7 +802,7 @@ func evalConversion(conv *ir.Conversion, ctx *evalCtx) (any, bool) {
 }
 
 // parseLiteral converts an IR literal to a Go value.
-func parseLiteral(lit *ir.Literal, cache *EvalCache) any {
+func parseLiteral(pkg *ir.Package, lit *ir.Literal, cache *EvalCache) any {
 	if lit.Type == nil {
 		return nil
 	}
@@ -837,7 +837,7 @@ func parseLiteral(lit *ir.Literal, cache *EvalCache) any {
 		// value is a record of px/em/vw/vh/pct -- is not. Reducing one of
 		// those anyway dropped the unit on the way back and every rem and vw
 		// in a style came out as a bare number.
-		ud := ir.UnitDeclOf(lit.Type)
+		ud := ir.UnitDeclOf(pkg, lit.Type)
 		if ud == nil {
 			return nil
 		}
@@ -861,11 +861,11 @@ func parseLiteral(lit *ir.Literal, cache *EvalCache) any {
 
 // irLiteral converts a Go value back to an IR Literal.
 // For strings, Raw stores the unquoted content (the formatter adds %q quoting).
-func irLiteral(val any, typ *ir.Type) *ir.Literal {
+func irLiteral(pkg *ir.Package, val any, typ *ir.Type) *ir.Literal {
 	// A unit target comes first: the magnitude arrives as a float64 like any
 	// other number, and matching on the value alone would spell it back as a
 	// bare float and lose the unit.
-	if lit := unitLiteral(val, typ); lit != nil {
+	if lit := unitLiteral(pkg, val, typ); lit != nil {
 		return lit
 	}
 	switch v := val.(type) {
@@ -900,8 +900,8 @@ func irLiteral(val any, typ *ir.Type) *ir.Literal {
 // from, in that unit's base: 1s evaluates to 1000 and returns as `1000ms`.
 // Normalizing to the base rather than the written suffix is what a unit value
 // already is -- its magnitude per base, not its own spelling.
-func unitLiteral(val any, typ *ir.Type) *ir.Literal {
-	ud := ir.UnitDeclOf(typ)
+func unitLiteral(pkg *ir.Package, val any, typ *ir.Type) *ir.Literal {
+	ud := ir.UnitDeclOf(pkg, typ)
 	if ud == nil || !ud.IsSingleBase() {
 		return nil
 	}
@@ -1338,11 +1338,11 @@ func floatToStr(v float64) string {
 // unitConversionString spells a folded unit value the way every target
 // displays one. Only a single-base unit reaches it: evalLiteral declines to
 // reduce a multi-base value to a number at all, so one never folds.
-func unitConversionString(conv *ir.Conversion, operand any) (string, bool) {
+func unitConversionString(pkg *ir.Package, conv *ir.Conversion, operand any) (string, bool) {
 	if conv.Operand == nil {
 		return "", false
 	}
-	ud := ir.UnitDeclOf(conv.Operand.ExprType())
+	ud := ir.UnitDeclOf(pkg, conv.Operand.ExprType())
 	if ud == nil || !ud.IsSingleBase() {
 		return "", false
 	}
@@ -1361,13 +1361,13 @@ func unitConversionString(conv *ir.Conversion, operand any) (string, bool) {
 // multiBaseUnitString displays a constant multi-base unit value, which
 // evalLiteral declines to reduce to a number and so never reaches
 // unitConversionString.
-func multiBaseUnitString(e ir.Expr) (string, bool) {
-	ud := ir.UnitDeclOf(e.ExprType())
+func multiBaseUnitString(pkg *ir.Package, e ir.Expr) (string, bool) {
+	ud := ir.UnitDeclOf(pkg, e.ExprType())
 	if ud == nil || ud.IsSingleBase() {
 		return "", false
 	}
 	amounts := map[string]float64{}
-	if !unitAmounts(e, 1, amounts, map[*ir.Var]bool{}) {
+	if !unitAmounts(pkg, e, 1, amounts, map[*ir.Var]bool{}) {
 		return "", false
 	}
 	var terms []string
@@ -1384,7 +1384,7 @@ func multiBaseUnitString(e ir.Expr) (string, bool) {
 
 // unitAmounts adds sign times e's magnitude per base into out, for the
 // literals, consts, sums and differences a constant unit value is written as.
-func unitAmounts(e ir.Expr, sign float64, out map[string]float64, seen map[*ir.Var]bool) bool {
+func unitAmounts(pkg *ir.Package, e ir.Expr, sign float64, out map[string]float64, seen map[*ir.Var]bool) bool {
 	switch x := e.(type) {
 	case *ir.Literal:
 		mag, base, ok := ir.UnitMagnitude(x)
@@ -1393,19 +1393,19 @@ func unitAmounts(e ir.Expr, sign float64, out map[string]float64, seen map[*ir.V
 		}
 		return ok
 	case *ir.Ident:
-		v, ok := x.Sym.(*ir.Var)
+		v, ok := x.Sym.In(pkg).(*ir.Var)
 		if !ok || !v.IsConst || v.Init == nil || seen[v] {
 			return false
 		}
 		seen[v] = true
 		defer delete(seen, v)
-		return unitAmounts(v.Init, sign, out, seen)
+		return unitAmounts(pkg, v.Init, sign, out, seen)
 	case *ir.Binary:
 		switch x.Op {
 		case ast.BinAdd:
-			return unitAmounts(x.Left, sign, out, seen) && unitAmounts(x.Right, sign, out, seen)
+			return unitAmounts(pkg, x.Left, sign, out, seen) && unitAmounts(pkg, x.Right, sign, out, seen)
 		case ast.BinSub:
-			return unitAmounts(x.Left, sign, out, seen) && unitAmounts(x.Right, -sign, out, seen)
+			return unitAmounts(pkg, x.Left, sign, out, seen) && unitAmounts(pkg, x.Right, -sign, out, seen)
 		}
 	}
 	return false
@@ -1548,14 +1548,14 @@ func heldLambda(lam *ir.Lambda, ctx *evalCtx) (any, bool) {
 	ok := true
 	_ = ir.RewriteExprs(cp.Func, func(e ir.Expr) (ir.Expr, error) {
 		id, isIdent := e.(*ir.Ident)
-		if !isIdent || id.Sym == nil {
+		if !isIdent || id.Sym.In(ctx.pkg) == nil {
 			return e, nil
 		}
-		v, bound := ctx.values[id.Sym]
+		v, bound := ctx.values[id.Sym.In(ctx.pkg)]
 		if !bound {
 			return e, nil
 		}
-		repl := irFromValue(v, id.Type)
+		repl := irFromValue(ctx.pkg, v, id.Type)
 		if repl == nil {
 			ok = false
 			return e, ir.SkipAll
@@ -1615,7 +1615,7 @@ func evalListLambda(id string, args []any, ctx *evalCtx) (any, bool) {
 // literals compare. It reports whether every field now has a value.
 func fillOmittedFields(s *interp.Struct, def *ir.StructDef, ctx *evalCtx) bool {
 	if def == nil {
-		def = expectedStructDef(s.Type)
+		def = expectedStructDef(ctx.pkg, s.Type)
 	}
 	if def == nil {
 		return false
@@ -1652,7 +1652,7 @@ func completeStruct(s *interp.Struct, def *ir.StructDef, ctx *evalCtx) {
 	fillOmittedFields(s, def, ctx)
 	for _, f := range s.Fields {
 		if inner, ok := f.Value.(*interp.Struct); ok {
-			completeStruct(inner, expectedStructDef(structFieldType(def, f.Name)), ctx)
+			completeStruct(inner, expectedStructDef(ctx.pkg, structFieldType(def, f.Name)), ctx)
 		}
 	}
 }

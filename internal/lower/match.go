@@ -109,7 +109,7 @@ func lowerMatches(pkg *ir.Package, f Features, late bool) error {
 		return err
 	}
 	for _, b := range imperativeBlocks(pkg) {
-		unbindSubjects(b)
+		unbindSubjects(pkg, b)
 	}
 	if late {
 		labelLoops(pkg)
@@ -174,17 +174,17 @@ func nameBreaks(blocks []*[]ir.Stmt, label string) {
 // itself, or a match a return, a declaration or a write to a name is the
 // whole value of -- so that nothing the statement does moves before or after
 // the call.
-func unbindSubjects(block *[]ir.Stmt) {
+func unbindSubjects(pkg *ir.Package, block *[]ir.Stmt) {
 	stmts := *block
 	out := stmts[:0:0]
 	for i := range stmts {
 		s := stmts[i]
 		for _, b := range ir.TransparentBlocks(s) {
-			unbindSubjects(b)
+			unbindSubjects(pkg, b)
 		}
 		lv, ok := s.(*ir.LocalVar)
 		if ok && i+1 < len(stmts) && lv.Sym != nil && lv.Sym.Synthesized && strings.HasPrefix(lv.Name, "__match") {
-			if m := leadingMatch(stmts[i+1]); m != nil && readsOnly(m.Subject, lv.Sym) && reads(stmts, lv.Sym) == 1 {
+			if m := leadingMatch(stmts[i+1]); m != nil && readsOnly(pkg, m.Subject, lv.Sym) && reads(pkg, stmts, lv.Sym) == 1 {
 				m.Subject = lv.Init
 				continue
 			}
@@ -215,16 +215,16 @@ func leadingMatch(s ir.Stmt) *ir.MatchArms {
 	return nil
 }
 
-func readsOnly(e ir.Expr, sym *ir.Var) bool {
+func readsOnly(pkg *ir.Package, e ir.Expr, sym *ir.Var) bool {
 	id, ok := e.(*ir.Ident)
-	return ok && id.Sym == sym
+	return ok && id.Sym.In(pkg) == sym
 }
 
 // reads counts the reads of sym in stmts.
-func reads(stmts []ir.Stmt, sym *ir.Var) int {
+func reads(pkg *ir.Package, stmts []ir.Stmt, sym *ir.Var) int {
 	n := 0
 	_ = ir.Walk(stmts, func(node ir.Node) error {
-		if id, ok := node.(*ir.Ident); ok && id.Sym == sym {
+		if id, ok := node.(*ir.Ident); ok && id.Sym.In(pkg) == sym {
 			n++
 		}
 		return nil

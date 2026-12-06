@@ -28,7 +28,7 @@ func testIncrementWorks(t Test, c counter) {
 window {
 }
 -- testrun/bubbletea/go/app.sngl/counter/1 --
-sha256:0b7ae7bc140e5d93491108703c0b3ad9
+sha256:424d70cfa23752d2b521157ab336aba8
 {
   "results": [
     {

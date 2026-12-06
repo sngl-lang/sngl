@@ -31,7 +31,7 @@ func (e *OneWindowError) DeclinedBy() string { return e.platform }
 
 // Shown is whether the screen is drawn, as the target spells an expression:
 // the conditions around it and its own `visible`.
-func (sc *Screen) Shown(eval func(ir.Expr) string) string {
+func (sc *Screen) Shown(pkg *ir.Package, eval func(ir.Expr) string) string {
 	var parts []string
 	for _, c := range sc.Conds {
 		e := eval(c.Cond)
@@ -40,14 +40,14 @@ func (sc *Screen) Shown(eval func(ir.Expr) string) string {
 		}
 		parts = append(parts, e)
 	}
-	if v := sc.Visible(); v != nil {
+	if v := sc.Visible(pkg); v != nil {
 		parts = append(parts, eval(v))
 	}
 	return strings.Join(parts, " && ")
 }
 
 // Visible is the screen's own `visible` prop, or nil where it has none.
-func (sc *Screen) Visible() ir.Expr { return NodeProp(sc.Node, "visible") }
+func (sc *Screen) Visible(pkg *ir.Package) ir.Expr { return NodeProp(pkg, sc.Node, "visible") }
 
 // ScreenCond is one `if` between the view's root and the screen. Else says
 // the screen is in the `else`, so it is drawn when Cond is false.
@@ -68,7 +68,7 @@ type ScreenCond struct {
 // A component built at run time is followed into its body, where a window
 // under a reactive `if` lands on a target that keeps an instance's state
 // (android); the conditions start again there.
-func SoleScreen(stmts []ir.Stmt, intrinsic, platform string, pos func(*ir.NodeInst) string) (*Screen, error) {
+func SoleScreen(pkg *ir.Package, stmts []ir.Stmt, intrinsic, platform string, pos func(*ir.NodeInst) string) (*Screen, error) {
 	var found *Screen
 	var owner *ir.Component
 	entered := map[*ir.Component]bool{}
@@ -100,23 +100,23 @@ func SoleScreen(stmts []ir.Stmt, intrinsic, platform string, pos func(*ir.NodeIn
 					return err
 				}
 			case *ir.NodeInst:
-				if n.Component == nil {
+				if n.Component.In(pkg) == nil {
 					continue
 				}
 				// A primitive is marked as one too where it stands in a
 				// reactive position; only a body is followed.
-				if n.Component.RuntimeInstance && !n.Component.Primitive() && !entered[n.Component] {
-					entered[n.Component] = true
+				if ir.RuntimeInstance(pkg, n.Component.In(pkg)) && !n.Component.In(pkg).Primitive() && !entered[n.Component.In(pkg)] {
+					entered[n.Component.In(pkg)] = true
 					outer := owner
-					owner = n.Component
-					err := walk(n.Component.Stmts, nil, inLoop)
+					owner = n.Component.In(pkg)
+					err := walk(n.Component.In(pkg).Stmts, nil, inLoop)
 					owner = outer
 					if err != nil {
 						return err
 					}
 					continue
 				}
-				if n.Component.Intrinsic != intrinsic {
+				if n.Component.In(pkg).Intrinsic != intrinsic {
 					continue
 				}
 				if inLoop {

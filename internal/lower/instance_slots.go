@@ -65,7 +65,7 @@ func lowerInstanceSlots(pkg *ir.Package, _ Features, _ Options) error {
 		droppable: map[*ir.Component]bool{},
 	}
 	for _, c := range pkg.Components {
-		if c != nil && c.RuntimeInstance && hasRealComponentBody(c) {
+		if c != nil && ir.RuntimeInstance(st.pkg, c) && hasRealComponentBody(c) {
 			st.template[c] = deepCloneStmts(c.Stmts)
 			st.queue = append(st.queue, c)
 		}
@@ -81,7 +81,7 @@ func lowerInstanceSlots(pkg *ir.Package, _ Features, _ Options) error {
 		c := st.queue[0]
 		st.queue = st.queue[1:]
 		if _, original := st.template[c]; original {
-			c.Stmts = substituteSlots(c.Stmts, nil)
+			c.Stmts = substituteSlots(pkg, c.Stmts, nil)
 		}
 		if err := st.specializeIn(c.Stmts); err != nil {
 			return err
@@ -94,7 +94,7 @@ func lowerInstanceSlots(pkg *ir.Package, _ Features, _ Options) error {
 func (st *instanceSlots) specializeIn(root any) error {
 	var sites []*ir.NodeInst
 	_ = ir.Walk(root, func(n ir.Node) error {
-		if inst, ok := n.(*ir.NodeInst); ok && wantsCopy(inst) {
+		if inst, ok := n.(*ir.NodeInst); ok && wantsCopy(st.pkg, inst) {
 			sites = append(sites, inst)
 		}
 		return nil
@@ -107,9 +107,9 @@ func (st *instanceSlots) specializeIn(root any) error {
 	return nil
 }
 
-func wantsCopy(n *ir.NodeInst) bool {
-	c := n.Component
-	if c == nil || !c.RuntimeInstance || !hasRealComponentBody(c) {
+func wantsCopy(pkg *ir.Package, n *ir.NodeInst) bool {
+	c := n.Component.In(pkg)
+	if c == nil || !ir.RuntimeInstance(pkg, c) || !hasRealComponentBody(c) {
 		return false
 	}
 	return len(n.Slots) > 0 || len(n.Children) > 0 && c.RestSlot() != nil
@@ -135,7 +135,7 @@ func (st *instanceSlots) liftContent(n *ir.NodeInst, comp *ir.Component) {
 }
 
 func (st *instanceSlots) specialize(n *ir.NodeInst) error {
-	orig := n.Component
+	orig := n.Component.In(st.pkg)
 	key := copyKey{orig, st.originOf(n), st.contentKey(n)}
 	lifted := &ir.Component{}
 	st.liftContent(n, lifted)
@@ -146,7 +146,7 @@ func (st *instanceSlots) specialize(n *ir.NodeInst) error {
 			// lifting it named the props that copy already declares.
 			n.Children = nil
 			n.Slots = nil
-			n.Component = v.comp
+			n.Component = ir.RefTo(v.comp)
 			return nil
 		}
 	}
@@ -157,16 +157,16 @@ func (st *instanceSlots) specialize(n *ir.NodeInst) error {
 	if !ok {
 		body = orig.Stmts
 	}
-	copyOf := cloneComponent(orig, orig.Name+"__slot"+strconv.Itoa(st.n), body)
+	copyOf := cloneComponent(st.pkg, orig, orig.Name+"__slot"+strconv.Itoa(st.n), body)
 	st.n++
 	st.copies[key] = append(st.copies[key], slotVariant{shape, copyOf})
 	st.recordOrigins(body, copyOf.Stmts)
 	copyOf.Props = append(copyOf.Props, lifted.Props...)
 	copyOf.Events = append(copyOf.Events, lifted.Events...)
-	copyOf.Stmts = substituteSlotsCloning(copyOf.Stmts, n, st.cloneRecording)
+	copyOf.Stmts = substituteSlotsCloning(st.pkg, copyOf.Stmts, n, st.cloneRecording)
 	n.Children = nil
 	n.Slots = nil
-	n.Component = copyOf
+	n.Component = ir.RefTo(copyOf)
 
 	st.droppable[orig] = true
 	st.droppable[copyOf] = true
@@ -318,10 +318,10 @@ func declaredWithin(stmts []ir.Stmt) map[ir.Symbol]bool {
 
 // cloneComponent copies comp under name with state, props and methods of its
 // own, so reactivity and the instance record see two declarations.
-func cloneComponent(comp *ir.Component, name string, body []ir.Stmt) *ir.Component {
+func cloneComponent(pkg *ir.Package, comp *ir.Component, name string, body []ir.Stmt) *ir.Component {
 	out := *comp
 	out.Name = name
-	out.RuntimeInstance = true
+	ir.MarkRuntimeInstance(pkg, &out)
 	syms := map[ir.Symbol]ir.Symbol{}
 
 	out.Vars = make([]*ir.Var, len(comp.Vars))
@@ -346,13 +346,13 @@ func cloneComponent(comp *ir.Component, name string, body []ir.Stmt) *ir.Compone
 	for i, f := range comp.Funcs {
 		cf := cloneFuncShallow(f)
 		cf.Block = deepCloneStmts(f.Block)
-		if cf.RecvDecl() == ir.Symbol(comp) {
+		if cf.RecvDecl(pkg) == ir.Symbol(ir.RefTo(comp).In(pkg)) {
 			cf.Receiver = out.SymType()
 		}
 		// A method's `this` (ReceiverParam) names the copy too.
-		if len(f.Params) > 0 && f.Params[0].Type != nil && f.Params[0].Type.Decl == ir.Symbol(comp) {
+		if len(f.Params) > 0 && f.Params[0].Type != nil && f.Params[0].Type.Decl.In(pkg) == ir.Symbol(comp) {
 			this, t := *f.Params[0], *f.Params[0].Type
-			t.Decl = &out
+			t.Decl = ir.SymRef(&out)
 			this.Type = &t
 			cf.Params = append([]*ir.Param{&this}, f.Params[1:]...)
 			syms[f.Params[0]] = &this
@@ -376,17 +376,17 @@ func cloneComponent(comp *ir.Component, name string, body []ir.Stmt) *ir.Compone
 	out.Events = slices.Clone(comp.Events)
 
 	for _, v := range out.Vars {
-		v.Init = renameInExpr(v.Init, nil, syms)
+		v.Init = renameInExpr(pkg, v.Init, nil, syms)
 	}
 	for _, p := range out.Props {
-		p.Default = renameInExpr(p.Default, nil, syms)
+		p.Default = renameInExpr(pkg, p.Default, nil, syms)
 	}
 	for _, f := range out.Funcs {
-		f.Block = renameIdents(f.Block, nil, syms)
+		f.Block = renameIdents(pkg, f.Block, nil, syms)
 		f.Reads = renameVarList(f.Reads, syms)
 		f.Writes = renameVarList(f.Writes, syms)
 	}
-	out.Stmts = renameIdents(deepCloneStmts(body), nil, syms)
+	out.Stmts = renameIdents(pkg, deepCloneStmts(body), nil, syms)
 	return &out
 }
 
@@ -398,9 +398,9 @@ func (st *instanceSlots) dropUnreferenced() {
 	var queue []*ir.Component
 	visit := func(root any) {
 		_ = ir.Walk(root, func(n ir.Node) error {
-			if inst, ok := n.(*ir.NodeInst); ok && inst.Component != nil && !live[inst.Component] {
-				live[inst.Component] = true
-				queue = append(queue, inst.Component)
+			if inst, ok := n.(*ir.NodeInst); ok && inst.Component.In(st.pkg) != nil && !live[inst.Component.In(st.pkg)] {
+				live[inst.Component.In(st.pkg)] = true
+				queue = append(queue, inst.Component.In(st.pkg))
 			}
 			return nil
 		})

@@ -256,7 +256,7 @@ sha256:33941d19090053dfff19a115984c7619
   ]
 }
 -- testrun/bubbletea/go/recursion.sngl/main/1 --
-sha256:68f7431c2c2d0f26d6bce27c73e0dcee
+sha256:ecde9842a779c2fbf7f0013edc00ed64
 {
   "results": [
     {
@@ -296,7 +296,7 @@ sha256:a148efb712b4cae60de8012e0bc94bbc
   ]
 }
 -- testrun/gtk4/go/buttons.sngl/main/1 --
-sha256:7ddf02a96130b0c4d97653b699c26824
+sha256:0623221f849bd31040e3a3c0a724c673
 {
   "results": [
     {
@@ -306,7 +306,7 @@ sha256:7ddf02a96130b0c4d97653b699c26824
   ]
 }
 -- testrun/gtk4/go/counters.sngl/main/1 --
-sha256:88063c17a7503cf606438d0bedd2944b
+sha256:b9eddfb3ac31cb0beb06879bc598d52b
 {
   "results": [
     {
@@ -316,7 +316,7 @@ sha256:88063c17a7503cf606438d0bedd2944b
   ]
 }
 -- testrun/gtk4/go/recursion.sngl/main/1 --
-sha256:f18a5717bdd875855f0f4c35c29ed082
+sha256:8b34e1c09ebe1b89cb57228f51010633
 {
   "results": [
     {

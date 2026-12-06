@@ -28,14 +28,14 @@ func (t *Translator) GenerateIdentifier(name *ir.Ident) string {
 	return name.Name
 }
 
-func (t *Translator) TranslateIRLiteral(e ir.Expr) string {
+func (t *Translator) TranslateIRLiteral(pkg *ir.Package, e ir.Expr) string {
 	switch n := e.(type) {
 	case *ir.Literal:
-		return translateIRLiteral(n)
+		return translateIRLiteral(pkg, n)
 	case *ir.MapLitIR:
-		return IRLiteralToKt(n)
+		return IRLiteralToKt(pkg, n)
 	case *ir.ListLit:
-		return IRLiteralToKt(n)
+		return IRLiteralToKt(pkg, n)
 	}
 	// Best-effort fallback for non-literal Expr shapes (computed defaults,
 	// unresolved expressions). Mirrors IRLiteralToGo / TranslateIRLiteral

@@ -113,7 +113,7 @@ func emitGoLibIR(ctx *codegen.CodegenCtx) []byte {
 	gc.FreeFuncScope = true
 
 	allFuncs := ctx.AllFuncs()
-	golib := goLib(allFuncs)
+	golib := goLib(ctx.Pkg, allFuncs)
 
 	// Pass 1: dry-run all function bodies through gc to collect imports.
 	// RequireImport is idempotent, so re-running in pass 2 is harmless.
@@ -126,7 +126,7 @@ func emitGoLibIR(ctx *codegen.CodegenCtx) []byte {
 	}
 	var consts strings.Builder
 	for _, c := range goLibConsts(ctx.Pkg, allFuncs, golib) {
-		fmt.Fprintf(&consts, "\nvar %s %s = %s\n", c.Name, golang.IRTypeToGo(c.Type), golang.LowerVarInit(c, gc))
+		fmt.Fprintf(&consts, "\nvar %s %s = %s\n", c.Name, golang.IRTypeToGo(ctx.Pkg, c.Type), golang.LowerVarInit(ctx.Pkg, c, gc))
 	}
 
 	// Build output: package clause, conditional import block, then code.
@@ -168,7 +168,7 @@ func goLibConsts(pkg *ir.Package, funcs []*ir.Func, golib map[*ir.Func]bool) []*
 		}
 		_ = ir.Walk(fn, func(n ir.Node) error {
 			if id, ok := n.(*ir.Ident); ok {
-				if v, ok := id.Sym.(*ir.Var); ok && v.IsConst {
+				if v, ok := id.Sym.In(pkg).(*ir.Var); ok && v.IsConst {
 					read[v] = true
 				}
 			}
@@ -226,7 +226,7 @@ func composeSide(fn *ir.Func) bool {
 // boundary -- and every func it calls is one too.
 // The Kotlin side emits every other func itself, which is why both sides ask
 // this one set.
-func goLib(funcs []*ir.Func) map[*ir.Func]bool {
+func goLib(pkg *ir.Package, funcs []*ir.Func) map[*ir.Func]bool {
 	in := map[*ir.Func]bool{}
 	for _, fn := range funcs {
 		if goLibCandidate(fn) {
@@ -237,7 +237,7 @@ func goLib(funcs []*ir.Func) map[*ir.Func]bool {
 	for changed := true; changed; {
 		changed = false
 		for fn := range in {
-			if !goLibBody(fn, in) {
+			if !goLibBody(pkg, fn, in) {
 				delete(in, fn)
 				changed = true
 			}
@@ -275,34 +275,34 @@ func goMobileBasic(t *ir.Type) bool {
 
 // declaresType is whether t, or a type inside it, is one the module would
 // have to declare.
-func declaresType(t *ir.Type) bool {
+func declaresType(pkg *ir.Package, t *ir.Type) bool {
 	return t != nil && t.Any(func(t *ir.Type) bool {
 		switch t.Kind {
 		case ir.TypeStruct, ir.TypeEnum, ir.TypeUnit, ir.TypeComponent, ir.TypeInstance, ir.TypeNative, ir.TypeAny, ir.TypeTypeParam:
 			return true
 		}
-		return t.Decl != nil
+		return t.Decl.In(pkg) != nil
 	})
 }
 
-func goLibBody(fn *ir.Func, in map[*ir.Func]bool) bool {
+func goLibBody(pkg *ir.Package, fn *ir.Func, in map[*ir.Func]bool) bool {
 	ok := true
 	_ = ir.Walk(fn, func(n ir.Node) error {
 		switch n := n.(type) {
 		case *ir.LocalVar:
-			if declaresType(n.Type) {
+			if declaresType(pkg, n.Type) {
 				ok = false
 			}
 		case *ir.Ident:
-			if v, isVar := n.Sym.(*ir.Var); isVar && !v.IsConst {
+			if v, isVar := n.Sym.In(pkg).(*ir.Var); isVar && !v.IsConst {
 				ok = false
 			}
 		case *ir.Call:
-			if callee := n.Func; callee != nil && callee != fn && callee.Pkg == fn.Pkg && callee.Foreign.Name == "" && codegen.HasBody(callee) && !in[callee] {
+			if callee := n.Func.In(pkg); callee != nil && callee != fn && callee.Pkg == fn.Pkg && callee.Foreign.Name == "" && codegen.HasBody(callee) && !in[callee] {
 				ok = false
 			}
 		}
-		if e, isExpr := n.(ir.Expr); isExpr && declaresType(e.ExprType()) {
+		if e, isExpr := n.(ir.Expr); isExpr && declaresType(pkg, e.ExprType()) {
 			ok = false
 		}
 		if !ok {

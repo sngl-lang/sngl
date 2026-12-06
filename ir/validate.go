@@ -39,14 +39,14 @@ func Validate(pkg *Package) []error {
 			// which name a node in the emitted tree rather than a
 			// declaration, and bare enum members, which carry Member
 			// instead of Sym.
-			if x.Sym == nil && !x.IsElementRef && x.Member == "" {
+			if x.Sym.In(pkg) == nil && !x.IsElementRef && x.Member == "" {
 				add("unresolved identifier %q (nil Sym)", x.Name)
 			}
 		case *Call:
 			if x.Type == nil {
 				add("call %s has nil return Type", callDesc(x))
 			}
-			if x.Func == nil && x.Callee == nil && x.Receiver == nil && x.Qualifier == nil {
+			if x.Func.In(pkg) == nil && x.Callee == nil && x.Receiver == nil && x.Qualifier == nil {
 				add("call %s has no Func, Callee, or Receiver", callDesc(x))
 			}
 			for i, a := range x.Args {
@@ -103,8 +103,8 @@ func checkNoNilStmts(add func(string, ...any), where string, stmts []Stmt) {
 
 // callDesc returns a short human-readable label for a call, for diagnostics.
 func callDesc(c *Call) string {
-	if c.Func != nil && c.Func.Name != "" {
-		return fmt.Sprintf("%q", c.Func.Name)
+	if c.Func.Raw != nil && c.Func.Raw.Name != "" {
+		return fmt.Sprintf("%q", c.Func.Raw.Name)
 	}
 	if c.Event != "" {
 		return fmt.Sprintf("event %q", c.Event)

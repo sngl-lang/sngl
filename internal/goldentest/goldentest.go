@@ -83,6 +83,7 @@ package goldentest
 
 import (
 	"bytes"
+	"duckfam.us/sngl/ir"
 	"fmt"
 	"io"
 	"io/fs"
@@ -381,6 +382,9 @@ func generate(src map[string][]byte, opts map[string]string, main bool, lang, pl
 			out[dir+"notes"] = []byte(strings.Join(w.Notes, "\n") + "\n")
 		}
 	}
+	// Marked as what every build shares first, which is how Rewrite knows to
+	// visit it without writing.
+	ir.FreezeShared(pkg)
 	if err := walkDivergence(ownContexts(pkg)); err != nil {
 		return nil, nil, 0, fmt.Errorf("checked IR: %w", err)
 	}

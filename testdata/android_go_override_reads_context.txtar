@@ -370,292 +370,292 @@ fun MainScreen() {
         Button(onClick = {
             n__inst0 = (n__inst0 + 1)
         }, modifier = focusOf(surfaceModifierOf(Style(), snglFlexShare), true).safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = colorOf(null), contentColor = colorOf(null)), shape = buttonShapeOf(Style())) {
-            Text(text = n__inst0.toString(), modifier = Modifier)
+            Text(text = {  -> n__inst0.toString() }(), modifier = Modifier)
         }
     }
 }
 
-fun focusOf(m__r0: androidx.compose.ui.Modifier, focusable: Boolean): androidx.compose.ui.Modifier {
+fun focusOf(m__l0: androidx.compose.ui.Modifier, focusable: Boolean): androidx.compose.ui.Modifier {
     var __lt0: androidx.compose.ui.Modifier
     if (focusable) {
-    	__lt0 = m__r0
+    	__lt0 = m__l0
     } else {
-    	__lt0 = m__r0.snglUnfocusable()
+    	__lt0 = m__l0.snglUnfocusable()
     }
     return __lt0
 }
 
 fun surfaceModifierOf(s: Style, share: (Float) -> androidx.compose.ui.Modifier): androidx.compose.ui.Modifier {
-    var __lt1: androidx.compose.ui.Modifier
+    var __lt0: androidx.compose.ui.Modifier
     if ((s == Style())) {
-    	__lt1 = Modifier
+    	__lt0 = Modifier
     } else {
-    	__lt1 = styleModifier(s, false)
+    	__lt0 = styleModifier(s, false)
     }
-    return flexed(__lt1, s.flex, share)
+    return flexed(__lt0, s.flex, share)
 }
 
 fun colorOf(c: Color?): androidx.compose.ui.graphics.Color {
-    var __lt2: androidx.compose.ui.graphics.Color
+    var __lt0: androidx.compose.ui.graphics.Color
     if ((c == null)) {
-    	__lt2 = androidx.compose.ui.graphics.Color.Unspecified
+    	__lt0 = androidx.compose.ui.graphics.Color.Unspecified
     } else {
-    	__lt2 = androidx.compose.ui.graphics.Color(red = c!!.r.toInt(), green = c!!.g.toInt(), blue = c!!.b.toInt(), alpha = c!!.a.toInt())
+    	__lt0 = androidx.compose.ui.graphics.Color(red = c!!.r.toInt(), green = c!!.g.toInt(), blue = c!!.b.toInt(), alpha = c!!.a.toInt())
     }
-    return __lt2
+    return __lt0
 }
 
 fun buttonShapeOf(s: Style): androidx.compose.ui.graphics.Shape {
-    var __lt3: androidx.compose.ui.graphics.Shape
+    var __lt0: androidx.compose.ui.graphics.Shape
     if ((s.borderRadius == null)) {
-    	__lt3 = CircleShape
+    	__lt0 = CircleShape
     } else {
-    	__lt3 = RoundedCornerShape(Dp((s.borderRadius!!.px + (16.0 * (s.borderRadius!!.em + s.borderRadius!!.rem))).toFloat()))
+    	__lt0 = RoundedCornerShape(Dp((s.borderRadius!!.px + (16.0 * (s.borderRadius!!.em + s.borderRadius!!.rem))).toFloat()))
     }
-    return __lt3
+    return __lt0
 }
 
-fun flexed(m__r1: androidx.compose.ui.Modifier, flex: Double?, share: (Float) -> androidx.compose.ui.Modifier): androidx.compose.ui.Modifier {
-    var __lt4: androidx.compose.ui.Modifier
+fun flexed(m__l0: androidx.compose.ui.Modifier, flex: Double?, share: (Float) -> androidx.compose.ui.Modifier): androidx.compose.ui.Modifier {
+    var __lt0: androidx.compose.ui.Modifier
     if (((flex == null) || (flex!! <= 0.0))) {
-    	__lt4 = m__r1
+    	__lt0 = m__l0
     } else {
-    	__lt4 = m__r1.then(share(flex!!.toFloat()))
+    	__lt0 = m__l0.then(share(flex!!.toFloat()))
     }
-    return __lt4
+    return __lt0
 }
 
 fun styleModifier(s: Style, paints: Boolean): androidx.compose.ui.Modifier {
-    var m__r2: androidx.compose.ui.Modifier = Modifier
-    var __lt6: Measurement?
+    var m__l0: androidx.compose.ui.Modifier = Modifier
+    var __lt1: Measurement?
     if ((s.marginTop != null)) {
-    	__lt6 = s.marginTop
+    	__lt1 = s.marginTop
     } else {
-    	var __lt5: Measurement?
+    	var __lt0: Measurement?
     	if ((s.marginY != null)) {
-    		__lt5 = s.marginY
+    		__lt0 = s.marginY
     	} else {
-    		__lt5 = s.margin
+    		__lt0 = s.margin
     	}
-    	__lt6 = __lt5
+    	__lt1 = __lt0
     }
-    var top: Measurement? = __lt6
-    var __lt8: Measurement?
+    var top: Measurement? = __lt1
+    var __lt3: Measurement?
     if ((s.marginRight != null)) {
-    	__lt8 = s.marginRight
+    	__lt3 = s.marginRight
     } else {
-    	var __lt7: Measurement?
+    	var __lt2: Measurement?
     	if ((s.marginX != null)) {
-    		__lt7 = s.marginX
+    		__lt2 = s.marginX
     	} else {
-    		__lt7 = s.margin
+    		__lt2 = s.margin
     	}
-    	__lt8 = __lt7
+    	__lt3 = __lt2
     }
-    var right: Measurement? = __lt8
-    var __lt10: Measurement?
+    var right: Measurement? = __lt3
+    var __lt5: Measurement?
     if ((s.marginBottom != null)) {
-    	__lt10 = s.marginBottom
+    	__lt5 = s.marginBottom
     } else {
-    	var __lt9: Measurement?
+    	var __lt4: Measurement?
     	if ((s.marginY != null)) {
-    		__lt9 = s.marginY
+    		__lt4 = s.marginY
     	} else {
-    		__lt9 = s.margin
+    		__lt4 = s.margin
     	}
-    	__lt10 = __lt9
+    	__lt5 = __lt4
     }
-    var bottom: Measurement? = __lt10
-    var __lt12: Measurement?
+    var bottom: Measurement? = __lt5
+    var __lt7: Measurement?
     if ((s.marginLeft != null)) {
-    	__lt12 = s.marginLeft
+    	__lt7 = s.marginLeft
     } else {
-    	var __lt11: Measurement?
+    	var __lt6: Measurement?
     	if ((s.marginX != null)) {
-    		__lt11 = s.marginX
+    		__lt6 = s.marginX
     	} else {
-    		__lt11 = s.margin
+    		__lt6 = s.margin
     	}
-    	__lt12 = __lt11
+    	__lt7 = __lt6
     }
-    var left: Measurement? = __lt12
+    var left: Measurement? = __lt7
     if (((((top != null) || (right != null)) || (bottom != null)) || (left != null))) {
-    	var __lt13: Double
+    	var __lt8: Double
     	if ((left == null)) {
-    		__lt13 = 0.0
+    		__lt8 = 0.0
     	} else {
-    		__lt13 = (left!!.px + (16.0 * (left!!.em + left!!.rem)))
+    		__lt8 = (left!!.px + (16.0 * (left!!.em + left!!.rem)))
     	}
-    	var __lt14: Double
+    	var __lt9: Double
     	if ((top == null)) {
-    		__lt14 = 0.0
+    		__lt9 = 0.0
     	} else {
-    		__lt14 = (top!!.px + (16.0 * (top!!.em + top!!.rem)))
+    		__lt9 = (top!!.px + (16.0 * (top!!.em + top!!.rem)))
     	}
-    	var __lt15: Double
+    	var __lt10: Double
     	if ((right == null)) {
-    		__lt15 = 0.0
+    		__lt10 = 0.0
     	} else {
-    		__lt15 = (right!!.px + (16.0 * (right!!.em + right!!.rem)))
+    		__lt10 = (right!!.px + (16.0 * (right!!.em + right!!.rem)))
     	}
-    	var __lt16: Double
+    	var __lt11: Double
     	if ((bottom == null)) {
-    		__lt16 = 0.0
+    		__lt11 = 0.0
     	} else {
-    		__lt16 = (bottom!!.px + (16.0 * (bottom!!.em + bottom!!.rem)))
+    		__lt11 = (bottom!!.px + (16.0 * (bottom!!.em + bottom!!.rem)))
     	}
-    	m__r2 = m__r2.padding(Dp((nonNegative(__lt13) + 0.0).toFloat()), Dp((nonNegative(__lt14) + 0.0).toFloat()), Dp((nonNegative(__lt15) + 0.0).toFloat()), Dp((nonNegative(__lt16) + 0.0).toFloat()))
+    	m__l0 = m__l0.padding(Dp((nonNegative(__lt8) + 0.0).toFloat()), Dp((nonNegative(__lt9) + 0.0).toFloat()), Dp((nonNegative(__lt10) + 0.0).toFloat()), Dp((nonNegative(__lt11) + 0.0).toFloat()))
     }
     if ((s.zIndex != null)) {
-    	m__r2 = m__r2.zIndex(s.zIndex!!.toFloat())
+    	m__l0 = m__l0.zIndex(s.zIndex!!.toFloat())
     }
     if (((s.minWidth != null) || (s.maxWidth != null))) {
-    	var __lt17: androidx.compose.ui.unit.Dp
+    	var __lt12: androidx.compose.ui.unit.Dp
     	if ((s.minWidth != null)) {
-    		__lt17 = Dp((s.minWidth!!.px + (16.0 * (s.minWidth!!.em + s.minWidth!!.rem))).toFloat())
+    		__lt12 = Dp((s.minWidth!!.px + (16.0 * (s.minWidth!!.em + s.minWidth!!.rem))).toFloat())
     	} else {
-    		__lt17 = Dp.Unspecified
+    		__lt12 = Dp.Unspecified
     	}
-    	var __lt18: androidx.compose.ui.unit.Dp
+    	var __lt13: androidx.compose.ui.unit.Dp
     	if ((s.maxWidth != null)) {
-    		__lt18 = Dp((s.maxWidth!!.px + (16.0 * (s.maxWidth!!.em + s.maxWidth!!.rem))).toFloat())
+    		__lt13 = Dp((s.maxWidth!!.px + (16.0 * (s.maxWidth!!.em + s.maxWidth!!.rem))).toFloat())
     	} else {
-    		__lt18 = Dp.Unspecified
+    		__lt13 = Dp.Unspecified
     	}
-    	m__r2 = m__r2.widthIn(__lt17, __lt18)
+    	m__l0 = m__l0.widthIn(__lt12, __lt13)
     }
     if ((s.maxHeight != null)) {
-    	m__r2 = m__r2.heightIn(Dp.Unspecified, Dp((s.maxHeight!!.px + (16.0 * (s.maxHeight!!.em + s.maxHeight!!.rem))).toFloat()))
+    	m__l0 = m__l0.heightIn(Dp.Unspecified, Dp((s.maxHeight!!.px + (16.0 * (s.maxHeight!!.em + s.maxHeight!!.rem))).toFloat()))
     }
     if ((s.width != null)) {
-    	m__r2 = m__r2.width(Dp((s.width!!.px + (16.0 * (s.width!!.em + s.width!!.rem))).toFloat()))
+    	m__l0 = m__l0.width(Dp((s.width!!.px + (16.0 * (s.width!!.em + s.width!!.rem))).toFloat()))
     }
     if ((s.height != null)) {
-    	m__r2 = m__r2.height(Dp((s.height!!.px + (16.0 * (s.height!!.em + s.height!!.rem))).toFloat()))
+    	m__l0 = m__l0.height(Dp((s.height!!.px + (16.0 * (s.height!!.em + s.height!!.rem))).toFloat()))
     }
     if ((s.opacity != null)) {
-    	m__r2 = m__r2.alpha(s.opacity!!.toFloat())
+    	m__l0 = m__l0.alpha(s.opacity!!.toFloat())
     }
-    var __lt19: androidx.compose.ui.graphics.Shape
+    var __lt14: androidx.compose.ui.graphics.Shape
     if ((s.borderRadius == null)) {
-    	__lt19 = RectangleShape
+    	__lt14 = RectangleShape
     } else {
-    	__lt19 = RoundedCornerShape(Dp((s.borderRadius!!.px + (16.0 * (s.borderRadius!!.em + s.borderRadius!!.rem))).toFloat()))
+    	__lt14 = RoundedCornerShape(Dp((s.borderRadius!!.px + (16.0 * (s.borderRadius!!.em + s.borderRadius!!.rem))).toFloat()))
     }
-    var shape: androidx.compose.ui.graphics.Shape = __lt19
+    var shape: androidx.compose.ui.graphics.Shape = __lt14
     if ((s.borderRadius != null)) {
-    	m__r2 = m__r2.clip(shape)
+    	m__l0 = m__l0.clip(shape)
     }
     var edge = 0.0
     if ((s.borderWidth != null)) {
     	edge = (s.borderWidth!!.px + (16.0 * (s.borderWidth!!.em + s.borderWidth!!.rem)))
-    	var __lt21: Color
+    	var __lt16: Color
     	if ((s.borderColor != null)) {
-    		__lt21 = s.borderColor!!
+    		__lt16 = s.borderColor!!
     	} else {
-    		var __lt20: Color
+    		var __lt15: Color
     		if ((s.color != null)) {
-    			__lt20 = s.color!!
+    			__lt15 = s.color!!
     		} else {
-    			__lt20 = Color()
+    			__lt15 = Color()
     		}
-    		__lt21 = __lt20
+    		__lt16 = __lt15
     	}
-    	m__r2 = m__r2.border(Dp((s.borderWidth!!.px + (16.0 * (s.borderWidth!!.em + s.borderWidth!!.rem))).toFloat()), androidx.compose.ui.graphics.Color(red = __lt21.r.toInt(), green = __lt21.g.toInt(), blue = __lt21.b.toInt(), alpha = __lt21.a.toInt()), shape)
+    	m__l0 = m__l0.border(Dp((s.borderWidth!!.px + (16.0 * (s.borderWidth!!.em + s.borderWidth!!.rem))).toFloat()), androidx.compose.ui.graphics.Color(red = __lt16.r.toInt(), green = __lt16.g.toInt(), blue = __lt16.b.toInt(), alpha = __lt16.a.toInt()), shape)
     }
     if ((paints && (s.background != null))) {
-    	m__r2 = m__r2.background(androidx.compose.ui.graphics.Color(red = s.background!!.r.toInt(), green = s.background!!.g.toInt(), blue = s.background!!.b.toInt(), alpha = s.background!!.a.toInt()), shape)
+    	m__l0 = m__l0.background(androidx.compose.ui.graphics.Color(red = s.background!!.r.toInt(), green = s.background!!.g.toInt(), blue = s.background!!.b.toInt(), alpha = s.background!!.a.toInt()), shape)
     }
-    var __lt23: Measurement?
+    var __lt18: Measurement?
     if ((s.paddingTop != null)) {
-    	__lt23 = s.paddingTop
+    	__lt18 = s.paddingTop
     } else {
-    	var __lt22: Measurement?
+    	var __lt17: Measurement?
     	if ((s.paddingY != null)) {
-    		__lt22 = s.paddingY
+    		__lt17 = s.paddingY
     	} else {
-    		__lt22 = s.padding
+    		__lt17 = s.padding
     	}
-    	__lt23 = __lt22
+    	__lt18 = __lt17
     }
-    top = __lt23
-    var __lt25: Measurement?
+    top = __lt18
+    var __lt20: Measurement?
     if ((s.paddingRight != null)) {
-    	__lt25 = s.paddingRight
+    	__lt20 = s.paddingRight
     } else {
-    	var __lt24: Measurement?
+    	var __lt19: Measurement?
     	if ((s.paddingX != null)) {
-    		__lt24 = s.paddingX
+    		__lt19 = s.paddingX
     	} else {
-    		__lt24 = s.padding
+    		__lt19 = s.padding
     	}
-    	__lt25 = __lt24
+    	__lt20 = __lt19
     }
-    right = __lt25
-    var __lt27: Measurement?
+    right = __lt20
+    var __lt22: Measurement?
     if ((s.paddingBottom != null)) {
-    	__lt27 = s.paddingBottom
+    	__lt22 = s.paddingBottom
     } else {
-    	var __lt26: Measurement?
+    	var __lt21: Measurement?
     	if ((s.paddingY != null)) {
-    		__lt26 = s.paddingY
+    		__lt21 = s.paddingY
     	} else {
-    		__lt26 = s.padding
+    		__lt21 = s.padding
     	}
-    	__lt27 = __lt26
+    	__lt22 = __lt21
     }
-    bottom = __lt27
-    var __lt29: Measurement?
+    bottom = __lt22
+    var __lt24: Measurement?
     if ((s.paddingLeft != null)) {
-    	__lt29 = s.paddingLeft
+    	__lt24 = s.paddingLeft
     } else {
-    	var __lt28: Measurement?
+    	var __lt23: Measurement?
     	if ((s.paddingX != null)) {
-    		__lt28 = s.paddingX
+    		__lt23 = s.paddingX
     	} else {
-    		__lt28 = s.padding
+    		__lt23 = s.padding
     	}
-    	__lt29 = __lt28
+    	__lt24 = __lt23
     }
-    left = __lt29
+    left = __lt24
     if ((((((edge != 0.0) || (top != null)) || (right != null)) || (bottom != null)) || (left != null))) {
-    	var __lt30: Double
+    	var __lt25: Double
     	if ((left == null)) {
-    		__lt30 = 0.0
+    		__lt25 = 0.0
     	} else {
-    		__lt30 = (left!!.px + (16.0 * (left!!.em + left!!.rem)))
+    		__lt25 = (left!!.px + (16.0 * (left!!.em + left!!.rem)))
     	}
-    	var __lt31: Double
+    	var __lt26: Double
     	if ((top == null)) {
-    		__lt31 = 0.0
+    		__lt26 = 0.0
     	} else {
-    		__lt31 = (top!!.px + (16.0 * (top!!.em + top!!.rem)))
+    		__lt26 = (top!!.px + (16.0 * (top!!.em + top!!.rem)))
     	}
-    	var __lt32: Double
+    	var __lt27: Double
     	if ((right == null)) {
-    		__lt32 = 0.0
+    		__lt27 = 0.0
     	} else {
-    		__lt32 = (right!!.px + (16.0 * (right!!.em + right!!.rem)))
+    		__lt27 = (right!!.px + (16.0 * (right!!.em + right!!.rem)))
     	}
-    	var __lt33: Double
+    	var __lt28: Double
     	if ((bottom == null)) {
-    		__lt33 = 0.0
+    		__lt28 = 0.0
     	} else {
-    		__lt33 = (bottom!!.px + (16.0 * (bottom!!.em + bottom!!.rem)))
+    		__lt28 = (bottom!!.px + (16.0 * (bottom!!.em + bottom!!.rem)))
     	}
-    	m__r2 = m__r2.padding(Dp((nonNegative(__lt30) + edge).toFloat()), Dp((nonNegative(__lt31) + edge).toFloat()), Dp((nonNegative(__lt32) + edge).toFloat()), Dp((nonNegative(__lt33) + edge).toFloat()))
+    	m__l0 = m__l0.padding(Dp((nonNegative(__lt25) + edge).toFloat()), Dp((nonNegative(__lt26) + edge).toFloat()), Dp((nonNegative(__lt27) + edge).toFloat()), Dp((nonNegative(__lt28) + edge).toFloat()))
     }
-    return m__r2
+    return m__l0
 }
 
 fun nonNegative(v: Double): Double {
-    var __lt34: Double
+    var __lt0: Double
     if ((v < 0.0)) {
-    	__lt34 = 0.0
+    	__lt0 = 0.0
     } else {
-    	__lt34 = v
+    	__lt0 = v
     }
-    return __lt34
+    return __lt0
 }
 -- out/go/android/app/src/main/java/test/sngl/app/ui/theme/Theme.kt --
 package test.sngl.app.ui.theme

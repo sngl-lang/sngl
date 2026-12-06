@@ -26,8 +26,8 @@ import (
 // `on` at checkEffectKey, a #[construct] prop at markConstruct -- and a
 // struct that contains itself is refused there. Reaching one here
 // would be a caller that skipped the gate.
-func rebuildDiffers(a, b ir.Expr, t *ir.Type) ir.Expr {
-	return rebuildCompare(a, b, t, false)
+func rebuildDiffers(pkg *ir.Package, a, b ir.Expr, t *ir.Type) ir.Expr {
+	return rebuildCompare(pkg, a, b, t, false)
 }
 
 // rebuildSame is rebuildDiffers' opposite, written as its own walk rather than
@@ -35,11 +35,11 @@ func rebuildDiffers(a, b ir.Expr, t *ir.Type) ir.Expr {
 // changed, an instantiation site asks what it may reuse -- and a negated
 // disjunction is a worse thing to find in generated code than the conjunction
 // it stands for.
-func rebuildSame(a, b ir.Expr, t *ir.Type) ir.Expr {
-	return rebuildCompare(a, b, t, true)
+func rebuildSame(pkg *ir.Package, a, b ir.Expr, t *ir.Type) ir.Expr {
+	return rebuildCompare(pkg, a, b, t, true)
 }
 
-func rebuildCompare(a, b ir.Expr, t *ir.Type, same bool) ir.Expr {
+func rebuildCompare(pkg *ir.Package, a, b ir.Expr, t *ir.Type, same bool) ir.Expr {
 	op, join := ast.BinNeq, ast.BinOr
 	empty := "false"
 	if same {
@@ -47,10 +47,10 @@ func rebuildCompare(a, b ir.Expr, t *ir.Type, same bool) ir.Expr {
 		empty = "true"
 	}
 	if t != nil && t.Kind == ir.TypeOption && len(t.Elems) == 1 {
-		return optionCompare(a, b, t.Elems[0], same)
+		return optionCompare(pkg, a, b, t.Elems[0], same)
 	}
 	if t != nil && t.Kind == ir.TypeStruct {
-		if sd, _ := t.Decl.(*ir.StructDef); sd != nil && !(sd.Builtin != ir.BuiltinNone && len(sd.Fields) == 0) {
+		if sd, _ := t.Decl.In(pkg).(*ir.StructDef); sd != nil && !(sd.Builtin != ir.BuiltinNone && len(sd.Fields) == 0) {
 			var out ir.Expr
 			for _, f := range sd.Fields {
 				if f == nil {
@@ -59,7 +59,7 @@ func rebuildCompare(a, b ir.Expr, t *ir.Type, same bool) ir.Expr {
 				sel := func(e ir.Expr) ir.Expr {
 					return &ir.Select{Type: f.Type, Operand: deepCloneExpr(e), Field: f.Name}
 				}
-				cmp := rebuildCompare(sel(a), sel(b), f.Type, same)
+				cmp := rebuildCompare(pkg, sel(a), sel(b), f.Type, same)
 				if out == nil {
 					out = cmp
 					continue
@@ -86,7 +86,7 @@ func rebuildCompare(a, b ir.Expr, t *ir.Type, same bool) ir.Expr {
 //
 //	same:    a == null && b == null || a != null && b != null && same(a!, b!)
 //	differs: a == null && b != null || a != null && (b == null || differs(a!, b!))
-func optionCompare(a, b ir.Expr, elem *ir.Type, same bool) ir.Expr {
+func optionCompare(pkg *ir.Package, a, b ir.Expr, elem *ir.Type, same bool) ir.Expr {
 	null := func(e ir.Expr, is bool) ir.Expr {
 		op := ast.BinNeq
 		if is {
@@ -97,7 +97,7 @@ func optionCompare(a, b ir.Expr, elem *ir.Type, same bool) ir.Expr {
 	unwrap := func(e ir.Expr) ir.Expr { return &ir.Conversion{Type: elem, Operand: deepCloneExpr(e)} }
 	and := func(l, r ir.Expr) ir.Expr { return &ir.Binary{Type: ir.TypBool, Op: ast.BinAnd, Left: l, Right: r} }
 	or := func(l, r ir.Expr) ir.Expr { return &ir.Binary{Type: ir.TypBool, Op: ast.BinOr, Left: l, Right: r} }
-	elems := rebuildCompare(unwrap(a), unwrap(b), elem, same)
+	elems := rebuildCompare(pkg, unwrap(a), unwrap(b), elem, same)
 	if same {
 		return or(and(null(a, true), null(b, true)), and(and(null(a, false), null(b, false)), elems))
 	}

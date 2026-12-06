@@ -188,7 +188,7 @@ func (c *checker) unboundComponentParam(comp, spec *ir.Component) string {
 		if i >= len(args) {
 			continue
 		}
-		if a := args[i]; a != nil && a.Kind == ir.TypeTypeParam && a.Decl == nil && a.ParamName == tp.Name {
+		if a := args[i]; a != nil && a.Kind == ir.TypeTypeParam && a.Decl.In(c.pkg) == nil && a.ParamName == tp.Name {
 			return tp.Name
 		}
 	}
@@ -220,7 +220,7 @@ func (c *checker) bindFromChildren(comp, spec *ir.Component, children []ir.Stmt)
 	if rest == nil || rest.Content == nil || len(rest.Content.Elems) == 0 || !rest.Content.HasTypeParam() {
 		return spec
 	}
-	fam := ir.TypeFamily(rest.Content)
+	fam := ir.TypeFamily(c.pkg, rest.Content)
 	if fam == nil {
 		return spec
 	}
@@ -243,10 +243,10 @@ func (c *checker) bindFromChildren(comp, spec *ir.Component, children []ir.Stmt)
 			n, ok := st.(*ir.NodeInst)
 			// A member that is no value of the family has no one type to
 			// hold; the members it composes are checked where it is.
-			if !ok || n.Component == nil || n.Component.Family != fam || !ir.IsFamilyValue(n.Component) {
+			if !ok || n.Component.In(c.pkg) == nil || n.Component.In(c.pkg).Family.In(c.pkg) != fam || !ir.IsFamilyValue(n.Component.In(c.pkg)) {
 				continue
 			}
-			got := &ir.Type{Kind: ir.TypeComponent, Decl: fam, Elems: ir.FamilyArgs(n.Component, n.TypeArgs)}
+			got := &ir.Type{Kind: ir.TypeComponent, Decl: ir.SymRef(fam), Elems: ir.FamilyArgs(n.Component.In(c.pkg), n.TypeArgs)}
 			if first == nil {
 				first = got
 				if at := stmtPos(n.AST); at != nil {
@@ -261,7 +261,7 @@ func (c *checker) bindFromChildren(comp, spec *ir.Component, children []ir.Stmt)
 					continue
 				}
 				c.error(*at, "this %s is a %s, and %s holds %s: every member one %s holds is the same type",
-					n.Component.DisplayName(), got, comp.DisplayName(), first, comp.DisplayName())
+					n.Component.In(c.pkg).DisplayName(), got, comp.DisplayName(), first, comp.DisplayName())
 			}
 		}
 	}
@@ -409,7 +409,7 @@ func withComponentArgs(t *ir.Type, comp *ir.Component, args []*ir.Type) *ir.Type
 	}
 	switch t.Kind {
 	case ir.TypeComponent:
-		if t.Decl != ir.Symbol(comp) {
+		if t.Decl.Raw != ir.Symbol(comp) {
 			return t
 		}
 		cp := *t
@@ -459,7 +459,7 @@ func (c *checker) spreadPropType(args ast.ArgList, comp *ir.Component, p *ir.Pro
 		if t == nil || t.Kind != ir.TypeStruct {
 			continue
 		}
-		sd, _ := t.Decl.(*ir.StructDef)
+		sd, _ := t.Decl.In(c.pkg).(*ir.StructDef)
 		if sd == nil {
 			continue
 		}

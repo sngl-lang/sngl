@@ -84,6 +84,7 @@ body { font-family: system-ui, sans-serif; }
       ;
     }
     ;
+    __after_sngl_platform_html_pickLabel__inst0();
   }
   function choiceLabeled(options, label) {
     for (const [i, o] of options.entries()) {
@@ -143,6 +144,9 @@ body { font-family: system-ui, sans-serif; }
   var __inst1_live = [];
   var __rendering0 = false;
   var __renderAgain0 = false;
+  function __after_sngl_platform_html_pickLabel__inst0() {
+    return;
+  }
   function __renderSlot0(parent) {
     if (__rendering0) {
       __renderAgain0 = true;
@@ -257,6 +261,7 @@ body { font-family: system-ui, sans-serif; }
       ;
     }
     ;
+    __after_sngl_platform_html_pickLabel__inst0();
   }
   function choiceLabeled(options, label) {
     for (const [i, o] of options.entries()) {
@@ -316,6 +321,9 @@ body { font-family: system-ui, sans-serif; }
   var __inst1_live = [];
   var __rendering0 = false;
   var __renderAgain0 = false;
+  function __after_sngl_platform_html_pickLabel__inst0() {
+    return;
+  }
   function __renderSlot0(parent) {
     if (__rendering0) {
       __renderAgain0 = true;
@@ -391,4 +399,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:90c15018af4ea122efec2d212392514a
+pass sha256:36056bbcd4c35ca52e4774f418e1ba40

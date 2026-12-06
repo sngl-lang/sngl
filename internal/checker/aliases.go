@@ -271,8 +271,8 @@ func (c *checker) aliasedDecl(sym ir.Symbol) ir.Symbol {
 	if a.Type == nil {
 		return sym
 	}
-	if a.Type.Decl != nil {
-		return a.Type.Decl
+	if a.Type.Decl.In(c.pkg) != nil {
+		return a.Type.Decl.In(c.pkg)
 	}
 	if d, ok := c.scope.Lookup(a.Type.String()); ok {
 		return d

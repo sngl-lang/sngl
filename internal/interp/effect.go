@@ -344,7 +344,7 @@ func Settle(fx *Effects, env *Env) (*View, error) {
 // false when the node is not one. Recognized by the kind its declaration
 // carries, never by its name.
 func effectOf(inst *ir.NodeInst, env *Env, key Key) (MountedEffect, bool) {
-	if inst == nil || inst.Component == nil || inst.Component.Builtin != ir.BuiltinEffect {
+	if inst == nil || inst.Component.Raw == nil || inst.Component.Raw.Builtin != ir.BuiltinEffect {
 		return MountedEffect{}, false
 	}
 	e := MountedEffect{Key: key, Env: env, Context: capturedContext(env)}

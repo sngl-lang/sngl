@@ -19,7 +19,10 @@ type Symbol interface {
 // is how a parameter is told from another of the same name -- a callee's `T`
 // left in a call's result from the `T` of the generic it was called in.
 type TypeParamSym struct {
-	Name string
+	// Frozen says the declaration is a checked package's, shared by every
+	// build (Freeze). A build reads its own through Of.
+	Frozen bool `json:"-"`
+	Name   string
 	// Constraint is what a type bound to the parameter must be: ir.TypAny,
 	// which says nothing, or a TypeConstraint naming what it asks. Nil for a
 	// parameter no declaration constrains -- an intrinsic's.
@@ -29,13 +32,16 @@ type TypeParamSym struct {
 
 func (t *TypeParamSym) SymName() string { return t.Name }
 func (t *TypeParamSym) SymType() *Type {
-	return &Type{Kind: TypeTypeParam, ParamName: t.Name, Decl: t}
+	return &Type{Kind: TypeTypeParam, ParamName: t.Name, Decl: SymRef(t)}
 }
 
 // LoopVar is a for-loop iteration variable.
 type LoopVar struct {
-	Name string
-	Type *Type
+	// Frozen says the declaration is a checked package's, shared by every
+	// build (Freeze). A build reads its own through Of.
+	Frozen bool `json:"-"`
+	Name   string
+	Type   *Type
 }
 
 func (v *LoopVar) SymName() string { return v.Name }

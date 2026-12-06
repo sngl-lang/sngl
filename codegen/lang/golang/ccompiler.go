@@ -101,12 +101,12 @@ func CLinks(pkg *ir.Package) []*ir.CLink {
 		if !ok || !unwrappedCall(pkg, c) {
 			return nil
 		}
-		for _, l := range ir.ReachedCLinksExcept(c.Func.Pkg, nil) {
+		for _, l := range ir.ReachedCLinksExcept(c.Func.In(pkg).Pkg, nil) {
 			if headers[l] || slices.Contains(out, l) {
 				continue
 			}
 			headers[l] = true
-			if !c.Func.Pkg.Library && slices.Contains(c.Func.Pkg.CLinks, l) {
+			if !c.Func.In(pkg).Pkg.Library && slices.Contains(c.Func.In(pkg).Pkg.CLinks, l) {
 				out = append(out, l)
 				continue
 			}
@@ -126,7 +126,7 @@ func CLinks(pkg *ir.Package) []*ir.CLink {
 // unwrappedCall reports whether c calls a C function of a package whose C a
 // wrapper package calls, and which that package has no wrapper of.
 func unwrappedCall(pkg *ir.Package, c *ir.Call) bool {
-	fn := c.Func
+	fn := c.Func.In(pkg)
 	return fn != nil && fn.Foreign.Path == ir.CPath && !fn.IsCCast() && fn.Foreign.C == nil && wrapper(&fn.Foreign, pkg.CCalls) == nil && fn.Pkg != nil && wrapped(fn.Pkg, pkg.CCalls)
 }
 
@@ -176,7 +176,7 @@ func (t *Translator) CSources(pkg *ir.Package, generated map[string][]byte) (map
 		if out == nil {
 			out = map[string][]byte{}
 		}
-		out[callbacksFile] = CallbacksSource(name, links, sigs, statics, pkg.CCalls, held, pkg.CCalls == ir.CCallsDirect)
+		out[callbacksFile] = CallbacksSource(pkg, name, links, sigs, statics, pkg.CCalls, held, pkg.CCalls == ir.CCallsDirect)
 	}
 	return out, nil
 }

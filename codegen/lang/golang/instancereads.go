@@ -37,7 +37,7 @@ func InstanceRecordTypes(pkg *ir.Package) map[string]bool {
 		return out
 	}
 	for _, c := range pkg.Components {
-		if c.RuntimeInstance {
+		if ir.RuntimeInstance(pkg, c) {
 			out[InstanceRecordType(c)] = true
 		}
 	}
@@ -79,7 +79,7 @@ func HoldInstance(model *ir.Ident, id string, comp *ir.Component, inst, key ir.E
 		return &ir.CallStmt{Call: &ir.Call{
 			Type:     ir.TypVoid,
 			Receiver: model,
-			Func:     &ir.Func{Name: InstanceRegistry(id)},
+			Func:     ir.RefTo(&ir.Func{Name: InstanceRegistry(id)}),
 			Args:     []ir.CallArg{{Value: key}, {Value: inst}},
 		}}
 	}
@@ -121,7 +121,7 @@ func InstanceRelease(reads []codegen.InstanceRead, comp *ir.Component, recv stri
 // the Model holds none of -- it is not rendered -- is the member's zero.
 // method is the name a func carries on the record, and varType a var's type
 // there.
-func EmitInstanceReads(b *strings.Builder, reads []codegen.InstanceRead, method func(*ir.Func) string, varType func(*ir.Var) string) {
+func EmitInstanceReads(pkg *ir.Package, b *strings.Builder, reads []codegen.InstanceRead, method func(*ir.Func) string, varType func(*ir.Var) string) {
 	seen := map[string]bool{}
 	for _, r := range reads {
 		if !r.Keyed || seen[r.ID] {
@@ -148,12 +148,12 @@ func EmitInstanceReads(b *strings.Builder, reads []codegen.InstanceRead, method 
 				if p.Receiver {
 					continue
 				}
-				params = append(params, p.Name+" "+IRTypeToGo(p.Type))
+				params = append(params, p.Name+" "+IRTypeToGo(pkg, p.Type))
 				args = append(args, p.Name)
 			}
 			call := "c." + method(r.Func) + "(" + strings.Join(args, ", ") + ")"
 			if ret := r.Func.Return; ret != nil && ret.Kind != ir.TypeVoid {
-				result = " " + IRTypeToGo(ret)
+				result = " " + IRTypeToGo(pkg, ret)
 				body = "\t\treturn " + call + "\n"
 			} else {
 				body = "\t\t" + call + "\n"

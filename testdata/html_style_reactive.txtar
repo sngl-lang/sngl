@@ -99,11 +99,11 @@ body { font-family: system-ui, sans-serif; }
     ;
     return __out;
   }
-  function lengthOf(m) {
-    return m === null ? "" : m.em === 0 && m.rem === 0 ? String(m.px) + "px" : m.px === 0 && m.rem === 0 ? String(m.em) + "em" : m.px === 0 && m.em === 0 ? String(m.rem) + "rem" : "calc(" + plus(plus(m.px === 0 ? "" : String(m.px) + "px", m.em === 0 ? "" : String(m.em) + "em"), m.rem === 0 ? "" : String(m.rem) + "rem") + ")";
-  }
   function plus(a, b) {
     return a === "" ? b : b === "" ? a : a + " + " + b;
+  }
+  function lengthOf(m) {
+    return m === null ? "" : m.em === 0 && m.rem === 0 ? String(m.px) + "px" : m.px === 0 && m.rem === 0 ? String(m.em) + "em" : m.px === 0 && m.em === 0 ? String(m.rem) + "rem" : "calc(" + plus(plus(m.px === 0 ? "" : String(m.px) + "px", m.em === 0 ? "" : String(m.em) + "em"), m.rem === 0 ? "" : String(m.rem) + "rem") + ")";
   }
   function __snglTeardown() {
     for (const [__inst1_live_dk, __inst1_live_dv] of __inst1_live.entries()) {
@@ -250,4 +250,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:842f00e0c1313b5b57f6036422b178eb
+pass sha256:0ae40826942f2964287d37f71f19b8bc

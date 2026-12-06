@@ -39,7 +39,7 @@ func makeAsyncComputedPkg() (*ir.Package, *ir.Func, *ir.Func) {
 	}
 	callExpr := &ir.Call{
 		Type: ir.TypString,
-		Func: fetchHello,
+		Func: ir.RefTo(fetchHello),
 	}
 	greeting := &ir.Func{
 		AST:    &ast.FuncDef{Body: &ast.LiteralExpr{}}, // non-nil Body → isComputed
@@ -226,7 +226,7 @@ func TestIsReactiveAsyncComputed(t *testing.T) {
 				Name:   "foo",
 				AST:    &ast.FuncDef{Body: &ast.LiteralExpr{}},
 				Params: []*ir.Param{{Name: "x", Type: ir.TypString}},
-				Block:  []ir.Stmt{&ir.Return{Value: &ir.Call{Type: ir.TypString, Func: asyncFn}}},
+				Block:  []ir.Stmt{&ir.Return{Value: &ir.Call{Type: ir.TypString, Func: ir.RefTo(asyncFn)}}},
 			},
 			want: false,
 		},
@@ -236,7 +236,7 @@ func TestIsReactiveAsyncComputed(t *testing.T) {
 				Name:   "testGreeting",
 				IsTest: true,
 				AST:    &ast.FuncDef{Body: &ast.LiteralExpr{}},
-				Block:  []ir.Stmt{&ir.Return{Value: &ir.Call{Type: ir.TypString, Func: asyncFn}}},
+				Block:  []ir.Stmt{&ir.Return{Value: &ir.Call{Type: ir.TypString, Func: ir.RefTo(asyncFn)}}},
 			},
 			want: false,
 		},
@@ -254,7 +254,7 @@ func TestIsReactiveAsyncComputed(t *testing.T) {
 			fn: &ir.Func{
 				Name:  "greeting",
 				AST:   &ast.FuncDef{Body: &ast.LiteralExpr{}},
-				Block: []ir.Stmt{&ir.Return{Value: &ir.Call{Type: ir.TypString, Func: asyncFn}}},
+				Block: []ir.Stmt{&ir.Return{Value: &ir.Call{Type: ir.TypString, Func: ir.RefTo(asyncFn)}}},
 			},
 			want: true,
 		},
@@ -288,9 +288,9 @@ func makeAsyncComputedWithStatePkg() (*ir.Package, *ir.Var, *ir.Func) {
 	}
 	callExpr := &ir.Call{
 		Type: ir.TypString,
-		Func: fetchUser,
+		Func: ir.RefTo(fetchUser),
 		Args: []ir.CallArg{
-			{Value: &ir.Ident{Name: "userId", Sym: userIdVar, Type: ir.TypString}},
+			{Value: &ir.Ident{Name: "userId", Sym: ir.SymRef(userIdVar), Type: ir.TypString}},
 		},
 	}
 	greeting := &ir.Func{
@@ -355,14 +355,14 @@ func TestLowerAsyncReactive_MultipleComputeds(t *testing.T) {
 		AST:     &ast.FuncDef{Body: &ast.LiteralExpr{}},
 		Return:  ir.TypString,
 		IsAsync: true,
-		Block:   []ir.Stmt{&ir.Return{Value: &ir.Call{Type: ir.TypString, Func: asyncFn}}},
+		Block:   []ir.Stmt{&ir.Return{Value: &ir.Call{Type: ir.TypString, Func: ir.RefTo(asyncFn)}}},
 	}
 	g2 := &ir.Func{
 		Name:    "beta",
 		AST:     &ast.FuncDef{Body: &ast.LiteralExpr{}},
 		Return:  ir.TypString,
 		IsAsync: true,
-		Block:   []ir.Stmt{&ir.Return{Value: &ir.Call{Type: ir.TypString, Func: asyncFn}}},
+		Block:   []ir.Stmt{&ir.Return{Value: &ir.Call{Type: ir.TypString, Func: ir.RefTo(asyncFn)}}},
 	}
 	pkg := &ir.Package{
 		Funcs:          []*ir.Func{asyncFn, g1, g2},
@@ -414,7 +414,7 @@ func TestLowerAsyncReactive_InlineHoist(t *testing.T) {
 	// The async call: fetchHello()
 	asyncCall := &ir.Call{
 		Type: ir.TypString,
-		Func: fetchHello,
+		Func: ir.RefTo(fetchHello),
 	}
 	// The text prop value: "Hello, " + await fetchHello()
 	textExpr := &ir.Binary{
@@ -496,9 +496,9 @@ func TestLowerAsyncReactive_HoistSkipsLocalCapture(t *testing.T) {
 	// The async call: fetchUser(id) — references a local.
 	asyncCall := &ir.Call{
 		Type: ir.TypString,
-		Func: fetchUser,
+		Func: ir.RefTo(fetchUser),
 		Args: []ir.CallArg{
-			{Value: &ir.Ident{Name: "id", Sym: localParam, Type: ir.TypString}},
+			{Value: &ir.Ident{Name: "id", Sym: ir.SymRef(localParam), Type: ir.TypString}},
 		},
 	}
 	node := &ir.NodeInst{

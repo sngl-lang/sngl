@@ -35,7 +35,7 @@ var passTestInstanceReach = pass{
 		if len(params) == 0 {
 			return nil
 		}
-		ti := &testInstance{params: params, names: namesOrOwn(opts.names)}
+		ti := &testInstance{pkg: pkg, params: params, names: namesOrOwn(opts.names)}
 		for _, fn := range pkg.Funcs {
 			if fn == nil || !fn.IsTest {
 				continue
@@ -51,6 +51,9 @@ var passTestInstanceReach = pass{
 }
 
 type testInstance struct {
+	// pkg is the package the pass runs over, which references are read under.
+	pkg *ir.Package
+
 	params map[*ir.Param]bool
 	names  renamer
 }
@@ -67,7 +70,7 @@ func (ti *testInstance) rooted(e ir.Expr) bool {
 		case *ir.Conversion:
 			e = x.Operand
 		case *ir.Ident:
-			p, ok := x.Sym.(*ir.Param)
+			p, ok := x.Sym.In(ti.pkg).(*ir.Param)
 			return ok && ti.params[p]
 		default:
 			return false
@@ -102,8 +105,8 @@ func (ti *testInstance) through(stmts []ir.Stmt, env map[ir.Symbol]ir.Expr, inli
 	}
 	subst := func(e ir.Expr) ir.Expr {
 		out, err := ir.RewriteExpr(e, func(n ir.Node) (ir.Node, error) {
-			if id, ok := n.(*ir.Ident); ok && id.Sym != nil {
-				if to, ok := env[id.Sym]; ok {
+			if id, ok := n.(*ir.Ident); ok && id.Sym.In(ti.pkg) != nil {
+				if to, ok := env[id.Sym.In(ti.pkg)]; ok {
 					return ir.CloneExprSharingDecls(to), ir.SkipDir
 				}
 			}
@@ -154,7 +157,7 @@ func (ti *testInstance) through(stmts []ir.Stmt, env map[ir.Symbol]ir.Expr, inli
 				return nil
 			}
 			if id, ok := target.(*ir.Ident); ok {
-				if v, ok := id.Sym.(*ir.Var); ok && aliasSyms[v] {
+				if v, ok := id.Sym.In(ti.pkg).(*ir.Var); ok && aliasSyms[v] {
 					fail(fmt.Errorf("%s: `%s` holds the test's instance and is assigned again; a test reaches its instance through one name", identPos(id), id.Name))
 				}
 			}
@@ -163,8 +166,8 @@ func (ti *testInstance) through(stmts []ir.Stmt, env map[ir.Symbol]ir.Expr, inli
 	}
 	if len(env) > 0 {
 		if err := ir.RewriteExprs(stmts, func(e ir.Expr) (ir.Expr, error) {
-			if id, ok := e.(*ir.Ident); ok && id.Sym != nil {
-				if to, ok := env[id.Sym]; ok {
+			if id, ok := e.(*ir.Ident); ok && id.Sym.In(ti.pkg) != nil {
+				if to, ok := env[id.Sym.In(ti.pkg)]; ok {
 					return ir.CloneExprSharingDecls(to), ir.SkipDir
 				}
 			}
@@ -229,7 +232,7 @@ func (ti *testInstance) refuseMovedRefLocals(stmts []ir.Stmt, aliases map[*ir.Lo
 	if len(wrapped) == 0 {
 		return nil
 	}
-	m := &movedRefs{ti: ti, wrapped: wrapped, declared: map[ir.Symbol]bool{}, moved: map[ir.Symbol]bool{}}
+	m := &movedRefs{pkg: ti.pkg, ti: ti, wrapped: wrapped, declared: map[ir.Symbol]bool{}, moved: map[ir.Symbol]bool{}}
 	m.stmts(stmts)
 	return m.bad
 }
@@ -242,6 +245,9 @@ func (ti *testInstance) refuseMovedRefLocals(stmts []ir.Stmt, aliases map[*ir.Lo
 // body moves anything has moved it for every read in the body, the first
 // iteration's excepted only by the order nothing tracks.
 type movedRefs struct {
+	// pkg is the package the pass runs over, which references are read under.
+	pkg *ir.Package
+
 	ti       *testInstance
 	wrapped  map[ir.Symbol]*ir.LocalVar
 	declared map[ir.Symbol]bool
@@ -393,7 +399,7 @@ func (m *movedRefs) expr(root any) {
 			m.merge(after)
 			return ir.SkipDir
 		case *ir.Ident:
-			if lv := m.wrapped[x.Sym]; lv != nil && m.moved[x.Sym] {
+			if lv := m.wrapped[x.Sym.In(m.pkg)]; lv != nil && m.moved[x.Sym.In(m.pkg)] {
 				m.bad = fmt.Errorf("%s: `%s` holds a ref read when it was declared, and a trigger, a call or a write since may have changed which nodes it names; read the ref again where it is wanted", identPos(x), lv.Name)
 			}
 		case *ir.Call:
@@ -419,7 +425,7 @@ func (m *movedRefs) expr(root any) {
 // called through the test's instance.
 func (m *movedRefs) callMoves(call *ir.Call) bool {
 	recv := call.Receiver
-	if recv == nil && call.Func != nil && len(call.Func.Params) > 0 && call.Func.Params[0].Receiver && len(call.Args) > 0 {
+	if recv == nil && call.Func.In(m.pkg) != nil && len(call.Func.In(m.pkg).Params) > 0 && call.Func.In(m.pkg).Params[0].Receiver && len(call.Args) > 0 {
 		recv = call.Args[0].Value
 	}
 	return recv != nil && m.ti.rooted(recv)
@@ -455,14 +461,14 @@ func (m *movedRefs) moveAll() {
 // handsInstance reports whether call hands the test's instance, or a
 // component reached through it, to a function of the program.
 func (ti *testInstance) handsInstance(call *ir.Call) bool {
-	fn := call.Func
+	fn := call.Func.In(ti.pkg)
 	if call.Event != "" || fn == nil || fn.IsTest || len(fn.Block) == 0 || fn.Intrinsic != "" || fn.Foreign.Name != "" || fn.Receiver != nil {
 		return false
 	}
 	// An omitted argument is the parameter's default, which passCallDefaults
 	// writes in later; the binding needs every argument now.
-	fillDefaults(call)
-	params, args := bindings(call)
+	fillDefaults(ti.pkg, call)
+	params, args := bindings(ti.pkg, call)
 	for i := range params {
 		if ti.instanceValued(args[i]) {
 			return true
@@ -482,12 +488,12 @@ func (ti *testInstance) handsInstance(call *ir.Call) bool {
 // expression that writes nothing, so an argument that calls nothing may stand
 // for its parameter.
 func (ti *testInstance) bind(call *ir.Call, inlining []*ir.Func, temps bool) (map[ir.Symbol]ir.Expr, []ir.Stmt, error) {
-	fn := call.Func
+	fn := call.Func.In(ti.pkg)
 	if slices.Contains(inlining, fn) {
 		return nil, nil, fmt.Errorf("%s: `%s` is handed the test's instance and calls itself; a test inlines what it hands the instance to", calleePos(call), fn.Name)
 	}
-	params, args := bindings(call)
-	read, written := paramUses(fn)
+	params, args := bindings(ti.pkg, call)
+	read, written := paramUses(ti.pkg, fn)
 	env := map[ir.Symbol]ir.Expr{}
 	var decls []ir.Stmt
 	for i, p := range params {
@@ -495,13 +501,13 @@ func (ti *testInstance) bind(call *ir.Call, inlining []*ir.Func, temps bool) (ma
 		switch {
 		case ti.instanceValued(arg), !temps && duplicable(arg):
 			env[p] = arg
-		case temps && !written[p] && (isLiteral(arg) || isParamRead(arg)):
+		case temps && !written[p] && (isLiteral(arg) || isParamRead(ti.pkg, arg)):
 			env[p] = arg
 		case temps && !read[p] && duplicable(arg):
 		case temps:
 			tmp := &ir.Var{Name: ti.names.next(p.Name, "arg"), Type: p.Type, Init: arg, Synthesized: true}
 			decls = append(decls, &ir.LocalVar{Name: tmp.Name, Type: tmp.Type, Init: tmp.Init, Sym: tmp})
-			env[p] = &ir.Ident{Name: tmp.Name, Type: tmp.Type, Sym: tmp}
+			env[p] = &ir.Ident{Name: tmp.Name, Type: tmp.Type, Sym: ir.SymRef(tmp)}
 		default:
 			return nil, nil, fmt.Errorf("%s: `%s` is handed the test's instance, so it is inlined into the test, and its argument for %s may call nothing where its value is used", calleePos(call), fn.Name, p.Name)
 		}
@@ -511,7 +517,7 @@ func (ti *testInstance) bind(call *ir.Call, inlining []*ir.Func, temps bool) (ma
 
 // inlineStmt is fn's body where a statement calls it.
 func (ti *testInstance) inlineStmt(call *ir.Call, inlining []*ir.Func) ([]ir.Stmt, error) {
-	fn := call.Func
+	fn := call.Func.In(ti.pkg)
 	env, decls, err := ti.bind(call, inlining, true)
 	if err != nil {
 		return nil, err
@@ -549,7 +555,7 @@ func (ti *testInstance) inlineStmt(call *ir.Call, inlining []*ir.Func) ([]ir.Stm
 // inlineValue is the value of a call of fn in an expression, which fn's body
 // has to be one `return` of.
 func (ti *testInstance) inlineValue(call *ir.Call, inlining []*ir.Func) (ir.Expr, error) {
-	fn := call.Func
+	fn := call.Func.In(ti.pkg)
 	ret, ok := fn.Block[0].(*ir.Return)
 	if len(fn.Block) != 1 || !ok || ret.Value == nil {
 		return nil, fmt.Errorf("%s: `%s` is handed the test's instance, so it is inlined into the test, and is called for a value it does more than return", calleePos(call), fn.Name)
@@ -598,7 +604,7 @@ func calleePos(c *ir.Call) string {
 func (ti *testInstance) freshLocals(body []ir.Stmt, env map[ir.Symbol]ir.Expr) {
 	fresh := func(old ir.Symbol, name string, typ *ir.Type, sym ir.Symbol) string {
 		n := ti.names.next(name, "local")
-		env[old] = &ir.Ident{Name: n, Type: typ, Sym: sym}
+		env[old] = &ir.Ident{Name: n, Type: typ, Sym: ir.RefTo(sym)}
 		return n
 	}
 	_ = ir.Walk(body, func(n ir.Node) error {
@@ -664,13 +670,13 @@ func localPos(lv *ir.LocalVar, at ir.Expr) string {
 }
 
 // paramUses is each parameter of fn its body reads, and each it assigns.
-func paramUses(fn *ir.Func) (read, written map[*ir.Param]bool) {
+func paramUses(pkg *ir.Package, fn *ir.Func) (read, written map[*ir.Param]bool) {
 	read, written = map[*ir.Param]bool{}, map[*ir.Param]bool{}
 	_ = ir.Walk(fn.Block, func(n ir.Node) error {
 		var target ir.Expr
 		switch x := n.(type) {
 		case *ir.Ident:
-			if p, ok := x.Sym.(*ir.Param); ok {
+			if p, ok := x.Sym.In(pkg).(*ir.Param); ok {
 				read[p] = true
 			}
 		case *ir.Assign:
@@ -679,7 +685,7 @@ func paramUses(fn *ir.Func) (read, written map[*ir.Param]bool) {
 			target = x.Target
 		}
 		if id, ok := target.(*ir.Ident); ok {
-			if p, ok := id.Sym.(*ir.Param); ok {
+			if p, ok := id.Sym.In(pkg).(*ir.Param); ok {
 				written[p] = true
 			}
 		}
@@ -688,11 +694,11 @@ func paramUses(fn *ir.Func) (read, written map[*ir.Param]bool) {
 	return read, written
 }
 
-func isParamRead(e ir.Expr) bool {
+func isParamRead(pkg *ir.Package, e ir.Expr) bool {
 	id, ok := e.(*ir.Ident)
 	if !ok {
 		return false
 	}
-	_, ok = id.Sym.(*ir.Param)
+	_, ok = id.Sym.In(pkg).(*ir.Param)
 	return ok
 }

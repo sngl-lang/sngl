@@ -8,7 +8,7 @@ import (
 
 func TestIntrinsicRegistry(t *testing.T) {
 	const lang = "test-lang-reg"
-	RegisterIntrinsic(lang, "Doubler", func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	RegisterIntrinsic(lang, "Doubler", func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		return tr(args[0]) + " * 2", []string{"mathlib"}
 	})
 
@@ -24,10 +24,10 @@ func TestIntrinsicRegistry(t *testing.T) {
 
 	// EmitIntrinsicCall dispatches by the call's Func.Intrinsic.
 	call := &ir.Call{
-		Func: &ir.Func{Intrinsic: "Doubler"},
+		Func: ir.RefTo(&ir.Func{Intrinsic: "Doubler"}),
 		Args: []ir.CallArg{{Value: &ir.Ident{Name: "x"}}},
 	}
-	out, imports, ok := EmitIntrinsicCall(lang, "", call, func(e ir.Expr) string {
+	out, imports, ok := EmitIntrinsicCall(nil, lang, "", call, func(e ir.Expr) string {
 		return e.(*ir.Ident).Name
 	})
 	if !ok || out != "x * 2" {
@@ -38,23 +38,23 @@ func TestIntrinsicRegistry(t *testing.T) {
 	}
 
 	// A call with no intrinsic, or an unknown lang, declines.
-	if _, _, ok := EmitIntrinsicCall(lang, "", &ir.Call{Func: &ir.Func{}}, nil); ok {
+	if _, _, ok := EmitIntrinsicCall(nil, lang, "", &ir.Call{Func: ir.RefTo(&ir.Func{})}, nil); ok {
 		t.Error("call without an intrinsic ID must decline")
 	}
-	if _, _, ok := EmitIntrinsicCall("other-lang", "", call, func(e ir.Expr) string { return "" }); ok {
+	if _, _, ok := EmitIntrinsicCall(nil, "other-lang", "", call, func(e ir.Expr) string { return "" }); ok {
 		t.Error("unknown lang must decline")
 	}
 }
 
 func TestIntrinsicRegistryDuplicatePanics(t *testing.T) {
 	const lang = "test-lang-dup"
-	RegisterIntrinsic(lang, "X", func([]ir.Expr, func(ir.Expr) string) (string, []string) { return "", nil })
+	RegisterIntrinsic(lang, "X", func(*ir.Package, []ir.Expr, func(ir.Expr) string) (string, []string) { return "", nil })
 	defer func() {
 		if recover() == nil {
 			t.Error("duplicate registration did not panic")
 		}
 	}()
-	RegisterIntrinsic(lang, "X", func([]ir.Expr, func(ir.Expr) string) (string, []string) { return "", nil })
+	RegisterIntrinsic(lang, "X", func(*ir.Package, []ir.Expr, func(ir.Expr) string) (string, []string) { return "", nil })
 }
 
 func TestRequireIntrinsicFallback(t *testing.T) {
@@ -78,7 +78,7 @@ func TestRequireIntrinsicFallback(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			err := func() (err error) {
 				defer recoverUnemitted(&err)
-				RequireIntrinsicFallback("some-lang", &ir.Call{Func: tc.fn})
+				RequireIntrinsicFallback(nil, "some-lang", &ir.Call{Func: ir.RefTo(tc.fn)})
 				return nil
 			}()
 			if ir.IsDeclined(err) != tc.declined || err != nil && !tc.declined {

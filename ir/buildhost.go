@@ -25,9 +25,9 @@ func ReachesBuildHost(fn *Func, memo map[*Func]bool) bool {
 		}
 		switch x := n.(type) {
 		case *Call:
-			visit(x.Func)
+			visit(x.Func.Raw)
 		case *Ident:
-			if f, ok := x.Sym.(*Func); ok {
+			if f, ok := x.Sym.Raw.(*Func); ok {
 				visit(f)
 			}
 		case *Lambda:
@@ -58,8 +58,8 @@ func buildIntrinsicOf(fn *Func, memo, seen map[*Func]bool) string {
 	seen[fn] = true
 	name := ""
 	Walk(fn.Block, func(n Node) error {
-		if c, ok := n.(*Call); ok && c.Func != nil && !seen[c.Func] && IsBuildCall(c.Func, memo) {
-			name = buildIntrinsicOf(c.Func, memo, seen)
+		if c, ok := n.(*Call); ok && c.Func.Raw != nil && !seen[c.Func.Raw] && IsBuildCall(c.Func.Raw, memo) {
+			name = buildIntrinsicOf(c.Func.Raw, memo, seen)
 			return SkipAll
 		}
 		return nil

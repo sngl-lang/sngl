@@ -121,13 +121,13 @@ func staticTypedefCType(t *ir.Type, alias *ir.Alias) string {
 
 // staticsSource is the externs the callbacks' preamble declares for statics,
 // and the Go exporting each.
-func staticsSource(statics []Static, calls ir.CCalls) (externs, source string, imports []string) {
+func staticsSource(pkg *ir.Package, statics []Static, calls ir.CCalls) (externs, source string, imports []string) {
 	var ext, src strings.Builder
 	cSpelled := calls == ir.CCallsDirect
 	// A handle the program holds as a wrapper package's type -- its own
 	// cgo's pointer is another type -- crosses through unsafe.Pointer.
 	wrapped := func(t *ir.Type) *ir.Foreign {
-		sd, ok := t.Decl.(*ir.StructDef)
+		sd, ok := t.Decl.In(pkg).(*ir.StructDef)
 		if !ok || t.Kind != ir.TypeStruct || cSpelled {
 			return nil
 		}
@@ -144,7 +144,7 @@ func staticsSource(statics []Static, calls ir.CCalls) (externs, source string, i
 		if ct := ir.CTypeOf(t); ct != nil && cSpelled {
 			return CTypeToGo(ct)
 		}
-		return IRTypeToGo(t)
+		return IRTypeToGo(pkg, t)
 	}
 	exported := map[string]bool{}
 	for _, s := range statics {
@@ -167,14 +167,14 @@ func staticsSource(statics []Static, calls ir.CCalls) (externs, source string, i
 			case p.Type.Kind == ir.TypeBool:
 				args = append(args, a+" != 0")
 			default:
-				args = append(args, IRTypeToGo(p.Type)+"("+a+")")
+				args = append(args, IRTypeToGo(pkg, p.Type)+"("+a+")")
 			}
 		}
 		call := n + "Fn(" + strings.Join(args, ", ") + ")"
 		cret, ret, body := "void", "", "\t"+call+"\n"
 		switch r := sig.Return; {
 		case s.Param.COuts:
-			sd, _ := r.Decl.(*ir.StructDef)
+			sd, _ := r.Decl.In(pkg).(*ir.StructDef)
 			body = "\tr := " + call + "\n"
 			for k, f := range sd.Fields {
 				o := fmt.Sprintf("o%d", k)

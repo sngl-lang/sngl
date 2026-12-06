@@ -32,8 +32,11 @@ func (c *Context) SymType() *Type  { return c.Typ }
 // window or component body. The lowering pass NoContext rewrites it into
 // hidden-prop assignments on every component call reachable inside Children.
 type ContextProvider struct {
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen   bool `json:"-"`
 	AST      *ast.VisualNode
-	Ref      *Context
+	Ref      Ref[*Context]
 	Value    Expr
 	Children []Stmt
 }
@@ -44,9 +47,12 @@ func (p *ContextProvider) stmtNode() {}
 // expression position. Lowering rewrites these to reads of the synthesized
 // hidden parameter `__ctx_<Name>`.
 type ContextRead struct {
-	AST *ast.IdentExpr
-	Ref *Context
-	Typ *Type
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen bool `json:"-"`
+	AST    *ast.IdentExpr
+	Ref    Ref[*Context]
+	Typ    *Type
 }
 
 func (r *ContextRead) exprNode()       {}

@@ -63,7 +63,8 @@ func (o *Overlay) For(sym Symbol) *Overrides {
 // It writes the library declarations pkg reaches, so pkg is a build's copy
 // (ClonePackage), never the checked package every later build reads.
 func InstallOverlay(pkg *Package) {
-	if pkg == nil {
+	if pkg == nil || pkg.Build != nil {
+		// A shared build installed them on its shells as it was made.
 		return
 	}
 	installOverlay(pkg.Targets)

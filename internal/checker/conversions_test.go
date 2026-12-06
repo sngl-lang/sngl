@@ -477,7 +477,7 @@ component main node {
 			walk(x.Left)
 			walk(x.Right)
 		case *ir.Call:
-			if x.Func != nil && x.Func.Name == "format" && x.Func.RecvName() == "int" && len(x.Args) > 0 {
+			if x.Func.In(pkg) != nil && x.Func.In(pkg).Name == "format" && x.Func.In(pkg).RecvName() == "int" && len(x.Args) > 0 {
 				if lit, ok := x.Args[0].Value.(*ir.Ident); ok && lit.Name == "n" {
 					found = true
 				}

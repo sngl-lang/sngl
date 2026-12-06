@@ -4,7 +4,12 @@ package ir
 // Stmt and Expr interfaces embed it, so any statement or expression is a Node.
 // It exists so the IR visitor (see walkexprs.go) can present a single
 // callback — func(Node) — over both kinds, mirroring go/ast's ast.Node.
-type Node interface{ irNode() }
+type Node interface {
+	irNode()
+	// shared reports whether the node is a checked package's, which a build
+	// copies before writing (Frozen).
+	shared() bool
+}
 
 // irNode markers. Every concrete Stmt and Expr type implements Node.
 
@@ -111,8 +116,8 @@ func AttachNodeIDFrom(body []Stmt, id string, handle *Var, also ...any) (string,
 	// call site's: left alone, the read named a field nothing builds.
 	if ok && own != nil && handle != nil && own != handle {
 		repoint := func(n Node) error {
-			if id2, isIdent := n.(*Ident); isIdent && id2.Sym == Symbol(own) {
-				id2.Sym, id2.Name = handle, id
+			if id2, isIdent := n.(*Ident); isIdent && id2.Sym.Raw == Symbol(own) {
+				id2.Sym, id2.Name = SymRef(handle), id
 			}
 			return nil
 		}
@@ -221,3 +226,40 @@ func RepointHandler(root any, old, repl *EventHandler) {
 		return nil
 	})
 }
+
+// shared: see Node.
+func (n *Literal) shared() bool          { return n.Frozen }
+func (n *Ident) shared() bool            { return n.Frozen }
+func (n *Binary) shared() bool           { return n.Frozen }
+func (n *Unary) shared() bool            { return n.Frozen }
+func (n *Ternary) shared() bool          { return n.Frozen }
+func (n *Call) shared() bool             { return n.Frozen }
+func (n *Conversion) shared() bool       { return n.Frozen }
+func (n *CConvert) shared() bool         { return n.Frozen }
+func (n *Select) shared() bool           { return n.Frozen }
+func (n *Index) shared() bool            { return n.Frozen }
+func (n *StructLit) shared() bool        { return n.Frozen }
+func (n *ListLit) shared() bool          { return n.Frozen }
+func (n *MapLitIR) shared() bool         { return n.Frozen }
+func (n *Spread) shared() bool           { return n.Frozen }
+func (n *Lambda) shared() bool           { return n.Frozen }
+func (n *Closure) shared() bool          { return n.Frozen }
+func (n *ContextRead) shared() bool      { return n.Frozen }
+func (n *SlotEmpty) shared() bool        { return n.Frozen }
+func (n *MatchExpr) shared() bool        { return n.Frozen }
+func (n *NodeInst) shared() bool         { return n.Frozen }
+func (n *CallStmt) shared() bool         { return n.Frozen }
+func (n *SlotInst) shared() bool         { return n.Frozen }
+func (n *ErrorBoundary) shared() bool    { return n.Frozen }
+func (n *Assign) shared() bool           { return n.Frozen }
+func (n *Toggle) shared() bool           { return n.Frozen }
+func (n *Emit) shared() bool             { return n.Frozen }
+func (n *LocalVar) shared() bool         { return n.Frozen }
+func (n *Return) shared() bool           { return n.Frozen }
+func (n *Break) shared() bool            { return n.Frozen }
+func (n *Continue) shared() bool         { return n.Frozen }
+func (n *If) shared() bool               { return n.Frozen }
+func (n *For) shared() bool              { return n.Frozen }
+func (n *Match) shared() bool            { return n.Frozen }
+func (n *ContextProvider) shared() bool  { return n.Frozen }
+func (n *CanvasRedrawStmt) shared() bool { return n.Frozen }

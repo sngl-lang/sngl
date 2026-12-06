@@ -47,12 +47,12 @@ func namesImageFrame(class ir.Expr) bool {
 	return found
 }
 
-func isImageSource(n *ir.NodeInst) bool {
-	return n != nil && n.Component != nil && ir.IsImageSourceFamily(n.Component.Family)
+func isImageSource(pkg *ir.Package, n *ir.NodeInst) bool {
+	return n != nil && n.Component.In(pkg) != nil && ir.IsImageSourceFamily(n.Component.In(pkg).Family.In(pkg))
 }
 
-func isImageDrawing(n *ir.NodeInst) bool {
-	return n != nil && n.Component != nil && n.Component.Intrinsic == imageDrawingIntrinsic
+func isImageDrawing(pkg *ir.Package, n *ir.NodeInst) bool {
+	return n != nil && n.Component.In(pkg) != nil && n.Component.In(pkg).Intrinsic == imageDrawingIntrinsic
 }
 
 // elementTag is the tag a primitive names in place of its own name.
@@ -84,11 +84,11 @@ func faviconInit(id string) string {
 
 // splitFavicon is a document Window's children without the image source its
 // override placed beside the content, and that source: the page's icon.
-func splitFavicon(children []ir.Stmt) ([]ir.Stmt, *ir.NodeInst) {
+func splitFavicon(pkg *ir.Package, children []ir.Stmt) ([]ir.Stmt, *ir.NodeInst) {
 	var icon *ir.NodeInst
 	var rest []ir.Stmt
 	for _, s := range children {
-		if n, ok := s.(*ir.NodeInst); ok && isImageSource(n) {
+		if n, ok := s.(*ir.NodeInst); ok && isImageSource(pkg, n) {
 			icon = n
 			continue
 		}
@@ -121,7 +121,7 @@ func sourceAttrs(props map[string]ir.Expr, favicon bool) map[string]ir.Expr {
 // element, so a translator learning sources as it meets their creation
 // (OnCreateNode) had none for a setter, and a card built at run time wrote
 // its new URL as a `url` attribute no <img> reads.
-func createdSources(roots ...any) map[string]string {
+func createdSources(pkg *ir.Package, roots ...any) map[string]string {
 	out := map[string]string{}
 	for _, root := range roots {
 		_ = ir.Walk(root, func(n ir.Node) error {
@@ -130,7 +130,7 @@ func createdSources(roots ...any) map[string]string {
 				return nil
 			}
 			c, ok := lv.Init.(*ir.Call)
-			if !ok || c.Func == nil || c.Func.Intrinsic != ir.NodeOpCreateNode || len(c.Args) == 0 {
+			if !ok || c.Func.In(pkg) == nil || c.Func.In(pkg).Intrinsic != ir.NodeOpCreateNode || len(c.Args) == 0 {
 				return nil
 			}
 			if tag, ok := codegen.IRLiteralString(c.Args[0].Value); ok && (tag == imageURLElement || tag == imageDrawingElement) {

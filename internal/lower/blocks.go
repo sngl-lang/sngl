@@ -162,3 +162,105 @@ func (c *blockCollector) viewIn(stmts *[]ir.Stmt) {
 		}
 	}
 }
+
+// declCounter numbers a pass's temps by the declaration a block belongs to: a
+// component, with the functions, handlers and lambdas in it, or a package
+// function with its lambdas. A name numbered across the package depends on
+// what the build lowered before it, so a library function would spell its
+// temps differently in each program that reaches it; numbered here it depends
+// on the function alone.
+//
+// Each of a declaration's blocks is one scope as far as the numbering goes,
+// so a lambda's temps never shadow the ones of the block it is written in.
+type declCounter struct {
+	owner map[*[]ir.Stmt]any
+	n     map[any]int
+	cur   any
+}
+
+func newDeclCounter(pkg *ir.Package) *declCounter {
+	d := &declCounter{owner: map[*[]ir.Stmt]any{}, n: map[any]int{}}
+	if pkg == nil {
+		return d
+	}
+	var view func(b *[]ir.Stmt, key any)
+	mark := func(b *[]ir.Stmt, key any) {
+		if b == nil {
+			return
+		}
+		if _, ok := d.owner[b]; !ok {
+			d.owner[b] = key
+		}
+	}
+	under := func(root any, key any) {
+		_ = ir.Walk(root, func(n ir.Node) error {
+			switch x := n.(type) {
+			case *ir.Lambda:
+				if x.Func != nil {
+					mark(&x.Func.Block, key)
+				}
+			case *ir.Call:
+				if x.ErrorHandler != nil && x.ErrorHandler.Func != nil {
+					mark(&x.ErrorHandler.Func.Block, key)
+				}
+			case *ir.NodeInst:
+				mark(&x.Children, key)
+				for _, h := range x.Handlers {
+					if h.Func != nil {
+						mark(&h.Func.Block, key)
+					}
+				}
+			case *ir.ErrorBoundary:
+				if x.Handler != nil && x.Handler.Func != nil {
+					mark(&x.Handler.Func.Block, key)
+				}
+			}
+			return nil
+		})
+	}
+	view = func(b *[]ir.Stmt, key any) {
+		if b == nil {
+			return
+		}
+		mark(b, key)
+		for _, s := range *b {
+			under(s, key)
+			for _, k := range ir.ViewBlocks(s) {
+				view(k, key)
+			}
+		}
+	}
+	for _, o := range ir.Owners(pkg) {
+		if o.Comp == nil {
+			continue
+		}
+		for _, f := range o.Funcs {
+			mark(&f.Block, o.Comp)
+			under(f, o.Comp)
+		}
+		view(o.Body, o.Comp)
+	}
+	for _, f := range pkg.Funcs {
+		mark(&f.Block, f)
+		under(f, f)
+	}
+	// What is left is the package's own: its body, and its vars' handlers.
+	for _, o := range ir.Owners(pkg) {
+		if o.Comp == nil {
+			view(o.Body, pkg)
+		}
+	}
+	return d
+}
+
+// in says the temps numbered next are block's declaration's.
+func (d *declCounter) in(block *[]ir.Stmt) {
+	d.cur = d.owner[block]
+}
+
+// next is the current declaration's next number.
+func (d *declCounter) next() int {
+	n := d.n[d.cur]
+	d.n[d.cur] = n + 1
+	return n
+}

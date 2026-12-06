@@ -17,16 +17,17 @@ import (
 // copy(), as deep as the type holds one. A struct that can hold
 // itself is a local function calling itself.
 func init() {
-	codegen.RegisterIntrinsic(langKt, ir.ValueCopyIntrinsic, func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterIntrinsic(langKt, ir.ValueCopyIntrinsic, func(pkg *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		if len(args) != 1 {
 			return "null", nil
 		}
-		c := &ktCopier{named: map[*ir.StructDef]string{}}
+		c := &ktCopier{pkg: pkg, named: map[*ir.StructDef]string{}}
 		return c.copy(args[0].ExprType(), tr(args[0])), nil
 	})
 }
 
 type ktCopier struct {
+	pkg   *ir.Package
 	n     int
 	named map[*ir.StructDef]string
 }
@@ -73,7 +74,7 @@ func (c *ktCopier) copy(t *ir.Type, v string) string {
 		x := c.fresh("_o")
 		return operand(v) + "?.let { " + x + " -> " + c.copy(t.Elems[0], x) + " }"
 	case ir.TypeStruct:
-		def := ir.CopiedStruct(t)
+		def := ir.CopiedStruct(c.pkg, t)
 		if name, ok := c.named[def]; ok {
 			return name + "(" + v + ")"
 		}
@@ -87,7 +88,7 @@ func (c *ktCopier) copy(t *ir.Type, v string) string {
 			x := c.fresh("_s")
 			body := c.structBody(t, x)
 			delete(c.named, def)
-			goT := IRTypeToKt(t)
+			goT := IRTypeToKt(c.pkg, t)
 			return "run { fun " + name + "(" + x + ": " + goT + "): " + goT + " { return " + body + " }; " + name + "(" + v + ") }"
 		}
 		x := c.fresh("_s")

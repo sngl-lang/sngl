@@ -448,7 +448,7 @@ func (c *checker) checkCLinks() {
 				case *ir.Literal:
 					link.System = v.Value == "true"
 				case *ir.Ident:
-					if sym, ok := v.Sym.(*ir.Var); ok && sym.IsConst && (v.Name == "true" || v.Name == "false") {
+					if sym, ok := v.Sym.In(c.pkg).(*ir.Var); ok && sym.IsConst && (v.Name == "true" || v.Name == "false") {
 						link.System = v.Name == "true"
 					} else {
 						bad = true
@@ -576,10 +576,10 @@ func (c *checker) reportUnlinkedCNativeCalls() {
 	}
 	_ = ir.Walk(c.pkg, func(n ir.Node) error {
 		call, ok := n.(*ir.Call)
-		if !ok || call.AST == nil || call.Func == nil {
+		if !ok || call.AST == nil || call.Func.In(c.pkg) == nil {
 			return nil
 		}
-		fn := call.Func
+		fn := call.Func.In(c.pkg)
 		if fn.Foreign.Scheme != "c" || (fn.Pkg != nil && fn.Pkg.Library) {
 			return nil
 		}
@@ -634,7 +634,7 @@ func (c *checker) checkCFields(pkg *ir.Package) {
 		st, _, _ := strings.Cut(fn.Foreign.Name, ".")
 		// A pointer to a const one reads as well: a member is only read.
 		want := &ir.CType{Name: st, Ptr: 1}
-		if t := fn.Params[0].Type; ir.CStructOf(t) != nil || ir.CTypeOf(t) == nil || ir.CTypeOf(t).Name != st || ir.CTypeOf(t).Ptr != 1 {
+		if t := fn.Params[0].Type; ir.CStructOf(pkg, t) != nil || ir.CTypeOf(t) == nil || ir.CTypeOf(t).Name != st || ir.CTypeOf(t).Ptr != 1 {
 			c.error(fn.AST.Pos, "#[c.native(%q, field)] reads a member of a %s, so its first parameter is a #[c.native(%q)] handle, not %s", fn.Foreign.Name, st, want.String(), t)
 		}
 	}
@@ -700,7 +700,7 @@ func (c *checker) checkCCallbacks(pkg *ir.Package) {
 		for _, i := range releases {
 			p := fn.Params[i]
 			switch {
-			case ir.CTypeOf(p.Type) == nil || ir.CStructOf(p.Type) != nil:
+			case ir.CTypeOf(p.Type) == nil || ir.CStructOf(pkg, p.Type) != nil:
 				c.error(pos(i), "parameter %q takes a C function: declare it c.pointer, or a #[c.native] struct naming the C function's own spelling of one, not %s", p.Name, p.Type)
 			case len(contexts) == 0 && len(helds) == 0:
 				c.error(pos(i), "parameter %q releases a callback's context, and %s marks no #[c.context] (nor takes a c.held value)", p.Name, fn.Name)
@@ -736,7 +736,7 @@ func (c *checker) checkCCallbacks(pkg *ir.Package) {
 			}
 		}
 		for _, i := range contexts {
-			if p := fn.Params[i]; ir.CTypeOf(p.Type) == nil || ir.CStructOf(p.Type) != nil {
+			if p := fn.Params[i]; ir.CTypeOf(p.Type) == nil || ir.CStructOf(pkg, p.Type) != nil {
 				c.error(pos(i), "parameter %q is a callback's context, a C pointer: declare it c.pointer, or a #[c.native] struct naming the C function's own spelling of one, not %s", p.Name, p.Type)
 			}
 		}
@@ -776,10 +776,10 @@ func cTypeNames(p *ir.Param) bool {
 		t = t.Elems[0]
 	}
 	ct := ir.CTypeOf(t)
-	if ct == nil || ir.CStructOf(t) != nil {
+	if ct == nil || ir.CStructOf(nil, t) != nil {
 		return false
 	}
-	sd, _ := t.Decl.(*ir.StructDef)
+	sd, _ := t.Decl.Raw.(*ir.StructDef)
 	return ct.IsVoidPointer() || sd != nil && sd.Foreign.CPointer
 }
 
@@ -897,7 +897,7 @@ func cStaticRefusal(p *ir.Param) string {
 	if p.COuts {
 		var sd *ir.StructDef
 		if r != nil {
-			sd, _ = r.Decl.(*ir.StructDef)
+			sd, _ = r.Decl.Raw.(*ir.StructDef)
 		}
 		if sd == nil || r.Kind != ir.TypeStruct || len(sd.Fields) == 0 || ir.CTypeOf(r) != nil {
 			return fmt.Sprintf("is marked #[c.outs] and answers %s: what C reads through the pointers it hands the callback is a struct of the program's, a field for each", typeOrNothing(r))
@@ -931,10 +931,10 @@ func typeOrNothing(t *ir.Type) string {
 func (c *checker) checkCStaticArgs() {
 	_ = ir.Walk(c.pkg, func(n ir.Node) error {
 		call, ok := n.(*ir.Call)
-		if !ok || call.AST == nil || call.Func == nil {
+		if !ok || call.AST == nil || call.Func.In(c.pkg) == nil {
 			return nil
 		}
-		for _, p := range call.Func.Params {
+		for _, p := range call.Func.In(c.pkg).Params {
 			if !p.CStatic {
 				continue
 			}
@@ -943,7 +943,7 @@ func (c *checker) checkCStaticArgs() {
 				continue
 			}
 			if StaticCallee(arg) == nil {
-				c.error(call.AST.Pos, "callback %q of C function %q is called with no context, so its argument names a function of a package: a lambda or a method has nothing to find what it captured by", p.Name, call.Func.Foreign.Name)
+				c.error(call.AST.Pos, "callback %q of C function %q is called with no context, so its argument names a function of a package: a lambda or a method has nothing to find what it captured by", p.Name, call.Func.In(c.pkg).Foreign.Name)
 			}
 		}
 		return nil
@@ -953,7 +953,7 @@ func (c *checker) checkCStaticArgs() {
 // StaticCallee is the function e names where e is one a `#[c.static]`
 // callback may be handed: a package's function, no method and no lambda.
 func StaticCallee(e ir.Expr) *ir.Func {
-	return ir.StaticCallee(e)
+	return ir.StaticCallee(nil, e)
 }
 
 // cCallbackRefusal says what in sig no C callback can carry, or "".
@@ -980,7 +980,7 @@ func cCallbackValue(t *ir.Type) bool {
 	case ir.TypeInt, ir.TypeFloat, ir.TypeBool:
 		return true
 	}
-	return ir.CTypeOf(t) != nil && ir.CStructOf(t) == nil
+	return ir.CTypeOf(t) != nil && ir.CStructOf(nil, t) == nil
 }
 
 // cFieldValue reports whether a C struct's field, or what a C function's
@@ -997,7 +997,7 @@ func cFieldValue(t *ir.Type, alias *ir.Alias) bool {
 	case ir.TypeInt, ir.TypeFloat, ir.TypeBool:
 		return true
 	}
-	return ir.CStructOf(t) != nil
+	return ir.CStructOf(nil, t) != nil
 }
 
 // checkCStructs refuses a C struct's field (ir.StructDef.IsCStruct) holding
@@ -1055,13 +1055,13 @@ func cPointerField(f *ir.StructField) bool {
 	if ir.IsCPointerOption(t) {
 		return true
 	}
-	return t.Kind == ir.TypeStruct && ir.CTypeOf(t) != nil && ir.CStructOf(t) == nil
+	return t.Kind == ir.TypeStruct && ir.CTypeOf(t) != nil && ir.CStructOf(nil, t) == nil
 }
 
 // cStringField is the first field of t, a C struct, or of a C struct it
 // holds, that is a string, or "".
 func cStringField(t *ir.Type) string {
-	sd := ir.CStructOf(t)
+	sd := ir.CStructOf(nil, t)
 	if sd == nil {
 		return ""
 	}

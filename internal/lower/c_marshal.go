@@ -28,13 +28,13 @@ var passCMarshal = pass{
 //
 // Every body the program reaches is rewritten, not only the package's own: on
 // the interpreter a library declaration is called where it is declared. A
-// frozen declaration is one the program does not reach (ir.ClonePackageFor).
+// frozen declaration is one the program does not reach (ir.BuildOf).
 func CMarshal(pkg *ir.Package) error { return marshalC(pkg, "") }
 
 // marshalC is passCMarshal for a build in language, which calls a C
 // declaration with a spelling in that language through it (cWrapped).
 func marshalC(pkg *ir.Package, language string) error {
-	return marshalWith(newCMarshal(language), pkg)
+	return marshalWith(newCMarshal(pkg, language), pkg)
 }
 
 func marshalWith(m *cMarshal, pkg *ir.Package) error {
@@ -86,8 +86,8 @@ func marshalWith(m *cMarshal, pkg *ir.Package) error {
 
 // marshalFuncs is passCMarshal over fns alone, functions promoted after it
 // ran. What they call was walked by then, or is among them.
-func marshalFuncs(fns []*ir.Func, language string) error {
-	m := newCMarshal(language)
+func marshalFuncs(pkg *ir.Package, fns []*ir.Func, language string) error {
+	m := newCMarshal(pkg, language)
 	for _, fn := range fns {
 		m.index(fn.Pkg)
 	}
@@ -99,11 +99,14 @@ func marshalFuncs(fns []*ir.Func, language string) error {
 	return nil
 }
 
-func newCMarshal(language string) *cMarshal {
-	return &cMarshal{language: language, done: map[*ir.Call]bool{}, walked: map[*ir.Func]bool{}, indexed: map[*ir.Package]bool{}}
+func newCMarshal(pkg *ir.Package, language string) *cMarshal {
+	return &cMarshal{pkg: pkg, language: language, done: map[*ir.Call]bool{}, walked: map[*ir.Func]bool{}, indexed: map[*ir.Package]bool{}}
 }
 
 type cMarshal struct {
+	// pkg is the package the pass runs over, which references are read under.
+	pkg *ir.Package
+
 	// language is the build's (Features.language).
 	language string
 	// done is each C call already converted: a body spliced without a deep
@@ -153,10 +156,10 @@ func (m *cMarshal) walkFunc(fn *ir.Func) error {
 func (m *cMarshal) walk(root any) error {
 	err := ir.Walk(root, func(n ir.Node) error {
 		call, ok := n.(*ir.Call)
-		if !ok || call.Func == nil {
+		if !ok || call.Func.In(m.pkg) == nil {
 			return nil
 		}
-		if fn := call.Func; !fn.Frozen && fn.Foreign.Name == "" && !m.walked[fn] {
+		if fn := call.Func.In(m.pkg); !fn.Frozen && fn.Foreign.Name == "" && !m.walked[fn] {
 			m.walked[fn] = true
 			m.queue = append(m.queue, fn)
 		}
@@ -175,26 +178,26 @@ func (m *cMarshal) walk(root any) error {
 // A cast to a type the build's language spells as a wrapper's is its
 // argument: both are the one handle of the wrapper package (cWrapped).
 func (m *cMarshal) rewriteCasts(n ir.Node) (ir.Node, error) {
-	if c, ok := n.(*ir.Call); ok && c.Func.IsCCast() && len(c.Args) == 1 {
+	if c, ok := n.(*ir.Call); ok && c.Func.In(m.pkg).IsCCast() && len(c.Args) == 1 {
 		// A node is its platform's handle in the wrapper's Go, as the struct
 		// is: nothing to convert. Anything else -- a pointer cast to another
 		// class, a number to an enum -- is converted to the wrapper's type.
 		if m.language == cPurego {
-			if c.Func.CCastFromInt() {
-				return n, fmt.Errorf("%s makes a %s of a number, which purego cannot: only C makes a pointer of one", c.Func.Name, c.Func.Foreign.C)
+			if c.Func.In(m.pkg).CCastFromInt() {
+				return n, fmt.Errorf("%s makes a %s of a number, which purego cannot: only C makes a pointer of one", c.Func.In(m.pkg).Name, c.Func.In(m.pkg).Foreign.C)
 			}
 			return c.Args[0].Value, nil
 		}
 		// A number made a pointer is C's to make, so a wrapper makes it.
-		if c.Func.CCastFromInt() && m.wrapped(&c.Func.Foreign) {
+		if c.Func.In(m.pkg).CCastFromInt() && m.wrapped(&c.Func.In(m.pkg).Foreign) {
 			return n, nil
 		}
-		if sd, ok := c.Func.Return.Decl.(*ir.StructDef); ok && m.wrapped(&sd.Foreign) {
-			if t := c.Args[0].Value.ExprType(); t == nil || t.Kind == ir.TypeComponent || t.Decl == sd {
+		if sd, ok := c.Func.In(m.pkg).Return.Decl.In(m.pkg).(*ir.StructDef); ok && m.wrapped(&sd.Foreign) {
+			if t := c.Args[0].Value.ExprType(); t == nil || t.Kind == ir.TypeComponent || t.Decl.In(m.pkg) == sd {
 				return c.Args[0].Value, nil
 			}
 		}
-		return ir.NewCConvert(c.Func, c.Args[0].Value), nil
+		return ir.NewCConvert(c.Func.In(m.pkg), c.Args[0].Value), nil
 	}
 	return n, nil
 }
@@ -217,10 +220,10 @@ const cPurego = "purego"
 
 // marshalSpliced converts the C calls of an expression a pass splices after
 // passCMarshal ran, and is e with its casts made conversions.
-func marshalSpliced(e ir.Expr, language string) (ir.Expr, error) {
-	m := newCMarshal(language)
+func marshalSpliced(pkg *ir.Package, e ir.Expr, language string) (ir.Expr, error) {
+	m := newCMarshal(pkg, language)
 	err := ir.Walk(e, func(n ir.Node) error {
-		if c, ok := n.(*ir.Call); ok && c.Func != nil {
+		if c, ok := n.(*ir.Call); ok && c.Func.In(pkg) != nil {
 			return m.call(c)
 		}
 		return nil
@@ -240,7 +243,7 @@ func marshalSpliced(e ir.Expr, language string) (ir.Expr, error) {
 // conversion. Aligned from the end: a native in the receiver-first shape is
 // called with the receiver as argument zero, which no parameter declares.
 func (m *cMarshal) call(c *ir.Call) error {
-	fn := c.Func
+	fn := c.Func.In(m.pkg)
 	if m.refuse != nil {
 		if fn.Foreign.Path != "C" || fn.Builtin.IsCMarshal() {
 			return nil
@@ -255,7 +258,7 @@ func (m *cMarshal) call(c *ir.Call) error {
 	// still the call's to write: a held value's release.
 	if m.language == cPurego && fn.Foreign.Path == "C" && !fn.IsCCast() && !m.done[c] {
 		m.done[c] = true
-		insertCContext(c)
+		insertCContext(m.pkg, c)
 		return nil
 	}
 	if fn.Foreign.Path != "C" || fn.Builtin.IsCMarshal() || m.wrapped(&fn.Foreign) || m.done[c] {
@@ -264,12 +267,12 @@ func (m *cMarshal) call(c *ir.Call) error {
 	// A cast to a type the wrapper declares converts the language's own value
 	// (rewriteCasts), which no C value is first made of.
 	if fn.IsCCast() && fn.Return != nil {
-		if sd, ok := fn.Return.Decl.(*ir.StructDef); ok && m.wrapped(&sd.Foreign) {
+		if sd, ok := fn.Return.Decl.In(m.pkg).(*ir.StructDef); ok && m.wrapped(&sd.Foreign) {
 			return nil
 		}
 	}
 	m.done[c] = true
-	insertCContext(c)
+	insertCContext(m.pkg, c)
 	off := len(c.Args) - len(fn.Params)
 	if off < 0 {
 		return nil
@@ -289,7 +292,7 @@ func (m *cMarshal) call(c *ir.Call) error {
 			}
 			continue
 		}
-		if sd := ir.CStructOf(p.Type); sd != nil {
+		if sd := ir.CStructOf(m.pkg, p.Type); sd != nil {
 			if arg := &c.Args[off+i]; !isCConvert(arg.Value) {
 				arg.Value = &ir.CConvert{Kind: ir.CConvertStruct, To: sd.Foreign.C, Operand: arg.Value, Type: p.Type}
 			}
@@ -308,7 +311,7 @@ func (m *cMarshal) call(c *ir.Call) error {
 		}
 		kind := marshalKind(p.Type)
 		if kind == ir.BuiltinNone {
-			s, err := optionString(fn, p.Type, c.Args[off+i].Value)
+			s, err := optionString(m.pkg, fn, p.Type, c.Args[off+i].Value)
 			if err != nil {
 				return err
 			}
@@ -330,7 +333,7 @@ func (m *cMarshal) call(c *ir.Call) error {
 		if t := arg.Value.ExprType(); t != nil && marshalKind(t) != kind {
 			continue
 		}
-		arg.Value = convertArg(conv, arg.Value)
+		arg.Value = convertArg(m.pkg, conv, arg.Value)
 	}
 	return nil
 }
@@ -346,8 +349,8 @@ func isCConvert(e ir.Expr) bool {
 // native's to it, and a C function takes every parameter it declares. A
 // context's or release's default is the placeholder callbackArg makes what
 // the translator writes.
-func insertCContext(c *ir.Call) {
-	params := c.Func.Params
+func insertCContext(pkg *ir.Package, c *ir.Call) {
+	params := c.Func.In(pkg).Params
 	// A parameter the compiler passes is bound by no position, so only an
 	// argument naming it passes it: one GLib declares before a parameter
 	// the caller passes (g_signal_connect_data's flags) would otherwise
@@ -411,7 +414,7 @@ func (m *cMarshal) aliasArg(fn *ir.Func, p *ir.Param, arg *ir.CallArg) error {
 	switch a.Type.Kind {
 	case ir.TypeString:
 		if p.Type.Kind == ir.TypeOption {
-			s, err := optionString(fn, p.Type, v)
+			s, err := optionString(m.pkg, fn, p.Type, v)
 			if err != nil || s == nil {
 				return err
 			}
@@ -423,7 +426,7 @@ func (m *cMarshal) aliasArg(fn *ir.Func, p *ir.Param, arg *ir.CallArg) error {
 		if conv == nil {
 			return fmt.Errorf("C function %q takes a %s, a bool, and no package it or the program imports declares #[builtin(%q)], which sngl:x/c does", fn.Foreign.Name, a.Name, string(ir.BuiltinCBool))
 		}
-		v = convertArg(conv, v)
+		v = convertArg(m.pkg, conv, v)
 	}
 	arg.Value = ir.NewCAliasConvert(a, v)
 	return nil
@@ -450,7 +453,7 @@ func marshalKind(t *ir.Type) ir.BuiltinKind {
 // is, which crosses as a C string, or nil for a `null`, which is the NULL it
 // already is. A value that may be either has no conversion a call can be
 // written with.
-func optionString(fn *ir.Func, param *ir.Type, arg ir.Expr) (ir.Expr, error) {
+func optionString(pkg *ir.Package, fn *ir.Func, param *ir.Type, arg ir.Expr) (ir.Expr, error) {
 	if param == nil || param.Kind != ir.TypeOption || len(param.Elems) != 1 || param.Elems[0].Kind != ir.TypeString {
 		return nil, nil
 	}
@@ -460,7 +463,7 @@ func optionString(fn *ir.Func, param *ir.Type, arg ir.Expr) (ir.Expr, error) {
 	switch t := arg.ExprType(); {
 	case t != nil && t.Kind == ir.TypeString:
 		return arg, nil
-	case t != nil && t.Kind == ir.TypeOption && !isNull(arg):
+	case t != nil && t.Kind == ir.TypeOption && !isNull(pkg, arg):
 		return nil, fmt.Errorf("C function %q takes an option[string], which crosses as a C string or NULL, and is handed a value that may be either", fn.Foreign.Name)
 	}
 	return nil, nil
@@ -469,7 +472,7 @@ func optionString(fn *ir.Func, param *ir.Type, arg ir.Expr) (ir.Expr, error) {
 // isNull reports whether e is `null`: the literal the optimizer folds it to,
 // or the predeclared name in a body it never saw, either converted to the
 // option it stands for.
-func isNull(e ir.Expr) bool {
+func isNull(pkg *ir.Package, e ir.Expr) bool {
 	if conv, ok := e.(*ir.Conversion); ok {
 		e = conv.Operand
 	}
@@ -477,7 +480,7 @@ func isNull(e ir.Expr) bool {
 	case *ir.Literal:
 		return x.Type != nil && x.Type.Kind == ir.TypeNull
 	case *ir.Ident:
-		v, ok := x.Sym.(*ir.Var)
+		v, ok := x.Sym.In(pkg).(*ir.Var)
 		return ok && v.Builtin == ir.BuiltinNull
 	}
 	return false
@@ -486,15 +489,15 @@ func isNull(e ir.Expr) bool {
 // convertArg is arg made through conv: the conversion a cast declares, or a
 // bodied one's `=>` expression with arg in place of its parameter, since a
 // library function is emitted only when the program reaches it.
-func convertArg(conv *ir.Func, arg ir.Expr) ir.Expr {
+func convertArg(pkg *ir.Package, conv *ir.Func, arg ir.Expr) ir.Expr {
 	if body := exprBody(conv); conv.Foreign.Name == "" && body != nil && len(conv.Params) == 1 {
 		param := conv.Params[0]
 		out := ir.CloneExprSharingDecls(body)
-		if id, ok := out.(*ir.Ident); ok && id.Sym == param {
+		if id, ok := out.(*ir.Ident); ok && id.Sym.In(pkg) == param {
 			return arg
 		}
 		_ = ir.Rewrite(out, func(n ir.Node) (ir.Node, error) {
-			if id, ok := n.(*ir.Ident); ok && id.Sym == param {
+			if id, ok := n.(*ir.Ident); ok && id.Sym.In(pkg) == param {
 				return arg, nil
 			}
 			return n, nil
@@ -504,7 +507,7 @@ func convertArg(conv *ir.Func, arg ir.Expr) ir.Expr {
 	if conv.IsCCast() {
 		return ir.NewCConvert(conv, arg)
 	}
-	return &ir.Call{Type: conv.Return, Func: conv, Args: []ir.CallArg{{Value: arg}}}
+	return &ir.Call{Type: conv.Return, Func: ir.RefTo(conv), Args: []ir.CallArg{{Value: arg}}}
 }
 
 func exprBody(fn *ir.Func) ir.Expr {
@@ -536,7 +539,7 @@ func CWrappers(pkg *ir.Package) error {
 // the package and every body of the packages it imports -- since a platform
 // package's own override calling C is as unbuildable as the program's call.
 func refuseCCalls(pkg *ir.Package, opts Options) error {
-	m := newCMarshal("")
+	m := newCMarshal(pkg, "")
 	m.refuse = &opts
 	return marshalWith(m, pkg)
 }

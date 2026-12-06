@@ -132,6 +132,12 @@ type walkFuncs struct {
 
 	// skip, when set, names a function whose block stmts is not handed.
 	skip func(*ir.Func) bool
+
+	// decl, when set, is called before each function and each component the
+	// package lists: what a pass counts per declaration it starts over there,
+	// so a name it makes depends on the declaration and not on what the build
+	// lowered before it.
+	decl func()
 }
 
 // walkPackage applies the callbacks in fns to every relevant location in
@@ -160,12 +166,21 @@ func walkPackage(pkg *ir.Package, fns walkFuncs) {
 	done := make(map[*ir.Func]bool, len(pkg.Funcs))
 	for _, f := range pkg.Funcs {
 		if fns.stmts != nil && (fns.skip == nil || !fns.skip(f)) {
+			if fns.decl != nil {
+				fns.decl()
+			}
 			done[f] = true
 			f.Block = fns.stmts(f.Block)
 		}
 	}
 	for _, comp := range pkg.Components {
+		if fns.decl != nil {
+			fns.decl()
+		}
 		walkComponent(comp, fns, done)
+	}
+	if fns.decl != nil {
+		fns.decl()
 	}
 	// The package's own body is a view body like a component's: a window under
 	// a top-level `for` is a statement in it and reaches these passes nowhere

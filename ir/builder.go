@@ -17,7 +17,7 @@ func IsBuilder(t *Type) bool {
 	if t == nil || t.Kind != TypeStruct {
 		return false
 	}
-	def, ok := t.Decl.(*StructDef)
+	def, ok := t.Decl.Raw.(*StructDef)
 	return ok && def != nil && def.Intrinsic == BuilderIntrinsic
 }
 
@@ -39,7 +39,7 @@ func holdsBuilder(t *Type, seen map[*StructDef]bool) bool {
 			return true
 		}
 	}
-	if def := CopiedStruct(t); def != nil && !seen[def] {
+	if def := CopiedStruct(nil, t); def != nil && !seen[def] {
 		seen[def] = true
 		for _, f := range CopiedFields(t) {
 			if holdsBuilder(f.Type, seen) {

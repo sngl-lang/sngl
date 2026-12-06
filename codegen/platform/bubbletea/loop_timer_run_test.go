@@ -135,7 +135,7 @@ func runEmittedProgram(t *testing.T, src, driver string, goFlags ...string) {
 		}
 	}
 	optCfg := &optimize.Config{Platform: "bubbletea", Language: "go"}
-	pkg = ir.ClonePackage(pkg)
+	pkg = ir.BuildOf(pkg, "bubbletea", "go")
 	if err := optimize.Optimize(pkg, optCfg); err != nil {
 		t.Fatalf("optimize: %v", err)
 	}

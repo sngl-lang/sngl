@@ -180,16 +180,16 @@ func exprContainsFallibleCall(e ir.Expr, skipPerCallAbsorbed bool) bool {
 }
 
 func callIsFallible(call *ir.Call) bool {
-	if call == nil || call.Func == nil {
+	if call == nil || call.Func.Raw == nil {
 		return false
 	}
-	if ir.IsErrorRaiseFunc(call.Func) {
+	if ir.IsErrorRaiseFunc(call.Func.Raw) {
 		return true
 	}
-	if call.Func.HasErrorReturn {
+	if call.Func.Raw.HasErrorReturn {
 		return true
 	}
-	return call.Func.CanError
+	return call.Func.Raw.CanError
 }
 
 // walkVisualErrors traverses a visual subtree (window body / component body)
@@ -259,7 +259,7 @@ func resolveRenderExprs(s ir.Stmt, scope []*ir.EventHandler) {
 	ir.RenderCalls(s, func(c *ir.Call) {
 		// A `fails` native's error result is its own story: a view reads one
 		// through the result it declares.
-		if c.ErrorMode != ir.ErrorNone || c.ErrorHandler != nil || c.Func == nil || c.Func.HasErrorReturn || !callIsFallible(c) {
+		if c.ErrorMode != ir.ErrorNone || c.ErrorHandler != nil || c.Func.Raw == nil || c.Func.Raw.HasErrorReturn || !callIsFallible(c) {
 			return
 		}
 		c.ErrorMode = ir.ErrorRender
@@ -383,7 +383,7 @@ func resolveCallsInExpr(e ir.Expr, scope []*ir.EventHandler, bubble bool) {
 func resolveCall(call *ir.Call, scope []*ir.EventHandler, bubble bool) {
 	// A call through a func value has no declaration to say whether it
 	// raises, so the @error written on it is the only answer there is.
-	if call != nil && call.Func == nil && call.Callee != nil && call.ErrorHandler != nil {
+	if call != nil && call.Func.Raw == nil && call.Callee != nil && call.ErrorHandler != nil {
 		call.ResolvedHandler = call.ErrorHandler
 		call.ErrorMode = ir.ErrorPerCall
 		return

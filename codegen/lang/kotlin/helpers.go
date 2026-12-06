@@ -11,9 +11,9 @@ import (
 // It carried its own copy of the spelling until it was found to have missed the
 // `f` on a 32-bit float that ktLiteral had grown; a nil literal is the only
 // thing it still answers for itself.
-func translateIRLiteral(n *ir.Literal) string {
+func translateIRLiteral(pkg *ir.Package, n *ir.Literal) string {
 	if n == nil {
 		return "null"
 	}
-	return ktLiteral(n)
+	return ktLiteral(pkg, n)
 }

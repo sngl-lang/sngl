@@ -45,7 +45,7 @@ func lowerEffectOutsideKeys(pkg *ir.Package, _ Features, opts Options) error {
 	bound := map[*ir.Component][]outsideKey{}
 	for _, c := range pkg.Components {
 		// A test's root is built by the harness, with no site to bind it.
-		if !c.RuntimeInstance || c.Name == opts.RootComponent {
+		if !ir.RuntimeInstance(pkg, c) || c.Name == opts.RootComponent {
 			continue
 		}
 		var keys []outsideKey
@@ -61,14 +61,14 @@ func lowerEffectOutsideKeys(pkg *ir.Package, _ Features, opts Options) error {
 				c.Props = append(c.Props, &ir.Prop{Name: p.Name, Type: p.Type, Sym: p})
 				keys = append(keys, outsideKey{v: v, p: p})
 			}
-			return &ir.Ident{Name: p.Name, Type: p.Type, Sym: p}
+			return &ir.Ident{Name: p.Name, Type: p.Type, Sym: ir.SymRef(p)}
 		}
 		outside := func(e ir.Expr) ir.Expr {
 			holder := &ir.Return{Value: e}
 			_ = ir.RewriteExprs(holder, func(x ir.Expr) (ir.Expr, error) {
 				switch x := x.(type) {
 				case *ir.Ident:
-					if v, ok := x.Sym.(*ir.Var); ok && global[v] {
+					if v, ok := x.Sym.In(pkg).(*ir.Var); ok && global[v] {
 						return propOf(v), nil
 					}
 				case *ir.Call:
@@ -84,19 +84,19 @@ func lowerEffectOutsideKeys(pkg *ir.Package, _ Features, opts Options) error {
 		_ = ir.Walk(c.Body.Stmts, func(n ir.Node) error {
 			switch x := n.(type) {
 			case *ir.If:
-				if holdsEffect(x.Body) || holdsEffect(x.Else) {
+				if holdsEffect(pkg, x.Body) || holdsEffect(pkg, x.Else) {
 					x.Cond = outside(x.Cond)
 				}
 			case *ir.For:
-				if holdsEffect(x.Body) || holdsEffect(x.Else) {
+				if holdsEffect(pkg, x.Body) || holdsEffect(pkg, x.Else) {
 					x.Iter = outside(x.Iter)
 				}
 			case *ir.Match:
-				if x.Subject != nil && slices.ContainsFunc(x.Arms, func(a *ir.MatchArm) bool { return holdsEffect(a.Body) }) {
+				if x.Subject != nil && slices.ContainsFunc(x.Arms, func(a *ir.MatchArm) bool { return holdsEffect(pkg, a.Body) }) {
 					x.Subject = outside(x.Subject)
 				}
 			case *ir.NodeInst:
-				if isEffectNode(x) {
+				if isEffectNode(pkg, x) {
 					for i, arg := range x.Props {
 						if arg.Name == "on" {
 							x.Props[i].Value = outside(arg.Value)
@@ -119,8 +119,8 @@ func lowerEffectOutsideKeys(pkg *ir.Package, _ Features, opts Options) error {
 			if !ok {
 				return nil
 			}
-			for _, k := range bound[site.Component] {
-				site.Props = append(site.Props, ir.Arg{Name: k.p.Name, Value: &ir.Ident{Name: k.v.Name, Type: k.v.Type, Sym: k.v}})
+			for _, k := range bound[site.Component.In(pkg)] {
+				site.Props = append(site.Props, ir.Arg{Name: k.p.Name, Value: &ir.Ident{Name: k.v.Name, Type: k.v.Type, Sym: ir.SymRef(k.v)}})
 			}
 			return nil
 		})
@@ -129,10 +129,10 @@ func lowerEffectOutsideKeys(pkg *ir.Package, _ Features, opts Options) error {
 }
 
 // holdsEffect reports whether stmts render an effect, at any depth.
-func holdsEffect(stmts []ir.Stmt) bool {
+func holdsEffect(pkg *ir.Package, stmts []ir.Stmt) bool {
 	found := false
 	_ = ir.Walk(stmts, func(n ir.Node) error {
-		if fx, ok := n.(*ir.NodeInst); ok && isEffectNode(fx) {
+		if fx, ok := n.(*ir.NodeInst); ok && isEffectNode(pkg, fx) {
 			found = true
 			return ir.SkipAll
 		}
@@ -172,7 +172,7 @@ type outsideCalls struct {
 // the package declares them.
 func (oc *outsideCalls) reads(fn *ir.Func) []*ir.Var {
 	got := map[*ir.Var]bool{}
-	gatherFuncReads(fn, oc.global, got, nil)
+	gatherFuncReads(oc.pkg, fn, oc.global, got, nil)
 	var out []*ir.Var
 	for _, v := range oc.pkg.Vars {
 		if got[v] {
@@ -184,14 +184,14 @@ func (oc *outsideCalls) reads(fn *ir.Func) []*ir.Var {
 
 // redirect points call at fn's copy, handing it arg(v) for each var it takes.
 func (oc *outsideCalls) redirect(call *ir.Call, arg func(*ir.Var) *ir.Ident) bool {
-	cp := oc.copyOf(call.Func)
+	cp := oc.copyOf(call.Func.In(oc.pkg))
 	if cp == nil {
 		return false
 	}
-	for _, v := range oc.reads(call.Func) {
+	for _, v := range oc.reads(call.Func.In(oc.pkg)) {
 		call.Args = append(call.Args, ir.CallArg{Value: arg(v)})
 	}
-	call.Func = cp
+	call.Func = ir.RefTo(cp)
 	return true
 }
 
@@ -225,7 +225,7 @@ func (oc *outsideCalls) copyOf(fn *ir.Func) *ir.Func {
 		params[v] = p
 	}
 	paramOf := func(v *ir.Var) *ir.Ident {
-		return &ir.Ident{Name: params[v].Name, Type: v.Type, Sym: params[v]}
+		return &ir.Ident{Name: params[v].Name, Type: v.Type, Sym: ir.SymRef(params[v])}
 	}
 	oc.copies[fn] = &cp
 	cp.Block = ir.CloneStmtsSharingDecls(fn.Block)
@@ -233,11 +233,11 @@ func (oc *outsideCalls) copyOf(fn *ir.Func) *ir.Func {
 	_ = ir.RewriteExprs(cp.Block, func(x ir.Expr) (ir.Expr, error) {
 		switch x := x.(type) {
 		case *ir.Ident:
-			if v, ok := x.Sym.(*ir.Var); ok && params[v] != nil {
+			if v, ok := x.Sym.In(oc.pkg).(*ir.Var); ok && params[v] != nil {
 				return paramOf(v), nil
 			}
 		case *ir.Call:
-			if len(oc.reads(x.Func)) > 0 && !oc.redirect(x, paramOf) {
+			if len(oc.reads(x.Func.In(oc.pkg))) > 0 && !oc.redirect(x, paramOf) {
 				whole = false
 			}
 		}

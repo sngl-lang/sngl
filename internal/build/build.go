@@ -122,8 +122,8 @@ func Emit(pkg *ir.Package, o Options) ([]Result, error) {
 	return results, nil
 }
 
-func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o Options) (Result, error) {
-	tpkg := ir.ClonePackageFor(pkg, target.Platform, target.Lang)
+func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o Options) (res Result, err error) {
+	tpkg := ir.BuildOf(pkg, target.Platform, target.Lang)
 
 	if target.Options == nil {
 		target.Options = &ir.StructLit{}
@@ -150,7 +150,7 @@ func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o
 		Platform:    target.Platform,
 		Language:    target.Lang,
 		Dir:         o.Dir,
-		NoCacheBust: optionBool(target.Options, "noCacheBust"),
+		NoCacheBust: optionBool(pkg, target.Options, "noCacheBust"),
 		Cache:       evalCache,
 		Trust:       o.Trust,
 	}
@@ -192,6 +192,7 @@ func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o
 		if err := refuseBuildOnlyCalls(tpkg, target, false); err != nil {
 			return Result{}, err
 		}
+		ir.ResolveLists(tpkg)
 		return Result{Target: target, Pkg: tpkg, Files: emitted, Warnings: optCfg.Warnings}, nil
 	}
 
@@ -200,7 +201,7 @@ func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o
 		return Result{}, fmt.Errorf("%s: %w", o.Dir, err)
 	}
 	start = time.Now()
-	if err := lower.Lower(tpkg, feats, LowerOptions(target, plat)); err != nil {
+	if err := lower.Lower(tpkg, feats, LowerOptions(pkg, target, plat)); err != nil {
 		return Result{}, fmt.Errorf("%s: %w", o.Dir, err)
 	}
 	slog.Info("lower", "dir", o.Dir, "caps", feats.String(), "duration", time.Since(start))
@@ -225,6 +226,9 @@ func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o
 		fileAssets = append(fileAssets, codegen.FileAsset{SrcPath: fa.SrcPath, OutPath: fa.OutPath, Data: fa.Data})
 	}
 
+	// A backend follows references by hand, so every body the build names is
+	// its own before one starts.
+	ir.ResolveLists(tpkg)
 	start = time.Now()
 	files, boilerplate, err := generate(o, tpkg, target, fileAssets, optCfg)
 	if err != nil {
@@ -274,7 +278,7 @@ func generate(o Options, pkg *ir.Package, target Target, fileAssets []codegen.Fi
 		Source:     filepath.Base(o.Name),
 		FileAssets: fileAssets,
 		ProjectFS:  projectFS,
-		Maps:       optionBool(target.Options, "maps"),
+		Maps:       optionBool(pkg, target.Options, "maps"),
 		OutDir:     o.OutDir,
 	}
 	req.Fold = func() codegen.Fold { return optimize.NewFold(pkg, optCfg) }
@@ -294,19 +298,19 @@ func generate(o Options, pkg *ir.Package, target Target, fileAssets []codegen.Fi
 // the same, or it lowers a tree no build makes.
 func PrepareTarget(pkg *ir.Package, target Target) {
 	IsolateRootComponent(pkg, codegen.OptionString(target.Options, "rootComponent"))
-	if !optionBool(target.Options, "test") && !IsInterpreted(target) {
+	if !optionBool(pkg, target.Options, "test") && !IsInterpreted(target) {
 		dropTests(pkg)
 	}
 	ApplyCgo(pkg, target)
 }
 
 // LowerOptions is what lower.Lower is handed for target on plat.
-func LowerOptions(target Target, plat codegen.PlatformGenerator) lower.Options {
+func LowerOptions(pkg *ir.Package, target Target, plat codegen.PlatformGenerator) lower.Options {
 	return lower.Options{
 		Platform:        target.Platform,
 		Language:        target.Lang,
 		RootComponent:   codegen.OptionString(target.Options, "rootComponent"),
-		Tests:           optionBool(target.Options, "test"),
+		Tests:           optionBool(pkg, target.Options, "test"),
 		ClaimsIntrinsic: codegen.ClaimsIntrinsicFunc(plat),
 		RendersNative:   codegen.RendersNativeFunc(plat),
 	}
@@ -333,7 +337,7 @@ func IsolateRootComponent(pkg *ir.Package, comp string) {
 	pkg.RootComponent = comp
 	for _, c := range pkg.Components {
 		if c.Name == comp {
-			bindRootProps(c)
+			bindRootProps(pkg, c)
 		}
 	}
 }
@@ -343,8 +347,8 @@ func IsolateRootComponent(pkg *ir.Package, comp string) {
 // supplies one, as the interpreter's mount binds it. One that renders itself
 // is left alone: its own call sites bind the props, and a var there is state
 // a recursion has nowhere to keep.
-func bindRootProps(comp *ir.Component) {
-	if rendersItself(comp) {
+func bindRootProps(pkg *ir.Package, comp *ir.Component) {
+	if rendersItself(pkg, comp) {
 		return
 	}
 	vars := map[ir.Symbol]*ir.Var{}
@@ -372,9 +376,9 @@ func bindRootProps(comp *ir.Component) {
 	comp.Vars = append(bound, comp.Vars...)
 	comp.Props = nil
 	_ = ir.Walk(comp, func(n ir.Node) error {
-		if id, ok := n.(*ir.Ident); ok && id.Sym != nil {
-			if v, ok := vars[id.Sym]; ok {
-				id.Sym = v
+		if id, ok := n.(*ir.Ident); ok && id.Sym.In(pkg) != nil {
+			if v, ok := vars[id.Sym.In(pkg)]; ok {
+				id.Sym = ir.SymRef(v)
 			}
 		}
 		return nil
@@ -383,7 +387,7 @@ func bindRootProps(comp *ir.Component) {
 
 // rendersItself reports whether comp renders an instance of itself, directly
 // or through the components it renders.
-func rendersItself(comp *ir.Component) bool {
+func rendersItself(pkg *ir.Package, comp *ir.Component) bool {
 	seen := map[*ir.Component]bool{}
 	work := []*ir.Component{comp}
 	for len(work) > 0 {
@@ -392,16 +396,16 @@ func rendersItself(comp *ir.Component) bool {
 		found := false
 		_ = ir.Walk(c, func(n ir.Node) error {
 			inst, ok := n.(*ir.NodeInst)
-			if !ok || inst.Component == nil {
+			if !ok || inst.Component.In(pkg) == nil {
 				return nil
 			}
-			if inst.Component == comp {
+			if inst.Component.In(pkg) == comp {
 				found = true
 				return ir.SkipAll
 			}
-			if !seen[inst.Component] {
-				seen[inst.Component] = true
-				work = append(work, inst.Component)
+			if !seen[inst.Component.In(pkg)] {
+				seen[inst.Component.In(pkg)] = true
+				work = append(work, inst.Component.In(pkg))
 			}
 			return nil
 		})
@@ -448,7 +452,7 @@ func refuseSQL(pkg *ir.Package, target Target) error {
 	implemented := codegen.LangImplements(target.Lang, ir.SQLQueryIntrinsic)
 	var err error
 	reachedCalls(pkg, func(c *ir.Call) {
-		if err != nil || !ir.IsSQL(c.Func) {
+		if err != nil || !ir.IsSQL(c.Func.In(pkg)) {
 			return
 		}
 		switch {
@@ -480,16 +484,16 @@ func reachedCalls(pkg *ir.Package, visit func(*ir.Call)) {
 			switch x := n.(type) {
 			case *ir.Call:
 				visit(x)
-				if x.Func != nil {
-					follow(x.Func)
+				if x.Func.In(pkg) != nil {
+					follow(x.Func.In(pkg))
 				}
 			case *ir.Ident:
-				if f, ok := x.Sym.(*ir.Func); ok && f != nil {
+				if f, ok := x.Sym.In(pkg).(*ir.Func); ok && f != nil {
 					follow(f)
 				}
 			case *ir.NodeInst:
-				if x.Component != nil {
-					follow(x.Component)
+				if x.Component.In(pkg) != nil {
+					follow(x.Component.In(pkg))
 				}
 			}
 			return nil
@@ -507,13 +511,13 @@ func refuseGRPC(pkg *ir.Package, target Target) error {
 	}
 	var err error
 	reachedCalls(pkg, func(c *ir.Call) {
-		if err != nil || c.Func == nil {
+		if err != nil || c.Func.In(pkg) == nil {
 			return
 		}
 		switch {
-		case ir.IsGRPC(c.Func):
+		case ir.IsGRPC(c.Func.In(pkg)):
 			err = &Refused{target.Platform + "/" + target.Lang, fmt.Sprintf("the program calls a gRPC service, which %s/%s cannot yet: only the Go targets and android can", target.Platform, target.Lang)}
-		case strings.HasPrefix(c.Func.Intrinsic, "async.queue"):
+		case strings.HasPrefix(c.Func.In(pkg).Intrinsic, "async.queue"):
 			err = &Refused{target.Platform + "/" + target.Lang, fmt.Sprintf("the program makes an async.queue, which %s/%s cannot yet: only the Go targets and android can", target.Platform, target.Lang)}
 		}
 	})

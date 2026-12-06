@@ -27,6 +27,9 @@ import (
 // pageRefresh is what passReactivity plans of the refreshes before it walks
 // any body, and fills once every render slot exists.
 type pageRefresh struct {
+	// pkg is the package the pass runs over, which references are read under.
+	pkg *ir.Package
+
 	// page is the page's function per var, and comps each component's setter.
 	page  map[*ir.Var]*ir.Func
 	comps map[*ir.Component]map[*ir.Var]*ir.Func
@@ -49,7 +52,7 @@ func pageRefreshKey(v *ir.Var) string { return "__page_" + v.Name }
 // The page is the package body and, in a build rooted at a component, that
 // component, whose state and registries are the page's.
 func (st *reactivityState) planPageRefresh(root *ir.Component) {
-	pr := &pageRefresh{
+	pr := &pageRefresh{pkg: st.pkg,
 		page:  map[*ir.Var]*ir.Func{},
 		comps: map[*ir.Component]map[*ir.Var]*ir.Func{},
 		held:  map[*ir.Component][]*ir.NodeInst{},
@@ -81,7 +84,7 @@ func (st *reactivityState) planPageRefresh(root *ir.Component) {
 	}
 	for _, ns := range pr.held {
 		for _, n := range ns {
-			kept[n.Component] = true
+			kept[n.Component.In(st.pkg)] = true
 		}
 	}
 	// What each kept component's own body reads of the page.
@@ -115,7 +118,7 @@ func (st *reactivityState) planPageRefresh(root *ir.Component) {
 		changed = false
 		for c := range kept {
 			for _, n := range pr.held[c] {
-				for v := range needs[n.Component] {
+				for v := range needs[n.Component.In(st.pkg)] {
 					if !needs[c][v] {
 						reads(c, v)
 						changed = true
@@ -145,7 +148,7 @@ func (st *reactivityState) planPageRefresh(root *ir.Component) {
 		}
 	}
 	for _, v := range pr.order {
-		if !slices.ContainsFunc(pr.held[nil], func(n *ir.NodeInst) bool { return needs[n.Component][v] }) {
+		if !slices.ContainsFunc(pr.held[nil], func(n *ir.NodeInst) bool { return needs[n.Component.In(st.pkg)][v] }) {
 			continue
 		}
 		f := &ir.Func{
@@ -170,7 +173,7 @@ func (st *reactivityState) heldInstances(stmts []ir.Stmt) []*ir.NodeInst {
 		var body [][]ir.Stmt
 		switch x := s.(type) {
 		case *ir.NodeInst:
-			if !isInstanceNode(x) {
+			if !isInstanceNode(st.pkg, x) {
 				return true
 			}
 			if x.ID == "" {
@@ -193,7 +196,7 @@ func (st *reactivityState) heldInstances(stmts []ir.Stmt) []*ir.NodeInst {
 		}
 		for _, b := range body {
 			ir.WalkView(b, func(s ir.Stmt) bool {
-				if n, ok := s.(*ir.NodeInst); ok && isInstanceNode(n) {
+				if n, ok := s.(*ir.NodeInst); ok && isInstanceNode(st.pkg, n) {
 					out = append(out, n)
 					return false
 				}
@@ -218,14 +221,14 @@ func (pr *pageRefresh) reaches(c *ir.Component, v *ir.Var) bool {
 		h := queue[0]
 		queue = queue[1:]
 		for _, n := range pr.held[h] {
-			if k := n.Component; pr.comps[k][v] != nil && !reached[k] {
+			if k := n.Component.In(pr.pkg); pr.comps[k][v] != nil && !reached[k] {
 				reached[k] = true
 				queue = append(queue, k)
 			}
 		}
 	}
 	for h, ns := range pr.held {
-		if h != nil && !reached[h] && slices.ContainsFunc(ns, func(n *ir.NodeInst) bool { return n.Component == c }) {
+		if h != nil && !reached[h] && slices.ContainsFunc(ns, func(n *ir.NodeInst) bool { return n.Component.In(pr.pkg) == c }) {
 			return false
 		}
 	}
@@ -238,7 +241,7 @@ func (st *reactivityState) refreshCall(v *ir.Var) ir.Stmt {
 	if st.refresh == nil || st.refresh.page[v] == nil {
 		return nil
 	}
-	return &ir.CallStmt{Call: &ir.Call{Type: ir.TypVoid, Func: st.refresh.page[v]}}
+	return &ir.CallStmt{Call: &ir.Call{Type: ir.TypVoid, Func: ir.RefTo(st.refresh.page[v])}}
 }
 
 // fillPageRefresh writes each refresh's body, once every render slot and
@@ -282,7 +285,7 @@ func (st *reactivityState) fillPageRefresh() {
 			body := st.updaterStmts(props, slots, nil)
 			if lu := st.liveUpdaters(live, slots, nil); len(lu) > 0 {
 				n := len(body)
-				for n > 0 && isSlotRefire(body[n-1]) {
+				for n > 0 && isSlotRefire(st.pkg, body[n-1]) {
 					n--
 				}
 				body = append(body[:n:n], append(lu, body[n:]...)...)
@@ -306,15 +309,15 @@ func (st *reactivityState) handOn(held []*ir.NodeInst, owner reactivityOwner, v 
 	var out []ir.Stmt
 	var live []liveProp
 	for _, n := range held {
-		if st.refresh.comps[n.Component][v] == nil {
+		if st.refresh.comps[n.Component.In(st.pkg)][v] == nil {
 			continue
 		}
 		if st.refresh.fixed[n] {
 			out = append(out, &ir.CallStmt{Call: &ir.Call{
 				Type: ir.TypVoid,
-				Func: st.intrinsics[ir.NodeOpUpdateComponent],
+				Func: ir.RefTo(st.intrinsics[ir.NodeOpUpdateComponent]),
 				Args: []ir.CallArg{
-					{Value: handleRef(n.ID, handleType(n))},
+					{Value: handleRef(n.ID, handleType(st.pkg, n))},
 					{Value: &ir.Literal{Type: ir.TypString, Value: pageRefreshKey(v)}},
 					{Value: &ir.Literal{Type: ir.TypBool, Value: "true"}},
 				},

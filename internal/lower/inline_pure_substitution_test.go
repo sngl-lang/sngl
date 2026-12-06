@@ -23,7 +23,7 @@ func TestInlinePure_TransfersUnemittedHandler(t *testing.T) {
 				Name: "Styled",
 				Props: []ir.Arg{{
 					Name:  "content",
-					Value: &ir.Ident{Name: "text", Sym: textParam, Type: ir.TypString},
+					Value: &ir.Ident{Name: "text", Sym: ir.SymRef(textParam), Type: ir.TypString},
 				}},
 			},
 		},
@@ -37,7 +37,7 @@ func TestInlinePure_TransfersUnemittedHandler(t *testing.T) {
 		Name: "main",
 		Stmts: []ir.Stmt{&ir.NodeInst{
 			Name:      "btn",
-			Component: btn,
+			Component: ir.RefTo(btn),
 			Handlers:  []ir.EventHandler{clickHandler},
 		}},
 	}
@@ -95,7 +95,7 @@ func TestInlinePure_EmittedHandlerNotDoubleTransferred(t *testing.T) {
 		Name: "main",
 		Stmts: []ir.Stmt{&ir.NodeInst{
 			Name:      "Button",
-			Component: btn,
+			Component: ir.RefTo(btn),
 			Handlers:  []ir.EventHandler{clickHandler},
 		}},
 	}
@@ -130,7 +130,7 @@ func TestInlinePure_NonBubbleteaUnemittedHandlerTransferred(t *testing.T) {
 		Name: "main",
 		Stmts: []ir.Stmt{&ir.NodeInst{
 			Name:      "card",
-			Component: card,
+			Component: ir.RefTo(card),
 			Handlers:  []ir.EventHandler{clickHandler},
 		}},
 	}
@@ -188,7 +188,7 @@ func TestInlinePure_OmittedParamGetsZeroValue(t *testing.T) {
 			Name: "div",
 			Props: []ir.Arg{{
 				Name:  "data-flag",
-				Value: &ir.Ident{Name: "flag", Sym: flagParam, Type: ir.TypBool},
+				Value: &ir.Ident{Name: "flag", Sym: ir.SymRef(flagParam), Type: ir.TypBool},
 			}},
 		},
 	}
@@ -200,7 +200,7 @@ func TestInlinePure_OmittedParamGetsZeroValue(t *testing.T) {
 	// component main { wrap() }   — no flag arg passed
 	main := &ir.Component{
 		Name:  "main",
-		Stmts: []ir.Stmt{&ir.NodeInst{Name: "wrap", Component: wrap}},
+		Stmts: []ir.Stmt{&ir.NodeInst{Name: "wrap", Component: ir.RefTo(wrap)}},
 	}
 	pkg := &ir.Package{Components: []*ir.Component{wrap, main}}
 

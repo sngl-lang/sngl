@@ -490,7 +490,7 @@ func testItFreesWhatCHandsOver(t test.Test) {
 }
 
 -- testrun/bubbletea/go/app.sngl/_/1 --
-sha256:9d5e612c0638333580dade7e4ce7cb14
+sha256:ea2d23c6269af6eb7a06b8c22e5ce79f
 {
   "results": [
     {

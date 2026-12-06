@@ -209,7 +209,7 @@ sha256:ede15b710b1af8f79ea09beb757c0419
   ]
 }
 -- testrun/gtk4/c/app.sngl/main/1 --
-sha256:a621330ac235bf7061d65b5aa54626d0
+sha256:ddb6b028e9e471a4fae3425cb939cda6
 {
   "results": [
     {
@@ -219,7 +219,7 @@ sha256:a621330ac235bf7061d65b5aa54626d0
   ]
 }
 -- testrun/gtk4/c/boundary.sngl/main/1 --
-sha256:d57a6b9caca2756b2e01109ac7d6dbba
+sha256:67d6a6bb9e00cba3f5bec1f3c5d60b57
 {
   "results": [
     {
@@ -229,7 +229,7 @@ sha256:d57a6b9caca2756b2e01109ac7d6dbba
   ]
 }
 -- testrun/gtk4/c/return.sngl/main/1 --
-sha256:6700f447669b161e1903e6821dba6f7b
+sha256:6c33bd94e17d29980e83b577523c8450
 {
   "results": [
     {
@@ -239,7 +239,7 @@ sha256:6700f447669b161e1903e6821dba6f7b
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:156fd4bd144f017b83ba0a6bef189fec
+sha256:56273476f7725ab974f9abec58c95640
 {
   "results": [
     {
@@ -249,7 +249,7 @@ sha256:156fd4bd144f017b83ba0a6bef189fec
   ]
 }
 -- testrun/gtk4/go/boundary.sngl/main/1 --
-sha256:bbf6ef1f387371be5b3cd2707ff91136
+sha256:2b123ec4e88611d699e04963b7ffc1af
 {
   "results": [
     {

@@ -35,10 +35,10 @@ func usesAssets(pkg *ir.Package) bool {
 		if ir.IsShapeContainer(ni) {
 			return true
 		}
-		if ni.Component == nil {
+		if ni.Component.In(pkg) == nil {
 			return false
 		}
-		switch ni.Component.Intrinsic {
+		switch ni.Component.In(pkg).Intrinsic {
 		case assetImageIntrinsic, remoteImageIntrinsic, imageIntrinsic:
 			return true
 		}

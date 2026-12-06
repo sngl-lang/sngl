@@ -22,7 +22,7 @@ var passEventTriggers = pass{
 	apply: func(pkg *ir.Package, _ Features, opts Options) error {
 		_ = ir.Walk(pkg, func(n ir.Node) error {
 			if call, ok := n.(*ir.Call); ok && call.Event != "" && call.Receiver != nil {
-				rewriteEventTrigger(call, opts)
+				rewriteEventTrigger(pkg, call, opts)
 			}
 			return nil
 		})
@@ -30,12 +30,12 @@ var passEventTriggers = pass{
 	},
 }
 
-func rewriteEventTrigger(call *ir.Call, opts Options) {
+func rewriteEventTrigger(pkg *ir.Package, call *ir.Call, opts Options) {
 	t := call.Receiver.ExprType()
 	if t == nil || t.Kind != ir.TypeComponent {
 		return
 	}
-	comp, ok := t.Decl.(*ir.Component)
+	comp, ok := t.Decl.In(pkg).(*ir.Component)
 	if !ok {
 		return
 	}
@@ -74,7 +74,7 @@ func rewriteEventTrigger(call *ir.Call, opts Options) {
 			args = append(args, ir.CallArg{Value: call.Args[i].Value})
 		}
 	}
-	call.Func, call.Args, call.Event, call.Receiver = trig, args, "", nil
+	call.Func, call.Args, call.Event, call.Receiver = ir.RefTo(trig), args, "", nil
 }
 
 // verifyTriggersReached refuses a test's call of a trigger that hands it
@@ -90,10 +90,10 @@ func verifyTriggersReached(pkg *ir.Package) error {
 		}
 		_ = ir.Walk(fn.Block, func(n ir.Node) error {
 			c, ok := n.(*ir.Call)
-			if !ok || c.Func == nil || c.Func.Trigger == "" || len(c.Args) >= len(c.Func.Params) {
+			if !ok || c.Func.In(pkg) == nil || c.Func.In(pkg).Trigger == "" || len(c.Args) >= len(c.Func.In(pkg).Params) {
 				return nil
 			}
-			bad = fmt.Errorf("%s: %s", exprPos(c), unreachedTrigger(c.Func.Trigger))
+			bad = fmt.Errorf("%s: %s", exprPos(c), unreachedTrigger(c.Func.In(pkg).Trigger))
 			return ir.SkipAll
 		})
 		if bad != nil {

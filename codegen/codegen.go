@@ -51,7 +51,7 @@ type LangTranslator interface {
 
 	GenerateIdentifier(name *ir.Ident) string
 
-	TranslateIRLiteral(e ir.Expr) string
+	TranslateIRLiteral(pkg *ir.Package, e ir.Expr) string
 
 	ExportName(name string) string
 

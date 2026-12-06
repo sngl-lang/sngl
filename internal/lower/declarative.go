@@ -33,9 +33,9 @@ func lowerDeclarative(pkg *ir.Package, caps Features, _ Options) error {
 	st := newDeclarativeState(pkg, caps)
 	st.seedCounter(pkg)
 	for _, comp := range pkg.Components {
-		st.hosted = comp.Family
+		st.hosted = comp.Family.In(pkg)
 		comp.Stmts = st.processStmts(comp.Stmts, &comp.Funcs)
-		destroyBuiltInstances(comp, st)
+		destroyBuiltInstances(pkg, comp, st)
 	}
 	// The package body's parent is the application: each node there is
 	// attached to it (ir.AppParent), and what that means is the platform's.
@@ -48,6 +48,9 @@ func lowerDeclarative(pkg *ir.Package, caps Features, _ Options) error {
 }
 
 type declarativeState struct {
+	// pkg is the package the pass runs over, which references are read under.
+	pkg *ir.Package
+
 	// hosted is the family the position being lowered accepts, which a
 	// component taking the family it is placed in is a member of
 	// (rendersAsType).
@@ -90,7 +93,7 @@ type declarativeState struct {
 }
 
 func newDeclarativeState(pkg *ir.Package, caps Features) *declarativeState {
-	st := &declarativeState{language: caps.language, liftHandlers: !caps.Lambda, instanceRecords: hasInstanceRuntime(caps), intrinsics: map[string]*ir.Func{}, connect: programConnect(pkg, caps.connect), places: placesRead(pkg)}
+	st := &declarativeState{pkg: pkg, language: caps.language, liftHandlers: !caps.Lambda, instanceRecords: hasInstanceRuntime(caps), intrinsics: map[string]*ir.Func{}, connect: programConnect(pkg, caps.connect), places: placesRead(pkg)}
 	for _, op := range ir.NodeOps {
 		st.intrinsics[op] = nodeOpFunc(op)
 	}
@@ -248,7 +251,7 @@ func (st *declarativeState) processStmts(stmts []ir.Stmt, funcs *[]*ir.Func) []i
 // container rather than orphaned as top-level widgets.
 func (st *declarativeState) processStmtsForParent(stmts []ir.Stmt, funcs *[]*ir.Func, parent *ir.Ident) []ir.Stmt {
 	if parent != nil {
-		defer st.within(hostedBy(parent.Type))()
+		defer st.within(hostedBy(st.pkg, parent.Type))()
 	}
 	var out []ir.Stmt
 	for _, s := range stmts {
@@ -312,13 +315,13 @@ func (st *declarativeState) lowerNodeIntoStmts(n *ir.NodeInst, funcs *[]*ir.Func
 	// real factory. Native/platform components and empty stdlib wrappers
 	// (`text`, `button`, etc.) keep flowing through the CreateNode path:
 	// they ARE the platform elements at the leaves of the tree.
-	if n.Component != nil && hasRealComponentBody(n.Component) {
+	if n.Component.In(st.pkg) != nil && hasRealComponentBody(n.Component.In(st.pkg)) {
 		return st.lowerComponentNodeIntoStmts(n, id)
 	}
 
 	var stmts []ir.Stmt
 
-	varType := handleType(n)
+	varType := handleType(st.pkg, n)
 	ref := func() *ir.Ident { return handleRef(id, varType) }
 
 	// 1. createNode — a canvas rides across on the statement that replaces it,
@@ -327,7 +330,7 @@ func (st *declarativeState) lowerNodeIntoStmts(n *ir.NodeInst, funcs *[]*ir.Func
 	// the back-pointer the flattening is where the drawing is lost.
 	create := &ir.Call{
 		Type: varType,
-		Func: st.intrinsics["CreateNode"],
+		Func: ir.RefTo(st.intrinsics["CreateNode"]),
 		Args: []ir.CallArg{
 			{Value: &ir.Literal{Type: ir.TypString, Value: n.Name}},
 		},
@@ -350,7 +353,7 @@ func (st *declarativeState) lowerNodeIntoStmts(n *ir.NodeInst, funcs *[]*ir.Func
 	for _, p := range n.Props {
 		stmts = append(stmts, &ir.Assign{
 			Target: &ir.Select{
-				Type:    propType(n, p.Name, p.Value),
+				Type:    propType(st.pkg, n, p.Name, p.Value),
 				Operand: &ir.Ident{Name: id, Type: varType, IsElementRef: true},
 				Field:   p.Name,
 			},
@@ -373,7 +376,7 @@ func (st *declarativeState) lowerNodeIntoStmts(n *ir.NodeInst, funcs *[]*ir.Func
 		// Whichever form it takes: a closure is what a handler inside a
 		// component instance becomes, and a test names it by this too.
 		h.Func.Lowered.ComponentEvent = h.ComponentEvent
-		captures := analyzeCaptures(h.Func.Block, h.Func.Params)
+		captures := analyzeCaptures(st.pkg, h.Func.Block, h.Func.Params)
 		switch {
 		case st.liftHandlers && len(captures) > 0:
 			// NoLambda is on and the body has free vars → lift the handler
@@ -381,7 +384,7 @@ func (st *declarativeState) lowerNodeIntoStmts(n *ir.NodeInst, funcs *[]*ir.Func
 			// synthesized struct + Func to pkg, so we don't push h.Func into
 			// *funcs ourselves.
 			cl := st.lifter.Lift(h.Func.Block, h.Func.Params, h.Func.Return, nil)
-			cl.Func.Lowered.ComponentEvent = h.ComponentEvent
+			cl.Func.In(st.pkg).Lowered.ComponentEvent = h.ComponentEvent
 			handlerArg = cl
 		case st.inlineHandlers || capturesPerIteration(captures):
 			// Closure-supporting target whose handler body reads a
@@ -399,7 +402,7 @@ func (st *declarativeState) lowerNodeIntoStmts(n *ir.NodeInst, funcs *[]*ir.Func
 			h.Func.Lowered.Event = h.Name
 			h.Func.Lowered.Node = id
 			*funcs = append(*funcs, h.Func)
-			handlerArg = &ir.Ident{Name: handlerName, Type: h.Func.SymType(), Sym: h.Func}
+			handlerArg = &ir.Ident{Name: handlerName, Type: h.Func.SymType(), Sym: ir.SymRef(h.Func)}
 		}
 
 		args := []ir.CallArg{
@@ -411,14 +414,14 @@ func (st *declarativeState) lowerNodeIntoStmts(n *ir.NodeInst, funcs *[]*ir.Func
 			args = append(args, ir.CallArg{Value: connect})
 		}
 		stmts = append(stmts, &ir.CallStmt{
-			Call: &ir.Call{Type: ir.TypVoid, Func: st.intrinsics["AttachHandler"], Args: args},
+			Call: &ir.Call{Type: ir.TypVoid, Func: ir.RefTo(st.intrinsics["AttachHandler"]), Args: args},
 		})
 	}
 
 	// 4. children — recurse, then appendChild parent → child. A canvas's are
 	// shapes and are not flattened: they are not widgets, there is nothing to
 	// create for one, and an id spent on one shifts every id after it.
-	defer st.within(hostedBy(varType))()
+	defer st.within(hostedBy(st.pkg, varType))()
 	for _, c := range ir.WidgetChildren(n) {
 		switch cn := c.(type) {
 		case *ir.NodeInst:
@@ -439,10 +442,10 @@ func (st *declarativeState) lowerNodeIntoStmts(n *ir.NodeInst, funcs *[]*ir.Func
 // createNode op's second operand, or nil for a node whose platform makes it
 // itself.
 func (st *declarativeState) made(n *ir.NodeInst) ir.Expr {
-	if n.Component == nil || n.Component.Protocol == nil || n.Component.Protocol.Create == nil {
+	if n.Component.In(st.pkg) == nil || n.Component.In(st.pkg).Protocol == nil || n.Component.In(st.pkg).Protocol.Create == nil {
 		return nil
 	}
-	made, err := protocolSplice(n.Component.Protocol.Create, nil, st.language)
+	made, err := protocolSplice(st.pkg, n.Component.In(st.pkg).Protocol.Create, nil, st.language)
 	if err != nil && st.err == nil {
 		st.err = fmt.Errorf("%s: %w", n.Name, err)
 	}
@@ -455,16 +458,16 @@ func (st *declarativeState) made(n *ir.NodeInst) ir.Expr {
 // declares no protocol and its platform connects it itself. The platform's
 // connect is handed the event under the name its host knows it by.
 func (st *declarativeState) connected(n *ir.NodeInst, event string, node ir.Expr) ir.Expr {
-	if n.Component == nil || n.Component.Protocol == nil {
+	if n.Component.In(st.pkg) == nil || n.Component.In(st.pkg).Protocol == nil {
 		return nil
 	}
-	fn, args := n.Component.Protocol.Handler(event), []ir.Expr{node}
+	fn, args := n.Component.In(st.pkg).Protocol.Handler(event), []ir.Expr{node}
 	if fn == nil {
 		// The platform's connect is for an event the node declares. One it
 		// does not is a spliced component's, its two-way prop's change, which
 		// the component's own body raises and no signal of the node's does.
 		var declared *ir.EventDecl
-		for _, e := range n.Component.Events {
+		for _, e := range n.Component.In(st.pkg).Events {
 			if e.Name == event {
 				declared = e
 			}
@@ -478,7 +481,7 @@ func (st *declarativeState) connected(n *ir.NodeInst, event string, node ir.Expr
 		}
 		fn, args = st.connect, append(args, &ir.Literal{Type: ir.TypString, Value: name})
 	}
-	connect, err := protocolSplice(fn, args, st.language)
+	connect, err := protocolSplice(st.pkg, fn, args, st.language)
 	if err != nil && st.err == nil {
 		st.err = fmt.Errorf("%s: %w", n.Name, err)
 	}
@@ -501,20 +504,25 @@ func (st *declarativeState) connected(n *ir.NodeInst, event string, node ir.Expr
 //
 // language is the build's (Features.language): a call of a C declaration
 // with a spelling in it is called through that and not converted.
-func protocolSplice(fn *ir.Func, args []ir.Expr, language string) (ir.Expr, error) {
+func protocolSplice(pkg *ir.Package, fn *ir.Func, args []ir.Expr, language string) (ir.Expr, error) {
+	// A platform's protocol function is found on the library as it was
+	// loaded (Features.connect, Features.platform), which is the checked
+	// one: its parameters are not the ones the build's copy of its body
+	// names.
+	fn = ir.Of(pkg, fn)
 	body := spliceBody(fn)
 	if body == nil {
 		return nil, fmt.Errorf("#[gen.protocol(%s)] %s is spliced where its op is made, so its body is one return or one call", fn.Protocol, fn.Name)
 	}
-	spliced := bindSplice(fn, body, args)
-	if c, ok := spliced.(*ir.Call); ok && c.Func != nil && c.Receiver == nil && c.Func.Foreign.Name == "" && c.Func.Intrinsic == "" && spliceBody(c.Func) != nil && len(c.Args) == len(c.Func.Params) {
+	spliced := bindSplice(pkg, fn, body, args)
+	if c, ok := spliced.(*ir.Call); ok && c.Func.In(pkg) != nil && c.Receiver == nil && c.Func.In(pkg).Foreign.Name == "" && c.Func.In(pkg).Intrinsic == "" && spliceBody(c.Func.In(pkg)) != nil && len(c.Args) == len(c.Func.In(pkg).Params) {
 		inner := make([]ir.Expr, len(c.Args))
 		for i, a := range c.Args {
 			inner[i] = a.Value
 		}
-		spliced = bindSplice(c.Func, spliceBody(c.Func), inner)
+		spliced = bindSplice(pkg, c.Func.In(pkg), spliceBody(c.Func.In(pkg)), inner)
 	}
-	return marshalSpliced(spliced, language)
+	return marshalSpliced(pkg, spliced, language)
 }
 
 // spliceBody is fn's one return value or one call, or nil.
@@ -532,7 +540,7 @@ func spliceBody(fn *ir.Func) ir.Expr {
 
 // bindSplice is a copy of body, fn's, with each of fn's parameters args
 // reaches bound to its argument.
-func bindSplice(fn *ir.Func, body ir.Expr, args []ir.Expr) ir.Expr {
+func bindSplice(pkg *ir.Package, fn *ir.Func, body ir.Expr, args []ir.Expr) ir.Expr {
 	bound := map[ir.Symbol]ir.Expr{}
 	for i, arg := range args {
 		bound[fn.Params[i]] = arg
@@ -542,10 +550,10 @@ func bindSplice(fn *ir.Func, body ir.Expr, args []ir.Expr) ir.Expr {
 	// library function nothing calls is not one of the program's.
 	_ = ir.Rewrite(spliced, func(n ir.Node) (ir.Node, error) {
 		if id, ok := n.(*ir.Ident); ok {
-			if arg, ok := bound[id.Sym]; ok {
+			if arg, ok := bound[id.Sym.In(pkg)]; ok {
 				return ir.CloneExprSharingDecls(arg), nil
 			}
-			if v, ok := id.Sym.(*ir.Var); ok && v.Builtin == ir.BuiltinNull {
+			if v, ok := id.Sym.In(pkg).(*ir.Var); ok && v.Builtin == ir.BuiltinNull {
 				return &ir.Literal{Type: ir.TypNull}, nil
 			}
 		}
@@ -559,10 +567,10 @@ func bindSplice(fn *ir.Func, body ir.Expr, args []ir.Expr) ir.Expr {
 // #[gen.protocol(op)] function does with the two rides along as the last
 // operand; a component made through a create and declaring no append takes
 // no child.
-func childOp(intrinsic *ir.Func, op ir.ProtocolOp, parent, child ir.Expr, language string) (*ir.CallStmt, error) {
+func childOp(pkg *ir.Package, intrinsic *ir.Func, op ir.ProtocolOp, parent, child ir.Expr, language string) (*ir.CallStmt, error) {
 	call := &ir.Call{
 		Type: ir.TypVoid,
-		Func: intrinsic,
+		Func: ir.RefTo(intrinsic),
 		Args: []ir.CallArg{{Value: parent}, {Value: child}},
 	}
 	stmt := &ir.CallStmt{Call: call}
@@ -570,11 +578,11 @@ func childOp(intrinsic *ir.Func, op ir.ProtocolOp, parent, child ir.Expr, langua
 	if t == nil {
 		return stmt, nil
 	}
-	comp, _ := t.Decl.(*ir.Component)
+	comp, _ := t.Decl.In(pkg).(*ir.Component)
 	if comp == nil || comp.Protocol == nil {
 		return stmt, nil
 	}
-	if isNoWidget(child) {
+	if isNoWidget(pkg, child) {
 		return stmt, nil
 	}
 	fn := comp.Protocol.Op(op)
@@ -584,7 +592,7 @@ func childOp(intrinsic *ir.Func, op ir.ProtocolOp, parent, child ir.Expr, langua
 		}
 		return stmt, nil
 	}
-	spliced, err := protocolSplice(fn, []ir.Expr{parent, child}, language)
+	spliced, err := protocolSplice(pkg, fn, []ir.Expr{parent, child}, language)
 	if err != nil {
 		return stmt, fmt.Errorf("%s: %w", comp.Name, err)
 	}
@@ -597,12 +605,12 @@ func childOp(intrinsic *ir.Func, op ir.ProtocolOp, parent, child ir.Expr, langua
 // does: a node the platform reads off the tree rather than builds, such as
 // gtk4's span, a piece of its flow's markup. Nothing is put into the parent
 // for it.
-func isNoWidget(child ir.Expr) bool {
+func isNoWidget(pkg *ir.Package, child ir.Expr) bool {
 	t := child.ExprType()
 	if t == nil {
 		return false
 	}
-	comp, _ := t.Decl.(*ir.Component)
+	comp, _ := t.Decl.In(pkg).(*ir.Component)
 	return comp != nil && comp.Intrinsic != "" && comp.Protocol == nil
 }
 
@@ -630,9 +638,9 @@ func hasRealComponentBody(comp *ir.Component) bool {
 // `children` prop earlier in the pipeline.
 func (st *declarativeState) componentCreateCall(n *ir.NodeInst) *ir.Call {
 	compIdent := &ir.Ident{
-		Name: n.Component.Name,
-		Sym:  n.Component,
-		Type: &ir.Type{Kind: ir.TypeComponent, Decl: n.Component},
+		Name: n.Component.In(st.pkg).Name,
+		Sym:  ir.SymRef(n.Component.In(st.pkg)),
+		Type: &ir.Type{Kind: ir.TypeComponent, Decl: ir.SymRef(n.Component.In(st.pkg))},
 	}
 	fields := make([]ir.FieldInit, 0, len(n.Props))
 	for _, p := range n.Props {
@@ -646,11 +654,11 @@ func (st *declarativeState) componentCreateCall(n *ir.NodeInst) *ir.Call {
 		})
 	}
 	return &ir.Call{
-		Type: handleType(n),
-		Func: st.intrinsics[ir.NodeOpCreateComponent],
+		Type: handleType(st.pkg, n),
+		Func: ir.RefTo(st.intrinsics[ir.NodeOpCreateComponent]),
 		Args: []ir.CallArg{
 			{Value: compIdent},
-			{Value: &ir.StructLit{Type: propsRecordType(n.Component, fields), Fields: fields}},
+			{Value: &ir.StructLit{Type: propsRecordType(n.Component.In(st.pkg), fields), Fields: fields}},
 		},
 	}
 }
@@ -669,11 +677,11 @@ func (st *declarativeState) componentRootBinding(n *ir.NodeInst) []ir.Stmt {
 // (places) has the parent bound under its place name first, for the rebuild
 // to put the new instance back into.
 func (st *declarativeState) appendChildStmt(parent ir.Expr, child *ir.NodeInst) []ir.Stmt {
-	stmt, err := childOp(st.intrinsics[ir.NodeOpAppendChild], ir.ProtocolAppend, parent, st.attachRef(child), st.language)
+	stmt, err := childOp(st.pkg, st.intrinsics[ir.NodeOpAppendChild], ir.ProtocolAppend, parent, st.attachRef(child), st.language)
 	if err != nil && st.err == nil {
 		st.err = err
 	}
-	if child.Component == nil || !st.places[ir.InstancePlaceName(child.ID)] {
+	if child.Component.In(st.pkg) == nil || !st.places[ir.InstancePlaceName(child.ID)] {
 		return []ir.Stmt{stmt}
 	}
 	place := &ir.Var{Name: ir.InstancePlaceName(child.ID), Type: parent.ExprType(), Synthesized: true}
@@ -699,9 +707,9 @@ func placesRead(pkg *ir.Package) map[string]bool {
 // typed as what it is: the node, or the node an instance renders as.
 func (st *declarativeState) attachRef(n *ir.NodeInst) *ir.Ident {
 	if st.attachName(n) != n.ID {
-		return handleRef(st.attachName(n), rendersAsType(n.Component, st.hosted))
+		return handleRef(st.attachName(n), rendersAsType(st.pkg, n.Component.In(st.pkg), st.hosted))
 	}
-	return handleRef(n.ID, handleType(n))
+	return handleRef(n.ID, handleType(st.pkg, n))
 }
 
 func (st *declarativeState) lowerComponentNodeIntoStmts(n *ir.NodeInst, id string) []ir.Stmt {
@@ -712,7 +720,7 @@ func (st *declarativeState) lowerComponentNodeIntoStmts(n *ir.NodeInst, id strin
 
 	instance := &ir.LocalVar{
 		Name: id,
-		Type: &ir.Type{Kind: ir.TypeComponent, Decl: n.Component},
+		Type: &ir.Type{Kind: ir.TypeComponent, Decl: ir.SymRef(n.Component.In(st.pkg))},
 		Init: createCall,
 	}
 	// On a target whose instance is still a method returning a widget, the one
@@ -729,17 +737,17 @@ func (st *declarativeState) lowerComponentNodeIntoStmts(n *ir.NodeInst, id strin
 
 // componentRootLocal binds the node the instance named id renders as.
 func (st *declarativeState) componentRootLocal(n *ir.NodeInst, id string) *ir.LocalVar {
-	t := rendersAsType(n.Component, st.hosted)
-	args := []ir.CallArg{{Value: handleRef(id, handleType(n))}}
+	t := rendersAsType(st.pkg, n.Component.In(st.pkg), st.hosted)
+	args := []ir.CallArg{{Value: handleRef(id, handleType(st.pkg, n))}}
 	// The copy an instance stands in is what a test finds one copy of it by,
 	// and a reused instance is handed its new one before its root is bound.
-	if key := n.Prop(ir.CopyProp); key != nil && n.Component.KeyedCopy {
+	if key := n.Prop(ir.CopyProp); key != nil && n.Component.In(st.pkg).KeyedCopy {
 		args = append(args, ir.CallArg{Value: deepCloneExpr(key)})
 	}
 	return &ir.LocalVar{
 		Name: st.attachName(n),
 		Type: t,
-		Init: &ir.Call{Type: t, Func: st.intrinsics[ir.NodeOpComponentRoot], Args: args},
+		Init: &ir.Call{Type: t, Func: ir.RefTo(st.intrinsics[ir.NodeOpComponentRoot]), Args: args},
 	}
 }
 
@@ -748,7 +756,7 @@ func (st *declarativeState) componentRootLocal(n *ir.NodeInst, id string) *ir.Lo
 // used to do, and every platform then handed its container an object that is
 // not a node.
 func (st *declarativeState) attachName(n *ir.NodeInst) string {
-	if st.instanceRecords && n != nil && n.Component != nil && hasRealComponentBody(n.Component) {
+	if st.instanceRecords && n != nil && n.Component.In(st.pkg) != nil && hasRealComponentBody(n.Component.In(st.pkg)) {
 		return n.ID + ir.InstanceRootSuffix
 	}
 	return n.ID
@@ -796,8 +804,8 @@ func newDeclarativeStateForSlot(pkg *ir.Package, caps Features) *declarativeStat
 //
 // Only the build's own top level: an instance a render slot creates is held
 // by that slot's registry, which destroyHeld already empties.
-func destroyBuiltInstances(comp *ir.Component, st *declarativeState) {
-	if comp == nil || !comp.RuntimeInstance {
+func destroyBuiltInstances(pkg *ir.Package, comp *ir.Component, st *declarativeState) {
+	if comp == nil || !ir.RuntimeInstance(st.pkg, comp) {
 		return
 	}
 	var destroys []ir.Stmt
@@ -821,12 +829,12 @@ func destroyBuiltInstances(comp *ir.Component, st *declarativeState) {
 			continue
 		}
 		call, ok := lv.Init.(*ir.Call)
-		if !ok || call.Func == nil || call.Func.Intrinsic != ir.NodeOpCreateComponent {
+		if !ok || call.Func.In(pkg) == nil || call.Func.In(pkg).Intrinsic != ir.NodeOpCreateComponent {
 			continue
 		}
 		destroys = append([]ir.Stmt{&ir.CallStmt{Call: &ir.Call{
 			Type: ir.TypVoid,
-			Func: st.intrinsics[ir.NodeOpDestroyComponent],
+			Func: ir.RefTo(st.intrinsics[ir.NodeOpDestroyComponent]),
 			Args: []ir.CallArg{{Value: handleRef(lv.Name, lv.Type)}},
 		}}}, destroys...)
 	}

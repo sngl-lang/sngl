@@ -12,7 +12,7 @@ import (
 // language has an opinion about that -- each platform registers its own
 // async.do.
 func init() {
-	codegen.RegisterIntrinsic(langGo, lower.AsyncStartIntrinsic, func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterIntrinsic(langGo, lower.AsyncStartIntrinsic, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		if len(args) != 1 {
 			return "", nil
 		}

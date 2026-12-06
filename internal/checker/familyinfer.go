@@ -53,7 +53,7 @@ func (c *checker) inferComponentFamilies() {
 	// A call site's specialization is a copy of the declaration, and one taken
 	// before the fixed point ran holds the family the declaration had then.
 	for spec, decl := range c.specOrigin {
-		spec.Family = decl.Family
+		spec.Family = ir.RefTo(decl.Family.In(c.pkg))
 	}
 	c.inferFamilies, c.specOrigin = nil, nil
 }
@@ -74,7 +74,7 @@ func (c *checker) settleFamily(comp *ir.Component, pending map[*ir.Component]boo
 	case 0:
 		return false
 	case 1:
-		comp.Family = found[0]
+		comp.Family = ir.RefTo(found[0])
 		c.declPkg().NoteFamilyKind(found[0])
 		c.checkFamilyMember(comp)
 		return true
@@ -130,10 +130,10 @@ func (c *checker) familyEvidence(stmts []ir.Stmt, pending map[*ir.Component]bool
 			switch {
 			// A node crossing into this body says it is not of the family the
 			// body is, so it is no evidence of which that is.
-			case s.Component == nil, s.Crosses:
-			case s.Component.Family != nil:
-				note(s.Component.Family)
-			case pending[s.Component]:
+			case s.Component.In(c.pkg) == nil, s.Crosses:
+			case s.Component.In(c.pkg).Family.In(c.pkg) != nil:
+				note(s.Component.In(c.pkg).Family.In(c.pkg))
+			case pending[s.Component.In(c.pkg)]:
 				unsettled = true
 			}
 		}

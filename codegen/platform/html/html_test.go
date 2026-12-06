@@ -53,8 +53,7 @@ func generateHTMLRooted(t *testing.T, doc *ast.Document, pkg *ir.Package, root s
 
 	gen := &Generator{}
 	caps := codegen.CapsOrNone(lang.LanguageIdentifier(), gen.PlatformIdentifier())
-	pkg, opts := testutil.RootAt(pkg, root)
-	pkg = ir.ClonePackage(pkg)
+	pkg, opts := testutil.RootAt(ir.BuildOf(pkg, gen.PlatformIdentifier(), lang.LanguageIdentifier()), root)
 	if err := optimize.Optimize(pkg, &optimize.Config{
 		Platform: gen.PlatformIdentifier(),
 		Language: lang.LanguageIdentifier(),
@@ -109,7 +108,7 @@ func generateHTML(t *testing.T, path string) string {
 
 	gen := &Generator{}
 	caps := codegen.CapsOrNone(lang.LanguageIdentifier(), gen.PlatformIdentifier())
-	pkg = ir.ClonePackage(pkg)
+	pkg = ir.BuildOf(pkg, gen.PlatformIdentifier(), lang.LanguageIdentifier())
 	if err := optimize.Optimize(pkg, &optimize.Config{
 		Platform: gen.PlatformIdentifier(),
 		Language: lang.LanguageIdentifier(),
@@ -279,7 +278,7 @@ ui.window {
 	lang := codegen.LookupLang("none")
 	gen := &Generator{}
 	caps := codegen.CapsOrNone(lang.LanguageIdentifier(), gen.PlatformIdentifier())
-	pkg = ir.ClonePackage(pkg)
+	pkg = ir.BuildOf(pkg, gen.PlatformIdentifier(), lang.LanguageIdentifier())
 	if err := optimize.Optimize(pkg, &optimize.Config{
 		Platform: gen.PlatformIdentifier(),
 		Language: lang.LanguageIdentifier(),

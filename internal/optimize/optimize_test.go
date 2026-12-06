@@ -306,7 +306,7 @@ component main node {
 				if !ok {
 					t.Fatalf("left value is %T, want *ir.StructLit", val)
 				}
-				if inner.Def == nil {
+				if inner.Def.In(pkg) == nil {
 					t.Error("nested struct in an option field lost its Def after folding")
 				}
 			}

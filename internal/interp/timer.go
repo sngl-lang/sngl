@@ -55,7 +55,7 @@ type MountedTimer struct {
 // deadlines, and taking the mount down over it would make a bad interval fatal
 // where a bad prop anywhere else is not.
 func timerOf(inst *ir.NodeInst, env *Env, key Key) (MountedTimer, bool) {
-	if inst == nil || inst.Component == nil || inst.Component.Intrinsic != TickIntrinsic {
+	if inst == nil || inst.Component.Raw == nil || inst.Component.Raw.Intrinsic != TickIntrinsic {
 		return MountedTimer{}, false
 	}
 	t := MountedTimer{Key: key, Env: env}

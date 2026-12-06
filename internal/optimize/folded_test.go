@@ -24,7 +24,7 @@ func TestImportedPackageIsFoldedOncePerConfig(t *testing.T) {
 			t.Fatal(d.Error())
 		}
 	}
-	pkg := ir.ClonePackage(checked)
+	pkg := ir.BuildOf(checked, "html", "js")
 	cfg := &Config{Platform: "html", Language: "js"}
 	if err := Optimize(pkg, cfg); err != nil {
 		t.Fatal(err)

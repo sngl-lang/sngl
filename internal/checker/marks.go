@@ -389,7 +389,7 @@ func markArgKind(t *ir.Type) (argKind, []string) {
 }
 
 func enumMemberNames(t *ir.Type) []string {
-	ed, ok := t.Decl.(*ir.EnumDef)
+	ed, ok := t.Decl.Raw.(*ir.EnumDef)
 	if !ok {
 		return nil
 	}

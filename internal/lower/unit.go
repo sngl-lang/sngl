@@ -21,7 +21,7 @@ func lowerUnit(pkg *ir.Package, _ Features, _ Options) error {
 	if pkg == nil {
 		return nil
 	}
-	rewrite := func(e ir.Expr) ir.Expr { return rewriteUnitExpr(e) }
+	rewrite := func(e ir.Expr) ir.Expr { return rewriteUnitExpr(pkg, e) }
 	walkPackage(pkg, walkFuncs{
 		expr:  rewrite,
 		stmts: func(stmts []ir.Stmt) []ir.Stmt { return rewriteStmtExprs(stmts, rewrite) },
@@ -29,72 +29,72 @@ func lowerUnit(pkg *ir.Package, _ Features, _ Options) error {
 	return nil
 }
 
-func rewriteUnitExpr(e ir.Expr) ir.Expr {
+func rewriteUnitExpr(pkg *ir.Package, e ir.Expr) ir.Expr {
 	if e == nil {
 		return nil
 	}
 	switch x := e.(type) {
 	case *ir.Literal:
 		if x.Type != nil && x.Type.Kind == ir.TypeUnit {
-			if scaled, ok := scaleUnitLiteral(x); ok {
+			if scaled, ok := scaleUnitLiteral(pkg, x); ok {
 				return scaled
 			}
 		}
 	case *ir.Binary:
-		x.Left = rewriteUnitExpr(x.Left)
-		x.Right = rewriteUnitExpr(x.Right)
+		x.Left = rewriteUnitExpr(pkg, x.Left)
+		x.Right = rewriteUnitExpr(pkg, x.Right)
 	case *ir.Unary:
-		x.Operand = rewriteUnitExpr(x.Operand)
+		x.Operand = rewriteUnitExpr(pkg, x.Operand)
 	case *ir.Ternary:
-		x.Cond = rewriteUnitExpr(x.Cond)
-		x.Then = rewriteUnitExpr(x.Then)
-		x.Else = rewriteUnitExpr(x.Else)
+		x.Cond = rewriteUnitExpr(pkg, x.Cond)
+		x.Then = rewriteUnitExpr(pkg, x.Then)
+		x.Else = rewriteUnitExpr(pkg, x.Else)
 	case *ir.MatchExpr:
 		if x.Subject != nil {
-			x.Subject = rewriteUnitExpr(x.Subject)
+			x.Subject = rewriteUnitExpr(pkg, x.Subject)
 		}
 		for _, arm := range x.Arms {
 			for j := range arm.Patterns {
-				arm.Patterns[j] = rewriteUnitExpr(arm.Patterns[j])
+				arm.Patterns[j] = rewriteUnitExpr(pkg, arm.Patterns[j])
 			}
-			arm.Value = rewriteUnitExpr(arm.Value)
+			arm.Value = rewriteUnitExpr(pkg, arm.Value)
 		}
 	case *ir.Call:
 		if x.Receiver != nil {
-			x.Receiver = rewriteUnitExpr(x.Receiver)
+			x.Receiver = rewriteUnitExpr(pkg, x.Receiver)
 		}
 		for i := range x.Args {
-			x.Args[i].Value = rewriteUnitExpr(x.Args[i].Value)
+			x.Args[i].Value = rewriteUnitExpr(pkg, x.Args[i].Value)
 		}
 	case *ir.Conversion:
-		x.Operand = rewriteUnitExpr(x.Operand)
+		x.Operand = rewriteUnitExpr(pkg, x.Operand)
 	case *ir.CConvert:
-		x.Operand = rewriteUnitExpr(x.Operand)
+		x.Operand = rewriteUnitExpr(pkg, x.Operand)
 	case *ir.Select:
-		x.Operand = rewriteUnitExpr(x.Operand)
+		x.Operand = rewriteUnitExpr(pkg, x.Operand)
 	case *ir.Index:
-		x.Operand = rewriteUnitExpr(x.Operand)
-		x.Idx = rewriteUnitExpr(x.Idx)
+		x.Operand = rewriteUnitExpr(pkg, x.Operand)
+		x.Idx = rewriteUnitExpr(pkg, x.Idx)
 	case *ir.ListLit:
 		for i := range x.Elems {
-			x.Elems[i] = rewriteUnitExpr(x.Elems[i])
+			x.Elems[i] = rewriteUnitExpr(pkg, x.Elems[i])
 		}
 	case *ir.StructLit:
 		for i := range x.Fields {
 			if x.Fields[i].Value != nil {
-				x.Fields[i].Value = rewriteUnitExpr(x.Fields[i].Value)
+				x.Fields[i].Value = rewriteUnitExpr(pkg, x.Fields[i].Value)
 			}
 		}
 	case *ir.Spread:
-		x.Operand = rewriteUnitExpr(x.Operand)
+		x.Operand = rewriteUnitExpr(pkg, x.Operand)
 	case *ir.MapLitIR:
 		for i := range x.Entries {
-			x.Entries[i].Key = rewriteUnitExpr(x.Entries[i].Key)
-			x.Entries[i].Value = rewriteUnitExpr(x.Entries[i].Value)
+			x.Entries[i].Key = rewriteUnitExpr(pkg, x.Entries[i].Key)
+			x.Entries[i].Value = rewriteUnitExpr(pkg, x.Entries[i].Value)
 		}
 	case *ir.Lambda:
 		if x.Func != nil {
-			x.Func.Block = rewriteStmtExprs(x.Func.Block, rewriteUnitExpr)
+			x.Func.Block = rewriteStmtExprs(x.Func.Block, func(e ir.Expr) ir.Expr { return rewriteUnitExpr(pkg, e) })
 		}
 	case *ir.Ident, *ir.ContextRead, *ir.SlotEmpty:
 		// Terminal — no unit-typed sub-expressions to rewrite.
@@ -116,11 +116,11 @@ func rewriteUnitExpr(e ir.Expr) ir.Expr {
 // backend keeps ir.TypeUnit and maps it -- a number for one base, a per-base
 // record for several -- because a platform still has to spell it (CSS wants
 // `7px`), and a number that has forgotten its base cannot be spelled.
-func scaleUnitLiteral(lit *ir.Literal) (*ir.Literal, bool) {
-	if lit.Type == nil || lit.Type.Decl == nil {
+func scaleUnitLiteral(pkg *ir.Package, lit *ir.Literal) (*ir.Literal, bool) {
+	if lit.Type == nil || lit.Type.Decl.In(pkg) == nil {
 		return nil, false
 	}
-	decl, ok := lit.Type.Decl.(*ir.UnitDef)
+	decl, ok := lit.Type.Decl.In(pkg).(*ir.UnitDef)
 	if !ok || !decl.IsSingleBase() {
 		return nil, false
 	}

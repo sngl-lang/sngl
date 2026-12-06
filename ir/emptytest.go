@@ -69,14 +69,14 @@ func iterLength(n *For, clone func(Expr) Expr) *Call {
 	}
 	return &Call{
 		Type: TypInt,
-		Func: &Func{
+		Func: RefTo(&Func{
 			Name:      "length",
 			Receiver:  t,
 			Intrinsic: intrinsic,
 			Return:    TypInt,
 			Params:    params,
 			Purity:    PurityPure,
-		},
+		}),
 		Args: []CallArg{{Value: clone(n.Iter)}},
 	}
 }
@@ -126,12 +126,12 @@ func SeqIntrinsic(n *For) string {
 		return ""
 	}
 	call, ok := n.Iter.(*Call)
-	if !ok || call.Func == nil {
+	if !ok || call.Func.Raw == nil {
 		return ""
 	}
-	switch call.Func.Intrinsic {
+	switch call.Func.Raw.Intrinsic {
 	case "seq.count", "seq.range", "seq.step":
-		return call.Func.Intrinsic
+		return call.Func.Raw.Intrinsic
 	}
 	return ""
 }
@@ -146,12 +146,12 @@ func Reevaluable(e Expr) bool {
 			return nil
 		}
 		switch {
-		case c.Func == nil:
+		case c.Func.Raw == nil:
 			ok = false
-		case c.Func.Purity != PurityPure && c.Func.Purity != PurityReadonly:
+		case c.Func.Raw.Purity != PurityPure && c.Func.Raw.Purity != PurityReadonly:
 			ok = false
 		default:
-			if def := LookupIntrinsic(c.Func.Intrinsic); def != nil && def.MutatesReceiver {
+			if def := LookupIntrinsic(c.Func.Raw.Intrinsic); def != nil && def.MutatesReceiver {
 				ok = false
 			}
 		}

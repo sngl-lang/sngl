@@ -39,7 +39,7 @@ func compileSrc(t *testing.T, src string, testMode bool) string {
 	}
 	gen := &Generator{}
 	kotlinLang := codegen.LookupLang("kotlin")
-	pkg = ir.ClonePackage(pkg)
+	pkg = ir.BuildOf(pkg, "android", "kotlin")
 	// A data slot is the records its population renders, as a build reads it
 	// ahead of the lowering; left as the empty default, a radio walked nothing.
 	if err := lower.DataFamilies(pkg, nil, nil); err != nil {

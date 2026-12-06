@@ -38,7 +38,7 @@ func testEnables(t test.Test, c main) {
     t.assert(c.size == 2)
 }
 -- testrun/gtk4/c/radio.sngl/main/1 --
-sha256:98e7d0112cdd8d4018b7c5d254b958ad
+sha256:f4c7e43a00b113dd3f19a13ebc9a0409
 {
   "results": [
     {

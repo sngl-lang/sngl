@@ -58,7 +58,7 @@ func checkOptimizeLower(t *testing.T, src string) *ir.Package {
 	if pkg == nil {
 		t.Fatal("nil pkg")
 	}
-	pkg = ir.ClonePackage(pkg)
+	pkg = ir.BuildOf(pkg, "", "")
 	if err := optimize.Optimize(pkg, &optimize.Config{}); err != nil {
 		t.Fatalf("optimize: %v", err)
 	}
@@ -73,7 +73,7 @@ func checkOptimizeLower(t *testing.T, src string) *ir.Package {
 func pkgHasIntrinsicCall(pkg *ir.Package, id string) bool {
 	found := false
 	ir.WalkExprs(pkg, func(e ir.Expr) error {
-		if c, ok := e.(*ir.Call); ok && c.Func != nil && c.Func.Intrinsic == id {
+		if c, ok := e.(*ir.Call); ok && c.Func.In(pkg) != nil && c.Func.In(pkg).Intrinsic == id {
 			found = true
 			return ir.SkipAll
 		}

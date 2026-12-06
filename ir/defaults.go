@@ -37,10 +37,10 @@ func ZeroExpr(t *Type) Expr {
 		case IsDateTimeStruct(t):
 			return &Literal{Type: t, Value: "0001-01-01 00:00:00"}
 		}
-		sd, _ := t.Decl.(*StructDef)
-		return &StructLit{Type: t, Def: sd}
+		sd, _ := t.Decl.Raw.(*StructDef)
+		return &StructLit{Type: t, Def: RefTo(sd)}
 	case TypeEnum:
-		ed, _ := t.Decl.(*EnumDef)
+		ed, _ := t.Decl.Raw.(*EnumDef)
 		if ed == nil || len(ed.Members) == 0 {
 			return nil
 		}
@@ -52,9 +52,9 @@ func ZeroExpr(t *Type) Expr {
 			}
 			return &StructLit{Type: t, Fields: []FieldInit{{Name: first.Name, Value: payload}}}
 		}
-		return &Ident{Type: t, Name: ed.Members[0].Name, Member: ed.Members[0].Name, Sym: ed}
+		return &Ident{Type: t, Name: ed.Members[0].Name, Member: ed.Members[0].Name, Sym: SymRef(ed)}
 	case TypeUnit:
-		ud, _ := t.Decl.(*UnitDef)
+		ud, _ := t.Decl.Raw.(*UnitDef)
 		suffix := ""
 		if ud != nil {
 			for _, s := range ud.Suffixes {
@@ -369,7 +369,7 @@ func (f *StructField) DefaultFolded() bool {
 	folded := true
 	_ = WalkExprs(f.Default, func(e Expr) error {
 		if id, ok := e.(*Ident); ok {
-			if v, isVar := id.Sym.(*Var); isVar && v.IsConst {
+			if v, isVar := id.Sym.Raw.(*Var); isVar && v.IsConst {
 				folded = false
 			}
 		}
@@ -401,10 +401,10 @@ func SameConstant(a, b Expr) bool {
 		return ok && x.Type != nil && x.Type.Equal(y.Type) && SameConstant(x.Operand, y.Operand)
 	case *StructLit:
 		y, ok := b.(*StructLit)
-		if !ok || x.Def == nil || x.Def != y.Def || !x.declared() {
+		if !ok || x.Def.Raw == nil || x.Def.Raw != y.Def.Raw || !x.declared() {
 			return false
 		}
-		for _, d := range x.Def.Fields {
+		for _, d := range x.Def.Raw.Fields {
 			if !SameConstant(x.Field(d.Name), y.Field(d.Name)) {
 				return false
 			}
@@ -449,7 +449,7 @@ func ZeroKnown(e Expr) (zero, known bool) {
 		if x.Member == "" || x.Type == nil || x.Type.Kind != TypeEnum {
 			return false, false
 		}
-		ed, _ := x.Type.Decl.(*EnumDef)
+		ed, _ := x.Type.Decl.Raw.(*EnumDef)
 		if ed == nil || len(ed.Members) == 0 {
 			return false, false
 		}
@@ -478,7 +478,7 @@ func ZeroKnown(e Expr) (zero, known bool) {
 			if f.Spread {
 				return false, false
 			}
-			d := FieldNamed(x.Def.Fields, f.Name)
+			d := FieldNamed(x.Def.Raw.Fields, f.Name)
 			if d == nil {
 				return false, false
 			}

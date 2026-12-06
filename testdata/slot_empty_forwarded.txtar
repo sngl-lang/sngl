@@ -316,28 +316,154 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 		l = l.Italic(true)
 	}
 	if (s.TextAlign == "center") || (s.TextAlign == "right") {
-		l = l.AlignHorizontal(AlignOf(s.TextAlign))
+		var __lt0 lipgloss.Position
+		switch s.TextAlign {
+		case "center":
+			__lt0 = lipgloss.Center
+		case "right":
+			__lt0 = lipgloss.Right
+		default:
+			__lt0 = lipgloss.Left
+		}
+		l = l.AlignHorizontal(__lt0)
 	}
-	var __lt1 bool
+	var __lt2 bool
 	if s.BorderWidth != nil {
-		__lt1 = (PxOf(s.BorderWidth) > 0.0)
+		var __lt1 float64
+		if s.BorderWidth == nil {
+			__lt1 = 0.0
+		} else {
+			__lt1 = ((*(s.BorderWidth)).Px + (16.0 * ((*(s.BorderWidth)).Em + (*(s.BorderWidth)).Rem)))
+		}
+		__lt2 = (__lt1 > 0.0)
 	} else {
-		__lt1 = ((((s.BorderStyle == "solid") || (s.BorderStyle == "dashed")) || (s.BorderStyle == "dotted")) || (s.BorderStyle == "double"))
+		__lt2 = ((((s.BorderStyle == "solid") || (s.BorderStyle == "dashed")) || (s.BorderStyle == "dotted")) || (s.BorderStyle == "double"))
 	}
-	if __lt1 {
-		l = l.Border(BorderOf(s))
+	if __lt2 {
+		var __lt3 lipgloss.Border
+		switch s.BorderStyle {
+		case "double":
+			__lt3 = lipgloss.DoubleBorder()
+		case "dashed", "dotted":
+			__lt3 = tui.DashedBorder()
+		default:
+			var __lt4 lipgloss.Border
+			if s.BorderRadius != nil {
+				__lt4 = lipgloss.RoundedBorder()
+			} else {
+				__lt4 = lipgloss.NormalBorder()
+			}
+			__lt3 = __lt4
+		}
+		l = l.Border(__lt3)
 		if s.BorderColor != nil {
 			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
 		}
 	}
-	l = l.MarginTop(Side(s.Margin, s.MarginY, s.MarginTop, false))
-	l = l.MarginRight(Side(s.Margin, s.MarginX, s.MarginRight, true))
-	l = l.MarginBottom(Side(s.Margin, s.MarginY, s.MarginBottom, false))
-	l = l.MarginLeft(Side(s.Margin, s.MarginX, s.MarginLeft, true))
-	l = l.PaddingTop(Side(s.Padding, s.PaddingY, s.PaddingTop, false))
-	l = l.PaddingRight(Side(s.Padding, s.PaddingX, s.PaddingRight, true))
-	l = l.PaddingBottom(Side(s.Padding, s.PaddingY, s.PaddingBottom, false))
-	l = l.PaddingLeft(Side(s.Padding, s.PaddingX, s.PaddingLeft, true))
+	var __lt6 *Measurement
+	if s.MarginTop != nil {
+		__lt6 = s.MarginTop
+	} else {
+		var __lt5 *Measurement
+		if s.MarginY != nil {
+			__lt5 = s.MarginY
+		} else {
+			__lt5 = s.Margin
+		}
+		__lt6 = __lt5
+	}
+	l = l.MarginTop(int(((PxOf(__lt6) / 16.0) + 0.5)))
+	var __lt8 *Measurement
+	if s.MarginRight != nil {
+		__lt8 = s.MarginRight
+	} else {
+		var __lt7 *Measurement
+		if s.MarginX != nil {
+			__lt7 = s.MarginX
+		} else {
+			__lt7 = s.Margin
+		}
+		__lt8 = __lt7
+	}
+	l = l.MarginRight(int(((PxOf(__lt8) / 8.0) + 0.5)))
+	var __lt10 *Measurement
+	if s.MarginBottom != nil {
+		__lt10 = s.MarginBottom
+	} else {
+		var __lt9 *Measurement
+		if s.MarginY != nil {
+			__lt9 = s.MarginY
+		} else {
+			__lt9 = s.Margin
+		}
+		__lt10 = __lt9
+	}
+	l = l.MarginBottom(int(((PxOf(__lt10) / 16.0) + 0.5)))
+	var __lt12 *Measurement
+	if s.MarginLeft != nil {
+		__lt12 = s.MarginLeft
+	} else {
+		var __lt11 *Measurement
+		if s.MarginX != nil {
+			__lt11 = s.MarginX
+		} else {
+			__lt11 = s.Margin
+		}
+		__lt12 = __lt11
+	}
+	l = l.MarginLeft(int(((PxOf(__lt12) / 8.0) + 0.5)))
+	var __lt14 *Measurement
+	if s.PaddingTop != nil {
+		__lt14 = s.PaddingTop
+	} else {
+		var __lt13 *Measurement
+		if s.PaddingY != nil {
+			__lt13 = s.PaddingY
+		} else {
+			__lt13 = s.Padding
+		}
+		__lt14 = __lt13
+	}
+	l = l.PaddingTop(int(((PxOf(__lt14) / 16.0) + 0.5)))
+	var __lt16 *Measurement
+	if s.PaddingRight != nil {
+		__lt16 = s.PaddingRight
+	} else {
+		var __lt15 *Measurement
+		if s.PaddingX != nil {
+			__lt15 = s.PaddingX
+		} else {
+			__lt15 = s.Padding
+		}
+		__lt16 = __lt15
+	}
+	l = l.PaddingRight(int(((PxOf(__lt16) / 8.0) + 0.5)))
+	var __lt18 *Measurement
+	if s.PaddingBottom != nil {
+		__lt18 = s.PaddingBottom
+	} else {
+		var __lt17 *Measurement
+		if s.PaddingY != nil {
+			__lt17 = s.PaddingY
+		} else {
+			__lt17 = s.Padding
+		}
+		__lt18 = __lt17
+	}
+	l = l.PaddingBottom(int(((PxOf(__lt18) / 16.0) + 0.5)))
+	var __lt20 *Measurement
+	if s.PaddingLeft != nil {
+		__lt20 = s.PaddingLeft
+	} else {
+		var __lt19 *Measurement
+		if s.PaddingX != nil {
+			__lt19 = s.PaddingX
+		} else {
+			__lt19 = s.Padding
+		}
+		__lt20 = __lt19
+	}
+	l = l.PaddingLeft(int(((PxOf(__lt20) / 8.0) + 0.5)))
 	if s.Width != nil {
 		l = l.Width(CellsOf(s.Width))
 	}
@@ -348,121 +474,75 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 		l = l.MaxWidth(CellsOf(s.MaxWidth))
 	}
 	if (s.MaxHeight != nil) || (s.MaxLines != nil) {
-		var __lt2 int
+		var __lt21 int
 		if s.MaxLines == nil {
-			__lt2 = 0
+			__lt21 = 0
 		} else {
-			__lt2 = ((*(s.MaxLines)) + l.GetVerticalFrameSize())
+			__lt21 = ((*(s.MaxLines)) + l.GetVerticalFrameSize())
 		}
-		l = l.MaxHeight(LineCap(RowsOf(s.MaxHeight), __lt2))
+		l = l.MaxHeight(LineCap(RowsOf(s.MaxHeight), __lt21))
 	}
 	return l
 }
 
-func AlignOf(a string) lipgloss.Position {
-	var __lt4 lipgloss.Position
-	switch a {
-	case "center":
-		__lt4 = lipgloss.Center
-	case "right":
-		__lt4 = lipgloss.Right
-	default:
-		__lt4 = lipgloss.Left
-	}
-	return __lt4
-}
-
-func PxOf(m__r0 *Measurement) float64 {
-	var __lt5 float64
-	if m__r0 == nil {
-		__lt5 = 0.0
+func PxOf(m__l0 *Measurement) float64 {
+	var __lt0 float64
+	if m__l0 == nil {
+		__lt0 = 0.0
 	} else {
-		__lt5 = ((*(m__r0)).Px + (16.0 * ((*(m__r0)).Em + (*(m__r0)).Rem)))
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
 	}
-	return __lt5
+	return __lt0
 }
 
-func BorderOf(s Style) lipgloss.Border {
-	var __lt6 lipgloss.Border
-	switch s.BorderStyle {
-	case "double":
-		__lt6 = lipgloss.DoubleBorder()
-	case "dashed", "dotted":
-		__lt6 = tui.DashedBorder()
-	default:
-		var __lt7 lipgloss.Border
-		if s.BorderRadius != nil {
-			__lt7 = lipgloss.RoundedBorder()
-		} else {
-			__lt7 = lipgloss.NormalBorder()
-		}
-		__lt6 = __lt7
-	}
-	return __lt6
-}
-
-func Side(all *Measurement, axis *Measurement, own *Measurement, across bool) int {
-	var __lt9 *Measurement
-	if own != nil {
-		__lt9 = own
+func CellsOf(m__l0 *Measurement) int {
+	var __lt0 float64
+	if m__l0 == nil {
+		__lt0 = 0.0
 	} else {
-		var __lt8 *Measurement
-		if axis != nil {
-			__lt8 = axis
-		} else {
-			__lt8 = all
-		}
-		__lt9 = __lt8
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
 	}
-	return SpaceOf(__lt9, across)
-}
-
-func CellsOf(m__r1 *Measurement) int {
-	var px float64 = PxOf(m__r1)
-	var __lt10 int
+	var px float64 = __lt0
+	var __lt1 int
 	if px <= 0.0 {
-		__lt10 = 0
+		__lt1 = 0
 	} else {
-		__lt10 = max(1, (int(px) / 8))
+		__lt1 = max(1, (int(px) / 8))
 	}
-	return __lt10
+	return __lt1
 }
 
-func RowsOf(m__r2 *Measurement) int {
-	var px float64 = PxOf(m__r2)
-	var __lt11 int
+func RowsOf(m__l0 *Measurement) int {
+	var __lt0 float64
+	if m__l0 == nil {
+		__lt0 = 0.0
+	} else {
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
+	}
+	var px float64 = __lt0
+	var __lt1 int
 	if px <= 0.0 {
-		__lt11 = 0
+		__lt1 = 0
 	} else {
-		__lt11 = max(1, (int(px) / 16))
+		__lt1 = max(1, (int(px) / 16))
 	}
-	return __lt11
+	return __lt1
 }
 
-func LineCap(height__r0 int, lines int) int {
-	var __lt13 int
-	if height__r0 == 0 {
-		__lt13 = lines
+func LineCap(height__l0 int, lines int) int {
+	var __lt1 int
+	if height__l0 == 0 {
+		__lt1 = lines
 	} else {
-		var __lt12 int
+		var __lt0 int
 		if lines == 0 {
-			__lt12 = height__r0
+			__lt0 = height__l0
 		} else {
-			__lt12 = min(height__r0, lines)
+			__lt0 = min(height__l0, lines)
 		}
-		__lt13 = __lt12
+		__lt1 = __lt0
 	}
-	return __lt13
-}
-
-func SpaceOf(m__r3 *Measurement, across bool) int {
-	var __lt14 float64
-	if across {
-		__lt14 = 8.0
-	} else {
-		__lt14 = 16.0
-	}
-	return int(((PxOf(m__r3) / __lt14) + 0.5))
+	return __lt1
 }
 
 func (m *Model) __effect0_enter() {
@@ -866,8 +946,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					__focusPos0++
 					for _, y := range []__anon_id_elem_cdfd47{__anon_id_elem_cdfd47{Id: "1", Elem: 1}} {
 						_ = y
-						__lt16 := "empty"
-						_ = __lt16
+						__lt0 := "empty"
+						_ = __lt0
 						if m.__focusLoop0_cursor == __focusPos0 {
 							var __cell2_n__inst1 int = func() int {
 								if __v, __ok := m.n__inst1[((x.Id + "\x1f") + y.Id)]; __ok {
@@ -905,8 +985,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					__focusPos0++
 					for _, y := range []__anon_id_elem_cdfd47{__anon_id_elem_cdfd47{Id: "1", Elem: 1}} {
 						_ = y
-						__lt17 := "has"
-						_ = __lt17
+						__lt1 := "has"
+						_ = __lt1
 						if m.__focusLoop0_cursor == __focusPos0 {
 							var __cell2_n__inst2 int = func() int {
 								if __v, __ok := m.n__inst2[((x.Id + "\x1f") + y.Id)]; __ok {
@@ -1005,9 +1085,9 @@ func (m Model) View() tea.View {
 			var part0Part_2Item_1Items []string
 			for _, y := range []__anon_id_elem_cdfd47{__anon_id_elem_cdfd47{Id: "1", Elem: 1}} {
 				_ = y
-				__lt16 := "empty"
+				__lt0 := "empty"
 				var part0Part_2Item_1Item_1 string
-				part0Part_2Item_1Item_1Text := fmt.Sprint(__lt16)
+				part0Part_2Item_1Item_1Text := fmt.Sprint(__lt0)
 				part0Part_2Item_1Item_1 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), part0Part_2Item_1Item_1Text).Render(part0Part_2Item_1Item_1Text)
 				part0Part_2Item_1Items = append(part0Part_2Item_1Items, part0Part_2Item_1Item_1)
 				var part0Part_2Item_1Item_2 string
@@ -1051,9 +1131,9 @@ func (m Model) View() tea.View {
 			var part0Part_2Item_3Items []string
 			for _, y := range []__anon_id_elem_cdfd47{__anon_id_elem_cdfd47{Id: "1", Elem: 1}} {
 				_ = y
-				__lt17 := "has"
+				__lt1 := "has"
 				var part0Part_2Item_3Item_1 string
-				part0Part_2Item_3Item_1Text := fmt.Sprint(__lt17)
+				part0Part_2Item_3Item_1Text := fmt.Sprint(__lt1)
 				part0Part_2Item_3Item_1 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), part0Part_2Item_3Item_1Text).Render(part0Part_2Item_3Item_1Text)
 				part0Part_2Item_3Items = append(part0Part_2Item_3Items, part0Part_2Item_3Item_1)
 				var part0Part_2Item_3Item_2 string
@@ -1099,14 +1179,14 @@ func (m Model) View() tea.View {
 
 func (m Model) renderTree(d int, __depth int, __empty_content bool, content func() string) string {
 	var parts []string
-	var __lt15 string
+	var __lt0 string
 	if __empty_content {
-		__lt15 = ("empty " + fmt.Sprint(d))
+		__lt0 = ("empty " + fmt.Sprint(d))
 	} else {
-		__lt15 = ("full " + fmt.Sprint(d))
+		__lt0 = ("full " + fmt.Sprint(d))
 	}
 	var part2 string
-	part2 = BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true).Render(fmt.Sprint(__lt15))
+	part2 = BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true).Render(fmt.Sprint(__lt0))
 	parts = append(parts, part2)
 	var part3 string
 	if d > 0 {
@@ -1420,14 +1500,14 @@ func newTreeInstance(__model *Model, __a_d int, __a___depth int, __a___empty_con
 	c.__inst0_live = []*Tree__slot2Instance{}
 	c.__rendering0 = false
 	c.__renderAgain0 = false
-	var __lt12 string
+	var __lt2 string
 	if c.__prop___empty_content {
-		__lt12 = ("empty " + fmt.Sprint(c.__prop_d))
+		__lt2 = ("empty " + fmt.Sprint(c.__prop_d))
 	} else {
-		__lt12 = ("full " + fmt.Sprint(c.__prop_d))
+		__lt2 = ("full " + fmt.Sprint(c.__prop_d))
 	}
 	c.__n0 = widget.NewLabel("")
-	c.__n0.SetText(__lt12)
+	c.__n0.SetText(__lt2)
 	c.__root.Add(c.__n0)
 	c.__renderSlot0(c.__root)
 	c.Root = c.__root
@@ -1439,13 +1519,13 @@ func (c *TreeInstance) SetD(__v int) {
 		return
 	}
 	c.__prop_d = __v
-	var __lt10 string
+	var __lt0 string
 	if c.__prop___empty_content {
-		__lt10 = ("empty " + fmt.Sprint(c.__prop_d))
+		__lt0 = ("empty " + fmt.Sprint(c.__prop_d))
 	} else {
-		__lt10 = ("full " + fmt.Sprint(c.__prop_d))
+		__lt0 = ("full " + fmt.Sprint(c.__prop_d))
 	}
-	c.__n0.SetText(__lt10)
+	c.__n0.SetText(__lt0)
 	c.__renderSlot0(c.__root)
 }
 
@@ -1462,13 +1542,13 @@ func (c *TreeInstance) Set__empty_content(__v bool) {
 		return
 	}
 	c.__prop___empty_content = __v
-	var __lt11 string
+	var __lt1 string
 	if c.__prop___empty_content {
-		__lt11 = ("empty " + fmt.Sprint(c.__prop_d))
+		__lt1 = ("empty " + fmt.Sprint(c.__prop_d))
 	} else {
-		__lt11 = ("full " + fmt.Sprint(c.__prop_d))
+		__lt1 = ("full " + fmt.Sprint(c.__prop_d))
 	}
-	c.__n0.SetText(__lt11)
+	c.__n0.SetText(__lt1)
 }
 
 func (c *TreeInstance) __renderSlot0(__parent *fyne.Container) {
@@ -1558,9 +1638,9 @@ func newTree__slot5Instance(__model *Model, __a_d int, __a___depth int) *Tree__s
 	c.__inst1_live = []*Tree__slot5Instance{}
 	c.__rendering1 = false
 	c.__renderAgain1 = false
-	__lt14 := ("empty " + fmt.Sprint(c.__prop_d))
+	__lt1 := ("empty " + fmt.Sprint(c.__prop_d))
 	c.__n1 = widget.NewLabel("")
-	c.__n1.SetText(__lt14)
+	c.__n1.SetText(__lt1)
 	c.__root.Add(c.__n1)
 	c.__renderSlot1(c.__root)
 	c.Root = c.__root
@@ -1572,8 +1652,8 @@ func (c *Tree__slot5Instance) SetD(__v int) {
 		return
 	}
 	c.__prop_d = __v
-	__lt13 := ("empty " + fmt.Sprint(c.__prop_d))
-	c.__n1.SetText(__lt13)
+	__lt0 := ("empty " + fmt.Sprint(c.__prop_d))
+	c.__n1.SetText(__lt0)
 	c.__renderSlot1(c.__root)
 }
 
@@ -1672,9 +1752,9 @@ func newTree__slot3Instance(__model *Model, __a_d int, __a___depth int) *Tree__s
 	c.__inst2_live = []*Tree__slot3Instance{}
 	c.__rendering2 = false
 	c.__renderAgain2 = false
-	__lt16 := ("full " + fmt.Sprint(c.__prop_d))
+	__lt1 := ("full " + fmt.Sprint(c.__prop_d))
 	c.__n2 = widget.NewLabel("")
-	c.__n2.SetText(__lt16)
+	c.__n2.SetText(__lt1)
 	c.__root.Add(c.__n2)
 	c.__renderSlot2(c.__root)
 	c.Root = c.__root
@@ -1686,8 +1766,8 @@ func (c *Tree__slot3Instance) SetD(__v int) {
 		return
 	}
 	c.__prop_d = __v
-	__lt15 := ("full " + fmt.Sprint(c.__prop_d))
-	c.__n2.SetText(__lt15)
+	__lt0 := ("full " + fmt.Sprint(c.__prop_d))
+	c.__n2.SetText(__lt0)
 	c.__renderSlot2(c.__root)
 }
 
@@ -1786,9 +1866,9 @@ func newTree__slot2Instance(__model *Model, __a_d int, __a___depth int) *Tree__s
 	c.__inst3_live = []*Tree__slot5Instance{}
 	c.__rendering3 = false
 	c.__renderAgain3 = false
-	__lt18 := ("empty " + fmt.Sprint(c.__prop_d))
+	__lt1 := ("empty " + fmt.Sprint(c.__prop_d))
 	c.__n3 = widget.NewLabel("")
-	c.__n3.SetText(__lt18)
+	c.__n3.SetText(__lt1)
 	c.__root.Add(c.__n3)
 	c.__renderSlot3(c.__root)
 	c.Root = c.__root
@@ -1800,8 +1880,8 @@ func (c *Tree__slot2Instance) SetD(__v int) {
 		return
 	}
 	c.__prop_d = __v
-	__lt17 := ("empty " + fmt.Sprint(c.__prop_d))
-	c.__n3.SetText(__lt17)
+	__lt0 := ("empty " + fmt.Sprint(c.__prop_d))
+	c.__n3.SetText(__lt0)
 	c.__renderSlot3(c.__root)
 }
 
@@ -1900,9 +1980,9 @@ func newTree__slot0Instance(__model *Model, __a_d int, __a___depth int) *Tree__s
 	c.__inst4_live = []*Tree__slot3Instance{}
 	c.__rendering4 = false
 	c.__renderAgain4 = false
-	__lt20 := ("full " + fmt.Sprint(c.__prop_d))
+	__lt1 := ("full " + fmt.Sprint(c.__prop_d))
 	c.__n4 = widget.NewLabel("")
-	c.__n4.SetText(__lt20)
+	c.__n4.SetText(__lt1)
 	c.__root.Add(c.__n4)
 	c.__renderSlot4(c.__root)
 	c.Root = c.__root
@@ -1914,8 +1994,8 @@ func (c *Tree__slot0Instance) SetD(__v int) {
 		return
 	}
 	c.__prop_d = __v
-	__lt19 := ("full " + fmt.Sprint(c.__prop_d))
-	c.__n4.SetText(__lt19)
+	__lt0 := ("full " + fmt.Sprint(c.__prop_d))
+	c.__n4.SetText(__lt0)
 	c.__renderSlot4(c.__root)
 }
 
@@ -2006,14 +2086,14 @@ func newInnerInstance(__model *Model, __a___empty_content bool) *InnerInstance {
 	c.__prop___empty_content = __a___empty_content
 	c.n = 0
 	c.__root = container.NewVBox()
-	var __lt22 string
+	var __lt1 string
 	if c.__prop___empty_content {
-		__lt22 = "empty"
+		__lt1 = "empty"
 	} else {
-		__lt22 = "has"
+		__lt1 = "has"
 	}
 	c.__n5 = widget.NewLabel("")
-	c.__n5.SetText(__lt22)
+	c.__n5.SetText(__lt1)
 	c.__n6 = fynelayout.NewButton("", nil)
 	c.__n6.SetText(fmt.Sprint(c.n))
 	c.__n6.OnTapped = func() {
@@ -2029,13 +2109,13 @@ func (c *InnerInstance) Set__empty_content(__v bool) {
 		return
 	}
 	c.__prop___empty_content = __v
-	var __lt21 string
+	var __lt0 string
 	if c.__prop___empty_content {
-		__lt21 = "empty"
+		__lt0 = "empty"
 	} else {
-		__lt21 = "has"
+		__lt0 = "has"
 	}
-	c.__n5.SetText(__lt21)
+	c.__n5.SetText(__lt0)
 }
 
 func (c *InnerInstance) Destroy() {}
@@ -2057,9 +2137,9 @@ func newInner__slot4Instance(__model *Model, __a___p0 __anon_id_elem_cdfd47) *In
 	c.__prop___p0 = __a___p0
 	c.n = 0
 	c.__root = container.NewVBox()
-	__lt23 := "has"
+	__lt0 := "has"
 	__n23 := widget.NewLabel("")
-	__n23.SetText(__lt23)
+	__n23.SetText(__lt0)
 	c.__n7 = fynelayout.NewButton("", nil)
 	c.__n7.SetText(fmt.Sprint(c.n))
 	c.__n7.OnTapped = func() {
@@ -2086,7 +2166,7 @@ func (c *Inner__slot4Instance) Destroy() {}
 type OuterInstance struct {
 	Root           fyne.CanvasObject
 	__model        *Model
-	m__r2          int
+	m__r1          int
 	__root         *fyne.Container
 	__slot5        []fyne.CanvasObject
 	__slot5_at     fyne.CanvasObject
@@ -2099,17 +2179,17 @@ type OuterInstance struct {
 func newOuterInstance(__model *Model) *OuterInstance {
 	c := &OuterInstance{}
 	c.__model = __model
-	c.m__r2 = 0
+	c.m__r1 = 0
 	c.__root = container.NewVBox()
 	c.__slot5 = nil
 	c.__inst5_live = map[string]*InnerInstance{}
 	c.__rendering5 = false
 	c.__renderAgain5 = false
 	c.__n9 = fynelayout.NewButton("", nil)
-	c.__n9.SetText(fmt.Sprint(c.m__r2))
+	c.__n9.SetText(fmt.Sprint(c.m__r1))
 	c.__n9.OnTapped = func() {
-		c.m__r2 = (c.m__r2 + 1)
-		c.__n9.SetText(fmt.Sprint(c.m__r2))
+		c.m__r1 = (c.m__r1 + 1)
+		c.__n9.SetText(fmt.Sprint(c.m__r1))
 	}
 	c.__root.Add(c.__n9)
 	c.__renderSlot5(c.__root)
@@ -2197,7 +2277,7 @@ type Outer__slot1Instance struct {
 	Root           fyne.CanvasObject
 	__model        *Model
 	__prop___p0    __anon_id_elem_cdfd47
-	m__r3          int
+	m__r2          int
 	__root         *fyne.Container
 	__slot6        []fyne.CanvasObject
 	__slot6_at     fyne.CanvasObject
@@ -2211,17 +2291,17 @@ func newOuter__slot1Instance(__model *Model, __a___p0 __anon_id_elem_cdfd47) *Ou
 	c := &Outer__slot1Instance{}
 	c.__model = __model
 	c.__prop___p0 = __a___p0
-	c.m__r3 = 0
+	c.m__r2 = 0
 	c.__root = container.NewVBox()
 	c.__slot6 = nil
 	c.__inst6_live = map[string]*Inner__slot4Instance{}
 	c.__rendering6 = false
 	c.__renderAgain6 = false
 	c.__n10 = fynelayout.NewButton("", nil)
-	c.__n10.SetText(fmt.Sprint(c.m__r3))
+	c.__n10.SetText(fmt.Sprint(c.m__r2))
 	c.__n10.OnTapped = func() {
-		c.m__r3 = (c.m__r3 + 1)
-		c.__n10.SetText(fmt.Sprint(c.m__r3))
+		c.m__r2 = (c.m__r2 + 1)
+		c.__n10.SetText(fmt.Sprint(c.m__r2))
 	}
 	c.__root.Add(c.__n10)
 	c.__renderSlot6(c.__root)
@@ -3477,9 +3557,9 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:7fef0e0b87433b2dfb328cb0162f9732
+pass sha256:0766db02364c6f8cd0d8edf8518ec562
 -- run/go/fyne --
-pass sha256:e8ab1eff54bd1ab6fd582621df777cbf
+pass sha256:50994a91f04070ee6d944fec7418dfd5
 -- run/kotlin/android --
 pass sha256:a0c893e9cfb318528ac864f320c5a156
 -- run/none/html --

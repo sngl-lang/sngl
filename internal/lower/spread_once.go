@@ -48,7 +48,7 @@ func (st *spreadOnceState) block(block *[]ir.Stmt) {
 			sym := &ir.Var{Name: name, Type: typ, Synthesized: true}
 			out = append(out, &ir.LocalVar{Name: name, Type: typ, Init: g.Operand, Sym: sym})
 			for _, sel := range g.Selects {
-				sel.Operand = &ir.Ident{Name: name, Sym: sym, Type: typ}
+				sel.Operand = &ir.Ident{Name: name, Sym: ir.SymRef(sym), Type: typ}
 				sel.Spread = 0
 			}
 		}

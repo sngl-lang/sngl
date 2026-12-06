@@ -65,14 +65,14 @@ component main node {
     }
 }
 `)
-	if held := componentNamed(pkg, "held"); held != nil && held.RuntimeInstance {
+	if held := componentNamed(pkg, "held"); held != nil && ir.RuntimeInstance(pkg, held) {
 		t.Errorf("held was elected a runtime instance; it renders nothing")
 	}
 	main := componentNamed(pkg, "main")
 	if main == nil {
 		t.Fatal("no main")
 	}
-	if instancesOf(main.Stmts, "held") != 0 {
+	if instancesOf(pkg, main.Stmts, "held") != 0 {
 		t.Errorf("the held node survived the inliner: %#v", main.Stmts)
 	}
 	// And its state came along, renamed per instance, rather than being
@@ -112,7 +112,7 @@ component main node {
 	if held == nil {
 		t.Fatal("held was dropped")
 	}
-	if !held.RuntimeInstance {
+	if !ir.RuntimeInstance(pkg, held) {
 		t.Errorf("held was inlined into a reactive loop; each copy needs its own state")
 	}
 }
@@ -143,16 +143,16 @@ component main node {
 	if held == nil {
 		t.Fatal("held was dropped")
 	}
-	if !held.RuntimeInstance {
+	if !ir.RuntimeInstance(pkg, held) {
 		t.Errorf("a component with a node in it was inlined into a reactive branch")
 	}
 }
 
 // instancesOf counts the nodes naming a component, at any depth.
-func instancesOf(stmts []ir.Stmt, name string) int {
+func instancesOf(pkg *ir.Package, stmts []ir.Stmt, name string) int {
 	n := 0
 	_ = ir.Walk(stmts, func(node ir.Node) error {
-		if inst, ok := node.(*ir.NodeInst); ok && inst.Component != nil && inst.Component.Name == name {
+		if inst, ok := node.(*ir.NodeInst); ok && inst.Component.In(pkg) != nil && inst.Component.In(pkg).Name == name {
 			n++
 		}
 		return nil

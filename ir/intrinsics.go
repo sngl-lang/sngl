@@ -178,10 +178,10 @@ var NodeOps = []string{
 // bodyless call" answers yes to one -- which is how a flattened instance body
 // reached html's static renderer as a tag named `AppendChild`.
 func IsNodeOpCall(c *Call) bool {
-	if c == nil || c.Func == nil {
+	if c == nil || c.Func.Raw == nil {
 		return false
 	}
-	return slices.Contains(NodeOps, c.Func.Intrinsic)
+	return slices.Contains(NodeOps, c.Func.Raw.Intrinsic)
 }
 
 // IsI18nCall reports whether c targets an i18n stdlib entry point. The mark on
@@ -190,10 +190,10 @@ func IsNodeOpCall(c *Call) bool {
 // uses i18n" is correct whichever passes have run, and stays correct when the
 // program imports the package under an alias.
 func IsI18nCall(c *Call) bool {
-	if c == nil || c.Func == nil {
+	if c == nil || c.Func.Raw == nil {
 		return false
 	}
-	return IsI18nIntrinsic(c.Func.Intrinsic)
+	return IsI18nIntrinsic(c.Func.Raw.Intrinsic)
 }
 
 // IsI18nIntrinsic reports whether an intrinsic id is one sngl:i18n declares.
@@ -220,7 +220,7 @@ func IsI18nPluralKey(id *Ident) bool {
 	if id == nil {
 		return false
 	}
-	v, ok := id.Sym.(*Var)
+	v, ok := id.Sym.Raw.(*Var)
 	if !ok || !v.IsConst || v.Init != nil {
 		return false
 	}
@@ -236,7 +236,7 @@ func isPluralKeyType(t *Type) bool {
 	if t == nil || t.Kind != TypeStruct {
 		return false
 	}
-	sd, ok := t.Decl.(*StructDef)
+	sd, ok := t.Decl.Raw.(*StructDef)
 	return ok && sd.Name == pluralKeyTypeName
 }
 

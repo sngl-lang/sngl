@@ -174,10 +174,10 @@ func TestFyneStmtDispatch_SlotTeardownFor(t *testing.T) {
 	slotVar := &ir.Var{Name: "__slot0", Synthesized: true, Type: ir.ListOf(&ir.Type{Kind: ir.TypeComponent})}
 	stmt := &ir.For{
 		Key:  "__entry",
-		Iter: &ir.Ident{Name: "__slot0", Type: ir.ListOf(&ir.Type{Kind: ir.TypeComponent}), Synthesized: true, Sym: slotVar},
+		Iter: &ir.Ident{Name: "__slot0", Type: ir.ListOf(&ir.Type{Kind: ir.TypeComponent}), Synthesized: true, Sym: ir.SymRef(slotVar)},
 		Body: []ir.Stmt{
 			&ir.CallStmt{Call: &ir.Call{
-				Func: removeChild,
+				Func: ir.RefTo(removeChild),
 				Args: []ir.CallArg{
 					{Value: &ir.Ident{Name: "parent", IsElementRef: true}},
 					{Value: &ir.Ident{Name: "__entry"}},
@@ -186,7 +186,7 @@ func TestFyneStmtDispatch_SlotTeardownFor(t *testing.T) {
 		},
 	}
 	tr := newFyneTranslator(gc, specsAt(map[string]*fyneSpec{"__n0": labelSpec(), "__n5": labelSpec()}), func(_, _ string) {}, nil, nil)
-	got := renderStmts(gc, codegen.WalkLowered(context.Background(), []ir.Stmt{stmt}, tr))
+	got := renderStmts(gc, codegen.WalkLowered(gc.Ctx.Pkg, context.Background(), []ir.Stmt{stmt}, tr))
 	if !strings.Contains(got, "for _, __entry := range m.__slot0") {
 		t.Errorf("expected range over m.__slot0; got:\n%s", got)
 	}
@@ -205,9 +205,9 @@ func TestFyneStmtDispatch_IfRecurses(t *testing.T) {
 			&ir.CallStmt{
 				Call: &ir.Call{
 					Receiver: &ir.Ident{Name: "stdlib"},
-					Func:     listPush,
+					Func:     ir.RefTo(listPush),
 					Args: []ir.CallArg{
-						{Value: &ir.Ident{Name: "__slot0", Synthesized: true, Sym: slotVar}},
+						{Value: &ir.Ident{Name: "__slot0", Synthesized: true, Sym: ir.SymRef(slotVar)}},
 						{Value: &ir.Ident{Name: "__n0", IsElementRef: true, Synthesized: true}},
 					},
 				},
@@ -215,7 +215,7 @@ func TestFyneStmtDispatch_IfRecurses(t *testing.T) {
 		},
 	}
 	tr := newFyneTranslator(gc, specsAt(map[string]*fyneSpec{"__n0": labelSpec(), "__n5": labelSpec()}), func(_, _ string) {}, nil, nil)
-	got := renderStmts(gc, codegen.WalkLowered(context.Background(), []ir.Stmt{stmt}, tr))
+	got := renderStmts(gc, codegen.WalkLowered(gc.Ctx.Pkg, context.Background(), []ir.Stmt{stmt}, tr))
 	if !strings.Contains(got, "if ") || !strings.Contains(got, "visible") {
 		t.Errorf("expected 'if visible' shape; got: %s", got)
 	}
@@ -228,11 +228,11 @@ func TestFyneStmtDispatch_SlotReset(t *testing.T) {
 	gc := stubGC()
 	slotVar := &ir.Var{Name: "__slot0", Synthesized: true, Type: ir.ListOf(&ir.Type{Kind: ir.TypeComponent})}
 	stmt := &ir.Assign{
-		Target: &ir.Ident{Name: "__slot0", Synthesized: true, Sym: slotVar},
+		Target: &ir.Ident{Name: "__slot0", Synthesized: true, Sym: ir.SymRef(slotVar)},
 		Value:  &ir.ListLit{Type: ir.ListOf(&ir.Type{Kind: ir.TypeComponent}), Elems: nil},
 	}
 	tr := newFyneTranslator(gc, specsAt(map[string]*fyneSpec{"__n0": labelSpec(), "__n5": labelSpec()}), func(_, _ string) {}, nil, nil)
-	got := renderStmts(gc, codegen.WalkLowered(context.Background(), []ir.Stmt{stmt}, tr))
+	got := renderStmts(gc, codegen.WalkLowered(gc.Ctx.Pkg, context.Background(), []ir.Stmt{stmt}, tr))
 	want := "m.__slot0 = nil\nm.__slot0_at = fynelayout.SlotAnchor(__parent, m.__slot0_at)"
 	if strings.TrimSpace(got) != want {
 		t.Errorf("slot reset dispatch:\ngot:  %q\nwant: %q", got, want)
@@ -248,15 +248,15 @@ func TestFyneStmtDispatch_SlotListPush(t *testing.T) {
 	stmt := &ir.CallStmt{
 		Call: &ir.Call{
 			Receiver: &ir.Ident{Name: "stdlib"},
-			Func:     listPush,
+			Func:     ir.RefTo(listPush),
 			Args: []ir.CallArg{
-				{Value: &ir.Ident{Name: "__slot0", Synthesized: true, Sym: slotVar}},
+				{Value: &ir.Ident{Name: "__slot0", Synthesized: true, Sym: ir.SymRef(slotVar)}},
 				{Value: &ir.Ident{Name: "__n0", IsElementRef: true, Synthesized: true}},
 			},
 		},
 	}
 	tr := newFyneTranslator(gc, specsAt(map[string]*fyneSpec{"__n0": labelSpec(), "__n5": labelSpec()}), func(_, _ string) {}, nil, nil)
-	got := renderStmts(gc, codegen.WalkLowered(context.Background(), []ir.Stmt{stmt}, tr))
+	got := renderStmts(gc, codegen.WalkLowered(gc.Ctx.Pkg, context.Background(), []ir.Stmt{stmt}, tr))
 	want := "m.__slot0 = append(m.__slot0, m.__n0)"
 	if strings.TrimSpace(got) != want {
 		t.Errorf("slot ListPush dispatch:\ngot:  %q\nwant: %q", got, want)
@@ -281,12 +281,12 @@ func TestFyneStmtDispatch_ReactiveForRecurses(t *testing.T) {
 				Name: "__n5",
 				Type: &ir.Type{Kind: ir.TypeComponent},
 				Init: &ir.Call{
-					Func: createNode,
+					Func: ir.RefTo(createNode),
 					Args: []ir.CallArg{{Value: &ir.Literal{Type: ir.TypString, Value: "Label"}}},
 				},
 			},
 			&ir.CallStmt{Call: &ir.Call{
-				Func: appendChild,
+				Func: ir.RefTo(appendChild),
 				Args: []ir.CallArg{
 					{Value: &ir.Ident{Name: "parent", IsElementRef: true}},
 					{Value: &ir.Ident{Name: "__n5", IsElementRef: true, Synthesized: true}},
@@ -295,7 +295,7 @@ func TestFyneStmtDispatch_ReactiveForRecurses(t *testing.T) {
 		},
 	}
 	tr := newFyneTranslator(gc, specsAt(map[string]*fyneSpec{"__n0": labelSpec(), "__n5": labelSpec()}), func(_, _ string) {}, nil, nil)
-	got := renderStmts(gc, codegen.WalkLowered(context.Background(), []ir.Stmt{stmt}, tr))
+	got := renderStmts(gc, codegen.WalkLowered(gc.Ctx.Pkg, context.Background(), []ir.Stmt{stmt}, tr))
 	// The body never reads `item`, and Go refuses a loop variable declared
 	// and not used.
 	if !strings.Contains(got, "for range items {") {

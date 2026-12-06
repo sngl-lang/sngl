@@ -12,7 +12,7 @@ func TestEmitMergeFuncsKotlin(t *testing.T) {
 		{Name: "gap", Type: ir.OptionOf(ir.TypInt)},
 		{Name: "color", Type: ir.OptionOf(ir.TypString)},
 	}}
-	out := EmitMergeFuncs([]*ir.StructDef{sd}, []ir.MergeSet{{Struct: sd, Field: "gap"}})
+	out := EmitMergeFuncs(nil, []*ir.StructDef{sd}, []ir.MergeSet{{Struct: sd, Field: "gap"}})
 	for _, want := range []string{
 		"fun __merge_Style(base: Style, ov: Style): Style =",
 		"base.copy(",

@@ -8,13 +8,13 @@ import "testing"
 // package declaring a `platform` family of its own declares a different one.
 func TestTargetNodeOfFindsTheNodeByItsFamily(t *testing.T) {
 	familyOfFamilies := &Component{Name: "family", Builtin: BuiltinFamilyOfFamilies}
-	familyOfFamilies.Family = familyOfFamilies
-	plat := &Component{Name: "platform", Family: familyOfFamilies, Builtin: BuiltinFamilyPlatform}
-	lang := &Component{Name: "language", Family: familyOfFamilies, Builtin: BuiltinFamilyLanguage}
-	impostor := &Component{Name: "platform", Family: familyOfFamilies}
+	familyOfFamilies.Family = RefTo(familyOfFamilies)
+	plat := &Component{Name: "platform", Family: RefTo(familyOfFamilies), Builtin: BuiltinFamilyPlatform}
+	lang := &Component{Name: "language", Family: RefTo(familyOfFamilies), Builtin: BuiltinFamilyLanguage}
+	impostor := &Component{Name: "platform", Family: RefTo(familyOfFamilies)}
 
-	shell := &Component{Name: "shell", Family: plat, Gen: &GenCaps{TargetName: "shell"}}
-	other := &Component{Name: "platform", Family: impostor, Gen: &GenCaps{TargetName: "fake"}}
+	shell := &Component{Name: "shell", Family: RefTo(plat), Gen: &GenCaps{TargetName: "shell"}}
+	other := &Component{Name: "platform", Family: RefTo(impostor), Gen: &GenCaps{TargetName: "fake"}}
 	pkg := &Package{Components: []*Component{other, shell}}
 
 	if got := TargetNodeOf(pkg, BuiltinFamilyPlatform); got != shell {

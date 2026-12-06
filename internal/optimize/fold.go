@@ -25,7 +25,7 @@ func foldExpr(e ir.Expr, ctx *evalCtx) ir.Expr {
 	// only itself.
 	if _, lambda := e.(*ir.Lambda); !lambda {
 		if val, ok := evalExpr(e, ctx); ok && !ctx.keepsReference(e, val) {
-			if expr := irFromValue(val, e.ExprType()); expr != nil {
+			if expr := irFromValue(ctx.pkg, val, e.ExprType()); expr != nil {
 				return expr
 			}
 		}
@@ -36,7 +36,7 @@ func foldExpr(e ir.Expr, ctx *evalCtx) ir.Expr {
 		// `_format(x, args)` at a bound type is that type's format, and a
 		// constraint's function its own method, which inline in turn.
 		if ctx != nil && ctx.pkg != nil && ctx.pkg.Symbols != nil {
-			if formatted, ok := ir.BoundCall(ctx.pkg.Symbols.Root, call); ok {
+			if formatted, ok := ir.BoundCall(ctx.pkg, ctx.pkg.Symbols.Root, call); ok {
 				return foldExpr(formatted, ctx)
 			}
 		}
@@ -44,20 +44,20 @@ func foldExpr(e ir.Expr, ctx *evalCtx) ir.Expr {
 		// the call is inlined away: the contract is the call site's, and once
 		// the body is spliced in there is no parameter left to hold it to.
 		for i := range call.Args {
-			if constParamOf(call, i) != nil {
+			if constParamOf(ctx.pkg, call, i) != nil {
 				call.Args[i].Value = foldCallArg(call, i, ctx)
 			}
 		}
 		if inlined := inlineCall(call, ctx); inlined != nil {
-			if ctx != nil && call.Func != nil {
-				ctx.inliningFuncs[call.Func] = true
+			if ctx != nil && call.Func.In(ctx.pkg) != nil {
+				ctx.inliningFuncs[call.Func.In(ctx.pkg)] = true
 				result := foldExpr(inlined, ctx)
-				delete(ctx.inliningFuncs, call.Func)
+				delete(ctx.inliningFuncs, call.Func.In(ctx.pkg))
 				return result
 			}
 			return foldExpr(inlined, ctx)
 		}
-		if inlined := inlineLambdaCall(call); inlined != nil {
+		if inlined := inlineLambdaCall(ctx.pkg, call); inlined != nil {
 			return foldExpr(inlined, ctx)
 		}
 	}
@@ -73,10 +73,10 @@ func foldExpr(e ir.Expr, ctx *evalCtx) ir.Expr {
 		if lit := combinedUnitLiteral(x); lit != nil {
 			return lit
 		}
-		if lit := settledNullTest(x); lit != nil {
+		if lit := settledNullTest(ctx.pkg, x); lit != nil {
 			return lit
 		}
-		if settled := settledLogic(x); settled != nil {
+		if settled := settledLogic(ctx.pkg, x); settled != nil {
 			return settled
 		}
 	case *ir.Unary:
@@ -112,7 +112,7 @@ func foldExpr(e ir.Expr, ctx *evalCtx) ir.Expr {
 		x.Then = foldExpr(x.Then, ctx)
 		x.Else = foldExpr(x.Else, ctx)
 		// A choice between one constant written twice is that constant.
-		if ir.SameConstant(x.Then, x.Else) && effectFree(x.Cond) {
+		if ir.SameConstant(x.Then, x.Else) && effectFree(ctx.pkg, x.Cond) {
 			return x.Then
 		}
 	case *ir.MatchExpr:
@@ -140,16 +140,16 @@ func foldExpr(e ir.Expr, ctx *evalCtx) ir.Expr {
 		if x.ErrorHandler != nil && x.ErrorHandler.Func != nil {
 			x.ErrorHandler.Func.Block = foldStmts(x.ErrorHandler.Func.Block, ctx)
 		}
-		if operand := identityMap(x); operand != nil {
+		if operand := identityMap(ctx.pkg, x); operand != nil {
 			return operand
 		}
 		// An argument the inliner would not copy into a body reading it
 		// twice may have folded to one it will: `s == blank ? modifier : …`
 		// is `modifier` once s is the blank Style.
 		if inlined := inlineCall(x, ctx); inlined != nil {
-			if x.Func != nil {
-				ctx.inliningFuncs[x.Func] = true
-				defer delete(ctx.inliningFuncs, x.Func)
+			if x.Func.In(ctx.pkg) != nil {
+				ctx.inliningFuncs[x.Func.In(ctx.pkg)] = true
+				defer delete(ctx.inliningFuncs, x.Func.In(ctx.pkg))
 			}
 			return foldExpr(inlined, ctx)
 		}
@@ -168,7 +168,7 @@ func foldExpr(e ir.Expr, ctx *evalCtx) ir.Expr {
 		x.Operand = foldExpr(x.Operand, ctx)
 	case *ir.Select:
 		x.Operand = foldExpr(x.Operand, ctx)
-		if v := literalField(x); v != nil {
+		if v := literalField(ctx.pkg, x); v != nil {
 			return v
 		}
 		// A field of a choice is the choice of the field: `(on ? 8px : 2px).px`
@@ -185,8 +185,8 @@ func foldExpr(e ir.Expr, ctx *evalCtx) ir.Expr {
 			// Select left standing reaches codegen as a dangling reference once
 			// the inliner has spliced the instance away. A widget's is
 			// passNodePropReads', which asks what its primitive keeps.
-			if v, ok := id.Sym.(*ir.Var); ok && v.NodeHandle {
-				if win := ctx.nodeForHandle(v); win != nil && oneWayProp(win.Component, x.Field) {
+			if v, ok := id.Sym.In(ctx.pkg).(*ir.Var); ok && v.NodeHandle {
+				if win := ctx.nodeForHandle(v); win != nil && oneWayProp(win.Component.In(ctx.pkg), x.Field) {
 					if val := win.Prop(x.Field); val != nil {
 						// Folded again, and against *this* context: the read
 						// may sit in an unrolled loop body where the loop
@@ -271,8 +271,8 @@ func foldExpr(e ir.Expr, ctx *evalCtx) ir.Expr {
 			x.Func.Block = foldStmts(x.Func.Block, ctx)
 		}
 	case *ir.Closure:
-		if x.Func != nil {
-			x.Func.Block = foldStmts(x.Func.Block, ctx)
+		if x.Func.In(ctx.pkg) != nil {
+			x.Func.In(ctx.pkg).Block = foldStmts(x.Func.In(ctx.pkg).Block, ctx)
 		}
 	case *ir.ContextRead, *ir.SlotEmpty:
 		// No subexpressions.
@@ -286,7 +286,7 @@ func foldExpr(e ir.Expr, ctx *evalCtx) ir.Expr {
 	// `float(option[float](2.0)) / 10.0` evaluated to nothing whole while both
 	// its operands folded -- and gtk4 emitted the division for cgo to do.
 	if val, ok := evalExpr(e, ctx); ok && !ctx.keepsReference(e, val) {
-		if expr := irFromValue(val, e.ExprType()); expr != nil {
+		if expr := irFromValue(ctx.pkg, val, e.ExprType()); expr != nil {
 			return expr
 		}
 	}
@@ -303,7 +303,7 @@ func foldExpr(e ir.Expr, ctx *evalCtx) ir.Expr {
 func foldStmts(stmts []ir.Stmt, ctx *evalCtx) []ir.Stmt {
 	var out []ir.Stmt
 	for _, s := range stmts {
-		if ni, ok := s.(*ir.NodeInst); ok && ni.Component != nil {
+		if ni, ok := s.(*ir.NodeInst); ok && ni.Component.In(ctx.pkg) != nil {
 			if inlined := inlineComponentCall(ni, ctx); inlined != nil {
 				out = append(out, inlined...)
 				continue
@@ -328,7 +328,7 @@ func foldStmts(stmts []ir.Stmt, ctx *evalCtx) []ir.Stmt {
 				branch = foldStmts(branch, ctx)
 				branch = ir.HandOnInstances(ifs, branch)
 				if ifs.FromTernary {
-					out = initTernaryTemp(out, branch)
+					out = initTernaryTemp(ctx.pkg, out, branch)
 				} else {
 					out = append(out, branch...)
 				}
@@ -359,7 +359,7 @@ func foldStmts(stmts []ir.Stmt, ctx *evalCtx) []ir.Stmt {
 // RenderModel emitter draws nothing for: bubbletea skipped it and rendered the
 // temp's zero, so a markup bullet came out empty. A declaration with its value
 // is something every emitter already writes.
-func initTernaryTemp(out, branch []ir.Stmt) []ir.Stmt {
+func initTernaryTemp(pkg *ir.Package, out, branch []ir.Stmt) []ir.Stmt {
 	if len(out) == 0 || len(branch) == 0 {
 		return append(out, branch...)
 	}
@@ -368,7 +368,7 @@ func initTernaryTemp(out, branch []ir.Stmt) []ir.Stmt {
 	if !ok || !ok2 || decl.Init != nil || set.Op != ast.AssignSet {
 		return append(out, branch...)
 	}
-	if id, ok := set.Target.(*ir.Ident); !ok || id.Sym == nil || id.Sym != decl.Sym {
+	if id, ok := set.Target.(*ir.Ident); !ok || id.Sym.In(pkg) == nil || id.Sym.In(pkg) != decl.Sym {
 		return append(out, branch...)
 	}
 	// The branch's own hoists compute the value, so the declaration moves
@@ -431,9 +431,9 @@ func foldStmt(s ir.Stmt, ctx *evalCtx) ir.Stmt {
 				n.Call.ErrorHandler.Func.Block = foldStmts(n.Call.ErrorHandler.Func.Block, ctx)
 			}
 			if inlined := inlineCallStmt(n.Call, ctx); inlined != nil {
-				if ctx != nil && n.Call.Func != nil {
-					ctx.inliningFuncs[n.Call.Func] = true
-					defer delete(ctx.inliningFuncs, n.Call.Func)
+				if ctx != nil && n.Call.Func.In(ctx.pkg) != nil {
+					ctx.inliningFuncs[n.Call.Func.In(ctx.pkg)] = true
+					defer delete(ctx.inliningFuncs, n.Call.Func.In(ctx.pkg))
 				}
 				return foldStmt(inlined, ctx)
 			}
@@ -640,7 +640,7 @@ func isNullOperand(e ir.Expr) bool {
 // is a float compared against null. Unfolded, every determinate `progress` on
 // android emitted a dead branch around the live one, a `!!` on a literal, and
 // an unreachable arm whose type the host then had to agree with.
-func settledNullTest(x *ir.Binary) *ir.Literal {
+func settledNullTest(pkg *ir.Package, x *ir.Binary) *ir.Literal {
 	if x.Op != ast.BinEq && x.Op != ast.BinNeq {
 		return nil
 	}
@@ -666,7 +666,7 @@ func settledNullTest(x *ir.Binary) *ir.Literal {
 		}
 		other = conv.Operand
 	}
-	if !alwaysPresent(other.ExprType()) || !droppable(other) {
+	if !alwaysPresent(pkg, other.ExprType()) || !droppable(pkg, other) {
 		return nil
 	}
 	return &ir.Literal{Type: ir.TypBool, Value: strconv.FormatBool(x.Op == ast.BinNeq)}
@@ -677,7 +677,7 @@ func settledNullTest(x *ir.Binary) *ir.Literal {
 // operand as the whole of it (`x && true` is `x`), and one that decides it is
 // the answer, provided what it replaces is never evaluated or is droppable --
 // `false && x` never reads x, `x && false` does.
-func settledLogic(x *ir.Binary) ir.Expr {
+func settledLogic(pkg *ir.Package, x *ir.Binary) ir.Expr {
 	var decides bool
 	switch x.Op {
 	case ast.BinAnd:
@@ -697,7 +697,7 @@ func settledLogic(x *ir.Binary) ir.Expr {
 		if b != decides {
 			return x.Left
 		}
-		if droppable(x.Left) {
+		if droppable(pkg, x.Left) {
 			return x.Right
 		}
 	}
@@ -721,7 +721,7 @@ func boolLiteral(e ir.Expr) (bool, bool) {
 // but also an unbound type parameter, a foreign handle that is a host pointer,
 // and a `remote` still in flight. Listed the other way round, each new kind
 // would join the fold by default and be wrong there in silence.
-func alwaysPresent(t *ir.Type) bool {
+func alwaysPresent(pkg *ir.Package, t *ir.Type) bool {
 	if t == nil {
 		return false
 	}
@@ -734,7 +734,7 @@ func alwaysPresent(t *ir.Type) bool {
 		// pointer more often than not: gtk4's Widget is a GtkWidget*, and a
 		// test's `c.w == null` of a node the program never built folded to
 		// false.
-		sd, _ := t.Decl.(*ir.StructDef)
+		sd, _ := t.Decl.In(pkg).(*ir.StructDef)
 		return sd == nil || sd.Foreign.Path == "" || len(sd.Fields) > 0
 	}
 	return false
@@ -745,14 +745,14 @@ func alwaysPresent(t *ir.Type) bool {
 // evaluating it produced; this one replaces it with an answer read off its
 // *type*, so the operand goes unevaluated and a call inside it would never
 // run.
-func droppable(e ir.Expr) bool {
+func droppable(pkg *ir.Package, e ir.Expr) bool {
 	ok := true
 	_ = ir.WalkExprs(e, func(sub ir.Expr) error {
 		call, isCall := sub.(*ir.Call)
 		if !isCall {
 			return nil
 		}
-		if call.Func == nil || call.Func.Purity != ir.PurityPure || call.ErrorMode != ir.ErrorNone {
+		if call.Func.In(pkg) == nil || call.Func.In(pkg).Purity != ir.PurityPure || call.ErrorMode != ir.ErrorNone {
 			ok = false
 		}
 		return nil
@@ -868,9 +868,9 @@ func isRef(e ir.Expr) bool {
 // effect, and never through a spread, which writes fields of its own. A field
 // the literal leaves out is what it holds left out (ir.StructLit.Field), a
 // copy of the declaration's default.
-func literalField(x *ir.Select) ir.Expr {
+func literalField(pkg *ir.Package, x *ir.Select) ir.Expr {
 	sl, ok := x.Operand.(*ir.StructLit)
-	if !ok || sl.Def == nil {
+	if !ok || sl.Def.In(pkg) == nil {
 		return nil
 	}
 	var found ir.Expr
@@ -882,7 +882,7 @@ func literalField(x *ir.Select) ir.Expr {
 			found = f.Value
 			continue
 		}
-		if !effectFree(f.Value) {
+		if !effectFree(pkg, f.Value) {
 			return nil
 		}
 	}
@@ -895,8 +895,8 @@ func literalField(x *ir.Select) ir.Expr {
 // identityMap is the list call maps, where call is `xs.map(func(x) => x)`
 // at one type, and nil otherwise. A list of strings formatted or joined is
 // one: each item's format is the item (`list.format`).
-func identityMap(call *ir.Call) ir.Expr {
-	if call.Func == nil || call.Func.Intrinsic != "list.map" || len(call.Args) != 2 {
+func identityMap(pkg *ir.Package, call *ir.Call) ir.Expr {
+	if call.Func.In(pkg) == nil || call.Func.In(pkg).Intrinsic != "list.map" || len(call.Args) != 2 {
 		return nil
 	}
 	lam, ok := call.Args[1].Value.(*ir.Lambda)
@@ -908,7 +908,7 @@ func identityMap(call *ir.Call) ir.Expr {
 		return nil
 	}
 	id, ok := ret.Value.(*ir.Ident)
-	if !ok || id.Sym != ir.Symbol(lam.Func.Params[0]) {
+	if !ok || id.Sym.In(pkg) != ir.Symbol(lam.Func.Params[0]) {
 		return nil
 	}
 	list := call.Args[0].Value
@@ -926,14 +926,15 @@ func identityMap(call *ir.Call) ir.Expr {
 // builtin const, which C spelled as the identifier `false_`. A literal the
 // fold evaluates whole keeps such a field for the same reason (HoldsOmitted).
 func unfoldedDefaults(x *ir.StructLit, ctx *evalCtx) []ir.FieldInit {
-	if x.Def == nil || x.Def.Foreign.Name != "" && !x.Def.Foreign.Marked {
+	if x.Def.In(ctx.pkg) == nil || x.Def.In(ctx.pkg).Foreign.Name != "" && !x.Def.In(ctx.pkg).Foreign.Marked {
 		return nil
 	}
 	if slices.ContainsFunc(x.Fields, func(f ir.FieldInit) bool { return f.Spread }) {
 		return nil
 	}
+	def := x.Def.In(ctx.pkg)
 	var out []ir.FieldInit
-	for _, d := range x.Def.Fields {
+	for _, d := range def.Fields {
 		if d.DefaultFolded() || slices.ContainsFunc(x.Fields, func(f ir.FieldInit) bool { return f.Name == d.Name }) {
 			continue
 		}

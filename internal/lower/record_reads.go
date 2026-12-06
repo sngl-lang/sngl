@@ -17,7 +17,7 @@ import (
 // a record before a `for` indexed by anything but a literal -- and the slot is
 // answered whole as before. An event is a pick, which NameRecordPresses
 // answers.
-func answerTestRecordRead(sel *ir.Select, tests map[*ir.Param]bool) ir.Expr {
+func answerTestRecordRead(pkg *ir.Package, sel *ir.Select, tests map[*ir.Param]bool) ir.Expr {
 	if t := sel.ExprType(); t == nil || t.Kind == ir.TypeFunc {
 		return nil
 	}
@@ -25,7 +25,7 @@ func answerTestRecordRead(sel *ir.Select, tests map[*ir.Param]bool) ir.Expr {
 	if first == nil {
 		return nil
 	}
-	list := rewriteTestPropRead(first, tests, nil)
+	list := rewriteTestPropRead(pkg, first, tests, nil)
 	if list == nil {
 		return nil
 	}
@@ -33,15 +33,15 @@ func answerTestRecordRead(sel *ir.Select, tests map[*ir.Param]bool) ir.Expr {
 		var rec *ir.StructLit
 		for i, ix := range idx {
 			if i > 0 {
-				if list = pickedField(rec, slots[i]); list == nil {
+				if list = pickedField(pkg, rec, slots[i]); list == nil {
 					return nil
 				}
 			}
-			if rec = recordAt(list, ix); rec == nil {
+			if rec = recordAt(pkg, list, ix); rec == nil {
 				return nil
 			}
 		}
-		return pickedField(rec, sel.Field)
+		return pickedField(pkg, rec, sel.Field)
 	})
 }
 
@@ -103,7 +103,7 @@ func underAnswer(answer ir.Expr, pick func(ir.Expr) ir.Expr) ir.Expr {
 
 // recordAt is the record list holds at ix, where list is what DataFamilies
 // wrote and says which one that is.
-func recordAt(list ir.Expr, ix ir.Expr) *ir.StructLit {
+func recordAt(pkg *ir.Package, list ir.Expr, ix ir.Expr) *ir.StructLit {
 	lit, ok := list.(*ir.ListLit)
 	if !ok {
 		return nil
@@ -120,11 +120,11 @@ func recordAt(list ir.Expr, ix ir.Expr) *ir.StructLit {
 			}
 			at--
 		case *ir.Spread:
-			iter, fn := mappedRecords(x)
+			iter, fn := mappedRecords(pkg, x)
 			if fn == nil || !literal && i > 0 {
 				return nil
 			}
-			n, known := knownLength(iter)
+			n, known := knownLength(pkg, iter)
 			if i < len(lit.Elems)-1 && (!known || !literal) {
 				return nil
 			}
@@ -136,7 +136,7 @@ func recordAt(list ir.Expr, ix ir.Expr) *ir.StructLit {
 			if literal {
 				elem = intLiteralLit(at)
 			}
-			return mappedRecord(iter, fn, elem)
+			return mappedRecord(pkg, iter, fn, elem)
 		default:
 			return nil
 		}
@@ -146,13 +146,13 @@ func recordAt(list ir.Expr, ix ir.Expr) *ir.StructLit {
 
 // mappedRecords is the list and the function a `for` among records maps over
 // it with, or nil.
-func mappedRecords(sp *ir.Spread) (ir.Expr, *ir.Lambda) {
+func mappedRecords(pkg *ir.Package, sp *ir.Spread) (ir.Expr, *ir.Lambda) {
 	call, ok := sp.Operand.(*ir.Call)
-	if !ok || call.Func == nil || len(call.Args) != 2 {
+	if !ok || call.Func.In(pkg) == nil || len(call.Args) != 2 {
 		return nil, nil
 	}
 	recv := call.Args[0].Value
-	if m, ok := ir.MemberOf(recv.ExprType().Decl, "map"); !ok || m != call.Func {
+	if m, ok := ir.MemberOf(recv.ExprType().Decl.In(pkg), "map"); !ok || m != call.Func.In(pkg) {
 		return nil, nil
 	}
 	fn, ok := call.Args[1].Value.(*ir.Lambda)
@@ -163,7 +163,7 @@ func mappedRecords(sp *ir.Spread) (ir.Expr, *ir.Lambda) {
 }
 
 // mappedRecord is the record fn maps iter's element at ix to.
-func mappedRecord(iter ir.Expr, fn *ir.Lambda, ix ir.Expr) *ir.StructLit {
+func mappedRecord(pkg *ir.Package, iter ir.Expr, fn *ir.Lambda, ix ir.Expr) *ir.StructLit {
 	ret, ok := fn.Func.Block[0].(*ir.Return)
 	if !ok {
 		return nil
@@ -172,7 +172,7 @@ func mappedRecord(iter ir.Expr, fn *ir.Lambda, ix ir.Expr) *ir.StructLit {
 	elemType := param.Type
 	elem := &ir.Index{Operand: iter, Idx: ix, Type: elemType}
 	rec, ok := newExprWalker(func(x ir.Expr) ir.Expr {
-		if id, ok := x.(*ir.Ident); ok && id.Sym == ir.Symbol(param) {
+		if id, ok := x.(*ir.Ident); ok && id.Sym.In(pkg) == ir.Symbol(param) {
 			return ir.CloneExprSharingDecls(elem)
 		}
 		return x
@@ -184,9 +184,9 @@ func mappedRecord(iter ir.Expr, fn *ir.Lambda, ix ir.Expr) *ir.StructLit {
 }
 
 // knownLength is how many elements e holds where a literal says so.
-func knownLength(e ir.Expr) (int, bool) {
+func knownLength(pkg *ir.Package, e ir.Expr) (int, bool) {
 	if id, ok := e.(*ir.Ident); ok {
-		if v, ok := id.Sym.(*ir.Var); ok && v.IsConst && v.Init != nil {
+		if v, ok := id.Sym.In(pkg).(*ir.Var); ok && v.IsConst && v.Init != nil {
 			e = v.Init
 		}
 	}
@@ -204,17 +204,17 @@ func knownLength(e ir.Expr) (int, bool) {
 
 // pickedField is what rec holds in field, its type's zero where the call site
 // wrote nothing and the family declares no default.
-func pickedField(rec *ir.StructLit, field string) ir.Expr {
+func pickedField(pkg *ir.Package, rec *ir.StructLit, field string) ir.Expr {
 	if rec == nil {
 		return nil
 	}
 	if v := rec.Field(field); v != nil {
 		return v
 	}
-	if rec.Def == nil {
+	if rec.Def.In(pkg) == nil {
 		return nil
 	}
-	for _, f := range rec.Def.Fields {
+	for _, f := range rec.Def.In(pkg).Fields {
 		if f.Name == field {
 			return ir.ZeroExpr(f.Type)
 		}

@@ -625,9 +625,9 @@ func CairoSetSourceSurface(cr CairoContext, s Surface, x float64, y float64) {
 
 // CairoShowText calls cairo_show_text.
 func CairoShowText(recv CairoContext, text string) {
-	__rel1 := C.CString(text)
-	C.cairo_show_text(recv, __rel1)
-	free(__rel1)
+	__rel0 := C.CString(text)
+	C.cairo_show_text(recv, __rel0)
+	free(__rel0)
 }
 
 // CairoStroke calls cairo_stroke.
@@ -660,117 +660,117 @@ func ClearCursorName(w Widget, name *string) {
 	if name == nil {
 		C.gtk_widget_set_cursor_from_name(w, nil)
 	} else {
-		__rel2 := C.CString((*(name)))
-		C.gtk_widget_set_cursor_from_name(w, __rel2)
-		free(__rel2)
+		__rel0 := C.CString((*(name)))
+		C.gtk_widget_set_cursor_from_name(w, __rel0)
+		free(__rel0)
 	}
 }
 
 // ConnectActivate calls g_signal_connect_object.
 func ConnectActivate(instance Pointer, signal string, handler func(Pointer, Pointer, Pointer), entry Pointer, flags int) {
-	__rel3 := C.CString(signal)
-	C.g_signal_connect_object(instance, __rel3, func() *[0]byte {
+	__rel0 := C.CString(signal)
+	C.g_signal_connect_object(instance, __rel0, func() *[0]byte {
 		snglStatic__connectActivate_handlerFn = handler
 		return snglStatic__connectActivate_handlerPtr()
 	}(), entry, C.GConnectFlags(flags))
-	free(__rel3)
+	free(__rel0)
 }
 
 // ConnectChildShown calls g_signal_connect_object.
 func ConnectChildShown(instance Pointer, signal string, handler func(Pointer, Pointer, Pointer), gobject Pointer, flags int) int {
-	__rel4 := C.CString(signal)
-	var __ret5 int = int(C.g_signal_connect_object(instance, __rel4, func() *[0]byte {
+	__rel0 := C.CString(signal)
+	var __ret1 int = int(C.g_signal_connect_object(instance, __rel0, func() *[0]byte {
 		snglStatic__connectChildShown_handlerFn = handler
 		return snglStatic__connectChildShown_handlerPtr()
 	}(), gobject, C.GConnectFlags(flags)))
-	free(__rel4)
-	return __ret5
+	free(__rel0)
+	return __ret1
 }
 
 // ConnectClickPressed calls g_signal_connect_object.
 func ConnectClickPressed(instance Pointer, signal string, handler func(Pointer, int, float64, float64, Pointer), gobject Pointer, flags int) int {
-	__rel6 := C.CString(signal)
-	var __ret7 int = int(C.g_signal_connect_object(instance, __rel6, func() *[0]byte {
+	__rel0 := C.CString(signal)
+	var __ret1 int = int(C.g_signal_connect_object(instance, __rel0, func() *[0]byte {
 		snglStatic__connectClickPressed_handlerFn = handler
 		return snglStatic__connectClickPressed_handlerPtr()
 	}(), gobject, C.GConnectFlags(flags)))
-	free(__rel6)
-	return __ret7
+	free(__rel0)
+	return __ret1
 }
 
 // ConnectCloseRequest calls g_signal_connect_object.
 func ConnectCloseRequest(instance Pointer, signal string, handler func(Pointer, Pointer) bool, gobject Pointer, flags int) int {
-	__rel8 := C.CString(signal)
-	var __ret9 int = int(C.g_signal_connect_object(instance, __rel8, func() *[0]byte {
+	__rel0 := C.CString(signal)
+	var __ret1 int = int(C.g_signal_connect_object(instance, __rel0, func() *[0]byte {
 		snglStatic__connectCloseRequest_handlerFn = handler
 		return snglStatic__connectCloseRequest_handlerPtr()
 	}(), gobject, C.GConnectFlags(flags)))
-	free(__rel8)
-	return __ret9
+	free(__rel0)
+	return __ret1
 }
 
 // ConnectContentsKids calls g_signal_connect_object.
 func ConnectContentsKids(instance Pointer, signal string, handler func(Pointer, int, int, int, Pointer), gobject Pointer, flags int) int {
-	__rel10 := C.CString(signal)
-	var __ret11 int = int(C.g_signal_connect_object(instance, __rel10, func() *[0]byte {
+	__rel0 := C.CString(signal)
+	var __ret1 int = int(C.g_signal_connect_object(instance, __rel0, func() *[0]byte {
 		snglStatic__connectContentsKids_handlerFn = handler
 		return snglStatic__connectContentsKids_handlerPtr()
 	}(), gobject, C.GConnectFlags(flags)))
-	free(__rel10)
-	return __ret11
+	free(__rel0)
+	return __ret1
 }
 
 // ConnectKeyBack calls g_signal_connect_object.
 func ConnectKeyBack(instance Pointer, signal string, handler func(Pointer, int, int, int, Pointer) bool, gobject Pointer, flags int) int {
-	__rel12 := C.CString(signal)
-	var __ret13 int = int(C.g_signal_connect_object(instance, __rel12, func() *[0]byte {
+	__rel0 := C.CString(signal)
+	var __ret1 int = int(C.g_signal_connect_object(instance, __rel0, func() *[0]byte {
 		snglStatic__connectKeyBack_handlerFn = handler
 		return snglStatic__connectKeyBack_handlerPtr()
 	}(), gobject, C.GConnectFlags(flags)))
-	free(__rel12)
-	return __ret13
+	free(__rel0)
+	return __ret1
 }
 
 // ConnectKeyPressed calls g_signal_connect_object.
 func ConnectKeyPressed(instance Pointer, signal string, handler func(Pointer, int, int, int, Pointer) bool, gobject Pointer, flags int) int {
-	__rel14 := C.CString(signal)
-	var __ret15 int = int(C.g_signal_connect_object(instance, __rel14, func() *[0]byte {
+	__rel0 := C.CString(signal)
+	var __ret1 int = int(C.g_signal_connect_object(instance, __rel0, func() *[0]byte {
 		snglStatic__connectKeyPressed_handlerFn = handler
 		return snglStatic__connectKeyPressed_handlerPtr()
 	}(), gobject, C.GConnectFlags(flags)))
-	free(__rel14)
-	return __ret15
+	free(__rel0)
+	return __ret1
 }
 
 // ConnectKidsChanged calls g_signal_connect_object.
 func ConnectKidsChanged(instance Pointer, signal string, handler func(Pointer, int, int, int, Pointer), gobject Pointer, flags int) int {
-	__rel16 := C.CString(signal)
-	var __ret17 int = int(C.g_signal_connect_object(instance, __rel16, func() *[0]byte {
+	__rel0 := C.CString(signal)
+	var __ret1 int = int(C.g_signal_connect_object(instance, __rel0, func() *[0]byte {
 		snglStatic__connectKidsChanged_handlerFn = handler
 		return snglStatic__connectKidsChanged_handlerPtr()
 	}(), gobject, C.GConnectFlags(flags)))
-	free(__rel16)
-	return __ret17
+	free(__rel0)
+	return __ret1
 }
 
 // ConnectObject calls g_signal_connect_object.
 func ConnectObject(instance Pointer, signal string, handler func(Pointer, Pointer), gobject Pointer, flags int) {
-	__rel18 := C.CString(signal)
-	C.g_signal_connect_object(instance, __rel18, func() *[0]byte {
+	__rel0 := C.CString(signal)
+	C.g_signal_connect_object(instance, __rel0, func() *[0]byte {
 		snglStatic__connectObject_handlerFn = handler
 		return snglStatic__connectObject_handlerPtr()
 	}(), gobject, C.GConnectFlags(flags))
-	free(__rel18)
+	free(__rel0)
 }
 
 // ConnectPressed calls g_signal_connect_object.
 func ConnectPressed(instance Pointer, signal string, handler func(Pointer, int, float64, float64, Pointer), image Pointer, flags int) {
-	__rel19 := C.CString(signal)
-	C.g_signal_connect_object(instance, __rel19, func() *[0]byte {
+	__rel0 := C.CString(signal)
+	C.g_signal_connect_object(instance, __rel0, func() *[0]byte {
 		snglStatic__connectPressed_handlerFn = handler
 		return snglStatic__connectPressed_handlerPtr()
 	}(), image, C.GConnectFlags(flags))
-	free(__rel19)
+	free(__rel0)
 }
 
 // CustomLayout calls gtk_custom_layout_new.
@@ -786,151 +786,151 @@ func CustomLayout(mode func(Widget) int, measure func(Widget, int, int) CustomLa
 
 // Data calls g_object_get_data.
 func Data(o Object, key string) *Pointer {
-	__rel20 := C.CString(key)
-	__ret21 := func() *C.gpointer {
-		p := (C.gpointer)(C.g_object_get_data(o, __rel20))
+	__rel0 := C.CString(key)
+	__ret1 := func() *C.gpointer {
+		p := (C.gpointer)(C.g_object_get_data(o, __rel0))
 		if p == nil {
 			return nil
 		}
 		return &p
 	}()
-	free(__rel20)
-	return __ret21
+	free(__rel0)
+	return __ret1
 }
 
 // DataCss calls g_object_get_data.
 func DataCss(o Object, key string) *CssProvider {
-	__rel22 := C.CString(key)
-	__ret23 := func() **C.GtkCssProvider {
-		p := (*C.GtkCssProvider)(C.g_object_get_data(o, __rel22))
+	__rel0 := C.CString(key)
+	__ret1 := func() **C.GtkCssProvider {
+		p := (*C.GtkCssProvider)(C.g_object_get_data(o, __rel0))
 		if p == nil {
 			return nil
 		}
 		return &p
 	}()
-	free(__rel22)
-	return __ret23
+	free(__rel0)
+	return __ret1
 }
 
 // DataLayout calls g_object_get_data.
 func DataLayout(o Object, key string) *LayoutManager {
-	__rel24 := C.CString(key)
-	__ret25 := func() **C.GtkLayoutManager {
-		p := (*C.GtkLayoutManager)(C.g_object_get_data(o, __rel24))
+	__rel0 := C.CString(key)
+	__ret1 := func() **C.GtkLayoutManager {
+		p := (*C.GtkLayoutManager)(C.g_object_get_data(o, __rel0))
 		if p == nil {
 			return nil
 		}
 		return &p
 	}()
-	free(__rel24)
-	return __ret25
+	free(__rel0)
+	return __ret1
 }
 
 // DataList calls g_object_get_data.
 func DataList(o Object, key string) *List {
-	__rel26 := C.CString(key)
-	__ret27 := func() **C.GList {
-		p := (*C.GList)(C.g_object_get_data(o, __rel26))
+	__rel0 := C.CString(key)
+	__ret1 := func() **C.GList {
+		p := (*C.GList)(C.g_object_get_data(o, __rel0))
 		if p == nil {
 			return nil
 		}
 		return &p
 	}()
-	free(__rel26)
-	return __ret27
+	free(__rel0)
+	return __ret1
 }
 
 // DataObject calls g_object_get_data.
 func DataObject(o Object, key string) *Object {
-	__rel28 := C.CString(key)
-	__ret29 := func() **C.GObject {
-		p := (*C.GObject)(C.g_object_get_data(o, __rel28))
+	__rel0 := C.CString(key)
+	__ret1 := func() **C.GObject {
+		p := (*C.GObject)(C.g_object_get_data(o, __rel0))
 		if p == nil {
 			return nil
 		}
 		return &p
 	}()
-	free(__rel28)
-	return __ret29
+	free(__rel0)
+	return __ret1
 }
 
 // DataPointer calls g_object_get_data.
 func DataPointer(o Object, key string) Pointer {
-	__rel30 := C.CString(key)
-	__ret31 := C.g_object_get_data(o, __rel30)
-	free(__rel30)
-	return __ret31
+	__rel0 := C.CString(key)
+	__ret1 := C.g_object_get_data(o, __rel0)
+	free(__rel0)
+	return __ret1
 }
 
 // DataStore calls g_object_get_data.
 func DataStore(o Object, key string) *Store {
-	__rel32 := C.CString(key)
-	__ret33 := func() **C.GListStore {
-		p := (*C.GListStore)(C.g_object_get_data(o, __rel32))
+	__rel0 := C.CString(key)
+	__ret1 := func() **C.GListStore {
+		p := (*C.GListStore)(C.g_object_get_data(o, __rel0))
 		if p == nil {
 			return nil
 		}
 		return &p
 	}()
-	free(__rel32)
-	return __ret33
+	free(__rel0)
+	return __ret1
 }
 
 // DataWidget calls g_object_get_data.
 func DataWidget(o Object, key string) *Widget {
-	__rel34 := C.CString(key)
-	__ret35 := func() **C.GtkWidget {
-		p := (*C.GtkWidget)(C.g_object_get_data(o, __rel34))
+	__rel0 := C.CString(key)
+	__ret1 := func() **C.GtkWidget {
+		p := (*C.GtkWidget)(C.g_object_get_data(o, __rel0))
 		if p == nil {
 			return nil
 		}
 		return &p
 	}()
-	free(__rel34)
-	return __ret35
+	free(__rel0)
+	return __ret1
 }
 
 // DataWindow calls g_object_get_data.
 func DataWindow(o Object, key string) *Window {
-	__rel36 := C.CString(key)
-	__ret37 := func() **C.GtkWindow {
-		p := (*C.GtkWindow)(C.g_object_get_data(o, __rel36))
+	__rel0 := C.CString(key)
+	__ret1 := func() **C.GtkWindow {
+		p := (*C.GtkWindow)(C.g_object_get_data(o, __rel0))
 		if p == nil {
 			return nil
 		}
 		return &p
 	}()
-	free(__rel36)
-	return __ret37
+	free(__rel0)
+	return __ret1
 }
 
 // EditableSetText calls gtk_editable_set_text.
 func EditableSetText(e Editable, text string) {
-	__rel38 := C.CString(text)
-	C.gtk_editable_set_text(e, __rel38)
-	free(__rel38)
+	__rel0 := C.CString(text)
+	C.gtk_editable_set_text(e, __rel0)
+	free(__rel0)
 }
 
 // EmitMove calls g_signal_emit_by_name.
 func EmitMove(w PGtkWidget, signal string, step int, count int, extend bool) {
-	__rel39 := C.CString(signal)
+	__rel0 := C.CString(signal)
 	var __lt0 int
 	if extend {
 		__lt0 = 1
 	} else {
 		__lt0 = 0
 	}
-	C.snglV__emitMove(w, __rel39, C.int(step), C.int(count), C.int(__lt0))
-	free(__rel39)
+	C.snglV__emitMove(w, __rel0, C.int(step), C.int(count), C.int(__lt0))
+	free(__rel0)
 }
 
 // EmitText calls g_signal_emit_by_name.
 func EmitText(w PGtkWidget, signal string, text string) {
-	__rel40 := C.CString(signal)
-	__rel41 := C.CString(text)
-	C.snglV__emitText(w, __rel40, __rel41)
-	free(__rel41)
-	free(__rel40)
+	__rel0 := C.CString(signal)
+	__rel1 := C.CString(text)
+	C.snglV__emitText(w, __rel0, __rel1)
+	free(__rel1)
+	free(__rel0)
 }
 
 // FlexLayout calls gtk_custom_layout_new.
@@ -1052,29 +1052,29 @@ func GDateTimeUnref(t DateTime) {
 // GDirMakeTmp calls g_dir_make_tmp.
 func GDirMakeTmp(template string, error *ErrorOut) *string {
 	if error == nil {
-		__rel42 := C.CString(template)
-		__ret43 := func(p *C.char) *string {
+		__rel0 := C.CString(template)
+		__ret1 := func(p *C.char) *string {
 			if p == nil {
 				return nil
 			}
 			defer C.snglFree_g_free(unsafe.Pointer(p))
 			s := C.GoString(p)
 			return &s
-		}(C.g_dir_make_tmp(__rel42, nil))
-		free(__rel42)
-		return __ret43
+		}(C.g_dir_make_tmp(__rel0, nil))
+		free(__rel0)
+		return __ret1
 	} else {
-		__rel44 := C.CString(template)
-		__ret45 := func(p *C.char) *string {
+		__rel2 := C.CString(template)
+		__ret3 := func(p *C.char) *string {
 			if p == nil {
 				return nil
 			}
 			defer C.snglFree_g_free(unsafe.Pointer(p))
 			s := C.GoString(p)
 			return &s
-		}(C.g_dir_make_tmp(__rel44, (*(error))))
-		free(__rel44)
-		return __ret45
+		}(C.g_dir_make_tmp(__rel2, (*(error))))
+		free(__rel2)
+		return __ret3
 	}
 }
 
@@ -1090,12 +1090,12 @@ func GErrorMessage(e Error) string {
 
 // GFileGetContents calls g_file_get_contents.
 func GFileGetContents(name string, contents *Contents, length int, err *Error) GFileGetContentsResult {
-	__rel46 := C.CString(name)
-	__ret47 := func() GFileGetContentsResult {
+	__rel0 := C.CString(name)
+	__ret1 := func() GFileGetContentsResult {
 		__snglOut1 := (*C.gchar)(nil)
 		__snglOut2 := C.gsize(length)
 		__snglOut3 := (*C.GError)(nil)
-		__snglResult := (C.g_file_get_contents(__rel46, &__snglOut1, &__snglOut2, &__snglOut3) != 0)
+		__snglResult := (C.g_file_get_contents(__rel0, &__snglOut1, &__snglOut2, &__snglOut3) != 0)
 		return GFileGetContentsResult{Result: __snglResult, Out1: func(p *C.gchar) **C.gchar {
 			if p == nil {
 				return nil
@@ -1110,8 +1110,8 @@ func GFileGetContents(name string, contents *Contents, length int, err *Error) G
 			return &v
 		}(__snglOut3)}
 	}()
-	free(__rel46)
-	return __ret47
+	free(__rel0)
+	return __ret1
 }
 
 // GIdleSourceNew calls g_idle_source_new.
@@ -1260,57 +1260,57 @@ func GListStoreRemove(s Store, at int) {
 // GLog calls g_log.
 func GLog(domain *string, level int, format string, message string) {
 	if domain == nil {
-		__rel48 := C.CString(format)
-		__rel49 := C.CString(message)
-		C.snglV__log(nil, C.GLogLevelFlags(level), __rel48, __rel49)
-		free(__rel49)
-		free(__rel48)
+		__rel0 := C.CString(format)
+		__rel1 := C.CString(message)
+		C.snglV__log(nil, C.GLogLevelFlags(level), __rel0, __rel1)
+		free(__rel1)
+		free(__rel0)
 	} else {
-		__rel50 := C.CString((*(domain)))
-		__rel51 := C.CString(format)
-		__rel52 := C.CString(message)
-		C.snglV__log(__rel50, C.GLogLevelFlags(level), __rel51, __rel52)
-		free(__rel52)
-		free(__rel51)
-		free(__rel50)
+		__rel2 := C.CString((*(domain)))
+		__rel3 := C.CString(format)
+		__rel4 := C.CString(message)
+		C.snglV__log(__rel2, C.GLogLevelFlags(level), __rel3, __rel4)
+		free(__rel4)
+		free(__rel3)
+		free(__rel2)
 	}
 }
 
 // GMainContextIteration calls g_main_context_iteration.
 func GMainContextIteration(context *MainContext, mayBlock bool) bool {
 	if context == nil {
+		var __lt0 int
+		if mayBlock {
+			__lt0 = 1
+		} else {
+			__lt0 = 0
+		}
+		return (C.g_main_context_iteration(nil, C.int(__lt0)) != 0)
+	} else {
 		var __lt1 int
 		if mayBlock {
 			__lt1 = 1
 		} else {
 			__lt1 = 0
 		}
-		return (C.g_main_context_iteration(nil, C.int(__lt1)) != 0)
-	} else {
-		var __lt2 int
-		if mayBlock {
-			__lt2 = 1
-		} else {
-			__lt2 = 0
-		}
-		return (C.g_main_context_iteration((*(context)), C.int(__lt2)) != 0)
+		return (C.g_main_context_iteration((*(context)), C.int(__lt1)) != 0)
 	}
 }
 
 // GMenuAppend calls g_menu_append.
 func GMenuAppend(m Menu, label string, action string) {
-	__rel53 := C.CString(label)
-	__rel54 := C.CString(action)
-	C.g_menu_append(m, __rel53, __rel54)
-	free(__rel54)
-	free(__rel53)
+	__rel0 := C.CString(label)
+	__rel1 := C.CString(action)
+	C.g_menu_append(m, __rel0, __rel1)
+	free(__rel1)
+	free(__rel0)
 }
 
 // GMenuAppendSubmenu calls g_menu_append_submenu.
 func GMenuAppendSubmenu(m Menu, label string, sub MenuModel) {
-	__rel55 := C.CString(label)
-	C.g_menu_append_submenu(m, __rel55, sub)
-	free(__rel55)
+	__rel0 := C.CString(label)
+	C.g_menu_append_submenu(m, __rel0, sub)
+	free(__rel0)
 }
 
 // GMenuNew calls g_menu_new.
@@ -1320,10 +1320,10 @@ func GMenuNew() Menu {
 
 // GObjectGetData calls g_object_get_data.
 func GObjectGetData(o Object, key string) any {
-	__rel56 := C.CString(key)
-	__ret57 := snglClosure(unsafe.Pointer(C.g_object_get_data(o, __rel56)))
-	free(__rel56)
-	return __ret57
+	__rel0 := C.CString(key)
+	__ret1 := snglClosure(unsafe.Pointer(C.g_object_get_data(o, __rel0)))
+	free(__rel0)
+	return __ret1
 }
 
 // GObjectGetType calls g_object_get_type.
@@ -1341,18 +1341,18 @@ func GObjectNew(of int, firstProperty *string) Pointer {
 	if firstProperty == nil {
 		return C.snglV__objectNew(C.GType(of), nil)
 	} else {
-		__rel58 := C.CString((*(firstProperty)))
-		__ret59 := C.snglV__objectNew(C.GType(of), __rel58)
-		free(__rel58)
-		return __ret59
+		__rel0 := C.CString((*(firstProperty)))
+		__ret1 := C.snglV__objectNew(C.GType(of), __rel0)
+		free(__rel0)
+		return __ret1
 	}
 }
 
 // GObjectNotify calls g_object_notify.
 func GObjectNotify(o Object, property string) {
-	__rel60 := C.CString(property)
-	C.g_object_notify(o, __rel60)
-	free(__rel60)
+	__rel0 := C.CString(property)
+	C.g_object_notify(o, __rel0)
+	free(__rel0)
 }
 
 // GObjectRef calls g_object_ref.
@@ -1367,30 +1367,30 @@ func GObjectRefSink(p Pointer) {
 
 // GObjectSetData calls g_object_set_data.
 func GObjectSetData(o Object, key string, data Pointer) {
-	__rel61 := C.CString(key)
-	C.g_object_set_data(o, __rel61, data)
-	free(__rel61)
+	__rel0 := C.CString(key)
+	C.g_object_set_data(o, __rel0, data)
+	free(__rel0)
 }
 
 // GObjectSetDataFull calls g_object_set_data_full.
 func GObjectSetDataFull(o Object, key string, s any) {
-	__rel62 := C.CString(key)
-	C.g_object_set_data_full(o, __rel62, C.gpointer(snglContext(s)), snglReleasePtr())
-	free(__rel62)
+	__rel0 := C.CString(key)
+	C.g_object_set_data_full(o, __rel0, C.gpointer(snglContext(s)), snglReleasePtr())
+	free(__rel0)
 }
 
 // GObjectStealData calls g_object_steal_data.
 func GObjectStealData(o Object, key string) *LayoutManager {
-	__rel63 := C.CString(key)
-	__ret64 := func() **C.GtkLayoutManager {
-		p := (*C.GtkLayoutManager)(C.g_object_steal_data(o, __rel63))
+	__rel0 := C.CString(key)
+	__ret1 := func() **C.GtkLayoutManager {
+		p := (*C.GtkLayoutManager)(C.g_object_steal_data(o, __rel0))
 		if p == nil {
 			return nil
 		}
 		return &p
 	}()
-	free(__rel63)
-	return __ret64
+	free(__rel0)
+	return __ret1
 }
 
 // GObjectUnref calls g_object_unref.
@@ -1409,36 +1409,36 @@ func GObjectWeakRef(o Object, notify func(Pointer, Object), data *Pointer) {
 
 // GQuarkFromString calls g_quark_from_string.
 func GQuarkFromString(s string) int {
-	__rel65 := C.CString(s)
-	var __ret66 int = int(C.g_quark_from_string(__rel65))
-	free(__rel65)
-	return __ret66
+	__rel0 := C.CString(s)
+	var __ret1 int = int(C.g_quark_from_string(__rel0))
+	free(__rel0)
+	return __ret1
 }
 
 // GSignalConnectData calls g_signal_connect_data.
 func GSignalConnectData(instance SignalPointer, signal string, fn func(SignalPointer), flags int) int {
-	__rel67 := C.CString(signal)
-	var __ret68 int = int(C.g_signal_connect_data(instance, __rel67, snglCallback_gpointer__voidPtr(), C.gpointer(snglContext(fn)), snglReleasePtr(), C.GConnectFlags(flags)))
-	free(__rel67)
-	return __ret68
+	__rel0 := C.CString(signal)
+	var __ret1 int = int(C.g_signal_connect_data(instance, __rel0, snglCallback_gpointer__voidPtr(), C.gpointer(snglContext(fn)), snglReleasePtr(), C.GConnectFlags(flags)))
+	free(__rel0)
+	return __ret1
 }
 
 // GSignalConnectObject calls g_signal_connect_object.
 func GSignalConnectObject(instance Pointer, signal string, handler func(Pointer, Pointer, Pointer), gobject Pointer, flags int) int {
-	__rel69 := C.CString(signal)
-	var __ret70 int = int(C.g_signal_connect_object(instance, __rel69, func() *[0]byte {
+	__rel0 := C.CString(signal)
+	var __ret1 int = int(C.g_signal_connect_object(instance, __rel0, func() *[0]byte {
 		snglStatic__connectParentNotify_handlerFn = handler
 		return snglStatic__connectParentNotify_handlerPtr()
 	}(), gobject, C.GConnectFlags(flags)))
-	free(__rel69)
-	return __ret70
+	free(__rel0)
+	return __ret1
 }
 
 // GSignalEmitByName calls g_signal_emit_by_name.
 func GSignalEmitByName(w PGtkWidget, signal string, kind int, count int) {
-	__rel71 := C.CString(signal)
-	C.snglV__emitCounted(w, __rel71, C.int(kind), C.int(count))
-	free(__rel71)
+	__rel0 := C.CString(signal)
+	C.snglV__emitCounted(w, __rel0, C.int(kind), C.int(count))
+	free(__rel0)
 }
 
 // GSignalHandlerDisconnect calls g_signal_handler_disconnect.
@@ -1514,10 +1514,10 @@ func GSignalHandlersUnblockMatched(instance Pointer, mask int, id int, detail in
 
 // GSignalLookup calls g_signal_lookup.
 func GSignalLookup(name string, of int) int {
-	__rel72 := C.CString(name)
-	var __ret73 int = int(C.g_signal_lookup(__rel72, C.GType(of)))
-	free(__rel72)
-	return __ret73
+	__rel0 := C.CString(name)
+	var __ret1 int = int(C.g_signal_lookup(__rel0, C.GType(of)))
+	free(__rel0)
+	return __ret1
 }
 
 // GSimpleActionGroupNew calls g_simple_action_group_new.
@@ -1528,42 +1528,42 @@ func GSimpleActionGroupNew() ActionGroup {
 // GSimpleActionNew calls g_simple_action_new.
 func GSimpleActionNew(name string, parameter *VariantType) SimpleAction {
 	if parameter == nil {
-		__rel74 := C.CString(name)
-		__ret75 := C.g_simple_action_new(__rel74, nil)
-		free(__rel74)
-		return __ret75
+		__rel0 := C.CString(name)
+		__ret1 := C.g_simple_action_new(__rel0, nil)
+		free(__rel0)
+		return __ret1
 	} else {
-		__rel76 := C.CString(name)
-		__ret77 := C.g_simple_action_new(__rel76, (*(parameter)))
-		free(__rel76)
-		return __ret77
+		__rel2 := C.CString(name)
+		__ret3 := C.g_simple_action_new(__rel2, (*(parameter)))
+		free(__rel2)
+		return __ret3
 	}
 }
 
 // GSimpleActionNewStateful calls g_simple_action_new_stateful.
 func GSimpleActionNewStateful(name string, parameter *VariantType, state Variant) SimpleAction {
 	if parameter == nil {
-		__rel78 := C.CString(name)
-		__ret79 := C.g_simple_action_new_stateful(__rel78, nil, state)
-		free(__rel78)
-		return __ret79
+		__rel0 := C.CString(name)
+		__ret1 := C.g_simple_action_new_stateful(__rel0, nil, state)
+		free(__rel0)
+		return __ret1
 	} else {
-		__rel80 := C.CString(name)
-		__ret81 := C.g_simple_action_new_stateful(__rel80, (*(parameter)), state)
-		free(__rel80)
-		return __ret81
+		__rel2 := C.CString(name)
+		__ret3 := C.g_simple_action_new_stateful(__rel2, (*(parameter)), state)
+		free(__rel2)
+		return __ret3
 	}
 }
 
 // GSimpleActionSetEnabled calls g_simple_action_set_enabled.
 func GSimpleActionSetEnabled(a SimpleAction, enabled bool) {
-	var __lt3 int
+	var __lt0 int
 	if enabled {
-		__lt3 = 1
+		__lt0 = 1
 	} else {
-		__lt3 = 0
+		__lt0 = 0
 	}
-	C.g_simple_action_set_enabled(a, C.int(__lt3))
+	C.g_simple_action_set_enabled(a, C.int(__lt0))
 }
 
 // GSourceAttach calls g_source_attach.
@@ -1642,13 +1642,13 @@ func GUsleep(micros int) {
 
 // GVariantNewBoolean calls g_variant_new_boolean.
 func GVariantNewBoolean(b bool) Variant {
-	var __lt4 int
+	var __lt0 int
 	if b {
-		__lt4 = 1
+		__lt0 = 1
 	} else {
-		__lt4 = 0
+		__lt0 = 0
 	}
-	return C.g_variant_new_boolean(C.int(__lt4))
+	return C.g_variant_new_boolean(C.int(__lt0))
 }
 
 // GdkDisplayGetDefault calls gdk_display_get_default.
@@ -1742,10 +1742,10 @@ func GdkTextureGetWidth(t Texture) int {
 
 // GdkTextureSaveToPng calls gdk_texture_save_to_png.
 func GdkTextureSaveToPng(t Texture, path string) bool {
-	__rel82 := C.CString(path)
-	__ret83 := (C.gdk_texture_save_to_png(t, __rel82) != 0)
-	free(__rel82)
-	return __ret83
+	__rel0 := C.CString(path)
+	__ret1 := (C.gdk_texture_save_to_png(t, __rel0) != 0)
+	free(__rel0)
+	return __ret1
 }
 
 // Getpid calls getpid.
@@ -1784,10 +1784,10 @@ func GtkApplicationNew(id *string, flags int) Application {
 	if id == nil {
 		return C.gtk_application_new(nil, C.GApplicationFlags(flags))
 	} else {
-		__rel84 := C.CString((*(id)))
-		__ret85 := C.gtk_application_new(__rel84, C.GApplicationFlags(flags))
-		free(__rel84)
-		return __ret85
+		__rel0 := C.CString((*(id)))
+		__ret1 := C.gtk_application_new(__rel0, C.GApplicationFlags(flags))
+		free(__rel0)
+		return __ret1
 	}
 }
 
@@ -1873,10 +1873,10 @@ func GtkButtonNew() Widget {
 
 // GtkButtonNewFromIconName calls gtk_button_new_from_icon_name.
 func GtkButtonNewFromIconName(icon string) Widget {
-	__rel86 := C.CString(icon)
-	__ret87 := C.gtk_button_new_from_icon_name(__rel86)
-	free(__rel86)
-	return __ret87
+	__rel0 := C.CString(icon)
+	__ret1 := C.gtk_button_new_from_icon_name(__rel0)
+	free(__rel0)
+	return __ret1
 }
 
 // GtkButtonSetChild calls gtk_button_set_child.
@@ -1891,9 +1891,9 @@ func GtkButtonSetHasFrame(w PGtkButton, v CGboolean) {
 
 // GtkButtonSetLabel calls gtk_button_set_label.
 func GtkButtonSetLabel(w PGtkButton, v string) {
-	__rel88 := C.CString(v)
-	C.gtk_button_set_label(w, __rel88)
-	free(__rel88)
+	__rel0 := C.CString(v)
+	C.gtk_button_set_label(w, __rel0)
+	free(__rel0)
 }
 
 // GtkCalendarGetDate calls gtk_calendar_get_date.
@@ -1941,9 +1941,9 @@ func GtkCheckButtonSetLabel(w PGtkCheckButton, v *string) {
 	if v == nil {
 		C.gtk_check_button_set_label(w, nil)
 	} else {
-		__rel89 := C.CString((*(v)))
-		C.gtk_check_button_set_label(w, __rel89)
-		free(__rel89)
+		__rel0 := C.CString((*(v)))
+		C.gtk_check_button_set_label(w, __rel0)
+		free(__rel0)
 	}
 }
 
@@ -2087,9 +2087,9 @@ func GtkEditableSetAlignment(e Editable, x CFloat) {
 
 // GtkEditableSetText calls gtk_editable_set_text.
 func GtkEditableSetText(w PGtkEditable, v string) {
-	__rel90 := C.CString(v)
-	C.gtk_editable_set_text(w, __rel90)
-	free(__rel90)
+	__rel0 := C.CString(v)
+	C.gtk_editable_set_text(w, __rel0)
+	free(__rel0)
 }
 
 // GtkEntryNew calls gtk_entry_new.
@@ -2133,10 +2133,10 @@ func GtkFrameNew(label *string) Widget {
 	if label == nil {
 		return C.gtk_frame_new(nil)
 	} else {
-		__rel91 := C.CString((*(label)))
-		__ret92 := C.gtk_frame_new(__rel91)
-		free(__rel91)
-		return __ret92
+		__rel0 := C.CString((*(label)))
+		__ret1 := C.gtk_frame_new(__rel0)
+		free(__rel0)
+		return __ret1
 	}
 }
 
@@ -2167,9 +2167,9 @@ func GtkHeaderBarPackStart(bar HeaderBar, child Widget) {
 
 // GtkIconThemeAddSearchPath calls gtk_icon_theme_add_search_path.
 func GtkIconThemeAddSearchPath(t IconTheme, path string) {
-	__rel93 := C.CString(path)
-	C.gtk_icon_theme_add_search_path(t, __rel93)
-	free(__rel93)
+	__rel0 := C.CString(path)
+	C.gtk_icon_theme_add_search_path(t, __rel0)
+	free(__rel0)
 }
 
 // GtkIconThemeGetForDisplay calls gtk_icon_theme_get_for_display.
@@ -2220,9 +2220,9 @@ func GtkImageSetFromFile(w PGtkImage, v *string) {
 	if v == nil {
 		C.gtk_image_set_from_file(w, nil)
 	} else {
-		__rel94 := C.CString((*(v)))
-		C.gtk_image_set_from_file(w, __rel94)
-		free(__rel94)
+		__rel0 := C.CString((*(v)))
+		C.gtk_image_set_from_file(w, __rel0)
+		free(__rel0)
 	}
 }
 
@@ -2266,10 +2266,10 @@ func GtkLabelNew(str *string) Widget {
 	if str == nil {
 		return C.gtk_label_new(nil)
 	} else {
-		__rel95 := C.CString((*(str)))
-		__ret96 := C.gtk_label_new(__rel95)
-		free(__rel95)
-		return __ret96
+		__rel0 := C.CString((*(str)))
+		__ret1 := C.gtk_label_new(__rel0)
+		free(__rel0)
+		return __ret1
 	}
 }
 
@@ -2285,9 +2285,9 @@ func GtkLabelSetJustify(l PGtkLabel, j int) {
 
 // GtkLabelSetLabel calls gtk_label_set_label.
 func GtkLabelSetLabel(w PGtkLabel, v string) {
-	__rel97 := C.CString(v)
-	C.gtk_label_set_label(w, __rel97)
-	free(__rel97)
+	__rel0 := C.CString(v)
+	C.gtk_label_set_label(w, __rel0)
+	free(__rel0)
 }
 
 // GtkLabelSetLines calls gtk_label_set_lines.
@@ -2297,20 +2297,20 @@ func GtkLabelSetLines(l PGtkLabel, lines int) {
 
 // GtkLabelSetMarkup calls gtk_label_set_markup.
 func GtkLabelSetMarkup(l PGtkLabel, markup string) {
-	__rel98 := C.CString(markup)
-	C.gtk_label_set_markup(l, __rel98)
-	free(__rel98)
+	__rel0 := C.CString(markup)
+	C.gtk_label_set_markup(l, __rel0)
+	free(__rel0)
 }
 
 // GtkLabelSetWrap calls gtk_label_set_wrap.
 func GtkLabelSetWrap(l PGtkLabel, wrap bool) {
-	var __lt5 int
+	var __lt0 int
 	if wrap {
-		__lt5 = 1
+		__lt0 = 1
 	} else {
-		__lt5 = 0
+		__lt0 = 0
 	}
-	C.gtk_label_set_wrap(l, C.int(__lt5))
+	C.gtk_label_set_wrap(l, C.int(__lt0))
 }
 
 // GtkLabelSetXalign calls gtk_label_set_xalign.
@@ -2320,17 +2320,17 @@ func GtkLabelSetXalign(w PGtkLabel, v CFloat) {
 
 // GtkLinkButtonNew calls gtk_link_button_new.
 func GtkLinkButtonNew(uri string) Widget {
-	__rel99 := C.CString(uri)
-	__ret100 := C.gtk_link_button_new(__rel99)
-	free(__rel99)
-	return __ret100
+	__rel0 := C.CString(uri)
+	__ret1 := C.gtk_link_button_new(__rel0)
+	free(__rel0)
+	return __ret1
 }
 
 // GtkLinkButtonSetUri calls gtk_link_button_set_uri.
 func GtkLinkButtonSetUri(w PGtkLinkButton, v string) {
-	__rel101 := C.CString(v)
-	C.gtk_link_button_set_uri(w, __rel101)
-	free(__rel101)
+	__rel0 := C.CString(v)
+	C.gtk_link_button_set_uri(w, __rel0)
+	free(__rel0)
 }
 
 // GtkMenuButtonNew calls gtk_menu_button_new.
@@ -2340,9 +2340,9 @@ func GtkMenuButtonNew() Widget {
 
 // GtkMenuButtonSetIconName calls gtk_menu_button_set_icon_name.
 func GtkMenuButtonSetIconName(b MenuButton, icon string) {
-	__rel102 := C.CString(icon)
-	C.gtk_menu_button_set_icon_name(b, __rel102)
-	free(__rel102)
+	__rel0 := C.CString(icon)
+	C.gtk_menu_button_set_icon_name(b, __rel0)
+	free(__rel0)
 }
 
 // GtkMenuButtonSetPopover calls gtk_menu_button_set_popover.
@@ -2418,20 +2418,20 @@ func GtkNotebookSetCurrentPage(nb Notebook, at int) {
 
 // GtkNotebookSetScrollable calls gtk_notebook_set_scrollable.
 func GtkNotebookSetScrollable(nb Notebook, scrollable bool) {
-	var __lt6 int
+	var __lt0 int
 	if scrollable {
-		__lt6 = 1
+		__lt0 = 1
 	} else {
-		__lt6 = 0
+		__lt0 = 0
 	}
-	C.gtk_notebook_set_scrollable(nb, C.int(__lt6))
+	C.gtk_notebook_set_scrollable(nb, C.int(__lt0))
 }
 
 // GtkNotebookSetTabLabelText calls gtk_notebook_set_tab_label_text.
 func GtkNotebookSetTabLabelText(nb Notebook, page Widget, text string) {
-	__rel103 := C.CString(text)
-	C.gtk_notebook_set_tab_label_text(nb, page, __rel103)
-	free(__rel103)
+	__rel0 := C.CString(text)
+	C.gtk_notebook_set_tab_label_text(nb, page, __rel0)
+	free(__rel0)
 }
 
 // GtkOrientableGetOrientation calls gtk_orientable_get_orientation.
@@ -2520,9 +2520,9 @@ func GtkProgressBarSetShowText(w PGtkProgressBar, v CGboolean) {
 
 // GtkProgressBarSetText calls gtk_progress_bar_set_text.
 func GtkProgressBarSetText(w PGtkProgressBar, v string) {
-	__rel104 := C.CString(v)
-	C.gtk_progress_bar_set_text(w, __rel104)
-	free(__rel104)
+	__rel0 := C.CString(v)
+	C.gtk_progress_bar_set_text(w, __rel0)
+	free(__rel0)
 }
 
 // GtkRootGetFocus calls gtk_root_get_focus.
@@ -2594,13 +2594,13 @@ func GtkScrolledWindowSetPolicy(sw PGtkScrolledWindow, across int, down int) {
 
 // GtkScrolledWindowSetPropagateNaturalWidth calls gtk_scrolled_window_set_propagate_natural_width.
 func GtkScrolledWindowSetPropagateNaturalWidth(sw PGtkScrolledWindow, propagate bool) {
-	var __lt7 int
+	var __lt0 int
 	if propagate {
-		__lt7 = 1
+		__lt0 = 1
 	} else {
-		__lt7 = 0
+		__lt0 = 0
 	}
-	C.gtk_scrolled_window_set_propagate_natural_width(sw, C.int(__lt7))
+	C.gtk_scrolled_window_set_propagate_natural_width(sw, C.int(__lt0))
 }
 
 // GtkSeparatorNew calls gtk_separator_new.
@@ -2640,9 +2640,9 @@ func GtkStackRemove(stack PGtkStack, child Widget) {
 
 // GtkStringListAppend calls gtk_string_list_append.
 func GtkStringListAppend(l StringList, s string) {
-	__rel105 := C.CString(s)
-	C.gtk_string_list_append(l, __rel105)
-	free(__rel105)
+	__rel0 := C.CString(s)
+	C.gtk_string_list_append(l, __rel0)
+	free(__rel0)
 }
 
 // GtkStringListGetString calls gtk_string_list_get_string.
@@ -2747,9 +2747,9 @@ func GtkWidgetAddController(w Widget, controller Controller) {
 
 // GtkWidgetAddCssClass calls gtk_widget_add_css_class.
 func GtkWidgetAddCssClass(w Widget, name string) {
-	__rel106 := C.CString(name)
-	C.gtk_widget_add_css_class(w, __rel106)
-	free(__rel106)
+	__rel0 := C.CString(name)
+	C.gtk_widget_add_css_class(w, __rel0)
+	free(__rel0)
 }
 
 // GtkWidgetAllocate calls gtk_widget_allocate.
@@ -2914,9 +2914,9 @@ func GtkWidgetGetVisible(w Widget) bool {
 
 // GtkWidgetInsertActionGroup calls gtk_widget_insert_action_group.
 func GtkWidgetInsertActionGroup(w Widget, prefix string, group Actions) {
-	__rel107 := C.CString(prefix)
-	C.gtk_widget_insert_action_group(w, __rel107, group)
-	free(__rel107)
+	__rel0 := C.CString(prefix)
+	C.gtk_widget_insert_action_group(w, __rel0, group)
+	free(__rel0)
 }
 
 // GtkWidgetInsertBefore calls gtk_widget_insert_before.
@@ -2988,9 +2988,9 @@ func GtkWidgetQueueResize(w Widget) {
 
 // GtkWidgetRemoveCssClass calls gtk_widget_remove_css_class.
 func GtkWidgetRemoveCssClass(w Widget, name string) {
-	__rel108 := C.CString(name)
-	C.gtk_widget_remove_css_class(w, __rel108)
-	free(__rel108)
+	__rel0 := C.CString(name)
+	C.gtk_widget_remove_css_class(w, __rel0)
+	free(__rel0)
 }
 
 // GtkWidgetSetCanFocus calls gtk_widget_set_can_focus.
@@ -3000,9 +3000,9 @@ func GtkWidgetSetCanFocus(w PGtkWidget, v CGboolean) {
 
 // GtkWidgetSetCursorFromName calls gtk_widget_set_cursor_from_name.
 func GtkWidgetSetCursorFromName(w Widget, name string) {
-	__rel109 := C.CString(name)
-	C.gtk_widget_set_cursor_from_name(w, __rel109)
-	free(__rel109)
+	__rel0 := C.CString(name)
+	C.gtk_widget_set_cursor_from_name(w, __rel0)
+	free(__rel0)
 }
 
 // GtkWidgetSetHalign calls gtk_widget_set_halign.
@@ -3017,13 +3017,13 @@ func GtkWidgetSetHexpand(w PGtkWidget, v CGboolean) {
 
 // GtkWidgetSetHexpandSet calls gtk_widget_set_hexpand_set.
 func GtkWidgetSetHexpandSet(w Widget, on bool) {
-	var __lt8 int
+	var __lt0 int
 	if on {
-		__lt8 = 1
+		__lt0 = 1
 	} else {
-		__lt8 = 0
+		__lt0 = 0
 	}
-	C.gtk_widget_set_hexpand_set(w, C.int(__lt8))
+	C.gtk_widget_set_hexpand_set(w, C.int(__lt0))
 }
 
 // GtkWidgetSetLayoutManager calls gtk_widget_set_layout_manager.
@@ -3043,20 +3043,20 @@ func GtkWidgetSetSizeRequest(w Widget, width int, height int) {
 
 // GtkWidgetSetStateFlags calls gtk_widget_set_state_flags.
 func GtkWidgetSetStateFlags(w PGtkWidget, flags int, clear bool) {
-	var __lt9 int
+	var __lt0 int
 	if clear {
-		__lt9 = 1
+		__lt0 = 1
 	} else {
-		__lt9 = 0
+		__lt0 = 0
 	}
-	C.gtk_widget_set_state_flags(w, C.GtkStateFlags(flags), C.int(__lt9))
+	C.gtk_widget_set_state_flags(w, C.GtkStateFlags(flags), C.int(__lt0))
 }
 
 // GtkWidgetSetTooltipText calls gtk_widget_set_tooltip_text.
 func GtkWidgetSetTooltipText(w PGtkWidget, v string) {
-	__rel110 := C.CString(v)
-	C.gtk_widget_set_tooltip_text(w, __rel110)
-	free(__rel110)
+	__rel0 := C.CString(v)
+	C.gtk_widget_set_tooltip_text(w, __rel0)
+	free(__rel0)
 }
 
 // GtkWidgetSetValign calls gtk_widget_set_valign.
@@ -3071,13 +3071,13 @@ func GtkWidgetSetVexpand(w PGtkWidget, v CGboolean) {
 
 // GtkWidgetSetVexpandSet calls gtk_widget_set_vexpand_set.
 func GtkWidgetSetVexpandSet(w Widget, on bool) {
-	var __lt10 int
+	var __lt0 int
 	if on {
-		__lt10 = 1
+		__lt0 = 1
 	} else {
-		__lt10 = 0
+		__lt0 = 0
 	}
-	C.gtk_widget_set_vexpand_set(w, C.int(__lt10))
+	C.gtk_widget_set_vexpand_set(w, C.int(__lt0))
 }
 
 // GtkWidgetSetVisible calls gtk_widget_set_visible.
@@ -3155,16 +3155,16 @@ func GtkWindowSetFocus(win Window, focus *Widget) {
 
 // GtkWindowSetIconName calls gtk_window_set_icon_name.
 func GtkWindowSetIconName(win Window, name string) {
-	__rel111 := C.CString(name)
-	C.gtk_window_set_icon_name(win, __rel111)
-	free(__rel111)
+	__rel0 := C.CString(name)
+	C.gtk_window_set_icon_name(win, __rel0)
+	free(__rel0)
 }
 
 // GtkWindowSetTitle calls gtk_window_set_title.
 func GtkWindowSetTitle(win Window, title string) {
-	__rel112 := C.CString(title)
-	C.gtk_window_set_title(win, __rel112)
-	free(__rel112)
+	__rel0 := C.CString(title)
+	C.gtk_window_set_title(win, __rel0)
+	free(__rel0)
 }
 
 // GtkWindowSetTitlebar calls gtk_window_set_titlebar.
@@ -3174,23 +3174,23 @@ func GtkWindowSetTitlebar(win Window, titlebar Widget) {
 
 // HoldCss calls g_object_set_data_full.
 func HoldCss(o Object, key string, data Pointer, gone func(Pointer)) {
-	__rel113 := C.CString(key)
-	C.g_object_set_data_full(o, __rel113, data, func() *[0]byte { snglStatic__holdCss_goneFn = gone; return snglStatic__holdCss_gonePtr() }())
-	free(__rel113)
+	__rel0 := C.CString(key)
+	C.g_object_set_data_full(o, __rel0, data, func() *[0]byte { snglStatic__holdCss_goneFn = gone; return snglStatic__holdCss_gonePtr() }())
+	free(__rel0)
 }
 
 // HoldData calls g_object_set_data_full.
 func HoldData(o Object, key string, data Pointer, gone func(Pointer)) {
-	__rel114 := C.CString(key)
-	C.g_object_set_data_full(o, __rel114, data, func() *[0]byte { snglStatic__holdData_goneFn = gone; return snglStatic__holdData_gonePtr() }())
-	free(__rel114)
+	__rel0 := C.CString(key)
+	C.g_object_set_data_full(o, __rel0, data, func() *[0]byte { snglStatic__holdData_goneFn = gone; return snglStatic__holdData_gonePtr() }())
+	free(__rel0)
 }
 
 // HoldSource calls g_object_set_data_full.
 func HoldSource(o Object, key string, data Pointer, gone func(Pointer)) {
-	__rel115 := C.CString(key)
-	C.g_object_set_data_full(o, __rel115, data, func() *[0]byte { snglStatic__holdSource_goneFn = gone; return snglStatic__holdSource_gonePtr() }())
-	free(__rel115)
+	__rel0 := C.CString(key)
+	C.g_object_set_data_full(o, __rel0, data, func() *[0]byte { snglStatic__holdSource_goneFn = gone; return snglStatic__holdSource_gonePtr() }())
+	free(__rel0)
 }
 
 // InsertLast calls gtk_widget_insert_before.
@@ -3204,10 +3204,10 @@ func InsertLast(w Widget, parent Widget, next *Widget) {
 
 // NotifyConnectData calls g_signal_connect_data.
 func NotifyConnectData(instance SignalPointer, signal string, fn func(SignalPointer, SignalPointer), flags int) int {
-	__rel116 := C.CString(signal)
-	var __ret117 int = int(C.g_signal_connect_data(instance, __rel116, snglCallback_gpointer_gpointer__voidPtr(), C.gpointer(snglContext(fn)), snglReleasePtr(), C.GConnectFlags(flags)))
-	free(__rel116)
-	return __ret117
+	__rel0 := C.CString(signal)
+	var __ret1 int = int(C.g_signal_connect_data(instance, __rel0, snglCallback_gpointer_gpointer__voidPtr(), C.gpointer(snglContext(fn)), snglReleasePtr(), C.GConnectFlags(flags)))
+	free(__rel0)
+	return __ret1
 }
 
 // ParentOf calls gtk_widget_get_parent.
@@ -3238,65 +3238,65 @@ func ScrolledSetChild(sw PGtkScrolledWindow, child *Widget) {
 // SetData calls g_object_set_data.
 func SetData(o Object, key string, data *Pointer) {
 	if data == nil {
-		__rel118 := C.CString(key)
-		C.g_object_set_data(o, __rel118, nil)
-		free(__rel118)
+		__rel0 := C.CString(key)
+		C.g_object_set_data(o, __rel0, nil)
+		free(__rel0)
 	} else {
-		__rel119 := C.CString(key)
-		C.g_object_set_data(o, __rel119, (*(data)))
-		free(__rel119)
+		__rel1 := C.CString(key)
+		C.g_object_set_data(o, __rel1, (*(data)))
+		free(__rel1)
 	}
 }
 
 // SetHexpand calls gtk_widget_set_hexpand.
 func SetHexpand(w Widget, on bool) {
-	var __lt11 int
+	var __lt0 int
 	if on {
-		__lt11 = 1
+		__lt0 = 1
 	} else {
-		__lt11 = 0
+		__lt0 = 0
 	}
-	C.gtk_widget_set_hexpand(w, C.int(__lt11))
+	C.gtk_widget_set_hexpand(w, C.int(__lt0))
 }
 
 // SetSensitive calls gtk_widget_set_sensitive.
 func SetSensitive(w Widget, sensitive bool) {
-	var __lt12 int
+	var __lt0 int
 	if sensitive {
-		__lt12 = 1
+		__lt0 = 1
 	} else {
-		__lt12 = 0
+		__lt0 = 0
 	}
-	C.gtk_widget_set_sensitive(w, C.int(__lt12))
+	C.gtk_widget_set_sensitive(w, C.int(__lt0))
 }
 
 // SetVexpand calls gtk_widget_set_vexpand.
 func SetVexpand(w Widget, on bool) {
-	var __lt13 int
+	var __lt0 int
 	if on {
-		__lt13 = 1
+		__lt0 = 1
 	} else {
-		__lt13 = 0
+		__lt0 = 0
 	}
-	C.gtk_widget_set_vexpand(w, C.int(__lt13))
+	C.gtk_widget_set_vexpand(w, C.int(__lt0))
 }
 
 // SetVisible calls gtk_widget_set_visible.
 func SetVisible(w Widget, visible bool) {
-	var __lt14 int
+	var __lt0 int
 	if visible {
-		__lt14 = 1
+		__lt0 = 1
 	} else {
-		__lt14 = 0
+		__lt0 = 0
 	}
-	C.gtk_widget_set_visible(w, C.int(__lt14))
+	C.gtk_widget_set_visible(w, C.int(__lt0))
 }
 
 // SignalEmitByName calls g_signal_emit_by_name.
 func SignalEmitByName(w PGtkWidget, signal string) {
-	__rel120 := C.CString(signal)
-	C.snglV__signalEmitByName(w, __rel120)
-	free(__rel120)
+	__rel0 := C.CString(signal)
+	C.snglV__signalEmitByName(w, __rel0)
+	free(__rel0)
 }
 
 // SnglAssetData calls SnglAsset.data.
@@ -3316,37 +3316,37 @@ func SnglCalendarSelectDate(c Widget, day DateTime) {
 
 // SnglCarried calls sngl_carried.
 func SnglCarried(name string) *Asset {
-	__rel121 := C.CString(name)
-	__ret122 := func() **C.SnglAsset {
-		p := (*C.SnglAsset)(C.sngl_carried(__rel121))
+	__rel0 := C.CString(name)
+	__ret1 := func() **C.SnglAsset {
+		p := (*C.SnglAsset)(C.sngl_carried(__rel0))
 		if p == nil {
 			return nil
 		}
 		return &p
 	}()
-	free(__rel121)
-	return __ret122
+	free(__rel0)
+	return __ret1
 }
 
 // SnglCssLoad calls sngl_css_load.
 func SnglCssLoad(css CssProvider, rule string) {
-	__rel123 := C.CString(rule)
-	C.sngl_css_load(css, __rel123)
-	free(__rel123)
+	__rel0 := C.CString(rule)
+	C.sngl_css_load(css, __rel0)
+	free(__rel0)
 }
 
 // SnglDrawFile calls sngl_draw_file.
 func SnglDrawFile(win *Widget, path string, width int, height int) int {
 	if win == nil {
-		__rel124 := C.CString(path)
-		var __ret125 int = int(C.sngl_draw_file(nil, __rel124, C.int(width), C.int(height)))
-		free(__rel124)
-		return __ret125
+		__rel0 := C.CString(path)
+		var __ret1 int = int(C.sngl_draw_file(nil, __rel0, C.int(width), C.int(height)))
+		free(__rel0)
+		return __ret1
 	} else {
-		__rel126 := C.CString(path)
-		var __ret127 int = int(C.sngl_draw_file((*(win)), __rel126, C.int(width), C.int(height)))
-		free(__rel126)
-		return __ret127
+		__rel2 := C.CString(path)
+		var __ret3 int = int(C.sngl_draw_file((*(win)), __rel2, C.int(width), C.int(height)))
+		free(__rel2)
+		return __ret3
 	}
 }
 
@@ -3357,11 +3357,11 @@ func SnglEvery(ms int, fn func()) Schedule {
 
 // SnglGtkCarryFile calls sngl_gtk_carry_file.
 func SnglGtkCarryFile(name string, data string, len int) {
-	__rel128 := C.CString(name)
-	__rel129 := C.CString(data)
-	C.sngl_gtk_carry_file(__rel128, __rel129, C.int(len))
-	free(__rel129)
-	free(__rel128)
+	__rel0 := C.CString(name)
+	__rel1 := C.CString(data)
+	C.sngl_gtk_carry_file(__rel0, __rel1, C.int(len))
+	free(__rel1)
+	free(__rel0)
 }
 
 // SnglHttpAnswerBody calls sngl_http_answer.body.
@@ -3399,125 +3399,125 @@ func SnglHttpStart(method string, url string, nheaders int, names *Names, values
 	if names == nil {
 		if values == nil {
 			if body == nil {
-				__rel130 := C.CString(method)
-				__rel131 := C.CString(url)
-				__ret132 := func() **C.sngl_http_request {
-					p := (*C.sngl_http_request)(C.sngl_http_start(__rel130, __rel131, C.gsize(nheaders), nil, nil, nil, C.gsize(length), func() *[0]byte { snglStatic__httpStart_doneFn = done; return snglStatic__httpStart_donePtr() }(), data))
+				__rel0 := C.CString(method)
+				__rel1 := C.CString(url)
+				__ret2 := func() **C.sngl_http_request {
+					p := (*C.sngl_http_request)(C.sngl_http_start(__rel0, __rel1, C.gsize(nheaders), nil, nil, nil, C.gsize(length), func() *[0]byte { snglStatic__httpStart_doneFn = done; return snglStatic__httpStart_donePtr() }(), data))
 					if p == nil {
 						return nil
 					}
 					return &p
 				}()
-				free(__rel131)
-				free(__rel130)
-				return __ret132
+				free(__rel1)
+				free(__rel0)
+				return __ret2
 			} else {
-				__rel133 := C.CString(method)
-				__rel134 := C.CString(url)
-				__rel135 := C.CString((*(body)))
-				__ret136 := func() **C.sngl_http_request {
-					p := (*C.sngl_http_request)(C.sngl_http_start(__rel133, __rel134, C.gsize(nheaders), nil, nil, __rel135, C.gsize(length), func() *[0]byte { snglStatic__httpStart_doneFn = done; return snglStatic__httpStart_donePtr() }(), data))
+				__rel3 := C.CString(method)
+				__rel4 := C.CString(url)
+				__rel5 := C.CString((*(body)))
+				__ret6 := func() **C.sngl_http_request {
+					p := (*C.sngl_http_request)(C.sngl_http_start(__rel3, __rel4, C.gsize(nheaders), nil, nil, __rel5, C.gsize(length), func() *[0]byte { snglStatic__httpStart_doneFn = done; return snglStatic__httpStart_donePtr() }(), data))
 					if p == nil {
 						return nil
 					}
 					return &p
 				}()
-				free(__rel135)
-				free(__rel134)
-				free(__rel133)
-				return __ret136
+				free(__rel5)
+				free(__rel4)
+				free(__rel3)
+				return __ret6
 			}
 		} else {
 			if body == nil {
-				__rel137 := C.CString(method)
-				__rel138 := C.CString(url)
-				__ret139 := func() **C.sngl_http_request {
-					p := (*C.sngl_http_request)(C.sngl_http_start(__rel137, __rel138, C.gsize(nheaders), nil, (*(values)), nil, C.gsize(length), func() *[0]byte { snglStatic__httpStart_doneFn = done; return snglStatic__httpStart_donePtr() }(), data))
+				__rel7 := C.CString(method)
+				__rel8 := C.CString(url)
+				__ret9 := func() **C.sngl_http_request {
+					p := (*C.sngl_http_request)(C.sngl_http_start(__rel7, __rel8, C.gsize(nheaders), nil, (*(values)), nil, C.gsize(length), func() *[0]byte { snglStatic__httpStart_doneFn = done; return snglStatic__httpStart_donePtr() }(), data))
 					if p == nil {
 						return nil
 					}
 					return &p
 				}()
-				free(__rel138)
-				free(__rel137)
-				return __ret139
+				free(__rel8)
+				free(__rel7)
+				return __ret9
 			} else {
-				__rel140 := C.CString(method)
-				__rel141 := C.CString(url)
-				__rel142 := C.CString((*(body)))
-				__ret143 := func() **C.sngl_http_request {
-					p := (*C.sngl_http_request)(C.sngl_http_start(__rel140, __rel141, C.gsize(nheaders), nil, (*(values)), __rel142, C.gsize(length), func() *[0]byte { snglStatic__httpStart_doneFn = done; return snglStatic__httpStart_donePtr() }(), data))
+				__rel10 := C.CString(method)
+				__rel11 := C.CString(url)
+				__rel12 := C.CString((*(body)))
+				__ret13 := func() **C.sngl_http_request {
+					p := (*C.sngl_http_request)(C.sngl_http_start(__rel10, __rel11, C.gsize(nheaders), nil, (*(values)), __rel12, C.gsize(length), func() *[0]byte { snglStatic__httpStart_doneFn = done; return snglStatic__httpStart_donePtr() }(), data))
 					if p == nil {
 						return nil
 					}
 					return &p
 				}()
-				free(__rel142)
-				free(__rel141)
-				free(__rel140)
-				return __ret143
+				free(__rel12)
+				free(__rel11)
+				free(__rel10)
+				return __ret13
 			}
 		}
 	} else {
 		if values == nil {
 			if body == nil {
-				__rel144 := C.CString(method)
-				__rel145 := C.CString(url)
-				__ret146 := func() **C.sngl_http_request {
-					p := (*C.sngl_http_request)(C.sngl_http_start(__rel144, __rel145, C.gsize(nheaders), (*(names)), nil, nil, C.gsize(length), func() *[0]byte { snglStatic__httpStart_doneFn = done; return snglStatic__httpStart_donePtr() }(), data))
+				__rel14 := C.CString(method)
+				__rel15 := C.CString(url)
+				__ret16 := func() **C.sngl_http_request {
+					p := (*C.sngl_http_request)(C.sngl_http_start(__rel14, __rel15, C.gsize(nheaders), (*(names)), nil, nil, C.gsize(length), func() *[0]byte { snglStatic__httpStart_doneFn = done; return snglStatic__httpStart_donePtr() }(), data))
 					if p == nil {
 						return nil
 					}
 					return &p
 				}()
-				free(__rel145)
-				free(__rel144)
-				return __ret146
+				free(__rel15)
+				free(__rel14)
+				return __ret16
 			} else {
-				__rel147 := C.CString(method)
-				__rel148 := C.CString(url)
-				__rel149 := C.CString((*(body)))
-				__ret150 := func() **C.sngl_http_request {
-					p := (*C.sngl_http_request)(C.sngl_http_start(__rel147, __rel148, C.gsize(nheaders), (*(names)), nil, __rel149, C.gsize(length), func() *[0]byte { snglStatic__httpStart_doneFn = done; return snglStatic__httpStart_donePtr() }(), data))
+				__rel17 := C.CString(method)
+				__rel18 := C.CString(url)
+				__rel19 := C.CString((*(body)))
+				__ret20 := func() **C.sngl_http_request {
+					p := (*C.sngl_http_request)(C.sngl_http_start(__rel17, __rel18, C.gsize(nheaders), (*(names)), nil, __rel19, C.gsize(length), func() *[0]byte { snglStatic__httpStart_doneFn = done; return snglStatic__httpStart_donePtr() }(), data))
 					if p == nil {
 						return nil
 					}
 					return &p
 				}()
-				free(__rel149)
-				free(__rel148)
-				free(__rel147)
-				return __ret150
+				free(__rel19)
+				free(__rel18)
+				free(__rel17)
+				return __ret20
 			}
 		} else {
 			if body == nil {
-				__rel151 := C.CString(method)
-				__rel152 := C.CString(url)
-				__ret153 := func() **C.sngl_http_request {
-					p := (*C.sngl_http_request)(C.sngl_http_start(__rel151, __rel152, C.gsize(nheaders), (*(names)), (*(values)), nil, C.gsize(length), func() *[0]byte { snglStatic__httpStart_doneFn = done; return snglStatic__httpStart_donePtr() }(), data))
+				__rel21 := C.CString(method)
+				__rel22 := C.CString(url)
+				__ret23 := func() **C.sngl_http_request {
+					p := (*C.sngl_http_request)(C.sngl_http_start(__rel21, __rel22, C.gsize(nheaders), (*(names)), (*(values)), nil, C.gsize(length), func() *[0]byte { snglStatic__httpStart_doneFn = done; return snglStatic__httpStart_donePtr() }(), data))
 					if p == nil {
 						return nil
 					}
 					return &p
 				}()
-				free(__rel152)
-				free(__rel151)
-				return __ret153
+				free(__rel22)
+				free(__rel21)
+				return __ret23
 			} else {
-				__rel154 := C.CString(method)
-				__rel155 := C.CString(url)
-				__rel156 := C.CString((*(body)))
-				__ret157 := func() **C.sngl_http_request {
-					p := (*C.sngl_http_request)(C.sngl_http_start(__rel154, __rel155, C.gsize(nheaders), (*(names)), (*(values)), __rel156, C.gsize(length), func() *[0]byte { snglStatic__httpStart_doneFn = done; return snglStatic__httpStart_donePtr() }(), data))
+				__rel24 := C.CString(method)
+				__rel25 := C.CString(url)
+				__rel26 := C.CString((*(body)))
+				__ret27 := func() **C.sngl_http_request {
+					p := (*C.sngl_http_request)(C.sngl_http_start(__rel24, __rel25, C.gsize(nheaders), (*(names)), (*(values)), __rel26, C.gsize(length), func() *[0]byte { snglStatic__httpStart_doneFn = done; return snglStatic__httpStart_donePtr() }(), data))
 					if p == nil {
 						return nil
 					}
 					return &p
 				}()
-				free(__rel156)
-				free(__rel155)
-				free(__rel154)
-				return __ret157
+				free(__rel26)
+				free(__rel25)
+				free(__rel24)
+				return __ret27
 			}
 		}
 	}
@@ -3544,23 +3544,23 @@ func SnglSignalWatch(which int, fn func(Pointer) bool, data *Pointer) int {
 
 // SnglWeak calls sngl_weak.
 func SnglWeak(o Object, key string) *Widget {
-	__rel158 := C.CString(key)
-	__ret159 := func() **C.GtkWidget {
-		p := (*C.GtkWidget)(C.sngl_weak(o, __rel158))
+	__rel0 := C.CString(key)
+	__ret1 := func() **C.GtkWidget {
+		p := (*C.GtkWidget)(C.sngl_weak(o, __rel0))
 		if p == nil {
 			return nil
 		}
 		return &p
 	}()
-	free(__rel158)
-	return __ret159
+	free(__rel0)
+	return __ret1
 }
 
 // SnglWeakSet calls sngl_weak_set.
 func SnglWeakSet(o Object, key string, w Widget) {
-	__rel160 := C.CString(key)
-	C.sngl_weak_set(o, __rel160, w)
-	free(__rel160)
+	__rel0 := C.CString(key)
+	C.sngl_weak_set(o, __rel0, w)
+	free(__rel0)
 }
 
 // StackAdd calls gtk_stack_add_child.
@@ -3570,16 +3570,16 @@ func StackAdd(stack PGtkStack, child Widget) {
 
 // StealData calls g_object_steal_data.
 func StealData(o Object, key string) *Pointer {
-	__rel161 := C.CString(key)
-	__ret162 := func() *C.gpointer {
-		p := (C.gpointer)(C.g_object_steal_data(o, __rel161))
+	__rel0 := C.CString(key)
+	__ret1 := func() *C.gpointer {
+		p := (C.gpointer)(C.g_object_steal_data(o, __rel0))
 		if p == nil {
 			return nil
 		}
 		return &p
 	}()
-	free(__rel161)
-	return __ret162
+	free(__rel0)
+	return __ret1
 }
 
 // WindowSetChild calls gtk_window_set_child.

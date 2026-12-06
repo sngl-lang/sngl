@@ -53,8 +53,8 @@ window #home(title="Home") {
 			return nil
 		}
 		reads++
-		if id.Sym != w.Handle {
-			t.Errorf("`home` resolved to %T, not to the window's handle", id.Sym)
+		if id.Sym.In(pkg) != w.Handle {
+			t.Errorf("`home` resolved to %T, not to the window's handle", id.Sym.In(pkg))
 		}
 		return nil
 	})
@@ -93,10 +93,10 @@ for var it = items {
 			return nil
 		}
 		found++
-		v, isVar := id.Sym.(*ir.Var)
+		v, isVar := id.Sym.In(pkg).(*ir.Var)
 		switch {
 		case !isVar:
-			t.Errorf("`page` in the window body resolved to %T", id.Sym)
+			t.Errorf("`page` in the window body resolved to %T", id.Sym.In(pkg))
 		case !v.NodeHandle:
 			t.Error("`page` did not resolve to this iteration's handle")
 		}

@@ -46,6 +46,9 @@ func ReachedFrom(pkg *Package, platform, language string) *Reached {
 		r.add(c)
 	}
 	for _, o := range pkg.Outputs {
+		if !r.t.builds(o) {
+			continue
+		}
 		if o.Options != nil {
 			r.expr(o.Options)
 		}
@@ -88,14 +91,14 @@ func (r *Reached) add(sym Symbol) {
 func (r *Reached) decl(sym Symbol) {
 	switch d := sym.(type) {
 	case *Component:
-		if d.Family != nil {
-			r.add(d.Family)
+		if d.Family.Raw != nil {
+			r.add(d.Family.Raw)
 		}
 		for _, t := range d.FamilyTypeArgs {
 			r.typ(t)
 		}
-		if d.Record != nil {
-			r.add(d.Record)
+		if d.Record.Raw != nil {
+			r.add(d.Record.Raw)
 		}
 		r.typ(d.ChildrenType)
 		for _, p := range d.Props {
@@ -129,8 +132,8 @@ func (r *Reached) decl(sym Symbol) {
 			r.typ(f.Type)
 			r.expr(f.Default)
 		}
-		if d.RecordOf != nil {
-			r.add(d.RecordOf)
+		if d.RecordOf.Raw != nil {
+			r.add(d.RecordOf.Raw)
 		}
 	case *EnumDef:
 		for _, m := range d.Members {
@@ -185,8 +188,8 @@ func (r *Reached) typ(t *Type) {
 	if t == nil {
 		return
 	}
-	if t.Decl != nil {
-		r.add(t.Decl)
+	if t.Decl.Raw != nil {
+		r.add(t.Decl.Raw)
 	}
 	for _, e := range t.Elems {
 		r.typ(e)
@@ -217,32 +220,32 @@ func (r *Reached) visit(n Node) error {
 	}
 	switch x := n.(type) {
 	case *Ident:
-		if x.Sym != nil {
-			r.add(x.Sym)
+		if x.Sym.Raw != nil {
+			r.add(x.Sym.Raw)
 		}
 	case *Select:
 		if id, ok := x.Operand.(*Ident); ok {
-			if ns, ok := id.Sym.(*Namespace); ok && ns.Pkg != nil && ns.Pkg.Symbols != nil {
+			if ns, ok := id.Sym.Raw.(*Namespace); ok && ns.Pkg != nil && ns.Pkg.Symbols != nil {
 				if sym, ok := ns.Pkg.Symbols.LookupMember(x.Field); ok {
 					r.add(sym)
 				}
 			}
 		}
 	case *Call:
-		if x.Func != nil {
-			r.add(x.Func)
+		if x.Func.Raw != nil {
+			r.add(x.Func.Raw)
 		}
 	case *StructLit:
-		if x.Def != nil {
-			r.add(x.Def)
+		if x.Def.Raw != nil {
+			r.add(x.Def.Raw)
 		}
 	case *ContextRead:
-		if x.Ref != nil {
-			r.add(x.Ref)
+		if x.Ref.Raw != nil {
+			r.add(x.Ref.Raw)
 		}
 	case *Closure:
-		if x.Func != nil {
-			r.add(x.Func)
+		if x.Func.Raw != nil {
+			r.add(x.Func.Raw)
 		}
 	case *Lambda:
 		if x.Func != nil {
@@ -256,8 +259,8 @@ func (r *Reached) visit(n Node) error {
 			r.add(x.Catch.Func)
 		}
 	case *NodeInst:
-		if x.Component != nil {
-			r.add(x.Component)
+		if x.Component.Raw != nil {
+			r.add(x.Component.Raw)
 		}
 		if x.Params != nil {
 			r.typ(x.Params.Type)

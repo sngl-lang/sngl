@@ -31,7 +31,7 @@ func (c *checker) bindFamily(decl *ast.ComponentDecl, comp *ir.Component, pkg *i
 	// The family of families is the one member of itself: every other family
 	// names it in the return position, and it has nothing to name.
 	if comp.Builtin == ir.BuiltinFamilyOfFamilies {
-		comp.Family = comp
+		comp.Family = ir.RefTo(comp)
 		return named
 	}
 	if named == nil {
@@ -39,19 +39,19 @@ func (c *checker) bindFamily(decl *ast.ComponentDecl, comp *ir.Component, pkg *i
 	}
 	// A component naming itself is data: a record of its props, its own
 	// family and the only member of it.
-	if named.Kind == ir.TypeComponent && named.Decl == comp {
-		comp.Family, comp.Data = comp, true
+	if named.Kind == ir.TypeComponent && named.Decl.In(pkg) == comp {
+		comp.Family, comp.Data = ir.RefTo(comp), true
 		// `choice[T any](…) choice[T]` is a member at the arguments it was
 		// called with, which is what a container's slot binds its T from.
 		comp.FamilyTypeArgs = familyArgsWritten(comp, named.Elems)
 		return named
 	}
-	if f := ir.TypeFamily(named); f != nil {
+	if f := ir.TypeFamily(pkg, named); f != nil {
 		if f.Data && comp.Bodyless {
 			c.error(decl.Pos, "component %s names %s as its family, which is data: only %s itself is a record, and a component composing them has a body", comp.Name, f.Name, f.Name)
 			return named
 		}
-		comp.Family = f
+		comp.Family = ir.RefTo(f)
 		if !comp.IsFamily() {
 			comp.FamilyTypeArgs = familyArgsWritten(f, named.Elems)
 		}
@@ -95,15 +95,15 @@ func (c *checker) finishFamilyMarks(decl *ast.ComponentDecl, comp *ir.Component,
 	// mark written anywhere else resolves and is asked nothing, which is the
 	// failure the mark table exists to prevent.
 	if g := comp.Gen; g != nil {
-		if len(g.Can)+len(g.Cannot)+len(g.Wants) > 0 && !ir.IsBuildTargetFamily(ir.TypeFamily(named)) {
+		if len(g.Can)+len(g.Cannot)+len(g.Wants) > 0 && !ir.IsBuildTargetFamily(ir.TypeFamily(c.pkg, named)) {
 			c.error(decl.Pos, "component %s: #[gen.can], #[gen.cannot] and #[gen.wants] say what a target can do, and belong on a build-target node -- one whose return position is build.language or build.platform", comp.Name)
 		}
 		// A wildcard is a primitive too, and html is why: its widgets are one
 		// `element` every tag resolves to rather than a declaration each.
-		if g.TargetName != "" && !ir.IsBuildTargetFamily(ir.TypeFamily(named)) {
+		if g.TargetName != "" && !ir.IsBuildTargetFamily(ir.TypeFamily(c.pkg, named)) {
 			c.error(decl.Pos, "component %s: #[gen.name] names a build target, and belongs on a build-target node -- one whose return position is build.language or build.platform", comp.Name)
 		}
-		if g.Native != "" && !ir.IsBuildTargetFamily(ir.TypeFamily(named)) {
+		if g.Native != "" && !ir.IsBuildTargetFamily(ir.TypeFamily(c.pkg, named)) {
 			c.error(decl.Pos, "component %s: #[gen.native] names the Go generator of a build target, and belongs on a build-target node -- one whose return position is build.language or build.platform", comp.Name)
 		}
 		if len(g.Renders) > 0 && !comp.Primitive() {
@@ -134,7 +134,7 @@ func (c *checker) finishFamilyMarks(decl *ast.ComponentDecl, comp *ir.Component,
 		c.inferFamilies = append(c.inferFamilies, comp)
 		return
 	}
-	f := ir.TypeFamily(named)
+	f := ir.TypeFamily(c.pkg, named)
 	if f == nil || comp.IsFamily() {
 		return
 	}
@@ -202,7 +202,7 @@ func (c *checker) checkFamilyDecl(decl *ast.ComponentDecl, comp *ir.Component) {
 // reader reaches, once it is inlined where the family's members are
 // collected.
 func (c *checker) checkFamilyMember(comp *ir.Component) {
-	f := comp.Family
+	f := comp.Family.In(c.pkg)
 	// A data family's props are its record's fields, and what composes its
 	// records is no value of it, whichever of those props it also declares.
 	if comp.AST == nil || f == nil || comp.IsFamily() || f.Data {
@@ -296,7 +296,7 @@ func familyName(f, member *ir.Component) string {
 	if len(member.FamilyTypeArgs) == 0 {
 		return f.Name
 	}
-	return (&ir.Type{Kind: ir.TypeComponent, Decl: f, Elems: member.FamilyTypeArgs}).String()
+	return (&ir.Type{Kind: ir.TypeComponent, Decl: ir.SymRef(f), Elems: member.FamilyTypeArgs}).String()
 }
 
 // familyOptional reports the declarations an omitted return position is still
@@ -392,7 +392,7 @@ func (c *checker) checkFamilyParamBody(comp *ir.Component, body []ir.Stmt) {
 				continue
 			}
 			ni, ok := st.(*ir.NodeInst)
-			if !ok || ni.Crosses || ni.Component == nil || ni.Component.Family == nil {
+			if !ok || ni.Crosses || ni.Component.In(c.pkg) == nil || ni.Component.In(c.pkg).Family.In(c.pkg) == nil {
 				continue
 			}
 			at := comp.AST.Pos
@@ -400,7 +400,7 @@ func (c *checker) checkFamilyParamBody(comp *ir.Component, body []ir.Stmt) {
 				at = *sp
 			}
 			c.error(at, "component %s %s, so it may not contain the %s component %s",
-				comp.Name, says, ni.Component.Family.Name, ni.Component.Name)
+				comp.Name, says, ni.Component.In(c.pkg).Family.In(c.pkg).Name, ni.Component.In(c.pkg).Name)
 		}
 	}
 	walk(body)
@@ -415,7 +415,7 @@ func (c *checker) refuseInheritedProps(pos ast.Pos, comp *ir.Component, bound ma
 	for _, p := range comp.Props {
 		if fp := c.inheritedFrom(p); fp != nil && bound[p.Name] {
 			c.error(pos, "component %s takes %q from its family %s, which gives it a default and no call site a say: declare %s %s on %s to set it",
-				comp.Name, p.Name, comp.Family.Name, fp.Name, fp.Type, comp.Name)
+				comp.Name, p.Name, comp.Family.In(c.pkg).Name, fp.Name, fp.Type, comp.Name)
 		}
 	}
 }

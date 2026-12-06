@@ -11,10 +11,10 @@ import (
 // list[Todo] reports `@insert(at int, item Todo)`. The declaration's own events
 // where nothing was bound.
 func (n *NodeInst) Events() []*EventDecl {
-	if n == nil || n.Component == nil {
+	if n == nil || n.Component.Raw == nil {
 		return nil
 	}
-	comp := n.Component
+	comp := n.Component.Raw
 	if len(n.TypeArgs) == 0 || len(comp.TypeParams) == 0 {
 		return comp.Events
 	}
@@ -42,7 +42,7 @@ func (n *NodeInst) Events() []*EventDecl {
 // it may. It is the checker's rule, asked here too so that what an editor
 // offers is what the checker accepts.
 func (n *NodeInst) EventRefusal(event string) string {
-	if n == nil || n.Component == nil || n.Component.Builtin != BuiltinEffect {
+	if n == nil || n.Component.Raw == nil || n.Component.Raw.Builtin != BuiltinEffect {
 		return ""
 	}
 	return EffectEventRefusal(event, n.EffectKey())
@@ -108,7 +108,7 @@ func copiedLoopVar(key Expr) string {
 	name := ""
 	_ = WalkExprs(key, func(e Expr) error {
 		if id, ok := e.(*Ident); ok && name == "" {
-			if lv, ok := id.Sym.(*LoopVar); ok && (lv.Type == nil || lv.Type.Kind != TypeRef) {
+			if lv, ok := id.Sym.Raw.(*LoopVar); ok && (lv.Type == nil || lv.Type.Kind != TypeRef) {
 				name = id.Name
 			}
 		}
@@ -127,7 +127,7 @@ func copiedLoopVarRefusal(name string) string {
 func IsCellPath(e Expr) bool {
 	switch x := e.(type) {
 	case *Ident:
-		switch s := x.Sym.(type) {
+		switch s := x.Sym.Raw.(type) {
 		case *Var, *Param:
 			return true
 		case *LoopVar:

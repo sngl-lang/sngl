@@ -1,6 +1,7 @@
 package ir
 
 import (
+	"reflect"
 	"slices"
 	"strings"
 )
@@ -66,11 +67,25 @@ func specializeOverridden(pkg *Package, t target, bodiedOnly bool, reach *Reache
 		switch decl := sym.(type) {
 		case *Component:
 			specializeComp(decl, t, bodiedOnly)
+			reown(decl, decl.Pkg)
 		case *Func:
 			specializeFunc(decl, t, bodiedOnly)
+			reown(decl, decl.Pkg)
 		}
 	}
 	return true
+}
+
+// reown has a shared build own decl again: the swap put an override's body,
+// which is the checked package's, where the build reads the declaration's.
+func reown(decl any, pkg *Package) {
+	b := ownerBuild(pkg)
+	if b == nil {
+		return
+	}
+	v := reflect.ValueOf(decl)
+	delete(b.owned, v.Pointer())
+	b.own(v)
 }
 
 // target is the build's two axes. A declaration may be overridden on either,
@@ -81,6 +96,15 @@ type target struct{ platform, language string }
 // key names the target for the once-per-target guards below. Both halves,
 // because a declaration may be overridden on either axis.
 func (t target) key() string { return t.platform + "/" + t.language }
+
+// builds reports whether o is an output block a build for t reads: one for
+// its platform and language, an axis the build does not name matching any.
+func (t target) builds(o *Output) bool {
+	if o == nil {
+		return false
+	}
+	return (t.platform == "" || o.Platform == t.platform) && (t.language == "" || o.Lang == t.language)
+}
 
 // covers reports whether a recorded specialization already answers for t.
 //
@@ -113,7 +137,7 @@ func covers(recorded string, t target) bool {
 // rule SpecializeForTarget swaps one in with: the platform's entry, else the
 // language's. A reader that needs a target's body before or without the swap
 // asks here rather than ranging over the maps, which hold every target the
-// build names -- and, in a per-target clone (ClonePackageFor), only this one.
+// build names -- and, in a build (BuildOf), only this one.
 func ComponentOverride(comp *Component, platform, language string) (Override, bool) {
 	if comp == nil {
 		return Override{}, false
@@ -193,7 +217,7 @@ func specializePkgBodies(pkg *Package, t target, seen map[*Package]struct{}, bod
 		for _, s := range stmts {
 			switch n := s.(type) {
 			case *NodeInst:
-				specializeComp(n.Component, t, bodiedOnly)
+				specializeComp(n.Component.In(pkg), t, bodiedOnly)
 				walk(n.Children)
 			case *For, *If, *Match:
 				for _, b := range TransparentBlocks(n) {
@@ -325,8 +349,8 @@ func DropUncalledTriggers(pkg *Package) {
 	}
 	called := map[*Func]bool{}
 	_ = Walk(pkg, func(n Node) error {
-		if c, ok := n.(*Call); ok && c.Func != nil && c.Func.Trigger != "" {
-			called[c.Func] = true
+		if c, ok := n.(*Call); ok && c.Func.In(pkg) != nil && c.Func.In(pkg).Trigger != "" {
+			called[c.Func.In(pkg)] = true
 		}
 		return nil
 	})
@@ -350,7 +374,7 @@ func DropUncalledTriggers(pkg *Package) {
 			for _, r := range roots {
 				_ = Walk(r, func(n Node) error {
 					if id, ok := n.(*Ident); ok {
-						if v, ok := id.Sym.(*Var); ok && v.NodeHandle {
+						if v, ok := id.Sym.In(pkg).(*Var); ok && v.NodeHandle {
 							out[v] = true
 						}
 					}
@@ -415,7 +439,7 @@ func DropUncalledTriggers(pkg *Package) {
 	// finds one.
 	_ = Walk(pkg, func(n Node) error {
 		if ni, ok := n.(*NodeInst); ok {
-			drop(ni.Component)
+			drop(ni.Component.In(pkg))
 		}
 		return nil
 	})

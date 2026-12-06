@@ -42,7 +42,7 @@ func (st *reactivityState) typeSlots() {
 // member of the component's family.
 func (st *reactivityState) ownerRootType(o reactivityOwner) *ir.Type {
 	if c, ok := o.(compOwner); ok {
-		return rendersAsType(c.c, nil)
+		return rendersAsType(st.pkg, c.c, nil)
 	}
 	return ir.Published().ApplicationType()
 }
@@ -69,7 +69,7 @@ func (st *reactivityState) typeSlotsIn(stmts []ir.Stmt, parent func() *ir.Type) 
 			st.typeSlotsIn(n.Body, parent)
 			st.typeSlotsIn(n.Else, parent)
 		case *ir.NodeInst:
-			st.typeSlotsIn(ir.WidgetChildren(n), func() *ir.Type { return handleType(n) })
+			st.typeSlotsIn(ir.WidgetChildren(n), func() *ir.Type { return handleType(st.pkg, n) })
 			for _, h := range n.Handlers {
 				if h.Func != nil {
 					st.typeSlotsIn(h.Func.Block, parent)
@@ -88,9 +88,9 @@ func (st *reactivityState) recordSlotTypes(slotID string, parent *ir.Type, body,
 		return
 	}
 	var elem *ir.Type
-	hosted := hostedBy(parent)
-	st.eachAttached(body, hosted, func(t *ir.Type) { elem = unifyHandles(elem, t) })
-	st.eachAttached(els, hosted, func(t *ir.Type) { elem = unifyHandles(elem, t) })
+	hosted := hostedBy(st.pkg, parent)
+	st.eachAttached(body, hosted, func(t *ir.Type) { elem = unifyHandles(st.pkg, elem, t) })
+	st.eachAttached(els, hosted, func(t *ir.Type) { elem = unifyHandles(st.pkg, elem, t) })
 	st.slots[slotID] = slotTypes{parent: parent, elem: elem}
 }
 
@@ -101,10 +101,10 @@ func (st *reactivityState) eachAttached(stmts []ir.Stmt, hosted *ir.Component, f
 	for _, s := range stmts {
 		switch n := s.(type) {
 		case *ir.NodeInst:
-			if st.declState().instanceRecords && isInstanceNode(n) {
-				f(rendersAsType(n.Component, hosted))
+			if st.declState().instanceRecords && isInstanceNode(st.pkg, n) {
+				f(rendersAsType(st.pkg, n.Component.In(st.pkg), hosted))
 			} else {
-				f(handleType(n))
+				f(handleType(st.pkg, n))
 			}
 		case *ir.If, *ir.For, *ir.Match:
 			for _, b := range ir.TransparentBlocks(n) {
@@ -118,31 +118,31 @@ func (st *reactivityState) eachAttached(stmts []ir.Stmt, hosted *ir.Component, f
 
 // unifyHandles is the type both a and b are: the one node type where they
 // name one, and otherwise the family both are members of.
-func unifyHandles(a, b *ir.Type) *ir.Type {
+func unifyHandles(pkg *ir.Package, a, b *ir.Type) *ir.Type {
 	if a == nil {
 		return b
 	}
-	if a.Decl == b.Decl {
+	if a.Decl.In(pkg) == b.Decl.In(pkg) {
 		return a
 	}
-	fa, fb := handleFamily(a), handleFamily(b)
+	fa, fb := handleFamily(pkg, a), handleFamily(pkg, b)
 	if fa == nil || fa != fb {
 		panic(fmt.Sprintf("lower: a render slot attaches %s and %s, which share no family", a, b))
 	}
-	return &ir.Type{Kind: ir.TypeComponent, Decl: fa}
+	return &ir.Type{Kind: ir.TypeComponent, Decl: ir.SymRef(fa)}
 }
 
 // handleFamily is the family a handle's node is a member of, or the family a
 // family value already names.
-func handleFamily(t *ir.Type) *ir.Component {
-	c, ok := t.Decl.(*ir.Component)
+func handleFamily(pkg *ir.Package, t *ir.Type) *ir.Component {
+	c, ok := t.Decl.In(pkg).(*ir.Component)
 	if !ok || c == nil {
 		return nil
 	}
 	if c.IsFamily() {
 		return c
 	}
-	return c.Family
+	return c.Family.In(pkg)
 }
 
 // slotElemType is what slotID's list holds.

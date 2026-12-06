@@ -22,8 +22,9 @@ var passConditionalTemps = pass{
 	name:    "ConditionalTemps",
 	enabled: func(Features) bool { return true },
 	apply: func(pkg *ir.Package, _ Features, _ Options) error {
-		st := &conditionalTemps{}
+		st := &conditionalTemps{temps: newDeclCounter(pkg)}
 		for _, block := range append(imperativeBlocks(pkg), drawBlocks(pkg)...) {
+			st.temps.in(block)
 			st.block(block)
 		}
 		return nil
@@ -36,15 +37,17 @@ func ConditionalTemps(pkg *ir.Package) error {
 	if pkg == nil {
 		return nil
 	}
-	st := &conditionalTemps{}
+	st := &conditionalTemps{temps: newDeclCounter(pkg)}
 	for _, block := range reachedBlocks(pkg) {
+		st.temps.in(block)
 		st.block(block)
 	}
 	return nil
 }
 
 type conditionalTemps struct {
-	counter int
+	// temps numbers the temps, per declaration.
+	temps *declCounter
 }
 
 func (st *conditionalTemps) block(block *[]ir.Stmt) {
@@ -141,8 +144,7 @@ func (st *conditionalTemps) expr(e ir.Expr) ([]ir.Stmt, ir.Expr) {
 }
 
 func (st *conditionalTemps) local(typ *ir.Type) *ir.Var {
-	v := &ir.Var{Name: "__arm" + strconv.Itoa(st.counter), Type: typ, Synthesized: true}
-	st.counter++
+	v := &ir.Var{Name: "__arm" + strconv.Itoa(st.temps.next()), Type: typ, Synthesized: true}
 	return v
 }
 

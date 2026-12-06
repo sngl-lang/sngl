@@ -94,7 +94,7 @@ ui.window {
     main
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:f97001142784c65c45637c668d2af81c
+sha256:9d99aa044aac485dcb35c51d3c31951a
 {
   "results": [
     {
@@ -108,7 +108,7 @@ sha256:f97001142784c65c45637c668d2af81c
   }
 }
 -- testrun/gtk4/c/app.sngl/main/1 --
-sha256:17243d1e72e3eb61d05b4b30a2c07774
+sha256:b1ef621d6659a0ccab2ba189c476c5f9
 {
   "results": [
     {
@@ -118,7 +118,7 @@ sha256:17243d1e72e3eb61d05b4b30a2c07774
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:b280a95bb3d3b260a9e4ca0d846ebcb8
+sha256:87f80bda148b46169c2adb2c2ca16e0c
 {
   "results": [
     {

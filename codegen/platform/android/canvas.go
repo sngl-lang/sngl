@@ -57,7 +57,7 @@ func (cc *irComposeContext) renderCanvas(n *ir.NodeInst) {
 	// stand in a DrawScope: each goes beside the Canvas, gated by the
 	// branches in the drawing it was written under
 	// (testdata/component_treeless_in_canvas.txtar).
-	for _, t := range codegen.CollectTimers(n.Children) {
+	for _, t := range codegen.CollectTimers(cc.kc.Ctx.Pkg, n.Children) {
 		cc.renderSchedule(t)
 	}
 	w, h := n.CanvasPx("width"), n.CanvasPx("height")
@@ -78,7 +78,7 @@ func (cc *irComposeContext) renderCanvas(n *ir.NodeInst) {
 	// otherwise it takes the room it is given and the shapes are scaled into
 	// it, because a DrawScope has no backing store to stretch the way a
 	// browser or Fyne does.
-	mode := canvasScalingProp(n)
+	mode := canvasScalingProp(cc.kc.Ctx.Pkg, n)
 	switch mode {
 	case canvasutil.ScaleFit, canvasutil.ScaleFill, canvasutil.ScaleStretch:
 		cc.line("%s(modifier = %s.%s().%s(%df / %df)%s) {", cc.kc.Name(ktCanvas), cc.kc.Name(ktModifier), cc.kc.Name(ktFillMaxWidth), cc.kc.Name(ktAspectRatio), w, h, tag)
@@ -120,8 +120,8 @@ func (cc *irComposeContext) emitCanvasScale(mode string, w, h int) {
 }
 
 // canvasScalingProp reads the canvas node's `scalingMode`.
-func canvasScalingProp(n *ir.NodeInst) string {
-	if v, ok := codegen.NodeProp(n, "scalingMode").(*ir.Ident); ok {
+func canvasScalingProp(pkg *ir.Package, n *ir.NodeInst) string {
+	if v, ok := codegen.NodeProp(pkg, n, "scalingMode").(*ir.Ident); ok {
 		return v.Member
 	}
 	return ""
@@ -144,14 +144,14 @@ func (cc *irComposeContext) emitDrawStmts(stmts []ir.Stmt) {
 	for _, stmt := range stmts {
 		switch s := stmt.(type) {
 		case *ir.CallStmt:
-			if s.Call == nil || s.Call.Func == nil {
+			if s.Call == nil || s.Call.Func.In(cc.kc.Ctx.Pkg) == nil {
 				continue
 			}
 			// A call that is not one of this package's canvas intrinsics is
 			// an ordinary statement of the draw body -- a Compose scope
 			// function a shape override named, or a helper. Dropping it is
 			// what left an override's `if` with an empty body.
-			if s.Call.Func.Intrinsic == "" {
+			if s.Call.Func.In(cc.kc.Ctx.Pkg).Intrinsic == "" {
 				cc.line("%s", cc.kc.EvalExpr(s.Call))
 			}
 			// A call that *does* carry an intrinsic id is dropped, which is

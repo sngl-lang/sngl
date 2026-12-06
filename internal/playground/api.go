@@ -53,7 +53,7 @@ func optionsForTarget(pkg *ir.Package, platform string) *ir.StructLit {
 		if o.Platform != platform || o.Options == nil {
 			continue
 		}
-		out := &ir.StructLit{Type: o.Options.Type, Def: o.Options.Def}
+		out := &ir.StructLit{Type: o.Options.Type, Def: ir.RefTo(o.Options.Def.In(pkg))}
 		out.Fields = append(out.Fields, o.Options.Fields...)
 		return out
 	}
@@ -227,7 +227,7 @@ func Compile(source string) string {
 		return jsonStr(result)
 	}
 
-	pkg = ir.ClonePackageFor(pkg, "html", "none")
+	pkg = ir.BuildOf(pkg, "html", "none")
 	compileOptCfg := &optimize.Config{
 		Platform: "html", Language: "none",
 	}
@@ -370,7 +370,7 @@ func Generate(source, platform, lang string) string {
 		return jsonStr(result)
 	}
 
-	pkg = ir.ClonePackageFor(pkg, platform, lang)
+	pkg = ir.BuildOf(pkg, platform, lang)
 	genOptCfg := &optimize.Config{
 		Platform: platform, Language: lang,
 	}

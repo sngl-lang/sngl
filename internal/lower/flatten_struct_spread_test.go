@@ -67,25 +67,25 @@ func structType(name string) *ir.Type {
 	sd := &ir.StructDef{Name: name, Fields: []*ir.StructField{
 		{Name: "a", Type: ir.TypInt}, {Name: "b", Type: ir.TypInt},
 	}}
-	return &ir.Type{Kind: ir.TypeStruct, Decl: sd}
+	return &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(sd)}
 }
 
 func TestFlattenOpaqueSpreadBuildsMergeChain(t *testing.T) {
 	st := structType("Cfg")
 	pkg := &ir.Package{}
 	// {a=1, ...op, b=2}  →  __merge_Cfg(__merge_Cfg(Cfg{a:1}, op), Cfg{b:2})
-	in := &ir.StructLit{Type: st, Def: st.Decl.(*ir.StructDef), Fields: []ir.FieldInit{
+	in := &ir.StructLit{Type: st, Def: ir.RefTo(st.Decl.In(pkg).(*ir.StructDef)), Fields: []ir.FieldInit{
 		{Name: "a", Value: intLit("1")},
 		{Spread: true, Value: &ir.Ident{Name: "op", Type: st}},
 		{Name: "b", Value: intLit("2")},
 	}}
 	out := flattenStructLitCtx(in, pkg)
 	call, ok := out.(*ir.Call)
-	if !ok || call.Func == nil || call.Func.Name != "__merge_Cfg" {
+	if !ok || call.Func.In(pkg) == nil || call.Func.In(pkg).Name != "__merge_Cfg" {
 		t.Fatalf("outer expr must be a __merge_Cfg call, got %T", out)
 	}
 	inner, ok := call.Args[0].Value.(*ir.Call)
-	if !ok || inner.Func.Name != "__merge_Cfg" {
+	if !ok || inner.Func.In(pkg).Name != "__merge_Cfg" {
 		t.Fatalf("first arg must be inner __merge_Cfg call, got %T", call.Args[0].Value)
 	}
 	if len(pkg.MergeStructs) != 1 || pkg.MergeStructs[0].Name != "Cfg" {

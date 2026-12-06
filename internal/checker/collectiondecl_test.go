@@ -51,7 +51,7 @@ func TestCollectionTypesCarryTheirDeclaration(t *testing.T) {
 			continue
 		}
 		seen[v.Name] = true
-		sd, isStruct := v.Type.Decl.(*ir.StructDef)
+		sd, isStruct := v.Type.Decl.In(pkg).(*ir.StructDef)
 		if !isStruct {
 			t.Errorf("%s (%s) carries no declaration", v.Name, v.Type)
 			continue
@@ -76,7 +76,7 @@ func TestCollectionTypesCarryTheirDeclaration(t *testing.T) {
 			continue
 		}
 		inner := v.Type.Elems[0]
-		if _, ok := inner.Decl.(*ir.StructDef); !ok {
+		if _, ok := inner.Decl.In(pkg).(*ir.StructDef); !ok {
 			t.Errorf("the inner list of %s carries no declaration", v.Type)
 		}
 	}

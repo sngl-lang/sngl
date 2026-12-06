@@ -114,7 +114,7 @@ func overrideNode(pkg *ir.Package, comp *ir.Component) *ir.NodeInst {
 // Only a bare reference to one of the component's props counts, matched by
 // symbol rather than by name: an override may pass a literal or a local, and
 // neither is a prop a caller can set.
-func propRenames(comp *ir.Component, node *ir.NodeInst) map[string]string {
+func propRenames(pkg *ir.Package, comp *ir.Component, node *ir.NodeInst) map[string]string {
 	if node == nil {
 		return nil
 	}
@@ -127,10 +127,10 @@ func propRenames(comp *ir.Component, node *ir.NodeInst) map[string]string {
 	out := map[string]string{}
 	for _, arg := range node.Props {
 		id, ok := arg.Value.(*ir.Ident)
-		if !ok || id.Sym == nil {
+		if !ok || id.Sym.In(pkg) == nil {
 			continue
 		}
-		if name, isProp := own[id.Sym]; isProp {
+		if name, isProp := own[id.Sym.In(pkg)]; isProp {
 			out[name] = arg.Name
 		}
 	}
@@ -151,11 +151,11 @@ func WidgetSpecsFrom(pkg *ir.Package) ([]WidgetSpec, error) {
 	var out []WidgetSpec
 	for _, comp := range comps {
 		name := comp.Name
-		prims := fynePrimitiveNodes(pkg.OverridesOf(comp).Platform["fyne"].Stmts)
+		prims := fynePrimitiveNodes(pkg, pkg.OverridesOf(comp).Platform["fyne"].Stmts)
 		if len(prims) == 0 {
 			return nil, fmt.Errorf("%s: its fyne body reaches no primitive", name)
 		}
-		sp, err := specFromProps(prims[0].Name, nodeProps(prims[0]))
+		sp, err := specFromProps(pkg, prims[0].Name, nodeProps(prims[0]))
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", name, err)
 		}
@@ -172,7 +172,7 @@ func WidgetSpecsFrom(pkg *ir.Package) ([]WidgetSpec, error) {
 		// `component ui.text[platform](value) { Label(text=value) }` says this
 		// component's `value` is that widget's `text`. Without following it a
 		// registry looks right and sets nothing.
-		rename := propRenames(comp, overrideNode(pkg, comp))
+		rename := propRenames(pkg, comp, overrideNode(pkg, comp))
 		if len(sp.Setters) > 0 {
 			w.Setters = map[string]string{}
 			for own, widgetProp := range rename {
@@ -196,7 +196,7 @@ func WidgetSpecsFrom(pkg *ir.Package) ([]WidgetSpec, error) {
 		// The primitives the override holds below its root -- a window's
 		// way back and menu entries -- are built by constructor too.
 		for _, p := range prims[1:] {
-			extra, err := specFromProps(p.Name, nodeProps(p))
+			extra, err := specFromProps(pkg, p.Name, nodeProps(p))
 			if err != nil {
 				return nil, fmt.Errorf("%s: %w", name, err)
 			}
@@ -210,22 +210,22 @@ func WidgetSpecsFrom(pkg *ir.Package) ([]WidgetSpec, error) {
 // from stmts, following a non-primitive component into its own body — which is
 // how a widget declaration (`component Label { Widget(spec=...) }`) is reached
 // from an override that names it.
-func fynePrimitiveNodes(stmts []ir.Stmt) []*ir.NodeInst {
+func fynePrimitiveNodes(pkg *ir.Package, stmts []ir.Stmt) []*ir.NodeInst {
 	var out []*ir.NodeInst
 	seen := map[*ir.Component]bool{}
 	var walk func([]ir.Stmt)
 	walk = func(s []ir.Stmt) {
 		codegen.WalkVisualTree(s, func(n *ir.NodeInst, _ int) bool {
-			if n.Component == nil {
+			if n.Component.In(pkg) == nil {
 				return false
 			}
-			if fynePrimitive(n.Component) != "" {
+			if fynePrimitive(n.Component.In(pkg)) != "" {
 				out = append(out, n)
 				return false
 			}
-			if !seen[n.Component] {
-				seen[n.Component] = true
-				walk(n.Component.Stmts)
+			if !seen[n.Component.In(pkg)] {
+				seen[n.Component.In(pkg)] = true
+				walk(n.Component.In(pkg).Stmts)
 			}
 			return false
 		})

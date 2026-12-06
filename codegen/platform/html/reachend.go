@@ -94,7 +94,7 @@ func rendersReachEnd(pkg *ir.Package) bool {
 	found := false
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		if ni, ok := n.(*ir.NodeInst); ok && !found {
-			if t, ok := rawElementTag(ni); ok && t == reachEndTag {
+			if t, ok := rawElementTag(pkg, ni); ok && t == reachEndTag {
 				found = true
 			}
 		}

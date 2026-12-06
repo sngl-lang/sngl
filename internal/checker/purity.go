@@ -61,7 +61,7 @@ func (w *effectWalker) externalVar(e ir.Expr) *ir.Var {
 	if !ok {
 		return nil
 	}
-	v, ok := id.Sym.(*ir.Var)
+	v, ok := id.Sym.Raw.(*ir.Var)
 	if !ok {
 		return nil
 	}
@@ -102,8 +102,8 @@ func (w *effectWalker) visit(n ir.Node) error {
 		// (highestCalledPurity): a list the function built itself is a write
 		// nothing outside the call sees, and anything else -- a parameter, a
 		// loop variable, a field -- may be a value the caller holds.
-		if x.Func != nil && x.Func.Intrinsic != "" && len(x.Args) > 0 {
-			if def, ok := w.lib.IntrinsicByName(x.Func.Intrinsic); ok && def.MutatesReceiver {
+		if x.Func.Raw != nil && x.Func.Raw.Intrinsic != "" && len(x.Args) > 0 {
+			if def, ok := w.lib.IntrinsicByName(x.Func.Raw.Intrinsic); ok && def.MutatesReceiver {
 				recv := x.Args[0].Value
 				if v := w.rootVar(recv); v != nil {
 					w.mutates = true
@@ -170,7 +170,7 @@ func freshLocals(block []ir.Stmt) map[*ir.Var]struct{} {
 			}
 		case *ir.Assign:
 			if id, ok := x.Target.(*ir.Ident); ok && !freshValue(x.Value) {
-				if v, ok := id.Sym.(*ir.Var); ok {
+				if v, ok := id.Sym.Raw.(*ir.Var); ok {
 					shared[v] = true
 				}
 			}
@@ -214,7 +214,7 @@ func (w *effectWalker) rootLocal(target ir.Expr) bool {
 	if !ok {
 		return false
 	}
-	v, ok := id.Sym.(*ir.Var)
+	v, ok := id.Sym.Raw.(*ir.Var)
 	if !ok {
 		return false
 	}
@@ -226,7 +226,7 @@ func (w *effectWalker) rootLocal(target ir.Expr) bool {
 // one field or element of one (rootLocal).
 func (w *effectWalker) freshLocal(e ir.Expr) bool {
 	if id, ok := e.(*ir.Ident); ok {
-		v, ok := id.Sym.(*ir.Var)
+		v, ok := id.Sym.Raw.(*ir.Var)
 		if !ok {
 			return false
 		}

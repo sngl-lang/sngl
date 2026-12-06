@@ -12,14 +12,14 @@ import (
 func TestCollectionEqualityIgnoresTheDeclaration(t *testing.T) {
 	sd := &ir.StructDef{Name: "list", Builtin: ir.BuiltinList}
 	bare := &ir.Type{Kind: ir.TypeList, Elems: []*ir.Type{ir.TypInt}}
-	decl := &ir.Type{Kind: ir.TypeList, Elems: []*ir.Type{ir.TypInt}, Decl: sd}
+	decl := &ir.Type{Kind: ir.TypeList, Elems: []*ir.Type{ir.TypInt}, Decl: ir.SymRef(sd)}
 	if !bare.Equal(decl) || !decl.Equal(bare) {
 		t.Errorf("list[int] with a declaration is not equal to one without")
 	}
 
 	md := &ir.StructDef{Name: "map", Builtin: ir.BuiltinMap}
 	bareMap := &ir.Type{Kind: ir.TypeMap, Elems: []*ir.Type{ir.TypString, ir.TypInt}}
-	declMap := &ir.Type{Kind: ir.TypeMap, Elems: []*ir.Type{ir.TypString, ir.TypInt}, Decl: md}
+	declMap := &ir.Type{Kind: ir.TypeMap, Elems: []*ir.Type{ir.TypString, ir.TypInt}, Decl: ir.SymRef(md)}
 	if !bareMap.Equal(declMap) || !declMap.Equal(bareMap) {
 		t.Errorf("map[string, int] with a declaration is not equal to one without")
 	}
@@ -32,13 +32,13 @@ func TestSubstitutePreservesTheDeclaration(t *testing.T) {
 	generic := &ir.Type{
 		Kind:  ir.TypeList,
 		Elems: []*ir.Type{{Kind: ir.TypeTypeParam, ParamName: "T"}},
-		Decl:  sd,
+		Decl:  ir.SymRef(sd),
 	}
 	got := generic.Substitute(map[string]*ir.Type{"T": ir.TypInt})
 	if got.String() != "list[int]" {
 		t.Fatalf("Substitute = %s, want list[int]", got)
 	}
-	if got.Decl != sd {
+	if got.Decl.Raw != sd {
 		t.Errorf("Substitute dropped the declaration")
 	}
 }

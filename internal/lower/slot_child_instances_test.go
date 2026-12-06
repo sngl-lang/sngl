@@ -21,7 +21,7 @@ func TestSlotChildInstancesReachesSlotContent(t *testing.T) {
 	mutate := &ir.NodeInst{Name: "button", Handlers: []ir.EventHandler{{
 		Name: "click",
 		Func: &ir.Func{Block: []ir.Stmt{&ir.Assign{
-			Target: &ir.Ident{Name: "items", Sym: items},
+			Target: &ir.Ident{Name: "items", Sym: ir.SymRef(items)},
 			Value:  &ir.ListLit{},
 		}}},
 	}}}
@@ -29,7 +29,7 @@ func TestSlotChildInstancesReachesSlotContent(t *testing.T) {
 	row := func() *ir.NodeInst { return &ir.NodeInst{Name: "text"} }
 	inSlot, inProvider := row(), row()
 	loop := func(body ir.Stmt) *ir.For {
-		return &ir.For{Key: "x", Iter: &ir.Ident{Name: "items", Sym: items}, Body: []ir.Stmt{body}}
+		return &ir.For{Key: "x", Iter: &ir.Ident{Name: "items", Sym: ir.SymRef(items)}, Body: []ir.Stmt{body}}
 	}
 	main := &ir.Component{Name: "main", Vars: []*ir.Var{items}, Stmts: []ir.Stmt{
 		mutate,
@@ -57,14 +57,14 @@ func TestSlotChildInstancesReachesSlotContent(t *testing.T) {
 		{"context provider", main.Stmts[2].(*ir.ContextProvider).Children[0].(*ir.For).Body, inProvider},
 	} {
 		inst, ok := where.body[0].(*ir.NodeInst)
-		if !ok || inst.Component == nil {
+		if !ok || inst.Component.In(pkg) == nil {
 			t.Errorf("%s: loop body is still %T, not an instantiation", where.name, where.body[0])
 			continue
 		}
-		if len(inst.Component.Stmts) != 1 || inst.Component.Stmts[0] != where.row {
+		if len(inst.Component.In(pkg).Stmts) != 1 || inst.Component.In(pkg).Stmts[0] != where.row {
 			t.Errorf("%s: synthesized component does not hold the row", where.name)
 		}
-		if !inst.Component.RuntimeInstance {
+		if !ir.RuntimeInstance(pkg, inst.Component.In(pkg)) {
 			t.Errorf("%s: synthesized component is not a runtime instance", where.name)
 		}
 	}

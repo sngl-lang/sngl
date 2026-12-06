@@ -27,13 +27,13 @@ func TestExportName(t *testing.T) {
 
 func TestIRTypeToGo_TypeRef(t *testing.T) {
 	refInt := &ir.Type{Kind: ir.TypeRef, Elems: []*ir.Type{{Kind: ir.TypeInt}}}
-	if got := IRTypeToGo(refInt); got != "*int" {
+	if got := IRTypeToGo(nil, refInt); got != "*int" {
 		t.Errorf("TypeRef<int> = %q, want %q", got, "*int")
 	}
 
 	// ref with no elems falls back to unsafe.Pointer
 	refEmpty := &ir.Type{Kind: ir.TypeRef}
-	if got := IRTypeToGo(refEmpty); got != "unsafe.Pointer" {
+	if got := IRTypeToGo(nil, refEmpty); got != "unsafe.Pointer" {
 		t.Errorf("TypeRef<> = %q, want %q", got, "unsafe.Pointer")
 	}
 }
@@ -78,7 +78,7 @@ func TestEmitI18nPlural_GoIRContext(t *testing.T) {
 	countLit := &ir.Literal{Value: "3", Type: ir.TypInt}
 	formsMap := &ir.MapLitIR{}
 	call := &ir.Call{
-		Func:      fn,
+		Func:      ir.RefTo(fn),
 		Qualifier: &ir.Namespace{Name: "i18n"},
 		Args: []ir.CallArg{
 			{Value: countLit},
@@ -116,7 +116,7 @@ func TestEmitI18nExactly_GoIRContext(t *testing.T) {
 	fn := &ir.Func{Name: "exactly", Intrinsic: "i18n.exactly"}
 	nLit := &ir.Literal{Value: "0", Type: ir.TypInt}
 	call := &ir.Call{
-		Func:      fn,
+		Func:      ir.RefTo(fn),
 		Qualifier: &ir.Namespace{Name: "i18n"},
 		Args: []ir.CallArg{
 			{Value: nLit},
@@ -146,9 +146,9 @@ func TestUnimplementedIntrinsicPanics(t *testing.T) {
 		name string
 		call *ir.Call
 	}{
-		{"plain call", &ir.Call{Func: &ir.Func{Name: "nope", Intrinsic: "NoBackendHasThis"}}},
+		{"plain call", &ir.Call{Func: ir.RefTo(&ir.Func{Name: "nope", Intrinsic: "NoBackendHasThis"})}},
 		{"namespace call", &ir.Call{
-			Func:     &ir.Func{Name: "nope", Receiver: ir.ReceiverNamed("stdlib"), Intrinsic: "NoBackendHasThis"},
+			Func:     ir.RefTo(&ir.Func{Name: "nope", Receiver: ir.ReceiverNamed("stdlib"), Intrinsic: "NoBackendHasThis"}),
 			Receiver: &ir.Ident{Name: "stdlib"},
 		}},
 	} {
@@ -169,10 +169,10 @@ func TestUnimplementedIntrinsicPanics(t *testing.T) {
 
 // The same shape with a body is fine: the body is what gets emitted.
 func TestIntrinsicWithBodyDoesNotPanic(t *testing.T) {
-	call := &ir.Call{Func: &ir.Func{
+	call := &ir.Call{Func: ir.RefTo(&ir.Func{
 		Name: "ok", Intrinsic: "NoBackendHasThis",
 		Block: []ir.Stmt{&ir.Return{}},
-	}}
+	})}
 	if got := newMinimalIRCtx().EvalExpr(call); got == "" {
 		t.Error("an intrinsic with a body emitted nothing")
 	}
@@ -182,7 +182,7 @@ func TestIntrinsicWithBodyDoesNotPanic(t *testing.T) {
 // TestUnimplementedIntrinsicPanics do not reach.
 func TestUnimplementedIntrinsicPanicsOnMethodCall(t *testing.T) {
 	call := &ir.Call{
-		Func: &ir.Func{Name: "nope", Receiver: ir.ReceiverNamed("string"), Intrinsic: "NoBackendHasThis"},
+		Func: ir.RefTo(&ir.Func{Name: "nope", Receiver: ir.ReceiverNamed("string"), Intrinsic: "NoBackendHasThis"}),
 		Args: []ir.CallArg{{Value: &ir.Ident{Name: "s", Type: ir.TypString}}},
 	}
 	defer func() {

@@ -18,9 +18,8 @@ func TestInstanceEventsRewritesAnEmitInSlotContent(t *testing.T) {
 	// A handler on a node inside slot content the body supplies, one inside a
 	// context provider, and one in a lifted lambda.
 	picker := &ir.Component{
-		Name:            "picker",
-		RuntimeInstance: true,
-		Events:          []*ir.EventDecl{{Name: "pick"}},
+		Name:   "picker",
+		Events: []*ir.EventDecl{{Name: "pick"}},
 		Stmts: []ir.Stmt{
 			&ir.NodeInst{Name: "panel", Slots: map[string]*ir.SlotContent{
 				"header": {Body: []ir.Stmt{&ir.NodeInst{
@@ -36,6 +35,7 @@ func TestInstanceEventsRewritesAnEmitInSlotContent(t *testing.T) {
 		},
 	}
 	pkg := &ir.Package{Components: []*ir.Component{{Name: "main"}, picker}}
+	ir.MarkRuntimeInstance(pkg, picker)
 
 	if err := lowerInstanceEvents(pkg, without("reactivity"), Options{}); err != nil {
 		t.Fatalf("lowerInstanceEvents: %v", err)

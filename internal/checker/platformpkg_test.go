@@ -109,8 +109,8 @@ component main node {
 	if !ok {
 		t.Fatalf("Wrap body[0] = %T; want *ir.NodeInst", wrap.Stmts[0])
 	}
-	if inst.Component != userText {
-		t.Errorf("text inside the platform package is %p; the program holds %p — two identities", inst.Component, userText)
+	if inst.Component.In(pkg) != userText {
+		t.Errorf("text inside the platform package is %p; the program holds %p — two identities", inst.Component.In(pkg), userText)
 	}
 
 	// Naming the package's component from user code resolves through the
@@ -127,8 +127,8 @@ component main node {
 	}
 	var blockWrap *ir.Component
 	for _, stmt := range main.Stmts {
-		if n, ok := stmt.(*ir.NodeInst); ok && n.Component != nil && n.Component.Name == "Wrap" {
-			blockWrap = n.Component
+		if n, ok := stmt.(*ir.NodeInst); ok && n.Component.In(pkg) != nil && n.Component.In(pkg).Name == "Wrap" {
+			blockWrap = n.Component.In(pkg)
 		}
 	}
 	if blockWrap == nil {

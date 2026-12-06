@@ -17,12 +17,12 @@ func blockingHandlerPkg() (*ir.Package, *ir.Func) {
 		Name:   "click",
 		Return: ir.TypVoid,
 		Block: []ir.Stmt{
-			&ir.Assign{Target: &ir.Ident{Name: "busy", Sym: busy, Type: ir.TypBool}, Value: &ir.Literal{Type: ir.TypBool, Value: "true"}},
+			&ir.Assign{Target: &ir.Ident{Name: "busy", Sym: ir.SymRef(busy), Type: ir.TypBool}, Value: &ir.Literal{Type: ir.TypBool, Value: "true"}},
 			&ir.Assign{
-				Target: &ir.Ident{Name: "out", Sym: out, Type: ir.TypString},
-				Value:  &ir.Call{Func: fetch, Type: ir.TypString},
+				Target: &ir.Ident{Name: "out", Sym: ir.SymRef(out), Type: ir.TypString},
+				Value:  &ir.Call{Func: ir.RefTo(fetch), Type: ir.TypString},
 			},
-			&ir.Assign{Target: &ir.Ident{Name: "busy", Sym: busy, Type: ir.TypBool}, Value: &ir.Literal{Type: ir.TypBool, Value: "false"}},
+			&ir.Assign{Target: &ir.Ident{Name: "busy", Sym: ir.SymRef(busy), Type: ir.TypBool}, Value: &ir.Literal{Type: ir.TypBool, Value: "false"}},
 		},
 	}
 	pkg := &ir.Package{
@@ -51,7 +51,7 @@ func TestABlockingCallSplitsTheBodyInThree(t *testing.T) {
 	if _, ok := handler.Block[0].(*ir.Assign); !ok {
 		t.Errorf("first statement is %T; the write before the blocking call must stay where it was written", handler.Block[0])
 	}
-	spawn := intrinsicClosure(t, handler.Block[1], AsyncStartIntrinsic)
+	spawn := intrinsicClosure(pkg, t, handler.Block[1], AsyncStartIntrinsic)
 
 	// Inside the goroutine: the call bound to a temp, then the post.
 	if len(spawn) != 2 {
@@ -61,10 +61,10 @@ func TestABlockingCallSplitsTheBodyInThree(t *testing.T) {
 	if !ok {
 		t.Fatalf("the goroutine's first statement is %T, want the blocking call bound to a local", spawn[0])
 	}
-	if !(&offloadState{}).exprWaits(tmp.Init) {
+	if !(&offloadState{pkg: pkg}).exprWaits(tmp.Init) {
 		t.Error("the local the goroutine binds is not the blocking call")
 	}
-	post := intrinsicClosure(t, spawn[1], AsyncDoIntrinsic)
+	post := intrinsicClosure(pkg, t, spawn[1], AsyncDoIntrinsic)
 
 	// Back on the drawing thread: the answer written to state, then the write
 	// that followed it.
@@ -96,10 +96,10 @@ func TestABlockingCallIsRefusedWithNowhereToPostIt(t *testing.T) {
 
 // intrinsicClosure asserts s is a call to id with one closure argument, and
 // returns that closure's body.
-func intrinsicClosure(t *testing.T, s ir.Stmt, id string) []ir.Stmt {
+func intrinsicClosure(pkg *ir.Package, t *testing.T, s ir.Stmt, id string) []ir.Stmt {
 	t.Helper()
 	cs, ok := s.(*ir.CallStmt)
-	if !ok || cs.Call == nil || cs.Call.Func == nil || cs.Call.Func.Intrinsic != id {
+	if !ok || cs.Call == nil || cs.Call.Func.In(pkg) == nil || cs.Call.Func.In(pkg).Intrinsic != id {
 		t.Fatalf("statement is %T, want a call to %s", s, id)
 	}
 	if len(cs.Call.Args) != 1 {

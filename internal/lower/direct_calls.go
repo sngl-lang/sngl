@@ -23,7 +23,7 @@ var passDirectCalls = pass{
 func lowerDirectCalls(pkg *ir.Package, _ Features, _ Options) error {
 	return ir.RewriteExprs(pkg, func(e ir.Expr) (ir.Expr, error) {
 		call, ok := e.(*ir.Call)
-		if !ok || call.Func != nil || call.Receiver != nil {
+		if !ok || call.Func.In(pkg) != nil || call.Receiver != nil {
 			return e, nil
 		}
 		id, ok := call.Callee.(*ir.Ident)
@@ -32,8 +32,8 @@ func lowerDirectCalls(pkg *ir.Package, _ Features, _ Options) error {
 		}
 		// A method named as a value carries its receiver in the value, which
 		// a direct call would have to be handed as an argument.
-		if fn, ok := id.Sym.(*ir.Func); ok && !fn.IsMethod() {
-			call.Func = fn
+		if fn, ok := id.Sym.In(pkg).(*ir.Func); ok && !fn.IsMethod() {
+			call.Func = ir.RefTo(fn)
 			call.Callee = nil
 		}
 		return e, nil

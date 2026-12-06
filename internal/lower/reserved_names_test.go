@@ -18,7 +18,7 @@ const func four() => twice(win=2)
 		t.Fatal(err)
 	}
 	got := lowerDump(t, pkg)
-	if !strings.Contains(got, "twice(win__r0=2)") {
+	if !strings.Contains(got, "twice(win__l0=2)") {
 		t.Errorf("the call still names the old parameter:\n%s", got)
 	}
 }

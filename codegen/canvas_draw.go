@@ -115,7 +115,7 @@ func canvasesOf(pkg *ir.Package, roots [][]ir.Stmt) []Canvas {
 		// `center` is the declaration's default and draws at the size given,
 		// which every runtime spells as no mode at all; handed on, it fell to
 		// their scale-to-fit branch.
-		if c.Scaling = nodeEnumProp(c.Node, "scalingMode"); c.Scaling == "center" {
+		if c.Scaling = nodeEnumProp(pkg, c.Node, "scalingMode"); c.Scaling == "center" {
 			c.Scaling = ""
 		}
 		if c.Local != nil {
@@ -206,7 +206,7 @@ func collectCanvases(stmts []ir.Stmt, out *[]Canvas) {
 }
 
 // nodeEnumProp is an enum-valued prop as the member name, or "" when absent.
-func nodeEnumProp(n *ir.NodeInst, name string) string {
+func nodeEnumProp(pkg *ir.Package, n *ir.NodeInst, name string) string {
 	for _, p := range n.Props {
 		if p.Name != name {
 			continue
@@ -217,7 +217,7 @@ func nodeEnumProp(n *ir.NodeInst, name string) string {
 		if lit, ok := p.Value.(*ir.Literal); ok {
 			// On a target NoEnum ran for, the member is its ordinal, which the
 			// prop's declared enum names.
-			if m, ok := enumMemberAt(n, name, lit); ok {
+			if m, ok := enumMemberAt(pkg, n, name, lit); ok {
 				return m
 			}
 			return lit.Value
@@ -228,15 +228,15 @@ func nodeEnumProp(n *ir.NodeInst, name string) string {
 
 // enumMemberAt is the member of the enum n's prop name is declared as that
 // lit is the ordinal of.
-func enumMemberAt(n *ir.NodeInst, name string, lit *ir.Literal) (string, bool) {
-	if n.Component == nil || lit.Type == nil || lit.Type.Kind != ir.TypeInt {
+func enumMemberAt(pkg *ir.Package, n *ir.NodeInst, name string, lit *ir.Literal) (string, bool) {
+	if n.Component.In(pkg) == nil || lit.Type == nil || lit.Type.Kind != ir.TypeInt {
 		return "", false
 	}
-	for _, p := range n.Component.Props {
+	for _, p := range n.Component.In(pkg).Props {
 		if p.Name != name || p.Type == nil || p.Type.Kind != ir.TypeEnum {
 			continue
 		}
-		ed, ok := p.Type.Decl.(*ir.EnumDef)
+		ed, ok := p.Type.Decl.In(pkg).(*ir.EnumDef)
 		i, err := strconv.Atoi(lit.Value)
 		if !ok || err != nil || i < 0 || i >= len(ed.Members) {
 			return "", false

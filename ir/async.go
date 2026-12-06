@@ -55,7 +55,7 @@ func stmtHasFuncvarAsyncCall(s Stmt, pts *PointsToInfo) bool {
 func CalleeSlotKey(e Expr) (PointsToKey, bool) {
 	switch x := e.(type) {
 	case *Ident:
-		switch sym := x.Sym.(type) {
+		switch sym := x.Sym.Raw.(type) {
 		case *Var:
 			return SlotVarKey(sym), true
 		case *Param:
@@ -76,8 +76,8 @@ func CalleeSlotKey(e Expr) (PointsToKey, bool) {
 			}
 		}
 	case *Call:
-		if x.Func != nil {
-			return SlotReturnKey(x.Func), true
+		if x.Func.Raw != nil {
+			return SlotReturnKey(x.Func.Raw), true
 		}
 	}
 	return PointsToKey{}, false
@@ -91,11 +91,11 @@ func exprHasFuncvarAsyncCall(e Expr, pts *PointsToInfo) bool {
 	case *Call:
 		// Direct call to a known async func, or through a value whose
 		// signature is colored async.
-		if !x.Detached && (x.Func != nil && x.Func.IsAsync || CallsAsyncValue(x)) {
+		if !x.Detached && (x.Func.Raw != nil && x.Func.Raw.IsAsync || CallsAsyncValue(x)) {
 			return true
 		}
 		// Funcvar call: Func is nil, Callee carries the funcvar expression.
-		if !x.Detached && x.Func == nil && x.Callee != nil {
+		if !x.Detached && x.Func.Raw == nil && x.Callee != nil {
 			if k, ok := CalleeSlotKey(x.Callee); ok {
 				if color, present := pts.SlotColor[k]; present {
 					if color == ColorAsync {
@@ -204,7 +204,7 @@ func ExprHasAsyncCall(e Expr) bool {
 	}
 	switch x := e.(type) {
 	case *Call:
-		if !x.Detached && (x.Func != nil && x.Func.IsAsync || CallsAsyncValue(x)) {
+		if !x.Detached && (x.Func.Raw != nil && x.Func.Raw.IsAsync || CallsAsyncValue(x)) {
 			return true
 		}
 		for _, a := range x.Args {
@@ -267,7 +267,7 @@ func ExprHasAsyncCall(e Expr) bool {
 // component given `fetch=func() => lookup(w)` was a Kotlin lambda calling a
 // suspend function from one that is not.
 func CallsAsyncValue(call *Call) bool {
-	if call.Func != nil || call.Callee == nil {
+	if call.Func.Raw != nil || call.Callee == nil {
 		return false
 	}
 	switch x := call.Callee.(type) {
@@ -276,7 +276,7 @@ func CallsAsyncValue(call *Call) bool {
 			return true
 		}
 	case *Closure:
-		if x.Func != nil && (x.Func.IsAsync || BlockHasAsyncCall(x.Func.Block)) {
+		if x.Func.Raw != nil && (x.Func.Raw.IsAsync || BlockHasAsyncCall(x.Func.Raw.Block)) {
 			return true
 		}
 	}

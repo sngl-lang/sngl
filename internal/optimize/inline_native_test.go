@@ -30,7 +30,7 @@ func TestInlinedNativeCallReachesTheBatch(t *testing.T) {
 				Field:   "Greet",
 			}},
 			Type: ir.TypString,
-			Args: []ir.CallArg{{Value: &ir.Ident{Name: "name", Sym: sym, Type: ir.TypString}}},
+			Args: []ir.CallArg{{Value: &ir.Ident{Name: "name", Sym: ir.SymRef(sym), Type: ir.TypString}}},
 		}}},
 	}
 	comp := &ir.Component{
@@ -41,7 +41,7 @@ func TestInlinedNativeCallReachesTheBatch(t *testing.T) {
 	// wrapped(name="inlined")
 	site := &ir.NodeInst{
 		Name:      "wrapped",
-		Component: comp,
+		Component: ir.RefTo(comp),
 		Props:     []ir.Arg{{Name: "name", Value: &ir.Literal{Type: ir.TypString, Value: "inlined"}}},
 	}
 	pkg := &ir.Package{
@@ -103,7 +103,7 @@ func TestExpandedNativeCallReachesTheBatch(t *testing.T) {
 					Field:   "Greet",
 				}},
 				Type: ir.TypString,
-				Args: []ir.CallArg{{Value: &ir.Ident{Name: "name", Sym: loop, Type: ir.TypString}}},
+				Args: []ir.CallArg{{Value: &ir.Ident{Name: "name", Sym: ir.SymRef(loop), Type: ir.TypString}}},
 			}}},
 		}},
 	}

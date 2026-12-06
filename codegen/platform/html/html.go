@@ -593,7 +593,7 @@ func (c *compilation) BuildMutationModel(req *codegen.Request, analysis *codegen
 		gen.wasmPkgs = wasmPkgs
 		gen.stylesheet = stylesheetURL
 		gen.shareConsts = shareConsts
-		content, icon := splitFavicon(win.Body)
+		content, icon := splitFavicon(gen.pkg, win.Body)
 		gen.irBodyStmts = content
 		// Per document: a drawing is keyed by its node, and the document's nodes
 		// are its own clones rather than anything the package holds.
@@ -609,7 +609,7 @@ func (c *compilation) BuildMutationModel(req *codegen.Request, analysis *codegen
 		if s, ok := codegen.IRLiteralString(win.Surface.Prop(windowTitle)); ok {
 			gen.title = s
 		}
-		if s, ok := codegen.IRLiteralString(icon.Prop(ir.ImageSourceURL)); ok && !isImageDrawing(icon) {
+		if s, ok := codegen.IRLiteralString(icon.Prop(ir.ImageSourceURL)); ok && !isImageDrawing(gen.pkg, icon) {
 			gen.favicon = s
 		} else {
 			gen.faviconNode = icon
@@ -979,7 +979,7 @@ var elementHelpers = []struct{ name, js string }{
 // it from outside that function, and finds it as the invokers do, by the
 // mark OnCreateNode gives it.
 func (g *htmlGen) nodeVar(handle *ir.Ident) (string, bool) {
-	if h, ok := handle.Sym.(*ir.Var); ok {
+	if h, ok := handle.Sym.In(g.pkg).(*ir.Var); ok {
 		if v := g.handleVar[h]; v != "" && g.written[v] {
 			g.handleReads[v] = true
 			return v, true
@@ -1032,16 +1032,16 @@ func (g *htmlGen) prewalkShared() {
 			if c == nil {
 				continue
 			}
-			comps = prewalkOrder(comps, c.Stmts)
+			comps = prewalkOrder(g.pkg, comps, c.Stmts)
 			for _, fn := range c.Funcs {
 				if fn != nil {
-					comps = prewalkOrder(comps, fn.Block)
+					comps = prewalkOrder(g.pkg, comps, fn.Block)
 				}
 			}
 		}
 		for _, fn := range g.pkg.Funcs {
 			if fn != nil {
-				funcs = prewalkOrder(funcs, fn.Block)
+				funcs = prewalkOrder(g.pkg, funcs, fn.Block)
 			}
 		}
 		g.shared.prewalked = &prewalkedNodes{components: comps, funcs: funcs}
@@ -1049,7 +1049,7 @@ func (g *htmlGen) prewalkShared() {
 	for _, n := range g.shared.prewalked.components {
 		g.prewalkNode(n)
 	}
-	for _, n := range prewalkOrder(nil, g.irBodyStmts) {
+	for _, n := range prewalkOrder(g.pkg, nil, g.irBodyStmts) {
 		g.prewalkNode(n)
 	}
 	for _, n := range g.shared.prewalked.funcs {
@@ -1125,16 +1125,16 @@ func (g *htmlGen) prewalkNode(n *ir.NodeInst) {
 	// id then, so it never reaches idToNode. Every raw element of a
 	// package shares one declaration, so keeping the one seen here
 	// answers for those too.
-	if g.elemDecl == nil && isElement(n.Component) {
-		g.elemDecl = n.Component
+	if g.elemDecl == nil && isElement(n.Component.In(g.pkg)) {
+		g.elemDecl = n.Component.In(g.pkg)
 	}
-	for _, rule := range classRules(n) {
+	for _, rule := range classRules(g.pkg, n) {
 		g.AddStyle(rule)
 	}
 }
 
 // prewalkOrder appends the nodes prewalkNode visits in stmts to out.
-func prewalkOrder(out []*ir.NodeInst, stmts []ir.Stmt) []*ir.NodeInst {
+func prewalkOrder(pkg *ir.Package, out []*ir.NodeInst, stmts []ir.Stmt) []*ir.NodeInst {
 	var visit func(s ir.Stmt)
 	visitStmts := func(stmts []ir.Stmt) {
 		for _, s := range stmts {
@@ -1149,7 +1149,7 @@ func prewalkOrder(out []*ir.NodeInst, stmts []ir.Stmt) []*ir.NodeInst {
 			}
 			// A stack or a page is no element: a document stands the page's content
 			// where the stack was, so neither is an element of any page.
-			if n.Record != nil || (n.Component != nil && n.Component.Intrinsic == "html:stack") {
+			if n.Record != nil || (n.Component.In(pkg) != nil && n.Component.In(pkg).Intrinsic == "html:stack") {
 				visitStmts(n.Children)
 				return
 			}
@@ -1201,7 +1201,7 @@ func (g *htmlGen) rewriteSlotCallsToAnchors() {
 	if g.pkg == nil {
 		return
 	}
-	visit := func(root any) { retargetSlotCalls(root, nil) }
+	visit := func(root any) { retargetSlotCalls(g.pkg, root, nil) }
 	page := map[*ir.Func]bool{}
 	for _, c := range g.pageComponents() {
 		visit(c.Stmts)
@@ -1227,10 +1227,10 @@ func (g *htmlGen) rewriteSlotCallsToAnchors() {
 		if c == nil || !g.isInstanceComponent(c) {
 			continue
 		}
-		retargetSlotCalls(c.Stmts, page)
+		retargetSlotCalls(g.pkg, c.Stmts, page)
 		for _, fn := range c.Funcs {
 			if fn != nil {
-				retargetSlotCalls(fn.Block, page)
+				retargetSlotCalls(g.pkg, fn.Block, page)
 			}
 		}
 	}
@@ -1240,7 +1240,7 @@ func (g *htmlGen) rewriteSlotCallsToAnchors() {
 // which is cloned from its Window and so is none of what the package-wide
 // rewrite reached.
 func (g *htmlGen) rewriteDocumentSlotCalls() {
-	retargetSlotCalls(g.irBodyStmts, nil)
+	retargetSlotCalls(g.pkg, g.irBodyStmts, nil)
 }
 
 // retargetSlotCalls points every `__renderSlotN(parentRef)` under root at
@@ -1252,13 +1252,13 @@ func (g *htmlGen) rewriteDocumentSlotCalls() {
 // of a CallStmt, so a timer handler was covered while `h = setInterval(func
 // () { ... })` -- an ir.Assign -- was not, and the re-fire inside it kept
 // the parentRef it was threaded with and removeChild'd from the wrong node.
-func retargetSlotCalls(root any, only map[*ir.Func]bool) {
+func retargetSlotCalls(pkg *ir.Package, root any, only map[*ir.Func]bool) {
 	_ = walkThroughCatch(root, func(node ir.Node) error {
 		call, ok := node.(*ir.Call)
-		if !ok || call.Func == nil || only != nil && !only[call.Func] {
+		if !ok || call.Func.In(pkg) == nil || only != nil && !only[call.Func.In(pkg)] {
 			return nil
 		}
-		n := slotIndexFromRenderFunc(call.Func.Name)
+		n := slotIndexFromRenderFunc(call.Func.In(pkg).Name)
 		if n == "" || len(call.Args) != 1 {
 			return nil
 		}
@@ -1586,8 +1586,8 @@ func (g *htmlGen) renderIRStmt(b *strings.Builder, s ir.Stmt, depth int) {
 	case *ir.CallStmt:
 		// A __renderSlotN call marks a reactive if/for slot position; its
 		// content is appended into this anchor at runtime.
-		if n.Call != nil && n.Call.Func != nil {
-			if idx := slotIndexFromRenderFunc(n.Call.Func.Name); idx != "" {
+		if n.Call != nil && n.Call.Func.In(g.pkg) != nil {
+			if idx := slotIndexFromRenderFunc(n.Call.Func.In(g.pkg).Name); idx != "" {
 				g.pageSlots[idx] = true
 				if tableParts[g.parentTag] {
 					// The parser moves a span out of a table, before it, and
@@ -1603,7 +1603,7 @@ func (g *htmlGen) renderIRStmt(b *strings.Builder, s ir.Stmt, depth int) {
 				return
 			}
 		}
-		if syn := nodeFromIRCallStmt(n); syn != nil {
+		if syn := nodeFromIRCallStmt(g.pkg, n); syn != nil {
 			g.renderIRNode(b, syn, depth)
 		}
 	case *ir.ErrorBoundary:
@@ -1637,7 +1637,7 @@ func (g *htmlGen) renderIRStmt(b *strings.Builder, s ir.Stmt, depth int) {
 
 // nodeFromIRCallStmt promotes an ir.CallStmt that targets a component into a
 // synthetic ir.NodeInst. Returns nil for plain function calls.
-func nodeFromIRCallStmt(n *ir.CallStmt) *ir.NodeInst {
+func nodeFromIRCallStmt(pkg *ir.Package, n *ir.CallStmt) *ir.NodeInst {
 	if n == nil || n.Call == nil {
 		return nil
 	}
@@ -1646,7 +1646,7 @@ func nodeFromIRCallStmt(n *ir.CallStmt) *ir.NodeInst {
 	// that puts a call in a body -- an effect's setup does -- was rendered as
 	// markup: `<__effect0_mount></__effect0_mount>` in the page, and the call
 	// itself nowhere.
-	if fn := n.Call.Func; fn != nil && len(fn.Block) > 0 {
+	if fn := n.Call.Func.In(pkg); fn != nil && len(fn.Block) > 0 {
 		return nil
 	}
 	// A node operation is bodyless too, and is an instruction rather than a
@@ -1654,7 +1654,7 @@ func nodeFromIRCallStmt(n *ir.CallStmt) *ir.NodeInst {
 	if ir.IsNodeOpCall(n.Call) {
 		return nil
 	}
-	name := irCallName(n.Call)
+	name := irCallName(pkg, n.Call)
 	if name == "" {
 		return nil
 	}
@@ -1672,12 +1672,12 @@ func nodeFromIRCallStmt(n *ir.CallStmt) *ir.NodeInst {
 // irCallName extracts the bare or namespace-qualified name from an IR Call.
 // A namespace-resolved element call leaves Call.Func nil and Call.Qualifier
 // set, so "ns.Foo" is reassembled from the AST back-ref.
-func irCallName(call *ir.Call) string {
+func irCallName(pkg *ir.Package, call *ir.Call) string {
 	if call == nil {
 		return ""
 	}
-	if call.Func != nil {
-		return call.Func.Name
+	if call.Func.In(pkg) != nil {
+		return call.Func.In(pkg).Name
 	}
 	return call.QualifiedName()
 }
@@ -1686,17 +1686,17 @@ func irCallName(call *ir.Call) string {
 // component reaching here is a runtime instance, every other one having been
 // inlined by the lowering, and anything else is rendered as an element.
 func (g *htmlGen) renderIRNode(b *strings.Builder, n *ir.NodeInst, depth int) {
-	if isUserIRComponent(n) {
+	if isUserIRComponent(g.pkg, n) {
 		// A factory component is never inlined here, at a static position any
 		// more than inside a slot: its body has been flattened for the
 		// factory and is no longer a tree to render.
-		if g.isInstanceComponent(n.Component) {
+		if g.isInstanceComponent(n.Component.In(g.pkg)) {
 			g.renderStaticInstance(b, n, depth)
 			return
 		}
-		panic(fmt.Sprintf("html.renderIRNode: component %s reached the emitter neither inlined nor an instance", n.Component.Name))
+		panic(fmt.Sprintf("html.renderIRNode: component %s reached the emitter neither inlined nor an instance", n.Component.In(g.pkg).Name))
 	}
-	if isWindowPrimitive(n) {
+	if isWindowPrimitive(g.pkg, n) {
 		g.renderDialog(b, n, depth)
 		return
 	}
@@ -1705,16 +1705,16 @@ func (g *htmlGen) renderIRNode(b *strings.Builder, n *ir.NodeInst, depth int) {
 
 // isUserIRComponent reports whether a NodeInst resolves to a component the
 // program declares rather than a library one or a raw element.
-func isUserIRComponent(n *ir.NodeInst) bool {
-	if n.Component == nil || n.Component.AST == nil {
+func isUserIRComponent(pkg *ir.Package, n *ir.NodeInst) bool {
+	if n.Component.In(pkg) == nil || n.Component.In(pkg).AST == nil {
 		return false
 	}
 	// `element` answers to every tag name, so the node's name is a tag rather
 	// than a reference to it; inlining its empty body renders nothing at all.
-	if isElement(n.Component) {
+	if isElement(n.Component.In(pkg)) {
 		return false
 	}
-	return n.Component.PkgPath() == ""
+	return n.Component.In(pkg).PkgPath() == ""
 }
 
 // pts returns the funcvar points-to analysis results, or nil if not yet
@@ -1831,7 +1831,7 @@ func (g *htmlGen) rootFlexes() bool {
 		// A share is the static text the build read, or a declaration the
 		// page writes, which may ask for one at runtime: handing over the
 		// viewport costs a page that does not.
-		decls, _ := declarationsOf(codegen.NodeProp(n, "style"))
+		decls, _ := declarationsOf(codegen.NodeProp(g.pkg, n, "style"))
 		for _, d := range decls {
 			if d.property == "flex" && (!d.static || d.text != "" && d.text != "0") {
 				return true
@@ -1853,11 +1853,11 @@ func (g *htmlGen) showsDialog() bool {
 		_ = walkThroughCatch(root, func(n ir.Node) error {
 			switch x := n.(type) {
 			case *ir.NodeInst:
-				if isElement(x.Component) && (x.Name == "dialog" || strings.HasSuffix(x.Name, ".dialog")) || inBody && isWindowPrimitive(x) {
+				if isElement(x.Component.In(g.pkg)) && (x.Name == "dialog" || strings.HasSuffix(x.Name, ".dialog")) || inBody && isWindowPrimitive(g.pkg, x) {
 					found = true
 				}
 			case *ir.Call:
-				if x.Func != nil && x.Func.Name == ir.NodeOpCreateNode && len(x.Args) > 0 {
+				if x.Func.In(g.pkg) != nil && x.Func.In(g.pkg).Name == ir.NodeOpCreateNode && len(x.Args) > 0 {
 					if tag, ok := codegen.IRLiteralString(x.Args[0].Value); ok && (tag == "dialog" || tag == windowElement) {
 						found = true
 					}
@@ -2025,7 +2025,7 @@ func (g *htmlGen) renderRawElementIR(b *strings.Builder, n *ir.NodeInst, depth i
 	// its `tag` prop, and a call site that wrote one of its own — the way a
 	// hyphenated custom element is reached — replaced it there. n.Name is the
 	// fallback for a node that resolved to no component at all.
-	if t, ok := rawElementTag(n); ok {
+	if t, ok := rawElementTag(g.pkg, n); ok {
 		tag = t
 	}
 	tag = elementTag(tag)
@@ -2064,7 +2064,7 @@ func (g *htmlGen) renderRawElementIR(b *strings.Builder, n *ir.NodeInst, depth i
 		})
 	}
 	if drawing != nil {
-		cs := newCanvasSetup(id, n, drawing)
+		cs := newCanvasSetup(g.pkg, id, n, drawing)
 		if cs.image {
 			g.ctx.Helpers[imageDrawHelper] = true
 		}
@@ -2084,8 +2084,8 @@ func (g *htmlGen) renderRawElementIR(b *strings.Builder, n *ir.NodeInst, depth i
 			initOnly: true,
 		})
 	}
-	style := nodeInlineCSS(n)
-	if css := canvasScalingCSS(n, drawing != nil && !isImageDrawing(n)); css != "" {
+	style := nodeInlineCSS(g.pkg, n)
+	if css := canvasScalingCSS(g.pkg, n, drawing != nil && !isImageDrawing(g.pkg, n)); css != "" {
 		if style != "" {
 			style += ";"
 		}
@@ -2093,8 +2093,8 @@ func (g *htmlGen) renderRawElementIR(b *strings.Builder, n *ir.NodeInst, depth i
 	}
 
 	// innerText and innerHTML render as element content, not attributes.
-	props := nodeProps(n)
-	if isImageSource(n) {
+	props := nodeProps(g.pkg, n)
+	if isImageSource(g.pkg, n) {
 		props, style = sourceAttrs(props, favicon), ""
 		if !favicon {
 			for _, r := range imageRules {
@@ -2167,7 +2167,7 @@ func (g *htmlGen) renderRawElementIR(b *strings.Builder, n *ir.NodeInst, depth i
 			fmt.Fprintf(b, " data-sngl-id=%q", id)
 		}
 	}
-	for _, rule := range classRules(n) {
+	for _, rule := range classRules(g.pkg, n) {
 		g.AddStyle(rule)
 	}
 	if classExpr := props["class"]; codegen.IRIsLiteral(classExpr) {
@@ -2255,7 +2255,7 @@ func (g *htmlGen) renderRawElementIR(b *strings.Builder, n *ir.NodeInst, depth i
 			// prune so it runs on initial render. So does one calling a func the
 			// build cannot evaluate: `deeper(0)` where deeper writes state reads
 			// nothing, and pruned it was never written at all.
-			initOnly := lowered || (len(deps) == 0 && (exprUsesI18n(expr) || callsUnfoldable(expr)))
+			initOnly := lowered || (len(deps) == 0 && (exprUsesI18n(g.pkg, expr) || callsUnfoldable(g.pkg, expr)))
 			g.initWrites = append(g.initWrites, updateFunc{
 				funcName: uname,
 				body:     body,
@@ -2347,7 +2347,7 @@ func (g *htmlGen) emitScript(b *strings.Builder) {
 	for _, dv := range stateVars {
 		val := g.literalToJS(dv.Init())
 		if g.irWindow != nil && dv.Sym == ir.Symbol(g.irWindow.Params) {
-			if read := routeParamsJS(g.routePath, g.irWindow.Params.Type, val); read != "" {
+			if read := routeParamsJS(g.pkg, g.routePath, g.irWindow.Params.Type, val); read != "" {
 				stateFields = append(stateFields, dv.Name()+": null")
 				deferredInits = append(deferredInits, struct{ name, value string }{dv.Name(), read})
 				continue
@@ -2458,7 +2458,7 @@ func (g *htmlGen) emitScript(b *strings.Builder) {
 		b.WriteString("\n")
 	}
 
-	if mf := javascript.EmitMergeFuncs(g.pkg.MergeStructs, g.pkg.MergeSets); mf != "" {
+	if mf := javascript.EmitMergeFuncs(g.pkg, g.pkg.MergeStructs, g.pkg.MergeSets); mf != "" {
 		b.WriteString(mf)
 		// A test body spreading a struct calls these too, from the module
 		// bundled beside the page.
@@ -2748,8 +2748,8 @@ func (g *htmlGen) emitSynthesizedSlots(b *strings.Builder) {
 		tr := g.newHTMLTranslator(jc)
 		drawn := &ir.Func{
 			Name:   cv.Name,
-			Params: []*ir.Param{{Name: "ctx", Type: drawCtxType(cv.Draw)}},
-			Block:  codegen.WalkLowered(context.Background(), cv.Draw, tr),
+			Params: []*ir.Param{{Name: "ctx", Type: drawCtxType(tr.jc.Ctx.Pkg, cv.Draw)}},
+			Block:  codegen.WalkLowered(tr.jc.Ctx.Pkg, context.Background(), cv.Draw, tr),
 		}
 		for _, line := range jc.EmitFuncDef(drawn) {
 			b.WriteString(line)
@@ -2760,7 +2760,7 @@ func (g *htmlGen) emitSynthesizedSlots(b *strings.Builder) {
 
 	for _, fn := range synthFuncs {
 		tr := g.newHTMLTranslator(jc)
-		body := codegen.WalkLowered(context.Background(), g.heldWrites(fn.Block), tr)
+		body := codegen.WalkLowered(tr.jc.Ctx.Pkg, context.Background(), g.heldWrites(fn.Block), tr)
 		synthesized := &ir.Func{
 			Name:   fn.Name,
 			Params: fn.Params,
@@ -2798,7 +2798,7 @@ func (g *htmlGen) testsCallCodec() bool {
 			continue
 		}
 		_ = ir.Walk(fn.Block, func(n ir.Node) error {
-			if c, ok := n.(*ir.Call); ok && (codegen.IsCodecCall(c) || codegen.IsLifetimeCall(c)) {
+			if c, ok := n.(*ir.Call); ok && (codegen.IsCodecCall(g.pkg, c) || codegen.IsLifetimeCall(g.pkg, c)) {
 				found = true
 			}
 			return nil
@@ -2821,8 +2821,8 @@ func (g *htmlGen) exportTestCalled(b *strings.Builder, synth []*ir.Func) {
 			continue
 		}
 		_ = ir.Walk(fn.Block, func(n ir.Node) error {
-			if c, ok := n.(*ir.Call); ok && c.Func != nil {
-				called[c.Func] = true
+			if c, ok := n.(*ir.Call); ok && c.Func.In(g.pkg) != nil {
+				called[c.Func.In(g.pkg)] = true
 			}
 			return nil
 		})
@@ -2885,7 +2885,7 @@ func (g *htmlGen) emitSlotBoots(b *strings.Builder) {
 //
 // `center` is the default and adds nothing: the element stays the size of its
 // drawing, which is what every canvas did before there was a choice.
-func canvasScalingCSS(n *ir.NodeInst, isCanvas bool) string {
+func canvasScalingCSS(pkg *ir.Package, n *ir.NodeInst, isCanvas bool) string {
 	if n == nil || !isCanvas {
 		return ""
 	}
@@ -2893,7 +2893,7 @@ func canvasScalingCSS(n *ir.NodeInst, isCanvas bool) string {
 	// those two size the backing store, and this is the box the shapes are
 	// drawn into. No object-fit -- the helper sizes the backing store to this
 	// box and scales the geometry, so there is no picture left to resample.
-	switch canvasScalingMode(n) {
+	switch canvasScalingMode(pkg, n) {
 	case canvasutil.ScaleFit:
 		// aspect-ratio rather than height:auto alone: the backing store's own
 		// dimensions move at runtime, and the box must not follow them.
@@ -2909,9 +2909,9 @@ func canvasScalingCSS(n *ir.NodeInst, isCanvas bool) string {
 }
 
 // canvasScalingMode reads a canvas node's `scalingMode` prop.
-func canvasScalingMode(n *ir.NodeInst) string {
+func canvasScalingMode(pkg *ir.Package, n *ir.NodeInst) string {
 	// `center` draws at the size given, which the runtime spells as no mode.
-	if v, ok := codegen.NodeProp(n, "scalingMode").(*ir.Ident); ok && v.Member != canvasutil.ScaleCenter {
+	if v, ok := codegen.NodeProp(pkg, n, "scalingMode").(*ir.Ident); ok && v.Member != canvasutil.ScaleCenter {
 		return v.Member
 	}
 	return ""
@@ -3185,7 +3185,7 @@ func (g *htmlGen) inlineUpdated(id string) bool {
 
 // exprUsesI18n keeps an init-time text updater that has no state-var deps but
 // still depends on the active locale.
-func exprUsesI18n(expr ir.Expr) bool {
+func exprUsesI18n(pkg *ir.Package, expr ir.Expr) bool {
 	found := false
 	var walk func(e ir.Expr)
 	walk = func(e ir.Expr) {
@@ -3193,7 +3193,7 @@ func exprUsesI18n(expr ir.Expr) bool {
 			return
 		}
 		if c, ok := e.(*ir.Call); ok {
-			if c.Func != nil && snglI18n.IsCall(c) {
+			if c.Func.In(pkg) != nil && snglI18n.IsCall(c) {
 				found = true
 				return
 			}
@@ -3257,8 +3257,8 @@ func exprUsesI18n(expr ir.Expr) bool {
 				}
 			}
 		case *ir.Closure:
-			if x.Func != nil {
-				for _, s := range x.Func.Block {
+			if x.Func.In(pkg) != nil {
+				for _, s := range x.Func.In(pkg).Block {
 					walkStmtExprs(s, walk)
 				}
 			}
@@ -3437,7 +3437,7 @@ func (g *htmlGen) translateBlockWithJC(jc *javascript.JsIRContext, body []ir.Stm
 			regular = append(regular, s)
 		}
 	}
-	fragments := codegen.WalkLowered(context.Background(), regular, tr)
+	fragments := codegen.WalkLowered(g.pkg, context.Background(), regular, tr)
 	var lines []string
 	for _, s := range fragments {
 		g.collectLoweredRefs(s)
@@ -3468,7 +3468,7 @@ func (g *htmlGen) pageCanvasSetup(n *ir.NodeInst) (canvasSetup, bool) {
 		id = g.nodeID(n)
 		g.canvasIDs[n] = id
 	}
-	return newCanvasSetup(id, n, drawing), true
+	return newCanvasSetup(g.pkg, id, n, drawing), true
 }
 
 // pageCanvas is the canvas the page renders for n, as the draw call names
@@ -3662,7 +3662,7 @@ func (g *htmlGen) buildCSSStyle(n *ir.NodeInst) string {
 	if n == nil {
 		return ""
 	}
-	return staticCSS(codegen.NodeProp(n, "style"))
+	return staticCSS(codegen.NodeProp(g.pkg, n, "style"))
 }
 
 // receiverParamName is what a component method's receiver is called in its
@@ -3745,7 +3745,7 @@ func (g *htmlGen) emitJSFunc(b *strings.Builder, fn *ir.Func) {
 		jc = jc.WithLocal(name)
 	}
 	tr := g.newHTMLTranslator(jc)
-	lowered := codegen.WalkLowered(context.Background(), g.heldWrites(fn.Block), tr)
+	lowered := codegen.WalkLowered(g.pkg, context.Background(), g.heldWrites(fn.Block), tr)
 	for _, s := range lowered {
 		g.collectLoweredRefs(s)
 		for _, line := range jc.EvalStmt(s) {
@@ -3776,7 +3776,7 @@ func (g *htmlGen) exprToJS(expr ir.Expr) string {
 		return g.scopedJC().EvalExpr(expr)
 	}
 	if codegen.IRIsLiteral(expr) {
-		return g.lang.TranslateIRLiteral(expr)
+		return g.lang.TranslateIRLiteral(g.pkg, expr)
 	}
 	return `""`
 }
@@ -3819,7 +3819,7 @@ func (g *htmlGen) literalToJS(expr ir.Expr) string {
 				// Shared with the JS lang translator: a unit value is its
 				// magnitude per base. The CSS spelling is applied where the
 				// value reaches a style property, not here.
-				return javascript.UnitLiteral(lit)
+				return javascript.UnitLiteral(g.pkg, lit)
 			case ir.TypeStruct:
 				if ir.StringReprStruct(lit.Type) {
 					return fmt.Sprintf("%q", lit.Value)
@@ -4137,9 +4137,9 @@ func (g *htmlGen) runtimeHandlers() []runtimeHandler {
 		}
 		var decl *ir.Component
 		if node := g.idToNode[on]; node != nil {
-			decl = node.Component
+			decl = node.Component.In(g.pkg)
 		} else if node := g.idToNode[named]; node != nil && inner == "" {
-			decl = node.Component
+			decl = node.Component.In(g.pkg)
 		}
 		if ev := domEventName(decl, lit.Value); ev != "" {
 			out = append(out, runtimeHandler{id: named, event: ev, inner: inner})
@@ -4178,10 +4178,10 @@ func (g *htmlGen) bodyCalls() []string {
 	collect := func(stmts []ir.Stmt) {
 		for _, s := range stmts {
 			call, isCall := s.(*ir.CallStmt)
-			if !isCall || call.Call == nil || call.Call.Func == nil {
+			if !isCall || call.Call == nil || call.Call.Func.In(pkg) == nil {
 				continue
 			}
-			fn := call.Call.Func
+			fn := call.Call.Func.In(pkg)
 			if len(fn.Block) == 0 || slotIndexFromRenderFunc(fn.Name) != "" {
 				continue
 			}
@@ -4197,10 +4197,10 @@ func (g *htmlGen) bodyCalls() []string {
 
 // callsUnfoldable reports whether expr calls a func that is not pure, whose
 // value the build therefore could not have written into the markup.
-func callsUnfoldable(expr ir.Expr) bool {
+func callsUnfoldable(pkg *ir.Package, expr ir.Expr) bool {
 	found := false
 	_ = ir.WalkExprs(expr, func(e ir.Expr) error {
-		if c, ok := e.(*ir.Call); ok && c.Func != nil && c.Func.Purity != ir.PurityPure {
+		if c, ok := e.(*ir.Call); ok && c.Func.In(pkg) != nil && c.Func.In(pkg).Purity != ir.PurityPure {
 			found = true
 			return ir.SkipAll
 		}
@@ -4211,8 +4211,8 @@ func callsUnfoldable(expr ir.Expr) bool {
 
 // isWindowPrimitive reports whether n is html's Window: a document, or a
 // `<dialog>` in one.
-func isWindowPrimitive(n *ir.NodeInst) bool {
-	return n != nil && n.Component != nil && n.Component.Intrinsic == windowIntrinsic
+func isWindowPrimitive(pkg *ir.Package, n *ir.NodeInst) bool {
+	return n != nil && n.Component.In(pkg) != nil && n.Component.In(pkg).Intrinsic == windowIntrinsic
 }
 
 // windowIntrinsic is the id html.sngl gives its Window primitive.
@@ -4245,7 +4245,7 @@ func (g *htmlGen) renderDialog(b *strings.Builder, n *ir.NodeInst, depth int) {
 	fmt.Fprintf(b, "%s  <header>\n%s    <span>%s</span>\n", indent, indent, escapeTextContent(title))
 	fmt.Fprintf(b, "%s    <button id=%q aria-label=\"Close\">\n%s      <span>×</span>\n%s    </button>\n%s  </header>\n", indent, close, indent, indent, indent)
 	for _, s := range ir.WidgetChildren(n) {
-		if c, ok := s.(*ir.NodeInst); ok && isImageSource(c) {
+		if c, ok := s.(*ir.NodeInst); ok && isImageSource(g.pkg, c) {
 			continue
 		}
 		g.renderIRStmt(b, s, depth+1)
@@ -4278,7 +4278,7 @@ func (g *htmlGen) renderDialog(b *strings.Builder, n *ir.NodeInst, depth int) {
 		if len(visible.Func.Params) > 0 {
 			p := visible.Func.Params[0]
 			_ = ir.RewriteExprs(hidden, func(e ir.Expr) (ir.Expr, error) {
-				if id, ok := e.(*ir.Ident); ok && id.Sym == ir.Symbol(p) {
+				if id, ok := e.(*ir.Ident); ok && id.Sym.In(g.pkg) == ir.Symbol(p) {
 					return &ir.Literal{Type: ir.TypBool, Value: "false"}, nil
 				}
 				return e, nil
@@ -4417,30 +4417,30 @@ func (s *windowShared) scriptOps(pkg *ir.Package) *scriptOps {
 		switch v := n.(type) {
 		case *ir.LocalVar:
 			c, ok := v.Init.(*ir.Call)
-			if !ok || c.Func == nil || len(c.Args) == 0 {
+			if !ok || c.Func.In(pkg) == nil || len(c.Args) == 0 {
 				return nil
 			}
-			if c.Func.Intrinsic == ir.NodeOpCreateNode {
+			if c.Func.In(pkg).Intrinsic == ir.NodeOpCreateNode {
 				if lit, ok := c.Args[0].Value.(*ir.Literal); ok {
 					ops.tags[v.Name] = lit.Value
 				}
 			}
-			if c.Func.Name == ir.NodeOpCreateNode {
+			if c.Func.In(pkg).Name == ir.NodeOpCreateNode {
 				if tag, ok := codegen.IRLiteralString(c.Args[0].Value); ok && tag == windowElement {
 					ops.windows[v.Name] = true
 				}
 			}
 		case *ir.CallStmt:
 			c := v.Call
-			if c == nil || c.Func == nil {
+			if c == nil || c.Func.In(pkg) == nil {
 				return nil
 			}
 			switch {
-			case c.Func.Intrinsic == ir.NodeOpAppendChild && len(c.Args) >= 2:
+			case c.Func.In(pkg).Intrinsic == ir.NodeOpAppendChild && len(c.Args) >= 2:
 				if child := identName(c.Args[1].Value); child != "" {
 					ops.parents[child] = identName(c.Args[0].Value)
 				}
-			case c.Func.Intrinsic == ir.NodeOpAttachHandler && len(c.Args) >= 2:
+			case c.Func.In(pkg).Intrinsic == ir.NodeOpAttachHandler && len(c.Args) >= 2:
 				ops.attached = append(ops.attached, v)
 			}
 		}
@@ -4513,11 +4513,11 @@ func declineGoModules(pkg *ir.Package, mods []string) error {
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.Call:
-			if x.Func != nil {
-				note(x.Func.Foreign)
+			if x.Func.In(pkg) != nil {
+				note(x.Func.In(pkg).Foreign)
 			}
 		case *ir.Ident:
-			switch d := x.Sym.(type) {
+			switch d := x.Sym.In(pkg).(type) {
 			case *ir.Var:
 				note(d.Foreign)
 			case *ir.Func:
@@ -4527,7 +4527,7 @@ func declineGoModules(pkg *ir.Package, mods []string) error {
 		if e, ok := n.(ir.Expr); ok {
 			if t := e.ExprType(); t != nil {
 				t.Any(func(t *ir.Type) bool {
-					if sd, ok := t.Decl.(*ir.StructDef); ok {
+					if sd, ok := t.Decl.In(pkg).(*ir.StructDef); ok {
 						note(sd.Foreign)
 					}
 					return false

@@ -31,14 +31,14 @@ func backendHandlerPkg() *ir.Package {
 	handler := EventHandlerValue(&ir.Func{Block: []ir.Stmt{
 		&ir.Assign{
 			Target: &ir.Ident{Name: "count"},
-			Value:  &ir.Call{Func: &ir.Func{Path: "example.com/api", Name: "Persist"}},
+			Value:  &ir.Call{Func: ir.RefTo(&ir.Func{Path: "example.com/api", Name: "Persist"})},
 		},
 	}})
 	btn := &ir.NodeInst{Name: "button", Handlers: []ir.EventHandler{handler}}
 	win := &ir.NodeInst{
 		Name:      "Window",
 		ID:        "app",
-		Component: &ir.Component{Name: "Window", Intrinsic: windowIntrinsic, Gen: &ir.GenCaps{Renders: []string{ir.RenderedSurface}}},
+		Component: ir.RefTo(&ir.Component{Name: "Window", Intrinsic: windowIntrinsic, Gen: &ir.GenCaps{Renders: []string{ir.RenderedSurface}}}),
 		Props:     []ir.Arg{{Name: windowTitle, Value: &ir.Literal{Value: `"App"`, Type: ir.TypString}}},
 		Children:  []ir.Stmt{btn},
 	}
