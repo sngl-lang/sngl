@@ -56,14 +56,14 @@ func TestEveryFyneBodyLowersToADeclaredWidget(t *testing.T) {
 
 	used := map[string]bool{}
 	for _, comp := range OverriddenComponents(pkg) {
-		prims := fynePrimitiveNodes(pkg.OverridesOf(comp).Platform["fyne"].Stmts)
+		prims := fynePrimitiveNodes(pkg, pkg.OverridesOf(comp).Platform["fyne"].Stmts)
 		if len(prims) == 0 {
 			t.Errorf("%s: fyne body reaches no fyne primitive", comp.Name)
 			continue
 		}
 		for _, n := range prims {
 			used[fynePrimitive(n.Component.In(pkg))] = true
-			if _, err := specFromProps(n.Name, nodeProps(n)); err != nil {
+			if _, err := specFromProps(pkg, n.Name, nodeProps(n)); err != nil {
 				t.Errorf("%s: %v", comp.Name, err)
 			}
 		}

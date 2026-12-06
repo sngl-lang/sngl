@@ -151,7 +151,7 @@ func (g *htmlGen) adoptElemDeclIn(stmts []ir.Stmt) {
 // factorySlotAnchors is the set of slots in comp whose first render is a
 // statement of the body itself, each of which the factory gives an anchor of
 // its own to re-render into.
-func factorySlotAnchors(comp *ir.Component) map[string]bool {
+func factorySlotAnchors(pkg *ir.Package, comp *ir.Component) map[string]bool {
 	anchored := map[string]bool{}
 	initial := map[*ir.Call]bool{}
 	var scan func(stmts []ir.Stmt)
@@ -162,10 +162,10 @@ func factorySlotAnchors(comp *ir.Component) map[string]bool {
 				continue
 			}
 			cs, ok := s.(*ir.CallStmt)
-			if !ok || cs.Call == nil || cs.Call.Func.Raw == nil || len(cs.Call.Args) != 1 {
+			if !ok || cs.Call == nil || cs.Call.Func.In(pkg) == nil || len(cs.Call.Args) != 1 {
 				continue
 			}
-			if n := slotIndexFromRenderFunc(cs.Call.Func.Raw.Name); n != "" && componentHasFunc(comp, cs.Call.Func.Raw.Name) {
+			if n := slotIndexFromRenderFunc(cs.Call.Func.In(pkg).Name); n != "" && componentHasFunc(comp, cs.Call.Func.In(pkg).Name) {
 				anchored[n] = true
 				initial[cs.Call] = true
 			}
@@ -178,10 +178,10 @@ func factorySlotAnchors(comp *ir.Component) map[string]bool {
 	retarget := func(root any) {
 		_ = walkThroughCatch(root, func(node ir.Node) error {
 			call, ok := node.(*ir.Call)
-			if !ok || call.Func.Raw == nil || initial[call] || len(call.Args) != 1 {
+			if !ok || call.Func.In(pkg) == nil || initial[call] || len(call.Args) != 1 {
 				return nil
 			}
-			if n := slotIndexFromRenderFunc(call.Func.Raw.Name); anchored[n] {
+			if n := slotIndexFromRenderFunc(call.Func.In(pkg).Name); anchored[n] {
 				// The anchor stands for the container the slot was handed.
 				call.Args[0].Value = &ir.Ident{Name: slotAnchorVar(n), Type: call.Args[0].Value.ExprType(), IsElementRef: true, Synthesized: true}
 			}
@@ -199,12 +199,12 @@ func factorySlotAnchors(comp *ir.Component) map[string]bool {
 
 // anchoredSlotCall reports whether stmt is the initial render of an anchored
 // slot, and the parent it was written against.
-func anchoredSlotCall(stmt ir.Stmt, anchored map[string]bool) (string, ir.Expr, bool) {
+func anchoredSlotCall(pkg *ir.Package, stmt ir.Stmt, anchored map[string]bool) (string, ir.Expr, bool) {
 	cs, ok := stmt.(*ir.CallStmt)
-	if !ok || cs.Call == nil || cs.Call.Func.Raw == nil || len(cs.Call.Args) != 1 {
+	if !ok || cs.Call == nil || cs.Call.Func.In(pkg) == nil || len(cs.Call.Args) != 1 {
 		return "", nil, false
 	}
-	n := slotIndexFromRenderFunc(cs.Call.Func.Raw.Name)
+	n := slotIndexFromRenderFunc(cs.Call.Func.In(pkg).Name)
 	if !anchored[n] {
 		return "", nil, false
 	}
@@ -213,7 +213,7 @@ func anchoredSlotCall(stmt ir.Stmt, anchored map[string]bool) (string, ir.Expr, 
 
 func (g *htmlGen) emitComponentFactory(b *strings.Builder, comp *ir.Component) {
 	g.adoptElemDecl(comp)
-	anchored := factorySlotAnchors(comp)
+	anchored := factorySlotAnchors(g.pkg, comp)
 	// Props and vars are locals of the call, so every read of one renders as a
 	// bare identifier rather than `state.x` -- which is what makes the closure
 	// the record.
@@ -270,12 +270,12 @@ func (g *htmlGen) emitComponentFactory(b *strings.Builder, comp *ir.Component) {
 	// What the factory creates is its own, in every function it declares as
 	// well as its body: a setter or a slot renderer naming the factory's `t`
 	// means that one and not an element of the page writing a `#t`.
-	own := codegen.CreatedIDs(comp.Stmts)
-	sources := createdSources(comp.Stmts)
+	own := codegen.CreatedIDs(ctx.Pkg, comp.Stmts)
+	sources := createdSources(ctx.Pkg, comp.Stmts)
 	for _, fn := range comp.Funcs {
 		if fn != nil {
-			maps.Copy(own, codegen.CreatedIDs(fn.Block))
-			maps.Copy(sources, createdSources(fn.Block))
+			maps.Copy(own, codegen.CreatedIDs(ctx.Pkg, fn.Block))
+			maps.Copy(sources, createdSources(ctx.Pkg, fn.Block))
 		}
 	}
 	// Function declarations hoist, so the setters and slot renderers may be
@@ -340,7 +340,7 @@ func (g *htmlGen) emitComponentFactory(b *strings.Builder, comp *ir.Component) {
 		if lv, ok := stmt.(*ir.LocalVar); ok && topLevel[lv.Name] {
 			rootOrder = append(rootOrder, lv.Name)
 		}
-		if n, parent, ok := anchoredSlotCall(stmt, anchored); ok {
+		if n, parent, ok := anchoredSlotCall(ctx.Pkg, stmt, anchored); ok {
 			anchor := slotAnchorVar(n)
 			fmt.Fprintf(b, "\tconst %s = document.createElement(\"span\");\n", anchor)
 			fmt.Fprintf(b, "\t%s.style.display = \"contents\";\n", anchor)

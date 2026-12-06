@@ -230,7 +230,7 @@ func lowerCanvasRedraw(pkg *ir.Package, f Features, _ Options) error {
 		return stmts
 	}
 	ir.RewriteBlocks(pkg, redraw)
-	for _, fn := range closureFuncs(pkg) {
+	for _, fn := range closureFuncs(pkg, pkg) {
 		ir.RewriteBlocks(fn, redraw)
 	}
 	return failed

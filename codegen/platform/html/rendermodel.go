@@ -115,7 +115,7 @@ func (rb *renderBuilder) walkStmt(s ir.Stmt) {
 	case *ir.NodeInst:
 		rb.walkNode(n)
 	case *ir.CallStmt:
-		if syn := nodeFromIRCallStmt(n); syn != nil {
+		if syn := nodeFromIRCallStmt(rb.pkg, n); syn != nil {
 			rb.walkNode(syn)
 		}
 	case *ir.SlotInst:
@@ -223,7 +223,7 @@ func (rb *renderBuilder) walkNode(n *ir.NodeInst) {
 			// the pair and the other is skipped.
 			if !wroteStyle {
 				wroteStyle = true
-				if css := nodeInlineCSS(n); css != "" {
+				if css := nodeInlineCSS(rb.pkg, n); css != "" {
 					rb.writeRaw(` style="` + css + `"`)
 				}
 			}

@@ -388,14 +388,16 @@ type irAndroidComputed struct {
 // bindForVar describes one reactive var as Compose state. Shared by the main
 // component's binds and by a surviving component's own vars, which are the
 // same declaration reached through a different scope.
-func bindForVar(v *ir.Var) irAndroidBind { return bindFor(v.Name, v.Type, v.Init) }
+func bindForVar(pkg *ir.Package, v *ir.Var) irAndroidBind {
+	return bindFor(pkg, v.Name, v.Type, v.Init)
+}
 
 // bindFor is bindForVar for a binding with no declaration behind it --
 // a document's route parameters, which the slot population declares and the
 // request fills.
-func bindFor(name string, typ *ir.Type, init ir.Expr) irAndroidBind {
+func bindFor(pkg *ir.Package, name string, typ *ir.Type, init ir.Expr) irAndroidBind {
 	ktType := kotlin.IRTypeToKt(typ)
-	initVal := irBindInitKt(typ, init)
+	initVal := irBindInitKt(pkg, typ, init)
 	isList := typ != nil && typ.Kind == ir.TypeList
 	// Judged on the node, not on the text IRLiteralToKt returned: a composite
 	// whose fields all failed to emit still looks emitted.
@@ -442,7 +444,7 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAndroidAnalysis {
 		if ov.IsConst() {
 			continue
 		}
-		info.binds = append(info.binds, bindFor(ov.Name(), ov.Type(), ov.Init()))
+		info.binds = append(info.binds, bindFor(ctx.Pkg, ov.Name(), ov.Type(), ov.Init()))
 	}
 	info.shared = sharedPageState(ctx)
 
@@ -534,7 +536,7 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	// other func is this file's, emitted as under `--lang kotlin`.
 	var golib map[*ir.Func]bool
 	if cfg.GoLib {
-		golib = goLib(ctx.AllFuncs())
+		golib = goLib(ctx.Pkg, ctx.AllFuncs())
 	}
 
 	var stateFuncs []*ir.Func
@@ -676,7 +678,7 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 						lit = s
 					}
 				case *ir.StructLit:
-					if s := literalStructLit(d); s != "" {
+					if s := literalStructLit(ctx.Pkg, d); s != "" {
 						lit = s
 					}
 				}
@@ -838,7 +840,7 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 				emitIRKtMemberFunc(&body, fn, memberKC)
 			}
 		}
-		emitNavStateMembers(&body, mainStacks, classKC)
+		emitNavStateMembers(ctx.Pkg, &body, mainStacks, classKC)
 		body.WriteString("}\n\n")
 	}
 
@@ -905,7 +907,7 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	// The stacks come before the computeds and funcs that go to a page or read
 	// one's current: Kotlin declares a local where it is written, and a local
 	// fun naming a controller declared below it does not compile.
-	emitNavState(&body, mainStacks, kc, testMode)
+	emitNavState(ctx.Pkg, &body, mainStacks, kc, testMode)
 
 	// Computed state. In test mode computeds live on MainScreenState (emitted
 	// above) so the test accessor can read them; here they're locals only in
@@ -928,7 +930,7 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	// declared just above. In test mode they are members of MainScreenState
 	// instead, and the call sites are rewritten to reach them there.
 	if !testMode {
-		for _, fn := range calleesFirst(ctx.AllFuncs()) {
+		for _, fn := range calleesFirst(ctx.Pkg, ctx.AllFuncs()) {
 			if !mainOwnFuncs[fn] || fn.IsTest || codegen.IsComputed(fn) || golib[fn] {
 				continue
 			}
@@ -978,7 +980,7 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		icon:   launcherIcon(cfg),
 	}
 
-	screen, err := codegen.SoleScreen(view, intrinsicNS+"Screen", "android", screenPos)
+	screen, err := codegen.SoleScreen(ctx.Pkg, view, intrinsicNS+"Screen", "android", screenPos)
 	if err != nil {
 		ctx.Fail(err)
 	}
@@ -1059,7 +1061,7 @@ func emitIRComponentComposable(b *strings.Builder, cc *codegen.ComponentCtx, ctx
 		if p.Default != nil {
 			if _, ok := p.Default.(*ir.Literal); ok {
 				def = " = " + kotlin.IRLiteralToKt(p.Default)
-			} else if ir.IsConst(p.Default) && !namesParam(p.Default) {
+			} else if ir.IsConst(p.Default) && !namesParam(ctx.Pkg, p.Default) {
 				// A bodyless declaration's call site omits a defaulted prop and
 				// leaves its default to the body, which is this composable.
 				def = " = " + kc.EvalExpr(p.Default)
@@ -1068,7 +1070,7 @@ func emitIRComponentComposable(b *strings.Builder, cc *codegen.ComponentCtx, ctx
 		params = append(params, p.Name+": "+ktType+def)
 	}
 	scoped := map[*ir.SlotDecl]string{}
-	for d, r := range slotReceivers(cc.Body) {
+	for d, r := range slotReceivers(ctx.Pkg, cc.Body) {
 		if r != "" {
 			scoped[d] = kc.Name(r)
 		}
@@ -1100,7 +1102,7 @@ func emitIRComponentComposable(b *strings.Builder, cc *codegen.ComponentCtx, ctx
 		if v.IsConst {
 			continue
 		}
-		bind := bindForVar(v)
+		bind := bindForVar(ctx.Pkg, v)
 		initVal := bind.init
 		if bind.initEx != nil {
 			initVal = compKC.EvalExpr(bind.initEx)
@@ -1114,14 +1116,14 @@ func emitIRComponentComposable(b *strings.Builder, cc *codegen.ComponentCtx, ctx
 		decls++
 	}
 	// Before the computeds and funcs, which may read a stack, as MainScreen's.
-	emitNavState(b, nav.stacksIn(cc.Body), compKC, false)
+	emitNavState(ctx.Pkg, b, nav.stacksIn(cc.Body), compKC, false)
 	for _, fn := range cc.Computeds {
 		comp := irAndroidComputed{name: fn.Name, ktType: irFuncReturnKt(fn), fn: fn}
 		stateDelegate(kc)
 		fmt.Fprintf(b, "    val %s by %s { %s }\n", comp.name, kc.Name(ktRemember), computedCalcKt(comp, cfg, compKC, "    "))
 		decls++
 	}
-	for _, fn := range calleesFirst(cc.Funcs) {
+	for _, fn := range calleesFirst(ctx.Pkg, cc.Funcs) {
 		if fn.IsTest || codegen.IsComputed(fn) {
 			continue
 		}
@@ -1380,7 +1382,7 @@ func emitIRKtFunc(b *strings.Builder, fn *ir.Func, kc *kotlin.KtIRContext) {
 
 // --- helpers ---
 
-func irBindInitKt(typ *ir.Type, init ir.Expr) string {
+func irBindInitKt(pkg *ir.Package, typ *ir.Type, init ir.Expr) string {
 	if init == nil {
 		return ktZeroValue(typ)
 	}
@@ -1437,15 +1439,15 @@ func listElementTypeKt(ktType string) string {
 // a Kotlin constructor call, or "" for anything else -- a data class header
 // takes an expression naming nothing else this file declares, and only this
 // shape is one.
-func literalStructLit(n *ir.StructLit) string {
+func literalStructLit(pkg *ir.Package, n *ir.StructLit) string {
 	name := ""
 	switch {
 	case ir.IsBuilder(n.Type):
 		return "StringBuilder()"
 	case n.Type != nil && ir.IsColorStruct(n.Type):
 		name = "Color"
-	case n.Def.Raw != nil:
-		name = exportName(n.Def.Raw.Name)
+	case n.Def.In(pkg) != nil:
+		name = exportName(n.Def.In(pkg).Name)
 	default:
 		return ""
 	}
@@ -1508,7 +1510,7 @@ func stateScopedFuncs(ctx *codegen.CodegenCtx, state map[string]struct{}, reache
 		if fn.OnType() {
 			continue
 		}
-		if needsStateScope(fn, state, reaches) {
+		if needsStateScope(ctx.Pkg, fn, state, reaches) {
 			scoped[fn] = true
 		}
 	}
@@ -1532,7 +1534,7 @@ func stateScopedFuncs(ctx *codegen.CodegenCtx, state map[string]struct{}, reache
 	return scoped
 }
 
-func needsStateScope(fn *ir.Func, state map[string]struct{}, reaches map[*ir.Func]bool) bool {
+func needsStateScope(pkg *ir.Package, fn *ir.Func, state map[string]struct{}, reaches map[*ir.Func]bool) bool {
 	if fn.OnComponent() || reaches[fn] {
 		return true
 	}
@@ -1551,11 +1553,11 @@ func needsStateScope(fn *ir.Func, state map[string]struct{}, reaches map[*ir.Fun
 	found := false
 	ir.WalkExprs(fn.Block, func(e ir.Expr) error {
 		if id, ok := e.(*ir.Ident); ok {
-			switch id.Sym.Raw.(type) {
+			switch id.Sym.In(pkg).(type) {
 			case *ir.Param, *ir.LoopVar:
 				return nil
 			}
-			if own[id.Sym.Raw] {
+			if own[id.Sym.In(pkg)] {
 				return nil
 			}
 			if _, isState := state[id.Name]; isState {
@@ -1739,7 +1741,7 @@ func pageTypeMethods(ctx *codegen.CodegenCtx, cfg Config) {
 // synthesizes -- passEffect's settle and notes, which a handler calls -- after
 // the funcs that call it. A cycle cannot be declared locally either way, and
 // is left in the order it was met.
-func calleesFirst(fns []*ir.Func) []*ir.Func {
+func calleesFirst(pkg *ir.Package, fns []*ir.Func) []*ir.Func {
 	in := make(map[*ir.Func]bool, len(fns))
 	for _, fn := range fns {
 		in[fn] = true
@@ -1753,8 +1755,8 @@ func calleesFirst(fns []*ir.Func) []*ir.Func {
 		}
 		state[fn] = 1
 		_ = ir.Walk(fn.Block, func(n ir.Node) error {
-			if c, ok := n.(*ir.Call); ok && c.Func.Raw != nil && in[c.Func.Raw] && c.Func.Raw != fn {
-				visit(c.Func.Raw)
+			if c, ok := n.(*ir.Call); ok && c.Func.In(pkg) != nil && in[c.Func.In(pkg)] && c.Func.In(pkg) != fn {
+				visit(c.Func.In(pkg))
 			}
 			return nil
 		})
@@ -1769,11 +1771,11 @@ func calleesFirst(fns []*ir.Func) []*ir.Func {
 
 // namesParam reports whether e names a parameter, which a Kotlin default may
 // do only of one declared before it.
-func namesParam(e ir.Expr) bool {
+func namesParam(pkg *ir.Package, e ir.Expr) bool {
 	found := false
 	_ = ir.WalkExprs(e, func(x ir.Expr) error {
 		if id, ok := x.(*ir.Ident); ok {
-			if _, ok := id.Sym.Raw.(*ir.Param); ok {
+			if _, ok := id.Sym.In(pkg).(*ir.Param); ok {
 				found = true
 				return ir.SkipAll
 			}

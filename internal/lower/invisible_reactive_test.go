@@ -72,7 +72,7 @@ component main node {
 	if main == nil {
 		t.Fatal("no main")
 	}
-	if instancesOf(main.Stmts, "held") != 0 {
+	if instancesOf(pkg, main.Stmts, "held") != 0 {
 		t.Errorf("the held node survived the inliner: %#v", main.Stmts)
 	}
 	// And its state came along, renamed per instance, rather than being
@@ -149,10 +149,10 @@ component main node {
 }
 
 // instancesOf counts the nodes naming a component, at any depth.
-func instancesOf(stmts []ir.Stmt, name string) int {
+func instancesOf(pkg *ir.Package, stmts []ir.Stmt, name string) int {
 	n := 0
 	_ = ir.Walk(stmts, func(node ir.Node) error {
-		if inst, ok := node.(*ir.NodeInst); ok && inst.Component.Raw != nil && inst.Component.Raw.Name == name {
+		if inst, ok := node.(*ir.NodeInst); ok && inst.Component.In(pkg) != nil && inst.Component.In(pkg).Name == name {
 			n++
 		}
 		return nil

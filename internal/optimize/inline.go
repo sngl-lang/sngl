@@ -90,7 +90,7 @@ func inlineCall(call *ir.Call, ctx *evalCtx) ir.Expr {
 	if !ok || ret.Value == nil {
 		return nil
 	}
-	if callsFunc(ret.Value, f) {
+	if callsFunc(ctx.pkg, ret.Value, f) {
 		return nil // skip directly recursive functions
 	}
 	// Mutual-recursion guard: if this function is already on the inlining
@@ -124,13 +124,13 @@ func inlineCall(call *ir.Call, ctx *evalCtx) ir.Expr {
 	// => base == 10 ? string(x) : _baseText(x, base)` reads x once whichever
 	// way it goes, and with base 10 it is `string(x)`.
 	body := settledBranches(ret.Value, subs, ctx)
-	if !argsCopyable(subs, func(p *ir.Param) int { return paramReads(body, p) }, func(p *ir.Param) bool { return readsOnlyFields(body, p) }) {
+	if !argsCopyable(ctx.pkg, subs, func(p *ir.Param) int { return paramReads(ctx.pkg, body, p) }, func(p *ir.Param) bool { return readsOnlyFields(ctx.pkg, body, p) }) {
 		return nil
 	}
 
 	// Clone the return expression and substitute parameters.
 	result := cloneExpr(body)
-	result = substituteParams(result, subs)
+	result = substituteParams(ctx.pkg, result, subs)
 	// A method on a generic builtin is written at its receiver's T, which
 	// the call bound: a lambda in `xs.format()` takes the int it is handed.
 	// A static one has no receiver, and the T its call was checked at is in
@@ -225,10 +225,10 @@ func callSubs(call *ir.Call, f *ir.Func) (map[*ir.Param]ir.Expr, bool) {
 // them (cheapToCopy), or a struct literal the body reads a field at a time
 // (literalField answers each with that field); otherwise the call stays,
 // and evaluates it once.
-func argsCopyable(subs map[*ir.Param]ir.Expr, reads func(*ir.Param) int, onlyFields func(*ir.Param) bool) bool {
+func argsCopyable(pkg *ir.Package, subs map[*ir.Param]ir.Expr, reads func(*ir.Param) int, onlyFields func(*ir.Param) bool) bool {
 	for p, arg := range subs {
 		n := reads(p)
-		if !effectFree(arg) {
+		if !effectFree(pkg, arg) {
 			if n != 1 {
 				return false
 			}
@@ -253,7 +253,7 @@ func inlineCallStmt(call *ir.Call, ctx *evalCtx) *ir.CallStmt {
 		return nil
 	}
 	cs, ok := f.Block[0].(*ir.CallStmt)
-	if !ok || cs.Call == nil || callsFunc(cs.Call, f) {
+	if !ok || cs.Call == nil || callsFunc(ctx.pkg, cs.Call, f) {
 		return nil
 	}
 	if ctx != nil && ctx.inliningFuncs != nil && ctx.inliningFuncs[f] {
@@ -263,10 +263,10 @@ func inlineCallStmt(call *ir.Call, ctx *evalCtx) *ir.CallStmt {
 	if !ok {
 		return nil
 	}
-	if !argsCopyable(subs, func(p *ir.Param) int { return paramReads(cs.Call, p) }, func(p *ir.Param) bool { return readsOnlyFields(cs.Call, p) }) {
+	if !argsCopyable(ctx.pkg, subs, func(p *ir.Param) int { return paramReads(ctx.pkg, cs.Call, p) }, func(p *ir.Param) bool { return readsOnlyFields(ctx.pkg, cs.Call, p) }) {
 		return nil
 	}
-	inlined, ok := substituteParams(cloneExpr(cs.Call), subs).(*ir.Call)
+	inlined, ok := substituteParams(ctx.pkg, cloneExpr(cs.Call), subs).(*ir.Call)
 	if !ok {
 		return nil
 	}
@@ -303,7 +303,7 @@ func settledBranches(body ir.Expr, subs map[*ir.Param]ir.Expr, ctx *evalCtx) ir.
 		if !ok {
 			return e
 		}
-		cond := substituteParams(cloneExpr(t.Cond), consts)
+		cond := substituteParams(ctx.pkg, cloneExpr(t.Cond), consts)
 		if v, ok := evalExpr(cond, ctx); ok {
 			if b, isBool := v.(bool); isBool {
 				if b {
@@ -318,77 +318,77 @@ func settledBranches(body ir.Expr, subs map[*ir.Param]ir.Expr, ctx *evalCtx) ir.
 }
 
 // callsFunc reports whether the expression contains a call to the given function.
-func callsFunc(e ir.Expr, target *ir.Func) bool {
+func callsFunc(pkg *ir.Package, e ir.Expr, target *ir.Func) bool {
 	if e == nil {
 		return false
 	}
 	switch x := e.(type) {
 	case *ir.Call:
-		if x.Func.Raw == target {
+		if x.Func.In(pkg) == target {
 			return true
 		}
-		if callsFunc(x.Receiver, target) || callsFunc(x.Callee, target) {
+		if callsFunc(pkg, x.Receiver, target) || callsFunc(pkg, x.Callee, target) {
 			return true
 		}
 		for _, a := range x.Args {
-			if callsFunc(a.Value, target) {
+			if callsFunc(pkg, a.Value, target) {
 				return true
 			}
 		}
 	case *ir.Binary:
-		return callsFunc(x.Left, target) || callsFunc(x.Right, target)
+		return callsFunc(pkg, x.Left, target) || callsFunc(pkg, x.Right, target)
 	case *ir.Unary:
-		return callsFunc(x.Operand, target)
+		return callsFunc(pkg, x.Operand, target)
 	case *ir.Ternary:
-		return callsFunc(x.Cond, target) || callsFunc(x.Then, target) || callsFunc(x.Else, target)
+		return callsFunc(pkg, x.Cond, target) || callsFunc(pkg, x.Then, target) || callsFunc(pkg, x.Else, target)
 	case *ir.MatchExpr:
-		if callsFunc(x.Subject, target) {
+		if callsFunc(pkg, x.Subject, target) {
 			return true
 		}
 		for _, arm := range x.Arms {
-			if callsFunc(arm.Value, target) || slices.ContainsFunc(arm.Patterns, func(p ir.Expr) bool { return callsFunc(p, target) }) {
+			if callsFunc(pkg, arm.Value, target) || slices.ContainsFunc(arm.Patterns, func(p ir.Expr) bool { return callsFunc(pkg, p, target) }) {
 				return true
 			}
 		}
 	case *ir.Conversion:
-		return callsFunc(x.Operand, target)
+		return callsFunc(pkg, x.Operand, target)
 	case *ir.CConvert:
-		return callsFunc(x.Operand, target)
+		return callsFunc(pkg, x.Operand, target)
 	case *ir.Select:
-		return callsFunc(x.Operand, target)
+		return callsFunc(pkg, x.Operand, target)
 	case *ir.Index:
-		return callsFunc(x.Operand, target) || callsFunc(x.Idx, target)
+		return callsFunc(pkg, x.Operand, target) || callsFunc(pkg, x.Idx, target)
 	case *ir.ListLit:
 		for _, el := range x.Elems {
-			if callsFunc(el, target) {
+			if callsFunc(pkg, el, target) {
 				return true
 			}
 		}
 	case *ir.StructLit:
 		for _, f := range x.Fields {
-			if callsFunc(f.Value, target) {
+			if callsFunc(pkg, f.Value, target) {
 				return true
 			}
 		}
 	case *ir.Spread:
-		return callsFunc(x.Operand, target)
+		return callsFunc(pkg, x.Operand, target)
 	case *ir.Lambda:
 		for _, s := range x.Func.Block {
-			if callsFuncStmt(s, target) {
+			if callsFuncStmt(pkg, s, target) {
 				return true
 			}
 		}
 	case *ir.Closure:
-		if x.Func.Raw != nil {
-			for _, s := range x.Func.Raw.Block {
-				if callsFuncStmt(s, target) {
+		if x.Func.In(pkg) != nil {
+			for _, s := range x.Func.In(pkg).Block {
+				if callsFuncStmt(pkg, s, target) {
 					return true
 				}
 			}
 		}
 	case *ir.MapLitIR:
 		for _, kv := range x.Entries {
-			if callsFunc(kv.Key, target) || callsFunc(kv.Value, target) {
+			if callsFunc(pkg, kv.Key, target) || callsFunc(pkg, kv.Value, target) {
 				return true
 			}
 		}
@@ -400,88 +400,88 @@ func callsFunc(e ir.Expr, target *ir.Func) bool {
 	return false
 }
 
-func callsFuncStmt(s ir.Stmt, target *ir.Func) bool {
+func callsFuncStmt(pkg *ir.Package, s ir.Stmt, target *ir.Func) bool {
 	switch n := s.(type) {
 	case *ir.Return:
-		return callsFunc(n.Value, target)
+		return callsFunc(pkg, n.Value, target)
 	case *ir.If:
-		if callsFunc(n.Cond, target) {
+		if callsFunc(pkg, n.Cond, target) {
 			return true
 		}
 		for _, s := range n.Body {
-			if callsFuncStmt(s, target) {
+			if callsFuncStmt(pkg, s, target) {
 				return true
 			}
 		}
 		for _, s := range n.Else {
-			if callsFuncStmt(s, target) {
+			if callsFuncStmt(pkg, s, target) {
 				return true
 			}
 		}
 	case *ir.Match:
-		if callsFunc(n.Subject, target) {
+		if callsFunc(pkg, n.Subject, target) {
 			return true
 		}
 		for _, arm := range n.Arms {
 			for _, s := range arm.Body {
-				if callsFuncStmt(s, target) {
+				if callsFuncStmt(pkg, s, target) {
 					return true
 				}
 			}
 		}
 	case *ir.For:
-		if callsFunc(n.Iter, target) {
+		if callsFunc(pkg, n.Iter, target) {
 			return true
 		}
 		for _, s := range n.Body {
-			if callsFuncStmt(s, target) {
+			if callsFuncStmt(pkg, s, target) {
 				return true
 			}
 		}
 	case *ir.NodeInst:
 		for _, p := range n.Props {
-			if callsFunc(p.Value, target) {
+			if callsFunc(pkg, p.Value, target) {
 				return true
 			}
 		}
 		for _, child := range n.Children {
-			if callsFuncStmt(child, target) {
+			if callsFuncStmt(pkg, child, target) {
 				return true
 			}
 		}
 		for _, h := range n.Handlers {
 			if h.Func != nil {
 				for _, s := range h.Func.Block {
-					if callsFuncStmt(s, target) {
+					if callsFuncStmt(pkg, s, target) {
 						return true
 					}
 				}
 			}
 		}
 	case *ir.Assign:
-		return callsFunc(n.Value, target)
+		return callsFunc(pkg, n.Value, target)
 	case *ir.CallStmt:
 		if n.Call != nil {
-			return callsFunc(n.Call.Receiver, target) || callsFuncInArgs(n.Call.Args, target)
+			return callsFunc(pkg, n.Call.Receiver, target) || callsFuncInArgs(pkg, n.Call.Args, target)
 		}
 	case *ir.LocalVar:
-		return callsFunc(n.Init, target)
+		return callsFunc(pkg, n.Init, target)
 	case *ir.Emit:
-		return callsFuncInArgs(n.Args, target)
+		return callsFuncInArgs(pkg, n.Args, target)
 	case *ir.Toggle:
-		return callsFunc(n.Target, target)
+		return callsFunc(pkg, n.Target, target)
 	case *ir.ErrorBoundary:
 		for _, c := range n.Children {
-			if callsFuncStmt(c, target) {
+			if callsFuncStmt(pkg, c, target) {
 				return true
 			}
 		}
 	case *ir.ContextProvider:
-		if callsFunc(n.Value, target) {
+		if callsFunc(pkg, n.Value, target) {
 			return true
 		}
 		for _, c := range n.Children {
-			if callsFuncStmt(c, target) {
+			if callsFuncStmt(pkg, c, target) {
 				return true
 			}
 		}
@@ -493,9 +493,9 @@ func callsFuncStmt(s ir.Stmt, target *ir.Func) bool {
 	return false
 }
 
-func callsFuncInArgs(args []ir.CallArg, target *ir.Func) bool {
+func callsFuncInArgs(pkg *ir.Package, args []ir.CallArg, target *ir.Func) bool {
 	for _, a := range args {
-		if callsFunc(a.Value, target) {
+		if callsFunc(pkg, a.Value, target) {
 			return true
 		}
 	}
@@ -594,10 +594,10 @@ func containsContextRead(e ir.Expr) bool {
 // paramReads counts the references to p in e. Substitution copies the argument
 // once per reference, so this is how many times the argument would be
 // evaluated.
-func paramReads(e ir.Expr, p *ir.Param) int {
+func paramReads(pkg *ir.Package, e ir.Expr, p *ir.Param) int {
 	n := 0
 	_ = ir.WalkExprs(e, func(x ir.Expr) error {
-		if id, ok := x.(*ir.Ident); ok && id.Sym.Raw == ir.Symbol(p) {
+		if id, ok := x.(*ir.Ident); ok && id.Sym.In(pkg) == ir.Symbol(p) {
 			n++
 		}
 		return nil
@@ -649,15 +649,15 @@ func isStructLit(e ir.Expr) bool {
 }
 
 // readsOnlyFields reports whether every read of p in e selects a field of it.
-func readsOnlyFields(e ir.Expr, p *ir.Param) bool {
+func readsOnlyFields(pkg *ir.Package, e ir.Expr, p *ir.Param) bool {
 	ok := true
 	_ = ir.WalkExprs(e, func(x ir.Expr) error {
 		if sel, isSel := x.(*ir.Select); isSel {
-			if id, isID := sel.Operand.(*ir.Ident); isID && id.Sym.Raw == ir.Symbol(p) {
+			if id, isID := sel.Operand.(*ir.Ident); isID && id.Sym.In(pkg) == ir.Symbol(p) {
 				return ir.SkipDir
 			}
 		}
-		if id, isID := x.(*ir.Ident); isID && id.Sym.Raw == ir.Symbol(p) {
+		if id, isID := x.(*ir.Ident); isID && id.Sym.In(pkg) == ir.Symbol(p) {
 			ok = false
 			return ir.SkipAll
 		}
@@ -670,13 +670,13 @@ func readsOnlyFields(e ir.Expr, p *ir.Param) bool {
 // the program does: every call it contains is pure, and nothing in it writes.
 //
 // Cost is not its question; inlineCall asks that separately.
-func effectFree(e ir.Expr) bool {
+func effectFree(pkg *ir.Package, e ir.Expr) bool {
 	free := true
 	_ = ir.WalkExprs(e, func(x ir.Expr) error {
 		switch n := x.(type) {
 		case *ir.Call:
 			// A call with no resolved declaration says nothing about itself.
-			if n.Func.Raw == nil || n.Func.Raw.Purity != ir.PurityPure {
+			if n.Func.In(pkg) == nil || n.Func.In(pkg).Purity != ir.PurityPure {
 				free = false
 				return ir.SkipAll
 			}
@@ -699,78 +699,78 @@ func effectFree(e ir.Expr) bool {
 	return free
 }
 
-func substituteParams(e ir.Expr, subs map[*ir.Param]ir.Expr) ir.Expr {
+func substituteParams(pkg *ir.Package, e ir.Expr, subs map[*ir.Param]ir.Expr) ir.Expr {
 	if e == nil {
 		return nil
 	}
 	switch x := e.(type) {
 	case *ir.Ident:
-		if p, ok := x.Sym.Raw.(*ir.Param); ok {
+		if p, ok := x.Sym.In(pkg).(*ir.Param); ok {
 			if arg, found := subs[p]; found {
 				return cloneExpr(arg)
 			}
 		}
 		return x
 	case *ir.Binary:
-		x.Left = substituteParams(x.Left, subs)
-		x.Right = substituteParams(x.Right, subs)
+		x.Left = substituteParams(pkg, x.Left, subs)
+		x.Right = substituteParams(pkg, x.Right, subs)
 	case *ir.Unary:
-		x.Operand = substituteParams(x.Operand, subs)
+		x.Operand = substituteParams(pkg, x.Operand, subs)
 	case *ir.Ternary:
-		x.Cond = substituteParams(x.Cond, subs)
-		x.Then = substituteParams(x.Then, subs)
-		x.Else = substituteParams(x.Else, subs)
+		x.Cond = substituteParams(pkg, x.Cond, subs)
+		x.Then = substituteParams(pkg, x.Then, subs)
+		x.Else = substituteParams(pkg, x.Else, subs)
 	case *ir.MatchExpr:
-		x.Subject = substituteParams(x.Subject, subs)
+		x.Subject = substituteParams(pkg, x.Subject, subs)
 		for _, arm := range x.Arms {
 			for i := range arm.Patterns {
-				arm.Patterns[i] = substituteParams(arm.Patterns[i], subs)
+				arm.Patterns[i] = substituteParams(pkg, arm.Patterns[i], subs)
 			}
-			arm.Value = substituteParams(arm.Value, subs)
+			arm.Value = substituteParams(pkg, arm.Value, subs)
 		}
 	case *ir.Call:
 		// A call through a func-typed parameter names it as its callee:
 		// `f()` in `func call(f func() T) => f()`.
-		x.Callee = substituteParams(x.Callee, subs)
-		x.Receiver = substituteParams(x.Receiver, subs)
+		x.Callee = substituteParams(pkg, x.Callee, subs)
+		x.Receiver = substituteParams(pkg, x.Receiver, subs)
 		for i := range x.Args {
-			x.Args[i].Value = substituteParams(x.Args[i].Value, subs)
+			x.Args[i].Value = substituteParams(pkg, x.Args[i].Value, subs)
 		}
 	case *ir.Conversion:
-		x.Operand = substituteParams(x.Operand, subs)
+		x.Operand = substituteParams(pkg, x.Operand, subs)
 	case *ir.CConvert:
-		x.Operand = substituteParams(x.Operand, subs)
+		x.Operand = substituteParams(pkg, x.Operand, subs)
 	case *ir.Select:
 		// A field of a struct literal argument is that field's value: copying
 		// the whole literal into every field read, for literalField to cut
 		// back down, was most of what splicing html's css per node cost.
 		if id, ok := x.Operand.(*ir.Ident); ok {
-			if p, ok := id.Sym.Raw.(*ir.Param); ok {
+			if p, ok := id.Sym.In(pkg).(*ir.Param); ok {
 				if sl, ok := subs[p].(*ir.StructLit); ok {
-					if v := literalField(&ir.Select{Operand: sl, Field: x.Field}); v != nil {
+					if v := literalField(pkg, &ir.Select{Operand: sl, Field: x.Field}); v != nil {
 						return cloneExpr(v)
 					}
 				}
 			}
 		}
-		x.Operand = substituteParams(x.Operand, subs)
+		x.Operand = substituteParams(pkg, x.Operand, subs)
 	case *ir.Index:
-		x.Operand = substituteParams(x.Operand, subs)
-		x.Idx = substituteParams(x.Idx, subs)
+		x.Operand = substituteParams(pkg, x.Operand, subs)
+		x.Idx = substituteParams(pkg, x.Idx, subs)
 	case *ir.ListLit:
 		for i := range x.Elems {
-			x.Elems[i] = substituteParams(x.Elems[i], subs)
+			x.Elems[i] = substituteParams(pkg, x.Elems[i], subs)
 		}
 	case *ir.StructLit:
 		for i := range x.Fields {
-			x.Fields[i].Value = substituteParams(x.Fields[i].Value, subs)
+			x.Fields[i].Value = substituteParams(pkg, x.Fields[i].Value, subs)
 		}
 	case *ir.Spread:
-		x.Operand = substituteParams(x.Operand, subs)
+		x.Operand = substituteParams(pkg, x.Operand, subs)
 	case *ir.MapLitIR:
 		for i := range x.Entries {
-			x.Entries[i].Key = substituteParams(x.Entries[i].Key, subs)
-			x.Entries[i].Value = substituteParams(x.Entries[i].Value, subs)
+			x.Entries[i].Key = substituteParams(pkg, x.Entries[i].Key, subs)
+			x.Entries[i].Value = substituteParams(pkg, x.Entries[i].Value, subs)
 		}
 	case *ir.Literal, *ir.ContextRead, *ir.SlotEmpty:
 		// No parameter references.
@@ -786,7 +786,7 @@ func substituteParams(e ir.Expr, subs map[*ir.Param]ir.Expr) ir.Expr {
 				if !isIdent {
 					return e, nil
 				}
-				p, isParam := id.Sym.Raw.(*ir.Param)
+				p, isParam := id.Sym.In(pkg).(*ir.Param)
 				if !isParam {
 					return e, nil
 				}
@@ -1195,9 +1195,9 @@ func repointRedraws(orig, cp []ir.Stmt) {
 // called where the context was read. The arguments are held to what
 // inlineCall asks of them, and a body reading a context is left alone: the
 // literal reads the provider where it was written, not where it is called.
-func inlineLambdaCall(call *ir.Call) ir.Expr {
+func inlineLambdaCall(pkg *ir.Package, call *ir.Call) ir.Expr {
 	lam, ok := call.Callee.(*ir.Lambda)
-	if !ok || call.Func.Raw != nil || lam.Func == nil || len(lam.Func.Block) != 1 || len(call.Args) != len(lam.Func.Params) {
+	if !ok || call.Func.In(pkg) != nil || lam.Func == nil || len(lam.Func.Block) != 1 || len(call.Args) != len(lam.Func.Params) {
 		return nil
 	}
 	ret, ok := lam.Func.Block[0].(*ir.Return)
@@ -1207,10 +1207,10 @@ func inlineLambdaCall(call *ir.Call) ir.Expr {
 	subs := make(map[*ir.Param]ir.Expr, len(call.Args))
 	for i, p := range lam.Func.Params {
 		arg := call.Args[i].Value
-		if !effectFree(arg) && paramReads(ret.Value, p) != 1 {
+		if !effectFree(pkg, arg) && paramReads(pkg, ret.Value, p) != 1 {
 			return nil
 		}
 		subs[p] = arg
 	}
-	return substituteParams(cloneExpr(ret.Value), subs)
+	return substituteParams(pkg, cloneExpr(ret.Value), subs)
 }

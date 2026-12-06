@@ -59,7 +59,7 @@ The owner chose the reference type over a copy-on-write `Rewrite` alone: "1 soun
 ### Done since
 
 - `ir.Ref` (`bf1b4d20a`): the cross-declaration reference fields are `ir.Ref`, read as `ref.In(pkg)` or `ref.Raw`. Converted by `tmp/reftool` (gitignored; `go run ./tmp/reftool Struct.Field ...` rewrites reads, writes and literals from type information, and `tmp/reftool/fixsym.py` turns `RefTo` into `SymRef` where the field is a `Symbol`). Behavior is unchanged while a build owns every body it reaches.
-- `TestRawReferenceReadsOnlyFall` (root package) records the `Raw` reads left after the check: lowering 635, codegen 503, optimizer 67, `internal/build` 27.
+- `TestRawReferenceReadsOnlyFall` (root package) records the `Raw` reads left after the check: lowering 289, codegen 392, optimizer 22, `internal/build` 8 (after `tmp/plumb` gave 419 free functions a `pkg` parameter; what is left sits in methods and in functions passed as values).
 
 ### Order of work
 

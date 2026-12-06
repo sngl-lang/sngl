@@ -121,7 +121,7 @@ func ResolveTargets(pkg *ir.Package, cliLang, cliPlat string, cliOpts map[string
 				break
 			}
 		}
-		t := Target{Lang: cliLang, Platform: cliPlat, Options: cloneStructLit(base)}
+		t := Target{Lang: cliLang, Platform: cliPlat, Options: cloneStructLit(pkg, base)}
 		if base == nil {
 			// No output block declares this target, so its options carry no
 			// schema; an enum option is still held to its members, as it is
@@ -136,23 +136,23 @@ func ResolveTargets(pkg *ir.Package, cliLang, cliPlat string, cliOpts map[string
 				}
 			}
 		}
-		if err := applyCLIOpts(t.Options, cliOpts); err != nil {
+		if err := applyCLIOpts(pkg, t.Options, cliOpts); err != nil {
 			return nil, err
 		}
 		return []Target{t}, nil
 	}
 	var targets []Target
 	for _, o := range pkg.Outputs {
-		opts := cloneStructLit(o.Options)
+		opts := cloneStructLit(pkg, o.Options)
 		// Errors from per-target validation are deferred — an opt may be
 		// valid for one target's schema and unknown to another. Below we
 		// only error if no target accepts the key.
-		if err := applyCLIOpts(opts, cliOpts); err != nil {
+		if err := applyCLIOpts(pkg, opts, cliOpts); err != nil {
 			return nil, err
 		}
 		targets = append(targets, Target{Lang: o.Lang, Platform: o.Platform, Options: opts})
 	}
-	if err := validateCLIOptsAcrossTargets(cliOpts, targets); err != nil {
+	if err := validateCLIOptsAcrossTargets(pkg, cliOpts, targets); err != nil {
 		return nil, err
 	}
 	return targets, nil
@@ -160,13 +160,13 @@ func ResolveTargets(pkg *ir.Package, cliLang, cliPlat string, cliOpts map[string
 
 // A key valid for at least one target passes: per-target ApplyOptions drops it
 // on the others on purpose, since an opt name often varies by platform.
-func validateCLIOptsAcrossTargets(kv map[string]string, targets []Target) error {
+func validateCLIOptsAcrossTargets(pkg *ir.Package, kv map[string]string, targets []Target) error {
 	if len(kv) == 0 {
 		return nil
 	}
 	var anySchema bool
 	for _, t := range targets {
-		if t.Options != nil && t.Options.Def.Raw != nil {
+		if t.Options != nil && t.Options.Def.In(pkg) != nil {
 			anySchema = true
 			break
 		}
@@ -177,7 +177,7 @@ func validateCLIOptsAcrossTargets(kv map[string]string, targets []Target) error 
 	for k := range kv {
 		matched := buildOnlyOpts[k]
 		for _, t := range targets {
-			if t.Options != nil && optionFieldType(t.Options, k) != nil {
+			if t.Options != nil && optionFieldType(pkg, t.Options, k) != nil {
 				matched = true
 				break
 			}
@@ -186,10 +186,10 @@ func validateCLIOptsAcrossTargets(kv map[string]string, targets []Target) error 
 			var available []string
 			seen := make(map[string]bool)
 			for _, t := range targets {
-				if t.Options == nil || t.Options.Def.Raw == nil {
+				if t.Options == nil || t.Options.Def.In(pkg) == nil {
 					continue
 				}
-				for _, f := range t.Options.Def.Raw.Fields {
+				for _, f := range t.Options.Def.In(pkg).Fields {
 					if !seen[f.Name] {
 						seen[f.Name] = true
 						available = append(available, f.Name)
@@ -204,17 +204,19 @@ func validateCLIOptsAcrossTargets(kv map[string]string, targets []Target) error 
 
 // The Fields slice is copied so a per-target option mutation (CLI overlay,
 // projectDir injection) cannot reach the IR shared across targets.
-func cloneStructLit(src *ir.StructLit) *ir.StructLit {
+func cloneStructLit(pkg *ir.Package, src *ir.StructLit) *ir.StructLit {
 	if src == nil {
 		return &ir.StructLit{}
 	}
-	out := &ir.StructLit{Type: src.Type, Def: ir.RefTo(src.Def.Raw)}
+	out := &ir.StructLit{Type: src.Type, Def: ir.RefTo(src.Def.In(pkg))}
 	out.Fields = append(out.Fields, src.Fields...)
 	return out
 }
 
 // ApplyCLIOpts overlays --opt values onto one target's options.
-func ApplyCLIOpts(opts *ir.StructLit, kv map[string]string) error { return applyCLIOpts(opts, kv) }
+func ApplyCLIOpts(pkg *ir.Package, opts *ir.StructLit, kv map[string]string) error {
+	return applyCLIOpts(pkg, opts, kv)
+}
 
 // buildOnlyOpts are the options no *target* declares, because the compiler
 // reads them itself whatever is being built for -- so the per-target scoping
@@ -231,16 +233,16 @@ var buildOnlyOpts = map[string]bool{
 // against the declared type. An unknown type (no Def, or the field absent from
 // it) is wrapped as a raw string literal, so simple cases work with no checker
 // pass.
-func applyCLIOpts(opts *ir.StructLit, kv map[string]string) error {
+func applyCLIOpts(pkg *ir.Package, opts *ir.StructLit, kv map[string]string) error {
 	if len(kv) == 0 {
 		return nil
 	}
 	for k, v := range kv {
-		ft := optionFieldType(opts, k)
+		ft := optionFieldType(pkg, opts, k)
 		// A key this target does not declare is left to the cross-target
 		// validation in ResolveTargets, so one --opt can be scoped to
 		// whichever output declares it.
-		if opts != nil && opts.Def.Raw != nil && ft == nil && !buildOnlyOpts[k] {
+		if opts != nil && opts.Def.In(pkg) != nil && ft == nil && !buildOnlyOpts[k] {
 			continue
 		}
 		if ft != nil && ft.Kind == ir.TypeEnum {
@@ -267,7 +269,7 @@ func applyCLIOpts(opts *ir.StructLit, kv map[string]string) error {
 
 // Mirrors codegen.ApplyOptions, because the optimizer needs the flag before
 // any platform Config struct is populated.
-func optionBool(opts *ir.StructLit, name string) bool {
+func optionBool(pkg *ir.Package, opts *ir.StructLit, name string) bool {
 	v, ok := codegen.OptionField(opts, name)
 	if !ok {
 		return false
@@ -279,11 +281,11 @@ func optionBool(opts *ir.StructLit, name string) bool {
 	return lit.Value == "true"
 }
 
-func optionFieldType(opts *ir.StructLit, name string) *ir.Type {
-	if opts == nil || opts.Def.Raw == nil {
+func optionFieldType(pkg *ir.Package, opts *ir.StructLit, name string) *ir.Type {
+	if opts == nil || opts.Def.In(pkg) == nil {
 		return nil
 	}
-	for _, f := range opts.Def.Raw.Fields {
+	for _, f := range opts.Def.In(pkg).Fields {
 		if f.Name == name {
 			return f.Type
 		}

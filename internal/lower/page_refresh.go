@@ -170,7 +170,7 @@ func (st *reactivityState) heldInstances(stmts []ir.Stmt) []*ir.NodeInst {
 		var body [][]ir.Stmt
 		switch x := s.(type) {
 		case *ir.NodeInst:
-			if !isInstanceNode(x) {
+			if !isInstanceNode(st.pkg, x) {
 				return true
 			}
 			if x.ID == "" {
@@ -193,7 +193,7 @@ func (st *reactivityState) heldInstances(stmts []ir.Stmt) []*ir.NodeInst {
 		}
 		for _, b := range body {
 			ir.WalkView(b, func(s ir.Stmt) bool {
-				if n, ok := s.(*ir.NodeInst); ok && isInstanceNode(n) {
+				if n, ok := s.(*ir.NodeInst); ok && isInstanceNode(st.pkg, n) {
 					out = append(out, n)
 					return false
 				}
@@ -282,7 +282,7 @@ func (st *reactivityState) fillPageRefresh() {
 			body := st.updaterStmts(props, slots, nil)
 			if lu := st.liveUpdaters(live, slots, nil); len(lu) > 0 {
 				n := len(body)
-				for n > 0 && isSlotRefire(body[n-1]) {
+				for n > 0 && isSlotRefire(st.pkg, body[n-1]) {
 					n--
 				}
 				body = append(body[:n:n], append(lu, body[n:]...)...)

@@ -58,17 +58,17 @@ func (st *reactivityState) planMemo() {
 			return
 		}
 		unkept[f] = true
-		calledIn(f.Block, reach)
+		calledIn(st.pkg, f.Block, reach)
 	}
 	for v := range state {
 		if v.Init != nil {
-			calledIn(v.Init, reach)
+			calledIn(st.pkg, v.Init, reach)
 		}
 	}
 	_ = ir.Walk(st.pkg, func(n ir.Node) error {
 		if c, ok := n.(*ir.Call); ok && c.Func.In(st.pkg) != nil && c.Func.In(st.pkg).Intrinsic == AsyncStartIntrinsic {
 			for _, a := range c.Args {
-				calledIn(a.Value, reach)
+				calledIn(st.pkg, a.Value, reach)
 			}
 		}
 		return nil
@@ -209,13 +209,13 @@ func keyable(t *ir.Type) bool {
 }
 
 // calledIn hands each function root calls to fn, a lambda's calls included.
-func calledIn(root any, fn func(*ir.Func)) {
+func calledIn(pkg *ir.Package, root any, fn func(*ir.Func)) {
 	_ = ir.Walk(root, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.Call:
-			fn(x.Func.Raw)
+			fn(x.Func.In(pkg))
 		case *ir.Closure:
-			fn(x.Func.Raw)
+			fn(x.Func.In(pkg))
 		}
 		return nil
 	})

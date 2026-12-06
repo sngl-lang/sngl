@@ -31,7 +31,7 @@ func markupTags(tag string) bool { return tag == "Flow" || tag == "Span" }
 // `args`, OnAppendChild calls `Add`, OnPropAssign finds the setter, and the
 // Model field is typed `goType`. A span is a value with an Add and a SetText,
 // which is all this platform has ever asked a node to be.
-func markupSpec(tag string, props map[string]ir.Expr) (*fyneSpec, error) {
+func markupSpec(pkg *ir.Package, tag string, props map[string]ir.Expr) (*fyneSpec, error) {
 	sp := &fyneSpec{
 		Setters:   map[string]string{},
 		Handlers:  map[string]fyneHandler{},

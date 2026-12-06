@@ -194,11 +194,11 @@ func LowerTypedLiteralGo(lit *ir.Literal, target *ir.Type) (string, bool) {
 // (calls, idents, binary ops) so enum members, computed-into-init
 // references, and i18n.tr expressions all resolve correctly. Used by
 // every Go-emitting platform (fyne / bubbletea / gtk4).
-func LowerVarInit(v *ir.Var, gc *GoIRContext) string {
+func LowerVarInit(pkg *ir.Package, v *ir.Var, gc *GoIRContext) string {
 	if v == nil {
 		return ""
 	}
-	return LowerBindInit(v.Type, v.Init, gc)
+	return LowerBindInit(pkg, v.Type, v.Init, gc)
 }
 
 // LowerBindInit is LowerVarInit for a binding that is not a declaration: a
@@ -206,7 +206,7 @@ func LowerVarInit(v *ir.Var, gc *GoIRContext) string {
 // and a target with no request stores them as a Model field like any other,
 // initialized to the zero of their type because nothing in the program writes
 // one.
-func LowerBindInit(t *ir.Type, init ir.Expr, gc *GoIRContext) string {
+func LowerBindInit(pkg *ir.Package, t *ir.Type, init ir.Expr, gc *GoIRContext) string {
 	v := &ir.Var{Type: t, Init: init}
 	if v.Init == nil {
 		return ZeroValueGo(IRTypeToGo(v.Type))
@@ -332,7 +332,7 @@ func PackageConstDecls(pkg *ir.Package, gc *GoIRContext) string {
 	}
 	var b strings.Builder
 	for _, c := range pkg.Consts {
-		fmt.Fprintf(&b, "var %s %s = %s\n", c.Name, IRTypeToGo(c.Type), LowerVarInit(c, &free))
+		fmt.Fprintf(&b, "var %s %s = %s\n", c.Name, IRTypeToGo(c.Type), LowerVarInit(pkg, c, &free))
 	}
 	b.WriteString("\n")
 	return b.String()

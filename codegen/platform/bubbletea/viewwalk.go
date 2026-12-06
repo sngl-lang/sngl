@@ -132,8 +132,8 @@ func (w *viewWalk) loop(f *ir.For, gc *golang.GoIRContext) {
 
 // collectLoopOverlays: a loop's Overlay is open when any copy of it is, which
 // only a walk can say, since each copy's gate reads that copy's own state.
-func collectLoopOverlays(f *ir.For, gate *ir.If, gc *golang.GoIRContext, out *[]overlayInfo) {
-	gates := overlayGates([]ir.Stmt{f}, nil, map[*ir.NodeInst]*ir.If{})
+func collectLoopOverlays(pkg *ir.Package, f *ir.For, gate *ir.If, gc *golang.GoIRContext, out *[]overlayInfo) {
+	gates := overlayGates(pkg, []ir.Stmt{f}, nil, map[*ir.NodeInst]*ir.If{})
 	eachRenderedNode([]ir.Stmt{f}, func(n *ir.NodeInst) {
 		if btIntrinsic(n) != "Overlay" {
 			return
@@ -150,7 +150,7 @@ func collectLoopOverlays(f *ir.For, gate *ir.If, gc *golang.GoIRContext, out *[]
 			open = "(" + gc.EvalExpr(gate.Cond) + ") && " + open
 		}
 		oi := overlayInfo{openExpr: open}
-		if clear := overlayClear(gates[n]); clear != nil {
+		if clear := overlayClear(pkg, gates[n]); clear != nil {
 			oi.closeCode = "func() {\n" + walk(func(w *viewWalk, gc *golang.GoIRContext) {
 				for _, l := range gc.EvalStmt(clear) {
 					w.line("%s", l)
@@ -163,26 +163,26 @@ func collectLoopOverlays(f *ir.For, gate *ir.If, gc *golang.GoIRContext, out *[]
 }
 
 // overlayGates is the `if` each Overlay under stmts is written directly in.
-func overlayGates(stmts []ir.Stmt, gate *ir.If, out map[*ir.NodeInst]*ir.If) map[*ir.NodeInst]*ir.If {
+func overlayGates(pkg *ir.Package, stmts []ir.Stmt, gate *ir.If, out map[*ir.NodeInst]*ir.If) map[*ir.NodeInst]*ir.If {
 	for _, s := range stmts {
 		switch n := s.(type) {
 		case *ir.NodeInst:
 			if btIntrinsic(n) == "Overlay" {
 				out[n] = gate
 			}
-			overlayGates(n.Children, gate, out)
+			overlayGates(pkg, n.Children, gate, out)
 		case *ir.If:
-			overlayGates(n.Body, n, out)
-			overlayGates(n.Else, gate, out)
+			overlayGates(pkg, n.Body, n, out)
+			overlayGates(pkg, n.Else, gate, out)
 		case *ir.Match:
 			for i, arm := range n.Arms {
-				overlayGates(arm.Body, armGate(n, i), out)
+				overlayGates(pkg, arm.Body, armGate(n, i), out)
 			}
 		case *ir.For:
-			overlayGates(n.Body, gate, out)
-			overlayGates(n.Else, gate, out)
+			overlayGates(pkg, n.Body, gate, out)
+			overlayGates(pkg, n.Else, gate, out)
 		case *ir.ErrorBoundary:
-			overlayGates(n.Children, gate, out)
+			overlayGates(pkg, n.Children, gate, out)
 		}
 	}
 	return out
@@ -190,18 +190,18 @@ func overlayGates(stmts []ir.Stmt, gate *ir.If, out map[*ir.NodeInst]*ir.If) map
 
 // overlayClear is the write that closes an overlay whose gate reads one bool
 // -- a var, or a per-copy cell read as `cell.get(key, init)` -- or nil.
-func overlayClear(gate *ir.If) ir.Stmt {
+func overlayClear(pkg *ir.Package, gate *ir.If) ir.Stmt {
 	if gate == nil {
 		return nil
 	}
 	off := &ir.Literal{Type: ir.TypBool, Value: "false"}
 	switch c := gate.Cond.(type) {
 	case *ir.Ident:
-		if _, ok := c.Sym.Raw.(*ir.Var); ok {
+		if _, ok := c.Sym.In(pkg).(*ir.Var); ok {
 			return &ir.Assign{Target: c, Op: ast.AssignSet, Value: off}
 		}
 	case *ir.Call:
-		if c.Func.Raw != nil && c.Func.Raw.Intrinsic == "map.get" && len(c.Args) == 3 {
+		if c.Func.In(pkg) != nil && c.Func.In(pkg).Intrinsic == "map.get" && len(c.Args) == 3 {
 			if cell, ok := c.Args[0].Value.(*ir.Ident); ok {
 				return &ir.Assign{
 					Target: &ir.Index{Type: ir.TypBool, Operand: cell, Idx: c.Args[1].Value},

@@ -85,7 +85,7 @@ func lowerNavigationHrefs(pkg *ir.Package, feats Features, opts Options) error {
 			return nil
 		}
 		switch {
-		case isNavNode(inst, ir.BuiltinNavLink) && !surfaces.inSurface(inst):
+		case isNavNode(pkg, inst, ir.BuiltinNavLink) && !surfaces.inSurface(inst):
 			werr = h.navLink(inst)
 		}
 		return nil
@@ -163,7 +163,7 @@ func refuseStacksUnderReactiveIf(pkg *ir.Package, skip func(*ir.NodeInst) bool) 
 				if skip(n) {
 					continue
 				}
-				if isNavNode(n, ir.BuiltinNavStack) && reactive {
+				if isNavNode(pkg, n, ir.BuiltinNavStack) && reactive {
 					return ir.Decline("", "%s: a nav.stack under an `if` that reads state cannot be decided per document; write the `if` inside a page", ir.NodePos(n))
 				}
 			}

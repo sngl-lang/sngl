@@ -740,7 +740,7 @@ func evalConversion(conv *ir.Conversion, ctx *evalCtx) (any, bool) {
 		return evalExpr(conv.Operand, ctx)
 	}
 	if conv.Type.Kind == ir.TypeString {
-		if s, ok := multiBaseUnitString(conv.Operand); ok {
+		if s, ok := multiBaseUnitString(ctx.pkg, conv.Operand); ok {
 			return s, true
 		}
 	}
@@ -1361,13 +1361,13 @@ func unitConversionString(conv *ir.Conversion, operand any) (string, bool) {
 // multiBaseUnitString displays a constant multi-base unit value, which
 // evalLiteral declines to reduce to a number and so never reaches
 // unitConversionString.
-func multiBaseUnitString(e ir.Expr) (string, bool) {
+func multiBaseUnitString(pkg *ir.Package, e ir.Expr) (string, bool) {
 	ud := ir.UnitDeclOf(e.ExprType())
 	if ud == nil || ud.IsSingleBase() {
 		return "", false
 	}
 	amounts := map[string]float64{}
-	if !unitAmounts(e, 1, amounts, map[*ir.Var]bool{}) {
+	if !unitAmounts(pkg, e, 1, amounts, map[*ir.Var]bool{}) {
 		return "", false
 	}
 	var terms []string
@@ -1384,7 +1384,7 @@ func multiBaseUnitString(e ir.Expr) (string, bool) {
 
 // unitAmounts adds sign times e's magnitude per base into out, for the
 // literals, consts, sums and differences a constant unit value is written as.
-func unitAmounts(e ir.Expr, sign float64, out map[string]float64, seen map[*ir.Var]bool) bool {
+func unitAmounts(pkg *ir.Package, e ir.Expr, sign float64, out map[string]float64, seen map[*ir.Var]bool) bool {
 	switch x := e.(type) {
 	case *ir.Literal:
 		mag, base, ok := ir.UnitMagnitude(x)
@@ -1393,19 +1393,19 @@ func unitAmounts(e ir.Expr, sign float64, out map[string]float64, seen map[*ir.V
 		}
 		return ok
 	case *ir.Ident:
-		v, ok := x.Sym.Raw.(*ir.Var)
+		v, ok := x.Sym.In(pkg).(*ir.Var)
 		if !ok || !v.IsConst || v.Init == nil || seen[v] {
 			return false
 		}
 		seen[v] = true
 		defer delete(seen, v)
-		return unitAmounts(v.Init, sign, out, seen)
+		return unitAmounts(pkg, v.Init, sign, out, seen)
 	case *ir.Binary:
 		switch x.Op {
 		case ast.BinAdd:
-			return unitAmounts(x.Left, sign, out, seen) && unitAmounts(x.Right, sign, out, seen)
+			return unitAmounts(pkg, x.Left, sign, out, seen) && unitAmounts(pkg, x.Right, sign, out, seen)
 		case ast.BinSub:
-			return unitAmounts(x.Left, sign, out, seen) && unitAmounts(x.Right, -sign, out, seen)
+			return unitAmounts(pkg, x.Left, sign, out, seen) && unitAmounts(pkg, x.Right, -sign, out, seen)
 		}
 	}
 	return false

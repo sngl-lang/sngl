@@ -21,14 +21,14 @@ import (
 // as attributes. Saying so is the fix; guessing was the bug. Asked of a
 // document once it is folded, which is where the page decides a tag its
 // element computes; the script refuses its own (htmlTranslator.refuse).
-func validateRawElements(body []ir.Stmt) error {
+func validateRawElements(pkg *ir.Package, body []ir.Stmt) error {
 	var bad error
 	ir.WalkStmts(body, func(s ir.Stmt) error {
 		n, ok := s.(*ir.NodeInst)
-		if !ok || n.Component.Raw == nil || bad != nil {
+		if !ok || n.Component.In(pkg) == nil || bad != nil {
 			return nil
 		}
-		if !isElement(n.Component.Raw) {
+		if !isElement(n.Component.In(pkg)) {
 			return nil
 		}
 		expr := codegen.NodeProp(n, tagProp)

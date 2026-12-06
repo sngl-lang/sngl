@@ -94,7 +94,7 @@ func lowerInstanceSlots(pkg *ir.Package, _ Features, _ Options) error {
 func (st *instanceSlots) specializeIn(root any) error {
 	var sites []*ir.NodeInst
 	_ = ir.Walk(root, func(n ir.Node) error {
-		if inst, ok := n.(*ir.NodeInst); ok && wantsCopy(inst) {
+		if inst, ok := n.(*ir.NodeInst); ok && wantsCopy(st.pkg, inst) {
 			sites = append(sites, inst)
 		}
 		return nil
@@ -107,8 +107,8 @@ func (st *instanceSlots) specializeIn(root any) error {
 	return nil
 }
 
-func wantsCopy(n *ir.NodeInst) bool {
-	c := n.Component.Raw
+func wantsCopy(pkg *ir.Package, n *ir.NodeInst) bool {
+	c := n.Component.In(pkg)
 	if c == nil || !c.RuntimeInstance || !hasRealComponentBody(c) {
 		return false
 	}
@@ -157,7 +157,7 @@ func (st *instanceSlots) specialize(n *ir.NodeInst) error {
 	if !ok {
 		body = orig.Stmts
 	}
-	copyOf := cloneComponent(orig, orig.Name+"__slot"+strconv.Itoa(st.n), body)
+	copyOf := cloneComponent(st.pkg, orig, orig.Name+"__slot"+strconv.Itoa(st.n), body)
 	st.n++
 	st.copies[key] = append(st.copies[key], slotVariant{shape, copyOf})
 	st.recordOrigins(body, copyOf.Stmts)
@@ -318,7 +318,7 @@ func declaredWithin(stmts []ir.Stmt) map[ir.Symbol]bool {
 
 // cloneComponent copies comp under name with state, props and methods of its
 // own, so reactivity and the instance record see two declarations.
-func cloneComponent(comp *ir.Component, name string, body []ir.Stmt) *ir.Component {
+func cloneComponent(pkg *ir.Package, comp *ir.Component, name string, body []ir.Stmt) *ir.Component {
 	out := *comp
 	out.Name = name
 	out.RuntimeInstance = true
@@ -376,10 +376,10 @@ func cloneComponent(comp *ir.Component, name string, body []ir.Stmt) *ir.Compone
 	out.Events = slices.Clone(comp.Events)
 
 	for _, v := range out.Vars {
-		v.Init = renameInExpr(v.Init, nil, syms)
+		v.Init = renameInExpr(pkg, v.Init, nil, syms)
 	}
 	for _, p := range out.Props {
-		p.Default = renameInExpr(p.Default, nil, syms)
+		p.Default = renameInExpr(pkg, p.Default, nil, syms)
 	}
 	for _, f := range out.Funcs {
 		f.Block = renameIdents(f.Block, nil, syms)

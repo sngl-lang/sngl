@@ -175,7 +175,7 @@ func (b *builtinMethods) rewrite(e ir.Expr) (ir.Expr, error) {
 		return &ir.Conversion{Type: call.Type, Operand: call.Args[0].Value}, nil
 	}
 	if promotableBuiltinMethod(call.Func.In(b.pkg)) || b.frozen && inlinableBuiltinMethod(call.Func.In(b.pkg)) {
-		if inlined := inlineSettled(call, 0); inlined != nil {
+		if inlined := inlineSettled(b.pkg, call, 0); inlined != nil {
 			return inlined, nil
 		}
 	}
@@ -294,8 +294,8 @@ func (b *builtinMethods) packType(t *ir.Type) *ir.Type {
 // `_text(n)`, as the optimizer would have made it -- or nil where an argument
 // that is not a path or a literal would be read other than once. A library
 // helper it calls in turn is inlined the same way, or left for passLibFuncs.
-func inlineSettled(call *ir.Call, depth int) ir.Expr {
-	fn := call.Func.Raw
+func inlineSettled(pkg *ir.Package, call *ir.Call, depth int) ir.Expr {
+	fn := call.Func.In(pkg)
 	if depth > 8 || fn == nil || fn.PkgPath() == "" || fn.Intrinsic != "" || fn.Foreign.Path != "" ||
 		len(fn.TypeParams) > 0 || len(fn.RecvTypeParams) > 0 || fn.RecvParam != nil || len(fn.Block) != 1 {
 		return nil
@@ -328,11 +328,11 @@ func inlineSettled(call *ir.Call, depth int) ir.Expr {
 			consts[p] = a
 		}
 	}
-	body := settle(substitute(ir.CloneExprSharingDecls(ret.Value), consts))
+	body := settle(substitute(pkg, ir.CloneExprSharingDecls(ret.Value), consts))
 	reads := map[*ir.Param]int{}
 	_ = ir.WalkExprs(body, func(e ir.Expr) error {
 		if id, ok := e.(*ir.Ident); ok {
-			if p, ok := id.Sym.Raw.(*ir.Param); ok {
+			if p, ok := id.Sym.In(pkg).(*ir.Param); ok {
 				reads[p]++
 			}
 		}
@@ -343,9 +343,9 @@ func inlineSettled(call *ir.Call, depth int) ir.Expr {
 			return nil
 		}
 	}
-	return rewriteExpr(substitute(body, args), func(e ir.Expr) (ir.Expr, error) {
-		if c, ok := e.(*ir.Call); ok && c != call && c.Func.Raw != nil && !c.Func.Raw.IsMethod() {
-			if inlined := inlineSettled(c, depth+1); inlined != nil {
+	return rewriteExpr(substitute(pkg, body, args), func(e ir.Expr) (ir.Expr, error) {
+		if c, ok := e.(*ir.Call); ok && c != call && c.Func.In(pkg) != nil && !c.Func.In(pkg).IsMethod() {
+			if inlined := inlineSettled(pkg, c, depth+1); inlined != nil {
 				return inlined, nil
 			}
 		}
@@ -354,10 +354,10 @@ func inlineSettled(call *ir.Call, depth int) ir.Expr {
 }
 
 // substitute is e with each parameter subs binds read as its argument.
-func substitute(e ir.Expr, subs map[*ir.Param]ir.Expr) ir.Expr {
+func substitute(pkg *ir.Package, e ir.Expr, subs map[*ir.Param]ir.Expr) ir.Expr {
 	return rewriteExpr(e, func(x ir.Expr) (ir.Expr, error) {
 		if id, ok := x.(*ir.Ident); ok {
-			if p, ok := id.Sym.Raw.(*ir.Param); ok && subs[p] != nil {
+			if p, ok := id.Sym.In(pkg).(*ir.Param); ok && subs[p] != nil {
 				return ir.CloneExprSharingDecls(subs[p]), ir.SkipDir
 			}
 		}

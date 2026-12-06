@@ -74,7 +74,7 @@ var passCRefCalls = pass{
 		}
 		for _, f := range lib {
 			rp.rewriteBody(f)
-			ownModifiedParams(f)
+			ownModifiedParams(pkg, f)
 		}
 		return nil
 	},
@@ -110,7 +110,7 @@ func RefParams(pkg *ir.Package) error {
 		rp.rewriteBody(f)
 		// A write-back may land on a named parameter, which is a value the
 		// function then has to own (passValueCopy's rule).
-		ownModifiedParams(f)
+		ownModifiedParams(pkg, f)
 	}
 	// What an inliner made of a by-reference argument read through, `*&x`,
 	// is the place itself.
@@ -214,22 +214,22 @@ func (rp *refParams) writes(body []ir.Stmt, p *ir.Param) bool {
 	_ = ir.Walk(body, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.Assign:
-			found = found || rootedAtSym(x.Target, p)
+			found = found || rootedAtSym(rp.pkg, x.Target, p)
 		case *ir.Toggle:
-			found = found || rootedAtSym(x.Target, p)
+			found = found || rootedAtSym(rp.pkg, x.Target, p)
 		case *ir.For:
-			found = found || (x.RefElem && rootedAtSym(x.Iter, p))
+			found = found || (x.RefElem && rootedAtSym(rp.pkg, x.Iter, p))
 		case *ir.Call:
 			if x.Func.In(rp.pkg) == nil {
 				break
 			}
-			if x.Func.In(rp.pkg).Intrinsic != "" && len(x.Args) > 0 && rootedAtSym(x.Args[0].Value, p) {
+			if x.Func.In(rp.pkg).Intrinsic != "" && len(x.Args) > 0 && rootedAtSym(rp.pkg, x.Args[0].Value, p) {
 				if def, ok := ir.IntrinsicByName(x.Func.In(rp.pkg).Intrinsic); ok && def.MutatesReceiver {
 					found = true
 				}
 			}
 			for _, k := range rp.outs[x.Func.In(rp.pkg)] {
-				if a := argAt(x, k); a != nil && rootedAtSym(a.Value, p) {
+				if a := argAt(x, k); a != nil && rootedAtSym(rp.pkg, a.Value, p) {
 					found = true
 				}
 			}
@@ -244,7 +244,7 @@ func (rp *refParams) writes(body []ir.Stmt, p *ir.Param) bool {
 
 // rootedAtSym reports whether e is sym, or a field, element, dereference or
 // reference down from it.
-func rootedAtSym(e ir.Expr, sym ir.Symbol) bool {
+func rootedAtSym(pkg *ir.Package, e ir.Expr, sym ir.Symbol) bool {
 	for {
 		switch x := e.(type) {
 		case *ir.Select:
@@ -257,7 +257,7 @@ func rootedAtSym(e ir.Expr, sym ir.Symbol) bool {
 			}
 			e = x.Operand
 		case *ir.Ident:
-			return x.Sym.Raw == sym
+			return x.Sym.In(pkg) == sym
 		default:
 			return false
 		}
@@ -766,7 +766,7 @@ func (rp *refParams) rewriteBody(f *ir.Func) {
 		v.Name = p.Name + "__own"
 		own[p] = v
 		var init ir.Expr = &ir.Ident{Name: p.Name, Sym: ir.SymRef(p), Type: t}
-		if ir.HoldsValue(t) && writesInside(f.Block, p) {
+		if ir.HoldsValue(t) && writesInside(rp.pkg, f.Block, p) {
 			init = ir.ValueCopy(init)
 		}
 		prelude = append(prelude, &ir.LocalVar{Name: v.Name, Type: t, Init: init, Sym: v})
@@ -838,26 +838,26 @@ func (rp *refParams) rewriteBody(f *ir.Func) {
 // it whole. A copy at entry is what keeps such a write off the caller's value
 // until the call hands it back; one the body only replaces -- as every
 // write-back from another call does -- hands back a value nothing else holds.
-func writesInside(body []ir.Stmt, p *ir.Param) bool {
+func writesInside(pkg *ir.Package, body []ir.Stmt, p *ir.Param) bool {
 	whole := func(e ir.Expr) bool {
 		if u, ok := e.(*ir.Unary); ok && u.Op == ast.UnaryDeref {
 			e = u.Operand
 		}
 		id, ok := e.(*ir.Ident)
-		return ok && id.Sym.Raw == p
+		return ok && id.Sym.In(pkg) == p
 	}
 	found := false
 	_ = ir.Walk(body, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.Assign:
-			found = found || (!whole(x.Target) && rootedAtSym(x.Target, p))
+			found = found || (!whole(x.Target) && rootedAtSym(pkg, x.Target, p))
 		case *ir.Toggle:
-			found = found || rootedAtSym(x.Target, p)
+			found = found || rootedAtSym(pkg, x.Target, p)
 		case *ir.For:
-			found = found || (x.RefElem && rootedAtSym(x.Iter, p))
+			found = found || (x.RefElem && rootedAtSym(pkg, x.Iter, p))
 		case *ir.Call:
-			if x.Func.Raw != nil && x.Func.Raw.Intrinsic != "" && len(x.Args) > 0 && rootedAtSym(x.Args[0].Value, p) {
-				if def, ok := ir.IntrinsicByName(x.Func.Raw.Intrinsic); ok && def.MutatesReceiver {
+			if x.Func.In(pkg) != nil && x.Func.In(pkg).Intrinsic != "" && len(x.Args) > 0 && rootedAtSym(pkg, x.Args[0].Value, p) {
+				if def, ok := ir.IntrinsicByName(x.Func.In(pkg).Intrinsic); ok && def.MutatesReceiver {
 					found = true
 				}
 			}

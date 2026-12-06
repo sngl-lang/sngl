@@ -204,7 +204,7 @@ func flattenLiteralSpread(sl *ir.StructLit) *ir.StructLit {
 // flushes that operand and merges the value. Left-folded → source order
 // preserved, last wins.
 func buildMergeChain(sl *ir.StructLit, pkg *ir.Package) ir.Expr {
-	sd := structDefOf(sl)
+	sd := structDefOf(pkg, sl)
 	if sd == nil {
 		panic("flatten_struct_spread: cannot resolve struct type for spread merge")
 	}
@@ -268,9 +268,9 @@ func buildMergeChain(sl *ir.StructLit, pkg *ir.Package) ir.Expr {
 
 // structDefOf resolves the *StructDef for a struct literal, falling back to the
 // type of its first opaque spread operand (the checker guarantees same type).
-func structDefOf(sl *ir.StructLit) *ir.StructDef {
-	if sl.Def.Raw != nil {
-		return sl.Def.Raw
+func structDefOf(pkg *ir.Package, sl *ir.StructLit) *ir.StructDef {
+	if sl.Def.In(pkg) != nil {
+		return sl.Def.In(pkg)
 	}
 	if sl.Type != nil {
 		if sd, ok := sl.Type.Decl.(*ir.StructDef); ok {

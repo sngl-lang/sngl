@@ -35,8 +35,8 @@ type canvasSetup struct {
 	image bool
 }
 
-func newCanvasSetup(id string, n *ir.NodeInst, drawing *codegen.Canvas) canvasSetup {
-	return canvasSetup{id: id, node: n, drawName: drawing.Name, draw: drawing.Draw, w: n.CanvasPx("width"), h: n.CanvasPx("height"), scaling: canvasScalingMode(n), image: isImageDrawing(n)}
+func newCanvasSetup(pkg *ir.Package, id string, n *ir.NodeInst, drawing *codegen.Canvas) canvasSetup {
+	return canvasSetup{id: id, node: n, drawName: drawing.Name, draw: drawing.Draw, w: n.CanvasPx("width"), h: n.CanvasPx("height"), scaling: canvasScalingMode(pkg, n), image: isImageDrawing(n)}
 }
 
 // drawCall is the one way this platform draws a canvas: through the helper,
@@ -94,7 +94,7 @@ func (g *htmlGen) canvasInitLines(tr *htmlTranslator, jc *javascript.JsIRContext
 		}
 		stmts := []ir.Stmt{canvasDrawStmt(m)}
 		if m.Scaling != "" && !isImageDrawing(m.Node) {
-			stmts = append(stmts, canvasWatchStmt(m))
+			stmts = append(stmts, canvasWatchStmt(g.pkg, m))
 		}
 		for _, s := range stmts {
 			for _, ln := range jc.EvalStmt(s) {
@@ -107,7 +107,7 @@ func (g *htmlGen) canvasInitLines(tr *htmlTranslator, jc *javascript.JsIRContext
 
 // canvasWatchStmt re-runs the draw when the element's box changes, which is
 // what a scaled canvas needs: its backing store is sized from the box.
-func canvasWatchStmt(m *canvasutil.Meta) ir.Stmt {
+func canvasWatchStmt(pkg *ir.Package, m *canvasutil.Meta) ir.Stmt {
 	return &ir.CallStmt{Call: &ir.Call{
 		Type: ir.TypVoid,
 		Func: ir.RefTo(&ir.Func{Name: "_snglCanvasWatch"}),

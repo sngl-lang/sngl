@@ -27,7 +27,7 @@ func TestDeclarative_RecursiveComponentEmitsCreateComponent(t *testing.T) {
 		t.Fatalf("declarative: %v", err)
 	}
 
-	if !blockContainsCreateComponent(main.Stmts) {
+	if !blockContainsCreateComponent(pkg, main.Stmts) {
 		t.Errorf("expected CreateComponent in main.Body for static recursive NodeInst; got %#v", main.Stmts)
 	}
 }
@@ -36,7 +36,7 @@ func TestDeclarative_RecursiveComponentEmitsCreateComponent(t *testing.T) {
 // `var _ = lower.CreateComponent(...)` LocalVar at any depth a slot or
 // component body would surface — used by both declarative + reactivity
 // tests.
-func blockContainsCreateComponent(stmts []ir.Stmt) bool {
+func blockContainsCreateComponent(pkg *ir.Package, stmts []ir.Stmt) bool {
 	for _, s := range stmts {
 		lv, ok := s.(*ir.LocalVar)
 		if !ok {
@@ -46,7 +46,7 @@ func blockContainsCreateComponent(stmts []ir.Stmt) bool {
 		if !ok {
 			continue
 		}
-		if call.Func.Raw != nil && call.Func.Raw.Name == "CreateComponent" {
+		if call.Func.In(pkg) != nil && call.Func.In(pkg).Name == "CreateComponent" {
 			return true
 		}
 	}

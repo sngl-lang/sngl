@@ -229,7 +229,7 @@ func (st *handleParams) testHandle(sel *ir.Select) *ir.NodeInst {
 // boundThrough is target, a var a node's call site binds a prop to, as the
 // code handing the node reaches it: through the test's instance where arg
 // is a test's reach of the node.
-func boundThrough(target, arg ir.Expr) ir.Expr {
+func boundThrough(pkg *ir.Package, target, arg ir.Expr) ir.Expr {
 	sel, ok := arg.(*ir.Select)
 	if !ok {
 		return ir.CloneExprSharingDecls(target)
@@ -304,7 +304,7 @@ func (st *handleParams) inline(call *ir.Call) ([]ir.Stmt, bool, error) {
 			return nil
 		}
 		if t := nodeOf[p].Binding(sel.Field); t != nil {
-			return boundThrough(t, argOf[p])
+			return boundThrough(st.pkg, t, argOf[p])
 		}
 		return nil
 	}

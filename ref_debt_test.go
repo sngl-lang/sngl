@@ -21,10 +21,10 @@ import (
 // interpreter binds parameters by the pointers the IR it is handed holds.
 // Theirs are not counted.
 var rawReads = map[string]int{
-	"internal/lower":    635,
-	"internal/optimize": 67,
-	"internal/build":    27,
-	"codegen":           503,
+	"internal/lower":    289,
+	"internal/optimize": 22,
+	"internal/build":    8,
+	"codegen":           392,
 }
 
 var rawRead = regexp.MustCompile(`\.(Func|Component|Sym|Def|Ref|Via|Family|Record|RecordOf)\.Raw\b`)

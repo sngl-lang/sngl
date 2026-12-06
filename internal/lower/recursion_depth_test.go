@@ -8,7 +8,7 @@ import (
 
 // boundedSites counts the instantiations of comp that carry the depth bound,
 // and the ones that do not, anywhere under root.
-func boundedSites(root any, comp *ir.Component) (bounded, bare int) {
+func boundedSites(pkg *ir.Package, root any, comp *ir.Component) (bounded, bare int) {
 	inIf := map[*ir.NodeInst]bool{}
 	_ = ir.Walk(root, func(n ir.Node) error {
 		x, ok := n.(*ir.If)
@@ -24,7 +24,7 @@ func boundedSites(root any, comp *ir.Component) (bounded, bare int) {
 	})
 	_ = ir.Walk(root, func(n ir.Node) error {
 		inst, ok := n.(*ir.NodeInst)
-		if !ok || inst.Component.Raw != comp {
+		if !ok || inst.Component.In(pkg) != comp {
 			return nil
 		}
 		if inIf[inst] {
@@ -57,7 +57,7 @@ func TestRecursionDepthBoundsASiteInSlotContent(t *testing.T) {
 	if err := lowerRecursionDepth(pkg, Features{}, Options{}); err != nil {
 		t.Fatalf("lowerRecursionDepth: %v", err)
 	}
-	bounded, bare := boundedSites(endless, endless)
+	bounded, bare := boundedSites(pkg, endless, endless)
 	if bounded != 1 || bare != 0 {
 		t.Errorf("recursive site in slot content: %d bounded, %d bare; want 1 and 0", bounded, bare)
 	}
@@ -75,7 +75,7 @@ func TestRecursionDepthBoundsEachSiteOnce(t *testing.T) {
 	if err := lowerRecursionDepth(pkg, Features{}, Options{}); err != nil {
 		t.Fatalf("lowerRecursionDepth: %v", err)
 	}
-	bounded, bare := boundedSites(self, self)
+	bounded, bare := boundedSites(pkg, self, self)
 	if bounded != 1 || bare != 0 {
 		t.Errorf("self-recursive site: %d bounded, %d bare; want 1 and 0", bounded, bare)
 	}

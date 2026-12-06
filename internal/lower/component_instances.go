@@ -86,7 +86,7 @@ func (st *inlineCompState) componentInstance(n *ir.NodeInst) (*ir.Component, err
 		return nil, fmt.Errorf("%s: %q instantiates itself at a type it was not rendered at, or is rendered at more than %d types; this target writes a copy of a generic component per instantiation, and a recursion reaching a deeper type at every level needs one per level -- render it at the type it was given", nodePos(n), c.Name, maxInstances)
 	}
 	inst := ir.InstantiateComponent(c, b)
-	retypeThis(inst, c)
+	retypeThis(st.pkg, inst, c)
 	inst.Name = freshName(st.declNames(), c.Name+"__"+strings.Join(key, "_"))
 	st.compInsts[c] = append(st.compInsts[c], componentInstance{args, inst})
 	at := slices.Index(st.pkg.Components, c)
@@ -163,7 +163,7 @@ func retypeComponent(t *ir.Type, from, to *ir.Component) *ir.Type {
 // `this`, and a call handing a method the component hand it the copy: the
 // clone shares c's declaration where the body names it, which a target
 // typing the receiver by its record reads as another component.
-func retypeThis(inst, c *ir.Component) {
+func retypeThis(pkg *ir.Package, inst, c *ir.Component) {
 	for _, f := range inst.Funcs {
 		for _, p := range append([]*ir.Param{f.RecvParam}, f.Params...) {
 			if p != nil {
@@ -172,7 +172,7 @@ func retypeThis(inst, c *ir.Component) {
 		}
 	}
 	_ = ir.Walk(inst, func(n ir.Node) error {
-		if id, ok := n.(*ir.Ident); ok && id.Sym.Raw == ir.Symbol(c) {
+		if id, ok := n.(*ir.Ident); ok && id.Sym.In(pkg) == ir.Symbol(c) {
 			id.Sym = ir.SymRef(inst)
 			id.Type = retypeComponent(id.Type, c, inst)
 		}

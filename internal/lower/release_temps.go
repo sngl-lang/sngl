@@ -484,7 +484,7 @@ func (st *releaseTemps) releases(temps []temp) []ir.Stmt {
 }
 
 func (st *releaseTemps) releaseCall(release *ir.Func, arg ir.Expr) ir.Stmt {
-	if callsLibrary(release) {
+	if callsLibrary(st.pkg, release) {
 		st.promote = true
 	}
 	return releaseWith(release, arg)
@@ -492,7 +492,7 @@ func (st *releaseTemps) releaseCall(release *ir.Func, arg ir.Expr) ir.Stmt {
 
 // callsLibrary reports whether release is a library's, or a synthesized one
 // whose body reaches a library's, which LibFuncs has to promote.
-func callsLibrary(release *ir.Func) bool {
+func callsLibrary(pkg *ir.Package, release *ir.Func) bool {
 	if release.PkgPath() != "" {
 		return true
 	}
@@ -501,7 +501,7 @@ func callsLibrary(release *ir.Func) bool {
 	}
 	found := false
 	_ = ir.Walk(release.Block, func(n ir.Node) error {
-		if call, ok := n.(*ir.Call); ok && call.Func.Raw != nil && ir.IsRelease(call.Func.Raw) && callsLibrary(call.Func.Raw) {
+		if call, ok := n.(*ir.Call); ok && call.Func.In(pkg) != nil && ir.IsRelease(call.Func.In(pkg)) && callsLibrary(pkg, call.Func.In(pkg)) {
 			found = true
 			return ir.SkipAll
 		}
@@ -527,20 +527,20 @@ func (st *releaseTemps) constant(e ir.Expr) bool {
 		return !slices.ContainsFunc(x.Elems, func(e ir.Expr) bool { return !st.constantValue(e) })
 	case *ir.MapLitIR:
 		for _, en := range x.Entries {
-			if !constantArg(en.Key) || !st.constantValue(en.Value) {
+			if !constantArg(st.pkg, en.Key) || !st.constantValue(en.Value) {
 				return false
 			}
 		}
 		return true
 	case *ir.CConvert:
-		return constantArg(x.Operand)
+		return constantArg(st.pkg, x.Operand)
 	case *ir.Call:
 		fn := x.Func.In(st.pkg)
 		if fn == nil || x.Receiver != nil || x.ErrorMode != ir.ErrorNone || !fn.Const {
 			return false
 		}
 		for _, a := range x.Args {
-			if !constantArg(a.Value) {
+			if !constantArg(st.pkg, a.Value) {
 				return false
 			}
 		}
@@ -550,18 +550,18 @@ func (st *releaseTemps) constant(e ir.Expr) bool {
 }
 
 func (st *releaseTemps) constantValue(e ir.Expr) bool {
-	return constantArg(e) || isAllocation(e) && st.constant(e)
+	return constantArg(st.pkg, e) || isAllocation(e) && st.constant(e)
 }
 
 // constantArg is a value the package itself can evaluate: a literal, or a
 // package-level const. ir.IsConst also admits a const parameter, which is
 // constant at each call site and not at all at package level.
-func constantArg(e ir.Expr) bool {
+func constantArg(pkg *ir.Package, e ir.Expr) bool {
 	switch x := e.(type) {
 	case *ir.Literal:
 		return true
 	case *ir.Ident:
-		v, ok := x.Sym.Raw.(*ir.Var)
+		v, ok := x.Sym.In(pkg).(*ir.Var)
 		return x.Member != "" || ok && v.IsConst
 	}
 	return false
@@ -571,7 +571,7 @@ func constantArg(e ir.Expr) bool {
 // released when the application tears down.
 func (st *releaseTemps) application(e ir.Expr) ir.Expr {
 	typ := e.ExprType()
-	key, ok := applicationKey(e)
+	key, ok := applicationKey(st.pkg, e)
 	v := st.app[key]
 	if !ok || v == nil {
 		v = &ir.Var{Name: "__rel" + strconv.Itoa(st.counter), Type: typ, Init: e, Synthesized: true}
@@ -611,13 +611,13 @@ func (st *releaseTemps) declareAt(e ir.Expr) int {
 
 // applicationKey is exprKey with a struct literal, which CSE's key leaves out
 // since two writings of one are two values: here they are one, made once.
-func applicationKey(e ir.Expr) (string, bool) {
+func applicationKey(pkg *ir.Package, e ir.Expr) (string, bool) {
 	lit, ok := e.(*ir.StructLit)
 	if !ok {
 		return exprKey(e)
 	}
 	var key strings.Builder
-	key.WriteString("struct(" + identityOf(lit.Def.Raw))
+	key.WriteString("struct(" + identityOf(lit.Def.In(pkg)))
 	for _, f := range lit.Fields {
 		fk, ok := exprKey(f.Value)
 		if !ok {

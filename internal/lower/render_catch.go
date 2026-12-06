@@ -46,15 +46,15 @@ func lowerRenderCatch(pkg *ir.Package, _ Features, _ Options) error {
 			// A native handle, an instance or an iterator has no value to
 			// stand in for it: null was no value of the type on Kotlin and
 			// a page read through it.
-			return e, fmt.Errorf("%s: %s may raise where it renders, and a %s has no zero value to render in its place; compute it in a handler, or under a boundary of its own inside a function returning something with one", callPos(c, nil), callName(c), c.ExprType())
+			return e, fmt.Errorf("%s: %s may raise where it renders, and a %s has no zero value to render in its place; compute it in a handler, or under a boundary of its own inside a function returning something with one", callPos(c, nil), callName(pkg, c), c.ExprType())
 		}
 		return caughtRender(c), nil
 	})
 }
 
-func callName(c *ir.Call) string {
-	if c.Func.Raw != nil {
-		return c.Func.Raw.Name
+func callName(pkg *ir.Package, c *ir.Call) string {
+	if c.Func.In(pkg) != nil {
+		return c.Func.In(pkg).Name
 	}
 	return "a call"
 }

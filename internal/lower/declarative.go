@@ -35,7 +35,7 @@ func lowerDeclarative(pkg *ir.Package, caps Features, _ Options) error {
 	for _, comp := range pkg.Components {
 		st.hosted = comp.Family.In(pkg)
 		comp.Stmts = st.processStmts(comp.Stmts, &comp.Funcs)
-		destroyBuiltInstances(comp, st)
+		destroyBuiltInstances(pkg, comp, st)
 	}
 	// The package body's parent is the application: each node there is
 	// attached to it (ir.AppParent), and what that means is the platform's.
@@ -796,7 +796,7 @@ func newDeclarativeStateForSlot(pkg *ir.Package, caps Features) *declarativeStat
 //
 // Only the build's own top level: an instance a render slot creates is held
 // by that slot's registry, which destroyHeld already empties.
-func destroyBuiltInstances(comp *ir.Component, st *declarativeState) {
+func destroyBuiltInstances(pkg *ir.Package, comp *ir.Component, st *declarativeState) {
 	if comp == nil || !comp.RuntimeInstance {
 		return
 	}
@@ -821,7 +821,7 @@ func destroyBuiltInstances(comp *ir.Component, st *declarativeState) {
 			continue
 		}
 		call, ok := lv.Init.(*ir.Call)
-		if !ok || call.Func.Raw == nil || call.Func.Raw.Intrinsic != ir.NodeOpCreateComponent {
+		if !ok || call.Func.In(pkg) == nil || call.Func.In(pkg).Intrinsic != ir.NodeOpCreateComponent {
 			continue
 		}
 		destroys = append([]ir.Stmt{&ir.CallStmt{Call: &ir.Call{

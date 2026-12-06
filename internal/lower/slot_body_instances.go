@@ -87,7 +87,7 @@ func (st *slotChildSynth) liftArm(stmts []ir.Stmt) {
 //     node's is (liftHandlers).
 //   - A handle something reads would name a node that lives in the instance.
 func (st *slotChildSynth) liftable(n *ir.NodeInst) bool {
-	if n == nil || isInstanceNode(n) || !st.armReadsCells([]ir.Stmt{n}) || rendersARaise(n) {
+	if n == nil || isInstanceNode(st.pkg, n) || !st.armReadsCells([]ir.Stmt{n}) || rendersARaise(n) {
 		return false
 	}
 	ok := true
@@ -96,7 +96,7 @@ func (st *slotChildSynth) liftable(n *ir.NodeInst) bool {
 		case *ir.SlotInst, *ir.ContextProvider:
 			ok = false
 		case *ir.NodeInst:
-			if ir.IsShapeContainer(x) || isDrawShape(x) ||
+			if ir.IsShapeContainer(x) || isDrawShape(st.pkg, x) ||
 				(x.Handle != nil && st.readHandles[x.Handle]) {
 				ok = false
 			}

@@ -27,7 +27,7 @@ const instanceReceiver = "c"
 // cell, and a recursion frame overwrote its parent's widget temp. The record is
 // what makes a per-instance cell per-instance, which is the same job html's
 // factory closure does for JS.
-func emitComponentInstance(
+func emitComponentInstance(pkg *ir.Package,
 	b *strings.Builder,
 	cc *codegen.ComponentCtx,
 	gc *golang.GoIRContext,
@@ -80,7 +80,7 @@ func emitComponentInstance(
 
 	var ctorBody strings.Builder
 	for _, v := range comp.Vars {
-		fmt.Fprintf(&ctorBody, "\t%s.%s = %s\n", instanceReceiver, v.Name, instanceVarInit(v, cgc))
+		fmt.Fprintf(&ctorBody, "\t%s.%s = %s\n", instanceReceiver, v.Name, instanceVarInit(pkg, v, cgc))
 	}
 	for _, stmt := range bodyStmts {
 		for _, line := range cgc.EvalStmt(stmt) {
@@ -156,7 +156,7 @@ func emitComponentInstance(
 	// instance goes, so the Model holds it exactly while it is rendered. One a
 	// slot of the record builds is handed over by that render
 	// (withRecordPresent).
-	slotBuilt := codegen.SlotCreatedIDs(comp, presentIDs)
+	slotBuilt := codegen.SlotCreatedIDs(pkg, comp, presentIDs)
 	var release strings.Builder
 	for _, id := range slices.Sorted(maps.Keys(presentIDs)) {
 		if slotBuilt[id] {
@@ -421,7 +421,7 @@ func instanceVarGoType(v *ir.Var) string {
 	return golang.VarGoType(v)
 }
 
-func instanceVarInit(v *ir.Var, igc *golang.GoIRContext) string {
+func instanceVarInit(pkg *ir.Package, v *ir.Var, igc *golang.GoIRContext) string {
 	switch {
 	case v.Synthesized && ir.IsSlotVarName(v.Name):
 		return "nil"
@@ -429,7 +429,7 @@ func instanceVarInit(v *ir.Var, igc *golang.GoIRContext) string {
 		igc.RequireImport("fyne.io/fyne/v2/container")
 		return "container.NewVBox()"
 	}
-	return golang.LowerVarInit(v, igc)
+	return golang.LowerVarInit(pkg, v, igc)
 }
 
 // instanceRootExpr is the widget the instance renders as: the container its

@@ -50,7 +50,7 @@ func findHiddenVar(comp *ir.Component, name string) *ir.Var {
 }
 
 // countContextReads counts ContextRead nodes in a stmt slice (non-recursive).
-func countContextReads(stmts []ir.Stmt, ctx *ir.Context) int {
+func countContextReads(pkg *ir.Package, stmts []ir.Stmt, ctx *ir.Context) int {
 	w := newExprWalker(func(e ir.Expr) ir.Expr {
 		return e // no-op; just need to count
 	})
@@ -63,7 +63,7 @@ func countContextReads(stmts []ir.Stmt, ctx *ir.Context) int {
 			return
 		}
 		if cr, ok := e.(*ir.ContextRead); ok {
-			if cr.Ref.Raw == ctx {
+			if cr.Ref.In(pkg) == ctx {
 				count++
 			}
 			return
@@ -126,14 +126,14 @@ func countContextReads(stmts []ir.Stmt, ctx *ir.Context) int {
 }
 
 // countContextProviders counts ContextProvider nodes in a stmt slice (recursive).
-func countContextProviders(stmts []ir.Stmt, ctx *ir.Context) int {
+func countContextProviders(pkg *ir.Package, stmts []ir.Stmt, ctx *ir.Context) int {
 	var count int
 	var walk func([]ir.Stmt)
 	walk = func(ss []ir.Stmt) {
 		for _, s := range ss {
 			switch n := s.(type) {
 			case *ir.ContextProvider:
-				if n.Ref.Raw == ctx {
+				if n.Ref.In(pkg) == ctx {
 					count++
 				}
 				walk(n.Children)
@@ -345,7 +345,7 @@ func TestRewriteReads(t *testing.T) {
 	rewriteReads(pkg, reach, nil, hidden)
 
 	// No ContextRead should remain.
-	if n := countContextReads(consumer.Stmts, ctx); n != 0 {
+	if n := countContextReads(pkg, consumer.Stmts, ctx); n != 0 {
 		t.Errorf("after rewriteReads: still %d ContextRead nodes in Consumer.Body", n)
 	}
 
@@ -387,7 +387,7 @@ func TestLowerProviders_Basic(t *testing.T) {
 	lowerProviders(pkg, reach, nil, hiddenParamIndex{funcs: map[*ir.Func]map[*ir.Context]*ir.Param{}})
 
 	// Provider should be gone from window body.
-	if n := countContextProviders(win.Children, ctx); n != 0 {
+	if n := countContextProviders(pkg, win.Children, ctx); n != 0 {
 		t.Errorf("after lowerProviders: %d ContextProvider nodes remain in window body", n)
 	}
 
@@ -499,7 +499,7 @@ func TestLowerProviders_NestedShadowing(t *testing.T) {
 	lowerProviders(pkg, reach, nil, hiddenParamIndex{funcs: map[*ir.Func]map[*ir.Context]*ir.Param{}})
 
 	// No providers should remain.
-	if n := countContextProviders(win.Children, ctx); n != 0 {
+	if n := countContextProviders(pkg, win.Children, ctx); n != 0 {
 		t.Errorf("after lowerProviders: %d ContextProvider nodes remain", n)
 	}
 
@@ -615,12 +615,12 @@ func TestApplyNoContext_FullPipeline(t *testing.T) {
 	}
 
 	// No ContextRead remains in Toolbar.
-	if n := countContextReads(toolbar.Stmts, ctx); n != 0 {
+	if n := countContextReads(pkg, toolbar.Stmts, ctx); n != 0 {
 		t.Errorf("Toolbar.Body still has %d ContextRead nodes", n)
 	}
 
 	// No ContextProvider remains in window.
-	if n := countContextProviders(win.Children, ctx); n != 0 {
+	if n := countContextProviders(pkg, win.Children, ctx); n != 0 {
 		t.Errorf("window still has %d ContextProvider nodes", n)
 	}
 
@@ -676,7 +676,7 @@ func TestLowerProviders_InIfAndFor(t *testing.T) {
 	lowerProviders(pkg, reach, nil, hiddenParamIndex{funcs: map[*ir.Func]map[*ir.Context]*ir.Param{}})
 
 	// Provider gone.
-	if n := countContextProviders(win.Children, ctx); n != 0 {
+	if n := countContextProviders(pkg, win.Children, ctx); n != 0 {
 		t.Errorf("ContextProvider still present: %d", n)
 	}
 
@@ -753,10 +753,10 @@ func TestMultipleContexts(t *testing.T) {
 	if v := findHiddenVar(consumer, "__ctx_locale"); v == nil {
 		t.Error("Consumer missing __ctx_locale var")
 	}
-	if n := countContextReads(consumer.Stmts, ctxA); n != 0 {
+	if n := countContextReads(pkg, consumer.Stmts, ctxA); n != 0 {
 		t.Errorf("Consumer still has %d ContextRead(theme)", n)
 	}
-	if n := countContextReads(consumer.Stmts, ctxB); n != 0 {
+	if n := countContextReads(pkg, consumer.Stmts, ctxB); n != 0 {
 		t.Errorf("Consumer still has %d ContextRead(locale)", n)
 	}
 }
@@ -971,7 +971,7 @@ func TestFuncCallSiteThreadedFromFunc(t *testing.T) {
 	if arg, ok := findCallArgNamed(leafCall, "__ctx_locale").(*ir.Ident); !ok || arg.Sym.In(pkg) != callerParam {
 		t.Errorf("leaf() inside caller passes %+v; want caller's own param", findCallArgNamed(leafCall, "__ctx_locale"))
 	}
-	if n := countContextReads(leaf.Block, ctx); n != 0 {
+	if n := countContextReads(pkg, leaf.Block, ctx); n != 0 {
 		t.Errorf("leaf body still has %d ContextRead nodes after pass", n)
 	}
 	_ = identifiesHiddenParam
@@ -992,7 +992,7 @@ func TestFuncBodyContextReadRewritten(t *testing.T) {
 		t.Fatalf("applyNoContext: %v", err)
 	}
 	// No ContextRead should remain in fn.Block.
-	if n := countContextReadsInBlock(fn.Block, ctx); n != 0 {
+	if n := countContextReadsInBlock(pkg, fn.Block, ctx); n != 0 {
 		t.Errorf("after pass: %d ContextRead nodes still in fn.Block", n)
 	}
 	ret, ok := fn.Block[0].(*ir.Return)
@@ -1022,8 +1022,8 @@ func TestIntrinsicFuncNotInReach(t *testing.T) {
 
 // countContextReadsInBlock counts ContextRead nodes anywhere in a stmt
 // slice — same as countContextReads but reused for func bodies.
-func countContextReadsInBlock(stmts []ir.Stmt, ctx *ir.Context) int {
-	return countContextReads(stmts, ctx)
+func countContextReadsInBlock(pkg *ir.Package, stmts []ir.Stmt, ctx *ir.Context) int {
+	return countContextReads(pkg, stmts, ctx)
 }
 
 // TestLowerProviders_InHandlers covers the handlers lowerInStmts reaches

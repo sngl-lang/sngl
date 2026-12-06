@@ -574,7 +574,7 @@ func reachableForeignFuncs(pkg *ir.Package) []*ir.Func {
 // lowers bodies nothing renders. A read counts because passContext rewrites
 // reads only in listed components, and one it missed panicked the emitter; so
 // does a provider, which it splices out of the same bodies.
-func overrideNeedsDeclFor(c *ir.Component, platform string) bool {
+func overrideNeedsDeclFor(pkg *ir.Package, c *ir.Component, platform string) bool {
 	if c == nil || platform == "" || c.PlatformOverrides == nil {
 		return false
 	}
@@ -586,7 +586,7 @@ func overrideNeedsDeclFor(c *ir.Component, platform string) bool {
 		return true
 	}
 	reads := map[*ir.Context]bool{}
-	collectContextReads(ov.Stmts, reads)
+	collectContextReads(pkg, ov.Stmts, reads)
 	return len(reads) > 0 || providesContext(ov.Stmts)
 }
 
@@ -612,7 +612,7 @@ func reachableForeignComponents(pkg *ir.Package, local map[*ir.Component]bool, p
 		// bodiless here. Judged so, it never joined the list, so a node of it
 		// that survived inlining had no declaration for a backend to emit --
 		// html called `__cf_timer(...)`, a factory nothing defined.
-		if len(c.Stmts) == 0 && len(c.Vars) == 0 && len(c.Funcs) == 0 && !overrideNeedsDeclFor(c, platform) {
+		if len(c.Stmts) == 0 && len(c.Vars) == 0 && len(c.Funcs) == 0 && !overrideNeedsDeclFor(pkg, c, platform) {
 			return
 		}
 		seen[c] = true

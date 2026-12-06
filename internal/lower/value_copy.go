@@ -43,7 +43,7 @@ func lowerValueCopy(pkg *ir.Package, _ Features, _ Options) error {
 		}
 	}
 	for _, f := range paramOwners(pkg) {
-		ownModifiedParams(f)
+		ownModifiedParams(pkg, f)
 	}
 	return nil
 }
@@ -94,14 +94,14 @@ const (
 // parameter the body only reads is the caller's value, uncopied, and one it
 // only replaces whole needs the local and no copy -- Kotlin's parameters
 // cannot be assigned.
-func ownModifiedParams(f *ir.Func) {
+func ownModifiedParams(pkg *ir.Package, f *ir.Func) {
 	var prelude []ir.Stmt
 	for _, p := range f.Params {
 		// A by-reference parameter is passRefParams'.
 		if p == nil || p.Variadic || !ir.HoldsValue(p.Type) || byRef(p) {
 			continue
 		}
-		w := writesTo(f.Block, p)
+		w := writesTo(pkg, f.Block, p)
 		if w == paramUnwritten {
 			continue
 		}
@@ -112,7 +112,7 @@ func ownModifiedParams(f *ir.Func) {
 			init = ir.ValueCopy(init)
 		}
 		_ = ir.RewriteExprs(f.Block, func(e ir.Expr) (ir.Expr, error) {
-			if id, ok := e.(*ir.Ident); ok && id.Sym.Raw == p {
+			if id, ok := e.(*ir.Ident); ok && id.Sym.In(pkg) == p {
 				return &ir.Ident{Name: own.Name, Sym: ir.SymRef(own), Type: id.Type}, nil
 			}
 			return e, nil
@@ -127,7 +127,7 @@ func ownModifiedParams(f *ir.Func) {
 // writesTo is the most a body does to p: an assignment or toggle rooted at
 // it, a mutating builtin called on it or on a part of it, or a loop binding
 // its elements with `&`, whose writes land in it.
-func writesTo(body []ir.Stmt, p *ir.Param) paramWrite {
+func writesTo(pkg *ir.Package, body []ir.Stmt, p *ir.Param) paramWrite {
 	most := paramUnwritten
 	note := func(w paramWrite) {
 		if w > most {
@@ -137,23 +137,23 @@ func writesTo(body []ir.Stmt, p *ir.Param) paramWrite {
 	_ = ir.Walk(body, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.Assign:
-			if id, ok := x.Target.(*ir.Ident); ok && id.Sym.Raw == p {
+			if id, ok := x.Target.(*ir.Ident); ok && id.Sym.In(pkg) == p {
 				note(paramReplaced)
-			} else if rootedAt(x.Target, p) {
+			} else if rootedAt(pkg, x.Target, p) {
 				note(paramModified)
 			}
 		case *ir.Toggle:
-			if rootedAt(x.Target, p) {
+			if rootedAt(pkg, x.Target, p) {
 				note(paramModified)
 			}
 		case *ir.Call:
-			if x.Func.Raw != nil && x.Func.Raw.Intrinsic != "" && len(x.Args) > 0 && rootedAt(x.Args[0].Value, p) {
-				if def, ok := ir.IntrinsicByName(x.Func.Raw.Intrinsic); ok && def.MutatesReceiver {
+			if x.Func.In(pkg) != nil && x.Func.In(pkg).Intrinsic != "" && len(x.Args) > 0 && rootedAt(pkg, x.Args[0].Value, p) {
+				if def, ok := ir.IntrinsicByName(x.Func.In(pkg).Intrinsic); ok && def.MutatesReceiver {
 					note(paramModified)
 				}
 			}
 		case *ir.For:
-			if x.RefElem && rootedAt(x.Iter, p) {
+			if x.RefElem && rootedAt(pkg, x.Iter, p) {
 				note(paramModified)
 			}
 		}
@@ -163,7 +163,7 @@ func writesTo(body []ir.Stmt, p *ir.Param) paramWrite {
 }
 
 // rootedAt reports whether e is p or a field or element path down from it.
-func rootedAt(e ir.Expr, p *ir.Param) bool {
+func rootedAt(pkg *ir.Package, e ir.Expr, p *ir.Param) bool {
 	for {
 		switch x := e.(type) {
 		case *ir.Select:
@@ -171,7 +171,7 @@ func rootedAt(e ir.Expr, p *ir.Param) bool {
 		case *ir.Index:
 			e = x.Operand
 		case *ir.Ident:
-			return x.Sym.Raw == p
+			return x.Sym.In(pkg) == p
 		default:
 			return false
 		}

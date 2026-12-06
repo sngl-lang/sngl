@@ -539,96 +539,96 @@ func seedAddressedVars(pkg *ir.Package) {
 	}
 	walkPackage(pkg, walkFuncs{
 		expr: func(e ir.Expr) ir.Expr {
-			seedAddressedVarsInExpr(e, pkg.AddressedVars)
+			seedAddressedVarsInExpr(pkg, e, pkg.AddressedVars)
 			return e
 		},
 		stmts: func(stmts []ir.Stmt) []ir.Stmt {
 			for _, s := range stmts {
-				seedAddressedVarsInStmt(s, pkg.AddressedVars)
+				seedAddressedVarsInStmt(pkg, s, pkg.AddressedVars)
 			}
 			return stmts
 		},
 	})
 }
 
-func seedAddressedVarsInExpr(e ir.Expr, set map[*ir.Var]bool) {
+func seedAddressedVarsInExpr(pkg *ir.Package, e ir.Expr, set map[*ir.Var]bool) {
 	if e == nil {
 		return
 	}
 	switch x := e.(type) {
 	case *ir.Unary:
 		if x.Op == ast.UnaryAddr {
-			if leaf := addressLeafVar(x.Operand); leaf != nil {
+			if leaf := addressLeafVar(pkg, x.Operand); leaf != nil {
 				set[leaf] = true
 			}
 		}
-		seedAddressedVarsInExpr(x.Operand, set)
+		seedAddressedVarsInExpr(pkg, x.Operand, set)
 	case *ir.Binary:
-		seedAddressedVarsInExpr(x.Left, set)
-		seedAddressedVarsInExpr(x.Right, set)
+		seedAddressedVarsInExpr(pkg, x.Left, set)
+		seedAddressedVarsInExpr(pkg, x.Right, set)
 	case *ir.Ternary:
-		seedAddressedVarsInExpr(x.Cond, set)
-		seedAddressedVarsInExpr(x.Then, set)
-		seedAddressedVarsInExpr(x.Else, set)
+		seedAddressedVarsInExpr(pkg, x.Cond, set)
+		seedAddressedVarsInExpr(pkg, x.Then, set)
+		seedAddressedVarsInExpr(pkg, x.Else, set)
 	case *ir.MatchExpr:
-		seedAddressedVarsInExpr(x.Subject, set)
+		seedAddressedVarsInExpr(pkg, x.Subject, set)
 		for _, arm := range x.Arms {
 			for _, p := range arm.Patterns {
-				seedAddressedVarsInExpr(p, set)
+				seedAddressedVarsInExpr(pkg, p, set)
 			}
-			seedAddressedVarsInExpr(arm.Value, set)
+			seedAddressedVarsInExpr(pkg, arm.Value, set)
 		}
 	case *ir.Call:
-		seedAddressedVarsInExpr(x.Receiver, set)
-		seedAddressedVarsInExpr(x.Callee, set)
+		seedAddressedVarsInExpr(pkg, x.Receiver, set)
+		seedAddressedVarsInExpr(pkg, x.Callee, set)
 		for i := range x.Args {
-			seedAddressedVarsInExpr(x.Args[i].Value, set)
+			seedAddressedVarsInExpr(pkg, x.Args[i].Value, set)
 		}
 		if x.ErrorHandler != nil && x.ErrorHandler.Func != nil {
 			for _, s := range x.ErrorHandler.Func.Block {
-				seedAddressedVarsInStmt(s, set)
+				seedAddressedVarsInStmt(pkg, s, set)
 			}
 		}
 	case *ir.Conversion:
-		seedAddressedVarsInExpr(x.Operand, set)
+		seedAddressedVarsInExpr(pkg, x.Operand, set)
 	case *ir.CConvert:
-		seedAddressedVarsInExpr(x.Operand, set)
+		seedAddressedVarsInExpr(pkg, x.Operand, set)
 	case *ir.Select:
-		seedAddressedVarsInExpr(x.Operand, set)
+		seedAddressedVarsInExpr(pkg, x.Operand, set)
 	case *ir.Index:
-		seedAddressedVarsInExpr(x.Operand, set)
-		seedAddressedVarsInExpr(x.Idx, set)
+		seedAddressedVarsInExpr(pkg, x.Operand, set)
+		seedAddressedVarsInExpr(pkg, x.Idx, set)
 	case *ir.ListLit:
 		for _, el := range x.Elems {
-			seedAddressedVarsInExpr(el, set)
+			seedAddressedVarsInExpr(pkg, el, set)
 		}
 	case *ir.StructLit:
 		for i := range x.Fields {
-			seedAddressedVarsInExpr(x.Fields[i].Value, set)
+			seedAddressedVarsInExpr(pkg, x.Fields[i].Value, set)
 		}
 	case *ir.Spread:
-		seedAddressedVarsInExpr(x.Operand, set)
+		seedAddressedVarsInExpr(pkg, x.Operand, set)
 	case *ir.Closure:
 		if x.State != nil {
 			for i := range x.State.Fields {
-				seedAddressedVarsInExpr(x.State.Fields[i].Value, set)
+				seedAddressedVarsInExpr(pkg, x.State.Fields[i].Value, set)
 			}
 		}
-		if x.Func.Raw != nil {
-			for _, s := range x.Func.Raw.Block {
-				seedAddressedVarsInStmt(s, set)
+		if x.Func.In(pkg) != nil {
+			for _, s := range x.Func.In(pkg).Block {
+				seedAddressedVarsInStmt(pkg, s, set)
 			}
 		}
 	case *ir.Lambda:
 		if x.Func != nil {
 			for _, s := range x.Func.Block {
-				seedAddressedVarsInStmt(s, set)
+				seedAddressedVarsInStmt(pkg, s, set)
 			}
 		}
 	case *ir.MapLitIR:
 		for _, en := range x.Entries {
-			seedAddressedVarsInExpr(en.Key, set)
-			seedAddressedVarsInExpr(en.Value, set)
+			seedAddressedVarsInExpr(pkg, en.Key, set)
+			seedAddressedVarsInExpr(pkg, en.Value, set)
 		}
 	case *ir.Ident, *ir.Literal, *ir.ContextRead, *ir.SlotEmpty:
 		// Terminal — no UnaryAddr to seed.
@@ -637,82 +637,82 @@ func seedAddressedVarsInExpr(e ir.Expr, set map[*ir.Var]bool) {
 	}
 }
 
-func seedAddressedVarsInStmt(s ir.Stmt, set map[*ir.Var]bool) {
+func seedAddressedVarsInStmt(pkg *ir.Package, s ir.Stmt, set map[*ir.Var]bool) {
 	switch n := s.(type) {
 	case *ir.Assign:
-		seedAddressedVarsInExpr(n.Target, set)
-		seedAddressedVarsInExpr(n.Value, set)
+		seedAddressedVarsInExpr(pkg, n.Target, set)
+		seedAddressedVarsInExpr(pkg, n.Value, set)
 	case *ir.LocalVar:
-		seedAddressedVarsInExpr(n.Init, set)
+		seedAddressedVarsInExpr(pkg, n.Init, set)
 		if n.CanvasNode != nil {
 			for _, t := range n.CanvasNode.Children {
-				seedAddressedVarsInStmt(t, set)
+				seedAddressedVarsInStmt(pkg, t, set)
 			}
 		}
 	case *ir.Return:
-		seedAddressedVarsInExpr(n.Value, set)
+		seedAddressedVarsInExpr(pkg, n.Value, set)
 	case *ir.If:
-		seedAddressedVarsInExpr(n.Cond, set)
+		seedAddressedVarsInExpr(pkg, n.Cond, set)
 		for _, t := range n.Body {
-			seedAddressedVarsInStmt(t, set)
+			seedAddressedVarsInStmt(pkg, t, set)
 		}
 		for _, t := range n.Else {
-			seedAddressedVarsInStmt(t, set)
+			seedAddressedVarsInStmt(pkg, t, set)
 		}
 	case *ir.Match:
-		seedAddressedVarsInExpr(n.Subject, set)
+		seedAddressedVarsInExpr(pkg, n.Subject, set)
 		for _, arm := range n.Arms {
 			for _, t := range arm.Body {
-				seedAddressedVarsInStmt(t, set)
+				seedAddressedVarsInStmt(pkg, t, set)
 			}
 		}
 	case *ir.For:
-		seedAddressedVarsInExpr(n.Iter, set)
+		seedAddressedVarsInExpr(pkg, n.Iter, set)
 		for _, t := range n.Body {
-			seedAddressedVarsInStmt(t, set)
+			seedAddressedVarsInStmt(pkg, t, set)
 		}
 		for _, t := range n.Else {
-			seedAddressedVarsInStmt(t, set)
+			seedAddressedVarsInStmt(pkg, t, set)
 		}
 	case *ir.NodeInst:
 		for i := range n.Props {
-			seedAddressedVarsInExpr(n.Props[i].Value, set)
+			seedAddressedVarsInExpr(pkg, n.Props[i].Value, set)
 		}
-		seedAddressedVarsInExpr(n.Key, set)
-		seedAddressedVarsInExpr(n.Ref, set)
+		seedAddressedVarsInExpr(pkg, n.Key, set)
+		seedAddressedVarsInExpr(pkg, n.Ref, set)
 		for _, t := range n.Children {
-			seedAddressedVarsInStmt(t, set)
+			seedAddressedVarsInStmt(pkg, t, set)
 		}
 		for i := range n.Handlers {
 			if n.Handlers[i].Func != nil {
 				for _, t := range n.Handlers[i].Func.Block {
-					seedAddressedVarsInStmt(t, set)
+					seedAddressedVarsInStmt(pkg, t, set)
 				}
 			}
 		}
 	case *ir.SlotInst:
 		for _, t := range n.Children {
-			seedAddressedVarsInStmt(t, set)
+			seedAddressedVarsInStmt(pkg, t, set)
 		}
 	case *ir.ErrorBoundary:
 		for _, t := range n.Children {
-			seedAddressedVarsInStmt(t, set)
+			seedAddressedVarsInStmt(pkg, t, set)
 		}
 		if n.Handler != nil && n.Handler.Func != nil {
 			for _, t := range n.Handler.Func.Block {
-				seedAddressedVarsInStmt(t, set)
+				seedAddressedVarsInStmt(pkg, t, set)
 			}
 		}
 	case *ir.Emit:
 		for i := range n.Args {
-			seedAddressedVarsInExpr(n.Args[i].Value, set)
+			seedAddressedVarsInExpr(pkg, n.Args[i].Value, set)
 		}
 	case *ir.CallStmt:
 		if n.Call != nil {
-			seedAddressedVarsInExpr(n.Call, set)
+			seedAddressedVarsInExpr(pkg, n.Call, set)
 		}
 	case *ir.Toggle:
-		seedAddressedVarsInExpr(n.Target, set)
+		seedAddressedVarsInExpr(pkg, n.Target, set)
 	case *ir.Break, *ir.Continue:
 		// A loop escape addresses nothing.
 	case *ir.CanvasRedrawStmt:
@@ -725,11 +725,11 @@ func seedAddressedVarsInStmt(s ir.Stmt, set map[*ir.Var]bool) {
 
 // addressLeafVar peels Select/Index off operand and returns the leaf *ir.Var
 // (or nil if the chain doesn't terminate at one).
-func addressLeafVar(e ir.Expr) *ir.Var {
+func addressLeafVar(pkg *ir.Package, e ir.Expr) *ir.Var {
 	for {
 		switch x := e.(type) {
 		case *ir.Ident:
-			if v, ok := x.Sym.Raw.(*ir.Var); ok {
+			if v, ok := x.Sym.In(pkg).(*ir.Var); ok {
 				return v
 			}
 			return nil

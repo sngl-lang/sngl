@@ -221,7 +221,7 @@ func (hb *handleBlocks) synthesize(stmts []ir.Stmt, kept map[*ir.Func]bool, hand
 	st := hb.st
 	comp := &ir.Component{Name: "__block" + strconv.Itoa(st.n), Family: ir.RefTo(fam)}
 	if fam == nil {
-		comp.Family = ir.RefTo(blockFamily(stmts))
+		comp.Family = ir.RefTo(blockFamily(st.pkg, stmts))
 	}
 	st.n++
 	inst := &ir.NodeInst{Name: comp.Name, Component: ir.RefTo(comp)}
@@ -230,24 +230,24 @@ func (hb *handleBlocks) synthesize(stmts []ir.Stmt, kept map[*ir.Func]bool, hand
 	_ = ir.Walk(stmts, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.NodeInst:
-			if isDrawShape(x) {
+			if isDrawShape(st.pkg, x) {
 				return nil
 			}
 			for i := range x.Handlers {
 				if !kept[x.Handlers[i].Func] {
-					liftHandler(&x.Handlers[i], l, nil, inner)
+					liftHandler(st.pkg, &x.Handlers[i], l, nil, inner)
 				}
 			}
 		case *ir.ErrorBoundary:
 			if x.Handler != nil && !kept[x.Handler.Func] {
-				liftHandler(x.Handler, l, nil, inner)
+				liftHandler(st.pkg, x.Handler, l, nil, inner)
 			}
 		}
 		return nil
 	})
 	local := declaredWithin(stmts)
 	for fn := range kept {
-		relayWrites(fn, l, local)
+		relayWrites(st.pkg, fn, l, local)
 		for _, p := range fn.Params {
 			local[p] = true
 		}
@@ -263,7 +263,7 @@ func (hb *handleBlocks) synthesize(stmts []ir.Stmt, kept map[*ir.Func]bool, hand
 
 // blockFamily is the family of what stmts renders: the one node's, or the
 // family every node is a member of where they are several.
-func blockFamily(stmts []ir.Stmt) *ir.Component {
+func blockFamily(pkg *ir.Package, stmts []ir.Stmt) *ir.Component {
 	var fam *ir.Component
 	ir.WalkView(stmts, func(s ir.Stmt) bool {
 		n, ok := s.(*ir.NodeInst)
@@ -271,7 +271,7 @@ func blockFamily(stmts []ir.Stmt) *ir.Component {
 			return true
 		}
 		if fam == nil {
-			fam = nodeFamily(n)
+			fam = nodeFamily(pkg, n)
 		}
 		return false
 	})
@@ -336,13 +336,13 @@ func relayed(place ir.Expr, bound map[ir.Symbol]bool) bool {
 // again, which on android is its next recomposition, so `tries += 1; seen =
 // tries` read the value before. A call mutating its receiver hands on its
 // arguments, and the site makes the call.
-func relayWrites(fn *ir.Func, l *lift, local map[ir.Symbol]bool) {
+func relayWrites(pkg *ir.Package, fn *ir.Func, l *lift, local map[ir.Symbol]bool) {
 	bound := boundIn(fn, local)
 	fn.Block = ir.RewriteBlocks(fn.Block, func(stmts []ir.Stmt) []ir.Stmt {
 		wrote := map[ir.Symbol]*ir.Var{}
 		out := make([]ir.Stmt, 0, len(stmts))
 		for _, s := range stmts {
-			readWrote(s, wrote)
+			readWrote(pkg, s, wrote)
 			raise := func(params []*ir.Param, site []ir.Stmt, args []ir.CallArg) *ir.Emit {
 				name := "__on" + strconv.Itoa(l.events)
 				l.events++
@@ -368,14 +368,14 @@ func relayWrites(fn *ir.Func, l *lift, local map[ir.Symbol]bool) {
 					continue
 				}
 				cur := ir.Expr(id)
-				if w := wrote[id.Sym.Raw]; w != nil {
+				if w := wrote[id.Sym.In(pkg)]; w != nil {
 					cur = &ir.Ident{Name: w.Name, Type: w.Type, Sym: ir.SymRef(w), Synthesized: true}
 				}
 				tmp := &ir.Var{Name: name + wroteMark, Type: p.Type, Synthesized: true}
 				out = append(out,
 					&ir.LocalVar{Name: tmp.Name, Type: tmp.Type, Init: computeAssignNewVal(cur, x.Op, x.Value, p.Type), Sym: tmp},
 					raise([]*ir.Param{p}, []ir.Stmt{&ir.Assign{AST: x.AST, Target: x.Target, Value: read}}, []ir.CallArg{{Value: &ir.Ident{Name: tmp.Name, Type: tmp.Type, Sym: ir.SymRef(tmp), Synthesized: true}}}))
-				wrote[id.Sym.Raw] = tmp
+				wrote[id.Sym.In(pkg)] = tmp
 				continue
 			case *ir.Toggle:
 				if !relayed(x.Target, bound) {
@@ -411,7 +411,7 @@ func relayWrites(fn *ir.Func, l *lift, local map[ir.Symbol]bool) {
 
 // readWrote points s's reads of each var wrote holds a local for at that
 // local. A write's place is no read.
-func readWrote(s ir.Stmt, wrote map[ir.Symbol]*ir.Var) {
+func readWrote(pkg *ir.Package, s ir.Stmt, wrote map[ir.Symbol]*ir.Var) {
 	if len(wrote) == 0 {
 		return
 	}
@@ -424,7 +424,7 @@ func readWrote(s ir.Stmt, wrote map[ir.Symbol]*ir.Var) {
 	})
 	_ = ir.Walk(s, func(n ir.Node) error {
 		if id, ok := n.(*ir.Ident); ok && !targets[id] {
-			if w := wrote[id.Sym.Raw]; w != nil {
+			if w := wrote[id.Sym.In(pkg)]; w != nil {
 				id.Name, id.Sym, id.Synthesized = w.Name, ir.SymRef(w), true
 			}
 		}

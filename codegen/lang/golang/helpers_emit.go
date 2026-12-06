@@ -147,13 +147,13 @@ func helpersNeeded(pkg *ir.Package) HelperSet {
 	// passHoistState moves a root component's vars onto the window it lifts.
 	for _, o := range ir.Owners(pkg) {
 		for _, v := range o.Vars {
-			recordInitHelpers(&h, v.Type, v.Init)
+			recordInitHelpers(pkg, &h, v.Type, v.Init)
 		}
 		for _, c := range o.Consts {
-			recordInitHelpers(&h, c.Type, c.Init)
+			recordInitHelpers(pkg, &h, c.Type, c.Init)
 		}
 		for _, f := range o.Funcs {
-			recordFuncHelpers(&h, f)
+			recordFuncHelpers(pkg, &h, f)
 		}
 	}
 	// The loops above miss exprs that live only in the rendered visual tree
@@ -468,12 +468,12 @@ func recordTypeHelpers(h *HelperSet, t *ir.Type) {
 // than the literal's -- the fold that settled `date("2026-05-09")` leaves a
 // plain string behind, so neither half says on its own that a helper is
 // wanted.
-func recordInitHelpers(h *HelperSet, t *ir.Type, init ir.Expr) {
+func recordInitHelpers(pkg *ir.Package, h *HelperSet, t *ir.Type, init ir.Expr) {
 	recordTypeHelpers(h, t)
 	if _, isLit := init.(*ir.Literal); isLit {
 		recordValueHelpers(h, t)
 	}
-	recordExprHelpers(h, init)
+	recordExprHelpers(pkg, h, init)
 }
 
 // recordValueHelpers is the same question asked where a value of the type is
@@ -509,16 +509,16 @@ func namesTimePackage(t *ir.Type) bool {
 	return false
 }
 
-func recordExprHelpers(h *HelperSet, e ir.Expr) {
+func recordExprHelpers(pkg *ir.Package, h *HelperSet, e ir.Expr) {
 	if e != nil {
-		recordHelpers(h, e)
+		recordHelpers(pkg, h, e)
 	}
 }
 
 // recordHelpers records what everything under root needs: a literal's or a
 // conversion's value, a local's declared type and each function's
 // signature, the functions a closure, a lambda or a handler holds included.
-func recordHelpers(h *HelperSet, root any) {
+func recordHelpers(pkg *ir.Package, h *HelperSet, root any) {
 	sig := func(f *ir.Func) {
 		if f == nil {
 			return
@@ -551,7 +551,7 @@ func recordHelpers(h *HelperSet, root any) {
 			sig(n.Func)
 		case *ir.Closure:
 			// The walk reaches a closure's state and not its function.
-			recordFuncHelpers(h, n.Func.Raw)
+			recordFuncHelpers(pkg, h, n.Func.In(pkg))
 		case *ir.NodeInst:
 			for _, hd := range n.Handlers {
 				sig(hd.Func)
@@ -565,7 +565,7 @@ func recordHelpers(h *HelperSet, root any) {
 	})
 }
 
-func recordFuncHelpers(h *HelperSet, f *ir.Func) {
+func recordFuncHelpers(pkg *ir.Package, h *HelperSet, f *ir.Func) {
 	if f == nil {
 		return
 	}
@@ -575,9 +575,9 @@ func recordFuncHelpers(h *HelperSet, f *ir.Func) {
 		}
 	}
 	recordTypeHelpers(h, f.Return)
-	recordStmtHelpers(h, f.Block)
+	recordStmtHelpers(pkg, h, f.Block)
 }
 
-func recordStmtHelpers(h *HelperSet, stmts []ir.Stmt) {
-	recordHelpers(h, stmts)
+func recordStmtHelpers(pkg *ir.Package, h *HelperSet, stmts []ir.Stmt) {
+	recordHelpers(pkg, h, stmts)
 }

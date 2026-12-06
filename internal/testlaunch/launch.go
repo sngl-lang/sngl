@@ -214,7 +214,7 @@ func launchOneGroup(ctx context.Context, cfg Config, launcher codegen.TestLaunch
 
 	// The launcher compiles outside the language node's own command, so it is
 	// handed the options with their defaults as this build reads them.
-	launchOpts, err := build.ResolveOptions(build.Target{Lang: LangIdent(lang), Platform: plat.PlatformIdentifier(), Options: opts, Release: cfg.Release})
+	launchOpts, err := build.ResolveOptions(pkg, build.Target{Lang: LangIdent(lang), Platform: plat.PlatformIdentifier(), Options: opts, Release: cfg.Release})
 	if err != nil {
 		return nil, err
 	}

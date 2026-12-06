@@ -23,9 +23,9 @@ const spanStyleProp = "spanStyle"
 // twice and the browser keeps the last, which is the box style silently
 // winning over the words. It is also what keeps the client render and the
 // server render from drifting: both ask this.
-func nodeInlineCSS(n *ir.NodeInst) string {
+func nodeInlineCSS(pkg *ir.Package, n *ir.NodeInst) string {
 	css := staticCSS(codegen.NodeProp(n, "style"))
-	if span := spanStyleCSS(n); span != "" {
+	if span := spanStyleCSS(pkg, n); span != "" {
 		if css != "" {
 			css += ";"
 		}
@@ -47,7 +47,7 @@ func nodeInlineCSS(n *ir.NodeInst) string {
 // state means, and written it put two declarations on every token of a code
 // sample. The other three are the ones whose zero would be a choice: a size of
 // nought, a color nobody can see, and a decoration that is off.
-func spanStyleCSS(n *ir.NodeInst) string {
+func spanStyleCSS(pkg *ir.Package, n *ir.NodeInst) string {
 	sl, ok := codegen.NodeProp(n, spanStyleProp).(*ir.StructLit)
 	if !ok {
 		return ""

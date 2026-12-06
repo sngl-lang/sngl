@@ -82,36 +82,36 @@ type LoopTimer struct {
 // that arms its schedules outside the tree and so has to keep one per copy of
 // the loops around it. The gates are the conditions around it, inside the
 // loops and out.
-func CollectLoopTimers(stmts []ir.Stmt) []LoopTimer {
+func CollectLoopTimers(pkg *ir.Package, stmts []ir.Stmt) []LoopTimer {
 	var out []LoopTimer
-	collectLoopTimers(stmts, nil, nil, &out)
+	collectLoopTimers(pkg, stmts, nil, nil, &out)
 	return out
 }
 
-func collectLoopTimers(stmts []ir.Stmt, gates []ir.Expr, loops []*ir.For, out *[]LoopTimer) {
+func collectLoopTimers(pkg *ir.Package, stmts []ir.Stmt, gates []ir.Expr, loops []*ir.For, out *[]LoopTimer) {
 	for _, s := range stmts {
 		switch n := s.(type) {
 		case *ir.NodeInst:
-			if ir.IsTimerPrimitive(n.Component.Raw) {
+			if ir.IsTimerPrimitive(n.Component.In(pkg)) {
 				if t, ok := timerOf(n, gates); ok && len(loops) > 0 {
 					*out = append(*out, LoopTimer{ScheduledTimer: t, Loops: loops})
 				}
 				continue
 			}
-			collectLoopTimers(n.Children, gates, loops, out)
+			collectLoopTimers(pkg, n.Children, gates, loops, out)
 		case *ir.For:
-			collectLoopTimers(n.Body, gates, append(loops[:len(loops):len(loops)], n), out)
+			collectLoopTimers(pkg, n.Body, gates, append(loops[:len(loops):len(loops)], n), out)
 		case *ir.If:
-			collectLoopTimers(n.Body, append(gates[:len(gates):len(gates)], n.Cond), loops, out)
-			collectLoopTimers(n.Else, append(gates[:len(gates):len(gates)], notExpr(n.Cond)), loops, out)
+			collectLoopTimers(pkg, n.Body, append(gates[:len(gates):len(gates)], n.Cond), loops, out)
+			collectLoopTimers(pkg, n.Else, append(gates[:len(gates):len(gates)], notExpr(n.Cond)), loops, out)
 		case *ir.Match:
 			for i, arm := range n.Arms {
-				collectLoopTimers(arm.Body, append(gates[:len(gates):len(gates)], n.Taken(i)), loops, out)
+				collectLoopTimers(pkg, arm.Body, append(gates[:len(gates):len(gates)], n.Taken(i)), loops, out)
 			}
 		case *ir.SlotInst:
-			collectLoopTimers(n.Children, gates, loops, out)
+			collectLoopTimers(pkg, n.Children, gates, loops, out)
 		case *ir.ErrorBoundary:
-			collectLoopTimers(n.Children, gates, loops, out)
+			collectLoopTimers(pkg, n.Children, gates, loops, out)
 		}
 	}
 }

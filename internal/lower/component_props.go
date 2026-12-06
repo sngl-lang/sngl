@@ -62,8 +62,8 @@ func lowerComponentProps(pkg *ir.Package, _ Features, opts Options) error {
 		if c == root || !c.RuntimeInstance {
 			continue
 		}
-		setters := promoteProps(c)
-		settleOnSet(c, setters, pkg.Mounts, pkg.PropReports)
+		setters := promoteProps(pkg, c)
+		settleOnSet(pkg, c, setters, pkg.Mounts, pkg.PropReports)
 	}
 	return nil
 }
@@ -90,7 +90,7 @@ var passAsyncProps = pass{
 		root := rootComponent(pkg, opts)
 		for _, c := range pkg.Components {
 			if c != root && c.RuntimeInstance {
-				colorAsyncProps(c, asyncProps(pkg, c))
+				colorAsyncProps(pkg, c, asyncProps(pkg, c))
 			}
 		}
 		return nil
@@ -106,7 +106,7 @@ func asyncProps(pkg *ir.Package, c *ir.Component) map[string]bool {
 			return nil
 		}
 		for _, a := range ni.Props {
-			if a.Name != "" && handsAsync(a.Value) {
+			if a.Name != "" && handsAsync(pkg, a.Value) {
 				waits[a.Name] = true
 			}
 		}
@@ -116,10 +116,10 @@ func asyncProps(pkg *ir.Package, c *ir.Component) map[string]bool {
 }
 
 // handsAsync reports whether e is a function that waits when it is called.
-func handsAsync(e ir.Expr) bool {
+func handsAsync(pkg *ir.Package, e ir.Expr) bool {
 	switch x := e.(type) {
 	case *ir.Ident:
-		if f, ok := x.Sym.Raw.(*ir.Func); ok && f.IsAsync {
+		if f, ok := x.Sym.In(pkg).(*ir.Func); ok && f.IsAsync {
 			return true
 		}
 	case *ir.Lambda:
@@ -127,7 +127,7 @@ func handsAsync(e ir.Expr) bool {
 			return true
 		}
 	case *ir.Closure:
-		if waitsWhenCalled(x.Func.Raw) {
+		if waitsWhenCalled(x.Func.In(pkg)) {
 			return true
 		}
 	}
@@ -145,7 +145,7 @@ func waitsWhenCalled(f *ir.Func) bool {
 // that waits, which is what passAsyncOffload and JavaScript's await read off a
 // call through a value (ir.CallsAsyncValue). The cell passComponentProps
 // promotes it to takes the prop's type.
-func colorAsyncProps(c *ir.Component, waits map[string]bool) {
+func colorAsyncProps(pkg *ir.Package, c *ir.Component, waits map[string]bool) {
 	if len(waits) == 0 {
 		return
 	}
@@ -164,7 +164,7 @@ func colorAsyncProps(c *ir.Component, waits map[string]bool) {
 	}
 	_ = ir.Walk(c, func(n ir.Node) error {
 		if id, ok := n.(*ir.Ident); ok {
-			if t := colored[id.Sym.Raw]; t != nil {
+			if t := colored[id.Sym.In(pkg)]; t != nil {
 				id.Type = t
 			}
 		}
@@ -178,7 +178,7 @@ func colorAsyncProps(c *ir.Component, waits map[string]bool) {
 // parameter nothing could write. A prop's value is the only sign it was
 // written, as on the interpreter, so a setter handed what the prop already
 // holds reports nothing where the two compare.
-func settleOnSet(c *ir.Component, setters, mounts []*ir.Func, reports map[*ir.Param][]ir.PropReport) {
+func settleOnSet(pkg *ir.Package, c *ir.Component, setters, mounts []*ir.Func, reports map[*ir.Param][]ir.PropReport) {
 	var settles []*ir.Func
 	for _, f := range c.Funcs {
 		if slices.Contains(mounts, f) {
@@ -195,19 +195,19 @@ func settleOnSet(c *ir.Component, setters, mounts []*ir.Func, reports map[*ir.Pa
 		if !ok {
 			continue
 		}
-		cell, ok := id.Sym.Raw.(*ir.Var)
+		cell, ok := id.Sym.In(pkg).(*ir.Var)
 		if !ok {
 			continue
 		}
 		var called []*ir.Func
 		for _, settle := range settles {
-			if readsThroughCalls(settle.Block, cell) {
+			if readsThroughCalls(pkg, settle.Block, cell) {
 				setter.Block = append(setter.Block, callOf(settle))
 				called = append(called, settle)
 			}
 		}
 		init, _ := cell.Init.(*ir.Ident)
-		param, _ := init.Sym.Raw.(*ir.Param)
+		param, _ := init.Sym.In(pkg).(*ir.Param)
 		if len(reports[param]) == 0 {
 			continue
 		}
@@ -234,7 +234,7 @@ func settleOnSet(c *ir.Component, setters, mounts []*ir.Func, reports map[*ir.Pa
 }
 
 // readsThroughCalls reports whether stmts, or a func they call, read v.
-func readsThroughCalls(stmts []ir.Stmt, v *ir.Var) bool {
+func readsThroughCalls(pkg *ir.Package, stmts []ir.Stmt, v *ir.Var) bool {
 	seen := map[*ir.Func]bool{}
 	var reads func(root any) bool
 	reads = func(root any) bool {
@@ -242,11 +242,11 @@ func readsThroughCalls(stmts []ir.Stmt, v *ir.Var) bool {
 		_ = ir.Walk(root, func(n ir.Node) error {
 			switch x := n.(type) {
 			case *ir.Ident:
-				if x.Sym.Raw == ir.Symbol(v) {
+				if x.Sym.In(pkg) == ir.Symbol(v) {
 					found = true
 				}
 			case *ir.Call:
-				if f := x.Func.Raw; f != nil && !seen[f] {
+				if f := x.Func.In(pkg); f != nil && !seen[f] {
 					seen[f] = true
 					found = found || reads(f.Block)
 				}
@@ -272,7 +272,7 @@ func readsThroughCalls(stmts []ir.Stmt, v *ir.Var) bool {
 // render function takes an instance's props as parameters, read a Model field
 // that does not exist. As a prop it is a parameter on bubbletea and, through
 // promoteProps, a cell with a setter on the instance runtimes.
-func contextProps(c *ir.Component) {
+func contextProps(pkg *ir.Package, c *ir.Component) {
 	renames := map[ir.Symbol]string{}
 	symRenames := map[ir.Symbol]ir.Symbol{}
 	kept := c.Vars[:0]
@@ -295,13 +295,13 @@ func contextProps(c *ir.Component) {
 		f.Block = renameIdents(f.Block, renames, symRenames)
 	}
 	for _, v := range c.Vars {
-		v.Init = renameInExpr(v.Init, renames, symRenames)
+		v.Init = renameInExpr(pkg, v.Init, renames, symRenames)
 	}
 }
 
 // promoteProps turns each of c's props into a var initialized from the
 // parameter, rewrites the body to read the var, and gives each one a setter.
-func promoteProps(c *ir.Component) []*ir.Func {
+func promoteProps(pkg *ir.Package, c *ir.Component) []*ir.Func {
 	if c == nil || len(c.Props) == 0 {
 		return nil
 	}
@@ -345,7 +345,7 @@ func promoteProps(c *ir.Component) []*ir.Func {
 		f.Block = renameIdents(f.Block, renames, symRenames)
 	}
 	for _, v := range c.Vars {
-		v.Init = renameInExpr(v.Init, renames, symRenames)
+		v.Init = renameInExpr(pkg, v.Init, renames, symRenames)
 	}
 
 	// Ahead of the component's own vars, because a var initializer may read a
@@ -388,7 +388,7 @@ func propSetter(p *ir.Prop, v *ir.Var) *ir.Func {
 // setterGuard is the return propSetter put first in fn, or nil: the value
 // it compares is fn's last parameter, a record's setter taking the record
 // before it, and what follows the return may since have become its else.
-func setterGuard(fn *ir.Func) *ir.If {
+func setterGuard(pkg *ir.Package, fn *ir.Func) *ir.If {
 	if len(fn.Block) == 0 {
 		return nil
 	}
@@ -404,7 +404,7 @@ func setterGuard(fn *ir.Func) *ir.If {
 		return nil
 	}
 	arg, ok := eq.Right.(*ir.Ident)
-	if !ok || len(fn.Params) == 0 || arg.Sym.Raw != ir.Symbol(fn.Params[len(fn.Params)-1]) {
+	if !ok || len(fn.Params) == 0 || arg.Sym.In(pkg) != ir.Symbol(fn.Params[len(fn.Params)-1]) {
 		return nil
 	}
 	return guard

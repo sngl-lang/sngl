@@ -331,7 +331,7 @@ func (s *constSpec) stmts(stmts []ir.Stmt, sc ir.DynScope) []ir.Stmt {
 	if err := ir.RewriteScoped(stmts, sc, w.rewrite); err != nil {
 		panic(err)
 	}
-	return spliceConstProviders(stmts)
+	return spliceConstProviders(s.pkg, stmts)
 }
 
 func (s *constSpec) expr(e ir.Expr, sc ir.DynScope) ir.Expr {
@@ -495,17 +495,17 @@ func (w *constWalker) rewrite(n ir.Node, sc ir.DynScope) (ir.Node, error) {
 
 // spliceConstProviders replaces each const ContextProvider in any block under
 // stmts with its children, leaving runtime providers standing for passContext.
-func spliceConstProviders(stmts []ir.Stmt) []ir.Stmt {
+func spliceConstProviders(pkg *ir.Package, stmts []ir.Stmt) []ir.Stmt {
 	return ir.RewriteBlocks(stmts, func(block []ir.Stmt) []ir.Stmt {
 		if !slices.ContainsFunc(block, func(s ir.Stmt) bool {
 			p, ok := s.(*ir.ContextProvider)
-			return ok && p.Ref.Raw.Const
+			return ok && p.Ref.In(pkg).Const
 		}) {
 			return block
 		}
 		out := make([]ir.Stmt, 0, len(block))
 		for _, st := range block {
-			if p, ok := st.(*ir.ContextProvider); ok && p.Ref.Raw.Const {
+			if p, ok := st.(*ir.ContextProvider); ok && p.Ref.In(pkg).Const {
 				out = append(out, p.Children...)
 				continue
 			}

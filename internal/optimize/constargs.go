@@ -21,7 +21,7 @@ import (
 // literal and reports one that does not get there.
 func foldConstArg(value ir.Expr, pos ast.Pos, what string, ctx *evalCtx) ir.Expr {
 	folded := foldOwned(value, ctx)
-	if IsLiteralTree(folded) || namesConstParam(folded) {
+	if IsLiteralTree(ctx.pkg, folded) || namesConstParam(ctx.pkg, folded) {
 		return folded
 	}
 	if ctx != nil && ctx.err == nil {
@@ -38,7 +38,7 @@ func foldConstArg(value ir.Expr, pos ast.Pos, what string, ctx *evalCtx) ir.Expr
 // argument is after folding. A conversion of one counts -- the checker wraps an
 // argument in the coercion its parameter asks for, and a coerced literal is
 // still one value the build knows.
-func IsLiteralTree(e ir.Expr) bool {
+func IsLiteralTree(pkg *ir.Package, e ir.Expr) bool {
 	switch x := e.(type) {
 	case *ir.Literal:
 		return true
@@ -48,29 +48,29 @@ func IsLiteralTree(e ir.Expr) bool {
 	case *ir.Select:
 		// `Color.red`: a member of an enum reached through its type.
 		if id, ok := x.Operand.(*ir.Ident); ok {
-			_, isEnum := id.Sym.Raw.(*ir.EnumDef)
+			_, isEnum := id.Sym.In(pkg).(*ir.EnumDef)
 			return isEnum
 		}
 		return false
 	case *ir.Conversion:
-		return IsLiteralTree(x.Operand)
+		return IsLiteralTree(pkg, x.Operand)
 	case *ir.ListLit:
 		for _, el := range x.Elems {
-			if !IsLiteralTree(el) {
+			if !IsLiteralTree(pkg, el) {
 				return false
 			}
 		}
 		return true
 	case *ir.StructLit:
 		for _, f := range x.Fields {
-			if !IsLiteralTree(f.Value) {
+			if !IsLiteralTree(pkg, f.Value) {
 				return false
 			}
 		}
 		return true
 	case *ir.MapLitIR:
 		for _, kv := range x.Entries {
-			if !IsLiteralTree(kv.Key) || !IsLiteralTree(kv.Value) {
+			if !IsLiteralTree(pkg, kv.Key) || !IsLiteralTree(pkg, kv.Value) {
 				return false
 			}
 		}
@@ -81,11 +81,11 @@ func IsLiteralTree(e ir.Expr) bool {
 
 // namesConstParam reports whether e reads a const parameter: a value that is a
 // constant at every call site, and not yet the one at this site.
-func namesConstParam(e ir.Expr) bool {
+func namesConstParam(pkg *ir.Package, e ir.Expr) bool {
 	found := false
 	_ = ir.WalkExprs(e, func(x ir.Expr) error {
 		if id, ok := x.(*ir.Ident); ok {
-			if p, ok := id.Sym.Raw.(*ir.Param); ok && p.Const {
+			if p, ok := id.Sym.In(pkg).(*ir.Param); ok && p.Const {
 				found = true
 				return ir.SkipAll
 			}
@@ -104,15 +104,15 @@ func constPropOf(comp *ir.Component, name string) *ir.Prop {
 }
 
 // constParamOf is the const parameter a call argument is bound to, or nil.
-func constParamOf(call *ir.Call, i int) *ir.Param {
-	if call == nil || call.Func.Raw == nil || i >= len(call.Args) {
+func constParamOf(pkg *ir.Package, call *ir.Call, i int) *ir.Param {
+	if call == nil || call.Func.In(pkg) == nil || i >= len(call.Args) {
 		return nil
 	}
 	name := call.Args[i].Name
 	if name == "" {
 		return nil
 	}
-	for _, p := range call.Func.Raw.Params {
+	for _, p := range call.Func.In(pkg).Params {
 		if p.Name == name && p.Const {
 			return p
 		}

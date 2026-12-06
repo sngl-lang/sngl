@@ -77,7 +77,7 @@ func lowerNodeEscape(pkg *ir.Package, _ Features, _ Options) error {
 	groupOf := map[*scopeRefInfo]*ir.Component{}
 	addScope := func(stmts []ir.Stmt, sink *map[string]bool) {
 		s := newScopeRefInfo(sink)
-		collectScopeRefs(stmts, s)
+		collectScopeRefs(pkg, stmts, s)
 		start := len(scopes)
 		flatten(s)
 		for _, sc := range scopes[start:] {
@@ -156,11 +156,11 @@ func isSynthNodeID(id string) bool { return strings.HasPrefix(id, "__n") }
 // synthesized `__nN`, whatever initializes it -- a reactive slot's reconcile
 // opens each position with `var __nN <Comp> = null` -- and a reconcile's
 // locals under the id the program gave the instance (reconcileLocal).
-func createdNodeID(lv *ir.LocalVar) string {
+func createdNodeID(pkg *ir.Package, lv *ir.LocalVar) string {
 	if lv == nil {
 		return ""
 	}
-	if isSynthNodeID(lv.Name) || reconcileLocal(lv) {
+	if isSynthNodeID(lv.Name) || reconcileLocal(pkg, lv) {
 		return lv.Name
 	}
 	return ""
@@ -169,9 +169,9 @@ func createdNodeID(lv *ir.LocalVar) string {
 // reconcileLocal reports whether lv is one of the locals a slot's instance
 // reconcile declares under the id the program gave the instance: its
 // position, the instance it builds, and the root it binds.
-func reconcileLocal(lv *ir.LocalVar) bool {
-	if c, ok := lv.Init.(*ir.Call); ok && c.Func.Raw != nil {
-		return c.Func.Raw.Intrinsic == ir.NodeOpCreateComponent || c.Func.Raw.Intrinsic == ir.NodeOpComponentRoot
+func reconcileLocal(pkg *ir.Package, lv *ir.LocalVar) bool {
+	if c, ok := lv.Init.(*ir.Call); ok && c.Func.In(pkg) != nil {
+		return c.Func.In(pkg).Intrinsic == ir.NodeOpCreateComponent || c.Func.In(pkg).Intrinsic == ir.NodeOpComponentRoot
 	}
 	if lv.Sym == nil || !lv.Sym.Synthesized || lv.Type == nil || lv.Type.Kind != ir.TypeInstance {
 		return false
@@ -181,74 +181,74 @@ func reconcileLocal(lv *ir.LocalVar) bool {
 
 // scopeFromFuncBody builds a scope for a nested inline closure/lambda's Func
 // body, sinking its local-ref result onto the lambda Func's LocalRefs.
-func scopeFromFuncBody(f *ir.Func) *scopeRefInfo {
+func scopeFromFuncBody(pkg *ir.Package, f *ir.Func) *scopeRefInfo {
 	s := newScopeRefInfo(&f.Lowered.LocalRefs)
-	collectScopeRefs(f.Block, s)
+	collectScopeRefs(pkg, f.Block, s)
 	return s
 }
 
 // collectScopeRefs walks one scope's statements (NOT descending into nested
 // Lambda/Closure func bodies — those are their own emitted scopes) and
 // records created and used widget ref ids into info.
-func collectScopeRefs(stmts []ir.Stmt, info *scopeRefInfo) {
+func collectScopeRefs(pkg *ir.Package, stmts []ir.Stmt, info *scopeRefInfo) {
 	for _, s := range stmts {
-		collectScopeRefsStmt(s, info)
+		collectScopeRefsStmt(pkg, s, info)
 	}
 }
 
-func collectScopeRefsStmt(s ir.Stmt, info *scopeRefInfo) {
+func collectScopeRefsStmt(pkg *ir.Package, s ir.Stmt, info *scopeRefInfo) {
 	switch n := s.(type) {
 	case *ir.LocalVar:
-		if id := createdNodeID(n); id != "" {
+		if id := createdNodeID(pkg, n); id != "" {
 			info.created[id] = true
 		}
-		collectScopeRefsExpr(n.Init, info)
+		collectScopeRefsExpr(pkg, n.Init, info)
 	case *ir.Assign:
-		collectScopeRefsExpr(n.Target, info)
-		collectScopeRefsExpr(n.Value, info)
+		collectScopeRefsExpr(pkg, n.Target, info)
+		collectScopeRefsExpr(pkg, n.Value, info)
 	case *ir.Return:
-		collectScopeRefsExpr(n.Value, info)
+		collectScopeRefsExpr(pkg, n.Value, info)
 	case *ir.If:
-		collectScopeRefsExpr(n.Cond, info)
-		collectScopeRefs(n.Body, info)
-		collectScopeRefs(n.Else, info)
+		collectScopeRefsExpr(pkg, n.Cond, info)
+		collectScopeRefs(pkg, n.Body, info)
+		collectScopeRefs(pkg, n.Else, info)
 	case *ir.Match:
-		collectScopeRefsExpr(n.Subject, info)
+		collectScopeRefsExpr(pkg, n.Subject, info)
 		for _, arm := range n.Arms {
 			for _, p := range arm.Patterns {
-				collectScopeRefsExpr(p, info)
+				collectScopeRefsExpr(pkg, p, info)
 			}
-			collectScopeRefs(arm.Body, info)
+			collectScopeRefs(pkg, arm.Body, info)
 		}
 	case *ir.For:
-		collectScopeRefsExpr(n.Iter, info)
-		collectScopeRefs(n.Body, info)
-		collectScopeRefs(n.Else, info)
+		collectScopeRefsExpr(pkg, n.Iter, info)
+		collectScopeRefs(pkg, n.Body, info)
+		collectScopeRefs(pkg, n.Else, info)
 	case *ir.NodeInst:
 		// A surviving NodeInst — its props/children may reference refs.
 		// Children are still tree-shaped here only in pre-declarative passes;
 		// after passDeclarative they are flattened. Walk defensively.
 		for i := range n.Props {
-			collectScopeRefsExpr(n.Props[i].Value, info)
+			collectScopeRefsExpr(pkg, n.Props[i].Value, info)
 		}
-		collectScopeRefsExpr(n.Key, info)
-		collectScopeRefsExpr(n.Ref, info)
-		collectScopeRefs(ir.WidgetChildren(n), info)
+		collectScopeRefsExpr(pkg, n.Key, info)
+		collectScopeRefsExpr(pkg, n.Ref, info)
+		collectScopeRefs(pkg, ir.WidgetChildren(n), info)
 	case *ir.SlotInst:
-		collectScopeRefs(n.Children, info)
+		collectScopeRefs(pkg, n.Children, info)
 	case *ir.ErrorBoundary:
-		collectScopeRefs(n.Children, info)
+		collectScopeRefs(pkg, n.Children, info)
 	case *ir.Emit:
 		for i := range n.Args {
-			collectScopeRefsExpr(n.Args[i].Value, info)
+			collectScopeRefsExpr(pkg, n.Args[i].Value, info)
 		}
 	case *ir.CallStmt:
-		collectScopeRefsExpr(n.Call, info)
+		collectScopeRefsExpr(pkg, n.Call, info)
 	case *ir.Toggle:
-		collectScopeRefsExpr(n.Target, info)
+		collectScopeRefsExpr(pkg, n.Target, info)
 	case *ir.ContextProvider:
-		collectScopeRefsExpr(n.Value, info)
-		collectScopeRefs(n.Children, info)
+		collectScopeRefsExpr(pkg, n.Value, info)
+		collectScopeRefs(pkg, n.Children, info)
 	case *ir.CanvasRedrawStmt:
 		// No widget ref operands.
 	default:
@@ -257,7 +257,7 @@ func collectScopeRefsStmt(s ir.Stmt, info *scopeRefInfo) {
 	}
 }
 
-func collectScopeRefsExpr(e ir.Expr, info *scopeRefInfo) {
+func collectScopeRefsExpr(pkg *ir.Package, e ir.Expr, info *scopeRefInfo) {
 	if e == nil {
 		return
 	}
@@ -268,63 +268,63 @@ func collectScopeRefsExpr(e ir.Expr, info *scopeRefInfo) {
 		// function is an escape whichever flag the ident happens to carry.
 		// Every name is noted, since a reconcile's are the program's ids, but a
 		// function's parameter is no node, though it may share a node's name.
-		if _, param := x.Sym.Raw.(*ir.Param); !param {
+		if _, param := x.Sym.In(pkg).(*ir.Param); !param {
 			info.used[x.Name] = true
 		}
 	case *ir.Binary:
-		collectScopeRefsExpr(x.Left, info)
-		collectScopeRefsExpr(x.Right, info)
+		collectScopeRefsExpr(pkg, x.Left, info)
+		collectScopeRefsExpr(pkg, x.Right, info)
 	case *ir.Unary:
-		collectScopeRefsExpr(x.Operand, info)
+		collectScopeRefsExpr(pkg, x.Operand, info)
 	case *ir.Ternary:
-		collectScopeRefsExpr(x.Cond, info)
-		collectScopeRefsExpr(x.Then, info)
-		collectScopeRefsExpr(x.Else, info)
+		collectScopeRefsExpr(pkg, x.Cond, info)
+		collectScopeRefsExpr(pkg, x.Then, info)
+		collectScopeRefsExpr(pkg, x.Else, info)
 	case *ir.MatchExpr:
-		collectScopeRefsExpr(x.Subject, info)
+		collectScopeRefsExpr(pkg, x.Subject, info)
 		for _, arm := range x.Arms {
 			for _, p := range arm.Patterns {
-				collectScopeRefsExpr(p, info)
+				collectScopeRefsExpr(pkg, p, info)
 			}
-			collectScopeRefsExpr(arm.Value, info)
+			collectScopeRefsExpr(pkg, arm.Value, info)
 		}
 	case *ir.Call:
-		collectScopeRefsExpr(x.Receiver, info)
-		collectScopeRefsExpr(x.Callee, info)
+		collectScopeRefsExpr(pkg, x.Receiver, info)
+		collectScopeRefsExpr(pkg, x.Callee, info)
 		for i := range x.Args {
-			collectScopeRefsExpr(x.Args[i].Value, info)
+			collectScopeRefsExpr(pkg, x.Args[i].Value, info)
 		}
 	case *ir.Conversion:
-		collectScopeRefsExpr(x.Operand, info)
+		collectScopeRefsExpr(pkg, x.Operand, info)
 	case *ir.CConvert:
-		collectScopeRefsExpr(x.Operand, info)
+		collectScopeRefsExpr(pkg, x.Operand, info)
 	case *ir.Select:
-		collectScopeRefsExpr(x.Operand, info)
+		collectScopeRefsExpr(pkg, x.Operand, info)
 	case *ir.Index:
-		collectScopeRefsExpr(x.Operand, info)
-		collectScopeRefsExpr(x.Idx, info)
+		collectScopeRefsExpr(pkg, x.Operand, info)
+		collectScopeRefsExpr(pkg, x.Idx, info)
 	case *ir.ListLit:
 		for _, el := range x.Elems {
-			collectScopeRefsExpr(el, info)
+			collectScopeRefsExpr(pkg, el, info)
 		}
 	case *ir.StructLit:
 		for i := range x.Fields {
-			collectScopeRefsExpr(x.Fields[i].Value, info)
+			collectScopeRefsExpr(pkg, x.Fields[i].Value, info)
 		}
 	case *ir.Spread:
-		collectScopeRefsExpr(x.Operand, info)
+		collectScopeRefsExpr(pkg, x.Operand, info)
 	case *ir.MapLitIR:
 		for _, en := range x.Entries {
-			collectScopeRefsExpr(en.Key, info)
-			collectScopeRefsExpr(en.Value, info)
+			collectScopeRefsExpr(pkg, en.Key, info)
+			collectScopeRefsExpr(pkg, en.Value, info)
 		}
 	case *ir.Closure:
-		if x.Func.Raw != nil {
-			info.nested = append(info.nested, scopeFromFuncBody(x.Func.Raw))
+		if x.Func.In(pkg) != nil {
+			info.nested = append(info.nested, scopeFromFuncBody(pkg, x.Func.In(pkg)))
 		}
 	case *ir.Lambda:
 		if x.Func != nil {
-			info.nested = append(info.nested, scopeFromFuncBody(x.Func))
+			info.nested = append(info.nested, scopeFromFuncBody(pkg, x.Func))
 		}
 	case *ir.Literal, *ir.ContextRead:
 		// Terminal — no refs.

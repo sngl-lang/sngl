@@ -94,7 +94,7 @@ func isScalar(t *ir.Type) bool {
 // foldCallArg folds argument i of call.
 func foldCallArg(call *ir.Call, i int, ctx *evalCtx) ir.Expr {
 	arg := call.Args[i]
-	if p := constParamOf(call, i); p != nil {
+	if p := constParamOf(ctx.pkg, call, i); p != nil {
 		pos := arg.NamePos
 		if !pos.IsSet() {
 			pos = callPos(call)

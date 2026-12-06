@@ -101,7 +101,7 @@ func (st *reactivityState) newSlotInstance(node *ir.NodeInst) *slotInstance {
 		inst.seen = &ir.Var{Name: name("_seen"), Type: counts, Synthesized: true}
 	}
 	st.owner.addVar(inst.live)
-	for _, p := range constructProps(node) {
+	for _, p := range constructProps(st.pkg, node) {
 		t := propValueType(comp, p.Name)
 		held := ir.ListOf(t)
 		if key != nil {
@@ -299,13 +299,13 @@ func funcNamed(funcs []*ir.Func, name string) *ir.Func {
 // comparison would both be dead weight, and leaving them out is what keeps a
 // site that binds only constants lowering exactly as it did before the mark
 // existed.
-func constructProps(n *ir.NodeInst) []*ir.Arg {
-	if n == nil || n.Component.Raw == nil {
+func constructProps(pkg *ir.Package, n *ir.NodeInst) []*ir.Arg {
+	if n == nil || n.Component.In(pkg) == nil {
 		return nil
 	}
 	var out []*ir.Arg
 	for i, p := range n.Props {
-		if p.Name == "" || !propIsConstruct(n.Component.Raw, p.Name) {
+		if p.Name == "" || !propIsConstruct(n.Component.In(pkg), p.Name) {
 			continue
 		}
 		if _, ok := p.Value.(*ir.Literal); ok {
@@ -756,7 +756,7 @@ func (st *reactivityState) recreateStatic(n *ir.NodeInst, declSt *declarativeSta
 		built.Props = append(built.Props, ir.Arg{
 			Name:    p.Name,
 			NamePos: p.NamePos,
-			Value:   rewriteIdentsToCaptures(p.Value, rewrite),
+			Value:   rewriteIdentsToCaptures(st.pkg, p.Value, rewrite),
 		})
 	}
 
@@ -902,6 +902,6 @@ func componentAbsorbs(comp *ir.Component, prop string) bool {
 
 // isInstanceNode reports whether a node in a slot body is a component
 // instantiation the build renders at run time.
-func isInstanceNode(n *ir.NodeInst) bool {
-	return n != nil && n.Component.Raw != nil && hasRealComponentBody(n.Component.Raw)
+func isInstanceNode(pkg *ir.Package, n *ir.NodeInst) bool {
+	return n != nil && n.Component.In(pkg) != nil && hasRealComponentBody(n.Component.In(pkg))
 }

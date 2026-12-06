@@ -110,7 +110,7 @@ func (vc *irViewContext) emitIRStmt(s ir.Stmt) {
 // ternary's temp hoisted out of a prop that then folded away -- a Layout's
 // `boxed`, computed from a copy of its Style whose other fields it never
 // read -- which Go refuses to declare.
-func unreadLocals(stmts []ir.Stmt) map[ir.Symbol]bool {
+func unreadLocals(pkg *ir.Package, stmts []ir.Stmt) map[ir.Symbol]bool {
 	declared := map[ir.Symbol]bool{}
 	read := map[ir.Symbol]bool{}
 	written := map[ir.Expr]bool{}
@@ -125,8 +125,8 @@ func unreadLocals(stmts []ir.Stmt) map[ir.Symbol]bool {
 				written[x.Target] = true
 			}
 		case *ir.Ident:
-			if !written[x] && x.Sym.Raw != nil {
-				read[x.Sym.Raw] = true
+			if !written[x] && x.Sym.In(pkg) != nil {
+				read[x.Sym.In(pkg)] = true
 			}
 		}
 		return nil
@@ -163,7 +163,7 @@ func emitIRView(b *strings.Builder, info *irAnalysis, ctx *codegen.CodegenCtx, g
 		gc:       gc,
 		ctx:      ctx,
 		shows:    info.settles,
-		unread:   unreadLocals(bodyStmts),
+		unread:   unreadLocals(ctx.Pkg, bodyStmts),
 		widgets:  info.widgets,
 		availW:   "tui.Avail(m.width)",
 		availH:   "m.height",
@@ -278,7 +278,7 @@ func emitIRComponentMethod(b *strings.Builder, cc *codegen.ComponentCtx, ctx *co
 		inComponent: true,
 		availW:      availW,
 		shows:       shows,
-		unread:      unreadLocals(cc.Body),
+		unread:      unreadLocals(ctx.Pkg, cc.Body),
 		scrolls:     info.scrolls,
 		hasFocus:    info.hasFocus,
 	}

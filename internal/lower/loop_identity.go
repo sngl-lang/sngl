@@ -155,7 +155,7 @@ func (st *loopIdentityState) identified(fs *ir.For, elemSym *ir.LoopVar, elemT *
 	count := &ir.Var{Name: "__n", Type: ir.TypInt, Synthesized: true}
 	xRef := func() *ir.Ident { return &ir.Ident{Name: x.Name, Type: elemT, Sym: ir.SymRef(x), Synthesized: true} }
 
-	identity := renameInExpr(deepCloneExpr(fs.Identity), map[ir.Symbol]string{elemSym: x.Name}, map[ir.Symbol]ir.Symbol{elemSym: x})
+	identity := renameInExpr(st.pkg, deepCloneExpr(fs.Identity), map[ir.Symbol]string{elemSym: x.Name}, map[ir.Symbol]ir.Symbol{elemSym: x})
 	body := []ir.Stmt{
 		&ir.LocalVar{Name: id.Name, Type: ir.TypString, Sym: id, Init: &ir.Call{
 			Type: ir.TypString,

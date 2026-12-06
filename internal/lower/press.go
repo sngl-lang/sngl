@@ -90,7 +90,7 @@ func windowPresses(pkg *ir.Package, body []ir.Stmt, callsite *ir.NodeInst) {
 			if ir.ReportsAtRoot(body, c.Event) {
 				return nil
 			}
-			node := emittingNode(body, c.Event)
+			node := emittingNode(pkg, body, c.Event)
 			if node == nil {
 				return nil
 			}
@@ -112,7 +112,7 @@ func windowPresses(pkg *ir.Package, body []ir.Stmt, callsite *ir.NodeInst) {
 
 // emittingNode is the first node of body outside any loop whose handler
 // emits event with nothing.
-func emittingNode(body []ir.Stmt, event string) *ir.NodeInst {
+func emittingNode(pkg *ir.Package, body []ir.Stmt, event string) *ir.NodeInst {
 	var node *ir.NodeInst
 	var walk func(stmts []ir.Stmt)
 	walk = func(stmts []ir.Stmt) {
@@ -123,7 +123,7 @@ func emittingNode(body []ir.Stmt, event string) *ir.NodeInst {
 			if _, loop := s.(*ir.For); loop {
 				continue
 			}
-			if x, ok := s.(*ir.NodeInst); ok && x.Component.Raw != nil {
+			if x, ok := s.(*ir.NodeInst); ok && x.Component.In(pkg) != nil {
 				for _, h := range x.Handlers {
 					if h.Func != nil && emitsBare(h.Func.Block, event) {
 						node = x
@@ -276,9 +276,9 @@ func NameRecordPresses(pkg *ir.Package, body []ir.Stmt, callsite *ir.NodeInst) (
 		}
 		key := strings.Join(p.Slots, "__") + "@" + p.Event
 		if _, done := found[key]; !done {
-			n, fires := recordNode(body, p.Slots, p.Event)
+			n, fires := recordNode(pkg, body, p.Slots, p.Event)
 			if n == nil {
-				forwardPick(p, body, callsite)
+				forwardPick(pkg, p, body, callsite)
 				continue
 			}
 			id := callsite.ID + "__" + strings.Join(p.Slots, "__")
@@ -322,7 +322,7 @@ func NameRecordPresses(pkg *ir.Package, body []ir.Stmt, callsite *ir.NodeInst) (
 // html's window writes `ui.menubar(items=menu)`, whose body draws the entries
 // -- by naming the node and picking from that node's slot instead, so the
 // press is named where its body is spliced.
-func forwardPick(p *ir.RecordPick, body []ir.Stmt, callsite *ir.NodeInst) {
+func forwardPick(pkg *ir.Package, p *ir.RecordPick, body []ir.Stmt, callsite *ir.NodeInst) {
 	var fwd *ir.NodeInst
 	var slot string
 	var walk func(stmts []ir.Stmt)
@@ -334,10 +334,10 @@ func forwardPick(p *ir.RecordPick, body []ir.Stmt, callsite *ir.NodeInst) {
 			if _, loop := s.(*ir.For); loop {
 				continue
 			}
-			if n, ok := s.(*ir.NodeInst); ok && n.Component.Raw != nil {
+			if n, ok := s.(*ir.NodeInst); ok && n.Component.In(pkg) != nil {
 				for _, a := range n.Props {
 					if id, ok := a.Value.(*ir.Ident); ok && id.Name == p.Slots[0] {
-						if _, isParam := id.Sym.Raw.(*ir.Param); isParam {
+						if _, isParam := id.Sym.In(pkg).(*ir.Param); isParam {
 							fwd, slot = n, a.Name
 							return
 						}
@@ -355,10 +355,10 @@ func forwardPick(p *ir.RecordPick, body []ir.Stmt, callsite *ir.NodeInst) {
 	}
 	if fwd.ID == "" {
 		fwd.ID = callsite.ID + "__" + p.Slots[0]
-		fwd.Handle = &ir.Var{Name: fwd.ID, Type: fwd.Component.Raw.SymType(), IsConst: true, NodeHandle: true}
+		fwd.Handle = &ir.Var{Name: fwd.ID, Type: fwd.Component.In(pkg).SymType(), IsConst: true, NodeHandle: true}
 	}
 	root := *p.Root
-	root.Field, root.Type = fwd.ID, fwd.Component.Raw.SymType()
+	root.Field, root.Type = fwd.ID, fwd.Component.In(pkg).SymType()
 	p.Root = &root
 	p.Slots = append([]string{slot}, p.Slots[1:]...)
 }
@@ -414,7 +414,7 @@ func recordPath(r ir.Expr) (root *ir.Select, slots []string, idx []ir.Expr) {
 // indexed loop over the slot's prop, and one over each record's slot below it
 // -- whose handler fires event on the innermost loop's record, and the
 // handler's name.
-func recordNode(body []ir.Stmt, slots []string, event string) (*ir.NodeInst, string) {
+func recordNode(pkg *ir.Package, body []ir.Stmt, slots []string, event string) (*ir.NodeInst, string) {
 	var node *ir.NodeInst
 	var fires string
 	var walk func(stmts []ir.Stmt, loops []*ir.For)
@@ -423,12 +423,12 @@ func recordNode(body []ir.Stmt, slots []string, event string) (*ir.NodeInst, str
 			if node != nil {
 				return
 			}
-			if f, ok := s.(*ir.For); ok && len(loops) < len(slots) && overSlot(f, loops, slots[len(loops)]) {
+			if f, ok := s.(*ir.For); ok && len(loops) < len(slots) && overSlot(pkg, f, loops, slots[len(loops)]) {
 				walk(f.Body, append(slices.Clip(loops), f))
 				continue
 			}
 			if x, ok := s.(*ir.NodeInst); ok && len(loops) == len(slots) {
-				if h := firesRecordEvent(x, loops[len(loops)-1], event); h != "" {
+				if h := firesRecordEvent(pkg, x, loops[len(loops)-1], event); h != "" {
 					node, fires = x, h
 					return
 				}
@@ -444,17 +444,17 @@ func recordNode(body []ir.Stmt, slots []string, event string) (*ir.NodeInst, str
 
 // overSlot reports whether f walks slot with an index: the component's own
 // slot at the top, and the slot of the record the loop around it binds below.
-func overSlot(f *ir.For, loops []*ir.For, slot string) bool {
+func overSlot(pkg *ir.Package, f *ir.For, loops []*ir.For, slot string) bool {
 	if ir.DeriveIterKind(f) != ir.IterIndexed || f.KeySym == nil || f.ValueSym == nil {
 		return false
 	}
 	switch it := f.Iter.(type) {
 	case *ir.Ident:
-		_, isParam := it.Sym.Raw.(*ir.Param)
+		_, isParam := it.Sym.In(pkg).(*ir.Param)
 		return len(loops) == 0 && isParam && it.Name == slot
 	case *ir.Select:
 		id, ok := it.Operand.(*ir.Ident)
-		return ok && len(loops) > 0 && it.Field == slot && id.Sym.Raw == ir.Symbol(loops[len(loops)-1].ValueSym)
+		return ok && len(loops) > 0 && it.Field == slot && id.Sym.In(pkg) == ir.Symbol(loops[len(loops)-1].ValueSym)
 	}
 	return false
 }
@@ -463,14 +463,14 @@ func overSlot(f *ir.For, loops []*ir.For, slot string) bool {
 // f binds, or "click" where a callback taking nothing does -- android's menu
 // entry is a composable handed an `onClick` -- since that is what calls one;
 // or "".
-func firesRecordEvent(n *ir.NodeInst, f *ir.For, event string) string {
+func firesRecordEvent(pkg *ir.Package, n *ir.NodeInst, f *ir.For, event string) string {
 	for _, h := range n.Handlers {
-		if h.Func != nil && callsRecordEvent(h.Func.Block, f, event) {
+		if h.Func != nil && callsRecordEvent(pkg, h.Func.Block, f, event) {
 			return h.Name
 		}
 	}
 	for _, p := range n.Props {
-		if l, ok := p.Value.(*ir.Lambda); ok && l.Func != nil && len(l.Func.Params) == 0 && callsRecordEvent(l.Func.Block, f, event) {
+		if l, ok := p.Value.(*ir.Lambda); ok && l.Func != nil && len(l.Func.Params) == 0 && callsRecordEvent(pkg, l.Func.Block, f, event) {
 			return "click"
 		}
 	}
@@ -478,7 +478,7 @@ func firesRecordEvent(n *ir.NodeInst, f *ir.For, event string) string {
 }
 
 // callsRecordEvent reports whether block calls event on the record f binds.
-func callsRecordEvent(block []ir.Stmt, f *ir.For, event string) bool {
+func callsRecordEvent(pkg *ir.Package, block []ir.Stmt, f *ir.For, event string) bool {
 	fires := false
 	_ = ir.Walk(block, func(x ir.Node) error {
 		c, ok := x.(*ir.Call)
@@ -489,7 +489,7 @@ func callsRecordEvent(block []ir.Stmt, f *ir.For, event string) bool {
 		if !ok || sel.Field != event {
 			return nil
 		}
-		if id, ok := sel.Operand.(*ir.Ident); ok && id.Sym.Raw == ir.Symbol(f.ValueSym) {
+		if id, ok := sel.Operand.(*ir.Ident); ok && id.Sym.In(pkg) == ir.Symbol(f.ValueSym) {
 			fires = true
 		}
 		return nil

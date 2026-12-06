@@ -26,11 +26,11 @@ func IsCodecCall(c *ir.Call) bool {
 // IsLifetimeCall reports whether c calls one of sngl:async's lifetime or
 // queue ids, which each language answers from the runtime its codec calls
 // use.
-func IsLifetimeCall(c *ir.Call) bool {
-	if c == nil || c.Func.Raw == nil {
+func IsLifetimeCall(pkg *ir.Package, c *ir.Call) bool {
+	if c == nil || c.Func.In(pkg) == nil {
 		return false
 	}
-	switch c.Func.Raw.Intrinsic {
+	switch c.Func.In(pkg).Intrinsic {
 	case "async.begin", "async.end", "async.ended", "async.queueOpen", "async.queueSend", "async.queueClose":
 		return true
 	}

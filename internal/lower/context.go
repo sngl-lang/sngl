@@ -138,7 +138,7 @@ func collectReachableExternalFuncs(pkg *ir.Package) []*ir.Func {
 	}
 
 	seedFrom := func(root any) {
-		for _, call := range callsIn(root) {
+		for _, call := range callsIn(pkg, root) {
 			if call.fn != nil {
 				visit(call.fn)
 			}
@@ -268,7 +268,7 @@ func computeReachability(pkg *ir.Package, extraFuncs []*ir.Func) Reachable {
 	funcs := contextFuncs(pkg, extraFuncs)
 
 	for _, fn := range funcs {
-		for ctx := range directContextReads(fn.Block) {
+		for ctx := range directContextReads(pkg, fn.Block) {
 			reach.Funcs[ctx][fn] = true
 		}
 	}
@@ -276,20 +276,20 @@ func computeReachability(pkg *ir.Package, extraFuncs []*ir.Func) Reachable {
 	// until nothing changes.
 	compCalls := make([][]callEdge, len(pkg.Components))
 	for i, comp := range pkg.Components {
-		compCalls[i] = callsIn(comp.Stmts)
+		compCalls[i] = callsIn(pkg, comp.Stmts)
 		for _, v := range comp.Vars {
-			compCalls[i] = append(compCalls[i], callsIn(v.Init)...)
+			compCalls[i] = append(compCalls[i], callsIn(pkg, v.Init)...)
 		}
 	}
 	funcCalls := make([][]callEdge, len(funcs))
 	for i, fn := range funcs {
-		funcCalls[i] = callsIn(fn.Block)
+		funcCalls[i] = callsIn(pkg, fn.Block)
 	}
 	for _, comp := range pkg.Components {
 		out := map[*ir.Context]bool{}
-		collectContextReads(comp.Stmts, out)
+		collectContextReads(pkg, comp.Stmts, out)
 		for _, v := range comp.Vars {
-			collectContextReads(v.Init, out)
+			collectContextReads(pkg, v.Init, out)
 		}
 		for ctx := range out {
 			reach.Components[ctx][comp] = true
@@ -334,9 +334,9 @@ func computeReachability(pkg *ir.Package, extraFuncs []*ir.Func) Reachable {
 // computeReachability propagates, and not counting reads under a provider for
 // the same context, which that provider answers rather than the scope being
 // scanned.
-func directContextReads(stmts []ir.Stmt) map[*ir.Context]bool {
+func directContextReads(pkg *ir.Package, stmts []ir.Stmt) map[*ir.Context]bool {
 	out := map[*ir.Context]bool{}
-	collectContextReads(stmts, out)
+	collectContextReads(pkg, stmts, out)
 	return out
 }
 
@@ -353,11 +353,11 @@ func directContextReads(stmts []ir.Stmt) map[*ir.Context]bool {
 // whole subtree. The component holding it was never marked as a reader and
 // the read survived the pass to reach codegen as a bare *ir.ContextRead
 // (testdata/context_read_under_other_provider.txtar).
-func collectContextReads(root any, out map[*ir.Context]bool) {
+func collectContextReads(pkg *ir.Package, root any, out map[*ir.Context]bool) {
 	// The callback never returns a real error, so neither does this.
 	_ = ir.WalkScoped(root, ir.DynScope{}, func(n ir.Node, s ir.DynScope) error {
-		if x, ok := n.(*ir.ContextRead); ok && !s.Binds(x.Ref.Raw) {
-			out[x.Ref.Raw] = true
+		if x, ok := n.(*ir.ContextRead); ok && !s.Binds(x.Ref.In(pkg)) {
+			out[x.Ref.In(pkg)] = true
 		}
 		return nil
 	})
@@ -369,25 +369,25 @@ func collectContextReads(root any, out map[*ir.Context]bool) {
 // there. The scope binds nothing at root and has no slot table, so content
 // written into a slot is the caller's: a provider the callee wraps the slot in
 // is answered where the content's hidden arguments are threaded, not here.
-func callsIn(root any) []callEdge {
+func callsIn(pkg *ir.Package, root any) []callEdge {
 	var calls []callEdge
 	_ = ir.WalkScoped(root, ir.DynScope{}, func(n ir.Node, s ir.DynScope) error {
 		switch x := n.(type) {
 		case *ir.NodeInst:
-			if x.Component.Raw != nil {
-				calls = append(calls, callEdge{comp: x.Component.Raw, scope: s})
+			if x.Component.In(pkg) != nil {
+				calls = append(calls, callEdge{comp: x.Component.In(pkg), scope: s})
 			}
 		case *ir.Call:
-			if x.Func.Raw != nil {
-				calls = append(calls, callEdge{fn: x.Func.Raw, scope: s})
+			if x.Func.In(pkg) != nil {
+				calls = append(calls, callEdge{fn: x.Func.In(pkg), scope: s})
 			}
 		case *ir.Closure:
-			calls = append(calls, callEdge{fn: x.Func.Raw, scope: s})
+			calls = append(calls, callEdge{fn: x.Func.In(pkg), scope: s})
 		case *ir.Ident:
 			// A function taken as a value is bound where it is taken
 			// (funcValueUnder), so the scope taking it reads what it reads:
 			// `fetch=lookup` under a provider passes the provider's value.
-			if fn, ok := x.Sym.Raw.(*ir.Func); ok {
+			if fn, ok := x.Sym.In(pkg).(*ir.Func); ok {
 				calls = append(calls, callEdge{fn: fn, scope: s})
 			}
 		}
@@ -955,7 +955,7 @@ func hasCallArgNamed(args []ir.CallArg, name string) bool {
 // miss writes one.
 //
 // Only a value that is safe to evaluate at every read (substitutable).
-func providedContextVars(comp *ir.Component, args []ir.Arg) map[*ir.Var]ir.Expr {
+func providedContextVars(pkg *ir.Package, comp *ir.Component, args []ir.Arg) map[*ir.Var]ir.Expr {
 	var out map[*ir.Var]ir.Expr
 	for _, v := range comp.Vars {
 		if !v.Synthesized || !strings.HasPrefix(v.Name, "__ctx_") {
@@ -974,13 +974,13 @@ func providedContextVars(comp *ir.Component, args []ir.Arg) map[*ir.Var]ir.Expr 
 	return out
 }
 
-func substituteVars(stmts []ir.Stmt, vals map[*ir.Var]ir.Expr) []ir.Stmt {
+func substituteVars(pkg *ir.Package, stmts []ir.Stmt, vals map[*ir.Var]ir.Expr) []ir.Stmt {
 	if len(vals) == 0 {
 		return stmts
 	}
 	w := newExprWalker(func(e ir.Expr) ir.Expr {
 		if id, ok := e.(*ir.Ident); ok {
-			if v, ok := id.Sym.Raw.(*ir.Var); ok {
+			if v, ok := id.Sym.In(pkg).(*ir.Var); ok {
 				if val, ok := vals[v]; ok {
 					return deepCloneExpr(val)
 				}
@@ -991,11 +991,11 @@ func substituteVars(stmts []ir.Stmt, vals map[*ir.Var]ir.Expr) []ir.Stmt {
 	return w.stmts(stmts)
 }
 
-func substituteVarsExpr(e ir.Expr, vals map[*ir.Var]ir.Expr) ir.Expr {
+func substituteVarsExpr(pkg *ir.Package, e ir.Expr, vals map[*ir.Var]ir.Expr) ir.Expr {
 	if e == nil || len(vals) == 0 {
 		return e
 	}
-	tmp := substituteVars([]ir.Stmt{&ir.LocalVar{Init: e}}, vals)
+	tmp := substituteVars(pkg, []ir.Stmt{&ir.LocalVar{Init: e}}, vals)
 	return tmp[0].(*ir.LocalVar).Init
 }
 

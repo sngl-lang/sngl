@@ -96,9 +96,9 @@ func propsRecordType(comp *ir.Component, fields []ir.FieldInit) *ir.Type {
 }
 
 // nodeFamily is the family n's component is a member of, or nil.
-func nodeFamily(n *ir.NodeInst) *ir.Component {
-	if n == nil || n.Component.Raw == nil {
+func nodeFamily(pkg *ir.Package, n *ir.NodeInst) *ir.Component {
+	if n == nil || n.Component.In(pkg) == nil {
 		return nil
 	}
-	return n.Component.Raw.Family.Raw
+	return n.Component.In(pkg).Family.In(pkg)
 }

@@ -47,7 +47,7 @@ func lowerEnum(pkg *ir.Package, _ Features, _ Options) error {
 	}
 
 	rewrite := func(e ir.Expr) ir.Expr {
-		return rewriteEnumExpr(e, memberOrdinal)
+		return rewriteEnumExpr(pkg, e, memberOrdinal)
 	}
 	walkPackage(pkg, walkFuncs{
 		expr:  rewrite,
@@ -56,7 +56,7 @@ func lowerEnum(pkg *ir.Package, _ Features, _ Options) error {
 	return nil
 }
 
-func rewriteEnumExpr(e ir.Expr, memberOrdinal func(*ir.EnumDef, string) (int, bool)) ir.Expr {
+func rewriteEnumExpr(pkg *ir.Package, e ir.Expr, memberOrdinal func(*ir.EnumDef, string) (int, bool)) ir.Expr {
 	if e == nil {
 		return nil
 	}
@@ -74,37 +74,37 @@ func rewriteEnumExpr(e ir.Expr, memberOrdinal func(*ir.EnumDef, string) (int, bo
 	case *ir.Select:
 		// Qualified access: Status.active. Operand is the enum decl Ident.
 		if id, ok := x.Operand.(*ir.Ident); ok {
-			if decl, ok := id.Sym.Raw.(*ir.EnumDef); ok {
+			if decl, ok := id.Sym.In(pkg).(*ir.EnumDef); ok {
 				if ord, ok := memberOrdinal(decl, x.Field); ok {
 					return intLiteral(ord)
 				}
 			}
 		}
-		x.Operand = rewriteEnumExpr(x.Operand, memberOrdinal)
+		x.Operand = rewriteEnumExpr(pkg, x.Operand, memberOrdinal)
 	case *ir.Binary:
-		x.Left = rewriteEnumExpr(x.Left, memberOrdinal)
-		x.Right = rewriteEnumExpr(x.Right, memberOrdinal)
+		x.Left = rewriteEnumExpr(pkg, x.Left, memberOrdinal)
+		x.Right = rewriteEnumExpr(pkg, x.Right, memberOrdinal)
 	case *ir.Unary:
-		x.Operand = rewriteEnumExpr(x.Operand, memberOrdinal)
+		x.Operand = rewriteEnumExpr(pkg, x.Operand, memberOrdinal)
 	case *ir.Ternary:
-		x.Cond = rewriteEnumExpr(x.Cond, memberOrdinal)
-		x.Then = rewriteEnumExpr(x.Then, memberOrdinal)
-		x.Else = rewriteEnumExpr(x.Else, memberOrdinal)
+		x.Cond = rewriteEnumExpr(pkg, x.Cond, memberOrdinal)
+		x.Then = rewriteEnumExpr(pkg, x.Then, memberOrdinal)
+		x.Else = rewriteEnumExpr(pkg, x.Else, memberOrdinal)
 	case *ir.MatchExpr:
-		x.Subject = rewriteEnumExpr(x.Subject, memberOrdinal)
+		x.Subject = rewriteEnumExpr(pkg, x.Subject, memberOrdinal)
 		for _, arm := range x.Arms {
 			for i := range arm.Patterns {
-				arm.Patterns[i] = rewriteEnumExpr(arm.Patterns[i], memberOrdinal)
+				arm.Patterns[i] = rewriteEnumExpr(pkg, arm.Patterns[i], memberOrdinal)
 			}
-			arm.Value = rewriteEnumExpr(arm.Value, memberOrdinal)
+			arm.Value = rewriteEnumExpr(pkg, arm.Value, memberOrdinal)
 		}
 	case *ir.Call:
 		if x.Receiver != nil {
-			x.Receiver = rewriteEnumExpr(x.Receiver, memberOrdinal)
+			x.Receiver = rewriteEnumExpr(pkg, x.Receiver, memberOrdinal)
 		}
-		decl := enumFormatted(x)
+		decl := enumFormatted(pkg, x)
 		for i := range x.Args {
-			x.Args[i].Value = rewriteEnumExpr(x.Args[i].Value, memberOrdinal)
+			x.Args[i].Value = rewriteEnumExpr(pkg, x.Args[i].Value, memberOrdinal)
 		}
 		if decl != nil {
 			return memberName(decl, x.Args[0].Value)
@@ -114,41 +114,41 @@ func rewriteEnumExpr(e ir.Expr, memberOrdinal func(*ir.EnumDef, string) (int, bo
 		if x.Type != nil && x.Type.Kind == ir.TypeString {
 			decl = namedEnum(x.Operand.ExprType())
 		}
-		x.Operand = rewriteEnumExpr(x.Operand, memberOrdinal)
+		x.Operand = rewriteEnumExpr(pkg, x.Operand, memberOrdinal)
 		if decl != nil {
 			return memberName(decl, x.Operand)
 		}
 	case *ir.CConvert:
-		x.Operand = rewriteEnumExpr(x.Operand, memberOrdinal)
+		x.Operand = rewriteEnumExpr(pkg, x.Operand, memberOrdinal)
 	case *ir.Index:
-		x.Operand = rewriteEnumExpr(x.Operand, memberOrdinal)
-		x.Idx = rewriteEnumExpr(x.Idx, memberOrdinal)
+		x.Operand = rewriteEnumExpr(pkg, x.Operand, memberOrdinal)
+		x.Idx = rewriteEnumExpr(pkg, x.Idx, memberOrdinal)
 	case *ir.ListLit:
 		for i := range x.Elems {
-			x.Elems[i] = rewriteEnumExpr(x.Elems[i], memberOrdinal)
+			x.Elems[i] = rewriteEnumExpr(pkg, x.Elems[i], memberOrdinal)
 		}
 	case *ir.StructLit:
 		for i := range x.Fields {
 			if x.Fields[i].Value != nil {
-				x.Fields[i].Value = rewriteEnumExpr(x.Fields[i].Value, memberOrdinal)
+				x.Fields[i].Value = rewriteEnumExpr(pkg, x.Fields[i].Value, memberOrdinal)
 			}
 		}
 	case *ir.Spread:
-		x.Operand = rewriteEnumExpr(x.Operand, memberOrdinal)
+		x.Operand = rewriteEnumExpr(pkg, x.Operand, memberOrdinal)
 	case *ir.MapLitIR:
 		for i := range x.Entries {
-			x.Entries[i].Key = rewriteEnumExpr(x.Entries[i].Key, memberOrdinal)
-			x.Entries[i].Value = rewriteEnumExpr(x.Entries[i].Value, memberOrdinal)
+			x.Entries[i].Key = rewriteEnumExpr(pkg, x.Entries[i].Key, memberOrdinal)
+			x.Entries[i].Value = rewriteEnumExpr(pkg, x.Entries[i].Value, memberOrdinal)
 		}
 	case *ir.Lambda:
 		if x.Func != nil {
 			x.Func.Block = rewriteStmtExprs(x.Func.Block, func(e ir.Expr) ir.Expr {
-				return rewriteEnumExpr(e, memberOrdinal)
+				return rewriteEnumExpr(pkg, e, memberOrdinal)
 			})
 		}
 	case *ir.Closure:
 		// Its function is one of the package's, which the walk reaches.
-		rewriteEnumExpr(x.State, memberOrdinal)
+		rewriteEnumExpr(pkg, x.State, memberOrdinal)
 	case *ir.Literal, *ir.ContextRead, *ir.SlotEmpty:
 		// Terminal — no enum member to rewrite.
 	default:
@@ -161,8 +161,8 @@ func rewriteEnumExpr(e ir.Expr, memberOrdinal func(*ir.EnumDef, string) (int, bo
 // when c is no such call. The ordinal the value becomes would format as a
 // number, so the call becomes the member's name (memberName), as a
 // conversion to string does.
-func enumFormatted(c *ir.Call) *ir.EnumDef {
-	if c.Func.Raw == nil || c.Func.Raw.Name != "format" || !c.Func.Raw.IsMethod() || len(c.Args) != 1 {
+func enumFormatted(pkg *ir.Package, c *ir.Call) *ir.EnumDef {
+	if c.Func.In(pkg) == nil || c.Func.In(pkg).Name != "format" || !c.Func.In(pkg).IsMethod() || len(c.Args) != 1 {
 		return nil
 	}
 	return namedEnum(c.Args[0].Value.ExprType())

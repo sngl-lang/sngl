@@ -62,7 +62,7 @@ var layoutScopes = map[string]string{
 // ColumnScope and RowScope. Typed with the scope as its receiver, as
 // Compose's own layouts type their content, the caller's lambda compiles and
 // its weight is a share of the layout it is composed in.
-func slotReceivers(body []ir.Stmt) map[*ir.SlotDecl]string {
+func slotReceivers(pkg *ir.Package, body []ir.Stmt) map[*ir.SlotDecl]string {
 	out := map[*ir.SlotDecl]string{}
 	mixed := map[*ir.SlotDecl]bool{}
 	var walk func(stmts []ir.Stmt, scope string)
@@ -80,7 +80,7 @@ func slotReceivers(body []ir.Stmt) map[*ir.SlotDecl]string {
 				if isNode {
 					inner = ""
 					if b == &n.Children {
-						inner = layoutScope(n)
+						inner = layoutScope(pkg, n)
 					}
 				}
 				walk(*b, inner)
@@ -96,7 +96,7 @@ func slotReceivers(body []ir.Stmt) map[*ir.SlotDecl]string {
 
 // layoutScope is the receiver n composes its children with, or "" where it is
 // no layout Compose scopes.
-func layoutScope(n *ir.NodeInst) string {
+func layoutScope(pkg *ir.Package, n *ir.NodeInst) string {
 	comp, _ := composeIntrinsic(n)
 	if comp == nil {
 		return ""

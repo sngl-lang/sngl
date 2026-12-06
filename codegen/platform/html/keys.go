@@ -159,16 +159,16 @@ func dropUnheardKeys(pkg *ir.Package) {
 		return
 	}
 	ir.RewriteBlocks(pkg, func(block []ir.Stmt) []ir.Stmt {
-		if !slices.ContainsFunc(block, func(s ir.Stmt) bool { return opOnUnheard(s, created) }) {
+		if !slices.ContainsFunc(block, func(s ir.Stmt) bool { return opOnUnheard(pkg, s, created) }) {
 			return block
 		}
-		return slices.DeleteFunc(slices.Clone(block), func(s ir.Stmt) bool { return opOnUnheard(s, created) })
+		return slices.DeleteFunc(slices.Clone(block), func(s ir.Stmt) bool { return opOnUnheard(pkg, s, created) })
 	})
 }
 
 // opOnUnheard reports whether s creates one of the keysTag elements unheard
 // names, writes one of its props, or is a node op naming one.
-func opOnUnheard(s ir.Stmt, unheard map[string]bool) bool {
+func opOnUnheard(pkg *ir.Package, s ir.Stmt, unheard map[string]bool) bool {
 	switch v := s.(type) {
 	case *ir.LocalVar:
 		return unheard[v.Name]
@@ -177,7 +177,7 @@ func opOnUnheard(s ir.Stmt, unheard map[string]bool) bool {
 			return unheard[identName(sel.Operand)]
 		}
 	case *ir.CallStmt:
-		if v.Call == nil || v.Call.Func.Raw == nil || v.Call.Func.Raw.Intrinsic == "" {
+		if v.Call == nil || v.Call.Func.In(pkg) == nil || v.Call.Func.In(pkg).Intrinsic == "" {
 			return false
 		}
 		for _, a := range v.Call.Args {

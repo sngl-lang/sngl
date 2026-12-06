@@ -150,7 +150,7 @@ func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o
 		Platform:    target.Platform,
 		Language:    target.Lang,
 		Dir:         o.Dir,
-		NoCacheBust: optionBool(target.Options, "noCacheBust"),
+		NoCacheBust: optionBool(pkg, target.Options, "noCacheBust"),
 		Cache:       evalCache,
 		Trust:       o.Trust,
 	}
@@ -201,7 +201,7 @@ func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o
 		return Result{}, fmt.Errorf("%s: %w", o.Dir, err)
 	}
 	start = time.Now()
-	if err := lower.Lower(tpkg, feats, LowerOptions(target, plat)); err != nil {
+	if err := lower.Lower(tpkg, feats, LowerOptions(pkg, target, plat)); err != nil {
 		return Result{}, fmt.Errorf("%s: %w", o.Dir, err)
 	}
 	slog.Info("lower", "dir", o.Dir, "caps", feats.String(), "duration", time.Since(start))
@@ -278,7 +278,7 @@ func generate(o Options, pkg *ir.Package, target Target, fileAssets []codegen.Fi
 		Source:     filepath.Base(o.Name),
 		FileAssets: fileAssets,
 		ProjectFS:  projectFS,
-		Maps:       optionBool(target.Options, "maps"),
+		Maps:       optionBool(pkg, target.Options, "maps"),
 		OutDir:     o.OutDir,
 	}
 	req.Fold = func() codegen.Fold { return optimize.NewFold(pkg, optCfg) }
@@ -298,19 +298,19 @@ func generate(o Options, pkg *ir.Package, target Target, fileAssets []codegen.Fi
 // the same, or it lowers a tree no build makes.
 func PrepareTarget(pkg *ir.Package, target Target) {
 	IsolateRootComponent(pkg, codegen.OptionString(target.Options, "rootComponent"))
-	if !optionBool(target.Options, "test") && !IsInterpreted(target) {
+	if !optionBool(pkg, target.Options, "test") && !IsInterpreted(target) {
 		dropTests(pkg)
 	}
 	ApplyCgo(pkg, target)
 }
 
 // LowerOptions is what lower.Lower is handed for target on plat.
-func LowerOptions(target Target, plat codegen.PlatformGenerator) lower.Options {
+func LowerOptions(pkg *ir.Package, target Target, plat codegen.PlatformGenerator) lower.Options {
 	return lower.Options{
 		Platform:        target.Platform,
 		Language:        target.Lang,
 		RootComponent:   codegen.OptionString(target.Options, "rootComponent"),
-		Tests:           optionBool(target.Options, "test"),
+		Tests:           optionBool(pkg, target.Options, "test"),
 		ClaimsIntrinsic: codegen.ClaimsIntrinsicFunc(plat),
 		RendersNative:   codegen.RendersNativeFunc(plat),
 	}
@@ -337,7 +337,7 @@ func IsolateRootComponent(pkg *ir.Package, comp string) {
 	pkg.RootComponent = comp
 	for _, c := range pkg.Components {
 		if c.Name == comp {
-			bindRootProps(c)
+			bindRootProps(pkg, c)
 		}
 	}
 }
@@ -347,8 +347,8 @@ func IsolateRootComponent(pkg *ir.Package, comp string) {
 // supplies one, as the interpreter's mount binds it. One that renders itself
 // is left alone: its own call sites bind the props, and a var there is state
 // a recursion has nowhere to keep.
-func bindRootProps(comp *ir.Component) {
-	if rendersItself(comp) {
+func bindRootProps(pkg *ir.Package, comp *ir.Component) {
+	if rendersItself(pkg, comp) {
 		return
 	}
 	vars := map[ir.Symbol]*ir.Var{}
@@ -376,8 +376,8 @@ func bindRootProps(comp *ir.Component) {
 	comp.Vars = append(bound, comp.Vars...)
 	comp.Props = nil
 	_ = ir.Walk(comp, func(n ir.Node) error {
-		if id, ok := n.(*ir.Ident); ok && id.Sym.Raw != nil {
-			if v, ok := vars[id.Sym.Raw]; ok {
+		if id, ok := n.(*ir.Ident); ok && id.Sym.In(pkg) != nil {
+			if v, ok := vars[id.Sym.In(pkg)]; ok {
 				id.Sym = ir.SymRef(v)
 			}
 		}
@@ -387,7 +387,7 @@ func bindRootProps(comp *ir.Component) {
 
 // rendersItself reports whether comp renders an instance of itself, directly
 // or through the components it renders.
-func rendersItself(comp *ir.Component) bool {
+func rendersItself(pkg *ir.Package, comp *ir.Component) bool {
 	seen := map[*ir.Component]bool{}
 	work := []*ir.Component{comp}
 	for len(work) > 0 {
@@ -396,16 +396,16 @@ func rendersItself(comp *ir.Component) bool {
 		found := false
 		_ = ir.Walk(c, func(n ir.Node) error {
 			inst, ok := n.(*ir.NodeInst)
-			if !ok || inst.Component.Raw == nil {
+			if !ok || inst.Component.In(pkg) == nil {
 				return nil
 			}
-			if inst.Component.Raw == comp {
+			if inst.Component.In(pkg) == comp {
 				found = true
 				return ir.SkipAll
 			}
-			if !seen[inst.Component.Raw] {
-				seen[inst.Component.Raw] = true
-				work = append(work, inst.Component.Raw)
+			if !seen[inst.Component.In(pkg)] {
+				seen[inst.Component.In(pkg)] = true
+				work = append(work, inst.Component.In(pkg))
 			}
 			return nil
 		})

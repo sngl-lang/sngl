@@ -40,7 +40,7 @@ func spliceSets(pkg *ir.Package, caps Features) error {
 		if fn == nil {
 			return nil
 		}
-		value, e := setCall(fn, node, a.Value, caps)
+		value, e := setCall(pkg, fn, node, a.Value, caps)
 		if e != nil {
 			err = fmt.Errorf("%s.%s: %w", comp.Name, sel.Field, e)
 			return ir.SkipAll
@@ -51,12 +51,12 @@ func spliceSets(pkg *ir.Package, caps Features) error {
 	return err
 }
 
-func setCall(fn *ir.Func, node ir.Expr, value ir.Expr, caps Features) (ir.Expr, error) {
+func setCall(pkg *ir.Package, fn *ir.Func, node ir.Expr, value ir.Expr, caps Features) (ir.Expr, error) {
 	call, err := protocolSplice(fn, []ir.Expr{node, value}, caps.language)
 	if err != nil {
 		return nil, err
 	}
-	if call, err = foldSplice(call, fn); err != nil {
+	if call, err = foldSplice(pkg, call, fn); err != nil {
 		return nil, err
 	}
 	// passTernary ran before the op existed, and there is no statement list
@@ -75,19 +75,19 @@ func setCall(fn *ir.Func, node ir.Expr, value ir.Expr, caps Features) (ir.Expr, 
 // is there because a match over a string must have one, and is never taken.
 // A value no arm names, or no literal at all, is one the check let through,
 // so the target declines it.
-func foldSplice(e ir.Expr, fn *ir.Func) (ir.Expr, error) {
+func foldSplice(pkg *ir.Package, e ir.Expr, fn *ir.Func) (ir.Expr, error) {
 	var err error
 	fold := func(n ir.Node) (ir.Node, error) {
 		switch x := n.(type) {
 		case *ir.MatchExpr:
-			key, ok := foldKey(x.Subject)
+			key, ok := foldKey(pkg, x.Subject)
 			if !ok {
 				err = ir.Decline("", "%s folds its match where the prop is written, and only a literal value folds", fn.Name)
 				return n, ir.SkipAll
 			}
 			for _, arm := range x.Arms {
 				for _, p := range arm.Patterns {
-					if pk, ok := foldKey(p); ok && pk == key {
+					if pk, ok := foldKey(pkg, p); ok && pk == key {
 						return arm.Value, nil
 					}
 				}
@@ -95,7 +95,7 @@ func foldSplice(e ir.Expr, fn *ir.Func) (ir.Expr, error) {
 			err = ir.Decline("", "%s is none of the values %s names", key, fn.Name)
 			return n, ir.SkipAll
 		case *ir.Ternary:
-			if b, ok := literalBool(x.Cond); ok {
+			if b, ok := literalBool(pkg, x.Cond); ok {
 				if b {
 					return x.Then, nil
 				}
@@ -115,7 +115,7 @@ func foldSplice(e ir.Expr, fn *ir.Func) (ir.Expr, error) {
 // position, because passEnum may already have made the value written the
 // integer its position is, while the arms, the frozen library's, are still
 // members.
-func foldKey(e ir.Expr) (string, bool) {
+func foldKey(pkg *ir.Package, e ir.Expr) (string, bool) {
 	switch x := e.(type) {
 	case *ir.Literal:
 		return x.Value, true
@@ -127,8 +127,8 @@ func foldKey(e ir.Expr) (string, bool) {
 				}
 			}
 		}
-		if v, ok := x.Sym.Raw.(*ir.Var); ok && v.IsConst && v.Init != nil {
-			return foldKey(v.Init)
+		if v, ok := x.Sym.In(pkg).(*ir.Var); ok && v.IsConst && v.Init != nil {
+			return foldKey(pkg, v.Init)
 		}
 	}
 	return "", false
@@ -136,7 +136,7 @@ func foldKey(e ir.Expr) (string, bool) {
 
 // literalBool is the value of a bool literal, or of `true` or `false`, which
 // are declared as the comparison of two literals.
-func literalBool(e ir.Expr) (bool, bool) {
+func literalBool(pkg *ir.Package, e ir.Expr) (bool, bool) {
 	switch x := e.(type) {
 	case *ir.Literal:
 		if x.Type != nil && x.Type.Kind == ir.TypeBool {
@@ -144,8 +144,8 @@ func literalBool(e ir.Expr) (bool, bool) {
 			return b, err == nil
 		}
 	case *ir.Ident:
-		if v, ok := x.Sym.Raw.(*ir.Var); ok && v.IsConst && v.Init != nil {
-			return literalBool(v.Init)
+		if v, ok := x.Sym.In(pkg).(*ir.Var); ok && v.IsConst && v.Init != nil {
+			return literalBool(pkg, v.Init)
 		}
 	case *ir.Binary:
 		l, lok := x.Left.(*ir.Literal)

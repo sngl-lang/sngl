@@ -89,8 +89,8 @@ func (st *reactivityState) recordSlotTypes(slotID string, parent *ir.Type, body,
 	}
 	var elem *ir.Type
 	hosted := hostedBy(parent)
-	st.eachAttached(body, hosted, func(t *ir.Type) { elem = unifyHandles(elem, t) })
-	st.eachAttached(els, hosted, func(t *ir.Type) { elem = unifyHandles(elem, t) })
+	st.eachAttached(body, hosted, func(t *ir.Type) { elem = unifyHandles(st.pkg, elem, t) })
+	st.eachAttached(els, hosted, func(t *ir.Type) { elem = unifyHandles(st.pkg, elem, t) })
 	st.slots[slotID] = slotTypes{parent: parent, elem: elem}
 }
 
@@ -101,7 +101,7 @@ func (st *reactivityState) eachAttached(stmts []ir.Stmt, hosted *ir.Component, f
 	for _, s := range stmts {
 		switch n := s.(type) {
 		case *ir.NodeInst:
-			if st.declState().instanceRecords && isInstanceNode(n) {
+			if st.declState().instanceRecords && isInstanceNode(st.pkg, n) {
 				f(rendersAsType(n.Component.In(st.pkg), hosted))
 			} else {
 				f(handleType(n))
@@ -118,14 +118,14 @@ func (st *reactivityState) eachAttached(stmts []ir.Stmt, hosted *ir.Component, f
 
 // unifyHandles is the type both a and b are: the one node type where they
 // name one, and otherwise the family both are members of.
-func unifyHandles(a, b *ir.Type) *ir.Type {
+func unifyHandles(pkg *ir.Package, a, b *ir.Type) *ir.Type {
 	if a == nil {
 		return b
 	}
 	if a.Decl == b.Decl {
 		return a
 	}
-	fa, fb := handleFamily(a), handleFamily(b)
+	fa, fb := handleFamily(pkg, a), handleFamily(pkg, b)
 	if fa == nil || fa != fb {
 		panic(fmt.Sprintf("lower: a render slot attaches %s and %s, which share no family", a, b))
 	}
@@ -134,7 +134,7 @@ func unifyHandles(a, b *ir.Type) *ir.Type {
 
 // handleFamily is the family a handle's node is a member of, or the family a
 // family value already names.
-func handleFamily(t *ir.Type) *ir.Component {
+func handleFamily(pkg *ir.Package, t *ir.Type) *ir.Component {
 	c, ok := t.Decl.(*ir.Component)
 	if !ok || c == nil {
 		return nil
@@ -142,7 +142,7 @@ func handleFamily(t *ir.Type) *ir.Component {
 	if c.IsFamily() {
 		return c
 	}
-	return c.Family.Raw
+	return c.Family.In(pkg)
 }
 
 // slotElemType is what slotID's list holds.

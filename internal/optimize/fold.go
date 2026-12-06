@@ -44,7 +44,7 @@ func foldExpr(e ir.Expr, ctx *evalCtx) ir.Expr {
 		// the call is inlined away: the contract is the call site's, and once
 		// the body is spliced in there is no parameter left to hold it to.
 		for i := range call.Args {
-			if constParamOf(call, i) != nil {
+			if constParamOf(ctx.pkg, call, i) != nil {
 				call.Args[i].Value = foldCallArg(call, i, ctx)
 			}
 		}
@@ -57,7 +57,7 @@ func foldExpr(e ir.Expr, ctx *evalCtx) ir.Expr {
 			}
 			return foldExpr(inlined, ctx)
 		}
-		if inlined := inlineLambdaCall(call); inlined != nil {
+		if inlined := inlineLambdaCall(ctx.pkg, call); inlined != nil {
 			return foldExpr(inlined, ctx)
 		}
 	}
@@ -73,7 +73,7 @@ func foldExpr(e ir.Expr, ctx *evalCtx) ir.Expr {
 		if lit := combinedUnitLiteral(x); lit != nil {
 			return lit
 		}
-		if lit := settledNullTest(x); lit != nil {
+		if lit := settledNullTest(ctx.pkg, x); lit != nil {
 			return lit
 		}
 		if settled := settledLogic(x); settled != nil {
@@ -112,7 +112,7 @@ func foldExpr(e ir.Expr, ctx *evalCtx) ir.Expr {
 		x.Then = foldExpr(x.Then, ctx)
 		x.Else = foldExpr(x.Else, ctx)
 		// A choice between one constant written twice is that constant.
-		if ir.SameConstant(x.Then, x.Else) && effectFree(x.Cond) {
+		if ir.SameConstant(x.Then, x.Else) && effectFree(ctx.pkg, x.Cond) {
 			return x.Then
 		}
 	case *ir.MatchExpr:
@@ -140,7 +140,7 @@ func foldExpr(e ir.Expr, ctx *evalCtx) ir.Expr {
 		if x.ErrorHandler != nil && x.ErrorHandler.Func != nil {
 			x.ErrorHandler.Func.Block = foldStmts(x.ErrorHandler.Func.Block, ctx)
 		}
-		if operand := identityMap(x); operand != nil {
+		if operand := identityMap(ctx.pkg, x); operand != nil {
 			return operand
 		}
 		// An argument the inliner would not copy into a body reading it
@@ -168,7 +168,7 @@ func foldExpr(e ir.Expr, ctx *evalCtx) ir.Expr {
 		x.Operand = foldExpr(x.Operand, ctx)
 	case *ir.Select:
 		x.Operand = foldExpr(x.Operand, ctx)
-		if v := literalField(x); v != nil {
+		if v := literalField(ctx.pkg, x); v != nil {
 			return v
 		}
 		// A field of a choice is the choice of the field: `(on ? 8px : 2px).px`
@@ -328,7 +328,7 @@ func foldStmts(stmts []ir.Stmt, ctx *evalCtx) []ir.Stmt {
 				branch = foldStmts(branch, ctx)
 				branch = ir.HandOnInstances(ifs, branch)
 				if ifs.FromTernary {
-					out = initTernaryTemp(out, branch)
+					out = initTernaryTemp(ctx.pkg, out, branch)
 				} else {
 					out = append(out, branch...)
 				}
@@ -359,7 +359,7 @@ func foldStmts(stmts []ir.Stmt, ctx *evalCtx) []ir.Stmt {
 // RenderModel emitter draws nothing for: bubbletea skipped it and rendered the
 // temp's zero, so a markup bullet came out empty. A declaration with its value
 // is something every emitter already writes.
-func initTernaryTemp(out, branch []ir.Stmt) []ir.Stmt {
+func initTernaryTemp(pkg *ir.Package, out, branch []ir.Stmt) []ir.Stmt {
 	if len(out) == 0 || len(branch) == 0 {
 		return append(out, branch...)
 	}
@@ -368,7 +368,7 @@ func initTernaryTemp(out, branch []ir.Stmt) []ir.Stmt {
 	if !ok || !ok2 || decl.Init != nil || set.Op != ast.AssignSet {
 		return append(out, branch...)
 	}
-	if id, ok := set.Target.(*ir.Ident); !ok || id.Sym.Raw == nil || id.Sym.Raw != decl.Sym {
+	if id, ok := set.Target.(*ir.Ident); !ok || id.Sym.In(pkg) == nil || id.Sym.In(pkg) != decl.Sym {
 		return append(out, branch...)
 	}
 	// The branch's own hoists compute the value, so the declaration moves
@@ -640,7 +640,7 @@ func isNullOperand(e ir.Expr) bool {
 // is a float compared against null. Unfolded, every determinate `progress` on
 // android emitted a dead branch around the live one, a `!!` on a literal, and
 // an unreachable arm whose type the host then had to agree with.
-func settledNullTest(x *ir.Binary) *ir.Literal {
+func settledNullTest(pkg *ir.Package, x *ir.Binary) *ir.Literal {
 	if x.Op != ast.BinEq && x.Op != ast.BinNeq {
 		return nil
 	}
@@ -868,9 +868,9 @@ func isRef(e ir.Expr) bool {
 // effect, and never through a spread, which writes fields of its own. A field
 // the literal leaves out is what it holds left out (ir.StructLit.Field), a
 // copy of the declaration's default.
-func literalField(x *ir.Select) ir.Expr {
+func literalField(pkg *ir.Package, x *ir.Select) ir.Expr {
 	sl, ok := x.Operand.(*ir.StructLit)
-	if !ok || sl.Def.Raw == nil {
+	if !ok || sl.Def.In(pkg) == nil {
 		return nil
 	}
 	var found ir.Expr
@@ -882,7 +882,7 @@ func literalField(x *ir.Select) ir.Expr {
 			found = f.Value
 			continue
 		}
-		if !effectFree(f.Value) {
+		if !effectFree(pkg, f.Value) {
 			return nil
 		}
 	}
@@ -895,8 +895,8 @@ func literalField(x *ir.Select) ir.Expr {
 // identityMap is the list call maps, where call is `xs.map(func(x) => x)`
 // at one type, and nil otherwise. A list of strings formatted or joined is
 // one: each item's format is the item (`list.format`).
-func identityMap(call *ir.Call) ir.Expr {
-	if call.Func.Raw == nil || call.Func.Raw.Intrinsic != "list.map" || len(call.Args) != 2 {
+func identityMap(pkg *ir.Package, call *ir.Call) ir.Expr {
+	if call.Func.In(pkg) == nil || call.Func.In(pkg).Intrinsic != "list.map" || len(call.Args) != 2 {
 		return nil
 	}
 	lam, ok := call.Args[1].Value.(*ir.Lambda)
@@ -908,7 +908,7 @@ func identityMap(call *ir.Call) ir.Expr {
 		return nil
 	}
 	id, ok := ret.Value.(*ir.Ident)
-	if !ok || id.Sym.Raw != ir.Symbol(lam.Func.Params[0]) {
+	if !ok || id.Sym.In(pkg) != ir.Symbol(lam.Func.Params[0]) {
 		return nil
 	}
 	list := call.Args[0].Value

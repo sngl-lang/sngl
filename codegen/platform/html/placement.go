@@ -202,7 +202,7 @@ func scanPlacement(pkg *ir.Package) placementScan {
 		case htmlFrontendIntrinsic:
 			// A value explicitly pinned server-side (nested html.backend)
 			// cannot also be forced client-side.
-			if s.err == nil && len(c.Args) > 0 && wrapsBackendDirective(c.Args[0].Value) {
+			if s.err == nil && len(c.Args) > 0 && wrapsBackendDirective(pkg, c.Args[0].Value) {
 				s.err = fmt.Errorf("html: html.frontend(...) wraps a value pinned to the server with html.backend(...) — a value cannot run both client-side and server-side; remove one of the directives")
 			}
 			for _, a := range c.Args {
@@ -216,10 +216,10 @@ func scanPlacement(pkg *ir.Package) placementScan {
 
 // wrapsBackendDirective reports whether e (or any subexpression) is an
 // html.backend(...) call — i.e. a value explicitly pinned server-side.
-func wrapsBackendDirective(e ir.Expr) bool {
+func wrapsBackendDirective(pkg *ir.Package, e ir.Expr) bool {
 	found := false
 	ir.WalkExprs(e, func(x ir.Expr) error {
-		if c, ok := x.(*ir.Call); ok && c.Func.Raw != nil && c.Func.Raw.Intrinsic == htmlBackendIntrinsic {
+		if c, ok := x.(*ir.Call); ok && c.Func.In(pkg) != nil && c.Func.In(pkg).Intrinsic == htmlBackendIntrinsic {
 			found = true
 			return ir.SkipDir
 		}

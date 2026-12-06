@@ -40,7 +40,7 @@ func lowerTestBody(block []ir.Stmt, surf TestSurface, compRecvs map[string]bool,
 	var out []string
 	for _, s := range block {
 		lines := lowerTestStmt(s, surf, compRecvs, ctxCounts, mode)
-		if synthesizedCall(s) {
+		if synthesizedCall(surf.Pkg, s) {
 			if n := len(out); n >= 2 && out[n-2] == "}" && out[n-1] == testIdleLine {
 				inner, wrapped := uiThreadBody(lines)
 				if !wrapped {
@@ -72,9 +72,9 @@ func uiThreadBody(lines []string) ([]string, bool) {
 	return lines[1 : n-2], true
 }
 
-func synthesizedCall(s ir.Stmt) bool {
+func synthesizedCall(pkg *ir.Package, s ir.Stmt) bool {
 	cs, ok := s.(*ir.CallStmt)
-	return ok && cs.Call != nil && cs.Call.Func.Raw != nil && cs.Call.Func.Raw.Synthesized
+	return ok && cs.Call != nil && cs.Call.Func.In(pkg) != nil && cs.Call.Func.In(pkg).Synthesized
 }
 
 func lowerTestStmt(s ir.Stmt, surf TestSurface, compRecvs map[string]bool, ctxCounts map[string]int, mode TestEmitMode) []string {
@@ -86,7 +86,7 @@ func lowerTestStmt(s ir.Stmt, surf TestSurface, compRecvs map[string]bool, ctxCo
 		if line, ok := lowerEventTrigger(n, surf, compRecvs); ok {
 			return []string{line}
 		}
-		if line, ok := lowerMobileCall(n.Call); ok {
+		if line, ok := lowerMobileCall(surf.Pkg, n.Call); ok {
 			return []string{line}
 		}
 		if line, ok := lowerInstanceRead(n.Call, surf, compRecvs); ok {
@@ -336,7 +336,7 @@ func lowerEventTrigger(call *ir.CallStmt, surf TestSurface, compRecvs map[string
 	// presses it, handed to the activity's decor view (keys.kt's
 	// snglPressKey), so it goes where it would have gone. The test's stop is
 	// told of a stopped key once the UI thread is done with it.
-	if event == "key" && tt.Key() == nil && len(c.Args) == 2 && windowHandle(c.Receiver) {
+	if event == "key" && tt.Key() == nil && len(c.Args) == 2 && windowHandle(surf.Pkg, c.Receiver) {
 		press := lowerTestExpr(c.Args[0].Value, surf, compRecvs)
 		stop := lowerTestExpr(c.Args[1].Value, surf, compRecvs)
 		return fmt.Sprintf("run { val __press = %s; val __stop: () -> Unit = %s; var __stopped = false; composeTestRule.runOnUiThread { __stopped = snglPressKey(%s, __press, __press.key, __press.ctrl, __press.alt, __press.shift, __press.meta) }; composeTestRule.waitForIdle(); if (__stopped) __stop() }", press, stop, testActivity), true
@@ -366,7 +366,7 @@ func lowerEventTrigger(call *ir.CallStmt, surf TestSurface, compRecvs map[string
 const testActivity = "androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED).first()"
 
 // windowHandle reports whether e is a `ui.window`'s `#id`.
-func windowHandle(e ir.Expr) bool {
+func windowHandle(pkg *ir.Package, e ir.Expr) bool {
 	for cv, ok := e.(*ir.Conversion); ok; cv, ok = e.(*ir.Conversion) {
 		e = cv.Operand
 	}
@@ -375,7 +375,7 @@ func windowHandle(e ir.Expr) bool {
 		return false
 	}
 	comp, ok := t.Decl.(*ir.Component)
-	return ok && comp.Name == "window" && comp.Family.Raw != nil && comp.Family.Raw.Name == "root"
+	return ok && comp.Name == "window" && comp.Family.In(pkg) != nil && comp.Family.In(pkg).Name == "root"
 }
 
 // clickAction clicks the node a trigger found by running its click action, as
@@ -435,13 +435,13 @@ func composeAction(event string, args []ir.CallArg, lower func(ir.Expr) string) 
 // into what scrolls in the node -- a tabs' pager, or the node where it
 // scrolls itself -- since the tag sits on the override's root, around the
 // strip as well.
-func lowerMobileCall(c *ir.Call) (string, bool) {
+func lowerMobileCall(pkg *ir.Package, c *ir.Call) (string, bool) {
 	// The system back is the activity's: its dispatcher asks the handlers a
 	// composition registered, the last added first, as the back key does.
-	if c != nil && c.Func.Raw != nil && c.Func.Raw.Intrinsic == "mobile.back" {
+	if c != nil && c.Func.In(pkg) != nil && c.Func.In(pkg).Intrinsic == "mobile.back" {
 		return "composeTestRule.runOnUiThread { (" + testActivity + " as androidx.activity.ComponentActivity).onBackPressedDispatcher.onBackPressed() }; composeTestRule.waitForIdle()", true
 	}
-	if c == nil || c.Func.Raw == nil || c.Func.Raw.Intrinsic != "mobile.swipe" || len(c.Args) != 2 {
+	if c == nil || c.Func.In(pkg) == nil || c.Func.In(pkg).Intrinsic != "mobile.swipe" || len(c.Args) != 2 {
 		return "", false
 	}
 	node := c.Args[0].Value

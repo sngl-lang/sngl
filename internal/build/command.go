@@ -39,7 +39,7 @@ func findCommand(t Target, kind ir.BuiltinKind) (*command, error) {
 	}
 	if plat.node != nil {
 		if b, ok := plat.node.LanguageOverrides[t.Lang]; ok {
-			if h := commandIn(b.Stmts, kind); h != nil {
+			if h := commandIn(lang.pkg, b.Stmts, kind); h != nil {
 				return &command{handler: h, node: plat.node, pkg: plat.pkg}, nil
 			}
 		}
@@ -48,7 +48,7 @@ func findCommand(t Target, kind ir.BuiltinKind) (*command, error) {
 		if n.node == nil {
 			continue
 		}
-		if h := commandIn(n.node.Stmts, kind); h != nil {
+		if h := commandIn(n.pkg, n.node.Stmts, kind); h != nil {
 			return &command{handler: h, node: n.node, pkg: n.pkg}, nil
 		}
 	}
@@ -67,10 +67,10 @@ func targetNode(uri string, tier ir.BuiltinKind) (*command, error) {
 
 // commandIn is the handler of the command of the given kind a node's body
 // holds.
-func commandIn(stmts []ir.Stmt, kind ir.BuiltinKind) *ir.EventHandler {
+func commandIn(pkg *ir.Package, stmts []ir.Stmt, kind ir.BuiltinKind) *ir.EventHandler {
 	for _, st := range stmts {
 		ni, ok := st.(*ir.NodeInst)
-		if !ok || ni.Component.Raw == nil || ni.Component.Raw.Builtin != kind {
+		if !ok || ni.Component.In(pkg) == nil || ni.Component.In(pkg).Builtin != kind {
 			continue
 		}
 		for i := range ni.Handlers {
@@ -152,8 +152,8 @@ func (c *command) bind(t Target) (*interp.Env, error) {
 // types -- is read against the type the node declares for it, so an enum's
 // member is refused here, before a record could answer for the launch, as
 // `sngl build` refuses it (applyCLIOpts).
-func ResolveOptions(t Target) (*ir.StructLit, error) {
-	out := cloneStructLit(t.Options)
+func ResolveOptions(pkg *ir.Package, t Target) (*ir.StructLit, error) {
+	out := cloneStructLit(pkg, t.Options)
 	lang, err := targetNode("language/"+t.Lang, ir.BuiltinFamilyLanguage)
 	if err != nil || lang.node == nil {
 		return out, err

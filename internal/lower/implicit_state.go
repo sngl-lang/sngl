@@ -90,7 +90,7 @@ func lowerImplicitState(pkg *ir.Package, _ Features, opts Options) error {
 		if !ok {
 			return nil
 		}
-		h := handleThrough(sel.Operand, st.through)
+		h := handleThrough(pkg, sel.Operand, st.through)
 		if h == nil {
 			return nil
 		}
@@ -145,10 +145,10 @@ func hostReports(comp *ir.Component, p *ir.Prop) bool {
 // handleThrough is the node handle e names: the handle itself, or a select of
 // it through an instance of the component that declares it -- a test's
 // `c.box` -- whose read of `c.box.checked` is the same cell's.
-func handleThrough(e ir.Expr, through map[*ir.Component]map[string]*ir.Var) *ir.Var {
+func handleThrough(pkg *ir.Package, e ir.Expr, through map[*ir.Component]map[string]*ir.Var) *ir.Var {
 	switch x := e.(type) {
 	case *ir.Ident:
-		if h, ok := x.Sym.Raw.(*ir.Var); ok {
+		if h, ok := x.Sym.In(pkg).(*ir.Var); ok {
 			return h
 		}
 	case *ir.Select:
@@ -237,7 +237,7 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 	bound := st.siteBindings(n)
 	w := &ir.Component{
 		Name:   "__" + identSafe(comp.Name) + "_state" + strconv.Itoa(len(st.made)),
-		Family: ir.RefTo(wrapperFamily(comp, bound, hosted)),
+		Family: ir.RefTo(wrapperFamily(st.pkg, comp, bound, hosted)),
 	}
 	var typeArgs []*ir.Type
 	if st.owner != nil && len(st.owner.TypeParams) > 0 && slices.ContainsFunc(n.TypeArgs, func(t *ir.Type) bool { return t != nil && t.HasTypeParam() }) {
@@ -436,11 +436,11 @@ func (st *implicitState) siteBindings(n *ir.NodeInst) map[string]*ir.Type {
 // wrappedNode is the node the wrapper n instantiates renders, nil where n is no
 // wrapper's: the one statement of the wrapper's body, which carries the handle
 // the call site wrote (Wraps).
-func wrappedNode(n *ir.NodeInst) *ir.NodeInst {
-	if n.Wraps == nil || n.Component.Raw == nil || len(n.Component.Raw.Stmts) != 1 {
+func wrappedNode(pkg *ir.Package, n *ir.NodeInst) *ir.NodeInst {
+	if n.Wraps == nil || n.Component.In(pkg) == nil || len(n.Component.In(pkg).Stmts) != 1 {
 		return nil
 	}
-	inner, _ := n.Component.Raw.Stmts[0].(*ir.NodeInst)
+	inner, _ := n.Component.In(pkg).Stmts[0].(*ir.NodeInst)
 	return inner
 }
 
@@ -457,9 +457,9 @@ func cellStartProp(prop string) string { return "__start_" + prop }
 // position it stands in. A wrapper with none is a root no later pass can
 // type once it is built at run time and holds a render slot of its own, as
 // a query under an `if` of a component under another `if` is.
-func wrapperFamily(comp *ir.Component, bound map[string]*ir.Type, hosted *ir.Component) *ir.Component {
-	if comp.Family.Raw != nil || comp.FamilyParam == nil {
-		return comp.Family.Raw
+func wrapperFamily(pkg *ir.Package, comp *ir.Component, bound map[string]*ir.Type, hosted *ir.Component) *ir.Component {
+	if comp.Family.In(pkg) != nil || comp.FamilyParam == nil {
+		return comp.Family.In(pkg)
 	}
 	if t := comp.FamilyParam.Substitute(bound); t != nil {
 		if f, ok := t.Decl.(*ir.Component); ok {

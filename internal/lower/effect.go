@@ -404,7 +404,7 @@ func (st *effectState) lowerOne(n *ir.NodeInst, o *ir.Owner, frames []effectFram
 		return nil
 	}
 	if key != nil {
-		fx.cell = cellOfKey(key, frames)
+		fx.cell = cellOfKey(st.pkg, key, frames)
 	}
 	if err := st.lowerChanges(n, o, fx, key); err != nil {
 		return err
@@ -1408,7 +1408,7 @@ func (st *effectState) positionVars(key ir.Expr, frames []effectFrame, comp *ir.
 	// settles it, or a click that rendered gtk4's select again left the new
 	// drop-down offered nothing until some write `on` reads; a settle whose
 	// keys did not move does nothing.
-	if readsElementRef(key) {
+	if readsElementRef(st.pkg, key) {
 		vars := st.pkg.Vars
 		if comp != nil {
 			vars = comp.Vars
@@ -1425,14 +1425,14 @@ func (st *effectState) positionVars(key ir.Expr, frames []effectFrame, comp *ir.
 // elementRefsIn is the nodes e reads by their #id -- a node handle a program
 // wrote, or one a lowering synthesized -- each by its handle where it has one
 // and by its id where it has not.
-func elementRefsIn(e ir.Expr) (handles map[*ir.Var]bool, ids map[string]bool) {
+func elementRefsIn(pkg *ir.Package, e ir.Expr) (handles map[*ir.Var]bool, ids map[string]bool) {
 	handles, ids = map[*ir.Var]bool{}, map[string]bool{}
 	_ = ir.WalkExprs(e, func(x ir.Expr) error {
 		id, ok := x.(*ir.Ident)
 		if !ok {
 			return nil
 		}
-		if v, isVar := id.Sym.Raw.(*ir.Var); isVar && v.NodeHandle {
+		if v, isVar := id.Sym.In(pkg).(*ir.Var); isVar && v.NodeHandle {
 			handles[v] = true
 		} else if id.IsElementRef {
 			ids[id.Name] = true
@@ -1443,8 +1443,8 @@ func elementRefsIn(e ir.Expr) (handles map[*ir.Var]bool, ids map[string]bool) {
 }
 
 // readsElementRef reports whether e reads a node by its #id.
-func readsElementRef(e ir.Expr) bool {
-	handles, ids := elementRefsIn(e)
+func readsElementRef(pkg *ir.Package, e ir.Expr) bool {
+	handles, ids := elementRefsIn(pkg, e)
 	return len(handles) > 0 || len(ids) > 0
 }
 
@@ -1467,7 +1467,7 @@ func (st *effectState) remountOnBuild(o *ir.Owner, fxs []*loweredEffect) {
 		if fx.live == nil || fx.on == nil {
 			continue
 		}
-		handles, ids := elementRefsIn(fx.on)
+		handles, ids := elementRefsIn(st.pkg, fx.on)
 		if len(handles) == 0 && len(ids) == 0 {
 			continue
 		}
@@ -1535,7 +1535,7 @@ func (st *effectState) reactiveVarsIn(e ir.Expr) []*ir.Var {
 			}
 		case *ir.Call:
 			reads := map[*ir.Var]bool{}
-			gatherFuncReads(n.Func.In(st.pkg), st.reactive, reads, nil)
+			gatherFuncReads(st.pkg, n.Func.In(st.pkg), st.reactive, reads, nil)
 			for v := range reads {
 				take(v)
 			}
@@ -2111,7 +2111,7 @@ func (st *effectState) writtenVars(s ir.Stmt) []*ir.Var {
 	add := func(e ir.Expr) {
 		if v, _ := mutatedVar(st.pkg, st.reactive, e); v != nil {
 			out = append(out, v)
-		} else if v := testMemberVar(e); v != nil {
+		} else if v := testMemberVar(st.pkg, e); v != nil {
 			out = append(out, v)
 		}
 	}
@@ -2130,12 +2130,12 @@ func (st *effectState) writtenVars(s ir.Stmt) []*ir.Var {
 // handed -- `c.n = 1`, `c.todos.push(x)` -- or nil. The harness writes the
 // instance's state directly, so the write is the program's as much as one in
 // a handler, and moves the brackets keyed on it.
-func testMemberVar(target ir.Expr) *ir.Var {
+func testMemberVar(pkg *ir.Package, target ir.Expr) *ir.Var {
 	for {
 		switch n := target.(type) {
 		case *ir.Select:
 			if id, isIdent := n.Operand.(*ir.Ident); isIdent {
-				if _, isParam := id.Sym.Raw.(*ir.Param); isParam {
+				if _, isParam := id.Sym.In(pkg).(*ir.Param); isParam {
 					if comp := componentOf(id); comp != nil {
 						for _, v := range comp.Vars {
 							if v.Name == n.Field {

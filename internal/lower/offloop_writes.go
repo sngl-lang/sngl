@@ -46,7 +46,7 @@ func lowerOffLoopWrites(pkg *ir.Package, caps Features, _ Options) error {
 		if !ok || c.Func.In(pkg) == nil || c.Func.In(pkg).Intrinsic != AsyncStartIntrinsic || len(c.Args) != 1 {
 			return nil
 		}
-		if fn := callbackFunc(c.Args[0].Value); fn != nil {
+		if fn := callbackFunc(pkg, c.Args[0].Value); fn != nil {
 			fn.Block = w.block(fn.Block)
 		}
 		return nil

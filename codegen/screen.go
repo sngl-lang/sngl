@@ -68,7 +68,7 @@ type ScreenCond struct {
 // A component built at run time is followed into its body, where a window
 // under a reactive `if` lands on a target that keeps an instance's state
 // (android); the conditions start again there.
-func SoleScreen(stmts []ir.Stmt, intrinsic, platform string, pos func(*ir.NodeInst) string) (*Screen, error) {
+func SoleScreen(pkg *ir.Package, stmts []ir.Stmt, intrinsic, platform string, pos func(*ir.NodeInst) string) (*Screen, error) {
 	var found *Screen
 	var owner *ir.Component
 	entered := map[*ir.Component]bool{}
@@ -100,23 +100,23 @@ func SoleScreen(stmts []ir.Stmt, intrinsic, platform string, pos func(*ir.NodeIn
 					return err
 				}
 			case *ir.NodeInst:
-				if n.Component.Raw == nil {
+				if n.Component.In(pkg) == nil {
 					continue
 				}
 				// A primitive is marked as one too where it stands in a
 				// reactive position; only a body is followed.
-				if n.Component.Raw.RuntimeInstance && !n.Component.Raw.Primitive() && !entered[n.Component.Raw] {
-					entered[n.Component.Raw] = true
+				if n.Component.In(pkg).RuntimeInstance && !n.Component.In(pkg).Primitive() && !entered[n.Component.In(pkg)] {
+					entered[n.Component.In(pkg)] = true
 					outer := owner
-					owner = n.Component.Raw
-					err := walk(n.Component.Raw.Stmts, nil, inLoop)
+					owner = n.Component.In(pkg)
+					err := walk(n.Component.In(pkg).Stmts, nil, inLoop)
 					owner = outer
 					if err != nil {
 						return err
 					}
 					continue
 				}
-				if n.Component.Raw.Intrinsic != intrinsic {
+				if n.Component.In(pkg).Intrinsic != intrinsic {
 					continue
 				}
 				if inLoop {

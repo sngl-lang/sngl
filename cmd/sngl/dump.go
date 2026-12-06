@@ -188,7 +188,7 @@ func runDump(cmd *cobra.Command, args []string) error {
 				if err != nil {
 					return err
 				}
-				if err := lower.Lower(pkg, feats, build.LowerOptions(target, plat)); err != nil {
+				if err := lower.Lower(pkg, feats, build.LowerOptions(pkg, target, plat)); err != nil {
 					return err
 				}
 			}
@@ -224,7 +224,7 @@ func runDump(cmd *cobra.Command, args []string) error {
 				if err != nil {
 					return err
 				}
-				if err := lower.Lower(pkg, feats, build.LowerOptions(target, plat)); err != nil {
+				if err := lower.Lower(pkg, feats, build.LowerOptions(pkg, target, plat)); err != nil {
 					return err
 				}
 			}
@@ -291,7 +291,7 @@ func runDumpLowered(cmd *cobra.Command, args []string, f dumpFormat, inp dumpInp
 
 	stopAfter, _ := cmd.Flags().GetString("after")
 	start = time.Now()
-	opts := build.LowerOptions(target, plat)
+	opts := build.LowerOptions(pkg, target, plat)
 	opts.StopAfter = stopAfter
 	if err := lower.Lower(pkg, feats, opts); err != nil {
 		return err
@@ -346,7 +346,7 @@ func runDumpCodegen(cmd *cobra.Command, args []string, inp dumpInput) error {
 		return err
 	}
 	start = time.Now()
-	if err := lower.Lower(pkg, feats, build.LowerOptions(target, plat)); err != nil {
+	if err := lower.Lower(pkg, feats, build.LowerOptions(pkg, target, plat)); err != nil {
 		return err
 	}
 	slog.Info("lower", "dir", dir, "caps", feats.String(), "duration", time.Since(start))
@@ -412,7 +412,7 @@ func dumpCLITargets(cmd *cobra.Command) ([]ir.StaticTarget, error) {
 // harness's root, and the tests a build that runs none drops.
 func dumpPrepare(cmd *cobra.Command, pkg *ir.Package, target build.Target) error {
 	optSlice, _ := cmd.Flags().GetStringSlice("opt")
-	if err := build.ApplyCLIOpts(target.Options, build.ParseCLIOpts(optSlice)); err != nil {
+	if err := build.ApplyCLIOpts(pkg, target.Options, build.ParseCLIOpts(optSlice)); err != nil {
 		return err
 	}
 	build.PrepareTarget(pkg, target)

@@ -156,7 +156,7 @@ func (st *blockState) walk(o *stateOwner, stmts []ir.Stmt, dyn, top bool, host *
 			for _, name := range ir.SlotNames(n.Slots) {
 				// A population renders where the component inserts it, which
 				// may be any number of times.
-				n.Slots[name].Body = st.walk(o, n.Slots[name].Body, true, false, orHost(slotHost(n.Component.In(st.pkg), name), host))
+				n.Slots[name].Body = st.walk(o, n.Slots[name].Body, true, false, orHost(slotHost(st.pkg, n.Component.In(st.pkg), name), host))
 			}
 		case *ir.If:
 			d := dyn || !ir.IsConst(n.Cond)
@@ -235,7 +235,7 @@ func (st *blockState) promote(o *stateOwner, stmts []ir.Stmt) []ir.Stmt {
 // a block rendering nothing but nodes that take the family they are placed in
 // -- an effect, a timer -- the family its position accepts, host.
 func (st *blockState) wrap(o *stateOwner, stmts []ir.Stmt, host *ir.Component) ir.Stmt {
-	family := treeOfStmts(stmts)
+	family := treeOfStmts(st.pkg, stmts)
 	if family == nil {
 		family = host
 	}
@@ -410,16 +410,16 @@ func (st *blockState) placeTestReads(reads blockReads, names renamer) error {
 
 // slotHost is the family a population of comp's slot name accepts: the one
 // the slot names, or, where it names none of its own, comp's.
-func slotHost(comp *ir.Component, name string) *ir.Component {
+func slotHost(pkg *ir.Package, comp *ir.Component, name string) *ir.Component {
 	if comp == nil {
 		return nil
 	}
 	for _, s := range comp.Slots {
 		if s.Name == name {
-			return slotDeclHost(s, comp.Family.Raw)
+			return slotDeclHost(s, comp.Family.In(pkg))
 		}
 	}
-	return comp.Family.Raw
+	return comp.Family.In(pkg)
 }
 
 // entryHost is the family a population of the entry name, handed to an
@@ -458,11 +458,11 @@ func slotDeclHost(s *ir.SlotDecl, fallback *ir.Component) *ir.Component {
 
 // treeOfStmts is the family the first node a block renders belongs to,
 // which is the one the block's component stands in.
-func treeOfStmts(stmts []ir.Stmt) *ir.Component {
+func treeOfStmts(pkg *ir.Package, stmts []ir.Stmt) *ir.Component {
 	var tree *ir.Component
 	_ = ir.WalkStmts(stmts, func(s ir.Stmt) error {
-		if n, ok := s.(*ir.NodeInst); ok && n.Component.Raw != nil && n.Component.Raw.Family.Raw != nil {
-			tree = n.Component.Raw.Family.Raw
+		if n, ok := s.(*ir.NodeInst); ok && n.Component.In(pkg) != nil && n.Component.In(pkg).Family.In(pkg) != nil {
+			tree = n.Component.In(pkg).Family.In(pkg)
 			return ir.SkipAll
 		}
 		return nil

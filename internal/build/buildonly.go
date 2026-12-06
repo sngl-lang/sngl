@@ -62,7 +62,7 @@ func refuseBuildOnlyCalls(pkg *ir.Package, target Target, foldsViews bool) error
 	if found == nil {
 		return nil
 	}
-	d := codegen.BuildOnlyDiagnostic(found, sites[found], memo)
+	d := codegen.BuildOnlyDiagnostic(pkg, found, sites[found], memo)
 	if sites[found] != nil {
 		return &ir.TargetDeclined{Target: target.Platform, Msg: d.Error() + "; " + describe(target) + " makes a view's calls as the program runs, where a static site makes them per document"}
 	}
@@ -132,7 +132,7 @@ func refuseStateIntoBuildCalls(pkg *ir.Package) error {
 			if !want[a.Name] {
 				continue
 			}
-			if v := stateRead(a.Value); v != nil {
+			if v := stateRead(pkg, a.Value); v != nil {
 				pos := a.NamePos
 				if !pos.IsValid() {
 					pos = ir.NodePos(node)
@@ -148,11 +148,11 @@ func refuseStateIntoBuildCalls(pkg *ir.Package) error {
 
 // stateRead is the first var e reads that holds state, nil where it reads
 // none.
-func stateRead(e ir.Expr) *ir.Var {
+func stateRead(pkg *ir.Package, e ir.Expr) *ir.Var {
 	var found *ir.Var
 	ir.Walk(e, func(n ir.Node) error {
 		if id, ok := n.(*ir.Ident); ok {
-			if v, ok := id.Sym.Raw.(*ir.Var); ok && !v.IsConst && !v.NodeHandle {
+			if v, ok := id.Sym.In(pkg).(*ir.Var); ok && !v.IsConst && !v.NodeHandle {
 				found = v
 				return ir.SkipAll
 			}

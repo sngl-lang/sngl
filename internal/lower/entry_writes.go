@@ -46,7 +46,7 @@ func lowerEntryWrites(pkg *ir.Package, _ Features, _ Options) error {
 	ir.RewriteBlocks(pkg, func(stmts []ir.Stmt) []ir.Stmt {
 		var out []ir.Stmt
 		for _, s := range stmts {
-			out = append(out, entryWrite(s, name)...)
+			out = append(out, entryWrite(pkg, s, name)...)
 		}
 		return out
 	})
@@ -55,8 +55,8 @@ func lowerEntryWrites(pkg *ir.Package, _ Features, _ Options) error {
 
 // entryWrite is s, or the statements writing it through a local where it
 // writes through a map's entry.
-func entryWrite(s ir.Stmt, name func(string) string) []ir.Stmt {
-	slot, self := writtenPath(s)
+func entryWrite(pkg *ir.Package, s ir.Stmt, name func(string) string) []ir.Stmt {
+	slot, self := writtenPath(pkg, s)
 	if slot == nil {
 		return []ir.Stmt{s}
 	}
@@ -74,7 +74,7 @@ func entryWrite(s ir.Stmt, name func(string) string) []ir.Stmt {
 	store := &ir.Assign{Target: &ir.Index{Type: valT, Operand: idx.Operand, Idx: identOf(key)}, Value: identOf(entry)}
 	*at = identOf(entry)
 	out := []ir.Stmt{bindKey, read}
-	out = append(out, entryWrite(s, name)...)
+	out = append(out, entryWrite(pkg, s, name)...)
 	return append(out, store)
 }
 
@@ -82,7 +82,7 @@ func entryWrite(s ir.Stmt, name func(string) string) []ir.Stmt {
 // is written whole -- an assignment's or a toggle's target, which a map's
 // entry may be -- rather than written into, as a mutating method's receiver
 // is. Nil where s writes no place.
-func writtenPath(s ir.Stmt) (*ir.Expr, bool) {
+func writtenPath(pkg *ir.Package, s ir.Stmt) (*ir.Expr, bool) {
 	switch x := s.(type) {
 	case *ir.Assign:
 		return &x.Target, true
@@ -90,10 +90,10 @@ func writtenPath(s ir.Stmt) (*ir.Expr, bool) {
 		return &x.Target, true
 	case *ir.CallStmt:
 		c := x.Call
-		if c == nil || c.Func.Raw == nil || len(c.Args) == 0 {
+		if c == nil || c.Func.In(pkg) == nil || len(c.Args) == 0 {
 			return nil, false
 		}
-		if def, ok := ir.IntrinsicByName(c.Func.Raw.Intrinsic); ok && def.MutatesReceiver {
+		if def, ok := ir.IntrinsicByName(c.Func.In(pkg).Intrinsic); ok && def.MutatesReceiver {
 			recv := &c.Args[0].Value
 			if u, ok := (*recv).(*ir.Unary); ok && u.Op == ast.UnaryAddr {
 				recv = &u.Operand

@@ -109,7 +109,7 @@ func TestShapeDraw_SkipsProgramsWithoutShapes(t *testing.T) {
 	if err := lower.Lower(pkg, lower.Features{Canvas: true}, lower.Options{}); err != nil {
 		t.Fatalf("lower error: %v", err)
 	}
-	if !onlyShapeNodes(canvasInst.Children) {
+	if !onlyShapeNodes(pkg, canvasInst.Children) {
 		t.Error("passShapeDraw ran on a program that declares no shapes")
 	}
 }
@@ -125,7 +125,7 @@ func TestShapeDraw_RunsWithoutADrawImport(t *testing.T) {
 	if err := lower.Lower(pkg, lower.Features{Canvas: true}, lower.Options{}); err != nil {
 		t.Fatalf("lower error: %v", err)
 	}
-	if onlyShapeNodes(canvasInst.Children) {
+	if onlyShapeNodes(pkg, canvasInst.Children) {
 		t.Error("passShapeDraw skipped a canvas because the package had no draw import")
 	}
 }
@@ -160,10 +160,10 @@ func TestShapeDraw_SplicesTheDrawingInPlace(t *testing.T) {
 
 // onlyShapeNodes reports whether stmts are all still un-spliced shapes, which
 // is what an unsearched canvas keeps.
-func onlyShapeNodes(stmts []ir.Stmt) bool {
+func onlyShapeNodes(pkg *ir.Package, stmts []ir.Stmt) bool {
 	for _, st := range stmts {
 		n, ok := st.(*ir.NodeInst)
-		if !ok || !ir.IsShapeFamily(n.Component.Raw.Family.Raw) {
+		if !ok || !ir.IsShapeFamily(n.Component.In(pkg).Family.In(pkg)) {
 			return false
 		}
 	}

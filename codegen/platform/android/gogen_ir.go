@@ -113,7 +113,7 @@ func emitGoLibIR(ctx *codegen.CodegenCtx) []byte {
 	gc.FreeFuncScope = true
 
 	allFuncs := ctx.AllFuncs()
-	golib := goLib(allFuncs)
+	golib := goLib(ctx.Pkg, allFuncs)
 
 	// Pass 1: dry-run all function bodies through gc to collect imports.
 	// RequireImport is idempotent, so re-running in pass 2 is harmless.
@@ -126,7 +126,7 @@ func emitGoLibIR(ctx *codegen.CodegenCtx) []byte {
 	}
 	var consts strings.Builder
 	for _, c := range goLibConsts(ctx.Pkg, allFuncs, golib) {
-		fmt.Fprintf(&consts, "\nvar %s %s = %s\n", c.Name, golang.IRTypeToGo(c.Type), golang.LowerVarInit(c, gc))
+		fmt.Fprintf(&consts, "\nvar %s %s = %s\n", c.Name, golang.IRTypeToGo(c.Type), golang.LowerVarInit(ctx.Pkg, c, gc))
 	}
 
 	// Build output: package clause, conditional import block, then code.
@@ -226,7 +226,7 @@ func composeSide(fn *ir.Func) bool {
 // boundary -- and every func it calls is one too.
 // The Kotlin side emits every other func itself, which is why both sides ask
 // this one set.
-func goLib(funcs []*ir.Func) map[*ir.Func]bool {
+func goLib(pkg *ir.Package, funcs []*ir.Func) map[*ir.Func]bool {
 	in := map[*ir.Func]bool{}
 	for _, fn := range funcs {
 		if goLibCandidate(fn) {
@@ -237,7 +237,7 @@ func goLib(funcs []*ir.Func) map[*ir.Func]bool {
 	for changed := true; changed; {
 		changed = false
 		for fn := range in {
-			if !goLibBody(fn, in) {
+			if !goLibBody(pkg, fn, in) {
 				delete(in, fn)
 				changed = true
 			}
@@ -285,7 +285,7 @@ func declaresType(t *ir.Type) bool {
 	})
 }
 
-func goLibBody(fn *ir.Func, in map[*ir.Func]bool) bool {
+func goLibBody(pkg *ir.Package, fn *ir.Func, in map[*ir.Func]bool) bool {
 	ok := true
 	_ = ir.Walk(fn, func(n ir.Node) error {
 		switch n := n.(type) {
@@ -294,11 +294,11 @@ func goLibBody(fn *ir.Func, in map[*ir.Func]bool) bool {
 				ok = false
 			}
 		case *ir.Ident:
-			if v, isVar := n.Sym.Raw.(*ir.Var); isVar && !v.IsConst {
+			if v, isVar := n.Sym.In(pkg).(*ir.Var); isVar && !v.IsConst {
 				ok = false
 			}
 		case *ir.Call:
-			if callee := n.Func.Raw; callee != nil && callee != fn && callee.Pkg == fn.Pkg && callee.Foreign.Name == "" && codegen.HasBody(callee) && !in[callee] {
+			if callee := n.Func.In(pkg); callee != nil && callee != fn && callee.Pkg == fn.Pkg && callee.Foreign.Name == "" && codegen.HasBody(callee) && !in[callee] {
 				ok = false
 			}
 		}

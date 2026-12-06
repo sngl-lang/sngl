@@ -96,7 +96,7 @@ func refuseAsyncOffload(pkg *ir.Package, opts Options, st *offloadState) error {
 			if !st.stmtWaits(s) {
 				continue
 			}
-			return ir.Decline(opts.Platform, "%s: this call blocks and %s has no way to run anything back on the thread it draws on, so there is nowhere for the answer to land -- the call would freeze the interface", waitingCallPos(s), platformOrThis(opts.Platform))
+			return ir.Decline(opts.Platform, "%s: this call blocks and %s has no way to run anything back on the thread it draws on, so there is nowhere for the answer to land -- the call would freeze the interface", waitingCallPos(pkg, s), platformOrThis(opts.Platform))
 		}
 	}
 	return nil
@@ -105,10 +105,10 @@ func refuseAsyncOffload(pkg *ir.Package, opts Options, st *offloadState) error {
 // waitingCallPos is where s makes the call that waits, or s's own position:
 // a statement a pass synthesized -- the binding a match's subject became --
 // has none, and the call it holds was written somewhere.
-func waitingCallPos(s ir.Stmt) ast.Pos {
+func waitingCallPos(pkg *ir.Package, s ir.Stmt) ast.Pos {
 	var at ast.Pos
 	_ = ir.Walk(s, func(n ir.Node) error {
-		if c, ok := n.(*ir.Call); ok && at.Line == 0 && c.AST != nil && !c.Detached && c.Func.Raw != nil && c.Func.Raw.IsAsync {
+		if c, ok := n.(*ir.Call); ok && at.Line == 0 && c.AST != nil && !c.Detached && c.Func.In(pkg) != nil && c.Func.In(pkg).IsAsync {
 			at = c.AST.Pos
 		}
 		return nil
@@ -187,7 +187,7 @@ func offloadEntryPoints(pkg *ir.Package) []*ir.Func {
 		called := map[*ir.Func]bool{}
 		for _, fn := range cands {
 			if cand[fn] {
-				collectCallees(fn.Block, called)
+				collectCallees(pkg, fn.Block, called)
 			}
 		}
 		changed := false
@@ -279,7 +279,7 @@ func nativeCallbackFuncs(pkg *ir.Package, add func(*ir.Func)) {
 			return nil
 		}
 		for _, a := range c.Args {
-			if fn := callbackFunc(a.Value); fn != nil {
+			if fn := callbackFunc(pkg, a.Value); fn != nil {
 				add(fn)
 			}
 		}
@@ -324,13 +324,13 @@ func LeavesTheLoop(fn *ir.Func) bool {
 // covered at all -- its tick reaches the pass through the AsyncDoIntrinsic
 // arm instead. Resolving an ident through pkg.PointsTo is what closing it
 // would take.
-func callbackFunc(e ir.Expr) *ir.Func {
+func callbackFunc(pkg *ir.Package, e ir.Expr) *ir.Func {
 	for {
 		switch x := e.(type) {
 		case *ir.Lambda:
 			return x.Func
 		case *ir.Closure:
-			return x.Func.Raw
+			return x.Func.In(pkg)
 		case *ir.Conversion:
 			e = x.Operand
 		default:
@@ -377,10 +377,10 @@ func returnsNothing(fn *ir.Func) bool {
 	return fn.Return == nil || fn.Return.Kind == ir.TypeVoid
 }
 
-func collectCallees(stmts []ir.Stmt, out map[*ir.Func]bool) {
+func collectCallees(pkg *ir.Package, stmts []ir.Stmt, out map[*ir.Func]bool) {
 	_ = ir.Walk(stmts, func(n ir.Node) error {
-		if c, ok := n.(*ir.Call); ok && c.Func.Raw != nil {
-			out[c.Func.Raw] = true
+		if c, ok := n.(*ir.Call); ok && c.Func.In(pkg) != nil {
+			out[c.Func.In(pkg)] = true
 		}
 		return nil
 	})

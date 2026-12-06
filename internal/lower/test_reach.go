@@ -607,7 +607,7 @@ func (r *resolver) cellRead(x *ir.Select) (ir.Expr, error) {
 	if owner == nil {
 		return nil, nil
 	}
-	env := loopBindings(si.loops, idxs)
+	env := loopBindings(r.pkg, si.loops, idxs)
 	start := rebaseOnInstanceUnder(ir.CloneExprSharingDecls(init), owner, inst, env)
 	if start == nil {
 		return nil, fmt.Errorf("`%s` starts from what the copy was handed, which a test cannot name; read it once the copy has written it", x.Field)

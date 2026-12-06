@@ -52,7 +52,7 @@ func findSurfaces(pkg *ir.Package, opts Options) (*surfaceSet, error) {
 		}
 		v, ok := memo[c]
 		if !ok {
-			v = rootsAtSurface(c, opts)
+			v = rootsAtSurface(pkg, c, opts)
 			memo[c] = v
 		}
 		return v
@@ -124,7 +124,7 @@ func findSurfaces(pkg *ir.Package, opts Options) (*surfaceSet, error) {
 
 // rootsAtSurface reports whether c is a surface primitive, or the body this
 // target renders for it has one at its root.
-func rootsAtSurface(c *ir.Component, opts Options) bool {
+func rootsAtSurface(pkg *ir.Package, c *ir.Component, opts Options) bool {
 	if ir.IsSurface(c) {
 		return true
 	}
@@ -133,7 +133,7 @@ func rootsAtSurface(c *ir.Component, opts Options) bool {
 		body = o.Stmts
 	}
 	for _, s := range body {
-		if n, ok := s.(*ir.NodeInst); ok && n.Component.Raw != nil && ir.IsSurface(n.Component.Raw) {
+		if n, ok := s.(*ir.NodeInst); ok && n.Component.In(pkg) != nil && ir.IsSurface(n.Component.In(pkg)) {
 			return true
 		}
 	}

@@ -173,14 +173,14 @@ func collectAndroidNav(ctx *codegen.CodegenCtx) (*androidNav, error) {
 						pg.params = t
 					}
 				}
-				if err := checkConstRecord(p, lit, loops); err != nil {
+				if err := checkConstRecord(ctx.Pkg, p, lit, loops); err != nil {
 					fail(err)
 				}
 				if pg.params != nil {
 					if bad, where := unserializable(pg.params, nav.serializable, map[*ir.StructDef]bool{}); bad != nil {
 						fail(ir.Decline("android", "%s: android carries a page's params in its route, and %s is a %s, which has no serializer: give the page params of strings, numbers, bools, enums and structs, lists, maps and options of them", nodeAt(p), where, bad))
 					}
-					if !constUnder(p.Prop(ir.NavPageParams), loops) {
+					if !constUnder(ctx.Pkg, p.Prop(ir.NavPageParams), loops) {
 						fail(ir.Decline("android", "%s: android starts a page's params in its route's declaration, so the params a page is written with are a constant", nodeAt(p)))
 					}
 				}
@@ -265,9 +265,9 @@ func emptyStruct(t *ir.Type) bool {
 	return t.Decl == nil || ok && len(f.FieldList()) == 0
 }
 
-func checkConstRecord(p *ir.NodeInst, lit *ir.StructLit, loops []*ir.For) error {
+func checkConstRecord(pkg *ir.Package, p *ir.NodeInst, lit *ir.StructLit, loops []*ir.For) error {
 	for _, f := range lit.Fields {
-		if !constUnder(f.Value, loops) {
+		if !constUnder(pkg, f.Value, loops) {
 			return ir.Decline("android", "%s: android reads a page's %s off its route's declaration, so it is a constant", nodeAt(p), f.Name)
 		}
 	}
@@ -495,7 +495,7 @@ func (nav *androidNav) stacksIn(stmts []ir.Stmt) []*navStackK {
 // emitNavState declares a composable's stacks: the controller, the entry
 // showing, and that entry as its record. In test mode the controller is also
 // handed to the state class, which reads `current` off it for a test.
-func emitNavState(b *strings.Builder, stacks []*navStackK, kc *kotlin.KtIRContext, testMode bool) {
+func emitNavState(pkg *ir.Package, b *strings.Builder, stacks []*navStackK, kc *kotlin.KtIRContext, testMode bool) {
 	for _, st := range stacks {
 		fmt.Fprintf(b, "    val %s__nav = %s()\n", st.name, kc.Name(ktNav+"compose.rememberNavController"))
 		stateDelegate(kc)
@@ -504,7 +504,7 @@ func emitNavState(b *strings.Builder, stacks []*navStackK, kc *kotlin.KtIRContex
 			fmt.Fprintf(b, "    val %s__start = %s\n", st.name, kc.EvalExpr(st.startSearch))
 		}
 		if st.start != nil {
-			fmt.Fprintf(b, "    val %s__current = %s(%s__entry) ?: %s\n", st.name, recordFunc(st.start.record.Def.Raw), st.name, st.startValueKt(kc))
+			fmt.Fprintf(b, "    val %s__current = %s(%s__entry) ?: %s\n", st.name, recordFunc(st.start.record.Def.In(pkg)), st.name, st.startValueKt(kc))
 		}
 		if testMode {
 			fmt.Fprintf(b, "    state.%s__nav = %s__nav\n", st.name, st.name)
@@ -521,12 +521,12 @@ func emitNavState(b *strings.Builder, stacks []*navStackK, kc *kotlin.KtIRContex
 // page calls it as MainScreen's own does
 // (cmd/sngl/testdata/nav_page_named_above_runs.txt); only `current` is read
 // before the composition hands it over.
-func emitNavStateMembers(b *strings.Builder, stacks []*navStackK, kc *kotlin.KtIRContext) {
+func emitNavStateMembers(pkg *ir.Package, b *strings.Builder, stacks []*navStackK, kc *kotlin.KtIRContext) {
 	for _, st := range stacks {
 		fmt.Fprintf(b, "    lateinit var %s__nav: androidx.navigation.NavHostController\n", st.name)
 		if st.start != nil {
-			rec := exportName(st.start.record.Def.Raw.Name)
-			fmt.Fprintf(b, "    val %s__current: %s get() = %s(if (::%s__nav.isInitialized) %s__nav.currentBackStackEntry else null) ?: %s\n", st.name, rec, recordFunc(st.start.record.Def.Raw), st.name, st.name, st.startValueKt(kc))
+			rec := exportName(st.start.record.Def.In(pkg).Name)
+			fmt.Fprintf(b, "    val %s__current: %s get() = %s(if (::%s__nav.isInitialized) %s__nav.currentBackStackEntry else null) ?: %s\n", st.name, rec, recordFunc(st.start.record.Def.In(pkg)), st.name, st.name, st.startValueKt(kc))
 		}
 	}
 }
@@ -882,7 +882,7 @@ func emitNavCurrent(args []ir.Expr, tr func(ir.Expr) string) (string, []string) 
 // constUnder reports whether e is a constant once the variables of the loops
 // around it are bound: a copy's record and params are read back from its
 // route, where those variables are rebound by index.
-func constUnder(e ir.Expr, loops []*ir.For) bool {
+func constUnder(pkg *ir.Package, e ir.Expr, loops []*ir.For) bool {
 	if e == nil {
 		return false
 	}
@@ -897,7 +897,7 @@ func constUnder(e ir.Expr, loops []*ir.For) bool {
 	}
 	holder := &ir.Return{Value: ir.CloneExprSharingDecls(e)}
 	_ = ir.RewriteExprs(holder, func(x ir.Expr) (ir.Expr, error) {
-		if id, ok := x.(*ir.Ident); ok && bound[id.Sym.Raw] {
+		if id, ok := x.(*ir.Ident); ok && bound[id.Sym.In(pkg)] {
 			return &ir.Literal{Type: id.Type, Value: "0"}, ir.SkipDir
 		}
 		return x, nil

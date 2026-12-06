@@ -62,21 +62,21 @@ type cellStep struct {
 // key, or a prop the inliner left standing, which is written by whoever bound
 // it and so at no write site this program shows. frames are the enclosing
 // position, whose loops' indices may step into a list.
-func cellOfKey(key ir.Expr, frames []effectFrame) *effectCell {
+func cellOfKey(pkg *ir.Package, key ir.Expr, frames []effectFrame) *effectCell {
 	loopIndex := func(e ir.Expr) *ir.LoopVar {
 		id, isIdent := e.(*ir.Ident)
 		if !isIdent {
 			return nil
 		}
 		for _, f := range frames {
-			if f.loop != nil && !f.loopElse && f.loop.KeySym != nil && ir.Symbol(f.loop.KeySym) == id.Sym.Raw {
+			if f.loop != nil && !f.loopElse && f.loop.KeySym != nil && ir.Symbol(f.loop.KeySym) == id.Sym.In(pkg) {
 				return f.loop.KeySym
 			}
 		}
 		return nil
 	}
-	if on := copyPairOn(key); on != nil {
-		if c := cellOfKey(on, frames); c != nil && c.loop != nil {
+	if on := copyPairOn(pkg, key); on != nil {
+		if c := cellOfKey(pkg, on, frames); c != nil && c.loop != nil {
 			return c
 		}
 		return nil
@@ -96,7 +96,7 @@ func cellOfKey(key ir.Expr, frames []effectFrame) *effectCell {
 			c.steps = append([]cellStep{{loop: lv}}, c.steps...)
 			key = n.Operand
 		case *ir.Ident:
-			if v, isVar := n.Sym.Raw.(*ir.Var); isVar {
+			if v, isVar := n.Sym.In(pkg).(*ir.Var); isVar {
 				c.root = v
 				return c
 			}
@@ -118,14 +118,14 @@ type pathStep struct {
 // writePath is the var a write target lands in and the steps below it, or nil
 // where the target is no such path. A test's `c.xs` reaches the instance's var
 // through the instance it was handed, as testMemberVar answers.
-func writePath(target ir.Expr) (*ir.Var, []pathStep) {
+func writePath(pkg *ir.Package, target ir.Expr) (*ir.Var, []pathStep) {
 	var steps []pathStep
 	for {
 		switch n := target.(type) {
 		case *ir.Select:
 			if id, isIdent := n.Operand.(*ir.Ident); isIdent {
-				if _, isParam := id.Sym.Raw.(*ir.Param); isParam {
-					return testMemberVar(n), steps
+				if _, isParam := id.Sym.In(pkg).(*ir.Param); isParam {
+					return testMemberVar(pkg, n), steps
 				}
 			}
 			steps = append([]pathStep{{field: n.Field}}, steps...)
@@ -134,7 +134,7 @@ func writePath(target ir.Expr) (*ir.Var, []pathStep) {
 			steps = append([]pathStep{{idx: &n.Idx}}, steps...)
 			target = n.Operand
 		case *ir.Ident:
-			if v, isVar := n.Sym.Raw.(*ir.Var); isVar {
+			if v, isVar := n.Sym.In(pkg).(*ir.Var); isVar {
 				return v, steps
 			}
 			return nil, nil
@@ -212,7 +212,7 @@ func (st *effectState) notesFor(s ir.Stmt) (before, after []ir.Stmt, dirty []*lo
 	if target == nil {
 		return nil, nil, nil
 	}
-	root, steps := writePath(target)
+	root, steps := writePath(st.pkg, target)
 	if root == nil {
 		// A write the path does not spell -- a lifted closure's state, say --
 		// still reaches a bracket whose var it wrote.
@@ -379,7 +379,7 @@ func (st *effectState) noteFunc(fx *loweredEffect, which string) *ir.Func {
 		return &ir.Binary{Type: ir.TypInt, Op: ast.BinSub, Left: length(), Right: intLiteralLit(1)}
 	}
 	elem := func(i ir.Expr) ir.Expr {
-		return copiedValue(func() ir.Expr { return &ir.Index{Type: fx.itemVar.Type, Operand: cell(), Idx: i} }, fx.itemVar.Type)
+		return copiedValue(st.pkg, func() ir.Expr { return &ir.Index{Type: fx.itemVar.Type, Operand: cell(), Idx: i} }, fx.itemVar.Type)
 	}
 	record := func(kind int, i, item ir.Expr) []ir.Stmt {
 		out := []ir.Stmt{
@@ -664,16 +664,16 @@ func (st *effectState) lowerChanges(n *ir.NodeInst, o *ir.Owner, fx *loweredEffe
 //
 // A generic or host struct is read as it is: neither has a literal every
 // target can write.
-func copiedValue(read func() ir.Expr, t *ir.Type) ir.Expr {
+func copiedValue(pkg *ir.Package, read func() ir.Expr, t *ir.Type) ir.Expr {
 	def, isStruct := structDefOfType(t)
-	if !isStruct || len(def.TypeParams) > 0 || def.Foreign.Name != "" || def.RecordOf.Raw != nil {
+	if !isStruct || len(def.TypeParams) > 0 || def.Foreign.Name != "" || def.RecordOf.In(pkg) != nil {
 		return read()
 	}
 	lit := &ir.StructLit{Type: t, Def: ir.RefTo(def)}
 	for _, f := range def.Fields {
 		lit.Fields = append(lit.Fields, ir.FieldInit{
 			Name: f.Name,
-			Value: copiedValue(func() ir.Expr {
+			Value: copiedValue(pkg, func() ir.Expr {
 				return &ir.Select{Type: f.Type, Operand: read(), Field: f.Name}
 			}, f.Type),
 		})

@@ -39,14 +39,14 @@ func WriteProgram(fe *FileEmitter, pkg *ir.Package) error {
 		}
 		written[fn] = true
 		fe.Func(fn)
-		strayClosures(fn.Block, write)
+		strayClosures(pkg, fn.Block, write)
 	}
 	for _, fn := range pkg.Funcs {
 		write(fn)
 	}
-	strayClosures(pkg.Body, write)
+	strayClosures(pkg, pkg.Body, write)
 	for _, v := range vars {
-		strayClosures(v.Init, write)
+		strayClosures(pkg, v.Init, write)
 	}
 
 	var b strings.Builder
@@ -75,13 +75,13 @@ func WriteProgram(fe *FileEmitter, pkg *ir.Package) error {
 }
 
 // strayClosures hands write the function of each closure root makes.
-func strayClosures(root any, write func(*ir.Func)) {
+func strayClosures(pkg *ir.Package, root any, write func(*ir.Func)) {
 	if root == nil {
 		return
 	}
 	_ = ir.Walk(root, func(n ir.Node) error {
-		if cl, ok := n.(*ir.Closure); ok && cl.Func.Raw != nil {
-			write(cl.Func.Raw)
+		if cl, ok := n.(*ir.Closure); ok && cl.Func.In(pkg) != nil {
+			write(cl.Func.In(pkg))
 		}
 		return nil
 	})
@@ -100,7 +100,7 @@ func WriteTests(fe *FileEmitter, pkg *ir.Package, step, reset string) error {
 	ctx := fe.Context()
 	prev, prevTypes := ctx.Native, ctx.Types
 	ctx.Native = func(c *Context, n *ir.Call) (string, bool) {
-		if out, ok := testCall(c, n, step); ok {
+		if out, ok := testCall(pkg, c, n, step); ok {
 			return out, true
 		}
 		if prev != nil {
@@ -122,7 +122,7 @@ func WriteTests(fe *FileEmitter, pkg *ir.Package, step, reset string) error {
 	for _, fn := range pkg.Funcs {
 		if ir.TakesTest(fn) && !Bodiless(fn) {
 			fe.Func(fn)
-			strayClosures(fn.Block, func(cl *ir.Func) { fe.Func(cl) })
+			strayClosures(pkg, fn.Block, func(cl *ir.Func) { fe.Func(cl) })
 		}
 	}
 	teardown := ""
@@ -196,7 +196,7 @@ func mounts(fn *ir.Func) bool {
 
 // testCall is n as the test being written makes it, or false where n is no
 // call only a test makes.
-func testCall(ctx *Context, n *ir.Call, step string) (string, bool) {
+func testCall(pkg *ir.Package, ctx *Context, n *ir.Call, step string) (string, bool) {
 	// The test a call is made through: the test's own, or a helper's
 	// parameter it was handed.
 	t := func() string { return ctx.EvalExpr(n.Args[0].Value) }
@@ -219,7 +219,7 @@ func testCall(ctx *Context, n *ir.Call, step string) (string, bool) {
 	case ir.IsTestCall(n, ir.TestSnapshotID):
 		return "sngl_test_snapshot(" + t() + ", " + ctx.EvalExpr(n.Args[1].Value) + ")", true
 	case ir.IsTestMethodCall(n):
-		ctx.decline("a test's t.%s", n.Func.Raw.Name)
+		ctx.decline("a test's t.%s", n.Func.In(pkg).Name)
 		return "(void)0", true
 	}
 	return "", false

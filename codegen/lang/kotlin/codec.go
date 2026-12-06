@@ -46,7 +46,7 @@ func init() {
 func UsesCodec(pkg *ir.Package) bool {
 	found := false
 	_ = ir.Walk(pkg, func(n ir.Node) error {
-		if c, ok := n.(*ir.Call); ok && (codegen.IsCodecCall(c) || codegen.IsLifetimeCall(c) || c.Func.In(pkg) != nil && c.Func.In(pkg).Intrinsic == "http.pathEscape" || ir.IsGRPC(c.Func.In(pkg)) || ir.IsSQL(c.Func.In(pkg))) {
+		if c, ok := n.(*ir.Call); ok && (codegen.IsCodecCall(c) || codegen.IsLifetimeCall(pkg, c) || c.Func.In(pkg) != nil && c.Func.In(pkg).Intrinsic == "http.pathEscape" || ir.IsGRPC(c.Func.In(pkg)) || ir.IsSQL(c.Func.In(pkg))) {
 			found = true
 		}
 		return nil

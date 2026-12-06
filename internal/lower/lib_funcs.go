@@ -141,7 +141,7 @@ func lowerLibFuncs(pkg *ir.Package, feats Features, opts Options) error {
 	// this pass again, which declared a library's var a second time in C.
 	for {
 		push(pkg)
-		promoteFuncs(&roots, push, prepare, wanted, have, promoted, &added)
+		promoteFuncs(pkg, &roots, push, prepare, wanted, have, promoted, &added)
 		pkg.Funcs = append(pkg.Funcs, added...)
 		added = nil
 		if !promoteVars(pkg) {
@@ -286,7 +286,7 @@ func intrinsicMethod(fn *ir.Func) bool {
 	return ok && comp.Intrinsic != ""
 }
 
-func promoteFuncs(roots *[]any, push, prepare func(any), wanted func(*ir.Func) bool, have map[*ir.Func]bool, promoted map[string]*ir.Func, added *[]*ir.Func) {
+func promoteFuncs(pkg *ir.Package, roots *[]any, push, prepare func(any), wanted func(*ir.Func) bool, have map[*ir.Func]bool, promoted map[string]*ir.Func, added *[]*ir.Func) {
 	for len(*roots) > 0 {
 		root := (*roots)[0]
 		*roots = (*roots)[1:]
@@ -296,9 +296,9 @@ func promoteFuncs(roots *[]any, push, prepare func(any), wanted func(*ir.Func) b
 			var fn *ir.Func
 			switch x := e.(type) {
 			case *ir.Call:
-				fn = x.Func.Raw
+				fn = x.Func.In(pkg)
 			case *ir.Ident:
-				fn, _ = x.Sym.Raw.(*ir.Func)
+				fn, _ = x.Sym.In(pkg).(*ir.Func)
 			}
 			// A call of a library function promoted already names the
 			// promoted copy: a thawed copy's call of itself, which names
@@ -362,7 +362,7 @@ func repoint(e ir.Expr, fn *ir.Func) {
 //
 // Both spellings are the one Ident: a bare name lifted by a dot import, and
 // `math.tau` through an alias, which a target package writes by convention.
-func foreignConst(n ir.Node, own map[*ir.Var]bool) ir.Expr {
+func foreignConst(pkg *ir.Package, n ir.Node, own map[*ir.Var]bool) ir.Expr {
 	value := func(sym ir.Symbol) ir.Expr {
 		v, ok := sym.(*ir.Var)
 		if !ok || !v.IsConst || own[v] || v.Init == nil {
@@ -381,7 +381,7 @@ func foreignConst(n ir.Node, own map[*ir.Var]bool) ir.Expr {
 		return v.Init
 	}
 	if e, ok := n.(*ir.Ident); ok {
-		return value(e.Sym.Raw)
+		return value(e.Sym.In(pkg))
 	}
 	return nil
 }
@@ -410,7 +410,7 @@ func inlineLibConsts(pkg *ir.Package) {
 	}
 	rewrite := func(root any) {
 		_ = ir.Rewrite(root, func(n ir.Node) (ir.Node, error) {
-			if v := foreignConst(n, own); v != nil {
+			if v := foreignConst(pkg, n, own); v != nil {
 				return v, ir.SkipDir
 			}
 			return n, nil

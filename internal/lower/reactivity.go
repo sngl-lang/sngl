@@ -260,9 +260,9 @@ func lowerReactivity(pkg *ir.Package, caps Features, opts Options) error {
 		st.intrinsics[op] = nodeOpFunc(op)
 	}
 	for _, comp := range pkg.Components {
-		keyLoopInstances(comp.Stmts, nil)
+		keyLoopInstances(pkg, comp.Stmts, nil)
 	}
-	keyLoopInstances(pkg.Body, nil)
+	keyLoopInstances(pkg, pkg.Body, nil)
 	if !caps.InlineSlots {
 		for _, comp := range pkg.Components {
 			comp.Stmts = st.slotFlows(comp.Stmts)
@@ -887,7 +887,7 @@ func (st *reactivityState) registerSlotBodyDeps(s ir.Stmt, slotID string) {
 		for _, s := range ss {
 			switch n := s.(type) {
 			case *ir.NodeInst:
-				live := isInstanceNode(n)
+				live := isInstanceNode(st.pkg, n)
 				for _, p := range n.Props {
 					if !live || p.Name == "" || !componentAbsorbs(n.Component.In(st.pkg), p.Name) || readsAny(p.Value, bound) {
 						slotDeps(p.Value)
@@ -964,19 +964,19 @@ func (st *reactivityState) addLiveDep(v *ir.Var, p liveProp) {
 // so the slot holding the instances keeps each with its copy rather than its
 // position: a list that drops its first element hands every later row its own
 // instance, not the one before it.
-func keyLoopInstances(stmts []ir.Stmt, loops []*ir.For) {
+func keyLoopInstances(pkg *ir.Package, stmts []ir.Stmt, loops []*ir.For) {
 	for _, s := range stmts {
 		if fs, ok := s.(*ir.For); ok {
-			keyLoopInstances(fs.Body, append(slices.Clip(loops), fs))
-			keyLoopInstances(fs.Else, loops)
+			keyLoopInstances(pkg, fs.Body, append(slices.Clip(loops), fs))
+			keyLoopInstances(pkg, fs.Else, loops)
 			continue
 		}
 		if n, ok := s.(*ir.NodeInst); ok && n.Key == nil && Keyed(loops) &&
-			n.Component.Raw != nil && n.Component.Raw.RuntimeInstance && hasRealComponentBody(n.Component.Raw) {
+			n.Component.In(pkg) != nil && n.Component.In(pkg).RuntimeInstance && hasRealComponentBody(n.Component.In(pkg)) {
 			n.Key = CopyIdentity(loops)
 		}
 		for _, b := range ir.ViewBlocks(s) {
-			keyLoopInstances(*b, loops)
+			keyLoopInstances(pkg, *b, loops)
 		}
 	}
 }
@@ -1033,7 +1033,7 @@ func (st *reactivityState) liveUpdaters(props []liveProp, slots []reactiveSlot, 
 					Args: []ir.CallArg{
 						{Value: inst},
 						{Value: &ir.Literal{Type: ir.TypString, Value: p.key}},
-						{Value: rewriteIdentsToCaptures(deepCloneExpr(p.expr), rewrite)},
+						{Value: rewriteIdentsToCaptures(st.pkg, deepCloneExpr(p.expr), rewrite)},
 					},
 				}})
 			}
@@ -1160,14 +1160,14 @@ func (st *reactivityState) exprDeps(e ir.Expr) map[*ir.Var]bool {
 // visited guards recursive call graphs. nil fn (dynamic/native call) is a
 // no-op.
 func (st *reactivityState) gatherFuncReads(fn *ir.Func, out map[*ir.Var]bool, visited map[*ir.Func]bool) {
-	gatherFuncReads(fn, st.reactiveVars, out, visited)
+	gatherFuncReads(st.pkg, fn, st.reactiveVars, out, visited)
 }
 
 // gatherFuncReads is that without a reactivityState, so passEffect can ask it
 // too: an `on` written as a call reads whatever the callee reads, and a bracket
 // keyed on one settled on nothing while the pass looked only at the identifiers
 // the expression itself spelled.
-func gatherFuncReads(fn *ir.Func, reactive map[*ir.Var]bool, out map[*ir.Var]bool, visited map[*ir.Func]bool) {
+func gatherFuncReads(pkg *ir.Package, fn *ir.Func, reactive map[*ir.Var]bool, out map[*ir.Var]bool, visited map[*ir.Func]bool) {
 	if fn == nil {
 		return
 	}
@@ -1188,7 +1188,7 @@ func gatherFuncReads(fn *ir.Func, reactive map[*ir.Var]bool, out map[*ir.Var]boo
 	// (cmd/sngl/testdata/slot_method_reads_prop_runs.txt).
 	_ = ir.WalkExprs(fn.Block, func(e ir.Expr) error {
 		if c, ok := e.(*ir.Call); ok {
-			gatherFuncReads(c.Func.Raw, reactive, out, visited)
+			gatherFuncReads(pkg, c.Func.In(pkg), reactive, out, visited)
 		}
 		return nil
 	})
@@ -1324,7 +1324,7 @@ func (st *reactivityState) gatherLambdaReads(e ir.Expr, out map[*ir.Var]bool) {
 // updater, and the widget reading that state never changed -- html's timer,
 // whose schedule is armed by `handle = setInterval(func() { ... }, d)`, is an
 // assignment and was the case that found it.
-func handlerBodiesIn(s ir.Stmt) []*ir.Func {
+func handlerBodiesIn(pkg *ir.Package, s ir.Stmt) []*ir.Func {
 	var out []*ir.Func
 	root := true
 	_ = ir.Walk(s, func(n ir.Node) error {
@@ -1342,8 +1342,8 @@ func handlerBodiesIn(s ir.Stmt) []*ir.Func {
 			}
 			return ir.SkipDir
 		case *ir.Closure:
-			if x.Func.Raw != nil {
-				out = append(out, x.Func.Raw)
+			if x.Func.In(pkg) != nil {
+				out = append(out, x.Func.In(pkg))
 			}
 			return ir.SkipDir
 		case *ir.Call:
@@ -1409,7 +1409,7 @@ func (st *reactivityState) injectIntoStmts(stmts []ir.Stmt) []ir.Stmt {
 		// package's funcs are each injected once, and a closure is met wherever
 		// it is made, the update spliced after a write of what it reads holding
 		// it again (`record_handler_prop` on C wrote the update three times).
-		for _, f := range handlerBodiesIn(s) {
+		for _, f := range handlerBodiesIn(st.pkg, s) {
 			if _, lifted := st.pkg.LiftedCaptures[f]; lifted {
 				continue
 			}
@@ -1471,7 +1471,7 @@ func (st *reactivityState) updatesOf(v *ir.Var, fieldRewrite map[ir.Symbol]ir.Ex
 		// instance's state would want settled first -- the order props and
 		// slots already keep.
 		n := len(out)
-		for n > 0 && isSlotRefire(out[n-1]) {
+		for n > 0 && isSlotRefire(st.pkg, out[n-1]) {
 			n--
 		}
 		out = append(out[:n:n], append(live, out[n:]...)...)
@@ -1495,7 +1495,7 @@ func (st *reactivityState) updatesOf(v *ir.Var, fieldRewrite map[ir.Symbol]ir.Ex
 func (st *reactivityState) testWriteUpdates(target ir.Expr) []ir.Stmt {
 	v, _ := st.assignTargetVar(target)
 	if v == nil {
-		if v = testMemberVar(target); v == nil || !st.reactiveVars[v] {
+		if v = testMemberVar(st.pkg, target); v == nil || !st.reactiveVars[v] {
 			return nil
 		}
 	}
@@ -1574,9 +1574,9 @@ func (st *reactivityState) reachable(v *ir.Var) ([]reactiveProp, []reactiveSlot,
 }
 
 // isSlotRefire reports whether s is a call of a slot's render function.
-func isSlotRefire(s ir.Stmt) bool {
+func isSlotRefire(pkg *ir.Package, s ir.Stmt) bool {
 	c, ok := s.(*ir.CallStmt)
-	return ok && c.Call != nil && c.Call.Func.Raw != nil && c.Call.Func.Raw.Lowered.SlotRender
+	return ok && c.Call != nil && c.Call.Func.In(pkg) != nil && c.Call.Func.In(pkg).Lowered.SlotRender
 }
 
 // updaterStmts is the body of an update: reassign every dependent prop from
@@ -1635,7 +1635,7 @@ func (st *reactivityState) updaterStmts(props []reactiveProp, slots []reactiveSl
 					Args: []ir.CallArg{
 						{Value: nodeRef()},
 						{Value: &ir.Literal{Type: ir.TypString, Value: p.Key}},
-						{Value: rewriteIdentsToCaptures(p.Expr, rewrite)},
+						{Value: rewriteIdentsToCaptures(st.pkg, p.Expr, rewrite)},
 					},
 				}}
 			}))
@@ -1649,7 +1649,7 @@ func (st *reactivityState) updaterStmts(props []reactiveProp, slots []reactiveSl
 					Field:   p.Key,
 				},
 				Op:    ast.AssignSet,
-				Value: rewriteIdentsToCaptures(p.Expr, rewrite),
+				Value: rewriteIdentsToCaptures(st.pkg, p.Expr, rewrite),
 			}
 		}))
 	}
@@ -1718,7 +1718,7 @@ func (st *reactivityState) propSetter(p reactiveProp, fieldRewrite map[ir.Symbol
 // taking the body's state, one per prop and lifted function, since each
 // lifted function's state is its own struct.
 func (st *reactivityState) liftedSetter(p reactiveProp, fieldRewrite map[ir.Symbol]ir.Expr, write func(map[ir.Symbol]ir.Expr) ir.Stmt) ir.Stmt {
-	state := liftedStateParam(fieldRewrite)
+	state := liftedStateParam(st.pkg, fieldRewrite)
 	var lifted *ir.Func
 	for f := range st.pkg.LiftedCaptures {
 		if len(f.Params) > 0 && f.Params[0] == state {
@@ -1754,12 +1754,12 @@ func (st *reactivityState) liftedSetter(p reactiveProp, fieldRewrite map[ir.Symb
 
 // liftedStateParam is the state parameter a lifted body's rewrite reads its
 // captures through.
-func liftedStateParam(rewrite map[ir.Symbol]ir.Expr) *ir.Param {
+func liftedStateParam(pkg *ir.Package, rewrite map[ir.Symbol]ir.Expr) *ir.Param {
 	for _, e := range rewrite {
 		if d, ok := e.(*ir.Unary); ok {
 			if sel, ok := d.Operand.(*ir.Select); ok {
 				if id, ok := sel.Operand.(*ir.Ident); ok {
-					if p, ok := id.Sym.Raw.(*ir.Param); ok {
+					if p, ok := id.Sym.In(pkg).(*ir.Param); ok {
 						return p
 					}
 				}
@@ -2030,77 +2030,77 @@ func captureRewrite(capMap map[ir.Symbol]string, stateParam *ir.Param) map[ir.Sy
 // Other nodes are reconstructed structurally so the rewrite does not alias
 // the original prop expression (the original is still reachable via the
 // reactiveProp record and may be used by sibling sites).
-func rewriteIdentsToCaptures(e ir.Expr, rewrite map[ir.Symbol]ir.Expr) ir.Expr {
+func rewriteIdentsToCaptures(pkg *ir.Package, e ir.Expr, rewrite map[ir.Symbol]ir.Expr) ir.Expr {
 	switch x := e.(type) {
 	case nil:
 		return nil
 	case *ir.Ident:
-		if x.Sym.Raw != nil {
-			if access, ok := rewrite[x.Sym.Raw]; ok {
+		if x.Sym.In(pkg) != nil {
+			if access, ok := rewrite[x.Sym.In(pkg)]; ok {
 				return cloneExpr(access)
 			}
 		}
 		return x
 	case *ir.Binary:
 		cp := *x
-		cp.Left = rewriteIdentsToCaptures(x.Left, rewrite)
-		cp.Right = rewriteIdentsToCaptures(x.Right, rewrite)
+		cp.Left = rewriteIdentsToCaptures(pkg, x.Left, rewrite)
+		cp.Right = rewriteIdentsToCaptures(pkg, x.Right, rewrite)
 		return &cp
 	case *ir.Unary:
 		cp := *x
-		cp.Operand = rewriteIdentsToCaptures(x.Operand, rewrite)
+		cp.Operand = rewriteIdentsToCaptures(pkg, x.Operand, rewrite)
 		return &cp
 	case *ir.Ternary:
 		cp := *x
-		cp.Cond = rewriteIdentsToCaptures(x.Cond, rewrite)
-		cp.Then = rewriteIdentsToCaptures(x.Then, rewrite)
-		cp.Else = rewriteIdentsToCaptures(x.Else, rewrite)
+		cp.Cond = rewriteIdentsToCaptures(pkg, x.Cond, rewrite)
+		cp.Then = rewriteIdentsToCaptures(pkg, x.Then, rewrite)
+		cp.Else = rewriteIdentsToCaptures(pkg, x.Else, rewrite)
 		return &cp
 	case *ir.MatchExpr:
 		cp := *x
-		cp.Subject = rewriteIdentsToCaptures(x.Subject, rewrite)
+		cp.Subject = rewriteIdentsToCaptures(pkg, x.Subject, rewrite)
 		cp.Arms = make([]*ir.MatchArm, len(x.Arms))
 		for i, arm := range x.Arms {
 			a := *arm
 			a.Patterns = make([]ir.Expr, len(arm.Patterns))
 			for j, p := range arm.Patterns {
-				a.Patterns[j] = rewriteIdentsToCaptures(p, rewrite)
+				a.Patterns[j] = rewriteIdentsToCaptures(pkg, p, rewrite)
 			}
-			a.Value = rewriteIdentsToCaptures(arm.Value, rewrite)
+			a.Value = rewriteIdentsToCaptures(pkg, arm.Value, rewrite)
 			cp.Arms[i] = &a
 		}
 		return &cp
 	case *ir.Call:
 		cp := *x
-		cp.Receiver = rewriteIdentsToCaptures(x.Receiver, rewrite)
+		cp.Receiver = rewriteIdentsToCaptures(pkg, x.Receiver, rewrite)
 		cp.Args = make([]ir.CallArg, len(x.Args))
 		for i, a := range x.Args {
 			cp.Args[i] = a
-			cp.Args[i].Value = rewriteIdentsToCaptures(a.Value, rewrite)
+			cp.Args[i].Value = rewriteIdentsToCaptures(pkg, a.Value, rewrite)
 		}
 		return &cp
 	case *ir.Conversion:
 		cp := *x
-		cp.Operand = rewriteIdentsToCaptures(x.Operand, rewrite)
+		cp.Operand = rewriteIdentsToCaptures(pkg, x.Operand, rewrite)
 		return &cp
 	case *ir.CConvert:
 		cp := *x
-		cp.Operand = rewriteIdentsToCaptures(x.Operand, rewrite)
+		cp.Operand = rewriteIdentsToCaptures(pkg, x.Operand, rewrite)
 		return &cp
 	case *ir.Select:
 		cp := *x
-		cp.Operand = rewriteIdentsToCaptures(x.Operand, rewrite)
+		cp.Operand = rewriteIdentsToCaptures(pkg, x.Operand, rewrite)
 		return &cp
 	case *ir.Index:
 		cp := *x
-		cp.Operand = rewriteIdentsToCaptures(x.Operand, rewrite)
-		cp.Idx = rewriteIdentsToCaptures(x.Idx, rewrite)
+		cp.Operand = rewriteIdentsToCaptures(pkg, x.Operand, rewrite)
+		cp.Idx = rewriteIdentsToCaptures(pkg, x.Idx, rewrite)
 		return &cp
 	case *ir.ListLit:
 		cp := *x
 		cp.Elems = make([]ir.Expr, len(x.Elems))
 		for i, el := range x.Elems {
-			cp.Elems[i] = rewriteIdentsToCaptures(el, rewrite)
+			cp.Elems[i] = rewriteIdentsToCaptures(pkg, el, rewrite)
 		}
 		return &cp
 	case *ir.MapLitIR:
@@ -2108,8 +2108,8 @@ func rewriteIdentsToCaptures(e ir.Expr, rewrite map[ir.Symbol]ir.Expr) ir.Expr {
 		cp.Entries = make([]ir.MapEntry, len(x.Entries))
 		for i, en := range x.Entries {
 			cp.Entries[i] = ir.MapEntry{
-				Key:   rewriteIdentsToCaptures(en.Key, rewrite),
-				Value: rewriteIdentsToCaptures(en.Value, rewrite),
+				Key:   rewriteIdentsToCaptures(pkg, en.Key, rewrite),
+				Value: rewriteIdentsToCaptures(pkg, en.Value, rewrite),
 			}
 		}
 		return &cp
@@ -2118,12 +2118,12 @@ func rewriteIdentsToCaptures(e ir.Expr, rewrite map[ir.Symbol]ir.Expr) ir.Expr {
 		cp.Fields = make([]ir.FieldInit, len(x.Fields))
 		for i, f := range x.Fields {
 			cp.Fields[i] = f
-			cp.Fields[i].Value = rewriteIdentsToCaptures(f.Value, rewrite)
+			cp.Fields[i].Value = rewriteIdentsToCaptures(pkg, f.Value, rewrite)
 		}
 		return &cp
 	case *ir.Spread:
 		cp := *x
-		cp.Operand = rewriteIdentsToCaptures(x.Operand, rewrite)
+		cp.Operand = rewriteIdentsToCaptures(pkg, x.Operand, rewrite)
 		return &cp
 	case *ir.Literal, *ir.ContextRead, *ir.SlotEmpty:
 		// Terminal — no Idents to rewrite.
@@ -2324,7 +2324,7 @@ func (st *reactivityState) renderSlotBody(declSt *declarativeState, parentParam 
 	}
 	emitNodeAt := func(n *ir.NodeInst) []ir.Stmt {
 		var sub []ir.Stmt
-		if declSt.instanceRecords && isInstanceNode(n) {
+		if declSt.instanceRecords && isInstanceNode(st.pkg, n) {
 			if n.ID == "" {
 				n.ID = declSt.freshID()
 			}

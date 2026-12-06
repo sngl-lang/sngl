@@ -119,7 +119,7 @@ func ownedState(pkg *ir.Package, comps []*ir.Component, roots []any) error {
 	}
 	if len(derived) > 0 {
 		for _, root := range roots {
-			if err := ir.RewriteExprs(root, func(e ir.Expr) (ir.Expr, error) { return readCell(e, derived), nil }); err != nil {
+			if err := ir.RewriteExprs(root, func(e ir.Expr) (ir.Expr, error) { return readCell(pkg, e, derived), nil }); err != nil {
 				return err
 			}
 		}
@@ -227,7 +227,7 @@ func (st *ownedStateRun) derive(c *ir.Component) map[*ir.Func]*ir.Var {
 	compute := map[*ir.Func]func() ir.Expr{}
 	var keep []*ir.Func
 	for _, fn := range fns {
-		if e := derivedExpr(fn); e != nil {
+		if e := derivedExpr(st.pkg, fn); e != nil {
 			compute[fn] = func() ir.Expr { return ir.CloneExprSharingDecls(e) }
 			continue
 		}
@@ -247,11 +247,11 @@ func (st *ownedStateRun) derive(c *ir.Component) map[*ir.Func]*ir.Var {
 		}
 	}
 	var effects []ir.Stmt
-	for _, fn := range orderByReads(fns, cells) {
+	for _, fn := range orderByReads(st.pkg, fns, cells) {
 		cell := cells[fn]
 		cell.Init = compute[fn]()
-		reads := inputs(c, fn, cells)
-		c.Vars = slices.Insert(c.Vars, cellIndex(c, fn, reads), cell)
+		reads := inputs(st.pkg, c, fn, cells)
+		c.Vars = slices.Insert(c.Vars, cellIndex(st.pkg, c, fn, reads), cell)
 		key := st.key(c, reads)
 		if key == nil {
 			continue
@@ -270,7 +270,7 @@ func (st *ownedStateRun) derive(c *ir.Component) map[*ir.Func]*ir.Var {
 // whose initializer reads it, which otherwise read the cell's zero value,
 // and after every var the cell reads itself. A reader declared before one of
 // those is a cycle, and the cell goes last as it did.
-func cellIndex(c *ir.Component, fn *ir.Func, reads []ir.Symbol) int {
+func cellIndex(pkg *ir.Package, c *ir.Component, fn *ir.Func, reads []ir.Symbol) int {
 	at := len(c.Vars)
 	for i, v := range c.Vars {
 		if v.Init == nil {
@@ -278,7 +278,7 @@ func cellIndex(c *ir.Component, fn *ir.Func, reads []ir.Symbol) int {
 		}
 		calls := false
 		_ = ir.Walk(v.Init, func(n ir.Node) error {
-			if call, ok := n.(*ir.Call); ok && call.Func.Raw == fn {
+			if call, ok := n.(*ir.Call); ok && call.Func.In(pkg) == fn {
 				calls = true
 				return ir.SkipAll
 			}
@@ -299,7 +299,7 @@ func cellIndex(c *ir.Component, fn *ir.Func, reads []ir.Symbol) int {
 
 // derivedExpr is what fn computes, where its body is one expression that
 // does not name its receiver, which a var's initializer has no binding for.
-func derivedExpr(fn *ir.Func) ir.Expr {
+func derivedExpr(pkg *ir.Package, fn *ir.Func) ir.Expr {
 	if len(fn.Block) != 1 {
 		return nil
 	}
@@ -310,7 +310,7 @@ func derivedExpr(fn *ir.Func) ir.Expr {
 	recv := false
 	_ = ir.Walk(ret.Value, func(n ir.Node) error {
 		if id, ok := n.(*ir.Ident); ok {
-			if p, ok := id.Sym.Raw.(*ir.Param); ok && p.Receiver {
+			if p, ok := id.Sym.In(pkg).(*ir.Param); ok && p.Receiver {
 				recv = true
 				return ir.SkipAll
 			}
@@ -325,7 +325,7 @@ func derivedExpr(fn *ir.Func) ir.Expr {
 
 // orderByReads is fns with each after the derived values it reads, since a
 // var's initializer may only read what is initialized before it.
-func orderByReads(fns []*ir.Func, cells map[*ir.Func]*ir.Var) []*ir.Func {
+func orderByReads(pkg *ir.Package, fns []*ir.Func, cells map[*ir.Func]*ir.Var) []*ir.Func {
 	var out []*ir.Func
 	done := map[*ir.Func]bool{}
 	var visit func(fn *ir.Func)
@@ -335,8 +335,8 @@ func orderByReads(fns []*ir.Func, cells map[*ir.Func]*ir.Var) []*ir.Func {
 		}
 		done[fn] = true
 		_ = ir.Walk(fn.Block, func(n ir.Node) error {
-			if call, ok := n.(*ir.Call); ok && cells[call.Func.Raw] != nil {
-				visit(call.Func.Raw)
+			if call, ok := n.(*ir.Call); ok && cells[call.Func.In(pkg)] != nil {
+				visit(call.Func.In(pkg))
 			}
 			return nil
 		})
@@ -350,31 +350,31 @@ func orderByReads(fns []*ir.Func, cells map[*ir.Func]*ir.Var) []*ir.Func {
 
 // readCell is e with a call of a derived value that became a var a read of
 // the var: by name in its component, a field of the instance elsewhere.
-func readCell(e ir.Expr, cells map[*ir.Func]*ir.Var) ir.Expr {
+func readCell(pkg *ir.Package, e ir.Expr, cells map[*ir.Func]*ir.Var) ir.Expr {
 	call, ok := e.(*ir.Call)
-	if !ok || cells[call.Func.Raw] == nil {
+	if !ok || cells[call.Func.In(pkg)] == nil {
 		return e
 	}
-	cell := cells[call.Func.Raw]
-	if call.Receiver == nil || isReceiverIdent(call.Receiver) {
+	cell := cells[call.Func.In(pkg)]
+	if call.Receiver == nil || isReceiverIdent(pkg, call.Receiver) {
 		return &ir.Ident{Name: cell.Name, Sym: ir.SymRef(cell), Type: cell.Type}
 	}
 	return &ir.Select{Operand: call.Receiver, Field: cell.Name, Type: cell.Type}
 }
 
-func isReceiverIdent(e ir.Expr) bool {
+func isReceiverIdent(pkg *ir.Package, e ir.Expr) bool {
 	id, ok := e.(*ir.Ident)
 	if !ok {
 		return false
 	}
-	p, ok := id.Sym.Raw.(*ir.Param)
+	p, ok := id.Sym.In(pkg).(*ir.Param)
 	return ok && p.Receiver
 }
 
 // inputs is the state fn reads, in the order it first reads it: a prop or a
 // var of c, or a package var, directly or through c's own functions. A
 // derived value it reads is its var.
-func inputs(c *ir.Component, fn *ir.Func, cells map[*ir.Func]*ir.Var) []ir.Symbol {
+func inputs(pkg *ir.Package, c *ir.Component, fn *ir.Func, cells map[*ir.Func]*ir.Var) []ir.Symbol {
 	var out []ir.Symbol
 	seen := map[ir.Symbol]bool{}
 	followed := map[*ir.Func]bool{fn: true}
@@ -389,7 +389,7 @@ func inputs(c *ir.Component, fn *ir.Func, cells map[*ir.Func]*ir.Var) []ir.Symbo
 		_ = ir.Walk(root, func(n ir.Node) error {
 			switch x := n.(type) {
 			case *ir.Ident:
-				switch s := x.Sym.Raw.(type) {
+				switch s := x.Sym.In(pkg).(type) {
 				case *ir.Param:
 					if slices.ContainsFunc(c.Props, func(p *ir.Prop) bool { return p.Sym == s }) {
 						add(s)
@@ -401,11 +401,11 @@ func inputs(c *ir.Component, fn *ir.Func, cells map[*ir.Func]*ir.Var) []ir.Symbo
 				}
 			case *ir.Call:
 				switch {
-				case cells[x.Func.Raw] != nil && x.Func.Raw != fn:
-					add(cells[x.Func.Raw])
-				case x.Func.Raw != nil && !followed[x.Func.Raw] && slices.Contains(c.Funcs, x.Func.Raw):
-					followed[x.Func.Raw] = true
-					visit(x.Func.Raw.Block)
+				case cells[x.Func.In(pkg)] != nil && x.Func.In(pkg) != fn:
+					add(cells[x.Func.In(pkg)])
+				case x.Func.In(pkg) != nil && !followed[x.Func.In(pkg)] && slices.Contains(c.Funcs, x.Func.In(pkg)):
+					followed[x.Func.In(pkg)] = true
+					visit(x.Func.In(pkg).Block)
 				}
 			}
 			return nil
@@ -870,7 +870,7 @@ func (st *ownedStateRun) holderRead(e ir.Expr) bool {
 // timer's `@tick`, a component function -- are released when the node
 // unmounts. A call no component encloses is the checker's to refuse.
 func (st *ownedStateRun) retain(c *ir.Component) {
-	for _, n := range effectNodes(c.Stmts) {
+	for _, n := range effectNodes(st.pkg, c.Stmts) {
 		var cells []*ir.Var
 		for _, h := range n.Handlers {
 			if h.Name == ir.EffectUnmount || h.Func == nil {
@@ -929,7 +929,7 @@ func brackets(n *ir.NodeInst) bool {
 }
 
 // effectNodes is every effect in a view body.
-func effectNodes(body []ir.Stmt) []*ir.NodeInst {
+func effectNodes(pkg *ir.Package, body []ir.Stmt) []*ir.NodeInst {
 	var out []*ir.NodeInst
 	var visit func(stmts []ir.Stmt)
 	visit = func(stmts []ir.Stmt) {

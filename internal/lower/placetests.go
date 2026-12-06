@@ -37,21 +37,21 @@ func (p *placement) recordFire(node ir.Expr, event string, handler ir.Expr) {
 	if p.fires == nil {
 		p.fires = map[string]fireAt{}
 	}
-	p.fires[id.Name+"."+programEvent(handler, event)] = fireAt{comp: comp, event: event}
+	p.fires[id.Name+"."+programEvent(p.pkg, handler, event)] = fireAt{comp: comp, event: event}
 }
 
 // programEvent is the event the program wrote a handler for: the one an
 // override re-raised, which the inliner recorded on the handler, or the
 // event it is connected to (codegen.TriggerEventName).
-func programEvent(handler ir.Expr, event string) string {
+func programEvent(pkg *ir.Package, handler ir.Expr, event string) string {
 	var fn *ir.Func
 	switch h := handler.(type) {
 	case *ir.Ident:
-		fn, _ = h.Sym.Raw.(*ir.Func)
+		fn, _ = h.Sym.In(pkg).(*ir.Func)
 	case *ir.Lambda:
 		fn = h.Func
 	case *ir.Closure:
-		fn = h.Func.Raw
+		fn = h.Func.In(pkg)
 	}
 	if fn == nil || fn.Lowered.ComponentEvent == "" {
 		return event
@@ -102,7 +102,7 @@ func liftRoot(pkg *ir.Package) {
 		_ = ir.Walk(pkg, drop)
 		// A closure's function is a reference the walk does not follow: a
 		// handler under a boundary calling `submit()`.
-		for _, fn := range closureFuncs(pkg) {
+		for _, fn := range closureFuncs(pkg, pkg) {
 			_ = ir.Walk(fn, drop)
 		}
 	}
@@ -342,7 +342,7 @@ func (p *placement) holdRead(pkg *ir.Package, fn *ir.Func, comp string) {
 					}
 				}
 				lv, ok := s.(*ir.LocalVar)
-				if !ok || !read[lv.Name] || !isPlacedNode(lv.Type) || p.held[lv.Name] != nil {
+				if !ok || !read[lv.Name] || !isPlacedNode(pkg, lv.Type) || p.held[lv.Name] != nil {
 					continue
 				}
 				v := p.heldVar(pkg, lv.Name, lv.Type)
@@ -378,7 +378,7 @@ func (p *placement) holdRead(pkg *ir.Package, fn *ir.Func, comp string) {
 		}
 		return block, reset
 	}
-	for _, f := range append(append([]*ir.Func(nil), pkg.Funcs...), closureFuncs(pkg)...) {
+	for _, f := range append(append([]*ir.Func(nil), pkg.Funcs...), closureFuncs(pkg, pkg)...) {
 		// A library's function makes no node of the program's: a local of
 		// win32's named as a test's node (`var b = _rtBoxWindow()`) was held
 		// as that node, and the test's `c.b` read the box.
@@ -401,7 +401,7 @@ func (p *placement) holdRead(pkg *ir.Package, fn *ir.Func, comp string) {
 	// each makes the package var it holds in.
 	for _, r := range p.recordList() {
 		for _, f := range r.sd.Fields {
-			if !read[f.Name] || p.held[f.Name] != nil || !isPlacedNode(f.Type) {
+			if !read[f.Name] || p.held[f.Name] != nil || !isPlacedNode(pkg, f.Type) {
 				continue
 			}
 			v := p.heldVar(pkg, f.Name, f.Type)
@@ -592,8 +592,8 @@ func (p *placement) clearCopies(pkg *ir.Package) {
 		var vs []*ir.Var
 		for _, fn := range r.funcs() {
 			inRecord[fn] = true
-			if guard := setterGuard(fn); guard != nil {
-				guard.Body = append(stampsAgain(append(slices.Clone(guard.Else), fn.Block[1:]...), stamps), guard.Body...)
+			if guard := setterGuard(pkg, fn); guard != nil {
+				guard.Body = append(stampsAgain(pkg, append(slices.Clone(guard.Else), fn.Block[1:]...), stamps), guard.Body...)
 			}
 			for _, v := range stamps(fn) {
 				if !slices.Contains(vs, v) {
@@ -605,7 +605,7 @@ func (p *placement) clearCopies(pkg *ir.Package) {
 			byRecord[r.new] = vs
 		}
 	}
-	for _, fn := range append(slices.Clone(pkg.Funcs), closureFuncs(pkg)...) {
+	for _, fn := range append(slices.Clone(pkg.Funcs), closureFuncs(pkg, pkg)...) {
 		if inRecord[fn] || fn.IsTest {
 			continue
 		}
@@ -635,7 +635,7 @@ func (p *placement) clearCopies(pkg *ir.Package) {
 // stampsAgain is what of rest a setter returning early runs again: each
 // stamp, and the locals its key reads, each declared and written as rest
 // does, as no write but theirs.
-func stampsAgain(rest []ir.Stmt, stamps func(*ir.Func) []*ir.Var) []ir.Stmt {
+func stampsAgain(pkg *ir.Package, rest []ir.Stmt, stamps func(*ir.Func) []*ir.Var) []ir.Stmt {
 	locals := map[*ir.Var]bool{}
 	for _, stmt := range rest {
 		if lv, ok := stmt.(*ir.LocalVar); ok {
@@ -646,7 +646,7 @@ func stampsAgain(rest []ir.Stmt, stamps func(*ir.Func) []*ir.Var) []ir.Stmt {
 	reads := func(stmt ir.Stmt) {
 		_ = ir.Walk(stmt, func(n ir.Node) error {
 			if id, ok := n.(*ir.Ident); ok {
-				if v, ok := id.Sym.Raw.(*ir.Var); ok && locals[v] {
+				if v, ok := id.Sym.In(pkg).(*ir.Var); ok && locals[v] {
 					needed[v] = true
 				}
 			}
@@ -658,7 +658,7 @@ func stampsAgain(rest []ir.Stmt, stamps func(*ir.Func) []*ir.Var) []ir.Stmt {
 		switch {
 		case len(stamps(&ir.Func{Block: []ir.Stmt{stmt}})) > 0:
 		case isLocalVar(stmt, needed):
-		case writesOnly(stmt, locals, needed):
+		case writesOnly(pkg, stmt, locals, needed):
 		default:
 			continue
 		}
@@ -676,7 +676,7 @@ func isLocalVar(stmt ir.Stmt, of map[*ir.Var]bool) bool {
 
 // writesOnly reports whether stmt writes one of needed and nothing but
 // locals, calling no function as a statement.
-func writesOnly(stmt ir.Stmt, locals, needed map[*ir.Var]bool) bool {
+func writesOnly(pkg *ir.Package, stmt ir.Stmt, locals, needed map[*ir.Var]bool) bool {
 	wrote, only := false, true
 	_ = ir.Walk(stmt, func(n ir.Node) error {
 		switch n := n.(type) {
@@ -684,9 +684,9 @@ func writesOnly(stmt ir.Stmt, locals, needed map[*ir.Var]bool) bool {
 			only = false
 		case *ir.Assign:
 			id, ok := n.Target.(*ir.Ident)
-			if !ok || !locals[asVar(id.Sym.Raw)] {
+			if !ok || !locals[asVar(id.Sym.In(pkg))] {
 				only = false
-			} else if needed[asVar(id.Sym.Raw)] {
+			} else if needed[asVar(id.Sym.In(pkg))] {
 				wrote = true
 			}
 		}

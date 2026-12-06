@@ -14,7 +14,7 @@ import (
 )
 
 // nodeProps builds a name → ir.Expr map from a NodeInst's Props.
-func nodeProps(n *ir.NodeInst) map[string]ir.Expr {
+func nodeProps(pkg *ir.Package, n *ir.NodeInst) map[string]ir.Expr {
 	if n == nil {
 		return nil
 	}

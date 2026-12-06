@@ -39,11 +39,11 @@ func flowSlot(n *ir.NodeInst) ir.Stmt {
 
 func (st *reactivityState) hostsReactiveSpans(n *ir.NodeInst) bool {
 	return n.Component.In(st.pkg) != nil && !ir.IsSpanFamily(n.Component.In(st.pkg).Family.In(st.pkg)) && !ir.IsShapeContainer(n) &&
-		holdsSpan(n.Children) && st.reactiveAmongSpans(n.Children, false)
+		holdsSpan(st.pkg, n.Children) && st.reactiveAmongSpans(n.Children, false)
 }
 
-func isSpanNode(n *ir.NodeInst) bool {
-	return n.Component.Raw != nil && ir.IsSpanFamily(n.Component.Raw.Family.Raw)
+func isSpanNode(pkg *ir.Package, n *ir.NodeInst) bool {
+	return n.Component.In(pkg) != nil && ir.IsSpanFamily(n.Component.In(pkg).Family.In(pkg))
 }
 
 // reactiveAmongSpans reports whether stmts' own content -- not what a widget
@@ -53,11 +53,11 @@ func (st *reactivityState) reactiveAmongSpans(stmts []ir.Stmt, inSpan bool) bool
 	for _, s := range stmts {
 		switch n := s.(type) {
 		case *ir.NodeInst:
-			if isSpanNode(n) && st.reactiveAmongSpans(n.Children, true) {
+			if isSpanNode(st.pkg, n) && st.reactiveAmongSpans(n.Children, true) {
 				return true
 			}
 		case *ir.If:
-			if len(st.exprDeps(n.Cond)) > 0 && (inSpan || holdsSpan(n.Body) || holdsSpan(n.Else)) {
+			if len(st.exprDeps(n.Cond)) > 0 && (inSpan || holdsSpan(st.pkg, n.Body) || holdsSpan(st.pkg, n.Else)) {
 				return true
 			}
 			if st.reactiveAmongSpans(n.Body, inSpan) || st.reactiveAmongSpans(n.Else, inSpan) {
@@ -66,13 +66,13 @@ func (st *reactivityState) reactiveAmongSpans(stmts []ir.Stmt, inSpan bool) bool
 		case *ir.Match:
 			reactive := slices.ContainsFunc(n.Heads(), func(h ir.Expr) bool { return len(st.exprDeps(h)) > 0 })
 			for _, b := range n.ArmBlocks() {
-				if reactive && (inSpan || holdsSpan(*b)) || st.reactiveAmongSpans(*b, inSpan) {
+				if reactive && (inSpan || holdsSpan(st.pkg, *b)) || st.reactiveAmongSpans(*b, inSpan) {
 					return true
 				}
 			}
 		case *ir.For:
 			reactive := len(st.exprDeps(n.Iter)) > 0 || st.bodyNeedsSlot(n.Body)
-			if reactive && (inSpan || holdsSpan(n.Body)) {
+			if reactive && (inSpan || holdsSpan(st.pkg, n.Body)) {
 				return true
 			}
 			if st.reactiveAmongSpans(n.Body, inSpan) {
@@ -83,21 +83,21 @@ func (st *reactivityState) reactiveAmongSpans(stmts []ir.Stmt, inSpan bool) bool
 	return false
 }
 
-func holdsSpan(stmts []ir.Stmt) bool {
+func holdsSpan(pkg *ir.Package, stmts []ir.Stmt) bool {
 	for _, s := range stmts {
 		switch n := s.(type) {
 		case *ir.NodeInst:
-			if isSpanNode(n) {
+			if isSpanNode(pkg, n) {
 				return true
 			}
 		case *ir.If, *ir.Match:
 			for _, b := range ir.TransparentBlocks(n) {
-				if holdsSpan(*b) {
+				if holdsSpan(pkg, *b) {
 					return true
 				}
 			}
 		case *ir.For:
-			if holdsSpan(n.Body) {
+			if holdsSpan(pkg, n.Body) {
 				return true
 			}
 		}
@@ -145,7 +145,7 @@ func (st *slotChildSynth) constructSlots(stmts []ir.Stmt) []ir.Stmt {
 }
 
 func (st *slotChildSynth) constructReadsState(n *ir.NodeInst) bool {
-	if isInstanceNode(n) {
+	if isInstanceNode(st.pkg, n) {
 		return false
 	}
 	for _, p := range n.Props {

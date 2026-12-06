@@ -55,12 +55,12 @@ func SnapshotOffloadedReads(pkg *ir.Package) {
 	ir.RewriteBlocks(pkg, func(stmts []ir.Stmt) []ir.Stmt {
 		var out []ir.Stmt
 		for _, s := range stmts {
-			work := startWork(s)
+			work := startWork(pkg, s)
 			if work == nil {
 				out = append(out, s)
 				continue
 			}
-			reads, written := offloadedReads(work.Block, shared)
+			reads, written := offloadedReads(pkg, work.Block, shared)
 			copies := map[ir.Symbol]*ir.Var{}
 			for _, sym := range reads {
 				if written[sym] {
@@ -76,7 +76,7 @@ func SnapshotOffloadedReads(pkg *ir.Package) {
 				copies[sym] = v
 			}
 			if len(copies) > 0 {
-				work.Block = readCopies(work.Block, copies)
+				work.Block = readCopies(pkg, work.Block, copies)
 			}
 			out = append(out, s)
 		}
@@ -85,9 +85,9 @@ func SnapshotOffloadedReads(pkg *ir.Package) {
 }
 
 // startWork is the function an `async.start` statement runs, or nil.
-func startWork(s ir.Stmt) *ir.Func {
+func startWork(pkg *ir.Package, s ir.Stmt) *ir.Func {
 	cs, ok := s.(*ir.CallStmt)
-	if !ok || cs.Call == nil || cs.Call.Func.Raw == nil || cs.Call.Func.Raw.Intrinsic != AsyncStartIntrinsic || len(cs.Call.Args) != 1 {
+	if !ok || cs.Call == nil || cs.Call.Func.In(pkg) == nil || cs.Call.Func.In(pkg).Intrinsic != AsyncStartIntrinsic || len(cs.Call.Args) != 1 {
 		return nil
 	}
 	lam, ok := cs.Call.Args[0].Value.(*ir.Lambda)
@@ -99,19 +99,19 @@ func startWork(s ir.Stmt) *ir.Func {
 
 // postedBack reports whether n is an `async.do`, whose function runs on the
 // drawing thread.
-func postedBack(n ir.Node) bool {
+func postedBack(pkg *ir.Package, n ir.Node) bool {
 	c, ok := n.(*ir.Call)
-	return ok && c.Func.Raw != nil && c.Func.Raw.Intrinsic == AsyncDoIntrinsic
+	return ok && c.Func.In(pkg) != nil && c.Func.In(pkg).Intrinsic == AsyncDoIntrinsic
 }
 
 // offloadedReads is the shared cells block reads off the drawing thread, in
 // the order it first reads them, and those it writes.
-func offloadedReads(block []ir.Stmt, shared func(ir.Symbol) bool) ([]ir.Symbol, map[ir.Symbol]bool) {
+func offloadedReads(pkg *ir.Package, block []ir.Stmt, shared func(ir.Symbol) bool) ([]ir.Symbol, map[ir.Symbol]bool) {
 	var reads []ir.Symbol
 	seen := map[ir.Symbol]bool{}
 	written := map[ir.Symbol]bool{}
 	_ = ir.Walk(block, func(n ir.Node) error {
-		if postedBack(n) {
+		if postedBack(pkg, n) {
 			return ir.SkipDir
 		}
 		switch x := n.(type) {
@@ -120,9 +120,9 @@ func offloadedReads(block []ir.Stmt, shared func(ir.Symbol) bool) ([]ir.Symbol, 
 				written[sym] = true
 			}
 		case *ir.Ident:
-			if x.Sym.Raw != nil && shared(x.Sym.Raw) && !seen[x.Sym.Raw] {
-				seen[x.Sym.Raw] = true
-				reads = append(reads, x.Sym.Raw)
+			if x.Sym.In(pkg) != nil && shared(x.Sym.In(pkg)) && !seen[x.Sym.In(pkg)] {
+				seen[x.Sym.In(pkg)] = true
+				reads = append(reads, x.Sym.In(pkg))
 			}
 		}
 		return nil
@@ -134,13 +134,13 @@ func offloadedReads(block []ir.Stmt, shared func(ir.Symbol) bool) ([]ir.Symbol, 
 // what an `async.do` runs on the drawing thread reading the cell. A read is
 // replaced, not renamed: an updater's copy of a prop shares its leaf Idents
 // with the build path, which renamed in place read the work's local.
-func readCopies(block []ir.Stmt, copies map[ir.Symbol]*ir.Var) []ir.Stmt {
+func readCopies(pkg *ir.Package, block []ir.Stmt, copies map[ir.Symbol]*ir.Var) []ir.Stmt {
 	_ = ir.Rewrite(block, func(n ir.Node) (ir.Node, error) {
-		if postedBack(n) {
+		if postedBack(pkg, n) {
 			return n, ir.SkipDir
 		}
 		if id, ok := n.(*ir.Ident); ok {
-			if v, ok := copies[id.Sym.Raw]; ok {
+			if v, ok := copies[id.Sym.In(pkg)]; ok {
 				cp := *id
 				cp.Name, cp.Sym = v.Name, ir.SymRef(v)
 				return &cp, nil

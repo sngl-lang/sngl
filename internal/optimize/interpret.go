@@ -186,7 +186,7 @@ func interpretFunc(fn *ir.Func, args []any, ctx *evalCtx, depth int) (any, bool)
 	if ctx != nil {
 		memo = ctx.readsCtx
 	}
-	if readsContext(fn, memo) {
+	if readsContext(ctx.pkg, fn, memo) {
 		return nil, false
 	}
 	if depth >= maxInterpDepth {
@@ -390,12 +390,12 @@ func bodyUsesNativeCall(fn *ir.Func) bool {
 // memo may be nil. A false answer is recorded for every function the walk
 // visited, since a walk that found nothing explored each of them whole; a true
 // one only for fn, since the walk stopped partway.
-func readsContext(fn *ir.Func, memo map[*ir.Func]bool) bool {
+func readsContext(pkg *ir.Package, fn *ir.Func, memo map[*ir.Func]bool) bool {
 	if v, ok := memo[fn]; ok {
 		return v
 	}
 	seen := map[*ir.Func]bool{}
-	found := readsContextWalk(fn, seen, memo)
+	found := readsContextWalk(pkg, fn, seen, memo)
 	if memo != nil {
 		if found {
 			memo[fn] = true
@@ -408,7 +408,7 @@ func readsContext(fn *ir.Func, memo map[*ir.Func]bool) bool {
 	return found
 }
 
-func readsContextWalk(fn *ir.Func, seen, memo map[*ir.Func]bool) bool {
+func readsContextWalk(pkg *ir.Package, fn *ir.Func, seen, memo map[*ir.Func]bool) bool {
 	if fn == nil || seen[fn] {
 		return false
 	}
@@ -423,11 +423,11 @@ func readsContextWalk(fn *ir.Func, seen, memo map[*ir.Func]bool) bool {
 		case *ir.ContextRead:
 			found = true
 		case *ir.Ident:
-			if f, ok := x.Sym.Raw.(*ir.Func); ok {
-				found = readsContextWalk(f, seen, memo)
+			if f, ok := x.Sym.In(pkg).(*ir.Func); ok {
+				found = readsContextWalk(pkg, f, seen, memo)
 			}
 		case *ir.Call:
-			found = readsContextWalk(x.Func.Raw, seen, memo)
+			found = readsContextWalk(pkg, x.Func.In(pkg), seen, memo)
 			if h := ir.CatchingHandler(x); !found && h != nil && h != x.ErrorHandler && h.Func != nil {
 				_ = ir.Walk(h.Func.Block, visit)
 			}

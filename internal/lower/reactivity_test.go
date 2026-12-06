@@ -49,7 +49,7 @@ func TestReactivity_ComponentInSlotEmitsCreateComponent(t *testing.T) {
 		if !strings.HasPrefix(fn.Name, "__renderSlot") {
 			continue
 		}
-		if findCreateComponentInStmts(fn.Block) {
+		if findCreateComponentInStmts(pkg, fn.Block) {
 			foundCreate = true
 			break
 		}
@@ -65,19 +65,19 @@ func TestReactivity_ComponentInSlotEmitsCreateComponent(t *testing.T) {
 
 // findCreateComponentInStmts walks stmts recursively (into If/For
 // bodies) looking for a `var _ = lower.CreateComponent(...)` LocalVar.
-func findCreateComponentInStmts(stmts []ir.Stmt) bool {
+func findCreateComponentInStmts(pkg *ir.Package, stmts []ir.Stmt) bool {
 	for _, s := range stmts {
 		switch n := s.(type) {
 		case *ir.LocalVar:
-			if call, ok := n.Init.(*ir.Call); ok && call.Func.Raw != nil && call.Func.Raw.Name == "CreateComponent" {
+			if call, ok := n.Init.(*ir.Call); ok && call.Func.In(pkg) != nil && call.Func.In(pkg).Name == "CreateComponent" {
 				return true
 			}
 		case *ir.If:
-			if findCreateComponentInStmts(n.Body) || findCreateComponentInStmts(n.Else) {
+			if findCreateComponentInStmts(pkg, n.Body) || findCreateComponentInStmts(pkg, n.Else) {
 				return true
 			}
 		case *ir.For:
-			if findCreateComponentInStmts(n.Body) || findCreateComponentInStmts(n.Else) {
+			if findCreateComponentInStmts(pkg, n.Body) || findCreateComponentInStmts(pkg, n.Else) {
 				return true
 			}
 		}

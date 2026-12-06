@@ -103,7 +103,7 @@ func WriteProgram(fe codegen.FileEmitter, pkg *ir.Package, platform string) erro
 	fmt.Fprintf(&b, "\nfunc snglInit() {\n\t%s = &snglState{}\n", gc.RecvName())
 	for _, v := range pkg.Vars {
 		if v.Init != nil {
-			fmt.Fprintf(&b, "\t%s.%s = %s\n", gc.RecvName(), gc.StateFieldName(v.Name), LowerVarInit(v, gc))
+			fmt.Fprintf(&b, "\t%s.%s = %s\n", gc.RecvName(), gc.StateFieldName(v.Name), LowerVarInit(pkg, v, gc))
 		}
 	}
 	b.WriteString("}\n\nfunc snglBuild() {\n")

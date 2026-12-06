@@ -613,11 +613,11 @@ func collectUsedSymbols(pkg *ir.Package, documents bool) (used, build map[ir.Sym
 	build = make(map[ir.Symbol]bool)
 	var walk, buildWalk func(ir.Symbol)
 	view := func(stmts []ir.Stmt) {
-		walkStmts(stmts, used, walk)
+		walkStmts(pkg, stmts, used, walk)
 	}
 	if documents {
 		view = func(stmts []ir.Stmt) {
-			walkViewStmts(stmts, walk, buildWalk)
+			walkViewStmts(pkg, stmts, walk, buildWalk)
 		}
 	}
 	// Only a const and the types it is built of: a func or a var a loop head
@@ -635,12 +635,12 @@ func collectUsedSymbols(pkg *ir.Package, documents bool) (used, build map[ir.Sym
 			}
 			build[sym] = true
 			walkType(s.Type, used, buildWalk)
-			walkExpr(s.Init, used, buildWalk)
+			walkExpr(pkg, s.Init, used, buildWalk)
 		case *ir.StructDef:
 			build[sym] = true
 			for _, f := range s.Fields {
 				walkType(f.Type, used, buildWalk)
-				walkExpr(f.Default, used, buildWalk)
+				walkExpr(pkg, f.Default, used, buildWalk)
 			}
 		default:
 			walk(sym)
@@ -660,13 +660,13 @@ func collectUsedSymbols(pkg *ir.Package, documents bool) (used, build map[ir.Sym
 			// or the shaker prunes its definition while codegen still emits
 			// the type reference → "undefined: User".
 			walkType(s.Type, used, walk)
-			walkExpr(s.Init, used, walk)
+			walkExpr(pkg, s.Init, used, walk)
 		case *ir.Func:
-			walkStmts(s.Block, used, walk)
+			walkStmts(pkg, s.Block, used, walk)
 			for _, p := range s.Params {
 				walkType(p.Type, used, walk)
 				if p.Default != nil {
-					walkExpr(p.Default, used, walk)
+					walkExpr(pkg, p.Default, used, walk)
 				}
 			}
 			walkType(s.Return, used, walk)
@@ -674,7 +674,7 @@ func collectUsedSymbols(pkg *ir.Package, documents bool) (used, build map[ir.Sym
 			for _, f := range s.Fields {
 				walkType(f.Type, used, walk)
 				if f.Default != nil {
-					walkExpr(f.Default, used, walk)
+					walkExpr(pkg, f.Default, used, walk)
 				}
 			}
 			// Lowering calls it wherever a value of the struct is let go of,
@@ -692,7 +692,7 @@ func collectUsedSymbols(pkg *ir.Package, documents bool) (used, build map[ir.Sym
 				// and a `Failure`, which nothing else may name.
 				walkType(m.Payload, used, walk)
 				if m.Value != nil {
-					walkExpr(m.Value, used, walk)
+					walkExpr(pkg, m.Value, used, walk)
 				}
 			}
 		case *ir.Context:
@@ -701,7 +701,7 @@ func collectUsedSymbols(pkg *ir.Package, documents bool) (used, build map[ir.Sym
 			// this walk has run: unwalked, `component var t = initial` left `initial`
 			// shaken and every Go target and android naming it undeclared.
 			walkType(s.Typ, used, walk)
-			walkExpr(s.Default, used, walk)
+			walkExpr(pkg, s.Default, used, walk)
 		case componentType:
 			for _, p := range s.Props {
 				walkType(p.Type, used, walk)
@@ -710,7 +710,7 @@ func collectUsedSymbols(pkg *ir.Package, documents bool) (used, build map[ir.Sym
 			for _, p := range s.Props {
 				walkType(p.Type, used, walk)
 				if p.Default != nil {
-					walkExpr(p.Default, used, walk)
+					walkExpr(pkg, p.Default, used, walk)
 				}
 			}
 			for _, v := range s.Vars {
@@ -722,7 +722,7 @@ func collectUsedSymbols(pkg *ir.Package, documents bool) (used, build map[ir.Sym
 			if s.Name == pkg.RootComponent {
 				view(s.Stmts)
 			} else {
-				walkStmts(s.Stmts, used, walk)
+				walkStmts(pkg, s.Stmts, used, walk)
 			}
 		}
 	}
@@ -767,29 +767,29 @@ func collectUsedSymbols(pkg *ir.Package, documents bool) (used, build map[ir.Sym
 	return used, build
 }
 
-func walkFunc(f *ir.Func, used map[ir.Symbol]bool, walk func(ir.Symbol)) {
+func walkFunc(pkg *ir.Package, f *ir.Func, used map[ir.Symbol]bool, walk func(ir.Symbol)) {
 	if f == nil {
 		return
 	}
-	walkStmts(f.Block, used, walk)
+	walkStmts(pkg, f.Block, used, walk)
 }
 
-func walkStmts(stmts []ir.Stmt, used map[ir.Symbol]bool, walk func(ir.Symbol)) {
-	walkNames(stmts, walk)
+func walkStmts(pkg *ir.Package, stmts []ir.Stmt, used map[ir.Symbol]bool, walk func(ir.Symbol)) {
+	walkNames(pkg, stmts, walk)
 }
 
-func walkStmt(s ir.Stmt, used map[ir.Symbol]bool, walk func(ir.Symbol)) {
+func walkStmt(pkg *ir.Package, s ir.Stmt, used map[ir.Symbol]bool, walk func(ir.Symbol)) {
 	if s == nil {
 		return
 	}
-	walkNames(s, walk)
+	walkNames(pkg, s, walk)
 }
 
-func walkExpr(e ir.Expr, used map[ir.Symbol]bool, walk func(ir.Symbol)) {
+func walkExpr(pkg *ir.Package, e ir.Expr, used map[ir.Symbol]bool, walk func(ir.Symbol)) {
 	if e == nil {
 		return
 	}
-	walkNames(e, walk)
+	walkNames(pkg, e, walk)
 }
 
 // walkNames hands walk every declaration root names. ir.Walk reaches every
@@ -804,35 +804,35 @@ func walkExpr(e ir.Expr, used map[ir.Symbol]bool, walk func(ir.Symbol)) {
 // A record an intrinsic reads by field name (ir.RecordArg) names no
 // declaration: every language spells it as its runtime's map, from the
 // literal's fields.
-func walkNames(root any, walk func(ir.Symbol)) {
+func walkNames(pkg *ir.Package, root any, walk func(ir.Symbol)) {
 	records := map[*ir.StructLit]bool{}
 	_ = ir.Walk(root, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.Ident:
-			if x.Sym.Raw != nil {
-				walk(x.Sym.Raw)
+			if x.Sym.In(pkg) != nil {
+				walk(x.Sym.In(pkg))
 			}
 		case *ir.Call:
-			if x.Func.Raw != nil {
-				walk(x.Func.Raw)
+			if x.Func.In(pkg) != nil {
+				walk(x.Func.In(pkg))
 			}
-			if i := ir.RecordArg(x.Func.Raw); i >= 0 && i < len(x.Args) {
+			if i := ir.RecordArg(x.Func.In(pkg)); i >= 0 && i < len(x.Args) {
 				if lit, ok := x.Args[i].Value.(*ir.StructLit); ok {
 					records[lit] = true
 				}
 			}
 		case *ir.StructLit:
-			if x.Def.Raw != nil && !records[x] {
-				walk(x.Def.Raw)
+			if x.Def.In(pkg) != nil && !records[x] {
+				walk(x.Def.In(pkg))
 			}
 		case *ir.ContextRead:
-			if x.Ref.Raw != nil {
-				walk(x.Ref.Raw)
+			if x.Ref.In(pkg) != nil {
+				walk(x.Ref.In(pkg))
 			}
 		case *ir.Closure:
 			// The lifted function is the program's, emitted beside it: the
 			// closure is what names it.
-			walk(x.Func.Raw)
+			walk(x.Func.In(pkg))
 		case *ir.LocalVar:
 			walkType(x.Type, nil, walk)
 		case *ir.ListLit:
@@ -844,10 +844,10 @@ func walkNames(root any, walk func(ir.Symbol)) {
 			// A catch block renders its handler where it stands, so what the
 			// handler names is used here whether or not its owner survived.
 			if x.Catch != nil && x.Catch.Func != nil {
-				walkStmts(x.Catch.Func.Block, nil, walk)
+				walkStmts(pkg, x.Catch.Func.Block, nil, walk)
 			}
 		case *ir.NodeInst:
-			walkNodeRefs(x, walk)
+			walkNodeRefs(pkg, x, walk)
 		}
 		return nil
 	})
@@ -883,72 +883,72 @@ func walkType(t *ir.Type, used map[ir.Symbol]bool, walk func(ir.Symbol)) {
 // walkViewStmts is walkStmts over a view Documents will unroll: a loop's head
 // and a condition are folded against the loop variables there, so the consts
 // they read are the build's rather than the page's.
-func walkViewStmts(stmts []ir.Stmt, walk, buildWalk func(ir.Symbol)) {
+func walkViewStmts(pkg *ir.Package, stmts []ir.Stmt, walk, buildWalk func(ir.Symbol)) {
 	for _, s := range stmts {
 		switch n := s.(type) {
 		case *ir.NodeInst:
-			walkNode(n, nil, walk)
-			walkViewStmts(n.Children, walk, buildWalk)
-			walkSlots(n.Slots, nil, walk)
+			walkNode(pkg, n, nil, walk)
+			walkViewStmts(pkg, n.Children, walk, buildWalk)
+			walkSlots(pkg, n.Slots, nil, walk)
 		case *ir.If:
-			walkExpr(n.Cond, nil, buildWalk)
-			walkViewStmts(n.Body, walk, buildWalk)
-			walkViewStmts(n.Else, walk, buildWalk)
+			walkExpr(pkg, n.Cond, nil, buildWalk)
+			walkViewStmts(pkg, n.Body, walk, buildWalk)
+			walkViewStmts(pkg, n.Else, walk, buildWalk)
 		case *ir.Match:
-			walkExpr(n.Subject, nil, buildWalk)
+			walkExpr(pkg, n.Subject, nil, buildWalk)
 			for _, arm := range n.Arms {
 				for _, p := range arm.Patterns {
-					walkExpr(p, nil, buildWalk)
+					walkExpr(pkg, p, nil, buildWalk)
 				}
-				walkViewStmts(arm.Body, walk, buildWalk)
+				walkViewStmts(pkg, arm.Body, walk, buildWalk)
 			}
 		case *ir.For:
-			walkExpr(n.Iter, nil, buildWalk)
-			walkViewStmts(n.Body, walk, buildWalk)
-			walkViewStmts(n.Else, walk, buildWalk)
+			walkExpr(pkg, n.Iter, nil, buildWalk)
+			walkViewStmts(pkg, n.Body, walk, buildWalk)
+			walkViewStmts(pkg, n.Else, walk, buildWalk)
 		case *ir.SlotInst:
 			// What an insertion hands its population, as walkStmt reads it.
 			for _, a := range n.Args {
-				walkExpr(a, nil, walk)
+				walkExpr(pkg, a, nil, walk)
 			}
-			walkViewStmts(n.Children, walk, buildWalk)
-			walkSlots(n.Slots, nil, walk)
+			walkViewStmts(pkg, n.Children, walk, buildWalk)
+			walkSlots(pkg, n.Slots, nil, walk)
 		case *ir.ContextProvider:
-			walkExpr(n.Value, nil, walk)
-			walkViewStmts(n.Children, walk, buildWalk)
+			walkExpr(pkg, n.Value, nil, walk)
+			walkViewStmts(pkg, n.Children, walk, buildWalk)
 		case *ir.ErrorBoundary:
 			if n.Handler != nil {
-				walkFunc(n.Handler.Func, nil, walk)
+				walkFunc(pkg, n.Handler.Func, nil, walk)
 			}
-			walkViewStmts(n.Children, walk, buildWalk)
-			walkViewStmts(n.Failed, walk, buildWalk)
+			walkViewStmts(pkg, n.Children, walk, buildWalk)
+			walkViewStmts(pkg, n.Failed, walk, buildWalk)
 		default:
-			walkStmt(s, nil, walk)
+			walkStmt(pkg, s, nil, walk)
 		}
 	}
 }
 
-func walkSlots(slots map[string]*ir.SlotContent, used map[ir.Symbol]bool, walk func(ir.Symbol)) {
+func walkSlots(pkg *ir.Package, slots map[string]*ir.SlotContent, used map[ir.Symbol]bool, walk func(ir.Symbol)) {
 	for _, name := range ir.SlotNames(slots) {
-		walkStmts(slots[name].Body, used, walk)
+		walkStmts(pkg, slots[name].Body, used, walk)
 	}
 }
 
 // walkNode walks what a node names itself and not its children, which a view
 // walk reads on its own terms: its props, handlers, key, ref and nav record,
 // and walkNodeRefs.
-func walkNode(n *ir.NodeInst, used map[ir.Symbol]bool, walk func(ir.Symbol)) {
-	walkNodeRefs(n, walk)
+func walkNode(pkg *ir.Package, n *ir.NodeInst, used map[ir.Symbol]bool, walk func(ir.Symbol)) {
+	walkNodeRefs(pkg, n, walk)
 	for _, p := range n.Props {
-		walkExpr(p.Value, used, walk)
+		walkExpr(pkg, p.Value, used, walk)
 	}
 	for _, h := range n.Handlers {
-		walkFunc(h.Func, used, walk)
+		walkFunc(pkg, h.Func, used, walk)
 	}
-	walkExpr(n.Key, used, walk)
-	walkExpr(n.Ref, used, walk)
-	walkExpr(n.Record, used, walk)
-	walkExpr(n.Start, used, walk)
+	walkExpr(pkg, n.Key, used, walk)
+	walkExpr(pkg, n.Ref, used, walk)
+	walkExpr(pkg, n.Record, used, walk)
+	walkExpr(pkg, n.Start, used, walk)
 }
 
 // walkNodeRefs walks what a node refers to rather than holds: its component,
@@ -957,9 +957,9 @@ func walkNode(n *ir.NodeInst, used map[ir.Symbol]bool, walk func(ir.Symbol)) {
 // cell, and a target with no request renders its zero. Nothing else reaches
 // that declaration, so without this the page read `v.pkg` off a type no file
 // declared.
-func walkNodeRefs(n *ir.NodeInst, walk func(ir.Symbol)) {
-	if n.Component.Raw != nil {
-		walk(n.Component.Raw)
+func walkNodeRefs(pkg *ir.Package, n *ir.NodeInst, walk func(ir.Symbol)) {
+	if n.Component.In(pkg) != nil {
+		walk(n.Component.In(pkg))
 	}
 	if n.Params != nil {
 		walkType(n.Params.Type, nil, walk)

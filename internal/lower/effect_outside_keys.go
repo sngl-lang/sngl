@@ -84,15 +84,15 @@ func lowerEffectOutsideKeys(pkg *ir.Package, _ Features, opts Options) error {
 		_ = ir.Walk(c.Body.Stmts, func(n ir.Node) error {
 			switch x := n.(type) {
 			case *ir.If:
-				if holdsEffect(x.Body) || holdsEffect(x.Else) {
+				if holdsEffect(pkg, x.Body) || holdsEffect(pkg, x.Else) {
 					x.Cond = outside(x.Cond)
 				}
 			case *ir.For:
-				if holdsEffect(x.Body) || holdsEffect(x.Else) {
+				if holdsEffect(pkg, x.Body) || holdsEffect(pkg, x.Else) {
 					x.Iter = outside(x.Iter)
 				}
 			case *ir.Match:
-				if x.Subject != nil && slices.ContainsFunc(x.Arms, func(a *ir.MatchArm) bool { return holdsEffect(a.Body) }) {
+				if x.Subject != nil && slices.ContainsFunc(x.Arms, func(a *ir.MatchArm) bool { return holdsEffect(pkg, a.Body) }) {
 					x.Subject = outside(x.Subject)
 				}
 			case *ir.NodeInst:
@@ -129,7 +129,7 @@ func lowerEffectOutsideKeys(pkg *ir.Package, _ Features, opts Options) error {
 }
 
 // holdsEffect reports whether stmts render an effect, at any depth.
-func holdsEffect(stmts []ir.Stmt) bool {
+func holdsEffect(pkg *ir.Package, stmts []ir.Stmt) bool {
 	found := false
 	_ = ir.Walk(stmts, func(n ir.Node) error {
 		if fx, ok := n.(*ir.NodeInst); ok && isEffectNode(fx) {
@@ -172,7 +172,7 @@ type outsideCalls struct {
 // the package declares them.
 func (oc *outsideCalls) reads(fn *ir.Func) []*ir.Var {
 	got := map[*ir.Var]bool{}
-	gatherFuncReads(fn, oc.global, got, nil)
+	gatherFuncReads(oc.pkg, fn, oc.global, got, nil)
 	var out []*ir.Var
 	for _, v := range oc.pkg.Vars {
 		if got[v] {

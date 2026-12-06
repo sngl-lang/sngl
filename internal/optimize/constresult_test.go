@@ -331,14 +331,14 @@ func litFieldNames(s *ir.StructLit) []string {
 
 // assertItem checks that e is a purepkg.Item with its real declaration and the
 // field names that declaration gives, rather than Go's.
-func assertItem(t *testing.T, e ir.Expr) {
+func assertItem(pkg *ir.Package, t *testing.T, e ir.Expr) {
 	t.Helper()
 	item, ok := e.(*ir.StructLit)
 	if !ok {
 		t.Fatalf("value = %T, want a struct literal", e)
 	}
-	if item.Def.Raw == nil || item.Def.Raw.Name != "Item" {
-		t.Fatalf("value has Def %v, want the imported Item", item.Def.Raw)
+	if item.Def.In(pkg) == nil || item.Def.In(pkg).Name != "Item" {
+		t.Fatalf("value has Def %v, want the imported Item", item.Def.In(pkg))
 	}
 	if got := litFieldNames(item); len(got) != 2 || got[0] != "name" || got[1] != "value" {
 		t.Errorf("fields = %v, want the declaration's names [name value]", got)
