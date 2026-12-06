@@ -33,16 +33,17 @@ The plan of branch `ir-dynamic-scope` (MR !311). CI's `no-todo` job fails while 
 - Reach is the target's own: its output block, its overrides, and no override of a declaration it does not reach.
 - A declaration found by name (a scope lookup) is the checked one; `ir.Of` resolves it.
 
-### State (`2e87556e0`: verify green, measured)
+### State (`68271574a`: verify green, measured)
 
-Total change against the `67fcaef06` baseline (benchstat, 6 runs, 25 example/target pairs):
+Total change against the `67fcaef06` baseline (benchstat, 6 runs, 25 example/target pairs). Bytes and allocations are deterministic; time is from two runs:
 
-|                                            | time          | bytes  | allocations |
-|--------------------------------------------|---------------|--------|-------------|
-| `Emit` (one target, geomean)               | -29.5%        | -31.8% | -9.1%       |
-| `EmitAll` (all targets of an example)      | -21.0%        | -24.3% | -6.9%       |
-| making the build's package (was the clone) | -33.3%        | -32.2% | -24.9%      |
-| golden suite, wall                         | 85-87s -> 54s |        |             |
+|                                       | bytes  | allocations | time, idle run at `2e87556e0` | time, run at `68271574a` |
+|---------------------------------------|--------|-------------|-------------------------------|--------------------------|
+| `Emit` (one target, geomean)          | -31.0% | -8.2%       | -29.5%                        | -22.3%                   |
+| `EmitAll` (all targets of an example) | -23.3% | -5.7%       | -21.0%                        | -8.6%                    |
+| golden suite, wall                    |        |             | 85-87s -> 54s                 | 58s                      |
+
+The run at `68271574a` was on a slower machine state: its controls, code this branch does not change, read `Parse` +13% to +23% and `Check` +31% in time with bytes equal. `ir.Ref` added no allocation (bytes and allocations equal `2e87556e0`'s to half a percent); its lookup is about 3% of the golden suite's CPU in a profile. Repeat the timing on an idle machine before quoting a time figure for the head (`sh tmp/perfbase/run.sh`).
 
 ### What was measured, and what it says about one library
 
