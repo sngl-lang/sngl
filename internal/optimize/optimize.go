@@ -268,6 +268,9 @@ type optimizerRun struct {
 	// rootFuncs is the root's function list, and refolded each of them this
 	// run has folded.
 	rootFuncs, refolded map[*ir.Func]bool
+	// made is Config.runs when a run kept for the folds lowering asks for
+	// was made.
+	made int
 }
 
 // maxEvalRounds bounds the round loop. Every round either caches a value for
@@ -325,7 +328,16 @@ func Optimize(pkg *ir.Package, cfg *Config) error {
 	cfg.runs++
 	if first {
 		defer func() {
-			ir.SetReachedHook(pkg, func(decls []ir.Symbol) { foldReached(pkg, cfg, decls) })
+			// One run for the folds lowering asks for: a package's consts
+			// are evaluated once for them, not once a declaration.
+			var run *optimizerRun
+			ir.SetReachedHook(pkg, func(decls []ir.Symbol) {
+				if run == nil || cfg.runs != run.made {
+					run = newRun(pkg, cfg, nil, nil)
+					run.made = cfg.runs
+				}
+				foldReached(run, decls)
+			})
 			ir.NoteReached(pkg)
 		}()
 	}
@@ -773,7 +785,10 @@ func (r *optimizerRun) foldLib(d ir.Symbol) {
 	if base == nil || !r.first(d) {
 		return
 	}
-	ctx := base.child()
+	// The package's own context, as foldPkg folds each of its declarations
+	// in one: a copy of it a declaration copied every const's value.
+	ctx := base
+	was := ctx.err
 	ctx.err = nil
 	n := len(ctx.fileAssets)
 	switch x := d.(type) {
@@ -783,9 +798,11 @@ func (r *optimizerRun) foldLib(d ir.Symbol) {
 		foldComponent(x, ctx)
 	}
 	r.fileAssets = append(r.fileAssets, ctx.fileAssets[n:]...)
+	ctx.fileAssets = ctx.fileAssets[:n]
 	if ctx.err != nil && r.err == nil {
 		r.err = ctx.err
 	}
+	ctx.err = was
 }
 
 // foldFunc folds the library function f where it stands, keeping what its
@@ -843,12 +860,12 @@ func (ctx *evalCtx) inlinedBody(f *ir.Func) (ir.Expr, bool) {
 
 // foldReached folds, where it stands, each library declaration of decls that
 // has not been: one the build first reached after its packages were folded.
-func foldReached(root *ir.Package, cfg *Config, decls []ir.Symbol) {
-	run := newRun(root, cfg, nil, nil)
+func foldReached(run *optimizerRun, decls []ir.Symbol) {
 	for _, d := range decls {
 		run.foldLib(d)
 	}
-	mergeAssets(cfg, run.fileAssets)
+	mergeAssets(run.cfg, run.fileAssets)
+	run.fileAssets = nil
 }
 
 // newRun is the state of one fold over pkg.
