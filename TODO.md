@@ -103,7 +103,7 @@ sngl build --opt env=prod
 
 ## Steps
 
-1. [ ] **Build options.** The mark, the checker's rule for what may carry it, the build writing the command line's value, `--opt` routed to a declared option first and to today's generator options while those exist.
+1. [X] **Build options** on a `const` (a `component const` and a list value are not done). The mark, the checker's rule for what may carry it, the build writing the command line's value, `--opt` routed to a declared option first and to today's generator options while those exist.
 2. [ ] **Artifacts and hosts** over today's backends, one host per artifact: the `build.program` and `ui.surface` families, `ui.window` in `ui.surface`, `host` provided by each host, `--target`.
 3. [ ] **`ui.app`**, bodyless in `sngl:ui`, overridden by every platform; the `platform` option and the no-platform error.
 4. [ ] **`host` replaces `PLATFORM` and `LANGUAGE`** in the library and the examples.

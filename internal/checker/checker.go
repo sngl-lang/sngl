@@ -2324,6 +2324,18 @@ func (c *checker) registerUnit(u *ast.UnitDef) {
 	c.bindDeclared(claimed, ud)
 }
 
+// refuseBodyOption reports a const of a body marked `#[build.opt]`: the
+// command line names an option by the package's name for it. Asked once the
+// const's marks have run.
+func (c *checker) refuseBodyOption(pos ast.Pos, v *ir.Var) {
+	c.afterMarks(func() {
+		if v.Option {
+			c.error(pos, "build option %q is declared in a body; an option is a const of the package", v.Name)
+			v.Option = false
+		}
+	})
+}
+
 func (c *checker) registerConsts(decl *ast.ConstDecl) {
 	for _, spec := range decl.Specs {
 		typ := c.resolveType(spec.Type)
@@ -2356,6 +2368,10 @@ func (c *checker) registerConsts(decl *ast.ConstDecl) {
 				Init:    initExpr,
 				IsConst: true,
 			}
+			// A mark means the same thing wherever the declaration sits; one
+			// written on a const of a body used to do nothing and say nothing.
+			c.applyMarks(decl, v)
+			c.refuseBodyOption(spec.Pos, v)
 			c.declPkg().Consts = append(c.declPkg().Consts, v)
 			c.bindVar(decl.Pos, v)
 		}
@@ -2443,6 +2459,9 @@ func literalConstType(e ast.Expr) *ir.Type {
 func (c *checker) checkPendingConstInits() {
 	for _, p := range c.pendingConstInits {
 		if p.spec.Default == nil {
+			if len(p.vars) > 0 && p.vars[0].Option {
+				c.error(p.spec.Pos, "build option %q has no default: write the value a build takes when the command line gives none", p.vars[0].Name)
+			}
 			continue
 		}
 		// A mark that supplied both the type and the value has already said
@@ -2476,6 +2495,11 @@ func (c *checker) checkPendingConstInits() {
 		for _, v := range p.vars {
 			v.Init = initExpr
 			v.Type = finalType
+			if v.Option {
+				if why := ir.OptionUnwritable(c.pkg, finalType); why != "" {
+					c.error(p.spec.Pos, "build option %q is %s, which a command line cannot write: an option is a bool, a number, a string or an enum of plain members", v.Name, why)
+				}
+			}
 		}
 		restore()
 	}
@@ -3447,6 +3471,7 @@ func (c *checker) collectComponentVarDecl(stmt ast.Stmt) []*ir.Var {
 			for _, name := range spec.Names {
 				v := &ir.Var{AST: s, Name: name, Type: typ, IsConst: true}
 				c.applyMarks(s, v)
+				c.refuseBodyOption(spec.Pos, v)
 				out = append(out, v)
 			}
 		}

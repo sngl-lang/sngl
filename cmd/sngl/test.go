@@ -246,6 +246,15 @@ func runOnPlatform(ctx context.Context, plat codegen.PlatformGenerator, runner c
 	}
 	var totalTests, totalFail int
 	var allResults []*codegen.TestResult
+	// What `--opt` wrote, for the build options the program declares.
+	programOpts := map[string]string{}
+	if opts != nil {
+		for _, f := range opts.Fields {
+			if lit, ok := f.Value.(*ir.Literal); ok {
+				programOpts[f.Name] = lit.Value
+			}
+		}
+	}
 
 	for _, u := range units {
 		filename := u.headline()
@@ -296,7 +305,7 @@ func runOnPlatform(ctx context.Context, plat codegen.PlatformGenerator, runner c
 		// gtk4 declares the widgets a C program calls only when told it is
 		// one, which a block naming no C target never says.
 		langIdent := testlaunch.LangIdent(lang)
-		pkg, err := checkDoc(doc, u.dir, true, map[string]string{build.LangOption: langIdent}, build.SelectedTargets(langIdent, plat.PlatformIdentifier())...)
+		pkg, err := checkDocFor(doc, u.dir, true, map[string]string{build.LangOption: langIdent}, programOpts, build.SelectedTargets(langIdent, plat.PlatformIdentifier())...)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "%s: %s\n", u.name, err)
 			totalFail++

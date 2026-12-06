@@ -44,6 +44,10 @@ type CheckConfig struct {
 	// Opts are the command line's `--opt` values, which win over what an
 	// `output` block declares.
 	Opts map[string]string
+	// ProgramOpts are `--opt` values read only for the build options the
+	// program declares (`#[build.opt]`), where a caller configures no
+	// platform from the command line: `sngl test`.
+	ProgramOpts map[string]string
 	// Warn receives each warning the check reports. Nil drops them.
 	Warn func(ir.Diagnostic)
 }
@@ -114,6 +118,14 @@ func Check(doc *ast.Document, cfg CheckConfig) (*ir.Package, error) {
 				}
 			}
 			return pkg, d
+		}
+	}
+	if pkg != nil {
+		if err := applyProgramOptions(pkg, cfg.Opts); err != nil {
+			return pkg, err
+		}
+		if err := applyProgramOptions(pkg, cfg.ProgramOpts); err != nil {
+			return pkg, err
 		}
 	}
 	// The project's i18n manifest is part of the program: every target that

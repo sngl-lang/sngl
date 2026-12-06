@@ -1,4 +1,19 @@
+import ir "sngl:internal/ir"
 import marks "sngl:internal/marks"
+
+// Makes a const a build option: a value the command line may give,
+// `--opt env=prod`, where the declaration's own is the default.
+//
+//     enum Env { dev, stg, prod }
+//
+//     #[build.opt]
+//     const env = Env.dev
+//
+// The value is checked against the const's type, so `--opt env=nightly` is
+// refused naming the members. A type the command line can write carries it: a
+// bool, a number, a string, or an enum whose members hold no payload. The
+// const is one like any other everywhere it is read, and a branch on it folds.
+func opt() ir.Macro
 
 // The family of families. A family is a component that is a member of this
 // one, `component shape build.family`, and a member of a family is a component

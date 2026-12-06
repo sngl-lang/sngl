@@ -3000,6 +3000,28 @@ checked together as one unit. A name declared in any file of a package is
 visible throughout the package, and declaring the same top-level name twice
 within a package is an error.
 
+### Build options
+
+A const of the package marked `#[build.opt]` (`sngl:build`) is a **build
+option**: the command line may give its value, and the declaration's own is the
+default.
+
+```
+import build "sngl:build"
+
+enum Env { dev, stg, prod }
+
+#[build.opt]
+const env = Env.dev
+```
+
+`--opt env=prod` builds with `env` as `Env.prod`. The value is checked against
+the const's type, which must be one a command line can write: a bool, a number,
+a string, or an enum whose members hold no payload, written by the member's
+name. A build option must have a default, and is declared at the root of a
+file, not in a body. Everywhere it is read it is a const like any other, so a
+branch on one folds at build time and the arm not taken is removed.
+
 ### Imports
 
 <!-- BEGIN GENERATED: grammar-imports -->

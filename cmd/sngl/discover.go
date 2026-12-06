@@ -222,13 +222,20 @@ func parseDir(dir string) (*ast.Document, error) {
 // the CLI and the golden harness put the same package in front of the same
 // checker configuration. opts are the command's `--opt` values.
 func checkDoc(doc *ast.Document, dir string, isMain bool, opts map[string]string, targets ...ir.StaticTarget) (*ir.Package, error) {
+	return checkDocFor(doc, dir, isMain, opts, nil, targets...)
+}
+
+// checkDocFor is checkDoc with the `--opt` values a program's own build
+// options take, for a caller that configures no platform from them.
+func checkDocFor(doc *ast.Document, dir string, isMain bool, opts, programOpts map[string]string, targets ...ir.StaticTarget) (*ir.Package, error) {
 	return build.Check(doc, build.CheckConfig{
-		Dir:      dir,
-		Resolver: cliResolver(dir),
-		IsMain:   isMain,
-		Targets:  targets,
-		Opts:     opts,
-		Warn:     func(d ir.Diagnostic) { fmt.Fprintln(os.Stderr, "warning: "+d.Error()) },
+		Dir:         dir,
+		Resolver:    cliResolver(dir),
+		IsMain:      isMain,
+		Targets:     targets,
+		Opts:        opts,
+		ProgramOpts: programOpts,
+		Warn:        func(d ir.Diagnostic) { fmt.Fprintln(os.Stderr, "warning: "+d.Error()) },
 	})
 }
 

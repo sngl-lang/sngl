@@ -3,6 +3,7 @@ package build
 import (
 	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 
 	"duckfam.us/sngl/ast"
@@ -175,7 +176,7 @@ func validateCLIOptsAcrossTargets(pkg *ir.Package, kv map[string]string, targets
 		return nil
 	}
 	for k := range kv {
-		matched := buildOnlyOpts[k]
+		matched := buildOnlyOpts[k] || ir.ProgramOption(pkg, k) != nil
 		for _, t := range targets {
 			if t.Options != nil && optionFieldType(pkg, t.Options, k) != nil {
 				matched = true
@@ -238,6 +239,12 @@ func applyCLIOpts(pkg *ir.Package, opts *ir.StructLit, kv map[string]string) err
 		return nil
 	}
 	for k, v := range kv {
+		// An option the program declares is the program's, whatever a target
+		// calls its own.
+		// The check gave it its value (applyProgramOptions).
+		if ir.ProgramOption(pkg, k) != nil {
+			continue
+		}
 		ft := optionFieldType(pkg, opts, k)
 		// A key this target does not declare is left to the cross-target
 		// validation in ResolveTargets, so one --opt can be scoped to
@@ -341,4 +348,49 @@ func parseConstOption(raw string, t *ir.Type) (*ir.Literal, error) {
 		return &ir.Literal{Type: ir.TypString, Value: raw}, nil
 	}
 	return &ir.Literal{Type: t, Value: raw}, nil
+}
+
+// programOptionValue is the expression raw, the command line's value for the
+// build option o, stands for: what the program would have written as o's
+// initializer.
+func programOptionValue(pkg *ir.Package, o *ir.Var, raw string) (ir.Expr, error) {
+	switch o.Type.Kind {
+	case ir.TypeEnum:
+		return enumOption(pkg, o.Name, raw, o.Type)
+	case ir.TypeString:
+		return &ir.Literal{Type: ir.TypString, Value: strconv.Quote(raw)}, nil
+	case ir.TypeInt:
+		if _, err := strconv.ParseInt(raw, 0, 64); err != nil {
+			return nil, fmt.Errorf("--opt %s=%q: %s is an int", o.Name, raw, o.Name)
+		}
+	case ir.TypeFloat:
+		if _, err := strconv.ParseFloat(raw, 64); err != nil {
+			return nil, fmt.Errorf("--opt %s=%q: %s is a float", o.Name, raw, o.Name)
+		}
+	case ir.TypeBool:
+		if raw != "true" && raw != "false" {
+			return nil, fmt.Errorf("--opt %s=%q: %s is a bool, true or false", o.Name, raw, o.Name)
+		}
+	}
+	return &ir.Literal{Type: o.Type, Value: raw}, nil
+}
+
+// applyProgramOptions gives each build option pkg declares the value the
+// command line wrote for it, as the const's initializer: every phase after
+// the check then reads it as it reads any const, the interpreter and each
+// target alike. It is the last step of the check, on a package nothing else
+// holds yet.
+func applyProgramOptions(pkg *ir.Package, kv map[string]string) error {
+	for _, o := range ir.ProgramOptions(pkg) {
+		raw, ok := kv[o.Name]
+		if !ok {
+			continue
+		}
+		val, err := programOptionValue(pkg, o, raw)
+		if err != nil {
+			return err
+		}
+		o.Init = val
+	}
+	return nil
 }

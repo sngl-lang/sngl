@@ -21,6 +21,7 @@ var markImpls = map[markKey]markImpl{
 	// sngl:builtin's private copies, which keep the package free of imports.
 	{"builtin", "_builtin"}:            markBuiltin,
 	{"builtin", "_intrinsic"}:          markIntrinsic,
+	{"build", "opt"}:                   markBuildOpt,
 	{"family", "crosses"}:              markFamilyCrosses,
 	{"family", "eventless"}:            markFamilyEventless,
 	{"macro", "wildcard"}:              markWildcard,
@@ -1352,4 +1353,17 @@ func firstDuplicate(names []string) (string, bool) {
 		seen[n] = true
 	}
 	return "", false
+}
+
+// markBuildOpt implements #[build.opt]: a const whose value the command line
+// may give. What its type must be is asked once the initializer has been
+// checked (checkPendingConstInits), the type being the initializer's where
+// none is written.
+func markBuildOpt(m *mark) error {
+	v, ok := m.sym.(*ir.Var)
+	if !ok || !v.IsConst {
+		return fmt.Errorf("#[build.opt] cannot mark %s; a build option is a const", ast.DeclFormName(m.decl))
+	}
+	v.Option = true
+	return nil
 }
