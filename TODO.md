@@ -2,26 +2,82 @@
 
 The plan for the branch `build-options`. CI's `no-todo` job fails while this file exists; delete it in the commit that finishes the work, moving what is still open to `ISSUES.md`.
 
+Declaration names below (`go.binary`, `gtk4.app`, `html.server`, `build.program`, `ui.surface`, `build.opt`) are working names.
+
 ## The design, as settled 2026-12-06
 
-**`output` blocks go away.** A program either uses the generic `ui.app` or writes a platform's own root and sets options on it.
+**`output` blocks go away**, and so do `--lang`, `PLATFORM` and `LANGUAGE`. A program either uses the generic `ui.app` or writes its targets itself.
 
-**`ui.app` is the main surface.** It is a member of `root` and its content is `ui.node`s, not windows:
+### Four tiers, one family each
+
+| Position           | Accepts         | Members                                                                                                                 |
+|--------------------|-----------------|-------------------------------------------------------------------------------------------------------------------------|
+| document root      | `root`          | artifacts: `go.binary`, `go.library`, `c.binary`, `android.app`, `html.site`; and `ui.app`                              |
+| inside an artifact | `build.program` | hosts: `gtk4.app`, `html.server`, `fyne.app`, `bubbletea.program`, `win32.app`; later `cli.app` and a command's content |
+| inside a host      | `ui.surface`    | `ui.window`, and a program's own surface components                                                                     |
+| inside a window    | `ui.node`       | widgets                                                                                                                 |
+
+- **A root is an artifact**: what a build writes out. It carries packaging options as const props, and the `#id` a `--target` names. A target is written at the document root, never inside a component.
+- **A host runs inside an artifact** and shows surfaces. It provides the `host` compile-time context to its content and carries its own options (`listen`, `id`). It carries no chrome: no title, back or menu.
+- **`android.app` and `html.site` are artifact and host in one**: `root` members whose slot takes `ui.surface`.
+- **`ui.window` moves from `root` to `ui.surface`** and is otherwise what it is today, menu and all: windows are siblings, an additional one written beside the main one in the surface component that holds the state. Its override is chosen by `host`, so what it means is the platform's.
+- Loose widgets under a host, a window at the document root and a host with no artifact are each an ordinary membership error.
+- The compiler's `_application(windows ...component root)` is this shape already; a host is its public form.
 
 ```sngl
-ui.app(name="Todo") {
+go.binary #desktop(name="pokedex") {
+    gtk4.app(id="us.duckfam.sngl.pokedex") { Pokedex() }
+}
+
+go.binary #web(name="pokedex-web") {
+    html.server(listen=":8080") { Pokedex() }
+}
+
+android.app #phone(package="us.duckfam.sngl.pokedex", color=#dc0a2d) {
+    Pokedex()
+}
+
+component Pokedex ui.surface {
+    var language option[string] = null
+    i18n.locale(offered(language)) {
+        ui.window #pokedex(title=pages.current.title, canGoBack=pages.canGoBack(), @back { pages.back() }) {
+            component menu { … }
+            nav.stack #pages { … }
+        }
+    }
+}
+```
+
+One binary may hold two hosts, as subcommands, once `sngl:cli` exists:
+
+```sngl
+go.binary #pokedex(name="pokedex") {
+    cli.app {
+        cli.command(name="gui", default=true) { gtk4.app(id="…") { Pokedex() } }
+        cli.command(name="serve") { html.server(listen=":8080") { Pokedex() } }
+    }
+}
+```
+
+### `ui.app`, the generic target
+
+```sngl
+ui.app #calculator(name="Calculator", icon="icon.svg", id="us.duckfam.sngl.calculator", color=#f59e0b,
+    @key(e, stop) { … }) {
+    var state calc.Calc
     ui.vbox { … }
 }
 ```
 
-- It takes over what `output` holds for every target (`name`, `icon`, `description`, `version`) and what the first window holds today (`title`, `menu`, `canGoBack`, `@back`, `@key`, `@error`).
-- Each platform overrides it in its own package. The override built is the one for the `platform` and `language` build options, and nothing but `ui.app` reads those two.
-- There is no default platform: a build of a program whose root is `ui.app` with no `--platform` is an error naming the platforms that override it. `--lang` left out takes the platform's own default.
-- A platform's options are not exposed through `ui.app`. A program that wants one writes what the override uses under the hood, a root the platform declares (`html.site`, say, of which `ui.app` on html is the one-page case). The platform roots are where today's per-target options go, and they expose more than `output` did.
+- A `root` member whose content is `ui.node`s. Each platform overrides it as one artifact, one host and one main window, forwarding the window's props; on gtk4, `go.binary(name=name) { app(id=id) { ui.window(title=title, …) { content } } }`.
+- The override built is the one for the `platform` build option, which nothing but `ui.app` reads. Each platform picks its own language (Go for gtk4 and win32, a static site for html); the other pairing is an explicit root.
+- **No default platform**: a build of a `ui.app` with no `--platform` is an error naming the platforms.
+- It holds what is portable and may grow for convenience: `name`, `icon`, `description`, `version`, `id`, `color`, and the main window's `title`, `menu`, `canGoBack`, `@back`, `@key`, `@error`.
+- **It exposes no platform option and no second window.** A program that wants either writes the artifact and host. A `sngl:ui/desktop` package may later hold what does not apply to every platform; `ui.window` already fits html and android poorly.
 
-**`ui.window` is an additional surface, and a `ui.node`.** It is written inside the app, out of flow as `ui.modal` is, so `if details { ui.window(…) { … } }` is ordinary tree membership. `root` then holds only what a build outputs. On html the app is the document and every window a dialog; on bubbletea and android the app is the one screen.
+### Build options
 
-**A build option is a declaration of the program.** A mark on a `const` or a `component const` makes its value the command line's:
+A mark on a `const` or a `component const` makes its value the command line's:
 
 ```sngl
 enum Env { dev, stg, prod }
@@ -34,24 +90,30 @@ const env = Env.dev
 - `--opt env=prod` is checked against the declaration's type; the default is what the declaration says.
 - On a `const` it is one value for the build. On a `component const` the command line sets the root value and a provider may set another for a subtree.
 - A value the command line can write: a scalar, an enum member by name, a list of those.
+- Options are the program's. A platform's own are const props of its artifact and host.
 
-**`--target name` names the roots to build**; with none named, a build builds every root the package body reaches.
+### Command line
 
-**`PLATFORM` and `LANGUAGE` go.** Code that asks where it runs reads the `host` compile-time context, which a platform's `ui.app` override (or its own root) provides to its content.
+```
+sngl build                              # every root in the package
+sngl build --target desktop,web         # the roots named
+sngl build --platform gtk4,html         # what a ui.app builds
+sngl build --opt env=prod
+```
 
 ## Steps
 
-1. [ ] **Build options.** The mark, the checker's rule for what may carry it, the fold reading the command line's value, `--opt` routed to a declared option first and to today's generator options otherwise. Fixtures and a script test for a typed refusal.
-2. [ ] **`ui.app`**, bodyless in `sngl:ui`, overridden by every platform over today's backend entry and first-window primitive. `platform` and `language` as the options it reads; the no-platform error.
-3. [ ] **`ui.window` as a node** inside the app, on every platform.
-4. [ ] **Platform roots** (`html.site` and the others), each carrying the options its `output` node carries today.
-5. [ ] **`host`** replaces `PLATFORM` and `LANGUAGE`.
-6. [ ] **Migrate** every fixture, golden, script, example and doc off `output`; remove `output`, `ir.Output`, `--lang`/`--platform` as flags of their own, and the spec's section. Full rerecord.
-7. [ ] Before merge: `go tool verify` green, MR description, this file deleted.
+1. [ ] **Build options.** The mark, the checker's rule for what may carry it, the build writing the command line's value, `--opt` routed to a declared option first and to today's generator options while those exist.
+2. [ ] **Artifacts and hosts** over today's backends, one host per artifact: the `build.program` and `ui.surface` families, `ui.window` in `ui.surface`, `host` provided by each host, `--target`.
+3. [ ] **`ui.app`**, bodyless in `sngl:ui`, overridden by every platform; the `platform` option and the no-platform error.
+4. [ ] **`host` replaces `PLATFORM` and `LANGUAGE`** in the library and the examples.
+5. [ ] **Migrate** every fixture, golden, script, example and doc off `output`; remove `output`, `ir.Output`, `--lang`, and the spec's section. The test launcher keeps its own way to pick a platform's second language (gtk4 and win32 in C). Full rerecord.
+6. [ ] Before merge: `go tool verify` green, MR description, this file deleted.
+
+Later, each its own change: `sngl:cli` and several hosts in one binary (whether they share one settle loop is open); `nav`, which was fitted to the window as it is; `sngl:ui/desktop`.
 
 ## Open
 
-- The mark's name and package (`build.opt` above is a placeholder).
-- What `sngl run`, `sngl test`, `sngl snapshot` and `sngl dump` take once `--platform` is an option: the same spelling, read as the option.
-- What an additional `ui.window` is on bubbletea and android: an overlay, or declined.
-- Names of the platform roots, and whether #289's `go.binary` / surface split lands here or after.
+- The names above.
+- What `sngl run`, `sngl test`, `sngl snapshot` and `sngl dump` take: `--platform` as the option, and `--target` where a package has roots of its own.
+- Whether a `ui.app` and explicit roots may share a package, and what `--platform` builds there.
