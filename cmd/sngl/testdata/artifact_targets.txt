@@ -1,0 +1,70 @@
+# A root of a file is an artifact, and `--target` names the ones to build by
+# their #id; with none named, every one is built. An option is a prop of the
+# artifact or of its host.
+
+sngl generate -q -o all app.sngl
+exists all/model.go all/index.html
+
+sngl generate -q --target tui -o tui app.sngl
+exists tui/model.go
+! exists tui/index.html
+grep '^package counter$' tui/model.go
+
+sngl generate -q --target web,tui -o both app.sngl
+exists both/model.go both/index.html
+
+! sngl generate -q --target phone -o none app.sngl
+stderr 'unknown target "phone" \(available: tui, web\)'
+
+# A language and platform chosen on the command line build what is written
+# outside the artifacts, and here that is nothing.
+! sngl generate -q --lang go --platform fyne -o none app.sngl
+stderr 'every root of the program is a target of its own, which --target names'
+
+# A build names what it wrote for the artifact: its `name`, or its #id.
+sngl build --target tui -o bin app.sngl
+[toolchain] exists bin/counter
+
+# An output block's pair carries no name.
+! sngl generate -q --target tui -o none legacy.sngl
+stderr 'unknown target "tui": no root of the package carries an #id'
+
+-- app.sngl --
+import go "sngl:language/go"
+import bubbletea "sngl:platform/bubbletea"
+import html "sngl:platform/html"
+import ui "sngl:ui"
+
+go.binary #tui(name="counter") {
+    bubbletea.program(package="counter") {
+        Counter()
+    }
+}
+
+html.site #web {
+    Counter()
+}
+
+component Counter ui.surface {
+    var count = 0
+    ui.window(title="Count {count}") {
+        ui.button("Add", @click { count += 1 })
+    }
+}
+-- legacy.sngl --
+import ui "sngl:ui"
+
+output {
+    none {
+        html
+    }
+}
+
+ui.window {
+    ui.text(value="hi")
+}
+-- testrun/build/bubbletea/go/tui/app.sngl/1 --
+sha256:70a1ace6208168533e232d043c11d479
+{
+  "stdout": "counter"
+}

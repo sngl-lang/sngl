@@ -104,7 +104,15 @@ sngl build --opt env=prod
 ## Steps
 
 1. [X] **Build options** on a `const` (a `component const` and a list value are not done). The mark, the checker's rule for what may carry it, the build writing the command line's value, `--opt` routed to a declared option first and to today's generator options while those exist.
-2. [ ] **Artifacts and hosts** over today's backends, one host per artifact: the `build.program` and `ui.surface` families, `ui.window` in `ui.surface`, `host` provided by each host, `--target`.
+2. [X] **Artifacts and hosts** over today's backends, one host per artifact: the `build.program` and `ui.surface` families, `ui.window` in `ui.surface`, `--target` on `generate`, `build` and `run`. `go.binary`, `c.binary`, `android.app`, `html.site`; `gtk4.app`, `fyne.app`, `win32.app`, `bubbletea.program`, `html.server`. Left for the steps below:
+   - `root` still takes a surface (`checker.familyAccepts`, `ir.HoldsSurfaces`), for the programs `output` builds; step 5 removes both.
+   - `host` is not provided yet; step 4, where it replaces `PLATFORM`.
+   - An artifact's props repeat the options of `output` and of its language's and platform's nodes, which stay the schema until step 5 moves them.
+   - `android.app`'s `color` is the platform's hex string, not a `color`.
+   - `go.library`; `main` is still the command's (`sngl build` sets it), not the artifact's.
+   - A node's `#id` at the root of a file is the package's, so two artifacts each writing `ui.window #main` directly are a duplicate id; state and ids belong in the surface component.
+   - gtk4 and win32 are configured for one language per check (the first host's artifact), as with two `output` pairs.
+   - `sngl generate` of several targets writes them into one directory, as it does for an `output` block.
 3. [ ] **`ui.app`**, bodyless in `sngl:ui`, overridden by every platform; the `platform` option and the no-platform error.
 4. [ ] **`host` replaces `PLATFORM` and `LANGUAGE`** in the library and the examples.
 5. [ ] **Migrate** every fixture, golden, script, example and doc off `output`; remove `output`, `ir.Output`, `--lang`, and the spec's section. The test launcher keeps its own way to pick a platform's second language (gtk4 and win32 in C). Full rerecord.

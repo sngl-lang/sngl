@@ -1,8 +1,9 @@
 import build "sngl:build"
 
-// The family whose members are written at the root of a file: the windows a
-// program opens, the build directive saying what it compiles to, and the
-// inputs a generated file records. Nothing syntactic makes those top-level —
+// The family whose members are written at the root of a file: the artifacts a
+// build writes out, the build directive saying what it compiles to, and the
+// inputs a generated file records. A window, a member of `sngl:ui`'s
+// `surface`, is taken there too. Nothing syntactic makes those top-level —
 // the package body is a slot that accepts this tree, and everything else it
 // could accept belongs to another one.
 //

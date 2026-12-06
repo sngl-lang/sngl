@@ -742,6 +742,10 @@ type checker struct {
 	// package body is checked against it, which is the whole of what makes a
 	// window and an output directive top-level: no syntactic rule names them.
 	rootFamily *ir.Component
+	// surfaceFamily is `sngl:ui`'s `surface`, what a host shows, and
+	// programFamily `sngl:build`'s `program`, what an artifact holds.
+	surfaceFamily *ir.Component
+	programFamily *ir.Component
 	// applicationComp is sngl:builtin's `_application`, the #[builtin
 	// ("application")] the package body's nodes attach to.
 	applicationComp *ir.Component
@@ -3669,6 +3673,7 @@ func (c *checker) checkPackageBody() {
 	// what makes a window top-level: no rule names the construct, so a
 	// component whose own family is the root one renders windows
 	// conditionally and an `if` at the root goes on working.
+	c.collectArtifacts(c.pkg.Body)
 	if pos := firstStmtPos(c.pendingPkgBody); c.rootFamily != nil {
 		// No owner: the package body is the one position in a program that is
 		// not inside a component, so a slot insertion cannot be written there.

@@ -90,6 +90,12 @@ const (
 	// and the build directive saying what it compiles to. It is what makes
 	// those top-level without a syntactic rule naming them.
 	BuiltinFamilyRoot BuiltinKind = "familyRoot"
+	// FamilySurface is `sngl:ui`'s `surface`: what a host shows, a window
+	// and a program's own component of windows.
+	BuiltinFamilySurface BuiltinKind = "familySurface"
+	// FamilyProgram is `sngl:build`'s `program`: what an artifact holds, a
+	// host showing surfaces.
+	BuiltinFamilyProgram BuiltinKind = "familyProgram"
 	// TreeSpan is the inline rich-text family. A node hosting its members is a
 	// flow, which passReactivity makes the render slot where a target cannot
 	// render one among spans (slotFlows).
@@ -247,7 +253,7 @@ func (b BuiltinKind) IsSlotBound() bool {
 // and never spelled.
 func (b BuiltinKind) IsFamilyRole() bool {
 	switch b {
-	case BuiltinFamilyOfFamilies, BuiltinFamilyRoot, BuiltinFamilySpan, BuiltinFamilyShape, BuiltinFamilyImageSource,
+	case BuiltinFamilyOfFamilies, BuiltinFamilyRoot, BuiltinFamilySurface, BuiltinFamilyProgram, BuiltinFamilySpan, BuiltinFamilyShape, BuiltinFamilyImageSource,
 		BuiltinFamilyLanguage, BuiltinFamilyPlatform:
 		return true
 	}
@@ -335,7 +341,7 @@ func AllBuiltinKinds() []BuiltinKind {
 		BuiltinColor, BuiltinDate, BuiltinTime, BuiltinDateTime,
 		BuiltinDuration,
 		BuiltinList, BuiltinMap, BuiltinIter, BuiltinRef, BuiltinReadonly, BuiltinOption,
-		BuiltinFamilyOne, BuiltinFamilyOfFamilies, BuiltinFamilyRoot, BuiltinFamilySpan, BuiltinFamilyShape, BuiltinFamilyImageSource,
+		BuiltinFamilyOne, BuiltinFamilyOfFamilies, BuiltinFamilyRoot, BuiltinFamilySurface, BuiltinFamilyProgram, BuiltinFamilySpan, BuiltinFamilyShape, BuiltinFamilyImageSource,
 		BuiltinFamilyLanguage, BuiltinFamilyPlatform,
 		BuiltinErrorBoundary, BuiltinContext, BuiltinEffect,
 		BuiltinNavStack, BuiltinNavPage, BuiltinNavLink, BuiltinApplication,

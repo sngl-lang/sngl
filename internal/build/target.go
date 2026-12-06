@@ -16,6 +16,11 @@ type Target struct {
 	Lang     string
 	Platform string
 	Options  *ir.StructLit
+	// Name is the `#id` of the artifact this builds, which `--target` names,
+	// and Output the checked package's projection of it: empty and nil for
+	// a pair no artifact declares.
+	Name   string
+	Output *ir.Output
 	// Release says the build is a release one (`--release`), which
 	// `gen.release()` answers: an option its node declares a release default
 	// for takes that default where nothing sets it.
@@ -116,13 +121,17 @@ func ResolveTargets(pkg *ir.Package, cliLang, cliPlat string, cliOpts map[string
 		// --opt values still override below. Falls back to empty options when
 		// the requested target isn't declared in any output block.
 		var base *ir.StructLit
+		t := Target{Lang: cliLang, Platform: cliPlat}
 		for _, o := range pkg.Outputs {
 			if o.Lang == cliLang && o.Platform == cliPlat {
 				base = o.Options
+				if o.Node != nil {
+					t.Name, t.Output = o.Name, o
+				}
 				break
 			}
 		}
-		t := Target{Lang: cliLang, Platform: cliPlat, Options: cloneStructLit(pkg, base)}
+		t.Options = cloneStructLit(pkg, base)
 		if base == nil {
 			// No output block declares this target, so its options carry no
 			// schema; an enum option is still held to its members, as it is
@@ -151,12 +160,57 @@ func ResolveTargets(pkg *ir.Package, cliLang, cliPlat string, cliOpts map[string
 		if err := applyCLIOpts(pkg, opts, cliOpts); err != nil {
 			return nil, err
 		}
-		targets = append(targets, Target{Lang: o.Lang, Platform: o.Platform, Options: opts})
+		t := Target{Lang: o.Lang, Platform: o.Platform, Options: opts}
+		if o.Node != nil {
+			t.Name, t.Output = o.Name, o
+		}
+		targets = append(targets, t)
 	}
 	if err := validateCLIOptsAcrossTargets(pkg, cliOpts, targets); err != nil {
 		return nil, err
 	}
 	return targets, nil
+}
+
+// SelectTargets is the targets `--target` names, in the order it names them,
+// or all of them where it names none. A name no artifact carries is an error
+// listing the ones that do.
+func SelectTargets(targets []Target, names []string) ([]Target, error) {
+	if len(names) == 0 {
+		return targets, nil
+	}
+	var out []Target
+	for _, name := range names {
+		found := false
+		for _, t := range targets {
+			if t.Name == name {
+				out = append(out, t)
+				found = true
+			}
+		}
+		if !found {
+			var have []string
+			for _, t := range targets {
+				if t.Name != "" {
+					have = append(have, t.Name)
+				}
+			}
+			if len(have) == 0 {
+				return nil, fmt.Errorf("unknown target %q: no root of the package carries an #id", name)
+			}
+			return nil, fmt.Errorf("unknown target %q (available: %s)", name, strings.Join(have, ", "))
+		}
+	}
+	return out, nil
+}
+
+// Dir names the target among the others of one build: its artifact's name,
+// or its language and platform.
+func (t Target) Dir() string {
+	if t.Name != "" {
+		return t.Name
+	}
+	return t.Lang + "-" + t.Platform
 }
 
 // A key valid for at least one target passes: per-target ApplyOptions drops it

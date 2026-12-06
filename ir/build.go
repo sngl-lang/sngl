@@ -17,6 +17,13 @@ func BuildOf(pkg *Package, platform, language string) *Package {
 	return NewBuild(pkg, platform, language)
 }
 
+// BuildOfOutput is BuildOf for one of pkg's outputs: the build reads that
+// output alone, and an artifact's build renders what its host holds
+// (BuildBody).
+func BuildOfOutput(pkg *Package, platform, language string, out *Output) *Package {
+	return newBuild(pkg, platform, language, out)
+}
+
 // Build is one target's view of a checked package it shares with every other
 // build: which declarations it has a copy of, and which of those copies it
 // has made wholly its own.
@@ -132,6 +139,10 @@ func NoteReached(pkg *Package, extra ...Symbol) {
 // map the entry this target picks, and records the declarations it did that
 // to (Package.Overridden).
 func NewBuild(pkg *Package, platform, language string) *Package {
+	return newBuild(pkg, platform, language, nil)
+}
+
+func newBuild(pkg *Package, platform, language string, sel *Output) *Package {
 	if pkg == nil {
 		return nil
 	}
@@ -147,7 +158,7 @@ func NewBuild(pkg *Package, platform, language string) *Package {
 	for _, t := range []*Type{TypInvalid, TypBool, TypInt, TypFloat, TypString, TypNull, TypVoid} {
 		b.types[t] = t
 	}
-	b.reach = ReachedFrom(pkg, platform, language)
+	b.reach = reachedFrom(pkg, platform, language, sel)
 	b.enter()
 	b.share = unreachedLibrary(pkg, b.reach)
 	b.root = b.pkgShell(pkg)
@@ -156,16 +167,24 @@ func NewBuild(pkg *Package, platform, language string) *Package {
 	// build would otherwise hold a copy of; every reader asks for its own.
 	kept := out.Outputs[:0]
 	for _, o := range out.Outputs {
-		if b.only.builds(o) {
+		if o == sel || sel == nil && b.only.builds(o) {
 			kept = append(kept, o)
 		}
 	}
 	out.Outputs = kept
+	out.Body = BuildBody(pkg, sel)
 	// The package's own body and its output options are written where they
 	// stand by the first walk over the package.
 	rv := reflect.ValueOf(out).Elem()
 	for _, name := range []string{"Body", "Outputs"} {
 		b.fix(rv.FieldByName(name), true, true, nil)
+	}
+	// The build's body is what its artifact's host held, so its own copy of
+	// an output names no node.
+	for _, o := range out.Outputs {
+		if !o.Frozen {
+			o.Node, o.Host = nil, nil
+		}
 	}
 	b.installOverlay(pkg.Targets)
 	b.installOverlay(pkg.Overlay)

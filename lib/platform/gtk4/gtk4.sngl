@@ -61,6 +61,23 @@ component platform(
     ],
 ) build.platform
 
+// A GTK application: the host that runs in an artifact and shows the
+// program's windows.
+//
+//     go.binary #desktop { gtk4.app { ui.window(title="Hello") { … } } }
+#[gen.name("gtk4")]
+component app(
+    // Go package name for the generated files.
+    const package string,
+    // Which introspection data a program's `gir:Gtk-4.0` import is declared
+    // from; see the platform node's.
+    const gir     string,
+    // The process start, wrapped: `run` presents the windows and runs the
+    // loop.
+    @run(args list[string], run func()),
+    surfaces      ...component ui.surface,
+) build.program {}
+
 // Every node is a widget, held as its pointer. A protocol function handing a
 // node to GTK reaches the pointer through this.
 #[c.native("GtkWidget *")]
@@ -2250,7 +2267,7 @@ const component time.timer[platform](interval, enabled, @tick) {
 // what it hears is the runtime's to tell while it runs (`_rtKeyHeard`,
 // `_rtKeyHeld`), and `_rtKeyStop` stops it.
 #[marks.intrinsic("gtk4:Toplevel")]
-component Toplevel(title string, :visible bool = true, @closed(), @key(), content ...component ui.node) root
+component Toplevel(title string, :visible bool = true, @closed(), @key(), content ...component ui.node) ui.surface
 
 // What a toplevel says, held on its box: its title, set or not, whether the
 // program wants it on screen, whether it is attached to the application,

@@ -362,11 +362,13 @@ func (p *Package) RootDecl() *Component {
 // package whose body renders nothing has nothing to show, and one whose only
 // root component nobody instantiates renders nothing either.
 func (p *Package) IsProgram() bool {
-	if p == nil {
-		return false
-	}
+	return p != nil && Renders(p.Body)
+}
+
+// Renders reports whether body renders a node.
+func Renders(body []Stmt) bool {
 	found := false
-	_ = WalkStmts(p.Body, func(s Stmt) error {
+	_ = WalkStmts(body, func(s Stmt) error {
 		if _, ok := s.(*NodeInst); ok {
 			found = true
 			return SkipAll
@@ -507,6 +509,18 @@ func IsImageSourceFamily(f *Component) bool { return isFamilyRole(f, BuiltinFami
 // IsRootFamily reports whether f is the family a package body accepts.
 func IsRootFamily(f *Component) bool { return isFamilyRole(f, BuiltinFamilyRoot) }
 
+// IsSurfaceFamily reports whether f is the family a host shows: a window's,
+// and that of a component rendering windows.
+func IsSurfaceFamily(f *Component) bool { return isFamilyRole(f, BuiltinFamilySurface) }
+
+// HoldsSurfaces reports whether f is a family whose members are windows or
+// render them: `surface`, and `root` while a window may stand at the root of
+// a file.
+func HoldsSurfaces(f *Component) bool { return IsSurfaceFamily(f) || IsRootFamily(f) }
+
+// IsProgramFamily reports whether f is the family an artifact holds.
+func IsProgramFamily(f *Component) bool { return isFamilyRole(f, BuiltinFamilyProgram) }
+
 // FamilyArgs is what a member's type, at the type arguments it carries, hands
 // its family's type parameters: `page[Pkg, Meta]` is a `_page[Meta]`. A
 // member written bare is its defaults, as a struct type is.
@@ -636,6 +650,9 @@ func ReachedCLinksExcept(pkg *Package, skip func(*Package) bool) []*CLink {
 			return
 		}
 		seen[p] = true
+		if anotherPlatform(pkg, p) {
+			return
+		}
 		if skip == nil || !skip(p) {
 			out = append(out, p.CLinks...)
 		}
@@ -645,6 +662,17 @@ func ReachedCLinksExcept(pkg *Package, skip func(*Package) bool) []*CLink {
 	}
 	walk(pkg)
 	return out
+}
+
+// anotherPlatform reports whether p is the package of a platform the build
+// is not for. A program imports each platform whose host it writes, and a
+// build links what its own asks for and no other's.
+func anotherPlatform(build, p *Package) bool {
+	if build == nil || build.Build == nil || build.Build.only.platform == "" {
+		return false
+	}
+	node := TargetNodeOf(p, BuiltinFamilyPlatform)
+	return node != nil && node.Gen.TargetName != build.Build.only.platform
 }
 
 // CalledCLinks are the c.links of pkg and its imports (ReachedCLinks), and of
@@ -1855,6 +1883,44 @@ type Output struct {
 	// platform declares one and the program wrote it: the process start,
 	// wrapped. The build makes it the package's Run function.
 	Run *EventHandler `json:"-"`
+	// Name is the `#id` of the artifact this is the projection of, which
+	// `--target` names; empty for an output block's pair and for an artifact
+	// written with no id.
+	Name string `json:",omitempty"`
+	// Node is the artifact the checked package body holds, and Host the host
+	// in it whose content is what a build of this output renders: nil for an
+	// output block's pair, and in a build, whose body is that content.
+	Node *NodeInst `json:"-"`
+	Host *NodeInst `json:"-"`
+}
+
+// BuildBody is the statements a build of pkg for out renders: the content of
+// out's host where out is an artifact, and otherwise the package body less
+// every artifact in it, which is what an output block's pair and a build
+// naming no output are of.
+func BuildBody(pkg *Package, out *Output) []Stmt {
+	if out != nil && out.Host != nil {
+		return out.Host.Children
+	}
+	var artifacts map[Stmt]bool
+	for _, o := range pkg.Outputs {
+		if o.Node != nil {
+			if artifacts == nil {
+				artifacts = map[Stmt]bool{}
+			}
+			artifacts[o.Node] = true
+		}
+	}
+	if artifacts == nil {
+		return pkg.Body
+	}
+	var body []Stmt
+	for _, st := range pkg.Body {
+		if !artifacts[st] {
+			body = append(body, st)
+		}
+	}
+	return body
 }
 
 // CCalls is how a Go build calls a C declaration (Package.CCalls).

@@ -26,6 +26,9 @@ type GenCaps struct {
 	// `platform` or `language` by convention, so it is this, not the
 	// component's name, that a registry and the CLI match on.
 	TargetName string `json:",omitempty"`
+	// TargetLanguage is the language an artifact that is its own host is
+	// built in, where TargetName is its platform (`android.app`).
+	TargetLanguage string `json:",omitempty"`
 	// Native is `#[gen.native]`: the key the Go generator of this target was
 	// registered under, empty for a target with none.
 	Native string `json:",omitempty"`
@@ -234,6 +237,10 @@ func (c *Component) RendersFromDeclaration() bool {
 		return false
 	}
 	if c.Primitive() || c.Builtin != BuiltinNone || IsBuildTargetFamily(c.Family.Raw) {
+		return true
+	}
+	// An artifact and a host, which a build reads as it does a target's node.
+	if c.Gen != nil && c.Gen.TargetName != "" {
 		return true
 	}
 	if rest := c.RestSlot(); rest != nil && rest.Content != nil && IsShapeFamily(TypeFamily(nil, rest.Content)) {

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"duckfam.us/sngl/internal/build"
 	"testing"
 
 	"duckfam.us/sngl/codegen"
@@ -50,7 +51,7 @@ func TestBinaryName(t *testing.T) {
 		{"sanitizes name", mkOpts("My App!"), "fyne", false, "my-app"},
 	}
 	for _, c := range cases {
-		got := binaryName(c.opts, c.platform, c.multiTarget)
+		got := binaryName(build.Target{Options: c.opts, Platform: c.platform}, c.multiTarget)
 		if got != c.want {
 			t.Errorf("%s: binaryName = %q; want %q", c.desc, got, c.want)
 		}

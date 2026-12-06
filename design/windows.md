@@ -31,7 +31,7 @@ root of one file was undefined because the file sorted after it imported no
 `time` (`cmd/sngl/testdata/package_body_reads_its_own_imports.txt`).
 
 **A window is an ordinary component**. `lib/ui/window.sngl`
-declares `ui.window` with no body and no mark, a member of `root`, and every
+declares `ui.window` with no body and no mark, a member of `ui.surface`, and every
 platform overrides it with a primitive of its own: a Toplevel on gtk4 and
 fyne, a `Screen` on bubbletea and android, html's `Window` and `none`'s.
 Nothing in the compiler names a window -- there is no `ir.Window`,
@@ -579,6 +579,44 @@ the updater inside the handler it updated, and the lowering looped
 once, as a function of its owner the handler calls (`propSetter`;
 testdata/record_handler_prop.txtar,
 cmd/sngl/testdata/record_handler_prop_runs.txt).
+
+**An artifact is a node of the package body, and a build's body is what its
+host holds.** `go.binary #desktop { gtk4.app { Counter() } }` is checked as
+the component tree it is -- `binary` a member of `root` whose slot takes
+`build.program`, `app` a member of that whose slot takes `ui.surface` -- so
+the nesting rules are slot types and nothing names the construct. Which
+target each is built by is its `#[gen.name]`, the mark a target's node
+carries: on a `root` member it names the language, on a `build.program`
+member the platform, and on a root whose slot takes surfaces the platform,
+with `language=` beside it (`android.app`, `html.site`).
+`collectArtifacts` (`internal/checker/output.go`) projects each into an
+`ir.Output` as an output block's pair is, with `Name` the `#id`, `Node` and
+`Host` the two nodes, and the options record the language's and platform's
+own schemas under the props the two nodes wrote. The artifact stays in
+`pkg.Body`, which is how every walk over the checked package reaches what a
+host holds; `ir.BuildBody` is what a build renders -- the host's children
+for an artifact (`ir.BuildOfOutput`), and the body less every artifact for an
+output block's pair or a build naming no output -- and reach starts from the
+same statements, so one artifact's build copies nothing another's renders.
+The build's own copy of an output drops the two nodes. `build.Target.Output`
+carries the choice and `build.SelectTargets` is `--target`.
+
+Three things an artifact made visible. A program imports each platform whose
+host it writes, so a build asks for the C links of its own platform's package
+and no other's (`ir.anotherPlatform`): a win32 build of a program that also
+wrote a `gtk4.app` included `sngl_gtk.h`. A platform's protocol functions
+bind to its build-target node, found by tier (`bindPlatformOp`) rather than
+as the first declaration carrying a target name, which a host declared ahead
+of the node was. And a platform is configured before the check from a host's
+literal options as from an output block's (`hostOptions`), with the language
+of the artifact holding it.
+
+**A window is a member of `ui.surface`, and `root` takes one for now.** A
+position taking `root` accepts a surface too (`checker.familyAccepts`) while
+`output` still builds a program, so a window at the root of a file and a
+component declared `root` rendering one are what they were; `ir.HoldsSurfaces`
+is the same allowance for the three readers that ask whether a component
+renders windows. Both go with `output`.
 
 **A selected platform that cannot be used here is refused before the check**
 (`internal/build.Check`), by the platform's own `Unavailable()` -- gtk4 with

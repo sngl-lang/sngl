@@ -169,7 +169,7 @@ func (c *checker) collectOutputs(root *ir.NodeInst) {
 				Platform: targetName(platNode.Component.In(c.pkg)),
 				LangComp: langNode.Component.In(c.pkg),
 				PlatComp: platNode.Component.In(c.pkg),
-				Options:  outputOptions(root, langNode, platNode),
+				Options:  outputOptions(nil, root, langNode, platNode),
 			}
 			for i := range platNode.Handlers {
 				if platNode.Handlers[i].Name == "run" {
@@ -191,7 +191,11 @@ func (c *checker) collectOutputs(root *ir.NodeInst) {
 // what the language accepts, and what the platform accepts. The nearer level
 // wins a name the two share, which is the only order a reader would expect
 // from `output(test = true) { go { bubbletea(tests = false) } }`.
-func outputOptions(nodes ...*ir.NodeInst) *ir.StructLit {
+//
+// schema is declarations whose props are options too, though no node of
+// theirs was written: an artifact's build reads the options its language and
+// platform declare, at their defaults.
+func outputOptions(schema []*ir.Component, nodes ...*ir.NodeInst) *ir.StructLit {
 	def := &ir.StructDef{Name: "Options"}
 	lit := &ir.StructLit{Def: ir.RefTo(def), Type: &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(def)}}
 	set := func(name string, value ir.Expr, pos ast.Pos) {
@@ -211,14 +215,21 @@ func outputOptions(nodes ...*ir.NodeInst) *ir.StructLit {
 		}
 		return false
 	}
-	for _, n := range nodes {
-		if n.Component.Raw != nil {
-			for _, p := range n.Component.Raw.Props {
-				if findField(def, p.Name) == nil {
-					def.Fields = append(def.Fields, &ir.StructField{Name: p.Name, Type: p.Type, Default: p.Default})
-				}
+	declare := func(comp *ir.Component) {
+		if comp == nil {
+			return
+		}
+		for _, p := range comp.Props {
+			if findField(def, p.Name) == nil {
+				def.Fields = append(def.Fields, &ir.StructField{Name: p.Name, Type: p.Type, Default: p.Default})
 			}
 		}
+	}
+	for _, comp := range schema {
+		declare(comp)
+	}
+	for _, n := range nodes {
+		declare(n.Component.Raw)
 		for _, prop := range n.Props {
 			set(prop.Name, prop.Value, prop.NamePos)
 		}
@@ -311,4 +322,131 @@ func asksBuild(e ir.Expr, memo map[*ir.Func]bool) bool {
 		return nil
 	})
 	return found
+}
+
+// artifactTarget is the target name an artifact or a host carries, its
+// #[gen.name], or "" for any other component.
+func artifactTarget(comp *ir.Component) string {
+	if comp == nil || comp.Gen == nil {
+		return ""
+	}
+	if _, _, tier := ir.TargetNode(comp); tier {
+		return ""
+	}
+	return comp.Gen.TargetName
+}
+
+// collectArtifacts projects each artifact the package body holds into an
+// ir.Output, as an output block's pairs are, and returns the body unchanged:
+// an artifact stays a node of it, which is how every walk over the checked
+// package reaches what its host holds. A build takes that content as its
+// body (ir.BuildBody).
+//
+// An artifact is a member of `root` a language's package names itself on
+// (`go.binary`, #[gen.name("go")]), and the host in it a member of
+// `build.program` a platform's package does (`gtk4.app`). Which is which is
+// the family, so a host written at the root of a file and a window written in
+// an artifact are the membership errors they would be anywhere.
+func (c *checker) collectArtifacts(body []ir.Stmt) {
+	for _, st := range body {
+		node, ok := st.(*ir.NodeInst)
+		if !ok {
+			continue
+		}
+		comp := node.Component.In(c.pkg)
+		lang := artifactTarget(comp)
+		if lang == "" || comp.Family.In(c.pkg) != c.rootFamily {
+			continue
+		}
+		at := c.nodePos(node)
+		if !c.cfg.IsMain {
+			c.error(at, "%s is only permitted in the program's own package", comp.Name)
+			continue
+		}
+		var host *ir.NodeInst
+		plat := ""
+		// A root whose slot takes surfaces is its own host, named for its
+		// platform and the language that builds it.
+		if slotFamily(comp, comp.RestSlot()) == c.surfaceFamily && c.surfaceFamily != nil {
+			host, plat, lang = node, lang, comp.Gen.TargetLanguage
+		}
+		for _, child := range node.Children {
+			if host == node {
+				break
+			}
+			h, ok := child.(*ir.NodeInst)
+			if !ok || artifactTarget(h.Component.In(c.pkg)) == "" || h.Component.In(c.pkg).Family.In(c.pkg) != c.programFamily {
+				continue
+			}
+			if host != nil {
+				// With the membership errors, which say more where both apply.
+				c.deferFamilyCheck(func() {
+					c.error(c.nodePos(h), "%s holds a second host; an artifact runs one", comp.Name)
+				})
+				continue
+			}
+			host = h
+		}
+		// A node that is no host is the membership error it is anywhere, and
+		// says more than this would.
+		if host == nil && hasNode(node.Children) {
+			continue
+		}
+		if host == nil {
+			c.deferFamilyCheck(func() {
+				c.error(at, "%s holds no host: an artifact holds the host that runs in it", comp.Name)
+			})
+			continue
+		}
+		nodes := []*ir.NodeInst{node}
+		if host != node {
+			plat = artifactTarget(host.Component.In(c.pkg))
+			nodes = append(nodes, host)
+		}
+		langComp, platComp := c.targetNode(lang, 1), c.targetNode(plat, 2)
+		out := &ir.Output{
+			Name:     node.ID,
+			Lang:     lang,
+			Platform: plat,
+			LangComp: langComp,
+			PlatComp: platComp,
+			Options:  outputOptions([]*ir.Component{OutputNode(), langComp, platComp}, nodes...),
+			Node:     node,
+			Host:     host,
+		}
+		for i := range host.Handlers {
+			if host.Handlers[i].Name == "run" {
+				out.Run = &host.Handlers[i]
+			}
+		}
+		if vn, ok := node.AST.(*ast.VisualNode); ok {
+			out.AST = vn
+		}
+		if out.Name != "" {
+			for _, prev := range c.pkg.Outputs {
+				if prev.Name == out.Name {
+					c.error(at, "target %q is already declared", out.Name)
+				}
+			}
+		}
+		c.pkg.Outputs = append(c.pkg.Outputs, out)
+	}
+}
+
+// nodePos is where a node was written.
+func (c *checker) nodePos(n *ir.NodeInst) ast.Pos {
+	if p := stmtPos(n.AST); p != nil {
+		return *p
+	}
+	return ast.Pos{}
+}
+
+// hasNode reports whether stmts holds a node at its top.
+func hasNode(stmts []ir.Stmt) bool {
+	for _, st := range stmts {
+		if _, ok := st.(*ir.NodeInst); ok {
+			return true
+		}
+	}
+	return false
 }

@@ -9,6 +9,20 @@ import go "sngl:language/go"
 import async "sngl:async"
 import gen "sngl:x/gen"
 
+// A Fyne application: the host that runs in a Go binary and shows the
+// program's windows.
+//
+//     go.binary #desktop { fyne.app { ui.window(title="Hello") { … } } }
+#[gen.name("fyne")]
+component app(
+    // Go package name for the generated files.
+    const package string,
+    // The process start, wrapped: `run` presents the windows and runs the
+    // loop.
+    @run(args list[string], run func()),
+    surfaces      ...component ui.surface,
+) build.program {}
+
 // The `fyne` node of a build directive: `output { go { fyne() } }`.
 // fyne.Do queues onto the goroutine running the driver, which is the one that
 // owns every widget.
@@ -89,7 +103,7 @@ component Toplevel(
     @closed(),
     @key(e ui.KeyPress, stop func()),
     content  ...component ui.node,
-) root
+) ui.surface
 
 // A window's way back, while it can go back: drawn nowhere where it is
 // written, among the window's content, it has the window show a back button

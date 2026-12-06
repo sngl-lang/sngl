@@ -1,0 +1,49 @@
+// An artifact is a root of a file holding the one host that runs in it, and
+// each misuse is the membership error it would be anywhere, or its own.
+import go "sngl:language/go"
+import gtk4 "sngl:platform/gtk4"
+import bubbletea "sngl:platform/bubbletea"
+import html "sngl:platform/html"
+import ui "sngl:ui"
+
+gtk4.app { // ERROR(check) "expected root component at the root of a file, got app"
+    Hello()
+}
+
+go.binary #window {
+    ui.window(title="no host") {} // ERROR(check) "expected program component in binary, got window"
+}
+
+go.binary #empty {} // ERROR(check) "binary holds no host"
+
+go.binary #two {
+    gtk4.app {
+        Hello()
+    }
+    bubbletea.program { // ERROR(check) "binary holds a second host"
+        Hello()
+    }
+}
+
+go.binary #loose {
+    gtk4.app {
+        ui.text("loose") // ERROR(check) "expected surface component in app, got text"
+    }
+}
+
+go.binary #nested {
+    gtk4.app {
+        html.site { // ERROR(check) "expected surface component in app, got site"
+            Hello()
+        }
+    }
+}
+
+component Hello ui.surface {
+    go.binary { // ERROR(check) "expected surface component in the body of Hello, got binary"
+        gtk4.app {}
+    }
+    ui.window(title="Hello") {
+        ui.text("hi")
+    }
+}

@@ -22,6 +22,8 @@ type pipelineOpts struct {
 	cliLang string
 	cliPlat string
 	cliOpts map[string]string
+	// targets are the artifacts `--target` names.
+	targets []string
 	outDir  string
 	main    bool
 	quiet   bool
@@ -154,6 +156,7 @@ func emitPackage(pkg *ir.Package, name, dir, cliLang, cliPlat string, p pipeline
 		Lang:     cliLang,
 		Platform: cliPlat,
 		Opts:     p.cliOpts,
+		Targets:  p.targets,
 		Main:     p.main,
 		OutDir:   p.outDir,
 		Library:  p.library,
@@ -173,7 +176,7 @@ func emitPackage(pkg *ir.Package, name, dir, cliLang, cliPlat string, p pipeline
 		// into one directory, the second target's build found the first's
 		// files beside its own and declared main twice.
 		if p.onTarget != nil && len(results) > 1 {
-			out = filepath.Join(p.outDir, res.Target.Lang+"-"+res.Target.Platform)
+			out = filepath.Join(p.outDir, res.Target.Dir())
 		}
 		if err := writeFiles(res.Files, out, p.quiet); err != nil {
 			return err

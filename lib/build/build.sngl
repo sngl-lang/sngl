@@ -37,3 +37,9 @@ component language family
 // `html.platform` -- and PLATFORM is one.
 #[marks.builtin("familyPlatform")]
 component platform family
+
+// The family of what an artifact holds: a host, which runs inside what the
+// build writes out and shows the program's surfaces -- `gtk4.app` in a
+// `go.binary`.
+#[marks.builtin("familyProgram")]
+component program family

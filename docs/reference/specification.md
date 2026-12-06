@@ -2992,6 +2992,52 @@ runs the loop with no window presented. The application tears down before
 `run` returns (see *Owned values*), and a second call of `run` is an error.
 gtk4 and fyne declare the event.
 
+### Artifacts and hosts
+
+A root of a file may instead say what a build writes out. An **artifact** is
+a member of `root` a target's package declares: `go.binary` and `c.binary`,
+an executable, hold a host; `android.app` and `html.site` are artifact and
+host in one. A **host** is a member of `sngl:build`'s `program` family that
+runs inside an artifact and shows the program's surfaces: `gtk4.app`,
+`fyne.app`, `win32.app`, `bubbletea.program` and `html.server`. What a host
+holds is a member of `sngl:ui`'s `surface` family: a `ui.window`, or a
+component of the program's that renders windows and holds the state they
+share.
+
+```sngl
+import go "sngl:language/go"
+import gtk4 "sngl:platform/gtk4"
+import html "sngl:platform/html"
+import ui "sngl:ui"
+
+go.binary #desktop(name="counter") {
+    gtk4.app {
+        Counter()
+    }
+}
+
+html.site #web {
+    Counter()
+}
+
+component Counter ui.surface {
+    var count = 0
+    ui.window(title="Count {count}") {
+        ui.button("Add", @click { count += 1 })
+    }
+}
+```
+
+Each artifact is a target of the package, built from what its host holds and
+nothing another root does. An artifact and a host are named through an import
+of the package that declares them, and their props are that target's build
+options, constant as an `output` block's are. An artifact holds one host; a
+host written at the root of a file, a window written in an artifact and a
+widget written in a host are each a tree-membership error. An artifact's
+`#id` names it on the command line: `--target desktop,web` builds the roots
+named, and a build naming none builds every one. A host that declares the
+event takes `@run(args, run)` as a platform node does.
+
 ## Modules
 
 A program is organized into **packages**. A package is the set of `.sngl` files

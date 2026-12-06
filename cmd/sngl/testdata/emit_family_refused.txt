@@ -391,10 +391,14 @@ component text[go.language](full) {
     gen.node(open="{full}\n")
 }
 
-boundary {
+component shell root {
     ui.window {
         ui.text(value="hi")
     }
+}
+
+boundary {
+    shell()
     component failed {
         bar {
             text(full="x")

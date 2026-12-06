@@ -197,6 +197,65 @@ func declaredPlatformOptions(doc *ast.Document, platform string) map[string]stri
 			}
 		}
 	}
+	return hostOptions(doc, platform, opts)
+}
+
+// hostOptions is declaredPlatformOptions for a program whose targets are
+// artifacts: the literal options of the first host of platform, and the
+// language of the artifact holding it. A host is named through the import of
+// its platform's package, and an artifact through its language's.
+func hostOptions(doc *ast.Document, platform string, opts map[string]string) map[string]string {
+	tier := func(vn *ast.VisualNode, tier string) (string, bool) {
+		sel, ok := vn.Target.(*ast.SelectExpr)
+		if !ok {
+			return "", false
+		}
+		id, ok := sel.Operand.(*ast.IdentExpr)
+		if !ok {
+			return "", false
+		}
+		for _, stmt := range doc.Stmts {
+			if imp, ok := stmt.(*ast.Import); ok && imp.Alias == id.Name {
+				return strings.CutPrefix(imp.Path, "sngl:"+tier+"/")
+			}
+		}
+		return "", false
+	}
+	literals := func(vn *ast.VisualNode) {
+		for _, a := range vn.Args.Args {
+			if arg, ok := a.(ast.Arg); ok && arg.Name != "" {
+				if v, ok := literalOption(arg.Value); ok {
+					opts[arg.Name] = v
+				}
+			}
+		}
+	}
+	for _, stmt := range doc.Stmts {
+		artifact, ok := stmt.(*ast.VisualNode)
+		if !ok {
+			continue
+		}
+		// A root that is its own host, `android.app`.
+		if name, ok := tier(artifact, "platform"); ok && name == platform {
+			literals(artifact)
+			return opts
+		}
+		lang, ok := tier(artifact, "language")
+		if !ok {
+			continue
+		}
+		for _, inner := range artifact.Block.Stmts {
+			host, ok := inner.(*ast.VisualNode)
+			if !ok {
+				continue
+			}
+			if name, ok := tier(host, "platform"); ok && name == platform {
+				opts[LangOption] = lang
+				literals(host)
+				return opts
+			}
+		}
+	}
 	return opts
 }
 

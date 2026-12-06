@@ -25,6 +25,7 @@ func init() {
 	runCmd.Flags().String("lang", "", "target language")
 	runCmd.Flags().String("platform", "", "target platform")
 	runCmd.Flags().StringSlice("opt", nil, "generator options (key=value)")
+	runCmd.Flags().StringSlice("target", nil, "the roots to run, by #id (default: every one)")
 	addReleaseFlag(runCmd)
 }
 
@@ -32,6 +33,7 @@ func runRun(cmd *cobra.Command, args []string) error {
 	cliLang, _ := cmd.Flags().GetString("lang")
 	cliPlat, _ := cmd.Flags().GetString("platform")
 	optSlice, _ := cmd.Flags().GetStringSlice("opt")
+	targetNames, _ := cmd.Flags().GetStringSlice("target")
 	isRelease, _ := cmd.Flags().GetBool("release")
 
 	file := args[0]
@@ -58,6 +60,7 @@ func runRun(cmd *cobra.Command, args []string) error {
 		cliLang: cliLang,
 		cliPlat: cliPlat,
 		cliOpts: build.ParseCLIOpts(optSlice),
+		targets: targetNames,
 		outDir:  tmpDir,
 		main:    true,
 		quiet:   true,

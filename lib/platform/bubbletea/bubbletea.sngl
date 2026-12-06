@@ -8,6 +8,19 @@ import build "sngl:build"
 import go "sngl:language/go"
 import gen "sngl:x/gen"
 
+// A Bubble Tea program: the host that runs in a Go binary and draws the
+// program's one window in the terminal.
+//
+//     go.binary #tui { bubbletea.program { ui.window(title="Hello") { … } } }
+#[gen.name("bubbletea")]
+component program(
+    // Go package name for the generated files.
+    const package string,
+    // Emit companion test files.
+    const tests   bool,
+    surfaces      ...component ui.surface,
+) build.program {}
+
 // The `bubbletea` node of a build directive: `output { go { bubbletea() } }`.
 // focusOrder: a TUI draws its own widgets, so nothing else tracks which one has
 // the keyboard. No reactiveCanvas: View() re-runs on every update and
@@ -248,7 +261,7 @@ component Screen(
     @back(),
     @key(e ui.KeyPress, stop func()),
     content   ...component ui.node,
-) root
+) ui.surface
 
 // The window's `@error` is the outermost boundary of what it renders, and
 // catches whether or not the call site handles one.

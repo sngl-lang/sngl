@@ -74,6 +74,33 @@ enum Optimization {
     debug = "-Og"
 }
 
+// An executable a C build writes: a root of a file, holding the host that
+// runs in it.
+//
+//     c.binary #desktop(name="hello") { gtk4.app { Hello() } }
+//
+// Its `#id` is the name `--target` builds it by.
+#[gen.name("c")]
+component binary(
+    // Display name for the app, and the binary's own.
+    const name        string,
+    // Path to a launcher icon (SVG or PNG), relative to the project dir.
+    const icon        string,
+    // Short description of the app.
+    const description string,
+    // Semantic version string.
+    const version     string,
+    // Emit tests beside the application code.
+    const test        bool,
+    // The compiler a build runs.
+    const cc          string,
+    // The standard the program is compiled as, `c11` or `c17`.
+    const std         string = "c17",
+    // How hard the compiler optimizes.
+    const optimize    Optimization = gen.release() ? Optimization.o2 : Optimization.o0,
+    programs          ...component build.program,
+) root {}
+
 // The `c` node of a build directive: `output { c { gtk4() } }`. Its props are
 // the build options every C target accepts, and its slot is the platforms
 // built with them.

@@ -39,6 +39,9 @@ type Options struct {
 	// Lang and Platform are a caller-selected target, from --lang/--platform.
 	// Empty leaves the package's own output blocks to name the targets.
 	Lang, Platform string
+	// Targets are the artifacts `--target` names, by `#id`. Empty builds
+	// every target the package declares.
+	Targets []string
 	// Opts are --opt key=value overlays, applied on top of each target's
 	// declared options.
 	Opts map[string]string
@@ -101,8 +104,19 @@ func Emit(pkg *ir.Package, o Options) ([]Result, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", o.Dir, err)
 	}
+	if targets, err = SelectTargets(targets, o.Targets); err != nil {
+		return nil, fmt.Errorf("%s: %w", o.Dir, err)
+	}
 	if len(targets) == 0 {
 		return nil, fmt.Errorf("%s: no output target specified (use --lang/--platform flags or add an output node)", o.Dir)
+	}
+
+	// A pair chosen on the command line builds what is written outside the
+	// program's artifacts, each of which says its own.
+	for _, t := range targets {
+		if !o.Library && (t.Output == nil || t.Output.Node == nil) && pkg.IsProgram() && !ir.Renders(ir.BuildBody(pkg, nil)) {
+			return nil, ir.Decline(t.Lang+"/"+t.Platform, "%s: every root of the program is a target of its own, which --target names; nothing is left for a language and platform chosen on the command line to build", o.Dir)
+		}
 	}
 
 	// One cache for every target of this compilation: they fold the same
@@ -123,7 +137,7 @@ func Emit(pkg *ir.Package, o Options) ([]Result, error) {
 }
 
 func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o Options) (res Result, err error) {
-	tpkg := ir.BuildOf(pkg, target.Platform, target.Lang)
+	tpkg := ir.BuildOfOutput(pkg, target.Platform, target.Lang, target.Output)
 
 	if target.Options == nil {
 		target.Options = &ir.StructLit{}

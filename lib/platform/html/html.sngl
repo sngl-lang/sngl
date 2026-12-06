@@ -18,6 +18,54 @@ import static "sngl:language/none"
 #[intrinsic("html.serve", build)]
 func serve(dir string, listen string)
 
+// A static site: a root of a file that is artifact and host in one, the
+// program's windows written as the pages a browser runs.
+//
+//     html.site #web(name="Hello") { Hello() }
+//
+// Its `#id` is the name `--target` builds it by.
+#[gen.name("html", language="none")]
+component site(
+    // Display name for the app; the document's title where a window gives none.
+    const name        string,
+    // Path to a favicon (SVG or PNG), relative to the project dir.
+    const icon        string,
+    // Short description, the page's `<meta description>`.
+    const description string,
+    // Semantic version string.
+    const version     string,
+    // Relative path to a CSS file included in every page.
+    const stylesheet  string,
+    // Host:port `sngl run` serves the site on, ":0" when empty.
+    const listen      string,
+    // Minify emitted HTML and inline JS via esbuild.
+    const minify      bool,
+    // Disable content-hash filenames for emitted assets.
+    const noCacheBust bool,
+    surfaces          ...component ui.surface,
+) root {}
+
+// An HTTP server: the host that runs in an artifact and serves the program's
+// windows as pages.
+//
+//     go.binary #web { html.server(listen=":8080") { Hello() } }
+#[gen.name("html")]
+component server(
+    // Target package name.
+    const package     string,
+    // HTTP framework (default "net/http").
+    const framework   string,
+    // Host:port the server listens on, ":8080" when empty.
+    const listen      string,
+    // Relative path to a CSS file included in every page.
+    const stylesheet  string,
+    // Minify emitted HTML and inline JS via esbuild.
+    const minify      bool,
+    // Disable content-hash filenames for emitted assets.
+    const noCacheBust bool,
+    surfaces          ...component ui.surface,
+) build.program {}
+
 // The `html` node of a build directive: `output { none { html() } }`. Its props
 // are the build options this platform accepts.
 // Both modes write the tree as markup -- static mode to a file, route mode into
@@ -839,7 +887,7 @@ component Window(
     :visible bool = true,
     @closed(),
     content  ...component ui.node,
-) root
+) ui.surface
 
 // The window's `@error` is the outermost boundary of what it renders, and
 // catches whether or not the call site handles one.

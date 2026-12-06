@@ -86,6 +86,21 @@ const salMacros = [
     "__user_driver",
 ]
 
+// A Win32 application: the host that runs in an artifact and shows the
+// program's windows.
+//
+//     c.binary #desktop { win32.app { ui.window(title="Hello") { … } } }
+#[gen.name("win32")]
+component app(
+    // Go package name for the generated files.
+    const package string,
+    // The architecture the program is built for: `amd64`, or `386`.
+    const arch    string = "amd64",
+    // The process start, wrapped: `run` shows the windows and runs the loop.
+    @run(args list[string], run func()),
+    surfaces      ...component ui.surface,
+) build.program {}
+
 // The `win32` node of a build directive: `output { c { win32() } }`.
 //
 // Every node is a window the runtime makes, and every operation on one a
@@ -311,7 +326,7 @@ func _sendNotify(to api.HWND, msg api.UINT, w api.WPARAM, #[c.type("LPARAM")] nm
 // it and is reported as `visible = false` followed by `@closed`, and the
 // program ends when the last window it showed is closed.
 #[marks.intrinsic("win32:Window")]
-component Window(title string, :visible bool = true, @closed(), content ...component ui.node) root
+component Window(title string, :visible bool = true, @closed(), content ...component ui.node) ui.surface
 
 #[c.native("sngl_win32_toplevel")]
 #[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglWin32Toplevel")]

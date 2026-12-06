@@ -1109,6 +1109,7 @@ func markGenName(m *mark) error {
 		return fmt.Errorf("#[gen.name(%q)]: already named %q", name, comp.Gen.TargetName)
 	}
 	comp.Gen.TargetName = name
+	comp.Gen.TargetLanguage = m.args.String("language")
 	return nil
 }
 

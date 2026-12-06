@@ -7,6 +7,39 @@ import shapes "sngl:ui/draw"
 import kt "sngl:language/kotlin"
 import gen "sngl:x/gen"
 
+// An Android app: a root of a file that is artifact and host in one, showing
+// the program's one window.
+//
+//     android.app #phone(package="us.example.hello") { Hello() }
+//
+// Its `#id` is the name `--target` builds it by.
+#[gen.name("android", language="kotlin")]
+component app(
+    // Display name for the app.
+    const name          string,
+    // Path to a launcher icon (SVG or PNG), relative to the project dir.
+    const icon          string,
+    // Short description of the app.
+    const description   string,
+    // Semantic version string, the manifest's versionName.
+    const version       string,
+    // Kotlin package / Android application ID.
+    const package       string,
+    // Theme accent color (hex).
+    const color         string,
+    // Build through Gradle (true), without it (false), or choose (null).
+    const gradle        option[bool] = null,
+    // Toolchain combo, "stable" (default) or "next".
+    const toolchain     string,
+    // Override compileSdk / targetSdk (0 = combo default).
+    const sdk           int,
+    // Override minSdk (0 = default 26).
+    const minSdk        int,
+    // Override the Gradle distribution version.
+    const gradleVersion string,
+    surfaces            ...component ui.surface,
+) root {}
+
 // The `android` node of a build directive:
 // `output { kotlin { android(main = true) } }`.
 // Compose brackets a keyed lifetime itself: DisposableEffect is the same
@@ -503,7 +536,7 @@ component Screen(
     children  ...component ui.node,
     icon      option[component ui.node],
     actions   component ui.node,
-) root
+) ui.surface
 
 // One top-level entry of a window's menu, among its app bar's actions: a text
 // button that runs `onClick` and opens a DropdownMenu of its `entries`, where

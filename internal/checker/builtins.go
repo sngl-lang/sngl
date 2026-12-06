@@ -28,6 +28,10 @@ func (c *checker) bindBuiltinRole(kind ir.BuiltinKind, sym ir.Symbol) {
 		bound = bindBuiltin(c, &c.boundaryComp, kind, sym) != nil
 	case ir.BuiltinFamilyRoot:
 		bound = bindBuiltin(c, &c.rootFamily, kind, sym) != nil
+	case ir.BuiltinFamilySurface:
+		bound = bindBuiltin(c, &c.surfaceFamily, kind, sym) != nil
+	case ir.BuiltinFamilyProgram:
+		bound = bindBuiltin(c, &c.programFamily, kind, sym) != nil
 	case ir.BuiltinApplication:
 		if app := bindBuiltin(c, &c.applicationComp, kind, sym); app != nil {
 			if fromSource {

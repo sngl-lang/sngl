@@ -109,8 +109,8 @@ func (c *checker) bindPlatformOp(pm protocolMark) {
 	op := pm.fn.Protocol
 	var node *ir.Component
 	for _, comp := range c.declPkg().Components {
-		if comp.Gen != nil && comp.Gen.TargetName != "" {
-			node = comp
+		if n, _, ok := ir.TargetNode(comp); ok {
+			node = n
 			break
 		}
 	}

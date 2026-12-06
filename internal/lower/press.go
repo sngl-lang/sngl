@@ -71,7 +71,7 @@ func NamePresses(pkg *ir.Package, body []ir.Stmt, callsite *ir.NodeInst) (commit
 // of it, so the window answers as a user's press does: with nothing while it
 // draws no way back.
 func windowPresses(pkg *ir.Package, body []ir.Stmt, callsite *ir.NodeInst) {
-	if callsite.Component.In(pkg) == nil || callsite.Component.In(pkg).Family.In(pkg) == nil || !ir.IsRootFamily(callsite.Component.In(pkg).Family.In(pkg)) {
+	if callsite.Component.In(pkg) == nil || callsite.Component.In(pkg).Family.In(pkg) == nil || !ir.HoldsSurfaces(callsite.Component.In(pkg).Family.In(pkg)) {
 		return
 	}
 	for _, fn := range pkg.Funcs {
