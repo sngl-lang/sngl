@@ -151,7 +151,7 @@ type refLoopRewriter struct {
 func (r *refLoopRewriter) indexAccess() ir.Expr {
 	return &ir.Index{
 		Operand: cloneExpr(r.iter),
-		Idx:     &ir.Ident{Name: r.idxSym.Name, Type: ir.TypInt, Sym: r.idxSym},
+		Idx:     &ir.Ident{Name: r.idxSym.Name, Type: ir.TypInt, Sym: ir.SymRef(r.idxSym)},
 		Type:    r.elemType,
 	}
 }
@@ -163,7 +163,7 @@ func (r *refLoopRewriter) matchesElem(e ir.Expr) bool {
 	if !ok {
 		return false
 	}
-	if _, isLoop := id.Sym.(*ir.LoopVar); !isLoop {
+	if _, isLoop := id.Sym.Raw.(*ir.LoopVar); !isLoop {
 		return false
 	}
 	return id.Name == r.elemName

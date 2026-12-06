@@ -170,7 +170,7 @@ func (w *walker) stmt(s Stmt) {
 	var callee *Component
 	if w.scoped {
 		if n, ok := s.(*NodeInst); ok {
-			callee = n.Component
+			callee = n.Component.Raw
 		}
 	}
 	switch {
@@ -274,7 +274,7 @@ func (w *walker) stmt(s Stmt) {
 		w.expr(n.Value)
 		outer := w.scope
 		if w.scoped {
-			w.scope = outer.Bind(n.Ref, n.Value)
+			w.scope = outer.Bind(n.Ref.Raw, n.Value)
 		}
 		w.stmts(n.Children)
 		w.scope = outer

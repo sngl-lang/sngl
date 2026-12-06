@@ -90,10 +90,10 @@ func writtenPath(s ir.Stmt) (*ir.Expr, bool) {
 		return &x.Target, true
 	case *ir.CallStmt:
 		c := x.Call
-		if c == nil || c.Func == nil || len(c.Args) == 0 {
+		if c == nil || c.Func.Raw == nil || len(c.Args) == 0 {
 			return nil, false
 		}
-		if def, ok := ir.IntrinsicByName(c.Func.Intrinsic); ok && def.MutatesReceiver {
+		if def, ok := ir.IntrinsicByName(c.Func.Raw.Intrinsic); ok && def.MutatesReceiver {
 			recv := &c.Args[0].Value
 			if u, ok := (*recv).(*ir.Unary); ok && u.Op == ast.UnaryAddr {
 				recv = &u.Operand

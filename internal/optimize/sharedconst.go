@@ -45,7 +45,7 @@ func (ctx *evalCtx) sharedConstRef(e ir.Expr) *ir.Var {
 	if !ok {
 		return nil
 	}
-	v, ok := id.Sym.(*ir.Var)
+	v, ok := id.Sym.In(ctx.pkg).(*ir.Var)
 	if !ok || !ctx.sharedConsts[v] {
 		return nil
 	}
@@ -99,7 +99,7 @@ func foldCallArg(call *ir.Call, i int, ctx *evalCtx) ir.Expr {
 		if !pos.IsSet() {
 			pos = callPos(call)
 		}
-		return foldConstArg(arg.Value, pos, fmt.Sprintf("param %q of %s", p.Name, call.Func.Name), ctx)
+		return foldConstArg(arg.Value, pos, fmt.Sprintf("param %q of %s", p.Name, call.Func.In(ctx.pkg).Name), ctx)
 	}
 	if ctx == nil || ctx.sharedConstRef(arg.Value) == nil || !ctx.writes.callWrites(call, i) {
 		return foldExpr(arg.Value, ctx)
@@ -109,10 +109,10 @@ func foldCallArg(call *ir.Call, i int, ctx *evalCtx) ir.Expr {
 
 // foldPropArg folds the value n passes for prop name.
 func foldPropArg(n *ir.NodeInst, name string, value ir.Expr, ctx *evalCtx) ir.Expr {
-	if p := constPropOf(n.Component, name); p != nil {
-		return foldConstArg(value, nodePos(n), fmt.Sprintf("prop %q of %s", p.Name, n.Component.Name), ctx)
+	if p := constPropOf(n.Component.In(ctx.pkg), name); p != nil {
+		return foldConstArg(value, nodePos(n), fmt.Sprintf("prop %q of %s", p.Name, n.Component.In(ctx.pkg).Name), ctx)
 	}
-	if ctx == nil || ctx.sharedConstRef(value) == nil || !ctx.writes.propWrites(n.Component, name) {
+	if ctx == nil || ctx.sharedConstRef(value) == nil || !ctx.writes.propWrites(n.Component.In(ctx.pkg), name) {
 		return foldExpr(value, ctx)
 	}
 	return foldOwned(value, ctx)
@@ -145,7 +145,7 @@ func newWritesAnalysis(platform, language string) *writesAnalysis {
 }
 
 func (w *writesAnalysis) callWrites(call *ir.Call, i int) bool {
-	fn := call.Func
+	fn := call.Func.Raw
 	if fn == nil || w == nil {
 		return true
 	}
@@ -173,7 +173,7 @@ func (w *writesAnalysis) callWrites(call *ir.Call, i int) bool {
 
 // callParam is the index of the parameter argument i binds, or -1.
 func callParam(call *ir.Call, i int) int {
-	params := call.Func.Params
+	params := call.Func.Raw.Params
 	if name := call.Args[i].Name; name != "" {
 		for j, p := range params {
 			if p.Name == name {
@@ -245,7 +245,7 @@ func (w *writesAnalysis) escapes(body ir.Body, match func(ir.Symbol) bool) bool 
 			e = conv.Operand
 		}
 		id, ok := e.(*ir.Ident)
-		return ok && match(id.Sym)
+		return ok && match(id.Sym.Raw)
 	}
 	rooted := func(e ir.Expr) bool {
 		for {
@@ -263,7 +263,7 @@ func (w *writesAnalysis) escapes(body ir.Body, match func(ir.Symbol) bool) bool 
 				e = x.Operand
 				continue
 			case *ir.Ident:
-				return match(x.Sym)
+				return match(x.Sym.Raw)
 			}
 			return false
 		}
@@ -317,7 +317,7 @@ func (w *writesAnalysis) escapes(body ir.Body, match func(ir.Symbol) bool) bool 
 			}
 		case *ir.NodeInst:
 			for _, p := range n.Props {
-				if p.Value != nil && bare(p.Value) && w.propWrites(n.Component, p.Name) {
+				if p.Value != nil && bare(p.Value) && w.propWrites(n.Component.Raw, p.Name) {
 					found = true
 					break
 				}
@@ -339,8 +339,8 @@ func (w *writesAnalysis) escapes(body ir.Body, match func(ir.Symbol) bool) bool 
 }
 
 func intrinsicDef(call *ir.Call) (ir.IntrinsicDef, bool) {
-	if call.Func == nil || call.Func.Intrinsic == "" {
+	if call.Func.Raw == nil || call.Func.Raw.Intrinsic == "" {
 		return ir.IntrinsicDef{}, false
 	}
-	return ir.IntrinsicByName(call.Func.Intrinsic)
+	return ir.IntrinsicByName(call.Func.Raw.Intrinsic)
 }

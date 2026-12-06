@@ -243,7 +243,7 @@ func RegisterRecordSpeller(lang string, sp RecordSpeller) {
 // recordTranslate is translate with the record argument c hands its intrinsic
 // spelled as lang's map, where c hands one and lang spells one.
 func recordTranslate(lang string, c *ir.Call, translate func(ir.Expr) string) func(ir.Expr) string {
-	i := ir.RecordArg(c.Func)
+	i := ir.RecordArg(c.Func.Raw)
 	if i < 0 || i >= len(c.Args) {
 		return translate
 	}
@@ -286,15 +286,15 @@ func recordTranslate(lang string, c *ir.Call, translate func(ir.Expr) string) fu
 // call was inlined. The caller must apply the returned imports through its own
 // import mechanism.
 func EmitIntrinsicCall(lang, platform string, c *ir.Call, translate func(ir.Expr) string) (string, []string, bool) {
-	if c == nil || c.Func == nil || c.Func.Intrinsic == "" {
+	if c == nil || c.Func.Raw == nil || c.Func.Raw.Intrinsic == "" {
 		return "", nil, false
 	}
-	e := LookupIntrinsic(lang, c.Func.Intrinsic)
+	e := LookupIntrinsic(lang, c.Func.Raw.Intrinsic)
 	if e == nil {
-		e = LookupPlatformIntrinsic(platform+"/"+lang, c.Func.Intrinsic)
+		e = LookupPlatformIntrinsic(platform+"/"+lang, c.Func.Raw.Intrinsic)
 	}
 	if e == nil {
-		e = LookupPlatformIntrinsic(platform, c.Func.Intrinsic)
+		e = LookupPlatformIntrinsic(platform, c.Func.Raw.Intrinsic)
 	}
 	if e == nil {
 		return "", nil, false
@@ -306,7 +306,7 @@ func EmitIntrinsicCall(lang, platform string, c *ir.Call, translate func(ir.Expr
 	// `ctx.fillRect(x,y,w,h)` (params [ctx,x,y,w,h], explicit args [x,y,w,h]).
 	// A call whose explicit args already fill every param has no receiver
 	// slot to fill.
-	def := ir.LookupIntrinsic(c.Func.Intrinsic)
+	def := ir.LookupIntrinsic(c.Func.Raw.Intrinsic)
 	prependReceiver := c.Receiver != nil && (def == nil || len(c.Args) < len(def.Params))
 	if prependReceiver {
 		args = append(args, c.Receiver)
@@ -325,7 +325,7 @@ func EmitIntrinsicCall(lang, platform string, c *ir.Call, translate func(ir.Expr
 // its name-keyed dispatch. It panics, and Generate recovers the decline, since a
 // translator has no error to return from inside an expression.
 func RequireIntrinsicFallback(lang string, c *ir.Call) {
-	if c == nil || c.Func == nil || c.Func.Intrinsic == "" || len(c.Func.Block) > 0 {
+	if c == nil || c.Func.Raw == nil || c.Func.Raw.Intrinsic == "" || len(c.Func.Raw.Block) > 0 {
 		return
 	}
 	panic(unemitted{UnemittedIntrinsic(lang, c)})
@@ -338,7 +338,7 @@ func UnemittedIntrinsic(lang string, c *ir.Call) *ir.TargetDeclined {
 	if c.AST != nil && c.AST.Pos.IsValid() {
 		at = c.AST.Pos.String() + ": "
 	}
-	return ir.Decline(lang, "%sintrinsic %s has no %s implementation", at, c.Func.Intrinsic, lang)
+	return ir.Decline(lang, "%sintrinsic %s has no %s implementation", at, c.Func.Raw.Intrinsic, lang)
 }
 
 type unemitted struct{ err *ir.TargetDeclined }

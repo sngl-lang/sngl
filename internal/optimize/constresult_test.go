@@ -228,8 +228,8 @@ func TestStructFieldNamesComeFromTheImport(t *testing.T) {
 	if !ok {
 		t.Fatalf("got %T", checkResults(t, "GetMeta", `Meta{URL = "/a", ID = 7, HTTPStatus = 404}`))
 	}
-	if lit.Def == nil || lit.Def.Name != "Meta" {
-		t.Fatalf("GetMeta() folded to a literal with Def %v, want Meta", lit.Def)
+	if lit.Def.Raw == nil || lit.Def.Raw.Name != "Meta" {
+		t.Fatalf("GetMeta() folded to a literal with Def %v, want Meta", lit.Def.Raw)
 	}
 	// The names the importer derived, in the order it declared them. The
 	// value model held a map, so the order was alphabetical and the names
@@ -244,7 +244,7 @@ func TestStructFieldNamesComeFromTheImport(t *testing.T) {
 	}
 	for i := range want {
 		if got[i] != want[i] {
-			t.Fatalf("fields %v, want %v (the declaration's names, in its order: %v)", got, want, fieldNames(lit.Def))
+			t.Fatalf("fields %v, want %v (the declaration's names, in its order: %v)", got, want, fieldNames(lit.Def.Raw))
 		}
 	}
 }
@@ -265,7 +265,7 @@ func TestNestedStructKeepsItsDef(t *testing.T) {
 		t.Fatalf("got %T", checkResults(t, "GetGroups", `[Group{Label = "first", Items = []}]`))
 	}
 	group, ok := list.Elems[0].(*ir.StructLit)
-	if !ok || group.Def == nil || group.Def.Name != "Group" {
+	if !ok || group.Def.Raw == nil || group.Def.Raw.Name != "Group" {
 		t.Fatalf("element is %T with Def %v, want a Group", list.Elems[0], group)
 	}
 	var items *ir.ListLit
@@ -275,10 +275,10 @@ func TestNestedStructKeepsItsDef(t *testing.T) {
 		}
 	}
 	if items == nil {
-		t.Fatalf("group has no items list: %v", fieldNames(group.Def))
+		t.Fatalf("group has no items list: %v", fieldNames(group.Def.Raw))
 	}
 	item, ok := items.Elems[0].(*ir.StructLit)
-	if !ok || item.Def == nil || item.Def.Name != "Item" {
+	if !ok || item.Def.Raw == nil || item.Def.Raw.Name != "Item" {
 		t.Fatalf("nested element is %T with Def %v, want an Item", items.Elems[0], item)
 	}
 }
@@ -297,7 +297,7 @@ func TestEmbeddedStructFoldsUnderItsOwnName(t *testing.T) {
 		t.Fatalf("GetRecord(): %v", got[0].err)
 	}
 	rec, ok := got[0].expr.(*ir.StructLit)
-	if !ok || rec.Def == nil || rec.Def.Name != "Record" {
+	if !ok || rec.Def.Raw == nil || rec.Def.Raw.Name != "Record" {
 		t.Fatalf("GetRecord() = %T with Def %v, want a Record", got[0].expr, rec)
 	}
 	var stamp *ir.StructLit
@@ -309,8 +309,8 @@ func TestEmbeddedStructFoldsUnderItsOwnName(t *testing.T) {
 	if stamp == nil {
 		t.Fatalf("Record has no stamp field, only %v", litFieldNames(rec))
 	}
-	if stamp.Def == nil || stamp.Def.Name != "Stamp" {
-		t.Errorf("stamp Def = %v, want Stamp", stamp.Def)
+	if stamp.Def.Raw == nil || stamp.Def.Raw.Name != "Stamp" {
+		t.Errorf("stamp Def = %v, want Stamp", stamp.Def.Raw)
 	}
 	if got := fieldRaw(stamp, "at"); got != "t0" {
 		t.Errorf("stamp.at = %q, want t0", got)
@@ -337,8 +337,8 @@ func assertItem(t *testing.T, e ir.Expr) {
 	if !ok {
 		t.Fatalf("value = %T, want a struct literal", e)
 	}
-	if item.Def == nil || item.Def.Name != "Item" {
-		t.Fatalf("value has Def %v, want the imported Item", item.Def)
+	if item.Def.Raw == nil || item.Def.Raw.Name != "Item" {
+		t.Fatalf("value has Def %v, want the imported Item", item.Def.Raw)
 	}
 	if got := litFieldNames(item); len(got) != 2 || got[0] != "name" || got[1] != "value" {
 		t.Errorf("fields = %v, want the declaration's names [name value]", got)

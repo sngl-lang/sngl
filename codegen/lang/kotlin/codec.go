@@ -46,7 +46,7 @@ func init() {
 func UsesCodec(pkg *ir.Package) bool {
 	found := false
 	_ = ir.Walk(pkg, func(n ir.Node) error {
-		if c, ok := n.(*ir.Call); ok && (codegen.IsCodecCall(c) || codegen.IsLifetimeCall(c) || c.Func != nil && c.Func.Intrinsic == "http.pathEscape" || ir.IsGRPC(c.Func) || ir.IsSQL(c.Func)) {
+		if c, ok := n.(*ir.Call); ok && (codegen.IsCodecCall(c) || codegen.IsLifetimeCall(c) || c.Func.In(pkg) != nil && c.Func.In(pkg).Intrinsic == "http.pathEscape" || ir.IsGRPC(c.Func.In(pkg)) || ir.IsSQL(c.Func.In(pkg))) {
 			found = true
 		}
 		return nil
@@ -68,7 +68,7 @@ func (kc *KtIRContext) codecCall(n *ir.Call) (string, bool) {
 		return "null"
 	}
 	str := ir.TypString
-	switch n.Func.Intrinsic {
+	switch n.Func.Raw.Intrinsic {
 	case ir.JSONEncodeIntrinsic:
 		return fmt.Sprintf("SnglCodec.encode(%s, %s)", arg("value"), ktCodec(ir.PlanCodec(t, format))), true
 	case ir.JSONDecodeIntrinsic:
@@ -77,7 +77,7 @@ func (kc *KtIRContext) codecCall(n *ir.Call) (string, bool) {
 		return fmt.Sprintf("run { val __r = SnglCodec.decode(%s, %s); if (__r.error != null) %s else %s }", arg("text"), ktCodec(ir.PlanCodec(t, format)), failed, ok), true
 	}
 	method := `"get"`
-	if n.Func.Intrinsic == ir.HTTPSendIntrinsic {
+	if n.Func.Raw.Intrinsic == ir.HTTPSendIntrinsic {
 		method = arg("method") + ".toString()"
 	}
 	url := arg("url")

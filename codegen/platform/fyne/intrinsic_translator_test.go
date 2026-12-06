@@ -174,10 +174,10 @@ func TestFyneStmtDispatch_SlotTeardownFor(t *testing.T) {
 	slotVar := &ir.Var{Name: "__slot0", Synthesized: true, Type: ir.ListOf(&ir.Type{Kind: ir.TypeComponent})}
 	stmt := &ir.For{
 		Key:  "__entry",
-		Iter: &ir.Ident{Name: "__slot0", Type: ir.ListOf(&ir.Type{Kind: ir.TypeComponent}), Synthesized: true, Sym: slotVar},
+		Iter: &ir.Ident{Name: "__slot0", Type: ir.ListOf(&ir.Type{Kind: ir.TypeComponent}), Synthesized: true, Sym: ir.SymRef(slotVar)},
 		Body: []ir.Stmt{
 			&ir.CallStmt{Call: &ir.Call{
-				Func: removeChild,
+				Func: ir.RefTo(removeChild),
 				Args: []ir.CallArg{
 					{Value: &ir.Ident{Name: "parent", IsElementRef: true}},
 					{Value: &ir.Ident{Name: "__entry"}},
@@ -205,9 +205,9 @@ func TestFyneStmtDispatch_IfRecurses(t *testing.T) {
 			&ir.CallStmt{
 				Call: &ir.Call{
 					Receiver: &ir.Ident{Name: "stdlib"},
-					Func:     listPush,
+					Func:     ir.RefTo(listPush),
 					Args: []ir.CallArg{
-						{Value: &ir.Ident{Name: "__slot0", Synthesized: true, Sym: slotVar}},
+						{Value: &ir.Ident{Name: "__slot0", Synthesized: true, Sym: ir.SymRef(slotVar)}},
 						{Value: &ir.Ident{Name: "__n0", IsElementRef: true, Synthesized: true}},
 					},
 				},
@@ -228,7 +228,7 @@ func TestFyneStmtDispatch_SlotReset(t *testing.T) {
 	gc := stubGC()
 	slotVar := &ir.Var{Name: "__slot0", Synthesized: true, Type: ir.ListOf(&ir.Type{Kind: ir.TypeComponent})}
 	stmt := &ir.Assign{
-		Target: &ir.Ident{Name: "__slot0", Synthesized: true, Sym: slotVar},
+		Target: &ir.Ident{Name: "__slot0", Synthesized: true, Sym: ir.SymRef(slotVar)},
 		Value:  &ir.ListLit{Type: ir.ListOf(&ir.Type{Kind: ir.TypeComponent}), Elems: nil},
 	}
 	tr := newFyneTranslator(gc, specsAt(map[string]*fyneSpec{"__n0": labelSpec(), "__n5": labelSpec()}), func(_, _ string) {}, nil, nil)
@@ -248,9 +248,9 @@ func TestFyneStmtDispatch_SlotListPush(t *testing.T) {
 	stmt := &ir.CallStmt{
 		Call: &ir.Call{
 			Receiver: &ir.Ident{Name: "stdlib"},
-			Func:     listPush,
+			Func:     ir.RefTo(listPush),
 			Args: []ir.CallArg{
-				{Value: &ir.Ident{Name: "__slot0", Synthesized: true, Sym: slotVar}},
+				{Value: &ir.Ident{Name: "__slot0", Synthesized: true, Sym: ir.SymRef(slotVar)}},
 				{Value: &ir.Ident{Name: "__n0", IsElementRef: true, Synthesized: true}},
 			},
 		},
@@ -281,12 +281,12 @@ func TestFyneStmtDispatch_ReactiveForRecurses(t *testing.T) {
 				Name: "__n5",
 				Type: &ir.Type{Kind: ir.TypeComponent},
 				Init: &ir.Call{
-					Func: createNode,
+					Func: ir.RefTo(createNode),
 					Args: []ir.CallArg{{Value: &ir.Literal{Type: ir.TypString, Value: "Label"}}},
 				},
 			},
 			&ir.CallStmt{Call: &ir.Call{
-				Func: appendChild,
+				Func: ir.RefTo(appendChild),
 				Args: []ir.CallArg{
 					{Value: &ir.Ident{Name: "parent", IsElementRef: true}},
 					{Value: &ir.Ident{Name: "__n5", IsElementRef: true, Synthesized: true}},

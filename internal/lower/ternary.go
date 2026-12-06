@@ -291,8 +291,8 @@ func (st *ternState) transformExpr(e ir.Expr) ([]ir.Stmt, ir.Expr) {
 				}
 			}
 		}
-		if x.Func != nil {
-			x.Func.Block = st.transformBlock(x.Func.Block)
+		if x.Func.Raw != nil {
+			x.Func.Raw.Block = st.transformBlock(x.Func.Raw.Block)
 		}
 		return pre, x
 	case *ir.Lambda:
@@ -336,7 +336,7 @@ func (st *ternState) liftTernary(t *ir.Ternary) ([]ir.Stmt, ir.Expr) {
 		Sym:  tmpSym,
 	}
 	tmpIdent := func() *ir.Ident {
-		return &ir.Ident{Name: name, Type: t.Type, Sym: tmpSym, Synthesized: true}
+		return &ir.Ident{Name: name, Type: t.Type, Sym: ir.SymRef(tmpSym), Synthesized: true}
 	}
 	tmpRef := tmpIdent()
 
@@ -374,7 +374,7 @@ func (st *ternState) liftMatch(m *ir.MatchExpr) ([]ir.Stmt, ir.Expr) {
 	}
 	name := st.freshName()
 	sym := &ir.Var{Name: name, Type: m.Type, Synthesized: true}
-	ref := func() *ir.Ident { return &ir.Ident{Name: name, Type: m.Type, Sym: sym, Synthesized: true} }
+	ref := func() *ir.Ident { return &ir.Ident{Name: name, Type: m.Type, Sym: ir.SymRef(sym), Synthesized: true} }
 	stmt := &ir.Match{Subject: m.Subject, Exhaustive: m.Exhaustive, FromValue: true}
 	if m.AST != nil {
 		stmt.AST = &ast.MatchStmt{Pos: m.AST.Pos}

@@ -57,7 +57,7 @@ func slotParams(comp *ir.Component) []string {
 
 func (vc *irViewContext) populationArgs(n *ir.NodeInst, resultVar string) []string {
 	var out []string
-	for _, s := range n.Component.Slots {
+	for _, s := range n.Component.Raw.Slots {
 		name := resultVar + "_" + s.Name
 		switch sc := n.Slots[s.Name]; {
 		case sc != nil:

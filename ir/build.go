@@ -1215,32 +1215,32 @@ func declShared(sym any) bool {
 func (b *Build) resolveRefs(n Node) {
 	switch x := n.(type) {
 	case *Ident:
-		if declShared(x.Sym) {
-			x.Sym = b.of(reflect.ValueOf(x.Sym)).Interface().(Symbol)
+		if declShared(x.Sym.Raw) {
+			x.Sym = RefTo(b.of(reflect.ValueOf(x.Sym.Raw)).Interface().(Symbol))
 		}
 	case *Call:
-		if declShared(x.Func) {
-			x.Func = b.of(reflect.ValueOf(x.Func)).Interface().(*Func)
+		if declShared(x.Func.Raw) {
+			x.Func = RefTo(b.of(reflect.ValueOf(x.Func.Raw)).Interface().(*Func))
 		}
 	case *NodeInst:
-		if declShared(x.Component) {
-			x.Component = b.of(reflect.ValueOf(x.Component)).Interface().(*Component)
+		if declShared(x.Component.Raw) {
+			x.Component = RefTo(b.of(reflect.ValueOf(x.Component.Raw)).Interface().(*Component))
 		}
 	case *StructLit:
-		if declShared(x.Def) {
-			x.Def = b.of(reflect.ValueOf(x.Def)).Interface().(*StructDef)
+		if declShared(x.Def.Raw) {
+			x.Def = RefTo(b.of(reflect.ValueOf(x.Def.Raw)).Interface().(*StructDef))
 		}
 	case *ContextRead:
-		if declShared(x.Ref) {
-			x.Ref = b.of(reflect.ValueOf(x.Ref)).Interface().(*Context)
+		if declShared(x.Ref.Raw) {
+			x.Ref = RefTo(b.of(reflect.ValueOf(x.Ref.Raw)).Interface().(*Context))
 		}
 	case *ContextProvider:
-		if declShared(x.Ref) {
-			x.Ref = b.of(reflect.ValueOf(x.Ref)).Interface().(*Context)
+		if declShared(x.Ref.Raw) {
+			x.Ref = RefTo(b.of(reflect.ValueOf(x.Ref.Raw)).Interface().(*Context))
 		}
 	case *Closure:
-		if declShared(x.Func) {
-			x.Func = b.of(reflect.ValueOf(x.Func)).Interface().(*Func)
+		if declShared(x.Func.Raw) {
+			x.Func = RefTo(b.of(reflect.ValueOf(x.Func.Raw)).Interface().(*Func))
 		}
 	case *LocalVar:
 		if declShared(x.Sym) {
@@ -1264,19 +1264,19 @@ func ResolveLists(pkg *Package) {
 func namesShared(n Node) bool {
 	switch x := n.(type) {
 	case *Ident:
-		return declShared(x.Sym)
+		return declShared(x.Sym.Raw)
 	case *Call:
-		return declShared(x.Func)
+		return declShared(x.Func.Raw)
 	case *NodeInst:
-		return declShared(x.Component)
+		return declShared(x.Component.Raw)
 	case *StructLit:
-		return declShared(x.Def)
+		return declShared(x.Def.Raw)
 	case *ContextRead:
-		return declShared(x.Ref)
+		return declShared(x.Ref.Raw)
 	case *ContextProvider:
-		return declShared(x.Ref)
+		return declShared(x.Ref.Raw)
 	case *Closure:
-		return declShared(x.Func)
+		return declShared(x.Func.Raw)
 	case *LocalVar:
 		return declShared(x.Sym)
 	}

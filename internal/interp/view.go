@@ -362,7 +362,7 @@ func (v *View) Choosing(event string, arg any) (*Node, string) {
 	if inst == nil {
 		return nil, ""
 	}
-	index := &ir.Ident{Name: loop.KeySym.Name, Type: loop.KeySym.Type, Sym: loop.KeySym}
+	index := &ir.Ident{Name: loop.KeySym.Name, Type: loop.KeySym.Type, Sym: ir.SymRef(loop.KeySym)}
 	var find func(ns []*Node) *Node
 	find = func(ns []*Node) *Node {
 		for _, k := range ns {
@@ -690,7 +690,7 @@ func (m *mounter) stmts(env *Env, stmts []ir.Stmt, prefix string) ([]*Node, erro
 			out = append(out, nodes...)
 
 		case *ir.ContextProvider:
-			restore, err := env.pushContext(n.Ref, n.Value)
+			restore, err := env.pushContext(n.Ref.Raw, n.Value)
 			if err != nil {
 				return nil, err
 			}
@@ -717,8 +717,8 @@ func (m *mounter) stmts(env *Env, stmts []ir.Stmt, prefix string) ([]*Node, erro
 // do -- so a component instantiation is never addressable by #id, even when it
 // carries one.
 func (m *mounter) nodeInst(env *Env, inst *ir.NodeInst, path string) ([]*Node, error) {
-	if inst.Component != nil {
-		switch inst.Component.Intrinsic {
+	if inst.Component.Raw != nil {
+		switch inst.Component.Raw.Intrinsic {
 		case navStackIntrinsic:
 			return m.navStack(env, inst, path)
 		case navPageIntrinsic:
@@ -733,7 +733,7 @@ func (m *mounter) nodeInst(env *Env, inst *ir.NodeInst, path string) ([]*Node, e
 		m.view.Timers = append(m.view.Timers, t)
 		return nil, nil
 	}
-	if inst.Component != nil {
+	if inst.Component.Raw != nil {
 		if env.RenderDepth >= maxRenderDepth {
 			return nil, recursionExhausted(inst.Name)
 		}
@@ -746,8 +746,8 @@ func (m *mounter) nodeInst(env *Env, inst *ir.NodeInst, path string) ([]*Node, e
 			ID:        inst.ID,
 			Env:       env,
 			Inst:      inst,
-			Component: inst.Component,
-			Expanded:  len(inst.Component.Stmts) > 0,
+			Component: inst.Component.Raw,
+			Expanded:  len(inst.Component.Raw.Stmts) > 0,
 		}
 		node.Props, node.PropOrder = evalProps(env, inst.Props)
 		node.Handlers = handlersOf(inst)
@@ -757,7 +757,7 @@ func (m *mounter) nodeInst(env *Env, inst *ir.NodeInst, path string) ([]*Node, e
 			m.reached[childKey{inst, path}] = true
 			m.visited[env] = true
 		}
-		child := env.componentEnv(inst.Component, inst, path)
+		child := env.componentEnv(inst.Component.Raw, inst, path)
 		child.RenderDepth = env.RenderDepth + 1
 		child.entries = slices.Clone(m.entries)
 		node.CompEnv = child
@@ -767,7 +767,7 @@ func (m *mounter) nodeInst(env *Env, inst *ir.NodeInst, path string) ([]*Node, e
 		m.byEnv[child] = node
 		// An unbound two-way prop shows the instance's cell rather than the
 		// argument, which only says where the cell started.
-		for _, p := range ir.UnboundProps(inst.Component, inst.Bindings) {
+		for _, p := range ir.UnboundProps(inst.Component.Raw, inst.Bindings) {
 			if p.Sym == nil {
 				continue
 			}
@@ -1225,10 +1225,10 @@ func (m *mounter) blockEnv(env *Env, stmts []ir.Stmt, at string) *Env {
 // slotInserts is how often the component a call site instantiates inserts
 // its slot name.
 func slotInserts(callsite *ir.NodeInst, name string) ir.SlotInserts {
-	if callsite == nil || callsite.Component == nil {
+	if callsite == nil || callsite.Component.Raw == nil {
 		return ir.InsertOne
 	}
-	for _, s := range callsite.Component.Slots {
+	for _, s := range callsite.Component.Raw.Slots {
 		if s.Name == name {
 			return s.Inserts
 		}

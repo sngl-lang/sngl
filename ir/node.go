@@ -116,8 +116,8 @@ func AttachNodeIDFrom(body []Stmt, id string, handle *Var, also ...any) (string,
 	// call site's: left alone, the read named a field nothing builds.
 	if ok && own != nil && handle != nil && own != handle {
 		repoint := func(n Node) error {
-			if id2, isIdent := n.(*Ident); isIdent && id2.Sym == Symbol(own) {
-				id2.Sym, id2.Name = handle, id
+			if id2, isIdent := n.(*Ident); isIdent && id2.Sym.Raw == Symbol(own) {
+				id2.Sym, id2.Name = SymRef(handle), id
 			}
 			return nil
 		}

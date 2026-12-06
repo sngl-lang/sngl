@@ -99,7 +99,7 @@ func (gc *GoIRContext) grpcCall(n *ir.Call) (string, bool) {
 		gc.RequireImport("context")
 	}
 	gc.RequireImport("strconv")
-	if n.Func.Intrinsic == ir.GRPCStreamIntrinsic {
+	if n.Func.Raw.Intrinsic == ir.GRPCStreamIntrinsic {
 		return gc.grpcStream(n, req, resp, ctx, arg), true
 	}
 	str := ir.TypString

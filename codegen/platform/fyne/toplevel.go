@@ -50,7 +50,7 @@ func toplevelSpec(props map[string]ir.Expr) *fyneSpec {
 // that holds one -- a Toplevel, an image -- since a slot renders into a
 // *fyne.Container.
 func (t *fyneTranslator) appSlotArg(cs *ir.CallStmt) *ir.CallStmt {
-	if cs.Call == nil || cs.Call.Func == nil || !cs.Call.Func.Lowered.SlotRender || len(cs.Call.Args) != 1 {
+	if cs.Call == nil || cs.Call.Func.Raw == nil || !cs.Call.Func.Raw.Lowered.SlotRender || len(cs.Call.Args) != 1 {
 		return nil
 	}
 	arg := cs.Call.Args[0].Value

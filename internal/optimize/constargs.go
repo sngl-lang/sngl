@@ -48,7 +48,7 @@ func IsLiteralTree(e ir.Expr) bool {
 	case *ir.Select:
 		// `Color.red`: a member of an enum reached through its type.
 		if id, ok := x.Operand.(*ir.Ident); ok {
-			_, isEnum := id.Sym.(*ir.EnumDef)
+			_, isEnum := id.Sym.Raw.(*ir.EnumDef)
 			return isEnum
 		}
 		return false
@@ -85,7 +85,7 @@ func namesConstParam(e ir.Expr) bool {
 	found := false
 	_ = ir.WalkExprs(e, func(x ir.Expr) error {
 		if id, ok := x.(*ir.Ident); ok {
-			if p, ok := id.Sym.(*ir.Param); ok && p.Const {
+			if p, ok := id.Sym.Raw.(*ir.Param); ok && p.Const {
 				found = true
 				return ir.SkipAll
 			}
@@ -105,14 +105,14 @@ func constPropOf(comp *ir.Component, name string) *ir.Prop {
 
 // constParamOf is the const parameter a call argument is bound to, or nil.
 func constParamOf(call *ir.Call, i int) *ir.Param {
-	if call == nil || call.Func == nil || i >= len(call.Args) {
+	if call == nil || call.Func.Raw == nil || i >= len(call.Args) {
 		return nil
 	}
 	name := call.Args[i].Name
 	if name == "" {
 		return nil
 	}
-	for _, p := range call.Func.Params {
+	for _, p := range call.Func.Raw.Params {
 		if p.Name == name && p.Const {
 			return p
 		}

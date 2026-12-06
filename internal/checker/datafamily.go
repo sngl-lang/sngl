@@ -32,19 +32,19 @@ func (c *checker) bindDataFamily(comp *ir.Component) {
 	if comp.Data {
 		// A generic data component's record is generic over the same
 		// parameters, so a field typed by one is the type it is bound to.
-		comp.Record = &ir.StructDef{Name: comp.Name + "__record", Pkg: c.declPkg(), RecordOf: comp, TypeParams: slices.Clone(comp.TypeParams)}
+		comp.Record = ir.RefTo(&ir.StructDef{Name: comp.Name + "__record", Pkg: c.declPkg(), RecordOf: ir.RefTo(comp), TypeParams: slices.Clone(comp.TypeParams)})
 	}
 	var shows []*ir.SlotDecl
 	for _, slot := range comp.Slots {
 		f := ir.TypeFamily(slot.Content)
-		if f == nil || !f.Data || f.Record == nil {
+		if f == nil || !f.Data || f.Record.In(c.pkg) == nil {
 			continue
 		}
 		if comp.AST != nil && slices.ContainsFunc(comp.Props, func(p *ir.Prop) bool { return p.Name == slot.Name }) {
 			c.error(comp.AST.Pos, "component %s: slot %q is read as a list of %s by its name, which a prop already declares", comp.Name, slot.Name, f.Name)
 			continue
 		}
-		list := c.listOf(&ir.Type{Kind: ir.TypeStruct, Decl: f.Record, Elems: slot.Content.Elems})
+		list := c.listOf(&ir.Type{Kind: ir.TypeStruct, Decl: f.Record.In(c.pkg), Elems: slot.Content.Elems})
 		slot.Values = &ir.Prop{
 			Name:           slot.Name,
 			Type:           list,
@@ -61,10 +61,10 @@ func (c *checker) bindDataFamily(comp *ir.Component) {
 	comp.Slots = append(comp.Slots, shows...)
 	if comp.Data {
 		for _, p := range comp.Props {
-			comp.Record.Fields = append(comp.Record.Fields, &ir.StructField{Name: p.Name, Type: p.Type})
+			comp.Record.In(c.pkg).Fields = append(comp.Record.In(c.pkg).Fields, &ir.StructField{Name: p.Name, Type: p.Type})
 		}
 		if comp.ContentSlot() != nil {
-			comp.Record.Fields = append(comp.Record.Fields, &ir.StructField{Name: ir.RecordID, Type: TypInt})
+			comp.Record.In(c.pkg).Fields = append(comp.Record.In(c.pkg).Fields, &ir.StructField{Name: ir.RecordID, Type: TypInt})
 		}
 		// An event is a function of the record taking the event's
 		// parameters: the call site's handler, which the container calls.
@@ -73,9 +73,9 @@ func (c *checker) bindDataFamily(comp *ir.Component) {
 				c.error(comp.AST.Pos, "component %s: event @%s is a field of its record, which a prop of that name already is", comp.Name, e.Name)
 				continue
 			}
-			comp.Record.Fields = append(comp.Record.Fields, &ir.StructField{Name: e.Name, Type: ir.EventFuncType(e)})
+			comp.Record.In(c.pkg).Fields = append(comp.Record.In(c.pkg).Fields, &ir.StructField{Name: e.Name, Type: ir.EventFuncType(e)})
 		}
-		c.declPkg().Structs = append(c.declPkg().Structs, comp.Record)
+		c.declPkg().Structs = append(c.declPkg().Structs, comp.Record.In(c.pkg))
 		c.checkDataComponent(comp)
 	}
 }
@@ -90,7 +90,7 @@ func contentSlot(fam *ir.Component) *ir.SlotDecl {
 	}
 	return &ir.SlotDecl{
 		Name:    ir.ContentSlotName(fam),
-		Params:  []*ir.Param{{Name: "r", Type: &ir.Type{Kind: ir.TypeStruct, Decl: fam.Record}}},
+		Params:  []*ir.Param{{Name: "r", Type: &ir.Type{Kind: ir.TypeStruct, Decl: fam.Record.Raw}}},
 		Content: cs.Content,
 		Card:    cs.Card,
 		Shows:   cs,
@@ -154,10 +154,10 @@ func (c *checker) recordContent(vn *ast.VisualNode, name string) (ir.Stmt, bool)
 		return nil, false
 	}
 	sd, _ := t.Decl.(*ir.StructDef)
-	if sd == nil || sd.RecordOf == nil {
+	if sd == nil || sd.RecordOf.In(c.pkg) == nil {
 		return nil, false
 	}
-	fam := sd.RecordOf
+	fam := sd.RecordOf.In(c.pkg)
 	cs := fam.ContentSlot()
 	if cs == nil || cs.Name != field {
 		return nil, false

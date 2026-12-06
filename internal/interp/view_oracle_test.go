@@ -98,7 +98,7 @@ func oracleByStmts(env *Env, stmts []ir.Stmt, id string, out *[]map[string]any) 
 			// walk read every provided context -- runtime or compile-time -- at
 			// its default and disagreed with the tree for any node whose prop
 			// reads one (`testdata/context_const.sngl`).
-			restore, err := env.pushContext(n.Ref, n.Value)
+			restore, err := env.pushContext(n.Ref.Raw, n.Value)
 			if err == nil {
 				oracleByStmts(env, n.Children, id, out)
 			}
@@ -113,11 +113,11 @@ func oracleByStmts(env *Env, stmts []ir.Stmt, id string, out *[]map[string]any) 
 
 func oracleNodeByID(env *Env, node *ir.NodeInst, id string, out *[]map[string]any) {
 	// User-defined component with a real body — expand inline.
-	if node.Component != nil && len(node.Component.Stmts) > 0 {
+	if node.Component.Raw != nil && len(node.Component.Raw.Stmts) > 0 {
 		if env.RenderDepth >= maxCallDepth {
 			return
 		}
-		childEnv := env.componentEnv(node.Component, node, "")
+		childEnv := env.componentEnv(node.Component.Raw, node, "")
 		childEnv.RenderDepth = env.RenderDepth + 1
 		oracleByStmts(childEnv, childEnv.BodyStmts, id, out)
 		return

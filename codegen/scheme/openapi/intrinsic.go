@@ -23,10 +23,10 @@ func init() {
 func generateIntrinsic(_ *buildhost.Recorder, call *ir.Call, args []any) (any, error) {
 	text, _ := args[0].(string)
 	from, _ := args[1].(string)
-	if call == nil || call.Func == nil || call.Func.Return == nil {
+	if call == nil || call.Func.Raw == nil || call.Func.Raw.Return == nil {
 		return nil, errors.New("openapi.generate: no declared return type")
 	}
-	def, _ := call.Func.Return.Decl.(*ir.StructDef)
+	def, _ := call.Func.Raw.Return.Decl.(*ir.StructDef)
 	if def == nil {
 		return nil, errors.New("openapi.generate: the declared return type is no struct")
 	}
@@ -42,7 +42,7 @@ func generateIntrinsic(_ *buildhost.Recorder, call *ir.Call, args []any) (any, e
 	for i, n := range spec.Notes {
 		notes[i] = n
 	}
-	pkg := interp.NewStruct(def, call.Func.Return)
+	pkg := interp.NewStruct(def, call.Func.Raw.Return)
 	pkg.Set("file", FileName(from))
 	pkg.Set("source", src)
 	pkg.Set("notes", notes)

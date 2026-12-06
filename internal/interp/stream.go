@@ -118,7 +118,7 @@ func (env *Env) runningFunc() *ir.Func {
 // callBuildOnly answers a call to an intrinsic only the build's evaluator
 // answers.
 func (env *Env) callBuildOnly(call *ir.Call) (any, error) {
-	fn := call.Func
+	fn := call.Func.Raw
 	if env.build == nil {
 		return nil, fmt.Errorf("%s answers only at build time", fn.Intrinsic)
 	}

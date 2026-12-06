@@ -563,8 +563,8 @@ func (c *checker) loadStdlibPackage(pkgName string) *ir.Package {
 		if ctx.Typ != nil && ctx.Typ.Kind != ir.TypeInvalid {
 			continue
 		}
-		if call, ok := ctx.Default.(*ir.Call); ok && call.Func != nil && call.Func.Return != nil {
-			ctx.Typ = call.Func.Return
+		if call, ok := ctx.Default.(*ir.Call); ok && call.Func.In(savedLoadPkg) != nil && call.Func.In(savedLoadPkg).Return != nil {
+			ctx.Typ = call.Func.In(savedLoadPkg).Return
 		}
 	}
 
@@ -1504,12 +1504,12 @@ func highestCalledPurity(fn *ir.Func) ir.Purity {
 			// A call writing through its receiver is judged by the receiver,
 			// where the caller's direct effects are (analyzeEffects): its own
 			// purity says only that it writes one.
-			if x.Func != nil && !x.Func.MutatesReceiver {
+			if x.Func.Raw != nil && !x.Func.Raw.MutatesReceiver {
 				// A callee nothing says anything about -- a native not
 				// declared const, whose body is the host's -- may depend on
 				// anything, so a call to it is not a pure one. It cannot write
 				// a program's state, which it has no way to name, so it reads.
-				p := x.Func.Purity
+				p := x.Func.Raw.Purity
 				if p == ir.PurityUnknown {
 					p = ir.PurityReadonly
 				}

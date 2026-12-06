@@ -507,7 +507,7 @@ func TestSetContext(c *ir.Call) (name string, value ir.Expr, ok bool) {
 	}
 	switch x := c.Args[len(c.Args)-2].Value.(type) {
 	case *ir.ContextRead:
-		name = x.Ref.Name
+		name = x.Ref.Raw.Name
 	case *ir.Literal:
 		name = x.Value
 	default:
@@ -605,7 +605,7 @@ func TriggerArgs(pkg *ir.Package) map[string][]*ir.Type {
 			// a window's menu on bubbletea -- is one the test builds.
 			if field, ok := c.Callee.(*ir.Select); ok {
 				if t := field.Operand.ExprType(); t != nil {
-					if sd, ok := t.Decl.(*ir.StructDef); ok && sd.RecordOf != nil {
+					if sd, ok := t.Decl.(*ir.StructDef); ok && sd.RecordOf.In(pkg) != nil {
 						out["record."+sd.Name] = []*ir.Type{t}
 					}
 				}

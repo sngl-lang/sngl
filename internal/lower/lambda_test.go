@@ -11,7 +11,7 @@ func TestAnalyzeCapturesImmutableRead(t *testing.T) {
 	// Lambda body reads outer `n` once; n is read-only inside the body.
 	outerN := &ir.Var{Name: "n", Type: ir.TypInt}
 	body := []ir.Stmt{
-		&ir.Return{Value: &ir.Ident{Name: "n", Sym: outerN, Type: ir.TypInt}},
+		&ir.Return{Value: &ir.Ident{Name: "n", Sym: ir.SymRef(outerN), Type: ir.TypInt}},
 	}
 	caps := analyzeCaptures(body, nil)
 	if len(caps) != 1 {
@@ -29,7 +29,7 @@ func TestAnalyzeCapturesMutableWrite(t *testing.T) {
 	outerN := &ir.Var{Name: "n", Type: ir.TypInt}
 	body := []ir.Stmt{
 		&ir.Assign{
-			Target: &ir.Ident{Name: "n", Sym: outerN, Type: ir.TypInt},
+			Target: &ir.Ident{Name: "n", Sym: ir.SymRef(outerN), Type: ir.TypInt},
 			Value:  &ir.Literal{Type: ir.TypInt, Value: "1"},
 		},
 	}
@@ -42,7 +42,7 @@ func TestAnalyzeCapturesMutableWrite(t *testing.T) {
 func TestAnalyzeCapturesParamNotCaptured(t *testing.T) {
 	p := &ir.Param{Name: "x", Type: ir.TypInt}
 	body := []ir.Stmt{
-		&ir.Return{Value: &ir.Ident{Name: "x", Sym: p, Type: ir.TypInt}},
+		&ir.Return{Value: &ir.Ident{Name: "x", Sym: ir.SymRef(p), Type: ir.TypInt}},
 	}
 	caps := analyzeCaptures(body, []*ir.Param{p})
 	if len(caps) != 0 {
@@ -56,7 +56,7 @@ func TestAnalyzeCapturesLoopVar(t *testing.T) {
 	// iteration in SNGL).
 	loopX := &ir.LoopVar{Name: "x", Type: ir.TypInt}
 	body := []ir.Stmt{
-		&ir.Return{Value: &ir.Ident{Name: "x", Sym: loopX, Type: ir.TypInt}},
+		&ir.Return{Value: &ir.Ident{Name: "x", Sym: ir.SymRef(loopX), Type: ir.TypInt}},
 	}
 	caps := analyzeCaptures(body, nil)
 	if len(caps) != 1 || caps[0].Sym != loopX {
@@ -73,8 +73,8 @@ func TestAnalyzeCapturesOrderStable(t *testing.T) {
 	body := []ir.Stmt{
 		&ir.Return{Value: &ir.Binary{
 			Op:    0, // any
-			Left:  &ir.Ident{Name: "a", Sym: a, Type: ir.TypInt},
-			Right: &ir.Ident{Name: "b", Sym: b, Type: ir.TypInt},
+			Left:  &ir.Ident{Name: "a", Sym: ir.SymRef(a), Type: ir.TypInt},
+			Right: &ir.Ident{Name: "b", Sym: ir.SymRef(b), Type: ir.TypInt},
 			Type:  ir.TypInt,
 		}},
 	}
@@ -93,31 +93,31 @@ func TestLifterBasicReadOnlyCapture(t *testing.T) {
 	pkg.Vars = []*ir.Var{outerN}
 
 	body := []ir.Stmt{
-		&ir.Return{Value: &ir.Ident{Name: "n", Sym: outerN, Type: ir.TypInt}},
+		&ir.Return{Value: &ir.Ident{Name: "n", Sym: ir.SymRef(outerN), Type: ir.TypInt}},
 	}
 	l := newLifter(pkg)
 	cl := l.Lift(body, nil, ir.TypInt, nil)
 
-	if cl == nil || cl.Func == nil || cl.State == nil {
+	if cl == nil || cl.Func.In(pkg) == nil || cl.State == nil {
 		t.Fatalf("Lift returned bad shape: %+v", cl)
 	}
-	if len(cl.Func.Params) != 1 {
-		t.Errorf("lifted Func should have one (state) param; got %d", len(cl.Func.Params))
+	if len(cl.Func.In(pkg).Params) != 1 {
+		t.Errorf("lifted Func should have one (state) param; got %d", len(cl.Func.In(pkg).Params))
 	}
-	if cl.State.Def == nil || len(cl.State.Def.Fields) != 1 {
-		t.Errorf("state struct should have one field; got %+v", cl.State.Def)
+	if cl.State.Def.In(pkg) == nil || len(cl.State.Def.In(pkg).Fields) != 1 {
+		t.Errorf("state struct should have one field; got %+v", cl.State.Def.In(pkg))
 	}
-	field := cl.State.Def.Fields[0]
+	field := cl.State.Def.In(pkg).Fields[0]
 	if field.Type.Kind != ir.TypeInt {
 		t.Errorf("read-only capture field should be int, got %v", field.Type.Kind)
 	}
-	if len(pkg.Funcs) != 1 || pkg.Funcs[0] != cl.Func {
+	if len(pkg.Funcs) != 1 || pkg.Funcs[0] != cl.Func.In(pkg) {
 		t.Errorf("lifted Func not appended to pkg.Funcs")
 	}
-	if len(pkg.Structs) != 1 || pkg.Structs[0] != cl.State.Def {
+	if len(pkg.Structs) != 1 || pkg.Structs[0] != cl.State.Def.In(pkg) {
 		t.Errorf("state struct not appended to pkg.Structs")
 	}
-	capMap := pkg.LiftedCaptures[cl.Func]
+	capMap := pkg.LiftedCaptures[cl.Func.In(pkg)]
 	if capMap[outerN] != "n" {
 		t.Errorf("LiftedCaptures missing entry for outerN")
 	}
@@ -133,14 +133,14 @@ func TestLifterMutableCaptureUsesRefType(t *testing.T) {
 
 	body := []ir.Stmt{
 		&ir.Assign{
-			Target: &ir.Ident{Name: "n", Sym: outerN, Type: ir.TypInt},
+			Target: &ir.Ident{Name: "n", Sym: ir.SymRef(outerN), Type: ir.TypInt},
 			Value:  &ir.Literal{Type: ir.TypInt, Value: "1"},
 		},
 	}
 	l := newLifter(pkg)
 	cl := l.Lift(body, nil, nil, nil)
 
-	field := cl.State.Def.Fields[0]
+	field := cl.State.Def.In(pkg).Fields[0]
 	if field.Type.Kind != ir.TypeRef {
 		t.Errorf("mutable capture field should be ref[int], got %v", field.Type.Kind)
 	}
@@ -167,7 +167,7 @@ func TestLifterFreshNameCollision(t *testing.T) {
 	body := []ir.Stmt{}
 	l := newLifter(pkg)
 	cl := l.Lift(body, nil, nil, nil)
-	if cl.State.Def.Name == "__lambda0_caps" {
+	if cl.State.Def.In(pkg).Name == "__lambda0_caps" {
 		t.Errorf("lifter did not skip existing name")
 	}
 }
@@ -180,9 +180,9 @@ func TestAnalyzeCapturesNestedLambda(t *testing.T) {
 	outerN := &ir.Var{Name: "n", Type: ir.TypInt}
 	innerBody := []ir.Stmt{
 		&ir.Assign{
-			Target: &ir.Ident{Name: "n", Sym: outerN, Type: ir.TypInt},
+			Target: &ir.Ident{Name: "n", Sym: ir.SymRef(outerN), Type: ir.TypInt},
 			Value: &ir.Binary{
-				Left:  &ir.Ident{Name: "n", Sym: outerN, Type: ir.TypInt},
+				Left:  &ir.Ident{Name: "n", Sym: ir.SymRef(outerN), Type: ir.TypInt},
 				Right: &ir.Literal{Type: ir.TypInt, Value: "1"},
 				Type:  ir.TypInt,
 			},
@@ -224,9 +224,9 @@ func TestLifterNestedClosureSharesRef(t *testing.T) {
 
 	innerBody := []ir.Stmt{
 		&ir.Assign{
-			Target: &ir.Ident{Name: "n", Sym: outerN, Type: ir.TypInt},
+			Target: &ir.Ident{Name: "n", Sym: ir.SymRef(outerN), Type: ir.TypInt},
 			Value: &ir.Binary{
-				Left:  &ir.Ident{Name: "n", Sym: outerN, Type: ir.TypInt},
+				Left:  &ir.Ident{Name: "n", Sym: ir.SymRef(outerN), Type: ir.TypInt},
 				Right: &ir.Literal{Type: ir.TypInt, Value: "1"},
 				Type:  ir.TypInt,
 			},
@@ -245,10 +245,10 @@ func TestLifterNestedClosureSharesRef(t *testing.T) {
 	outerCl := l.Lift(outerBody, nil, nil, nil)
 
 	// Outer's caps: must have one field, n, of type ref[int].
-	if len(outerCl.State.Def.Fields) != 1 {
-		t.Fatalf("outer caps: want 1 field, got %d", len(outerCl.State.Def.Fields))
+	if len(outerCl.State.Def.In(pkg).Fields) != 1 {
+		t.Fatalf("outer caps: want 1 field, got %d", len(outerCl.State.Def.In(pkg).Fields))
 	}
-	outerField := outerCl.State.Def.Fields[0]
+	outerField := outerCl.State.Def.In(pkg).Fields[0]
 	if outerField.Name != "n" || outerField.Type.Kind != ir.TypeRef {
 		t.Errorf("outer caps n: want ref[int], got %s %v", outerField.Name, outerField.Type)
 	}
@@ -261,12 +261,12 @@ func TestLifterNestedClosureSharesRef(t *testing.T) {
 	}
 
 	// Outer's lifted body should be: return __closure(innerFunc, innerCaps{n = state.n})
-	if len(outerCl.Func.Block) != 1 {
-		t.Fatalf("outer body: want 1 stmt, got %d", len(outerCl.Func.Block))
+	if len(outerCl.Func.In(pkg).Block) != 1 {
+		t.Fatalf("outer body: want 1 stmt, got %d", len(outerCl.Func.In(pkg).Block))
 	}
-	ret, ok := outerCl.Func.Block[0].(*ir.Return)
+	ret, ok := outerCl.Func.In(pkg).Block[0].(*ir.Return)
 	if !ok {
-		t.Fatalf("outer body[0]: want Return, got %T", outerCl.Func.Block[0])
+		t.Fatalf("outer body[0]: want Return, got %T", outerCl.Func.In(pkg).Block[0])
 	}
 	innerCl, ok := ret.Value.(*ir.Closure)
 	if !ok {
@@ -274,10 +274,10 @@ func TestLifterNestedClosureSharesRef(t *testing.T) {
 	}
 
 	// Inner's caps: one field, n, ref[int].
-	if len(innerCl.State.Def.Fields) != 1 {
-		t.Fatalf("inner caps: want 1 field, got %d", len(innerCl.State.Def.Fields))
+	if len(innerCl.State.Def.In(pkg).Fields) != 1 {
+		t.Fatalf("inner caps: want 1 field, got %d", len(innerCl.State.Def.In(pkg).Fields))
 	}
-	innerField := innerCl.State.Def.Fields[0]
+	innerField := innerCl.State.Def.In(pkg).Fields[0]
 	if innerField.Name != "n" || innerField.Type.Kind != ir.TypeRef {
 		t.Errorf("inner caps n: want ref[int], got %s %v", innerField.Name, innerField.Type)
 	}
@@ -297,12 +297,12 @@ func TestLifterNestedClosureSharesRef(t *testing.T) {
 	}
 
 	// Inner's body assignments must deref state.n: *state.n = *state.n + 1.
-	if len(innerCl.Func.Block) != 1 {
-		t.Fatalf("inner body: want 1 stmt, got %d", len(innerCl.Func.Block))
+	if len(innerCl.Func.In(pkg).Block) != 1 {
+		t.Fatalf("inner body: want 1 stmt, got %d", len(innerCl.Func.In(pkg).Block))
 	}
-	asg, ok := innerCl.Func.Block[0].(*ir.Assign)
+	asg, ok := innerCl.Func.In(pkg).Block[0].(*ir.Assign)
 	if !ok {
-		t.Fatalf("inner body[0]: want Assign, got %T", innerCl.Func.Block[0])
+		t.Fatalf("inner body[0]: want Assign, got %T", innerCl.Func.In(pkg).Block[0])
 	}
 	target, ok := asg.Target.(*ir.Unary)
 	if !ok || target.Op != ast.UnaryDeref {

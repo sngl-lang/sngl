@@ -102,7 +102,7 @@ func asyncProps(pkg *ir.Package, c *ir.Component) map[string]bool {
 	waits := map[string]bool{}
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		ni, ok := n.(*ir.NodeInst)
-		if !ok || ni.Component != c {
+		if !ok || ni.Component.In(pkg) != c {
 			return nil
 		}
 		for _, a := range ni.Props {
@@ -119,7 +119,7 @@ func asyncProps(pkg *ir.Package, c *ir.Component) map[string]bool {
 func handsAsync(e ir.Expr) bool {
 	switch x := e.(type) {
 	case *ir.Ident:
-		if f, ok := x.Sym.(*ir.Func); ok && f.IsAsync {
+		if f, ok := x.Sym.Raw.(*ir.Func); ok && f.IsAsync {
 			return true
 		}
 	case *ir.Lambda:
@@ -127,7 +127,7 @@ func handsAsync(e ir.Expr) bool {
 			return true
 		}
 	case *ir.Closure:
-		if waitsWhenCalled(x.Func) {
+		if waitsWhenCalled(x.Func.Raw) {
 			return true
 		}
 	}
@@ -164,7 +164,7 @@ func colorAsyncProps(c *ir.Component, waits map[string]bool) {
 	}
 	_ = ir.Walk(c, func(n ir.Node) error {
 		if id, ok := n.(*ir.Ident); ok {
-			if t := colored[id.Sym]; t != nil {
+			if t := colored[id.Sym.Raw]; t != nil {
 				id.Type = t
 			}
 		}
@@ -195,7 +195,7 @@ func settleOnSet(c *ir.Component, setters, mounts []*ir.Func, reports map[*ir.Pa
 		if !ok {
 			continue
 		}
-		cell, ok := id.Sym.(*ir.Var)
+		cell, ok := id.Sym.Raw.(*ir.Var)
 		if !ok {
 			continue
 		}
@@ -207,13 +207,13 @@ func settleOnSet(c *ir.Component, setters, mounts []*ir.Func, reports map[*ir.Pa
 			}
 		}
 		init, _ := cell.Init.(*ir.Ident)
-		param, _ := init.Sym.(*ir.Param)
+		param, _ := init.Sym.Raw.(*ir.Param)
 		if len(reports[param]) == 0 {
 			continue
 		}
 		var marks []ir.Stmt
 		for _, r := range reports[param] {
-			marks = append(marks, &ir.Assign{Target: &ir.Ident{Name: r.Dirty.Name, Type: r.Dirty.Type, Sym: r.Dirty}, Op: ast.AssignSet, Value: &ir.Literal{Type: ir.TypBool, Value: "true"}})
+			marks = append(marks, &ir.Assign{Target: &ir.Ident{Name: r.Dirty.Name, Type: r.Dirty.Type, Sym: ir.SymRef(r.Dirty)}, Op: ast.AssignSet, Value: &ir.Literal{Type: ir.TypBool, Value: "true"}})
 			if !slices.Contains(called, r.Settle) {
 				setter.Block = append(setter.Block, callOf(r.Settle))
 				called = append(called, r.Settle)
@@ -242,11 +242,11 @@ func readsThroughCalls(stmts []ir.Stmt, v *ir.Var) bool {
 		_ = ir.Walk(root, func(n ir.Node) error {
 			switch x := n.(type) {
 			case *ir.Ident:
-				if x.Sym == ir.Symbol(v) {
+				if x.Sym.Raw == ir.Symbol(v) {
 					found = true
 				}
 			case *ir.Call:
-				if f := x.Func; f != nil && !seen[f] {
+				if f := x.Func.Raw; f != nil && !seen[f] {
 					seen[f] = true
 					found = found || reads(f.Block)
 				}
@@ -319,7 +319,7 @@ func promoteProps(c *ir.Component) []*ir.Func {
 			Type: p.Type,
 			// The parameter still carries the value in: promoting the prop
 			// gives it somewhere writable to live, not a second way to arrive.
-			Init:        &ir.Ident{Name: p.Name, Type: p.Type, Sym: p.Sym},
+			Init:        &ir.Ident{Name: p.Name, Type: p.Type, Sym: ir.SymRef(p.Sym)},
 			Synthesized: true,
 		}
 		vars = append(vars, v)
@@ -366,8 +366,8 @@ func promoteProps(c *ir.Component) []*ir.Func {
 // that arrived, though one row at most had changed.
 func propSetter(p *ir.Prop, v *ir.Var) *ir.Func {
 	param := &ir.Param{Name: "__v", Type: p.Type}
-	cell := func() *ir.Ident { return &ir.Ident{Name: v.Name, Type: v.Type, Sym: v, Synthesized: true} }
-	arg := func() *ir.Ident { return &ir.Ident{Name: param.Name, Type: param.Type, Sym: param} }
+	cell := func() *ir.Ident { return &ir.Ident{Name: v.Name, Type: v.Type, Sym: ir.SymRef(v), Synthesized: true} }
+	arg := func() *ir.Ident { return &ir.Ident{Name: param.Name, Type: param.Type, Sym: ir.SymRef(param)} }
 	var block []ir.Stmt
 	if comparedByValue(p.Type, map[*ir.StructDef]bool{}) {
 		block = append(block, &ir.If{
@@ -404,7 +404,7 @@ func setterGuard(fn *ir.Func) *ir.If {
 		return nil
 	}
 	arg, ok := eq.Right.(*ir.Ident)
-	if !ok || len(fn.Params) == 0 || arg.Sym != ir.Symbol(fn.Params[len(fn.Params)-1]) {
+	if !ok || len(fn.Params) == 0 || arg.Sym.Raw != ir.Symbol(fn.Params[len(fn.Params)-1]) {
 		return nil
 	}
 	return guard

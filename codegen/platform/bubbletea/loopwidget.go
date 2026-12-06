@@ -100,7 +100,7 @@ func newLoopWidget(n *ir.NodeInst, loops []*ir.For, bindProp string) *loopWidget
 			for _, st := range h.Func.Block {
 				if as, ok := st.(*ir.Assign); ok && as.Op == ast.AssignSet {
 					if id, ok := as.Target.(*ir.Ident); ok {
-						if _, isVar := id.Sym.(*ir.Var); isVar {
+						if _, isVar := id.Sym.Raw.(*ir.Var); isVar {
 							lw.cell = id
 							break
 						}

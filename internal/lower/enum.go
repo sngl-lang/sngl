@@ -74,7 +74,7 @@ func rewriteEnumExpr(e ir.Expr, memberOrdinal func(*ir.EnumDef, string) (int, bo
 	case *ir.Select:
 		// Qualified access: Status.active. Operand is the enum decl Ident.
 		if id, ok := x.Operand.(*ir.Ident); ok {
-			if decl, ok := id.Sym.(*ir.EnumDef); ok {
+			if decl, ok := id.Sym.Raw.(*ir.EnumDef); ok {
 				if ord, ok := memberOrdinal(decl, x.Field); ok {
 					return intLiteral(ord)
 				}
@@ -162,7 +162,7 @@ func rewriteEnumExpr(e ir.Expr, memberOrdinal func(*ir.EnumDef, string) (int, bo
 // number, so the call becomes the member's name (memberName), as a
 // conversion to string does.
 func enumFormatted(c *ir.Call) *ir.EnumDef {
-	if c.Func == nil || c.Func.Name != "format" || !c.Func.IsMethod() || len(c.Args) != 1 {
+	if c.Func.Raw == nil || c.Func.Raw.Name != "format" || !c.Func.Raw.IsMethod() || len(c.Args) != 1 {
 		return nil
 	}
 	return namedEnum(c.Args[0].Value.ExprType())

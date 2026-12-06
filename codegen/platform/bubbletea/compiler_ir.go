@@ -1445,7 +1445,7 @@ func overlayCloseVar(cond ir.Expr) string {
 	if !ok {
 		return ""
 	}
-	if _, ok := id.Sym.(*ir.Var); ok {
+	if _, ok := id.Sym.Raw.(*ir.Var); ok {
 		return id.Name
 	}
 	return ""
@@ -2062,7 +2062,7 @@ func loopVarUsed(block []ir.Stmt, name string, sym ir.Symbol) bool {
 		if !ok {
 			return nil
 		}
-		if (sym != nil && id.Sym == sym) || id.Name == name {
+		if (sym != nil && id.Sym.Raw == sym) || id.Name == name {
 			found = true
 			return ir.SkipAll
 		}

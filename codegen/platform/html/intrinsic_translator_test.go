@@ -38,7 +38,7 @@ func newTranslatorForTest(t *testing.T, jc *javascript.JsIRContext) *htmlTransla
 	decl := elementDeclForTest(t)
 	nodes := map[string]*ir.NodeInst{}
 	for _, id := range []string{"__n0", "__n1", "__root", "__entry"} {
-		nodes[id] = &ir.NodeInst{Name: "div", Component: decl}
+		nodes[id] = &ir.NodeInst{Name: "div", Component: ir.RefTo(decl)}
 	}
 	return &htmlTranslator{jc: jc, idTags: map[string]string{}, idToNode: nodes}
 }

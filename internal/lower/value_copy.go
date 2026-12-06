@@ -107,13 +107,13 @@ func ownModifiedParams(f *ir.Func) {
 		}
 		own := &ir.Var{Type: p.Type}
 		own.Name = p.Name + "__own"
-		var init ir.Expr = &ir.Ident{Name: p.Name, Sym: p, Type: p.Type}
+		var init ir.Expr = &ir.Ident{Name: p.Name, Sym: ir.SymRef(p), Type: p.Type}
 		if w == paramModified {
 			init = ir.ValueCopy(init)
 		}
 		_ = ir.RewriteExprs(f.Block, func(e ir.Expr) (ir.Expr, error) {
-			if id, ok := e.(*ir.Ident); ok && id.Sym == p {
-				return &ir.Ident{Name: own.Name, Sym: own, Type: id.Type}, nil
+			if id, ok := e.(*ir.Ident); ok && id.Sym.Raw == p {
+				return &ir.Ident{Name: own.Name, Sym: ir.SymRef(own), Type: id.Type}, nil
 			}
 			return e, nil
 		})
@@ -137,7 +137,7 @@ func writesTo(body []ir.Stmt, p *ir.Param) paramWrite {
 	_ = ir.Walk(body, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.Assign:
-			if id, ok := x.Target.(*ir.Ident); ok && id.Sym == p {
+			if id, ok := x.Target.(*ir.Ident); ok && id.Sym.Raw == p {
 				note(paramReplaced)
 			} else if rootedAt(x.Target, p) {
 				note(paramModified)
@@ -147,8 +147,8 @@ func writesTo(body []ir.Stmt, p *ir.Param) paramWrite {
 				note(paramModified)
 			}
 		case *ir.Call:
-			if x.Func != nil && x.Func.Intrinsic != "" && len(x.Args) > 0 && rootedAt(x.Args[0].Value, p) {
-				if def, ok := ir.IntrinsicByName(x.Func.Intrinsic); ok && def.MutatesReceiver {
+			if x.Func.Raw != nil && x.Func.Raw.Intrinsic != "" && len(x.Args) > 0 && rootedAt(x.Args[0].Value, p) {
+				if def, ok := ir.IntrinsicByName(x.Func.Raw.Intrinsic); ok && def.MutatesReceiver {
 					note(paramModified)
 				}
 			}
@@ -171,7 +171,7 @@ func rootedAt(e ir.Expr, p *ir.Param) bool {
 		case *ir.Index:
 			e = x.Operand
 		case *ir.Ident:
-			return x.Sym == p
+			return x.Sym.Raw == p
 		default:
 			return false
 		}
@@ -189,8 +189,8 @@ func copyStores(n ir.Node) (ir.Node, error) {
 			x.Init = copiedStore(x.Init)
 		}
 	case *ir.Call:
-		if x.Func != nil {
-			switch x.Func.Intrinsic {
+		if x.Func.Raw != nil {
+			switch x.Func.Raw.Intrinsic {
 			case "list.push":
 				if len(x.Args) == 2 {
 					x.Args[1].Value = copiedStore(x.Args[1].Value)
@@ -269,23 +269,23 @@ func freshValue(e ir.Expr) bool {
 		// A const is never written, and the optimizer has already folded one
 		// read into storage the program may write to a copy of its value
 		// (foldOwned).
-		v, ok := x.Sym.(*ir.Var)
+		v, ok := x.Sym.Raw.(*ir.Var)
 		return ok && v.IsConst
 	case *ir.Call:
 		if ir.IsValueCopy(x) {
 			return true
 		}
-		if x.Func == nil {
+		if x.Func.Raw == nil {
 			return false
 		}
-		switch x.Func.Intrinsic {
+		switch x.Func.Raw.Intrinsic {
 		case "map.get":
 			return false
 		case "list.filter", "list.map", "list.reverse", "list.slice", "map.keys", "map.values":
 			t := x.ExprType()
 			return t != nil && len(t.Elems) > 0 && !ir.HoldsValue(t.Elems[0])
 		}
-		return !writtenBody(x.Func)
+		return !writtenBody(x.Func.Raw)
 	}
 	return false
 }

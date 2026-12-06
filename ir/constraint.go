@@ -94,7 +94,7 @@ func BoundCall(scope *Scope, call *Call) (Expr, bool) {
 	if e, ok := FormatCall(scope, call); ok {
 		return e, true
 	}
-	if call == nil || !IsConstraintMethod(call.Func) || len(call.Args) == 0 {
+	if call == nil || !IsConstraintMethod(call.Func.Raw) || len(call.Args) == 0 {
 		return nil, false
 	}
 	x := call.Args[0].Value
@@ -102,7 +102,7 @@ func BoundCall(scope *Scope, call *Call) (Expr, bool) {
 	if t == nil || t.HasTypeParam() {
 		return nil, false
 	}
-	fn, params, _, ok := MethodParams(scope, t, call.Func.Name)
+	fn, params, _, ok := MethodParams(scope, t, call.Func.Raw.Name)
 	if !ok || IsConstraintMethod(fn) {
 		return nil, false
 	}
@@ -112,8 +112,8 @@ func BoundCall(scope *Scope, call *Call) (Expr, bool) {
 	named := map[string]bool{}
 	for i, a := range call.Args[1:] {
 		name := a.Name
-		if name == "" && i < len(call.Func.Params) {
-			name = call.Func.Params[i].Name
+		if name == "" && i < len(call.Func.Raw.Params) {
+			name = call.Func.Raw.Params[i].Name
 		}
 		named[name] = true
 		args = append(args, CallArg{Name: name, Value: a.Value})
@@ -126,7 +126,7 @@ func BoundCall(scope *Scope, call *Call) (Expr, bool) {
 		}
 	}
 	out := *call
-	out.Func = fn
+	out.Func = RefTo(fn)
 	out.Args = args
 	out.ReceiverArg = fn.RecvParam != nil
 	return &out, true
@@ -140,7 +140,7 @@ func BoundCall(scope *Scope, call *Call) (Expr, bool) {
 func FormatArgsLit(scope *Scope, t *Type, have *StructLit) *StructLit {
 	out := &StructLit{Type: t}
 	if have != nil {
-		out.AST, out.Def = have.AST, have.Def
+		out.AST, out.Def = have.AST, RefTo(have.Def.Raw)
 	}
 	if !IsFormatArgs(t) {
 		return out
@@ -219,11 +219,11 @@ func (r *BoundReach) Reaches(fn *Func) bool {
 // unboundCall reports whether call is one BoundCall resolves once the type
 // parameter its value's type names is bound.
 func unboundCall(call *Call) bool {
-	if call.Func == nil || len(call.Args) == 0 {
+	if call.Func.Raw == nil || len(call.Args) == 0 {
 		return false
 	}
 	switch {
-	case IsConstraintMethod(call.Func), call.Func.Builtin == BuiltinFormatWith, call.Func.Builtin == BuiltinAppendFormatWith:
+	case IsConstraintMethod(call.Func.Raw), call.Func.Raw.Builtin == BuiltinFormatWith, call.Func.Raw.Builtin == BuiltinAppendFormatWith:
 		return call.Args[0].Value.ExprType().HasTypeParam()
 	}
 	return false

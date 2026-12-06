@@ -96,8 +96,8 @@ func inlineComputedExpr(e ir.Expr, bodies map[*ir.Func]ir.Expr) ir.Expr {
 	}
 	switch x := e.(type) {
 	case *ir.Call:
-		if x.Func != nil {
-			if body, ok := bodies[x.Func]; ok {
+		if x.Func.Raw != nil {
+			if body, ok := bodies[x.Func.Raw]; ok {
 				return inlineComputedExpr(body, bodies)
 			}
 		}

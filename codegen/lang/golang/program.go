@@ -210,7 +210,7 @@ func WriteTests(fe codegen.FileEmitter, pkg *ir.Package, reset string) error {
 		tParam := "t"
 		if len(fn.Params) > 0 {
 			p := fn.Params[0]
-			tParam = gc.WithLocal(p.Name).EvalExpr(&ir.Ident{Name: p.Name, Sym: p, Type: p.Type})
+			tParam = gc.WithLocal(p.Name).EvalExpr(&ir.Ident{Name: p.Name, Sym: ir.SymRef(p), Type: p.Type})
 		}
 		fmt.Fprintf(&b, "\nfunc %s(%s *testagent.T) {\n\tsnglReset()\n", name, tParam)
 		if !mountsProgram(fn) {

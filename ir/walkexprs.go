@@ -334,7 +334,7 @@ func (w *rewriter) stmt(s Stmt) Stmt {
 	var callee *Component
 	if w.scoped {
 		if n, ok := s.(*NodeInst); ok {
-			callee = n.Component
+			callee = n.Component.Raw
 		}
 	}
 	nn, descend := w.step(s)
@@ -445,7 +445,7 @@ func (w *rewriter) stmt(s Stmt) Stmt {
 		n.Value = w.expr(n.Value)
 		outer := w.scope
 		if w.scoped {
-			w.scope = outer.Bind(n.Ref, n.Value)
+			w.scope = outer.Bind(n.Ref.Raw, n.Value)
 		}
 		n.Children = w.stmts(n.Children)
 		w.scope = outer
@@ -751,19 +751,19 @@ func buildNamedIn(root any) *Build {
 		}
 		switch x := n.(type) {
 		case *Ident:
-			if x.Sym != nil && note(x.Sym) {
+			if x.Sym.Raw != nil && note(x.Sym.Raw) {
 				return SkipAll
 			}
 		case *Call:
-			if x.Func != nil && note(x.Func) {
+			if x.Func.Raw != nil && note(x.Func.Raw) {
 				return SkipAll
 			}
 		case *NodeInst:
-			if x.Component != nil && note(x.Component) {
+			if x.Component.Raw != nil && note(x.Component.Raw) {
 				return SkipAll
 			}
 		case *StructLit:
-			if x.Def != nil && note(x.Def) {
+			if x.Def.Raw != nil && note(x.Def.Raw) {
 				return SkipAll
 			}
 		}

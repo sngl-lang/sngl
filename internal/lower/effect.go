@@ -541,7 +541,7 @@ func (st *effectState) lowerEnter(n *ir.NodeInst, o *ir.Owner, frames []effectFr
 	}
 	freshSym := &ir.Var{Name: prefix + "_fresh", Type: ir.TypBool, Synthesized: true}
 	fresh := func() *ir.Ident {
-		return &ir.Ident{Name: freshSym.Name, Type: ir.TypBool, Sym: freshSym, Synthesized: true}
+		return &ir.Ident{Name: freshSym.Name, Type: ir.TypBool, Sym: ir.SymRef(freshSym), Synthesized: true}
 	}
 	leaf := []ir.Stmt{
 		&ir.LocalVar{Name: freshSym.Name, Type: ir.TypBool, Sym: freshSym, Init: &ir.Literal{Type: ir.TypBool, Value: "true"}},
@@ -549,7 +549,9 @@ func (st *effectState) lowerEnter(n *ir.NodeInst, o *ir.Owner, frames []effectFr
 	if paths != nil {
 		// The copy's own, wherever the last pass held it.
 		atSym := &ir.Var{Name: prefix + "_at", Type: ir.TypInt, Synthesized: true}
-		atRef := func() *ir.Ident { return &ir.Ident{Name: atSym.Name, Type: ir.TypInt, Sym: atSym, Synthesized: true} }
+		atRef := func() *ir.Ident {
+			return &ir.Ident{Name: atSym.Name, Type: ir.TypInt, Sym: ir.SymRef(atSym), Synthesized: true}
+		}
 		leaf = append(leaf,
 			&ir.LocalVar{Name: atSym.Name, Type: ir.TypInt, Sym: atSym, Init: st.pathIndex(fx.liveAt, paths())},
 			&ir.If{
@@ -662,7 +664,7 @@ func (st *effectState) downFunc(prefix string, fx *loweredEffect, key ir.Expr, f
 		idx := &ir.LoopVar{Name: prefix + "_i", Type: ir.TypInt}
 		jSym := &ir.Var{Name: prefix + "_j", Type: ir.TypInt, Synthesized: true}
 		j := func() *ir.Ident {
-			return &ir.Ident{Name: jSym.Name, Type: ir.TypInt, Sym: jSym, Synthesized: true}
+			return &ir.Ident{Name: jSym.Name, Type: ir.TypInt, Sym: ir.SymRef(jSym), Synthesized: true}
 		}
 		run := []ir.Stmt{
 			&ir.Assign{Target: st.varIdent(fx.keyVar), Op: ast.AssignSet, Value: &ir.Index{Type: fx.elem, Operand: st.varIdent(fx.live), Idx: j()}},
@@ -686,7 +688,9 @@ func (st *effectState) downFunc(prefix string, fx *loweredEffect, key ir.Expr, f
 		if fx.paths != nil {
 			// The copy the live key is the bracket of, wherever it is now.
 			atSym := &ir.Var{Name: prefix + "_at", Type: ir.TypInt, Synthesized: true}
-			atRef := func() *ir.Ident { return &ir.Ident{Name: atSym.Name, Type: ir.TypInt, Sym: atSym, Synthesized: true} }
+			atRef := func() *ir.Ident {
+				return &ir.Ident{Name: atSym.Name, Type: ir.TypInt, Sym: ir.SymRef(atSym), Synthesized: true}
+			}
 			decide = []ir.Stmt{
 				&ir.LocalVar{Name: atSym.Name, Type: ir.TypInt, Sym: atSym, Init: st.pathIndex(
 					fx.pathAt,
@@ -722,7 +726,7 @@ func (st *effectState) downFunc(prefix string, fx *loweredEffect, key ir.Expr, f
 						Left:  callListLength(st.varIdent(fx.live)),
 						Right: intLiteralLit(1),
 					},
-					Right: &ir.Ident{Name: idx.Name, Type: ir.TypInt, Sym: idx, Synthesized: true},
+					Right: &ir.Ident{Name: idx.Name, Type: ir.TypInt, Sym: ir.SymRef(idx), Synthesized: true},
 				}},
 			}, decide...),
 		})
@@ -754,7 +758,7 @@ func (st *effectState) upFunc(prefix string, fx *loweredEffect) *ir.Func {
 		idx := &ir.LoopVar{Name: prefix + "_i", Type: ir.TypInt}
 		elem := &ir.LoopVar{Name: prefix + "_k", Type: fx.elem}
 		elemRef := func() *ir.Ident {
-			return &ir.Ident{Name: elem.Name, Type: fx.elem, Sym: elem, Synthesized: true}
+			return &ir.Ident{Name: elem.Name, Type: fx.elem, Sym: ir.SymRef(elem), Synthesized: true}
 		}
 		run := []ir.Stmt{
 			&ir.Assign{Target: st.varIdent(fx.keyVar), Op: ast.AssignSet, Value: elemRef()},
@@ -764,7 +768,7 @@ func (st *effectState) upFunc(prefix string, fx *loweredEffect) *ir.Func {
 			run = run[1:]
 		}
 		idxRef := func() *ir.Ident {
-			return &ir.Ident{Name: idx.Name, Type: ir.TypInt, Sym: idx, Synthesized: true}
+			return &ir.Ident{Name: idx.Name, Type: ir.TypInt, Sym: ir.SymRef(idx), Synthesized: true}
 		}
 		decide := []ir.Stmt{&ir.If{
 			Cond: &ir.Binary{Type: ir.TypBool, Op: ast.BinGte, Left: idxRef(), Right: callListLength(st.varIdent(fx.live))},
@@ -781,7 +785,9 @@ func (st *effectState) upFunc(prefix string, fx *loweredEffect) *ir.Func {
 		if fx.paths != nil {
 			// Where the last pass held this key's copy, if it held it.
 			atSym := &ir.Var{Name: prefix + "_at", Type: ir.TypInt, Synthesized: true}
-			atRef := func() *ir.Ident { return &ir.Ident{Name: atSym.Name, Type: ir.TypInt, Sym: atSym, Synthesized: true} }
+			atRef := func() *ir.Ident {
+				return &ir.Ident{Name: atSym.Name, Type: ir.TypInt, Sym: ir.SymRef(atSym), Synthesized: true}
+			}
 			decide = []ir.Stmt{
 				&ir.LocalVar{Name: atSym.Name, Type: ir.TypInt, Sym: atSym, Init: st.pathIndex(
 					fx.liveAt,
@@ -837,7 +843,7 @@ func (st *effectState) tearFunc(prefix string, fx *loweredEffect) *ir.Func {
 					Left:  callListLength(st.varIdent(fx.live)),
 					Right: intLiteralLit(1),
 				},
-				Right: &ir.Ident{Name: idx.Name, Type: ir.TypInt, Sym: idx, Synthesized: true},
+				Right: &ir.Ident{Name: idx.Name, Type: ir.TypInt, Sym: ir.SymRef(idx), Synthesized: true},
 			},
 		}},
 		startOf(fx.unmount),
@@ -994,7 +1000,7 @@ func (st *effectState) positionBlock(prefix string, frames []effectFrame, leaf [
 func (st *effectState) emptyLoopBlock(name string, loop *ir.For, leaf []ir.Stmt) []ir.Stmt {
 	sym := &ir.Var{Name: name, Type: ir.TypBool, Synthesized: true}
 	ref := func() *ir.Ident {
-		return &ir.Ident{Name: name, Type: ir.TypBool, Sym: sym, Synthesized: true}
+		return &ir.Ident{Name: name, Type: ir.TypBool, Sym: ir.SymRef(sym), Synthesized: true}
 	}
 	return []ir.Stmt{
 		&ir.LocalVar{Name: name, Type: ir.TypBool, Sym: sym, Init: &ir.Literal{Type: ir.TypBool, Value: "false"}},
@@ -1057,7 +1063,7 @@ func (st *effectState) reportBlock(prefix string, fx *loweredEffect) []ir.Stmt {
 	}
 	not := func(e ir.Expr) ir.Expr { return &ir.Unary{Type: ir.TypBool, Op: ast.UnaryNot, Operand: e} }
 	seen := &ir.Var{Name: fx.prefix + "_seen", Type: ir.TypBool, Synthesized: true}
-	ref := &ir.Ident{Name: seen.Name, Type: seen.Type, Sym: seen, Synthesized: true}
+	ref := &ir.Ident{Name: seen.Name, Type: seen.Type, Sym: ir.SymRef(seen), Synthesized: true}
 	leaf := []ir.Stmt{
 		&ir.If{
 			Cond: st.varIdent(fx.dirty),
@@ -1145,7 +1151,7 @@ func (st *effectState) loopIterableVars(key ir.Expr, frames []effectFrame) []*ir
 	named := map[*ir.LoopVar]bool{}
 	_ = ir.WalkExprs(key, func(x ir.Expr) error {
 		if id, ok := x.(*ir.Ident); ok {
-			if lv, ok := id.Sym.(*ir.LoopVar); ok {
+			if lv, ok := id.Sym.In(st.pkg).(*ir.LoopVar); ok {
 				named[lv] = true
 			}
 		}
@@ -1203,7 +1209,7 @@ func (st *effectState) checkHandlerScope(n *ir.NodeInst, frames []effectFrame) e
 		for _, s := range h.Func.Block {
 			_ = ir.WalkExprs(s, func(e ir.Expr) error {
 				if id, isIdent := e.(*ir.Ident); isIdent {
-					if lv, isLoop := id.Sym.(*ir.LoopVar); isLoop && found == "" {
+					if lv, isLoop := id.Sym.In(st.pkg).(*ir.LoopVar); isLoop && found == "" {
 						if name, enclosing := loopVars[lv]; enclosing {
 							found = name
 						}
@@ -1257,12 +1263,12 @@ func (st *effectState) handlerFunc(n *ir.NodeInst, event, name string, o *ir.Own
 				sym := &ir.Var{Name: name + "_key", Type: p.Type, Synthesized: true}
 				bind = &ir.LocalVar{Name: sym.Name, Type: p.Type, Sym: sym, Init: st.varIdent(fx.keyVar)}
 				replacement = func() ir.Expr {
-					return &ir.Ident{Name: sym.Name, Type: p.Type, Sym: sym, Synthesized: true}
+					return &ir.Ident{Name: sym.Name, Type: p.Type, Sym: ir.SymRef(sym), Synthesized: true}
 				}
 			}
 			read := false
 			block = newExprWalker(func(e ir.Expr) ir.Expr {
-				if id, isIdent := e.(*ir.Ident); isIdent && id.Sym == ir.Symbol(p) {
+				if id, isIdent := e.(*ir.Ident); isIdent && id.Sym.In(st.pkg) == ir.Symbol(p) {
 					read = true
 					return replacement()
 				}
@@ -1336,7 +1342,7 @@ func (st *effectState) allOwnerFuncs() []*ir.Func {
 			case *ir.Lambda:
 				fn = x.Func
 			case *ir.Closure:
-				fn = x.Func
+				fn = x.Func.In(st.pkg)
 			}
 			if fn != nil && !seen[fn] {
 				seen[fn] = true
@@ -1368,7 +1374,7 @@ func (st *effectState) varIdent(v *ir.Var) *ir.Ident {
 	if v == nil {
 		return nil
 	}
-	return &ir.Ident{Name: v.Name, Type: v.Type, Sym: v, Synthesized: true}
+	return &ir.Ident{Name: v.Name, Type: v.Type, Sym: ir.SymRef(v), Synthesized: true}
 }
 
 // positionVars is the state the position reads: the `on` expression's
@@ -1426,7 +1432,7 @@ func elementRefsIn(e ir.Expr) (handles map[*ir.Var]bool, ids map[string]bool) {
 		if !ok {
 			return nil
 		}
-		if v, isVar := id.Sym.(*ir.Var); isVar && v.NodeHandle {
+		if v, isVar := id.Sym.Raw.(*ir.Var); isVar && v.NodeHandle {
 			handles[v] = true
 		} else if id.IsElementRef {
 			ids[id.Name] = true
@@ -1524,12 +1530,12 @@ func (st *effectState) reactiveVarsIn(e ir.Expr) []*ir.Var {
 	_ = ir.WalkExprs(e, func(x ir.Expr) error {
 		switch n := x.(type) {
 		case *ir.Ident:
-			if v, isVar := n.Sym.(*ir.Var); isVar {
+			if v, isVar := n.Sym.In(st.pkg).(*ir.Var); isVar {
 				take(v)
 			}
 		case *ir.Call:
 			reads := map[*ir.Var]bool{}
-			gatherFuncReads(n.Func, st.reactive, reads, nil)
+			gatherFuncReads(n.Func.In(st.pkg), st.reactive, reads, nil)
 			for v := range reads {
 				take(v)
 			}
@@ -1768,7 +1774,7 @@ func (st *effectState) reportProps(g *effectGroup) {
 			if !ok {
 				return nil
 			}
-			p, ok := id.Sym.(*ir.Param)
+			p, ok := id.Sym.In(st.pkg).(*ir.Param)
 			if !ok || !slices.ContainsFunc(g.comp.Props, func(pr *ir.Prop) bool { return pr.Sym == p }) {
 				return nil
 			}
@@ -2129,7 +2135,7 @@ func testMemberVar(target ir.Expr) *ir.Var {
 		switch n := target.(type) {
 		case *ir.Select:
 			if id, isIdent := n.Operand.(*ir.Ident); isIdent {
-				if _, isParam := id.Sym.(*ir.Param); isParam {
+				if _, isParam := id.Sym.Raw.(*ir.Param); isParam {
 					if comp := componentOf(id); comp != nil {
 						for _, v := range comp.Vars {
 							if v.Name == n.Field {
@@ -2191,7 +2197,7 @@ func cloneStmts(stmts []ir.Stmt) []ir.Stmt {
 func callListPush(dst ir.Expr, v ir.Expr, elem *ir.Type) ir.Stmt {
 	return &ir.CallStmt{Call: &ir.Call{
 		Type: ir.TypVoid,
-		Func: ir.IntrinsicMethod("push", "list.push", ir.ListOf(elem), nil),
+		Func: ir.RefTo(ir.IntrinsicMethod("push", "list.push", ir.ListOf(elem), nil)),
 		Args: []ir.CallArg{{Value: dst}, {Value: v}},
 	}}
 }
@@ -2207,7 +2213,7 @@ func callHandler(fn *ir.Func) []ir.Stmt {
 }
 
 func callOf(fn *ir.Func) ir.Stmt {
-	return &ir.CallStmt{Call: &ir.Call{Type: ir.TypVoid, Func: fn}}
+	return &ir.CallStmt{Call: &ir.Call{Type: ir.TypVoid, Func: ir.RefTo(fn)}}
 }
 
 // startOf is a call of one of a bracket's handlers: started, not waited for
@@ -2215,13 +2221,13 @@ func callOf(fn *ir.Func) ir.Stmt {
 // waits on a request must not hold the settle -- every other bracket's mount,
 // the next key's included -- until the answer comes.
 func startOf(fn *ir.Func) ir.Stmt {
-	return &ir.CallStmt{Call: &ir.Call{Type: ir.TypVoid, Func: fn, Detached: true}}
+	return &ir.CallStmt{Call: &ir.Call{Type: ir.TypVoid, Func: ir.RefTo(fn), Detached: true}}
 }
 
 // isEffectNode reports whether a node is a lifetime bracket, by the kind its
 // declaration carries.
 func isEffectNode(n *ir.NodeInst) bool {
-	return n != nil && n.Component != nil && n.Component.Builtin == ir.BuiltinEffect
+	return n != nil && n.Component.Raw != nil && n.Component.Raw.Builtin == ir.BuiltinEffect
 }
 
 // effectKeyExpr is the `on` argument, or nil when the call site wrote none.

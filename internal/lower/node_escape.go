@@ -170,8 +170,8 @@ func createdNodeID(lv *ir.LocalVar) string {
 // reconcile declares under the id the program gave the instance: its
 // position, the instance it builds, and the root it binds.
 func reconcileLocal(lv *ir.LocalVar) bool {
-	if c, ok := lv.Init.(*ir.Call); ok && c.Func != nil {
-		return c.Func.Intrinsic == ir.NodeOpCreateComponent || c.Func.Intrinsic == ir.NodeOpComponentRoot
+	if c, ok := lv.Init.(*ir.Call); ok && c.Func.Raw != nil {
+		return c.Func.Raw.Intrinsic == ir.NodeOpCreateComponent || c.Func.Raw.Intrinsic == ir.NodeOpComponentRoot
 	}
 	if lv.Sym == nil || !lv.Sym.Synthesized || lv.Type == nil || lv.Type.Kind != ir.TypeInstance {
 		return false
@@ -268,7 +268,7 @@ func collectScopeRefsExpr(e ir.Expr, info *scopeRefInfo) {
 		// function is an escape whichever flag the ident happens to carry.
 		// Every name is noted, since a reconcile's are the program's ids, but a
 		// function's parameter is no node, though it may share a node's name.
-		if _, param := x.Sym.(*ir.Param); !param {
+		if _, param := x.Sym.Raw.(*ir.Param); !param {
 			info.used[x.Name] = true
 		}
 	case *ir.Binary:
@@ -319,8 +319,8 @@ func collectScopeRefsExpr(e ir.Expr, info *scopeRefInfo) {
 			collectScopeRefsExpr(en.Value, info)
 		}
 	case *ir.Closure:
-		if x.Func != nil {
-			info.nested = append(info.nested, scopeFromFuncBody(x.Func))
+		if x.Func.Raw != nil {
+			info.nested = append(info.nested, scopeFromFuncBody(x.Func.Raw))
 		}
 	case *ir.Lambda:
 		if x.Func != nil {

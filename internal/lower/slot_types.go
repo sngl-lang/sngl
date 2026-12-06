@@ -102,7 +102,7 @@ func (st *reactivityState) eachAttached(stmts []ir.Stmt, hosted *ir.Component, f
 		switch n := s.(type) {
 		case *ir.NodeInst:
 			if st.declState().instanceRecords && isInstanceNode(n) {
-				f(rendersAsType(n.Component, hosted))
+				f(rendersAsType(n.Component.In(st.pkg), hosted))
 			} else {
 				f(handleType(n))
 			}
@@ -142,7 +142,7 @@ func handleFamily(t *ir.Type) *ir.Component {
 	if c.IsFamily() {
 		return c
 	}
-	return c.Family
+	return c.Family.Raw
 }
 
 // slotElemType is what slotID's list holds.

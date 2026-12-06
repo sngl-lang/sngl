@@ -18,8 +18,8 @@ func TestLibFuncSpreadIsLowered(t *testing.T) {
 		Name: "padded", Pkg: &ir.Package{Path: "sngl:fake"},
 		Params: []*ir.Param{c},
 		Return: st,
-		Block: []ir.Stmt{&ir.Return{Value: &ir.StructLit{Type: st, Def: sd, Fields: []ir.FieldInit{
-			{Spread: true, Value: &ir.Ident{Name: "c", Type: st, Sym: c}},
+		Block: []ir.Stmt{&ir.Return{Value: &ir.StructLit{Type: st, Def: ir.RefTo(sd), Fields: []ir.FieldInit{
+			{Spread: true, Value: &ir.Ident{Name: "c", Type: st, Sym: ir.SymRef(c)}},
 			{Name: "a", Value: intLit("1")},
 		}}}},
 	}
@@ -28,8 +28,8 @@ func TestLibFuncSpreadIsLowered(t *testing.T) {
 		Name:   "main",
 		Params: []*ir.Param{op},
 		Return: st,
-		Block: []ir.Stmt{&ir.Return{Value: &ir.Call{Type: st, Func: padded, Args: []ir.CallArg{
-			{Value: &ir.Ident{Name: "op", Type: st, Sym: op}},
+		Block: []ir.Stmt{&ir.Return{Value: &ir.Call{Type: st, Func: ir.RefTo(padded), Args: []ir.CallArg{
+			{Value: &ir.Ident{Name: "op", Type: st, Sym: ir.SymRef(op)}},
 		}}}},
 	}
 	pkg := &ir.Package{

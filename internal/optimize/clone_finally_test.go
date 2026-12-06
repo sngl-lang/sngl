@@ -11,7 +11,7 @@ import (
 // through to every other copy's when the clone shared the slice.
 func TestACloneOwnsItsFinally(t *testing.T) {
 	flag := &ir.Var{Name: "done", Type: ir.TypBool}
-	ref := &ir.Ident{Name: "done", Type: ir.TypBool, Sym: flag}
+	ref := &ir.Ident{Name: "done", Type: ir.TypBool, Sym: ir.SymRef(flag)}
 	orig := &ir.If{
 		Cond:    &ir.Literal{Type: ir.TypBool, Value: "true"},
 		Finally: []ir.Stmt{&ir.Assign{Target: ref, Value: &ir.Literal{Type: ir.TypBool, Value: "false"}}},

@@ -495,7 +495,7 @@ func (r *reservedRenamer) rewrite(pkg *ir.Package) {
 	_ = ir.Rewrite(pkg, func(n ir.Node) (ir.Node, error) {
 		switch x := n.(type) {
 		case *ir.Ident:
-			if nn, ok := r.syms[x.Sym]; ok && x.Sym != nil {
+			if nn, ok := r.syms[x.Sym.In(pkg)]; ok && x.Sym.In(pkg) != nil {
 				x.Name = nn
 			}
 		case *ir.Call:
@@ -531,7 +531,7 @@ func (r *reservedRenamer) rewrite(pkg *ir.Package) {
 			if nn, ok := r.ids[x.ID]; ok {
 				x.ID = nn
 			}
-			if nn, ok := r.comps[x.Component]; ok && x.Component != nil {
+			if nn, ok := r.comps[x.Component.In(pkg)]; ok && x.Component.In(pkg) != nil {
 				x.Name = nn
 			}
 			for i := range x.Handlers {
@@ -566,7 +566,7 @@ func (r *reservedRenamer) testReach(sel *ir.Select) bool {
 	if !ok {
 		return false
 	}
-	p, ok := id.Sym.(*ir.Param)
+	p, ok := id.Sym.Raw.(*ir.Param)
 	return ok && r.tests[p]
 }
 
@@ -581,14 +581,14 @@ func (r *reservedRenamer) funcStrings(fn *ir.Func, renameLocalRefs func(map[stri
 }
 
 func (r *reservedRenamer) callArgNames(call *ir.Call) {
-	if call.Func == nil || len(r.params) == 0 {
+	if call.Func.Raw == nil || len(r.params) == 0 {
 		return
 	}
 	for i, a := range call.Args {
 		if a.Name == "" {
 			continue
 		}
-		for _, p := range call.Func.Params {
+		for _, p := range call.Func.Raw.Params {
 			if old, ok := r.params[p]; ok && old == a.Name {
 				call.Args[i].Name = p.Name
 			}

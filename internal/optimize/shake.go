@@ -56,7 +56,7 @@ func dropDetachedHandlers(pkg *ir.Package) {
 	named := map[*ir.Func]bool{}
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		if id, ok := n.(*ir.Ident); ok {
-			if f, ok := id.Sym.(*ir.Func); ok {
+			if f, ok := id.Sym.In(pkg).(*ir.Func); ok {
 				named[f] = true
 			}
 		}
@@ -254,7 +254,7 @@ func promoteForeignStructs(pkg *ir.Package) error {
 	record := func(t *ir.Type) {
 		if t.Any(func(t *ir.Type) bool {
 			sd, ok := t.Decl.(*ir.StructDef)
-			return ok && sd != nil && sd.RecordOf != nil
+			return ok && sd != nil && sd.RecordOf.In(pkg) != nil
 		}) {
 			want(t)
 		}
@@ -262,8 +262,8 @@ func promoteForeignStructs(pkg *ir.Package) error {
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.StructLit:
-			if x.Def != nil && x.Def.RecordOf != nil {
-				want(&ir.Type{Kind: ir.TypeStruct, Decl: x.Def})
+			if x.Def.In(pkg) != nil && x.Def.In(pkg).RecordOf.In(pkg) != nil {
+				want(&ir.Type{Kind: ir.TypeStruct, Decl: x.Def.In(pkg)})
 			}
 		case *ir.ListLit:
 			record(x.Type)
@@ -281,8 +281,8 @@ func promoteForeignStructs(pkg *ir.Package) error {
 	// into the box's append, left `h.(_ImageSourceState)` in a program
 	// with no image and nothing else naming it.
 	_ = ir.Walk(pkg, func(n ir.Node) error {
-		if c, ok := n.(*ir.Call); ok && c.Func != nil && c.Func.ReturnCAlias.IsCHeld() && !namesBuiltinStruct(c.Func.Return) {
-			want(c.Func.Return)
+		if c, ok := n.(*ir.Call); ok && c.Func.In(pkg) != nil && c.Func.In(pkg).ReturnCAlias.IsCHeld() && !namesBuiltinStruct(c.Func.In(pkg).Return) {
+			want(c.Func.In(pkg).Return)
 		}
 		return nil
 	})
@@ -477,8 +477,8 @@ func handlerPayloadTypes(pkg *ir.Package) []*ir.Type {
 			// A node a `#id` names gets a test invoker per event it
 			// declares, whether or not the program subscribes. The emitters
 			// prune what nothing reads.
-			if v.Component != nil && v.Handle != nil {
-				for _, e := range v.Component.Events {
+			if v.Component.In(pkg) != nil && v.Handle != nil {
+				for _, e := range v.Component.In(pkg).Events {
 					for _, p := range e.Params {
 						out = append(out, p.Type)
 					}
@@ -511,7 +511,7 @@ func handlerPayloadTypes(pkg *ir.Package) []*ir.Type {
 			// handler, off records the test builds.
 			if field, ok := v.Callee.(*ir.Select); ok {
 				if t := field.Operand.ExprType(); t != nil && t.Kind == ir.TypeStruct {
-					if sd, ok := t.Decl.(*ir.StructDef); ok && sd.RecordOf != nil {
+					if sd, ok := t.Decl.(*ir.StructDef); ok && sd.RecordOf.In(pkg) != nil {
 						out = append(out, t)
 					}
 				}
@@ -809,30 +809,30 @@ func walkNames(root any, walk func(ir.Symbol)) {
 	_ = ir.Walk(root, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.Ident:
-			if x.Sym != nil {
-				walk(x.Sym)
+			if x.Sym.Raw != nil {
+				walk(x.Sym.Raw)
 			}
 		case *ir.Call:
-			if x.Func != nil {
-				walk(x.Func)
+			if x.Func.Raw != nil {
+				walk(x.Func.Raw)
 			}
-			if i := ir.RecordArg(x.Func); i >= 0 && i < len(x.Args) {
+			if i := ir.RecordArg(x.Func.Raw); i >= 0 && i < len(x.Args) {
 				if lit, ok := x.Args[i].Value.(*ir.StructLit); ok {
 					records[lit] = true
 				}
 			}
 		case *ir.StructLit:
-			if x.Def != nil && !records[x] {
-				walk(x.Def)
+			if x.Def.Raw != nil && !records[x] {
+				walk(x.Def.Raw)
 			}
 		case *ir.ContextRead:
-			if x.Ref != nil {
-				walk(x.Ref)
+			if x.Ref.Raw != nil {
+				walk(x.Ref.Raw)
 			}
 		case *ir.Closure:
 			// The lifted function is the program's, emitted beside it: the
 			// closure is what names it.
-			walk(x.Func)
+			walk(x.Func.Raw)
 		case *ir.LocalVar:
 			walkType(x.Type, nil, walk)
 		case *ir.ListLit:
@@ -958,8 +958,8 @@ func walkNode(n *ir.NodeInst, used map[ir.Symbol]bool, walk func(ir.Symbol)) {
 // that declaration, so without this the page read `v.pkg` off a type no file
 // declared.
 func walkNodeRefs(n *ir.NodeInst, walk func(ir.Symbol)) {
-	if n.Component != nil {
-		walk(n.Component)
+	if n.Component.Raw != nil {
+		walk(n.Component.Raw)
 	}
 	if n.Params != nil {
 		walkType(n.Params.Type, nil, walk)

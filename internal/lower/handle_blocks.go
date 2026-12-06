@@ -58,7 +58,7 @@ func lowerHandleBlocks(pkg *ir.Package, caps Features, _ Options) error {
 	hb := &handleBlocks{st: st, callers: callers}
 	for i := 0; i < len(pkg.Components); i++ {
 		if c := pkg.Components[i]; c != nil {
-			hb.walk(&c.Stmts, false, c.Family)
+			hb.walk(&c.Stmts, false, c.Family.In(pkg))
 		}
 	}
 	hb.walk(&pkg.Body, false, nil)
@@ -82,7 +82,7 @@ func handleCallers(pkg *ir.Package) map[*ir.Var]*handleUse {
 	out := map[*ir.Var]*handleUse{}
 	eachHandler(pkg, func(fn *ir.Func) {
 		_ = ir.Walk(fn.Block, func(n ir.Node) error {
-			if c, ok := n.(*ir.Call); ok && c.Func != nil && c.Func.Intrinsic == "" {
+			if c, ok := n.(*ir.Call); ok && c.Func.In(pkg) != nil && c.Func.In(pkg).Intrinsic == "" {
 				if h, _ := handleReceiver(c); h != nil {
 					use(out, h).handlers[fn] = true
 				}
@@ -128,7 +128,7 @@ func handleReads(n any) map[*ir.Var]int {
 	out := map[*ir.Var]int{}
 	_ = ir.Walk(n, func(node ir.Node) error {
 		if id, ok := node.(*ir.Ident); ok {
-			if v, ok := id.Sym.(*ir.Var); ok && v.NodeHandle {
+			if v, ok := id.Sym.Raw.(*ir.Var); ok && v.NodeHandle {
 				out[v]++
 			}
 		}
@@ -158,7 +158,7 @@ func (hb *handleBlocks) walk(stmts *[]ir.Stmt, wrappable bool, fam *ir.Component
 		// A data component's population is a component value its record
 		// holds, built where the record's owner shows it: a tab's panel.
 		n, node := s.(*ir.NodeInst)
-		held := node && ir.IsDataMember(n.Component)
+		held := node && ir.IsDataMember(n.Component.Raw)
 		for _, b := range ir.ViewBlocks(s) {
 			hb.walk(b, branch || arm || loop || held, fam)
 		}
@@ -219,12 +219,12 @@ func (hb *handleBlocks) keptHandlers(stmts []ir.Stmt) (map[*ir.Func]bool, map[*i
 // with their calls through handles.
 func (hb *handleBlocks) synthesize(stmts []ir.Stmt, kept map[*ir.Func]bool, handles map[*ir.Var]bool, fam *ir.Component) *ir.NodeInst {
 	st := hb.st
-	comp := &ir.Component{Name: "__block" + strconv.Itoa(st.n), Family: fam}
+	comp := &ir.Component{Name: "__block" + strconv.Itoa(st.n), Family: ir.RefTo(fam)}
 	if fam == nil {
-		comp.Family = blockFamily(stmts)
+		comp.Family = ir.RefTo(blockFamily(stmts))
 	}
 	st.n++
-	inst := &ir.NodeInst{Name: comp.Name, Component: comp}
+	inst := &ir.NodeInst{Name: comp.Name, Component: ir.RefTo(comp)}
 	l := newLift(comp, inst)
 	inner := varsWithin(stmts)
 	_ = ir.Walk(stmts, func(n ir.Node) error {
@@ -352,7 +352,7 @@ func relayWrites(fn *ir.Func, l *lift, local map[ir.Symbol]bool) {
 			}
 			param := func(name string, t *ir.Type) (*ir.Param, *ir.Ident) {
 				p := &ir.Param{Name: name, Type: t}
-				return p, &ir.Ident{Name: p.Name, Type: p.Type, Sym: p}
+				return p, &ir.Ident{Name: p.Name, Type: p.Type, Sym: ir.SymRef(p)}
 			}
 			switch x := s.(type) {
 			case *ir.Assign:
@@ -368,14 +368,14 @@ func relayWrites(fn *ir.Func, l *lift, local map[ir.Symbol]bool) {
 					continue
 				}
 				cur := ir.Expr(id)
-				if w := wrote[id.Sym]; w != nil {
-					cur = &ir.Ident{Name: w.Name, Type: w.Type, Sym: w, Synthesized: true}
+				if w := wrote[id.Sym.Raw]; w != nil {
+					cur = &ir.Ident{Name: w.Name, Type: w.Type, Sym: ir.SymRef(w), Synthesized: true}
 				}
 				tmp := &ir.Var{Name: name + wroteMark, Type: p.Type, Synthesized: true}
 				out = append(out,
 					&ir.LocalVar{Name: tmp.Name, Type: tmp.Type, Init: computeAssignNewVal(cur, x.Op, x.Value, p.Type), Sym: tmp},
-					raise([]*ir.Param{p}, []ir.Stmt{&ir.Assign{AST: x.AST, Target: x.Target, Value: read}}, []ir.CallArg{{Value: &ir.Ident{Name: tmp.Name, Type: tmp.Type, Sym: tmp, Synthesized: true}}}))
-				wrote[id.Sym] = tmp
+					raise([]*ir.Param{p}, []ir.Stmt{&ir.Assign{AST: x.AST, Target: x.Target, Value: read}}, []ir.CallArg{{Value: &ir.Ident{Name: tmp.Name, Type: tmp.Type, Sym: ir.SymRef(tmp), Synthesized: true}}}))
+				wrote[id.Sym.Raw] = tmp
 				continue
 			case *ir.Toggle:
 				if !relayed(x.Target, bound) {
@@ -424,8 +424,8 @@ func readWrote(s ir.Stmt, wrote map[ir.Symbol]*ir.Var) {
 	})
 	_ = ir.Walk(s, func(n ir.Node) error {
 		if id, ok := n.(*ir.Ident); ok && !targets[id] {
-			if w := wrote[id.Sym]; w != nil {
-				id.Name, id.Sym, id.Synthesized = w.Name, w, true
+			if w := wrote[id.Sym.Raw]; w != nil {
+				id.Name, id.Sym, id.Synthesized = w.Name, ir.SymRef(w), true
 			}
 		}
 		return nil

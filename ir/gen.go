@@ -107,7 +107,7 @@ func firstPrimitive(stmts []Stmt, seen map[*Component]bool) *Component {
 		if !ok {
 			continue
 		}
-		if c := renderedPrimitive(ni.Component, seen); c != nil {
+		if c := renderedPrimitive(ni.Component.Raw, seen); c != nil {
 			return c
 		}
 		if c := firstPrimitive(ni.Children, seen); c != nil {
@@ -135,7 +135,7 @@ func GenCapsOf(c *Component) *GenCaps {
 // its value is that name.
 func TargetNode(sym Symbol) (*Component, string, bool) {
 	c, ok := sym.(*Component)
-	if !ok || c.Gen == nil || c.Gen.TargetName == "" || !IsBuildTargetFamily(c.Family) {
+	if !ok || c.Gen == nil || c.Gen.TargetName == "" || !IsBuildTargetFamily(c.Family.Raw) {
 		return nil, "", false
 	}
 	return c, c.Gen.TargetName, true
@@ -195,7 +195,7 @@ func TargetNodeOf(pkg *Package, tier BuiltinKind) *Component {
 		return nil
 	}
 	for _, c := range pkg.Components {
-		if node, _, ok := TargetNode(c); ok && TargetTier(node.Family) == tier {
+		if node, _, ok := TargetNode(c); ok && TargetTier(node.Family.In(pkg)) == tier {
 			return node
 		}
 	}
@@ -232,7 +232,7 @@ func (c *Component) RendersFromDeclaration() bool {
 	if c == nil {
 		return false
 	}
-	if c.Primitive() || c.Builtin != BuiltinNone || IsBuildTargetFamily(c.Family) {
+	if c.Primitive() || c.Builtin != BuiltinNone || IsBuildTargetFamily(c.Family.Raw) {
 		return true
 	}
 	if rest := c.RestSlot(); rest != nil && rest.Content != nil && IsShapeFamily(TypeFamily(rest.Content)) {

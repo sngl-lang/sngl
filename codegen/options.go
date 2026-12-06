@@ -269,7 +269,7 @@ func assignList(dst reflect.Value, list *ir.ListLit) error {
 func resolveConst(e ir.Expr) ir.Expr {
 	switch v := e.(type) {
 	case *ir.Ident:
-		c, ok := v.Sym.(*ir.Var)
+		c, ok := v.Sym.Raw.(*ir.Var)
 		if !ok || !c.IsConst || c.Init == nil {
 			return e
 		}

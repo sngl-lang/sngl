@@ -101,7 +101,7 @@ const (
 
 // IsTestCall reports whether c calls the sngl:test method marked id.
 func IsTestCall(c *Call, id string) bool {
-	return c != nil && c.Func != nil && c.Func.Intrinsic == id
+	return c != nil && c.Func.Raw != nil && c.Func.Raw.Intrinsic == id
 }
 
 // IsTestType reports whether t is sngl:test's Test, the value a test's
@@ -131,10 +131,10 @@ func TakesTest(fn *Func) bool {
 
 // IsTestMethodCall reports whether c calls any sngl:test method.
 func IsTestMethodCall(c *Call) bool {
-	if c == nil || c.Func == nil {
+	if c == nil || c.Func.Raw == nil {
 		return false
 	}
-	switch c.Func.Intrinsic {
+	switch c.Func.Raw.Intrinsic {
 	case TestAssertID, TestMustID, TestSetLocaleID, TestSetContextID, TestWaitID, TestSnapshotID, TestTickID, TestSubtestID:
 		return true
 	}
@@ -409,7 +409,7 @@ func ComponentSelfRefs(comp *Component) bool {
 	}
 	found := false
 	Walk(comp.Stmts, func(n Node) error {
-		if inst, ok := n.(*NodeInst); ok && inst.Component == comp {
+		if inst, ok := n.(*NodeInst); ok && inst.Component.Raw == comp {
 			found = true
 		}
 		return nil

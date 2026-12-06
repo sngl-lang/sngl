@@ -68,7 +68,7 @@ func (st *inlineCompState) recordCells(n *ir.NodeInst, inits map[*ir.Var]ir.Expr
 }
 
 func (st *inlineCompState) recordInstance(n *ir.NodeInst, symRenames map[ir.Symbol]ir.Symbol, body []ir.Stmt) {
-	si := &splicedInstance{comp: n.Component, vars: map[string]*ir.Var{}, funcs: map[*ir.Func]*ir.Func{}}
+	si := &splicedInstance{comp: n.Component.In(st.pkg), vars: map[string]*ir.Var{}, funcs: map[*ir.Func]*ir.Func{}}
 	for from, to := range symRenames {
 		switch f := from.(type) {
 		case *ir.Var:
@@ -87,7 +87,7 @@ func (st *inlineCompState) recordInstance(n *ir.NodeInst, symRenames map[ir.Symb
 	si.nodes = bodyNodes(body)
 	si.handles = bodyHandles(body)
 	si.props = map[string]ir.Expr{}
-	for _, pr := range n.Component.Props {
+	for _, pr := range n.Component.In(st.pkg).Props {
 		if pr.Default != nil {
 			si.props[pr.Name] = pr.Default
 		}
@@ -235,7 +235,7 @@ type resolver struct {
 // testParam is the test's instance e is, or nil.
 func (r *resolver) testParam(e ir.Expr) *ir.Param {
 	if id, ok := e.(*ir.Ident); ok {
-		if p, ok := id.Sym.(*ir.Param); ok && r.params[p] {
+		if p, ok := id.Sym.In(r.pkg).(*ir.Param); ok && r.params[p] {
 			return p
 		}
 	}
@@ -339,7 +339,7 @@ func repointTestReaches(pkg *ir.Package, reach *testReach, splices []splice, tri
 	// which is what an event restored to it is raised on.
 	receivers := map[*ir.Call]ir.Expr{}
 	for call := range triggers {
-		if call.Func != nil && call.Func.Trigger != "" && len(call.Args) > 0 {
+		if call.Func.In(pkg) != nil && call.Func.In(pkg).Trigger != "" && len(call.Args) > 0 {
 			receivers[call] = call.Args[0].Value
 		}
 	}
@@ -407,7 +407,7 @@ func repointTestReaches(pkg *ir.Package, reach *testReach, splices []splice, tri
 					return x.Operand, nil
 				}
 				if v := si.vars[x.Field]; v != nil {
-					return &ir.Ident{Name: v.Name, Type: x.Type, Sym: v}, ir.SkipDir
+					return &ir.Ident{Name: v.Name, Type: x.Type, Sym: ir.SymRef(v)}, ir.SkipDir
 				}
 				if e := si.props[x.Field]; e != nil && si.nodes[x.Field] == nil {
 					return ir.CloneExprSharingDecls(e), ir.SkipDir
@@ -432,22 +432,22 @@ func repointTestReaches(pkg *ir.Package, reach *testReach, splices []splice, tri
 // that renders it, and onto what renders the chooser, `c.inner.pick.change`.
 func (r *resolver) repointCall(c *ir.Call, fail func(ir.Expr, string, ...any)) {
 	for range 16 {
-		was := c.Func
+		was := c.Func.In(r.pkg)
 		r.repointCallOnce(c, fail)
-		if c.Func == was {
+		if c.Func.In(r.pkg) == was {
 			// A copy a later splice copied again -- the trigger a select's
 			// splice copied onto chooser, and chooser's splice onto what
 			// renders it -- where the test names the node itself, as one
 			// flattened onto the root: the one copy of the copy.
-			next := r.copies()[c.Func]
-			if len(next) != 1 && c.Func != nil && c.Func.Trigger != "" {
-				next = r.keptCopies(c.Func)
+			next := r.copies()[c.Func.In(r.pkg)]
+			if len(next) != 1 && c.Func.In(r.pkg) != nil && c.Func.In(r.pkg).Trigger != "" {
+				next = r.keptCopies(c.Func.In(r.pkg))
 			}
-			if len(next) == 1 && c.Func != nil {
+			if len(next) == 1 && c.Func.In(r.pkg) != nil {
 				if r.onModel(next[0]) {
 					r.onInstance(c)
 				}
-				c.Func = next[0]
+				c.Func = ir.RefTo(next[0])
 				continue
 			}
 			return
@@ -499,7 +499,7 @@ func (r *resolver) onInstance(c *ir.Call) {
 		if inst := r.instance(c.Receiver); inst != nil {
 			c.Receiver = inst
 		}
-	case len(c.Args) > 0 && len(c.Func.Params) > 0 && c.Func.Params[0].Receiver:
+	case len(c.Args) > 0 && len(c.Func.In(r.pkg).Params) > 0 && c.Func.In(r.pkg).Params[0].Receiver:
 		if inst := r.instance(c.Args[0].Value); inst != nil {
 			c.Args = slices.Clone(c.Args)
 			c.Args[0].Value = inst
@@ -525,11 +525,11 @@ func (r *resolver) copies() map[*ir.Func][]*ir.Func {
 }
 
 func (r *resolver) repointCallOnce(c *ir.Call, fail func(ir.Expr, string, ...any)) {
-	if c.Func == nil || c.Event != "" {
+	if c.Func.In(r.pkg) == nil || c.Event != "" {
 		return
 	}
 	recv, asArg := c.Receiver, false
-	if recv == nil && len(c.Args) > 0 && len(c.Func.Params) > 0 && c.Func.Params[0].Receiver {
+	if recv == nil && len(c.Args) > 0 && len(c.Func.In(r.pkg).Params) > 0 && c.Func.In(r.pkg).Params[0].Receiver {
 		recv, asArg = c.Args[0].Value, true
 	}
 	if recv == nil {
@@ -537,15 +537,15 @@ func (r *resolver) repointCallOnce(c *ir.Call, fail func(ir.Expr, string, ...any
 	}
 	si := r.instOf(recv)
 	if si == nil {
-		r.refuseUnspliced(recv, c.Func.Name, fail)
+		r.refuseUnspliced(recv, c.Func.In(r.pkg).Name, fail)
 		return
 	}
-	clone := si.funcs[c.Func]
+	clone := si.funcs[c.Func.In(r.pkg)]
 	if clone == nil {
 		// A component copied for one site (passTestReach) holds a copy of
 		// each of its funcs, which a test still names by the original.
 		for from, to := range si.funcs {
-			if from.Name == c.Func.Name {
+			if from.Name == c.Func.In(r.pkg).Name {
 				clone = to
 			}
 		}
@@ -553,7 +553,7 @@ func (r *resolver) repointCallOnce(c *ir.Call, fail func(ir.Expr, string, ...any
 	if clone == nil {
 		return
 	}
-	c.Func = clone
+	c.Func = ir.RefTo(clone)
 	// A clone spliced into the package body is no method of anything any
 	// more (dropReceiver), and is called with nothing in the receiver's place.
 	if len(clone.Params) == 0 || !clone.Params[0].Receiver {
@@ -783,7 +783,7 @@ func nameInstance(pkg *ir.Package, fn *ir.Func, recv ir.Expr) ir.Expr {
 	}
 	var sites []*ir.NodeInst
 	_ = ir.Walk(pkg, func(n ir.Node) error {
-		if ni, ok := n.(*ir.NodeInst); ok && ni.Component != nil && slices.Contains(ni.Component.Funcs, fn) {
+		if ni, ok := n.(*ir.NodeInst); ok && ni.Component.In(pkg) != nil && slices.Contains(ni.Component.In(pkg).Funcs, fn) {
 			sites = append(sites, ni)
 		}
 		return nil
@@ -795,7 +795,7 @@ func nameInstance(pkg *ir.Package, fn *ir.Func, recv ir.Expr) ir.Expr {
 	sites[0].ID = id
 	read := *sel
 	read.Field = id
-	t := sites[0].Component.SymType()
+	t := sites[0].Component.In(pkg).SymType()
 	for range at {
 		t = ir.ListOf(t)
 	}
@@ -839,7 +839,7 @@ func unreachedTrigger(event string) string {
 // wrote so the rest of the build reads as written.
 func restoreUnreachedTriggers(pkg *ir.Package, root *ir.Component, triggers map[*ir.Call]ir.Call, receivers map[*ir.Call]ir.Expr, valueTriggers bool, fail func(ir.Expr, string, ...any)) {
 	for call, was := range triggers {
-		fn := call.Func
+		fn := call.Func.In(pkg)
 		if fn == nil || fn.Trigger == "" || slices.Contains(pkg.Funcs, fn) || root != nil && slices.Contains(root.Funcs, fn) {
 			continue
 		}

@@ -70,7 +70,7 @@ func targetNode(uri string, tier ir.BuiltinKind) (*command, error) {
 func commandIn(stmts []ir.Stmt, kind ir.BuiltinKind) *ir.EventHandler {
 	for _, st := range stmts {
 		ni, ok := st.(*ir.NodeInst)
-		if !ok || ni.Component == nil || ni.Component.Builtin != kind {
+		if !ok || ni.Component.Raw == nil || ni.Component.Raw.Builtin != kind {
 			continue
 		}
 		for i := range ni.Handlers {

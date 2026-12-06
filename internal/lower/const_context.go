@@ -418,27 +418,27 @@ type constWalker struct {
 func (w *constWalker) find(n ir.Node, sc ir.DynScope) error {
 	switch x := n.(type) {
 	case *ir.NodeInst:
-		if x.Component != nil && w.s.readsAnyConst(x.Component) {
-			w.o.useComp(x.Component, sc)
+		if x.Component.Raw != nil && w.s.readsAnyConst(x.Component.Raw) {
+			w.o.useComp(x.Component.Raw, sc)
 		}
 	case *ir.Call:
 		if fn := calledFunc(x); fn != nil && w.s.readsAnyConstFunc(fn) {
 			w.o.useFunc(fn, sc)
 		}
-		if calledFunc(x) != x.Func {
+		if calledFunc(x) != x.Func.Raw {
 			w.bareCallee = x.Callee
 		}
 	case *ir.ContextRead:
-		if x.Ref.Const {
+		if x.Ref.Raw.Const {
 			return ir.SkipDir
 		}
 	case *ir.Ident:
-		if fn, ok := x.Sym.(*ir.Func); ok && ir.Expr(x) != w.bareCallee && w.s.readsAnyConstFunc(fn) {
+		if fn, ok := x.Sym.Raw.(*ir.Func); ok && ir.Expr(x) != w.bareCallee && w.s.readsAnyConstFunc(fn) {
 			w.o.useFunc(fn, sc)
 		}
 	case *ir.Closure:
-		if w.s.readsAnyConstFunc(x.Func) {
-			w.o.useFunc(x.Func, sc)
+		if w.s.readsAnyConstFunc(x.Func.Raw) {
+			w.o.useFunc(x.Func.Raw, sc)
 		}
 	}
 	return nil
@@ -452,42 +452,42 @@ func (w *constWalker) rewrite(n ir.Node, sc ir.DynScope) (ir.Node, error) {
 	case *ir.NodeInst:
 		// The walk binds the slots by the component it found here, before this
 		// repoints it: a clone shares the original's slot structure.
-		if orig := x.Component; orig != nil && w.s.readsAnyConst(orig) {
-			x.Component = w.s.specComponent(orig, sc)
+		if orig := x.Component.Raw; orig != nil && w.s.readsAnyConst(orig) {
+			x.Component = ir.RefTo(w.s.specComponent(orig, sc))
 		}
 
 	case *ir.Call:
 		if fn := calledFunc(x); fn != nil && w.s.readsAnyConstFunc(fn) {
 			sp := w.s.specFunc(fn, sc)
-			if x.Func != nil {
-				x.Func = sp
+			if x.Func.Raw != nil {
+				x.Func = ir.RefTo(sp)
 			} else if id, ok := x.Callee.(*ir.Ident); ok {
-				id.Sym = sp
+				id.Sym = ir.SymRef(sp)
 				id.Name = sp.Name
 			}
 		}
-		if calledFunc(x) != x.Func {
+		if calledFunc(x) != x.Func.Raw {
 			w.bareCallee = x.Callee
 		}
 
 	case *ir.ContextRead:
-		if x.Ref.Const {
-			v, _ := sc.Value(x.Ref)
+		if x.Ref.Raw.Const {
+			v, _ := sc.Value(x.Ref.Raw)
 			return ir.CloneExprSharingDecls(v), ir.SkipDir
 		}
 
 	case *ir.Ident:
 		// A function taken as a value is bound where it is taken: specialize it
 		// to the const values in scope here.
-		if fn, ok := x.Sym.(*ir.Func); ok && ir.Expr(x) != w.bareCallee && w.s.readsAnyConstFunc(fn) {
+		if fn, ok := x.Sym.Raw.(*ir.Func); ok && ir.Expr(x) != w.bareCallee && w.s.readsAnyConstFunc(fn) {
 			sp := w.s.specFunc(fn, sc)
-			x.Sym = sp
+			x.Sym = ir.SymRef(sp)
 			x.Name = sp.Name
 		}
 
 	case *ir.Closure:
-		if w.s.readsAnyConstFunc(x.Func) {
-			x.Func = w.s.specFunc(x.Func, sc)
+		if w.s.readsAnyConstFunc(x.Func.Raw) {
+			x.Func = ir.RefTo(w.s.specFunc(x.Func.Raw, sc))
 		}
 	}
 	return n, nil
@@ -499,13 +499,13 @@ func spliceConstProviders(stmts []ir.Stmt) []ir.Stmt {
 	return ir.RewriteBlocks(stmts, func(block []ir.Stmt) []ir.Stmt {
 		if !slices.ContainsFunc(block, func(s ir.Stmt) bool {
 			p, ok := s.(*ir.ContextProvider)
-			return ok && p.Ref.Const
+			return ok && p.Ref.Raw.Const
 		}) {
 			return block
 		}
 		out := make([]ir.Stmt, 0, len(block))
 		for _, st := range block {
-			if p, ok := st.(*ir.ContextProvider); ok && p.Ref.Const {
+			if p, ok := st.(*ir.ContextProvider); ok && p.Ref.Raw.Const {
 				out = append(out, p.Children...)
 				continue
 			}

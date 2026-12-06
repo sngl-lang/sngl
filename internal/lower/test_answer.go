@@ -56,8 +56,8 @@ func markedContext(pkg *ir.Package, kind ir.BuiltinKind) *ir.Context {
 	}
 	for _, r := range roots {
 		_ = ir.Walk(r, func(n ir.Node) error {
-			if rd, ok := n.(*ir.ContextRead); ok && rd.Ref != nil && rd.Ref.Builtin == kind {
-				found = rd.Ref
+			if rd, ok := n.(*ir.ContextRead); ok && rd.Ref.In(pkg) != nil && rd.Ref.In(pkg).Builtin == kind {
+				found = rd.Ref.In(pkg)
 				return ir.SkipAll
 			}
 			return nil
@@ -96,15 +96,15 @@ func setContextOf(t *ir.Param) *ir.Func {
 
 // setContextCall is `t.setContext(ctx, fn)`.
 func setContextCall(set *ir.Func, t *ir.Param, ctx *ir.Context, fn *ir.Func) ir.Stmt {
-	value := &ir.Conversion{Type: ctx.Typ, Operand: &ir.Ident{Name: fn.Name, Type: fn.SymType(), Sym: fn}}
+	value := &ir.Conversion{Type: ctx.Typ, Operand: &ir.Ident{Name: fn.Name, Type: fn.SymType(), Sym: ir.SymRef(fn)}}
 	return &ir.CallStmt{Call: &ir.Call{
 		Type:        ir.TypVoid,
-		Func:        set,
+		Func:        ir.RefTo(set),
 		ReceiverArg: true,
 		TypeArgs:    []*ir.Type{ctx.Typ},
 		Args: []ir.CallArg{
-			{Value: &ir.Ident{Name: t.Name, Type: t.Type, Sym: t}},
-			{Name: "ctx", Value: &ir.ContextRead{Ref: ctx, Typ: ctx.Typ}},
+			{Value: &ir.Ident{Name: t.Name, Type: t.Type, Sym: ir.SymRef(t)}},
+			{Name: "ctx", Value: &ir.ContextRead{Ref: ir.RefTo(ctx), Typ: ctx.Typ}},
 			{Name: "value", Value: value},
 		},
 	}}

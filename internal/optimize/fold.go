@@ -49,10 +49,10 @@ func foldExpr(e ir.Expr, ctx *evalCtx) ir.Expr {
 			}
 		}
 		if inlined := inlineCall(call, ctx); inlined != nil {
-			if ctx != nil && call.Func != nil {
-				ctx.inliningFuncs[call.Func] = true
+			if ctx != nil && call.Func.In(ctx.pkg) != nil {
+				ctx.inliningFuncs[call.Func.In(ctx.pkg)] = true
 				result := foldExpr(inlined, ctx)
-				delete(ctx.inliningFuncs, call.Func)
+				delete(ctx.inliningFuncs, call.Func.In(ctx.pkg))
 				return result
 			}
 			return foldExpr(inlined, ctx)
@@ -147,9 +147,9 @@ func foldExpr(e ir.Expr, ctx *evalCtx) ir.Expr {
 		// twice may have folded to one it will: `s == blank ? modifier : …`
 		// is `modifier` once s is the blank Style.
 		if inlined := inlineCall(x, ctx); inlined != nil {
-			if x.Func != nil {
-				ctx.inliningFuncs[x.Func] = true
-				defer delete(ctx.inliningFuncs, x.Func)
+			if x.Func.In(ctx.pkg) != nil {
+				ctx.inliningFuncs[x.Func.In(ctx.pkg)] = true
+				defer delete(ctx.inliningFuncs, x.Func.In(ctx.pkg))
 			}
 			return foldExpr(inlined, ctx)
 		}
@@ -185,8 +185,8 @@ func foldExpr(e ir.Expr, ctx *evalCtx) ir.Expr {
 			// Select left standing reaches codegen as a dangling reference once
 			// the inliner has spliced the instance away. A widget's is
 			// passNodePropReads', which asks what its primitive keeps.
-			if v, ok := id.Sym.(*ir.Var); ok && v.NodeHandle {
-				if win := ctx.nodeForHandle(v); win != nil && oneWayProp(win.Component, x.Field) {
+			if v, ok := id.Sym.In(ctx.pkg).(*ir.Var); ok && v.NodeHandle {
+				if win := ctx.nodeForHandle(v); win != nil && oneWayProp(win.Component.In(ctx.pkg), x.Field) {
 					if val := win.Prop(x.Field); val != nil {
 						// Folded again, and against *this* context: the read
 						// may sit in an unrolled loop body where the loop
@@ -271,8 +271,8 @@ func foldExpr(e ir.Expr, ctx *evalCtx) ir.Expr {
 			x.Func.Block = foldStmts(x.Func.Block, ctx)
 		}
 	case *ir.Closure:
-		if x.Func != nil {
-			x.Func.Block = foldStmts(x.Func.Block, ctx)
+		if x.Func.In(ctx.pkg) != nil {
+			x.Func.In(ctx.pkg).Block = foldStmts(x.Func.In(ctx.pkg).Block, ctx)
 		}
 	case *ir.ContextRead, *ir.SlotEmpty:
 		// No subexpressions.
@@ -303,7 +303,7 @@ func foldExpr(e ir.Expr, ctx *evalCtx) ir.Expr {
 func foldStmts(stmts []ir.Stmt, ctx *evalCtx) []ir.Stmt {
 	var out []ir.Stmt
 	for _, s := range stmts {
-		if ni, ok := s.(*ir.NodeInst); ok && ni.Component != nil {
+		if ni, ok := s.(*ir.NodeInst); ok && ni.Component.In(ctx.pkg) != nil {
 			if inlined := inlineComponentCall(ni, ctx); inlined != nil {
 				out = append(out, inlined...)
 				continue
@@ -368,7 +368,7 @@ func initTernaryTemp(out, branch []ir.Stmt) []ir.Stmt {
 	if !ok || !ok2 || decl.Init != nil || set.Op != ast.AssignSet {
 		return append(out, branch...)
 	}
-	if id, ok := set.Target.(*ir.Ident); !ok || id.Sym == nil || id.Sym != decl.Sym {
+	if id, ok := set.Target.(*ir.Ident); !ok || id.Sym.Raw == nil || id.Sym.Raw != decl.Sym {
 		return append(out, branch...)
 	}
 	// The branch's own hoists compute the value, so the declaration moves
@@ -431,9 +431,9 @@ func foldStmt(s ir.Stmt, ctx *evalCtx) ir.Stmt {
 				n.Call.ErrorHandler.Func.Block = foldStmts(n.Call.ErrorHandler.Func.Block, ctx)
 			}
 			if inlined := inlineCallStmt(n.Call, ctx); inlined != nil {
-				if ctx != nil && n.Call.Func != nil {
-					ctx.inliningFuncs[n.Call.Func] = true
-					defer delete(ctx.inliningFuncs, n.Call.Func)
+				if ctx != nil && n.Call.Func.In(ctx.pkg) != nil {
+					ctx.inliningFuncs[n.Call.Func.In(ctx.pkg)] = true
+					defer delete(ctx.inliningFuncs, n.Call.Func.In(ctx.pkg))
 				}
 				return foldStmt(inlined, ctx)
 			}
@@ -752,7 +752,7 @@ func droppable(e ir.Expr) bool {
 		if !isCall {
 			return nil
 		}
-		if call.Func == nil || call.Func.Purity != ir.PurityPure || call.ErrorMode != ir.ErrorNone {
+		if call.Func.Raw == nil || call.Func.Raw.Purity != ir.PurityPure || call.ErrorMode != ir.ErrorNone {
 			ok = false
 		}
 		return nil
@@ -870,7 +870,7 @@ func isRef(e ir.Expr) bool {
 // copy of the declaration's default.
 func literalField(x *ir.Select) ir.Expr {
 	sl, ok := x.Operand.(*ir.StructLit)
-	if !ok || sl.Def == nil {
+	if !ok || sl.Def.Raw == nil {
 		return nil
 	}
 	var found ir.Expr
@@ -896,7 +896,7 @@ func literalField(x *ir.Select) ir.Expr {
 // at one type, and nil otherwise. A list of strings formatted or joined is
 // one: each item's format is the item (`list.format`).
 func identityMap(call *ir.Call) ir.Expr {
-	if call.Func == nil || call.Func.Intrinsic != "list.map" || len(call.Args) != 2 {
+	if call.Func.Raw == nil || call.Func.Raw.Intrinsic != "list.map" || len(call.Args) != 2 {
 		return nil
 	}
 	lam, ok := call.Args[1].Value.(*ir.Lambda)
@@ -908,7 +908,7 @@ func identityMap(call *ir.Call) ir.Expr {
 		return nil
 	}
 	id, ok := ret.Value.(*ir.Ident)
-	if !ok || id.Sym != ir.Symbol(lam.Func.Params[0]) {
+	if !ok || id.Sym.Raw != ir.Symbol(lam.Func.Params[0]) {
 		return nil
 	}
 	list := call.Args[0].Value
@@ -926,14 +926,14 @@ func identityMap(call *ir.Call) ir.Expr {
 // builtin const, which C spelled as the identifier `false_`. A literal the
 // fold evaluates whole keeps such a field for the same reason (HoldsOmitted).
 func unfoldedDefaults(x *ir.StructLit, ctx *evalCtx) []ir.FieldInit {
-	if x.Def == nil || x.Def.Foreign.Name != "" && !x.Def.Foreign.Marked {
+	if x.Def.In(ctx.pkg) == nil || x.Def.In(ctx.pkg).Foreign.Name != "" && !x.Def.In(ctx.pkg).Foreign.Marked {
 		return nil
 	}
 	if slices.ContainsFunc(x.Fields, func(f ir.FieldInit) bool { return f.Spread }) {
 		return nil
 	}
 	var out []ir.FieldInit
-	for _, d := range x.Def.Fields {
+	for _, d := range x.Def.In(ctx.pkg).Fields {
 		if d.DefaultFolded() || slices.ContainsFunc(x.Fields, func(f ir.FieldInit) bool { return f.Name == d.Name }) {
 			continue
 		}

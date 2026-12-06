@@ -29,7 +29,7 @@ func init() {
 // sngl:settings' store intrinsics, and reports whether n was one.
 func (c *Context) codecIntrinsic(n *ir.Call) (string, bool) {
 	arg := func(i int) string { return c.EvalExpr(n.Args[i].Value) }
-	switch n.Func.Intrinsic {
+	switch n.Func.Raw.Intrinsic {
 	case "http.pathEscape":
 		return "sngl_path_escape(" + arg(0) + ")", true
 	case "settings._persistent":
@@ -43,7 +43,7 @@ func (c *Context) codecIntrinsic(n *ir.Call) (string, bool) {
 		return "", false
 	}
 	t, format, _ := ir.CodecCall(n)
-	switch n.Func.Intrinsic {
+	switch n.Func.Raw.Intrinsic {
 	case ir.JSONDecodeIntrinsic:
 		return c.decodeCall(n, t) + "(" + arg(0) + ")", true
 	case ir.JSONEncodeIntrinsic:
@@ -388,13 +388,13 @@ func (c *Context) requestCall(n *ir.Call, t *ir.Type, format ir.CodecFormat) str
 		fmt.Fprintf(&b, "\t(void)%s;\n", h)
 	}
 	method := `"GET"`
-	if n.Func.Intrinsic == ir.HTTPSendIntrinsic {
+	if n.Func.Raw.Intrinsic == ir.HTTPSendIntrinsic {
 		method = "__snglMethod.ptr"
 		m := at.ArgFor("method")
 		// NoEnum made the argument its ordinal; the parameter still names
 		// the enum.
 		var ed *ir.EnumDef
-		for _, p := range n.Func.Params {
+		for _, p := range n.Func.Raw.Params {
 			if p.Name == "method" && p.Type != nil {
 				ed, _ = p.Type.Decl.(*ir.EnumDef)
 			}

@@ -48,11 +48,11 @@ func namesImageFrame(class ir.Expr) bool {
 }
 
 func isImageSource(n *ir.NodeInst) bool {
-	return n != nil && n.Component != nil && ir.IsImageSourceFamily(n.Component.Family)
+	return n != nil && n.Component.Raw != nil && ir.IsImageSourceFamily(n.Component.Raw.Family.Raw)
 }
 
 func isImageDrawing(n *ir.NodeInst) bool {
-	return n != nil && n.Component != nil && n.Component.Intrinsic == imageDrawingIntrinsic
+	return n != nil && n.Component.Raw != nil && n.Component.Raw.Intrinsic == imageDrawingIntrinsic
 }
 
 // elementTag is the tag a primitive names in place of its own name.
@@ -130,7 +130,7 @@ func createdSources(roots ...any) map[string]string {
 				return nil
 			}
 			c, ok := lv.Init.(*ir.Call)
-			if !ok || c.Func == nil || c.Func.Intrinsic != ir.NodeOpCreateNode || len(c.Args) == 0 {
+			if !ok || c.Func.Raw == nil || c.Func.Raw.Intrinsic != ir.NodeOpCreateNode || len(c.Args) == 0 {
 				return nil
 			}
 			if tag, ok := codegen.IRLiteralString(c.Args[0].Value); ok && (tag == imageURLElement || tag == imageDrawingElement) {

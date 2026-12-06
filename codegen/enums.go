@@ -107,7 +107,7 @@ func collectUsedEnums(pkg *ir.Package) []*ir.EnumDef {
 				return nil
 			}
 		case *ir.StructLit:
-			if x.Def != nil && x.Def.PkgPath() != "" && !declared[x.Def] {
+			if x.Def.In(pkg) != nil && x.Def.In(pkg).PkgPath() != "" && !declared[x.Def.In(pkg)] {
 				return ir.SkipDir
 			}
 		case *ir.LocalVar:

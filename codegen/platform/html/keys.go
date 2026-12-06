@@ -141,7 +141,7 @@ func dropUnheardKeys(pkg *ir.Package) {
 			}
 		case *ir.CallStmt:
 			c := v.Call
-			if c == nil || c.Func == nil || c.Func.Intrinsic != ir.NodeOpAttachHandler || len(c.Args) == 0 {
+			if c == nil || c.Func.In(pkg) == nil || c.Func.In(pkg).Intrinsic != ir.NodeOpAttachHandler || len(c.Args) == 0 {
 				return nil
 			}
 			for _, a := range c.Args[1:] {
@@ -177,7 +177,7 @@ func opOnUnheard(s ir.Stmt, unheard map[string]bool) bool {
 			return unheard[identName(sel.Operand)]
 		}
 	case *ir.CallStmt:
-		if v.Call == nil || v.Call.Func == nil || v.Call.Func.Intrinsic == "" {
+		if v.Call == nil || v.Call.Func.Raw == nil || v.Call.Func.Raw.Intrinsic == "" {
 			return false
 		}
 		for _, a := range v.Call.Args {
@@ -285,7 +285,7 @@ func dropUnpreventedPresses(pkg *ir.Package) {
 	}
 	empty := func(s ir.Stmt) bool {
 		v, ok := s.(*ir.CallStmt)
-		if !ok || v.Call == nil || v.Call.Func == nil || v.Call.Func.Intrinsic != ir.NodeOpAttachHandler || len(v.Call.Args) < 3 {
+		if !ok || v.Call == nil || v.Call.Func.In(pkg) == nil || v.Call.Func.In(pkg).Intrinsic != ir.NodeOpAttachHandler || len(v.Call.Args) < 3 {
 			return false
 		}
 		event, ok := codegen.IRLiteralString(v.Call.Args[1].Value)

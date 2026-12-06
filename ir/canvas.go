@@ -41,9 +41,9 @@ func RestSlotFamily(comp *Component) *Component {
 // a canvas, not a rect. A shape's own children are drawn by the emitter that
 // draws it, so only the outermost host is a drawing.
 func IsShapeContainer(ni *NodeInst) bool {
-	return ni != nil && ni.Component != nil &&
-		!IsShapeFamily(ni.Component.Family) &&
-		IsShapeFamily(RestSlotFamily(ni.Component))
+	return ni != nil && ni.Component.Raw != nil &&
+		!IsShapeFamily(ni.Component.Raw.Family.Raw) &&
+		IsShapeFamily(RestSlotFamily(ni.Component.Raw))
 }
 
 // IsFamilyGenericNode reports whether a node's declaration belongs to no family,
@@ -54,7 +54,7 @@ func IsShapeContainer(ni *NodeInst) bool {
 // paints nothing, so the draw walk keeps it as a child rather than painting
 // it, and it is not a shape, so the widget walks skip it too.
 func IsFamilyGenericNode(n *NodeInst) bool {
-	return n != nil && n.Component != nil && n.Component.Family == nil
+	return n != nil && n.Component.Raw != nil && n.Component.Raw.Family.Raw == nil
 }
 
 // WidgetChildren is what a walk over the *widget* tree sees beneath a node.
@@ -94,5 +94,5 @@ const (
 // IsImageSourceHost reports whether a shape primitive paints the image source
 // its rest slot holds.
 func IsImageSourceHost(comp *Component) bool {
-	return comp != nil && comp.Intrinsic != "" && IsShapeFamily(comp.Family) && IsImageSourceFamily(RestSlotFamily(comp))
+	return comp != nil && comp.Intrinsic != "" && IsShapeFamily(comp.Family.Raw) && IsImageSourceFamily(RestSlotFamily(comp))
 }

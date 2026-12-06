@@ -41,10 +41,10 @@ func generateIntrinsic(_ *buildhost.Recorder, call *ir.Call, args []any) (any, e
 	for k, v := range read {
 		files[k], _ = v.(string)
 	}
-	if call == nil || call.Func == nil || call.Func.Return == nil {
+	if call == nil || call.Func.Raw == nil || call.Func.Raw.Return == nil {
 		return nil, errors.New("sql.generate: no declared return type")
 	}
-	def, _ := call.Func.Return.Decl.(*ir.StructDef)
+	def, _ := call.Func.Raw.Return.Decl.(*ir.StructDef)
 	if def == nil {
 		return nil, errors.New("sql.generate: the declared return type is no struct")
 	}
@@ -56,7 +56,7 @@ func generateIntrinsic(_ *buildhost.Recorder, call *ir.Call, args []any) (any, e
 	for i, n := range p.Notes {
 		notes[i] = n
 	}
-	pkg := interp.NewStruct(def, call.Func.Return)
+	pkg := interp.NewStruct(def, call.Func.Raw.Return)
 	pkg.Set("file", FileName(from))
 	pkg.Set("source", p.Source)
 	pkg.Set("notes", notes)

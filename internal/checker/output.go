@@ -105,9 +105,9 @@ func (c *checker) unregisteredTargetNode(name string, depth int) *ir.Component {
 		return comp
 	}
 	langTree, platTree := c.buildFamilies()
-	comp := &ir.Component{Name: name, Family: platTree, Gen: &ir.GenCaps{TargetName: name}}
+	comp := &ir.Component{Name: name, Family: ir.RefTo(platTree), Gen: &ir.GenCaps{TargetName: name}}
 	if depth == 1 {
-		comp.Family = langTree
+		comp.Family = ir.RefTo(langTree)
 		comp.ChildrenType = &ir.Type{Kind: ir.TypeList, Elems: []*ir.Type{ir.TypInvalid}}
 	}
 	if c.synthTargets == nil {
@@ -156,19 +156,19 @@ func (c *checker) collectOutputs(root *ir.NodeInst) {
 	langTree, platTree := c.buildFamilies()
 	for _, langStmt := range root.Children {
 		langNode, ok := langStmt.(*ir.NodeInst)
-		if !ok || langNode.Component == nil || langNode.Component.Family != langTree {
+		if !ok || langNode.Component.In(c.pkg) == nil || langNode.Component.In(c.pkg).Family.In(c.pkg) != langTree {
 			continue
 		}
 		for _, platStmt := range langNode.Children {
 			platNode, ok := platStmt.(*ir.NodeInst)
-			if !ok || platNode.Component == nil || platNode.Component.Family != platTree {
+			if !ok || platNode.Component.In(c.pkg) == nil || platNode.Component.In(c.pkg).Family.In(c.pkg) != platTree {
 				continue
 			}
 			out := &ir.Output{
-				Lang:     targetName(langNode.Component),
-				Platform: targetName(platNode.Component),
-				LangComp: langNode.Component,
-				PlatComp: platNode.Component,
+				Lang:     targetName(langNode.Component.In(c.pkg)),
+				Platform: targetName(platNode.Component.In(c.pkg)),
+				LangComp: langNode.Component.In(c.pkg),
+				PlatComp: platNode.Component.In(c.pkg),
 				Options:  outputOptions(root, langNode, platNode),
 			}
 			for i := range platNode.Handlers {
@@ -193,7 +193,7 @@ func (c *checker) collectOutputs(root *ir.NodeInst) {
 // from `output(test = true) { go { bubbletea(tests = false) } }`.
 func outputOptions(nodes ...*ir.NodeInst) *ir.StructLit {
 	def := &ir.StructDef{Name: "Options"}
-	lit := &ir.StructLit{Def: def, Type: &ir.Type{Kind: ir.TypeStruct, Decl: def}}
+	lit := &ir.StructLit{Def: ir.RefTo(def), Type: &ir.Type{Kind: ir.TypeStruct, Decl: def}}
 	set := func(name string, value ir.Expr, pos ast.Pos) {
 		for i := range lit.Fields {
 			if lit.Fields[i].Name == name {
@@ -212,8 +212,8 @@ func outputOptions(nodes ...*ir.NodeInst) *ir.StructLit {
 		return false
 	}
 	for _, n := range nodes {
-		if n.Component != nil {
-			for _, p := range n.Component.Props {
+		if n.Component.Raw != nil {
+			for _, p := range n.Component.Raw.Props {
 				if findField(def, p.Name) == nil {
 					def.Fields = append(def.Fields, &ir.StructField{Name: p.Name, Type: p.Type, Default: p.Default})
 				}
@@ -304,7 +304,7 @@ func targetName(node *ir.Component) string {
 func asksBuild(e ir.Expr, memo map[*ir.Func]bool) bool {
 	found := false
 	ir.Walk(e, func(n ir.Node) error {
-		if c, ok := n.(*ir.Call); ok && ir.IsBuildCall(c.Func, memo) {
+		if c, ok := n.(*ir.Call); ok && ir.IsBuildCall(c.Func.Raw, memo) {
 			found = true
 			return ir.SkipAll
 		}

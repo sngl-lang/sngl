@@ -89,7 +89,7 @@ func findLoopVar(fs *ir.For, name string) *ir.LoopVar {
 	var found *ir.LoopVar
 	_ = ir.WalkExprs(fs.Body, func(e ir.Expr) error {
 		if id, ok := e.(*ir.Ident); ok {
-			if lv, ok := id.Sym.(*ir.LoopVar); ok && lv.Name == name {
+			if lv, ok := id.Sym.Raw.(*ir.LoopVar); ok && lv.Name == name {
 				found = lv
 			}
 		}

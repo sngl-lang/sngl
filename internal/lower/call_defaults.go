@@ -34,7 +34,7 @@ func lowerCallDefaults(pkg *ir.Package, _ Features, _ Options) error {
 // receiver first and unnamed. A component method's receiver is implicit at a
 // call in its own body and is left for passNoImplicitRecv.
 func fillDefaults(c *ir.Call) {
-	fn := c.Func
+	fn := c.Func.Raw
 	if fn != nil && fn.Intrinsic != "" && len(fn.Block) == 0 {
 		fillContextDefaults(c)
 		return
@@ -68,7 +68,7 @@ func fillDefaults(c *ir.Call) {
 // a context is read where the call is, which is where passContext finds it.
 // sngl:http's `hook = answer` is one.
 func fillContextDefaults(c *ir.Call) {
-	for _, p := range c.Func.Params {
+	for _, p := range c.Func.Raw.Params {
 		if p.Default == nil || p.Receiver || c.ArgFor(p.Name) != nil || !readsContext(p.Default) {
 			continue
 		}

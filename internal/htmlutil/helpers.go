@@ -55,12 +55,12 @@ func ColorExprToCSS(e ir.Expr) (string, bool) {
 // folding drops the StructLit's Type/Def, so ir.IsColorStruct can't be relied
 // on by codegen. Returns ok=false when the literal isn't a color shape.
 func colorStructToCSS(sl *ir.StructLit) (string, bool) {
-	if sl.Def == nil && sl.Type == nil {
+	if sl.Def.Raw == nil && sl.Type == nil {
 		// Untyped struct: only treat as color when shaped exactly like one.
 		if len(sl.Fields) < 3 || len(sl.Fields) > 4 {
 			return "", false
 		}
-	} else if !ir.IsColorStruct(sl.Type) && !(sl.Def != nil && sl.Def.Name == "color") {
+	} else if !ir.IsColorStruct(sl.Type) && !(sl.Def.Raw != nil && sl.Def.Raw.Name == "color") {
 		return "", false
 	}
 	ch := map[string]int{"a": 255}

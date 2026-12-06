@@ -235,7 +235,7 @@ func (st *ownedStateRun) derive(c *ir.Component) map[*ir.Func]*ir.Var {
 		*helper = *fn
 		helper.Name = "__own_" + fn.Name
 		keep = append(keep, helper)
-		compute[fn] = func() ir.Expr { return &ir.Call{Type: helper.Return, Func: helper} }
+		compute[fn] = func() ir.Expr { return &ir.Call{Type: helper.Return, Func: ir.RefTo(helper)} }
 	}
 	c.Funcs = append(slices.DeleteFunc(c.Funcs, func(f *ir.Func) bool { return cells[f] != nil }), keep...)
 	for _, fn := range fns {
@@ -257,7 +257,7 @@ func (st *ownedStateRun) derive(c *ir.Component) map[*ir.Func]*ir.Var {
 			continue
 		}
 		update := &ir.Assign{
-			Target: &ir.Ident{Name: cell.Name, Sym: cell, Type: cell.Type},
+			Target: &ir.Ident{Name: cell.Name, Sym: ir.SymRef(cell), Type: cell.Type},
 			Value:  compute[fn](),
 		}
 		effects = append(effects, st.effectNode(key, ir.EventHandler{Name: ir.EffectUpdate, Func: &ir.Func{Pkg: fn.Pkg, Block: []ir.Stmt{update}}}))
@@ -278,7 +278,7 @@ func cellIndex(c *ir.Component, fn *ir.Func, reads []ir.Symbol) int {
 		}
 		calls := false
 		_ = ir.Walk(v.Init, func(n ir.Node) error {
-			if call, ok := n.(*ir.Call); ok && call.Func == fn {
+			if call, ok := n.(*ir.Call); ok && call.Func.Raw == fn {
 				calls = true
 				return ir.SkipAll
 			}
@@ -310,7 +310,7 @@ func derivedExpr(fn *ir.Func) ir.Expr {
 	recv := false
 	_ = ir.Walk(ret.Value, func(n ir.Node) error {
 		if id, ok := n.(*ir.Ident); ok {
-			if p, ok := id.Sym.(*ir.Param); ok && p.Receiver {
+			if p, ok := id.Sym.Raw.(*ir.Param); ok && p.Receiver {
 				recv = true
 				return ir.SkipAll
 			}
@@ -335,8 +335,8 @@ func orderByReads(fns []*ir.Func, cells map[*ir.Func]*ir.Var) []*ir.Func {
 		}
 		done[fn] = true
 		_ = ir.Walk(fn.Block, func(n ir.Node) error {
-			if call, ok := n.(*ir.Call); ok && cells[call.Func] != nil {
-				visit(call.Func)
+			if call, ok := n.(*ir.Call); ok && cells[call.Func.Raw] != nil {
+				visit(call.Func.Raw)
 			}
 			return nil
 		})
@@ -352,12 +352,12 @@ func orderByReads(fns []*ir.Func, cells map[*ir.Func]*ir.Var) []*ir.Func {
 // the var: by name in its component, a field of the instance elsewhere.
 func readCell(e ir.Expr, cells map[*ir.Func]*ir.Var) ir.Expr {
 	call, ok := e.(*ir.Call)
-	if !ok || cells[call.Func] == nil {
+	if !ok || cells[call.Func.Raw] == nil {
 		return e
 	}
-	cell := cells[call.Func]
+	cell := cells[call.Func.Raw]
 	if call.Receiver == nil || isReceiverIdent(call.Receiver) {
-		return &ir.Ident{Name: cell.Name, Sym: cell, Type: cell.Type}
+		return &ir.Ident{Name: cell.Name, Sym: ir.SymRef(cell), Type: cell.Type}
 	}
 	return &ir.Select{Operand: call.Receiver, Field: cell.Name, Type: cell.Type}
 }
@@ -367,7 +367,7 @@ func isReceiverIdent(e ir.Expr) bool {
 	if !ok {
 		return false
 	}
-	p, ok := id.Sym.(*ir.Param)
+	p, ok := id.Sym.Raw.(*ir.Param)
 	return ok && p.Receiver
 }
 
@@ -389,7 +389,7 @@ func inputs(c *ir.Component, fn *ir.Func, cells map[*ir.Func]*ir.Var) []ir.Symbo
 		_ = ir.Walk(root, func(n ir.Node) error {
 			switch x := n.(type) {
 			case *ir.Ident:
-				switch s := x.Sym.(type) {
+				switch s := x.Sym.Raw.(type) {
 				case *ir.Param:
 					if slices.ContainsFunc(c.Props, func(p *ir.Prop) bool { return p.Sym == s }) {
 						add(s)
@@ -401,11 +401,11 @@ func inputs(c *ir.Component, fn *ir.Func, cells map[*ir.Func]*ir.Var) []ir.Symbo
 				}
 			case *ir.Call:
 				switch {
-				case cells[x.Func] != nil && x.Func != fn:
-					add(cells[x.Func])
-				case x.Func != nil && !followed[x.Func] && slices.Contains(c.Funcs, x.Func):
-					followed[x.Func] = true
-					visit(x.Func.Block)
+				case cells[x.Func.Raw] != nil && x.Func.Raw != fn:
+					add(cells[x.Func.Raw])
+				case x.Func.Raw != nil && !followed[x.Func.Raw] && slices.Contains(c.Funcs, x.Func.Raw):
+					followed[x.Func.Raw] = true
+					visit(x.Func.Raw.Block)
 				}
 			}
 			return nil
@@ -419,7 +419,7 @@ func inputs(c *ir.Component, fn *ir.Func, cells map[*ir.Func]*ir.Var) []ir.Symbo
 // one read itself, or an anonymous struct of them.
 func (st *ownedStateRun) key(c *ir.Component, reads []ir.Symbol) ir.Expr {
 	read := func(s ir.Symbol) ir.Expr {
-		return &ir.Ident{Name: s.SymName(), Sym: s, Type: s.SymType()}
+		return &ir.Ident{Name: s.SymName(), Sym: ir.RefTo(s), Type: s.SymType()}
 	}
 	switch len(reads) {
 	case 0:
@@ -441,11 +441,11 @@ func (st *ownedStateRun) key(c *ir.Component, reads []ir.Symbol) ir.Expr {
 	}
 	slices.SortStableFunc(fields, func(a, b *ir.StructField) int { return strings.Compare(a.Name, b.Name) })
 	sd := &ir.StructDef{Pkg: c.Pkg, Fields: fields, Anon: true}
-	return &ir.StructLit{Type: sd.SymType(), Def: sd, Fields: inits}
+	return &ir.StructLit{Type: sd.SymType(), Def: ir.RefTo(sd), Fields: inits}
 }
 
 func (st *ownedStateRun) effectNode(key ir.Expr, handlers ...ir.EventHandler) *ir.NodeInst {
-	n := &ir.NodeInst{Name: "effect", Component: st.effectComponent(), Handlers: handlers}
+	n := &ir.NodeInst{Name: "effect", Component: ir.RefTo(st.effectComponent()), Handlers: handlers}
 	if key != nil {
 		n.Props = []ir.Arg{{Name: ir.EffectOn, Value: key}}
 	}
@@ -523,10 +523,10 @@ func (st *ownedStateRun) overwrites(stmts []ir.Stmt) []ir.Stmt {
 // does.
 func (st *ownedStateRun) putIn(s *ir.CallStmt) {
 	call := s.Call
-	if call == nil || call.Func == nil {
+	if call == nil || call.Func.In(st.pkg) == nil {
 		return
 	}
-	switch call.Func.Intrinsic {
+	switch call.Func.In(st.pkg).Intrinsic {
 	case "list.push", "list.insert":
 		last := len(call.Args) - 1
 		if last > 0 {
@@ -563,7 +563,7 @@ func (st *ownedStateRun) overwrite(a *ir.Assign) []ir.Stmt {
 			take := &ir.Assign{Target: identOf(old), Value: &ir.Conversion{Type: old.Type, Operand: ir.CloneExprSharingDecls(a.Target)}}
 			st.written[take] = true
 			had := &ir.If{
-				Cond: &ir.Call{Type: ir.TypBool, Func: ir.IntrinsicMethod("contains", "map.contains", ct, ir.TypBool), Args: []ir.CallArg{{Value: ir.CloneExprSharingDecls(target.Operand)}, {Value: ir.CloneExprSharingDecls(target.Idx)}}},
+				Cond: &ir.Call{Type: ir.TypBool, Func: ir.RefTo(ir.IntrinsicMethod("contains", "map.contains", ct, ir.TypBool)), Args: []ir.CallArg{{Value: ir.CloneExprSharingDecls(target.Operand)}, {Value: ir.CloneExprSharingDecls(target.Idx)}}},
 				Body: []ir.Stmt{take},
 			}
 			val := st.bindNew(a)
@@ -615,19 +615,19 @@ func (st *ownedStateRun) bindIndex(target *ir.Index) ir.Stmt {
 // outside the list takes nothing out.
 func (st *ownedStateRun) takeOut(s *ir.CallStmt) []ir.Stmt {
 	call := s.Call
-	if call == nil || call.Func == nil || len(call.Args) == 0 {
+	if call == nil || call.Func.In(st.pkg) == nil || len(call.Args) == 0 {
 		return nil
 	}
 	list := call.Args[0].Value
 	lt := list.ExprType()
-	if call.Func.Intrinsic == "map.remove" {
+	if call.Func.In(st.pkg).Intrinsic == "map.remove" {
 		return st.takeOutOfMap(s, lt)
 	}
 	if lt == nil || lt.Kind != ir.TypeList || !ir.Owned(lt) {
 		return nil
 	}
 	elem := lt.Elems[0]
-	switch call.Func.Intrinsic {
+	switch call.Func.In(st.pkg).Intrinsic {
 	case "list.clear":
 		return []ir.Stmt{st.release(ir.CloneExprSharingDecls(list)), s}
 	case "list.remove":
@@ -638,7 +638,7 @@ func (st *ownedStateRun) takeOut(s *ir.CallStmt) []ir.Stmt {
 		bound := &ir.LocalVar{Name: idx.Name, Type: ir.TypInt, Init: call.Args[1].Value, Sym: idx}
 		call.Args[1].Value = identOf(idx)
 		old := &ir.Var{Name: st.name("__old"), Type: ir.OptionOf(elem), Synthesized: true}
-		length := &ir.Call{Type: ir.TypInt, Func: ir.IntrinsicMethod("length", "list.length", lt, ir.TypInt), Args: []ir.CallArg{{Value: ir.CloneExprSharingDecls(list)}}}
+		length := &ir.Call{Type: ir.TypInt, Func: ir.RefTo(ir.IntrinsicMethod("length", "list.length", lt, ir.TypInt)), Args: []ir.CallArg{{Value: ir.CloneExprSharingDecls(list)}}}
 		inRange := &ir.Binary{Type: ir.TypBool, Op: ast.BinAnd,
 			Left:  &ir.Binary{Type: ir.TypBool, Op: ast.BinGte, Left: identOf(idx), Right: &ir.Literal{Type: ir.TypInt, Value: "0"}},
 			Right: &ir.Binary{Type: ir.TypBool, Op: ast.BinLt, Left: identOf(idx), Right: length},
@@ -673,7 +673,7 @@ func (st *ownedStateRun) takeOutOfMap(s *ir.CallStmt, mt *ir.Type) []ir.Stmt {
 	take := &ir.Assign{Target: identOf(old), Value: &ir.Conversion{Type: old.Type, Operand: &ir.Index{Type: val, Operand: ir.CloneExprSharingDecls(m), Idx: identOf(key)}}}
 	st.written[take] = true
 	had := &ir.If{
-		Cond: &ir.Call{Type: ir.TypBool, Func: ir.IntrinsicMethod("contains", "map.contains", mt, ir.TypBool), Args: []ir.CallArg{{Value: ir.CloneExprSharingDecls(m)}, {Value: identOf(key)}}},
+		Cond: &ir.Call{Type: ir.TypBool, Func: ir.RefTo(ir.IntrinsicMethod("contains", "map.contains", mt, ir.TypBool)), Args: []ir.CallArg{{Value: ir.CloneExprSharingDecls(m)}, {Value: identOf(key)}}},
 		Body: []ir.Stmt{take},
 	}
 	return []ir.Stmt{
@@ -692,7 +692,7 @@ func (st *ownedStateRun) assigned(a *ir.Assign) *ir.Var {
 	}
 	switch t := a.Target.(type) {
 	case *ir.Ident:
-		if v, ok := t.Sym.(*ir.Var); ok && st.owned[v] {
+		if v, ok := t.Sym.In(st.pkg).(*ir.Var); ok && st.owned[v] {
 			return v
 		}
 	case *ir.Select:
@@ -730,7 +730,7 @@ func (st *ownedStateRun) release(v ir.Expr) ir.Stmt {
 }
 
 func releaseWith(release *ir.Func, v ir.Expr) ir.Stmt {
-	return &ir.CallStmt{Call: &ir.Call{Type: ir.TypVoid, Func: release, Args: []ir.CallArg{{Value: v}}}}
+	return &ir.CallStmt{Call: &ir.Call{Type: ir.TypVoid, Func: ir.RefTo(release), Args: []ir.CallArg{{Value: v}}}}
 }
 
 // initTemps gives each allocation a var's initializer borrows -- `open(fd)`
@@ -827,7 +827,7 @@ func (st *ownedStateRun) stored(e ir.Expr) ir.Expr {
 	if rt == nil || !st.holderRead(e) {
 		return e
 	}
-	return &ir.Call{Type: e.ExprType(), Func: rt, Args: []ir.CallArg{{Value: e}}}
+	return &ir.Call{Type: e.ExprType(), Func: ir.RefTo(rt), Args: []ir.CallArg{{Value: e}}}
 }
 
 // holderRead reports whether e reads a value some holder holds: a var other
@@ -838,7 +838,7 @@ func (st *ownedStateRun) stored(e ir.Expr) ir.Expr {
 func (st *ownedStateRun) holderRead(e ir.Expr) bool {
 	switch x := e.(type) {
 	case *ir.Ident:
-		switch s := x.Sym.(type) {
+		switch s := x.Sym.In(st.pkg).(type) {
 		case *ir.Var:
 			return !st.locals[s] || st.aliases[s]
 		case *ir.Param, *ir.LoopVar:
@@ -850,7 +850,7 @@ func (st *ownedStateRun) holderRead(e ir.Expr) bool {
 		if ir.IsValueCopy(x) {
 			return st.holderRead(x.Args[0].Value)
 		}
-		return x.Func != nil && x.Func.Intrinsic != ""
+		return x.Func.In(st.pkg) != nil && x.Func.In(st.pkg).Intrinsic != ""
 	case *ir.Conversion:
 		return st.holderRead(x.Operand)
 	case *ir.Ternary:
@@ -959,7 +959,7 @@ func (st *ownedStateRun) retainedIn(c *ir.Component, s ir.Stmt) (pre, post []ir.
 			return ir.SkipDir
 		}
 		call, ok := n.(*ir.Call)
-		if !ok || call.Func == nil {
+		if !ok || call.Func.In(st.pkg) == nil {
 			return nil
 		}
 		for i := range call.Args {
@@ -1006,7 +1006,7 @@ func (st *ownedStateRun) releaseIfHeld(opt ir.Expr, typ *ir.Type) ir.Stmt {
 }
 
 func identOf(v *ir.Var) *ir.Ident {
-	return &ir.Ident{Name: v.Name, Sym: v, Type: v.Type}
+	return &ir.Ident{Name: v.Name, Sym: ir.SymRef(v), Type: v.Type}
 }
 
 func nullLit() ir.Expr {

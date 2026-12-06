@@ -83,7 +83,7 @@ func lowerTestStmt(s ir.Stmt, gc *GoIRContext) []string {
 			if line, ok := lowerTestWait(c, gc); ok {
 				return []string{line}
 			}
-			return []string{fmt.Sprintf("// TODO: lower t.%s — not implemented in this platform's test runner", c.Func.Name)}
+			return []string{fmt.Sprintf("// TODO: lower t.%s — not implemented in this platform's test runner", c.Func.Raw.Name)}
 		}
 	}
 	if ifStmt, ok := s.(*ir.If); ok {
@@ -325,7 +325,7 @@ func lowerTestWait(c *ir.Call, gc *GoIRContext) (string, bool) {
 
 func lowerTestAssert(call *ir.CallStmt, gc *GoIRContext) (string, bool) {
 	c := call.Call
-	if c == nil || c.Func == nil {
+	if c == nil || c.Func.Raw == nil {
 		return "", false
 	}
 	var method, name string

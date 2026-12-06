@@ -2698,7 +2698,7 @@ func zeroStructLit(typ *ir.Type, sd *ir.StructDef) ir.Expr {
 	if len(sd.Fields) == 0 || (sd.Foreign.Name != "" && !sd.Foreign.Marked) {
 		return nil
 	}
-	return &ir.StructLit{Type: typ, Def: sd}
+	return &ir.StructLit{Type: typ, Def: ir.RefTo(sd)}
 }
 
 // deferInit holds an initializer's check for checkPendingInits during pass1's
@@ -4894,7 +4894,7 @@ func (c *checker) checkComponentBody(comp *ir.Component) {
 	// it to checkTreelessBody's rule alone rather than reporting it twice.
 	at := compDeclPos(comp)
 	c.deferFamilyCheck(func() {
-		c.checkFamilyMembership(comp, at, body, comp.Family, "in the body of "+comp.Name)
+		c.checkFamilyMembership(comp, at, body, comp.Family.In(c.pkg), "in the body of "+comp.Name)
 	})
 }
 
@@ -5460,7 +5460,7 @@ func (c *checker) refuseDefaultReadingParams(fn *ir.Func, p *ir.Param, pos ast.P
 		if !ok {
 			return nil
 		}
-		if q, ok := id.Sym.(*ir.Param); ok && (q == fn.RecvParam || slices.Contains(fn.Params, q)) {
+		if q, ok := id.Sym.In(c.pkg).(*ir.Param); ok && (q == fn.RecvParam || slices.Contains(fn.Params, q)) {
 			at := pos
 			if id.AST != nil {
 				at = id.AST.Pos
@@ -5479,13 +5479,13 @@ func (c *checker) refuseDefaultReadingParams(fn *ir.Func, p *ir.Param, pos ast.P
 func (c *checker) reportHandleCallDefaults() {
 	visit := func(n ir.Node) error {
 		call, ok := n.(*ir.Call)
-		if !ok || call.Func == nil || !call.Func.OnComponent() || len(call.Func.Params) == 0 || !call.Func.Params[0].Receiver {
+		if !ok || call.Func.In(c.pkg) == nil || !call.Func.In(c.pkg).OnComponent() || len(call.Func.In(c.pkg).Params) == 0 || !call.Func.In(c.pkg).Params[0].Receiver {
 			return nil
 		}
 		if len(call.Args) == 0 || call.Args[0].Name != "" {
 			return nil
 		}
-		comp := call.Func.RecvDecl().(*ir.Component)
+		comp := call.Func.In(c.pkg).RecvDecl().(*ir.Component)
 		if isOwnReceiver(call.Args[0].Value, comp) {
 			return nil
 		}
@@ -5493,7 +5493,7 @@ func (c *checker) reportHandleCallDefaults() {
 		for _, a := range call.Args[1:] {
 			given[a.Name] = true
 		}
-		for _, p := range call.Func.Params[1:] {
+		for _, p := range call.Func.In(c.pkg).Params[1:] {
 			if given[p.Name] || p.Default == nil {
 				continue
 			}
@@ -5551,7 +5551,7 @@ func readsComponent(e ir.Expr, comp *ir.Component) string {
 	_ = ir.Walk(e, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.Ident:
-			switch s := x.Sym.(type) {
+			switch s := x.Sym.Raw.(type) {
 			case *ir.Var:
 				if slices.Contains(comp.Vars, s) || handles[s] {
 					what = fmt.Sprintf("%q", x.Name)
@@ -5562,8 +5562,8 @@ func readsComponent(e ir.Expr, comp *ir.Component) string {
 				}
 			}
 		case *ir.Call:
-			if x.Func != nil && x.Func.RecvDecl() == ir.Symbol(comp) {
-				what = fmt.Sprintf("%q", x.Func.Name)
+			if x.Func.Raw != nil && x.Func.Raw.RecvDecl() == ir.Symbol(comp) {
+				what = fmt.Sprintf("%q", x.Func.Raw.Name)
 			}
 		}
 		if what != "" {
@@ -5581,7 +5581,7 @@ func isOwnReceiver(e ir.Expr, comp *ir.Component) bool {
 	if !ok {
 		return false
 	}
-	p, ok := id.Sym.(*ir.Param)
+	p, ok := id.Sym.Raw.(*ir.Param)
 	return ok && p.Receiver && p.Type != nil && p.Type.Decl == ir.Symbol(comp)
 }
 

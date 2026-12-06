@@ -183,7 +183,7 @@ func (c *checker) checkRetainsOutsideNode() {
 	for _, root := range roots {
 		_ = ir.Walk(root, func(n ir.Node) error {
 			call, ok := n.(*ir.Call)
-			if !ok || call.Func == nil || call.AST == nil {
+			if !ok || call.Func.In(c.pkg) == nil || call.AST == nil {
 				return nil
 			}
 			for i, a := range call.Args {
@@ -191,7 +191,7 @@ func (c *checker) checkRetainsOutsideNode() {
 				if p == nil || p.Transfer != ir.TransferRetains || !ir.Allocates(a.Value) {
 					continue
 				}
-				c.error(call.AST.Pos, "parameter %s of %s retains the %s it is handed, which lives as long as the node that made the call, and no component encloses this one; call %s from a component's handler or function", p.Name, call.Func.Name, a.Value.ExprType(), call.Func.Name)
+				c.error(call.AST.Pos, "parameter %s of %s retains the %s it is handed, which lives as long as the node that made the call, and no component encloses this one; call %s from a component's handler or function", p.Name, call.Func.In(c.pkg).Name, a.Value.ExprType(), call.Func.In(c.pkg).Name)
 			}
 			return nil
 		})
@@ -240,14 +240,14 @@ func (c *checker) reportUnkeyableReads(fn *ir.Func) {
 				own[p] = true
 			}
 		case *ir.Ident:
-			if x.AST == nil || own[x.Sym] || reported[x.Sym] || !isStateRead(x.Sym) {
+			if x.AST == nil || own[x.Sym.In(c.pkg)] || reported[x.Sym.In(c.pkg)] || !isStateRead(x.Sym.In(c.pkg)) {
 				return nil
 			}
-			t := x.Sym.SymType()
+			t := x.Sym.In(c.pkg).SymType()
 			if ir.Keyable(t) {
 				return nil
 			}
-			reported[x.Sym] = true
+			reported[x.Sym.In(c.pkg)] = true
 			c.error(x.AST.Pos, "derived value %s is owned (%s), so it is released and recomputed when what it reads changes; it reads %s, a %s, which cannot key that: %s does not compare alike on every target",
 				fn.Name, fn.Return, x.Name, t, ir.RebuildIncomparable(t))
 		}

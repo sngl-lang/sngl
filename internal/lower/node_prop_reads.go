@@ -84,7 +84,7 @@ func lowerNodePropReads(pkg *ir.Package, _ Features, opts Options) error {
 			}
 			// A cell's read is the inliner's to answer, per copy.
 			if id, ok := sel.Operand.(*ir.Ident); ok {
-				if h, ok := id.Sym.(*ir.Var); ok && opts.handleCells[h][sel.Field] != nil {
+				if h, ok := id.Sym.In(pkg).(*ir.Var); ok && opts.handleCells[h][sel.Field] != nil {
 					return n, nil
 				}
 			}
@@ -203,7 +203,7 @@ func handleNodeOf(e ir.Expr, handles map[*ir.Var]*ir.NodeInst) *ir.NodeInst {
 	if !ok {
 		return nil
 	}
-	v, ok := id.Sym.(*ir.Var)
+	v, ok := id.Sym.Raw.(*ir.Var)
 	if !ok || !v.NodeHandle {
 		return nil
 	}
@@ -218,10 +218,10 @@ func nodePropExpr(n *ir.NodeInst, name string) ir.Expr {
 			return n.Props[i].Value
 		}
 	}
-	if n.Component == nil {
+	if n.Component.Raw == nil {
 		return nil
 	}
-	for _, p := range n.Component.Props {
+	for _, p := range n.Component.Raw.Props {
 		if p.Name != name {
 			continue
 		}
@@ -257,10 +257,10 @@ func answeredAtBuild(n *ir.NodeInst, field string) bool {
 // onto an Entry that spells it Text, and html read a handle the inliner had
 // spliced away inside a component.
 func propHolds(n *ir.NodeInst, field string) ir.Expr {
-	if n.Component == nil {
+	if n.Component.Raw == nil {
 		return nil
 	}
-	for _, p := range n.Component.Props {
+	for _, p := range n.Component.Raw.Props {
 		if p.Name != field {
 			continue
 		}
@@ -285,7 +285,7 @@ func propHolds(n *ir.NodeInst, field string) ir.Expr {
 // So an unresolved node is left exactly as it is: the transform applies where
 // the tree positively says the node is gone, and nowhere else.
 func rendersWithoutIdentity(n *ir.NodeInst) bool {
-	prim := ir.RenderedPrimitive(n.Component)
+	prim := ir.RenderedPrimitive(n.Component.Raw)
 	return prim != nil && !ir.HoldsIdentity(prim)
 }
 
@@ -438,7 +438,7 @@ func answerTestPropRead(sel *ir.Select, tests map[*ir.Param]bool, reads blockRea
 		return nil, false
 	}
 	node, loops, provs := nodeInScope(comp.Stmts, id)
-	if node == nil || node.Component == nil || len(loops) != len(idxs) {
+	if node == nil || node.Component.Raw == nil || len(loops) != len(idxs) {
 		return nil, false
 	}
 	v := propHolds(node, sel.Field)
@@ -470,7 +470,7 @@ func answerTestCopyCount(n ir.Node, tests map[*ir.Param]bool) ir.Expr {
 	var ref ir.Expr
 	switch x := n.(type) {
 	case *ir.Call:
-		if x.Func == nil || x.Func.Intrinsic != "list.length" || len(x.Args) != 1 {
+		if x.Func.Raw == nil || x.Func.Raw.Intrinsic != "list.length" || len(x.Args) != 1 {
 			return nil
 		}
 		ref = x.Args[0].Value
@@ -505,8 +505,8 @@ func answerTestCopyCount(n ir.Node, tests map[*ir.Param]bool) ir.Expr {
 // loopIter is f's iterable with what env binds of the loops around it in.
 func loopIter(f *ir.For, env map[ir.Symbol]ir.Expr) ir.Expr {
 	return newExprWalker(func(x ir.Expr) ir.Expr {
-		if id, ok := x.(*ir.Ident); ok && id.Sym != nil {
-			if bound, ok := env[id.Sym]; ok {
+		if id, ok := x.(*ir.Ident); ok && id.Sym.Raw != nil {
+			if bound, ok := env[id.Sym.Raw]; ok {
 				return ir.CloneExprSharingDecls(bound)
 			}
 		}
@@ -558,16 +558,16 @@ func alwaysRenders(s ir.Stmt, b *[]ir.Stmt) bool {
 	case *ir.ErrorBoundary:
 		return b == &x.Children && len(x.Failed) == 0
 	case *ir.NodeInst:
-		if x.Component == nil {
+		if x.Component.Raw == nil {
 			return b == &x.Children
 		}
 		if b == &x.Children {
-			rest := x.Component.RestSlot()
-			return rest == nil || x.Component.InsertsOf(rest) == ir.InsertOne
+			rest := x.Component.Raw.RestSlot()
+			return rest == nil || x.Component.Raw.InsertsOf(rest) == ir.InsertOne
 		}
-		for _, decl := range x.Component.Slots {
+		for _, decl := range x.Component.Raw.Slots {
 			if sc := x.Slots[decl.Name]; sc != nil && b == &sc.Body {
-				return x.Component.InsertsOf(decl) == ir.InsertOne
+				return x.Component.Raw.InsertsOf(decl) == ir.InsertOne
 			}
 		}
 	}
@@ -612,13 +612,13 @@ func rebasedProviders(provs []scopedProvider, comp *ir.Component, inst ir.Expr, 
 			if at = viaInstance(owner, at, call); at == nil {
 				break
 			}
-			owner = call.Component
+			owner = call.Component.Raw
 		}
 		if at == nil {
 			continue
 		}
 		if v := rebaseOnInstanceUnder(ir.CloneExprSharingDecls(sp.p.Value), owner, at, env); v != nil {
-			out = append(out, provided{ctx: sp.p.Ref, value: v})
+			out = append(out, provided{ctx: sp.p.Ref.Raw, value: v})
 		}
 	}
 	return out
@@ -649,7 +649,7 @@ func underProviders(e ir.Expr, provs []provided) ir.Expr {
 	t := e.ExprType()
 	body := []ir.Stmt{&ir.Return{Value: e}}
 	for _, prov := range slices.Backward(provs) {
-		body = []ir.Stmt{&ir.ContextProvider{Ref: prov.ctx, Value: prov.value, Children: body}}
+		body = []ir.Stmt{&ir.ContextProvider{Ref: ir.RefTo(prov.ctx), Value: prov.value, Children: body}}
 	}
 	return &ir.Call{Type: t, Callee: &ir.Lambda{Type: ir.FuncOf(nil, t), Func: &ir.Func{Return: t, Block: body}}}
 }
@@ -725,10 +725,10 @@ func slotProviders(n *ir.NodeInst, b *[]ir.Stmt) []scopedProvider {
 // slotProvidersOn is slotProviders for a call in the body of each component
 // on path, which a component calling itself does not enter again.
 func slotProvidersOn(n *ir.NodeInst, b *[]ir.Stmt, path []*ir.Component) []scopedProvider {
-	if n.Component == nil || slices.Contains(path, n.Component) {
+	if n.Component.Raw == nil || slices.Contains(path, n.Component.Raw) {
 		return nil
 	}
-	path = append(slices.Clip(path), n.Component)
+	path = append(slices.Clip(path), n.Component.Raw)
 	name, rest := "", b == &n.Children
 	if !rest {
 		found := false
@@ -779,7 +779,7 @@ func slotProvidersOn(n *ir.NodeInst, b *[]ir.Stmt, path []*ir.Component) []scope
 		}
 		return false
 	}
-	walk(n.Component.Stmts, nil)
+	walk(n.Component.Raw.Stmts, nil)
 	return out
 }
 
@@ -803,8 +803,8 @@ func loopBindings(loops []*ir.For, idxs []ir.Expr) map[ir.Symbol]ir.Expr {
 		iter := unnarrowed(f.Iter)
 		if i > 0 {
 			iter = newExprWalker(func(x ir.Expr) ir.Expr {
-				if id, ok := x.(*ir.Ident); ok && id.Sym != nil {
-					if bound, ok := env[id.Sym]; ok {
+				if id, ok := x.(*ir.Ident); ok && id.Sym.Raw != nil {
+					if bound, ok := env[id.Sym.Raw]; ok {
 						return ir.CloneExprSharingDecls(bound)
 					}
 				}
@@ -849,7 +849,7 @@ func answerTestEmpty(e ir.Expr, inst ir.Expr, tests map[*ir.Param]bool) ir.Expr 
 		case at.node == nil:
 			ok = false
 			return x
-		case at.node.Component != nil && slices.Contains(at.node.Component.Slots, se.Slot):
+		case at.node.Component.Raw != nil && slices.Contains(at.node.Component.Raw.Slots, se.Slot):
 			body, _, supplied := ir.SlotBody(&ir.SlotInst{Name: se.Slot.Name, Rest: se.Slot.Rest}, at.node)
 			if !supplied {
 				return &ir.Literal{Type: ir.TypBool, Value: "true"}
@@ -939,10 +939,10 @@ func (at *testNode) find(stmts []ir.Stmt, id string, host *ir.NodeInst, slot *ir
 			return
 		}
 		at.find(n.Children, id, host, slot)
-		if n.Component == nil {
+		if n.Component.Raw == nil {
 			continue
 		}
-		for _, decl := range n.Component.Slots {
+		for _, decl := range n.Component.Raw.Slots {
 			if pop := n.Slots[decl.Name]; pop != nil {
 				at.find(pop.Body, id, n, decl)
 			}
@@ -957,7 +957,7 @@ func (at testNode) answerEntries(answer ir.Expr, tests map[*ir.Param]bool) ir.Ex
 	if at.slot == nil || len(at.slot.Slots) == 0 {
 		return answer
 	}
-	comp := at.host.Component
+	comp := at.host.Component.Raw
 	var host ir.Expr
 	if at.host.Handle != nil {
 		host = &ir.Select{Type: at.host.Handle.Type, Operand: ir.CloneExprSharingDecls(at.scope), Field: at.host.ID}
@@ -1016,7 +1016,7 @@ func rootedAtTest(e ir.Expr, tests map[*ir.Param]bool) bool {
 		case *ir.Conversion:
 			e = x.Operand
 		case *ir.Ident:
-			p, ok := x.Sym.(*ir.Param)
+			p, ok := x.Sym.Raw.(*ir.Param)
 			return ok && tests[p]
 		default:
 			return false
@@ -1050,7 +1050,7 @@ func ownNode(comp *ir.Component, id string) (node *ir.NodeInst, always bool) {
 				isIf = true
 			}
 			page := false
-			if n, ok := s.(*ir.NodeInst); ok && n.Component != nil && n.Component.Builtin == ir.BuiltinNavPage {
+			if n, ok := s.(*ir.NodeInst); ok && n.Component.Raw != nil && n.Component.Raw.Builtin == ir.BuiltinNavPage {
 				page = true
 			}
 			for _, b := range ir.ViewBlocks(s) {
@@ -1066,17 +1066,17 @@ func ownNode(comp *ir.Component, id string) (node *ir.NodeInst, always bool) {
 // nil for any other iterable.
 func seqElement(iter, idx ir.Expr) ir.Expr {
 	c, ok := iter.(*ir.Call)
-	if !ok || c.Func == nil {
+	if !ok || c.Func.Raw == nil {
 		return nil
 	}
 	arg := func(i int) ir.Expr { return c.Args[i].Value }
 	add := func(l, r ir.Expr) ir.Expr { return &ir.Binary{Type: ir.TypInt, Op: ast.BinAdd, Left: l, Right: r} }
 	switch {
-	case c.Func.Intrinsic == "seq.count" && len(c.Args) == 1:
+	case c.Func.Raw.Intrinsic == "seq.count" && len(c.Args) == 1:
 		return idx
-	case c.Func.Intrinsic == "seq.range" && len(c.Args) == 2:
+	case c.Func.Raw.Intrinsic == "seq.range" && len(c.Args) == 2:
 		return add(arg(0), idx)
-	case c.Func.Intrinsic == "seq.step" && len(c.Args) == 3:
+	case c.Func.Raw.Intrinsic == "seq.step" && len(c.Args) == 3:
 		return add(arg(0), &ir.Binary{Type: ir.TypInt, Op: ast.BinMul, Left: idx, Right: arg(2)})
 	}
 	return nil
@@ -1136,7 +1136,7 @@ func rebaseKeeping(e ir.Expr, comp *ir.Component, inst ir.Expr, env map[ir.Symbo
 		}
 		// A method of comp called with its receiver left implicit, as its
 		// own body calls one, is called on inst, as a test calls one.
-		if call, ok := x.(*ir.Call); ok && call.Func != nil && call.Func.RecvDecl() == ir.Symbol(comp) && len(call.Args) < len(call.Func.Params) {
+		if call, ok := x.(*ir.Call); ok && call.Func.Raw != nil && call.Func.Raw.RecvDecl() == ir.Symbol(comp) && len(call.Args) < len(call.Func.Raw.Params) {
 			args := []ir.CallArg{{Value: ir.CloneExprSharingDecls(inst)}}
 			for _, a := range call.Args {
 				v := rebaseKeeping(a.Value, comp, inst, env, keep)
@@ -1152,16 +1152,16 @@ func rebaseKeeping(e ir.Expr, comp *ir.Component, inst ir.Expr, env map[ir.Symbo
 			return &out
 		}
 		id, ok := x.(*ir.Ident)
-		if !ok || id.Sym == nil {
+		if !ok || id.Sym.Raw == nil {
 			return x
 		}
-		if own[id.Sym] {
+		if own[id.Sym.Raw] {
 			return &ir.Select{Type: id.Type, Operand: ir.CloneExprSharingDecls(inst), Field: id.Name}
 		}
-		if keep[id.Sym] {
+		if keep[id.Sym.Raw] {
 			return x
 		}
-		if bound, ok := env[id.Sym]; ok {
+		if bound, ok := env[id.Sym.Raw]; ok {
 			inner := rebaseOnInstanceUnder(ir.CloneExprSharingDecls(bound), comp, inst, env)
 			if inner == nil {
 				unnamed = true
@@ -1169,7 +1169,7 @@ func rebaseKeeping(e ir.Expr, comp *ir.Component, inst ir.Expr, env map[ir.Symbo
 			}
 			return inner
 		}
-		switch id.Sym.(type) {
+		switch id.Sym.Raw.(type) {
 		case *ir.Param, *ir.LoopVar, *ir.Context:
 			unnamed = true
 		}

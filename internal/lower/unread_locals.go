@@ -32,7 +32,7 @@ func lowerUnreadLocals(pkg *ir.Package, _ Features, _ Options) error {
 			case ir.Reevaluable(lv.Init):
 			// An intrinsic may be an operator no host writes as a
 			// statement, but not one that waits: a request is a call.
-			case isCall && call.Func != nil && (call.Func.Intrinsic == "" || call.Func.IsAsync):
+			case isCall && call.Func.In(pkg) != nil && (call.Func.In(pkg).Intrinsic == "" || call.Func.In(pkg).IsAsync):
 				out = append(out, &ir.CallStmt{Call: call})
 			default:
 				out = append(out, s)
@@ -47,7 +47,7 @@ func lowerUnreadLocals(pkg *ir.Package, _ Features, _ Options) error {
 func readsSym(stmts []ir.Stmt, sym ir.Symbol) bool {
 	found := false
 	_ = ir.Walk(stmts, func(n ir.Node) error {
-		if id, ok := n.(*ir.Ident); ok && id.Sym == sym {
+		if id, ok := n.(*ir.Ident); ok && id.Sym.Raw == sym {
 			found = true
 		}
 		return nil

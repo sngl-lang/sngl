@@ -61,7 +61,7 @@ func (cc *irComposeContext) line(format string, args ...any) {
 func (cc *irComposeContext) renderStmt(stmt ir.Stmt) {
 	switch s := stmt.(type) {
 	case *ir.NodeInst:
-		if ir.IsTimerPrimitive(s.Component) {
+		if ir.IsTimerPrimitive(s.Component.Raw) {
 			cc.renderTimer(s)
 			return
 		}
@@ -235,13 +235,13 @@ func (cc *irComposeContext) renderFor(s *ir.For) {
 }
 
 func (cc *irComposeContext) renderNode(n *ir.NodeInst) {
-	if n.Component != nil {
-		switch n.Component.Builtin {
+	if n.Component.Raw != nil {
+		switch n.Component.Raw.Builtin {
 		case ir.BuiltinNavStack:
 			cc.renderNavStack(n)
 			return
 		}
-		if n.Component.Intrinsic == intrinsicNS+"Link" {
+		if n.Component.Raw.Intrinsic == intrinsicNS+"Link" {
 			cc.renderNavLink(n)
 			return
 		}
@@ -254,7 +254,7 @@ func (cc *irComposeContext) renderNode(n *ir.NodeInst) {
 		cc.renderCanvas(n)
 		return
 	}
-	if n.Component != nil && cc.isUserComponent(n.Component) {
+	if n.Component.Raw != nil && cc.isUserComponent(n.Component.Raw) {
 		cc.renderUserComponent(n)
 		return
 	}
@@ -275,8 +275,8 @@ func (cc *irComposeContext) renderNode(n *ir.NodeInst) {
 		cc.renderIntrinsic(n, comp, composable)
 		return
 	}
-	if n.Component != nil {
-		if !codegen.DeclinesNode(n.Component) {
+	if n.Component.Raw != nil {
+		if !codegen.DeclinesNode(n.Component.Raw) {
 			// A user component the optimizer eliminated — its body was empty,
 			// so there is no composable to call and nothing to draw. Lowering
 			// drops such a node now, so this is unreachable through a compile;
@@ -287,7 +287,7 @@ func (cc *irComposeContext) renderNode(n *ir.NodeInst) {
 	}
 	// A library declaration with no android override and no body here: another
 	// platform's element, or a component this one never implemented.
-	cc.ctx.Fail(codegen.UnimplementedNode(n.Component, n.AST, n.Name, "android"))
+	cc.ctx.Fail(codegen.UnimplementedNode(n.Component.Raw, n.AST, n.Name, "android"))
 }
 
 func (cc *irComposeContext) isUserComponent(comp *ir.Component) bool {
@@ -296,18 +296,18 @@ func (cc *irComposeContext) isUserComponent(comp *ir.Component) bool {
 
 func (cc *irComposeContext) renderUserComponent(n *ir.NodeInst) {
 	var args []string
-	if n.Component != nil {
-		for _, p := range n.Component.Props {
+	if n.Component.Raw != nil {
+		for _, p := range n.Component.Raw.Props {
 			propVal := codegen.NodeProp(n, p.Name)
 			if propVal != nil {
 				args = append(args, p.Name+" = "+cc.kc.EvalExpr(propVal))
 			}
 		}
 	}
-	if n.Component != nil {
+	if n.Component.Raw != nil {
 		args = append(args, cc.populationArgs(n)...)
 		args = append(args, cc.handlerArgs(n)...)
-		if id := userTestTag(n); id != "" && takesTestTag(n.Component) {
+		if id := userTestTag(n); id != "" && takesTestTag(n.Component.Raw) {
 			args = append(args, fmt.Sprintf("%s = %q", testTagParam, id))
 		}
 	}
@@ -561,17 +561,17 @@ const nativeScheme = "kotlin"
 // extension form is inlined into its caller at lower time, so what reaches
 // codegen is the primitive the override named.
 func composeIntrinsic(n *ir.NodeInst) (*ir.Component, string) {
-	if n.Component == nil {
+	if n.Component.Raw == nil {
 		return nil, ""
 	}
-	if f := n.Component.Foreign; n.Component.IsNative() && f.Scheme == nativeScheme {
-		return n.Component, f.Name
+	if f := n.Component.Raw.Foreign; n.Component.Raw.IsNative() && f.Scheme == nativeScheme {
+		return n.Component.Raw, f.Name
 	}
-	name, ok := strings.CutPrefix(n.Component.Intrinsic, intrinsicNS)
+	name, ok := strings.CutPrefix(n.Component.Raw.Intrinsic, intrinsicNS)
 	if !ok || name == "" {
 		return nil, ""
 	}
-	return n.Component, name
+	return n.Component.Raw, name
 }
 
 // isDeclaredDefault reports whether v names the host value a prop's default
@@ -579,7 +579,7 @@ func composeIntrinsic(n *ir.NodeInst) (*ir.Component, string) {
 func isDeclaredDefault(v, def ir.Expr) bool {
 	a, ok := v.(*ir.Ident)
 	b, ok2 := def.(*ir.Ident)
-	return ok && ok2 && a.Sym != nil && a.Sym == b.Sym
+	return ok && ok2 && a.Sym.Raw != nil && a.Sym.Raw == b.Sym.Raw
 }
 
 // renderIntrinsic emits a declared composable from its declaration:
@@ -828,7 +828,7 @@ func (cc *irComposeContext) anonFuncArg(name string, lam *ir.Lambda, body []stri
 func readsParam(stmts []ir.Stmt, p *ir.Param) bool {
 	found := false
 	_ = ir.WalkExprs(stmts, func(e ir.Expr) error {
-		if id, ok := e.(*ir.Ident); ok && id.Sym == p {
+		if id, ok := e.(*ir.Ident); ok && id.Sym.Raw == p {
 			found = true
 		}
 		return nil
@@ -856,7 +856,7 @@ func counterStmt(s ir.Stmt) bool {
 		sym = n.Sym
 	case *ir.Assign:
 		if id, ok := n.Target.(*ir.Ident); ok {
-			sym = id.Sym
+			sym = id.Sym.Raw
 		}
 	}
 	v, ok := sym.(*ir.Var)

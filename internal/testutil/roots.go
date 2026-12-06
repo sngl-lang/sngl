@@ -25,8 +25,8 @@ func Roots(pkg *ir.Package) []string {
 	rendered := map[*ir.Component]bool{}
 	for _, c := range pkg.Components {
 		_ = ir.Walk(c, func(n ir.Node) error {
-			if x, ok := n.(*ir.NodeInst); ok && x.Component != c {
-				rendered[x.Component] = true
+			if x, ok := n.(*ir.NodeInst); ok && x.Component.In(pkg) != c {
+				rendered[x.Component.In(pkg)] = true
 			}
 			return nil
 		})

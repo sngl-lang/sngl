@@ -103,7 +103,7 @@ func usesPosts(pkg *ir.Package) bool {
 	}
 	found := false
 	_ = ir.Walk(pkg, func(node ir.Node) error {
-		if c, ok := node.(*ir.Call); ok && c.Func != nil && c.Func.Intrinsic == lower.AsyncDoIntrinsic {
+		if c, ok := node.(*ir.Call); ok && c.Func.In(pkg) != nil && c.Func.In(pkg).Intrinsic == lower.AsyncDoIntrinsic {
 			found = true
 			return ir.SkipAll
 		}

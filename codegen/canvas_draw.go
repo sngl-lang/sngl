@@ -229,10 +229,10 @@ func nodeEnumProp(n *ir.NodeInst, name string) string {
 // enumMemberAt is the member of the enum n's prop name is declared as that
 // lit is the ordinal of.
 func enumMemberAt(n *ir.NodeInst, name string, lit *ir.Literal) (string, bool) {
-	if n.Component == nil || lit.Type == nil || lit.Type.Kind != ir.TypeInt {
+	if n.Component.Raw == nil || lit.Type == nil || lit.Type.Kind != ir.TypeInt {
 		return "", false
 	}
-	for _, p := range n.Component.Props {
+	for _, p := range n.Component.Raw.Props {
 		if p.Name != name || p.Type == nil || p.Type.Kind != ir.TypeEnum {
 			continue
 		}

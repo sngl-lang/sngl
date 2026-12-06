@@ -61,10 +61,10 @@ func (m *EnumMember) ProtoNumber(i int) int {
 // ProtoCall reports the request and response types of a call of grpc.call
 // or grpc.stream.
 func ProtoCall(c *Call) (req, resp *Type, ok bool) {
-	if c == nil || !IsGRPC(c.Func) || PayloadEnum(c.Type) == nil {
+	if c == nil || !IsGRPC(c.Func.Raw) || PayloadEnum(c.Type) == nil {
 		return nil, nil, false
 	}
-	if c.Func.Intrinsic == GRPCStreamIntrinsic {
+	if c.Func.Raw.Intrinsic == GRPCStreamIntrinsic {
 		if a := c.ArgFor("requests"); a != nil {
 			req = queueItem(codecUnwrap(a.ExprType()))
 		}
@@ -306,13 +306,13 @@ func CodecUses(c *Call) []CodecUse {
 		var uses []CodecUse
 		for _, t := range []*Type{req, resp} {
 			if t != nil {
-				uses = append(uses, CodecUse{Type: t, Format: CodecProto, Intrinsic: c.Func.Intrinsic})
+				uses = append(uses, CodecUse{Type: t, Format: CodecProto, Intrinsic: c.Func.Raw.Intrinsic})
 			}
 		}
 		return uses
 	}
 	if t, format, ok := CodecCall(c); ok && t != nil {
-		return []CodecUse{{Type: t, Format: format, Intrinsic: c.Func.Intrinsic}}
+		return []CodecUse{{Type: t, Format: format, Intrinsic: c.Func.Raw.Intrinsic}}
 	}
 	return nil
 }

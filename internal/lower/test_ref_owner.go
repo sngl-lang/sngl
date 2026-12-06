@@ -136,7 +136,7 @@ func renderedBodies(pkg *ir.Package, opts Options) []renderedBody {
 	}
 	visit := func(n ir.Node) error {
 		if ni, ok := n.(*ir.NodeInst); ok {
-			add(ni.Component)
+			add(ni.Component.In(pkg))
 		}
 		return nil
 	}
@@ -177,7 +177,7 @@ func renameForeignTestIDs(pkg *ir.Package, keepers map[string]*ir.Component, bod
 					holders[x.Handle][owner] = true
 				}
 			case *ir.Ident:
-				if v, ok := x.Sym.(*ir.Var); ok && v.NodeHandle && !seenRead[x] {
+				if v, ok := x.Sym.In(pkg).(*ir.Var); ok && v.NodeHandle && !seenRead[x] {
 					seenRead[x] = true
 					reads[v] = append(reads[v], x)
 				}

@@ -55,10 +55,10 @@ func lowerCopyKeys(pkg *ir.Package, feats Features, opts Options) error {
 	place := func(stmts []ir.Stmt, inCopy bool) (changed bool) {
 		placed(stmts, 0, func(n *ir.NodeInst, loops int) {
 			if st.keyedInstance(n) && (loops > 0 || inCopy) {
-				n.Component.KeyedCopy = true
+				n.Component.In(pkg).KeyedCopy = true
 			}
-			if (holding[n.Component] || st.keyedInstance(n)) && !needs[n.Component] && (loops > 0 || inCopy) {
-				needs[n.Component], changed = true, true
+			if (holding[n.Component.In(pkg)] || st.keyedInstance(n)) && !needs[n.Component.In(pkg)] && (loops > 0 || inCopy) {
+				needs[n.Component.In(pkg)], changed = true, true
 			}
 		})
 		return changed
@@ -104,7 +104,7 @@ type copyKeys struct {
 func (st *copyKeys) holds(stmts []ir.Stmt, holding map[*ir.Component]bool) bool {
 	found := false
 	ir.WalkView(stmts, func(s ir.Stmt) bool {
-		if n, ok := s.(*ir.NodeInst); ok && (st.indexed[n.ID] || holding[n.Component]) {
+		if n, ok := s.(*ir.NodeInst); ok && (st.indexed[n.ID] || holding[n.Component.Raw]) {
 			found = true
 		}
 		if ins := ir.InstancesOf(s); ins != nil && slices.ContainsFunc(*ins, func(id string) bool { return st.indexed[id] }) {
@@ -150,7 +150,7 @@ func (st *copyKeys) stamp(stmts []ir.Stmt, loops []*ir.For, prefix *ir.Param, ro
 			continue
 		}
 		n, isNode := s.(*ir.NodeInst)
-		if isNode && (st.indexed[n.ID] || st.prefix[n.Component] != nil) {
+		if isNode && (st.indexed[n.ID] || st.prefix[n.Component.Raw] != nil) {
 			if key := triggerKey(loops, prefix); key != nil {
 				setCopyProp(n, key)
 			}
@@ -159,7 +159,7 @@ func (st *copyKeys) stamp(stmts []ir.Stmt, loops []*ir.For, prefix *ir.Param, ro
 		// draws is in its own body: a request a page writes with its value
 		// unbound, under a `for`, had every copy's reuse push a prop it has no
 		// setter for. The instance is found by its other roots.
-		if isNode && st.rootProps && !hasRealComponentBody(n.Component) {
+		if isNode && st.rootProps && !hasRealComponentBody(n.Component.Raw) {
 			for _, id := range slices.Sorted(maps.Keys(here)) {
 				var key ir.Expr = stringLit("")
 				if st.indexed[id] {
@@ -223,5 +223,5 @@ func placedUnder(stmts []ir.Stmt, loops []*ir.For, visit func(*ir.NodeInst, []*i
 // time that a test reaches one copy of, which is handed its key to be found by
 // as a node a test indexes is stamped with one.
 func (st *copyKeys) keyedInstance(n *ir.NodeInst) bool {
-	return st.indexed[n.ID] && n.Component != nil && n.Component.RuntimeInstance && hasRealComponentBody(n.Component)
+	return st.indexed[n.ID] && n.Component.Raw != nil && n.Component.Raw.RuntimeInstance && hasRealComponentBody(n.Component.Raw)
 }

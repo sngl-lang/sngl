@@ -59,8 +59,8 @@ func (st *errorScopeState) stmts(stmts []ir.Stmt, scope []*ir.EventHandler) {
 				resolveEscapes(p.Value, scope)
 			}
 			inner := scope
-			if len(inner) > 0 && n.Component != nil && n.Component.RuntimeInstance && st.componentEscapes(n.Component) && st.err == nil {
-				st.err = ir.Decline("", "%s: a raise in %s cannot reach the @error around this instance: %s is built at run time here, so its body is shared by every instance and answers only to the boundaries it writes itself", ir.StmtPos(n), n.Component.Name, n.Component.Name)
+			if len(inner) > 0 && n.Component.Raw != nil && n.Component.Raw.RuntimeInstance && st.componentEscapes(n.Component.Raw) && st.err == nil {
+				st.err = ir.Decline("", "%s: a raise in %s cannot reach the @error around this instance: %s is built at run time here, so its body is shared by every instance and answers only to the boundaries it writes itself", ir.StmtPos(n), n.Component.Raw.Name, n.Component.Raw.Name)
 			}
 			st.stmts(n.Children, inner)
 			for _, name := range ir.SlotNames(n.Slots) {
@@ -133,7 +133,7 @@ func (st *errorScopeState) componentEscapes(c *ir.Component) bool {
 	_ = ir.Walk(c.Stmts, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.NodeInst:
-			if x.Component != nil && x.Component != c && st.componentEscapes(x.Component) {
+			if x.Component.Raw != nil && x.Component.Raw != c && st.componentEscapes(x.Component.Raw) {
 				found = true
 				return ir.SkipAll
 			}

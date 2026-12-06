@@ -38,7 +38,7 @@ type componentInstance struct {
 // A target emitting one generic component copies one all the same where a
 // codec call reaches a type parameter, since the codec reads the type.
 func (st *inlineCompState) instantiateRuntime(n *ir.NodeInst) error {
-	c := n.Component
+	c := n.Component.In(st.pkg)
 	if c == nil || len(c.TypeParams) == 0 || st.genericComponents && len(st.codecs.GenericCodecs(c)) == 0 {
 		return nil
 	}
@@ -49,14 +49,14 @@ func (st *inlineCompState) instantiateRuntime(n *ir.NodeInst) error {
 	if n.Handle != nil {
 		n.Handle.Type = retypeComponent(n.Handle.Type, c, inst)
 	}
-	n.Component = inst
+	n.Component = ir.RefTo(inst)
 	n.Name = inst.Name
 	n.TypeArgs, n.WrittenTypeArgs = nil, nil
 	return nil
 }
 
 func (st *inlineCompState) componentInstance(n *ir.NodeInst) (*ir.Component, error) {
-	c := n.Component
+	c := n.Component.In(st.pkg)
 	b := ir.ComponentBindings(n)
 	var args []*ir.Type
 	var key []string
@@ -111,7 +111,7 @@ func (st *inlineCompState) componentInstance(n *ir.NodeInst) (*ir.Component, err
 		inst.RuntimeInstance = true
 		var err error
 		_ = ir.Walk(inst, func(nd ir.Node) error {
-			if x, ok := nd.(*ir.NodeInst); ok && err == nil && st.cycles[x.Component] {
+			if x, ok := nd.(*ir.NodeInst); ok && err == nil && st.cycles[x.Component.In(st.pkg)] {
 				err = st.instantiateRuntime(x)
 			}
 			return nil
@@ -172,8 +172,8 @@ func retypeThis(inst, c *ir.Component) {
 		}
 	}
 	_ = ir.Walk(inst, func(n ir.Node) error {
-		if id, ok := n.(*ir.Ident); ok && id.Sym == ir.Symbol(c) {
-			id.Sym = inst
+		if id, ok := n.(*ir.Ident); ok && id.Sym.Raw == ir.Symbol(c) {
+			id.Sym = ir.SymRef(inst)
 			id.Type = retypeComponent(id.Type, c, inst)
 		}
 		return nil
@@ -190,12 +190,12 @@ func retypeThis(inst, c *ir.Component) {
 func (st *inlineCompState) markCycleRuntime(c *ir.Component) {
 	_ = ir.Walk(c, func(nd ir.Node) error {
 		x, ok := nd.(*ir.NodeInst)
-		if !ok || x.Component == nil || !st.cycles[x.Component] || x.Component.RuntimeInstance {
+		if !ok || x.Component.In(st.pkg) == nil || !st.cycles[x.Component.In(st.pkg)] || x.Component.In(st.pkg).RuntimeInstance {
 			return nil
 		}
-		x.Component.RuntimeInstance = true
-		st.keep[x.Component] = true
-		st.markCycleRuntime(x.Component)
+		x.Component.In(st.pkg).RuntimeInstance = true
+		st.keep[x.Component.In(st.pkg)] = true
+		st.markCycleRuntime(x.Component.In(st.pkg))
 		return nil
 	})
 }

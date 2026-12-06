@@ -334,7 +334,7 @@ type CConvert struct {
 	// Via is the cast declaration the conversion was written through, and
 	// Alias the parameter's alias where there is none. Either is how a dump
 	// prints it back.
-	Via   *Func
+	Via   Ref[*Func]
 	Alias *Alias `json:",omitempty"`
 }
 
@@ -353,7 +353,7 @@ func NewCConvert(cast *Func, operand Expr) *CConvert {
 	case to.Ptr == 0:
 		kind = CConvertNumber
 	}
-	return &CConvert{Kind: kind, To: to, Operand: operand, Type: cast.Return, Via: cast}
+	return &CConvert{Kind: kind, To: to, Operand: operand, Type: cast.Return, Via: RefTo(cast)}
 }
 
 // NewCAliasConvert is operand converted to the C typedef a, as a parameter
@@ -379,7 +379,7 @@ func StaticCallee(e Expr) *Func {
 	if !ok {
 		return nil
 	}
-	fn, ok := id.Sym.(*Func)
+	fn, ok := id.Sym.Raw.(*Func)
 	if !ok || fn.IsMethod() || fn.Foreign.Path != "" {
 		return nil
 	}
@@ -403,14 +403,14 @@ func CalledCStatics(pkg *Package, skip func(*Func) bool) []CStatic {
 	var out []CStatic
 	_ = Walk(pkg, func(n Node) error {
 		c, ok := n.(*Call)
-		if !ok || c.Func == nil || c.Func.Foreign.Path != CPath || skip != nil && skip(c.Func) {
+		if !ok || c.Func.In(pkg) == nil || c.Func.In(pkg).Foreign.Path != CPath || skip != nil && skip(c.Func.In(pkg)) {
 			return nil
 		}
-		off := len(c.Args) - len(c.Func.Params)
+		off := len(c.Args) - len(c.Func.In(pkg).Params)
 		if off < 0 {
 			return nil
 		}
-		for i, p := range c.Func.Params {
+		for i, p := range c.Func.In(pkg).Params {
 			if !p.CStatic {
 				continue
 			}
@@ -435,13 +435,13 @@ func CalledCStatics(pkg *Package, skip func(*Func) bool) []CStatic {
 func CalledCShimmed(pkg *Package) []*Func {
 	var out []*Func
 	_ = Walk(pkg, func(n Node) error {
-		if c, ok := n.(*Call); ok && c.Func != nil && c.Func.Foreign.Path == CPath && c.Func.CShimmed() && !slices.Contains(out, c.Func) {
-			out = append(out, c.Func)
+		if c, ok := n.(*Call); ok && c.Func.In(pkg) != nil && c.Func.In(pkg).Foreign.Path == CPath && c.Func.In(pkg).CShimmed() && !slices.Contains(out, c.Func.In(pkg)) {
+			out = append(out, c.Func.In(pkg))
 		}
 		// A cast is a conversion once lowered, and one making a pointer of a
 		// number is C's to make.
-		if c, ok := n.(*CConvert); ok && c.Via != nil && c.Via.CCastFromInt() && !slices.Contains(out, c.Via) {
-			out = append(out, c.Via)
+		if c, ok := n.(*CConvert); ok && c.Via.In(pkg) != nil && c.Via.In(pkg).CCastFromInt() && !slices.Contains(out, c.Via.In(pkg)) {
+			out = append(out, c.Via.In(pkg))
 		}
 		return nil
 	})

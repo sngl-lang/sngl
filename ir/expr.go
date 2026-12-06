@@ -35,10 +35,10 @@ type Ident struct {
 	Frozen       bool `json:"-"`
 	AST          *ast.IdentExpr
 	Type         *Type
-	Name         string // original identifier name from source
-	Sym          Symbol // resolved: *Var, *Func, *Param, *LoopVar, etc.
-	Member       string // non-empty for bare enum member ("active" → Status.active)
-	IsElementRef bool   // true when from #id syntax (ElementRefExpr)
+	Name         string      // original identifier name from source
+	Sym          Ref[Symbol] // resolved: *Var, *Func, *Param, *LoopVar, etc.
+	Member       string      // non-empty for bare enum member ("active" → Status.active)
+	IsElementRef bool        // true when from #id syntax (ElementRefExpr)
 	// Qualifier is the import a member of another package was named through:
 	// `math.pi` is the Ident of pi qualified by math. A namespace is not a
 	// value, so it is never an operand; SelAST is the select it was written
@@ -104,10 +104,10 @@ type Call struct {
 	// (Freeze): a build copies it before writing it. A copy is not.
 	Frozen   bool `json:"-"`
 	AST      *ast.CallExpr
-	Type     *Type // return type
-	Func     *Func // resolved function (nil for unresolved/dynamic)
-	Callee   Expr  // callee expression when Func is nil (e.g. func-typed var)
-	Receiver Expr  // non-nil only for component/element-ref/host calls
+	Type     *Type      // return type
+	Func     Ref[*Func] // resolved function (nil for unresolved/dynamic)
+	Callee   Expr       // callee expression when Func is nil (e.g. func-typed var)
+	Receiver Expr       // non-nil only for component/element-ref/host calls
 	// Qualifier is the import the callee was named through, `math.sqrt(x)`.
 	Qualifier *Namespace `json:",omitempty"`
 	Args      []CallArg  // resolved arguments (for type-methods, Args[0] is the receiver)
@@ -154,8 +154,8 @@ func (c *Call) QualifiedName() string {
 	if c == nil || c.Qualifier == nil {
 		return ""
 	}
-	if c.Func != nil {
-		return c.Qualifier.Name + "." + c.Func.Name
+	if c.Func.Raw != nil {
+		return c.Qualifier.Name + "." + c.Func.Raw.Name
 	}
 	if c.AST != nil {
 		if sel, ok := c.AST.Func.(*ast.SelectExpr); ok {
@@ -170,10 +170,10 @@ func (c *Call) QualifiedName() string {
 // since a native in the receiver-first shape is called with the receiver as
 // argument zero, which no parameter declares. Nil where no parameter answers.
 func (c *Call) ParamFor(i int) *Param {
-	if c == nil || c.Func == nil || i < 0 || i >= len(c.Args) {
+	if c == nil || c.Func.Raw == nil || i < 0 || i >= len(c.Args) {
 		return nil
 	}
-	params := c.Func.Params
+	params := c.Func.Raw.Params
 	if name := c.Args[i].Name; name != "" {
 		for _, p := range params {
 			if p.Name == name {
@@ -379,9 +379,9 @@ func RefIn(stmts []Stmt, match func(*NodeInst) bool) (*NodeInst, RefCount) {
 					return x, k
 				}
 				inner := k
-				if x.Component != nil {
-					if rest := x.Component.RestSlot(); rest != nil {
-						inner = k.InsideSlot(x.Component, rest)
+				if x.Component.Raw != nil {
+					if rest := x.Component.Raw.RestSlot(); rest != nil {
+						inner = k.InsideSlot(x.Component.Raw, rest)
 					}
 				}
 				n, at = walk(x.Children, inner)
@@ -441,7 +441,7 @@ type StructLit struct {
 	Frozen bool `json:"-"`
 	AST    *ast.StructExpr
 	Type   *Type
-	Def    *StructDef // resolved struct definition (nil if anonymous/unresolved)
+	Def    Ref[*StructDef] // resolved struct definition (nil if anonymous/unresolved)
 	Fields []FieldInit
 }
 
@@ -462,7 +462,7 @@ func (lit *StructLit) Field(name string) Expr {
 	if !lit.declared() {
 		return nil
 	}
-	d := FieldNamed(lit.Def.Fields, name)
+	d := FieldNamed(lit.Def.Raw.Fields, name)
 	if d == nil {
 		return nil
 	}
@@ -480,7 +480,7 @@ func (lit *StructLit) EachField(fn func(FieldInit)) {
 		}
 		return
 	}
-	for _, d := range lit.Def.Fields {
+	for _, d := range lit.Def.Raw.Fields {
 		if i := slices.IndexFunc(lit.Fields, func(f FieldInit) bool { return f.Name == d.Name }); i >= 0 {
 			fn(lit.Fields[i])
 			continue
@@ -491,7 +491,7 @@ func (lit *StructLit) EachField(fn func(FieldInit)) {
 	}
 	// A field the declaration does not name, which the checker reported.
 	for _, f := range lit.Fields {
-		if FieldNamed(lit.Def.Fields, f.Name) == nil {
+		if FieldNamed(lit.Def.Raw.Fields, f.Name) == nil {
 			fn(f)
 		}
 	}
@@ -507,14 +507,14 @@ func (lit *StructLit) HoldsOmitted(f FieldInit) bool {
 	if f.Spread || !lit.declared() {
 		return false
 	}
-	d := FieldNamed(lit.Def.Fields, f.Name)
+	d := FieldNamed(lit.Def.Raw.Fields, f.Name)
 	return d != nil && d.DefaultFolded() && SameConstant(f.Value, FieldZero(lit.Type, d))
 }
 
 // declared reports whether lit's declaration says what a field it leaves out
 // holds: not a host's own struct, whose host does.
 func (lit *StructLit) declared() bool {
-	return lit.Def != nil && (lit.Def.Foreign.Name == "" || lit.Def.Foreign.Marked)
+	return lit.Def.Raw != nil && (lit.Def.Raw.Foreign.Name == "" || lit.Def.Raw.Foreign.Marked)
 }
 
 // FieldInit is a field in a struct literal. NamePos records the source
@@ -582,7 +582,7 @@ type Closure struct {
 	Frozen bool            `json:"-"`
 	AST    *ast.LambdaExpr // original lambda position; nil for synthesized handler lifts
 	Type   *Type           // user-visible TypeFunc — without the synthesized leading state param
-	Func   *Func           // lifted top-level Func; first Param is the state struct
+	Func   Ref[*Func]      // lifted top-level Func; first Param is the state struct
 	State  *StructLit      // captured-state struct construction at this site
 }
 
@@ -637,22 +637,22 @@ func IsConst(e Expr) bool {
 		if x.Member != "" {
 			return true
 		}
-		if v, ok := x.Sym.(*Var); ok && v.IsConst {
+		if v, ok := x.Sym.Raw.(*Var); ok && v.IsConst {
 			return true
 		}
 		// A build-target node read as a value is its name.
-		if _, _, ok := TargetNode(x.Sym); ok {
+		if _, _, ok := TargetNode(x.Sym.Raw); ok {
 			return true
 		}
-		if _, ok := x.Sym.(*EnumDef); ok {
+		if _, ok := x.Sym.Raw.(*EnumDef); ok {
 			return true
 		}
-		if _, ok := x.Sym.(*StructDef); ok {
+		if _, ok := x.Sym.Raw.(*StructDef); ok {
 			return true
 		}
 		// A const parameter is constant at every call site, so a read of it
 		// is a compile-time value wherever the body is evaluated.
-		if p, ok := x.Sym.(*Param); ok && p.Const {
+		if p, ok := x.Sym.Raw.(*Param); ok && p.Const {
 			return true
 		}
 		return false
@@ -694,7 +694,7 @@ func IsConst(e Expr) bool {
 		// Declared, not inferred: a call is a compile-time value because the
 		// callee says it is one, and a caller may rely on that. Inferred
 		// Purity drives the optimizer and promises nothing.
-		return x.Func != nil && x.Func.Const
+		return x.Func.Raw != nil && x.Func.Raw.Const
 	case *Conversion:
 		return IsConst(x.Operand)
 	case *CConvert:

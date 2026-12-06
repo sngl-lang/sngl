@@ -68,7 +68,7 @@ func lowerFocusInOwner(stmts []ir.Stmt, vars *[]*ir.Var, funcs *[]*ir.Func) {
 	}
 	*vars = append(*vars, focusIDVar)
 	focusIDIdent := func() *ir.Ident {
-		return &ir.Ident{Name: "__focusID", Type: ir.TypInt, Sym: focusIDVar, Synthesized: true}
+		return &ir.Ident{Name: "__focusID", Type: ir.TypInt, Sym: ir.SymRef(focusIDVar), Synthesized: true}
 	}
 
 	for i := range slots {
@@ -155,7 +155,7 @@ func focusShownExprs(stmts []ir.Stmt, slots []focusSlot) []ir.Expr {
 			if !isID {
 				return nil
 			}
-			switch sym := id.Sym.(type) {
+			switch sym := id.Sym.Raw.(type) {
 			case *ir.LoopVar, *ir.Param:
 				ok = false
 			case *ir.Var:
@@ -274,7 +274,7 @@ func andAll(conds []ir.Expr) ir.Expr {
 }
 
 func callFocusFunc(f *ir.Func, t *ir.Type) *ir.Call {
-	return &ir.Call{Type: t, Func: f}
+	return &ir.Call{Type: t, Func: ir.RefTo(f)}
 }
 
 // buildFocusShown builds __focusShown, whether the stop focus is on is drawn.
@@ -347,7 +347,7 @@ func refuseFocusReadingSlotArgs(stmts []ir.Stmt) error {
 	var err error
 	_ = ir.Walk(stmts, func(node ir.Node) error {
 		n, ok := node.(*ir.NodeInst)
-		if !ok || err != nil || n.Component == nil || !n.Component.RuntimeInstance {
+		if !ok || err != nil || n.Component.Raw == nil || !n.Component.Raw.RuntimeInstance {
 			return nil
 		}
 		for _, s := range ir.SuppliedContent(n) {
@@ -363,7 +363,7 @@ func refuseFocusReadingSlotArgs(stmts []ir.Stmt) error {
 				if p.AST != nil && p.AST.Pos.IsValid() {
 					pos = p.AST.Pos.String()
 				}
-				err = fmt.Errorf("%s: a focusable node in the %q content handed to %q reads the slot argument %q -- %q is a recursion, rendered once per level, and bubbletea gives that content one focus stop and runs its handler where the content was written, where no argument is bound; read the caller's state instead", pos, s.Decl.Name, n.Component.Name, p.Name, n.Component.Name)
+				err = fmt.Errorf("%s: a focusable node in the %q content handed to %q reads the slot argument %q -- %q is a recursion, rendered once per level, and bubbletea gives that content one focus stop and runs its handler where the content was written, where no argument is bound; read the caller's state instead", pos, s.Decl.Name, n.Component.Raw.Name, p.Name, n.Component.Raw.Name)
 				return ir.SkipAll
 			}
 		}
@@ -378,7 +378,7 @@ func focusReadsParam(stmts []ir.Stmt, params map[ir.Symbol]bool) (*ir.NodeInst, 
 	reads := func(root any) *ir.Ident {
 		var found *ir.Ident
 		_ = ir.Walk(root, func(node ir.Node) error {
-			if id, ok := node.(*ir.Ident); ok && id.Sym != nil && params[id.Sym] {
+			if id, ok := node.(*ir.Ident); ok && id.Sym.Raw != nil && params[id.Sym.Raw] {
 				found = id
 				return ir.SkipAll
 			}
@@ -592,8 +592,8 @@ func walkInjectFocused(
 						Right: &ir.Binary{
 							Type:  ir.TypBool,
 							Op:    ast.BinEq,
-							Left:  &ir.Ident{Name: ls.cursorVar.Name, Type: ir.TypInt, Sym: ls.cursorVar, Synthesized: true},
-							Right: &ir.Ident{Name: ls.posVar.Name, Type: ir.TypInt, Sym: ls.posVar, Synthesized: true},
+							Left:  &ir.Ident{Name: ls.cursorVar.Name, Type: ir.TypInt, Sym: ir.SymRef(ls.cursorVar), Synthesized: true},
+							Right: &ir.Ident{Name: ls.posVar.Name, Type: ir.TypInt, Sym: ir.SymRef(ls.posVar), Synthesized: true},
 						},
 					},
 				})
@@ -642,7 +642,7 @@ func buildLoopLenFunc(slot focusSlot) *ir.Func {
 	ls := slot.loop
 	sym := &ir.Var{Name: "__focusCount", Type: ir.TypInt, Synthesized: true}
 	ref := func() *ir.Ident {
-		return &ir.Ident{Name: sym.Name, Type: ir.TypInt, Sym: sym, Synthesized: true}
+		return &ir.Ident{Name: sym.Name, Type: ir.TypInt, Sym: ir.SymRef(sym), Synthesized: true}
 	}
 	body := []ir.Stmt{&ir.LocalVar{Name: sym.Name, Type: ir.TypInt, Init: intLiteralLit(0), Sym: sym}}
 	body = append(body, focusCountStmts([]ir.Stmt{ls.forStmt}, ref)...)
@@ -718,7 +718,7 @@ func focusCountStmts(stmts []ir.Stmt, count func() *ir.Ident) []ir.Stmt {
 }
 
 func callLoopLen(ls *loopSlotInfo) *ir.Call {
-	return &ir.Call{Type: ir.TypInt, Func: ls.lenFunc}
+	return &ir.Call{Type: ir.TypInt, Func: ir.RefTo(ls.lenFunc)}
 }
 
 // ---- navigation functions ----
@@ -747,7 +747,7 @@ func buildFocusNav(name string, slots []focusSlot, focusIDIdent func() *ir.Ident
 				return &ir.Ident{
 					Name:        ls.cursorVar.Name,
 					Type:        ir.TypInt,
-					Sym:         ls.cursorVar,
+					Sym:         ir.SymRef(ls.cursorVar),
 					Synthesized: true,
 				}
 			}
@@ -761,7 +761,7 @@ func buildFocusNav(name string, slots []focusSlot, focusIDIdent func() *ir.Ident
 				Sym:  lenSym,
 			}
 			lenIdent := func() *ir.Ident {
-				return &ir.Ident{Name: "__focusLen", Type: ir.TypInt, Sym: lenSym, Synthesized: true}
+				return &ir.Ident{Name: "__focusLen", Type: ir.TypInt, Sym: ir.SymRef(lenSym), Synthesized: true}
 			}
 
 			var innerCond ir.Expr
@@ -875,7 +875,7 @@ func stmtsMoveTo(slots []focusSlot, slotIdx int, focusIDIdent func() *ir.Ident, 
 	cursorIdent := &ir.Ident{
 		Name:        ls.cursorVar.Name,
 		Type:        ir.TypInt,
-		Sym:         ls.cursorVar,
+		Sym:         ir.SymRef(ls.cursorVar),
 		Synthesized: true,
 	}
 	if !enterEnd {
@@ -902,7 +902,7 @@ func stmtsMoveTo(slots []focusSlot, slotIdx int, focusIDIdent func() *ir.Ident, 
 			Value: &ir.Binary{
 				Type:  ir.TypInt,
 				Op:    ast.BinSub,
-				Left:  &ir.Ident{Name: "__focusLen", Type: ir.TypInt, Sym: lenSym, Synthesized: true},
+				Left:  &ir.Ident{Name: "__focusLen", Type: ir.TypInt, Sym: ir.SymRef(lenSym), Synthesized: true},
 				Right: intLiteralLit(1),
 			},
 		},
@@ -914,7 +914,7 @@ func stmtsMoveTo(slots []focusSlot, slotIdx int, focusIDIdent func() *ir.Ident, 
 func callListLength(iter ir.Expr) *ir.Call {
 	return &ir.Call{
 		Type: ir.TypInt,
-		Func: ir.IntrinsicMethod("length", "list.length", iter.ExprType(), ir.TypInt),
+		Func: ir.RefTo(ir.IntrinsicMethod("length", "list.length", iter.ExprType(), ir.TypInt)),
 		Args: []ir.CallArg{{Value: iter}},
 	}
 }
@@ -958,10 +958,10 @@ func nodeEffectiveFocusable(n *ir.NodeInst) bool {
 			return true
 		}
 	}
-	if n.Component == nil {
+	if n.Component.Raw == nil {
 		return false
 	}
-	for _, p := range n.Component.Props {
+	for _, p := range n.Component.Raw.Props {
 		if p.Name == "focusable" && p.Default != nil {
 			if lit, ok := p.Default.(*ir.Literal); ok {
 				return lit.Value == "true"
@@ -994,7 +994,7 @@ func recordField(e ir.Expr, name string) ir.Expr {
 	case *ir.StructLit:
 		return x.Field(name)
 	case *ir.Call:
-		f := x.Func
+		f := x.Func.Raw
 		if f == nil || len(f.Block) != 1 || len(x.Args) != len(f.Params) {
 			return nil
 		}

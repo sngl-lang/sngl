@@ -189,7 +189,7 @@ func (w *codeWalker) walkSlot(s *ir.SlotInst) ([]codeStmt, error) {
 
 func (w *codeWalker) walkMember(ni *ir.NodeInst) ([]codeStmt, error) {
 	at := nodePos(ni)
-	comp := ni.Component
+	comp := ni.Component.Raw
 	if len(ni.Slots) > 0 {
 		return nil, posErr(at, "%s is a member of a generated family, which has no slot to fill", comp.Name)
 	}
@@ -215,7 +215,7 @@ func (w *codeWalker) walkMember(ni *ir.NodeInst) ([]codeStmt, error) {
 	}
 	if comp.Bodyless {
 		return nil, posErr(at, "the %s family emits for %s, and %s says nothing about what it contributes: give it an override whose body is a gen.node, or a body of its own",
-			comp.Family.Name, describe(w.t), comp.Name)
+			comp.Family.Raw.Name, describe(w.t), comp.Name)
 	}
 	if len(ni.Handlers) > 0 {
 		return nil, posErr(at, "%s composes the members its body renders, and a handler written on it reaches none of them", comp.Name)
@@ -292,8 +292,8 @@ func substituteStmts(stmts []ir.Stmt, bind func(ir.Symbol) (ir.Expr, bool)) []ir
 
 func rewriteIdents(root []ir.Stmt, bind func(ir.Symbol) (ir.Expr, bool)) {
 	_ = ir.RewriteExprs(root, func(x ir.Expr) (ir.Expr, error) {
-		if id, ok := x.(*ir.Ident); ok && id.Sym != nil {
-			if v, ok := bind(id.Sym); ok {
+		if id, ok := x.(*ir.Ident); ok && id.Sym.Raw != nil {
+			if v, ok := bind(id.Sym.Raw); ok {
 				return ir.CloneExprSharingDecls(v), ir.SkipDir
 			}
 		}
@@ -336,7 +336,7 @@ func runSNGL(pkg *ir.Package, h *codeHost, t Target) (ir.Stmt, error) {
 	// effect's settle -- which returns nothing. This is the program's, written
 	// by the build in its place, and is emitted as any function would be.
 	fn := &ir.Func{
-		Name:   uniqueFuncName(pkg, "__"+h.host.Component.Name+"_members"),
+		Name:   uniqueFuncName(pkg, "__"+h.host.Component.In(pkg).Name+"_members"),
 		Return: listType,
 		Block:  block,
 	}
@@ -352,7 +352,7 @@ func runSNGL(pkg *ir.Package, h *codeHost, t Target) (ir.Stmt, error) {
 	inst := ir.CloneStmtsSharingDecls([]ir.Stmt{h.emit})[0].(*ir.NodeInst)
 	inst.Props = append(slices.DeleteFunc(inst.Props, func(a ir.Arg) bool { return a.Name == ir.GenEmitMembers }), ir.Arg{
 		Name:  ir.GenEmitMembers,
-		Value: &ir.Ident{Name: fn.Name, Type: &ir.Type{Kind: ir.TypeFunc, Sig: fn.FuncSig()}, Sym: fn},
+		Value: &ir.Ident{Name: fn.Name, Type: &ir.Type{Kind: ir.TypeFunc, Sig: fn.FuncSig()}, Sym: ir.SymRef(fn)},
 	})
 	return inst, nil
 }
@@ -366,7 +366,7 @@ type snglRunner struct {
 }
 
 func (r *snglRunner) outRef() ir.Expr {
-	return &ir.Ident{Name: r.out.Name, Type: r.out.Type, Sym: r.out, Synthesized: true}
+	return &ir.Ident{Name: r.out.Name, Type: r.out.Type, Sym: ir.SymRef(r.out), Synthesized: true}
 }
 
 func (r *snglRunner) stmts(tree []codeStmt) ([]ir.Stmt, error) {
@@ -472,7 +472,7 @@ func callHandler(h *ir.EventHandler, args []ir.CallArg) ir.Stmt {
 func listPush(dst, v ir.Expr, elem *ir.Type) *ir.Call {
 	return &ir.Call{
 		Type: ir.TypVoid,
-		Func: ir.IntrinsicMethod("push", "list.push", ir.ListOf(elem), nil),
+		Func: ir.RefTo(ir.IntrinsicMethod("push", "list.push", ir.ListOf(elem), nil)),
 		Args: []ir.CallArg{{Value: dst}, {Value: v}},
 	}
 }
@@ -511,7 +511,7 @@ type codeHost struct {
 // in its place.
 func emitCode(pkg *ir.Package, owner *ir.Component, host *ir.NodeInst, family *ir.Component, emit *ir.NodeInst, t Target) (ir.Stmt, error) {
 	if len(host.Slots) > 0 {
-		return nil, posErr(nodePos(host), "%s's members are written as its children", host.Component.Name)
+		return nil, posErr(nodePos(host), "%s's members are written as its children", host.Component.In(pkg).Name)
 	}
 	w := &codeWalker{t: t, table: &codeTable{}}
 	content, err := w.walk(host.Children)

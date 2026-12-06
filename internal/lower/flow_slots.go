@@ -38,12 +38,12 @@ func flowSlot(n *ir.NodeInst) ir.Stmt {
 }
 
 func (st *reactivityState) hostsReactiveSpans(n *ir.NodeInst) bool {
-	return n.Component != nil && !ir.IsSpanFamily(n.Component.Family) && !ir.IsShapeContainer(n) &&
+	return n.Component.In(st.pkg) != nil && !ir.IsSpanFamily(n.Component.In(st.pkg).Family.In(st.pkg)) && !ir.IsShapeContainer(n) &&
 		holdsSpan(n.Children) && st.reactiveAmongSpans(n.Children, false)
 }
 
 func isSpanNode(n *ir.NodeInst) bool {
-	return n.Component != nil && ir.IsSpanFamily(n.Component.Family)
+	return n.Component.Raw != nil && ir.IsSpanFamily(n.Component.Raw.Family.Raw)
 }
 
 // reactiveAmongSpans reports whether stmts' own content -- not what a widget
@@ -149,7 +149,7 @@ func (st *slotChildSynth) constructReadsState(n *ir.NodeInst) bool {
 		return false
 	}
 	for _, p := range n.Props {
-		if p.Name != "" && propIsConstruct(n.Component, p.Name) && st.readsCells(p.Value) {
+		if p.Name != "" && propIsConstruct(n.Component.In(st.pkg), p.Name) && st.readsCells(p.Value) {
 			return true
 		}
 	}

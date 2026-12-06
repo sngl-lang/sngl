@@ -290,7 +290,7 @@ func (vc *irViewContext) spanStyleFields(e ir.Expr, local string) ir.Expr {
 	vc.line("_ = %s", local)
 	vc.gc = vc.gc.WithLocal(local)
 	held := &ir.Ident{Name: local, Type: e.ExprType()}
-	lit := &ir.StructLit{Type: e.ExprType(), Def: sd}
+	lit := &ir.StructLit{Type: e.ExprType(), Def: ir.RefTo(sd)}
 	for _, f := range sd.Fields {
 		lit.Fields = append(lit.Fields, ir.FieldInit{Name: f.Name, Value: &ir.Select{Type: f.Type, Operand: held, Field: f.Name}})
 	}

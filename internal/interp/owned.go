@@ -117,7 +117,7 @@ func handleOf(v any) *Handle {
 // checkPassed refuses an argument already given back. A release's own
 // argument is releaseCall's to judge, as a release twice.
 func (env *Env) checkPassed(args []any) error {
-	if c := env.owned().call(); c != nil && ir.IsRelease(c.Func) {
+	if c := env.owned().call(); c != nil && ir.IsRelease(c.Func.Raw) {
 		return nil
 	}
 	for _, a := range args {

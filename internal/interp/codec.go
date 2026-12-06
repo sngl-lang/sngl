@@ -34,10 +34,10 @@ func init() {
 // http.get, which need the type the call reads or writes and not only its
 // argument values; handled is false for any other call.
 func (env *Env) evalCodecCall(call *ir.Call) (any, bool, error) {
-	if call.Func == nil {
+	if call.Func.Raw == nil {
 		return nil, false, nil
 	}
-	switch call.Func.Intrinsic {
+	switch call.Func.Raw.Intrinsic {
 	case ir.JSONDecodeIntrinsic, ir.JSONEncodeIntrinsic, ir.HTTPSendIntrinsic, ir.HTTPGetIntrinsic:
 	default:
 		return nil, false, nil
@@ -46,12 +46,12 @@ func (env *Env) evalCodecCall(call *ir.Call) (any, bool, error) {
 	if err != nil {
 		return nil, true, err
 	}
-	args, err := env.boundArgValues(call.Func, call.Args, values)
+	args, err := env.boundArgValues(call.Func.Raw, call.Args, values)
 	if err != nil {
 		return nil, true, err
 	}
 	arg := func(name string) any {
-		for i, p := range call.Func.Params {
+		for i, p := range call.Func.Raw.Params {
 			if p.Name == name && i < len(args) {
 				return args[i]
 			}
@@ -60,7 +60,7 @@ func (env *Env) evalCodecCall(call *ir.Call) (any, bool, error) {
 	}
 	t, format, _ := ir.CodecCall(call)
 	t = env.boundType(t)
-	switch call.Func.Intrinsic {
+	switch call.Func.Raw.Intrinsic {
 	case ir.JSONDecodeIntrinsic:
 		text, _ := arg("text").(string)
 		plan := ir.PlanCodec(t, format)
@@ -78,7 +78,7 @@ func (env *Env) evalCodecCall(call *ir.Call) (any, bool, error) {
 		return b.String(), true, nil
 	}
 	method := "get"
-	if call.Func.Intrinsic == ir.HTTPSendIntrinsic {
+	if call.Func.Raw.Intrinsic == ir.HTTPSendIntrinsic {
 		method, _ = arg("method").(string)
 	}
 	url, _ := arg("url").(string)
@@ -128,7 +128,7 @@ func (env *Env) evalCodecCall(call *ir.Call) (any, bool, error) {
 // the response it gives, or a `transport` failure where it gives none.
 func (env *Env) answerRequest(call *ir.Call, hook any, method, url string, headers, body any) (any, bool, error) {
 	var hp *ir.Param
-	for _, p := range call.Func.Params {
+	for _, p := range call.Func.Raw.Params {
 		if p.Name == "hook" {
 			hp = p
 		}

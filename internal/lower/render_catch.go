@@ -53,8 +53,8 @@ func lowerRenderCatch(pkg *ir.Package, _ Features, _ Options) error {
 }
 
 func callName(c *ir.Call) string {
-	if c.Func != nil {
-		return c.Func.Name
+	if c.Func.Raw != nil {
+		return c.Func.Raw.Name
 	}
 	return "a call"
 }
@@ -68,7 +68,7 @@ func caughtRender(c *ir.Call) ir.Expr {
 	// Assigned rather than returned from inside the catch: a catch block's
 	// body is a function of its own on Go, where a return leaves only that.
 	v := &ir.Var{Name: "__caught", Type: typ, Synthesized: true}
-	ref := func() ir.Expr { return &ir.Ident{Name: v.Name, Sym: v, Type: typ} }
+	ref := func() ir.Expr { return &ir.Ident{Name: v.Name, Sym: ir.SymRef(v), Type: typ} }
 	fn := &ir.Func{
 		Return:      typ,
 		Synthesized: true,

@@ -197,11 +197,11 @@ func overlayClear(gate *ir.If) ir.Stmt {
 	off := &ir.Literal{Type: ir.TypBool, Value: "false"}
 	switch c := gate.Cond.(type) {
 	case *ir.Ident:
-		if _, ok := c.Sym.(*ir.Var); ok {
+		if _, ok := c.Sym.Raw.(*ir.Var); ok {
 			return &ir.Assign{Target: c, Op: ast.AssignSet, Value: off}
 		}
 	case *ir.Call:
-		if c.Func != nil && c.Func.Intrinsic == "map.get" && len(c.Args) == 3 {
+		if c.Func.Raw != nil && c.Func.Raw.Intrinsic == "map.get" && len(c.Args) == 3 {
 			if cell, ok := c.Args[0].Value.(*ir.Ident); ok {
 				return &ir.Assign{
 					Target: &ir.Index{Type: ir.TypBool, Operand: cell, Idx: c.Args[1].Value},
@@ -333,7 +333,7 @@ func loopCounter(f *ir.For) *ir.Var {
 	if !ok {
 		return nil
 	}
-	v, ok := id.Sym.(*ir.Var)
+	v, ok := id.Sym.Raw.(*ir.Var)
 	if !ok || v == nil || !v.Synthesized {
 		return nil
 	}

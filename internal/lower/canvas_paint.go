@@ -60,7 +60,7 @@ type painter struct {
 
 // paintsThrough reports whether canvas is painted through its protocol.
 func paintsThrough(canvas *ir.NodeInst) bool {
-	return canvas != nil && canvas.Component != nil && canvas.Component.Protocol.Op(ir.ProtocolRedraw) != nil
+	return canvas != nil && canvas.Component.Raw != nil && canvas.Component.Raw.Protocol.Op(ir.ProtocolRedraw) != nil
 }
 
 // findPainted hands the drawing of each canvas in stmts painted through its
@@ -118,15 +118,15 @@ func (p *painter) paintThrough(canvas *ir.NodeInst) ([]ir.Stmt, error) {
 			return beside, fmt.Errorf("%s: %s is painted through its protocol, and holds %s, which paints nothing", nodePos(n), canvas.Name, n.Name)
 		}
 	}
-	for _, e := range canvas.Component.Events {
+	for _, e := range canvas.Component.Raw.Events {
 		if len(e.Params) == 1 && e.Params[0].Type != nil && e.Params[0].Type.Equal(ctx.Type) {
-			fn := &ir.Func{Pkg: canvas.Component.Pkg, Params: []*ir.Param{ctx}, Block: draw}
+			fn := &ir.Func{Pkg: canvas.Component.Raw.Pkg, Params: []*ir.Param{ctx}, Block: draw}
 			fn.Lowered.Paints = true
 			canvas.Handlers = append(canvas.Handlers, ir.EventHandler{Name: e.Name, Func: fn})
 			return beside, nil
 		}
 	}
-	return beside, fmt.Errorf("%s: %s is painted through its protocol, and declares no event handed the context its shapes paint through", nodePos(canvas), canvas.Component.Name)
+	return beside, fmt.Errorf("%s: %s is painted through its protocol, and declares no event handed the context its shapes paint through", nodePos(canvas), canvas.Component.Raw.Name)
 }
 
 // splitLifetimes parts stmts, a drawing, into what paints and the lifetimes
@@ -141,7 +141,7 @@ func splitLifetimes(stmts []ir.Stmt) (draw, beside []ir.Stmt) {
 	for _, s := range stmts {
 		switch v := s.(type) {
 		case *ir.NodeInst:
-			if ir.IsTimerPrimitive(v.Component) || isEffectNode(v) {
+			if ir.IsTimerPrimitive(v.Component.Raw) || isEffectNode(v) {
 				beside = append(beside, s)
 				continue
 			}
@@ -196,7 +196,7 @@ func drawingContext(draw []ir.Stmt) *ir.Param {
 	var ctx *ir.Param
 	_ = ir.Walk(draw, func(n ir.Node) error {
 		if id, ok := n.(*ir.Ident); ok && ctx == nil && id.Name == canvasCtxName {
-			if p, ok := id.Sym.(*ir.Param); ok && p.Type != nil {
+			if p, ok := id.Sym.Raw.(*ir.Param); ok && p.Type != nil {
 				ctx = p
 			}
 		}
@@ -218,7 +218,7 @@ func lowerCanvasRedraw(pkg *ir.Package, f Features, _ Options) error {
 			if !ok || !paintsThrough(r.Canvas) {
 				continue
 			}
-			call, err := protocolSplice(r.Canvas.Component.Protocol.Redraw, []ir.Expr{handleRef(r.Canvas.ID, handleType(r.Canvas))}, f.language)
+			call, err := protocolSplice(r.Canvas.Component.In(pkg).Protocol.Redraw, []ir.Expr{handleRef(r.Canvas.ID, handleType(r.Canvas))}, f.language)
 			if err != nil {
 				if failed == nil {
 					failed = fmt.Errorf("%s: %w", r.Canvas.Name, err)

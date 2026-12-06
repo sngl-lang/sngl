@@ -98,7 +98,7 @@ func (s *windowShared) readHandles(pkg *ir.Package) map[string]bool {
 		s.handlesRead = map[string]bool{}
 		_ = ir.Walk(pkg, func(n ir.Node) error {
 			if id, ok := n.(*ir.Ident); ok {
-				if v, ok := id.Sym.(*ir.Var); ok && v.NodeHandle {
+				if v, ok := id.Sym.In(pkg).(*ir.Var); ok && v.NodeHandle {
 					s.handlesRead[id.Name] = true
 				}
 			}

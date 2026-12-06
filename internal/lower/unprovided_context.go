@@ -29,7 +29,7 @@ func foldUnprovidedContexts(pkg *ir.Package, _ Features, _ Options) error {
 		_ = ir.Walk(r, func(n ir.Node) error {
 			switch x := n.(type) {
 			case *ir.ContextProvider:
-				provided[x.Ref] = true
+				provided[x.Ref.In(pkg)] = true
 			case *ir.Call:
 				// A test's override provides it for the statements after it.
 				if _, ctx := ir.SetContextArg(x); ctx != nil {
@@ -54,8 +54,8 @@ func foldUnprovidedContexts(pkg *ir.Package, _ Features, _ Options) error {
 	}
 	for _, r := range roots {
 		err := ir.RewriteExprs(r, func(e ir.Expr) (ir.Expr, error) {
-			if rd, ok := e.(*ir.ContextRead); ok && fold[rd.Ref] {
-				return ir.CloneExprSharingDecls(rd.Ref.Default), nil
+			if rd, ok := e.(*ir.ContextRead); ok && fold[rd.Ref.In(pkg)] {
+				return ir.CloneExprSharingDecls(rd.Ref.In(pkg).Default), nil
 			}
 			return e, nil
 		})

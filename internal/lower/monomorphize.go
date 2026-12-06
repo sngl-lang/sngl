@@ -196,9 +196,9 @@ func (m *monomorph) keepCallees() {
 			var callee *ir.Func
 			switch x := n.(type) {
 			case *ir.Call:
-				callee = x.Func
+				callee = x.Func.In(m.pkg)
 			case *ir.Ident:
-				callee, _ = x.Sym.(*ir.Func)
+				callee, _ = x.Sym.In(m.pkg).(*ir.Func)
 			}
 			if _, ok := m.slot[callee]; ok && !m.kept[callee] {
 				m.kept[callee] = true
@@ -227,12 +227,12 @@ func boundByItsComponent(fn *ir.Func) bool {
 func (m *monomorph) visit(n ir.Node) {
 	switch x := n.(type) {
 	case *ir.Call:
-		if _, ok := m.slot[x.Func]; !ok && !m.takeLib(x.Func) {
+		if _, ok := m.slot[x.Func.In(m.pkg)]; !ok && !m.takeLib(x.Func.In(m.pkg)) {
 			return
 		}
 		_, b := ir.GenericCallee(x)
-		if inst := m.instance(x.Func, b); inst != nil {
-			x.Func = inst
+		if inst := m.instance(x.Func.In(m.pkg), b); inst != nil {
+			x.Func = ir.RefTo(inst)
 			// A default CallDefaults wrote is typed by the declaration's T.
 			for i := range x.Args {
 				if t := x.Args[i].Value.ExprType(); t.HasTypeParam() {
@@ -241,7 +241,7 @@ func (m *monomorph) visit(n ir.Node) {
 			}
 		}
 	case *ir.Ident:
-		fn, ok := x.Sym.(*ir.Func)
+		fn, ok := x.Sym.In(m.pkg).(*ir.Func)
 		if !ok {
 			return
 		}
@@ -260,7 +260,7 @@ func (m *monomorph) visit(n ir.Node) {
 		}
 		ir.BindTypeParams(fn.Return, x.Type.Sig.Return, b)
 		if inst := m.instance(fn, b); inst != nil {
-			x.Sym = inst
+			x.Sym = ir.SymRef(inst)
 			x.Name = inst.Name
 		}
 	}

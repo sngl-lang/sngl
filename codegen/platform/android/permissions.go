@@ -24,15 +24,15 @@ func permissions(pkg *ir.Package) []string {
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.Call:
-			if x.Func != nil {
-				add(x.Func.Permissions)
-				if def := ir.LookupIntrinsic(x.Func.Intrinsic); def != nil {
+			if x.Func.In(pkg) != nil {
+				add(x.Func.In(pkg).Permissions)
+				if def := ir.LookupIntrinsic(x.Func.In(pkg).Intrinsic); def != nil {
 					add(def.Permissions)
 				}
 			}
 		case *ir.NodeInst:
-			if x.Component != nil {
-				add(x.Component.Permissions)
+			if x.Component.In(pkg) != nil {
+				add(x.Component.In(pkg).Permissions)
 			}
 		}
 		return nil

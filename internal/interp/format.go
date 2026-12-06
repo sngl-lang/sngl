@@ -7,8 +7,8 @@ import "duckfam.us/sngl/ir"
 // (ir.BoundCall): a generic body runs once for every binding, so which type
 // that is is known only while it runs.
 func (env *Env) boundCall(call *ir.Call) (ir.Expr, bool) {
-	if call.Func == nil || call.Func.Builtin != ir.BuiltinFormatWith && call.Func.Builtin != ir.BuiltinAppendFormatWith &&
-		!ir.IsConstraintMethod(call.Func) {
+	if call.Func.Raw == nil || call.Func.Raw.Builtin != ir.BuiltinFormatWith && call.Func.Raw.Builtin != ir.BuiltinAppendFormatWith &&
+		!ir.IsConstraintMethod(call.Func.Raw) {
 		return nil, false
 	}
 	bound := call

@@ -19,18 +19,18 @@ func TestReactivity_ComponentInSlotEmitsCreateComponent(t *testing.T) {
 	// CreateComponent path. Give it a single dummy var.
 	card := &ir.Component{
 		Name:   "card",
-		Family: testFamily,
+		Family: ir.RefTo(testFamily),
 		Vars:   []*ir.Var{{Name: "dummy", Type: ir.TypInt}},
 	}
 	main := &ir.Component{
 		Name:   "main",
-		Family: testFamily,
+		Family: ir.RefTo(testFamily),
 		Vars:   []*ir.Var{items},
 		Stmts: []ir.Stmt{
 			&ir.For{
 				Key:  "x",
-				Iter: &ir.Ident{Name: "items", Sym: items, Type: items.Type},
-				Body: []ir.Stmt{&ir.NodeInst{Name: "card", Component: card}},
+				Iter: &ir.Ident{Name: "items", Sym: ir.SymRef(items), Type: items.Type},
+				Body: []ir.Stmt{&ir.NodeInst{Name: "card", Component: ir.RefTo(card)}},
 			},
 		},
 	}
@@ -69,7 +69,7 @@ func findCreateComponentInStmts(stmts []ir.Stmt) bool {
 	for _, s := range stmts {
 		switch n := s.(type) {
 		case *ir.LocalVar:
-			if call, ok := n.Init.(*ir.Call); ok && call.Func != nil && call.Func.Name == "CreateComponent" {
+			if call, ok := n.Init.(*ir.Call); ok && call.Func.Raw != nil && call.Func.Raw.Name == "CreateComponent" {
 				return true
 			}
 		case *ir.If:

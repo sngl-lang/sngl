@@ -24,7 +24,7 @@ func Allocates(e Expr) bool {
 	}
 	switch x := e.(type) {
 	case *Call:
-		return x.Func != nil && x.Func.Intrinsic == ""
+		return x.Func.Raw != nil && x.Func.Raw.Intrinsic == ""
 	case *CConvert:
 		return x.Kind == CConvertString
 	case *StructLit:
@@ -102,28 +102,28 @@ func (p *Package) ReleaseFor(t *Type) *Func {
 	// reaches its own release.
 	p.Releases[key] = fn
 	p.Funcs = append(p.Funcs, fn)
-	v := &Ident{Name: param.Name, Sym: param, Type: t}
+	v := &Ident{Name: param.Name, Sym: SymRef(param), Type: t}
 	fn.Block = p.releaseBody(t, v)
 	return fn
 }
 
 func (p *Package) releaseBody(t *Type, v Expr) []Stmt {
 	release := func(t *Type, e Expr) Stmt {
-		return &CallStmt{Call: &Call{Type: TypVoid, Func: p.ReleaseFor(t), Args: []CallArg{{Value: e}}}}
+		return &CallStmt{Call: &Call{Type: TypVoid, Func: RefTo(p.ReleaseFor(t)), Args: []CallArg{{Value: e}}}}
 	}
 	switch t.Kind {
 	case TypeList:
 		elem := t.Elems[0]
 		x := &LoopVar{Name: "__x", Type: elem}
-		reversed := &Call{Type: t, Func: IntrinsicMethod("reverse", "list.reverse", t, t), Args: []CallArg{{Value: v}}}
+		reversed := &Call{Type: t, Func: RefTo(IntrinsicMethod("reverse", "list.reverse", t, t)), Args: []CallArg{{Value: v}}}
 		return []Stmt{&For{Key: x.Name, KeySym: x, Iter: reversed, ElemType: elem, Body: []Stmt{
-			release(elem, &Ident{Name: x.Name, Sym: x, Type: elem}),
+			release(elem, &Ident{Name: x.Name, Sym: SymRef(x), Type: elem}),
 		}}}
 	case TypeMap:
 		k := &LoopVar{Name: "__k", Type: t.Elems[0]}
 		x := &LoopVar{Name: "__x", Type: t.Elems[1]}
 		return []Stmt{&For{Key: k.Name, KeySym: k, Value: x.Name, ValueSym: x, Iter: v, ElemType: x.Type, Body: []Stmt{
-			release(x.Type, &Ident{Name: x.Name, Sym: x, Type: x.Type}),
+			release(x.Type, &Ident{Name: x.Name, Sym: SymRef(x), Type: x.Type}),
 		}}}
 	case TypeOption:
 		inner := t.Elems[0]

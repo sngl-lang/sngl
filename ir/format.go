@@ -176,13 +176,13 @@ func FormatArgsFields(scope *Scope, x *Type) ([]*StructField, bool) {
 // `out.add(x.format(…))`. ok is false for any other call, and for one whose
 // type is not yet bound.
 func FormatCall(scope *Scope, call *Call) (Expr, bool) {
-	if call == nil || call.Func == nil {
+	if call == nil || call.Func.Raw == nil {
 		return nil, false
 	}
 	switch {
-	case call.Func.Builtin == BuiltinFormatWith && len(call.Args) == 2:
+	case call.Func.Raw.Builtin == BuiltinFormatWith && len(call.Args) == 2:
 		return formatCall(scope, call, "format", call.Args[0].Value, nil, call.Args[1].Value)
-	case call.Func.Builtin == BuiltinAppendFormatWith && len(call.Args) == 3:
+	case call.Func.Raw.Builtin == BuiltinAppendFormatWith && len(call.Args) == 3:
 		x, out, pack := call.Args[0].Value, call.Args[1].Value, call.Args[2].Value
 		if e, ok := formatCall(scope, call, "appendFormat", x, out, pack); ok {
 			return e, true
@@ -203,7 +203,7 @@ func FormatCall(scope *Scope, call *Call) (Expr, bool) {
 		return &Call{
 			AST:         call.AST,
 			Type:        call.Type,
-			Func:        add,
+			Func:        RefTo(add),
 			Args:        []CallArg{{Value: out}, {Name: add.Params[0].Name, Value: text}},
 			ReceiverArg: true,
 		}, true
@@ -246,7 +246,7 @@ func formatCall(scope *Scope, call *Call, method string, x, out, pack Expr) (Exp
 		}
 		args = append(args, CallArg{Name: p.Name, Value: v})
 	}
-	e := &Call{AST: call.AST, Type: call.Type, Func: fn, Args: args}
+	e := &Call{AST: call.AST, Type: call.Type, Func: RefTo(fn), Args: args}
 	if fn.RecvParam != nil {
 		e.ReceiverArg = true
 	}
@@ -265,7 +265,7 @@ func NewDefaultFormat(t *Type, pkg *Package) *Func {
 		Receiver: t,
 		Params:   []*Param{x},
 		Return:   TypString,
-		Block:    []Stmt{&Return{Value: &Conversion{Type: TypString, Operand: &Ident{Name: x.Name, Sym: x, Type: t}}}},
+		Block:    []Stmt{&Return{Value: &Conversion{Type: TypString, Operand: &Ident{Name: x.Name, Sym: SymRef(x), Type: t}}}},
 		Purity:   PurityPure,
 		Const:    true,
 	}

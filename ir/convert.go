@@ -312,8 +312,8 @@ func (c *converter) convertComponent(comp *Component) *ast.ComponentDecl {
 	// The return position is the tree the component is a member of. Its
 	// children type is derived from the default slot, which prints itself.
 	switch {
-	case comp.Family != nil:
-		cd.ChildrenType = c.familyName(comp.Family)
+	case comp.Family.Raw != nil:
+		cd.ChildrenType = c.familyName(comp.Family.Raw)
 	case comp.FamilyParam != nil:
 		// A wrapper's family is whatever it was handed, and the parameter is
 		// the component's own -- so it is spelled bare, never qualified.
@@ -361,7 +361,7 @@ func (c *converter) convertComponent(comp *Component) *ast.ComponentDecl {
 // Read off the declaration rather than spelled here, for the reason
 // ErrorBoundary.FailedSlot gives: the library is free to rename it.
 func restSlotName(n *NodeInst) string {
-	if rest := n.Component.RestSlot(); rest != nil {
+	if rest := n.Component.Raw.RestSlot(); rest != nil {
 		return rest.Name
 	}
 	return "content"
@@ -386,7 +386,7 @@ func (c *converter) convertContext(ctx *Context) *ast.ContextDecl {
 // arg and Body becomes the Block.
 func (c *converter) convertContextProvider(p *ContextProvider) *ast.VisualNode {
 	vn := &ast.VisualNode{
-		Target: &ast.IdentExpr{Name: p.Ref.Name},
+		Target: &ast.IdentExpr{Name: p.Ref.Raw.Name},
 	}
 	if p.Value != nil {
 		vn.Args = ast.ArgList{
@@ -908,10 +908,10 @@ func (c *converter) convertExpr(e Expr) ast.Expr {
 		if e.Kind == CConvertCallback || e.Kind == CConvertContext || e.Kind == CConvertRelease || e.Kind == CConvertStruct || e.Kind == CConvertHeld {
 			return c.convertExpr(e.Operand)
 		}
-		if e.Via == nil && e.Alias != nil {
+		if e.Via.Raw == nil && e.Alias != nil {
 			return &ast.CallExpr{Func: &ast.IdentExpr{Name: e.Alias.Name}, Args: ast.ArgList{Args: []ast.ArgOrEventHandler{ast.Arg{Value: c.convertExpr(e.Operand)}}}}
 		}
-		return c.convertCallExpr(&Call{Type: e.Type, Func: e.Via, Args: []CallArg{{Value: e.Operand}}})
+		return c.convertCallExpr(&Call{Type: e.Type, Func: RefTo(e.Via.Raw), Args: []CallArg{{Value: e.Operand}}})
 	case *Select:
 		// A node a population declares is read through the node it populates.
 		operand := e.Operand
@@ -940,15 +940,15 @@ func (c *converter) convertExpr(e Expr) ast.Expr {
 	case *Lambda:
 		return c.convertLambda(e)
 	case *ContextRead:
-		return &ast.IdentExpr{Name: e.Ref.Name}
+		return &ast.IdentExpr{Name: e.Ref.Raw.Name}
 	case *SlotEmpty:
 		return &ast.SelectExpr{Operand: &ast.IdentExpr{Name: e.Slot.Name}, Field: SlotEmptyMember}
 	case *Closure:
 		// Render as a synthetic call: __closure(funcRef, structLit). Debug-only —
 		// not parseable as user syntax; provides readability for `dump lowered`.
 		funcName := "_"
-		if e.Func != nil {
-			funcName = e.Func.Name
+		if e.Func.Raw != nil {
+			funcName = e.Func.Raw.Name
 		}
 		args := []ast.ArgOrEventHandler{
 			ast.Arg{Value: &ast.IdentExpr{Name: funcName}},
@@ -992,9 +992,9 @@ func (c *converter) convertIdent(id *Ident) ast.Expr {
 	// __ prefix as an unresolved reference when the source is reparsed.
 	// Bare enum member: Status.active referenced as just "active" in source.
 	if id.Member != "" {
-		if id.Sym != nil {
+		if id.Sym.Raw != nil {
 			return &ast.SelectExpr{
-				Operand: &ast.IdentExpr{Name: id.Sym.SymName()},
+				Operand: &ast.IdentExpr{Name: id.Sym.Raw.SymName()},
 				Field:   id.Member,
 			}
 		}
@@ -1013,8 +1013,8 @@ func (c *converter) convertCallExpr(call *Call) *ast.CallExpr {
 		// the package does not declare -- one a wildcard answers to -- is
 		// named by what the call site wrote.
 		name := ""
-		if call.Func != nil {
-			name = call.Func.Name
+		if call.Func.Raw != nil {
+			name = call.Func.Raw.Name
 		} else if call.AST != nil {
 			if sel, ok := call.AST.Func.(*ast.SelectExpr); ok {
 				name = sel.Field
@@ -1024,12 +1024,12 @@ func (c *converter) convertCallExpr(call *Call) *ast.CallExpr {
 	} else if IsNodeOpCall(call) {
 		// A node operation a lowering pass emitted, which no package
 		// declares: printed under the lowering's own name for it.
-		funcExpr = &ast.SelectExpr{Operand: &ast.IdentExpr{Name: "lower"}, Field: call.Func.Name}
-	} else if call.Receiver != nil && call.Func != nil {
+		funcExpr = &ast.SelectExpr{Operand: &ast.IdentExpr{Name: "lower"}, Field: call.Func.Raw.Name}
+	} else if call.Receiver != nil && call.Func.Raw != nil {
 		// Method call: receiver.method(args)
 		funcExpr = &ast.SelectExpr{
 			Operand: c.convertExpr(call.Receiver),
-			Field:   call.Func.Name,
+			Field:   call.Func.Raw.Name,
 		}
 	} else if call.Receiver != nil {
 		// A host call on a value -- `c.label()` on a component-typed param
@@ -1046,12 +1046,12 @@ func (c *converter) convertCallExpr(call *Call) *ast.CallExpr {
 			// No AST backref — best effort with just the receiver.
 			funcExpr = c.convertExpr(call.Receiver)
 		}
-	} else if call.Func != nil {
+	} else if call.Func.Raw != nil {
 		// The receiver is no parameter, so it goes before the dot; and a
 		// type's method called on a value, `n.abs()`, is printed so, its
 		// receiver passed unnamed where `int.abs(x=n)` names it -- printed
 		// as `int.abs(n)` it read back as the second, a different call.
-		if len(call.Args) > 0 && (call.ReceiverArg || call.Args[0].Name == "" && takesReceiver(call.Func)) {
+		if len(call.Args) > 0 && (call.ReceiverArg || call.Args[0].Name == "" && takesReceiver(call.Func.Raw)) {
 			recv := c.convertExpr(call.Args[0].Value)
 			// A brace may not open an `if` or `for` head, so a literal
 			// before the dot is parenthesized wherever it stands, and so is
@@ -1067,21 +1067,21 @@ func (c *converter) convertCallExpr(call *Call) *ast.CallExpr {
 			return &ast.CallExpr{
 				Func: c.typeArgCallee(&ast.SelectExpr{
 					Operand: recv,
-					Field:   call.Func.Name,
+					Field:   call.Func.Raw.Name,
 				}, call),
 				Args: c.convertCallArgList(call.Args[1:]),
 			}
 		}
-		if call.Func.IsMethod() {
+		if call.Func.Raw.IsMethod() {
 			// Type-attached method: render as Type.method(args). After checker
 			// normalization Args[0] is the receiver value; both "x.method(...)"
 			// and "Type.method(...)" syntaxes collapse to this shape.
 			funcExpr = &ast.SelectExpr{
-				Operand: &ast.IdentExpr{Name: call.Func.RecvName()},
-				Field:   call.Func.Name,
+				Operand: &ast.IdentExpr{Name: call.Func.Raw.RecvName()},
+				Field:   call.Func.Raw.Name,
 			}
 		} else {
-			funcExpr = &ast.IdentExpr{Name: call.Func.Name}
+			funcExpr = &ast.IdentExpr{Name: call.Func.Raw.Name}
 		}
 	} else if call.AST != nil {
 		// Unresolved call — fall back to AST callee expression.
@@ -1164,16 +1164,16 @@ func (c *converter) convertStructLit(sl *StructLit) *ast.StructExpr {
 	se := &ast.StructExpr{
 		Multiline: len(sl.Fields) > 1,
 	}
-	if sl.Def != nil && sl.Def.Anon {
+	if sl.Def.Raw != nil && sl.Def.Raw.Anon {
 		// See convertType. The fields re-intern to the same declaration.
-	} else if sl.Def != nil {
-		se.Name = sl.Def.Name
+	} else if sl.Def.Raw != nil {
+		se.Name = sl.Def.Raw.Name
 		if sl.Type != nil && sl.Type.Package != "" {
 			se.Package = sl.Type.Package
 		}
 		// A generic struct's literal says what it is an instance of, which
 		// no expected type need then supply when it is read back.
-		if len(sl.Def.TypeParams) > 0 && sl.Type != nil && len(sl.Type.Elems) == len(sl.Def.TypeParams) {
+		if len(sl.Def.Raw.TypeParams) > 0 && sl.Type != nil && len(sl.Type.Elems) == len(sl.Def.Raw.TypeParams) {
 			se.TypeArgs = c.typeArgExprs(sl.Type.Elems)
 		}
 	} else if sl.Type != nil && sl.Type.Decl != nil {

@@ -38,10 +38,10 @@ const (
 // in which format. json.decode's is what its result holds, json.encode's its
 // argument, and a request's the query it is handed.
 func CodecCall(c *Call) (*Type, CodecFormat, bool) {
-	if c == nil || c.Func == nil {
+	if c == nil || c.Func.Raw == nil {
 		return nil, 0, false
 	}
-	switch c.Func.Intrinsic {
+	switch c.Func.Raw.Intrinsic {
 	case JSONDecodeIntrinsic:
 		if PayloadEnum(c.Type) == nil {
 			return nil, 0, false
@@ -67,7 +67,7 @@ func (c *Call) ArgFor(name string) Expr {
 		if a.Name == name {
 			return a.Value
 		}
-		if a.Name == "" && c.Func != nil && i < len(c.Func.Params) && c.Func.Params[i].Name == name {
+		if a.Name == "" && c.Func.Raw != nil && i < len(c.Func.Raw.Params) && c.Func.Raw.Params[i].Name == name {
 			return a.Value
 		}
 	}

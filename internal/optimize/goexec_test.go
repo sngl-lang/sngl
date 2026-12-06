@@ -294,7 +294,7 @@ func TestNestedCallTakesASecondRound(t *testing.T) {
 		}
 	}
 	inner := mkConst("inner", &ir.Literal{Type: ir.TypInt, Value: "13"})
-	outer := mkConst("outer", &ir.Ident{Name: "inner", Sym: inner, Type: ir.TypInt})
+	outer := mkConst("outer", &ir.Ident{Name: "inner", Sym: ir.SymRef(inner), Type: ir.TypInt})
 	pkg := &ir.Package{
 		Consts: []*ir.Var{inner, outer},
 		Imports: []*ir.Import{{
@@ -771,13 +771,13 @@ func TestNestedFoldErrorIsReported(t *testing.T) {
 				Props: []*ir.Prop{{Name: "name", Type: ir.TypString, Sym: sym}},
 				Stmts: []ir.Stmt{&ir.NodeInst{Name: "text", Props: []ir.Arg{{
 					Name:  "value",
-					Value: boomWith(&ir.Ident{Name: "name", Sym: sym, Type: ir.TypString}),
+					Value: boomWith(&ir.Ident{Name: "name", Sym: ir.SymRef(sym), Type: ir.TypString}),
 				}}}},
 			}
 			comps = append(comps, comp)
 			body = []ir.Stmt{&ir.NodeInst{
 				Name:      "wrapped",
-				Component: comp,
+				Component: ir.RefTo(comp),
 				Props:     []ir.Arg{{Name: "name", Value: &ir.Literal{Type: ir.TypString, Value: "x"}}},
 			}}
 		} else {
@@ -793,7 +793,7 @@ func TestNestedFoldErrorIsReported(t *testing.T) {
 				},
 				Body: []ir.Stmt{&ir.NodeInst{Name: "text", Props: []ir.Arg{{
 					Name:  "value",
-					Value: boomWith(&ir.Ident{Name: "name", Sym: loop, Type: ir.TypString}),
+					Value: boomWith(&ir.Ident{Name: "name", Sym: ir.SymRef(loop), Type: ir.TypString}),
 				}}}},
 			}}
 		}

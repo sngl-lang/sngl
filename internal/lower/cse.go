@@ -95,7 +95,7 @@ func (st *cseState) hoist(s ir.Stmt) []ir.Stmt {
 		typ := g[0].ExprType()
 		sym := &ir.Var{Name: name, Type: typ, Synthesized: true}
 		for _, call := range g {
-			replaceExpr(s, call, &ir.Ident{Name: name, Sym: sym, Type: typ})
+			replaceExpr(s, call, &ir.Ident{Name: name, Sym: ir.SymRef(sym), Type: typ})
 		}
 		pre = append(pre, &ir.LocalVar{Name: name, Type: typ, Init: g[0], Sym: sym})
 	}
@@ -139,13 +139,13 @@ func repeatedPureCalls(s ir.Stmt) ([][]*ir.Call, bool) {
 // purelyRepeatable reports whether a call can be made once and read twice: it
 // computes a value, mutates nothing, and its result is worth a name.
 func purelyRepeatable(c *ir.Call) bool {
-	if c == nil || c.Func == nil || c.Func.Purity != ir.PurityPure {
+	if c == nil || c.Func.Raw == nil || c.Func.Raw.Purity != ir.PurityPure {
 		return false
 	}
 	if c.ErrorMode != ir.ErrorNone {
 		return false
 	}
-	if def := ir.LookupIntrinsic(c.Func.Intrinsic); def != nil && def.MutatesReceiver {
+	if def := ir.LookupIntrinsic(c.Func.Raw.Intrinsic); def != nil && def.MutatesReceiver {
 		return false
 	}
 	return c.ExprType() != nil && c.ExprType().Kind != ir.TypeVoid
@@ -162,12 +162,12 @@ func exprKey(e ir.Expr) (string, bool) {
 		}
 		return "lit(" + x.Type.String() + "," + x.Value + x.Suffix + ")", true
 	case *ir.Ident:
-		if x.Sym == nil {
+		if x.Sym.Raw == nil {
 			return "", false
 		}
 		// The symbol, not the name: two names may be one binding, and one
 		// name in two scopes is two.
-		return "id(" + identityOf(x.Sym) + ")", true
+		return "id(" + identityOf(x.Sym.Raw) + ")", true
 	case *ir.Select:
 		operand, ok := exprKey(x.Operand)
 		if !ok {
@@ -182,11 +182,11 @@ func exprKey(e ir.Expr) (string, bool) {
 		}
 		return "bin(" + x.Op.String() + "," + lhs + "," + rhs + ")", true
 	case *ir.Call:
-		if x.Func == nil {
+		if x.Func.Raw == nil {
 			return "", false
 		}
 		var key strings.Builder
-		key.WriteString("call(" + identityOf(x.Func))
+		key.WriteString("call(" + identityOf(x.Func.Raw))
 		if x.Receiver != nil {
 			recv, ok := exprKey(x.Receiver)
 			if !ok {

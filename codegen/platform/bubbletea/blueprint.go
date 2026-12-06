@@ -213,10 +213,10 @@ type blueprint struct {
 // wrapper inlines to one of these, and matching the name would also match a
 // user component that happened to be called Widget.
 func btIntrinsic(n *ir.NodeInst) string {
-	if n == nil || n.Component == nil {
+	if n == nil || n.Component.Raw == nil {
 		return ""
 	}
-	id, ok := strings.CutPrefix(n.Component.Intrinsic, "bubbletea:")
+	id, ok := strings.CutPrefix(n.Component.Raw.Intrinsic, "bubbletea:")
 	if !ok {
 		return ""
 	}

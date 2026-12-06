@@ -53,7 +53,7 @@ func optionsForTarget(pkg *ir.Package, platform string) *ir.StructLit {
 		if o.Platform != platform || o.Options == nil {
 			continue
 		}
-		out := &ir.StructLit{Type: o.Options.Type, Def: o.Options.Def}
+		out := &ir.StructLit{Type: o.Options.Type, Def: ir.RefTo(o.Options.Def.In(pkg))}
 		out.Fields = append(out.Fields, o.Options.Fields...)
 		return out
 	}

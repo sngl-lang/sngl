@@ -80,8 +80,8 @@ func strayClosures(root any, write func(*ir.Func)) {
 		return
 	}
 	_ = ir.Walk(root, func(n ir.Node) error {
-		if cl, ok := n.(*ir.Closure); ok && cl.Func != nil {
-			write(cl.Func)
+		if cl, ok := n.(*ir.Closure); ok && cl.Func.Raw != nil {
+			write(cl.Func.Raw)
 		}
 		return nil
 	})
@@ -219,7 +219,7 @@ func testCall(ctx *Context, n *ir.Call, step string) (string, bool) {
 	case ir.IsTestCall(n, ir.TestSnapshotID):
 		return "sngl_test_snapshot(" + t() + ", " + ctx.EvalExpr(n.Args[1].Value) + ")", true
 	case ir.IsTestMethodCall(n):
-		ctx.decline("a test's t.%s", n.Func.Name)
+		ctx.decline("a test's t.%s", n.Func.Raw.Name)
 		return "(void)0", true
 	}
 	return "", false
@@ -249,7 +249,7 @@ func SetContexts(stmts []ir.Stmt, held func(name string) *ir.Var) []ir.Stmt {
 			if v == nil {
 				continue
 			}
-			var target ir.Expr = &ir.Ident{Name: v.Name, Sym: v, Type: v.Type, Synthesized: true}
+			var target ir.Expr = &ir.Ident{Name: v.Name, Sym: ir.SymRef(v), Type: v.Type, Synthesized: true}
 			if sd, ok := v.Type.Decl.(*ir.StructDef); ok && v.Type.Kind == ir.TypeStruct && sd.RefBox {
 				target = &ir.Select{Operand: target, Field: "value", Type: sd.Fields[0].Type}
 			}

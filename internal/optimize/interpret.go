@@ -116,7 +116,7 @@ func irFromValue(val any, typ *ir.Type) ir.Expr {
 		}
 		// The literal holds what the value sets: a field at what it would
 		// hold left out is left out, as a program writes it.
-		lit := &ir.StructLit{Type: t, Def: sd, Fields: fields}
+		lit := &ir.StructLit{Type: t, Def: ir.RefTo(sd), Fields: fields}
 		lit.Fields = slices.DeleteFunc(lit.Fields, lit.HoldsOmitted)
 		return lit
 	case map[string]any:
@@ -257,7 +257,7 @@ func bodyUsesNativeCall(fn *ir.Func) bool {
 			// A host value -- Compose's `Alignment.Top` -- is the target's,
 			// and the interpreter reads it as nil, which folded a const func
 			// returning one to null.
-			if v, ok := x.Sym.(*ir.Var); ok && ir.IsHostValue(v) {
+			if v, ok := x.Sym.Raw.(*ir.Var); ok && ir.IsHostValue(v) {
 				hasNative = true
 			}
 		case *ir.Call:
@@ -270,11 +270,11 @@ func bodyUsesNativeCall(fn *ir.Func) bool {
 			// its return type's zero. That is how every constant-colored
 			// Compose shape became `drawRect(color = null, ...)`, which is no
 			// Kotlin that compiles.
-			if x.Func == nil || x.Func.Foreign.Path != "" || isUnfoldableNative(x.Func) {
+			if x.Func.Raw == nil || x.Func.Raw.Foreign.Path != "" || isUnfoldableNative(x.Func.Raw) {
 				hasNative = true
 				return
 			}
-			if calleeCallsNative(x.Func, seen) {
+			if calleeCallsNative(x.Func.Raw, seen) {
 				hasNative = true
 				return
 			}
@@ -423,11 +423,11 @@ func readsContextWalk(fn *ir.Func, seen, memo map[*ir.Func]bool) bool {
 		case *ir.ContextRead:
 			found = true
 		case *ir.Ident:
-			if f, ok := x.Sym.(*ir.Func); ok {
+			if f, ok := x.Sym.Raw.(*ir.Func); ok {
 				found = readsContextWalk(f, seen, memo)
 			}
 		case *ir.Call:
-			found = readsContextWalk(x.Func, seen, memo)
+			found = readsContextWalk(x.Func.Raw, seen, memo)
 			if h := ir.CatchingHandler(x); !found && h != nil && h != x.ErrorHandler && h.Func != nil {
 				_ = ir.Walk(h.Func.Block, visit)
 			}
@@ -564,7 +564,7 @@ func calleeCallsNative(f *ir.Func, seen map[*ir.Func]bool) bool {
 	found := false
 	_ = ir.Walk(f.Block, func(n ir.Node) error {
 		if id, ok := n.(*ir.Ident); ok {
-			if v, ok := id.Sym.(*ir.Var); ok && ir.IsHostValue(v) {
+			if v, ok := id.Sym.Raw.(*ir.Var); ok && ir.IsHostValue(v) {
 				found = true
 				return ir.SkipAll
 			}
@@ -574,10 +574,10 @@ func calleeCallsNative(f *ir.Func, seen map[*ir.Func]bool) bool {
 			return ir.SkipAll
 		}
 		c, ok := n.(*ir.Call)
-		if !ok || c.Func == nil {
+		if !ok || c.Func.Raw == nil {
 			return nil
 		}
-		if c.Func.Foreign.Path != "" || isUnfoldableNative(c.Func) || calleeCallsNative(c.Func, seen) {
+		if c.Func.Raw.Foreign.Path != "" || isUnfoldableNative(c.Func.Raw) || calleeCallsNative(c.Func.Raw, seen) {
 			found = true
 			return ir.SkipAll
 		}

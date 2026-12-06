@@ -70,8 +70,8 @@ func SnapshotOffloadedReads(pkg *ir.Package) {
 				n++
 				v := &ir.Var{Name: name, Type: sym.SymType(), Synthesized: true}
 				out = append(out,
-					&ir.LocalVar{Name: name, Type: sym.SymType(), Init: &ir.Ident{Name: sym.SymName(), Type: sym.SymType(), Sym: sym}, Sym: v},
-					&ir.Assign{Target: &ir.Ident{Name: "_", Type: sym.SymType(), Synthesized: true}, Value: &ir.Ident{Name: name, Type: sym.SymType(), Sym: v, Synthesized: true}},
+					&ir.LocalVar{Name: name, Type: sym.SymType(), Init: &ir.Ident{Name: sym.SymName(), Type: sym.SymType(), Sym: ir.RefTo(sym)}, Sym: v},
+					&ir.Assign{Target: &ir.Ident{Name: "_", Type: sym.SymType(), Synthesized: true}, Value: &ir.Ident{Name: name, Type: sym.SymType(), Sym: ir.SymRef(v), Synthesized: true}},
 				)
 				copies[sym] = v
 			}
@@ -87,7 +87,7 @@ func SnapshotOffloadedReads(pkg *ir.Package) {
 // startWork is the function an `async.start` statement runs, or nil.
 func startWork(s ir.Stmt) *ir.Func {
 	cs, ok := s.(*ir.CallStmt)
-	if !ok || cs.Call == nil || cs.Call.Func == nil || cs.Call.Func.Intrinsic != AsyncStartIntrinsic || len(cs.Call.Args) != 1 {
+	if !ok || cs.Call == nil || cs.Call.Func.Raw == nil || cs.Call.Func.Raw.Intrinsic != AsyncStartIntrinsic || len(cs.Call.Args) != 1 {
 		return nil
 	}
 	lam, ok := cs.Call.Args[0].Value.(*ir.Lambda)
@@ -101,7 +101,7 @@ func startWork(s ir.Stmt) *ir.Func {
 // drawing thread.
 func postedBack(n ir.Node) bool {
 	c, ok := n.(*ir.Call)
-	return ok && c.Func != nil && c.Func.Intrinsic == AsyncDoIntrinsic
+	return ok && c.Func.Raw != nil && c.Func.Raw.Intrinsic == AsyncDoIntrinsic
 }
 
 // offloadedReads is the shared cells block reads off the drawing thread, in
@@ -120,9 +120,9 @@ func offloadedReads(block []ir.Stmt, shared func(ir.Symbol) bool) ([]ir.Symbol, 
 				written[sym] = true
 			}
 		case *ir.Ident:
-			if x.Sym != nil && shared(x.Sym) && !seen[x.Sym] {
-				seen[x.Sym] = true
-				reads = append(reads, x.Sym)
+			if x.Sym.Raw != nil && shared(x.Sym.Raw) && !seen[x.Sym.Raw] {
+				seen[x.Sym.Raw] = true
+				reads = append(reads, x.Sym.Raw)
 			}
 		}
 		return nil
@@ -140,9 +140,9 @@ func readCopies(block []ir.Stmt, copies map[ir.Symbol]*ir.Var) []ir.Stmt {
 			return n, ir.SkipDir
 		}
 		if id, ok := n.(*ir.Ident); ok {
-			if v, ok := copies[id.Sym]; ok {
+			if v, ok := copies[id.Sym.Raw]; ok {
 				cp := *id
-				cp.Name, cp.Sym = v.Name, v
+				cp.Name, cp.Sym = v.Name, ir.SymRef(v)
 				return &cp, nil
 			}
 		}

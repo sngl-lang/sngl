@@ -54,7 +54,7 @@ func lowerNoRef(pkg *ir.Package, _ Features, _ Options) error {
 		v.Type = boxType
 		v.Init = &ir.StructLit{
 			Type: boxType,
-			Def:  boxDef,
+			Def:  ir.RefTo(boxDef),
 			Fields: []ir.FieldInit{
 				{Name: "value", Value: orNullLiteral(oldInit, elem)},
 			},
@@ -78,7 +78,7 @@ func lowerNoRef(pkg *ir.Package, _ Features, _ Options) error {
 		lv.Type = boxType
 		lv.Init = &ir.StructLit{
 			Type:   boxType,
-			Def:    boxDef,
+			Def:    ir.RefTo(boxDef),
 			Fields: []ir.FieldInit{{Name: "value", Value: orNullLiteral(lv.Init, elem)}},
 		}
 		return nil
@@ -294,7 +294,7 @@ func (r *refRewriter) rewriteExpr1(e ir.Expr) ir.Expr {
 			// it through the Ident arm below — that would emit `v.value`,
 			// which yields the boxed elem rather than the box itself.
 			if id, ok := x.Operand.(*ir.Ident); ok {
-				if v, isVar := id.Sym.(*ir.Var); isVar && r.pkg.AddressedVars[v] {
+				if v, isVar := id.Sym.In(r.pkg).(*ir.Var); isVar && r.pkg.AddressedVars[v] {
 					box := *id
 					box.Type = v.Type
 					return &box
@@ -313,7 +313,7 @@ func (r *refRewriter) rewriteExpr1(e ir.Expr) ir.Expr {
 		x.Operand = r.rewriteExpr(x.Operand)
 		return x
 	case *ir.Ident:
-		if v, ok := x.Sym.(*ir.Var); ok && r.pkg.AddressedVars[v] {
+		if v, ok := x.Sym.In(r.pkg).(*ir.Var); ok && r.pkg.AddressedVars[v] {
 			// Reads of an addressed Var go through .value. The Var's Type
 			// was swapped to the box type by step 1, but the Ident still
 			// carries the elem type, which the read result is: the operand
@@ -409,9 +409,9 @@ func (r *refRewriter) rewriteExpr1(e ir.Expr) ir.Expr {
 				x.State.Type = r.rewriteType(x.State.Type)
 			}
 		}
-		if x.Func != nil {
-			rewriteFuncSignature(x.Func, r)
-			r.rewriteStmts(x.Func.Block)
+		if x.Func.In(r.pkg) != nil {
+			rewriteFuncSignature(x.Func.In(r.pkg), r)
+			r.rewriteStmts(x.Func.In(r.pkg).Block)
 		}
 		if x.Type != nil {
 			x.Type = r.rewriteType(x.Type)
@@ -614,8 +614,8 @@ func seedAddressedVarsInExpr(e ir.Expr, set map[*ir.Var]bool) {
 				seedAddressedVarsInExpr(x.State.Fields[i].Value, set)
 			}
 		}
-		if x.Func != nil {
-			for _, s := range x.Func.Block {
+		if x.Func.Raw != nil {
+			for _, s := range x.Func.Raw.Block {
 				seedAddressedVarsInStmt(s, set)
 			}
 		}
@@ -729,7 +729,7 @@ func addressLeafVar(e ir.Expr) *ir.Var {
 	for {
 		switch x := e.(type) {
 		case *ir.Ident:
-			if v, ok := x.Sym.(*ir.Var); ok {
+			if v, ok := x.Sym.Raw.(*ir.Var); ok {
 				return v
 			}
 			return nil

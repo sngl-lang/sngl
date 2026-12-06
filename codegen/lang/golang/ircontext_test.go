@@ -19,11 +19,11 @@ func TestGoIRContext_ContextVar_NativeCall(t *testing.T) {
 	gc := NewIRContext(ctx)
 	call := &ir.Call{
 		Receiver: &ir.Ident{Name: "svc"},
-		Func: &ir.Func{
+		Func: ir.RefTo(&ir.Func{
 			Name:          "Fetch",
 			Foreign:       ir.Foreign{Path: "svc", Name: "svc.Fetch"},
 			HasContextArg: true,
-		},
+		}),
 		Args: []ir.CallArg{{Value: &ir.Literal{Type: ir.TypString, Value: "id"}}},
 	}
 	got := gc.EvalExpr(call)
@@ -42,11 +42,11 @@ func TestGoIRContext_ContextVar_DefaultBackground(t *testing.T) {
 	gc := NewIRContext(ctx)
 	call := &ir.Call{
 		Receiver: &ir.Ident{Name: "svc"},
-		Func: &ir.Func{
+		Func: ir.RefTo(&ir.Func{
 			Name:          "Fetch",
 			Foreign:       ir.Foreign{Path: "svc", Name: "svc.Fetch"},
 			HasContextArg: true,
-		},
+		}),
 	}
 	got := gc.EvalExpr(call)
 	want := "svc.Fetch(context.Background())"
@@ -116,7 +116,7 @@ func TestGoIRContext_ShadowedReceiverIsNotTheModel(t *testing.T) {
 	gc := NewIRContext(ctx)
 
 	loopVar := &ir.LoopVar{Name: "m"}
-	shadowed := &ir.Select{Operand: &ir.Ident{Name: "m", Sym: loopVar}, Field: "short"}
+	shadowed := &ir.Select{Operand: &ir.Ident{Name: "m", Sym: ir.SymRef(loopVar)}, Field: "short"}
 	if got, want := gc.EvalExpr(shadowed), "m.Short"; got != want {
 		t.Errorf("shadowed receiver = %q; want %q", got, want)
 	}
@@ -327,7 +327,7 @@ func TestEvalCall_CgoNativePrefix(t *testing.T) {
 	gc := newMinimalIRCtx()
 	call := &ir.Call{
 		Receiver: &ir.Ident{Name: "C"},
-		Func:     &ir.Func{Foreign: ir.Foreign{Path: "C", Name: "gtk_label_new"}},
+		Func:     ir.RefTo(&ir.Func{Foreign: ir.Foreign{Path: "C", Name: "gtk_label_new"}}),
 		Args:     []ir.CallArg{{Value: &ir.Literal{Type: ir.TypNull}}},
 	}
 	got := gc.EvalExpr(call)

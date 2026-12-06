@@ -217,7 +217,7 @@ func specializePkgBodies(pkg *Package, t target, seen map[*Package]struct{}, bod
 		for _, s := range stmts {
 			switch n := s.(type) {
 			case *NodeInst:
-				specializeComp(n.Component, t, bodiedOnly)
+				specializeComp(n.Component.In(pkg), t, bodiedOnly)
 				walk(n.Children)
 			case *For, *If, *Match:
 				for _, b := range TransparentBlocks(n) {
@@ -349,8 +349,8 @@ func DropUncalledTriggers(pkg *Package) {
 	}
 	called := map[*Func]bool{}
 	_ = Walk(pkg, func(n Node) error {
-		if c, ok := n.(*Call); ok && c.Func != nil && c.Func.Trigger != "" {
-			called[c.Func] = true
+		if c, ok := n.(*Call); ok && c.Func.In(pkg) != nil && c.Func.In(pkg).Trigger != "" {
+			called[c.Func.In(pkg)] = true
 		}
 		return nil
 	})
@@ -374,7 +374,7 @@ func DropUncalledTriggers(pkg *Package) {
 			for _, r := range roots {
 				_ = Walk(r, func(n Node) error {
 					if id, ok := n.(*Ident); ok {
-						if v, ok := id.Sym.(*Var); ok && v.NodeHandle {
+						if v, ok := id.Sym.In(pkg).(*Var); ok && v.NodeHandle {
 							out[v] = true
 						}
 					}
@@ -439,7 +439,7 @@ func DropUncalledTriggers(pkg *Package) {
 	// finds one.
 	_ = Walk(pkg, func(n Node) error {
 		if ni, ok := n.(*NodeInst); ok {
-			drop(ni.Component)
+			drop(ni.Component.In(pkg))
 		}
 		return nil
 	})

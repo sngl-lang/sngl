@@ -12,7 +12,7 @@ import (
 // props was left standing, and the docs site's pages for one were refused.
 func TestListLambdaOverNilIsEmpty(t *testing.T) {
 	p := &ir.Param{Name: "x", Type: ir.TypInt}
-	lam := &ir.Lambda{Func: &ir.Func{Params: []*ir.Param{p}, Block: []ir.Stmt{&ir.Return{Value: &ir.Ident{Name: "x", Type: ir.TypInt, Sym: p}}}}}
+	lam := &ir.Lambda{Func: &ir.Func{Params: []*ir.Param{p}, Block: []ir.Stmt{&ir.Return{Value: &ir.Ident{Name: "x", Type: ir.TypInt, Sym: ir.SymRef(p)}}}}}
 	ctx := &evalCtx{values: map[ir.Symbol]any{}, unroll: true}
 	for _, id := range []string{"list.map", "list.filter"} {
 		got, ok := evalListLambda(id, []any{nil, constLambda{lam}}, ctx)

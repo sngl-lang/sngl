@@ -376,9 +376,9 @@ func bindRootProps(comp *ir.Component) {
 	comp.Vars = append(bound, comp.Vars...)
 	comp.Props = nil
 	_ = ir.Walk(comp, func(n ir.Node) error {
-		if id, ok := n.(*ir.Ident); ok && id.Sym != nil {
-			if v, ok := vars[id.Sym]; ok {
-				id.Sym = v
+		if id, ok := n.(*ir.Ident); ok && id.Sym.Raw != nil {
+			if v, ok := vars[id.Sym.Raw]; ok {
+				id.Sym = ir.SymRef(v)
 			}
 		}
 		return nil
@@ -396,16 +396,16 @@ func rendersItself(comp *ir.Component) bool {
 		found := false
 		_ = ir.Walk(c, func(n ir.Node) error {
 			inst, ok := n.(*ir.NodeInst)
-			if !ok || inst.Component == nil {
+			if !ok || inst.Component.Raw == nil {
 				return nil
 			}
-			if inst.Component == comp {
+			if inst.Component.Raw == comp {
 				found = true
 				return ir.SkipAll
 			}
-			if !seen[inst.Component] {
-				seen[inst.Component] = true
-				work = append(work, inst.Component)
+			if !seen[inst.Component.Raw] {
+				seen[inst.Component.Raw] = true
+				work = append(work, inst.Component.Raw)
 			}
 			return nil
 		})
@@ -452,7 +452,7 @@ func refuseSQL(pkg *ir.Package, target Target) error {
 	implemented := codegen.LangImplements(target.Lang, ir.SQLQueryIntrinsic)
 	var err error
 	reachedCalls(pkg, func(c *ir.Call) {
-		if err != nil || !ir.IsSQL(c.Func) {
+		if err != nil || !ir.IsSQL(c.Func.In(pkg)) {
 			return
 		}
 		switch {
@@ -484,16 +484,16 @@ func reachedCalls(pkg *ir.Package, visit func(*ir.Call)) {
 			switch x := n.(type) {
 			case *ir.Call:
 				visit(x)
-				if x.Func != nil {
-					follow(x.Func)
+				if x.Func.In(pkg) != nil {
+					follow(x.Func.In(pkg))
 				}
 			case *ir.Ident:
-				if f, ok := x.Sym.(*ir.Func); ok && f != nil {
+				if f, ok := x.Sym.In(pkg).(*ir.Func); ok && f != nil {
 					follow(f)
 				}
 			case *ir.NodeInst:
-				if x.Component != nil {
-					follow(x.Component)
+				if x.Component.In(pkg) != nil {
+					follow(x.Component.In(pkg))
 				}
 			}
 			return nil
@@ -511,13 +511,13 @@ func refuseGRPC(pkg *ir.Package, target Target) error {
 	}
 	var err error
 	reachedCalls(pkg, func(c *ir.Call) {
-		if err != nil || c.Func == nil {
+		if err != nil || c.Func.In(pkg) == nil {
 			return
 		}
 		switch {
-		case ir.IsGRPC(c.Func):
+		case ir.IsGRPC(c.Func.In(pkg)):
 			err = &Refused{target.Platform + "/" + target.Lang, fmt.Sprintf("the program calls a gRPC service, which %s/%s cannot yet: only the Go targets and android can", target.Platform, target.Lang)}
-		case strings.HasPrefix(c.Func.Intrinsic, "async.queue"):
+		case strings.HasPrefix(c.Func.In(pkg).Intrinsic, "async.queue"):
 			err = &Refused{target.Platform + "/" + target.Lang, fmt.Sprintf("the program makes an async.queue, which %s/%s cannot yet: only the Go targets and android can", target.Platform, target.Lang)}
 		}
 	})

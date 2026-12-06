@@ -112,13 +112,13 @@ func EnumIs(e Expr, member string) *Call {
 	t := e.ExprType()
 	return &Call{
 		Type: TypBool,
-		Func: &Func{
+		Func: RefTo(&Func{
 			Name:      "is",
 			Intrinsic: EnumIsIntrinsic,
 			Params:    []*Param{{Name: "v", Type: t}, {Name: "member", Type: TypString}},
 			Return:    TypBool,
 			Purity:    PurityPure,
-		},
+		}),
 		Args: []CallArg{{Value: e}, {Value: &Literal{Type: TypString, Value: member}}},
 	}
 }
@@ -129,13 +129,13 @@ func EnumPayloadRead(e Expr, member string) *Call {
 	payload := MemberPayload(t, member)
 	return &Call{
 		Type: payload,
-		Func: &Func{
+		Func: RefTo(&Func{
 			Name:      "payload",
 			Intrinsic: EnumPayloadIntrinsic,
 			Params:    []*Param{{Name: "v", Type: t}, {Name: "member", Type: TypString}},
 			Return:    payload,
 			Purity:    PurityPure,
-		},
+		}),
 		Args: []CallArg{{Value: e}, {Value: &Literal{Type: TypString, Value: member}}},
 	}
 }
@@ -144,17 +144,17 @@ func EnumPayloadRead(e Expr, member string) *Call {
 // made, and which of the two it is.
 func EnumRead(e Expr) (operand Expr, member, intrinsic string, ok bool) {
 	c, isCall := e.(*Call)
-	if !isCall || c.Func == nil || len(c.Args) != 2 {
+	if !isCall || c.Func.Raw == nil || len(c.Args) != 2 {
 		return nil, "", "", false
 	}
-	if c.Func.Intrinsic != EnumIsIntrinsic && c.Func.Intrinsic != EnumPayloadIntrinsic {
+	if c.Func.Raw.Intrinsic != EnumIsIntrinsic && c.Func.Raw.Intrinsic != EnumPayloadIntrinsic {
 		return nil, "", "", false
 	}
 	lit, isLit := c.Args[1].Value.(*Literal)
 	if !isLit {
 		return nil, "", "", false
 	}
-	return c.Args[0].Value, lit.Value, c.Func.Intrinsic, true
+	return c.Args[0].Value, lit.Value, c.Func.Raw.Intrinsic, true
 }
 
 // EnumLitMember is the member a value of a payload enum holds where e

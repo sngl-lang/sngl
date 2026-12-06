@@ -242,7 +242,7 @@ func (c *Context) holder(target ir.Expr) bool {
 	for {
 		switch x := target.(type) {
 		case *ir.Ident:
-			v, ok := x.Sym.(*ir.Var)
+			v, ok := x.Sym.Raw.(*ir.Var)
 			if !ok || c.refs[x.Name] {
 				return false
 			}
@@ -293,7 +293,7 @@ func (c *Context) frees(self *ir.Param) []string {
 	if !ok || !sd.RefBox {
 		return []string{c.fail("giving back %s, which is no box", self.Type)}
 	}
-	ref := &ir.Ident{Name: self.Name, Sym: self, Type: self.Type, Synthesized: true}
+	ref := &ir.Ident{Name: self.Name, Sym: ir.SymRef(self), Type: self.Type, Synthesized: true}
 	var out []string
 	for _, f := range sd.Fields {
 		if d := c.drop(f.Type, c.EvalExpr(&ir.Select{Operand: ref, Field: f.Name, Type: f.Type})); d != "" {

@@ -62,7 +62,7 @@ func TestEveryFyneBodyLowersToADeclaredWidget(t *testing.T) {
 			continue
 		}
 		for _, n := range prims {
-			used[fynePrimitive(n.Component)] = true
+			used[fynePrimitive(n.Component.In(pkg))] = true
 			if _, err := specFromProps(n.Name, nodeProps(n)); err != nil {
 				t.Errorf("%s: %v", comp.Name, err)
 			}

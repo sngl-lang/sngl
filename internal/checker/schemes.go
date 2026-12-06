@@ -448,7 +448,7 @@ func (c *checker) checkCLinks() {
 				case *ir.Literal:
 					link.System = v.Value == "true"
 				case *ir.Ident:
-					if sym, ok := v.Sym.(*ir.Var); ok && sym.IsConst && (v.Name == "true" || v.Name == "false") {
+					if sym, ok := v.Sym.In(c.pkg).(*ir.Var); ok && sym.IsConst && (v.Name == "true" || v.Name == "false") {
 						link.System = v.Name == "true"
 					} else {
 						bad = true
@@ -576,10 +576,10 @@ func (c *checker) reportUnlinkedCNativeCalls() {
 	}
 	_ = ir.Walk(c.pkg, func(n ir.Node) error {
 		call, ok := n.(*ir.Call)
-		if !ok || call.AST == nil || call.Func == nil {
+		if !ok || call.AST == nil || call.Func.In(c.pkg) == nil {
 			return nil
 		}
-		fn := call.Func
+		fn := call.Func.In(c.pkg)
 		if fn.Foreign.Scheme != "c" || (fn.Pkg != nil && fn.Pkg.Library) {
 			return nil
 		}
@@ -931,10 +931,10 @@ func typeOrNothing(t *ir.Type) string {
 func (c *checker) checkCStaticArgs() {
 	_ = ir.Walk(c.pkg, func(n ir.Node) error {
 		call, ok := n.(*ir.Call)
-		if !ok || call.AST == nil || call.Func == nil {
+		if !ok || call.AST == nil || call.Func.In(c.pkg) == nil {
 			return nil
 		}
-		for _, p := range call.Func.Params {
+		for _, p := range call.Func.In(c.pkg).Params {
 			if !p.CStatic {
 				continue
 			}
@@ -943,7 +943,7 @@ func (c *checker) checkCStaticArgs() {
 				continue
 			}
 			if StaticCallee(arg) == nil {
-				c.error(call.AST.Pos, "callback %q of C function %q is called with no context, so its argument names a function of a package: a lambda or a method has nothing to find what it captured by", p.Name, call.Func.Foreign.Name)
+				c.error(call.AST.Pos, "callback %q of C function %q is called with no context, so its argument names a function of a package: a lambda or a method has nothing to find what it captured by", p.Name, call.Func.In(c.pkg).Foreign.Name)
 			}
 		}
 		return nil

@@ -53,8 +53,8 @@ func verifyMutationsAreStatements(pkg *ir.Package) error {
 }
 
 func intrinsicName(c *ir.Call) string {
-	if c == nil || c.Func == nil || c.Func.Intrinsic == "" {
+	if c == nil || c.Func.Raw == nil || c.Func.Raw.Intrinsic == "" {
 		return "the call"
 	}
-	return c.Func.Intrinsic
+	return c.Func.Raw.Intrinsic
 }

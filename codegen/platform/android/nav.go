@@ -105,7 +105,7 @@ func (pg *navPageK) titled(params ir.Expr) ir.Expr {
 }
 
 func (pg *navPageK) route() string {
-	return routeName(pg.record.Def, pg.id)
+	return routeName(pg.record.Def.Raw, pg.id)
 }
 
 func routeName(def *ir.StructDef, id int) string {
@@ -142,7 +142,7 @@ func collectAndroidNav(ctx *codegen.CodegenCtx) (*androidNav, error) {
 	}
 	_ = ir.Walk(ctx.Pkg, func(n ir.Node) error {
 		ni, ok := n.(*ir.NodeInst)
-		if !ok || ni.Component == nil || ni.Component.Builtin != ir.BuiltinNavStack {
+		if !ok || ni.Component.In(ctx.Pkg) == nil || ni.Component.In(ctx.Pkg).Builtin != ir.BuiltinNavStack {
 			return nil
 		}
 		st := &navStackK{node: ni, name: navName(ni, len(nav.stacks))}
@@ -160,11 +160,11 @@ func collectAndroidNav(ctx *codegen.CodegenCtx) (*androidNav, error) {
 					continue
 				}
 				p, ok := s.(*ir.NodeInst)
-				if !ok || p.Component == nil || p.Component.Builtin != ir.BuiltinNavPage {
+				if !ok || p.Component.In(ctx.Pkg) == nil || p.Component.In(ctx.Pkg).Builtin != ir.BuiltinNavPage {
 					continue
 				}
 				lit, ok := p.Record.(*ir.StructLit)
-				if !ok || lit.Def == nil {
+				if !ok || lit.Def.In(ctx.Pkg) == nil {
 					continue
 				}
 				pg := &navPageK{node: p, record: lit, id: recordID(lit), loops: loops}
@@ -185,10 +185,10 @@ func collectAndroidNav(ctx *codegen.CodegenCtx) (*androidNav, error) {
 					}
 				}
 				st.pages = append(st.pages, pg)
-				if _, seen := nav.pages[lit.Def]; !seen {
-					nav.records = append(nav.records, lit.Def)
+				if _, seen := nav.pages[lit.Def.In(ctx.Pkg)]; !seen {
+					nav.records = append(nav.records, lit.Def.In(ctx.Pkg))
 				}
-				nav.pages[lit.Def] = append(nav.pages[lit.Def], pg)
+				nav.pages[lit.Def.In(ctx.Pkg)] = append(nav.pages[lit.Def.In(ctx.Pkg)], pg)
 			}
 		}
 		add(ni.Children, nil)
@@ -504,7 +504,7 @@ func emitNavState(b *strings.Builder, stacks []*navStackK, kc *kotlin.KtIRContex
 			fmt.Fprintf(b, "    val %s__start = %s\n", st.name, kc.EvalExpr(st.startSearch))
 		}
 		if st.start != nil {
-			fmt.Fprintf(b, "    val %s__current = %s(%s__entry) ?: %s\n", st.name, recordFunc(st.start.record.Def), st.name, st.startValueKt(kc))
+			fmt.Fprintf(b, "    val %s__current = %s(%s__entry) ?: %s\n", st.name, recordFunc(st.start.record.Def.Raw), st.name, st.startValueKt(kc))
 		}
 		if testMode {
 			fmt.Fprintf(b, "    state.%s__nav = %s__nav\n", st.name, st.name)
@@ -525,8 +525,8 @@ func emitNavStateMembers(b *strings.Builder, stacks []*navStackK, kc *kotlin.KtI
 	for _, st := range stacks {
 		fmt.Fprintf(b, "    lateinit var %s__nav: androidx.navigation.NavHostController\n", st.name)
 		if st.start != nil {
-			rec := exportName(st.start.record.Def.Name)
-			fmt.Fprintf(b, "    val %s__current: %s get() = %s(if (::%s__nav.isInitialized) %s__nav.currentBackStackEntry else null) ?: %s\n", st.name, rec, recordFunc(st.start.record.Def), st.name, st.name, st.startValueKt(kc))
+			rec := exportName(st.start.record.Def.Raw.Name)
+			fmt.Fprintf(b, "    val %s__current: %s get() = %s(if (::%s__nav.isInitialized) %s__nav.currentBackStackEntry else null) ?: %s\n", st.name, rec, recordFunc(st.start.record.Def.Raw), st.name, st.name, st.startValueKt(kc))
 		}
 	}
 }
@@ -661,13 +661,13 @@ func (nav *androidNav) stackFor(n *ir.NodeInst) *navStackK {
 // pageFor is the page a record names, and the stack holding it.
 func (nav *androidNav) pageFor(e ir.Expr) (*navStackK, *navPageK) {
 	lit, ok := e.(*ir.StructLit)
-	if nav == nil || !ok || lit.Def == nil {
+	if nav == nil || !ok || lit.Def.Raw == nil {
 		return nil, nil
 	}
 	id := recordID(lit)
 	for _, st := range nav.stacks {
 		for _, pg := range st.pages {
-			if pg.record.Def == lit.Def && pg.id == id {
+			if pg.record.Def.Raw == lit.Def.Raw && pg.id == id {
 				return st, pg
 			}
 		}
@@ -820,7 +820,7 @@ func emitNavGo(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		return "", nil
 	}
 	lit, ok := args[1].(*ir.StructLit)
-	if !ok || lit.Def == nil {
+	if !ok || lit.Def.Raw == nil {
 		return "", nil
 	}
 	pg := &navPageK{record: lit, id: recordID(lit)}
@@ -897,7 +897,7 @@ func constUnder(e ir.Expr, loops []*ir.For) bool {
 	}
 	holder := &ir.Return{Value: ir.CloneExprSharingDecls(e)}
 	_ = ir.RewriteExprs(holder, func(x ir.Expr) (ir.Expr, error) {
-		if id, ok := x.(*ir.Ident); ok && bound[id.Sym] {
+		if id, ok := x.(*ir.Ident); ok && bound[id.Sym.Raw] {
 			return &ir.Literal{Type: id.Type, Value: "0"}, ir.SkipDir
 		}
 		return x, nil

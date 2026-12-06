@@ -121,7 +121,7 @@ func payloadMembers(ed *ir.EnumDef) []string {
 // `Shape.empty`, rather than a value of it.
 func namesEnumType(e ir.Expr, ed *ir.EnumDef) bool {
 	id, ok := e.(*ir.Ident)
-	return ok && id.Member == "" && id.Sym == ir.Symbol(ed)
+	return ok && id.Member == "" && id.Sym.Raw == ir.Symbol(ed)
 }
 
 // enumMembers is the list of ed's members a `for` over its name walks, in the
@@ -142,7 +142,7 @@ func (c *checker) enumMembers(pos ast.Pos, typ *ir.Type, ed *ir.EnumDef) ir.Expr
 		if c.foreign[ed] && !isExportedMemberName(m.Name) {
 			continue
 		}
-		list.Elems = append(list.Elems, &ir.Ident{Type: typ, Name: m.Name, Member: m.Name, Sym: ed})
+		list.Elems = append(list.Elems, &ir.Ident{Type: typ, Name: m.Name, Member: m.Name, Sym: ir.SymRef(ed)})
 	}
 	return list
 }
@@ -164,7 +164,7 @@ func (c *checker) enumMemberRead(x *ast.SelectExpr, operandExpr ir.Expr, operand
 			call := ir.EnumIs(operandExpr, m.Name)
 			return call
 		}
-		member := &ir.Ident{Type: operand, Name: m.Name, Member: m.Name, Sym: ed}
+		member := &ir.Ident{Type: operand, Name: m.Name, Member: m.Name, Sym: ir.SymRef(ed)}
 		return &ir.Binary{Type: TypBool, Op: ast.BinEq, Left: operandExpr, Right: member}
 	}
 	payload := ir.MemberPayload(operand, m.Name)

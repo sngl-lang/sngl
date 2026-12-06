@@ -108,10 +108,10 @@ func (c *Component) MethodByIntrinsic(id string) *Func {
 // name -- `component content(p) { … }` -- or nil: the population that reaches
 // the slot's arguments, found by the slot's declaration rather than its name.
 func (n *NodeInst) RestPopulation() *SlotContent {
-	if n == nil || n.Component == nil {
+	if n == nil || n.Component.Raw == nil {
 		return nil
 	}
-	rest := n.Component.RestSlot()
+	rest := n.Component.Raw.RestSlot()
 	if rest == nil {
 		return nil
 	}

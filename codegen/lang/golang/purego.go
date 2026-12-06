@@ -155,8 +155,8 @@ func (gc *GoIRContext) puregoCall(fn *ir.Func, args []string) string {
 func puregoSources(pkg *ir.Package, generated map[string][]byte) (map[string][]byte, error) {
 	var fns []*ir.Func
 	_ = ir.Walk(pkg, func(n ir.Node) error {
-		if c, ok := n.(*ir.Call); ok && c.Func != nil && c.Func.Foreign.Path == ir.CPath && !c.Func.IsCCast() && !slices.Contains(fns, c.Func) {
-			fns = append(fns, c.Func)
+		if c, ok := n.(*ir.Call); ok && c.Func.In(pkg) != nil && c.Func.In(pkg).Foreign.Path == ir.CPath && !c.Func.In(pkg).IsCCast() && !slices.Contains(fns, c.Func.In(pkg)) {
+			fns = append(fns, c.Func.In(pkg))
 		}
 		return nil
 	})

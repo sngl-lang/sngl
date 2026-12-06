@@ -159,9 +159,9 @@ func canvasStateVars(canvas *ir.NodeInst, stateVars map[*ir.Var]bool) map[*ir.Va
 				}
 				// Once per declaration: a shape drawn twenty times reads the
 				// same names, and a shape that renders itself would not stop.
-				if n.Component != nil && len(n.Component.Stmts) > 0 && !seen[n.Component] {
-					seen[n.Component] = true
-					walk(n.Component.Stmts)
+				if n.Component.Raw != nil && len(n.Component.Raw.Stmts) > 0 && !seen[n.Component.Raw] {
+					seen[n.Component.Raw] = true
+					walk(n.Component.Raw.Stmts)
 				}
 				walk(n.Children)
 			case *ir.CallStmt:
@@ -210,7 +210,7 @@ func gatherStateVarRefs(e ir.Expr, stateVars map[*ir.Var]bool, out map[*ir.Var]b
 	}
 	switch x := e.(type) {
 	case *ir.Ident:
-		if v, ok := x.Sym.(*ir.Var); ok && stateVars[v] {
+		if v, ok := x.Sym.Raw.(*ir.Var); ok && stateVars[v] {
 			out[v] = true
 		}
 	case *ir.Binary:
@@ -248,8 +248,8 @@ func gatherStateVarRefs(e ir.Expr, stateVars map[*ir.Var]bool, out map[*ir.Var]b
 		}
 		// Follow computed func reads transitively (e.g. circleStyle() that
 		// reads a state var indirectly).
-		if x.Func != nil {
-			for _, v := range x.Func.Reads {
+		if x.Func.Raw != nil {
+			for _, v := range x.Func.Raw.Reads {
 				if stateVars[v] {
 					out[v] = true
 				}
@@ -291,13 +291,13 @@ func gatherBlockMutations(stmts []ir.Stmt, stateVars map[*ir.Var]bool, out map[*
 		switch n := s.(type) {
 		case *ir.Assign:
 			if id, ok := n.Target.(*ir.Ident); ok {
-				if v, ok2 := id.Sym.(*ir.Var); ok2 && stateVars[v] {
+				if v, ok2 := id.Sym.Raw.(*ir.Var); ok2 && stateVars[v] {
 					out[v] = true
 				}
 			}
 		case *ir.Toggle:
 			if id, ok := n.Target.(*ir.Ident); ok {
-				if v, ok2 := id.Sym.(*ir.Var); ok2 && stateVars[v] {
+				if v, ok2 := id.Sym.Raw.(*ir.Var); ok2 && stateVars[v] {
 					out[v] = true
 				}
 			}
@@ -307,8 +307,8 @@ func gatherBlockMutations(stmts []ir.Stmt, stateVars map[*ir.Var]bool, out map[*
 			// checker filled in Writes, so theirs is empty and the write has
 			// to be read off the callee -- `@click { press(k) }` mutates
 			// everything `press` does.
-			if n.Call != nil && n.Call.Func != nil {
-				for _, v := range n.Call.Func.Writes {
+			if n.Call != nil && n.Call.Func.Raw != nil {
+				for _, v := range n.Call.Func.Raw.Writes {
 					if stateVars[v] {
 						out[v] = true
 					}

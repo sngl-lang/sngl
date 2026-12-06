@@ -78,7 +78,7 @@ func lowerHandleParams(pkg *ir.Package, _ Features, _ Options) error {
 			return &ir.If{Cond: &ir.Literal{Type: ir.TypBool, Value: "true"}, Body: body}, nil
 		case *ir.Call:
 			if st.err == nil && st.handsHandle(x) {
-				st.err = fmt.Errorf("%s: `%s` writes a prop of the node it is handed, so it is inlined where it is called and has no value to give", handleCallPos(x), x.Func.Name)
+				st.err = fmt.Errorf("%s: `%s` writes a prop of the node it is handed, so it is inlined where it is called and has no value to give", handleCallPos(x), x.Func.In(pkg).Name)
 			}
 		}
 		return n, nil
@@ -134,7 +134,7 @@ func (st *handleParams) written(fn *ir.Func) map[*ir.Param]bool {
 		if !ok {
 			return
 		}
-		if p, ok := id.Sym.(*ir.Param); ok {
+		if p, ok := id.Sym.In(st.pkg).(*ir.Param); ok {
 			if out == nil {
 				out = map[*ir.Param]bool{}
 			}
@@ -157,7 +157,7 @@ func (st *handleParams) written(fn *ir.Func) map[*ir.Param]bool {
 // bindings is each of fn's parameters paired with what call hands it: the
 // receiver, when the call is made through one, to the first.
 func bindings(call *ir.Call) ([]*ir.Param, []ir.Expr) {
-	fn := call.Func
+	fn := call.Func.Raw
 	args := make([]ir.Expr, 0, len(fn.Params))
 	if call.Receiver != nil {
 		args = append(args, call.Receiver)
@@ -174,10 +174,10 @@ func bindings(call *ir.Call) ([]*ir.Param, []ir.Expr) {
 // handsHandle reports whether call hands a node's handle to a parameter its
 // callee writes a prop through.
 func (st *handleParams) handsHandle(call *ir.Call) bool {
-	if call == nil || call.Func == nil || len(call.Func.Block) == 0 || call.Func.Intrinsic != "" || call.Func.Foreign.Name != "" {
+	if call == nil || call.Func.In(st.pkg) == nil || len(call.Func.In(st.pkg).Block) == 0 || call.Func.In(st.pkg).Intrinsic != "" || call.Func.In(st.pkg).Foreign.Name != "" {
 		return false
 	}
-	written := st.written(call.Func)
+	written := st.written(call.Func.In(st.pkg))
 	if len(written) == 0 {
 		return false
 	}
@@ -198,7 +198,7 @@ func (st *handleParams) handleOf(e ir.Expr) *ir.NodeInst {
 	if !ok {
 		return nil
 	}
-	h, ok := id.Sym.(*ir.Var)
+	h, ok := id.Sym.In(st.pkg).(*ir.Var)
 	if !ok || !h.NodeHandle {
 		return nil
 	}
@@ -212,7 +212,7 @@ func (st *handleParams) testHandle(sel *ir.Select) *ir.NodeInst {
 	if !ok || sel.Ref == ir.RefNone {
 		return nil
 	}
-	if p, ok := id.Sym.(*ir.Param); !ok || !st.tests[p] {
+	if p, ok := id.Sym.In(st.pkg).(*ir.Param); !ok || !st.tests[p] {
 		return nil
 	}
 	comp := componentOf(id)
@@ -252,7 +252,7 @@ func (st *handleParams) inline(call *ir.Call) ([]ir.Stmt, bool, error) {
 	if !st.handsHandle(call) {
 		return nil, false, nil
 	}
-	fn := call.Func
+	fn := call.Func.In(st.pkg)
 	var returns bool
 	_ = ir.WalkStmts(fn.Block, func(s ir.Stmt) error {
 		if _, ok := s.(*ir.Return); ok {
@@ -279,7 +279,7 @@ func (st *handleParams) inline(call *ir.Call) ([]ir.Stmt, bool, error) {
 		tmp := &ir.Var{Name: "__arg" + strconv.Itoa(st.temps), Type: p.Type, Init: ir.CloneExprSharingDecls(arg), Synthesized: true}
 		st.temps++
 		out = append(out, &ir.LocalVar{Name: tmp.Name, Type: tmp.Type, Init: tmp.Init, Sym: tmp})
-		subst[p] = func() ir.Expr { return &ir.Ident{Name: tmp.Name, Type: tmp.Type, Sym: tmp} }
+		subst[p] = func() ir.Expr { return &ir.Ident{Name: tmp.Name, Type: tmp.Type, Sym: ir.SymRef(tmp)} }
 		// The call this inlines would have released an allocation its
 		// parameter borrows after the statement; bound to a local, it is
 		// released after the body, which is the statement now.
@@ -299,7 +299,7 @@ func (st *handleParams) inline(call *ir.Call) ([]ir.Stmt, bool, error) {
 		if !ok {
 			return nil
 		}
-		p, ok := id.Sym.(*ir.Param)
+		p, ok := id.Sym.In(st.pkg).(*ir.Param)
 		if !ok || nodeOf[p] == nil {
 			return nil
 		}
@@ -313,7 +313,7 @@ func (st *handleParams) inline(call *ir.Call) ([]ir.Stmt, bool, error) {
 			return t, ir.SkipDir
 		}
 		if id, ok := e.(*ir.Ident); ok {
-			if p, ok := id.Sym.(*ir.Param); ok && subst[p] != nil {
+			if p, ok := id.Sym.In(st.pkg).(*ir.Param); ok && subst[p] != nil {
 				return subst[p](), nil
 			}
 		}

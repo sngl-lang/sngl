@@ -49,7 +49,7 @@ func ConstStrings(e Expr) ([]string, bool) {
 		}
 		return out, true
 	case *Ident:
-		if v, ok := x.Sym.(*Var); ok && v.IsConst {
+		if v, ok := x.Sym.Raw.(*Var); ok && v.IsConst {
 			return ConstStrings(v.Init)
 		}
 	}

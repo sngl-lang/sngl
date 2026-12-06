@@ -215,13 +215,13 @@ func (w *depExtractor) resolveVarGuarded(e ir.Expr, seen map[string]struct{}) ir
 	if root.Name == ir.ReceiverParam && w.implicitThis != nil && field != "" {
 		return lookupCompVar(w.implicitThis, field)
 	}
-	switch sym := root.Sym.(type) {
+	switch sym := root.Sym.Raw.(type) {
 	case *ir.Var:
 		return sym
 	case *ir.Param:
 		return sym
 	}
-	if comp, ok := root.Sym.(*ir.Component); ok && field != "" {
+	if comp, ok := root.Sym.Raw.(*ir.Component); ok && field != "" {
 		return lookupCompVar(comp, field)
 	}
 	return nil
@@ -317,8 +317,8 @@ func (w *depExtractor) walkExpr(e ir.Expr) {
 			}
 		}
 	case *ir.Closure:
-		if n.Func != nil {
-			for _, s := range n.Func.Block {
+		if n.Func.Raw != nil {
+			for _, s := range n.Func.Raw.Block {
 				w.walkStmt(s)
 			}
 		}
@@ -341,7 +341,7 @@ func (w *depExtractor) walkCall(c *ir.Call) {
 	for _, a := range c.Args {
 		w.walkExpr(a.Value)
 	}
-	fn := c.Func
+	fn := c.Func.Raw
 	if fn == nil || opaqueFunc(fn) {
 		return
 	}

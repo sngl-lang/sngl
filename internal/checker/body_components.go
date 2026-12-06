@@ -100,8 +100,8 @@ func componentEdges(pkg *ir.Package) map[*ir.Component]map[*ir.Component]bool {
 	for _, comp := range pkg.Components {
 		out := map[*ir.Component]bool{}
 		_ = ir.Walk(comp, func(n ir.Node) error {
-			if ni, ok := n.(*ir.NodeInst); ok && ni.Component != nil && own[ni.Component] {
-				out[ni.Component] = true
+			if ni, ok := n.(*ir.NodeInst); ok && ni.Component.In(pkg) != nil && own[ni.Component.In(pkg)] {
+				out[ni.Component.In(pkg)] = true
 			}
 			return nil
 		})
@@ -135,12 +135,12 @@ func (c *checker) reportRecursiveShapes(pkg *ir.Package) {
 	}
 	edges := componentEdges(pkg)
 	for _, comp := range pkg.Components {
-		if comp.Family == nil || !ir.IsShapeFamily(comp.Family) {
+		if comp.Family.In(pkg) == nil || !ir.IsShapeFamily(comp.Family.In(pkg)) {
 			continue
 		}
 		_ = ir.Walk(comp, func(n ir.Node) error {
 			ni, ok := n.(*ir.NodeInst)
-			if ok && ni.Component != nil && reachable(edges, map[*ir.Component]bool{ni.Component: true})[comp] {
+			if ok && ni.Component.In(pkg) != nil && reachable(edges, map[*ir.Component]bool{ni.Component.In(pkg): true})[comp] {
 				c.error(ir.NodePos(ni), "shape %s draws itself: a drawing is the calls that paint it, so there is no depth to stop at", comp.Name)
 				return ir.SkipAll
 			}

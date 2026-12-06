@@ -279,7 +279,7 @@ func (p *Package) RootMounts() []Stmt {
 	var out []Stmt
 	for _, st := range p.Body {
 		cs, ok := st.(*CallStmt)
-		if ok && cs.Call != nil && slices.Contains(p.Mounts, cs.Call.Func) {
+		if ok && cs.Call != nil && slices.Contains(p.Mounts, cs.Call.Func.In(p)) {
 			out = append(out, st)
 		}
 	}
@@ -449,13 +449,13 @@ func IsDataMember(c *Component) bool {
 // question: a member declaring the props may compose others too, and either
 // kind is inlined where its family's members are collected.
 func IsFamilyValue(c *Component) bool {
-	if c == nil || c.Family == nil {
+	if c == nil || c.Family.Raw == nil {
 		return false
 	}
-	if len(c.Family.Props) == 0 {
+	if len(c.Family.Raw.Props) == 0 {
 		return true
 	}
-	for _, fp := range c.Family.Props {
+	for _, fp := range c.Family.Raw.Props {
 		for _, p := range c.Props {
 			if p.Name == fp.Name {
 				return true
@@ -469,7 +469,7 @@ func IsFamilyValue(c *Component) bool {
 // member of `build.family`. The family of families is the one declaration that
 // is a member of itself, which is what its #[builtin("familyOfFamilies")] mark says.
 func (c *Component) IsFamily() bool {
-	return c != nil && c.Family != nil && c.Family.Builtin == BuiltinFamilyOfFamilies
+	return c != nil && c.Family.Raw != nil && c.Family.Raw.Builtin == BuiltinFamilyOfFamilies
 }
 
 // isFamilyRole reports whether f is the family carrying kind. The roles a phase
@@ -651,12 +651,12 @@ func CalledCLinksExcept(pkg *Package, skip func(*Package) bool) []*CLink {
 	_ = Walk(pkg, func(n Node) error {
 		switch x := n.(type) {
 		case *Call:
-			if x.Func != nil && x.Func.Foreign.Path == CPath {
-				add(x.Func.Pkg)
+			if x.Func.In(pkg) != nil && x.Func.In(pkg).Foreign.Path == CPath {
+				add(x.Func.In(pkg).Pkg)
 			}
 		case *CConvert:
-			if x.Via != nil {
-				add(x.Via.Pkg)
+			if x.Via.In(pkg) != nil {
+				add(x.Via.In(pkg).Pkg)
 			}
 		}
 		return nil
@@ -686,8 +686,8 @@ func TargetPackages(pkg *Package) []*Package {
 				}
 				for _, st := range ov.Stmts {
 					_ = Walk(st, func(n Node) error {
-						if c, ok := n.(*Call); ok && c.Func != nil && c.Func.Pkg != nil && !slices.Contains(out, c.Func.Pkg) {
-							out = append(out, c.Func.Pkg)
+						if c, ok := n.(*Call); ok && c.Func.In(pkg) != nil && c.Func.In(pkg).Pkg != nil && !slices.Contains(out, c.Func.In(pkg).Pkg) {
+							out = append(out, c.Func.In(pkg).Pkg)
 						}
 						return nil
 					})
@@ -1502,7 +1502,7 @@ type Component struct {
 	// position: a component that is itself a member of `build.family`. Nil for
 	// a component that belongs to no family: it may be placed in any of them
 	// and may contain none of their members.
-	Family *Component `json:"-"`
+	Family Ref[*Component] `json:"-"`
 	// FamilyTypeArgs are the type arguments the return position hands a generic
 	// family, in terms of the member's own type parameters: `page[T, M]`
 	// returning `_page[M]` holds M here. Nil for a family that takes none.
@@ -1516,7 +1516,7 @@ type Component struct {
 	Data bool `json:",omitempty"`
 	// Record is the struct a data component's values are: a field per prop.
 	// Nil for any other component.
-	Record *StructDef `json:"-"`
+	Record Ref[*StructDef] `json:"-"`
 	// FamilyParam is the return position when it names one of the component's
 	// own type parameters, for a wrapper whose family is whatever it was
 	// handed: the TypeTypeParam it resolved to, as Tree is the family it
@@ -1987,7 +1987,7 @@ type StructDef struct {
 	Fields     []*StructField
 	// RecordOf is the data family this struct is the record of
 	// (Component.Record), nil for any other.
-	RecordOf *Component `json:"-"`
+	RecordOf Ref[*Component] `json:"-"`
 	// Anon says the declaration was synthesized for an anonymous struct, one
 	// per canonical field signature. It is an ordinary declaration in every
 	// other respect — a backend emits it and a value names it — and this only

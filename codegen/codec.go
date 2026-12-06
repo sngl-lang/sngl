@@ -13,10 +13,10 @@ import "duckfam.us/sngl/ir"
 
 // IsCodecCall reports whether c is a call of a codec intrinsic.
 func IsCodecCall(c *ir.Call) bool {
-	if c == nil || c.Func == nil {
+	if c == nil || c.Func.Raw == nil {
 		return false
 	}
-	switch c.Func.Intrinsic {
+	switch c.Func.Raw.Intrinsic {
 	case ir.JSONDecodeIntrinsic, ir.JSONEncodeIntrinsic, ir.HTTPSendIntrinsic, ir.HTTPGetIntrinsic:
 		return true
 	}
@@ -27,10 +27,10 @@ func IsCodecCall(c *ir.Call) bool {
 // queue ids, which each language answers from the runtime its codec calls
 // use.
 func IsLifetimeCall(c *ir.Call) bool {
-	if c == nil || c.Func == nil {
+	if c == nil || c.Func.Raw == nil {
 		return false
 	}
-	switch c.Func.Intrinsic {
+	switch c.Func.Raw.Intrinsic {
 	case "async.begin", "async.end", "async.ended", "async.queueOpen", "async.queueSend", "async.queueClose":
 		return true
 	}
@@ -41,7 +41,7 @@ func IsLifetimeCall(c *ir.Call) bool {
 // as IR, or nil for a call handed none: a language reads it with its own
 // spelling of the struct's `_id`.
 func LifetimeID(c *ir.Call) ir.Expr {
-	if c == nil || c.Func == nil || (c.Func.Intrinsic != ir.HTTPSendIntrinsic && c.Func.Intrinsic != ir.HTTPGetIntrinsic && !ir.IsGRPC(c.Func)) {
+	if c == nil || c.Func.Raw == nil || (c.Func.Raw.Intrinsic != ir.HTTPSendIntrinsic && c.Func.Raw.Intrinsic != ir.HTTPGetIntrinsic && !ir.IsGRPC(c.Func.Raw)) {
 		return nil
 	}
 	life := c.ArgFor("life")
@@ -54,7 +54,7 @@ func LifetimeID(c *ir.Call) ir.Expr {
 // HostValue is a name the emitted code binds itself, as IR: a language
 // renders it as written.
 func HostValue(name string, t *ir.Type) *ir.Ident {
-	return &ir.Ident{Name: name, Type: t, Sym: &Receiver{Name: name, Type: t}, Synthesized: true}
+	return &ir.Ident{Name: name, Type: t, Sym: ir.SymRef(&Receiver{Name: name, Type: t}), Synthesized: true}
 }
 
 // ResultOK is the async.Result of type t holding v.
@@ -94,7 +94,7 @@ func ResultFailedCode(t *ir.Type, kind string, message, code ir.Expr) ir.Expr {
 // order t declares them.
 func StructOf(t *ir.Type, vals map[string]ir.Expr) *ir.StructLit {
 	def, _ := t.Decl.(*ir.StructDef)
-	lit := &ir.StructLit{Type: t, Def: def}
+	lit := &ir.StructLit{Type: t, Def: ir.RefTo(def)}
 	fields, _ := ir.FieldsOf(t)
 	for _, f := range fields {
 		lit.Fields = append(lit.Fields, ir.FieldInit{Name: f.Name, Value: vals[f.Name]})

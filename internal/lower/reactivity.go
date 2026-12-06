@@ -506,7 +506,7 @@ func (st *reactivityState) rewriteReactiveStructures(stmts []ir.Stmt, parentRef 
 			// A surface is a rendering root rather than an element its slots
 			// render into -- html writes its document from one -- so what it
 			// holds is parented as an owner's top level is.
-			if n.Component != nil && ir.IsSurface(n.Component) {
+			if n.Component.In(st.pkg) != nil && ir.IsSurface(n.Component.In(st.pkg)) {
 				if kids := ir.WidgetChildren(n); kids != nil {
 					n.Children = st.rewriteReactiveStructures(kids, handleRef("__root", handleType(n)))
 				}
@@ -619,7 +619,7 @@ func (st *reactivityState) slotCall(slotID string, parentRef ir.Expr) *ir.CallSt
 	}
 	return &ir.CallStmt{Call: &ir.Call{
 		Type: ir.TypVoid,
-		Func: fn,
+		Func: ir.RefTo(fn),
 		Args: []ir.CallArg{{Value: parentRef}},
 	}}
 }
@@ -647,7 +647,7 @@ func (st *reactivityState) slotIdent(slotID string) *ir.Ident {
 	return &ir.Ident{
 		Name:        slotID,
 		Type:        v.Type,
-		Sym:         v,
+		Sym:         ir.SymRef(v),
 		Synthesized: true,
 	}
 }
@@ -687,7 +687,7 @@ func (st *reactivityState) rootName() string {
 func (st *reactivityState) rootRef() *ir.Ident {
 	ref := handleRef(st.rootName(), st.ownerRootType(st.owner))
 	if v := st.findSlotVar(st.rootName()); v != nil {
-		ref.Sym = v
+		ref.Sym = ir.SymRef(v)
 	}
 	return ref
 }
@@ -794,7 +794,7 @@ func (st *reactivityState) collectFromNode(n *ir.NodeInst) {
 	// written. By this pass a node still targeting a component with a body is
 	// one the inliner could not flatten -- a recursive cycle, or an
 	// instantiation under a dynamic `for`.
-	instance := n.Component != nil && hasRealComponentBody(n.Component)
+	instance := n.Component.In(st.pkg) != nil && hasRealComponentBody(n.Component.In(st.pkg))
 	for _, prop := range n.Props {
 		deps := st.exprDeps(prop.Value)
 		if len(deps) == 0 {
@@ -810,7 +810,7 @@ func (st *reactivityState) collectFromNode(n *ir.NodeInst) {
 				KeyPos:   prop.NamePos,
 				Expr:     prop.Value,
 				Instance: instance,
-				Comp:     n.Component,
+				Comp:     n.Component.In(st.pkg),
 				Node:     n,
 				owner:    st.owner,
 			})
@@ -889,7 +889,7 @@ func (st *reactivityState) registerSlotBodyDeps(s ir.Stmt, slotID string) {
 			case *ir.NodeInst:
 				live := isInstanceNode(n)
 				for _, p := range n.Props {
-					if !live || p.Name == "" || !componentAbsorbs(n.Component, p.Name) || readsAny(p.Value, bound) {
+					if !live || p.Name == "" || !componentAbsorbs(n.Component.In(st.pkg), p.Name) || readsAny(p.Value, bound) {
 						slotDeps(p.Value)
 						continue
 					}
@@ -972,7 +972,7 @@ func keyLoopInstances(stmts []ir.Stmt, loops []*ir.For) {
 			continue
 		}
 		if n, ok := s.(*ir.NodeInst); ok && n.Key == nil && Keyed(loops) &&
-			n.Component != nil && n.Component.RuntimeInstance && hasRealComponentBody(n.Component) {
+			n.Component.Raw != nil && n.Component.Raw.RuntimeInstance && hasRealComponentBody(n.Component.Raw) {
 			n.Key = CopyIdentity(loops)
 		}
 		for _, b := range ir.ViewBlocks(s) {
@@ -1029,7 +1029,7 @@ func (st *reactivityState) liveUpdaters(props []liveProp, slots []reactiveSlot, 
 			for _, p := range bySite[n] {
 				body = append(body, &ir.CallStmt{Call: &ir.Call{
 					Type: ir.TypVoid,
-					Func: st.intrinsics[ir.NodeOpUpdateComponent],
+					Func: ir.RefTo(st.intrinsics[ir.NodeOpUpdateComponent]),
 					Args: []ir.CallArg{
 						{Value: inst},
 						{Value: &ir.Literal{Type: ir.TypString, Value: p.key}},
@@ -1045,7 +1045,7 @@ func (st *reactivityState) liveUpdaters(props []liveProp, slots []reactiveSlot, 
 			out = append(out, &ir.For{
 				Key: k.Name, KeySym: k, Value: v.Name, ValueSym: v,
 				Iter: varRef(si.live), ElemType: si.elem,
-				Body: update(&ir.Ident{Name: v.Name, Type: si.elem, Sym: v, Synthesized: true}),
+				Body: update(&ir.Ident{Name: v.Name, Type: si.elem, Sym: ir.SymRef(v), Synthesized: true}),
 			})
 			continue
 		}
@@ -1056,7 +1056,7 @@ func (st *reactivityState) liveUpdaters(props []liveProp, slots []reactiveSlot, 
 			Body: update(&ir.Index{
 				Type:    si.elem,
 				Operand: varRef(si.live),
-				Idx:     &ir.Ident{Name: i.Name, Type: ir.TypInt, Sym: i, Synthesized: true},
+				Idx:     &ir.Ident{Name: i.Name, Type: ir.TypInt, Sym: ir.SymRef(i), Synthesized: true},
 			}),
 		})
 	}
@@ -1080,7 +1080,7 @@ func (st *reactivityState) bodyNeedsSlot(stmts []ir.Stmt) bool {
 			return ir.SkipAll
 		case !ok:
 			return nil
-		case n.Component != nil && n.Component.RuntimeInstance && hasRealComponentBody(n.Component):
+		case n.Component.In(st.pkg) != nil && n.Component.In(st.pkg).RuntimeInstance && hasRealComponentBody(n.Component.In(st.pkg)):
 			found = true
 		}
 		return nil
@@ -1188,7 +1188,7 @@ func gatherFuncReads(fn *ir.Func, reactive map[*ir.Var]bool, out map[*ir.Var]boo
 	// (cmd/sngl/testdata/slot_method_reads_prop_runs.txt).
 	_ = ir.WalkExprs(fn.Block, func(e ir.Expr) error {
 		if c, ok := e.(*ir.Call); ok {
-			gatherFuncReads(c.Func, reactive, out, visited)
+			gatherFuncReads(c.Func.Raw, reactive, out, visited)
 		}
 		return nil
 	})
@@ -1200,7 +1200,7 @@ func (st *reactivityState) gatherDeps(e ir.Expr, out map[*ir.Var]bool) {
 	}
 	switch x := e.(type) {
 	case *ir.Ident:
-		if v, ok := x.Sym.(*ir.Var); ok && st.reactiveVars[v] {
+		if v, ok := x.Sym.In(st.pkg).(*ir.Var); ok && st.reactiveVars[v] {
 			out[v] = true
 		}
 	case *ir.Binary:
@@ -1230,7 +1230,7 @@ func (st *reactivityState) gatherDeps(e ir.Expr, out map[*ir.Var]bool) {
 			// so one it takes runs inside the call -- `xs.filter(f)` is
 			// read whole where it stands -- and what that body reads is the
 			// call's.
-			if x.Func != nil && x.Func.Const {
+			if x.Func.In(st.pkg) != nil && x.Func.In(st.pkg).Const {
 				st.gatherLambdaReads(a.Value, out)
 			}
 		}
@@ -1241,7 +1241,7 @@ func (st *reactivityState) gatherDeps(e ir.Expr, out map[*ir.Var]bool) {
 		// owning scope, covering `this.field` access too); union the
 		// reactive ones. Without this, the slot's only "dep" is the func
 		// reference itself, which no mutation matches — so it never re-fires.
-		st.gatherFuncReads(x.Func, out, nil)
+		st.gatherFuncReads(x.Func.In(st.pkg), out, nil)
 	case *ir.Conversion:
 		st.gatherDeps(x.Operand, out)
 	case *ir.CConvert:
@@ -1287,7 +1287,7 @@ func (st *reactivityState) gatherLambdaReads(e ir.Expr, out map[*ir.Var]bool) {
 	case *ir.Lambda:
 		fn = x.Func
 	case *ir.Closure:
-		fn = x.Func
+		fn = x.Func.In(st.pkg)
 		// passLambda has lifted the body, which reads a capture through its
 		// state param, so what it reads of the program's is what that state
 		// is built from.
@@ -1301,11 +1301,11 @@ func (st *reactivityState) gatherLambdaReads(e ir.Expr, out map[*ir.Var]bool) {
 	_ = ir.Walk(fn.Block, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.Ident:
-			if v, ok := x.Sym.(*ir.Var); ok && st.reactiveVars[v] {
+			if v, ok := x.Sym.In(st.pkg).(*ir.Var); ok && st.reactiveVars[v] {
 				out[v] = true
 			}
 		case *ir.Call:
-			st.gatherFuncReads(x.Func, out, nil)
+			st.gatherFuncReads(x.Func.In(st.pkg), out, nil)
 		}
 		return nil
 	})
@@ -1342,8 +1342,8 @@ func handlerBodiesIn(s ir.Stmt) []*ir.Func {
 			}
 			return ir.SkipDir
 		case *ir.Closure:
-			if x.Func != nil {
-				out = append(out, x.Func)
+			if x.Func.Raw != nil {
+				out = append(out, x.Func.Raw)
 			}
 			return ir.SkipDir
 		case *ir.Call:
@@ -1576,7 +1576,7 @@ func (st *reactivityState) reachable(v *ir.Var) ([]reactiveProp, []reactiveSlot,
 // isSlotRefire reports whether s is a call of a slot's render function.
 func isSlotRefire(s ir.Stmt) bool {
 	c, ok := s.(*ir.CallStmt)
-	return ok && c.Call != nil && c.Call.Func != nil && c.Call.Func.Lowered.SlotRender
+	return ok && c.Call != nil && c.Call.Func.Raw != nil && c.Call.Func.Raw.Lowered.SlotRender
 }
 
 // updaterStmts is the body of an update: reassign every dependent prop from
@@ -1631,7 +1631,7 @@ func (st *reactivityState) updaterStmts(props []reactiveProp, slots []reactiveSl
 			out = append(out, st.propSetter(p, fieldRewrite, func(rewrite map[ir.Symbol]ir.Expr) ir.Stmt {
 				return &ir.CallStmt{Call: &ir.Call{
 					Type: ir.TypVoid,
-					Func: st.intrinsics[ir.NodeOpUpdateComponent],
+					Func: ir.RefTo(st.intrinsics[ir.NodeOpUpdateComponent]),
 					Args: []ir.CallArg{
 						{Value: nodeRef()},
 						{Value: &ir.Literal{Type: ir.TypString, Value: p.Key}},
@@ -1670,7 +1670,7 @@ func (st *reactivityState) updaterStmts(props []reactiveProp, slots []reactiveSl
 		}
 		out = append(out, &ir.CallStmt{Call: &ir.Call{
 			Type: ir.TypVoid,
-			Func: slot.GenFunc,
+			Func: ir.RefTo(slot.GenFunc),
 			Args: []ir.CallArg{{Value: cloneIdent(parentRef)}},
 		}})
 	}
@@ -1747,8 +1747,8 @@ func (st *reactivityState) liftedSetter(p reactiveProp, fieldRewrite map[ir.Symb
 	}
 	return &ir.CallStmt{Call: &ir.Call{
 		Type: ir.TypVoid,
-		Func: f,
-		Args: []ir.CallArg{{Value: &ir.Ident{Name: state.Name, Sym: state, Type: state.Type}}},
+		Func: ir.RefTo(f),
+		Args: []ir.CallArg{{Value: &ir.Ident{Name: state.Name, Sym: ir.SymRef(state), Type: state.Type}}},
 	}}
 }
 
@@ -1759,7 +1759,7 @@ func liftedStateParam(rewrite map[ir.Symbol]ir.Expr) *ir.Param {
 		if d, ok := e.(*ir.Unary); ok {
 			if sel, ok := d.Operand.(*ir.Select); ok {
 				if id, ok := sel.Operand.(*ir.Ident); ok {
-					if p, ok := id.Sym.(*ir.Param); ok {
+					if p, ok := id.Sym.Raw.(*ir.Param); ok {
 						return p
 					}
 				}
@@ -1797,9 +1797,9 @@ func (st *reactivityState) holdsWriter(e ir.Expr) bool {
 		var target ir.Expr
 		switch x := n.(type) {
 		case *ir.Closure:
-			if x.Func != nil && !seen[x.Func] {
-				seen[x.Func] = true
-				for _, s := range x.Func.Block {
+			if x.Func.In(st.pkg) != nil && !seen[x.Func.In(st.pkg)] {
+				seen[x.Func.In(st.pkg)] = true
+				for _, s := range x.Func.In(st.pkg).Block {
 					_ = ir.Walk(s, visit)
 				}
 			}
@@ -1903,10 +1903,10 @@ func (st *reactivityState) declState() *declarativeState {
 // come from the intrinsic metadata — keyed by the func's intrinsic ID, not by
 // method name. For a type-method call the receiver value is Args[0].
 func mutatingCallReceiver(c *ir.Call) ir.Expr {
-	if c == nil || c.Func == nil || c.Func.Intrinsic == "" || len(c.Args) == 0 {
+	if c == nil || c.Func.Raw == nil || c.Func.Raw.Intrinsic == "" || len(c.Args) == 0 {
 		return nil
 	}
-	if def, ok := ir.IntrinsicByName(c.Func.Intrinsic); ok && def.MutatesReceiver {
+	if def, ok := ir.IntrinsicByName(c.Func.Raw.Intrinsic); ok && def.MutatesReceiver {
 		return c.Args[0].Value
 	}
 	return nil
@@ -1956,7 +1956,7 @@ peel:
 		}
 	}
 	if id, ok := target.(*ir.Ident); ok {
-		if v, ok := id.Sym.(*ir.Var); ok && reactive[v] {
+		if v, ok := id.Sym.In(pkg).(*ir.Var); ok && reactive[v] {
 			return v, nil
 		}
 		return nil, nil
@@ -1973,7 +1973,7 @@ peel:
 	if !ok {
 		return nil, nil
 	}
-	stateParam, ok := ident.Sym.(*ir.Param)
+	stateParam, ok := ident.Sym.In(pkg).(*ir.Param)
 	if !ok {
 		return nil, nil
 	}
@@ -2013,7 +2013,7 @@ func captureRewrite(capMap map[ir.Symbol]string, stateParam *ir.Param) map[ir.Sy
 			Operand: &ir.Select{
 				Operand: &ir.Ident{
 					Name: stateParam.Name,
-					Sym:  stateParam,
+					Sym:  ir.SymRef(stateParam),
 					Type: stateParam.Type,
 				},
 				Field: name,
@@ -2035,8 +2035,8 @@ func rewriteIdentsToCaptures(e ir.Expr, rewrite map[ir.Symbol]ir.Expr) ir.Expr {
 	case nil:
 		return nil
 	case *ir.Ident:
-		if x.Sym != nil {
-			if access, ok := rewrite[x.Sym]; ok {
+		if x.Sym.Raw != nil {
+			if access, ok := rewrite[x.Sym.Raw]; ok {
 				return cloneExpr(access)
 			}
 		}
@@ -2151,7 +2151,7 @@ func renderFuncName(slotID string) string {
 func (st *reactivityState) synthesizeRenderSlotFunc(slotID string, cond ir.Expr, loop *ir.For, origBody, origElse []ir.Stmt) *ir.Func {
 	parentParam := &ir.Param{Name: "parent", Type: st.slotParentType(slotID)}
 	parentRef := func() *ir.Ident {
-		return &ir.Ident{Name: parentParam.Name, Type: parentParam.Type, Sym: parentParam, IsElementRef: true}
+		return &ir.Ident{Name: parentParam.Name, Type: parentParam.Type, Sym: ir.SymRef(parentParam), IsElementRef: true}
 	}
 	elem := st.slotElemType(slotID)
 	fn := &ir.Func{
@@ -2169,7 +2169,7 @@ func (st *reactivityState) synthesizeRenderSlotFunc(slotID string, cond ir.Expr,
 		Key:    entryVar,
 		KeySym: entrySym,
 		Iter:   st.slotIdent(slotID),
-		Body:   []ir.Stmt{st.childOp(ir.ProtocolRemove, parentRef(), &ir.Ident{Name: entryVar, Type: elem, Sym: entrySym, Synthesized: true})},
+		Body:   []ir.Stmt{st.childOp(ir.ProtocolRemove, parentRef(), &ir.Ident{Name: entryVar, Type: elem, Sym: ir.SymRef(entrySym), Synthesized: true})},
 	}
 
 	// 2. Reset: __slotN = []
@@ -2257,7 +2257,7 @@ func (st *reactivityState) renderOnce(slotID string, render []ir.Stmt) []ir.Stmt
 	}
 	rendering, again := flag("__rendering"), flag("__renderAgain")
 	ref := func(v *ir.Var) *ir.Ident {
-		return &ir.Ident{Name: v.Name, Type: v.Type, Sym: v, Synthesized: true}
+		return &ir.Ident{Name: v.Name, Type: v.Type, Sym: ir.SymRef(v), Synthesized: true}
 	}
 	set := func(v *ir.Var, to bool) ir.Stmt {
 		return &ir.Assign{Target: ref(v), Op: ast.AssignSet, Value: &ir.Literal{Type: ir.TypBool, Value: strconv.FormatBool(to)}}
@@ -2292,7 +2292,7 @@ func (st *reactivityState) renderSlotBody(declSt *declarativeState, parentParam 
 		return &ir.CallStmt{
 			Call: &ir.Call{
 				Type: ir.TypVoid,
-				Func: listPushFn,
+				Func: ir.RefTo(listPushFn),
 				Args: []ir.CallArg{
 					{Value: st.slotIdent(slotID)},
 					{Value: declSt.attachRef(n)},
@@ -2309,7 +2309,7 @@ func (st *reactivityState) renderSlotBody(declSt *declarativeState, parentParam 
 	}
 	// The append target is the slot func's `parent` param; carry its Sym so
 	// codegen resolves it as the local parameter rather than a Model field.
-	parentRef := &ir.Ident{Name: parentParam.Name, Type: parentParam.Type, Sym: parentParam, IsElementRef: true}
+	parentRef := &ir.Ident{Name: parentParam.Name, Type: parentParam.Type, Sym: ir.SymRef(parentParam), IsElementRef: true}
 	// The instantiation sites met while emitting this body, in the order they
 	// were reached: each keeps a list of the instances it holds, opened before
 	// the body and closed after it.

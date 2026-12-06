@@ -63,7 +63,7 @@ func (st *errorCatchState) perCall(block *[]ir.Stmt) {
 			}
 		case *ir.CallStmt:
 			c := n.Call
-			if c != nil && c.ErrorMode == ir.ErrorPerCall && c.ErrorHandler != nil && !ir.IsErrorRaiseFunc(c.Func) {
+			if c != nil && c.ErrorMode == ir.ErrorPerCall && c.ErrorHandler != nil && !ir.IsErrorRaiseFunc(c.Func.Raw) {
 				out = append(out, st.bindRaisingArgs(c)...)
 			}
 		}
@@ -93,7 +93,7 @@ func (st *errorCatchState) bindRaisingArgs(c *ir.Call) []ir.Stmt {
 		typ := v.ExprType()
 		sym := &ir.Var{Name: name, Type: typ, Synthesized: true}
 		pre = append(pre, &ir.LocalVar{Name: name, Type: typ, Init: v, Sym: sym})
-		c.Args[i].Value = &ir.Ident{Name: name, Sym: sym, Type: typ}
+		c.Args[i].Value = &ir.Ident{Name: name, Sym: ir.SymRef(sym), Type: typ}
 	}
 	return pre
 }
@@ -172,7 +172,7 @@ func spawnedBlocks(pkg *ir.Package) map[*[]ir.Stmt]bool {
 	out := map[*[]ir.Stmt]bool{}
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		c, ok := n.(*ir.Call)
-		if !ok || c.Func == nil || c.Func.Intrinsic != AsyncStartIntrinsic {
+		if !ok || c.Func.In(pkg) == nil || c.Func.In(pkg).Intrinsic != AsyncStartIntrinsic {
 			return nil
 		}
 		for _, a := range c.Args {

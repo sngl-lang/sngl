@@ -292,7 +292,7 @@ func (c *checker) inferI18nInterp(x *ast.I18nInterpExpr) ir.Expr {
 
 	return &ir.Call{
 		Type: TypString,
-		Func: trFn,
+		Func: ir.RefTo(trFn),
 		// The namespace the call was reached through. trInline is a package
 		// function, so the alias at the call site is what names it — and a
 		// synthesized call has to carry what a written one would.
@@ -448,22 +448,22 @@ var i18nTemplates = map[string]string{
 // is the declaration's own constraint, `[A struct {}]`.
 func (c *checker) checkI18nCall(x *ast.CallExpr, e ir.Expr) {
 	call, ok := e.(*ir.Call)
-	if !ok || call.Func == nil {
+	if !ok || call.Func.In(c.pkg) == nil {
 		return
 	}
-	tmpl, ok := i18nTemplates[call.Func.Intrinsic]
+	tmpl, ok := i18nTemplates[call.Func.In(c.pkg).Intrinsic]
 	if !ok {
 		return
 	}
-	name := call.Func.Intrinsic
+	name := call.Func.In(c.pkg).Intrinsic
 	for i, a := range x.Args.Args {
 		arg, ok := a.(ast.Arg)
 		if !ok {
 			continue
 		}
 		param := arg.Name
-		if param == "" && i < len(call.Func.Params) {
-			param = call.Func.Params[i].Name
+		if param == "" && i < len(call.Func.In(c.pkg).Params) {
+			param = call.Func.In(c.pkg).Params[i].Name
 		}
 		if param != tmpl {
 			continue
@@ -482,5 +482,5 @@ func (c *checker) i18nArgsRecord(fields []ir.FieldInit) *ir.StructLit {
 		return &ir.StructLit{Type: &ir.Type{Kind: ir.TypeStruct}, Fields: fields}
 	}
 	typ := c.anonStructType(anonFields)
-	return &ir.StructLit{Type: typ, Def: typ.Decl.(*ir.StructDef), Fields: fields}
+	return &ir.StructLit{Type: typ, Def: ir.RefTo(typ.Decl.(*ir.StructDef)), Fields: fields}
 }

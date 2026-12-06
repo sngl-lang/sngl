@@ -203,10 +203,21 @@ func (c *cloner) clone(v reflect.Value) reflect.Value {
 // it will live rather than built in a temporary and copied there.
 func (c *cloner) cloneInto(dst, v reflect.Value) {
 	if v.Kind() == reflect.Struct && isIRType(v.Type()) {
+		if isRefType(v.Type()) {
+			// A reference is its holder's field: what the holder's plan
+			// said of the hop holds for the pointer inside.
+			dst.Field(0).Set(c.clone(v.Field(0)))
+			return
+		}
 		c.cloneStruct(dst, v)
 		return
 	}
 	dst.Set(c.clone(v))
+}
+
+// isRefType reports whether t is a Ref.
+func isRefType(t reflect.Type) bool {
+	return t.Kind() == reflect.Struct && t.NumField() == 1 && t.Field(0).Name == "Raw" && t.PkgPath() == irPkgPath
 }
 
 func (c *cloner) cloneStruct(out, v reflect.Value) {

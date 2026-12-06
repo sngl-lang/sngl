@@ -208,11 +208,11 @@ func (h *navHrefs) pageCell(pg *navPage) {
 		n.Children = append(n.Children, sc.Body...)
 		delete(n.Slots, name)
 	}
-	current := pg.stack.node.Component.MethodByIntrinsic(ir.NavCurrentID)
+	current := pg.stack.node.Component.Raw.MethodByIntrinsic(ir.NavCurrentID)
 	if current == nil || len(n.Children) == 0 {
 		return
 	}
-	call := &ir.Call{Type: h.nv.recordType(current.Return), Func: current}
+	call := &ir.Call{Type: h.nv.recordType(current.Return), Func: ir.RefTo(current)}
 	if st := pg.stack.node; st.Handle != nil {
 		call.Args = []ir.CallArg{{Value: varIdent(st.Handle)}}
 	}
@@ -241,7 +241,7 @@ func titleByParams(pkg *ir.Package, st *navStack) {
 			titled = append(titled, pg)
 		}
 	}
-	current := st.node.Component.MethodByIntrinsic(ir.NavCurrentID)
+	current := st.node.Component.In(pkg).MethodByIntrinsic(ir.NavCurrentID)
 	if len(titled) == 0 || current == nil || st.node.Handle == nil {
 		return
 	}
@@ -251,10 +251,10 @@ func titleByParams(pkg *ir.Package, st *navStack) {
 			return n, nil
 		}
 		call, ok := sel.Operand.(*ir.Call)
-		if !ok || call.Func != current || len(call.Args) == 0 {
+		if !ok || call.Func.In(pkg) != current || len(call.Args) == 0 {
 			return n, nil
 		}
-		if id, ok := call.Args[0].Value.(*ir.Ident); !ok || id.Sym != ir.Symbol(st.node.Handle) {
+		if id, ok := call.Args[0].Value.(*ir.Ident); !ok || id.Sym.In(pkg) != ir.Symbol(st.node.Handle) {
 			return n, nil
 		}
 		var out ir.Expr = sel
@@ -263,7 +263,7 @@ func titleByParams(pkg *ir.Package, st *navStack) {
 			out = &ir.Ternary{
 				Type: ir.TypString,
 				Cond: &ir.Binary{Type: ir.TypBool, Op: ast.BinEq, Left: &ir.Select{Type: ir.TypInt, Operand: ir.CloneExprSharingDecls(call), Field: "id"}, Right: navInt(pg.id)},
-				Then: TitleCall(PageTitleOf(pg.node), &ir.Ident{Name: p.Name, Type: p.Type, Sym: p}),
+				Then: TitleCall(PageTitleOf(pg.node), &ir.Ident{Name: p.Name, Type: p.Type, Sym: ir.SymRef(p)}),
 				Else: out,
 			}
 		}
@@ -276,7 +276,7 @@ func (h *navHrefs) calls(stmts []ir.Stmt) error {
 	for _, s := range stmts {
 		switch n := s.(type) {
 		case *ir.CallStmt:
-			if n.Call == nil || n.Call.Func == nil || n.Call.Func.Intrinsic != ir.NavGoID {
+			if n.Call == nil || n.Call.Func.Raw == nil || n.Call.Func.Raw.Intrinsic != ir.NavGoID {
 				continue
 			}
 			if st, _ := h.nv.resolve(callArg(n.Call, "", 0)).(*navStack); st != nil && h.surfaces.inSurface(st.node) {
@@ -395,7 +395,7 @@ func constInLoop(e ir.Expr, loops ...*ir.For) bool {
 	holder := &ir.Return{Value: ir.CloneExprSharingDecls(e)}
 	_ = ir.RewriteExprs(holder, func(x ir.Expr) (ir.Expr, error) {
 		if id, ok := x.(*ir.Ident); ok {
-			if lv, ok := id.Sym.(*ir.LoopVar); ok {
+			if lv, ok := id.Sym.Raw.(*ir.LoopVar); ok {
 				for _, fs := range loops {
 					if lv == fs.KeySym || lv == fs.ValueSym {
 						return &ir.Literal{Type: id.Type, Value: "0"}, ir.SkipDir

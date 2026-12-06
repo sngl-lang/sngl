@@ -53,7 +53,7 @@ func refuseBuildOnlyCalls(pkg *ir.Package, target Target, foldsViews bool) error
 	}
 	var found *ir.Call
 	ir.Walk(pkg, func(n ir.Node) error {
-		if c, ok := n.(*ir.Call); ok && !skip[c] && ir.IsBuildCall(c.Func, memo) {
+		if c, ok := n.(*ir.Call); ok && !skip[c] && ir.IsBuildCall(c.Func.In(pkg), memo) {
 			found = c
 			return ir.SkipAll
 		}
@@ -104,13 +104,13 @@ func refuseStateIntoBuildCalls(pkg *ir.Package) error {
 		}
 		ir.Walk(c.Stmts, func(n ir.Node) error {
 			call, ok := n.(*ir.Call)
-			if !ok || !ir.IsBuildCall(call.Func, memo) {
+			if !ok || !ir.IsBuildCall(call.Func.In(pkg), memo) {
 				return nil
 			}
 			for _, a := range call.Args {
 				ir.Walk(a.Value, func(n ir.Node) error {
 					if id, ok := n.(*ir.Ident); ok {
-						if p, ok := id.Sym.(*ir.Param); ok && syms[p] != "" {
+						if p, ok := id.Sym.In(pkg).(*ir.Param); ok && syms[p] != "" {
 							m[syms[p]] = true
 						}
 					}
@@ -124,10 +124,10 @@ func refuseStateIntoBuildCalls(pkg *ir.Package) error {
 	var err error
 	ir.Walk(pkg, func(n ir.Node) error {
 		node, ok := n.(*ir.NodeInst)
-		if !ok || node.Component == nil {
+		if !ok || node.Component.In(pkg) == nil {
 			return nil
 		}
-		want := buildProps(node.Component)
+		want := buildProps(node.Component.In(pkg))
 		for _, a := range node.Props {
 			if !want[a.Name] {
 				continue
@@ -137,7 +137,7 @@ func refuseStateIntoBuildCalls(pkg *ir.Package) error {
 				if !pos.IsValid() {
 					pos = ir.NodePos(node)
 				}
-				err = ir.Diagnostic{Severity: ir.Error, Pos: pos, Msg: fmt.Sprintf("%s's %s is read while the program builds, and %s is state, which it does not have until the program runs", node.Component.DisplayName(), a.Name, v.Name)}
+				err = ir.Diagnostic{Severity: ir.Error, Pos: pos, Msg: fmt.Sprintf("%s's %s is read while the program builds, and %s is state, which it does not have until the program runs", node.Component.In(pkg).DisplayName(), a.Name, v.Name)}
 				return ir.SkipAll
 			}
 		}
@@ -152,7 +152,7 @@ func stateRead(e ir.Expr) *ir.Var {
 	var found *ir.Var
 	ir.Walk(e, func(n ir.Node) error {
 		if id, ok := n.(*ir.Ident); ok {
-			if v, ok := id.Sym.(*ir.Var); ok && !v.IsConst && !v.NodeHandle {
+			if v, ok := id.Sym.Raw.(*ir.Var); ok && !v.IsConst && !v.NodeHandle {
 				found = v
 				return ir.SkipAll
 			}

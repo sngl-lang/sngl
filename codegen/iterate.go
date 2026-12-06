@@ -188,11 +188,11 @@ func NodeProp(n *ir.NodeInst, name string) ir.Expr {
 //
 // Returns nil for a node with no wildcard prop, which is nearly all of them.
 func WildcardProps(n *ir.NodeInst) map[string]ir.Expr {
-	if n == nil || n.Component == nil {
+	if n == nil || n.Component.Raw == nil {
 		return nil
 	}
 	var out map[string]ir.Expr
-	for _, dp := range n.Component.Props {
+	for _, dp := range n.Component.Raw.Props {
 		if dp.Wildcard == "" {
 			continue
 		}

@@ -161,7 +161,7 @@ func windowOwnReads(stmts []ir.Stmt) []ir.Stmt {
 		if !ok {
 			return n, nil
 		}
-		if v, ok := id.Sym.(*ir.Var); ok && v.IsConst && WindowOwn[id.Name] {
+		if v, ok := id.Sym.Raw.(*ir.Var); ok && v.IsConst && WindowOwn[id.Name] {
 			own := &ir.Ident{Name: "window.__snglOwn", Synthesized: true}
 			return &ir.Select{Type: id.Type, Operand: own, Field: id.Name}, nil
 		}
@@ -262,7 +262,7 @@ func testSetContext(s ir.Stmt) (string, bool) {
 // testlowers.
 func lowerTestAssert(s ir.Stmt, jc *JsIRContext) (string, bool) {
 	cs, ok := s.(*ir.CallStmt)
-	if !ok || cs.Call == nil || cs.Call.Func == nil || len(cs.Call.Args) != 2 {
+	if !ok || cs.Call == nil || cs.Call.Func.Raw == nil || len(cs.Call.Args) != 2 {
 		return "", false
 	}
 	switch {
@@ -284,7 +284,7 @@ func lowerTestAssert(s ir.Stmt, jc *JsIRContext) (string, bool) {
 // written.
 func lowerTestSnapshot(s ir.Stmt, jc *JsIRContext) (string, bool) {
 	cs, ok := s.(*ir.CallStmt)
-	if !ok || cs.Call == nil || cs.Call.Func == nil {
+	if !ok || cs.Call == nil || cs.Call.Func.Raw == nil {
 		return "", false
 	}
 	if !ir.IsTestCall(cs.Call, ir.TestSnapshotID) {
@@ -380,16 +380,16 @@ func deferFuncRefs(e ir.Expr) ir.Expr {
 		case *ir.Call:
 			return n, ir.SkipDir
 		case *ir.Ident:
-			fn, ok := x.Sym.(*ir.Func)
+			fn, ok := x.Sym.Raw.(*ir.Func)
 			if !ok || fn.IsMethod() {
 				return n, nil
 			}
 			wrapper := &ir.Func{Return: fn.Return}
-			call := &ir.Call{Type: fn.Return, Func: fn}
+			call := &ir.Call{Type: fn.Return, Func: ir.RefTo(fn)}
 			for i, p := range fn.Params {
 				np := &ir.Param{Name: fmt.Sprintf("__a%d", i), Type: p.Type}
 				wrapper.Params = append(wrapper.Params, np)
-				call.Args = append(call.Args, ir.CallArg{Name: p.Name, Value: &ir.Ident{Name: np.Name, Type: np.Type, Sym: np}})
+				call.Args = append(call.Args, ir.CallArg{Name: p.Name, Value: &ir.Ident{Name: np.Name, Type: np.Type, Sym: ir.SymRef(np)}})
 			}
 			wrapper.Block = []ir.Stmt{&ir.Return{Value: call}}
 			return &ir.Lambda{Type: x.Type, Func: wrapper}, nil

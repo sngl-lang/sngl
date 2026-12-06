@@ -108,7 +108,7 @@ func refuseAsyncOffload(pkg *ir.Package, opts Options, st *offloadState) error {
 func waitingCallPos(s ir.Stmt) ast.Pos {
 	var at ast.Pos
 	_ = ir.Walk(s, func(n ir.Node) error {
-		if c, ok := n.(*ir.Call); ok && at.Line == 0 && c.AST != nil && !c.Detached && c.Func != nil && c.Func.IsAsync {
+		if c, ok := n.(*ir.Call); ok && at.Line == 0 && c.AST != nil && !c.Detached && c.Func.Raw != nil && c.Func.Raw.IsAsync {
 			at = c.AST.Pos
 		}
 		return nil
@@ -275,7 +275,7 @@ func offloadableFuncs(pkg *ir.Package) []*ir.Func {
 func nativeCallbackFuncs(pkg *ir.Package, add func(*ir.Func)) {
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		c, ok := n.(*ir.Call)
-		if !ok || c.Func == nil || !schedulesItsCallback(c.Func) {
+		if !ok || c.Func.In(pkg) == nil || !schedulesItsCallback(c.Func.In(pkg)) {
 			return nil
 		}
 		for _, a := range c.Args {
@@ -330,7 +330,7 @@ func callbackFunc(e ir.Expr) *ir.Func {
 		case *ir.Lambda:
 			return x.Func
 		case *ir.Closure:
-			return x.Func
+			return x.Func.Raw
 		case *ir.Conversion:
 			e = x.Operand
 		default:
@@ -379,8 +379,8 @@ func returnsNothing(fn *ir.Func) bool {
 
 func collectCallees(stmts []ir.Stmt, out map[*ir.Func]bool) {
 	_ = ir.Walk(stmts, func(n ir.Node) error {
-		if c, ok := n.(*ir.Call); ok && c.Func != nil {
-			out[c.Func] = true
+		if c, ok := n.(*ir.Call); ok && c.Func.Raw != nil {
+			out[c.Func.Raw] = true
 		}
 		return nil
 	})
@@ -467,7 +467,7 @@ func (st *offloadState) split(s ir.Stmt) (bg, post []ir.Stmt, err error) {
 			AST:    n.AST,
 			Target: n.Target,
 			Op:     n.Op,
-			Value:  &ir.Ident{Name: name, Type: t, Sym: sym, Synthesized: true},
+			Value:  &ir.Ident{Name: name, Type: t, Sym: ir.SymRef(sym), Synthesized: true},
 		}
 		return []ir.Stmt{tmp}, []ir.Stmt{back}, nil
 	case *ir.If, *ir.For, *ir.Match:
@@ -492,7 +492,7 @@ func closure(body []ir.Stmt) *ir.Lambda {
 
 func callStmt(id string, arg ir.Expr) *ir.CallStmt {
 	return &ir.CallStmt{Call: &ir.Call{
-		Func: &ir.Func{Name: id, Intrinsic: id, Return: ir.TypVoid},
+		Func: ir.RefTo(&ir.Func{Name: id, Intrinsic: id, Return: ir.TypVoid}),
 		Args: []ir.CallArg{{Value: arg}},
 		Type: ir.TypVoid,
 	}}
@@ -540,7 +540,7 @@ func (st *offloadState) callWaits(x *ir.Call) bool {
 	if x.Detached {
 		return false
 	}
-	if x.Func != nil && x.Func.IsAsync || ir.CallsAsyncValue(x) {
+	if x.Func.Raw != nil && x.Func.Raw.IsAsync || ir.CallsAsyncValue(x) {
 		return true
 	}
 	// A call through a funcvar names no ir.Func at all -- the callee is
@@ -549,7 +549,7 @@ func (st *offloadState) callWaits(x *ir.Call) bool {
 	// only for the flag left `greeting = handler()` on the drawing thread
 	// with no goroutine and no diagnostic, which is the exact failure the
 	// mark exists to prevent.
-	if x.Func == nil && x.Callee != nil && st.pts != nil {
+	if x.Func.Raw == nil && x.Callee != nil && st.pts != nil {
 		if k, ok := ir.CalleeSlotKey(x.Callee); ok {
 			if color, present := st.pts.SlotColor[k]; present {
 				if color == ir.ColorAsync {
@@ -625,12 +625,12 @@ func (st *offloadState) bindArgs(s ir.Stmt) []ir.Stmt {
 		}
 		// So is the value a call through a var calls: a prop's cell, which a
 		// setter on the drawing thread may write while the goroutine reads it.
-		if id, ok := c.Callee.(*ir.Ident); ok && c.Func == nil {
-			if _, isVar := id.Sym.(*ir.Var); isVar {
+		if id, ok := c.Callee.(*ir.Ident); ok && c.Func.Raw == nil {
+			if _, isVar := id.Sym.Raw.(*ir.Var); isVar {
 				name := st.freshArg()
 				sym := &ir.Var{Name: name, Type: id.Type, Synthesized: true}
 				pre = append(pre, &ir.LocalVar{Name: name, Type: id.Type, Init: id, Sym: sym})
-				c.Callee = &ir.Ident{Name: name, Type: id.Type, Sym: sym, Synthesized: true}
+				c.Callee = &ir.Ident{Name: name, Type: id.Type, Sym: ir.SymRef(sym), Synthesized: true}
 			}
 		}
 		for i, a := range c.Args {
@@ -645,9 +645,9 @@ func (st *offloadState) bindArgs(s ir.Stmt) []ir.Stmt {
 			// temp it was handed is then read by nothing.
 			pre = append(pre,
 				&ir.LocalVar{Name: name, Type: t, Init: a.Value, Sym: sym},
-				&ir.Assign{Target: &ir.Ident{Name: "_", Type: t, Synthesized: true}, Value: &ir.Ident{Name: name, Type: t, Sym: sym, Synthesized: true}},
+				&ir.Assign{Target: &ir.Ident{Name: "_", Type: t, Synthesized: true}, Value: &ir.Ident{Name: name, Type: t, Sym: ir.SymRef(sym), Synthesized: true}},
 			)
-			c.Args[i].Value = &ir.Ident{Name: name, Type: t, Sym: sym, Synthesized: true}
+			c.Args[i].Value = &ir.Ident{Name: name, Type: t, Sym: ir.SymRef(sym), Synthesized: true}
 		}
 	}
 	visit(*root)

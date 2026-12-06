@@ -955,7 +955,7 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	if td := ctx.Pkg.Teardown; td != nil && !golib[td] {
 		fmt.Fprintf(&body, "    %s(Unit) {\n", kc.Name(ktDisposableEffect))
 		body.WriteString("        onDispose {\n")
-		for _, line := range kc.EvalStmt(&ir.CallStmt{Call: &ir.Call{Type: ir.TypVoid, Func: td}}) {
+		for _, line := range kc.EvalStmt(&ir.CallStmt{Call: &ir.Call{Type: ir.TypVoid, Func: ir.RefTo(td)}}) {
 			fmt.Fprintf(&body, "            %s\n", line)
 		}
 		body.WriteString("        }\n")
@@ -1444,8 +1444,8 @@ func literalStructLit(n *ir.StructLit) string {
 		return "StringBuilder()"
 	case n.Type != nil && ir.IsColorStruct(n.Type):
 		name = "Color"
-	case n.Def != nil:
-		name = exportName(n.Def.Name)
+	case n.Def.Raw != nil:
+		name = exportName(n.Def.Raw.Name)
 	default:
 		return ""
 	}
@@ -1519,7 +1519,7 @@ func stateScopedFuncs(ctx *codegen.CodegenCtx, state map[string]struct{}, reache
 				continue
 			}
 			_ = ir.WalkExprs(fn.Block, func(e ir.Expr) error {
-				if c, ok := e.(*ir.Call); ok && scoped[c.Func] {
+				if c, ok := e.(*ir.Call); ok && scoped[c.Func.In(ctx.Pkg)] {
 					scoped[fn] = true
 				}
 				return nil
@@ -1551,11 +1551,11 @@ func needsStateScope(fn *ir.Func, state map[string]struct{}, reaches map[*ir.Fun
 	found := false
 	ir.WalkExprs(fn.Block, func(e ir.Expr) error {
 		if id, ok := e.(*ir.Ident); ok {
-			switch id.Sym.(type) {
+			switch id.Sym.Raw.(type) {
 			case *ir.Param, *ir.LoopVar:
 				return nil
 			}
-			if own[id.Sym] {
+			if own[id.Sym.Raw] {
 				return nil
 			}
 			if _, isState := state[id.Name]; isState {
@@ -1578,7 +1578,7 @@ func sharedPageState(ctx *codegen.CodegenCtx) map[string]bool {
 	out := map[string]bool{}
 	visit := func(root any) {
 		_ = ir.Walk(root, func(nd ir.Node) error {
-			if id, ok := nd.(*ir.Ident); ok && id.Sym != nil && page[id.Sym] {
+			if id, ok := nd.(*ir.Ident); ok && id.Sym.In(ctx.Pkg) != nil && page[id.Sym.In(ctx.Pkg)] {
 				out[id.Name] = true
 			}
 			return nil
@@ -1675,9 +1675,9 @@ func composedCallees(ctx *codegen.CodegenCtx) map[*ir.Func]bool {
 	var queue []*ir.Func
 	collect := func(root any) {
 		_ = ir.Walk(root, func(nd ir.Node) error {
-			if c, ok := nd.(*ir.Call); ok && pkgFunc[c.Func] && !out[c.Func] {
-				out[c.Func] = true
-				queue = append(queue, c.Func)
+			if c, ok := nd.(*ir.Call); ok && pkgFunc[c.Func.In(ctx.Pkg)] && !out[c.Func.In(ctx.Pkg)] {
+				out[c.Func.In(ctx.Pkg)] = true
+				queue = append(queue, c.Func.In(ctx.Pkg))
 			}
 			return nil
 		})
@@ -1720,12 +1720,12 @@ func pageTypeMethods(ctx *codegen.CodegenCtx, cfg Config) {
 	_ = ir.Walk(ctx.Pkg, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.Call:
-			if page, ok := moved[x.Func]; ok {
-				x.Func = page
+			if page, ok := moved[x.Func.In(ctx.Pkg)]; ok {
+				x.Func = ir.RefTo(page)
 			}
 		case *ir.Ident:
-			if fn, ok := x.Sym.(*ir.Func); ok && moved[fn] != nil {
-				x.Sym = moved[fn]
+			if fn, ok := x.Sym.In(ctx.Pkg).(*ir.Func); ok && moved[fn] != nil {
+				x.Sym = ir.SymRef(moved[fn])
 				x.Name = moved[fn].Name
 			}
 		}
@@ -1753,8 +1753,8 @@ func calleesFirst(fns []*ir.Func) []*ir.Func {
 		}
 		state[fn] = 1
 		_ = ir.Walk(fn.Block, func(n ir.Node) error {
-			if c, ok := n.(*ir.Call); ok && c.Func != nil && in[c.Func] && c.Func != fn {
-				visit(c.Func)
+			if c, ok := n.(*ir.Call); ok && c.Func.Raw != nil && in[c.Func.Raw] && c.Func.Raw != fn {
+				visit(c.Func.Raw)
 			}
 			return nil
 		})
@@ -1773,7 +1773,7 @@ func namesParam(e ir.Expr) bool {
 	found := false
 	_ = ir.WalkExprs(e, func(x ir.Expr) error {
 		if id, ok := x.(*ir.Ident); ok {
-			if _, ok := id.Sym.(*ir.Param); ok {
+			if _, ok := id.Sym.Raw.(*ir.Param); ok {
 				found = true
 				return ir.SkipAll
 			}

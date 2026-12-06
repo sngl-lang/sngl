@@ -45,7 +45,7 @@ func TestExtractor_BareIdent(t *testing.T) {
 	dt := NewDepTrackerFromPkg(pkg)
 
 	// Expression: `x`
-	expr := &ir.Ident{Name: "x", Sym: x}
+	expr := &ir.Ident{Name: "x", Sym: ir.SymRef(x)}
 
 	got := dt.ExprDeps(comp, expr)
 	want := asSet(x)
@@ -65,7 +65,7 @@ func TestExtractor_SubstituteOneCall(t *testing.T) {
 	body := &ir.Binary{
 		Op: ast.BinMul,
 		Left: &ir.Select{
-			Operand: &ir.Ident{Name: "c", Sym: cParam},
+			Operand: &ir.Ident{Name: "c", Sym: ir.SymRef(cParam)},
 			Field:   "x",
 		},
 		Right: &ir.Literal{Type: &ir.Type{Kind: ir.TypeInt}, Value: "2"},
@@ -81,8 +81,8 @@ func TestExtractor_SubstituteOneCall(t *testing.T) {
 	pkg := &ir.Package{Components: []*ir.Component{comp}, Funcs: []*ir.Func{double}}
 	dt := NewDepTrackerFromPkg(pkg)
 
-	cInst := &ir.Ident{Name: "self", Sym: comp}
-	call := &ir.Call{Func: double, Args: []ir.CallArg{{Value: cInst}}}
+	cInst := &ir.Ident{Name: "self", Sym: ir.SymRef(comp)}
+	call := &ir.Call{Func: ir.RefTo(double), Args: []ir.CallArg{{Value: cInst}}}
 
 	got := dt.ExprDeps(comp, call)
 	want := asSet(x)
@@ -119,7 +119,7 @@ func TestExtractor_WriteThroughCompParam(t *testing.T) {
 	cParam := &ir.Param{Name: "c", Type: &ir.Type{Kind: ir.TypeComponent, Decl: comp}}
 	body := &ir.Assign{
 		Target: &ir.Select{
-			Operand: &ir.Ident{Name: "c", Sym: cParam},
+			Operand: &ir.Ident{Name: "c", Sym: ir.SymRef(cParam)},
 			Field:   "x",
 		},
 		Value: &ir.Literal{Type: &ir.Type{Kind: ir.TypeInt}, Value: "0"},
@@ -135,9 +135,9 @@ func TestExtractor_WriteThroughCompParam(t *testing.T) {
 	pkg := &ir.Package{Components: []*ir.Component{comp}, Funcs: []*ir.Func{reset}}
 	dt := NewDepTrackerFromPkg(pkg)
 
-	cInst := &ir.Ident{Name: "self", Sym: comp}
+	cInst := &ir.Ident{Name: "self", Sym: ir.SymRef(comp)}
 	callStmt := &ir.CallStmt{
-		Call: &ir.Call{Func: reset, Args: []ir.CallArg{{Value: cInst}}},
+		Call: &ir.Call{Func: ir.RefTo(reset), Args: []ir.CallArg{{Value: cInst}}},
 	}
 
 	got := MutatedFields(comp, dt, callStmt)
@@ -160,7 +160,7 @@ func TestExtractor_WriteThroughValueStructParam(t *testing.T) {
 
 	arg := &ir.Param{Name: "arg", Type: pointType}
 	body := &ir.Assign{
-		Target: &ir.Select{Operand: &ir.Ident{Name: "arg", Sym: arg}, Field: "x"},
+		Target: &ir.Select{Operand: &ir.Ident{Name: "arg", Sym: ir.SymRef(arg)}, Field: "x"},
 		Value:  &ir.Literal{Type: &ir.Type{Kind: ir.TypeInt}, Value: "0"},
 	}
 	mutate := &ir.Func{
@@ -173,9 +173,9 @@ func TestExtractor_WriteThroughValueStructParam(t *testing.T) {
 	pkg := &ir.Package{Components: []*ir.Component{comp}, Funcs: []*ir.Func{mutate}}
 	dt := NewDepTrackerFromPkg(pkg)
 
-	pInst := &ir.Ident{Name: "p", Sym: p}
+	pInst := &ir.Ident{Name: "p", Sym: ir.SymRef(p)}
 	callStmt := &ir.CallStmt{
-		Call: &ir.Call{Func: mutate, Args: []ir.CallArg{{Value: pInst}}},
+		Call: &ir.Call{Func: ir.RefTo(mutate), Args: []ir.CallArg{{Value: pInst}}},
 	}
 
 	got := MutatedFields(comp, dt, callStmt)
@@ -192,7 +192,7 @@ func TestDepsPropBindingTarget(t *testing.T) {
 	pkg := &ir.Package{Components: []*ir.Component{comp}}
 	dt := NewDepTrackerFromPkg(pkg)
 
-	target := &ir.Ident{Name: "steps", Sym: steps}
+	target := &ir.Ident{Name: "steps", Sym: ir.SymRef(steps)}
 	n := &ir.NodeInst{
 		Name: "Stepper",
 		Bindings: []ir.PropBinding{
@@ -221,15 +221,15 @@ func TestExtractor_Recursion(t *testing.T) {
 		AST:      &ast.FuncDef{},
 	}
 	loop.Block = []ir.Stmt{&ir.Return{Value: &ir.Call{
-		Func: loop,
-		Args: []ir.CallArg{{Value: &ir.Ident{Name: "c", Sym: cParam}}},
+		Func: ir.RefTo(loop),
+		Args: []ir.CallArg{{Value: &ir.Ident{Name: "c", Sym: ir.SymRef(cParam)}}},
 	}}}
 
 	pkg := &ir.Package{Components: []*ir.Component{comp}, Funcs: []*ir.Func{loop}}
 	dt := NewDepTrackerFromPkg(pkg)
 
-	cInst := &ir.Ident{Name: "self", Sym: comp}
-	call := &ir.Call{Func: loop, Args: []ir.CallArg{{Value: cInst}}}
+	cInst := &ir.Ident{Name: "self", Sym: ir.SymRef(comp)}
+	call := &ir.Call{Func: ir.RefTo(loop), Args: []ir.CallArg{{Value: cInst}}}
 
 	// Must not stack-overflow. Result expected: empty (no var reads).
 	got := dt.ExprDeps(comp, call)

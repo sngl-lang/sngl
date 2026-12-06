@@ -185,7 +185,7 @@ func placedProtocols(pkg *ir.Package) []*ir.Func {
 	visit := func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.NodeInst:
-			note(x.Component)
+			note(x.Component.In(pkg))
 		case ir.Expr:
 			if t := x.ExprType(); t != nil {
 				c, _ := t.Decl.(*ir.Component)
@@ -258,9 +258,9 @@ func repointPromoted(pkg *ir.Package, promoted map[string]*ir.Func) {
 		var fn *ir.Func
 		switch x := e.(type) {
 		case *ir.Call:
-			fn = x.Func
+			fn = x.Func.In(pkg)
 		case *ir.Ident:
-			fn, _ = x.Sym.(*ir.Func)
+			fn, _ = x.Sym.In(pkg).(*ir.Func)
 		}
 		if fn == nil || fn.PkgPath() == "" || fn.Name == "" {
 			return nil
@@ -296,9 +296,9 @@ func promoteFuncs(roots *[]any, push, prepare func(any), wanted func(*ir.Func) b
 			var fn *ir.Func
 			switch x := e.(type) {
 			case *ir.Call:
-				fn = x.Func
+				fn = x.Func.Raw
 			case *ir.Ident:
-				fn, _ = x.Sym.(*ir.Func)
+				fn, _ = x.Sym.Raw.(*ir.Func)
 			}
 			// A call of a library function promoted already names the
 			// promoted copy: a thawed copy's call of itself, which names
@@ -351,9 +351,9 @@ func thaw(fn *ir.Func) *ir.Func {
 func repoint(e ir.Expr, fn *ir.Func) {
 	switch x := e.(type) {
 	case *ir.Call:
-		x.Func = fn
+		x.Func = ir.RefTo(fn)
 	case *ir.Ident:
-		x.Sym = fn
+		x.Sym = ir.SymRef(fn)
 	}
 }
 
@@ -381,7 +381,7 @@ func foreignConst(n ir.Node, own map[*ir.Var]bool) ir.Expr {
 		return v.Init
 	}
 	if e, ok := n.(*ir.Ident); ok {
-		return value(e.Sym)
+		return value(e.Sym.Raw)
 	}
 	return nil
 }
@@ -450,7 +450,7 @@ func promoteVars(pkg *ir.Package) bool {
 	}
 	_ = ir.WalkExprs(pkg, func(e ir.Expr) error {
 		if id, ok := e.(*ir.Ident); ok {
-			if v, ok := id.Sym.(*ir.Var); ok && packageVarOf(v, pkg) {
+			if v, ok := id.Sym.In(pkg).(*ir.Var); ok && packageVarOf(v, pkg) {
 				k := libVarKey(v)
 				if d := decl[k]; d == nil || d.Frozen && !v.Frozen && !slices.Contains(pkg.Vars, d) {
 					decl[k] = v
@@ -466,8 +466,8 @@ func promoteVars(pkg *ir.Package) bool {
 	}
 	_ = ir.Rewrite(pkg, func(n ir.Node) (ir.Node, error) {
 		if id, ok := n.(*ir.Ident); ok {
-			if v, ok := id.Sym.(*ir.Var); ok && packageVarOf(v, pkg) {
-				id.Sym = decl[libVarKey(v)]
+			if v, ok := id.Sym.In(pkg).(*ir.Var); ok && packageVarOf(v, pkg) {
+				id.Sym = ir.SymRef(decl[libVarKey(v)])
 				id.Qualifier = nil
 			}
 		}

@@ -17,7 +17,7 @@ func TestEnumZeroComparesWithItsOrdinal(t *testing.T) {
 	typ := &ir.Type{Kind: ir.TypeEnum, Decl: ed}
 	sd := &ir.StructDef{Name: "Style", Fields: []*ir.StructField{{Name: "borderStyle", Type: typ}}}
 	st := sd.SymType()
-	field := &ir.Select{Operand: &ir.StructLit{Type: st, Def: sd}, Field: "borderStyle", Type: typ}
+	field := &ir.Select{Operand: &ir.StructLit{Type: st, Def: ir.RefTo(sd)}, Field: "borderStyle", Type: typ}
 	for _, c := range []struct {
 		op   ast.BinaryOp
 		ord  string

@@ -127,7 +127,7 @@ func foldKey(e ir.Expr) (string, bool) {
 				}
 			}
 		}
-		if v, ok := x.Sym.(*ir.Var); ok && v.IsConst && v.Init != nil {
+		if v, ok := x.Sym.Raw.(*ir.Var); ok && v.IsConst && v.Init != nil {
 			return foldKey(v.Init)
 		}
 	}
@@ -144,7 +144,7 @@ func literalBool(e ir.Expr) (bool, bool) {
 			return b, err == nil
 		}
 	case *ir.Ident:
-		if v, ok := x.Sym.(*ir.Var); ok && v.IsConst && v.Init != nil {
+		if v, ok := x.Sym.Raw.(*ir.Var); ok && v.IsConst && v.Init != nil {
 			return literalBool(v.Init)
 		}
 	case *ir.Binary:

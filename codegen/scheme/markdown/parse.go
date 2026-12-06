@@ -290,14 +290,14 @@ func trimNewline(b []byte) string {
 // records nothing.
 func parseIntrinsic(_ *buildhost.Recorder, call *ir.Call, args []any) (any, error) {
 	src, _ := args[0].(string)
-	if call == nil || call.Func == nil || call.Func.Return == nil || len(call.Func.Return.Elems) != 1 {
+	if call == nil || call.Func.Raw == nil || call.Func.Raw.Return == nil || len(call.Func.Raw.Return.Elems) != 1 {
 		return nil, errors.New("md.parse: no declared return type")
 	}
 	blocks, err := Parse([]byte(src))
 	if err != nil {
 		return nil, fmt.Errorf("md.parse: %w", err)
 	}
-	tb := newTypes(call.Func.Return.Elems[0])
+	tb := newTypes(call.Func.Raw.Return.Elems[0])
 	if tb == nil {
 		return nil, errors.New("md.parse: the declaration's types are not md._Block, md._Item and md._Run")
 	}

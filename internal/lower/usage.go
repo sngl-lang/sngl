@@ -47,8 +47,8 @@ func scanUsage(pkg *ir.Package) usage {
 			if ir.IsI18nCall(n) {
 				u.i18n = true
 			}
-			if n.Func != nil {
-				if n.Func.RecvName() == "Alert" {
+			if n.Func.In(pkg) != nil {
+				if n.Func.In(pkg).RecvName() == "Alert" {
 					u.alert = true
 				}
 			}

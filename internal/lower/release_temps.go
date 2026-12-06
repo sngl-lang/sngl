@@ -105,7 +105,7 @@ func runReach(pkg *ir.Package) map[*[]ir.Stmt]bool {
 					out[&x.Func.Block] = true
 				}
 			case *ir.Call:
-				visit(x.Func)
+				visit(x.Func.In(pkg))
 			}
 			return nil
 		})
@@ -130,9 +130,9 @@ func (st *releaseTemps) packageVars() {
 	}
 	released := map[*ir.Var]bool{}
 	_ = ir.Walk(st.pkg, func(n ir.Node) error {
-		if call, ok := n.(*ir.Call); ok && call.Func != nil && ir.IsRelease(call.Func) && len(call.Args) == 1 {
+		if call, ok := n.(*ir.Call); ok && call.Func.In(st.pkg) != nil && ir.IsRelease(call.Func.In(st.pkg)) && len(call.Args) == 1 {
 			if id, ok := call.Args[0].Value.(*ir.Ident); ok {
-				if v, ok := id.Sym.(*ir.Var); ok {
+				if v, ok := id.Sym.In(st.pkg).(*ir.Var); ok {
 					released[v] = true
 				}
 			}
@@ -207,9 +207,9 @@ func reachedBlocks(pkg *ir.Package) []*[]ir.Stmt {
 	all := append(out, c.out...)
 	for i := 0; i < len(all); i++ {
 		_ = ir.Walk(*all[i], func(n ir.Node) error {
-			if call, ok := n.(*ir.Call); ok && call.Func != nil && call.Func.Foreign.Name == "" {
+			if call, ok := n.(*ir.Call); ok && call.Func.In(pkg) != nil && call.Func.In(pkg).Foreign.Name == "" {
 				before := len(c.out)
-				fn(call.Func)
+				fn(call.Func.In(pkg))
 				all = append(all, c.out[before:]...)
 			}
 			return nil
@@ -313,7 +313,7 @@ func (st *releaseTemps) boundArgs(stmts []ir.Stmt) ([]temp, int) {
 	reads := map[*ir.Var]bool{}
 	for _, a := range cs.Call.Args {
 		if id, ok := a.Value.(*ir.Ident); ok {
-			if v, ok := id.Sym.(*ir.Var); ok {
+			if v, ok := id.Sym.In(st.pkg).(*ir.Var); ok {
 				reads[v] = true
 			}
 		}
@@ -389,7 +389,7 @@ func (st *releaseTemps) stmt(s ir.Stmt) []ir.Stmt {
 		typ := f.expr.ExprType()
 		sym := &ir.Var{Name: name, Type: typ, Synthesized: true}
 		pre = append(pre, st.bind(&ir.LocalVar{Name: name, Type: typ, Init: f.expr, Sym: sym}, temps)...)
-		*f.slot = &ir.Ident{Name: name, Sym: sym, Type: typ}
+		*f.slot = &ir.Ident{Name: name, Sym: ir.SymRef(sym), Type: typ}
 		temps = append(temps, temp{sym: sym, release: st.pkg.ReleaseFor(typ)})
 	}
 	if discarded {
@@ -461,7 +461,7 @@ func (st *releaseTemps) split(s ir.Stmt) (body, after []ir.Stmt) {
 		typ := (*e).ExprType()
 		sym := &ir.Var{Name: name, Type: typ, Synthesized: true}
 		decl := &ir.LocalVar{Name: name, Type: typ, Init: *e, Sym: sym}
-		*e = &ir.Ident{Name: name, Sym: sym, Type: typ}
+		*e = &ir.Ident{Name: name, Sym: ir.SymRef(sym), Type: typ}
 		return decl
 	}
 	switch n := s.(type) {
@@ -501,7 +501,7 @@ func callsLibrary(release *ir.Func) bool {
 	}
 	found := false
 	_ = ir.Walk(release.Block, func(n ir.Node) error {
-		if call, ok := n.(*ir.Call); ok && call.Func != nil && ir.IsRelease(call.Func) && callsLibrary(call.Func) {
+		if call, ok := n.(*ir.Call); ok && call.Func.Raw != nil && ir.IsRelease(call.Func.Raw) && callsLibrary(call.Func.Raw) {
 			found = true
 			return ir.SkipAll
 		}
@@ -535,7 +535,7 @@ func (st *releaseTemps) constant(e ir.Expr) bool {
 	case *ir.CConvert:
 		return constantArg(x.Operand)
 	case *ir.Call:
-		fn := x.Func
+		fn := x.Func.In(st.pkg)
 		if fn == nil || x.Receiver != nil || x.ErrorMode != ir.ErrorNone || !fn.Const {
 			return false
 		}
@@ -561,7 +561,7 @@ func constantArg(e ir.Expr) bool {
 	case *ir.Literal:
 		return true
 	case *ir.Ident:
-		v, ok := x.Sym.(*ir.Var)
+		v, ok := x.Sym.Raw.(*ir.Var)
 		return x.Member != "" || ok && v.IsConst
 	}
 	return false
@@ -598,7 +598,7 @@ func (st *releaseTemps) declareAt(e ir.Expr) int {
 	at := st.front
 	_ = ir.WalkExprs(e, func(x ir.Expr) error {
 		if id, ok := x.(*ir.Ident); ok {
-			if v, ok := id.Sym.(*ir.Var); ok {
+			if v, ok := id.Sym.In(st.pkg).(*ir.Var); ok {
 				if i := slices.Index(st.pkg.Vars, v); i >= at {
 					at = i + 1
 				}
@@ -617,7 +617,7 @@ func applicationKey(e ir.Expr) (string, bool) {
 		return exprKey(e)
 	}
 	var key strings.Builder
-	key.WriteString("struct(" + identityOf(lit.Def))
+	key.WriteString("struct(" + identityOf(lit.Def.Raw))
 	for _, f := range lit.Fields {
 		fk, ok := exprKey(f.Value)
 		if !ok {
@@ -656,7 +656,7 @@ func (st *releaseTemps) catchReleasing(body []ir.Stmt, temps []temp, raising []*
 	evt := st.eventType()
 	param := &ir.Param{Name: "__relErr", Type: evt}
 	read := func(field string) ir.Expr {
-		return &ir.Select{Operand: &ir.Ident{Name: param.Name, Sym: param, Type: evt}, Field: field, Type: ir.TypString}
+		return &ir.Select{Operand: &ir.Ident{Name: param.Name, Sym: ir.SymRef(param), Type: evt}, Field: field, Type: ir.TypString}
 	}
 	again := raiseStmt("", "", nil).(*ir.CallStmt)
 	again.Call.Args[0].Value = read("message")
@@ -773,8 +773,8 @@ func (c *tempCollector) visit(slot *ir.Expr, borrowed bool) {
 			c.visit(&x.Callee, true)
 		}
 		off := len(x.Args)
-		if x.Func != nil {
-			off -= len(x.Func.Params)
+		if x.Func.Raw != nil {
+			off -= len(x.Func.Raw.Params)
 		}
 		for i := range x.Args {
 			c.visit(&x.Args[i].Value, borrows(x, paramIndex(x, i, off)))
@@ -839,7 +839,7 @@ func (c *tempCollector) visit(slot *ir.Expr, borrowed bool) {
 // borrow: only a bodiless native can say otherwise, and a mark is a
 // declaration's, which a value does not carry.
 func borrows(call *ir.Call, i int) bool {
-	fn := call.Func
+	fn := call.Func.Raw
 	if fn == nil {
 		return call.Callee != nil
 	}
@@ -855,8 +855,8 @@ func borrows(call *ir.Call, i int) bool {
 // paramIndex is the parameter call's argument i is for: by name where it is
 // named, which the interpreter's unlowered calls may be in any order.
 func paramIndex(call *ir.Call, i, off int) int {
-	if name := call.Args[i].Name; name != "" && call.Func != nil {
-		for j, p := range call.Func.Params {
+	if name := call.Args[i].Name; name != "" && call.Func.Raw != nil {
+		for j, p := range call.Func.Raw.Params {
 			if p.Name == name {
 				return j
 			}

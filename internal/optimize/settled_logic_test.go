@@ -14,7 +14,7 @@ func TestSettledLogic(t *testing.T) {
 	x := &ir.Ident{Name: "x", Type: ir.TypBool}
 	tru := &ir.Literal{Type: ir.TypBool, Value: "true"}
 	fls := &ir.Literal{Type: ir.TypBool, Value: "false"}
-	effect := &ir.Call{Type: ir.TypBool, Func: &ir.Func{Name: "roll", Purity: ir.PurityReadonly}}
+	effect := &ir.Call{Type: ir.TypBool, Func: ir.RefTo(&ir.Func{Name: "roll", Purity: ir.PurityReadonly})}
 
 	for _, tc := range []struct {
 		name        string

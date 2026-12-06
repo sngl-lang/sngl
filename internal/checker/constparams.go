@@ -115,7 +115,7 @@ func findNonConst(e ir.Expr) string {
 	}
 	switch x := e.(type) {
 	case *ir.Ident:
-		switch s := x.Sym.(type) {
+		switch s := x.Sym.Raw.(type) {
 		case *ir.Var:
 			return strconv.Quote(s.Name) + " is a var"
 		case *ir.Param:
@@ -148,8 +148,8 @@ func findNonConst(e ir.Expr) string {
 		if r := findNonConst(x.Receiver); r != "" {
 			return r
 		}
-		if x.Func != nil {
-			return x.Func.Name + " is not const"
+		if x.Func.Raw != nil {
+			return x.Func.Raw.Name + " is not const"
 		}
 		return "the call is not to a const func"
 	case *ir.Conversion:

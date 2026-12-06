@@ -184,11 +184,11 @@ func colorEqualJS(n *ir.Binary, left, right string) (string, bool) {
 // at its declared default.
 func colorLiteralChannels(e ir.Expr) (map[string]string, bool) {
 	sl, ok := e.(*ir.StructLit)
-	if !ok || sl.Def == nil {
+	if !ok || sl.Def.Raw == nil {
 		return nil, false
 	}
 	ch := map[string]string{}
-	for _, f := range sl.Def.Fields {
+	for _, f := range sl.Def.Raw.Fields {
 		if lit, ok := f.Default.(*ir.Literal); ok {
 			ch[f.Name] = lit.Value
 		}

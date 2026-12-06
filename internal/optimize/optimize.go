@@ -387,15 +387,15 @@ func declineUnrunnableNative(pkg *ir.Package, cfg *Config) error {
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.Call:
-			if x.Func != nil && x.AST != nil {
-				decline(x.Func, callStart(x.AST))
-			} else if x.Func != nil {
-				decline(x.Func, ast.Pos{})
+			if x.Func.In(pkg) != nil && x.AST != nil {
+				decline(x.Func.In(pkg), callStart(x.AST))
+			} else if x.Func.In(pkg) != nil {
+				decline(x.Func.In(pkg), ast.Pos{})
 			}
 		case *ir.Ident:
 			// `lib.limit`: a const a module declares is read where the program
 			// runs, which is no more this build's than a call is.
-			if v, ok := x.Sym.(*ir.Var); ok && declined == nil {
+			if v, ok := x.Sym.In(pkg).(*ir.Var); ok && declined == nil {
 				if path, ok := varScheme[v]; ok {
 					pos := ""
 					if x.SelAST != nil {
@@ -404,7 +404,7 @@ func declineUnrunnableNative(pkg *ir.Package, cfg *Config) error {
 					declined = ir.Decline(cfg.Platform, "%s%s is %s's, and a %q build cannot read it at run time", pos, v.Name, path, cfg.Language)
 				}
 			}
-			if fn, ok := x.Sym.(*ir.Func); ok {
+			if fn, ok := x.Sym.In(pkg).(*ir.Func); ok {
 				// A member of another package is written as a select, which
 				// is where its position is (Ident.SelAST).
 				var at ast.Pos
@@ -804,7 +804,7 @@ func (ctx *evalCtx) nodeForHandle(v *ir.Var) *ir.NodeInst {
 		ctx.nodeHandlesSet = true
 		_ = ir.Walk(ctx.pkg, func(n ir.Node) error {
 			inst, ok := n.(*ir.NodeInst)
-			if !ok || inst.Handle == nil || inst.Component == nil || isPrimitiveDecl(inst.Component) || inst.Component.Family == nil || !ir.IsRootFamily(inst.Component.Family) {
+			if !ok || inst.Handle == nil || inst.Component.In(ctx.pkg) == nil || isPrimitiveDecl(inst.Component.In(ctx.pkg)) || inst.Component.In(ctx.pkg).Family.In(ctx.pkg) == nil || !ir.IsRootFamily(inst.Component.In(ctx.pkg).Family.In(ctx.pkg)) {
 				return nil
 			}
 			if ctx.nodeHandles == nil {

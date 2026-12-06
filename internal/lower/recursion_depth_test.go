@@ -24,7 +24,7 @@ func boundedSites(root any, comp *ir.Component) (bounded, bare int) {
 	})
 	_ = ir.Walk(root, func(n ir.Node) error {
 		inst, ok := n.(*ir.NodeInst)
-		if !ok || inst.Component != comp {
+		if !ok || inst.Component.Raw != comp {
 			return nil
 		}
 		if inIf[inst] {
@@ -46,10 +46,10 @@ func boundedSites(root any, comp *ir.Component) (bounded, bare int) {
 func TestRecursionDepthBoundsASiteInSlotContent(t *testing.T) {
 	panel := &ir.Component{Name: "panel", Stmts: []ir.Stmt{&ir.SlotInst{Name: "header"}}}
 	endless := &ir.Component{Name: "endless"}
-	site := &ir.NodeInst{Name: "endless", Component: endless}
+	site := &ir.NodeInst{Name: "endless", Component: ir.RefTo(endless)}
 	endless.Stmts = []ir.Stmt{&ir.NodeInst{
 		Name:      "panel",
-		Component: panel,
+		Component: ir.RefTo(panel),
 		Slots:     map[string]*ir.SlotContent{"header": {Body: []ir.Stmt{site}}},
 	}}
 	pkg := &ir.Package{Components: []*ir.Component{panel, endless}}
@@ -69,7 +69,7 @@ func TestRecursionDepthBoundsASiteInSlotContent(t *testing.T) {
 // wrap it again.
 func TestRecursionDepthBoundsEachSiteOnce(t *testing.T) {
 	self := &ir.Component{Name: "self"}
-	self.Stmts = []ir.Stmt{&ir.NodeInst{Name: "self", Component: self}}
+	self.Stmts = []ir.Stmt{&ir.NodeInst{Name: "self", Component: ir.RefTo(self)}}
 	pkg := &ir.Package{Components: []*ir.Component{self}}
 
 	if err := lowerRecursionDepth(pkg, Features{}, Options{}); err != nil {

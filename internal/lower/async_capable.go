@@ -61,10 +61,10 @@ func asyncIntrinsicCalls(s ir.Stmt) []*ir.Call {
 	var out []*ir.Call
 	_ = ir.Walk(s, func(n ir.Node) error {
 		c, ok := n.(*ir.Call)
-		if !ok || c.Func == nil {
+		if !ok || c.Func.Raw == nil {
 			return nil
 		}
-		switch c.Func.Intrinsic {
+		switch c.Func.Raw.Intrinsic {
 		case AsyncDoIntrinsic, AsyncStartIntrinsic:
 			out = append(out, c)
 		}
@@ -77,7 +77,7 @@ func asyncIntrinsicCalls(s ir.Stmt) []*ir.Call {
 // the two are answered by different ones: a platform reaches the thread it
 // draws on, a language starts work that does not block.
 func refuseAsyncIntrinsic(c *ir.Call, s ir.Stmt, caps Features, opts Options) error {
-	switch c.Func.Intrinsic {
+	switch c.Func.Raw.Intrinsic {
 	case AsyncDoIntrinsic:
 		if caps.AsyncPost {
 			return nil

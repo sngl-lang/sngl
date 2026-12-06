@@ -74,7 +74,7 @@ func uiThreadBody(lines []string) ([]string, bool) {
 
 func synthesizedCall(s ir.Stmt) bool {
 	cs, ok := s.(*ir.CallStmt)
-	return ok && cs.Call != nil && cs.Call.Func != nil && cs.Call.Func.Synthesized
+	return ok && cs.Call != nil && cs.Call.Func.Raw != nil && cs.Call.Func.Raw.Synthesized
 }
 
 func lowerTestStmt(s ir.Stmt, surf TestSurface, compRecvs map[string]bool, ctxCounts map[string]int, mode TestEmitMode) []string {
@@ -107,9 +107,9 @@ func lowerTestStmt(s ir.Stmt, surf TestSurface, compRecvs map[string]bool, ctxCo
 			if ir.IsTestCall(c, ir.TestWaitID) && len(c.Args) == 3 {
 				return lowerTestWait(c, surf, compRecvs)
 			}
-			return []string{fmt.Sprintf("// TODO: lower t.%s — not implemented in android test runner", c.Func.Name)}
+			return []string{fmt.Sprintf("// TODO: lower t.%s — not implemented in android test runner", c.Func.In(surf.Pkg).Name)}
 		}
-		if c := n.Call; c != nil && c.Func != nil && c.Func.IsMethod() && len(c.Args) > 0 {
+		if c := n.Call; c != nil && c.Func.In(surf.Pkg) != nil && c.Func.In(surf.Pkg).IsMethod() && len(c.Args) > 0 {
 			if id, ok := c.Args[0].Value.(*ir.Ident); ok && compRecvs[id.Name] {
 				return []string{
 					"composeTestRule.runOnUiThread {",
@@ -133,7 +133,7 @@ func lowerTestStmt(s ir.Stmt, surf TestSurface, compRecvs map[string]bool, ctxCo
 		// A package func writing state is a write as a test's own is: run
 		// where Compose recomposes, and waited for, so the effects keyed on
 		// what it wrote have run before the next assertion.
-		if c := n.Call; c != nil && c.Func != nil && !c.Func.IsMethod() && c.Func.Purity == ir.PurityMutates {
+		if c := n.Call; c != nil && c.Func.In(surf.Pkg) != nil && !c.Func.In(surf.Pkg).IsMethod() && c.Func.In(surf.Pkg).Purity == ir.PurityMutates {
 			lines := []string{"composeTestRule.runOnUiThread {"}
 			for _, l := range surf.translator().EvalStmt(s) {
 				lines = append(lines, "    "+l)
@@ -244,7 +244,7 @@ func writesState(s ir.Stmt, surf TestSurface, compRecvs map[string]bool) bool {
 		target = n.Target
 	case *ir.CallStmt:
 		c := n.Call
-		if c == nil || c.Func == nil || c.Func.Purity != ir.PurityMutates {
+		if c == nil || c.Func.In(surf.Pkg) == nil || c.Func.In(surf.Pkg).Purity != ir.PurityMutates {
 			return false
 		}
 		target = c.Receiver
@@ -375,7 +375,7 @@ func windowHandle(e ir.Expr) bool {
 		return false
 	}
 	comp, ok := t.Decl.(*ir.Component)
-	return ok && comp.Name == "window" && comp.Family != nil && comp.Family.Name == "root"
+	return ok && comp.Name == "window" && comp.Family.Raw != nil && comp.Family.Raw.Name == "root"
 }
 
 // clickAction clicks the node a trigger found by running its click action, as
@@ -438,10 +438,10 @@ func composeAction(event string, args []ir.CallArg, lower func(ir.Expr) string) 
 func lowerMobileCall(c *ir.Call) (string, bool) {
 	// The system back is the activity's: its dispatcher asks the handlers a
 	// composition registered, the last added first, as the back key does.
-	if c != nil && c.Func != nil && c.Func.Intrinsic == "mobile.back" {
+	if c != nil && c.Func.Raw != nil && c.Func.Raw.Intrinsic == "mobile.back" {
 		return "composeTestRule.runOnUiThread { (" + testActivity + " as androidx.activity.ComponentActivity).onBackPressedDispatcher.onBackPressed() }; composeTestRule.waitForIdle()", true
 	}
-	if c == nil || c.Func == nil || c.Func.Intrinsic != "mobile.swipe" || len(c.Args) != 2 {
+	if c == nil || c.Func.Raw == nil || c.Func.Raw.Intrinsic != "mobile.swipe" || len(c.Args) != 2 {
 		return "", false
 	}
 	node := c.Args[0].Value
@@ -571,7 +571,7 @@ func lowerTestExpr(e ir.Expr, surf TestSurface, compRecvs map[string]bool) strin
 	case *ir.Call:
 		// `c.f(…)` on the instance: a method of the state object, or a
 		// `derivedStateOf` property when f is a computed.
-		if f := n.Func; f != nil && f.IsMethod() && len(n.Args) > 0 {
+		if f := n.Func.In(surf.Pkg); f != nil && f.IsMethod() && len(n.Args) > 0 {
 			if id, ok := n.Args[0].Value.(*ir.Ident); ok && compRecvs[id.Name] {
 				if codegen.IsComputed(f) {
 					return id.Name + "." + f.Name
@@ -818,10 +818,10 @@ func (surf TestSurface) required() []string {
 // InstanceRegistry entry the instance registered under.
 func lowerInstanceRead(e ir.Expr, surf TestSurface, compRecvs map[string]bool) (string, bool) {
 	c, ok := e.(*ir.Call)
-	if !ok || c.Func == nil {
+	if !ok || c.Func.In(surf.Pkg) == nil {
 		return "", false
 	}
-	r, ok := surf.InstanceReads[c.Func.Name]
+	r, ok := surf.InstanceReads[c.Func.In(surf.Pkg).Name]
 	if !ok {
 		return "", false
 	}

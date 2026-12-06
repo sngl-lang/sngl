@@ -156,13 +156,13 @@ func writeValueKey(b *strings.Builder, e Expr, env DynScope) {
 		fmt.Fprintf(b, "lit(%v:%v)", x.Type, x.Value)
 	case *Ident:
 		switch {
-		case x.Sym != nil:
-			fmt.Fprintf(b, "sym(%p)", x.Sym)
+		case x.Sym.Raw != nil:
+			fmt.Fprintf(b, "sym(%p)", x.Sym.Raw)
 		default:
 			b.WriteString("id(" + x.Name + "." + x.Member + ")")
 		}
 	case *ContextRead:
-		v, venv := env.Value(x.Ref)
+		v, venv := env.Value(x.Ref.Raw)
 		writeValueKey(b, v, venv)
 	case *Select:
 		b.WriteString("sel(")
@@ -204,7 +204,7 @@ func writeValueKey(b *strings.Builder, e Expr, env DynScope) {
 		}
 		b.WriteByte(')')
 	case *StructLit:
-		fmt.Fprintf(b, "struct(%p,", x.Def)
+		fmt.Fprintf(b, "struct(%p,", x.Def.Raw)
 		for _, f := range x.Fields {
 			b.WriteString(f.Name + ":")
 			key(f.Value)
@@ -212,7 +212,7 @@ func writeValueKey(b *strings.Builder, e Expr, env DynScope) {
 		}
 		b.WriteByte(')')
 	case *Call:
-		fmt.Fprintf(b, "call(%p,", x.Func)
+		fmt.Fprintf(b, "call(%p,", x.Func.Raw)
 		key(x.Receiver)
 		for _, a := range x.Args {
 			b.WriteString(a.Name + ":")
@@ -237,7 +237,7 @@ func closed(v Expr, env DynScope) Expr {
 		if !ok {
 			return n, nil
 		}
-		if bv, benv, found := env.Lookup(r.Ref); found {
+		if bv, benv, found := env.Lookup(r.Ref.Raw); found {
 			return closed(bv, benv), SkipDir
 		}
 		return n, nil
@@ -307,10 +307,10 @@ func collectSlotEnv(root any, s DynScope, out map[string][]slotBinding, envOf fu
 	_ = WalkScoped(root, s, func(n Node, s DynScope) error {
 		switch x := n.(type) {
 		case *NodeInst:
-			if x.Component == nil {
+			if x.Component.Raw == nil {
 				return nil
 			}
-			env := envOf(x.Component)
+			env := envOf(x.Component.Raw)
 			if len(env) == 0 {
 				return nil
 			}
@@ -350,7 +350,7 @@ func composeSlot(s DynScope, env []slotBinding, inst *NodeInst) DynScope {
 		return s
 	}
 	props := map[Symbol]Expr{}
-	for _, p := range inst.Component.Props {
+	for _, p := range inst.Component.Raw.Props {
 		if p.Sym == nil {
 			continue
 		}
@@ -361,8 +361,8 @@ func composeSlot(s DynScope, env []slotBinding, inst *NodeInst) DynScope {
 	out := s
 	for _, sb := range env {
 		v, _ := RewriteExpr(CloneExprSharingDecls(sb.value), func(n Node) (Node, error) {
-			if id, ok := n.(*Ident); ok && id.Sym != nil {
-				if arg, ok := props[id.Sym]; ok {
+			if id, ok := n.(*Ident); ok && id.Sym.Raw != nil {
+				if arg, ok := props[id.Sym.Raw]; ok {
 					return CloneExprSharingDecls(arg), SkipDir
 				}
 			}
@@ -382,7 +382,7 @@ func SetContextArg(c *Call) (int, *Context) {
 	}
 	for i := range c.Args {
 		if cr, ok := c.Args[i].Value.(*ContextRead); ok && i+1 < len(c.Args) {
-			return i, cr.Ref
+			return i, cr.Ref.Raw
 		}
 	}
 	return 0, nil

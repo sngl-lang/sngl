@@ -12,12 +12,12 @@ func (c *checker) buildContextProvider(vn *ast.VisualNode, ctx *ir.Context) *ir.
 	args := vn.Args.Args
 	if len(args) != 1 {
 		c.error(vn.Pos, "context provider %q requires exactly one value argument", ctx.Name)
-		return &ir.ContextProvider{AST: vn, Ref: ctx}
+		return &ir.ContextProvider{AST: vn, Ref: ir.RefTo(ctx)}
 	}
 	a, isArg := args[0].(ast.Arg)
 	if !isArg || a.Name != "" {
 		c.error(vn.Pos, "context provider %q argument must be positional", ctx.Name)
-		return &ir.ContextProvider{AST: vn, Ref: ctx}
+		return &ir.ContextProvider{AST: vn, Ref: ir.RefTo(ctx)}
 	}
 	val := c.checkExprAs(a.Value, ctx.Typ, slot{mismatch: func(want, got string) string {
 		return fmt.Sprintf("context %q: value type %v is not assignable to context type %v", ctx.Name, got, want)
@@ -33,7 +33,7 @@ func (c *checker) buildContextProvider(vn *ast.VisualNode, ctx *ir.Context) *ir.
 		c.error(at, "a compile-time context's provider value must be constant: component const %s is set to a non-constant here", ctx.Name)
 	}
 	children := c.checkBlockIR(&vn.Block)
-	return &ir.ContextProvider{AST: vn, Ref: ctx, Value: val, Children: children}
+	return &ir.ContextProvider{AST: vn, Ref: ir.RefTo(ctx), Value: val, Children: children}
 }
 
 // registerRootContextDecl registers a `component var name = default` (or
@@ -120,7 +120,7 @@ func (c *checker) reportSelfReferentialDefault(pos ast.Pos, ctx *ir.Context, def
 	reported := false
 	_ = ir.Walk(def, func(n ir.Node) error {
 		r, ok := n.(*ir.ContextRead)
-		if !ok || reported || r.Ref != ctx {
+		if !ok || reported || r.Ref.In(c.pkg) != ctx {
 			return nil
 		}
 		reported = true
@@ -145,14 +145,14 @@ func (c *checker) refuseSetContextName(e ir.Expr) {
 	arg := call.Args[len(call.Args)-2].Value
 	if cr, ok := arg.(*ir.ContextRead); ok {
 		// A compile-time context has no run-time value to set: it folds.
-		if cr.Ref != nil && cr.Ref.Const {
+		if cr.Ref.In(c.pkg) != nil && cr.Ref.In(c.pkg).Const {
 			pos := call.AST.Pos
 			if args := call.AST.Args.Args; len(args) > 0 {
 				if a, ok := args[0].(ast.Arg); ok && a.Value.ExprPos() != nil {
 					pos = *a.Value.ExprPos()
 				}
 			}
-			c.error(pos, "t.setContext cannot set %q: a compile-time context (component const) folds at build time and has no run-time value", cr.Ref.Name)
+			c.error(pos, "t.setContext cannot set %q: a compile-time context (component const) folds at build time and has no run-time value", cr.Ref.In(c.pkg).Name)
 		}
 		return
 	}

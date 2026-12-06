@@ -87,7 +87,7 @@ func (st *forElseState) desugar(n *ir.For) (ir.Stmt, ir.Stmt) {
 	name := "__ran" + strconv.Itoa(st.counter)
 	st.counter++
 	sym := &ir.Var{Name: name, Type: ir.TypBool, Synthesized: true}
-	read := func() ir.Expr { return &ir.Ident{Name: name, Sym: sym, Type: ir.TypBool} }
+	read := func() ir.Expr { return &ir.Ident{Name: name, Sym: ir.SymRef(sym), Type: ir.TypBool} }
 	pos := ast.Pos{}
 	if n.AST != nil {
 		pos = n.AST.Pos

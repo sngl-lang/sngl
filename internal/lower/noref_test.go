@@ -21,7 +21,7 @@ func TestSeedAddressedVarsFromUnaryAddr(t *testing.T) {
 				Type: ir.RefOf(ir.TypInt),
 				Init: &ir.Unary{
 					Op:      ast.UnaryAddr,
-					Operand: &ir.Ident{Name: "n", Sym: n, Type: ir.TypInt},
+					Operand: &ir.Ident{Name: "n", Sym: ir.SymRef(n), Type: ir.TypInt},
 					Type:    ir.RefOf(ir.TypInt),
 				},
 			},

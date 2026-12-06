@@ -15,7 +15,7 @@ func IsSQL(f *Func) bool {
 // SQLEngine is the engine a call of sngl:sql names where it is written as a
 // member, `sql.Engine.sqlite`, or "" where it is computed.
 func SQLEngine(c *Call) string {
-	if c == nil || !IsSQL(c.Func) {
+	if c == nil || !IsSQL(c.Func.Raw) {
 		return ""
 	}
 	if id, ok := c.ArgFor("engine").(*Ident); ok && id.Member != "" {

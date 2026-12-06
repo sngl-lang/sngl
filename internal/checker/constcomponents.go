@@ -59,7 +59,7 @@ func (r *renderCheck) stmt(s ir.Stmt, at ast.Pos) {
 			at = *sp
 		}
 		for _, a := range n.Props {
-			if r.skipConstProps && propDeclaredConst(n.Component, a.Name) {
+			if r.skipConstProps && propDeclaredConst(n.Component.Raw, a.Name) {
 				continue
 			}
 			r.expr(a.Value, at)
@@ -126,14 +126,14 @@ func (r *renderCheck) visit(e ir.Expr, at ast.Pos) error {
 		// reads when it runs.
 		return ir.SkipDir
 	case *ir.Ident:
-		if v, ok := x.Sym.(*ir.Var); ok && !v.IsConst {
+		if v, ok := x.Sym.Raw.(*ir.Var); ok && !v.IsConst {
 			r.report(identPos(x), at, "renders var %q: a const render reads only props, consts and const funcs", v.Name)
 		}
 	case *ir.Call:
-		if x.Func == nil || x.Func.Const || x.Event != "" || ir.IsOwnedDerived(x.Func) {
+		if x.Func.Raw == nil || x.Func.Raw.Const || x.Event != "" || ir.IsOwnedDerived(x.Func.Raw) {
 			return nil
 		}
-		name := funcDeclName(x.Func)
+		name := funcDeclName(x.Func.Raw)
 		r.report(callExprPos(x), at, "calls %s in its render, which is not const (declare it const func %s)", name, name)
 	}
 	return nil
@@ -164,10 +164,10 @@ func constSlotLabel(slot string, comp *ir.Component) string {
 // deferConstSlots records n when it populates a const slot, to be held to the
 // render rule once every callee's Const is settled.
 func (c *checker) deferConstSlots(n *ir.NodeInst) {
-	if n == nil || n.Component == nil {
+	if n == nil || n.Component.In(c.pkg) == nil {
 		return
 	}
-	for _, s := range n.Component.Slots {
+	for _, s := range n.Component.In(c.pkg).Slots {
 		if s.Const {
 			c.constSlotNodes = append(c.constSlotNodes, n)
 			return
@@ -196,15 +196,15 @@ func (c *checker) runConstSlotChecksFrom(mark int) {
 		if sp := stmtPos(n.AST); sp != nil {
 			at = *sp
 		}
-		for _, s := range n.Component.Slots {
+		for _, s := range n.Component.In(c.pkg).Slots {
 			if !s.Const {
 				continue
 			}
 			if s.Rest {
-				c.checkConstRender(constSlotLabel(s.Name, n.Component), n.Children, at)
+				c.checkConstRender(constSlotLabel(s.Name, n.Component.In(c.pkg)), n.Children, at)
 			}
 			if sc := n.Slots[s.Name]; sc != nil {
-				c.checkConstRender(constSlotLabel(s.Name, n.Component), sc.Body, at)
+				c.checkConstRender(constSlotLabel(s.Name, n.Component.In(c.pkg)), sc.Body, at)
 			}
 		}
 	}

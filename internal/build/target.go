@@ -166,7 +166,7 @@ func validateCLIOptsAcrossTargets(kv map[string]string, targets []Target) error 
 	}
 	var anySchema bool
 	for _, t := range targets {
-		if t.Options != nil && t.Options.Def != nil {
+		if t.Options != nil && t.Options.Def.Raw != nil {
 			anySchema = true
 			break
 		}
@@ -186,10 +186,10 @@ func validateCLIOptsAcrossTargets(kv map[string]string, targets []Target) error 
 			var available []string
 			seen := make(map[string]bool)
 			for _, t := range targets {
-				if t.Options == nil || t.Options.Def == nil {
+				if t.Options == nil || t.Options.Def.Raw == nil {
 					continue
 				}
-				for _, f := range t.Options.Def.Fields {
+				for _, f := range t.Options.Def.Raw.Fields {
 					if !seen[f.Name] {
 						seen[f.Name] = true
 						available = append(available, f.Name)
@@ -208,7 +208,7 @@ func cloneStructLit(src *ir.StructLit) *ir.StructLit {
 	if src == nil {
 		return &ir.StructLit{}
 	}
-	out := &ir.StructLit{Type: src.Type, Def: src.Def}
+	out := &ir.StructLit{Type: src.Type, Def: ir.RefTo(src.Def.Raw)}
 	out.Fields = append(out.Fields, src.Fields...)
 	return out
 }
@@ -240,7 +240,7 @@ func applyCLIOpts(opts *ir.StructLit, kv map[string]string) error {
 		// A key this target does not declare is left to the cross-target
 		// validation in ResolveTargets, so one --opt can be scoped to
 		// whichever output declares it.
-		if opts != nil && opts.Def != nil && ft == nil && !buildOnlyOpts[k] {
+		if opts != nil && opts.Def.Raw != nil && ft == nil && !buildOnlyOpts[k] {
 			continue
 		}
 		if ft != nil && ft.Kind == ir.TypeEnum {
@@ -280,10 +280,10 @@ func optionBool(opts *ir.StructLit, name string) bool {
 }
 
 func optionFieldType(opts *ir.StructLit, name string) *ir.Type {
-	if opts == nil || opts.Def == nil {
+	if opts == nil || opts.Def.Raw == nil {
 		return nil
 	}
-	for _, f := range opts.Def.Fields {
+	for _, f := range opts.Def.Raw.Fields {
 		if f.Name == name {
 			return f.Type
 		}

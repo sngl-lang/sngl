@@ -20,7 +20,7 @@ func isCNative(fn *ir.Func) bool {
 // for a type's retain; a #[moves] argument is the native's from here, and a
 // #[retains] one may not be released until the lifetime making the call ends.
 func (env *Env) callCNative(call *ir.Call) (any, error) {
-	fn := call.Func
+	fn := call.Func.Raw
 	// A library's call of a C function filling a `ref` still hands it `&x`
 	// -- RefParams lowers the program's calls alone -- and the stub writes
 	// nothing back, so it is handed what x holds.
@@ -110,7 +110,7 @@ func (env *Env) Paint(v *View) error {
 	var walk func([]*Node) error
 	walk = func(nodes []*Node) error {
 		for _, n := range nodes {
-			if c := n.Component; c.Primitive() && ir.IsShapeFamily(c.Family) {
+			if c := n.Component; c.Primitive() && ir.IsShapeFamily(c.Family.Raw) {
 				m := n.Map()
 				var src *Node
 				var events map[string]bool

@@ -108,7 +108,7 @@ func (st *instanceSlots) specializeIn(root any) error {
 }
 
 func wantsCopy(n *ir.NodeInst) bool {
-	c := n.Component
+	c := n.Component.Raw
 	if c == nil || !c.RuntimeInstance || !hasRealComponentBody(c) {
 		return false
 	}
@@ -135,7 +135,7 @@ func (st *instanceSlots) liftContent(n *ir.NodeInst, comp *ir.Component) {
 }
 
 func (st *instanceSlots) specialize(n *ir.NodeInst) error {
-	orig := n.Component
+	orig := n.Component.In(st.pkg)
 	key := copyKey{orig, st.originOf(n), st.contentKey(n)}
 	lifted := &ir.Component{}
 	st.liftContent(n, lifted)
@@ -146,7 +146,7 @@ func (st *instanceSlots) specialize(n *ir.NodeInst) error {
 			// lifting it named the props that copy already declares.
 			n.Children = nil
 			n.Slots = nil
-			n.Component = v.comp
+			n.Component = ir.RefTo(v.comp)
 			return nil
 		}
 	}
@@ -166,7 +166,7 @@ func (st *instanceSlots) specialize(n *ir.NodeInst) error {
 	copyOf.Stmts = substituteSlotsCloning(copyOf.Stmts, n, st.cloneRecording)
 	n.Children = nil
 	n.Slots = nil
-	n.Component = copyOf
+	n.Component = ir.RefTo(copyOf)
 
 	st.droppable[orig] = true
 	st.droppable[copyOf] = true
@@ -398,9 +398,9 @@ func (st *instanceSlots) dropUnreferenced() {
 	var queue []*ir.Component
 	visit := func(root any) {
 		_ = ir.Walk(root, func(n ir.Node) error {
-			if inst, ok := n.(*ir.NodeInst); ok && inst.Component != nil && !live[inst.Component] {
-				live[inst.Component] = true
-				queue = append(queue, inst.Component)
+			if inst, ok := n.(*ir.NodeInst); ok && inst.Component.In(st.pkg) != nil && !live[inst.Component.In(st.pkg)] {
+				live[inst.Component.In(st.pkg)] = true
+				queue = append(queue, inst.Component.In(st.pkg))
 			}
 			return nil
 		})

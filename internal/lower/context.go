@@ -97,8 +97,8 @@ func reportSurvivingReads(pkg *ir.Package) error {
 			return nil
 		}
 		name := "?"
-		if r.Ref != nil {
-			name = r.Ref.Name
+		if r.Ref.In(pkg) != nil {
+			name = r.Ref.In(pkg).Name
 		}
 		err = fmt.Errorf("context %q: read survived lowering with no provider or default in scope", name)
 		return ir.SkipDir
@@ -356,8 +356,8 @@ func directContextReads(stmts []ir.Stmt) map[*ir.Context]bool {
 func collectContextReads(root any, out map[*ir.Context]bool) {
 	// The callback never returns a real error, so neither does this.
 	_ = ir.WalkScoped(root, ir.DynScope{}, func(n ir.Node, s ir.DynScope) error {
-		if x, ok := n.(*ir.ContextRead); ok && !s.Binds(x.Ref) {
-			out[x.Ref] = true
+		if x, ok := n.(*ir.ContextRead); ok && !s.Binds(x.Ref.Raw) {
+			out[x.Ref.Raw] = true
 		}
 		return nil
 	})
@@ -374,20 +374,20 @@ func callsIn(root any) []callEdge {
 	_ = ir.WalkScoped(root, ir.DynScope{}, func(n ir.Node, s ir.DynScope) error {
 		switch x := n.(type) {
 		case *ir.NodeInst:
-			if x.Component != nil {
-				calls = append(calls, callEdge{comp: x.Component, scope: s})
+			if x.Component.Raw != nil {
+				calls = append(calls, callEdge{comp: x.Component.Raw, scope: s})
 			}
 		case *ir.Call:
-			if x.Func != nil {
-				calls = append(calls, callEdge{fn: x.Func, scope: s})
+			if x.Func.Raw != nil {
+				calls = append(calls, callEdge{fn: x.Func.Raw, scope: s})
 			}
 		case *ir.Closure:
-			calls = append(calls, callEdge{fn: x.Func, scope: s})
+			calls = append(calls, callEdge{fn: x.Func.Raw, scope: s})
 		case *ir.Ident:
 			// A function taken as a value is bound where it is taken
 			// (funcValueUnder), so the scope taking it reads what it reads:
 			// `fetch=lookup` under a provider passes the provider's value.
-			if fn, ok := x.Sym.(*ir.Func); ok {
+			if fn, ok := x.Sym.Raw.(*ir.Func); ok {
 				calls = append(calls, callEdge{fn: fn, scope: s})
 			}
 		}
@@ -516,7 +516,7 @@ func hasFuncParam(fn *ir.Func, name string) bool {
 }
 
 func hiddenIdent(sym ir.Symbol, name string, typ *ir.Type) *ir.Ident {
-	return &ir.Ident{Name: name, Type: typ, Sym: sym, Synthesized: true}
+	return &ir.Ident{Name: name, Type: typ, Sym: ir.RefTo(sym), Synthesized: true}
 }
 
 // --- Read rewriting ---
@@ -529,7 +529,7 @@ func rewriteReads(pkg *ir.Package, reach Reachable, extraFuncs []*ir.Func, hidde
 	for _, ctx := range pkg.Contexts {
 		readsOf := func(ident func() ir.Expr) *exprWalker {
 			return newExprWalker(func(e ir.Expr) ir.Expr {
-				if cr, ok := e.(*ir.ContextRead); ok && cr.Ref == ctx {
+				if cr, ok := e.(*ir.ContextRead); ok && cr.Ref.In(pkg) == ctx {
 					return ident()
 				}
 				return e
@@ -734,10 +734,10 @@ func (l *contextLowerer) visit(n ir.Node, s ir.DynScope) (ir.Node, error) {
 		// from the caller's scope: props and handlers are the caller's own,
 		// and only what the callee renders stands under the callee's
 		// providers (the walk's slot binder).
-		if x.Component != nil {
+		if x.Component.Raw != nil {
 			// By name: the order is the props' order, which is output.
 			for _, ctx := range sortedContexts(s.Bound()) {
-				if !l.pc.reach.Components[ctx][x.Component] {
+				if !l.pc.reach.Components[ctx][x.Component.Raw] {
 					continue
 				}
 				paramName := "__ctx_" + ctx.Name
@@ -761,7 +761,7 @@ func (l *contextLowerer) visit(n ir.Node, s ir.DynScope) (ir.Node, error) {
 
 	case *ir.Call:
 		lowerCallInPlace(x, s, l.pc)
-		if calledFunc(x) != x.Func {
+		if calledFunc(x) != x.Func.Raw {
 			l.bareCallee = x.Callee
 		}
 
@@ -769,12 +769,12 @@ func (l *contextLowerer) visit(n ir.Node, s ir.DynScope) (ir.Node, error) {
 		// Inside a provider, the provider's value; at a scope's entry, its
 		// hidden var or param. One with no value here is left for codegen to
 		// refuse.
-		if val, _, ok := s.Lookup(x.Ref); ok {
+		if val, _, ok := s.Lookup(x.Ref.Raw); ok {
 			return ir.CloneExprSharingDecls(val), ir.SkipDir
 		}
 
 	case *ir.Ident:
-		if fn, ok := x.Sym.(*ir.Func); ok && ir.Expr(x) != l.bareCallee && len(l.pc.hidden.funcs[fn]) > 0 && !fn.IsMethod() {
+		if fn, ok := x.Sym.Raw.(*ir.Func); ok && ir.Expr(x) != l.bareCallee && len(l.pc.hidden.funcs[fn]) > 0 && !fn.IsMethod() {
 			return funcValueUnder(x, fn, s, l.pc), ir.SkipDir
 		}
 
@@ -790,11 +790,11 @@ func (l *contextLowerer) visit(n ir.Node, s ir.DynScope) (ir.Node, error) {
 // parameter would be one its thunk, which hands it only the lambda's own
 // arguments, never passes (bindClosureContexts takes it back off).
 func closureUnder(x *ir.Closure, s ir.DynScope, pc *provLower) {
-	hidden := pc.hidden.funcs[x.Func]
-	if len(hidden) == 0 || x.State == nil || len(x.Func.Params) == 0 {
+	hidden := pc.hidden.funcs[x.Func.Raw]
+	if len(hidden) == 0 || x.State == nil || len(x.Func.Raw.Params) == 0 {
 		return
 	}
-	sd, _ := x.Func.Params[0].Type.Decl.(*ir.StructDef)
+	sd, _ := x.Func.Raw.Params[0].Type.Decl.(*ir.StructDef)
 	if sd == nil {
 		return
 	}
@@ -817,10 +817,10 @@ func closureUnder(x *ir.Closure, s ir.DynScope, pc *provLower) {
 func bindClosureContexts(pkg *ir.Package, hidden hiddenParamIndex) {
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		x, ok := n.(*ir.Closure)
-		if !ok || len(hidden.funcs[x.Func]) == 0 || len(x.Func.Params) == 0 {
+		if !ok || len(hidden.funcs[x.Func.In(pkg)]) == 0 || len(x.Func.In(pkg).Params) == 0 {
 			return nil
 		}
-		fn := x.Func
+		fn := x.Func.In(pkg)
 		state := fn.Params[0]
 		bound := map[ir.Symbol]bool{}
 		for _, p := range hidden.funcs[fn] {
@@ -829,10 +829,10 @@ func bindClosureContexts(pkg *ir.Package, hidden hiddenParamIndex) {
 		fn.Params = slices.DeleteFunc(fn.Params, func(p *ir.Param) bool { return bound[p] })
 		return ir.RewriteExprs(fn, func(e ir.Expr) (ir.Expr, error) {
 			id, ok := e.(*ir.Ident)
-			if !ok || !bound[id.Sym] {
+			if !ok || !bound[id.Sym.In(pkg)] {
 				return e, nil
 			}
-			return &ir.Select{Operand: &ir.Ident{Name: state.Name, Type: state.Type, Sym: state}, Field: id.Name, Type: id.Type}, nil
+			return &ir.Select{Operand: &ir.Ident{Name: state.Name, Type: state.Type, Sym: ir.SymRef(state)}, Field: id.Name, Type: id.Type}, nil
 		})
 	})
 }
@@ -881,11 +881,11 @@ func calledFunc(c *ir.Call) *ir.Func {
 	if c == nil {
 		return nil
 	}
-	if c.Func != nil {
-		return c.Func
+	if c.Func.Raw != nil {
+		return c.Func.Raw
 	}
 	if id, ok := c.Callee.(*ir.Ident); ok {
-		fn, _ := id.Sym.(*ir.Func)
+		fn, _ := id.Sym.Raw.(*ir.Func)
 		return fn
 	}
 	return nil
@@ -901,7 +901,7 @@ func funcValueUnder(id *ir.Ident, fn *ir.Func, s ir.DynScope, pc *provLower) ir.
 		hidden[p] = true
 	}
 	wrapper := &ir.Func{Return: fn.Return, Purity: fn.Purity, CanError: fn.CanError, IsAsync: fn.IsAsync}
-	call := &ir.Call{Type: fn.Return, Func: fn}
+	call := &ir.Call{Type: fn.Return, Func: ir.RefTo(fn)}
 	for i, p := range fn.Params {
 		if hidden[p] {
 			continue
@@ -912,7 +912,7 @@ func funcValueUnder(id *ir.Ident, fn *ir.Func, s ir.DynScope, pc *provLower) ir.
 		// in its place.
 		np := &ir.Param{Name: "__ctxArg" + strconv.Itoa(i), Type: p.Type}
 		wrapper.Params = append(wrapper.Params, np)
-		call.Args = append(call.Args, ir.CallArg{Name: p.Name, Value: &ir.Ident{Name: np.Name, Type: np.Type, Sym: np}})
+		call.Args = append(call.Args, ir.CallArg{Name: p.Name, Value: &ir.Ident{Name: np.Name, Type: np.Type, Sym: ir.SymRef(np)}})
 	}
 	lowerCallInPlace(call, s, pc)
 	if fn.Return == nil || fn.Return.Kind == ir.TypeVoid {
@@ -980,7 +980,7 @@ func substituteVars(stmts []ir.Stmt, vals map[*ir.Var]ir.Expr) []ir.Stmt {
 	}
 	w := newExprWalker(func(e ir.Expr) ir.Expr {
 		if id, ok := e.(*ir.Ident); ok {
-			if v, ok := id.Sym.(*ir.Var); ok {
+			if v, ok := id.Sym.Raw.(*ir.Var); ok {
 				if val, ok := vals[v]; ok {
 					return deepCloneExpr(val)
 				}
@@ -1021,7 +1021,7 @@ func substitutable(v *ir.Var, val ir.Expr) bool {
 func sameCall(a, b ir.Expr) bool {
 	ca, ok := a.(*ir.Call)
 	cb, ok2 := b.(*ir.Call)
-	return ok && ok2 && ca.Func != nil && ca.Func == cb.Func && len(ca.Args) == 0 && len(cb.Args) == 0
+	return ok && ok2 && ca.Func.Raw != nil && ca.Func.Raw == cb.Func.Raw && len(ca.Args) == 0 && len(cb.Args) == 0
 }
 
 // rereadable reports whether e calls nothing but pure functions, so reading
@@ -1029,7 +1029,7 @@ func sameCall(a, b ir.Expr) bool {
 func rereadable(e ir.Expr) bool {
 	ok := true
 	_ = ir.WalkExprs(e, func(x ir.Expr) error {
-		if c, isCall := x.(*ir.Call); isCall && (c.Func == nil || c.Func.Purity != ir.PurityPure) {
+		if c, isCall := x.(*ir.Call); isCall && (c.Func.Raw == nil || c.Func.Raw.Purity != ir.PurityPure) {
 			ok = false
 			return ir.SkipAll
 		}

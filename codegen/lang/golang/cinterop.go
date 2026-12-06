@@ -80,8 +80,8 @@ func (gc *GoIRContext) CConvert(x *ir.CConvert) string {
 	}
 	// A number made a pointer -- a WM_NOTIFY's LPARAM the NMHDR it points
 	// to -- is C's to make, through the integer type it is (CShims).
-	if x.Via != nil && x.Via.CCastFromInt() {
-		v := "C." + shimName(x.Via) + "(" + gc.CType(&ir.CType{Name: x.Via.CIntOf()}) + "(" + operand + "))"
+	if x.Via.Raw != nil && x.Via.Raw.CCastFromInt() {
+		v := "C." + shimName(x.Via.Raw) + "(" + gc.CType(&ir.CType{Name: x.Via.Raw.CIntOf()}) + "(" + operand + "))"
 		if t := gc.castType(x); t != gc.CType(x.To) {
 			gc.RequireImport("unsafe")
 			v = "(" + t + ")(unsafe.Pointer(" + v + "))"
@@ -122,7 +122,7 @@ func (gc *GoIRContext) castType(x *ir.CConvert) string {
 // call hands back as lower.RefParams made it: the one value, or the record of
 // the result and each one.
 func (gc *GoIRContext) CCall(c *ir.Call, args []string) string {
-	fn := c.Func
+	fn := c.Func.Raw
 	if gc.calls() == ir.CCallsPurego {
 		return gc.puregoCall(fn, args)
 	}

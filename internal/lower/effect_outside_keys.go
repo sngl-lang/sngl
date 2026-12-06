@@ -61,14 +61,14 @@ func lowerEffectOutsideKeys(pkg *ir.Package, _ Features, opts Options) error {
 				c.Props = append(c.Props, &ir.Prop{Name: p.Name, Type: p.Type, Sym: p})
 				keys = append(keys, outsideKey{v: v, p: p})
 			}
-			return &ir.Ident{Name: p.Name, Type: p.Type, Sym: p}
+			return &ir.Ident{Name: p.Name, Type: p.Type, Sym: ir.SymRef(p)}
 		}
 		outside := func(e ir.Expr) ir.Expr {
 			holder := &ir.Return{Value: e}
 			_ = ir.RewriteExprs(holder, func(x ir.Expr) (ir.Expr, error) {
 				switch x := x.(type) {
 				case *ir.Ident:
-					if v, ok := x.Sym.(*ir.Var); ok && global[v] {
+					if v, ok := x.Sym.In(pkg).(*ir.Var); ok && global[v] {
 						return propOf(v), nil
 					}
 				case *ir.Call:
@@ -119,8 +119,8 @@ func lowerEffectOutsideKeys(pkg *ir.Package, _ Features, opts Options) error {
 			if !ok {
 				return nil
 			}
-			for _, k := range bound[site.Component] {
-				site.Props = append(site.Props, ir.Arg{Name: k.p.Name, Value: &ir.Ident{Name: k.v.Name, Type: k.v.Type, Sym: k.v}})
+			for _, k := range bound[site.Component.In(pkg)] {
+				site.Props = append(site.Props, ir.Arg{Name: k.p.Name, Value: &ir.Ident{Name: k.v.Name, Type: k.v.Type, Sym: ir.SymRef(k.v)}})
 			}
 			return nil
 		})
@@ -184,14 +184,14 @@ func (oc *outsideCalls) reads(fn *ir.Func) []*ir.Var {
 
 // redirect points call at fn's copy, handing it arg(v) for each var it takes.
 func (oc *outsideCalls) redirect(call *ir.Call, arg func(*ir.Var) *ir.Ident) bool {
-	cp := oc.copyOf(call.Func)
+	cp := oc.copyOf(call.Func.In(oc.pkg))
 	if cp == nil {
 		return false
 	}
-	for _, v := range oc.reads(call.Func) {
+	for _, v := range oc.reads(call.Func.In(oc.pkg)) {
 		call.Args = append(call.Args, ir.CallArg{Value: arg(v)})
 	}
-	call.Func = cp
+	call.Func = ir.RefTo(cp)
 	return true
 }
 
@@ -225,7 +225,7 @@ func (oc *outsideCalls) copyOf(fn *ir.Func) *ir.Func {
 		params[v] = p
 	}
 	paramOf := func(v *ir.Var) *ir.Ident {
-		return &ir.Ident{Name: params[v].Name, Type: v.Type, Sym: params[v]}
+		return &ir.Ident{Name: params[v].Name, Type: v.Type, Sym: ir.SymRef(params[v])}
 	}
 	oc.copies[fn] = &cp
 	cp.Block = ir.CloneStmtsSharingDecls(fn.Block)
@@ -233,11 +233,11 @@ func (oc *outsideCalls) copyOf(fn *ir.Func) *ir.Func {
 	_ = ir.RewriteExprs(cp.Block, func(x ir.Expr) (ir.Expr, error) {
 		switch x := x.(type) {
 		case *ir.Ident:
-			if v, ok := x.Sym.(*ir.Var); ok && params[v] != nil {
+			if v, ok := x.Sym.In(oc.pkg).(*ir.Var); ok && params[v] != nil {
 				return paramOf(v), nil
 			}
 		case *ir.Call:
-			if len(oc.reads(x.Func)) > 0 && !oc.redirect(x, paramOf) {
+			if len(oc.reads(x.Func.In(oc.pkg))) > 0 && !oc.redirect(x, paramOf) {
 				whole = false
 			}
 		}

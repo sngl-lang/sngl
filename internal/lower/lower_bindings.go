@@ -44,10 +44,10 @@ func lowerAllPropBindings(pkg *ir.Package, _ Features, _ Options) error {
 	visit = func(root any) {
 		_ = ir.Walk(root, func(n ir.Node) error {
 			inst, ok := n.(*ir.NodeInst)
-			if !ok || inst.Component == nil || own[inst.Component] || seen[inst.Component] {
+			if !ok || inst.Component.In(pkg) == nil || own[inst.Component.In(pkg)] || seen[inst.Component.In(pkg)] {
 				return nil
 			}
-			c := inst.Component
+			c := inst.Component.In(pkg)
 			seen[c] = true
 			if len(c.Stmts) == 0 {
 				return nil
@@ -88,7 +88,7 @@ func rewritePropBindingStmts(stmts []ir.Stmt) []ir.Stmt {
 //     event arg back to the binding target.
 //  4. Clears inst.Bindings.
 func lowerPropBindings(inst *ir.NodeInst) {
-	comp := inst.Component
+	comp := inst.Component.Raw
 	if comp == nil {
 		inst.Bindings = nil
 		return
@@ -141,7 +141,7 @@ func lowerPropBindings(inst *ir.NodeInst) {
 					Op:     ast.AssignSet,
 					// Sym must point to param so passInlinePure's
 					// bindEventParams can substitute the call-site arg.
-					Value: &ir.Ident{Name: paramName, Type: pt, Sym: param},
+					Value: &ir.Ident{Name: paramName, Type: pt, Sym: ir.SymRef(param)},
 				}},
 				Synthesized: true,
 			},
@@ -222,7 +222,7 @@ func propMutation(s ir.Stmt, compName string, prop propRef, propType *ir.Type, w
 	}
 	cur := target
 	if wrote != nil {
-		cur = &ir.Ident{Name: wrote.Name, Type: propType, Sym: wrote, Synthesized: true}
+		cur = &ir.Ident{Name: wrote.Name, Type: propType, Sym: ir.SymRef(wrote), Synthesized: true}
 	}
 	// Named for the component as well as the prop: a component forwarding
 	// its own `:pending` to a query reports it from the handler the query's
@@ -230,7 +230,7 @@ func propMutation(s ir.Stmt, compName string, prop propRef, propType *ir.Type, w
 	tmp := &ir.Var{Name: "__" + compName + "_" + prop.name + wroteMark + strconv.Itoa(*n), Type: propType, Synthesized: true}
 	*n++
 	return &ir.LocalVar{Name: tmp.Name, Type: propType, Init: newVal(cur), Sym: tmp},
-		&ir.Emit{Name: prop.name, Args: []ir.CallArg{{Value: &ir.Ident{Name: tmp.Name, Type: propType, Sym: tmp, Synthesized: true}}}},
+		&ir.Emit{Name: prop.name, Args: []ir.CallArg{{Value: &ir.Ident{Name: tmp.Name, Type: propType, Sym: ir.SymRef(tmp), Synthesized: true}}}},
 		true
 }
 
@@ -259,7 +259,7 @@ func readWritten(s ir.Stmt, prop propRef, wrote *ir.Var) {
 	})
 	_ = ir.Walk(s, func(n ir.Node) error {
 		if id, ok := n.(*ir.Ident); ok && prop.is(id) && !targets[id] {
-			id.Name, id.Sym = wrote.Name, wrote
+			id.Name, id.Sym = wrote.Name, ir.SymRef(wrote)
 		}
 		return nil
 	})
@@ -278,10 +278,10 @@ func (p propRef) is(e ir.Expr) bool {
 	if !ok || id.Name != p.name {
 		return false
 	}
-	if id.Sym == nil {
+	if id.Sym.Raw == nil {
 		return true
 	}
-	return p.sym != nil && id.Sym == ir.Symbol(p.sym)
+	return p.sym != nil && id.Sym.Raw == ir.Symbol(p.sym)
 }
 
 // rewriteStmtPropMutation converts Assign/Toggle targeting propName nested in
@@ -386,7 +386,7 @@ func foldWrites(stmts []ir.Stmt) []ir.Stmt {
 		if !ok || as.Op != ast.AssignSet {
 			continue
 		}
-		if id, ok := as.Value.(*ir.Ident); !ok || id.Sym != lv.Sym || readsOf(stmts[i+1:], lv.Sym) != 1 {
+		if id, ok := as.Value.(*ir.Ident); !ok || id.Sym.Raw != lv.Sym || readsOf(stmts[i+1:], lv.Sym) != 1 {
 			continue
 		}
 		as.Value = lv.Init
@@ -407,7 +407,7 @@ func heldWrite(lv *ir.LocalVar) bool {
 func readsOf(stmts []ir.Stmt, sym ir.Symbol) int {
 	n := 0
 	_ = ir.WalkExprs(stmts, func(e ir.Expr) error {
-		if id, ok := e.(*ir.Ident); ok && id.Sym == sym {
+		if id, ok := e.(*ir.Ident); ok && id.Sym.Raw == sym {
 			n++
 		}
 		return nil

@@ -111,9 +111,9 @@ func reachedBodies(bodies []renderedBody, root *ir.Component) []renderedBody {
 		out = append(out, b)
 		for _, r := range b.roots {
 			_ = ir.Walk(r, func(n ir.Node) error {
-				if ni, ok := n.(*ir.NodeInst); ok && ni.Component != nil && !seen[ni.Component] {
-					seen[ni.Component] = true
-					queue = append(queue, ni.Component)
+				if ni, ok := n.(*ir.NodeInst); ok && ni.Component.Raw != nil && !seen[ni.Component.Raw] {
+					seen[ni.Component.Raw] = true
+					queue = append(queue, ni.Component.Raw)
 				}
 				return nil
 			})
@@ -135,8 +135,8 @@ func (f *reachFlattener) index(bodies []renderedBody) {
 					return nil
 				}
 				seen[ni] = true
-				if ni.Component != nil {
-					f.sites[ni.Component] = append(f.sites[ni.Component], ni)
+				if ni.Component.In(f.pkg) != nil {
+					f.sites[ni.Component.In(f.pkg)] = append(f.sites[ni.Component.In(f.pkg)], ni)
 				}
 				if ni.ID != "" {
 					f.ids[ni.ID] = append(f.ids[ni.ID], ni)
@@ -163,7 +163,7 @@ type reached struct {
 
 func (f *reachFlattener) testParam(e ir.Expr) *ir.Ident {
 	if id, ok := e.(*ir.Ident); ok {
-		if p, ok := id.Sym.(*ir.Param); ok && f.params[p] {
+		if p, ok := id.Sym.In(f.pkg).(*ir.Param); ok && f.params[p] {
 			return id
 		}
 	}
@@ -191,7 +191,7 @@ func (f *reachFlattener) ref(e ir.Expr) (*reached, bool, error) {
 		return &reached{param: p, field: sel.Field, ref: sel.Ref, idxs: idxs, node: node, steps: 1}, true, nil
 	}
 	parent, ok, err := f.ref(sel.Operand)
-	if !ok || err != nil || parent.node == nil || parent.node.Component == nil {
+	if !ok || err != nil || parent.node == nil || parent.node.Component.In(f.pkg) == nil {
 		return nil, false, err
 	}
 	comp, err = f.siteComponent(sel, parent.node)
@@ -222,7 +222,7 @@ func (f *reachFlattener) ref(e ir.Expr) (*reached, bool, error) {
 // at more than one site, so the nodes a test reaches through this one are
 // this one's alone.
 func (f *reachFlattener) siteComponent(at *ir.Select, site *ir.NodeInst) (*ir.Component, error) {
-	comp := site.Component
+	comp := site.Component.In(f.pkg)
 	if f.copied[comp] || len(f.sites[comp]) <= 1 {
 		return comp, nil
 	}
@@ -249,7 +249,7 @@ func (f *reachFlattener) siteComponent(at *ir.Select, site *ir.NodeInst) (*ir.Co
 	}
 	f.pkg.Components = append(f.pkg.Components, c)
 	f.copied[c] = true
-	site.Component, site.Name = c, c.Name
+	site.Component, site.Name = ir.RefTo(c), c.Name
 	f.repointThroughSite(site, comp, c)
 	return c, nil
 }
@@ -279,21 +279,21 @@ func (f *reachFlattener) repointThroughSite(site *ir.NodeInst, from, to *ir.Comp
 	}
 	through := func(e ir.Expr) bool {
 		id, ok := unnarrowed(e).(*ir.Ident)
-		return ok && id.Sym == ir.Symbol(h)
+		return ok && id.Sym.In(f.pkg) == ir.Symbol(h)
 	}
 	visit := func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.Ident:
-			if x.Sym == ir.Symbol(h) {
+			if x.Sym.In(f.pkg) == ir.Symbol(h) {
 				x.Type = retype(x.Type)
 			}
 		case *ir.Call:
-			clone := funcs[x.Func]
+			clone := funcs[x.Func.In(f.pkg)]
 			if clone == nil {
 				return nil
 			}
 			if x.Receiver != nil && through(x.Receiver) || x.Receiver == nil && len(x.Args) > 0 && through(x.Args[0].Value) {
-				x.Func = clone
+				x.Func = ir.RefTo(clone)
 			}
 		}
 		return nil
@@ -469,7 +469,7 @@ func (f *reachFlattener) inlineRecursiveFires(fn *ir.Func) error {
 				continue
 			}
 			site, loops := nodeUnderLoops(owner.Stmts, id)
-			if site == nil || site.Component == nil || site.Component.PkgPath() != "" || site.Component.Primitive() || len(loops) != len(idxs) {
+			if site == nil || site.Component.In(f.pkg) == nil || site.Component.In(f.pkg).PkgPath() != "" || site.Component.In(f.pkg).Primitive() || len(loops) != len(idxs) {
 				out = append(out, s)
 				continue
 			}
@@ -619,8 +619,8 @@ func (f *reachFlattener) inlineFire(at *ir.Call, inst ir.Expr, site *ir.NodeInst
 	// A parameter the body never reads binds nothing, which Go refuses.
 	read := map[ir.Symbol]bool{}
 	_ = ir.Walk(block, func(n ir.Node) error {
-		if id, ok := n.(*ir.Ident); ok && id.Sym != nil {
-			read[id.Sym] = true
+		if id, ok := n.(*ir.Ident); ok && id.Sym.In(f.pkg) != nil {
+			read[id.Sym.In(f.pkg)] = true
 		}
 		return nil
 	})
@@ -643,7 +643,7 @@ func (f *reachFlattener) inlineFire(at *ir.Call, inst ir.Expr, site *ir.NodeInst
 			}
 			used = append(used, d, &ir.Assign{
 				Target: &ir.Ident{Name: "_", Type: lv.Type, Synthesized: true},
-				Value:  &ir.Ident{Name: lv.Name, Type: lv.Type, Sym: lv.Sym},
+				Value:  &ir.Ident{Name: lv.Name, Type: lv.Type, Sym: ir.SymRef(lv.Sym)},
 			})
 		}
 	}
@@ -662,7 +662,7 @@ func (f *reachFlattener) inlineFire(at *ir.Call, inst ir.Expr, site *ir.NodeInst
 // it is in left, and what follows it run only while done is unset: a
 // handler's body written into a test, where a return would end the test.
 func endReturns(stmts []ir.Stmt, done *ir.Var, inLoop bool) []ir.Stmt {
-	flag := func() *ir.Ident { return &ir.Ident{Name: done.Name, Type: ir.TypBool, Sym: done} }
+	flag := func() *ir.Ident { return &ir.Ident{Name: done.Name, Type: ir.TypBool, Sym: ir.SymRef(done)} }
 	var out []ir.Stmt
 	for i, s := range stmts {
 		switch x := s.(type) {
@@ -722,7 +722,7 @@ func evaluationCalls(e ir.Expr) ([]*ir.Call, bool) {
 		switch x := n.(type) {
 		case *ir.Call:
 			// A host's call -- `xs.length()` -- may be no statement.
-			if x.Func == nil || x.Func.Intrinsic != "" || x.Func.Foreign.Name != "" || len(x.Func.Block) == 0 {
+			if x.Func.Raw == nil || x.Func.Raw.Intrinsic != "" || x.Func.Raw.Foreign.Name != "" || len(x.Func.Raw.Block) == 0 {
 				ok = false
 				return ir.SkipAll
 			}
@@ -781,16 +781,16 @@ func rendersItself(comp *ir.Component) bool {
 		found := false
 		_ = ir.Walk(c.Stmts, func(n ir.Node) error {
 			ni, ok := n.(*ir.NodeInst)
-			if !ok || ni.Component == nil || found {
+			if !ok || ni.Component.Raw == nil || found {
 				return nil
 			}
-			if ni.Component == comp {
+			if ni.Component.Raw == comp {
 				found = true
 				return ir.SkipAll
 			}
-			if !seen[ni.Component] {
-				seen[ni.Component] = true
-				if reaches(ni.Component) {
+			if !seen[ni.Component.Raw] {
+				seen[ni.Component.Raw] = true
+				if reaches(ni.Component.Raw) {
 					found = true
 					return ir.SkipAll
 				}
@@ -826,7 +826,7 @@ func (f *reachFlattener) fireTriggers(fn *ir.Func) error {
 			return n, nil
 		}
 		site, loops := nodeUnderLoops(owner.Stmts, id)
-		if site == nil || site.Component == nil || site.Component.PkgPath() != "" || site.Component.Primitive() || len(loops) != len(idxs) {
+		if site == nil || site.Component.In(f.pkg) == nil || site.Component.In(f.pkg).PkgPath() != "" || site.Component.In(f.pkg).Primitive() || len(loops) != len(idxs) {
 			return n, nil
 		}
 		var handler *ir.Func
@@ -856,7 +856,7 @@ func (f *reachFlattener) fireTriggers(fn *ir.Func) error {
 		for _, idx := range idxs {
 			args = append(args, ir.CallArg{Value: idx})
 		}
-		return &ir.Call{Type: ir.TypVoid, Func: fire, Args: args}, ir.SkipDir
+		return &ir.Call{Type: ir.TypVoid, Func: ir.RefTo(fire), Args: args}, ir.SkipDir
 	})
 	return bad
 }
@@ -880,7 +880,7 @@ func (f *reachFlattener) fireFunc(at *ir.Call, owner *ir.Component, site *ir.Nod
 	for i := range loops {
 		p := &ir.Param{Name: fmt.Sprintf("__copy%d", i), Type: ir.TypInt}
 		params = append(params, p)
-		idxs[i] = &ir.Ident{Name: p.Name, Type: p.Type, Sym: p}
+		idxs[i] = &ir.Ident{Name: p.Name, Type: p.Type, Sym: ir.SymRef(p)}
 	}
 	env := loopBindings(loops, idxs)
 	block := renameIdents(deepCloneStmts(handler.Block), nil, syms)
@@ -890,7 +890,7 @@ func (f *reachFlattener) fireFunc(at *ir.Call, owner *ir.Component, site *ir.Nod
 		if !ok {
 			return e
 		}
-		lv, isLoop := id.Sym.(*ir.LoopVar)
+		lv, isLoop := id.Sym.In(f.pkg).(*ir.LoopVar)
 		if !isLoop {
 			return e
 		}
@@ -991,7 +991,7 @@ func (f *reachFlattener) rewrite(fn *ir.Func) error {
 // spell is r written as a select off the test's instance and its indices,
 // narrowed to want where the select's count is wider.
 func (f *reachFlattener) spell(r *reached, want *ir.Type) ir.Expr {
-	nodeType := r.node.Component.SymType()
+	nodeType := r.node.Component.In(f.pkg).SymType()
 	var out ir.Expr = &ir.Select{Type: r.ref.Wrap(nodeType, ir.ListOf), Operand: r.param, Field: r.field, Ref: r.ref}
 	for _, idx := range r.idxs {
 		t := out.ExprType()
@@ -1105,7 +1105,7 @@ func (f *reachFlattener) applyRenames() {
 			seen := map[*ir.Ident]bool{}
 			collect := func(x ir.Node) error {
 				if id, ok := x.(*ir.Ident); ok && !seen[id] {
-					if v, ok := id.Sym.(*ir.Var); ok && v.NodeHandle {
+					if v, ok := id.Sym.In(f.pkg).(*ir.Var); ok && v.NodeHandle {
 						seen[id] = true
 						reads[v] = append(reads[v], id)
 					}
@@ -1138,7 +1138,7 @@ func followTestNodeID(pkg *ir.Package, was, id string) {
 				return nil
 			}
 			if p, ok := sel.Operand.(*ir.Ident); ok {
-				if param, ok := p.Sym.(*ir.Param); ok && slices.Contains(fn.Params, param) {
+				if param, ok := p.Sym.In(pkg).(*ir.Param); ok && slices.Contains(fn.Params, param) {
 					sel.Field = id
 				}
 			}
@@ -1184,7 +1184,7 @@ func callSitePresence(b *ir.Binary, params map[*ir.Param]bool) ir.Expr {
 		return nil
 	}
 	site, wraps, ok := callSiteWraps(comp.Stmts, sel.Field)
-	if !ok || site.Component == nil || site.Component.PkgPath() != "" || site.Component.Primitive() || site.Component.Builtin != ir.BuiltinNone {
+	if !ok || site.Component.Raw == nil || site.Component.Raw.PkgPath() != "" || site.Component.Raw.Primitive() || site.Component.Raw.Builtin != ir.BuiltinNone {
 		return nil
 	}
 	var loops []*ir.For
@@ -1268,7 +1268,7 @@ func throughPresence(e ir.Expr, params map[*ir.Param]bool) (ir.Expr, bool) {
 // page's content is mounted only while its page shows -- and not one whose
 // rest slot is inserted other than once.
 func rendersChildrenOnce(n *ir.NodeInst) bool {
-	c := n.Component
+	c := n.Component.Raw
 	if c == nil {
 		return true
 	}

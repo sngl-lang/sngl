@@ -109,7 +109,7 @@ func IndexedRefIDs(pkg *Package) map[string]bool {
 				// A method handed its receiver first -- a function a lowering
 				// made of the instance's component -- is called through it too.
 				recv := c.Receiver
-				if recv == nil && c.Func != nil && len(c.Func.Params) > 0 && c.Func.Params[0].Receiver && len(c.Args) > 0 {
+				if recv == nil && c.Func.In(pkg) != nil && len(c.Func.In(pkg).Params) > 0 && c.Func.In(pkg).Params[0].Receiver && len(c.Args) > 0 {
 					recv = c.Args[0].Value
 				}
 				if recv != nil {
@@ -294,7 +294,7 @@ func EmittedIndex(block []Stmt, event string) *LoopVar {
 		}
 		if len(e.Args) == 1 {
 			if id, ok := e.Args[0].Value.(*Ident); ok {
-				if lv, ok := id.Sym.(*LoopVar); ok {
+				if lv, ok := id.Sym.Raw.(*LoopVar); ok {
 					found = lv
 				}
 			}
@@ -326,7 +326,7 @@ func RecordBranchOf(cond Expr, loops []*For) *For {
 			continue
 		}
 		for _, f := range loops {
-			if f.ValueSym != nil && id.Sym == Symbol(f.ValueSym) {
+			if f.ValueSym != nil && id.Sym.Raw == Symbol(f.ValueSym) {
 				return f
 			}
 		}

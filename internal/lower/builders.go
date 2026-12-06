@@ -37,10 +37,10 @@ func lowerStringBuilders(pkg *ir.Package, _ Features, _ Options) error {
 	if e := ir.RewriteExprs(pkg, func(e ir.Expr) (ir.Expr, error) {
 		switch x := e.(type) {
 		case *ir.Call:
-			if x.Func == nil {
+			if x.Func.In(pkg) == nil {
 				return e, nil
 			}
-			switch x.Func.Intrinsic {
+			switch x.Func.In(pkg).Intrinsic {
 			case ir.BuilderString:
 				return x.Args[0].Value, nil
 			case ir.BuilderAdd, ir.BuilderLine:
@@ -56,7 +56,7 @@ func lowerStringBuilders(pkg *ir.Package, _ Features, _ Options) error {
 				}
 			}
 		case *ir.StructLit:
-			if x.Def != nil && x.Def.Intrinsic == ir.BuilderIntrinsic {
+			if x.Def.In(pkg) != nil && x.Def.In(pkg).Intrinsic == ir.BuilderIntrinsic {
 				return stringLit(""), nil
 			}
 		}
@@ -85,7 +85,7 @@ func lowerStringBuilders(pkg *ir.Package, _ Features, _ Options) error {
 // nil where s is no such add.
 func builderAdd(s ir.Stmt) ir.Stmt {
 	cs, ok := s.(*ir.CallStmt)
-	if !ok || cs.Call == nil || cs.Call.Func == nil || len(cs.Call.Args) == 0 {
+	if !ok || cs.Call == nil || cs.Call.Func.Raw == nil || len(cs.Call.Args) == 0 {
 		return nil
 	}
 	call := cs.Call
@@ -93,7 +93,7 @@ func builderAdd(s ir.Stmt) ir.Stmt {
 	if len(call.Args) > 1 {
 		text = call.Args[1].Value
 	}
-	switch call.Func.Intrinsic {
+	switch call.Func.Raw.Intrinsic {
 	case ir.BuilderAdd:
 	case ir.BuilderLine:
 		if text == nil {

@@ -125,8 +125,8 @@ func unreadLocals(stmts []ir.Stmt) map[ir.Symbol]bool {
 				written[x.Target] = true
 			}
 		case *ir.Ident:
-			if !written[x] && x.Sym != nil {
-				read[x.Sym] = true
+			if !written[x] && x.Sym.Raw != nil {
+				read[x.Sym.Raw] = true
 			}
 		}
 		return nil
@@ -328,7 +328,7 @@ func (vc *irViewContext) mayDrawNothing(child ir.Stmt) bool {
 	case nil, *ir.If, *ir.Match, *ir.For:
 		return true
 	case *ir.NodeInst:
-		return hides(n) || n.Component != nil && vc.isUserComponent(n.Component)
+		return hides(n) || n.Component.Raw != nil && vc.isUserComponent(n.Component.Raw)
 	}
 	return false
 }
@@ -383,7 +383,7 @@ func rendersPart(s ir.Stmt) bool {
 		// answered by the tree; what reads it is AnalyzeCommon, and Init()
 		// arms what it found. Nothing is drawn for it here, and a part joined
 		// for one is a blank line in the box.
-		return !ir.IsTimerPrimitive(n.Component)
+		return !ir.IsTimerPrimitive(n.Component.Raw)
 	case *ir.LocalVar:
 		return false
 	case *ir.If, *ir.Match:
@@ -457,7 +457,7 @@ func screenGoesBack(s *ir.NodeInst) ir.Expr {
 func (vc *irViewContext) renderStmt(stmt ir.Stmt, resultVar string) {
 	switch s := stmt.(type) {
 	case *ir.NodeInst:
-		if ir.IsTimerPrimitive(s.Component) {
+		if ir.IsTimerPrimitive(s.Component.Raw) {
 			return // see rendersPart
 		}
 		if btIntrinsic(s) == "Screen" {
@@ -511,7 +511,7 @@ func (vc *irViewContext) renderStmt(stmt ir.Stmt, resultVar string) {
 		// passIndexedIter puts beside a loop -- which the view reads; any other
 		// write has no visual rendering.
 		if id, ok := s.Target.(*ir.Ident); ok {
-			if v, ok := id.Sym.(*ir.Var); ok && v.Synthesized {
+			if v, ok := id.Sym.Raw.(*ir.Var); ok && v.Synthesized {
 				vc.emitIRStmt(s)
 			}
 		}
@@ -678,7 +678,7 @@ func (vc *irViewContext) renderNode(n *ir.NodeInst, resultVar string) {
 	}
 
 	// User component — call render method
-	if n.Component != nil && vc.isUserComponent(n.Component) {
+	if n.Component.Raw != nil && vc.isUserComponent(n.Component.Raw) {
 		vc.renderUserComponent(n, resultVar)
 		return
 	}
@@ -697,8 +697,8 @@ func (vc *irViewContext) renderNode(n *ir.NodeInst, resultVar string) {
 		return
 	}
 
-	if codegen.DeclinesNode(n.Component) {
-		vc.ctx.Fail(codegen.UnimplementedNode(n.Component, n.AST, n.Name, "bubbletea"))
+	if codegen.DeclinesNode(n.Component.Raw) {
+		vc.ctx.Fail(codegen.UnimplementedNode(n.Component.Raw, n.AST, n.Name, "bubbletea"))
 		return
 	}
 	// A user component pruned from Pkg.Components for an empty body.
@@ -1009,7 +1009,7 @@ func gridded(n *ir.NodeInst) bool {
 func growsWithin(s ir.Stmt) bool {
 	found := false
 	_ = ir.Walk([]ir.Stmt{s}, func(nd ir.Node) error {
-		if n, ok := nd.(*ir.NodeInst); ok && (grows(n) || gridded(n) || componentGrows(n.Component, nil)) {
+		if n, ok := nd.(*ir.NodeInst); ok && (grows(n) || gridded(n) || componentGrows(n.Component.Raw, nil)) {
 			found = true
 			return ir.SkipAll
 		}
@@ -1381,7 +1381,7 @@ func componentGrows(c *ir.Component, seen map[*ir.Component]bool) bool {
 	seen[c] = true
 	found := false
 	_ = ir.Walk(c.Body.Stmts, func(nd ir.Node) error {
-		if n, ok := nd.(*ir.NodeInst); ok && (grows(n) || gridded(n) || componentGrows(n.Component, seen)) {
+		if n, ok := nd.(*ir.NodeInst); ok && (grows(n) || gridded(n) || componentGrows(n.Component.Raw, seen)) {
 			found = true
 			return ir.SkipAll
 		}
@@ -1568,8 +1568,8 @@ func (vc *irViewContext) renderUserComponent(n *ir.NodeInst, resultVar string) {
 	methodName := golang.ComponentRenderMethod(n.Name)
 
 	var args []string
-	if n.Component != nil {
-		for _, p := range n.Component.Props {
+	if n.Component.Raw != nil {
+		for _, p := range n.Component.Raw.Props {
 			propVal := codegen.NodeProp(n, p.Name)
 			if propVal != nil {
 				args = append(args, vc.gc.EvalExpr(propVal))
@@ -1581,10 +1581,10 @@ func (vc *irViewContext) renderUserComponent(n *ir.NodeInst, resultVar string) {
 		}
 	}
 
-	if n.Component != nil {
+	if n.Component.Raw != nil {
 		args = append(args, vc.populationArgs(n, resultVar)...)
 	}
-	if componentGrows(n.Component, nil) {
+	if componentGrows(n.Component.Raw, nil) {
 		args = append(args, extent(vc.availW))
 	}
 

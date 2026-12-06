@@ -22,7 +22,7 @@ func TestKtIRContext_I18nTr(t *testing.T) {
 	keyLit := &ir.Literal{Value: "Hello, {name}!", Type: ir.TypString}
 	argsMap := &ir.MapLitIR{}
 	call := &ir.Call{
-		Func: fn,
+		Func: ir.RefTo(fn),
 		Args: []ir.CallArg{
 			{Value: keyLit},
 			{Value: argsMap},
@@ -41,7 +41,7 @@ func TestKtIRContext_I18nPlural(t *testing.T) {
 	countLit := &ir.Literal{Value: "3", Type: ir.TypInt}
 	formsMap := &ir.MapLitIR{}
 	call := &ir.Call{
-		Func:      fn,
+		Func:      ir.RefTo(fn),
 		Qualifier: &ir.Namespace{Name: "i18n"},
 		Args: []ir.CallArg{
 			{Value: countLit},
@@ -60,7 +60,7 @@ func TestKtIRContext_I18nExactly(t *testing.T) {
 	fn := &ir.Func{Name: "exactly", Intrinsic: "i18n.exactly"}
 	nLit := &ir.Literal{Value: "0", Type: ir.TypInt}
 	call := &ir.Call{
-		Func:      fn,
+		Func:      ir.RefTo(fn),
 		Qualifier: &ir.Namespace{Name: "i18n"},
 		Args: []ir.CallArg{
 			{Value: nLit},
@@ -128,9 +128,9 @@ func TestUnimplementedIntrinsicPanics(t *testing.T) {
 		name string
 		call *ir.Call
 	}{
-		{"plain call", &ir.Call{Func: &ir.Func{Name: "nope", Intrinsic: "NoBackendHasThis"}}},
+		{"plain call", &ir.Call{Func: ir.RefTo(&ir.Func{Name: "nope", Intrinsic: "NoBackendHasThis"})}},
 		{"method call", &ir.Call{
-			Func: &ir.Func{Name: "nope", Receiver: ir.ReceiverNamed("string"), Intrinsic: "NoBackendHasThis"},
+			Func: ir.RefTo(&ir.Func{Name: "nope", Receiver: ir.ReceiverNamed("string"), Intrinsic: "NoBackendHasThis"}),
 			Args: []ir.CallArg{{Value: &ir.Ident{Name: "s", Type: ir.TypString}}},
 		}},
 	} {
@@ -161,7 +161,7 @@ func pluralKeyRef(name string, t *ir.Type) *ir.Ident {
 	return &ir.Ident{
 		Name:      name,
 		Type:      t,
-		Sym:       &ir.Var{Name: name, Type: t, IsConst: true},
+		Sym:       ir.SymRef(&ir.Var{Name: name, Type: t, IsConst: true}),
 		Qualifier: &ir.Namespace{Name: "i18n"},
 	}
 }

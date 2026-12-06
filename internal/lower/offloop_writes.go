@@ -43,7 +43,7 @@ func lowerOffLoopWrites(pkg *ir.Package, caps Features, _ Options) error {
 	w := &offLoopWrites{state: collectReactiveVars(pkg)}
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		c, ok := n.(*ir.Call)
-		if !ok || c.Func == nil || c.Func.Intrinsic != AsyncStartIntrinsic || len(c.Args) != 1 {
+		if !ok || c.Func.In(pkg) == nil || c.Func.In(pkg).Intrinsic != AsyncStartIntrinsic || len(c.Args) != 1 {
 			return nil
 		}
 		if fn := callbackFunc(c.Args[0].Value); fn != nil {
@@ -84,7 +84,7 @@ func (w *offLoopWrites) block(stmts []ir.Stmt) []ir.Stmt {
 			sym := &ir.Var{Name: name, Type: t, Synthesized: true}
 			out = append(out, &ir.LocalVar{Name: name, Type: t, Init: a.Value, Sym: sym})
 			back := *a
-			back.Value = &ir.Ident{Name: name, Type: t, Sym: sym, Synthesized: true}
+			back.Value = &ir.Ident{Name: name, Type: t, Sym: ir.SymRef(sym), Synthesized: true}
 			post[0] = &back
 		}
 		out = append(out, callStmt(AsyncDoIntrinsic, closure(post)))

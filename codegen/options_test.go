@@ -201,8 +201,8 @@ func TestApplyOptions_BoolConstFromComparison(t *testing.T) {
 			Right: &ir.Literal{Type: ir.TypInt, Value: "0"}},
 	}
 	opts := &ir.StructLit{Fields: []ir.FieldInit{
-		{Name: "minify", Value: &ir.Ident{Name: "true", Sym: yes}},
-		{Name: "quiet", Value: &ir.Ident{Name: "false", Sym: no}},
+		{Name: "minify", Value: &ir.Ident{Name: "true", Sym: ir.SymRef(yes)}},
+		{Name: "quiet", Value: &ir.Ident{Name: "false", Sym: ir.SymRef(no)}},
 	}}
 	var c cfg
 	if err := ApplyOptions(&c, opts); err != nil {
@@ -241,7 +241,7 @@ func TestOptionFieldResolvesAConstValue(t *testing.T) {
 			Right: &ir.Literal{Type: ir.TypInt, Value: "0"}},
 	}
 	opts := &ir.StructLit{Fields: []ir.FieldInit{
-		{Name: "test", Value: &ir.Ident{Name: "true", Sym: yes}},
+		{Name: "test", Value: &ir.Ident{Name: "true", Sym: ir.SymRef(yes)}},
 	}}
 	if !OptionBool(opts, "test") {
 		t.Error("OptionBool did not see the const value")

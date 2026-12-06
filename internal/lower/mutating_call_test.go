@@ -28,10 +28,10 @@ func init() {
 func mutatingCall() *ir.Call {
 	xs := &ir.Var{Name: "xs", Type: ir.ListOf(ir.TypInt)}
 	return &ir.Call{
-		Func: &ir.Func{Name: "mutate", Intrinsic: mutatingID},
+		Func: ir.RefTo(&ir.Func{Name: "mutate", Intrinsic: mutatingID}),
 		Type: ir.TypVoid,
 		Args: []ir.CallArg{
-			{Value: &ir.Ident{Name: "xs", Sym: xs, Type: ir.ListOf(ir.TypInt)}},
+			{Value: &ir.Ident{Name: "xs", Sym: ir.SymRef(xs), Type: ir.ListOf(ir.TypInt)}},
 			{Value: &ir.Literal{Type: ir.TypInt, Value: "1"}},
 		},
 	}

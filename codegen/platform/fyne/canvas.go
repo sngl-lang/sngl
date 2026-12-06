@@ -112,7 +112,7 @@ func (t *fyneTranslator) translateCanvasRedraw(rs *ir.CanvasRedrawStmt) []ir.Stm
 	drawCall := &ir.Call{
 		Type:     ir.TypVoid,
 		Receiver: t.recvIdent(),
-		Func:     &ir.Func{Name: m.DrawName},
+		Func:     ir.RefTo(&ir.Func{Name: m.DrawName}),
 		Args:     []ir.CallArg{{Value: dcField}},
 	}
 	return []ir.Stmt{
@@ -159,7 +159,7 @@ func newCanvasContextCall(w, h int) *ir.Call {
 	return &ir.Call{
 		Type:     canvasCtxType(),
 		Receiver: &ir.Ident{Name: snglCanvasAlias},
-		Func:     &ir.Func{Foreign: ir.Foreign{Path: snglCanvasImportPath, Name: snglCanvasAlias + ".New"}},
+		Func:     ir.RefTo(&ir.Func{Foreign: ir.Foreign{Path: snglCanvasImportPath, Name: snglCanvasAlias + ".New"}}),
 		Args: []ir.CallArg{
 			{Value: &ir.Literal{Type: ir.TypInt, Value: fmt.Sprint(w)}},
 			{Value: &ir.Literal{Type: ir.TypInt, Value: fmt.Sprint(h)}},
@@ -214,13 +214,13 @@ func (t *fyneTranslator) emitCanvasCreate(id string) []ir.Stmt {
 	drawCall := &ir.Call{
 		Type:     ir.TypVoid,
 		Receiver: t.recvIdent(),
-		Func:     &ir.Func{Name: m.DrawName},
+		Func:     ir.RefTo(&ir.Func{Name: m.DrawName}),
 		Args:     []ir.CallArg{{Value: dcField}},
 	}
 	newImg := &ir.Call{
 		Type:     ir.NativeGoPointerOf("canvas.Image"),
 		Receiver: &ir.Ident{Name: "canvas"},
-		Func:     &ir.Func{Foreign: ir.Foreign{Path: "fyne.io/fyne/v2/canvas", Name: "canvas.NewImageFromImage"}},
+		Func:     ir.RefTo(&ir.Func{Foreign: ir.Foreign{Path: "fyne.io/fyne/v2/canvas", Name: "canvas.NewImageFromImage"}}),
 		Args:     []ir.CallArg{{Value: methodCall(dcField, "Result", nil, goImage())}},
 	}
 	out := []ir.Stmt{
@@ -258,12 +258,12 @@ func (t *fyneTranslator) rasterExpr(m *canvasMeta, w, h int) ir.Expr {
 	ph := &ir.Param{Name: "ph", Type: ir.TypInt}
 	ctxType := ir.NativeGoPointerOf(snglCanvasAlias + ".Context")
 	ctx := &ir.Var{Name: "ctx", Type: ctxType, Synthesized: true}
-	ctxRef := func() ir.Expr { return &ir.Ident{Name: ctx.Name, Type: ctxType, Sym: ctx} }
+	ctxRef := func() ir.Expr { return &ir.Ident{Name: ctx.Name, Type: ctxType, Sym: ir.SymRef(ctx)} }
 	recv := t.gc.RecvRef()
 	surface := &ir.Select{Operand: recv, Field: canvasSurfaceField(m.ID), Type: ir.NativeGoNamed(snglCanvasAlias + ".Surface")}
 	begin := methodCall(surface, "Begin", []ir.Expr{
-		&ir.Ident{Name: pw.Name, Type: ir.TypInt, Sym: pw},
-		&ir.Ident{Name: ph.Name, Type: ir.TypInt, Sym: ph},
+		&ir.Ident{Name: pw.Name, Type: ir.TypInt, Sym: ir.SymRef(pw)},
+		&ir.Ident{Name: ph.Name, Type: ir.TypInt, Sym: ir.SymRef(ph)},
 		&ir.Literal{Type: ir.TypInt, Value: fmt.Sprint(w)},
 		&ir.Literal{Type: ir.TypInt, Value: fmt.Sprint(h)},
 		&ir.Literal{Type: ir.TypString, Value: m.Scaling},
@@ -324,7 +324,7 @@ func newFyneSizeCall(w, h int) *ir.Call {
 	return &ir.Call{
 		Type:     ir.NativeGoNamed("fyne.Size"),
 		Receiver: &ir.Ident{Name: "fyne"},
-		Func:     &ir.Func{Foreign: ir.Foreign{Path: "fyne.io/fyne/v2", Name: "fyne.NewSize"}},
+		Func:     ir.RefTo(&ir.Func{Foreign: ir.Foreign{Path: "fyne.io/fyne/v2", Name: "fyne.NewSize"}}),
 		Args: []ir.CallArg{
 			{Value: &ir.Literal{Type: ir.TypInt, Value: fmt.Sprint(w)}},
 			{Value: &ir.Literal{Type: ir.TypInt, Value: fmt.Sprint(h)}},

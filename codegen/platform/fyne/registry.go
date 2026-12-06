@@ -127,10 +127,10 @@ func propRenames(comp *ir.Component, node *ir.NodeInst) map[string]string {
 	out := map[string]string{}
 	for _, arg := range node.Props {
 		id, ok := arg.Value.(*ir.Ident)
-		if !ok || id.Sym == nil {
+		if !ok || id.Sym.Raw == nil {
 			continue
 		}
-		if name, isProp := own[id.Sym]; isProp {
+		if name, isProp := own[id.Sym.Raw]; isProp {
 			out[name] = arg.Name
 		}
 	}
@@ -216,16 +216,16 @@ func fynePrimitiveNodes(stmts []ir.Stmt) []*ir.NodeInst {
 	var walk func([]ir.Stmt)
 	walk = func(s []ir.Stmt) {
 		codegen.WalkVisualTree(s, func(n *ir.NodeInst, _ int) bool {
-			if n.Component == nil {
+			if n.Component.Raw == nil {
 				return false
 			}
-			if fynePrimitive(n.Component) != "" {
+			if fynePrimitive(n.Component.Raw) != "" {
 				out = append(out, n)
 				return false
 			}
-			if !seen[n.Component] {
-				seen[n.Component] = true
-				walk(n.Component.Stmts)
+			if !seen[n.Component.Raw] {
+				seen[n.Component.Raw] = true
+				walk(n.Component.Raw.Stmts)
 			}
 			return false
 		})

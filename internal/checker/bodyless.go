@@ -162,11 +162,11 @@ func (c *checker) reachedLibComponents() map[*ir.Component]bool {
 	reach := func(root any) {
 		ir.Walk(root, func(n ir.Node) error { //nolint:errcheck // the visit never fails
 			ni, ok := n.(*ir.NodeInst)
-			if !ok || ni.Component == nil || used[ni.Component] {
+			if !ok || ni.Component.In(c.pkg) == nil || used[ni.Component.In(c.pkg)] {
 				return nil
 			}
-			used[ni.Component] = true
-			queue = append(queue, ni.Component)
+			used[ni.Component.In(c.pkg)] = true
+			queue = append(queue, ni.Component.In(c.pkg))
 			return nil
 		})
 	}
@@ -218,7 +218,7 @@ func (c *checker) bodiesBuiltFor(comp *ir.Component, targets []ir.StaticTarget) 
 // is its generator's, so with no command to write it has no body to give --
 // `{}` would say it renders nothing -- and is exempt as a family is.
 func isTargetNode(comp *ir.Component) bool {
-	return ir.TargetTier(comp.Family) != ""
+	return ir.TargetTier(comp.Family.Raw) != ""
 }
 
 // emittedFamily is ir.EmittedFamily asked during the check, when a program's

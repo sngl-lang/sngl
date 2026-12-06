@@ -22,7 +22,7 @@ func TestPlatformEmitterAnswersWhereTheLanguageCannot(t *testing.T) {
 		return "drawn()", nil
 	})
 
-	call := &ir.Call{Func: &ir.Func{Name: "p", Intrinsic: id}}
+	call := &ir.Call{Func: ir.RefTo(&ir.Func{Name: "p", Intrinsic: id})}
 	tr := func(ir.Expr) string { return "" }
 
 	// The language alone cannot answer it.

@@ -44,7 +44,7 @@ func imageSpecFor(tag string, props map[string]ir.Expr) *fyneSpec {
 }
 
 func isImageDrawing(n *ir.NodeInst) bool {
-	return n != nil && n.Component != nil && n.Component.Name == imageDrawingTag && fynePrimitive(n.Component) != ""
+	return n != nil && n.Component.Raw != nil && n.Component.Raw.Name == imageDrawingTag && fynePrimitive(n.Component.Raw) != ""
 }
 
 // emitImageDrawingCreate is a drawn source: the source, and the picture its
@@ -76,7 +76,7 @@ func (t *fyneTranslator) paintImageDrawing(m *canvasMeta) []ir.Stmt {
 		&ir.CallStmt{Call: &ir.Call{
 			Type:     ir.TypVoid,
 			Receiver: t.recvIdent(),
-			Func:     &ir.Func{Name: m.DrawName},
+			Func:     ir.RefTo(&ir.Func{Name: m.DrawName}),
 			Args:     []ir.CallArg{{Value: dcField}},
 		}},
 		&ir.CallStmt{Call: methodCall(t.canvasFieldRef(m), "SetImage", []ir.Expr{methodCall(dcField, "Result", nil, goImage())}, ir.TypVoid)},

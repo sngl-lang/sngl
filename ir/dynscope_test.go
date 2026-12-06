@@ -100,15 +100,15 @@ func bindersPackage() (*Package, map[string]*ContextRead) {
 	depth := &Context{Name: "depth", Default: &Literal{Type: TypInt, Value: "0"}}
 	tone := &Context{Name: "tone", Default: &Literal{Type: TypString, Value: "a"}}
 	reads := map[string]*ContextRead{
-		"tone=b depth=5": {Ref: tone},
-		"depth=5":        {Ref: depth},
-		"depth=0":        {Ref: depth},
-		"tone=a":         {Ref: tone},
-		"tone=t":         {Ref: tone},
-		"tone=t later":   {Ref: tone},
+		"tone=b depth=5": {Ref: RefTo(tone)},
+		"depth=5":        {Ref: RefTo(depth)},
+		"depth=0":        {Ref: RefTo(depth)},
+		"tone=a":         {Ref: RefTo(tone)},
+		"tone=t":         {Ref: RefTo(tone)},
+		"tone=t later":   {Ref: RefTo(tone)},
 	}
 	list := &Component{Name: "list", Stmts: []Stmt{
-		&ContextProvider{Ref: tone, Value: &Literal{Type: TypString, Value: "b"}, Children: []Stmt{
+		&ContextProvider{Ref: RefTo(tone), Value: &Literal{Type: TypString, Value: "b"}, Children: []Stmt{
 			&SlotInst{Rest: true},
 		}},
 	}}
@@ -116,8 +116,8 @@ func bindersPackage() (*Package, map[string]*ContextRead) {
 	test := &Func{Name: "testIt", IsTest: true, Block: []Stmt{
 		&Return{Value: reads["tone=a"]},
 		&If{Body: []Stmt{
-			&CallStmt{Call: &Call{Func: setContext, Args: []CallArg{
-				{Value: &ContextRead{Ref: tone}},
+			&CallStmt{Call: &Call{Func: RefTo(setContext), Args: []CallArg{
+				{Value: &ContextRead{Ref: RefTo(tone)}},
 				{Value: &Literal{Type: TypString, Value: "t"}},
 			}}},
 			&Return{Value: reads["tone=t"]},
@@ -132,8 +132,8 @@ func bindersPackage() (*Package, map[string]*ContextRead) {
 		Funcs:      []*Func{test},
 		Body: []Stmt{
 			&Return{Value: reads["depth=0"]},
-			&ContextProvider{Ref: depth, Value: &Literal{Type: TypInt, Value: "5"}, Children: []Stmt{
-				&NodeInst{Component: list, Children: []Stmt{
+			&ContextProvider{Ref: RefTo(depth), Value: &Literal{Type: TypInt, Value: "5"}, Children: []Stmt{
+				&NodeInst{Component: RefTo(list), Children: []Stmt{
 					&Return{Value: reads["tone=b depth=5"]},
 				}},
 				&Return{Value: reads["depth=5"]},
@@ -189,7 +189,7 @@ func TestDynScopeKey(t *testing.T) {
 		return &Binary{Left: l, Right: &Literal{Type: TypInt, Value: "1"}}
 	}
 	a := DynScope{}.Bind(mode, plus(&Literal{Type: TypInt, Value: "1"}))
-	b := DynScope{}.Bind(other, &Literal{Type: TypInt, Value: "1"}).Bind(mode, plus(&ContextRead{Ref: other}))
+	b := DynScope{}.Bind(other, &Literal{Type: TypInt, Value: "1"}).Bind(mode, plus(&ContextRead{Ref: RefTo(other)}))
 	c := DynScope{}.Bind(mode, plus(&Literal{Type: TypInt, Value: "2"}))
 	ctxs := []*Context{mode}
 	if a.Key(ctxs) != b.Key(ctxs) {

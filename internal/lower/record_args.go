@@ -31,7 +31,7 @@ func RecordArgs(pkg *ir.Package) error {
 		if !ok {
 			return e, nil
 		}
-		i := ir.RecordArg(call.Func)
+		i := ir.RecordArg(call.Func.In(pkg))
 		if i < 0 || i >= len(call.Args) {
 			return e, nil
 		}
@@ -67,7 +67,7 @@ func recordLiteral(v ir.Expr) *ir.StructLit {
 	if !isPlainPath(v) {
 		site = ir.NewSpreadID()
 	}
-	lit := &ir.StructLit{Type: t, Def: sd}
+	lit := &ir.StructLit{Type: t, Def: ir.RefTo(sd)}
 	for _, f := range sd.Fields {
 		ft := f.Type
 		if bindings != nil {

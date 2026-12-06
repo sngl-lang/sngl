@@ -135,11 +135,11 @@ func (b *builtinMethods) visit(root any) error {
 		}
 		// The call may name the checked function -- a body spliced from the
 		// library does -- and what is renamed and listed is the build's.
-		call.Func = ir.Of(b.pkg, call.Func)
-		if !promotableBuiltinMethod(call.Func) || b.promoted[call.Func] {
+		call.Func = ir.RefTo(ir.Of(b.pkg, call.Func.In(b.pkg)))
+		if !promotableBuiltinMethod(call.Func.In(b.pkg)) || b.promoted[call.Func.In(b.pkg)] {
 			return nil
 		}
-		fn := call.Func
+		fn := call.Func.In(b.pkg)
 		b.promoted[fn] = true
 		fn.Name = "__" + fn.RecvName() + "_" + fn.Name
 		fn.Receiver = nil
@@ -165,22 +165,22 @@ func (b *builtinMethods) rewrite(e ir.Expr) (ir.Expr, error) {
 	}
 	// A call made from a name the scope answered -- BoundCall's, below --
 	// names the checked function; the build's is what is inlined or listed.
-	call.Func = ir.Of(b.pkg, call.Func)
+	call.Func = ir.RefTo(ir.Of(b.pkg, call.Func.In(b.pkg)))
 	if formatted, ok := ir.BoundCall(b.scope, call); ok {
 		return b.rewrite(formatted)
 	}
 	// An enum's or a unit's format the compiler declared is declared by no
 	// output either, and is the text the target writes for the value.
-	if ir.IsDefaultFormat(call.Func) && len(call.Args) == 1 {
+	if ir.IsDefaultFormat(call.Func.In(b.pkg)) && len(call.Args) == 1 {
 		return &ir.Conversion{Type: call.Type, Operand: call.Args[0].Value}, nil
 	}
-	if promotableBuiltinMethod(call.Func) || b.frozen && inlinableBuiltinMethod(call.Func) {
+	if promotableBuiltinMethod(call.Func.In(b.pkg)) || b.frozen && inlinableBuiltinMethod(call.Func.In(b.pkg)) {
 		if inlined := inlineSettled(call, 0); inlined != nil {
 			return inlined, nil
 		}
 	}
 	if cp := b.instance(call); cp != nil {
-		call.Func = cp
+		call.Func = ir.RefTo(cp)
 		call.ReceiverArg = false
 	}
 	return e, nil
@@ -209,7 +209,7 @@ func genericBuiltinReceiver(fn *ir.Func) *ir.Param {
 // receiver binds, made the first time one is asked for; nil for any other
 // call, and for one whose receiver is still generic.
 func (b *builtinMethods) instance(call *ir.Call) *ir.Func {
-	fn := call.Func
+	fn := call.Func.In(b.pkg)
 	recvParam := genericBuiltinReceiver(fn)
 	if recvParam == nil || len(fn.TypeParams) > 0 ||
 		fn.PkgPath() == "" || fn.Intrinsic != "" || fn.Foreign.Path != "" || len(fn.Block) == 0 ||
@@ -249,9 +249,9 @@ func (b *builtinMethods) packTypes() {
 	ir.RewriteTypes(b.pkg, b.packType)
 	_ = ir.Walk(b.pkg, func(n ir.Node) error {
 		// A literal names its declaration as well as its type.
-		if lit, ok := n.(*ir.StructLit); ok && (lit.Def == nil || lit.Def.Builtin == ir.BuiltinFormatArgs) {
+		if lit, ok := n.(*ir.StructLit); ok && (lit.Def.In(b.pkg) == nil || lit.Def.In(b.pkg).Builtin == ir.BuiltinFormatArgs) {
 			if sd := ir.AnonStructDef(lit.Type); sd != nil {
-				lit.Def = sd
+				lit.Def = ir.RefTo(sd)
 			}
 		}
 		return nil
@@ -295,7 +295,7 @@ func (b *builtinMethods) packType(t *ir.Type) *ir.Type {
 // that is not a path or a literal would be read other than once. A library
 // helper it calls in turn is inlined the same way, or left for passLibFuncs.
 func inlineSettled(call *ir.Call, depth int) ir.Expr {
-	fn := call.Func
+	fn := call.Func.Raw
 	if depth > 8 || fn == nil || fn.PkgPath() == "" || fn.Intrinsic != "" || fn.Foreign.Path != "" ||
 		len(fn.TypeParams) > 0 || len(fn.RecvTypeParams) > 0 || fn.RecvParam != nil || len(fn.Block) != 1 {
 		return nil
@@ -332,7 +332,7 @@ func inlineSettled(call *ir.Call, depth int) ir.Expr {
 	reads := map[*ir.Param]int{}
 	_ = ir.WalkExprs(body, func(e ir.Expr) error {
 		if id, ok := e.(*ir.Ident); ok {
-			if p, ok := id.Sym.(*ir.Param); ok {
+			if p, ok := id.Sym.Raw.(*ir.Param); ok {
 				reads[p]++
 			}
 		}
@@ -344,7 +344,7 @@ func inlineSettled(call *ir.Call, depth int) ir.Expr {
 		}
 	}
 	return rewriteExpr(substitute(body, args), func(e ir.Expr) (ir.Expr, error) {
-		if c, ok := e.(*ir.Call); ok && c != call && c.Func != nil && !c.Func.IsMethod() {
+		if c, ok := e.(*ir.Call); ok && c != call && c.Func.Raw != nil && !c.Func.Raw.IsMethod() {
 			if inlined := inlineSettled(c, depth+1); inlined != nil {
 				return inlined, nil
 			}
@@ -357,7 +357,7 @@ func inlineSettled(call *ir.Call, depth int) ir.Expr {
 func substitute(e ir.Expr, subs map[*ir.Param]ir.Expr) ir.Expr {
 	return rewriteExpr(e, func(x ir.Expr) (ir.Expr, error) {
 		if id, ok := x.(*ir.Ident); ok {
-			if p, ok := id.Sym.(*ir.Param); ok && subs[p] != nil {
+			if p, ok := id.Sym.Raw.(*ir.Param); ok && subs[p] != nil {
 				return ir.CloneExprSharingDecls(subs[p]), ir.SkipDir
 			}
 		}

@@ -17,7 +17,7 @@ func init() {
 func UsesSQL(pkg *ir.Package) bool {
 	found := false
 	_ = ir.Walk(pkg, func(n ir.Node) error {
-		if c, ok := n.(*ir.Call); ok && ir.IsSQL(c.Func) {
+		if c, ok := n.(*ir.Call); ok && ir.IsSQL(c.Func.In(pkg)) {
 			found = true
 			return ir.SkipAll
 		}
@@ -29,7 +29,7 @@ func UsesSQL(pkg *ir.Package) bool {
 // sqlCall renders a call of sql.query or sql.exec over SnglSql, a suspend
 // function made where its caller waits for it.
 func (kc *KtIRContext) sqlCall(n *ir.Call) (string, bool) {
-	if n == nil || !ir.IsSQL(n.Func) {
+	if n == nil || !ir.IsSQL(n.Func.Raw) {
 		return "", false
 	}
 	arg := func(name, none string) string {
@@ -53,7 +53,7 @@ func (kc *KtIRContext) sqlCall(n *ir.Call) (string, bool) {
 		kc.EvalExpr(codegen.ResultFailedCode(n.Type, "server", msg, codegen.HostValue("__s.code", str))),
 		kc.EvalExpr(codegen.ResultFailed(n.Type, "transport", msg)))
 	src, text, args := arg("source", `""`), arg("text", `""`), arg("args", `"[]"`)
-	if n.Func.Intrinsic == ir.SQLQueryIntrinsic {
+	if n.Func.Raw.Intrinsic == ir.SQLQueryIntrinsic {
 		ok := kc.EvalExpr(codegen.ResultOK(n.Type, codegen.HostValue("__s.rows", str)))
 		return fmt.Sprintf("run { val __s = SnglSql.query(%s, %s, %s, %s, %s, %s, %s); if (__s.failed) (%s) else %s }",
 			engine, src, text, args, arg("columns", "emptyList()"), arg("kinds", "emptyList()"), life, failed, ok), true

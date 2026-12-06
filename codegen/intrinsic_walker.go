@@ -227,7 +227,7 @@ func walkOne(ctx context.Context, s ir.Stmt, t IntrinsicTranslator) []ir.Stmt {
 			// returns nothing, so the lowering emits the call rather than an
 			// assignment back to the slot; the Assign arm below still answers
 			// the older shape.
-			if n.Call.Func != nil && n.Call.Func.Intrinsic == "list.push" && len(n.Call.Args) == 2 {
+			if n.Call.Func.Raw != nil && n.Call.Func.Raw.Intrinsic == "list.push" && len(n.Call.Args) == 2 {
 				if id, ok := n.Call.Args[0].Value.(*ir.Ident); ok && id.Synthesized {
 					if v := resolveSlotVar(id); v != nil {
 						return t.OnSlotAppend(ctx, v, n.Call.Args[1].Value)
@@ -261,7 +261,7 @@ func walkOne(ctx context.Context, s ir.Stmt, t IntrinsicTranslator) []ir.Stmt {
 			// The older append shape, `__slotN = list.push(__slotN, x)`. Both
 			// reach OnSlotAppend: which one a build emits depends on whether
 			// its `push` returns the list or nothing.
-			if call, ok := n.Value.(*ir.Call); ok && call.Func != nil && call.Func.Intrinsic == "list.push" && len(call.Args) == 2 {
+			if call, ok := n.Value.(*ir.Call); ok && call.Func.Raw != nil && call.Func.Raw.Intrinsic == "list.push" && len(call.Args) == 2 {
 				if v := resolveSlotVar(id); v != nil {
 					return t.OnSlotAppend(ctx, v, call.Args[1].Value)
 				}
@@ -612,7 +612,7 @@ func resolveSlotVar(id *ir.Ident) *ir.Var {
 	if !ir.IsSlotVarName(id.Name) {
 		return nil
 	}
-	if v, ok := id.Sym.(*ir.Var); ok {
+	if v, ok := id.Sym.Raw.(*ir.Var); ok {
 		return v
 	}
 	if id.Synthesized {
@@ -622,7 +622,7 @@ func resolveSlotVar(id *ir.Ident) *ir.Var {
 }
 
 func isLowerIntrinsic(call *ir.Call, name string) bool {
-	return call != nil && call.Func != nil && call.Func.Intrinsic == name
+	return call != nil && call.Func.Raw != nil && call.Func.Raw.Intrinsic == name
 }
 
 func extractStringLit(e ir.Expr) (string, bool) {

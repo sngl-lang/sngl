@@ -79,7 +79,7 @@ func (si *slotInstance) keyed() bool { return si.key != nil }
 // One site instantiates one component, so the registry is typed: a host with
 // no runtime types does not care, and Go cannot call a setter through `any`.
 func (st *reactivityState) newSlotInstance(node *ir.NodeInst) *slotInstance {
-	key, comp := node.Key, node.Component
+	key, comp := node.Key, node.Component.In(st.pkg)
 	n := st.instCounter
 	st.instCounter++
 	name := func(suffix string) string { return "__inst" + strconv.Itoa(n) + suffix }
@@ -170,7 +170,7 @@ func (st *reactivityState) destroyHeld() {
 		for _, a := range st.anchors[comp] {
 			after = append(after, &ir.CallStmt{Call: &ir.Call{
 				Type: ir.TypVoid,
-				Func: nodeOpFunc(ir.NodeOpSlotAnchor),
+				Func: ir.RefTo(nodeOpFunc(ir.NodeOpSlotAnchor)),
 				Args: []ir.CallArg{{Value: &ir.Literal{Type: ir.TypNull, Value: "null"}}, {Value: varRef(a)}},
 			}})
 		}
@@ -243,7 +243,7 @@ func (st *reactivityState) emptyRegistry(si *slotInstance) []ir.Stmt {
 	destroy := func(inst ir.Expr) ir.Stmt {
 		return &ir.CallStmt{Call: &ir.Call{
 			Type: ir.TypVoid,
-			Func: st.intrinsics[ir.NodeOpDestroyComponent],
+			Func: ir.RefTo(st.intrinsics[ir.NodeOpDestroyComponent]),
 			Args: []ir.CallArg{{Value: inst}},
 		}}
 	}
@@ -254,7 +254,7 @@ func (st *reactivityState) emptyRegistry(si *slotInstance) []ir.Stmt {
 		loop = &ir.For{
 			Key: k.Name, KeySym: k, Value: v.Name, ValueSym: v,
 			Iter: varRef(si.live), ElemType: si.elem,
-			Body: []ir.Stmt{destroy(&ir.Ident{Name: v.Name, Type: si.elem, Sym: v, Synthesized: true})},
+			Body: []ir.Stmt{destroy(&ir.Ident{Name: v.Name, Type: si.elem, Sym: ir.SymRef(v), Synthesized: true})},
 		}
 	} else {
 		i := &ir.LoopVar{Name: si.live.Name + "_di", Type: ir.TypInt}
@@ -270,7 +270,7 @@ func (st *reactivityState) emptyRegistry(si *slotInstance) []ir.Stmt {
 						Left:  callListLength(varRef(si.live)),
 						Right: intLiteralLit(1),
 					},
-					Right: &ir.Ident{Name: i.Name, Type: ir.TypInt, Sym: i, Synthesized: true},
+					Right: &ir.Ident{Name: i.Name, Type: ir.TypInt, Sym: ir.SymRef(i), Synthesized: true},
 				}},
 				destroy(&ir.Index{Type: si.elem, Operand: varRef(si.live), Idx: varRef(j)}),
 			},
@@ -300,12 +300,12 @@ func funcNamed(funcs []*ir.Func, name string) *ir.Func {
 // site that binds only constants lowering exactly as it did before the mark
 // existed.
 func constructProps(n *ir.NodeInst) []*ir.Arg {
-	if n == nil || n.Component == nil {
+	if n == nil || n.Component.Raw == nil {
 		return nil
 	}
 	var out []*ir.Arg
 	for i, p := range n.Props {
-		if p.Name == "" || !propIsConstruct(n.Component, p.Name) {
+		if p.Name == "" || !propIsConstruct(n.Component.Raw, p.Name) {
 			continue
 		}
 		if _, ok := p.Value.(*ir.Literal); ok {
@@ -371,7 +371,7 @@ func emptyOf(t *ir.Type) ir.Expr {
 }
 
 func varRef(v *ir.Var) *ir.Ident {
-	return &ir.Ident{Name: v.Name, Type: v.Type, Sym: v, Synthesized: true}
+	return &ir.Ident{Name: v.Name, Type: v.Type, Sym: ir.SymRef(v), Synthesized: true}
 }
 
 // open is the bookkeeping a render starts with: somewhere to describe into,
@@ -443,7 +443,7 @@ func (st *reactivityState) claimKey(si *slotInstance) (*ir.Var, []ir.Stmt) {
 func callMapGet(m, key, def ir.Expr, valueType *ir.Type) *ir.Call {
 	return &ir.Call{
 		Type:      valueType,
-		Func:      ir.IntrinsicMethod("get", "map.get", m.ExprType(), valueType),
+		Func:      ir.RefTo(ir.IntrinsicMethod("get", "map.get", m.ExprType(), valueType)),
 		Args:      []ir.CallArg{{Value: m}, {Value: key}, {Value: def}},
 		ErrorMode: ir.ErrorNone,
 	}
@@ -453,7 +453,7 @@ func callMapGet(m, key, def ir.Expr, valueType *ir.Type) *ir.Call {
 func callMapContains(m, key ir.Expr, valueType *ir.Type) *ir.Call {
 	return &ir.Call{
 		Type: ir.TypBool,
-		Func: ir.IntrinsicMethod("contains", "map.contains", m.ExprType(), ir.TypBool),
+		Func: ir.RefTo(ir.IntrinsicMethod("contains", "map.contains", m.ExprType(), ir.TypBool)),
 		Args: []ir.CallArg{{Value: m}, {Value: key}},
 	}
 }
@@ -554,15 +554,15 @@ func (st *reactivityState) reuseOrCreate(si *slotInstance, n *ir.NodeInst, declS
 		// anything else arriving here is a routing nothing in the compiler
 		// answers, so it is reported rather than built into a program that
 		// ignores the write.
-		if !componentAbsorbs(n.Component, p.Name) {
-			if !propIsConstruct(n.Component, p.Name) && !propIsConst(n.Component, p.Name) {
-				st.failf(p.NamePos, "prop %q of component %s can neither be written after construction nor rebuild the instance; mark it #[construct] if it is read only while the instance is built", p.Name, n.Component.Name)
+		if !componentAbsorbs(n.Component.In(st.pkg), p.Name) {
+			if !propIsConstruct(n.Component.In(st.pkg), p.Name) && !propIsConst(n.Component.In(st.pkg), p.Name) {
+				st.failf(p.NamePos, "prop %q of component %s can neither be written after construction nor rebuild the instance; mark it #[construct] if it is read only while the instance is built", p.Name, n.Component.In(st.pkg).Name)
 			}
 			continue
 		}
 		reuse = append(reuse, &ir.CallStmt{Call: &ir.Call{
 			Type: ir.TypVoid,
-			Func: st.intrinsics[ir.NodeOpUpdateComponent],
+			Func: ir.RefTo(st.intrinsics[ir.NodeOpUpdateComponent]),
 			Args: []ir.CallArg{
 				{Value: curRef()},
 				{Value: &ir.Literal{Type: ir.TypString, Value: p.Name}},
@@ -592,7 +592,7 @@ func (st *reactivityState) reuseOrCreate(si *slotInstance, n *ir.NodeInst, declS
 		Cond: has(),
 		Body: []ir.Stmt{&ir.CallStmt{Call: &ir.Call{
 			Type: ir.TypVoid,
-			Func: st.intrinsics[ir.NodeOpDestroyComponent],
+			Func: ir.RefTo(st.intrinsics[ir.NodeOpDestroyComponent]),
 			Args: []ir.CallArg{{Value: held()}},
 		}}},
 	}
@@ -701,10 +701,10 @@ func (si *slotInstance) reusable(has func() ir.Expr, entry func(*ir.Var) ir.Expr
 func (st *reactivityState) recreateStatic(n *ir.NodeInst, declSt *declarativeState, rewrite map[ir.Symbol]ir.Expr) []ir.Stmt {
 	n1 := strconv.Itoa(st.instCounter)
 	st.instCounter++
-	elem := instanceTypeOf(n.Component)
+	elem := instanceTypeOf(n.Component.In(st.pkg))
 	cur := &ir.Var{Name: n.ID, Type: elem, Synthesized: true}
 	fresh := &ir.Var{Name: n.ID + "__re" + n1, Type: elem, Synthesized: true}
-	root := rendersAsType(n.Component, declSt.hosted)
+	root := rendersAsType(n.Component.In(st.pkg), declSt.hosted)
 	freshEl := &ir.Var{Name: fresh.Name + ir.InstanceRootSuffix, Type: root, Synthesized: true}
 	prevEl := &ir.Var{Name: n.ID + "__prev" + n1 + ir.InstanceRootSuffix, Type: root, Synthesized: true}
 
@@ -712,7 +712,7 @@ func (st *reactivityState) recreateStatic(n *ir.NodeInst, declSt *declarativeSta
 	// what a platform binds the name to is its answer.
 	place := handleRef(ir.InstancePlaceName(n.ID), root)
 	elRef := func(v *ir.Var) ir.Expr {
-		return &ir.Ident{Name: v.Name, Type: v.Type, IsElementRef: true, Sym: v, Synthesized: true}
+		return &ir.Ident{Name: v.Name, Type: v.Type, IsElementRef: true, Sym: ir.SymRef(v), Synthesized: true}
 	}
 	// The instance is named rather than a symbol's: the position's var is
 	// the build's, which a handler reaches by name, and a symbol of its own
@@ -726,18 +726,18 @@ func (st *reactivityState) recreateStatic(n *ir.NodeInst, declSt *declarativeSta
 		}
 		return &ir.LocalVar{Name: el.Name, Type: el.Type, Sym: el, Init: &ir.Call{
 			Type: el.Type,
-			Func: st.intrinsics[ir.NodeOpComponentRoot],
+			Func: ir.RefTo(st.intrinsics[ir.NodeOpComponentRoot]),
 			Args: args,
 		}}
 	}
 	var key ir.Expr
-	if k := n.Prop(ir.CopyProp); k != nil && n.Component.KeyedCopy {
+	if k := n.Prop(ir.CopyProp); k != nil && n.Component.In(st.pkg).KeyedCopy {
 		key = deepCloneExpr(k)
 	}
 	op := func(name string, args ...ir.Expr) ir.Stmt {
 		call := &ir.Call{
 			Type: ir.TypVoid,
-			Func: st.intrinsics[name],
+			Func: ir.RefTo(st.intrinsics[name]),
 		}
 		for _, a := range args {
 			call.Args = append(call.Args, ir.CallArg{Value: a})
@@ -748,7 +748,7 @@ func (st *reactivityState) recreateStatic(n *ir.NodeInst, declSt *declarativeSta
 	// The props the new instance is built from are this render's, rewritten
 	// the way every other updater expression is: inside a lifted body a read
 	// of a captured cell goes through the state struct.
-	built := &ir.NodeInst{ID: n.ID, Component: n.Component}
+	built := &ir.NodeInst{ID: n.ID, Component: ir.RefTo(n.Component.In(st.pkg))}
 	for _, p := range n.Props {
 		if p.Name == "" {
 			continue
@@ -804,13 +804,13 @@ func (st *reactivityState) closeSlotInstance(si *slotInstance) []ir.Stmt {
 						Left:  callListLength(varRef(si.live)),
 						Right: intLiteralLit(1),
 					},
-					Right: &ir.Ident{Name: loop.Name, Type: ir.TypInt, Sym: loop, Synthesized: true},
+					Right: &ir.Ident{Name: loop.Name, Type: ir.TypInt, Sym: ir.SymRef(loop), Synthesized: true},
 				}},
 				&ir.If{
 					Cond: &ir.Binary{Type: ir.TypBool, Op: ast.BinGte, Left: varRef(jSym), Right: varRef(si.idx)},
 					Body: []ir.Stmt{&ir.CallStmt{Call: &ir.Call{
 						Type: ir.TypVoid,
-						Func: st.intrinsics[ir.NodeOpDestroyComponent],
+						Func: ir.RefTo(st.intrinsics[ir.NodeOpDestroyComponent]),
 						Args: []ir.CallArg{{Value: &ir.Index{
 							Type:    si.elem,
 							Operand: varRef(si.live),
@@ -864,12 +864,12 @@ func (st *reactivityState) closeKeyedSlotInstance(si *slotInstance) []ir.Stmt {
 				Cond: &ir.Unary{
 					Type:    ir.TypBool,
 					Op:      ast.UnaryNot,
-					Operand: callMapContains(varRef(si.next), &ir.Ident{Name: k.Name, Type: ir.TypString, Sym: k, Synthesized: true}, si.elem),
+					Operand: callMapContains(varRef(si.next), &ir.Ident{Name: k.Name, Type: ir.TypString, Sym: ir.SymRef(k), Synthesized: true}, si.elem),
 				},
 				Body: []ir.Stmt{&ir.CallStmt{Call: &ir.Call{
 					Type: ir.TypVoid,
-					Func: st.intrinsics[ir.NodeOpDestroyComponent],
-					Args: []ir.CallArg{{Value: &ir.Ident{Name: v.Name, Type: si.elem, Sym: v, Synthesized: true}}},
+					Func: ir.RefTo(st.intrinsics[ir.NodeOpDestroyComponent]),
+					Args: []ir.CallArg{{Value: &ir.Ident{Name: v.Name, Type: si.elem, Sym: ir.SymRef(v), Synthesized: true}}},
 				}}},
 			}},
 		},
@@ -903,5 +903,5 @@ func componentAbsorbs(comp *ir.Component, prop string) bool {
 // isInstanceNode reports whether a node in a slot body is a component
 // instantiation the build renders at run time.
 func isInstanceNode(n *ir.NodeInst) bool {
-	return n != nil && n.Component != nil && hasRealComponentBody(n.Component)
+	return n != nil && n.Component.Raw != nil && hasRealComponentBody(n.Component.Raw)
 }

@@ -139,7 +139,7 @@ func documentSurface(pkg *ir.Package) (*ir.NodeInst, []ir.Stmt) {
 	var walk func(stmts []ir.Stmt) (*ir.NodeInst, []ir.Stmt)
 	walk = func(stmts []ir.Stmt) (*ir.NodeInst, []ir.Stmt) {
 		for _, s := range stmts {
-			if n, ok := s.(*ir.NodeInst); ok && n.Document && ir.IsSurface(n.Component) {
+			if n, ok := s.(*ir.NodeInst); ok && n.Document && ir.IsSurface(n.Component.In(pkg)) {
 				return n, stmts
 			}
 			for _, b := range ir.TransparentBlocks(s) {
@@ -175,7 +175,7 @@ func bodyAround(body []ir.Stmt, doc *ir.NodeInst) (before, after []ir.Stmt) {
 			case *ir.NodeInst:
 				out = append(out, n)
 			case *ir.CallStmt:
-				if n.Call != nil && n.Call.Func != nil && n.Call.Func.Lowered.SlotRender {
+				if n.Call != nil && n.Call.Func.Raw != nil && n.Call.Func.Raw.Lowered.SlotRender {
 					out = append(out, n)
 				}
 			}
@@ -257,7 +257,7 @@ func documentStack(stmts []ir.Stmt, fold codegen.Fold) (*ir.NodeInst, error) {
 			switch n := s.(type) {
 			case *ir.NodeInst:
 				// A surface shown inside the document navigates in place.
-				if ir.IsSurface(n.Component) {
+				if ir.IsSurface(n.Component.Raw) {
 					continue
 				}
 				if holdsPages(n.Children) {
@@ -458,7 +458,7 @@ func writesNodeOf(target ir.Expr, ids map[string]bool) bool {
 		case *ir.Index:
 			target = x.Operand
 		case *ir.Ident:
-			v, handle := x.Sym.(*ir.Var)
+			v, handle := x.Sym.Raw.(*ir.Var)
 			return (x.IsElementRef || handle && v.NodeHandle) && ids[x.Name]
 		default:
 			return false

@@ -17,14 +17,14 @@ func KeepLocalsRead(value ir.Expr) []ir.Stmt {
 		if !ok || !id.Synthesized {
 			return nil
 		}
-		v, ok := id.Sym.(*ir.Var)
+		v, ok := id.Sym.Raw.(*ir.Var)
 		if !ok || !v.Synthesized || seen[v] {
 			return nil
 		}
 		seen[v] = true
 		out = append(out, &ir.Assign{
 			Target: &ir.Ident{Name: "_", Type: id.Type, Synthesized: true},
-			Value:  &ir.Ident{Name: id.Name, Type: id.Type, Sym: v, Synthesized: true},
+			Value:  &ir.Ident{Name: id.Name, Type: id.Type, Sym: ir.SymRef(v), Synthesized: true},
 		})
 		return nil
 	})

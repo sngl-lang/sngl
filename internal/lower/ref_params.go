@@ -220,15 +220,15 @@ func (rp *refParams) writes(body []ir.Stmt, p *ir.Param) bool {
 		case *ir.For:
 			found = found || (x.RefElem && rootedAtSym(x.Iter, p))
 		case *ir.Call:
-			if x.Func == nil {
+			if x.Func.In(rp.pkg) == nil {
 				break
 			}
-			if x.Func.Intrinsic != "" && len(x.Args) > 0 && rootedAtSym(x.Args[0].Value, p) {
-				if def, ok := ir.IntrinsicByName(x.Func.Intrinsic); ok && def.MutatesReceiver {
+			if x.Func.In(rp.pkg).Intrinsic != "" && len(x.Args) > 0 && rootedAtSym(x.Args[0].Value, p) {
+				if def, ok := ir.IntrinsicByName(x.Func.In(rp.pkg).Intrinsic); ok && def.MutatesReceiver {
 					found = true
 				}
 			}
-			for _, k := range rp.outs[x.Func] {
+			for _, k := range rp.outs[x.Func.In(rp.pkg)] {
 				if a := argAt(x, k); a != nil && rootedAtSym(a.Value, p) {
 					found = true
 				}
@@ -257,7 +257,7 @@ func rootedAtSym(e ir.Expr, sym ir.Symbol) bool {
 			}
 			e = x.Operand
 		case *ir.Ident:
-			return x.Sym == sym
+			return x.Sym.Raw == sym
 		default:
 			return false
 		}
@@ -267,10 +267,10 @@ func rootedAtSym(e ir.Expr, sym ir.Symbol) bool {
 // argAt is the argument bound to f's parameter i at c, by name where the
 // call named it.
 func argAt(c *ir.Call, i int) *ir.CallArg {
-	if c.Func == nil || i >= len(c.Func.Params) {
+	if c.Func.Raw == nil || i >= len(c.Func.Raw.Params) {
 		return nil
 	}
-	name := c.Func.Params[i].Name
+	name := c.Func.Raw.Params[i].Name
 	for k := range c.Args {
 		if c.Args[k].Name != "" && c.Args[k].Name == name {
 			return &c.Args[k]
@@ -289,7 +289,7 @@ func (rp *refParams) refuseValues(funcs []*ir.Func) error {
 	_ = ir.Walk(rp.pkg, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.Ident:
-			if f, ok := x.Sym.(*ir.Func); ok && len(rp.outs[f]) > 0 {
+			if f, ok := x.Sym.In(rp.pkg).(*ir.Func); ok && len(rp.outs[f]) > 0 {
 				err = fmt.Errorf("%s: %s writes %s, which a call hands back to the place it passed; taken as a value, nothing knows that place", exprPos(x), f.Name, rp.outNames(f))
 			}
 		case *ir.Lambda:
@@ -456,17 +456,17 @@ func (rp *refParams) stmt(s ir.Stmt) (pre, repl []ir.Stmt, err error) {
 }
 
 func (rp *refParams) writesBack(c *ir.Call) bool {
-	if c == nil || c.Func == nil {
+	if c == nil || c.Func.In(rp.pkg) == nil {
 		return false
 	}
-	if rp.cOnly && !rp.lib[c.Func] && (c.Func.Foreign.Path != ir.CPath || !slices.ContainsFunc(c.Args, func(a ir.CallArg) bool {
+	if rp.cOnly && !rp.lib[c.Func.In(rp.pkg)] && (c.Func.In(rp.pkg).Foreign.Path != ir.CPath || !slices.ContainsFunc(c.Args, func(a ir.CallArg) bool {
 		u, ok := a.Value.(*ir.Unary)
 		return ok && u.Op == ast.UnaryAddr
 	})) {
 		return false
 	}
-	rp.cOuts(c.Func)
-	return len(rp.outs[c.Func]) > 0 && !rp.done[c]
+	rp.cOuts(c.Func.In(rp.pkg))
+	return len(rp.outs[c.Func.In(rp.pkg)]) > 0 && !rp.done[c]
 }
 
 // cOuts makes each by-reference parameter of f an out where f is a C
@@ -565,7 +565,7 @@ func (h *refHoister) expr(e ir.Expr) ir.Expr {
 			x = h.args(x)
 			return h.hoist(x)
 		}
-		if x.Func != nil {
+		if x.Func.Raw != nil {
 			return h.args(x)
 		}
 		for i := range x.Args {
@@ -584,10 +584,10 @@ func (h *refHoister) args(c *ir.Call) *ir.Call {
 	for i := range c.Args {
 		c.Args[i].Value = h.expr(c.Args[i].Value)
 	}
-	if h.rp.cOnly && c.Func.Foreign.Path != ir.CPath && !h.rp.lib[c.Func] {
+	if h.rp.cOnly && c.Func.Raw.Foreign.Path != ir.CPath && !h.rp.lib[c.Func.Raw] {
 		return c
 	}
-	for i, p := range c.Func.Params {
+	for i, p := range c.Func.Raw.Params {
 		if !byRef(p) {
 			continue
 		}
@@ -612,7 +612,7 @@ func derefArg(e ir.Expr) ir.Expr {
 		return u.Operand
 	case ast.UnaryDeref:
 		if id, ok := u.Operand.(*ir.Ident); ok {
-			if p, ok := id.Sym.(*ir.Param); ok && byRef(p) {
+			if p, ok := id.Sym.Raw.(*ir.Param); ok && byRef(p) {
 				return id
 			}
 		}
@@ -626,7 +626,7 @@ func writeTarget(e ir.Expr) ir.Expr {
 	e = derefArg(e)
 	if t := e.ExprType(); t != nil && t.Kind == ir.TypeRef {
 		if id, ok := e.(*ir.Ident); ok {
-			if p, ok := id.Sym.(*ir.Param); ok && byRef(p) {
+			if p, ok := id.Sym.Raw.(*ir.Param); ok && byRef(p) {
 				return e
 			}
 		}
@@ -640,7 +640,7 @@ func writeTarget(e ir.Expr) ir.Expr {
 // made, which nothing else holds.
 func (h *refHoister) targets(c *ir.Call) []ir.Expr {
 	var out []ir.Expr
-	for _, k := range h.rp.outs[c.Func] {
+	for _, k := range h.rp.outs[c.Func.Raw] {
 		a := argAt(c, k)
 		if a == nil || !assignable(a.Value) {
 			out = append(out, nil)
@@ -665,7 +665,7 @@ func assignable(e ir.Expr) bool {
 			}
 			e = x.Operand
 		case *ir.Ident:
-			switch s := x.Sym.(type) {
+			switch s := x.Sym.Raw.(type) {
 			case *ir.Var:
 				return !s.IsConst
 			case *ir.Param, *ir.LoopVar:
@@ -684,9 +684,9 @@ func assignable(e ir.Expr) bool {
 func (h *refHoister) callStmt(c *ir.Call) []ir.Stmt {
 	h.rp.done[c] = true
 	ts := h.targets(c)
-	def := h.rp.result[c.Func]
+	def := h.rp.result[c.Func.Raw]
 	if def == nil {
-		c.Type = valueType(c.Func.Params[h.rp.outs[c.Func][0]].Type)
+		c.Type = valueType(c.Func.Raw.Params[h.rp.outs[c.Func.Raw][0]].Type)
 		if ts[0] == nil {
 			return []ir.Stmt{&ir.CallStmt{Call: c}}
 		}
@@ -701,11 +701,11 @@ func (h *refHoister) callStmt(c *ir.Call) []ir.Stmt {
 // writes back from it, and stands the temp's result in for the call.
 func (h *refHoister) hoist(c *ir.Call) ir.Expr {
 	if h.conditional > 0 {
-		h.err = fmt.Errorf("%s: %s writes %s back where this call passed it, and it is made where it may not run, or may run again: call it in a statement of its own", callPos(c, h.at), c.Func.Name, h.rp.outNames(c.Func))
+		h.err = fmt.Errorf("%s: %s writes %s back where this call passed it, and it is made where it may not run, or may run again: call it in a statement of its own", callPos(c, h.at), c.Func.Raw.Name, h.rp.outNames(c.Func.Raw))
 		return c
 	}
 	h.rp.done[c] = true
-	def := h.rp.result[c.Func]
+	def := h.rp.result[c.Func.Raw]
 	ts := h.targets(c)
 	tmp, stmts := h.bind(c, def, ts)
 	h.pre = append(h.pre, stmts...)
@@ -721,14 +721,14 @@ func (h *refHoister) bind(c *ir.Call, def *ir.StructDef, ts []ir.Expr) (*ir.Iden
 	h.rp.temps++
 	v := &ir.Var{Type: t}
 	v.Name = name
-	tmp := func() *ir.Ident { return &ir.Ident{Name: name, Sym: v, Type: t} }
+	tmp := func() *ir.Ident { return &ir.Ident{Name: name, Sym: ir.SymRef(v), Type: t} }
 	stmts := []ir.Stmt{&ir.LocalVar{Name: name, Type: t, Init: c, Sym: v}}
-	for i, k := range h.rp.outs[c.Func] {
+	for i, k := range h.rp.outs[c.Func.Raw] {
 		if ts[i] == nil {
 			continue
 		}
 		field := "out" + strconv.Itoa(k)
-		stmts = append(stmts, &ir.Assign{Target: ts[i], Op: ast.AssignSet, Value: &ir.Select{Operand: tmp(), Field: field, Type: valueType(c.Func.Params[k].Type)}})
+		stmts = append(stmts, &ir.Assign{Target: ts[i], Op: ast.AssignSet, Value: &ir.Select{Operand: tmp(), Field: field, Type: valueType(c.Func.Raw.Params[k].Type)}})
 	}
 	return tmp(), stmts
 }
@@ -740,7 +740,7 @@ func (rp *refParams) refuseUnrewritten() error {
 	var err error
 	_ = ir.Walk(rp.pkg, func(n ir.Node) error {
 		if c, ok := n.(*ir.Call); ok && rp.writesBack(c) {
-			err = fmt.Errorf("%s: %s writes %s back where the call passed it, and a call here has no statement to write it from; make it in a handler or a function", callPos(c, nil), c.Func.Name, rp.outNames(c.Func))
+			err = fmt.Errorf("%s: %s writes %s back where the call passed it, and a call here has no statement to write it from; make it in a handler or a function", callPos(c, nil), c.Func.In(rp.pkg).Name, rp.outNames(c.Func.In(rp.pkg)))
 			return ir.SkipAll
 		}
 		return nil
@@ -765,7 +765,7 @@ func (rp *refParams) rewriteBody(f *ir.Func) {
 		v := &ir.Var{Type: t}
 		v.Name = p.Name + "__own"
 		own[p] = v
-		var init ir.Expr = &ir.Ident{Name: p.Name, Sym: p, Type: t}
+		var init ir.Expr = &ir.Ident{Name: p.Name, Sym: ir.SymRef(p), Type: t}
 		if ir.HoldsValue(t) && writesInside(f.Block, p) {
 			init = ir.ValueCopy(init)
 		}
@@ -785,13 +785,13 @@ func (rp *refParams) rewriteBody(f *ir.Func) {
 		case *ir.Unary:
 			if x.Op == ast.UnaryDeref {
 				if id, ok := x.Operand.(*ir.Ident); ok {
-					if p, ok := id.Sym.(*ir.Param); ok && byRef(p) {
+					if p, ok := id.Sym.In(rp.pkg).(*ir.Param); ok && byRef(p) {
 						return paramRead(p, own), nil
 					}
 				}
 			}
 		case *ir.Ident:
-			if p, ok := x.Sym.(*ir.Param); ok && byRef(p) {
+			if p, ok := x.Sym.In(rp.pkg).(*ir.Param); ok && byRef(p) {
 				return paramRead(p, own), nil
 			}
 		}
@@ -807,16 +807,16 @@ func (rp *refParams) rewriteBody(f *ir.Func) {
 	handBack := func(result ir.Expr) ir.Expr {
 		if def == nil {
 			p := f.Params[rp.outs[f][0]]
-			return &ir.Ident{Name: own[p].Name, Sym: own[p], Type: own[p].Type}
+			return &ir.Ident{Name: own[p].Name, Sym: ir.SymRef(own[p]), Type: own[p].Type}
 		}
 		t := &ir.Type{Kind: ir.TypeStruct, Decl: def}
-		lit := &ir.StructLit{Type: t, Def: def}
+		lit := &ir.StructLit{Type: t, Def: ir.RefTo(def)}
 		if result != nil {
 			lit.Fields = append(lit.Fields, ir.FieldInit{Name: "result", Value: result})
 		}
 		for _, k := range rp.outs[f] {
 			v := own[f.Params[k]]
-			lit.Fields = append(lit.Fields, ir.FieldInit{Name: "out" + strconv.Itoa(k), Value: &ir.Ident{Name: v.Name, Sym: v, Type: v.Type}})
+			lit.Fields = append(lit.Fields, ir.FieldInit{Name: "out" + strconv.Itoa(k), Value: &ir.Ident{Name: v.Name, Sym: ir.SymRef(v), Type: v.Type}})
 		}
 		return lit
 	}
@@ -844,7 +844,7 @@ func writesInside(body []ir.Stmt, p *ir.Param) bool {
 			e = u.Operand
 		}
 		id, ok := e.(*ir.Ident)
-		return ok && id.Sym == p
+		return ok && id.Sym.Raw == p
 	}
 	found := false
 	_ = ir.Walk(body, func(n ir.Node) error {
@@ -856,8 +856,8 @@ func writesInside(body []ir.Stmt, p *ir.Param) bool {
 		case *ir.For:
 			found = found || (x.RefElem && rootedAtSym(x.Iter, p))
 		case *ir.Call:
-			if x.Func != nil && x.Func.Intrinsic != "" && len(x.Args) > 0 && rootedAtSym(x.Args[0].Value, p) {
-				if def, ok := ir.IntrinsicByName(x.Func.Intrinsic); ok && def.MutatesReceiver {
+			if x.Func.Raw != nil && x.Func.Raw.Intrinsic != "" && len(x.Args) > 0 && rootedAtSym(x.Args[0].Value, p) {
+				if def, ok := ir.IntrinsicByName(x.Func.Raw.Intrinsic); ok && def.MutatesReceiver {
 					found = true
 				}
 			}
@@ -874,9 +874,9 @@ func writesInside(body []ir.Stmt, p *ir.Param) bool {
 // where the body only reads it.
 func paramRead(p *ir.Param, own map[*ir.Param]*ir.Var) ir.Expr {
 	if v, ok := own[p]; ok {
-		return &ir.Ident{Name: v.Name, Sym: v, Type: v.Type}
+		return &ir.Ident{Name: v.Name, Sym: ir.SymRef(v), Type: v.Type}
 	}
-	return &ir.Ident{Name: p.Name, Sym: p, Type: valueType(p.Type)}
+	return &ir.Ident{Name: p.Name, Sym: ir.SymRef(p), Type: valueType(p.Type)}
 }
 
 // rewriteReturns replaces each return in stmts, outside a function literal,

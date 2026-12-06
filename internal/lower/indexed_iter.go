@@ -131,7 +131,7 @@ func (st *indexedIterState) rewriteFor(n *ir.For) []ir.Stmt {
 	rewriteIdentSym(n.Body, n.KeySym, idx)
 	rewriteIdentSym(n.Else, n.KeySym, idx)
 	n.Body = append([]ir.Stmt{&ir.Assign{
-		Target: &ir.Ident{Name: name, Sym: idx, Type: ir.TypInt},
+		Target: &ir.Ident{Name: name, Sym: ir.SymRef(idx), Type: ir.TypInt},
 		Op:     ast.AssignAdd,
 		Value:  &ir.Literal{Type: ir.TypInt, Value: "1"},
 	}}, n.Body...)
@@ -149,9 +149,9 @@ func (st *indexedIterState) rewriteFor(n *ir.For) []ir.Stmt {
 // Idents are mutated rather than replaced, so a read-only walk is enough.
 func rewriteIdentSym(stmts []ir.Stmt, from ir.Symbol, to *ir.Var) {
 	_ = ir.WalkExprs(stmts, func(e ir.Expr) error {
-		if id, ok := e.(*ir.Ident); ok && id.Sym == from {
+		if id, ok := e.(*ir.Ident); ok && id.Sym.Raw == from {
 			id.Name = to.Name
-			id.Sym = to
+			id.Sym = ir.SymRef(to)
 		}
 		return nil
 	})

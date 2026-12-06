@@ -21,7 +21,7 @@ func init() {
 // sqlCall renders a call of sql.query or sql.exec: a call into snglsql, and
 // the async.Result built from what it handed back.
 func (gc *GoIRContext) sqlCall(n *ir.Call) (string, bool) {
-	if n == nil || !ir.IsSQL(n.Func) {
+	if n == nil || !ir.IsSQL(n.Func.Raw) {
 		return "", false
 	}
 	gc.RequireImport(sqlRuntime)
@@ -61,7 +61,7 @@ func (gc *GoIRContext) sqlCall(n *ir.Call) (string, bool) {
 	var b strings.Builder
 	fmt.Fprintf(&b, "func() %s { %s", typeToGo(n.Type, gc.site()), keep.String())
 	src, text, args := arg("source", `""`), arg("text", `""`), arg("args", `"[]"`)
-	if n.Func.Intrinsic == ir.SQLQueryIntrinsic {
+	if n.Func.Raw.Intrinsic == ir.SQLQueryIntrinsic {
 		fmt.Fprintf(&b, "__snglR, __snglF := snglsql.Query(%s, %s, %s, %s, %s, %s, %s, %s); ", ctx, eng, src, text, args, arg("argKinds", "nil"), arg("columns", "nil"), arg("kinds", "nil"))
 		b.WriteString(failed)
 		fmt.Fprintf(&b, "return %s }()", gc.EvalExpr(codegen.ResultOK(n.Type, codegen.HostValue("__snglR", str))))

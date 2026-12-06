@@ -168,7 +168,7 @@ func goLibConsts(pkg *ir.Package, funcs []*ir.Func, golib map[*ir.Func]bool) []*
 		}
 		_ = ir.Walk(fn, func(n ir.Node) error {
 			if id, ok := n.(*ir.Ident); ok {
-				if v, ok := id.Sym.(*ir.Var); ok && v.IsConst {
+				if v, ok := id.Sym.In(pkg).(*ir.Var); ok && v.IsConst {
 					read[v] = true
 				}
 			}
@@ -294,11 +294,11 @@ func goLibBody(fn *ir.Func, in map[*ir.Func]bool) bool {
 				ok = false
 			}
 		case *ir.Ident:
-			if v, isVar := n.Sym.(*ir.Var); isVar && !v.IsConst {
+			if v, isVar := n.Sym.Raw.(*ir.Var); isVar && !v.IsConst {
 				ok = false
 			}
 		case *ir.Call:
-			if callee := n.Func; callee != nil && callee != fn && callee.Pkg == fn.Pkg && callee.Foreign.Name == "" && codegen.HasBody(callee) && !in[callee] {
+			if callee := n.Func.Raw; callee != nil && callee != fn && callee.Pkg == fn.Pkg && callee.Foreign.Name == "" && codegen.HasBody(callee) && !in[callee] {
 				ok = false
 			}
 		}

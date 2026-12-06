@@ -104,8 +104,8 @@ func flattenSpreadExprCtx(e ir.Expr, pkg *ir.Package) ir.Expr {
 				}
 			}
 		}
-		if x.Func != nil {
-			x.Func.Block = rewriteStmtExprs(x.Func.Block, rewrite)
+		if x.Func.In(pkg) != nil {
+			x.Func.In(pkg).Block = rewriteStmtExprs(x.Func.In(pkg).Block, rewrite)
 		}
 	case *ir.Literal, *ir.Ident, *ir.ContextRead, *ir.SlotEmpty:
 		// Terminal — no struct literals beneath.
@@ -212,10 +212,10 @@ func buildMergeChain(sl *ir.StructLit, pkg *ir.Package) ir.Expr {
 	fn := &ir.Func{Name: "__merge_" + sd.Name, Synthesized: true, Return: sl.Type,
 		Params: []*ir.Param{{Name: "base", Type: sl.Type}, {Name: "ov", Type: sl.Type}}}
 	mkLit := func(fields []ir.FieldInit) *ir.StructLit {
-		return flattenLiteralSpread(&ir.StructLit{AST: sl.AST, Type: sl.Type, Def: sl.Def, Fields: fields})
+		return flattenLiteralSpread(&ir.StructLit{AST: sl.AST, Type: sl.Type, Def: ir.RefTo(sl.Def.In(pkg)), Fields: fields})
 	}
 	merge := func(a, b ir.Expr) ir.Expr {
-		return &ir.Call{Type: sl.Type, Func: fn, Args: []ir.CallArg{{Value: a}, {Value: b}}}
+		return &ir.Call{Type: sl.Type, Func: ir.RefTo(fn), Args: []ir.CallArg{{Value: a}, {Value: b}}}
 	}
 	var acc ir.Expr
 	var pending []ir.FieldInit
@@ -269,8 +269,8 @@ func buildMergeChain(sl *ir.StructLit, pkg *ir.Package) ir.Expr {
 // structDefOf resolves the *StructDef for a struct literal, falling back to the
 // type of its first opaque spread operand (the checker guarantees same type).
 func structDefOf(sl *ir.StructLit) *ir.StructDef {
-	if sl.Def != nil {
-		return sl.Def
+	if sl.Def.Raw != nil {
+		return sl.Def.Raw
 	}
 	if sl.Type != nil {
 		if sd, ok := sl.Type.Decl.(*ir.StructDef); ok {
@@ -304,7 +304,7 @@ func setField(pkg *ir.Package, sd *ir.StructDef, t *ir.Type, base ir.Expr, f ir.
 	}
 	fn := &ir.Func{Name: ir.MergeSetName(set), Synthesized: true, Return: t,
 		Params: []*ir.Param{{Name: "base", Type: t}, {Name: "v", Type: ft}}}
-	return &ir.Call{Type: t, Func: fn, Args: []ir.CallArg{{Value: base}, {Value: f.Value}}}
+	return &ir.Call{Type: t, Func: ir.RefTo(fn), Args: []ir.CallArg{{Value: base}, {Value: f.Value}}}
 }
 
 func recordMergeStruct(pkg *ir.Package, sd *ir.StructDef) {

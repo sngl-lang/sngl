@@ -289,14 +289,14 @@ func ComponentRenderMethod(componentName string) string {
 // so a platform emitting the handle can name the record's type without
 // re-deriving which component it belongs to.
 func CreateComponentTarget(call *ir.Call) *ir.Component {
-	if call == nil || call.Func == nil || call.Func.Name != "CreateComponent" || len(call.Args) == 0 {
+	if call == nil || call.Func.Raw == nil || call.Func.Raw.Name != "CreateComponent" || len(call.Args) == 0 {
 		return nil
 	}
 	id, ok := call.Args[0].Value.(*ir.Ident)
 	if !ok {
 		return nil
 	}
-	comp, _ := id.Sym.(*ir.Component)
+	comp, _ := id.Sym.Raw.(*ir.Component)
 	return comp
 }
 
@@ -483,7 +483,7 @@ func DefersInstanceMounts(pkg *ir.Package) bool {
 // lowering appends to its body (ir.Package.Mounts).
 func IsFirstSettle(pkg *ir.Package, s ir.Stmt) bool {
 	cs, ok := s.(*ir.CallStmt)
-	return ok && cs.Call != nil && cs.Call.Func != nil && len(cs.Call.Args) == 0 && slices.Contains(pkg.Mounts, cs.Call.Func)
+	return ok && cs.Call != nil && cs.Call.Func.In(pkg) != nil && len(cs.Call.Args) == 0 && slices.Contains(pkg.Mounts, cs.Call.Func.In(pkg))
 }
 
 // DeferredMountLine spells line, a call `c.__effects0_settle()`, as the

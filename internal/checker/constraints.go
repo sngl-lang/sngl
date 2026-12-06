@@ -241,7 +241,7 @@ func (c *checker) unsatisfied(t, constraint *ir.Type, bindings map[string]*ir.Ty
 		if t.Kind == ir.TypeTypeParam {
 			return ""
 		}
-		if sd, _ := t.Decl.(*ir.StructDef); t.Kind != ir.TypeStruct || sd == nil || sd.RecordOf != nil {
+		if sd, _ := t.Decl.(*ir.StructDef); t.Kind != ir.TypeStruct || sd == nil || sd.RecordOf.In(c.pkg) != nil {
 			return "it is no struct"
 		}
 		return ""
@@ -370,7 +370,7 @@ func plainConstant(e ir.Expr) bool {
 				return false
 			}
 		}
-		return x.Def != nil
+		return x.Def.Raw != nil
 	}
 	return false
 }
@@ -383,7 +383,7 @@ func constantOf(e ir.Expr) ir.Expr {
 		if !ok {
 			return e
 		}
-		v, ok := id.Sym.(*ir.Var)
+		v, ok := id.Sym.Raw.(*ir.Var)
 		if !ok || !v.IsConst || v.Init == nil {
 			return e
 		}

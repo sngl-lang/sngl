@@ -87,7 +87,7 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAnalysis {
 				initCall := &ir.Call{
 					Type:     ir.NativeGoPointerOf("fyne.Container"),
 					Receiver: &ir.Ident{Name: "container"},
-					Func:     &ir.Func{Foreign: ir.Foreign{Path: "fyne.io/fyne/v2/container", Name: "container.NewVBox"}},
+					Func:     ir.RefTo(&ir.Func{Foreign: ir.Foreign{Path: "fyne.io/fyne/v2/container", Name: "container.NewVBox"}}),
 				}
 				info.binds = append(info.binds, irBind{
 					name:        v.Name,
@@ -1046,7 +1046,7 @@ func harvestNodes(specs map[string]*fyneSpec, stmts []ir.Stmt) error {
 		var err error
 		switch n := s.(type) {
 		case *ir.LocalVar:
-			if call, ok := n.Init.(*ir.Call); ok && call.Func != nil && call.Func.Intrinsic == "CreateNode" && len(call.Args) >= 1 {
+			if call, ok := n.Init.(*ir.Call); ok && call.Func.Raw != nil && call.Func.Raw.Intrinsic == "CreateNode" && len(call.Args) >= 1 {
 				if lit, ok := call.Args[0].Value.(*ir.Literal); ok && lit.Type == ir.TypString {
 					err = harvestSpec(specs, n, lit.Value, stmts[i+1:])
 				}

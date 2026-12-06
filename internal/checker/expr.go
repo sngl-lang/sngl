@@ -78,7 +78,7 @@ func (c *checker) checkExprExpecting(e ast.Expr, expected *ir.Type) ir.Expr {
 func isAddressableListExpr(e ir.Expr) bool {
 	switch n := e.(type) {
 	case *ir.Ident:
-		switch sym := n.Sym.(type) {
+		switch sym := n.Sym.Raw.(type) {
 		case *ir.Var:
 			return !sym.IsConst
 		case *ir.Component:
@@ -229,7 +229,7 @@ func (c *checker) lowerHexLiteral(x *ast.LiteralExpr) ir.Expr {
 	return &ir.StructLit{
 		AST:  &ast.StructExpr{Pos: x.Pos, Name: "color"},
 		Type: sd.SymType(),
-		Def:  sd,
+		Def:  ir.RefTo(sd),
 		Fields: []ir.FieldInit{
 			{Name: "r", Value: intLit(r)},
 			{Name: "g", Value: intLit(g)},
@@ -440,7 +440,7 @@ func (c *checker) eventAsFunc(x *ast.IdentExpr) ir.Expr {
 		}
 		p := &ir.Param{Name: fmt.Sprintf("__e%d", i), Type: wp.Type}
 		fn.Params = append(fn.Params, p)
-		args = append(args, ir.CallArg{Value: &ir.Ident{Name: p.Name, Type: p.Type, Sym: p}})
+		args = append(args, ir.CallArg{Value: &ir.Ident{Name: p.Name, Type: p.Type, Sym: ir.SymRef(p)}})
 	}
 	fn.Block = []ir.Stmt{&ir.Emit{Name: evt.Name, Args: args}}
 	return &ir.Lambda{Type: &ir.Type{Kind: ir.TypeFunc, Sig: fn.FuncSig()}, Func: fn}
@@ -538,7 +538,7 @@ func (c *checker) inferIdent(x *ast.IdentExpr) ir.Expr {
 					}
 				}
 				funcType := &ir.Type{Kind: ir.TypeFunc, Sig: sig}
-				return &ir.Ident{AST: x, Type: funcType, Name: x.Name, Sym: fn}
+				return &ir.Ident{AST: x, Type: funcType, Name: x.Name, Sym: ir.SymRef(fn)}
 			}
 		}
 		if recursive {
@@ -595,14 +595,14 @@ func (c *checker) inferIdent(x *ast.IdentExpr) ir.Expr {
 			// bad-default paths, each of which reported first.
 			typ = ir.TypInvalid
 		}
-		return &ir.ContextRead{AST: x, Ref: ctx, Typ: typ}
+		return &ir.ContextRead{AST: x, Ref: ir.RefTo(ctx), Typ: typ}
 	}
 	t := c.symType(sym)
 	if t == nil {
 		t = TypInvalid
 	}
 	c.reportCountedHandleRead(x, sym, t)
-	ident := &ir.Ident{AST: x, Type: t, Name: x.Name, Sym: sym}
+	ident := &ir.Ident{AST: x, Type: t, Name: x.Name, Sym: ir.RefTo(sym)}
 	// An &-bound loop variable has type ref[T]. Auto-deref it to T (an explicit
 	// Unary{Deref}, mirroring Select-operand deref) so reads type-check as the
 	// element type and assignment targets resolve to the dereferenced element.
@@ -799,7 +799,7 @@ func rootIsConst(e ir.Expr) bool {
 		case *ir.Index:
 			e = x.Operand
 		case *ir.Ident:
-			v, ok := x.Sym.(*ir.Var)
+			v, ok := x.Sym.Raw.(*ir.Var)
 			return ok && v.IsConst
 		default:
 			return false
@@ -1164,7 +1164,7 @@ func (c *checker) inferUnary(x *ast.UnaryExpr) ir.Expr {
 func (c *checker) isAddressable(e ir.Expr) bool {
 	switch x := e.(type) {
 	case *ir.Ident:
-		switch x.Sym.(type) {
+		switch x.Sym.In(c.pkg).(type) {
 		case *ir.Var, *ir.Param:
 			return true
 		}
@@ -1451,7 +1451,7 @@ func (c *checker) inferCall(x *ast.CallExpr) (out ir.Expr) {
 		// inlining, codegen) see Func instead of just Callee.
 		if resolvedFunc == nil {
 			if id, ok := calleeExpr.(*ir.Ident); ok {
-				if f, ok := id.Sym.(*ir.Func); ok {
+				if f, ok := id.Sym.In(c.pkg).(*ir.Func); ok {
 					resolvedFunc = f
 				}
 			}
@@ -1459,7 +1459,7 @@ func (c *checker) inferCall(x *ast.CallExpr) (out ir.Expr) {
 	}
 
 	retType := callRetType(sig)
-	call := &ir.Call{AST: x, Type: retType, Func: resolvedFunc, Args: args}
+	call := &ir.Call{AST: x, Type: retType, Func: ir.RefTo(resolvedFunc), Args: args}
 	if resolvedFunc == nil {
 		call.Callee = calleeExpr
 	}
@@ -1498,7 +1498,7 @@ func (c *checker) inferUnitConversion(x *ast.CallExpr, target *ir.Type) ir.Expr 
 // call is out.
 func (c *checker) textConversion(x *ast.CallExpr, out ir.Expr) ir.Expr {
 	call, ok := out.(*ir.Call)
-	if !ok || call.Func == nil || call.Func.Builtin != ir.BuiltinText || len(call.Args) != 1 {
+	if !ok || call.Func.In(c.pkg) == nil || call.Func.In(c.pkg).Builtin != ir.BuiltinText || len(call.Args) != 1 {
 		return out
 	}
 	operand := call.Args[0].Value
@@ -1692,7 +1692,7 @@ func (c *checker) inferQualifiedCall(sel *ast.SelectExpr, call *ast.CallExpr, ns
 			// call, as a bare name is none: a struct named through its
 			// package had been a call of nothing every backend refused.
 			if _, isVar := fsym.(*ir.Var); !isVar && t != nil && t.Kind != ir.TypeFunc && t.Kind != ir.TypeInvalid {
-				c.errorNotCallable(call, &ir.Ident{Type: t, Name: sel.Field, Sym: fsym}, t)
+				c.errorNotCallable(call, &ir.Ident{Type: t, Name: sel.Field, Sym: ir.RefTo(fsym)}, t)
 				return &ir.Call{AST: call, Type: TypInvalid, Args: c.checkCallArgs(call.Args, nil)}
 			}
 			var sig *ir.FuncSig
@@ -1723,10 +1723,10 @@ func (c *checker) inferQualifiedCall(sel *ast.SelectExpr, call *ast.CallExpr, ns
 			// A func value the package holds is called through what it
 			// holds: the callee is the qualified read of it.
 			if v, ok := fsym.(*ir.Var); ok && resolvedFunc == nil {
-				callee := &ir.Ident{Type: t, Name: v.Name, Sym: v, Qualifier: ns, SelAST: sel}
+				callee := &ir.Ident{Type: t, Name: v.Name, Sym: ir.SymRef(v), Qualifier: ns, SelAST: sel}
 				return &ir.Call{AST: call, Type: retType, Callee: callee, Args: args}
 			}
-			return &ir.Call{AST: call, Type: retType, Func: resolvedFunc, Qualifier: ns, Args: args}
+			return &ir.Call{AST: call, Type: retType, Func: ir.RefTo(resolvedFunc), Qualifier: ns, Args: args}
 		}
 	}
 	// A name the package does not declare (e.g. html.code).
@@ -1753,7 +1753,7 @@ func (c *checker) inferMethodCall(sel *ast.SelectExpr, call *ast.CallExpr) ir.Ex
 		if sym := c.staticReceiverSym(ix.Operand); isTypeSym(sym) {
 			if te, ok := ast.TypeFromExpr(ix); ok {
 				t := c.resolveType(te)
-				return c.inferMethodCallOn(sel, call, &ir.Ident{Name: sym.SymName(), Sym: sym, Type: t}, true)
+				return c.inferMethodCallOn(sel, call, &ir.Ident{Name: sym.SymName(), Sym: ir.RefTo(sym), Type: t}, true)
 			}
 		}
 	}
@@ -1971,7 +1971,7 @@ func (c *checker) inferMethodCallOn(sel *ast.SelectExpr, call *ast.CallExpr, rec
 			receiverArg = true
 		}
 		retType := callRetType(sig)
-		return &ir.Call{AST: call, Type: retType, Func: fn, Args: args, ReceiverArg: receiverArg}
+		return &ir.Call{AST: call, Type: retType, Func: ir.RefTo(fn), Args: args, ReceiverArg: receiverArg}
 	}
 
 	// Struct field funcvar call: h.run() where h is a struct and run is a
@@ -2115,10 +2115,10 @@ func (c *checker) throughHandleLocal(e ir.Expr) ir.Expr {
 	if conv, ok := e.(*ir.Conversion); ok {
 		id := conv.Operand.(*ir.Ident)
 		out := *conv
-		out.Operand = ir.CloneExprSharingDecls(c.handleLocals[id.Sym.(*ir.Var)])
+		out.Operand = ir.CloneExprSharingDecls(c.handleLocals[id.Sym.In(c.pkg).(*ir.Var)])
 		return &out
 	}
-	return ir.CloneExprSharingDecls(c.handleLocals[e.(*ir.Ident).Sym.(*ir.Var)])
+	return ir.CloneExprSharingDecls(c.handleLocals[e.(*ir.Ident).Sym.In(c.pkg).(*ir.Var)])
 }
 
 // readsHandleLocal reports whether e reads a local holding a node read by
@@ -2132,7 +2132,7 @@ func (c *checker) readsHandleLocal(e ir.Expr) bool {
 	if !ok {
 		return false
 	}
-	v, ok := id.Sym.(*ir.Var)
+	v, ok := id.Sym.In(c.pkg).(*ir.Var)
 	return ok && c.handleLocals[v] != nil
 }
 
@@ -2288,7 +2288,7 @@ func (c *checker) inferQualified(x *ast.SelectExpr, ns *ir.Namespace, ident *ast
 				if typ == nil {
 					typ = ir.TypInvalid // already reported, as in inferIdent
 				}
-				return &ir.ContextRead{Ref: ctx, Typ: typ}
+				return &ir.ContextRead{Ref: ir.RefTo(ctx), Typ: typ}
 			}
 			if _, isNS := fsym.(*ir.Namespace); isNS {
 				c.error(x.Pos, "%s.%s names a package, which is not a value", ident.Name, x.Field)
@@ -2306,9 +2306,9 @@ func (c *checker) inferQualified(x *ast.SelectExpr, ns *ir.Namespace, ident *ast
 			// identifier it is unqualified: a backend spells it from the
 			// declaration, and the import names nothing the host declares.
 			if v, ok := fsym.(*ir.Var); ok && ir.IsHostValue(v) {
-				return &ir.Ident{Type: t, Name: v.Name, Sym: v}
+				return &ir.Ident{Type: t, Name: v.Name, Sym: ir.SymRef(v)}
 			}
-			return &ir.Ident{Type: t, Name: x.Field, Sym: fsym, Qualifier: ns, SelAST: x}
+			return &ir.Ident{Type: t, Name: x.Field, Sym: ir.RefTo(fsym), Qualifier: ns, SelAST: x}
 		}
 	}
 	// A name the package does not declare. A wildcard may still answer to
@@ -2319,7 +2319,7 @@ func (c *checker) inferQualified(x *ast.SelectExpr, ns *ir.Namespace, ident *ast
 		if t == nil {
 			t = TypInvalid
 		}
-		return &ir.Ident{Type: t, Name: x.Field, Sym: resolved, Qualifier: ns, SelAST: x}
+		return &ir.Ident{Type: t, Name: x.Field, Sym: ir.RefTo(resolved), Qualifier: ns, SelAST: x}
 	}
 	// Nothing declares it and no wildcard covers it. A package's members
 	// are a closed set unless it says otherwise.
@@ -2341,7 +2341,7 @@ func (c *checker) bodyMemberRead(x *ast.SelectExpr, operand ir.Expr) ir.Expr {
 	if !ok || comp == nil || c.componentScope == nil || fn == nil {
 		return nil
 	}
-	if recv, ok := id.Sym.(*ir.Param); !ok || !recv.Receiver || (recv != fn.RecvParam && !slices.Contains(fn.Params, recv)) {
+	if recv, ok := id.Sym.In(c.pkg).(*ir.Param); !ok || !recv.Receiver || (recv != fn.RecvParam && !slices.Contains(fn.Params, recv)) {
 		return nil
 	}
 	sym, ok := c.componentScope.Lookup(x.Field)
@@ -2431,7 +2431,7 @@ func (c *checker) inferSelect(x *ast.SelectExpr) ir.Expr {
 					if want := optionElem(c.expected); want != nil && want.Kind == ir.TypeEnum && want.Decl == ed {
 						typ = want
 					}
-					return &ir.Ident{Type: typ, Name: x.Field, Member: x.Field, Sym: ed, SelAST: x}
+					return &ir.Ident{Type: typ, Name: x.Field, Member: x.Field, Sym: ir.SymRef(ed), SelAST: x}
 				}
 				if isExportedMemberName(x.Field) {
 					c.error(x.Pos, "no member %q on enum %s", x.Field, ed.Name)
@@ -2892,7 +2892,7 @@ func (c *checker) inferStructLit(x *ast.StructExpr) ir.Expr {
 				typ = t
 			}
 		}
-		return &ir.StructLit{AST: x, Type: typ, Def: sd, Fields: fields}
+		return &ir.StructLit{AST: x, Type: typ, Def: ir.RefTo(sd), Fields: fields}
 	}
 	// Nothing named a type, so the literal's own values do.
 	anonFields, ok := c.anonFieldsFromInits(fields)
@@ -2907,7 +2907,7 @@ func (c *checker) inferStructLit(x *ast.StructExpr) ir.Expr {
 		return &ir.StructLit{AST: x, Type: TypInvalid, Fields: fields}
 	}
 	typ := c.anonStructType(anonFields)
-	return &ir.StructLit{AST: x, Type: typ, Def: typ.Decl.(*ir.StructDef), Fields: fields}
+	return &ir.StructLit{AST: x, Type: typ, Def: ir.RefTo(typ.Decl.(*ir.StructDef)), Fields: fields}
 }
 
 // inferStructArgs is a generic struct's type at the arguments its literal's
@@ -4836,12 +4836,12 @@ func (c *checker) resolveCallStmt(x *ast.CallStmt, callExpr ir.Expr) ir.Stmt {
 	if x.Call != nil {
 		call.ErrorHandler = c.extractCallErrorHandler(x.Call)
 	}
-	if c.rejectCallInViewBody(x.Pos, call.Func) {
+	if c.rejectCallInViewBody(x.Pos, call.Func.In(c.pkg)) {
 		return nil
 	}
-	if call.Func != nil && call.Func.Intrinsic != "" && len(call.Args) > 0 {
-		if def, ok := c.libs.builtins.IntrinsicByName(call.Func.Intrinsic); ok && def.MutatesReceiver {
-			c.refuseReadonlyWrite(call.Args[0].Value, x.Pos, call.Func.Name)
+	if call.Func.In(c.pkg) != nil && call.Func.In(c.pkg).Intrinsic != "" && len(call.Args) > 0 {
+		if def, ok := c.libs.builtins.IntrinsicByName(call.Func.In(c.pkg).Intrinsic); ok && def.MutatesReceiver {
+			c.refuseReadonlyWrite(call.Args[0].Value, x.Pos, call.Func.In(c.pkg).Name)
 		}
 	}
 	return &ir.CallStmt{AST: x, Call: call}
@@ -4868,11 +4868,11 @@ func (c *checker) refuseReadonlyWrite(target ir.Expr, pos ast.Pos, verb string) 
 			target = n.Operand
 			continue
 		case *ir.Ident:
-			if v, ok := n.Sym.(*ir.Var); ok && c.matchBinds[v] {
+			if v, ok := n.Sym.In(c.pkg).(*ir.Var); ok && c.matchBinds[v] {
 				c.error(pos, "%s is named by match var and is read-only here: only an arm that is a block in a function may write it", n.Name)
 				return
 			}
-			lv, isLoop := n.Sym.(*ir.LoopVar)
+			lv, isLoop := n.Sym.In(c.pkg).(*ir.LoopVar)
 			if !isLoop || !lv.Type.IsReadonly() {
 				return
 			}
@@ -5155,7 +5155,7 @@ func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 				if c.rejectCallInViewBody(vn.Pos, fn) {
 					return nil
 				}
-				return &ir.CallStmt{AST: vn, Call: &ir.Call{Type: callRetType(fn.FuncSig()), Func: fn, Args: args}}
+				return &ir.CallStmt{AST: vn, Call: &ir.Call{Type: callRetType(fn.FuncSig()), Func: ir.RefTo(fn), Args: args}}
 			}
 		}
 	}
@@ -5305,7 +5305,7 @@ func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 	node := &ir.NodeInst{
 		AST:       vn,
 		Name:      emitName,
-		Component: comp,
+		Component: ir.RefTo(comp),
 		Props:     props,
 		Handlers:  handlers,
 		Bindings:  bindings,
@@ -5350,12 +5350,12 @@ func callComputedOperand(expr ir.Expr, t *ir.Type) (ir.Expr, *ir.Type) {
 	if !isIdent {
 		return expr, t
 	}
-	fn, isFunc := id.Sym.(*ir.Func)
+	fn, isFunc := id.Sym.Raw.(*ir.Func)
 	if !isFunc {
 		return expr, t
 	}
 	ret := t.Sig.Return
-	return &ir.Call{Type: ret, Func: fn}, ret
+	return &ir.Call{Type: ret, Func: ir.RefTo(fn)}, ret
 }
 
 // implicitCall checks whether actual is a zero-arg func whose return type is
@@ -6221,7 +6221,7 @@ func (c *checker) loopIdentity(x *ast.ForStmt, iter, elemType *ir.Type, keySym, 
 		return nil
 	}
 	read := func(lv *ir.LoopVar, t *ir.Type) *ir.Ident {
-		return &ir.Ident{Name: lv.Name, Type: t, Sym: lv}
+		return &ir.Ident{Name: lv.Name, Type: t, Sym: ir.SymRef(lv)}
 	}
 	// A map is no view loop's (checkViewMapFor), so its copies need none.
 	if iter.Kind == ir.TypeMap {
@@ -6329,7 +6329,7 @@ func (c *checker) errorNotCallable(x *ast.CallExpr, callee ir.Expr, t *ir.Type) 
 		c.error(x.Pos, "%s is not a function", t)
 		return
 	}
-	switch sym := id.Sym.(type) {
+	switch sym := id.Sym.In(c.pkg).(type) {
 	case *ir.StructDef:
 		// The built-in generics are struct-backed but have no literal form of
 		// their own, so the struct-literal hint would be wrong for them.
@@ -6677,7 +6677,7 @@ func slotFamily(owner *ir.Component, slot *ir.SlotDecl) *ir.Component {
 		if owner == nil {
 			return nil
 		}
-		return owner.Family
+		return owner.Family.Raw
 	}
 	return ir.TypeFamily(slot.Content)
 }
@@ -6722,8 +6722,8 @@ func childrenFamily(content []ir.Stmt) *ir.Component {
 			}
 			continue
 		}
-		if ni, ok := st.(*ir.NodeInst); ok && ni.Component != nil && ni.Component.Family != nil {
-			return ni.Component.Family
+		if ni, ok := st.(*ir.NodeInst); ok && ni.Component.Raw != nil && ni.Component.Raw.Family.Raw != nil {
+			return ni.Component.Raw.Family.Raw
 		}
 	}
 	return nil
@@ -6798,7 +6798,7 @@ func (c *checker) checkFamilyMembership(owner *ir.Component, pos ast.Pos, conten
 		// reads the same two fields off the same kind of pointer, and the two
 		// collapse when a window becomes a marked NodeInst.
 		case *ir.NodeInst:
-			if s.Crosses || s.Component == nil || s.Component.Family == nil || s.Component.Family == want {
+			if s.Crosses || s.Component.In(c.pkg) == nil || s.Component.In(c.pkg).Family.In(c.pkg) == nil || s.Component.In(c.pkg).Family.In(c.pkg) == want {
 				continue
 			}
 			// The offending child is a better place to point than the position
@@ -6807,7 +6807,7 @@ func (c *checker) checkFamilyMembership(owner *ir.Component, pos ast.Pos, conten
 			if sp := stmtPos(s.AST); sp != nil {
 				at = *sp
 			}
-			c.error(at, "expected %s component %s, got %s", want.Name, where, s.Component.DisplayName())
+			c.error(at, "expected %s component %s, got %s", want.Name, where, s.Component.In(c.pkg).DisplayName())
 		}
 	}
 }
@@ -6866,7 +6866,7 @@ func (c *checker) refuseNodePropAssign(target ir.Expr, pos ast.Pos, verb string)
 		return
 	}
 	var typ *ir.Type
-	switch sym := id.Sym.(type) {
+	switch sym := id.Sym.In(c.pkg).(type) {
 	case *ir.Var:
 		if !sym.NodeHandle {
 			return
@@ -7045,7 +7045,7 @@ func forwardedParams(fn *ir.Func, want []*ir.Param, params func(string) []*ir.Pa
 			if p.Type != nil && to[i].Type != nil && !p.Type.IsAssignableTo(to[i].Type) {
 				mismatch(e, i, p.Type, to[i].Type)
 			}
-			e.Args[i] = ir.CallArg{Value: &ir.Ident{Name: p.Name, Type: p.Type, Sym: p}}
+			e.Args[i] = ir.CallArg{Value: &ir.Ident{Name: p.Name, Type: p.Type, Sym: ir.SymRef(p)}}
 		}
 	}
 	return out
@@ -7071,6 +7071,6 @@ func namesComponent(e ir.Expr) bool {
 	if !ok {
 		return false
 	}
-	_, ok = id.Sym.(*ir.Component)
+	_, ok = id.Sym.Raw.(*ir.Component)
 	return ok
 }

@@ -1178,10 +1178,10 @@ func (c *checker) dataRecord(typ *ir.Type) *ir.Type {
 	if c.familyPosition > 0 || typ == nil || typ.Kind != ir.TypeComponent {
 		return typ
 	}
-	if f, ok := typ.Decl.(*ir.Component); ok && f.Data && f.Record != nil {
+	if f, ok := typ.Decl.(*ir.Component); ok && f.Data && f.Record.In(c.pkg) != nil {
 		// A generic data component's record takes its arguments:
 		// `choice[T]` is `choice__record[T]`.
-		return &ir.Type{Kind: ir.TypeStruct, Decl: f.Record, Elems: typ.Elems}
+		return &ir.Type{Kind: ir.TypeStruct, Decl: f.Record.In(c.pkg), Elems: typ.Elems}
 	}
 	return typ
 }

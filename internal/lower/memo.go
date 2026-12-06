@@ -66,7 +66,7 @@ func (st *reactivityState) planMemo() {
 		}
 	}
 	_ = ir.Walk(st.pkg, func(n ir.Node) error {
-		if c, ok := n.(*ir.Call); ok && c.Func != nil && c.Func.Intrinsic == AsyncStartIntrinsic {
+		if c, ok := n.(*ir.Call); ok && c.Func.In(st.pkg) != nil && c.Func.In(st.pkg).Intrinsic == AsyncStartIntrinsic {
 			for _, a := range c.Args {
 				calledIn(a.Value, reach)
 			}
@@ -142,7 +142,7 @@ func (ms *memoState) bump(v *ir.Var) []ir.Stmt {
 }
 
 func (ms *memoState) ident(v *ir.Var) *ir.Ident {
-	return &ir.Ident{Name: v.Name, Type: v.Type, Sym: v, Synthesized: true}
+	return &ir.Ident{Name: v.Name, Type: v.Type, Sym: ir.SymRef(v), Synthesized: true}
 }
 
 // apply rewrites each kept function to answer its cell while the count is
@@ -157,10 +157,10 @@ func (ms *memoState) apply() {
 				continue
 			}
 			p := f.Params[i]
-			param := &ir.Ident{Name: p.Name, Type: p.Type, Sym: p}
+			param := &ir.Ident{Name: p.Name, Type: p.Type, Sym: ir.SymRef(p)}
 			same := &ir.Binary{Op: ast.BinEq, Left: ms.ident(arg), Right: param, Type: ir.TypBool}
 			current = &ir.Binary{Op: ast.BinAnd, Left: current, Right: same, Type: ir.TypBool}
-			keep = append(keep, &ir.Assign{Target: ms.ident(arg), Op: ast.AssignSet, Value: &ir.Ident{Name: p.Name, Type: p.Type, Sym: p}})
+			keep = append(keep, &ir.Assign{Target: ms.ident(arg), Op: ast.AssignSet, Value: &ir.Ident{Name: p.Name, Type: p.Type, Sym: ir.SymRef(p)}})
 		}
 		// A lambda's return is the lambda's.
 		inner := map[*ir.Return]bool{}
@@ -213,9 +213,9 @@ func calledIn(root any, fn func(*ir.Func)) {
 	_ = ir.Walk(root, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.Call:
-			fn(x.Func)
+			fn(x.Func.Raw)
 		case *ir.Closure:
-			fn(x.Func)
+			fn(x.Func.Raw)
 		}
 		return nil
 	})
@@ -263,7 +263,7 @@ func (sc *stableCheck) check(f *ir.Func) stableResult {
 		}
 		switch x := n.(type) {
 		case *ir.Ident:
-			switch sym := x.Sym.(type) {
+			switch sym := x.Sym.Raw.(type) {
 			case *ir.Var:
 				r.stable = sc.readable(sym, r.reads)
 			case *ir.Func:
@@ -276,7 +276,7 @@ func (sc *stableCheck) check(f *ir.Func) stableResult {
 				r.stable = false
 			}
 		case *ir.Closure:
-			r.stable = sc.callee(x.Func, r.reads)
+			r.stable = sc.callee(x.Func.Raw, r.reads)
 		case *ir.Call:
 			r.stable = sc.call(x, r.reads)
 		}
@@ -305,7 +305,7 @@ func (sc *stableCheck) readable(v *ir.Var, reads map[*ir.Var]bool) bool {
 }
 
 func (sc *stableCheck) call(c *ir.Call, reads map[*ir.Var]bool) bool {
-	f := c.Func
+	f := c.Func.Raw
 	if f == nil {
 		// A function value is a lambda this walk reads, or a local or a
 		// parameter, which the walk read where it was bound.
@@ -313,9 +313,9 @@ func (sc *stableCheck) call(c *ir.Call, reads map[*ir.Var]bool) bool {
 		case *ir.Lambda:
 			return true
 		case *ir.Closure:
-			return sc.callee(x.Func, reads)
+			return sc.callee(x.Func.Raw, reads)
 		case *ir.Ident:
-			switch sym := x.Sym.(type) {
+			switch sym := x.Sym.Raw.(type) {
 			case *ir.Param:
 				return true
 			case *ir.Var:
@@ -363,7 +363,7 @@ func rootIdentVar(e ir.Expr) (*ir.Var, bool) {
 		case *ir.Index:
 			e = x.Operand
 		case *ir.Ident:
-			v, ok := x.Sym.(*ir.Var)
+			v, ok := x.Sym.Raw.(*ir.Var)
 			return v, ok
 		default:
 			return nil, false

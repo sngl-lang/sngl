@@ -56,8 +56,8 @@ func TestIRFromValue_Struct(t *testing.T) {
 	if !ok {
 		t.Fatalf("got %T, want *ir.StructLit", got)
 	}
-	if sl.Def != def {
-		t.Errorf("Def = %v, want the declaration the value carried", sl.Def)
+	if sl.Def.Raw != def {
+		t.Errorf("Def = %v, want the declaration the value carried", sl.Def.Raw)
 	}
 	var names []string
 	for _, f := range sl.Fields {

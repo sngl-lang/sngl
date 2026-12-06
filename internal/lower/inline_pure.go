@@ -143,11 +143,11 @@ func soleInstances(pkg *ir.Package, caps Features, opts Options) map[*ir.Compone
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		switch n := n.(type) {
 		case *ir.NodeInst:
-			if n.Component != nil {
-				uses[n.Component]++
+			if n.Component.In(pkg) != nil {
+				uses[n.Component.In(pkg)]++
 			}
 		case *ir.Ident:
-			if c, ok := n.Sym.(*ir.Component); ok {
+			if c, ok := n.Sym.In(pkg).(*ir.Component); ok {
 				uses[c]++
 			}
 		}
@@ -208,7 +208,7 @@ func viewReadVars(comp *ir.Component) map[*ir.Var]bool {
 	read := func(root any) {
 		_ = ir.WalkExprs(root, func(e ir.Expr) error {
 			if id, ok := e.(*ir.Ident); ok {
-				if v, ok := id.Sym.(*ir.Var); ok && own[v] {
+				if v, ok := id.Sym.Raw.(*ir.Var); ok && own[v] {
 					out[v] = true
 				}
 			}
@@ -493,7 +493,7 @@ func (st *inlinePureState) inlineNodeInst(n *ir.NodeInst) ([]ir.Stmt, error) {
 		h.Func.Block = body
 	}
 
-	comp := n.Component
+	comp := n.Component.In(st.pkg)
 	if comp == nil {
 		return []ir.Stmt{n}, nil
 	}
@@ -930,7 +930,7 @@ func substituteParams(stmts []ir.Stmt, bindings map[string]ir.Expr) []ir.Stmt {
 	}
 	inner := innerParams(stmts)
 	prop := func(id *ir.Ident) bool {
-		p, isParam := id.Sym.(*ir.Param)
+		p, isParam := id.Sym.Raw.(*ir.Param)
 		return isParam && !inner[p]
 	}
 	w := newExprWalker(func(e ir.Expr) ir.Expr {
@@ -989,7 +989,7 @@ func innerParams(stmts []ir.Stmt) map[*ir.Param]bool {
 // where reading it alone drops nothing with an effect: no spread, and no call
 // but a pure one in the fields not read.
 func literalFieldRead(lit *ir.StructLit, name string) ir.Expr {
-	if lit.Def == nil {
+	if lit.Def.Raw == nil {
 		return nil
 	}
 	for _, f := range lit.Fields {
@@ -1001,7 +1001,7 @@ func literalFieldRead(lit *ir.StructLit, name string) ir.Expr {
 		}
 		impure := false
 		_ = ir.WalkExprs(f.Value, func(x ir.Expr) error {
-			if c, ok := x.(*ir.Call); ok && (c.Func == nil || c.Func.Purity != ir.PurityPure) {
+			if c, ok := x.(*ir.Call); ok && (c.Func.Raw == nil || c.Func.Raw.Purity != ir.PurityPure) {
 				impure = true
 				return ir.SkipAll
 			}
@@ -1265,7 +1265,7 @@ func bindEventParams(stmts []ir.Stmt, params []*ir.Param, args []ir.CallArg, enc
 						t := v.ExprType()
 						sym := &ir.Var{Name: "__" + p.Name + "_" + f.Name, Type: t, Synthesized: true}
 						held = append(held, heldField{decl: &ir.LocalVar{Name: sym.Name, Type: t, Init: v, Sym: sym}})
-						v = &ir.Ident{Name: sym.Name, Type: t, Sym: sym}
+						v = &ir.Ident{Name: sym.Name, Type: t, Sym: ir.SymRef(sym)}
 						held[len(held)-1].ref = sym
 					}
 					payloadValues[field{p, f.Name}] = v
@@ -1289,7 +1289,7 @@ func bindEventParams(stmts []ir.Stmt, params []*ir.Param, args []ir.CallArg, enc
 				enclosing.Params = append(enclosing.Params, p)
 			}
 		}
-		bindings[p] = &ir.Ident{Name: target.Name, Type: target.Type, Sym: target}
+		bindings[p] = &ir.Ident{Name: target.Name, Type: target.Type, Sym: ir.SymRef(target)}
 	}
 	if len(bindings) == 0 {
 		return stmts
@@ -1298,10 +1298,10 @@ func bindEventParams(stmts []ir.Stmt, params []*ir.Param, args []ir.CallArg, enc
 	walker := newExprWalker(func(e ir.Expr) ir.Expr {
 		if sel, ok := e.(*ir.Select); ok && len(payloadValues) > 0 {
 			if id, ok := sel.Operand.(*ir.Ident); ok {
-				if p, isParam := id.Sym.(*ir.Param); isParam {
+				if p, isParam := id.Sym.Raw.(*ir.Param); isParam {
 					if v, ok := payloadValues[field{p, sel.Field}]; ok {
 						if ref, ok := v.(*ir.Ident); ok {
-							if sym, ok := ref.Sym.(*ir.Var); ok {
+							if sym, ok := ref.Sym.Raw.(*ir.Var); ok {
 								read[sym] = true
 							}
 						}
@@ -1314,7 +1314,7 @@ func bindEventParams(stmts []ir.Stmt, params []*ir.Param, args []ir.CallArg, enc
 		if !ok {
 			return e
 		}
-		p, isParam := id.Sym.(*ir.Param)
+		p, isParam := id.Sym.Raw.(*ir.Param)
 		if !isParam {
 			return e
 		}
@@ -1350,7 +1350,7 @@ func payloadFieldStable(e ir.Expr) bool {
 	case *ir.Literal:
 		return true
 	case *ir.Ident:
-		sym, ok := v.Sym.(*ir.Var)
+		sym, ok := v.Sym.Raw.(*ir.Var)
 		return !ok || sym.IsConst || sym.Synthesized
 	}
 	return false
@@ -1823,7 +1823,7 @@ func callsiteNames(callsite *ir.NodeInst) map[string]bool {
 	names := map[string]bool{}
 	for _, root := range roots {
 		_ = ir.WalkExprs(root, func(e ir.Expr) error {
-			if id, ok := e.(*ir.Ident); ok && !own[id.Sym] {
+			if id, ok := e.(*ir.Ident); ok && !own[id.Sym.Raw] {
 				names[id.Name] = true
 			}
 			return nil
@@ -1987,7 +1987,7 @@ func decidedBranch(n *ir.If) ([]ir.Stmt, bool) {
 func dropEmptyLoops(body []ir.Stmt) []ir.Stmt {
 	_ = ir.RewriteExprs(body, func(e ir.Expr) (ir.Expr, error) {
 		c, ok := e.(*ir.Call)
-		if !ok || c.Func == nil || c.Func.Intrinsic != "list.length" || len(c.Args) != 1 {
+		if !ok || c.Func.Raw == nil || c.Func.Raw.Intrinsic != "list.length" || len(c.Args) != 1 {
 			return e, nil
 		}
 		l, ok := c.Args[0].Value.(*ir.ListLit)

@@ -25,7 +25,7 @@ func TestBodyUsesNativeCallReadsALoopsElse(t *testing.T) {
 		return &ir.CallStmt{Call: &ir.Call{Callee: &ir.Ident{Name: "srv.Fallback"}}}
 	}
 	plain := func() ir.Stmt {
-		return &ir.CallStmt{Call: &ir.Call{Func: &ir.Func{Name: "noop", Purity: ir.PurityPure}}}
+		return &ir.CallStmt{Call: &ir.Call{Func: ir.RefTo(&ir.Func{Name: "noop", Purity: ir.PurityPure})}}
 	}
 
 	for _, tt := range []struct {

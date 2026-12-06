@@ -38,17 +38,17 @@ func isConstExpr(e ir.Expr, ctx *evalCtx) bool {
 		}
 		// A const the compiler supplies no value for -- i18n's plural keys,
 		// whose value is the runtime's -- does not fold.
-		if v, ok := x.Sym.(*ir.Var); ok && v.IsConst && (v.Init != nil || v.Builtin.IsConst()) {
+		if v, ok := x.Sym.In(ctx.pkg).(*ir.Var); ok && v.IsConst && (v.Init != nil || v.Builtin.IsConst()) {
 			return true
 		}
-		if _, _, ok := ir.TargetNode(x.Sym); ok {
+		if _, _, ok := ir.TargetNode(x.Sym.In(ctx.pkg)); ok {
 			return true // a target's identity is its name
 		}
 		// Any symbol bound by a parent context (loop vars during expansion,
 		// component params during call-site inlining) becomes a const for
 		// the duration of that scope.
-		if x.Sym != nil {
-			if _, found := ctx.values[x.Sym]; found {
+		if x.Sym.In(ctx.pkg) != nil {
+			if _, found := ctx.values[x.Sym.In(ctx.pkg)]; found {
 				return true
 			}
 		}
@@ -81,8 +81,8 @@ func isConstExpr(e ir.Expr, ctx *evalCtx) bool {
 		}
 		return true
 	case *ir.Call:
-		if x.Func != nil && x.Func.Intrinsic != "" {
-			if _, ok := ctx.answers[x.Func.Intrinsic]; ok {
+		if x.Func.In(ctx.pkg) != nil && x.Func.In(ctx.pkg).Intrinsic != "" {
+			if _, ok := ctx.answers[x.Func.In(ctx.pkg).Intrinsic]; ok {
 				return true // answered for this fold: the page a document is for
 			}
 		}
@@ -94,7 +94,7 @@ func isConstExpr(e ir.Expr, ctx *evalCtx) bool {
 		if x.Receiver != nil && !isConstExpr(x.Receiver, ctx) {
 			return false
 		}
-		if x.Func != nil && x.Func.Purity == ir.PurityPure {
+		if x.Func.In(ctx.pkg) != nil && x.Func.In(ctx.pkg).Purity == ir.PurityPure {
 			return true
 		}
 		// Check native import pure functions.
@@ -150,7 +150,7 @@ func nativeCallTarget(call *ir.Call, ctx *evalCtx) (name string, ns *ir.NativeIm
 
 // isNativePureCall checks if an unresolved call is to a pure native function.
 func isNativePureCall(call *ir.Call, ctx *evalCtx) bool {
-	if call.Func != nil {
+	if call.Func.In(ctx.pkg) != nil {
 		return false // already resolved
 	}
 	name, ns, ok := nativeCallTarget(call, ctx)
@@ -240,7 +240,7 @@ func evalExpr(e ir.Expr, ctx *evalCtx) (any, bool) {
 		// The format the compiler declared for an enum or a unit is the
 		// conversion its body is, folded as one: evaluated as a call, a
 		// unit's argument arrives a bare magnitude and was spelled `250`.
-		if ir.IsDefaultFormat(x.Func) && len(x.Args) == 1 {
+		if ir.IsDefaultFormat(x.Func.In(ctx.pkg)) && len(x.Args) == 1 {
 			return evalConversion(&ir.Conversion{Type: x.Type, Operand: x.Args[0].Value}, ctx)
 		}
 		return evalCall(x, ctx)
@@ -270,7 +270,7 @@ func evalExpr(e ir.Expr, ctx *evalCtx) (any, bool) {
 		// defaults, as the interpreter fills them: the optimizer drops a
 		// field written as its default, so `#336699` reached a partly
 		// constant Style without its `a`, and its hex read 0 there.
-		result := interp.NewStruct(x.Def, x.Type)
+		result := interp.NewStruct(x.Def.In(ctx.pkg), x.Type)
 		ok := true
 		x.EachField(func(f ir.FieldInit) {
 			if !ok {
@@ -371,10 +371,10 @@ func evalIdent(x *ir.Ident, ctx *evalCtx) (any, bool) {
 	// ordinary const and folds to whatever it was declared as.
 	// A build-target node read as a value is the target's identity, and that
 	// is its registered name -- the value PLATFORM and LANGUAGE fold to.
-	if _, name, ok := ir.TargetNode(x.Sym); ok {
+	if _, name, ok := ir.TargetNode(x.Sym.In(ctx.pkg)); ok {
 		return name, true
 	}
-	if v, ok := x.Sym.(*ir.Var); ok && v.IsConst {
+	if v, ok := x.Sym.In(ctx.pkg).(*ir.Var); ok && v.IsConst {
 		switch v.Builtin {
 		case ir.BuiltinTargetPlatform:
 			return ctx.platform, true
@@ -418,7 +418,7 @@ func evalIdent(x *ir.Ident, ctx *evalCtx) (any, bool) {
 		}
 	}
 	// Loop variable during expansion.
-	if val, found := ctx.values[x.Sym]; found {
+	if val, found := ctx.values[x.Sym.In(ctx.pkg)]; found {
 		return val, true
 	}
 	return nil, false
@@ -428,8 +428,8 @@ func evalCall(call *ir.Call, ctx *evalCtx) (any, bool) {
 	// What this fold answers the intrinsic with: in a document written for
 	// one page of a stack, what the stack shows is that page, whatever handle
 	// names the stack.
-	if call.Func != nil && call.Func.Intrinsic != "" {
-		if v, ok := ctx.answers[call.Func.Intrinsic]; ok {
+	if call.Func.In(ctx.pkg) != nil && call.Func.In(ctx.pkg).Intrinsic != "" {
+		if v, ok := ctx.answers[call.Func.In(ctx.pkg).Intrinsic]; ok {
 			return v, true
 		}
 	}
@@ -452,11 +452,11 @@ func evalCall(call *ir.Call, ctx *evalCtx) (any, bool) {
 	// Dispatch by intrinsic id before anything name-based: sngl:seq declares
 	// `range` as a package function, and the by-name paths below would fold a
 	// program's own function of that name too.
-	if call.Func != nil && call.Func.Intrinsic != "" {
-		if v, ok := evalIntrinsic(call.Func.Intrinsic, args, ctx.unroll); ok {
+	if call.Func.In(ctx.pkg) != nil && call.Func.In(ctx.pkg).Intrinsic != "" {
+		if v, ok := evalIntrinsic(call.Func.In(ctx.pkg).Intrinsic, args, ctx.unroll); ok {
 			return v, true
 		}
-		if v, ok := evalListLambda(call.Func.Intrinsic, args, ctx); ok {
+		if v, ok := evalListLambda(call.Func.In(ctx.pkg).Intrinsic, args, ctx); ok {
 			return v, true
 		}
 	}
@@ -465,8 +465,8 @@ func evalCall(call *ir.Call, ctx *evalCtx) (any, bool) {
 	// declaration marked #[intrinsic] is skipped here and retried below: the
 	// folder has its own implementation of the id, and most of those bodies
 	// are placeholders a backend is expected to replace.
-	if canFoldBody(call.Func) && call.Func.Intrinsic == "" {
-		if v, ok := interpretCached(call.Func, args, ctx); ok {
+	if canFoldBody(call.Func.In(ctx.pkg)) && call.Func.In(ctx.pkg).Intrinsic == "" {
+		if v, ok := interpretCached(call.Func.In(ctx.pkg), args, ctx); ok {
 			return v, true
 		}
 	}
@@ -476,10 +476,10 @@ func evalCall(call *ir.Call, ctx *evalCtx) (any, bool) {
 	// Func.Receiver is set and the receiver value is Args[0].
 	// An intrinsic is asked by its id, which is what a package function such
 	// as math.sin has in place of a receiver.
-	if call.Func != nil {
-		qualName := call.Func.Intrinsic
-		if qualName == "" && call.Func.IsMethod() {
-			qualName = call.Func.RecvName() + "." + call.Func.Name
+	if call.Func.In(ctx.pkg) != nil {
+		qualName := call.Func.In(ctx.pkg).Intrinsic
+		if qualName == "" && call.Func.In(ctx.pkg).IsMethod() {
+			qualName = call.Func.In(ctx.pkg).RecvName() + "." + call.Func.In(ctx.pkg).Name
 		}
 		if qualName != "" {
 			if v, ok := evalQualifiedMethod(qualName, args); ok {
@@ -492,8 +492,8 @@ func evalCall(call *ir.Call, ctx *evalCtx) (any, bool) {
 	// the declaration says the answer is the arguments' alone: `color.hex` of
 	// a constant color, reached once a function reading a Style is spliced
 	// where its node is.
-	if call.Func != nil && call.Func.Intrinsic != "" && call.Func.Purity == ir.PurityPure {
-		if v, ok, err := interp.RunIntrinsic(call.Func.Intrinsic, args); ok && err == nil {
+	if call.Func.In(ctx.pkg) != nil && call.Func.In(ctx.pkg).Intrinsic != "" && call.Func.In(ctx.pkg).Purity == ir.PurityPure {
+		if v, ok, err := interp.RunIntrinsic(call.Func.In(ctx.pkg).Intrinsic, args); ok && err == nil {
 			return v, true
 		}
 	}
@@ -501,8 +501,8 @@ func evalCall(call *ir.Call, ctx *evalCtx) (any, bool) {
 	// An intrinsic the folder does not implement. A body it still has is one
 	// the declaration said computes the right answer; the placeholders were
 	// dropped after type checking.
-	if canFoldBody(call.Func) && call.Func.Intrinsic != "" {
-		if v, ok := interpretCached(call.Func, args, ctx); ok {
+	if canFoldBody(call.Func.In(ctx.pkg)) && call.Func.In(ctx.pkg).Intrinsic != "" {
+		if v, ok := interpretCached(call.Func.In(ctx.pkg), args, ctx); ok {
 			return v, true
 		}
 	}
@@ -1393,7 +1393,7 @@ func unitAmounts(e ir.Expr, sign float64, out map[string]float64, seen map[*ir.V
 		}
 		return ok
 	case *ir.Ident:
-		v, ok := x.Sym.(*ir.Var)
+		v, ok := x.Sym.Raw.(*ir.Var)
 		if !ok || !v.IsConst || v.Init == nil || seen[v] {
 			return false
 		}
@@ -1548,10 +1548,10 @@ func heldLambda(lam *ir.Lambda, ctx *evalCtx) (any, bool) {
 	ok := true
 	_ = ir.RewriteExprs(cp.Func, func(e ir.Expr) (ir.Expr, error) {
 		id, isIdent := e.(*ir.Ident)
-		if !isIdent || id.Sym == nil {
+		if !isIdent || id.Sym.In(ctx.pkg) == nil {
 			return e, nil
 		}
-		v, bound := ctx.values[id.Sym]
+		v, bound := ctx.values[id.Sym.In(ctx.pkg)]
 		if !bound {
 			return e, nil
 		}

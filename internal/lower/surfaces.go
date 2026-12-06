@@ -65,7 +65,7 @@ func findSurfaces(pkg *ir.Package, opts Options) (*surfaceSet, error) {
 		for _, s := range stmts {
 			switch n := s.(type) {
 			case *ir.NodeInst:
-				if isSurface(n.Component) {
+				if isSurface(n.Component.In(pkg)) {
 					if set == nil {
 						set = &surfaceSet{inner: map[*ir.NodeInst]bool{}}
 					}
@@ -92,7 +92,7 @@ func findSurfaces(pkg *ir.Package, opts Options) (*surfaceSet, error) {
 					}
 					continue
 				}
-				if c := n.Component; c != nil && !seen[c] {
+				if c := n.Component.In(pkg); c != nil && !seen[c] {
 					seen[c] = true
 					walk(c.Stmts, always)
 				}
@@ -133,7 +133,7 @@ func rootsAtSurface(c *ir.Component, opts Options) bool {
 		body = o.Stmts
 	}
 	for _, s := range body {
-		if n, ok := s.(*ir.NodeInst); ok && n.Component != nil && ir.IsSurface(n.Component) {
+		if n, ok := s.(*ir.NodeInst); ok && n.Component.Raw != nil && ir.IsSurface(n.Component.Raw) {
 			return true
 		}
 	}

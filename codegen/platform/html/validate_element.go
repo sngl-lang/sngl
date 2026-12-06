@@ -25,10 +25,10 @@ func validateRawElements(body []ir.Stmt) error {
 	var bad error
 	ir.WalkStmts(body, func(s ir.Stmt) error {
 		n, ok := s.(*ir.NodeInst)
-		if !ok || n.Component == nil || bad != nil {
+		if !ok || n.Component.Raw == nil || bad != nil {
 			return nil
 		}
-		if !isElement(n.Component) {
+		if !isElement(n.Component.Raw) {
 			return nil
 		}
 		expr := codegen.NodeProp(n, tagProp)
@@ -69,8 +69,8 @@ func firstUnrenderedNode(pkg *ir.Package) error {
 		}
 		switch n := s.(type) {
 		case *ir.NodeInst:
-			if declines(n.Component) && !ir.IsShapeContainer(n) {
-				bad = codegen.UnimplementedNode(n.Component, n.AST, n.Name, "html")
+			if declines(n.Component.In(pkg)) && !ir.IsShapeContainer(n) {
+				bad = codegen.UnimplementedNode(n.Component.In(pkg), n.AST, n.Name, "html")
 			}
 		case *ir.LocalVar:
 			if n.NodeAST == nil || n.CanvasNode != nil || n.Type == nil || n.Type.Kind != ir.TypeComponent {

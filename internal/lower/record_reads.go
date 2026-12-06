@@ -148,11 +148,11 @@ func recordAt(list ir.Expr, ix ir.Expr) *ir.StructLit {
 // it with, or nil.
 func mappedRecords(sp *ir.Spread) (ir.Expr, *ir.Lambda) {
 	call, ok := sp.Operand.(*ir.Call)
-	if !ok || call.Func == nil || len(call.Args) != 2 {
+	if !ok || call.Func.Raw == nil || len(call.Args) != 2 {
 		return nil, nil
 	}
 	recv := call.Args[0].Value
-	if m, ok := ir.MemberOf(recv.ExprType().Decl, "map"); !ok || m != call.Func {
+	if m, ok := ir.MemberOf(recv.ExprType().Decl, "map"); !ok || m != call.Func.Raw {
 		return nil, nil
 	}
 	fn, ok := call.Args[1].Value.(*ir.Lambda)
@@ -172,7 +172,7 @@ func mappedRecord(iter ir.Expr, fn *ir.Lambda, ix ir.Expr) *ir.StructLit {
 	elemType := param.Type
 	elem := &ir.Index{Operand: iter, Idx: ix, Type: elemType}
 	rec, ok := newExprWalker(func(x ir.Expr) ir.Expr {
-		if id, ok := x.(*ir.Ident); ok && id.Sym == ir.Symbol(param) {
+		if id, ok := x.(*ir.Ident); ok && id.Sym.Raw == ir.Symbol(param) {
 			return ir.CloneExprSharingDecls(elem)
 		}
 		return x
@@ -186,7 +186,7 @@ func mappedRecord(iter ir.Expr, fn *ir.Lambda, ix ir.Expr) *ir.StructLit {
 // knownLength is how many elements e holds where a literal says so.
 func knownLength(e ir.Expr) (int, bool) {
 	if id, ok := e.(*ir.Ident); ok {
-		if v, ok := id.Sym.(*ir.Var); ok && v.IsConst && v.Init != nil {
+		if v, ok := id.Sym.Raw.(*ir.Var); ok && v.IsConst && v.Init != nil {
 			e = v.Init
 		}
 	}
@@ -211,10 +211,10 @@ func pickedField(rec *ir.StructLit, field string) ir.Expr {
 	if v := rec.Field(field); v != nil {
 		return v
 	}
-	if rec.Def == nil {
+	if rec.Def.Raw == nil {
 		return nil
 	}
-	for _, f := range rec.Def.Fields {
+	for _, f := range rec.Def.Raw.Fields {
 		if f.Name == field {
 			return ir.ZeroExpr(f.Type)
 		}

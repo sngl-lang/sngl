@@ -217,14 +217,14 @@ func leadingMatch(s ir.Stmt) *ir.MatchArms {
 
 func readsOnly(e ir.Expr, sym *ir.Var) bool {
 	id, ok := e.(*ir.Ident)
-	return ok && id.Sym == sym
+	return ok && id.Sym.Raw == sym
 }
 
 // reads counts the reads of sym in stmts.
 func reads(stmts []ir.Stmt, sym *ir.Var) int {
 	n := 0
 	_ = ir.Walk(stmts, func(node ir.Node) error {
-		if id, ok := node.(*ir.Ident); ok && id.Sym == sym {
+		if id, ok := node.(*ir.Ident); ok && id.Sym.Raw == sym {
 			n++
 		}
 		return nil

@@ -41,7 +41,7 @@ func (gc *GoIRContext) codecCall(n *ir.Call) (string, bool) {
 	}
 	rt := typeToGo(n.Type, gc.site())
 	str := ir.TypString
-	switch n.Func.Intrinsic {
+	switch n.Func.Raw.Intrinsic {
 	case ir.JSONEncodeIntrinsic:
 		gc.RequireImport(jsonRuntime)
 		return fmt.Sprintf("sngljson.Encode[%s](%s, %s)", typeToGo(t, gc.site()), arg("value"), goCodec(ir.PlanCodec(t, format))), true
@@ -55,7 +55,7 @@ func (gc *GoIRContext) codecCall(n *ir.Call) (string, bool) {
 	}
 	gc.RequireImport(httpRuntime)
 	method := `"GET"`
-	if n.Func.Intrinsic == ir.HTTPSendIntrinsic {
+	if n.Func.Raw.Intrinsic == ir.HTTPSendIntrinsic {
 		method = arg("method")
 	}
 	url := arg("url")

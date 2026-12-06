@@ -277,7 +277,7 @@ func (g *gen) wrapperFunc(fn *ir.Func, name string) *ir.Func {
 	if fn.IsMethod() {
 		recv := &ir.Param{Name: "recv", Type: g.retype(fn.Receiver)}
 		w.Params = append(w.Params, recv)
-		args = append(args, &ir.Ident{Name: recv.Name, Sym: recv, Type: recv.Type})
+		args = append(args, &ir.Ident{Name: recv.Name, Sym: ir.SymRef(recv), Type: recv.Type})
 	}
 	var outs []int
 	for i, p := range fn.Params {
@@ -301,7 +301,7 @@ func (g *gen) wrapperFunc(fn *ir.Func, name string) *ir.Func {
 		if np.Type != nil && np.Type.Kind == ir.TypeOption && p.Type.Kind != ir.TypeRef {
 			opts = append(opts, len(args))
 		}
-		args = append(args, &ir.Ident{Name: np.Name, Sym: np, Type: np.Type})
+		args = append(args, &ir.Ident{Name: np.Name, Sym: ir.SymRef(np), Type: np.Type})
 		// A callback C calls with no context is a function of the program's,
 		// which this package cannot name: the wrapper takes it as a Go
 		// value, and the package exports a function calling whichever the
@@ -365,7 +365,7 @@ func (g *gen) refResult(fn *ir.Func, name string, outs []int) *ir.Type {
 // conversion one call can be written with (lower.CMarshal).
 func callBranches(fn *ir.Func, ret *ir.Type, args []ir.Expr, opts []int) []ir.Stmt {
 	if len(opts) == 0 {
-		call := &ir.Call{Func: fn, Type: ret}
+		call := &ir.Call{Func: ir.RefTo(fn), Type: ret}
 		for _, a := range args {
 			call.Args = append(call.Args, ir.CallArg{Value: a})
 		}

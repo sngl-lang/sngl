@@ -127,7 +127,7 @@ func CtxType(draw []ir.Stmt, host *ir.Type) *ir.Type {
 	var t *ir.Type
 	_ = ir.WalkExprs(draw, func(e ir.Expr) error {
 		if id, ok := e.(*ir.Ident); ok {
-			if p, ok := id.Sym.(*ir.Param); ok && p.Name == "ctx" && p.Type != nil {
+			if p, ok := id.Sym.Raw.(*ir.Param); ok && p.Name == "ctx" && p.Type != nil {
 				t = p.Type
 				return ir.SkipAll
 			}

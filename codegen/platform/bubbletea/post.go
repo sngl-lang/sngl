@@ -58,7 +58,7 @@ func usesPosts(pkg *ir.Package) bool {
 	visit = func(node ir.Node) error {
 		switch n := node.(type) {
 		case *ir.Call:
-			if n.Func != nil && (n.Func.Intrinsic == lower.AsyncDoIntrinsic || n.Func.Intrinsic == ir.TestWaitID) {
+			if n.Func.In(pkg) != nil && (n.Func.In(pkg).Intrinsic == lower.AsyncDoIntrinsic || n.Func.In(pkg).Intrinsic == ir.TestWaitID) {
 				found = true
 				return ir.SkipAll
 			}

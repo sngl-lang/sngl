@@ -535,8 +535,8 @@ func (h *Host) exec(rec *Recorder, ow *Owner, call *ir.Call, cmd, prefix, banFla
 	rec.procs[st] = p
 	var def *ir.StructDef
 	var typ *ir.Type
-	if call != nil && call.Func != nil && call.Func.Return != nil {
-		typ = call.Func.Return
+	if call != nil && call.Func.In(ow.pkg) != nil && call.Func.In(ow.pkg).Return != nil {
+		typ = call.Func.In(ow.pkg).Return
 		def, _ = typ.Decl.(*ir.StructDef)
 	}
 	v := interp.NewStruct(def, typ)

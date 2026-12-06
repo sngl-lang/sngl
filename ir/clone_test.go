@@ -6,14 +6,14 @@ import "testing"
 // and leaves what that body names shared.
 func TestCloneSharingDeclsCopiesALambdaBody(t *testing.T) {
 	v := &Var{Name: "x"}
-	body := &Func{Block: []Stmt{&Return{Value: &Ident{Name: "x", Sym: v}}}}
+	body := &Func{Block: []Stmt{&Return{Value: &Ident{Name: "x", Sym: SymRef(v)}}}}
 	lam := &Lambda{Func: body}
 
 	cp := CloneExprSharingDecls(lam).(*Lambda)
 	if cp.Func == body {
 		t.Fatal("the lambda's body is shared")
 	}
-	if got := cp.Func.Block[0].(*Return).Value.(*Ident).Sym; got != v {
+	if got := cp.Func.Block[0].(*Return).Value.(*Ident).Sym.Raw; got != v {
 		t.Errorf("the var the body names was copied")
 	}
 }
@@ -67,7 +67,7 @@ func TestCloneSharesACParametersAlias(t *testing.T) {
 	lib.Vars = []*Var{{Name: "held", Type: ints}}
 	a := &Alias{Name: "UINT", Pkg: lib, Type: TypInt, C: &CType{Name: "UINT"}}
 	param := &Param{Name: "n", Type: TypInt, CAlias: a}
-	conv := &CConvert{Kind: CConvertNumber, To: a.C, Operand: &Ident{Name: "n", Sym: param}, Type: TypInt, Alias: a}
+	conv := &CConvert{Kind: CConvertNumber, To: a.C, Operand: &Ident{Name: "n", Sym: SymRef(param)}, Type: TypInt, Alias: a}
 	p := &Package{Funcs: []*Func{{Name: "f", Params: []*Param{param}, Block: []Stmt{&Return{Value: conv}}}}}
 
 	cp := ClonePackage(p)

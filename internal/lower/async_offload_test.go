@@ -17,12 +17,12 @@ func blockingHandlerPkg() (*ir.Package, *ir.Func) {
 		Name:   "click",
 		Return: ir.TypVoid,
 		Block: []ir.Stmt{
-			&ir.Assign{Target: &ir.Ident{Name: "busy", Sym: busy, Type: ir.TypBool}, Value: &ir.Literal{Type: ir.TypBool, Value: "true"}},
+			&ir.Assign{Target: &ir.Ident{Name: "busy", Sym: ir.SymRef(busy), Type: ir.TypBool}, Value: &ir.Literal{Type: ir.TypBool, Value: "true"}},
 			&ir.Assign{
-				Target: &ir.Ident{Name: "out", Sym: out, Type: ir.TypString},
-				Value:  &ir.Call{Func: fetch, Type: ir.TypString},
+				Target: &ir.Ident{Name: "out", Sym: ir.SymRef(out), Type: ir.TypString},
+				Value:  &ir.Call{Func: ir.RefTo(fetch), Type: ir.TypString},
 			},
-			&ir.Assign{Target: &ir.Ident{Name: "busy", Sym: busy, Type: ir.TypBool}, Value: &ir.Literal{Type: ir.TypBool, Value: "false"}},
+			&ir.Assign{Target: &ir.Ident{Name: "busy", Sym: ir.SymRef(busy), Type: ir.TypBool}, Value: &ir.Literal{Type: ir.TypBool, Value: "false"}},
 		},
 	}
 	pkg := &ir.Package{
@@ -99,7 +99,7 @@ func TestABlockingCallIsRefusedWithNowhereToPostIt(t *testing.T) {
 func intrinsicClosure(t *testing.T, s ir.Stmt, id string) []ir.Stmt {
 	t.Helper()
 	cs, ok := s.(*ir.CallStmt)
-	if !ok || cs.Call == nil || cs.Call.Func == nil || cs.Call.Func.Intrinsic != id {
+	if !ok || cs.Call == nil || cs.Call.Func.Raw == nil || cs.Call.Func.Raw.Intrinsic != id {
 		t.Fatalf("statement is %T, want a call to %s", s, id)
 	}
 	if len(cs.Call.Args) != 1 {

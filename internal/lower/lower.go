@@ -522,14 +522,14 @@ func reachableForeignFuncs(pkg *ir.Package) []*ir.Func {
 		newExprWalker(func(e ir.Expr) ir.Expr {
 			switch x := e.(type) {
 			case *ir.Call:
-				visit(x.Func)
+				visit(x.Func.In(pkg))
 			case *ir.StructLit:
 				visit(ir.ReleaseOf(x.Type))
 			case *ir.Ident:
 				// Held as a value -- handed to a func-typed prop, stored in a
 				// record -- a function is as much the program's as one it
 				// calls, and nothing else would declare it.
-				if fn, ok := x.Sym.(*ir.Func); ok {
+				if fn, ok := x.Sym.In(pkg).(*ir.Func); ok {
 					visit(fn)
 				}
 			}
@@ -642,7 +642,7 @@ func reachableForeignComponents(pkg *ir.Package, local map[*ir.Component]bool, p
 		for _, s := range stmts {
 			switch n := s.(type) {
 			case *ir.NodeInst:
-				visit(n.Component)
+				visit(n.Component.In(pkg))
 				walk(n.Children)
 				for _, h := range n.Handlers {
 					if h.Func != nil {

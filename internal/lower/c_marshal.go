@@ -153,10 +153,10 @@ func (m *cMarshal) walkFunc(fn *ir.Func) error {
 func (m *cMarshal) walk(root any) error {
 	err := ir.Walk(root, func(n ir.Node) error {
 		call, ok := n.(*ir.Call)
-		if !ok || call.Func == nil {
+		if !ok || call.Func.Raw == nil {
 			return nil
 		}
-		if fn := call.Func; !fn.Frozen && fn.Foreign.Name == "" && !m.walked[fn] {
+		if fn := call.Func.Raw; !fn.Frozen && fn.Foreign.Name == "" && !m.walked[fn] {
 			m.walked[fn] = true
 			m.queue = append(m.queue, fn)
 		}
@@ -175,26 +175,26 @@ func (m *cMarshal) walk(root any) error {
 // A cast to a type the build's language spells as a wrapper's is its
 // argument: both are the one handle of the wrapper package (cWrapped).
 func (m *cMarshal) rewriteCasts(n ir.Node) (ir.Node, error) {
-	if c, ok := n.(*ir.Call); ok && c.Func.IsCCast() && len(c.Args) == 1 {
+	if c, ok := n.(*ir.Call); ok && c.Func.Raw.IsCCast() && len(c.Args) == 1 {
 		// A node is its platform's handle in the wrapper's Go, as the struct
 		// is: nothing to convert. Anything else -- a pointer cast to another
 		// class, a number to an enum -- is converted to the wrapper's type.
 		if m.language == cPurego {
-			if c.Func.CCastFromInt() {
-				return n, fmt.Errorf("%s makes a %s of a number, which purego cannot: only C makes a pointer of one", c.Func.Name, c.Func.Foreign.C)
+			if c.Func.Raw.CCastFromInt() {
+				return n, fmt.Errorf("%s makes a %s of a number, which purego cannot: only C makes a pointer of one", c.Func.Raw.Name, c.Func.Raw.Foreign.C)
 			}
 			return c.Args[0].Value, nil
 		}
 		// A number made a pointer is C's to make, so a wrapper makes it.
-		if c.Func.CCastFromInt() && m.wrapped(&c.Func.Foreign) {
+		if c.Func.Raw.CCastFromInt() && m.wrapped(&c.Func.Raw.Foreign) {
 			return n, nil
 		}
-		if sd, ok := c.Func.Return.Decl.(*ir.StructDef); ok && m.wrapped(&sd.Foreign) {
+		if sd, ok := c.Func.Raw.Return.Decl.(*ir.StructDef); ok && m.wrapped(&sd.Foreign) {
 			if t := c.Args[0].Value.ExprType(); t == nil || t.Kind == ir.TypeComponent || t.Decl == sd {
 				return c.Args[0].Value, nil
 			}
 		}
-		return ir.NewCConvert(c.Func, c.Args[0].Value), nil
+		return ir.NewCConvert(c.Func.Raw, c.Args[0].Value), nil
 	}
 	return n, nil
 }
@@ -220,7 +220,7 @@ const cPurego = "purego"
 func marshalSpliced(e ir.Expr, language string) (ir.Expr, error) {
 	m := newCMarshal(language)
 	err := ir.Walk(e, func(n ir.Node) error {
-		if c, ok := n.(*ir.Call); ok && c.Func != nil {
+		if c, ok := n.(*ir.Call); ok && c.Func.Raw != nil {
 			return m.call(c)
 		}
 		return nil
@@ -240,7 +240,7 @@ func marshalSpliced(e ir.Expr, language string) (ir.Expr, error) {
 // conversion. Aligned from the end: a native in the receiver-first shape is
 // called with the receiver as argument zero, which no parameter declares.
 func (m *cMarshal) call(c *ir.Call) error {
-	fn := c.Func
+	fn := c.Func.Raw
 	if m.refuse != nil {
 		if fn.Foreign.Path != "C" || fn.Builtin.IsCMarshal() {
 			return nil
@@ -347,7 +347,7 @@ func isCConvert(e ir.Expr) bool {
 // context's or release's default is the placeholder callbackArg makes what
 // the translator writes.
 func insertCContext(c *ir.Call) {
-	params := c.Func.Params
+	params := c.Func.Raw.Params
 	// A parameter the compiler passes is bound by no position, so only an
 	// argument naming it passes it: one GLib declares before a parameter
 	// the caller passes (g_signal_connect_data's flags) would otherwise
@@ -477,7 +477,7 @@ func isNull(e ir.Expr) bool {
 	case *ir.Literal:
 		return x.Type != nil && x.Type.Kind == ir.TypeNull
 	case *ir.Ident:
-		v, ok := x.Sym.(*ir.Var)
+		v, ok := x.Sym.Raw.(*ir.Var)
 		return ok && v.Builtin == ir.BuiltinNull
 	}
 	return false
@@ -490,11 +490,11 @@ func convertArg(conv *ir.Func, arg ir.Expr) ir.Expr {
 	if body := exprBody(conv); conv.Foreign.Name == "" && body != nil && len(conv.Params) == 1 {
 		param := conv.Params[0]
 		out := ir.CloneExprSharingDecls(body)
-		if id, ok := out.(*ir.Ident); ok && id.Sym == param {
+		if id, ok := out.(*ir.Ident); ok && id.Sym.Raw == param {
 			return arg
 		}
 		_ = ir.Rewrite(out, func(n ir.Node) (ir.Node, error) {
-			if id, ok := n.(*ir.Ident); ok && id.Sym == param {
+			if id, ok := n.(*ir.Ident); ok && id.Sym.Raw == param {
 				return arg, nil
 			}
 			return n, nil
@@ -504,7 +504,7 @@ func convertArg(conv *ir.Func, arg ir.Expr) ir.Expr {
 	if conv.IsCCast() {
 		return ir.NewCConvert(conv, arg)
 	}
-	return &ir.Call{Type: conv.Return, Func: conv, Args: []ir.CallArg{{Value: arg}}}
+	return &ir.Call{Type: conv.Return, Func: ir.RefTo(conv), Args: []ir.CallArg{{Value: arg}}}
 }
 
 func exprBody(fn *ir.Func) ir.Expr {

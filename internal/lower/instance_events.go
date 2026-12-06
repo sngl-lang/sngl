@@ -65,7 +65,7 @@ func lowerInstanceEvents(pkg *ir.Package, _ Features, opts Options) error {
 		rewriteEmits(c, byName)
 	}
 	forEachInstanceNode(pkg, func(n *ir.NodeInst) {
-		if byName, ok := syms[n.Component]; ok {
+		if byName, ok := syms[n.Component.In(pkg)]; ok {
 			handlersToProps(n, byName)
 		}
 	})
@@ -183,7 +183,7 @@ func rewriteEmits(c *ir.Component, byName map[string]*ir.Param) {
 		}
 		return &ir.CallStmt{Call: &ir.Call{
 			Type:   ir.TypVoid,
-			Callee: &ir.Ident{Name: sym.Name, Type: sym.Type, Sym: sym},
+			Callee: &ir.Ident{Name: sym.Name, Type: sym.Type, Sym: ir.SymRef(sym)},
 			Args:   padArgs(emit.Args, sym.Type.Sig.Params),
 		}}, nil
 	})
@@ -198,7 +198,7 @@ func rewriteEmits(c *ir.Component, byName map[string]*ir.Param) {
 // is why the declaration's parameter name is never the one that matters.
 func handlersToProps(n *ir.NodeInst, byName map[string]*ir.Param) {
 	declared := map[string]bool{}
-	for _, e := range n.Component.Events {
+	for _, e := range n.Component.Raw.Events {
 		if e != nil {
 			declared[e.Name] = true
 		}
@@ -210,7 +210,7 @@ func handlersToProps(n *ir.NodeInst, byName map[string]*ir.Param) {
 			kept = append(kept, h)
 			continue
 		}
-		want := eventParams(eventNamed(n.Component, h.Name))
+		want := eventParams(eventNamed(n.Component.Raw, h.Name))
 		padParams(h.Func, want)
 		name := h.Name
 		if sym := byName[h.Name]; sym != nil {
@@ -228,7 +228,7 @@ func handlersToProps(n *ir.NodeInst, byName map[string]*ir.Param) {
 // wherever a body holds one.
 func forEachInstanceNode(pkg *ir.Package, fn func(*ir.NodeInst)) {
 	_ = ir.Walk(pkg, func(n ir.Node) error {
-		if inst, ok := n.(*ir.NodeInst); ok && inst.Component != nil {
+		if inst, ok := n.(*ir.NodeInst); ok && inst.Component.In(pkg) != nil {
 			fn(inst)
 		}
 		return nil

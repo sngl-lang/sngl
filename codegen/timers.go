@@ -48,7 +48,7 @@ func collectTimers(stmts []ir.Stmt, gates []ir.Expr, out *[]ScheduledTimer) {
 	for _, s := range stmts {
 		switch n := s.(type) {
 		case *ir.NodeInst:
-			if ir.IsTimerPrimitive(n.Component) {
+			if ir.IsTimerPrimitive(n.Component.Raw) {
 				if t, ok := timerOf(n, gates); ok {
 					*out = append(*out, t)
 				}
@@ -92,7 +92,7 @@ func collectLoopTimers(stmts []ir.Stmt, gates []ir.Expr, loops []*ir.For, out *[
 	for _, s := range stmts {
 		switch n := s.(type) {
 		case *ir.NodeInst:
-			if ir.IsTimerPrimitive(n.Component) {
+			if ir.IsTimerPrimitive(n.Component.Raw) {
 				if t, ok := timerOf(n, gates); ok && len(loops) > 0 {
 					*out = append(*out, LoopTimer{ScheduledTimer: t, Loops: loops})
 				}
@@ -172,7 +172,7 @@ func notExpr(e ir.Expr) ir.Expr {
 func WithoutSchedules(stmts []ir.Stmt) []ir.Stmt {
 	keep := true
 	for _, s := range stmts {
-		if n, ok := s.(*ir.NodeInst); ok && ir.IsTimerPrimitive(n.Component) {
+		if n, ok := s.(*ir.NodeInst); ok && ir.IsTimerPrimitive(n.Component.Raw) {
 			keep = false
 			break
 		}
@@ -182,7 +182,7 @@ func WithoutSchedules(stmts []ir.Stmt) []ir.Stmt {
 	}
 	out := make([]ir.Stmt, 0, len(stmts))
 	for _, s := range stmts {
-		if n, ok := s.(*ir.NodeInst); ok && ir.IsTimerPrimitive(n.Component) {
+		if n, ok := s.(*ir.NodeInst); ok && ir.IsTimerPrimitive(n.Component.Raw) {
 			continue
 		}
 		out = append(out, s)

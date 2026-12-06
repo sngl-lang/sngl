@@ -59,7 +59,7 @@ func canvasDrawStmt(m *canvasutil.Meta) ir.Stmt {
 	if isImageDrawing(m.Node) {
 		return &ir.CallStmt{Call: &ir.Call{
 			Type: ir.TypVoid,
-			Func: &ir.Func{Name: imageDrawHelper},
+			Func: ir.RefTo(&ir.Func{Name: imageDrawHelper}),
 			Args: []ir.CallArg{
 				{Value: el},
 				{Value: num(m.Width)},
@@ -70,7 +70,7 @@ func canvasDrawStmt(m *canvasutil.Meta) ir.Stmt {
 	}
 	return &ir.CallStmt{Call: &ir.Call{
 		Type: ir.TypVoid,
-		Func: &ir.Func{Name: "_snglCanvasDraw"},
+		Func: ir.RefTo(&ir.Func{Name: "_snglCanvasDraw"}),
 		Args: []ir.CallArg{
 			{Value: el},
 			{Value: num(m.Width)},
@@ -110,7 +110,7 @@ func (g *htmlGen) canvasInitLines(tr *htmlTranslator, jc *javascript.JsIRContext
 func canvasWatchStmt(m *canvasutil.Meta) ir.Stmt {
 	return &ir.CallStmt{Call: &ir.Call{
 		Type: ir.TypVoid,
-		Func: &ir.Func{Name: "_snglCanvasWatch"},
+		Func: ir.RefTo(&ir.Func{Name: "_snglCanvasWatch"}),
 		Args: []ir.CallArg{
 			{Value: canvasElementRef(m)},
 			{Value: &ir.Lambda{Type: voidFuncType(), Func: &ir.Func{Return: ir.TypVoid, Block: []ir.Stmt{canvasDrawStmt(m)}}}},

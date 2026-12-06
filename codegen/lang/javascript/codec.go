@@ -31,11 +31,11 @@ func jsEscape(s string) string {
 // lifetimeCall renders a call of sngl:async's lifetime ids over
 // CodecHelperJS, which holds each live lifetime's AbortController.
 func (jc *JsIRContext) lifetimeCall(n *ir.Call) (string, bool) {
-	if n.Func == nil {
+	if n.Func.Raw == nil {
 		return "", false
 	}
 	var fn string
-	switch n.Func.Intrinsic {
+	switch n.Func.Raw.Intrinsic {
 	case "async.begin":
 		return jc.useCodec("_snglBegin()"), true
 	case "async.end":
@@ -71,7 +71,7 @@ func (jc *JsIRContext) codecCall(n *ir.Call) (string, bool) {
 		return "null"
 	}
 	str := ir.TypString
-	switch n.Func.Intrinsic {
+	switch n.Func.Raw.Intrinsic {
 	case ir.JSONEncodeIntrinsic:
 		return fmt.Sprintf("_snglJSONEncode(%s, %s)", arg("value"), jsCodec(ir.PlanCodec(t, format))), true
 	case ir.JSONDecodeIntrinsic:
@@ -80,7 +80,7 @@ func (jc *JsIRContext) codecCall(n *ir.Call) (string, bool) {
 		return fmt.Sprintf("((__r) => __r.e !== undefined ? %s : %s)(_snglJSONDecode(%s, %s))", failed, ok, arg("text"), jsCodec(ir.PlanCodec(t, format))), true
 	}
 	method := `"get"`
-	if n.Func.Intrinsic == ir.HTTPSendIntrinsic {
+	if n.Func.Raw.Intrinsic == ir.HTTPSendIntrinsic {
 		method = arg("method")
 	}
 	url := arg("url")

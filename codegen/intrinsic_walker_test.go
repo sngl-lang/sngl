@@ -80,7 +80,7 @@ func TestWalkLoweredDispatchesCreate(t *testing.T) {
 			Name: "__n0",
 			Type: &ir.Type{Kind: ir.TypeComponent},
 			Init: &ir.Call{
-				Func: createFunc,
+				Func: ir.RefTo(createFunc),
 				Args: []ir.CallArg{{Value: &ir.Literal{Type: ir.TypString, Value: "vbox"}}},
 			},
 		},
@@ -97,7 +97,7 @@ func TestWalkLoweredDispatchesAll(t *testing.T) {
 	stmts := []ir.Stmt{
 		// var __n0 component = lower.CreateNode("vbox")
 		&ir.LocalVar{Name: "__n0", Type: &ir.Type{Kind: ir.TypeComponent}, Init: &ir.Call{
-			Func: &ir.Func{Name: "CreateNode", Intrinsic: "CreateNode"},
+			Func: ir.RefTo(&ir.Func{Name: "CreateNode", Intrinsic: "CreateNode"}),
 			Args: []ir.CallArg{{Value: &ir.Literal{Type: ir.TypString, Value: "vbox"}}},
 		}},
 		// #__n0.text = "hi"
@@ -110,7 +110,7 @@ func TestWalkLoweredDispatchesAll(t *testing.T) {
 		},
 		// lower.AttachHandler(#__n0, "click", h)
 		&ir.CallStmt{Call: &ir.Call{
-			Func: &ir.Func{Name: "AttachHandler", Intrinsic: "AttachHandler"},
+			Func: ir.RefTo(&ir.Func{Name: "AttachHandler", Intrinsic: "AttachHandler"}),
 			Args: []ir.CallArg{
 				{Value: &ir.Ident{Name: "__n0", IsElementRef: true}},
 				{Value: &ir.Literal{Type: ir.TypString, Value: "click"}},
@@ -119,7 +119,7 @@ func TestWalkLoweredDispatchesAll(t *testing.T) {
 		}},
 		// lower.AppendChild(#__parent, #__n0)
 		&ir.CallStmt{Call: &ir.Call{
-			Func: &ir.Func{Name: "AppendChild", Intrinsic: "AppendChild"},
+			Func: ir.RefTo(&ir.Func{Name: "AppendChild", Intrinsic: "AppendChild"}),
 			Args: []ir.CallArg{
 				{Value: &ir.Ident{Name: "__parent", IsElementRef: true}},
 				{Value: &ir.Ident{Name: "__n0", IsElementRef: true}},
@@ -127,7 +127,7 @@ func TestWalkLoweredDispatchesAll(t *testing.T) {
 		}},
 		// lower.RemoveChild(#__parent, #__n0)
 		&ir.CallStmt{Call: &ir.Call{
-			Func: &ir.Func{Name: "RemoveChild", Intrinsic: "RemoveChild"},
+			Func: ir.RefTo(&ir.Func{Name: "RemoveChild", Intrinsic: "RemoveChild"}),
 			Args: []ir.CallArg{
 				{Value: &ir.Ident{Name: "__parent", IsElementRef: true}},
 				{Value: &ir.Ident{Name: "__n0", IsElementRef: true}},
@@ -151,7 +151,7 @@ func TestWalkLoweredDispatchesAll(t *testing.T) {
 func TestWalkLowered_SlotReset(t *testing.T) {
 	slotVar := &ir.Var{Name: "__slot0", Synthesized: true}
 	stmt := &ir.Assign{
-		Target: &ir.Ident{Name: "__slot0", Synthesized: true, Sym: slotVar},
+		Target: &ir.Ident{Name: "__slot0", Synthesized: true, Sym: ir.SymRef(slotVar)},
 		Value:  &ir.ListLit{Type: ir.ListOf(&ir.Type{Kind: ir.TypeComponent}), Elems: nil},
 	}
 	tr := &trace{}
@@ -168,9 +168,9 @@ func TestWalkLowered_SlotAppend(t *testing.T) {
 	// returns nothing, which is what renderSlotBody builds.
 	stmt := &ir.CallStmt{
 		Call: &ir.Call{
-			Func: listPush,
+			Func: ir.RefTo(listPush),
 			Args: []ir.CallArg{
-				{Value: &ir.Ident{Name: "__slot0", Synthesized: true, Sym: slotVar}},
+				{Value: &ir.Ident{Name: "__slot0", Synthesized: true, Sym: ir.SymRef(slotVar)}},
 				{Value: &ir.Ident{Name: "__n0", IsElementRef: true, Synthesized: true}},
 			},
 		},
@@ -192,7 +192,7 @@ func TestWalkLowered_ForIfRecursion(t *testing.T) {
 				Cond: &ir.Ident{Name: "x"},
 				Body: []ir.Stmt{
 					&ir.CallStmt{Call: &ir.Call{
-						Func: appendChild,
+						Func: ir.RefTo(appendChild),
 						Args: []ir.CallArg{
 							{Value: &ir.Ident{Name: "p", IsElementRef: true}},
 							{Value: &ir.Ident{Name: "c", IsElementRef: true}},
@@ -225,7 +225,7 @@ func nodeOpShapes() map[string]struct {
 } {
 	inst := func() ir.Expr { return &ir.Ident{Name: "__i0", Synthesized: true} }
 	lower := func(op string, args ...ir.Expr) *ir.Call {
-		c := &ir.Call{Func: &ir.Func{Name: op, Intrinsic: op}}
+		c := &ir.Call{Func: ir.RefTo(&ir.Func{Name: op, Intrinsic: op})}
 		for _, a := range args {
 			c.Args = append(c.Args, ir.CallArg{Value: a})
 		}

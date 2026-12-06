@@ -17,7 +17,7 @@ func TestNoImplicitRecv_SynthesizesComponentSelf(t *testing.T) {
 	}
 
 	call := &ir.Call{
-		Func: status,
+		Func: ir.RefTo(status),
 		Args: nil,
 	}
 	main.Stmts = []ir.Stmt{&ir.Return{Value: call}}
@@ -36,9 +36,9 @@ func TestNoImplicitRecv_SynthesizesComponentSelf(t *testing.T) {
 	if !ok {
 		t.Fatalf("Args[0]: got %T, want *ir.Ident", call.Args[0].Value)
 	}
-	comp, ok := got.Sym.(*ir.Component)
+	comp, ok := got.Sym.In(pkg).(*ir.Component)
 	if !ok || comp != main {
-		t.Errorf("Args[0].Sym: got %v, want *ir.Component{main}", got.Sym)
+		t.Errorf("Args[0].Sym: got %v, want *ir.Component{main}", got.Sym.In(pkg))
 	}
 }
 
@@ -51,9 +51,9 @@ func TestNoImplicitRecv_LeavesExplicitRecvUnchanged(t *testing.T) {
 		Params:   []*ir.Param{{Name: "this", Type: thisType}},
 	}
 
-	explicitRecv := &ir.Ident{Name: "self", Sym: main}
+	explicitRecv := &ir.Ident{Name: "self", Sym: ir.SymRef(main)}
 	call := &ir.Call{
-		Func: status,
+		Func: ir.RefTo(status),
 		Args: []ir.CallArg{{Value: explicitRecv}},
 	}
 	main.Stmts = []ir.Stmt{&ir.Return{Value: call}}
@@ -83,7 +83,7 @@ func TestNoImplicitRecv_IgnoresFreeFunctionCalls(t *testing.T) {
 		},
 	}
 	call := &ir.Call{
-		Func: add,
+		Func: ir.RefTo(add),
 		Args: []ir.CallArg{
 			{Value: &ir.Literal{Type: &ir.Type{Kind: ir.TypeInt}, Value: "1"}},
 			{Value: &ir.Literal{Type: &ir.Type{Kind: ir.TypeInt}, Value: "2"}},

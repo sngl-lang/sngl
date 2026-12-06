@@ -187,7 +187,7 @@ func (env *Env) readCells(e ir.Expr) (out []cell, untracked bool) {
 	seen := map[*ir.Func]bool{}
 	_ = ir.Walk(e, func(n ir.Node) error {
 		if call, isCall := n.(*ir.Call); isCall {
-			for _, v := range funcReads(call.Func, seen, nil) {
+			for _, v := range funcReads(call.Func.Raw, seen, nil) {
 				if owner := env.findVarOwner(v); owner != nil {
 					out = append(out, cell{owner: owner.canonical(), sym: v})
 				}
@@ -195,25 +195,25 @@ func (env *Env) readCells(e ir.Expr) (out []cell, untracked bool) {
 			return nil
 		}
 		id, isIdent := n.(*ir.Ident)
-		if !isIdent || id.Sym == nil {
+		if !isIdent || id.Sym.Raw == nil {
 			return nil
 		}
-		owner := env.findVarOwner(id.Sym)
+		owner := env.findVarOwner(id.Sym.Raw)
 		if owner == nil {
 			return nil
 		}
 		// A &-bound element is the list it was bound over, at its index.
-		if ref, isRef := owner.vals[id.Sym].(*listRef); isRef {
+		if ref, isRef := owner.vals[id.Sym.Raw].(*listRef); isRef {
 			if at, ok := ref.cell(); ok {
 				out = append(out, at)
 			}
 			return nil
 		}
-		if _, isVar := id.Sym.(*ir.Var); !isVar {
+		if _, isVar := id.Sym.Raw.(*ir.Var); !isVar {
 			untracked = true
 			return nil
 		}
-		out = append(out, cell{owner: owner.canonical(), sym: id.Sym})
+		out = append(out, cell{owner: owner.canonical(), sym: id.Sym.Raw})
 		return nil
 	})
 	return out, untracked
@@ -229,7 +229,7 @@ func funcReads(fn *ir.Func, seen map[*ir.Func]bool, out []*ir.Var) []*ir.Var {
 	out = append(out, fn.Reads...)
 	_ = ir.Walk(fn.Block, func(n ir.Node) error {
 		if call, isCall := n.(*ir.Call); isCall {
-			out = funcReads(call.Func, seen, out)
+			out = funcReads(call.Func.Raw, seen, out)
 		}
 		return nil
 	})

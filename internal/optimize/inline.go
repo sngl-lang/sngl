@@ -23,7 +23,7 @@ import (
 //
 // What has to hold is about the arguments, and is checked below.
 func inlineCall(call *ir.Call, ctx *evalCtx) ir.Expr {
-	f := call.Func
+	f := call.Func.In(ctx.pkg)
 	if f == nil {
 		return nil
 	}
@@ -247,7 +247,7 @@ func argsCopyable(subs map[*ir.Param]ir.Expr, reads func(*ir.Param) int, onlyFie
 // output declares a method on an int -- and `n.appendFormat(&b)` is a
 // statement, which inlineCall, answering a value, never sees.
 func inlineCallStmt(call *ir.Call, ctx *evalCtx) *ir.CallStmt {
-	f := call.Func
+	f := call.Func.In(ctx.pkg)
 	if f == nil || !builtinMethod(f) || f.Intrinsic != "" || f.Foreign.Path != "" ||
 		len(f.TypeParams) > 0 || !hasWrittenBody(f) || len(f.Block) != 1 {
 		return nil
@@ -324,7 +324,7 @@ func callsFunc(e ir.Expr, target *ir.Func) bool {
 	}
 	switch x := e.(type) {
 	case *ir.Call:
-		if x.Func == target {
+		if x.Func.Raw == target {
 			return true
 		}
 		if callsFunc(x.Receiver, target) || callsFunc(x.Callee, target) {
@@ -379,8 +379,8 @@ func callsFunc(e ir.Expr, target *ir.Func) bool {
 			}
 		}
 	case *ir.Closure:
-		if x.Func != nil {
-			for _, s := range x.Func.Block {
+		if x.Func.Raw != nil {
+			for _, s := range x.Func.Raw.Block {
 				if callsFuncStmt(s, target) {
 					return true
 				}
@@ -597,7 +597,7 @@ func containsContextRead(e ir.Expr) bool {
 func paramReads(e ir.Expr, p *ir.Param) int {
 	n := 0
 	_ = ir.WalkExprs(e, func(x ir.Expr) error {
-		if id, ok := x.(*ir.Ident); ok && id.Sym == ir.Symbol(p) {
+		if id, ok := x.(*ir.Ident); ok && id.Sym.Raw == ir.Symbol(p) {
 			n++
 		}
 		return nil
@@ -653,11 +653,11 @@ func readsOnlyFields(e ir.Expr, p *ir.Param) bool {
 	ok := true
 	_ = ir.WalkExprs(e, func(x ir.Expr) error {
 		if sel, isSel := x.(*ir.Select); isSel {
-			if id, isID := sel.Operand.(*ir.Ident); isID && id.Sym == ir.Symbol(p) {
+			if id, isID := sel.Operand.(*ir.Ident); isID && id.Sym.Raw == ir.Symbol(p) {
 				return ir.SkipDir
 			}
 		}
-		if id, isID := x.(*ir.Ident); isID && id.Sym == ir.Symbol(p) {
+		if id, isID := x.(*ir.Ident); isID && id.Sym.Raw == ir.Symbol(p) {
 			ok = false
 			return ir.SkipAll
 		}
@@ -676,7 +676,7 @@ func effectFree(e ir.Expr) bool {
 		switch n := x.(type) {
 		case *ir.Call:
 			// A call with no resolved declaration says nothing about itself.
-			if n.Func == nil || n.Func.Purity != ir.PurityPure {
+			if n.Func.Raw == nil || n.Func.Raw.Purity != ir.PurityPure {
 				free = false
 				return ir.SkipAll
 			}
@@ -705,7 +705,7 @@ func substituteParams(e ir.Expr, subs map[*ir.Param]ir.Expr) ir.Expr {
 	}
 	switch x := e.(type) {
 	case *ir.Ident:
-		if p, ok := x.Sym.(*ir.Param); ok {
+		if p, ok := x.Sym.Raw.(*ir.Param); ok {
 			if arg, found := subs[p]; found {
 				return cloneExpr(arg)
 			}
@@ -745,7 +745,7 @@ func substituteParams(e ir.Expr, subs map[*ir.Param]ir.Expr) ir.Expr {
 		// the whole literal into every field read, for literalField to cut
 		// back down, was most of what splicing html's css per node cost.
 		if id, ok := x.Operand.(*ir.Ident); ok {
-			if p, ok := id.Sym.(*ir.Param); ok {
+			if p, ok := id.Sym.Raw.(*ir.Param); ok {
 				if sl, ok := subs[p].(*ir.StructLit); ok {
 					if v := literalField(&ir.Select{Operand: sl, Field: x.Field}); v != nil {
 						return cloneExpr(v)
@@ -786,7 +786,7 @@ func substituteParams(e ir.Expr, subs map[*ir.Param]ir.Expr) ir.Expr {
 				if !isIdent {
 					return e, nil
 				}
-				p, isParam := id.Sym.(*ir.Param)
+				p, isParam := id.Sym.Raw.(*ir.Param)
 				if !isParam {
 					return e, nil
 				}
@@ -1197,7 +1197,7 @@ func repointRedraws(orig, cp []ir.Stmt) {
 // literal reads the provider where it was written, not where it is called.
 func inlineLambdaCall(call *ir.Call) ir.Expr {
 	lam, ok := call.Callee.(*ir.Lambda)
-	if !ok || call.Func != nil || lam.Func == nil || len(lam.Func.Block) != 1 || len(call.Args) != len(lam.Func.Params) {
+	if !ok || call.Func.Raw != nil || lam.Func == nil || len(lam.Func.Block) != 1 || len(call.Args) != len(lam.Func.Params) {
 		return nil
 	}
 	ret, ok := lam.Func.Block[0].(*ir.Return)

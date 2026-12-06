@@ -92,7 +92,7 @@ func runTestFunc(pkg *ir.Package, fn *ir.Func, simulate string) *codegen.TestRes
 	// No test reaches the network unless it says so: sngl:http's answer
 	// starts as its closed one, as passTestAnswer has a compiled test start.
 	if ctx, closed := testAnswer(pkg); ctx != nil {
-		if v, err := env.Eval(&ir.Ident{Name: closed.Name, Type: closed.SymType(), Sym: closed}); err == nil {
+		if v, err := env.Eval(&ir.Ident{Name: closed.Name, Type: closed.SymType(), Sym: ir.SymRef(closed)}); err == nil {
 			env.SetContext(ctx, v)
 		}
 	}

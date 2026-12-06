@@ -62,13 +62,13 @@ type NodeInst struct {
 	// where its family is not the one accepted. Only the membership check of
 	// the position is lifted; the node's own body, slots and children are
 	// held to their families as ever.
-	Crosses   bool           `json:",omitempty"`
-	Name      string         // resolved element/component name
-	Component *Component     // non-nil for user component; nil for platform element
-	Props     []Arg          // property assignments (positional and named)
-	Handlers  []EventHandler // inline event handlers
-	Bindings  []PropBinding  // first-class bidi prop bindings; consumed by lowering
-	Children  []Stmt         // type-checked body
+	Crosses   bool            `json:",omitempty"`
+	Name      string          // resolved element/component name
+	Component Ref[*Component] // non-nil for user component; nil for platform element
+	Props     []Arg           // property assignments (positional and named)
+	Handlers  []EventHandler  // inline event handlers
+	Bindings  []PropBinding   // first-class bidi prop bindings; consumed by lowering
+	Children  []Stmt          // type-checked body
 	// Slots is the content supplied per named slot; Children go to the rest
 	// slot.
 	Slots map[string]*SlotContent `json:",omitempty"`
@@ -689,7 +689,7 @@ func CountedSeq(n *For) *Counted {
 		return nil
 	}
 	call, ok := n.Iter.(*Call)
-	if !ok || call.Func == nil {
+	if !ok || call.Func.Raw == nil {
 		return nil
 	}
 	arg := func(i int) Expr {
@@ -698,7 +698,7 @@ func CountedSeq(n *For) *Counted {
 		}
 		return call.Args[i].Value
 	}
-	switch call.Func.Intrinsic {
+	switch call.Func.Raw.Intrinsic {
 	case "seq.count":
 		// count(n) is range(0, n): the sole argument is the end bound.
 		if n := arg(0); n != nil {

@@ -162,10 +162,10 @@ func factorySlotAnchors(comp *ir.Component) map[string]bool {
 				continue
 			}
 			cs, ok := s.(*ir.CallStmt)
-			if !ok || cs.Call == nil || cs.Call.Func == nil || len(cs.Call.Args) != 1 {
+			if !ok || cs.Call == nil || cs.Call.Func.Raw == nil || len(cs.Call.Args) != 1 {
 				continue
 			}
-			if n := slotIndexFromRenderFunc(cs.Call.Func.Name); n != "" && componentHasFunc(comp, cs.Call.Func.Name) {
+			if n := slotIndexFromRenderFunc(cs.Call.Func.Raw.Name); n != "" && componentHasFunc(comp, cs.Call.Func.Raw.Name) {
 				anchored[n] = true
 				initial[cs.Call] = true
 			}
@@ -178,10 +178,10 @@ func factorySlotAnchors(comp *ir.Component) map[string]bool {
 	retarget := func(root any) {
 		_ = walkThroughCatch(root, func(node ir.Node) error {
 			call, ok := node.(*ir.Call)
-			if !ok || call.Func == nil || initial[call] || len(call.Args) != 1 {
+			if !ok || call.Func.Raw == nil || initial[call] || len(call.Args) != 1 {
 				return nil
 			}
-			if n := slotIndexFromRenderFunc(call.Func.Name); anchored[n] {
+			if n := slotIndexFromRenderFunc(call.Func.Raw.Name); anchored[n] {
 				// The anchor stands for the container the slot was handed.
 				call.Args[0].Value = &ir.Ident{Name: slotAnchorVar(n), Type: call.Args[0].Value.ExprType(), IsElementRef: true, Synthesized: true}
 			}
@@ -201,10 +201,10 @@ func factorySlotAnchors(comp *ir.Component) map[string]bool {
 // slot, and the parent it was written against.
 func anchoredSlotCall(stmt ir.Stmt, anchored map[string]bool) (string, ir.Expr, bool) {
 	cs, ok := stmt.(*ir.CallStmt)
-	if !ok || cs.Call == nil || cs.Call.Func == nil || len(cs.Call.Args) != 1 {
+	if !ok || cs.Call == nil || cs.Call.Func.Raw == nil || len(cs.Call.Args) != 1 {
 		return "", nil, false
 	}
-	n := slotIndexFromRenderFunc(cs.Call.Func.Name)
+	n := slotIndexFromRenderFunc(cs.Call.Func.Raw.Name)
 	if !anchored[n] {
 		return "", nil, false
 	}
@@ -515,13 +515,13 @@ func (g *htmlGen) emitStaticInstances(b *strings.Builder) {
 		fmt.Fprintf(b, "const %s = document.querySelector('[data-sngl-inst=%q]');\n",
 			ir.InstancePlaceName(si.id), si.id)
 		fmt.Fprintf(b, "let %s = %s({%s});\n",
-			si.id, javascript.FactoryName(si.node.Component), strings.Join(fields, ", "))
+			si.id, javascript.FactoryName(si.node.Component.In(g.pkg)), strings.Join(fields, ", "))
 		fmt.Fprintf(b, "%s.appendChild(%s.%s);\n",
 			ir.InstancePlaceName(si.id), si.id, instanceRootField)
 		// Marked as OnComponentRoot marks the root of one a slot builds.
 		if isProgramID(si.id) {
 			fmt.Fprintf(b, "%s.%s.setAttribute(%q, %q);\n", si.id, instanceRootField, instanceMark, si.id)
-			if key := si.node.Prop(ir.CopyProp); key != nil && si.node.Component.KeyedCopy {
+			if key := si.node.Prop(ir.CopyProp); key != nil && si.node.Component.In(g.pkg).KeyedCopy {
 				fmt.Fprintf(b, "%s.%s.setAttribute(%q, %s);\n", si.id, instanceRootField, copyAttr, g.exprToJS(key))
 			}
 		}

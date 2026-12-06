@@ -58,7 +58,7 @@ window {
 	}
 	found := false
 	ir.WalkExprs(pkg, func(e ir.Expr) error {
-		if c, ok := e.(*ir.Call); ok && c.Func != nil && c.Func.Intrinsic == "html.frontend" {
+		if c, ok := e.(*ir.Call); ok && c.Func.In(pkg) != nil && c.Func.In(pkg).Intrinsic == "html.frontend" {
 			found = true
 			return ir.SkipAll
 		}

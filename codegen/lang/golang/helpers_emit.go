@@ -208,10 +208,10 @@ func packageBuildsASequence(pkg *ir.Package) bool {
 	found := false
 	ir.WalkExprs(pkg, func(e ir.Expr) error {
 		call, ok := e.(*ir.Call)
-		if !ok || call.Func == nil || inLoopHead[e] {
+		if !ok || call.Func.In(pkg) == nil || inLoopHead[e] {
 			return nil
 		}
-		switch call.Func.Intrinsic {
+		switch call.Func.In(pkg).Intrinsic {
 		case "seq.count", "seq.range", "seq.step":
 			found = true
 		}
@@ -551,7 +551,7 @@ func recordHelpers(h *HelperSet, root any) {
 			sig(n.Func)
 		case *ir.Closure:
 			// The walk reaches a closure's state and not its function.
-			recordFuncHelpers(h, n.Func)
+			recordFuncHelpers(h, n.Func.Raw)
 		case *ir.NodeInst:
 			for _, hd := range n.Handlers {
 				sig(hd.Func)

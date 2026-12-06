@@ -81,8 +81,8 @@ func TestTestReachCopiesALibraryComponentPerSite(t *testing.T) {
 	pkg := librarySitesCheck(t, files, "", "")
 	var badge *ir.Component
 	_ = ir.Walk(pkg, func(n ir.Node) error {
-		if ni, ok := n.(*ir.NodeInst); ok && ni.Component != nil && ni.Component.Name == "badge" {
-			badge = ni.Component
+		if ni, ok := n.(*ir.NodeInst); ok && ni.Component.In(pkg) != nil && ni.Component.In(pkg).Name == "badge" {
+			badge = ni.Component.In(pkg)
 		}
 		return nil
 	})

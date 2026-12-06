@@ -26,12 +26,12 @@ func (env *Env) evalGRPCCall(call *ir.Call) (any, bool, error) {
 	if err != nil {
 		return nil, true, err
 	}
-	args, err := env.boundArgValues(call.Func, call.Args, values)
+	args, err := env.boundArgValues(call.Func.Raw, call.Args, values)
 	if err != nil {
 		return nil, true, err
 	}
 	arg := func(name string) any {
-		for i, p := range call.Func.Params {
+		for i, p := range call.Func.Raw.Params {
 			if p.Name == name && i < len(args) {
 				return args[i]
 			}
@@ -41,7 +41,7 @@ func (env *Env) evalGRPCCall(call *ir.Call) (any, bool, error) {
 	rt := env.boundType(call.Type)
 	server, _ := arg("server").(string)
 	method, _ := arg("method").(string)
-	if call.Func.Intrinsic == ir.GRPCStreamIntrinsic {
+	if call.Func.Raw.Intrinsic == ir.GRPCStreamIntrinsic {
 		return env.grpcStream(rt, server, method, arg("requests"), arg("each"), arg("life"), req, resp)
 	}
 	body := protoAppendMessage(nil, arg("request"), ir.PlanCodec(env.boundType(req), ir.CodecProto).Root)

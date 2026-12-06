@@ -80,7 +80,7 @@ func LowerRefNullTests(stmts []ir.Stmt, methodFields map[string]bool) ([]ir.Stmt
 			check = &ir.Call{
 				Type:     ir.TypBool,
 				Receiver: sel.Operand,
-				Func:     &ir.Func{Name: PresenceAtMethod(sel.Field), Return: ir.TypBool},
+				Func:     ir.RefTo(&ir.Func{Name: PresenceAtMethod(sel.Field), Return: ir.TypBool}),
 				Args:     []ir.CallArg{{Value: ir.CopyKey(path)}},
 			}
 		}
@@ -102,7 +102,7 @@ func KeyedInstanceIDs(pkg *ir.Package) map[string]bool {
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.NodeInst:
-			if x.ID != "" && x.Component != nil && x.Component.KeyedCopy {
+			if x.ID != "" && x.Component.In(pkg) != nil && x.Component.In(pkg).KeyedCopy {
 				out[x.ID] = true
 			}
 		case *ir.Call:

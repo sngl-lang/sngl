@@ -152,7 +152,7 @@ component main node {
 func instancesOf(stmts []ir.Stmt, name string) int {
 	n := 0
 	_ = ir.Walk(stmts, func(node ir.Node) error {
-		if inst, ok := node.(*ir.NodeInst); ok && inst.Component != nil && inst.Component.Name == name {
+		if inst, ok := node.(*ir.NodeInst); ok && inst.Component.Raw != nil && inst.Component.Raw.Name == name {
 			n++
 		}
 		return nil

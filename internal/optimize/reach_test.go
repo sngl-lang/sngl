@@ -90,7 +90,7 @@ ui.window {
 			case *ir.For:
 				loop = x
 			case *ir.NodeInst:
-				if x.Component != nil && x.Component.Name == "select" {
+				if x.Component.In(pkg) != nil && x.Component.In(pkg).Name == "select" {
 					sel = x
 				}
 			}

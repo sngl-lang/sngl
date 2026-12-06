@@ -36,7 +36,7 @@ func init() {
 // return rather than the types of its arguments -- `makeChan[T any]()` has none --
 // so it is answered from the call site instead of from a registered emitter.
 func (gc *GoIRContext) MakeChanText(n *ir.Call) (string, bool) {
-	if n == nil || n.Func == nil || n.Func.Intrinsic != chanMakeIntrinsic {
+	if n == nil || n.Func.Raw == nil || n.Func.Raw.Intrinsic != chanMakeIntrinsic {
 		return "", false
 	}
 	return "make(" + typeToGo(n.Type, gc.site()) + ")", true
@@ -53,7 +53,7 @@ func (gc *GoIRContext) MakeChanText(n *ir.Call) (string, bool) {
 // expression, and these arms are statement lists.
 func (gc *GoIRContext) selectLines(n *ir.CallStmt) ([]string, bool) {
 	c := n.Call
-	if c == nil || c.Func == nil || c.Func.Intrinsic != chanSelectIntrinsic || len(c.Args) != 1 {
+	if c == nil || c.Func.Raw == nil || c.Func.Raw.Intrinsic != chanSelectIntrinsic || len(c.Args) != 1 {
 		return nil, false
 	}
 	// The arms have to be readable here, so the list is written at the call. A
@@ -68,7 +68,7 @@ func (gc *GoIRContext) selectLines(n *ir.CallStmt) ([]string, bool) {
 	out := []string{"select {"}
 	for _, el := range list.Elems {
 		arm, ok := el.(*ir.Call)
-		if !ok || arm.Func == nil || arm.Func.Intrinsic != chanRecvIntrinsic || len(arm.Args) != 2 {
+		if !ok || arm.Func.Raw == nil || arm.Func.Raw.Intrinsic != chanRecvIntrinsic || len(arm.Args) != 2 {
 			return nil, false
 		}
 		lam, ok := arm.Args[1].Value.(*ir.Lambda)
@@ -105,7 +105,7 @@ func blockReadsParam(block []ir.Stmt, param *ir.Param) bool {
 	found := false
 	for _, s := range block {
 		_ = ir.Walk(s, func(nd ir.Node) error {
-			if id, ok := nd.(*ir.Ident); ok && id.Sym == ir.Symbol(param) {
+			if id, ok := nd.(*ir.Ident); ok && id.Sym.Raw == ir.Symbol(param) {
 				found = true
 			}
 			return nil

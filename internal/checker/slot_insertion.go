@@ -211,15 +211,15 @@ func (w *insertionWalk) stmt(st ir.Stmt, under string) renders {
 	case *ir.NodeInst:
 		// An emitted family's member writes its children between gen.node's open
 		// and close: that node is where the rest slot is inserted.
-		if w.rest && n.Component != nil && n.Component.Builtin == ir.BuiltinGenNode {
+		if w.rest && n.Component.Raw != nil && n.Component.Raw.Builtin == ir.BuiltinGenNode {
 			w.sites = append(w.sites, insertionSite{pos: ir.NodePos(n), under: under})
 			return renders{1, 1}
 		}
 		r := w.stmts(n.Children, under)
 		for _, name := range ir.SlotNames(n.Slots) {
 			var decl *ir.SlotDecl
-			if n.Component != nil {
-				decl = slotNamed(n.Component.Slots, name)
+			if n.Component.Raw != nil {
+				decl = slotNamed(n.Component.Raw.Slots, name)
 			}
 			r = r.then(w.population(decl, n.Slots[name].Body, under))
 		}

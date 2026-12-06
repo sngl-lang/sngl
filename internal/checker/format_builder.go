@@ -16,10 +16,10 @@ import (
 // nothing from.
 func (c *checker) appender(part ir.Expr) *ir.Func {
 	call, ok := part.(*ir.Call)
-	if !ok || call.Func == nil || call.Func.Name != "format" || !call.Func.IsMethod() || call.ReceiverArg {
+	if !ok || call.Func.In(c.pkg) == nil || call.Func.In(c.pkg).Name != "format" || !call.Func.In(c.pkg).IsMethod() || call.ReceiverArg {
 		return nil
 	}
-	recv := call.Func.RecvDecl()
+	recv := call.Func.In(c.pkg).RecvDecl()
 	if sd, ok := recv.(*ir.StructDef); ok && (sd.Builtin != "" || sd.Intrinsic != "") {
 		return nil
 	}
@@ -27,7 +27,7 @@ func (c *checker) appender(part ir.Expr) *ir.Func {
 	if !ok {
 		return nil
 	}
-	fp, ap := call.Func.Params, fn.Params
+	fp, ap := call.Func.In(c.pkg).Params, fn.Params
 	if len(fp) == 0 || len(ap) != len(fp)+1 || len(call.Args) == 0 {
 		return nil
 	}
@@ -97,7 +97,7 @@ func (c *checker) buildInterpolation(x *ast.InterpolationExpr, parts []ir.Expr, 
 			for j, a := range format.Args[1:] {
 				name := a.Name
 				if name == "" {
-					name = format.Func.Params[1+j].Name
+					name = format.Func.In(c.pkg).Params[1+j].Name
 				}
 				appendArgs = append(appendArgs, ast.Arg{Name: name, Value: param(exprType(a.Value), a.Value)})
 			}
@@ -119,7 +119,7 @@ func (c *checker) buildInterpolation(x *ast.InterpolationExpr, parts []ir.Expr, 
 		c.formatBuilders[x] = fn
 		c.declPkg().Funcs = append(c.declPkg().Funcs, fn)
 	}
-	return &ir.Call{Type: TypString, Func: fn, Args: args}
+	return &ir.Call{Type: TypString, Func: ir.RefTo(fn), Args: args}
 }
 
 // checkFormatBuilder checks the body buildInterpolation wrote for fn: a

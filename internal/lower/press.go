@@ -48,7 +48,7 @@ func NamePresses(pkg *ir.Package, body []ir.Stmt, callsite *ir.NodeInst) (commit
 		id := pressID(callsite.ID, event)
 		if n.ID != id {
 			n.ID = id
-			n.Handle = &ir.Var{Name: id, Type: n.Component.SymType(), IsConst: true, NodeHandle: true}
+			n.Handle = &ir.Var{Name: id, Type: n.Component.In(pkg).SymType(), IsConst: true, NodeHandle: true}
 		}
 		fires[event] = press
 	}
@@ -71,7 +71,7 @@ func NamePresses(pkg *ir.Package, body []ir.Stmt, callsite *ir.NodeInst) (commit
 // of it, so the window answers as a user's press does: with nothing while it
 // draws no way back.
 func windowPresses(pkg *ir.Package, body []ir.Stmt, callsite *ir.NodeInst) {
-	if callsite.Component == nil || callsite.Component.Family == nil || !ir.IsRootFamily(callsite.Component.Family) {
+	if callsite.Component.In(pkg) == nil || callsite.Component.In(pkg).Family.In(pkg) == nil || !ir.IsRootFamily(callsite.Component.In(pkg).Family.In(pkg)) {
 		return
 	}
 	for _, fn := range pkg.Funcs {
@@ -84,7 +84,7 @@ func windowPresses(pkg *ir.Package, body []ir.Stmt, callsite *ir.NodeInst) {
 				return nil
 			}
 			sel := triggerSelect(c.Receiver)
-			if sel == nil || sel.Field != callsite.ID || !sameComponent(sel.Type, callsite.Component) {
+			if sel == nil || sel.Field != callsite.ID || !sameComponent(sel.Type, callsite.Component.In(pkg)) {
 				return nil
 			}
 			if ir.ReportsAtRoot(body, c.Event) {
@@ -97,10 +97,10 @@ func windowPresses(pkg *ir.Package, body []ir.Stmt, callsite *ir.NodeInst) {
 			id := pressID(callsite.ID, c.Event)
 			if node.ID != id {
 				node.ID = id
-				node.Handle = &ir.Var{Name: id, Type: node.Component.SymType(), IsConst: true, NodeHandle: true}
+				node.Handle = &ir.Var{Name: id, Type: node.Component.In(pkg).SymType(), IsConst: true, NodeHandle: true}
 			}
 			r := *sel
-			r.Field, r.Type = id, node.Component.SymType()
+			r.Field, r.Type = id, node.Component.In(pkg).SymType()
 			// The event stays the window's: a target names the press of a
 			// handler that re-raises one for the event it raises
 			// (codegen.TriggerEventName).
@@ -123,7 +123,7 @@ func emittingNode(body []ir.Stmt, event string) *ir.NodeInst {
 			if _, loop := s.(*ir.For); loop {
 				continue
 			}
-			if x, ok := s.(*ir.NodeInst); ok && x.Component != nil {
+			if x, ok := s.(*ir.NodeInst); ok && x.Component.Raw != nil {
 				for _, h := range x.Handlers {
 					if h.Func != nil && emitsBare(h.Func.Block, event) {
 						node = x
@@ -175,7 +175,7 @@ func triggersThrough(pkg *ir.Package, callsite *ir.NodeInst) (waiting []*ir.Call
 			if sel == nil {
 				return nil
 			}
-			if len(c.Args) == 1 && sel.Field == callsite.ID && sameComponent(sel.Type, callsite.Component) {
+			if len(c.Args) == 1 && sel.Field == callsite.ID && sameComponent(sel.Type, callsite.Component.In(pkg)) {
 				waiting = append(waiting, c)
 			} else if event, ok := strings.CutPrefix(sel.Field, callsite.ID+"__"); ok && len(c.Args) == 0 {
 				pressed[event] = true
@@ -271,7 +271,7 @@ func NameRecordPresses(pkg *ir.Package, body []ir.Stmt, callsite *ir.NodeInst) (
 	found := map[string]named{}
 	var mine []*ir.Call
 	for c, p := range pkg.RecordPicks {
-		if p.Root.Field != callsite.ID || !sameComponent(p.Root.Type, callsite.Component) {
+		if p.Root.Field != callsite.ID || !sameComponent(p.Root.Type, callsite.Component.In(pkg)) {
 			continue
 		}
 		key := strings.Join(p.Slots, "__") + "@" + p.Event
@@ -284,7 +284,7 @@ func NameRecordPresses(pkg *ir.Package, body []ir.Stmt, callsite *ir.NodeInst) (
 			id := callsite.ID + "__" + strings.Join(p.Slots, "__")
 			if n.ID != id {
 				n.ID = id
-				n.Handle = &ir.Var{Name: id, Type: n.Component.SymType(), IsConst: true, NodeHandle: true}
+				n.Handle = &ir.Var{Name: id, Type: n.Component.In(pkg).SymType(), IsConst: true, NodeHandle: true}
 			}
 			found[key] = named{id: id, fires: fires, node: n}
 		}
@@ -294,7 +294,7 @@ func NameRecordPresses(pkg *ir.Package, body []ir.Stmt, callsite *ir.NodeInst) (
 		for _, c := range mine {
 			p := pkg.RecordPicks[c]
 			nm := found[strings.Join(p.Slots, "__")+"@"+p.Event]
-			t := nm.node.Component.SymType()
+			t := nm.node.Component.In(pkg).SymType()
 			lists := t
 			for range p.Idx {
 				lists = ir.ListOf(lists)
@@ -334,10 +334,10 @@ func forwardPick(p *ir.RecordPick, body []ir.Stmt, callsite *ir.NodeInst) {
 			if _, loop := s.(*ir.For); loop {
 				continue
 			}
-			if n, ok := s.(*ir.NodeInst); ok && n.Component != nil {
+			if n, ok := s.(*ir.NodeInst); ok && n.Component.Raw != nil {
 				for _, a := range n.Props {
 					if id, ok := a.Value.(*ir.Ident); ok && id.Name == p.Slots[0] {
-						if _, isParam := id.Sym.(*ir.Param); isParam {
+						if _, isParam := id.Sym.Raw.(*ir.Param); isParam {
 							fwd, slot = n, a.Name
 							return
 						}
@@ -355,10 +355,10 @@ func forwardPick(p *ir.RecordPick, body []ir.Stmt, callsite *ir.NodeInst) {
 	}
 	if fwd.ID == "" {
 		fwd.ID = callsite.ID + "__" + p.Slots[0]
-		fwd.Handle = &ir.Var{Name: fwd.ID, Type: fwd.Component.SymType(), IsConst: true, NodeHandle: true}
+		fwd.Handle = &ir.Var{Name: fwd.ID, Type: fwd.Component.Raw.SymType(), IsConst: true, NodeHandle: true}
 	}
 	root := *p.Root
-	root.Field, root.Type = fwd.ID, fwd.Component.SymType()
+	root.Field, root.Type = fwd.ID, fwd.Component.Raw.SymType()
 	p.Root = &root
 	p.Slots = append([]string{slot}, p.Slots[1:]...)
 }
@@ -450,11 +450,11 @@ func overSlot(f *ir.For, loops []*ir.For, slot string) bool {
 	}
 	switch it := f.Iter.(type) {
 	case *ir.Ident:
-		_, isParam := it.Sym.(*ir.Param)
+		_, isParam := it.Sym.Raw.(*ir.Param)
 		return len(loops) == 0 && isParam && it.Name == slot
 	case *ir.Select:
 		id, ok := it.Operand.(*ir.Ident)
-		return ok && len(loops) > 0 && it.Field == slot && id.Sym == ir.Symbol(loops[len(loops)-1].ValueSym)
+		return ok && len(loops) > 0 && it.Field == slot && id.Sym.Raw == ir.Symbol(loops[len(loops)-1].ValueSym)
 	}
 	return false
 }
@@ -489,7 +489,7 @@ func callsRecordEvent(block []ir.Stmt, f *ir.For, event string) bool {
 		if !ok || sel.Field != event {
 			return nil
 		}
-		if id, ok := sel.Operand.(*ir.Ident); ok && id.Sym == ir.Symbol(f.ValueSym) {
+		if id, ok := sel.Operand.(*ir.Ident); ok && id.Sym.Raw == ir.Symbol(f.ValueSym) {
 			fires = true
 		}
 		return nil

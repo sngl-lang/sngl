@@ -51,7 +51,7 @@ func routeFixture() (*ir.Package, *codegen.ViewCtx) {
 		Target: &ir.Ident{Name: "count", Type: ir.TypInt},
 		Op:     ast.AssignSet,
 		Value: &ir.Call{
-			Func: persist,
+			Func: ir.RefTo(persist),
 			Args: []ir.CallArg{{Value: &ir.Binary{Op: ast.BinAdd, Left: countRef(), Right: &ir.Literal{Type: ir.TypInt, Value: "1"}}}},
 		},
 	}

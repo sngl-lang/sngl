@@ -9,11 +9,11 @@ import (
 // handleType is the type of a reference to n: a handle to the component it
 // instantiates, as a program's own `#id` on it is.
 func handleType(n *ir.NodeInst) *ir.Type {
-	if n.Component == nil {
+	if n.Component.Raw == nil {
 		// IR built by hand names an element and no declaration.
 		return &ir.Type{Kind: ir.TypeComponent}
 	}
-	return &ir.Type{Kind: ir.TypeComponent, Decl: n.Component}
+	return &ir.Type{Kind: ir.TypeComponent, Decl: n.Component.Raw}
 }
 
 // rendersAsType is what an instance of comp attaches to the tree as: the node
@@ -23,7 +23,7 @@ func handleType(n *ir.NodeInst) *ir.Type {
 // the position it stands in accepts -- or, where no position is in hand, of
 // the type parameter its declaration's return position names.
 func rendersAsType(comp *ir.Component, hosted *ir.Component) *ir.Type {
-	f := comp.Family
+	f := comp.Family.Raw
 	if f == nil {
 		f = hosted
 	}
@@ -54,7 +54,7 @@ func hostedBy(t *ir.Type) *ir.Component {
 	if f := ir.RestSlotFamily(c); f != nil {
 		return f
 	}
-	return c.Family
+	return c.Family.Raw
 }
 
 // handleRef is a reference to a node a lowering pass named, typed t.
@@ -71,7 +71,7 @@ func appRef() *ir.Ident {
 // propType is the type of n's prop named name: what its component declares,
 // or, for a node whose component declares no such prop, the value written.
 func propType(n *ir.NodeInst, name string, value ir.Expr) *ir.Type {
-	if t := propValueType(n.Component, name); t != nil {
+	if t := propValueType(n.Component.Raw, name); t != nil {
 		return t
 	}
 	if value != nil {
@@ -97,8 +97,8 @@ func propsRecordType(comp *ir.Component, fields []ir.FieldInit) *ir.Type {
 
 // nodeFamily is the family n's component is a member of, or nil.
 func nodeFamily(n *ir.NodeInst) *ir.Component {
-	if n == nil || n.Component == nil {
+	if n == nil || n.Component.Raw == nil {
 		return nil
 	}
-	return n.Component.Family
+	return n.Component.Raw.Family.Raw
 }

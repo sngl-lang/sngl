@@ -253,8 +253,8 @@ func (t *Type) String() string {
 			name = t.Decl.SymName()
 		}
 		// A data component's record is written as the component's name.
-		if sd, ok := t.Decl.(*StructDef); ok && sd.RecordOf != nil {
-			name = sd.RecordOf.Name
+		if sd, ok := t.Decl.(*StructDef); ok && sd.RecordOf.Raw != nil {
+			name = sd.RecordOf.Raw.Name
 		}
 		// A generic instantiation prints its arguments: two Box types that
 		// differ only in them are different types, and a diagnostic that
@@ -671,7 +671,7 @@ func (t *Type) IsAssignableTo(target *Type) bool {
 	if t.Kind == TypeComponent && target.Kind == TypeComponent {
 		if f, ok := target.Decl.(*Component); ok && f.IsFamily() {
 			m, ok := t.Decl.(*Component)
-			if !ok || m.IsFamily() || !IsFamilyValue(m) || m.Family != f {
+			if !ok || m.IsFamily() || !IsFamilyValue(m) || m.Family.Raw != f {
 				return false
 			}
 			if len(target.Elems) == 0 {

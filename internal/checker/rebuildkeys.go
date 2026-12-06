@@ -99,7 +99,7 @@ func (w *rebuildWalker) body(stmts []ir.Stmt, scope rebuildScope) {
 
 // node judges one instance's rebuild keys and then descends into it.
 func (w *rebuildWalker) node(inst *ir.NodeInst, scope rebuildScope) {
-	comp := inst.Component
+	comp := inst.Component.Raw
 	if comp == nil {
 		return
 	}
@@ -137,7 +137,7 @@ func (w *rebuildWalker) node(inst *ir.NodeInst, scope rebuildScope) {
 // Only a generic one: a body with no parameters in it says the same thing
 // wherever it is placed, and it was already walked as an owner.
 func (w *rebuildWalker) descend(inst *ir.NodeInst, args map[string]rebuildArg, scope rebuildScope) {
-	comp := inst.Component
+	comp := inst.Component.Raw
 	if len(comp.TypeParams) == 0 || len(comp.Stmts) == 0 || scope.depth >= maxRebuildDepth {
 		return
 	}
@@ -296,7 +296,7 @@ type rebuildArg struct {
 // position. A binding is the same prop written to be written back, so its
 // target is the value this instance is built from.
 func instArgs(inst *ir.NodeInst) map[string]rebuildArg {
-	comp := inst.Component
+	comp := inst.Component.Raw
 	var ordered []*ir.Prop
 	for _, p := range comp.Props {
 		if p.Wildcard == "" {

@@ -15,10 +15,10 @@ func TestFindRecursiveCycles(t *testing.T) {
 	d := &ir.Component{Name: "D"}
 	e := &ir.Component{Name: "E"}
 
-	a.Stmts = []ir.Stmt{&ir.NodeInst{Component: b}}
-	b.Stmts = []ir.Stmt{&ir.NodeInst{Component: a}}
-	c.Stmts = []ir.Stmt{&ir.NodeInst{Component: c}}
-	d.Stmts = []ir.Stmt{&ir.NodeInst{Component: e}}
+	a.Stmts = []ir.Stmt{&ir.NodeInst{Component: ir.RefTo(b)}}
+	b.Stmts = []ir.Stmt{&ir.NodeInst{Component: ir.RefTo(a)}}
+	c.Stmts = []ir.Stmt{&ir.NodeInst{Component: ir.RefTo(c)}}
+	d.Stmts = []ir.Stmt{&ir.NodeInst{Component: ir.RefTo(e)}}
 	e.Stmts = []ir.Stmt{}
 
 	pkg := &ir.Package{Components: []*ir.Component{a, b, c, d, e}}
@@ -39,7 +39,7 @@ func TestFindRecursiveCycles(t *testing.T) {
 func TestFindRecursiveCyclesThroughIfBranch(t *testing.T) {
 	tv := &ir.Component{Name: "TreeView"}
 	tv.Stmts = []ir.Stmt{
-		&ir.If{Body: []ir.Stmt{&ir.NodeInst{Component: tv}}},
+		&ir.If{Body: []ir.Stmt{&ir.NodeInst{Component: ir.RefTo(tv)}}},
 	}
 	pkg := &ir.Package{Components: []*ir.Component{tv}}
 	got := findRecursiveCycles(pkg, Options{})
@@ -59,9 +59,9 @@ func TestFindRecursiveCyclesThroughNamedSlot(t *testing.T) {
 	// panel() { slot header { endless() } } -- the recursion is in the slot
 	// content the call site supplies, which is `endless`'s own body.
 	endless.Stmts = []ir.Stmt{&ir.NodeInst{
-		Component: panel,
+		Component: ir.RefTo(panel),
 		Slots: map[string]*ir.SlotContent{
-			"header": {Body: []ir.Stmt{&ir.NodeInst{Component: endless}}},
+			"header": {Body: []ir.Stmt{&ir.NodeInst{Component: ir.RefTo(endless)}}},
 		},
 	}}
 	panel.Stmts = []ir.Stmt{&ir.SlotInst{Name: "header"}}
@@ -117,7 +117,7 @@ func TestInlineComponents_SkipsReactiveForBody(t *testing.T) {
 				Name: "click",
 				Func: &ir.Func{Block: []ir.Stmt{
 					&ir.Assign{
-						Target: &ir.Ident{Name: "items", Sym: items},
+						Target: &ir.Ident{Name: "items", Sym: ir.SymRef(items)},
 						Value:  &ir.ListLit{},
 					},
 				}},
@@ -125,10 +125,10 @@ func TestInlineComponents_SkipsReactiveForBody(t *testing.T) {
 		},
 	}
 
-	nodeInst := &ir.NodeInst{Component: card}
+	nodeInst := &ir.NodeInst{Component: ir.RefTo(card)}
 	forStmt := &ir.For{
 		Key:  "x",
-		Iter: &ir.Ident{Name: "items", Sym: items},
+		Iter: &ir.Ident{Name: "items", Sym: ir.SymRef(items)},
 		Body: []ir.Stmt{nodeInst},
 	}
 
@@ -158,19 +158,19 @@ func TestInlineComponents_SkipsReactiveForBody(t *testing.T) {
 	if !ok {
 		t.Fatalf("for body[0]: got %T, want *ir.NodeInst", forStmt.Body[0])
 	}
-	if got.Component != card {
-		t.Errorf("for body NodeInst.Component: got %v, want card", got.Component)
+	if got.Component.In(pkg) != card {
+		t.Errorf("for body NodeInst.Component: got %v, want card", got.Component.In(pkg))
 	}
 }
 
 func TestInlineComponents_SkipsRecursiveComponent(t *testing.T) {
 	// component tree { tree(...) } — self-recursive.
 	tree := &ir.Component{Name: "tree"}
-	tree.Stmts = []ir.Stmt{&ir.NodeInst{Component: tree}}
+	tree.Stmts = []ir.Stmt{&ir.NodeInst{Component: ir.RefTo(tree)}}
 
 	main := &ir.Component{
 		Name:  "main",
-		Stmts: []ir.Stmt{&ir.NodeInst{Component: tree}},
+		Stmts: []ir.Stmt{&ir.NodeInst{Component: ir.RefTo(tree)}},
 	}
 
 	pkg := &ir.Package{Components: []*ir.Component{tree, main}}
@@ -193,7 +193,7 @@ func TestInlineComponents_SkipsRecursiveComponent(t *testing.T) {
 	if !ok {
 		t.Fatalf("main.Body[0]: got %T, want *ir.NodeInst", main.Stmts[0])
 	}
-	if got.Component != tree {
-		t.Errorf("main.Body NodeInst.Component: got %v, want tree", got.Component)
+	if got.Component.In(pkg) != tree {
+		t.Errorf("main.Body NodeInst.Component: got %v, want tree", got.Component.In(pkg))
 	}
 }

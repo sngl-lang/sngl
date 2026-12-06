@@ -267,7 +267,7 @@ func (c *Context) Ident(n *ir.Ident) string {
 	if c.refs[n.Name] {
 		return "(*" + Local(n.Name) + ")"
 	}
-	switch sym := n.Sym.(type) {
+	switch sym := n.Sym.Raw.(type) {
 	case *ir.Param, *ir.LoopVar:
 		return Local(n.Name)
 	case *ir.Var:
@@ -479,7 +479,7 @@ func (c *Context) Select(n *ir.Select, operand string) string {
 	// identifier it did not visit typed as the value: the var says what it
 	// holds.
 	if id, ok := n.Operand.(*ir.Ident); ok {
-		if v, ok := id.Sym.(*ir.Var); ok && v.Type != nil && (t == nil || t.Kind != ir.TypeStruct || isBox(v.Type)) {
+		if v, ok := id.Sym.Raw.(*ir.Var); ok && v.Type != nil && (t == nil || t.Kind != ir.TypeStruct || isBox(v.Type)) {
 			t = v.Type
 		}
 	}
@@ -661,7 +661,7 @@ func (c *Context) Call(n *ir.Call) string {
 			return out
 		}
 	}
-	if n.Func == nil {
+	if n.Func.Raw == nil {
 		if n.Callee == nil {
 			return c.fail("a call of nothing")
 		}
@@ -671,8 +671,8 @@ func (c *Context) Call(n *ir.Call) string {
 		}
 		return c.callValue(c.EvalExpr(n.Callee), args)
 	}
-	if n.Func.IsCCast() && len(n.Args) == 1 {
-		return c.CConvert(ir.NewCConvert(n.Func, n.Args[0].Value))
+	if n.Func.Raw.IsCCast() && len(n.Args) == 1 {
+		return c.CConvert(ir.NewCConvert(n.Func.Raw, n.Args[0].Value))
 	}
 	if out, ok := c.listIntrinsic(n); ok {
 		return out
@@ -698,18 +698,18 @@ func (c *Context) Call(n *ir.Call) string {
 	if out, ok := c.optionIntrinsic(n); ok {
 		return out
 	}
-	switch n.Func.Intrinsic {
+	switch n.Func.Raw.Intrinsic {
 	case lower.AsyncStartIntrinsic, lower.AsyncDoIntrinsic:
 		// C has no thread of its own to start work on: the work runs on the
 		// loop's, once the turn that started it is done, on a stack of its
 		// own (sngl_work_start), and its `do` through what the platform's
 		// runtime defines sngl_post as.
 		if len(n.Args) != 1 {
-			return c.fail("%s of %d arguments", n.Func.Intrinsic, len(n.Args))
+			return c.fail("%s of %d arguments", n.Func.Raw.Intrinsic, len(n.Args))
 		}
 		fn, ctx := c.Callback(ir.FuncOf(nil, ir.TypVoid).Sig, n.Args[0].Value)
 		post := "sngl_post"
-		if n.Func.Intrinsic == lower.AsyncStartIntrinsic {
+		if n.Func.Raw.Intrinsic == lower.AsyncStartIntrinsic {
 			post = "sngl_work_start"
 			c.file.works = true
 		}
@@ -718,18 +718,18 @@ func (c *Context) Call(n *ir.Call) string {
 		return "sngl_async_begin()"
 	case "async.end", "async.ended":
 		if len(n.Args) == 1 {
-			return "sngl_" + strings.ReplaceAll(n.Func.Intrinsic, ".", "_") + "(" + c.EvalExpr(n.Args[0].Value) + ")"
+			return "sngl_" + strings.ReplaceAll(n.Func.Raw.Intrinsic, ".", "_") + "(" + c.EvalExpr(n.Args[0].Value) + ")"
 		}
 	}
-	if n.Func.Intrinsic == "map.remove" && len(n.Args) == 2 {
+	if n.Func.Raw.Intrinsic == "map.remove" && len(n.Args) == 2 {
 		return c.mapRemove(n)
 	}
-	if strings.HasPrefix(n.Func.Intrinsic, "map.") && len(n.Args) > 0 {
+	if strings.HasPrefix(n.Func.Raw.Intrinsic, "map.") && len(n.Args) > 0 {
 		if t := n.Args[0].Value.ExprType(); t != nil && t.Kind == ir.TypeMap {
 			return c.mapIntrinsic(n, t, c.EvalExpr(n.Args[0].Value))
 		}
 	}
-	if n.Func.Intrinsic == ir.ValueCopyIntrinsic && len(n.Args) == 1 {
+	if n.Func.Raw.Intrinsic == ir.ValueCopyIntrinsic && len(n.Args) == 1 {
 		return c.copyValue(n.Args[0].Value.ExprType(), c.EvalExpr(n.Args[0].Value))
 	}
 	if out, _, ok := codegen.EmitIntrinsicCall(langC, c.platform(), n, c.EvalExpr); ok {
@@ -739,26 +739,26 @@ func (c *Context) Call(n *ir.Call) string {
 	for i, a := range n.Args {
 		args[i] = c.EvalExpr(a.Value)
 		// A C function's null is its NULL, a program's the zero of the type.
-		if p := paramFor(n.Func, a, i); p != nil && n.Func.Foreign.Path == "" {
+		if p := paramFor(n.Func.Raw, a, i); p != nil && n.Func.Raw.Foreign.Path == "" {
 			args[i] = c.nullAs(p.Type, a.Value, args[i])
 		}
 	}
-	if n.Func.Foreign.Path == ir.CPath && !n.Func.Foreign.Marked {
+	if n.Func.Raw.Foreign.Path == ir.CPath && !n.Func.Raw.Foreign.Marked {
 		return c.CCall(n, args)
 	}
 	if out, ok := c.merge(n, args); ok {
 		return out
 	}
-	if n.Func.Foreign.Path != "" && !n.Func.Foreign.Marked {
-		return c.decline("calling %s, which is %s's", n.Func.Name, n.Func.Foreign.Path)
+	if n.Func.Raw.Foreign.Path != "" && !n.Func.Raw.Foreign.Marked {
+		return c.decline("calling %s, which is %s's", n.Func.Raw.Name, n.Func.Raw.Foreign.Path)
 	}
 	if n.Receiver != nil {
-		return c.fail("calling %s on a component", n.Func.Name)
+		return c.fail("calling %s on a component", n.Func.Raw.Name)
 	}
-	if n.Func.Intrinsic != "" && len(n.Func.Block) == 0 {
+	if n.Func.Raw.Intrinsic != "" && len(n.Func.Raw.Block) == 0 {
 		return c.declined(codegen.UnemittedIntrinsic(langC, n))
 	}
-	return funcName(n.Func) + "(" + strings.Join(args, ", ") + ")"
+	return funcName(n.Func.Raw) + "(" + strings.Join(args, ", ") + ")"
 }
 
 func (c *Context) platform() string {
@@ -883,7 +883,7 @@ func (c *Context) AssignText(n *ir.Assign, target, value string) string {
 			// and one sharing a buffer copies it before writing it in place
 			// (unshare), so the value's own copy would be made to be thrown
 			// away.
-			if call, ok := n.Value.(*ir.Call); ok && call.Func != nil && call.Func.Intrinsic == ir.ValueCopyIntrinsic && len(call.Args) == 1 {
+			if call, ok := n.Value.(*ir.Call); ok && call.Func.Raw != nil && call.Func.Raw.Intrinsic == ir.ValueCopyIntrinsic && len(call.Args) == 1 {
 				value = c.nullAs(t, call.Args[0].Value, c.EvalExpr(call.Args[0].Value))
 			}
 			return c.store(t, target, value)
@@ -931,7 +931,7 @@ func (c *Context) ToggleText(_ *ir.Toggle, target string) string {
 
 func (c *Context) CallStmtLines(n *ir.CallStmt) []string {
 	call := n.Call
-	if ir.IsErrorRaiseFunc(call.Func) && len(call.Args) > 0 {
+	if ir.IsErrorRaiseFunc(call.Func.Raw) && len(call.Args) > 0 {
 		return c.raise(call)
 	}
 	if h := ir.CatchingHandler(call); h != nil && h.Func != nil {
@@ -944,7 +944,7 @@ func (c *Context) CallStmtLines(n *ir.CallStmt) []string {
 	}
 	// A C function's answer a statement drops: converted back to SNGL's
 	// value, `(f(...) != 0)` for a bool, it is a value C warns is unused.
-	if fn := call.Func; fn != nil && fn.Foreign.Path == ir.CPath && !fn.IsCCast() && fn.Return != nil && fn.Return.Kind != ir.TypeVoid {
+	if fn := call.Func.Raw; fn != nil && fn.Foreign.Path == ir.CPath && !fn.IsCCast() && fn.Return != nil && fn.Return.Kind != ir.TypeVoid {
 		return []string{"(void)" + c.EvalExpr(call) + ";"}
 	}
 	return []string{c.EvalExpr(call) + ";"}
@@ -1320,8 +1320,8 @@ func (c *Context) CConvert(x *ir.CConvert) string {
 		// A number made a pointer -- a WM_NOTIFY's LPARAM the NMHDR it
 		// points to -- goes through the integer type its parameter names
 		// first: a SNGL int is 64 bits, wider than a 32-bit pointer.
-		if x.Via != nil && x.Via.CCastFromInt() {
-			return "(" + x.To.String() + ")(" + x.Via.CIntOf() + ")(" + operand + ")"
+		if x.Via.Raw != nil && x.Via.Raw.CCastFromInt() {
+			return "(" + x.To.String() + ")(" + x.Via.Raw.CIntOf() + ")(" + operand + ")"
 		}
 		return "(" + x.To.String() + ")(" + operand + ")"
 	case ir.CConvertCallback, ir.CConvertContext, ir.CConvertRelease:
@@ -1443,7 +1443,7 @@ func fromCStructKeeps(t *ir.Type) bool {
 // `#[c.release]` parameter, kept for good where the parameter is
 // `#[retains]`, and freed after the call otherwise.
 func (c *Context) CCall(n *ir.Call, args []string) string {
-	fn := n.Func
+	fn := n.Func.Raw
 	off := len(args) - len(fn.Params)
 	if slices.ContainsFunc(fn.Params, func(p *ir.Param) bool { return p.Type != nil && p.Type.Kind == ir.TypeRef }) {
 		return c.refCall(n, args)
@@ -1595,7 +1595,7 @@ func (c *Context) cStringOut(frees string, option bool) string {
 // a C struct, which crosses into its temp and back field by field; the
 // function takes no callback.
 func (c *Context) refCall(n *ir.Call, args []string) string {
-	fn := n.Func
+	fn := n.Func.Raw
 	off := len(args) - len(fn.Params)
 	if off < 0 {
 		return c.fail("calling %s, which takes a ref, with a receiver", fn.Foreign.Name)

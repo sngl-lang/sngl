@@ -151,9 +151,9 @@ func (st *slotChildSynth) readsCells(e ir.Expr) bool {
 	_ = ir.WalkExprs(e, func(x ir.Expr) error {
 		switch y := x.(type) {
 		case *ir.Ident:
-			if v, ok := y.Sym.(*ir.Var); ok && st.reactive[v] {
+			if v, ok := y.Sym.In(st.pkg).(*ir.Var); ok && st.reactive[v] {
 				found = true
-			} else if y.Sym != nil && st.cells[y.Sym] {
+			} else if y.Sym.In(st.pkg) != nil && st.cells[y.Sym.In(st.pkg)] {
 				found = true
 			}
 		case *ir.Call:
@@ -193,7 +193,7 @@ func readNodeHandles(pkg *ir.Package) map[ir.Symbol]bool {
 	out := map[ir.Symbol]bool{}
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		if id, ok := n.(*ir.Ident); ok {
-			if v, ok := id.Sym.(*ir.Var); ok && v.NodeHandle {
+			if v, ok := id.Sym.In(pkg).(*ir.Var); ok && v.NodeHandle {
 				out[v] = true
 			}
 		}

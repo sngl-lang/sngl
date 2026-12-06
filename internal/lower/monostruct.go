@@ -41,8 +41,8 @@ func monomorphizeStructs(pkg *ir.Package, names map[string]bool) {
 	// A literal names its declaration as well as its type.
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		if lit, ok := n.(*ir.StructLit); ok && lit.Type != nil {
-			if sd, ok := lit.Type.Decl.(*ir.StructDef); ok && lit.Def != sd && generic[lit.Def] {
-				lit.Def = sd
+			if sd, ok := lit.Type.Decl.(*ir.StructDef); ok && lit.Def.In(pkg) != sd && generic[lit.Def.In(pkg)] {
+				lit.Def = ir.RefTo(sd)
 			}
 		}
 		return nil

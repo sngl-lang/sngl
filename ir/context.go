@@ -36,7 +36,7 @@ type ContextProvider struct {
 	// (Freeze): a build copies it before writing it. A copy is not.
 	Frozen   bool `json:"-"`
 	AST      *ast.VisualNode
-	Ref      *Context
+	Ref      Ref[*Context]
 	Value    Expr
 	Children []Stmt
 }
@@ -51,7 +51,7 @@ type ContextRead struct {
 	// (Freeze): a build copies it before writing it. A copy is not.
 	Frozen bool `json:"-"`
 	AST    *ast.IdentExpr
-	Ref    *Context
+	Ref    Ref[*Context]
 	Typ    *Type
 }
 

@@ -47,11 +47,11 @@ func programEvent(handler ir.Expr, event string) string {
 	var fn *ir.Func
 	switch h := handler.(type) {
 	case *ir.Ident:
-		fn, _ = h.Sym.(*ir.Func)
+		fn, _ = h.Sym.Raw.(*ir.Func)
 	case *ir.Lambda:
 		fn = h.Func
 	case *ir.Closure:
-		fn = h.Func
+		fn = h.Func.Raw
 	}
 	if fn == nil || fn.Lowered.ComponentEvent == "" {
 		return event
@@ -91,9 +91,9 @@ func liftRoot(pkg *ir.Package) {
 	}
 	if len(demoted) > 0 {
 		drop := func(n ir.Node) error {
-			if call, ok := n.(*ir.Call); ok && demoted[call.Func] {
+			if call, ok := n.(*ir.Call); ok && demoted[call.Func.In(pkg)] {
 				call.Receiver = nil
-				if len(call.Args) == len(call.Func.Params)+1 {
+				if len(call.Args) == len(call.Func.In(pkg).Params)+1 {
 					call.Args = call.Args[1:]
 				}
 			}
@@ -137,7 +137,7 @@ func (p *placement) placeTests(pkg *ir.Package) {
 				// The instance itself, handed a method lowering wrote for it
 				// as its receiver: its state is the program's, so the method
 				// reads none of it through the receiver.
-				if _, param := x.Sym.(*ir.Param); param && x.Name == comp {
+				if _, param := x.Sym.In(pkg).(*ir.Param); param && x.Name == comp {
 					return &ir.Literal{Type: ir.TypNull, Value: "null"}, ir.SkipDir
 				}
 			case *ir.Binary:
@@ -207,13 +207,13 @@ func (p *placement) instanceRead(pkg *ir.Package, sel *ir.Select) ir.Expr {
 		// now: the read is its call.
 		for _, fn := range pkg.Funcs {
 			if fn.Name == sel.Field && len(fn.Params) == 0 && !fn.IsTest && fn.Return != nil && fn.Return != ir.TypVoid {
-				return &ir.Call{Func: fn, Type: fn.Return}
+				return &ir.Call{Func: ir.RefTo(fn), Type: fn.Return}
 			}
 		}
 		p.fail("a test reading %s, which the placed program holds in no var", sel.Field)
 		return sel
 	}
-	ref := &ir.Ident{Name: v.Name, Sym: v, Type: v.Type, Synthesized: true}
+	ref := &ir.Ident{Name: v.Name, Sym: ir.SymRef(v), Type: v.Type, Synthesized: true}
 	if sd, ok := v.Type.Decl.(*ir.StructDef); ok && v.Type.Kind == ir.TypeStruct && sd.RefBox {
 		return &ir.Select{Operand: ref, Field: "value", Type: sd.Fields[0].Type}
 	}
@@ -250,13 +250,13 @@ func (p *placement) fire(pkg *ir.Package, call *ir.Call, comp, id string, path [
 			p.fail("a test fires %s[…].%s(), and no copy of %s is held by its key", id, call.Event, id)
 			return call
 		}
-		node = &ir.Index{Operand: &ir.Ident{Name: copies.Name, Sym: copies, Type: copies.Type, Synthesized: true}, Idx: ir.CopyKey(path), Type: copies.Type.Elems[1]}
+		node = &ir.Index{Operand: &ir.Ident{Name: copies.Name, Sym: ir.SymRef(copies), Type: copies.Type, Synthesized: true}, Idx: ir.CopyKey(path), Type: copies.Type.Elems[1]}
 	} else if v := packageVar(pkg, id); v != nil {
-		node = &ir.Ident{Name: v.Name, Sym: v, Type: v.Type, IsElementRef: true, Synthesized: true}
+		node = &ir.Ident{Name: v.Name, Sym: ir.SymRef(v), Type: v.Type, IsElementRef: true, Synthesized: true}
 	} else if v := p.held[id]; v != nil {
 		// A node a function other than the package body makes, which the
 		// test reads where it is rendered (holdRead).
-		node = &ir.Conversion{Type: v.Type.Elems[0], Operand: &ir.Ident{Name: v.Name, Sym: v, Type: v.Type, Synthesized: true}}
+		node = &ir.Conversion{Type: v.Type.Elems[0], Operand: &ir.Ident{Name: v.Name, Sym: ir.SymRef(v), Type: v.Type, Synthesized: true}}
 	} else {
 		p.fail("a test fires %s.%s(), a node the placed program holds in no var", id, call.Event)
 		return call
@@ -334,11 +334,11 @@ func (p *placement) holdRead(pkg *ir.Package, fn *ir.Func, comp string) {
 				switch x := s.(type) {
 				case *ir.LocalVar:
 					if v := instances[x.Sym]; v != nil && x.Sym != nil && x.Init != nil {
-						out = append(out, hold(v, &ir.Ident{Name: x.Name, Sym: x.Sym, Type: x.Type, Synthesized: true})...)
+						out = append(out, hold(v, &ir.Ident{Name: x.Name, Sym: ir.SymRef(x.Sym), Type: x.Type, Synthesized: true})...)
 					}
 				case *ir.Assign:
-					if id, ok := x.Target.(*ir.Ident); ok && id.Sym != nil && instances[id.Sym] != nil {
-						out = append(out, hold(instances[id.Sym], ir.CloneExprSharingDecls(id))...)
+					if id, ok := x.Target.(*ir.Ident); ok && id.Sym.In(pkg) != nil && instances[id.Sym.In(pkg)] != nil {
+						out = append(out, hold(instances[id.Sym.In(pkg)], ir.CloneExprSharingDecls(id))...)
 					}
 				}
 				lv, ok := s.(*ir.LocalVar)
@@ -349,7 +349,7 @@ func (p *placement) holdRead(pkg *ir.Package, fn *ir.Func, comp string) {
 				held = append(held, v)
 				local := &ir.Ident{Name: lv.Name, Type: lv.Type, IsElementRef: true, Synthesized: true}
 				if lv.Sym != nil {
-					local.Sym = lv.Sym
+					local.Sym = ir.SymRef(lv.Sym)
 				}
 				out = append(out, hold(v, local)...)
 			}
@@ -362,7 +362,7 @@ func (p *placement) holdRead(pkg *ir.Package, fn *ir.Func, comp string) {
 				reset = append(reset, holdAssign(v, null()))
 				continue
 			}
-			ref := func() ir.Expr { return &ir.Ident{Name: v.Name, Sym: v, Type: v.Type, Synthesized: true} }
+			ref := func() ir.Expr { return &ir.Ident{Name: v.Name, Sym: ir.SymRef(v), Type: v.Type, Synthesized: true} }
 			t := v.Type.Elems[0]
 			made := &ir.Binary{Type: ir.TypBool, Op: ast.BinAnd,
 				Left: &ir.Binary{Type: ir.TypBool, Op: ast.BinAnd,
@@ -443,16 +443,16 @@ func (p *placement) recordReads(fn *ir.Func) {
 				}
 			}
 		case *ir.Call:
-			if x.Func == nil || len(x.Args) == 0 {
+			if x.Func.In(p.pkg) == nil || len(x.Args) == 0 {
 				return n, nil
 			}
 			r := p.recordOf(x.Args[0].Value.ExprType())
-			if r == nil || slices.Contains(r.owned, x.Func) {
+			if r == nil || slices.Contains(r.owned, x.Func.In(p.pkg)) {
 				return n, nil
 			}
-			if own := r.named[x.Func.Name]; own != nil {
+			if own := r.named[x.Func.In(p.pkg).Name]; own != nil {
 				cp := *x
-				cp.Func = own
+				cp.Func = ir.RefTo(own)
 				return &cp, nil
 			}
 		}
@@ -465,8 +465,8 @@ func (p *placement) recordReads(fn *ir.Func) {
 // one's place before it destroys the one it replaces.
 func (p *placement) letGo(r *record, v *ir.Var, t *ir.Type, of func(self ir.Expr) ir.Expr) {
 	self := r.destroy.Params[0]
-	selfRef := &ir.Ident{Name: self.Name, Sym: self, Type: self.Type, Synthesized: true}
-	ref := func() ir.Expr { return &ir.Ident{Name: v.Name, Sym: v, Type: v.Type, Synthesized: true} }
+	selfRef := &ir.Ident{Name: self.Name, Sym: ir.SymRef(self), Type: self.Type, Synthesized: true}
+	ref := func() ir.Expr { return &ir.Ident{Name: v.Name, Sym: ir.SymRef(v), Type: v.Type, Synthesized: true} }
 	mine := &ir.Binary{Type: ir.TypBool, Op: ast.BinAnd,
 		Left:  &ir.Binary{Type: ir.TypBool, Op: ast.BinNeq, Left: ref(), Right: &ir.Literal{Type: ir.TypNull, Value: "null"}},
 		Right: &ir.Binary{Type: ir.TypBool, Op: ast.BinEq, Left: &ir.Conversion{Type: t, Operand: ref()}, Right: of(selfRef)},
@@ -497,7 +497,7 @@ func (p *placement) mine(r *record, self *ir.Param, v *ir.Var) ir.Expr {
 	if !slices.ContainsFunc(r.sd.Fields, func(f *ir.StructField) bool { return f.Name == name }) {
 		r.sd.Fields = append(r.sd.Fields, &ir.StructField{Name: name, Type: v.Type})
 	}
-	return &ir.Select{Operand: &ir.Ident{Name: self.Name, Sym: self, Type: self.Type, Synthesized: true}, Field: name, Type: v.Type}
+	return &ir.Select{Operand: &ir.Ident{Name: self.Name, Sym: ir.SymRef(self), Type: self.Type, Synthesized: true}, Field: name, Type: v.Type}
 }
 
 // heldVar is the package var holding the node a test reads named name,
@@ -522,7 +522,7 @@ func holdAssign(v *ir.Var, value ir.Expr) ir.Stmt {
 		// holding an option as a struct (C) writes.
 		value = &ir.Conversion{Type: v.Type, Operand: value}
 	}
-	return &ir.Assign{Target: &ir.Ident{Name: v.Name, Sym: v, Type: v.Type, Synthesized: true}, Op: ast.AssignSet, Value: value}
+	return &ir.Assign{Target: &ir.Ident{Name: v.Name, Sym: ir.SymRef(v), Type: v.Type, Synthesized: true}, Op: ast.AssignSet, Value: value}
 }
 
 // copyWrite is the write of a copy's key onto node, a node loops render that
@@ -547,7 +547,7 @@ func (p *placement) copyWriteAs(name string, node *ir.Ident, key ir.Expr) ir.Stm
 		p.pkg.Vars = append(p.pkg.Vars, v)
 	}
 	return &ir.Assign{
-		Target: &ir.Index{Operand: &ir.Ident{Name: v.Name, Sym: v, Type: v.Type, Synthesized: true}, Idx: key, Type: node.Type},
+		Target: &ir.Index{Operand: &ir.Ident{Name: v.Name, Sym: ir.SymRef(v), Type: v.Type, Synthesized: true}, Idx: key, Type: node.Type},
 		Op:     ast.AssignSet,
 		Value:  node,
 	}
@@ -573,7 +573,7 @@ func (p *placement) clearCopies(pkg *ir.Package) {
 			if a, ok := n.(*ir.Assign); ok {
 				if ix, ok := a.Target.(*ir.Index); ok {
 					if id, ok := ix.Operand.(*ir.Ident); ok {
-						if v, ok := id.Sym.(*ir.Var); ok && held[v] && !slices.Contains(out, v) {
+						if v, ok := id.Sym.In(pkg).(*ir.Var); ok && held[v] && !slices.Contains(out, v) {
 							out = append(out, v)
 						}
 					}
@@ -612,7 +612,7 @@ func (p *placement) clearCopies(pkg *ir.Package) {
 		clear := stamps(fn)
 		_ = ir.Walk(fn.Block, func(n ir.Node) error {
 			if c, ok := n.(*ir.Call); ok {
-				for _, v := range byRecord[c.Func] {
+				for _, v := range byRecord[c.Func.In(pkg)] {
 					if !slices.Contains(clear, v) {
 						clear = append(clear, v)
 					}
@@ -623,7 +623,7 @@ func (p *placement) clearCopies(pkg *ir.Package) {
 		var reset []ir.Stmt
 		for _, v := range clear {
 			reset = append(reset, &ir.Assign{
-				Target: &ir.Ident{Name: v.Name, Sym: v, Type: v.Type, Synthesized: true},
+				Target: &ir.Ident{Name: v.Name, Sym: ir.SymRef(v), Type: v.Type, Synthesized: true},
 				Op:     ast.AssignSet,
 				Value:  &ir.MapLitIR{Type: v.Type},
 			})
@@ -646,7 +646,7 @@ func stampsAgain(rest []ir.Stmt, stamps func(*ir.Func) []*ir.Var) []ir.Stmt {
 	reads := func(stmt ir.Stmt) {
 		_ = ir.Walk(stmt, func(n ir.Node) error {
 			if id, ok := n.(*ir.Ident); ok {
-				if v, ok := id.Sym.(*ir.Var); ok && locals[v] {
+				if v, ok := id.Sym.Raw.(*ir.Var); ok && locals[v] {
 					needed[v] = true
 				}
 			}
@@ -684,9 +684,9 @@ func writesOnly(stmt ir.Stmt, locals, needed map[*ir.Var]bool) bool {
 			only = false
 		case *ir.Assign:
 			id, ok := n.Target.(*ir.Ident)
-			if !ok || !locals[asVar(id.Sym)] {
+			if !ok || !locals[asVar(id.Sym.Raw)] {
 				only = false
-			} else if needed[asVar(id.Sym)] {
+			} else if needed[asVar(id.Sym.Raw)] {
 				wrote = true
 			}
 		}
@@ -713,7 +713,7 @@ func (p *placement) dropCopies(held map[*ir.Var]bool) {
 		ofSelf := func(e ir.Expr, from *ir.Param) (ir.Expr, bool) {
 			ok := true
 			_ = ir.Walk(e, func(n ir.Node) error {
-				if id, isId := n.(*ir.Ident); isId && id.Sym != ir.Symbol(from) {
+				if id, isId := n.(*ir.Ident); isId && id.Sym.In(p.pkg) != ir.Symbol(from) {
 					ok = false
 				}
 				return nil
@@ -723,7 +723,7 @@ func (p *placement) dropCopies(held map[*ir.Var]bool) {
 			}
 			out, _ := ir.RewriteExpr(ir.CloneExprSharingDecls(e), func(n ir.Node) (ir.Node, error) {
 				if _, isId := n.(*ir.Ident); isId {
-					return &ir.Ident{Name: self.Name, Sym: self, Type: self.Type, Synthesized: true}, nil
+					return &ir.Ident{Name: self.Name, Sym: ir.SymRef(self), Type: self.Type, Synthesized: true}, nil
 				}
 				return n, nil
 			})
@@ -745,7 +745,7 @@ func (p *placement) dropCopies(held map[*ir.Var]bool) {
 					return nil
 				}
 				id, ok := ix.Operand.(*ir.Ident)
-				v, _ := id.Sym.(*ir.Var)
+				v, _ := id.Sym.In(p.pkg).(*ir.Var)
 				if !ok || !held[v] || done[v] {
 					return nil
 				}
@@ -765,16 +765,18 @@ func (p *placement) dropCopies(held map[*ir.Var]bool) {
 
 // dropCopy is copies made again without key where key holds node.
 func dropCopy(copies *ir.Var, key, node ir.Expr) ir.Stmt {
-	ref := func() ir.Expr { return &ir.Ident{Name: copies.Name, Sym: copies, Type: copies.Type, Synthesized: true} }
+	ref := func() ir.Expr {
+		return &ir.Ident{Name: copies.Name, Sym: ir.SymRef(copies), Type: copies.Type, Synthesized: true}
+	}
 	keyT, elemT := copies.Type.Elems[0], copies.Type.Elems[1]
 	keptVar := &ir.Var{Name: copies.Name + "__kept", Type: copies.Type, Synthesized: true}
 	kept := &ir.LocalVar{Name: keptVar.Name, Type: copies.Type, Init: &ir.MapLitIR{Type: copies.Type}, Sym: keptVar}
 	keptRef := func() ir.Expr {
-		return &ir.Ident{Name: keptVar.Name, Sym: keptVar, Type: keptVar.Type, Synthesized: true}
+		return &ir.Ident{Name: keptVar.Name, Sym: ir.SymRef(keptVar), Type: keptVar.Type, Synthesized: true}
 	}
 	k := &ir.LoopVar{Name: copies.Name + "__k", Type: keyT}
-	kRef := func() ir.Expr { return &ir.Ident{Name: k.Name, Sym: k, Type: keyT, Synthesized: true} }
-	keys := &ir.Call{Type: ir.ListOf(keyT), Func: ir.IntrinsicMethod("keys", "map.keys", copies.Type, ir.ListOf(keyT)), Args: []ir.CallArg{{Value: ref()}}}
+	kRef := func() ir.Expr { return &ir.Ident{Name: k.Name, Sym: ir.SymRef(k), Type: keyT, Synthesized: true} }
+	keys := &ir.Call{Type: ir.ListOf(keyT), Func: ir.RefTo(ir.IntrinsicMethod("keys", "map.keys", copies.Type, ir.ListOf(keyT))), Args: []ir.CallArg{{Value: ref()}}}
 	at := func(i ir.Expr) ir.Expr { return &ir.Index{Operand: ref(), Idx: i, Type: elemT} }
 	holds := &ir.Binary{Type: ir.TypBool, Op: ast.BinAnd,
 		Left:  copyHeld(copies, ir.CloneExprSharingDecls(key)),
@@ -798,7 +800,9 @@ func (p *placement) copyRead(ix *ir.Index, comp string) (ir.Expr, bool) {
 	if copies == nil {
 		return nil, false
 	}
-	ref := func() ir.Expr { return &ir.Ident{Name: copies.Name, Sym: copies, Type: copies.Type, Synthesized: true} }
+	ref := func() ir.Expr {
+		return &ir.Ident{Name: copies.Name, Sym: ir.SymRef(copies), Type: copies.Type, Synthesized: true}
+	}
 	at := &ir.Index{Operand: ref(), Idx: key, Type: copies.Type.Elems[1]}
 	if ix.Type == nil || ix.Type.Kind != ir.TypeOption {
 		return at, true
@@ -846,8 +850,8 @@ func (p *placement) copyNullTest(b *ir.Binary, comp string) (ir.Expr, bool) {
 
 // copyHeld is whether copies holds a copy at key.
 func copyHeld(copies *ir.Var, key ir.Expr) ir.Expr {
-	ref := &ir.Ident{Name: copies.Name, Sym: copies, Type: copies.Type, Synthesized: true}
-	return &ir.Call{Type: ir.TypBool, Func: ir.IntrinsicMethod("contains", "map.contains", copies.Type, ir.TypBool), Args: []ir.CallArg{{Value: ref}, {Value: key}}}
+	ref := &ir.Ident{Name: copies.Name, Sym: ir.SymRef(copies), Type: copies.Type, Synthesized: true}
+	return &ir.Call{Type: ir.TypBool, Func: ir.RefTo(ir.IntrinsicMethod("contains", "map.contains", copies.Type, ir.TypBool)), Args: []ir.CallArg{{Value: ref}, {Value: key}}}
 }
 
 // copyOf is the map holding the copies ix reads one of off the instance

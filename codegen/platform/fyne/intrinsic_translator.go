@@ -242,10 +242,10 @@ func (t *fyneTranslator) withIndexed(indexed, present map[string]bool, stmts []i
 			return nil
 		}
 		c, ok := lv.Init.(*ir.Call)
-		if !ok || c.Func == nil {
+		if !ok || c.Func.Raw == nil {
 			return nil
 		}
-		switch c.Func.Intrinsic {
+		switch c.Func.Raw.Intrinsic {
 		case ir.NodeOpCreateNode:
 			if indexed[lv.Name] {
 				t.slotNamed = append(t.slotNamed, lv.Name)
@@ -277,10 +277,10 @@ func (t *fyneTranslator) withRecordPresent(present, triggered map[string]bool, s
 			return nil
 		}
 		c, ok := lv.Init.(*ir.Call)
-		if !ok || c.Func == nil {
+		if !ok || c.Func.Raw == nil {
 			return nil
 		}
-		switch c.Func.Intrinsic {
+		switch c.Func.Raw.Intrinsic {
 		case ir.NodeOpCreateNode:
 			if present[lv.Name] || triggered[lv.Name] {
 				t.slotPresent = append(t.slotPresent, lv.Name)
@@ -410,7 +410,7 @@ func fyneImportPath(sel string) string {
 func nativeCallAt(qualifiedName, path string, args []ir.Expr, retType *ir.Type) *ir.Call {
 	c := nativeCall(qualifiedName, args, retType)
 	if path != "" {
-		c.Func = &ir.Func{Foreign: ir.Foreign{Path: path, Name: qualifiedName}}
+		c.Func = ir.RefTo(&ir.Func{Foreign: ir.Foreign{Path: path, Name: qualifiedName}})
 	}
 	return c
 }
@@ -433,13 +433,13 @@ func nativeCall(nativeName string, args []ir.Expr, retType *ir.Type) *ir.Call {
 		return &ir.Call{
 			Type:     retType,
 			Receiver: &ir.Ident{Name: pkg},
-			Func:     &ir.Func{Foreign: ir.Foreign{Path: nativePkg, Name: nativeName}},
+			Func:     ir.RefTo(&ir.Func{Foreign: ir.Foreign{Path: nativePkg, Name: nativeName}}),
 			Args:     callArgs,
 		}
 	}
 	return &ir.Call{
 		Type: retType,
-		Func: &ir.Func{Name: nativeName},
+		Func: ir.RefTo(&ir.Func{Name: nativeName}),
 		Args: callArgs,
 	}
 }
@@ -453,7 +453,7 @@ func methodCall(receiver ir.Expr, method string, args []ir.Expr, retType *ir.Typ
 	return &ir.Call{
 		Type:     retType,
 		Receiver: receiver,
-		Func:     &ir.Func{Name: method},
+		Func:     ir.RefTo(&ir.Func{Name: method}),
 		Args:     callArgs,
 	}
 }
@@ -819,7 +819,7 @@ func emptyHandler(handler ir.Expr) bool {
 	case *ir.Lambda:
 		return h.Func != nil && len(h.Func.Block) == 0
 	case *ir.Ident:
-		fn, ok := h.Sym.(*ir.Func)
+		fn, ok := h.Sym.Raw.(*ir.Func)
 		return ok && len(fn.Block) == 0
 	}
 	return false
@@ -1104,7 +1104,7 @@ func (t *fyneTranslator) translateDefault(stmt ir.Stmt) []ir.Stmt {
 // scroll -- into a box that is that child, since the slot adds and removes
 // any number of entries.
 func (t *fyneTranslator) boxedSlotRenderCall(cs *ir.CallStmt) []ir.Stmt {
-	if cs.Call == nil || cs.Call.Func == nil || !cs.Call.Func.Lowered.SlotRender || len(cs.Call.Args) != 1 {
+	if cs.Call == nil || cs.Call.Func.Raw == nil || !cs.Call.Func.Raw.Lowered.SlotRender || len(cs.Call.Args) != 1 {
 		return nil
 	}
 	bare := codegen.IdentBareName(cs.Call.Args[0].Value)
@@ -1129,7 +1129,7 @@ func (t *fyneTranslator) boxedSlotRenderCall(cs *ir.CallStmt) []ir.Stmt {
 // of this scope -- a slot nothing but the ctor renders -- to pass the local,
 // which the language context would otherwise spell as a field.
 func localSlotRenderCall(cs *ir.CallStmt, isLocal func(string) bool) *ir.CallStmt {
-	if cs.Call == nil || cs.Call.Func == nil || !cs.Call.Func.Lowered.SlotRender || len(cs.Call.Args) != 1 {
+	if cs.Call == nil || cs.Call.Func.Raw == nil || !cs.Call.Func.Raw.Lowered.SlotRender || len(cs.Call.Args) != 1 {
 		return nil
 	}
 	id, ok := cs.Call.Args[0].Value.(*ir.Ident)
@@ -1273,7 +1273,7 @@ func readsState(e ir.Expr) bool {
 		case *ir.Call, *ir.Lambda:
 			found = true
 		case *ir.Ident:
-			switch sym := y.Sym.(type) {
+			switch sym := y.Sym.Raw.(type) {
 			case *ir.Var:
 				found = found || !sym.IsConst
 			case *ir.Param:

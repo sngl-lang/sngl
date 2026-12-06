@@ -60,7 +60,7 @@ func findComponentPkg(root *ir.Package, comp *ir.Component) *ir.Package {
 // inlining, foldStmts on the cloned body unrolls the loop using the bound
 // prop value, and the call site dissolves into ordinary platform NodeInsts.
 func inlineComponentCall(n *ir.NodeInst, ctx *evalCtx) []ir.Stmt {
-	comp := n.Component
+	comp := n.Component.In(ctx.pkg)
 	if comp == nil {
 		return nil
 	}
@@ -129,7 +129,7 @@ func inlineComponentCall(n *ir.NodeInst, ctx *evalCtx) []ir.Stmt {
 	// it renders is decided here -- an `if` over what its call site handed it
 	// folds against the member it is about, which nothing after the splice can
 	// do.
-	composes := comp.Family != nil && !ir.IsFamilyValue(comp)
+	composes := comp.Family.In(ctx.pkg) != nil && !ir.IsFamilyValue(comp)
 	if !composes && !bodyHasFoldableParamUse(comp.Stmts, propNames) {
 		return nil
 	}
@@ -330,7 +330,7 @@ func inlineComponentCall(n *ir.NodeInst, ctx *evalCtx) []ir.Stmt {
 func substituteParamsInStmts(stmts []ir.Stmt, subs map[*ir.Param]ir.Expr) {
 	_ = ir.RewriteExprs(stmts, func(e ir.Expr) (ir.Expr, error) {
 		if id, ok := e.(*ir.Ident); ok {
-			if p, ok := id.Sym.(*ir.Param); ok {
+			if p, ok := id.Sym.Raw.(*ir.Param); ok {
 				if arg, found := subs[p]; found {
 					return cloneExpr(arg), ir.SkipDir
 				}
@@ -359,10 +359,10 @@ func bodyHasFoldableParamUse(stmts []ir.Stmt, propNames map[string]bool) bool {
 	var visitExpr func(e ir.Expr)
 	isParamIdent := func(e ir.Expr) bool {
 		id, ok := e.(*ir.Ident)
-		if !ok || id.Sym == nil {
+		if !ok || id.Sym.Raw == nil {
 			return false
 		}
-		p, ok := id.Sym.(*ir.Param)
+		p, ok := id.Sym.Raw.(*ir.Param)
 		return ok && propNames[p.Name]
 	}
 	visitExpr = func(e ir.Expr) {
@@ -546,7 +546,7 @@ func findParamSyms(stmts []ir.Stmt, propNames map[string]bool) map[string]*ir.Pa
 	// the splice has removed.
 	_ = ir.WalkExprs(stmts, func(e ir.Expr) error {
 		if id, ok := e.(*ir.Ident); ok {
-			if p, ok := id.Sym.(*ir.Param); ok && propNames[p.Name] {
+			if p, ok := id.Sym.Raw.(*ir.Param); ok && propNames[p.Name] {
 				if _, dup := out[p.Name]; !dup {
 					out[p.Name] = p
 				}
@@ -591,7 +591,7 @@ func siteInCallerScope(n *ir.NodeInst, params map[string]*ir.Param, ctx *evalCtx
 		found := false
 		_ = ir.RewriteExprs(stmts, func(e ir.Expr) (ir.Expr, error) {
 			if id, ok := e.(*ir.Ident); ok {
-				if p, ok := id.Sym.(*ir.Param); ok && rebound[p] {
+				if p, ok := id.Sym.In(ctx.pkg).(*ir.Param); ok && rebound[p] {
 					found = true
 				}
 			}
@@ -615,7 +615,7 @@ func siteInCallerScope(n *ir.NodeInst, params map[string]*ir.Param, ctx *evalCtx
 			if !isIdent {
 				return e, nil
 			}
-			p, isParam := id.Sym.(*ir.Param)
+			p, isParam := id.Sym.In(ctx.pkg).(*ir.Param)
 			if !isParam || !rebound[p] {
 				return e, nil
 			}
@@ -684,15 +684,15 @@ func callsNodeMethod(stmts []ir.Stmt) bool {
 	found := false
 	_ = ir.WalkExprs(stmts, func(e ir.Expr) error {
 		call, ok := e.(*ir.Call)
-		if !ok || call.Func == nil || found {
+		if !ok || call.Func.Raw == nil || found {
 			return nil
 		}
 		recv := call.Receiver
-		if recv == nil && len(call.Args) > 0 && len(call.Func.Params) > 0 && call.Func.Params[0].Receiver {
+		if recv == nil && len(call.Args) > 0 && len(call.Func.Raw.Params) > 0 && call.Func.Raw.Params[0].Receiver {
 			recv = call.Args[0].Value
 		}
 		if id, ok := recv.(*ir.Ident); ok {
-			if v, ok := id.Sym.(*ir.Var); ok && v.NodeHandle {
+			if v, ok := id.Sym.Raw.(*ir.Var); ok && v.NodeHandle {
 				found = true
 			}
 		}

@@ -250,7 +250,7 @@ func renderGoArgs(f *ir.Func, args []any) ([]string, []string, error) {
 func unnameableStruct(e ir.Expr) *ir.StructDef {
 	switch n := e.(type) {
 	case *ir.StructLit:
-		def := n.Def
+		def := n.Def.Raw
 		if def == nil && n.Type != nil {
 			def, _ = n.Type.Decl.(*ir.StructDef)
 		}

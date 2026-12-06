@@ -67,7 +67,7 @@ func (ti *testInstance) rooted(e ir.Expr) bool {
 		case *ir.Conversion:
 			e = x.Operand
 		case *ir.Ident:
-			p, ok := x.Sym.(*ir.Param)
+			p, ok := x.Sym.Raw.(*ir.Param)
 			return ok && ti.params[p]
 		default:
 			return false
@@ -102,8 +102,8 @@ func (ti *testInstance) through(stmts []ir.Stmt, env map[ir.Symbol]ir.Expr, inli
 	}
 	subst := func(e ir.Expr) ir.Expr {
 		out, err := ir.RewriteExpr(e, func(n ir.Node) (ir.Node, error) {
-			if id, ok := n.(*ir.Ident); ok && id.Sym != nil {
-				if to, ok := env[id.Sym]; ok {
+			if id, ok := n.(*ir.Ident); ok && id.Sym.Raw != nil {
+				if to, ok := env[id.Sym.Raw]; ok {
 					return ir.CloneExprSharingDecls(to), ir.SkipDir
 				}
 			}
@@ -154,7 +154,7 @@ func (ti *testInstance) through(stmts []ir.Stmt, env map[ir.Symbol]ir.Expr, inli
 				return nil
 			}
 			if id, ok := target.(*ir.Ident); ok {
-				if v, ok := id.Sym.(*ir.Var); ok && aliasSyms[v] {
+				if v, ok := id.Sym.Raw.(*ir.Var); ok && aliasSyms[v] {
 					fail(fmt.Errorf("%s: `%s` holds the test's instance and is assigned again; a test reaches its instance through one name", identPos(id), id.Name))
 				}
 			}
@@ -163,8 +163,8 @@ func (ti *testInstance) through(stmts []ir.Stmt, env map[ir.Symbol]ir.Expr, inli
 	}
 	if len(env) > 0 {
 		if err := ir.RewriteExprs(stmts, func(e ir.Expr) (ir.Expr, error) {
-			if id, ok := e.(*ir.Ident); ok && id.Sym != nil {
-				if to, ok := env[id.Sym]; ok {
+			if id, ok := e.(*ir.Ident); ok && id.Sym.Raw != nil {
+				if to, ok := env[id.Sym.Raw]; ok {
 					return ir.CloneExprSharingDecls(to), ir.SkipDir
 				}
 			}
@@ -393,7 +393,7 @@ func (m *movedRefs) expr(root any) {
 			m.merge(after)
 			return ir.SkipDir
 		case *ir.Ident:
-			if lv := m.wrapped[x.Sym]; lv != nil && m.moved[x.Sym] {
+			if lv := m.wrapped[x.Sym.Raw]; lv != nil && m.moved[x.Sym.Raw] {
 				m.bad = fmt.Errorf("%s: `%s` holds a ref read when it was declared, and a trigger, a call or a write since may have changed which nodes it names; read the ref again where it is wanted", identPos(x), lv.Name)
 			}
 		case *ir.Call:
@@ -419,7 +419,7 @@ func (m *movedRefs) expr(root any) {
 // called through the test's instance.
 func (m *movedRefs) callMoves(call *ir.Call) bool {
 	recv := call.Receiver
-	if recv == nil && call.Func != nil && len(call.Func.Params) > 0 && call.Func.Params[0].Receiver && len(call.Args) > 0 {
+	if recv == nil && call.Func.Raw != nil && len(call.Func.Raw.Params) > 0 && call.Func.Raw.Params[0].Receiver && len(call.Args) > 0 {
 		recv = call.Args[0].Value
 	}
 	return recv != nil && m.ti.rooted(recv)
@@ -455,7 +455,7 @@ func (m *movedRefs) moveAll() {
 // handsInstance reports whether call hands the test's instance, or a
 // component reached through it, to a function of the program.
 func (ti *testInstance) handsInstance(call *ir.Call) bool {
-	fn := call.Func
+	fn := call.Func.Raw
 	if call.Event != "" || fn == nil || fn.IsTest || len(fn.Block) == 0 || fn.Intrinsic != "" || fn.Foreign.Name != "" || fn.Receiver != nil {
 		return false
 	}
@@ -482,7 +482,7 @@ func (ti *testInstance) handsInstance(call *ir.Call) bool {
 // expression that writes nothing, so an argument that calls nothing may stand
 // for its parameter.
 func (ti *testInstance) bind(call *ir.Call, inlining []*ir.Func, temps bool) (map[ir.Symbol]ir.Expr, []ir.Stmt, error) {
-	fn := call.Func
+	fn := call.Func.Raw
 	if slices.Contains(inlining, fn) {
 		return nil, nil, fmt.Errorf("%s: `%s` is handed the test's instance and calls itself; a test inlines what it hands the instance to", calleePos(call), fn.Name)
 	}
@@ -501,7 +501,7 @@ func (ti *testInstance) bind(call *ir.Call, inlining []*ir.Func, temps bool) (ma
 		case temps:
 			tmp := &ir.Var{Name: ti.names.next(p.Name, "arg"), Type: p.Type, Init: arg, Synthesized: true}
 			decls = append(decls, &ir.LocalVar{Name: tmp.Name, Type: tmp.Type, Init: tmp.Init, Sym: tmp})
-			env[p] = &ir.Ident{Name: tmp.Name, Type: tmp.Type, Sym: tmp}
+			env[p] = &ir.Ident{Name: tmp.Name, Type: tmp.Type, Sym: ir.SymRef(tmp)}
 		default:
 			return nil, nil, fmt.Errorf("%s: `%s` is handed the test's instance, so it is inlined into the test, and its argument for %s may call nothing where its value is used", calleePos(call), fn.Name, p.Name)
 		}
@@ -511,7 +511,7 @@ func (ti *testInstance) bind(call *ir.Call, inlining []*ir.Func, temps bool) (ma
 
 // inlineStmt is fn's body where a statement calls it.
 func (ti *testInstance) inlineStmt(call *ir.Call, inlining []*ir.Func) ([]ir.Stmt, error) {
-	fn := call.Func
+	fn := call.Func.Raw
 	env, decls, err := ti.bind(call, inlining, true)
 	if err != nil {
 		return nil, err
@@ -549,7 +549,7 @@ func (ti *testInstance) inlineStmt(call *ir.Call, inlining []*ir.Func) ([]ir.Stm
 // inlineValue is the value of a call of fn in an expression, which fn's body
 // has to be one `return` of.
 func (ti *testInstance) inlineValue(call *ir.Call, inlining []*ir.Func) (ir.Expr, error) {
-	fn := call.Func
+	fn := call.Func.Raw
 	ret, ok := fn.Block[0].(*ir.Return)
 	if len(fn.Block) != 1 || !ok || ret.Value == nil {
 		return nil, fmt.Errorf("%s: `%s` is handed the test's instance, so it is inlined into the test, and is called for a value it does more than return", calleePos(call), fn.Name)
@@ -598,7 +598,7 @@ func calleePos(c *ir.Call) string {
 func (ti *testInstance) freshLocals(body []ir.Stmt, env map[ir.Symbol]ir.Expr) {
 	fresh := func(old ir.Symbol, name string, typ *ir.Type, sym ir.Symbol) string {
 		n := ti.names.next(name, "local")
-		env[old] = &ir.Ident{Name: n, Type: typ, Sym: sym}
+		env[old] = &ir.Ident{Name: n, Type: typ, Sym: ir.RefTo(sym)}
 		return n
 	}
 	_ = ir.Walk(body, func(n ir.Node) error {
@@ -670,7 +670,7 @@ func paramUses(fn *ir.Func) (read, written map[*ir.Param]bool) {
 		var target ir.Expr
 		switch x := n.(type) {
 		case *ir.Ident:
-			if p, ok := x.Sym.(*ir.Param); ok {
+			if p, ok := x.Sym.Raw.(*ir.Param); ok {
 				read[p] = true
 			}
 		case *ir.Assign:
@@ -679,7 +679,7 @@ func paramUses(fn *ir.Func) (read, written map[*ir.Param]bool) {
 			target = x.Target
 		}
 		if id, ok := target.(*ir.Ident); ok {
-			if p, ok := id.Sym.(*ir.Param); ok {
+			if p, ok := id.Sym.Raw.(*ir.Param); ok {
 				written[p] = true
 			}
 		}
@@ -693,6 +693,6 @@ func isParamRead(e ir.Expr) bool {
 	if !ok {
 		return false
 	}
-	_, ok = id.Sym.(*ir.Param)
+	_, ok = id.Sym.Raw.(*ir.Param)
 	return ok
 }

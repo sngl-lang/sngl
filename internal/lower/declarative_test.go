@@ -12,10 +12,10 @@ import (
 // AppendChild instead of CreateNode("tree").
 func TestDeclarative_RecursiveComponentEmitsCreateComponent(t *testing.T) {
 	tree := &ir.Component{Name: "tree"}
-	tree.Stmts = []ir.Stmt{&ir.NodeInst{Name: "tree", Component: tree}}
+	tree.Stmts = []ir.Stmt{&ir.NodeInst{Name: "tree", Component: ir.RefTo(tree)}}
 	main := &ir.Component{
 		Name:  "main",
-		Stmts: []ir.Stmt{&ir.NodeInst{Name: "tree", Component: tree}},
+		Stmts: []ir.Stmt{&ir.NodeInst{Name: "tree", Component: ir.RefTo(tree)}},
 	}
 
 	pkg := &ir.Package{Components: []*ir.Component{tree, main}}
@@ -46,7 +46,7 @@ func blockContainsCreateComponent(stmts []ir.Stmt) bool {
 		if !ok {
 			continue
 		}
-		if call.Func != nil && call.Func.Name == "CreateComponent" {
+		if call.Func.Raw != nil && call.Func.Raw.Name == "CreateComponent" {
 			return true
 		}
 	}

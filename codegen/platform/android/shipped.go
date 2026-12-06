@@ -108,7 +108,7 @@ func shippedUses(pkg *ir.Package) (rendered, called map[string]bool) {
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		switch n := n.(type) {
 		case *ir.NodeInst:
-			if n.Component != nil && n.Component.Intrinsic == intrinsicNS+"Screen" {
+			if n.Component.In(pkg) != nil && n.Component.In(pkg).Intrinsic == intrinsicNS+"Screen" {
 				if triggered == nil {
 					triggered = codegen.TriggeredEvents(pkg)
 				}
@@ -118,15 +118,15 @@ func shippedUses(pkg *ir.Package) (rendered, called map[string]bool) {
 			}
 			// A Screen is every program's window; only one drawing its app
 			// bar needs SnglAppBar.
-			if n.Component != nil && n.Component.Intrinsic != "" && (n.Component.Intrinsic != intrinsicNS+"Screen" || screenDrawsBar(n)) {
-				rendered[n.Component.Intrinsic] = true
+			if n.Component.In(pkg) != nil && n.Component.In(pkg).Intrinsic != "" && (n.Component.In(pkg).Intrinsic != intrinsicNS+"Screen" || screenDrawsBar(n)) {
+				rendered[n.Component.In(pkg).Intrinsic] = true
 			}
 		case *ir.Call:
-			if n.Func != nil && n.Func.Foreign.Scheme == "kotlin" && n.Func.Foreign.Name != "" {
-				called[n.Func.Foreign.Name] = true
+			if n.Func.In(pkg) != nil && n.Func.In(pkg).Foreign.Scheme == "kotlin" && n.Func.In(pkg).Foreign.Name != "" {
+				called[n.Func.In(pkg).Foreign.Name] = true
 			}
 		case *ir.Ident:
-			if v, ok := n.Sym.(*ir.Var); ok && v.Foreign.Scheme == "kotlin" && v.Foreign.Name != "" {
+			if v, ok := n.Sym.In(pkg).(*ir.Var); ok && v.Foreign.Scheme == "kotlin" && v.Foreign.Name != "" {
 				called[v.Foreign.Name] = true
 			}
 		}

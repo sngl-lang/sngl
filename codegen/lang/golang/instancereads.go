@@ -79,7 +79,7 @@ func HoldInstance(model *ir.Ident, id string, comp *ir.Component, inst, key ir.E
 		return &ir.CallStmt{Call: &ir.Call{
 			Type:     ir.TypVoid,
 			Receiver: model,
-			Func:     &ir.Func{Name: InstanceRegistry(id)},
+			Func:     ir.RefTo(&ir.Func{Name: InstanceRegistry(id)}),
 			Args:     []ir.CallArg{{Value: key}, {Value: inst}},
 		}}
 	}

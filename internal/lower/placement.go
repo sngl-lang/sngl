@@ -190,7 +190,7 @@ func (p *placement) hoistNodes(pkg *ir.Package) {
 			locals[lv.Sym] = v
 		}
 		pkg.Vars = append(pkg.Vars, v)
-		stmts[i] = &ir.Assign{Target: &ir.Ident{Name: name, Type: lv.Type, Sym: v, IsElementRef: true, Synthesized: true}, Op: ast.AssignSet, Value: lv.Init}
+		stmts[i] = &ir.Assign{Target: &ir.Ident{Name: name, Type: lv.Type, Sym: ir.SymRef(v), IsElementRef: true, Synthesized: true}, Op: ast.AssignSet, Value: lv.Init}
 	})
 	if len(hoisted) == 0 {
 		return
@@ -206,12 +206,12 @@ func (p *placement) hoistNodes(pkg *ir.Package) {
 		if v == nil {
 			return n, nil
 		}
-		switch sym := id.Sym.(type) {
+		switch sym := id.Sym.In(pkg).(type) {
 		case nil:
-			id.Sym, id.Name = v, v.Name
+			id.Sym, id.Name = ir.SymRef(v), v.Name
 		case *ir.Var:
 			if sym != nil && (sym.NodeHandle || locals[sym] == v) {
-				id.Sym, id.Name = v, v.Name
+				id.Sym, id.Name = ir.SymRef(v), v.Name
 			}
 		}
 		return n, nil
@@ -263,7 +263,7 @@ func renameShadowedLoopVars(pkg *ir.Package) {
 					loop.Value = sym.Name
 				}
 				_ = ir.Rewrite(loop.Body, func(m ir.Node) (ir.Node, error) {
-					if id, ok := m.(*ir.Ident); ok && id.Sym == ir.Symbol(sym) {
+					if id, ok := m.(*ir.Ident); ok && id.Sym.In(pkg) == ir.Symbol(sym) {
 						cp := *id
 						cp.Name = sym.Name
 						return &cp, nil
@@ -272,7 +272,7 @@ func renameShadowedLoopVars(pkg *ir.Package) {
 				})
 				for _, fn := range closureFuncs(pkg) {
 					_ = ir.Rewrite(fn, func(m ir.Node) (ir.Node, error) {
-						if id, ok := m.(*ir.Ident); ok && id.Sym == ir.Symbol(sym) {
+						if id, ok := m.(*ir.Ident); ok && id.Sym.In(pkg) == ir.Symbol(sym) {
 							cp := *id
 							cp.Name = sym.Name
 							return &cp, nil
@@ -401,7 +401,7 @@ func (p *placement) hoistShared(pkg *ir.Package) {
 		}
 		p.shared[name] = true
 		pkg.Vars = append(pkg.Vars, v)
-		holdAfter(l.stmts, l.lv, &ir.Ident{Name: name, Type: l.lv.Type, Sym: v, IsElementRef: true, Synthesized: true})
+		holdAfter(l.stmts, l.lv, &ir.Ident{Name: name, Type: l.lv.Type, Sym: ir.SymRef(v), IsElementRef: true, Synthesized: true})
 	}
 	if len(shared) == 0 {
 		return
@@ -410,7 +410,7 @@ func (p *placement) hoistShared(pkg *ir.Package) {
 		_ = ir.Rewrite(fn.Block, func(n ir.Node) (ir.Node, error) {
 			if id, ok := n.(*ir.Ident); ok && shared[id.Name] != nil && apart(fn, id) {
 				cp := *id
-				cp.Sym = shared[id.Name]
+				cp.Sym = ir.SymRef(shared[id.Name])
 				return &cp, nil
 			}
 			return n, nil
@@ -425,7 +425,7 @@ func refersNode(id *ir.Ident, lv *ir.LocalVar) bool {
 	if id.Name != lv.Name {
 		return false
 	}
-	switch sym := id.Sym.(type) {
+	switch sym := id.Sym.Raw.(type) {
 	case nil:
 		return true
 	case *ir.Var:
@@ -448,7 +448,7 @@ func holdAfter(stmts *[]ir.Stmt, lv *ir.LocalVar, target ir.Expr) {
 	// closure's state captures (win32's C named `topPick`).
 	_ = ir.Rewrite(*stmts, func(n ir.Node) (ir.Node, error) {
 		if id, ok := n.(*ir.Ident); ok && refersNode(id, lv) {
-			id.Sym = lv.Sym
+			id.Sym = ir.SymRef(lv.Sym)
 		}
 		return n, nil
 	})
@@ -457,7 +457,7 @@ func holdAfter(stmts *[]ir.Stmt, lv *ir.LocalVar, target ir.Expr) {
 		for _, s := range list {
 			out = append(out, s)
 			if s == ir.Stmt(lv) {
-				local := &ir.Ident{Name: lv.Name, Type: lv.Type, Sym: lv.Sym, IsElementRef: true, Synthesized: true}
+				local := &ir.Ident{Name: lv.Name, Type: lv.Type, Sym: ir.SymRef(lv.Sym), IsElementRef: true, Synthesized: true}
 				out = append(out, &ir.Assign{Target: target, Op: ast.AssignSet, Value: local})
 			}
 		}
@@ -473,10 +473,10 @@ func closureFuncs(root any) []*ir.Func {
 	var walk func(any)
 	walk = func(r any) {
 		_ = ir.Walk(r, func(n ir.Node) error {
-			if cl, ok := n.(*ir.Closure); ok && cl.Func != nil && !seen[cl.Func] {
-				seen[cl.Func] = true
-				out = append(out, cl.Func)
-				walk(cl.Func)
+			if cl, ok := n.(*ir.Closure); ok && cl.Func.Raw != nil && !seen[cl.Func.Raw] {
+				seen[cl.Func.Raw] = true
+				out = append(out, cl.Func.Raw)
+				walk(cl.Func.Raw)
 			}
 			return nil
 		})
@@ -544,15 +544,15 @@ func isPlacedNode(t *ir.Type) bool {
 	case c.IsFamily():
 		return !ir.IsBuildTargetFamily(c)
 	}
-	return c.Family != nil && c.Family.IsFamily() && !ir.IsBuildTargetFamily(c.Family)
+	return c.Family.Raw != nil && c.Family.Raw.IsFamily() && !ir.IsBuildTargetFamily(c.Family.Raw)
 }
 
 // nodeOp is the node operation call is, or "".
 func nodeOp(call *ir.Call) string {
-	if call == nil || call.Func == nil {
+	if call == nil || call.Func.Raw == nil {
 		return ""
 	}
-	switch op := call.Func.Intrinsic; op {
+	switch op := call.Func.Raw.Intrinsic; op {
 	case ir.NodeOpCreateNode, ir.NodeOpAppendChild, ir.NodeOpRemoveChild, ir.NodeOpInsertBefore, ir.NodeOpSlotAnchor,
 		ir.NodeOpAttachHandler, ir.NodeOpDetachHandler,
 		ir.NodeOpCreateComponent, ir.NodeOpComponentRoot, ir.NodeOpUpdateComponent, ir.NodeOpDestroyComponent:
@@ -603,7 +603,7 @@ func (p *placement) stmt(s ir.Stmt) []ir.Stmt {
 			cp.Init = call.Args[1].Value
 			return []ir.Stmt{&cp}
 		default:
-			p.fail("a component built at run time (%s) is not placed yet", call.Func.Intrinsic)
+			p.fail("a component built at run time (%s) is not placed yet", call.Func.In(p.pkg).Intrinsic)
 			return nil
 		}
 	case *ir.CallStmt:
@@ -717,7 +717,7 @@ func (p *placement) call(s ir.Stmt, call *ir.Call) []ir.Stmt {
 		// unbound.
 		connect, err := ir.RewriteExpr(ir.CloneExprSharingDecls(arg(3)), func(n ir.Node) (ir.Node, error) {
 			if id, ok := n.(*ir.Ident); ok {
-				if param, ok := id.Sym.(*ir.Param); ok {
+				if param, ok := id.Sym.In(p.pkg).(*ir.Param); ok {
 					return handedTheNode(ir.CloneExprSharingDecls(handler), param.Type, arg(0)), ir.SkipDir
 				}
 			}
@@ -876,7 +876,7 @@ func unwrittenHandler(h ir.Expr) bool {
 	if !ok {
 		return false
 	}
-	fn, ok := id.Sym.(*ir.Func)
+	fn, ok := id.Sym.Raw.(*ir.Func)
 	return ok && len(fn.Block) == 0 && fn.Foreign.Name == "" && fn.Intrinsic == ""
 }
 

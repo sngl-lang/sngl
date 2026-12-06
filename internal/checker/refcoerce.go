@@ -108,7 +108,7 @@ func derefOnly(stmts []ir.Stmt, p *ir.Param) bool {
 	_ = ir.WalkExprs(stmts, func(e ir.Expr) error {
 		switch x := e.(type) {
 		case *ir.Ident:
-			if x.Sym == ir.Symbol(p) {
+			if x.Sym.Raw == ir.Symbol(p) {
 				mentions++
 			}
 		case *ir.Unary:
@@ -133,5 +133,5 @@ func derefOnly(stmts []ir.Stmt, p *ir.Param) bool {
 
 func namesParam(e ir.Expr, p *ir.Param) bool {
 	id, isIdent := e.(*ir.Ident)
-	return isIdent && id.Sym == ir.Symbol(p)
+	return isIdent && id.Sym.Raw == ir.Symbol(p)
 }

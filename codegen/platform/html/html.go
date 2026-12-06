@@ -979,7 +979,7 @@ var elementHelpers = []struct{ name, js string }{
 // it from outside that function, and finds it as the invokers do, by the
 // mark OnCreateNode gives it.
 func (g *htmlGen) nodeVar(handle *ir.Ident) (string, bool) {
-	if h, ok := handle.Sym.(*ir.Var); ok {
+	if h, ok := handle.Sym.In(g.pkg).(*ir.Var); ok {
 		if v := g.handleVar[h]; v != "" && g.written[v] {
 			g.handleReads[v] = true
 			return v, true
@@ -1125,8 +1125,8 @@ func (g *htmlGen) prewalkNode(n *ir.NodeInst) {
 	// id then, so it never reaches idToNode. Every raw element of a
 	// package shares one declaration, so keeping the one seen here
 	// answers for those too.
-	if g.elemDecl == nil && isElement(n.Component) {
-		g.elemDecl = n.Component
+	if g.elemDecl == nil && isElement(n.Component.In(g.pkg)) {
+		g.elemDecl = n.Component.In(g.pkg)
 	}
 	for _, rule := range classRules(n) {
 		g.AddStyle(rule)
@@ -1149,7 +1149,7 @@ func prewalkOrder(out []*ir.NodeInst, stmts []ir.Stmt) []*ir.NodeInst {
 			}
 			// A stack or a page is no element: a document stands the page's content
 			// where the stack was, so neither is an element of any page.
-			if n.Record != nil || (n.Component != nil && n.Component.Intrinsic == "html:stack") {
+			if n.Record != nil || (n.Component.Raw != nil && n.Component.Raw.Intrinsic == "html:stack") {
 				visitStmts(n.Children)
 				return
 			}
@@ -1255,10 +1255,10 @@ func (g *htmlGen) rewriteDocumentSlotCalls() {
 func retargetSlotCalls(root any, only map[*ir.Func]bool) {
 	_ = walkThroughCatch(root, func(node ir.Node) error {
 		call, ok := node.(*ir.Call)
-		if !ok || call.Func == nil || only != nil && !only[call.Func] {
+		if !ok || call.Func.Raw == nil || only != nil && !only[call.Func.Raw] {
 			return nil
 		}
-		n := slotIndexFromRenderFunc(call.Func.Name)
+		n := slotIndexFromRenderFunc(call.Func.Raw.Name)
 		if n == "" || len(call.Args) != 1 {
 			return nil
 		}
@@ -1586,8 +1586,8 @@ func (g *htmlGen) renderIRStmt(b *strings.Builder, s ir.Stmt, depth int) {
 	case *ir.CallStmt:
 		// A __renderSlotN call marks a reactive if/for slot position; its
 		// content is appended into this anchor at runtime.
-		if n.Call != nil && n.Call.Func != nil {
-			if idx := slotIndexFromRenderFunc(n.Call.Func.Name); idx != "" {
+		if n.Call != nil && n.Call.Func.In(g.pkg) != nil {
+			if idx := slotIndexFromRenderFunc(n.Call.Func.In(g.pkg).Name); idx != "" {
 				g.pageSlots[idx] = true
 				if tableParts[g.parentTag] {
 					// The parser moves a span out of a table, before it, and
@@ -1646,7 +1646,7 @@ func nodeFromIRCallStmt(n *ir.CallStmt) *ir.NodeInst {
 	// that puts a call in a body -- an effect's setup does -- was rendered as
 	// markup: `<__effect0_mount></__effect0_mount>` in the page, and the call
 	// itself nowhere.
-	if fn := n.Call.Func; fn != nil && len(fn.Block) > 0 {
+	if fn := n.Call.Func.Raw; fn != nil && len(fn.Block) > 0 {
 		return nil
 	}
 	// A node operation is bodyless too, and is an instruction rather than a
@@ -1676,8 +1676,8 @@ func irCallName(call *ir.Call) string {
 	if call == nil {
 		return ""
 	}
-	if call.Func != nil {
-		return call.Func.Name
+	if call.Func.Raw != nil {
+		return call.Func.Raw.Name
 	}
 	return call.QualifiedName()
 }
@@ -1690,11 +1690,11 @@ func (g *htmlGen) renderIRNode(b *strings.Builder, n *ir.NodeInst, depth int) {
 		// A factory component is never inlined here, at a static position any
 		// more than inside a slot: its body has been flattened for the
 		// factory and is no longer a tree to render.
-		if g.isInstanceComponent(n.Component) {
+		if g.isInstanceComponent(n.Component.In(g.pkg)) {
 			g.renderStaticInstance(b, n, depth)
 			return
 		}
-		panic(fmt.Sprintf("html.renderIRNode: component %s reached the emitter neither inlined nor an instance", n.Component.Name))
+		panic(fmt.Sprintf("html.renderIRNode: component %s reached the emitter neither inlined nor an instance", n.Component.In(g.pkg).Name))
 	}
 	if isWindowPrimitive(n) {
 		g.renderDialog(b, n, depth)
@@ -1706,15 +1706,15 @@ func (g *htmlGen) renderIRNode(b *strings.Builder, n *ir.NodeInst, depth int) {
 // isUserIRComponent reports whether a NodeInst resolves to a component the
 // program declares rather than a library one or a raw element.
 func isUserIRComponent(n *ir.NodeInst) bool {
-	if n.Component == nil || n.Component.AST == nil {
+	if n.Component.Raw == nil || n.Component.Raw.AST == nil {
 		return false
 	}
 	// `element` answers to every tag name, so the node's name is a tag rather
 	// than a reference to it; inlining its empty body renders nothing at all.
-	if isElement(n.Component) {
+	if isElement(n.Component.Raw) {
 		return false
 	}
-	return n.Component.PkgPath() == ""
+	return n.Component.Raw.PkgPath() == ""
 }
 
 // pts returns the funcvar points-to analysis results, or nil if not yet
@@ -1853,11 +1853,11 @@ func (g *htmlGen) showsDialog() bool {
 		_ = walkThroughCatch(root, func(n ir.Node) error {
 			switch x := n.(type) {
 			case *ir.NodeInst:
-				if isElement(x.Component) && (x.Name == "dialog" || strings.HasSuffix(x.Name, ".dialog")) || inBody && isWindowPrimitive(x) {
+				if isElement(x.Component.In(g.pkg)) && (x.Name == "dialog" || strings.HasSuffix(x.Name, ".dialog")) || inBody && isWindowPrimitive(x) {
 					found = true
 				}
 			case *ir.Call:
-				if x.Func != nil && x.Func.Name == ir.NodeOpCreateNode && len(x.Args) > 0 {
+				if x.Func.In(g.pkg) != nil && x.Func.In(g.pkg).Name == ir.NodeOpCreateNode && len(x.Args) > 0 {
 					if tag, ok := codegen.IRLiteralString(x.Args[0].Value); ok && (tag == "dialog" || tag == windowElement) {
 						found = true
 					}
@@ -2821,8 +2821,8 @@ func (g *htmlGen) exportTestCalled(b *strings.Builder, synth []*ir.Func) {
 			continue
 		}
 		_ = ir.Walk(fn.Block, func(n ir.Node) error {
-			if c, ok := n.(*ir.Call); ok && c.Func != nil {
-				called[c.Func] = true
+			if c, ok := n.(*ir.Call); ok && c.Func.In(g.pkg) != nil {
+				called[c.Func.In(g.pkg)] = true
 			}
 			return nil
 		})
@@ -3193,7 +3193,7 @@ func exprUsesI18n(expr ir.Expr) bool {
 			return
 		}
 		if c, ok := e.(*ir.Call); ok {
-			if c.Func != nil && snglI18n.IsCall(c) {
+			if c.Func.Raw != nil && snglI18n.IsCall(c) {
 				found = true
 				return
 			}
@@ -3257,8 +3257,8 @@ func exprUsesI18n(expr ir.Expr) bool {
 				}
 			}
 		case *ir.Closure:
-			if x.Func != nil {
-				for _, s := range x.Func.Block {
+			if x.Func.Raw != nil {
+				for _, s := range x.Func.Raw.Block {
 					walkStmtExprs(s, walk)
 				}
 			}
@@ -4137,9 +4137,9 @@ func (g *htmlGen) runtimeHandlers() []runtimeHandler {
 		}
 		var decl *ir.Component
 		if node := g.idToNode[on]; node != nil {
-			decl = node.Component
+			decl = node.Component.In(g.pkg)
 		} else if node := g.idToNode[named]; node != nil && inner == "" {
-			decl = node.Component
+			decl = node.Component.In(g.pkg)
 		}
 		if ev := domEventName(decl, lit.Value); ev != "" {
 			out = append(out, runtimeHandler{id: named, event: ev, inner: inner})
@@ -4178,10 +4178,10 @@ func (g *htmlGen) bodyCalls() []string {
 	collect := func(stmts []ir.Stmt) {
 		for _, s := range stmts {
 			call, isCall := s.(*ir.CallStmt)
-			if !isCall || call.Call == nil || call.Call.Func == nil {
+			if !isCall || call.Call == nil || call.Call.Func.In(pkg) == nil {
 				continue
 			}
-			fn := call.Call.Func
+			fn := call.Call.Func.In(pkg)
 			if len(fn.Block) == 0 || slotIndexFromRenderFunc(fn.Name) != "" {
 				continue
 			}
@@ -4200,7 +4200,7 @@ func (g *htmlGen) bodyCalls() []string {
 func callsUnfoldable(expr ir.Expr) bool {
 	found := false
 	_ = ir.WalkExprs(expr, func(e ir.Expr) error {
-		if c, ok := e.(*ir.Call); ok && c.Func != nil && c.Func.Purity != ir.PurityPure {
+		if c, ok := e.(*ir.Call); ok && c.Func.Raw != nil && c.Func.Raw.Purity != ir.PurityPure {
 			found = true
 			return ir.SkipAll
 		}
@@ -4212,7 +4212,7 @@ func callsUnfoldable(expr ir.Expr) bool {
 // isWindowPrimitive reports whether n is html's Window: a document, or a
 // `<dialog>` in one.
 func isWindowPrimitive(n *ir.NodeInst) bool {
-	return n != nil && n.Component != nil && n.Component.Intrinsic == windowIntrinsic
+	return n != nil && n.Component.Raw != nil && n.Component.Raw.Intrinsic == windowIntrinsic
 }
 
 // windowIntrinsic is the id html.sngl gives its Window primitive.
@@ -4278,7 +4278,7 @@ func (g *htmlGen) renderDialog(b *strings.Builder, n *ir.NodeInst, depth int) {
 		if len(visible.Func.Params) > 0 {
 			p := visible.Func.Params[0]
 			_ = ir.RewriteExprs(hidden, func(e ir.Expr) (ir.Expr, error) {
-				if id, ok := e.(*ir.Ident); ok && id.Sym == ir.Symbol(p) {
+				if id, ok := e.(*ir.Ident); ok && id.Sym.In(g.pkg) == ir.Symbol(p) {
 					return &ir.Literal{Type: ir.TypBool, Value: "false"}, nil
 				}
 				return e, nil
@@ -4417,30 +4417,30 @@ func (s *windowShared) scriptOps(pkg *ir.Package) *scriptOps {
 		switch v := n.(type) {
 		case *ir.LocalVar:
 			c, ok := v.Init.(*ir.Call)
-			if !ok || c.Func == nil || len(c.Args) == 0 {
+			if !ok || c.Func.In(pkg) == nil || len(c.Args) == 0 {
 				return nil
 			}
-			if c.Func.Intrinsic == ir.NodeOpCreateNode {
+			if c.Func.In(pkg).Intrinsic == ir.NodeOpCreateNode {
 				if lit, ok := c.Args[0].Value.(*ir.Literal); ok {
 					ops.tags[v.Name] = lit.Value
 				}
 			}
-			if c.Func.Name == ir.NodeOpCreateNode {
+			if c.Func.In(pkg).Name == ir.NodeOpCreateNode {
 				if tag, ok := codegen.IRLiteralString(c.Args[0].Value); ok && tag == windowElement {
 					ops.windows[v.Name] = true
 				}
 			}
 		case *ir.CallStmt:
 			c := v.Call
-			if c == nil || c.Func == nil {
+			if c == nil || c.Func.In(pkg) == nil {
 				return nil
 			}
 			switch {
-			case c.Func.Intrinsic == ir.NodeOpAppendChild && len(c.Args) >= 2:
+			case c.Func.In(pkg).Intrinsic == ir.NodeOpAppendChild && len(c.Args) >= 2:
 				if child := identName(c.Args[1].Value); child != "" {
 					ops.parents[child] = identName(c.Args[0].Value)
 				}
-			case c.Func.Intrinsic == ir.NodeOpAttachHandler && len(c.Args) >= 2:
+			case c.Func.In(pkg).Intrinsic == ir.NodeOpAttachHandler && len(c.Args) >= 2:
 				ops.attached = append(ops.attached, v)
 			}
 		}
@@ -4513,11 +4513,11 @@ func declineGoModules(pkg *ir.Package, mods []string) error {
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.Call:
-			if x.Func != nil {
-				note(x.Func.Foreign)
+			if x.Func.In(pkg) != nil {
+				note(x.Func.In(pkg).Foreign)
 			}
 		case *ir.Ident:
-			switch d := x.Sym.(type) {
+			switch d := x.Sym.In(pkg).(type) {
 			case *ir.Var:
 				note(d.Foreign)
 			case *ir.Func:

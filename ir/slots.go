@@ -50,12 +50,12 @@ func (sp SlotSplicer) AnswerEmptyIn(e Expr, callsite *NodeInst) Expr {
 }
 
 func (sp SlotSplicer) answerEmpty(stmts []Stmt, callsite *NodeInst) {
-	if callsite == nil || callsite.Component == nil {
+	if callsite == nil || callsite.Component.Raw == nil {
 		return
 	}
 	_ = RewriteExprs(stmts, func(e Expr) (Expr, error) {
 		se, ok := e.(*SlotEmpty)
-		if !ok || !slices.Contains(callsite.Component.Slots, se.Slot) {
+		if !ok || !slices.Contains(callsite.Component.Raw.Slots, se.Slot) {
 			return e, nil
 		}
 		body, _, supplied := SlotBody(&SlotInst{Name: se.Slot.Name, Rest: se.Slot.Rest}, callsite)
@@ -270,14 +270,14 @@ type Supplied struct {
 // component declares its slots. A node whose component declares none has only
 // its children, under no declaration.
 func SuppliedContent(n *NodeInst) []Supplied {
-	if n.Component == nil || len(n.Component.Slots) == 0 {
+	if n.Component.Raw == nil || len(n.Component.Raw.Slots) == 0 {
 		if len(n.Children) == 0 {
 			return nil
 		}
 		return []Supplied{{Body: n.Children}}
 	}
 	var out []Supplied
-	for _, s := range n.Component.Slots {
+	for _, s := range n.Component.Raw.Slots {
 		switch sc := n.Slots[s.Name]; {
 		case sc != nil:
 			out = append(out, Supplied{Decl: s, Content: sc, Body: sc.Body})

@@ -1229,11 +1229,11 @@ func (env *Env) Eval(e ir.Expr) (any, error) {
 	case *ir.Lambda:
 		return newLambda(n.Func, env), nil
 	case *ir.ContextRead:
-		return env.ContextVal(n.Ref), nil
+		return env.ContextVal(n.Ref.Raw), nil
 	case *ir.SlotEmpty:
 		return env.slotEmpty(n)
 	case *ir.Closure:
-		return newLambda(n.Func, env), nil
+		return newLambda(n.Func.Raw, env), nil
 	}
 	if e == nil {
 		return nil, fmt.Errorf("cannot evaluate <nil> expression")
@@ -1297,19 +1297,19 @@ func (env *Env) evalIdent(e *ir.Ident) (any, error) {
 		}
 	}
 	// A build-target node read as a value, bare inside its own package.
-	if _, name, ok := ir.TargetNode(e.Sym); ok {
+	if _, name, ok := ir.TargetNode(e.Sym.Raw); ok {
 		return name, nil
 	}
-	if e.Sym != nil {
-		if v, ok := env.Value(e.Sym); ok {
+	if e.Sym.Raw != nil {
+		if v, ok := env.Value(e.Sym.Raw); ok {
 			return v, nil
 		}
 	}
 	if env.hasRecv && readsReceiver(e) {
 		return env.recv, nil
 	}
-	if e.Sym != nil {
-		return env.lookup(e.Sym)
+	if e.Sym.Raw != nil {
+		return env.lookup(e.Sym.Raw)
 	}
 	return nil, fmt.Errorf("undefined variable %q", e.Name)
 }
@@ -1318,10 +1318,10 @@ func (env *Env) evalIdent(e *ir.Ident) (any, error) {
 // resolved `this` param, or the bare name for a reference the test harness
 // synthesized outside the checker and so without a symbol.
 func readsReceiver(e *ir.Ident) bool {
-	if p, ok := e.Sym.(*ir.Param); ok && p.Receiver {
+	if p, ok := e.Sym.Raw.(*ir.Param); ok && p.Receiver {
 		return true
 	}
-	return e.Sym == nil && e.Name == ir.ReceiverParam
+	return e.Sym.Raw == nil && e.Name == ir.ReceiverParam
 }
 
 // resolveCallableFunc resolves name to a function without invoking it, walking
@@ -1707,17 +1707,17 @@ func (env *Env) evalStructLit(e *ir.StructLit) (any, error) {
 		}
 		return EnumValue{Type: e.Type, Member: member, Payload: copyOf(v, payload.ExprType())}, nil
 	}
-	if e.Def != nil && e.Def.Intrinsic == ir.BuilderIntrinsic {
+	if e.Def.Raw != nil && e.Def.Raw.Intrinsic == ir.BuilderIntrinsic {
 		return &Builder{}, nil
 	}
 	e = env.formatArgsLit(e)
-	s := NewStruct(e.Def, e.Type)
-	if e.Def != nil && e.Def.Release != nil {
+	s := NewStruct(e.Def.Raw, e.Type)
+	if e.Def.Raw != nil && e.Def.Raw.Release != nil {
 		var at ast.Pos
 		if e.AST != nil {
 			at = e.AST.Pos
 		}
-		s.Handle = env.owned().alloc(e.Def, at)
+		s.Handle = env.owned().alloc(e.Def.Raw, at)
 	}
 	for _, f := range e.Fields {
 		v, err := env.Eval(f.Value)
@@ -1735,7 +1735,7 @@ func (env *Env) evalStructLit(e *ir.StructLit) (any, error) {
 		}
 		s.Set(f.Name, v)
 	}
-	return s, env.fillOmittedFields(s, e.Def)
+	return s, env.fillOmittedFields(s, e.Def.Raw)
 }
 
 // mergeSpread writes onto s each field of src that does not hold its type's
@@ -2069,10 +2069,10 @@ func (env *Env) zeroOf(t *ir.Type) (any, error) {
 }
 
 func (env *Env) evalCallSite(call *ir.Call) (any, error) {
-	if call.Func != nil && call.Func.BuildOnly {
+	if call.Func.Raw != nil && call.Func.Raw.BuildOnly {
 		return env.callBuildOnly(call)
 	}
-	if isCNative(call.Func) {
+	if isCNative(call.Func.Raw) {
 		return env.callCNative(call)
 	}
 	if formatted, ok := env.boundCall(call); ok {
@@ -2087,12 +2087,12 @@ func (env *Env) evalCallSite(call *ir.Call) (any, error) {
 	// the primitive, and its parameters bind their defaults. Answered by its
 	// id, `i18n.numberFloat(x)` lost the `style` it defaults and formatted for
 	// env.Locale whatever a provider or a test's t.setContext said.
-	if call.Func != nil {
-		if id := call.Func.Intrinsic; strings.HasPrefix(id, "i18n._") {
+	if call.Func.Raw != nil {
+		if id := call.Func.Raw.Intrinsic; strings.HasPrefix(id, "i18n._") {
 			if result, handled, err := env.evalI18nPrimitiveCall(id, call.Args); handled {
 				return result, err
 			}
-		} else if strings.HasPrefix(id, "i18n.") && len(call.Func.Block) == 0 {
+		} else if strings.HasPrefix(id, "i18n.") && len(call.Func.Raw.Block) == 0 {
 			if result, handled, err := env.evalI18nCall(strings.TrimPrefix(id, "i18n."), call.Args); handled {
 				return result, err
 			}
@@ -2115,36 +2115,36 @@ func (env *Env) evalCallSite(call *ir.Call) (any, error) {
 	}
 
 	// Type-attached method call (checker-normalized): Args[0] is the receiver.
-	if call.Func != nil && call.Func.IsMethod() {
+	if call.Func.Raw != nil && call.Func.Raw.IsMethod() {
 		return env.evalTypeMethodCall(call)
 	}
 
-	if call.Func != nil {
+	if call.Func.Raw != nil {
 		// An intrinsic this interpreter implements answers a bare call too,
 		// as it does a qualified one: `follow(to, params)` in the package that
 		// declares it. The declaration's body is a placeholder.
-		if call.Func.Intrinsic != "" {
+		if call.Func.Raw.Intrinsic != "" {
 			values, err := env.evalCallArgs(call.Args)
 			if err != nil {
 				return nil, err
 			}
-			args, err := env.boundArgValues(call.Func, call.Args, values)
+			args, err := env.boundArgValues(call.Func.Raw, call.Args, values)
 			if err != nil {
 				return nil, err
 			}
-			if result, handled, err := env.runClockIntrinsic(call.Func, args); handled {
+			if result, handled, err := env.runClockIntrinsic(call.Func.Raw, args); handled {
 				return result, err
 			}
-			if result, handled, err := runLifetimeIntrinsic(call.Func, args); handled {
+			if result, handled, err := runLifetimeIntrinsic(call.Func.Raw, args); handled {
 				return result, err
 			}
-			if _, ok := intrinsics[call.Func.Intrinsic]; ok {
-				result, _, err := runIntrinsic(call.Func.Intrinsic, args)
+			if _, ok := intrinsics[call.Func.Raw.Intrinsic]; ok {
+				result, _, err := runIntrinsic(call.Func.Raw.Intrinsic, args)
 				return result, err
 			}
-			return env.callUserFuncArgValues(call.Func, call.Args, values)
+			return env.callUserFuncArgValues(call.Func.Raw, call.Args, values)
 		}
-		return env.EvalUserFuncCallArgs(call.Func, call.Args)
+		return env.EvalUserFuncCallArgs(call.Func.Raw, call.Args)
 	}
 
 	// Callee expression (func-typed var).
@@ -2155,8 +2155,8 @@ func (env *Env) evalCallSite(call *ir.Call) (any, error) {
 		// honoring the call's args. This must precede Eval(callee): lookup()
 		// auto-invokes a zero-arg function when its name is *read*, which would
 		// fire the body as a side effect here and then discard the result.
-		if id, ok := call.Callee.(*ir.Ident); ok && !env.varInScope(id.Sym) {
-			if fn, ok := id.Sym.(*ir.Func); ok {
+		if id, ok := call.Callee.(*ir.Ident); ok && !env.varInScope(id.Sym.Raw) {
+			if fn, ok := id.Sym.Raw.(*ir.Func); ok {
 				return env.EvalUserFuncCallArgs(fn, call.Args)
 			}
 			if fn := env.resolveCallableFunc(id.Name); fn != nil {
@@ -2179,13 +2179,13 @@ func (env *Env) evalCallSite(call *ir.Call) (any, error) {
 }
 
 func (env *Env) evalTypeMethodCall(call *ir.Call) (any, error) {
-	method := call.Func.Name
-	receiverName := call.Func.RecvName()
+	method := call.Func.Raw.Name
+	receiverName := call.Func.Raw.RecvName()
 
 	// ErrorRaise: construct an error payload and bubble a RaisedError
 	// up the Go error chain. The originating CallStmt's ErrorMode then
 	// routes it into the resolved handler (or propagates).
-	if call.Func.Intrinsic == "error.raise" {
+	if call.Func.Raw.Intrinsic == "error.raise" {
 		evt := map[string]any{"message": "", "kind": ""}
 		if len(call.Args) >= 1 {
 			if v, err := env.Eval(call.Args[0].Value); err == nil {
@@ -2202,7 +2202,7 @@ func (env *Env) evalTypeMethodCall(call *ir.Call) (any, error) {
 
 	// Alert and File have visible effects a headless run cannot perform, so
 	// the interpreter records them and answers with a fixed value.
-	switch call.Func.Intrinsic {
+	switch call.Func.Raw.Intrinsic {
 	case "Alert.toast":
 		return env.logAlertToast(call.Args)
 	case "Alert.info", "Alert.warn", "Alert.error":
@@ -2242,21 +2242,21 @@ func (env *Env) evalTypeMethodCall(call *ir.Call) (any, error) {
 		// props are: `details.open()` writes the window's own `visible`.
 		if m, ok := recv.(map[string]any); ok {
 			inst, _ := m["__inst"].(*ir.NodeInst)
-			if ce, ok := m["__compEnv"].(*Env); ok && ce != nil && inst != nil && inst.Component != nil && slices.Contains(inst.Component.Funcs, call.Func) {
-				return ce.callUserFuncArgValues(call.Func, call.Args[1:], rest)
+			if ce, ok := m["__compEnv"].(*Env); ok && ce != nil && inst != nil && inst.Component.Raw != nil && slices.Contains(inst.Component.Raw.Funcs, call.Func.Raw) {
+				return ce.callUserFuncArgValues(call.Func.Raw, call.Args[1:], rest)
 			}
 		}
 		evalArgs = append([]any{recv}, rest...)
 	}
 
-	if result, handled, err := env.runClockIntrinsic(call.Func, evalArgs); handled {
+	if result, handled, err := env.runClockIntrinsic(call.Func.Raw, evalArgs); handled {
 		return result, err
 	}
-	if result, handled, err := runLifetimeIntrinsic(call.Func, evalArgs); handled {
+	if result, handled, err := runLifetimeIntrinsic(call.Func.Raw, evalArgs); handled {
 		return result, err
 	}
 
-	if result, handled, err := runIntrinsic(call.Func.Intrinsic, evalArgs); handled {
+	if result, handled, err := runIntrinsic(call.Func.Raw.Intrinsic, evalArgs); handled {
 		return result, err
 	}
 
@@ -2273,18 +2273,18 @@ func (env *Env) evalTypeMethodCall(call *ir.Call) (any, error) {
 	// The checker already resolved which member this call names; re-deriving
 	// it from the receiver's name would fail for a type reached through an
 	// import alias, whose name here is not the name it was declared under.
-	if len(call.Func.Block) > 0 {
+	if len(call.Func.Raw.Block) > 0 {
 		callEnv, args, values := env, call.Args, evalArgs
 		// A method on a generic receiver declares no receiver parameter and
 		// names the value `this`, so the leading argument the checker
 		// normalized in has nothing to bind to. Supply it the way a component
 		// method gets its receiver, in a scope of its own.
-		if len(call.Args) == len(call.Func.Params)+1 && len(evalArgs) > 0 {
+		if len(call.Args) == len(call.Func.Raw.Params)+1 && len(evalArgs) > 0 {
 			callEnv = env.Snapshot()
 			callEnv.SetReceiver(evalArgs[0])
 			args, values = call.Args[1:], evalArgs[1:]
 		}
-		return callEnv.callUserFuncArgValues(call.Func, args, values)
+		return callEnv.callUserFuncArgValues(call.Func.Raw, args, values)
 	}
 
 	// List/string higher-order and other built-in methods.
@@ -2421,11 +2421,11 @@ func (env *Env) evalNamespaceCall(call *ir.Call) (any, error) {
 	}
 
 	// Resolved namespace call delegates to the type-method path.
-	if call.Func != nil {
+	if call.Func.Raw != nil {
 		return env.evalTypeMethodCall(&ir.Call{
 			AST:  call.AST,
 			Type: call.Type,
-			Func: call.Func,
+			Func: ir.RefTo(call.Func.Raw),
 			Args: call.Args,
 		})
 	}
@@ -2599,8 +2599,8 @@ func methodNameFromCall(call *ir.Call) string {
 	if call.Event != "" {
 		return "@" + call.Event
 	}
-	if call.Func != nil {
-		return call.Func.Name
+	if call.Func.Raw != nil {
+		return call.Func.Raw.Name
 	}
 	if call.AST == nil {
 		return ""
@@ -2626,18 +2626,18 @@ func (env *Env) writeBackList(target ir.Expr, newList []any, kind writeKind, ind
 	defer env.noteWrite(target, kind, index, item)
 	switch t := target.(type) {
 	case *ir.Ident:
-		if owner := env.findVarOwner(t.Sym); owner != nil {
-			owner.vals[t.Sym] = newList
+		if owner := env.findVarOwner(t.Sym.Raw); owner != nil {
+			owner.vals[t.Sym.Raw] = newList
 			// Noted like an assignment, because that is what it is: a mutating
 			// method writes its receiver, and RebindFrom carries back only what
 			// a scope wrote. Without this a bare `xs.push(v)` inside a loop
 			// iteration mutated that iteration's snapshot and nothing else --
 			// which the effect fixtures caught the moment they stopped spelling
 			// it `xs = xs.push(v)`, an ir.Assign that noted itself.
-			owner.noteAssigned(t.Sym)
+			owner.noteAssigned(t.Sym.Raw)
 		} else {
-			env.Set(t.Sym, newList)
-			env.noteAssigned(t.Sym)
+			env.Set(t.Sym.Raw, newList)
+			env.noteAssigned(t.Sym.Raw)
 		}
 	case *ir.Select:
 		obj, err := env.Eval(t.Operand)
@@ -3035,7 +3035,7 @@ func (env *Env) execBlockForResult(block []ir.Stmt) (any, error) {
 func (env *Env) evalTailAware(e ir.Expr, fn *ir.Func) (any, []any, bool, error) {
 	switch n := e.(type) {
 	case *ir.Call:
-		if n.Func == fn {
+		if n.Func.Raw == fn {
 			newArgs, err := env.evalCallArgs(n.Args)
 			if err != nil {
 				return nil, nil, false, err
@@ -3629,7 +3629,7 @@ func elemType(t *ir.Type) *ir.Type {
 // mounted.
 func (env *Env) slotEmpty(x *ir.SlotEmpty) (any, error) {
 	for e := env; e != nil; e = e.parent {
-		if e.inst != nil && e.inst.Component != nil && slices.Contains(e.inst.Component.Slots, x.Slot) {
+		if e.inst != nil && e.inst.Component.Raw != nil && slices.Contains(e.inst.Component.Raw.Slots, x.Slot) {
 			body, _, supplied := ir.SlotBody(&ir.SlotInst{Name: x.Slot.Name, Rest: x.Slot.Rest}, e.inst)
 			if !supplied {
 				return true, nil

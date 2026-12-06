@@ -24,7 +24,7 @@ func TestIntrinsicRegistry(t *testing.T) {
 
 	// EmitIntrinsicCall dispatches by the call's Func.Intrinsic.
 	call := &ir.Call{
-		Func: &ir.Func{Intrinsic: "Doubler"},
+		Func: ir.RefTo(&ir.Func{Intrinsic: "Doubler"}),
 		Args: []ir.CallArg{{Value: &ir.Ident{Name: "x"}}},
 	}
 	out, imports, ok := EmitIntrinsicCall(lang, "", call, func(e ir.Expr) string {
@@ -38,7 +38,7 @@ func TestIntrinsicRegistry(t *testing.T) {
 	}
 
 	// A call with no intrinsic, or an unknown lang, declines.
-	if _, _, ok := EmitIntrinsicCall(lang, "", &ir.Call{Func: &ir.Func{}}, nil); ok {
+	if _, _, ok := EmitIntrinsicCall(lang, "", &ir.Call{Func: ir.RefTo(&ir.Func{})}, nil); ok {
 		t.Error("call without an intrinsic ID must decline")
 	}
 	if _, _, ok := EmitIntrinsicCall("other-lang", "", call, func(e ir.Expr) string { return "" }); ok {
@@ -78,7 +78,7 @@ func TestRequireIntrinsicFallback(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			err := func() (err error) {
 				defer recoverUnemitted(&err)
-				RequireIntrinsicFallback("some-lang", &ir.Call{Func: tc.fn})
+				RequireIntrinsicFallback("some-lang", &ir.Call{Func: ir.RefTo(tc.fn)})
 				return nil
 			}()
 			if ir.IsDeclined(err) != tc.declined || err != nil && !tc.declined {

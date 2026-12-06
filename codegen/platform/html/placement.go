@@ -62,8 +62,8 @@ func funcImportScheme(pkg *ir.Package, fn *ir.Func) string {
 //     non-js: import, which cannot run in the browser by default); else
 //     Frontend.
 func exprPlacement(pkg *ir.Package, e ir.Expr) Placement {
-	if c, ok := e.(*ir.Call); ok && c.Func != nil {
-		switch c.Func.Intrinsic {
+	if c, ok := e.(*ir.Call); ok && c.Func.In(pkg) != nil {
+		switch c.Func.In(pkg).Intrinsic {
 		case htmlFrontendIntrinsic:
 			return Frontend
 		case htmlBackendIntrinsic:
@@ -95,17 +95,17 @@ func exprReachesBackend(pkg *ir.Package, e ir.Expr, seen map[*ir.Func]bool) bool
 		if !ok {
 			return nil
 		}
-		if c.Func != nil {
-			switch c.Func.Intrinsic {
+		if c.Func.In(pkg) != nil {
+			switch c.Func.In(pkg).Intrinsic {
 			case htmlFrontendIntrinsic, htmlBackendIntrinsic:
 				// Directive wrapper pins its subtree; skip descent.
 				return ir.SkipDir
 			}
-			if s := funcImportScheme(pkg, c.Func); s != "" && s != "js" {
+			if s := funcImportScheme(pkg, c.Func.In(pkg)); s != "" && s != "js" {
 				found = true
 				return ir.SkipDir
 			}
-			if blockReachesBackend(pkg, c.Func, seen) {
+			if blockReachesBackend(pkg, c.Func.In(pkg), seen) {
 				found = true
 				return ir.SkipDir
 			}
@@ -189,10 +189,10 @@ func scanPlacement(pkg *ir.Package) placementScan {
 	}
 	_ = ir.WalkExprs(pkg, func(e ir.Expr) error {
 		c, ok := e.(*ir.Call)
-		if !ok || c.Func == nil {
+		if !ok || c.Func.In(pkg) == nil {
 			return nil
 		}
-		switch c.Func.Intrinsic {
+		switch c.Func.In(pkg).Intrinsic {
 		case htmlBackendIntrinsic:
 			// A func value → HTTP route (supported). Anything else is a
 			// constant/data expression: const→file backend, not implemented.
@@ -219,7 +219,7 @@ func scanPlacement(pkg *ir.Package) placementScan {
 func wrapsBackendDirective(e ir.Expr) bool {
 	found := false
 	ir.WalkExprs(e, func(x ir.Expr) error {
-		if c, ok := x.(*ir.Call); ok && c.Func != nil && c.Func.Intrinsic == htmlBackendIntrinsic {
+		if c, ok := x.(*ir.Call); ok && c.Func.Raw != nil && c.Func.Raw.Intrinsic == htmlBackendIntrinsic {
 			found = true
 			return ir.SkipDir
 		}
@@ -256,15 +256,15 @@ type nativeFuncKey struct {
 func collectFrontendNatives(pkg *ir.Package, sub ir.Expr, out map[nativeFuncKey]bool) {
 	ir.WalkExprs(sub, func(x ir.Expr) error {
 		c, ok := x.(*ir.Call)
-		if !ok || c.Func == nil {
+		if !ok || c.Func.In(pkg) == nil {
 			return nil
 		}
-		switch c.Func.Intrinsic {
+		switch c.Func.In(pkg).Intrinsic {
 		case htmlFrontendIntrinsic, htmlBackendIntrinsic:
 			return ir.SkipDir
 		}
-		if s := funcImportScheme(pkg, c.Func); s != "" && s != "js" {
-			out[nativeFuncKey{importPath: c.Func.Foreign.Path, name: c.Func.Name}] = true
+		if s := funcImportScheme(pkg, c.Func.In(pkg)); s != "" && s != "js" {
+			out[nativeFuncKey{importPath: c.Func.In(pkg).Foreign.Path, name: c.Func.In(pkg).Name}] = true
 		}
 		return nil
 	})

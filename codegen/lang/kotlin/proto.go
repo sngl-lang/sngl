@@ -23,7 +23,7 @@ func init() {
 func UsesGRPC(pkg *ir.Package) bool {
 	found := false
 	_ = ir.Walk(pkg, func(n ir.Node) error {
-		if c, ok := n.(*ir.Call); ok && ir.IsGRPC(c.Func) {
+		if c, ok := n.(*ir.Call); ok && ir.IsGRPC(c.Func.In(pkg)) {
 			found = true
 		}
 		return nil
@@ -97,7 +97,7 @@ func (kc *KtIRContext) grpcCall(n *ir.Call) (string, bool) {
 	reqNode := ir.PlanCodec(req, ir.CodecProto).Root
 	respNode := ir.PlanCodec(resp, ir.CodecProto).Root
 	failed := kc.EvalExpr(codegen.ResultFailedCode(n.Type, "server", codegen.HostValue("__g.message", str), codegen.HostValue("__g.code.toString()", str)))
-	if n.Func.Intrinsic == ir.GRPCStreamIntrinsic {
+	if n.Func.Raw.Intrinsic == ir.GRPCStreamIntrinsic {
 		undecoded := kc.EvalExpr(codegen.ResultFailed(n.Type, "decode", codegen.HostValue("__p!!", str)))
 		got := kc.EvalExpr(codegen.ResultOK(n.Type, codegen.HostValue("__n", ir.TypInt)))
 		queue := kc.EvalExpr(&ir.Select{Operand: n.ArgFor("requests"), Field: "_id", Type: ir.TypInt})

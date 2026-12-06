@@ -35,7 +35,7 @@ func TestStructLitUsesTypeScriptPropertyNames(t *testing.T) {
 	sd := jsStructDef(t, "export interface Point { X: number; Y: number }\n", "Point")
 	jc := NewIRContext(codegen.NewExprCtx(nil))
 	lit := &ir.StructLit{
-		Def:    sd,
+		Def:    ir.RefTo(sd),
 		Fields: []ir.FieldInit{{Name: "x"}, {Name: "y"}},
 	}
 	if got, want := jc.StructLit(lit, []string{"1", "2"}), "{X: 1, Y: 2}"; got != want {
@@ -58,7 +58,7 @@ func TestStructLitKeepsSnglNamesForOtherSchemes(t *testing.T) {
 	}
 	jc := NewIRContext(codegen.NewExprCtx(nil))
 	lit := &ir.StructLit{
-		Def:    sd,
+		Def:    ir.RefTo(sd),
 		Fields: []ir.FieldInit{{Name: "title"}, {Name: "href"}},
 	}
 	if got, want := jc.StructLit(lit, []string{`"b"`, `"/b"`}), `{title: "b", href: "/b"}`; got != want {

@@ -226,7 +226,7 @@ func emitShape(ni *ir.NodeInst, body *[]ir.Stmt, env drawEnv) {
 	// declaration that is a member of a segmented tree is a rendered
 	// primitive, and any handler it declares is the render. The same shape
 	// serves a markup or menu tree with no change here.
-	if ir.IsImageSourceHost(ni.Component) {
+	if ir.IsImageSourceHost(ni.Component.Raw) {
 		emitSource(ni, ni.Children, body, env)
 		return
 	}
@@ -254,19 +254,19 @@ func emitShape(ni *ir.NodeInst, body *[]ir.Stmt, env drawEnv) {
 	// reports. What used to stand here was a switch over the seven stdlib
 	// shape names, which rendered any shape it did not recognize as nothing at
 	// all, silently.
-	if ni.Component != nil && len(ni.Component.Stmts) > 0 {
+	if ni.Component.Raw != nil && len(ni.Component.Raw.Stmts) > 0 {
 		// The checker refuses a shape that draws itself
 		// (reportRecursiveShapes); this keeps the expansion finite regardless.
-		if env.inFlight[ni.Component] {
+		if env.inFlight[ni.Component.Raw] {
 			if *env.failed == nil {
 				*env.failed = ir.Decline("", "%s: shape %s draws itself: a drawing is the calls that paint it, so there is no depth to stop at",
-					nodePos(ni), ni.Component.Name)
+					nodePos(ni), ni.Component.Raw.Name)
 			}
 			return
 		}
-		env.inFlight[ni.Component] = true
+		env.inFlight[ni.Component.Raw] = true
 		emitShapes(shapeBody(ni), body, env)
-		delete(env.inFlight, ni.Component)
+		delete(env.inFlight, ni.Component.Raw)
 	}
 
 	if len(ni.Children) > 0 {
@@ -282,10 +282,10 @@ func emitShape(ni *ir.NodeInst, body *[]ir.Stmt, env drawEnv) {
 // handler paints nothing and says so by returning true with no statements --
 // which is different from not being a primitive at all.
 func primitiveDrawBody(ni *ir.NodeInst, env drawEnv) ([]ir.Stmt, bool) {
-	if ni.Component == nil || ni.Component.Intrinsic == "" {
+	if ni.Component.Raw == nil || ni.Component.Raw.Intrinsic == "" {
 		return nil, false
 	}
-	if !ir.IsShapeFamily(ni.Component.Family) {
+	if !ir.IsShapeFamily(ni.Component.Raw.Family.Raw) {
 		return nil, false
 	}
 	var out []ir.Stmt
@@ -367,11 +367,11 @@ func handlerDrawBody(ni *ir.NodeInst, name string, env drawEnv, src *ir.NodeInst
 // The body is cloned: one declaration is drawn once per call site, and each
 // gets its own arguments.
 func shapeBody(ni *ir.NodeInst) []ir.Stmt {
-	if ni.Component == nil || len(ni.Component.Stmts) == 0 {
+	if ni.Component.Raw == nil || len(ni.Component.Raw.Stmts) == 0 {
 		return nil
 	}
 	bindings := map[string]ir.Expr{}
-	for _, p := range ni.Component.Props {
+	for _, p := range ni.Component.Raw.Props {
 		switch {
 		case p.Default != nil:
 			bindings[p.Name] = p.Default
@@ -390,7 +390,7 @@ func shapeBody(ni *ir.NodeInst) []ir.Stmt {
 	for i := range ni.Props {
 		bindings[ni.Props[i].Name] = ni.Props[i].Value
 	}
-	return substituteParams(deepCloneStmts(ni.Component.Stmts), bindings)
+	return substituteParams(deepCloneStmts(ni.Component.Raw.Stmts), bindings)
 }
 
 // drawPayload is what a draw handler's parameter binds to.
@@ -410,7 +410,7 @@ func drawPayloadWith(t *ir.Type, env drawEnv, src *ir.NodeInst) ir.Expr {
 	if sd == nil {
 		return ctxExprAs(env.ctx, t)
 	}
-	lit := &ir.StructLit{Type: t, Def: sd}
+	lit := &ir.StructLit{Type: t, Def: ir.RefTo(sd)}
 	for _, f := range sd.Fields {
 		var v ir.Expr
 		switch f.Name {
@@ -487,7 +487,7 @@ func foldPayloadReads(stmts []ir.Stmt) []ir.Stmt {
 
 // ctxExpr returns an Ident for the ctx draw-function parameter.
 func ctxExpr(ctx *ir.Param) *ir.Ident {
-	return &ir.Ident{Name: ctx.Name, Type: ctx.Type, Sym: ctx, Synthesized: true}
+	return &ir.Ident{Name: ctx.Name, Type: ctx.Type, Sym: ir.SymRef(ctx), Synthesized: true}
 }
 
 // ctxExprAs is the context where a payload declares it as t: the platform's

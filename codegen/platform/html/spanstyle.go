@@ -178,7 +178,7 @@ func (t *htmlTranslator) spanStyleWrites(node ir.Expr, sl *ir.StructLit) []ir.St
 				Op:     ast.AssignSet,
 				Value: &ir.Call{
 					Type: ir.TypString,
-					Func: &ir.Func{Name: spanColorHelper},
+					Func: ir.RefTo(&ir.Func{Name: spanColorHelper}),
 					Args: []ir.CallArg{{Value: f.Value}},
 				},
 			})
@@ -193,7 +193,7 @@ func (t *htmlTranslator) spanStyleWrites(node ir.Expr, sl *ir.StructLit) []ir.St
 			out = append(out, &ir.CallStmt{Call: &ir.Call{
 				Type:     ir.TypVoid,
 				Receiver: style,
-				Func:     &ir.Func{Name: "setProperty"},
+				Func:     ir.RefTo(&ir.Func{Name: "setProperty"}),
 				Args: []ir.CallArg{
 					{Value: &ir.Literal{Type: ir.TypString, Value: name}},
 					{Value: &ir.Literal{Type: ir.TypString, Value: val}},

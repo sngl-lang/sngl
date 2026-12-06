@@ -24,7 +24,7 @@ func makeContext(name, defaultVal string) *ir.Context {
 
 // makeContextRead creates a ContextRead expression for a given context.
 func makeContextRead(ctx *ir.Context) *ir.ContextRead {
-	return &ir.ContextRead{Ref: ctx, Typ: ctx.Typ}
+	return &ir.ContextRead{Ref: ir.RefTo(ctx), Typ: ctx.Typ}
 }
 
 // makeComp creates a minimal component with the given name and body.
@@ -34,7 +34,7 @@ func makeComp(name string, body ...ir.Stmt) *ir.Component {
 
 // makeNodeInstComp creates a NodeInst for a user component call with given props.
 func makeNodeInstComp(comp *ir.Component, props ...ir.Arg) *ir.NodeInst {
-	return &ir.NodeInst{Name: comp.Name, Component: comp, Props: props}
+	return &ir.NodeInst{Name: comp.Name, Component: ir.RefTo(comp), Props: props}
 }
 
 // findHiddenVar returns the hidden context Var with the given name, or nil.
@@ -63,7 +63,7 @@ func countContextReads(stmts []ir.Stmt, ctx *ir.Context) int {
 			return
 		}
 		if cr, ok := e.(*ir.ContextRead); ok {
-			if cr.Ref == ctx {
+			if cr.Ref.Raw == ctx {
 				count++
 			}
 			return
@@ -133,7 +133,7 @@ func countContextProviders(stmts []ir.Stmt, ctx *ir.Context) int {
 		for _, s := range ss {
 			switch n := s.(type) {
 			case *ir.ContextProvider:
-				if n.Ref == ctx {
+				if n.Ref.Raw == ctx {
 					count++
 				}
 				walk(n.Children)
@@ -246,7 +246,7 @@ func TestComputeReachability_ShadowingPreventsTransitive(t *testing.T) {
 	// Caller wraps the Reader call inside a ContextProvider — shadowing.
 	caller := makeComp("Caller",
 		&ir.ContextProvider{
-			Ref:      ctx,
+			Ref:      ir.RefTo(ctx),
 			Value:    makeStringLit("override"),
 			Children: []ir.Stmt{makeNodeInstComp(reader)},
 		},
@@ -370,7 +370,7 @@ func TestLowerProviders_Basic(t *testing.T) {
 		Name: "home",
 		Children: []ir.Stmt{
 			&ir.ContextProvider{
-				Ref:      ctx,
+				Ref:      ir.RefTo(ctx),
 				Value:    makeStringLit("dark"),
 				Children: []ir.Stmt{makeNodeInstComp(inner)},
 			},
@@ -474,11 +474,11 @@ func TestLowerProviders_NestedShadowing(t *testing.T) {
 		Name: "home",
 		Children: []ir.Stmt{
 			&ir.ContextProvider{
-				Ref:   ctx,
+				Ref:   ir.RefTo(ctx),
 				Value: makeStringLit("outer-val"),
 				Children: []ir.Stmt{
 					&ir.ContextProvider{
-						Ref:      ctx,
+						Ref:      ir.RefTo(ctx),
 						Value:    makeStringLit("inner-val"),
 						Children: []ir.Stmt{innerShow},
 					},
@@ -553,7 +553,7 @@ func TestApplyNoContext_ClearsContexts(t *testing.T) {
 		Name: "home",
 		Children: []ir.Stmt{
 			&ir.ContextProvider{
-				Ref:      ctx,
+				Ref:      ir.RefTo(ctx),
 				Value:    makeStringLit("dark"),
 				Children: []ir.Stmt{makeNodeInstComp(consumer)},
 			},
@@ -588,7 +588,7 @@ func TestApplyNoContext_FullPipeline(t *testing.T) {
 		Name: "home",
 		Children: []ir.Stmt{
 			&ir.ContextProvider{
-				Ref:      ctx,
+				Ref:      ir.RefTo(ctx),
 				Value:    makeStringLit("dark"),
 				Children: []ir.Stmt{makeNodeInstComp(toolbar)},
 			},
@@ -654,7 +654,7 @@ func TestLowerProviders_InIfAndFor(t *testing.T) {
 		Name: "home",
 		Children: []ir.Stmt{
 			&ir.ContextProvider{
-				Ref:   ctx,
+				Ref:   ir.RefTo(ctx),
 				Value: makeStringLit("themed"),
 				Children: []ir.Stmt{
 					&ir.If{
@@ -722,11 +722,11 @@ func TestMultipleContexts(t *testing.T) {
 		Name: "home",
 		Children: []ir.Stmt{
 			&ir.ContextProvider{
-				Ref:   ctxA,
+				Ref:   ir.RefTo(ctxA),
 				Value: makeStringLit("dark"),
 				Children: []ir.Stmt{
 					&ir.ContextProvider{
-						Ref:      ctxB,
+						Ref:      ir.RefTo(ctxB),
 						Value:    makeStringLit("fr"),
 						Children: []ir.Stmt{makeNodeInstComp(consumer)},
 					},
@@ -814,10 +814,10 @@ func TestReachabilityFuncTransitive(t *testing.T) {
 		&ir.Return{Value: makeContextRead(ctx)},
 	)
 	mid := makeFunc("Mid", nil,
-		&ir.Return{Value: &ir.Call{Func: leaf}},
+		&ir.Return{Value: &ir.Call{Func: ir.RefTo(leaf)}},
 	)
 	top := makeFunc("Top", nil,
-		&ir.Return{Value: &ir.Call{Func: mid}},
+		&ir.Return{Value: &ir.Call{Func: ir.RefTo(mid)}},
 	)
 	pkg := &ir.Package{
 		Contexts: []*ir.Context{ctx},
@@ -853,7 +853,7 @@ func TestFuncHiddenParam(t *testing.T) {
 	if p == nil || p.Type != ctx.Typ {
 		t.Fatalf("tr params = %+v; want a __ctx_locale param of the context's type", fn.Params)
 	}
-	if ret := fn.Block[0].(*ir.Return); ret.Value.(*ir.Ident).Sym != p {
+	if ret := fn.Block[0].(*ir.Return); ret.Value.(*ir.Ident).Sym.In(pkg) != p {
 		t.Errorf("tr reads %+v; want its own param", ret.Value)
 	}
 	for _, v := range pkg.Vars {
@@ -871,7 +871,7 @@ func TestFuncCallSiteThreaded(t *testing.T) {
 		&ir.Return{Value: makeContextRead(ctx)},
 	)
 	// A component whose body has a NodeInst with a prop value = tr() call.
-	trCall := &ir.Call{Func: tr}
+	trCall := &ir.Call{Func: ir.RefTo(tr)}
 	consumer := makeComp("Consumer",
 		&ir.NodeInst{
 			Name:  "text",
@@ -882,7 +882,7 @@ func TestFuncCallSiteThreaded(t *testing.T) {
 		Name: "home",
 		Children: []ir.Stmt{
 			&ir.ContextProvider{
-				Ref:      ctx,
+				Ref:      ir.RefTo(ctx),
 				Value:    makeStringLit("fr"),
 				Children: []ir.Stmt{makeNodeInstComp(consumer)},
 			},
@@ -900,7 +900,7 @@ func TestFuncCallSiteThreaded(t *testing.T) {
 	// Consumer is entered with the provided value, and its call passes what
 	// it was entered with.
 	arg, ok := findCallArgNamed(trCall, "__ctx_locale").(*ir.Ident)
-	if !ok || arg.Sym != hiddenParamIndexOf(t, consumer, "__ctx_locale") {
+	if !ok || arg.Sym.In(pkg) != hiddenParamIndexOf(t, consumer, "__ctx_locale") {
 		t.Errorf("tr() in Consumer passes %+v; want Consumer's own __ctx_locale", findCallArgNamed(trCall, "__ctx_locale"))
 	}
 	if findFuncParam(tr, "__ctx_locale") == nil {
@@ -924,11 +924,11 @@ func hiddenParamIndexOf(t *testing.T, comp *ir.Component, name string) *ir.Var {
 func TestFuncCallUnderProviderPassesItsValue(t *testing.T) {
 	ctx := makeContext("locale", "en")
 	tr := makeFunc("tr", nil, &ir.Return{Value: makeContextRead(ctx)})
-	trCall := &ir.Call{Func: tr}
+	trCall := &ir.Call{Func: ir.RefTo(tr)}
 	win := &ir.NodeInst{
 		Name: "home",
 		Children: []ir.Stmt{&ir.ContextProvider{
-			Ref:   ctx,
+			Ref:   ir.RefTo(ctx),
 			Value: makeStringLit("fr"),
 			Children: []ir.Stmt{&ir.NodeInst{
 				Name:  "text",
@@ -953,7 +953,7 @@ func TestFuncCallSiteThreadedFromFunc(t *testing.T) {
 	leaf := makeFunc("leaf", nil,
 		&ir.Return{Value: makeContextRead(ctx)},
 	)
-	leafCall := &ir.Call{Func: leaf}
+	leafCall := &ir.Call{Func: ir.RefTo(leaf)}
 	caller := makeFunc("caller", nil,
 		&ir.Return{Value: leafCall},
 	)
@@ -968,7 +968,7 @@ func TestFuncCallSiteThreadedFromFunc(t *testing.T) {
 	if callerParam == nil || findFuncParam(leaf, "__ctx_locale") == nil {
 		t.Fatalf("caller params %+v, leaf params %+v; want __ctx_locale on both", caller.Params, leaf.Params)
 	}
-	if arg, ok := findCallArgNamed(leafCall, "__ctx_locale").(*ir.Ident); !ok || arg.Sym != callerParam {
+	if arg, ok := findCallArgNamed(leafCall, "__ctx_locale").(*ir.Ident); !ok || arg.Sym.In(pkg) != callerParam {
 		t.Errorf("leaf() inside caller passes %+v; want caller's own param", findCallArgNamed(leafCall, "__ctx_locale"))
 	}
 	if n := countContextReads(leaf.Block, ctx); n != 0 {
@@ -1033,10 +1033,10 @@ func TestLowerProviders_InHandlers(t *testing.T) {
 	handler := func(ctx *ir.Context, s *ir.Var) *ir.EventHandler {
 		return &ir.EventHandler{Name: "error", Func: &ir.Func{Block: []ir.Stmt{
 			&ir.ContextProvider{
-				Ref:   ctx,
+				Ref:   ir.RefTo(ctx),
 				Value: makeStringLit("dark"),
 				Children: []ir.Stmt{&ir.Assign{
-					Target: &ir.Ident{Name: "s", Sym: s},
+					Target: &ir.Ident{Name: "s", Sym: ir.SymRef(s)},
 					Value:  makeContextRead(ctx),
 				}},
 			},
@@ -1051,7 +1051,7 @@ func TestLowerProviders_InHandlers(t *testing.T) {
 		}},
 		{"call", func(win *ir.NodeInst, h *ir.EventHandler) {
 			risky := &ir.Func{Name: "risky"}
-			win.Children = []ir.Stmt{&ir.CallStmt{Call: &ir.Call{Func: risky, ErrorHandler: h}}}
+			win.Children = []ir.Stmt{&ir.CallStmt{Call: &ir.Call{Func: ir.RefTo(risky), ErrorHandler: h}}}
 		}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

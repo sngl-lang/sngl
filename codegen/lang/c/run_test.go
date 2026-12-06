@@ -202,7 +202,7 @@ func translate(t *testing.T, src []byte) []byte {
 		if slices.ContainsFunc(args, func(a ir.CallArg) bool { return a.Value == nil }) {
 			continue
 		}
-		keep.Block = append(keep.Block, &ir.CallStmt{Call: &ir.Call{Func: fn, Type: fn.Return, Args: args}})
+		keep.Block = append(keep.Block, &ir.CallStmt{Call: &ir.Call{Func: ir.RefTo(fn), Type: fn.Return, Args: args}})
 	}
 	pkg.Funcs = append(pkg.Funcs, keep)
 	feats, err := codegen.CapsFor("c", "none")

@@ -115,5 +115,5 @@ func effectKeyArg(n *ir.NodeInst) ir.Expr {
 // isEffectNode reports whether a node is a lifetime bracket, by the kind its
 // declaration carries rather than by its name.
 func isEffectNode(n *ir.NodeInst) bool {
-	return n != nil && n.Component != nil && n.Component.Builtin == ir.BuiltinEffect
+	return n != nil && n.Component.Raw != nil && n.Component.Raw.Builtin == ir.BuiltinEffect
 }

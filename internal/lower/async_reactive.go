@@ -191,7 +191,7 @@ func synthesizeHoist(h *hoister, e ir.Expr) ir.Expr {
 	h.pkg.Funcs = append(h.pkg.Funcs, fn)
 	return &ir.Call{
 		Type: retType,
-		Func: fn,
+		Func: ir.RefTo(fn),
 	}
 }
 
@@ -296,7 +296,7 @@ func exprHasLocals(e ir.Expr) bool {
 	}
 	switch x := e.(type) {
 	case *ir.Ident:
-		switch x.Sym.(type) {
+		switch x.Sym.Raw.(type) {
 		case *ir.Param, *ir.LoopVar:
 			return true
 		}
@@ -385,7 +385,7 @@ func lowerNamedAsyncComputed(pkg *ir.Package, fn *ir.Func) error {
 	// The kicker's body: __async_foo = <orig body expr>
 	origRet := fn.Block[0].(*ir.Return)
 	kickerAssign := &ir.Assign{
-		Target: &ir.Ident{Name: stateVarName, Sym: syntheticVar, Type: retType},
+		Target: &ir.Ident{Name: stateVarName, Sym: ir.SymRef(syntheticVar), Type: retType},
 		Op:     ast.AssignSet,
 		Value:  origRet.Value,
 	}
@@ -411,7 +411,7 @@ func lowerNamedAsyncComputed(pkg *ir.Package, fn *ir.Func) error {
 	// Rewrite the original computed to a synchronous read.
 	fn.Block = []ir.Stmt{
 		&ir.Return{
-			Value: &ir.Ident{Name: stateVarName, Sym: syntheticVar, Type: retType},
+			Value: &ir.Ident{Name: stateVarName, Sym: ir.SymRef(syntheticVar), Type: retType},
 		},
 	}
 	fn.IsAsync = false

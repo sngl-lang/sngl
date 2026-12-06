@@ -195,7 +195,7 @@ func backendHandlerWindow(pkg *ir.Package) (string, bool) {
 			switch n := s.(type) {
 			case *ir.NodeInst:
 				in := win
-				if n.Component != nil && ir.IsSurface(n.Component) {
+				if n.Component.In(pkg) != nil && ir.IsSurface(n.Component.In(pkg)) {
 					in = n.ID
 				}
 				for i := range n.Handlers {

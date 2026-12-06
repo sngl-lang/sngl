@@ -162,13 +162,13 @@ func ValueCopy(e Expr) *Call {
 	t := e.ExprType()
 	return &Call{
 		Type: t,
-		Func: &Func{
+		Func: RefTo(&Func{
 			Name:      "copy",
 			Intrinsic: ValueCopyIntrinsic,
 			Params:    []*Param{{Name: "v", Type: t}},
 			Return:    t,
 			Purity:    PurityPure,
-		},
+		}),
 		Args: []CallArg{{Value: e}},
 	}
 }
@@ -176,5 +176,5 @@ func ValueCopy(e Expr) *Call {
 // IsValueCopy reports whether e is a call ValueCopy made.
 func IsValueCopy(e Expr) bool {
 	c, ok := e.(*Call)
-	return ok && c.Func != nil && c.Func.Intrinsic == ValueCopyIntrinsic
+	return ok && c.Func.Raw != nil && c.Func.Raw.Intrinsic == ValueCopyIntrinsic
 }
