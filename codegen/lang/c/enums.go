@@ -34,7 +34,7 @@ func (c *Context) enumType(t *ir.Type, ed *ir.EnumDef) string {
 // enumLit is a value of t, a payload enum, holding member with payload, nil
 // for a member that carries none.
 func (c *Context) enumLit(t *ir.Type, member string, payload string) string {
-	ed := ir.PayloadEnum(t)
+	ed := ir.PayloadEnum(c.Ctx.Pkg, t)
 	tag := strconv.Itoa(ed.MemberIndex(member))
 	if payload == "" {
 		return "((" + c.typeName(t) + "){.tag = " + tag + "})"
@@ -50,7 +50,7 @@ func (c *Context) enumIntrinsic(n *ir.Call) (string, bool) {
 		return "", false
 	}
 	t := n.Args[0].Value.ExprType()
-	ed := ir.PayloadEnum(t)
+	ed := ir.PayloadEnum(c.Ctx.Pkg, t)
 	lit, ok := n.Args[1].Value.(*ir.Literal)
 	if ed == nil || !ok {
 		return c.fail("%s of a %s", id, t), true

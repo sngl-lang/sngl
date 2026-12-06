@@ -552,7 +552,7 @@ func (t *Type) Equal(other *Type) bool {
 		// for identity to be. Each package interns its own -- `sngl:ui/nav`'s
 		// `struct {}` is not the program's -- and both spell one host name,
 		// which is derived from the fields alone.
-		if a, b := anonStructDef(t), anonStructDef(other); a != nil && b != nil {
+		if a, b := anonStructDef(nil, t), anonStructDef(nil, other); a != nil && b != nil {
 			return sameFields(a.Fields, b.Fields)
 		}
 		// Two struct types are equal when they share the same declaration AND
@@ -819,23 +819,23 @@ func NativeGoNamed(name string) *Type {
 	return &Type{Kind: TypeNative, Meta: NativeTypeRef{CgoC: false, Name: name, Bare: true}}
 }
 
-// anonStructDef is t's declaration when it is an anonymous struct the checker
-// interned, nil otherwise.
-func anonStructDef(t *Type) *StructDef {
-	sd, ok := t.Decl.Raw.(*StructDef)
+// anonStructDef is t's declaration, as v holds it, when it is an anonymous
+// struct the checker interned, nil otherwise.
+func anonStructDef(v View, t *Type) *StructDef {
+	sd, ok := t.Decl.In(v).(*StructDef)
 	if !ok || !sd.Anon || len(t.Elems) > 0 {
 		return nil
 	}
 	return sd
 }
 
-// AnonStructDef is t's declaration when t is an anonymous struct, nil
-// otherwise.
-func AnonStructDef(t *Type) *StructDef {
+// AnonStructDef is t's declaration, as v holds it, when t is an anonymous
+// struct, nil otherwise.
+func AnonStructDef(v View, t *Type) *StructDef {
 	if t == nil {
 		return nil
 	}
-	return anonStructDef(t)
+	return anonStructDef(v, t)
 }
 
 // ParamNamed is the parameter of params called name, nil for none.

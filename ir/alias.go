@@ -82,11 +82,11 @@ func SubstituteConstraint(con *Type, bindings map[string]*Type) *Type {
 	if con == nil || len(bindings) == 0 {
 		return con
 	}
-	methods := ConstraintMethods(con)
+	methods := ConstraintMethods(nil, con)
 	if len(methods) == 0 {
 		return con.Substitute(bindings)
 	}
-	sd := ConstraintStruct(con)
+	sd := ConstraintStruct(nil, con)
 	cp := &StructDef{Pkg: sd.Pkg, Anon: true, Methods: make(map[string]*Func, len(methods))}
 	for name, fn := range methods {
 		f := *fn

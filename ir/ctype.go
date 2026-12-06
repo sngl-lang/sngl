@@ -237,7 +237,7 @@ func IsCPointerOption(t *Type) bool {
 	}
 	elem := t.Elems[0]
 	ct := CTypeOf(elem)
-	if ct == nil || CStructOf(elem) != nil {
+	if ct == nil || CStructOf(nil, elem) != nil {
 		return false
 	}
 	sd, _ := elem.Decl.Raw.(*StructDef)
@@ -255,13 +255,13 @@ func (sd *StructDef) IsCStruct() bool {
 	return sd != nil && sd.Foreign.Path == CPath && len(sd.Fields) > 0
 }
 
-// CStructOf is t's declaration where t is a C struct (IsCStruct), nil for
-// anything else.
-func CStructOf(t *Type) *StructDef {
+// CStructOf is t's declaration, as v holds it, where t is a C struct
+// (IsCStruct), nil for anything else.
+func CStructOf(v View, t *Type) *StructDef {
 	if t == nil || t.Kind != TypeStruct {
 		return nil
 	}
-	if sd, ok := t.Decl.Raw.(*StructDef); ok && sd.IsCStruct() {
+	if sd, ok := t.Decl.In(v).(*StructDef); ok && sd.IsCStruct() {
 		return sd
 	}
 	return nil
@@ -370,8 +370,8 @@ func NewCAliasConvert(a *Alias, operand Expr) *CConvert {
 // StaticCallee is the function e names where e is what a callback C calls
 // with no context (sngl:x/c's #[static]) may be handed: a package's
 // function by name, no method and no lambda. A conversion a pass wrapped the
-// argument in is looked through.
-func StaticCallee(e Expr) *Func {
+// argument in is looked through. The function is the one v holds.
+func StaticCallee(v View, e Expr) *Func {
 	if cv, ok := e.(*CConvert); ok {
 		e = cv.Operand
 	}
@@ -379,7 +379,7 @@ func StaticCallee(e Expr) *Func {
 	if !ok {
 		return nil
 	}
-	fn, ok := id.Sym.Raw.(*Func)
+	fn, ok := id.Sym.In(v).(*Func)
 	if !ok || fn.IsMethod() || fn.Foreign.Path != "" {
 		return nil
 	}
@@ -414,7 +414,7 @@ func CalledCStatics(pkg *Package, skip func(*Func) bool) []CStatic {
 			if !p.CStatic {
 				continue
 			}
-			callee := StaticCallee(c.Args[off+i].Value)
+			callee := StaticCallee(pkg, c.Args[off+i].Value)
 			// One handed with a convention is another function C calls.
 			if callee != nil && !slices.ContainsFunc(out, func(s CStatic) bool { return s.Callee == callee && s.Param.CConvention == p.CConvention }) {
 				out = append(out, CStatic{Callee: callee, Param: p})
@@ -487,7 +487,7 @@ func (p *Param) CIntPointer() bool {
 	case TypeString:
 		return true
 	case TypeRef:
-		return len(t.Elems) == 1 && CStructOf(t.Elems[0]) != nil
+		return len(t.Elems) == 1 && CStructOf(nil, t.Elems[0]) != nil
 	case TypeOption:
 		if len(t.Elems) != 1 {
 			return false
@@ -496,10 +496,10 @@ func (p *Param) CIntPointer() bool {
 			return true
 		}
 		ct := CTypeOf(t.Elems[0])
-		return ct != nil && ct.Ptr > 0 && !ct.IsVoidPointer() && CStructOf(t.Elems[0]) == nil
+		return ct != nil && ct.Ptr > 0 && !ct.IsVoidPointer() && CStructOf(nil, t.Elems[0]) == nil
 	}
 	ct := CTypeOf(t)
-	if ct == nil || CStructOf(t) != nil || ct.IsVoidPointer() {
+	if ct == nil || CStructOf(nil, t) != nil || ct.IsVoidPointer() {
 		return false
 	}
 	sd, _ := t.Decl.Raw.(*StructDef)

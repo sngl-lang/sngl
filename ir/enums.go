@@ -68,13 +68,13 @@ func (e *EnumDef) MemberIndex(name string) int {
 	return -1
 }
 
-// PayloadEnum is t's declaration when t is an enum some member of which
-// carries a payload, and nil for any other type.
-func PayloadEnum(t *Type) *EnumDef {
+// PayloadEnum is t's declaration, as v holds it, when t is an enum some
+// member of which carries a payload, and nil for any other type.
+func PayloadEnum(v View, t *Type) *EnumDef {
 	if t == nil || t.Kind != TypeEnum {
 		return nil
 	}
-	if ed, ok := t.Decl.Raw.(*EnumDef); ok && ed.Carries() {
+	if ed, ok := t.Decl.In(v).(*EnumDef); ok && ed.Carries() {
 		return ed
 	}
 	return nil
@@ -163,12 +163,12 @@ func EnumRead(e Expr) (operand Expr, member, intrinsic string, ok bool) {
 func EnumLitMember(e Expr) (member string, payload Expr, ok bool) {
 	switch x := e.(type) {
 	case *StructLit:
-		if PayloadEnum(x.Type) == nil || len(x.Fields) != 1 {
+		if PayloadEnum(nil, x.Type) == nil || len(x.Fields) != 1 {
 			return "", nil, false
 		}
 		return x.Fields[0].Name, x.Fields[0].Value, true
 	case *Ident:
-		if PayloadEnum(x.Type) == nil || x.Member == "" {
+		if PayloadEnum(nil, x.Type) == nil || x.Member == "" {
 			return "", nil, false
 		}
 		return x.Member, nil, true

@@ -19,7 +19,7 @@ func (c *checker) appender(part ir.Expr) *ir.Func {
 	if !ok || call.Func.In(c.pkg) == nil || call.Func.In(c.pkg).Name != "format" || !call.Func.In(c.pkg).IsMethod() || call.ReceiverArg {
 		return nil
 	}
-	recv := call.Func.In(c.pkg).RecvDecl()
+	recv := call.Func.In(c.pkg).RecvDecl(c.pkg)
 	if sd, ok := recv.(*ir.StructDef); ok && (sd.Builtin != "" || sd.Intrinsic != "") {
 		return nil
 	}
@@ -183,7 +183,7 @@ func (c *checker) formatArgsLit(pos ast.Pos, t *ir.Type, args []ast.ArgOrEventHa
 	if x == nil || x.Kind == ir.TypeInvalid {
 		return out, false
 	}
-	_, params, ok := ir.FormatParams(c.scope, x, "format")
+	_, params, ok := ir.FormatParams(c.pkg, c.scope, x, "format")
 	if !ok {
 		c.error(pos, "cannot format %s: type has no format method", x)
 		for _, a := range args {

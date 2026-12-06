@@ -117,17 +117,17 @@ func spanStyleArgs(pkg *ir.Package, v ir.Expr) []ir.Expr {
 		field("fontFamily"),
 		field("underline"),
 		field("strike"),
-		sizePx(size),
+		sizePx(pkg, size),
 		field("color"),
 	}
 }
 
 // sizePx is a measurement as the float pixels Fyne takes.
-func sizePx(size ir.Expr) ir.Expr {
+func sizePx(pkg *ir.Package, size ir.Expr) ir.Expr {
 	if px, ok := ir.MeasurementPx(size, emPx); ok {
 		return &ir.Literal{Type: ir.TypFloat, Value: ir.FormatUnitMagnitude(px)}
 	}
-	if ud := ir.UnitDeclOf(size.ExprType()); ud != nil {
+	if ud := ir.UnitDeclOf(pkg, size.ExprType()); ud != nil {
 		return codegen.MeasurementPxExpr(ud, size, emPx)
 	}
 	return size

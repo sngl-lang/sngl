@@ -374,15 +374,15 @@ func composeSlot(s DynScope, env []slotBinding, inst *NodeInst) DynScope {
 }
 
 // SetContextArg is the index of the argument naming the context a test's
-// `t.setContext(ctx, value)` sets, and that context; nil where c is no such
-// call. The value is the argument after it.
-func SetContextArg(c *Call) (int, *Context) {
+// `t.setContext(ctx, value)` sets, and that context as v holds it; nil where
+// c is no such call. The value is the argument after it.
+func SetContextArg(v View, c *Call) (int, *Context) {
 	if c == nil || !IsTestCall(c, TestSetContextID) {
 		return 0, nil
 	}
 	for i := range c.Args {
 		if cr, ok := c.Args[i].Value.(*ContextRead); ok && i+1 < len(c.Args) {
-			return i, cr.Ref.Raw
+			return i, cr.Ref.In(v)
 		}
 	}
 	return 0, nil
@@ -394,7 +394,7 @@ func setContextOf(s Stmt) (*CallStmt, int, *Context) {
 	if !ok {
 		return nil, 0, nil
 	}
-	i, ctx := SetContextArg(cs.Call)
+	i, ctx := SetContextArg(nil, cs.Call)
 	if ctx == nil {
 		return nil, 0, nil
 	}

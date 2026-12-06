@@ -192,7 +192,7 @@ func exprSpelling(e ast.Expr) string {
 // member and that member's payload.
 func (c *checker) refuseIncomparableEnum(pos ast.Pos, left, right *ir.Type) {
 	for _, t := range []*ir.Type{optionElem(left), optionElem(right)} {
-		if ir.PayloadEnum(t) == nil {
+		if ir.PayloadEnum(c.pkg, t) == nil {
 			continue
 		}
 		if bad := ir.RebuildIncomparable(t); bad != "" {

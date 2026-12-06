@@ -289,7 +289,7 @@ func BindTypeParams(pattern, arg *Type, bindings map[string]*Type) {
 		}
 		return
 	}
-	if sd := AnonStructDef(pattern); sd != nil {
+	if sd := AnonStructDef(nil, pattern); sd != nil {
 		if fields, ok := FieldsOf(arg); ok {
 			for _, f := range sd.Fields {
 				if g := FieldNamed(fields, f.Name); g != nil {

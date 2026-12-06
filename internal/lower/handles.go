@@ -51,7 +51,7 @@ func hostedBy(pkg *ir.Package, t *ir.Type) *ir.Component {
 	if c.IsFamily() {
 		return c
 	}
-	if f := ir.RestSlotFamily(c); f != nil {
+	if f := ir.RestSlotFamily(pkg, c); f != nil {
 		return f
 	}
 	return c.Family.In(pkg)

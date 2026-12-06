@@ -3819,7 +3819,7 @@ func (g *htmlGen) literalToJS(expr ir.Expr) string {
 				// Shared with the JS lang translator: a unit value is its
 				// magnitude per base. The CSS spelling is applied where the
 				// value reaches a style property, not here.
-				return javascript.UnitLiteral(lit)
+				return javascript.UnitLiteral(g.pkg, lit)
 			case ir.TypeStruct:
 				if ir.StringReprStruct(lit.Type) {
 					return fmt.Sprintf("%q", lit.Value)

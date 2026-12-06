@@ -169,11 +169,12 @@ func (c *Call) QualifiedName() string {
 // where it is named, otherwise the one at its position aligned from the end,
 // since a native in the receiver-first shape is called with the receiver as
 // argument zero, which no parameter declares. Nil where no parameter answers.
-func (c *Call) ParamFor(i int) *Param {
-	if c == nil || c.Func.Raw == nil || i < 0 || i >= len(c.Args) {
+// The parameter is one of the callee's as v holds it.
+func (c *Call) ParamFor(v View, i int) *Param {
+	if c == nil || c.Func.In(v) == nil || i < 0 || i >= len(c.Args) {
 		return nil
 	}
-	params := c.Func.Raw.Params
+	params := c.Func.In(v).Params
 	if name := c.Args[i].Name; name != "" {
 		for _, p := range params {
 			if p.Name == name {

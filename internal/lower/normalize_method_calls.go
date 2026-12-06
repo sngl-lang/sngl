@@ -84,7 +84,7 @@ func injectRecv(pkg *ir.Package, c *ir.Call) error {
 		return nil
 	}
 	// A type method's receiver is always Args[0].
-	switch c.Func.In(pkg).RecvDecl().(type) {
+	switch c.Func.In(pkg).RecvDecl(pkg).(type) {
 	case *ir.StructDef, *ir.EnumDef, *ir.UnitDef:
 		return nil
 	}

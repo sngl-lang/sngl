@@ -148,7 +148,7 @@ func LiftsToFreeFunc(pkg *ir.Package, fn *ir.Func) bool {
 	if pkg == nil || receiver == "" {
 		return false
 	}
-	if hostDeclared(fn.RecvDecl()) {
+	if hostDeclared(fn.RecvDecl(pkg)) {
 		return true
 	}
 	for _, c := range pkg.Components {
@@ -191,12 +191,12 @@ func hostDeclared(decl ir.Symbol) bool {
 // Translator.TranslateIRLiteral (the LangTranslator literal hook); the main
 // expression path uses GoIRContext.evalLiteral. Unit/temporal literals route
 // through the dedicated Lower*LiteralGo helpers.
-func translateIRLiteral(n *ir.Literal) string {
+func translateIRLiteral(pkg *ir.Package, n *ir.Literal) string {
 	if n == nil {
 		return "nil"
 	}
 	if n.Suffix != "" {
-		if out, ok := LowerUnitLiteralGo(n); ok {
+		if out, ok := LowerUnitLiteralGo(pkg, n); ok {
 			return out
 		}
 		// Non-unit literal that carries a suffix (shouldn't normally

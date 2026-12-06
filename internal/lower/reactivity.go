@@ -744,7 +744,7 @@ func (st *reactivityState) collectFromStmt(s ir.Stmt) {
 			// ui.Orientation.horizontal`, spliced with the default, wrote gtk4's
 			// unbuilt horizontal box on every write of `disabled`, and GTK
 			// reported a NULL widget (cmd/sngl/testdata/c_gtk4_radio_disabled_runs.txt).
-			if taken, known := foldedBool(n.Cond); known {
+			if taken, known := foldedBool(st.pkg, n.Cond); known {
 				if taken {
 					st.collectFromStmts(n.Body)
 				} else {

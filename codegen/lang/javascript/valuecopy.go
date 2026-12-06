@@ -13,16 +13,17 @@ import (
 // a list mapped into a new array, as deep as the type holds one. A struct
 // that can hold itself is a named function expression calling itself.
 func init() {
-	codegen.RegisterIntrinsic(langJS, ir.ValueCopyIntrinsic, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterIntrinsic(langJS, ir.ValueCopyIntrinsic, func(pkg *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		if len(args) != 1 {
 			return "undefined", nil
 		}
-		c := &jsCopier{named: map[*ir.StructDef]string{}}
+		c := &jsCopier{pkg: pkg, named: map[*ir.StructDef]string{}}
 		return c.copy(args[0].ExprType(), tr(args[0])), nil
 	})
 }
 
 type jsCopier struct {
+	pkg   *ir.Package
 	n     int
 	named map[*ir.StructDef]string
 }
@@ -55,7 +56,7 @@ func (c *jsCopier) copy(t *ir.Type, v string) string {
 		x := c.fresh("_o")
 		return "((" + x + ") => " + x + " == null ? " + x + " : " + c.copy(t.Elems[0], x) + ")(" + v + ")"
 	case ir.TypeStruct:
-		def := ir.CopiedStruct(t)
+		def := ir.CopiedStruct(c.pkg, t)
 		if name, ok := c.named[def]; ok {
 			return name + "(" + v + ")"
 		}
@@ -79,7 +80,7 @@ func (c *jsCopier) copy(t *ir.Type, v string) string {
 
 // structBody is the object literal copying x, a value of the struct type t.
 func (c *jsCopier) structBody(t *ir.Type, x string) string {
-	def := ir.CopiedStruct(t)
+	def := ir.CopiedStruct(c.pkg, t)
 	var out strings.Builder
 	out.WriteString("({..." + x)
 	for _, f := range ir.CopiedFields(t) {

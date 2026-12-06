@@ -187,7 +187,7 @@ func (c *checker) checkRetainsOutsideNode() {
 				return nil
 			}
 			for i, a := range call.Args {
-				p := call.ParamFor(i)
+				p := call.ParamFor(c.pkg, i)
 				if p == nil || p.Transfer != ir.TransferRetains || !ir.Allocates(a.Value) {
 					continue
 				}

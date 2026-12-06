@@ -285,7 +285,7 @@ func propHolds(pkg *ir.Package, n *ir.NodeInst, field string) ir.Expr {
 // So an unresolved node is left exactly as it is: the transform applies where
 // the tree positively says the node is gone, and nowhere else.
 func rendersWithoutIdentity(pkg *ir.Package, n *ir.NodeInst) bool {
-	prim := ir.RenderedPrimitive(n.Component.In(pkg))
+	prim := ir.RenderedPrimitive(pkg, n.Component.In(pkg))
 	return prim != nil && !ir.HoldsIdentity(prim)
 }
 
@@ -1136,7 +1136,7 @@ func rebaseKeeping(pkg *ir.Package, e ir.Expr, comp *ir.Component, inst ir.Expr,
 		}
 		// A method of comp called with its receiver left implicit, as its
 		// own body calls one, is called on inst, as a test calls one.
-		if call, ok := x.(*ir.Call); ok && call.Func.In(pkg) != nil && call.Func.In(pkg).RecvDecl() == ir.Symbol(comp) && len(call.Args) < len(call.Func.In(pkg).Params) {
+		if call, ok := x.(*ir.Call); ok && call.Func.In(pkg) != nil && call.Func.In(pkg).RecvDecl(pkg) == ir.Symbol(ir.RefTo(comp).In(pkg)) && len(call.Args) < len(call.Func.In(pkg).Params) {
 			args := []ir.CallArg{{Value: ir.CloneExprSharingDecls(inst)}}
 			for _, a := range call.Args {
 				v := rebaseKeeping(pkg, a.Value, comp, inst, env, keep)

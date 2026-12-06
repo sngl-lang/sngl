@@ -137,7 +137,7 @@ func UnitAmounts(v any) (map[string]float64, bool) {
 // value, so UnitAmounts spells it back and UnitBinary combines it with one the
 // interpreter made.
 func UnitLiteralValue(lit *ir.Literal, tables *UnitTables) (any, bool) {
-	ud := ir.UnitDeclOf(lit.Type)
+	ud := ir.UnitDeclOf(nil, lit.Type)
 	mag, base, ok := ir.UnitMagnitude(lit)
 	if ud == nil || !ok {
 		return nil, false
@@ -1285,7 +1285,7 @@ func (env *Env) evalLiteral(e *ir.Literal) (any, error) {
 
 func (env *Env) evalIdent(e *ir.Ident) (any, error) {
 	if e.Member != "" {
-		if ir.PayloadEnum(e.Type) != nil {
+		if ir.PayloadEnum(nil, e.Type) != nil {
 			return EnumValue{Type: e.Type, Member: e.Member}, nil
 		}
 		return e.Member, nil
@@ -3076,7 +3076,7 @@ func (env *Env) evalTailAware(e ir.Expr, fn *ir.Func) (any, []any, bool, error) 
 // writing `16px` for a measurement was then a length the measurement it was
 // added to could not be added to.
 func (env *Env) unitTableOf(lit *ir.Literal) *unitTable {
-	if ud := ir.UnitDeclOf(lit.Type); ud != nil {
+	if ud := ir.UnitDeclOf(nil, lit.Type); ud != nil {
 		if t := env.Units[lit.Suffix]; t != nil && t.Decl == ud {
 			return t
 		}
@@ -3736,7 +3736,7 @@ func enumOrdinals(x ir.Expr, v, other any) any {
 		return v
 	}
 	t := x.ExprType()
-	if t == nil || t.Kind != ir.TypeEnum || ir.PayloadEnum(t) != nil {
+	if t == nil || t.Kind != ir.TypeEnum || ir.PayloadEnum(nil, t) != nil {
 		return v
 	}
 	ed, _ := t.Decl.Raw.(*ir.EnumDef)

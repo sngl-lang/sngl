@@ -184,7 +184,7 @@ func (c *Context) i18nArg(t *ir.Type, v, to, tab string) string {
 		return fmt.Sprintf("%s%s.text = sngl_float_format((double)(%s));\n%s%s.kind = SNGL_I18N_FLOAT;\n%s%s.f = (double)(%s);\n%s%s.i = sngl_float_int((double)(%s));\n", tab, to, v, tab, to, tab, to, v, tab, to, v)
 	case t.Kind == ir.TypeBool:
 		return fmt.Sprintf("%s%s.text = sngl_bool_format(%s);\n", tab, to, v)
-	case t.Kind == ir.TypeEnum && ir.PayloadEnum(t) == nil:
+	case t.Kind == ir.TypeEnum && ir.PayloadEnum(c.Ctx.Pkg, t) == nil:
 		if ed, ok := t.Decl.In(c.Ctx.Pkg).(*ir.EnumDef); ok {
 			return fmt.Sprintf("%s%s.text = sngl_string_copy(%s[%s]);\n", tab, to, c.memberNames(ed), v)
 		}

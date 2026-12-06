@@ -53,7 +53,7 @@ func (jc *JsIRContext) Literal(n *ir.Literal) string { return jc.evalLiteral(n) 
 func (jc *JsIRContext) Ident(n *ir.Ident) string     { return jc.evalIdent(n) }
 
 func (jc *JsIRContext) Binary(n *ir.Binary, left, right string) string {
-	if out, ok := multiBaseUnitBinaryJS(n, left, right); ok {
+	if out, ok := multiBaseUnitBinaryJS(jc.Ctx.Pkg, n, left, right); ok {
 		return out
 	}
 	if out, ok := colorEqualJS(jc.Ctx.Pkg, n, left, right); ok {
@@ -97,7 +97,7 @@ func (jc *JsIRContext) Select(n *ir.Select, operand string) string {
 			return operand + ".size"
 		}
 	}
-	if ir.PayloadEnum(n.Operand.ExprType()) != nil {
+	if ir.PayloadEnum(jc.Ctx.Pkg, n.Operand.ExprType()) != nil {
 		return enumSelectJS(n.Field, operand)
 	}
 	return operand + "." + jc.fieldKey(n)
@@ -556,7 +556,7 @@ func (jc *JsIRContext) emitHandlerInvoke(evt string, handler *ir.EventHandler) [
 // evalLiteral defers to the package-level translateIRLiteral so the IRContext
 // and lang-translator paths stay identical.
 func (jc *JsIRContext) evalLiteral(n *ir.Literal) string {
-	return translateIRLiteral(n)
+	return translateIRLiteral(jc.Ctx.Pkg, n)
 }
 
 func (jc *JsIRContext) evalIdent(n *ir.Ident) string {
@@ -574,7 +574,7 @@ func (jc *JsIRContext) evalIdent(n *ir.Ident) string {
 		}
 	}
 	if n.Member != "" {
-		if ir.PayloadEnum(n.Type) != nil {
+		if ir.PayloadEnum(jc.Ctx.Pkg, n.Type) != nil {
 			return enumLitJS(n.Member, "")
 		}
 		if src, ok := nativeEnumMemberJS(jc.Ctx.Pkg, n.Type, n.Member); ok {
@@ -1045,7 +1045,7 @@ func (jc *JsIRContext) evalConversion(n *ir.Conversion) string {
 			// translateIRConversion. The plain-call string(x) path flags it
 			// too; without this, an ir.Conversion-to-string would drop the
 			// `function String(v)` helper once emitJSFunc/exprToJS migrate.
-			if s, ok := UnitToString(n, operand); ok {
+			if s, ok := UnitToString(jc.Ctx.Pkg, n, operand); ok {
 				return s
 			}
 			if s, _, ok := codegen.ColorStringConversion(jc.Ctx.Pkg, langJS, n, jc.EvalExpr); ok {

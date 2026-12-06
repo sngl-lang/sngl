@@ -292,7 +292,7 @@ func (m *cMarshal) call(c *ir.Call) error {
 			}
 			continue
 		}
-		if sd := ir.CStructOf(p.Type); sd != nil {
+		if sd := ir.CStructOf(m.pkg, p.Type); sd != nil {
 			if arg := &c.Args[off+i]; !isCConvert(arg.Value) {
 				arg.Value = &ir.CConvert{Kind: ir.CConvertStruct, To: sd.Foreign.C, Operand: arg.Value, Type: p.Type}
 			}

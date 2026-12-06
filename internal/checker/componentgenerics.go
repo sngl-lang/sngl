@@ -220,7 +220,7 @@ func (c *checker) bindFromChildren(comp, spec *ir.Component, children []ir.Stmt)
 	if rest == nil || rest.Content == nil || len(rest.Content.Elems) == 0 || !rest.Content.HasTypeParam() {
 		return spec
 	}
-	fam := ir.TypeFamily(rest.Content)
+	fam := ir.TypeFamily(c.pkg, rest.Content)
 	if fam == nil {
 		return spec
 	}

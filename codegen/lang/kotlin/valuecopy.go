@@ -74,7 +74,7 @@ func (c *ktCopier) copy(t *ir.Type, v string) string {
 		x := c.fresh("_o")
 		return operand(v) + "?.let { " + x + " -> " + c.copy(t.Elems[0], x) + " }"
 	case ir.TypeStruct:
-		def := ir.CopiedStruct(t)
+		def := ir.CopiedStruct(c.pkg, t)
 		if name, ok := c.named[def]; ok {
 			return name + "(" + v + ")"
 		}

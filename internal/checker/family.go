@@ -46,7 +46,7 @@ func (c *checker) bindFamily(decl *ast.ComponentDecl, comp *ir.Component, pkg *i
 		comp.FamilyTypeArgs = familyArgsWritten(comp, named.Elems)
 		return named
 	}
-	if f := ir.TypeFamily(named); f != nil {
+	if f := ir.TypeFamily(pkg, named); f != nil {
 		if f.Data && comp.Bodyless {
 			c.error(decl.Pos, "component %s names %s as its family, which is data: only %s itself is a record, and a component composing them has a body", comp.Name, f.Name, f.Name)
 			return named
@@ -95,15 +95,15 @@ func (c *checker) finishFamilyMarks(decl *ast.ComponentDecl, comp *ir.Component,
 	// mark written anywhere else resolves and is asked nothing, which is the
 	// failure the mark table exists to prevent.
 	if g := comp.Gen; g != nil {
-		if len(g.Can)+len(g.Cannot)+len(g.Wants) > 0 && !ir.IsBuildTargetFamily(ir.TypeFamily(named)) {
+		if len(g.Can)+len(g.Cannot)+len(g.Wants) > 0 && !ir.IsBuildTargetFamily(ir.TypeFamily(c.pkg, named)) {
 			c.error(decl.Pos, "component %s: #[gen.can], #[gen.cannot] and #[gen.wants] say what a target can do, and belong on a build-target node -- one whose return position is build.language or build.platform", comp.Name)
 		}
 		// A wildcard is a primitive too, and html is why: its widgets are one
 		// `element` every tag resolves to rather than a declaration each.
-		if g.TargetName != "" && !ir.IsBuildTargetFamily(ir.TypeFamily(named)) {
+		if g.TargetName != "" && !ir.IsBuildTargetFamily(ir.TypeFamily(c.pkg, named)) {
 			c.error(decl.Pos, "component %s: #[gen.name] names a build target, and belongs on a build-target node -- one whose return position is build.language or build.platform", comp.Name)
 		}
-		if g.Native != "" && !ir.IsBuildTargetFamily(ir.TypeFamily(named)) {
+		if g.Native != "" && !ir.IsBuildTargetFamily(ir.TypeFamily(c.pkg, named)) {
 			c.error(decl.Pos, "component %s: #[gen.native] names the Go generator of a build target, and belongs on a build-target node -- one whose return position is build.language or build.platform", comp.Name)
 		}
 		if len(g.Renders) > 0 && !comp.Primitive() {
@@ -134,7 +134,7 @@ func (c *checker) finishFamilyMarks(decl *ast.ComponentDecl, comp *ir.Component,
 		c.inferFamilies = append(c.inferFamilies, comp)
 		return
 	}
-	f := ir.TypeFamily(named)
+	f := ir.TypeFamily(c.pkg, named)
 	if f == nil || comp.IsFamily() {
 		return
 	}

@@ -28,7 +28,7 @@ func Allocates(e Expr) bool {
 	case *CConvert:
 		return x.Kind == CConvertString
 	case *StructLit:
-		return ReleaseOf(x.Type) != nil || slices.ContainsFunc(x.Fields, func(f FieldInit) bool { return Allocates(f.Value) })
+		return ReleaseOf(nil, x.Type) != nil || slices.ContainsFunc(x.Fields, func(f FieldInit) bool { return Allocates(f.Value) })
 	case *ListLit:
 		return slices.ContainsFunc(x.Elems, Allocates)
 	case *MapLitIR:
@@ -76,7 +76,7 @@ func owned(t *Type, seen map[*StructDef]bool) bool {
 // newest first -- a list's last element first, a struct's last owned field
 // first. Nil for a type nothing owns.
 func (p *Package) ReleaseFor(t *Type) *Func {
-	if fn := ReleaseOf(t); fn != nil {
+	if fn := ReleaseOf(p, t); fn != nil {
 		return fn
 	}
 	if !Owned(t) {

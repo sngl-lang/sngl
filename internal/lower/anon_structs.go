@@ -92,7 +92,7 @@ func (a *anonStructs) rewrite(t *ir.Type) *ir.Type {
 		return t
 	}
 	t = t.MapChildren(a.rewrite)
-	sd := ir.AnonStructDef(t)
+	sd := ir.AnonStructDef(a.pkg, t)
 	switch {
 	case sd == nil:
 	case a.merged[sd] != nil:

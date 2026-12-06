@@ -248,7 +248,7 @@ func argsCopyable(pkg *ir.Package, subs map[*ir.Param]ir.Expr, reads func(*ir.Pa
 // statement, which inlineCall, answering a value, never sees.
 func inlineCallStmt(call *ir.Call, ctx *evalCtx) *ir.CallStmt {
 	f := call.Func.In(ctx.pkg)
-	if f == nil || !builtinMethod(f) || f.Intrinsic != "" || f.Foreign.Path != "" ||
+	if f == nil || !builtinMethod(ctx.pkg, f) || f.Intrinsic != "" || f.Foreign.Path != "" ||
 		len(f.TypeParams) > 0 || !hasWrittenBody(f) || len(f.Block) != 1 {
 		return nil
 	}
@@ -275,8 +275,8 @@ func inlineCallStmt(call *ir.Call, ctx *evalCtx) *ir.CallStmt {
 
 // builtinMethod reports whether f is a library method of a builtin type -- an
 // int, a list, a builder -- which no output can declare.
-func builtinMethod(f *ir.Func) bool {
-	sd, ok := f.RecvDecl().(*ir.StructDef)
+func builtinMethod(pkg *ir.Package, f *ir.Func) bool {
+	sd, ok := f.RecvDecl(pkg).(*ir.StructDef)
 	return ok && f.PkgPath() != "" && (sd.Builtin != "" || sd.Intrinsic != "")
 }
 

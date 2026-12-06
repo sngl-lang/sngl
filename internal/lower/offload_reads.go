@@ -40,7 +40,7 @@ func SnapshotOffloadedReads(pkg *ir.Package) {
 		}
 	}
 	shared := func(sym ir.Symbol) bool {
-		if !copiedWhole(sym.SymType()) {
+		if !copiedWhole(pkg, sym.SymType()) {
 			return false
 		}
 		switch s := sym.(type) {
@@ -153,7 +153,7 @@ func readCopies(pkg *ir.Package, block []ir.Stmt, copies map[ir.Symbol]*ir.Var) 
 
 // copiedWhole reports whether a value of t is copied whole by the
 // assignment a target writes for it.
-func copiedWhole(t *ir.Type) bool {
+func copiedWhole(pkg *ir.Package, t *ir.Type) bool {
 	if t == nil {
 		return false
 	}
@@ -161,9 +161,9 @@ func copiedWhole(t *ir.Type) bool {
 	case ir.TypeString, ir.TypeInt, ir.TypeFloat, ir.TypeBool, ir.TypeUnit:
 		return true
 	case ir.TypeEnum:
-		return ir.PayloadEnum(t) == nil
+		return ir.PayloadEnum(pkg, t) == nil
 	case ir.TypeOption:
-		return len(t.Elems) == 1 && copiedWhole(t.Elems[0])
+		return len(t.Elems) == 1 && copiedWhole(pkg, t.Elems[0])
 	}
 	return false
 }

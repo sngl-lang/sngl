@@ -49,7 +49,7 @@ func writeDeclIDs(b *strings.Builder, t *Type, exact bool) {
 	// `struct { v int }` a substitution made and the one `{v=1}` interned
 	// would key two declarations of one type. Its fields' own declarations
 	// are what tell it apart, and String() has already spelled the rest.
-	if sd := AnonStructDef(t); sd != nil && exact {
+	if sd := AnonStructDef(nil, t); sd != nil && exact {
 		b.WriteString("@{")
 		for _, f := range sd.Fields {
 			writeDeclIDs(b, f.Type, exact)

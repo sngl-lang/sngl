@@ -492,7 +492,6 @@ func IsImageSourceFamily(f *Component) bool { return isFamilyRole(f, BuiltinFami
 // IsRootFamily reports whether f is the family a package body accepts.
 func IsRootFamily(f *Component) bool { return isFamilyRole(f, BuiltinFamilyRoot) }
 
-// TypeFamily is the family t names in a return position or a slot, or nil.
 // FamilyArgs is what a member's type, at the type arguments it carries, hands
 // its family's type parameters: `page[Pkg, Meta]` is a `_page[Meta]`. A
 // member written bare is its defaults, as a struct type is.
@@ -516,11 +515,13 @@ func FamilyArgs(m *Component, args []*Type) []*Type {
 	return out
 }
 
-func TypeFamily(t *Type) *Component {
+// TypeFamily is the family t names in a return position or a slot, as v
+// holds it, or nil.
+func TypeFamily(v View, t *Type) *Component {
 	if t == nil || t.Kind != TypeComponent {
 		return nil
 	}
-	if f, ok := t.Decl.Raw.(*Component); ok && (f.IsFamily() || f.Data) {
+	if f, ok := t.Decl.In(v).(*Component); ok && (f.IsFamily() || f.Data) {
 		return f
 	}
 	return nil
@@ -1294,19 +1295,20 @@ func (f *Func) RecvName() string {
 	return receiverName(f.Receiver)
 }
 
-// RecvDecl is the declaration f is a method of, nil for a plain function.
-func (f *Func) RecvDecl() Symbol {
+// RecvDecl is the declaration f is a method of, as v holds it, nil for a
+// plain function.
+func (f *Func) RecvDecl(v View) Symbol {
 	if f.Receiver == nil {
 		return nil
 	}
-	return f.Receiver.Decl.Raw
+	return f.Receiver.Decl.In(v)
 }
 
 // OnComponent reports whether f is a method of a component, whose receiver is
 // the instance's state, rather than of a type, whose receiver is a value the
 // caller passes.
 func (f *Func) OnComponent() bool {
-	_, ok := f.RecvDecl().(*Component)
+	_, ok := f.RecvDecl(nil).(*Component)
 	return ok
 }
 
@@ -1319,7 +1321,7 @@ func (f *Func) OnType() bool { return f.IsMethod() && !f.OnComponent() }
 // first parameter, if any, is not the type, nor a copy of the generic one it
 // was declared on.
 func (f *Func) IsStatic() bool {
-	recv := f.RecvDecl()
+	recv := f.RecvDecl(nil)
 	if !f.OnType() || recv == nil || f.RecvParam != nil || f.Lowered.HostReceiver != "" {
 		return false
 	}

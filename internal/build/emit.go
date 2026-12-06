@@ -265,7 +265,7 @@ func emittedFamilyOf(pkg *ir.Package, ni *ir.NodeInst) *ir.Component {
 	if ni == nil {
 		return nil
 	}
-	return ir.EmittedFamily(ni.Component.In(pkg))
+	return ir.EmittedFamily(pkg, ni.Component.In(pkg))
 }
 
 // refuseNestedHosts reports a host the walk does not reach: under a `for`, or

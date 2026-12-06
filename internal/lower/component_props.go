@@ -330,7 +330,7 @@ func promoteProps(pkg *ir.Package, c *ir.Component) []*ir.Func {
 		// and has to be rebuilt. Nor for a const one, whose value never
 		// changes after the instance is built.
 		if !p.Construct && !p.Const {
-			setters = append(setters, propSetter(p, v))
+			setters = append(setters, propSetter(pkg, p, v))
 		}
 	}
 	if len(vars) == 0 {
@@ -364,12 +364,12 @@ func promoteProps(pkg *ir.Package, c *ir.Component) []*ir.Func {
 // the prop updates: a render hands every instance it holds each prop again,
 // and the Pokédex's 237 move rows each re-rendered for every move's answer
 // that arrived, though one row at most had changed.
-func propSetter(p *ir.Prop, v *ir.Var) *ir.Func {
+func propSetter(pkg *ir.Package, p *ir.Prop, v *ir.Var) *ir.Func {
 	param := &ir.Param{Name: "__v", Type: p.Type}
 	cell := func() *ir.Ident { return &ir.Ident{Name: v.Name, Type: v.Type, Sym: ir.SymRef(v), Synthesized: true} }
 	arg := func() *ir.Ident { return &ir.Ident{Name: param.Name, Type: param.Type, Sym: ir.SymRef(param)} }
 	var block []ir.Stmt
-	if comparedByValue(p.Type, map[*ir.StructDef]bool{}) {
+	if comparedByValue(pkg, p.Type, map[*ir.StructDef]bool{}) {
 		block = append(block, &ir.If{
 			Cond: &ir.Binary{Op: ast.BinEq, Left: cell(), Right: arg(), Type: ir.TypBool},
 			Body: []ir.Stmt{&ir.Return{}},
@@ -417,7 +417,7 @@ func setterGuard(pkg *ir.Package, fn *ir.Func) *ir.If {
 // list: with lists compared, the Pokédex's gtk4 Go tests left its forms
 // unrendered and its evolution rows removed a freed widget, which no smaller
 // program has yet reproduced.
-func comparedByValue(t *ir.Type, seen map[*ir.StructDef]bool) bool {
+func comparedByValue(pkg *ir.Package, t *ir.Type, seen map[*ir.StructDef]bool) bool {
 	if t == nil {
 		return false
 	}
@@ -425,14 +425,14 @@ func comparedByValue(t *ir.Type, seen map[*ir.StructDef]bool) bool {
 	case ir.TypeBool, ir.TypeInt, ir.TypeFloat, ir.TypeString:
 		return true
 	case ir.TypeEnum:
-		return ir.PayloadEnum(t) == nil
+		return ir.PayloadEnum(pkg, t) == nil
 	case ir.TypeUnit:
-		ud := ir.UnitDeclOf(t)
+		ud := ir.UnitDeclOf(pkg, t)
 		return ud != nil && ud.IsSingleBase()
 	case ir.TypeOption:
-		return len(t.Elems) == 1 && comparedByValue(t.Elems[0], seen)
+		return len(t.Elems) == 1 && comparedByValue(pkg, t.Elems[0], seen)
 	case ir.TypeStruct:
-		def := ir.CopiedStruct(t)
+		def := ir.CopiedStruct(pkg, t)
 		if def == nil || len(def.TypeParams) > 0 || ir.IsBuilder(t) {
 			return false
 		}
@@ -441,7 +441,7 @@ func comparedByValue(t *ir.Type, seen map[*ir.StructDef]bool) bool {
 		}
 		seen[def] = true
 		for _, f := range def.Fields {
-			if f == nil || !comparedByValue(f.Type, seen) {
+			if f == nil || !comparedByValue(pkg, f.Type, seen) {
 				return false
 			}
 		}

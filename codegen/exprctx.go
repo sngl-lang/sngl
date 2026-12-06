@@ -237,7 +237,7 @@ func (ctx *ExprCtx) Resolve(name string) (ir.Symbol, NameKind) {
 	// match binding called `checked` beside http.Response's method -- stays
 	// the local.
 	for _, f := range ctx.Pkg.Funcs {
-		if f.Name == name && !typeMethod(f) {
+		if f.Name == name && !typeMethod(ctx.Pkg, f) {
 			if IsComputed(f) {
 				return f, NameComputed
 			}
@@ -275,8 +275,8 @@ func (ctx *ExprCtx) Resolve(name string) (ir.Symbol, NameKind) {
 }
 
 // typeMethod reports whether f is a method declared on a struct or an enum.
-func typeMethod(f *ir.Func) bool {
-	switch f.RecvDecl().(type) {
+func typeMethod(pkg *ir.Package, f *ir.Func) bool {
+	switch f.RecvDecl(pkg).(type) {
 	case *ir.StructDef, *ir.EnumDef:
 		return true
 	}

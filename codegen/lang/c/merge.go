@@ -67,11 +67,11 @@ func (c *Context) notZero(t *ir.Type, v string) string {
 	case ir.TypeInt, ir.TypeFloat:
 		return "(" + v + ") != 0"
 	case ir.TypeEnum:
-		if ir.PayloadEnum(t) == nil {
+		if ir.PayloadEnum(c.Ctx.Pkg, t) == nil {
 			return "(" + v + ") != 0"
 		}
 	case ir.TypeUnit:
-		if !multiBase(t) {
+		if !multiBase(c.Ctx.Pkg, t) {
 			return "(" + v + ") != 0"
 		}
 	}

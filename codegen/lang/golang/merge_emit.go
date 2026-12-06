@@ -55,13 +55,13 @@ func mergeWrites(pkg *ir.Package, t *ir.Type, v string) string {
 	case ir.TypeInt, ir.TypeFloat:
 		return v + " != 0"
 	case ir.TypeEnum:
-		if ed, ok := t.Decl.In(pkg).(*ir.EnumDef); ok && ir.PayloadEnum(t) == nil && len(ed.Members) > 0 {
+		if ed, ok := t.Decl.In(pkg).(*ir.EnumDef); ok && ir.PayloadEnum(pkg, t) == nil && len(ed.Members) > 0 {
 			return fmt.Sprintf("%s != %q", v, ed.Members[0].Name)
 		}
 	}
 	if zero := ir.ZeroExpr(t); zero != nil {
 		if z := IRLiteralToGo(pkg, zero); z != "" {
-			if !goComparesNatively(t) {
+			if !goComparesNatively(pkg, t) {
 				return "!" + (&goEqualer{pkg: pkg}).equal(t, v, "("+z+")")
 			}
 			return v + " != (" + z + ")"

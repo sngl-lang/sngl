@@ -192,12 +192,12 @@ func focusShownExprs(pkg *ir.Package, stmts []ir.Stmt, slots []focusSlot) []ir.E
 				if i, ok := static[n]; ok {
 					own := conds
 					if e := focusEnabledField(n); e != nil {
-						if _, known := foldedBool(e.Value); !known && readable(e.Value) {
+						if _, known := foldedBool(pkg, e.Value); !known && readable(e.Value) {
 							own = append(slices.Clip(conds), e.Value)
 						}
 					}
 					if e := focusTabField(n); e != nil {
-						if on, known := foldedBool(e.Value); known && !on {
+						if on, known := foldedBool(pkg, e.Value); known && !on {
 							own = []ir.Expr{&ir.Literal{Type: ir.TypBool, Value: "false"}}
 						} else if !known && readable(e.Value) {
 							own = append(slices.Clip(own), e.Value)
@@ -249,7 +249,7 @@ func focusShownExprs(pkg *ir.Package, stmts []ir.Stmt, slots []focusSlot) []ir.E
 				if e == nil {
 					continue
 				}
-				if _, known := foldedBool(e.Value); !known {
+				if _, known := foldedBool(pkg, e.Value); !known {
 					e.Value = &ir.Literal{Type: ir.TypBool, Value: "true"}
 				}
 			}
@@ -568,7 +568,7 @@ func walkInjectFocused(pkg *ir.Package,
 			if inLoop != nil && nodeEffectiveFocusable(pkg, n) {
 				own := shown
 				if e := focusEnabledField(n); e != nil {
-					if _, known := foldedBool(e.Value); !known {
+					if _, known := foldedBool(pkg, e.Value); !known {
 						own = append(slices.Clip(shown), e.Value)
 					}
 				}
@@ -947,7 +947,7 @@ func nodeEffectiveFocusable(pkg *ir.Package, n *ir.NodeInst) bool {
 		if e == nil {
 			return false
 		}
-		on, known := foldedBool(e.Value)
+		on, known := foldedBool(pkg, e.Value)
 		return on || !known
 	}
 	for _, p := range n.Props {
@@ -979,7 +979,7 @@ func fitHidden(pkg *ir.Package, n *ir.NodeInst) ir.Expr {
 	if e == nil {
 		return nil
 	}
-	if on, known := foldedBool(e); known && !on {
+	if on, known := foldedBool(pkg, e); known && !on {
 		return nil
 	}
 	return deepCloneExpr(e)
@@ -1061,7 +1061,7 @@ func tabsPast(pkg *ir.Package, stmts []ir.Stmt) bool {
 		if n, ok := node.(*ir.NodeInst); ok && nodeEffectiveFocusable(pkg, n) {
 			stops++
 			if e := focusTabField(n); e != nil {
-				if on, known := foldedBool(e.Value); known && !on {
+				if on, known := foldedBool(pkg, e.Value); known && !on {
 					past++
 				}
 			}
@@ -1076,7 +1076,7 @@ func tabsPast(pkg *ir.Package, stmts []ir.Stmt) bool {
 // or bool literals -- what an override's `style.display != ui.Display.none`
 // is once a Style literal's field is read into it, and on C once passEnum has
 // made the members ints. The optimizer folds the rest, after the lowering.
-func foldedBool(e ir.Expr) (value, known bool) {
+func foldedBool(pkg *ir.Package, e ir.Expr) (value, known bool) {
 	switch x := e.(type) {
 	case *ir.Literal:
 		if x.Type != nil && x.Type.Equal(ir.TypBool) {
@@ -1084,7 +1084,7 @@ func foldedBool(e ir.Expr) (value, known bool) {
 		}
 	case *ir.Unary:
 		if x.Op == ast.UnaryNot {
-			v, ok := foldedBool(x.Operand)
+			v, ok := foldedBool(pkg, x.Operand)
 			return !v, ok
 		}
 	case *ir.Binary:
@@ -1094,8 +1094,8 @@ func foldedBool(e ir.Expr) (value, known bool) {
 		if same, ok := sameLiteral(x.Left, x.Right); ok {
 			return same == (x.Op == ast.BinEq), true
 		}
-		l, lok := enumMember(x.Left)
-		r, rok := enumMember(x.Right)
+		l, lok := enumMember(pkg, x.Left)
+		r, rok := enumMember(pkg, x.Right)
 		if !lok || !rok || !x.Left.ExprType().Equal(x.Right.ExprType()) {
 			return false, false
 		}
@@ -1125,9 +1125,9 @@ func sameLiteral(a, b ir.Expr) (same, known bool) {
 }
 
 // enumMember is the member e names, where e names one of a plain enum.
-func enumMember(e ir.Expr) (string, bool) {
+func enumMember(pkg *ir.Package, e ir.Expr) (string, bool) {
 	id, ok := e.(*ir.Ident)
-	if !ok || id.Member == "" || id.Type == nil || id.Type.Kind != ir.TypeEnum || ir.PayloadEnum(id.Type) != nil {
+	if !ok || id.Member == "" || id.Type == nil || id.Type.Kind != ir.TypeEnum || ir.PayloadEnum(pkg, id.Type) != nil {
 		return "", false
 	}
 	return id.Member, true

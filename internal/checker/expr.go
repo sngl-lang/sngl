@@ -331,7 +331,7 @@ func (c *checker) inferUnitLiteral(x *ast.UnitLiteral) ir.Expr {
 	if expected != nil && expected.Kind == ir.TypeOption && len(expected.Elems) == 1 {
 		expected = expected.Elems[0]
 	}
-	ud := ir.UnitDeclOf(expected)
+	ud := ir.UnitDeclOf(c.pkg, expected)
 	if ud == nil {
 		return bad("%s needs a unit type here: a suffix belongs to the unit that declares it, and nothing in this position says which", x.Raw)
 	}
@@ -867,7 +867,7 @@ func (c *checker) inferBinary(x *ast.BinaryExpr) ir.Expr {
 	// literal is the type of what it is being compared with. Only a unit,
 	// because `2 * 3px` would otherwise expect the int the left is.
 	rightExpected := operandExpected
-	if lt := exprType(leftExpr); ir.UnitDeclOf(lt) != nil {
+	if lt := exprType(leftExpr); ir.UnitDeclOf(c.pkg, lt) != nil {
 		rightExpected = lt
 	}
 	// An enum is what the other side of a comparison is expected to be, so
@@ -1926,7 +1926,7 @@ func (c *checker) inferMethodCallOn(sel *ast.SelectExpr, call *ast.CallExpr, rec
 			// `this.add(1)` in a component's own body is `add(1)`: the
 			// instance is the one the call is made in, which a call of a
 			// component method leaves implicit for every target to supply.
-			if comp, ok := fn.RecvDecl().(*ir.Component); ok && isOwnReceiver(receiverExpr, comp) {
+			if comp, ok := fn.RecvDecl(c.pkg).(*ir.Component); ok && isOwnReceiver(receiverExpr, comp) {
 				args = rest
 			}
 		} else if !recvParamStyle && (ir.ReceiverOutsideParams(fn) || fn.OnComponent()) {
@@ -2049,7 +2049,7 @@ func (c *checker) inferMethodCallOn(sel *ast.SelectExpr, call *ast.CallExpr, rec
 // type that declares it: receiver itself, or the struct an `option[Struct]`
 // holds.
 func (c *checker) resolveMethod(receiver *ir.Type, field string) (*ir.Func, *ir.Type, bool) {
-	fn, recv, ok := ir.ResolveMethod(c.scope, receiver, field)
+	fn, recv, ok := ir.ResolveMethod(c.pkg, c.scope, receiver, field)
 	if ok {
 		// The caller reads fn.Return, which an expression body has none of
 		// until it is checked (see lookupMethod).
@@ -4857,7 +4857,7 @@ func (c *checker) refuseReadonlyWrite(target ir.Expr, pos ast.Pos, verb string) 
 	for {
 		switch n := target.(type) {
 		case *ir.Select:
-			if ir.PayloadEnum(n.Operand.ExprType()) != nil && n.AST != nil {
+			if ir.PayloadEnum(c.pkg, n.Operand.ExprType()) != nil && n.AST != nil {
 				operand := exprSpelling(n.AST.Operand)
 				c.error(pos, "%s.%s is read off the member %s holds and cannot be assigned: assign %s a new value", operand, n.Field, operand, operand)
 				return
@@ -6294,7 +6294,7 @@ func implicitIdentity(t *ir.Type) bool {
 	case ir.TypeBool, ir.TypeInt, ir.TypeFloat, ir.TypeString, ir.TypeUnit:
 		return true
 	case ir.TypeEnum:
-		return ir.PayloadEnum(t) == nil
+		return ir.PayloadEnum(nil, t) == nil
 	}
 	return false
 }
@@ -6339,7 +6339,7 @@ func (c *checker) errorNotCallable(x *ast.CallExpr, callee ir.Expr, t *ir.Type) 
 		}
 		// A handle is C's pointer, which C hands out or a cast function
 		// makes; it has no fields a literal could fill either.
-		if ct := ir.CTypeOf(t); ct != nil && ir.CStructOf(t) == nil {
+		if ct := ir.CTypeOf(t); ct != nil && ir.CStructOf(c.pkg, t) == nil {
 			c.error(x.Pos, "cannot convert to %s, a C handle: a handle is made by a cast function, #[c.native(%q, cast)] func f(v T) %s", t, ct.String(), t)
 			return
 		}
@@ -6679,7 +6679,7 @@ func slotFamily(owner *ir.Component, slot *ir.SlotDecl) *ir.Component {
 		}
 		return owner.Family.Raw
 	}
-	return ir.TypeFamily(slot.Content)
+	return ir.TypeFamily(nil, slot.Content)
 }
 
 // slotWant is the tree one population of a slot is held to: what the

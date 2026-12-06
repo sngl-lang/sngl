@@ -64,7 +64,7 @@ func rewriteEnumExpr(pkg *ir.Package, e ir.Expr, memberOrdinal func(*ir.EnumDef,
 	case *ir.Ident:
 		// Bare-member shorthand resolved against context enum. A value of an
 		// enum carrying payloads is no ordinal.
-		if x.Member != "" && ir.PayloadEnum(x.Type) == nil && x.Type != nil && x.Type.Kind == ir.TypeEnum && x.Type.Decl.In(pkg) != nil {
+		if x.Member != "" && ir.PayloadEnum(pkg, x.Type) == nil && x.Type != nil && x.Type.Kind == ir.TypeEnum && x.Type.Decl.In(pkg) != nil {
 			if decl, ok := x.Type.Decl.In(pkg).(*ir.EnumDef); ok {
 				if ord, ok := memberOrdinal(decl, x.Member); ok {
 					return intLiteral(ord)
@@ -170,7 +170,7 @@ func enumFormatted(pkg *ir.Package, c *ir.Call) *ir.EnumDef {
 
 // namedEnum is t's declaration where t is an enum NoEnum makes ordinals of.
 func namedEnum(pkg *ir.Package, t *ir.Type) *ir.EnumDef {
-	if t == nil || t.Kind != ir.TypeEnum || ir.PayloadEnum(t) != nil {
+	if t == nil || t.Kind != ir.TypeEnum || ir.PayloadEnum(pkg, t) != nil {
 		return nil
 	}
 	decl, _ := t.Decl.In(pkg).(*ir.EnumDef)

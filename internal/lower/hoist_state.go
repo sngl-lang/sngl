@@ -191,7 +191,7 @@ func (st *blockState) walk(o *stateOwner, stmts []ir.Stmt, dyn, top bool, host *
 				// An entry's population renders wherever the population it
 				// was handed inserts the entry -- any number of times, as a
 				// node's population does.
-				n.Slots[name].Body = st.walk(o, n.Slots[name].Body, true, false, orHost(entryHost(n, name), host))
+				n.Slots[name].Body = st.walk(o, n.Slots[name].Body, true, false, orHost(entryHost(st.pkg, n, name), host))
 			}
 		}
 	}
@@ -416,7 +416,7 @@ func slotHost(pkg *ir.Package, comp *ir.Component, name string) *ir.Component {
 	}
 	for _, s := range comp.Slots {
 		if s.Name == name {
-			return slotDeclHost(s, comp.Family.In(pkg))
+			return slotDeclHost(pkg, s, comp.Family.In(pkg))
 		}
 	}
 	return comp.Family.In(pkg)
@@ -425,7 +425,7 @@ func slotHost(pkg *ir.Package, comp *ir.Component, name string) *ir.Component {
 // entryHost is the family a population of the entry name, handed to an
 // insertion of in, accepts; nil where the entry names none, which then takes
 // the family of the position the insertion stands in.
-func entryHost(in *ir.SlotInst, name string) *ir.Component {
+func entryHost(pkg *ir.Package, in *ir.SlotInst, name string) *ir.Component {
 	slot := in.Decl
 	if in.Entry != nil {
 		slot = in.Entry
@@ -435,7 +435,7 @@ func entryHost(in *ir.SlotInst, name string) *ir.Component {
 	}
 	for _, e := range slot.Slots {
 		if e.Name == name {
-			return slotDeclHost(e, nil)
+			return slotDeclHost(pkg, e, nil)
 		}
 	}
 	return nil
@@ -449,8 +449,8 @@ func orHost(f, host *ir.Component) *ir.Component {
 	return f
 }
 
-func slotDeclHost(s *ir.SlotDecl, fallback *ir.Component) *ir.Component {
-	if f := ir.TypeFamily(s.Content); f != nil {
+func slotDeclHost(pkg *ir.Package, s *ir.SlotDecl, fallback *ir.Component) *ir.Component {
+	if f := ir.TypeFamily(pkg, s.Content); f != nil {
 		return f
 	}
 	return fallback

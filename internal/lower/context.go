@@ -758,7 +758,7 @@ func (l *contextLowerer) visit(n ir.Node, s ir.DynScope) (ir.Node, error) {
 		// A test body's override: the walk binds it over what follows. The
 		// argument naming the context becomes the name, since a read would
 		// outlive the pass and a test lowering needs only which context it was.
-		if i, ctx := ir.SetContextArg(x.Call); ctx != nil {
+		if i, ctx := ir.SetContextArg(l.pkg, x.Call); ctx != nil {
 			x.Call.Args[i].Value = &ir.Literal{Type: ir.TypString, Value: ctx.Name}
 		}
 

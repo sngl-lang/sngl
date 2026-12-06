@@ -470,7 +470,7 @@ func TestIrLiteral(t *testing.T) {
 		{nil, "null", ir.TypeNull},
 	}
 	for _, tc := range tests {
-		lit := irLiteral(tc.val, nil)
+		lit := irLiteral(nil, tc.val, nil)
 		if lit == nil {
 			t.Errorf("irLiteral(%v) returned nil", tc.val)
 			continue

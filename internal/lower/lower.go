@@ -524,7 +524,7 @@ func reachableForeignFuncs(pkg *ir.Package) []*ir.Func {
 			case *ir.Call:
 				visit(x.Func.In(pkg))
 			case *ir.StructLit:
-				visit(ir.ReleaseOf(x.Type))
+				visit(ir.ReleaseOf(pkg, x.Type))
 			case *ir.Ident:
 				// Held as a value -- handed to a func-typed prop, stored in a
 				// record -- a function is as much the program's as one it
@@ -545,7 +545,7 @@ func reachableForeignFuncs(pkg *ir.Package) []*ir.Func {
 		walk(fn.Block)
 		// Lowering releases what the program allocates, so an owned type's
 		// release is called as surely as the function that made the value.
-		visit(ir.ReleaseOf(fn.Return))
+		visit(ir.ReleaseOf(pkg, fn.Return))
 	}
 	for _, c := range pkg.Components {
 		walk(c.Stmts)

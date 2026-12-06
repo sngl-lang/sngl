@@ -45,22 +45,22 @@ func UnitBases(u *ir.UnitDef) []*ir.UnitSuffix { return u.Bases() }
 // multi-base unit (left preferred), or (nil, false) when neither is.
 // Used by GoIRContext.Binary to decide whether to expand a binary op
 // component-wise over a unit struct's base fields.
-func multiBaseUnitOperand(l, r ir.Expr) (*ir.UnitDef, bool) {
-	if ud := unitDeclOf(l.ExprType()); ud != nil && ClassifyUnit(ud) == UnitMultiBase {
+func multiBaseUnitOperand(pkg *ir.Package, l, r ir.Expr) (*ir.UnitDef, bool) {
+	if ud := unitDeclOf(pkg, l.ExprType()); ud != nil && ClassifyUnit(ud) == UnitMultiBase {
 		return ud, true
 	}
-	if ud := unitDeclOf(r.ExprType()); ud != nil && ClassifyUnit(ud) == UnitMultiBase {
+	if ud := unitDeclOf(pkg, r.ExprType()); ud != nil && ClassifyUnit(ud) == UnitMultiBase {
 		return ud, true
 	}
 	return nil, false
 }
 
 // unitDeclOf extracts the UnitDef from a unit-typed ir.Type, or nil.
-func unitDeclOf(t *ir.Type) *ir.UnitDef { return ir.UnitDeclOf(t) }
+func unitDeclOf(pkg *ir.Package, t *ir.Type) *ir.UnitDef { return ir.UnitDeclOf(pkg, t) }
 
 // isMultiBaseUnitType reports whether t is a multi-base unit type.
-func isMultiBaseUnitType(t *ir.Type) bool {
-	ud := unitDeclOf(t)
+func isMultiBaseUnitType(pkg *ir.Package, t *ir.Type) bool {
+	ud := unitDeclOf(pkg, t)
 	return ud != nil && ClassifyUnit(ud) == UnitMultiBase
 }
 
@@ -93,12 +93,12 @@ func EmitUnitTypeDecls(units []*ir.UnitDef) string {
 //   - duration literals lower to a sum of (count * time.Unit) terms.
 //   - single-base scalar units lower to TypeName(value * factor).
 //   - multi-base units lower to TypeName{<base>: value * factor}.
-func LowerUnitLiteralGo(lit *ir.Literal) (string, bool) {
+func LowerUnitLiteralGo(pkg *ir.Package, lit *ir.Literal) (string, bool) {
 	mag, base, ok := ir.UnitMagnitude(lit)
 	if !ok {
 		return "", false
 	}
-	ud := ir.UnitDeclOf(lit.Type)
+	ud := ir.UnitDeclOf(pkg, lit.Type)
 	val := ir.FormatUnitMagnitude(mag)
 	switch ClassifyUnit(ud) {
 	case UnitDuration:
@@ -222,7 +222,7 @@ func LowerBindInit(pkg *ir.Package, t *ir.Type, init ir.Expr, gc *GoIRContext) s
 		if out, ok := LowerTypedLiteralGo(lit, v.Type); ok {
 			return out
 		}
-		if out, ok := LowerUnitLiteralGo(lit); ok {
+		if out, ok := LowerUnitLiteralGo(pkg, lit); ok {
 			return out
 		}
 	}
@@ -260,7 +260,7 @@ func goScalarUnitScale(pkg *ir.Package, n *ir.Binary, left, right string) (strin
 	if n.Op != ast.BinMul && n.Op != ast.BinDiv {
 		return "", false
 	}
-	ud, scalar, unitLeft := scaledUnit(n)
+	ud, scalar, unitLeft := scaledUnit(pkg, n)
 	if ud == nil {
 		return "", false
 	}
@@ -289,13 +289,13 @@ func goScalarUnitScale(pkg *ir.Package, n *ir.Binary, left, right string) (strin
 // scaledUnit is the single-base unit or duration one operand of n holds when
 // the other is a plain number, that number, and whether the unit is on the
 // left.
-func scaledUnit(n *ir.Binary) (*ir.UnitDef, ir.Expr, bool) {
+func scaledUnit(pkg *ir.Package, n *ir.Binary) (*ir.UnitDef, ir.Expr, bool) {
 	numeric := func(e ir.Expr) bool {
 		t := e.ExprType()
 		return t != nil && (t.Kind == ir.TypeInt || t.Kind == ir.TypeFloat)
 	}
 	single := func(e ir.Expr) *ir.UnitDef {
-		if ud := unitDeclOf(e.ExprType()); ud != nil && ClassifyUnit(ud) != UnitMultiBase {
+		if ud := unitDeclOf(pkg, e.ExprType()); ud != nil && ClassifyUnit(ud) != UnitMultiBase {
 			return ud
 		}
 		return nil

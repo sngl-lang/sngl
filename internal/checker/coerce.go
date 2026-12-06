@@ -108,7 +108,7 @@ func primitiveConvertible(from, target *ir.Type) bool {
 		return true // reported where it went wrong; nothing more to say
 	}
 	// A value holding a payload has no one scalar to be: it is matched.
-	if ir.PayloadEnum(from) != nil || ir.PayloadEnum(target) != nil {
+	if ir.PayloadEnum(nil, from) != nil || ir.PayloadEnum(nil, target) != nil {
 		return from.Equal(target)
 	}
 	fromStr, targetStr := ir.StringReprStruct(from), ir.StringReprStruct(target)
@@ -161,7 +161,7 @@ func multiBaseUnitCast(from, target *ir.Type) *ir.UnitDef {
 	if from.IsSingleBaseUnit() {
 		return nil
 	}
-	return ir.UnitDeclOf(from)
+	return ir.UnitDeclOf(nil, from)
 }
 
 // baseNameList spells a unit's bases as the member reads that replace a cast.

@@ -230,7 +230,7 @@ func (c *checker) unsatisfied(t, constraint *ir.Type, bindings map[string]*ir.Ty
 		}
 		return ""
 	case ir.BuiltinMethodsOf:
-		methods := ir.ConstraintMethods(constraint)
+		methods := ir.ConstraintMethods(c.pkg, constraint)
 		for _, name := range slices.Sorted(maps.Keys(methods)) {
 			if why := c.methodUnsatisfied(t, methods[name], bindings); why != "" {
 				return why
@@ -284,7 +284,7 @@ func (c *checker) methodUnsatisfied(t *ir.Type, want *ir.Func, bindings map[stri
 	if _, _, ok := c.resolveMethod(t, want.Name); !ok {
 		return fmt.Sprintf("it has no method %q", want.Name)
 	}
-	fn, params, result, _ := ir.MethodParams(c.scope, t, want.Name)
+	fn, params, result, _ := ir.MethodParams(c.pkg, c.scope, t, want.Name)
 	for _, p := range want.Params {
 		q := ir.ParamNamed(params, p.Name)
 		if q == nil {

@@ -66,7 +66,7 @@ func ownsSeen(pkg *ir.Package, t *ir.Type, seen map[ir.Symbol]bool, strs bool) b
 			}
 		}
 	case ir.TypeEnum:
-		ed := ir.PayloadEnum(t)
+		ed := ir.PayloadEnum(pkg, t)
 		if ed == nil || seen[ed] {
 			return ed != nil
 		}
@@ -206,9 +206,9 @@ func (c *Context) ownHelper(t *ir.Type, op string) string {
 		b.WriteString("\tif (v.ok) {\n")
 		each(t.Elems[0], "v.value")
 		b.WriteString("\t}\n")
-	case ir.PayloadEnum(t) != nil:
+	case ir.PayloadEnum(c.Ctx.Pkg, t) != nil:
 		b.WriteString("\tswitch (v.tag) {\n")
-		for i, m := range ir.PayloadEnum(t).Members {
+		for i, m := range ir.PayloadEnum(c.Ctx.Pkg, t).Members {
 			if pt := ir.MemberPayload(t, m.Name); holds(pt) {
 				fmt.Fprintf(&b, "\tcase %d:\n", i)
 				each(pt, "v."+Local(m.Name))

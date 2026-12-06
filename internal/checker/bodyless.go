@@ -227,7 +227,7 @@ func (c *checker) emittedFamily(host *ir.Component) *ir.Component {
 	if host == nil || !host.Bodyless {
 		return nil
 	}
-	f := ir.RestSlotFamily(host)
+	f := ir.RestSlotFamily(c.pkg, host)
 	if f == nil || f == host || !c.overridesOf(f).Any() {
 		return nil
 	}

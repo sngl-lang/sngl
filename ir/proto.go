@@ -61,7 +61,7 @@ func (m *EnumMember) ProtoNumber(i int) int {
 // ProtoCall reports the request and response types of a call of grpc.call
 // or grpc.stream.
 func ProtoCall(c *Call) (req, resp *Type, ok bool) {
-	if c == nil || !IsGRPC(c.Func.Raw) || PayloadEnum(c.Type) == nil {
+	if c == nil || !IsGRPC(c.Func.Raw) || PayloadEnum(nil, c.Type) == nil {
 		return nil, nil, false
 	}
 	if c.Func.Raw.Intrinsic == GRPCStreamIntrinsic {
@@ -127,7 +127,7 @@ func protoKindOf(t *Type, marked ProtoKind) ProtoKind {
 		return ProtoDouble
 	case t.Kind == TypeString:
 		return ProtoString
-	case t.Kind == TypeEnum && PayloadEnum(t) != nil:
+	case t.Kind == TypeEnum && PayloadEnum(nil, t) != nil:
 		return ProtoOneof
 	case t.Kind == TypeEnum:
 		return ProtoEnum
@@ -192,7 +192,7 @@ func protoProblem(t *Type, seen map[string]bool, open bool) string {
 	numbers := map[int]string{}
 	for _, f := range fields {
 		pf := protoField(t, f)
-		if e := codecUnwrap(f.Type); PayloadEnum(e) != nil {
+		if e := codecUnwrap(f.Type); PayloadEnum(nil, e) != nil {
 			if pf.Number != 0 {
 				return fmt.Sprintf("field %s of %s, a oneof, which #[grpc.field] numbers: its members carry the numbers", f.Name, sd.DisplayName())
 			}
@@ -236,7 +236,7 @@ func oneofProblem(e *Type, numbers map[int]string, seen map[string]bool, open bo
 			return fmt.Sprintf("%s and member %s of %s, both numbered %d", prev, m.Name, e, m.Oneof.Number)
 		}
 		numbers[m.Oneof.Number] = m.Name
-		if u := codecUnwrap(pt); u != nil && (u.Kind == TypeOption || u.Kind == TypeList || u.Kind == TypeMap || PayloadEnum(u) != nil) {
+		if u := codecUnwrap(pt); u != nil && (u.Kind == TypeOption || u.Kind == TypeList || u.Kind == TypeMap || PayloadEnum(nil, u) != nil) {
 			return fmt.Sprintf("member %s of %s carries %s, which a oneof cannot hold", m.Name, e, pt)
 		}
 		if p := protoFieldProblem(pt, m.Oneof.Kind, seen, open); p != "" {
@@ -272,7 +272,7 @@ func protoFieldProblem(t *Type, marked ProtoKind, seen map[string]bool, open boo
 		if marked != "" && marked != want && !(t.Kind == TypeString && marked == ProtoBytes) {
 			return fmt.Sprintf("a %s, which is not written as %s", t, marked)
 		}
-		if PayloadEnum(t) != nil {
+		if PayloadEnum(nil, t) != nil {
 			return fmt.Sprintf("%s, an enum whose members carry payloads, which is a oneof only as a message's own field", t)
 		}
 		if t.Kind == TypeEnum {

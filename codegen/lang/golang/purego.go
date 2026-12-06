@@ -81,7 +81,7 @@ func puregoType(pkg *ir.Package, t *ir.Type, alias *ir.Alias) (string, error) {
 		if sd, ok := t.Decl.In(pkg).(*ir.StructDef); ok && sd.Foreign.C != nil && !sd.IsCStruct() && sd.Foreign.C.Ptr > 0 {
 			return "unsafe.Pointer", nil
 		}
-		if ir.CStructOf(t) != nil {
+		if ir.CStructOf(pkg, t) != nil {
 			return "", fmt.Errorf("purego crosses no C struct by value (%s)", t)
 		}
 	case ir.TypeRef:

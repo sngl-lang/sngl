@@ -62,7 +62,7 @@ func (c *checker) checkMatch(m *ast.Match, isExpr bool) ir.MatchArms {
 	expected := c.expected
 	subject, read := c.matchSubject(m)
 	subjType := exprType(subject)
-	if ed := ir.PayloadEnum(optionElem(subjType)); ed != nil {
+	if ed := ir.PayloadEnum(c.pkg, optionElem(subjType)); ed != nil {
 		return c.checkMemberMatch(m, isExpr, expected, read, subjType, ed)
 	}
 	known := subject == nil || (subjType != nil && subjType.Kind != ir.TypeInvalid)

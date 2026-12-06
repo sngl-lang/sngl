@@ -4247,7 +4247,7 @@ func (c *checker) checkFuncBody(fn *ir.Func) {
 	// bind `this` for one that names it. Only a written body: resolving the
 	// receiver here would trip the map-key comparability check on an abstract
 	// key type.
-	_, onComponent := fn.RecvDecl().(*ir.Component)
+	_, onComponent := fn.RecvDecl(c.pkg).(*ir.Component)
 	if onComponent && fn.AST != nil && (fn.AST.Body != nil || fn.AST.Block.IsDefined()) && fn.IsMethod() && len(fn.RecvTypeParams) > 0 &&
 		!slices.ContainsFunc(fn.Params, func(p *ir.Param) bool { return p.Name == ir.ReceiverParam }) {
 		// Kept on the declaration as well as in the scope: the body names it,
@@ -5485,7 +5485,7 @@ func (c *checker) reportHandleCallDefaults() {
 		if len(call.Args) == 0 || call.Args[0].Name != "" {
 			return nil
 		}
-		comp := call.Func.In(c.pkg).RecvDecl().(*ir.Component)
+		comp := call.Func.In(c.pkg).RecvDecl(c.pkg).(*ir.Component)
 		if isOwnReceiver(call.Args[0].Value, comp) {
 			return nil
 		}
@@ -5562,7 +5562,7 @@ func readsComponent(e ir.Expr, comp *ir.Component) string {
 				}
 			}
 		case *ir.Call:
-			if x.Func.Raw != nil && x.Func.Raw.RecvDecl() == ir.Symbol(comp) {
+			if x.Func.Raw != nil && x.Func.Raw.RecvDecl(nil) == ir.Symbol(comp) {
 				what = fmt.Sprintf("%q", x.Func.Raw.Name)
 			}
 		}

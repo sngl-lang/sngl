@@ -136,7 +136,7 @@ func (b *builtinMethods) visit(root any) error {
 		// The call may name the checked function -- a body spliced from the
 		// library does -- and what is renamed and listed is the build's.
 		call.Func = ir.RefTo(ir.Of(b.pkg, call.Func.In(b.pkg)))
-		if !promotableBuiltinMethod(call.Func.In(b.pkg)) || b.promoted[call.Func.In(b.pkg)] {
+		if !promotableBuiltinMethod(b.pkg, call.Func.In(b.pkg)) || b.promoted[call.Func.In(b.pkg)] {
 			return nil
 		}
 		fn := call.Func.In(b.pkg)
@@ -166,7 +166,7 @@ func (b *builtinMethods) rewrite(e ir.Expr) (ir.Expr, error) {
 	// A call made from a name the scope answered -- BoundCall's, below --
 	// names the checked function; the build's is what is inlined or listed.
 	call.Func = ir.RefTo(ir.Of(b.pkg, call.Func.In(b.pkg)))
-	if formatted, ok := ir.BoundCall(b.scope, call); ok {
+	if formatted, ok := ir.BoundCall(b.pkg, b.scope, call); ok {
 		return b.rewrite(formatted)
 	}
 	// An enum's or a unit's format the compiler declared is declared by no
@@ -174,7 +174,7 @@ func (b *builtinMethods) rewrite(e ir.Expr) (ir.Expr, error) {
 	if ir.IsDefaultFormat(call.Func.In(b.pkg)) && len(call.Args) == 1 {
 		return &ir.Conversion{Type: call.Type, Operand: call.Args[0].Value}, nil
 	}
-	if promotableBuiltinMethod(call.Func.In(b.pkg)) || b.frozen && inlinableBuiltinMethod(call.Func.In(b.pkg)) {
+	if promotableBuiltinMethod(b.pkg, call.Func.In(b.pkg)) || b.frozen && inlinableBuiltinMethod(b.pkg, call.Func.In(b.pkg)) {
 		if inlined := inlineSettled(b.pkg, call, 0); inlined != nil {
 			return inlined, nil
 		}
@@ -250,7 +250,7 @@ func (b *builtinMethods) packTypes() {
 	_ = ir.Walk(b.pkg, func(n ir.Node) error {
 		// A literal names its declaration as well as its type.
 		if lit, ok := n.(*ir.StructLit); ok && (lit.Def.In(b.pkg) == nil || lit.Def.In(b.pkg).Builtin == ir.BuiltinFormatArgs) {
-			if sd := ir.AnonStructDef(lit.Type); sd != nil {
+			if sd := ir.AnonStructDef(b.pkg, lit.Type); sd != nil {
 				lit.Def = ir.RefTo(sd)
 			}
 		}
@@ -272,7 +272,7 @@ func (b *builtinMethods) packType(t *ir.Type) *ir.Type {
 		return out
 	}
 	x := t.Elems[0]
-	fields, ok := ir.FormatArgsFields(b.scope, x)
+	fields, ok := ir.FormatArgsFields(b.pkg, b.scope, x)
 	if !ok || x.HasTypeParam() {
 		return t
 	}
@@ -492,17 +492,17 @@ func constValue(e ir.Expr) (any, bool) {
 // promotableBuiltinMethod reports whether fn is a method a library wrote, with
 // a body, for a builtin type that takes no type parameters, in a package this
 // build copied.
-func promotableBuiltinMethod(fn *ir.Func) bool {
-	return fn != nil && !fn.Frozen && inlinableBuiltinMethod(fn)
+func promotableBuiltinMethod(pkg *ir.Package, fn *ir.Func) bool {
+	return fn != nil && !fn.Frozen && inlinableBuiltinMethod(pkg, fn)
 }
 
 // inlinableBuiltinMethod is promotableBuiltinMethod in any package, the
 // library's frozen one included: inlining copies the body and writes none.
-func inlinableBuiltinMethod(fn *ir.Func) bool {
+func inlinableBuiltinMethod(pkg *ir.Package, fn *ir.Func) bool {
 	if fn == nil || fn.PkgPath() == "" || fn.Intrinsic != "" || len(fn.Block) == 0 ||
 		len(fn.RecvTypeParams) > 0 || len(fn.TypeParams) > 0 || fn.RecvParam != nil {
 		return false
 	}
-	sd, ok := fn.RecvDecl().(*ir.StructDef)
+	sd, ok := fn.RecvDecl(pkg).(*ir.StructDef)
 	return ok && (sd.Builtin != "" || sd.Intrinsic != "") && len(sd.TypeParams) == 0
 }

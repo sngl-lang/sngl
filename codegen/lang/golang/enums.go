@@ -16,8 +16,8 @@ import (
 // which no payload field -- an exported member name -- can collide with. An
 // enum carrying nothing is its member's name, as it always was.
 func init() {
-	codegen.RegisterIntrinsic(langGo, ir.EnumIsIntrinsic, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
-		return "(" + tr(args[0]) + ".tag == " + enumTag(args[0].ExprType(), enumMemberArg(args)) + ")", nil
+	codegen.RegisterIntrinsic(langGo, ir.EnumIsIntrinsic, func(pkg *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+		return "(" + tr(args[0]) + ".tag == " + enumTag(pkg, args[0].ExprType(), enumMemberArg(args)) + ")", nil
 	})
 	codegen.RegisterIntrinsic(langGo, ir.EnumPayloadIntrinsic, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		return tr(args[0]) + "." + ExportName(enumMemberArg(args)), nil
@@ -32,8 +32,8 @@ func enumMemberArg(args []ir.Expr) string {
 }
 
 // enumTag is the tag of t's member called name.
-func enumTag(t *ir.Type, name string) string {
-	ed := ir.PayloadEnum(t)
+func enumTag(pkg *ir.Package, t *ir.Type, name string) string {
+	ed := ir.PayloadEnum(pkg, t)
 	return strconv.Itoa(ed.MemberIndex(name))
 }
 
@@ -59,7 +59,7 @@ func EmitEnumTypeDecls(pkg *ir.Package, enums []*ir.EnumDef) string {
 
 // enumLitGo is the value a literal or a member Ident of a payload enum builds.
 func enumLitGo(pkg *ir.Package, t *ir.Type, member, payload string) string {
-	tag := enumTag(t, member)
+	tag := enumTag(pkg, t, member)
 	if payload == "" {
 		return IRTypeToGo(pkg, t) + "{tag: " + tag + "}"
 	}
@@ -73,5 +73,5 @@ func enumLitGo(pkg *ir.Package, t *ir.Type, member, payload string) string {
 func enumSelectGo(pkg *ir.Package, t *ir.Type, member, operand string) string {
 	goT := IRTypeToGo(pkg, t)
 	payload := IRTypeToGo(pkg, ir.MemberPayload(t, member))
-	return "func(e " + goT + ") *" + payload + " { if e.tag == " + enumTag(t, member) + " { return &e." + ExportName(member) + " }; return nil }(" + operand + ")"
+	return "func(e " + goT + ") *" + payload + " { if e.tag == " + enumTag(pkg, t, member) + " { return &e." + ExportName(member) + " }; return nil }(" + operand + ")"
 }

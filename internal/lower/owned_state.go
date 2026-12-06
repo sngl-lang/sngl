@@ -776,7 +776,7 @@ func (st *ownedStateRun) findAliases(root any) {
 	_ = ir.Walk(root, func(n ir.Node) error {
 		if lv, ok := n.(*ir.LocalVar); ok && lv.Sym != nil && !st.owned[lv.Sym] {
 			st.locals[lv.Sym] = true
-			if ir.RetainOf(lv.Type) != nil && st.holderRead(lv.Init) {
+			if ir.RetainOf(st.pkg, lv.Type) != nil && st.holderRead(lv.Init) {
 				st.aliases[lv.Sym] = true
 			}
 		}
@@ -818,12 +818,12 @@ func (st *ownedStateRun) stored(e ir.Expr) ir.Expr {
 		}
 		return x
 	case *ir.Conversion:
-		if ir.RetainOf(x.Type) == nil {
+		if ir.RetainOf(st.pkg, x.Type) == nil {
 			x.Operand = st.stored(x.Operand)
 			return x
 		}
 	}
-	rt := ir.RetainOf(e.ExprType())
+	rt := ir.RetainOf(st.pkg, e.ExprType())
 	if rt == nil || !st.holderRead(e) {
 		return e
 	}
@@ -963,7 +963,7 @@ func (st *ownedStateRun) retainedIn(c *ir.Component, s ir.Stmt) (pre, post []ir.
 			return nil
 		}
 		for i := range call.Args {
-			p := call.ParamFor(i)
+			p := call.ParamFor(st.pkg, i)
 			arg := call.Args[i].Value
 			if p == nil || p.Transfer != ir.TransferRetains || !isAllocation(arg) {
 				continue

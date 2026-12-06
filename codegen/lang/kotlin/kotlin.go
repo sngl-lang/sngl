@@ -31,7 +31,7 @@ func (t *Translator) GenerateIdentifier(name *ir.Ident) string {
 func (t *Translator) TranslateIRLiteral(pkg *ir.Package, e ir.Expr) string {
 	switch n := e.(type) {
 	case *ir.Literal:
-		return translateIRLiteral(n)
+		return translateIRLiteral(pkg, n)
 	case *ir.MapLitIR:
 		return IRLiteralToKt(pkg, n)
 	case *ir.ListLit:

@@ -346,7 +346,7 @@ func cloneComponent(pkg *ir.Package, comp *ir.Component, name string, body []ir.
 	for i, f := range comp.Funcs {
 		cf := cloneFuncShallow(f)
 		cf.Block = deepCloneStmts(f.Block)
-		if cf.RecvDecl() == ir.Symbol(comp) {
+		if cf.RecvDecl(pkg) == ir.Symbol(ir.RefTo(comp).In(pkg)) {
 			cf.Receiver = out.SymType()
 		}
 		// A method's `this` (ReceiverParam) names the copy too.

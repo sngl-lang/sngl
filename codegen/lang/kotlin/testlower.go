@@ -182,7 +182,7 @@ func lowerTestStmt(s ir.Stmt, surf TestSurface, compRecvs map[string]bool, ctxCo
 		if n.Init != nil {
 			return []string{surf.translator().LocalVarText(n, lowerTestExpr(n.Init, surf, compRecvs))}
 		}
-		if ir.PayloadEnum(n.Type) != nil {
+		if ir.PayloadEnum(surf.Pkg, n.Type) != nil {
 			return []string{fmt.Sprintf("var %s: %s = null", n.Name, IRTypeToKt(surf.Pkg, n.Type))}
 		}
 		return []string{fmt.Sprintf("var %s = null", n.Name)}
@@ -531,7 +531,7 @@ func lowerTestExpr(e ir.Expr, surf TestSurface, compRecvs map[string]bool) strin
 		if n.Op == ast.BinEq || n.Op == ast.BinNeq {
 			left, right = comparableList(n.Left, left), comparableList(n.Right, right)
 		}
-		left, right = literalAs(n.Left, n.Right, left), literalAs(n.Right, n.Left, right)
+		left, right = literalAs(surf.Pkg, n.Left, n.Right, left), literalAs(surf.Pkg, n.Right, n.Left, right)
 		return arith(n, "("+left+" "+n.Op.String()+" "+right+")")
 	case *ir.Unary:
 		if n.Op == ast.UnaryNot {
@@ -548,7 +548,7 @@ func lowerTestExpr(e ir.Expr, surf TestSurface, compRecvs map[string]bool) strin
 		case ir.TypeNull:
 			return "null"
 		case ir.TypeInt, ir.TypeFloat:
-			return ktLiteral(n)
+			return ktLiteral(surf.Pkg, n)
 		}
 		return n.Value
 	case *ir.Ident:
@@ -560,7 +560,7 @@ func lowerTestExpr(e ir.Expr, surf TestSurface, compRecvs map[string]bool) strin
 		if id, ok := n.Operand.(*ir.Ident); ok && compRecvs[id.Name] {
 			return id.Name + "." + SafeIdent(n.Field)
 		}
-		if t := n.Operand.ExprType(); ir.PayloadEnum(t) != nil {
+		if t := n.Operand.ExprType(); ir.PayloadEnum(surf.Pkg, t) != nil {
 			return "(" + lowerTestExpr(n.Operand, surf, compRecvs) + " as? " + enumVariant(surf.Pkg, t, n.Field) + ")?.value"
 		}
 		return lowerTestExpr(n.Operand, surf, compRecvs) + "." + selectField(n)

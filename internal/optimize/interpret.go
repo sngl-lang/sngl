@@ -44,7 +44,7 @@ func irFromValue(pkg *ir.Package, val any, typ *ir.Type) ir.Expr {
 		}
 	}
 	if amounts, ok := interp.UnitAmounts(val); ok {
-		return unitValueExpr(amounts, typ)
+		return unitValueExpr(pkg, amounts, typ)
 	}
 	if l, ok := val.(constLambda); ok {
 		return ir.CloneExprSharingDecls(l.lam)
@@ -56,10 +56,10 @@ func irFromValue(pkg *ir.Package, val any, typ *ir.Type) ir.Expr {
 		// A payload enum's value is the literal naming its member, as it is
 		// written: `{ok=2}`, or the member's Ident where it carries nothing.
 		t := typ
-		if ir.PayloadEnum(t) == nil {
+		if ir.PayloadEnum(pkg, t) == nil {
 			t = v.Type
 		}
-		if ir.PayloadEnum(t) == nil {
+		if ir.PayloadEnum(pkg, t) == nil {
 			return nil
 		}
 		pt := ir.MemberPayload(t, v.Member)
@@ -72,7 +72,7 @@ func irFromValue(pkg *ir.Package, val any, typ *ir.Type) ir.Expr {
 		}
 		return &ir.StructLit{Type: t, Fields: []ir.FieldInit{{Name: v.Member, Value: payload}}}
 	case bool, int, uint64, float64, string:
-		if lit := irLiteral(v, typ); lit != nil {
+		if lit := irLiteral(pkg, v, typ); lit != nil {
 			return lit
 		}
 		return nil
@@ -96,7 +96,7 @@ func irFromValue(pkg *ir.Package, val any, typ *ir.Type) ir.Expr {
 			ft := structFieldType(sd, f.Name)
 			// A payload enum's literal names its member, whose type is the
 			// member's payload: no struct declares it as a field.
-			if ir.PayloadEnum(t) != nil {
+			if ir.PayloadEnum(pkg, t) != nil {
 				ft = ir.MemberPayload(t, f.Name)
 			}
 			for _, d := range declared {
@@ -525,8 +525,8 @@ func (ctx *evalCtx) interpEnv() *interp.Env {
 // unitValueExpr spells a unit value back as the sum of a literal per base it
 // carries, in the order the unit declares them: `3px + 2em`. A value carrying
 // none is the zero in the first base. Nil when typ is no unit to spell it in.
-func unitValueExpr(amounts map[string]float64, typ *ir.Type) ir.Expr {
-	ud := ir.UnitDeclOf(typ)
+func unitValueExpr(pkg *ir.Package, amounts map[string]float64, typ *ir.Type) ir.Expr {
+	ud := ir.UnitDeclOf(pkg, typ)
 	if ud == nil {
 		return nil
 	}

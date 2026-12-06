@@ -32,7 +32,7 @@ func foldUnprovidedContexts(pkg *ir.Package, _ Features, _ Options) error {
 				provided[x.Ref.In(pkg)] = true
 			case *ir.Call:
 				// A test's override provides it for the statements after it.
-				if _, ctx := ir.SetContextArg(x); ctx != nil {
+				if _, ctx := ir.SetContextArg(pkg, x); ctx != nil {
 					provided[ctx] = true
 				}
 			}

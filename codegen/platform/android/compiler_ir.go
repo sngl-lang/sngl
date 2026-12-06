@@ -416,7 +416,7 @@ func bindFor(pkg *ir.Package, name string, typ *ir.Type, init ir.Expr) irAndroid
 		init:   initVal,
 		initEx: initEx,
 		isList: isList,
-		sealed: ir.PayloadEnum(typ) != nil,
+		sealed: ir.PayloadEnum(pkg, typ) != nil,
 	}
 }
 

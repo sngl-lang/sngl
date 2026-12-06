@@ -205,9 +205,9 @@ func (d *dataFamilies) slotList(n *ir.NodeInst, slot *ir.SlotDecl, depth int) ir
 		d.rec = d.rec.Substitute(bindings)
 	}
 	// The family is read off a type, which names the checked declaration
-	// where the slot is a shared component's; the members are compared as
-	// the build holds them.
-	elems := d.elems(ir.RefTo(ir.TypeFamily(slot.Content)).In(d.pkg), pop, depth)
+	// where the slot is a shared component's, so it is read under the build:
+	// the members are compared as the build holds them.
+	elems := d.elems(ir.TypeFamily(d.pkg, slot.Content), pop, depth)
 	rec := d.rec
 	d.rec = outer
 	if d.err != nil {

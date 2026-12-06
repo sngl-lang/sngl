@@ -43,7 +43,7 @@ func CodecCall(c *Call) (*Type, CodecFormat, bool) {
 	}
 	switch c.Func.Raw.Intrinsic {
 	case JSONDecodeIntrinsic:
-		if PayloadEnum(c.Type) == nil {
+		if PayloadEnum(nil, c.Type) == nil {
 			return nil, 0, false
 		}
 		return MemberPayload(c.Type, "ok"), CodecJSON, true
@@ -338,7 +338,7 @@ func jsonProblem(t *Type, seen map[string]bool, open bool) string {
 }
 
 func enumProblem(t *Type) string {
-	if PayloadEnum(t) != nil {
+	if PayloadEnum(nil, t) != nil {
 		return fmt.Sprintf("%s, an enum whose members carry payloads, which has no JSON form yet", t)
 	}
 	ed, ok := t.Decl.Raw.(*EnumDef)

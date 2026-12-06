@@ -28,7 +28,7 @@ func lowerEnumReads(pkg *ir.Package, _ Features, _ Options) error {
 			if !isNullLit(other) {
 				read, other = x.Right, x.Left
 			}
-			sel, ok := enumMemberSelect(read)
+			sel, ok := enumMemberSelect(pkg, read)
 			if !ok || !isNullLit(other) {
 				return e, nil
 			}
@@ -41,7 +41,7 @@ func lowerEnumReads(pkg *ir.Package, _ Features, _ Options) error {
 			if !ir.IsOptionUnwrap(x) {
 				return e, nil
 			}
-			if sel, ok := enumMemberSelect(x.Operand); ok {
+			if sel, ok := enumMemberSelect(pkg, x.Operand); ok {
 				return ir.EnumPayloadRead(sel.Operand, sel.Field), nil
 			}
 		}
@@ -50,9 +50,9 @@ func lowerEnumReads(pkg *ir.Package, _ Features, _ Options) error {
 }
 
 // enumMemberSelect is e as a payload enum's selector read.
-func enumMemberSelect(e ir.Expr) (*ir.Select, bool) {
+func enumMemberSelect(pkg *ir.Package, e ir.Expr) (*ir.Select, bool) {
 	sel, ok := e.(*ir.Select)
-	if !ok || ir.PayloadEnum(sel.Operand.ExprType()) == nil {
+	if !ok || ir.PayloadEnum(pkg, sel.Operand.ExprType()) == nil {
 		return nil, false
 	}
 	return sel, true

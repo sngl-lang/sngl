@@ -889,7 +889,7 @@ func (x *indexer) argParam(v *ir.Call, name string) *ir.Param {
 	}
 	for _, a := range v.Args {
 		if t := a.Value.ExprType(); ir.IsFormatArgs(t) {
-			fn, param := ir.FormatArgDecl(x.pkg.Symbols.Root, t, name)
+			fn, param := ir.FormatArgDecl(x.pkg, x.pkg.Symbols.Root, t, name)
 			if param != nil {
 				x.members(fn)
 			}

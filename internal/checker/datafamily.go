@@ -36,7 +36,7 @@ func (c *checker) bindDataFamily(comp *ir.Component) {
 	}
 	var shows []*ir.SlotDecl
 	for _, slot := range comp.Slots {
-		f := ir.TypeFamily(slot.Content)
+		f := ir.TypeFamily(c.pkg, slot.Content)
 		if f == nil || !f.Data || f.Record.In(c.pkg) == nil {
 			continue
 		}
@@ -128,7 +128,7 @@ func (c *checker) refuseDataSlotInsertion(pos ast.Pos, slot *ir.SlotDecl) bool {
 	if slot == nil || slot.Values == nil {
 		return false
 	}
-	c.error(pos, "slot %q is a list of %s, read as a value and never inserted", slot.Name, ir.TypeFamily(slot.Content).Name)
+	c.error(pos, "slot %q is a list of %s, read as a value and never inserted", slot.Name, ir.TypeFamily(c.pkg, slot.Content).Name)
 	return true
 }
 

@@ -91,7 +91,7 @@ func (c *checker) bindProtocols() {
 		case ir.ProtocolInsertBefore:
 			comp.Protocol.InsertBefore = fn
 		case ir.ProtocolRedraw:
-			if !ir.IsShapeFamily(ir.RestSlotFamily(comp)) {
+			if !ir.IsShapeFamily(ir.RestSlotFamily(c.pkg, comp)) {
 				c.error(pm.pos, "#[gen.protocol(redraw)] asks a canvas to paint again, and %s takes no shapes", comp.Name)
 				continue
 			}

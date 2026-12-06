@@ -16,7 +16,7 @@ func (env *Env) boundCall(call *ir.Call) (ir.Expr, bool) {
 		bound, _ = ir.InstantiateExpr(call, env.types).(*ir.Call)
 	}
 	if scope := env.rootScope(); scope != nil {
-		return ir.BoundCall(scope, bound)
+		return ir.BoundCall(nil, scope, bound)
 	}
 	return nil, false
 }
@@ -42,5 +42,5 @@ func (env *Env) formatArgsLit(lit *ir.StructLit) *ir.StructLit {
 	if scope == nil {
 		return lit
 	}
-	return ir.FormatArgsLit(scope, lit.Type.Substitute(env.types), lit)
+	return ir.FormatArgsLit(nil, scope, lit.Type.Substitute(env.types), lit)
 }

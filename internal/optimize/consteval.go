@@ -177,7 +177,7 @@ func evalExpr(e ir.Expr, ctx *evalCtx) (any, bool) {
 	case *ir.Lambda:
 		return heldLambda(x, ctx)
 	case *ir.Literal:
-		val := parseLiteral(x, ctx.evalCache())
+		val := parseLiteral(ctx.pkg, x, ctx.evalCache())
 		// parseLiteral returns nil for kinds it can't represent (units, etc.);
 		// signal non-foldable so the original literal is preserved.
 		if val == nil && x.Type != nil && x.Type.Kind != ir.TypeNull {
@@ -748,7 +748,7 @@ func evalConversion(conv *ir.Conversion, ctx *evalCtx) (any, bool) {
 	if !ok {
 		return nil, false
 	}
-	if ud := ir.UnitDeclOf(conv.Type); ud != nil && !ud.IsSingleBase() {
+	if ud := ir.UnitDeclOf(ctx.pkg, conv.Type); ud != nil && !ud.IsSingleBase() {
 		if src := conv.Operand.ExprType(); src != nil && src.Kind == ir.TypeInt {
 			return interp.UnitZero(ud, &ctx.evalCache().units), true
 		}
@@ -758,7 +758,7 @@ func evalConversion(conv *ir.Conversion, ctx *evalCtx) (any, bool) {
 		// A folded unit arrives as the bare float64 its magnitude is, so
 		// without this the constant `"{500ms}"` was "500" on every target
 		// while the same read off a var was the target's own spelling.
-		if s, ok := unitConversionString(conv, operand); ok {
+		if s, ok := unitConversionString(ctx.pkg, conv, operand); ok {
 			return s, true
 		}
 		return fmt.Sprintf("%v", operand), true
@@ -802,7 +802,7 @@ func evalConversion(conv *ir.Conversion, ctx *evalCtx) (any, bool) {
 }
 
 // parseLiteral converts an IR literal to a Go value.
-func parseLiteral(lit *ir.Literal, cache *EvalCache) any {
+func parseLiteral(pkg *ir.Package, lit *ir.Literal, cache *EvalCache) any {
 	if lit.Type == nil {
 		return nil
 	}
@@ -837,7 +837,7 @@ func parseLiteral(lit *ir.Literal, cache *EvalCache) any {
 		// value is a record of px/em/vw/vh/pct -- is not. Reducing one of
 		// those anyway dropped the unit on the way back and every rem and vw
 		// in a style came out as a bare number.
-		ud := ir.UnitDeclOf(lit.Type)
+		ud := ir.UnitDeclOf(pkg, lit.Type)
 		if ud == nil {
 			return nil
 		}
@@ -861,11 +861,11 @@ func parseLiteral(lit *ir.Literal, cache *EvalCache) any {
 
 // irLiteral converts a Go value back to an IR Literal.
 // For strings, Raw stores the unquoted content (the formatter adds %q quoting).
-func irLiteral(val any, typ *ir.Type) *ir.Literal {
+func irLiteral(pkg *ir.Package, val any, typ *ir.Type) *ir.Literal {
 	// A unit target comes first: the magnitude arrives as a float64 like any
 	// other number, and matching on the value alone would spell it back as a
 	// bare float and lose the unit.
-	if lit := unitLiteral(val, typ); lit != nil {
+	if lit := unitLiteral(pkg, val, typ); lit != nil {
 		return lit
 	}
 	switch v := val.(type) {
@@ -900,8 +900,8 @@ func irLiteral(val any, typ *ir.Type) *ir.Literal {
 // from, in that unit's base: 1s evaluates to 1000 and returns as `1000ms`.
 // Normalizing to the base rather than the written suffix is what a unit value
 // already is -- its magnitude per base, not its own spelling.
-func unitLiteral(val any, typ *ir.Type) *ir.Literal {
-	ud := ir.UnitDeclOf(typ)
+func unitLiteral(pkg *ir.Package, val any, typ *ir.Type) *ir.Literal {
+	ud := ir.UnitDeclOf(pkg, typ)
 	if ud == nil || !ud.IsSingleBase() {
 		return nil
 	}
@@ -1338,11 +1338,11 @@ func floatToStr(v float64) string {
 // unitConversionString spells a folded unit value the way every target
 // displays one. Only a single-base unit reaches it: evalLiteral declines to
 // reduce a multi-base value to a number at all, so one never folds.
-func unitConversionString(conv *ir.Conversion, operand any) (string, bool) {
+func unitConversionString(pkg *ir.Package, conv *ir.Conversion, operand any) (string, bool) {
 	if conv.Operand == nil {
 		return "", false
 	}
-	ud := ir.UnitDeclOf(conv.Operand.ExprType())
+	ud := ir.UnitDeclOf(pkg, conv.Operand.ExprType())
 	if ud == nil || !ud.IsSingleBase() {
 		return "", false
 	}
@@ -1362,7 +1362,7 @@ func unitConversionString(conv *ir.Conversion, operand any) (string, bool) {
 // evalLiteral declines to reduce to a number and so never reaches
 // unitConversionString.
 func multiBaseUnitString(pkg *ir.Package, e ir.Expr) (string, bool) {
-	ud := ir.UnitDeclOf(e.ExprType())
+	ud := ir.UnitDeclOf(pkg, e.ExprType())
 	if ud == nil || ud.IsSingleBase() {
 		return "", false
 	}

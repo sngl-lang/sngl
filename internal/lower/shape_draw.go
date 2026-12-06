@@ -427,7 +427,7 @@ func drawPayloadWith(pkg *ir.Package, t *ir.Type, env drawEnv, src *ir.NodeInst)
 			if v == nil {
 				if f.Name == ir.ImageSourceURL {
 					v = &ir.Literal{Type: ir.TypString, Value: ""}
-				} else if ir.ReleaseOf(f.Type) != nil {
+				} else if ir.ReleaseOf(pkg, f.Type) != nil {
 					v = ir.ZeroExpr(f.Type)
 				} else {
 					v = ctxExprAs(env.ctx, f.Type)

@@ -101,7 +101,7 @@ func durationOf(v any) time.Duration {
 // the pointer the one a literal carries, and unitValue.Equal compares tables
 // by identity.
 func (env *Env) duration(t *ir.Type, ms float64) any {
-	def := ir.UnitDeclOf(t)
+	def := ir.UnitDeclOf(nil, t)
 	if def == nil || env == nil {
 		return ms
 	}

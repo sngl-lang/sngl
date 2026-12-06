@@ -429,14 +429,14 @@ func (cc *irComposeContext) testModifiers(n *ir.NodeInst) []string {
 // one number of dp, an em being emDp of them (ir.MeasurementPx), to which
 // the caller appends the unit its argument takes.
 func (cc *irComposeContext) styleValue(e ir.Expr) string {
-	if e != nil && ir.UnitDeclOf(e.ExprType()) != nil {
+	if e != nil && ir.UnitDeclOf(cc.kc.Ctx.Pkg, e.ExprType()) != nil {
 		if px, ok := ir.MeasurementPx(e, emDp); ok {
 			return ir.FormatUnitMagnitude(px)
 		}
 	}
 	val := cc.kc.EvalExpr(e)
 	if e != nil {
-		if ud := ir.UnitDeclOf(e.ExprType()); ud != nil && !ud.IsSingleBase() {
+		if ud := ir.UnitDeclOf(cc.kc.Ctx.Pkg, e.ExprType()); ud != nil && !ud.IsSingleBase() {
 			return codegen.MeasurementSum(ud, "("+val+")", func(b string) string { return b }, ir.FormatUnitMagnitude(emDp))
 		}
 	}

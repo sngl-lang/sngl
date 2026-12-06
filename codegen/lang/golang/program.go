@@ -321,7 +321,7 @@ func libraryCStructs(pkg *ir.Package) []*ir.StructDef {
 	var add func(t *ir.Type)
 	add = func(t *ir.Type) {
 		t.Any(func(e *ir.Type) bool {
-			sd := ir.CStructOf(e)
+			sd := ir.CStructOf(pkg, e)
 			if sd == nil || sd.Pkg == pkg || slices.Contains(out, sd) {
 				return false
 			}

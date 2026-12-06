@@ -185,8 +185,8 @@ func (env *Env) hostValue(t *ir.Type, src *Node) (any, error) {
 		return zeroValueFor(t), nil
 	}
 	def, _ := t.Decl.Raw.(*ir.StructDef)
-	if def == nil || def.Foreign.Name != "" || ir.ReleaseOf(t) != nil {
-		if ir.ReleaseOf(t) != nil {
+	if def == nil || def.Foreign.Name != "" || ir.ReleaseOf(nil, t) != nil {
+		if ir.ReleaseOf(nil, t) != nil {
 			return nil, nil
 		}
 		return env.Eval(ir.ZeroExpr(t))

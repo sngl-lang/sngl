@@ -1082,7 +1082,7 @@ func (c *checker) requireFamily(pos ast.Pos, t *ir.Type) *ir.Type {
 	if t == nil || t.Kind == ir.TypeInvalid {
 		return t
 	}
-	if ir.TypeFamily(t) != nil {
+	if ir.TypeFamily(c.pkg, t) != nil {
 		return t
 	}
 	// A type parameter is a tree the call site names: the wrapper that returns

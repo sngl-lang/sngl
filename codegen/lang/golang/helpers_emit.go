@@ -88,11 +88,11 @@ func UnitStringFn(ud *ir.UnitDef) string { return "snglStr" + ExportName(ud.Name
 // here: fmt.Sprint of the generated struct prints `{3 2 0 0 0}`, and
 // time.Duration's String normalizes 1100ms to "1.1s" where the declared base
 // is ms.
-func UnitStringConversion(n *ir.Conversion) *ir.UnitDef {
+func UnitStringConversion(pkg *ir.Package, n *ir.Conversion) *ir.UnitDef {
 	if n == nil || n.Type == nil || n.Type.Kind != ir.TypeString || n.Operand == nil {
 		return nil
 	}
-	return ir.UnitDeclOf(n.Operand.ExprType())
+	return ir.UnitDeclOf(pkg, n.Operand.ExprType())
 }
 
 // StringToNumberHelper names the helper a conversion needs, or "" when Go's
@@ -173,7 +173,7 @@ func helpersNeeded(pkg *ir.Package) HelperSet {
 			if ir.IsOptionWrap(n) {
 				h.NeedSome = true
 			}
-			h.needUnitString(UnitStringConversion(n))
+			h.needUnitString(UnitStringConversion(pkg, n))
 		case *ir.Call:
 			recordProtoHelpers(&h, n)
 		case *ir.Binary:
@@ -187,7 +187,7 @@ func helpersNeeded(pkg *ir.Package) HelperSet {
 	// A spread's merge compares each field with its zero (mergeWrites).
 	for _, sd := range pkg.MergeStructs {
 		for _, f := range sd.Fields {
-			if !goComparesNatively(f.Type) {
+			if !goComparesNatively(pkg, f.Type) {
 				(&goEqualer{pkg: pkg, h: &h}).equal(f.Type, "a", "b")
 			}
 		}

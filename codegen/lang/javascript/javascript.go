@@ -30,10 +30,10 @@ func (t *Translator) GenerateIdentifier(name *ir.Ident) string {
 func (t *Translator) TranslateIRLiteral(pkg *ir.Package, e ir.Expr) string {
 	switch n := e.(type) {
 	case *ir.Literal:
-		return translateIRLiteral(n)
+		return translateIRLiteral(pkg, n)
 	case *ir.Ident:
 		if n.Member != "" {
-			if ir.PayloadEnum(n.Type) != nil {
+			if ir.PayloadEnum(pkg, n.Type) != nil {
 				return enumLitJS(n.Member, "")
 			}
 			if src, ok := nativeEnumMemberJS(pkg, n.Type, n.Member); ok {

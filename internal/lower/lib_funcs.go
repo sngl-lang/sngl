@@ -53,7 +53,7 @@ func lowerLibFuncs(pkg *ir.Package, feats Features, opts Options) error {
 	// written for one.
 	wanted := func(fn *ir.Func) bool {
 		return fn != nil && !have[fn] && (len(fn.Block) > 0 || ir.WroteBody(fn)) &&
-			(!fn.IsMethod() || libStructMethod(fn) || intrinsicMethod(fn)) && fn.Intrinsic == "" && fn.Foreign.Name == "" &&
+			(!fn.IsMethod() || libStructMethod(pkg, fn) || intrinsicMethod(pkg, fn)) && fn.Intrinsic == "" && fn.Foreign.Name == "" &&
 			fn.PkgPath() != ""
 	}
 	// The package, rather than a list of roots assembled here: that list named
@@ -274,15 +274,15 @@ func repointPromoted(pkg *ir.Package, promoted map[string]*ir.Func) {
 
 // libStructMethod reports whether fn is a method a library declares on a
 // struct of its own, rather than on a builtin type or a component.
-func libStructMethod(fn *ir.Func) bool {
-	sd, ok := fn.RecvDecl().(*ir.StructDef)
+func libStructMethod(pkg *ir.Package, fn *ir.Func) bool {
+	sd, ok := fn.RecvDecl(pkg).(*ir.StructDef)
 	return ok && sd.Builtin == "" && sd.Intrinsic == "" && fn.Lowered.HostReceiver == ""
 }
 
 // intrinsicMethod reports whether fn is a method a library declares on an
 // #[intrinsic] component, which is a function of the node.
-func intrinsicMethod(fn *ir.Func) bool {
-	comp, ok := fn.RecvDecl().(*ir.Component)
+func intrinsicMethod(pkg *ir.Package, fn *ir.Func) bool {
+	comp, ok := fn.RecvDecl(pkg).(*ir.Component)
 	return ok && comp.Intrinsic != ""
 }
 

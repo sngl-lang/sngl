@@ -309,7 +309,7 @@ func (gc *GoIRContext) Literal(n *ir.Literal) string { return gc.evalLiteral(n) 
 func (gc *GoIRContext) Ident(n *ir.Ident) string     { return gc.evalIdent(n) }
 
 func (gc *GoIRContext) Binary(n *ir.Binary, left, right string) string {
-	if out, ok := goMultiBaseUnitBinary(n, left, right); ok {
+	if out, ok := goMultiBaseUnitBinary(gc.Ctx.Pkg, n, left, right); ok {
 		return out
 	}
 	if out, ok := goUnitRatio(n, left, right); ok {
@@ -385,13 +385,13 @@ func goUnitRatio(n *ir.Binary, left, right string) (string, bool) {
 // goMultiBaseUnitBinary expands a binary op over each base field of a
 // multi-base unit struct, projecting a unit operand's field and using a scalar
 // one verbatim. Returns ("", false) when neither operand is such a unit.
-func goMultiBaseUnitBinary(n *ir.Binary, left, right string) (string, bool) {
-	ud, ok := multiBaseUnitOperand(n.Left, n.Right)
+func goMultiBaseUnitBinary(pkg *ir.Package, n *ir.Binary, left, right string) (string, bool) {
+	ud, ok := multiBaseUnitOperand(pkg, n.Left, n.Right)
 	if !ok {
 		return "", false
 	}
-	leftIsStruct := isMultiBaseUnitType(n.Left.ExprType())
-	rightIsStruct := isMultiBaseUnitType(n.Right.ExprType())
+	leftIsStruct := isMultiBaseUnitType(pkg, n.Left.ExprType())
+	rightIsStruct := isMultiBaseUnitType(pkg, n.Right.ExprType())
 	op := n.Op.String()
 
 	// Equality on two unit structs is fine via Go struct equality.
@@ -444,7 +444,7 @@ func (gc *GoIRContext) Select(n *ir.Select, operand string) string {
 	if n.Field == "length" && ir.HasLength(n.Operand.ExprType()) {
 		return "len(" + operand + ")"
 	}
-	if t := n.Operand.ExprType(); ir.PayloadEnum(t) != nil {
+	if t := n.Operand.ExprType(); ir.PayloadEnum(gc.Ctx.Pkg, t) != nil {
 		return enumSelectGo(gc.Ctx.Pkg, t, n.Field, operand)
 	}
 	// A Select on a RawFieldAccess ident reads the unexported field directly,
@@ -1001,7 +1001,7 @@ func (gc *GoIRContext) evalLiteral(n *ir.Literal) string {
 	case ir.TypeNull:
 		return "nil"
 	case ir.TypeUnit:
-		if out, ok := LowerUnitLiteralGo(n); ok {
+		if out, ok := LowerUnitLiteralGo(gc.Ctx.Pkg, n); ok {
 			gc.requireTypeImports(n.Type)
 			return out
 		}
@@ -1021,7 +1021,7 @@ func (gc *GoIRContext) evalLiteral(n *ir.Literal) string {
 
 func (gc *GoIRContext) evalIdent(n *ir.Ident) string {
 	if n.Member != "" {
-		if ir.PayloadEnum(n.Type) != nil {
+		if ir.PayloadEnum(gc.Ctx.Pkg, n.Type) != nil {
 			return enumLitGo(gc.Ctx.Pkg, n.Type, n.Member, "")
 		}
 		return fmt.Sprintf("%q", n.Member)
@@ -1982,7 +1982,7 @@ func (gc *GoIRContext) evalConversion(n *ir.Conversion) string {
 	}
 	// Go's string(int) builds a single-rune string.
 	if n.Type != nil && n.Type.Kind == ir.TypeString {
-		if ud := UnitStringConversion(n); ud != nil {
+		if ud := UnitStringConversion(gc.Ctx.Pkg, n); ud != nil {
 			return UnitStringFn(ud) + "(" + operand + ")"
 		}
 		if code, imports, ok := codegen.ColorStringConversion(gc.Ctx.Pkg, langGo, n, gc.EvalExpr); ok {
@@ -2037,7 +2037,7 @@ func (gc *GoIRContext) durationToNumber(n *ir.Conversion, goType, operand string
 	if n.Type == nil || n.Operand == nil {
 		return ""
 	}
-	if ClassifyUnit(unitDeclOf(n.Operand.ExprType())) != UnitDuration {
+	if ClassifyUnit(unitDeclOf(gc.Ctx.Pkg, n.Operand.ExprType())) != UnitDuration {
 		return ""
 	}
 	switch n.Type.Kind {
@@ -2158,7 +2158,7 @@ func typeImports(pkg *ir.Package, t *ir.Type, calls ir.CCalls) []string {
 			add(colorImportPath)
 		case ir.IsDateStruct(e) || ir.IsTimeStruct(e) || ir.IsDateTimeStruct(e):
 			add("time")
-		case ClassifyUnit(unitDeclOf(e)) == UnitDuration:
+		case ClassifyUnit(unitDeclOf(pkg, e)) == UnitDuration:
 			add("time")
 		default:
 			if sd, ok := e.Decl.In(pkg).(*ir.StructDef); ok && wrapper(&sd.Foreign, calls) != nil {
@@ -2546,12 +2546,12 @@ func typeToGo(t *ir.Type, at site) string {
 		}
 		return "any"
 	case ir.TypeEnum:
-		if ed := ir.PayloadEnum(t); ed != nil {
+		if ed := ir.PayloadEnum(at.pkg, t); ed != nil {
 			return ExportName(ed.Name)
 		}
 		return "string"
 	case ir.TypeUnit:
-		if ud := ir.UnitDeclOf(t); ud != nil {
+		if ud := ir.UnitDeclOf(at.pkg, t); ud != nil {
 			if ud.Builtin == ir.BuiltinDuration {
 				return "time.Duration"
 			}
@@ -2636,7 +2636,7 @@ func IRLiteralToGo(pkg *ir.Package, e ir.Expr) string {
 		case ir.TypeNull:
 			return "nil"
 		case ir.TypeUnit:
-			if out, ok := LowerUnitLiteralGo(n); ok {
+			if out, ok := LowerUnitLiteralGo(pkg, n); ok {
 				return out
 			}
 			return n.Value

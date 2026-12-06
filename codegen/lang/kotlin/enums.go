@@ -97,7 +97,7 @@ func enumLitKt(pkg *ir.Package, t *ir.Type, member, payload string) string {
 // enumZeroKt is a payload enum's zero: its first member, with its payload's
 // zero.
 func enumZeroKt(pkg *ir.Package, t *ir.Type) string {
-	ed := ir.PayloadEnum(t)
+	ed := ir.PayloadEnum(pkg, t)
 	first := ed.Members[0]
 	if first.Payload == nil {
 		return enumLitKt(pkg, t, first.Name, "")

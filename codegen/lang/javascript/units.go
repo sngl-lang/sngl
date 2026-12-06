@@ -21,8 +21,8 @@ import (
 // UnitLiteral renders a unit literal as its magnitude(s) for a platform
 // emitting its own JS. Falls back to "null" for a literal carrying no
 // resolvable unit, which is what every other literal kind does there.
-func UnitLiteral(n *ir.Literal) string {
-	if s, ok := unitLiteralJS(n); ok {
+func UnitLiteral(pkg *ir.Package, n *ir.Literal) string {
+	if s, ok := unitLiteralJS(pkg, n); ok {
 		return s
 	}
 	return "null"
@@ -31,12 +31,12 @@ func UnitLiteral(n *ir.Literal) string {
 // unitLiteralJS renders a unit literal as its magnitude(s). Reports false
 // when n is not a unit literal or its suffix does not resolve, leaving the
 // caller's own fallback in charge.
-func unitLiteralJS(n *ir.Literal) (string, bool) {
+func unitLiteralJS(pkg *ir.Package, n *ir.Literal) (string, bool) {
 	mag, base, ok := ir.UnitMagnitude(n)
 	if !ok {
 		return "", false
 	}
-	ud := ir.UnitDeclOf(n.Type)
+	ud := ir.UnitDeclOf(pkg, n.Type)
 	val := ir.FormatUnitMagnitude(mag)
 	if ud.IsSingleBase() {
 		return val, true
@@ -62,11 +62,11 @@ func unitLiteralJS(n *ir.Literal) (string, bool) {
 // An arrow call rather than an emitted helper because the operand is read
 // once per base and may have side effects; JavaScript has no other place to
 // bind it, this being an expression position.
-func UnitToString(n *ir.Conversion, operand string) (string, bool) {
+func UnitToString(pkg *ir.Package, n *ir.Conversion, operand string) (string, bool) {
 	if n == nil || n.Operand == nil {
 		return "", false
 	}
-	ud := ir.UnitDeclOf(n.Operand.ExprType())
+	ud := ir.UnitDeclOf(pkg, n.Operand.ExprType())
 	if ud == nil {
 		return "", false
 	}
@@ -85,25 +85,25 @@ func UnitToString(n *ir.Conversion, operand string) (string, bool) {
 }
 
 // isMultiBaseUnitJS reports whether t is represented as a per-base object.
-func isMultiBaseUnitJS(t *ir.Type) bool {
-	ud := ir.UnitDeclOf(t)
+func isMultiBaseUnitJS(pkg *ir.Package, t *ir.Type) bool {
+	ud := ir.UnitDeclOf(pkg, t)
 	return ud != nil && !ud.IsSingleBase()
 }
 
 // multiBaseUnitBinaryJS distributes a binary op over the base keys of a
 // multi-base unit operand, projecting a unit operand's key and using a scalar
 // operand (unit * 2) whole. Returns ("", false) when neither side is one.
-func multiBaseUnitBinaryJS(n *ir.Binary, left, right string) (string, bool) {
-	ud := ir.UnitDeclOf(n.Left.ExprType())
+func multiBaseUnitBinaryJS(pkg *ir.Package, n *ir.Binary, left, right string) (string, bool) {
+	ud := ir.UnitDeclOf(pkg, n.Left.ExprType())
 	if ud == nil || ud.IsSingleBase() {
-		ud = ir.UnitDeclOf(n.Right.ExprType())
+		ud = ir.UnitDeclOf(pkg, n.Right.ExprType())
 	}
 	if ud == nil || ud.IsSingleBase() {
 		return "", false
 	}
 	op := binaryOpStr(n.Op)
-	leftIsRec := isMultiBaseUnitJS(n.Left.ExprType())
-	rightIsRec := isMultiBaseUnitJS(n.Right.ExprType())
+	leftIsRec := isMultiBaseUnitJS(pkg, n.Left.ExprType())
+	rightIsRec := isMultiBaseUnitJS(pkg, n.Right.ExprType())
 
 	// Equality yields a bool, so there are no keys to build: it is the
 	// conjunction over the bases instead. `===` on two records is JS reference

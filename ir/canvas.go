@@ -20,9 +20,9 @@ package ir
 // ask. Refusing the id said the same thing by saying nothing.
 
 // RestSlotFamily is the family a component's rest slot accepts, whichever family
-// that is, and nil for a component that declares no rest slot or whose slot
-// names no tree.
-func RestSlotFamily(comp *Component) *Component {
+// that is, as v holds it, and nil for a component that declares no rest slot
+// or whose slot names no tree.
+func RestSlotFamily(v View, comp *Component) *Component {
 	if comp == nil {
 		return nil
 	}
@@ -30,7 +30,7 @@ func RestSlotFamily(comp *Component) *Component {
 		if !s.Rest {
 			continue
 		}
-		if f := TypeFamily(s.Content); f != nil {
+		if f := TypeFamily(v, s.Content); f != nil {
 			return f
 		}
 	}
@@ -43,7 +43,7 @@ func RestSlotFamily(comp *Component) *Component {
 func IsShapeContainer(ni *NodeInst) bool {
 	return ni != nil && ni.Component.Raw != nil &&
 		!IsShapeFamily(ni.Component.Raw.Family.Raw) &&
-		IsShapeFamily(RestSlotFamily(ni.Component.Raw))
+		IsShapeFamily(RestSlotFamily(nil, ni.Component.Raw))
 }
 
 // IsFamilyGenericNode reports whether a node's declaration belongs to no family,
@@ -94,5 +94,5 @@ const (
 // IsImageSourceHost reports whether a shape primitive paints the image source
 // its rest slot holds.
 func IsImageSourceHost(comp *Component) bool {
-	return comp != nil && comp.Intrinsic != "" && IsShapeFamily(comp.Family.Raw) && IsImageSourceFamily(RestSlotFamily(comp))
+	return comp != nil && comp.Intrinsic != "" && IsShapeFamily(comp.Family.Raw) && IsImageSourceFamily(RestSlotFamily(nil, comp))
 }

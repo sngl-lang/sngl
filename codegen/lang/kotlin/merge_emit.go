@@ -62,10 +62,10 @@ func KtFieldZero(pkg *ir.Package, t *ir.Type) string {
 				return exportName(sd.Name) + "()"
 			}
 		case ir.TypeUnit:
-			if u := ir.UnitDeclOf(t); u != nil && !u.IsSingleBase() {
+			if u := ir.UnitDeclOf(pkg, t); u != nil && !u.IsSingleBase() {
 				return exportName(u.Name) + "()"
 			}
-			if UnitKtType(ir.UnitDeclOf(t)) == "Long" {
+			if UnitKtType(ir.UnitDeclOf(pkg, t)) == "Long" {
 				return "0L"
 			}
 			return "0.0"

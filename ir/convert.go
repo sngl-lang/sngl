@@ -784,7 +784,7 @@ func (c *converter) convertSlotContent(s *SlotDecl) ast.TypeExpr {
 		return nil
 	}
 	var elem ast.TypeExpr
-	if f := TypeFamily(s.Content); f != nil {
+	if f := TypeFamily(nil, s.Content); f != nil {
 		// A family is spelled through whatever this file imported its package
 		// as; convertType reads the name off the declaration and loses that.
 		elem = c.familyName(f)
@@ -1110,7 +1110,7 @@ func takesReceiver(fn *Func) bool {
 		return false
 	}
 	p := fn.Params[0]
-	return p.Receiver || p.Type.Decl.Raw != nil && p.Type.Decl.Raw == fn.RecvDecl()
+	return p.Receiver || p.Type.Decl.Raw != nil && p.Type.Decl.Raw == fn.RecvDecl(nil)
 }
 
 // typeArgCallee is callee with the type arguments call was written with.

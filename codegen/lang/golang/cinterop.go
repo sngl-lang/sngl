@@ -214,7 +214,7 @@ func (gc *GoIRContext) CCall(c *ir.Call, args []string) string {
 		}
 		// A struct holding a string keeps it, which is not read back:
 		// the value handed in, read once.
-		if cStructPins(elem) {
+		if cStructPins(gc.Ctx.Pkg, elem) {
 			in := fmt.Sprintf("__snglIn%d", i)
 			body = append(body, in+" := "+args[off+i], tmp+" := "+gc.cValueIn(elem, p.CAlias, in))
 			args[off+i] = "&" + tmp
@@ -231,7 +231,7 @@ func (gc *GoIRContext) CCall(c *ir.Call, args []string) string {
 		if t != nil && t.Kind == ir.TypeRef {
 			t = t.Elems[0]
 		}
-		return cStructPins(t)
+		return cStructPins(gc.Ctx.Pkg, t)
 	}) {
 		gc.RequireImport("duckfam.us/sngl/pkg/go/cbind")
 		body = append([]string{"var " + pinsName + " cbind.Pins", "defer " + pinsName + ".Unpin()"}, body...)
@@ -246,7 +246,7 @@ func (gc *GoIRContext) CCall(c *ir.Call, args []string) string {
 			args[off+i] = staticArg(WrapperStaticName(fn, p), p, args[off+i])
 			continue
 		}
-		callee := ir.StaticCallee(c.Args[off+i].Value)
+		callee := ir.StaticCallee(gc.Ctx.Pkg, c.Args[off+i].Value)
 		if callee == nil {
 			panic(fmt.Sprintf("calling %s, whose static callback %s is handed no function of a package", fn.Foreign.Name, p.Name))
 		}
@@ -349,7 +349,7 @@ func (gc *GoIRContext) cCall(fn *ir.Func, args []string) string {
 			// over (#[c.frees]); the copy is Go's.
 			call = gc.cStringOut(call, fn.CFrees, false)
 		case ir.TypeStruct:
-			if ir.CStructOf(fn.Return) != nil {
+			if ir.CStructOf(gc.Ctx.Pkg, fn.Return) != nil {
 				call = gc.cValueOut(fn.Return, nil, call)
 			}
 			// A handle a wrapper package spells is its pointer, not the
@@ -426,7 +426,7 @@ func optionOfPointer(pkg *ir.Package, t *ir.Type) bool {
 	}
 	elem := t.Elems[0]
 	ct := ir.CTypeOf(elem)
-	return ct != nil && ir.CStructOf(elem) == nil && (ct.Ptr > 0 || cPointer(pkg, elem))
+	return ct != nil && ir.CStructOf(pkg, elem) == nil && (ct.Ptr > 0 || cPointer(pkg, elem))
 }
 
 // cFuncPointer reports whether p is a pointer, or an option of one, handed
@@ -441,7 +441,7 @@ func cFuncPointer(pkg *ir.Package, p *ir.Param) bool {
 		t = t.Elems[0]
 	}
 	ct := ir.CTypeOf(t)
-	return ct != nil && ir.CStructOf(t) == nil && (ct.Ptr > 0 || cPointer(pkg, t))
+	return ct != nil && ir.CStructOf(pkg, t) == nil && (ct.Ptr > 0 || cPointer(pkg, t))
 }
 
 // cPointer reports whether t's declaration says its C type is a typedef of
@@ -479,9 +479,9 @@ func cScalar(t *ir.Type, alias *ir.Alias) *ir.CType {
 // unsafe.Pointer, since Go spells the field's own pointer type -- LVITEMW's
 // LPWSTR -- only as cgo names it. A handle field is the handle.
 func (gc *GoIRContext) cValueIn(t *ir.Type, alias *ir.Alias, v string) string {
-	if sd := ir.CStructOf(t); sd != nil {
+	if sd := ir.CStructOf(gc.Ctx.Pkg, t); sd != nil {
 		ct := gc.CType(sd.Foreign.C)
-		if cStructPins(t) {
+		if cStructPins(gc.Ctx.Pkg, t) {
 			gc.RequireImport("unsafe")
 			var body strings.Builder
 			body.WriteString("var c " + ct)
@@ -523,14 +523,14 @@ func (gc *GoIRContext) cValueIn(t *ir.Type, alias *ir.Alias, v string) string {
 // crosses back as. A string field is not read back: it is the one orig,
 // the value the program handed C, holds.
 func (gc *GoIRContext) cValueOut(t *ir.Type, alias *ir.Alias, v string, orig ...string) string {
-	if sd := ir.CStructOf(t); sd != nil {
+	if sd := ir.CStructOf(gc.Ctx.Pkg, t); sd != nil {
 		var fields []string
-		keep := len(orig) > 0 && cStructPins(t)
+		keep := len(orig) > 0 && cStructPins(gc.Ctx.Pkg, t)
 		for _, f := range sd.Fields {
 			switch {
 			case keep && f.Type.Kind == ir.TypeString:
 				fields = append(fields, ExportName(f.Name)+": o."+ExportName(f.Name))
-			case keep && cStructPins(f.Type):
+			case keep && cStructPins(gc.Ctx.Pkg, f.Type):
 				fields = append(fields, ExportName(f.Name)+": "+gc.cValueOut(f.Type, f.CAlias, "c."+f.Name, "o."+ExportName(f.Name)))
 			default:
 				fields = append(fields, ExportName(f.Name)+": "+gc.cValueOut(f.Type, f.CAlias, "c."+f.Name))
@@ -563,10 +563,10 @@ const pinsName = "__snglPins"
 
 // cStructPins reports whether t is a C struct holding a string, itself or
 // in a C struct it holds: one a call pins a copy of for C (cValueIn).
-func cStructPins(t *ir.Type) bool {
-	sd := ir.CStructOf(t)
+func cStructPins(pkg *ir.Package, t *ir.Type) bool {
+	sd := ir.CStructOf(pkg, t)
 	return sd != nil && slices.ContainsFunc(sd.Fields, func(f *ir.StructField) bool {
-		return f.Type.Kind == ir.TypeString || cStructPins(f.Type)
+		return f.Type.Kind == ir.TypeString || cStructPins(pkg, f.Type)
 	})
 }
 

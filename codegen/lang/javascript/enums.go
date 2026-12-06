@@ -74,14 +74,14 @@ func comparedFieldwiseJS(pkg *ir.Package, t *ir.Type) bool {
 	if t != nil && t.Kind == ir.TypeOption && len(t.Elems) == 1 {
 		return comparedFieldwiseJS(pkg, t.Elems[0])
 	}
-	return ir.PayloadEnum(t) != nil || structDefJS(pkg, t) != nil || (t != nil && t.Kind == ir.TypeList && len(t.Elems) == 1)
+	return ir.PayloadEnum(pkg, t) != nil || structDefJS(pkg, t) != nil || (t != nil && t.Kind == ir.TypeList && len(t.Elems) == 1)
 }
 
 // structDefJS is the struct whose fields a value of t is compared by: a
 // program's or a library's, and `color`, which JavaScript holds as an object
 // of its channels.
 func structDefJS(pkg *ir.Package, t *ir.Type) *ir.StructDef {
-	if def := ir.CopiedStruct(t); def != nil {
+	if def := ir.CopiedStruct(pkg, t); def != nil {
 		return def
 	}
 	if t == nil || t.Kind != ir.TypeStruct {
@@ -135,7 +135,7 @@ func (e *jsEq) equal(t *ir.Type, a, b string) string {
 		return "((" + p + ", " + q + ") => " + p + " == null || " + q + " == null ? " + p + " == " + q + " : " +
 			e.equal(t.Elems[0], p, q) + ")(" + a + ", " + b + ")"
 	}
-	if ed := ir.PayloadEnum(t); ed != nil {
+	if ed := ir.PayloadEnum(e.pkg, t); ed != nil {
 		var arms []string
 		for _, m := range ed.Members {
 			if m.Payload == nil {
@@ -149,7 +149,7 @@ func (e *jsEq) equal(t *ir.Type, a, b string) string {
 		}
 		return "(" + a + ".tag === " + b + ".tag && " + payloads + ")"
 	}
-	if ud := ir.UnitDeclOf(t); ud != nil && !ud.IsSingleBase() {
+	if ud := ir.UnitDeclOf(e.pkg, t); ud != nil && !ud.IsSingleBase() {
 		return multiBaseUnitEqualJS(ud, ast.BinEq, a, b)
 	}
 	if def := structDefJS(e.pkg, t); def != nil {
@@ -189,9 +189,9 @@ func fieldTypesJS(pkg *ir.Package, t *ir.Type) []*ir.Type {
 	switch {
 	case (t.Kind == ir.TypeList || t.Kind == ir.TypeOption) && len(t.Elems) == 1:
 		return t.Elems
-	case ir.PayloadEnum(t) != nil:
+	case ir.PayloadEnum(pkg, t) != nil:
 		var out []*ir.Type
-		for _, m := range ir.PayloadEnum(t).Members {
+		for _, m := range ir.PayloadEnum(pkg, t).Members {
 			if m.Payload != nil {
 				out = append(out, ir.MemberPayload(t, m.Name))
 			}

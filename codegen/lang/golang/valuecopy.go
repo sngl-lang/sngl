@@ -78,7 +78,7 @@ func (c *goCopier) copy(t *ir.Type, v string) string {
 		return "func(" + p + " " + goT + ") " + goT + " { if " + p + " == nil { return nil }; " +
 			x + " := " + c.copy(t.Elems[0], "*"+p) + "; return &" + x + " }(" + v + ")"
 	case ir.TypeStruct:
-		def := ir.CopiedStruct(t)
+		def := ir.CopiedStruct(c.pkg, t)
 		if name, ok := c.named[def]; ok {
 			return name + "(" + v + ")"
 		}

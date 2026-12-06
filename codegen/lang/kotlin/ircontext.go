@@ -240,11 +240,11 @@ func (kc *KtIRContext) EvalStmt(s ir.Stmt) []string { return irwalk.EvalStmt(kc,
 // --- irwalk.Renderer implementation ---
 
 func (kc *KtIRContext) NilExpr() string              { return "null" }
-func (kc *KtIRContext) Literal(n *ir.Literal) string { return ktLiteral(n) }
+func (kc *KtIRContext) Literal(n *ir.Literal) string { return ktLiteral(kc.Ctx.Pkg, n) }
 func (kc *KtIRContext) Ident(n *ir.Ident) string     { return kc.evalIdent(n) }
 
 func (kc *KtIRContext) Binary(n *ir.Binary, left, right string) string {
-	if out, ok := multiBaseUnitBinaryKt(n, left, right); ok {
+	if out, ok := multiBaseUnitBinaryKt(kc.Ctx.Pkg, n, left, right); ok {
 		return out
 	}
 	// unit / unit is the dimensionless float the two magnitudes divide to, and
@@ -256,7 +256,7 @@ func (kc *KtIRContext) Binary(n *ir.Binary, left, right string) string {
 	if n.Op == ast.BinEq || n.Op == ast.BinNeq {
 		left, right = comparableList(n.Left, left), comparableList(n.Right, right)
 	}
-	left, right = literalAs(n.Left, n.Right, left), literalAs(n.Right, n.Left, right)
+	left, right = literalAs(kc.Ctx.Pkg, n.Left, n.Right, left), literalAs(kc.Ctx.Pkg, n.Right, n.Left, right)
 	return arith(n, "("+left+" "+n.Op.String()+" "+right+")")
 }
 
@@ -289,7 +289,7 @@ func compound(t *ir.Type, lhs string, op ast.AssignOp, rhs string) string {
 // literalAs is an integer literal operand spelled as the other operand's
 // integer type: Kotlin compares and adds no Long with an Int, and a literal
 // beside an int64 is checked as an int.
-func literalAs(lit, other ir.Expr, rendered string) string {
+func literalAs(pkg *ir.Package, lit, other ir.Expr, rendered string) string {
 	l, ok := lit.(*ir.Literal)
 	if !ok || l.Type == nil || l.Type.Kind != ir.TypeInt {
 		return rendered
@@ -305,7 +305,7 @@ func literalAs(lit, other ir.Expr, rendered string) string {
 	case "Long", "ULong", "UInt", "Byte", "UByte", "Short", "UShort":
 		cp := *l
 		cp.Type = t
-		return ktLiteral(&cp)
+		return ktLiteral(pkg, &cp)
 	}
 	return rendered
 }
@@ -349,7 +349,7 @@ func selectField(n *ir.Select) string {
 }
 
 func (kc *KtIRContext) Select(n *ir.Select, operand string) string {
-	if t := n.Operand.ExprType(); ir.PayloadEnum(t) != nil {
+	if t := n.Operand.ExprType(); ir.PayloadEnum(kc.Ctx.Pkg, t) != nil {
 		return "(" + operand + " as? " + enumVariant(kc.Ctx.Pkg, t, n.Field) + ")?.value"
 	}
 	return operand + "." + selectField(n)
@@ -819,7 +819,7 @@ func (kc *KtIRContext) LocalVarText(n *ir.LocalVar, initStr string) string {
 		// An option holding a value at first infers the value's type, which
 		// a later `null` does not fit; `null` alone infers `Nothing?`.
 		option := n.Type != nil && n.Type.Kind == ir.TypeOption
-		if ir.PayloadEnum(n.Type) != nil || option || host && sd.Foreign.Scheme == "kotlin" {
+		if ir.PayloadEnum(kc.Ctx.Pkg, n.Type) != nil || option || host && sd.Foreign.Scheme == "kotlin" {
 			return "var " + n.Name + ": " + IRTypeToKt(kc.Ctx.Pkg, n.Type) + " = " + kc.valueCopyFor(n, initStr)
 		}
 		return "var " + n.Name + " = " + kc.valueCopyFor(n, initStr)
@@ -990,11 +990,11 @@ func (kc *KtIRContext) Scoped(name string) irwalk.Renderer { return kc.WithLocal
 // ktLiteral spells one IR literal. A free function because it reads nothing
 // off the context and both entry points need it -- IRLiteralToKt used to carry
 // its own copy, and the two had already drifted on the exponent case.
-func ktLiteral(n *ir.Literal) string {
+func ktLiteral(pkg *ir.Package, n *ir.Literal) string {
 	if n.Type == nil {
 		return n.Value
 	}
-	if s, ok := UnitLiteralKt(n); ok {
+	if s, ok := UnitLiteralKt(pkg, n); ok {
 		return s
 	}
 	switch n.Type.Kind {
@@ -1059,7 +1059,7 @@ func (kc *KtIRContext) evalIdent(n *ir.Ident) string {
 		return s
 	}
 	if n.Member != "" {
-		if ir.PayloadEnum(n.Type) != nil {
+		if ir.PayloadEnum(kc.Ctx.Pkg, n.Type) != nil {
 			return enumLitKt(kc.Ctx.Pkg, n.Type, n.Member, "")
 		}
 		// Enum member: emit qualified Kotlin enum value (Gender.female)
@@ -1610,9 +1610,9 @@ func (kc *KtIRContext) evalConversion(n *ir.Conversion) string {
 	}
 	// The checker lets only a literal 0 become a unit; one of several bases
 	// is a data class, and its zero is the one built with none.
-	if isMultiBaseUnitKt(n.Type) {
+	if isMultiBaseUnitKt(kc.Ctx.Pkg, n.Type) {
 		if src := n.Operand.ExprType(); src != nil && src.Kind == ir.TypeInt {
-			return exportName(ir.UnitDeclOf(n.Type).Name) + "()"
+			return exportName(ir.UnitDeclOf(kc.Ctx.Pkg, n.Type).Name) + "()"
 		}
 	}
 	if n.Type != nil {
@@ -1623,7 +1623,7 @@ func (kc *KtIRContext) evalConversion(n *ir.Conversion) string {
 			// Kotlin's Double.toString always writes a fraction, so a
 			// calculator that Go and JS both spell `24` came out as `24.0`.
 			// string(float) has to mean the same thing on every target.
-			if s, ok := UnitToStringKt(n, operand); ok {
+			if s, ok := UnitToStringKt(kc.Ctx.Pkg, n, operand); ok {
 				return s
 			}
 			if s, _, ok := codegen.ColorStringConversion(kc.Ctx.Pkg, langKt, n, kc.EvalExpr); ok {
@@ -1683,7 +1683,7 @@ func ktZeroFor(pkg *ir.Package, t *ir.Type) string {
 	case ir.TypeList:
 		return "listOf()"
 	case ir.TypeEnum:
-		if ir.PayloadEnum(t) != nil {
+		if ir.PayloadEnum(pkg, t) != nil {
 			return enumZeroKt(pkg, t)
 		}
 		// An enum's zero is its first member, as it is on every other target.
@@ -2009,7 +2009,7 @@ func IRTypeToKt(pkg *ir.Package, t *ir.Type) string {
 		}
 		return "String"
 	case ir.TypeUnit:
-		return UnitKtType(ir.UnitDeclOf(t))
+		return UnitKtType(ir.UnitDeclOf(pkg, t))
 	case ir.TypeFunc:
 		// A function type is its parameters and its result, which is what a
 		// record's event field holds and what calling one needs: `Any` cannot
@@ -2062,7 +2062,7 @@ func IRLiteralToKt(pkg *ir.Package, e ir.Expr) string {
 	}
 	switch n := e.(type) {
 	case *ir.Literal:
-		return ktLiteral(n)
+		return ktLiteral(pkg, n)
 	case *ir.ListLit:
 		if len(n.Elems) == 0 {
 			return "emptyList()"
@@ -2113,7 +2113,7 @@ func IRLiteralToKt(pkg *ir.Package, e ir.Expr) string {
 		// an identifier. Falling through to the empty string put `op = ""` in
 		// a constructor call whose parameter is an enum.
 		if n.Member != "" {
-			if ir.PayloadEnum(n.Type) != nil {
+			if ir.PayloadEnum(pkg, n.Type) != nil {
 				return enumLitKt(pkg, n.Type, n.Member, "")
 			}
 			if n.Type != nil && n.Type.Kind == ir.TypeEnum && n.Type.Decl.In(pkg) != nil {

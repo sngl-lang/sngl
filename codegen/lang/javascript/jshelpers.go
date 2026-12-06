@@ -13,12 +13,12 @@ import (
 // translateIRLiteral renders an ir.Literal to its JS literal text. Used by
 // Translator.TranslateIRLiteral (the only LangTranslator IR method the html
 // platform still calls — for static literal init values).
-func translateIRLiteral(n *ir.Literal) string {
+func translateIRLiteral(pkg *ir.Package, n *ir.Literal) string {
 	if n == nil {
 		return "null"
 	}
 	// Unit literal (e.g. 500ms): its magnitude, not its spelling.
-	if s, ok := unitLiteralJS(n); ok {
+	if s, ok := unitLiteralJS(pkg, n); ok {
 		return s
 	}
 	if s, ok := NumericLiteral(n); ok {
