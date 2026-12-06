@@ -88,12 +88,22 @@ By body size, not by count, what a build copies of the library and leaves unchan
 
    Decided (owner, 2026-12-06, "2 is fine"): a library function that writes state calls a hook named for the function alone, which the build fills with the program's settles or nothing; the generated code changes for every program.
 
-   Still differing (59), not yet each confirmed a cause rather than cause 6:
-   - whether a callee was inlined changes a caller's `__ltN` and statements (bubbletea `cellsOf`, `fitOf`, `crossOf`, `boxLook`, fyne `lookOf`, gtk4 `cssOf`, android `styleModifier`);
-   - a default or operand folded in one program and not another (`Ident{true}` and `Literal{true}` on `android.Screen`, `null` in `columnArrangement`, a `Look{}` default on `GtkBox`), an enum member's `Sym` set or not (`android.stretches`), `IterKind` on `_baseText`'s loop;
-   - C conversions on gtk4 `paint`, `setLineCap`, `setLineJoin` in one program of sixteen;
-   - cause 5 as before (`Style__draw`, `__ctx_flexShare`, an id renamed, an event pruned), and a parameter renamed in one program (`lineCap`'s `height__l0`);
-   - what the hook leaves: an `@update` key's flag write after the one library write it reads (`markInto`), a generic instance's hook named with the build's `__instN`, and the build-wide `__lambdaN`, `__effectN`, `__hoist_N`, `__failedN`, `__iterIdxN`.
+   Still differing (59), sorted by what kind of difference each is (2026-12-06):
+
+   **A fact about the program still written on a library declaration (13). These are the ones to move.**
+   - a struct renamed on a collision with the program's (`Style__draw`): bubbletea `applyStyle` and `draw.canvas`, win32 `paint` on both languages;
+   - a context variable in `Body.Vars` (`__ctx_flexShare`): android `ui.button`, `ui.text`;
+   - an event pruned: bubbletea `Widget`;
+   - build-wide counters in a component built at run time (`__effect3_key`, `__effects1_settling`): html `time.timer`. Numbering them within the component needs each target's record or factory to be a namespace of its own, which has not been checked;
+   - an id owned and renamed (`field__own0`): html `focus__trigger`, `submit__trigger`; a handle and a trigger function added to `ui.select`; `ui.avatar` specialized for its override; a loop variable `t__l0` or `t__l1` in bubbletea `ui.tabs`.
+
+   **The build's own options (5): not a difference between programs of one configuration.** gtk4 `paint`, `setLineCap`, `setLineJoin`, `source` under `gtk4_go_direct_runs`' direct calls, and bubbletea `lineCap` under `reserved_names_output_option`'s reserved list.
+
+   **When the program's build happened to process the declaration (about 40).** Nothing of the program is written on these; the same passes ran at a different moment:
+   - folded or not: a prop default `Ident{true}` or `Literal{true}` (`android.Screen`, `bubbletea.Screen` and `Layout`, `fyne.Toplevel`, `Button`, `Label`, `html.Window`, gtk4 `GtkBox`, `GtkButton`, `MenuEntry`, `TabPage`), `null` in android's `columnArrangement`, `rowArrangement`, `stretches`, bubbletea `drawsBox`. A target's package is folded where it stands only in a program that imports it;
+   - folded before lowering or after: bubbletea `cellsOf`, `rowsOf`, `spaceOf`, `boxLook`, `crossOf`, `fitOf`, `justifyOf`, fyne `lookOf`, gtk4 `cssOf`, `lookHidden`, `boxLookOf`, android `styleModifier`, the builtin `_fill`, `_baseText`, `_padded`, and gtk4/c's `__rel0` in `_backFrom`, `_backPress`, `_iconApply`, `setEntryText`. A function the program reaches before lowering is folded where it stands and again once promoted; one first reached by lowering is folded once, after. `_hiword` inlined before CSE leaves `_loword(n)` twice for CSE to bind; inlined after, it does not.
+
+   Tried and reverted: folding the target's packages in every program (`foldPkg` over `ir.TargetPackages`). It removed the first group and made the second larger (win32 1 to 7 and 8), moved 380 goldens, and with `sngl:builtin` among those packages left a loop key as `10 == 10 ? …`, `format` holding `_intText` already spliced. The third kind does not fall one cause at a time: it goes when a library declaration is folded and lowered at a time no program decides, which is the library lowered once per target itself -- or every build folding the whole of each package it reaches a declaration of, at a cost not measured. **Open for the owner:** whether this MR drives only the first kind to zero and leaves the third to that work.
 2. Before merge: `go tool verify` (read its own exit and FAIL rows), the measurement again against `67fcaef06`, the MR description, and delete this file, moving what is still open into `ISSUES.md`.
 
 ### Smaller things open
