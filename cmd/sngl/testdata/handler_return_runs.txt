@@ -51,7 +51,7 @@ ui.window {
     counter
 }
 -- testrun/bubbletea/go/app.sngl/counter/1 --
-sha256:9d7c758c30e56a6fa2a4bd50cc413ab7
+sha256:7a17240484ddcab13fbec553de80ded6
 {
   "results": [
     {

@@ -24,8 +24,9 @@ var passErrorCatch = pass{
 func lowerErrorCatch(pkg *ir.Package, _ Features, _ Options) error {
 	blocks := imperativeBlocks(pkg)
 	spawned := spawnedBlocks(pkg)
-	st := &errorCatchState{pkg: pkg}
+	st := &errorCatchState{pkg: pkg, temps: newDeclCounter(pkg)}
 	for _, block := range blocks {
+		st.temps.in(block)
 		st.perCall(block)
 	}
 	for _, block := range blocks {
@@ -49,7 +50,8 @@ type errorCatchState struct {
 	// pkg is the package the pass runs over, which references are read under.
 	pkg *ir.Package
 
-	counter int
+	// temps numbers the bound arguments, per declaration.
+	temps *declCounter
 }
 
 func catchBlock(body []ir.Stmt, h *ir.EventHandler) *ir.If {
@@ -91,8 +93,7 @@ func (st *errorCatchState) bindRaisingArgs(c *ir.Call) []ir.Stmt {
 	pre := make([]ir.Stmt, 0, len(c.Args))
 	for i := range c.Args {
 		v := c.Args[i].Value
-		name := "__arg" + strconv.Itoa(st.counter)
-		st.counter++
+		name := "__arg" + strconv.Itoa(st.temps.next())
 		typ := v.ExprType()
 		sym := &ir.Var{Name: name, Type: typ, Synthesized: true}
 		pre = append(pre, &ir.LocalVar{Name: name, Type: typ, Init: v, Sym: sym})

@@ -1281,13 +1281,13 @@ func _keyName(keyval int, state int) string {
 		return ""
 	}
 	if ((((state / 4) % 2) != 0) || (((state / 8) % 2) != 0)) || ((((state / 268435456) % 2) != 0) || (((state / 67108864) % 2) != 0)) {
-		var __lt3 int
+		var __lt0 int
 		if ((state / 1) % 2) != 0 {
-			__lt3 = int(cgo.GUnicharToupper(int(r)))
+			__lt0 = int(cgo.GUnicharToupper(int(r)))
 		} else {
-			__lt3 = int(cgo.GUnicharTolower(int(r)))
+			__lt0 = int(cgo.GUnicharTolower(int(r)))
 		}
-		r = __lt3
+		r = __lt0
 	}
 	return func(c int) string {
 		if c < 0 || c > utf8.MaxRune {
@@ -1920,7 +1920,7 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/fyne --
 pass sha256:27e45a3819b395d467621c4fabffeec1
 -- run/go/gtk4 --
-pass sha256:b956b1821eaacb51996c57b60a9a7370
+pass sha256:7a44f02bca2f0f564ae98b139aafa4bc
 -- run/kotlin/android --
 pass sha256:31b2ceb5c9eef1092aa206692d83a786
 -- run/none/html --

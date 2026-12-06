@@ -106,7 +106,7 @@ sha256:202d32dc67bae69c2cf27425e140d2e4
   }
 }
 -- testrun/fyne/go/app.sngl/flips/1 --
-sha256:ba50cffb496ab3cdaeb79afbb4017f84
+sha256:844a3c01a2c74932e496c0aa4ac83675
 {
   "results": [
     {

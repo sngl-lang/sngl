@@ -31,7 +31,7 @@ ui.window {
     panel
 }
 -- testrun/gtk4/c/app.sngl/panel/1 --
-sha256:1e0b3b495b29181f12601b680550ab9e
+sha256:ddf88afd49c5647340aeb8ee567f3903
 {
   "results": [
     {
@@ -41,7 +41,7 @@ sha256:1e0b3b495b29181f12601b680550ab9e
   ]
 }
 -- testrun/win32/c/app.sngl/panel/1 --
-sha256:bc97efef3c6d955b7201572ff36579ab
+sha256:0354da39687a29e4c7496fe8b78c1cba
 {
   "results": [
     {

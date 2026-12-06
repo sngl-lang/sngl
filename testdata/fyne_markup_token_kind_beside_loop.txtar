@@ -167,20 +167,20 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 						__n0.Add(__n1)
 					}
 					__n3 := fynetext.NewSpan(fynetext.Style())
-					var __lt10 string
+					var __lt0 string
 					if m.flag {
-						__lt10 = "string"
+						__lt0 = "string"
 					} else {
-						__lt10 = "type"
+						__lt0 = "type"
 					}
-					__n3.SetToken(__lt10)
-					var __lt11 string
+					__n3.SetToken(__lt0)
+					var __lt1 string
 					if m.flag {
-						__lt11 = "string"
+						__lt1 = "string"
 					} else {
-						__lt11 = "type"
+						__lt1 = "type"
 					}
-					__n3.SetColor(TokenColor(Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{}, Type: color.NRGBA{}, Function: color.NRGBA{}, Variable: color.NRGBA{}, Constant: color.NRGBA{}, String: color.NRGBA{}, Number: color.NRGBA{}, Comment: color.NRGBA{}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, __lt11))
+					__n3.SetColor(TokenColor(Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{}, Type: color.NRGBA{}, Function: color.NRGBA{}, Variable: color.NRGBA{}, Constant: color.NRGBA{}, String: color.NRGBA{}, Number: color.NRGBA{}, Comment: color.NRGBA{}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, __lt1))
 					__n4 := fynetext.NewSpan(fynetext.Style())
 					__n4.SetText("t")
 					__n3.Add(__n4)
@@ -276,4 +276,4 @@ func main() {
 	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:ae21588ae2c78a334d7daa86e5ea5610
+pass sha256:2a31da9d02d2e96b17553bbf986091ea

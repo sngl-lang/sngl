@@ -36,7 +36,7 @@ window {
     box
 }
 -- testrun/bubbletea/go/app.sngl/box/1 --
-sha256:533c28b34e7a969f6b38a79588ed0fd7
+sha256:3daedb501d9a912a59df3c65f9863770
 {
   "results": [
     {
@@ -56,7 +56,7 @@ sha256:14a0b1b559f65b9c6e9573136fc7d3ee
   ]
 }
 -- testrun/gtk4/go/app.sngl/box/1 --
-sha256:108b5446af7249fe9c85fd5c6e81d21b
+sha256:2a6f9f4a17f3e93f169df9b7f29e5320
 {
   "results": [
     {

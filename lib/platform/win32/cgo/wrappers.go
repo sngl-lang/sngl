@@ -1015,21 +1015,21 @@ func GetWindowTextLengthW(hWnd HWND) int {
 // InvalidateRect calls InvalidateRect.
 func InvalidateRect(w HWND, r *ConstRect, erase bool) int {
 	if r == nil {
+		var __lt0 int
+		if erase {
+			__lt0 = 1
+		} else {
+			__lt0 = 0
+		}
+		return int(C.InvalidateRect(w, nil, C.int(__lt0)))
+	} else {
 		var __lt1 int
 		if erase {
 			__lt1 = 1
 		} else {
 			__lt1 = 0
 		}
-		return int(C.InvalidateRect(w, nil, C.int(__lt1)))
-	} else {
-		var __lt2 int
-		if erase {
-			__lt2 = 1
-		} else {
-			__lt2 = 0
-		}
-		return int(C.InvalidateRect(w, (*(r)), C.int(__lt2)))
+		return int(C.InvalidateRect(w, (*(r)), C.int(__lt1)))
 	}
 }
 
@@ -1065,13 +1065,13 @@ func MSGWParam(m MsgPtr) int {
 
 // MoveWindow calls MoveWindow.
 func MoveWindow(hWnd HWND, X int, Y int, nWidth int, nHeight int, bRepaint bool) int {
-	var __lt3 int
+	var __lt0 int
 	if bRepaint {
-		__lt3 = 1
+		__lt0 = 1
 	} else {
-		__lt3 = 0
+		__lt0 = 0
 	}
-	return int(C.MoveWindow(hWnd, C.int(X), C.int(Y), C.int(nWidth), C.int(nHeight), C.int(__lt3)))
+	return int(C.MoveWindow(hWnd, C.int(X), C.int(Y), C.int(nWidth), C.int(nHeight), C.int(__lt0)))
 }
 
 // MsgOf calls MSG *.
@@ -1374,17 +1374,17 @@ func SetParent(child HWND, parent HWND) *Found {
 
 // SetScrollInfo calls SetScrollInfo.
 func SetScrollInfo(w HWND, bar int, si ScrollInfo, redraw bool) SetScrollInfoResult {
-	var __lt4 int
+	var __lt0 int
 	if redraw {
-		__lt4 = 1
+		__lt0 = 1
 	} else {
-		__lt4 = 0
+		__lt0 = 0
 	}
 	return func() SetScrollInfoResult {
 		__snglOut2 := func(v ScrollInfo) C.SCROLLINFO {
 			return C.SCROLLINFO{cbSize: C.UINT(v.CbSize), fMask: C.UINT(v.FMask), nMin: C.int(v.NMin), nMax: C.int(v.NMax), nPage: C.UINT(v.NPage), nPos: C.int(v.NPos), nTrackPos: C.int(v.NTrackPos)}
 		}(si)
-		__snglResult := int(C.SetScrollInfo(w, C.int(bar), &__snglOut2, C.int(__lt4)))
+		__snglResult := int(C.SetScrollInfo(w, C.int(bar), &__snglOut2, C.int(__lt0)))
 		return SetScrollInfoResult{Result: __snglResult, Out2: func(c C.SCROLLINFO) ScrollInfo {
 			return ScrollInfo{CbSize: int(c.cbSize), FMask: int(c.fMask), NMin: int(c.nMin), NMax: int(c.nMax), NPage: int(c.nPage), NPos: int(c.nPos), NTrackPos: int(c.nTrackPos)}
 		}(__snglOut2)}
@@ -1393,13 +1393,13 @@ func SetScrollInfo(w HWND, bar int, si ScrollInfo, redraw bool) SetScrollInfoRes
 
 // SetScrollPos calls SetScrollPos.
 func SetScrollPos(w HWND, bar int, pos int, redraw bool) int {
-	var __lt5 int
+	var __lt0 int
 	if redraw {
-		__lt5 = 1
+		__lt0 = 1
 	} else {
-		__lt5 = 0
+		__lt0 = 0
 	}
-	return int(C.SetScrollPos(w, C.int(bar), C.int(pos), C.int(__lt5)))
+	return int(C.SetScrollPos(w, C.int(bar), C.int(pos), C.int(__lt0)))
 }
 
 // SetTextColor calls SetTextColor.
@@ -1535,13 +1535,13 @@ func SnglWin32Chosen(t HWND) string {
 
 // SnglWin32Closable calls sngl_win32_closable.
 func SnglWin32Closable(dialog HWND, closable bool) {
-	var __lt6 int
+	var __lt0 int
 	if closable {
-		__lt6 = 1
+		__lt0 = 1
 	} else {
-		__lt6 = 0
+		__lt0 = 0
 	}
-	C.sngl_win32_closable(dialog, C.int(__lt6))
+	C.sngl_win32_closable(dialog, C.int(__lt0))
 }
 
 // SnglWin32Column calls sngl_win32_column.
@@ -1571,13 +1571,13 @@ func SnglWin32Divider() HWND {
 
 // SnglWin32DividerStyle calls sngl_win32_divider_style.
 func SnglWin32DividerStyle(w HWND, vertical bool) {
-	var __lt7 int
+	var __lt0 int
 	if vertical {
-		__lt7 = 1
+		__lt0 = 1
 	} else {
-		__lt7 = 0
+		__lt0 = 0
 	}
-	C.sngl_win32_divider_style(w, C.int(__lt7))
+	C.sngl_win32_divider_style(w, C.int(__lt0))
 }
 
 // SnglWin32DpiOf calls sngl_win32_dpi_of.
@@ -1689,13 +1689,13 @@ func SnglWin32FocusRect(dc HDC, r RECT) {
 
 // SnglWin32Forget calls sngl_win32_forget.
 func SnglWin32Forget(w HWND, counted bool) {
-	var __lt8 int
+	var __lt0 int
 	if counted {
-		__lt8 = 1
+		__lt0 = 1
 	} else {
-		__lt8 = 0
+		__lt0 = 0
 	}
-	C.sngl_win32_forget(w, C.int(__lt8))
+	C.sngl_win32_forget(w, C.int(__lt0))
 }
 
 // SnglWin32FrameSize calls sngl_win32_frame_size.
@@ -1809,13 +1809,13 @@ func SnglWin32OverLink(flow HWND) int {
 
 // SnglWin32OwnerDraw calls sngl_win32_owner_draw.
 func SnglWin32OwnerDraw(w HWND, on bool) {
-	var __lt9 int
+	var __lt0 int
 	if on {
-		__lt9 = 1
+		__lt0 = 1
 	} else {
-		__lt9 = 0
+		__lt0 = 0
 	}
-	C.sngl_win32_owner_draw(w, C.int(__lt9))
+	C.sngl_win32_owner_draw(w, C.int(__lt0))
 }
 
 // SnglWin32Paint calls sngl_win32_paint.
@@ -1911,19 +1911,19 @@ func SnglWin32Scroll() HWND {
 
 // SnglWin32ScrollStyle calls sngl_win32_scroll_style.
 func SnglWin32ScrollStyle(w HWND, vertical bool, horizontal bool) {
-	var __lt10 int
+	var __lt0 int
 	if vertical {
-		__lt10 = 1
+		__lt0 = 1
 	} else {
-		__lt10 = 0
+		__lt0 = 0
 	}
-	var __lt11 int
+	var __lt1 int
 	if horizontal {
-		__lt11 = 1
+		__lt1 = 1
 	} else {
-		__lt11 = 0
+		__lt1 = 0
 	}
-	C.sngl_win32_scroll_style(w, C.int(__lt10), C.int(__lt11))
+	C.sngl_win32_scroll_style(w, C.int(__lt0), C.int(__lt1))
 }
 
 // SnglWin32Select calls sngl_win32_select.
@@ -2012,30 +2012,30 @@ func SnglWin32SetScaling(w HWND, mode int) int {
 
 // SnglWin32SetShowText calls sngl_win32_set_show_text.
 func SnglWin32SetShowText(p HWND, show bool) int {
-	var __lt12 int
+	var __lt0 int
 	if show {
-		__lt12 = 1
+		__lt0 = 1
 	} else {
-		__lt12 = 0
+		__lt0 = 0
 	}
-	return int(C.sngl_win32_set_show_text(p, C.int(__lt12)))
+	return int(C.sngl_win32_set_show_text(p, C.int(__lt0)))
 }
 
 // SnglWin32SetSpanStyle calls sngl_win32_set_span_style.
 func SnglWin32SetSpanStyle(w HWND, color int, size int, weight int, slant int, underline bool, strike bool, family string) {
-	var __lt13 int
+	var __lt0 int
 	if underline {
-		__lt13 = 1
+		__lt0 = 1
 	} else {
-		__lt13 = 0
+		__lt0 = 0
 	}
-	var __lt14 int
+	var __lt1 int
 	if strike {
-		__lt14 = 1
+		__lt1 = 1
 	} else {
-		__lt14 = 0
+		__lt1 = 0
 	}
-	C.sngl_win32_set_span_style(w, C.int(color), C.int(size), C.int(weight), C.int(slant), C.int(__lt13), C.int(__lt14), (*C.ushort)(unsafe.Pointer(cbind.UTF16(family))))
+	C.sngl_win32_set_span_style(w, C.int(color), C.int(size), C.int(weight), C.int(slant), C.int(__lt0), C.int(__lt1), (*C.ushort)(unsafe.Pointer(cbind.UTF16(family))))
 }
 
 // SnglWin32SetUrl calls sngl_win32_set_url.
@@ -2045,13 +2045,13 @@ func SnglWin32SetUrl(p HWND, url string) {
 
 // SnglWin32SetVisible calls sngl_win32_set_visible.
 func SnglWin32SetVisible(top HWND, visible bool) {
-	var __lt15 int
+	var __lt0 int
 	if visible {
-		__lt15 = 1
+		__lt0 = 1
 	} else {
-		__lt15 = 0
+		__lt0 = 0
 	}
-	C.sngl_win32_set_visible(top, C.int(__lt15))
+	C.sngl_win32_set_visible(top, C.int(__lt0))
 }
 
 // SnglWin32SetWords calls sngl_win32_set_words.
@@ -2061,13 +2061,13 @@ func SnglWin32SetWords(w HWND, words string) {
 
 // SnglWin32Show calls sngl_win32_show.
 func SnglWin32Show(w HWND, on bool) int {
-	var __lt16 int
+	var __lt0 int
 	if on {
-		__lt16 = 1
+		__lt0 = 1
 	} else {
-		__lt16 = 0
+		__lt0 = 0
 	}
-	return int(C.sngl_win32_show(w, C.int(__lt16)))
+	return int(C.sngl_win32_show(w, C.int(__lt0)))
 }
 
 // SnglWin32ShowAttached calls sngl_win32_show_attached.
@@ -2077,21 +2077,21 @@ func SnglWin32ShowAttached(top HWND, node HWND) {
 
 // SnglWin32Snapshot calls sngl_win32_snapshot.
 func SnglWin32Snapshot(path string, width int, height int) int {
-	__rel2 := C.CString(path)
-	var __ret3 int = int(C.sngl_win32_snapshot(__rel2, C.int(width), C.int(height)))
-	free(__rel2)
-	return __ret3
+	__rel0 := C.CString(path)
+	var __ret1 int = int(C.sngl_win32_snapshot(__rel0, C.int(width), C.int(height)))
+	free(__rel0)
+	return __ret1
 }
 
 // SnglWin32SortHeader calls sngl_win32_sort_header.
 func SnglWin32SortHeader(w HWND, sortable bool) {
-	var __lt17 int
+	var __lt0 int
 	if sortable {
-		__lt17 = 1
+		__lt0 = 1
 	} else {
-		__lt17 = 0
+		__lt0 = 0
 	}
-	C.sngl_win32_sort_header(w, C.int(__lt17))
+	C.sngl_win32_sort_header(w, C.int(__lt0))
 }
 
 // SnglWin32Spacer calls sngl_win32_spacer.

@@ -94,7 +94,7 @@ sha256:b091cbdcf6d0105eb5e99d89a2171f3b
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:48ca67e024a9d48f4b00ef5bf9bf337d
+sha256:da296630fe2c5caed9fe6184bc366e40
 {
   "results": [
     {
@@ -122,7 +122,7 @@ sha256:3ea2d7a5f02148b9dd5ba9203dfe8b70
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:95090b3720f65cd85a1d0badef35f26b
+sha256:63b9b32487d937f8b87ced8b905a37b1
 {
   "results": [
     {

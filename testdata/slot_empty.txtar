@@ -224,13 +224,13 @@ func __identified0(__xs []int) []__anon_id_elem_cdfd47 {
 }
 
 func SpaceOf(m__r0 *Measurement, across bool) int {
-	var __lt3 float64
+	var __lt0 float64
 	if across {
-		__lt3 = 8.0
+		__lt0 = 8.0
 	} else {
-		__lt3 = 16.0
+		__lt0 = 16.0
 	}
-	return int(((PxOf(m__r0) / __lt3) + 0.5))
+	return int(((PxOf(m__r0) / __lt0) + 0.5))
 }
 
 func BoxLook(s Style, words bool) lipgloss.Style {
@@ -258,13 +258,13 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	if (s.TextAlign == "center") || (s.TextAlign == "right") {
 		l = l.AlignHorizontal(AlignOf(s.TextAlign))
 	}
-	var __lt4 bool
+	var __lt0 bool
 	if s.BorderWidth != nil {
-		__lt4 = (PxOf(s.BorderWidth) > 0.0)
+		__lt0 = (PxOf(s.BorderWidth) > 0.0)
 	} else {
-		__lt4 = ((((s.BorderStyle == "solid") || (s.BorderStyle == "dashed")) || (s.BorderStyle == "dotted")) || (s.BorderStyle == "double"))
+		__lt0 = ((((s.BorderStyle == "solid") || (s.BorderStyle == "dashed")) || (s.BorderStyle == "dotted")) || (s.BorderStyle == "double"))
 	}
-	if __lt4 {
+	if __lt0 {
 		l = l.Border(BorderOf(s))
 		if s.BorderColor != nil {
 			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
@@ -288,111 +288,111 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 		l = l.MaxWidth(CellsOf(s.MaxWidth))
 	}
 	if (s.MaxHeight != nil) || (s.MaxLines != nil) {
-		var __lt5 int
+		var __lt1 int
 		if s.MaxLines == nil {
-			__lt5 = 0
+			__lt1 = 0
 		} else {
-			__lt5 = ((*(s.MaxLines)) + l.GetVerticalFrameSize())
+			__lt1 = ((*(s.MaxLines)) + l.GetVerticalFrameSize())
 		}
-		l = l.MaxHeight(LineCap(RowsOf(s.MaxHeight), __lt5))
+		l = l.MaxHeight(LineCap(RowsOf(s.MaxHeight), __lt1))
 	}
 	return l
 }
 
 func PxOf(m__r1 *Measurement) float64 {
-	var __lt7 float64
+	var __lt0 float64
 	if m__r1 == nil {
-		__lt7 = 0.0
+		__lt0 = 0.0
 	} else {
-		__lt7 = ((*(m__r1)).Px + (16.0 * ((*(m__r1)).Em + (*(m__r1)).Rem)))
+		__lt0 = ((*(m__r1)).Px + (16.0 * ((*(m__r1)).Em + (*(m__r1)).Rem)))
 	}
-	return __lt7
+	return __lt0
 }
 
 func AlignOf(a string) lipgloss.Position {
-	var __lt8 lipgloss.Position
+	var __lt0 lipgloss.Position
 	switch a {
 	case "center":
-		__lt8 = lipgloss.Center
+		__lt0 = lipgloss.Center
 	case "right":
-		__lt8 = lipgloss.Right
+		__lt0 = lipgloss.Right
 	default:
-		__lt8 = lipgloss.Left
+		__lt0 = lipgloss.Left
 	}
-	return __lt8
+	return __lt0
 }
 
 func BorderOf(s Style) lipgloss.Border {
-	var __lt9 lipgloss.Border
+	var __lt0 lipgloss.Border
 	switch s.BorderStyle {
 	case "double":
-		__lt9 = lipgloss.DoubleBorder()
+		__lt0 = lipgloss.DoubleBorder()
 	case "dashed", "dotted":
-		__lt9 = tui.DashedBorder()
+		__lt0 = tui.DashedBorder()
 	default:
-		var __lt10 lipgloss.Border
+		var __lt1 lipgloss.Border
 		if s.BorderRadius != nil {
-			__lt10 = lipgloss.RoundedBorder()
+			__lt1 = lipgloss.RoundedBorder()
 		} else {
-			__lt10 = lipgloss.NormalBorder()
+			__lt1 = lipgloss.NormalBorder()
 		}
-		__lt9 = __lt10
+		__lt0 = __lt1
 	}
-	return __lt9
+	return __lt0
 }
 
 func Side(all *Measurement, axis *Measurement, own *Measurement, across bool) int {
-	var __lt12 *Measurement
+	var __lt1 *Measurement
 	if own != nil {
-		__lt12 = own
+		__lt1 = own
 	} else {
-		var __lt11 *Measurement
+		var __lt0 *Measurement
 		if axis != nil {
-			__lt11 = axis
+			__lt0 = axis
 		} else {
-			__lt11 = all
+			__lt0 = all
 		}
-		__lt12 = __lt11
+		__lt1 = __lt0
 	}
-	return SpaceOf(__lt12, across)
+	return SpaceOf(__lt1, across)
 }
 
 func CellsOf(m__r2 *Measurement) int {
 	var px float64 = PxOf(m__r2)
-	var __lt13 int
+	var __lt0 int
 	if px <= 0.0 {
-		__lt13 = 0
+		__lt0 = 0
 	} else {
-		__lt13 = max(1, (int(px) / 8))
+		__lt0 = max(1, (int(px) / 8))
 	}
-	return __lt13
+	return __lt0
 }
 
 func RowsOf(m__r3 *Measurement) int {
 	var px float64 = PxOf(m__r3)
-	var __lt14 int
+	var __lt0 int
 	if px <= 0.0 {
-		__lt14 = 0
+		__lt0 = 0
 	} else {
-		__lt14 = max(1, (int(px) / 16))
+		__lt0 = max(1, (int(px) / 16))
 	}
-	return __lt14
+	return __lt0
 }
 
 func LineCap(height__r0 int, lines int) int {
-	var __lt16 int
+	var __lt1 int
 	if height__r0 == 0 {
-		__lt16 = lines
+		__lt1 = lines
 	} else {
-		var __lt15 int
+		var __lt0 int
 		if lines == 0 {
-			__lt15 = height__r0
+			__lt0 = height__r0
 		} else {
-			__lt15 = min(height__r0, lines)
+			__lt0 = min(height__r0, lines)
 		}
-		__lt16 = __lt15
+		__lt1 = __lt0
 	}
-	return __lt16
+	return __lt1
 }
 
 func (m *Model) __focusNext() {
@@ -582,38 +582,38 @@ func (m Model) View() tea.View {
 	var content string
 	if m.visible__inst0 {
 		var contentParts []string
-		__lt17 := "empty"
+		__lt0 := "empty"
 		var contentPart_1 string
-		contentPart_1Text := fmt.Sprint(__lt17)
+		contentPart_1Text := fmt.Sprint(__lt0)
 		contentPart_1 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentPart_1Text).Render(contentPart_1Text)
 		contentParts = append(contentParts, contentPart_1)
-		var __lt18 string
+		var __lt1 string
 		if m.started__inst0 {
-			__lt18 = "started empty"
+			__lt1 = "started empty"
 		} else {
-			__lt18 = "started with content"
+			__lt1 = "started with content"
 		}
 		var contentPart_4 string
-		contentPart_4Text := fmt.Sprint(__lt18)
+		contentPart_4Text := fmt.Sprint(__lt1)
 		contentPart_4 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentPart_4Text).Render(contentPart_4Text)
 		contentParts = append(contentParts, contentPart_4)
 		var contentPart_5 string
 		contentPart_5Text := fmt.Sprint("nothing")
 		contentPart_5 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentPart_5Text).Render(contentPart_5Text)
 		contentParts = append(contentParts, contentPart_5)
-		__lt19 := "has content"
+		__lt2 := "has content"
 		var contentPart_7 string
-		contentPart_7Text := fmt.Sprint(__lt19)
+		contentPart_7Text := fmt.Sprint(__lt2)
 		contentPart_7 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentPart_7Text).Render(contentPart_7Text)
 		contentParts = append(contentParts, contentPart_7)
-		var __lt20 string
+		var __lt3 string
 		if m.started__inst1 {
-			__lt20 = "started empty"
+			__lt3 = "started empty"
 		} else {
-			__lt20 = "started with content"
+			__lt3 = "started with content"
 		}
 		var contentPart_10 string
-		contentPart_10Text := fmt.Sprint(__lt20)
+		contentPart_10Text := fmt.Sprint(__lt3)
 		contentPart_10 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentPart_10Text).Render(contentPart_10Text)
 		contentParts = append(contentParts, contentPart_10)
 		var contentPart_11 string
@@ -624,24 +624,24 @@ func (m Model) View() tea.View {
 		contentPart_11Children = append(contentPart_11Children, contentPart_11_0)
 		contentPart_11 = lipgloss.JoinVertical(lipgloss.Left, contentPart_11Children...)
 		contentParts = append(contentParts, contentPart_11)
-		var __lt21 string
+		var __lt4 string
 		if !m.shown__inst0 {
-			__lt21 = "empty"
+			__lt4 = "empty"
 		} else {
-			__lt21 = "has content"
+			__lt4 = "has content"
 		}
 		var contentPart_14 string
-		contentPart_14Text := fmt.Sprint(__lt21)
+		contentPart_14Text := fmt.Sprint(__lt4)
 		contentPart_14 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentPart_14Text).Render(contentPart_14Text)
 		contentParts = append(contentParts, contentPart_14)
-		var __lt22 string
+		var __lt5 string
 		if m.started__inst2 {
-			__lt22 = "started empty"
+			__lt5 = "started empty"
 		} else {
-			__lt22 = "started with content"
+			__lt5 = "started with content"
 		}
 		var contentPart_17 string
-		contentPart_17Text := fmt.Sprint(__lt22)
+		contentPart_17Text := fmt.Sprint(__lt5)
 		contentPart_17 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentPart_17Text).Render(contentPart_17Text)
 		contentParts = append(contentParts, contentPart_17)
 		var contentPart_18 string
@@ -663,24 +663,24 @@ func (m Model) View() tea.View {
 		if contentPart_18 != "" {
 			contentParts = append(contentParts, contentPart_18)
 		}
-		var __lt23 string
+		var __lt6 string
 		if !(len(__identified0(m.xs__inst0)) == 0) {
-			__lt23 = "empty"
+			__lt6 = "empty"
 		} else {
-			__lt23 = "has content"
+			__lt6 = "has content"
 		}
 		var contentPart_21 string
-		contentPart_21Text := fmt.Sprint(__lt23)
+		contentPart_21Text := fmt.Sprint(__lt6)
 		contentPart_21 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentPart_21Text).Render(contentPart_21Text)
 		contentParts = append(contentParts, contentPart_21)
-		var __lt24 string
+		var __lt7 string
 		if m.started__inst3 {
-			__lt24 = "started empty"
+			__lt7 = "started empty"
 		} else {
-			__lt24 = "started with content"
+			__lt7 = "started with content"
 		}
 		var contentPart_24 string
-		contentPart_24Text := fmt.Sprint(__lt24)
+		contentPart_24Text := fmt.Sprint(__lt7)
 		contentPart_24 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentPart_24Text).Render(contentPart_24Text)
 		contentParts = append(contentParts, contentPart_24)
 		var contentPart_25 string
@@ -960,13 +960,13 @@ func (m *Model) __n0_visible_handler(__visible bool) {
 
 func (m *Model) __n22_click_handler() {
 	m.shown__inst0 = true
-	var __lt18 string
+	var __lt8 string
 	if !m.shown__inst0 {
-		__lt18 = "empty"
+		__lt8 = "empty"
 	} else {
-		__lt18 = "has content"
+		__lt8 = "has content"
 	}
-	m.__n3.SetText(__lt18)
+	m.__n3.SetText(__lt8)
 	m.__renderSlot2(m.__n0.Container)
 }
 
@@ -1036,76 +1036,76 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__n0.SetVisible(m.visible__inst0)
 	m.__n0.OnClosed = m.__n0_closed_handler
 	m.__n0.OnVisible = m.__n0_visible_handler
-	__lt10 := "empty"
+	__lt0 := "empty"
 	m.__n15 = widget.NewLabel("")
-	m.__n15.SetText(__lt10)
+	m.__n15.SetText(__lt0)
 	m.__n0.Add(m.__n15)
-	var __lt11 string
+	var __lt1 string
 	if m.started__inst0 {
-		__lt11 = "started empty"
+		__lt1 = "started empty"
 	} else {
-		__lt11 = "started with content"
+		__lt1 = "started with content"
 	}
 	m.__n1 = widget.NewLabel("")
-	m.__n1.SetText(__lt11)
+	m.__n1.SetText(__lt1)
 	m.__n0.Add(m.__n1)
 	m.__n16 = widget.NewLabel("")
 	m.__n16.SetText("nothing")
 	m.__n0.Add(m.__n16)
-	__lt12 := "has content"
+	__lt2 := "has content"
 	m.__n18 = widget.NewLabel("")
-	m.__n18.SetText(__lt12)
+	m.__n18.SetText(__lt2)
 	m.__n0.Add(m.__n18)
-	var __lt13 string
+	var __lt3 string
 	if m.started__inst1 {
-		__lt13 = "started empty"
+		__lt3 = "started empty"
 	} else {
-		__lt13 = "started with content"
+		__lt3 = "started with content"
 	}
 	m.__n2 = widget.NewLabel("")
-	m.__n2.SetText(__lt13)
+	m.__n2.SetText(__lt3)
 	m.__n0.Add(m.__n2)
 	m.__n20 = fynelayout.NewVBox()
 	m.__n21 = widget.NewLabel("")
 	m.__n21.SetText("a")
 	m.__n20.Add(m.__n21)
 	m.__n0.Add(m.__n20)
-	var __lt14 string
+	var __lt4 string
 	if !m.shown__inst0 {
-		__lt14 = "empty"
+		__lt4 = "empty"
 	} else {
-		__lt14 = "has content"
+		__lt4 = "has content"
 	}
 	m.__n3 = widget.NewLabel("")
-	m.__n3.SetText(__lt14)
+	m.__n3.SetText(__lt4)
 	m.__n0.Add(m.__n3)
-	var __lt15 string
+	var __lt5 string
 	if m.started__inst2 {
-		__lt15 = "started empty"
+		__lt5 = "started empty"
 	} else {
-		__lt15 = "started with content"
+		__lt5 = "started with content"
 	}
 	m.__n4 = widget.NewLabel("")
-	m.__n4.SetText(__lt15)
+	m.__n4.SetText(__lt5)
 	m.__n0.Add(m.__n4)
 	m.__renderSlot2(m.__n0.Container)
-	var __lt16 string
+	var __lt6 string
 	if !(len(__identified0(m.xs__inst0)) == 0) {
-		__lt16 = "empty"
+		__lt6 = "empty"
 	} else {
-		__lt16 = "has content"
+		__lt6 = "has content"
 	}
 	m.__n5 = widget.NewLabel("")
-	m.__n5.SetText(__lt16)
+	m.__n5.SetText(__lt6)
 	m.__n0.Add(m.__n5)
-	var __lt17 string
+	var __lt7 string
 	if m.started__inst3 {
-		__lt17 = "started empty"
+		__lt7 = "started empty"
 	} else {
-		__lt17 = "started with content"
+		__lt7 = "started with content"
 	}
 	m.__n6 = widget.NewLabel("")
-	m.__n6.SetText(__lt17)
+	m.__n6.SetText(__lt7)
 	m.__n0.Add(m.__n6)
 	m.__renderSlot3(m.__n0.Container)
 	m.__n22 = fynelayout.NewButton("", nil)
@@ -1868,9 +1868,9 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:0c33ae360db9d957c364dc1fc5e36d77
+pass sha256:c3dd9b2e266c4536130481ed8534809d
 -- run/go/fyne --
-pass sha256:7e2ad129771776ca4c68acba0f0ba7b0
+pass sha256:94e2dc62b5794397daf83545aedc955d
 -- run/kotlin/android --
 pass sha256:5451161140e6b94a031521217356d8bf
 -- run/none/html --

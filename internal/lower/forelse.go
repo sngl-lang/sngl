@@ -46,15 +46,17 @@ var passForElse = pass{
 }
 
 func lowerForElse(pkg *ir.Package, _ Features, _ Options) error {
-	st := &forElseState{}
+	st := &forElseState{temps: newDeclCounter(pkg)}
 	for _, block := range imperativeBlocks(pkg) {
+		st.temps.in(block)
 		st.imperative(block)
 	}
 	return nil
 }
 
 type forElseState struct {
-	counter int
+	// temps numbers the flags, per declaration.
+	temps *declCounter
 }
 
 // imperative rewrites one block in place, recursing into the blocks it holds.
@@ -84,8 +86,7 @@ func (st *forElseState) imperative(block *[]ir.Stmt) {
 // after it, and clears the loop's else. The flag is set as the body's first
 // statement so that no `continue` can skip it.
 func (st *forElseState) desugar(n *ir.For) (ir.Stmt, ir.Stmt) {
-	name := "__ran" + strconv.Itoa(st.counter)
-	st.counter++
+	name := "__ran" + strconv.Itoa(st.temps.next())
 	sym := &ir.Var{Name: name, Type: ir.TypBool, Synthesized: true}
 	read := func() ir.Expr { return &ir.Ident{Name: name, Sym: ir.SymRef(sym), Type: ir.TypBool} }
 	pos := ast.Pos{}

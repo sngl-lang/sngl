@@ -165,124 +165,124 @@ func LookOf(s Style) fynelayout.Look {
 }
 
 func Side(all *Measurement, axis *Measurement, own *Measurement) float32 {
-	var __lt2 *Measurement
+	var __lt1 *Measurement
 	if own != nil {
-		__lt2 = own
+		__lt1 = own
 	} else {
-		var __lt1 *Measurement
+		var __lt0 *Measurement
 		if axis != nil {
-			__lt1 = axis
+			__lt0 = axis
 		} else {
-			__lt1 = all
+			__lt0 = all
 		}
-		__lt2 = __lt1
+		__lt1 = __lt0
 	}
-	return Inset(__lt2)
+	return Inset(__lt1)
 }
 
 func Inset(m__r0 *Measurement) float32 {
-	var __lt3 float32
+	var __lt0 float32
 	if m__r0 == nil {
-		__lt3 = 0.0
+		__lt0 = 0.0
 	} else {
-		__lt3 = float32(max(((*(m__r0)).Px + (14.0 * ((*(m__r0)).Em + (*(m__r0)).Rem))), 0.0))
+		__lt0 = float32(max(((*(m__r0)).Px + (14.0 * ((*(m__r0)).Em + (*(m__r0)).Rem))), 0.0))
 	}
-	return __lt3
+	return __lt0
 }
 
 func CrossOf(a string) int {
-	var __lt4 int
+	var __lt0 int
 	switch a {
 	case "start":
-		__lt4 = 1
+		__lt0 = 1
 	case "center":
-		__lt4 = 2
+		__lt0 = 2
 	case "end":
-		__lt4 = 3
+		__lt0 = 3
 	default:
-		__lt4 = 0
+		__lt0 = 0
 	}
-	return __lt4
+	return __lt0
 }
 
 func JustifyOf(j string) int {
-	var __lt5 int
+	var __lt0 int
 	switch j {
 	case "center":
-		__lt5 = 1
+		__lt0 = 1
 	case "end":
-		__lt5 = 2
+		__lt0 = 2
 	case "spaceBetween":
-		__lt5 = 3
+		__lt0 = 3
 	case "spaceAround":
-		__lt5 = 4
+		__lt0 = 4
 	case "spaceEvenly":
-		__lt5 = 5
+		__lt0 = 5
 	default:
-		__lt5 = 0
+		__lt0 = 0
 	}
-	return __lt5
+	return __lt0
 }
 
 func Paint(c__r0 *color.NRGBA) color.NRGBA {
-	var __lt6 color.NRGBA
+	var __lt0 color.NRGBA
 	if c__r0 == nil {
-		__lt6 = color.NRGBA{}
+		__lt0 = color.NRGBA{}
 	} else {
-		__lt6 = (*(c__r0))
+		__lt0 = (*(c__r0))
 	}
-	return __lt6
+	return __lt0
 }
 
 func TextAlignOf(a string) int {
-	var __lt7 int
+	var __lt0 int
 	switch a {
 	case "left", "justify":
-		__lt7 = 1
+		__lt0 = 1
 	case "center":
-		__lt7 = 2
+		__lt0 = 2
 	case "right":
-		__lt7 = 3
+		__lt0 = 3
 	default:
-		__lt7 = 0
+		__lt0 = 0
 	}
-	return __lt7
+	return __lt0
 }
 
 func WrapOf(w string) int {
-	var __lt8 int
+	var __lt0 int
 	switch w {
 	case "pre", "nowrap":
-		__lt8 = 1
+		__lt0 = 1
 	case "preWrap", "preLine":
-		__lt8 = 2
+		__lt0 = 2
 	default:
-		__lt8 = 0
+		__lt0 = 0
 	}
-	return __lt8
+	return __lt0
 }
 
 func CursorOf(name string) int {
-	var __lt9 int
+	var __lt0 int
 	switch name {
 	case "", "auto":
-		__lt9 = 0
+		__lt0 = 0
 	case "text", "vertical-text":
-		__lt9 = 2
+		__lt0 = 2
 	case "crosshair", "cell":
-		__lt9 = 3
+		__lt0 = 3
 	case "pointer":
-		__lt9 = 4
+		__lt0 = 4
 	case "ew-resize", "col-resize", "e-resize", "w-resize":
-		__lt9 = 5
+		__lt0 = 5
 	case "ns-resize", "row-resize", "n-resize", "s-resize":
-		__lt9 = 6
+		__lt0 = 6
 	case "none":
-		__lt9 = 7
+		__lt0 = 7
 	default:
-		__lt9 = 1
+		__lt0 = 1
 	}
-	return __lt9
+	return __lt0
 }
 
 func (m *Model) __n0_closed_handler() {
@@ -295,13 +295,13 @@ func (m *Model) __n0_visible_handler(__visible bool) {
 
 func (m *Model) __n8_click_handler() {
 	m.hot__inst0 = !m.hot__inst0
-	var __lt11 color.NRGBA
+	var __lt1 color.NRGBA
 	if m.hot__inst0 {
-		__lt11 = color.NRGBA{R: 204, G: 51, B: 51, A: 255}
+		__lt1 = color.NRGBA{R: 204, G: 51, B: 51, A: 255}
 	} else {
-		__lt11 = color.NRGBA{R: 51, G: 153, B: 51, A: 255}
+		__lt1 = color.NRGBA{R: 51, G: 153, B: 51, A: 255}
 	}
-	m.__n1__box.SetLook(LookOf(Style{PaddingX: snglSome(Measurement{Px: 8}), PaddingY: snglSome(Measurement{Px: 2}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 255, G: 255, B: 255, A: 255}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(__lt11), BorderRadius: snglSome(Measurement{Px: 12}), BorderStyle: "unset", Display: "inlineBlock", ListStyleType: "unset"}))
+	m.__n1__box.SetLook(LookOf(Style{PaddingX: snglSome(Measurement{Px: 8}), PaddingY: snglSome(Measurement{Px: 2}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 255, G: 255, B: 255, A: 255}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(__lt1), BorderRadius: snglSome(Measurement{Px: 12}), BorderStyle: "unset", Display: "inlineBlock", ListStyleType: "unset"}))
 }
 
 func (m *Model) Hot__inst0() bool {
@@ -346,16 +346,16 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__n5.SetText("Steady")
 	m.__n5__box.SetLook(fynelayout.Look{PaddingTop: 2.0, PaddingRight: 8.0, PaddingBottom: 2.0, PaddingLeft: 8.0, Fill: color.NRGBA{R: 51, G: 102, B: 204, A: 255}, Stroke: color.NRGBA{}, Radius: 12.0, TextColor: color.NRGBA{R: 255, G: 255, B: 255, A: 255}})
 	m.__n3.Add(m.__n5__box)
-	var __lt10 color.NRGBA
+	var __lt0 color.NRGBA
 	if m.hot__inst0 {
-		__lt10 = color.NRGBA{R: 204, G: 51, B: 51, A: 255}
+		__lt0 = color.NRGBA{R: 204, G: 51, B: 51, A: 255}
 	} else {
-		__lt10 = color.NRGBA{R: 51, G: 153, B: 51, A: 255}
+		__lt0 = color.NRGBA{R: 51, G: 153, B: 51, A: 255}
 	}
 	m.__n1 = widget.NewLabel("")
 	m.__n1__box = fynelayout.NewBox(m.__n1)
 	m.__n1.SetText("Shifting")
-	m.__n1__box.SetLook(LookOf(Style{PaddingX: snglSome(Measurement{Px: 8}), PaddingY: snglSome(Measurement{Px: 2}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 255, G: 255, B: 255, A: 255}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(__lt10), BorderRadius: snglSome(Measurement{Px: 12}), BorderStyle: "unset", Display: "inlineBlock", ListStyleType: "unset"}))
+	m.__n1__box.SetLook(LookOf(Style{PaddingX: snglSome(Measurement{Px: 8}), PaddingY: snglSome(Measurement{Px: 2}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 255, G: 255, B: 255, A: 255}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(__lt0), BorderRadius: snglSome(Measurement{Px: 12}), BorderStyle: "unset", Display: "inlineBlock", ListStyleType: "unset"}))
 	m.__n3.Add(m.__n1__box)
 	m.__n2.Add(m.__n3__box)
 	m.__n6 = fynelayout.NewVBox()
@@ -382,4 +382,4 @@ func main() {
 	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:c9a53c89fdea15df17547c080e5a4d2b
+pass sha256:de399dbd52a1f41f07a43b69fb940643

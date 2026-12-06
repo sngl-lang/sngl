@@ -61,7 +61,7 @@ func testInitial(t Test, c counter) {
 window {
 }
 -- testrun/bubbletea/go/counter.sngl/main/1 --
-sha256:cb8ab3f16400af85e76a2a29a2d9c48e
+sha256:086f58298c083f2efde1d3152e32504f
 {
   "results": [
     {
@@ -71,7 +71,7 @@ sha256:cb8ab3f16400af85e76a2a29a2d9c48e
   ]
 }
 -- testrun/bubbletea/go/renamed.sngl/counter/1 --
-sha256:cb8ab3f16400af85e76a2a29a2d9c48e
+sha256:086f58298c083f2efde1d3152e32504f
 {
   "results": [
     {

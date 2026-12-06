@@ -54,8 +54,9 @@ var passCSE = pass{
 }
 
 func lowerCSE(pkg *ir.Package, _ Features, _ Options) error {
-	st := &cseState{pkg: pkg}
+	st := &cseState{pkg: pkg, temps: newDeclCounter(pkg)}
 	for _, block := range imperativeBlocks(pkg) {
+		st.temps.in(block)
 		st.imperative(block)
 	}
 	return nil
@@ -65,7 +66,8 @@ type cseState struct {
 	// pkg is the package the pass runs over, which references are read under.
 	pkg *ir.Package
 
-	counter int
+	// temps numbers the temps, per declaration.
+	temps *declCounter
 }
 
 // imperative rewrites one block in place, recursing into the blocks it holds.
@@ -93,8 +95,7 @@ func (st *cseState) hoist(s ir.Stmt) []ir.Stmt {
 	}
 	var pre []ir.Stmt
 	for _, g := range groups {
-		name := "__cse" + strconv.Itoa(st.counter)
-		st.counter++
+		name := "__cse" + strconv.Itoa(st.temps.next())
 		typ := g[0].ExprType()
 		sym := &ir.Var{Name: name, Type: typ, Synthesized: true}
 		for _, call := range g {

@@ -75,7 +75,7 @@ window {
     main
 }
 -- testrun/build/bubbletea/go/bt.sngl/1 --
-sha256:16e11b2e25749502d94885f29cabb08e
+sha256:94366d541c7fb1dc7f8dfc0d0ab7cee3
 {
   "stdout": "lm"
 }

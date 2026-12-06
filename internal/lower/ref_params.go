@@ -65,7 +65,9 @@ var passCRefCalls = pass{
 		for _, f := range lib {
 			rp.declareResult(f)
 		}
+		rp.temps = newDeclCounter(pkg)
 		for _, block := range imperativeBlocks(pkg) {
+			rp.temps.in(block)
 			out, err := rp.block(*block)
 			if err != nil {
 				return err
@@ -96,7 +98,9 @@ func RefParams(pkg *ir.Package) error {
 	for _, f := range funcs {
 		rp.declareResult(f)
 	}
+	rp.temps = newDeclCounter(pkg)
 	for _, block := range imperativeBlocks(pkg) {
+		rp.temps.in(block)
 		out, err := rp.block(*block)
 		if err != nil {
 			return err
@@ -133,7 +137,8 @@ type refParams struct {
 	// one value; nil where it hands back only the one parameter it writes.
 	result map[*ir.Func]*ir.StructDef
 	done   map[*ir.Call]bool
-	temps  int
+	// temps numbers the bound records, per declaration.
+	temps *declCounter
 	// cSeen is each C function cOuts has made the outs of.
 	cSeen map[*ir.Func]bool
 	// cOnly lowers the calls of C functions that still pass an address,
@@ -720,8 +725,7 @@ func (h *refHoister) hoist(c *ir.Call) ir.Expr {
 func (h *refHoister) bind(c *ir.Call, def *ir.StructDef, ts []ir.Expr) (*ir.Ident, []ir.Stmt) {
 	t := &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(def)}
 	c.Type = t
-	name := "__ref" + strconv.Itoa(h.rp.temps)
-	h.rp.temps++
+	name := "__ref" + strconv.Itoa(h.rp.temps.next())
 	v := &ir.Var{Type: t}
 	v.Name = name
 	tmp := func() *ir.Ident { return &ir.Ident{Name: name, Sym: ir.SymRef(v), Type: t} }

@@ -309,18 +309,18 @@ func (m *Model) save__string(name string, value string, __ctx_store Store) {
 }
 
 func (m *Model) load__int(name string, __ctx_store Store) *int {
-	var __lt1 string
+	var __lt0 string
 	if (__ctx_store.Place == "memory") || !snglsettings.Persistent() {
-		__lt1 = func() string {
+		__lt0 = func() string {
 			if __v, __ok := m.memory[((_scope(__ctx_store) + "/") + name)]; __ok {
 				return __v
 			}
 			return ""
 		}()
 	} else {
-		__lt1 = snglsettings.Read(_scope(__ctx_store), name)
+		__lt0 = snglsettings.Read(_scope(__ctx_store), name)
 	}
-	text := __lt1
+	text := __lt0
 	if text == "" {
 		return nil
 	}
@@ -341,13 +341,13 @@ func (m *Model) load__int(name string, __ctx_store Store) *int {
 }
 
 func _scope(s Store) string {
-	var __lt2 string
+	var __lt0 string
 	if s.Scope != nil {
-		__lt2 = (*(s.Scope))
+		__lt0 = (*(s.Scope))
 	} else {
-		__lt2 = ""
+		__lt0 = ""
 	}
-	return __lt2
+	return __lt0
 }
 
 func (m *Model) __effect0_enter() {
@@ -367,13 +367,13 @@ func (m *Model) __effect0_enter() {
 
 func (m *Model) __effect1_mount() {
 	got := m.load__string("language", m.__ctx_store)
-	var __lt3 *string
+	var __lt0 *string
 	if got != nil {
-		__lt3 = got
+		__lt0 = got
 	} else {
-		__lt3 = snglSome("English")
+		__lt0 = snglSome("English")
 	}
-	m.held__inst0 = __lt3
+	m.held__inst0 = __lt0
 	m.language = m.held__inst0
 	m.__effect2_dirty = true
 	m.__effects0_settle()
@@ -423,13 +423,13 @@ func (m *Model) __effect3_enter() {
 
 func (m *Model) __effect4_mount() {
 	got := m.load__int("count", m.__ctx_store)
-	var __lt4 *int
+	var __lt1 *int
 	if got != nil {
-		__lt4 = got
+		__lt1 = got
 	} else {
-		__lt4 = snglSome(1)
+		__lt1 = snglSome(1)
 	}
-	m.held__inst1 = __lt4
+	m.held__inst1 = __lt1
 	m.count = m.held__inst1
 	m.__effect5_dirty = true
 	m.__effects0_settle()
@@ -960,18 +960,18 @@ func (m *Model) save__string(name string, value string, __ctx_store Store) {
 }
 
 func (m *Model) load__int(name string, __ctx_store Store) *int {
-	var __lt1 string
+	var __lt0 string
 	if (__ctx_store.Place == "memory") || !snglsettings.Persistent() {
-		__lt1 = func() string {
+		__lt0 = func() string {
 			if __v, __ok := m.memory[((_scope(__ctx_store) + "/") + name)]; __ok {
 				return __v
 			}
 			return ""
 		}()
 	} else {
-		__lt1 = snglsettings.Read(_scope(__ctx_store), name)
+		__lt0 = snglsettings.Read(_scope(__ctx_store), name)
 	}
-	text := __lt1
+	text := __lt0
 	if text == "" {
 		return nil
 	}
@@ -992,13 +992,13 @@ func (m *Model) load__int(name string, __ctx_store Store) *int {
 }
 
 func _scope(s Store) string {
-	var __lt2 string
+	var __lt0 string
 	if s.Scope != nil {
-		__lt2 = (*(s.Scope))
+		__lt0 = (*(s.Scope))
 	} else {
-		__lt2 = ""
+		__lt0 = ""
 	}
-	return __lt2
+	return __lt0
 }
 
 func (m *Model) __effect4_enter() {
@@ -1019,13 +1019,13 @@ func (m *Model) __effect4_enter() {
 
 func (m *Model) __effect5_mount() {
 	got := m.load__string("language", m.__ctx_store)
-	var __lt5 *string
+	var __lt0 *string
 	if got != nil {
-		__lt5 = got
+		__lt0 = got
 	} else {
-		__lt5 = snglSome("English")
+		__lt0 = snglSome("English")
 	}
-	m.held__inst0__inst0 = __lt5
+	m.held__inst0__inst0 = __lt0
 	m.language = m.held__inst0__inst0
 	m.__effect6_dirty = true
 	m.__effects1_settle()
@@ -1060,13 +1060,13 @@ func (m *Model) __effect6_update() {
 
 func (m *Model) __effect7_mount() {
 	got := m.load__int("count", m.__ctx_store)
-	var __lt6 *int
+	var __lt1 *int
 	if got != nil {
-		__lt6 = got
+		__lt1 = got
 	} else {
-		__lt6 = snglSome(1)
+		__lt1 = snglSome(1)
 	}
-	m.held__inst1__inst0 = __lt6
+	m.held__inst1__inst0 = __lt1
 	m.count = m.held__inst1__inst0
 	m.__effect8_dirty = true
 	m.__effects1_settle()
@@ -1293,13 +1293,13 @@ func newPrefsInstance(__model *Model, __a___ctx_store Store, __a___on_language *
 
 func (c *PrefsInstance) __effect0_mount() {
 	got := c.__model.load__string("language", c.__prop___ctx_store)
-	var __lt3 *string
+	var __lt0 *string
 	if got != nil {
-		__lt3 = got
+		__lt0 = got
 	} else {
-		__lt3 = snglSome("English")
+		__lt0 = snglSome("English")
 	}
-	c.held__inst0 = __lt3
+	c.held__inst0 = __lt0
 	c.__model.language = c.held__inst0
 	c.__model.__effect6_dirty = true
 	c.__model.__effects1_settle()
@@ -1332,13 +1332,13 @@ func (c *PrefsInstance) __effect1_update() {
 
 func (c *PrefsInstance) __effect2_mount() {
 	got := c.__model.load__int("count", c.__prop___ctx_store)
-	var __lt4 *int
+	var __lt1 *int
 	if got != nil {
-		__lt4 = got
+		__lt1 = got
 	} else {
-		__lt4 = snglSome(1)
+		__lt1 = snglSome(1)
 	}
-	c.held__inst1 = __lt4
+	c.held__inst1 = __lt1
 	c.__model.count = c.held__inst1
 	c.__model.__effect8_dirty = true
 	c.__model.__effects1_settle()
@@ -1721,18 +1721,18 @@ func Save__string(name string, value string, __ctx_store Store) {
 }
 
 func Load__int(name string, __ctx_store Store) *int {
-	var __lt1 string
+	var __lt0 string
 	if (__ctx_store.Place == "memory") || !snglsettings.Persistent() {
-		__lt1 = func() string {
+		__lt0 = func() string {
 			if __v, __ok := m.memory[((_scope(__ctx_store) + "/") + name)]; __ok {
 				return __v
 			}
 			return ""
 		}()
 	} else {
-		__lt1 = snglsettings.Read(_scope(__ctx_store), name)
+		__lt0 = snglsettings.Read(_scope(__ctx_store), name)
 	}
-	text := __lt1
+	text := __lt0
 	if text == "" {
 		return nil
 	}
@@ -1928,13 +1928,13 @@ func _captureAlone(width int, height int, root cgo.Widget, wrapper cgo.Widget) {
 }
 
 func _scope(s Store) string {
-	var __lt2 string
+	var __lt0 string
 	if s.Scope != nil {
-		__lt2 = (*(s.Scope))
+		__lt0 = (*(s.Scope))
 	} else {
-		__lt2 = ""
+		__lt0 = ""
 	}
-	return __lt2
+	return __lt0
 }
 
 func _rtSignalConnect(w cgo.Widget, signal string, fn func()) {
@@ -2213,13 +2213,13 @@ func _keyName(keyval int, state int) string {
 		return ""
 	}
 	if ((((state / 4) % 2) != 0) || (((state / 8) % 2) != 0)) || ((((state / 268435456) % 2) != 0) || (((state / 67108864) % 2) != 0)) {
-		var __lt3 int
+		var __lt0 int
 		if ((state / 1) % 2) != 0 {
-			__lt3 = int(cgo.GUnicharToupper(int(r)))
+			__lt0 = int(cgo.GUnicharToupper(int(r)))
 		} else {
-			__lt3 = int(cgo.GUnicharTolower(int(r)))
+			__lt0 = int(cgo.GUnicharTolower(int(r)))
 		}
-		r = __lt3
+		r = __lt0
 	}
 	return func(c int) string {
 		if c < 0 || c > utf8.MaxRune {
@@ -2456,13 +2456,13 @@ func __effect4_enter() {
 
 func __effect5_mount() {
 	got := Load__string("language", m.__ctx_store)
-	var __lt6 *string
+	var __lt0 *string
 	if got != nil {
-		__lt6 = got
+		__lt0 = got
 	} else {
-		__lt6 = snglSome("English")
+		__lt0 = snglSome("English")
 	}
-	m.held__inst0__inst0 = __lt6
+	m.held__inst0__inst0 = __lt0
 	m.language = m.held__inst0__inst0
 	m.__effect6_dirty = true
 	__effects1_settle()
@@ -2497,13 +2497,13 @@ func __effect6_update() {
 
 func __effect7_mount() {
 	got := Load__int("count", m.__ctx_store)
-	var __lt7 *int
+	var __lt1 *int
 	if got != nil {
-		__lt7 = got
+		__lt1 = got
 	} else {
-		__lt7 = snglSome(1)
+		__lt1 = snglSome(1)
 	}
-	m.held__inst1__inst0 = __lt7
+	m.held__inst1__inst0 = __lt1
 	m.count = m.held__inst1__inst0
 	m.__effect8_dirty = true
 	__effects1_settle()
@@ -4092,11 +4092,11 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:90500e10b2d9498976150f932322dd09
+pass sha256:9ed24a2ffe64ed35990e28dcf2d4cac9
 -- run/go/fyne --
-pass sha256:28fa15432e4ff45e4c7be2165f35d421
+pass sha256:dad5d5e7a582d4f0c06823acefc1a1a0
 -- run/go/gtk4 --
-pass sha256:742b90aa0febf183ce8d4d68d24812ce
+pass sha256:e7b8c4fb3953894b5071196c98c13617
 -- run/kotlin/android --
 pass sha256:1f3499e5a2ff2e392af5ef98fffa77eb
 -- run/none/html --

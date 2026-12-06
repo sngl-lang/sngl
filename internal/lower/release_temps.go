@@ -2,6 +2,7 @@ package lower
 
 import (
 	"fmt"
+	"hash/fnv"
 	"slices"
 	"strconv"
 	"strings"
@@ -30,6 +31,7 @@ var passReleaseTemps = pass{
 		afterApp := runReach(pkg)
 		for _, block := range blocks {
 			st.local = afterApp[block]
+			st.temps.in(block)
 			st.block(block)
 		}
 		st.local = false
@@ -50,6 +52,8 @@ var passReleaseTemps = pass{
 			outside := runReach(pkg)
 			for _, fn := range fresh {
 				st.local = outside[&fn.Block]
+				st.temps = newDeclCounter(pkg)
+				st.temps.in(&fn.Block)
 				st.block(&fn.Block)
 			}
 			st.local = false
@@ -70,6 +74,7 @@ func ReleaseTemps(pkg *ir.Package) error {
 	afterApp := runReach(pkg)
 	for _, block := range reachedBlocks(pkg) {
 		st.local = afterApp[block]
+		st.temps.in(block)
 		st.block(block)
 	}
 	st.local = false
@@ -243,11 +248,14 @@ func drawBlocks(pkg *ir.Package) []*[]ir.Stmt {
 }
 
 type releaseTemps struct {
-	pkg     *ir.Package
-	counter int
+	pkg *ir.Package
+	// temps numbers a block's temps, per declaration.
+	temps *declCounter
 	// app is each application-lifetime value by what it computes, so two
 	// writings of one constant share a declaration.
 	app map[string]*ir.Var
+	// appNames is each name applicationName has given.
+	appNames map[string]bool
 	// released is each bound argument already given a release, since a
 	// lambda's body is reached again as part of the block it is written in.
 	released map[*ir.Var]bool
@@ -263,7 +271,7 @@ type releaseTemps struct {
 }
 
 func newReleaseTemps(pkg *ir.Package) *releaseTemps {
-	return &releaseTemps{pkg: pkg, app: map[string]*ir.Var{}, released: map[*ir.Var]bool{}}
+	return &releaseTemps{pkg: pkg, temps: newDeclCounter(pkg), app: map[string]*ir.Var{}, appNames: map[string]bool{}, released: map[*ir.Var]bool{}}
 }
 
 type temp struct {
@@ -384,8 +392,7 @@ func (st *releaseTemps) stmt(s ir.Stmt) []ir.Stmt {
 			*f.slot = st.application(f.expr)
 			continue
 		}
-		name := "__rel" + strconv.Itoa(st.counter)
-		st.counter++
+		name := "__rel" + strconv.Itoa(st.temps.next())
 		typ := f.expr.ExprType()
 		sym := &ir.Var{Name: name, Type: typ, Synthesized: true}
 		pre = append(pre, st.bind(&ir.LocalVar{Name: name, Type: typ, Init: f.expr, Sym: sym}, temps)...)
@@ -456,8 +463,7 @@ func (st *releaseTemps) releaseBeforeReturns(block *[]ir.Stmt, temps []temp) {
 // a branch that returns does not skip the release.
 func (st *releaseTemps) split(s ir.Stmt) (body, after []ir.Stmt) {
 	bind := func(e *ir.Expr, prefix string) ir.Stmt {
-		name := prefix + strconv.Itoa(st.counter)
-		st.counter++
+		name := prefix + strconv.Itoa(st.temps.next())
 		typ := (*e).ExprType()
 		sym := &ir.Var{Name: name, Type: typ, Synthesized: true}
 		decl := &ir.LocalVar{Name: name, Type: typ, Init: *e, Sym: sym}
@@ -574,8 +580,7 @@ func (st *releaseTemps) application(e ir.Expr) ir.Expr {
 	key, ok := applicationKey(st.pkg, e)
 	v := st.app[key]
 	if !ok || v == nil {
-		v = &ir.Var{Name: "__rel" + strconv.Itoa(st.counter), Type: typ, Init: e, Synthesized: true}
-		st.counter++
+		v = &ir.Var{Name: st.applicationName(e), Type: typ, Init: e, Synthesized: true}
 		at := st.declareAt(e)
 		st.pkg.Vars = slices.Insert(st.pkg.Vars, at, v)
 		if at <= st.front {
@@ -587,6 +592,57 @@ func (st *releaseTemps) application(e ir.Expr) ir.Expr {
 		st.teardown().Block = append(st.teardown().Block, st.releaseCall(st.pkg.ReleaseFor(typ), identOf(v)))
 	}
 	return identOf(v)
+}
+
+// applicationName names an application-lifetime value from what it computes,
+// so a library function reading one spells it the same in every program:
+// applicationKey tells two declarations apart by address, which no name can
+// be made of, so the name is made of what e spells. Two values spelled alike
+// are told apart by a suffix, in the order they are met.
+func (st *releaseTemps) applicationName(e ir.Expr) string {
+	h := fnv.New32a()
+	spell := func(sym any) {
+		if d, ok := sym.(interface{ PkgPath() string }); ok {
+			h.Write([]byte(d.PkgPath() + "."))
+		}
+		if d, ok := sym.(ir.Symbol); ok && d != nil {
+			h.Write([]byte(d.SymName()))
+		}
+	}
+	_ = ir.WalkExprs(e, func(x ir.Expr) error {
+		fmt.Fprintf(h, "%T(", x)
+		if t := x.ExprType(); t != nil {
+			h.Write([]byte(t.String()))
+		}
+		switch x := x.(type) {
+		case *ir.Literal:
+			h.Write([]byte("," + x.Value + x.Suffix))
+		case *ir.Ident:
+			h.Write([]byte("," + x.Name + "," + x.Member))
+			spell(x.Sym.In(st.pkg))
+		case *ir.Call:
+			spell(x.Func.In(st.pkg))
+		case *ir.StructLit:
+			spell(x.Def.In(st.pkg))
+			for _, f := range x.Fields {
+				h.Write([]byte("," + f.Name))
+			}
+		case *ir.Select:
+			h.Write([]byte("," + x.Field))
+		}
+		return nil
+	})
+	name := fmt.Sprintf("__rel_%08x", h.Sum32())
+	for n := 0; ; n++ {
+		try := name
+		if n > 0 {
+			try = name + "_" + strconv.Itoa(n)
+		}
+		if !st.appNames[try] {
+			st.appNames[try] = true
+			return try
+		}
+	}
 }
 
 // declareAt is where among the package's vars the declaration made of e

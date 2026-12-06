@@ -126,124 +126,124 @@ func LookOf(s Style) fynelayout.Look {
 }
 
 func Side(all *Measurement, axis *Measurement, own *Measurement) float32 {
-	var __lt2 *Measurement
+	var __lt1 *Measurement
 	if own != nil {
-		__lt2 = own
+		__lt1 = own
 	} else {
-		var __lt1 *Measurement
+		var __lt0 *Measurement
 		if axis != nil {
-			__lt1 = axis
+			__lt0 = axis
 		} else {
-			__lt1 = all
+			__lt0 = all
 		}
-		__lt2 = __lt1
+		__lt1 = __lt0
 	}
-	return Inset(__lt2)
+	return Inset(__lt1)
 }
 
 func Inset(m__r0 *Measurement) float32 {
-	var __lt3 float32
+	var __lt0 float32
 	if m__r0 == nil {
-		__lt3 = 0.0
+		__lt0 = 0.0
 	} else {
-		__lt3 = float32(max(((*(m__r0)).Px + (14.0 * ((*(m__r0)).Em + (*(m__r0)).Rem))), 0.0))
+		__lt0 = float32(max(((*(m__r0)).Px + (14.0 * ((*(m__r0)).Em + (*(m__r0)).Rem))), 0.0))
 	}
-	return __lt3
+	return __lt0
 }
 
 func CrossOf(a string) int {
-	var __lt4 int
+	var __lt0 int
 	switch a {
 	case "start":
-		__lt4 = 1
+		__lt0 = 1
 	case "center":
-		__lt4 = 2
+		__lt0 = 2
 	case "end":
-		__lt4 = 3
+		__lt0 = 3
 	default:
-		__lt4 = 0
+		__lt0 = 0
 	}
-	return __lt4
+	return __lt0
 }
 
 func JustifyOf(j string) int {
-	var __lt5 int
+	var __lt0 int
 	switch j {
 	case "center":
-		__lt5 = 1
+		__lt0 = 1
 	case "end":
-		__lt5 = 2
+		__lt0 = 2
 	case "spaceBetween":
-		__lt5 = 3
+		__lt0 = 3
 	case "spaceAround":
-		__lt5 = 4
+		__lt0 = 4
 	case "spaceEvenly":
-		__lt5 = 5
+		__lt0 = 5
 	default:
-		__lt5 = 0
+		__lt0 = 0
 	}
-	return __lt5
+	return __lt0
 }
 
 func Paint(c__r0 *color.NRGBA) color.NRGBA {
-	var __lt6 color.NRGBA
+	var __lt0 color.NRGBA
 	if c__r0 == nil {
-		__lt6 = color.NRGBA{}
+		__lt0 = color.NRGBA{}
 	} else {
-		__lt6 = (*(c__r0))
+		__lt0 = (*(c__r0))
 	}
-	return __lt6
+	return __lt0
 }
 
 func TextAlignOf(a string) int {
-	var __lt7 int
+	var __lt0 int
 	switch a {
 	case "left", "justify":
-		__lt7 = 1
+		__lt0 = 1
 	case "center":
-		__lt7 = 2
+		__lt0 = 2
 	case "right":
-		__lt7 = 3
+		__lt0 = 3
 	default:
-		__lt7 = 0
+		__lt0 = 0
 	}
-	return __lt7
+	return __lt0
 }
 
 func WrapOf(w string) int {
-	var __lt8 int
+	var __lt0 int
 	switch w {
 	case "pre", "nowrap":
-		__lt8 = 1
+		__lt0 = 1
 	case "preWrap", "preLine":
-		__lt8 = 2
+		__lt0 = 2
 	default:
-		__lt8 = 0
+		__lt0 = 0
 	}
-	return __lt8
+	return __lt0
 }
 
 func CursorOf(name string) int {
-	var __lt9 int
+	var __lt0 int
 	switch name {
 	case "", "auto":
-		__lt9 = 0
+		__lt0 = 0
 	case "text", "vertical-text":
-		__lt9 = 2
+		__lt0 = 2
 	case "crosshair", "cell":
-		__lt9 = 3
+		__lt0 = 3
 	case "pointer":
-		__lt9 = 4
+		__lt0 = 4
 	case "ew-resize", "col-resize", "e-resize", "w-resize":
-		__lt9 = 5
+		__lt0 = 5
 	case "ns-resize", "row-resize", "n-resize", "s-resize":
-		__lt9 = 6
+		__lt0 = 6
 	case "none":
-		__lt9 = 7
+		__lt0 = 7
 	default:
-		__lt9 = 1
+		__lt0 = 1
 	}
-	return __lt9
+	return __lt0
 }
 
 func (m *Model) __n0_closed_handler() {
@@ -256,13 +256,13 @@ func (m *Model) __n0_visible_handler(__visible bool) {
 
 func (m *Model) __n1_click_handler() {
 	m.on = !m.on
-	var __lt11 string
+	var __lt1 string
 	if m.on {
-		__lt11 = "bold"
+		__lt1 = "bold"
 	} else {
-		__lt11 = "normal"
+		__lt1 = "normal"
 	}
-	m.__n1__box.SetLook(LookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: __lt11, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	m.__n1__box.SetLook(LookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: __lt1, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
 }
 
 func (m *Model) On() bool {
@@ -291,16 +291,16 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__n0.SetVisible(m.visible__inst0)
 	m.__n0.OnClosed = m.__n0_closed_handler
 	m.__n0.OnVisible = m.__n0_visible_handler
-	var __lt10 string
+	var __lt0 string
 	if m.on {
-		__lt10 = "bold"
+		__lt0 = "bold"
 	} else {
-		__lt10 = "normal"
+		__lt0 = "normal"
 	}
 	m.__n1 = fynelayout.NewButton("", nil)
 	m.__n1__box = fynelayout.NewBox(m.__n1)
 	m.__n1.SetText("x")
-	m.__n1__box.SetLook(LookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: __lt10, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	m.__n1__box.SetLook(LookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: __lt0, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
 	m.__n1.OnTapped = m.__n1_click_handler
 	m.__n0.Add(m.__n1__box)
 	fynelayout.AppAttach(m.__n0)
@@ -1055,19 +1055,19 @@ func _iconRefresh(box cgo.Widget) {
 }
 
 func LookHidden(s Style, hidden bool, spaced bool, spacing int) Look {
-	var __lt2 float64
+	var __lt0 float64
 	if s.Flex == nil {
-		__lt2 = 0.0
+		__lt0 = 0.0
 	} else {
-		__lt2 = (*(s.Flex))
+		__lt0 = (*(s.Flex))
 	}
-	var __lt3 int
+	var __lt1 int
 	if s.MaxLines == nil {
-		__lt3 = 0
+		__lt1 = 0
 	} else {
-		__lt3 = (*(s.MaxLines))
+		__lt1 = (*(s.MaxLines))
 	}
-	look := Look{Css: CssOf(s), Width: Inset(s.Width), Height: Inset(s.Height), Grow: __lt2, Cross: CrossOf(s.AlignItems), TextAlign: TextAlignOf(s.TextAlign), Lines: __lt3, Wrap: WrapOf(s.WhiteSpace), Hidden: hidden, Cursor: s.Cursor, Justify: JustifyOf(s.JustifyContent), Spaced: spaced, Spacing: spacing}
+	look := Look{Css: CssOf(s), Width: Inset(s.Width), Height: Inset(s.Height), Grow: __lt0, Cross: CrossOf(s.AlignItems), TextAlign: TextAlignOf(s.TextAlign), Lines: __lt1, Wrap: WrapOf(s.WhiteSpace), Hidden: hidden, Cursor: s.Cursor, Justify: JustifyOf(s.JustifyContent), Spaced: spaced, Spacing: spacing}
 	return look
 }
 
@@ -1265,13 +1265,13 @@ func _lookPlace(w cgo.Widget) {
 	var cross int = 0
 	if parent != nil {
 		if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer((*(parent))))), cgo.GtkOrientableGetType()) {
-			var __lt5 int
+			var __lt0 int
 			if int(_boxAxis((*(parent)))) == 0 {
-				__lt5 = 0
+				__lt0 = 0
 			} else {
-				__lt5 = 1
+				__lt0 = 1
 			}
-			mainAxis = __lt5
+			mainAxis = __lt0
 		}
 		cross = _lookOf((*(parent))).Cross
 	}
@@ -1296,23 +1296,23 @@ func _lookPlace(w cgo.Widget) {
 		}
 	}
 	l := _lookOf(w)
-	var __lt6 bool
+	var __lt1 bool
 	if mainAxis == 1 {
-		__lt6 = (l.Width > 0)
+		__lt1 = (l.Width > 0)
 	} else {
-		__lt6 = (l.Height > 0)
+		__lt1 = (l.Height > 0)
 	}
-	fixed := __lt6
+	fixed := __lt1
 	if (mainAxis < 0) || ((cross == 0) && !fixed) {
 		_unalign(w)
 	} else {
-		var __lt7 int
+		var __lt2 int
 		if mainAxis == 1 {
-			__lt7 = 0
+			__lt2 = 0
 		} else {
-			__lt7 = 1
+			__lt2 = 1
 		}
-		var axis int = __lt7
+		var axis int = __lt2
 		_lookEnsure(w)
 		_watchParent(w)
 		if _lookOf(w).Aligned && (_lookOf(w).AlignAxis != axis) {
@@ -1325,13 +1325,13 @@ func _lookPlace(w cgo.Widget) {
 			a.Align0 = _alignOn(w, axis)
 			_setLookState(w, a)
 		}
-		var __lt8 int
+		var __lt3 int
 		if cross == 0 {
-			__lt8 = 1
+			__lt3 = 1
 		} else {
-			__lt8 = _crossAlign(cross)
+			__lt3 = _crossAlign(cross)
 		}
-		_setAlignOn(w, axis, __lt8)
+		_setAlignOn(w, axis, __lt3)
 	}
 }
 
@@ -1645,90 +1645,90 @@ func _iconApply(toplevel cgo.Widget, source cgo.Widget) {
 }
 
 func CssOf(s Style) string {
-	var __lt9 string
+	var __lt0 string
 	if s.Opacity == nil {
-		__lt9 = ""
+		__lt0 = ""
 	} else {
-		__lt9 = fmt.Sprint((*(s.Opacity)))
+		__lt0 = fmt.Sprint((*(s.Opacity)))
 	}
-	css := ((((((((((((((((((((((Decl("margin-top", Side(s.Margin, s.MarginY, s.MarginTop)) + Decl("margin-right", Side(s.Margin, s.MarginX, s.MarginRight))) + Decl("margin-bottom", Side(s.Margin, s.MarginY, s.MarginBottom))) + Decl("margin-left", Side(s.Margin, s.MarginX, s.MarginLeft))) + Decl("padding-top", Side(s.Padding, s.PaddingY, s.PaddingTop))) + Decl("padding-right", Side(s.Padding, s.PaddingX, s.PaddingRight))) + Decl("padding-bottom", Side(s.Padding, s.PaddingY, s.PaddingBottom))) + Decl("padding-left", Side(s.Padding, s.PaddingX, s.PaddingLeft))) + Decl("min-width", Length(s.MinWidth))) + Decl("color", CssColor(s.Color))) + Decl("font-size", Length(s.FontSize))) + Decl("font-family", s.FontFamily)) + Decl("font-weight", WeightOf(s.FontWeight))) + Decl("font-style", SlantOf(s.FontStyle))) + Decl("background", CssColor(s.Background))) + Decl("border-radius", Length(s.BorderRadius))) + Decl("border-color", CssColor(s.BorderColor))) + Decl("border-width", Length(s.BorderWidth))) + Decl("border-style", LineOf(s))) + Decl("border", s.Border)) + Decl("border-bottom", s.BorderBottom)) + Decl("border-left", s.BorderLeft)) + Decl("opacity", __lt9))
+	css := ((((((((((((((((((((((Decl("margin-top", Side(s.Margin, s.MarginY, s.MarginTop)) + Decl("margin-right", Side(s.Margin, s.MarginX, s.MarginRight))) + Decl("margin-bottom", Side(s.Margin, s.MarginY, s.MarginBottom))) + Decl("margin-left", Side(s.Margin, s.MarginX, s.MarginLeft))) + Decl("padding-top", Side(s.Padding, s.PaddingY, s.PaddingTop))) + Decl("padding-right", Side(s.Padding, s.PaddingX, s.PaddingRight))) + Decl("padding-bottom", Side(s.Padding, s.PaddingY, s.PaddingBottom))) + Decl("padding-left", Side(s.Padding, s.PaddingX, s.PaddingLeft))) + Decl("min-width", Length(s.MinWidth))) + Decl("color", CssColor(s.Color))) + Decl("font-size", Length(s.FontSize))) + Decl("font-family", s.FontFamily)) + Decl("font-weight", WeightOf(s.FontWeight))) + Decl("font-style", SlantOf(s.FontStyle))) + Decl("background", CssColor(s.Background))) + Decl("border-radius", Length(s.BorderRadius))) + Decl("border-color", CssColor(s.BorderColor))) + Decl("border-width", Length(s.BorderWidth))) + Decl("border-style", LineOf(s))) + Decl("border", s.Border)) + Decl("border-bottom", s.BorderBottom)) + Decl("border-left", s.BorderLeft)) + Decl("opacity", __lt0))
 	return css
 }
 
 func Inset(m__r1 *Measurement) float64 {
-	var __lt10 float64
+	var __lt0 float64
 	if m__r1 == nil {
-		__lt10 = 0.0
+		__lt0 = 0.0
 	} else {
-		__lt10 = max(((*(m__r1)).Px + (16.0 * ((*(m__r1)).Em + (*(m__r1)).Rem))), 0.0)
+		__lt0 = max(((*(m__r1)).Px + (16.0 * ((*(m__r1)).Em + (*(m__r1)).Rem))), 0.0)
 	}
-	return __lt10
+	return __lt0
 }
 
 func CrossOf(a string) int {
-	var __lt11 int
+	var __lt0 int
 	switch a {
 	case "start":
-		__lt11 = 1
+		__lt0 = 1
 	case "center":
-		__lt11 = 2
+		__lt0 = 2
 	case "end":
-		__lt11 = 3
+		__lt0 = 3
 	case "baseline":
-		__lt11 = 4
+		__lt0 = 4
 	default:
-		__lt11 = 0
+		__lt0 = 0
 	}
-	return __lt11
+	return __lt0
 }
 
 func TextAlignOf(a string) int {
-	var __lt12 int
+	var __lt0 int
 	switch a {
 	case "center":
-		__lt12 = 1
+		__lt0 = 1
 	case "right":
-		__lt12 = 2
+		__lt0 = 2
 	case "justify":
-		__lt12 = 3
+		__lt0 = 3
 	case "left":
-		__lt12 = 4
+		__lt0 = 4
 	default:
-		__lt12 = 0
+		__lt0 = 0
 	}
-	return __lt12
+	return __lt0
 }
 
 func WrapOf(w string) int {
-	var __lt13 int
+	var __lt0 int
 	switch w {
 	case "pre", "nowrap":
-		__lt13 = 1
+		__lt0 = 1
 	case "preWrap", "preLine":
-		__lt13 = 2
+		__lt0 = 2
 	default:
-		__lt13 = 0
+		__lt0 = 0
 	}
-	return __lt13
+	return __lt0
 }
 
 func JustifyOf(j string) int {
-	var __lt14 int
+	var __lt0 int
 	switch j {
 	case "center":
-		__lt14 = 1
+		__lt0 = 1
 	case "end":
-		__lt14 = 2
+		__lt0 = 2
 	case "spaceBetween":
-		__lt14 = 3
+		__lt0 = 3
 	case "spaceAround":
-		__lt14 = 4
+		__lt0 = 4
 	case "spaceEvenly":
-		__lt14 = 5
+		__lt0 = 5
 	default:
-		__lt14 = 0
+		__lt0 = 0
 	}
-	return __lt14
+	return __lt0
 }
 
 func _windowAdd(box cgo.Widget, child cgo.Widget) bool {
@@ -1942,23 +1942,23 @@ func _restoreExpand(w cgo.Widget) {
 }
 
 func _expand(w cgo.Widget, axis int) bool {
-	var __lt17 bool
+	var __lt0 bool
 	if axis == 0 {
-		__lt17 = cgo.GtkWidgetGetHexpand(w)
+		__lt0 = cgo.GtkWidgetGetHexpand(w)
 	} else {
-		__lt17 = cgo.GtkWidgetGetVexpand(w)
+		__lt0 = cgo.GtkWidgetGetVexpand(w)
 	}
-	return __lt17
+	return __lt0
 }
 
 func _expandSet(w cgo.Widget, axis int) bool {
-	var __lt18 bool
+	var __lt0 bool
 	if axis == 0 {
-		__lt18 = cgo.GtkWidgetGetHexpandSet(w)
+		__lt0 = cgo.GtkWidgetGetHexpandSet(w)
 	} else {
-		__lt18 = cgo.GtkWidgetGetVexpandSet(w)
+		__lt0 = cgo.GtkWidgetGetVexpandSet(w)
 	}
-	return __lt18
+	return __lt0
 }
 
 func _setExpand(w cgo.Widget, axis int, on bool) {
@@ -2006,13 +2006,13 @@ func _lookEnsure(w cgo.Widget) {
 }
 
 func _alignOn(w cgo.Widget, axis int) int {
-	var __lt19 int
+	var __lt0 int
 	if axis == 0 {
-		__lt19 = int(cgo.GtkWidgetGetHalign(w))
+		__lt0 = int(cgo.GtkWidgetGetHalign(w))
 	} else {
-		__lt19 = int(cgo.GtkWidgetGetValign(w))
+		__lt0 = int(cgo.GtkWidgetGetValign(w))
 	}
-	return __lt19
+	return __lt0
 }
 
 func _setAlignOn(w cgo.Widget, axis int, align int) {
@@ -2088,13 +2088,13 @@ func _flexMode(box cgo.Widget) int {
 	if (heightForWidth == 0) && (widthForHeight == 0) {
 		return 2
 	}
-	var __lt20 int
+	var __lt0 int
 	if widthForHeight > heightForWidth {
-		__lt20 = 1
+		__lt0 = 1
 	} else {
-		__lt20 = 0
+		__lt0 = 0
 	}
-	return __lt20
+	return __lt0
 }
 
 func _flexMeasure(box cgo.Widget, orientation int, forSize int) Measured {
@@ -2108,9 +2108,9 @@ func _flexMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 		for i < n {
 			var cmin int = 0
 			var cnat int = 0
-			__ref2 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, forSize, cmin, cnat, nil, nil))
-			cmin = __ref2.Out3
-			cnat = __ref2.Out4
+			__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, forSize, cmin, cnat, nil, nil))
+			cmin = __ref0.Out3
+			cnat = __ref0.Out4
 			minimum += cmin
 			natural += cnat
 			i += 1
@@ -2128,29 +2128,29 @@ func _flexMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 		for i < n {
 			var cmin int = 0
 			var cnat int = 0
-			var __lt21 int
+			var __lt0 int
 			if sized {
-				__lt21 = sizes[i]
+				__lt0 = sizes[i]
 			} else {
-				__lt21 = -1
+				__lt0 = -1
 			}
-			__ref3 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, __lt21, cmin, cnat, nil, nil))
-			cmin = __ref3.Out3
-			cnat = __ref3.Out4
-			var __lt22 int
+			__ref1 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, __lt0, cmin, cnat, nil, nil))
+			cmin = __ref1.Out3
+			cnat = __ref1.Out4
+			var __lt1 int
 			if cmin > minimum {
-				__lt22 = cmin
+				__lt1 = cmin
 			} else {
-				__lt22 = minimum
+				__lt1 = minimum
 			}
-			minimum = __lt22
-			var __lt23 int
+			minimum = __lt1
+			var __lt2 int
 			if cnat > natural {
-				__lt23 = cnat
+				__lt2 = cnat
 			} else {
-				__lt23 = natural
+				__lt2 = natural
 			}
-			natural = __lt23
+			natural = __lt2
 			i += 1
 		}
 	}
@@ -2160,23 +2160,23 @@ func _flexMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 func _flexAllocate(box cgo.Widget, width int, height int, baseline int) {
 	var axis int = int(_boxAxis(box))
 	row := (axis == 0)
-	var __lt24 int
+	var __lt0 int
 	if row {
-		__lt24 = width
+		__lt0 = width
 	} else {
-		__lt24 = height
+		__lt0 = height
 	}
-	var along int = __lt24
+	var along int = __lt0
 	kids := _childrenOf(box, true)
 	var n int = len(kids)
 	if n > 0 {
-		var __lt25 int
+		var __lt1 int
 		if row {
-			__lt25 = height
+			__lt1 = height
 		} else {
-			__lt25 = width
+			__lt1 = width
 		}
-		flex := _flexSizes(box, axis, along, __lt25, kids)
+		flex := _flexSizes(box, axis, along, __lt1, kids)
 		sizes := flex.Sizes
 		var spare int = flex.Spare
 		var lead int = 0
@@ -2213,21 +2213,21 @@ func _flexAllocate(box cgo.Widget, width int, height int, baseline int) {
 		var i int = 0
 		for i < n {
 			if i > 0 {
-				var __lt26 int
+				var __lt2 int
 				if i <= rest {
-					__lt26 = 1
+					__lt2 = 1
 				} else {
-					__lt26 = 0
+					__lt2 = 0
 				}
-				pos += ((spacing + between) + __lt26)
+				pos += ((spacing + between) + __lt2)
 			}
-			var __lt27 int
+			var __lt3 int
 			if rtl {
-				__lt27 = ((along - pos) - sizes[i])
+				__lt3 = ((along - pos) - sizes[i])
 			} else {
-				__lt27 = pos
+				__lt3 = pos
 			}
-			var at int = __lt27
+			var at int = __lt3
 			if row {
 				_place(kids[i], at, 0, sizes[i], height)
 			} else {
@@ -2269,69 +2269,69 @@ func _gridMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 		for i < n {
 			var cmin int = 0
 			var cnat int = 0
-			__ref4 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, -1, cmin, cnat, nil, nil))
-			cmin = __ref4.Out3
-			cnat = __ref4.Out4
-			var __lt28 int
+			__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, -1, cmin, cnat, nil, nil))
+			cmin = __ref0.Out3
+			cnat = __ref0.Out4
+			var __lt0 int
 			if cmin > widest {
-				__lt28 = cmin
+				__lt0 = cmin
 			} else {
-				__lt28 = widest
+				__lt0 = widest
 			}
-			widest = __lt28
-			var __lt29 int
+			widest = __lt0
+			var __lt1 int
 			if cnat > widestNatural {
-				__lt29 = cnat
+				__lt1 = cnat
 			} else {
-				__lt29 = widestNatural
+				__lt1 = widestNatural
 			}
-			widestNatural = __lt29
+			widestNatural = __lt1
 			sum += cnat
 			i += 1
 		}
 		if columns > 0 {
-			var __lt30 int
+			var __lt2 int
 			if columns < n {
-				__lt30 = columns
+				__lt2 = columns
 			} else {
-				__lt30 = n
+				__lt2 = n
 			}
-			var across int = __lt30
-			var __lt31 int
+			var across int = __lt2
+			var __lt3 int
 			if across > 1 {
-				__lt31 = (gap * (across - 1))
+				__lt3 = (gap * (across - 1))
 			} else {
-				__lt31 = 0
+				__lt3 = 0
 			}
-			var gaps int = __lt31
+			var gaps int = __lt3
 			minimum = ((widest * across) + gaps)
 			natural = ((widestNatural * across) + gaps)
 		} else {
 			minimum = widest
-			var __lt32 int
+			var __lt4 int
 			if n > 1 {
-				__lt32 = (gap * (n - 1))
+				__lt4 = (gap * (n - 1))
 			} else {
-				__lt32 = 0
+				__lt4 = 0
 			}
-			natural = (sum + __lt32)
+			natural = (sum + __lt4)
 		}
 		var asked int = _lookOf(box).Width
 		if asked > 0 {
-			var __lt33 int
+			var __lt5 int
 			if natural < asked {
-				__lt33 = natural
+				__lt5 = natural
 			} else {
-				__lt33 = asked
+				__lt5 = asked
 			}
-			natural = __lt33
-			var __lt34 int
+			natural = __lt5
+			var __lt6 int
 			if minimum > natural {
-				__lt34 = minimum
+				__lt6 = minimum
 			} else {
-				__lt34 = natural
+				__lt6 = natural
 			}
-			natural = __lt34
+			natural = __lt6
 		}
 	} else {
 		if n > 0 {
@@ -2368,13 +2368,13 @@ func _gridAllocate(box cgo.Widget, width int, height int, baseline int) {
 			var x int = 0
 			var i int = start
 			for i < rows.Ends[r] {
-				var __lt35 int
+				var __lt0 int
 				if rtl {
-					__lt35 = ((width - x) - rows.Widths[i])
+					__lt0 = ((width - x) - rows.Widths[i])
 				} else {
-					__lt35 = x
+					__lt0 = x
 				}
-				_place(kids[i], __lt35, y, rows.Widths[i], heights[r])
+				_place(kids[i], __lt0, y, rows.Widths[i], heights[r])
 				x += (rows.Widths[i] + gap)
 				i += 1
 			}
@@ -2446,33 +2446,33 @@ func _lookText(w cgo.Widget, t cgo.Widget, align int, lines int, wrap int) {
 			lb := (cgo.PGtkLabel)(unsafe.Pointer(t))
 			cgo.GtkLabelSetXalign(lb, cgo.CFloat(x))
 			cgo.GtkLabelSetJustify(lb, int(justify))
-			var __lt36 int
+			var __lt0 int
 			if lines > 0 {
-				__lt36 = lines
+				__lt0 = lines
 			} else {
-				__lt36 = l.Lines0
+				__lt0 = l.Lines0
 			}
-			cgo.GtkLabelSetLines(lb, __lt36)
-			var __lt37 int
+			cgo.GtkLabelSetLines(lb, __lt0)
+			var __lt1 int
 			if lines > 0 {
-				__lt37 = 3
+				__lt1 = 3
 			} else {
-				__lt37 = l.Ellipsize0
+				__lt1 = l.Ellipsize0
 			}
-			cgo.GtkLabelSetEllipsize(lb, int(__lt37))
-			var __lt39 bool
+			cgo.GtkLabelSetEllipsize(lb, int(__lt1))
+			var __lt3 bool
 			if (lines > 0) || (wrap == 2) {
-				__lt39 = true
+				__lt3 = true
 			} else {
-				var __lt38 bool
+				var __lt2 bool
 				if wrap == 1 {
-					__lt38 = false
+					__lt2 = false
 				} else {
-					__lt38 = l.Wrap0
+					__lt2 = l.Wrap0
 				}
-				__lt39 = __lt38
+				__lt3 = __lt2
 			}
-			cgo.GtkLabelSetWrap(lb, __lt39)
+			cgo.GtkLabelSetWrap(lb, __lt3)
 		} else {
 			cgo.GtkEditableSetAlignment((cgo.Editable)(unsafe.Pointer(t)), cgo.CFloat(x))
 		}
@@ -2499,18 +2499,18 @@ func _labelMeasure(w cgo.Widget, orientation int, forSize int) Measured {
 	var natural int = 0
 	var minimumBaseline int = -1
 	var naturalBaseline int = -1
-	__ref5 := _classMeasure__result(cgo.GtkWidgetClassMeasure((cgo.WidgetClass)(unsafe.Pointer(cgo.GTypeClassPeek(cgo.GtkLabelGetType()))), w, int(orientation), at, minimum, natural, minimumBaseline, naturalBaseline))
-	minimum = __ref5.Out4
-	natural = __ref5.Out5
-	minimumBaseline = __ref5.Out6
-	naturalBaseline = __ref5.Out7
-	var __lt40 int
+	__ref0 := _classMeasure__result(cgo.GtkWidgetClassMeasure((cgo.WidgetClass)(unsafe.Pointer(cgo.GTypeClassPeek(cgo.GtkLabelGetType()))), w, int(orientation), at, minimum, natural, minimumBaseline, naturalBaseline))
+	minimum = __ref0.Out4
+	natural = __ref0.Out5
+	minimumBaseline = __ref0.Out6
+	naturalBaseline = __ref0.Out7
+	var __lt0 int
 	if orientation == 0 {
-		__lt40 = l.LabelWidth
+		__lt0 = l.LabelWidth
 	} else {
-		__lt40 = l.LabelHeight
+		__lt0 = l.LabelHeight
 	}
-	var want int = __lt40
+	var want int = __lt0
 	if want > 0 {
 		minimum = want
 		natural = want
@@ -2555,13 +2555,13 @@ func _keyName(keyval int, state int) string {
 		return ""
 	}
 	if ((((state / 4) % 2) != 0) || (((state / 8) % 2) != 0)) || ((((state / 268435456) % 2) != 0) || (((state / 67108864) % 2) != 0)) {
-		var __lt41 int
+		var __lt0 int
 		if ((state / 1) % 2) != 0 {
-			__lt41 = int(cgo.GUnicharToupper(int(r)))
+			__lt0 = int(cgo.GUnicharToupper(int(r)))
 		} else {
-			__lt41 = int(cgo.GUnicharTolower(int(r)))
+			__lt0 = int(cgo.GUnicharTolower(int(r)))
 		}
-		r = __lt41
+		r = __lt0
 	}
 	return func(c int) string {
 		if c < 0 || c > utf8.MaxRune {
@@ -2704,112 +2704,112 @@ func _iconDir(display cgo.Object) string {
 }
 
 func Decl(name string, value string) string {
-	var __lt42 string
+	var __lt0 string
 	if value == "" {
-		__lt42 = ""
+		__lt0 = ""
 	} else {
-		__lt42 = (((name + ": ") + value) + "; ")
+		__lt0 = (((name + ": ") + value) + "; ")
 	}
-	return __lt42
+	return __lt0
 }
 
 func Side(all *Measurement, axis *Measurement, own *Measurement) string {
-	var __lt44 *Measurement
+	var __lt1 *Measurement
 	if own != nil {
-		__lt44 = own
+		__lt1 = own
 	} else {
-		var __lt43 *Measurement
+		var __lt0 *Measurement
 		if axis != nil {
-			__lt43 = axis
+			__lt0 = axis
 		} else {
-			__lt43 = all
+			__lt0 = all
 		}
-		__lt44 = __lt43
+		__lt1 = __lt0
 	}
-	return Length(__lt44)
+	return Length(__lt1)
 }
 
 func Length(m__r3 *Measurement) string {
-	var __lt46 string
+	var __lt1 string
 	if m__r3 == nil {
-		__lt46 = ""
+		__lt1 = ""
 	} else {
-		var __lt45 float64
+		var __lt0 float64
 		if m__r3 == nil {
-			__lt45 = 0.0
+			__lt0 = 0.0
 		} else {
-			__lt45 = max(((*(m__r3)).Px + (16.0 * ((*(m__r3)).Em + (*(m__r3)).Rem))), 0.0)
+			__lt0 = max(((*(m__r3)).Px + (16.0 * ((*(m__r3)).Em + (*(m__r3)).Rem))), 0.0)
 		}
-		__lt46 = (fmt.Sprint(__lt45) + "px")
+		__lt1 = (fmt.Sprint(__lt0) + "px")
 	}
-	return __lt46
+	return __lt1
 }
 
 func CssColor(c *color.NRGBA) string {
-	var __lt47 string
+	var __lt0 string
 	if c == nil {
-		__lt47 = ""
+		__lt0 = ""
 	} else {
-		__lt47 = snglcolor.Hex((*(c)))
+		__lt0 = snglcolor.Hex((*(c)))
 	}
-	return __lt47
+	return __lt0
 }
 
 func WeightOf(w string) string {
-	var __lt48 string
+	var __lt0 string
 	switch w {
 	case "normal":
-		__lt48 = "normal"
+		__lt0 = "normal"
 	case "bold":
-		__lt48 = "bold"
+		__lt0 = "bold"
 	case "bolder":
-		__lt48 = "bolder"
+		__lt0 = "bolder"
 	case "lighter":
-		__lt48 = "lighter"
+		__lt0 = "lighter"
 	default:
-		__lt48 = ""
+		__lt0 = ""
 	}
-	return __lt48
+	return __lt0
 }
 
 func SlantOf(s string) string {
-	var __lt49 string
+	var __lt0 string
 	switch s {
 	case "normal":
-		__lt49 = "normal"
+		__lt0 = "normal"
 	case "italic":
-		__lt49 = "italic"
+		__lt0 = "italic"
 	case "oblique":
-		__lt49 = "oblique"
+		__lt0 = "oblique"
 	default:
-		__lt49 = ""
+		__lt0 = ""
 	}
-	return __lt49
+	return __lt0
 }
 
 func LineOf(s Style) string {
-	var __lt50 string
+	var __lt0 string
 	switch s.BorderStyle {
 	case "solid":
-		__lt50 = "solid"
+		__lt0 = "solid"
 	case "dashed":
-		__lt50 = "dashed"
+		__lt0 = "dashed"
 	case "dotted":
-		__lt50 = "dotted"
+		__lt0 = "dotted"
 	case "double":
-		__lt50 = "double"
+		__lt0 = "double"
 	case "none":
-		__lt50 = "none"
+		__lt0 = "none"
 	default:
-		var __lt51 string
+		var __lt1 string
 		if s.BorderWidth != nil {
-			__lt51 = "solid"
+			__lt1 = "solid"
 		} else {
-			__lt51 = ""
+			__lt1 = ""
 		}
-		__lt50 = __lt51
+		__lt0 = __lt1
 	}
-	return __lt50
+	return __lt0
 }
 
 func _windowsMade(box cgo.Widget) cgo.Store {
@@ -2908,20 +2908,20 @@ func _lookWeight(c cgo.Widget, o int) float64 {
 	if l.Grow > 0.0 {
 		return l.Grow
 	}
-	var __lt52 bool
+	var __lt0 bool
 	if int(o) == 0 {
-		__lt52 = cgo.GtkWidgetGetHexpand(c)
+		__lt0 = cgo.GtkWidgetGetHexpand(c)
 	} else {
-		__lt52 = cgo.GtkWidgetGetVexpand(c)
+		__lt0 = cgo.GtkWidgetGetVexpand(c)
 	}
-	own := __lt52
-	var __lt53 float64
+	own := __lt0
+	var __lt1 float64
 	if own {
-		__lt53 = 1.0
+		__lt1 = 1.0
 	} else {
-		__lt53 = 0.0
+		__lt1 = 0.0
 	}
-	return __lt53
+	return __lt1
 }
 
 func _boxSpacing(box cgo.Widget) int {
@@ -2946,22 +2946,22 @@ func _flexSizes(box cgo.Widget, o int, along int, across int, kids []cgo.Widget)
 	for i < n {
 		var minimum int = 0
 		var natural int = 0
-		__ref6 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], o, across, minimum, natural, nil, nil))
-		minimum = __ref6.Out3
-		natural = __ref6.Out4
+		__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], o, across, minimum, natural, nil, nil))
+		minimum = __ref0.Out3
+		natural = __ref0.Out4
 		minimums = append(minimums, minimum)
 		naturals = append(naturals, natural)
 		spare -= minimum
 		weights += _lookWeight(kids[i], o)
 		i += 1
 	}
-	var __lt54 int
+	var __lt0 int
 	if spare > 0 {
-		__lt54 = spare
+		__lt0 = spare
 	} else {
-		__lt54 = 0
+		__lt0 = 0
 	}
-	var extra int = __lt54
+	var extra int = __lt0
 	sizes := _distribute(extra, minimums, naturals)
 	spare = extra
 	i = 0
@@ -2974,13 +2974,13 @@ func _flexSizes(box cgo.Widget, o int, along int, across int, kids []cgo.Widget)
 		if weights > 0.0 {
 			var w float64 = _lookWeight(kids[i], o)
 			if w > 0.0 {
-				var __lt55 int
+				var __lt1 int
 				if w == weights {
-					__lt55 = spare
+					__lt1 = spare
 				} else {
-					__lt55 = int((((float64(spare) * w) / weights) + 0.5))
+					__lt1 = int((((float64(spare) * w) / weights) + 0.5))
 				}
-				var share int = __lt55
+				var share int = __lt1
 				sizes[i] = (sizes[i] + share)
 				spare -= share
 				weights -= w
@@ -2988,13 +2988,13 @@ func _flexSizes(box cgo.Widget, o int, along int, across int, kids []cgo.Widget)
 		}
 		i += 1
 	}
-	var __lt56 int
+	var __lt2 int
 	if weights > 0.0 {
-		__lt56 = 0
+		__lt2 = 0
 	} else {
-		__lt56 = spare
+		__lt2 = spare
 	}
-	return _FlexSizes{Sizes: sizes, Spare: __lt56}
+	return _FlexSizes{Sizes: sizes, Spare: __lt2}
 }
 
 func _place(w cgo.Widget, x int, y int, width int, height int) {
@@ -3012,16 +3012,16 @@ func _gridHeights(kids []cgo.Widget, rows _GridRows) []int {
 		for i < rows.Ends[r] {
 			var minimum int = 0
 			var natural int = 0
-			__ref7 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], 1, rows.Widths[i], minimum, natural, nil, nil))
-			minimum = __ref7.Out3
-			natural = __ref7.Out4
-			var __lt57 int
+			__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], 1, rows.Widths[i], minimum, natural, nil, nil))
+			minimum = __ref0.Out3
+			natural = __ref0.Out4
+			var __lt0 int
 			if natural > tall {
-				__lt57 = natural
+				__lt0 = natural
 			} else {
-				__lt57 = tall
+				__lt0 = tall
 			}
-			tall = __lt57
+			tall = __lt0
 			i += 1
 		}
 		heights = append(heights, tall)
@@ -3061,38 +3061,38 @@ func _gridRows(box cgo.Widget, room int, kids []cgo.Widget) _GridRows {
 	for i < n {
 		var minimum int = 0
 		var natural int = 0
-		__ref8 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], 0, -1, minimum, natural, nil, nil))
-		minimum = __ref8.Out3
-		natural = __ref8.Out4
+		__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], 0, -1, minimum, natural, nil, nil))
+		minimum = __ref0.Out3
+		natural = __ref0.Out4
 		var w int = natural
 		if width >= 0 {
-			var __lt58 int
+			var __lt0 int
 			if natural < width {
-				__lt58 = natural
+				__lt0 = natural
 			} else {
-				__lt58 = width
+				__lt0 = width
 			}
-			w = __lt58
-			var __lt59 int
+			w = __lt0
+			var __lt1 int
 			if minimum > w {
-				__lt59 = minimum
+				__lt1 = minimum
 			} else {
-				__lt59 = w
+				__lt1 = w
 			}
-			w = __lt59
+			w = __lt1
 		}
 		widths = append(widths, w)
 		if ((run > 0) && (width >= 0)) && (((run + gap) + w) > width) {
 			ends = append(ends, i)
 			run = 0
 		}
-		var __lt60 int
+		var __lt2 int
 		if run > 0 {
-			__lt60 = gap
+			__lt2 = gap
 		} else {
-			__lt60 = 0
+			__lt2 = 0
 		}
-		run += (__lt60 + w)
+		run += (__lt2 + w)
 		i += 1
 	}
 	if n > 0 {
@@ -3146,13 +3146,13 @@ func _distribute(extra int, minimums []int, naturals []int) []int {
 		var k int = order[i]
 		var glue int = ((left + i) / (i + 1))
 		var gap int = (naturals[k] - minimums[k])
-		var __lt61 int
+		var __lt0 int
 		if glue < gap {
-			__lt61 = glue
+			__lt0 = glue
 		} else {
-			__lt61 = gap
+			__lt0 = gap
 		}
-		var add int = __lt61
+		var add int = __lt0
 		sizes[k] = (sizes[k] + add)
 		left -= add
 		i -= 1
@@ -3193,13 +3193,13 @@ func __n0_visible_handler(__visible bool) {
 
 func __n1_clicked_handler() {
 	m.on = !m.on
-	var __lt63 string
+	var __lt1 string
 	if m.on {
-		__lt63 = "bold"
+		__lt1 = "bold"
 	} else {
-		__lt63 = "normal"
+		__lt1 = "normal"
 	}
-	_applyLook(m.__n1, LookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: __lt63, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	_applyLook(m.__n1, LookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: __lt1, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
 }
 
 func snglInit() {
@@ -3218,16 +3218,16 @@ func snglBuild() {
 	_rtToplevelSetTitle(m.__n0, "")
 	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
 	_rtToplevelOnVisible(m.__n0, __n0_visible_handler)
-	var __lt62 string
+	var __lt0 string
 	if m.on {
-		__lt62 = "bold"
+		__lt0 = "bold"
 	} else {
-		__lt62 = "normal"
+		__lt0 = "normal"
 	}
 	m.__n1 = cgo.GtkButtonNew()
 	cgo.GtkButtonSetLabel((cgo.PGtkButton)(unsafe.Pointer(m.__n1)), "x")
 	cgo.GtkWidgetSetCanFocus((cgo.PGtkWidget)(unsafe.Pointer(m.__n1)), cgo.CGboolean(1))
-	_applyLook(m.__n1, LookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: __lt62, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	_applyLook(m.__n1, LookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: __lt0, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
 	_rtSignalConnect(m.__n1, "clicked", __n1_clicked_handler)
 	_rtBoxAppend(m.__n0, m.__n1)
 	_appAttach(m.__n0)
@@ -3295,6 +3295,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
-pass sha256:b5f0e6c5765b7ed7d496876c2984514d
+pass sha256:6d45be185284872b4f824be00b0d72fb
 -- run/go/gtk4 --
-pass sha256:253c259f0dea8a13be3cb9c520c1b13d
+pass sha256:bb3215de26feeb9f5463ed4ca6c87167

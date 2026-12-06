@@ -134,13 +134,13 @@ func (m *Model) __init(preset map[string]bool) {
 
 func (m *Model) turn_click_handler() {
 	m.d = "down"
-	var __lt13 string
+	var __lt1 string
 	if m.d == "up" {
-		__lt13 = "up"
+		__lt1 = "up"
 	} else {
-		__lt13 = "down"
+		__lt1 = "down"
 	}
-	m.dir.SetText(__lt13)
+	m.dir.SetText(__lt1)
 	m.c__r1 = (m.c__r1 + 1)
 	m.twice.SetText(fmt.Sprint((m.c__r1 * 2)))
 	m.p = Point{X: (m.p.X + 1), Y: m.p.Y}
@@ -192,14 +192,14 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.sum.SetText(fmt.Sprint((m.p.X + m.p.Y)))
 	m.box = widget.NewLabel("")
 	m.box.SetText(fmt.Sprint(m.b.Value))
-	var __lt12 string
+	var __lt0 string
 	if m.d == "up" {
-		__lt12 = "up"
+		__lt0 = "up"
 	} else {
-		__lt12 = "down"
+		__lt0 = "down"
 	}
 	m.dir = widget.NewLabel("")
-	m.dir.SetText(__lt12)
+	m.dir.SetText(__lt0)
 	m.twice = widget.NewLabel("")
 	m.twice.SetText(fmt.Sprint((m.c__r1 * 2)))
 	m.turn = fynelayout.NewButton("", nil)
@@ -462,7 +462,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:373229ce263d3d5d963ea27a0068ec10
+pass sha256:34fafb70ab6a108a87ae5536e224ab39
 -- run/kotlin/android --
 pass sha256:5568c65bb010d8802b8f1b8b3fc60c00
 -- run/none/html --

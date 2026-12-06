@@ -295,13 +295,13 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	if (s.TextAlign == "center") || (s.TextAlign == "right") {
 		l = l.AlignHorizontal(AlignOf(s.TextAlign))
 	}
-	var __lt2 bool
+	var __lt0 bool
 	if s.BorderWidth != nil {
-		__lt2 = (PxOf(s.BorderWidth) > 0.0)
+		__lt0 = (PxOf(s.BorderWidth) > 0.0)
 	} else {
-		__lt2 = ((((s.BorderStyle == "solid") || (s.BorderStyle == "dashed")) || (s.BorderStyle == "dotted")) || (s.BorderStyle == "double"))
+		__lt0 = ((((s.BorderStyle == "solid") || (s.BorderStyle == "dashed")) || (s.BorderStyle == "dotted")) || (s.BorderStyle == "double"))
 	}
-	if __lt2 {
+	if __lt0 {
 		l = l.Border(BorderOf(s))
 		if s.BorderColor != nil {
 			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
@@ -325,121 +325,121 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 		l = l.MaxWidth(CellsOf(s.MaxWidth))
 	}
 	if (s.MaxHeight != nil) || (s.MaxLines != nil) {
-		var __lt3 int
+		var __lt1 int
 		if s.MaxLines == nil {
-			__lt3 = 0
+			__lt1 = 0
 		} else {
-			__lt3 = ((*(s.MaxLines)) + l.GetVerticalFrameSize())
+			__lt1 = ((*(s.MaxLines)) + l.GetVerticalFrameSize())
 		}
-		l = l.MaxHeight(LineCap(RowsOf(s.MaxHeight), __lt3))
+		l = l.MaxHeight(LineCap(RowsOf(s.MaxHeight), __lt1))
 	}
 	return l
 }
 
 func AlignOf(a string) lipgloss.Position {
-	var __lt5 lipgloss.Position
+	var __lt0 lipgloss.Position
 	switch a {
 	case "center":
-		__lt5 = lipgloss.Center
+		__lt0 = lipgloss.Center
 	case "right":
-		__lt5 = lipgloss.Right
+		__lt0 = lipgloss.Right
 	default:
-		__lt5 = lipgloss.Left
+		__lt0 = lipgloss.Left
 	}
-	return __lt5
+	return __lt0
 }
 
 func PxOf(m__r0 *Measurement) float64 {
-	var __lt6 float64
+	var __lt0 float64
 	if m__r0 == nil {
-		__lt6 = 0.0
+		__lt0 = 0.0
 	} else {
-		__lt6 = ((*(m__r0)).Px + (16.0 * ((*(m__r0)).Em + (*(m__r0)).Rem)))
+		__lt0 = ((*(m__r0)).Px + (16.0 * ((*(m__r0)).Em + (*(m__r0)).Rem)))
 	}
-	return __lt6
+	return __lt0
 }
 
 func BorderOf(s Style) lipgloss.Border {
-	var __lt7 lipgloss.Border
+	var __lt0 lipgloss.Border
 	switch s.BorderStyle {
 	case "double":
-		__lt7 = lipgloss.DoubleBorder()
+		__lt0 = lipgloss.DoubleBorder()
 	case "dashed", "dotted":
-		__lt7 = tui.DashedBorder()
+		__lt0 = tui.DashedBorder()
 	default:
-		var __lt8 lipgloss.Border
+		var __lt1 lipgloss.Border
 		if s.BorderRadius != nil {
-			__lt8 = lipgloss.RoundedBorder()
+			__lt1 = lipgloss.RoundedBorder()
 		} else {
-			__lt8 = lipgloss.NormalBorder()
+			__lt1 = lipgloss.NormalBorder()
 		}
-		__lt7 = __lt8
+		__lt0 = __lt1
 	}
-	return __lt7
+	return __lt0
 }
 
 func Side(all *Measurement, axis *Measurement, own *Measurement, across bool) int {
-	var __lt10 *Measurement
+	var __lt1 *Measurement
 	if own != nil {
-		__lt10 = own
+		__lt1 = own
 	} else {
-		var __lt9 *Measurement
+		var __lt0 *Measurement
 		if axis != nil {
-			__lt9 = axis
+			__lt0 = axis
 		} else {
-			__lt9 = all
+			__lt0 = all
 		}
-		__lt10 = __lt9
+		__lt1 = __lt0
 	}
-	return SpaceOf(__lt10, across)
+	return SpaceOf(__lt1, across)
 }
 
 func CellsOf(m__r1 *Measurement) int {
 	var px float64 = PxOf(m__r1)
-	var __lt11 int
+	var __lt0 int
 	if px <= 0.0 {
-		__lt11 = 0
+		__lt0 = 0
 	} else {
-		__lt11 = max(1, (int(px) / 8))
+		__lt0 = max(1, (int(px) / 8))
 	}
-	return __lt11
+	return __lt0
 }
 
 func RowsOf(m__r2 *Measurement) int {
 	var px float64 = PxOf(m__r2)
-	var __lt12 int
+	var __lt0 int
 	if px <= 0.0 {
-		__lt12 = 0
+		__lt0 = 0
 	} else {
-		__lt12 = max(1, (int(px) / 16))
+		__lt0 = max(1, (int(px) / 16))
 	}
-	return __lt12
+	return __lt0
 }
 
 func LineCap(height__r0 int, lines int) int {
-	var __lt14 int
+	var __lt1 int
 	if height__r0 == 0 {
-		__lt14 = lines
+		__lt1 = lines
 	} else {
-		var __lt13 int
+		var __lt0 int
 		if lines == 0 {
-			__lt13 = height__r0
+			__lt0 = height__r0
 		} else {
-			__lt13 = min(height__r0, lines)
+			__lt0 = min(height__r0, lines)
 		}
-		__lt14 = __lt13
+		__lt1 = __lt0
 	}
-	return __lt14
+	return __lt1
 }
 
 func SpaceOf(m__r3 *Measurement, across bool) int {
-	var __lt15 float64
+	var __lt0 float64
 	if across {
-		__lt15 = 8.0
+		__lt0 = 8.0
 	} else {
-		__lt15 = 16.0
+		__lt0 = 16.0
 	}
-	return int(((PxOf(m__r3) / __lt15) + 0.5))
+	return int(((PxOf(m__r3) / __lt0) + 0.5))
 }
 
 func (m *Model) __effect0_enter() {
@@ -1093,7 +1093,7 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:479b6c22c94317674c66d566e727d6dc
+pass sha256:5223129c0a405c0a5086b47d1922dc68
 -- run/kotlin/android --
 pass sha256:b76b7e56a1f1e5f7b154456c1244dbcf
 -- run/none/html --

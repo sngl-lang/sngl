@@ -136,7 +136,7 @@ sha256:20cf0a50c075567d63056b2e656daa30
   ]
 }
 -- testrun/bubbletea/go/focus.sngl/panel/1 --
-sha256:8e1e253a109d23d077b6cf56627fc891
+sha256:6b67d0a7254f3cf008685cf508a28b39
 {
   "results": [
     {
@@ -196,7 +196,7 @@ sha256:3993392929784fffe8232191f224edb4
   ]
 }
 -- testrun/gtk4/go/focus.sngl/panel/1 --
-sha256:73d6a72986c3b0818a8eb16e75888614
+sha256:85817ff9b03cfc0a59063428281b98b7
 {
   "results": [
     {

@@ -493,13 +493,13 @@ func _setText(w cgo.HWND, text string) {
 }
 
 func _host(parent cgo.HWND) cgo.HWND {
-	var __lt20 cgo.HWND
+	var __lt0 cgo.HWND
 	if func() bool { _, __ok := m._ctls[parent]; return __ok }() && (m._ctls[parent].Kind == 15) {
-		__lt20 = _dialogOf(parent)
+		__lt0 = _dialogOf(parent)
 	} else {
-		__lt20 = parent
+		__lt0 = parent
 	}
-	return __lt20
+	return __lt0
 }
 
 func _adopt(parent cgo.HWND, child cgo.HWND, at int) {
@@ -565,20 +565,20 @@ func _measure(w cgo.HWND) _Size {
 				var mostY int = 0
 				for _, page := range k.Kids {
 					p := _measure(page)
-					var __lt21 int
+					var __lt0 int
 					if p.Cx > mostX {
-						__lt21 = p.Cx
+						__lt0 = p.Cx
 					} else {
-						__lt21 = mostX
+						__lt0 = mostX
 					}
-					mostX = __lt21
-					var __lt22 int
+					mostX = __lt0
+					var __lt1 int
 					if p.Cy > mostY {
-						__lt22 = p.Cy
+						__lt1 = p.Cy
 					} else {
-						__lt22 = mostY
+						__lt1 = mostY
 					}
-					mostY = __lt22
+					mostY = __lt1
 				}
 				s = _tabsSize(w, k, mostX, mostY)
 			} else {
@@ -586,37 +586,37 @@ func _measure(w cgo.HWND) _Size {
 					s = _boxMeasure(k)
 					var most int = _px(200, k.Dpi)
 					if k.ScrollV {
-						var __lt23 int
+						var __lt2 int
 						if k.ExactH > 0 {
-							__lt23 = 0
+							__lt2 = 0
 						} else {
-							__lt23 = most
+							__lt2 = most
 						}
-						var cap__r0 int = __lt23
-						var __lt24 int
+						var cap__r0 int = __lt2
+						var __lt3 int
 						if s.Cy < cap__r0 {
-							__lt24 = s.Cy
+							__lt3 = s.Cy
 						} else {
-							__lt24 = cap__r0
+							__lt3 = cap__r0
 						}
-						s.Cy = __lt24
+						s.Cy = __lt3
 						s.Cx += cgo.GetSystemMetrics(2)
 					}
 					if k.ScrollH {
-						var __lt25 int
+						var __lt4 int
 						if (k.MinW > 0) || (k.ExactW > 0) {
-							__lt25 = 0
+							__lt4 = 0
 						} else {
-							__lt25 = most
+							__lt4 = most
 						}
-						var cap__r1 int = __lt25
-						var __lt26 int
+						var cap__r1 int = __lt4
+						var __lt5 int
 						if s.Cx < cap__r1 {
-							__lt26 = s.Cx
+							__lt5 = s.Cx
 						} else {
-							__lt26 = cap__r1
+							__lt5 = cap__r1
 						}
-						s.Cx = __lt26
+						s.Cx = __lt5
 						s.Cy += cgo.GetSystemMetrics(3)
 					}
 				} else {
@@ -633,13 +633,13 @@ func _measure(w cgo.HWND) _Size {
 						if k.Kind == 23 {
 							n__r3 := cgo.SIZE{}
 							n__r3 = cgo.SnglWin32Natural(w, n__r3)
-							var __lt27 int
+							var __lt6 int
 							if k.FlowH > 0 {
-								__lt27 = k.FlowH
+								__lt6 = k.FlowH
 							} else {
-								__lt27 = int(n__r3.Cy)
+								__lt6 = int(n__r3.Cy)
 							}
-							s = _Size{Cx: int(n__r3.Cx), Cy: __lt27}
+							s = _Size{Cx: int(n__r3.Cx), Cy: __lt6}
 						} else {
 							if (k.Kind == 2) || (k.Kind == 11) {
 								s = _textSize(w)
@@ -664,13 +664,13 @@ func _measure(w cgo.HWND) _Size {
 										} else {
 											if k.Kind == 8 {
 												s.Cx = _px(200, k.Dpi)
-												var __lt28 int
+												var __lt7 int
 												if k.Rows > 0 {
-													__lt28 = k.Rows
+													__lt7 = k.Rows
 												} else {
-													__lt28 = 3
+													__lt7 = 3
 												}
-												s.Cy = ((cgo.SnglWin32LineHeight(w) * __lt28) + _px(8, k.Dpi))
+												s.Cy = ((cgo.SnglWin32LineHeight(w) * __lt7) + _px(8, k.Dpi))
 											} else {
 												if k.Kind == 19 {
 													ideal := cgo.SIZE{}
@@ -737,20 +737,20 @@ func _measure(w cgo.HWND) _Size {
 
 func _layOutTop(top cgo.HWND) {
 	r := cgo.RECT{}
-	__ref2 := GetClientRect__result(cgo.GetClientRect(top, r))
-	r = __ref2.Out1
+	__ref0 := GetClientRect__result(cgo.GetClientRect(top, r))
+	r = __ref0.Out1
 	_layOut(top, (r.Right - r.Left), (r.Bottom - r.Top))
 }
 
 func _tipChild(box cgo.HWND, child cgo.HWND, on bool) {
 	if func() bool { _, __ok := m._ctls[box]; return __ok }() && m._ctls[box].Tipped {
-		var __lt30 string
+		var __lt0 string
 		if on {
-			__lt30 = m._ctls[box].Tip
+			__lt0 = m._ctls[box].Tip
 		} else {
-			__lt30 = ""
+			__lt0 = ""
 		}
-		cgo.SnglWin32TipTool(box, child, __lt30)
+		cgo.SnglWin32TipTool(box, child, __lt0)
 	}
 }
 
@@ -806,26 +806,26 @@ func _tabsSync(tabs cgo.HWND) {
 	k := m._ctls[tabs]
 	cgo.SendMessageW(tabs, 4873, 0, 0)
 	for i, page := range k.Kids {
-		var __lt31 string
+		var __lt0 string
 		if func() bool { _, __ok := m._ctls[page]; return __ok }() {
-			__lt31 = m._ctls[page].Text
+			__lt0 = m._ctls[page].Text
 		} else {
-			__lt31 = ""
+			__lt0 = ""
 		}
-		item := cgo.TabItem{Mask: 1, PszText: __lt31}
-		__ref3 := _sendTabItem__result(cgo.SendTabItem(tabs, 4926, i, item))
-		item = __ref3.Out3
+		item := cgo.TabItem{Mask: 1, PszText: __lt0}
+		__ref0 := _sendTabItem__result(cgo.SendTabItem(tabs, 4926, i, item))
+		item = __ref0.Out3
 	}
 	cgo.SendMessageW(tabs, 4876, k.Selected, 0)
 	_relayout(tabs)
 }
 
 func _handlers(w cgo.HWND) _On {
-	var __lt32 _On
+	var __lt0 _On
 	if func() bool { _, __ok := m._on[w]; return __ok }() {
-		__lt32 = m._on[w]
+		__lt0 = m._on[w]
 	} else {
-		__lt32 = _On{Click: func() {
+		__lt0 = _On{Click: func() {
 		}, Change: func() {
 		}, Activate: func() {
 		}, Leave: func() {
@@ -836,24 +836,24 @@ func _handlers(w cgo.HWND) _On {
 		}, Visible: func(visible bool) {
 		}}
 	}
-	return __lt32
+	return __lt0
 }
 
 func _dialogOf(m__r1 cgo.HWND) cgo.HWND {
-	var __lt33 *cgo.Found
+	var __lt0 *cgo.Found
 	if func() bool { _, __ok := m._ctls[m__r1]; return __ok }() {
-		__lt33 = m._ctls[m__r1].Dialog
+		__lt0 = m._ctls[m__r1].Dialog
 	} else {
-		__lt33 = nil
+		__lt0 = nil
 	}
-	d := __lt33
-	var __lt34 cgo.HWND
+	d := __lt0
+	var __lt1 cgo.HWND
 	if d != nil {
-		__lt34 = cgo.HWND((*(d)))
+		__lt1 = cgo.HWND((*(d)))
 	} else {
-		__lt34 = m__r1
+		__lt1 = m__r1
 	}
-	return __lt34
+	return __lt1
 }
 
 func _boxMeasure(k _Ctl) _Size {
@@ -863,20 +863,20 @@ func _boxMeasure(k _Ctl) _Size {
 	var mostX int = 0
 	var mostY int = 0
 	for _, it := range ks {
-		var __lt35 int
+		var __lt0 int
 		if it.Cx > mostX {
-			__lt35 = it.Cx
+			__lt0 = it.Cx
 		} else {
-			__lt35 = mostX
+			__lt0 = mostX
 		}
-		mostX = __lt35
-		var __lt36 int
+		mostX = __lt0
+		var __lt1 int
 		if it.Cy > mostY {
-			__lt36 = it.Cy
+			__lt1 = it.Cy
 		} else {
-			__lt36 = mostY
+			__lt1 = mostY
 		}
-		mostY = __lt36
+		mostY = __lt1
 	}
 	var sx int = 0
 	var sy int = 0
@@ -889,22 +889,22 @@ func _boxMeasure(k _Ctl) _Size {
 			var h int = 0
 			var i int = (r * cols)
 			for (i < n__r5) && (i < ((r + 1) * cols)) {
-				var __lt37 int
+				var __lt2 int
 				if ks[i].Cy > h {
-					__lt37 = ks[i].Cy
+					__lt2 = ks[i].Cy
 				} else {
-					__lt37 = h
+					__lt2 = h
 				}
-				h = __lt37
+				h = __lt2
 				i += 1
 			}
-			var __lt38 int
+			var __lt3 int
 			if r > 0 {
-				__lt38 = gap
+				__lt3 = gap
 			} else {
-				__lt38 = 0
+				__lt3 = 0
 			}
-			sy += (h + __lt38)
+			sy += (h + __lt3)
 			r += 1
 		}
 	} else {
@@ -914,52 +914,52 @@ func _boxMeasure(k _Ctl) _Size {
 		} else {
 			if k.Mode == 2 {
 				sx = mostX
-				var __lt39 int
+				var __lt4 int
 				if k.FlowH > mostY {
-					__lt39 = k.FlowH
+					__lt4 = k.FlowH
 				} else {
-					__lt39 = mostY
+					__lt4 = mostY
 				}
-				sy = __lt39
+				sy = __lt4
 			} else {
 				if k.Mode == 4 {
 					if k.Vertical {
 						sx = mostX
-						var __lt40 int
+						var __lt5 int
 						if n__r5 > 0 {
-							__lt40 = ((n__r5 - 1) * gap)
+							__lt5 = ((n__r5 - 1) * gap)
 						} else {
-							__lt40 = 0
+							__lt5 = 0
 						}
-						sy = ((n__r5 * mostY) + __lt40)
+						sy = ((n__r5 * mostY) + __lt5)
 					} else {
-						var __lt41 int
+						var __lt6 int
 						if n__r5 > 0 {
-							__lt41 = ((n__r5 - 1) * gap)
+							__lt6 = ((n__r5 - 1) * gap)
 						} else {
-							__lt41 = 0
+							__lt6 = 0
 						}
-						sx = ((n__r5 * mostX) + __lt41)
+						sx = ((n__r5 * mostX) + __lt6)
 						sy = mostY
 					}
 				} else {
 					for i, it := range ks {
 						if k.Vertical {
-							var __lt42 int
+							var __lt7 int
 							if i > 0 {
-								__lt42 = gap
+								__lt7 = gap
 							} else {
-								__lt42 = 0
+								__lt7 = 0
 							}
-							sy += (it.Cy + __lt42)
+							sy += (it.Cy + __lt7)
 						} else {
-							var __lt43 int
+							var __lt8 int
 							if i > 0 {
-								__lt43 = gap
+								__lt8 = gap
 							} else {
-								__lt43 = 0
+								__lt8 = 0
 							}
-							sx += (it.Cx + __lt43)
+							sx += (it.Cx + __lt8)
 						}
 					}
 					if k.Vertical {
@@ -977,15 +977,15 @@ func _boxMeasure(k _Ctl) _Size {
 
 func _tabsSize(w cgo.HWND, k _Ctl, cx int, cy int) _Size {
 	r := cgo.RECT{Right: cx, Bottom: cy}
-	__ref4 := _sendRect__result(cgo.SendRect(w, 4904, 1, r))
-	r = __ref4.Out3
+	__ref0 := _sendRect__result(cgo.SendRect(w, 4904, 1, r))
+	r = __ref0.Out3
 	s := _Size{Cx: (r.Right - r.Left), Cy: (r.Bottom - r.Top)}
 	var n__r6 int = int(cgo.SendMessageW(w, 4868, 0, 0))
 	if n__r6 > 0 {
 		last := cgo.RECT{}
-		__ref5 := _sendRect__result(cgo.SendRect(w, 4874, (n__r6 - 1), last))
-		last = __ref5.Out3
-		var got int = __ref5.Result
+		__ref1 := _sendRect__result(cgo.SendRect(w, 4874, (n__r6 - 1), last))
+		last = __ref1.Out3
+		var got int = __ref1.Result
 		if (got != 0) && ((last.Right + _px(4, k.Dpi)) > s.Cx) {
 			s.Cx = (last.Right + _px(4, k.Dpi))
 		}
@@ -1017,23 +1017,23 @@ func _tableSize(w cgo.HWND, k _Ctl) _Size {
 	}
 	hr := cgo.RECT{}
 	if cols > 0 {
-		__ref6 := _sendRect__result(cgo.SendRect(header, 4615, 0, hr))
-		hr = __ref6.Out3
+		__ref0 := _sendRect__result(cgo.SendRect(header, 4615, 0, hr))
+		hr = __ref0.Out3
 	}
-	var __lt44 int
+	var __lt0 int
 	if (hr.Bottom - hr.Top) > 0 {
-		__lt44 = (hr.Bottom - hr.Top)
+		__lt0 = (hr.Bottom - hr.Top)
 	} else {
-		__lt44 = (cgo.SnglWin32LineHeight(w) + _px(8, k.Dpi))
+		__lt0 = (cgo.SnglWin32LineHeight(w) + _px(8, k.Dpi))
 	}
-	var head int = __lt44
+	var head int = __lt0
 	var rows int = int(cgo.SendMessageW(w, 4100, 0, 0))
 	var row int = (cgo.SnglWin32LineHeight(w) + _px(4, k.Dpi))
 	if rows > 0 {
 		ir := cgo.RECT{}
-		__ref7 := _sendRect__result(cgo.SendRect(w, 4110, 0, ir))
-		ir = __ref7.Out3
-		var got int = __ref7.Result
+		__ref1 := _sendRect__result(cgo.SendRect(w, 4110, 0, ir))
+		ir = __ref1.Out3
+		var got int = __ref1.Result
 		if (got != 0) && (ir.Bottom > ir.Top) {
 			row = (ir.Bottom - ir.Top)
 		}
@@ -1071,20 +1071,20 @@ func _layOut(box cgo.HWND, width int, height int) {
 	var padBottom int = (_px(k.PadBottom, k.Dpi) + e)
 	var padLeft int = (_px(k.PadLeft, k.Dpi) + e)
 	if k.Kind == 14 {
-		var __lt45 int
+		var __lt0 int
 		if k.ScrollV {
-			__lt45 = cgo.GetSystemMetrics(2)
+			__lt0 = cgo.GetSystemMetrics(2)
 		} else {
-			__lt45 = 0
+			__lt0 = 0
 		}
-		w -= __lt45
-		var __lt46 int
+		w -= __lt0
+		var __lt1 int
 		if k.ScrollH {
-			__lt46 = cgo.GetSystemMetrics(3)
+			__lt1 = cgo.GetSystemMetrics(3)
 		} else {
-			__lt46 = 0
+			__lt1 = 0
 		}
-		h -= __lt46
+		h -= __lt1
 	}
 	var x0 int = padLeft
 	var y0 int = padTop
@@ -1100,60 +1100,60 @@ func _layOut(box cgo.HWND, width int, height int) {
 		if k.ScrollV && (content.Cy > ih) {
 			ih = content.Cy
 		}
-		var __lt47 int
+		var __lt2 int
 		if (iw - pw) > 0 {
-			__lt47 = (iw - pw)
+			__lt2 = (iw - pw)
 		} else {
-			__lt47 = 0
+			__lt2 = 0
 		}
-		var maxX int = __lt47
-		var __lt48 int
+		var maxX int = __lt2
+		var __lt3 int
 		if (ih - ph) > 0 {
-			__lt48 = (ih - ph)
+			__lt3 = (ih - ph)
 		} else {
-			__lt48 = 0
+			__lt3 = 0
 		}
-		var maxY int = __lt48
-		var __lt50 int
+		var maxY int = __lt3
+		var __lt5 int
 		if k.PosX > maxX {
-			__lt50 = maxX
+			__lt5 = maxX
 		} else {
-			var __lt49 int
+			var __lt4 int
 			if k.PosX < 0 {
-				__lt49 = 0
+				__lt4 = 0
 			} else {
-				__lt49 = k.PosX
+				__lt4 = k.PosX
 			}
-			__lt50 = __lt49
+			__lt5 = __lt4
 		}
-		var posX int = __lt50
-		var __lt52 int
+		var posX int = __lt5
+		var __lt7 int
 		if k.PosY > maxY {
-			__lt52 = maxY
+			__lt7 = maxY
 		} else {
-			var __lt51 int
+			var __lt6 int
 			if k.PosY < 0 {
-				__lt51 = 0
+				__lt6 = 0
 			} else {
-				__lt51 = k.PosY
+				__lt6 = k.PosY
 			}
-			__lt52 = __lt51
+			__lt7 = __lt6
 		}
-		var posY int = __lt52
+		var posY int = __lt7
 		si := cgo.ScrollInfo{CbSize: 28, FMask: 31}
 		if k.ScrollV {
 			si.NMax = ((ih + (h - ph)) - 1)
 			si.NPage = h
 			si.NPos = posY
-			__ref8 := _setScrollInfo__result(cgo.SetScrollInfo(box, 1, si, true))
-			si = __ref8.Out2
+			__ref0 := _setScrollInfo__result(cgo.SetScrollInfo(box, 1, si, true))
+			si = __ref0.Out2
 		}
 		if k.ScrollH {
 			si.NMax = ((iw + (w - pw)) - 1)
 			si.NPage = w
 			si.NPos = posX
-			__ref9 := _setScrollInfo__result(cgo.SetScrollInfo(box, 0, si, true))
-			si = __ref9.Out2
+			__ref1 := _setScrollInfo__result(cgo.SetScrollInfo(box, 0, si, true))
+			si = __ref1.Out2
 		}
 		x0 -= posX
 		y0 -= posY
@@ -1211,13 +1211,13 @@ func _layOut(box cgo.HWND, width int, height int) {
 			}
 		}
 	}
-	var __lt53 int
+	var __lt8 int
 	if n__r7 > 0 {
-		__lt53 = n__r7
+		__lt8 = n__r7
 	} else {
-		__lt53 = 1
+		__lt8 = 1
 	}
-	batch := cgo.BeginDeferWindowPos(__lt53)
+	batch := cgo.BeginDeferWindowPos(__lt8)
 	for i, it := range ks {
 		r := at[i]
 		var ch int = (r.B - r.T)
@@ -1304,34 +1304,34 @@ func _laidKids(k _Ctl) []_Kid {
 }
 
 func _columnsOf(k _Ctl) int {
-	var __lt54 int
+	var __lt0 int
 	if k.Columns > 0 {
-		__lt54 = k.Columns
+		__lt0 = k.Columns
 	} else {
-		__lt54 = 1
+		__lt0 = 1
 	}
-	return __lt54
+	return __lt0
 }
 
 func _edge(k _Ctl) int {
-	var __lt55 int
+	var __lt0 int
 	if k.Framed {
-		__lt55 = _px(2, k.Dpi)
+		__lt0 = _px(2, k.Dpi)
 	} else {
-		__lt55 = 0
+		__lt0 = 0
 	}
-	return __lt55
+	return __lt0
 }
 
 func _reach(box cgo.HWND) {
 	k := m._ctls[box]
-	var __lt56 bool
+	var __lt0 bool
 	if k.ScrollV {
-		__lt56 = (k.PosY >= (k.MaxY - (k.PageY / 2)))
+		__lt0 = (k.PosY >= (k.MaxY - (k.PageY / 2)))
 	} else {
-		__lt56 = (k.PosX >= (k.MaxX - (k.PageX / 2)))
+		__lt0 = (k.PosX >= (k.MaxX - (k.PageX / 2)))
 	}
-	ending := __lt56
+	ending := __lt0
 	if ending && !k.AtEnd {
 		__entryKey108 := box
 		__entry109 := m._ctls[__entryKey108]
@@ -1359,13 +1359,13 @@ func _grid(k _Ctl, ks []_Kid, x0 int, y0 int, iw int, gap int) []_Rect {
 		var h int = 0
 		var i int = (r * cols)
 		for (i < n__r8) && (i < ((r + 1) * cols)) {
-			var __lt57 int
+			var __lt0 int
 			if ks[i].Cy > h {
-				__lt57 = ks[i].Cy
+				__lt0 = ks[i].Cy
 			} else {
-				__lt57 = h
+				__lt0 = h
 			}
-			h = __lt57
+			h = __lt0
 			i += 1
 		}
 		i = (r * cols)
@@ -1393,43 +1393,43 @@ func _flow(ks []_Kid, x0 int, y0 int, iw int, gap int) _Flowed {
 		}
 		at = append(at, _Rect{L: x, T: y, R: (x + it.Cx), B: (y + it.Cy)})
 		x += (it.Cx + gap)
-		var __lt58 int
+		var __lt0 int
 		if it.Cy > h {
-			__lt58 = it.Cy
+			__lt0 = it.Cy
 		} else {
-			__lt58 = h
+			__lt0 = h
 		}
-		h = __lt58
+		h = __lt0
 	}
-	var __lt59 int
+	var __lt1 int
 	if len(ks) > 0 {
-		__lt59 = ((y + h) - y0)
+		__lt1 = ((y + h) - y0)
 	} else {
-		__lt59 = 0
+		__lt1 = 0
 	}
-	return _Flowed{At: at, H: __lt59}
+	return _Flowed{At: at, H: __lt1}
 }
 
 func _line(k _Ctl, ks []_Kid, x0 int, y0 int, iw int, ih int, gap int) []_Rect {
 	var n__r9 int = len(ks)
-	var __lt60 int
+	var __lt0 int
 	if k.Vertical {
-		__lt60 = ih
+		__lt0 = ih
 	} else {
-		__lt60 = iw
+		__lt0 = iw
 	}
-	var avail int = (__lt60 - (gap * (n__r9 - 1)))
+	var avail int = (__lt0 - (gap * (n__r9 - 1)))
 	size := []int{}
 	var total int = 0
 	var flex float64 = 0.0
 	for _, it := range ks {
-		var __lt61 int
+		var __lt1 int
 		if k.Vertical {
-			__lt61 = it.Cy
+			__lt1 = it.Cy
 		} else {
-			__lt61 = it.Cx
+			__lt1 = it.Cx
 		}
-		var along int = __lt61
+		var along int = __lt1
 		size = append(size, along)
 		total += along
 		flex += it.Flex
@@ -1455,87 +1455,87 @@ func _line(k _Ctl, ks []_Kid, x0 int, y0 int, iw int, ih int, gap int) []_Rect {
 			size[last] += (spare - given)
 		}
 	}
-	var __lt62 int
+	var __lt2 int
 	if k.Vertical {
-		__lt62 = y0
+		__lt2 = y0
 	} else {
-		__lt62 = x0
+		__lt2 = x0
 	}
-	var pos int = __lt62
-	var __lt63 int
+	var pos int = __lt2
+	var __lt3 int
 	if k.Vertical {
-		__lt63 = iw
+		__lt3 = iw
 	} else {
-		__lt63 = ih
+		__lt3 = ih
 	}
-	var room int = __lt63
+	var room int = __lt3
 	at := []_Rect{}
 	for i, it := range ks {
-		var __lt64 bool
+		var __lt4 bool
 		if k.Vertical {
-			__lt64 = (m._ctls[it.W].ExactW > 0)
+			__lt4 = (m._ctls[it.W].ExactW > 0)
 		} else {
-			__lt64 = (m._ctls[it.W].ExactH > 0)
+			__lt4 = (m._ctls[it.W].ExactH > 0)
 		}
-		sized := __lt64
+		sized := __lt4
 		var across int = room
 		var off int = 0
 		if (k.Align != 0) || sized {
-			var __lt65 int
+			var __lt5 int
 			if k.Vertical {
-				__lt65 = it.Cx
+				__lt5 = it.Cx
 			} else {
-				__lt65 = it.Cy
+				__lt5 = it.Cy
 			}
-			var want int = __lt65
-			var __lt66 int
+			var want int = __lt5
+			var __lt6 int
 			if want < room {
-				__lt66 = want
+				__lt6 = want
 			} else {
-				__lt66 = room
+				__lt6 = room
 			}
-			across = __lt66
-			var __lt68 int
+			across = __lt6
+			var __lt8 int
 			if k.Align == 2 {
-				__lt68 = ((room - across) / 2)
+				__lt8 = ((room - across) / 2)
 			} else {
-				var __lt67 int
+				var __lt7 int
 				if k.Align == 3 {
-					__lt67 = (room - across)
+					__lt7 = (room - across)
 				} else {
-					__lt67 = 0
+					__lt7 = 0
 				}
-				__lt68 = __lt67
+				__lt8 = __lt7
 			}
-			off = __lt68
+			off = __lt8
 		}
-		var __lt69 int
+		var __lt9 int
 		if k.Vertical {
-			__lt69 = (x0 + off)
+			__lt9 = (x0 + off)
 		} else {
-			__lt69 = pos
+			__lt9 = pos
 		}
-		var x int = __lt69
-		var __lt70 int
+		var x int = __lt9
+		var __lt10 int
 		if k.Vertical {
-			__lt70 = pos
+			__lt10 = pos
 		} else {
-			__lt70 = (y0 + off)
+			__lt10 = (y0 + off)
 		}
-		var y int = __lt70
-		var __lt71 int
+		var y int = __lt10
+		var __lt11 int
 		if k.Vertical {
-			__lt71 = across
+			__lt11 = across
 		} else {
-			__lt71 = size[i]
+			__lt11 = size[i]
 		}
-		var __lt72 int
+		var __lt12 int
 		if k.Vertical {
-			__lt72 = size[i]
+			__lt12 = size[i]
 		} else {
-			__lt72 = across
+			__lt12 = across
 		}
-		at = append(at, _Rect{L: x, T: y, R: (x + __lt71), B: (y + __lt72)})
+		at = append(at, _Rect{L: x, T: y, R: (x + __lt11), B: (y + __lt12)})
 		pos += (size[i] + gap)
 	}
 	return at
@@ -1623,13 +1623,13 @@ func _flexOf(w cgo.HWND) float64 {
 	for _, child := range k.Kids {
 		if (func() bool { _, __ok := m._ctls[child]; return __ok }() && !m._ctls[child].OffProp) && !m._ctls[child].OffLook {
 			var f float64 = _flexOf(child)
-			var __lt73 float64
+			var __lt0 float64
 			if f > most {
-				__lt73 = f
+				__lt0 = f
 			} else {
-				__lt73 = most
+				__lt0 = most
 			}
-			most = __lt73
+			most = __lt0
 		}
 	}
 	return most
@@ -1638,8 +1638,8 @@ func _flexOf(w cgo.HWND) float64 {
 func _layOutTabs(tabs cgo.HWND, w int, h int) {
 	k := m._ctls[tabs]
 	r := cgo.RECT{Right: w, Bottom: h}
-	__ref10 := _sendRect__result(cgo.SendRect(tabs, 4904, 0, r))
-	r = __ref10.Out3
+	__ref0 := _sendRect__result(cgo.SendRect(tabs, 4904, 0, r))
+	r = __ref0.Out3
 	for i, page := range k.Kids {
 		if i == k.Selected {
 			cgo.SetWindowPos(page, nil, r.Left, r.Top, (r.Right - r.Left), (r.Bottom - r.Top), 80)
@@ -1652,19 +1652,19 @@ func _layOutTabs(tabs cgo.HWND, w int, h int) {
 }
 
 func _entryFlags(k _Ctl) int {
-	var __lt74 int
+	var __lt0 int
 	if k.Disabled {
-		__lt74 = 1
+		__lt0 = 1
 	} else {
-		__lt74 = 0
+		__lt0 = 0
 	}
-	var __lt75 int
+	var __lt1 int
 	if k.Checked {
-		__lt75 = 8
+		__lt1 = 8
 	} else {
-		__lt75 = 0
+		__lt1 = 0
 	}
-	return (__lt74 + __lt75)
+	return (__lt0 + __lt1)
 }
 
 func _hooked() map[cgo.HWND]_Ctl {
@@ -1674,13 +1674,13 @@ func _hooked() map[cgo.HWND]_Ctl {
 
 func _boxProc(w cgo.HWND, msg int, wp int, lp int) int {
 	has := func() bool { _, __ok := m._ctls[w]; return __ok }()
-	var __lt76 int
+	var __lt0 int
 	if has {
-		__lt76 = m._ctls[w].Kind
+		__lt0 = m._ctls[w].Kind
 	} else {
-		__lt76 = -1
+		__lt0 = -1
 	}
-	var kind int = __lt76
+	var kind int = __lt0
 	if msg == 273 {
 		return _command(w, msg, wp, lp, kind)
 	}
@@ -1694,8 +1694,8 @@ func _boxProc(w cgo.HWND, msg int, wp int, lp int) int {
 		b := _inherited(w)
 		if b != nil {
 			r := cgo.RECT{}
-			__ref11 := GetClientRect__result(cgo.GetClientRect(w, r))
-			r = __ref11.Out1
+			__ref0 := GetClientRect__result(cgo.GetClientRect(w, r))
+			r = __ref0.Out1
 			cgo.SnglWin32Fill(w, cgo.SnglWin32DcOf(wp), r, b)
 			return 1
 		}
@@ -1729,13 +1729,13 @@ func _boxProc(w cgo.HWND, msg int, wp int, lp int) int {
 			if (up != nil) && func() bool { _, __ok := m._ctls[cgo.HWND((*(up)))]; return __ok }() {
 				fit = m._ctls[cgo.HWND((*(up)))].Fit
 			}
-			var __lt77 *cgo.Brush
+			var __lt1 *cgo.Brush
 			if k.Kind == 21 {
-				__lt77 = _inherited(w)
+				__lt1 = _inherited(w)
 			} else {
-				__lt77 = nil
+				__lt1 = nil
 			}
-			backdrop := __lt77
+			backdrop := __lt1
 			return cgo.SnglWin32Paint(w, msg, wp, k.Brush, backdrop, fit, k.PadTop, k.PadRight, k.PadLeft)
 		}
 	}
@@ -1769,13 +1769,13 @@ func _boxProc(w cgo.HWND, msg int, wp int, lp int) int {
 		return _notified(w, msg, wp, lp)
 	}
 	if ((msg == 277) || (msg == 276)) && (kind == 14) {
-		var __lt78 int
+		var __lt2 int
 		if msg == 277 {
-			__lt78 = 1
+			__lt2 = 1
 		} else {
-			__lt78 = 0
+			__lt2 = 0
 		}
-		_scrolled(w, __lt78, _loword(wp))
+		_scrolled(w, __lt2, _loword(wp))
 		return 0
 	}
 	if (msg == 522) && (kind == 14) {
@@ -1829,26 +1829,26 @@ func _boxProc(w cgo.HWND, msg int, wp int, lp int) int {
 }
 
 func _controlProc(w cgo.HWND, msg int, wp int, lp int, id int, data int) int {
-	var __lt79 int
+	var __lt0 int
 	if func() bool { _, __ok := m._ctls[w]; return __ok }() {
-		__lt79 = m._ctls[w].Kind
+		__lt0 = m._ctls[w].Kind
 	} else {
-		__lt79 = -1
+		__lt0 = -1
 	}
-	var kind int = __lt79
+	var kind int = __lt0
 	activates := (((kind == 4) && func() bool { _, __ok := m._on[w]; return __ok }()) && m._on[w].Activates)
 	if ((msg == 135) && activates) && (lp != 0) {
 		m__r5 := cgo.MsgOf(lp)
 		var what int = int(cgo.MSGMessage(m__r5))
 		if ((what == 256) || (what == 258)) && (int(cgo.MSGWParam(m__r5)) == 13) {
 			var r int = cgo.DefSubclassProc(w, msg, wp, lp)
-			var __lt80 int
+			var __lt1 int
 			if ((r / 4) % 2) == 1 {
-				__lt80 = r
+				__lt1 = r
 			} else {
-				__lt80 = (r + 4)
+				__lt1 = (r + 4)
 			}
-			return __lt80
+			return __lt1
 		}
 	}
 	if ((msg == 256) && (wp == 13)) && activates {
@@ -1875,13 +1875,13 @@ func _controlProc(w cgo.HWND, msg int, wp int, lp int, id int, data int) int {
 }
 
 func _kidCount(w cgo.HWND) int {
-	var __lt81 int
+	var __lt0 int
 	if func() bool { _, __ok := m._ctls[w]; return __ok }() {
-		__lt81 = len(m._ctls[w].Kids)
+		__lt0 = len(m._ctls[w].Kids)
 	} else {
-		__lt81 = 0
+		__lt0 = 0
 	}
-	return __lt81
+	return __lt0
 }
 
 func _kidAt(w cgo.HWND, at int) cgo.HWND {
@@ -2030,24 +2030,24 @@ func _pictureLoaded(w cgo.HWND) {
 }
 
 func _signed16(n int) int {
-	var __lt82 int
+	var __lt0 int
 	if n >= 32768 {
-		__lt82 = (n - 65536)
+		__lt0 = (n - 65536)
 	} else {
-		__lt82 = n
+		__lt0 = n
 	}
-	return __lt82
+	return __lt0
 }
 
 func _loword(n int) int {
 	var lo int = (n % 65536)
-	var __lt83 int
+	var __lt0 int
 	if lo < 0 {
-		__lt83 = (lo + 65536)
+		__lt0 = (lo + 65536)
 	} else {
-		__lt83 = lo
+		__lt0 = lo
 	}
-	return __lt83
+	return __lt0
 }
 
 func _open(href string) {
@@ -2136,8 +2136,8 @@ func _scrolled(w cgo.HWND, bar int, request int) {
 	}
 	k := m._ctls[w]
 	si := cgo.ScrollInfo{CbSize: 28, FMask: 23}
-	__ref12 := _getScrollInfo__result(cgo.GetScrollInfo(w, bar, si))
-	si = __ref12.Out2
+	__ref0 := _getScrollInfo__result(cgo.GetScrollInfo(w, bar, si))
+	si = __ref0.Out2
 	var pos int = si.NPos
 	var line int = _px(20, k.Dpi)
 	if request == 0 {
@@ -2169,33 +2169,33 @@ func _scrolled(w cgo.HWND, bar int, request int) {
 			}
 		}
 	}
-	var __lt84 int
+	var __lt0 int
 	if bar == 1 {
-		__lt84 = k.MaxY
+		__lt0 = k.MaxY
 	} else {
-		__lt84 = k.MaxX
+		__lt0 = k.MaxX
 	}
-	var most int = __lt84
-	var __lt86 int
+	var most int = __lt0
+	var __lt2 int
 	if pos > most {
-		__lt86 = most
+		__lt2 = most
 	} else {
-		var __lt85 int
+		var __lt1 int
 		if pos < 0 {
-			__lt85 = 0
+			__lt1 = 0
 		} else {
-			__lt85 = pos
+			__lt1 = pos
 		}
-		__lt86 = __lt85
+		__lt2 = __lt1
 	}
-	pos = __lt86
-	var __lt87 int
+	pos = __lt2
+	var __lt3 int
 	if bar == 1 {
-		__lt87 = k.PosY
+		__lt3 = k.PosY
 	} else {
-		__lt87 = k.PosX
+		__lt3 = k.PosX
 	}
-	var was int = __lt87
+	var was int = __lt3
 	if pos == was {
 		return
 	}
@@ -2212,20 +2212,20 @@ func _scrolled(w cgo.HWND, bar int, request int) {
 		m._ctls[__entryKey128] = __entry129
 	}
 	cgo.SetScrollPos(w, bar, pos, true)
-	var __lt88 int
+	var __lt4 int
 	if bar == 0 {
-		__lt88 = by
+		__lt4 = by
 	} else {
-		__lt88 = 0
+		__lt4 = 0
 	}
-	var dx int = __lt88
-	var __lt89 int
+	var dx int = __lt4
+	var __lt5 int
 	if bar == 1 {
-		__lt89 = by
+		__lt5 = by
 	} else {
-		__lt89 = 0
+		__lt5 = 0
 	}
-	var dy int = __lt89
+	var dy int = __lt5
 	for _, child := range k.Kids {
 		if func() bool { _, __ok := m._ctls[child]; return __ok }() {
 			__entryKey130 := child
@@ -2260,29 +2260,29 @@ func _wheeled(w cgo.HWND, delta int) {
 	__entry139 := m._ctls[__entryKey138]
 	__entry139.Wheel = (turned - (lines * 120))
 	m._ctls[__entryKey138] = __entry139
-	var __lt90 int
+	var __lt0 int
 	if m._ctls[w].ScrollV {
-		__lt90 = 1
+		__lt0 = 1
 	} else {
-		__lt90 = 0
+		__lt0 = 0
 	}
-	var bar int = __lt90
+	var bar int = __lt0
 	var i int = 0
-	var __lt91 int
+	var __lt1 int
 	if lines < 0 {
-		__lt91 = (0 - lines)
+		__lt1 = (0 - lines)
 	} else {
-		__lt91 = lines
+		__lt1 = lines
 	}
-	var count int = __lt91
+	var count int = __lt1
 	for i < count {
-		var __lt92 int
+		var __lt2 int
 		if lines < 0 {
-			__lt92 = 1
+			__lt2 = 1
 		} else {
-			__lt92 = 0
+			__lt2 = 0
 		}
-		_scrolled(w, bar, __lt92)
+		_scrolled(w, bar, __lt2)
 		i += 1
 	}
 }
@@ -2302,42 +2302,42 @@ func _showModal(m__r4 cgo.HWND) {
 	}
 	d := cgo.HWND((*(dialog)))
 	root := cgo.GetAncestor(m__r4, 2)
-	var __lt93 cgo.Found
+	var __lt0 cgo.Found
 	if func() bool { _, __ok := m._ctls[root]; return __ok }() {
-		__lt93 = cgo.Found(root)
+		__lt0 = cgo.Found(root)
 	} else {
-		__lt93 = nil
+		__lt0 = nil
 	}
-	owner := snglSome(__lt93)
+	owner := snglSome(__lt0)
 	was := cgo.GetWindow(d, 4)
 	if k.Open {
 		if cgo.IsWindowVisible(d) != 0 {
 			return
 		}
 		cgo.SnglWin32SetOwner(d, owner)
-		var __lt94 int
+		var __lt1 int
 		if owner != nil {
-			__lt94 = cgo.SnglWin32DpiOf(cgo.HWND((*(owner))))
+			__lt1 = cgo.SnglWin32DpiOf(cgo.HWND((*(owner))))
 		} else {
-			__lt94 = cgo.SnglWin32DpiOf(cgo.SnglWin32Nothing())
+			__lt1 = cgo.SnglWin32DpiOf(cgo.SnglWin32Nothing())
 		}
-		_refresh(d, __lt94)
+		_refresh(d, __lt1)
 		s := _measure(d)
 		var dpi int = m._ctls[d].Dpi
-		var __lt95 int
+		var __lt2 int
 		if s.Cx < _px(240, dpi) {
-			__lt95 = _px(240, dpi)
+			__lt2 = _px(240, dpi)
 		} else {
-			__lt95 = s.Cx
+			__lt2 = s.Cx
 		}
-		var cw int = __lt95
-		var __lt96 int
+		var cw int = __lt2
+		var __lt3 int
 		if s.Cy < _px(80, dpi) {
-			__lt96 = _px(80, dpi)
+			__lt3 = _px(80, dpi)
 		} else {
-			__lt96 = s.Cy
+			__lt3 = s.Cy
 		}
-		var ch int = __lt96
+		var ch int = __lt3
 		frame := cgo.SIZE{}
 		frame = cgo.SnglWin32FrameSize(d, cw, ch, frame)
 		var ww int = int(frame.Cx)
@@ -2346,9 +2346,9 @@ func _showModal(m__r4 cgo.HWND) {
 		var y int = 0
 		if owner != nil {
 			o := cgo.RECT{}
-			__ref13 := GetWindowRect__result(cgo.GetWindowRect(cgo.HWND((*(owner))), o))
-			o = __ref13.Out1
-			if __ref13.Result != 0 {
+			__ref0 := GetWindowRect__result(cgo.GetWindowRect(cgo.HWND((*(owner))), o))
+			o = __ref0.Out1
+			if __ref0.Result != 0 {
 				x = (o.Left + (((o.Right - o.Left) - ww) / 2))
 				y = (o.Top + (((o.Bottom - o.Top) - wh) / 2))
 			}
@@ -2478,13 +2478,13 @@ func _color(src cgo.HWND, dc cgo.HDC, otherwise int) int {
 		cgo.SetTextColor(dc, ((((k.Color / 65536) % 256) + (((k.Color / 256) % 256) * 256)) + ((k.Color % 256) * 65536)))
 	} else {
 		if k.Kind == 11 {
-			var __lt97 int
+			var __lt0 int
 			if cgo.IsWindowEnabled(src) != 0 {
-				__lt97 = cgo.GetSysColor(26)
+				__lt0 = cgo.GetSysColor(26)
 			} else {
-				__lt97 = cgo.GetSysColor(17)
+				__lt0 = cgo.GetSysColor(17)
 			}
-			cgo.SetTextColor(dc, __lt97)
+			cgo.SetTextColor(dc, __lt0)
 		}
 	}
 	b := k.Brush
@@ -2527,26 +2527,26 @@ func _tabChosen(tabs cgo.HWND) {
 func _fit(top cgo.HWND) {
 	s := _measure(top)
 	r := cgo.RECT{}
-	__ref14 := GetClientRect__result(cgo.GetClientRect(top, r))
-	r = __ref14.Out1
+	__ref0 := GetClientRect__result(cgo.GetClientRect(top, r))
+	r = __ref0.Out1
 	var w int = int((r.Right - r.Left))
 	var h int = int((r.Bottom - r.Top))
 	if (s.Cx <= w) && (s.Cy <= h) {
 		return
 	}
-	var __lt98 int
+	var __lt0 int
 	if s.Cx > w {
-		__lt98 = s.Cx
+		__lt0 = s.Cx
 	} else {
-		__lt98 = w
+		__lt0 = w
 	}
-	var __lt99 int
+	var __lt1 int
 	if s.Cy > h {
-		__lt99 = s.Cy
+		__lt1 = s.Cy
 	} else {
-		__lt99 = h
+		__lt1 = h
 	}
-	cgo.SnglWin32ResizeClient(top, __lt98, __lt99)
+	cgo.SnglWin32ResizeClient(top, __lt0, __lt1)
 }
 
 func _forget(w cgo.HWND) {
@@ -2598,8 +2598,8 @@ func _findEntry(w cgo.HWND, id int) *cgo.Found {
 
 func _layOutNow(w cgo.HWND) {
 	r := cgo.RECT{}
-	__ref15 := GetWindowRect__result(cgo.GetWindowRect(w, r))
-	r = __ref15.Out1
+	__ref0 := GetWindowRect__result(cgo.GetWindowRect(w, r))
+	r = __ref0.Out1
 	_place(w, (r.Right - r.Left), (r.Bottom - r.Top))
 }
 
@@ -2806,4 +2806,4 @@ func snglWin32Snapshot(path string, w, h int) int    { return cgo.SnglWin32Snaps
 func snglWin32CarryFile(name, data string, n int)    { cgo.SnglWin32CarryFile(name, data, n) }
 func snglPost(fn func())                             { cgo.SnglPost(fn) }
 -- run/go/win32 --
-pass sha256:c8699a388b0e449c566bdf5a8845c0f7
+pass sha256:bc022673dc0902d88cc2b208eec7c8c9

@@ -34,6 +34,7 @@ func lowerTernary(pkg *ir.Package, _ Features, _ Options) error {
 	pkg.NoTernary = true
 	st := &ternState{pkg: pkg}
 	walkPackage(pkg, walkFuncs{
+		decl:  func() { st.counter = 0 },
 		stmts: func(stmts []ir.Stmt) []ir.Stmt { return st.transformBlock(stmts) },
 		// An initializer or a default has no statement list to hoist into,
 		// so a ternary there becomes a func literal called in place
