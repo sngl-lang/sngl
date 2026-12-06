@@ -45,6 +45,8 @@ Total change against the `67fcaef06` baseline (benchstat, 6 runs, 25 example/tar
 
 The run at `68271574a` was on a slower machine state: its controls, code this branch does not change, read `Parse` +13% to +23% and `Check` +31% in time with bytes equal. `ir.Ref` added no allocation (bytes and allocations equal `2e87556e0`'s to half a percent); its lookup is about 3% of the golden suite's CPU in a profile. Repeat the timing on an idle machine before quoting a time figure for the head (`sh tmp/perfbase/run.sh`).
 
+At the head (`c7bda3fff`, 2026-12-06, machine idle by load but its controls slow again: `Parse` +15%, `Check` +34% in time, `Check` +1.5% in bytes): `Emit` -30.2% bytes, -6.3% allocations, -19.7% time; `EmitAll` -22.7%, -4.4%, -5.1%; golden suite 60s twice. The allocations given back since `68271574a` come with the settle hooks and the run-time instance set; which was not profiled. Raw run in `tmp/perfbase/raw-c7bda3fff`, per-group geomeans by `tmp/perfbase/gm.py`.
+
 ### What was measured, and what it says about one library
 
 Taken over the golden suite with a throwaway instrument (the session's gitignored `tmp/cow/zz_stats.go.txt`: hook `ir.RecordLowered` after the second `optimize.Optimize` in `emitTarget`, report from a test that runs last):
