@@ -3015,10 +3015,12 @@ func _init() {
 
 func _hold() {
 	m._holding = true
+	__after_sngl_platform_gtk4__hold()
 }
 
 func _present() {
 	m._holding = false
+	__after_sngl_platform_gtk4__present()
 }
 
 func _run() int {
@@ -3042,6 +3044,7 @@ func _reset() {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__reset()
 }
 
 func _captureWindow(width int, height int) *cgo.Widget {
@@ -3208,6 +3211,7 @@ func _toplevelDetach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelDetach()
 }
 
 func _toplevelCreate(box cgo.Widget) {
@@ -3408,6 +3412,7 @@ func _appActivated(app cgo.Application, build func()) {
 		_toplevelShow(box)
 		i += 1
 	}
+	__after_sngl_platform_gtk4__appActivated()
 }
 
 func _onSignal(data cgo.Pointer) bool {
@@ -3596,6 +3601,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-key"))
 	if k == nil {
+		__after_sngl_platform_gtk4__hear()
 		return false
 	}
 	outer := m._heard
@@ -3604,6 +3610,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 	run()
 	stopped := m._heard.Stopped
 	m._heard = outer
+	__after_sngl_platform_gtk4__hear()
 	return stopped
 }
 
@@ -3906,6 +3913,7 @@ func _toplevelAttach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelAttach()
 }
 
 func _wrapNew(box cgo.Widget) cgo.Widget {
@@ -5370,9 +5378,9 @@ func _distribute(extra int, minimums []int, naturals []int) []int {
 		} else {
 			__lt0 = gap
 		}
-		var add__l0 int = __lt0
-		sizes[k] = (sizes[k] + add__l0)
-		left -= add__l0
+		var add int = __lt0
+		sizes[k] = (sizes[k] + add)
+		left -= add
 		i -= 1
 	}
 	return sizes
@@ -5805,6 +5813,34 @@ func __effects0_settle() {
 			}
 		}
 	}
+}
+
+func __after_sngl_platform_gtk4__hold() {
+	return
+}
+
+func __after_sngl_platform_gtk4__present() {
+	return
+}
+
+func __after_sngl_platform_gtk4__reset() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelDetach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__appActivated() {
+	return
+}
+
+func __after_sngl_platform_gtk4__hear() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelAttach() {
+	return
 }
 
 func __snglTeardown() {
@@ -6914,7 +6950,7 @@ pass sha256:7ddb5787a2704acfe1e62d440e89b543
 -- run/go/fyne --
 pass sha256:5a3c915ece72dfb2fb15ac0f8a39a4f7
 -- run/go/gtk4 --
-pass sha256:661d7e7e0560326ae48a1a1546a895a6
+pass sha256:3ee76e8d68550d9f26497b7ebcd50ec2
 -- run/kotlin/android --
 pass sha256:f0d50dd9083976a1902b9fb0059e2a8d
 -- run/none/html --

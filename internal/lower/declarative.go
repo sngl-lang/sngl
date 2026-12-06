@@ -805,7 +805,7 @@ func newDeclarativeStateForSlot(pkg *ir.Package, caps Features) *declarativeStat
 // Only the build's own top level: an instance a render slot creates is held
 // by that slot's registry, which destroyHeld already empties.
 func destroyBuiltInstances(pkg *ir.Package, comp *ir.Component, st *declarativeState) {
-	if comp == nil || !comp.RuntimeInstance {
+	if comp == nil || !ir.RuntimeInstance(st.pkg, comp) {
 		return
 	}
 	var destroys []ir.Stmt

@@ -2974,10 +2974,12 @@ func _init() {
 
 func _hold() {
 	m._holding = true
+	__after_sngl_platform_gtk4__hold()
 }
 
 func _present() {
 	m._holding = false
+	__after_sngl_platform_gtk4__present()
 }
 
 func _run() int {
@@ -3001,6 +3003,7 @@ func _reset() {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__reset()
 }
 
 func _captureWindow(width int, height int) *cgo.Widget {
@@ -3142,6 +3145,7 @@ func _toplevelDetach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelDetach()
 }
 
 func _toplevelCreate(box cgo.Widget) {
@@ -3372,6 +3376,7 @@ func _appActivated(app cgo.Application, build func()) {
 		_toplevelShow(box)
 		i += 1
 	}
+	__after_sngl_platform_gtk4__appActivated()
 }
 
 func _onSignal(data cgo.Pointer) bool {
@@ -3836,6 +3841,7 @@ func _toplevelAttach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelAttach()
 }
 
 func _wrapNew(box cgo.Widget) cgo.Widget {
@@ -4565,29 +4571,29 @@ func _gridMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 func _gridAllocate(box cgo.Widget, width int, height int, baseline int) {
 	kids := _childrenOf(box, true)
 	if len(kids) > 0 {
-		rows__l0 := _gridRows(box, width, kids)
-		heights := _gridHeights(kids, rows__l0)
+		rows := _gridRows(box, width, kids)
+		heights := _gridHeights(kids, rows)
 		rtl := (int(cgo.GtkWidgetGetDirection(box)) == 2)
 		var gap int = _boxSpacing(box)
 		var y int = 0
 		var start int = 0
 		var r int = 0
-		for r < len(rows__l0.Ends) {
+		for r < len(rows.Ends) {
 			var x int = 0
 			var i int = start
-			for i < rows__l0.Ends[r] {
+			for i < rows.Ends[r] {
 				var __lt0 int
 				if rtl {
-					__lt0 = ((width - x) - rows__l0.Widths[i])
+					__lt0 = ((width - x) - rows.Widths[i])
 				} else {
 					__lt0 = x
 				}
-				_place(kids[i], __lt0, y, rows__l0.Widths[i], heights[r])
-				x += (rows__l0.Widths[i] + gap)
+				_place(kids[i], __lt0, y, rows.Widths[i], heights[r])
+				x += (rows.Widths[i] + gap)
 				i += 1
 			}
 			y += (heights[r] + gap)
-			start = rows__l0.Ends[r]
+			start = rows.Ends[r]
 			r += 1
 		}
 	}
@@ -5304,6 +5310,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-key"))
 	if k == nil {
+		__after_sngl_platform_gtk4__hear()
 		return false
 	}
 	outer := m._heard
@@ -5312,6 +5319,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 	run()
 	stopped := m._heard.Stopped
 	m._heard = outer
+	__after_sngl_platform_gtk4__hear()
 	return stopped
 }
 
@@ -5414,6 +5422,34 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 		gb = 0
 	}
 	return ((ga > gb) || ((ga == gb) && (a > b)))
+}
+
+func __after_sngl_platform_gtk4__hold() {
+	return
+}
+
+func __after_sngl_platform_gtk4__present() {
+	return
+}
+
+func __after_sngl_platform_gtk4__reset() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelDetach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__appActivated() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelAttach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__hear() {
+	return
 }
 
 func __checkbox_state0__new(__start_checked bool, label string, __copy string, change func(bool)) *__checkbox_state0__inst {
@@ -7093,7 +7129,7 @@ pass sha256:c7b76101b6d006ffebac17c41f0bf99a
 -- run/go/fyne --
 pass sha256:5377422dc1fa781c93a8a0edcb5243cf
 -- run/go/gtk4 --
-pass sha256:d17641152ff0c5688e605cfe0e7092af
+pass sha256:ea0ae46bde4936b9d95dc979f2a9d395
 -- run/kotlin/android --
 pass sha256:719b708d82da33fc9bd8b07cc13d75f3
 -- run/none/html --

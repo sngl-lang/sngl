@@ -663,6 +663,52 @@ static void s_platform_win32___forget(HWND w);
 static void sngl_map_int__bool__unshare(sngl_map_int__bool *l);
 static HWND s_platform_win32___findEntry(HWND w, int64_t id);
 static void s_platform_win32___layOutNow(HWND w);
+static void s___after_sngl_platform_win32__rtSetScaling(void);
+static void s___after_sngl_platform_win32__rtContents(void);
+static void s___after_sngl_platform_win32__slotAnchor(void);
+static void s___after_sngl_platform_win32__rtBox(void);
+static void s___after_sngl_platform_win32__look(void);
+static void s___after_sngl_platform_win32__rtSetShown(void);
+static void s___after_sngl_platform_win32_Gfx_save(void);
+static void s___after_sngl_platform_win32_Gfx_moveTo(void);
+static void s___after_sngl_platform_win32_Gfx_lineTo(void);
+static void s___after_sngl_platform_win32_Gfx_curveTo(void);
+static void s___after_sngl_platform_win32_Gfx_closePath(void);
+static void s___after_sngl_platform_win32_Gfx_restore(void);
+static void s___after_sngl_platform_win32_Gfx_newSubPath(void);
+static void s___after_sngl_platform_win32__made(void);
+static void s___after_sngl_platform_win32__removeFrom(void);
+static void s___after_sngl_platform_win32__onClosed(void);
+static void s___after_sngl_platform_win32__onVisible(void);
+static void s___after_sngl_platform_win32__relayout(void);
+static void s___after_sngl_platform_win32__onClick(void);
+static void s___after_sngl_platform_win32__fireClick(void);
+static void s___after_sngl_platform_win32__adopt(void);
+static void s___after_sngl_platform_win32__measure(void);
+static void s___after_sngl_platform_win32__setColumns(void);
+static void s___after_sngl_platform_win32__setFramed(void);
+static void s___after_sngl_platform_win32__paintLook(void);
+static void s___after_sngl_platform_win32__setMode(void);
+static void s___after_sngl_platform_win32__setTip(void);
+static void s___after_sngl_platform_win32__setVertical(void);
+static void s___after_sngl_platform_win32__paintOf(void);
+static void s___after_sngl_platform_win32_Gfx_lineWidth(void);
+static void s___after_sngl_platform_win32_Gfx_lineCap(void);
+static void s___after_sngl_platform_win32_Gfx_lineJoin(void);
+static void s___after_sngl_platform_win32__menuSync(void);
+static void s___after_sngl_platform_win32__layOut(void);
+static void s___after_sngl_platform_win32__arc(void);
+static void s___after_sngl_platform_win32_Gfx_color(void);
+static void s___after_sngl_platform_win32__newPath(void);
+static void s___after_sngl_platform_win32__reach(void);
+static void s___after_sngl_platform_win32__place(void);
+static void s___after_sngl_platform_win32__notified(void);
+static void s___after_sngl_platform_win32__scrolled(void);
+static void s___after_sngl_platform_win32__wheeled(void);
+static void s___after_sngl_platform_win32__layoutMessage(void);
+static void s___after_sngl_platform_win32__refresh(void);
+static void s___after_sngl_platform_win32__tabChosen(void);
+static void s___after_sngl_platform_win32__forget(void);
 static void s_platform_win32____drawing0_paint_handler(sngl_win32_gfx * ctx);
 static void s___lambda0(s___lambda0_caps state, bool __visible);
 static void s___ref_bool__release(void *p);
@@ -1843,6 +1889,7 @@ static void s_platform_win32___rtSetScaling(HWND w, int64_t mode) {
 		}
 		s_platform_win32___relayout(h);
 	}
+	s___after_sngl_platform_win32__rtSetScaling();
 }
 
 static void s_platform_win32___rtSetCanvasWidth(HWND w, int64_t width) {
@@ -1876,6 +1923,7 @@ static void s_platform_win32__Gfx_save(sngl_win32_gfx * g) {
 		sngl_list__Saved_push_kept(&(s_platform_win32___saved), s_platform_win32___Saved__keep((s_platform_win32___Saved){.pen = s_platform_win32___pen, .state = state}));
 	}
 	s_platform_win32___depth += 1;
+	s___after_sngl_platform_win32_Gfx_save();
 }
 
 static void s_platform_win32__Gfx_moveTo(sngl_win32_gfx * g, double x, double y) {
@@ -1887,6 +1935,7 @@ static void s_platform_win32__Gfx_moveTo(sngl_win32_gfx * g, double x, double y)
 	s_platform_win32___fy = y;
 	s_platform_win32___at = true;
 	s_platform_win32___begun = false;
+	s___after_sngl_platform_win32_Gfx_moveTo();
 }
 
 static void s_platform_win32__Gfx_lineTo(sngl_win32_gfx * g, double x, double y) {
@@ -1899,6 +1948,7 @@ static void s_platform_win32__Gfx_lineTo(sngl_win32_gfx * g, double x, double y)
 		s_platform_win32___y = y;
 		s_platform_win32___begun = true;
 	}
+	s___after_sngl_platform_win32_Gfx_lineTo();
 }
 
 static void s_platform_win32__Gfx_curveTo(sngl_win32_gfx * g, double x1, double y1, double x2, double y2, double x3, double y3) {
@@ -1910,6 +1960,7 @@ static void s_platform_win32__Gfx_curveTo(sngl_win32_gfx * g, double x1, double 
 	s_platform_win32___x = x3;
 	s_platform_win32___y = y3;
 	s_platform_win32___begun = true;
+	s___after_sngl_platform_win32_Gfx_curveTo();
 }
 
 static s_ui_draw__Point s_platform_win32__arcTo(sngl_win32_gfx * ctx, s_ui_draw__Point from, s_ui_draw__Point corner, s_ui_draw__Point to, double r) {
@@ -1933,6 +1984,7 @@ static void s_platform_win32__Gfx_closePath(sngl_win32_gfx * g) {
 	s_platform_win32___x = s_platform_win32___fx;
 	s_platform_win32___y = s_platform_win32___fy;
 	s_platform_win32___begun = false;
+	s___after_sngl_platform_win32_Gfx_closePath();
 }
 
 static void s_platform_win32__paint(sngl_win32_gfx * ctx, s_ui_draw__Style style) {
@@ -1965,6 +2017,7 @@ static void s_platform_win32__Gfx_restore(sngl_win32_gfx * g) {
 			sngl_list__Saved_remove_kept(&(s_platform_win32___saved), s_platform_win32___depth);
 		}
 	}
+	s___after_sngl_platform_win32_Gfx_restore();
 }
 
 static void s_platform_win32__Gfx_newSubPath(sngl_win32_gfx * g) {
@@ -1972,6 +2025,7 @@ static void s_platform_win32__Gfx_newSubPath(sngl_win32_gfx * g) {
 	(void)(int64_t)GdipStartPathFigure((g)->path);
 	s_platform_win32___at = false;
 	s_platform_win32___begun = false;
+	s___after_sngl_platform_win32_Gfx_newSubPath();
 }
 
 static void s_platform_win32___made(HWND w, int64_t kind) {
@@ -1981,6 +2035,7 @@ static void s_platform_win32___made(HWND w, int64_t kind) {
 	s_platform_win32___Ctl__drop(*__slot2);
 	*__slot2 = __kept2;
 }
+	s___after_sngl_platform_win32__made();
 }
 
 static void s_platform_win32___appendTo(HWND parent, HWND child) {
@@ -1999,6 +2054,7 @@ static void s_platform_win32___onVisible(HWND w, sngl_fn_bool__void visible) {
 	s_platform_win32___On__drop(*__slot12);
 	*__slot12 = __kept12;
 }
+	s___after_sngl_platform_win32__onVisible();
 }
 
 static void s_platform_win32___relayout(HWND w) {
@@ -2023,14 +2079,17 @@ static void s_platform_win32___relayout(HWND w) {
 	}
 	HWND top = GetAncestor(w, (UINT)(2));
 	if ((!(sngl_map_HWND___Ctl_find(s_platform_win32___ctls, top) >= 0) || (sngl_map_HWND___Ctl_entry(s_platform_win32___ctls, top)->kind != 0)) || sngl_map_HWND___Ctl_entry(s_platform_win32___ctls, top)->laying) {
+		s___after_sngl_platform_win32__relayout();
 		return;
 	}
 	(*sngl_map_HWND___Ctl_slot_kept(&(s_platform_win32___ctls), top)).laying = true;
 	(void)(int64_t)PostMessageW(top, (UINT)(32769), (WPARAM)(0), (LPARAM)(0));
+	s___after_sngl_platform_win32__relayout();
 }
 
 static void s_platform_win32___adopt(HWND parent, HWND child, int64_t at) {
 	if (!(sngl_map_HWND___Ctl_find(s_platform_win32___ctls, parent) >= 0)) {
+		s___after_sngl_platform_win32__adopt();
 		return;
 	}
 	(void)SetParent(child, parent);
@@ -2049,14 +2108,17 @@ static void s_platform_win32___adopt(HWND parent, HWND child, int64_t at) {
 		s_platform_win32___menuSync(parent);
 	}
 	s_platform_win32___relayout(parent);
+	s___after_sngl_platform_win32__adopt();
 }
 
 static s_platform_win32___Size s_platform_win32___measure(HWND w) {
 	if (!(sngl_map_HWND___Ctl_find(s_platform_win32___ctls, w) >= 0)) {
+		s___after_sngl_platform_win32__measure();
 		return (s_platform_win32___Size){.cx = 0, .cy = 0};
 	}
 	s_platform_win32___Ctl k = sngl_map_HWND___Ctl_at(s_platform_win32___ctls, w);
 	if (k.measured) {
+		s___after_sngl_platform_win32__measure();
 		return (s_platform_win32___Size){.cx = k.sizeW, .cy = k.sizeH};
 	}
 	s_platform_win32___Size s = (s_platform_win32___Size){.cx = 0, .cy = 0};
@@ -2185,6 +2247,7 @@ static s_platform_win32___Size s_platform_win32___measure(HWND w) {
 		(*sngl_map_HWND___Ctl_slot_kept(&(s_platform_win32___ctls), w)).sizeH = s.cy;
 		(*sngl_map_HWND___Ctl_slot_kept(&(s_platform_win32___ctls), w)).measured = true;
 	}
+	s___after_sngl_platform_win32__measure();
 	return s;
 }
 
@@ -2219,6 +2282,7 @@ static void s_platform_win32___paintOf(sngl_win32_gfx * g) {
 }
 		s_platform_win32___depth = 0;
 	}
+	s___after_sngl_platform_win32__paintOf();
 }
 
 static s_ui_draw__Arc s_ui_draw__tangentArc(s_ui_draw__Point from, s_ui_draw__Point corner, s_ui_draw__Point to, double r) {
@@ -2285,16 +2349,19 @@ static void s_platform_win32__Gfx_fill(sngl_win32_gfx * g, bool preserve) {
 static void s_platform_win32__Gfx_lineWidth(sngl_win32_gfx * g, double w) {
 	s_platform_win32___paintOf(g);
 	s_platform_win32___pen.width = w;
+	s___after_sngl_platform_win32_Gfx_lineWidth();
 }
 
 static void s_platform_win32__Gfx_lineCap(sngl_win32_gfx * g, int64_t cap) {
 	s_platform_win32___paintOf(g);
 	s_platform_win32___pen.cap = cap;
+	s___after_sngl_platform_win32_Gfx_lineCap();
 }
 
 static void s_platform_win32__Gfx_lineJoin(sngl_win32_gfx * g, int64_t join) {
 	s_platform_win32___paintOf(g);
 	s_platform_win32___pen.join = join;
+	s___after_sngl_platform_win32_Gfx_lineJoin();
 }
 
 static void s_platform_win32__Gfx_stroke(sngl_win32_gfx * g) {
@@ -2339,6 +2406,7 @@ static bool s_platform_win32___holdsEntries(HWND w) {
 static void s_platform_win32___menuSync(HWND w) {
 	HWND top = GetAncestor(w, (UINT)(2));
 	if (!(sngl_map_HWND___Ctl_find(s_platform_win32___ctls, top) >= 0) || (sngl_map_HWND___Ctl_entry(s_platform_win32___ctls, top)->kind != 0)) {
+		s___after_sngl_platform_win32__menuSync();
 		return;
 	}
 	HMENU made = CreateMenu();
@@ -2360,6 +2428,7 @@ static void s_platform_win32___menuSync(HWND w) {
 	if (old != NULL) {
 		(void)(int64_t)DestroyMenu(old);
 	}
+	s___after_sngl_platform_win32__menuSync();
 }
 
 static void s_platform_win32___tabsSync(HWND tabs) {
@@ -2510,6 +2579,7 @@ static s_platform_win32___Size s_platform_win32___tableSize(HWND w, s_platform_w
 
 static void s_platform_win32___layOut(HWND box, int64_t width, int64_t height) {
 	if (!(sngl_map_HWND___Ctl_find(s_platform_win32___ctls, box) >= 0)) {
+		s___after_sngl_platform_win32__layOut();
 		return;
 	}
 	s_platform_win32___Ctl k = sngl_map_HWND___Ctl_at(s_platform_win32___ctls, box);
@@ -2522,6 +2592,7 @@ static void s_platform_win32___layOut(HWND box, int64_t width, int64_t height) {
 		if (moved) {
 			s_platform_win32___invalidate(box);
 		}
+		s___after_sngl_platform_win32__layOut();
 		return;
 	}
 	int64_t gap = s_platform_win32___px(k.gap, k.dpi);
@@ -2642,6 +2713,7 @@ static void s_platform_win32___layOut(HWND box, int64_t width, int64_t height) {
 	if (moved) {
 		s_platform_win32___invalidate(box);
 	}
+	s___after_sngl_platform_win32__layOut();
 }
 
 static void s_platform_win32___invalidate(HWND w) {
@@ -2684,6 +2756,7 @@ static void s_platform_win32___arc(sngl_win32_gfx * g, double cx, double cy, dou
 	s_platform_win32___y = (cy + (r * sin((start + turn))));
 	s_platform_win32___at = true;
 	s_platform_win32___begun = true;
+	s___after_sngl_platform_win32__arc();
 }
 
 static void s_platform_win32__Gfx_color(sngl_win32_gfx * g, int64_t r, int64_t gr, int64_t b, int64_t a) {
@@ -2692,6 +2765,7 @@ static void s_platform_win32__Gfx_color(sngl_win32_gfx * g, int64_t r, int64_t g
 	s_platform_win32___pen.g = ((gr < 0) ? 0 : ((gr > 255) ? 255 : gr));
 	s_platform_win32___pen.b = ((b < 0) ? 0 : ((b > 255) ? 255 : b));
 	s_platform_win32___pen.a = ((a < 0) ? 0 : ((a > 255) ? 255 : a));
+	s___after_sngl_platform_win32_Gfx_color();
 }
 
 static void s_platform_win32___newPath(sngl_win32_gfx * g) {
@@ -2699,6 +2773,7 @@ static void s_platform_win32___newPath(sngl_win32_gfx * g) {
 	(void)(int64_t)GdipSetPathFillMode((g)->path, (GpFillMode)(1));
 	s_platform_win32___at = false;
 	s_platform_win32___begun = false;
+	s___after_sngl_platform_win32__newPath();
 }
 
 static void s_platform_win32___fillMenu(HMENU m, HWND w, bool top) {
@@ -2740,6 +2815,7 @@ static void s_platform_win32___reach(HWND box) {
 			(*sngl_map_HWND___Ctl_slot_kept(&(s_platform_win32___ctls), box)).atEnd = false;
 		}
 	}
+	s___after_sngl_platform_win32__reach();
 }
 
 static sngl_list__Rect s_platform_win32___grid(s_platform_win32___Ctl k, sngl_list__Kid ks, int64_t x0, int64_t y0, int64_t iw, int64_t gap) {
@@ -2841,6 +2917,7 @@ static sngl_list__Rect s_platform_win32___line(s_platform_win32___Ctl k, sngl_li
 
 static void s_platform_win32___place(HWND w, int64_t cw, int64_t ch) {
 	if (!(sngl_map_HWND___Ctl_find(s_platform_win32___ctls, w) >= 0)) {
+		s___after_sngl_platform_win32__place();
 		return;
 	}
 	s_platform_win32___Ctl k = sngl_map_HWND___Ctl_at(s_platform_win32___ctls, w);
@@ -2876,6 +2953,7 @@ static void s_platform_win32___place(HWND w, int64_t cw, int64_t ch) {
 			}
 		}
 	}
+	s___after_sngl_platform_win32__place();
 }
 
 static void s_platform_win32___addEntry(HMENU m, HWND e) {
@@ -3295,12 +3373,14 @@ static int64_t s_platform_win32___notified(HWND w, int64_t msg, int64_t wp, int6
 	NMHDR * nm = (NMHDR *)(LPARAM)((LPARAM)(lp));
 	HWND src = (nm)->hwndFrom;
 	if (!(sngl_map_HWND___Ctl_find(s_platform_win32___ctls, src) >= 0)) {
+		s___after_sngl_platform_win32__notified();
 		return (int64_t)DefWindowProcW(w, (UINT)(msg), (WPARAM)(wp), (LPARAM)(lp));
 	}
 	s_platform_win32___Ctl k = sngl_map_HWND___Ctl_at(s_platform_win32___ctls, src);
 	int64_t code = s_platform_win32___signed32((int64_t)(nm)->code);
 	if ((k.kind == 13) && (code == -551)) {
 		s_platform_win32___tabChosen(src);
+		s___after_sngl_platform_win32__notified();
 		return 0;
 	}
 	if (k.kind == 17) {
@@ -3308,37 +3388,45 @@ static int64_t s_platform_win32___notified(HWND w, int64_t msg, int64_t wp, int6
 		bool stated = (sngl_mod(sngl_div((int64_t)(lv)->uChanged, 8), 2) == 1);
 		bool selected = (sngl_mod(sngl_div((int64_t)(lv)->uNewState, 2), 2) == 1);
 		if (((((code == -100) && stated) && selected) && !k.selectable) && ((int64_t)sngl_win32_quiet(src) == 0)) {
+			s___after_sngl_platform_win32__notified();
 			return 1;
 		}
 		if (((((code == -101) && stated) && selected) && !(sngl_mod(sngl_div((int64_t)(lv)->uOldState, 2), 2) == 1)) && ((int64_t)sngl_win32_quiet(src) == 0)) {
 			(*sngl_map_HWND___Ctl_slot_kept(&(s_platform_win32___ctls), src)).row = (int64_t)(lv)->iItem;
 			s_platform_win32___changed(src);
+			s___after_sngl_platform_win32__notified();
 			return 0;
 		}
 		if ((code == -108) && k.sortable) {
 			(*sngl_map_HWND___Ctl_slot_kept(&(s_platform_win32___ctls), src)).sortCol = (int64_t)(lv)->iSubItem;
 			s_platform_win32___clicked(src);
+			s___after_sngl_platform_win32__notified();
 			return 0;
 		}
 	}
 	if (((k.kind == 18) && (code == -451)) && ((int64_t)sngl_win32_quiet(src) == 0)) {
 		s_platform_win32___changed(src);
+		s___after_sngl_platform_win32__notified();
 		return 0;
 	}
 	if (((k.kind == 18) && (code == -455)) && ((int64_t)sngl_win32_quiet(src) == 0)) {
 		s_platform_win32___activated(src);
 		s_platform_win32___relayout(src);
+		s___after_sngl_platform_win32__notified();
 		return 0;
 	}
 	if (((k.kind == 19) && (code == -759)) && ((int64_t)sngl_win32_quiet(src) == 0)) {
 		s_platform_win32___changed(src);
+		s___after_sngl_platform_win32__notified();
 		return 0;
 	}
+	s___after_sngl_platform_win32__notified();
 	return (int64_t)DefWindowProcW(w, (UINT)(msg), (WPARAM)(wp), (LPARAM)(lp));
 }
 
 static void s_platform_win32___scrolled(HWND w, int64_t bar, int64_t request) {
 	if (!(sngl_map_HWND___Ctl_find(s_platform_win32___ctls, w) >= 0)) {
+		s___after_sngl_platform_win32__scrolled();
 		return;
 	}
 	s_platform_win32___Ctl k = sngl_map_HWND___Ctl_at(s_platform_win32___ctls, w);
@@ -3368,6 +3456,7 @@ static void s_platform_win32___scrolled(HWND w, int64_t bar, int64_t request) {
 							if (request == 7) {
 								pos = si.nMax;
 							} else {
+								s___after_sngl_platform_win32__scrolled();
 								return;
 							}
 						}
@@ -3380,6 +3469,7 @@ static void s_platform_win32___scrolled(HWND w, int64_t bar, int64_t request) {
 	pos = ((pos > most) ? most : ((pos < 0) ? 0 : pos));
 	int64_t was = ((bar == 1) ? k.posY : k.posX);
 	if (pos == was) {
+		s___after_sngl_platform_win32__scrolled();
 		return;
 	}
 	int64_t by = (was - pos);
@@ -3401,10 +3491,12 @@ static void s_platform_win32___scrolled(HWND w, int64_t bar, int64_t request) {
 	}
 	(void)(int64_t)ScrollWindowEx(w, (int)(dx), (int)(dy), NULL, NULL, NULL, NULL, (UINT)(7));
 	s_platform_win32___reach(w);
+	s___after_sngl_platform_win32__scrolled();
 }
 
 static void s_platform_win32___wheeled(HWND w, int64_t delta) {
 	if (!(sngl_map_HWND___Ctl_find(s_platform_win32___ctls, w) >= 0)) {
+		s___after_sngl_platform_win32__wheeled();
 		return;
 	}
 	int64_t turned = (sngl_map_HWND___Ctl_entry(s_platform_win32___ctls, w)->wheel + delta);
@@ -3417,6 +3509,7 @@ static void s_platform_win32___wheeled(HWND w, int64_t delta) {
 		s_platform_win32___scrolled(w, bar, ((lines < 0) ? 1 : 0));
 		i += 1;
 	}
+	s___after_sngl_platform_win32__wheeled();
 }
 
 static void s_platform_win32___reached(HWND w) {
@@ -3481,16 +3574,19 @@ static void s_platform_win32___showModal(HWND m) {
 
 static void s_platform_win32___layoutMessage(HWND top) {
 	if (!(sngl_map_HWND___Ctl_find(s_platform_win32___ctls, top) >= 0)) {
+		s___after_sngl_platform_win32__layoutMessage();
 		return;
 	}
 	(*sngl_map_HWND___Ctl_slot_kept(&(s_platform_win32___ctls), top)).laying = false;
 	s_platform_win32___refresh(top, (int64_t)sngl_win32_dpi_of(top));
 	s_platform_win32___fit(top);
 	s_platform_win32___layOutTop(top);
+	s___after_sngl_platform_win32__layoutMessage();
 }
 
 static void s_platform_win32___refresh(HWND w, int64_t dpi) {
 	if (!(sngl_map_HWND___Ctl_find(s_platform_win32___ctls, w) >= 0)) {
+		s___after_sngl_platform_win32__refresh();
 		return;
 	}
 	s_platform_win32___Ctl k = sngl_map_HWND___Ctl_at(s_platform_win32___ctls, w);
@@ -3502,6 +3598,7 @@ static void s_platform_win32___refresh(HWND w, int64_t dpi) {
 	for (struct { sngl_list_HWND l; int64_t i; } __loop37 = {k.kids, 0}; __loop37.i < __loop37.l.len; __loop37.i++) { HWND child = __loop37.l.data[__loop37.i];
 		s_platform_win32___refresh(child, dpi);
 	}
+	s___after_sngl_platform_win32__refresh();
 }
 
 static bool s_platform_win32___close(HWND w) {
@@ -3603,17 +3700,20 @@ static int64_t s_platform_win32___signed32(int64_t n) {
 
 static void s_platform_win32___tabChosen(HWND tabs) {
 	if (!(sngl_map_HWND___Ctl_find(s_platform_win32___ctls, tabs) >= 0)) {
+		s___after_sngl_platform_win32__tabChosen();
 		return;
 	}
 	s_platform_win32___Ctl k = sngl_map_HWND___Ctl_at(s_platform_win32___ctls, tabs);
 	int64_t at = (int64_t)SendMessageW(tabs, (UINT)(4875), (WPARAM)(0), (LPARAM)(0));
 	if (((at < 0) || (at >= (k.kids).len)) || ((int64_t)IsWindowEnabled((*sngl_list_HWND_at(k.kids, at))) == 0)) {
 		(void)(int64_t)SendMessageW(tabs, (UINT)(4876), (WPARAM)(k.selected), (LPARAM)(0));
+		s___after_sngl_platform_win32__tabChosen();
 		return;
 	}
 	(*sngl_map_HWND___Ctl_slot_kept(&(s_platform_win32___ctls), tabs)).selected = at;
 	s_platform_win32___layOutNow(tabs);
 	s_platform_win32___clicked((*sngl_list_HWND_at(k.kids, at)));
+	s___after_sngl_platform_win32__tabChosen();
 }
 
 static void s_platform_win32___fit(HWND top) {
@@ -3632,6 +3732,7 @@ static void s_platform_win32___fit(HWND top) {
 static void s_platform_win32___forget(HWND w) {
 	sngl_map_HWND___On_remove_kept(&(s_platform_win32___on), w);
 	if (!(sngl_map_HWND___Ctl_find(s_platform_win32___ctls, w) >= 0)) {
+		s___after_sngl_platform_win32__forget();
 		return;
 	}
 	s_platform_win32___Ctl k = sngl_map_HWND___Ctl_at(s_platform_win32___ctls, w);
@@ -3657,6 +3758,7 @@ static void s_platform_win32___forget(HWND w) {
 		}
 		(void)(int64_t)DestroyWindow(d);
 	}
+	s___after_sngl_platform_win32__forget();
 }
 
 static HWND s_platform_win32___findEntry(HWND w, int64_t id) {
@@ -3681,6 +3783,190 @@ static void s_platform_win32___layOutNow(HWND w) {
 	s_GetWindowRect__result __ref0 = sngl_ccall_GetWindowRect_GetWindowRect(w, r);
 	r = __ref0.out1;
 	s_platform_win32___place(w, (r.right - r.left), (r.bottom - r.top));
+}
+
+static void s___after_sngl_platform_win32__rtSetScaling(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__rtContents(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__slotAnchor(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__rtBox(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__look(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__rtSetShown(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32_Gfx_save(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32_Gfx_moveTo(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32_Gfx_lineTo(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32_Gfx_curveTo(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32_Gfx_closePath(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32_Gfx_restore(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32_Gfx_newSubPath(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__made(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__removeFrom(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__onClosed(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__onVisible(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__relayout(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__onClick(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__fireClick(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__adopt(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__measure(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__setColumns(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__setFramed(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__paintLook(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__setMode(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__setTip(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__setVertical(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__paintOf(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32_Gfx_lineWidth(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32_Gfx_lineCap(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32_Gfx_lineJoin(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__menuSync(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__layOut(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__arc(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32_Gfx_color(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__newPath(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__reach(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__place(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__notified(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__scrolled(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__wheeled(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__layoutMessage(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__refresh(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__tabChosen(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__forget(void) {
+	return;
 }
 
 static void s_platform_win32____drawing0_paint_handler(sngl_win32_gfx * ctx) {
@@ -3883,4 +4169,4 @@ const sngl_win32_asset sngl_win32_assets[] = {
 	{NULL, NULL, 0},
 };
 -- run/c/win32 --
-pass sha256:d634e509987dc640d99562c21c062ebc
+pass sha256:522f97552c047fd761b097f1f5d2f783

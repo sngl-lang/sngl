@@ -105,7 +105,7 @@ func SoleScreen(pkg *ir.Package, stmts []ir.Stmt, intrinsic, platform string, po
 				}
 				// A primitive is marked as one too where it stands in a
 				// reactive position; only a body is followed.
-				if n.Component.In(pkg).RuntimeInstance && !n.Component.In(pkg).Primitive() && !entered[n.Component.In(pkg)] {
+				if ir.RuntimeInstance(pkg, n.Component.In(pkg)) && !n.Component.In(pkg).Primitive() && !entered[n.Component.In(pkg)] {
 					entered[n.Component.In(pkg)] = true
 					outer := owner
 					owner = n.Component.In(pkg)

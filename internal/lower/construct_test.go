@@ -61,7 +61,7 @@ func lowerDump(t *testing.T, pkg *ir.Package) string {
 func constructInstancePkg(t *testing.T) *ir.Package {
 	t.Helper()
 	pkg := checkForLower(t, constructInstanceSrc)
-	cardComponent(t, pkg).RuntimeInstance = true
+	ir.MarkRuntimeInstance(pkg, cardComponent(t, pkg))
 	return pkg
 }
 

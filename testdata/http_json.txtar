@@ -877,6 +877,14 @@ static void sngl_list___anon_key_n_a1dba7__unshare(sngl_list___anon_key_n_a1dba7
 static void s___effect0_up(void);
 static void s___effect0_teardown(void);
 static void s___effects0_settle(void);
+static void s___after_sngl_async_refresh__inst0(void);
+static void s___after_sngl_platform_gtk4__hold(void);
+static void s___after_sngl_platform_gtk4__present(void);
+static void s___after_sngl_platform_gtk4__reset(void);
+static void s___after_sngl_platform_gtk4__toplevelDetach(void);
+static void s___after_sngl_platform_gtk4__appActivated(void);
+static void s___after_sngl_platform_gtk4__hear(void);
+static void s___after_sngl_platform_gtk4__toplevelAttach(void);
 static void s___snglTeardown(void);
 static void s_x_c__free(char * s);
 static void s___lambda0(s___lambda0_caps state, bool __visible);
@@ -2625,10 +2633,12 @@ static void s_platform_gtk4___init(void) {
 
 static void s_platform_gtk4___hold(void) {
 	s_platform_gtk4___holding = true;
+	s___after_sngl_platform_gtk4__hold();
 }
 
 static void s_platform_gtk4___present(void) {
 	s_platform_gtk4___holding = false;
+	s___after_sngl_platform_gtk4__present();
 }
 
 static int64_t s_platform_gtk4___run(void) {
@@ -2649,6 +2659,7 @@ static void s_platform_gtk4___reset(void) {
 			sngl_list_GtkWidget_p_remove_kept(&(s_platform_gtk4___attached), 0);
 		}
 	}
+	s___after_sngl_platform_gtk4__reset();
 }
 
 static GtkWidget * s_platform_gtk4___captureWindow(int64_t width, int64_t height) {
@@ -2811,6 +2822,7 @@ static void s_platform_gtk4___toplevelDetach(GtkWidget * box) {
 			}
 		}
 	}
+	s___after_sngl_platform_gtk4__toplevelDetach();
 }
 
 static GtkWindow * s_platform_gtk4___toplevelWindow(GtkWidget * box) {
@@ -3042,6 +3054,7 @@ static void s_platform_gtk4___appActivated(GtkApplication * app, sngl_fn_void__v
 		s_platform_gtk4___toplevelShow(box);
 		i += 1;
 	}
+	s___after_sngl_platform_gtk4__appActivated();
 }
 
 static bool s_platform_gtk4___onSignal(gpointer data) {
@@ -3223,6 +3236,7 @@ static void s_platform_gtk4___menuMoved(GtkWidget * box, GtkWidget * child) {
 static bool s_platform_gtk4___hear(GtkWidget * box, sngl_string key, bool ctrl, bool alt, bool shift, bool meta, bool editing, sngl_fn_void__void then) {
 	sngl_opt__KeyState k = sngl_held__KeyState(g_object_get_data((GObject *)(box), s___rel_0a28f1ee));
 	if (!(k).ok) {
+		s___after_sngl_platform_gtk4__hear();
 		return false;
 	}
 	s_platform_gtk4___HeardState outer = s_platform_gtk4___heard;
@@ -3241,6 +3255,7 @@ static bool s_platform_gtk4___hear(GtkWidget * box, sngl_string key, bool ctrl, 
 	s_platform_gtk4___HeardState__drop(*__slot8);
 	*__slot8 = __kept8;
 }
+	s___after_sngl_platform_gtk4__hear();
 	return stopped;
 }
 
@@ -3508,6 +3523,7 @@ static void s_platform_gtk4___toplevelAttach(GtkWidget * box) {
 			}
 		}
 	}
+	s___after_sngl_platform_gtk4__toplevelAttach();
 }
 
 static GtkWidget * s_platform_gtk4___wrapNew(GtkWidget * box) {
@@ -4862,6 +4878,38 @@ static void s___effects0_settle(void) {
 	}
 }
 
+static void s___after_sngl_async_refresh__inst0(void) {
+	s___effects0_settle();
+}
+
+static void s___after_sngl_platform_gtk4__hold(void) {
+	return;
+}
+
+static void s___after_sngl_platform_gtk4__present(void) {
+	return;
+}
+
+static void s___after_sngl_platform_gtk4__reset(void) {
+	return;
+}
+
+static void s___after_sngl_platform_gtk4__toplevelDetach(void) {
+	return;
+}
+
+static void s___after_sngl_platform_gtk4__appActivated(void) {
+	return;
+}
+
+static void s___after_sngl_platform_gtk4__hear(void) {
+	return;
+}
+
+static void s___after_sngl_platform_gtk4__toplevelAttach(void) {
+	return;
+}
+
 static void s___snglTeardown(void) {
 	s___effects0_torn = true;
 	s___effect0_teardown();
@@ -5455,6 +5503,10 @@ func (m *Model) __effects0_settle() {
 	}
 }
 
+func (m *Model) __after_sngl_async_refresh__inst0() {
+	m.__effects0_settle()
+}
+
 func (m *Model) __snglTeardown() {
 	m.__effects0_torn = true
 	m.__effect0_teardown()
@@ -5860,6 +5912,10 @@ fun Response.checked(): SnglResult__Response {
 
 fun Lifetime.end() {
     SnglCodec.end(this._id)
+}
+
+fun __after_sngl_async_refresh__inst0() {
+    return
 }
 -- out/kotlin/android/SnglCodec.kt --
 package test.sngl.app
@@ -6744,10 +6800,10 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:a577d30035868b572f8d921158a19dc1
+pass sha256:7b9570c8ed2ab05ca889685d0ba90b77
 -- run/go/fyne --
-pass sha256:4d6fbfa8ae49800bd03460117cb9638d
+pass sha256:9381e8a06a9c6f7a4a1ec3f393a7dc65
 -- run/kotlin/android --
-pass sha256:a6c93a8a0bb00f5aac3a9f8458dd070e
+pass sha256:a4c0912a135826140b38a8a3bc2111b1
 -- run/none/html --
 pass sha256:facbee83df944c125f52097e4326b054

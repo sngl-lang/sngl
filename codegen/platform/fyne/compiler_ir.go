@@ -287,7 +287,7 @@ func emitIR(info *irAnalysis, ctx *codegen.CodegenCtx, cfg Config, lang codegen.
 		// A component the build renders as a live instance gets a record of
 		// its own; its widget fields and its state stay off the Model, which
 		// is the whole point. See emitComponentInstance.
-		if isInstanceComponent(cc.Component) {
+		if isInstanceComponent(ctx.Pkg, cc.Component) {
 			var ib strings.Builder
 			emitComponentInstance(ctx.Pkg, &ib, cc, gc, instanceSpecs[cc.Component], addWidgetImport, canvasByID, canvasByNode, ctx.Canvases.All(), failProp,
 				recordInvoker,
@@ -384,7 +384,7 @@ func emitIR(info *irAnalysis, ctx *codegen.CodegenCtx, cfg Config, lang codegen.
 		// A drawing inside a component with a record of its own is that
 		// record's: emitComponentInstance emits it with the instance receiver,
 		// because the widget and the context it paints into are fields there.
-		if isInstanceComponent(all[i].Owner) {
+		if isInstanceComponent(ctx.Pkg, all[i].Owner) {
 			continue
 		}
 		emitIRCanvasDraw(ctx.Pkg, &funcBuf, &all[i], gc, canvasByNode, nodeSpecs, addWidgetImport, failProp)
@@ -1013,7 +1013,7 @@ func collectNodes(pkg *ir.Package, funcs []*ir.Func) (map[string]*fyneSpec, map[
 	own := map[*ir.Component]map[string]*fyneSpec{}
 	for _, comp := range pkg.Components {
 		into := specs
-		if isInstanceComponent(comp) {
+		if isInstanceComponent(pkg, comp) {
 			into = map[string]*fyneSpec{}
 			own[comp] = into
 		}

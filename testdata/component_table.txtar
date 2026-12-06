@@ -846,10 +846,12 @@ func _init() {
 
 func _hold() {
 	m._holding = true
+	__after_sngl_platform_gtk4__hold()
 }
 
 func _present() {
 	m._holding = false
+	__after_sngl_platform_gtk4__present()
 }
 
 func _run() int {
@@ -873,6 +875,7 @@ func _reset() {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__reset()
 }
 
 func _captureWindow(width int, height int) *cgo.Widget {
@@ -972,6 +975,7 @@ func _toplevelDetach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelDetach()
 }
 
 func _toplevelCreate(box cgo.Widget) {
@@ -1202,6 +1206,7 @@ func _appActivated(app cgo.Application, build func()) {
 		_toplevelShow(box)
 		i += 1
 	}
+	__after_sngl_platform_gtk4__appActivated()
 }
 
 func _onSignal(data cgo.Pointer) bool {
@@ -1666,6 +1671,7 @@ func _toplevelAttach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelAttach()
 }
 
 func _wrapNew(box cgo.Widget) cgo.Widget {
@@ -3134,6 +3140,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-key"))
 	if k == nil {
+		__after_sngl_platform_gtk4__hear()
 		return false
 	}
 	outer := m._heard
@@ -3142,6 +3149,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 	run()
 	stopped := m._heard.Stopped
 	m._heard = outer
+	__after_sngl_platform_gtk4__hear()
 	return stopped
 }
 
@@ -3244,6 +3252,34 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 		gb = 0
 	}
 	return ((ga > gb) || ((ga == gb) && (a > b)))
+}
+
+func __after_sngl_platform_gtk4__hold() {
+	return
+}
+
+func __after_sngl_platform_gtk4__present() {
+	return
+}
+
+func __after_sngl_platform_gtk4__reset() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelDetach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__appActivated() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelAttach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__hear() {
+	return
 }
 
 func __child0__new(__p0 int, __p1 int, __p2 TableRow__record, __on0 func(cgo.Widget)) *__child0__inst {
@@ -3756,7 +3792,7 @@ pass sha256:07415d532cacd4a538870deaaaeec623
 -- run/go/fyne --
 pass sha256:432d18acb62f8762f4cc23fe54a8a3c4
 -- run/go/gtk4 --
-pass sha256:d5221eaadc13dc5c9f285241114f4f59
+pass sha256:33465fd92dedc8c6eb5ad7455f0485a0
 -- run/kotlin/android --
 pass sha256:6f0c6b92e9db9093c588d597be6a4660
 -- run/none/html --

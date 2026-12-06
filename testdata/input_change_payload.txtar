@@ -744,10 +744,12 @@ func _init() {
 
 func _hold() {
 	m._holding = true
+	__after_sngl_platform_gtk4__hold()
 }
 
 func _present() {
 	m._holding = false
+	__after_sngl_platform_gtk4__present()
 }
 
 func _run() int {
@@ -771,6 +773,7 @@ func _reset() {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__reset()
 }
 
 func _captureWindow(width int, height int) *cgo.Widget {
@@ -892,6 +895,7 @@ func _toplevelDetach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelDetach()
 }
 
 func _toplevelCreate(box cgo.Widget) {
@@ -1147,6 +1151,7 @@ func _appActivated(app cgo.Application, build func()) {
 		_toplevelShow(box)
 		i += 1
 	}
+	__after_sngl_platform_gtk4__appActivated()
 }
 
 func _onSignal(data cgo.Pointer) bool {
@@ -1259,9 +1264,9 @@ func _boxPut(parent cgo.Widget, child cgo.Widget) {
 		return
 	}
 	if cgo.GtkWidgetGetParent(child) == box {
-		last__l0 := cgo.GtkWidgetGetLastChild(box)
-		if child != last__l0 {
-			cgo.GtkBoxReorderChildAfter((cgo.PGtkBox)(unsafe.Pointer(box)), child, last__l0)
+		last := cgo.GtkWidgetGetLastChild(box)
+		if child != last {
+			cgo.GtkBoxReorderChildAfter((cgo.PGtkBox)(unsafe.Pointer(box)), child, last)
 		}
 	} else {
 		cgo.GtkBoxAppend((cgo.PGtkBox)(unsafe.Pointer(box)), child)
@@ -1611,6 +1616,7 @@ func _toplevelAttach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelAttach()
 }
 
 func _wrapNew(box cgo.Widget) cgo.Widget {
@@ -3079,6 +3085,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-key"))
 	if k == nil {
+		__after_sngl_platform_gtk4__hear()
 		return false
 	}
 	outer := m._heard
@@ -3087,6 +3094,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 	run()
 	stopped := m._heard.Stopped
 	m._heard = outer
+	__after_sngl_platform_gtk4__hear()
 	return stopped
 }
 
@@ -3189,6 +3197,34 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 		gb = 0
 	}
 	return ((ga > gb) || ((ga == gb) && (a > b)))
+}
+
+func __after_sngl_platform_gtk4__hold() {
+	return
+}
+
+func __after_sngl_platform_gtk4__present() {
+	return
+}
+
+func __after_sngl_platform_gtk4__reset() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelDetach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__appActivated() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelAttach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__hear() {
+	return
 }
 
 func Row__new(label string) *Row__inst {
@@ -3616,4 +3652,4 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
 pass sha256:1653c7b94cfcd6ba63096f235d635cd8
 -- run/go/gtk4 --
-pass sha256:78b5b5e32ae38f4ff3ae3b87bb76db64
+pass sha256:f280d84bc08c5ea3956ca5e7fb6944b7

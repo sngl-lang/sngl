@@ -740,6 +740,13 @@ static void s_platform_gtk4___menuActivate(gpointer action, gpointer parameter, 
 static sngl_list_int s_platform_gtk4___distribute(int64_t extra, sngl_list_int minimums, sngl_list_int naturals);
 static void s_platform_gtk4___menuEntrySelect(GtkWidget * w);
 static bool s_platform_gtk4___spreadsBefore(int64_t a, int64_t b, sngl_list_int minimums, sngl_list_int naturals);
+static void s___after_sngl_platform_gtk4__hold(void);
+static void s___after_sngl_platform_gtk4__present(void);
+static void s___after_sngl_platform_gtk4__reset(void);
+static void s___after_sngl_platform_gtk4__toplevelDetach(void);
+static void s___after_sngl_platform_gtk4__appActivated(void);
+static void s___after_sngl_platform_gtk4__toplevelAttach(void);
+static void s___after_sngl_platform_gtk4__hear(void);
 static void s___snglTeardown(void);
 static void s_x_c__free(char * s);
 static void s___lambda0(s___lambda0_caps state);
@@ -2228,10 +2235,12 @@ static void s_platform_gtk4___init(void) {
 
 static void s_platform_gtk4___hold(void) {
 	s_platform_gtk4___holding = true;
+	s___after_sngl_platform_gtk4__hold();
 }
 
 static void s_platform_gtk4___present(void) {
 	s_platform_gtk4___holding = false;
+	s___after_sngl_platform_gtk4__present();
 }
 
 static int64_t s_platform_gtk4___run(void) {
@@ -2252,6 +2261,7 @@ static void s_platform_gtk4___reset(void) {
 			sngl_list_GtkWidget_p_remove_kept(&(s_platform_gtk4___attached), 0);
 		}
 	}
+	s___after_sngl_platform_gtk4__reset();
 }
 
 static GtkWidget * s_platform_gtk4___captureWindow(int64_t width, int64_t height) {
@@ -2384,6 +2394,7 @@ static void s_platform_gtk4___toplevelDetach(GtkWidget * box) {
 			}
 		}
 	}
+	s___after_sngl_platform_gtk4__toplevelDetach();
 }
 
 static GtkWindow * s_platform_gtk4___toplevelWindow(GtkWidget * box) {
@@ -2590,6 +2601,7 @@ static void s_platform_gtk4___appActivated(GtkApplication * app, sngl_fn_void__v
 		s_platform_gtk4___toplevelShow(box);
 		i += 1;
 	}
+	s___after_sngl_platform_gtk4__appActivated();
 }
 
 static bool s_platform_gtk4___onSignal(gpointer data) {
@@ -2993,6 +3005,7 @@ static void s_platform_gtk4___toplevelAttach(GtkWidget * box) {
 			}
 		}
 	}
+	s___after_sngl_platform_gtk4__toplevelAttach();
 }
 
 static GtkWidget * s_platform_gtk4___wrapNew(GtkWidget * box) {
@@ -4215,6 +4228,7 @@ static GtkWidget * s_platform_gtk4___menuHostFrom(GtkWidget * p) {
 static bool s_platform_gtk4___hear(GtkWidget * box, sngl_string key, bool ctrl, bool alt, bool shift, bool meta, bool editing, sngl_fn_void__void then) {
 	sngl_opt__KeyState k = sngl_held__KeyState(g_object_get_data((GObject *)(box), s___rel_0a28f1ee));
 	if (!(k).ok) {
+		s___after_sngl_platform_gtk4__hear();
 		return false;
 	}
 	s_platform_gtk4___HeardState outer = s_platform_gtk4___heard;
@@ -4233,6 +4247,7 @@ static bool s_platform_gtk4___hear(GtkWidget * box, sngl_string key, bool ctrl, 
 	s_platform_gtk4___HeardState__drop(*__slot22);
 	*__slot22 = __kept22;
 }
+	s___after_sngl_platform_gtk4__hear();
 	return stopped;
 }
 
@@ -4314,6 +4329,34 @@ static bool s_platform_gtk4___spreadsBefore(int64_t a, int64_t b, sngl_list_int 
 		gb = 0;
 	}
 	return ((ga > gb) || ((ga == gb) && (a > b)));
+}
+
+static void s___after_sngl_platform_gtk4__hold(void) {
+	return;
+}
+
+static void s___after_sngl_platform_gtk4__present(void) {
+	return;
+}
+
+static void s___after_sngl_platform_gtk4__reset(void) {
+	return;
+}
+
+static void s___after_sngl_platform_gtk4__toplevelDetach(void) {
+	return;
+}
+
+static void s___after_sngl_platform_gtk4__appActivated(void) {
+	return;
+}
+
+static void s___after_sngl_platform_gtk4__toplevelAttach(void) {
+	return;
+}
+
+static void s___after_sngl_platform_gtk4__hear(void) {
+	return;
 }
 
 static void s___snglTeardown(void) {
@@ -5277,7 +5320,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:e2929512f4359ec6709b7fec6bc1fab6
+pass sha256:a404defceb24150e86ff6264755dd8bf
 -- run/go/bubbletea --
 pass sha256:9ac7ec376defa4a09916df382412cf5a
 -- run/kotlin/android --

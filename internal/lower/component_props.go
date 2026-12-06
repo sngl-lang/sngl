@@ -59,7 +59,7 @@ func lowerComponentProps(pkg *ir.Package, _ Features, opts Options) error {
 		// own control flow as a render slot, and the page ends up carrying a
 		// slot renderer that reads cells only a factory declares, for a
 		// factory no backend emits.
-		if c == root || !c.RuntimeInstance {
+		if c == root || !ir.RuntimeInstance(pkg, c) {
 			continue
 		}
 		setters := promoteProps(pkg, c)
@@ -89,7 +89,7 @@ var passAsyncProps = pass{
 		}
 		root := rootComponent(pkg, opts)
 		for _, c := range pkg.Components {
-			if c != root && c.RuntimeInstance {
+			if c != root && ir.RuntimeInstance(pkg, c) {
 				colorAsyncProps(pkg, c, asyncProps(pkg, c))
 			}
 		}

@@ -130,6 +130,7 @@ func (m *Model) commit__inst0(v string) {
 	m.value__inst0 = v
 	m.__n1.SetText(m.value__inst0)
 	m.edited__inst0 = false
+	m.__after_sngl_platform_fyne_commit__inst0()
 }
 
 func LookOf(s Style) fynelayout.Look {
@@ -264,6 +265,10 @@ func CursorOf(name string) int {
 	return __lt0
 }
 
+func (m *Model) __after_sngl_platform_fyne_commit__inst0() {
+	return
+}
+
 func (m *Model) __n0_closed_handler() {
 }
 
@@ -383,4 +388,4 @@ func main() {
 	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:c97b28cb9749e37eba22557db6843800
+pass sha256:794b9d919b9587179af7d6a8f18eb1b9

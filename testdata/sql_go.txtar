@@ -761,6 +761,10 @@ func (m *Model) __effects0_settle() {
 	}
 }
 
+func (m *Model) __after_sngl_async_refresh__inst1() {
+	m.__effects0_settle()
+}
+
 func (m *Model) __snglTeardown() {
 	m.__effects0_torn = true
 	m.__effect0_teardown()
@@ -1221,4 +1225,4 @@ func (m Model) snapshotRef() *Model {
 	return &s
 }
 -- run/go/bubbletea --
-pass sha256:2c4acb5b7a7cc6ff5069b967df3d1325
+pass sha256:d2b8dc6c88b7d1c76fcf47923ae9f539

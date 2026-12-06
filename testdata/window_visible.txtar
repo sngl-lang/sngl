@@ -454,10 +454,12 @@ func _init() {
 
 func _hold() {
 	m._holding = true
+	__after_sngl_platform_gtk4__hold()
 }
 
 func _present() {
 	m._holding = false
+	__after_sngl_platform_gtk4__present()
 }
 
 func _run() int {
@@ -481,6 +483,7 @@ func _reset() {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__reset()
 }
 
 func _captureWindow(width int, height int) *cgo.Widget {
@@ -660,6 +663,7 @@ func _toplevelDetach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelDetach()
 }
 
 func _toplevelCreate(box cgo.Widget) {
@@ -860,6 +864,7 @@ func _appActivated(app cgo.Application, build func()) {
 		_toplevelShow(box)
 		i += 1
 	}
+	__after_sngl_platform_gtk4__appActivated()
 }
 
 func _onSignal(data cgo.Pointer) bool {
@@ -1048,6 +1053,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-key"))
 	if k == nil {
+		__after_sngl_platform_gtk4__hear()
 		return false
 	}
 	outer := m._heard
@@ -1056,6 +1062,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 	run()
 	stopped := m._heard.Stopped
 	m._heard = outer
+	__after_sngl_platform_gtk4__hear()
 	return stopped
 }
 
@@ -1358,6 +1365,7 @@ func _toplevelAttach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelAttach()
 }
 
 func _wrapNew(box cgo.Widget) cgo.Widget {
@@ -1378,8 +1386,8 @@ func _toplevelHidden(box cgo.Widget) {
 	if t != nil {
 		if (*(t)).Visible {
 			_setToplevel(box, _ToplevelState{Title: (*(t)).Title, Titled: (*(t)).Titled, Attached: (*(t)).Attached, Closed: (*(t)).Closed, Shown: (*(t)).Shown})
-			shown__l0 := (*(t)).Shown
-			shown__l0(false)
+			shown := (*(t)).Shown
+			shown(false)
 		}
 	}
 }
@@ -2856,6 +2864,34 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 	return ((ga > gb) || ((ga == gb) && (a > b)))
 }
 
+func __after_sngl_platform_gtk4__hold() {
+	return
+}
+
+func __after_sngl_platform_gtk4__present() {
+	return
+}
+
+func __after_sngl_platform_gtk4__reset() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelDetach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__appActivated() {
+	return
+}
+
+func __after_sngl_platform_gtk4__hear() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelAttach() {
+	return
+}
+
 func Details_closed_handler() {
 	m.closes += 1
 	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n0)), (("closed " + fmt.Sprint(m.closes)) + " times"))
@@ -3094,6 +3130,6 @@ dialog { margin: auto; padding: 1em; }
 -- run/go/fyne --
 pass sha256:e383cbc60b3a8c0e3746e412fc30c8f2
 -- run/go/gtk4 --
-pass sha256:7de091f0add2b946c013f539830a8f16
+pass sha256:f0c0fac4f90f7431dd62426ec11340ea
 -- run/none/html --
 pass sha256:7a27a764f1c5ac5efcbc6cb8423ca902

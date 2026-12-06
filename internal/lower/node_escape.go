@@ -92,7 +92,7 @@ func lowerNodeEscape(pkg *ir.Package, _ Features, _ Options) error {
 	}
 	for _, comp := range pkg.Components {
 		group = nil
-		if comp.RuntimeInstance {
+		if ir.RuntimeInstance(pkg, comp) {
 			group = comp
 		}
 		addScope(comp.Stmts, &comp.LocalRefs)

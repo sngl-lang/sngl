@@ -142,7 +142,8 @@ type reservedRenamer struct {
 	shadowed map[string]bool
 	// outer is what a body's own locals and loop variables are renamed away
 	// from while the body is walked: the package's top level and, in a
-	// component, its vars and funcs. A spliced override's `for var row` read
+	// component, its vars and funcs; for a library function, only what its
+	// body reads of them (readsOutside). A spliced override's `for var row` read
 	// the program's `row` it was handed where a target holds both in scope at
 	// once -- Go's package var, C's closure capturing it by name.
 	outer map[string]bool
@@ -433,8 +434,13 @@ func (r *reservedRenamer) collect(pkg *ir.Package) {
 	}
 	r.outer = top
 	for _, fn := range pkg.Funcs {
+		r.outer = top
+		if fn.PkgPath() != "" {
+			r.outer = r.readsOutside(fn)
+		}
 		r.within(fn, func() { _ = ir.Walk(fn, visit) })
 	}
+	r.outer = top
 	for _, v := range append(append([]*ir.Var{}, pkg.Consts...), pkg.Vars...) {
 		_ = ir.Walk(v.Init, visit)
 	}
@@ -450,6 +456,48 @@ func (r *reservedRenamer) collect(pkg *ir.Package) {
 		r.within(comp, func() { _ = ir.Walk(comp, visit) })
 	}
 	r.outer = nil
+}
+
+// readsOutside is what a library function's locals are renamed away from:
+// the top-level declarations its own body reads, by name. The package's whole
+// top level would do for one program, but it holds the program's names too,
+// and a library function is lowered the same for every program: its `k` was
+// `k__l0` only under a program that declared a `k` of its own, which the
+// function cannot read. Nothing is spliced into a package function, so what
+// it reads is what its source reads.
+func (r *reservedRenamer) readsOutside(fn *ir.Func) map[string]bool {
+	locals := map[ir.Symbol]bool{}
+	_ = ir.Walk(fn, func(n ir.Node) error {
+		if x, ok := n.(*ir.LocalVar); ok && x.Sym != nil {
+			locals[x.Sym] = true
+		}
+		return nil
+	})
+	reads := map[string]bool{}
+	_ = ir.Walk(fn, func(n ir.Node) error {
+		if c, ok := n.(*ir.Call); ok {
+			if callee := c.Func.In(r.pkg); callee != nil && callee.Name != "" {
+				reads[callee.Name] = true
+			}
+			return nil
+		}
+		x, ok := n.(*ir.Ident)
+		if !ok {
+			return nil
+		}
+		switch s := x.Sym.In(r.pkg).(type) {
+		case *ir.Var:
+			if s != nil && !locals[s] {
+				reads[s.Name] = true
+			}
+		case *ir.Func:
+			if s != nil && s.Name != "" {
+				reads[s.Name] = true
+			}
+		}
+		return nil
+	})
+	return reads
 }
 
 // libFuncs renames a library function passLibFuncs promoted whose name the

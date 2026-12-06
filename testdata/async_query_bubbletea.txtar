@@ -240,7 +240,7 @@ func Lookup(name string, life Lifetime) Result__int {
 
 func (m *Model) refresh__inst0() {
 	m.refreshes__inst0 += 1
-	m.__effects0_settle()
+	m.__after_sngl_async_refresh__inst0()
 }
 
 func LifetimeEnd(life Lifetime) {
@@ -531,6 +531,10 @@ func (m *Model) __effects0_settle() {
 			}
 		}
 	}
+}
+
+func (m *Model) __after_sngl_async_refresh__inst0() {
+	m.__effects0_settle()
 }
 
 func (m *Model) __snglTeardown() {
@@ -947,4 +951,4 @@ func (m Model) snapshotRef() *Model {
 	return &s
 }
 -- run/go/bubbletea --
-pass sha256:466dc52260f920dd97467f11bad4fc30
+pass sha256:3b6c9b8fe505974c32929a5a866dfcb4

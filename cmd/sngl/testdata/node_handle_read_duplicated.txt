@@ -188,7 +188,7 @@ window {
     }
 }
 -- testrun/gtk4/go/read.sngl/pair/1 --
-sha256:1d5bb49c58c2995a22616604365c69c7
+sha256:7c27f0cbc3c2035d69eed2091aff63e3
 {
   "results": [
     {

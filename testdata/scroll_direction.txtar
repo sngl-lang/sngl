@@ -877,10 +877,12 @@ func _init() {
 
 func _hold() {
 	m._holding = true
+	__after_sngl_platform_gtk4__hold()
 }
 
 func _present() {
 	m._holding = false
+	__after_sngl_platform_gtk4__present()
 }
 
 func _run() int {
@@ -904,6 +906,7 @@ func _reset() {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__reset()
 }
 
 func _captureWindow(width int, height int) *cgo.Widget {
@@ -1031,12 +1034,12 @@ func _rtScrollNew(layout cgo.LayoutManager) cgo.Widget {
 	_rtNotifyConnect((cgo.Widget)(unsafe.Pointer(sw)), "notify::child", func() {
 		_scrollChild(sw)
 	})
-	down__l0 := cgo.Pointer(cgo.GtkScrolledWindowGetVadjustment((cgo.PGtkScrolledWindow)(unsafe.Pointer(sw))))
-	across__l0 := cgo.Pointer(cgo.GtkScrolledWindowGetHadjustment((cgo.PGtkScrolledWindow)(unsafe.Pointer(sw))))
-	cgo.ConnectObject(down__l0, "changed", _scrollAdjusted, cgo.Pointer(sw), 0)
-	cgo.ConnectObject(down__l0, "value-changed", _scrollAdjusted, cgo.Pointer(sw), 0)
-	cgo.ConnectObject(across__l0, "changed", _scrollAdjusted, cgo.Pointer(sw), 0)
-	cgo.ConnectObject(across__l0, "value-changed", _scrollAdjusted, cgo.Pointer(sw), 0)
+	down := cgo.Pointer(cgo.GtkScrolledWindowGetVadjustment((cgo.PGtkScrolledWindow)(unsafe.Pointer(sw))))
+	across := cgo.Pointer(cgo.GtkScrolledWindowGetHadjustment((cgo.PGtkScrolledWindow)(unsafe.Pointer(sw))))
+	cgo.ConnectObject(down, "changed", _scrollAdjusted, cgo.Pointer(sw), 0)
+	cgo.ConnectObject(down, "value-changed", _scrollAdjusted, cgo.Pointer(sw), 0)
+	cgo.ConnectObject(across, "changed", _scrollAdjusted, cgo.Pointer(sw), 0)
+	cgo.ConnectObject(across, "value-changed", _scrollAdjusted, cgo.Pointer(sw), 0)
 	_scrollPolicies(sw)
 	return (cgo.Widget)(unsafe.Pointer(sw))
 }
@@ -1174,6 +1177,7 @@ func _toplevelDetach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelDetach()
 }
 
 func _toplevelCreate(box cgo.Widget) {
@@ -1480,6 +1484,7 @@ func _appActivated(app cgo.Application, build func()) {
 		_toplevelShow(box)
 		i += 1
 	}
+	__after_sngl_platform_gtk4__appActivated()
 }
 
 func _onSignal(data cgo.Pointer) bool {
@@ -1668,6 +1673,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-key"))
 	if k == nil {
+		__after_sngl_platform_gtk4__hear()
 		return false
 	}
 	outer := m._heard
@@ -1676,6 +1682,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 	run()
 	stopped := m._heard.Stopped
 	m._heard = outer
+	__after_sngl_platform_gtk4__hear()
 	return stopped
 }
 
@@ -2058,6 +2065,7 @@ func _toplevelAttach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelAttach()
 }
 
 func _wrapNew(box cgo.Widget) cgo.Widget {
@@ -2775,16 +2783,16 @@ func _gridMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 			} else {
 				__lt2 = n
 			}
-			var across__l0 int = __lt2
+			var across int = __lt2
 			var __lt3 int
-			if across__l0 > 1 {
-				__lt3 = (gap * (across__l0 - 1))
+			if across > 1 {
+				__lt3 = (gap * (across - 1))
 			} else {
 				__lt3 = 0
 			}
 			var gaps int = __lt3
-			minimum = ((widest * across__l0) + gaps)
-			natural = ((widestNatural * across__l0) + gaps)
+			minimum = ((widest * across) + gaps)
+			natural = ((widestNatural * across) + gaps)
 		} else {
 			minimum = widest
 			var __lt4 int
@@ -3587,6 +3595,34 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 		gb = 0
 	}
 	return ((ga > gb) || ((ga == gb) && (a > b)))
+}
+
+func __after_sngl_platform_gtk4__hold() {
+	return
+}
+
+func __after_sngl_platform_gtk4__present() {
+	return
+}
+
+func __after_sngl_platform_gtk4__reset() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelDetach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__appActivated() {
+	return
+}
+
+func __after_sngl_platform_gtk4__hear() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelAttach() {
+	return
 }
 
 func __n0_visible_handler(__visible bool) {
@@ -4415,7 +4451,7 @@ pass sha256:46cb28df7b9fdf89363250efd93f92cc
 -- run/go/fyne --
 pass sha256:fc8a676020276586eb1c862acc1c27ec
 -- run/go/gtk4 --
-pass sha256:6a268c78242638e9d1682c9823a534b1
+pass sha256:7d2eec2e4ed7e178942266938590946d
 -- run/kotlin/android --
 pass sha256:706fc05b2359dd1dc5d6a6e4ec32e733
 -- run/none/html --

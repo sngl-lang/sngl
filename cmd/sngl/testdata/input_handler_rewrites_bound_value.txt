@@ -38,7 +38,7 @@ func testRewriteRunsOnce(t Test, c editor) {
 window {
 }
 -- testrun/gtk4/go/app.sngl/editor/1 --
-sha256:067153e9763a88baf1a7f409db4d1b47
+sha256:2b5f7fdfa689d1f04b01205da65ef5ad
 {
   "results": [
     {

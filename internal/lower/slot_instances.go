@@ -119,7 +119,7 @@ func (st *reactivityState) newSlotInstance(node *ir.NodeInst) *slotInstance {
 	switch o := st.owner.(type) {
 	case compOwner:
 		st.held[o.c] = append(st.held[o.c], inst)
-		if !o.c.RuntimeInstance {
+		if !ir.RuntimeInstance(st.pkg, o.c) {
 			st.pageHeld = append(st.pageHeld, pageRegistry{inst, o.c})
 		}
 	case pkgOwner:
@@ -160,7 +160,7 @@ func (st *reactivityState) destroyHeld() {
 		// Only an instance has a teardown to hang this on. A component the
 		// build inlined holds nothing: its registries were hoisted into
 		// whatever it was inlined into, and live as long as that does.
-		if comp == nil || !comp.RuntimeInstance || len(st.held[comp])+len(st.anchors[comp]) == 0 {
+		if comp == nil || !ir.RuntimeInstance(st.pkg, comp) || len(st.held[comp])+len(st.anchors[comp]) == 0 {
 			continue
 		}
 		var body, after []ir.Stmt

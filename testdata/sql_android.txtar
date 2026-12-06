@@ -398,6 +398,10 @@ fun classify(f: Failure): Failure {
 fun Lifetime.end() {
     SnglCodec.end(this._id)
 }
+
+fun __after_sngl_async_refresh__inst1() {
+    return
+}
 -- out/kotlin/android/SnglCodec.kt --
 package test.sngl.app
 
@@ -1051,4 +1055,4 @@ object SnglSql {
     }
 }
 -- run/kotlin/android --
-pass sha256:6a98ed414acb5ba9f83cc36f51f9b148
+pass sha256:83801afc990e543f262e984000527fb5

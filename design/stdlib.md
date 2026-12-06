@@ -309,9 +309,28 @@ declaration the target does not reach (`ir.ReachedFrom`) stays the checked
 one in the build's lists, and a pass that comes to need one copies it first
 (`thaw`). TestGolden fingerprints the checked package, and the library it
 reaches, around `Emit`; `-golden.fingerprint=each` names the build and the
-objects it wrote. A build keeps other targets' override entries emptied on
-its own declarations, since a build still asks whether a declaration is
-overridden for *some* target (`cmd/sngl/testdata/emit_family_refused.txt`).
+objects it wrote. A build holds its own target's override entry on its
+declarations and no other (`pickOverrides`): which targets a program's
+packages override a library declaration for is the program's, and a key per
+target, even an empty one, had the declaration read differently for two
+programs of one target.
+
+**A library declaration lowers the same for every program of a target**, or
+is meant to: a target will hold more than one platform, and a library lowered
+once is then shared by programs that do not know of each other. So a fact
+about the program is not written on a library declaration. Whether a
+component is built at run time is a set the build's package holds
+(`ir.Package.RuntimeInstances`, asked as `ir.RuntimeInstance(pkg, c)`), where
+a field on the component had a library component read differently in a
+program that put it under a loop. A temp is numbered within the declaration
+it is made in (`declCounter`), not across the build. A library function that
+writes state calls a hook named for the function alone after the write, and
+the hook's body is the program's (*Settle hooks*, `design/instances.md`). A
+library function's local is renamed away from a top-level name only when its
+own body reads that name (`reservedRenamer.readsOutside`): renamed away from
+every top-level name the build holds, `height` was `height__l0` in the one
+program that declared a `height`. What still differs is counted by the
+instrument `TODO.md` describes while the work is open.
 A package var names the package that declares it (`Var.Pkg`), and
 `promoteVars` takes each top-level var of another package a body names --
 an import's, or a target package's, which the program imports none of --

@@ -623,6 +623,13 @@ static void s_platform_gtk4___backPress(GtkWidget * w);
 static void s_platform_gtk4___setBarPart(GtkWidget * box, sngl_string key, GtkWidget * w);
 static void s_platform_gtk4___menuActivate(gpointer action, gpointer parameter, gpointer entry);
 static void s_platform_gtk4___menuEntrySelect(GtkWidget * w);
+static void s___after_sngl_platform_gtk4__hold(void);
+static void s___after_sngl_platform_gtk4__present(void);
+static void s___after_sngl_platform_gtk4__reset(void);
+static void s___after_sngl_platform_gtk4__toplevelDetach(void);
+static void s___after_sngl_platform_gtk4__appActivated(void);
+static void s___after_sngl_platform_gtk4__toplevelAttach(void);
+static void s___after_sngl_platform_gtk4__hear(void);
 static void s_x_c__free(char * s);
 static void s___effect0_enter(void);
 static sngl_list_string sngl_list_string__keep(sngl_list_string v);
@@ -2171,10 +2178,12 @@ static void s_platform_gtk4___init(void) {
 
 static void s_platform_gtk4___hold(void) {
 	s_platform_gtk4___holding = true;
+	s___after_sngl_platform_gtk4__hold();
 }
 
 static void s_platform_gtk4___present(void) {
 	s_platform_gtk4___holding = false;
+	s___after_sngl_platform_gtk4__present();
 }
 
 static int64_t s_platform_gtk4___run(void) {
@@ -2195,6 +2204,7 @@ static void s_platform_gtk4___reset(void) {
 			sngl_list_GtkWidget_p_remove_kept(&(s_platform_gtk4___attached), 0);
 		}
 	}
+	s___after_sngl_platform_gtk4__reset();
 }
 
 static GtkWidget * s_platform_gtk4___captureWindow(int64_t width, int64_t height) {
@@ -2346,6 +2356,7 @@ static void s_platform_gtk4___toplevelDetach(GtkWidget * box) {
 			}
 		}
 	}
+	s___after_sngl_platform_gtk4__toplevelDetach();
 }
 
 static GtkWindow * s_platform_gtk4___toplevelWindow(GtkWidget * box) {
@@ -2441,8 +2452,8 @@ static void s_platform_gtk4___canvasDraw(GtkWidget * area, cairo_t * cr, int64_t
 		}
 		cairo_scale(cr, (double)(sx), (double)(sy));
 	}
-	sngl_fn_cairo_t_p__void paint__l0 = s.paint;
-	(paint__l0).fn((paint__l0).env, cr);
+	sngl_fn_cairo_t_p__void paint = s.paint;
+	(paint).fn((paint).env, cr);
 }
 
 static s_platform_gtk4___CanvasState s_platform_gtk4___canvasOf(GtkWidget * w) {
@@ -2468,15 +2479,15 @@ static void s_platform_gtk4___appAttach(GtkWidget * box) {
 		s_platform_gtk4___toplevelAttach(box);
 		return;
 	}
-	GListStore * ws__l0 = g_object_get_data((GObject *)(box), s___rel_50b2f33c);
-	if (ws__l0 != NULL) {
+	GListStore * ws = g_object_get_data((GObject *)(box), s___rel_50b2f33c);
+	if (ws != NULL) {
 		if (g_object_get_data((GObject *)(box), s___rel_bd45d679) == NULL) {
 			g_object_ref_sink((gpointer)(box));
 			g_object_set_data((GObject *)(box), s___rel_bd45d679, (gpointer)(box));
 		}
 		int64_t i = 0;
-		while (i < (int64_t)g_list_model_get_n_items((GListModel *)(ws__l0))) {
-			gpointer w = g_list_model_get_item((GListModel *)(ws__l0), (guint)(i));
+		while (i < (int64_t)g_list_model_get_n_items((GListModel *)(ws))) {
+			gpointer w = g_list_model_get_item((GListModel *)(ws), (guint)(i));
 			s_platform_gtk4___appAttach((GtkWidget *)(w));
 			g_object_unref(w);
 			i += 1;
@@ -2513,6 +2524,7 @@ static void s_platform_gtk4___appActivated(GtkApplication * app, sngl_fn_void__v
 		s_platform_gtk4___toplevelShow(box);
 		i += 1;
 	}
+	s___after_sngl_platform_gtk4__appActivated();
 }
 
 static bool s_platform_gtk4___onSignal(gpointer data) {
@@ -2562,8 +2574,8 @@ static bool s_platform_gtk4___closeRequest(gpointer win, gpointer box) {
 	s_platform_gtk4___toplevelHidden((GtkWidget *)(box));
 	sngl_opt__ToplevelState t = s_platform_gtk4___toplevelOf((GtkWidget *)(box));
 	if ((t).ok) {
-		sngl_fn_void__void closed__l0 = (t).value.closed;
-		(closed__l0).fn((closed__l0).env);
+		sngl_fn_void__void closed = (t).value.closed;
+		(closed).fn((closed).env);
 	}
 	if (!s_platform_gtk4___anyOnScreen()) {
 		s_platform_gtk4___appQuit();
@@ -2607,10 +2619,10 @@ static void s_platform_gtk4___menuApply(GtkWidget * box) {
 
 static void s_platform_gtk4___iconRefresh(GtkWidget * box) {
 	char * __rel0 = sngl_cstring(SNGL_STR("sngl-icon"));
-	GtkWidget * source__l0 = g_object_get_data((GObject *)(box), __rel0);
+	GtkWidget * source = g_object_get_data((GObject *)(box), __rel0);
 	s_x_c__free(__rel0);
-	if (source__l0 != NULL) {
-		s_platform_gtk4___iconApply(box, source__l0);
+	if (source != NULL) {
+		s_platform_gtk4___iconApply(box, source);
 	}
 }
 
@@ -2687,6 +2699,7 @@ static void s_platform_gtk4___toplevelAttach(GtkWidget * box) {
 			}
 		}
 	}
+	s___after_sngl_platform_gtk4__toplevelAttach();
 }
 
 static GtkWidget * s_platform_gtk4___wrapNew(GtkWidget * box) {
@@ -2920,9 +2933,9 @@ static bool s_platform_gtk4___windowAdd(GtkWidget * box, GtkWidget * child) {
 	if (!(g_type_check_instance_is_a((GTypeInstance *)((gpointer)(box)), (GType)((int64_t)gtk_widget_get_type())) != 0) || !(g_object_get_data((GObject *)(child), s___rel_c976b3e4) != NULL)) {
 		return false;
 	}
-	GListStore * ws__l0 = s_platform_gtk4___windowsMade(box);
+	GListStore * ws = s_platform_gtk4___windowsMade(box);
 	g_object_ref_sink((gpointer)(child));
-	g_list_store_append(ws__l0, (gpointer)(child));
+	g_list_store_append(ws, (gpointer)(child));
 	g_object_unref((gpointer)(child));
 	s_platform_gtk4___appAttach(child);
 	return true;
@@ -3197,9 +3210,9 @@ static sngl_string s_platform_gtk4___iconDir(GObject * display) {
 }
 
 static GListStore * s_platform_gtk4___windowsMade(GtkWidget * box) {
-	GListStore * ws__l0 = g_object_get_data((GObject *)(box), s___rel_50b2f33c);
-	if (ws__l0 != NULL) {
-		return ws__l0;
+	GListStore * ws = g_object_get_data((GObject *)(box), s___rel_50b2f33c);
+	if (ws != NULL) {
+		return ws;
 	}
 	GListStore * made = g_list_store_new((GType)((int64_t)g_object_get_type()));
 	g_object_set_data_full((GObject *)(box), s___rel_50b2f33c, (gpointer)((GtkWidget *)(made)), (GDestroyNotify)(void (*)(void))sngl_static_s_platform_gtk4___unrefData);
@@ -3226,6 +3239,7 @@ static GtkWidget * s_platform_gtk4___menuHostFrom(GtkWidget * p) {
 static bool s_platform_gtk4___hear(GtkWidget * box, sngl_string key, bool ctrl, bool alt, bool shift, bool meta, bool editing, sngl_fn_void__void then) {
 	sngl_opt__KeyState k = sngl_held__KeyState(g_object_get_data((GObject *)(box), s___rel_0a28f1ee));
 	if (!(k).ok) {
+		s___after_sngl_platform_gtk4__hear();
 		return false;
 	}
 	s_platform_gtk4___HeardState outer = s_platform_gtk4___heard;
@@ -3244,6 +3258,7 @@ static bool s_platform_gtk4___hear(GtkWidget * box, sngl_string key, bool ctrl, 
 	s_platform_gtk4___HeardState__drop(*__slot15);
 	*__slot15 = __kept15;
 }
+	s___after_sngl_platform_gtk4__hear();
 	return stopped;
 }
 
@@ -3281,6 +3296,34 @@ static void s_platform_gtk4___menuEntrySelect(GtkWidget * w) {
 			((e).value.select).fn(((e).value.select).env);
 		}
 	}
+}
+
+static void s___after_sngl_platform_gtk4__hold(void) {
+	return;
+}
+
+static void s___after_sngl_platform_gtk4__present(void) {
+	return;
+}
+
+static void s___after_sngl_platform_gtk4__reset(void) {
+	return;
+}
+
+static void s___after_sngl_platform_gtk4__toplevelDetach(void) {
+	return;
+}
+
+static void s___after_sngl_platform_gtk4__appActivated(void) {
+	return;
+}
+
+static void s___after_sngl_platform_gtk4__toplevelAttach(void) {
+	return;
+}
+
+static void s___after_sngl_platform_gtk4__hear(void) {
+	return;
 }
 
 static void s_x_c__free(char * s) {
@@ -4393,6 +4436,45 @@ static void sngl_fn_bool__void__drop(sngl_fn_bool__void v);
 static void sngl_map_int__bool__unshare(sngl_map_int__bool *l);
 static HWND s_platform_win32___findEntry(HWND w, int64_t id);
 static void s_platform_win32___layOutNow(HWND w);
+static void s___after_sngl_platform_win32__rtSetScaling(void);
+static void s___after_sngl_platform_win32__rtContents(void);
+static void s___after_sngl_platform_win32__slotAnchor(void);
+static void s___after_sngl_platform_win32__rtBox(void);
+static void s___after_sngl_platform_win32__look(void);
+static void s___after_sngl_platform_win32__rtSetShown(void);
+static void s___after_sngl_platform_win32_Gfx_save(void);
+static void s___after_sngl_platform_win32_Gfx_rectangle(void);
+static void s___after_sngl_platform_win32_Gfx_restore(void);
+static void s___after_sngl_platform_win32__made(void);
+static void s___after_sngl_platform_win32__relayout(void);
+static void s___after_sngl_platform_win32__onClick(void);
+static void s___after_sngl_platform_win32__fireClick(void);
+static void s___after_sngl_platform_win32__adopt(void);
+static void s___after_sngl_platform_win32__measure(void);
+static void s___after_sngl_platform_win32__removeFrom(void);
+static void s___after_sngl_platform_win32__setColumns(void);
+static void s___after_sngl_platform_win32__setFramed(void);
+static void s___after_sngl_platform_win32__paintLook(void);
+static void s___after_sngl_platform_win32__setMode(void);
+static void s___after_sngl_platform_win32__setTip(void);
+static void s___after_sngl_platform_win32__setVertical(void);
+static void s___after_sngl_platform_win32__paintOf(void);
+static void s___after_sngl_platform_win32_Gfx_lineWidth(void);
+static void s___after_sngl_platform_win32_Gfx_lineCap(void);
+static void s___after_sngl_platform_win32_Gfx_lineJoin(void);
+static void s___after_sngl_platform_win32__menuSync(void);
+static void s___after_sngl_platform_win32__layOut(void);
+static void s___after_sngl_platform_win32_Gfx_color(void);
+static void s___after_sngl_platform_win32__newPath(void);
+static void s___after_sngl_platform_win32__reach(void);
+static void s___after_sngl_platform_win32__place(void);
+static void s___after_sngl_platform_win32__notified(void);
+static void s___after_sngl_platform_win32__scrolled(void);
+static void s___after_sngl_platform_win32__wheeled(void);
+static void s___after_sngl_platform_win32__layoutMessage(void);
+static void s___after_sngl_platform_win32__refresh(void);
+static void s___after_sngl_platform_win32__tabChosen(void);
+static void s___after_sngl_platform_win32__forget(void);
 static void s___effect0_enter(void);
 static sngl_list_string sngl_list_string__keep(sngl_list_string v);
 static void sngl_list_string__drop(sngl_list_string v);
@@ -6448,6 +6530,7 @@ static void s_platform_win32___rtSetScaling(HWND w, int64_t mode) {
 		}
 		s_platform_win32___relayout(h);
 	}
+	s___after_sngl_platform_win32__rtSetScaling();
 }
 
 static void s_platform_win32___rtSetCanvasWidth(HWND w, int64_t width) {
@@ -6481,6 +6564,7 @@ static void s_platform_win32__Gfx_save(sngl_win32_gfx * g) {
 		sngl_list__Saved_push_kept(&(s_platform_win32___saved), s_platform_win32___Saved__keep((s_platform_win32___Saved){.pen = s_platform_win32___pen, .state = state}));
 	}
 	s_platform_win32___depth += 1;
+	s___after_sngl_platform_win32_Gfx_save();
 }
 
 static void s_platform_win32__Gfx_rectangle(sngl_win32_gfx * g, double x, double y, double w, double h) {
@@ -6492,6 +6576,7 @@ static void s_platform_win32__Gfx_rectangle(sngl_win32_gfx * g, double x, double
 	s_platform_win32___fy = y;
 	s_platform_win32___at = true;
 	s_platform_win32___begun = false;
+	s___after_sngl_platform_win32_Gfx_rectangle();
 }
 
 static void s_platform_win32__paint(sngl_win32_gfx * ctx, s_ui_draw__Style style) {
@@ -6524,6 +6609,7 @@ static void s_platform_win32__Gfx_restore(sngl_win32_gfx * g) {
 			sngl_list__Saved_remove_kept(&(s_platform_win32___saved), s_platform_win32___depth);
 		}
 	}
+	s___after_sngl_platform_win32_Gfx_restore();
 }
 
 static void s_platform_win32___made(HWND w, int64_t kind) {
@@ -6533,6 +6619,7 @@ static void s_platform_win32___made(HWND w, int64_t kind) {
 	s_platform_win32___Ctl__drop(*__slot3);
 	*__slot3 = __kept3;
 }
+	s___after_sngl_platform_win32__made();
 }
 
 static void s_platform_win32___relayout(HWND w) {
@@ -6557,14 +6644,17 @@ static void s_platform_win32___relayout(HWND w) {
 	}
 	HWND top = GetAncestor(w, (UINT)(2));
 	if ((!(sngl_map_HWND___Ctl_find(s_platform_win32___ctls, top) >= 0) || (sngl_map_HWND___Ctl_entry(s_platform_win32___ctls, top)->kind != 0)) || sngl_map_HWND___Ctl_entry(s_platform_win32___ctls, top)->laying) {
+		s___after_sngl_platform_win32__relayout();
 		return;
 	}
 	(*sngl_map_HWND___Ctl_slot_kept(&(s_platform_win32___ctls), top)).laying = true;
 	(void)(int64_t)PostMessageW(top, (UINT)(32769), (WPARAM)(0), (LPARAM)(0));
+	s___after_sngl_platform_win32__relayout();
 }
 
 static void s_platform_win32___adopt(HWND parent, HWND child, int64_t at) {
 	if (!(sngl_map_HWND___Ctl_find(s_platform_win32___ctls, parent) >= 0)) {
+		s___after_sngl_platform_win32__adopt();
 		return;
 	}
 	(void)SetParent(child, parent);
@@ -6583,6 +6673,7 @@ static void s_platform_win32___adopt(HWND parent, HWND child, int64_t at) {
 		s_platform_win32___menuSync(parent);
 	}
 	s_platform_win32___relayout(parent);
+	s___after_sngl_platform_win32__adopt();
 }
 
 static HWND s_platform_win32___rtToplevel(void) {
@@ -6600,10 +6691,12 @@ static void s_platform_win32___appendTo(HWND parent, HWND child) {
 
 static s_platform_win32___Size s_platform_win32___measure(HWND w) {
 	if (!(sngl_map_HWND___Ctl_find(s_platform_win32___ctls, w) >= 0)) {
+		s___after_sngl_platform_win32__measure();
 		return (s_platform_win32___Size){.cx = 0, .cy = 0};
 	}
 	s_platform_win32___Ctl k = sngl_map_HWND___Ctl_at(s_platform_win32___ctls, w);
 	if (k.measured) {
+		s___after_sngl_platform_win32__measure();
 		return (s_platform_win32___Size){.cx = k.sizeW, .cy = k.sizeH};
 	}
 	s_platform_win32___Size s = (s_platform_win32___Size){.cx = 0, .cy = 0};
@@ -6732,6 +6825,7 @@ static s_platform_win32___Size s_platform_win32___measure(HWND w) {
 		(*sngl_map_HWND___Ctl_slot_kept(&(s_platform_win32___ctls), w)).sizeH = s.cy;
 		(*sngl_map_HWND___Ctl_slot_kept(&(s_platform_win32___ctls), w)).measured = true;
 	}
+	s___after_sngl_platform_win32__measure();
 	return s;
 }
 
@@ -6766,6 +6860,7 @@ static void s_platform_win32___paintOf(sngl_win32_gfx * g) {
 }
 		s_platform_win32___depth = 0;
 	}
+	s___after_sngl_platform_win32__paintOf();
 }
 
 static void s_platform_win32__source(sngl_win32_gfx * ctx, s_builtin__color c) {
@@ -6789,16 +6884,19 @@ static void s_platform_win32__Gfx_fill(sngl_win32_gfx * g, bool preserve) {
 static void s_platform_win32__Gfx_lineWidth(sngl_win32_gfx * g, double w) {
 	s_platform_win32___paintOf(g);
 	s_platform_win32___pen.width = w;
+	s___after_sngl_platform_win32_Gfx_lineWidth();
 }
 
 static void s_platform_win32__Gfx_lineCap(sngl_win32_gfx * g, int64_t cap) {
 	s_platform_win32___paintOf(g);
 	s_platform_win32___pen.cap = cap;
+	s___after_sngl_platform_win32_Gfx_lineCap();
 }
 
 static void s_platform_win32__Gfx_lineJoin(sngl_win32_gfx * g, int64_t join) {
 	s_platform_win32___paintOf(g);
 	s_platform_win32___pen.join = join;
+	s___after_sngl_platform_win32_Gfx_lineJoin();
 }
 
 static void s_platform_win32__Gfx_stroke(sngl_win32_gfx * g) {
@@ -6863,6 +6961,7 @@ static bool s_platform_win32___holdsEntries(HWND w) {
 static void s_platform_win32___menuSync(HWND w) {
 	HWND top = GetAncestor(w, (UINT)(2));
 	if (!(sngl_map_HWND___Ctl_find(s_platform_win32___ctls, top) >= 0) || (sngl_map_HWND___Ctl_entry(s_platform_win32___ctls, top)->kind != 0)) {
+		s___after_sngl_platform_win32__menuSync();
 		return;
 	}
 	HMENU made = CreateMenu();
@@ -6884,6 +6983,7 @@ static void s_platform_win32___menuSync(HWND w) {
 	if (old != NULL) {
 		(void)(int64_t)DestroyMenu(old);
 	}
+	s___after_sngl_platform_win32__menuSync();
 }
 
 static s_platform_win32___Size s_platform_win32___boxMeasure(s_platform_win32___Ctl k) {
@@ -7014,6 +7114,7 @@ static s_platform_win32___Size s_platform_win32___tableSize(HWND w, s_platform_w
 
 static void s_platform_win32___layOut(HWND box, int64_t width, int64_t height) {
 	if (!(sngl_map_HWND___Ctl_find(s_platform_win32___ctls, box) >= 0)) {
+		s___after_sngl_platform_win32__layOut();
 		return;
 	}
 	s_platform_win32___Ctl k = sngl_map_HWND___Ctl_at(s_platform_win32___ctls, box);
@@ -7026,6 +7127,7 @@ static void s_platform_win32___layOut(HWND box, int64_t width, int64_t height) {
 		if (moved) {
 			s_platform_win32___invalidate(box);
 		}
+		s___after_sngl_platform_win32__layOut();
 		return;
 	}
 	int64_t gap = s_platform_win32___px(k.gap, k.dpi);
@@ -7146,6 +7248,7 @@ static void s_platform_win32___layOut(HWND box, int64_t width, int64_t height) {
 	if (moved) {
 		s_platform_win32___invalidate(box);
 	}
+	s___after_sngl_platform_win32__layOut();
 }
 
 static void s_platform_win32___invalidate(HWND w) {
@@ -7158,6 +7261,7 @@ static void s_platform_win32__Gfx_color(sngl_win32_gfx * g, int64_t r, int64_t g
 	s_platform_win32___pen.g = ((gr < 0) ? 0 : ((gr > 255) ? 255 : gr));
 	s_platform_win32___pen.b = ((b < 0) ? 0 : ((b > 255) ? 255 : b));
 	s_platform_win32___pen.a = ((a < 0) ? 0 : ((a > 255) ? 255 : a));
+	s___after_sngl_platform_win32_Gfx_color();
 }
 
 static void s_platform_win32___newPath(sngl_win32_gfx * g) {
@@ -7165,6 +7269,7 @@ static void s_platform_win32___newPath(sngl_win32_gfx * g) {
 	(void)(int64_t)GdipSetPathFillMode((g)->path, (GpFillMode)(1));
 	s_platform_win32___at = false;
 	s_platform_win32___begun = false;
+	s___after_sngl_platform_win32__newPath();
 }
 
 static void s_platform_win32___fillMenu(HMENU m, HWND w, bool top) {
@@ -7206,6 +7311,7 @@ static void s_platform_win32___reach(HWND box) {
 			(*sngl_map_HWND___Ctl_slot_kept(&(s_platform_win32___ctls), box)).atEnd = false;
 		}
 	}
+	s___after_sngl_platform_win32__reach();
 }
 
 static sngl_list__Rect s_platform_win32___grid(s_platform_win32___Ctl k, sngl_list__Kid ks, int64_t x0, int64_t y0, int64_t iw, int64_t gap) {
@@ -7307,6 +7413,7 @@ static sngl_list__Rect s_platform_win32___line(s_platform_win32___Ctl k, sngl_li
 
 static void s_platform_win32___place(HWND w, int64_t cw, int64_t ch) {
 	if (!(sngl_map_HWND___Ctl_find(s_platform_win32___ctls, w) >= 0)) {
+		s___after_sngl_platform_win32__place();
 		return;
 	}
 	s_platform_win32___Ctl k = sngl_map_HWND___Ctl_at(s_platform_win32___ctls, w);
@@ -7342,6 +7449,7 @@ static void s_platform_win32___place(HWND w, int64_t cw, int64_t ch) {
 			}
 		}
 	}
+	s___after_sngl_platform_win32__place();
 }
 
 static void s_platform_win32___addEntry(HMENU m, HWND e) {
@@ -7708,8 +7816,8 @@ static void s_platform_win32___pictureLoaded(HWND w) {
 			if ((got != 0) && (sngl_map_HWND___On_find(s_platform_win32___on, frame) >= 0)) {
 				s_platform_win32___On h = sngl_map_HWND___On_at(s_platform_win32___on, frame);
 				if (got == 1) {
-					sngl_fn_void__void load__l0 = h.load;
-					(load__l0).fn((load__l0).env);
+					sngl_fn_void__void load = h.load;
+					(load).fn((load).env);
 				} else {
 					sngl_fn_void__void failed = h.failed;
 					(failed).fn((failed).env);
@@ -7761,12 +7869,14 @@ static int64_t s_platform_win32___notified(HWND w, int64_t msg, int64_t wp, int6
 	NMHDR * nm = (NMHDR *)(LPARAM)((LPARAM)(lp));
 	HWND src = (nm)->hwndFrom;
 	if (!(sngl_map_HWND___Ctl_find(s_platform_win32___ctls, src) >= 0)) {
+		s___after_sngl_platform_win32__notified();
 		return (int64_t)DefWindowProcW(w, (UINT)(msg), (WPARAM)(wp), (LPARAM)(lp));
 	}
 	s_platform_win32___Ctl k = sngl_map_HWND___Ctl_at(s_platform_win32___ctls, src);
 	int64_t code = s_platform_win32___signed32((int64_t)(nm)->code);
 	if ((k.kind == 13) && (code == -551)) {
 		s_platform_win32___tabChosen(src);
+		s___after_sngl_platform_win32__notified();
 		return 0;
 	}
 	if (k.kind == 17) {
@@ -7774,37 +7884,45 @@ static int64_t s_platform_win32___notified(HWND w, int64_t msg, int64_t wp, int6
 		bool stated = (sngl_mod(sngl_div((int64_t)(lv)->uChanged, 8), 2) == 1);
 		bool selected = (sngl_mod(sngl_div((int64_t)(lv)->uNewState, 2), 2) == 1);
 		if (((((code == -100) && stated) && selected) && !k.selectable) && ((int64_t)sngl_win32_quiet(src) == 0)) {
+			s___after_sngl_platform_win32__notified();
 			return 1;
 		}
 		if (((((code == -101) && stated) && selected) && !(sngl_mod(sngl_div((int64_t)(lv)->uOldState, 2), 2) == 1)) && ((int64_t)sngl_win32_quiet(src) == 0)) {
 			(*sngl_map_HWND___Ctl_slot_kept(&(s_platform_win32___ctls), src)).row = (int64_t)(lv)->iItem;
 			s_platform_win32___changed(src);
+			s___after_sngl_platform_win32__notified();
 			return 0;
 		}
 		if ((code == -108) && k.sortable) {
 			(*sngl_map_HWND___Ctl_slot_kept(&(s_platform_win32___ctls), src)).sortCol = (int64_t)(lv)->iSubItem;
 			s_platform_win32___clicked(src);
+			s___after_sngl_platform_win32__notified();
 			return 0;
 		}
 	}
 	if (((k.kind == 18) && (code == -451)) && ((int64_t)sngl_win32_quiet(src) == 0)) {
 		s_platform_win32___changed(src);
+		s___after_sngl_platform_win32__notified();
 		return 0;
 	}
 	if (((k.kind == 18) && (code == -455)) && ((int64_t)sngl_win32_quiet(src) == 0)) {
 		s_platform_win32___activated(src);
 		s_platform_win32___relayout(src);
+		s___after_sngl_platform_win32__notified();
 		return 0;
 	}
 	if (((k.kind == 19) && (code == -759)) && ((int64_t)sngl_win32_quiet(src) == 0)) {
 		s_platform_win32___changed(src);
+		s___after_sngl_platform_win32__notified();
 		return 0;
 	}
+	s___after_sngl_platform_win32__notified();
 	return (int64_t)DefWindowProcW(w, (UINT)(msg), (WPARAM)(wp), (LPARAM)(lp));
 }
 
 static void s_platform_win32___scrolled(HWND w, int64_t bar, int64_t request) {
 	if (!(sngl_map_HWND___Ctl_find(s_platform_win32___ctls, w) >= 0)) {
+		s___after_sngl_platform_win32__scrolled();
 		return;
 	}
 	s_platform_win32___Ctl k = sngl_map_HWND___Ctl_at(s_platform_win32___ctls, w);
@@ -7834,6 +7952,7 @@ static void s_platform_win32___scrolled(HWND w, int64_t bar, int64_t request) {
 							if (request == 7) {
 								pos = si.nMax;
 							} else {
+								s___after_sngl_platform_win32__scrolled();
 								return;
 							}
 						}
@@ -7846,6 +7965,7 @@ static void s_platform_win32___scrolled(HWND w, int64_t bar, int64_t request) {
 	pos = ((pos > most) ? most : ((pos < 0) ? 0 : pos));
 	int64_t was = ((bar == 1) ? k.posY : k.posX);
 	if (pos == was) {
+		s___after_sngl_platform_win32__scrolled();
 		return;
 	}
 	int64_t by = (was - pos);
@@ -7867,10 +7987,12 @@ static void s_platform_win32___scrolled(HWND w, int64_t bar, int64_t request) {
 	}
 	(void)(int64_t)ScrollWindowEx(w, (int)(dx), (int)(dy), NULL, NULL, NULL, NULL, (UINT)(7));
 	s_platform_win32___reach(w);
+	s___after_sngl_platform_win32__scrolled();
 }
 
 static void s_platform_win32___wheeled(HWND w, int64_t delta) {
 	if (!(sngl_map_HWND___Ctl_find(s_platform_win32___ctls, w) >= 0)) {
+		s___after_sngl_platform_win32__wheeled();
 		return;
 	}
 	int64_t turned = (sngl_map_HWND___Ctl_entry(s_platform_win32___ctls, w)->wheel + delta);
@@ -7883,6 +8005,7 @@ static void s_platform_win32___wheeled(HWND w, int64_t delta) {
 		s_platform_win32___scrolled(w, bar, ((lines < 0) ? 1 : 0));
 		i += 1;
 	}
+	s___after_sngl_platform_win32__wheeled();
 }
 
 static void s_platform_win32___reached(HWND w) {
@@ -7947,16 +8070,19 @@ static void s_platform_win32___showModal(HWND m) {
 
 static void s_platform_win32___layoutMessage(HWND top) {
 	if (!(sngl_map_HWND___Ctl_find(s_platform_win32___ctls, top) >= 0)) {
+		s___after_sngl_platform_win32__layoutMessage();
 		return;
 	}
 	(*sngl_map_HWND___Ctl_slot_kept(&(s_platform_win32___ctls), top)).laying = false;
 	s_platform_win32___refresh(top, (int64_t)sngl_win32_dpi_of(top));
 	s_platform_win32___fit(top);
 	s_platform_win32___layOutTop(top);
+	s___after_sngl_platform_win32__layoutMessage();
 }
 
 static void s_platform_win32___refresh(HWND w, int64_t dpi) {
 	if (!(sngl_map_HWND___Ctl_find(s_platform_win32___ctls, w) >= 0)) {
+		s___after_sngl_platform_win32__refresh();
 		return;
 	}
 	s_platform_win32___Ctl k = sngl_map_HWND___Ctl_at(s_platform_win32___ctls, w);
@@ -7968,6 +8094,7 @@ static void s_platform_win32___refresh(HWND w, int64_t dpi) {
 	for (struct { sngl_list_HWND l; int64_t i; } __loop28 = {k.kids, 0}; __loop28.i < __loop28.l.len; __loop28.i++) { HWND child = __loop28.l.data[__loop28.i];
 		s_platform_win32___refresh(child, dpi);
 	}
+	s___after_sngl_platform_win32__refresh();
 }
 
 static bool s_platform_win32___close(HWND w) {
@@ -7979,8 +8106,8 @@ static bool s_platform_win32___close(HWND w) {
 	if (of != NULL) {
 		HWND m = (HWND)(of);
 		if (((sngl_map_HWND___Ctl_find(s_platform_win32___ctls, m) >= 0) && sngl_map_HWND___Ctl_entry(s_platform_win32___ctls, m)->closable) && (sngl_map_HWND___On_find(s_platform_win32___on, m) >= 0)) {
-			sngl_fn_void__void closed__l0 = sngl_map_HWND___On_entry(s_platform_win32___on, m)->closed;
-			(closed__l0).fn((closed__l0).env);
+			sngl_fn_void__void closed = sngl_map_HWND___On_entry(s_platform_win32___on, m)->closed;
+			(closed).fn((closed).env);
 		}
 		return true;
 	}
@@ -7990,9 +8117,9 @@ static bool s_platform_win32___close(HWND w) {
 	sngl_win32_set_visible(w, (int)(0));
 	s_platform_win32___On h = ((sngl_map_HWND___On_find(s_platform_win32___on, w) >= 0) ? sngl_map_HWND___On_at(s_platform_win32___on, w) : (s_platform_win32___On){.click = ((sngl_fn_void__void){sngl_lambda29, NULL}), .clicks = false, .change = ((sngl_fn_void__void){sngl_lambda30, NULL}), .activate = ((sngl_fn_void__void){sngl_lambda31, NULL}), .activates = false, .leave = ((sngl_fn_void__void){sngl_lambda32, NULL}), .closed = ((sngl_fn_void__void){sngl_lambda33, NULL}), .reach = ((sngl_fn_void__void){sngl_lambda34, NULL}), .load = ((sngl_fn_void__void){sngl_lambda35, NULL}), .failed = ((sngl_fn_void__void){sngl_lambda36, NULL}), .visible = ((sngl_fn_bool__void){sngl_lambda37, NULL})});
 	sngl_fn_bool__void visible = h.visible;
-	sngl_fn_void__void closed__l1 = h.closed;
+	sngl_fn_void__void closed = h.closed;
 	(visible).fn((visible).env, false);
-	(closed__l1).fn((closed__l1).env);
+	(closed).fn((closed).env);
 	return true;
 }
 
@@ -8069,17 +8196,20 @@ static int64_t s_platform_win32___signed32(int64_t n) {
 
 static void s_platform_win32___tabChosen(HWND tabs) {
 	if (!(sngl_map_HWND___Ctl_find(s_platform_win32___ctls, tabs) >= 0)) {
+		s___after_sngl_platform_win32__tabChosen();
 		return;
 	}
 	s_platform_win32___Ctl k = sngl_map_HWND___Ctl_at(s_platform_win32___ctls, tabs);
 	int64_t at = (int64_t)SendMessageW(tabs, (UINT)(4875), (WPARAM)(0), (LPARAM)(0));
 	if (((at < 0) || (at >= (k.kids).len)) || ((int64_t)IsWindowEnabled((*sngl_list_HWND_at(k.kids, at))) == 0)) {
 		(void)(int64_t)SendMessageW(tabs, (UINT)(4876), (WPARAM)(k.selected), (LPARAM)(0));
+		s___after_sngl_platform_win32__tabChosen();
 		return;
 	}
 	(*sngl_map_HWND___Ctl_slot_kept(&(s_platform_win32___ctls), tabs)).selected = at;
 	s_platform_win32___layOutNow(tabs);
 	s_platform_win32___clicked((*sngl_list_HWND_at(k.kids, at)));
+	s___after_sngl_platform_win32__tabChosen();
 }
 
 static void s_platform_win32___fit(HWND top) {
@@ -8098,6 +8228,7 @@ static void s_platform_win32___fit(HWND top) {
 static void s_platform_win32___forget(HWND w) {
 	sngl_map_HWND___On_remove_kept(&(s_platform_win32___on), w);
 	if (!(sngl_map_HWND___Ctl_find(s_platform_win32___ctls, w) >= 0)) {
+		s___after_sngl_platform_win32__forget();
 		return;
 	}
 	s_platform_win32___Ctl k = sngl_map_HWND___Ctl_at(s_platform_win32___ctls, w);
@@ -8123,6 +8254,7 @@ static void s_platform_win32___forget(HWND w) {
 		}
 		(void)(int64_t)DestroyWindow(d);
 	}
+	s___after_sngl_platform_win32__forget();
 }
 
 static HWND s_platform_win32___findEntry(HWND w, int64_t id) {
@@ -8147,6 +8279,162 @@ static void s_platform_win32___layOutNow(HWND w) {
 	s_GetWindowRect__result __ref0 = sngl_ccall_GetWindowRect_GetWindowRect(w, r);
 	r = __ref0.out1;
 	s_platform_win32___place(w, (r.right - r.left), (r.bottom - r.top));
+}
+
+static void s___after_sngl_platform_win32__rtSetScaling(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__rtContents(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__slotAnchor(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__rtBox(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__look(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__rtSetShown(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32_Gfx_save(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32_Gfx_rectangle(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32_Gfx_restore(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__made(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__relayout(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__onClick(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__fireClick(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__adopt(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__measure(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__removeFrom(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__setColumns(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__setFramed(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__paintLook(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__setMode(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__setTip(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__setVertical(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__paintOf(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32_Gfx_lineWidth(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32_Gfx_lineCap(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32_Gfx_lineJoin(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__menuSync(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__layOut(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32_Gfx_color(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__newPath(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__reach(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__place(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__notified(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__scrolled(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__wheeled(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__layoutMessage(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__refresh(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__tabChosen(void) {
+	return;
+}
+
+static void s___after_sngl_platform_win32__forget(void) {
+	return;
 }
 
 static void s___effect0_enter(void) {
@@ -10062,10 +10350,12 @@ func _init() {
 
 func _hold() {
 	m._holding = true
+	__after_sngl_platform_gtk4__hold()
 }
 
 func _present() {
 	m._holding = false
+	__after_sngl_platform_gtk4__present()
 }
 
 func _run() int {
@@ -10089,6 +10379,7 @@ func _reset() {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__reset()
 }
 
 func _captureWindow(width int, height int) *cgo.Widget {
@@ -10230,6 +10521,7 @@ func _toplevelDetach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelDetach()
 }
 
 func _toplevelCreate(box cgo.Widget) {
@@ -10311,8 +10603,8 @@ func _canvasDraw(area cgo.Widget, cr cgo.CairoContext, pw int, ph int, data cgo.
 		}
 		cgo.CairoScale(cr, sx, sy)
 	}
-	paint__l0 := s.Paint
-	paint__l0(cr)
+	paint := s.Paint
+	paint(cr)
 }
 
 func _canvasOf(w cgo.Widget) _CanvasState {
@@ -10344,15 +10636,15 @@ func _appAttach(box cgo.Widget) {
 		_toplevelAttach(box)
 		return
 	}
-	ws__l0 := cgo.DataStore((cgo.Object)(unsafe.Pointer(box)), "sngl-windows")
-	if ws__l0 != nil {
+	ws := cgo.DataStore((cgo.Object)(unsafe.Pointer(box)), "sngl-windows")
+	if ws != nil {
 		if cgo.Data((cgo.Object)(unsafe.Pointer(box)), "sngl-app-holds") == nil {
 			cgo.GObjectRefSink(cgo.Pointer(box))
 			cgo.GObjectSetData((cgo.Object)(unsafe.Pointer(box)), "sngl-app-holds", cgo.Pointer(box))
 		}
 		var i int = 0
-		for i < int(cgo.GListModelGetNItems((cgo.Model)(unsafe.Pointer((*(ws__l0)))))) {
-			w := cgo.GListModelGetItem((cgo.Model)(unsafe.Pointer((*(ws__l0)))), int(i))
+		for i < int(cgo.GListModelGetNItems((cgo.Model)(unsafe.Pointer((*(ws)))))) {
+			w := cgo.GListModelGetItem((cgo.Model)(unsafe.Pointer((*(ws)))), int(i))
 			_appAttach((cgo.Widget)(unsafe.Pointer(w)))
 			cgo.GObjectUnref(w)
 			i += 1
@@ -10389,6 +10681,7 @@ func _appActivated(app cgo.Application, build func()) {
 		_toplevelShow(box)
 		i += 1
 	}
+	__after_sngl_platform_gtk4__appActivated()
 }
 
 func _onSignal(data cgo.Pointer) bool {
@@ -10426,8 +10719,8 @@ func _closeRequest(win cgo.Pointer, box cgo.Pointer) bool {
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((cgo.Widget)(unsafe.Pointer(box)))), "sngl-toplevel"))
 	if t != nil {
-		closed__l0 := (*(t)).Closed
-		closed__l0()
+		closed := (*(t)).Closed
+		closed()
 	}
 	if !_anyOnScreen() {
 		_appQuit()
@@ -10464,9 +10757,9 @@ func _menuApply(box cgo.Widget) {
 }
 
 func _iconRefresh(box cgo.Widget) {
-	source__l0 := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-icon")
-	if source__l0 != nil {
-		_iconApply(box, (*(source__l0)))
+	source := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-icon")
+	if source != nil {
+		_iconApply(box, (*(source)))
 	}
 }
 
@@ -10539,6 +10832,7 @@ func _toplevelAttach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelAttach()
 }
 
 func _wrapNew(box cgo.Widget) cgo.Widget {
@@ -10788,9 +11082,9 @@ func _windowAdd(box cgo.Widget, child cgo.Widget) bool {
 	if !cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(box))), cgo.GtkWidgetGetType()) || !(cgo.Data((cgo.Object)(unsafe.Pointer(child)), "sngl-toplevel") != nil) {
 		return false
 	}
-	ws__l0 := _windowsMade(box)
+	ws := _windowsMade(box)
 	cgo.GObjectRefSink(cgo.Pointer(child))
-	cgo.GListStoreAppend(ws__l0, cgo.Pointer(child))
+	cgo.GListStoreAppend(ws, cgo.Pointer(child))
 	cgo.GObjectUnref(cgo.Pointer(child))
 	_appAttach(child)
 	return true
@@ -11090,9 +11384,9 @@ func _iconDir(display cgo.Object) string {
 }
 
 func _windowsMade(box cgo.Widget) cgo.Store {
-	ws__l0 := cgo.DataStore((cgo.Object)(unsafe.Pointer(box)), "sngl-windows")
-	if ws__l0 != nil {
-		return (*(ws__l0))
+	ws := cgo.DataStore((cgo.Object)(unsafe.Pointer(box)), "sngl-windows")
+	if ws != nil {
+		return (*(ws))
 	}
 	made := cgo.GListStoreNew(cgo.GObjectGetType())
 	cgo.HoldData((cgo.Object)(unsafe.Pointer(box)), "sngl-windows", cgo.Pointer((cgo.Widget)(unsafe.Pointer(made))), _unrefData)
@@ -11129,6 +11423,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-key"))
 	if k == nil {
+		__after_sngl_platform_gtk4__hear()
 		return false
 	}
 	outer := m._heard
@@ -11137,6 +11432,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 	run()
 	stopped := m._heard.Stopped
 	m._heard = outer
+	__after_sngl_platform_gtk4__hear()
 	return stopped
 }
 
@@ -11187,6 +11483,34 @@ func _menuEntrySelect(w cgo.Widget) {
 			(*(e)).Select()
 		}
 	}
+}
+
+func __after_sngl_platform_gtk4__hold() {
+	return
+}
+
+func __after_sngl_platform_gtk4__present() {
+	return
+}
+
+func __after_sngl_platform_gtk4__reset() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelDetach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__appActivated() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelAttach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__hear() {
+	return
 }
 
 func __effect0_enter() {
@@ -11879,6 +12203,7 @@ func _rtSetScaling(w cgo.HWND, mode int) {
 		}
 		_relayout(h)
 	}
+	__after_sngl_platform_win32__rtSetScaling()
 }
 
 func _rtSetCanvasWidth(w cgo.HWND, width int) {
@@ -11924,6 +12249,7 @@ func GfxSave(g cgo.Gfx) {
 		m._saved = append(m._saved, _Saved{Pen: m._pen, State: int(state)})
 	}
 	m._depth += 1
+	__after_sngl_platform_win32_Gfx_save()
 }
 
 func GfxRectangle(g cgo.Gfx, x float64, y float64, w float64, h float64) {
@@ -11935,6 +12261,7 @@ func GfxRectangle(g cgo.Gfx, x float64, y float64, w float64, h float64) {
 	m._fy = y
 	m._at = true
 	m._begun = false
+	__after_sngl_platform_win32_Gfx_rectangle()
 }
 
 func Paint(ctx cgo.Gfx, style Style) {
@@ -11964,10 +12291,12 @@ func GfxRestore(g cgo.Gfx) {
 			}
 		}
 	}
+	__after_sngl_platform_win32_Gfx_restore()
 }
 
 func _made(w cgo.HWND, kind int) {
 	m._ctls[w] = _Ctl{Kind: kind, Vertical: ((kind == 0) || (kind == 14)), Dpi: cgo.SnglWin32DpiOf(w), OffProp: ((kind == 15) || (kind == 16)), Kids: []cgo.HWND{}, Color: -1, Background: -1, Row: -1}
+	__after_sngl_platform_win32__made()
 }
 
 func _relayout(w cgo.HWND) {
@@ -11995,6 +12324,7 @@ func _relayout(w cgo.HWND) {
 	}
 	top := cgo.GetAncestor(w, 2)
 	if (!func() bool { _, __ok := m._ctls[top]; return __ok }() || (m._ctls[top].Kind != 0)) || m._ctls[top].Laying {
+		__after_sngl_platform_win32__relayout()
 		return
 	}
 	__entryKey2 := top
@@ -12002,6 +12332,7 @@ func _relayout(w cgo.HWND) {
 	__entry3.Laying = true
 	m._ctls[__entryKey2] = __entry3
 	cgo.PostMessageW(top, 32769, 0, 0)
+	__after_sngl_platform_win32__relayout()
 }
 
 func _host(parent cgo.HWND) cgo.HWND {
@@ -12016,6 +12347,7 @@ func _host(parent cgo.HWND) cgo.HWND {
 
 func _adopt(parent cgo.HWND, child cgo.HWND, at int) {
 	if !func() bool { _, __ok := m._ctls[parent]; return __ok }() {
+		__after_sngl_platform_win32__adopt()
 		return
 	}
 	cgo.SetParent(child, parent)
@@ -12051,6 +12383,7 @@ func _adopt(parent cgo.HWND, child cgo.HWND, at int) {
 		_menuSync(parent)
 	}
 	_relayout(parent)
+	__after_sngl_platform_win32__adopt()
 }
 
 func _rtToplevel() cgo.HWND {
@@ -12068,10 +12401,12 @@ func _appendTo(parent cgo.HWND, child cgo.HWND) {
 
 func _measure(w cgo.HWND) _Size {
 	if !func() bool { _, __ok := m._ctls[w]; return __ok }() {
+		__after_sngl_platform_win32__measure()
 		return _Size{}
 	}
 	k := m._ctls[w]
 	if k.Measured {
+		__after_sngl_platform_win32__measure()
 		return _Size{Cx: k.SizeW, Cy: k.SizeH}
 	}
 	s := _Size{}
@@ -12257,6 +12592,7 @@ func _measure(w cgo.HWND) _Size {
 		__entry5.Measured = true
 		m._ctls[__entryKey4] = __entry5
 	}
+	__after_sngl_platform_win32__measure()
 	return s
 }
 
@@ -12281,6 +12617,7 @@ func _paintOf(g cgo.Gfx) {
 		m._saved = []_Saved{}
 		m._depth = 0
 	}
+	__after_sngl_platform_win32__paintOf()
 }
 
 func Source(ctx cgo.Gfx, c color.NRGBA) {
@@ -12304,16 +12641,19 @@ func GfxFill(g cgo.Gfx, preserve bool) {
 func GfxLineWidth(g cgo.Gfx, w float64) {
 	_paintOf(g)
 	m._pen.Width = w
+	__after_sngl_platform_win32_Gfx_lineWidth()
 }
 
 func GfxLineCap(g cgo.Gfx, cap__l0 int) {
 	_paintOf(g)
 	m._pen.Cap = cap__l0
+	__after_sngl_platform_win32_Gfx_lineCap()
 }
 
 func GfxLineJoin(g cgo.Gfx, join int) {
 	_paintOf(g)
 	m._pen.Join = join
+	__after_sngl_platform_win32_Gfx_lineJoin()
 }
 
 func GfxStroke(g cgo.Gfx) {
@@ -12463,6 +12803,7 @@ func _holdsEntries(w cgo.HWND) bool {
 func _menuSync(w cgo.HWND) {
 	top := cgo.GetAncestor(w, 2)
 	if !func() bool { _, __ok := m._ctls[top]; return __ok }() || (m._ctls[top].Kind != 0) {
+		__after_sngl_platform_win32__menuSync()
 		return
 	}
 	made := cgo.CreateMenu()
@@ -12487,6 +12828,7 @@ func _menuSync(w cgo.HWND) {
 	if old != nil {
 		cgo.DestroyMenu((*(old)))
 	}
+	__after_sngl_platform_win32__menuSync()
 }
 
 func _boxMeasure(k _Ctl) _Size {
@@ -12677,6 +13019,7 @@ func _tableSize(w cgo.HWND, k _Ctl) _Size {
 
 func _layOut(box cgo.HWND, width int, height int) {
 	if !func() bool { _, __ok := m._ctls[box]; return __ok }() {
+		__after_sngl_platform_win32__layOut()
 		return
 	}
 	k := m._ctls[box]
@@ -12695,6 +13038,7 @@ func _layOut(box cgo.HWND, width int, height int) {
 		if moved {
 			_invalidate(box)
 		}
+		__after_sngl_platform_win32__layOut()
 		return
 	}
 	var gap int = _px(k.Gap, k.Dpi)
@@ -12902,6 +13246,7 @@ func _layOut(box cgo.HWND, width int, height int) {
 	if moved {
 		_invalidate(box)
 	}
+	__after_sngl_platform_win32__layOut()
 }
 
 func _invalidate(w cgo.HWND) {
@@ -12914,6 +13259,7 @@ func GfxColor__r0(g cgo.Gfx, r int, gr int, b int, a int) {
 	m._pen.G = _channel(gr)
 	m._pen.B = _channel(b)
 	m._pen.A = _channel(a)
+	__after_sngl_platform_win32_Gfx_color()
 }
 
 func _newPath(g cgo.Gfx) {
@@ -12921,6 +13267,7 @@ func _newPath(g cgo.Gfx) {
 	cgo.GdipSetPathFillMode(cgo.SnglWin32GfxPath(g), 1)
 	m._at = false
 	m._begun = false
+	__after_sngl_platform_win32__newPath()
 }
 
 func _fillMenu(m__l0 cgo.Menu, w cgo.HWND, top bool) {
@@ -12994,6 +13341,7 @@ func _reach(box cgo.HWND) {
 			m._ctls[__entryKey2] = __entry3
 		}
 	}
+	__after_sngl_platform_win32__reach()
 }
 
 func _grid(k _Ctl, ks []_Kid, x0 int, y0 int, iw int, gap int) []_Rect {
@@ -13191,6 +13539,7 @@ func _line(k _Ctl, ks []_Kid, x0 int, y0 int, iw int, ih int, gap int) []_Rect {
 
 func _place(w cgo.HWND, cw int, ch int) {
 	if !func() bool { _, __ok := m._ctls[w]; return __ok }() {
+		__after_sngl_platform_win32__place()
 		return
 	}
 	k := m._ctls[w]
@@ -13241,6 +13590,7 @@ func _place(w cgo.HWND, cw int, ch int) {
 			}
 		}
 	}
+	__after_sngl_platform_win32__place()
 }
 
 func _channel(v int) int {
@@ -13681,8 +14031,8 @@ func _pictureLoaded(w cgo.HWND) {
 			if (got != 0) && func() bool { _, __ok := m._on[frame]; return __ok }() {
 				h := m._on[frame]
 				if got == 1 {
-					load__l0 := h.Load
-					load__l0()
+					load := h.Load
+					load()
 				} else {
 					failed := h.Failed
 					failed()
@@ -13746,12 +14096,14 @@ func _notified(w cgo.HWND, msg int, wp int, lp int) int {
 	nm := cgo.NmOf(lp)
 	src := cgo.NMHDRHwndFrom(nm)
 	if !func() bool { _, __ok := m._ctls[src]; return __ok }() {
+		__after_sngl_platform_win32__notified()
 		return cgo.DefWindowProcW(w, msg, wp, lp)
 	}
 	k := m._ctls[src]
 	var code int = _signed32(int(cgo.NMHDRCode(nm)))
 	if (k.Kind == 13) && (code == -551) {
 		_tabChosen(src)
+		__after_sngl_platform_win32__notified()
 		return 0
 	}
 	if k.Kind == 17 {
@@ -13759,6 +14111,7 @@ func _notified(w cgo.HWND, msg int, wp int, lp int) int {
 		stated := (((int(cgo.NMLISTVIEWUChanged(lv)) / 8) % 2) == 1)
 		selected := (((int(cgo.NMLISTVIEWUNewState(lv)) / 2) % 2) == 1)
 		if ((((code == -100) && stated) && selected) && !k.Selectable) && (cgo.SnglWin32Quiet(src) == 0) {
+			__after_sngl_platform_win32__notified()
 			return 1
 		}
 		if ((((code == -101) && stated) && selected) && !(((int(cgo.NMLISTVIEWUOldState(lv)) / 2) % 2) == 1)) && (cgo.SnglWin32Quiet(src) == 0) {
@@ -13767,6 +14120,7 @@ func _notified(w cgo.HWND, msg int, wp int, lp int) int {
 			__entry1.Row = cgo.NMLISTVIEWIItem(lv)
 			m._ctls[__entryKey0] = __entry1
 			_changed(src)
+			__after_sngl_platform_win32__notified()
 			return 0
 		}
 		if (code == -108) && k.Sortable {
@@ -13775,27 +14129,33 @@ func _notified(w cgo.HWND, msg int, wp int, lp int) int {
 			__entry3.SortCol = cgo.NMLISTVIEWISubItem(lv)
 			m._ctls[__entryKey2] = __entry3
 			_clicked(src)
+			__after_sngl_platform_win32__notified()
 			return 0
 		}
 	}
 	if ((k.Kind == 18) && (code == -451)) && (cgo.SnglWin32Quiet(src) == 0) {
 		_changed(src)
+		__after_sngl_platform_win32__notified()
 		return 0
 	}
 	if ((k.Kind == 18) && (code == -455)) && (cgo.SnglWin32Quiet(src) == 0) {
 		_activated(src)
 		_relayout(src)
+		__after_sngl_platform_win32__notified()
 		return 0
 	}
 	if ((k.Kind == 19) && (code == -759)) && (cgo.SnglWin32Quiet(src) == 0) {
 		_changed(src)
+		__after_sngl_platform_win32__notified()
 		return 0
 	}
+	__after_sngl_platform_win32__notified()
 	return cgo.DefWindowProcW(w, msg, wp, lp)
 }
 
 func _scrolled(w cgo.HWND, bar int, request int) {
 	if !func() bool { _, __ok := m._ctls[w]; return __ok }() {
+		__after_sngl_platform_win32__scrolled()
 		return
 	}
 	k := m._ctls[w]
@@ -13825,6 +14185,7 @@ func _scrolled(w cgo.HWND, bar int, request int) {
 							if request == 7 {
 								pos = si.NMax
 							} else {
+								__after_sngl_platform_win32__scrolled()
 								return
 							}
 						}
@@ -13861,6 +14222,7 @@ func _scrolled(w cgo.HWND, bar int, request int) {
 	}
 	var was int = __lt3
 	if pos == was {
+		__after_sngl_platform_win32__scrolled()
 		return
 	}
 	var by int = (was - pos)
@@ -13912,10 +14274,12 @@ func _scrolled(w cgo.HWND, bar int, request int) {
 	}
 	cgo.ScrollWindowEx(w, dx, dy, nil, nil, nil, nil, 7)
 	_reach(w)
+	__after_sngl_platform_win32__scrolled()
 }
 
 func _wheeled(w cgo.HWND, delta int) {
 	if !func() bool { _, __ok := m._ctls[w]; return __ok }() {
+		__after_sngl_platform_win32__wheeled()
 		return
 	}
 	var turned int = (m._ctls[w].Wheel + delta)
@@ -13949,6 +14313,7 @@ func _wheeled(w cgo.HWND, delta int) {
 		_scrolled(w, bar, __lt2)
 		i += 1
 	}
+	__after_sngl_platform_win32__wheeled()
 }
 
 func _reached(w cgo.HWND) {
@@ -14035,6 +14400,7 @@ func _showModal(m__l0 cgo.HWND) {
 
 func _layoutMessage(top cgo.HWND) {
 	if !func() bool { _, __ok := m._ctls[top]; return __ok }() {
+		__after_sngl_platform_win32__layoutMessage()
 		return
 	}
 	__entryKey0 := top
@@ -14044,10 +14410,12 @@ func _layoutMessage(top cgo.HWND) {
 	_refresh(top, cgo.SnglWin32DpiOf(top))
 	_fit(top)
 	_layOutTop(top)
+	__after_sngl_platform_win32__layoutMessage()
 }
 
 func _refresh(w cgo.HWND, dpi int) {
 	if !func() bool { _, __ok := m._ctls[w]; return __ok }() {
+		__after_sngl_platform_win32__refresh()
 		return
 	}
 	k := m._ctls[w]
@@ -14065,6 +14433,7 @@ func _refresh(w cgo.HWND, dpi int) {
 	for _, child := range k.Kids {
 		_refresh(child, dpi)
 	}
+	__after_sngl_platform_win32__refresh()
 }
 
 func _close(w cgo.HWND) bool {
@@ -14076,8 +14445,8 @@ func _close(w cgo.HWND) bool {
 	if of != nil {
 		m__l0 := cgo.HWND((*(of)))
 		if (func() bool { _, __ok := m._ctls[m__l0]; return __ok }() && m._ctls[m__l0].Closable) && func() bool { _, __ok := m._on[m__l0]; return __ok }() {
-			closed__l0 := m._on[m__l0].Closed
-			closed__l0()
+			closed := m._on[m__l0].Closed
+			closed()
 		}
 		return true
 	}
@@ -14087,9 +14456,9 @@ func _close(w cgo.HWND) bool {
 	cgo.SnglWin32SetVisible(w, false)
 	h := _handlers(w)
 	visible := h.Visible
-	closed__l1 := h.Closed
+	closed := h.Closed
 	visible(false)
-	closed__l1()
+	closed()
 	return true
 }
 
@@ -14172,12 +14541,14 @@ func _signed32(n int) int {
 
 func _tabChosen(tabs cgo.HWND) {
 	if !func() bool { _, __ok := m._ctls[tabs]; return __ok }() {
+		__after_sngl_platform_win32__tabChosen()
 		return
 	}
 	k := m._ctls[tabs]
 	var at int = int(cgo.SendMessageW(tabs, 4875, 0, 0))
 	if ((at < 0) || (at >= len(k.Kids))) || (cgo.IsWindowEnabled(k.Kids[at]) == 0) {
 		cgo.SendMessageW(tabs, 4876, k.Selected, 0)
+		__after_sngl_platform_win32__tabChosen()
 		return
 	}
 	__entryKey0 := tabs
@@ -14186,6 +14557,7 @@ func _tabChosen(tabs cgo.HWND) {
 	m._ctls[__entryKey0] = __entry1
 	_layOutNow(tabs)
 	_clicked(k.Kids[at])
+	__after_sngl_platform_win32__tabChosen()
 }
 
 func _fit(top cgo.HWND) {
@@ -14216,6 +14588,7 @@ func _fit(top cgo.HWND) {
 func _forget(w cgo.HWND) {
 	delete(m._on, w)
 	if !func() bool { _, __ok := m._ctls[w]; return __ok }() {
+		__after_sngl_platform_win32__forget()
 		return
 	}
 	k := m._ctls[w]
@@ -14241,6 +14614,7 @@ func _forget(w cgo.HWND) {
 		}
 		cgo.DestroyWindow(d)
 	}
+	__after_sngl_platform_win32__forget()
 }
 
 func _findEntry(w cgo.HWND, id int) *cgo.Found {
@@ -14265,6 +14639,162 @@ func _layOutNow(w cgo.HWND) {
 	__ref0 := GetWindowRect__result(cgo.GetWindowRect(w, r))
 	r = __ref0.Out1
 	_place(w, (r.Right - r.Left), (r.Bottom - r.Top))
+}
+
+func __after_sngl_platform_win32__rtSetScaling() {
+	return
+}
+
+func __after_sngl_platform_win32__rtContents() {
+	return
+}
+
+func __after_sngl_platform_win32__slotAnchor() {
+	return
+}
+
+func __after_sngl_platform_win32__rtBox() {
+	return
+}
+
+func __after_sngl_platform_win32__look() {
+	return
+}
+
+func __after_sngl_platform_win32__rtSetShown() {
+	return
+}
+
+func __after_sngl_platform_win32_Gfx_save() {
+	return
+}
+
+func __after_sngl_platform_win32_Gfx_rectangle() {
+	return
+}
+
+func __after_sngl_platform_win32_Gfx_restore() {
+	return
+}
+
+func __after_sngl_platform_win32__made() {
+	return
+}
+
+func __after_sngl_platform_win32__relayout() {
+	return
+}
+
+func __after_sngl_platform_win32__onClick() {
+	return
+}
+
+func __after_sngl_platform_win32__fireClick() {
+	return
+}
+
+func __after_sngl_platform_win32__adopt() {
+	return
+}
+
+func __after_sngl_platform_win32__measure() {
+	return
+}
+
+func __after_sngl_platform_win32__removeFrom() {
+	return
+}
+
+func __after_sngl_platform_win32__setColumns() {
+	return
+}
+
+func __after_sngl_platform_win32__setFramed() {
+	return
+}
+
+func __after_sngl_platform_win32__paintLook() {
+	return
+}
+
+func __after_sngl_platform_win32__setMode() {
+	return
+}
+
+func __after_sngl_platform_win32__setTip() {
+	return
+}
+
+func __after_sngl_platform_win32__setVertical() {
+	return
+}
+
+func __after_sngl_platform_win32__paintOf() {
+	return
+}
+
+func __after_sngl_platform_win32_Gfx_lineWidth() {
+	return
+}
+
+func __after_sngl_platform_win32_Gfx_lineCap() {
+	return
+}
+
+func __after_sngl_platform_win32_Gfx_lineJoin() {
+	return
+}
+
+func __after_sngl_platform_win32__menuSync() {
+	return
+}
+
+func __after_sngl_platform_win32__layOut() {
+	return
+}
+
+func __after_sngl_platform_win32_Gfx_color() {
+	return
+}
+
+func __after_sngl_platform_win32__newPath() {
+	return
+}
+
+func __after_sngl_platform_win32__reach() {
+	return
+}
+
+func __after_sngl_platform_win32__place() {
+	return
+}
+
+func __after_sngl_platform_win32__notified() {
+	return
+}
+
+func __after_sngl_platform_win32__scrolled() {
+	return
+}
+
+func __after_sngl_platform_win32__wheeled() {
+	return
+}
+
+func __after_sngl_platform_win32__layoutMessage() {
+	return
+}
+
+func __after_sngl_platform_win32__refresh() {
+	return
+}
+
+func __after_sngl_platform_win32__tabChosen() {
+	return
+}
+
+func __after_sngl_platform_win32__forget() {
+	return
 }
 
 func __effect0_enter() {
@@ -14905,16 +15435,16 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:b711c10c8fe95adec7e5a3066fb96f3c
+pass sha256:1bab5e305dbf9c51f6e57a8f238ffb07
 -- run/c/win32 --
-pass sha256:887eb4730481db6dab516b31f304b7ba
+pass sha256:c6f83c00f375b30e3d32dd23e89d5ad5
 -- run/go/bubbletea --
 pass sha256:15c88c9eb174f44fb594ff81153f6080
 -- run/go/fyne --
 pass sha256:2734dd9d2d746717b7c649b369d9eda3
 -- run/go/gtk4 --
-pass sha256:1a834124dbadf4ffc21f5aa2dd0d7b5f
+pass sha256:2ae5be44aeee4e5c91c5d26c34f92e61
 -- run/go/win32 --
-pass sha256:7d462342e2e4adb6920610d85c30443c
+pass sha256:44abc7c8ee963329a7be19f5ded141d4
 -- run/none/html --
 pass sha256:f421c9a95ab06abbbce1bd120fb70d21

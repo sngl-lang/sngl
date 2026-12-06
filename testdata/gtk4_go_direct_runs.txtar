@@ -356,10 +356,12 @@ func _init() {
 
 func _hold() {
 	m._holding = true
+	__after_sngl_platform_gtk4__hold()
 }
 
 func _present() {
 	m._holding = false
+	__after_sngl_platform_gtk4__present()
 }
 
 func _run() int {
@@ -384,6 +386,7 @@ func _reset() {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__reset()
 }
 
 func _captureWindow(width int, height int) **C.GtkWidget {
@@ -728,6 +731,7 @@ func _toplevelDetach(box *C.GtkWidget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelDetach()
 }
 
 func _toplevelWindow(box *C.GtkWidget) **C.GtkWindow {
@@ -978,8 +982,8 @@ func _canvasDraw(area *C.GtkWidget, cr *C.cairo_t, pw int, ph int, data C.gpoint
 		}
 		C.cairo_scale(cr, C.double(sx), C.double(sy))
 	}
-	paint__l0 := s.Paint
-	paint__l0(cr)
+	paint := s.Paint
+	paint(cr)
 }
 
 func _canvasOf(w *C.GtkWidget) _CanvasState {
@@ -1064,14 +1068,14 @@ func _drawingPaint(w *C.GtkWidget) {
 			var height int = (*(s)).Height
 			surface := C.cairo_image_surface_create(C.cairo_format_t(0), C.int(width), C.int(height))
 			cr := C.cairo_create(surface)
-			paint__l0 := (*(s)).Paint
-			paint__l0(cr)
+			paint := (*(s)).Paint
+			paint(cr)
 			C.cairo_destroy(cr)
 			C.cairo_surface_flush(surface)
 			var stride int = int(C.cairo_image_surface_get_stride(surface))
-			px__l0 := C.g_bytes_new(C.gconstpointer(C.cairo_image_surface_get_data(surface)), C.gsize(int((stride * height))))
-			tex := C.gdk_memory_texture_new(C.int(width), C.int(height), C.GdkMemoryFormat(0), px__l0, C.gsize(int(stride)))
-			C.g_bytes_unref(px__l0)
+			px := C.g_bytes_new(C.gconstpointer(C.cairo_image_surface_get_data(surface)), C.gsize(int((stride * height))))
+			tex := C.gdk_memory_texture_new(C.int(width), C.int(height), C.GdkMemoryFormat(0), px, C.gsize(int(stride)))
+			C.g_bytes_unref(px)
 			C.cairo_surface_destroy(surface)
 			_imageSourceUnwatch(w)
 			_imageSourceShow(w, tex, "")
@@ -1173,6 +1177,7 @@ func _appActivated(app *C.GtkApplication, build func()) {
 		_toplevelShow(box)
 		i += 1
 	}
+	__after_sngl_platform_gtk4__appActivated()
 }
 
 func _onSignal(data C.gpointer) bool {
@@ -1261,7 +1266,7 @@ func _menuApply(box *C.GtkWidget) {
 
 func _iconRefresh(box *C.GtkWidget) {
 	__rel0 := C.CString("sngl-icon")
-	source__l0 := func() **C.GtkWidget {
+	source := func() **C.GtkWidget {
 		p := (*C.GtkWidget)(C.g_object_get_data((*C.GObject)(unsafe.Pointer(box)), __rel0))
 		if p == nil {
 			return nil
@@ -1269,8 +1274,8 @@ func _iconRefresh(box *C.GtkWidget) {
 		return &p
 	}()
 	Free(__rel0)
-	if source__l0 != nil {
-		_iconApply(box, (*(source__l0)))
+	if source != nil {
+		_iconApply(box, (*(source)))
 	}
 }
 
@@ -1415,6 +1420,7 @@ func _hear(box *C.GtkWidget, key string, ctrl bool, alt bool, shift bool, meta b
 		return nil
 	}(snglClosure(unsafe.Pointer(C.g_object_get_data((*C.GObject)(unsafe.Pointer(box)), m.__rel_0a28f1ee))))
 	if k == nil {
+		__after_sngl_platform_gtk4__hear()
 		return false
 	}
 	outer := m._heard
@@ -1423,6 +1429,7 @@ func _hear(box *C.GtkWidget, key string, ctrl bool, alt bool, shift bool, meta b
 	run()
 	stopped := m._heard.Stopped
 	m._heard = outer
+	__after_sngl_platform_gtk4__hear()
 	return stopped
 }
 
@@ -1789,7 +1796,7 @@ func _imageSourceParented(w *C.GtkWidget) {
 		}(snglClosure(unsafe.Pointer(C.g_object_get_data((*C.GObject)(unsafe.Pointer((*(parent)))), m.__rel_7ea0dcec))))
 		if img != nil {
 			C.gtk_picture_set_content_fit((*C.GtkPicture)(unsafe.Pointer(w)), C.GtkContentFit(int((*(img)).Fit)))
-			frame__l0 := func() **C.GtkWidget {
+			frame := func() **C.GtkWidget {
 				p := (*C.GtkWidget)(C.g_object_get_data((*C.GObject)(unsafe.Pointer(w)), m.__rel_076a5e5c))
 				if p == nil {
 					return nil
@@ -1797,8 +1804,8 @@ func _imageSourceParented(w *C.GtkWidget) {
 				return &p
 			}()
 			same := false
-			if frame__l0 != nil {
-				same = ((*(frame__l0)) == (*(parent)))
+			if frame != nil {
+				same = ((*(frame)) == (*(parent)))
 			}
 			if !same {
 				C.g_object_set_data((*C.GObject)(unsafe.Pointer(w)), m.__rel_076a5e5c, C.gpointer((*(parent))))
@@ -1886,6 +1893,7 @@ func _toplevelAttach(box *C.GtkWidget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelAttach()
 }
 
 func _wrapNew(box *C.GtkWidget) *C.GtkWidget {
@@ -3883,6 +3891,34 @@ func __effects0_settle() {
 	}
 }
 
+func __after_sngl_platform_gtk4__hold() {
+	return
+}
+
+func __after_sngl_platform_gtk4__present() {
+	return
+}
+
+func __after_sngl_platform_gtk4__reset() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelDetach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__appActivated() {
+	return
+}
+
+func __after_sngl_platform_gtk4__hear() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelAttach() {
+	return
+}
+
 func __snglTeardown() {
 	m.__effects0_torn = true
 	__effect0_teardown()
@@ -4556,4 +4592,4 @@ static inline void snglFree_g_free(void *p) {
 
 #endif
 -- run/go/gtk4 --
-pass sha256:603550cff24900579a928f7b04731271
+pass sha256:ccf79e01fd50dbfef8cd75dd8b03f064

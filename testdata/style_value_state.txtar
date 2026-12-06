@@ -1545,10 +1545,12 @@ func _init() {
 
 func _hold() {
 	m._holding = true
+	__after_sngl_platform_gtk4__hold()
 }
 
 func _present() {
 	m._holding = false
+	__after_sngl_platform_gtk4__present()
 }
 
 func _run() int {
@@ -1572,6 +1574,7 @@ func _reset() {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__reset()
 }
 
 func _captureWindow(width int, height int) *cgo.Widget {
@@ -1754,6 +1757,7 @@ func _toplevelDetach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelDetach()
 }
 
 func _toplevelCreate(box cgo.Widget) {
@@ -1861,36 +1865,36 @@ func _applyLook(w cgo.Widget, look Look) {
 	l.IsGiven = true
 	_setLookState(w, l)
 	_lookSetCss(w, look.Css)
-	s__l0 := _lookOf(w)
-	if ((width != 0) || (height != 0)) && !s__l0.Sized {
-		s__l0.Sized = true
+	s := _lookOf(w)
+	if ((width != 0) || (height != 0)) && !s.Sized {
+		s.Sized = true
 		var width0 int = 0
 		var height0 int = 0
 		__ref0 := _sizeRequest__result(cgo.GtkWidgetGetSizeRequest(w, width0, height0))
 		width0 = __ref0.Out1
 		height0 = __ref0.Out2
-		s__l0.Width0 = width0
-		s__l0.Height0 = height0
+		s.Width0 = width0
+		s.Height0 = height0
 	}
-	if s__l0.Sized {
+	if s.Sized {
 		var __lt0 int
 		if width > 0 {
 			__lt0 = width
 		} else {
-			__lt0 = s__l0.Width0
+			__lt0 = s.Width0
 		}
 		var __lt1 int
 		if height > 0 {
 			__lt1 = height
 		} else {
-			__lt1 = s__l0.Height0
+			__lt1 = s.Height0
 		}
 		cgo.GtkWidgetSetSizeRequest(w, __lt0, __lt1)
 	}
-	s__l0.Width = width
-	s__l0.Height = height
-	s__l0.Grow = look.Grow
-	_setLookState(w, s__l0)
+	s.Width = width
+	s.Height = height
+	s.Grow = look.Grow
+	_setLookState(w, s)
 	if ((look.Grow > 0.0) || (width != 0)) || (height != 0) {
 		_watchParent(w)
 	}
@@ -1934,14 +1938,14 @@ func _clickPressed(g cgo.Pointer, n int, x float64, y float64, w cgo.Pointer) {
 }
 
 func _clickRun(w cgo.Widget) {
-	s__l0 := func(h any) *_ClickState {
+	s := func(h any) *_ClickState {
 		if v, ok := h.(_ClickState); ok {
 			return &v
 		}
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-click"))
-	if s__l0 != nil {
-		run := (*(s__l0)).Run
+	if s != nil {
+		run := (*(s)).Run
 		run()
 	}
 }
@@ -2053,6 +2057,7 @@ func _appActivated(app cgo.Application, build func()) {
 		_toplevelShow(box)
 		i += 1
 	}
+	__after_sngl_platform_gtk4__appActivated()
 }
 
 func _onSignal(data cgo.Pointer) bool {
@@ -2338,6 +2343,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-key"))
 	if k == nil {
+		__after_sngl_platform_gtk4__hear()
 		return false
 	}
 	outer := m._heard
@@ -2346,6 +2352,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 	run()
 	stopped := m._heard.Stopped
 	m._heard = outer
+	__after_sngl_platform_gtk4__hear()
 	return stopped
 }
 
@@ -2648,6 +2655,7 @@ func _toplevelAttach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelAttach()
 }
 
 func _wrapNew(box cgo.Widget) cgo.Widget {
@@ -2907,18 +2915,18 @@ func _tabsAdd(box cgo.Widget, page cgo.Widget) bool {
 		}
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-tabs")) != nil) && (nb != nil) {
-		s__l0 := func(h any) *_TabPageState {
+		s := func(h any) *_TabPageState {
 			if v, ok := h.(_TabPageState); ok {
 				return &v
 			}
 			return nil
 		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(page)), "sngl-tab-page"))
-		if s__l0 != nil {
+		if s != nil {
 			if cgo.GtkNotebookPageNum((cgo.Notebook)(unsafe.Pointer((*(nb)))), page) < 0 {
 				_tabsQuiet(box, true)
 				cgo.GtkNotebookAppendPage((cgo.Notebook)(unsafe.Pointer((*(nb)))), page, nil)
 				_tabsQuiet(box, false)
-				cgo.GtkNotebookSetTabLabelText((cgo.Notebook)(unsafe.Pointer((*(nb)))), page, (*(s__l0)).Title)
+				cgo.GtkNotebookSetTabLabelText((cgo.Notebook)(unsafe.Pointer((*(nb)))), page, (*(s)).Title)
 				_tabsSensitive((cgo.Notebook)(unsafe.Pointer((*(nb)))))
 				_tabsShow(box)
 			}
@@ -2963,7 +2971,7 @@ func _tabsSensitive(nb cgo.Notebook) {
 	for i < n {
 		page := cgo.GtkNotebookGetNthPage(nb, i)
 		if page != nil {
-			s__l0 := func(h any) *_TabPageState {
+			s := func(h any) *_TabPageState {
 				if v, ok := h.(_TabPageState); ok {
 					return &v
 				}
@@ -2971,7 +2979,7 @@ func _tabsSensitive(nb cgo.Notebook) {
 			}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(page)))), "sngl-tab-page"))
 			label := cgo.GtkNotebookGetTabLabel(nb, (*(page)))
 			if label != nil {
-				cgo.SetSensitive((*(label)), !((s__l0 != nil) && (*(s__l0)).Disabled))
+				cgo.SetSensitive((*(label)), !((s != nil) && (*(s)).Disabled))
 			}
 		}
 		i += 1
@@ -3526,29 +3534,29 @@ func _gridMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 func _gridAllocate(box cgo.Widget, width int, height int, baseline int) {
 	kids := _childrenOf(box, true)
 	if len(kids) > 0 {
-		rows__l0 := _gridRows(box, width, kids)
-		heights := _gridHeights(kids, rows__l0)
+		rows := _gridRows(box, width, kids)
+		heights := _gridHeights(kids, rows)
 		rtl := (int(cgo.GtkWidgetGetDirection(box)) == 2)
 		var gap int = _boxSpacing(box)
 		var y int = 0
 		var start int = 0
 		var r int = 0
-		for r < len(rows__l0.Ends) {
+		for r < len(rows.Ends) {
 			var x int = 0
 			var i int = start
-			for i < rows__l0.Ends[r] {
+			for i < rows.Ends[r] {
 				var __lt0 int
 				if rtl {
-					__lt0 = ((width - x) - rows__l0.Widths[i])
+					__lt0 = ((width - x) - rows.Widths[i])
 				} else {
 					__lt0 = x
 				}
-				_place(kids[i], __lt0, y, rows__l0.Widths[i], heights[r])
-				x += (rows__l0.Widths[i] + gap)
+				_place(kids[i], __lt0, y, rows.Widths[i], heights[r])
+				x += (rows.Widths[i] + gap)
 				i += 1
 			}
 			y += (heights[r] + gap)
-			start = rows__l0.Ends[r]
+			start = rows.Ends[r]
 			r += 1
 		}
 	}
@@ -4353,6 +4361,34 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 		gb = 0
 	}
 	return ((ga > gb) || ((ga == gb) && (a > b)))
+}
+
+func __after_sngl_platform_gtk4__hold() {
+	return
+}
+
+func __after_sngl_platform_gtk4__present() {
+	return
+}
+
+func __after_sngl_platform_gtk4__reset() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelDetach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__appActivated() {
+	return
+}
+
+func __after_sngl_platform_gtk4__hear() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelAttach() {
+	return
 }
 
 func __renderSlot0(parent cgo.Widget) {
@@ -5394,7 +5430,7 @@ pass sha256:722d4300a0e80d4288f86df22bf9b7dc
 -- run/go/fyne --
 pass sha256:88c3273d29ef784e00ba8782f15f3f73
 -- run/go/gtk4 --
-pass sha256:44c6436a07fbc2e7afd72432141fff93
+pass sha256:ba9f0cc07adb41683891e37f5df541fb
 -- run/kotlin/android --
 pass sha256:e1aace3ff969fc00e4f15b42bba01381
 -- run/none/html --

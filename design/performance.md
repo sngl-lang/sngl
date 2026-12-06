@@ -109,14 +109,15 @@ targets in parallel) is not a saving.
   not pursued for that return.
 - **A reference read under the build is a map lookup** (`Ref.In`, the
   build's shells by address), about 3% of the golden suite's CPU.
-- **A library declaration does not lower the same for every program**, so a
-  library lowered once per target is not there for the taking either. Five
-  to fifteen in a hundred differ between two programs of one target: a
+- **A library declaration does not yet lower the same for every program**, so
+  a library lowered once per target is not there for the taking. Five to
+  fifteen in a hundred differed between two programs of one target: a
   component's `RuntimeInstance` and its unused events, whether a callee was
   inlined, a name moved out of a program's way (`plus__r0`), a counter
   (`__effect3`). Each is a fact about the program written on the library's
-  declaration; a build's own table of them is where they would have to
-  move first.
+  declaration, and they are being moved to the build one at a time (*A
+  library declaration lowers the same for every program*,
+  `design/stdlib.md`); under one in a hundred differ now.
 - **`ir.RewriteTypes` was a third of what a build allocated**, for the set of
   pointers it had visited, made afresh on each of half a dozen walks. The set
   and the per-type plans are kept between walks (`typeRewriters`), a type is

@@ -553,6 +553,11 @@ func (m *Model) commit__inst0(v string) {
 	m.value__inst0 = v
 	m.__n1.SetText(m.value__inst0)
 	m.edited__inst0 = false
+	m.__after_sngl_platform_fyne_commit__inst0()
+}
+
+func (m *Model) __after_sngl_platform_fyne_commit__inst0() {
+	return
 }
 
 func (m *Model) __n0_closed_handler() {
@@ -868,7 +873,7 @@ var m = &snglState{}
 func Commit__inst0(v string) {
 	m.value__inst0 = v
 	m.edited__inst0 = false
-	__effects0_settle()
+	__after_sngl_platform_gtk4_commit__inst0()
 }
 
 func _main(build func()) int {
@@ -881,10 +886,12 @@ func _init() {
 
 func _hold() {
 	m._holding = true
+	__after_sngl_platform_gtk4__hold()
 }
 
 func _present() {
 	m._holding = false
+	__after_sngl_platform_gtk4__present()
 }
 
 func _run() int {
@@ -908,6 +915,7 @@ func _reset() {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__reset()
 }
 
 func _captureWindow(width int, height int) *cgo.Widget {
@@ -1074,6 +1082,7 @@ func _toplevelDetach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelDetach()
 }
 
 func _toplevelCreate(box cgo.Widget) {
@@ -1282,6 +1291,7 @@ func _appActivated(app cgo.Application, build func()) {
 		_toplevelShow(box)
 		i += 1
 	}
+	__after_sngl_platform_gtk4__appActivated()
 }
 
 func _onSignal(data cgo.Pointer) bool {
@@ -1470,6 +1480,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-key"))
 	if k == nil {
+		__after_sngl_platform_gtk4__hear()
 		return false
 	}
 	outer := m._heard
@@ -1478,6 +1489,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 	run()
 	stopped := m._heard.Stopped
 	m._heard = outer
+	__after_sngl_platform_gtk4__hear()
 	return stopped
 }
 
@@ -1780,6 +1792,7 @@ func _toplevelAttach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelAttach()
 }
 
 func _wrapNew(box cgo.Widget) cgo.Widget {
@@ -3326,6 +3339,38 @@ func __effects0_settle() {
 	}
 }
 
+func __after_sngl_platform_gtk4_commit__inst0() {
+	__effects0_settle()
+}
+
+func __after_sngl_platform_gtk4__hold() {
+	return
+}
+
+func __after_sngl_platform_gtk4__present() {
+	return
+}
+
+func __after_sngl_platform_gtk4__reset() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelDetach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__appActivated() {
+	return
+}
+
+func __after_sngl_platform_gtk4__hear() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelAttach() {
+	return
+}
+
 func __n0_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
 	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
@@ -3488,6 +3533,7 @@ fun MainScreen() {
     fun commit__inst0(v: String) {
         value__inst0 = v
         edited__inst0 = false
+        __after_sngl_platform_android_commit__inst0()
     }
 
     if (visible__inst0) {
@@ -3510,6 +3556,10 @@ fun MainScreen() {
             }, onSubmit = {})
         }
     }
+}
+
+fun __after_sngl_platform_android_commit__inst0() {
+    return
 }
 -- out/kotlin/android/SnglTextField.kt --
 package test.sngl.app
@@ -3654,10 +3704,10 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:90c404813cef158ed286bfd48fae7bc1
 -- run/go/fyne --
-pass sha256:20a716570cee6f21d2d51c6d601f23fa
+pass sha256:6c951b150c48697749096d02bd0e8cba
 -- run/go/gtk4 --
-pass sha256:5df897b7b48ab324ab94fa4a5f987e89
+pass sha256:e3ff52c3925d7486bdc4b237cfbc1eb1
 -- run/kotlin/android --
-pass sha256:57e1354ddd02cc2d6469e252ecfe6f72
+pass sha256:b287d1e4101a8559193e7d533d1e53d7
 -- run/none/html --
 pass sha256:f95ff761fb4e1d1f9e40653370251cdc

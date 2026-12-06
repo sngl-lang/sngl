@@ -656,10 +656,12 @@ func _init() {
 
 func _hold() {
 	m._holding = true
+	__after_sngl_platform_gtk4__hold()
 }
 
 func _present() {
 	m._holding = false
+	__after_sngl_platform_gtk4__present()
 }
 
 func _run() int {
@@ -683,6 +685,7 @@ func _reset() {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__reset()
 }
 
 func _captureWindow(width int, height int) *cgo.Widget {
@@ -805,20 +808,20 @@ func _rtTextNew() cgo.Widget {
 }
 
 func _appRun(build func()) int {
-	app__l0 := cgo.GtkApplicationNew(nil, 32)
-	cgo.GSignalConnectData(cgo.SignalPointer(unsafe.Pointer(app__l0)), "activate", func(self cgo.SignalPointer) {
-		_appActivated(app__l0, build)
+	app := cgo.GtkApplicationNew(nil, 32)
+	cgo.GSignalConnectData(cgo.SignalPointer(unsafe.Pointer(app)), "activate", func(self cgo.SignalPointer) {
+		_appActivated(app, build)
 	}, 0)
 	var sigint int = cgo.SnglSignalWatch(0, _onSignal, nil)
 	var sigterm int = cgo.SnglSignalWatch(1, _onSignal, nil)
-	var status int = cgo.GApplicationRun((cgo.GApplication)(unsafe.Pointer(app__l0)), 0, nil)
+	var status int = cgo.GApplicationRun((cgo.GApplication)(unsafe.Pointer(app)), 0, nil)
 	if int(sigint) != 0 {
 		cgo.GSourceRemove(sigint)
 	}
 	if int(sigterm) != 0 {
 		cgo.GSourceRemove(sigterm)
 	}
-	cgo.GObjectUnref(cgo.Pointer(app__l0))
+	cgo.GObjectUnref(cgo.Pointer(app))
 	return status
 }
 
@@ -849,6 +852,7 @@ func _toplevelDetach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelDetach()
 }
 
 func _toplevelCreate(box cgo.Widget) {
@@ -1049,6 +1053,7 @@ func _appActivated(app cgo.Application, build func()) {
 		_toplevelShow(box)
 		i += 1
 	}
+	__after_sngl_platform_gtk4__appActivated()
 }
 
 func _onSignal(data cgo.Pointer) bool {
@@ -1237,6 +1242,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-key"))
 	if k == nil {
+		__after_sngl_platform_gtk4__hear()
 		return false
 	}
 	outer := m._heard
@@ -1245,6 +1251,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 	run()
 	stopped := m._heard.Stopped
 	m._heard = outer
+	__after_sngl_platform_gtk4__hear()
 	return stopped
 }
 
@@ -1547,6 +1554,7 @@ func _toplevelAttach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelAttach()
 }
 
 func _wrapNew(box cgo.Widget) cgo.Widget {
@@ -1589,9 +1597,9 @@ func _toplevelShow(box cgo.Widget) {
 }
 
 func _appQuit() {
-	app__l0 := cgo.GApplicationGetDefault()
-	if app__l0 != nil {
-		cgo.GApplicationQuit((*(app__l0)))
+	app := cgo.GApplicationGetDefault()
+	if app != nil {
+		cgo.GApplicationQuit((*(app)))
 	}
 }
 
@@ -3045,6 +3053,34 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 	return ((ga > gb) || ((ga == gb) && (a > b)))
 }
 
+func __after_sngl_platform_gtk4__hold() {
+	return
+}
+
+func __after_sngl_platform_gtk4__present() {
+	return
+}
+
+func __after_sngl_platform_gtk4__reset() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelDetach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__appActivated() {
+	return
+}
+
+func __after_sngl_platform_gtk4__hear() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelAttach() {
+	return
+}
+
 func App_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
 	_rtToplevelSetVisible(m.app, m.visible__inst0)
@@ -3138,4 +3174,4 @@ pass sha256:afe3efd9b6a149359dc45c75ab8bec24
 -- run/go/fyne --
 pass sha256:93a135f15567bc56961806b5463a3202
 -- run/go/gtk4 --
-pass sha256:a6ec254d1efcc259b337d21de8b62079
+pass sha256:2ff5235b70925871c8a06086c1e79058

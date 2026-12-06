@@ -752,7 +752,7 @@ func isNullLit(e ir.Expr) bool {
 // fn is a method of a component built at run time (nameInstance), or nil.
 func instanceReceiver(pkg *ir.Package, fn *ir.Func, recv ir.Expr) ir.Expr {
 	if recv == nil || !slices.ContainsFunc(pkg.Components, func(c *ir.Component) bool {
-		return c.RuntimeInstance && slices.Contains(c.Funcs, fn)
+		return ir.RuntimeInstance(pkg, c) && slices.Contains(c.Funcs, fn)
 	}) {
 		return nil
 	}

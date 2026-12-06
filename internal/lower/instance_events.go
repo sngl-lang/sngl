@@ -51,7 +51,7 @@ func lowerInstanceEvents(pkg *ir.Package, _ Features, opts Options) error {
 	// order.
 	syms := map[*ir.Component]map[string]*ir.Param{}
 	for _, c := range pkg.Components {
-		if c == nil || c == root || !c.RuntimeInstance || len(c.Events) == 0 {
+		if c == nil || c == root || !ir.RuntimeInstance(pkg, c) || len(c.Events) == 0 {
 			continue
 		}
 		if m := eventProps(c); len(m) > 0 {

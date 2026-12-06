@@ -141,6 +141,21 @@ type Package struct {
 	// package — by user code via `&v`, or by NoLambda's lifter when emitting
 	// mutable-capture init. NoRef reads this set to decide which Vars to box.
 	AddressedVars map[*Var]bool
+	// RuntimeInstances is each component the inliner met an instantiation of
+	// it could not flatten -- one inside reactive control flow, or in a
+	// recursive cycle -- so instances of it are built while the program runs
+	// (RuntimeInstance, MarkRuntimeInstance).
+	//
+	// Recorded by the pass that made the decision, because nothing downstream
+	// can retell it: a component stays on Package.Components for several
+	// reasons, and "still declared" is not the same question as "instantiated
+	// at run time". Answering the first for the second gave a factory to every
+	// component the page renders as markup.
+	//
+	// Held by the build's package rather than written on the component: it is
+	// a fact about the program, and a library component reads the same for
+	// every program that reaches it.
+	RuntimeInstances map[*Component]bool `json:"-"`
 	// MutatedVars records every Var that is written after it is bound --
 	// assigned to, assigned through (a field or an element of it), had its
 	// address taken, or handed to a call that writes through its argument.
@@ -1541,16 +1556,6 @@ type Component struct {
 	// component when the pattern matches the whole name. Empty for an
 	// ordinary component, which only its own name reaches.
 	Wildcard string `json:",omitempty"`
-	// RuntimeInstance says the inliner met an instantiation of this component
-	// it could not flatten -- one inside reactive control flow, or in a
-	// recursive cycle -- so instances of it are built while the program runs.
-	//
-	// Recorded by the pass that made the decision, because nothing downstream
-	// can retell it: a component stays on Package.Components for several
-	// reasons, and "still declared" is not the same question as "instantiated
-	// at run time". Answering the first for the second gave a factory to every
-	// component the page renders as markup.
-	RuntimeInstance bool `json:",omitempty"`
 	// KeyedCopy marks a component built at run time a test reaches one copy
 	// of an instance of, which is handed the copy's key (ir.CopyProp) and
 	// listed under it where its root is bound.

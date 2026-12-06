@@ -296,7 +296,7 @@ sha256:a148efb712b4cae60de8012e0bc94bbc
   ]
 }
 -- testrun/gtk4/go/buttons.sngl/main/1 --
-sha256:9a228116caba818e5cfe038cc05b4040
+sha256:ce18afd8ac15f73e3f8f2d9aa0f166ae
 {
   "results": [
     {
@@ -306,7 +306,7 @@ sha256:9a228116caba818e5cfe038cc05b4040
   ]
 }
 -- testrun/gtk4/go/counters.sngl/main/1 --
-sha256:693d3ecbc0afe346950b83a2368f8e7e
+sha256:f55023c7cc0159ba422b29df784afa60
 {
   "results": [
     {
@@ -316,7 +316,7 @@ sha256:693d3ecbc0afe346950b83a2368f8e7e
   ]
 }
 -- testrun/gtk4/go/recursion.sngl/main/1 --
-sha256:041298adeff0f859ec074c641988648c
+sha256:e7b947d236e7345ccc49887ded61d10f
 {
   "results": [
     {

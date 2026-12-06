@@ -1053,6 +1053,14 @@ static void s___effect4_down(void);
 static void s___effect4_up(void);
 static void s___effect1_rebuilt(void);
 static void s___effects0_settle(void);
+static void s___after_sngl_platform_gtk4_commit__inst0(void);
+static void s___after_sngl_platform_gtk4__hold(void);
+static void s___after_sngl_platform_gtk4__present(void);
+static void s___after_sngl_platform_gtk4__reset(void);
+static void s___after_sngl_platform_gtk4__toplevelDetach(void);
+static void s___after_sngl_platform_gtk4__appActivated(void);
+static void s___after_sngl_platform_gtk4__hear(void);
+static void s___after_sngl_platform_gtk4__toplevelAttach(void);
 static void s___snglTeardown(void);
 static void s_x_c__free(char * s);
 static void s___lambda0(s___lambda0_caps state, bool __visible);
@@ -2791,7 +2799,7 @@ static void s_platform_gtk4__commit__inst0(sngl_string v) {
 	*__slot1 = __kept1;
 }
 	s_edited__inst0->value = false;
-	s___effects0_settle();
+	s___after_sngl_platform_gtk4_commit__inst0();
 }
 
 static int64_t s_ui__choiceLabeled__string(sngl_list_choice__record__string options, sngl_string label) {
@@ -2822,12 +2830,12 @@ static void s_platform_gtk4___init(void) {
 
 static void s_platform_gtk4___hold(void) {
 	s_platform_gtk4___holding = true;
-	s___effects0_settle();
+	s___after_sngl_platform_gtk4__hold();
 }
 
 static void s_platform_gtk4___present(void) {
 	s_platform_gtk4___holding = false;
-	s___effects0_settle();
+	s___after_sngl_platform_gtk4__present();
 }
 
 static int64_t s_platform_gtk4___run(void) {
@@ -2848,7 +2856,7 @@ static void s_platform_gtk4___reset(void) {
 			sngl_list_GtkWidget_p_remove_kept(&(s_platform_gtk4___attached), 0);
 		}
 	}
-	s___effects0_settle();
+	s___after_sngl_platform_gtk4__reset();
 }
 
 static GtkWidget * s_platform_gtk4___captureWindow(int64_t width, int64_t height) {
@@ -3005,7 +3013,7 @@ static void s_platform_gtk4___toplevelDetach(GtkWidget * box) {
 			}
 		}
 	}
-	s___effects0_settle();
+	s___after_sngl_platform_gtk4__toplevelDetach();
 }
 
 static GtkWindow * s_platform_gtk4___toplevelWindow(GtkWidget * box) {
@@ -3062,7 +3070,7 @@ static void s_platform_gtk4___captureAlone(int64_t width, int64_t height, GtkWid
 static void s_platform_gtk4__offerChoices(GtkWidget * d, sngl_string labels, sngl_string chosen) {
 	if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)((GtkWidget *)(d))), (GType)((int64_t)gtk_drop_down_get_type())) != 0) {
 		GtkWidget * w = (GtkWidget *)(d);
-		GtkDropDown * drop__l0 = (GtkDropDown *)(w);
+		GtkDropDown * drop = (GtkDropDown *)(w);
 		char * __rel1 = sngl_cstring(SNGL_STR("notify"));
 		int64_t notify = (int64_t)g_signal_lookup(__rel1, (GType)((int64_t)g_object_get_type()));
 		s_x_c__free(__rel1);
@@ -3071,14 +3079,14 @@ static void s_platform_gtk4__offerChoices(GtkWidget * d, sngl_string labels, sng
 		s_x_c__free(__rel2);
 		(void)(int64_t)g_signal_handlers_block_matched((gpointer)(w), (GSignalMatchType)(3), (guint)(notify), (GQuark)(selected), NULL, NULL, NULL);
 		sngl_list_string split = s_platform_gtk4___labelsOf(labels);
-		if (!s_platform_gtk4___holds(gtk_drop_down_get_model(drop__l0), split)) {
+		if (!s_platform_gtk4___holds(gtk_drop_down_get_model(drop), split)) {
 			GtkStringList * made = gtk_string_list_new(NULL);
 			for (struct { sngl_list_string l; int64_t i; } __loop8 = {split, 0}; __loop8.i < __loop8.l.len; __loop8.i++) { sngl_string s = __loop8.l.data[__loop8.i];
 				char * __rel0 = sngl_cstring(s);
 				gtk_string_list_append(made, __rel0);
 				s_x_c__free(__rel0);
 			}
-			gtk_drop_down_set_model(drop__l0, (GListModel *)(made));
+			gtk_drop_down_set_model(drop, (GListModel *)(made));
 			g_object_unref((gpointer)(made));
 		}
 		int64_t at = INT64_C(4294967295);
@@ -3089,7 +3097,7 @@ static void s_platform_gtk4__offerChoices(GtkWidget * d, sngl_string labels, sng
 			}
 			i -= 1;
 		}
-		gtk_drop_down_set_selected(drop__l0, (guint)(at));
+		gtk_drop_down_set_selected(drop, (guint)(at));
 		(void)(int64_t)g_signal_handlers_unblock_matched((gpointer)(w), (GSignalMatchType)(3), (guint)(notify), (GQuark)(selected), NULL, NULL, NULL);
 	}
 }
@@ -3106,8 +3114,8 @@ static sngl_string s_platform_gtk4__dropDownLabel(GtkWidget * d) {
 
 static void s_platform_gtk4__selectLabel(GtkWidget * d, sngl_string label) {
 	GtkWidget * w = (GtkWidget *)(d);
-	GtkDropDown * drop__l0 = (GtkDropDown *)(w);
-	GListModel * m = gtk_drop_down_get_model(drop__l0);
+	GtkDropDown * drop = (GtkDropDown *)(w);
+	GListModel * m = gtk_drop_down_get_model(drop);
 	if (m != NULL) {
 		if (g_type_check_instance_is_a((GTypeInstance *)(m), (GType)((int64_t)gtk_string_list_get_type())) != 0) {
 			int64_t n = (int64_t)g_list_model_get_n_items(m);
@@ -3115,7 +3123,7 @@ static void s_platform_gtk4__selectLabel(GtkWidget * d, sngl_string label) {
 			while (i < n) {
 				if (sngl_string_eq(sngl_string_copy(gtk_string_list_get_string((GtkStringList *)(m), (guint)(i))), label)) {
 					g_object_ref((gpointer)(w));
-					gtk_drop_down_set_selected(drop__l0, (guint)(i));
+					gtk_drop_down_set_selected(drop, (guint)(i));
 					g_object_unref((gpointer)(w));
 					return;
 				}
@@ -3126,16 +3134,16 @@ static void s_platform_gtk4__selectLabel(GtkWidget * d, sngl_string label) {
 }
 
 static void s_platform_gtk4__selectDay(GtkWidget * cal, int64_t y, int64_t m, int64_t d) {
-	GDateTime * day__l0 = g_date_time_new_utc((int)(y), (int)(m), (int)(d), (int)(0), (int)(0), (double)(0.0));
-	if (day__l0 != NULL) {
+	GDateTime * day = g_date_time_new_utc((int)(y), (int)(m), (int)(d), (int)(0), (int)(0), (double)(0.0));
+	if (day != NULL) {
 		GtkWidget * w = (GtkWidget *)(cal);
 		char * __rel0 = sngl_cstring(SNGL_STR("day-selected"));
 		int64_t id = (int64_t)g_signal_lookup(__rel0, (GType)((int64_t)gtk_calendar_get_type()));
 		s_x_c__free(__rel0);
 		(void)(int64_t)g_signal_handlers_block_matched((gpointer)(w), (GSignalMatchType)(1), (guint)(id), (GQuark)(0), NULL, NULL, NULL);
-		sngl_calendar_select_date(w, day__l0);
+		sngl_calendar_select_date(w, day);
 		(void)(int64_t)g_signal_handlers_unblock_matched((gpointer)(w), (GSignalMatchType)(1), (guint)(id), (GQuark)(0), NULL, NULL, NULL);
-		g_date_time_unref(day__l0);
+		g_date_time_unref(day);
 	}
 }
 
@@ -3166,9 +3174,9 @@ static sngl_string s_platform_gtk4___rtCalendarDay(GtkWidget * c) {
 	sngl_string __snglPart14;
 	sngl_string __snglPart15;
 	sngl_string __snglPart16;
-	sngl_string day__l0 = (__snglPart15 = sngl_concat((__snglPart13 = sngl_concat(s_platform_gtk4___padded((int64_t)g_date_time_get_year(t), 4), SNGL_STR("-")), __snglPart14 = s_platform_gtk4___padded((int64_t)g_date_time_get_month(t), 2), sngl_concat(__snglPart13, __snglPart14)), SNGL_STR("-")), __snglPart16 = s_platform_gtk4___padded((int64_t)g_date_time_get_day_of_month(t), 2), sngl_concat(__snglPart15, __snglPart16));
+	sngl_string day = (__snglPart15 = sngl_concat((__snglPart13 = sngl_concat(s_platform_gtk4___padded((int64_t)g_date_time_get_year(t), 4), SNGL_STR("-")), __snglPart14 = s_platform_gtk4___padded((int64_t)g_date_time_get_month(t), 2), sngl_concat(__snglPart13, __snglPart14)), SNGL_STR("-")), __snglPart16 = s_platform_gtk4___padded((int64_t)g_date_time_get_day_of_month(t), 2), sngl_concat(__snglPart15, __snglPart16));
 	g_date_time_unref(t);
-	return day__l0;
+	return day;
 }
 
 static void s_platform_gtk4__setEntryText(GtkWidget * e, sngl_string text) {
@@ -3342,7 +3350,7 @@ static void s_platform_gtk4___appActivated(GtkApplication * app, sngl_fn_void__v
 		s_platform_gtk4___toplevelShow(box);
 		i += 1;
 	}
-	s___effects0_settle();
+	s___after_sngl_platform_gtk4__appActivated();
 }
 
 static bool s_platform_gtk4___onSignal(gpointer data) {
@@ -3587,7 +3595,7 @@ static void s_platform_gtk4___menuMoved(GtkWidget * box, GtkWidget * child) {
 static bool s_platform_gtk4___hear(GtkWidget * box, sngl_string key, bool ctrl, bool alt, bool shift, bool meta, bool editing, sngl_fn_void__void then) {
 	sngl_opt__KeyState k = sngl_held__KeyState(g_object_get_data((GObject *)(box), s___rel_0a28f1ee));
 	if (!(k).ok) {
-		s___effects0_settle();
+		s___after_sngl_platform_gtk4__hear();
 		return false;
 	}
 	s_platform_gtk4___HeardState outer = s_platform_gtk4___heard;
@@ -3606,7 +3614,7 @@ static bool s_platform_gtk4___hear(GtkWidget * box, sngl_string key, bool ctrl, 
 	s_platform_gtk4___HeardState__drop(*__slot19);
 	*__slot19 = __kept19;
 }
-	s___effects0_settle();
+	s___after_sngl_platform_gtk4__hear();
 	return stopped;
 }
 
@@ -3874,7 +3882,7 @@ static void s_platform_gtk4___toplevelAttach(GtkWidget * box) {
 			}
 		}
 	}
-	s___effects0_settle();
+	s___after_sngl_platform_gtk4__toplevelAttach();
 }
 
 static GtkWidget * s_platform_gtk4___wrapNew(GtkWidget * box) {
@@ -5376,6 +5384,38 @@ static void s___effects0_settle(void) {
 	}
 }
 
+static void s___after_sngl_platform_gtk4_commit__inst0(void) {
+	s___effects0_settle();
+}
+
+static void s___after_sngl_platform_gtk4__hold(void) {
+	s___effects0_settle();
+}
+
+static void s___after_sngl_platform_gtk4__present(void) {
+	s___effects0_settle();
+}
+
+static void s___after_sngl_platform_gtk4__reset(void) {
+	s___effects0_settle();
+}
+
+static void s___after_sngl_platform_gtk4__toplevelDetach(void) {
+	s___effects0_settle();
+}
+
+static void s___after_sngl_platform_gtk4__appActivated(void) {
+	s___effects0_settle();
+}
+
+static void s___after_sngl_platform_gtk4__hear(void) {
+	s___effects0_settle();
+}
+
+static void s___after_sngl_platform_gtk4__toplevelAttach(void) {
+	s___effects0_settle();
+}
+
 static void s___snglTeardown(void) {
 	s___effects0_torn = true;
 	s___effect0_teardown();
@@ -6039,7 +6079,7 @@ func Select__r0(y int, m__l0 int, d int) {
 func Commit__inst0(v string) {
 	m.value__inst0 = v
 	m.edited__inst0 = false
-	__effects0_settle()
+	__after_sngl_platform_gtk4_commit__inst0()
 }
 
 func ChoiceLabeled__string(options []Choice__record__string, label string) int {
@@ -6070,12 +6110,12 @@ func _init() {
 
 func _hold() {
 	m._holding = true
-	__effects0_settle()
+	__after_sngl_platform_gtk4__hold()
 }
 
 func _present() {
 	m._holding = false
-	__effects0_settle()
+	__after_sngl_platform_gtk4__present()
 }
 
 func _run() int {
@@ -6099,7 +6139,7 @@ func _reset() {
 			}
 		}
 	}
-	__effects0_settle()
+	__after_sngl_platform_gtk4__reset()
 }
 
 func _captureWindow(width int, height int) *cgo.Widget {
@@ -6260,7 +6300,7 @@ func _toplevelDetach(box cgo.Widget) {
 			}
 		}
 	}
-	__effects0_settle()
+	__after_sngl_platform_gtk4__toplevelDetach()
 }
 
 func _toplevelCreate(box cgo.Widget) {
@@ -6303,17 +6343,17 @@ func _captureAlone(width int, height int, root cgo.Widget, wrapper cgo.Widget) {
 func OfferChoices(d cgo.Widget, labels string, chosen string) {
 	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(d))), cgo.GtkDropDownGetType()) {
 		w := d
-		drop__l0 := (cgo.DropDown)(unsafe.Pointer(w))
+		drop := (cgo.DropDown)(unsafe.Pointer(w))
 		var notify int = cgo.GSignalLookup("notify", cgo.GObjectGetType())
 		var selected int = cgo.GQuarkFromString("selected")
 		cgo.GSignalHandlersBlockMatched(cgo.Pointer(w), 3, notify, selected, nil, nil, nil)
 		split := _labelsOf(labels)
-		if !_holds(cgo.GtkDropDownGetModel(drop__l0), split) {
+		if !_holds(cgo.GtkDropDownGetModel(drop), split) {
 			made := cgo.GtkStringListNew(nil)
 			for _, s := range split {
 				cgo.GtkStringListAppend(made, s)
 			}
-			cgo.GtkDropDownSetModel(drop__l0, snglSome((cgo.Model)(unsafe.Pointer(made))))
+			cgo.GtkDropDownSetModel(drop, snglSome((cgo.Model)(unsafe.Pointer(made))))
 			cgo.GObjectUnref(cgo.Pointer(made))
 		}
 		var at int = 4294967295
@@ -6324,7 +6364,7 @@ func OfferChoices(d cgo.Widget, labels string, chosen string) {
 			}
 			i -= 1
 		}
-		cgo.GtkDropDownSetSelected(drop__l0, int(at))
+		cgo.GtkDropDownSetSelected(drop, int(at))
 		cgo.GSignalHandlersUnblockMatched(cgo.Pointer(w), 3, notify, selected, nil, nil, nil)
 	}
 }
@@ -6341,8 +6381,8 @@ func DropDownLabel(d cgo.Widget) string {
 
 func SelectLabel(d cgo.Widget, label string) {
 	w := d
-	drop__l0 := (cgo.DropDown)(unsafe.Pointer(w))
-	m__l0 := cgo.GtkDropDownGetModel(drop__l0)
+	drop := (cgo.DropDown)(unsafe.Pointer(w))
+	m__l0 := cgo.GtkDropDownGetModel(drop)
 	if m__l0 != nil {
 		if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer((*(m__l0)))), cgo.GtkStringListGetType()) {
 			var n int = int(cgo.GListModelGetNItems((*(m__l0))))
@@ -6350,7 +6390,7 @@ func SelectLabel(d cgo.Widget, label string) {
 			for i < n {
 				if cgo.GtkStringListGetString((cgo.StringList)(unsafe.Pointer((*(m__l0)))), int(i)) == label {
 					cgo.GObjectRef(cgo.Pointer(w))
-					cgo.GtkDropDownSetSelected(drop__l0, int(i))
+					cgo.GtkDropDownSetSelected(drop, int(i))
 					cgo.GObjectUnref(cgo.Pointer(w))
 					return
 				}
@@ -6361,14 +6401,14 @@ func SelectLabel(d cgo.Widget, label string) {
 }
 
 func SelectDay(cal cgo.Widget, y int, m__l0 int, d int) {
-	day__l0 := cgo.GDateTimeNewUtc(y, m__l0, d, 0, 0, 0.0)
-	if day__l0 != nil {
+	day := cgo.GDateTimeNewUtc(y, m__l0, d, 0, 0, 0.0)
+	if day != nil {
 		w := cal
 		var id int = cgo.GSignalLookup("day-selected", cgo.GtkCalendarGetType())
 		cgo.GSignalHandlersBlockMatched(cgo.Pointer(w), 1, id, 0, nil, nil, nil)
-		cgo.SnglCalendarSelectDate(w, (*(day__l0)))
+		cgo.SnglCalendarSelectDate(w, (*(day)))
 		cgo.GSignalHandlersUnblockMatched(cgo.Pointer(w), 1, id, 0, nil, nil, nil)
-		cgo.GDateTimeUnref((*(day__l0)))
+		cgo.GDateTimeUnref((*(day)))
 	}
 }
 
@@ -6391,9 +6431,9 @@ func ParseDate(s string) *time.Time {
 
 func _rtCalendarDay(c cgo.Widget) string {
 	t := cgo.GtkCalendarGetDate((cgo.Calendar)(unsafe.Pointer(c)))
-	day__l0 := ((((_padded(cgo.GDateTimeGetYear(t), 4) + "-") + _padded(cgo.GDateTimeGetMonth(t), 2)) + "-") + _padded(cgo.GDateTimeGetDayOfMonth(t), 2))
+	day := ((((_padded(cgo.GDateTimeGetYear(t), 4) + "-") + _padded(cgo.GDateTimeGetMonth(t), 2)) + "-") + _padded(cgo.GDateTimeGetDayOfMonth(t), 2))
 	cgo.GDateTimeUnref(t)
-	return day__l0
+	return day
 }
 
 func SetEntryText(e cgo.Widget, text string) {
@@ -6569,7 +6609,7 @@ func _appActivated(app cgo.Application, build func()) {
 		_toplevelShow(box)
 		i += 1
 	}
-	__effects0_settle()
+	__after_sngl_platform_gtk4__appActivated()
 }
 
 func _onSignal(data cgo.Pointer) bool {
@@ -6821,7 +6861,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-key"))
 	if k == nil {
-		__effects0_settle()
+		__after_sngl_platform_gtk4__hear()
 		return false
 	}
 	outer := m._heard
@@ -6830,7 +6870,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 	run()
 	stopped := m._heard.Stopped
 	m._heard = outer
-	__effects0_settle()
+	__after_sngl_platform_gtk4__hear()
 	return stopped
 }
 
@@ -7133,7 +7173,7 @@ func _toplevelAttach(box cgo.Widget) {
 			}
 		}
 	}
-	__effects0_settle()
+	__after_sngl_platform_gtk4__toplevelAttach()
 }
 
 func _wrapNew(box cgo.Widget) cgo.Widget {
@@ -8852,6 +8892,38 @@ func __effects0_settle() {
 	}
 }
 
+func __after_sngl_platform_gtk4_commit__inst0() {
+	__effects0_settle()
+}
+
+func __after_sngl_platform_gtk4__hold() {
+	__effects0_settle()
+}
+
+func __after_sngl_platform_gtk4__present() {
+	__effects0_settle()
+}
+
+func __after_sngl_platform_gtk4__reset() {
+	__effects0_settle()
+}
+
+func __after_sngl_platform_gtk4__toplevelDetach() {
+	__effects0_settle()
+}
+
+func __after_sngl_platform_gtk4__appActivated() {
+	__effects0_settle()
+}
+
+func __after_sngl_platform_gtk4__hear() {
+	__effects0_settle()
+}
+
+func __after_sngl_platform_gtk4__toplevelAttach() {
+	__effects0_settle()
+}
+
 func __snglTeardown() {
 	m.__effects0_torn = true
 	__effect0_teardown()
@@ -9094,6 +9166,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/c/gtk4 --
-pass sha256:8948e7845974a31a452530832534b377
+pass sha256:d8e12c3f3fa3f7cf206d43f74879546f
 -- run/go/gtk4 --
-pass sha256:0b5df50ec3419bcce00aa9db8aa4a91d
+pass sha256:d350da4b9fcbaddecf635f7021bf9007

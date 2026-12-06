@@ -902,10 +902,12 @@ func _init() {
 
 func _hold() {
 	m._holding = true
+	__after_sngl_platform_gtk4__hold()
 }
 
 func _present() {
 	m._holding = false
+	__after_sngl_platform_gtk4__present()
 }
 
 func _run() int {
@@ -929,6 +931,7 @@ func _reset() {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__reset()
 }
 
 func _captureWindow(width int, height int) *cgo.Widget {
@@ -1095,6 +1098,7 @@ func _toplevelDetach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelDetach()
 }
 
 func _toplevelCreate(box cgo.Widget) {
@@ -1295,6 +1299,7 @@ func _appActivated(app cgo.Application, build func()) {
 		_toplevelShow(box)
 		i += 1
 	}
+	__after_sngl_platform_gtk4__appActivated()
 }
 
 func _onSignal(data cgo.Pointer) bool {
@@ -1483,6 +1488,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-key"))
 	if k == nil {
+		__after_sngl_platform_gtk4__hear()
 		return false
 	}
 	outer := m._heard
@@ -1491,6 +1497,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 	run()
 	stopped := m._heard.Stopped
 	m._heard = outer
+	__after_sngl_platform_gtk4__hear()
 	return stopped
 }
 
@@ -1793,6 +1800,7 @@ func _toplevelAttach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelAttach()
 }
 
 func _wrapNew(box cgo.Widget) cgo.Widget {
@@ -2786,11 +2794,11 @@ func _keyName(keyval int, state int) string {
 }
 
 func _barApplyTo(box cgo.Widget, win cgo.Window) {
-	var entries__l0 int = _entriesFrom(cgo.GtkWidgetGetFirstChild(box))
+	var entries int = _entriesFrom(cgo.GtkWidgetGetFirstChild(box))
 	canBack := (_backFrom(cgo.GtkWidgetGetFirstChild(box)) != nil)
 	if cgo.Data((cgo.Object)(unsafe.Pointer(box)), "sngl-header-decided") == nil {
 		cgo.GObjectSetData((cgo.Object)(unsafe.Pointer(box)), "sngl-header-decided", cgo.Pointer(box))
-		if (entries__l0 > 0) || canBack {
+		if (entries > 0) || canBack {
 			made := cgo.GtkHeaderBarNew()
 			_setBarPart(box, "sngl-header", made)
 			cgo.GtkWindowSetTitlebar(win, made)
@@ -2820,7 +2828,7 @@ func _barApplyTo(box cgo.Widget, win cgo.Window) {
 	}
 	menu := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-header-menu")
 	if menu != nil {
-		cgo.SetVisible((*(menu)), (entries__l0 > 0))
+		cgo.SetVisible((*(menu)), (entries > 0))
 	}
 }
 
@@ -3291,6 +3299,34 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 	return ((ga > gb) || ((ga == gb) && (a > b)))
 }
 
+func __after_sngl_platform_gtk4__hold() {
+	return
+}
+
+func __after_sngl_platform_gtk4__present() {
+	return
+}
+
+func __after_sngl_platform_gtk4__reset() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelDetach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__appActivated() {
+	return
+}
+
+func __after_sngl_platform_gtk4__hear() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelAttach() {
+	return
+}
+
 func __n0_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
 	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
@@ -3477,6 +3513,6 @@ pass sha256:a117a3fa15e0299914bab6a3b9eb968c
 -- run/go/fyne --
 pass sha256:887aa3dea6640e7b8ae02eb75e3d38db
 -- run/go/gtk4 --
-pass sha256:20f3664f71b4f27b4590bc23243232c5
+pass sha256:3f1dd068d5e28813b531dcea0d5bb5ce
 -- run/none/html --
 pass sha256:2608b26bd2bc03c32f990746024e9d6e

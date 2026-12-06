@@ -96,7 +96,7 @@ func InstanceReads(pkg *ir.Package) []InstanceRead {
 func runtimeInstances(pkg *ir.Package) map[string]*ir.Component {
 	out := map[string]*ir.Component{}
 	_ = ir.Walk(pkg, func(n ir.Node) error {
-		if ni, ok := n.(*ir.NodeInst); ok && ni.ID != "" && ni.Component.In(pkg) != nil && ni.Component.In(pkg).RuntimeInstance {
+		if ni, ok := n.(*ir.NodeInst); ok && ni.ID != "" && ni.Component.In(pkg) != nil && ir.RuntimeInstance(pkg, ni.Component.In(pkg)) {
 			out[ni.ID] = ni.Component.In(pkg)
 			return nil
 		}
@@ -106,7 +106,7 @@ func runtimeInstances(pkg *ir.Package) map[string]*ir.Component {
 		}
 		id := IdentBareName(c.Args[0].Value)
 		if t := c.Args[0].Value.ExprType(); id != "" && t != nil && t.Kind == ir.TypeComponent {
-			if comp, ok := t.Decl.In(pkg).(*ir.Component); ok && comp.RuntimeInstance {
+			if comp, ok := t.Decl.In(pkg).(*ir.Component); ok && ir.RuntimeInstance(pkg, comp) {
 				out[id] = comp
 			}
 		}

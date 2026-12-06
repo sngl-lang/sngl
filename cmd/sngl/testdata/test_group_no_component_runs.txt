@@ -176,7 +176,7 @@ sha256:c2d2cdbb22af981c383de6017b42dcd8
   ]
 }
 -- testrun/gtk4/go/built.sngl/_/1 --
-sha256:3993392929784fffe8232191f224edb4
+sha256:1fcd112d10e81594bdc6632b9ed9c3fd
 {
   "results": [
     {
@@ -186,7 +186,7 @@ sha256:3993392929784fffe8232191f224edb4
   ]
 }
 -- testrun/gtk4/go/focus.sngl/_/1 --
-sha256:3993392929784fffe8232191f224edb4
+sha256:1fcd112d10e81594bdc6632b9ed9c3fd
 {
   "results": [
     {
@@ -196,7 +196,7 @@ sha256:3993392929784fffe8232191f224edb4
   ]
 }
 -- testrun/gtk4/go/focus.sngl/panel/1 --
-sha256:4832cae51d8661fce2889cff37dc464c
+sha256:9cf0df7ac05170cac9b19202eabd1d71
 {
   "results": [
     {

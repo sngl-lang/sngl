@@ -178,9 +178,11 @@ func (b *Build) installOverlay(o Overlay) {
 	}
 }
 
-// pickOverrides is the entries of an overlay's override map a build installs:
-// this target's, its declarations the build's shells, and every other empty,
-// as cloneOverride keeps them.
+// pickOverrides is the entry of an overlay's override map a build installs:
+// this target's, its declarations the build's shells. Another target's is
+// not held, even empty: which targets a program's packages override a library
+// declaration for is the program's, and the declaration's map then read
+// differently for two programs of one target.
 func (b *Build) pickOverrides(m map[string]Override, key string) map[string]Override {
 	if len(m) == 0 {
 		return nil
@@ -188,7 +190,6 @@ func (b *Build) pickOverrides(m map[string]Override, key string) map[string]Over
 	out := make(map[string]Override, len(m))
 	for k, ov := range m {
 		if key == "" || k != key {
-			out[k] = Override{}
 			continue
 		}
 		tmp := reflect.New(reflect.TypeFor[Override]()).Elem()

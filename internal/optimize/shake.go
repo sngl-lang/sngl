@@ -220,7 +220,7 @@ func promoteForeignStructs(pkg *ir.Package) error {
 	// A component built at run time takes what its body read as props, and its
 	// constructor spells each one's type as a signature does.
 	for _, c := range pkg.Components {
-		if c != nil && c.RuntimeInstance {
+		if c != nil && ir.RuntimeInstance(pkg, c) {
 			for _, p := range c.Props {
 				if !namesBuiltinStruct(pkg, p.Type) {
 					want(p.Type)

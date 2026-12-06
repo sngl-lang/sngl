@@ -538,7 +538,7 @@ func testACanvasPaintsTheFile(t test.Test, c main) {
     t.snapshot("canvas")
 }
 -- testrun/win32/c/controls.sngl/main/1 --
-sha256:f872b04b4891bf32283a2ee2356e5537
+sha256:6e5099eebaf9df416ee94dede77eb283
 {
   "results": [
     {
@@ -563,7 +563,7 @@ sha256:f872b04b4891bf32283a2ee2356e5537
   }
 }
 -- testrun/win32/c/data.sngl/main/1 --
-sha256:124aa5b3e30e5a3d1308b8701a2f72c1
+sha256:c782d24c296acfa9ac9287aa7cf02955
 {
   "results": [
     {
@@ -588,7 +588,7 @@ sha256:124aa5b3e30e5a3d1308b8701a2f72c1
   }
 }
 -- testrun/win32/c/image.sngl/main/1 --
-sha256:b8d24990e2d87d4e051c8240ce23706e
+sha256:f8907bf42ad17b7a96287f9bffcf5b4e
 {
   "results": [
     {
@@ -614,7 +614,7 @@ sha256:b8d24990e2d87d4e051c8240ce23706e
   }
 }
 -- testrun/win32/c/layout.sngl/main/1 --
-sha256:96391d24980b6e0cbc88feef9a5a93c7
+sha256:4f851b307ec248f24f6564a94b359ff9
 {
   "results": [
     {
@@ -632,7 +632,7 @@ sha256:96391d24980b6e0cbc88feef9a5a93c7
   }
 }
 -- testrun/win32/c/menus.sngl/_/1 --
-sha256:c1c039348b5af8bed646742fea445e37
+sha256:9a85260b524b513feb44e1e1feb5c452
 {
   "results": [
     {
@@ -642,7 +642,7 @@ sha256:c1c039348b5af8bed646742fea445e37
   ]
 }
 -- testrun/win32/c/menus.sngl/main/1 --
-sha256:a0b28629bff2f24c4d7a197f52d67bd7
+sha256:d91bf1f913b4e6b9978c6c490df16ca8
 {
   "results": [
     {
@@ -660,7 +660,7 @@ sha256:a0b28629bff2f24c4d7a197f52d67bd7
   }
 }
 -- testrun/win32/c/panels.sngl/main/1 --
-sha256:ddcf17de6e8c6bbe4ef198e01f8b1b3a
+sha256:360e9bb87446230eaaac3d63a7c3c29b
 {
   "results": [
     {
@@ -686,7 +686,7 @@ sha256:ddcf17de6e8c6bbe4ef198e01f8b1b3a
   }
 }
 -- testrun/win32/go/controls.sngl/main/1 --
-sha256:1462a5ef7a512baedac9398060bfe5c2
+sha256:ae926a00c689dfa7e668d2ef89caec58
 {
   "results": [
     {
@@ -708,7 +708,7 @@ sha256:1462a5ef7a512baedac9398060bfe5c2
   ]
 }
 -- testrun/win32/go/data.sngl/main/1 --
-sha256:3e3f9f7224011a0d93a0ed6d28b06a6b
+sha256:00c20ebed3208f3f97477d1f1b63aa87
 {
   "results": [
     {
@@ -730,7 +730,7 @@ sha256:3e3f9f7224011a0d93a0ed6d28b06a6b
   ]
 }
 -- testrun/win32/go/image.sngl/main/1 --
-sha256:7697f75a9ca115d0d727cff2ce52b817
+sha256:cfb817d9f0ff9eadc88c9153ac09f6bd
 {
   "results": [
     {
@@ -752,7 +752,7 @@ sha256:7697f75a9ca115d0d727cff2ce52b817
   ]
 }
 -- testrun/win32/go/layout.sngl/main/1 --
-sha256:7b80858eccc28166b9f25ec198c9c7c6
+sha256:997ab16467e7d1a199a27f3af46857a1
 {
   "results": [
     {
@@ -766,7 +766,7 @@ sha256:7b80858eccc28166b9f25ec198c9c7c6
   ]
 }
 -- testrun/win32/go/menus.sngl/_/1 --
-sha256:b209f6181f851412e282ef5c298e0739
+sha256:fb163bdf7f533796111cd210fc7711fb
 {
   "results": [
     {
@@ -776,7 +776,7 @@ sha256:b209f6181f851412e282ef5c298e0739
   ]
 }
 -- testrun/win32/go/menus.sngl/main/1 --
-sha256:7c65cef57552dd5845cdc5b756b1e83f
+sha256:209aa99864b294ce9bd8753add8d7c89
 {
   "results": [
     {
@@ -790,7 +790,7 @@ sha256:7c65cef57552dd5845cdc5b756b1e83f
   ]
 }
 -- testrun/win32/go/panels.sngl/main/1 --
-sha256:8d48549112d58f863d1d4f9687c08397
+sha256:0dbcdc6543487089d85e5c3ec656ce20
 {
   "results": [
     {

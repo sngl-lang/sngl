@@ -64,7 +64,7 @@ func TestSlotChildInstancesReachesSlotContent(t *testing.T) {
 		if len(inst.Component.In(pkg).Stmts) != 1 || inst.Component.In(pkg).Stmts[0] != where.row {
 			t.Errorf("%s: synthesized component does not hold the row", where.name)
 		}
-		if !inst.Component.In(pkg).RuntimeInstance {
+		if !ir.RuntimeInstance(pkg, inst.Component.In(pkg)) {
 			t.Errorf("%s: synthesized component is not a runtime instance", where.name)
 		}
 	}

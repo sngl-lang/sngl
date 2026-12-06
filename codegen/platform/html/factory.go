@@ -100,7 +100,7 @@ func (g *htmlGen) pageOwnsFunc(fn *ir.Func) bool {
 // component one shared list and one shared parent, which is the same
 // everything-is-a-singleton mistake the factory exists to fix.
 func (g *htmlGen) isInstanceComponent(c *ir.Component) bool {
-	return c != nil && c != g.rootComp && c.RuntimeInstance
+	return c != nil && c != g.rootComp && ir.RuntimeInstance(g.pkg, c)
 }
 
 // adoptElemDecl recovers the raw-element declaration from a factory's lowered

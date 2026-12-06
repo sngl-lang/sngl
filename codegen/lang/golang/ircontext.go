@@ -67,7 +67,7 @@ type GoIRContext struct {
 	// InstanceRecords says the host emits a component the build could not
 	// inline as a record with a ctor of its own, rather than as a render
 	// method on its Model. Set by the platform, because nothing in the IR
-	// distinguishes the two: ir.Component.RuntimeInstance is stamped by the
+	// distinguishes the two: ir.RuntimeInstance(pkg, ir.Component) is stamped by the
 	// inliner for every target, and whether that becomes a record is the
 	// target's answer (see lower.hasInstanceRuntime).
 	InstanceRecords bool
@@ -1476,7 +1476,7 @@ func (gc *GoIRContext) evalCreateComponent(n *ir.Call) (string, bool) {
 	// A host that builds the component as a record calls the record's ctor,
 	// which is a free function: there is no receiver to reach it through, and
 	// the instance it returns is what the caller holds.
-	if gc.InstanceRecords && comp.RuntimeInstance {
+	if gc.InstanceRecords && ir.RuntimeInstance(gc.Ctx.Pkg, comp) {
 		pargs = append([]string{gc.ModelRef()}, pargs...)
 		return ComponentInstanceCtor(comp.Name) + "(" + strings.Join(pargs, ", ") + ")", true
 	}

@@ -65,7 +65,7 @@ func lowerInstanceSlots(pkg *ir.Package, _ Features, _ Options) error {
 		droppable: map[*ir.Component]bool{},
 	}
 	for _, c := range pkg.Components {
-		if c != nil && c.RuntimeInstance && hasRealComponentBody(c) {
+		if c != nil && ir.RuntimeInstance(st.pkg, c) && hasRealComponentBody(c) {
 			st.template[c] = deepCloneStmts(c.Stmts)
 			st.queue = append(st.queue, c)
 		}
@@ -109,7 +109,7 @@ func (st *instanceSlots) specializeIn(root any) error {
 
 func wantsCopy(pkg *ir.Package, n *ir.NodeInst) bool {
 	c := n.Component.In(pkg)
-	if c == nil || !c.RuntimeInstance || !hasRealComponentBody(c) {
+	if c == nil || !ir.RuntimeInstance(pkg, c) || !hasRealComponentBody(c) {
 		return false
 	}
 	return len(n.Slots) > 0 || len(n.Children) > 0 && c.RestSlot() != nil
@@ -321,7 +321,7 @@ func declaredWithin(stmts []ir.Stmt) map[ir.Symbol]bool {
 func cloneComponent(pkg *ir.Package, comp *ir.Component, name string, body []ir.Stmt) *ir.Component {
 	out := *comp
 	out.Name = name
-	out.RuntimeInstance = true
+	ir.MarkRuntimeInstance(pkg, &out)
 	syms := map[ir.Symbol]ir.Symbol{}
 
 	out.Vars = make([]*ir.Var, len(comp.Vars))

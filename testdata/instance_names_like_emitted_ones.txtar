@@ -836,10 +836,12 @@ func _init() {
 
 func _hold() {
 	m._holding = true
+	__after_sngl_platform_gtk4__hold()
 }
 
 func _present() {
 	m._holding = false
+	__after_sngl_platform_gtk4__present()
 }
 
 func _run() int {
@@ -863,6 +865,7 @@ func _reset() {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__reset()
 }
 
 func _captureWindow(width int, height int) *cgo.Widget {
@@ -984,6 +987,7 @@ func _toplevelDetach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelDetach()
 }
 
 func _toplevelCreate(box cgo.Widget) {
@@ -1231,6 +1235,7 @@ func _appActivated(app cgo.Application, build func()) {
 		_toplevelShow(box)
 		i += 1
 	}
+	__after_sngl_platform_gtk4__appActivated()
 }
 
 func _onSignal(data cgo.Pointer) bool {
@@ -1434,20 +1439,20 @@ func _watchParent(w cgo.Widget) {
 }
 
 func _lookPlace(w cgo.Widget) {
-	parent__l0 := cgo.ParentOf(w)
+	parent := cgo.ParentOf(w)
 	var mainAxis int = -1
 	var cross int = 0
-	if parent__l0 != nil {
-		if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer((*(parent__l0))))), cgo.GtkOrientableGetType()) {
+	if parent != nil {
+		if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer((*(parent))))), cgo.GtkOrientableGetType()) {
 			var __lt0 int
-			if int(_boxAxis((*(parent__l0)))) == 0 {
+			if int(_boxAxis((*(parent)))) == 0 {
 				__lt0 = 0
 			} else {
 				__lt0 = 1
 			}
 			mainAxis = __lt0
 		}
-		cross = _lookOf((*(parent__l0))).Cross
+		cross = _lookOf((*(parent))).Cross
 	}
 	if func(h any) *_LookState {
 		if v, ok := h.(_LookState); ok {
@@ -1460,13 +1465,13 @@ func _lookPlace(w cgo.Widget) {
 			_restoreExpand(w)
 		}
 		g := _lookOf(w)
-		if (((g.Grow > 0.0) && (mainAxis >= 0)) && (g.GrowAxis < 0)) && (parent__l0 != nil) {
+		if (((g.Grow > 0.0) && (mainAxis >= 0)) && (g.GrowAxis < 0)) && (parent != nil) {
 			g.GrowAxis = mainAxis
 			g.Expand0 = _expand(w, mainAxis)
 			g.ExpandSet0 = _expandSet(w, mainAxis)
 			_setLookState(w, g)
 			_setExpand(w, mainAxis, true)
-			_pin((*(parent__l0)), w, mainAxis)
+			_pin((*(parent)), w, mainAxis)
 		}
 	}
 	l := _lookOf(w)
@@ -1695,6 +1700,7 @@ func _toplevelAttach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelAttach()
 }
 
 func _wrapNew(box cgo.Widget) cgo.Widget {
@@ -3163,6 +3169,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-key"))
 	if k == nil {
+		__after_sngl_platform_gtk4__hear()
 		return false
 	}
 	outer := m._heard
@@ -3171,6 +3178,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 	run()
 	stopped := m._heard.Stopped
 	m._heard = outer
+	__after_sngl_platform_gtk4__hear()
 	return stopped
 }
 
@@ -3273,6 +3281,34 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 		gb = 0
 	}
 	return ((ga > gb) || ((ga == gb) && (a > b)))
+}
+
+func __after_sngl_platform_gtk4__hold() {
+	return
+}
+
+func __after_sngl_platform_gtk4__present() {
+	return
+}
+
+func __after_sngl_platform_gtk4__reset() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelDetach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__appActivated() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelAttach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__hear() {
+	return
 }
 
 func Row__new(container string) *Row__inst {
@@ -3696,4 +3732,4 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
 pass sha256:0c54f56668a35b8a3eeec9fd3b7f33bc
 -- run/go/gtk4 --
-pass sha256:9b480988acf078c83a67be721e8412b7
+pass sha256:8ce44ed42b44331ae1005f4cef081d08

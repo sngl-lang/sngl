@@ -50,7 +50,7 @@ sha256:4f22abc19f9077bbc7c471ee480a014f
   "stdout": "bar"
 }
 -- testrun/build/gtk4/go/i3blocks/bar.sngl/1 --
-sha256:de60465721388487ac12b53d0a27a4b8
+sha256:36bb8895e113d37b55c627b400b9964e
 {
   "stdout": "bar"
 }

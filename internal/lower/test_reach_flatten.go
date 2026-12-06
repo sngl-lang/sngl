@@ -229,7 +229,7 @@ func (f *reachFlattener) siteComponent(at *ir.Select, site *ir.NodeInst) (*ir.Co
 	// A library declaration is copied as a program's is: the copy is the
 	// build's, and the declaration every other check reads is left alone.
 	c := cloneComponent(f.pkg, comp, f.names.next(comp.Name, "site"), comp.Stmts)
-	c.RuntimeInstance = comp.RuntimeInstance
+	ir.SetRuntimeInstance(f.pkg, c, ir.RuntimeInstance(f.pkg, comp))
 	c.Frozen = false
 	handles := map[ir.Symbol]ir.Symbol{}
 	_ = ir.Walk(c.Stmts, func(n ir.Node) error {

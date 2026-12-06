@@ -108,7 +108,7 @@ func (st *inlineCompState) componentInstance(n *ir.NodeInst) (*ir.Component, err
 		// renders of the cycle are pointed at their copies here.
 		st.cycles[inst] = true
 		st.keep[inst] = true
-		inst.RuntimeInstance = true
+		ir.MarkRuntimeInstance(st.pkg, inst)
 		var err error
 		_ = ir.Walk(inst, func(nd ir.Node) error {
 			if x, ok := nd.(*ir.NodeInst); ok && err == nil && st.cycles[x.Component.In(st.pkg)] {
@@ -190,10 +190,10 @@ func retypeThis(pkg *ir.Package, inst, c *ir.Component) {
 func (st *inlineCompState) markCycleRuntime(c *ir.Component) {
 	_ = ir.Walk(c, func(nd ir.Node) error {
 		x, ok := nd.(*ir.NodeInst)
-		if !ok || x.Component.In(st.pkg) == nil || !st.cycles[x.Component.In(st.pkg)] || x.Component.In(st.pkg).RuntimeInstance {
+		if !ok || x.Component.In(st.pkg) == nil || !st.cycles[x.Component.In(st.pkg)] || ir.RuntimeInstance(st.pkg, x.Component.In(st.pkg)) {
 			return nil
 		}
-		x.Component.In(st.pkg).RuntimeInstance = true
+		ir.MarkRuntimeInstance(st.pkg, x.Component.In(st.pkg))
 		st.keep[x.Component.In(st.pkg)] = true
 		st.markCycleRuntime(x.Component.In(st.pkg))
 		return nil

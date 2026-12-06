@@ -37,7 +37,8 @@ func lowerCanvasInstances(pkg *ir.Package, _ Features, _ Options) error {
 // handlers are the drawing: they stay in the component, and only the canvas's
 // handlers -- what the program wrote on it -- cross as events.
 func (st *slotChildSynth) synthesizeCanvas(n *ir.NodeInst) *ir.NodeInst {
-	comp := &ir.Component{Name: "__canvas" + strconv.Itoa(st.n), RuntimeInstance: true, Family: ir.RefTo(nodeFamily(st.pkg, n))}
+	comp := &ir.Component{Name: "__canvas" + strconv.Itoa(st.n), Family: ir.RefTo(nodeFamily(st.pkg, n))}
+	ir.MarkRuntimeInstance(st.pkg, comp)
 	st.n++
 	inst := &ir.NodeInst{AST: n.AST, Component: ir.RefTo(comp)}
 	l := newLift(comp, inst)

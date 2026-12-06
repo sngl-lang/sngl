@@ -303,10 +303,12 @@ func _init() {
 
 func _hold() {
 	m._holding = true
+	__after_sngl_platform_gtk4__hold()
 }
 
 func _present() {
 	m._holding = false
+	__after_sngl_platform_gtk4__present()
 }
 
 func _run() int {
@@ -330,6 +332,7 @@ func _reset() {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__reset()
 }
 
 func _captureWindow(width int, height int) *cgo.Widget {
@@ -454,29 +457,29 @@ func _rtCanvasNew() cgo.Widget {
 }
 
 func _rtCanvasSetHeight(c cgo.Widget, height int) {
-	w__l0 := c
-	s := _canvasOf(w__l0)
+	w := c
+	s := _canvasOf(w)
 	s.Height = height
-	_setCanvas(w__l0, s)
-	cgo.GtkDrawingAreaSetContentHeight((cgo.DrawingArea)(unsafe.Pointer(w__l0)), height)
+	_setCanvas(w, s)
+	cgo.GtkDrawingAreaSetContentHeight((cgo.DrawingArea)(unsafe.Pointer(w)), height)
 }
 
 func _rtCanvasSetScaling(c cgo.Widget, mode int) {
-	w__l0 := c
-	s := _canvasOf(w__l0)
+	w := c
+	s := _canvasOf(w)
 	s.Mode = mode
-	_setCanvas(w__l0, s)
-	cgo.SetHexpand(w__l0, (mode != 0))
-	cgo.SetVexpand(w__l0, (mode != 0))
-	cgo.GtkWidgetQueueDraw(w__l0)
+	_setCanvas(w, s)
+	cgo.SetHexpand(w, (mode != 0))
+	cgo.SetVexpand(w, (mode != 0))
+	cgo.GtkWidgetQueueDraw(w)
 }
 
 func _rtCanvasSetWidth(c cgo.Widget, width int) {
-	w__l0 := c
-	s := _canvasOf(w__l0)
+	w := c
+	s := _canvasOf(w)
 	s.Width = width
-	_setCanvas(w__l0, s)
-	cgo.GtkDrawingAreaSetContentWidth((cgo.DrawingArea)(unsafe.Pointer(w__l0)), width)
+	_setCanvas(w, s)
+	cgo.GtkDrawingAreaSetContentWidth((cgo.DrawingArea)(unsafe.Pointer(w)), width)
 }
 
 func _rtCanvasOnPaint(w cgo.Widget, fn func(cgo.CairoContext)) {
@@ -532,6 +535,7 @@ func _toplevelDetach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelDetach()
 }
 
 func _toplevelCreate(box cgo.Widget) {
@@ -625,8 +629,8 @@ func _canvasDraw(area cgo.Widget, cr cgo.CairoContext, pw int, ph int, data cgo.
 		}
 		cgo.CairoScale(cr, sx, sy)
 	}
-	paint__l0 := s.Paint
-	paint__l0(cr)
+	paint := s.Paint
+	paint(cr)
 }
 
 func _canvasOf(w cgo.Widget) _CanvasState {
@@ -666,9 +670,9 @@ func _appAttach(box cgo.Widget) {
 		}
 		var i int = 0
 		for i < int(cgo.GListModelGetNItems((cgo.Model)(unsafe.Pointer((*(ws)))))) {
-			w__l0 := cgo.GListModelGetItem((cgo.Model)(unsafe.Pointer((*(ws)))), int(i))
-			_appAttach((cgo.Widget)(unsafe.Pointer(w__l0)))
-			cgo.GObjectUnref(w__l0)
+			w := cgo.GListModelGetItem((cgo.Model)(unsafe.Pointer((*(ws)))), int(i))
+			_appAttach((cgo.Widget)(unsafe.Pointer(w)))
+			cgo.GObjectUnref(w)
 			i += 1
 		}
 		return
@@ -695,6 +699,7 @@ func _appActivated(app cgo.Application, build func()) {
 		_toplevelShow(box)
 		i += 1
 	}
+	__after_sngl_platform_gtk4__appActivated()
 }
 
 func _onSignal(data cgo.Pointer) bool {
@@ -766,9 +771,9 @@ func _menuApply(box cgo.Widget) {
 }
 
 func _iconRefresh(box cgo.Widget) {
-	source__l0 := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-icon")
-	if source__l0 != nil {
-		_iconApply(box, (*(source__l0)))
+	source := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-icon")
+	if source != nil {
+		_iconApply(box, (*(source)))
 	}
 }
 
@@ -895,6 +900,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-key"))
 	if k == nil {
+		__after_sngl_platform_gtk4__hear()
 		return false
 	}
 	outer := m._heard
@@ -903,6 +909,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 	run()
 	stopped := m._heard.Stopped
 	m._heard = outer
+	__after_sngl_platform_gtk4__hear()
 	return stopped
 }
 
@@ -943,6 +950,7 @@ func _toplevelAttach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelAttach()
 }
 
 func _wrapNew(box cgo.Widget) cgo.Widget {
@@ -1483,6 +1491,34 @@ func _menuEntrySelect(w cgo.Widget) {
 	}
 }
 
+func __after_sngl_platform_gtk4__hold() {
+	return
+}
+
+func __after_sngl_platform_gtk4__present() {
+	return
+}
+
+func __after_sngl_platform_gtk4__reset() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelDetach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__appActivated() {
+	return
+}
+
+func __after_sngl_platform_gtk4__hear() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelAttach() {
+	return
+}
+
 func W_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
 	_rtToplevelSetVisible(m.w, m.visible__inst0)
@@ -1920,7 +1956,7 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/fyne --
 pass sha256:27e45a3819b395d467621c4fabffeec1
 -- run/go/gtk4 --
-pass sha256:95a063ef009413e023c746a39012b2d4
+pass sha256:cb424bdf05272b8cd70431d62bac74a7
 -- run/kotlin/android --
 pass sha256:31b2ceb5c9eef1092aa206692d83a786
 -- run/none/html --

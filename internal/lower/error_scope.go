@@ -62,7 +62,7 @@ func (st *errorScopeState) stmts(stmts []ir.Stmt, scope []*ir.EventHandler) {
 				resolveEscapes(p.Value, scope)
 			}
 			inner := scope
-			if len(inner) > 0 && n.Component.In(st.pkg) != nil && n.Component.In(st.pkg).RuntimeInstance && st.componentEscapes(n.Component.In(st.pkg)) && st.err == nil {
+			if len(inner) > 0 && n.Component.In(st.pkg) != nil && ir.RuntimeInstance(st.pkg, n.Component.In(st.pkg)) && st.componentEscapes(n.Component.In(st.pkg)) && st.err == nil {
 				st.err = ir.Decline("", "%s: a raise in %s cannot reach the @error around this instance: %s is built at run time here, so its body is shared by every instance and answers only to the boundaries it writes itself", ir.StmtPos(n), n.Component.In(st.pkg).Name, n.Component.In(st.pkg).Name)
 			}
 			st.stmts(n.Children, inner)

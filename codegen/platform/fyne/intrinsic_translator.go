@@ -545,7 +545,7 @@ func (t *fyneTranslator) OnCreateComponent(ctx context.Context, id string, call 
 // this host builds one, and the widget the render returned when it does not.
 func (t *fyneTranslator) instanceGoType(call *ir.Call) string {
 	if t.gc.InstanceRecords {
-		if comp := golang.CreateComponentTarget(t.gc.Ctx.Pkg, call); comp != nil && comp.RuntimeInstance {
+		if comp := golang.CreateComponentTarget(t.gc.Ctx.Pkg, call); comp != nil && ir.RuntimeInstance(t.gc.Ctx.Pkg, comp) {
 			return "*" + golang.ComponentInstanceType(comp.Name)
 		}
 	}

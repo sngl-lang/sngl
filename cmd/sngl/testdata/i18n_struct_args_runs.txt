@@ -93,7 +93,7 @@ sha256:5eda306efdd24aee3818d0c9aa7bf8c5
   ]
 }
 -- testrun/gtk4/c/app.sngl/Greeter/1 --
-sha256:6e0cb22796c5c81062ee323f23afb1f0
+sha256:59ac698f1c5452d2884ebffa71e6c0a9
 {
   "results": [
     {
@@ -137,7 +137,7 @@ sha256:c73cf209e52f1910488e29af90694620
   ]
 }
 -- testrun/win32/c/app.sngl/Greeter/1 --
-sha256:50dc78094036be7b0ae3c11c12789a02
+sha256:8414b303cd3917b9b3dd0e3a12900860
 {
   "results": [
     {

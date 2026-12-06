@@ -873,10 +873,12 @@ func _init() {
 
 func _hold() {
 	m._holding = true
+	__after_sngl_platform_gtk4__hold()
 }
 
 func _present() {
 	m._holding = false
+	__after_sngl_platform_gtk4__present()
 }
 
 func _run() int {
@@ -900,6 +902,7 @@ func _reset() {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__reset()
 }
 
 func _captureWindow(width int, height int) *cgo.Widget {
@@ -999,6 +1002,7 @@ func _toplevelDetach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelDetach()
 }
 
 func _toplevelCreate(box cgo.Widget) {
@@ -1153,8 +1157,8 @@ func ParseDate(s string) *time.Time {
 	}
 	var y int = snglopt.Or(snglparse.Int(string([]rune(s)[0:4]), 10), 0)
 	var m__l0 int = snglopt.Or(snglparse.Int(string([]rune(s)[5:7]), 10), 0)
-	var d__l0 int = snglopt.Or(snglparse.Int(string([]rune(s)[8:10]), 10), 0)
-	if (((m__l0 < 1) || (m__l0 > 12)) || (d__l0 < 1)) || (d__l0 > _daysIn(y, m__l0)) {
+	var d int = snglopt.Or(snglparse.Int(string([]rune(s)[8:10]), 10), 0)
+	if (((m__l0 < 1) || (m__l0 > 12)) || (d < 1)) || (d > _daysIn(y, m__l0)) {
 		return unset
 	}
 	return snglSome(mustParseDate(s))
@@ -1224,6 +1228,7 @@ func _appActivated(app cgo.Application, build func()) {
 		_toplevelShow(box)
 		i += 1
 	}
+	__after_sngl_platform_gtk4__appActivated()
 }
 
 func _onSignal(data cgo.Pointer) bool {
@@ -1651,6 +1656,7 @@ func _toplevelAttach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelAttach()
 }
 
 func _wrapNew(box cgo.Widget) cgo.Widget {
@@ -3155,6 +3161,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-key"))
 	if k == nil {
+		__after_sngl_platform_gtk4__hear()
 		return false
 	}
 	outer := m._heard
@@ -3163,6 +3170,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 	run()
 	stopped := m._heard.Stopped
 	m._heard = outer
+	__after_sngl_platform_gtk4__hear()
 	return stopped
 }
 
@@ -3265,6 +3273,34 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 		gb = 0
 	}
 	return ((ga > gb) || ((ga == gb) && (a > b)))
+}
+
+func __after_sngl_platform_gtk4__hold() {
+	return
+}
+
+func __after_sngl_platform_gtk4__present() {
+	return
+}
+
+func __after_sngl_platform_gtk4__reset() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelDetach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__appActivated() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelAttach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__hear() {
+	return
 }
 
 func __effect0_mount() {
@@ -3635,7 +3671,7 @@ pass sha256:0e5d3bde90387405c0880c64604e4bf2
 -- run/go/fyne --
 pass sha256:7e016edb83723b14def494ccfd9417d3
 -- run/go/gtk4 --
-pass sha256:216135a222c61102a9f1eb78374ac953
+pass sha256:1a29c7eba8d8d52a81958df6601f6e19
 -- run/kotlin/android --
 pass sha256:fd038e8df43a6057cfd3e504ac945be0
 -- run/none/html --

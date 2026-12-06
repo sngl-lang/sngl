@@ -176,7 +176,7 @@ func (st *slotChildSynth) readsCells(e ir.Expr) bool {
 func runtimeProps(pkg *ir.Package, root *ir.Component) map[ir.Symbol]bool {
 	out := map[ir.Symbol]bool{}
 	for _, c := range pkg.Components {
-		if c == nil || c == root || !c.RuntimeInstance {
+		if c == nil || c == root || !ir.RuntimeInstance(pkg, c) {
 			continue
 		}
 		for _, p := range c.Props {

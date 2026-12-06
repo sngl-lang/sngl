@@ -980,10 +980,12 @@ func _init() {
 
 func _hold() {
 	m._holding = true
+	__after_sngl_platform_gtk4__hold()
 }
 
 func _present() {
 	m._holding = false
+	__after_sngl_platform_gtk4__present()
 }
 
 func _run() int {
@@ -1007,6 +1009,7 @@ func _reset() {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__reset()
 }
 
 func _captureWindow(width int, height int) *cgo.Widget {
@@ -1167,6 +1170,7 @@ func _toplevelDetach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelDetach()
 }
 
 func _toplevelCreate(box cgo.Widget) {
@@ -1367,6 +1371,7 @@ func _appActivated(app cgo.Application, build func()) {
 		_toplevelShow(box)
 		i += 1
 	}
+	__after_sngl_platform_gtk4__appActivated()
 }
 
 func _onSignal(data cgo.Pointer) bool {
@@ -1414,10 +1419,10 @@ func _keysWatch(win cgo.Widget) {
 	cgo.GtkEventControllerSetPropagationPhase(c, 1)
 	cgo.ConnectKeyPressed(cgo.Pointer(c), "key-pressed", _keysPressed, cgo.Pointer(win), 0)
 	cgo.GtkWidgetAddController(win, c)
-	b__l0 := cgo.GtkEventControllerKeyNew()
-	cgo.GtkEventControllerSetPropagationPhase(b__l0, 2)
-	cgo.ConnectKeyBack(cgo.Pointer(b__l0), "key-pressed", _keysBack, cgo.Pointer(win), 0)
-	cgo.GtkWidgetAddController(win, b__l0)
+	b := cgo.GtkEventControllerKeyNew()
+	cgo.GtkEventControllerSetPropagationPhase(b, 2)
+	cgo.ConnectKeyBack(cgo.Pointer(b), "key-pressed", _keysBack, cgo.Pointer(win), 0)
+	cgo.GtkWidgetAddController(win, b)
 }
 
 func _menuApply(box cgo.Widget) {
@@ -1489,21 +1494,21 @@ func _slotHost(w cgo.Widget) cgo.Widget {
 	if (!cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkWidgetGetType()) || cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkBoxGetType())) || cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkStackGetType()) {
 		return w
 	}
-	b__l0 := _slotBox(w)
-	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(b__l0)))), cgo.GtkWidgetGetType()) {
-		return b__l0
+	b := _slotBox(w)
+	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(b)))), cgo.GtkWidgetGetType()) {
+		return b
 	}
 	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkScrolledWindowGetType()) {
-		cgo.ScrolledSetBox((cgo.PGtkScrolledWindow)(unsafe.Pointer(w)), b__l0)
+		cgo.ScrolledSetBox((cgo.PGtkScrolledWindow)(unsafe.Pointer(w)), b)
 	} else {
 		if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkFrameGetType()) {
-			cgo.FrameSetChild((cgo.PGtkFrame)(unsafe.Pointer(w)), b__l0)
+			cgo.FrameSetChild((cgo.PGtkFrame)(unsafe.Pointer(w)), b)
 		} else {
 			if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkButtonGetType()) {
-				cgo.ButtonSetChild((cgo.PGtkButton)(unsafe.Pointer(w)), b__l0)
+				cgo.ButtonSetChild((cgo.PGtkButton)(unsafe.Pointer(w)), b)
 			} else {
 				if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkWindowGetType()) {
-					cgo.WindowSetChild((cgo.Window)(unsafe.Pointer(w)), b__l0)
+					cgo.WindowSetChild((cgo.Window)(unsafe.Pointer(w)), b)
 				} else {
 					cgo.GLog(nil, 8, "%s", (("a slot renders into a " + cgo.GTypeNameFromInstance((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))))) + ", which holds no box"))
 					return w
@@ -1511,7 +1516,7 @@ func _slotHost(w cgo.Widget) cgo.Widget {
 			}
 		}
 	}
-	return b__l0
+	return b
 }
 
 func _menuMoved(box cgo.Widget, child cgo.Widget) {
@@ -1555,6 +1560,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-key"))
 	if k == nil {
+		__after_sngl_platform_gtk4__hear()
 		return false
 	}
 	outer := m._heard
@@ -1563,13 +1569,14 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 	run()
 	stopped := m._heard.Stopped
 	m._heard = outer
+	__after_sngl_platform_gtk4__hear()
 	return stopped
 }
 
 func _windowBack(box cgo.Widget) bool {
-	b__l0 := _backFrom(cgo.GtkWidgetGetFirstChild(box))
-	if b__l0 != nil {
-		_backPress((*(b__l0)))
+	b := _backFrom(cgo.GtkWidgetGetFirstChild(box))
+	if b != nil {
+		_backPress((*(b)))
 		return true
 	}
 	return false
@@ -1865,6 +1872,7 @@ func _toplevelAttach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelAttach()
 }
 
 func _wrapNew(box cgo.Widget) cgo.Widget {
@@ -2130,10 +2138,10 @@ func _slotBox(w cgo.Widget) cgo.Widget {
 	if made != nil {
 		return (*(made))
 	}
-	b__l0 := cgo.BoxNew(1, 6)
-	cgo.GObjectRefSink(cgo.Pointer(b__l0))
-	cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-slot-box", cgo.Pointer(b__l0), _unrefData)
-	return b__l0
+	b := cgo.BoxNew(1, 6)
+	cgo.GObjectRefSink(cgo.Pointer(b))
+	cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-slot-box", cgo.Pointer(b), _unrefData)
+	return b
 }
 
 func _entryChanged(w cgo.Widget) {
@@ -2159,14 +2167,14 @@ func _backFrom(c *cgo.Widget) *cgo.Widget {
 }
 
 func _backPress(w cgo.Widget) {
-	b__l0 := func(h any) *_BackState {
+	b := func(h any) *_BackState {
 		if v, ok := h.(_BackState); ok {
 			return &v
 		}
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-back"))
-	if b__l0 != nil {
-		(*(b__l0)).Press()
+	if b != nil {
+		(*(b)).Press()
 	}
 }
 
@@ -3363,6 +3371,34 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 	return ((ga > gb) || ((ga == gb) && (a > b)))
 }
 
+func __after_sngl_platform_gtk4__hold() {
+	return
+}
+
+func __after_sngl_platform_gtk4__present() {
+	return
+}
+
+func __after_sngl_platform_gtk4__reset() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelDetach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__appActivated() {
+	return
+}
+
+func __after_sngl_platform_gtk4__hear() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelAttach() {
+	return
+}
+
 func __n0_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
 	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
@@ -3657,7 +3693,7 @@ pass sha256:7be82b741e561deca85e4f2a06bb61e1
 -- run/go/fyne --
 pass sha256:b9f333b472a31e76fc6c5824a0ff0c3b
 -- run/go/gtk4 --
-pass sha256:f93e9e2eeab4de72b0754148ec9915af
+pass sha256:21eb25a4d23375683507e2cee949c809
 -- run/kotlin/android --
 pass sha256:66e0fcb793473068914ca282c18f38fb
 -- run/none/html --

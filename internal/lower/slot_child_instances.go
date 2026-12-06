@@ -184,10 +184,10 @@ func (st *slotChildSynth) synthesize(n *ir.NodeInst) *ir.NodeInst {
 	st.n++
 	// A member of the family of the node it renders, as any component is.
 	comp := &ir.Component{
-		Name:            "__child" + strconv.Itoa(id),
-		RuntimeInstance: true,
-		Family:          ir.RefTo(nodeFamily(st.pkg, n)),
+		Name:   "__child" + strconv.Itoa(id),
+		Family: ir.RefTo(nodeFamily(st.pkg, n)),
 	}
+	ir.MarkRuntimeInstance(st.pkg, comp)
 
 	inst := &ir.NodeInst{AST: n.AST, Component: ir.RefTo(comp)}
 

@@ -647,10 +647,12 @@ func _init() {
 
 func _hold() {
 	m._holding = true
+	__after_sngl_platform_gtk4__hold()
 }
 
 func _present() {
 	m._holding = false
+	__after_sngl_platform_gtk4__present()
 }
 
 func _run() int {
@@ -674,6 +676,7 @@ func _reset() {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__reset()
 }
 
 func _captureWindow(width int, height int) *cgo.Widget {
@@ -834,6 +837,7 @@ func _toplevelDetach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelDetach()
 }
 
 func _toplevelCreate(box cgo.Widget) {
@@ -1034,6 +1038,7 @@ func _appActivated(app cgo.Application, build func()) {
 		_toplevelShow(box)
 		i += 1
 	}
+	__after_sngl_platform_gtk4__appActivated()
 }
 
 func _onSignal(data cgo.Pointer) bool {
@@ -1222,14 +1227,16 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-key"))
 	if k == nil {
+		__after_sngl_platform_gtk4__hear()
 		return false
 	}
 	outer := m._heard
 	m._heard = _HeardState{Hearing: true, Key: key, Ctrl: ctrl, Alt: alt, Shift: shift, Meta: meta, Editing: editing, Then: then}
-	run__l0 := (*(k)).Run
-	run__l0()
+	run := (*(k)).Run
+	run()
 	stopped := m._heard.Stopped
 	m._heard = outer
+	__after_sngl_platform_gtk4__hear()
 	return stopped
 }
 
@@ -1532,6 +1539,7 @@ func _toplevelAttach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelAttach()
 }
 
 func _wrapNew(box cgo.Widget) cgo.Widget {
@@ -2901,7 +2909,7 @@ func _gridRows(box cgo.Widget, room int, kids []cgo.Widget) _GridRows {
 		}
 		return _GridRows{Widths: widths, Ends: ends}
 	}
-	var run__l0 int = 0
+	var run int = 0
 	for i < n {
 		var minimum int = 0
 		var natural int = 0
@@ -2926,17 +2934,17 @@ func _gridRows(box cgo.Widget, room int, kids []cgo.Widget) _GridRows {
 			w = __lt1
 		}
 		widths = append(widths, w)
-		if ((run__l0 > 0) && (width >= 0)) && (((run__l0 + gap) + w) > width) {
+		if ((run > 0) && (width >= 0)) && (((run + gap) + w) > width) {
 			ends = append(ends, i)
-			run__l0 = 0
+			run = 0
 		}
 		var __lt2 int
-		if run__l0 > 0 {
+		if run > 0 {
 			__lt2 = gap
 		} else {
 			__lt2 = 0
 		}
-		run__l0 += (__lt2 + w)
+		run += (__lt2 + w)
 		i += 1
 	}
 	if n > 0 {
@@ -3028,6 +3036,34 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 		gb = 0
 	}
 	return ((ga > gb) || ((ga == gb) && (a > b)))
+}
+
+func __after_sngl_platform_gtk4__hold() {
+	return
+}
+
+func __after_sngl_platform_gtk4__present() {
+	return
+}
+
+func __after_sngl_platform_gtk4__reset() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelDetach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__appActivated() {
+	return
+}
+
+func __after_sngl_platform_gtk4__hear() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelAttach() {
+	return
 }
 
 func __n0_visible_handler(__visible bool) {
@@ -3127,4 +3163,4 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/bubbletea --
 pass sha256:380bc8107155dd5816bca21623fe6e65
 -- run/go/gtk4 --
-pass sha256:434842f9b6661d23016a501ada569882
+pass sha256:91d1958998cb3a4947baa0d202c9f516

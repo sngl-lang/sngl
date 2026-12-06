@@ -972,7 +972,7 @@ func keyLoopInstances(pkg *ir.Package, stmts []ir.Stmt, loops []*ir.For) {
 			continue
 		}
 		if n, ok := s.(*ir.NodeInst); ok && n.Key == nil && Keyed(loops) &&
-			n.Component.In(pkg) != nil && n.Component.In(pkg).RuntimeInstance && hasRealComponentBody(n.Component.In(pkg)) {
+			n.Component.In(pkg) != nil && ir.RuntimeInstance(pkg, n.Component.In(pkg)) && hasRealComponentBody(n.Component.In(pkg)) {
 			n.Key = CopyIdentity(loops)
 		}
 		for _, b := range ir.ViewBlocks(s) {
@@ -1080,7 +1080,7 @@ func (st *reactivityState) bodyNeedsSlot(stmts []ir.Stmt) bool {
 			return ir.SkipAll
 		case !ok:
 			return nil
-		case n.Component.In(st.pkg) != nil && n.Component.In(st.pkg).RuntimeInstance && hasRealComponentBody(n.Component.In(st.pkg)):
+		case n.Component.In(st.pkg) != nil && ir.RuntimeInstance(st.pkg, n.Component.In(st.pkg)) && hasRealComponentBody(n.Component.In(st.pkg)):
 			found = true
 		}
 		return nil

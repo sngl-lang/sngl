@@ -1586,7 +1586,7 @@ func (st *effectState) finishTeardown() error {
 		for _, fx := range slices.Backward(tears[o]) {
 			body = append(body, callOf(fx.tear))
 		}
-		if o.comp != nil && o.comp.RuntimeInstance {
+		if o.comp != nil && ir.RuntimeInstance(st.pkg, o.comp) {
 			if fn := funcNamed(o.comp.Funcs, TeardownFunc); fn != nil {
 				fn.Block = append(fn.Block, body...)
 				continue
@@ -1839,10 +1839,10 @@ func (st *effectState) groupFor(comp *ir.Component) *effectGroup {
 // A call to an ordinary function needs nothing at the call: its body is a
 // block of its own, and settles before it returns.
 func (st *effectState) injectSettles() {
-	if len(st.byVar) == 0 && len(st.dirtyBy) == 0 && len(st.cellBy) == 0 {
-		return
-	}
+	none := len(st.byVar) == 0 && len(st.dirtyBy) == 0 && len(st.cellBy) == 0
 	blocks := allBlocks(st.pkg)
+	owners := newDeclCounter(st.pkg).owner
+	hooks := map[*ir.Func]int{}
 	// A nested `if`/`for` body inside an *imperative* block is not one of
 	// these: allBlocks descends control flow in a view body and adds each
 	// branch, but an imperative block arrives as one pointer. So the walk
@@ -1872,8 +1872,31 @@ func (st *effectState) injectSettles() {
 		if enters[block] {
 			continue
 		}
+		fn, _ := owners[block].(*ir.Func)
+		lib := settlesByHook(fn)
+		if none && !lib {
+			continue
+		}
 		hit := map[*effectGroup]bool{}
 		st.collectSettled(*block, own, hit)
+		if lib {
+			if !st.writesState(*block, own) {
+				continue
+			}
+			hook := st.settleHook(fn, hooks)
+			for _, g := range st.groups {
+				if hit[g] {
+					hook.Block = append(hook.Block, callOf(g.settle))
+				}
+			}
+			if len(hook.Block) == 0 {
+				// A function with no statements reads as one declared without
+				// a body, which no target writes.
+				hook.Block = []ir.Stmt{&ir.Return{}}
+			}
+			*block = st.settleInto(st.markInto(*block, own), own, []*effectGroup{nil}, true, func(*effectGroup) ir.Stmt { return callOf(hook) })
+			continue
+		}
 		if len(hit) == 0 {
 			*block = st.markInto(*block, own)
 			continue
@@ -1893,6 +1916,61 @@ func (st *effectState) injectSettles() {
 		}
 		*block = st.settleInto(st.markInto(*block, own), own, groups, true, func(g *effectGroup) ir.Stmt { return callOf(g.settle) })
 	}
+}
+
+// settlesByHook reports whether fn is a library function, which settles
+// through a hook rather than by calls of its own.
+//
+// Which scopes a write moves is the program's: a library function writing the
+// state a program's effect is keyed or placed on called that program's
+// `__effects0_settle`, and so was lowered differently for two programs of one
+// target. A hook is the same call in every program -- named for the function
+// alone, placed where the settles went -- and its body is what the build
+// writes: the settles, or nothing.
+func settlesByHook(fn *ir.Func) bool {
+	return fn != nil && fn.PkgPath() != "" && fn.Name != "" && !fn.IsTest && !fn.Synthesized && !strings.HasPrefix(fn.Name, "__")
+}
+
+// writesState reports whether a block writes state an effect could be keyed
+// on, whatever this program's effects are keyed on.
+func (st *effectState) writesState(stmts []ir.Stmt, own map[*[]ir.Stmt]bool) bool {
+	for _, s := range stmts {
+		if len(st.writtenVars(s)) > 0 {
+			return true
+		}
+		for _, b := range nestedBodies(s) {
+			if !own[b] && st.writesState(*b, own) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// settleHook is a new hook for one block of fn, numbered within fn: its body,
+// and each lambda's inside it, is a block of its own.
+func (st *effectState) settleHook(fn *ir.Func, n map[*ir.Func]int) *ir.Func {
+	var name strings.Builder
+	name.WriteString("__after_")
+	for _, r := range fn.PkgPath() {
+		if r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' {
+			name.WriteRune(r)
+		} else {
+			name.WriteByte('_')
+		}
+	}
+	name.WriteByte('_')
+	if recv := fn.RecvName(); recv != "" {
+		name.WriteString(recv + "_")
+	}
+	name.WriteString(fn.Name)
+	if i := n[fn]; i > 0 {
+		name.WriteString("_" + strconv.Itoa(i))
+	}
+	n[fn]++
+	hook := &ir.Func{Name: name.String(), Return: ir.TypVoid, Purity: ir.PurityMutates, Synthesized: true}
+	st.addFunc(&ir.Owner{}, hook)
+	return hook
 }
 
 // markFunc is fx's mark, built on first use.

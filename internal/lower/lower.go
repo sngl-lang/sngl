@@ -375,7 +375,7 @@ func Lower(pkg *ir.Package, feats Features, opts Options) error {
 			// by now that node is a CreateComponent call and not an
 			// ir.NodeInst, so the walk finds nothing and the declaration the
 			// factory is emitted from was being deleted out from under it.
-			return addedSet[c] && !still[c] && !c.RuntimeInstance
+			return addedSet[c] && !still[c] && !ir.RuntimeInstance(pkg, c)
 		})
 	}()
 

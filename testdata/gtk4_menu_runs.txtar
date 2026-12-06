@@ -1059,6 +1059,13 @@ static void sngl_list_int__unshare(sngl_list_int *l);
 static void s___effect0_up(void);
 static void s___effect0_teardown(void);
 static void s___effects0_settle(void);
+static void s___after_sngl_platform_gtk4__hold(void);
+static void s___after_sngl_platform_gtk4__present(void);
+static void s___after_sngl_platform_gtk4__reset(void);
+static void s___after_sngl_platform_gtk4__toplevelDetach(void);
+static void s___after_sngl_platform_gtk4__appActivated(void);
+static void s___after_sngl_platform_gtk4__hear(void);
+static void s___after_sngl_platform_gtk4__toplevelAttach(void);
 static void s___snglTeardown(void);
 static void s___renderSlot0(GtkWidget * parent);
 static sngl_list_GtkWidget_p sngl_list_GtkWidget_p__keep(sngl_list_GtkWidget_p v);
@@ -2643,10 +2650,12 @@ static void s_platform_gtk4___init(void) {
 
 static void s_platform_gtk4___hold(void) {
 	s_platform_gtk4___holding = true;
+	s___after_sngl_platform_gtk4__hold();
 }
 
 static void s_platform_gtk4___present(void) {
 	s_platform_gtk4___holding = false;
+	s___after_sngl_platform_gtk4__present();
 }
 
 static int64_t s_platform_gtk4___run(void) {
@@ -2667,6 +2676,7 @@ static void s_platform_gtk4___reset(void) {
 			sngl_list_GtkWidget_p_remove_kept(&(s_platform_gtk4___attached), 0);
 		}
 	}
+	s___after_sngl_platform_gtk4__reset();
 }
 
 static GtkWidget * s_platform_gtk4___captureWindow(int64_t width, int64_t height) {
@@ -2891,6 +2901,7 @@ static void s_platform_gtk4___toplevelDetach(GtkWidget * box) {
 			}
 		}
 	}
+	s___after_sngl_platform_gtk4__toplevelDetach();
 }
 
 static GtkWindow * s_platform_gtk4___toplevelWindow(GtkWidget * box) {
@@ -3212,6 +3223,7 @@ static void s_platform_gtk4___appActivated(GtkApplication * app, sngl_fn_void__v
 		s_platform_gtk4___toplevelShow(box);
 		i += 1;
 	}
+	s___after_sngl_platform_gtk4__appActivated();
 }
 
 static bool s_platform_gtk4___onSignal(gpointer data) {
@@ -3248,8 +3260,8 @@ static bool s_platform_gtk4___closeRequest(gpointer win, gpointer box) {
 	s_platform_gtk4___toplevelHidden((GtkWidget *)(box));
 	sngl_opt__ToplevelState t = s_platform_gtk4___toplevelOf((GtkWidget *)(box));
 	if ((t).ok) {
-		sngl_fn_void__void closed__l0 = (t).value.closed;
-		(closed__l0).fn((closed__l0).env);
+		sngl_fn_void__void closed = (t).value.closed;
+		(closed).fn((closed).env);
 	}
 	if (!s_platform_gtk4___anyOnScreen()) {
 		s_platform_gtk4___appQuit();
@@ -3470,6 +3482,7 @@ static void s_platform_gtk4___boxInsert(GtkWidget * parent, GtkWidget * anchor, 
 static bool s_platform_gtk4___hear(GtkWidget * box, sngl_string key, bool ctrl, bool alt, bool shift, bool meta, bool editing, sngl_fn_void__void then) {
 	sngl_opt__KeyState k = sngl_held__KeyState(g_object_get_data((GObject *)(box), s___rel_0a28f1ee));
 	if (!(k).ok) {
+		s___after_sngl_platform_gtk4__hear();
 		return false;
 	}
 	s_platform_gtk4___HeardState outer = s_platform_gtk4___heard;
@@ -3488,6 +3501,7 @@ static bool s_platform_gtk4___hear(GtkWidget * box, sngl_string key, bool ctrl, 
 	s_platform_gtk4___HeardState__drop(*__slot10);
 	*__slot10 = __kept10;
 }
+	s___after_sngl_platform_gtk4__hear();
 	return stopped;
 }
 
@@ -3768,6 +3782,7 @@ static void s_platform_gtk4___toplevelAttach(GtkWidget * box) {
 			}
 		}
 	}
+	s___after_sngl_platform_gtk4__toplevelAttach();
 }
 
 static GtkWidget * s_platform_gtk4___wrapNew(GtkWidget * box) {
@@ -4221,14 +4236,14 @@ static s_platform_gtk4__Measured s_platform_gtk4___flexMeasure(GtkWidget * box, 
 		}
 	} else {
 		bool sized = ((forSize >= 0) && (n > 0));
-		sngl_list_int sizes__l0 = ((sngl_list_int){0});
+		sngl_list_int sizes = ((sngl_list_int){0});
 		if (sized) {
-			sizes__l0 = s_platform_gtk4___flexSizes(box, axis, forSize, -1, kids).sizes;
+			sizes = s_platform_gtk4___flexSizes(box, axis, forSize, -1, kids).sizes;
 		}
 		while (i < n) {
 			int64_t cmin = 0;
 			int64_t cnat = 0;
-			s__measureWidget__result __ref1 = sngl_ccall_gtk_widget_measure__measureWidget((*sngl_list_GtkWidget_p_at(kids, i)), (GtkOrientation)(orientation), (int)((sized ? (*sngl_list_int_at(sizes__l0, i)) : -1)), cmin, cnat, NULL, NULL);
+			s__measureWidget__result __ref1 = sngl_ccall_gtk_widget_measure__measureWidget((*sngl_list_GtkWidget_p_at(kids, i)), (GtkOrientation)(orientation), (int)((sized ? (*sngl_list_int_at(sizes, i)) : -1)), cmin, cnat, NULL, NULL);
 			cmin = __ref1.out3;
 			cnat = __ref1.out4;
 			minimum = ((cmin > minimum) ? cmin : minimum);
@@ -4247,7 +4262,7 @@ static void s_platform_gtk4___flexAllocate(GtkWidget * box, int64_t width, int64
 	int64_t n = (kids).len;
 	if (n > 0) {
 		s_platform_gtk4___FlexSizes flex = s_platform_gtk4___flexSizes(box, axis, along, (row ? height : width), kids);
-		sngl_list_int sizes__l0 = flex.sizes;
+		sngl_list_int sizes = flex.sizes;
 		int64_t spare = flex.spare;
 		int64_t lead = 0;
 		int64_t between = 0;
@@ -4285,13 +4300,13 @@ static void s_platform_gtk4___flexAllocate(GtkWidget * box, int64_t width, int64
 			if (i > 0) {
 				pos += ((spacing + between) + ((i <= rest) ? 1 : 0));
 			}
-			int64_t at = (rtl ? ((along - pos) - (*sngl_list_int_at(sizes__l0, i))) : pos);
+			int64_t at = (rtl ? ((along - pos) - (*sngl_list_int_at(sizes, i))) : pos);
 			if (row) {
-				s_platform_gtk4___place((*sngl_list_GtkWidget_p_at(kids, i)), at, 0, (*sngl_list_int_at(sizes__l0, i)), height);
+				s_platform_gtk4___place((*sngl_list_GtkWidget_p_at(kids, i)), at, 0, (*sngl_list_int_at(sizes, i)), height);
 			} else {
-				s_platform_gtk4___place((*sngl_list_GtkWidget_p_at(kids, i)), 0, at, width, (*sngl_list_int_at(sizes__l0, i)));
+				s_platform_gtk4___place((*sngl_list_GtkWidget_p_at(kids, i)), 0, at, width, (*sngl_list_int_at(sizes, i)));
 			}
-			pos += (*sngl_list_int_at(sizes__l0, i));
+			pos += (*sngl_list_int_at(sizes, i));
 			i += 1;
 		}
 	}
@@ -4781,11 +4796,11 @@ static s_platform_gtk4___FlexSizes s_platform_gtk4___flexSizes(GtkWidget * box, 
 		i += 1;
 	}
 	int64_t extra = ((spare > 0) ? spare : 0);
-	sngl_list_int sizes__l0 = s_platform_gtk4___distribute(extra, minimums, naturals);
+	sngl_list_int sizes = s_platform_gtk4___distribute(extra, minimums, naturals);
 	spare = extra;
 	i = 0;
 	while (i < n) {
-		spare -= ((*sngl_list_int_at(sizes__l0, i)) - (*sngl_list_int_at(minimums, i)));
+		spare -= ((*sngl_list_int_at(sizes, i)) - (*sngl_list_int_at(minimums, i)));
 		i += 1;
 	}
 	i = 0;
@@ -4794,14 +4809,14 @@ static s_platform_gtk4___FlexSizes s_platform_gtk4___flexSizes(GtkWidget * box, 
 			double w = s_platform_gtk4___lookWeight((*sngl_list_GtkWidget_p_at(kids, i)), o);
 			if (w > 0.0) {
 				int64_t share = ((w == weights) ? spare : sngl_float_int(((((double)(spare) * w) / weights) + 0.5)));
-				(*sngl_list_int_at(sizes__l0, i)) = ((*sngl_list_int_at(sizes__l0, i)) + share);
+				(*sngl_list_int_at(sizes, i)) = ((*sngl_list_int_at(sizes, i)) + share);
 				spare -= share;
 				weights -= w;
 			}
 		}
 		i += 1;
 	}
-	return (s_platform_gtk4___FlexSizes){.sizes = sizes__l0, .spare = ((weights > 0.0) ? 0 : spare)};
+	return (s_platform_gtk4___FlexSizes){.sizes = sizes, .spare = ((weights > 0.0) ? 0 : spare)};
 }
 
 static void s_platform_gtk4___place(GtkWidget * w, int64_t x, int64_t y, int64_t width, int64_t height) {
@@ -4917,10 +4932,10 @@ static sngl_list_int s_platform_gtk4___distribute(int64_t extra, sngl_list_int m
 		sngl_list_int_insert(&(order), at, i);
 		i += 1;
 	}
-	sngl_list_int sizes__l0 = ((sngl_list_int){0});
+	sngl_list_int sizes = ((sngl_list_int){0});
 	i = 0;
 	while (i < n) {
-		sngl_list_int_push(&(sizes__l0), (*sngl_list_int_at(minimums, i)));
+		sngl_list_int_push(&(sizes), (*sngl_list_int_at(minimums, i)));
 		i += 1;
 	}
 	int64_t left = extra;
@@ -4930,11 +4945,11 @@ static sngl_list_int s_platform_gtk4___distribute(int64_t extra, sngl_list_int m
 		int64_t glue = sngl_div((left + i), (i + 1));
 		int64_t gap = ((*sngl_list_int_at(naturals, k)) - (*sngl_list_int_at(minimums, k)));
 		int64_t add = ((glue < gap) ? glue : gap);
-		(*sngl_list_int_at(sizes__l0, k)) = ((*sngl_list_int_at(sizes__l0, k)) + add);
+		(*sngl_list_int_at(sizes, k)) = ((*sngl_list_int_at(sizes, k)) + add);
 		left -= add;
 		i -= 1;
 	}
-	return sizes__l0;
+	return sizes;
 }
 
 static void s_platform_gtk4___menuEntrySelect(GtkWidget * w) {
@@ -5041,6 +5056,34 @@ static void s___effects0_settle(void) {
 			}
 		}
 	}
+}
+
+static void s___after_sngl_platform_gtk4__hold(void) {
+	return;
+}
+
+static void s___after_sngl_platform_gtk4__present(void) {
+	return;
+}
+
+static void s___after_sngl_platform_gtk4__reset(void) {
+	return;
+}
+
+static void s___after_sngl_platform_gtk4__toplevelDetach(void) {
+	return;
+}
+
+static void s___after_sngl_platform_gtk4__appActivated(void) {
+	return;
+}
+
+static void s___after_sngl_platform_gtk4__hear(void) {
+	return;
+}
+
+static void s___after_sngl_platform_gtk4__toplevelAttach(void) {
+	return;
 }
 
 static void s___snglTeardown(void) {
@@ -5691,10 +5734,12 @@ func _init() {
 
 func _hold() {
 	m._holding = true
+	__after_sngl_platform_gtk4__hold()
 }
 
 func _present() {
 	m._holding = false
+	__after_sngl_platform_gtk4__present()
 }
 
 func _run() int {
@@ -5718,6 +5763,7 @@ func _reset() {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__reset()
 }
 
 func _captureWindow(width int, height int) *cgo.Widget {
@@ -5973,6 +6019,7 @@ func _toplevelDetach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelDetach()
 }
 
 func _toplevelCreate(box cgo.Widget) {
@@ -6277,6 +6324,7 @@ func _appActivated(app cgo.Application, build func()) {
 		_toplevelShow(box)
 		i += 1
 	}
+	__after_sngl_platform_gtk4__appActivated()
 }
 
 func _onSignal(data cgo.Pointer) bool {
@@ -6310,8 +6358,8 @@ func _closeRequest(win cgo.Pointer, box cgo.Pointer) bool {
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((cgo.Widget)(unsafe.Pointer(box)))), "sngl-toplevel"))
 	if t != nil {
-		closed__l0 := (*(t)).Closed
-		closed__l0()
+		closed := (*(t)).Closed
+		closed()
 	}
 	if !_anyOnScreen() {
 		_appQuit()
@@ -6552,6 +6600,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-key"))
 	if k == nil {
+		__after_sngl_platform_gtk4__hear()
 		return false
 	}
 	outer := m._heard
@@ -6560,6 +6609,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 	run()
 	stopped := m._heard.Stopped
 	m._heard = outer
+	__after_sngl_platform_gtk4__hear()
 	return stopped
 }
 
@@ -6880,6 +6930,7 @@ func _toplevelAttach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelAttach()
 }
 
 func _wrapNew(box cgo.Widget) cgo.Widget {
@@ -7409,16 +7460,16 @@ func _flexMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 		}
 	} else {
 		sized := ((forSize >= 0) && (n > 0))
-		sizes__l0 := []int{}
+		sizes := []int{}
 		if sized {
-			sizes__l0 = _flexSizes(box, axis, forSize, -1, kids).Sizes
+			sizes = _flexSizes(box, axis, forSize, -1, kids).Sizes
 		}
 		for i < n {
 			var cmin int = 0
 			var cnat int = 0
 			var __lt0 int
 			if sized {
-				__lt0 = sizes__l0[i]
+				__lt0 = sizes[i]
 			} else {
 				__lt0 = -1
 			}
@@ -7465,7 +7516,7 @@ func _flexAllocate(box cgo.Widget, width int, height int, baseline int) {
 			__lt1 = width
 		}
 		flex := _flexSizes(box, axis, along, __lt1, kids)
-		sizes__l0 := flex.Sizes
+		sizes := flex.Sizes
 		var spare int = flex.Spare
 		var lead int = 0
 		var between int = 0
@@ -7511,17 +7562,17 @@ func _flexAllocate(box cgo.Widget, width int, height int, baseline int) {
 			}
 			var __lt3 int
 			if rtl {
-				__lt3 = ((along - pos) - sizes__l0[i])
+				__lt3 = ((along - pos) - sizes[i])
 			} else {
 				__lt3 = pos
 			}
 			var at int = __lt3
 			if row {
-				_place(kids[i], at, 0, sizes__l0[i], height)
+				_place(kids[i], at, 0, sizes[i], height)
 			} else {
-				_place(kids[i], 0, at, width, sizes__l0[i])
+				_place(kids[i], 0, at, width, sizes[i])
 			}
-			pos += sizes__l0[i]
+			pos += sizes[i]
 			i += 1
 		}
 	}
@@ -8123,11 +8174,11 @@ func _flexSizes(box cgo.Widget, o int, along int, across int, kids []cgo.Widget)
 		__lt0 = 0
 	}
 	var extra int = __lt0
-	sizes__l0 := _distribute(extra, minimums, naturals)
+	sizes := _distribute(extra, minimums, naturals)
 	spare = extra
 	i = 0
 	for i < n {
-		spare -= (sizes__l0[i] - minimums[i])
+		spare -= (sizes[i] - minimums[i])
 		i += 1
 	}
 	i = 0
@@ -8142,7 +8193,7 @@ func _flexSizes(box cgo.Widget, o int, along int, across int, kids []cgo.Widget)
 					__lt1 = int((((float64(spare) * w) / weights) + 0.5))
 				}
 				var share int = __lt1
-				sizes__l0[i] = (sizes__l0[i] + share)
+				sizes[i] = (sizes[i] + share)
 				spare -= share
 				weights -= w
 			}
@@ -8155,7 +8206,7 @@ func _flexSizes(box cgo.Widget, o int, along int, across int, kids []cgo.Widget)
 	} else {
 		__lt2 = spare
 	}
-	return _FlexSizes{Sizes: sizes__l0, Spare: __lt2}
+	return _FlexSizes{Sizes: sizes, Spare: __lt2}
 }
 
 func _place(w cgo.Widget, x int, y int, width int, height int) {
@@ -8295,10 +8346,10 @@ func _distribute(extra int, minimums []int, naturals []int) []int {
 		}
 		i += 1
 	}
-	sizes__l0 := []int{}
+	sizes := []int{}
 	i = 0
 	for i < n {
-		sizes__l0 = append(sizes__l0, minimums[i])
+		sizes = append(sizes, minimums[i])
 		i += 1
 	}
 	var left int = extra
@@ -8314,11 +8365,11 @@ func _distribute(extra int, minimums []int, naturals []int) []int {
 			__lt0 = gap
 		}
 		var add int = __lt0
-		sizes__l0[k] = (sizes__l0[k] + add)
+		sizes[k] = (sizes[k] + add)
 		left -= add
 		i -= 1
 	}
-	return sizes__l0
+	return sizes
 }
 
 func _menuEntrySelect(w cgo.Widget) {
@@ -8437,6 +8488,34 @@ func __effects0_settle() {
 			}
 		}
 	}
+}
+
+func __after_sngl_platform_gtk4__hold() {
+	return
+}
+
+func __after_sngl_platform_gtk4__present() {
+	return
+}
+
+func __after_sngl_platform_gtk4__reset() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelDetach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__appActivated() {
+	return
+}
+
+func __after_sngl_platform_gtk4__hear() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelAttach() {
+	return
 }
 
 func __snglTeardown() {
@@ -8701,6 +8780,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/c/gtk4 --
-pass sha256:85d4511646fb23cb3cee72f19c7753f2
+pass sha256:4410224b30bc55037bccc6ca2764e78a
 -- run/go/gtk4 --
-pass sha256:84bcdd5a236890a7cf6dff5bedaf1960
+pass sha256:ca6ef3856179d31d7e79f84ded585fad

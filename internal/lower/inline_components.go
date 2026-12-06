@@ -1224,7 +1224,7 @@ func (st *inlineCompState) inlineStmtCtx(s ir.Stmt, rc reactiveCtx) ([]ir.Stmt, 
 			st.keep[n.Component.In(st.pkg)] = true
 			// The one place that knows: this instantiation is built while the
 			// program runs, so the declaration needs a runtime of its own.
-			n.Component.In(st.pkg).RuntimeInstance = true
+			ir.MarkRuntimeInstance(st.pkg, n.Component.In(st.pkg))
 			if st.cycles[n.Component.In(st.pkg)] {
 				st.markCycleRuntime(n.Component.In(st.pkg))
 			}

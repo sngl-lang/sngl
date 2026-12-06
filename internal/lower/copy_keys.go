@@ -43,7 +43,7 @@ func lowerCopyKeys(pkg *ir.Package, feats Features, opts Options) error {
 	for changed := true; changed; {
 		changed = false
 		for _, c := range pkg.Components {
-			if c.RuntimeInstance && !holding[c] && st.holds(c.Stmts, holding) {
+			if ir.RuntimeInstance(st.pkg, c) && !holding[c] && st.holds(c.Stmts, holding) {
 				holding[c], changed = true, true
 			}
 		}
@@ -226,5 +226,5 @@ func placedUnder(stmts []ir.Stmt, loops []*ir.For, visit func(*ir.NodeInst, []*i
 // time that a test reaches one copy of, which is handed its key to be found by
 // as a node a test indexes is stamped with one.
 func (st *copyKeys) keyedInstance(n *ir.NodeInst) bool {
-	return st.indexed[n.ID] && n.Component.In(st.pkg) != nil && n.Component.In(st.pkg).RuntimeInstance && hasRealComponentBody(n.Component.In(st.pkg))
+	return st.indexed[n.ID] && n.Component.In(st.pkg) != nil && ir.RuntimeInstance(st.pkg, n.Component.In(st.pkg)) && hasRealComponentBody(n.Component.In(st.pkg))
 }

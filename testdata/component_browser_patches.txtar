@@ -341,6 +341,7 @@ window.__sngl_boot = () => {
       ;
     }
     ;
+    __after_sngl_platform_html_pickLabel__inst0();
   }
   function change__trigger__inst0(value) {
     _snglSetValue($1, choiceLabel([{ label: "apple", value: "apple" }, { label: "banana", value: "banana" }, { label: "cherry", value: "cherry" }], value));
@@ -530,6 +531,9 @@ window.__sngl_boot = () => {
   var __slot7 = [];
   var __rendering7 = false;
   var __renderAgain7 = false;
+  function __after_sngl_platform_html_pickLabel__inst0() {
+    return;
+  }
   function __renderSlot0(parent) {
     if (__rendering0) {
       __renderAgain0 = true;
@@ -1018,7 +1022,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:1b99335cb1eaf78aed3377e4a4b6cf95
+pass sha256:25f58d31e8e8a475db1bbe382afadf7e
 -- testrun/html/none/component_browser_patches.sngl/app/1 --
 sha256:5dcbcf9d144b8421aa259727771a523a
 {

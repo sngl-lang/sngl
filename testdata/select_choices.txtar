@@ -241,7 +241,7 @@ func (m *Model) choose__inst0(l string) {
 			return __out
 		}())[at].Value
 	}
-	m.__effects0_settle()
+	m.__after_sngl_platform_bubbletea_choose__inst0()
 }
 
 func ChoiceLabel__string(options []Choice__record__string, value string) string {
@@ -502,6 +502,10 @@ func (m *Model) __effects0_settle() {
 			}
 		}
 	}
+}
+
+func (m *Model) __after_sngl_platform_bubbletea_choose__inst0() {
+	m.__effects0_settle()
 }
 
 func (m *Model) __focusNext() {
@@ -1263,12 +1267,12 @@ func _init() {
 
 func _hold() {
 	m._holding = true
-	__effects0_settle()
+	__after_sngl_platform_gtk4__hold()
 }
 
 func _present() {
 	m._holding = false
-	__effects0_settle()
+	__after_sngl_platform_gtk4__present()
 }
 
 func _run() int {
@@ -1292,7 +1296,7 @@ func _reset() {
 			}
 		}
 	}
-	__effects0_settle()
+	__after_sngl_platform_gtk4__reset()
 }
 
 func _captureWindow(width int, height int) *cgo.Widget {
@@ -1453,7 +1457,7 @@ func _toplevelDetach(box cgo.Widget) {
 			}
 		}
 	}
-	__effects0_settle()
+	__after_sngl_platform_gtk4__toplevelDetach()
 }
 
 func _toplevelCreate(box cgo.Widget) {
@@ -1506,17 +1510,17 @@ func DropDownLabel(d cgo.Widget) string {
 func OfferChoices(d cgo.Widget, labels string, chosen string) {
 	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(d))), cgo.GtkDropDownGetType()) {
 		w := d
-		drop__l0 := (cgo.DropDown)(unsafe.Pointer(w))
+		drop := (cgo.DropDown)(unsafe.Pointer(w))
 		var notify int = cgo.GSignalLookup("notify", cgo.GObjectGetType())
 		var selected int = cgo.GQuarkFromString("selected")
 		cgo.GSignalHandlersBlockMatched(cgo.Pointer(w), 3, notify, selected, nil, nil, nil)
 		split := _labelsOf(labels)
-		if !_holds(cgo.GtkDropDownGetModel(drop__l0), split) {
+		if !_holds(cgo.GtkDropDownGetModel(drop), split) {
 			made := cgo.GtkStringListNew(nil)
 			for _, s := range split {
 				cgo.GtkStringListAppend(made, s)
 			}
-			cgo.GtkDropDownSetModel(drop__l0, snglSome((cgo.Model)(unsafe.Pointer(made))))
+			cgo.GtkDropDownSetModel(drop, snglSome((cgo.Model)(unsafe.Pointer(made))))
 			cgo.GObjectUnref(cgo.Pointer(made))
 		}
 		var at int = 4294967295
@@ -1527,7 +1531,7 @@ func OfferChoices(d cgo.Widget, labels string, chosen string) {
 			}
 			i -= 1
 		}
-		cgo.GtkDropDownSetSelected(drop__l0, int(at))
+		cgo.GtkDropDownSetSelected(drop, int(at))
 		cgo.GSignalHandlersUnblockMatched(cgo.Pointer(w), 3, notify, selected, nil, nil, nil)
 	}
 }
@@ -1693,7 +1697,7 @@ func _appActivated(app cgo.Application, build func()) {
 		_toplevelShow(box)
 		i += 1
 	}
-	__effects0_settle()
+	__after_sngl_platform_gtk4__appActivated()
 }
 
 func _onSignal(data cgo.Pointer) bool {
@@ -1910,7 +1914,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-key"))
 	if k == nil {
-		__effects0_settle()
+		__after_sngl_platform_gtk4__hear()
 		return false
 	}
 	outer := m._heard
@@ -1919,7 +1923,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 	run()
 	stopped := m._heard.Stopped
 	m._heard = outer
-	__effects0_settle()
+	__after_sngl_platform_gtk4__hear()
 	return stopped
 }
 
@@ -2222,7 +2226,7 @@ func _toplevelAttach(box cgo.Widget) {
 			}
 		}
 	}
-	__effects0_settle()
+	__after_sngl_platform_gtk4__toplevelAttach()
 }
 
 func _wrapNew(box cgo.Widget) cgo.Widget {
@@ -3845,6 +3849,34 @@ func __effects0_settle() {
 	}
 }
 
+func __after_sngl_platform_gtk4__hold() {
+	__effects0_settle()
+}
+
+func __after_sngl_platform_gtk4__present() {
+	__effects0_settle()
+}
+
+func __after_sngl_platform_gtk4__reset() {
+	__effects0_settle()
+}
+
+func __after_sngl_platform_gtk4__toplevelDetach() {
+	__effects0_settle()
+}
+
+func __after_sngl_platform_gtk4__appActivated() {
+	__effects0_settle()
+}
+
+func __after_sngl_platform_gtk4__hear() {
+	__effects0_settle()
+}
+
+func __after_sngl_platform_gtk4__toplevelAttach() {
+	__effects0_settle()
+}
+
 func __n0_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
 	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
@@ -4054,6 +4086,7 @@ fun MainScreen() {
         if (((at >= 0) && (listOf(Choice__record__string(label = "None", value = "None"), *fruits.map({ f: String -> Choice__record__string(label = f, value = f) }).toTypedArray())[at].value != pick))) {
         	pick = listOf(Choice__record__string(label = "None", value = "None"), *fruits.map({ f: String -> Choice__record__string(label = f, value = f) }).toTypedArray())[at].value
         }
+        __after_sngl_platform_android_choose__inst0()
     }
 
     if (visible__inst0) {
@@ -4114,6 +4147,10 @@ fun choiceLabel__string(options: List<Choice__record__string>, value: String): S
     	}
     }
     return ""
+}
+
+fun __after_sngl_platform_android_choose__inst0() {
+    return
 }
 -- out/kotlin/android/SnglChooses.kt --
 package test.sngl.app
@@ -4292,6 +4329,7 @@ body { font-family: system-ui, sans-serif; }
       ;
     }
     ;
+    __after_sngl_platform_html_pickLabel__inst0();
   }
   function choiceLabeled(options, label) {
     for (const [i, o] of options.entries()) {
@@ -4351,6 +4389,9 @@ body { font-family: system-ui, sans-serif; }
   var __inst1_live = [];
   var __rendering0 = false;
   var __renderAgain0 = false;
+  function __after_sngl_platform_html_pickLabel__inst0() {
+    return;
+  }
   function __renderSlot0(parent) {
     if (__rendering0) {
       __renderAgain0 = true;
@@ -4426,12 +4467,12 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:f36cf188dfabc79ef2150af86d402493
+pass sha256:d5413b2a3517e65d4d97e47df8881ae3
 -- run/go/fyne --
 pass sha256:505d89fe887c5b823d10f7b7eec869d4
 -- run/go/gtk4 --
-pass sha256:ee618f32d976441c2a681c80732e9bdd
+pass sha256:3d98880070fb0941b1d49936d20c4267
 -- run/kotlin/android --
-pass sha256:2a93448725330676a8d7771074ca8707
+pass sha256:856315e775afca1a5a2222ad170a6f3e
 -- run/none/html --
-pass sha256:45c3e90eca087edcb0b3c04b8a2bdc0b
+pass sha256:cd69b2a44e4faf98558be69f8c834154

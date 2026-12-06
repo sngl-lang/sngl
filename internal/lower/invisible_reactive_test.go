@@ -65,7 +65,7 @@ component main node {
     }
 }
 `)
-	if held := componentNamed(pkg, "held"); held != nil && held.RuntimeInstance {
+	if held := componentNamed(pkg, "held"); held != nil && ir.RuntimeInstance(pkg, held) {
 		t.Errorf("held was elected a runtime instance; it renders nothing")
 	}
 	main := componentNamed(pkg, "main")
@@ -112,7 +112,7 @@ component main node {
 	if held == nil {
 		t.Fatal("held was dropped")
 	}
-	if !held.RuntimeInstance {
+	if !ir.RuntimeInstance(pkg, held) {
 		t.Errorf("held was inlined into a reactive loop; each copy needs its own state")
 	}
 }
@@ -143,7 +143,7 @@ component main node {
 	if held == nil {
 		t.Fatal("held was dropped")
 	}
-	if !held.RuntimeInstance {
+	if !ir.RuntimeInstance(pkg, held) {
 		t.Errorf("a component with a node in it was inlined into a reactive branch")
 	}
 }

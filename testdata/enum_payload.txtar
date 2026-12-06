@@ -1320,10 +1320,12 @@ func _init() {
 
 func _hold() {
 	m._holding = true
+	__after_sngl_platform_gtk4__hold()
 }
 
 func _present() {
 	m._holding = false
+	__after_sngl_platform_gtk4__present()
 }
 
 func _run() int {
@@ -1347,6 +1349,7 @@ func _reset() {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__reset()
 }
 
 func _captureWindow(width int, height int) *cgo.Widget {
@@ -1529,6 +1532,7 @@ func _toplevelDetach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelDetach()
 }
 
 func _toplevelCreate(box cgo.Widget) {
@@ -1823,6 +1827,7 @@ func _appActivated(app cgo.Application, build func()) {
 		_toplevelShow(box)
 		i += 1
 	}
+	__after_sngl_platform_gtk4__appActivated()
 }
 
 func _onSignal(data cgo.Pointer) bool {
@@ -2091,6 +2096,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-key"))
 	if k == nil {
+		__after_sngl_platform_gtk4__hear()
 		return false
 	}
 	outer := m._heard
@@ -2099,6 +2105,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 	run()
 	stopped := m._heard.Stopped
 	m._heard = outer
+	__after_sngl_platform_gtk4__hear()
 	return stopped
 }
 
@@ -2126,23 +2133,23 @@ func _lookOf(w cgo.Widget) _LookState {
 
 func _lookSetCss(w cgo.Widget, decls string) {
 	css := cgo.DataCss((cgo.Object)(unsafe.Pointer(w)), "sngl-look-css")
-	held__l0 := func(h any) *_LookCssState {
+	held := func(h any) *_LookCssState {
 		if v, ok := h.(_LookCssState); ok {
 			return &v
 		}
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-class"))
 	if decls == "" {
-		if (css != nil) && (held__l0 != nil) {
-			cgo.GtkWidgetRemoveCssClass(w, (*(held__l0)).Name)
+		if (css != nil) && (held != nil) {
+			cgo.GtkWidgetRemoveCssClass(w, (*(held)).Name)
 			cgo.SetData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-css", nil)
 			cgo.SetData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-class", nil)
 		}
 		return
 	}
 	name := ""
-	if held__l0 != nil {
-		name = (*(held__l0)).Name
+	if held != nil {
+		name = (*(held)).Name
 	} else {
 		name = _lookClass()
 	}
@@ -2401,6 +2408,7 @@ func _toplevelAttach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelAttach()
 }
 
 func _wrapNew(box cgo.Widget) cgo.Widget {
@@ -3604,20 +3612,20 @@ func _setExpandSet(w cgo.Widget, axis int, on bool) {
 func _contentsUpdate(box cgo.Widget) {
 	l := _lookOf(box)
 	if l.Contents {
-		var grow__l0 float64 = 0.0
+		var grow float64 = 0.0
 		for _, c := range _childrenOf(box, false) {
 			cl := _lookOf(c)
 			in := cgo.SnglWeak((cgo.Object)(unsafe.Pointer(c)), "sngl-grow-box")
 			if in != nil {
-				if ((*(in)) == box) && (cl.Grow > grow__l0) {
-					grow__l0 = cl.Grow
+				if ((*(in)) == box) && (cl.Grow > grow) {
+					grow = cl.Grow
 				}
 			}
 		}
-		if grow__l0 != l.Grow {
-			l.Grow = grow__l0
+		if grow != l.Grow {
+			l.Grow = grow
 			_setLookState(box, l)
-			if grow__l0 > 0.0 {
+			if grow > 0.0 {
 				_watchParent(box)
 			}
 			_lookPlace(box)
@@ -3910,6 +3918,34 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 		gb = 0
 	}
 	return ((ga > gb) || ((ga == gb) && (a > b)))
+}
+
+func __after_sngl_platform_gtk4__hold() {
+	return
+}
+
+func __after_sngl_platform_gtk4__present() {
+	return
+}
+
+func __after_sngl_platform_gtk4__reset() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelDetach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__appActivated() {
+	return
+}
+
+func __after_sngl_platform_gtk4__hear() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelAttach() {
+	return
 }
 
 func __renderSlot0(parent cgo.Widget) {
@@ -4502,7 +4538,7 @@ pass sha256:b4b7fe3889ee5c58e7db90ca813852f9
 -- run/go/fyne --
 pass sha256:abe942d0a9b2c83ab59fb95914632b5e
 -- run/go/gtk4 --
-pass sha256:e8daf90e12554eae8e10f4c8ee02e2c2
+pass sha256:34987d2daf77519c264f8ef8f6cf2dc8
 -- run/kotlin/android --
 pass sha256:07c971f96ecee13b813de0f3ca3e2bed
 -- run/none/html --

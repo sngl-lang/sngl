@@ -30,7 +30,7 @@ func testGreeterRenders(t Test, c greeter) {
 window {
 }
 -- testrun/gtk4/go/app.sngl/greeter/1 --
-sha256:478b634d5a61a581824510431acebc88
+sha256:f11cb8b08378087b912e9442c6c9a903
 {
   "results": [
     {

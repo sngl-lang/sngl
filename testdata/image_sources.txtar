@@ -1508,10 +1508,12 @@ func _init() {
 
 func _hold() {
 	m._holding = true
+	__after_sngl_platform_gtk4__hold()
 }
 
 func _present() {
 	m._holding = false
+	__after_sngl_platform_gtk4__present()
 }
 
 func _run() int {
@@ -1535,6 +1537,7 @@ func _reset() {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__reset()
 }
 
 func _captureWindow(width int, height int) *cgo.Widget {
@@ -1935,6 +1938,7 @@ func _toplevelDetach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelDetach()
 }
 
 func _toplevelCreate(box cgo.Widget) {
@@ -2250,14 +2254,14 @@ func _drawingPaint(w cgo.Widget) {
 			var height int = (*(s)).Height
 			surface := cgo.CairoImageSurfaceCreate(0, width, height)
 			cr := cgo.CairoCreate(surface)
-			paint__l0 := (*(s)).Paint
-			paint__l0(cr)
+			paint := (*(s)).Paint
+			paint(cr)
 			cgo.CairoDestroy(cr)
 			cgo.CairoSurfaceFlush(surface)
 			var stride int = cgo.CairoImageSurfaceGetStride(surface)
-			px__l0 := cgo.GBytesNew(cgo.ConstPointer(cgo.CairoImageSurfaceGetData(surface)), int((stride * height)))
-			tex := cgo.GdkMemoryTextureNew(width, height, 0, px__l0, int(stride))
-			cgo.GBytesUnref(px__l0)
+			px := cgo.GBytesNew(cgo.ConstPointer(cgo.CairoImageSurfaceGetData(surface)), int((stride * height)))
+			tex := cgo.GdkMemoryTextureNew(width, height, 0, px, int(stride))
+			cgo.GBytesUnref(px)
 			cgo.CairoSurfaceDestroy(surface)
 			_imageSourceUnwatch(w)
 			_imageSourceShow(w, tex, "")
@@ -2314,8 +2318,8 @@ func _canvasDraw(area cgo.Widget, cr cgo.CairoContext, pw int, ph int, data cgo.
 		}
 		cgo.CairoScale(cr, sx, sy)
 	}
-	paint__l0 := s.Paint
-	paint__l0(cr)
+	paint := s.Paint
+	paint(cr)
 }
 
 func _canvasOf(w cgo.Widget) _CanvasState {
@@ -2514,6 +2518,7 @@ func _appActivated(app cgo.Application, build func()) {
 		_toplevelShow(box)
 		i += 1
 	}
+	__after_sngl_platform_gtk4__appActivated()
 }
 
 func _onSignal(data cgo.Pointer) bool {
@@ -2585,9 +2590,9 @@ func _menuApply(box cgo.Widget) {
 }
 
 func _iconRefresh(box cgo.Widget) {
-	source__l0 := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-icon")
-	if source__l0 != nil {
-		_iconApply(box, (*(source__l0)))
+	source := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-icon")
+	if source != nil {
+		_iconApply(box, (*(source)))
 	}
 }
 
@@ -2732,10 +2737,10 @@ func _imageSourceParented(w cgo.Widget) {
 		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(parent)))), "sngl-image"))
 		if img != nil {
 			cgo.GtkPictureSetContentFit((cgo.GtkPicture)(unsafe.Pointer(w)), int((*(img)).Fit))
-			frame__l0 := cgo.DataWidget((cgo.Object)(unsafe.Pointer(w)), "sngl-frame")
+			frame := cgo.DataWidget((cgo.Object)(unsafe.Pointer(w)), "sngl-frame")
 			same := false
-			if frame__l0 != nil {
-				same = ((*(frame__l0)) == (*(parent)))
+			if frame != nil {
+				same = ((*(frame)) == (*(parent)))
 			}
 			if !same {
 				cgo.GObjectSetData((cgo.Object)(unsafe.Pointer(w)), "sngl-frame", cgo.Pointer((*(parent))))
@@ -2967,6 +2972,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-key"))
 	if k == nil {
+		__after_sngl_platform_gtk4__hear()
 		return false
 	}
 	outer := m._heard
@@ -2975,6 +2981,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 	run()
 	stopped := m._heard.Stopped
 	m._heard = outer
+	__after_sngl_platform_gtk4__hear()
 	return stopped
 }
 
@@ -3316,6 +3323,7 @@ func _toplevelAttach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelAttach()
 }
 
 func _wrapNew(box cgo.Widget) cgo.Widget {
@@ -4611,15 +4619,15 @@ func _pictureDecode(pic cgo.Object, bytes cgo.Bytes) bool {
 	if wrote && closed {
 		pb := cgo.GdkPixbufLoaderGetPixbuf(l)
 		if pb != nil {
-			px__l0 := cgo.GdkPixbufReadPixelBytes((*(pb)))
+			px := cgo.GdkPixbufReadPixelBytes((*(pb)))
 			var __lt0 int
 			if cgo.GdkPixbufGetHasAlpha((*(pb))) {
 				__lt0 = 5
 			} else {
 				__lt0 = 7
 			}
-			tex := cgo.GdkMemoryTextureNew(cgo.GdkPixbufGetWidth((*(pb))), cgo.GdkPixbufGetHeight((*(pb))), int(__lt0), px__l0, int(cgo.GdkPixbufGetRowstride((*(pb)))))
-			cgo.GBytesUnref(px__l0)
+			tex := cgo.GdkMemoryTextureNew(cgo.GdkPixbufGetWidth((*(pb))), cgo.GdkPixbufGetHeight((*(pb))), int(__lt0), px, int(cgo.GdkPixbufGetRowstride((*(pb)))))
+			cgo.GBytesUnref(px)
 			cgo.HoldData(pic, "sngl-texture", cgo.Pointer(tex), _unrefData)
 			made = true
 		}
@@ -5168,6 +5176,34 @@ func __effects0_settle() {
 			}
 		}
 	}
+}
+
+func __after_sngl_platform_gtk4__hold() {
+	return
+}
+
+func __after_sngl_platform_gtk4__present() {
+	return
+}
+
+func __after_sngl_platform_gtk4__reset() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelDetach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__appActivated() {
+	return
+}
+
+func __after_sngl_platform_gtk4__hear() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelAttach() {
+	return
 }
 
 func __snglTeardown() {
@@ -6723,7 +6759,7 @@ pass sha256:4766a77309192a18dc48d5f6f564f952
 -- run/go/fyne --
 pass sha256:1bffd7581eb3f7b2dee62e4dea35d872
 -- run/go/gtk4 --
-pass sha256:8e53f6b651028cd97c2d6a5b09f5cb2c
+pass sha256:7fcf9a75772a4b1429913fbe0511698f
 -- run/kotlin/android --
 pass sha256:d7efa0e4789e15c22d298057dd5858d9
 -- run/none/html --

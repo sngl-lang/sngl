@@ -180,7 +180,7 @@ func soleInstances(pkg *ir.Package, caps Features, opts Options) map[*ir.Compone
 // is one node's alone, and that node is not inside a spliced body, which
 // could have been copied before it was walked.
 func (st *inlinePureState) takesBody(comp *ir.Component) bool {
-	return st.spliced == 0 && st.owned[comp] && !comp.RuntimeInstance
+	return st.spliced == 0 && st.owned[comp] && !ir.RuntimeInstance(st.pkg, comp)
 }
 
 // viewReadVars is every var of comp's that its rendered tree reads.

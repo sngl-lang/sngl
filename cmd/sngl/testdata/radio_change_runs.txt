@@ -76,7 +76,7 @@ sha256:8c041ea42db102b34acca1720b26c35c
   ]
 }
 -- testrun/gtk4/go/app.sngl/fitting/1 --
-sha256:f80127205ca5b97828c825d97470178b
+sha256:559f1b19669136425addd51e3ad28db2
 {
   "results": [
     {

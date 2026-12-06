@@ -114,7 +114,7 @@ sha256:7521ea1f673cf40d7144af4cf23dafc8
   ]
 }
 -- testrun/gtk4/go/click.sngl/counter/1 --
-sha256:09aa4af815e87ab48ec5bb5170f066d3
+sha256:610ac29163b6e55db88b83e35b20fcf1
 {
   "results": [
     {

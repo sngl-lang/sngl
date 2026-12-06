@@ -84,6 +84,16 @@ By body size, not by count, what a build copies of the library and leaves unchan
    4. **`__effects0_settle` calls** (about 25, `CallStmt` classes): a call added to a library function when the program has effects. Either every program gets the call (the output changes) or the build holds which functions settle.
    5. **A struct renamed on a name collision** (`Style` to `Style__draw`, 4), **a context variable in `Body.Vars`** (`__ctx_flexShare`, 2), **an id renamed** (`cal__own0`), **an event pruned** (`async.query`).
    6. **Not a difference**: a variant that is the checked text (`Ident{true}` for `Literal{true}`, no `CConvert`, a call not inlined) is a declaration the optimizer no longer reaches but the lists still hold; the instrument's reach test lets some through. Confirm each before treating one as a cause.
+      Progress, by the same count: 344 at `2632cc1ad` and 315 at `55bcb7ec7` (temps and renamed locals numbered within their declaration), then 183 (a library function's local renamed only away from what its body reads), 161 (a build holds only its target's override key), 116 (`RuntimeInstance` is the build's set) and 59 with settle hooks -- android/go 2, android/kotlin 8, bubbletea/go 15, fyne/go 7, gtk4/c 4, gtk4/go 12, html/go 1, html/none 8, win32/c 1, win32/go 1. Causes 1 to 4 are done.
+
+   Decided (owner, 2026-12-06, "2 is fine"): a library function that writes state calls a hook named for the function alone, which the build fills with the program's settles or nothing; the generated code changes for every program.
+
+   Still differing (59), not yet each confirmed a cause rather than cause 6:
+   - whether a callee was inlined changes a caller's `__ltN` and statements (bubbletea `cellsOf`, `fitOf`, `crossOf`, `boxLook`, fyne `lookOf`, gtk4 `cssOf`, android `styleModifier`);
+   - a default or operand folded in one program and not another (`Ident{true}` and `Literal{true}` on `android.Screen`, `null` in `columnArrangement`, a `Look{}` default on `GtkBox`), an enum member's `Sym` set or not (`android.stretches`), `IterKind` on `_baseText`'s loop;
+   - C conversions on gtk4 `paint`, `setLineCap`, `setLineJoin` in one program of sixteen;
+   - cause 5 as before (`Style__draw`, `__ctx_flexShare`, an id renamed, an event pruned), and a parameter renamed in one program (`lineCap`'s `height__l0`);
+   - what the hook leaves: an `@update` key's flag write after the one library write it reads (`markInto`), a generic instance's hook named with the build's `__instN`, and the build-wide `__lambdaN`, `__effectN`, `__hoist_N`, `__failedN`, `__iterIdxN`.
 2. Before merge: `go tool verify` (read its own exit and FAIL rows), the measurement again against `67fcaef06`, the MR description, and delete this file, moving what is still open into `ISSUES.md`.
 
 ### Smaller things open

@@ -431,10 +431,12 @@ func _init() {
 
 func _hold() {
 	m._holding = true
+	__after_sngl_platform_gtk4__hold()
 }
 
 func _present() {
 	m._holding = false
+	__after_sngl_platform_gtk4__present()
 }
 
 func _run() int {
@@ -458,6 +460,7 @@ func _reset() {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__reset()
 }
 
 func _captureWindow(width int, height int) *cgo.Widget {
@@ -660,6 +663,7 @@ func _toplevelDetach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelDetach()
 }
 
 func _toplevelCreate(box cgo.Widget) {
@@ -753,8 +757,8 @@ func _canvasDraw(area cgo.Widget, cr cgo.CairoContext, pw int, ph int, data cgo.
 		}
 		cgo.CairoScale(cr, sx, sy)
 	}
-	paint__l0 := s.Paint
-	paint__l0(cr)
+	paint := s.Paint
+	paint(cr)
 }
 
 func _canvasOf(w cgo.Widget) _CanvasState {
@@ -920,6 +924,7 @@ func _appActivated(app cgo.Application, build func()) {
 		_toplevelShow(box)
 		i += 1
 	}
+	__after_sngl_platform_gtk4__appActivated()
 }
 
 func _onSignal(data cgo.Pointer) bool {
@@ -991,9 +996,9 @@ func _menuApply(box cgo.Widget) {
 }
 
 func _iconRefresh(box cgo.Widget) {
-	source__l0 := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-icon")
-	if source__l0 != nil {
-		_iconApply(box, (*(source__l0)))
+	source := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-icon")
+	if source != nil {
+		_iconApply(box, (*(source)))
 	}
 }
 
@@ -1120,6 +1125,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-key"))
 	if k == nil {
+		__after_sngl_platform_gtk4__hear()
 		return false
 	}
 	outer := m._heard
@@ -1128,6 +1134,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 	run()
 	stopped := m._heard.Stopped
 	m._heard = outer
+	__after_sngl_platform_gtk4__hear()
 	return stopped
 }
 
@@ -1430,6 +1437,7 @@ func _toplevelAttach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelAttach()
 }
 
 func _wrapNew(box cgo.Widget) cgo.Widget {
@@ -2191,10 +2199,10 @@ func _gridMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 				width = _gridMeasure(box, 0, -1).Natural
 			}
 			heights := _gridHeights(kids, _gridRows(box, width, kids))
-			var r__l0 int = 0
-			for r__l0 < len(heights) {
-				minimum += heights[r__l0]
-				r__l0 += 1
+			var r int = 0
+			for r < len(heights) {
+				minimum += heights[r]
+				r += 1
 			}
 			if len(heights) > 1 {
 				minimum += (gap * (len(heights) - 1))
@@ -2214,24 +2222,24 @@ func _gridAllocate(box cgo.Widget, width int, height int, baseline int) {
 		var gap int = _boxSpacing(box)
 		var y int = 0
 		var start int = 0
-		var r__l0 int = 0
-		for r__l0 < len(rows.Ends) {
+		var r int = 0
+		for r < len(rows.Ends) {
 			var x int = 0
 			var i int = start
-			for i < rows.Ends[r__l0] {
+			for i < rows.Ends[r] {
 				var __lt0 int
 				if rtl {
 					__lt0 = ((width - x) - rows.Widths[i])
 				} else {
 					__lt0 = x
 				}
-				_place(kids[i], __lt0, y, rows.Widths[i], heights[r__l0])
+				_place(kids[i], __lt0, y, rows.Widths[i], heights[r])
 				x += (rows.Widths[i] + gap)
 				i += 1
 			}
-			y += (heights[r__l0] + gap)
-			start = rows.Ends[r__l0]
-			r__l0 += 1
+			y += (heights[r] + gap)
+			start = rows.Ends[r]
+			r += 1
 		}
 	}
 }
@@ -2401,25 +2409,25 @@ func _keyName(keyval int, state int) string {
 			return k.Name
 		}
 	}
-	var r__l0 int = int(cgo.GdkKeyvalToUnicode(int(keyval)))
-	if (((r__l0 < 32) || (r__l0 == 127)) || ((r__l0 >= 128) && (r__l0 < 160))) || !cgo.GUnicharValidate(int(r__l0)) {
+	var r int = int(cgo.GdkKeyvalToUnicode(int(keyval)))
+	if (((r < 32) || (r == 127)) || ((r >= 128) && (r < 160))) || !cgo.GUnicharValidate(int(r)) {
 		return ""
 	}
 	if ((((state / 4) % 2) != 0) || (((state / 8) % 2) != 0)) || ((((state / 268435456) % 2) != 0) || (((state / 67108864) % 2) != 0)) {
 		var __lt0 int
 		if ((state / 1) % 2) != 0 {
-			__lt0 = int(cgo.GUnicharToupper(int(r__l0)))
+			__lt0 = int(cgo.GUnicharToupper(int(r)))
 		} else {
-			__lt0 = int(cgo.GUnicharTolower(int(r__l0)))
+			__lt0 = int(cgo.GUnicharTolower(int(r)))
 		}
-		r__l0 = __lt0
+		r = __lt0
 	}
 	return func(c int) string {
 		if c < 0 || c > utf8.MaxRune {
 			return string(utf8.RuneError)
 		}
 		return string(rune(c))
-	}(r__l0)
+	}(r)
 }
 
 func _barApplyTo(box cgo.Widget, win cgo.Window) {
@@ -2747,11 +2755,11 @@ func _place(w cgo.Widget, x int, y int, width int, height int) {
 func _gridHeights(kids []cgo.Widget, rows _GridRows) []int {
 	heights := []int{}
 	var start int = 0
-	var r__l0 int = 0
-	for r__l0 < len(rows.Ends) {
+	var r int = 0
+	for r < len(rows.Ends) {
 		var tall int = 0
 		var i int = start
-		for i < rows.Ends[r__l0] {
+		for i < rows.Ends[r] {
 			var minimum int = 0
 			var natural int = 0
 			__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], 1, rows.Widths[i], minimum, natural, nil, nil))
@@ -2767,8 +2775,8 @@ func _gridHeights(kids []cgo.Widget, rows _GridRows) []int {
 			i += 1
 		}
 		heights = append(heights, tall)
-		start = rows.Ends[r__l0]
-		r__l0 += 1
+		start = rows.Ends[r]
+		r += 1
 	}
 	return heights
 }
@@ -2926,6 +2934,34 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 		gb = 0
 	}
 	return ((ga > gb) || ((ga == gb) && (a > b)))
+}
+
+func __after_sngl_platform_gtk4__hold() {
+	return
+}
+
+func __after_sngl_platform_gtk4__present() {
+	return
+}
+
+func __after_sngl_platform_gtk4__reset() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelDetach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__appActivated() {
+	return
+}
+
+func __after_sngl_platform_gtk4__hear() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelAttach() {
+	return
 }
 
 func __n0_visible_handler(__visible bool) {
@@ -3172,6 +3208,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/fyne --
 pass sha256:1d06fda6cb34fbe1973cb1963b2e3833
 -- run/go/gtk4 --
-pass sha256:6ef4f697145fa5067c71268a52023a39
+pass sha256:efd4ba01f617c941171f3c14cc758092
 -- run/none/html --
 pass sha256:d8153d2510526fe79a9754b1d26539d5

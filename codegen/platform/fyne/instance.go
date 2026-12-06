@@ -466,9 +466,9 @@ const instanceRootVar = "__root"
 
 // isInstanceComponent reports whether a component's body belongs to a record
 // rather than to the Model. What survives inlining and was met at a site the
-// build could not flatten is exactly that -- see ir.Component.RuntimeInstance.
-func isInstanceComponent(comp *ir.Component) bool {
-	return comp != nil && comp.RuntimeInstance
+// build could not flatten is exactly that -- see ir.RuntimeInstance.
+func isInstanceComponent(pkg *ir.Package, comp *ir.Component) bool {
+	return comp != nil && ir.RuntimeInstance(pkg, comp)
 }
 
 // instanceOwnsFunc reports whether fn is a method of some instance record, so
@@ -479,7 +479,7 @@ func instanceOwnsFunc(pkg *ir.Package, fn *ir.Func) bool {
 		return false
 	}
 	for _, comp := range pkg.Components {
-		if !isInstanceComponent(comp) {
+		if !isInstanceComponent(pkg, comp) {
 			continue
 		}
 		if slices.Contains(comp.Funcs, fn) {

@@ -662,6 +662,13 @@ static void sngl_list_int__unshare(sngl_list_int *l);
 static void s___effect0_up(void);
 static void s___effect0_teardown(void);
 static void s___effects0_settle(void);
+static void s___after_sngl_platform_gtk4__hold(void);
+static void s___after_sngl_platform_gtk4__present(void);
+static void s___after_sngl_platform_gtk4__reset(void);
+static void s___after_sngl_platform_gtk4__toplevelDetach(void);
+static void s___after_sngl_platform_gtk4__appActivated(void);
+static void s___after_sngl_platform_gtk4__hear(void);
+static void s___after_sngl_platform_gtk4__toplevelAttach(void);
 static void s___snglTeardown(void);
 static void s_x_c__free(char * s);
 static void s___lambda0(s___lambda0_caps state, bool __visible);
@@ -1647,10 +1654,12 @@ static void s_platform_gtk4___init(void) {
 
 static void s_platform_gtk4___hold(void) {
 	s_platform_gtk4___holding = true;
+	s___after_sngl_platform_gtk4__hold();
 }
 
 static void s_platform_gtk4___present(void) {
 	s_platform_gtk4___holding = false;
+	s___after_sngl_platform_gtk4__present();
 }
 
 static int64_t s_platform_gtk4___run(void) {
@@ -1671,6 +1680,7 @@ static void s_platform_gtk4___reset(void) {
 			sngl_list_GtkWidget_p_remove_kept(&(s_platform_gtk4___attached), 0);
 		}
 	}
+	s___after_sngl_platform_gtk4__reset();
 }
 
 static GtkWidget * s_platform_gtk4___captureWindow(int64_t width, int64_t height) {
@@ -1827,6 +1837,7 @@ static void s_platform_gtk4___toplevelDetach(GtkWidget * box) {
 			}
 		}
 	}
+	s___after_sngl_platform_gtk4__toplevelDetach();
 }
 
 static GtkWindow * s_platform_gtk4___toplevelWindow(GtkWidget * box) {
@@ -2043,6 +2054,7 @@ static void s_platform_gtk4___appActivated(GtkApplication * app, sngl_fn_void__v
 		s_platform_gtk4___toplevelShow(box);
 		i += 1;
 	}
+	s___after_sngl_platform_gtk4__appActivated();
 }
 
 static bool s_platform_gtk4___onSignal(gpointer data) {
@@ -2095,12 +2107,12 @@ static void s_platform_gtk4___keysWatch(GtkWidget * win) {
 	(void)(int64_t)g_signal_connect_object((gpointer)(c), __rel0, (GCallback)(void (*)(void))sngl_static_s_platform_gtk4___keysPressed, (gpointer)(win), (GConnectFlags)(0));
 	s_x_c__free(__rel0);
 	gtk_widget_add_controller(win, c);
-	GtkEventController * b__l0 = gtk_event_controller_key_new();
-	gtk_event_controller_set_propagation_phase(b__l0, (GtkPropagationPhase)(2));
+	GtkEventController * b = gtk_event_controller_key_new();
+	gtk_event_controller_set_propagation_phase(b, (GtkPropagationPhase)(2));
 	char * __rel1 = sngl_cstring(SNGL_STR("key-pressed"));
-	(void)(int64_t)g_signal_connect_object((gpointer)(b__l0), __rel1, (GCallback)(void (*)(void))sngl_static_s_platform_gtk4___keysBack, (gpointer)(win), (GConnectFlags)(0));
+	(void)(int64_t)g_signal_connect_object((gpointer)(b), __rel1, (GCallback)(void (*)(void))sngl_static_s_platform_gtk4___keysBack, (gpointer)(win), (GConnectFlags)(0));
 	s_x_c__free(__rel1);
-	gtk_widget_add_controller(win, b__l0);
+	gtk_widget_add_controller(win, b);
 }
 
 static void s_platform_gtk4___menuApply(GtkWidget * box) {
@@ -2183,21 +2195,21 @@ static GtkWidget * s_platform_gtk4___slotHost(GtkWidget * w) {
 	if ((!(g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_widget_get_type())) != 0) || (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_box_get_type())) != 0)) || (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_stack_get_type())) != 0)) {
 		return w;
 	}
-	GtkWidget * b__l0 = s_platform_gtk4___slotBox(w);
-	if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(gtk_widget_get_parent(b__l0))), (GType)((int64_t)gtk_widget_get_type())) != 0) {
-		return b__l0;
+	GtkWidget * b = s_platform_gtk4___slotBox(w);
+	if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(gtk_widget_get_parent(b))), (GType)((int64_t)gtk_widget_get_type())) != 0) {
+		return b;
 	}
 	if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_scrolled_window_get_type())) != 0) {
-		gtk_scrolled_window_set_child((GtkScrolledWindow *)(w), b__l0);
+		gtk_scrolled_window_set_child((GtkScrolledWindow *)(w), b);
 	} else {
 		if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_frame_get_type())) != 0) {
-			gtk_frame_set_child((GtkFrame *)(w), b__l0);
+			gtk_frame_set_child((GtkFrame *)(w), b);
 		} else {
 			if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_button_get_type())) != 0) {
-				gtk_button_set_child((GtkButton *)(w), b__l0);
+				gtk_button_set_child((GtkButton *)(w), b);
 			} else {
 				if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_window_get_type())) != 0) {
-					gtk_window_set_child((GtkWindow *)(w), b__l0);
+					gtk_window_set_child((GtkWindow *)(w), b);
 				} else {
 					char * __rel0 = sngl_cstring(sngl_concat(sngl_concat(SNGL_STR("a slot renders into a "), sngl_string_copy(g_type_name_from_instance((GTypeInstance *)((gpointer)(w))))), SNGL_STR(", which holds no box")));
 					g_log(NULL, (GLogLevelFlags)(8), s___rel_51b5522e, __rel0);
@@ -2207,7 +2219,7 @@ static GtkWidget * s_platform_gtk4___slotHost(GtkWidget * w) {
 			}
 		}
 	}
-	return b__l0;
+	return b;
 }
 
 static void s_platform_gtk4___menuMoved(GtkWidget * box, GtkWidget * child) {
@@ -2231,6 +2243,7 @@ static void s_platform_gtk4___menuMoved(GtkWidget * box, GtkWidget * child) {
 static bool s_platform_gtk4___hear(GtkWidget * box, sngl_string key, bool ctrl, bool alt, bool shift, bool meta, bool editing, sngl_fn_void__void then) {
 	sngl_opt__KeyState k = sngl_held__KeyState(g_object_get_data((GObject *)(box), s___rel_0a28f1ee));
 	if (!(k).ok) {
+		s___after_sngl_platform_gtk4__hear();
 		return false;
 	}
 	s_platform_gtk4___HeardState outer = s_platform_gtk4___heard;
@@ -2249,13 +2262,14 @@ static bool s_platform_gtk4___hear(GtkWidget * box, sngl_string key, bool ctrl, 
 	s_platform_gtk4___HeardState__drop(*__slot7);
 	*__slot7 = __kept7;
 }
+	s___after_sngl_platform_gtk4__hear();
 	return stopped;
 }
 
 static bool s_platform_gtk4___windowBack(GtkWidget * box) {
-	GtkWidget * b__l0 = s_platform_gtk4___backFrom(gtk_widget_get_first_child(box));
-	if (b__l0 != NULL) {
-		s_platform_gtk4___backPress(b__l0);
+	GtkWidget * b = s_platform_gtk4___backFrom(gtk_widget_get_first_child(box));
+	if (b != NULL) {
+		s_platform_gtk4___backPress(b);
 		return true;
 	}
 	return false;
@@ -2516,6 +2530,7 @@ static void s_platform_gtk4___toplevelAttach(GtkWidget * box) {
 			}
 		}
 	}
+	s___after_sngl_platform_gtk4__toplevelAttach();
 }
 
 static GtkWidget * s_platform_gtk4___wrapNew(GtkWidget * box) {
@@ -2747,10 +2762,10 @@ static GtkWidget * s_platform_gtk4___slotBox(GtkWidget * w) {
 	if (made != NULL) {
 		return made;
 	}
-	GtkWidget * b__l0 = gtk_box_new((GtkOrientation)(1), (int)(6));
-	g_object_ref_sink((gpointer)(b__l0));
-	g_object_set_data_full((GObject *)(w), s___rel_81ebc54f, (gpointer)(b__l0), (GDestroyNotify)(void (*)(void))sngl_static_s_platform_gtk4___unrefData);
-	return b__l0;
+	GtkWidget * b = gtk_box_new((GtkOrientation)(1), (int)(6));
+	g_object_ref_sink((gpointer)(b));
+	g_object_set_data_full((GObject *)(w), s___rel_81ebc54f, (gpointer)(b), (GDestroyNotify)(void (*)(void))sngl_static_s_platform_gtk4___unrefData);
+	return b;
 }
 
 static sngl_opt__BackState s_platform_gtk4___backOf(GtkWidget * w) {
@@ -2785,9 +2800,9 @@ static GtkWidget * s_platform_gtk4___backFrom(GtkWidget * c) {
 }
 
 static void s_platform_gtk4___backPress(GtkWidget * w) {
-	sngl_opt__BackState b__l0 = s_platform_gtk4___backOf(w);
-	if ((b__l0).ok) {
-		((b__l0).value.press).fn(((b__l0).value.press).env);
+	sngl_opt__BackState b = s_platform_gtk4___backOf(w);
+	if ((b).ok) {
+		((b).value.press).fn(((b).value.press).env);
 	}
 }
 
@@ -3819,6 +3834,34 @@ static void s___effects0_settle(void) {
 	}
 }
 
+static void s___after_sngl_platform_gtk4__hold(void) {
+	return;
+}
+
+static void s___after_sngl_platform_gtk4__present(void) {
+	return;
+}
+
+static void s___after_sngl_platform_gtk4__reset(void) {
+	return;
+}
+
+static void s___after_sngl_platform_gtk4__toplevelDetach(void) {
+	return;
+}
+
+static void s___after_sngl_platform_gtk4__appActivated(void) {
+	return;
+}
+
+static void s___after_sngl_platform_gtk4__hear(void) {
+	return;
+}
+
+static void s___after_sngl_platform_gtk4__toplevelAttach(void) {
+	return;
+}
+
 static void s___snglTeardown(void) {
 	s___effects0_torn = true;
 	s___effect0_teardown();
@@ -4225,10 +4268,12 @@ func _init() {
 
 func _hold() {
 	m._holding = true
+	__after_sngl_platform_gtk4__hold()
 }
 
 func _present() {
 	m._holding = false
+	__after_sngl_platform_gtk4__present()
 }
 
 func _run() int {
@@ -4252,6 +4297,7 @@ func _reset() {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__reset()
 }
 
 func _captureWindow(width int, height int) *cgo.Widget {
@@ -4412,6 +4458,7 @@ func _toplevelDetach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelDetach()
 }
 
 func _toplevelCreate(box cgo.Widget) {
@@ -4620,6 +4667,7 @@ func _appActivated(app cgo.Application, build func()) {
 		_toplevelShow(box)
 		i += 1
 	}
+	__after_sngl_platform_gtk4__appActivated()
 }
 
 func _onSignal(data cgo.Pointer) bool {
@@ -4667,10 +4715,10 @@ func _keysWatch(win cgo.Widget) {
 	cgo.GtkEventControllerSetPropagationPhase(c, 1)
 	cgo.ConnectKeyPressed(cgo.Pointer(c), "key-pressed", _keysPressed, cgo.Pointer(win), 0)
 	cgo.GtkWidgetAddController(win, c)
-	b__l0 := cgo.GtkEventControllerKeyNew()
-	cgo.GtkEventControllerSetPropagationPhase(b__l0, 2)
-	cgo.ConnectKeyBack(cgo.Pointer(b__l0), "key-pressed", _keysBack, cgo.Pointer(win), 0)
-	cgo.GtkWidgetAddController(win, b__l0)
+	b := cgo.GtkEventControllerKeyNew()
+	cgo.GtkEventControllerSetPropagationPhase(b, 2)
+	cgo.ConnectKeyBack(cgo.Pointer(b), "key-pressed", _keysBack, cgo.Pointer(win), 0)
+	cgo.GtkWidgetAddController(win, b)
 }
 
 func _menuApply(box cgo.Widget) {
@@ -4749,21 +4797,21 @@ func _slotHost(w cgo.Widget) cgo.Widget {
 	if (!cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkWidgetGetType()) || cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkBoxGetType())) || cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkStackGetType()) {
 		return w
 	}
-	b__l0 := _slotBox(w)
-	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(b__l0)))), cgo.GtkWidgetGetType()) {
-		return b__l0
+	b := _slotBox(w)
+	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(b)))), cgo.GtkWidgetGetType()) {
+		return b
 	}
 	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkScrolledWindowGetType()) {
-		cgo.ScrolledSetBox((cgo.PGtkScrolledWindow)(unsafe.Pointer(w)), b__l0)
+		cgo.ScrolledSetBox((cgo.PGtkScrolledWindow)(unsafe.Pointer(w)), b)
 	} else {
 		if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkFrameGetType()) {
-			cgo.FrameSetChild((cgo.PGtkFrame)(unsafe.Pointer(w)), b__l0)
+			cgo.FrameSetChild((cgo.PGtkFrame)(unsafe.Pointer(w)), b)
 		} else {
 			if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkButtonGetType()) {
-				cgo.ButtonSetChild((cgo.PGtkButton)(unsafe.Pointer(w)), b__l0)
+				cgo.ButtonSetChild((cgo.PGtkButton)(unsafe.Pointer(w)), b)
 			} else {
 				if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkWindowGetType()) {
-					cgo.WindowSetChild((cgo.Window)(unsafe.Pointer(w)), b__l0)
+					cgo.WindowSetChild((cgo.Window)(unsafe.Pointer(w)), b)
 				} else {
 					cgo.GLog(nil, 8, "%s", (("a slot renders into a " + cgo.GTypeNameFromInstance((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))))) + ", which holds no box"))
 					return w
@@ -4771,7 +4819,7 @@ func _slotHost(w cgo.Widget) cgo.Widget {
 			}
 		}
 	}
-	return b__l0
+	return b
 }
 
 func _menuMoved(box cgo.Widget, child cgo.Widget) {
@@ -4815,6 +4863,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-key"))
 	if k == nil {
+		__after_sngl_platform_gtk4__hear()
 		return false
 	}
 	outer := m._heard
@@ -4823,13 +4872,14 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 	run()
 	stopped := m._heard.Stopped
 	m._heard = outer
+	__after_sngl_platform_gtk4__hear()
 	return stopped
 }
 
 func _windowBack(box cgo.Widget) bool {
-	b__l0 := _backFrom(cgo.GtkWidgetGetFirstChild(box))
-	if b__l0 != nil {
-		_backPress((*(b__l0)))
+	b := _backFrom(cgo.GtkWidgetGetFirstChild(box))
+	if b != nil {
+		_backPress((*(b)))
 		return true
 	}
 	return false
@@ -5125,6 +5175,7 @@ func _toplevelAttach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelAttach()
 }
 
 func _wrapNew(box cgo.Widget) cgo.Widget {
@@ -5383,10 +5434,10 @@ func _slotBox(w cgo.Widget) cgo.Widget {
 	if made != nil {
 		return (*(made))
 	}
-	b__l0 := cgo.BoxNew(1, 6)
-	cgo.GObjectRefSink(cgo.Pointer(b__l0))
-	cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-slot-box", cgo.Pointer(b__l0), _unrefData)
-	return b__l0
+	b := cgo.BoxNew(1, 6)
+	cgo.GObjectRefSink(cgo.Pointer(b))
+	cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-slot-box", cgo.Pointer(b), _unrefData)
+	return b
 }
 
 func _entryChanged(w cgo.Widget) {
@@ -5412,14 +5463,14 @@ func _backFrom(c *cgo.Widget) *cgo.Widget {
 }
 
 func _backPress(w cgo.Widget) {
-	b__l0 := func(h any) *_BackState {
+	b := func(h any) *_BackState {
 		if v, ok := h.(_BackState); ok {
 			return &v
 		}
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-back"))
-	if b__l0 != nil {
-		(*(b__l0)).Press()
+	if b != nil {
+		(*(b)).Press()
 	}
 }
 
@@ -6689,6 +6740,34 @@ func __effects0_settle() {
 	}
 }
 
+func __after_sngl_platform_gtk4__hold() {
+	return
+}
+
+func __after_sngl_platform_gtk4__present() {
+	return
+}
+
+func __after_sngl_platform_gtk4__reset() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelDetach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__appActivated() {
+	return
+}
+
+func __after_sngl_platform_gtk4__hear() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelAttach() {
+	return
+}
+
 func __snglTeardown() {
 	m.__effects0_torn = true
 	__effect0_teardown()
@@ -6793,6 +6872,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/c/gtk4 --
-pass sha256:9359b8d0eea08e1b855429161c15e0b7
+pass sha256:5db3882324480f7c756c8e697dfa1481
 -- run/go/gtk4 --
-pass sha256:ca9e3d1aec8e43851b24b249c956a551
+pass sha256:4dfc5011e27b00877ee30d2319d221f7

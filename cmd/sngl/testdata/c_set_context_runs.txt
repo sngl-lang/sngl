@@ -51,7 +51,7 @@ func testTheBuildReadsWhatTheTestSet(t test.Test, c page) {
     t.assert(c.inner.value == "inner")
 }
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:b97f868fa3b017e792b702f362210c6b
+sha256:0dc96eacc1178c4163e818c3ac5688e1
 {
   "results": [
     {
@@ -69,7 +69,7 @@ sha256:b97f868fa3b017e792b702f362210c6b
   ]
 }
 -- testrun/win32/c/app.sngl/page/1 --
-sha256:01382ffb2bf871351da70d86128a7480
+sha256:1f36a5c2f5b35e3c3a02c27d9a7c86a1
 {
   "results": [
     {
@@ -87,7 +87,7 @@ sha256:01382ffb2bf871351da70d86128a7480
   ]
 }
 -- testrun/win32/go/app.sngl/page/1 --
-sha256:c8cdffd5c8bb75e73281611e73509c58
+sha256:c09bd166e67e0a18db1681f4b9fcca38
 {
   "results": [
     {

@@ -340,7 +340,7 @@ func PageNodes(pkg *ir.Package, comp *ir.Component) map[string]bool {
 	own := ownerNames(comp.Vars, comp.Stmts, comp.Funcs)
 	out := map[string]bool{}
 	for _, o := range ir.Owners(pkg) {
-		if o.Comp != nil && o.Comp.RuntimeInstance {
+		if o.Comp != nil && ir.RuntimeInstance(pkg, o.Comp) {
 			continue
 		}
 		for name := range ownerNames(o.Vars, o.Stmts(), o.Funcs) {
@@ -467,7 +467,7 @@ func DefersInstanceMounts(pkg *ir.Package) bool {
 		return false
 	}
 	for _, c := range pkg.Components {
-		if c == nil || !c.RuntimeInstance {
+		if c == nil || !ir.RuntimeInstance(pkg, c) {
 			continue
 		}
 		for _, s := range c.Stmts {

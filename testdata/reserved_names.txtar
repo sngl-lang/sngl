@@ -1728,10 +1728,12 @@ func _init() {
 
 func _hold() {
 	m._holding = true
+	__after_sngl_platform_gtk4__hold()
 }
 
 func _present() {
 	m._holding = false
+	__after_sngl_platform_gtk4__present()
 }
 
 func _run() int {
@@ -1755,6 +1757,7 @@ func _reset() {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__reset()
 }
 
 func _captureWindow(width int, height int) *cgo.Widget {
@@ -1915,6 +1918,7 @@ func _toplevelDetach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelDetach()
 }
 
 func _toplevelCreate(box cgo.Widget) {
@@ -1955,21 +1959,21 @@ func _captureAlone(width int, height int, root cgo.Widget, wrapper cgo.Widget) {
 }
 
 func _applyLook(w cgo.Widget, look Look) {
-	var width__l0 int = int((look.Width + 0.5))
+	var width int = int((look.Width + 0.5))
 	var height int = int((look.Height + 0.5))
 	if (((((((((((!(func(h any) *_LookState {
 		if v, ok := h.(_LookState); ok {
 			return &v
 		}
 		return nil
-	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-look")) != nil) && (look.Css == "")) && (width__l0 == 0)) && (height == 0)) && (look.Grow <= 0.0)) && (look.Cross == 0)) && (look.TextAlign == 0)) && (look.Lines == 0)) && (look.Wrap == 0)) && !look.Hidden) && (look.Cursor == "")) && (look.Justify == 0)) && !look.Grid {
+	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-look")) != nil) && (look.Css == "")) && (width == 0)) && (height == 0)) && (look.Grow <= 0.0)) && (look.Cross == 0)) && (look.TextAlign == 0)) && (look.Lines == 0)) && (look.Wrap == 0)) && !look.Hidden) && (look.Cursor == "")) && (look.Justify == 0)) && !look.Grid {
 		if look.Spaced && cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkBoxGetType()) {
 			cgo.GtkBoxSetSpacing((cgo.PGtkBox)(unsafe.Pointer(w)), look.Spacing)
 		}
 		return
 	}
 	given := look
-	given.Width = float64(width__l0)
+	given.Width = float64(width)
 	given.Height = float64(height)
 	l := _lookOf(w)
 	if l.IsGiven && (l.Given == given) {
@@ -1980,7 +1984,7 @@ func _applyLook(w cgo.Widget, look Look) {
 	_setLookState(w, l)
 	_lookSetCss(w, look.Css)
 	s := _lookOf(w)
-	if ((width__l0 != 0) || (height != 0)) && !s.Sized {
+	if ((width != 0) || (height != 0)) && !s.Sized {
 		s.Sized = true
 		var width0 int = 0
 		var height0 int = 0
@@ -1992,8 +1996,8 @@ func _applyLook(w cgo.Widget, look Look) {
 	}
 	if s.Sized {
 		var __lt0 int
-		if width__l0 > 0 {
-			__lt0 = width__l0
+		if width > 0 {
+			__lt0 = width
 		} else {
 			__lt0 = s.Width0
 		}
@@ -2005,11 +2009,11 @@ func _applyLook(w cgo.Widget, look Look) {
 		}
 		cgo.GtkWidgetSetSizeRequest(w, __lt0, __lt1)
 	}
-	s.Width = width__l0
+	s.Width = width
 	s.Height = height
 	s.Grow = look.Grow
 	_setLookState(w, s)
-	if ((look.Grow > 0.0) || (width__l0 != 0)) || (height != 0) {
+	if ((look.Grow > 0.0) || (width != 0)) || (height != 0) {
 		_watchParent(w)
 	}
 	_lookPlace(w)
@@ -2149,6 +2153,7 @@ func _appActivated(app cgo.Application, build func()) {
 		_toplevelShow(box)
 		i += 1
 	}
+	__after_sngl_platform_gtk4__appActivated()
 }
 
 func _onSignal(data cgo.Pointer) bool {
@@ -2622,6 +2627,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-key"))
 	if k == nil {
+		__after_sngl_platform_gtk4__hear()
 		return false
 	}
 	outer := m._heard
@@ -2630,6 +2636,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 	run()
 	stopped := m._heard.Stopped
 	m._heard = outer
+	__after_sngl_platform_gtk4__hear()
 	return stopped
 }
 
@@ -2670,6 +2677,7 @@ func _toplevelAttach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelAttach()
 }
 
 func _wrapNew(box cgo.Widget) cgo.Widget {
@@ -3273,11 +3281,11 @@ func _gridMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 		}
 	} else {
 		if n > 0 {
-			var width__l0 int = forSize
-			if width__l0 < 0 {
-				width__l0 = _gridMeasure(box, 0, -1).Natural
+			var width int = forSize
+			if width < 0 {
+				width = _gridMeasure(box, 0, -1).Natural
 			}
-			heights := _gridHeights(kids, _gridRows(box, width__l0, kids))
+			heights := _gridHeights(kids, _gridRows(box, width, kids))
 			var r int = 0
 			for r < len(heights) {
 				minimum += heights[r]
@@ -3295,29 +3303,29 @@ func _gridMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 func _gridAllocate(box cgo.Widget, width int, height int, baseline int) {
 	kids := _childrenOf(box, true)
 	if len(kids) > 0 {
-		rows__l0 := _gridRows(box, width, kids)
-		heights := _gridHeights(kids, rows__l0)
+		rows := _gridRows(box, width, kids)
+		heights := _gridHeights(kids, rows)
 		rtl := (int(cgo.GtkWidgetGetDirection(box)) == 2)
 		var gap int = _boxSpacing(box)
 		var y int = 0
 		var start int = 0
 		var r int = 0
-		for r < len(rows__l0.Ends) {
+		for r < len(rows.Ends) {
 			var x int = 0
 			var i int = start
-			for i < rows__l0.Ends[r] {
+			for i < rows.Ends[r] {
 				var __lt0 int
 				if rtl {
-					__lt0 = ((width - x) - rows__l0.Widths[i])
+					__lt0 = ((width - x) - rows.Widths[i])
 				} else {
 					__lt0 = x
 				}
-				_place(kids[i], __lt0, y, rows__l0.Widths[i], heights[r])
-				x += (rows__l0.Widths[i] + gap)
+				_place(kids[i], __lt0, y, rows.Widths[i], heights[r])
+				x += (rows.Widths[i] + gap)
 				i += 1
 			}
 			y += (heights[r] + gap)
-			start = rows__l0.Ends[r]
+			start = rows.Ends[r]
 			r += 1
 		}
 	}
@@ -3995,19 +4003,19 @@ func _gridHeights(kids []cgo.Widget, rows _GridRows) []int {
 }
 
 func _gridRows(box cgo.Widget, room int, kids []cgo.Widget) _GridRows {
-	var width__l0 int = room
+	var width int = room
 	var n int = len(kids)
 	var columns int = _lookOf(box).Columns
 	var gap int = _boxSpacing(box)
 	widths := []int{}
 	ends := []int{}
 	var asked int = _lookOf(box).Width
-	if (asked > 0) && ((width__l0 < 0) || (width__l0 > asked)) {
-		width__l0 = asked
+	if (asked > 0) && ((width < 0) || (width > asked)) {
+		width = asked
 	}
 	var i int = 0
 	if columns > 0 {
-		var column int = ((width__l0 - (gap * (columns - 1))) / columns)
+		var column int = ((width - (gap * (columns - 1))) / columns)
 		if column < 0 {
 			column = 0
 		}
@@ -4028,12 +4036,12 @@ func _gridRows(box cgo.Widget, room int, kids []cgo.Widget) _GridRows {
 		minimum = __ref0.Out3
 		natural = __ref0.Out4
 		var w int = natural
-		if width__l0 >= 0 {
+		if width >= 0 {
 			var __lt0 int
-			if natural < width__l0 {
+			if natural < width {
 				__lt0 = natural
 			} else {
-				__lt0 = width__l0
+				__lt0 = width
 			}
 			w = __lt0
 			var __lt1 int
@@ -4045,7 +4053,7 @@ func _gridRows(box cgo.Widget, room int, kids []cgo.Widget) _GridRows {
 			w = __lt1
 		}
 		widths = append(widths, w)
-		if ((run > 0) && (width__l0 >= 0)) && (((run + gap) + w) > width__l0) {
+		if ((run > 0) && (width >= 0)) && (((run + gap) + w) > width) {
 			ends = append(ends, i)
 			run = 0
 		}
@@ -4147,9 +4155,9 @@ func _distribute(extra int, minimums []int, naturals []int) []int {
 		} else {
 			__lt0 = gap
 		}
-		var add__l0 int = __lt0
-		sizes[k] = (sizes[k] + add__l0)
-		left -= add__l0
+		var add int = __lt0
+		sizes[k] = (sizes[k] + add)
+		left -= add
 		i -= 1
 	}
 	return sizes
@@ -4179,6 +4187,34 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 		gb = 0
 	}
 	return ((ga > gb) || ((ga == gb) && (a > b)))
+}
+
+func __after_sngl_platform_gtk4__hold() {
+	return
+}
+
+func __after_sngl_platform_gtk4__present() {
+	return
+}
+
+func __after_sngl_platform_gtk4__reset() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelDetach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__appActivated() {
+	return
+}
+
+func __after_sngl_platform_gtk4__hear() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelAttach() {
+	return
 }
 
 func __renderSlot0(parent cgo.Widget) {
@@ -4906,7 +4942,7 @@ pass sha256:f0dd09deb45fe4e8291375da1a1a19bf
 -- run/go/fyne --
 pass sha256:7d9e9bd93bb45ebc566b7c410e20f603
 -- run/go/gtk4 --
-pass sha256:a0a890efdb86e7528e2f8121e54a53c5
+pass sha256:c2ef8f852ce16913450014beec2a2570
 -- run/kotlin/android --
 pass sha256:fc513681f01cedb0a41834f4b61912e1
 -- run/none/html --

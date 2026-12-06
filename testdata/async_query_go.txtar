@@ -224,7 +224,7 @@ func __identified0(__xs []string) []__anon_id_elem_c6a818 {
 
 func (m *Model) refresh__inst0() {
 	m.refreshes__inst0 += 1
-	m.__effects0_settle()
+	m.__after_sngl_async_refresh__inst0()
 }
 
 func LifetimeEnd(life Lifetime) {
@@ -366,6 +366,10 @@ func (m *Model) __effects0_settle() {
 			}
 		}
 	}
+}
+
+func (m *Model) __after_sngl_async_refresh__inst0() {
+	m.__effects0_settle()
 }
 
 func (m *Model) __snglTeardown() {
@@ -1152,7 +1156,7 @@ func __identified0(__xs []string) []__anon_id_elem_c6a818 {
 
 func Refresh__inst0() {
 	m.refreshes__inst0 += 1
-	__effects0_settle()
+	__after_sngl_async_refresh__inst0()
 }
 
 func _main(build func()) int {
@@ -1165,10 +1169,12 @@ func _init() {
 
 func _hold() {
 	m._holding = true
+	__after_sngl_platform_gtk4__hold()
 }
 
 func _present() {
 	m._holding = false
+	__after_sngl_platform_gtk4__present()
 }
 
 func _run() int {
@@ -1192,6 +1198,7 @@ func _reset() {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__reset()
 }
 
 func _captureWindow(width int, height int) *cgo.Widget {
@@ -1374,6 +1381,7 @@ func _toplevelDetach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelDetach()
 }
 
 func _toplevelCreate(box cgo.Widget) {
@@ -1672,6 +1680,7 @@ func _appActivated(app cgo.Application, build func()) {
 		_toplevelShow(box)
 		i += 1
 	}
+	__after_sngl_platform_gtk4__appActivated()
 }
 
 func _onSignal(data cgo.Pointer) bool {
@@ -2202,6 +2211,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-key"))
 	if k == nil {
+		__after_sngl_platform_gtk4__hear()
 		return false
 	}
 	outer := m._heard
@@ -2210,6 +2220,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 	run()
 	stopped := m._heard.Stopped
 	m._heard = outer
+	__after_sngl_platform_gtk4__hear()
 	return stopped
 }
 
@@ -2250,6 +2261,7 @@ func _toplevelAttach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelAttach()
 }
 
 func _wrapNew(box cgo.Widget) cgo.Widget {
@@ -3898,6 +3910,38 @@ func __effects0_settle() {
 	}
 }
 
+func __after_sngl_async_refresh__inst0() {
+	__effects0_settle()
+}
+
+func __after_sngl_platform_gtk4__hold() {
+	return
+}
+
+func __after_sngl_platform_gtk4__present() {
+	return
+}
+
+func __after_sngl_platform_gtk4__reset() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelDetach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__appActivated() {
+	return
+}
+
+func __after_sngl_platform_gtk4__hear() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelAttach() {
+	return
+}
+
 func __snglTeardown() {
 	for _, __inst1_live_dv := range m.__inst1_live {
 		Card__destroy(__inst1_live_dv)
@@ -4312,6 +4356,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
-pass sha256:38b5f6987651c613e432a5ec59a21fa1
+pass sha256:2a379263b831cee05eca44691aec399d
 -- run/go/gtk4 --
-pass sha256:29a9e1c77c5d13cad6cfa67a826ccc65
+pass sha256:f5f4dedb4b9a3ba7fb760af2f87d48c9

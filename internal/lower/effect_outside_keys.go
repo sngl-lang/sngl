@@ -45,7 +45,7 @@ func lowerEffectOutsideKeys(pkg *ir.Package, _ Features, opts Options) error {
 	bound := map[*ir.Component][]outsideKey{}
 	for _, c := range pkg.Components {
 		// A test's root is built by the harness, with no site to bind it.
-		if !c.RuntimeInstance || c.Name == opts.RootComponent {
+		if !ir.RuntimeInstance(pkg, c) || c.Name == opts.RootComponent {
 			continue
 		}
 		var keys []outsideKey

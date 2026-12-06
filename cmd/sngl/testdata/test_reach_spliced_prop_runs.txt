@@ -84,7 +84,7 @@ sha256:13b9cd2001b05e37dd91d2d69cabcd8b
   ]
 }
 -- testrun/gtk4/go/app.sngl/held/1 --
-sha256:60b0a781cc8b9b3306ba87121d52be6e
+sha256:412ea9c2b4fc5b904fd35eb9058160d9
 {
   "results": [
     {

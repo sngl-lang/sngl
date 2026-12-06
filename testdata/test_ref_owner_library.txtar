@@ -290,10 +290,12 @@ func _init() {
 
 func _hold() {
 	m._holding = true
+	__after_sngl_platform_gtk4__hold()
 }
 
 func _present() {
 	m._holding = false
+	__after_sngl_platform_gtk4__present()
 }
 
 func _run() int {
@@ -317,6 +319,7 @@ func _reset() {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__reset()
 }
 
 func _captureWindow(width int, height int) *cgo.Widget {
@@ -412,15 +415,15 @@ func _appRun(build func()) int {
 }
 
 func _toplevelDetach(box cgo.Widget) {
-	t__l0 := func(h any) *_ToplevelState {
+	t := func(h any) *_ToplevelState {
 		if v, ok := h.(_ToplevelState); ok {
 			return &v
 		}
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel"))
-	if t__l0 != nil {
-		if (*(t__l0)).Attached {
-			_setToplevel(box, _ToplevelState{Title: (*(t__l0)).Title, Titled: (*(t__l0)).Titled, Visible: (*(t__l0)).Visible, Closed: (*(t__l0)).Closed, Shown: (*(t__l0)).Shown})
+	if t != nil {
+		if (*(t)).Attached {
+			_setToplevel(box, _ToplevelState{Title: (*(t)).Title, Titled: (*(t)).Titled, Visible: (*(t)).Visible, Closed: (*(t)).Closed, Shown: (*(t)).Shown})
 			var at int = slices.Index(m._attached, box)
 			if at >= 0 {
 				if __i := at; __i >= 0 && __i < len(m._attached) {
@@ -438,21 +441,22 @@ func _toplevelDetach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelDetach()
 }
 
 func _toplevelCreate(box cgo.Widget) {
 	if cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window") == nil {
 		win := (cgo.Window)(unsafe.Pointer(_windowFor(cgo.GApplicationGetDefault())))
 		cgo.GtkWindowSetDefaultSize(win, 480, 640)
-		t__l0 := func(h any) *_ToplevelState {
+		t := func(h any) *_ToplevelState {
 			if v, ok := h.(_ToplevelState); ok {
 				return &v
 			}
 			return nil
 		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel"))
-		if t__l0 != nil {
-			if (*(t__l0)).Titled {
-				cgo.GtkWindowSetTitle(win, (*(t__l0)).Title)
+		if t != nil {
+			if (*(t)).Titled {
+				cgo.GtkWindowSetTitle(win, (*(t)).Title)
 			}
 		}
 		cgo.WindowSetChild(win, box)
@@ -714,6 +718,7 @@ func _appActivated(app cgo.Application, build func()) {
 		_toplevelShow(box)
 		i += 1
 	}
+	__after_sngl_platform_gtk4__appActivated()
 }
 
 func _onSignal(data cgo.Pointer) bool {
@@ -744,14 +749,14 @@ func _windowFor(app *cgo.GApplication) cgo.Widget {
 func _closeRequest(win cgo.Pointer, box cgo.Pointer) bool {
 	cgo.SetVisible((cgo.Widget)(unsafe.Pointer(win)), false)
 	_toplevelHidden((cgo.Widget)(unsafe.Pointer(box)))
-	t__l0 := func(h any) *_ToplevelState {
+	t := func(h any) *_ToplevelState {
 		if v, ok := h.(_ToplevelState); ok {
 			return &v
 		}
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((cgo.Widget)(unsafe.Pointer(box)))), "sngl-toplevel"))
-	if t__l0 != nil {
-		closed := (*(t__l0)).Closed
+	if t != nil {
+		closed := (*(t)).Closed
 		closed()
 	}
 	if !_anyOnScreen() {
@@ -796,9 +801,9 @@ func _iconRefresh(box cgo.Widget) {
 }
 
 func _rtCalendarDay(c cgo.Widget) string {
-	t__l0 := cgo.GtkCalendarGetDate((cgo.Calendar)(unsafe.Pointer(c)))
-	day := ((((_padded(cgo.GDateTimeGetYear(t__l0), 4) + "-") + _padded(cgo.GDateTimeGetMonth(t__l0), 2)) + "-") + _padded(cgo.GDateTimeGetDayOfMonth(t__l0), 2))
-	cgo.GDateTimeUnref(t__l0)
+	t := cgo.GtkCalendarGetDate((cgo.Calendar)(unsafe.Pointer(c)))
+	day := ((((_padded(cgo.GDateTimeGetYear(t), 4) + "-") + _padded(cgo.GDateTimeGetMonth(t), 2)) + "-") + _padded(cgo.GDateTimeGetDayOfMonth(t), 2))
+	cgo.GDateTimeUnref(t)
 	return day
 }
 
@@ -1189,15 +1194,15 @@ func _stackPutLast(box cgo.Widget, child cgo.Widget) bool {
 }
 
 func _toplevelAttach(box cgo.Widget) {
-	t__l0 := func(h any) *_ToplevelState {
+	t := func(h any) *_ToplevelState {
 		if v, ok := h.(_ToplevelState); ok {
 			return &v
 		}
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel"))
-	if t__l0 != nil {
-		if !(*(t__l0)).Attached {
-			_setToplevel(box, _ToplevelState{Title: (*(t__l0)).Title, Titled: (*(t__l0)).Titled, Visible: (*(t__l0)).Visible, Attached: true, Closed: (*(t__l0)).Closed, Shown: (*(t__l0)).Shown})
+	if t != nil {
+		if !(*(t)).Attached {
+			_setToplevel(box, _ToplevelState{Title: (*(t)).Title, Titled: (*(t)).Titled, Visible: (*(t)).Visible, Attached: true, Closed: (*(t)).Closed, Shown: (*(t)).Shown})
 			m._attached = append(m._attached, box)
 			if m._started {
 				_toplevelCreate(box)
@@ -1205,6 +1210,7 @@ func _toplevelAttach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelAttach()
 }
 
 func _wrapNew(box cgo.Widget) cgo.Widget {
@@ -1249,31 +1255,31 @@ func _menuMoved(box cgo.Widget, child cgo.Widget) {
 }
 
 func _toplevelHidden(box cgo.Widget) {
-	t__l0 := func(h any) *_ToplevelState {
+	t := func(h any) *_ToplevelState {
 		if v, ok := h.(_ToplevelState); ok {
 			return &v
 		}
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel"))
-	if t__l0 != nil {
-		if (*(t__l0)).Visible {
-			_setToplevel(box, _ToplevelState{Title: (*(t__l0)).Title, Titled: (*(t__l0)).Titled, Attached: (*(t__l0)).Attached, Closed: (*(t__l0)).Closed, Shown: (*(t__l0)).Shown})
-			shown__l0 := (*(t__l0)).Shown
-			shown__l0(false)
+	if t != nil {
+		if (*(t)).Visible {
+			_setToplevel(box, _ToplevelState{Title: (*(t)).Title, Titled: (*(t)).Titled, Attached: (*(t)).Attached, Closed: (*(t)).Closed, Shown: (*(t)).Shown})
+			shown := (*(t)).Shown
+			shown(false)
 		}
 	}
 }
 
 func _toplevelShow(box cgo.Widget) {
-	t__l0 := func(h any) *_ToplevelState {
+	t := func(h any) *_ToplevelState {
 		if v, ok := h.(_ToplevelState); ok {
 			return &v
 		}
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel"))
 	win := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
-	if (t__l0 != nil) && (win != nil) {
-		if (*(t__l0)).Visible {
+	if (t != nil) && (win != nil) {
+		if (*(t)).Visible {
 			cgo.GtkWindowPresent((*(win)))
 		}
 	}
@@ -2127,14 +2133,14 @@ func _rtToplevelNew() cgo.Widget {
 }
 
 func _tabsQuiet(box cgo.Widget, quiet bool) {
-	t__l0 := func(h any) *_TabsState {
+	t := func(h any) *_TabsState {
 		if v, ok := h.(_TabsState); ok {
 			return &v
 		}
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-tabs"))
-	if t__l0 != nil {
-		_setTabs(box, _TabsState{Selected: (*(t__l0)).Selected, Quiet: quiet})
+	if t != nil {
+		_setTabs(box, _TabsState{Selected: (*(t)).Selected, Quiet: quiet})
 	}
 }
 
@@ -2160,17 +2166,17 @@ func _tabsSensitive(nb cgo.Notebook) {
 }
 
 func _tabsShow(box cgo.Widget) {
-	t__l0 := func(h any) *_TabsState {
+	t := func(h any) *_TabsState {
 		if v, ok := h.(_TabsState); ok {
 			return &v
 		}
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-tabs"))
 	nb := cgo.GtkWidgetGetFirstChild(box)
-	if (t__l0 != nil) && (nb != nil) {
-		if ((*(t__l0)).Selected >= 0) && ((*(t__l0)).Selected < cgo.GtkNotebookGetNPages((cgo.Notebook)(unsafe.Pointer((*(nb)))))) {
+	if (t != nil) && (nb != nil) {
+		if ((*(t)).Selected >= 0) && ((*(t)).Selected < cgo.GtkNotebookGetNPages((cgo.Notebook)(unsafe.Pointer((*(nb)))))) {
 			_tabsQuiet(box, true)
-			cgo.GtkNotebookSetCurrentPage((cgo.Notebook)(unsafe.Pointer((*(nb)))), (*(t__l0)).Selected)
+			cgo.GtkNotebookSetCurrentPage((cgo.Notebook)(unsafe.Pointer((*(nb)))), (*(t)).Selected)
 			_tabsQuiet(box, false)
 		}
 	}
@@ -2681,6 +2687,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-key"))
 	if k == nil {
+		__after_sngl_platform_gtk4__hear()
 		return false
 	}
 	outer := m._heard
@@ -2689,6 +2696,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 	run()
 	stopped := m._heard.Stopped
 	m._heard = outer
+	__after_sngl_platform_gtk4__hear()
 	return stopped
 }
 
@@ -2791,6 +2799,34 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 		gb = 0
 	}
 	return ((ga > gb) || ((ga == gb) && (a > b)))
+}
+
+func __after_sngl_platform_gtk4__hold() {
+	return
+}
+
+func __after_sngl_platform_gtk4__present() {
+	return
+}
+
+func __after_sngl_platform_gtk4__reset() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelDetach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__appActivated() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelAttach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__hear() {
+	return
 }
 
 func __effect0_mount() {
@@ -3005,4 +3041,4 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/gtk4 --
-pass sha256:d5361e880830be0a224a49b5bf91051b
+pass sha256:45e7a1bd6ad27785dca41cca3a42f59e

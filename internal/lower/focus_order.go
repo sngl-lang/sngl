@@ -43,7 +43,7 @@ func lowerFocusOrder(pkg *ir.Package, _ Features, _ Options) error {
 		}
 	}
 	for _, comp := range pkg.Components {
-		if comp.RuntimeInstance {
+		if ir.RuntimeInstance(pkg, comp) {
 			if err := refuseFocusInRecursion(pkg, comp); err != nil {
 				return err
 			}
@@ -347,7 +347,7 @@ func refuseFocusReadingSlotArgs(pkg *ir.Package, stmts []ir.Stmt) error {
 	var err error
 	_ = ir.Walk(stmts, func(node ir.Node) error {
 		n, ok := node.(*ir.NodeInst)
-		if !ok || err != nil || n.Component.In(pkg) == nil || !n.Component.In(pkg).RuntimeInstance {
+		if !ok || err != nil || n.Component.In(pkg) == nil || !ir.RuntimeInstance(pkg, n.Component.In(pkg)) {
 			return nil
 		}
 		for _, s := range ir.SuppliedContent(n) {

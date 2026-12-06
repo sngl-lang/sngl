@@ -37,7 +37,7 @@ func InstanceRecordTypes(pkg *ir.Package) map[string]bool {
 		return out
 	}
 	for _, c := range pkg.Components {
-		if c.RuntimeInstance {
+		if ir.RuntimeInstance(pkg, c) {
 			out[InstanceRecordType(c)] = true
 		}
 	}

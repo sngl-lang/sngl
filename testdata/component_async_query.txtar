@@ -163,7 +163,7 @@ window.__sngl_boot = () => {
   }
   function refresh__inst1() {
     state.refreshes__inst1 += 1;
-    __effects0_settle();
+    __after_sngl_async_refresh__inst1();
   }
   function Lifetime_end(life) {
     _snglEnd(life._id);
@@ -382,6 +382,9 @@ window.__sngl_boot = () => {
         }
       }
     }
+  }
+  function __after_sngl_async_refresh__inst1() {
+    __effects0_settle();
   }
   function String(v) {
     return "" + v;
@@ -619,7 +622,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:b65262cde763ec2f44c414233946c9f9
+pass sha256:43898b3037b5d4e17c0d38fdfdb75771
 -- testrun/html/none/component_async_query.sngl/dropped/1 --
 sha256:43d3afd1cbb1c045330bb798e32fc13d
 {

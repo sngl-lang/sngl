@@ -1107,10 +1107,12 @@ func _init() {
 
 func _hold() {
 	m._holding = true
+	__after_sngl_platform_gtk4__hold()
 }
 
 func _present() {
 	m._holding = false
+	__after_sngl_platform_gtk4__present()
 }
 
 func _run() int {
@@ -1134,6 +1136,7 @@ func _reset() {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__reset()
 }
 
 func _captureWindow(width int, height int) *cgo.Widget {
@@ -1369,6 +1372,7 @@ func _toplevelDetach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelDetach()
 }
 
 func _toplevelCreate(box cgo.Widget) {
@@ -1657,6 +1661,7 @@ func _appActivated(app cgo.Application, build func()) {
 		_toplevelShow(box)
 		i += 1
 	}
+	__after_sngl_platform_gtk4__appActivated()
 }
 
 func _onSignal(data cgo.Pointer) bool {
@@ -1925,6 +1930,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-key"))
 	if k == nil {
+		__after_sngl_platform_gtk4__hear()
 		return false
 	}
 	outer := m._heard
@@ -1933,6 +1939,7 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 	run()
 	stopped := m._heard.Stopped
 	m._heard = outer
+	__after_sngl_platform_gtk4__hear()
 	return stopped
 }
 
@@ -2253,6 +2260,7 @@ func _toplevelAttach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelAttach()
 }
 
 func _wrapNew(box cgo.Widget) cgo.Widget {
@@ -2273,8 +2281,8 @@ func _toplevelHidden(box cgo.Widget) {
 	if t != nil {
 		if (*(t)).Visible {
 			_setToplevel(box, _ToplevelState{Title: (*(t)).Title, Titled: (*(t)).Titled, Attached: (*(t)).Attached, Closed: (*(t)).Closed, Shown: (*(t)).Shown})
-			shown__l0 := (*(t)).Shown
-			shown__l0(false)
+			shown := (*(t)).Shown
+			shown(false)
 		}
 	}
 }
@@ -2801,16 +2809,16 @@ func _flexMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 		}
 	} else {
 		sized := ((forSize >= 0) && (n > 0))
-		sizes__l0 := []int{}
+		sizes := []int{}
 		if sized {
-			sizes__l0 = _flexSizes(box, axis, forSize, -1, kids).Sizes
+			sizes = _flexSizes(box, axis, forSize, -1, kids).Sizes
 		}
 		for i < n {
 			var cmin int = 0
 			var cnat int = 0
 			var __lt0 int
 			if sized {
-				__lt0 = sizes__l0[i]
+				__lt0 = sizes[i]
 			} else {
 				__lt0 = -1
 			}
@@ -2857,7 +2865,7 @@ func _flexAllocate(box cgo.Widget, width int, height int, baseline int) {
 			__lt1 = width
 		}
 		flex := _flexSizes(box, axis, along, __lt1, kids)
-		sizes__l0 := flex.Sizes
+		sizes := flex.Sizes
 		var spare int = flex.Spare
 		var lead int = 0
 		var between int = 0
@@ -2903,17 +2911,17 @@ func _flexAllocate(box cgo.Widget, width int, height int, baseline int) {
 			}
 			var __lt3 int
 			if rtl {
-				__lt3 = ((along - pos) - sizes__l0[i])
+				__lt3 = ((along - pos) - sizes[i])
 			} else {
 				__lt3 = pos
 			}
 			var at int = __lt3
 			if row {
-				_place(kids[i], at, 0, sizes__l0[i], height)
+				_place(kids[i], at, 0, sizes[i], height)
 			} else {
-				_place(kids[i], 0, at, width, sizes__l0[i])
+				_place(kids[i], 0, at, width, sizes[i])
 			}
-			pos += sizes__l0[i]
+			pos += sizes[i]
 			i += 1
 		}
 	}
@@ -3515,11 +3523,11 @@ func _flexSizes(box cgo.Widget, o int, along int, across int, kids []cgo.Widget)
 		__lt0 = 0
 	}
 	var extra int = __lt0
-	sizes__l0 := _distribute(extra, minimums, naturals)
+	sizes := _distribute(extra, minimums, naturals)
 	spare = extra
 	i = 0
 	for i < n {
-		spare -= (sizes__l0[i] - minimums[i])
+		spare -= (sizes[i] - minimums[i])
 		i += 1
 	}
 	i = 0
@@ -3534,7 +3542,7 @@ func _flexSizes(box cgo.Widget, o int, along int, across int, kids []cgo.Widget)
 					__lt1 = int((((float64(spare) * w) / weights) + 0.5))
 				}
 				var share int = __lt1
-				sizes__l0[i] = (sizes__l0[i] + share)
+				sizes[i] = (sizes[i] + share)
 				spare -= share
 				weights -= w
 			}
@@ -3547,7 +3555,7 @@ func _flexSizes(box cgo.Widget, o int, along int, across int, kids []cgo.Widget)
 	} else {
 		__lt2 = spare
 	}
-	return _FlexSizes{Sizes: sizes__l0, Spare: __lt2}
+	return _FlexSizes{Sizes: sizes, Spare: __lt2}
 }
 
 func _place(w cgo.Widget, x int, y int, width int, height int) {
@@ -3687,10 +3695,10 @@ func _distribute(extra int, minimums []int, naturals []int) []int {
 		}
 		i += 1
 	}
-	sizes__l0 := []int{}
+	sizes := []int{}
 	i = 0
 	for i < n {
-		sizes__l0 = append(sizes__l0, minimums[i])
+		sizes = append(sizes, minimums[i])
 		i += 1
 	}
 	var left int = extra
@@ -3706,11 +3714,11 @@ func _distribute(extra int, minimums []int, naturals []int) []int {
 			__lt0 = gap
 		}
 		var add int = __lt0
-		sizes__l0[k] = (sizes__l0[k] + add)
+		sizes[k] = (sizes[k] + add)
 		left -= add
 		i -= 1
 	}
-	return sizes__l0
+	return sizes
 }
 
 func _menuEntrySelect(w cgo.Widget) {
@@ -3737,6 +3745,34 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 		gb = 0
 	}
 	return ((ga > gb) || ((ga == gb) && (a > b)))
+}
+
+func __after_sngl_platform_gtk4__hold() {
+	return
+}
+
+func __after_sngl_platform_gtk4__present() {
+	return
+}
+
+func __after_sngl_platform_gtk4__reset() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelDetach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__appActivated() {
+	return
+}
+
+func __after_sngl_platform_gtk4__hear() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelAttach() {
+	return
 }
 
 func __renderSlot0(parent cgo.Widget) {
@@ -4331,7 +4367,7 @@ pass sha256:a60cd58543f8de02def5981bfc43f76b
 -- run/go/fyne --
 pass sha256:4d9bd36ac571f000505018e382023df3
 -- run/go/gtk4 --
-pass sha256:bf22cbcb105dcc845175fc5d1d01da09
+pass sha256:c6bee918c0c61fda2eab0968e982f272
 -- run/kotlin/android --
 pass sha256:76edb851cd5031100304b9e3af558cfa
 -- run/none/html --
