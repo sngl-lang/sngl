@@ -2061,7 +2061,7 @@ fun MainScreen() {
         Canvas(modifier = Modifier.size(60.dp, 40.dp)) {
             drawLine(color = androidx.compose.ui.graphics.Color(red = 51, green = 102, blue = 153, alpha = 255), start = Offset(4.0.toFloat(), 4.0.toFloat()), end = Offset(56.0.toFloat(), 4.0.toFloat()), strokeWidth = 4.0.toFloat())
             var p: androidx.compose.ui.graphics.Path = Path()
-            var at = Point()
+            var at = Point(x = 0.0, y = 0.0)
             for (c in listOf(_step__record(x = 4.0, y = 12.0, cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0), _step__record(op = SnglPathOp.LINETO, x = 30.0, y = 36.0, cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0), _step__record(op = SnglPathOp.BEZIERTO, x = 56.0, y = 36.0, cx1 = 34.0, cy1 = 12.0, cx2 = 44.0, cy2 = 12.0, r = 0.0), _step__record(op = SnglPathOp.ARCTO, x = 40.0, y = 12.0, cx1 = 56.0, cy1 = 12.0, cx2 = 0.0, cy2 = 0.0, r = 4.0), _step__record(op = SnglPathOp.CLOSE, x = 0.0, y = 0.0, cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0))) {
                 if ((c.op == SnglPathOp.MOVETO)) {
                     p.moveTo(c.x.toFloat(), c.y.toFloat())
@@ -2112,7 +2112,7 @@ fun tangentArc(from: Point, corner: Point, to: Point, r: Double): Arc {
     if ((turn > 0.0)) {
     	sweep = -sweep
     }
-    return Arc(tangent1 = t1, tangent2 = t2, center = c, start = Math.atan2((t1.y - c.y), (t1.x - c.x)), sweep = sweep)
+    return Arc(degenerate = false, tangent1 = t1, tangent2 = t2, center = c, start = Math.atan2((t1.y - c.y), (t1.x - c.x)), sweep = sweep)
 }
 
 fun Point.polar(radius: Double, angle: Double): Point = Point(x = (this.x + (radius * Math.cos(angle))), y = (this.y + (radius * Math.sin(angle))))
@@ -2387,6 +2387,6 @@ pass sha256:f4dc8769bfb5fe3a73000a5e8d51cb06
 -- run/go/gtk4 --
 pass sha256:a05ed80d26b8e06f9d82ad57a61f88e5
 -- run/kotlin/android --
-pass sha256:f90dc2eccb7e1ca0d33cd888480d9b22
+pass sha256:e282cdff7ef7620b60962888c45318dc
 -- run/none/html --
 pass sha256:068c95dd5ffaa1069ec004df0dfb27a5

@@ -228,7 +228,7 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 		}
 		__lt6 = __lt5
 	}
-	l = l.MarginTop(SpaceOf(__lt6, false))
+	l = l.MarginTop(int(((PxOf(__lt6) / 16.0) + 0.5)))
 	var __lt8 *Measurement
 	if s.MarginRight != nil {
 		__lt8 = s.MarginRight
@@ -241,7 +241,7 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 		}
 		__lt8 = __lt7
 	}
-	l = l.MarginRight(SpaceOf(__lt8, true))
+	l = l.MarginRight(int(((PxOf(__lt8) / 8.0) + 0.5)))
 	var __lt10 *Measurement
 	if s.MarginBottom != nil {
 		__lt10 = s.MarginBottom
@@ -254,7 +254,7 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 		}
 		__lt10 = __lt9
 	}
-	l = l.MarginBottom(SpaceOf(__lt10, false))
+	l = l.MarginBottom(int(((PxOf(__lt10) / 16.0) + 0.5)))
 	var __lt12 *Measurement
 	if s.MarginLeft != nil {
 		__lt12 = s.MarginLeft
@@ -267,7 +267,7 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 		}
 		__lt12 = __lt11
 	}
-	l = l.MarginLeft(SpaceOf(__lt12, true))
+	l = l.MarginLeft(int(((PxOf(__lt12) / 8.0) + 0.5)))
 	var __lt14 *Measurement
 	if s.PaddingTop != nil {
 		__lt14 = s.PaddingTop
@@ -280,7 +280,7 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 		}
 		__lt14 = __lt13
 	}
-	l = l.PaddingTop(SpaceOf(__lt14, false))
+	l = l.PaddingTop(int(((PxOf(__lt14) / 16.0) + 0.5)))
 	var __lt16 *Measurement
 	if s.PaddingRight != nil {
 		__lt16 = s.PaddingRight
@@ -293,7 +293,7 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 		}
 		__lt16 = __lt15
 	}
-	l = l.PaddingRight(SpaceOf(__lt16, true))
+	l = l.PaddingRight(int(((PxOf(__lt16) / 8.0) + 0.5)))
 	var __lt18 *Measurement
 	if s.PaddingBottom != nil {
 		__lt18 = s.PaddingBottom
@@ -306,7 +306,7 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 		}
 		__lt18 = __lt17
 	}
-	l = l.PaddingBottom(SpaceOf(__lt18, false))
+	l = l.PaddingBottom(int(((PxOf(__lt18) / 16.0) + 0.5)))
 	var __lt20 *Measurement
 	if s.PaddingLeft != nil {
 		__lt20 = s.PaddingLeft
@@ -319,7 +319,7 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 		}
 		__lt20 = __lt19
 	}
-	l = l.PaddingLeft(SpaceOf(__lt20, true))
+	l = l.PaddingLeft(int(((PxOf(__lt20) / 8.0) + 0.5)))
 	if s.Width != nil {
 		l = l.Width(CellsOf(s.Width))
 	}
@@ -341,20 +341,14 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	return l
 }
 
-func SpaceOf(m__l0 *Measurement, across bool) int {
+func PxOf(m__l0 *Measurement) float64 {
 	var __lt0 float64
 	if m__l0 == nil {
 		__lt0 = 0.0
 	} else {
 		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
 	}
-	var __lt1 float64
-	if across {
-		__lt1 = 8.0
-	} else {
-		__lt1 = 16.0
-	}
-	return int(((__lt0 / __lt1) + 0.5))
+	return __lt0
 }
 
 func CellsOf(m__l0 *Measurement) int {
@@ -551,4 +545,4 @@ func main() {
 	}
 }
 -- run/go/bubbletea --
-pass sha256:2b693e23c721f257e55aee64f73c1309
+pass sha256:f30a27f502cd35e0b2a771f48ac843ba

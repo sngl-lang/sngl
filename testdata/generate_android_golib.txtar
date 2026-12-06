@@ -155,6 +155,12 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.TextUnitType
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -166,16 +172,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
-import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.TextUnitType
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.graphics.RectangleShape
 
 data class Measurement(
     val px: Double = 0.0,
@@ -410,13 +410,94 @@ fun modifierOf(s: Style, share: (Float) -> androidx.compose.ui.Modifier): androi
 }
 
 fun textStyle(s: Style): androidx.compose.ui.text.TextStyle {
-    var __lt0: androidx.compose.ui.text.TextStyle
+    var __lt6: androidx.compose.ui.text.TextStyle
     if (!((((((s.color != null) || (s.fontSize != null)) || (s.fontWeight != SnglFontWeight.UNSET)) || (s.fontStyle != SnglFontStyle.UNSET)) || (s.fontFamily != "")) || (s.textAlign != SnglTextAlign.UNSET))) {
-    	__lt0 = TextStyle.Default
+    	__lt6 = TextStyle.Default
     } else {
-    	__lt0 = TextStyle(color = colorOf(s.color), fontSize = fontSizeOf(s.fontSize), fontWeight = fontWeightOf(s.fontWeight), fontStyle = fontStyleOf(s.fontStyle), fontFamily = fontFamilyOf(s.fontFamily), textAlign = textAlignOf(s.textAlign))
+    	var __lt0: androidx.compose.ui.graphics.Color
+    	if ((s.color == null)) {
+    		__lt0 = androidx.compose.ui.graphics.Color.Unspecified
+    	} else {
+    		__lt0 = androidx.compose.ui.graphics.Color(red = s.color!!.r.toInt(), green = s.color!!.g.toInt(), blue = s.color!!.b.toInt(), alpha = s.color!!.a.toInt())
+    	}
+    	var __lt1: androidx.compose.ui.unit.TextUnit
+    	if ((s.fontSize == null)) {
+    		__lt1 = TextUnit.Unspecified
+    	} else {
+    		__lt1 = TextUnit((s.fontSize!!.px + (16.0 * (s.fontSize!!.em + s.fontSize!!.rem))).toFloat(), TextUnitType.Sp)
+    	}
+    	var __lt2: androidx.compose.ui.text.font.FontWeight?
+    	when (s.fontWeight) {
+    		SnglFontWeight.UNSET -> {
+    			__lt2 = null
+    		}
+    		SnglFontWeight.NORMAL -> {
+    			__lt2 = FontWeight.Normal
+    		}
+    		SnglFontWeight.BOLD -> {
+    			__lt2 = FontWeight.Bold
+    		}
+    		SnglFontWeight.LIGHTER -> {
+    			__lt2 = FontWeight.Light
+    		}
+    		SnglFontWeight.BOLDER -> {
+    			__lt2 = FontWeight.ExtraBold
+    		}
+    	}
+    	var __lt3: androidx.compose.ui.text.font.FontStyle?
+    	when (s.fontStyle) {
+    		SnglFontStyle.UNSET -> {
+    			__lt3 = null
+    		}
+    		SnglFontStyle.NORMAL -> {
+    			__lt3 = FontStyle.Normal
+    		}
+    		SnglFontStyle.ITALIC, SnglFontStyle.OBLIQUE -> {
+    			__lt3 = FontStyle.Italic
+    		}
+    	}
+    	var __lt4: androidx.compose.ui.text.font.FontFamily?
+    	when (s.fontFamily) {
+    		"" -> {
+    			__lt4 = null
+    		}
+    		"monospace" -> {
+    			__lt4 = FontFamily.Monospace
+    		}
+    		"serif" -> {
+    			__lt4 = FontFamily.Serif
+    		}
+    		"sans-serif" -> {
+    			__lt4 = FontFamily.SansSerif
+    		}
+    		"cursive" -> {
+    			__lt4 = FontFamily.Cursive
+    		}
+    		else -> {
+    			__lt4 = FontFamily.Default
+    		}
+    	}
+    	var __lt5: androidx.compose.ui.text.style.TextAlign
+    	when (s.textAlign) {
+    		SnglTextAlign.UNSET -> {
+    			__lt5 = TextAlign.Unspecified
+    		}
+    		SnglTextAlign.LEFT -> {
+    			__lt5 = TextAlign.Start
+    		}
+    		SnglTextAlign.CENTER -> {
+    			__lt5 = TextAlign.Center
+    		}
+    		SnglTextAlign.RIGHT -> {
+    			__lt5 = TextAlign.End
+    		}
+    		SnglTextAlign.JUSTIFY -> {
+    			__lt5 = TextAlign.Justify
+    		}
+    	}
+    	__lt6 = TextStyle(color = __lt0, fontSize = __lt1, fontWeight = __lt2, fontStyle = __lt3, fontFamily = __lt4, textAlign = __lt5)
     }
-    return __lt0
+    return __lt6
 }
 
 fun clampOverflow(lines: Int?): androidx.compose.ui.text.style.TextOverflow {
@@ -504,30 +585,102 @@ fun flexed(m__l0: androidx.compose.ui.Modifier, flex: Double?, share: (Float) ->
 
 fun styleModifier(s: Style, paints: Boolean): androidx.compose.ui.Modifier {
     var m__l0: androidx.compose.ui.Modifier = Modifier
-    var top: Measurement? = side(s.margin, s.marginY, s.marginTop)
-    var right: Measurement? = side(s.margin, s.marginX, s.marginRight)
-    var bottom: Measurement? = side(s.margin, s.marginY, s.marginBottom)
-    var left: Measurement? = side(s.margin, s.marginX, s.marginLeft)
+    var __lt1: Measurement?
+    if ((s.marginTop != null)) {
+    	__lt1 = s.marginTop
+    } else {
+    	var __lt0: Measurement?
+    	if ((s.marginY != null)) {
+    		__lt0 = s.marginY
+    	} else {
+    		__lt0 = s.margin
+    	}
+    	__lt1 = __lt0
+    }
+    var top: Measurement? = __lt1
+    var __lt3: Measurement?
+    if ((s.marginRight != null)) {
+    	__lt3 = s.marginRight
+    } else {
+    	var __lt2: Measurement?
+    	if ((s.marginX != null)) {
+    		__lt2 = s.marginX
+    	} else {
+    		__lt2 = s.margin
+    	}
+    	__lt3 = __lt2
+    }
+    var right: Measurement? = __lt3
+    var __lt5: Measurement?
+    if ((s.marginBottom != null)) {
+    	__lt5 = s.marginBottom
+    } else {
+    	var __lt4: Measurement?
+    	if ((s.marginY != null)) {
+    		__lt4 = s.marginY
+    	} else {
+    		__lt4 = s.margin
+    	}
+    	__lt5 = __lt4
+    }
+    var bottom: Measurement? = __lt5
+    var __lt7: Measurement?
+    if ((s.marginLeft != null)) {
+    	__lt7 = s.marginLeft
+    } else {
+    	var __lt6: Measurement?
+    	if ((s.marginX != null)) {
+    		__lt6 = s.marginX
+    	} else {
+    		__lt6 = s.margin
+    	}
+    	__lt7 = __lt6
+    }
+    var left: Measurement? = __lt7
     if (((((top != null) || (right != null)) || (bottom != null)) || (left != null))) {
-    	m__l0 = m__l0.padding(inset(left, 0.0), inset(top, 0.0), inset(right, 0.0), inset(bottom, 0.0))
+    	var __lt8: Double
+    	if ((left == null)) {
+    		__lt8 = 0.0
+    	} else {
+    		__lt8 = (left!!.px + (16.0 * (left!!.em + left!!.rem)))
+    	}
+    	var __lt9: Double
+    	if ((top == null)) {
+    		__lt9 = 0.0
+    	} else {
+    		__lt9 = (top!!.px + (16.0 * (top!!.em + top!!.rem)))
+    	}
+    	var __lt10: Double
+    	if ((right == null)) {
+    		__lt10 = 0.0
+    	} else {
+    		__lt10 = (right!!.px + (16.0 * (right!!.em + right!!.rem)))
+    	}
+    	var __lt11: Double
+    	if ((bottom == null)) {
+    		__lt11 = 0.0
+    	} else {
+    		__lt11 = (bottom!!.px + (16.0 * (bottom!!.em + bottom!!.rem)))
+    	}
+    	m__l0 = m__l0.padding(Dp((nonNegative(__lt8) + 0.0).toFloat()), Dp((nonNegative(__lt9) + 0.0).toFloat()), Dp((nonNegative(__lt10) + 0.0).toFloat()), Dp((nonNegative(__lt11) + 0.0).toFloat()))
     }
     if ((s.zIndex != null)) {
     	m__l0 = m__l0.zIndex(s.zIndex!!.toFloat())
     }
     if (((s.minWidth != null) || (s.maxWidth != null))) {
-    	var __lt0: androidx.compose.ui.unit.Dp
+    	var __lt12: androidx.compose.ui.unit.Dp
     	if ((s.minWidth != null)) {
-    		__lt0 = Dp((s.minWidth!!.px + (16.0 * (s.minWidth!!.em + s.minWidth!!.rem))).toFloat())
+    		__lt12 = Dp((s.minWidth!!.px + (16.0 * (s.minWidth!!.em + s.minWidth!!.rem))).toFloat())
     	} else {
-    		__lt0 = Dp.Unspecified
+    		__lt12 = Dp.Unspecified
     	}
-    	var __lt1: androidx.compose.ui.unit.Dp
+    	var __lt13: androidx.compose.ui.unit.Dp
     	if ((s.maxWidth != null)) {
-    		__lt1 = Dp((s.maxWidth!!.px + (16.0 * (s.maxWidth!!.em + s.maxWidth!!.rem))).toFloat())
+    		__lt13 = Dp((s.maxWidth!!.px + (16.0 * (s.maxWidth!!.em + s.maxWidth!!.rem))).toFloat())
     	} else {
-    		__lt1 = Dp.Unspecified
+    		__lt13 = Dp.Unspecified
     	}
-    	m__l0 = m__l0.widthIn(__lt0, __lt1)
+    	m__l0 = m__l0.widthIn(__lt12, __lt13)
     }
     if ((s.maxHeight != null)) {
     	m__l0 = m__l0.heightIn(Dp.Unspecified, Dp((s.maxHeight!!.px + (16.0 * (s.maxHeight!!.em + s.maxHeight!!.rem))).toFloat()))
@@ -541,169 +694,116 @@ fun styleModifier(s: Style, paints: Boolean): androidx.compose.ui.Modifier {
     if ((s.opacity != null)) {
     	m__l0 = m__l0.alpha(s.opacity!!.toFloat())
     }
-    var shape: androidx.compose.ui.graphics.Shape = shapeOf(s)
+    var __lt14: androidx.compose.ui.graphics.Shape
+    if ((s.borderRadius == null)) {
+    	__lt14 = RectangleShape
+    } else {
+    	__lt14 = RoundedCornerShape(Dp((s.borderRadius!!.px + (16.0 * (s.borderRadius!!.em + s.borderRadius!!.rem))).toFloat()))
+    }
+    var shape: androidx.compose.ui.graphics.Shape = __lt14
     if ((s.borderRadius != null)) {
     	m__l0 = m__l0.clip(shape)
     }
     var edge = 0.0
     if ((s.borderWidth != null)) {
     	edge = (s.borderWidth!!.px + (16.0 * (s.borderWidth!!.em + s.borderWidth!!.rem)))
-    	var __lt3: Color
+    	var __lt16: Color
     	if ((s.borderColor != null)) {
-    		__lt3 = s.borderColor!!
+    		__lt16 = s.borderColor!!
     	} else {
-    		var __lt2: Color
+    		var __lt15: Color
     		if ((s.color != null)) {
-    			__lt2 = s.color!!
+    			__lt15 = s.color!!
     		} else {
-    			__lt2 = Color()
+    			__lt15 = Color()
     		}
-    		__lt3 = __lt2
+    		__lt16 = __lt15
     	}
-    	m__l0 = m__l0.border(Dp((s.borderWidth!!.px + (16.0 * (s.borderWidth!!.em + s.borderWidth!!.rem))).toFloat()), androidx.compose.ui.graphics.Color(red = __lt3.r.toInt(), green = __lt3.g.toInt(), blue = __lt3.b.toInt(), alpha = __lt3.a.toInt()), shape)
+    	m__l0 = m__l0.border(Dp((s.borderWidth!!.px + (16.0 * (s.borderWidth!!.em + s.borderWidth!!.rem))).toFloat()), androidx.compose.ui.graphics.Color(red = __lt16.r.toInt(), green = __lt16.g.toInt(), blue = __lt16.b.toInt(), alpha = __lt16.a.toInt()), shape)
     }
     if ((paints && (s.background != null))) {
     	m__l0 = m__l0.background(androidx.compose.ui.graphics.Color(red = s.background!!.r.toInt(), green = s.background!!.g.toInt(), blue = s.background!!.b.toInt(), alpha = s.background!!.a.toInt()), shape)
     }
-    top = side(s.padding, s.paddingY, s.paddingTop)
-    right = side(s.padding, s.paddingX, s.paddingRight)
-    bottom = side(s.padding, s.paddingY, s.paddingBottom)
-    left = side(s.padding, s.paddingX, s.paddingLeft)
+    var __lt18: Measurement?
+    if ((s.paddingTop != null)) {
+    	__lt18 = s.paddingTop
+    } else {
+    	var __lt17: Measurement?
+    	if ((s.paddingY != null)) {
+    		__lt17 = s.paddingY
+    	} else {
+    		__lt17 = s.padding
+    	}
+    	__lt18 = __lt17
+    }
+    top = __lt18
+    var __lt20: Measurement?
+    if ((s.paddingRight != null)) {
+    	__lt20 = s.paddingRight
+    } else {
+    	var __lt19: Measurement?
+    	if ((s.paddingX != null)) {
+    		__lt19 = s.paddingX
+    	} else {
+    		__lt19 = s.padding
+    	}
+    	__lt20 = __lt19
+    }
+    right = __lt20
+    var __lt22: Measurement?
+    if ((s.paddingBottom != null)) {
+    	__lt22 = s.paddingBottom
+    } else {
+    	var __lt21: Measurement?
+    	if ((s.paddingY != null)) {
+    		__lt21 = s.paddingY
+    	} else {
+    		__lt21 = s.padding
+    	}
+    	__lt22 = __lt21
+    }
+    bottom = __lt22
+    var __lt24: Measurement?
+    if ((s.paddingLeft != null)) {
+    	__lt24 = s.paddingLeft
+    } else {
+    	var __lt23: Measurement?
+    	if ((s.paddingX != null)) {
+    		__lt23 = s.paddingX
+    	} else {
+    		__lt23 = s.padding
+    	}
+    	__lt24 = __lt23
+    }
+    left = __lt24
     if ((((((edge != 0.0) || (top != null)) || (right != null)) || (bottom != null)) || (left != null))) {
-    	m__l0 = m__l0.padding(inset(left, edge), inset(top, edge), inset(right, edge), inset(bottom, edge))
+    	var __lt25: Double
+    	if ((left == null)) {
+    		__lt25 = 0.0
+    	} else {
+    		__lt25 = (left!!.px + (16.0 * (left!!.em + left!!.rem)))
+    	}
+    	var __lt26: Double
+    	if ((top == null)) {
+    		__lt26 = 0.0
+    	} else {
+    		__lt26 = (top!!.px + (16.0 * (top!!.em + top!!.rem)))
+    	}
+    	var __lt27: Double
+    	if ((right == null)) {
+    		__lt27 = 0.0
+    	} else {
+    		__lt27 = (right!!.px + (16.0 * (right!!.em + right!!.rem)))
+    	}
+    	var __lt28: Double
+    	if ((bottom == null)) {
+    		__lt28 = 0.0
+    	} else {
+    		__lt28 = (bottom!!.px + (16.0 * (bottom!!.em + bottom!!.rem)))
+    	}
+    	m__l0 = m__l0.padding(Dp((nonNegative(__lt25) + edge).toFloat()), Dp((nonNegative(__lt26) + edge).toFloat()), Dp((nonNegative(__lt27) + edge).toFloat()), Dp((nonNegative(__lt28) + edge).toFloat()))
     }
     return m__l0
-}
-
-fun fontSizeOf(m__l0: Measurement?): androidx.compose.ui.unit.TextUnit {
-    var __lt0: androidx.compose.ui.unit.TextUnit
-    if ((m__l0 == null)) {
-    	__lt0 = TextUnit.Unspecified
-    } else {
-    	__lt0 = TextUnit((m__l0!!.px + (16.0 * (m__l0!!.em + m__l0!!.rem))).toFloat(), TextUnitType.Sp)
-    }
-    return __lt0
-}
-
-fun fontWeightOf(w: SnglFontWeight): androidx.compose.ui.text.font.FontWeight? {
-    var __lt0: androidx.compose.ui.text.font.FontWeight?
-    when (w) {
-    	SnglFontWeight.UNSET -> {
-    		__lt0 = null
-    	}
-    	SnglFontWeight.NORMAL -> {
-    		__lt0 = FontWeight.Normal
-    	}
-    	SnglFontWeight.BOLD -> {
-    		__lt0 = FontWeight.Bold
-    	}
-    	SnglFontWeight.LIGHTER -> {
-    		__lt0 = FontWeight.Light
-    	}
-    	SnglFontWeight.BOLDER -> {
-    		__lt0 = FontWeight.ExtraBold
-    	}
-    }
-    return __lt0
-}
-
-fun fontStyleOf(st: SnglFontStyle): androidx.compose.ui.text.font.FontStyle? {
-    var __lt0: androidx.compose.ui.text.font.FontStyle?
-    when (st) {
-    	SnglFontStyle.UNSET -> {
-    		__lt0 = null
-    	}
-    	SnglFontStyle.NORMAL -> {
-    		__lt0 = FontStyle.Normal
-    	}
-    	SnglFontStyle.ITALIC, SnglFontStyle.OBLIQUE -> {
-    		__lt0 = FontStyle.Italic
-    	}
-    }
-    return __lt0
-}
-
-fun fontFamilyOf(name: String): androidx.compose.ui.text.font.FontFamily? {
-    var __lt0: androidx.compose.ui.text.font.FontFamily?
-    when (name) {
-    	"" -> {
-    		__lt0 = null
-    	}
-    	"monospace" -> {
-    		__lt0 = FontFamily.Monospace
-    	}
-    	"serif" -> {
-    		__lt0 = FontFamily.Serif
-    	}
-    	"sans-serif" -> {
-    		__lt0 = FontFamily.SansSerif
-    	}
-    	"cursive" -> {
-    		__lt0 = FontFamily.Cursive
-    	}
-    	else -> {
-    		__lt0 = FontFamily.Default
-    	}
-    }
-    return __lt0
-}
-
-fun textAlignOf(a: SnglTextAlign): androidx.compose.ui.text.style.TextAlign {
-    var __lt0: androidx.compose.ui.text.style.TextAlign
-    when (a) {
-    	SnglTextAlign.UNSET -> {
-    		__lt0 = TextAlign.Unspecified
-    	}
-    	SnglTextAlign.LEFT -> {
-    		__lt0 = TextAlign.Start
-    	}
-    	SnglTextAlign.CENTER -> {
-    		__lt0 = TextAlign.Center
-    	}
-    	SnglTextAlign.RIGHT -> {
-    		__lt0 = TextAlign.End
-    	}
-    	SnglTextAlign.JUSTIFY -> {
-    		__lt0 = TextAlign.Justify
-    	}
-    }
-    return __lt0
-}
-
-fun side(all: Measurement?, axis: Measurement?, own: Measurement?): Measurement? {
-    var __lt1: Measurement?
-    if ((own != null)) {
-    	__lt1 = own
-    } else {
-    	var __lt0: Measurement?
-    	if ((axis != null)) {
-    		__lt0 = axis
-    	} else {
-    		__lt0 = all
-    	}
-    	__lt1 = __lt0
-    }
-    return __lt1
-}
-
-fun inset(m__l0: Measurement?, extra: Double): androidx.compose.ui.unit.Dp {
-    var __lt0: Double
-    if ((m__l0 == null)) {
-    	__lt0 = 0.0
-    } else {
-    	__lt0 = (m__l0!!.px + (16.0 * (m__l0!!.em + m__l0!!.rem)))
-    }
-    return Dp((nonNegative(__lt0) + extra).toFloat())
-}
-
-fun shapeOf(s: Style): androidx.compose.ui.graphics.Shape {
-    var __lt0: androidx.compose.ui.graphics.Shape
-    if ((s.borderRadius == null)) {
-    	__lt0 = RectangleShape
-    } else {
-    	__lt0 = RoundedCornerShape(Dp((s.borderRadius!!.px + (16.0 * (s.borderRadius!!.em + s.borderRadius!!.rem))).toFloat()))
-    }
-    return __lt0
 }
 
 fun nonNegative(v: Double): Double {

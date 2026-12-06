@@ -370,7 +370,7 @@ fun MainScreen() {
         Button(onClick = {
             n__inst0 = (n__inst0 + 1)
         }, modifier = focusOf(surfaceModifierOf(Style(), snglFlexShare), true).safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = colorOf(null), contentColor = colorOf(null)), shape = buttonShapeOf(Style())) {
-            Text(text = n__inst0.toString(), modifier = Modifier)
+            Text(text = {  -> n__inst0.toString() }(), modifier = Modifier)
         }
     }
 }

@@ -157,7 +157,7 @@ output {
     }
 }
 -- testrun/bubbletea/go/app.sngl/grows/1 --
-sha256:f4b603806a2d717b187acef069e9ba35
+sha256:d6ae3fbcf4282e4c9ede35ca3c2f85d3
 {
   "results": [
     {
@@ -172,7 +172,7 @@ sha256:f4b603806a2d717b187acef069e9ba35
   }
 }
 -- testrun/bubbletea/go/app.sngl/pills/1 --
-sha256:d46f641c64bbd8bc285690ee7f294c45
+sha256:3e764141784e356904ceebb3d2e3276d
 {
   "results": [
     {
@@ -185,7 +185,7 @@ sha256:d46f641c64bbd8bc285690ee7f294c45
   }
 }
 -- testrun/bubbletea/go/app.sngl/strip/1 --
-sha256:8500a6f6943d8838238625ad35440b64
+sha256:f57220173e02ddd8639f2f201263b2df
 {
   "results": [
     {
@@ -251,7 +251,7 @@ sha256:ac32b7ef105d5b964cd308abaf1b666f
   }
 }
 -- testrun/gtk4/c/app.sngl/grows/1 --
-sha256:a874642fdcfda9b564c2d1e72a3ad829
+sha256:76dc7dba4c17d6cb8d1ab6e30357fded
 {
   "results": [
     {
@@ -261,7 +261,7 @@ sha256:a874642fdcfda9b564c2d1e72a3ad829
   ]
 }
 -- testrun/gtk4/c/app.sngl/pills/1 --
-sha256:c2740802d38d357c8d230812776d2da3
+sha256:f8964f099578b16c0f6e166991d2752c
 {
   "results": [
     {
@@ -271,7 +271,7 @@ sha256:c2740802d38d357c8d230812776d2da3
   ]
 }
 -- testrun/gtk4/c/app.sngl/strip/1 --
-sha256:43cfe642e3f2f26289ee2d09044180ff
+sha256:e91bb9c0850f1c66f8244c9e87dd3fef
 {
   "results": [
     {
@@ -285,7 +285,7 @@ sha256:43cfe642e3f2f26289ee2d09044180ff
   ]
 }
 -- testrun/gtk4/go/app.sngl/grows/1 --
-sha256:934ddfd4fd35dc1d67d49ef17843d36a
+sha256:f7dabc279ea484e5d2638e9f640d7f59
 {
   "results": [
     {
@@ -300,7 +300,7 @@ sha256:934ddfd4fd35dc1d67d49ef17843d36a
   }
 }
 -- testrun/gtk4/go/app.sngl/pills/1 --
-sha256:e316bd8963dff45d88cc298ef645b260
+sha256:97fb18cc3ee12115fc0c6cc85e511c12
 {
   "results": [
     {
@@ -313,7 +313,7 @@ sha256:e316bd8963dff45d88cc298ef645b260
   }
 }
 -- testrun/gtk4/go/app.sngl/strip/1 --
-sha256:9079aaccd2594c22afb3a3fa0ebff07f
+sha256:b1d9dcf184d744357b1acfa6935acc06
 {
   "results": [
     {

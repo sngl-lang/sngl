@@ -807,18 +807,80 @@ func _iconRefresh(box cgo.Widget) {
 
 func LookHidden(s Style, hidden bool, spaced bool, spacing int) Look {
 	var __lt0 float64
-	if s.Flex == nil {
+	if s.Width == nil {
 		__lt0 = 0.0
 	} else {
-		__lt0 = (*(s.Flex))
+		__lt0 = max(((*(s.Width)).Px + (16.0 * ((*(s.Width)).Em + (*(s.Width)).Rem))), 0.0)
 	}
-	var __lt1 int
-	if s.MaxLines == nil {
-		__lt1 = 0
+	var __lt1 float64
+	if s.Height == nil {
+		__lt1 = 0.0
 	} else {
-		__lt1 = (*(s.MaxLines))
+		__lt1 = max(((*(s.Height)).Px + (16.0 * ((*(s.Height)).Em + (*(s.Height)).Rem))), 0.0)
 	}
-	look := Look{Css: CssOf(s), Width: Inset(s.Width), Height: Inset(s.Height), Grow: __lt0, Cross: CrossOf(s.AlignItems), TextAlign: TextAlignOf(s.TextAlign), Lines: __lt1, Wrap: WrapOf(s.WhiteSpace), Hidden: hidden, Cursor: s.Cursor, Justify: JustifyOf(s.JustifyContent), Spaced: spaced, Spacing: spacing}
+	var __lt2 float64
+	if s.Flex == nil {
+		__lt2 = 0.0
+	} else {
+		__lt2 = (*(s.Flex))
+	}
+	var __lt3 int
+	switch s.AlignItems {
+	case "start":
+		__lt3 = 1
+	case "center":
+		__lt3 = 2
+	case "end":
+		__lt3 = 3
+	case "baseline":
+		__lt3 = 4
+	default:
+		__lt3 = 0
+	}
+	var __lt4 int
+	switch s.TextAlign {
+	case "center":
+		__lt4 = 1
+	case "right":
+		__lt4 = 2
+	case "justify":
+		__lt4 = 3
+	case "left":
+		__lt4 = 4
+	default:
+		__lt4 = 0
+	}
+	var __lt5 int
+	if s.MaxLines == nil {
+		__lt5 = 0
+	} else {
+		__lt5 = (*(s.MaxLines))
+	}
+	var __lt6 int
+	switch s.WhiteSpace {
+	case "pre", "nowrap":
+		__lt6 = 1
+	case "preWrap", "preLine":
+		__lt6 = 2
+	default:
+		__lt6 = 0
+	}
+	var __lt7 int
+	switch s.JustifyContent {
+	case "center":
+		__lt7 = 1
+	case "end":
+		__lt7 = 2
+	case "spaceBetween":
+		__lt7 = 3
+	case "spaceAround":
+		__lt7 = 4
+	case "spaceEvenly":
+		__lt7 = 5
+	default:
+		__lt7 = 0
+	}
+	look := Look{Css: CssOf(s), Width: __lt0, Height: __lt1, Grow: __lt2, Cross: __lt3, TextAlign: __lt4, Lines: __lt5, Wrap: __lt6, Hidden: hidden, Cursor: s.Cursor, Justify: __lt7, Spaced: spaced, Spacing: spacing}
 	return look
 }
 
@@ -1041,31 +1103,43 @@ func _lookPlace(w cgo.Widget) {
 		g := _lookOf(w)
 		if (((g.Grow > 0.0) && (mainAxis >= 0)) && (g.GrowAxis < 0)) && (parent != nil) {
 			g.GrowAxis = mainAxis
-			g.Expand0 = _expand(w, mainAxis)
-			g.ExpandSet0 = _expandSet(w, mainAxis)
+			var __lt1 bool
+			if mainAxis == 0 {
+				__lt1 = cgo.GtkWidgetGetHexpand(w)
+			} else {
+				__lt1 = cgo.GtkWidgetGetVexpand(w)
+			}
+			g.Expand0 = __lt1
+			var __lt2 bool
+			if mainAxis == 0 {
+				__lt2 = cgo.GtkWidgetGetHexpandSet(w)
+			} else {
+				__lt2 = cgo.GtkWidgetGetVexpandSet(w)
+			}
+			g.ExpandSet0 = __lt2
 			_setLookState(w, g)
 			_setExpand(w, mainAxis, true)
 			_pin((*(parent)), w, mainAxis)
 		}
 	}
 	l := _lookOf(w)
-	var __lt1 bool
+	var __lt3 bool
 	if mainAxis == 1 {
-		__lt1 = (l.Width > 0)
+		__lt3 = (l.Width > 0)
 	} else {
-		__lt1 = (l.Height > 0)
+		__lt3 = (l.Height > 0)
 	}
-	fixed := __lt1
+	fixed := __lt3
 	if (mainAxis < 0) || ((cross == 0) && !fixed) {
 		_unalign(w)
 	} else {
-		var __lt2 int
+		var __lt4 int
 		if mainAxis == 1 {
-			__lt2 = 0
+			__lt4 = 0
 		} else {
-			__lt2 = 1
+			__lt4 = 1
 		}
-		var axis int = __lt2
+		var axis int = __lt4
 		_lookEnsure(w)
 		_watchParent(w)
 		if _lookOf(w).Aligned && (_lookOf(w).AlignAxis != axis) {
@@ -1075,16 +1149,22 @@ func _lookPlace(w cgo.Widget) {
 		if !a.Aligned {
 			a.Aligned = true
 			a.AlignAxis = axis
-			a.Align0 = _alignOn(w, axis)
+			var __lt5 int
+			if axis == 0 {
+				__lt5 = int(cgo.GtkWidgetGetHalign(w))
+			} else {
+				__lt5 = int(cgo.GtkWidgetGetValign(w))
+			}
+			a.Align0 = __lt5
 			_setLookState(w, a)
 		}
-		var __lt3 int
+		var __lt6 int
 		if cross == 0 {
-			__lt3 = 1
+			__lt6 = 1
 		} else {
-			__lt3 = _crossAlign(cross)
+			__lt6 = _crossAlign(cross)
 		}
-		_setAlignOn(w, axis, __lt3)
+		_setAlignOn(w, axis, __lt6)
 	}
 }
 
@@ -1399,90 +1479,245 @@ func _iconApply(toplevel cgo.Widget, source cgo.Widget) {
 }
 
 func CssOf(s Style) string {
-	var __lt0 string
+	var __lt1 *Measurement
+	if s.MarginTop != nil {
+		__lt1 = s.MarginTop
+	} else {
+		var __lt0 *Measurement
+		if s.MarginY != nil {
+			__lt0 = s.MarginY
+		} else {
+			__lt0 = s.Margin
+		}
+		__lt1 = __lt0
+	}
+	var __lt3 *Measurement
+	if s.MarginRight != nil {
+		__lt3 = s.MarginRight
+	} else {
+		var __lt2 *Measurement
+		if s.MarginX != nil {
+			__lt2 = s.MarginX
+		} else {
+			__lt2 = s.Margin
+		}
+		__lt3 = __lt2
+	}
+	var __lt5 *Measurement
+	if s.MarginBottom != nil {
+		__lt5 = s.MarginBottom
+	} else {
+		var __lt4 *Measurement
+		if s.MarginY != nil {
+			__lt4 = s.MarginY
+		} else {
+			__lt4 = s.Margin
+		}
+		__lt5 = __lt4
+	}
+	var __lt7 *Measurement
+	if s.MarginLeft != nil {
+		__lt7 = s.MarginLeft
+	} else {
+		var __lt6 *Measurement
+		if s.MarginX != nil {
+			__lt6 = s.MarginX
+		} else {
+			__lt6 = s.Margin
+		}
+		__lt7 = __lt6
+	}
+	var __lt9 *Measurement
+	if s.PaddingTop != nil {
+		__lt9 = s.PaddingTop
+	} else {
+		var __lt8 *Measurement
+		if s.PaddingY != nil {
+			__lt8 = s.PaddingY
+		} else {
+			__lt8 = s.Padding
+		}
+		__lt9 = __lt8
+	}
+	var __lt11 *Measurement
+	if s.PaddingRight != nil {
+		__lt11 = s.PaddingRight
+	} else {
+		var __lt10 *Measurement
+		if s.PaddingX != nil {
+			__lt10 = s.PaddingX
+		} else {
+			__lt10 = s.Padding
+		}
+		__lt11 = __lt10
+	}
+	var __lt13 *Measurement
+	if s.PaddingBottom != nil {
+		__lt13 = s.PaddingBottom
+	} else {
+		var __lt12 *Measurement
+		if s.PaddingY != nil {
+			__lt12 = s.PaddingY
+		} else {
+			__lt12 = s.Padding
+		}
+		__lt13 = __lt12
+	}
+	var __lt15 *Measurement
+	if s.PaddingLeft != nil {
+		__lt15 = s.PaddingLeft
+	} else {
+		var __lt14 *Measurement
+		if s.PaddingX != nil {
+			__lt14 = s.PaddingX
+		} else {
+			__lt14 = s.Padding
+		}
+		__lt15 = __lt14
+	}
+	var __lt17 string
+	if s.MinWidth == nil {
+		__lt17 = ""
+	} else {
+		var __lt16 float64
+		if s.MinWidth == nil {
+			__lt16 = 0.0
+		} else {
+			__lt16 = max(((*(s.MinWidth)).Px + (16.0 * ((*(s.MinWidth)).Em + (*(s.MinWidth)).Rem))), 0.0)
+		}
+		__lt17 = (fmt.Sprint(__lt16) + "px")
+	}
+	var __lt18 string
+	if s.Color == nil {
+		__lt18 = ""
+	} else {
+		__lt18 = snglcolor.Hex((*(s.Color)))
+	}
+	var __lt20 string
+	if s.FontSize == nil {
+		__lt20 = ""
+	} else {
+		var __lt19 float64
+		if s.FontSize == nil {
+			__lt19 = 0.0
+		} else {
+			__lt19 = max(((*(s.FontSize)).Px + (16.0 * ((*(s.FontSize)).Em + (*(s.FontSize)).Rem))), 0.0)
+		}
+		__lt20 = (fmt.Sprint(__lt19) + "px")
+	}
+	var __lt21 string
+	if s.FontFamily == "" {
+		__lt21 = ""
+	} else {
+		__lt21 = (("font-family: " + s.FontFamily) + "; ")
+	}
+	var __lt22 string
+	switch s.FontWeight {
+	case "normal":
+		__lt22 = "normal"
+	case "bold":
+		__lt22 = "bold"
+	case "bolder":
+		__lt22 = "bolder"
+	case "lighter":
+		__lt22 = "lighter"
+	default:
+		__lt22 = ""
+	}
+	var __lt23 string
+	switch s.FontStyle {
+	case "normal":
+		__lt23 = "normal"
+	case "italic":
+		__lt23 = "italic"
+	case "oblique":
+		__lt23 = "oblique"
+	default:
+		__lt23 = ""
+	}
+	var __lt24 string
+	if s.Background == nil {
+		__lt24 = ""
+	} else {
+		__lt24 = snglcolor.Hex((*(s.Background)))
+	}
+	var __lt26 string
+	if s.BorderRadius == nil {
+		__lt26 = ""
+	} else {
+		var __lt25 float64
+		if s.BorderRadius == nil {
+			__lt25 = 0.0
+		} else {
+			__lt25 = max(((*(s.BorderRadius)).Px + (16.0 * ((*(s.BorderRadius)).Em + (*(s.BorderRadius)).Rem))), 0.0)
+		}
+		__lt26 = (fmt.Sprint(__lt25) + "px")
+	}
+	var __lt27 string
+	if s.BorderColor == nil {
+		__lt27 = ""
+	} else {
+		__lt27 = snglcolor.Hex((*(s.BorderColor)))
+	}
+	var __lt29 string
+	if s.BorderWidth == nil {
+		__lt29 = ""
+	} else {
+		var __lt28 float64
+		if s.BorderWidth == nil {
+			__lt28 = 0.0
+		} else {
+			__lt28 = max(((*(s.BorderWidth)).Px + (16.0 * ((*(s.BorderWidth)).Em + (*(s.BorderWidth)).Rem))), 0.0)
+		}
+		__lt29 = (fmt.Sprint(__lt28) + "px")
+	}
+	var __lt30 string
+	switch s.BorderStyle {
+	case "solid":
+		__lt30 = "solid"
+	case "dashed":
+		__lt30 = "dashed"
+	case "dotted":
+		__lt30 = "dotted"
+	case "double":
+		__lt30 = "double"
+	case "none":
+		__lt30 = "none"
+	default:
+		var __lt31 string
+		if s.BorderWidth != nil {
+			__lt31 = "solid"
+		} else {
+			__lt31 = ""
+		}
+		__lt30 = __lt31
+	}
+	var __lt32 string
+	if s.Border == "" {
+		__lt32 = ""
+	} else {
+		__lt32 = (("border: " + s.Border) + "; ")
+	}
+	var __lt33 string
+	if s.BorderBottom == "" {
+		__lt33 = ""
+	} else {
+		__lt33 = (("border-bottom: " + s.BorderBottom) + "; ")
+	}
+	var __lt34 string
+	if s.BorderLeft == "" {
+		__lt34 = ""
+	} else {
+		__lt34 = (("border-left: " + s.BorderLeft) + "; ")
+	}
+	var __lt35 string
 	if s.Opacity == nil {
-		__lt0 = ""
+		__lt35 = ""
 	} else {
-		__lt0 = fmt.Sprint((*(s.Opacity)))
+		__lt35 = fmt.Sprint((*(s.Opacity)))
 	}
-	css := ((((((((((((((((((((((Decl("margin-top", Side(s.Margin, s.MarginY, s.MarginTop)) + Decl("margin-right", Side(s.Margin, s.MarginX, s.MarginRight))) + Decl("margin-bottom", Side(s.Margin, s.MarginY, s.MarginBottom))) + Decl("margin-left", Side(s.Margin, s.MarginX, s.MarginLeft))) + Decl("padding-top", Side(s.Padding, s.PaddingY, s.PaddingTop))) + Decl("padding-right", Side(s.Padding, s.PaddingX, s.PaddingRight))) + Decl("padding-bottom", Side(s.Padding, s.PaddingY, s.PaddingBottom))) + Decl("padding-left", Side(s.Padding, s.PaddingX, s.PaddingLeft))) + Decl("min-width", Length(s.MinWidth))) + Decl("color", CssColor(s.Color))) + Decl("font-size", Length(s.FontSize))) + Decl("font-family", s.FontFamily)) + Decl("font-weight", WeightOf(s.FontWeight))) + Decl("font-style", SlantOf(s.FontStyle))) + Decl("background", CssColor(s.Background))) + Decl("border-radius", Length(s.BorderRadius))) + Decl("border-color", CssColor(s.BorderColor))) + Decl("border-width", Length(s.BorderWidth))) + Decl("border-style", LineOf(s))) + Decl("border", s.Border)) + Decl("border-bottom", s.BorderBottom)) + Decl("border-left", s.BorderLeft)) + Decl("opacity", __lt0))
+	css := ((((((((((((((((((((((Decl("margin-top", Length(__lt1)) + Decl("margin-right", Length(__lt3))) + Decl("margin-bottom", Length(__lt5))) + Decl("margin-left", Length(__lt7))) + Decl("padding-top", Length(__lt9))) + Decl("padding-right", Length(__lt11))) + Decl("padding-bottom", Length(__lt13))) + Decl("padding-left", Length(__lt15))) + Decl("min-width", __lt17)) + Decl("color", __lt18)) + Decl("font-size", __lt20)) + __lt21) + Decl("font-weight", __lt22)) + Decl("font-style", __lt23)) + Decl("background", __lt24)) + Decl("border-radius", __lt26)) + Decl("border-color", __lt27)) + Decl("border-width", __lt29)) + Decl("border-style", __lt30)) + __lt32) + __lt33) + __lt34) + Decl("opacity", __lt35))
 	return css
-}
-
-func Inset(m__l0 *Measurement) float64 {
-	var __lt0 float64
-	if m__l0 == nil {
-		__lt0 = 0.0
-	} else {
-		__lt0 = max(((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem))), 0.0)
-	}
-	return __lt0
-}
-
-func CrossOf(a string) int {
-	var __lt0 int
-	switch a {
-	case "start":
-		__lt0 = 1
-	case "center":
-		__lt0 = 2
-	case "end":
-		__lt0 = 3
-	case "baseline":
-		__lt0 = 4
-	default:
-		__lt0 = 0
-	}
-	return __lt0
-}
-
-func TextAlignOf(a string) int {
-	var __lt0 int
-	switch a {
-	case "center":
-		__lt0 = 1
-	case "right":
-		__lt0 = 2
-	case "justify":
-		__lt0 = 3
-	case "left":
-		__lt0 = 4
-	default:
-		__lt0 = 0
-	}
-	return __lt0
-}
-
-func WrapOf(w string) int {
-	var __lt0 int
-	switch w {
-	case "pre", "nowrap":
-		__lt0 = 1
-	case "preWrap", "preLine":
-		__lt0 = 2
-	default:
-		__lt0 = 0
-	}
-	return __lt0
-}
-
-func JustifyOf(j string) int {
-	var __lt0 int
-	switch j {
-	case "center":
-		__lt0 = 1
-	case "end":
-		__lt0 = 2
-	case "spaceBetween":
-		__lt0 = 3
-	case "spaceAround":
-		__lt0 = 4
-	case "spaceEvenly":
-		__lt0 = 5
-	default:
-		__lt0 = 0
-	}
-	return __lt0
 }
 
 func _windowAdd(box cgo.Widget, child cgo.Widget) bool {
@@ -1695,26 +1930,6 @@ func _restoreExpand(w cgo.Widget) {
 	}
 }
 
-func _expand(w cgo.Widget, axis int) bool {
-	var __lt0 bool
-	if axis == 0 {
-		__lt0 = cgo.GtkWidgetGetHexpand(w)
-	} else {
-		__lt0 = cgo.GtkWidgetGetVexpand(w)
-	}
-	return __lt0
-}
-
-func _expandSet(w cgo.Widget, axis int) bool {
-	var __lt0 bool
-	if axis == 0 {
-		__lt0 = cgo.GtkWidgetGetHexpandSet(w)
-	} else {
-		__lt0 = cgo.GtkWidgetGetVexpandSet(w)
-	}
-	return __lt0
-}
-
 func _setExpand(w cgo.Widget, axis int, on bool) {
 	if axis == 0 {
 		cgo.SetHexpand(w, on)
@@ -1726,8 +1941,20 @@ func _setExpand(w cgo.Widget, axis int, on bool) {
 func _pin(box cgo.Widget, w cgo.Widget, axis int) {
 	bl := _lookOf(box)
 	if bl.Growers == 0 {
-		bl.BoxExpand0 = _expand(box, axis)
-		bl.BoxExpandSet0 = _expandSet(box, axis)
+		var __lt0 bool
+		if axis == 0 {
+			__lt0 = cgo.GtkWidgetGetHexpand(box)
+		} else {
+			__lt0 = cgo.GtkWidgetGetVexpand(box)
+		}
+		bl.BoxExpand0 = __lt0
+		var __lt1 bool
+		if axis == 0 {
+			__lt1 = cgo.GtkWidgetGetHexpandSet(box)
+		} else {
+			__lt1 = cgo.GtkWidgetGetVexpandSet(box)
+		}
+		bl.BoxExpandSet0 = __lt1
 		if !bl.BoxExpandSet0 {
 			_setExpand(box, axis, false)
 		}
@@ -1757,16 +1984,6 @@ func _lookEnsure(w cgo.Widget) {
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-look")) != nil) {
 		_setLookState(w, _LookState{Given: Look{}, GrowAxis: -1})
 	}
-}
-
-func _alignOn(w cgo.Widget, axis int) int {
-	var __lt0 int
-	if axis == 0 {
-		__lt0 = int(cgo.GtkWidgetGetHalign(w))
-	} else {
-		__lt0 = int(cgo.GtkWidgetGetValign(w))
-	}
-	return __lt0
 }
 
 func _setAlignOn(w cgo.Widget, axis int, align int) {
@@ -2467,22 +2684,6 @@ func Decl(name string, value string) string {
 	return __lt0
 }
 
-func Side(all *Measurement, axis *Measurement, own *Measurement) string {
-	var __lt1 *Measurement
-	if own != nil {
-		__lt1 = own
-	} else {
-		var __lt0 *Measurement
-		if axis != nil {
-			__lt0 = axis
-		} else {
-			__lt0 = all
-		}
-		__lt1 = __lt0
-	}
-	return Length(__lt1)
-}
-
 func Length(m__l0 *Measurement) string {
 	var __lt1 string
 	if m__l0 == nil {
@@ -2497,73 +2698,6 @@ func Length(m__l0 *Measurement) string {
 		__lt1 = (fmt.Sprint(__lt0) + "px")
 	}
 	return __lt1
-}
-
-func CssColor(c *color.NRGBA) string {
-	var __lt0 string
-	if c == nil {
-		__lt0 = ""
-	} else {
-		__lt0 = snglcolor.Hex((*(c)))
-	}
-	return __lt0
-}
-
-func WeightOf(w string) string {
-	var __lt0 string
-	switch w {
-	case "normal":
-		__lt0 = "normal"
-	case "bold":
-		__lt0 = "bold"
-	case "bolder":
-		__lt0 = "bolder"
-	case "lighter":
-		__lt0 = "lighter"
-	default:
-		__lt0 = ""
-	}
-	return __lt0
-}
-
-func SlantOf(s string) string {
-	var __lt0 string
-	switch s {
-	case "normal":
-		__lt0 = "normal"
-	case "italic":
-		__lt0 = "italic"
-	case "oblique":
-		__lt0 = "oblique"
-	default:
-		__lt0 = ""
-	}
-	return __lt0
-}
-
-func LineOf(s Style) string {
-	var __lt0 string
-	switch s.BorderStyle {
-	case "solid":
-		__lt0 = "solid"
-	case "dashed":
-		__lt0 = "dashed"
-	case "dotted":
-		__lt0 = "dotted"
-	case "double":
-		__lt0 = "double"
-	case "none":
-		__lt0 = "none"
-	default:
-		var __lt1 string
-		if s.BorderWidth != nil {
-			__lt1 = "solid"
-		} else {
-			__lt1 = ""
-		}
-		__lt0 = __lt1
-	}
-	return __lt0
 }
 
 func _windowsMade(box cgo.Widget) cgo.Store {
@@ -3116,4 +3250,4 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/gtk4 --
-pass sha256:b8f38802aaae42bc8afdb154b3f94882
+pass sha256:b5b696debb672487159ac2957cfe319f

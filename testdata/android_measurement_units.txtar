@@ -338,9 +338,9 @@ fun styleModifier(s: Style, paints: Boolean): androidx.compose.ui.Modifier {
 
 fun columnSpacing(j: SnglJustification, gap: androidx.compose.ui.unit.Dp): androidx.compose.foundation.layout.Arrangement.Vertical = (when (j) { SnglJustification.SPACEBETWEEN -> Arrangement.SpaceBetween; SnglJustification.SPACEAROUND -> Arrangement.SpaceAround; SnglJustification.SPACEEVENLY -> Arrangement.SpaceEvenly; SnglJustification.CENTER -> Arrangement.spacedBy(gap, Alignment.CenterVertically); SnglJustification.END -> Arrangement.spacedBy(gap, Alignment.Bottom); SnglJustification.UNSET, SnglJustification.START -> Arrangement.spacedBy(gap) })
 
-fun composeOf(c: Color): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(red = c.r.toInt(), green = c.g.toInt(), blue = c.b.toInt(), alpha = c.a.toInt())
-
 fun nonNegative(v: Double): Double = (if ((v < 0.0)) 0.0 else v)
+
+fun composeOf(c: Color): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(red = c.r.toInt(), green = c.g.toInt(), blue = c.b.toInt(), alpha = c.a.toInt())
 -- out/kotlin/android/SnglFlexShare.kt --
 package test.sngl.app
 
@@ -485,4 +485,4 @@ private class FlexedNode : Modifier.Node() {
     }
 }
 -- run/kotlin/android --
-pass sha256:f6e02d9efbd281e576210bc6c9ae0dd5
+pass sha256:4c7804869cf980f2ccefddc35956d7ef

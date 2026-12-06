@@ -381,6 +381,17 @@ func _captureFile(path string, width int, height int) int {
 	return status
 }
 
+func _imageSourceNew() cgo.Widget {
+	w := cgo.GtkPictureNew()
+	_setImageSource(w, _ImageSourceState{Paint: func(ctx cgo.CairoContext) {
+	}})
+	cgo.GObjectWeakRef((cgo.Object)(unsafe.Pointer(w)), _imageSourceGone, nil)
+	_rtNotifyConnect((cgo.Widget)(unsafe.Pointer(w)), "notify::parent", func() {
+		_imageSourceParented(w)
+	})
+	return w
+}
+
 func _rtImageUrlSetPicture(source cgo.Widget, picture cgo.Picture) {
 	w := source
 	if func(h any) *_ImageSourceState {
@@ -653,15 +664,53 @@ func UnrefPicture(p cgo.Picture) {
 	_pictureLetGo((cgo.Object)(unsafe.Pointer(p)))
 }
 
-func _imageSourceNew() cgo.Widget {
-	w := cgo.GtkPictureNew()
-	_setImageSource(w, _ImageSourceState{Paint: func(ctx cgo.CairoContext) {
-	}})
-	cgo.GObjectWeakRef((cgo.Object)(unsafe.Pointer(w)), _imageSourceGone, nil)
-	_rtNotifyConnect((cgo.Widget)(unsafe.Pointer(w)), "notify::parent", func() {
-		_imageSourceParented(w)
-	})
-	return w
+func _setImageSource(w cgo.Widget, s _ImageSourceState) {
+	cgo.GObjectSetDataFull((cgo.Object)(unsafe.Pointer(w)), "sngl-source", s)
+}
+
+func _imageSourceGone(data cgo.Pointer, gone cgo.Object) {
+	_imageSourceUnwatch((cgo.Widget)(unsafe.Pointer(gone)))
+}
+
+func _rtNotifyConnect(w cgo.Widget, signal string, fn func()) {
+	cgo.NotifyConnectData(cgo.SignalPointer(unsafe.Pointer(w)), signal, func(self cgo.SignalPointer, spec cgo.SignalPointer) {
+		fn()
+	}, 0)
+}
+
+func _imageSourceParented(w cgo.Widget) {
+	parent := cgo.ParentOf(w)
+	if parent != nil {
+		img := func(h any) *_ImageState {
+			if v, ok := h.(_ImageState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(parent)))), "sngl-image"))
+		if img != nil {
+			cgo.GtkPictureSetContentFit((cgo.GtkPicture)(unsafe.Pointer(w)), int((*(img)).Fit))
+			frame := cgo.DataWidget((cgo.Object)(unsafe.Pointer(w)), "sngl-frame")
+			same := false
+			if frame != nil {
+				same = ((*(frame)) == (*(parent)))
+			}
+			if !same {
+				cgo.GObjectSetData((cgo.Object)(unsafe.Pointer(w)), "sngl-frame", cgo.Pointer((*(parent))))
+				s := func(h any) *_ImageSourceState {
+					if v, ok := h.(_ImageSourceState); ok {
+						return &v
+					}
+					return nil
+				}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-source"))
+				if s != nil {
+					_setImageSource(w, _ImageSourceState{Url: (*(s)).Url, Ready: (*(s)).Ready, Err: (*(s)).Err, Width: (*(s)).Width, Height: (*(s)).Height, Painted: (*(s)).Painted, Paint: (*(s)).Paint})
+				}
+			}
+			_imageSourceReport(w)
+			return
+		}
+	}
+	cgo.SetData((cgo.Object)(unsafe.Pointer(w)), "sngl-frame", nil)
 }
 
 func _imageSourceWatch(w cgo.Widget, pic cgo.Object) {
@@ -688,10 +737,6 @@ func _imageSourceTake(w cgo.Widget, pic cgo.Object) {
 	} else {
 		_imageSourceShowNone(w, err)
 	}
-}
-
-func _setImageSource(w cgo.Widget, s _ImageSourceState) {
-	cgo.GObjectSetDataFull((cgo.Object)(unsafe.Pointer(w)), "sngl-source", s)
 }
 
 func _setToplevel(box cgo.Widget, t _ToplevelState) {
@@ -1075,17 +1120,15 @@ func _pictureLetGo(pic cgo.Object) {
 	}
 }
 
-func _imageSourceGone(data cgo.Pointer, gone cgo.Object) {
-	_imageSourceUnwatch((cgo.Widget)(unsafe.Pointer(gone)))
+func _imageSourceUnwatch(w cgo.Widget) {
+	old := cgo.DataObject((cgo.Object)(unsafe.Pointer(w)), "sngl-picture")
+	if old != nil {
+		_setWatching((*(old)), cgo.GListRemove(cgo.DataList((*(old)), "sngl-watching"), cgo.ConstPointer(cgo.Pointer(w))))
+	}
+	cgo.SetData((cgo.Object)(unsafe.Pointer(w)), "sngl-picture", nil)
 }
 
-func _rtNotifyConnect(w cgo.Widget, signal string, fn func()) {
-	cgo.NotifyConnectData(cgo.SignalPointer(unsafe.Pointer(w)), signal, func(self cgo.SignalPointer, spec cgo.SignalPointer) {
-		fn()
-	}, 0)
-}
-
-func _imageSourceParented(w cgo.Widget) {
+func _imageSourceReport(w cgo.Widget) {
 	parent := cgo.ParentOf(w)
 	if parent != nil {
 		img := func(h any) *_ImageState {
@@ -1094,38 +1137,26 @@ func _imageSourceParented(w cgo.Widget) {
 			}
 			return nil
 		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(parent)))), "sngl-image"))
-		if img != nil {
-			cgo.GtkPictureSetContentFit((cgo.GtkPicture)(unsafe.Pointer(w)), int((*(img)).Fit))
-			frame := cgo.DataWidget((cgo.Object)(unsafe.Pointer(w)), "sngl-frame")
-			same := false
-			if frame != nil {
-				same = ((*(frame)) == (*(parent)))
+		s := func(h any) *_ImageSourceState {
+			if v, ok := h.(_ImageSourceState); ok {
+				return &v
 			}
-			if !same {
-				cgo.GObjectSetData((cgo.Object)(unsafe.Pointer(w)), "sngl-frame", cgo.Pointer((*(parent))))
-				s := func(h any) *_ImageSourceState {
-					if v, ok := h.(_ImageSourceState); ok {
-						return &v
-					}
-					return nil
-				}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-source"))
-				if s != nil {
-					_setImageSource(w, _ImageSourceState{Url: (*(s)).Url, Ready: (*(s)).Ready, Err: (*(s)).Err, Width: (*(s)).Width, Height: (*(s)).Height, Painted: (*(s)).Painted, Paint: (*(s)).Paint})
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-source"))
+		if (img != nil) && (s != nil) {
+			if (*(s)).Ready && !(*(s)).Told {
+				_setImageSource(w, _ImageSourceState{Url: (*(s)).Url, Ready: (*(s)).Ready, Err: (*(s)).Err, Told: true, Width: (*(s)).Width, Height: (*(s)).Height, Painted: (*(s)).Painted, Paint: (*(s)).Paint})
+				if (*(s)).Err != "" {
+					_setImage((*(parent)), _ImageState{Fit: (*(img)).Fit, Click: (*(img)).Click, Load: (*(img)).Load, Failed: (*(img)).Failed, Failure: (*(s)).Err})
+					run := (*(img)).Failed
+					run()
+				} else {
+					run := (*(img)).Load
+					run()
 				}
 			}
-			_imageSourceReport(w)
-			return
 		}
 	}
-	cgo.SetData((cgo.Object)(unsafe.Pointer(w)), "sngl-frame", nil)
-}
-
-func _imageSourceUnwatch(w cgo.Widget) {
-	old := cgo.DataObject((cgo.Object)(unsafe.Pointer(w)), "sngl-picture")
-	if old != nil {
-		_setWatching((*(old)), cgo.GListRemove(cgo.DataList((*(old)), "sngl-watching"), cgo.ConstPointer(cgo.Pointer(w))))
-	}
-	cgo.SetData((cgo.Object)(unsafe.Pointer(w)), "sngl-picture", nil)
 }
 
 func _imageSourceShow(w cgo.Widget, tex cgo.Texture, err string) {
@@ -1382,31 +1413,43 @@ func _lookPlace(w cgo.Widget) {
 		g := _lookOf(w)
 		if (((g.Grow > 0.0) && (mainAxis >= 0)) && (g.GrowAxis < 0)) && (parent != nil) {
 			g.GrowAxis = mainAxis
-			g.Expand0 = _expand(w, mainAxis)
-			g.ExpandSet0 = _expandSet(w, mainAxis)
+			var __lt1 bool
+			if mainAxis == 0 {
+				__lt1 = cgo.GtkWidgetGetHexpand(w)
+			} else {
+				__lt1 = cgo.GtkWidgetGetVexpand(w)
+			}
+			g.Expand0 = __lt1
+			var __lt2 bool
+			if mainAxis == 0 {
+				__lt2 = cgo.GtkWidgetGetHexpandSet(w)
+			} else {
+				__lt2 = cgo.GtkWidgetGetVexpandSet(w)
+			}
+			g.ExpandSet0 = __lt2
 			_setLookState(w, g)
 			_setExpand(w, mainAxis, true)
 			_pin((*(parent)), w, mainAxis)
 		}
 	}
 	l := _lookOf(w)
-	var __lt1 bool
+	var __lt3 bool
 	if mainAxis == 1 {
-		__lt1 = (l.Width > 0)
+		__lt3 = (l.Width > 0)
 	} else {
-		__lt1 = (l.Height > 0)
+		__lt3 = (l.Height > 0)
 	}
-	fixed := __lt1
+	fixed := __lt3
 	if (mainAxis < 0) || ((cross == 0) && !fixed) {
 		_unalign(w)
 	} else {
-		var __lt2 int
+		var __lt4 int
 		if mainAxis == 1 {
-			__lt2 = 0
+			__lt4 = 0
 		} else {
-			__lt2 = 1
+			__lt4 = 1
 		}
-		var axis int = __lt2
+		var axis int = __lt4
 		_lookEnsure(w)
 		_watchParent(w)
 		if _lookOf(w).Aligned && (_lookOf(w).AlignAxis != axis) {
@@ -1416,16 +1459,22 @@ func _lookPlace(w cgo.Widget) {
 		if !a.Aligned {
 			a.Aligned = true
 			a.AlignAxis = axis
-			a.Align0 = _alignOn(w, axis)
+			var __lt5 int
+			if axis == 0 {
+				__lt5 = int(cgo.GtkWidgetGetHalign(w))
+			} else {
+				__lt5 = int(cgo.GtkWidgetGetValign(w))
+			}
+			a.Align0 = __lt5
 			_setLookState(w, a)
 		}
-		var __lt3 int
+		var __lt6 int
 		if cross == 0 {
-			__lt3 = 1
+			__lt6 = 1
 		} else {
-			__lt3 = _crossAlign(cross)
+			__lt6 = _crossAlign(cross)
 		}
-		_setAlignOn(w, axis, __lt3)
+		_setAlignOn(w, axis, __lt6)
 	}
 }
 
@@ -1790,37 +1839,6 @@ func _pictureFailed(pic cgo.Object, err string) {
 	_pictureSettled(pic, __lt0)
 }
 
-func _imageSourceReport(w cgo.Widget) {
-	parent := cgo.ParentOf(w)
-	if parent != nil {
-		img := func(h any) *_ImageState {
-			if v, ok := h.(_ImageState); ok {
-				return &v
-			}
-			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(parent)))), "sngl-image"))
-		s := func(h any) *_ImageSourceState {
-			if v, ok := h.(_ImageSourceState); ok {
-				return &v
-			}
-			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-source"))
-		if (img != nil) && (s != nil) {
-			if (*(s)).Ready && !(*(s)).Told {
-				_setImageSource(w, _ImageSourceState{Url: (*(s)).Url, Ready: (*(s)).Ready, Err: (*(s)).Err, Told: true, Width: (*(s)).Width, Height: (*(s)).Height, Painted: (*(s)).Painted, Paint: (*(s)).Paint})
-				if (*(s)).Err != "" {
-					_setImage((*(parent)), _ImageState{Fit: (*(img)).Fit, Click: (*(img)).Click, Load: (*(img)).Load, Failed: (*(img)).Failed, Failure: (*(s)).Err})
-					run := (*(img)).Failed
-					run()
-				} else {
-					run := (*(img)).Load
-					run()
-				}
-			}
-		}
-	}
-}
-
 func _setWatching(pic cgo.Object, l *cgo.List) {
 	if l != nil {
 		cgo.GObjectSetData(pic, "sngl-watching", cgo.Pointer((*(l))))
@@ -2069,26 +2087,6 @@ func _restoreExpand(w cgo.Widget) {
 	}
 }
 
-func _expand(w cgo.Widget, axis int) bool {
-	var __lt0 bool
-	if axis == 0 {
-		__lt0 = cgo.GtkWidgetGetHexpand(w)
-	} else {
-		__lt0 = cgo.GtkWidgetGetVexpand(w)
-	}
-	return __lt0
-}
-
-func _expandSet(w cgo.Widget, axis int) bool {
-	var __lt0 bool
-	if axis == 0 {
-		__lt0 = cgo.GtkWidgetGetHexpandSet(w)
-	} else {
-		__lt0 = cgo.GtkWidgetGetVexpandSet(w)
-	}
-	return __lt0
-}
-
 func _setExpand(w cgo.Widget, axis int, on bool) {
 	if axis == 0 {
 		cgo.SetHexpand(w, on)
@@ -2100,8 +2098,20 @@ func _setExpand(w cgo.Widget, axis int, on bool) {
 func _pin(box cgo.Widget, w cgo.Widget, axis int) {
 	bl := _lookOf(box)
 	if bl.Growers == 0 {
-		bl.BoxExpand0 = _expand(box, axis)
-		bl.BoxExpandSet0 = _expandSet(box, axis)
+		var __lt0 bool
+		if axis == 0 {
+			__lt0 = cgo.GtkWidgetGetHexpand(box)
+		} else {
+			__lt0 = cgo.GtkWidgetGetVexpand(box)
+		}
+		bl.BoxExpand0 = __lt0
+		var __lt1 bool
+		if axis == 0 {
+			__lt1 = cgo.GtkWidgetGetHexpandSet(box)
+		} else {
+			__lt1 = cgo.GtkWidgetGetVexpandSet(box)
+		}
+		bl.BoxExpandSet0 = __lt1
 		if !bl.BoxExpandSet0 {
 			_setExpand(box, axis, false)
 		}
@@ -2131,16 +2141,6 @@ func _lookEnsure(w cgo.Widget) {
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-look")) != nil) {
 		_setLookState(w, _LookState{Given: Look{}, GrowAxis: -1})
 	}
-}
-
-func _alignOn(w cgo.Widget, axis int) int {
-	var __lt0 int
-	if axis == 0 {
-		__lt0 = int(cgo.GtkWidgetGetHalign(w))
-	} else {
-		__lt0 = int(cgo.GtkWidgetGetValign(w))
-	}
-	return __lt0
 }
 
 func _setAlignOn(w cgo.Widget, axis int, align int) {
@@ -3626,4 +3626,4 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/gtk4 --
-pass sha256:19997916fb60494ddf8358dbfbd43451
+pass sha256:b3af4b3734d125a2874392be08e39941

@@ -62,7 +62,7 @@ ui.window {
     styled
 }
 -- testrun/gtk4/go/app.sngl/flips/1 --
-sha256:e7b778f481b9042779fe528371d85915
+sha256:3bbf77cf142ffdf8da1a62cb2356ace0
 {
   "results": [
     {
@@ -76,7 +76,7 @@ sha256:e7b778f481b9042779fe528371d85915
   }
 }
 -- testrun/gtk4/go/app.sngl/plain/1 --
-sha256:7fc910f546624ab603c5f39080353dcd
+sha256:aba96323e8d5beb6a7235896a08dedd5
 {
   "results": [
     {
@@ -89,7 +89,7 @@ sha256:7fc910f546624ab603c5f39080353dcd
   }
 }
 -- testrun/gtk4/go/app.sngl/styled/1 --
-sha256:b839090e9bb1db597a8b9686428fdb87
+sha256:31f15d5ac28e720650d0b66257d54c50
 {
   "results": [
     {

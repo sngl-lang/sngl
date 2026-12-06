@@ -69,6 +69,56 @@ type Build struct {
 	// has no shell of one: it stays the checked declaration wherever it is
 	// named, one pointer, as it does in a clone (unreachedLibrary).
 	share map[Symbol]bool
+	// reached is told each library declaration the build takes a shell of
+	// (NoteReached); noted is how far into made it has been told.
+	// copies maps a copy a pass made by hand to the checked declaration it
+	// is one of (NoteCopy).
+	copies  map[uintptr]reflect.Value
+	reached func([]Symbol)
+	noted   int
+	noting  bool
+}
+
+// SetReachedHook has f told of the library declarations the build of pkg
+// comes to hold, at each NoteReached.
+func SetReachedHook(pkg *Package, f func([]Symbol)) {
+	if pkg != nil && pkg.Build != nil {
+		pkg.Build.reached = f
+	}
+}
+
+// NoteReached tells the build's hook of each library declaration the build
+// has taken a shell of since it last did, and of extra, the copies a pass
+// made by hand.
+func NoteReached(pkg *Package, extra ...Symbol) {
+	if pkg == nil || pkg.Build == nil || pkg.Build.reached == nil {
+		return
+	}
+	b := pkg.Build
+	if b.noting {
+		return
+	}
+	b.noting = true
+	defer func() { b.noting = false }()
+	for {
+		var out []Symbol
+		for ; b.noted < len(b.made); b.noted++ {
+			sym, ok := b.made[b.noted].Interface().(Symbol)
+			if !ok {
+				continue
+			}
+			switch sym.(type) {
+			case *Func, *Component:
+				out = append(out, sym)
+			}
+		}
+		out = append(out, extra...)
+		extra = nil
+		if len(out) == 0 {
+			return
+		}
+		b.reached(out)
+	}
 }
 
 // NewBuild is the package a build of pkg for one target works on, in place of
@@ -217,6 +267,41 @@ func Of[S any](pkg *Package, sym S) S {
 		return sym
 	}
 	return pkg.Build.of(v).Interface().(S)
+}
+
+// Checked is the checked declaration that sym, the build's, is a shell or a
+// noted copy (NoteCopy) of, and sym itself where it is neither: what the
+// declaration read as before any build wrote it, the same in every program.
+func Checked[S any](pkg *Package, sym S) S {
+	if pkg == nil || pkg.Build == nil {
+		return sym
+	}
+	v := reflect.ValueOf(sym)
+	if !v.IsValid() || v.Kind() != reflect.Pointer || v.IsNil() {
+		return sym
+	}
+	b := pkg.Build
+	for _, m := range []map[uintptr]reflect.Value{b.copies, b.canon} {
+		if c, ok := m[v.Pointer()]; ok {
+			if out, ok := c.Interface().(S); ok {
+				return out
+			}
+		}
+	}
+	return sym
+}
+
+// NoteCopy records that cp is a copy a pass made of the checked declaration
+// of, for Checked to answer.
+func NoteCopy(pkg *Package, cp, of any) {
+	if pkg == nil || pkg.Build == nil {
+		return
+	}
+	b := pkg.Build
+	if b.copies == nil {
+		b.copies = map[uintptr]reflect.Value{}
+	}
+	b.copies[reflect.ValueOf(cp).Pointer()] = reflect.ValueOf(of)
 }
 
 // Own is Of(pkg, sym) with its body the build's own: every statement and
@@ -403,11 +488,14 @@ func (b *Build) leave() {
 		return
 	}
 	b.draining = true
-	defer func() { b.draining = false }()
 	for len(b.queue) > 0 {
 		sh := b.queue[0]
 		b.queue = b.queue[1:]
 		b.ownWith(sh, nil)
+	}
+	b.draining = false
+	if b.reached != nil && !b.noting && b.noted < len(b.made) {
+		NoteReached(b.root)
 	}
 }
 

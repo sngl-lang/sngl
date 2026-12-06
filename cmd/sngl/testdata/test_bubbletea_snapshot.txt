@@ -31,7 +31,7 @@ func testInitialSnapshotMatches(t Test, c counter) {
 window {
 }
 -- testrun/bubbletea/go/app.sngl/counter/1 --
-sha256:754fd592a950408521a403da53a877e2
+sha256:a3a5784889622b6fdc5e05b51c9c9f85
 {
   "results": [
     {
@@ -44,7 +44,7 @@ sha256:754fd592a950408521a403da53a877e2
   }
 }
 -- testrun/bubbletea/go/app.sngl/counter/2 --
-sha256:230b8172dede40ca50623182ac205083
+sha256:b69f62d9d6a6e5b45408a51be7106dc9
 {
   "results": [
     {

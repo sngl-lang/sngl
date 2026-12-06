@@ -434,7 +434,7 @@ sha256:00dfe1114f05074a9abe21c38ab5d6be
   ]
 }
 -- testrun/gtk4/go/nestnosnap.sngl/main/1 --
-sha256:c437767cac8e8bcfd80e1540bac1954c
+sha256:c5266416309b3d837df2777adef48d7a
 {
   "results": [
     {
@@ -444,7 +444,7 @@ sha256:c437767cac8e8bcfd80e1540bac1954c
   ]
 }
 -- testrun/gtk4/go/nosnap.sngl/main/1 --
-sha256:7977cb43399fe337248777a8183b1b7d
+sha256:60f55149a39dd368fae9eadd9aaafffa
 {
   "results": [
     {
@@ -454,7 +454,7 @@ sha256:7977cb43399fe337248777a8183b1b7d
   ]
 }
 -- testrun/gtk4/go/recnosnap.sngl/main/1 --
-sha256:1d01fbbbcd9f3c5c3309880cbbf5a874
+sha256:e4f825ef5844adc842d44b3a709f9a51
 {
   "results": [
     {

@@ -230,6 +230,19 @@ func __identified0(__xs []string) []__anon_id_elem_c6a818 {
 	return __out
 }
 
+func FitOf(whiteSpace string, display string) tui.Fit {
+	var __lt0 int
+	switch whiteSpace {
+	case "nowrap":
+		__lt0 = 1
+	case "pre":
+		__lt0 = 2
+	default:
+		__lt0 = 0
+	}
+	return tui.Fit{Wrap: __lt0, Hidden: (display == "none")}
+}
+
 func GrowOf(flex *float64, display string) float64 {
 	var __lt0 float64
 	if (flex == nil) || (display == "none") {
@@ -263,28 +276,154 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 		l = l.Italic(true)
 	}
 	if (s.TextAlign == "center") || (s.TextAlign == "right") {
-		l = l.AlignHorizontal(AlignOf(s.TextAlign))
+		var __lt0 lipgloss.Position
+		switch s.TextAlign {
+		case "center":
+			__lt0 = lipgloss.Center
+		case "right":
+			__lt0 = lipgloss.Right
+		default:
+			__lt0 = lipgloss.Left
+		}
+		l = l.AlignHorizontal(__lt0)
 	}
-	var __lt0 bool
+	var __lt2 bool
 	if s.BorderWidth != nil {
-		__lt0 = (PxOf(s.BorderWidth) > 0.0)
+		var __lt1 float64
+		if s.BorderWidth == nil {
+			__lt1 = 0.0
+		} else {
+			__lt1 = ((*(s.BorderWidth)).Px + (16.0 * ((*(s.BorderWidth)).Em + (*(s.BorderWidth)).Rem)))
+		}
+		__lt2 = (__lt1 > 0.0)
 	} else {
-		__lt0 = ((((s.BorderStyle == "solid") || (s.BorderStyle == "dashed")) || (s.BorderStyle == "dotted")) || (s.BorderStyle == "double"))
+		__lt2 = ((((s.BorderStyle == "solid") || (s.BorderStyle == "dashed")) || (s.BorderStyle == "dotted")) || (s.BorderStyle == "double"))
 	}
-	if __lt0 {
-		l = l.Border(BorderOf(s))
+	if __lt2 {
+		var __lt3 lipgloss.Border
+		switch s.BorderStyle {
+		case "double":
+			__lt3 = lipgloss.DoubleBorder()
+		case "dashed", "dotted":
+			__lt3 = tui.DashedBorder()
+		default:
+			var __lt4 lipgloss.Border
+			if s.BorderRadius != nil {
+				__lt4 = lipgloss.RoundedBorder()
+			} else {
+				__lt4 = lipgloss.NormalBorder()
+			}
+			__lt3 = __lt4
+		}
+		l = l.Border(__lt3)
 		if s.BorderColor != nil {
 			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
 		}
 	}
-	l = l.MarginTop(Side(s.Margin, s.MarginY, s.MarginTop, false))
-	l = l.MarginRight(Side(s.Margin, s.MarginX, s.MarginRight, true))
-	l = l.MarginBottom(Side(s.Margin, s.MarginY, s.MarginBottom, false))
-	l = l.MarginLeft(Side(s.Margin, s.MarginX, s.MarginLeft, true))
-	l = l.PaddingTop(Side(s.Padding, s.PaddingY, s.PaddingTop, false))
-	l = l.PaddingRight(Side(s.Padding, s.PaddingX, s.PaddingRight, true))
-	l = l.PaddingBottom(Side(s.Padding, s.PaddingY, s.PaddingBottom, false))
-	l = l.PaddingLeft(Side(s.Padding, s.PaddingX, s.PaddingLeft, true))
+	var __lt6 *Measurement
+	if s.MarginTop != nil {
+		__lt6 = s.MarginTop
+	} else {
+		var __lt5 *Measurement
+		if s.MarginY != nil {
+			__lt5 = s.MarginY
+		} else {
+			__lt5 = s.Margin
+		}
+		__lt6 = __lt5
+	}
+	l = l.MarginTop(int(((PxOf(__lt6) / 16.0) + 0.5)))
+	var __lt8 *Measurement
+	if s.MarginRight != nil {
+		__lt8 = s.MarginRight
+	} else {
+		var __lt7 *Measurement
+		if s.MarginX != nil {
+			__lt7 = s.MarginX
+		} else {
+			__lt7 = s.Margin
+		}
+		__lt8 = __lt7
+	}
+	l = l.MarginRight(int(((PxOf(__lt8) / 8.0) + 0.5)))
+	var __lt10 *Measurement
+	if s.MarginBottom != nil {
+		__lt10 = s.MarginBottom
+	} else {
+		var __lt9 *Measurement
+		if s.MarginY != nil {
+			__lt9 = s.MarginY
+		} else {
+			__lt9 = s.Margin
+		}
+		__lt10 = __lt9
+	}
+	l = l.MarginBottom(int(((PxOf(__lt10) / 16.0) + 0.5)))
+	var __lt12 *Measurement
+	if s.MarginLeft != nil {
+		__lt12 = s.MarginLeft
+	} else {
+		var __lt11 *Measurement
+		if s.MarginX != nil {
+			__lt11 = s.MarginX
+		} else {
+			__lt11 = s.Margin
+		}
+		__lt12 = __lt11
+	}
+	l = l.MarginLeft(int(((PxOf(__lt12) / 8.0) + 0.5)))
+	var __lt14 *Measurement
+	if s.PaddingTop != nil {
+		__lt14 = s.PaddingTop
+	} else {
+		var __lt13 *Measurement
+		if s.PaddingY != nil {
+			__lt13 = s.PaddingY
+		} else {
+			__lt13 = s.Padding
+		}
+		__lt14 = __lt13
+	}
+	l = l.PaddingTop(int(((PxOf(__lt14) / 16.0) + 0.5)))
+	var __lt16 *Measurement
+	if s.PaddingRight != nil {
+		__lt16 = s.PaddingRight
+	} else {
+		var __lt15 *Measurement
+		if s.PaddingX != nil {
+			__lt15 = s.PaddingX
+		} else {
+			__lt15 = s.Padding
+		}
+		__lt16 = __lt15
+	}
+	l = l.PaddingRight(int(((PxOf(__lt16) / 8.0) + 0.5)))
+	var __lt18 *Measurement
+	if s.PaddingBottom != nil {
+		__lt18 = s.PaddingBottom
+	} else {
+		var __lt17 *Measurement
+		if s.PaddingY != nil {
+			__lt17 = s.PaddingY
+		} else {
+			__lt17 = s.Padding
+		}
+		__lt18 = __lt17
+	}
+	l = l.PaddingBottom(int(((PxOf(__lt18) / 16.0) + 0.5)))
+	var __lt20 *Measurement
+	if s.PaddingLeft != nil {
+		__lt20 = s.PaddingLeft
+	} else {
+		var __lt19 *Measurement
+		if s.PaddingX != nil {
+			__lt19 = s.PaddingX
+		} else {
+			__lt19 = s.Padding
+		}
+		__lt20 = __lt19
+	}
+	l = l.PaddingLeft(int(((PxOf(__lt20) / 8.0) + 0.5)))
 	if s.Width != nil {
 		l = l.Width(CellsOf(s.Width))
 	}
@@ -295,41 +434,15 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 		l = l.MaxWidth(CellsOf(s.MaxWidth))
 	}
 	if (s.MaxHeight != nil) || (s.MaxLines != nil) {
-		var __lt1 int
+		var __lt21 int
 		if s.MaxLines == nil {
-			__lt1 = 0
+			__lt21 = 0
 		} else {
-			__lt1 = ((*(s.MaxLines)) + l.GetVerticalFrameSize())
+			__lt21 = ((*(s.MaxLines)) + l.GetVerticalFrameSize())
 		}
-		l = l.MaxHeight(LineCap(RowsOf(s.MaxHeight), __lt1))
+		l = l.MaxHeight(LineCap(RowsOf(s.MaxHeight), __lt21))
 	}
 	return l
-}
-
-func WrapOf(whiteSpace string) int {
-	var __lt0 int
-	switch whiteSpace {
-	case "nowrap":
-		__lt0 = 1
-	case "pre":
-		__lt0 = 2
-	default:
-		__lt0 = 0
-	}
-	return __lt0
-}
-
-func AlignOf(a string) lipgloss.Position {
-	var __lt0 lipgloss.Position
-	switch a {
-	case "center":
-		__lt0 = lipgloss.Center
-	case "right":
-		__lt0 = lipgloss.Right
-	default:
-		__lt0 = lipgloss.Left
-	}
-	return __lt0
 }
 
 func PxOf(m__l0 *Measurement) float64 {
@@ -342,61 +455,38 @@ func PxOf(m__l0 *Measurement) float64 {
 	return __lt0
 }
 
-func BorderOf(s Style) lipgloss.Border {
-	var __lt0 lipgloss.Border
-	switch s.BorderStyle {
-	case "double":
-		__lt0 = lipgloss.DoubleBorder()
-	case "dashed", "dotted":
-		__lt0 = tui.DashedBorder()
-	default:
-		var __lt1 lipgloss.Border
-		if s.BorderRadius != nil {
-			__lt1 = lipgloss.RoundedBorder()
-		} else {
-			__lt1 = lipgloss.NormalBorder()
-		}
-		__lt0 = __lt1
-	}
-	return __lt0
-}
-
-func Side(all *Measurement, axis *Measurement, own *Measurement, across bool) int {
-	var __lt1 *Measurement
-	if own != nil {
-		__lt1 = own
-	} else {
-		var __lt0 *Measurement
-		if axis != nil {
-			__lt0 = axis
-		} else {
-			__lt0 = all
-		}
-		__lt1 = __lt0
-	}
-	return SpaceOf(__lt1, across)
-}
-
 func CellsOf(m__l0 *Measurement) int {
-	var px float64 = PxOf(m__l0)
-	var __lt0 int
-	if px <= 0.0 {
-		__lt0 = 0
+	var __lt0 float64
+	if m__l0 == nil {
+		__lt0 = 0.0
 	} else {
-		__lt0 = max(1, (int(px) / 8))
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
 	}
-	return __lt0
+	var px float64 = __lt0
+	var __lt1 int
+	if px <= 0.0 {
+		__lt1 = 0
+	} else {
+		__lt1 = max(1, (int(px) / 8))
+	}
+	return __lt1
 }
 
 func RowsOf(m__l0 *Measurement) int {
-	var px float64 = PxOf(m__l0)
-	var __lt0 int
-	if px <= 0.0 {
-		__lt0 = 0
+	var __lt0 float64
+	if m__l0 == nil {
+		__lt0 = 0.0
 	} else {
-		__lt0 = max(1, (int(px) / 16))
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
 	}
-	return __lt0
+	var px float64 = __lt0
+	var __lt1 int
+	if px <= 0.0 {
+		__lt1 = 0
+	} else {
+		__lt1 = max(1, (int(px) / 16))
+	}
+	return __lt1
 }
 
 func LineCap(height__l0 int, lines int) int {
@@ -413,16 +503,6 @@ func LineCap(height__l0 int, lines int) int {
 		__lt1 = __lt0
 	}
 	return __lt1
-}
-
-func SpaceOf(m__l0 *Measurement, across bool) int {
-	var __lt0 float64
-	if across {
-		__lt0 = 8.0
-	} else {
-		__lt0 = 16.0
-	}
-	return int(((PxOf(m__l0) / __lt0) + 0.5))
 }
 
 func (m *Model) __focusNext() {
@@ -612,7 +692,7 @@ func (m Model) View() tea.View {
 		contentParts = append(contentParts, contentPart_1)
 		var contentPart_2 string
 		contentPart_2Text := fmt.Sprint("styled")
-		contentPart_2 = tui.Render(tui.Within(BoxLook(m.s, true), tui.Avail(m.width), contentPart_2Text), tui.Fit{Wrap: WrapOf(m.s.WhiteSpace), Hidden: (m.s.Display == "none")}, contentPart_2Text)
+		contentPart_2 = tui.Render(tui.Within(BoxLook(m.s, true), tui.Avail(m.width), contentPart_2Text), FitOf(m.s.WhiteSpace, m.s.Display), contentPart_2Text)
 		if contentPart_2 != "" {
 			contentParts = append(contentParts, contentPart_2)
 		}
@@ -650,13 +730,13 @@ func (m Model) View() tea.View {
 		_ = __lt3
 		_ = __lt4
 		contentPart_13Text := fmt.Sprint("picked")
-		contentPart_13 = tui.Render(tui.Within(BoxLook(__lt0, true), tui.Avail(m.width), contentPart_13Text), tui.Fit{Wrap: WrapOf(__lt1.WhiteSpace), Hidden: (__lt2.Display == "none")}, contentPart_13Text)
+		contentPart_13 = tui.Render(tui.Within(BoxLook(__lt0, true), tui.Avail(m.width), contentPart_13Text), FitOf(__lt1.WhiteSpace, __lt2.Display), contentPart_13Text)
 		if contentPart_13 != "" {
 			contentParts = append(contentParts, contentPart_13)
 		}
 		var contentPart_14 string
 		contentPart_14Text := fmt.Sprint("kept")
-		contentPart_14 = tui.Render(tui.Within(BoxLook(m.kept[0], true), tui.Avail(m.width), contentPart_14Text), tui.Fit{Wrap: WrapOf(m.kept[0].WhiteSpace), Hidden: (m.kept[0].Display == "none")}, contentPart_14Text)
+		contentPart_14 = tui.Render(tui.Within(BoxLook(m.kept[0], true), tui.Avail(m.width), contentPart_14Text), FitOf(m.kept[0].WhiteSpace, m.kept[0].Display), contentPart_14Text)
 		if contentPart_14 != "" {
 			contentParts = append(contentParts, contentPart_14)
 		}
@@ -666,7 +746,7 @@ func (m Model) View() tea.View {
 			_ = r
 			var contentPart_15Item string
 			contentPart_15ItemText := fmt.Sprint(r.Elem)
-			contentPart_15Item = tui.Render(tui.Within(BoxLook(m.s, true), tui.Avail(m.width), contentPart_15ItemText), tui.Fit{Wrap: WrapOf(m.s.WhiteSpace), Hidden: (m.s.Display == "none")}, contentPart_15ItemText)
+			contentPart_15Item = tui.Render(tui.Within(BoxLook(m.s, true), tui.Avail(m.width), contentPart_15ItemText), FitOf(m.s.WhiteSpace, m.s.Display), contentPart_15ItemText)
 			if contentPart_15Item != "" {
 				contentPart_15Items = append(contentPart_15Items, contentPart_15Item)
 			}
@@ -840,30 +920,247 @@ func __identified0(__xs []string) []__anon_id_elem_c6a818 {
 }
 
 func LookOf(s Style) fynelayout.Look {
-	var __lt0 float32
-	if s.Flex == nil {
-		__lt0 = 0.0
-	} else {
-		__lt0 = float32((*(s.Flex)))
-	}
-	look := fynelayout.Look{MarginTop: Side(s.Margin, s.MarginY, s.MarginTop), MarginRight: Side(s.Margin, s.MarginX, s.MarginRight), MarginBottom: Side(s.Margin, s.MarginY, s.MarginBottom), MarginLeft: Side(s.Margin, s.MarginX, s.MarginLeft), PaddingTop: Side(s.Padding, s.PaddingY, s.PaddingTop), PaddingRight: Side(s.Padding, s.PaddingX, s.PaddingRight), PaddingBottom: Side(s.Padding, s.PaddingY, s.PaddingBottom), PaddingLeft: Side(s.Padding, s.PaddingX, s.PaddingLeft), Width: Inset(s.Width), Height: Inset(s.Height), MinWidth: Inset(s.MinWidth), MaxWidth: Inset(s.MaxWidth), MaxHeight: Inset(s.MaxHeight), Grow: __lt0, Gap: Inset(s.Gap), Cross: CrossOf(s.AlignItems), Justify: JustifyOf(s.JustifyContent), Fill: Paint(s.Background), Stroke: Paint(s.BorderColor), StrokeWidth: Inset(s.BorderWidth), Radius: Inset(s.BorderRadius), TextColor: Paint(s.Color), TextSize: Inset(s.FontSize), Bold: ((s.FontWeight == "bold") || (s.FontWeight == "bolder")), Italic: ((s.FontStyle == "italic") || (s.FontStyle == "oblique")), Monospace: (s.FontFamily == "monospace"), TextAlign: TextAlignOf(s.TextAlign), Wrap: WrapOf(s.WhiteSpace), Cursor: CursorOf(s.Cursor), Hidden: (s.Display == "none")}
-	return look
-}
-
-func Side(all *Measurement, axis *Measurement, own *Measurement) float32 {
 	var __lt1 *Measurement
-	if own != nil {
-		__lt1 = own
+	if s.MarginTop != nil {
+		__lt1 = s.MarginTop
 	} else {
 		var __lt0 *Measurement
-		if axis != nil {
-			__lt0 = axis
+		if s.MarginY != nil {
+			__lt0 = s.MarginY
 		} else {
-			__lt0 = all
+			__lt0 = s.Margin
 		}
 		__lt1 = __lt0
 	}
-	return Inset(__lt1)
+	var __lt3 *Measurement
+	if s.MarginRight != nil {
+		__lt3 = s.MarginRight
+	} else {
+		var __lt2 *Measurement
+		if s.MarginX != nil {
+			__lt2 = s.MarginX
+		} else {
+			__lt2 = s.Margin
+		}
+		__lt3 = __lt2
+	}
+	var __lt5 *Measurement
+	if s.MarginBottom != nil {
+		__lt5 = s.MarginBottom
+	} else {
+		var __lt4 *Measurement
+		if s.MarginY != nil {
+			__lt4 = s.MarginY
+		} else {
+			__lt4 = s.Margin
+		}
+		__lt5 = __lt4
+	}
+	var __lt7 *Measurement
+	if s.MarginLeft != nil {
+		__lt7 = s.MarginLeft
+	} else {
+		var __lt6 *Measurement
+		if s.MarginX != nil {
+			__lt6 = s.MarginX
+		} else {
+			__lt6 = s.Margin
+		}
+		__lt7 = __lt6
+	}
+	var __lt9 *Measurement
+	if s.PaddingTop != nil {
+		__lt9 = s.PaddingTop
+	} else {
+		var __lt8 *Measurement
+		if s.PaddingY != nil {
+			__lt8 = s.PaddingY
+		} else {
+			__lt8 = s.Padding
+		}
+		__lt9 = __lt8
+	}
+	var __lt11 *Measurement
+	if s.PaddingRight != nil {
+		__lt11 = s.PaddingRight
+	} else {
+		var __lt10 *Measurement
+		if s.PaddingX != nil {
+			__lt10 = s.PaddingX
+		} else {
+			__lt10 = s.Padding
+		}
+		__lt11 = __lt10
+	}
+	var __lt13 *Measurement
+	if s.PaddingBottom != nil {
+		__lt13 = s.PaddingBottom
+	} else {
+		var __lt12 *Measurement
+		if s.PaddingY != nil {
+			__lt12 = s.PaddingY
+		} else {
+			__lt12 = s.Padding
+		}
+		__lt13 = __lt12
+	}
+	var __lt15 *Measurement
+	if s.PaddingLeft != nil {
+		__lt15 = s.PaddingLeft
+	} else {
+		var __lt14 *Measurement
+		if s.PaddingX != nil {
+			__lt14 = s.PaddingX
+		} else {
+			__lt14 = s.Padding
+		}
+		__lt15 = __lt14
+	}
+	var __lt16 float32
+	if s.Width == nil {
+		__lt16 = 0.0
+	} else {
+		__lt16 = float32(max(((*(s.Width)).Px + (14.0 * ((*(s.Width)).Em + (*(s.Width)).Rem))), 0.0))
+	}
+	var __lt17 float32
+	if s.Height == nil {
+		__lt17 = 0.0
+	} else {
+		__lt17 = float32(max(((*(s.Height)).Px + (14.0 * ((*(s.Height)).Em + (*(s.Height)).Rem))), 0.0))
+	}
+	var __lt18 float32
+	if s.MinWidth == nil {
+		__lt18 = 0.0
+	} else {
+		__lt18 = float32(max(((*(s.MinWidth)).Px + (14.0 * ((*(s.MinWidth)).Em + (*(s.MinWidth)).Rem))), 0.0))
+	}
+	var __lt19 float32
+	if s.MaxWidth == nil {
+		__lt19 = 0.0
+	} else {
+		__lt19 = float32(max(((*(s.MaxWidth)).Px + (14.0 * ((*(s.MaxWidth)).Em + (*(s.MaxWidth)).Rem))), 0.0))
+	}
+	var __lt20 float32
+	if s.MaxHeight == nil {
+		__lt20 = 0.0
+	} else {
+		__lt20 = float32(max(((*(s.MaxHeight)).Px + (14.0 * ((*(s.MaxHeight)).Em + (*(s.MaxHeight)).Rem))), 0.0))
+	}
+	var __lt21 float32
+	if s.Flex == nil {
+		__lt21 = 0.0
+	} else {
+		__lt21 = float32((*(s.Flex)))
+	}
+	var __lt22 float32
+	if s.Gap == nil {
+		__lt22 = 0.0
+	} else {
+		__lt22 = float32(max(((*(s.Gap)).Px + (14.0 * ((*(s.Gap)).Em + (*(s.Gap)).Rem))), 0.0))
+	}
+	var __lt23 int
+	switch s.AlignItems {
+	case "start":
+		__lt23 = 1
+	case "center":
+		__lt23 = 2
+	case "end":
+		__lt23 = 3
+	default:
+		__lt23 = 0
+	}
+	var __lt24 int
+	switch s.JustifyContent {
+	case "center":
+		__lt24 = 1
+	case "end":
+		__lt24 = 2
+	case "spaceBetween":
+		__lt24 = 3
+	case "spaceAround":
+		__lt24 = 4
+	case "spaceEvenly":
+		__lt24 = 5
+	default:
+		__lt24 = 0
+	}
+	var __lt25 color.NRGBA
+	if s.Background == nil {
+		__lt25 = color.NRGBA{}
+	} else {
+		__lt25 = (*(s.Background))
+	}
+	var __lt26 color.NRGBA
+	if s.BorderColor == nil {
+		__lt26 = color.NRGBA{}
+	} else {
+		__lt26 = (*(s.BorderColor))
+	}
+	var __lt27 float32
+	if s.BorderWidth == nil {
+		__lt27 = 0.0
+	} else {
+		__lt27 = float32(max(((*(s.BorderWidth)).Px + (14.0 * ((*(s.BorderWidth)).Em + (*(s.BorderWidth)).Rem))), 0.0))
+	}
+	var __lt28 float32
+	if s.BorderRadius == nil {
+		__lt28 = 0.0
+	} else {
+		__lt28 = float32(max(((*(s.BorderRadius)).Px + (14.0 * ((*(s.BorderRadius)).Em + (*(s.BorderRadius)).Rem))), 0.0))
+	}
+	var __lt29 color.NRGBA
+	if s.Color == nil {
+		__lt29 = color.NRGBA{}
+	} else {
+		__lt29 = (*(s.Color))
+	}
+	var __lt30 float32
+	if s.FontSize == nil {
+		__lt30 = 0.0
+	} else {
+		__lt30 = float32(max(((*(s.FontSize)).Px + (14.0 * ((*(s.FontSize)).Em + (*(s.FontSize)).Rem))), 0.0))
+	}
+	var __lt31 int
+	switch s.TextAlign {
+	case "left", "justify":
+		__lt31 = 1
+	case "center":
+		__lt31 = 2
+	case "right":
+		__lt31 = 3
+	default:
+		__lt31 = 0
+	}
+	var __lt32 int
+	switch s.WhiteSpace {
+	case "pre", "nowrap":
+		__lt32 = 1
+	case "preWrap", "preLine":
+		__lt32 = 2
+	default:
+		__lt32 = 0
+	}
+	var __lt33 int
+	switch s.Cursor {
+	case "", "auto":
+		__lt33 = 0
+	case "text", "vertical-text":
+		__lt33 = 2
+	case "crosshair", "cell":
+		__lt33 = 3
+	case "pointer":
+		__lt33 = 4
+	case "ew-resize", "col-resize", "e-resize", "w-resize":
+		__lt33 = 5
+	case "ns-resize", "row-resize", "n-resize", "s-resize":
+		__lt33 = 6
+	case "none":
+		__lt33 = 7
+	default:
+		__lt33 = 1
+	}
+	look := fynelayout.Look{MarginTop: Inset(__lt1), MarginRight: Inset(__lt3), MarginBottom: Inset(__lt5), MarginLeft: Inset(__lt7), PaddingTop: Inset(__lt9), PaddingRight: Inset(__lt11), PaddingBottom: Inset(__lt13), PaddingLeft: Inset(__lt15), Width: __lt16, Height: __lt17, MinWidth: __lt18, MaxWidth: __lt19, MaxHeight: __lt20, Grow: __lt21, Gap: __lt22, Cross: __lt23, Justify: __lt24, Fill: __lt25, Stroke: __lt26, StrokeWidth: __lt27, Radius: __lt28, TextColor: __lt29, TextSize: __lt30, Bold: ((s.FontWeight == "bold") || (s.FontWeight == "bolder")), Italic: ((s.FontStyle == "italic") || (s.FontStyle == "oblique")), Monospace: (s.FontFamily == "monospace"), TextAlign: __lt31, Wrap: __lt32, Cursor: __lt33, Hidden: (s.Display == "none")}
+	return look
 }
 
 func Inset(m__l0 *Measurement) float32 {
@@ -872,101 +1169,6 @@ func Inset(m__l0 *Measurement) float32 {
 		__lt0 = 0.0
 	} else {
 		__lt0 = float32(max(((*(m__l0)).Px + (14.0 * ((*(m__l0)).Em + (*(m__l0)).Rem))), 0.0))
-	}
-	return __lt0
-}
-
-func CrossOf(a string) int {
-	var __lt0 int
-	switch a {
-	case "start":
-		__lt0 = 1
-	case "center":
-		__lt0 = 2
-	case "end":
-		__lt0 = 3
-	default:
-		__lt0 = 0
-	}
-	return __lt0
-}
-
-func JustifyOf(j string) int {
-	var __lt0 int
-	switch j {
-	case "center":
-		__lt0 = 1
-	case "end":
-		__lt0 = 2
-	case "spaceBetween":
-		__lt0 = 3
-	case "spaceAround":
-		__lt0 = 4
-	case "spaceEvenly":
-		__lt0 = 5
-	default:
-		__lt0 = 0
-	}
-	return __lt0
-}
-
-func Paint(c__l0 *color.NRGBA) color.NRGBA {
-	var __lt0 color.NRGBA
-	if c__l0 == nil {
-		__lt0 = color.NRGBA{}
-	} else {
-		__lt0 = (*(c__l0))
-	}
-	return __lt0
-}
-
-func TextAlignOf(a string) int {
-	var __lt0 int
-	switch a {
-	case "left", "justify":
-		__lt0 = 1
-	case "center":
-		__lt0 = 2
-	case "right":
-		__lt0 = 3
-	default:
-		__lt0 = 0
-	}
-	return __lt0
-}
-
-func WrapOf(w string) int {
-	var __lt0 int
-	switch w {
-	case "pre", "nowrap":
-		__lt0 = 1
-	case "preWrap", "preLine":
-		__lt0 = 2
-	default:
-		__lt0 = 0
-	}
-	return __lt0
-}
-
-func CursorOf(name string) int {
-	var __lt0 int
-	switch name {
-	case "", "auto":
-		__lt0 = 0
-	case "text", "vertical-text":
-		__lt0 = 2
-	case "crosshair", "cell":
-		__lt0 = 3
-	case "pointer":
-		__lt0 = 4
-	case "ew-resize", "col-resize", "e-resize", "w-resize":
-		__lt0 = 5
-	case "ns-resize", "row-resize", "n-resize", "s-resize":
-		__lt0 = 6
-	case "none":
-		__lt0 = 7
-	default:
-		__lt0 = 1
 	}
 	return __lt0
 }
@@ -2137,18 +2339,80 @@ func _iconRefresh(box cgo.Widget) {
 
 func LookHidden(s Style, hidden bool, spaced bool, spacing int) Look {
 	var __lt0 float64
-	if s.Flex == nil {
+	if s.Width == nil {
 		__lt0 = 0.0
 	} else {
-		__lt0 = (*(s.Flex))
+		__lt0 = max(((*(s.Width)).Px + (16.0 * ((*(s.Width)).Em + (*(s.Width)).Rem))), 0.0)
 	}
-	var __lt1 int
-	if s.MaxLines == nil {
-		__lt1 = 0
+	var __lt1 float64
+	if s.Height == nil {
+		__lt1 = 0.0
 	} else {
-		__lt1 = (*(s.MaxLines))
+		__lt1 = max(((*(s.Height)).Px + (16.0 * ((*(s.Height)).Em + (*(s.Height)).Rem))), 0.0)
 	}
-	look := Look{Css: CssOf(s), Width: Inset(s.Width), Height: Inset(s.Height), Grow: __lt0, Cross: CrossOf(s.AlignItems), TextAlign: TextAlignOf(s.TextAlign), Lines: __lt1, Wrap: WrapOf(s.WhiteSpace), Hidden: hidden, Cursor: s.Cursor, Justify: JustifyOf(s.JustifyContent), Spaced: spaced, Spacing: spacing}
+	var __lt2 float64
+	if s.Flex == nil {
+		__lt2 = 0.0
+	} else {
+		__lt2 = (*(s.Flex))
+	}
+	var __lt3 int
+	switch s.AlignItems {
+	case "start":
+		__lt3 = 1
+	case "center":
+		__lt3 = 2
+	case "end":
+		__lt3 = 3
+	case "baseline":
+		__lt3 = 4
+	default:
+		__lt3 = 0
+	}
+	var __lt4 int
+	switch s.TextAlign {
+	case "center":
+		__lt4 = 1
+	case "right":
+		__lt4 = 2
+	case "justify":
+		__lt4 = 3
+	case "left":
+		__lt4 = 4
+	default:
+		__lt4 = 0
+	}
+	var __lt5 int
+	if s.MaxLines == nil {
+		__lt5 = 0
+	} else {
+		__lt5 = (*(s.MaxLines))
+	}
+	var __lt6 int
+	switch s.WhiteSpace {
+	case "pre", "nowrap":
+		__lt6 = 1
+	case "preWrap", "preLine":
+		__lt6 = 2
+	default:
+		__lt6 = 0
+	}
+	var __lt7 int
+	switch s.JustifyContent {
+	case "center":
+		__lt7 = 1
+	case "end":
+		__lt7 = 2
+	case "spaceBetween":
+		__lt7 = 3
+	case "spaceAround":
+		__lt7 = 4
+	case "spaceEvenly":
+		__lt7 = 5
+	default:
+		__lt7 = 0
+	}
+	look := Look{Css: CssOf(s), Width: __lt0, Height: __lt1, Grow: __lt2, Cross: __lt3, TextAlign: __lt4, Lines: __lt5, Wrap: __lt6, Hidden: hidden, Cursor: s.Cursor, Justify: __lt7, Spaced: spaced, Spacing: spacing}
 	return look
 }
 
@@ -2451,31 +2715,43 @@ func _lookPlace(w cgo.Widget) {
 		g := _lookOf(w)
 		if (((g.Grow > 0.0) && (mainAxis >= 0)) && (g.GrowAxis < 0)) && (parent != nil) {
 			g.GrowAxis = mainAxis
-			g.Expand0 = _expand(w, mainAxis)
-			g.ExpandSet0 = _expandSet(w, mainAxis)
+			var __lt1 bool
+			if mainAxis == 0 {
+				__lt1 = cgo.GtkWidgetGetHexpand(w)
+			} else {
+				__lt1 = cgo.GtkWidgetGetVexpand(w)
+			}
+			g.Expand0 = __lt1
+			var __lt2 bool
+			if mainAxis == 0 {
+				__lt2 = cgo.GtkWidgetGetHexpandSet(w)
+			} else {
+				__lt2 = cgo.GtkWidgetGetVexpandSet(w)
+			}
+			g.ExpandSet0 = __lt2
 			_setLookState(w, g)
 			_setExpand(w, mainAxis, true)
 			_pin((*(parent)), w, mainAxis)
 		}
 	}
 	l := _lookOf(w)
-	var __lt1 bool
+	var __lt3 bool
 	if mainAxis == 1 {
-		__lt1 = (l.Width > 0)
+		__lt3 = (l.Width > 0)
 	} else {
-		__lt1 = (l.Height > 0)
+		__lt3 = (l.Height > 0)
 	}
-	fixed := __lt1
+	fixed := __lt3
 	if (mainAxis < 0) || ((cross == 0) && !fixed) {
 		_unalign(w)
 	} else {
-		var __lt2 int
+		var __lt4 int
 		if mainAxis == 1 {
-			__lt2 = 0
+			__lt4 = 0
 		} else {
-			__lt2 = 1
+			__lt4 = 1
 		}
-		var axis int = __lt2
+		var axis int = __lt4
 		_lookEnsure(w)
 		_watchParent(w)
 		if _lookOf(w).Aligned && (_lookOf(w).AlignAxis != axis) {
@@ -2485,16 +2761,22 @@ func _lookPlace(w cgo.Widget) {
 		if !a.Aligned {
 			a.Aligned = true
 			a.AlignAxis = axis
-			a.Align0 = _alignOn(w, axis)
+			var __lt5 int
+			if axis == 0 {
+				__lt5 = int(cgo.GtkWidgetGetHalign(w))
+			} else {
+				__lt5 = int(cgo.GtkWidgetGetValign(w))
+			}
+			a.Align0 = __lt5
 			_setLookState(w, a)
 		}
-		var __lt3 int
+		var __lt6 int
 		if cross == 0 {
-			__lt3 = 1
+			__lt6 = 1
 		} else {
-			__lt3 = _crossAlign(cross)
+			__lt6 = _crossAlign(cross)
 		}
-		_setAlignOn(w, axis, __lt3)
+		_setAlignOn(w, axis, __lt6)
 	}
 }
 
@@ -2809,90 +3091,245 @@ func _iconApply(toplevel cgo.Widget, source cgo.Widget) {
 }
 
 func CssOf(s Style) string {
-	var __lt0 string
+	var __lt1 *Measurement
+	if s.MarginTop != nil {
+		__lt1 = s.MarginTop
+	} else {
+		var __lt0 *Measurement
+		if s.MarginY != nil {
+			__lt0 = s.MarginY
+		} else {
+			__lt0 = s.Margin
+		}
+		__lt1 = __lt0
+	}
+	var __lt3 *Measurement
+	if s.MarginRight != nil {
+		__lt3 = s.MarginRight
+	} else {
+		var __lt2 *Measurement
+		if s.MarginX != nil {
+			__lt2 = s.MarginX
+		} else {
+			__lt2 = s.Margin
+		}
+		__lt3 = __lt2
+	}
+	var __lt5 *Measurement
+	if s.MarginBottom != nil {
+		__lt5 = s.MarginBottom
+	} else {
+		var __lt4 *Measurement
+		if s.MarginY != nil {
+			__lt4 = s.MarginY
+		} else {
+			__lt4 = s.Margin
+		}
+		__lt5 = __lt4
+	}
+	var __lt7 *Measurement
+	if s.MarginLeft != nil {
+		__lt7 = s.MarginLeft
+	} else {
+		var __lt6 *Measurement
+		if s.MarginX != nil {
+			__lt6 = s.MarginX
+		} else {
+			__lt6 = s.Margin
+		}
+		__lt7 = __lt6
+	}
+	var __lt9 *Measurement
+	if s.PaddingTop != nil {
+		__lt9 = s.PaddingTop
+	} else {
+		var __lt8 *Measurement
+		if s.PaddingY != nil {
+			__lt8 = s.PaddingY
+		} else {
+			__lt8 = s.Padding
+		}
+		__lt9 = __lt8
+	}
+	var __lt11 *Measurement
+	if s.PaddingRight != nil {
+		__lt11 = s.PaddingRight
+	} else {
+		var __lt10 *Measurement
+		if s.PaddingX != nil {
+			__lt10 = s.PaddingX
+		} else {
+			__lt10 = s.Padding
+		}
+		__lt11 = __lt10
+	}
+	var __lt13 *Measurement
+	if s.PaddingBottom != nil {
+		__lt13 = s.PaddingBottom
+	} else {
+		var __lt12 *Measurement
+		if s.PaddingY != nil {
+			__lt12 = s.PaddingY
+		} else {
+			__lt12 = s.Padding
+		}
+		__lt13 = __lt12
+	}
+	var __lt15 *Measurement
+	if s.PaddingLeft != nil {
+		__lt15 = s.PaddingLeft
+	} else {
+		var __lt14 *Measurement
+		if s.PaddingX != nil {
+			__lt14 = s.PaddingX
+		} else {
+			__lt14 = s.Padding
+		}
+		__lt15 = __lt14
+	}
+	var __lt17 string
+	if s.MinWidth == nil {
+		__lt17 = ""
+	} else {
+		var __lt16 float64
+		if s.MinWidth == nil {
+			__lt16 = 0.0
+		} else {
+			__lt16 = max(((*(s.MinWidth)).Px + (16.0 * ((*(s.MinWidth)).Em + (*(s.MinWidth)).Rem))), 0.0)
+		}
+		__lt17 = (fmt.Sprint(__lt16) + "px")
+	}
+	var __lt18 string
+	if s.Color == nil {
+		__lt18 = ""
+	} else {
+		__lt18 = snglcolor.Hex((*(s.Color)))
+	}
+	var __lt20 string
+	if s.FontSize == nil {
+		__lt20 = ""
+	} else {
+		var __lt19 float64
+		if s.FontSize == nil {
+			__lt19 = 0.0
+		} else {
+			__lt19 = max(((*(s.FontSize)).Px + (16.0 * ((*(s.FontSize)).Em + (*(s.FontSize)).Rem))), 0.0)
+		}
+		__lt20 = (fmt.Sprint(__lt19) + "px")
+	}
+	var __lt21 string
+	if s.FontFamily == "" {
+		__lt21 = ""
+	} else {
+		__lt21 = (("font-family: " + s.FontFamily) + "; ")
+	}
+	var __lt22 string
+	switch s.FontWeight {
+	case "normal":
+		__lt22 = "normal"
+	case "bold":
+		__lt22 = "bold"
+	case "bolder":
+		__lt22 = "bolder"
+	case "lighter":
+		__lt22 = "lighter"
+	default:
+		__lt22 = ""
+	}
+	var __lt23 string
+	switch s.FontStyle {
+	case "normal":
+		__lt23 = "normal"
+	case "italic":
+		__lt23 = "italic"
+	case "oblique":
+		__lt23 = "oblique"
+	default:
+		__lt23 = ""
+	}
+	var __lt24 string
+	if s.Background == nil {
+		__lt24 = ""
+	} else {
+		__lt24 = snglcolor.Hex((*(s.Background)))
+	}
+	var __lt26 string
+	if s.BorderRadius == nil {
+		__lt26 = ""
+	} else {
+		var __lt25 float64
+		if s.BorderRadius == nil {
+			__lt25 = 0.0
+		} else {
+			__lt25 = max(((*(s.BorderRadius)).Px + (16.0 * ((*(s.BorderRadius)).Em + (*(s.BorderRadius)).Rem))), 0.0)
+		}
+		__lt26 = (fmt.Sprint(__lt25) + "px")
+	}
+	var __lt27 string
+	if s.BorderColor == nil {
+		__lt27 = ""
+	} else {
+		__lt27 = snglcolor.Hex((*(s.BorderColor)))
+	}
+	var __lt29 string
+	if s.BorderWidth == nil {
+		__lt29 = ""
+	} else {
+		var __lt28 float64
+		if s.BorderWidth == nil {
+			__lt28 = 0.0
+		} else {
+			__lt28 = max(((*(s.BorderWidth)).Px + (16.0 * ((*(s.BorderWidth)).Em + (*(s.BorderWidth)).Rem))), 0.0)
+		}
+		__lt29 = (fmt.Sprint(__lt28) + "px")
+	}
+	var __lt30 string
+	switch s.BorderStyle {
+	case "solid":
+		__lt30 = "solid"
+	case "dashed":
+		__lt30 = "dashed"
+	case "dotted":
+		__lt30 = "dotted"
+	case "double":
+		__lt30 = "double"
+	case "none":
+		__lt30 = "none"
+	default:
+		var __lt31 string
+		if s.BorderWidth != nil {
+			__lt31 = "solid"
+		} else {
+			__lt31 = ""
+		}
+		__lt30 = __lt31
+	}
+	var __lt32 string
+	if s.Border == "" {
+		__lt32 = ""
+	} else {
+		__lt32 = (("border: " + s.Border) + "; ")
+	}
+	var __lt33 string
+	if s.BorderBottom == "" {
+		__lt33 = ""
+	} else {
+		__lt33 = (("border-bottom: " + s.BorderBottom) + "; ")
+	}
+	var __lt34 string
+	if s.BorderLeft == "" {
+		__lt34 = ""
+	} else {
+		__lt34 = (("border-left: " + s.BorderLeft) + "; ")
+	}
+	var __lt35 string
 	if s.Opacity == nil {
-		__lt0 = ""
+		__lt35 = ""
 	} else {
-		__lt0 = fmt.Sprint((*(s.Opacity)))
+		__lt35 = fmt.Sprint((*(s.Opacity)))
 	}
-	css := ((((((((((((((((((((((Decl("margin-top", Side(s.Margin, s.MarginY, s.MarginTop)) + Decl("margin-right", Side(s.Margin, s.MarginX, s.MarginRight))) + Decl("margin-bottom", Side(s.Margin, s.MarginY, s.MarginBottom))) + Decl("margin-left", Side(s.Margin, s.MarginX, s.MarginLeft))) + Decl("padding-top", Side(s.Padding, s.PaddingY, s.PaddingTop))) + Decl("padding-right", Side(s.Padding, s.PaddingX, s.PaddingRight))) + Decl("padding-bottom", Side(s.Padding, s.PaddingY, s.PaddingBottom))) + Decl("padding-left", Side(s.Padding, s.PaddingX, s.PaddingLeft))) + Decl("min-width", Length(s.MinWidth))) + Decl("color", CssColor(s.Color))) + Decl("font-size", Length(s.FontSize))) + Decl("font-family", s.FontFamily)) + Decl("font-weight", WeightOf(s.FontWeight))) + Decl("font-style", SlantOf(s.FontStyle))) + Decl("background", CssColor(s.Background))) + Decl("border-radius", Length(s.BorderRadius))) + Decl("border-color", CssColor(s.BorderColor))) + Decl("border-width", Length(s.BorderWidth))) + Decl("border-style", LineOf(s))) + Decl("border", s.Border)) + Decl("border-bottom", s.BorderBottom)) + Decl("border-left", s.BorderLeft)) + Decl("opacity", __lt0))
+	css := ((((((((((((((((((((((Decl("margin-top", Length(__lt1)) + Decl("margin-right", Length(__lt3))) + Decl("margin-bottom", Length(__lt5))) + Decl("margin-left", Length(__lt7))) + Decl("padding-top", Length(__lt9))) + Decl("padding-right", Length(__lt11))) + Decl("padding-bottom", Length(__lt13))) + Decl("padding-left", Length(__lt15))) + Decl("min-width", __lt17)) + Decl("color", __lt18)) + Decl("font-size", __lt20)) + __lt21) + Decl("font-weight", __lt22)) + Decl("font-style", __lt23)) + Decl("background", __lt24)) + Decl("border-radius", __lt26)) + Decl("border-color", __lt27)) + Decl("border-width", __lt29)) + Decl("border-style", __lt30)) + __lt32) + __lt33) + __lt34) + Decl("opacity", __lt35))
 	return css
-}
-
-func Inset(m__l0 *Measurement) float64 {
-	var __lt0 float64
-	if m__l0 == nil {
-		__lt0 = 0.0
-	} else {
-		__lt0 = max(((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem))), 0.0)
-	}
-	return __lt0
-}
-
-func CrossOf(a string) int {
-	var __lt0 int
-	switch a {
-	case "start":
-		__lt0 = 1
-	case "center":
-		__lt0 = 2
-	case "end":
-		__lt0 = 3
-	case "baseline":
-		__lt0 = 4
-	default:
-		__lt0 = 0
-	}
-	return __lt0
-}
-
-func TextAlignOf(a string) int {
-	var __lt0 int
-	switch a {
-	case "center":
-		__lt0 = 1
-	case "right":
-		__lt0 = 2
-	case "justify":
-		__lt0 = 3
-	case "left":
-		__lt0 = 4
-	default:
-		__lt0 = 0
-	}
-	return __lt0
-}
-
-func WrapOf(w string) int {
-	var __lt0 int
-	switch w {
-	case "pre", "nowrap":
-		__lt0 = 1
-	case "preWrap", "preLine":
-		__lt0 = 2
-	default:
-		__lt0 = 0
-	}
-	return __lt0
-}
-
-func JustifyOf(j string) int {
-	var __lt0 int
-	switch j {
-	case "center":
-		__lt0 = 1
-	case "end":
-		__lt0 = 2
-	case "spaceBetween":
-		__lt0 = 3
-	case "spaceAround":
-		__lt0 = 4
-	case "spaceEvenly":
-		__lt0 = 5
-	default:
-		__lt0 = 0
-	}
-	return __lt0
 }
 
 func _windowAdd(box cgo.Widget, child cgo.Widget) bool {
@@ -3118,26 +3555,6 @@ func _restoreExpand(w cgo.Widget) {
 	}
 }
 
-func _expand(w cgo.Widget, axis int) bool {
-	var __lt0 bool
-	if axis == 0 {
-		__lt0 = cgo.GtkWidgetGetHexpand(w)
-	} else {
-		__lt0 = cgo.GtkWidgetGetVexpand(w)
-	}
-	return __lt0
-}
-
-func _expandSet(w cgo.Widget, axis int) bool {
-	var __lt0 bool
-	if axis == 0 {
-		__lt0 = cgo.GtkWidgetGetHexpandSet(w)
-	} else {
-		__lt0 = cgo.GtkWidgetGetVexpandSet(w)
-	}
-	return __lt0
-}
-
 func _setExpand(w cgo.Widget, axis int, on bool) {
 	if axis == 0 {
 		cgo.SetHexpand(w, on)
@@ -3149,8 +3566,20 @@ func _setExpand(w cgo.Widget, axis int, on bool) {
 func _pin(box cgo.Widget, w cgo.Widget, axis int) {
 	bl := _lookOf(box)
 	if bl.Growers == 0 {
-		bl.BoxExpand0 = _expand(box, axis)
-		bl.BoxExpandSet0 = _expandSet(box, axis)
+		var __lt0 bool
+		if axis == 0 {
+			__lt0 = cgo.GtkWidgetGetHexpand(box)
+		} else {
+			__lt0 = cgo.GtkWidgetGetVexpand(box)
+		}
+		bl.BoxExpand0 = __lt0
+		var __lt1 bool
+		if axis == 0 {
+			__lt1 = cgo.GtkWidgetGetHexpandSet(box)
+		} else {
+			__lt1 = cgo.GtkWidgetGetVexpandSet(box)
+		}
+		bl.BoxExpandSet0 = __lt1
 		if !bl.BoxExpandSet0 {
 			_setExpand(box, axis, false)
 		}
@@ -3180,16 +3609,6 @@ func _lookEnsure(w cgo.Widget) {
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-look")) != nil) {
 		_setLookState(w, _LookState{Given: Look{}, GrowAxis: -1})
 	}
-}
-
-func _alignOn(w cgo.Widget, axis int) int {
-	var __lt0 int
-	if axis == 0 {
-		__lt0 = int(cgo.GtkWidgetGetHalign(w))
-	} else {
-		__lt0 = int(cgo.GtkWidgetGetValign(w))
-	}
-	return __lt0
 }
 
 func _setAlignOn(w cgo.Widget, axis int, align int) {
@@ -3890,22 +4309,6 @@ func Decl(name string, value string) string {
 	return __lt0
 }
 
-func Side(all *Measurement, axis *Measurement, own *Measurement) string {
-	var __lt1 *Measurement
-	if own != nil {
-		__lt1 = own
-	} else {
-		var __lt0 *Measurement
-		if axis != nil {
-			__lt0 = axis
-		} else {
-			__lt0 = all
-		}
-		__lt1 = __lt0
-	}
-	return Length(__lt1)
-}
-
 func Length(m__l0 *Measurement) string {
 	var __lt1 string
 	if m__l0 == nil {
@@ -3920,73 +4323,6 @@ func Length(m__l0 *Measurement) string {
 		__lt1 = (fmt.Sprint(__lt0) + "px")
 	}
 	return __lt1
-}
-
-func CssColor(c *color.NRGBA) string {
-	var __lt0 string
-	if c == nil {
-		__lt0 = ""
-	} else {
-		__lt0 = snglcolor.Hex((*(c)))
-	}
-	return __lt0
-}
-
-func WeightOf(w string) string {
-	var __lt0 string
-	switch w {
-	case "normal":
-		__lt0 = "normal"
-	case "bold":
-		__lt0 = "bold"
-	case "bolder":
-		__lt0 = "bolder"
-	case "lighter":
-		__lt0 = "lighter"
-	default:
-		__lt0 = ""
-	}
-	return __lt0
-}
-
-func SlantOf(s string) string {
-	var __lt0 string
-	switch s {
-	case "normal":
-		__lt0 = "normal"
-	case "italic":
-		__lt0 = "italic"
-	case "oblique":
-		__lt0 = "oblique"
-	default:
-		__lt0 = ""
-	}
-	return __lt0
-}
-
-func LineOf(s Style) string {
-	var __lt0 string
-	switch s.BorderStyle {
-	case "solid":
-		__lt0 = "solid"
-	case "dashed":
-		__lt0 = "dashed"
-	case "dotted":
-		__lt0 = "dotted"
-	case "double":
-		__lt0 = "double"
-	case "none":
-		__lt0 = "none"
-	default:
-		var __lt1 string
-		if s.BorderWidth != nil {
-			__lt1 = "solid"
-		} else {
-			__lt1 = ""
-		}
-		__lt0 = __lt1
-	}
-	return __lt0
 }
 
 func _windowsMade(box cgo.Widget) cgo.Store {
@@ -5023,9 +5359,9 @@ fun styleModifier(s: Style, paints: Boolean): androidx.compose.ui.Modifier {
     return m
 }
 
-fun composeOf(c: Color): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(red = c.r.toInt(), green = c.g.toInt(), blue = c.b.toInt(), alpha = c.a.toInt())
-
 fun nonNegative(v: Double): Double = (if ((v < 0.0)) 0.0 else v)
+
+fun composeOf(c: Color): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(red = c.r.toInt(), green = c.g.toInt(), blue = c.b.toInt(), alpha = c.a.toInt())
 -- out/kotlin/android/SnglFlexShare.kt --
 package test.sngl.app
 
@@ -5103,11 +5439,11 @@ body { display: flex; flex-direction: column; }
   function css(s) {
     return [{ property: "border", value: s.border }, { property: "margin", value: s.marginX === null && s.marginY === null && s.marginTop === null && s.marginRight === null && s.marginBottom === null && s.marginLeft === null ? s.margin === null ? "" : s.margin.em === 0 && s.margin.rem === 0 ? String(s.margin.px) + "px" : s.margin.px === 0 && s.margin.rem === 0 ? String(s.margin.em) + "em" : s.margin.px === 0 && s.margin.em === 0 ? String(s.margin.rem) + "rem" : "calc(" + plus(plus(s.margin.px === 0 ? "" : String(s.margin.px) + "px", s.margin.em === 0 ? "" : String(s.margin.em) + "em"), s.margin.rem === 0 ? "" : String(s.margin.rem) + "rem") + ")" : "" }, { property: "margin-top", value: s.marginX === null && s.marginY === null && s.marginTop === null && s.marginRight === null && s.marginBottom === null && s.marginLeft === null ? "" : lengthOf(s.marginTop !== null ? s.marginTop : s.marginY !== null ? s.marginY : s.margin) }, { property: "margin-right", value: s.marginX === null && s.marginY === null && s.marginTop === null && s.marginRight === null && s.marginBottom === null && s.marginLeft === null ? "" : lengthOf(s.marginRight !== null ? s.marginRight : s.marginX !== null ? s.marginX : s.margin) }, { property: "margin-bottom", value: s.marginX === null && s.marginY === null && s.marginTop === null && s.marginRight === null && s.marginBottom === null && s.marginLeft === null ? "" : lengthOf(s.marginBottom !== null ? s.marginBottom : s.marginY !== null ? s.marginY : s.margin) }, { property: "margin-left", value: s.marginX === null && s.marginY === null && s.marginTop === null && s.marginRight === null && s.marginBottom === null && s.marginLeft === null ? "" : lengthOf(s.marginLeft !== null ? s.marginLeft : s.marginX !== null ? s.marginX : s.margin) }, { property: "padding", value: s.paddingX === null && s.paddingY === null && s.paddingTop === null && s.paddingRight === null && s.paddingBottom === null && s.paddingLeft === null ? s.padding === null ? "" : s.padding.em === 0 && s.padding.rem === 0 ? String(s.padding.px) + "px" : s.padding.px === 0 && s.padding.rem === 0 ? String(s.padding.em) + "em" : s.padding.px === 0 && s.padding.em === 0 ? String(s.padding.rem) + "rem" : "calc(" + plus(plus(s.padding.px === 0 ? "" : String(s.padding.px) + "px", s.padding.em === 0 ? "" : String(s.padding.em) + "em"), s.padding.rem === 0 ? "" : String(s.padding.rem) + "rem") + ")" : "" }, { property: "padding-top", value: s.paddingX === null && s.paddingY === null && s.paddingTop === null && s.paddingRight === null && s.paddingBottom === null && s.paddingLeft === null ? "" : lengthOf(s.paddingTop !== null ? s.paddingTop : s.paddingY !== null ? s.paddingY : s.padding) }, { property: "padding-right", value: s.paddingX === null && s.paddingY === null && s.paddingTop === null && s.paddingRight === null && s.paddingBottom === null && s.paddingLeft === null ? "" : lengthOf(s.paddingRight !== null ? s.paddingRight : s.paddingX !== null ? s.paddingX : s.padding) }, { property: "padding-bottom", value: s.paddingX === null && s.paddingY === null && s.paddingTop === null && s.paddingRight === null && s.paddingBottom === null && s.paddingLeft === null ? "" : lengthOf(s.paddingBottom !== null ? s.paddingBottom : s.paddingY !== null ? s.paddingY : s.padding) }, { property: "padding-left", value: s.paddingX === null && s.paddingY === null && s.paddingTop === null && s.paddingRight === null && s.paddingBottom === null && s.paddingLeft === null ? "" : lengthOf(s.paddingLeft !== null ? s.paddingLeft : s.paddingX !== null ? s.paddingX : s.padding) }, { property: "gap", value: s.gap === null ? "" : s.gap.em === 0 && s.gap.rem === 0 ? String(s.gap.px) + "px" : s.gap.px === 0 && s.gap.rem === 0 ? String(s.gap.em) + "em" : s.gap.px === 0 && s.gap.em === 0 ? String(s.gap.rem) + "rem" : "calc(" + plus(plus(s.gap.px === 0 ? "" : String(s.gap.px) + "px", s.gap.em === 0 ? "" : String(s.gap.em) + "em"), s.gap.rem === 0 ? "" : String(s.gap.rem) + "rem") + ")" }, { property: "display", value: s.display === "flex" ? "flex" : s.display === "block" ? "block" : s.display === "inline" ? "inline" : s.display === "inlineBlock" ? "inline-block" : s.display === "inlineFlex" ? "inline-flex" : s.display === "none" ? "none" : s.display === "grid" ? "grid" : "" }, { property: "flex-direction", value: s.flexDirection === "row" ? "row" : s.flexDirection === "column" ? "column" : s.flexDirection === "rowReverse" ? "row-reverse" : s.flexDirection === "columnReverse" ? "column-reverse" : "" }, { property: "align-items", value: s.alignItems === "start" ? "start" : s.alignItems === "center" ? "center" : s.alignItems === "end" ? "end" : s.alignItems === "stretch" ? "stretch" : s.alignItems === "baseline" ? "baseline" : "" }, { property: "justify-content", value: s.justifyContent === "start" ? "start" : s.justifyContent === "center" ? "center" : s.justifyContent === "end" ? "end" : s.justifyContent === "spaceBetween" ? "space-between" : s.justifyContent === "spaceAround" ? "space-around" : s.justifyContent === "spaceEvenly" ? "space-evenly" : "" }, { property: "flex", value: s.flex === null ? "" : String(s.flex) }, { property: "min-width", value: s.flex === null ? "" : "0" }, { property: "min-height", value: s.flex === null ? "" : "0" }, { property: "width", value: s.width === null ? "" : s.width.em === 0 && s.width.rem === 0 ? String(s.width.px) + "px" : s.width.px === 0 && s.width.rem === 0 ? String(s.width.em) + "em" : s.width.px === 0 && s.width.em === 0 ? String(s.width.rem) + "rem" : "calc(" + plus(plus(s.width.px === 0 ? "" : String(s.width.px) + "px", s.width.em === 0 ? "" : String(s.width.em) + "em"), s.width.rem === 0 ? "" : String(s.width.rem) + "rem") + ")" }, { property: "min-width", value: s.minWidth === null ? "" : s.minWidth.em === 0 && s.minWidth.rem === 0 ? String(s.minWidth.px) + "px" : s.minWidth.px === 0 && s.minWidth.rem === 0 ? String(s.minWidth.em) + "em" : s.minWidth.px === 0 && s.minWidth.em === 0 ? String(s.minWidth.rem) + "rem" : "calc(" + plus(plus(s.minWidth.px === 0 ? "" : String(s.minWidth.px) + "px", s.minWidth.em === 0 ? "" : String(s.minWidth.em) + "em"), s.minWidth.rem === 0 ? "" : String(s.minWidth.rem) + "rem") + ")" }, { property: "height", value: s.height === null ? "" : s.height.em === 0 && s.height.rem === 0 ? String(s.height.px) + "px" : s.height.px === 0 && s.height.rem === 0 ? String(s.height.em) + "em" : s.height.px === 0 && s.height.em === 0 ? String(s.height.rem) + "rem" : "calc(" + plus(plus(s.height.px === 0 ? "" : String(s.height.px) + "px", s.height.em === 0 ? "" : String(s.height.em) + "em"), s.height.rem === 0 ? "" : String(s.height.rem) + "rem") + ")" }, { property: "max-width", value: s.maxWidth === null ? "" : s.maxWidth.em === 0 && s.maxWidth.rem === 0 ? String(s.maxWidth.px) + "px" : s.maxWidth.px === 0 && s.maxWidth.rem === 0 ? String(s.maxWidth.em) + "em" : s.maxWidth.px === 0 && s.maxWidth.em === 0 ? String(s.maxWidth.rem) + "rem" : "calc(" + plus(plus(s.maxWidth.px === 0 ? "" : String(s.maxWidth.px) + "px", s.maxWidth.em === 0 ? "" : String(s.maxWidth.em) + "em"), s.maxWidth.rem === 0 ? "" : String(s.maxWidth.rem) + "rem") + ")" }, { property: "max-height", value: s.maxHeight === null ? "" : s.maxHeight.em === 0 && s.maxHeight.rem === 0 ? String(s.maxHeight.px) + "px" : s.maxHeight.px === 0 && s.maxHeight.rem === 0 ? String(s.maxHeight.em) + "em" : s.maxHeight.px === 0 && s.maxHeight.em === 0 ? String(s.maxHeight.rem) + "rem" : "calc(" + plus(plus(s.maxHeight.px === 0 ? "" : String(s.maxHeight.px) + "px", s.maxHeight.em === 0 ? "" : String(s.maxHeight.em) + "em"), s.maxHeight.rem === 0 ? "" : String(s.maxHeight.rem) + "rem") + ")" }, { property: "position", value: s.position === "static" ? "static" : s.position === "relative" ? "relative" : s.position === "absolute" ? "absolute" : s.position === "fixed" ? "fixed" : s.position === "sticky" ? "sticky" : "" }, { property: "top", value: s.top === null ? "" : s.top.em === 0 && s.top.rem === 0 ? String(s.top.px) + "px" : s.top.px === 0 && s.top.rem === 0 ? String(s.top.em) + "em" : s.top.px === 0 && s.top.em === 0 ? String(s.top.rem) + "rem" : "calc(" + plus(plus(s.top.px === 0 ? "" : String(s.top.px) + "px", s.top.em === 0 ? "" : String(s.top.em) + "em"), s.top.rem === 0 ? "" : String(s.top.rem) + "rem") + ")" }, { property: "bottom", value: s.bottom === null ? "" : s.bottom.em === 0 && s.bottom.rem === 0 ? String(s.bottom.px) + "px" : s.bottom.px === 0 && s.bottom.rem === 0 ? String(s.bottom.em) + "em" : s.bottom.px === 0 && s.bottom.em === 0 ? String(s.bottom.rem) + "rem" : "calc(" + plus(plus(s.bottom.px === 0 ? "" : String(s.bottom.px) + "px", s.bottom.em === 0 ? "" : String(s.bottom.em) + "em"), s.bottom.rem === 0 ? "" : String(s.bottom.rem) + "rem") + ")" }, { property: "left", value: s.left === null ? "" : s.left.em === 0 && s.left.rem === 0 ? String(s.left.px) + "px" : s.left.px === 0 && s.left.rem === 0 ? String(s.left.em) + "em" : s.left.px === 0 && s.left.em === 0 ? String(s.left.rem) + "rem" : "calc(" + plus(plus(s.left.px === 0 ? "" : String(s.left.px) + "px", s.left.em === 0 ? "" : String(s.left.em) + "em"), s.left.rem === 0 ? "" : String(s.left.rem) + "rem") + ")" }, { property: "right", value: s.right === null ? "" : s.right.em === 0 && s.right.rem === 0 ? String(s.right.px) + "px" : s.right.px === 0 && s.right.rem === 0 ? String(s.right.em) + "em" : s.right.px === 0 && s.right.em === 0 ? String(s.right.rem) + "rem" : "calc(" + plus(plus(s.right.px === 0 ? "" : String(s.right.px) + "px", s.right.em === 0 ? "" : String(s.right.em) + "em"), s.right.rem === 0 ? "" : String(s.right.rem) + "rem") + ")" }, { property: "z-index", value: s.zIndex === null ? "" : String(s.zIndex) }, { property: "color", value: s.color === null ? "" : ((c) => "#" + (c.a === 255 ? [c.r, c.g, c.b] : [c.r, c.g, c.b, c.a]).map((v) => v.toString(16).padStart(2, "0")).join(""))(s.color) }, { property: "font-size", value: s.fontSize === null ? "" : s.fontSize.em === 0 && s.fontSize.rem === 0 ? String(s.fontSize.px) + "px" : s.fontSize.px === 0 && s.fontSize.rem === 0 ? String(s.fontSize.em) + "em" : s.fontSize.px === 0 && s.fontSize.em === 0 ? String(s.fontSize.rem) + "rem" : "calc(" + plus(plus(s.fontSize.px === 0 ? "" : String(s.fontSize.px) + "px", s.fontSize.em === 0 ? "" : String(s.fontSize.em) + "em"), s.fontSize.rem === 0 ? "" : String(s.fontSize.rem) + "rem") + ")" }, { property: "font-family", value: s.fontFamily }, { property: "font-weight", value: s.fontWeight === "normal" ? "normal" : s.fontWeight === "bold" ? "bold" : s.fontWeight === "lighter" ? "lighter" : s.fontWeight === "bolder" ? "bolder" : "" }, { property: "font-style", value: s.fontStyle === "normal" ? "normal" : s.fontStyle === "italic" ? "italic" : s.fontStyle === "oblique" ? "oblique" : "" }, { property: "text-align", value: s.textAlign === "left" ? "left" : s.textAlign === "center" ? "center" : s.textAlign === "right" ? "right" : s.textAlign === "justify" ? "justify" : "" }, { property: "white-space", value: s.whiteSpace === "normal" ? "normal" : s.whiteSpace === "pre" ? "pre" : s.whiteSpace === "preWrap" ? "pre-wrap" : s.whiteSpace === "preLine" ? "pre-line" : s.whiteSpace === "nowrap" ? "nowrap" : "" }, { property: "background-color", value: s.background === null ? "" : ((c) => "#" + (c.a === 255 ? [c.r, c.g, c.b] : [c.r, c.g, c.b, c.a]).map((v) => v.toString(16).padStart(2, "0")).join(""))(s.background) }, { property: "border-radius", value: s.borderRadius === null ? "" : s.borderRadius.em === 0 && s.borderRadius.rem === 0 ? String(s.borderRadius.px) + "px" : s.borderRadius.px === 0 && s.borderRadius.rem === 0 ? String(s.borderRadius.em) + "em" : s.borderRadius.px === 0 && s.borderRadius.em === 0 ? String(s.borderRadius.rem) + "rem" : "calc(" + plus(plus(s.borderRadius.px === 0 ? "" : String(s.borderRadius.px) + "px", s.borderRadius.em === 0 ? "" : String(s.borderRadius.em) + "em"), s.borderRadius.rem === 0 ? "" : String(s.borderRadius.rem) + "rem") + ")" }, { property: "border-width", value: s.borderWidth === null ? "" : s.borderWidth.em === 0 && s.borderWidth.rem === 0 ? String(s.borderWidth.px) + "px" : s.borderWidth.px === 0 && s.borderWidth.rem === 0 ? String(s.borderWidth.em) + "em" : s.borderWidth.px === 0 && s.borderWidth.em === 0 ? String(s.borderWidth.rem) + "rem" : "calc(" + plus(plus(s.borderWidth.px === 0 ? "" : String(s.borderWidth.px) + "px", s.borderWidth.em === 0 ? "" : String(s.borderWidth.em) + "em"), s.borderWidth.rem === 0 ? "" : String(s.borderWidth.rem) + "rem") + ")" }, { property: "border-style", value: s.borderStyle === "none" ? "none" : s.borderStyle === "solid" ? "solid" : s.borderStyle === "dashed" ? "dashed" : s.borderStyle === "dotted" ? "dotted" : s.borderStyle === "double" ? "double" : s.borderWidth !== null && s.border === "" ? "solid" : "" }, { property: "border-color", value: s.borderColor === null ? "" : ((c) => "#" + (c.a === 255 ? [c.r, c.g, c.b] : [c.r, c.g, c.b, c.a]).map((v) => v.toString(16).padStart(2, "0")).join(""))(s.borderColor) }, { property: "border-collapse", value: s.borderCollapse }, { property: "opacity", value: s.opacity === null ? "" : String(s.opacity) }, { property: "cursor", value: s.cursor }, { property: "list-style-type", value: s.listStyleType === "none" ? "none" : s.listStyleType === "disc" ? "disc" : s.listStyleType === "circle" ? "circle" : s.listStyleType === "square" ? "square" : s.listStyleType === "decimal" ? "decimal" : "" }, { property: "-webkit-line-clamp", value: s.maxLines === null ? "" : String(s.maxLines) }, { property: "overflow", value: s.maxLines === null ? "" : "hidden" }, { property: "display", value: s.maxLines === null ? "" : "-webkit-box" }, { property: "-webkit-box-orient", value: s.maxLines === null ? "" : "vertical" }, { property: "border-bottom", value: s.borderBottom }, { property: "border-left", value: s.borderLeft }];
   }
-  function lengthOf(m) {
-    return m === null ? "" : m.em === 0 && m.rem === 0 ? String(m.px) + "px" : m.px === 0 && m.rem === 0 ? String(m.em) + "em" : m.px === 0 && m.em === 0 ? String(m.rem) + "rem" : "calc(" + plus(plus(m.px === 0 ? "" : String(m.px) + "px", m.em === 0 ? "" : String(m.em) + "em"), m.rem === 0 ? "" : String(m.rem) + "rem") + ")";
-  }
   function plus(a, b) {
     return a === "" ? b : b === "" ? a : a + " + " + b;
+  }
+  function lengthOf(m) {
+    return m === null ? "" : m.em === 0 && m.rem === 0 ? String(m.px) + "px" : m.px === 0 && m.rem === 0 ? String(m.em) + "em" : m.px === 0 && m.em === 0 ? String(m.rem) + "rem" : "calc(" + plus(plus(m.px === 0 ? "" : String(m.px) + "px", m.em === 0 ? "" : String(m.em) + "em"), m.rem === 0 ? "" : String(m.rem) + "rem") + ")";
   }
   function __snglTeardown() {
     for (const [__inst1_live_dk, __inst1_live_dv] of __inst1_live.entries()) {
@@ -5426,12 +5762,12 @@ body { display: flex; flex-direction: column; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:722d4300a0e80d4288f86df22bf9b7dc
+pass sha256:b6daa7a50e5ebfd077e80fc7d46f7fd1
 -- run/go/fyne --
-pass sha256:88c3273d29ef784e00ba8782f15f3f73
+pass sha256:95368e6b5b3f02daec4e1a6944c60520
 -- run/go/gtk4 --
-pass sha256:ba9f0cc07adb41683891e37f5df541fb
+pass sha256:8a25bef80f4345fc178d1d209f5f1e82
 -- run/kotlin/android --
-pass sha256:e1aace3ff969fc00e4f15b42bba01381
+pass sha256:8b8f73cab84fabb1596de2645622856a
 -- run/none/html --
-pass sha256:ce58c26103d5da316768171212f6ad6b
+pass sha256:cd2e8962dac81abacda3ce9797517bd6

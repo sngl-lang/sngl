@@ -199,20 +199,6 @@ type _Size struct {
 	Cy int
 }
 
-type _On struct {
-	Click     func()
-	Clicks    bool
-	Change    func()
-	Activate  func()
-	Activates bool
-	Leave     func()
-	Closed    func()
-	Reach     func()
-	Load      func()
-	Failed    func()
-	Visible   func(bool)
-}
-
 type _Ctl struct {
 	Kind       int
 	Vertical   bool
@@ -290,6 +276,20 @@ type _Rect struct {
 type _Flowed struct {
 	At []_Rect
 	H  int
+}
+
+type _On struct {
+	Click     func()
+	Clicks    bool
+	Change    func()
+	Activate  func()
+	Activates bool
+	Leave     func()
+	Closed    func()
+	Reach     func()
+	Load      func()
+	Failed    func()
+	Visible   func(bool)
 }
 
 type snglState struct {
@@ -440,7 +440,13 @@ func _rtSetEnabled(w cgo.HWND, enabled bool) {
 }
 
 func _slotAnchor(parent cgo.HWND, anchor cgo.HWND) cgo.HWND {
-	host := _host(parent)
+	var __lt0 cgo.HWND
+	if func() bool { _, __ok := m._ctls[parent]; return __ok }() && (m._ctls[parent].Kind == 15) {
+		__lt0 = _dialogOf(parent)
+	} else {
+		__lt0 = parent
+	}
+	host := __lt0
 	if !func() bool { _, __ok := m._ctls[host]; return __ok }() || ((m._ctls[host].Kind != 1) && (m._ctls[host].Kind != 0)) {
 		__after_sngl_platform_win32__slotAnchor()
 		return cgo.SnglWin32Nothing()
@@ -503,14 +509,26 @@ func _made(w cgo.HWND, kind int) {
 }
 
 func _appendTo(parent cgo.HWND, child cgo.HWND) {
-	host := _host(parent)
+	var __lt0 cgo.HWND
+	if func() bool { _, __ok := m._ctls[parent]; return __ok }() && (m._ctls[parent].Kind == 15) {
+		__lt0 = _dialogOf(parent)
+	} else {
+		__lt0 = parent
+	}
+	host := __lt0
 	if func() bool { _, __ok := m._ctls[host]; return __ok }() {
 		_adopt(host, child, len(m._ctls[host].Kids))
 	}
 }
 
 func _removeFrom(parent cgo.HWND, child cgo.HWND) {
-	host := _host(parent)
+	var __lt0 cgo.HWND
+	if func() bool { _, __ok := m._ctls[parent]; return __ok }() && (m._ctls[parent].Kind == 15) {
+		__lt0 = _dialogOf(parent)
+	} else {
+		__lt0 = parent
+	}
+	host := __lt0
 	had := func() bool { _, __ok := m._ctls[host]; return __ok }()
 	if had {
 		var at int = slices.Index(m._ctls[host].Kids, child)
@@ -534,13 +552,13 @@ func _removeFrom(parent cgo.HWND, child cgo.HWND) {
 		if m._ctls[host].Selected >= n {
 			__entryKey2 := host
 			__entry3 := m._ctls[__entryKey2]
-			var __lt0 int
+			var __lt1 int
 			if n > 0 {
-				__lt0 = (n - 1)
+				__lt1 = (n - 1)
 			} else {
-				__lt0 = 0
+				__lt1 = 0
 			}
-			__entry3.Selected = __lt0
+			__entry3.Selected = __lt1
 			m._ctls[__entryKey2] = __entry3
 		}
 		_tabsSync(host)
@@ -552,21 +570,42 @@ func _removeFrom(parent cgo.HWND, child cgo.HWND) {
 }
 
 func _insertTo(parent cgo.HWND, child cgo.HWND, before cgo.HWND) {
-	host := _host(parent)
+	var __lt0 cgo.HWND
+	if func() bool { _, __ok := m._ctls[parent]; return __ok }() && (m._ctls[parent].Kind == 15) {
+		__lt0 = _dialogOf(parent)
+	} else {
+		__lt0 = parent
+	}
+	host := __lt0
 	if func() bool { _, __ok := m._ctls[host]; return __ok }() {
 		var at int = slices.Index(m._ctls[host].Kids, before)
-		var __lt0 int
+		var __lt1 int
 		if at < 0 {
-			__lt0 = len(m._ctls[host].Kids)
+			__lt1 = len(m._ctls[host].Kids)
 		} else {
-			__lt0 = at
+			__lt1 = at
 		}
-		_adopt(host, child, __lt0)
+		_adopt(host, child, __lt1)
 	}
 }
 
 func _onVisible(w cgo.HWND, visible func(bool)) {
-	h := _handlers(w)
+	var __lt0 _On
+	if func() bool { _, __ok := m._on[w]; return __ok }() {
+		__lt0 = m._on[w]
+	} else {
+		__lt0 = _On{Click: func() {
+		}, Change: func() {
+		}, Activate: func() {
+		}, Leave: func() {
+		}, Closed: func() {
+		}, Reach: func() {
+		}, Load: func() {
+		}, Failed: func() {
+		}, Visible: func(visible bool) {
+		}}
+	}
+	h := __lt0
 	h.Visible = visible
 	m._on[w] = h
 	__after_sngl_platform_win32__onVisible()
@@ -668,7 +707,22 @@ func _setVertical(w cgo.HWND, vertical bool) {
 }
 
 func _onClick(w cgo.HWND, click func()) {
-	h := _handlers(w)
+	var __lt0 _On
+	if func() bool { _, __ok := m._on[w]; return __ok }() {
+		__lt0 = m._on[w]
+	} else {
+		__lt0 = _On{Click: func() {
+		}, Change: func() {
+		}, Activate: func() {
+		}, Leave: func() {
+		}, Closed: func() {
+		}, Reach: func() {
+		}, Load: func() {
+		}, Failed: func() {
+		}, Visible: func(visible bool) {
+		}}
+	}
+	h := __lt0
 	h.Click = click
 	h.Clicks = true
 	m._on[w] = h
@@ -724,14 +778,21 @@ func _setText(w cgo.HWND, text string) {
 	__after_sngl_platform_win32__setText()
 }
 
-func _host(parent cgo.HWND) cgo.HWND {
-	var __lt0 cgo.HWND
-	if func() bool { _, __ok := m._ctls[parent]; return __ok }() && (m._ctls[parent].Kind == 15) {
-		__lt0 = _dialogOf(parent)
+func _dialogOf(m__l0 cgo.HWND) cgo.HWND {
+	var __lt0 *cgo.Found
+	if func() bool { _, __ok := m._ctls[m__l0]; return __ok }() {
+		__lt0 = m._ctls[m__l0].Dialog
 	} else {
-		__lt0 = parent
+		__lt0 = nil
 	}
-	return __lt0
+	d := __lt0
+	var __lt1 cgo.HWND
+	if d != nil {
+		__lt1 = cgo.HWND((*(d)))
+	} else {
+		__lt1 = m__l0
+	}
+	return __lt1
 }
 
 func _rtSpacer() cgo.HWND {
@@ -993,12 +1054,101 @@ func LookOf(s Style) cgo.Look {
 		__lt0 = (*(s.Flex))
 	}
 	var __lt1 int
-	if s.Display == "none" {
-		__lt1 = 1
-	} else {
+	if s.Gap == nil {
 		__lt1 = 0
+	} else {
+		__lt1 = int(max(((*(s.Gap)).Px + (16.0 * ((*(s.Gap)).Em + (*(s.Gap)).Rem))), 0.0))
 	}
-	look := cgo.Look{Flex: __lt0, Gap: Inset(s.Gap), PadTop: Side(s.Padding, s.PaddingY, s.PaddingTop), PadRight: Side(s.Padding, s.PaddingX, s.PaddingRight), PadBottom: Side(s.Padding, s.PaddingY, s.PaddingBottom), PadLeft: Side(s.Padding, s.PaddingX, s.PaddingLeft), MinWidth: Inset(s.MinWidth), Width: Inset(s.Width), Height: Inset(s.Height), Align: AlignOf(s.AlignItems), Color: Rgb(s.Color), Background: Rgb(s.Background), FontPx: Inset(s.FontSize), Hidden: __lt1}
+	var __lt3 *Measurement
+	if s.PaddingTop != nil {
+		__lt3 = s.PaddingTop
+	} else {
+		var __lt2 *Measurement
+		if s.PaddingY != nil {
+			__lt2 = s.PaddingY
+		} else {
+			__lt2 = s.Padding
+		}
+		__lt3 = __lt2
+	}
+	var __lt5 *Measurement
+	if s.PaddingRight != nil {
+		__lt5 = s.PaddingRight
+	} else {
+		var __lt4 *Measurement
+		if s.PaddingX != nil {
+			__lt4 = s.PaddingX
+		} else {
+			__lt4 = s.Padding
+		}
+		__lt5 = __lt4
+	}
+	var __lt7 *Measurement
+	if s.PaddingBottom != nil {
+		__lt7 = s.PaddingBottom
+	} else {
+		var __lt6 *Measurement
+		if s.PaddingY != nil {
+			__lt6 = s.PaddingY
+		} else {
+			__lt6 = s.Padding
+		}
+		__lt7 = __lt6
+	}
+	var __lt9 *Measurement
+	if s.PaddingLeft != nil {
+		__lt9 = s.PaddingLeft
+	} else {
+		var __lt8 *Measurement
+		if s.PaddingX != nil {
+			__lt8 = s.PaddingX
+		} else {
+			__lt8 = s.Padding
+		}
+		__lt9 = __lt8
+	}
+	var __lt10 int
+	if s.MinWidth == nil {
+		__lt10 = 0
+	} else {
+		__lt10 = int(max(((*(s.MinWidth)).Px + (16.0 * ((*(s.MinWidth)).Em + (*(s.MinWidth)).Rem))), 0.0))
+	}
+	var __lt11 int
+	if s.Width == nil {
+		__lt11 = 0
+	} else {
+		__lt11 = int(max(((*(s.Width)).Px + (16.0 * ((*(s.Width)).Em + (*(s.Width)).Rem))), 0.0))
+	}
+	var __lt12 int
+	if s.Height == nil {
+		__lt12 = 0
+	} else {
+		__lt12 = int(max(((*(s.Height)).Px + (16.0 * ((*(s.Height)).Em + (*(s.Height)).Rem))), 0.0))
+	}
+	var __lt13 int
+	switch s.AlignItems {
+	case "start", "baseline":
+		__lt13 = 1
+	case "center":
+		__lt13 = 2
+	case "end":
+		__lt13 = 3
+	default:
+		__lt13 = 0
+	}
+	var __lt14 int
+	if s.FontSize == nil {
+		__lt14 = 0
+	} else {
+		__lt14 = int(max(((*(s.FontSize)).Px + (16.0 * ((*(s.FontSize)).Em + (*(s.FontSize)).Rem))), 0.0))
+	}
+	var __lt15 int
+	if s.Display == "none" {
+		__lt15 = 1
+	} else {
+		__lt15 = 0
+	}
+	look := cgo.Look{Flex: __lt0, Gap: __lt1, PadTop: Inset(__lt3), PadRight: Inset(__lt5), PadBottom: Inset(__lt7), PadLeft: Inset(__lt9), MinWidth: __lt10, Width: __lt11, Height: __lt12, Align: __lt13, Color: Rgb(s.Color), Background: Rgb(s.Background), FontPx: __lt14, Hidden: __lt15}
 	return look
 }
 
@@ -1082,42 +1232,6 @@ func _tabsSync(tabs cgo.HWND) {
 	_relayout(tabs)
 }
 
-func _handlers(w cgo.HWND) _On {
-	var __lt0 _On
-	if func() bool { _, __ok := m._on[w]; return __ok }() {
-		__lt0 = m._on[w]
-	} else {
-		__lt0 = _On{Click: func() {
-		}, Change: func() {
-		}, Activate: func() {
-		}, Leave: func() {
-		}, Closed: func() {
-		}, Reach: func() {
-		}, Load: func() {
-		}, Failed: func() {
-		}, Visible: func(visible bool) {
-		}}
-	}
-	return __lt0
-}
-
-func _dialogOf(m__l0 cgo.HWND) cgo.HWND {
-	var __lt0 *cgo.Found
-	if func() bool { _, __ok := m._ctls[m__l0]; return __ok }() {
-		__lt0 = m._ctls[m__l0].Dialog
-	} else {
-		__lt0 = nil
-	}
-	d := __lt0
-	var __lt1 cgo.HWND
-	if d != nil {
-		__lt1 = cgo.HWND((*(d)))
-	} else {
-		__lt1 = m__l0
-	}
-	return __lt1
-}
-
 func _boxMeasure(k _Ctl) _Size {
 	var gap int = _px(k.Gap, k.Dpi)
 	ks := _laidKids(k)
@@ -1143,7 +1257,13 @@ func _boxMeasure(k _Ctl) _Size {
 	var sx int = 0
 	var sy int = 0
 	if k.Mode == 1 {
-		var cols int = _columnsOf(k)
+		var __lt2 int
+		if k.Columns > 0 {
+			__lt2 = k.Columns
+		} else {
+			__lt2 = 1
+		}
+		var cols int = __lt2
 		var rows int = (((n + cols) - 1) / cols)
 		sx = ((cols * mostX) + ((cols - 1) * gap))
 		var r int = 0
@@ -1151,22 +1271,22 @@ func _boxMeasure(k _Ctl) _Size {
 			var h int = 0
 			var i int = (r * cols)
 			for (i < n) && (i < ((r + 1) * cols)) {
-				var __lt2 int
+				var __lt3 int
 				if ks[i].Cy > h {
-					__lt2 = ks[i].Cy
+					__lt3 = ks[i].Cy
 				} else {
-					__lt2 = h
+					__lt3 = h
 				}
-				h = __lt2
+				h = __lt3
 				i += 1
 			}
-			var __lt3 int
+			var __lt4 int
 			if r > 0 {
-				__lt3 = gap
+				__lt4 = gap
 			} else {
-				__lt3 = 0
+				__lt4 = 0
 			}
-			sy += (h + __lt3)
+			sy += (h + __lt4)
 			r += 1
 		}
 	} else {
@@ -1176,52 +1296,52 @@ func _boxMeasure(k _Ctl) _Size {
 		} else {
 			if k.Mode == 2 {
 				sx = mostX
-				var __lt4 int
+				var __lt5 int
 				if k.FlowH > mostY {
-					__lt4 = k.FlowH
+					__lt5 = k.FlowH
 				} else {
-					__lt4 = mostY
+					__lt5 = mostY
 				}
-				sy = __lt4
+				sy = __lt5
 			} else {
 				if k.Mode == 4 {
 					if k.Vertical {
 						sx = mostX
-						var __lt5 int
-						if n > 0 {
-							__lt5 = ((n - 1) * gap)
-						} else {
-							__lt5 = 0
-						}
-						sy = ((n * mostY) + __lt5)
-					} else {
 						var __lt6 int
 						if n > 0 {
 							__lt6 = ((n - 1) * gap)
 						} else {
 							__lt6 = 0
 						}
-						sx = ((n * mostX) + __lt6)
+						sy = ((n * mostY) + __lt6)
+					} else {
+						var __lt7 int
+						if n > 0 {
+							__lt7 = ((n - 1) * gap)
+						} else {
+							__lt7 = 0
+						}
+						sx = ((n * mostX) + __lt7)
 						sy = mostY
 					}
 				} else {
 					for i, it := range ks {
 						if k.Vertical {
-							var __lt7 int
-							if i > 0 {
-								__lt7 = gap
-							} else {
-								__lt7 = 0
-							}
-							sy += (it.Cy + __lt7)
-						} else {
 							var __lt8 int
 							if i > 0 {
 								__lt8 = gap
 							} else {
 								__lt8 = 0
 							}
-							sx += (it.Cx + __lt8)
+							sy += (it.Cy + __lt8)
+						} else {
+							var __lt9 int
+							if i > 0 {
+								__lt9 = gap
+							} else {
+								__lt9 = 0
+							}
+							sx += (it.Cx + __lt9)
 						}
 					}
 					if k.Vertical {
@@ -1233,7 +1353,13 @@ func _boxMeasure(k _Ctl) _Size {
 			}
 		}
 	}
-	var e int = _edge(k)
+	var __lt10 int
+	if k.Framed {
+		__lt10 = _px(2, k.Dpi)
+	} else {
+		__lt10 = 0
+	}
+	var e int = __lt10
 	return _Size{Cx: (sx + (2 * e)), Cy: (sy + (2 * e))}
 }
 
@@ -1329,26 +1455,32 @@ func _layOut(box cgo.HWND, width int, height int) {
 		return
 	}
 	var gap int = _px(k.Gap, k.Dpi)
-	var e int = _edge(k)
+	var __lt0 int
+	if k.Framed {
+		__lt0 = _px(2, k.Dpi)
+	} else {
+		__lt0 = 0
+	}
+	var e int = __lt0
 	var padTop int = (_px(k.PadTop, k.Dpi) + e)
 	var padRight int = (_px(k.PadRight, k.Dpi) + e)
 	var padBottom int = (_px(k.PadBottom, k.Dpi) + e)
 	var padLeft int = (_px(k.PadLeft, k.Dpi) + e)
 	if k.Kind == 14 {
-		var __lt0 int
-		if k.ScrollV {
-			__lt0 = cgo.GetSystemMetrics(2)
-		} else {
-			__lt0 = 0
-		}
-		w -= __lt0
 		var __lt1 int
-		if k.ScrollH {
-			__lt1 = cgo.GetSystemMetrics(3)
+		if k.ScrollV {
+			__lt1 = cgo.GetSystemMetrics(2)
 		} else {
 			__lt1 = 0
 		}
-		h -= __lt1
+		w -= __lt1
+		var __lt2 int
+		if k.ScrollH {
+			__lt2 = cgo.GetSystemMetrics(3)
+		} else {
+			__lt2 = 0
+		}
+		h -= __lt2
 	}
 	var x0 int = padLeft
 	var y0 int = padTop
@@ -1364,46 +1496,46 @@ func _layOut(box cgo.HWND, width int, height int) {
 		if k.ScrollV && (content.Cy > ih) {
 			ih = content.Cy
 		}
-		var __lt2 int
-		if (iw - pw) > 0 {
-			__lt2 = (iw - pw)
-		} else {
-			__lt2 = 0
-		}
-		var maxX int = __lt2
 		var __lt3 int
-		if (ih - ph) > 0 {
-			__lt3 = (ih - ph)
+		if (iw - pw) > 0 {
+			__lt3 = (iw - pw)
 		} else {
 			__lt3 = 0
 		}
-		var maxY int = __lt3
-		var __lt5 int
+		var maxX int = __lt3
+		var __lt4 int
+		if (ih - ph) > 0 {
+			__lt4 = (ih - ph)
+		} else {
+			__lt4 = 0
+		}
+		var maxY int = __lt4
+		var __lt6 int
 		if k.PosX > maxX {
-			__lt5 = maxX
+			__lt6 = maxX
 		} else {
-			var __lt4 int
+			var __lt5 int
 			if k.PosX < 0 {
-				__lt4 = 0
+				__lt5 = 0
 			} else {
-				__lt4 = k.PosX
+				__lt5 = k.PosX
 			}
-			__lt5 = __lt4
+			__lt6 = __lt5
 		}
-		var posX int = __lt5
-		var __lt7 int
+		var posX int = __lt6
+		var __lt8 int
 		if k.PosY > maxY {
-			__lt7 = maxY
+			__lt8 = maxY
 		} else {
-			var __lt6 int
+			var __lt7 int
 			if k.PosY < 0 {
-				__lt6 = 0
+				__lt7 = 0
 			} else {
-				__lt6 = k.PosY
+				__lt7 = k.PosY
 			}
-			__lt7 = __lt6
+			__lt8 = __lt7
 		}
-		var posY int = __lt7
+		var posY int = __lt8
 		si := cgo.ScrollInfo{CbSize: 28, FMask: 31}
 		if k.ScrollV {
 			si.NMax = ((ih + (h - ph)) - 1)
@@ -1475,13 +1607,13 @@ func _layOut(box cgo.HWND, width int, height int) {
 			}
 		}
 	}
-	var __lt8 int
+	var __lt9 int
 	if n > 0 {
-		__lt8 = n
+		__lt9 = n
 	} else {
-		__lt8 = 1
+		__lt9 = 1
 	}
-	batch := cgo.BeginDeferWindowPos(__lt8)
+	batch := cgo.BeginDeferWindowPos(__lt9)
 	for i, it := range ks {
 		r := at[i]
 		var ch int = (r.B - r.T)
@@ -1546,37 +1678,6 @@ func Inset(m__l0 *Measurement) int {
 	return __lt0
 }
 
-func Side(all *Measurement, axis *Measurement, own *Measurement) int {
-	var __lt1 *Measurement
-	if own != nil {
-		__lt1 = own
-	} else {
-		var __lt0 *Measurement
-		if axis != nil {
-			__lt0 = axis
-		} else {
-			__lt0 = all
-		}
-		__lt1 = __lt0
-	}
-	return Inset(__lt1)
-}
-
-func AlignOf(a string) int {
-	var __lt0 int
-	switch a {
-	case "start", "baseline":
-		__lt0 = 1
-	case "center":
-		__lt0 = 2
-	case "end":
-		__lt0 = 3
-	default:
-		__lt0 = 0
-	}
-	return __lt0
-}
-
 func Rgb(c *color.NRGBA) int {
 	if (c != nil) && ((*(c)).A != 0) {
 		return (((int((*(c)).R) * 65536) + (int((*(c)).G) * 256)) + int((*(c)).B))
@@ -1612,26 +1713,6 @@ func _laidKids(k _Ctl) []_Kid {
 	return out
 }
 
-func _columnsOf(k _Ctl) int {
-	var __lt0 int
-	if k.Columns > 0 {
-		__lt0 = k.Columns
-	} else {
-		__lt0 = 1
-	}
-	return __lt0
-}
-
-func _edge(k _Ctl) int {
-	var __lt0 int
-	if k.Framed {
-		__lt0 = _px(2, k.Dpi)
-	} else {
-		__lt0 = 0
-	}
-	return __lt0
-}
-
 func _reach(box cgo.HWND) {
 	k := m._ctls[box]
 	var __lt0 bool
@@ -1659,7 +1740,13 @@ func _reach(box cgo.HWND) {
 }
 
 func _grid(k _Ctl, ks []_Kid, x0 int, y0 int, iw int, gap int) []_Rect {
-	var cols int = _columnsOf(k)
+	var __lt0 int
+	if k.Columns > 0 {
+		__lt0 = k.Columns
+	} else {
+		__lt0 = 1
+	}
+	var cols int = __lt0
 	var cw int = ((iw - (gap * (cols - 1))) / cols)
 	var y int = y0
 	var n int = len(ks)
@@ -1669,13 +1756,13 @@ func _grid(k _Ctl, ks []_Kid, x0 int, y0 int, iw int, gap int) []_Rect {
 		var h int = 0
 		var i int = (r * cols)
 		for (i < n) && (i < ((r + 1) * cols)) {
-			var __lt0 int
+			var __lt1 int
 			if ks[i].Cy > h {
-				__lt0 = ks[i].Cy
+				__lt1 = ks[i].Cy
 			} else {
-				__lt0 = h
+				__lt1 = h
 			}
-			h = __lt0
+			h = __lt1
 			i += 1
 		}
 		i = (r * cols)
@@ -1919,10 +2006,34 @@ func _addEntry(m__l0 cgo.Menu, e cgo.HWND) {
 		sub := cgo.CreatePopupMenu()
 		if sub != nil {
 			_fillMenu((*(sub)), e, false)
-			cgo.SnglWin32AppendPopup(m__l0, (16 + _entryFlags(k)), (*(sub)), k.Text)
+			var __lt0 int
+			if k.Disabled {
+				__lt0 = 1
+			} else {
+				__lt0 = 0
+			}
+			var __lt1 int
+			if k.Checked {
+				__lt1 = 8
+			} else {
+				__lt1 = 0
+			}
+			cgo.SnglWin32AppendPopup(m__l0, (16 + (__lt0 + __lt1)), (*(sub)), k.Text)
 		}
 	} else {
-		cgo.AppendMenuW(m__l0, _entryFlags(k), k.Id, k.Text)
+		var __lt2 int
+		if k.Disabled {
+			__lt2 = 1
+		} else {
+			__lt2 = 0
+		}
+		var __lt3 int
+		if k.Checked {
+			__lt3 = 8
+		} else {
+			__lt3 = 0
+		}
+		cgo.AppendMenuW(m__l0, (__lt2 + __lt3), k.Id, k.Text)
 	}
 }
 
@@ -1961,22 +2072,6 @@ func _layOutTabs(tabs cgo.HWND, w int, h int) {
 		}
 	}
 	_invalidate(tabs)
-}
-
-func _entryFlags(k _Ctl) int {
-	var __lt0 int
-	if k.Disabled {
-		__lt0 = 1
-	} else {
-		__lt0 = 0
-	}
-	var __lt1 int
-	if k.Checked {
-		__lt1 = 8
-	} else {
-		__lt1 = 0
-	}
-	return (__lt0 + __lt1)
 }
 
 func _hooked() map[cgo.HWND]_Ctl {
@@ -2752,7 +2847,22 @@ func _close(w cgo.HWND) bool {
 		return false
 	}
 	cgo.SnglWin32SetVisible(w, false)
-	h := _handlers(w)
+	var __lt0 _On
+	if func() bool { _, __ok := m._on[w]; return __ok }() {
+		__lt0 = m._on[w]
+	} else {
+		__lt0 = _On{Click: func() {
+		}, Change: func() {
+		}, Activate: func() {
+		}, Leave: func() {
+		}, Closed: func() {
+		}, Reach: func() {
+		}, Load: func() {
+		}, Failed: func() {
+		}, Visible: func(visible bool) {
+		}}
+	}
+	h := __lt0
 	visible := h.Visible
 	closed := h.Closed
 	visible(false)
@@ -2834,7 +2944,8 @@ func _shade(rgb int, by int) int {
 }
 
 func _signed32(n int) int {
-	return ((_signed16(_loword(((n - _loword(n)) / 65536))) * 65536) + _loword(n))
+	var __cse0 int = _loword(n)
+	return ((_signed16(_loword(((n - __cse0) / 65536))) * 65536) + __cse0)
 }
 
 func _tabChosen(tabs cgo.HWND) {
@@ -3687,9 +3798,9 @@ fun styleModifier(s: Style, paints: Boolean): androidx.compose.ui.Modifier {
     return m
 }
 
-fun composeOf(c: Color): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(red = c.r.toInt(), green = c.g.toInt(), blue = c.b.toInt(), alpha = c.a.toInt())
-
 fun nonNegative(v: Double): Double = (if ((v < 0.0)) 0.0 else v)
+
+fun composeOf(c: Color): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(red = c.r.toInt(), green = c.g.toInt(), blue = c.b.toInt(), alpha = c.a.toInt())
 
 fun __after_sngl_platform_android_pickValue__inst0() {
     return
@@ -3822,6 +3933,6 @@ private class FlexedNode : Modifier.Node() {
     }
 }
 -- run/go/win32 --
-pass sha256:3ca07e654778cebd629195a72f0cb6cd
+pass sha256:c3de27775bc282f76c1343060986fbb8
 -- run/kotlin/android --
-pass sha256:88480b447438c8a10629614d90533816
+pass sha256:152625c72214f74044283e1d70da7599

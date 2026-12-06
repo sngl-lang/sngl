@@ -54,7 +54,7 @@ ui.window {
     pair
 }
 -- testrun/bubbletea/go/app.sngl/pair/1 --
-sha256:815933f79a71ebcbdff38e77aca7ab3a
+sha256:41a4bf0b7a2139f99de6c48866353fba
 {
   "results": [
     {
@@ -74,7 +74,7 @@ sha256:9645d5395c1e49a96cfa7d0d908a76ab
   ]
 }
 -- testrun/gtk4/go/app.sngl/pair/1 --
-sha256:ddfa40a1e34f1953f53d8f29c5f913a6
+sha256:79779d150ef6223e258fde8728ebd0a2
 {
   "results": [
     {

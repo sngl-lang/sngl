@@ -1180,31 +1180,43 @@ func _lookPlace(w cgo.Widget) {
 		g := _lookOf(w)
 		if (((g.Grow > 0.0) && (mainAxis >= 0)) && (g.GrowAxis < 0)) && (parent != nil) {
 			g.GrowAxis = mainAxis
-			g.Expand0 = _expand(w, mainAxis)
-			g.ExpandSet0 = _expandSet(w, mainAxis)
+			var __lt1 bool
+			if mainAxis == 0 {
+				__lt1 = cgo.GtkWidgetGetHexpand(w)
+			} else {
+				__lt1 = cgo.GtkWidgetGetVexpand(w)
+			}
+			g.Expand0 = __lt1
+			var __lt2 bool
+			if mainAxis == 0 {
+				__lt2 = cgo.GtkWidgetGetHexpandSet(w)
+			} else {
+				__lt2 = cgo.GtkWidgetGetVexpandSet(w)
+			}
+			g.ExpandSet0 = __lt2
 			_setLookState(w, g)
 			_setExpand(w, mainAxis, true)
 			_pin((*(parent)), w, mainAxis)
 		}
 	}
 	l := _lookOf(w)
-	var __lt1 bool
+	var __lt3 bool
 	if mainAxis == 1 {
-		__lt1 = (l.Width > 0)
+		__lt3 = (l.Width > 0)
 	} else {
-		__lt1 = (l.Height > 0)
+		__lt3 = (l.Height > 0)
 	}
-	fixed := __lt1
+	fixed := __lt3
 	if (mainAxis < 0) || ((cross == 0) && !fixed) {
 		_unalign(w)
 	} else {
-		var __lt2 int
+		var __lt4 int
 		if mainAxis == 1 {
-			__lt2 = 0
+			__lt4 = 0
 		} else {
-			__lt2 = 1
+			__lt4 = 1
 		}
-		var axis int = __lt2
+		var axis int = __lt4
 		_lookEnsure(w)
 		_watchParent(w)
 		if _lookOf(w).Aligned && (_lookOf(w).AlignAxis != axis) {
@@ -1214,16 +1226,22 @@ func _lookPlace(w cgo.Widget) {
 		if !a.Aligned {
 			a.Aligned = true
 			a.AlignAxis = axis
-			a.Align0 = _alignOn(w, axis)
+			var __lt5 int
+			if axis == 0 {
+				__lt5 = int(cgo.GtkWidgetGetHalign(w))
+			} else {
+				__lt5 = int(cgo.GtkWidgetGetValign(w))
+			}
+			a.Align0 = __lt5
 			_setLookState(w, a)
 		}
-		var __lt3 int
+		var __lt6 int
 		if cross == 0 {
-			__lt3 = 1
+			__lt6 = 1
 		} else {
-			__lt3 = _crossAlign(cross)
+			__lt6 = _crossAlign(cross)
 		}
-		_setAlignOn(w, axis, __lt3)
+		_setAlignOn(w, axis, __lt6)
 	}
 }
 
@@ -1747,26 +1765,6 @@ func _restoreExpand(w cgo.Widget) {
 	}
 }
 
-func _expand(w cgo.Widget, axis int) bool {
-	var __lt0 bool
-	if axis == 0 {
-		__lt0 = cgo.GtkWidgetGetHexpand(w)
-	} else {
-		__lt0 = cgo.GtkWidgetGetVexpand(w)
-	}
-	return __lt0
-}
-
-func _expandSet(w cgo.Widget, axis int) bool {
-	var __lt0 bool
-	if axis == 0 {
-		__lt0 = cgo.GtkWidgetGetHexpandSet(w)
-	} else {
-		__lt0 = cgo.GtkWidgetGetVexpandSet(w)
-	}
-	return __lt0
-}
-
 func _setExpand(w cgo.Widget, axis int, on bool) {
 	if axis == 0 {
 		cgo.SetHexpand(w, on)
@@ -1778,8 +1776,20 @@ func _setExpand(w cgo.Widget, axis int, on bool) {
 func _pin(box cgo.Widget, w cgo.Widget, axis int) {
 	bl := _lookOf(box)
 	if bl.Growers == 0 {
-		bl.BoxExpand0 = _expand(box, axis)
-		bl.BoxExpandSet0 = _expandSet(box, axis)
+		var __lt0 bool
+		if axis == 0 {
+			__lt0 = cgo.GtkWidgetGetHexpand(box)
+		} else {
+			__lt0 = cgo.GtkWidgetGetVexpand(box)
+		}
+		bl.BoxExpand0 = __lt0
+		var __lt1 bool
+		if axis == 0 {
+			__lt1 = cgo.GtkWidgetGetHexpandSet(box)
+		} else {
+			__lt1 = cgo.GtkWidgetGetVexpandSet(box)
+		}
+		bl.BoxExpandSet0 = __lt1
 		if !bl.BoxExpandSet0 {
 			_setExpand(box, axis, false)
 		}
@@ -1809,16 +1819,6 @@ func _lookEnsure(w cgo.Widget) {
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-look")) != nil) {
 		_setLookState(w, _LookState{Given: Look{}, GrowAxis: -1})
 	}
-}
-
-func _alignOn(w cgo.Widget, axis int) int {
-	var __lt0 int
-	if axis == 0 {
-		__lt0 = int(cgo.GtkWidgetGetHalign(w))
-	} else {
-		__lt0 = int(cgo.GtkWidgetGetValign(w))
-	}
-	return __lt0
 }
 
 func _setAlignOn(w cgo.Widget, axis int, align int) {
@@ -3087,4 +3087,4 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
 pass sha256:1ae9c17e056fdf9086a8d9dc2f3033ea
 -- run/go/gtk4 --
-pass sha256:6883f42f4d53a3367152aaf112cac1bd
+pass sha256:dd7807e3d5c8bdc6836998b85d56f578

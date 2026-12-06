@@ -109,15 +109,19 @@ targets in parallel) is not a saving.
   not pursued for that return.
 - **A reference read under the build is a map lookup** (`Ref.In`, the
   build's shells by address), about 3% of the golden suite's CPU.
-- **A library declaration does not yet lower the same for every program**, so
-  a library lowered once per target is not there for the taking. Five to
-  fifteen in a hundred differed between two programs of one target: a
-  component's `RuntimeInstance` and its unused events, whether a callee was
-  inlined, a name moved out of a program's way (`plus__r0`), a counter
-  (`__effect3`). Each is a fact about the program written on the library's
-  declaration, and they are being moved to the build one at a time (*A
-  library declaration lowers the same for every program*,
-  `design/stdlib.md`); under one in a hundred differ now.
+- **A library declaration lowers the same for every program of a target**,
+  four known exceptions aside (`ISSUES.md`, *A library lowered once*), so a
+  library lowered once per target is there to be built. Five to fifteen in
+  a hundred used to differ between two programs: a component's
+  `RuntimeInstance` and its unused events, whether a callee was inlined, a
+  name moved out of a program's way (`plus__r0`), a counter (`__effect3`),
+  and whether the optimizer had folded the declaration before lowering or
+  after. Each was a fact about the program written on the library's
+  declaration, or a moment the program chose (*A library declaration lowers
+  the same for every program*, `design/stdlib.md`). Folding every target
+  package in every program costs generated code about one part in a hundred
+  over the golden suite: a helper is inlined into a target's function where
+  it used to stay a call in the programs that did not import the platform.
 - **`ir.RewriteTypes` was a third of what a build allocated**, for the set of
   pointers it had visited, made afresh on each of half a dozen walks. The set
   and the per-type plans are kept between walks (`typeRewriters`), a type is

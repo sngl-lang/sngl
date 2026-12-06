@@ -152,7 +152,7 @@ window {
     noRaise()
 }
 -- testrun/bubbletea/go/app.sngl/argument/1 --
-sha256:8ea84864dee212c942498a80ed7eaaca
+sha256:12cc80a1bd8484a9bdf3c92ffc47703d
 {
   "results": [
     {
@@ -162,7 +162,7 @@ sha256:8ea84864dee212c942498a80ed7eaaca
   ]
 }
 -- testrun/bubbletea/go/app.sngl/direct/1 --
-sha256:20604301a007b9a55330ea1e794eb4a2
+sha256:4a1832df9da1f85dddc0debb31c9d2fb
 {
   "results": [
     {
@@ -172,7 +172,7 @@ sha256:20604301a007b9a55330ea1e794eb4a2
   ]
 }
 -- testrun/bubbletea/go/app.sngl/noRaise/1 --
-sha256:34e0677313f498fc24956a157f64db3d
+sha256:5a1a2d1c67f52876fb859561c54c7773
 {
   "results": [
     {
@@ -182,7 +182,7 @@ sha256:34e0677313f498fc24956a157f64db3d
   ]
 }
 -- testrun/bubbletea/go/app.sngl/perCall/1 --
-sha256:8c9ed0a0812f14b2ddf5b8b54ef98ef8
+sha256:5a93b08f5ff1376b3a7e01d25e029060
 {
   "results": [
     {
@@ -192,7 +192,7 @@ sha256:8c9ed0a0812f14b2ddf5b8b54ef98ef8
   ]
 }
 -- testrun/bubbletea/go/app.sngl/throughCalls/1 --
-sha256:7bafec40d3ddccf0a8904f8315ad2736
+sha256:4db781fec90f82475be8783e85350917
 {
   "results": [
     {

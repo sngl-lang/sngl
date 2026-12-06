@@ -191,6 +191,50 @@ reports.
 - `match` has no guard pattern (`var n if n > 10`), and no option-unwrapping
   syntax of its own beyond `match var v = o`.
 
+## A library lowered once
+
+A library declaration a build writes out reads the same in every golden
+build of one target, measured by hashing each library function and component
+on a build's own lists after its second optimize and comparing across the
+suite's builds of that target. Two builds made under other options
+(`gtk4_go_direct_runs`, `reserved_names_output_option`) are another
+configuration and not counted. What still differs:
+
+- **A struct renamed on a collision** (three: bubbletea `applyStyle`, win32
+  `paint` in both languages). `promoteForeignStructs` renames `draw.Style` to
+  `Style__draw` only in a program that also declares `ui.Style`. Renaming it
+  whenever the library holds both was tried: win32's fell to none, but the
+  name is written only when the struct is promoted, and fyne, bubbletea and
+  android each write a canvas `Style` of their own by name when none is
+  declared (`canvasutil.StructDecls`), which then stood beside
+  `Style__draw`. What settles it is a library struct spelled by its package
+  in every program, as C spells one (`s_ui_draw__Style`), and those three
+  declarations gone; that renames types in every Go, Kotlin and JavaScript
+  output.
+- **A constant handed to C** (one: gtk4/c `setEntryText`) is the
+  application's, made once, unless the function is reached from an `@run`
+  handler, which may run after teardown (`releaseTemps.local`). Left alone:
+  `@run` is to be replaced.
+- **A function made per instance** (`choose__inst0`, `commit__inst0`,
+  `__drawing0_paint_handler`: seven) carries its library's package and is
+  the program's: an override's helper spliced for one instance.
+- Not written out, so not counted, but true of the declarations a build
+  holds and does not emit: an unprovided context folded into each read
+  (`UnprovidedContext`; android `ui.button`, `ui.text`), an event nothing
+  hears pruned (bubbletea `Widget`), a component specialized for its
+  override (`ui.avatar`), a method left under its declared name where every
+  call of it was inlined (`int.format`). A library lowered once gives each
+  up or leaves it to a step that runs per program.
+
+Smaller, from the same work:
+
+- `ir.ClonePackage` has one caller left, the optimizer's probe fold
+  (`evalNativeRounds`), which forks a build's own state.
+- A check merging overrides into an open target package while a build reads
+  it: the clone had the same window, shorter.
+- A function lowering first reaches at a late pass has not been through the
+  earlier ones; nothing in `lib/` differs for it today.
+
 ## Docs gaps still open
 
 - **Platform options offline.** getting-started now points `--opt` at

@@ -81,7 +81,7 @@ sha256:a3e4035cc6de212503671384bda6c56b
   ]
 }
 -- testrun/bubbletea/go/app.sngl/shelf/1 --
-sha256:5255d788da8461fc0c2f9c95683e10af
+sha256:b8ba701227307451617dd0a4afa2c1b2
 {
   "results": [
     {
@@ -101,7 +101,7 @@ sha256:3ea761bc1b35b1f390413ab2dc6bf94b
   ]
 }
 -- testrun/gtk4/c/app.sngl/shelf/1 --
-sha256:c63a629daa9d24454c59854b358c367c
+sha256:fb5d5ff6b4813368e952f1e6815a823b
 {
   "results": [
     {
@@ -111,7 +111,7 @@ sha256:c63a629daa9d24454c59854b358c367c
   ]
 }
 -- testrun/gtk4/go/app.sngl/shelf/1 --
-sha256:8c023ba8f726a914c1126623cee3100d
+sha256:6f1c8bbdd5bd8e66e877d3f4200aa15d
 {
   "results": [
     {

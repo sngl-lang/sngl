@@ -157,30 +157,247 @@ func New() *Model {
 }
 
 func LookOf(s Style) fynelayout.Look {
-	var __lt0 float32
-	if s.Flex == nil {
-		__lt0 = 0.0
-	} else {
-		__lt0 = float32((*(s.Flex)))
-	}
-	look := fynelayout.Look{MarginTop: Side(s.Margin, s.MarginY, s.MarginTop), MarginRight: Side(s.Margin, s.MarginX, s.MarginRight), MarginBottom: Side(s.Margin, s.MarginY, s.MarginBottom), MarginLeft: Side(s.Margin, s.MarginX, s.MarginLeft), PaddingTop: Side(s.Padding, s.PaddingY, s.PaddingTop), PaddingRight: Side(s.Padding, s.PaddingX, s.PaddingRight), PaddingBottom: Side(s.Padding, s.PaddingY, s.PaddingBottom), PaddingLeft: Side(s.Padding, s.PaddingX, s.PaddingLeft), Width: Inset(s.Width), Height: Inset(s.Height), MinWidth: Inset(s.MinWidth), MaxWidth: Inset(s.MaxWidth), MaxHeight: Inset(s.MaxHeight), Grow: __lt0, Gap: Inset(s.Gap), Cross: CrossOf(s.AlignItems), Justify: JustifyOf(s.JustifyContent), Fill: Paint(s.Background), Stroke: Paint(s.BorderColor), StrokeWidth: Inset(s.BorderWidth), Radius: Inset(s.BorderRadius), TextColor: Paint(s.Color), TextSize: Inset(s.FontSize), Bold: ((s.FontWeight == "bold") || (s.FontWeight == "bolder")), Italic: ((s.FontStyle == "italic") || (s.FontStyle == "oblique")), Monospace: (s.FontFamily == "monospace"), TextAlign: TextAlignOf(s.TextAlign), Wrap: WrapOf(s.WhiteSpace), Cursor: CursorOf(s.Cursor), Hidden: (s.Display == "none")}
-	return look
-}
-
-func Side(all *Measurement, axis *Measurement, own *Measurement) float32 {
 	var __lt1 *Measurement
-	if own != nil {
-		__lt1 = own
+	if s.MarginTop != nil {
+		__lt1 = s.MarginTop
 	} else {
 		var __lt0 *Measurement
-		if axis != nil {
-			__lt0 = axis
+		if s.MarginY != nil {
+			__lt0 = s.MarginY
 		} else {
-			__lt0 = all
+			__lt0 = s.Margin
 		}
 		__lt1 = __lt0
 	}
-	return Inset(__lt1)
+	var __lt3 *Measurement
+	if s.MarginRight != nil {
+		__lt3 = s.MarginRight
+	} else {
+		var __lt2 *Measurement
+		if s.MarginX != nil {
+			__lt2 = s.MarginX
+		} else {
+			__lt2 = s.Margin
+		}
+		__lt3 = __lt2
+	}
+	var __lt5 *Measurement
+	if s.MarginBottom != nil {
+		__lt5 = s.MarginBottom
+	} else {
+		var __lt4 *Measurement
+		if s.MarginY != nil {
+			__lt4 = s.MarginY
+		} else {
+			__lt4 = s.Margin
+		}
+		__lt5 = __lt4
+	}
+	var __lt7 *Measurement
+	if s.MarginLeft != nil {
+		__lt7 = s.MarginLeft
+	} else {
+		var __lt6 *Measurement
+		if s.MarginX != nil {
+			__lt6 = s.MarginX
+		} else {
+			__lt6 = s.Margin
+		}
+		__lt7 = __lt6
+	}
+	var __lt9 *Measurement
+	if s.PaddingTop != nil {
+		__lt9 = s.PaddingTop
+	} else {
+		var __lt8 *Measurement
+		if s.PaddingY != nil {
+			__lt8 = s.PaddingY
+		} else {
+			__lt8 = s.Padding
+		}
+		__lt9 = __lt8
+	}
+	var __lt11 *Measurement
+	if s.PaddingRight != nil {
+		__lt11 = s.PaddingRight
+	} else {
+		var __lt10 *Measurement
+		if s.PaddingX != nil {
+			__lt10 = s.PaddingX
+		} else {
+			__lt10 = s.Padding
+		}
+		__lt11 = __lt10
+	}
+	var __lt13 *Measurement
+	if s.PaddingBottom != nil {
+		__lt13 = s.PaddingBottom
+	} else {
+		var __lt12 *Measurement
+		if s.PaddingY != nil {
+			__lt12 = s.PaddingY
+		} else {
+			__lt12 = s.Padding
+		}
+		__lt13 = __lt12
+	}
+	var __lt15 *Measurement
+	if s.PaddingLeft != nil {
+		__lt15 = s.PaddingLeft
+	} else {
+		var __lt14 *Measurement
+		if s.PaddingX != nil {
+			__lt14 = s.PaddingX
+		} else {
+			__lt14 = s.Padding
+		}
+		__lt15 = __lt14
+	}
+	var __lt16 float32
+	if s.Width == nil {
+		__lt16 = 0.0
+	} else {
+		__lt16 = float32(max(((*(s.Width)).Px + (14.0 * ((*(s.Width)).Em + (*(s.Width)).Rem))), 0.0))
+	}
+	var __lt17 float32
+	if s.Height == nil {
+		__lt17 = 0.0
+	} else {
+		__lt17 = float32(max(((*(s.Height)).Px + (14.0 * ((*(s.Height)).Em + (*(s.Height)).Rem))), 0.0))
+	}
+	var __lt18 float32
+	if s.MinWidth == nil {
+		__lt18 = 0.0
+	} else {
+		__lt18 = float32(max(((*(s.MinWidth)).Px + (14.0 * ((*(s.MinWidth)).Em + (*(s.MinWidth)).Rem))), 0.0))
+	}
+	var __lt19 float32
+	if s.MaxWidth == nil {
+		__lt19 = 0.0
+	} else {
+		__lt19 = float32(max(((*(s.MaxWidth)).Px + (14.0 * ((*(s.MaxWidth)).Em + (*(s.MaxWidth)).Rem))), 0.0))
+	}
+	var __lt20 float32
+	if s.MaxHeight == nil {
+		__lt20 = 0.0
+	} else {
+		__lt20 = float32(max(((*(s.MaxHeight)).Px + (14.0 * ((*(s.MaxHeight)).Em + (*(s.MaxHeight)).Rem))), 0.0))
+	}
+	var __lt21 float32
+	if s.Flex == nil {
+		__lt21 = 0.0
+	} else {
+		__lt21 = float32((*(s.Flex)))
+	}
+	var __lt22 float32
+	if s.Gap == nil {
+		__lt22 = 0.0
+	} else {
+		__lt22 = float32(max(((*(s.Gap)).Px + (14.0 * ((*(s.Gap)).Em + (*(s.Gap)).Rem))), 0.0))
+	}
+	var __lt23 int
+	switch s.AlignItems {
+	case "start":
+		__lt23 = 1
+	case "center":
+		__lt23 = 2
+	case "end":
+		__lt23 = 3
+	default:
+		__lt23 = 0
+	}
+	var __lt24 int
+	switch s.JustifyContent {
+	case "center":
+		__lt24 = 1
+	case "end":
+		__lt24 = 2
+	case "spaceBetween":
+		__lt24 = 3
+	case "spaceAround":
+		__lt24 = 4
+	case "spaceEvenly":
+		__lt24 = 5
+	default:
+		__lt24 = 0
+	}
+	var __lt25 color.NRGBA
+	if s.Background == nil {
+		__lt25 = color.NRGBA{}
+	} else {
+		__lt25 = (*(s.Background))
+	}
+	var __lt26 color.NRGBA
+	if s.BorderColor == nil {
+		__lt26 = color.NRGBA{}
+	} else {
+		__lt26 = (*(s.BorderColor))
+	}
+	var __lt27 float32
+	if s.BorderWidth == nil {
+		__lt27 = 0.0
+	} else {
+		__lt27 = float32(max(((*(s.BorderWidth)).Px + (14.0 * ((*(s.BorderWidth)).Em + (*(s.BorderWidth)).Rem))), 0.0))
+	}
+	var __lt28 float32
+	if s.BorderRadius == nil {
+		__lt28 = 0.0
+	} else {
+		__lt28 = float32(max(((*(s.BorderRadius)).Px + (14.0 * ((*(s.BorderRadius)).Em + (*(s.BorderRadius)).Rem))), 0.0))
+	}
+	var __lt29 color.NRGBA
+	if s.Color == nil {
+		__lt29 = color.NRGBA{}
+	} else {
+		__lt29 = (*(s.Color))
+	}
+	var __lt30 float32
+	if s.FontSize == nil {
+		__lt30 = 0.0
+	} else {
+		__lt30 = float32(max(((*(s.FontSize)).Px + (14.0 * ((*(s.FontSize)).Em + (*(s.FontSize)).Rem))), 0.0))
+	}
+	var __lt31 int
+	switch s.TextAlign {
+	case "left", "justify":
+		__lt31 = 1
+	case "center":
+		__lt31 = 2
+	case "right":
+		__lt31 = 3
+	default:
+		__lt31 = 0
+	}
+	var __lt32 int
+	switch s.WhiteSpace {
+	case "pre", "nowrap":
+		__lt32 = 1
+	case "preWrap", "preLine":
+		__lt32 = 2
+	default:
+		__lt32 = 0
+	}
+	var __lt33 int
+	switch s.Cursor {
+	case "", "auto":
+		__lt33 = 0
+	case "text", "vertical-text":
+		__lt33 = 2
+	case "crosshair", "cell":
+		__lt33 = 3
+	case "pointer":
+		__lt33 = 4
+	case "ew-resize", "col-resize", "e-resize", "w-resize":
+		__lt33 = 5
+	case "ns-resize", "row-resize", "n-resize", "s-resize":
+		__lt33 = 6
+	case "none":
+		__lt33 = 7
+	default:
+		__lt33 = 1
+	}
+	look := fynelayout.Look{MarginTop: Inset(__lt1), MarginRight: Inset(__lt3), MarginBottom: Inset(__lt5), MarginLeft: Inset(__lt7), PaddingTop: Inset(__lt9), PaddingRight: Inset(__lt11), PaddingBottom: Inset(__lt13), PaddingLeft: Inset(__lt15), Width: __lt16, Height: __lt17, MinWidth: __lt18, MaxWidth: __lt19, MaxHeight: __lt20, Grow: __lt21, Gap: __lt22, Cross: __lt23, Justify: __lt24, Fill: __lt25, Stroke: __lt26, StrokeWidth: __lt27, Radius: __lt28, TextColor: __lt29, TextSize: __lt30, Bold: ((s.FontWeight == "bold") || (s.FontWeight == "bolder")), Italic: ((s.FontStyle == "italic") || (s.FontStyle == "oblique")), Monospace: (s.FontFamily == "monospace"), TextAlign: __lt31, Wrap: __lt32, Cursor: __lt33, Hidden: (s.Display == "none")}
+	return look
 }
 
 func Inset(m__l0 *Measurement) float32 {
@@ -189,101 +406,6 @@ func Inset(m__l0 *Measurement) float32 {
 		__lt0 = 0.0
 	} else {
 		__lt0 = float32(max(((*(m__l0)).Px + (14.0 * ((*(m__l0)).Em + (*(m__l0)).Rem))), 0.0))
-	}
-	return __lt0
-}
-
-func CrossOf(a string) int {
-	var __lt0 int
-	switch a {
-	case "start":
-		__lt0 = 1
-	case "center":
-		__lt0 = 2
-	case "end":
-		__lt0 = 3
-	default:
-		__lt0 = 0
-	}
-	return __lt0
-}
-
-func JustifyOf(j string) int {
-	var __lt0 int
-	switch j {
-	case "center":
-		__lt0 = 1
-	case "end":
-		__lt0 = 2
-	case "spaceBetween":
-		__lt0 = 3
-	case "spaceAround":
-		__lt0 = 4
-	case "spaceEvenly":
-		__lt0 = 5
-	default:
-		__lt0 = 0
-	}
-	return __lt0
-}
-
-func Paint(c__l0 *color.NRGBA) color.NRGBA {
-	var __lt0 color.NRGBA
-	if c__l0 == nil {
-		__lt0 = color.NRGBA{}
-	} else {
-		__lt0 = (*(c__l0))
-	}
-	return __lt0
-}
-
-func TextAlignOf(a string) int {
-	var __lt0 int
-	switch a {
-	case "left", "justify":
-		__lt0 = 1
-	case "center":
-		__lt0 = 2
-	case "right":
-		__lt0 = 3
-	default:
-		__lt0 = 0
-	}
-	return __lt0
-}
-
-func WrapOf(w string) int {
-	var __lt0 int
-	switch w {
-	case "pre", "nowrap":
-		__lt0 = 1
-	case "preWrap", "preLine":
-		__lt0 = 2
-	default:
-		__lt0 = 0
-	}
-	return __lt0
-}
-
-func CursorOf(name string) int {
-	var __lt0 int
-	switch name {
-	case "", "auto":
-		__lt0 = 0
-	case "text", "vertical-text":
-		__lt0 = 2
-	case "crosshair", "cell":
-		__lt0 = 3
-	case "pointer":
-		__lt0 = 4
-	case "ew-resize", "col-resize", "e-resize", "w-resize":
-		__lt0 = 5
-	case "ns-resize", "row-resize", "n-resize", "s-resize":
-		__lt0 = 6
-	case "none":
-		__lt0 = 7
-	default:
-		__lt0 = 1
 	}
 	return __lt0
 }
@@ -389,4 +511,4 @@ func main() {
 	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:186b1775708c499e7d777b49078ebaff
+pass sha256:85589ed3fc5412dd4e37d4e732e2d609

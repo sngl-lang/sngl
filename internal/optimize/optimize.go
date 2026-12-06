@@ -87,6 +87,16 @@ type Config struct {
 	// stands: what the program calls of it, passLibFuncs moves into the
 	// program's own lists, where the next fold reaches it.
 	folded map[*ir.Package]bool
+	// foldedDecl holds each library declaration folded where it stands.
+	foldedDecl map[ir.Symbol]bool
+	// pristine is the body of each library function as it stood before it
+	// was folded where it stands, which a call folded ahead of lowering is
+	// inlined from (inlinedBody); nil for one whose body was not a single
+	// return.
+	pristine map[*ir.Func]ir.Expr
+	// runs counts the Optimize calls made with this Config: the second runs
+	// on what lowering left.
+	runs int
 
 	// nativeSettled records that compile-time evaluation of this build's
 	// native calls has already run. Every caller optimizes twice with one
@@ -197,6 +207,8 @@ type evalCtx struct {
 	hostMemo map[*ir.Func]bool
 	// cfg is the run's Config, for what a fold reports back to it.
 	cfg *Config
+	// run is the Optimize this context folds for; nil in a Fold.
+	run *optimizerRun
 	// site is the node the program wrote that a library body being folded
 	// was spliced in for, invalid outside one. A fold that fails reading the
 	// host inside that body is reported there: the call that failed is the
@@ -251,6 +263,11 @@ type optimizerRun struct {
 	// reach is what the root reaches of the packages it imports; foldPkg
 	// folds nothing else of theirs.
 	reach *ir.Reached
+	// ctxs is each package's context, its consts evaluated.
+	ctxs map[*ir.Package]*evalCtx
+	// rootFuncs is the root's function list, and refolded each of them this
+	// run has folded.
+	rootFuncs, refolded map[*ir.Func]bool
 }
 
 // maxEvalRounds bounds the round loop. Every round either caches a value for
@@ -303,7 +320,15 @@ func Optimize(pkg *ir.Package, cfg *Config) error {
 			return err
 		}
 	}
+	first := !cfg.nativeSettled
 	cfg.nativeSettled = true
+	cfg.runs++
+	if first {
+		defer func() {
+			ir.SetReachedHook(pkg, func(decls []ir.Symbol) { foldReached(pkg, cfg, decls) })
+			ir.NoteReached(pkg)
+		}()
+	}
 	if err := optimizeIR(pkg, cfg, nil, reach); err != nil {
 		// A refusal written where the build had no target in hand names
 		// this one's, as lower.Lower does.
@@ -503,22 +528,14 @@ func hasPureNativeFuncs(pkg *ir.Package, cfg *Config) bool {
 // pass, which records the native calls it could not fold instead of folding
 // them.
 func optimizeIR(pkg *ir.Package, cfg *Config, native *nativeEval, reach *ir.Reached) error {
-	run := &optimizerRun{
-		cfg:        cfg,
-		done:       map[*ir.Package]bool{},
-		native:     native,
-		root:       pkg,
-		writes:     newWritesAnalysis(pkg, cfg.Platform, cfg.Language),
-		interpEnvs: map[*ir.Package]*interp.Env{},
-		readsCtx:   map[*ir.Func]bool{},
-		hostMemo:   map[*ir.Func]bool{},
-		reach:      reach,
-	}
-	if cfg.Dir != "" {
-		run.host = buildhost.New(cfg.Trust, cfg.Dir, pkg, nil)
-	}
+	run := newRun(pkg, cfg, native, reach)
 
 	// Phases 1+2 on root and all imports (depth-first, memoized).
+	for _, tp := range ir.TargetPackages(pkg) {
+		if subCtx := run.foldPkg(tp); subCtx != nil {
+			run.fileAssets = append(run.fileAssets, subCtx.fileAssets...)
+		}
+	}
 	rootCtx := run.foldPkg(pkg)
 	if run.err != nil && native == nil {
 		return run.err
@@ -544,18 +561,7 @@ func optimizeIR(pkg *ir.Package, cfg *Config, native *nativeEval, reach *ir.Reac
 	// literals and produces no FileAssets, but the resolved assets from
 	// the first pass must survive. Dedup by OutPath; new assets from this
 	// run win on collision.
-	newAssets := append(run.fileAssets, rootCtx.fileAssets...)
-	seen := make(map[string]bool, len(newAssets))
-	for _, fa := range newAssets {
-		seen[fa.OutPath] = true
-	}
-	merged := slices.Clone(newAssets)
-	for _, fa := range cfg.FileAssets {
-		if !seen[fa.OutPath] {
-			merged = append(merged, fa)
-		}
-	}
-	cfg.FileAssets = merged
+	mergeAssets(cfg, append(run.fileAssets, rootCtx.fileAssets...))
 
 	// A probe's own errors are not reported: the same fold runs again on the
 	// real package.
@@ -597,8 +603,26 @@ func (r *optimizerRun) foldPkg(pkg *ir.Package) *evalCtx {
 		}
 	}
 
-	ctx := r.newCtx(pkg)
-	reached := func(d ir.Symbol) bool { return pkg == r.root || r.reach.Has(d) }
+	ctx := r.ctxs[pkg]
+	if ctx == nil {
+		ctx = r.newCtx(pkg)
+		if r.ctxs == nil {
+			r.ctxs = map[*ir.Package]*evalCtx{}
+		}
+		r.ctxs[pkg] = ctx
+	}
+	reached := func(d ir.Symbol) bool {
+		if pkg == r.root {
+			return true
+		}
+		// One the build reaches by now and did not when it was made is
+		// still the checked declaration, every build's: it is folded when
+		// the build takes its own of it (foldReached).
+		if sh, ok := d.(interface{ Shared() bool }); ok && sh.Shared() {
+			return false
+		}
+		return r.reach.Has(d) && r.first(d)
+	}
 
 	// Phase 1: Evaluate all top-level consts.
 	start := time.Now()
@@ -622,7 +646,11 @@ func (r *optimizerRun) foldPkg(pkg *ir.Package) *evalCtx {
 	// A struct's defaults before the bodies building one: a literal leaving
 	// a field out is folded against them (ir.StructField.DefaultFolded).
 	for _, s := range pkg.Structs {
-		if !reached(s) {
+		// A library struct's defaults stay as they were checked, in every
+		// build: a literal leaving a field out is written from them
+		// (unfoldedDefaults), and one folded in some programs and not in
+		// others wrote that literal two ways.
+		if s.Pkg != nil && s.Pkg.Library || !reached(s) {
 			continue
 		}
 		for _, f := range s.Fields {
@@ -631,8 +659,20 @@ func (r *optimizerRun) foldPkg(pkg *ir.Package) *evalCtx {
 			}
 		}
 	}
+	if pkg == r.root {
+		for _, f := range pkg.Funcs {
+			r.rootFuncs[f] = true
+		}
+	}
 	for _, f := range pkg.Funcs {
-		if reached(f) {
+		switch {
+		case !reached(f):
+		case pkg != r.root:
+			r.foldFunc(f, ctx)
+		case !r.refolded[f]:
+			// One a call folded before this was inlined from is folded
+			// already (inlinedBody).
+			r.refolded[f] = true
 			f.Block = foldStmts(f.Block, ctx)
 		}
 	}
@@ -674,6 +714,183 @@ func (r *optimizerRun) foldPkg(pkg *ir.Package) *evalCtx {
 	return ctx
 }
 
+// first reports whether the library declaration d has yet to be folded
+// where it stands, and records that it now is. A probe folds a clone and
+// records nothing.
+func (r *optimizerRun) first(d ir.Symbol) bool {
+	if r.native != nil {
+		return true
+	}
+	if r.cfg.foldedDecl == nil {
+		r.cfg.foldedDecl = map[ir.Symbol]bool{}
+	}
+	if r.cfg.foldedDecl[d] {
+		return false
+	}
+	r.cfg.foldedDecl[d] = true
+	return true
+}
+
+// baseCtx is the context a declaration of the library package p folds in:
+// p's own, its consts evaluated. Nil for the root and for a program's package.
+func (r *optimizerRun) baseCtx(p *ir.Package) *evalCtx {
+	if p == nil || !p.Library {
+		return nil
+	}
+	p = ir.Of(r.root, p)
+	if p == r.root {
+		return nil
+	}
+	if ctx := r.ctxs[p]; ctx != nil {
+		return ctx
+	}
+	ctx := r.newCtx(p)
+	for _, c := range p.Consts {
+		if c.Init != nil {
+			if val, ok := evalExpr(c.Init, ctx); ok {
+				ctx.values[c] = val
+			}
+		}
+	}
+	if r.ctxs == nil {
+		r.ctxs = map[*ir.Package]*evalCtx{}
+	}
+	r.ctxs[p] = ctx
+	return ctx
+}
+
+// foldLib folds the library declaration d where it stands, once in a build
+// and before anything reads its body: a body is inlined by its shape, so one
+// read before it was folded and after answered differently.
+func (r *optimizerRun) foldLib(d ir.Symbol) {
+	var base *evalCtx
+	switch x := d.(type) {
+	case *ir.Func:
+		base = r.baseCtx(x.Pkg)
+	case *ir.Component:
+		base = r.baseCtx(x.Pkg)
+	}
+	if base == nil || !r.first(d) {
+		return
+	}
+	ctx := base.child()
+	ctx.err = nil
+	n := len(ctx.fileAssets)
+	switch x := d.(type) {
+	case *ir.Func:
+		r.foldFunc(x, ctx)
+	case *ir.Component:
+		foldComponent(x, ctx)
+	}
+	r.fileAssets = append(r.fileAssets, ctx.fileAssets[n:]...)
+	if ctx.err != nil && r.err == nil {
+		r.err = ctx.err
+	}
+}
+
+// foldFunc folds the library function f where it stands, keeping what its
+// body was for the calls inlined ahead of lowering.
+func (r *optimizerRun) foldFunc(f *ir.Func, ctx *evalCtx) {
+	if r.native == nil && r.cfg.runs < 2 {
+		if r.cfg.pristine == nil {
+			r.cfg.pristine = map[*ir.Func]ir.Expr{}
+		}
+		if _, ok := r.cfg.pristine[f]; !ok {
+			var body ir.Expr
+			if len(f.Block) == 1 {
+				if ret, ok := f.Block[0].(*ir.Return); ok && ret.Value != nil {
+					body = cloneExpr(ret.Value)
+				}
+			}
+			r.cfg.pristine[f] = body
+		}
+	}
+	f.Block = foldStmts(f.Block, ctx)
+}
+
+// inlinedBody is the expression a call of f is inlined as, before its
+// parameters are bound, and whether it has one: the single value its body
+// returns.
+//
+// A library function's is read at a moment no program decides. Ahead of
+// lowering it is the body as the build first held it, whether or not the
+// build has folded the function where it stands since: a wrapper's branches
+// settle against the call's arguments, which its own fold cannot know, and
+// which of two functions a build folded first is the program's. After
+// lowering it is the body lowering left, folded: the function is folded
+// before the call is, whatever order the program's list holds them in.
+func (ctx *evalCtx) inlinedBody(f *ir.Func) (ir.Expr, bool) {
+	r := ctx.run
+	if r != nil && r.native == nil && f.Pkg != nil && f.Pkg.Library {
+		if r.cfg.runs < 2 {
+			if body, ok := r.cfg.pristine[f]; ok {
+				return body, body != nil
+			}
+		} else if base := r.ctxs[r.root]; base != nil && !f.Frozen && r.rootFuncs[f] && !r.refolded[f] {
+			r.refolded[f] = true
+			f.Block = foldStmts(f.Block, base.child())
+		}
+	}
+	if len(f.Block) != 1 {
+		return nil, false
+	}
+	ret, ok := f.Block[0].(*ir.Return)
+	if !ok || ret.Value == nil {
+		return nil, false
+	}
+	return ret.Value, true
+}
+
+// foldReached folds, where it stands, each library declaration of decls that
+// has not been: one the build first reached after its packages were folded.
+func foldReached(root *ir.Package, cfg *Config, decls []ir.Symbol) {
+	run := newRun(root, cfg, nil, nil)
+	for _, d := range decls {
+		run.foldLib(d)
+	}
+	mergeAssets(cfg, run.fileAssets)
+}
+
+// newRun is the state of one fold over pkg.
+func newRun(pkg *ir.Package, cfg *Config, native *nativeEval, reach *ir.Reached) *optimizerRun {
+	run := &optimizerRun{
+		cfg:        cfg,
+		done:       map[*ir.Package]bool{},
+		native:     native,
+		root:       pkg,
+		interpEnvs: map[*ir.Package]*interp.Env{},
+		readsCtx:   map[*ir.Func]bool{},
+		hostMemo:   map[*ir.Func]bool{},
+		reach:      reach,
+		rootFuncs:  map[*ir.Func]bool{},
+		refolded:   map[*ir.Func]bool{},
+		writes:     newWritesAnalysis(pkg, cfg.Platform, cfg.Language),
+	}
+	if cfg.Dir != "" {
+		run.host = buildhost.New(cfg.Trust, cfg.Dir, pkg, nil)
+	}
+	return run
+}
+
+// mergeAssets adds the file assets a fold resolved to those the Config
+// holds, the new ones winning by OutPath.
+func mergeAssets(cfg *Config, newAssets []FileAsset) {
+	if len(newAssets) == 0 {
+		return
+	}
+	seen := make(map[string]bool, len(newAssets))
+	for _, fa := range newAssets {
+		seen[fa.OutPath] = true
+	}
+	merged := slices.Clone(newAssets)
+	for _, fa := range cfg.FileAssets {
+		if !seen[fa.OutPath] {
+			merged = append(merged, fa)
+		}
+	}
+	cfg.FileAssets = merged
+}
+
 func (r *optimizerRun) newCtx(pkg *ir.Package) *evalCtx {
 	ctx := &evalCtx{
 		cache:           r.cfg.Cache,
@@ -696,6 +913,7 @@ func (r *optimizerRun) newCtx(pkg *ir.Package) *evalCtx {
 		host:            r.host,
 		hostMemo:        r.hostMemo,
 		cfg:             r.cfg,
+		run:             r,
 	}
 	// Only the root's: a backend emits the package it compiles, and an
 	// imported package's const reached through an inlined body has no

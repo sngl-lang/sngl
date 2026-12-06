@@ -270,7 +270,7 @@ sha256:15c04b0bb5098ee1c675316e10967689
   ]
 }
 -- testrun/bubbletea/go/app.sngl/across/1 --
-sha256:53121e0a19c8045e3f23485426ac1ffe
+sha256:466e44290c2f7c9ccdded5bd7e1bb60c
 {
   "results": [
     {
@@ -280,7 +280,7 @@ sha256:53121e0a19c8045e3f23485426ac1ffe
   ]
 }
 -- testrun/bubbletea/go/app.sngl/again/1 --
-sha256:934f529dc32dec61d160663161281dc5
+sha256:a850638f78c5383779c63c7bb9b9948f
 {
   "results": [
     {
@@ -290,7 +290,7 @@ sha256:934f529dc32dec61d160663161281dc5
   ]
 }
 -- testrun/bubbletea/go/app.sngl/kinds/1 --
-sha256:c99320bfd5ca00ad2730081565343d7e
+sha256:0452d2bfebe432e7fff987ecdf1f4a0a
 {
   "results": [
     {
@@ -300,7 +300,7 @@ sha256:c99320bfd5ca00ad2730081565343d7e
   ]
 }
 -- testrun/bubbletea/go/app.sngl/rows/1 --
-sha256:6fa5d3c9378ef3c0e56fbdaa2e192c37
+sha256:492695d294b17ee912570cf59aaac70e
 {
   "results": [
     {
@@ -310,7 +310,7 @@ sha256:6fa5d3c9378ef3c0e56fbdaa2e192c37
   ]
 }
 -- testrun/bubbletea/go/app.sngl/slotted/1 --
-sha256:ef3bcbd9afd09c06d14cd5d04aea8702
+sha256:2ec4d6b9cc03c42213ead82ee150a688
 {
   "results": [
     {
@@ -370,7 +370,7 @@ sha256:ff155592878d64bdaac348e2a5f46b35
   ]
 }
 -- testrun/gtk4/go/app.sngl/across/1 --
-sha256:d725e271b0705f984af0e15c7aa09071
+sha256:fd3c289e628e0c29a20a78ee53b45786
 {
   "results": [
     {
@@ -380,7 +380,7 @@ sha256:d725e271b0705f984af0e15c7aa09071
   ]
 }
 -- testrun/gtk4/go/app.sngl/again/1 --
-sha256:eb82749f7a11cef2134d2aab47345f00
+sha256:a068a5113d8c02b5f0ce59efe43455f1
 {
   "results": [
     {
@@ -390,7 +390,7 @@ sha256:eb82749f7a11cef2134d2aab47345f00
   ]
 }
 -- testrun/gtk4/go/app.sngl/kinds/1 --
-sha256:310b45d84f25ea9647199c91509060d8
+sha256:41830e265e91443b8d20ebde51f78e3e
 {
   "results": [
     {
@@ -400,7 +400,7 @@ sha256:310b45d84f25ea9647199c91509060d8
   ]
 }
 -- testrun/gtk4/go/app.sngl/rows/1 --
-sha256:39e47e0b732a598f044f83a5068e22df
+sha256:4421d33755f928cc49f214da15152489
 {
   "results": [
     {
@@ -410,7 +410,7 @@ sha256:39e47e0b732a598f044f83a5068e22df
   ]
 }
 -- testrun/gtk4/go/app.sngl/slotted/1 --
-sha256:206e565720b31f341cb8d9153e426b89
+sha256:6886024de1cb9a288d4b047f2f1b0e22
 {
   "results": [
     {

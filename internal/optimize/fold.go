@@ -932,8 +932,9 @@ func unfoldedDefaults(x *ir.StructLit, ctx *evalCtx) []ir.FieldInit {
 	if slices.ContainsFunc(x.Fields, func(f ir.FieldInit) bool { return f.Spread }) {
 		return nil
 	}
+	def := x.Def.In(ctx.pkg)
 	var out []ir.FieldInit
-	for _, d := range x.Def.In(ctx.pkg).Fields {
+	for _, d := range def.Fields {
 		if d.DefaultFolded() || slices.ContainsFunc(x.Fields, func(f ir.FieldInit) bool { return f.Name == d.Name }) {
 			continue
 		}

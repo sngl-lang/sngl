@@ -329,8 +329,32 @@ the hook's body is the program's (*Settle hooks*, `design/instances.md`). A
 library function's local is renamed away from a top-level name only when its
 own body reads that name (`reservedRenamer.readsOutside`): renamed away from
 every top-level name the build holds, `height` was `height__l0` in the one
-program that declared a `height`. What still differs is counted by the
-instrument `TODO.md` describes while the work is open.
+program that declared a `height`. A component built at run time numbers its
+effects within itself (`effectState.number`), its state and functions being
+the instance's own.
+
+When a library declaration is folded is no program's to decide either. The
+optimizer folds one where it stands once, when the build comes to hold it:
+the target's packages are folded with the program's imports
+(`ir.TargetPackages`), whether or not the program imports one, and a
+declaration lowering reaches later is folded as the build takes its copy of
+it (`ir.NoteReached`, which the build calls as it makes a shell and
+`passLibFuncs` as it thaws a function; `optimize.foldReached`). A call folded
+ahead of lowering is inlined from the callee's body as the build first held
+it, not as its own fold left it (`evalCtx.inlinedBody`, `Config.pristine`):
+`n.format()` settles against the call's `base` of 10 only while `_intText`
+is still a call in `format`'s body, and which of two functions a build had
+folded first was the program's. After lowering the callee is folded before
+the call is. Lowering's own inliner of a builtin method reads the checked
+body for the same reason (`inlineSettled`, `ir.Checked`). A library struct's
+defaults are never folded: a literal that leaves a field out is written from
+them (`unfoldedDefaults`), and a struct folded in the programs that reached
+it early wrote that literal two ways. A declaration the build reaches by now
+and did not when it was made is still the shared one, and is not folded
+where it stands (`DeclInfo.Shared`): a test build reaches more, and wrote
+the library every later build in the process read.
+
+What is left is in `ISSUES.md` (*A library lowered once*).
 A package var names the package that declares it (`Var.Pkg`), and
 `promoteVars` takes each top-level var of another package a body names --
 an import's, or a target package's, which the program imports none of --

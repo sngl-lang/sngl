@@ -123,7 +123,7 @@ func lowerLibFuncs(pkg *ir.Package, feats Features, opts Options) error {
 				if c == nil {
 					c = fn
 					if fn.Frozen {
-						c = thaw(fn)
+						c = thaw(pkg, fn)
 					}
 					have[fn], have[c] = true, true
 					promoted[key] = c
@@ -323,7 +323,7 @@ func promoteFuncs(pkg *ir.Package, roots *[]any, push, prepare func(any), wanted
 			// program declares.
 			key := libFuncKey(fn)
 			if fn.Frozen {
-				c := thaw(fn)
+				c := thaw(pkg, fn)
 				have[c] = true
 				repoint(e, c)
 				fn = c
@@ -341,9 +341,11 @@ func promoteFuncs(pkg *ir.Package, roots *[]any, push, prepare func(any), wanted
 // thaw is a copy of the frozen fn the build may write: its parameters, its
 // body and the locals the body declares its own (a rename of one wrote the
 // library), every other declaration it names shared.
-func thaw(fn *ir.Func) *ir.Func {
+func thaw(pkg *ir.Package, fn *ir.Func) *ir.Func {
 	c := ir.CopyFunc(fn)
 	c.Frozen = false
+	ir.NoteCopy(pkg, c, fn)
+	ir.NoteReached(pkg, c)
 	return c
 }
 

@@ -83,7 +83,7 @@ func testGrid(t test.Test, c main) {
     t.snapshot("two")
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:ba03177f0333a9b168b92011d6d70baf
+sha256:10335177b4cb4286621fd6c45c2e4fab
 {
   "results": [
     {
@@ -97,7 +97,7 @@ sha256:ba03177f0333a9b168b92011d6d70baf
   }
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:9d40b42f30fd1e5e6c7856b406d4ee71
+sha256:c4e0cf0a0b7940b80048c241b8ee57b0
 {
   "results": [
     {
@@ -125,7 +125,7 @@ sha256:ca53d2790fee5c0b2a767c5ad171d6c4
   }
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:382d0150f67030aed2912c2d3bae72a9
+sha256:7a3758978493134f158e9c855f5788a5
 {
   "results": [
     {

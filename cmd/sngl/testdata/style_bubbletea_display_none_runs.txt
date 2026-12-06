@@ -59,7 +59,7 @@ ui.window {
     page
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:bea4787f3adcf0945af3956947783859
+sha256:707dacca0642d37e36ab5a6d1452cd9d
 {
   "results": [
     {

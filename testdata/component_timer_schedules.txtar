@@ -209,90 +209,90 @@ window.__sngl_boot = () => {
     let __prop_enabled = enabled;
     let __prop_tick = tick;
     let handle = 0;
-    let __effect3_key = 0;
-    let __effect3_live = [];
-    let __effect3_desired = [];
-    let __effects1_settling = false;
-    let __effects1_pending = false;
-    let __effects1_torn = false;
-    let __effects1_steps = 0;
-    function __effect3_mount() {
+    let __effect0_key2 = 0;
+    let __effect0_live2 = [];
+    let __effect0_desired2 = [];
+    let __effects0_settling2 = false;
+    let __effects0_pending2 = false;
+    let __effects0_torn2 = false;
+    let __effects0_steps2 = 0;
+    function __effect0_mount2() {
       handle = setInterval(() => {
         __prop_tick();
-      }, __effect3_key);
+      }, __effect0_key2);
     }
-    function __effect3_unmount() {
+    function __effect0_unmount2() {
       clearInterval(handle);
     }
-    function __effect3_down() {
-      __effect3_desired = [];
+    function __effect0_down2() {
+      __effect0_desired2 = [];
       if (__prop_enabled) {
-        __effect3_desired.push(__prop_interval);
+        __effect0_desired2.push(__prop_interval);
       }
-      for (const [__effect3_i, _] of __effect3_live.entries()) {
-        let __effect3_j = __effect3_live.length - 1 - __effect3_i;
-        if (__effect3_j >= __effect3_desired.length) {
-          __effect3_key = __effect3_live[__effect3_j];
-          __effect3_unmount();
+      for (const [__effect0_i, _] of __effect0_live2.entries()) {
+        let __effect0_j = __effect0_live2.length - 1 - __effect0_i;
+        if (__effect0_j >= __effect0_desired2.length) {
+          __effect0_key2 = __effect0_live2[__effect0_j];
+          __effect0_unmount2();
         } else {
-          if (__effect3_desired[__effect3_j] !== __effect3_live[__effect3_j]) {
-            __effect3_key = __effect3_live[__effect3_j];
-            __effect3_unmount();
+          if (__effect0_desired2[__effect0_j] !== __effect0_live2[__effect0_j]) {
+            __effect0_key2 = __effect0_live2[__effect0_j];
+            __effect0_unmount2();
           }
         }
       }
     }
-    function __effect3_up() {
-      for (const [__effect3_i, __effect3_k] of __effect3_desired.entries()) {
-        if (__effect3_i >= __effect3_live.length) {
-          __effect3_key = __effect3_k;
-          __effect3_mount();
+    function __effect0_up2() {
+      for (const [__effect0_i, __effect0_k] of __effect0_desired2.entries()) {
+        if (__effect0_i >= __effect0_live2.length) {
+          __effect0_key2 = __effect0_k;
+          __effect0_mount2();
         } else {
-          if (__effect3_live[__effect3_i] !== __effect3_k) {
-            __effect3_key = __effect3_k;
-            __effect3_mount();
+          if (__effect0_live2[__effect0_i] !== __effect0_k) {
+            __effect0_key2 = __effect0_k;
+            __effect0_mount2();
           }
         }
       }
-      __effect3_live = __effect3_desired;
+      __effect0_live2 = __effect0_desired2;
     }
-    function __effect3_teardown() {
-      for (const [__effect3_ti, _] of __effect3_live.entries()) {
-        __effect3_key = __effect3_live[__effect3_live.length - 1 - __effect3_ti];
-        __effect3_unmount();
+    function __effect0_teardown2() {
+      for (const [__effect0_ti, _] of __effect0_live2.entries()) {
+        __effect0_key2 = __effect0_live2[__effect0_live2.length - 1 - __effect0_ti];
+        __effect0_unmount2();
       }
-      __effect3_live = [];
+      __effect0_live2 = [];
     }
-    function __effects1_settle() {
-      if (!__effects1_torn) {
-        if (__effects1_settling) {
-          __effects1_pending = true;
+    function __effects0_settle2() {
+      if (!__effects0_torn2) {
+        if (__effects0_settling2) {
+          __effects0_pending2 = true;
         } else {
-          __effects1_settling = true;
-          __effects1_pending = true;
-          __effects1_steps = 0;
-          while (__effects1_pending && __effects1_steps < 512) {
-            __effects1_pending = false;
-            __effects1_steps = __effects1_steps + 1;
-            __effect3_down();
-            __effect3_up();
+          __effects0_settling2 = true;
+          __effects0_pending2 = true;
+          __effects0_steps2 = 0;
+          while (__effects0_pending2 && __effects0_steps2 < 512) {
+            __effects0_pending2 = false;
+            __effects0_steps2 = __effects0_steps2 + 1;
+            __effect0_down2();
+            __effect0_up2();
           }
-          __effects1_settling = false;
-          if (__effects1_pending) {
+          __effects0_settling2 = false;
+          if (__effects0_pending2) {
             throw Object.assign(new Error("effects did not settle in 512 passes; an effect is rekeying itself"), { kind: "effect" });
           }
         }
       }
     }
     function __snglTeardown2() {
-      __effects1_torn = true;
-      __effect3_teardown();
+      __effects0_torn2 = true;
+      __effect0_teardown2();
     }
     function __set_tick(__v) {
       __prop_tick = __v;
-      __effects1_settle();
+      __effects0_settle2();
     }
-    __effects1_settle();
+    __effects0_settle2();
     return {
       __root,
       __destroy() {
@@ -572,7 +572,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:5863015be274ed0793d6baf111ad5b26
+pass sha256:f0f13bfb53bdfcdcaa6c2a7f4899da23
 -- testrun/html/none/component_timer_schedules.sngl/gated/1 --
 sha256:8dd51f38132b19b76ac0c7639d605cbb
 {

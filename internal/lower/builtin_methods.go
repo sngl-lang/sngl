@@ -1,6 +1,7 @@
 package lower
 
 import (
+	"slices"
 	"strconv"
 
 	"duckfam.us/sngl/ast"
@@ -296,6 +297,12 @@ func (b *builtinMethods) packType(t *ir.Type) *ir.Type {
 // helper it calls in turn is inlined the same way, or left for passLibFuncs.
 func inlineSettled(pkg *ir.Package, call *ir.Call, depth int) ir.Expr {
 	fn := call.Func.In(pkg)
+	// The body as it was checked, which the conditionals below are settled
+	// in: whether the build has folded its own by now, a helper spliced into
+	// it, is the program's.
+	if fn != nil && !slices.Contains(pkg.Overridden, ir.Symbol(fn)) {
+		fn = ir.Checked(pkg, fn)
+	}
 	if depth > 8 || fn == nil || fn.PkgPath() == "" || fn.Intrinsic != "" || fn.Foreign.Path != "" ||
 		len(fn.TypeParams) > 0 || len(fn.RecvTypeParams) > 0 || fn.RecvParam != nil || len(fn.Block) != 1 {
 		return nil
@@ -309,12 +316,14 @@ func inlineSettled(pkg *ir.Package, call *ir.Call, depth int) ir.Expr {
 	args := map[*ir.Param]ir.Expr{}
 	next := 0
 	for _, p := range fn.Params {
+		// Keyed as a read of the parameter resolves it under the build.
+		key := ir.RefTo(p).In(pkg)
 		switch {
 		case next < len(call.Args) && (call.Args[next].Name == "" || call.Args[next].Name == p.Name):
-			args[p] = call.Args[next].Value
+			args[key] = call.Args[next].Value
 			next++
 		case p.Default != nil:
-			args[p] = p.Default
+			args[key] = p.Default
 		default:
 			return nil
 		}

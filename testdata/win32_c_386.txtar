@@ -905,6 +905,7 @@ static void sngl_lambda51(void *env_);
 static void sngl_lambda52(void *env_);
 static void sngl_lambda53(void *env_, bool visible);
 static void s_platform_win32___setCheck(HWND w, bool checked);
+static HWND s_platform_win32___dialogOf(HWND m);
 static void s_platform_win32___adopt(HWND parent, HWND child, int64_t at);
 static s_platform_win32___Size s_platform_win32___measure(HWND w);
 static void s_platform_win32___layOutTop(HWND top);
@@ -914,7 +915,6 @@ static void s_platform_win32___tipChild(HWND box, HWND child, bool on);
 static bool s_platform_win32___holdsEntries(HWND w);
 static void s_platform_win32___menuSync(HWND w);
 static void s_platform_win32___tabsSync(HWND tabs);
-static HWND s_platform_win32___dialogOf(HWND m);
 static s_platform_win32___Size s_platform_win32___boxMeasure(s_platform_win32___Ctl k);
 static s_platform_win32___Size s_platform_win32___tabsSize(HWND w, s_platform_win32___Ctl k, int64_t cx, int64_t cy);
 static int64_t s_platform_win32___px(int64_t n, int64_t dpi);
@@ -2809,6 +2809,11 @@ static void s_platform_win32___setCheck(HWND w, bool checked) {
 	(void)(int64_t)SendMessageW((HWND)(w), (UINT)(241), (WPARAM)((checked ? 1 : 0)), (LPARAM)(0));
 }
 
+static HWND s_platform_win32___dialogOf(HWND m) {
+	HWND d = ((sngl_map_HWND___Ctl_find(s_platform_win32___ctls, m) >= 0) ? sngl_map_HWND___Ctl_entry(s_platform_win32___ctls, m)->dialog : NULL);
+	return ((d != NULL) ? (HWND)(d) : m);
+}
+
 static void s_platform_win32___adopt(HWND parent, HWND child, int64_t at) {
 	if (!(sngl_map_HWND___Ctl_find(s_platform_win32___ctls, parent) >= 0)) {
 		s___after_sngl_platform_win32__adopt();
@@ -3054,11 +3059,6 @@ static void s_platform_win32___tabsSync(HWND tabs) {
 	}
 	(void)(int64_t)SendMessageW(tabs, (UINT)(4876), (WPARAM)(k.selected), (LPARAM)(0));
 	s_platform_win32___relayout(tabs);
-}
-
-static HWND s_platform_win32___dialogOf(HWND m) {
-	HWND d = ((sngl_map_HWND___Ctl_find(s_platform_win32___ctls, m) >= 0) ? sngl_map_HWND___Ctl_entry(s_platform_win32___ctls, m)->dialog : NULL);
-	return ((d != NULL) ? (HWND)(d) : m);
 }
 
 static s_platform_win32___Size s_platform_win32___boxMeasure(s_platform_win32___Ctl k) {
@@ -4245,7 +4245,8 @@ static int64_t s_platform_win32___shade(int64_t rgb, int64_t by) {
 }
 
 static int64_t s_platform_win32___signed32(int64_t n) {
-	return ((s_platform_win32___signed16(s_platform_win32___loword(sngl_div((n - s_platform_win32___loword(n)), 65536))) * 65536) + s_platform_win32___loword(n));
+	int64_t __cse0 = s_platform_win32___loword(n);
+	return ((s_platform_win32___signed16(s_platform_win32___loword(sngl_div((n - __cse0), 65536))) * 65536) + __cse0);
 }
 
 static void s_platform_win32___tabChosen(HWND tabs) {
@@ -4912,4 +4913,4 @@ const sngl_win32_asset sngl_win32_assets[] = {
 	{NULL, NULL, 0},
 };
 -- run/c/win32 --
-pass sha256:b0d82c3178c4c700aec5f314b3c67ba9
+pass sha256:db3714b4aacf4377d4673fc71deaf240

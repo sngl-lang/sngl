@@ -246,7 +246,7 @@ sha256:44c4e0750c33047ce2a0ede1c940addc
   ]
 }
 -- testrun/bubbletea/go/app.sngl/fallback/1 --
-sha256:07bdada2123f767755fb21a15488ca59
+sha256:e88cf966a40a7a66aa9ebf4740aef800
 {
   "results": [
     {
@@ -256,7 +256,7 @@ sha256:07bdada2123f767755fb21a15488ca59
   ]
 }
 -- testrun/bubbletea/go/app.sngl/first/1 --
-sha256:c15adb9438854d291dc220b07afa7130
+sha256:73f671a8c0c201bd1c3c9cc58a08686e
 {
   "results": [
     {
@@ -266,7 +266,7 @@ sha256:c15adb9438854d291dc220b07afa7130
   ]
 }
 -- testrun/bubbletea/go/app.sngl/split/1 --
-sha256:be583771ddec7f4f7aa6326a3aad12e8
+sha256:6d529b907c960b072e4142edf637ef11
 {
   "results": [
     {
@@ -284,7 +284,7 @@ sha256:be583771ddec7f4f7aa6326a3aad12e8
   ]
 }
 -- testrun/bubbletea/go/card.sngl/cards/1 --
-sha256:0a598a2ab464e8950e93415a8f059d0e
+sha256:d00639bd26152a7caae120c413d66111
 {
   "results": [
     {
@@ -342,7 +342,7 @@ sha256:df3bf5e5df86767b6321a175e0b69ded
   ]
 }
 -- testrun/gtk4/c/app.sngl/fallback/1 --
-sha256:c218d51c185d4a90d67c0de6049c9466
+sha256:dbf316168286a6507b85d594c5f321e4
 {
   "results": [
     {
@@ -352,7 +352,7 @@ sha256:c218d51c185d4a90d67c0de6049c9466
   ]
 }
 -- testrun/gtk4/c/app.sngl/first/1 --
-sha256:b6ea782c3eae15a0e555bcfc19a05083
+sha256:ebea41875d7ec65e35f5012394ca3cad
 {
   "results": [
     {
@@ -362,7 +362,7 @@ sha256:b6ea782c3eae15a0e555bcfc19a05083
   ]
 }
 -- testrun/gtk4/c/app.sngl/split/1 --
-sha256:81bbe43ac0f42b4a86eb6510d7079a53
+sha256:70429540ba119ee41281fe47a5667ffa
 {
   "results": [
     {
@@ -380,7 +380,7 @@ sha256:81bbe43ac0f42b4a86eb6510d7079a53
   ]
 }
 -- testrun/gtk4/go/app.sngl/fallback/1 --
-sha256:43d28b19ebfa21217ee1b4a8893dd997
+sha256:f5ddc195b0f612e56086c3b215c9a2d5
 {
   "results": [
     {
@@ -390,7 +390,7 @@ sha256:43d28b19ebfa21217ee1b4a8893dd997
   ]
 }
 -- testrun/gtk4/go/app.sngl/first/1 --
-sha256:306e77b320baff5ad3958cac27e4c42e
+sha256:6f93dd90ba47c2607078597bc857c472
 {
   "results": [
     {
@@ -400,7 +400,7 @@ sha256:306e77b320baff5ad3958cac27e4c42e
   ]
 }
 -- testrun/gtk4/go/app.sngl/split/1 --
-sha256:db2bb6148ae2cd841b88ae4689a4d492
+sha256:87c537b52f66df7e76c8e505b9fab7d0
 {
   "results": [
     {
@@ -418,7 +418,7 @@ sha256:db2bb6148ae2cd841b88ae4689a4d492
   ]
 }
 -- testrun/gtk4/go/card.sngl/cards/1 --
-sha256:5b76737692bf03ed7fb1735b7a78ee4e
+sha256:144499f225475ec14523793d2f34e3bd
 {
   "results": [
     {
@@ -476,7 +476,7 @@ sha256:ae040411ddb9ff002efd65b362118905
   ]
 }
 -- testrun/win32/c/app.sngl/fallback/1 --
-sha256:daa227a03fd41c1ce562ca2b0a15d1bb
+sha256:9c75b3499d8e96112b183fa1bd5b47c1
 {
   "results": [
     {
@@ -486,7 +486,7 @@ sha256:daa227a03fd41c1ce562ca2b0a15d1bb
   ]
 }
 -- testrun/win32/c/app.sngl/first/1 --
-sha256:74faa73f0142bb5ec05c29f920ab6870
+sha256:9c41e4ea11ab4839bb3f40a178f2455b
 {
   "results": [
     {
@@ -496,7 +496,7 @@ sha256:74faa73f0142bb5ec05c29f920ab6870
   ]
 }
 -- testrun/win32/c/app.sngl/split/1 --
-sha256:641ad655bc6ac9efb482c7e9542ad796
+sha256:824701671717f745e7d08a2ca545166e
 {
   "results": [
     {
@@ -514,7 +514,7 @@ sha256:641ad655bc6ac9efb482c7e9542ad796
   ]
 }
 -- testrun/win32/c/card.sngl/cards/1 --
-sha256:1fe65ed62329cd0abde985a70fbde6a2
+sha256:fdb9dcd1a3f985576735f38d7f0109f7
 {
   "results": [
     {
@@ -524,7 +524,7 @@ sha256:1fe65ed62329cd0abde985a70fbde6a2
   ]
 }
 -- testrun/win32/go/app.sngl/fallback/1 --
-sha256:ab92114b0a61acd1eb30005688547003
+sha256:39a725fb0ef3ce5f1e8b9cb30782f314
 {
   "results": [
     {
@@ -534,7 +534,7 @@ sha256:ab92114b0a61acd1eb30005688547003
   ]
 }
 -- testrun/win32/go/app.sngl/first/1 --
-sha256:1a438452b8726f770f8db8dba1a72590
+sha256:e0154f1543202d28f586f0537be659ee
 {
   "results": [
     {
@@ -544,7 +544,7 @@ sha256:1a438452b8726f770f8db8dba1a72590
   ]
 }
 -- testrun/win32/go/app.sngl/split/1 --
-sha256:73158929e4d63c60537ac75b4a57ce31
+sha256:bd1e37438f8e82539852471306b7b7aa
 {
   "results": [
     {
@@ -562,7 +562,7 @@ sha256:73158929e4d63c60537ac75b4a57ce31
   ]
 }
 -- testrun/win32/go/card.sngl/cards/1 --
-sha256:df0dc6b2e5b6de94795e849ac3608900
+sha256:cc95a66f965af33351741cdc3631d1f9
 {
   "results": [
     {

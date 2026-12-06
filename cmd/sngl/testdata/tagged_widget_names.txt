@@ -56,7 +56,7 @@ window {
     counter
 }
 -- testrun/bubbletea/go/tagged.sngl/counter/1 --
-sha256:85a96b2dc739640c9cd4bfe952fb9c94
+sha256:51552af19d2c642dc2bca988df80d87c
 {
   "results": [
     {
@@ -76,7 +76,7 @@ sha256:1b10037dac67c78f861e958779b61e77
   ]
 }
 -- testrun/gtk4/go/tagged.sngl/counter/1 --
-sha256:2de3ff8c0b42e76a467cfe992dcef4cd
+sha256:5b6103bbf54c31bd3344203589a0d380
 {
   "results": [
     {

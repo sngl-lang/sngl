@@ -2256,6 +2256,27 @@ func _keyName(keyval int, state int) string {
 	}(r)
 }
 
+func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta bool, editing bool, then func()) bool {
+	k := func(h any) *_KeyState {
+		if v, ok := h.(_KeyState); ok {
+			return &v
+		}
+		return nil
+	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-key"))
+	if k == nil {
+		__after_sngl_platform_gtk4__hear()
+		return false
+	}
+	outer := m._heard
+	m._heard = _HeardState{Hearing: true, Key: key, Ctrl: ctrl, Alt: alt, Shift: shift, Meta: meta, Editing: editing, Then: then}
+	run := (*(k)).Run
+	run()
+	stopped := m._heard.Stopped
+	m._heard = outer
+	__after_sngl_platform_gtk4__hear()
+	return stopped
+}
+
 func _windowBack(box cgo.Widget) bool {
 	b := _backFrom(cgo.GtkWidgetGetFirstChild(box))
 	if b != nil {
@@ -2395,27 +2416,6 @@ func _iconDir(display cgo.Object) string {
 	cgo.GtkIconThemeAddSearchPath(cgo.GtkIconThemeGetForDisplay(cgo.GdkDisplayGetDefault()), (*(dir)))
 	cgo.GObjectSetDataFull(display, "sngl-icons", _IconsState{Count: count, Dir: (*(dir))})
 	return (*(dir))
-}
-
-func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta bool, editing bool, then func()) bool {
-	k := func(h any) *_KeyState {
-		if v, ok := h.(_KeyState); ok {
-			return &v
-		}
-		return nil
-	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-key"))
-	if k == nil {
-		__after_sngl_platform_gtk4__hear()
-		return false
-	}
-	outer := m._heard
-	m._heard = _HeardState{Hearing: true, Key: key, Ctrl: ctrl, Alt: alt, Shift: shift, Meta: meta, Editing: editing, Then: then}
-	run := (*(k)).Run
-	run()
-	stopped := m._heard.Stopped
-	m._heard = outer
-	__after_sngl_platform_gtk4__hear()
-	return stopped
 }
 
 func _backFrom(c *cgo.Widget) *cgo.Widget {
@@ -4179,7 +4179,7 @@ pass sha256:9f0df6058aac41d0827cc64bce8c32e5
 -- run/go/fyne --
 pass sha256:92b5f946c4175b8598571fc381304111
 -- run/go/gtk4 --
-pass sha256:a352e61bf1ab3de3301032eb06cfee3c
+pass sha256:7e0cd2082f6feaf446ec39a0a1e6eb31
 -- run/kotlin/android --
 pass sha256:d4fde64a08a2480d2b0c572428b57462
 -- run/none/html --

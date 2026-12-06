@@ -83,16 +83,6 @@ func inlineCall(call *ir.Call, ctx *evalCtx) ir.Expr {
 	if !hasWrittenBody(f) {
 		return nil // a signature's placeholder return answers nothing
 	}
-	if len(f.Block) != 1 {
-		return nil // only inline single-expression functions
-	}
-	ret, ok := f.Block[0].(*ir.Return)
-	if !ok || ret.Value == nil {
-		return nil
-	}
-	if callsFunc(ctx.pkg, ret.Value, f) {
-		return nil // skip directly recursive functions
-	}
 	// Mutual-recursion guard: if this function is already on the inlining
 	// stack (i.e., we reached it via another inlineCall expansion), skip.
 	// Without this, isEven→isOdd→isEven→… expands forever when parameters
@@ -101,6 +91,14 @@ func inlineCall(call *ir.Call, ctx *evalCtx) ir.Expr {
 		if ctx.inliningFuncs[f] {
 			return nil
 		}
+	}
+	value, ok := ctx.inlinedBody(f)
+	if !ok {
+		return nil // only inline single-expression functions
+	}
+	ret := &ir.Return{Value: value}
+	if callsFunc(ctx.pkg, ret.Value, f) {
+		return nil // skip directly recursive functions
 	}
 	// Skip inlining bodies that still contain a ContextRead. NoContext (in
 	// lower) is what threads the locale context through wrapper bodies and

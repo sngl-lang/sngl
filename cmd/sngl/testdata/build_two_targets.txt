@@ -23,12 +23,12 @@ ui.window {
     ui.text(value="hi")
 }
 -- testrun/build/bubbletea/go/app.sngl/1 --
-sha256:4d9ad523aba8aa83a3e0c47e27e8ab2b
+sha256:f5aa60db9dd3cafbef6cb5749374d8f5
 {
   "stdout": "app-bubbletea"
 }
 -- testrun/build/gtk4/go/app.sngl/1 --
-sha256:d45ef63da86c3e93975b6a45b797966c
+sha256:3e3c67b4c256f54661126302bf5439c1
 {
   "stdout": "app-gtk4"
 }

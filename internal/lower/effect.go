@@ -74,6 +74,7 @@ type effectState struct {
 	native   bool
 	reactive map[*ir.Var]bool
 	counter  int
+	counters map[*ir.Component]int
 	// effects is every bracket the program placed, in the order it wrote
 	// them. Teardown runs in reverse of it.
 	effects []*loweredEffect
@@ -372,8 +373,7 @@ func (st *effectState) stmts(stmts []ir.Stmt, o *ir.Owner, frames []effectFrame)
 // has more than one call site -- the settle, and the program's way out -- and
 // inlining would copy the body to each.
 func (st *effectState) lowerOne(n *ir.NodeInst, o *ir.Owner, frames []effectFrame) error {
-	prefix := "__effect" + strconv.Itoa(st.counter)
-	st.counter++
+	prefix := "__effect" + strconv.Itoa(st.number(o.Comp))
 	if n.Enter {
 		if !st.native {
 			st.lowerEnter(n, o, frames, prefix)
@@ -1628,7 +1628,15 @@ func (st *effectState) buildGroups() {
 		g.fxs = append(g.fxs, fx)
 		fx.group = g
 	}
-	for i, g := range st.groups {
+	program := 0
+	for _, g := range st.groups {
+		// A library component's one group is its own first, as its brackets
+		// are (number).
+		i := 0
+		if !st.ownNumbers(g.comp) {
+			i = program
+			program++
+		}
 		prefix := "__effects" + strconv.Itoa(i)
 		o := &ir.Owner{Comp: g.comp}
 		g.settling = st.flagVar(o, prefix+"_settling")
@@ -1806,6 +1814,28 @@ func (st *effectState) setFlag(v *ir.Var, to bool) ir.Stmt {
 		Target: st.varIdent(v), Op: ast.AssignSet,
 		Value: &ir.Literal{Type: ir.TypBool, Value: strconv.FormatBool(to)},
 	}
+}
+
+// ownNumbers reports whether comp's brackets are numbered within it: a
+// library component built at run time, whose state and functions are the
+// instance's own, so that it lowers the same whatever brackets the program
+// around it holds. The rest share the build's count, their state being the
+// model's.
+func (st *effectState) ownNumbers(comp *ir.Component) bool {
+	return comp != nil && comp.PkgPath() != "" && ir.RuntimeInstance(st.pkg, comp)
+}
+
+// number is the next bracket's number in comp.
+func (st *effectState) number(comp *ir.Component) int {
+	if !st.ownNumbers(comp) {
+		st.counter++
+		return st.counter - 1
+	}
+	if st.counters == nil {
+		st.counters = map[*ir.Component]int{}
+	}
+	st.counters[comp]++
+	return st.counters[comp] - 1
 }
 
 func (st *effectState) groupFor(comp *ir.Component) *effectGroup {

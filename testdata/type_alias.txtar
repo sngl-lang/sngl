@@ -101,7 +101,7 @@ type Model struct {
 	p     Point
 	b     Box__int
 	d     string
-	c__r1 int
+	c__r0 int
 
 	sum   *widget.Label
 	box   *widget.Label
@@ -127,8 +127,8 @@ func (m *Model) __init(preset map[string]bool) {
 	if !preset["d"] {
 		m.d = "up"
 	}
-	if !preset["c__r1"] {
-		m.c__r1 = 3
+	if !preset["c__r0"] {
+		m.c__r0 = 3
 	}
 }
 
@@ -141,8 +141,8 @@ func (m *Model) turn_click_handler() {
 		__lt1 = "down"
 	}
 	m.dir.SetText(__lt1)
-	m.c__r1 = (m.c__r1 + 1)
-	m.twice.SetText(fmt.Sprint((m.c__r1 * 2)))
+	m.c__r0 = (m.c__r0 + 1)
+	m.twice.SetText(fmt.Sprint((m.c__r0 * 2)))
 	m.p = Point{X: (m.p.X + 1), Y: m.p.Y}
 	m.sum.SetText(fmt.Sprint((m.p.X + m.p.Y)))
 }
@@ -178,12 +178,12 @@ func (m *Model) SetD(v string) {
 	m.d = v
 }
 
-func (m *Model) C__r1() int {
-	return m.c__r1
+func (m *Model) C__r0() int {
+	return m.c__r0
 }
 
-func (m *Model) SetC__r1(v int) {
-	m.c__r1 = v
+func (m *Model) SetC__r0(v int) {
+	m.c__r0 = v
 }
 
 // BuildUI creates the widget tree. Call once; widgets are updated selectively.
@@ -201,7 +201,7 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.dir = widget.NewLabel("")
 	m.dir.SetText(__lt0)
 	m.twice = widget.NewLabel("")
-	m.twice.SetText(fmt.Sprint((m.c__r1 * 2)))
+	m.twice.SetText(fmt.Sprint((m.c__r0 * 2)))
 	m.turn = fynelayout.NewButton("", nil)
 	m.turn.SetText("turn")
 	m.turn.OnTapped = m.turn_click_handler
@@ -242,7 +242,7 @@ func TestShown(t *testing.T) {
 	} else {
 		__lt0 = "down"
 	}
-	if !(((__lt0 == "up") && (fmt.Sprint((c.c__r1 * 2)) == "6"))) { t.Errorf("assert failed: %s", "((__lt0 == \"up\") && (fmt.Sprint((c.c__r1 * 2)) == \"6\"))") }
+	if !(((__lt0 == "up") && (fmt.Sprint((c.c__r0 * 2)) == "6"))) { t.Errorf("assert failed: %s", "((__lt0 == \"up\") && (fmt.Sprint((c.c__r0 * 2)) == \"6\"))") }
 	c.turnClick()
 	var __lt1 string
 	if (c.d == "up") {
@@ -250,7 +250,7 @@ func TestShown(t *testing.T) {
 	} else {
 		__lt1 = "down"
 	}
-	if !((((fmt.Sprint((c.p.X + c.p.Y)) == "4") && (__lt1 == "down")) && (fmt.Sprint((c.c__r1 * 2)) == "8"))) { t.Errorf("assert failed: %s", "(((fmt.Sprint((c.p.X + c.p.Y)) == \"4\") && (__lt1 == \"down\")) && (fmt.Sprint((c.c__r1 * 2)) == \"8\"))") }
+	if !((((fmt.Sprint((c.p.X + c.p.Y)) == "4") && (__lt1 == "down")) && (fmt.Sprint((c.c__r0 * 2)) == "8"))) { t.Errorf("assert failed: %s", "(((fmt.Sprint((c.p.X + c.p.Y)) == \"4\") && (__lt1 == \"down\")) && (fmt.Sprint((c.c__r0 * 2)) == \"8\"))") }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -462,7 +462,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:34fafb70ab6a108a87ae5536e224ab39
+pass sha256:fa4232586377a7e46b8037b40b6d087a
 -- run/kotlin/android --
 pass sha256:5568c65bb010d8802b8f1b8b3fc60c00
 -- run/none/html --

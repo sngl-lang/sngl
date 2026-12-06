@@ -231,7 +231,7 @@ int peek_day(HWND any) {
 	return st.wDay;
 }
 -- testrun/win32/c/app.sngl/main/1 --
-sha256:878208a5de56caf17e4d5291dd7c5c2f
+sha256:9dd8492ee65f91810f9dadbcc7978ec1
 {
   "results": [
     {
@@ -261,7 +261,7 @@ sha256:878208a5de56caf17e4d5291dd7c5c2f
   ]
 }
 -- testrun/win32/c/app.sngl/main/2 --
-sha256:3c64816d7023cc9f1709ec6c0eff9497
+sha256:f3e9ede156c91997d2ad573a6b42c382
 {
   "results": [
     {
@@ -291,7 +291,7 @@ sha256:3c64816d7023cc9f1709ec6c0eff9497
   ]
 }
 -- testrun/win32/go/app.sngl/main/1 --
-sha256:f3cab48c1e71044b836767f25bdb9723
+sha256:7592323f6350fd62fd6e968be44b96f4
 {
   "results": [
     {
@@ -321,7 +321,7 @@ sha256:f3cab48c1e71044b836767f25bdb9723
   ]
 }
 -- testrun/win32/go/app.sngl/main/2 --
-sha256:7c6895a0b08e4bb4946609301f6db341
+sha256:6b8712373e038c09b030f8d714242672
 {
   "results": [
     {
@@ -351,7 +351,7 @@ sha256:7c6895a0b08e4bb4946609301f6db341
   ]
 }
 -- testrun/win32/go/app.sngl/main/3 --
-sha256:90dfdb8276c19f2cd1965b2dbe99214a
+sha256:3dcafc737991fc978979adb9c6febaad
 {
   "results": [
     {
