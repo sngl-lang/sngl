@@ -1110,6 +1110,11 @@ func markGenName(m *mark) error {
 	}
 	comp.Gen.TargetName = name
 	comp.Gen.TargetLanguage = m.args.String("language")
+	// `true` is a name the library declares, and a mark's argument is read
+	// as it is written.
+	if id, ok := m.args.Expr("library").(*ast.IdentExpr); ok {
+		comp.Gen.Library = id.Name == "true"
+	}
 	return nil
 }
 

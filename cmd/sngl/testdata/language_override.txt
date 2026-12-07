@@ -19,7 +19,7 @@ grep 'go x' out_fg/model.go
 
 # Neither: the declaration's own body.
 sngl generate --platform android -o out_ak app.sngl
-grep 'default x' out_ak/MainScreen.kt
+grep 'default x' out_ak/app/src/main/java/test/sngl/app/MainScreen.kt
 
 # Two implementations for one target are two answers to a question with one,
 # on either axis.
@@ -72,5 +72,5 @@ app(title="t") {
     Badge(value="x")
 }
 -- testrun/gobuild/out_hg/1 --
-sha256:de4afa29b78776453a792f93adde41c6
+sha256:12838532110e03cfb1d6fbc44679137a
 {}

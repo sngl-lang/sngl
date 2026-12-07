@@ -24,5 +24,6 @@ go generate ./examples/todo/
 sngl check examples/todo/todo.sngl
 ```
 
-`todo.sngl` also declares html, fyne, and android targets in its `output`
-block, so the same source builds for those with `sngl generate --platform <name>`.
+`todo.sngl` writes its window in a `go.library`: Go another program links,
+which is the package it names and has no `main()` of its own. `main.go` is the
+program, and starts it.

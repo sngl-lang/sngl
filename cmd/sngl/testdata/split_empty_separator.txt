@@ -16,8 +16,8 @@ stdout '2 tests, 0 failures'
 
 # The Kotlin emitter goes through a helper rather than the built-in.
 sngl generate --platform android -o a app.sngl
-grep '_snglSplit\(' a/MainScreen.kt
-! grep '\.split\(""\)' a/MainScreen.kt
+grep '_snglSplit\(' a/app/src/main/java/test/sngl/app/MainScreen.kt
+! grep '\.split\(""\)' a/app/src/main/java/test/sngl/app/MainScreen.kt
 
 -- app.sngl --
 import . "sngl:ui"

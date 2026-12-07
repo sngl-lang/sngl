@@ -405,6 +405,7 @@ func (c *checker) collectArtifacts(body []ir.Stmt) {
 			Options:  outputOptions([]*ir.Component{OutputNode(), langComp, platComp}, nodes...),
 			Node:     node,
 			Host:     host,
+			Library:  comp.Gen.Library,
 		}
 		for i := range host.Handlers {
 			if host.Handlers[i].Name == "run" {

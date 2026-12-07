@@ -8,7 +8,7 @@ exists all/model.go all/index.html
 sngl generate -q --target tui -o tui app.sngl
 exists tui/model.go
 ! exists tui/index.html
-grep '^package counter$' tui/model.go
+grep '^package main$' tui/model.go
 
 sngl generate -q --target web,tui -o both app.sngl
 exists both/model.go both/index.html
@@ -36,7 +36,7 @@ import html "sngl:platform/html"
 import ui "sngl:ui"
 
 go.binary #tui(name="counter") {
-    bubbletea.program(package="counter") {
+    bubbletea.program {
         Counter()
     }
 }

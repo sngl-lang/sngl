@@ -13,8 +13,8 @@ stderr 'build this program with --lang kotlin'
 
 # The Kotlin half is unaffected.
 sngl generate --platform=android --out=ok app.sngl
-exists ok/MainScreen.kt
-grep 'drawRect' ok/MainScreen.kt
+exists ok/app/src/main/java/test/sngl/app/MainScreen.kt
+grep 'drawRect' ok/app/src/main/java/test/sngl/app/MainScreen.kt
 
 # And a program with no canvas still builds under --lang go, which is what says
 # the refusal is about the drawing and not about the language.

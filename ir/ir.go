@@ -1888,6 +1888,9 @@ type Output struct {
 	// output block's pair, and in a build, whose body is that content.
 	Node *NodeInst `json:"-"`
 	Host *NodeInst `json:"-"`
+	// Library says the artifact is `#[gen.name(…, library=true)]`: a build
+	// of it has no entry.
+	Library bool `json:",omitempty"`
 }
 
 // BuildBody is the statements a build of pkg for out renders. What is written

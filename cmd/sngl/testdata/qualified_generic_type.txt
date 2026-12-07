@@ -31,9 +31,6 @@ import ui "sngl:ui"
 struct Holder[T any] {
     item T
 }
-
-ui.window {
-}
 -- main.sngl --
 import . "sngl:ui"
 import b "box"
@@ -55,9 +52,6 @@ import ui "sngl:ui"
 struct Holder[T any] {
     item T
 }
-
-ui.window {
-}
 -- lit/main.sngl --
 import . "sngl:ui"
 import b "box"
@@ -75,9 +69,6 @@ import ui "sngl:ui"
 
 struct Plain {
     n int
-}
-
-ui.window {
 }
 -- arity/main.sngl --
 import . "sngl:ui"

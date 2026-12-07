@@ -155,8 +155,13 @@ func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o
 	if target.Options == nil {
 		target.Options = &ir.StructLit{}
 	}
-	if o.Main {
+	// A root the program writes is a program: an artifact is the binary, the
+	// site or the app a build makes, so it has its entry whichever command
+	// asked for it.
+	if o.Main || target.Output != nil && target.Output.Node != nil && !target.Output.Library {
 		codegen.SetOptionField(target.Options, "main", true)
+	}
+	if o.Main {
 		codegen.SetOptionField(target.Options, "executable", true)
 	}
 	if _, ok := codegen.OptionField(target.Options, "projectDir"); !ok {

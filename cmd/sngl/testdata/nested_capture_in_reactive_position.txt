@@ -23,7 +23,7 @@ stderr 'reads the state of the body it is declared in and is instantiated inside
 # composable of its own, with `picked` remembered per row; bubbletea, which
 # keeps no state of an instance's own, splices it with a cell per row.
 sngl generate --platform android --out out3a nocapture.sngl
-grep 'var picked by remember' out3a/MainScreen.kt
+grep 'var picked by remember' out3a/app/src/main/java/test/sngl/app/MainScreen.kt
 sngl generate --platform bubbletea --out out3 nocapture.sngl
 grep 'picked__inst[0-9]+ +map\[string\]bool' out3/model.go
 

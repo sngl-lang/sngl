@@ -17,7 +17,7 @@ stderr 'which gtk4/c cannot yet'
 sngl generate --platform=bubbletea -o out app.sngl
 
 sngl generate --platform=android -o out app.sngl
-exists out/SnglSql.kt
+exists out/app/src/main/java/test/sngl/app/SnglSql.kt
 
 sngl generate --platform=bubbletea -o out2 pg.sngl
 

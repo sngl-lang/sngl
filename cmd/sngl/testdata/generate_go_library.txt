@@ -1,0 +1,34 @@
+# A `go.binary` is a program: `sngl generate` writes it as package main with
+# its func main(), as `sngl build` does. Go a program of its own links is a
+# `go.library`, which is the package it names and has no entry.
+
+sngl generate -q --target app --out=bin app.sngl
+grep '^package main$' bin/model.go
+grep '^func main\(\)' bin/model.go
+
+sngl generate -q --target lib --out=lib app.sngl
+grep '^package widgets$' lib/model.go
+! grep '^func main\(\)' lib/model.go
+
+-- app.sngl --
+import fyne "sngl:platform/fyne"
+import go "sngl:language/go"
+import ui "sngl:ui"
+
+go.binary #app {
+    fyne.app {
+        Hi
+    }
+}
+
+go.library #lib(package="widgets") {
+    fyne.app {
+        Hi
+    }
+}
+
+component Hi ui.surface {
+    ui.window(title="Hi") {
+        ui.text(value="hi")
+    }
+}

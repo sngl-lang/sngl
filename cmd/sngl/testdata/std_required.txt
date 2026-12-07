@@ -197,9 +197,6 @@ import . "sngl:ui"
 component helper() node {
     text(value="private")
 }
-
-window {
-}
 -- aliased.sngl --
 import ui "sngl:ui"
 

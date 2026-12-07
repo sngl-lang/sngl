@@ -56,9 +56,6 @@ struct Style {
 func make() Style {
     return Style{y = 5}
 }
-
-ui.window {
-}
 -- direct/main.sngl --
 import . "sngl:ui"
 import sub "../sub"

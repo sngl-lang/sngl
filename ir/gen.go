@@ -29,6 +29,9 @@ type GenCaps struct {
 	// TargetLanguage is the language an artifact that is its own host is
 	// built in, where TargetName is its platform (`android.app`).
 	TargetLanguage string `json:",omitempty"`
+	// Library says an artifact is code another program links rather than a
+	// program, so a build of it writes no entry (`go.library`).
+	Library bool `json:",omitempty"`
 	// Native is `#[gen.native]`: the key the Go generator of this target was
 	// registered under, empty for a target with none.
 	Native string `json:",omitempty"`

@@ -16,40 +16,40 @@ sngl generate --platform=android --out=out app.sngl
 # handler reads. Its `value` is one-way, so the field shows a remembered cell
 # of its own that starts at `notes`, and the callback writes the cell before
 # the handler writes `notes`.
-grep 'var value__inst0 by remember \{ mutableStateOf\(notes\) \}' out/MainScreen.kt
-grep 'value__inst0 = v$' out/MainScreen.kt
-grep 'notes = v$' out/MainScreen.kt
+grep 'var value__inst0 by remember \{ mutableStateOf\(notes\) \}' out/app/src/main/java/test/sngl/app/MainScreen.kt
+grep 'value__inst0 = v$' out/app/src/main/java/test/sngl/app/MainScreen.kt
+grep 'notes = v$' out/app/src/main/java/test/sngl/app/MainScreen.kt
 
 # toggle puts the Switch before its label. A call site that binds nothing
 # leaves the toggle a cell of its own, which Compose's report writes.
-grep 'var checked__inst0 by remember \{ mutableStateOf\(flag\) \}' out/MainScreen.kt
-grep 'Switch\(checked = checked__inst0, onCheckedChange = \{ on ->' out/MainScreen.kt
-grep 'checked__inst0 = on$' out/MainScreen.kt
-grep 'Text\(text = "Wifi", modifier = Modifier\)' out/MainScreen.kt
+grep 'var checked__inst0 by remember \{ mutableStateOf\(flag\) \}' out/app/src/main/java/test/sngl/app/MainScreen.kt
+grep 'Switch\(checked = checked__inst0, onCheckedChange = \{ on ->' out/app/src/main/java/test/sngl/app/MainScreen.kt
+grep 'checked__inst0 = on$' out/app/src/main/java/test/sngl/app/MainScreen.kt
+grep 'Text\(text = "Wifi", modifier = Modifier\)' out/app/src/main/java/test/sngl/app/MainScreen.kt
 
 # A two-way `:checked` binding reaches the same callback: the write-back is the
 # binding's, injected into the lambda because the lambda is what reports the
 # change, and it writes the state Compose reported rather than toggling it.
-grep 'Checkbox\(checked = flag, onCheckedChange = \{' out/MainScreen.kt
-grep 'flag = on$' out/MainScreen.kt
+grep 'Checkbox\(checked = flag, onCheckedChange = \{' out/app/src/main/java/test/sngl/app/MainScreen.kt
+grep 'flag = on$' out/app/src/main/java/test/sngl/app/MainScreen.kt
 
 # modal renders its title, and @close is the Dialog's dismiss callback.
-grep 'Text\(text = "Howdy", modifier = Modifier\)' out/MainScreen.kt
-grep 'onDismissRequest = \{' out/MainScreen.kt
-grep 'open = false' out/MainScreen.kt
+grep 'Text\(text = "Howdy", modifier = Modifier\)' out/app/src/main/java/test/sngl/app/MainScreen.kt
+grep 'onDismissRequest = \{' out/app/src/main/java/test/sngl/app/MainScreen.kt
+grep 'open = false' out/app/src/main/java/test/sngl/app/MainScreen.kt
 
 # `args` carries an argument whose value has no SNGL spelling.
-grep 'Row\(modifier = Modifier\.safeDrawingPadding\(\), verticalAlignment = Alignment.CenterVertically\) \{' out/MainScreen.kt
-grep 'Surface\(shape = MaterialTheme\.shapes\.medium\) \{' out/MainScreen.kt
+grep 'Row\(modifier = Modifier\.safeDrawingPadding\(\), verticalAlignment = Alignment.CenterVertically\) \{' out/app/src/main/java/test/sngl/app/MainScreen.kt
+grep 'Surface\(shape = MaterialTheme\.shapes\.medium\) \{' out/app/src/main/java/test/sngl/app/MainScreen.kt
 
 # A program can pass its own lambda to an intrinsic directly; the parameter
 # names in the emitted Kotlin are the ones it wrote.
-grep 'Switch\(checked = flag, modifier = Modifier\.safeDrawingPadding\(\), onCheckedChange = \{ v ->' out/MainScreen.kt
-grep 'flag = v' out/MainScreen.kt
+grep 'Switch\(checked = flag, modifier = Modifier\.safeDrawingPadding\(\), onCheckedChange = \{ v ->' out/app/src/main/java/test/sngl/app/MainScreen.kt
+grep 'flag = v' out/app/src/main/java/test/sngl/app/MainScreen.kt
 
 # A func-typed prop on a component of the program's own takes a lambda the same
 # way. The void one works: onTap's body lands where it is called.
-grep 'label = "hi!"' out/MainScreen.kt
+grep 'label = "hi!"' out/app/src/main/java/test/sngl/app/MainScreen.kt
 
 # The value-returning one does not, and this is what #124 is about. `decorate`
 # is emitted as an immediately-invoked lambda whose parameter carries no type,
@@ -63,7 +63,7 @@ grep 'label = "hi!"' out/MainScreen.kt
 # correct fix: type the parameter, or fold the call, since both operands are
 # constant here.
 stop 'see #124: a value-returning func prop emits Kotlin that does not compile'
-! grep 'Text\(text = \{ s -> \(s \+ "!"\) \}\("hi"\)' out/MainScreen.kt
+! grep 'Text\(text = \{ s -> \(s \+ "!"\) \}\("hi"\)' out/app/src/main/java/test/sngl/app/MainScreen.kt
 
 -- app.sngl --
 import . "sngl:ui"

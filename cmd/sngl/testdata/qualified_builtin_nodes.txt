@@ -116,9 +116,6 @@ import . "sngl:time"
 component timer() node {
     text(value="from widgets")
 }
-
-window {
-}
 -- shadowed.sngl --
 import html "sngl:platform/html"
 import w "widgets"

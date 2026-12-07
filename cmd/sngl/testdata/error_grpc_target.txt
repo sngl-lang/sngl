@@ -15,7 +15,7 @@ stderr 'which gtk4/c cannot yet'
 sngl generate --platform=bubbletea -o out app.sngl
 
 sngl generate --platform=android -o out app.sngl
-exists out/SnglGrpc.kt out/SnglProto.kt
+exists out/app/src/main/java/test/sngl/app/SnglGrpc.kt out/app/src/main/java/test/sngl/app/SnglProto.kt
 
 ! sngl generate --platform=html -o out2 queue.sngl
 stderr 'the program makes an async.queue, which html/none cannot yet: only the Go targets and android can'

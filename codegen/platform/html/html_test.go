@@ -171,28 +171,6 @@ func TestFixtures(t *testing.T) {
 	}
 }
 
-func TestTodoApp(t *testing.T) {
-	html := generateHTML(t, "../../../examples/todo/todo.sngl")
-
-	checks := []string{
-		"<!DOCTYPE html>",
-		"state = {",
-		"state.todos",
-		"state.newTodo",
-		`function status(`,
-		`function Todo(`,
-		"function String(v)",
-		"document.",
-		"addEventListener",
-		"push(",
-	}
-	for _, check := range checks {
-		if !strings.Contains(html, check) {
-			t.Errorf("missing expected content: %q\n\ngenerated:\n%s", check, html)
-		}
-	}
-}
-
 func TestFullExample(t *testing.T) {
 	html := generateHTML(t, "../../../testdata/full_example.sngl")
 
@@ -209,25 +187,6 @@ func TestFullExample(t *testing.T) {
 		if !strings.Contains(html, check) {
 			t.Errorf("missing expected content: %q\n\ngenerated:\n%s", check, html)
 		}
-	}
-}
-
-func TestJSStateAndUpdaters(t *testing.T) {
-	html := generateHTML(t, "../../../examples/todo/todo.sngl")
-
-	checks := []string{
-		"state.todos",
-		"state.newTodo",
-		"addEventListener",
-	}
-	for _, check := range checks {
-		if !strings.Contains(html, check) {
-			t.Errorf("missing expected content: %q\n\ngenerated:\n%s", check, html)
-		}
-	}
-	// Setters should NOT be emitted for fields without triggers/timers
-	if strings.Contains(html, "$get_") {
-		t.Error("unexpected getter function in output")
 	}
 }
 

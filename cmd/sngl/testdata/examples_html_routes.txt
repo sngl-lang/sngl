@@ -19,5 +19,3 @@ sngl generate --platform html --lang go -o $WORK/out/pokedex ./examples/pokedex
 exists $WORK/out/pokedex/server.go
 sngl generate --platform html --lang go -o $WORK/out/showcase ./examples/showcase
 exists $WORK/out/showcase/server.go
-sngl generate --platform html --lang go -o $WORK/out/todo ./examples/todo
-exists $WORK/out/todo/server.go

@@ -28,9 +28,6 @@ struct Pt {
     x int = 0
     y int = 0
 }
-
-ui.window {
-}
 -- sub/b.sngl --
 // Every one of these names Pt from a.sngl: a struct field's type, a
 // parameter's type, and a body expression.
@@ -43,6 +40,3 @@ struct Line {
 func dist(a Pt) => a.x
 
 func origin() => Pt{x = 0, y = 0}
-
-ui.window {
-}

@@ -75,6 +75,3 @@ component element(tag string) node {
 component box(label string) node {
     text(value = label)
 }
-
-window {
-}

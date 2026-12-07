@@ -51,16 +51,10 @@ struct Pair {
     x int = 0
     op Op = Op.add
 }
-
-ui.window {
-}
 -- pkg/consts.sngl --
 import ui "sngl:ui"
 
 const LIMIT = 7
-
-ui.window {
-}
 -- pkg/funcs.sngl --
 import ui "sngl:ui"
 
@@ -68,17 +62,11 @@ func twice(n int) => n * 2
 
 // Names a type from types.sngl and a const from consts.sngl.
 func widened(p Pair) => p.x + LIMIT
-
-ui.window {
-}
 -- pkg/views.sngl --
 import . "sngl:ui"
 
 component Badge(label = "") node {
     text(value=label)
-}
-
-window {
 }
 -- leak/app.sngl --
 import . "sngl:ui"
@@ -100,17 +88,11 @@ component Panel node {
         draw.rect(x=0.0, y=0.0, w=10.0, h=10.0, style=draw.Style{fill=#000000})
     }
 }
-
-window {
-}
 -- leak/gfx/types.sngl --
 import . "sngl:ui"
 
 component Sneaky node {
     draw.canvas(width=10px, height=10px) {}
-}
-
-window {
 }
 -- twice/app.sngl --
 import . "sngl:ui"
@@ -129,17 +111,11 @@ app {
 import ui "sngl:ui"
 
 enum Op { none, add }
-
-ui.window {
-}
 -- twice/user/user.sngl --
 import "../shared"
 import ui "sngl:ui"
 
 func describe(o shared.Op) => o == shared.Op.add ? "add" : "none"
-
-ui.window {
-}
 -- nested/app.sngl --
 import . "sngl:ui"
 import "./outer"
@@ -156,13 +132,7 @@ import "../inner"
 import ui "sngl:ui"
 
 func label() => inner.NAME
-
-ui.window {
-}
 -- nested/inner/inner.sngl --
 import ui "sngl:ui"
 
 const NAME = "inner"
-
-ui.window {
-}

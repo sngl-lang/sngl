@@ -133,26 +133,17 @@ struct Box {
 func Box._secret(b Box) => 42
 
 func Box.Shown(b Box) => 1
-
-window {
-}
 -- other/lib.sngl --
 import . "sngl:ui"
 
 struct Box {
     other int = 0
 }
-
-window {
-}
 -- mycolor/lib.sngl --
 import ui "sngl:ui"
 
 struct color {
     tag string = "mine"
-}
-
-ui.window {
 }
 -- private_field.sngl --
 import . "sngl:ui"
@@ -289,9 +280,6 @@ struct int {
 }
 
 enum option { first, second }
-
-window {
-}
 -- shadows_builtin_scalar.sngl --
 import . "sngl:ui"
 import . "shadowers"
@@ -322,30 +310,18 @@ app {
 import . "sngl:ui"
 
 func Greet() => "from A"
-
-window {
-}
 -- pb/lib.sngl --
 import . "sngl:ui"
 
 func Greet() => "from B"
-
-window {
-}
 -- pc/lib.sngl --
 import . "sngl:ui"
 
 const LIMIT = 1
-
-window {
-}
 -- pd/lib.sngl --
 import . "sngl:ui"
 
 const LIMIT = 2
-
-window {
-}
 -- dup_dot_func.sngl --
 import . "sngl:ui"
 import . "pa"
@@ -442,9 +418,6 @@ struct Box {
 }
 
 enum Mode { A, _B }
-
-window {
-}
 -- private_literal.sngl --
 import . "sngl:ui"
 import b "boxes"

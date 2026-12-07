@@ -61,5 +61,5 @@ app(title=pages.current.title) {
     }
 }
 -- testrun/gobuild/.../1 --
-sha256:1621cbb8be1d04d3b7a3277b9bed54af
+sha256:807ba5eb360d6ecb82861f504cf9c878
 {}

@@ -81,6 +81,3 @@ component Panel(lit = false) node {
         }
     }
 }
-
-window {
-}

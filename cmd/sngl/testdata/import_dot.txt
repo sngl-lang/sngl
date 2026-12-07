@@ -81,9 +81,6 @@ struct Card {
 func Greet(who string) => "hello " + who
 
 func _helper() => "internal"
-
-window {
-}
 -- main.sngl --
 import . "sngl:ui"
 import . "widgets"
@@ -192,9 +189,6 @@ app {
 import . "sngl:ui"
 
 func greet() => "local package named std"
-
-window {
-}
 -- badext.sngl --
 import sngl "sngl:ui"
 
@@ -214,9 +208,6 @@ import . "sngl:ui"
 
 struct Card {
     subtitle string = ""
-}
-
-window {
 }
 -- ambiguous.sngl --
 import . "sngl:ui"
