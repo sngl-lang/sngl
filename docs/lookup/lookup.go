@@ -829,9 +829,8 @@ func stdlibPackageDocs(pkgs ...string) (*checker.PackageDocs, []ast.Stmt) {
 	for _, pkg := range pkgs {
 		// PackageSource, not the two halves separately: a mark is read off the
 		// loaded IR and its declaration is then found here by pointer, and two
-		// parses of one file never share one. Reading a target's provided
-		// source fresh is why the #[options] struct of every target package
-		// was classified as an ordinary user type.
+		// parses of one file never share one, so a declaration read from a
+		// fresh parse of a target's source loses every mark it carries.
 		src := checker.PackageSource(pkg)
 		docs = append(docs, src...)
 		if p := packageProse(src); p != "" {

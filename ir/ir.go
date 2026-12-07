@@ -1858,10 +1858,6 @@ type EventHandler struct {
 // It is a projection of the root's component tree and not the tree
 // itself: Options is the shared, language and platform options flattened
 // into the one record a build reads, which is what every consumer wants.
-// LangComp and
-// PlatComp are the two nodes it came from, kept so ir.Convert can put each
-// option back at the level it was written -- a target's own props are the only
-// record of which level that is.
 type Output struct {
 	// Frozen says the checked package holds it, shared by every build
 	// (FreezeShared). A build's copy is not.
@@ -1870,8 +1866,6 @@ type Output struct {
 	Lang     string
 	Platform string
 	Options  *StructLit
-	LangComp *Component `json:"-"`
-	PlatComp *Component `json:"-"`
 	// Run is the `@run` handler written on the platform's node, when the
 	// platform declares one and the program wrote it: the process start,
 	// wrapped. The build makes it the package's Run function.

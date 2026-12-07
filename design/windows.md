@@ -628,5 +628,4 @@ answer, and only a caller holding the whole registry may claim it
 registers itself while its fixtures name five other targets: that is a build the
 check does not have rather than a name nobody serves, and from a partial
 registry the two are indistinguishable. Everyone else gets a stand-in node with
-the right family and no schema, which is the tolerance `mergedOptions` returning
-nil used to give per lookup.
+the right family and no schema.

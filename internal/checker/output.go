@@ -277,8 +277,6 @@ func (c *checker) collectArtifacts(body []ir.Stmt) {
 			Name:     node.ID,
 			Lang:     lang,
 			Platform: plat,
-			LangComp: langComp,
-			PlatComp: platComp,
 			Options:  outputOptions([]*ir.Component{OutputNode(), langComp, platComp}, nodes...),
 			Node:     node,
 			Host:     host,
@@ -386,8 +384,6 @@ func (c *checker) collectApps() {
 				Name:     node.ID,
 				Lang:     lang,
 				Platform: plat,
-				LangComp: langComp,
-				PlatComp: platComp,
 				Options:  outputOptions([]*ir.Component{OutputNode(), langComp, platComp}, nodes...),
 				Node:     node,
 			}

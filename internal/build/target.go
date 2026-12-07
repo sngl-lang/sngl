@@ -50,9 +50,8 @@ func SelectedTargets(lang, plat string) []ir.StaticTarget {
 	return []ir.StaticTarget{{Platform: plat, Language: lang}}
 }
 
-// ResolveLangPlat completes a partial selection. A platform alone takes its
-// first supported language; a language alone is an error, since nothing says
-// what to generate for.
+// ResolveLangPlat completes a selection: a platform named alone takes its
+// first supported language.
 func ResolveLangPlat(cliLang, cliPlat string) (string, string, error) {
 	if cliPlat != "" && cliLang == "" {
 		plat := codegen.LookupPlatform(cliPlat)
@@ -64,9 +63,6 @@ func ResolveLangPlat(cliLang, cliPlat string) (string, string, error) {
 			return "", "", fmt.Errorf("platform %q has no supported languages", cliPlat)
 		}
 		return langs[0], cliPlat, nil
-	}
-	if cliLang != "" && cliPlat == "" {
-		return "", "", fmt.Errorf("a language is built for a platform: name one with --platform")
 	}
 	return cliLang, cliPlat, nil
 }
