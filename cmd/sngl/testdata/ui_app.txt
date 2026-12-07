@@ -11,10 +11,6 @@ grep '<title>Counter</title>' web/index.html
 sngl generate -q --platform gtk4 -o desktop app.sngl
 exists desktop/main.go
 
-# The platform's other language is the command line's to choose.
-sngl generate -q --platform gtk4 --lang c -o desktopc app.sngl
-exists desktopc/main.c
-
 # There is no default platform.
 ! sngl generate -q -o none app.sngl
 stderr 'a ui.app is built for the platform --platform names, and none is named \(available: \[android bubbletea fyne gtk4 html none win32\]\)'

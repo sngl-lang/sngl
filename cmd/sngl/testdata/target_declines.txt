@@ -52,34 +52,46 @@ stderr 'makes a view''s calls as the program runs, where a static site makes the
 sngl generate --platform=html --out=ok md.sngl
 
 # An intrinsic the language the call is written in has no implementation of.
-! sngl generate --lang=c --platform=win32 --out=bad clock.sngl
-stderr 'clock.sngl:8:\d+: intrinsic time.now has no c implementation'
-! sngl generate --lang=c --platform=gtk4 --out=bad between.sngl
-stderr 'between.sngl:8:\d+: intrinsic time.between has no c implementation'
+! sngl generate --target cwin32 --out=bad clock.sngl
+stderr 'clock.sngl:12:\d+: intrinsic time.now has no c implementation'
+! sngl generate --target cgtk4 --out=bad between.sngl
+stderr 'between.sngl:12:\d+: intrinsic time.between has no c implementation'
 # The Go build implements gRPC, and html's handlers are JavaScript.
 ! sngl generate --out=bad grpc.sngl
 stderr 'grpc.sngl:19:\d+: intrinsic grpc.call has no js implementation'
 
 -- clock.sngl --
+import win32 "sngl:platform/win32"
+import c "sngl:language/c"
 import ui "sngl:ui"
 import time "sngl:time"
 
 var at = ""
 
-ui.app {
-    ui.button(text=at, @click {
-        at = string(time.now() == time.now())
-    })
+c.binary #cwin32 {
+    win32.app {
+        ui.window {
+            ui.button(text=at, @click {
+                at = string(time.now() == time.now())
+            })
+        }
+    }
 }
 -- between.sngl --
+import gtk4 "sngl:platform/gtk4"
+import c "sngl:language/c"
 import ui "sngl:ui"
 import time "sngl:time"
 
 var a time.datetime = "2024-01-15T10:30:00+05:00"
 var b time.datetime = "2024-01-15T10:31:00+05:00"
 
-ui.app {
-    ui.text(value=string(int(time.between(a, b) / 1s)))
+c.binary #cgtk4 {
+    gtk4.app {
+        ui.window {
+            ui.text(value=string(int(time.between(a, b) / 1s)))
+        }
+    }
 }
 -- grpc.sngl --
 import go "sngl:language/go"

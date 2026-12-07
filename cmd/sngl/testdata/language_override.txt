@@ -4,7 +4,7 @@
 # what a target neither overrides gets.
 
 # The platform override, on a build whose language is overridden too.
-sngl generate --platform html --lang go -o out_hg app.sngl
+sngl generate --target server -o out_hg app.sngl
 grep 'html x' out_hg/server.go
 ! grep 'go x' out_hg/server.go
 
@@ -52,6 +52,14 @@ app(title="t") {
     Badge(value="x")
 }
 
+go.binary #server {
+    html.server {
+        window(title="t") {
+            Badge(value="x")
+        }
+    }
+}
+
 -- dup_language.sngl --
 import . "sngl:ui"
 import "sngl:language/go"
@@ -72,5 +80,5 @@ app(title="t") {
     Badge(value="x")
 }
 -- testrun/gobuild/out_hg/1 --
-sha256:12838532110e03cfb1d6fbc44679137a
+sha256:9933558c045c1f9618ae2cd9d9acf210
 {}

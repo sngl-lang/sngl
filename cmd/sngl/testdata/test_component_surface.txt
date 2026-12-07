@@ -31,7 +31,7 @@ stdout '12 tests, 0 failures'
 sngl test --platform=fyne app.sngl
 stdout '12 tests, 0 failures'
 
-[gtk4] sngl test --platform=gtk4 --language=go app.sngl
+[gtk4] sngl test --platform=gtk4 app.sngl
 [gtk4] stdout '12 tests, 0 failures'
 
 sngl test --platform=html app.sngl

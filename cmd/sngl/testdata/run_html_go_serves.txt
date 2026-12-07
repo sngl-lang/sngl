@@ -3,7 +3,7 @@
 # server.go: a page whose href is a pattern is answered, which a static site
 # cannot do.
 
-serve run --platform html --lang go --opt listen=127.0.0.1:0 app.sngl
+serve run --target server --opt listen=127.0.0.1:0 app.sngl
 fetch $URL/
 stdout '<!DOCTYPE html>'
 stdout 'the home page'
@@ -12,6 +12,8 @@ fetch $URL/p/x
 stdout 'a pattern page'
 
 -- app.sngl --
+import html "sngl:platform/html"
+import go "sngl:language/go"
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
 
@@ -19,13 +21,17 @@ struct Pkg {
     name string
 }
 
-ui.app {
-    nav.stack {
-        nav.page #pattern(href=`/p/{name}`, title="Pattern", params=Pkg{name="x"}) {
-            ui.text(value="a pattern page")
-        }
-        nav.page #home(href="/", title="Home") {
-            ui.text(value="the home page")
+go.binary #server {
+    html.server {
+        ui.window {
+            nav.stack {
+                nav.page #pattern(href=`/p/{name}`, title="Pattern", params=Pkg{name="x"}) {
+                    ui.text(value="a pattern page")
+                }
+                nav.page #home(href="/", title="Home") {
+                    ui.text(value="the home page")
+                }
+            }
         }
     }
 }

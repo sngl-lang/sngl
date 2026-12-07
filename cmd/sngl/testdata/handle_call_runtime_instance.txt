@@ -22,7 +22,7 @@ sngl generate --platform bubbletea -o tea p.sngl
 # own but not the one a wrapper of passImplicitState holds for the query it
 # moved (Wraps).
 sngl generate --platform gtk4 -o twice twice.sngl
-sngl generate --platform html --lang go -o twice-html twice.sngl
+sngl generate --target server -o twice-html twice.sngl
 sngl generate --platform gtk4 -o named named.sngl
 
 -- p.sngl --
@@ -78,6 +78,8 @@ ui.app {
 }
 
 -- twice.sngl --
+import html "sngl:platform/html"
+import go "sngl:language/go"
 import async "sngl:async"
 import ui "sngl:ui"
 
@@ -100,6 +102,14 @@ component both ui.node {
 
 ui.app {
     both
+}
+
+go.binary #server {
+    html.server {
+        ui.window {
+            both
+        }
+    }
 }
 
 -- named.sngl --

@@ -26,10 +26,12 @@ stdout '^ok +3 tests, 0 failures$'
 sngl test --platform=android app.sngl
 stdout '^ok +3 tests, 0 failures$'
 
-sngl generate --platform=html --lang=go --out=html app.sngl
+sngl generate --target server --out=html app.sngl
 exists html/server.go
 
 -- app.sngl --
+import html "sngl:platform/html"
+import go "sngl:language/go"
 import test "sngl:test"
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
@@ -90,6 +92,14 @@ func testAPageBelowStartsAtItsParams(t test.Test, c library) {
 
 ui.app(title="Library") {
     library()
+}
+
+go.binary #server {
+    html.server {
+        ui.window(title="Library") {
+            library()
+        }
+    }
 }
 -- testrun/android/kotlin/app.sngl/library/1 --
 sha256:6b272b453b014115c11d28637ef53ca1

@@ -10,9 +10,9 @@ sngl check sngl:platform/gtk4
 
 # A program reaches a widget, and a GIR action on it, through the import, in
 # both languages: Go through the platform's wrappers, C directly.
-sngl generate --platform=gtk4 --opt gir=builtin --out=out app.sngl
+sngl generate --target gogtk4 --opt gir=builtin --out=out app.sngl
 grep 'cgo\.GtkProgressBarPulse' out/main.go
-sngl generate --platform=gtk4 --lang=c --opt gir=builtin --out=outc app.sngl
+sngl generate --target cgtk4 --opt gir=builtin --out=outc app.sngl
 grep 'gtk_progress_bar_pulse' outc/main.c
 
 # The platform's own widget, and its action, through the wrapper.
@@ -1081,13 +1081,30 @@ c.binary #cgtk4 {
 </repository>
 
 -- app.sngl --
+import go "sngl:language/go"
+import gtk4 "sngl:platform/gtk4"
+import c "sngl:language/c"
 import gtk "gir:Gtk-4.0"
 import ui "sngl:ui"
 import time "sngl:time"
 
-ui.app {
-    gtk.GtkProgressBar #bar(fraction=0.0) {}
-    time.timer(interval=100ms, @tick { bar.pulse() })
+component shell ui.surface {
+    ui.window {
+        gtk.GtkProgressBar #bar(fraction=0.0) {}
+        time.timer(interval=100ms, @tick { bar.pulse() })
+    }
+}
+
+go.binary #gogtk4 {
+    gtk4.app {
+        shell
+    }
+}
+
+c.binary #cgtk4 {
+    gtk4.app {
+        shell
+    }
 }
 -- own.sngl --
 import gtk4 "sngl:platform/gtk4"

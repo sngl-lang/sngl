@@ -61,7 +61,7 @@ cmp stdout win32.txt
 # is the one the server half needs: its functions are Go, which emits no type
 # parameter, while a page script is JavaScript, which does -- which is why
 # GenericComponents is held: a component built at run time is the page's.
-sngl dump --stage lowered --lang go --platform html --list main.sngl
+sngl dump --stage lowered --target server --list main.sngl
 stdout '^caps: Toggle,Ternary,Lambda,Ref,Unit,Enum,AsyncCalls,Computed,ListLambdas,Declarative,InstanceState,InsertBefore,InlineSlots,Navigation,GenericComponents,Match,UnreadLocals,StructComponents,StdlibContextParam,Canvas,ReactiveCanvas,NavigationHrefs$'
 stdout ' → SlotChildInstances → '
 stdout ' → CallDefaults → TestAnswer → Monomorphize → '
@@ -85,6 +85,8 @@ stdout ' → Navigation → '
 ! sngl dump --stage lowered --platform bubbletea --after NoBogus main.sngl
 
 -- main.sngl --
+import html "sngl:platform/html"
+import go "sngl:language/go"
 import . "sngl:ui"
 
 component main node {
@@ -93,4 +95,12 @@ component main node {
 
 app {
     main
+}
+
+go.binary #server {
+    html.server {
+        window {
+            main
+        }
+    }
 }

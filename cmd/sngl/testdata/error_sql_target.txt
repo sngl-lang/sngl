@@ -8,10 +8,10 @@ env SNGL_GENCACHE=off
 ! sngl generate --platform=html -o out app.sngl
 stderr 'the program queries a database, which html/none cannot yet: only the Go targets and android can'
 
-! sngl generate --platform=html --lang=go -o out app.sngl
+! sngl generate --target server -o out app.sngl
 stderr 'intrinsic sql.query has no js implementation'
 
-! sngl generate --platform=gtk4 --lang=c -o out app.sngl
+! sngl generate --target cgtk4 -o out app.sngl
 stderr 'which gtk4/c cannot yet'
 
 sngl generate --platform=bubbletea -o out app.sngl
@@ -25,6 +25,10 @@ sngl generate --platform=bubbletea -o out2 pg.sngl
 stderr 'the program queries postgresql, and android/kotlin reaches SQLite alone'
 
 -- app.sngl --
+import html "sngl:platform/html"
+import go "sngl:language/go"
+import gtk4 "sngl:platform/gtk4"
+import c "sngl:language/c"
 import db "sql:./lite/sqlc.yaml"
 import ui "sngl:ui"
 
@@ -41,6 +45,22 @@ component main ui.node {
 
 ui.app {
     main
+}
+
+c.binary #cgtk4 {
+    gtk4.app {
+        ui.window {
+            main
+        }
+    }
+}
+
+go.binary #server {
+    html.server {
+        ui.window {
+            main
+        }
+    }
 }
 -- pg.sngl --
 import db "sql:./pg/sqlc.yaml"

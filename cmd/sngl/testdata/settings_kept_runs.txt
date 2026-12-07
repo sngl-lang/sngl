@@ -23,9 +23,9 @@ stdout '^count 1$'
 
 # C keeps them as Go does, in settings.json under $XDG_CONFIG_HOME/KeptC.
 [!gtk4] skip 'gtk4 needs its development libraries to build'
-sngl run --lang c --platform gtk4 c.sngl
+sngl run --target cgtk4 c.sngl
 stdout '^count 0$'
-sngl run --lang c --platform gtk4 c.sngl
+sngl run --target cgtk4 c.sngl
 stdout '^count 1$'
 
 -- app.sngl --

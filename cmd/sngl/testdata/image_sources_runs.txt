@@ -21,7 +21,7 @@ stdout 'PASS'
 
 # gtk4 draws alike in both languages.
 env SNGL_UPDATE_SNAPSHOTS=
-sngl test --platform=gtk4 --language=c gtk4/app.sngl
+sngl test --target cgtk4 gtk4/app.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 env SNGL_UPDATE_SNAPSHOTS=1
@@ -56,6 +56,8 @@ grep 'circle\(cx=20, cy=20, r=13' none/app.sngl.snapshots/after.sngl
 grep 'file\(' none/app.sngl.snapshots/after.sngl
 
 -- app.sngl --
+import gtk4 "sngl:platform/gtk4"
+import c "sngl:language/c"
 import ui "sngl:ui"
 import draw "sngl:ui/draw"
 import test "sngl:test"
@@ -93,6 +95,14 @@ func testRepaints(t test.Test, c main) {
 ui.app {
     main
 }
+
+c.binary #cgtk4 {
+    gtk4.app {
+        ui.window {
+            main
+        }
+    }
+}
 -- testrun/fyne/go/app.sngl/main/1 --
 sha256:9d99aa044aac485dcb35c51d3c31951a
 {
@@ -108,7 +118,7 @@ sha256:9d99aa044aac485dcb35c51d3c31951a
   }
 }
 -- testrun/gtk4/c/app.sngl/main/1 --
-sha256:4c4b846c6aaadfcc46bc3ac6649c1716
+sha256:4c83f649f6cc329b646aaf6755147774
 {
   "results": [
     {
@@ -118,7 +128,7 @@ sha256:4c4b846c6aaadfcc46bc3ac6649c1716
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:87f80bda148b46169c2adb2c2ca16e0c
+sha256:c1f193f1d7cc7528b48e9d1f70941fb7
 {
   "results": [
     {

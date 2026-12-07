@@ -35,11 +35,11 @@ sngl test --platform=none canvas.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 
-[gtk4] sngl test --platform=gtk4 --language=go app.sngl
+[gtk4] sngl test --platform=gtk4 app.sngl
 [gtk4] stdout 'PASS'
 [gtk4] ! stdout 'FAIL'
 
-[gtk4] sngl test --platform=gtk4 --language=go canvas.sngl
+[gtk4] sngl test --platform=gtk4 canvas.sngl
 [gtk4] stdout 'PASS'
 [gtk4] ! stdout 'FAIL'
 

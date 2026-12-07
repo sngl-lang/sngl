@@ -6,28 +6,30 @@
 [!exec:cc] skip 'C compiler required'
 [!gtk4] skip 'gtk4 development libraries required'
 
-sngl build --platform=gtk4 --lang=c app.sngl -o out
-[toolchain] exists out/app
+sngl build --target cgtk4 app.sngl -o out
+[toolchain] exists out/cgtk4
 
 # A generic component built at run time is copied per type, and its method
 # takes the copy as its `this`, which C names as the record the method is
 # written in.
 
-sngl build --platform=gtk4 --lang=c generic.sngl -o out/generic
-[toolchain] exists out/generic/app
+sngl build --target cgtk4 generic.sngl -o out/generic
+[toolchain] exists out/generic/cgtk4
 
 # An update reactivity places in two bodies is one expression both share, of
 # which NoRef rewrites each read of a box once.
 
-sngl build --platform=gtk4 --lang=c shared.sngl -o out/shared
-[toolchain] exists out/shared/app
+sngl build --target cgtk4 shared.sngl -o out/shared
+[toolchain] exists out/shared/cgtk4
 
 # A page a loop copies is told apart by the indices of its copy, a list.
 
-sngl build --platform=gtk4 --lang=c pages.sngl -o out/pages
-[toolchain] exists out/pages/app
+sngl build --target cgtk4 pages.sngl -o out/pages
+[toolchain] exists out/pages/cgtk4
 
 -- app.sngl --
+import gtk4 "sngl:platform/gtk4"
+import c "sngl:language/c"
 import ui "sngl:ui"
 
 component counter ui.node {
@@ -37,10 +39,16 @@ component counter ui.node {
     })
 }
 
-ui.app(title="count") {
-    counter()
+c.binary #cgtk4 {
+    gtk4.app {
+        ui.window(title="count") {
+            counter()
+        }
+    }
 }
 -- generic.sngl --
+import gtk4 "sngl:platform/gtk4"
+import c "sngl:language/c"
 import ui "sngl:ui"
 
 component show[T any](
@@ -82,18 +90,24 @@ var said = ""
 var shown = true
 var n = 0
 
-ui.app(title="x") {
-    for var i = items {
-        show(xs=[i], w={v=i}, @chose(w) { got = w.v })
-    }
-    for var s = names {
-        show(xs=[s], w={v=s}, @chose(w) { said = w.v })
-    }
-    if shown {
-        held(:value=n, next=4)
+c.binary #cgtk4 {
+    gtk4.app {
+        ui.window(title="x") {
+            for var i = items {
+                show(xs=[i], w={v=i}, @chose(w) { got = w.v })
+            }
+            for var s = names {
+                show(xs=[s], w={v=s}, @chose(w) { said = w.v })
+            }
+            if shown {
+                held(:value=n, next=4)
+            }
+        }
     }
 }
 -- shared.sngl --
+import gtk4 "sngl:platform/gtk4"
+import c "sngl:language/c"
 import ui "sngl:ui"
 
 var n = 1
@@ -165,16 +179,22 @@ var acts = last([
     },
 ])
 
-ui.app(title="t") {
-    ui.text(value="{both(xs, 10)} {both(names, "b")} {e.length} {pad([1])} {fns(1)}")
-    box()
-    ui.button(text="go", @click {
-        n = 2
-        e = blank()
-        acts(1, "s")
-    })
+c.binary #cgtk4 {
+    gtk4.app {
+        ui.window(title="t") {
+            ui.text(value="{both(xs, 10)} {both(names, "b")} {e.length} {pad([1])} {fns(1)}")
+            box()
+            ui.button(text="go", @click {
+                n = 2
+                e = blank()
+                acts(1, "s")
+            })
+        }
+    }
 }
 -- pages.sngl --
+import gtk4 "sngl:platform/gtk4"
+import c "sngl:language/c"
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
 
@@ -214,26 +234,30 @@ component grid ui.node {
     ui.button #back(text="Back", @click { pages.back() })
 }
 
-ui.app(title="Grid") {
-    grid
+c.binary #cgtk4 {
+    gtk4.app {
+        ui.window(title="Grid") {
+            grid
+        }
+    }
 }
--- testrun/build/gtk4/c/app.sngl/1 --
+-- testrun/build/gtk4/c/cgtk4/app.sngl/1 --
 sha256:1742cc75cad4f1faa97bf6b6c6be738f
 {
-  "stdout": "app"
+  "stdout": "cgtk4"
 }
--- testrun/build/gtk4/c/generic.sngl/1 --
+-- testrun/build/gtk4/c/cgtk4/generic.sngl/1 --
 sha256:1bc2f07c0dadcc210a61456cec467967
 {
-  "stdout": "app"
+  "stdout": "cgtk4"
 }
--- testrun/build/gtk4/c/pages.sngl/1 --
+-- testrun/build/gtk4/c/cgtk4/pages.sngl/1 --
 sha256:106f1861084347356a38461391f4cab8
 {
-  "stdout": "app"
+  "stdout": "cgtk4"
 }
--- testrun/build/gtk4/c/shared.sngl/1 --
+-- testrun/build/gtk4/c/cgtk4/shared.sngl/1 --
 sha256:c9f6ccd6af6a9ffe7bcb6f321699493c
 {
-  "stdout": "app"
+  "stdout": "cgtk4"
 }

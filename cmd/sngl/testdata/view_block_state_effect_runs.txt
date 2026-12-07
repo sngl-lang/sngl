@@ -19,7 +19,7 @@ sngl test --platform=fyne app.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 
-[gtk4] sngl test --platform=gtk4 --language=go app.sngl
+[gtk4] sngl test --platform=gtk4 app.sngl
 [gtk4] stdout 'PASS'
 [gtk4] ! stdout 'FAIL'
 

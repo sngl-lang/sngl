@@ -4,7 +4,7 @@
 # to sngl, which cannot render it, and the analysis carried the whole
 # *ir.Package, which json could not walk without hitting a cycle.
 
-sngl dump --stage analysis --lang js --platform html main.sngl
+sngl dump --stage analysis --platform html main.sngl
 stdout '"ModelFields"'
 stdout '"count": true'
 stdout '"ComputedDeps"'
@@ -20,12 +20,12 @@ stdout '"UsedComponents"'
 ! stdout '"Styles"'
 
 # An explicit --format is still obeyed, and spew renders the same facts.
-sngl dump --stage analysis --format spew --lang js --platform html main.sngl
+sngl dump --stage analysis --format spew --platform html main.sngl
 stdout 'ModelFields'
 
 # Asking for the source form is an error that names the formats that work,
 # rather than the bare "unable to format" it used to be.
-! sngl dump --stage analysis --format sngl --lang js --platform html main.sngl
+! sngl dump --stage analysis --format sngl --platform html main.sngl
 stderr 'cannot render \*codegen.CommonAnalysis as sngl source'
 stderr 'try --format json or --format spew'
 
