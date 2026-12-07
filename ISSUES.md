@@ -220,28 +220,6 @@ A program says what it builds with roots: `ui.app`, or artifacts (`go.main`,
 - Scripts in `cmd/sngl/testdata` that test compilation rather than the CLI
   belong in `testdata/`.
 
-## Unreachable Go
-
-`go run golang.org/x/tools/cmd/deadcode@latest -test ./cmd/... ./internal/... ./codegen/... ./ir/... ./lib/... ./docs/... ./sngltest/... .`
-reports about 710 functions no `main` or test reaches (2026-12-07,
-linux/amd64). None of what is left is dead:
-
-- **Called by generated code, which the tool cannot see**: the gtk4 cgo
-  wrappers (`lib/platform/gtk4/cgo`, 485), the runtimes under `pkg/go` (`tui`
-  110, `i18n`, `fynelayout`, `snglgrpc`, `sngljson`, `cbind`, …),
-  bubbletea's `internal/asynchook`, and `codegen.GeneratedInputs`, which the
-  program a compile-time evaluation writes calls.
-- **Called from SNGL through a `go:` import or built for another target**:
-  `docs` and `docs/lookup` (the website and the doc browser evaluate them),
-  `internal/playground` (`GOOS=js`), `storeprobe.Read` in the optimizer's
-  testdata, and the public API in `sngl.go` (`FormatTo`, `FormatExpr`,
-  `FormatType`).
-- **Called from a package the list above once left out**:
-  `interp.SetComponentVar`, from `pkg/go/fynehost`'s test.
-
-Adding `deadcode` as a `go tool` and a list of these packages would let
-`verify` hold the count at zero outside them.
-
 ## Left over from the Style series
 
 - Every lowering pass before LibFuncs never sees a library helper's body:

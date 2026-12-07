@@ -22,8 +22,6 @@ type VarKey struct {
 	Name  string
 }
 
-func (v VarKey) String() string { return v.Owner + "." + v.Name }
-
 // VarKeyOf projects a symbol onto its reload-stable key.
 func VarKeyOf(owner string, sym ir.Symbol) VarKey {
 	if sym == nil {
