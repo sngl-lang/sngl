@@ -14,8 +14,6 @@ stdout 'PASS'
 import . "sngl:ui"
 import . "sngl:test"
 
-output { go { fyne } }
-
 component greeter node {
     var name = "world"
     text(value=name)
@@ -25,7 +23,7 @@ func testGreeterSnapshot(t Test, c greeter) {
     t.snapshot("initial")
 }
 
-window {
+app {
 }
 -- testrun/fyne/go/app.sngl/greeter/1 --
 sha256:3d4d3141272a159db4b53aff8308ec4b

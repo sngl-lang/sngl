@@ -147,16 +147,8 @@ func testPills(t test.Test, c pills) {
     t.snapshot("pills")
 }
 
-ui.window(title="Tabs") {
+ui.app(title="Tabs") {
     strip
-}
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
 }
 
 c.binary #cgtk4 {

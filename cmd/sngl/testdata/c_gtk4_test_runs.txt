@@ -194,12 +194,6 @@ import ui "sngl:ui"
 import c "sngl:language/c"
 import test "sngl:test"
 
-output {
-    c {
-        gtk4(gir="builtin")
-    }
-}
-
 component main ui.node {
     var n = 0
     ui.vbox {
@@ -209,8 +203,12 @@ component main ui.node {
     }
 }
 
-ui.window(title="t") {
-    main()
+c.binary #cgtk4 {
+    gtk4.app(gir="builtin") {
+        ui.window(title="t") {
+            main()
+        }
+    }
 }
 
 func testClickReachesTheClosure(t test.Test, c main) {
@@ -218,23 +216,11 @@ func testClickReachesTheClosure(t test.Test, c main) {
     c.count.click()
     t.assert(c.n == 2)
 }
-
-c.binary #cgtk4 {
-    gtk4.app {
-        ui.window {}
-    }
-}
 -- slots.sngl --
 import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import c "sngl:language/c"
 import test "sngl:test"
-
-output {
-    c {
-        gtk4(gir="builtin")
-    }
-}
 
 component card(name = "") ui.node {
     var open = true
@@ -248,13 +234,16 @@ component card(name = "") ui.node {
 
 var details = false
 
-ui.window(title="t") {
-    card(name="a")
-}
-
-if details {
-    ui.window(title="details") {
-        ui.text(value="more")
+c.binary #cgtk4 {
+    gtk4.app(gir="builtin") {
+        ui.window(title="t") {
+            card(name="a")
+        }
+        if details {
+            ui.window(title="details") {
+                ui.text(value="more")
+            }
+        }
     }
 }
 
@@ -264,24 +253,12 @@ func testToggleRemovesAndRestoresTheBody(t test.Test, c card) {
     c.toggle.click()
     t.assert(c.open)
 }
-
-c.binary #cgtk4 {
-    gtk4.app {
-        ui.window {}
-    }
-}
 -- timer.sngl --
 import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import time "sngl:time"
 import c "sngl:language/c"
 import test "sngl:test"
-
-output {
-    c {
-        gtk4(gir="builtin")
-    }
-}
 
 component main ui.node {
     var (
@@ -294,8 +271,12 @@ component main ui.node {
     ui.text(value="{beats}")
 }
 
-ui.window(title="t") {
-    main()
+c.binary #cgtk4 {
+    gtk4.app(gir="builtin") {
+        ui.window(title="t") {
+            main()
+        }
+    }
 }
 
 func testTheTimerRunsTheHandler(t test.Test, c main) {
@@ -308,24 +289,12 @@ func testTheGateStopsTheTimer(t test.Test, c main) {
     t.wait(func() => c.beats > 0, 300)
     t.assert(c.beats == 0)
 }
-
-c.binary #cgtk4 {
-    gtk4.app {
-        ui.window {}
-    }
-}
 -- canvas.sngl --
 import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import c "sngl:language/c"
 import test "sngl:test"
 import draw "sngl:ui/draw"
-
-output {
-    c {
-        gtk4(gir="builtin")
-    }
-}
 
 component dot(r float) ui.node {
     var n = 0
@@ -354,8 +323,12 @@ component main ui.node {
     }
 }
 
-ui.window(title="t") {
-    main()
+c.binary #cgtk4 {
+    gtk4.app(gir="builtin") {
+        ui.window(title="t") {
+            main()
+        }
+    }
 }
 
 func testClickRedraws(t test.Test, c main) {
@@ -363,23 +336,11 @@ func testClickRedraws(t test.Test, c main) {
     c.board.click()
     t.assert(c.hits == 2)
 }
-
-c.binary #cgtk4 {
-    gtk4.app {
-        ui.window {}
-    }
-}
 -- controls.sngl --
 import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import c "sngl:language/c"
 import test "sngl:test"
-
-output {
-    c {
-        gtk4(gir="builtin")
-    }
-}
 
 component main ui.node {
     var on = false
@@ -401,8 +362,12 @@ component main ui.node {
     }
 }
 
-ui.window(title="t") {
-    main()
+c.binary #cgtk4 {
+    gtk4.app(gir="builtin") {
+        ui.window(title="t") {
+            main()
+        }
+    }
 }
 
 func testValuesReachTheHandlers(t test.Test, c main) {
@@ -414,25 +379,13 @@ func testValuesReachTheHandlers(t test.Test, c main) {
     c.field.input("bee")
     t.assert(c.name == "bee")
 }
-
-c.binary #cgtk4 {
-    gtk4.app {
-        ui.window {}
-    }
-}
 -- keys.sngl --
 import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import c "sngl:language/c"
 import test "sngl:test"
 
-output {
-    c {
-        gtk4(gir="builtin")
-    }
-}
-
-component app root {
+component app ui.surface {
     var typed = ""
     var total = 0.0
     var count = 0
@@ -451,7 +404,11 @@ component app root {
     }
 }
 
-app()
+c.binary #cgtk4 {
+    gtk4.app(gir="builtin") {
+        app()
+    }
+}
 
 func testKeysReachTheWindow(t test.Test, c app) {
     var stopped = 0
@@ -463,12 +420,6 @@ func testKeysReachTheWindow(t test.Test, c app) {
     t.assert(stopped == 1)
     t.assert(c.total == 9.5)
     t.assert(c.count == 7)
-}
-
-c.binary #cgtk4 {
-    gtk4.app {
-        ui.window {}
-    }
 }
 -- bare.sngl --
 import c "sngl:language/c"
@@ -503,18 +454,12 @@ import ui "sngl:ui"
 import c "sngl:language/c"
 import test "sngl:test"
 
-output {
-    c {
-        gtk4(gir="builtin")
-    }
-}
-
 struct key {
     label string
     tags  list[string] = []
 }
 
-component app root {
+component app ui.surface {
     var span = 1
     var pad ui.measurement = 4px
     var shade color = #15171c
@@ -532,7 +477,11 @@ component app root {
     }
 }
 
-app()
+c.binary #cgtk4 {
+    gtk4.app(gir="builtin") {
+        app()
+    }
+}
 
 func testUnitsAndNumbers(t test.Test, c app) {
     c.grow()
@@ -545,12 +494,6 @@ func testUnitsAndNumbers(t test.Test, c app) {
     t.assert(float.round(2.5) == 3.0 && float.abs(-2.0) == 2.0 && int.clamp(9, 0, 5) == 5)
     for var ch = string.split("héllo", "") {
         t.assert(string.length(ch) == 1)
-    }
-}
-
-c.binary #cgtk4 {
-    gtk4.app {
-        ui.window {}
     }
 }
 -- rows.sngl --
@@ -628,12 +571,6 @@ import ui "sngl:ui"
 import c "sngl:language/c"
 import test "sngl:test"
 
-output {
-    c {
-        gtk4(gir="builtin")
-    }
-}
-
 component main ui.node {
     var rows = [1, 2, 3]
     var asked = 0
@@ -653,8 +590,12 @@ component main ui.node {
     }
 }
 
-ui.window(title="t") {
-    main()
+c.binary #cgtk4 {
+    gtk4.app(gir="builtin") {
+        ui.window(title="t") {
+            main()
+        }
+    }
 }
 
 func testTheEndAsksForMore(t test.Test, c main) {
@@ -667,12 +608,6 @@ func testADirectionIsItsName(t test.Test, c main) {
     c.way = ui.ScrollDirection.both
     t.assert(string(c.way) == "both")
     t.assert("{c.way}" == "both")
-}
-
-c.binary #cgtk4 {
-    gtk4.app {
-        ui.window {}
-    }
 }
 -- menus.sngl --
 import c "sngl:language/c"
@@ -1462,7 +1397,7 @@ sha256:144f0694705619d3acb846acdba6d88f
   ]
 }
 -- testrun/gtk4/c/snap.sngl/_/1 --
-sha256:e1272395c37a1ff8331235c8bf291584
+sha256:d211ec06ebf0284cf746004978d34211
 {
   "results": [
     {

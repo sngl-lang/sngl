@@ -13,8 +13,36 @@ import (
 // package pkg, which the build reads where it stands and shares with every
 // other build, holding the build's own copy of each declaration the target
 // reaches (NewBuild).
+//
+// A package whose roots are artifacts is built as the one it writes for the
+// target (OutputFor): a test of the whole program, a snapshot and a dump
+// read the window that root's host holds, as `sngl build` does.
 func BuildOf(pkg *Package, platform, language string) *Package {
-	return NewBuild(pkg, platform, language)
+	return newBuild(pkg, platform, language, OutputFor(pkg, platform, language))
+}
+
+// OutputFor is the root pkg writes for a platform and language: its first
+// artifact on that platform in that language, or its generic root, which is
+// the platform's in whichever language is asked for. An empty platform or
+// language matches any, so a build with no target of its own -- the
+// interpreter's -- reads the first root. Nil where the package writes none.
+func OutputFor(pkg *Package, platform, language string) *Output {
+	if pkg == nil {
+		return nil
+	}
+	for _, o := range pkg.Outputs {
+		if o.Node == nil {
+			continue
+		}
+		if platform != "" && o.Platform != platform {
+			continue
+		}
+		if language != "" && o.Lang != language && o.Host != nil {
+			continue
+		}
+		return o
+	}
+	return nil
 }
 
 // BuildOfOutput is BuildOf for one of pkg's outputs: the build reads that

@@ -27,11 +27,9 @@ func Fetch(q string) ([]string, error) { return []string{q}, nil }
 -- app.sngl --
 import . "sngl:ui"
 
-output { go { fyne } }
-
 import "go:example.com/native-err/api"
 
-window #app(title="t") {
+app(title="t") {
     var rows list[string] = []
 
     vbox {

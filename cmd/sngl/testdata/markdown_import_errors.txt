@@ -49,14 +49,8 @@ tags: [a, b]
 import ui "sngl:ui"
 import doc "md:./page.md"
 
-ui.window #home(title="page") {
+ui.app(title="page") {
     doc.document
-}
-
-output {
-    none {
-        html
-    }
 }
 -- page.md --
 # Page

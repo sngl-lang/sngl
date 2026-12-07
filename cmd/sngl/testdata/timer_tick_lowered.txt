@@ -30,12 +30,6 @@ stdout 'Timer\(interval=50ms, enabled=true, @tick \{'
 import ui "sngl:ui"
 import time "sngl:time"
 
-output {
-    go {
-        bubbletea
-    }
-}
-
 component ticker ui.node {
     var level = 0.0
 
@@ -46,17 +40,11 @@ component ticker ui.node {
     ui.text(value="{level}")
 }
 
-ui.window #main(title="tick") {
+ui.app(title="tick") {
     ticker()
 }
 -- click.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 component clicker ui.node {
     var level = 0.0
@@ -68,6 +56,6 @@ component clicker ui.node {
     ui.text(value="{level}")
 }
 
-ui.window #main(title="click") {
+ui.app(title="click") {
     clicker()
 }

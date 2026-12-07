@@ -1,65 +1,68 @@
-# An option belongs to the level that declares it: the props on `output` are
-# what every target accepts, a language's are on the language node and a
-# platform's on the platform node. Guards the tier split -- a platform option
-# written on another platform, or a language's written on a platform, is an
-# unknown prop rather than a name some merged schema happened to hold.
+# An option belongs to the root that declares it: an artifact's are the
+# artifact's and its language's, a host's the platform's. Guards the split --
+# a platform's option written on another platform's host, or a language's
+# written on an artifact of another, is an unknown prop rather than a name
+# some merged schema happened to hold.
 sngl check ok.sngl
 stdout 'ok'
 
 ! sngl check platform_leak.sngl
-stderr 'unknown prop "stylesheet" on component bubbletea'
+stderr 'unknown prop "stylesheet" on component program'
 
 ! sngl check lang_leak.sngl
-stderr 'unknown prop "goVersion" on component html'
+stderr 'unknown prop "goVersion" on component site'
 
 -- ok.sngl --
+import bubbletea "sngl:platform/bubbletea"
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import ui "sngl:ui"
-
-output(name="Demo", icon="favicon.png") {
-    none {
-        html(stylesheet="app.css")
-    }
-    go(goVersion="1.23") {
-        bubbletea()
-    }
-}
 
 component main ui.node {
     ui.text(value="hello")
 }
 
-ui.window {
-    main
+component shell ui.surface {
+    ui.window {
+        main
+    }
+}
+
+html.site #nonehtml(name="Demo", icon="favicon.png", stylesheet="app.css") {
+    shell
+}
+
+go.binary #gobubbletea(name="Demo", icon="favicon.png", goVersion="1.23") {
+    bubbletea.program {
+        shell
+    }
 }
 -- platform_leak.sngl --
+import bubbletea "sngl:platform/bubbletea"
+import go "sngl:language/go"
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea(stylesheet="app.css")
-    }
-}
 
 component main ui.node {
     ui.text(value="hello")
 }
 
-ui.window {
-    main
+go.binary {
+    bubbletea.program(stylesheet="app.css") {
+        ui.window {
+            main
+        }
+    }
 }
 -- lang_leak.sngl --
+import html "sngl:platform/html"
 import ui "sngl:ui"
-
-output {
-    none {
-        html(goVersion="1.23")
-    }
-}
 
 component main ui.node {
     ui.text(value="hello")
 }
 
-ui.window {
-    main
+html.site(goVersion="1.23") {
+    ui.window {
+        main
+    }
 }

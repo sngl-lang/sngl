@@ -43,19 +43,6 @@ ui.window(title="count") {
 -- generic.sngl --
 import ui "sngl:ui"
 
-output {
-    none {
-        html
-    }
-    go {
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-}
-
 component show[T any](
     xs list[T],
     w  struct {
@@ -95,7 +82,7 @@ var said = ""
 var shown = true
 var n = 0
 
-ui.window(title="x") {
+ui.app(title="x") {
     for var i = items {
         show(xs=[i], w={v=i}, @chose(w) { got = w.v })
     }
@@ -108,20 +95,6 @@ ui.window(title="x") {
 }
 -- shared.sngl --
 import ui "sngl:ui"
-
-output {
-    none {
-        html
-    }
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-}
 
 var n = 1
 
@@ -192,7 +165,7 @@ var acts = last([
     },
 ])
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value="{both(xs, 10)} {both(names, "b")} {e.length} {pad([1])} {fns(1)}")
     box()
     ui.button(text="go", @click {
@@ -204,17 +177,6 @@ ui.window(title="t") {
 -- pages.sngl --
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
-
-output {
-    go {
-        gtk4
-        fyne
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-}
 
 struct Row {
     name string
@@ -252,7 +214,7 @@ component grid ui.node {
     ui.button #back(text="Back", @click { pages.back() })
 }
 
-ui.window(title="Grid") {
+ui.app(title="Grid") {
     grid
 }
 -- testrun/build/gtk4/c/app.sngl/1 --

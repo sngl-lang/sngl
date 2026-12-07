@@ -46,16 +46,16 @@ sngl build -v --release --target cgtk4 app.sngl -o out
 sngl test --release --target cgtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
 
-# The program sets it in its output block by the member's name, as it sets
+# The program sets it on its artifact by the member's name, as it sets
 # any enum, and the checker refuses what is no member.
 
 sngl build -v size.sngl -o size
 [toolchain] stderr 'msg=exec cmd=\S+ args="\[-std=c17 .* -Os '
 [toolchain] exists size/app
 ! sngl check notmember.sngl
-stderr 'notmember.sngl:4:16: cannot use string as Optimization for prop "optimize"'
+stderr 'notmember.sngl:5:19: cannot use string as Optimization for prop "optimize"'
 ! sngl check nosuch.sngl
-stderr 'nosuch.sngl:4:16: undefined: fast'
+stderr 'nosuch.sngl:5:19: undefined: fast'
 
 # The command line names a member too, and one that is none is refused,
 # naming the members, before anything is compiled.
@@ -71,12 +71,13 @@ stderr '--opt optimize="fast": fast is no member of Optimization: o0, o1, o2, o3
 
 [!exec:x86_64-w64-mingw32-gcc] stop 'MinGW (x86_64) required'
 
-sngl build -v --release --lang c --platform win32 app.sngl -o win
-stdout 'win/app.exe'
+sngl build -v --release --target cwin32 app.sngl -o win
+stdout 'win/cwin32.exe'
 [toolchain] stderr 'msg=exec cmd=x86_64-w64-mingw32-gcc args="\[-std=c17 .* -O2 '
-[toolchain] exists win/app.exe
+[toolchain] exists win/cwin32.exe
 
 -- app.sngl --
+import win32 "sngl:platform/win32"
 import gtk4 "sngl:platform/gtk4"
 import c "sngl:language/c"
 import test "sngl:test"
@@ -91,13 +92,6 @@ func puts(s string) int
 
 #[c.native("exit")]
 func exit(code int)
-
-output {
-    c {
-        gtk4
-        win32
-    }
-}
 
 // The sum of the squares up to n, a loop an optimizer may fold.
 func squares(n int) int {
@@ -122,63 +116,71 @@ time.timer(interval=100ms, @tick {
     exit(0)
 })
 
-ui.window {
-    main()
+component shell ui.surface {
+    ui.window {
+        main()
+    }
+}
+
+c.binary #cgtk4 {
+    gtk4.app {
+        shell
+    }
+}
+
+c.binary #cwin32 {
+    win32.app {
+        shell
+    }
 }
 
 func testSquares(t test.Test, c main) {
     c.more.click()
     t.assert(c.n == 14)
 }
-
-c.binary #cgtk4 {
-    gtk4.app {
-        ui.window {}
-    }
-}
 -- size.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 
-output {
-    c(optimize=size) {
-        gtk4
+c.binary(optimize=size) {
+    gtk4.app {
+        ui.window {
+            ui.text(value="small")
+        }
     }
-}
-
-ui.window {
-    ui.text(value="small")
 }
 -- nosuch.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 
-output {
-    c(optimize=fast) {
-        gtk4
+c.binary(optimize=fast) {
+    gtk4.app {
+        ui.window {
+            ui.text(value="small")
+        }
     }
-}
-
-ui.window {
-    ui.text(value="small")
 }
 -- notmember.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 
-output {
-    c(optimize="2") {
-        gtk4
+c.binary(optimize="2") {
+    gtk4.app {
+        ui.window {
+            ui.text(value="small")
+        }
     }
 }
-
-ui.window {
-    ui.text(value="small")
-}
 -- testrun/build/gtk4/c/cgtk4/app.sngl/1 --
-sha256:6395012eff0af5f61f02eb125ba6724a
+sha256:a7dc08301e06c5974091f47ebde6435a
 {
   "stdout": "cgtk4"
 }
 -- testrun/build/gtk4/c/cgtk4/app.sngl/2 --
-sha256:e986b6391147eddcd1a40cb117c2fa68
+sha256:1b7b7c9b6da5375222fae21b6dc86604
 {
   "stdout": "cgtk4"
 }
@@ -187,10 +189,10 @@ sha256:de99517aa908b121516601ccc18b9bd7
 {
   "stdout": "app"
 }
--- testrun/build/win32/c/app.sngl/1 --
+-- testrun/build/win32/c/cwin32/app.sngl/1 --
 sha256:38c53487461c544bbc17d9e20a34a008
 {
-  "stdout": "app.exe"
+  "stdout": "cwin32.exe"
 }
 -- testrun/gtk4/c/app.sngl/main/release/1 --
 sha256:368a31f5831a11581802ef04253ebcfa
@@ -203,22 +205,22 @@ sha256:368a31f5831a11581802ef04253ebcfa
   ]
 }
 -- testrun/run/gtk4/c/cgtk4/app.sngl/1 --
-sha256:7c3fc20b133471ec900587e06d2175ea
+sha256:0ddf2757da4fdfbc9a72f5fbc58392df
 {
   "stdout": "squares 385\n"
 }
 -- testrun/run/gtk4/c/cgtk4/app.sngl/2 --
-sha256:417054d7921247a03f5646a526c953fa
+sha256:9705ee662d5b8b8a734ef7ad8e29ef60
 {
   "stdout": "squares 385\n"
 }
 -- testrun/run/gtk4/c/cgtk4/app.sngl/3 --
-sha256:6395012eff0af5f61f02eb125ba6724a
+sha256:a7dc08301e06c5974091f47ebde6435a
 {
   "stdout": "squares 385\n"
 }
 -- testrun/run/gtk4/c/cgtk4/app.sngl/4 --
-sha256:449498dc07f9df45f429f318ce60a554
+sha256:f777fb1dd980dda78e23d2f790c1c96c
 {
   "stdout": "squares 385\n"
 }

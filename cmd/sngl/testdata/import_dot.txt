@@ -122,16 +122,17 @@ window {
     main
 }
 -- shadow.sngl --
+import html "sngl:platform/html"
 import . "sngl:ui"
-
-output { none { html } }
 
 import . "widgets"
 
 func Greet(who string) => "MINE " + who
 
-window #w() {
-    text(value=Greet("x"))
+html.site {
+    window #w() {
+        text(value=Greet("x"))
+    }
 }
 -- std.sngl --
 import . "sngl:ui"

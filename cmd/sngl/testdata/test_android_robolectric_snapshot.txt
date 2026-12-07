@@ -14,8 +14,6 @@ stdout 'PASS'
 import . "sngl:ui"
 import . "sngl:test"
 
-output { kotlin { android } }
-
 component greeter node {
     var name = "world"
     text(value=name)
@@ -25,7 +23,7 @@ func testGreeterSnapshot(t Test, c greeter) {
     t.snapshot("initial")
 }
 
-window {
+app {
 }
 -- testrun/android/kotlin/app.sngl/greeter/1 --
 sha256:d7436a3271e1333e7918c9edcd01db7a

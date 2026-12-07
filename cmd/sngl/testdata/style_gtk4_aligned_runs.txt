@@ -30,8 +30,6 @@ stdout 'PASS'
 import test "sngl:test"
 import ui "sngl:ui"
 
-output { go { gtk4 } }
-
 component stretched ui.node {
     ui.vbox {
         ui.text(value="a name")
@@ -82,14 +80,12 @@ func testWrapped(t test.Test, c wrapped) {
     t.snapshot("wrapped")
 }
 
-ui.window {
+ui.app {
     stretched
 }
 -- cgo.sngl --
 import test "sngl:test"
 import ui "sngl:ui"
-
-output { go { gtk4 } }
 
 component centered ui.node {
     var on = true
@@ -115,7 +111,7 @@ func testPlain(t test.Test, c plain) {
     t.snapshot("plain")
 }
 
-ui.window {
+ui.app {
     centered
 }
 -- testrun/gtk4/go/app.sngl/centered/1 --

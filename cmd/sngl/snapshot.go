@@ -157,9 +157,10 @@ func snapshotUnit(u unit, flagPlatforms []string, outOverride string, width, hei
 		docs = append(docs, snapshot.DocEntry{ID: name, SourceFile: tmpFile})
 	}
 
-	// Without the output {} guard, a unit holding only component definitions
-	// would be added as a main doc and fail to type-check.
-	if len(platforms) > 0 && declaresOutput(doc) {
+	// A unit holding only component definitions builds nothing of its own:
+	// added as a main doc it would fail to type-check. One with a root to
+	// build, an artifact or an output block, is drawn.
+	if len(platforms) > 0 && (declaresOutput(doc) || pkg != nil && len(pkg.Outputs) > 0) {
 		basename := strings.TrimSuffix(filepath.Base(path), filepath.Ext(path))
 		if !u.solo {
 			basename = filepath.Base(u.dir)

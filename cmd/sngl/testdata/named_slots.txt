@@ -45,6 +45,7 @@ stdout 'propargs.sngl: ok'
 grep 'heading component\(string\)' propargs.sngl
 
 -- table.sngl --
+import html "sngl:platform/html"
 import . "sngl:ui"
 
 struct Row {
@@ -63,20 +64,21 @@ component table(rows list[Row], header component, cell list[component(Row)], chi
     }
 }
 
-window #w() {
-    table(rows=[Row{title = "alpha"}, Row{title = "beta"}]) {
-        component header {
-            text(value="Rows")
+html.site {
+    window #w() {
+        table(rows=[Row{title = "alpha"}, Row{title = "beta"}]) {
+            component header {
+                text(value="Rows")
+            }
+            component cell(row) {
+                text(value=row.title)
+            }
+            text(value="ordinary child")
         }
-        component cell(row) {
-            text(value=row.title)
-        }
-        text(value="ordinary child")
     }
 }
-
-output { none { html } }
 -- fallback.sngl --
+import html "sngl:platform/html"
 import . "sngl:ui"
 
 component card(heading component, children ...component) node {
@@ -88,14 +90,15 @@ component card(heading component, children ...component) node {
     }
 }
 
-window #w() {
-    card() {
-        text(value="ordinary")
+html.site {
+    window #w() {
+        card() {
+            text(value="ordinary")
+        }
     }
 }
-
-output { none { html } }
 -- propargs.sngl --
+import html "sngl:platform/html"
 import . "sngl:ui"
 
 component card(caption string, heading component(string)) node {
@@ -106,16 +109,17 @@ component card(caption string, heading component(string)) node {
     }
 }
 
-window #w() {
-    card(caption="CAP") {
-        component heading(c) {
-            text(value=c)
+html.site {
+    window #w() {
+        card(caption="CAP") {
+            component heading(c) {
+                text(value=c)
+            }
         }
     }
 }
-
-output { none { html } }
 -- instances.sngl --
+import html "sngl:platform/html"
 import . "sngl:ui"
 
 component card(heading component) node {
@@ -140,9 +144,9 @@ component wrapper(start string) node {
     }
 }
 
-window #w() {
-    wrapper(start="AAA")
-    wrapper(start="BBB")
+html.site {
+    window #w() {
+        wrapper(start="AAA")
+        wrapper(start="BBB")
+    }
 }
-
-output { none { html } }

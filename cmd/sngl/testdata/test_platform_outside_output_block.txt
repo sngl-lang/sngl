@@ -14,8 +14,6 @@ stdout 'PASS'
 import . "sngl:ui"
 import . "sngl:test"
 
-output { none { html } }
-
 component greeter node {
     var name = "world"
     vbox {
@@ -27,7 +25,7 @@ func testGreeterRenders(t Test, c greeter) {
     t.assert(c.name == "world")
 }
 
-window {
+app {
 }
 -- testrun/gtk4/go/app.sngl/greeter/1 --
 sha256:93b5ebd7690a5df2cf9430ee95305f51

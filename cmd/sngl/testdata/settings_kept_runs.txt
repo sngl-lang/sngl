@@ -29,6 +29,8 @@ sngl run --lang c --platform gtk4 c.sngl
 stdout '^count 1$'
 
 -- app.sngl --
+import fyne "sngl:platform/fyne"
+import gtk4 "sngl:platform/gtk4"
 import go "sngl:language/go"
 import settings "sngl:settings"
 import time "sngl:time"
@@ -39,13 +41,6 @@ func print(s string)
 
 #[go.native("os", "os.Exit")]
 func exit(code int)
-
-output(name="Kept") {
-    go {
-        gtk4
-        fyne
-    }
-}
 
 var count option[int] = null
 var ticks = 0
@@ -65,11 +60,27 @@ time.timer(interval=200ms, @tick {
     }
 })
 
-ui.window {
-    settings.kept(name="count", default=0, :value=count)
-    ui.text(value=count != null ? "{count}" : "")
+component shell ui.surface {
+    ui.window {
+        settings.kept(name="count", default=0, :value=count)
+        ui.text(value=count != null ? "{count}" : "")
+    }
+}
+
+go.binary #gogtk4(name="Kept") {
+    gtk4.app {
+        shell
+    }
+}
+
+go.binary #gofyne(name="Kept") {
+    fyne.app {
+        shell
+    }
 }
 -- c.sngl --
+import gtk4 "sngl:platform/gtk4"
+import win32 "sngl:platform/win32"
 import c "sngl:language/c"
 import settings "sngl:settings"
 import time "sngl:time"
@@ -83,13 +94,6 @@ func puts(s string) int
 
 #[c.native("exit")]
 func exit(code int)
-
-output(name="KeptC") {
-    c {
-        gtk4
-        win32
-    }
-}
 
 var count option[int] = null
 var ticks = 0
@@ -109,37 +113,50 @@ time.timer(interval=200ms, @tick {
     }
 })
 
-ui.window {
-    settings.kept(name="count", default=0, :value=count)
-    ui.text(value=count != null ? "{count}" : "")
+component shell ui.surface {
+    ui.window {
+        settings.kept(name="count", default=0, :value=count)
+        ui.text(value=count != null ? "{count}" : "")
+    }
 }
 
--- testrun/run/fyne/go/app.sngl/1 --
+c.binary #cgtk4(name="KeptC") {
+    gtk4.app {
+        shell
+    }
+}
+
+c.binary #cwin32(name="KeptC") {
+    win32.app {
+        shell
+    }
+}
+-- testrun/run/fyne/go/gofyne/app.sngl/1 --
 sha256:f35c8bf81aede062ede80a3009e08e17
 {
   "stdout": "count 0\n"
 }
--- testrun/run/fyne/go/app.sngl/2 --
+-- testrun/run/fyne/go/gofyne/app.sngl/2 --
 sha256:f35c8bf81aede062ede80a3009e08e17
 {
   "stdout": "count 1\n"
 }
--- testrun/run/gtk4/c/c.sngl/1 --
+-- testrun/run/gtk4/c/cgtk4/c.sngl/1 --
 sha256:3be397938d2d2ac768bcf5d19fc72dd8
 {
   "stdout": "count 0\n"
 }
--- testrun/run/gtk4/c/c.sngl/2 --
+-- testrun/run/gtk4/c/cgtk4/c.sngl/2 --
 sha256:3be397938d2d2ac768bcf5d19fc72dd8
 {
   "stdout": "count 1\n"
 }
--- testrun/run/gtk4/go/app.sngl/1 --
+-- testrun/run/gtk4/go/gogtk4/app.sngl/1 --
 sha256:92e35c8d1806e3cd26d6fde392c4750d
 {
   "stdout": "count 0\n"
 }
--- testrun/run/gtk4/go/app.sngl/2 --
+-- testrun/run/gtk4/go/gogtk4/app.sngl/2 --
 sha256:92e35c8d1806e3cd26d6fde392c4750d
 {
   "stdout": "count 1\n"

@@ -3,43 +3,43 @@
 # optimize level, rather than leaving a typo to the build.
 sngl check direct.sngl
 ! sngl check typo.sngl
-stderr 'typo.sngl:4:12: undefined: irect'
+stderr 'typo.sngl:5:15: undefined: irect'
 ! sngl check quoted.sngl
-stderr 'quoted.sngl:4:12: cannot use string as Cgo for prop "cgo"'
+stderr 'quoted.sngl:5:15: cannot use string as Cgo for prop "cgo"'
 
 -- direct.sngl --
+import fyne "sngl:platform/fyne"
+import go "sngl:language/go"
 import ui "sngl:ui"
 
-output {
-    go(cgo=direct) {
-        fyne
+go.binary(cgo=direct) {
+    fyne.app {
+        ui.window(title="t") {
+            ui.text(value="t")
+        }
     }
-}
-
-ui.window(title="t") {
-    ui.text(value="t")
 }
 -- typo.sngl --
+import fyne "sngl:platform/fyne"
+import go "sngl:language/go"
 import ui "sngl:ui"
 
-output {
-    go(cgo=irect) {
-        fyne
+go.binary(cgo=irect) {
+    fyne.app {
+        ui.window(title="t") {
+            ui.text(value="t")
+        }
     }
-}
-
-ui.window(title="t") {
-    ui.text(value="t")
 }
 -- quoted.sngl --
+import fyne "sngl:platform/fyne"
+import go "sngl:language/go"
 import ui "sngl:ui"
 
-output {
-    go(cgo="direct") {
-        fyne
+go.binary(cgo="direct") {
+    fyne.app {
+        ui.window(title="t") {
+            ui.text(value="t")
+        }
     }
-}
-
-ui.window(title="t") {
-    ui.text(value="t")
 }

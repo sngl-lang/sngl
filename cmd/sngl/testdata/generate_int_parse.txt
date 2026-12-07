@@ -37,8 +37,6 @@ window {
 -- bt.sngl --
 import . "sngl:ui"
 
-output { go { bubbletea } }
-
 component main node {
     var digits = "FF"
     var hex = int.parse(digits, 16).or(0)
@@ -46,7 +44,7 @@ component main node {
     button(text="ten", @click { digits = "10" })
 }
 
-window {
+app {
     main
 }
 -- testrun/build/bubbletea/go/bt.sngl/1 --

@@ -117,12 +117,6 @@ import win32 "sngl:platform/win32"
 import ui "sngl:ui"
 import test "sngl:test"
 
-output {
-    c {
-        win32
-    }
-}
-
 component main ui.node {
     var n = 0
     var name = ""
@@ -140,8 +134,16 @@ component main ui.node {
     }
 }
 
-ui.window(title="Counter") {
+ui.app(title="Counter") {
     main()
+}
+
+c.binary #cwin32 {
+    win32.app {
+        ui.window(title="Counter") {
+            main()
+        }
+    }
 }
 
 func testPressesReachTheirHandlers(t test.Test, c main) {
@@ -176,12 +178,6 @@ func testDrawsTheWindow(t test.Test, c main) {
 
 func testTheWindowBuilds(t test.Test) {
     t.assert(true)
-}
-
-c.binary #cwin32 {
-    win32.app {
-        ui.window {}
-    }
 }
 -- async.sngl --
 import c "sngl:language/c"
@@ -502,7 +498,7 @@ sha256:b9dfcf785e482a4d6188a2eb7fbbeaf6
   ]
 }
 -- testrun/win32/c/callback.sngl/_/1 --
-sha256:c7bab56b7ffd18b521ec18f90205ddb6
+sha256:2481762e7caf5c947f86a94781d01b41
 {
   "results": [
     {
@@ -532,7 +528,7 @@ sha256:8af78e257622a95de5a8249c931d8bd6
   ]
 }
 -- testrun/win32/c/retained.sngl/_/1 --
-sha256:ca97180e92e8448d18e8bce3337d98b8
+sha256:2ff82a5faa7edc1ac8a73715a98b2504
 {
   "results": [
     {
@@ -542,7 +538,7 @@ sha256:ca97180e92e8448d18e8bce3337d98b8
   ]
 }
 -- testrun/win32/c/store.sngl/_/1 --
-sha256:1ce80a80e76fce9bab1410bd6f18b765
+sha256:04b47fded553ab4db6063b383055bab5
 {
   "results": [
     {

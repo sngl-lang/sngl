@@ -19,12 +19,6 @@ grep 'throw Object.assign' htmlout/index.html
 -- boundary.sngl --
 import . "sngl:ui"
 
-output {
-    go() {
-        bubbletea
-    }
-}
-
 var lastErr = ""
 
 component main node {
@@ -36,25 +30,16 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 -- unhandled.sngl --
 import . "sngl:ui"
 
-output {
-    go() {
-        bubbletea
-    }
-    none() {
-        html
-    }
-}
-
 component main node {
     button(text="Go", @click { error.raise("unhandled", "") })
 }
 
-window {
+app {
     main
 }

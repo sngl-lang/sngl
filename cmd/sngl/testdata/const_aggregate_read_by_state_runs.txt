@@ -26,12 +26,6 @@ stdout 'PASS'
 import . "sngl:test"
 import ui "sngl:ui"
 
-output {
-    none {
-        html
-    }
-}
-
 const names = ["a", "b", "c"]
 
 component main ui.node {
@@ -45,7 +39,7 @@ func testReadsTheList(t Test, c main) {
     t.assert(c.shown == "c")
 }
 
-ui.window {
+ui.app {
     main
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --

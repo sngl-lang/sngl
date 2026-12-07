@@ -54,13 +54,7 @@ component Counter ui.surface {
 -- legacy.sngl --
 import ui "sngl:ui"
 
-output {
-    none {
-        html
-    }
-}
-
-ui.window {
+ui.app {
     ui.text(value="hi")
 }
 -- testrun/build/bubbletea/go/tui/app.sngl/1 --

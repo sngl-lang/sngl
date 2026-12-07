@@ -15,7 +15,7 @@ import gen "sngl:x/gen"
 #[gen.name("bubbletea")]
 component program(
     // Go package name for the generated files.
-    const package string,
+    const package       string,
     // Emit companion test files.
     const tests         bool,
     // The names its generated code keeps from the program's, in place of the

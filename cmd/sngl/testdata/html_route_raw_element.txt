@@ -42,14 +42,14 @@ package api
 
 func Bump(n int) int { return n + 1 }
 -- app.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import . "sngl:ui"
-
-output { go { html } }
 
 import "go:example.com/route-raw/api"
 import "sngl:platform/html"
 
-component main root {
+component main surface {
     var n int = 0
 
     window #app(title = "t") {
@@ -63,7 +63,11 @@ component main root {
     }
 }
 
-main()
+go.binary {
+    html.server {
+        main()
+    }
+}
 -- testrun/gobuild/.../1 --
-sha256:f9967220fea485db5e04b9ca8cf571af
+sha256:b9238183e781f1c3b0c8999ea9fbaf56
 {}

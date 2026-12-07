@@ -10,20 +10,12 @@ sngl test --platform=gtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --
+import go "sngl:language/go"
 import gtk4 "sngl:platform/gtk4"
 import c "sngl:language/c"
 import gtk "gir:Gtk-4.0"
 import test "sngl:test"
 import ui "sngl:ui"
-
-output {
-    c {
-        gtk4(gir="Gtk-4.0.gir")
-    }
-    go {
-        gtk4(gir="Gtk-4.0.gir")
-    }
-}
 
 c.link(include="peek.h", pkgConfig=["gtk4"], sources=["peek.c", "peek.h"])
 
@@ -45,13 +37,21 @@ func testSetByName(t test.Test, c bars) {
     t.assert(peekProp(c.bar, "width-request") == "42")
 }
 
-ui.window {
-    bars
+component shell ui.surface {
+    ui.window {
+        bars
+    }
 }
 
 c.binary #cgtk4 {
-    gtk4.app {
-        ui.window {}
+    gtk4.app(gir="Gtk-4.0.gir") {
+        shell
+    }
+}
+
+go.binary #gogtk4 {
+    gtk4.app(gir="Gtk-4.0.gir") {
+        shell
     }
 }
 -- peek.h --

@@ -31,18 +31,6 @@ stdout 'PASS'
 import . "sngl:test"
 import ui "sngl:ui"
 
-output {
-    none {
-        html
-    }
-    go {
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-}
-
 enum Mood { happy, sad }
 
 struct Look {
@@ -110,7 +98,7 @@ func testLibraryEnumInAField(t Test, c main) {
     t.assert(c.field == "lighter")
 }
 
-ui.window {
+ui.app {
     main()
 }
 -- testrun/android/kotlin/app.sngl/main/1 --

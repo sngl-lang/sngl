@@ -31,8 +31,6 @@ window {
 -- bt.sngl --
 import . "sngl:ui"
 
-output { go { bubbletea } }
-
 struct P {
     x int = 7
     y int = 0
@@ -44,7 +42,7 @@ component main node {
     text(value="{p.x}{c.hex()}")
 }
 
-window {
+app {
     main
 }
 -- testrun/build/bubbletea/go/bt.sngl/1 --

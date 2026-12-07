@@ -9,8 +9,6 @@ stdout 'PASS'
 import . "sngl:ui"
 import . "sngl:test"
 
-output { kotlin { android } }
-
 component counter node {
     var count = 0
     text(value=string(count))
@@ -25,7 +23,7 @@ func testIncrement(t Test, c counter) {
     t.assert(c.count == 5)
 }
 
-window {
+app {
 }
 -- testrun/android/kotlin/app.sngl/counter/1 --
 sha256:afee83e4e6f7126ebfa4c67e3dbfdbe1

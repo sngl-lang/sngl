@@ -38,12 +38,6 @@ import ui "sngl:ui"
 import c "sngl:language/c"
 import test "sngl:test"
 
-output {
-    c {
-        win32
-    }
-}
-
 c.link(include="peek.h", sources=["peek.c", "peek.h"])
 
 // What the window holding the first window of class `cls` labeled `text`
@@ -154,8 +148,12 @@ component main ui.node {
     }
 }
 
-ui.window(title="Procedures") {
-    main()
+c.binary #cwin32 {
+    win32.app {
+        ui.window(title="Procedures") {
+            main()
+        }
+    }
 }
 
 func testColorsAreTheBoxes(t test.Test, c main) {
@@ -216,12 +214,6 @@ func testDraws(t test.Test, c main) {
     t.wait(func() => false, 50)
     t.snapshot("painted")
     t.assert(dpiChanged(c.status, 144, "ink") == "top 292x366 text 280xL")
-}
-
-c.binary #cwin32 {
-    win32.app {
-        ui.window {}
-    }
 }
 -- peek.h --
 #include <windows.h>

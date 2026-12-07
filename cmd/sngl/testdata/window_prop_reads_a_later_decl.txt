@@ -23,30 +23,21 @@ sngl check nested.sngl
 stdout 'ok'
 
 -- root.sngl --
+import html "sngl:platform/html"
 import ui "sngl:ui"
 
-output {
-    none {
-        html
+html.site {
+    ui.window #home(title=greeting()) {
+        ui.text(value="x")
     }
-}
-
-ui.window #home(title=greeting()) {
-    ui.text(value="x")
 }
 
 func greeting() => "hello"
-
 -- nested.sngl --
+import html "sngl:platform/html"
 import ui "sngl:ui"
 
-output {
-    none {
-        html
-    }
-}
-
-component main root {
+component main ui.surface {
     ui.window #home(title=greeting()) {
         ui.text(value="x")
     }
@@ -54,4 +45,6 @@ component main root {
 
 func greeting() => "hello"
 
-main()
+html.site {
+    main()
+}

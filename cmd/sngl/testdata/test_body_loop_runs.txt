@@ -23,20 +23,6 @@ stdout 'ok   1 tests, 0 failures'
 import . "sngl:ui"
 import . "sngl:test"
 
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
-
 component main node {
     var hits = 0
     button #k(text="k{hits}", @click { hits = hits + 1 })
@@ -56,7 +42,7 @@ func testLoops(t Test, c main) {
     t.assert(c.hits == 5)
 }
 
-window {
+app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --

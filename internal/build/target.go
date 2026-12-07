@@ -151,6 +151,13 @@ func ResolveTargets(pkg *ir.Package, cliLang, cliPlat string, cliOpts map[string
 		if err := applyCLIOpts(pkg, t.Options, cliOpts); err != nil {
 			return nil, err
 		}
+		if base != nil {
+			// A root the program writes declares its options, so a key none
+			// of them is has no meaning for this build.
+			if err := validateCLIOptsAcrossTargets(pkg, cliOpts, []Target{t}); err != nil {
+				return nil, err
+			}
+		}
 		return []Target{t}, nil
 	}
 	var targets []Target

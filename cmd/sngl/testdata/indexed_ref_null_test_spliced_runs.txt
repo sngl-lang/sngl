@@ -38,20 +38,6 @@ import gtk4 "sngl:platform/gtk4"
 import . "sngl:ui"
 import . "sngl:test"
 
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
-
 component plain(label string) node {
     text(value=label)
 }
@@ -167,7 +153,7 @@ func testSplicedCopies(t Test, c main) {
     t.assert(c.one == null)
 }
 
-window {
+app {
     main
 }
 

@@ -41,12 +41,6 @@ stdout 'PASS'
 import . "sngl:test"
 import ui "sngl:ui"
 
-output {
-    none {
-        html
-    }
-}
-
 component main ui.node {
     var a ui.measurement = 3px
     var b ui.measurement = 3px
@@ -94,7 +88,7 @@ func testACanceledBaseEqualsAnAbsentOne(t Test, c main) {
     t.assert(c.wideDiffersFromPlain)
 }
 
-ui.window {
+ui.app {
     main
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --

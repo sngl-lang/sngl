@@ -25,20 +25,6 @@ stdout 'ok   2 tests, 0 failures'
 import . "sngl:ui"
 import . "sngl:test"
 
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
-
 component main node {
     var items = ["a", "b", "c"]
     var skip = "a"
@@ -73,7 +59,7 @@ func testAfterTheBranchChanges(t Test, c main) {
     t.assert(c.tick[0] != null)
 }
 
-window {
+app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --

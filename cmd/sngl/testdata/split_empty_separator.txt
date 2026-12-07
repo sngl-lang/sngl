@@ -23,11 +23,6 @@ grep '_snglSplit\(' a/MainScreen.kt
 import . "sngl:ui"
 import . "sngl:test"
 
-output {
-    none { html }
-    go { bubbletea }
-}
-
 func chars(s string) list[string] {
     return string.split(s, "")
 }
@@ -52,7 +47,7 @@ func testOrdinarySeparatorIsUnchanged(t Test) {
     t.assert(chars("").length() == 0)
 }
 
-window {
+app {
     main
 }
 -- testrun/bubbletea/go/app.sngl/_/1 --

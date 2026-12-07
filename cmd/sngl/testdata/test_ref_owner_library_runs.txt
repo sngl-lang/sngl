@@ -24,20 +24,6 @@ stdout 'ok   1 tests, 0 failures'
 import . "sngl:ui"
 import . "sngl:test"
 
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
-
 component main node {
     var shown = false
     vbox {
@@ -57,7 +43,7 @@ func testCal(t Test, c main) {
     t.assert(c.cal == null)
 }
 
-window {
+app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --

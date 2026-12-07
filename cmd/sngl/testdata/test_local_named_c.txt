@@ -21,11 +21,6 @@ stdout '3 tests, 0 failures'
 import . "sngl:ui"
 import . "sngl:test"
 
-output {
-    none { html }
-    go { bubbletea }
-}
-
 struct Counter {
     n int = 0
 
@@ -64,7 +59,7 @@ func testComponentParamIsBound(t Test, screen main) {
     t.assert(screen.count.n == 1)
 }
 
-window {
+app {
     main
 }
 -- testrun/bubbletea/go/app.sngl/_/1 --

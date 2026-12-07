@@ -88,12 +88,6 @@ import . "sngl:ui"
 import "sngl:time"
 import gtk "gir:Gtk-4.0"
 
-output {
-    go {
-        gtk4
-    }
-}
-
 component bump() node {
     gtk.GtkProgressBar #bar(fraction=0.0) {}
 
@@ -102,7 +96,7 @@ component bump() node {
     })
 }
 
-window {
+app {
     vbox {
         bump()
         bump()
@@ -112,12 +106,6 @@ window {
 import . "sngl:ui"
 import "sngl:time"
 import gtk "gir:Gtk-4.0"
-
-output {
-    go {
-        gtk4
-    }
-}
 
 component reader() node {
     gtk.GtkProgressBar #bar(fraction=0.0) {}
@@ -131,7 +119,7 @@ component quiet() node {
     gtk.GtkProgressBar #bar(fraction=0.5) {}
 }
 
-window {
+app {
     vbox {
         reader()
         quiet()
@@ -142,12 +130,6 @@ window {
 import . "sngl:ui"
 import "sngl:time"
 import gtk "gir:Gtk-4.0"
-
-output {
-    go {
-        gtk4
-    }
-}
 
 component reader() node {
     gtk.GtkProgressBar #bar(fraction=0.0) {}
@@ -161,7 +143,7 @@ component quiet() node {
     gtk.GtkProgressBar #baz(fraction=0.5) {}
 }
 
-window {
+app {
     vbox {
         reader()
         quiet()
@@ -173,13 +155,7 @@ import . "sngl:ui"
 import "sngl:time"
 import gtk "gir:Gtk-4.0"
 
-output {
-    go {
-        gtk4
-    }
-}
-
-window {
+app {
     vbox {
         gtk.GtkProgressBar #bar(fraction=0.0) {}
         time.timer(interval=100ms, @tick {

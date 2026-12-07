@@ -30,8 +30,6 @@ grep 'font-size: 20px' app.sngl.snapshots/tinted.html
 import . "sngl:test"
 import . "sngl:ui"
 
-output { none { html } }
-
 component main node {
     var s Style = {color=#ff0000, fontSize=14px}
 
@@ -50,7 +48,7 @@ func testStyleValueFollowsState(t Test, c main) {
     t.snapshot("tinted")
 }
 
-window {
+app {
     main
 }
 -- testrun/html/none/app.sngl/main/1 --

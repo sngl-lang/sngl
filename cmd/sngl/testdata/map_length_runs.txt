@@ -24,12 +24,6 @@ stdout 'PASS'
 import . "sngl:test"
 import . "sngl:ui"
 
-output {
-    none {
-        html
-    }
-}
-
 component counts node {
     var stock map[string, int] = {"a"=1, "b"=2}
     var xs = [1, 2, 3]
@@ -48,7 +42,7 @@ func testLength(t Test, c counts) {
     t.assert(c.listLen == 3)
 }
 
-window {
+app {
 }
 -- testrun/bubbletea/go/app.sngl/counts/1 --
 sha256:520163ea02de94344efa2e2cee3b46bd

@@ -27,15 +27,11 @@ stderr 'page "b"''s href /t/\{tags\} names \{tags\}, which arrives as text, and 
 sngl generate --lang go --platform html -o out-ok ok.sngl
 
 -- missing.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import "sngl:platform/html"
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
-
-output {
-    go {
-        html
-    }
-}
 
 struct PageParams {
     pkg string
@@ -43,26 +39,25 @@ struct PageParams {
     tags list[string]
 }
 
-ui.window(title=pages.current.title) {
-    nav.stack #pages {
-        nav.page #a(href=`/p/{slug}`, title="t", params=PageParams{}) {
-            component content(v) {
-                html.span(innerText=v.pkg)
+go.binary {
+    html.server {
+        ui.window(title=pages.current.title) {
+            nav.stack #pages {
+                nav.page #a(href=`/p/{slug}`, title="t", params=PageParams{}) {
+                    component content(v) {
+                        html.span(innerText=v.pkg)
+                    }
+                }
             }
         }
     }
 }
-
 -- unparseable.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import "sngl:platform/html"
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
-
-output {
-    go {
-        html
-    }
-}
 
 struct PageParams {
     pkg string
@@ -70,37 +65,40 @@ struct PageParams {
     tags list[string]
 }
 
-ui.window(title=pages.current.title) {
-    nav.stack #pages {
-        nav.page #b(href=`/t/{tags}`, title="t", params=PageParams{}) {
-            component content(v) {
-                html.span(innerText=v.pkg)
+go.binary {
+    html.server {
+        ui.window(title=pages.current.title) {
+            nav.stack #pages {
+                nav.page #b(href=`/t/{tags}`, title="t", params=PageParams{}) {
+                    component content(v) {
+                        html.span(innerText=v.pkg)
+                    }
+                }
             }
         }
     }
 }
-
 -- ok.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import "sngl:platform/html"
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
-
-output {
-    go {
-        html
-    }
-}
 
 struct PageParams {
     pkg string
     page int
 }
 
-ui.window(title=pages.current.title) {
-    nav.stack #pages {
-        nav.page #c(href=`/p/{pkg}/{page}`, title="t", params=PageParams{}) {
-            component content(v) {
-                html.span(innerText=v.pkg)
+go.binary {
+    html.server {
+        ui.window(title=pages.current.title) {
+            nav.stack #pages {
+                nav.page #c(href=`/p/{pkg}/{page}`, title="t", params=PageParams{}) {
+                    component content(v) {
+                        html.span(innerText=v.pkg)
+                    }
+                }
             }
         }
     }

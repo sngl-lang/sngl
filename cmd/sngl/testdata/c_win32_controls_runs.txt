@@ -106,12 +106,6 @@ import ui "sngl:ui"
 import time "sngl:time"
 import test "sngl:test"
 
-output {
-    c {
-        win32
-    }
-}
-
 enum Fruit { apple, banana, cherry }
 
 component main ui.node {
@@ -136,8 +130,12 @@ component main ui.node {
     }
 }
 
-ui.window(title="Controls") {
-    main()
+c.binary #cwin32 {
+    win32.app {
+        ui.window(title="Controls") {
+            main()
+        }
+    }
 }
 
 func testTextAreaLines(t test.Test, c main) {
@@ -168,23 +166,11 @@ func testTimerTicks(t test.Test, c main) {
 func testDraws(t test.Test, c main) {
     t.snapshot("controls")
 }
-
-c.binary #cwin32 {
-    win32.app {
-        ui.window {}
-    }
-}
 -- layout.sngl --
 import c "sngl:language/c"
 import win32 "sngl:platform/win32"
 import ui "sngl:ui"
 import test "sngl:test"
-
-output {
-    c {
-        win32
-    }
-}
 
 component main ui.node {
     var links = 0
@@ -240,8 +226,12 @@ component main ui.node {
     }
 }
 
-ui.window(title="Layout") {
-    main()
+c.binary #cwin32 {
+    win32.app {
+        ui.window(title="Layout") {
+            main()
+        }
+    }
 }
 
 func testEventsReachTheirHandlers(t test.Test, c main) {
@@ -263,23 +253,11 @@ func testDraws(t test.Test, c main) {
     c.hide = true
     t.snapshot("open")
 }
-
-c.binary #cwin32 {
-    win32.app {
-        ui.window {}
-    }
-}
 -- panels.sngl --
 import c "sngl:language/c"
 import win32 "sngl:platform/win32"
 import ui "sngl:ui"
 import test "sngl:test"
-
-output {
-    c {
-        win32
-    }
-}
 
 component main ui.node {
     var idx = 0
@@ -328,8 +306,12 @@ component main ui.node {
     }
 }
 
-ui.window(title="Panels") {
-    main()
+c.binary #cwin32 {
+    win32.app {
+        ui.window(title="Panels") {
+            main()
+        }
+    }
 }
 
 func testPressingATabSelectsIt(t test.Test, c main) {
@@ -360,23 +342,11 @@ func testDraws(t test.Test, c main) {
     c.tabs.change(2)
     t.snapshot("more")
 }
-
-c.binary #cwin32 {
-    win32.app {
-        ui.window {}
-    }
-}
 -- menus.sngl --
 import c "sngl:language/c"
 import ui "sngl:ui"
 import test "sngl:test"
 import win32 "sngl:platform/win32"
-
-output {
-    c {
-        win32
-    }
-}
 
 component main ui.node {
     var opened = 0
@@ -400,11 +370,15 @@ component main ui.node {
     }
 }
 
-ui.window(title="Menus") {
-    main()
-    component menu {
-        ui.menuItem(label="Window") {
-            ui.menuItem(label="Close")
+c.binary #cwin32 {
+    win32.app {
+        ui.window(title="Menus") {
+            main()
+            component menu {
+                ui.menuItem(label="Window") {
+                    ui.menuItem(label="Close")
+                }
+            }
         }
     }
 }
@@ -427,24 +401,12 @@ func testDraws(t test.Test, c main) {
     c.more.click()
     t.snapshot("menu")
 }
-
-c.binary #cwin32 {
-    win32.app {
-        ui.window {}
-    }
-}
 -- data.sngl --
 import c "sngl:language/c"
 import ui "sngl:ui"
 import test "sngl:test"
 import time "sngl:time"
 import win32 "sngl:platform/win32"
-
-output {
-    c {
-        win32
-    }
-}
 
 component main ui.node {
     var row = -1
@@ -473,8 +435,12 @@ component main ui.node {
     }
 }
 
-ui.window(title="Data") {
-    main()
+c.binary #cwin32 {
+    win32.app {
+        ui.window(title="Data") {
+            main()
+        }
+    }
 }
 
 func testARowIsSelected(t test.Test, c main) {
@@ -508,12 +474,6 @@ func testDraws(t test.Test, c main) {
     c.day = d
     t.snapshot("data")
 }
-
-c.binary #cwin32 {
-    win32.app {
-        ui.window {}
-    }
-}
 -- image.sngl --
 import c "sngl:language/c"
 import win32 "sngl:platform/win32"
@@ -521,12 +481,6 @@ import ui "sngl:ui"
 import test "sngl:test"
 import draw "sngl:ui/draw"
 import here "file:."
-
-output {
-    c {
-        win32
-    }
-}
 
 component main ui.node {
     var loads = 0
@@ -551,8 +505,12 @@ component main ui.node {
     }
 }
 
-ui.window {
-    main()
+c.binary #cwin32 {
+    win32.app {
+        ui.window {
+            main()
+        }
+    }
 }
 
 func testAPictureLoads(t test.Test, c main) {
@@ -576,12 +534,6 @@ func testDraws(t test.Test, c main) {
 func testACanvasPaintsTheFile(t test.Test, c main) {
     t.wait(func() => c.loads == 1, 2000)
     t.snapshot("canvas")
-}
-
-c.binary #cwin32 {
-    win32.app {
-        ui.window {}
-    }
 }
 -- testrun/win32/c/controls.sngl/main/1 --
 sha256:9b1b50787b301fbe7417ea44ceb90280
@@ -812,7 +764,7 @@ sha256:7dc18a3454221b66c020ae67280e1a38
   ]
 }
 -- testrun/win32/go/menus.sngl/_/1 --
-sha256:e3dda2e70e4f95bba8a0e896579cbccd
+sha256:51d316cdf9a412a61b219f8e864748d1
 {
   "results": [
     {

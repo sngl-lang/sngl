@@ -24,8 +24,6 @@ grep '(?m)^two +beside *$' app.sngl.snapshots/cards.ansi
 import test "sngl:test"
 import ui "sngl:ui"
 
-output { go { bubbletea } }
-
 component cards ui.node {
     ui.vbox(style={gap=16px}) {
         ui.vbox(style={alignItems=center, width=112px}) {
@@ -47,7 +45,7 @@ func testCards(t test.Test, c cards) {
     t.snapshot("cards")
 }
 
-ui.window {
+ui.app {
     cards
 }
 -- testrun/bubbletea/go/app.sngl/cards/1 --
