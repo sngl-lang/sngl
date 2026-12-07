@@ -5,17 +5,13 @@ compile.
 
 declines: fyne: a markup run under an `if` or
 
+targets fyne
+
 -- app.sngl --
 import markup "sngl:ui/markup"
 import ui "sngl:ui"
 
-output {
-    go {
-        fyne
-    }
-}
-
-ui.window {
+ui.app {
     var on = false
     var n = 1
 

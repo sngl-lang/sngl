@@ -6,14 +6,9 @@ error rather than an ir.Declined.
 declines: c: a callback sngl_sum holds for the call
 
 -- main.sngl --
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import c "sngl:language/c"
-
-output {
-    c {
-        gtk4
-    }
-}
 
 c.link(include="calls.h")
 
@@ -22,8 +17,12 @@ func sum(n int, #[c.type("sngl_fn")] f func(int) int, #[c.context] data c.pointe
 
 var n = 0
 
-ui.window {
-    ui.button(text="{n}", @click {
-        n = sum(4, func(i int) => i * 2)
-    })
+c.binary {
+    gtk4.app {
+        ui.window {
+            ui.button(text="{n}", @click {
+                n = sum(4, func(i int) => i * 2)
+            })
+        }
+    }
 }

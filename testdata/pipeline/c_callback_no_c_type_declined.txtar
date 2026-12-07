@@ -7,14 +7,9 @@ registry and needs none.
 declines: c: calling sngl_sum, whose function parameters name no
 
 -- main.sngl --
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import c "sngl:language/c"
-
-output {
-    c {
-        gtk4
-    }
-}
 
 c.link(include="calls.h")
 
@@ -23,8 +18,12 @@ func sum(n int, f func(int) int, #[c.context] data c.pointer) int
 
 var n = 0
 
-ui.window {
-    ui.button(text="{n}", @click {
-        n = sum(4, func(i int) => i * 2)
-    })
+c.binary {
+    gtk4.app {
+        ui.window {
+            ui.button(text="{n}", @click {
+                n = sum(4, func(i int) => i * 2)
+            })
+        }
+    }
 }

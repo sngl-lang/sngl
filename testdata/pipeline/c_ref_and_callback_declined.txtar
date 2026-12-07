@@ -5,14 +5,9 @@ than an ir.Declined.
 declines: c: calling t_get, which takes a ref and
 
 -- main.sngl --
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import c "sngl:language/c"
-
-output {
-    c {
-        gtk4
-    }
-}
 
 c.link(include="calls.h")
 
@@ -29,9 +24,13 @@ func get(x ref[int], #[c.type("fn_t")] cb func(), #[c.context] d c.pointer, #[c.
 var n = 0
 var label = ""
 
-ui.window {
-    ui.button(text=label, @click {
-        var k = 1
-        get(&k, func() { n += 1 })
-    })
+c.binary {
+    gtk4.app {
+        ui.window {
+            ui.button(text=label, @click {
+                var k = 1
+                get(&k, func() { n += 1 })
+            })
+        }
+    }
 }

@@ -21,6 +21,7 @@ import (
 	_ "duckfam.us/sngl/codegen/lang"
 	_ "duckfam.us/sngl/codegen/platform"
 	"duckfam.us/sngl/internal/build"
+	"duckfam.us/sngl/internal/goldentest"
 	"duckfam.us/sngl/internal/testinputs"
 	"duckfam.us/sngl/internal/trust"
 	"duckfam.us/sngl/ir"
@@ -395,8 +396,34 @@ func compilePipeline(archive []byte, lang, plat string) (files map[string][]byte
 	if err := build.ValidateOutputs(pkg); err != nil {
 		return nil, pipelineSkip{"output block: " + err.Error()}
 	}
-	if lang == "" && len(pkg.Outputs) == 0 {
-		return nil, pipelineSkip{"no output block, and no target chosen"}
+	if lang == "" {
+		// The archive's own targets: the platforms its `targets` line
+		// names, which a `ui.app` is built for, beside its explicit roots.
+		platforms, err := goldentest.ParseTargets(string(txtar.Parse(archive).Comment))
+		if err != nil {
+			return nil, pipelineSkip{"targets: " + err.Error()}
+		}
+		var targets []ir.StaticTarget
+		for _, p := range platforms {
+			l, p, err := build.ResolveLangPlat("", p)
+			if err != nil {
+				return nil, pipelineSkip{"targets: " + err.Error()}
+			}
+			targets = append(targets, ir.StaticTarget{Platform: p, Language: l})
+		}
+		if len(targets) > 0 {
+			doc, _ = safeParsePackage(fsys)
+			pkg, err = build.Check(doc, build.CheckConfig{
+				Dir: ".", FS: fsys, Resolver: build.NewFSResolver(fsys), IsMain: true,
+				Targets: targets,
+			})
+			if err != nil {
+				return nil, pipelineSkip{"check for its targets: " + err.Error()}
+			}
+		}
+		if len(pkg.Outputs) == 0 {
+			return nil, pipelineSkip{"no root of its own to build, and no target chosen"}
+		}
 	}
 	if lang != "" {
 		// What the target's own library rejects is that target declining the
@@ -505,7 +532,14 @@ func pipelineSeeds(tb testing.TB) []pipelineSeed {
 		if err != nil {
 			tb.Fatal(err)
 		}
-		a.Comment = nil
+		// The targets line stays: it is what the golden is built for.
+		var comment []byte
+		for line := range strings.Lines(string(a.Comment)) {
+			if strings.HasPrefix(line, "targets ") {
+				comment = append(comment, line...)
+			}
+		}
+		a.Comment = comment
 		a.Files = slices.DeleteFunc(a.Files, func(f txtar.File) bool {
 			top, _, _ := strings.Cut(f.Name, "/")
 			return top == "out" || top == "run" || top == "testrun" || top == "written"

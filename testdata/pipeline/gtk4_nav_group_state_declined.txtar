@@ -2,17 +2,13 @@ A component that composes pages is spliced into the stack by navigation,
 so state it declares would have nowhere to live: gtk4 declines it at the
 call.
 
-declines: main.sngl:22:9: extras renders pages, and what a stack's
+declines: main.sngl:16:9: extras renders pages, and what a stack's
+
+targets gtk4
 
 -- main.sngl --
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
-
-output {
-    go {
-        gtk4
-    }
-}
 
 component extras {
     var n = 0
@@ -22,7 +18,7 @@ component extras {
     }
 }
 
-ui.window {
+ui.app {
     nav.stack #pages {
         nav.page(href="/", title="Home") {
         }

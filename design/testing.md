@@ -743,14 +743,15 @@ a C conversion handed to the Kotlin translator, which panicked.
 
 `FuzzPipeline` (`fuzz_pipeline_test.go`) holds every build to that. Its input
 is a txtar archive, so a seed carries a `go:` module or an OpenAPI document
-beside its SNGL, and a target byte: 0 is the archive's own `output` blocks,
+beside its SNGL, and a target byte: 0 is the archive's own targets -- the
+roots it writes, and its `ui.app` on the platforms its `targets` line names --
 anything else one supported language/platform pair (`pipelineTargets`, in a
 stable order so a corpus entry means the same build next run). Each input runs
 as far as it goes, and coverage of each later stage is what the fuzzer keeps an
 input for:
 
 1. parse, then check with no target -- a failure is the input's, a skip;
-2. not a program, an invalid `output` block, no target: a skip;
+2. not a program, no root of its own to build and no target: a skip;
 3. check for the chosen target -- what its library rejects is that target
    declining, at check time, a skip;
 4. `build.Emit` under a nil `trust.Policy`, so a fuzzed program runs, reads and
@@ -774,14 +775,15 @@ tests against the interpreter's answer, belong to an offline replay of the
 corpus, never to the fuzz loop.
 
 **The seeds are every fixture and every golden**: a fixture as its one file,
-a golden with `out/`, `run/`, `testrun/` and `written/` taken out. Each is added
+a golden with `out/`, `run/`, `testrun/` and `written/` taken out and its
+`targets` line kept. Each is added
 on its own targets and on one rotating other target, which reaches every
 generator without multiplying the corpus by all of them. The seed run is part
 of the ordinary suite. A seed's rotating target moves when a fixture is added,
 so a bug the seeds found is pinned by a golden or a script of its own, not by
 the seed -- or, where the fix is a target declining the program, which neither
-can tell from a fault, by an archive in `testdata/pipeline/` whose `output`
-block names the targets. `TestPipelinePinned` builds each on its own outputs
+can tell from a fault, by an archive in `testdata/pipeline/` whose `targets`
+line or own roots name the targets. `TestPipelinePinned` builds each on those
 and fails one that stops at the parse or the check, since it pins nothing; the
 fuzzer seeds them too. A `declines: <text>` line in an archive's prose names
 the decline it pins, and the archive must decline with that text: without one,

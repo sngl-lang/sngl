@@ -3,17 +3,13 @@ of the slot's family, so `box` forwarding its widget content among fruit
 checks clean -- but that slot is no list of records to spread:
 lower.DataFamilies declines it.
 
-declines: main.sngl:20:9: slot content holds no members of fruit
+declines: main.sngl:14:9: slot content holds no members of fruit
+
+targets fyne
 
 -- main.sngl --
 import family "sngl:family"
 import ui "sngl:ui"
-
-output {
-    go {
-        fyne
-    }
-}
 
 component fruit(name string) fruit
 
@@ -30,7 +26,7 @@ component box(content ...component ui.node) ui.node {
     }
 }
 
-ui.window {
+ui.app {
     box {
         ui.text(value="a")
     }

@@ -2,17 +2,13 @@ A component composing pages that renders itself is spliced once per level,
 whatever the `if` around the call reads: gtk4
 declines it once the splicing passes maxInlinePagesDepth.
 
-declines: main.sngl:16:13: more renders itself among a stack's pages
+declines: main.sngl:10:13: more renders itself among a stack's pages
+
+targets gtk4
 
 -- main.sngl --
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
-
-output {
-    go {
-        gtk4
-    }
-}
 
 var deeper = false
 
@@ -24,7 +20,7 @@ component more() {
     }
 }
 
-ui.window {
+ui.app {
     nav.stack #pages {
         nav.page(href="/", title="Home") {
         }

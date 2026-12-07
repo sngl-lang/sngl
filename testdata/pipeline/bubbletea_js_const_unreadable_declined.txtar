@@ -5,17 +5,13 @@ declined too.
 
 declines: limit is js:./lib's, and a "go" build cannot read it at run time
 
+targets bubbletea
+
 -- main.sngl --
 import lib "js:./lib"
 import ui "sngl:ui"
 
-output {
-    go {
-        bubbletea
-    }
-}
-
-ui.window {
+ui.app {
     ui.text(value="{lib.limit}")
 }
 -- lib/index.d.ts --

@@ -3,16 +3,12 @@ A population of records is read as a list, so it holds records, `if`s and
 declines it, at the `var`: the decline carried no position, since
 dataFamilies.fail placed only a node, a `for` and a slot insertion.
 
-declines: main.sngl:19:9: a population of fruit holds records, and
+declines: main.sngl:13:9: a population of fruit holds records, and
+
+targets fyne
 
 -- main.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        fyne
-    }
-}
 
 component fruit(name string) fruit
 
@@ -22,7 +18,7 @@ component basket(fruits ...component fruit) ui.node {
     }
 }
 
-ui.window {
+ui.app {
     basket {
         var x = "a"
         fruit(name=x)

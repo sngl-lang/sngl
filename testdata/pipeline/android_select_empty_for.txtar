@@ -3,18 +3,14 @@ records, whatever the list holds. DataFamilies refused it as rendering other
 than one member each time round, with an error that was no ir.Declined; the
 lowering's refusals of a population it has no records for are now each one.
 
+targets android
+
 -- main.sngl --
 import ui "sngl:ui"
 
 var fruits = [""]
 
-output {
-    kotlin {
-        android
-    }
-}
-
-ui.window {
+ui.app {
     ui.vbox {
         ui.select[string] {
             for var f = fruits {}

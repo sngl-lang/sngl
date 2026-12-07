@@ -6,14 +6,9 @@ the call.
 declines: c: calling sngl_hold, whose release names no C
 
 -- main.sngl --
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import c "sngl:language/c"
-
-output {
-    c {
-        gtk4
-    }
-}
 
 c.link(include="calls.h")
 
@@ -26,8 +21,12 @@ func hold(#[c.type("gpointer")] s c.held[State], #[c.release] rel c.pointer)
 
 var n = 0
 
-ui.window {
-    ui.button(text="{n}", @click {
-        hold(State{n=n})
-    })
+c.binary {
+    gtk4.app {
+        ui.window {
+            ui.button(text="{n}", @click {
+                hold(State{n=n})
+            })
+        }
+    }
 }

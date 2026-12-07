@@ -4,16 +4,16 @@ would is left out. The instance's constructor is handed the zero of a prop
 left out with no default, `""`, never an untyped `nil` no string takes.
 
 -- app.sngl --
+import go "sngl:language/go"
+import fyne "sngl:platform/fyne"
 import ui "sngl:ui"
 
 var details = true
 
-output {
-    go {
-        fyne()
+go.binary {
+    fyne.app {
+        if details {
+            ui.window("")
+        }
     }
-}
-
-if details {
-    ui.window("")
 }

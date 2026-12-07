@@ -2,16 +2,12 @@ A data slot is populated either by its list or by the records written in it.
 `basket` is handed both, and lower.DataFamilies declines it at the call
 rather than pick one.
 
-declines: main.sngl:18:11: basket is given "fruits" twice: as a
+declines: main.sngl:12:11: basket is given "fruits" twice: as a
+
+targets fyne
 
 -- main.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        fyne
-    }
-}
 
 component fruit(name string) fruit
 
@@ -21,7 +17,7 @@ component basket(fruits ...component fruit) ui.node {
     }
 }
 
-ui.window {
+ui.app {
     basket(fruits=[]) {
         fruit(name="a")
     }

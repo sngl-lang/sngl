@@ -1,16 +1,12 @@
 A `for` among records is read as a map over a list, which takes one
 variable: one binding the index as well is declined by lower.DataFamilies.
 
-declines: main.sngl:21:9: a `for` among the records of fruit
+declines: main.sngl:15:9: a `for` among the records of fruit
+
+targets fyne
 
 -- main.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        fyne
-    }
-}
 
 component fruit(name string) fruit
 
@@ -22,7 +18,7 @@ component basket(fruits ...component fruit) ui.node {
 
 var fruits = ["a", "b"]
 
-ui.window {
+ui.app {
     basket {
         for var i, f = fruits {
             fruit(name=f)

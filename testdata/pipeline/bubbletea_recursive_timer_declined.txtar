@@ -2,17 +2,13 @@ A timer in a recursive component's own body holds a handle bubbletea keeps
 only by splicing, and a recursion is never spliced: it is declined at the
 component's declaration, since the timer is the platform's primitive by then.
 
-declines: main.sngl:12:1: the recursive component "frame" places a timer
+declines: main.sngl:6:1: the recursive component "frame" places a timer
+
+targets bubbletea
 
 -- main.sngl --
 import time "sngl:time"
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 var ticks = 0
 
@@ -26,7 +22,7 @@ component frame(n int) ui.node {
     }
 }
 
-ui.window {
+ui.app {
     var depth = 2
 
     frame(n=depth)

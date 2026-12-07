@@ -1,21 +1,17 @@
 A stack's pages are fixed when passNavigation builds it, so an `if` among
 them that reads state is declined at the `if`.
 
-declines: main.sngl:17:9: a stack's pages are fixed when it
+declines: main.sngl:11:9: a stack's pages are fixed when it
+
+targets gtk4
 
 -- main.sngl --
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
 
-output {
-    go {
-        gtk4
-    }
-}
-
 var shown = true
 
-ui.window {
+ui.app {
     nav.stack #pages {
         nav.page(href="/", title="Home") {
             ui.button(text="toggle", @click { shown = !shown })

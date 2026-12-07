@@ -2,17 +2,13 @@ A lambda spawned off the event loop closes over a snapshot of the Model.
 One whose body is empty never reads it, and Go refuses the unused
 variable unless the snapshot is marked used.
 
+targets bubbletea
+
 -- main.sngl --
 import ui "sngl:ui"
 import async "sngl:async"
 
-output {
-    go {
-        bubbletea()
-    }
-}
-
-ui.window {
+ui.app {
     var a = 0
     ui.button("", @click { async.start(func {}) })
 }

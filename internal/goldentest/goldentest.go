@@ -189,7 +189,7 @@ func runFixture(t *testing.T, path string, update, force bool, guard *libraryGua
 		t.Fatalf("comment: %v", err)
 	}
 	written := parseWritten(string(arc.Comment))
-	platforms, err := parseTargets(string(arc.Comment))
+	platforms, err := ParseTargets(string(arc.Comment))
 	if err != nil {
 		t.Fatalf("comment: %v", err)
 	}
@@ -603,10 +603,10 @@ func notIR(v reflect.Value) bool {
 	return v.Type().Elem().PkgPath() == "duckfam.us/sngl/ast"
 }
 
-// parseTargets reads the `targets <platform>...` line of an archive's
+// ParseTargets reads the `targets <platform>...` line of an archive's
 // comment: the platforms the fixture's `ui.app` is built for. A fixture whose
 // roots are all artifacts needs none, each saying its own.
-func parseTargets(comment string) ([]string, error) {
+func ParseTargets(comment string) ([]string, error) {
 	var out []string
 	for raw := range strings.SplitSeq(comment, "\n") {
 		f := strings.Fields(raw)
