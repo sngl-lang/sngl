@@ -20,14 +20,10 @@ made `entry.span` into `entry.spanf`.
 deny out/kotlin/android/MainScreen.kt `label\(it\)` -- a method is called on its receiver, not handed it
 deny out/kotlin/android/MainScreen.kt `spanf` -- the float suffix is a literal's; an expression converts
 
+targets android
+
 -- m.sngl --
 import . "sngl:ui"
-
-output {
-    kotlin {
-        android
-    }
-}
 
 struct Item {
     n    int = 0
@@ -41,7 +37,7 @@ struct Item {
     }
 }
 
-window #w {
+app {
     var it = Item{n=3}
 
     hbox {

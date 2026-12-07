@@ -20,18 +20,12 @@ fyne and gtk4 are absent from the output block on purpose: neither implements
 `boundary` at all, and both say so with an error rather than dropping it.
 
 deny out/none/html/index.html `__failed` -- the flag is the fallback's, and this boundary declares no failed slot
+
+targets bubbletea html
+
 -- app.sngl --
 import ui "sngl:ui"
 import draw "sngl:ui/draw"
-
-output {
-    none {
-        html
-    }
-    go {
-        bubbletea
-    }
-}
 
 component main() ui.node {
     draw.canvas(width=40px, height=20px) {
@@ -42,7 +36,7 @@ component main() ui.node {
     }
 }
 
-ui.window {
+ui.app {
     main()
 }
 -- out/go/bubbletea/model.go --

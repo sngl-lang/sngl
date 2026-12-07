@@ -21,17 +21,10 @@ of it rendered as nothing at all, silently, on every target.
 deny out/none/html/index.html `n is <` -- the parameter is bound, not spliced away to nothing
 deny out/go/bubbletea/model.go `"n is "\)` -- same, on the target that renders through fmt.Sprint
 
+targets bubbletea html
+
 -- scoped.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-    none {
-        html
-    }
-}
 
 component row(content ...component(n int) ui.node) ui.node {
     ui.vbox {
@@ -39,7 +32,7 @@ component row(content ...component(n int) ui.node) ui.node {
     }
 }
 
-ui.window #home(title="t") {
+ui.app(title="t") {
     row {
         component content(n) {
             ui.text(value="n is {n}")

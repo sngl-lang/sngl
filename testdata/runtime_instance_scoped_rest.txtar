@@ -13,23 +13,12 @@ bubbletea splices `Card` with a cell per copy. The test runs on every target.
 deny out/none/html/index.html `" " \+ String\(v\)` -- the population's parameter is bound to the copy's own state where it is inserted
 deny out/go/fyne/model.go `fmt\.Sprint\(v\)` -- as above, for the fyne record
 deny out/kotlin/android/app/src/main/java/test/sngl/app/MainScreen.kt `slotContent\(\)` -- the scoped rest slot is called with its argument
+
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import . "sngl:test"
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 component Card(start int, children ...component(v int) node) node {
     var k = start * 10
@@ -63,7 +52,7 @@ func testScopedRestPerCopy(t Test, c main) {
     t.assert(c.mounted == "1:10 2:20 3:30 ")
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

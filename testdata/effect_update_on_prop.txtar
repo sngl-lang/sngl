@@ -9,20 +9,10 @@ setter settled with nothing marked and html's did not settle at all. The
 
 deny out/go/fyne/model.go `func \(c \*ChildInstance\) SetN\(__v int\) \{\n\tc\.__prop_n = __v` -- the setter marks the report before it writes
 
+targets fyne html android
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        fyne
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 component child(n int) ui.node {
     var seen = 0
@@ -39,7 +29,7 @@ component child(n int) ui.node {
 var shown = true
 var n = 1
 
-ui.window(title="t") {
+ui.app(title="t") {
     if shown {
         child(n=n)
     }

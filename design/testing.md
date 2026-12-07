@@ -25,7 +25,11 @@ bubbletea's skip a second window (`OneWindowError`).
 **Golden codegen fixtures** (`testdata/*.txtar`, run by `internal/goldentest`
 from the root `TestGolden`): the archive's root-level files are one SNGL
 package, `out/<lang>/<platform>/` is the generated code, and which targets run
-is the source's own `output` block rather than a harness header. Seed or
+is the source's own: each artifact it writes at its root, and a `ui.app` for
+the platforms a `targets bubbletea gtk4 html` line in the archive's comment
+names, as `--platform` names one on the command line (`parseTargets`; a line
+of prose starting with the word is one whose other words are not all
+platforms). An `output` block's pairs are still built while one is written. Seed or
 refresh with `go test . -run TestGolden -update`. A `written <import path>`
 line in the archive's comment adds what that import's plugin wrote, as its
 store holds it, under `written/<scheme>/` -- the package an `openapi:`

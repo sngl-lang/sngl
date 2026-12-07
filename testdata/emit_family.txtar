@@ -13,21 +13,14 @@ where it is written, so nothing of it reaches the program a target generates.
 deny out/go/bubbletea/model.go `(?i)bar|blocks|workspaces` -- the emitted host leaves nothing in the generated program
 deny out/none/html/index.html `blocks` -- nor in the page
 
+targets bubbletea html
+
 -- app.sngl --
 import build "sngl:build"
 import gen "sngl:x/gen"
 import go "sngl:language/go"
 import html "sngl:platform/html"
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-    none {
-        html
-    }
-}
 
 component block build.family
 
@@ -76,7 +69,7 @@ bar {
     }
 }
 
-ui.window {
+ui.app {
     ui.text(value="hi")
 }
 -- out/go/bubbletea/blocks.txt --

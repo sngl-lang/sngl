@@ -19,20 +19,11 @@ which cmd/sngl/testdata/errorboundary_unimplemented.txt is the assertion on
 The window provides the context, because one nobody provides with a constant
 default is folded to that default before the context lowering runs
 (passUnprovidedContext), and the handler would never be walked by it.
+
+targets bubbletea html android
+
 -- boundary.sngl --
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 component var theme = "light"
 
@@ -44,7 +35,7 @@ component main node {
     text(value=caught)
 }
 
-window {
+app {
     theme("light") {
         main
     }

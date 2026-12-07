@@ -8,22 +8,13 @@ executes it.
 
 deny out/none/html/index.html `stock\.length` -- a JS Map has no length; its count is size
 deny out/kotlin/android/MainScreen.kt `stock\.length` -- a Kotlin Map has no length; its count is size
+
+targets bubbletea html android
+
 -- app.sngl --
 import ui "sngl:ui"
 
-output {
-    go {
-        bubbletea
-    }
-    none {
-        html
-    }
-    kotlin {
-        android
-    }
-}
-
-ui.window {
+ui.app {
     var stock map[string, int] = {"a"=1}
 
     ui.text(value="{stock.length}")

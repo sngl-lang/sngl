@@ -7,17 +7,13 @@ for true.
 The test runs it: both reads survive the second call, and the bool is the
 C function's answer.
 
+targets bubbletea
+
 -- app.sngl --
 import ui "sngl:ui"
 import c "sngl:x/c"
 import go "sngl:language/go"
 import test "sngl:test"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 c.link(include="names.h", sources=["names.c", "names.h"])
 
@@ -38,7 +34,7 @@ component main ui.node {
     })
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     main()
 }
 

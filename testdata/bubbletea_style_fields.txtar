@@ -8,15 +8,12 @@ shares its width with its `flex` children two to one.
 deny out/go/bubbletea/model.go `__styleLipgloss` -- a held Style takes the function a literal does
 deny out/go/bubbletea/model.go `if s\.Opacity != 0 \{` -- an opacity of 1 is not faint
 deny out/go/bubbletea/model.go `= m\.widget0\.View\(\)\n` -- the input renders inside its look
+
+targets bubbletea
+
 -- app.sngl --
 import seq "sngl:seq"
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 var opaque ui.Style = {opacity=1.0, padding=1em, paddingX=16px, fontWeight=ui.FontWeight.bolder}
 
@@ -26,7 +23,7 @@ component labelled(look ui.Style) {
     ui.text(value="prop", style=look)
 }
 
-ui.window(title="Style") {
+ui.app(title="Style") {
     ui.vbox {
         ui.text(value="literal", style={opacity=1.0, padding=1em, paddingX=16px, fontWeight=ui.FontWeight.bolder})
         ui.text(value="var", style=opaque)

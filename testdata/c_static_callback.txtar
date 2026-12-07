@@ -14,17 +14,13 @@ The test runs it: the mode is 7, measure wrote 4 alone and then 5 and 10,
 `hear` heard "café" quietly and "ab" loudly, 1+2+3 is 6, C called
 `ignore`, and `maybe` was handed NULL.
 
+targets bubbletea
+
 -- app.sngl --
 import ui "sngl:ui"
 import c "sngl:x/c"
 import go "sngl:language/go"
 import test "sngl:test"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 c.link(include="calls.h", sources=["calls.c", "calls.h"])
 
@@ -71,7 +67,7 @@ component main ui.node {
     })
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     main()
 }
 

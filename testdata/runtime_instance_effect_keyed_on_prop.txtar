@@ -16,23 +16,12 @@ The test runs on every target: the mount under `x`, then the re-mount under
 `y` after the click.
 
 deny out/kotlin/android/app/src/main/java/test/sngl/app/MainScreen.kt `DisposableEffect\(state\.` -- the key is Watch's own prop
+
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 component Watch(tag string, @seen(v string)) node {
     var n = 0
@@ -62,7 +51,7 @@ func testRemount(t Test, c main) {
     t.assert(c.log == "ax ay ")
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

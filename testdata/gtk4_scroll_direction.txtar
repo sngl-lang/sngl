@@ -9,16 +9,13 @@ sideways.
 A scroll given no direction is set "vertical", ui.ScrollDirection's default,
 which is how a scroll _rtScrollNew makes already moves.
 deny out/go/gtk4/main.go `import "C"` -- the scroll is SNGL calling GTK through the generated wrappers, so the program imports no C
+
+targets gtk4
+
 -- app.sngl --
 import ui "sngl:ui"
 
-output {
-    go {
-        gtk4
-    }
-}
-
-ui.window(title="t") {
+ui.app(title="t") {
     ui.scroll #down {
         ui.text(value="rows")
     }

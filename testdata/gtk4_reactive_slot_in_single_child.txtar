@@ -7,16 +7,12 @@ runtime's `sngl_box_append` now asks `sngl_slot_host` for the box, which it
 makes the container's child the first time, for a frame and a scroll alike.
 
 deny out/go/gtk4/main.go `C\.gtk_frame` -- the frame is made through the generated wrappers (`cgo.GtkFrameNew`), not raw C
+
+targets fyne gtk4
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        fyne
-        gtk4
-    }
-}
 
 component main node {
     var on = true
@@ -42,7 +38,7 @@ func testFlip(t Test, c main) {
     t.assert(c.on)
 }
 
-window {
+app {
     main
 }
 -- out/go/fyne/model.go --

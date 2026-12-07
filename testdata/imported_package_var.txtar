@@ -14,21 +14,13 @@ built by the getter emitter, which does not translate the updater a write
 needs -- `__n0.Text = …`, a field no Go type has. A func that writes state is
 an action and is no longer one.
 
+targets bubbletea fyne html
+
 -- app.sngl --
 import ui "sngl:ui"
 import doc "./doc"
 
-output {
-    go {
-        bubbletea
-        fyne
-    }
-    none {
-        html
-    }
-}
-
-ui.window #home(title="t") {
+ui.app(title="t") {
     doc.article
 }
 -- doc/article.sngl --
@@ -576,10 +568,10 @@ type Model struct {
 	visible__inst0 bool
 	calls          int
 
-	home    *fynelayout.Toplevel
-	__n1    *fyne.Container
-	__n2    *fynelayout.Button
-	__n0    *widget.Label
+	__n0    *fynelayout.Toplevel
+	__n2    *fyne.Container
+	__n3    *fynelayout.Button
+	__n1    *widget.Label
 	__built bool
 }
 
@@ -593,36 +585,20 @@ func New() *Model {
 
 func (m *Model) bump() int {
 	m.calls += 1
-	m.__n0.SetText(("calls " + fmt.Sprint(m.calls)))
+	m.__n1.SetText(("calls " + fmt.Sprint(m.calls)))
 	return m.calls
 }
 
-func (m *Model) home_closed_handler() {
+func (m *Model) __n0_closed_handler() {
 }
 
-func (m *Model) home_visible_handler(__visible bool) {
+func (m *Model) __n0_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
-	m.home.SetVisible(m.visible__inst0)
+	m.__n0.SetVisible(m.visible__inst0)
 }
 
-func (m *Model) __n2_click_handler() {
+func (m *Model) __n3_click_handler() {
 	m.bump()
-}
-
-// homeClosed invokes the OnClosed callback on the #home widget; for tests.
-func (m *Model) homeClosed() {
-	if m.home.OnClosed != nil {
-		m.home.OnClosed()
-	}
-}
-
-// homeVisible invokes the OnVisible callback on the #home widget; for tests.
-func (m *Model) homeVisible(visible bool) {
-	if cb := m.home.OnVisible; cb != nil {
-		m.home.OnVisible = nil
-		cb(visible)
-		m.home.OnVisible = cb
-	}
 }
 
 func (m *Model) Visible__inst0() bool {
@@ -644,25 +620,25 @@ func (m *Model) SetCalls(v int) {
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.home.Container
+		return m.__n0.Container
 	}
 	m.__built = true
-	m.home = fynelayout.NewToplevel()
-	m.home.SetTitle("t")
-	m.home.SetVisible(m.visible__inst0)
-	m.home.OnClosed = m.home_closed_handler
-	m.home.OnVisible = m.home_visible_handler
-	m.__n1 = fynelayout.NewVBox()
-	m.__n2 = fynelayout.NewButton("", nil)
-	m.__n2.SetText("b")
-	m.__n2.OnTapped = m.__n2_click_handler
-	m.__n1.Add(m.__n2)
-	m.__n0 = widget.NewLabel("")
-	m.__n0.SetText(("calls " + fmt.Sprint(m.calls)))
-	m.__n1.Add(m.__n0)
-	m.home.Add(m.__n1)
-	fynelayout.AppAttach(m.home)
-	return m.home.Container
+	m.__n0 = fynelayout.NewToplevel()
+	m.__n0.SetTitle("t")
+	m.__n0.SetVisible(m.visible__inst0)
+	m.__n0.OnClosed = m.__n0_closed_handler
+	m.__n0.OnVisible = m.__n0_visible_handler
+	m.__n2 = fynelayout.NewVBox()
+	m.__n3 = fynelayout.NewButton("", nil)
+	m.__n3.SetText("b")
+	m.__n3.OnTapped = m.__n3_click_handler
+	m.__n2.Add(m.__n3)
+	m.__n1 = widget.NewLabel("")
+	m.__n1.SetText(("calls " + fmt.Sprint(m.calls)))
+	m.__n2.Add(m.__n1)
+	m.__n0.Add(m.__n2)
+	fynelayout.AppAttach(m.__n0)
+	return m.__n0.Container
 }
 
 func main() {
@@ -690,7 +666,7 @@ body { font-family: system-ui, sans-serif; }
   <button id="$1">
     <span>b</span>
   </button>
-  <span id="__n0" data-sngl-id="__n0">
+  <span id="__n1" data-sngl-id="__n1">
   </span>
 </div>
 
@@ -700,19 +676,19 @@ body { font-family: system-ui, sans-serif; }
   var state = { visible__inst0: true, calls: 0 };
   function bump() {
     state.calls += 1;
-    __n0.textContent = "calls " + String(state.calls);
+    __n1.textContent = "calls " + String(state.calls);
     return state.calls;
   }
   function String(v) {
     return "" + v;
   }
   var $1 = document.getElementById("$1");
-  var __n0 = document.querySelector('[data-sngl-id="__n0"]');
+  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   $1.addEventListener("click", function() {
     bump();
   });
   function __sngl_init() {
-    __n0.textContent = "calls " + String(state.calls);
+    __n1.textContent = "calls " + String(state.calls);
   }
   __sngl_init();
 })();
@@ -721,6 +697,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:ab9179d5fd64e34549f376e355e60d21
 -- run/go/fyne --
-pass sha256:ca348c07f4b7350759ec947060fe625f
+pass sha256:23d11a79d6ccd2b3973b66c15445e14a
 -- run/none/html --
-pass sha256:e4f86a287f62e506de8dd926c3803c68
+pass sha256:99ff2ab48ea8ea122e0e123a443d0805

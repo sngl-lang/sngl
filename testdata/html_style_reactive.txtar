@@ -16,14 +16,10 @@ fields on creation and on every change of `on`. The fixed half of a field
 
 deny out/none/html/index.html `setAttribute\("style", \{` -- the style attribute is written as text, never as the struct itself
 
+targets html
+
 -- style.sngl --
 import ui "sngl:ui"
-
-output {
-    none {
-        html
-    }
-}
 
 component row(label string) ui.node {
     var on = false
@@ -39,7 +35,7 @@ component row(label string) ui.node {
     )
 }
 
-ui.window {
+ui.app {
     var active = 0
     var items = ["a", "b"]
 

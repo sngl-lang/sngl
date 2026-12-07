@@ -12,18 +12,15 @@ the loop its index during lowering, before passIterKind, and the IR would name
 it.
 
 deny out/go/bubbletea/model.go `for _, __copy0 := range` -- __copy0 is the index, not the element
+
+targets bubbletea
+
 -- app.sngl --
 import ui "sngl:ui"
 
-output {
-    go {
-        bubbletea
-    }
-}
-
 var text = ""
 
-ui.window {
+ui.app {
     for var i = [1, 2] {
         ui.input(:value=text)
     }

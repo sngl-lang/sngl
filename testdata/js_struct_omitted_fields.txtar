@@ -14,14 +14,10 @@ writing every field waits on a Style that can say "unset".
 
 deny out/none/html/index.html `tint === \{` -- a color is compared channel by channel, never by identity
 
+targets html
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    none {
-        html
-    }
-}
 
 struct P {
     x int
@@ -33,7 +29,7 @@ struct P {
 var p P = {x=1}
 var tint = #336699
 
-ui.window {
+ui.app {
     ui.button(text="go", @click {
         p = {x=2}
         tint = #000000

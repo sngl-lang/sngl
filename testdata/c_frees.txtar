@@ -10,17 +10,13 @@ nothing. A variadic C function answering one is freed the same.
 The test runs it: each string reads as C wrote it, and C counts five frees
 and no NULL handed to one.
 
+targets bubbletea
+
 -- app.sngl --
 import c "sngl:x/c"
 import go "sngl:language/go"
 import test "sngl:test"
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 c.link(include="owned.h", sources=["owned.c", "owned.h"])
 
@@ -67,7 +63,7 @@ component main ui.node {
     })
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     main()
 }
 

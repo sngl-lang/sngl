@@ -9,23 +9,11 @@ class per axis, whose rule says overflow-x and overflow-y, where a scroll was
 `overflow:auto` in both directions whatever it was given. bubbletea draws a
 scroll as its content, cut off by the terminal, on every axis.
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import seq "sngl:seq"
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    none {
-        html
-    }
-    kotlin {
-        android
-    }
-}
 
 component main ui.node {
     ui.vbox(style={gap=8px}) {
@@ -53,7 +41,7 @@ component main ui.node {
     }
 }
 
-ui.window {
+ui.app {
     main
 }
 -- out/go/bubbletea/model.go --

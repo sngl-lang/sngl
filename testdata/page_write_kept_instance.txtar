@@ -14,15 +14,11 @@ refresh each row carries for `shown`, which sets its text and re-renders its
 
 deny out/go/fyne/model.go `^\s*__renderSlot0\(m\.__root\)` -- the row's slot is no Model method
 deny out/go/gtk4/main.go `^\s*__renderSlot0\(m\.__root\)` -- as above, on gtk4
+
+targets fyne gtk4
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        fyne
-        gtk4
-    }
-}
 
 var shown = false
 var names = ["a", "b"]
@@ -37,7 +33,7 @@ component row(name string) ui.node {
     }
 }
 
-ui.window {
+ui.app {
     ui.button(text="toggle", @click { shown = !shown })
     for var n = names {
         row(name=n)

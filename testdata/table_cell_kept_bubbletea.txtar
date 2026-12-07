@@ -5,14 +5,12 @@ is the half that must not move. The text reading `t.selected` reads that cell.
 
 deny out/go/bubbletea/model.go `m\.t\.Selected` -- the read names the cell, not a field of the widget
 
+targets bubbletea
+
 -- app.sngl --
 import ui "sngl:ui"
 
-output {
-    go { bubbletea }
-}
-
-ui.window(title="table") {
+ui.app(title="table") {
     ui.vbox {
         ui.table #t(columns=["name"]) {
             ui.tableRow(cells=["a"])

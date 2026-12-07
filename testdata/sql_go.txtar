@@ -6,15 +6,11 @@ async.Result[list[T]] is a slice of the right type.
 
 deny out/go/bubbletea/model.go `snglpostgresql|snglmysql|\[\]any\{\}|snglSome\(252\)` -- one engine's driver, typed literals
 
+targets bubbletea
+
 -- app.sngl --
 import books "sql:./db/query.sql"
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 component main ui.node {
     var count int64 = 0
@@ -36,7 +32,7 @@ component main ui.node {
     ui.text(value="{count} {title}")
 }
 
-ui.window {
+ui.app {
     main
 }
 -- db/schema.sql --

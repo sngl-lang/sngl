@@ -7,14 +7,11 @@ in design/ownership.md). The box is made only where a render in the body names
 it; `panel` has a top-level `for`, so its constructor keeps it.
 
 deny out/go/gtk4/main.go `func newBadgeInstance\([^}]*(gtk_box_new|BoxNew)` -- a body whose top is one node makes no root box
+
+targets gtk4
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        gtk4
-    }
-}
 
 component badge(name string) ui.node {
     var label = name
@@ -33,7 +30,7 @@ component panel(items list[string]) ui.node {
 var names = ["a", "b"]
 var panels = [["x"], ["y", "z"]]
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.vbox {
         for var n = names {
             badge(name=n)

@@ -1,6 +1,9 @@
 A component fixture: the source, the code every target generates from it,
 and the record saying a host toolchain built that and ran whatever tests it
 carries.
+
+targets html
+
 -- component_async_query.sngl --
 // `async.query` over a fetch that waits. The answer to a key asked before the
 // current one writes nothing, nor does one arriving after the query left the
@@ -77,15 +80,9 @@ func testAnUnmountedQueryWritesNothing(t Test, c dropped) {
     t.assert(c.loads == 0)
 }
 
-window {
+app {
     latest
     dropped
-}
-
-output {
-    none {
-        html
-    }
 }
 -- api/index.ts --
 // "slow" answers well after "fast" does, so a test can ask for both and see

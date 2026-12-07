@@ -16,15 +16,11 @@ problem to catch.
 
 deny out/go/bubbletea/model.go `for i, v := range` -- a pull sequence yields one value; the ordinal comes from the counter
 
+targets bubbletea
+
 -- app.sngl --
 import . "sngl:ui"
 import seq "sngl:seq"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 var totals list[int] = [1].map(func(n int) {
     var acc = 0
@@ -34,7 +30,7 @@ var totals list[int] = [1].map(func(n int) {
     return acc
 })
 
-window {
+app {
     text(value="{totals.length}")
 }
 -- out/go/bubbletea/model.go --

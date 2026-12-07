@@ -5,12 +5,11 @@ unit value and spells it back per base. It used to be unevaluable, and the
 unroll then wrote one copy of the body with its variable bound to nothing.
 
 deny out/none/html/index.html `<span>\s*</span>` -- every copy is written with its row bound
+
+targets html
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    none { html }
-}
 
 struct Row {
     label  string
@@ -19,7 +18,7 @@ struct Row {
 
 const rows = [Row{label="a", indent=4px}, Row{label="b", indent=1rem + 2px}]
 
-ui.window {
+ui.app {
     ui.vbox {
         for var r = rows {
             ui.text(value=r.label, style={paddingLeft=r.indent})

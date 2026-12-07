@@ -9,23 +9,16 @@ The fold now sums the per-base magnitudes of the literals, consts, sums and
 differences a constant is written as, and displays them by the rule
 `ir.FormatUnitTerm` states -- `mix` is 16px + 2em - 16px + 1rem, which is 18em.
 
+targets bubbletea html
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-    none {
-        html
-    }
-}
 
 const pad ui.measurement = 16px
 const mix ui.measurement = pad + 2em - 16px + 1rem
 const nothing ui.measurement = 3px - 3px
 
-ui.window {
+ui.app {
     var held ui.measurement = 16px
 
     ui.text(value="A {pad} B")

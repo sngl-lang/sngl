@@ -11,14 +11,11 @@ went too. Every box is fynelayout's now, reading a child's share off its Box.
 deny out/go/fyne/model.go `__styleTheme` -- a held Style takes the function a literal does
 deny out/go/fyne/model.go `container\.NewVBox\(\)` -- a vbox reads its gap, padding and alignment and its children's margins
 deny out/go/fyne/model.go `\[\]float32\{4, 0\}` -- a child's marginLeft reaches the layout
+
+targets fyne
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        fyne
-    }
-}
 
 var held ui.Style = {color=#336699, fontSize=1em, paddingX=8px, background=#eeeeee}
 
@@ -26,7 +23,7 @@ component labelled(look ui.Style) {
     ui.text(value="prop", style=look)
 }
 
-ui.window(title="Style") {
+ui.app(title="Style") {
     ui.vbox(style={gap=6px, padding=1rem, alignItems=ui.Alignment.center}) {
         ui.text(value="literal", style={color=#336699, fontSize=1em, paddingX=8px, background=#eeeeee})
         ui.text(value="var", style=held)

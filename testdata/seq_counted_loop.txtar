@@ -16,21 +16,11 @@ deny out/go/bubbletea/model.go `held := \[\]int` -- the held sequence is a range
 deny out/none/html/index.html `__out\.push\(` -- the generator yields; it does not fill an array first
 deny out/kotlin/android/MainScreen.kt `\.toList\(\)` -- an IntProgression is iterated where it is built
 
+targets bubbletea html android
+
 -- app.sngl --
 import "sngl:seq"
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-    none {
-        html
-    }
-    kotlin {
-        android
-    }
-}
 
 func total(xs iter[int]) int {
     var sum = 0
@@ -64,7 +54,7 @@ component main node {
     text(value=string(total2))
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

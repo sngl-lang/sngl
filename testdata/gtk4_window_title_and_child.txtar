@@ -7,16 +7,13 @@ The title is now `cgo.SnglToplevelSetTitle`, and a child goes through the
 runtime's `sngl_box_append` (`cgo.SnglBoxAppend`), which asks the parent what
 it is. The vbox nests so the append is a real parent-child one; the window's
 own child goes to it through `cgo.SnglToplevelAppend` instead.
+
+targets gtk4
+
 -- app.sngl --
 import . "sngl:ui"
 
-output {
-    go {
-        gtk4
-    }
-}
-
-window(title="Counter") {
+app(title="Counter") {
     var count int = 0
 
     vbox {

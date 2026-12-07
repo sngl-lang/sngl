@@ -8,15 +8,11 @@ per frame, and nothing the IR could see held the picture.
 deny out/go/gtk4/main.go `CairoPaintURL\(` -- a drawing paints the picture its source holds
 deny out/go/gtk4/main.go `ImageSourceSetURL\(` -- a source shows the picture, not a URL it fetches itself
 
+targets gtk4
+
 -- app.sngl --
 import ui "sngl:ui"
 import draw "sngl:ui/draw"
-
-output {
-    go {
-        gtk4
-    }
-}
 
 component page ui.node {
     var src = "a.png"
@@ -48,7 +44,7 @@ component page ui.node {
     }
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     page
 }
 -- out/go/gtk4/main.go --
@@ -109,7 +105,7 @@ type _classMeasure__result struct {
 	Out7 int
 }
 
-type __remote_state1__inst struct {
+type __remote_state0__inst struct {
 	__prop_url          string
 	Picture__inst2      cgo.Picture
 	__effect2_live      []bool
@@ -128,7 +124,7 @@ type __child0__inst struct {
 	__prop___p0 __anon_id_elem_c6a818
 	__root      cgo.Widget
 	Frame__1    cgo.Widget
-	__n1        *__remote_state1__inst
+	__n1        *__remote_state0__inst
 	__n1__el    cgo.Widget
 }
 
@@ -3777,48 +3773,48 @@ func __n6_clicked_handler() {
 	cgo.GtkWidgetQueueDraw(m.__drawing0)
 }
 
-func __remote_state1__new(url__l0 string) *__remote_state1__inst {
-	__self := &__remote_state1__inst{__prop_url: url__l0, __effect2_live: []bool{}, __effect2_desired: []bool{}}
+func __remote_state0__new(url__l0 string) *__remote_state0__inst {
+	__self := &__remote_state0__inst{__prop_url: url__l0, __effect2_live: []bool{}, __effect2_desired: []bool{}}
 	__self.Picture__inst2 = LoadPicture(__self.__prop_url)
 	__self.__n0 = (cgo.Widget)(unsafe.Pointer(_imageSourceNew()))
 	_rtImageUrlSetUrl(__self.__n0, __self.__prop_url)
 	_rtImageUrlSetPicture(__self.__n0, __self.Picture__inst2)
-	__remote_state1__effects1_settle(__self)
+	__remote_state0__effects1_settle(__self)
 	__self.__root = __self.__n0
 	return __self
 }
 
-func __remote_state1__effect2_unmount(__self *__remote_state1__inst) {
+func __remote_state0__effect2_unmount(__self *__remote_state0__inst) {
 	UnrefPicture(__self.Picture__inst2)
 }
 
-func __remote_state1__effect2_down(__self *__remote_state1__inst) {
+func __remote_state0__effect2_down(__self *__remote_state0__inst) {
 	__self.__effect2_desired = []bool{}
 	__self.__effect2_desired = append(__self.__effect2_desired, true)
 	for __effect2_i, _ := range __self.__effect2_live {
 		var __effect2_j int = ((len(__self.__effect2_live) - 1) - __effect2_i)
 		if __effect2_j >= len(__self.__effect2_desired) {
-			__remote_state1__effect2_unmount(__self)
+			__remote_state0__effect2_unmount(__self)
 		} else {
 			if __self.__effect2_desired[__effect2_j] != __self.__effect2_live[__effect2_j] {
-				__remote_state1__effect2_unmount(__self)
+				__remote_state0__effect2_unmount(__self)
 			}
 		}
 	}
 }
 
-func __remote_state1__effect2_up(__self *__remote_state1__inst) {
+func __remote_state0__effect2_up(__self *__remote_state0__inst) {
 	__self.__effect2_live = __self.__effect2_desired
 }
 
-func __remote_state1__effect2_teardown(__self *__remote_state1__inst) {
+func __remote_state0__effect2_teardown(__self *__remote_state0__inst) {
 	for range __self.__effect2_live {
-		__remote_state1__effect2_unmount(__self)
+		__remote_state0__effect2_unmount(__self)
 	}
 	__self.__effect2_live = []bool{}
 }
 
-func __remote_state1__effect3_update(__self *__remote_state1__inst) {
+func __remote_state0__effect3_update(__self *__remote_state0__inst) {
 	__new2 := LoadPicture(__self.__prop_url)
 	__old3 := __self.Picture__inst2
 	__self.Picture__inst2 = __new2
@@ -3826,7 +3822,7 @@ func __remote_state1__effect3_update(__self *__remote_state1__inst) {
 	UnrefPicture(__old3)
 }
 
-func __remote_state1__effects1_settle(__self *__remote_state1__inst) {
+func __remote_state0__effects1_settle(__self *__remote_state0__inst) {
 	if !__self.__effects1_torn {
 		if __self.__effects1_settling {
 			__self.__effects1_pending = true
@@ -3840,10 +3836,10 @@ func __remote_state1__effects1_settle(__self *__remote_state1__inst) {
 				if __self.__effect3_dirty {
 					__self.__effect3_dirty = false
 					__self.__effect3_key = __self.__prop_url
-					__remote_state1__effect3_update(__self)
+					__remote_state0__effect3_update(__self)
 				}
-				__remote_state1__effect2_down(__self)
-				__remote_state1__effect2_up(__self)
+				__remote_state0__effect2_down(__self)
+				__remote_state0__effect2_up(__self)
 			}
 			__self.__effects1_settling = false
 			if __self.__effects1_pending {
@@ -3853,23 +3849,23 @@ func __remote_state1__effects1_settle(__self *__remote_state1__inst) {
 	}
 }
 
-func __remote_state1__snglTeardown(__self *__remote_state1__inst) {
+func __remote_state0__snglTeardown(__self *__remote_state0__inst) {
 	__self.__effects1_torn = true
-	__remote_state1__effect2_teardown(__self)
+	__remote_state0__effect2_teardown(__self)
 }
 
-func __remote_state1__set_url(__self *__remote_state1__inst, __v string) {
+func __remote_state0__set_url(__self *__remote_state0__inst, __v string) {
 	if __self.__prop_url == __v {
 		return
 	}
 	__self.__effect3_dirty = true
 	__self.__prop_url = __v
 	_rtImageUrlSetUrl(__self.__n0, __self.__prop_url)
-	__remote_state1__effects1_settle(__self)
+	__remote_state0__effects1_settle(__self)
 }
 
-func __remote_state1__destroy(__self *__remote_state1__inst) {
-	__remote_state1__snglTeardown(__self)
+func __remote_state0__destroy(__self *__remote_state0__inst) {
+	__remote_state0__snglTeardown(__self)
 	return
 }
 
@@ -3884,7 +3880,7 @@ func __child0__new(__p0 __anon_id_elem_c6a818) *__child0__inst {
 	})
 	_rtImageOnFailed(__self.Frame__1, func() {
 	})
-	__self.__n1 = __remote_state1__new(__self.__prop___p0.Elem)
+	__self.__n1 = __remote_state0__new(__self.__prop___p0.Elem)
 	__self.__n1__el = __self.__n1.__root
 	_rtBoxAppend(__self.Frame__1, __self.__n1__el)
 	__self.__root = __self.Frame__1
@@ -3896,11 +3892,11 @@ func __child0__set___p0(__self *__child0__inst, __v __anon_id_elem_c6a818) {
 		return
 	}
 	__self.__prop___p0 = __v
-	__remote_state1__set_url(__self.__n1, __self.__prop___p0.Elem)
+	__remote_state0__set_url(__self.__n1, __self.__prop___p0.Elem)
 }
 
 func __child0__snglTeardown(__self *__child0__inst) {
-	__remote_state1__destroy(__self.__n1)
+	__remote_state0__destroy(__self.__n1)
 }
 
 func __child0__destroy(__self *__child0__inst) {
@@ -4032,4 +4028,4 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/gtk4 --
-pass sha256:8377368a324f7b98316da6d55e21a267
+pass sha256:b4bc1ea91e6a2253a0550d3353eecf6e

@@ -12,18 +12,11 @@ Counter keeps a `var` of its own, so under the loop it is an instance built
 at run time rather than spliced.
 
 deny * `emit\(` -- the write-back is a call of the instance's __on_n prop
+
+targets fyne gtk4 html
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    none {
-        html
-    }
-    go {
-        gtk4
-        fyne
-    }
-}
 
 component Counter(:n int, label string) ui.node {
     var clicks = 0
@@ -33,7 +26,7 @@ component Counter(:n int, label string) ui.node {
     })
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     var items list[string] = ["a"]
     var total = 0
     ui.vbox {

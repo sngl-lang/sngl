@@ -25,15 +25,10 @@ deny * `(?m)^func CalcDoubled\(k Calc\) int` -- a method reaching a var through 
 deny * `(?m)^func ViaCalc\(k Calc\) int` -- and so does a top-level func reaching one through a method
 deny * `CalcPlain\(k Calc, n int, m \*Model\)` -- a method that touches no package var takes no Model, whatever else its type's methods do
 
+targets bubbletea fyne
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-        fyne
-    }
-}
 
 var log string = ""
 
@@ -68,7 +63,7 @@ component main node {
     text(value="{out}{calc.plain(n)}")
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

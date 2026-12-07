@@ -6,15 +6,10 @@ and called, under that name with `Func` after it.
 
 deny out/go/fyne/model.go `func BookRow\(` -- the struct holds the name
 
+targets bubbletea fyne
+
 -- m.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        fyne
-        bubbletea
-    }
-}
 
 struct BookRow {
     name string
@@ -35,7 +30,7 @@ component shelf ui.node {
     ui.text(value=bookRow(name).name)
 }
 
-ui.window {
+ui.app {
     shelf()
 }
 -- out/go/bubbletea/model.go --

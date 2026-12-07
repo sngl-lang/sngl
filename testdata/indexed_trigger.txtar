@@ -20,23 +20,12 @@ cmd/sngl/testdata/indexed_trigger_runs.txt runs it on all six.
 
 deny out/go/bubbletea/model.go `\twidget\d+\s+textinput\.Model` -- a looped input is a model per copy, not one field
 deny out/none/html/index.html `function test` -- a test is the test module's, lowered with its triggers, and the page writes no copy of it
+
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 component main node {
     var items = ["a", "b"]
@@ -71,7 +60,7 @@ func testOneCopyAfterTheLoopRendersAgain(t Test, c main) {
     t.assert(c.log == "c=y")
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

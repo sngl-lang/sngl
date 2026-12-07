@@ -21,25 +21,13 @@ deny out/none/html/index.html `setAttribute\("(spanStyle|classStyle|classStyleDa
 deny out/go/bubbletea/model.go `Foreground\(lipgloss\.Color\("[0-9]+"\)\)` -- the palette's color, not the terminal's
 deny * `__ctx_palette` -- the provider's value is read in place, not copied into a hidden field
 
+targets bubbletea fyne gtk4 html android
+
 -- main.sngl --
 import ui "sngl:ui"
 import markup "sngl:ui/markup"
 
-output {
-    go {
-        gtk4
-        bubbletea
-        fyne
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
-
-ui.window #home(title="t") {
+ui.app(title="t") {
     markup.palette(markup.darkPalette) {
         markup.richText {
             markup.monospace {
@@ -496,14 +484,14 @@ import (
 type Model struct {
 	visible__inst0 bool
 
-	home    *fynelayout.Toplevel
-	__n0    *fynetext.Flow
-	__n1    *fynetext.Span
+	__n0    *fynelayout.Toplevel
+	__n1    *fynetext.Flow
 	__n2    *fynetext.Span
 	__n3    *fynetext.Span
 	__n4    *fynetext.Span
 	__n5    *fynetext.Span
 	__n6    *fynetext.Span
+	__n7    *fynetext.Span
 	__built bool
 }
 
@@ -514,28 +502,12 @@ func New() *Model {
 	return m
 }
 
-func (m *Model) home_closed_handler() {
+func (m *Model) __n0_closed_handler() {
 }
 
-func (m *Model) home_visible_handler(__visible bool) {
+func (m *Model) __n0_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
-	m.home.SetVisible(m.visible__inst0)
-}
-
-// homeClosed invokes the OnClosed callback on the #home widget; for tests.
-func (m *Model) homeClosed() {
-	if m.home.OnClosed != nil {
-		m.home.OnClosed()
-	}
-}
-
-// homeVisible invokes the OnVisible callback on the #home widget; for tests.
-func (m *Model) homeVisible(visible bool) {
-	if cb := m.home.OnVisible; cb != nil {
-		m.home.OnVisible = nil
-		cb(visible)
-		m.home.OnVisible = cb
-	}
+	m.__n0.SetVisible(m.visible__inst0)
 }
 
 func (m *Model) Visible__inst0() bool {
@@ -549,33 +521,33 @@ func (m *Model) SetVisible__inst0(v bool) {
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.home.Container
+		return m.__n0.Container
 	}
 	m.__built = true
-	m.home = fynelayout.NewToplevel()
-	m.home.SetTitle("t")
-	m.home.SetVisible(m.visible__inst0)
-	m.home.OnClosed = m.home_closed_handler
-	m.home.OnVisible = m.home_visible_handler
-	m.__n0 = fynetext.NewFlow()
-	m.__n1 = fynetext.NewSpan(fynetext.Style().WithMono())
-	m.__n2 = fynetext.NewSpan(fynetext.Style().WithToken("keyword").WithRGBA(255, 123, 114, 0))
-	m.__n3 = fynetext.NewSpan(fynetext.Style())
-	m.__n3.SetText("func")
-	m.__n2.Add(m.__n3)
-	m.__n1.Add(m.__n2)
+	m.__n0 = fynelayout.NewToplevel()
+	m.__n0.SetTitle("t")
+	m.__n0.SetVisible(m.visible__inst0)
+	m.__n0.OnClosed = m.__n0_closed_handler
+	m.__n0.OnVisible = m.__n0_visible_handler
+	m.__n1 = fynetext.NewFlow()
+	m.__n2 = fynetext.NewSpan(fynetext.Style().WithMono())
+	m.__n3 = fynetext.NewSpan(fynetext.Style().WithToken("keyword").WithRGBA(255, 123, 114, 0))
 	m.__n4 = fynetext.NewSpan(fynetext.Style())
-	m.__n4.SetText(" ")
-	m.__n1.Add(m.__n4)
-	m.__n5 = fynetext.NewSpan(fynetext.Style().WithToken("function").WithRGBA(210, 168, 255, 0))
-	m.__n6 = fynetext.NewSpan(fynetext.Style())
-	m.__n6.SetText("main")
-	m.__n5.Add(m.__n6)
-	m.__n1.Add(m.__n5)
+	m.__n4.SetText("func")
+	m.__n3.Add(m.__n4)
+	m.__n2.Add(m.__n3)
+	m.__n5 = fynetext.NewSpan(fynetext.Style())
+	m.__n5.SetText(" ")
+	m.__n2.Add(m.__n5)
+	m.__n6 = fynetext.NewSpan(fynetext.Style().WithToken("function").WithRGBA(210, 168, 255, 0))
+	m.__n7 = fynetext.NewSpan(fynetext.Style())
+	m.__n7.SetText("main")
+	m.__n6.Add(m.__n7)
+	m.__n2.Add(m.__n6)
+	m.__n1.Add(m.__n2)
 	m.__n0.Add(m.__n1)
-	m.home.Add(m.__n0)
-	fynelayout.AppAttach(m.home)
-	return m.home.Container
+	fynelayout.AppAttach(m.__n0)
+	return m.__n0.Container
 }
 
 func main() {
@@ -794,7 +766,6 @@ type snglState struct {
 	_heard         _HeardState
 	_holding       bool
 	_started       bool
-	home           cgo.Widget
 	__n0           cgo.Widget
 	__n1           cgo.Widget
 	__n2           cgo.Widget
@@ -802,6 +773,7 @@ type snglState struct {
 	__n4           cgo.Widget
 	__n5           cgo.Widget
 	__n6           cgo.Widget
+	__n7           cgo.Widget
 }
 
 var m = &snglState{}
@@ -3493,9 +3465,9 @@ func __after_sngl_platform_gtk4__toplevelAttach() {
 	return
 }
 
-func Home_visible_handler(__visible bool) {
+func __n0_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
-	_rtToplevelSetVisible(m.home, m.visible__inst0)
+	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
 }
 
 func snglInit() {
@@ -3509,32 +3481,32 @@ func snglInit() {
 }
 
 func snglBuild() {
-	m.home = _rtToplevelNew()
-	_rtToplevelSetTitle(m.home, "t")
-	_rtToplevelSetVisible(m.home, m.visible__inst0)
-	_rtToplevelOnVisible(m.home, Home_visible_handler)
-	m.__n0 = _rtFlowNew()
-	_applyLook(m.__n0, Look{})
-	m.__n1 = _rtSpanNew()
-	_rtSpanStyle(m.__n1, 0, 0, 0, 0, 0.0, int(slices.Index([]string{"inherit", "normal", "bold", "lighter", "bolder"}, "inherit")), int(slices.Index([]string{"inherit", "normal", "italic", "oblique"}, "inherit")), false, false, "monospace")
+	m.__n0 = _rtToplevelNew()
+	_rtToplevelSetTitle(m.__n0, "t")
+	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
+	_rtToplevelOnVisible(m.__n0, __n0_visible_handler)
+	m.__n1 = _rtFlowNew()
+	_applyLook(m.__n1, Look{})
 	m.__n2 = _rtSpanNew()
-	_rtSpanStyle(m.__n2, 255, 123, 114, 255, 0.0, int(slices.Index([]string{"inherit", "normal", "bold", "lighter", "bolder"}, "inherit")), int(slices.Index([]string{"inherit", "normal", "italic", "oblique"}, "inherit")), false, false, "")
+	_rtSpanStyle(m.__n2, 0, 0, 0, 0, 0.0, int(slices.Index([]string{"inherit", "normal", "bold", "lighter", "bolder"}, "inherit")), int(slices.Index([]string{"inherit", "normal", "italic", "oblique"}, "inherit")), false, false, "monospace")
 	m.__n3 = _rtSpanNew()
-	_rtSpanWords(m.__n3, "func")
-	_spanInsert(m.__n2, m.__n3, nil)
-	_spanInsert(m.__n1, m.__n2, nil)
+	_rtSpanStyle(m.__n3, 255, 123, 114, 255, 0.0, int(slices.Index([]string{"inherit", "normal", "bold", "lighter", "bolder"}, "inherit")), int(slices.Index([]string{"inherit", "normal", "italic", "oblique"}, "inherit")), false, false, "")
 	m.__n4 = _rtSpanNew()
-	_rtSpanWords(m.__n4, " ")
-	_spanInsert(m.__n1, m.__n4, nil)
+	_rtSpanWords(m.__n4, "func")
+	_spanInsert(m.__n3, m.__n4, nil)
+	_spanInsert(m.__n2, m.__n3, nil)
 	m.__n5 = _rtSpanNew()
-	_rtSpanStyle(m.__n5, 210, 168, 255, 255, 0.0, int(slices.Index([]string{"inherit", "normal", "bold", "lighter", "bolder"}, "inherit")), int(slices.Index([]string{"inherit", "normal", "italic", "oblique"}, "inherit")), false, false, "")
+	_rtSpanWords(m.__n5, " ")
+	_spanInsert(m.__n2, m.__n5, nil)
 	m.__n6 = _rtSpanNew()
-	_rtSpanWords(m.__n6, "main")
-	_spanInsert(m.__n5, m.__n6, nil)
-	_spanInsert(m.__n1, m.__n5, nil)
-	_spanInsert(m.__n0, m.__n1, nil)
-	_rtBoxAppend(m.home, m.__n0)
-	_appAttach(m.home)
+	_rtSpanStyle(m.__n6, 210, 168, 255, 255, 0.0, int(slices.Index([]string{"inherit", "normal", "bold", "lighter", "bolder"}, "inherit")), int(slices.Index([]string{"inherit", "normal", "italic", "oblique"}, "inherit")), false, false, "")
+	m.__n7 = _rtSpanNew()
+	_rtSpanWords(m.__n7, "main")
+	_spanInsert(m.__n6, m.__n7, nil)
+	_spanInsert(m.__n2, m.__n6, nil)
+	_spanInsert(m.__n1, m.__n2, nil)
+	_rtBoxAppend(m.__n0, m.__n1)
+	_appAttach(m.__n0)
 }
 
 func snglTeardown() {
@@ -3688,9 +3660,9 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:69784f43804ff55aec389cd25c9537ee
 -- run/go/fyne --
-pass sha256:4cb40b2485d7b46ef74a968719b557cc
+pass sha256:8df2aca5ebe62b7e37c2e2f57bf5eebe
 -- run/go/gtk4 --
-pass sha256:732cea82e8a5927079d420a8864dca2a
+pass sha256:714f1bace3fc39b51905ea78593937b7
 -- run/kotlin/android --
 pass sha256:87c510780598cdd0670e5695b4a347df
 -- run/none/html --

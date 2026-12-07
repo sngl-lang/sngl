@@ -10,21 +10,11 @@ and a call was no such read, so `holder` did not compile
 (`Unresolved reference 'state'`). The test build is what this compiles;
 `android_instance_calls_page_func_app.txtar` is the app's.
 
+targets bubbletea html android
+
 -- app.sngl --
 import ui "sngl:ui"
 import "sngl:test"
-
-output {
-    go {
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 var opened = 0
 var log = ""
@@ -66,7 +56,7 @@ func testOpensOnEachShow(t test.Test, c screen) {
     t.assert(log == "oo")
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     screen
 }
 -- out/go/bubbletea/model.go --

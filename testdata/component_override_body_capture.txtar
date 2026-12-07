@@ -24,19 +24,13 @@ deny * `\bcount\b` -- the captured var is the owner's, so every target names the
 deny * `\bextra\b` -- the var the override body declares is captured the same way and gets the same clone
 deny * `\blabel\b` -- the captured prop is substituted by the instantiation's argument, so no target emits its name
 deny * `\bbump\b` -- the owner's method is cloned per owner instance, so every target calls the clone and never the declared name
+
+targets bubbletea html
+
 -- app.sngl --
 import . "sngl:ui"
 import "sngl:platform/html"
 import "sngl:platform/bubbletea"
-
-output {
-    none {
-        html
-    }
-    go {
-        bubbletea
-    }
-}
 
 component outer(label = "") node {
     var count = 0
@@ -92,7 +86,7 @@ component outer[bubbletea.platform](label) {
     }
 }
 
-window {
+app {
     outer(label="L")
 }
 -- out/go/bubbletea/model.go --

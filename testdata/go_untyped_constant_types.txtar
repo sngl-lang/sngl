@@ -15,16 +15,13 @@ and spelling a widget handle's type is what tips gtk4 out of the cgo-free mode
 it emits twice to reach.
 
 deny out/go/bubbletea/model.go `(?m)^\tacc := ` -- a numeric local carries its declared type; inferred, a float32 is a float64
+
+targets bubbletea
+
 -- app.sngl --
 import . "sngl:ui"
 
-output {
-    go {
-        bubbletea
-    }
-}
-
-window {
+app {
     var scale float32 = 2.0
 
     func mix() float32 {

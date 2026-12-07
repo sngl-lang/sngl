@@ -13,14 +13,10 @@ unroll_empty_for_else_two.txtar.
 
 deny out/none/html/index.html `<span>item` -- an empty list unrolls to no iterations, so no loop body survives to be emitted
 
+targets html
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    none {
-        html
-    }
-}
 
 const empty list[int] = []
 
@@ -34,7 +30,7 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 -- out/none/html/index.html --

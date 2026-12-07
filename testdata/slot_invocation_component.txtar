@@ -18,20 +18,10 @@ substituted.
 
 deny * `fallback for an unpopulated layout` -- layout is populated, so the insertion's fallback is not rendered
 
+targets bubbletea html android
+
 -- m.sngl --
 import . "sngl:ui"
-
-output {
-    none {
-        html
-    }
-    go {
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-}
 
 struct Frontmatter {
     title string = ""
@@ -58,7 +48,7 @@ component site(layout list[component(fm Frontmatter, content component node) nod
     }
 }
 
-window #w {
+app {
     site {
         component layout(fm, body) {
             vbox {
@@ -740,7 +730,7 @@ body { font-family: system-ui, sans-serif; }
   <div style="display:flex;flex-direction:column">
     <span>One</span>
     <div style="display:flex;flex-direction:column">
-      <span id="__n0" data-sngl-id="__n0">
+      <span id="__n1" data-sngl-id="__n1">
       </span>
     </div>
   </div>
@@ -759,9 +749,9 @@ body { font-family: system-ui, sans-serif; }
   function String(v) {
     return "" + v;
   }
-  var __n0 = document.querySelector('[data-sngl-id="__n0"]');
+  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   function __sngl_init() {
-    __n0.textContent = "first of " + String(state.pages__inst0) + " pages";
+    __n1.textContent = "first of " + String(state.pages__inst0) + " pages";
   }
   __sngl_init();
 })();
@@ -772,4 +762,4 @@ pass sha256:5064eca2c0de36463b115d6e477d350b
 -- run/kotlin/android --
 pass sha256:418f36808f36ed12275602f603e150cb
 -- run/none/html --
-pass sha256:2ea4896f674adb7e7c12f333a8a78283
+pass sha256:34531a99f8a92820d817c99215af907c

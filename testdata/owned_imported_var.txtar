@@ -3,17 +3,13 @@ program's own: on overwrite, wherever the assignment is written, and last of
 all at teardown. OwnedState collected only the program's vars, so `reopen`
 assigned over the value it held and nothing released it.
 
+targets bubbletea
+
 -- app.sngl --
 import p "./p"
 import ui "sngl:ui"
 
-output {
-    go {
-        bubbletea
-    }
-}
-
-ui.window {
+ui.app {
     ui.button(text="reopen", @click {
         p.reopen(10)
     })

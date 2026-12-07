@@ -18,26 +18,21 @@ type, which a Go int is not assignable from, and the arguments already went the
 other way through `C.int`.
 
 deny out/go/fyne/model.go `#cgo` -- a header named directly carries no flags
+
+targets bubbletea fyne gtk4
+
 -- app.sngl --
 import ui "sngl:ui"
 import go "sngl:language/go"
 import "c:ctype.h"
 import c "sngl:x/c"
 
-output {
-    go {
-        fyne
-        bubbletea
-        gtk4
-    }
-}
-
 #[c.native("toupper")]
 func upper(c int) int
 
 var v = 0
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.button(text="upper {v}", @click {
         v = upper(v + 97)
     })

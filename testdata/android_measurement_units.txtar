@@ -11,16 +11,13 @@ A measurement reaching a Compose argument is its magnitude in px, as it is
 everywhere else this platform answers one.
 
 deny out/kotlin/android/MainScreen.kt `Measurement\([^)]*\)\)?\.(dp|sp)` -- a measurement reaches Compose as its magnitude, never as the data class
+
+targets android
+
 -- app.sngl --
 import . "sngl:ui"
 
-output {
-    kotlin {
-        android
-    }
-}
-
-window #home(title="units") {
+app(title="units") {
     vbox(style={padding=8px, gap=4px}) {
         text(value="with units", style={fontSize=32px})
         button(text="rounded", style={borderRadius=12px, width=100px, height=40px})

@@ -8,19 +8,13 @@ catch block of its own, which frees it and raises again to the boundary.
 and bubbletea's preambles include the <stdlib.h> that declares the `C.free` it
 calls.
 
+targets bubbletea fyne gtk4
+
 -- app.sngl --
 import ui "sngl:ui"
 import go "sngl:language/go"
 import "c:string.h"
 import c "sngl:x/c"
-
-output {
-    go {
-        fyne
-        bubbletea
-        gtk4
-    }
-}
 
 #[c.native("strlen")]
 func cLength(s string) int
@@ -48,7 +42,7 @@ var v = 0
 var word = ""
 var problem = ""
 
-ui.window(title="t") {
+ui.app(title="t") {
     boundary(@error(e) {
         problem = e.message
     }) {

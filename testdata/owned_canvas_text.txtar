@@ -8,20 +8,17 @@ returns, which is not something C has.
 
 deny out/go/gtk4/main.go `(?s)func \(m \*Model\) _canvasDraw0\([^}]*defer` -- a C string is freed after the call that read it, never deferred to the routine's return
 deny out/go/gtk4/main.go `_canvasDraw0[^}]*C\.CString\("serif"\)` -- the program makes no C string of its own; the wrapper does
+
+targets gtk4
+
 -- app.sngl --
 import ui "sngl:ui"
 import draw "sngl:ui/draw"
 import go "sngl:language/go"
 
-output {
-    go {
-        gtk4
-    }
-}
-
 var n = 0
 
-ui.window(title="t") {
+ui.app(title="t") {
     draw.canvas(width=200px, height=40px) {
         draw.canvasText(x=4.0, y=20.0, content="count: {n}", style=draw.Style{fontFamily="serif"})
     }

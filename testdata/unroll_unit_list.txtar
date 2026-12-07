@@ -34,15 +34,11 @@ first line is that a unit value is never its own spelling.
 deny out/none/html/index.html `row1=fast` -- the second iteration gets its own value, not the first's
 deny out/none/html/index.html `row0=slow` -- likewise the first
 
+targets html
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:time"
-
-output {
-    none {
-        html
-    }
-}
 
 const periods list[duration] = [20ms, 400ms]
 
@@ -52,7 +48,7 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 -- out/none/html/index.html --

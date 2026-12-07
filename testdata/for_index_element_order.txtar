@@ -17,20 +17,10 @@ deny out/go/bubbletea/model.go `for name, i :=` -- the index is the first name i
 deny out/kotlin/android/MainScreen.kt `\(name, i\)` -- withIndex() yields (index, element), in that order
 deny out/none/html/index.html `\[name, i\]` -- entries() yields [index, element], in that order
 
+targets bubbletea html android
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-    none {
-        html
-    }
-    kotlin {
-        android
-    }
-}
 
 component main node {
     var names list[string] = ["a", "b"]
@@ -46,7 +36,7 @@ component main node {
     text(value=joined)
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

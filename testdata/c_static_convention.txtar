@@ -13,17 +13,13 @@ A parameter or result written with an alias crosses as its C type, so a
 The test runs it: 7 * 1000 + 5000000000 + 2, measure wrote 4 alone and then
 5 and 10, and 21 doubled.
 
+targets bubbletea
+
 -- app.sngl --
 import ui "sngl:ui"
 import c "sngl:x/c"
 import go "sngl:language/go"
 import test "sngl:test"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 c.link(include="calls.h", sources=["calls.c", "calls.h"])
 
@@ -64,7 +60,7 @@ component main ui.node {
     })
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     main()
 }
 

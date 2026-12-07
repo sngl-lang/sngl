@@ -34,20 +34,11 @@ every settle and cannot be folded away.
 
 deny out/go/bubbletea/model.go `(?s)type __anon_a_b_\w+ struct.*type __anon_a_b_` -- four spellings of one signature are one declaration, not two that happen to look alike
 deny out/go/bubbletea/model.go `struct\{\}\{` -- a literal names its declared type; `struct{}{A: 1, B: 2}` is what a decl-less anonymous struct emitted, and it does not compile
+
+targets bubbletea html android
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-    none {
-        html
-    }
-    kotlin {
-        android
-    }
-}
 
 func sumPair(p struct {
     a int
@@ -81,7 +72,7 @@ component main node {
     text(value=string(mounts))
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

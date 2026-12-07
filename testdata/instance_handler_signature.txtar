@@ -17,16 +17,12 @@ itself (`c.checked__inst0 = c.on`).
 
 deny out/go/fyne/model.go `OnChanged = func\(\)` -- a check's callback takes the bool
 deny out/go/fyne/model.go `= c\.on\n\t\tc\.__n` -- the write-back reads the callback's parameter, not the row's var of the same name
+
+targets fyne gtk4
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        fyne
-        gtk4
-    }
-}
 
 component Row(label string) node {
     var on = false
@@ -54,7 +50,7 @@ func testRows(t Test, c main) {
     t.assert(c.items.length == 2)
 }
 
-window {
+app {
     main
 }
 -- out/go/fyne/model.go --

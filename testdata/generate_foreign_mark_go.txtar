@@ -7,15 +7,11 @@ and no import of the package the mark named, which nothing resolved.
 deny out/go/bubbletea/model.go `api\.Item` -- the mark's name never reaches the output; the emitted type is spelled Entry everywhere
 deny out/go/bubbletea/model.go `example.com/api` -- the mark resolves no import, because the declaration it marks is the program's own
 
+targets bubbletea
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:macro"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 #[foreign("go:example.com/api", "api.Item")]
 struct Entry {
@@ -27,7 +23,7 @@ component main node {
     text(value=e.title)
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

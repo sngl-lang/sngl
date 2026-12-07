@@ -29,23 +29,12 @@ deny out/go/fyne/model.go `fmt\.Sprint\(row\)` -- as above, for the fyne record
 deny out/go/gtk4/main.go `fmt\.Sprint\(row\)` -- as above, for the gtk4 record
 deny out/none/html/index.html `__prop___on0\(\)` -- the mount hands its key on; an empty relay drops the payload the handler reads
 deny out/kotlin/android/app/src/main/java/test/sngl/app/MainScreen.kt `slotContent|cell: @Composable \(Int\) -> Unit = \{\}` -- a slot is a nullable composable of its own, so an unsupplied one renders the fallback
+
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import . "sngl:test"
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 component Card(start int, cell list[component(row int) node]) node {
     var rows = [start, start + 10]
@@ -86,7 +75,7 @@ func testEachCopyRendersItsOwnCells(t Test, c main) {
     t.assert(c.mounted == "1:1 1:11 2:2 2:12 3:3 3:13 ")
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

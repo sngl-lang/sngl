@@ -16,19 +16,10 @@ deny out/go/fyne/model.go `\}\[m\.pick\]|\}\[m\.key\]` -- the index reads the de
 deny out/go/gtk4/main.go `\}\[m\.pick\]|\}\[m\.key\]` -- the index reads the declared value, not a literal written at the read
 deny out/none/html/index.html `\]\[state\.pick\]|\]\)\.has` -- the index reads the declared value, not a literal written at the read
 
+targets bubbletea fyne gtk4 html
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    none {
-        html
-    }
-}
 
 struct Entry {
     title string
@@ -38,7 +29,7 @@ struct Entry {
 const entries = [Entry{title="Home", href="/"}, Entry{title="About", href="/about.html"}]
 const labels map[string, string] = {"home"="Start", "about"="Us"}
 
-window {
+app {
     var pick = 0
     var key = "home"
 

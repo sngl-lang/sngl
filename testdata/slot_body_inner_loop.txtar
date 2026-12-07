@@ -8,16 +8,10 @@ the instance a `cell` that only the loop inside the instance binds, and the
 generated Go named it where nothing declared it. A table's rows on gtk4 are
 this shape.
 
+targets fyne gtk4 html
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    go {
-        fyne
-        gtk4
-    }
-    none { html }
-}
 
 component main node {
     var tick = 0
@@ -35,7 +29,7 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 -- out/go/fyne/model.go --

@@ -8,24 +8,12 @@ Before android called nothing, and the token was never released.
 
 testdata/platform_run_handler_runs.txtar runs it on gtk4 and fyne.
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import macro "sngl:macro"
 import time "sngl:time"
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 #[macro.owned(release)]
 struct token {
@@ -58,7 +46,7 @@ component probe ui.node {
     ui.text(value=log.format(","))
 }
 
-ui.window {
+ui.app {
     probe()
 }
 -- out/go/bubbletea/model.go --

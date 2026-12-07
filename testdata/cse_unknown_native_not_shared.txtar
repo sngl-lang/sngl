@@ -7,15 +7,12 @@ dice. The block body is what keeps the optimizer from inlining `roll` first,
 which hid the merge by leaving two calls to the native itself.
 
 deny out/none/html/index.html `__cse` -- the two calls are two rolls, not one shared value
+
+targets html
+
 -- app.sngl --
 import . "sngl:ui"
 import api "js:./api"
-
-output {
-    none {
-        html
-    }
-}
 
 func roll() float {
     var n = api.random()
@@ -24,7 +21,7 @@ func roll() float {
 
 var total = 0.0
 
-window {
+app {
     button(text="{total}", @click { total = roll() + roll() })
 }
 -- api/index.ts --

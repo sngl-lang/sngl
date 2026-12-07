@@ -11,16 +11,12 @@ The test runs it: "café" is 5 bytes and 4 UTF-16 units, the item's 21 came
 back as 5 and its 42, the thing's code is 7 and none is -1, and the
 notified header's code is 42.
 
+targets bubbletea
+
 -- app.sngl --
 import ui "sngl:ui"
 import c "sngl:x/c"
 import test "sngl:test"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 c.link(include="calls.h", sources=["calls.c", "calls.h"])
 
@@ -74,7 +70,7 @@ component main ui.node {
     })
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     main()
 }
 

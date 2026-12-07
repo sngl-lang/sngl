@@ -12,16 +12,12 @@ Two collisions, each a name a program may reasonably write:
   (`parent > 0 (mismatched types gtk4rt.Handle and untyped int)`, from the Go
   runtime gtk4 had then). A read whose symbol is a state var of the scope is
   that var, whatever local shares its name.
+
+targets fyne gtk4
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        fyne
-        gtk4
-    }
-}
 
 component row(container string) node {
     var parent = 0
@@ -58,7 +54,7 @@ func testBump(t Test, c main) {
     t.assert(c.parent == 2)
 }
 
-window {
+app {
     main
 }
 -- out/go/fyne/model.go --

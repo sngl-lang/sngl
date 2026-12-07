@@ -5,15 +5,11 @@ it (internal/lower/test_ref_owner.go).
 
 cmd/sngl/testdata/test_ref_owner_library_runs.txt runs it on all six.
 
+targets gtk4
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        gtk4
-    }
-}
 
 component main node {
     var shown = false
@@ -34,7 +30,7 @@ func testCal(t Test, c main) {
     t.assert(c.cal == null)
 }
 
-window {
+app {
     main
 }
 -- out/go/gtk4/main.go --

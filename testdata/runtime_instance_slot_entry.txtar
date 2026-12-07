@@ -17,23 +17,12 @@ mount sibling effects in different orders.
 
 deny out/none/html/index.html `String\(n\)` -- the population's value is bound to the copy's state where it is inserted
 deny out/kotlin/android/app/src/main/java/test/sngl/app/MainScreen.kt `layout: \(@Composable \(Int, \(@Composable \(\) -> Unit\)\?\) -> Unit\)\? = null\) \{` -- the composable declares the event it emits
+
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import . "sngl:test"
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 component Card(start int, @report(v string), layout component(n int, content component node) node) node {
     var k = start
@@ -77,7 +66,7 @@ func testEntryPerCopy(t Test, c main) {
     t.assert(c.contents == "c5 c10 c15 ")
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

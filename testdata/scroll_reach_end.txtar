@@ -24,24 +24,12 @@ nothing: no key reaches a layout, so a test's trigger runs the handler as the
 interpreter does, through an invoker written for an event a test fires on a
 layout.
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import ui "sngl:ui"
 import "sngl:test"
 import seq "sngl:seq"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    none {
-        html
-    }
-    kotlin {
-        android
-    }
-}
 
 component main ui.node {
     var shown = 40
@@ -65,7 +53,7 @@ func testReachEndLoadsAPage(t test.Test, c main) {
     t.assert(c.shown > before)
 }
 
-ui.window {
+ui.app {
     main
 }
 -- out/go/bubbletea/model.go --

@@ -30,19 +30,12 @@ deny * `(?m)^\s*if \(?enabled\)? \{` -- the gate is a cell of the instance, not 
 deny out/go/fyne/model.go `append\(c.__effect0_desired, interval\)` -- likewise the key
 deny out/go/gtk4/main.go `append\(c.__effect0_desired, interval\)` -- likewise
 deny * `SetInterval|__set_interval` -- a construct prop gets the cell and no setter; the row is rebuilt
+
+targets fyne gtk4 html
+
 -- app.sngl --
 import ui "sngl:ui"
 import time "sngl:time"
-
-output {
-    go {
-        fyne
-        gtk4
-    }
-    none {
-        html
-    }
-}
 
 component board ui.node {
     var n = 0
@@ -57,7 +50,7 @@ component board ui.node {
     ui.text(value=string(n))
 }
 
-ui.window(title="loop") {
+ui.app(title="loop") {
     board()
 }
 -- out/go/fyne/model.go --

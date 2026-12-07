@@ -22,17 +22,13 @@ list dropped any event outside click/input/change/submit on the floor.
 
 deny out/none/html/index.html `addEventListener\("error", function\(\)` -- @error's handler reads the event, so an error listener with an empty parameter list is the old name-matched signature coming back
 
+targets html
+
 -- events.sngl --
 import . "sngl:ui"
 import "sngl:platform/html"
 
-output {
-    none {
-        html
-    }
-}
-
-window {
+app {
     var msg string = ""
     var txt string = ""
     var hits int = 0

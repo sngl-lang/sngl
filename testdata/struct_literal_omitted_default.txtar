@@ -14,20 +14,10 @@ deny * `Weight: \}` -- an omitted field carries its declared default
 deny * `weight = \)` -- an omitted field carries its declared default
 deny * `limit = \)` -- a default naming a later const resolves too
 
+targets bubbletea html android
+
 -- m.sngl --
 import . "sngl:ui"
-
-output {
-    none {
-        html
-    }
-    go {
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-}
 
 struct Frontmatter {
     title  string = ""
@@ -40,7 +30,7 @@ var zero Frontmatter
 
 const maxWeight = 9
 
-window #w {
+app {
     text(value="{fm.title} {fm.weight} {fm.limit} {zero.weight}")
 }
 -- out/go/bubbletea/model.go --
@@ -572,7 +562,7 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span id="__n0" data-sngl-id="__n0">
+<span id="__n1" data-sngl-id="__n1">
 </span>
 
 <script>
@@ -584,9 +574,9 @@ body { font-family: system-ui, sans-serif; }
   function String(v) {
     return "" + v;
   }
-  var __n0 = document.querySelector('[data-sngl-id="__n0"]');
+  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   function __sngl_init() {
-    __n0.textContent = state.fm.title + " " + String(state.fm.weight) + " " + String(state.fm.limit) + " " + String(state.zero.weight);
+    __n1.textContent = state.fm.title + " " + String(state.fm.weight) + " " + String(state.fm.limit) + " " + String(state.zero.weight);
   }
   __sngl_init();
 })();
@@ -597,4 +587,4 @@ pass sha256:fbdcff81e749a3edf50e1b1f916754bf
 -- run/kotlin/android --
 pass sha256:ba045edff2d41bf39b95746ab821bf73
 -- run/none/html --
-pass sha256:af8e9656e6bdf31c1c6dc32db4727568
+pass sha256:0d712917da38e02329b2a9a4b5f6ee8d

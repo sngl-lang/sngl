@@ -1894,35 +1894,32 @@ type Output struct {
 	Host *NodeInst `json:"-"`
 }
 
-// BuildBody is the statements a build of pkg for out renders: the content of
-// out's host where out is an artifact, and otherwise the package body less
-// every artifact in it, which is what an output block's pair and a build
-// naming no output are of.
+// BuildBody is the statements a build of pkg for out renders. What is written
+// beside the package's roots -- a timer, an effect, a C link -- is every
+// build's, and a root is its own build's alone: an artifact stands for what
+// its host holds, and a generic root is built as itself, the platform's
+// override of it being the artifact and the host, which the build takes
+// apart once it is the body (dissolveArtifacts). An output block's pair, and
+// a build naming no output, has the body less every root.
 func BuildBody(pkg *Package, out *Output) []Stmt {
-	if out != nil && out.Host != nil {
-		return out.Host.Children
-	}
-	// A generic root is built as itself: the platform's override of it is
-	// the artifact and the host, which the build takes apart once it is
-	// the body (dissolveArtifacts).
-	if out != nil && out.Node != nil {
-		return []Stmt{out.Node}
-	}
-	var artifacts map[Stmt]bool
+	roots := map[Stmt]bool{}
 	for _, o := range pkg.Outputs {
 		if o.Node != nil {
-			if artifacts == nil {
-				artifacts = map[Stmt]bool{}
-			}
-			artifacts[o.Node] = true
+			roots[o.Node] = true
 		}
 	}
-	if artifacts == nil {
+	if len(roots) == 0 {
 		return pkg.Body
 	}
 	var body []Stmt
 	for _, st := range pkg.Body {
-		if !artifacts[st] {
+		switch {
+		case !roots[st]:
+			body = append(body, st)
+		case out == nil || st != Stmt(out.Node):
+		case out.Host != nil:
+			body = append(body, out.Host.Children...)
+		default:
 			body = append(body, st)
 		}
 	}

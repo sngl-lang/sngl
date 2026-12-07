@@ -5,16 +5,12 @@ bar in a stats row centered by `alignItems` took the whole screen.
 A row whose Style names an alignment other than `stretch` gives the share
 alone; one that names none still stretches.
 
+targets android
+
 -- m.sngl --
 import ui "sngl:ui"
 
-output {
-    kotlin {
-        android
-    }
-}
-
-ui.window {
+ui.app {
     ui.vbox {
         ui.hbox(style={alignItems=center}) {
             ui.text(value="HP", style={width=120px})

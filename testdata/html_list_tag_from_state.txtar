@@ -6,13 +6,12 @@ the copy's setter.
 
 deny out/none/html/index.html `createElement\("element"\)` -- every element is created under its tag
 deny out/none/html/index.html `\.tag = ` -- a tag is never written after the element is built
+
+targets html
+
 -- app.sngl --
 import ui "sngl:ui"
 import markup "sngl:ui/markup"
-
-output {
-    none { html }
-}
 
 struct L {
     ordered bool
@@ -22,7 +21,7 @@ struct L {
 var numbered = false
 var lists = [L{ordered=true, start=3}, L{ordered=false, start=1}]
 
-ui.window(title="lists") {
+ui.app(title="lists") {
     ui.button(text="flip", @click {
         numbered = !numbered
         lists = [L{ordered=!lists[0].ordered, start=lists[0].start}]

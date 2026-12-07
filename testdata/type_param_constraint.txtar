@@ -9,20 +9,10 @@ deny out/go/bubbletea/model.go `\bany\b` -- each copy reads a concrete struct
 deny out/kotlin/android/MainScreen.kt `\bAny\b` -- each copy reads a concrete struct
 deny out/none/html/index.html `nameOf__` -- JavaScript keeps the one generic function
 
+targets bubbletea html android
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    none {
-        html
-    }
-    go {
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-}
 
 struct User {
     name string
@@ -88,7 +78,7 @@ var pet = Pet{name="rex", legs=4}
 var held = Holder[Pet]{item=pet}
 var cell = Cell{value=7, label="seven"}
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value="{nameOf(user)} {nameOf(pet)} {greetAll(user)} {held.label()} {valueOf(cell) + 1}")
     ui.button(text="go", @click {
         user = User{name=nameOf(pet)}

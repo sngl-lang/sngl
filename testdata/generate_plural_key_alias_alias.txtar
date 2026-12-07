@@ -10,22 +10,18 @@ generate_plural_key_alias_plain.txtar.
 
 deny out/none/html/index.html `t\.one` -- the alias is a compile-time binding and names nothing in the emitted script
 
+targets html
+
 -- alias.sngl --
 import . "sngl:ui"
 import t "sngl:i18n"
-
-output {
-    none {
-        html
-    }
-}
 
 component main node {
     var n int = 2
     text(value=t.plural(n, {t.one="one item", t.other="many items"}))
 }
 
-window {
+app {
     main
 }
 -- out/none/html/index.html --

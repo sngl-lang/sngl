@@ -9,17 +9,13 @@ another, which C lets the old one go for, as GLib's g_object_set_data_full
 does. `forget` releases key 2 but leaves C answering its stale pointer,
 which finds nothing. The test runs it.
 
+targets bubbletea
+
 -- app.sngl --
 import ui "sngl:ui"
 import c "sngl:x/c"
 import go "sngl:language/go"
 import test "sngl:test"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 c.link(include="held.h", sources=["held.c", "held.h"])
 
@@ -58,7 +54,7 @@ component main ui.node {
     })
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     main()
 }
 

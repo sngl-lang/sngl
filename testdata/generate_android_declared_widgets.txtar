@@ -23,15 +23,12 @@ deny out/kotlin/android/MainScreen.kt `TODO: Image` -- an unimplemented widget d
 deny out/kotlin/android/MainScreen.kt `unknown` -- every component here has a declared android body, so nothing falls through to a placeholder
 deny out/kotlin/android/MainScreen.kt `AssistChip` -- chip is bare text; the override names no Material chip
 deny out/kotlin/android/MainScreen.kt `DropdownMenu` -- the menu-like components are a plain Column, not a Compose menu surface
+
+targets android
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:dialog"
-
-output {
-    kotlin {
-        android
-    }
-}
 
 component main node {
     var n = 0
@@ -55,7 +52,7 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 -- out/kotlin/android/MainScreen.kt --

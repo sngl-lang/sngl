@@ -2,21 +2,12 @@ A component whose body tests what it was handed, spliced under its caller's
 null test of the value it hands it, keeps the read under the test: the
 Pokédex's habitat lookup once read `about.habitat.name` above its
 `if about.habitat != null`, and html threw on a species with none.
+
+targets fyne html android
+
 -- app.sngl --
 import . "sngl:test"
 import . "sngl:ui"
-
-output {
-    none {
-        html
-    }
-    go {
-        fyne
-    }
-    kotlin {
-        android
-    }
-}
 
 struct Place {
     name string
@@ -55,7 +46,7 @@ func testANullHabitatAsksNothing(t Test, c page) {
     t.assert(asked.length() == 1 && asked[0] == "habitat/forest")
 }
 
-window {
+app {
     page
 }
 -- out/go/fyne/model.go --

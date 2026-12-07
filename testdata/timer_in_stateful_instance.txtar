@@ -1,19 +1,10 @@
 A component with state of its own that holds a lifetime, under a loop.
 
+targets bubbletea fyne gtk4 html
+
 -- app.sngl --
 import ui "sngl:ui"
 import time "sngl:time"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    none {
-        html
-    }
-}
 
 const periods list[time.duration] = [100ms, 250ms]
 
@@ -23,7 +14,7 @@ component ticker(period time.duration = 100ms) ui.node {
     ui.text(value="{period}: {ticks}")
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     for var p = periods {
         ticker(period=p)
     }

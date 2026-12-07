@@ -9,17 +9,13 @@ which the preamble defines.
 The test runs it: the thing's message and code read back, its twice doubles
 21, and its split writes 4 and 2 for 42.
 
+targets bubbletea
+
 -- app.sngl --
 import c "sngl:x/c"
 import go "sngl:language/go"
 import test "sngl:test"
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 c.link(include="things.h", sources=["things.c", "things.h"])
 
@@ -56,7 +52,7 @@ component main ui.node {
     })
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     main()
 }
 

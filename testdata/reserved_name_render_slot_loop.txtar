@@ -6,16 +6,11 @@ receiver -- was never renamed, and fyne wrote `for _, m := range m.items`
 with the body reading the model through the element.
 
 deny * `, m := range` -- the loop variable does not shadow the receiver
+
+targets bubbletea fyne gtk4
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        gtk4
-        fyne
-        bubbletea
-    }
-}
 
 var items = [1, 2, 3]
 
@@ -24,7 +19,7 @@ component row(label int) ui.node {
     ui.button(text="{label} {hits}", @click { hits += 1 })
 }
 
-ui.window(title="loop") {
+ui.app(title="loop") {
     ui.vbox {
         for var m = items {
             row(label=m)

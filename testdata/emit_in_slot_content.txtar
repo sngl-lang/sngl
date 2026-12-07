@@ -13,21 +13,11 @@ passNoInlineComponents is `emit_in_callee_populations.txtar`.
 
 deny * `emit\(` -- an emit is substituted away by lowering
 deny out/none/html/index.html `addEventListener\("picked"` -- the emit is substituted into the click, not left as a DOM event nothing dispatches
+
+targets bubbletea fyne html android
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-        fyne
-    }
-    none {
-        html
-    }
-    kotlin {
-        android
-    }
-}
 
 component Picker(@picked(v int)) ui.node {
     ui.hbox {
@@ -43,7 +33,7 @@ component Stepper(@changed(v int)) ui.node {
     }
 }
 
-ui.window {
+ui.app {
     var got = 0
 
     ui.vbox {

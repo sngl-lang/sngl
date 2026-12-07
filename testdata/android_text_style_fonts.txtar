@@ -14,16 +14,13 @@ resource an application registers, which SNGL has no way to name yet and which
 would not compile if it were spelled as a lookup.
 
 deny out/kotlin/android/MainScreen.kt `style = TextStyle\(\)` -- a Style that sets nothing contributes no argument, rather than an empty one
+
+targets android
+
 -- app.sngl --
 import . "sngl:ui"
 
-output {
-    kotlin {
-        android
-    }
-}
-
-window #home(title="fonts") {
+app(title="fonts") {
     vbox {
         text(value="heavy", style={fontWeight=FontWeight.bold})
         text(value="light", style={fontWeight=FontWeight.lighter})

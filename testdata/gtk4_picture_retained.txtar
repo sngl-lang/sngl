@@ -5,15 +5,11 @@ decode is given back when the derived value and the var have both released
 theirs. `last = picture` is written as `last = refPicture(picture)`, and
 each holder's release is a `cgo.SnglPictureUnref`.
 
+targets gtk4
+
 -- app.sngl --
 import ui "sngl:ui"
 import gtk4 "sngl:platform/gtk4"
-
-output {
-    go {
-        gtk4
-    }
-}
 
 component page ui.node {
     var url = "a.png"
@@ -40,7 +36,7 @@ component page ui.node {
     }
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     page
 }
 -- out/go/gtk4/main.go --

@@ -3,14 +3,10 @@ its own getter's name, and Go refuses a method sharing its field's. Such a
 var gets no getter, setter, Msg or Cmd: the Model and a test read the field,
 as they read a const's.
 
+targets bubbletea
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 component main ui.node {
     var _taps = 0
@@ -23,7 +19,7 @@ component main ui.node {
     })
 }
 
-ui.window {
+ui.app {
     main
 }
 -- out/go/bubbletea/model.go --

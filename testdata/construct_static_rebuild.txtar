@@ -26,15 +26,11 @@ deny out/none/html/index.html `__n1.__set_start` -- a construct prop has no sett
 deny out/none/html/index.html `const __n1 = ` -- the rebuild assigns the name, so a const binding throws on the first click
 deny out/none/html/index.html `data-sngl-id="__n1__` -- the roots the rebuild binds are its own locals, not page refs to look up: a querySelector for one renamed the local by collision
 
+targets html
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:macro"
-
-output {
-    none {
-        html
-    }
-}
 
 component seeded(#[construct] start int, more = 0) node {
     var n = start
@@ -53,7 +49,7 @@ component App() node {
     text(value="after")
 }
 
-window(title="H") {
+app(title="H") {
     App()
 }
 -- out/none/html/index.html --

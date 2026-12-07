@@ -18,17 +18,10 @@ for_else_view.txtar, where the iterable is state.
 deny out/none/html/index.html `for \(` -- the static path unrolls both loops away; a `for` reaching the markup would mean the else was decided at run time on a target that has none
 deny out/go/bubbletea/model.go `len\(\[\]string` -- the emptiness test over a constant iterable does not survive the fold that runs after lowering
 
+targets bubbletea html
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-    none {
-        html
-    }
-}
 
 const empty list[string] = []
 
@@ -49,7 +42,7 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

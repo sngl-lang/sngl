@@ -17,22 +17,10 @@ initialized from it there.
 deny out/go/fyne/model.go `c\.total\b` -- the page's state is the Model's, reached as c.__model.total
 deny out/go/gtk4/main.go `c\.total\b` -- the page's state is the package's `snglState`, reached as m.total
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 var start = 0
 var total = start
@@ -44,7 +32,7 @@ component row(name = "") node {
     button(text="{label} {total}", @click { total = total + 10 })
 }
 
-window {
+app {
     vbox {
         for var l = labels {
             row(name=l)

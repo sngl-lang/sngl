@@ -8,16 +8,12 @@ instantiates it walks the rest.
 deny out/go/gtk4/main.go `func (LookOf|LookHidden|CssOf|CrossOf|TextAlignOf|LineOf)\(` -- a handle's type calls nothing
 deny out/go/gtk4/main.go `type Style struct` -- nothing builds a Style once the body is folded
 
+targets gtk4
+
 -- app.sngl --
 import ui "sngl:ui"
 
-output {
-    go {
-        gtk4
-    }
-}
-
-ui.window(title="t") {
+ui.app(title="t") {
     ui.datepicker #d()
 }
 -- out/go/gtk4/main.go --

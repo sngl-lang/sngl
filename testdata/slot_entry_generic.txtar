@@ -10,17 +10,10 @@ content `each` wrote for the entry.
 
 deny * `no content` -- the entry is populated, so its fallback is not rendered
 
+targets bubbletea html
+
 -- m.sngl --
 import . "sngl:ui"
-
-output {
-    none {
-        html
-    }
-    go {
-        bubbletea
-    }
-}
 
 component each[T any](v T, item component(content component(x T) node) node) node {
     vbox {
@@ -32,7 +25,7 @@ component each[T any](v T, item component(content component(x T) node) node) nod
     }
 }
 
-window {
+app {
     var n = 7
 
     each(v=1) {

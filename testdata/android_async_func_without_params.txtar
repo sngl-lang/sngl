@@ -5,16 +5,12 @@ the request again each time.
 
 deny out/kotlin/android/MainScreen.kt `derivedStateOf` -- load waits, so it is a suspend function and not a derived state
 
+targets android
+
 -- app.sngl --
 import async "sngl:async"
 import http "sngl:http"
 import ui "sngl:ui"
-
-output {
-    kotlin {
-        android
-    }
-}
 
 func load() async.Result[string] {
     match var r = http.get("http://127.0.0.1:1/x") {
@@ -34,7 +30,7 @@ component main ui.node {
     ui.text(value=text)
 }
 
-ui.window(title="Load") {
+ui.app(title="Load") {
     main()
 }
 -- out/kotlin/android/MainScreen.kt --

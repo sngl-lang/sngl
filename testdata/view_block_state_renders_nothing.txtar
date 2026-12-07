@@ -9,19 +9,11 @@ effect's handlers are handed the copy's key through `on`, since the settle
 runs them outside the loop the key is built from. Inside a wrapper that takes
 the family it is placed in, `wrap`, the block takes the family `wrap` stands
 in, and so does one in a population of a slot entry naming no family, `content`.
+
+targets bubbletea fyne gtk4 html
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    none {
-        html
-    }
-    go {
-        gtk4
-        fyne
-        bubbletea
-    }
-}
 
 component wrap[T any](content ...component T) T {
     var k = 0
@@ -48,7 +40,7 @@ component frame(layout component(content component()) ui.node) ui.node {
 var items = [1, 2, 3]
 var total = 0
 
-ui.window(title="mounts") {
+ui.app(title="mounts") {
     ui.vbox {
         for var i = items {
             var seen = 0

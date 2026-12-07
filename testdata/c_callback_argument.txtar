@@ -12,18 +12,15 @@ twice, and the held one once, since `poke` after `drop` reaches a context
 whose closure is gone and does nothing, as a stray GLib callback would.
 
 deny out/go/bubbletea/model.go `//export` -- the dispatchers are in a file of their own, whose preamble defines nothing to link
+
+targets bubbletea
+
 -- app.sngl --
 import ui "sngl:ui"
 import c "sngl:x/c"
 import macro "sngl:macro"
 import go "sngl:language/go"
 import test "sngl:test"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 c.link(include="calls.h", sources=["calls.c", "calls.h"])
 
@@ -62,7 +59,7 @@ component main ui.node {
     })
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     main()
 }
 

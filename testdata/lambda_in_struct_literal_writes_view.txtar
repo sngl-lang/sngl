@@ -12,15 +12,10 @@ scope, and the program did not compile.
 deny out/go/fyne/model.go `\t__n0\.` -- every widget write is the platform's setter on the Model's field
 deny out/go/gtk4/main.go `\t__n0\.` -- likewise
 
+targets fyne gtk4
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        fyne
-        gtk4
-    }
-}
 
 struct Entry {
     label string
@@ -50,7 +45,7 @@ func held() func() {
     }
 }
 
-ui.window {
+ui.app {
     ui.text(value="{n}")
     ui.button(text="go", @click {
         entry().click()

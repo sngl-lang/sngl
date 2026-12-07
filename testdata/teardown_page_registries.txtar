@@ -8,16 +8,10 @@ get, emptying the page's registries newest first ahead of any effect teardown,
 and every target's main calls it (the ASan check in design/ownership.md found
 the pokedex holding its pages this way).
 
+targets bubbletea fyne gtk4
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        gtk4
-        fyne
-        bubbletea
-    }
-}
 
 component page ui.node {
     var src = "a.png"
@@ -31,7 +25,7 @@ component page ui.node {
 
 var shown = true
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.vbox {
         if shown {
             page

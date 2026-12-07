@@ -9,23 +9,11 @@ var as a prop, `__on_level`, which the site keeps every live instance's copy
 of through its setter. cmd/sngl/testdata/effect_keyed_on_package_var_runs.txt
 adds a query keyed on the var.
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import ui "sngl:ui"
 import "sngl:test"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 var level = 0
 var mounts list[int] = []
@@ -59,7 +47,7 @@ component app ui.node {
     }
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     app()
 }
 

@@ -48,9 +48,9 @@ component site(
 // The generic root on html: a static site of one document. One a server
 // renders is `html.server` in a binary.
 component ui.app[platform](name, icon, description, version, title, canGoBack, @error, @back, @key, content) {
-    var shown = true
+    var visible = true
     site(name=name, icon=icon, description=description, version=version) {
-        ui.window(title=title, :visible=shown, canGoBack=canGoBack, @error(e) { error(e) }, @back { back() }, @key(e, stop) { key(e, stop) }) {
+        ui.window(title=title, :visible=visible, canGoBack=canGoBack, @error(e) { error(e) }, @back { back() }, @key(e, stop) { key(e, stop) }) {
             content
         }
     }

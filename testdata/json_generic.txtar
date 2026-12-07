@@ -6,24 +6,12 @@ the ones a codec call reaches.
 
 deny out/none/html/index.html `function (readOr|written|twice)\(` -- every generic a codec reaches is copied per type
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import json "sngl:json"
 import test "sngl:test"
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    none {
-        html
-    }
-    kotlin {
-        android
-    }
-}
 
 enum Kind {
     #[json.identifier("hard-cover")]
@@ -84,7 +72,7 @@ func testUnderIf(t test.Test, c toggled) {
     t.assert(c.n == 4)
 }
 
-ui.window {
+ui.app {
     shelf
     toggled
 }

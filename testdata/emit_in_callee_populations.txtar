@@ -20,22 +20,11 @@ content, and matched against `Wrap`'s handlers the emit found none and was
 dropped. bubbletea splices `Picker` per copy instead and never met it.
 
 deny * `emit\(` -- an emit is substituted away by lowering
+
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 component Wrap(children ...component) ui.node {
     var width = 1
@@ -84,7 +73,7 @@ component Titled(@named(v int)) ui.node {
     }
 }
 
-ui.window {
+ui.app {
     var got = 0
     var xs = [1]
 

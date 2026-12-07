@@ -6,17 +6,13 @@ a paragraph and no span, so it is the vbox's slot like any other. Counting a
 span at any depth under the `if` made the vbox the flow, so the whole vbox --
 `#flip` included -- moved into `__renderSlot0`, and the test's `c.flip.click()`
 named a handler the Model no longer had (`c.flipClick undefined`).
+
+targets fyne gtk4
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
 import md "sngl:ui/markup"
-
-output {
-    go {
-        fyne
-        gtk4
-    }
-}
 
 component main node {
     var on = true
@@ -36,7 +32,7 @@ func testFlip(t Test, c main) {
     t.assert(!c.on)
 }
 
-window {
+app {
     main
 }
 -- out/go/fyne/model.go --

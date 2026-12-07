@@ -18,17 +18,10 @@ deny out/none/html/index.html `textContent = row_describe\(` -- inside the facto
 deny out/go/bubbletea/model.go `describe__inst0\(__copy string\) string` -- the hoisted func takes the loop variable it reads as a parameter
 deny out/none/html/index.html `function describe\(this` -- an instance's method takes no receiver: the closure is the instance
 
+targets bubbletea html
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-    none {
-        html
-    }
-}
 
 component row(label string) node {
     var hits = 0
@@ -38,7 +31,7 @@ component row(label string) node {
     button #b(text=describe(), @click { hits = hits + 1 })
 }
 
-window {
+app {
     var items = ["a", "b"]
     vbox {
         for var it = items {

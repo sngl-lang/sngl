@@ -13,17 +13,10 @@ deny out/go/bubbletea/model.go `Grow\(m\.xs\)` -- grow writes its parameter, so 
 deny out/none/html/index.html `sumFrom\(\[` -- sumFrom only reads its parameter, so it is handed the declared list
 deny out/go/bubbletea/model.go `SumFrom\(\[\]int` -- sumFrom only reads its parameter, so it is handed the declared list
 
+targets bubbletea html
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-    none {
-        html
-    }
-}
 
 const xs = [1, 2]
 
@@ -39,7 +32,7 @@ func sumFrom(ys list[int], start int) int {
     return s
 }
 
-window {
+app {
     var a = xs
     var n = 0
 

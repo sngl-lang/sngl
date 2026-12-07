@@ -4,16 +4,12 @@ callback. A touch lands where the node is drawn, and Robolectric's screen
 ends a few hundred dp down, so `c.b[29]` in an unscrolled column was clicked
 nowhere and the test failed on an unchanged value with nothing said.
 
+targets android
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
 import seq "sngl:seq"
-
-output {
-    kotlin {
-        android
-    }
-}
 
 component main node {
     var log = ""
@@ -30,7 +26,7 @@ func testClickBelowTheScreen(t Test, c main) {
     t.assert(c.log == "29")
 }
 
-window {
+app {
     main
 }
 -- out/kotlin/android/app/src/main/java/test/sngl/app/MainScreen.kt --

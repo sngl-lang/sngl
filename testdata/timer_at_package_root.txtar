@@ -17,19 +17,11 @@ start/stop pair.
 deny out/go/bubbletea/model.go `func \(m Model\) Init\(\) tea.Cmd \{\n\treturn nil` -- the tick is scheduled from Init; an Init that returns nil is the dropped timer this fixture is for
 deny out/none/html/index.html `var state = \{\s*\}` -- the tick writes `ticks`, so the page declares it
 
+targets bubbletea fyne html
+
 -- app.sngl --
 import time "sngl:time"
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-        fyne
-    }
-    none {
-        html
-    }
-}
 
 var ticks = 0
 
@@ -37,7 +29,7 @@ time.timer(interval=1000ms, @tick {
     ticks = ticks + 1
 })
 
-ui.window #w(title="t") {
+ui.app(title="t") {
     ui.text(value="{ticks}")
 }
 -- out/go/bubbletea/model.go --
@@ -558,8 +550,8 @@ type Model struct {
 	__effects0_torn     bool
 	__effects0_steps    int
 
-	w       *fynelayout.Toplevel
-	__n0    *widget.Label
+	__n0    *fynelayout.Toplevel
+	__n1    *widget.Label
 	__built bool
 }
 
@@ -613,7 +605,7 @@ func (m *Model) __effect0_mount() {
 						return
 					}
 					m.ticks = (m.ticks + 1)
-					m.__n0.SetText(fmt.Sprint(m.ticks))
+					m.__n1.SetText(fmt.Sprint(m.ticks))
 				})
 			case <-stopped:
 				return
@@ -710,28 +702,12 @@ func (m *Model) __snglTeardown() {
 	m.__effect0_teardown()
 }
 
-func (m *Model) w_closed_handler() {
+func (m *Model) __n0_closed_handler() {
 }
 
-func (m *Model) w_visible_handler(__visible bool) {
+func (m *Model) __n0_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
-	m.w.SetVisible(m.visible__inst0)
-}
-
-// wClosed invokes the OnClosed callback on the #w widget; for tests.
-func (m *Model) wClosed() {
-	if m.w.OnClosed != nil {
-		m.w.OnClosed()
-	}
-}
-
-// wVisible invokes the OnVisible callback on the #w widget; for tests.
-func (m *Model) wVisible(visible bool) {
-	if cb := m.w.OnVisible; cb != nil {
-		m.w.OnVisible = nil
-		cb(visible)
-		m.w.OnVisible = cb
-	}
+	m.__n0.SetVisible(m.visible__inst0)
 }
 
 func (m *Model) Ticks() int {
@@ -785,20 +761,20 @@ func (m *Model) SetVisible__inst0(v bool) {
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.w.Container
+		return m.__n0.Container
 	}
 	m.__built = true
-	m.w = fynelayout.NewToplevel()
-	m.w.SetTitle("t")
-	m.w.SetVisible(m.visible__inst0)
-	m.w.OnClosed = m.w_closed_handler
-	m.w.OnVisible = m.w_visible_handler
-	m.__n0 = widget.NewLabel("")
-	m.__n0.SetText(fmt.Sprint(m.ticks))
-	m.w.Add(m.__n0)
-	fynelayout.AppAttach(m.w)
+	m.__n0 = fynelayout.NewToplevel()
+	m.__n0.SetTitle("t")
+	m.__n0.SetVisible(m.visible__inst0)
+	m.__n0.OnClosed = m.__n0_closed_handler
+	m.__n0.OnVisible = m.__n0_visible_handler
+	m.__n1 = widget.NewLabel("")
+	m.__n1.SetText(fmt.Sprint(m.ticks))
+	m.__n0.Add(m.__n1)
+	fynelayout.AppAttach(m.__n0)
 	m.__effects0_settle()
-	return m.w.Container
+	return m.__n0.Container
 }
 
 func main() {
@@ -823,7 +799,7 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span id="__n0" data-sngl-id="__n0">
+<span id="__n1" data-sngl-id="__n1">
 </span>
 
 <script>
@@ -833,7 +809,7 @@ body { font-family: system-ui, sans-serif; }
   function __effect0_mount() {
     state.handle__inst0 = setInterval(() => {
       state.ticks = state.ticks + 1;
-      __n0.textContent = String(state.ticks);
+      __n1.textContent = String(state.ticks);
     }, __effect0_key);
   }
   function __effect0_unmount() {
@@ -911,9 +887,9 @@ body { font-family: system-ui, sans-serif; }
   function String(v) {
     return "" + v;
   }
-  var __n0 = document.querySelector('[data-sngl-id="__n0"]');
+  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   function __sngl_init() {
-    __n0.textContent = String(state.ticks);
+    __n1.textContent = String(state.ticks);
   }
   __sngl_init();
   __effects0_settle();
@@ -924,6 +900,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:8bdbc322e25edebb8a8ee42d981a2599
 -- run/go/fyne --
-pass sha256:d0e79e9b2d7a93bb49a1ae7986ee4257
+pass sha256:987b1de7c7e4079677d855d4135f5680
 -- run/none/html --
-pass sha256:1aecd5d24e7637c6c96af125958fd300
+pass sha256:3f7bf420e8bad8f71bb4207881286f51

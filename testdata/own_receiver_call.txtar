@@ -4,22 +4,10 @@ it as an argument.
 
 deny * `add[_a-z0-9]*\(this` -- the receiver is never an argument
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    none {
-        html
-    }
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-}
 
 component counter ui.node {
     var hits = 0
@@ -38,7 +26,7 @@ component counter ui.node {
     })
 }
 
-ui.window {
+ui.app {
     counter()
 }
 -- out/go/bubbletea/model.go --

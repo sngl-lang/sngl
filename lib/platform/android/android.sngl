@@ -43,9 +43,9 @@ component app(
 // The generic root on android: the application, showing one window. Its `id`
 // is the package.
 component ui.app[platform](name, icon, description, version, id, color, title, canGoBack, @error, @back, @key, content) {
-    var shown = true
+    var visible = true
     app(name=name, icon=icon, description=description, version=version, package=id, color=color) {
-        ui.window(title=title, :visible=shown, canGoBack=canGoBack, @error(e) { error(e) }, @back { back() }, @key(e, stop) { key(e, stop) }) {
+        ui.window(title=title, :visible=visible, canGoBack=canGoBack, @error(e) { error(e) }, @back { back() }, @key(e, stop) { key(e, stop) }) {
             content
         }
     }

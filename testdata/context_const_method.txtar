@@ -7,14 +7,10 @@ one method per value and each call reaches the right one.
 
 deny * `mode` -- the context folded away; no runtime read of it reaches a target
 
+targets html
+
 -- main.sngl --
 import ui "sngl:ui"
-
-output {
-    none {
-        html
-    }
-}
 
 enum Mode { dev, prod }
 
@@ -33,7 +29,7 @@ component shows ui.node {
     }
 }
 
-ui.window #home(title="t") {
+ui.app(title="t") {
     shows
 }
 -- out/none/html/index.html --

@@ -4,23 +4,11 @@ its vars are its owner's. It still starts again from its initializers each
 time the branch is taken: `k` is 1 at each mount, as on the interpreter,
 rather than counting the mounts.
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import ui "sngl:ui"
 import "sngl:test"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 var log = ""
 
@@ -53,7 +41,7 @@ func testQuietStartsAgain(t test.Test, c screen) {
     t.assert(log == "1 1 ")
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     screen
 }
 -- out/go/bubbletea/model.go --

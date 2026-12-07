@@ -6,14 +6,10 @@ and its zero is that class called with none.
 
 deny out/kotlin/android/MainScreen.kt `\?: null\)` -- a struct's zero is a value of it
 
+targets android
+
 -- m.sngl --
 import ui "sngl:ui"
-
-output {
-    kotlin {
-        android
-    }
-}
 
 struct Fact {
     genre string
@@ -27,7 +23,7 @@ component shelf ui.node {
     ui.text(value=facts["dune"].genre)
 }
 
-ui.window {
+ui.app {
     shelf()
 }
 -- out/kotlin/android/MainScreen.kt --

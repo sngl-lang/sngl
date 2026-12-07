@@ -20,22 +20,10 @@ deny out/go/bubbletea/model.go `m\.h__inst0\.Other = 3\n\t*m\.__effect1_dirty = 
 deny out/none/html/index.html `__effect0_items\.push\(state\.todos__inst0\[at\]\)` -- the queued item is a copy, not the element JavaScript holds by reference
 deny out/go/bubbletea/model.go `m\.h__inst0 = Holder\{Items: \[\]int\{5\}, Other: 0\}\n\t*m\.__effects0_settle` -- replacing what holds a field key reaches @update
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 struct Todo {
     title string
@@ -128,7 +116,7 @@ component field ui.node {
     ui.text(value="{n}")
 }
 
-ui.window(title="Changes") {
+ui.app(title="Changes") {
     todoList
     field
 }

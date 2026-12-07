@@ -6,6 +6,9 @@ Go's option[T] is *T, so the promotion needs a box; Kotlin's is T? and
 JavaScript's is the value itself, and both emit the operand unchanged. The box
 is a helper taking its argument by value, not `&`: `&` needs an addressable
 operand, so `&nextBox()` does not compile, and where it does compile it aliases
+
+targets bubbletea html android
+
 -- a SNGL struct is a value, so a write to `b` after `Holder{inner=b}` must not
 reach what the holder kept.
 
@@ -18,18 +21,6 @@ deny out/go/bubbletea/model.go `\*\(m\.h\.Inner\)\.Value` -- an unparenthesized 
 
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-    none {
-        html
-    }
-    kotlin {
-        android
-    }
-}
 
 struct Box {
     value int = 0
@@ -52,7 +43,7 @@ component main node {
     text(value=string(seen))
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

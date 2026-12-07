@@ -47,6 +47,8 @@ deny out/go/fyne/model.go `_mount\(\) \{\n\tgo func\(\)` -- the blocking call's 
 deny out/go/gtk4/main.go `(?m)^\tgo func\(\)` -- likewise on the other Go platform that schedules with an effect
 deny out/go/gtk4/main.go `m.name__inst0 = func\(\) string \{ v, _ := os.Hostname` -- likewise: the answer is bound on the spawned goroutine and posted back
 
+targets fyne gtk4
+
 -- app.sngl --
 import ui "sngl:ui"
 import time "sngl:time"
@@ -55,13 +57,6 @@ import go "sngl:language/go"
 #[go.native("os", "os.Hostname", fails)]
 #[go.async]
 func host() string
-
-output {
-    go {
-        fyne
-        gtk4
-    }
-}
 
 component poller ui.node {
     var name = "idle"
@@ -73,7 +68,7 @@ component poller ui.node {
     ui.text(value=name)
 }
 
-ui.window #main(title="poll") {
+ui.app(title="poll") {
     poller()
 }
 -- out/go/fyne/model.go --
@@ -113,8 +108,8 @@ type Model struct {
 	__effects0_torn      bool
 	__effects0_steps     int
 
-	main    *fynelayout.Toplevel
-	__n0    *widget.Label
+	__n0    *fynelayout.Toplevel
+	__n1    *widget.Label
 	__built bool
 }
 
@@ -185,7 +180,7 @@ func (m *Model) __effect0_mount() {
 							__async_off0 := func() string { v, _ := os.Hostname(); return v }()
 							__snglDo(func() {
 								m.name__inst0 = __async_off0
-								m.__n0.SetText(m.name__inst0)
+								m.__n1.SetText(m.name__inst0)
 							})
 						}()
 					}()
@@ -285,28 +280,12 @@ func (m *Model) __snglTeardown() {
 	m.__effect0_teardown()
 }
 
-func (m *Model) main_closed_handler() {
+func (m *Model) __n0_closed_handler() {
 }
 
-func (m *Model) main_visible_handler(__visible bool) {
+func (m *Model) __n0_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
-	m.main.SetVisible(m.visible__inst0)
-}
-
-// mainClosed invokes the OnClosed callback on the #main widget; for tests.
-func (m *Model) mainClosed() {
-	if m.main.OnClosed != nil {
-		m.main.OnClosed()
-	}
-}
-
-// mainVisible invokes the OnVisible callback on the #main widget; for tests.
-func (m *Model) mainVisible(visible bool) {
-	if cb := m.main.OnVisible; cb != nil {
-		m.main.OnVisible = nil
-		cb(visible)
-		m.main.OnVisible = cb
-	}
+	m.__n0.SetVisible(m.visible__inst0)
 }
 
 func (m *Model) Name__inst0() string {
@@ -360,20 +339,20 @@ func (m *Model) SetVisible__inst0(v bool) {
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.main.Container
+		return m.__n0.Container
 	}
 	m.__built = true
-	m.main = fynelayout.NewToplevel()
-	m.main.SetTitle("poll")
-	m.main.SetVisible(m.visible__inst0)
-	m.main.OnClosed = m.main_closed_handler
-	m.main.OnVisible = m.main_visible_handler
-	m.__n0 = widget.NewLabel("")
-	m.__n0.SetText(m.name__inst0)
-	m.main.Add(m.__n0)
-	fynelayout.AppAttach(m.main)
+	m.__n0 = fynelayout.NewToplevel()
+	m.__n0.SetTitle("poll")
+	m.__n0.SetVisible(m.visible__inst0)
+	m.__n0.OnClosed = m.__n0_closed_handler
+	m.__n0.OnVisible = m.__n0_visible_handler
+	m.__n1 = widget.NewLabel("")
+	m.__n1.SetText(m.name__inst0)
+	m.__n0.Add(m.__n1)
+	fynelayout.AppAttach(m.__n0)
 	m.__effects0_settle()
-	return m.main.Container
+	return m.__n0.Container
 }
 
 func main() {
@@ -591,8 +570,8 @@ type snglState struct {
 	__effects0_pending   bool
 	__effects0_torn      bool
 	__effects0_steps     int
-	main__r0             cgo.Widget
 	__n0                 cgo.Widget
+	__n1                 cgo.Widget
 }
 
 var m = &snglState{}
@@ -3024,7 +3003,7 @@ func __effect0_mount() {
 				__async_off0 := func() string { v, _ := os.Hostname(); return v }()
 				snglPost(func() {
 					m.name__inst0 = __async_off0
-					cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n0)), m.name__inst0)
+					cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n1)), m.name__inst0)
 				})
 			}()
 		}()
@@ -3130,9 +3109,9 @@ func __snglTeardown() {
 	__effect0_teardown()
 }
 
-func Main__r0_visible_handler(__visible bool) {
+func __n0_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
-	_rtToplevelSetVisible(m.main__r0, m.visible__inst0)
+	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
 }
 
 func snglInit() {
@@ -3154,15 +3133,15 @@ func snglInit() {
 }
 
 func snglBuild() {
-	m.main__r0 = _rtToplevelNew()
-	_rtToplevelSetTitle(m.main__r0, "poll")
-	_rtToplevelSetVisible(m.main__r0, m.visible__inst0)
-	_rtToplevelOnVisible(m.main__r0, Main__r0_visible_handler)
-	m.__n0 = _rtTextNew()
-	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n0)), m.name__inst0)
-	_applyLook(m.__n0, Look{})
-	_rtBoxAppend(m.main__r0, m.__n0)
-	_appAttach(m.main__r0)
+	m.__n0 = _rtToplevelNew()
+	_rtToplevelSetTitle(m.__n0, "poll")
+	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
+	_rtToplevelOnVisible(m.__n0, __n0_visible_handler)
+	m.__n1 = _rtTextNew()
+	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n1)), m.name__inst0)
+	_applyLook(m.__n1, Look{})
+	_rtBoxAppend(m.__n0, m.__n1)
+	_appAttach(m.__n0)
 	__effects0_settle()
 }
 
@@ -3229,6 +3208,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
-pass sha256:123cb637cc9927759f753223625f8b06
+pass sha256:f5e29915d9e2e97a9226c4005d5e67d8
 -- run/go/gtk4 --
-pass sha256:85e3b6b3c12457223166110c1ca9882b
+pass sha256:70e1e661f2a14c7e324f22c33fd23e26

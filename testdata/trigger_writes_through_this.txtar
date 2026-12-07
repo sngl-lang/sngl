@@ -2,6 +2,9 @@ An event's override writes the prop it names through `this` as it would
 by its bare name: `this.value = to` is the override's `value`, which the
 instance holding it rewrites, where a select off the receiver reached fyne
 as `this.Value = to`.
+
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import android "sngl:platform/android"
 import bubbletea "sngl:platform/bubbletea"
@@ -10,20 +13,6 @@ import gtk4 "sngl:platform/gtk4"
 import html "sngl:platform/html"
 import test "sngl:test"
 import ui "sngl:ui"
-
-output {
-    none {
-        html
-    }
-    go {
-        fyne
-        gtk4
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-}
 
 component dial(:value int, @change(to int)) ui.node
 
@@ -100,7 +89,7 @@ func testTheOverrideWritesThroughThis(t test.Test, c page) {
     t.assert(c.heard == 3)
 }
 
-ui.window {
+ui.app {
     page
 }
 -- out/go/bubbletea/model.go --

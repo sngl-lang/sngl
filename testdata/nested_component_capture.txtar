@@ -19,20 +19,10 @@ deny * `\blabel\b` -- the captured prop is substituted by the instantiation's ar
 deny * `\bbump\b` -- the owner's method is cloned per owner instance, so every target calls the clone and never the declared name
 deny * `\bhit\b` -- `tap` captures nothing but `hit()`, so the method alone has to mark it for the splice
 
+targets bubbletea html android
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-    none {
-        html
-    }
-    kotlin {
-        android
-    }
-}
 
 component outer(label = "") node {
     var count = 0
@@ -89,7 +79,7 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

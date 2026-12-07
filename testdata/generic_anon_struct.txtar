@@ -15,20 +15,10 @@ deny out/kotlin/android/MainScreen.kt `: T\b` -- no struct field names a type pa
 deny out/none/html/index.html `unwrap__` -- JavaScript keeps the one generic function
 deny out/go/bubbletea/model.go `__anon_o_\w+_2` -- a struct holding a substituted one is the package's one declaration
 
+targets bubbletea html android
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    none {
-        html
-    }
-    go {
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-}
 
 var n = 1
 
@@ -105,7 +95,7 @@ component tally[T any](
 
 var got = 0
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value="{unwrap({v=1}) + 1} {unwrap(wrap("w"))} {box.get()} {box.all[0].v} {outer.o.v} {opt.v == 3} {absent.v == null} {nums.v.length}")
     tally(w={v=1}, @picked(p) {
         got = p.v

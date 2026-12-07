@@ -31,17 +31,13 @@ deny * `var n` -- an island shows nothing of its source: the two below appear on
 deny * `function double` -- the package fence's func folds into the expression that called it; nothing survives under its name
 deny * `island1` -- and an island is inlined like any other component, so no factory is emitted under its name
 
+targets html
+
 -- app.sngl --
 import ui "sngl:ui"
 import doc "md:./guide.md"
 
-output {
-    none {
-        html
-    }
-}
-
-ui.window #home(title="live") {
+ui.app(title="live") {
     doc.document
 }
 -- guide.md --
@@ -103,10 +99,10 @@ body { font-family: system-ui, sans-serif; }
 <div style="gap:12px;display:flex;flex-direction:column">
   <h1 style="margin:0px;font-size:32px;font-weight:bold;white-space:pre-wrap" id="live"><span>Live</span></h1>
   <p style="margin:0px;white-space:pre-wrap"><span>A counter:</span></p>
-  <span id="__n0" data-sngl-id="__n0">
+  <span id="__n1" data-sngl-id="__n1">
   </span>
   <p style="margin:0px;white-space:pre-wrap"><span>Another, which does not share it:</span></p>
-  <span id="__n1" data-sngl-id="__n1">
+  <span id="__n2" data-sngl-id="__n2">
   </span>
   <p style="margin:0px;white-space:pre-wrap"><span>Straight into the body:</span></p>
   <hr/>
@@ -129,15 +125,15 @@ body { font-family: system-ui, sans-serif; }
   function String(v) {
     return "" + v;
   }
-  var __n0 = document.querySelector('[data-sngl-id="__n0"]');
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
+  var __n2 = document.querySelector('[data-sngl-id="__n2"]');
   function __sngl_init() {
-    __n0.textContent = "n doubled is " + String(state.n__inst0 * 2);
-    __n1.textContent = "n is " + String(state.n__inst1);
+    __n1.textContent = "n doubled is " + String(state.n__inst0 * 2);
+    __n2.textContent = "n is " + String(state.n__inst1);
   }
   __sngl_init();
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:dc8dfecc5463514d715326fbc7a3a14a
+pass sha256:5a7c19add11c706a8bd8e4cb660fe33a

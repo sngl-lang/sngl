@@ -12,25 +12,13 @@ the token's kind would have had where the palette leaves one unset.
 
 deny * `__ctx_palette` -- the provider's value is read in place, not copied once into a hidden field
 
+targets bubbletea fyne gtk4 html android
+
 -- main.sngl --
 import ui "sngl:ui"
 import markup "sngl:ui/markup"
 
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
-
-ui.window #home(title="t") {
+ui.app(title="t") {
     var pal = markup.lightPalette
 
     ui.vbox {
@@ -633,13 +621,13 @@ type Model struct {
 	pal            Palette
 	visible__inst0 bool
 
-	home    *fynelayout.Toplevel
-	__n1    *fyne.Container
-	__n2    *fynelayout.Button
-	__n3    *fynetext.Flow
-	__n4    *fynetext.Span
-	__n0    *fynetext.Span
+	__n0    *fynelayout.Toplevel
+	__n2    *fyne.Container
+	__n3    *fynelayout.Button
+	__n4    *fynetext.Flow
 	__n5    *fynetext.Span
+	__n1    *fynetext.Span
+	__n6    *fynetext.Span
 	__built bool
 }
 
@@ -685,33 +673,17 @@ func TokenColor(p Palette, kind string) color.NRGBA {
 	return p.Plain
 }
 
-func (m *Model) home_closed_handler() {
+func (m *Model) __n0_closed_handler() {
 }
 
-func (m *Model) home_visible_handler(__visible bool) {
+func (m *Model) __n0_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
-	m.home.SetVisible(m.visible__inst0)
+	m.__n0.SetVisible(m.visible__inst0)
 }
 
-func (m *Model) __n2_click_handler() {
+func (m *Model) __n3_click_handler() {
 	m.pal = Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{R: 255, G: 123, B: 114, A: 255}, Type: color.NRGBA{R: 255, G: 166, B: 87, A: 255}, Function: color.NRGBA{R: 210, G: 168, B: 255, A: 255}, Variable: color.NRGBA{}, Constant: color.NRGBA{R: 121, G: 192, B: 255, A: 255}, String: color.NRGBA{R: 165, G: 214, B: 255, A: 255}, Number: color.NRGBA{R: 121, G: 192, B: 255, A: 255}, Comment: color.NRGBA{R: 139, G: 148, B: 158, A: 255}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}
-	m.__n0.SetColor(TokenColor(m.pal, "keyword"))
-}
-
-// homeClosed invokes the OnClosed callback on the #home widget; for tests.
-func (m *Model) homeClosed() {
-	if m.home.OnClosed != nil {
-		m.home.OnClosed()
-	}
-}
-
-// homeVisible invokes the OnVisible callback on the #home widget; for tests.
-func (m *Model) homeVisible(visible bool) {
-	if cb := m.home.OnVisible; cb != nil {
-		m.home.OnVisible = nil
-		cb(visible)
-		m.home.OnVisible = cb
-	}
+	m.__n1.SetColor(TokenColor(m.pal, "keyword"))
 }
 
 func (m *Model) Pal() Palette {
@@ -733,32 +705,32 @@ func (m *Model) SetVisible__inst0(v bool) {
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.home.Container
+		return m.__n0.Container
 	}
 	m.__built = true
-	m.home = fynelayout.NewToplevel()
-	m.home.SetTitle("t")
-	m.home.SetVisible(m.visible__inst0)
-	m.home.OnClosed = m.home_closed_handler
-	m.home.OnVisible = m.home_visible_handler
-	m.__n1 = fynelayout.NewVBox()
-	m.__n2 = fynelayout.NewButton("", nil)
-	m.__n2.SetText("theme")
-	m.__n2.OnTapped = m.__n2_click_handler
-	m.__n1.Add(m.__n2)
-	m.__n3 = fynetext.NewFlow()
-	m.__n4 = fynetext.NewSpan(fynetext.Style().WithMono())
-	m.__n0 = fynetext.NewSpan(fynetext.Style().WithToken("keyword"))
-	m.__n0.SetColor(TokenColor(m.pal, "keyword"))
-	m.__n5 = fynetext.NewSpan(fynetext.Style())
-	m.__n5.SetText("func")
-	m.__n0.Add(m.__n5)
-	m.__n4.Add(m.__n0)
-	m.__n3.Add(m.__n4)
-	m.__n1.Add(m.__n3)
-	m.home.Add(m.__n1)
-	fynelayout.AppAttach(m.home)
-	return m.home.Container
+	m.__n0 = fynelayout.NewToplevel()
+	m.__n0.SetTitle("t")
+	m.__n0.SetVisible(m.visible__inst0)
+	m.__n0.OnClosed = m.__n0_closed_handler
+	m.__n0.OnVisible = m.__n0_visible_handler
+	m.__n2 = fynelayout.NewVBox()
+	m.__n3 = fynelayout.NewButton("", nil)
+	m.__n3.SetText("theme")
+	m.__n3.OnTapped = m.__n3_click_handler
+	m.__n2.Add(m.__n3)
+	m.__n4 = fynetext.NewFlow()
+	m.__n5 = fynetext.NewSpan(fynetext.Style().WithMono())
+	m.__n1 = fynetext.NewSpan(fynetext.Style().WithToken("keyword"))
+	m.__n1.SetColor(TokenColor(m.pal, "keyword"))
+	m.__n6 = fynetext.NewSpan(fynetext.Style())
+	m.__n6.SetText("func")
+	m.__n1.Add(m.__n6)
+	m.__n5.Add(m.__n1)
+	m.__n4.Add(m.__n5)
+	m.__n2.Add(m.__n4)
+	m.__n0.Add(m.__n2)
+	fynelayout.AppAttach(m.__n0)
+	return m.__n0.Container
 }
 
 func main() {
@@ -993,13 +965,13 @@ type snglState struct {
 	_heard         _HeardState
 	_holding       bool
 	_started       bool
-	home           cgo.Widget
-	__n1           cgo.Widget
+	__n0           cgo.Widget
 	__n2           cgo.Widget
 	__n3           cgo.Widget
 	__n4           cgo.Widget
-	__n0           cgo.Widget
 	__n5           cgo.Widget
+	__n1           cgo.Widget
+	__n6           cgo.Widget
 }
 
 var m = &snglState{}
@@ -3733,14 +3705,14 @@ func __after_sngl_platform_gtk4__toplevelAttach() {
 	return
 }
 
-func Home_visible_handler(__visible bool) {
+func __n0_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
-	_rtToplevelSetVisible(m.home, m.visible__inst0)
+	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
 }
 
-func __n2_clicked_handler() {
+func __n3_clicked_handler() {
 	m.pal = Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{R: 255, G: 123, B: 114, A: 255}, Type: color.NRGBA{R: 255, G: 166, B: 87, A: 255}, Function: color.NRGBA{R: 210, G: 168, B: 255, A: 255}, Variable: color.NRGBA{}, Constant: color.NRGBA{R: 121, G: 192, B: 255, A: 255}, String: color.NRGBA{R: 165, G: 214, B: 255, A: 255}, Number: color.NRGBA{R: 121, G: 192, B: 255, A: 255}, Comment: color.NRGBA{R: 139, G: 148, B: 158, A: 255}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}
-	_rtSpanStyle(m.__n0, int(ColorOf(m.pal, Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{R: 207, G: 34, B: 46, A: 255}, Type: color.NRGBA{R: 149, G: 56, A: 255}, Function: color.NRGBA{R: 130, G: 80, B: 223, A: 255}, Variable: color.NRGBA{}, Constant: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, String: color.NRGBA{R: 10, G: 48, B: 105, A: 255}, Number: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, Comment: color.NRGBA{R: 110, G: 119, B: 129, A: 255}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, "keyword").R), int(ColorOf(m.pal, Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{R: 207, G: 34, B: 46, A: 255}, Type: color.NRGBA{R: 149, G: 56, A: 255}, Function: color.NRGBA{R: 130, G: 80, B: 223, A: 255}, Variable: color.NRGBA{}, Constant: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, String: color.NRGBA{R: 10, G: 48, B: 105, A: 255}, Number: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, Comment: color.NRGBA{R: 110, G: 119, B: 129, A: 255}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, "keyword").G), int(ColorOf(m.pal, Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{R: 207, G: 34, B: 46, A: 255}, Type: color.NRGBA{R: 149, G: 56, A: 255}, Function: color.NRGBA{R: 130, G: 80, B: 223, A: 255}, Variable: color.NRGBA{}, Constant: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, String: color.NRGBA{R: 10, G: 48, B: 105, A: 255}, Number: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, Comment: color.NRGBA{R: 110, G: 119, B: 129, A: 255}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, "keyword").B), int(ColorOf(m.pal, Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{R: 207, G: 34, B: 46, A: 255}, Type: color.NRGBA{R: 149, G: 56, A: 255}, Function: color.NRGBA{R: 130, G: 80, B: 223, A: 255}, Variable: color.NRGBA{}, Constant: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, String: color.NRGBA{R: 10, G: 48, B: 105, A: 255}, Number: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, Comment: color.NRGBA{R: 110, G: 119, B: 129, A: 255}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, "keyword").A), 0.0, int(slices.Index([]string{"inherit", "normal", "bold", "lighter", "bolder"}, "inherit")), int(slices.Index([]string{"inherit", "normal", "italic", "oblique"}, "inherit")), false, false, "")
+	_rtSpanStyle(m.__n1, int(ColorOf(m.pal, Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{R: 207, G: 34, B: 46, A: 255}, Type: color.NRGBA{R: 149, G: 56, A: 255}, Function: color.NRGBA{R: 130, G: 80, B: 223, A: 255}, Variable: color.NRGBA{}, Constant: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, String: color.NRGBA{R: 10, G: 48, B: 105, A: 255}, Number: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, Comment: color.NRGBA{R: 110, G: 119, B: 129, A: 255}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, "keyword").R), int(ColorOf(m.pal, Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{R: 207, G: 34, B: 46, A: 255}, Type: color.NRGBA{R: 149, G: 56, A: 255}, Function: color.NRGBA{R: 130, G: 80, B: 223, A: 255}, Variable: color.NRGBA{}, Constant: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, String: color.NRGBA{R: 10, G: 48, B: 105, A: 255}, Number: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, Comment: color.NRGBA{R: 110, G: 119, B: 129, A: 255}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, "keyword").G), int(ColorOf(m.pal, Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{R: 207, G: 34, B: 46, A: 255}, Type: color.NRGBA{R: 149, G: 56, A: 255}, Function: color.NRGBA{R: 130, G: 80, B: 223, A: 255}, Variable: color.NRGBA{}, Constant: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, String: color.NRGBA{R: 10, G: 48, B: 105, A: 255}, Number: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, Comment: color.NRGBA{R: 110, G: 119, B: 129, A: 255}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, "keyword").B), int(ColorOf(m.pal, Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{R: 207, G: 34, B: 46, A: 255}, Type: color.NRGBA{R: 149, G: 56, A: 255}, Function: color.NRGBA{R: 130, G: 80, B: 223, A: 255}, Variable: color.NRGBA{}, Constant: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, String: color.NRGBA{R: 10, G: 48, B: 105, A: 255}, Number: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, Comment: color.NRGBA{R: 110, G: 119, B: 129, A: 255}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, "keyword").A), 0.0, int(slices.Index([]string{"inherit", "normal", "bold", "lighter", "bolder"}, "inherit")), int(slices.Index([]string{"inherit", "normal", "italic", "oblique"}, "inherit")), false, false, "")
 }
 
 func snglInit() {
@@ -3755,33 +3727,33 @@ func snglInit() {
 }
 
 func snglBuild() {
-	m.home = _rtToplevelNew()
-	_rtToplevelSetTitle(m.home, "t")
-	_rtToplevelSetVisible(m.home, m.visible__inst0)
-	_rtToplevelOnVisible(m.home, Home_visible_handler)
-	m.__n1 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
-	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(m.__n1)), cgo.CGtkOrientation(1))
-	_applyLook(m.__n1, Look{Spaced: true, Spacing: 6})
-	m.__n2 = cgo.GtkButtonNew()
-	cgo.GtkButtonSetLabel((cgo.PGtkButton)(unsafe.Pointer(m.__n2)), "theme")
-	cgo.GtkWidgetSetCanFocus((cgo.PGtkWidget)(unsafe.Pointer(m.__n2)), cgo.CGboolean(1))
-	_applyLook(m.__n2, Look{})
-	_rtSignalConnect(m.__n2, "clicked", __n2_clicked_handler)
-	_rtBoxAppend(m.__n1, m.__n2)
-	m.__n3 = _rtFlowNew()
+	m.__n0 = _rtToplevelNew()
+	_rtToplevelSetTitle(m.__n0, "t")
+	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
+	_rtToplevelOnVisible(m.__n0, __n0_visible_handler)
+	m.__n2 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
+	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(m.__n2)), cgo.CGtkOrientation(1))
+	_applyLook(m.__n2, Look{Spaced: true, Spacing: 6})
+	m.__n3 = cgo.GtkButtonNew()
+	cgo.GtkButtonSetLabel((cgo.PGtkButton)(unsafe.Pointer(m.__n3)), "theme")
+	cgo.GtkWidgetSetCanFocus((cgo.PGtkWidget)(unsafe.Pointer(m.__n3)), cgo.CGboolean(1))
 	_applyLook(m.__n3, Look{})
-	m.__n4 = _rtSpanNew()
-	_rtSpanStyle(m.__n4, 0, 0, 0, 0, 0.0, int(slices.Index([]string{"inherit", "normal", "bold", "lighter", "bolder"}, "inherit")), int(slices.Index([]string{"inherit", "normal", "italic", "oblique"}, "inherit")), false, false, "monospace")
-	m.__n0 = _rtSpanNew()
-	_rtSpanStyle(m.__n0, int(ColorOf(m.pal, Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{R: 207, G: 34, B: 46, A: 255}, Type: color.NRGBA{R: 149, G: 56, A: 255}, Function: color.NRGBA{R: 130, G: 80, B: 223, A: 255}, Variable: color.NRGBA{}, Constant: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, String: color.NRGBA{R: 10, G: 48, B: 105, A: 255}, Number: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, Comment: color.NRGBA{R: 110, G: 119, B: 129, A: 255}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, "keyword").R), int(ColorOf(m.pal, Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{R: 207, G: 34, B: 46, A: 255}, Type: color.NRGBA{R: 149, G: 56, A: 255}, Function: color.NRGBA{R: 130, G: 80, B: 223, A: 255}, Variable: color.NRGBA{}, Constant: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, String: color.NRGBA{R: 10, G: 48, B: 105, A: 255}, Number: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, Comment: color.NRGBA{R: 110, G: 119, B: 129, A: 255}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, "keyword").G), int(ColorOf(m.pal, Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{R: 207, G: 34, B: 46, A: 255}, Type: color.NRGBA{R: 149, G: 56, A: 255}, Function: color.NRGBA{R: 130, G: 80, B: 223, A: 255}, Variable: color.NRGBA{}, Constant: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, String: color.NRGBA{R: 10, G: 48, B: 105, A: 255}, Number: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, Comment: color.NRGBA{R: 110, G: 119, B: 129, A: 255}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, "keyword").B), int(ColorOf(m.pal, Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{R: 207, G: 34, B: 46, A: 255}, Type: color.NRGBA{R: 149, G: 56, A: 255}, Function: color.NRGBA{R: 130, G: 80, B: 223, A: 255}, Variable: color.NRGBA{}, Constant: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, String: color.NRGBA{R: 10, G: 48, B: 105, A: 255}, Number: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, Comment: color.NRGBA{R: 110, G: 119, B: 129, A: 255}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, "keyword").A), 0.0, int(slices.Index([]string{"inherit", "normal", "bold", "lighter", "bolder"}, "inherit")), int(slices.Index([]string{"inherit", "normal", "italic", "oblique"}, "inherit")), false, false, "")
+	_rtSignalConnect(m.__n3, "clicked", __n3_clicked_handler)
+	_rtBoxAppend(m.__n2, m.__n3)
+	m.__n4 = _rtFlowNew()
+	_applyLook(m.__n4, Look{})
 	m.__n5 = _rtSpanNew()
-	_rtSpanWords(m.__n5, "func")
-	_spanInsert(m.__n0, m.__n5, nil)
-	_spanInsert(m.__n4, m.__n0, nil)
-	_spanInsert(m.__n3, m.__n4, nil)
-	_rtBoxAppend(m.__n1, m.__n3)
-	_rtBoxAppend(m.home, m.__n1)
-	_appAttach(m.home)
+	_rtSpanStyle(m.__n5, 0, 0, 0, 0, 0.0, int(slices.Index([]string{"inherit", "normal", "bold", "lighter", "bolder"}, "inherit")), int(slices.Index([]string{"inherit", "normal", "italic", "oblique"}, "inherit")), false, false, "monospace")
+	m.__n1 = _rtSpanNew()
+	_rtSpanStyle(m.__n1, int(ColorOf(m.pal, Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{R: 207, G: 34, B: 46, A: 255}, Type: color.NRGBA{R: 149, G: 56, A: 255}, Function: color.NRGBA{R: 130, G: 80, B: 223, A: 255}, Variable: color.NRGBA{}, Constant: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, String: color.NRGBA{R: 10, G: 48, B: 105, A: 255}, Number: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, Comment: color.NRGBA{R: 110, G: 119, B: 129, A: 255}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, "keyword").R), int(ColorOf(m.pal, Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{R: 207, G: 34, B: 46, A: 255}, Type: color.NRGBA{R: 149, G: 56, A: 255}, Function: color.NRGBA{R: 130, G: 80, B: 223, A: 255}, Variable: color.NRGBA{}, Constant: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, String: color.NRGBA{R: 10, G: 48, B: 105, A: 255}, Number: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, Comment: color.NRGBA{R: 110, G: 119, B: 129, A: 255}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, "keyword").G), int(ColorOf(m.pal, Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{R: 207, G: 34, B: 46, A: 255}, Type: color.NRGBA{R: 149, G: 56, A: 255}, Function: color.NRGBA{R: 130, G: 80, B: 223, A: 255}, Variable: color.NRGBA{}, Constant: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, String: color.NRGBA{R: 10, G: 48, B: 105, A: 255}, Number: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, Comment: color.NRGBA{R: 110, G: 119, B: 129, A: 255}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, "keyword").B), int(ColorOf(m.pal, Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{R: 207, G: 34, B: 46, A: 255}, Type: color.NRGBA{R: 149, G: 56, A: 255}, Function: color.NRGBA{R: 130, G: 80, B: 223, A: 255}, Variable: color.NRGBA{}, Constant: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, String: color.NRGBA{R: 10, G: 48, B: 105, A: 255}, Number: color.NRGBA{R: 5, G: 80, B: 174, A: 255}, Comment: color.NRGBA{R: 110, G: 119, B: 129, A: 255}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, "keyword").A), 0.0, int(slices.Index([]string{"inherit", "normal", "bold", "lighter", "bolder"}, "inherit")), int(slices.Index([]string{"inherit", "normal", "italic", "oblique"}, "inherit")), false, false, "")
+	m.__n6 = _rtSpanNew()
+	_rtSpanWords(m.__n6, "func")
+	_spanInsert(m.__n1, m.__n6, nil)
+	_spanInsert(m.__n5, m.__n1, nil)
+	_spanInsert(m.__n4, m.__n5, nil)
+	_rtBoxAppend(m.__n2, m.__n4)
+	_rtBoxAppend(m.__n0, m.__n2)
+	_appAttach(m.__n0)
 }
 
 func snglTeardown() {
@@ -4122,7 +4094,7 @@ body { font-family: system-ui, sans-serif; }
   <button id="$1">
     <span>theme</span>
   </button>
-  <p style="margin:0px;white-space:pre-wrap"><code><span id="__n0" data-sngl-id="__n0" class="sngl-tok-keyword"><span>func</span></span></code></p>
+  <p style="margin:0px;white-space:pre-wrap"><code><span id="__n1" data-sngl-id="__n1" class="sngl-tok-keyword"><span>func</span></span></code></p>
 </div>
 <style>
 :where(.sngl-tok-keyword) { color:#cf222e }
@@ -4193,13 +4165,13 @@ body { font-family: system-ui, sans-serif; }
     return "rgba(" + c.r + "," + c.g + "," + c.b + "," + c.a / 255 + ")";
   }
   var $1 = document.getElementById("$1");
-  var __n0 = document.querySelector('[data-sngl-id="__n0"]');
+  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   $1.addEventListener("click", function() {
     state.pal = { plain: { r: 0, g: 0, b: 0, a: 0 }, keyword: { r: 255, g: 123, b: 114, a: 255 }, type: { r: 255, g: 166, b: 87, a: 255 }, function: { r: 210, g: 168, b: 255, a: 255 }, variable: { r: 0, g: 0, b: 0, a: 0 }, constant: { r: 121, g: 192, b: 255, a: 255 }, string: { r: 165, g: 214, b: 255, a: 255 }, number: { r: 121, g: 192, b: 255, a: 255 }, comment: { r: 139, g: 148, b: 158, a: 255 }, operator: { r: 0, g: 0, b: 0, a: 0 }, punctuation: { r: 0, g: 0, b: 0, a: 0 } };
-    __n0.style.color = _snglSpanColor(tokenColor(state.pal, "keyword"));
+    __n1.style.color = _snglSpanColor(tokenColor(state.pal, "keyword"));
   });
   function __sngl_init() {
-    __n0.style.color = _snglSpanColor(tokenColor(state.pal, "keyword"));
+    __n1.style.color = _snglSpanColor(tokenColor(state.pal, "keyword"));
   }
   __sngl_init();
 })();
@@ -4208,10 +4180,10 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:e112daa3c6c6389b7e6516028e868e65
 -- run/go/fyne --
-pass sha256:16419dcfc2b16a67fd66b0047b04f354
+pass sha256:6e6bfbcc747633f51634294a357288f9
 -- run/go/gtk4 --
-pass sha256:8b65be4265e0ffad71a6bc566232038c
+pass sha256:81b761819e09a0dd960e4f76f0980488
 -- run/kotlin/android --
 pass sha256:50c82289ebd562fd932970cfecfeef75
 -- run/none/html --
-pass sha256:a34cc8f717e060caff845fac1690b3ea
+pass sha256:148fabe48124f0ffaa05cdf2dde32630

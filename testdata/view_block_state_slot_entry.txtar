@@ -5,6 +5,8 @@ populations, so the var stayed a local of the render function while the
 click handler wrote it from another -- gtk4 and bubbletea did not compile, and
 html threw a ReferenceError on the first tap.
 
+targets bubbletea gtk4 html
+
 -- app.sngl --
 import . "sngl:ui"
 
@@ -25,21 +27,11 @@ component each(item component(content component(x int) node) node) node {
     }
 }
 
-window {
+app {
     each {
         component item(content) {
             content(1)
         }
-    }
-}
-
-output {
-    none {
-        html
-    }
-    go {
-        gtk4
-        bubbletea
     }
 }
 -- out/go/bubbletea/model.go --

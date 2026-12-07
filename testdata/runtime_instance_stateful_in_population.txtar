@@ -13,23 +13,12 @@ argument `Card` inserts `foot` with. The test runs on every target: each card
 mounts its counter once, keyed by what it read.
 
 deny out/kotlin/android/app/src/main/java/test/sngl/app/MainScreen.kt `foot = \{ v ->\s*\}\)` -- the population holds a Counter; an empty lambda dropped it
+
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import . "sngl:test"
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 component Counter(tag string, @seen(v string)) node {
     var n = 0
@@ -68,7 +57,7 @@ func testMounts(t Test, c main) {
     t.assert(c.foots == "1/2:0 2/4:0 ")
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

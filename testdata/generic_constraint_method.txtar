@@ -6,21 +6,11 @@ functions are not inlined, so each is copied per binding (`render__int`,
 own. The tests run on every target, the interpreter included
 (testdata/generic_constraint_method.sngl).
 
+targets fyne html android
+
 -- generic_constraint_method.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        fyne
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 struct Point {
     x int = 0
@@ -67,7 +57,7 @@ func testShown(t Test, c shown) {
     t.assert(c.points.value == "p: <(1, 2)> <(0, 4)> [(1, 2), (0, 4)]")
 }
 
-window {
+app {
     shown()
 }
 -- out/go/fyne/model.go --

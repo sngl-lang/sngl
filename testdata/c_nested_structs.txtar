@@ -4,16 +4,12 @@ field, in and back, by value, by ref and by ref through an integer typedef
 (`#[c.type]`), and reads one a C function answers the same way; a nested
 struct holding a string keeps it, as its holder would.
 
+targets bubbletea
+
 -- app.sngl --
 import ui "sngl:ui"
 import c "sngl:x/c"
 import test "sngl:test"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 c.link(include="calls.h", sources=["calls.c", "calls.h"])
 
@@ -107,7 +103,7 @@ component main ui.node {
     })
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     main()
 }
 

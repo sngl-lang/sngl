@@ -5,23 +5,11 @@ nothing to emit; a release is called by lowering after the inliner ran, and
 the call named a function the output lacked -- on Go, Kotlin and JavaScript
 alike (`codegen.HasBody`).
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import macro "sngl:macro"
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 #[macro.owned(close)]
 struct file {
@@ -35,7 +23,7 @@ func open(fd int) => file{fd=fd}
 
 func size(f file) => f.fd * 10
 
-ui.window {
+ui.app {
     var n = 1
 
     ui.button(text="open", @click {

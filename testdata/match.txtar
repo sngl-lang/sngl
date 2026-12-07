@@ -17,22 +17,10 @@ deny out/kotlin/android/MainScreen.kt `if \(\(status__inst0 == Status\.ACTIVE\)\
 deny out/go/bubbletea/model.go `if m\.status__inst0 == "active"` -- a view's match is a switch in View
 deny out/none/html/index.html `if \(n === 0\)` -- describe's match is a switch
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    none {
-        html
-    }
-    go {
-        gtk4
-        fyne
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-}
 
 enum Status { active, inactive, pending }
 
@@ -98,7 +86,7 @@ component panel ui.node {
     ui.text(value=last)
 }
 
-ui.window {
+ui.app {
     panel
 }
 -- out/go/bubbletea/model.go --

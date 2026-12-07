@@ -6,15 +6,11 @@ page at its end loaded every page there was.
 
 deny out/none/html/index.html `flex:1(;gap|"|;padding)` -- every flex is written with its minimum
 
+targets html
+
 -- app.sngl --
 import seq "sngl:seq"
 import ui "sngl:ui"
-
-output {
-    none {
-        html
-    }
-}
 
 component page ui.node {
     var shown = 30
@@ -31,7 +27,7 @@ component page ui.node {
     }
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- out/none/html/index.html --

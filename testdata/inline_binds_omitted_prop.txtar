@@ -22,20 +22,13 @@ library body, so bubbletea is the target holding the subject: it still renders
 deny * `type="checkbox"` -- neither item is a task, so the branch that draws one is folded away rather than emitted beside the bullet
 deny * `\btask\b` -- the prop is bound at the splice; nothing named it survives
 
+targets bubbletea html
+
 -- app.sngl --
 import ui "sngl:ui"
 import markup "sngl:ui/markup"
 
-output {
-    none {
-        html
-    }
-    go {
-        bubbletea
-    }
-}
-
-ui.window #home(title="ordinals") {
+ui.app(title="ordinals") {
     markup.listItem(marker="1.") {
         ui.text(value="one")
     }

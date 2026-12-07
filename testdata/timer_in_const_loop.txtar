@@ -19,26 +19,17 @@ teardown is the instance's own destroy.
 deny out/go/fyne/model.go `m\.__n\d+ = newTimerInstance` -- a copy is kept in the slot's instance list, not in one Model field each copy overwrites
 deny out/go/gtk4/main.go `m\.__n\d+ = newTimerInstance` -- a copy is kept in the slot's instance list, not in one state field each copy overwrites
 
+targets bubbletea fyne gtk4 html
+
 -- app.sngl --
 import ui "sngl:ui"
 import time "sngl:time"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    none {
-        html
-    }
-}
 
 var n = 0
 var shown = true
 const periods list[time.duration] = [100ms, 250ms]
 
-ui.window(title="t") {
+ui.app(title="t") {
     for var p = periods {
         time.timer(interval=p, enabled=true, @tick { n = n + 1 })
     }

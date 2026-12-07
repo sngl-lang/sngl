@@ -4,19 +4,13 @@ CMarshal and lowered like any other ternary. The Go backend panicked on one
 instead, since cgo converts no Go bool to a `C.int`. `abs` stands in for a C
 function taking a `gboolean`.
 
+targets bubbletea fyne gtk4
+
 -- app.sngl --
 import ui "sngl:ui"
 import go "sngl:language/go"
 import "c:stdlib.h"
 import c "sngl:x/c"
-
-output {
-    go {
-        fyne
-        bubbletea
-        gtk4
-    }
-}
 
 #[c.native("abs")]
 func magnitude(on bool) int
@@ -24,7 +18,7 @@ func magnitude(on bool) int
 var on = true
 var v = 0
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.button(text="{v}", @click {
         on = !on
         v = magnitude(on)

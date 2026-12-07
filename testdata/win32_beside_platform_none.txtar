@@ -5,15 +5,11 @@ the program names, so `_attachNode` and the helpers it calls are promoted
 from the target's protocol and not only when some override happened to call
 into the target's package.
 
+targets win32
+
 -- app.sngl --
 import "sngl:platform/none"
 import ui "sngl:ui"
-
-output {
-    go {
-        win32
-    }
-}
 
 // Rendered on none alone; win32 builds the window without it.
 component badge(label string) ui.node
@@ -26,7 +22,7 @@ component main ui.node {
     var n = 0
 }
 
-ui.window(title="w") {
+ui.app(title="w") {
     main
 }
 -- out/go/win32/main.go --

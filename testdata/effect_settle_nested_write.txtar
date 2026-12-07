@@ -22,15 +22,11 @@ handler settles once, however many writes it makes, as the interpreter does.
 deny out/none/html/index.html `state.running__inst0 = !state.running__inst0;\n *\}\n *;\n *\}\)` -- the click handler ends in its settle, not straight after the branch
 deny out/none/html/index.html `state.running__inst0 = false;\n *\}\n *;\n *\}, __effect0_key` -- likewise the tick body
 
+targets html
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:time"
-
-output {
-    none {
-        html
-    }
-}
 
 component main node {
     var seconds = 3
@@ -52,7 +48,7 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 -- out/none/html/index.html --

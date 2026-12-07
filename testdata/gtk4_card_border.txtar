@@ -8,16 +8,12 @@ button's and the frame still drew the theme's inside it: two borders. The
 frame inside takes `border-style: none` where the style says anything of its
 border, and keeps the theme's where it says nothing.
 
+targets gtk4
+
 -- app.sngl --
 import ui "sngl:ui"
 
-output {
-    go {
-        gtk4
-    }
-}
-
-ui.window {
+ui.app {
     var n = 0
     ui.vbox {
         ui.card(clickable=true, style={border="2px solid #cc0000", padding=8px}, @click { n += 1 }) {

@@ -4,27 +4,18 @@ and the digits -- a float's with an optional point and exponent, or inf,
 infinity or nan -- and nothing else. No spaces, no trailing text, no hex
 prefix, and a number out of range is none. option.or reads one with a
 default.
+
+targets bubbletea html android
+
 -- app.sngl --
 import test "sngl:test"
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 func n(s string) => int.parse(s).or(-1)
 
 func f(s string) => float.parse(s).or(-1.0)
 
-ui.window {
+ui.app {
     ui.text("{n("5")}")
 }
 

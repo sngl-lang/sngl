@@ -33,15 +33,11 @@ deny out/none/html/index.html `Docs - About` -- each document's title is its own
 deny out/none/html/about/index.html `on the home page` -- `pages.current == home` folded false in the about document
 deny * `pages\.go|nav\.go|stack\.current` -- every navigation call is answered: a href, a location.assign, or a folded record
 
+targets html
+
 -- site.sngl --
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
-
-output {
-    none {
-        html
-    }
-}
 
 struct Meta {
     label string
@@ -49,7 +45,7 @@ struct Meta {
 
 var visits = 0
 
-ui.window #main(title="Docs - {pages.current.title}") {
+ui.app(title="Docs - {pages.current.title}") {
     ui.vbox {
         nav.stack #pages {
             nav.page #home(href="/", title="Home", meta=Meta{label="home"}) {
@@ -112,7 +108,7 @@ body { font-family: system-ui, sans-serif; }
   <button id="$6">
     <span>Back</span>
   </button>
-  <span id="__n0" data-sngl-id="__n0">
+  <span id="__n1" data-sngl-id="__n1">
   </span>
 </div>
 
@@ -123,7 +119,7 @@ body { font-family: system-ui, sans-serif; }
   var state = { visits: 0, visible__inst0: true };
   function __effect0_mount() {
     state.visits += 1;
-    __n0.textContent = "visits " + String(state.visits);
+    __n1.textContent = "visits " + String(state.visits);
   }
   var __effect0_live = [];
   var __effect0_desired = [];
@@ -176,20 +172,20 @@ body { font-family: system-ui, sans-serif; }
   var $4 = document.getElementById("$4");
   var $5 = document.getElementById("$5");
   var $6 = document.getElementById("$6");
-  var __n0 = document.querySelector('[data-sngl-id="__n0"]');
+  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   $4.addEventListener("click", function() {
     location.assign("/");
   });
   $5.addEventListener("click", function() {
     state.visits += 1;
-    __n0.textContent = "visits " + String(state.visits);
+    __n1.textContent = "visits " + String(state.visits);
     location.assign("/settings.html");
   });
   $6.addEventListener("click", function() {
     history.back();
   });
   function __sngl_init() {
-    __n0.textContent = "visits " + String(state.visits);
+    __n1.textContent = "visits " + String(state.visits);
   }
   __sngl_init();
   __effects0_settle();
@@ -226,7 +222,7 @@ body { font-family: system-ui, sans-serif; }
   <button id="$7">
     <span>Back</span>
   </button>
-  <span id="__n0" data-sngl-id="__n0">
+  <span id="__n1" data-sngl-id="__n1">
   </span>
 </div>
 
@@ -237,7 +233,7 @@ body { font-family: system-ui, sans-serif; }
   var state = { visits: 0, visible__inst0: true };
   function __effect0_mount() {
     state.visits += 1;
-    __n0.textContent = "visits " + String(state.visits);
+    __n1.textContent = "visits " + String(state.visits);
   }
   var __effect0_live = [];
   var __effect0_desired = [];
@@ -290,20 +286,20 @@ body { font-family: system-ui, sans-serif; }
   var $5 = document.getElementById("$5");
   var $6 = document.getElementById("$6");
   var $7 = document.getElementById("$7");
-  var __n0 = document.querySelector('[data-sngl-id="__n0"]');
+  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   $5.addEventListener("click", function() {
     location.assign("/");
   });
   $6.addEventListener("click", function() {
     state.visits += 1;
-    __n0.textContent = "visits " + String(state.visits);
+    __n1.textContent = "visits " + String(state.visits);
     location.assign("/settings.html");
   });
   $7.addEventListener("click", function() {
     history.back();
   });
   function __sngl_init() {
-    __n0.textContent = "visits " + String(state.visits);
+    __n1.textContent = "visits " + String(state.visits);
   }
   __sngl_init();
   __effects0_settle();
@@ -339,7 +335,7 @@ body { font-family: system-ui, sans-serif; }
   <button id="$6">
     <span>Back</span>
   </button>
-  <span id="__n0" data-sngl-id="__n0">
+  <span id="__n1" data-sngl-id="__n1">
   </span>
 </div>
 
@@ -350,7 +346,7 @@ body { font-family: system-ui, sans-serif; }
   var state = { visits: 0, visible__inst0: true };
   function __effect0_mount() {
     state.visits += 1;
-    __n0.textContent = "visits " + String(state.visits);
+    __n1.textContent = "visits " + String(state.visits);
   }
   var __effect0_live = [];
   var __effect0_desired = [];
@@ -403,20 +399,20 @@ body { font-family: system-ui, sans-serif; }
   var $4 = document.getElementById("$4");
   var $5 = document.getElementById("$5");
   var $6 = document.getElementById("$6");
-  var __n0 = document.querySelector('[data-sngl-id="__n0"]');
+  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   $4.addEventListener("click", function() {
     location.assign("/");
   });
   $5.addEventListener("click", function() {
     state.visits += 1;
-    __n0.textContent = "visits " + String(state.visits);
+    __n1.textContent = "visits " + String(state.visits);
     location.assign("/settings.html");
   });
   $6.addEventListener("click", function() {
     history.back();
   });
   function __sngl_init() {
-    __n0.textContent = "visits " + String(state.visits);
+    __n1.textContent = "visits " + String(state.visits);
   }
   __sngl_init();
   __effects0_settle();
@@ -424,4 +420,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:cfeb86f5d57702499ee2967e9f3c3b7a
+pass sha256:dd8797985aec1a0b334d21583a384b13

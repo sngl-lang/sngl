@@ -4,21 +4,11 @@ Direction and `Count` int in every target's output, and a method declared on
 an alias is the declaration's. The tests run on every target, the
 interpreter included (testdata/type_alias.sngl).
 
+targets fyne html android
+
 -- type_alias.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        fyne
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 struct Point {
     x int = 0
@@ -66,7 +56,7 @@ func testShown(t Test, c shown) {
     t.assert(c.sum.value == "4" && c.dir.value == "down" && c.twice.value == "8")
 }
 
-window {
+app {
     shown()
 }
 -- out/go/fyne/model.go --

@@ -8,6 +8,9 @@ container inserts it, reading and writing the caller's state.
 `testdata/family_data_content.sngl` is the interpreter's half.
 
 deny * `\.content\b` -- what a record was written with is spliced where the container inserts it, never read off the record
+
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import ui "sngl:ui"
 
@@ -28,7 +31,7 @@ component deck(:shown int, cards ...component card) ui.node {
     }
 }
 
-ui.window {
+ui.app {
     var shown = 0
     var hits = 0
     deck(:shown=shown) {
@@ -41,20 +44,6 @@ ui.window {
             })
             ui.text(value="{hits}")
         }
-    }
-}
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
     }
 }
 -- out/go/bubbletea/model.go --

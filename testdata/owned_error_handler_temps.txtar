@@ -6,15 +6,11 @@ that name as the `len` builtin.
 
 deny out/go/bubbletea/model.go `len\(Open` -- the body is lowered like any other
 
+targets bubbletea
+
 -- app.sngl --
 import macro "sngl:macro"
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 #[macro.owned(close)]
 struct file {
@@ -53,7 +49,7 @@ component handlers ui.node {
     ui.text(value="{caught} {problem}")
 }
 
-ui.window {
+ui.app {
     handlers()
 }
 -- out/go/bubbletea/model.go --

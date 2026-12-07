@@ -5,17 +5,12 @@ platform synthesizes -- a render slot, its anchor, a node handle -- are
 selected off an `m` that carried no symbol. The Go context resolved that bare
 name like any other, found the program's `var m`, and wrote `m.m.__slot0`
 against an int. The receiver now carries a symbol of its own.
+
+targets bubbletea fyne gtk4
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-}
 
 component counter(start int) node {
     var m = start
@@ -48,7 +43,7 @@ func testBump(t Test, c main) {
     t.assert(c.m == 2)
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

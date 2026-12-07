@@ -8,22 +8,10 @@ deny out/none/html/index.html `plus\(1\)` -- the default is written into the cal
 deny out/go/bubbletea/model.go `IntBump\(m\.n, &m\)` -- a method's default follows its receiver
 deny * `add[_a-z0-9]*\(1\)` -- a component method's default is written too
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    none {
-        html
-    }
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-}
 
 var n = 1
 var rows = [1, 2]
@@ -53,7 +41,7 @@ component counter(inc int) ui.node {
     })
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value="{plus(1)} {span(1, hi=5)} {span(2)} {n.bump()}")
     ui.button(text="go", @click {
         n += 1

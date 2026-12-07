@@ -10,17 +10,10 @@ content in the caller's scope, always answered "level 2", "level 1".
 
 deny * `level 0` -- the deepest content is the n=1 frame's, written where n is 1
 
+targets bubbletea html
+
 -- m.sngl --
 import ui "sngl:ui"
-
-output {
-    none {
-        html
-    }
-    go {
-        bubbletea
-    }
-}
 
 component frame(n int, content ...component ui.node) ui.node {
     ui.vbox {
@@ -33,7 +26,7 @@ component frame(n int, content ...component ui.node) ui.node {
     }
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     frame(n=2) {
         ui.text(value="top")
     }

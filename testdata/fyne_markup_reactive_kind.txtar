@@ -8,17 +8,13 @@ read from data, never took their token's color. A write reading state goes
 to the span's setter now -- `SetToken` for a kind, `SetSpanStyle` for a
 style -- and a constant one is still the constructor's.
 
+targets fyne
+
 -- main.sngl --
 import ui "sngl:ui"
 import markup "sngl:ui/markup"
 
-output {
-    go {
-        fyne
-    }
-}
-
-ui.window #home(title="t") {
+ui.app(title="t") {
     var kind = markup.Token.keyword
     var look = markup.SpanStyle{fontWeight=markup.Weight.bold}
 
@@ -90,16 +86,16 @@ type Model struct {
 	look           SpanStyle
 	visible__inst0 bool
 
-	home    *fynelayout.Toplevel
-	__n2    *fyne.Container
-	__n3    *fynelayout.Button
-	__n4    *fynetext.Flow
-	__n0    *fynetext.Span
-	__n5    *fynetext.Span
+	__n0    *fynelayout.Toplevel
+	__n3    *fyne.Container
+	__n4    *fynelayout.Button
+	__n5    *fynetext.Flow
+	__n1    *fynetext.Span
 	__n6    *fynetext.Span
 	__n7    *fynetext.Span
-	__n1    *fynetext.Span
 	__n8    *fynetext.Span
+	__n2    *fynetext.Span
+	__n9    *fynetext.Span
 	__built bool
 }
 
@@ -146,36 +142,20 @@ func TokenColor(p Palette, kind string) color.NRGBA {
 	return p.Plain
 }
 
-func (m *Model) home_closed_handler() {
+func (m *Model) __n0_closed_handler() {
 }
 
-func (m *Model) home_visible_handler(__visible bool) {
+func (m *Model) __n0_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
-	m.home.SetVisible(m.visible__inst0)
+	m.__n0.SetVisible(m.visible__inst0)
 }
 
-func (m *Model) __n3_click_handler() {
+func (m *Model) __n4_click_handler() {
 	m.kind = "function"
-	m.__n0.SetToken(m.kind)
-	m.__n0.SetColor(TokenColor(Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{}, Type: color.NRGBA{}, Function: color.NRGBA{}, Variable: color.NRGBA{}, Constant: color.NRGBA{}, String: color.NRGBA{}, Number: color.NRGBA{}, Comment: color.NRGBA{}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, m.kind))
+	m.__n1.SetToken(m.kind)
+	m.__n1.SetColor(TokenColor(Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{}, Type: color.NRGBA{}, Function: color.NRGBA{}, Variable: color.NRGBA{}, Constant: color.NRGBA{}, String: color.NRGBA{}, Number: color.NRGBA{}, Comment: color.NRGBA{}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, m.kind))
 	m.look = SpanStyle{Color: color.NRGBA{}, FontSize: Measurement{Px: 0}, FontWeight: "inherit", FontStyle: "italic"}
-	m.__n1.SetSpanStyle(m.look.FontWeight, m.look.FontStyle, m.look.FontFamily, m.look.Underline, m.look.Strike, (m.look.FontSize.Px + (14.0 * (m.look.FontSize.Em + m.look.FontSize.Rem))), m.look.Color)
-}
-
-// homeClosed invokes the OnClosed callback on the #home widget; for tests.
-func (m *Model) homeClosed() {
-	if m.home.OnClosed != nil {
-		m.home.OnClosed()
-	}
-}
-
-// homeVisible invokes the OnVisible callback on the #home widget; for tests.
-func (m *Model) homeVisible(visible bool) {
-	if cb := m.home.OnVisible; cb != nil {
-		m.home.OnVisible = nil
-		cb(visible)
-		m.home.OnVisible = cb
-	}
+	m.__n2.SetSpanStyle(m.look.FontWeight, m.look.FontStyle, m.look.FontFamily, m.look.Underline, m.look.Strike, (m.look.FontSize.Px + (14.0 * (m.look.FontSize.Em + m.look.FontSize.Rem))), m.look.Color)
 }
 
 func (m *Model) Kind() string {
@@ -205,42 +185,42 @@ func (m *Model) SetVisible__inst0(v bool) {
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.home.Container
+		return m.__n0.Container
 	}
 	m.__built = true
-	m.home = fynelayout.NewToplevel()
-	m.home.SetTitle("t")
-	m.home.SetVisible(m.visible__inst0)
-	m.home.OnClosed = m.home_closed_handler
-	m.home.OnVisible = m.home_visible_handler
-	m.__n2 = fynelayout.NewVBox()
-	m.__n3 = fynelayout.NewButton("", nil)
-	m.__n3.SetText("change")
-	m.__n3.OnTapped = m.__n3_click_handler
-	m.__n2.Add(m.__n3)
-	m.__n4 = fynetext.NewFlow()
-	m.__n0 = fynetext.NewSpan(fynetext.Style())
-	m.__n0.SetToken(m.kind)
-	m.__n0.SetColor(TokenColor(Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{}, Type: color.NRGBA{}, Function: color.NRGBA{}, Variable: color.NRGBA{}, Constant: color.NRGBA{}, String: color.NRGBA{}, Number: color.NRGBA{}, Comment: color.NRGBA{}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, m.kind))
-	m.__n5 = fynetext.NewSpan(fynetext.Style())
-	m.__n5.SetText("moves")
-	m.__n0.Add(m.__n5)
-	m.__n4.Add(m.__n0)
-	m.__n6 = fynetext.NewSpan(fynetext.Style().WithToken("keyword"))
-	m.__n7 = fynetext.NewSpan(fynetext.Style())
-	m.__n7.SetText("stays")
-	m.__n6.Add(m.__n7)
-	m.__n4.Add(m.__n6)
+	m.__n0 = fynelayout.NewToplevel()
+	m.__n0.SetTitle("t")
+	m.__n0.SetVisible(m.visible__inst0)
+	m.__n0.OnClosed = m.__n0_closed_handler
+	m.__n0.OnVisible = m.__n0_visible_handler
+	m.__n3 = fynelayout.NewVBox()
+	m.__n4 = fynelayout.NewButton("", nil)
+	m.__n4.SetText("change")
+	m.__n4.OnTapped = m.__n4_click_handler
+	m.__n3.Add(m.__n4)
+	m.__n5 = fynetext.NewFlow()
 	m.__n1 = fynetext.NewSpan(fynetext.Style())
-	m.__n1.SetSpanStyle(m.look.FontWeight, m.look.FontStyle, m.look.FontFamily, m.look.Underline, m.look.Strike, (m.look.FontSize.Px + (14.0 * (m.look.FontSize.Em + m.look.FontSize.Rem))), m.look.Color)
+	m.__n1.SetToken(m.kind)
+	m.__n1.SetColor(TokenColor(Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{}, Type: color.NRGBA{}, Function: color.NRGBA{}, Variable: color.NRGBA{}, Constant: color.NRGBA{}, String: color.NRGBA{}, Number: color.NRGBA{}, Comment: color.NRGBA{}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, m.kind))
+	m.__n6 = fynetext.NewSpan(fynetext.Style())
+	m.__n6.SetText("moves")
+	m.__n1.Add(m.__n6)
+	m.__n5.Add(m.__n1)
+	m.__n7 = fynetext.NewSpan(fynetext.Style().WithToken("keyword"))
 	m.__n8 = fynetext.NewSpan(fynetext.Style())
-	m.__n8.SetText("restyled")
-	m.__n1.Add(m.__n8)
-	m.__n4.Add(m.__n1)
-	m.__n2.Add(m.__n4)
-	m.home.Add(m.__n2)
-	fynelayout.AppAttach(m.home)
-	return m.home.Container
+	m.__n8.SetText("stays")
+	m.__n7.Add(m.__n8)
+	m.__n5.Add(m.__n7)
+	m.__n2 = fynetext.NewSpan(fynetext.Style())
+	m.__n2.SetSpanStyle(m.look.FontWeight, m.look.FontStyle, m.look.FontFamily, m.look.Underline, m.look.Strike, (m.look.FontSize.Px + (14.0 * (m.look.FontSize.Em + m.look.FontSize.Rem))), m.look.Color)
+	m.__n9 = fynetext.NewSpan(fynetext.Style())
+	m.__n9.SetText("restyled")
+	m.__n2.Add(m.__n9)
+	m.__n5.Add(m.__n2)
+	m.__n3.Add(m.__n5)
+	m.__n0.Add(m.__n3)
+	fynelayout.AppAttach(m.__n0)
+	return m.__n0.Container
 }
 
 func main() {
@@ -251,4 +231,4 @@ func main() {
 	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:e0f8611a235e3fc51e0702ce7c00ca65
+pass sha256:f829568c3f460de41b5fb8ad4ecf240b

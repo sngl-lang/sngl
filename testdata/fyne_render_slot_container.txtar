@@ -6,16 +6,13 @@ the body calls to build an `hbox` -- so `container.NewHBox()` named the
 parameter, and the program did not compile. It is `__parent` now.
 
 deny out/go/fyne/model.go `\(container \*fyne\.Container\)` -- the render slot's parameter would shadow the package its body calls
+
+targets fyne
+
 -- app.sngl --
 import . "sngl:ui"
 
-output {
-    go {
-        fyne
-    }
-}
-
-window {
+app {
     var items = ["a", "b"]
 
     vbox {

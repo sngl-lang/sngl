@@ -5,20 +5,14 @@ held `padding` lost its `a` and html's static style said `#33669900`,
 transparent. It reads what ir.StructLit.Field answers for each field now, the
 default included, as the interpreter does.
 
+targets fyne gtk4 html
+
 -- app.sngl --
 import ui "sngl:ui"
 
-output {
-    none { html }
-    go {
-        fyne
-        gtk4
-    }
-}
-
 var pad ui.measurement = 0px
 
-ui.window {
+ui.app {
     ui.vbox(style={background=#336699}) {
         ui.text(value="a")
     }

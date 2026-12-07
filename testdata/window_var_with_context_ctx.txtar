@@ -12,23 +12,15 @@ diagnostic: the element bound to it simply rendered empty.
 This is that program: the same window as window_var_with_context_plain.txtar
 plus a context declaration and a read of it. The "alpha" initializer has to
 reach the generated model here exactly as it does there.
+
+targets bubbletea fyne gtk4 android
+
 -- ctx.sngl --
 import . "sngl:ui"
 
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-}
-
 component var theme = "light"
 
-window #home(title="Home") {
+app(title="Home") {
     var name = "alpha"
     vbox {
         text(value=name)
@@ -502,10 +494,10 @@ type Model struct {
 	name           string
 	visible__inst0 bool
 
-	home    *fynelayout.Toplevel
-	__n1    *fyne.Container
-	__n0    *widget.Label
-	__n2    *widget.Label
+	__n0    *fynelayout.Toplevel
+	__n2    *fyne.Container
+	__n1    *widget.Label
+	__n3    *widget.Label
 	__built bool
 }
 
@@ -517,28 +509,12 @@ func New() *Model {
 	return m
 }
 
-func (m *Model) home_closed_handler() {
+func (m *Model) __n0_closed_handler() {
 }
 
-func (m *Model) home_visible_handler(__visible bool) {
+func (m *Model) __n0_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
-	m.home.SetVisible(m.visible__inst0)
-}
-
-// homeClosed invokes the OnClosed callback on the #home widget; for tests.
-func (m *Model) homeClosed() {
-	if m.home.OnClosed != nil {
-		m.home.OnClosed()
-	}
-}
-
-// homeVisible invokes the OnVisible callback on the #home widget; for tests.
-func (m *Model) homeVisible(visible bool) {
-	if cb := m.home.OnVisible; cb != nil {
-		m.home.OnVisible = nil
-		cb(visible)
-		m.home.OnVisible = cb
-	}
+	m.__n0.SetVisible(m.visible__inst0)
 }
 
 func (m *Model) Name() string {
@@ -560,24 +536,24 @@ func (m *Model) SetVisible__inst0(v bool) {
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.home.Container
+		return m.__n0.Container
 	}
 	m.__built = true
-	m.home = fynelayout.NewToplevel()
-	m.home.SetTitle("Home")
-	m.home.SetVisible(m.visible__inst0)
-	m.home.OnClosed = m.home_closed_handler
-	m.home.OnVisible = m.home_visible_handler
-	m.__n1 = fynelayout.NewVBox()
-	m.__n0 = widget.NewLabel("")
-	m.__n0.SetText(m.name)
-	m.__n1.Add(m.__n0)
-	m.__n2 = widget.NewLabel("")
-	m.__n2.SetText("light")
-	m.__n1.Add(m.__n2)
-	m.home.Add(m.__n1)
-	fynelayout.AppAttach(m.home)
-	return m.home.Container
+	m.__n0 = fynelayout.NewToplevel()
+	m.__n0.SetTitle("Home")
+	m.__n0.SetVisible(m.visible__inst0)
+	m.__n0.OnClosed = m.__n0_closed_handler
+	m.__n0.OnVisible = m.__n0_visible_handler
+	m.__n2 = fynelayout.NewVBox()
+	m.__n1 = widget.NewLabel("")
+	m.__n1.SetText(m.name)
+	m.__n2.Add(m.__n1)
+	m.__n3 = widget.NewLabel("")
+	m.__n3.SetText("light")
+	m.__n2.Add(m.__n3)
+	m.__n0.Add(m.__n2)
+	fynelayout.AppAttach(m.__n0)
+	return m.__n0.Container
 }
 
 func main() {
@@ -780,10 +756,10 @@ type snglState struct {
 	_heard         _HeardState
 	_holding       bool
 	_started       bool
-	home           cgo.Widget
-	__n1           cgo.Widget
 	__n0           cgo.Widget
 	__n2           cgo.Widget
+	__n1           cgo.Widget
+	__n3           cgo.Widget
 }
 
 var m = &snglState{}
@@ -3223,9 +3199,9 @@ func __after_sngl_platform_gtk4__toplevelAttach() {
 	return
 }
 
-func Home_visible_handler(__visible bool) {
+func __n0_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
-	_rtToplevelSetVisible(m.home, m.visible__inst0)
+	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
 }
 
 func snglInit() {
@@ -3240,23 +3216,23 @@ func snglInit() {
 }
 
 func snglBuild() {
-	m.home = _rtToplevelNew()
-	_rtToplevelSetTitle(m.home, "Home")
-	_rtToplevelSetVisible(m.home, m.visible__inst0)
-	_rtToplevelOnVisible(m.home, Home_visible_handler)
-	m.__n1 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
-	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(m.__n1)), cgo.CGtkOrientation(1))
-	_applyLook(m.__n1, Look{Spaced: true, Spacing: 6})
-	m.__n0 = _rtTextNew()
-	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n0)), m.name)
-	_applyLook(m.__n0, Look{})
-	_rtBoxAppend(m.__n1, m.__n0)
-	m.__n2 = _rtTextNew()
-	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n2)), "light")
-	_applyLook(m.__n2, Look{})
-	_rtBoxAppend(m.__n1, m.__n2)
-	_rtBoxAppend(m.home, m.__n1)
-	_appAttach(m.home)
+	m.__n0 = _rtToplevelNew()
+	_rtToplevelSetTitle(m.__n0, "Home")
+	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
+	_rtToplevelOnVisible(m.__n0, __n0_visible_handler)
+	m.__n2 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
+	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(m.__n2)), cgo.CGtkOrientation(1))
+	_applyLook(m.__n2, Look{Spaced: true, Spacing: 6})
+	m.__n1 = _rtTextNew()
+	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n1)), m.name)
+	_applyLook(m.__n1, Look{})
+	_rtBoxAppend(m.__n2, m.__n1)
+	m.__n3 = _rtTextNew()
+	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n3)), "light")
+	_applyLook(m.__n3, Look{})
+	_rtBoxAppend(m.__n2, m.__n3)
+	_rtBoxAppend(m.__n0, m.__n2)
+	_appAttach(m.__n0)
 }
 
 func snglTeardown() {
@@ -3489,8 +3465,8 @@ private class FlexedNode : Modifier.Node() {
 -- run/go/bubbletea --
 pass sha256:8b0136f2a1f537685d2bc1b384cff9ec
 -- run/go/fyne --
-pass sha256:7f2ca1b1c568b57b3c11d29391d220f9
+pass sha256:caedafcb3b4bbbe1c9982af681aea0d3
 -- run/go/gtk4 --
-pass sha256:a2335f797ee361cd1996a66c0e187e0d
+pass sha256:701b263a282a0f0c306b61e70ba44576
 -- run/kotlin/android --
 pass sha256:2e222a3ce316bcc6147dfa56e5c59a7a

@@ -12,16 +12,14 @@ site's per-target option tables became JavaScript.
 deny out/none/html/index.html `function __table_state` -- html's table holds no cell, so no factory builds it
 deny out/none/html/index.html `<table id=` -- a static table needs no id for a script to find it
 
+targets html
+
 -- app.sngl --
 import ui "sngl:ui"
 
-output {
-    none { html }
-}
-
 const groups = [["a", "b"], ["c"]]
 
-ui.window(title="tables") {
+ui.app(title="tables") {
     ui.vbox {
         for var g = groups {
             ui.table(columns=["name"]) {

@@ -14,15 +14,12 @@ color or shape -- is a host const a typed prop takes.
 deny out/kotlin/android/MainScreen.kt `__r\d` -- nothing the program declares is renamed
 deny out/kotlin/android/MainScreen.kt `^import androidx\.compose\.ui\.Modifier$` -- the program's Modifier owns the simple name
 deny out/kotlin/android/MainScreen.kt `^import androidx\.compose\.ui\.Alignment$` -- the program's Alignment owns the simple name
+
+targets android
+
 -- app.sngl --
 import ui "sngl:ui"
 import android "sngl:platform/android"
-
-output {
-    kotlin {
-        android
-    }
-}
 
 struct alignment {
     x int
@@ -55,7 +52,7 @@ var shown = false
 var a = alignment{x=1}
 var t = textStyle{size=2}
 
-ui.window(title="Names") {
+ui.app(title="Names") {
     ui.scroll {
         android.Column(then=[android.modifier.fillMaxSize()]) {
             ui.checkbox(label="check", :checked=checked)

@@ -7,17 +7,13 @@ it, Go's option of a pointer, which boxes nothing.
 The test runs it: an even number is no error, an odd one an error of its
 code, and an error a variable held before is not handed to C again.
 
+targets bubbletea
+
 -- app.sngl --
 import c "sngl:x/c"
 import go "sngl:language/go"
 import test "sngl:test"
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 c.link(include="tried.h", sources=["tried.c", "tried.h"])
 
@@ -84,7 +80,7 @@ component main ui.node {
     })
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     main()
 }
 

@@ -9,21 +9,11 @@ its statement, and the literal of constants is made once.
 
 deny * `close\(close` -- a composed release calls the element's, never itself
 
+targets bubbletea html android
+
 -- app.sngl --
 import macro "sngl:macro"
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 #[macro.owned(close)]
 struct file {
@@ -79,7 +69,7 @@ component page ui.node {
     }
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     page
 }
 -- out/go/bubbletea/model.go --

@@ -2,23 +2,12 @@ A page's node and one of an instance built at run time under its `if` may
 share an id, since uniqueNodeIDs holds ids apart per owner: fyne built the
 instance's `#failed`, a box, from the page's `ui.text #failed`, as a
 Label it then added children to.
+
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import test "sngl:test"
 import ui "sngl:ui"
-
-output {
-    none {
-        html
-    }
-    go {
-        fyne
-        gtk4
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-}
 
 component sign(:msg string = "inner") ui.node {
     ui.vbox {
@@ -54,7 +43,7 @@ func testThePageKeepsItsNode(t test.Test, c page) {
     t.assert(c.failed.value == "outer")
 }
 
-ui.window {
+ui.app {
     page
 }
 -- out/go/bubbletea/model.go --

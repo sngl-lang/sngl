@@ -26,22 +26,10 @@ deny out/kotlin/android/MainScreen.kt `P\(a = "", b = ""\)` -- android reaches t
 deny out/go/bubbletea/model.go `\[\]int\{"", ""\}` -- the list form of the same fault, and the one that fails to compile
 deny out/go/bubbletea/model.go `map\[string\]int\{"one": "", "two": ""\}` -- the map form
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 struct P {
     a int
@@ -63,7 +51,7 @@ component main node {
     text(value=string(tally.get("one", 0)))
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

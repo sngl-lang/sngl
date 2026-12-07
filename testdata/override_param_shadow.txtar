@@ -10,23 +10,12 @@ other name in the program.
 cmd/sngl/testdata/override_param_shadow_runs.txt runs it on all six.
 
 deny out/kotlin/android/app/src/main/java/test/sngl/app/MainScreen.kt `\{ on ->` -- the override's parameter is renamed where the program reads an `on`
+
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 component main node {
     var on = false
@@ -48,7 +37,7 @@ func testShadow(t Test, c main) {
     t.assert(c.seen == "true true")
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

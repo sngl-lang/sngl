@@ -14,23 +14,13 @@ renamed per instance -- which is what an imported one gets now.
 deny out/none/html/index.html `state\.\w+ = start` -- a prop is substituted where the instance is written, not read before it is bound
 deny out/none/html/index.html `__n0" data-sngl-id="__n0">\s*</span>\s*<span id="__n0"` -- two instances are two nodes
 
+targets bubbletea html android
+
 -- app.sngl --
 import ui "sngl:ui"
 import lib "./lib"
 
-output {
-    none {
-        html
-    }
-    go {
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-}
-
-ui.window {
+ui.app {
     ui.vbox {
         lib.counter(start=1)
         lib.counter(start=10)

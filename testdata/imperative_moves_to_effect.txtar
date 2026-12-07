@@ -14,20 +14,10 @@ There is deliberately no `deny` line for it: nothing moves a write out of an
 effect, so the pattern would match in no state at all, which is the vacuous
 kind.
 
+targets bubbletea html android
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-    none {
-        html
-    }
-    kotlin {
-        android
-    }
-}
 
 var n = 0
 var flag = false
@@ -45,7 +35,7 @@ component main node {
     text(value="{n} {flag}")
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

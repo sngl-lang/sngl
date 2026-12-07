@@ -14,22 +14,11 @@ recursive instance html places at a fixed position, carries
 
 cmd/sngl/testdata/indexed_ref_null_test_spliced_runs.txt runs it on all six.
 
+targets bubbletea fyne html android
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        bubbletea
-        fyne
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 component plain(label string) node {
     text(value=label)
@@ -146,7 +135,7 @@ func testSplicedCopies(t Test, c main) {
     t.assert(c.one == null)
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

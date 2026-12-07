@@ -31,14 +31,10 @@ warning walkComponentProps already carries.
 
 deny out/none/html/index.html `\bout\.textContent` -- the ref resolves to the emitted variable, never to the written id
 
+targets html
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    none {
-        html
-    }
-}
 
 func run(f func()) {
     f()
@@ -55,7 +51,7 @@ component main node {
     text #out(value="{n}")
 }
 
-window {
+app {
     main
 }
 -- out/none/html/index.html --

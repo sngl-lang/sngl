@@ -14,20 +14,10 @@ every target emitted nothing for it, silently.
 
 deny * `renderRow` -- nothing survives as a host component, so no target emits a render member for one
 
+targets bubbletea html android
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-    none {
-        html
-    }
-    kotlin {
-        android
-    }
-}
 
 component card(label = "") node {
     text(value="top " + label)
@@ -57,7 +47,7 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

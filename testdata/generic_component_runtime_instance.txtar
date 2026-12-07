@@ -11,21 +11,10 @@ deny out/go/gtk4/main.go `(?m)^\t\w+\s+(\*|\[\]|func\()*(any|T)\b` -- no record 
 deny out/kotlin/android/MainScreen.kt `\bAny\b` -- every copy's types are concrete
 deny out/none/html/index.html `show__` -- JavaScript keeps the one generic component
 
+targets fyne gtk4 html android
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    none {
-        html
-    }
-    go {
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-}
 
 component show[T any](
     xs list[T],
@@ -66,7 +55,7 @@ var said = ""
 var shown = true
 var n = 0
 
-ui.window(title="x") {
+ui.app(title="x") {
     for var i = items {
         show(xs=[i], w={v=i}, @chose(w) { got = w.v })
     }

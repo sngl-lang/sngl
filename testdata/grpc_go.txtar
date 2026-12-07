@@ -5,16 +5,12 @@ descriptor and no reflection reaches the program.
 
 deny out/go/bubbletea/model.go `protoreflect|dynamicpb|protojson` -- the messages are the program's own structs, written field by field
 
+targets bubbletea
+
 -- app.sngl --
 import async "sngl:async"
 import grpc "sngl:grpc"
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 enum Kind {
     #[grpc.value(0)]
@@ -77,7 +73,7 @@ component main ui.node {
     ui.text(value=title)
 }
 
-ui.window {
+ui.app {
     main
 }
 -- out/go/bubbletea/model.go --

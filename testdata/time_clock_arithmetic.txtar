@@ -63,21 +63,11 @@ deny out/kotlin/android/MainScreen.kt `toMillis\(\) / period` -- the same for Ko
 deny out/none/html/index.html `replace\(/Z\?\$/` -- Z is supplied only when no offset is there; unconditional turns an offset-bearing literal into NaN
 deny out/kotlin/android/MainScreen.kt `removeSuffix\("Z"\)` -- the same for Kotlin, where stripping the offset instead throws
 
+targets bubbletea html android
+
 -- app.sngl --
 import ui "sngl:ui"
 import time "sngl:time"
-
-output {
-    go {
-        bubbletea
-    }
-    none {
-        html
-    }
-    kotlin {
-        android
-    }
-}
 
 component main ui.node {
     var deadline = time.now()
@@ -103,7 +93,7 @@ component main ui.node {
     ui.text(value=string(left()) + "/" + string(elapsed()) + "/" + string(caughtUp()) + "/" + string(half()) + "/" + string(offsetGap()))
 }
 
-ui.window {
+ui.app {
     main
 }
 -- out/go/bubbletea/model.go --

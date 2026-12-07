@@ -4,15 +4,11 @@ cell there would race the drawing thread reading it. `counted` is computed
 each time it is called; `shown`, which only the drawing thread calls, keeps
 its answer.
 
+targets gtk4
+
 -- app.sngl --
 import async "sngl:async"
 import ui "sngl:ui"
-
-output {
-    go {
-        gtk4
-    }
-}
 
 component shelf ui.node {
     var items = ["a"]
@@ -33,7 +29,7 @@ component shelf ui.node {
     }
 }
 
-ui.window {
+ui.app {
     shelf()
 }
 -- out/go/gtk4/main.go --

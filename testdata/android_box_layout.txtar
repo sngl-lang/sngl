@@ -6,16 +6,12 @@ rows of a stats panel uncentered and its lines touching. A bare `0` gap
 arrives converted, `measurement(0)`, and is no space at all, not the fields
 of a literal (`(0).px`), which the calculator's keypad failed to compile on.
 
+targets android
+
 -- m.sngl --
 import ui "sngl:ui"
 
-output {
-    kotlin {
-        android
-    }
-}
-
-ui.window {
+ui.app {
     ui.vbox(style={gap=8px, alignItems=center}) {
         ui.hbox(style={gap=4px, alignItems=center}) {
             ui.text(value="HP")

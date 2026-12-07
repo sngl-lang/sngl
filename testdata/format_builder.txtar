@@ -5,21 +5,11 @@ than a `+` chain of their formats. Go and Kotlin hold a real builder; html's
 script, taking passStringBuilders, joins the string with `+=`. The tests run
 on every target, the interpreter included (testdata/format_options.sngl).
 
+targets fyne html android
+
 -- format_builder.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        fyne
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 struct Tag {
     name string = ""
@@ -47,7 +37,7 @@ func testBuilt(t Test, c tags) {
     t.assert(c.out.value == "#sngl and #SNGL,  3")
 }
 
-window {
+app {
     tags()
 }
 -- out/go/fyne/model.go --

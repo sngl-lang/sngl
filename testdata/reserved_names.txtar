@@ -33,6 +33,8 @@ deny out/kotlin/android/MainScreen.kt `(?m)^import androidx\.compose\.ui\.Modifi
 deny out/kotlin/android/MainScreen.kt `var (class|object)\b` -- a Kotlin keyword is written escaped or renamed
 deny out/none/html/index.html `function add\(state\)` -- a parameter named for the state object hides it
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import . "sngl:ui"
 import "sngl:platform/android"
@@ -40,20 +42,6 @@ import "sngl:platform/bubbletea"
 import "sngl:platform/fyne"
 import "sngl:platform/gtk4"
 import "sngl:platform/html"
-
-output {
-    none {
-        html
-    }
-    kotlin {
-        android
-    }
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-}
 
 struct Item {
     type  string
@@ -95,7 +83,7 @@ component modifier(label = "") node {
     })
 }
 
-window(title="reserved") {
+app(title="reserved") {
     vbox {
         button #go(text="go {range} {chan} {m} {cmd} {object} {width} {it.type} {it.class} {mod.n}", @click {
             range = bump(range, cmd, chan)

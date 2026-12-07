@@ -44,21 +44,11 @@ deny out/kotlin/android/MainScreen.kt `mix__inst0\.toString\(\)` -- the data cla
 deny out/none/html/index.html `String\(state\.mix__inst0\)` -- String of the per-base object, which gave `[object Object]`
 deny * `fixed 250"` -- the const-folded spelling: the optimizer reduced a unit to its bare magnitude and spelled that back, so a const said `250` where the identical var said `250ms`
 
+targets bubbletea html android
+
 -- app.sngl --
 import ui "sngl:ui"
 import "sngl:time"
-
-output {
-    go {
-        bubbletea
-    }
-    none {
-        html
-    }
-    kotlin {
-        android
-    }
-}
 
 unit tick {
     tk
@@ -87,7 +77,7 @@ component main ui.node {
     ui.text(value="fixed {fixed}")
 }
 
-ui.window {
+ui.app {
     main
 }
 -- out/go/bubbletea/model.go --

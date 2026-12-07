@@ -28,6 +28,8 @@ nothing for a build that was never going to collide.
 
 deny out/none/html/index.html `(?s)hits__inst0: 0.*hits__inst0: 0` -- the page's state object keyed twice by one name keeps one of the two counters and drops the other; esbuild warns, the build does not fail
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import . "sngl:ui"
 import "sngl:platform/android"
@@ -35,20 +37,6 @@ import "sngl:platform/bubbletea"
 import "sngl:platform/fyne"
 import "sngl:platform/gtk4"
 import "sngl:platform/html"
-
-output {
-    none {
-        html
-    }
-    kotlin {
-        android
-    }
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-}
 
 component gauge(label = "") node {
     text(value="base {label}")
@@ -78,7 +66,7 @@ component tally(label = "") node {
     })
 }
 
-window {
+app {
     vbox {
         gauge(label="g")
         tally(label="t")

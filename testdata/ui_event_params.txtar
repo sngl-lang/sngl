@@ -14,24 +14,13 @@ cmd/sngl/testdata/ui_event_params_runs.txt runs this program on every target.
 
 deny * `(Change|Toggle|Input|Date|Click)Event` -- no target declares, builds or is handed a payload struct
 deny out/none/html/index.html `e\.target\.` -- an element's handler is handed the DOM event, whose currentTarget the override reads
+
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
 import time "sngl:time"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 component main node {
     var on = false
@@ -90,7 +79,7 @@ func testButton(t Test, c main) {
     t.assert(c.clicks == 2)
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

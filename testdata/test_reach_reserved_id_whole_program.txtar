@@ -6,23 +6,12 @@ select off its own instance follows the rename itself (passReservedNodeIDs).
 
 deny out/go/bubbletea/model_test.go `c\.closeClick` -- the trigger names the node by the id it was renamed to
 deny out/go/fyne/model_test.go `c\.closeClick` -- the trigger names the node by the id it was renamed to
+
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 component bar node {
     var closed = 0
@@ -44,7 +33,7 @@ func testOther(t Test, c other) {
     t.assert(c.n == 1)
 }
 
-window {
+app {
     bar
     other
 }

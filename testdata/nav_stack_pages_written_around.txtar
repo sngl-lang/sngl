@@ -24,23 +24,11 @@ deny out/none/html/index.html `<span>FAQ only</span>` -- a document holds its on
 deny out/none/html/one/index.html `globalThis.__sngl_page` -- a document reading no page at run time publishes none
 deny * `\bextras\b|\bframed\(` -- a composition is inlined where it is written and reaches no backend
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
-
-output {
-    none {
-        html
-    }
-    go {
-        gtk4
-        fyne
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-}
 
 struct Item {
     slug  string
@@ -68,7 +56,7 @@ component extras {
     }
 }
 
-ui.window(title="Site - {pages.current.title}") {
+ui.app(title="Site - {pages.current.title}") {
     // A func of the window going to a page: android declares the stack's
     // controller above the local fun naming it.
     func toContact() {

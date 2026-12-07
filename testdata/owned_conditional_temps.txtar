@@ -12,20 +12,13 @@ holds none of it.
 deny * `__arm[0-9]* = .*\?` -- a lifted arm is a statement, not a ternary assigned to the local
 deny out/go/bubbletea/model.go `defer m\.close` -- a release is a statement, never deferred
 
+targets bubbletea android
+
 -- app.sngl --
 import ui "sngl:ui"
 import macro "sngl:macro"
 import go "sngl:language/go"
 import kotlin "sngl:language/kotlin"
-
-output {
-    go {
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-}
 
 #[macro.owned(close)]
 struct file {
@@ -69,7 +62,7 @@ var n = 3
 var v = 0
 var problem = ""
 
-ui.window(title="t") {
+ui.app(title="t") {
     boundary(@error(e) {
         problem = e.message
     }) {

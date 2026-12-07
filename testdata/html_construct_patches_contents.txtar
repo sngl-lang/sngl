@@ -12,15 +12,14 @@ when its own #[construct] prop changes, and takes nothing else with it.
 deny out/none/html/index.html `state\.name = e\.currentTarget\.value;\s+__renderSlot` -- typing patches the input rather than rebuilding the element
 deny out/none/html/index.html `state\.label = state\.label \+ "x";\s+__renderSlot` -- a label write patches the list rather than rebuilding it
 deny out/none/html/index.html `state\.k = state\.k \+ 1;\s+__renderSlot` -- a seed change rebuilds the seeded instance alone
+
+targets html
+
 -- app.sngl --
 import ui "sngl:ui"
 import markup "sngl:ui/markup"
 import html "sngl:platform/html"
 import macro "sngl:macro"
-
-output {
-    none { html }
-}
 
 var big = false
 var name = ""
@@ -34,7 +33,7 @@ component seeded(#[macro.construct] start int) ui.node {
     ui.text(value="{n}")
 }
 
-ui.window(title="construct") {
+ui.app(title="construct") {
     ui.button(text="big", @click { big = !big })
     html.element(tag=big ? "section" : "div") {
         ui.input(:value=name)

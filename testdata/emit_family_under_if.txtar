@@ -18,6 +18,8 @@ changed after it started.
 deny out/go/fyne/model.go `(?i)\bbar\b` -- no host reaches a backend
 deny out/go/gtk4/main.go `(?i)\bbar\b` -- likewise
 
+targets fyne gtk4
+
 -- family.sngl --
 import build "sngl:build"
 import gen "sngl:x/gen"
@@ -62,13 +64,6 @@ component text[go.language](full) {
 -- app.sngl --
 import ui "sngl:ui"
 
-output {
-    go {
-        fyne
-        gtk4
-    }
-}
-
 var (
     shown = true
     n = 0
@@ -94,7 +89,7 @@ component statusline root {
 
 statusline()
 
-ui.window(title="Main") {
+ui.app(title="Main") {
     ui.button(text="toggle", @click {
         shown = !shown
     })

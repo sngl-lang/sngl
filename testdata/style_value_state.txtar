@@ -36,24 +36,12 @@ deny out/kotlin/android/MainScreen.kt `Text\(text = "styled", modifier = Modifie
 deny out/kotlin/android/MainScreen.kt `\bs\.color = ` -- a field write to state reassigns it rather than mutating the data class in place
 deny out/kotlin/android/MainScreen.kt `ov\.(color|fontSize|fontWeight) != 0\)` -- a struct, unit or enum field is merged against its own zero, not the integer one
 
+targets bubbletea fyne gtk4 html android
+
 -- style.sngl --
 import ui "sngl:ui"
 
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
-
-ui.window {
+ui.app {
     var s ui.Style = {color=#ff0000, fontSize=14px}
     var on = false
     var kept list[ui.Style] = [{background=#00ffff}]

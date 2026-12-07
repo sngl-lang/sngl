@@ -18,18 +18,10 @@ deny out/go/bubbletea/model.go `m\.box\b` -- the read names the cell, not a Mode
 deny out/go/gtk4/main.go `m\.box\.Checked` -- the read names the cell, not a field of a GTK handle
 deny out/kotlin/android/MainScreen.kt `\bbox\.checked` -- the read names the remembered cell
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    go {
-        fyne
-        gtk4
-        bubbletea
-    }
-    none { html }
-    kotlin { android }
-}
 
 component main node {
     var items = ["a", "b"]
@@ -44,7 +36,7 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --
@@ -901,7 +893,7 @@ type Model struct {
 	checked__inst1 bool
 	__slot0        []fyne.CanvasObject
 	__slot0_at     fyne.CanvasObject
-	__inst0_live   map[string]*__checkbox_state3Instance
+	__inst0_live   map[string]*__checkbox_state2Instance
 	__rendering0   bool
 	__renderAgain0 bool
 
@@ -922,7 +914,7 @@ func New() *Model {
 	m.checked__inst1 = true
 	m.__slot0 = nil
 	m.__slot0_at = nil
-	m.__inst0_live = map[string]*__checkbox_state3Instance{}
+	m.__inst0_live = map[string]*__checkbox_state2Instance{}
 	m.__rendering0 = false
 	m.__renderAgain0 = false
 	return m
@@ -965,10 +957,10 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 				}
 				m.__slot0 = nil
 				m.__slot0_at = fynelayout.SlotAnchor(__parent, m.__slot0_at)
-				__inst0_next := map[string]*__checkbox_state3Instance{}
+				__inst0_next := map[string]*__checkbox_state2Instance{}
 				__inst0_seen := map[string]int{}
 				for _, it := range __identified0(m.items__inst0) {
-					var __n4 *__checkbox_state3Instance
+					var __n4 *__checkbox_state2Instance
 					__key1 := fmt.Sprint(it.Id)
 					var __key1_n int = func() int {
 						if __v, __ok := __inst0_seen[__key1]; __ok {
@@ -981,7 +973,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 						__key1 = ((__key1 + "#") + fmt.Sprint(__key1_n))
 					}
 					if func() bool { _, __ok := m.__inst0_live[__key1]; return __ok }() {
-						__n4 = func() *__checkbox_state3Instance {
+						__n4 = func() *__checkbox_state2Instance {
 							if __v, __ok := m.__inst0_live[__key1]; __ok {
 								return __v
 							}
@@ -990,14 +982,14 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 						__n4.SetLabel(it.Elem)
 					} else {
 						if func() bool { _, __ok := m.__inst0_live[__key1]; return __ok }() {
-							func() *__checkbox_state3Instance {
+							func() *__checkbox_state2Instance {
 								if __v, __ok := m.__inst0_live[__key1]; __ok {
 									return __v
 								}
 								return nil
 							}().Destroy()
 						}
-						__n4__made := new__checkbox_state3Instance(m, false, it.Elem)
+						__n4__made := new__checkbox_state2Instance(m, false, it.Elem)
 						__n4 = __n4__made
 					}
 					__inst0_next[__key1] = __n4
@@ -1020,7 +1012,7 @@ func (m *Model) __snglTeardown() {
 	for _, __inst0_live_dv := range m.__inst0_live {
 		__inst0_live_dv.Destroy()
 	}
-	m.__inst0_live = map[string]*__checkbox_state3Instance{}
+	m.__inst0_live = map[string]*__checkbox_state2Instance{}
 }
 
 func (m *Model) __n1_closed_handler() {
@@ -1129,8 +1121,8 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	return m.__n1.Container
 }
 
-// __checkbox_state3Instance is one live instance of the __checkbox_state3 component.
-type __checkbox_state3Instance struct {
+// __checkbox_state2Instance is one live instance of the __checkbox_state2 component.
+type __checkbox_state2Instance struct {
 	Root                   fyne.CanvasObject
 	__model                *Model
 	__prop___start_checked bool
@@ -1140,8 +1132,8 @@ type __checkbox_state3Instance struct {
 	__n0                   *fynelayout.Check
 }
 
-func new__checkbox_state3Instance(__model *Model, __a___start_checked bool, __a_label string) *__checkbox_state3Instance {
-	c := &__checkbox_state3Instance{}
+func new__checkbox_state2Instance(__model *Model, __a___start_checked bool, __a_label string) *__checkbox_state2Instance {
+	c := &__checkbox_state2Instance{}
 	c.__model = __model
 	c.__prop___start_checked = __a___start_checked
 	c.__prop_label = __a_label
@@ -1160,14 +1152,14 @@ func new__checkbox_state3Instance(__model *Model, __a___start_checked bool, __a_
 	return c
 }
 
-func (c *__checkbox_state3Instance) Set__start_checked(__v bool) {
+func (c *__checkbox_state2Instance) Set__start_checked(__v bool) {
 	if c.__prop___start_checked == __v {
 		return
 	}
 	c.__prop___start_checked = __v
 }
 
-func (c *__checkbox_state3Instance) SetLabel(__v string) {
+func (c *__checkbox_state2Instance) SetLabel(__v string) {
 	if c.__prop_label == __v {
 		return
 	}
@@ -1175,7 +1167,7 @@ func (c *__checkbox_state3Instance) SetLabel(__v string) {
 	c.__n0.SetText(c.__prop_label)
 }
 
-func (c *__checkbox_state3Instance) Destroy() {}
+func (c *__checkbox_state2Instance) Destroy() {}
 
 func main() {
 	a := app.New()
@@ -1231,7 +1223,7 @@ type _classMeasure__result struct {
 	Out7 int
 }
 
-type __checkbox_state3__inst struct {
+type __checkbox_state2__inst struct {
 	__prop___start_checked bool
 	__prop_label           string
 	Checked                bool
@@ -1403,7 +1395,7 @@ type snglState struct {
 	_started       bool
 	__slot0        []cgo.Widget
 	__anchor0      cgo.Widget
-	__inst1_live   map[string]*__checkbox_state3__inst
+	__inst1_live   map[string]*__checkbox_state2__inst
 	__rendering0   bool
 	__renderAgain0 bool
 	__n1           cgo.Widget
@@ -3956,10 +3948,10 @@ func __renderSlot0(parent cgo.Widget) {
 				__place0_prev := m.__slot0
 				var __place0_i int = 0
 				m.__slot0 = []cgo.Widget{}
-				__inst1_next := map[string]*__checkbox_state3__inst{}
+				__inst1_next := map[string]*__checkbox_state2__inst{}
 				__inst1_seen := map[string]int{}
 				for _, it := range __identified0(m.items__inst0) {
-					var __n4 *__checkbox_state3__inst
+					var __n4 *__checkbox_state2__inst
 					__key2 := fmt.Sprint(it.Id)
 					var __key2_n int = func() int {
 						if __v, __ok := __inst1_seen[__key2]; __ok {
@@ -3972,23 +3964,23 @@ func __renderSlot0(parent cgo.Widget) {
 						__key2 = ((__key2 + "#") + fmt.Sprint(__key2_n))
 					}
 					if func() bool { _, __ok := m.__inst1_live[__key2]; return __ok }() {
-						__n4 = func() *__checkbox_state3__inst {
+						__n4 = func() *__checkbox_state2__inst {
 							if __v, __ok := m.__inst1_live[__key2]; __ok {
 								return __v
 							}
 							return nil
 						}()
-						__checkbox_state3__set_label(__n4, it.Elem)
+						__checkbox_state2__set_label(__n4, it.Elem)
 					} else {
 						if func() bool { _, __ok := m.__inst1_live[__key2]; return __ok }() {
-							__checkbox_state3__destroy(func() *__checkbox_state3__inst {
+							__checkbox_state2__destroy(func() *__checkbox_state2__inst {
 								if __v, __ok := m.__inst1_live[__key2]; __ok {
 									return __v
 								}
 								return nil
 							}())
 						}
-						__n4__made := __checkbox_state3__new(false, it.Elem)
+						__n4__made := __checkbox_state2__new(false, it.Elem)
 						__n4 = __n4__made
 					}
 					__inst1_next[__key2] = __n4
@@ -4010,7 +4002,7 @@ func __renderSlot0(parent cgo.Widget) {
 				}
 				for __inst1_live_k, __inst1_live_v := range m.__inst1_live {
 					if !func() bool { _, __ok := __inst1_next[__inst1_live_k]; return __ok }() {
-						__checkbox_state3__destroy(__inst1_live_v)
+						__checkbox_state2__destroy(__inst1_live_v)
 					}
 				}
 				m.__inst1_live = __inst1_next
@@ -4026,9 +4018,9 @@ func __renderSlot0(parent cgo.Widget) {
 
 func __snglTeardown() {
 	for _, __inst1_live_dv := range m.__inst1_live {
-		__checkbox_state3__destroy(__inst1_live_dv)
+		__checkbox_state2__destroy(__inst1_live_dv)
 	}
-	m.__inst1_live = map[string]*__checkbox_state3__inst{}
+	m.__inst1_live = map[string]*__checkbox_state2__inst{}
 }
 
 func __n1_visible_handler(__visible bool) {
@@ -4069,8 +4061,8 @@ func __n3_toggled_handler(b cgo.Widget) {
 	}
 }
 
-func __checkbox_state3__new(__start_checked bool, label string) *__checkbox_state3__inst {
-	__self := &__checkbox_state3__inst{__prop___start_checked: __start_checked, __prop_label: label}
+func __checkbox_state2__new(__start_checked bool, label string) *__checkbox_state2__inst {
+	__self := &__checkbox_state2__inst{__prop___start_checked: __start_checked, __prop_label: label}
 	__self.Checked = __self.__prop___start_checked
 	__self.__n0 = cgo.GtkCheckButtonNew()
 	cgo.GtkCheckButtonSetLabel((cgo.PGtkCheckButton)(unsafe.Pointer(__self.__n0)), snglSome(__self.__prop_label))
@@ -4101,7 +4093,7 @@ func __checkbox_state3__new(__start_checked bool, label string) *__checkbox_stat
 	return __self
 }
 
-func __checkbox_state3__set_label(__self *__checkbox_state3__inst, __v string) {
+func __checkbox_state2__set_label(__self *__checkbox_state2__inst, __v string) {
 	if __self.__prop_label == __v {
 		return
 	}
@@ -4109,7 +4101,7 @@ func __checkbox_state3__set_label(__self *__checkbox_state3__inst, __v string) {
 	cgo.GtkCheckButtonSetLabel((cgo.PGtkCheckButton)(unsafe.Pointer(__self.__n0)), snglSome(__self.__prop_label))
 }
 
-func __checkbox_state3__destroy(__self *__checkbox_state3__inst) {
+func __checkbox_state2__destroy(__self *__checkbox_state2__inst) {
 	return
 }
 
@@ -4125,7 +4117,7 @@ func snglInit() {
 	m._holding = false
 	m._started = false
 	m.__slot0 = []cgo.Widget{}
-	m.__inst1_live = map[string]*__checkbox_state3__inst{}
+	m.__inst1_live = map[string]*__checkbox_state2__inst{}
 	m.__rendering0 = false
 	m.__renderAgain0 = false
 }
@@ -4316,7 +4308,7 @@ fun MainScreen() {
             }
             for (it in __identified0(items__inst0)) {
                 key(it.id) {
-                    __checkbox_state3(label = it.elem, __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() })
+                    __checkbox_state2(label = it.elem, __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() })
                 }
             }
         }
@@ -4324,7 +4316,7 @@ fun MainScreen() {
 }
 
 @Composable
-fun __checkbox_state3(__start_checked: Boolean = false, label: String, __ctx_flexShare: (Float) -> androidx.compose.ui.Modifier = snglFlexShare) {
+fun __checkbox_state2(__start_checked: Boolean = false, label: String, __ctx_flexShare: (Float) -> androidx.compose.ui.Modifier = snglFlexShare) {
     var checked by remember { mutableStateOf(__start_checked) }
 
     Row(modifier = Modifier, verticalAlignment = Alignment.CenterVertically) {
@@ -4551,7 +4543,7 @@ body { font-family: system-ui, sans-serif; }
     ;
     __inst1_live = /* @__PURE__ */ new Map([]);
   }
-  function __cf___checkbox_state3(props) {
+  function __cf___checkbox_state2(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
     let __start_checked = props.__start_checked ?? false;
@@ -4628,7 +4620,7 @@ body { font-family: system-ui, sans-serif; }
               if (__inst1_live.has(__key2)) {
                 (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
               }
-              let __n6__made = __cf___checkbox_state3({ label: it.elem });
+              let __n6__made = __cf___checkbox_state2({ label: it.elem });
               __n6 = __n6__made;
             }
             __inst1_next.set(__key2, __n6);
@@ -4691,10 +4683,10 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:87382aa9a355d63dac2c3a45a76de05d
 -- run/go/fyne --
-pass sha256:4e2aca4d3aa4feb0f50e8dfecdcab3c0
+pass sha256:547d9b6f979d7ff3416634dfbb379376
 -- run/go/gtk4 --
-pass sha256:09f911145580f7b0232e65e95ecaeec5
+pass sha256:575eaeefb72bcdb295b9f2125cabdff2
 -- run/kotlin/android --
-pass sha256:ddc65caf1c45c088c67db687554f5fb4
+pass sha256:8ef1bb1f4b3bafbaa2701e8fed2326f0
 -- run/none/html --
-pass sha256:6aebdde2e667a8917b41078386424894
+pass sha256:bdaac9a5fbc7aea063c8b1290375e51a

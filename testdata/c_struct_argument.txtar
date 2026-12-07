@@ -12,17 +12,14 @@ typedef's alias, which crosses as that type, and 17 / 5 fills two refs, 3 and
 2.
 
 deny out/go/bubbletea/model.go `r__inst0 +C\.SnglRect` -- the program holds its own struct, not cgo's
+
+targets bubbletea
+
 -- app.sngl --
 import ui "sngl:ui"
 import c "sngl:x/c"
 import go "sngl:language/go"
 import test "sngl:test"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 c.link(include="rect.h", sources=["rect.c", "rect.h"])
 
@@ -59,7 +56,7 @@ component main ui.node {
     })
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     main()
 }
 

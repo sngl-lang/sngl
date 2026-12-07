@@ -19,23 +19,11 @@ bubbletea, which splices both, reads the copy's cell.
 
 cmd/sngl/testdata/test_reach_runtime_instance_runs.txt runs it on all six.
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 component badge(label string) node {
     var hits = 0
@@ -123,7 +111,7 @@ func testFiresACopysEvent(t Test, c main) {
     t.assert(c.r[0].taps == 0)
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

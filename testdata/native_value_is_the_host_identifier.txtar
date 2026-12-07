@@ -33,15 +33,11 @@ deny out/go/bubbletea/model.go `pi\b.*=.*0` -- the value lives on the host, so t
 deny out/go/bubbletea/model.go `math\.Pi\(\)` -- a Go constant has no call form
 deny out/go/bubbletea/model.go `\bhostArgs\b` -- the write resolves to the host identifier, not to the SNGL name
 
+targets bubbletea
+
 -- app.sngl --
 import ui "sngl:ui"
 import go "sngl:language/go"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 #[go.native("math", "math.Pi")]
 const pi float
@@ -49,7 +45,7 @@ const pi float
 #[go.native("os", "os.Args")]
 var hostArgs list[string]
 
-ui.window(title="t") {
+ui.app(title="t") {
     var turns = 2.0
 
     ui.text(value=string(pi * turns))

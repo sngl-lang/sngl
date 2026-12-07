@@ -8,22 +8,10 @@ deny out/none/html/index.html `state2` -- a type method's receiver is never rena
 deny out/none/html/index.html `function list_pick\(\)` -- the implicit receiver is a parameter
 deny out/kotlin/android/MainScreen.kt `^fun Pt\.sum` -- a method reading the page's state is not declared outside it
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    none {
-        html
-    }
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-}
 
 struct Pt {
     x int
@@ -59,7 +47,7 @@ func Pt.flip(q Pt) Pt {
 var p = Pt{x=1, y=2}
 var xs = [10, 20, 30]
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value="{p.sum()} {xs.pick()} {xs.second()} {p.flip().x}")
     ui.button(text="go", @click {
         bonus += 1

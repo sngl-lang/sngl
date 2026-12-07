@@ -9,22 +9,10 @@ render method is where the call is written.
 
 The run records are the assertion: every target builds.
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 func twice(n int) => n * 2
 
@@ -41,7 +29,7 @@ component frame(n int, label list[component(depth int) node]) node {
     }
 }
 
-window {
+app {
     var depth = 2
 
     vbox {

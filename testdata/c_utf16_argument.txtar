@@ -8,17 +8,14 @@ the Go build writes beside the generated package for cgo to compile. The test
 runs it: the emoji is two UTF-16 units, and a NULL is -1.
 
 deny out/go/bubbletea/model.go `C\.CString` -- a utf16 argument is encoded, never copied as UTF-8
+
+targets bubbletea
+
 -- app.sngl --
 import ui "sngl:ui"
 import c "sngl:x/c"
 import go "sngl:language/go"
 import test "sngl:test"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 c.link(include="units.h", sources=["units.c", "units.h"])
 
@@ -35,7 +32,7 @@ component main ui.node {
     })
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     main()
 }
 

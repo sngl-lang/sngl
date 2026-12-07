@@ -10,17 +10,13 @@ testdata/emit_family_under_if.txtar is the same bar without the scenario.
 
 exec out/go/gtk4 -- want.txt
 exec out/go/fyne -- want.txt
+
+targets fyne gtk4
+
 -- app.sngl --
 import go "sngl:language/go"
 import time "sngl:time"
 import ui "sngl:ui"
-
-output {
-    go {
-        gtk4
-        fyne
-    }
-}
 
 #[go.native("os", "os.Exit")]
 func exit(code int)
@@ -56,7 +52,7 @@ if shown {
     }
 }
 
-ui.window(title="Main") {
+ui.app(title="Main") {
     ui.text(value="{n}")
 }
 -- family.sngl --

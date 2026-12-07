@@ -3,15 +3,11 @@ declares nothing about async, but it calls a `js:` function that is declared
 async, so it is emitted as `async function loadAll` with the native call
 awaited at the site.
 
+targets html
+
 -- app.sngl --
 import . "sngl:ui"
 import api "js:./api"
-
-output {
-    none {
-        html
-    }
-}
 
 func loadAll() {
     api.fetchHello("test")
@@ -21,7 +17,7 @@ component main node {
     button(text="Go", @click { loadAll() })
 }
 
-window {
+app {
     main
 }
 -- api/index.ts --

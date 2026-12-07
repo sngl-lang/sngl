@@ -7,17 +7,13 @@ handle type is the wrapper's. A cast to that handle type is the value.
 
 deny out/go/bubbletea/model.go `C\.` -- every declaration here has a Go spelling, so nothing is called or typed through cgo
 
+targets bubbletea
+
 -- app.sngl --
 import ui "sngl:ui"
 import go "sngl:language/go"
 import "c:time.h"
 import c "sngl:x/c"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 #[c.native("time_t")]
 #[go.native("time", "time.Duration")]
@@ -37,7 +33,7 @@ func ticks(n int) span
 var n = 1
 var last span = ticks(0)
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.button(text="{seconds(asSpan(ticks(n)))} {seconds(last)}", @click {
         n = n + 1
         last = asSpan(ticks(n))

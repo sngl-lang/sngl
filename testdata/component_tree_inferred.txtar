@@ -2,6 +2,8 @@ A component fixture: the source, the code every target generates from it,
 and the record saying a host toolchain built that and ran whatever tests it
 carries.
 
+targets bubbletea html android
+
 -- component_tree_inferred.sngl --
 // A component that names no family in its return position joins the one its
 // body renders. The evidence is the root of the body -- what the component
@@ -50,7 +52,7 @@ component maybe() {
     }
 }
 
-ui.window(title="inferred") {
+ui.app(title="inferred") {
     ui.vbox {
         header()
         badge(label="x")
@@ -60,18 +62,6 @@ ui.window(title="inferred") {
         d.canvas(width=10px, height=10px) {
             dot(x=5.0)
         }
-    }
-}
-
-output {
-    go {
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
     }
 }
 -- out/go/bubbletea/model.go --

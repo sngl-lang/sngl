@@ -4,6 +4,8 @@ calls was shaken away while the call to it survived: html threw a
 ReferenceError the moment the fallback rendered, and gtk4 and bubbletea did
 not compile.
 
+targets bubbletea gtk4 html
+
 -- app.sngl --
 import ui "sngl:ui"
 
@@ -13,7 +15,7 @@ func sorry() string {
     return "failed after {tries}"
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     boundary {
         ui.button(text="boom", @click {
             tries += 1
@@ -22,16 +24,6 @@ ui.window(title="t") {
         component failed {
             ui.text(value=sorry())
         }
-    }
-}
-
-output {
-    none {
-        html
-    }
-    go {
-        gtk4
-        bubbletea
     }
 }
 -- out/go/bubbletea/model.go --

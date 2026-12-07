@@ -15,20 +15,10 @@ temp.
 
 deny out/go/bubbletea/model.go `__cse2` -- the statement over the impure call binds no temp; both calls to noisy() stay where they were written
 
+targets bubbletea html android
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 func weight(n int) int {
     if n > 2 {
@@ -63,7 +53,7 @@ component main node {
     text(value=string(total) + string(log))
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

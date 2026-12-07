@@ -23,20 +23,11 @@ deny out/go/bubbletea/model.go `"(r|held|other)"` -- a parameter or local is its
 deny out/none/html/index.html `"(r|held|other)"` -- a parameter or local is its name, not a member called that
 deny out/kotlin/android/MainScreen.kt `\bFontWeight\.[A-Z]+\b` -- a SNGL font weight is SnglFontWeight; bare FontWeight is Compose's
 deny out/kotlin/android/MainScreen.kt `enum class Mood \{` -- an entry carries the member's declared name for its string form
+
+targets bubbletea html android
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-    none {
-        html
-    }
-    kotlin {
-        android
-    }
-}
 
 enum Mood { happy, sad }
 
@@ -73,7 +64,7 @@ component row(label component(a ui.TextAlign) ui.node) ui.node {
     label(ui.TextAlign.left)
 }
 
-ui.window {
+ui.app {
     var mood = Mood.happy
     var w = ui.FontWeight.bold
     var look = Look{weight=ui.FontWeight.lighter}

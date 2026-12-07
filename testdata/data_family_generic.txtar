@@ -8,20 +8,10 @@ testdata/data_family_generic.sngl runs it on the interpreter.
 deny out/go/bubbletea/model.go `\bany\b` -- no record field is erased
 deny out/kotlin/android/MainScreen.kt `\bAny\b` -- no record field is erased
 
+targets bubbletea html android
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 enum Method { levelUp, machine, egg }
 
@@ -47,7 +37,7 @@ component page ui.node {
     }
 }
 
-ui.window {
+ui.app {
     page
 }
 -- out/go/bubbletea/model.go --

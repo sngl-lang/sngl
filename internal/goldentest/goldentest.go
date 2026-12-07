@@ -92,6 +92,7 @@ import (
 	"path"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -99,6 +100,7 @@ import (
 
 	"golang.org/x/tools/txtar"
 
+	"duckfam.us/sngl/codegen"
 	"duckfam.us/sngl/internal/build"
 	"duckfam.us/sngl/internal/buildhost"
 	"duckfam.us/sngl/internal/parser"
@@ -187,6 +189,10 @@ func runFixture(t *testing.T, path string, update, force bool, guard *libraryGua
 		t.Fatalf("comment: %v", err)
 	}
 	written := parseWritten(string(arc.Comment))
+	platforms, err := parseTargets(string(arc.Comment))
+	if err != nil {
+		t.Fatalf("comment: %v", err)
+	}
 
 	assertFormatted(t, src)
 
@@ -204,7 +210,7 @@ func runFixture(t *testing.T, path string, update, force bool, guard *libraryGua
 	// options on top, so the assertions are compiled and run rather than
 	// merely the program.
 	opts, _ := testutil.TestHarnessBuild(fixtureSource(src))
-	got, boilerplate, walked, err := generate(src, opts, true, "", "", guard, written)
+	got, boilerplate, walked, err := generate(src, opts, true, platforms, guard, written)
 	if err != nil {
 		t.Fatalf("generate: %v", err)
 	}
@@ -338,9 +344,11 @@ func assertFormatted(t *testing.T, src map[string][]byte) {
 // is generated with neither, so what the archive shows is what `sngl generate`
 // writes.
 //
-// lang and plat select one target, as --lang/--platform do; empty builds every
-// target the output block names.
-func generate(src map[string][]byte, opts map[string]string, main bool, lang, plat string, guard *libraryGuard, written []string) (files map[string][]byte, boilerplate map[string]bool, walked int, err error) {
+// platforms are what the archive's `targets` line names: the platforms a
+// `ui.app` in the fixture is built for, as --platform names one. Every
+// explicit root the fixture writes, and every pair of an output block, is
+// built as well.
+func generate(src map[string][]byte, opts map[string]string, main bool, platforms []string, guard *libraryGuard, written []string) (files map[string][]byte, boilerplate map[string]bool, walked int, err error) {
 	fsys := fstest.MapFS{}
 	for name, data := range src {
 		fsys[name] = &fstest.MapFile{Data: data}
@@ -355,11 +363,20 @@ func generate(src map[string][]byte, opts map[string]string, main bool, lang, pl
 	resolver.Wrote = func(scheme, uri string, out *buildhost.Output) {
 		wrote[scheme+":"+uri] = out
 	}
+	var targets []ir.StaticTarget
+	for _, plat := range platforms {
+		lang, plat, err := build.ResolveLangPlat("", plat)
+		if err != nil {
+			return nil, nil, 0, fmt.Errorf("targets: %w", err)
+		}
+		targets = append(targets, ir.StaticTarget{Platform: plat, Language: lang})
+	}
 	pkg, err := build.Check(doc, build.CheckConfig{
 		Dir:      ".",
 		FS:       fsys,
 		Resolver: resolver,
 		IsMain:   true,
+		Targets:  targets,
 	})
 	if err != nil {
 		return nil, nil, 0, fmt.Errorf("check: %w", err)
@@ -406,8 +423,6 @@ func generate(src map[string][]byte, opts map[string]string, main bool, lang, pl
 			ProjectFS: fsys,
 			Opts:      opts,
 			Main:      main,
-			Lang:      lang,
-			Platform:  plat,
 			// The fixtures are this repository's own, and evaluating their go:
 			// imports is what a golden of one records.
 			Trust: trust.AllowAll(),
@@ -586,6 +601,30 @@ func reviewable(files map[string][]byte, boilerplate map[string]bool) map[string
 // holds immutable.
 func notIR(v reflect.Value) bool {
 	return v.Type().Elem().PkgPath() == "duckfam.us/sngl/ast"
+}
+
+// parseTargets reads the `targets <platform>...` line of an archive's
+// comment: the platforms the fixture's `ui.app` is built for. A fixture whose
+// roots are all artifacts needs none, each saying its own.
+func parseTargets(comment string) ([]string, error) {
+	var out []string
+	for raw := range strings.SplitSeq(comment, "\n") {
+		f := strings.Fields(raw)
+		if len(f) < 2 || f[0] != "targets" {
+			continue
+		}
+		// A line of prose starting with the word is prose: the directive is
+		// one whose every other word is a platform.
+		names := f[1:]
+		if slices.ContainsFunc(names, func(n string) bool { return codegen.LookupPlatform(n) == nil }) {
+			continue
+		}
+		if out != nil {
+			return nil, fmt.Errorf("a second targets line: %q", raw)
+		}
+		out = names
+	}
+	return out, nil
 }
 
 // parseWritten reads the `written <import path>` lines of an archive's

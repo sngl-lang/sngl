@@ -18,17 +18,11 @@ comparison with `about` -- reads the var, and the comparison compares ids.
 
 deny * `nav\.|\bStack\b|navGo` -- nothing of sngl:ui/nav reaches a backend (gtk4's own box calls ask for a GtkStack)
 
+targets bubbletea fyne gtk4
+
 -- app.sngl --
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
-
-output {
-    go {
-        gtk4
-        fyne
-        bubbletea
-    }
-}
 
 struct Pkg {
     name string
@@ -49,7 +43,7 @@ component counter ui.node {
     })
 }
 
-ui.window #main(title="Docs - {pages.current.title}") {
+ui.app(title="Docs - {pages.current.title}") {
     ui.vbox {
         nav.stack #pages {
             nav.page #home(href="/", title="Home", meta=Meta{label="home"}) {
@@ -942,13 +936,13 @@ type Model struct {
 	__rendering1   bool
 	__renderAgain1 bool
 
-	main    *fynelayout.Toplevel
-	__n8    *fyne.Container
-	__n3    *widget.Label
-	__n9    *fynelayout.Button
+	__n3    *fynelayout.Toplevel
+	__n9    *fyne.Container
+	__n4    *widget.Label
 	__n10   *fynelayout.Button
 	__n11   *fynelayout.Button
 	__n12   *fynelayout.Button
+	__n13   *fynelayout.Button
 	__built bool
 }
 
@@ -997,57 +991,57 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 				__inst2_next := []*__child1Instance{}
 				var __inst2_i int = 0
 				if m.pages__current.Id == 0 {
-					var __n4 *CounterInstance
+					var __n5 *CounterInstance
 					if len(m.__inst0_live) > __inst0_i {
-						__n4 = m.__inst0_live[__inst0_i]
+						__n5 = m.__inst0_live[__inst0_i]
 					} else {
 						if len(m.__inst0_live) > __inst0_i {
 							m.__inst0_live[__inst0_i].Destroy()
 						}
-						__n4__made := newCounterInstance(m)
-						__n4 = __n4__made
+						__n5__made := newCounterInstance(m)
+						__n5 = __n5__made
 					}
-					__inst0_next = append(__inst0_next, __n4)
+					__inst0_next = append(__inst0_next, __n5)
 					__inst0_i = (__inst0_i + 1)
-					__n4__el := __n4.Root
-					fynelayout.InsertBefore(__parent, m.__slot0_at, __n4__el)
-					m.__slot0 = append(m.__slot0, __n4__el)
+					__n5__el := __n5.Root
+					fynelayout.InsertBefore(__parent, m.__slot0_at, __n5__el)
+					m.__slot0 = append(m.__slot0, __n5__el)
 				} else {
 					if m.pages__current.Id == 1 {
-						var __n5 *__child0Instance
+						var __n6 *__child0Instance
 						if len(m.__inst1_live) > __inst1_i {
-							__n5 = m.__inst1_live[__inst1_i]
-							__n5.Set__p0(m.pages__current)
+							__n6 = m.__inst1_live[__inst1_i]
+							__n6.Set__p0(m.pages__current)
 						} else {
 							if len(m.__inst1_live) > __inst1_i {
 								m.__inst1_live[__inst1_i].Destroy()
 							}
-							__n5__made := new__child0Instance(m, m.pages__current)
-							__n5 = __n5__made
+							__n6__made := new__child0Instance(m, m.pages__current)
+							__n6 = __n6__made
 						}
-						__inst1_next = append(__inst1_next, __n5)
+						__inst1_next = append(__inst1_next, __n6)
 						__inst1_i = (__inst1_i + 1)
-						__n5__el := __n5.Root
-						fynelayout.InsertBefore(__parent, m.__slot0_at, __n5__el)
-						m.__slot0 = append(m.__slot0, __n5__el)
+						__n6__el := __n6.Root
+						fynelayout.InsertBefore(__parent, m.__slot0_at, __n6__el)
+						m.__slot0 = append(m.__slot0, __n6__el)
 					} else {
 						if m.pages__current.Id == 2 {
-							var __n6 *__child1Instance
+							var __n7 *__child1Instance
 							if len(m.__inst2_live) > __inst2_i {
-								__n6 = m.__inst2_live[__inst2_i]
-								__n6.Set__p0(m.pkg__params)
+								__n7 = m.__inst2_live[__inst2_i]
+								__n7.Set__p0(m.pkg__params)
 							} else {
 								if len(m.__inst2_live) > __inst2_i {
 									m.__inst2_live[__inst2_i].Destroy()
 								}
-								__n6__made := new__child1Instance(m, m.pkg__params)
-								__n6 = __n6__made
+								__n7__made := new__child1Instance(m, m.pkg__params)
+								__n7 = __n7__made
 							}
-							__inst2_next = append(__inst2_next, __n6)
+							__inst2_next = append(__inst2_next, __n7)
 							__inst2_i = (__inst2_i + 1)
-							__n6__el := __n6.Root
-							fynelayout.InsertBefore(__parent, m.__slot0_at, __n6__el)
-							m.__slot0 = append(m.__slot0, __n6__el)
+							__n7__el := __n7.Root
+							fynelayout.InsertBefore(__parent, m.__slot0_at, __n7__el)
+							m.__slot0 = append(m.__slot0, __n7__el)
 						}
 					}
 				}
@@ -1095,10 +1089,10 @@ func (m *Model) __renderSlot1(__parent *fyne.Container) {
 				m.__slot1 = nil
 				m.__slot1_at = fynelayout.SlotAnchor(__parent, m.__slot1_at)
 				if m.pages__current.Id == 1 {
-					__n7 := widget.NewLabel("")
-					__n7.SetText("on about")
-					fynelayout.InsertBefore(__parent, m.__slot1_at, __n7)
-					m.__slot1 = append(m.__slot1, __n7)
+					__n8 := widget.NewLabel("")
+					__n8.SetText("on about")
+					fynelayout.InsertBefore(__parent, m.__slot1_at, __n8)
+					m.__slot1 = append(m.__slot1, __n8)
 				}
 			}
 		}()
@@ -1123,79 +1117,63 @@ func (m *Model) __snglTeardown() {
 	m.__inst0_live = []*CounterInstance{}
 }
 
-func (m *Model) main_closed_handler() {
+func (m *Model) __n3_closed_handler() {
 }
 
-func (m *Model) main_visible_handler(__visible bool) {
+func (m *Model) __n3_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
-	m.main.SetVisible(m.visible__inst0)
-}
-
-func (m *Model) __n9_click_handler() {
-	m.pages__history = append(m.pages__history, Pages__entry{Page: m.pages__current, Pkg: m.pkg__params})
-	m.pages__current = _page__value{Id: 1, Href: "/about", Title: "About", Meta: Meta{Label: "about"}}
-	m.main.SetTitle(("Docs - " + m.pages__current.Title))
-	m.__n3.SetText(m.pages__current.Meta.Label)
-	m.__renderSlot0(m.__n8)
-	m.__renderSlot1(m.__n8)
+	m.__n3.SetVisible(m.visible__inst0)
 }
 
 func (m *Model) __n10_click_handler() {
+	m.pages__history = append(m.pages__history, Pages__entry{Page: m.pages__current, Pkg: m.pkg__params})
+	m.pages__current = _page__value{Id: 1, Href: "/about", Title: "About", Meta: Meta{Label: "about"}}
+	m.__n3.SetTitle(("Docs - " + m.pages__current.Title))
+	m.__n4.SetText(m.pages__current.Meta.Label)
+	m.__renderSlot0(m.__n9)
+	m.__renderSlot1(m.__n9)
+}
+
+func (m *Model) __n11_click_handler() {
 	m.pages__history = append(m.pages__history, Pages__entry{Page: m.pages__current, Pkg: m.pkg__params})
 	m.pkg__params = Pkg{Name: "first"}
 	for __inst2_live_ui, _ := range m.__inst2_live {
 		m.__inst2_live[__inst2_live_ui].Set__p0(m.pkg__params)
 	}
 	m.pages__current = _page__value{Id: 2, Href: "/p/{name}", Title: "Package", Meta: Meta{Label: "pkg"}}
-	m.main.SetTitle(("Docs - " + m.pages__current.Title))
-	m.__n3.SetText(m.pages__current.Meta.Label)
-	m.__renderSlot0(m.__n8)
-	m.__renderSlot1(m.__n8)
+	m.__n3.SetTitle(("Docs - " + m.pages__current.Title))
+	m.__n4.SetText(m.pages__current.Meta.Label)
+	m.__renderSlot0(m.__n9)
+	m.__renderSlot1(m.__n9)
 }
 
-func (m *Model) __n11_click_handler() {
+func (m *Model) __n12_click_handler() {
 	m.pages__history = append(m.pages__history, Pages__entry{Page: m.pages__current, Pkg: m.pkg__params})
 	m.pkg__params = Pkg{Name: "sngl"}
 	for __inst2_live_ui, _ := range m.__inst2_live {
 		m.__inst2_live[__inst2_live_ui].Set__p0(m.pkg__params)
 	}
 	m.pages__current = _page__value{Id: 2, Href: "/p/{name}", Title: "Package", Meta: Meta{Label: "pkg"}}
-	m.main.SetTitle(("Docs - " + m.pages__current.Title))
-	m.__n3.SetText(m.pages__current.Meta.Label)
-	m.__renderSlot0(m.__n8)
-	m.__renderSlot1(m.__n8)
+	m.__n3.SetTitle(("Docs - " + m.pages__current.Title))
+	m.__n4.SetText(m.pages__current.Meta.Label)
+	m.__renderSlot0(m.__n9)
+	m.__renderSlot1(m.__n9)
 }
 
-func (m *Model) __n12_click_handler() {
+func (m *Model) __n13_click_handler() {
 	if len(m.pages__history) > 0 {
 		m.pkg__params = m.pages__history[(len(m.pages__history) - 1)].Pkg
 		for __inst2_live_ui, _ := range m.__inst2_live {
 			m.__inst2_live[__inst2_live_ui].Set__p0(m.pkg__params)
 		}
 		m.pages__current = m.pages__history[(len(m.pages__history) - 1)].Page
-		m.main.SetTitle(("Docs - " + m.pages__current.Title))
-		m.__n3.SetText(m.pages__current.Meta.Label)
-		m.__renderSlot0(m.__n8)
-		m.__renderSlot1(m.__n8)
+		m.__n3.SetTitle(("Docs - " + m.pages__current.Title))
+		m.__n4.SetText(m.pages__current.Meta.Label)
+		m.__renderSlot0(m.__n9)
+		m.__renderSlot1(m.__n9)
 		if __i := (len(m.pages__history) - 1); __i >= 0 && __i < len(m.pages__history) {
 			m.pages__history = append(m.pages__history[:__i], m.pages__history[__i+1:]...)
 		}
-	}
-}
-
-// mainClosed invokes the OnClosed callback on the #main widget; for tests.
-func (m *Model) mainClosed() {
-	if m.main.OnClosed != nil {
-		m.main.OnClosed()
-	}
-}
-
-// mainVisible invokes the OnVisible callback on the #main widget; for tests.
-func (m *Model) mainVisible(visible bool) {
-	if cb := m.main.OnVisible; cb != nil {
-		m.main.OnVisible = nil
-		cb(visible)
-		m.main.OnVisible = cb
 	}
 }
 
@@ -1234,39 +1212,39 @@ func (m *Model) SetVisible__inst0(v bool) {
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.main.Container
+		return m.__n3.Container
 	}
 	m.__built = true
-	m.main = fynelayout.NewToplevel()
-	m.main.SetTitle(("Docs - " + m.pages__current.Title))
-	m.main.SetVisible(m.visible__inst0)
-	m.main.OnClosed = m.main_closed_handler
-	m.main.OnVisible = m.main_visible_handler
-	m.__n8 = fynelayout.NewVBox()
-	m.__renderSlot0(m.__n8)
-	m.__n3 = widget.NewLabel("")
-	m.__n3.SetText(m.pages__current.Meta.Label)
-	m.__n8.Add(m.__n3)
-	m.__n9 = fynelayout.NewButton("", nil)
-	m.__n9.SetText("About")
-	m.__n9.OnTapped = m.__n9_click_handler
-	m.__n8.Add(m.__n9)
+	m.__n3 = fynelayout.NewToplevel()
+	m.__n3.SetTitle(("Docs - " + m.pages__current.Title))
+	m.__n3.SetVisible(m.visible__inst0)
+	m.__n3.OnClosed = m.__n3_closed_handler
+	m.__n3.OnVisible = m.__n3_visible_handler
+	m.__n9 = fynelayout.NewVBox()
+	m.__renderSlot0(m.__n9)
+	m.__n4 = widget.NewLabel("")
+	m.__n4.SetText(m.pages__current.Meta.Label)
+	m.__n9.Add(m.__n4)
 	m.__n10 = fynelayout.NewButton("", nil)
-	m.__n10.SetText("first")
+	m.__n10.SetText("About")
 	m.__n10.OnTapped = m.__n10_click_handler
-	m.__n8.Add(m.__n10)
+	m.__n9.Add(m.__n10)
 	m.__n11 = fynelayout.NewButton("", nil)
-	m.__n11.SetText("sngl")
+	m.__n11.SetText("first")
 	m.__n11.OnTapped = m.__n11_click_handler
-	m.__n8.Add(m.__n11)
+	m.__n9.Add(m.__n11)
 	m.__n12 = fynelayout.NewButton("", nil)
-	m.__n12.SetText("Back")
+	m.__n12.SetText("sngl")
 	m.__n12.OnTapped = m.__n12_click_handler
-	m.__n8.Add(m.__n12)
-	m.__renderSlot1(m.__n8)
-	m.main.Add(m.__n8)
-	fynelayout.AppAttach(m.main)
-	return m.main.Container
+	m.__n9.Add(m.__n12)
+	m.__n13 = fynelayout.NewButton("", nil)
+	m.__n13.SetText("Back")
+	m.__n13.OnTapped = m.__n13_click_handler
+	m.__n9.Add(m.__n13)
+	m.__renderSlot1(m.__n9)
+	m.__n3.Add(m.__n9)
+	fynelayout.AppAttach(m.__n3)
+	return m.__n3.Container
 }
 
 // CounterInstance is one live instance of the counter component.
@@ -1619,13 +1597,13 @@ type snglState struct {
 	__anchor1      cgo.Widget
 	__rendering1   bool
 	__renderAgain1 bool
-	main__r0       cgo.Widget
-	__n8           cgo.Widget
 	__n3           cgo.Widget
 	__n9           cgo.Widget
+	__n4           cgo.Widget
 	__n10          cgo.Widget
 	__n11          cgo.Widget
 	__n12          cgo.Widget
+	__n13          cgo.Widget
 }
 
 var m = &snglState{}
@@ -4191,93 +4169,93 @@ func __renderSlot0(parent cgo.Widget) {
 				__inst3_next := []*__child1__inst{}
 				var __inst3_i int = 0
 				if m.pages__current.Id == 0 {
-					var __n4 *Counter__inst
+					var __n5 *Counter__inst
 					if len(m.__inst1_live) > __inst1_i {
-						__n4 = m.__inst1_live[__inst1_i]
+						__n5 = m.__inst1_live[__inst1_i]
 					} else {
 						if len(m.__inst1_live) > __inst1_i {
 							Counter__destroy(m.__inst1_live[__inst1_i])
 						}
-						__n4__made := Counter__new()
-						__n4 = __n4__made
+						__n5__made := Counter__new()
+						__n5 = __n5__made
 					}
-					__inst1_next = append(__inst1_next, __n4)
+					__inst1_next = append(__inst1_next, __n5)
 					__inst1_i = (__inst1_i + 1)
-					__n4__el := __n4.__root
+					__n5__el := __n5.__root
 					__place0_i_ref0 := snglSome(m.__anchor0)
 					if __place0_i < len(__place0_prev) {
 						__place0_i_ref0 = snglSome(__place0_prev[__place0_i])
 					}
-					if snglOptEq(__place0_i_ref0, __n4__el) {
+					if snglOptEq(__place0_i_ref0, __n5__el) {
 						__place0_i = (__place0_i + 1)
 					} else {
 						if __place0_i_ref0 == nil {
-							_rtBoxAppend(parent, __n4__el)
+							_rtBoxAppend(parent, __n5__el)
 						} else {
-							_rtBoxInsertBefore(parent, (*(__place0_i_ref0)), __n4__el)
+							_rtBoxInsertBefore(parent, (*(__place0_i_ref0)), __n5__el)
 						}
 					}
-					m.__slot0 = append(m.__slot0, __n4__el)
+					m.__slot0 = append(m.__slot0, __n5__el)
 				} else {
 					if m.pages__current.Id == 1 {
-						var __n5 *__child0__inst
+						var __n6 *__child0__inst
 						if len(m.__inst2_live) > __inst2_i {
-							__n5 = m.__inst2_live[__inst2_i]
-							__child0__set___p0(__n5, m.pages__current)
+							__n6 = m.__inst2_live[__inst2_i]
+							__child0__set___p0(__n6, m.pages__current)
 						} else {
 							if len(m.__inst2_live) > __inst2_i {
 								__child0__destroy(m.__inst2_live[__inst2_i])
 							}
-							__n5__made := __child0__new(m.pages__current)
-							__n5 = __n5__made
+							__n6__made := __child0__new(m.pages__current)
+							__n6 = __n6__made
 						}
-						__inst2_next = append(__inst2_next, __n5)
+						__inst2_next = append(__inst2_next, __n6)
 						__inst2_i = (__inst2_i + 1)
-						__n5__el := __n5.__root
+						__n6__el := __n6.__root
 						__place0_i_ref1 := snglSome(m.__anchor0)
 						if __place0_i < len(__place0_prev) {
 							__place0_i_ref1 = snglSome(__place0_prev[__place0_i])
 						}
-						if snglOptEq(__place0_i_ref1, __n5__el) {
+						if snglOptEq(__place0_i_ref1, __n6__el) {
 							__place0_i = (__place0_i + 1)
 						} else {
 							if __place0_i_ref1 == nil {
-								_rtBoxAppend(parent, __n5__el)
+								_rtBoxAppend(parent, __n6__el)
 							} else {
-								_rtBoxInsertBefore(parent, (*(__place0_i_ref1)), __n5__el)
+								_rtBoxInsertBefore(parent, (*(__place0_i_ref1)), __n6__el)
 							}
 						}
-						m.__slot0 = append(m.__slot0, __n5__el)
+						m.__slot0 = append(m.__slot0, __n6__el)
 					} else {
 						if m.pages__current.Id == 2 {
-							var __n6 *__child1__inst
+							var __n7 *__child1__inst
 							if len(m.__inst3_live) > __inst3_i {
-								__n6 = m.__inst3_live[__inst3_i]
-								__child1__set___p0(__n6, m.pkg__params)
+								__n7 = m.__inst3_live[__inst3_i]
+								__child1__set___p0(__n7, m.pkg__params)
 							} else {
 								if len(m.__inst3_live) > __inst3_i {
 									__child1__destroy(m.__inst3_live[__inst3_i])
 								}
-								__n6__made := __child1__new(m.pkg__params)
-								__n6 = __n6__made
+								__n7__made := __child1__new(m.pkg__params)
+								__n7 = __n7__made
 							}
-							__inst3_next = append(__inst3_next, __n6)
+							__inst3_next = append(__inst3_next, __n7)
 							__inst3_i = (__inst3_i + 1)
-							__n6__el := __n6.__root
+							__n7__el := __n7.__root
 							__place0_i_ref2 := snglSome(m.__anchor0)
 							if __place0_i < len(__place0_prev) {
 								__place0_i_ref2 = snglSome(__place0_prev[__place0_i])
 							}
-							if snglOptEq(__place0_i_ref2, __n6__el) {
+							if snglOptEq(__place0_i_ref2, __n7__el) {
 								__place0_i = (__place0_i + 1)
 							} else {
 								if __place0_i_ref2 == nil {
-									_rtBoxAppend(parent, __n6__el)
+									_rtBoxAppend(parent, __n7__el)
 								} else {
-									_rtBoxInsertBefore(parent, (*(__place0_i_ref2)), __n6__el)
+									_rtBoxInsertBefore(parent, (*(__place0_i_ref2)), __n7__el)
 								}
 							}
-							m.__slot0 = append(m.__slot0, __n6__el)
+							m.__slot0 = append(m.__slot0, __n7__el)
 						}
 					}
 				}
@@ -4329,25 +4307,25 @@ func __renderSlot1(parent cgo.Widget) {
 				var __place4_i int = 0
 				m.__slot1 = []cgo.Widget{}
 				if m.pages__current.Id == 1 {
-					__n7 := _rtTextNew()
-					cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(__n7)), "on about")
-					_applyLook(__n7, Look{})
-					_rtOnClick(__n7, func() {
+					__n8 := _rtTextNew()
+					cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(__n8)), "on about")
+					_applyLook(__n8, Look{})
+					_rtOnClick(__n8, func() {
 					})
 					__place4_i_ref0 := snglSome(m.__anchor1)
 					if __place4_i < len(__place4_prev) {
 						__place4_i_ref0 = snglSome(__place4_prev[__place4_i])
 					}
-					if snglOptEq(__place4_i_ref0, __n7) {
+					if snglOptEq(__place4_i_ref0, __n8) {
 						__place4_i = (__place4_i + 1)
 					} else {
 						if __place4_i_ref0 == nil {
-							_rtBoxAppend(parent, __n7)
+							_rtBoxAppend(parent, __n8)
 						} else {
-							_rtBoxInsertBefore(parent, (*(__place4_i_ref0)), __n7)
+							_rtBoxInsertBefore(parent, (*(__place4_i_ref0)), __n8)
 						}
 					}
-					m.__slot1 = append(m.__slot1, __n7)
+					m.__slot1 = append(m.__slot1, __n8)
 				}
 				for _, __place4_prev_e := range __place4_prev {
 					if slices.Index(m.__slot1, __place4_prev_e) < 0 {
@@ -4377,57 +4355,57 @@ func __snglTeardown() {
 	m.__inst1_live = []*Counter__inst{}
 }
 
-func Main__r0_visible_handler(__visible bool) {
+func __n3_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
-	_rtToplevelSetVisible(m.main__r0, m.visible__inst0)
-}
-
-func __n9_clicked_handler() {
-	m.pages__history = append(m.pages__history, Pages__entry{Page: m.pages__current, Pkg: m.pkg__params})
-	m.pages__current = _page__value{Id: 1, Href: "/about", Title: "About", Meta: Meta{Label: "about"}}
-	_rtToplevelSetTitle(m.main__r0, ("Docs - " + m.pages__current.Title))
-	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n3)), m.pages__current.Meta.Label)
-	__renderSlot0(m.__n8)
-	__renderSlot1(m.__n8)
+	_rtToplevelSetVisible(m.__n3, m.visible__inst0)
 }
 
 func __n10_clicked_handler() {
+	m.pages__history = append(m.pages__history, Pages__entry{Page: m.pages__current, Pkg: m.pkg__params})
+	m.pages__current = _page__value{Id: 1, Href: "/about", Title: "About", Meta: Meta{Label: "about"}}
+	_rtToplevelSetTitle(m.__n3, ("Docs - " + m.pages__current.Title))
+	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n4)), m.pages__current.Meta.Label)
+	__renderSlot0(m.__n9)
+	__renderSlot1(m.__n9)
+}
+
+func __n11_clicked_handler() {
 	m.pages__history = append(m.pages__history, Pages__entry{Page: m.pages__current, Pkg: m.pkg__params})
 	m.pkg__params = Pkg{Name: "first"}
 	for __inst3_live_ui, _ := range m.__inst3_live {
 		__child1__set___p0(m.__inst3_live[__inst3_live_ui], m.pkg__params)
 	}
 	m.pages__current = _page__value{Id: 2, Href: "/p/{name}", Title: "Package", Meta: Meta{Label: "pkg"}}
-	_rtToplevelSetTitle(m.main__r0, ("Docs - " + m.pages__current.Title))
-	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n3)), m.pages__current.Meta.Label)
-	__renderSlot0(m.__n8)
-	__renderSlot1(m.__n8)
+	_rtToplevelSetTitle(m.__n3, ("Docs - " + m.pages__current.Title))
+	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n4)), m.pages__current.Meta.Label)
+	__renderSlot0(m.__n9)
+	__renderSlot1(m.__n9)
 }
 
-func __n11_clicked_handler() {
+func __n12_clicked_handler() {
 	m.pages__history = append(m.pages__history, Pages__entry{Page: m.pages__current, Pkg: m.pkg__params})
 	m.pkg__params = Pkg{Name: "sngl"}
 	for __inst3_live_ui, _ := range m.__inst3_live {
 		__child1__set___p0(m.__inst3_live[__inst3_live_ui], m.pkg__params)
 	}
 	m.pages__current = _page__value{Id: 2, Href: "/p/{name}", Title: "Package", Meta: Meta{Label: "pkg"}}
-	_rtToplevelSetTitle(m.main__r0, ("Docs - " + m.pages__current.Title))
-	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n3)), m.pages__current.Meta.Label)
-	__renderSlot0(m.__n8)
-	__renderSlot1(m.__n8)
+	_rtToplevelSetTitle(m.__n3, ("Docs - " + m.pages__current.Title))
+	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n4)), m.pages__current.Meta.Label)
+	__renderSlot0(m.__n9)
+	__renderSlot1(m.__n9)
 }
 
-func __n12_clicked_handler() {
+func __n13_clicked_handler() {
 	if len(m.pages__history) > 0 {
 		m.pkg__params = m.pages__history[(len(m.pages__history) - 1)].Pkg
 		for __inst3_live_ui, _ := range m.__inst3_live {
 			__child1__set___p0(m.__inst3_live[__inst3_live_ui], m.pkg__params)
 		}
 		m.pages__current = m.pages__history[(len(m.pages__history) - 1)].Page
-		_rtToplevelSetTitle(m.main__r0, ("Docs - " + m.pages__current.Title))
-		cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n3)), m.pages__current.Meta.Label)
-		__renderSlot0(m.__n8)
-		__renderSlot1(m.__n8)
+		_rtToplevelSetTitle(m.__n3, ("Docs - " + m.pages__current.Title))
+		cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n4)), m.pages__current.Meta.Label)
+		__renderSlot0(m.__n9)
+		__renderSlot1(m.__n9)
 		if __i := (len(m.pages__history) - 1); __i >= 0 && __i < len(m.pages__history) {
 			m.pages__history = append(m.pages__history[:__i], m.pages__history[__i+1:]...)
 		}
@@ -4521,45 +4499,45 @@ func snglInit() {
 }
 
 func snglBuild() {
-	m.main__r0 = _rtToplevelNew()
-	_rtToplevelSetTitle(m.main__r0, ("Docs - " + m.pages__current.Title))
-	_rtToplevelSetVisible(m.main__r0, m.visible__inst0)
-	_rtToplevelOnVisible(m.main__r0, Main__r0_visible_handler)
-	m.__n8 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
-	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(m.__n8)), cgo.CGtkOrientation(1))
-	_applyLook(m.__n8, Look{Spaced: true, Spacing: 6})
-	__renderSlot0(m.__n8)
-	m.__n3 = _rtTextNew()
-	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n3)), m.pages__current.Meta.Label)
-	_applyLook(m.__n3, Look{})
-	_rtBoxAppend(m.__n8, m.__n3)
-	m.__n9 = cgo.GtkButtonNew()
-	cgo.GtkButtonSetLabel((cgo.PGtkButton)(unsafe.Pointer(m.__n9)), "About")
-	cgo.GtkWidgetSetCanFocus((cgo.PGtkWidget)(unsafe.Pointer(m.__n9)), cgo.CGboolean(1))
-	_applyLook(m.__n9, Look{})
-	_rtSignalConnect(m.__n9, "clicked", __n9_clicked_handler)
-	_rtBoxAppend(m.__n8, m.__n9)
+	m.__n3 = _rtToplevelNew()
+	_rtToplevelSetTitle(m.__n3, ("Docs - " + m.pages__current.Title))
+	_rtToplevelSetVisible(m.__n3, m.visible__inst0)
+	_rtToplevelOnVisible(m.__n3, __n3_visible_handler)
+	m.__n9 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
+	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(m.__n9)), cgo.CGtkOrientation(1))
+	_applyLook(m.__n9, Look{Spaced: true, Spacing: 6})
+	__renderSlot0(m.__n9)
+	m.__n4 = _rtTextNew()
+	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n4)), m.pages__current.Meta.Label)
+	_applyLook(m.__n4, Look{})
+	_rtBoxAppend(m.__n9, m.__n4)
 	m.__n10 = cgo.GtkButtonNew()
-	cgo.GtkButtonSetLabel((cgo.PGtkButton)(unsafe.Pointer(m.__n10)), "first")
+	cgo.GtkButtonSetLabel((cgo.PGtkButton)(unsafe.Pointer(m.__n10)), "About")
 	cgo.GtkWidgetSetCanFocus((cgo.PGtkWidget)(unsafe.Pointer(m.__n10)), cgo.CGboolean(1))
 	_applyLook(m.__n10, Look{})
 	_rtSignalConnect(m.__n10, "clicked", __n10_clicked_handler)
-	_rtBoxAppend(m.__n8, m.__n10)
+	_rtBoxAppend(m.__n9, m.__n10)
 	m.__n11 = cgo.GtkButtonNew()
-	cgo.GtkButtonSetLabel((cgo.PGtkButton)(unsafe.Pointer(m.__n11)), "sngl")
+	cgo.GtkButtonSetLabel((cgo.PGtkButton)(unsafe.Pointer(m.__n11)), "first")
 	cgo.GtkWidgetSetCanFocus((cgo.PGtkWidget)(unsafe.Pointer(m.__n11)), cgo.CGboolean(1))
 	_applyLook(m.__n11, Look{})
 	_rtSignalConnect(m.__n11, "clicked", __n11_clicked_handler)
-	_rtBoxAppend(m.__n8, m.__n11)
+	_rtBoxAppend(m.__n9, m.__n11)
 	m.__n12 = cgo.GtkButtonNew()
-	cgo.GtkButtonSetLabel((cgo.PGtkButton)(unsafe.Pointer(m.__n12)), "Back")
+	cgo.GtkButtonSetLabel((cgo.PGtkButton)(unsafe.Pointer(m.__n12)), "sngl")
 	cgo.GtkWidgetSetCanFocus((cgo.PGtkWidget)(unsafe.Pointer(m.__n12)), cgo.CGboolean(1))
 	_applyLook(m.__n12, Look{})
 	_rtSignalConnect(m.__n12, "clicked", __n12_clicked_handler)
-	_rtBoxAppend(m.__n8, m.__n12)
-	__renderSlot1(m.__n8)
-	_rtBoxAppend(m.main__r0, m.__n8)
-	_appAttach(m.main__r0)
+	_rtBoxAppend(m.__n9, m.__n12)
+	m.__n13 = cgo.GtkButtonNew()
+	cgo.GtkButtonSetLabel((cgo.PGtkButton)(unsafe.Pointer(m.__n13)), "Back")
+	cgo.GtkWidgetSetCanFocus((cgo.PGtkWidget)(unsafe.Pointer(m.__n13)), cgo.CGboolean(1))
+	_applyLook(m.__n13, Look{})
+	_rtSignalConnect(m.__n13, "clicked", __n13_clicked_handler)
+	_rtBoxAppend(m.__n9, m.__n13)
+	__renderSlot1(m.__n9)
+	_rtBoxAppend(m.__n3, m.__n9)
+	_appAttach(m.__n3)
 }
 
 func snglTeardown() {
@@ -4627,6 +4605,6 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/bubbletea --
 pass sha256:63f6558a87968e260b624523f8c34769
 -- run/go/fyne --
-pass sha256:70290bee1720dd674b4705bf3d95318a
+pass sha256:61edb9d2e770801d16ef522b779d9e9e
 -- run/go/gtk4 --
-pass sha256:a1787fde5520bd880be7c9862759d13c
+pass sha256:34e78fc359db2434e3f49b506710b4ec

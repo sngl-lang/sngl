@@ -4,21 +4,13 @@ vbox's `alignItems=start` stretches its children, a button's `textAlign=left`
 stays centered, an explicit `#000000` is no color, and a side written `0px`
 beside a non-zero whole takes the whole. A Style that can say "unset" is what
 tells these from a field left out.
+
+targets bubbletea fyne gtk4 android
+
 -- app.sngl --
 import ui "sngl:ui"
 
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-}
-
-ui.window(title="Unset") {
+ui.app(title="Unset") {
     ui.vbox(style={alignItems=ui.Alignment.start, gap=8px}) {
         ui.button(text="left", style={textAlign=ui.TextAlign.left, minWidth=200px})
         ui.text(value="black", style={color=#000000, background=#000000})

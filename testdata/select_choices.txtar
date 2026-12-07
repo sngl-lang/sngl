@@ -8,13 +8,16 @@ the select's `options` prop; the overrides map the records to their labels.
 
 deny * `__list\d+` -- a prop's map is an expression, not a hoisted accumulator
 deny out/go/gtk4/main.go `sngl_drop_down_\w+` -- gtk4's drop-down is the platform's SNGL calling GTK, which Go reaches through the cgo wrappers
+
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import ui "sngl:ui"
 
 var fruits = ["Apple", "Banana"]
 var pick = "Apple"
 
-ui.window {
+ui.app {
     ui.vbox {
         ui.select(:value=pick, placeholder="Pick") {
             ui.choice(label="None", value="None")
@@ -25,20 +28,6 @@ ui.window {
         ui.button(text="more", @click {
             fruits = ["Apple", "Banana", "Cherry"]
         })
-    }
-}
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    none {
-        html
-    }
-    kotlin {
-        android
     }
 }
 -- out/go/bubbletea/model.go --
