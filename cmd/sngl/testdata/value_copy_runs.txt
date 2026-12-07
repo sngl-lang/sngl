@@ -13,16 +13,16 @@ stdout '8 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout '8 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '8 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '8 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '8 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '8 tests, 0 failures'
 
 -- app.sngl --
@@ -178,7 +178,7 @@ func testParametersArePassedByValue(t Test, c box) {
     t.assert(c.o.value == "1 1 5 2 9 3 2")
 }
 
-ui.window {
+ui.app {
     box
 }
 -- testrun/android/kotlin/app.sngl/box/1 --

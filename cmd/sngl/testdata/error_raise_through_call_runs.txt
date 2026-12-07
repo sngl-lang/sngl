@@ -20,7 +20,7 @@ sngl test --platform=none app.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 
@@ -144,7 +144,7 @@ func testNoRaiseCompletes(t Test, c noRaise) {
     t.assert(c.problem == "none")
 }
 
-window {
+app {
     throughCalls()
     direct()
     perCall()

@@ -11,35 +11,21 @@ stdout 'ok   5 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok   5 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok   5 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok   5 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok   5 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok   5 tests, 0 failures'
 
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 component badge(label string) node {
     var hits = 0
@@ -118,7 +104,7 @@ func testDefault(t Test, c main) {
     t.assert(c.hits == 5)
 }
 
-window {
+app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --

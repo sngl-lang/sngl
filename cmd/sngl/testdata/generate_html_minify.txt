@@ -3,8 +3,8 @@
 # source twice (baseline + minified) and check the minified output is smaller
 # and lacks indentation/comments while still containing the bundled JS body.
 
-sngl generate --lang=none --platform=html --out=base app.sngl
-sngl generate --lang=none --platform=html --opt minify=true --out=min app.sngl
+sngl generate --platform=html --out=base app.sngl
+sngl generate --platform=html --opt minify=true --out=min app.sngl
 
 exists base/index.html
 exists min/index.html
@@ -38,7 +38,7 @@ component main node {
     text(value=string(n))
 }
 
-window {
+app {
     main
 }
 -- lib/index.ts --

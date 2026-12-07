@@ -16,8 +16,7 @@ func TestFynePackageTypeChecks(t *testing.T) {
 	src := `
 import . "sngl:ui"
 import "sngl:platform/fyne"
-output { go { fyne() } }
-window {
+app {
     text(value="hi")
 }
 `

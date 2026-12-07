@@ -4,7 +4,7 @@
 
 import ui "sngl:ui"
 
-ui.window(title="silent") {
+ui.app(title="silent") {
     boundary { // ERROR(check) "requires an @error handler, a failed slot, or both"
         ui.text(value="body")
     }

@@ -20,6 +20,6 @@ component text[go.language](full) {
     gen.node(open="{full}") // ERROR(check) "gen.node is written as the whole body of a member's override"
 }
 
-ui.window {
+ui.app {
     gen.emit(file="a.txt") // ERROR(check) "gen.emit is written as the whole body of a family's override"
 }

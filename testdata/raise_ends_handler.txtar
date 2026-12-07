@@ -13,7 +13,11 @@ The records here execute the tests on bubbletea, fyne and android and only
 compile gtk4 and html; cmd/sngl/testdata/raise_ends_handler_runs.txt runs the
 same program on the interpreter, in a real Chromium and on gtk4.
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import . "sngl:ui"
 import . "sngl:test"
 
@@ -84,22 +88,15 @@ func testCalledRaiseEndsHandler(t Test, c form) {
     t.assert(c.callAfter == 0)
 }
 
-window {
+app {
     form()
 }
 
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-        html
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
+go.main {
+    html.server {
+        window {
+            form()
+        }
     }
 }
 -- out/go/bubbletea/model.go --

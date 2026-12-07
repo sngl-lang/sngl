@@ -2,6 +2,8 @@ A component fixture: the source, the code every target generates from it,
 and the record saying a host toolchain built that and ran whatever tests it
 carries.
 
+targets bubbletea html android
+
 -- component_treeless_wrapper.sngl --
 // A wrapper whose family is whatever it was handed says so with a type
 // parameter:
@@ -21,7 +23,7 @@ carries.
 import d "sngl:ui/draw"
 import ui "sngl:ui"
 
-ui.window(title="boundaries") {
+ui.app(title="boundaries") {
     boundary(@error(e) {}) {
         ui.text(value="widgets")
     }
@@ -33,18 +35,6 @@ ui.window(title="boundaries") {
             d.circle(cx=5.0, cy=5.0, r=4.0, style={fill=#FF0000})
             d.rect(x=0.0, y=0.0, w=2.0, h=2.0, style={fill=#00FF00})
         }
-    }
-}
-
-output {
-    go {
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
     }
 }
 -- out/go/bubbletea/model.go --

@@ -1,15 +1,12 @@
 A placeholder a message writes in more than one branch of a plural is one
 argument: `{why}` in both of `count`'s branches was bound per mention, and Go
 refused the two entries of one key in the map literal the message is handed.
+
+targets bubbletea
+
 -- app.sngl --
 import i18n "sngl:i18n"
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 func failed(count int, why string) => $"{count, plural, one{# request failed: {why}} other{# requests failed, the first: {why}}}"
 
@@ -20,7 +17,7 @@ component main ui.node {
     ui.text(value=failed(count, why))
 }
 
-ui.window {
+ui.app {
     main
 }
 -- out/go/bubbletea/model.go --

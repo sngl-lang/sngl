@@ -1,22 +1,11 @@
 A test's component mounts where the test first needs it, on every target:
 what the test set before that is what it starts from (passTestMount).
+
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import test "sngl:test"
 import ui "sngl:ui"
-
-output {
-    none {
-        html
-    }
-    go {
-        fyne
-        gtk4
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-}
 
 component var server = "real"
 
@@ -54,7 +43,7 @@ func testMountsAtTheEnd(t test.Test, c page) {
     c.name = "b"
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- out/go/bubbletea/model.go --

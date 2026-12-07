@@ -12,16 +12,16 @@ stdout '2 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '2 tests, 0 failures'
 
-! sngl test --platform=gtk4 --language=go app.sngl
+! sngl test --platform=gtk4 app.sngl
 stderr 'app.sngl:49:22: the test raises `change` through the target''s override of the event.*#318'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '2 tests, 0 failures'
 
 -- app.sngl --
@@ -78,7 +78,7 @@ func testATypedSelectInATab(t test.Test, c panel) {
     t.assert(c.pick == 2)
 }
 
-ui.window {
+ui.app {
     branch()
 }
 -- testrun/android/kotlin/app.sngl/branch/1 --

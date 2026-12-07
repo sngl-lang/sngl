@@ -11,20 +11,19 @@ deny out/go/html/server.go `handleIndex` -- no window here is the index by name;
 deny out/go/html/server.go `(?s)"GET /",.*"GET /",` -- two routes on one pattern is the panic at startup
 
 -- app.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import ui "sngl:ui"
 
-output {
-    go {
-        html
+go.main {
+    html.server {
+        ui.window #home(title="Home") {
+            ui.text(value="home")
+        }
+        ui.window #main(title="Main") {
+            ui.text(value="main")
+        }
     }
-}
-
-ui.window #home(title="Home") {
-    ui.text(value="home")
-}
-
-ui.window #main(title="Main") {
-    ui.text(value="main")
 }
 -- out/go/html/server.go --
 package main

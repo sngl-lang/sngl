@@ -12,7 +12,7 @@ import . "sngl:ui"
 component main node {
 }
 
-window {
+app {
     main
 }
 -- single/app.sngl --
@@ -21,6 +21,6 @@ import . "sngl:ui"
 component main node {
 }
 
-window {
+app {
     main
 }

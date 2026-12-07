@@ -1,18 +1,14 @@
 A function sngl:platform/gtk4 declares does what gtk4's runtime does, which a
 bubbletea build has none of: the build declines the call.
 
-declines: main.sngl:11:44: quit is declared by sngl:platform/gtk4, and this
+declines: main.sngl:5:44: quit is declared by sngl:platform/gtk4, and this
+
+targets bubbletea
 
 -- main.sngl --
 import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 
-output {
-    go {
-        bubbletea
-    }
-}
-
-ui.window {
+ui.app {
     ui.button(text="go", @click { gtk4.quit() })
 }

@@ -2,18 +2,10 @@ Two components rendering each other, where only one is rendered from outside
 the cycle: the other's instances inside the cycle are built at run time too,
 and a prop handed one of them needs the setter that marks them so.
 
+targets fyne win32 html
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    none {
-        html
-    }
-    go {
-        fyne
-        win32
-    }
-}
 
 component card(name = "") ui.node {
     var open = false
@@ -31,6 +23,6 @@ component main ui.node {
     }
 }
 
-ui.window {
+ui.app {
     main
 }

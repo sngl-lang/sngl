@@ -18,14 +18,11 @@ horizontal one is generate_android_radio_bind_horizontal.txtar.
 
 deny out/kotlin/android/MainScreen.kt `newValue ->` -- the injected callback takes no parameter; the clicked value comes from the loop variable, and a parameter here would not compile against Compose's `() -> Unit`
 deny out/kotlin/android/MainScreen.kt `onClick = \{\}` -- no RadioButton is left with an empty callback, which is what the write-back landing in the other branch looks like
+
+targets android
+
 -- vertical.sngl --
 import . "sngl:ui"
-
-output {
-    kotlin {
-        android
-    }
-}
 
 component main node {
     var pick string = "a"
@@ -36,7 +33,7 @@ component main node {
     text(value=pick)
 }
 
-window {
+app {
     main
 }
 -- out/kotlin/android/MainScreen.kt --

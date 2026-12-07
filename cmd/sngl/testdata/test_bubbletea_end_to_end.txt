@@ -8,8 +8,6 @@ stdout 'PASS'
 import . "sngl:ui"
 import . "sngl:test"
 
-output { go { bubbletea } }
-
 component counter node {
     var count = 0
     button(text="+", @click { count += 1 })
@@ -25,7 +23,7 @@ func testIncrementWorks(t Test, c counter) {
     t.assert(c.count == 5)
 }
 
-window {
+app {
 }
 -- testrun/bubbletea/go/app.sngl/counter/1 --
 sha256:424d70cfa23752d2b521157ab336aba8

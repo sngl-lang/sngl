@@ -15,13 +15,15 @@ stdout '2 tests, 0 failures'
 
 [!gtk4] skip 'gtk4 development libraries required'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout '2 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import . "sngl:ui"
 import . "sngl:test"
 
@@ -92,11 +94,19 @@ func testCalledRaiseEndsHandler(t Test, c form) {
     t.assert(c.callAfter == 0)
 }
 
-window {
+app {
     form()
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        window {
+            form()
+        }
+    }
+}
 -- testrun/gtk4/c/app.sngl/form/1 --
-sha256:16ec754a07f5051d95b2a2f1a081358d
+sha256:922f5451f3f752c7ccfc5c6781d8aa96
 {
   "results": [
     {

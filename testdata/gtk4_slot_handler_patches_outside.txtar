@@ -3,16 +3,11 @@ button under the reactive loop writes `on`, and both labels below the loop
 read it. gtk4 dropped the two writes from the slot's closure, leaving the
 labels stale and the ternary's temp declared and unread, which Go refuses.
 
+targets fyne gtk4
+
 -- app.sngl --
 import . "sngl:test"
 import ui "sngl:ui"
-
-output {
-    go {
-        gtk4
-        fyne
-    }
-}
 
 component panel ui.node {
     var on = true
@@ -31,7 +26,7 @@ func testOff(t Test, c panel) {
     t.assert(c.on == false)
 }
 
-ui.window {
+ui.app {
     panel
 }
 -- out/go/fyne/model.go --

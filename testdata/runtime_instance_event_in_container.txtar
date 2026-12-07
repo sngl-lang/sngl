@@ -15,23 +15,12 @@ named an `onReport` nothing declared and the call site's handler was never
 passed. bubbletea splices `Card` and is here because the program is its too.
 
 deny out/none/html/index.html `function __effect0_mount\(\) \{\n    \}` -- the mount's body is the emit, not nothing
+
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import . "sngl:test"
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 component Card(n int, @report(v int)) node {
     var hits = 0
@@ -57,7 +46,7 @@ func testEffectReportsThroughItsEvent(t Test, c main) {
     t.assert(c.total == 3)
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

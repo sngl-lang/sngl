@@ -18,6 +18,6 @@ const func writes(n int) int {
 // Inferred pure is not declared const, so a call to it is not a constant.
 const bad = const (helper(1)) // ERROR(check) "const() operand is not a constant expression"
 
-ui.window {
+ui.app {
     ui.text(value="{reads(1)} {calls(1)} {writes(1)} {bad}")
 }

@@ -9,12 +9,12 @@ invented more after lowering until #293 declared its widget protocol, so no pass
 allocation, and every canvas that draws text leaks per frame.
 
 **A C call's arguments are converted in the IR.** `lower.CMarshal` wraps each
-argument of a call whose `Foreign.Path` is `"C"` in the `sngl:x/c` conversion
+argument of a call whose `Foreign.Path` is `"C"` in the `sngl:language/c` conversion
 its parameter's type names: `cstring` for a `string`, `cint`, `cdouble`, and
 `cbool`, whose `=>` body is written at the call, since a library function is
 emitted only when the program reaches it. Each is a `#[builtin]` function,
 found by kind among what the program and the C function's own package import
--- which is why gtk4.sngl imports `sngl:x/c` it never names. The pass runs
+-- which is why gtk4.sngl imports `sngl:language/c` it never names. The pass runs
 after `LibFuncs`, so a promoted library helper's calls are reached, and before
 `NoTernary`, which lowers `cbool`'s. `cstring` answers a `c.str`, which is
 `#[owned(free)]`, so a C string is an owned value like any other and
@@ -1061,7 +1061,7 @@ each call and each row a rebuilt list made kept its handlers' captures;
 `codegen/lang/c`'s sanitized `TestRun` checks leaks.
 
 **A value C holds is kept as it crosses, and dropped when C lets it go.** A
-`#[c.native]` function's parameter written `c.held[T]` (`sngl:x/c`) hands C
+`#[c.native]` function's parameter written `c.held[T]` (`sngl:language/c`) hands C
 a pointer to a heap copy of the argument, kept deep as a holder keeps a
 store (`ir.CConvertHeld`); the function's `#[c.release]` parameter is handed
 `sngl_held_release_T`, which drops what the copy kept, at the turn's end as

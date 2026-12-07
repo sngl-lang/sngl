@@ -54,23 +54,16 @@ the lowering.
 deny out/go/fyne/model.go `(?m)^\tctx\.Save\(\)\n\tctx\.Restore\(\)$` -- a member of no tree paints nothing; it gets no bracket
 deny out/none/html/index.html `(?m)^    ctx\.save\(\);\n    ctx\.restore\(\);$` -- likewise
 
+targets fyne html
+
 -- app.sngl --
 import d "sngl:ui/draw"
 import time "sngl:time"
 import ui "sngl:ui"
 
-output {
-    none {
-        html
-    }
-    go {
-        fyne
-    }
-}
-
 var frame = 0
 
-ui.window(title="drawing") {
+ui.app(title="drawing") {
     d.canvas(width=40px, height=40px) {
         d.circle(cx=20.0, cy=20.0, r=float(frame), style={fill=#3366FF})
         effect(@mount { frame = 4 })

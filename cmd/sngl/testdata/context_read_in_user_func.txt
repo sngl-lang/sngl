@@ -24,7 +24,7 @@ stdout 'ok   5 tests, 0 failures'
 sngl test --platform none setctx.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go setctx.sngl
+sngl test --platform=bubbletea setctx.sngl
 stdout 'ok   1 tests, 0 failures'
 
 
@@ -135,7 +135,7 @@ func testAProviderInAHandler(t Test, c main) {
     t.assert(c.provided == "rd7")
 }
 
-window {
+app {
     main
 }
 -- setctx.sngl --
@@ -158,7 +158,7 @@ func testSetContextProvidesForWhatFollows(t Test, c main) {
     t.assert(show() == "t:dark")
 }
 
-window {
+app {
     main
 }
 -- testrun/bubbletea/go/setctx.sngl/main/1 --

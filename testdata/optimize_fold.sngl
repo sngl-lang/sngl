@@ -26,5 +26,5 @@ func testConstantFolding(t Test, c fold) {
     t.assert(c.noc == false)
 }
 
-window {
+app {
 }

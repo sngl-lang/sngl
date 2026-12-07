@@ -30,22 +30,24 @@ stdout '^ok +2 tests, 0 failures$'
 sngl test --platform=html app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
 -- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import . "sngl:test"
 import time "sngl:time"
 import ui "sngl:ui"
@@ -90,8 +92,16 @@ func testAStatefulTimerInATabsLoopTicks(t Test, c main) {
     t.assert(c.s[0].n > 1 && c.s[1].n > 1)
 }
 
-ui.window {
+ui.app {
     main
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            main
+        }
+    }
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
 sha256:8af6015a80e9dc230ac3e4eba4fd279f
@@ -136,7 +146,7 @@ sha256:1256aea7352c139457b6d77f1c580f64
   ]
 }
 -- testrun/gtk4/c/app.sngl/main/1 --
-sha256:a88befc507e2d94567ca714b675e66bf
+sha256:f36973b98a9b8aa3f0e6e48db5ee990f
 {
   "results": [
     {

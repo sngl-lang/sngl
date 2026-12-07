@@ -157,26 +157,16 @@ deny out/go/gtk4/main.go `Escape\(` -- a run's words are escaped by the runtime 
 deny out/go/gtk4/main.go `LabelSetLabel` -- a flow's words are markup, and set_label would show the tags rather than obey them
 deny out/kotlin/android/MainScreen.kt `(?m)^\s*(Flow|Span)\(` -- a flow is one Text and a span is a piece of its value; neither primitive is a composable
 deny out/kotlin/android/MainScreen.kt `MaterialTheme.colorScheme.error` -- a scheme's error color is not a syntax color, whatever a token would otherwise have to share
+
+targets bubbletea fyne gtk4 html android
+
 -- doc.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import ui "sngl:ui"
 import md "sngl:ui/markup"
 
-output {
-    go {
-        html
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
-
-ui.window #home(title="doc") {
+component content ui.node {
     ui.vbox {
         md.heading1 {
             md.text(value="Title")
@@ -231,6 +221,18 @@ ui.window #home(title="doc") {
         }
         md.caption {
             md.text(value="a caption")
+        }
+    }
+}
+
+ui.app(title="doc") {
+    content
+}
+
+go.main {
+    html.server {
+        ui.window(title="doc") {
+            content
         }
     }
 }
@@ -734,46 +736,46 @@ type Measurement struct {
 type Model struct {
 	visible__inst0 bool
 
-	home       *fynelayout.Toplevel
-	__n0       *fyne.Container
-	__n1       *fynetext.Flow
-	__n1__box  *fynelayout.Box
-	__n2       *fynetext.Span
-	__n3       *fynetext.Flow
-	__n4       *fynetext.Span
-	__n5       *fynetext.Flow
-	__n6       *fynetext.Span
+	__n0       *fynelayout.Toplevel
+	__n1       *fyne.Container
+	__n2       *fynetext.Flow
+	__n2__box  *fynelayout.Box
+	__n3       *fynetext.Span
+	__n4       *fynetext.Flow
+	__n5       *fynetext.Span
+	__n6       *fynetext.Flow
 	__n7       *fynetext.Span
 	__n8       *fynetext.Span
 	__n9       *fynetext.Span
 	__n10      *fynetext.Span
 	__n11      *fynetext.Span
-	__n12      *fynetext.Flow
-	__n12__box *fynelayout.Box
-	__n13      *fynetext.Span
+	__n12      *fynetext.Span
+	__n13      *fynetext.Flow
+	__n13__box *fynelayout.Box
 	__n14      *fynetext.Span
 	__n15      *fynetext.Span
 	__n16      *fynetext.Span
 	__n17      *fynetext.Span
 	__n18      *fynetext.Span
-	__n19      *fynetext.Flow
-	__n20      *fynetext.Span
+	__n19      *fynetext.Span
+	__n20      *fynetext.Flow
 	__n21      *fynetext.Span
 	__n22      *fynetext.Span
 	__n23      *fynetext.Span
-	__n24      *fynetext.Flow
-	__n25      *fynetext.Span
+	__n24      *fynetext.Span
+	__n25      *fynetext.Flow
 	__n26      *fynetext.Span
 	__n27      *fynetext.Span
-	__n28      *fynetext.Flow
-	__n29      *fynetext.Span
+	__n28      *fynetext.Span
+	__n29      *fynetext.Flow
 	__n30      *fynetext.Span
-	__n31      *fynetext.Flow
-	__n31__box *fynelayout.Box
-	__n32      *fynetext.Span
-	__n33      *fynetext.Flow
-	__n33__box *fynelayout.Box
-	__n34      *fynetext.Span
+	__n31      *fynetext.Span
+	__n32      *fynetext.Flow
+	__n32__box *fynelayout.Box
+	__n33      *fynetext.Span
+	__n34      *fynetext.Flow
+	__n34__box *fynelayout.Box
+	__n35      *fynetext.Span
 	__built    bool
 }
 
@@ -784,28 +786,12 @@ func New() *Model {
 	return m
 }
 
-func (m *Model) home_closed_handler() {
+func (m *Model) __n0_closed_handler() {
 }
 
-func (m *Model) home_visible_handler(__visible bool) {
+func (m *Model) __n0_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
-	m.home.SetVisible(m.visible__inst0)
-}
-
-// homeClosed invokes the OnClosed callback on the #home widget; for tests.
-func (m *Model) homeClosed() {
-	if m.home.OnClosed != nil {
-		m.home.OnClosed()
-	}
-}
-
-// homeVisible invokes the OnVisible callback on the #home widget; for tests.
-func (m *Model) homeVisible(visible bool) {
-	if cb := m.home.OnVisible; cb != nil {
-		m.home.OnVisible = nil
-		cb(visible)
-		m.home.OnVisible = cb
-	}
+	m.__n0.SetVisible(m.visible__inst0)
 }
 
 func (m *Model) Visible__inst0() bool {
@@ -819,110 +805,110 @@ func (m *Model) SetVisible__inst0(v bool) {
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.home.Container
+		return m.__n0.Container
 	}
 	m.__built = true
-	m.home = fynelayout.NewToplevel()
-	m.home.SetTitle("doc")
-	m.home.SetVisible(m.visible__inst0)
-	m.home.OnClosed = m.home_closed_handler
-	m.home.OnVisible = m.home_visible_handler
-	m.__n0 = fynelayout.NewVBox()
-	m.__n1 = fynetext.NewFlow()
-	m.__n1__box = fynelayout.NewBox(m.__n1)
-	m.__n1__box.SetLook(fynelayout.Look{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, TextSize: 32.0, Bold: true})
-	m.__n2 = fynetext.NewSpan(fynetext.Style())
-	m.__n2.SetText("Title")
-	m.__n1.Add(m.__n2)
-	m.__n0.Add(m.__n1__box)
-	m.__n3 = fynetext.NewFlow()
-	m.__n4 = fynetext.NewSpan(fynetext.Style())
-	m.__n4.SetText("a < b & \"c\"  two spaces\nand a newline")
-	m.__n3.Add(m.__n4)
-	m.__n0.Add(m.__n3)
-	m.__n5 = fynetext.NewFlow()
-	m.__n6 = fynetext.NewSpan(fynetext.Style().WithMono())
-	m.__n7 = fynetext.NewSpan(fynetext.Style())
-	m.__n7.SetHref("https://example.com/?a=1&b=2")
+	m.__n0 = fynelayout.NewToplevel()
+	m.__n0.SetTitle("doc")
+	m.__n0.SetVisible(m.visible__inst0)
+	m.__n0.OnClosed = m.__n0_closed_handler
+	m.__n0.OnVisible = m.__n0_visible_handler
+	m.__n1 = fynelayout.NewVBox()
+	m.__n2 = fynetext.NewFlow()
+	m.__n2__box = fynelayout.NewBox(m.__n2)
+	m.__n2__box.SetLook(fynelayout.Look{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, TextSize: 32.0, Bold: true})
+	m.__n3 = fynetext.NewSpan(fynetext.Style())
+	m.__n3.SetText("Title")
+	m.__n2.Add(m.__n3)
+	m.__n1.Add(m.__n2__box)
+	m.__n4 = fynetext.NewFlow()
+	m.__n5 = fynetext.NewSpan(fynetext.Style())
+	m.__n5.SetText("a < b & \"c\"  two spaces\nand a newline")
+	m.__n4.Add(m.__n5)
+	m.__n1.Add(m.__n4)
+	m.__n6 = fynetext.NewFlow()
+	m.__n7 = fynetext.NewSpan(fynetext.Style().WithMono())
 	m.__n8 = fynetext.NewSpan(fynetext.Style())
-	m.__n8.SetText("mono link")
+	m.__n8.SetHref("https://example.com/?a=1&b=2")
+	m.__n9 = fynetext.NewSpan(fynetext.Style())
+	m.__n9.SetText("mono link")
+	m.__n8.Add(m.__n9)
 	m.__n7.Add(m.__n8)
 	m.__n6.Add(m.__n7)
-	m.__n5.Add(m.__n6)
-	m.__n9 = fynetext.NewSpan(fynetext.Style())
-	m.__n9.SetHref("https://example.com/")
-	m.__n10 = fynetext.NewSpan(fynetext.Style().WithMono())
-	m.__n11 = fynetext.NewSpan(fynetext.Style())
-	m.__n11.SetText("link mono")
+	m.__n10 = fynetext.NewSpan(fynetext.Style())
+	m.__n10.SetHref("https://example.com/")
+	m.__n11 = fynetext.NewSpan(fynetext.Style().WithMono())
+	m.__n12 = fynetext.NewSpan(fynetext.Style())
+	m.__n12.SetText("link mono")
+	m.__n11.Add(m.__n12)
 	m.__n10.Add(m.__n11)
-	m.__n9.Add(m.__n10)
-	m.__n5.Add(m.__n9)
-	m.__n0.Add(m.__n5)
-	m.__n12 = fynetext.NewFlow()
-	m.__n12__box = fynelayout.NewBox(m.__n12)
-	m.__n12__box.SetLook(fynelayout.Look{PaddingTop: 12.0, PaddingRight: 12.0, PaddingBottom: 12.0, PaddingLeft: 12.0, Fill: color.NRGBA{R: 245, G: 245, B: 245, A: 255}, Stroke: color.NRGBA{}, Radius: 4.0, TextColor: color.NRGBA{}})
-	m.__n13 = fynetext.NewSpan(fynetext.Style().WithMono())
-	m.__n14 = fynetext.NewSpan(fynetext.Style().WithToken("keyword"))
-	m.__n15 = fynetext.NewSpan(fynetext.Style())
-	m.__n15.SetText("func")
-	m.__n14.Add(m.__n15)
-	m.__n13.Add(m.__n14)
+	m.__n6.Add(m.__n10)
+	m.__n1.Add(m.__n6)
+	m.__n13 = fynetext.NewFlow()
+	m.__n13__box = fynelayout.NewBox(m.__n13)
+	m.__n13__box.SetLook(fynelayout.Look{PaddingTop: 12.0, PaddingRight: 12.0, PaddingBottom: 12.0, PaddingLeft: 12.0, Fill: color.NRGBA{R: 245, G: 245, B: 245, A: 255}, Stroke: color.NRGBA{}, Radius: 4.0, TextColor: color.NRGBA{}})
+	m.__n14 = fynetext.NewSpan(fynetext.Style().WithMono())
+	m.__n15 = fynetext.NewSpan(fynetext.Style().WithToken("keyword"))
 	m.__n16 = fynetext.NewSpan(fynetext.Style())
-	m.__n16.SetText(" ")
-	m.__n13.Add(m.__n16)
-	m.__n17 = fynetext.NewSpan(fynetext.Style().WithToken("function"))
-	m.__n18 = fynetext.NewSpan(fynetext.Style())
-	m.__n18.SetText("main")
-	m.__n17.Add(m.__n18)
-	m.__n13.Add(m.__n17)
-	m.__n12.Add(m.__n13)
-	m.__n0.Add(m.__n12__box)
-	m.__n19 = fynetext.NewFlow()
-	m.__n20 = fynetext.NewSpan(fynetext.Style().WithUnderline())
-	m.__n21 = fynetext.NewSpan(fynetext.Style().WithStrike())
-	m.__n22 = fynetext.NewSpan(fynetext.Style().WithItalic())
-	m.__n23 = fynetext.NewSpan(fynetext.Style())
-	m.__n23.SetText("all three")
+	m.__n16.SetText("func")
+	m.__n15.Add(m.__n16)
+	m.__n14.Add(m.__n15)
+	m.__n17 = fynetext.NewSpan(fynetext.Style())
+	m.__n17.SetText(" ")
+	m.__n14.Add(m.__n17)
+	m.__n18 = fynetext.NewSpan(fynetext.Style().WithToken("function"))
+	m.__n19 = fynetext.NewSpan(fynetext.Style())
+	m.__n19.SetText("main")
+	m.__n18.Add(m.__n19)
+	m.__n14.Add(m.__n18)
+	m.__n13.Add(m.__n14)
+	m.__n1.Add(m.__n13__box)
+	m.__n20 = fynetext.NewFlow()
+	m.__n21 = fynetext.NewSpan(fynetext.Style().WithUnderline())
+	m.__n22 = fynetext.NewSpan(fynetext.Style().WithStrike())
+	m.__n23 = fynetext.NewSpan(fynetext.Style().WithItalic())
+	m.__n24 = fynetext.NewSpan(fynetext.Style())
+	m.__n24.SetText("all three")
+	m.__n23.Add(m.__n24)
 	m.__n22.Add(m.__n23)
 	m.__n21.Add(m.__n22)
 	m.__n20.Add(m.__n21)
-	m.__n19.Add(m.__n20)
-	m.__n0.Add(m.__n19)
-	m.__n24 = fynetext.NewFlow()
-	m.__n25 = fynetext.NewSpan(fynetext.Style())
-	m.__n25.SetText("before ")
-	m.__n24.Add(m.__n25)
+	m.__n1.Add(m.__n20)
+	m.__n25 = fynetext.NewFlow()
 	m.__n26 = fynetext.NewSpan(fynetext.Style())
-	m.__n26.SetText("[an \"icon\" & more]")
-	m.__n24.Add(m.__n26)
+	m.__n26.SetText("before ")
+	m.__n25.Add(m.__n26)
 	m.__n27 = fynetext.NewSpan(fynetext.Style())
-	m.__n27.SetText(" after")
-	m.__n24.Add(m.__n27)
-	m.__n0.Add(m.__n24)
-	m.__n28 = fynetext.NewFlow()
-	m.__n29 = fynetext.NewSpan(fynetext.Style().WithRGBA(51, 102, 153, 0).WithSize(20).WithBold())
-	m.__n30 = fynetext.NewSpan(fynetext.Style())
-	m.__n30.SetText("a styled run")
+	m.__n27.SetText("[an \"icon\" & more]")
+	m.__n25.Add(m.__n27)
+	m.__n28 = fynetext.NewSpan(fynetext.Style())
+	m.__n28.SetText(" after")
+	m.__n25.Add(m.__n28)
+	m.__n1.Add(m.__n25)
+	m.__n29 = fynetext.NewFlow()
+	m.__n30 = fynetext.NewSpan(fynetext.Style().WithRGBA(51, 102, 153, 0).WithSize(20).WithBold())
+	m.__n31 = fynetext.NewSpan(fynetext.Style())
+	m.__n31.SetText("a styled run")
+	m.__n30.Add(m.__n31)
 	m.__n29.Add(m.__n30)
-	m.__n28.Add(m.__n29)
-	m.__n0.Add(m.__n28)
-	m.__n31 = fynetext.NewFlow()
-	m.__n31__box = fynelayout.NewBox(m.__n31)
-	m.__n31__box.SetLook(fynelayout.Look{PaddingLeft: 12.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, Italic: true})
-	m.__n32 = fynetext.NewSpan(fynetext.Style())
-	m.__n32.SetText("quoted")
-	m.__n31.Add(m.__n32)
-	m.__n0.Add(m.__n31__box)
-	m.__n33 = fynetext.NewFlow()
-	m.__n33__box = fynelayout.NewBox(m.__n33)
-	m.__n33__box.SetLook(fynelayout.Look{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{R: 102, G: 102, B: 102, A: 255}, TextSize: 13.0})
-	m.__n34 = fynetext.NewSpan(fynetext.Style())
-	m.__n34.SetText("a caption")
-	m.__n33.Add(m.__n34)
-	m.__n0.Add(m.__n33__box)
-	m.home.Add(m.__n0)
-	fynelayout.AppAttach(m.home)
-	return m.home.Container
+	m.__n1.Add(m.__n29)
+	m.__n32 = fynetext.NewFlow()
+	m.__n32__box = fynelayout.NewBox(m.__n32)
+	m.__n32__box.SetLook(fynelayout.Look{PaddingLeft: 12.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, Italic: true})
+	m.__n33 = fynetext.NewSpan(fynetext.Style())
+	m.__n33.SetText("quoted")
+	m.__n32.Add(m.__n33)
+	m.__n1.Add(m.__n32__box)
+	m.__n34 = fynetext.NewFlow()
+	m.__n34__box = fynelayout.NewBox(m.__n34)
+	m.__n34__box.SetLook(fynelayout.Look{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{R: 102, G: 102, B: 102, A: 255}, TextSize: 13.0})
+	m.__n35 = fynetext.NewSpan(fynetext.Style())
+	m.__n35.SetText("a caption")
+	m.__n34.Add(m.__n35)
+	m.__n1.Add(m.__n34__box)
+	m.__n0.Add(m.__n1)
+	fynelayout.AppAttach(m.__n0)
+	return m.__n0.Container
 }
 
 func main() {
@@ -1141,7 +1127,6 @@ type snglState struct {
 	_heard         _HeardState
 	_holding       bool
 	_started       bool
-	home           cgo.Widget
 	__n0           cgo.Widget
 	__n1           cgo.Widget
 	__n2           cgo.Widget
@@ -1177,6 +1162,7 @@ type snglState struct {
 	__n32          cgo.Widget
 	__n33          cgo.Widget
 	__n34          cgo.Widget
+	__n35          cgo.Widget
 }
 
 var m = &snglState{}
@@ -3875,9 +3861,9 @@ func __after_sngl_platform_gtk4__toplevelAttach() {
 	return
 }
 
-func Home_visible_handler(__visible bool) {
+func __n0_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
-	_rtToplevelSetVisible(m.home, m.visible__inst0)
+	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
 }
 
 func snglInit() {
@@ -3891,117 +3877,117 @@ func snglInit() {
 }
 
 func snglBuild() {
-	m.home = _rtToplevelNew()
-	_rtToplevelSetTitle(m.home, "doc")
-	_rtToplevelSetVisible(m.home, m.visible__inst0)
-	_rtToplevelOnVisible(m.home, Home_visible_handler)
-	m.__n0 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
-	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(m.__n0)), cgo.CGtkOrientation(1))
-	_applyLook(m.__n0, Look{Spaced: true, Spacing: 6})
-	m.__n1 = _rtFlowNew()
-	_applyLook(m.__n1, Look{Css: "font-size: 32px; font-weight: bold; "})
-	m.__n2 = _rtSpanNew()
-	_rtSpanWords(m.__n2, "Title")
-	_spanInsert(m.__n1, m.__n2, nil)
-	_rtBoxAppend(m.__n0, m.__n1)
-	m.__n3 = _rtFlowNew()
-	_applyLook(m.__n3, Look{})
-	m.__n4 = _rtSpanNew()
-	_rtSpanWords(m.__n4, "a < b & \"c\"  two spaces\nand a newline")
-	_spanInsert(m.__n3, m.__n4, nil)
-	_rtBoxAppend(m.__n0, m.__n3)
-	m.__n5 = _rtFlowNew()
-	_applyLook(m.__n5, Look{})
-	m.__n6 = _rtSpanNew()
-	_rtSpanStyle(m.__n6, 0, 0, 0, 0, 0.0, int(slices.Index([]string{"inherit", "normal", "bold", "lighter", "bolder"}, "inherit")), int(slices.Index([]string{"inherit", "normal", "italic", "oblique"}, "inherit")), false, false, "monospace")
+	m.__n0 = _rtToplevelNew()
+	_rtToplevelSetTitle(m.__n0, "doc")
+	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
+	_rtToplevelOnVisible(m.__n0, __n0_visible_handler)
+	m.__n1 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
+	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(m.__n1)), cgo.CGtkOrientation(1))
+	_applyLook(m.__n1, Look{Spaced: true, Spacing: 6})
+	m.__n2 = _rtFlowNew()
+	_applyLook(m.__n2, Look{Css: "font-size: 32px; font-weight: bold; "})
+	m.__n3 = _rtSpanNew()
+	_rtSpanWords(m.__n3, "Title")
+	_spanInsert(m.__n2, m.__n3, nil)
+	_rtBoxAppend(m.__n1, m.__n2)
+	m.__n4 = _rtFlowNew()
+	_applyLook(m.__n4, Look{})
+	m.__n5 = _rtSpanNew()
+	_rtSpanWords(m.__n5, "a < b & \"c\"  two spaces\nand a newline")
+	_spanInsert(m.__n4, m.__n5, nil)
+	_rtBoxAppend(m.__n1, m.__n4)
+	m.__n6 = _rtFlowNew()
+	_applyLook(m.__n6, Look{})
 	m.__n7 = _rtSpanNew()
-	_rtSpanHref(m.__n7, "https://example.com/?a=1&b=2")
+	_rtSpanStyle(m.__n7, 0, 0, 0, 0, 0.0, int(slices.Index([]string{"inherit", "normal", "bold", "lighter", "bolder"}, "inherit")), int(slices.Index([]string{"inherit", "normal", "italic", "oblique"}, "inherit")), false, false, "monospace")
 	m.__n8 = _rtSpanNew()
-	_rtSpanWords(m.__n8, "mono link")
+	_rtSpanHref(m.__n8, "https://example.com/?a=1&b=2")
+	m.__n9 = _rtSpanNew()
+	_rtSpanWords(m.__n9, "mono link")
+	_spanInsert(m.__n8, m.__n9, nil)
 	_spanInsert(m.__n7, m.__n8, nil)
 	_spanInsert(m.__n6, m.__n7, nil)
-	_spanInsert(m.__n5, m.__n6, nil)
-	m.__n9 = _rtSpanNew()
-	_rtSpanHref(m.__n9, "https://example.com/")
 	m.__n10 = _rtSpanNew()
-	_rtSpanStyle(m.__n10, 0, 0, 0, 0, 0.0, int(slices.Index([]string{"inherit", "normal", "bold", "lighter", "bolder"}, "inherit")), int(slices.Index([]string{"inherit", "normal", "italic", "oblique"}, "inherit")), false, false, "monospace")
+	_rtSpanHref(m.__n10, "https://example.com/")
 	m.__n11 = _rtSpanNew()
-	_rtSpanWords(m.__n11, "link mono")
+	_rtSpanStyle(m.__n11, 0, 0, 0, 0, 0.0, int(slices.Index([]string{"inherit", "normal", "bold", "lighter", "bolder"}, "inherit")), int(slices.Index([]string{"inherit", "normal", "italic", "oblique"}, "inherit")), false, false, "monospace")
+	m.__n12 = _rtSpanNew()
+	_rtSpanWords(m.__n12, "link mono")
+	_spanInsert(m.__n11, m.__n12, nil)
 	_spanInsert(m.__n10, m.__n11, nil)
-	_spanInsert(m.__n9, m.__n10, nil)
-	_spanInsert(m.__n5, m.__n9, nil)
-	_rtBoxAppend(m.__n0, m.__n5)
-	m.__n12 = _rtFlowNew()
-	_applyLook(m.__n12, Look{Css: "padding-top: 12px; padding-right: 12px; padding-bottom: 12px; padding-left: 12px; background: #f5f5f5; border-radius: 4px; "})
-	m.__n13 = _rtSpanNew()
-	_rtSpanStyle(m.__n13, 0, 0, 0, 0, 0.0, int(slices.Index([]string{"inherit", "normal", "bold", "lighter", "bolder"}, "inherit")), int(slices.Index([]string{"inherit", "normal", "italic", "oblique"}, "inherit")), false, false, "monospace")
+	_spanInsert(m.__n6, m.__n10, nil)
+	_rtBoxAppend(m.__n1, m.__n6)
+	m.__n13 = _rtFlowNew()
+	_applyLook(m.__n13, Look{Css: "padding-top: 12px; padding-right: 12px; padding-bottom: 12px; padding-left: 12px; background: #f5f5f5; border-radius: 4px; "})
 	m.__n14 = _rtSpanNew()
-	_rtSpanStyle(m.__n14, 207, 34, 46, 255, 0.0, int(slices.Index([]string{"inherit", "normal", "bold", "lighter", "bolder"}, "inherit")), int(slices.Index([]string{"inherit", "normal", "italic", "oblique"}, "inherit")), false, false, "")
+	_rtSpanStyle(m.__n14, 0, 0, 0, 0, 0.0, int(slices.Index([]string{"inherit", "normal", "bold", "lighter", "bolder"}, "inherit")), int(slices.Index([]string{"inherit", "normal", "italic", "oblique"}, "inherit")), false, false, "monospace")
 	m.__n15 = _rtSpanNew()
-	_rtSpanWords(m.__n15, "func")
-	_spanInsert(m.__n14, m.__n15, nil)
-	_spanInsert(m.__n13, m.__n14, nil)
+	_rtSpanStyle(m.__n15, 207, 34, 46, 255, 0.0, int(slices.Index([]string{"inherit", "normal", "bold", "lighter", "bolder"}, "inherit")), int(slices.Index([]string{"inherit", "normal", "italic", "oblique"}, "inherit")), false, false, "")
 	m.__n16 = _rtSpanNew()
-	_rtSpanWords(m.__n16, " ")
-	_spanInsert(m.__n13, m.__n16, nil)
+	_rtSpanWords(m.__n16, "func")
+	_spanInsert(m.__n15, m.__n16, nil)
+	_spanInsert(m.__n14, m.__n15, nil)
 	m.__n17 = _rtSpanNew()
-	_rtSpanStyle(m.__n17, 130, 80, 223, 255, 0.0, int(slices.Index([]string{"inherit", "normal", "bold", "lighter", "bolder"}, "inherit")), int(slices.Index([]string{"inherit", "normal", "italic", "oblique"}, "inherit")), false, false, "")
+	_rtSpanWords(m.__n17, " ")
+	_spanInsert(m.__n14, m.__n17, nil)
 	m.__n18 = _rtSpanNew()
-	_rtSpanWords(m.__n18, "main")
-	_spanInsert(m.__n17, m.__n18, nil)
-	_spanInsert(m.__n13, m.__n17, nil)
-	_spanInsert(m.__n12, m.__n13, nil)
-	_rtBoxAppend(m.__n0, m.__n12)
-	m.__n19 = _rtFlowNew()
-	_applyLook(m.__n19, Look{})
-	m.__n20 = _rtSpanNew()
-	_rtSpanStyle(m.__n20, 0, 0, 0, 0, 0.0, int(slices.Index([]string{"inherit", "normal", "bold", "lighter", "bolder"}, "inherit")), int(slices.Index([]string{"inherit", "normal", "italic", "oblique"}, "inherit")), true, false, "")
+	_rtSpanStyle(m.__n18, 130, 80, 223, 255, 0.0, int(slices.Index([]string{"inherit", "normal", "bold", "lighter", "bolder"}, "inherit")), int(slices.Index([]string{"inherit", "normal", "italic", "oblique"}, "inherit")), false, false, "")
+	m.__n19 = _rtSpanNew()
+	_rtSpanWords(m.__n19, "main")
+	_spanInsert(m.__n18, m.__n19, nil)
+	_spanInsert(m.__n14, m.__n18, nil)
+	_spanInsert(m.__n13, m.__n14, nil)
+	_rtBoxAppend(m.__n1, m.__n13)
+	m.__n20 = _rtFlowNew()
+	_applyLook(m.__n20, Look{})
 	m.__n21 = _rtSpanNew()
-	_rtSpanStyle(m.__n21, 0, 0, 0, 0, 0.0, int(slices.Index([]string{"inherit", "normal", "bold", "lighter", "bolder"}, "inherit")), int(slices.Index([]string{"inherit", "normal", "italic", "oblique"}, "inherit")), false, true, "")
+	_rtSpanStyle(m.__n21, 0, 0, 0, 0, 0.0, int(slices.Index([]string{"inherit", "normal", "bold", "lighter", "bolder"}, "inherit")), int(slices.Index([]string{"inherit", "normal", "italic", "oblique"}, "inherit")), true, false, "")
 	m.__n22 = _rtSpanNew()
-	_rtSpanStyle(m.__n22, 0, 0, 0, 0, 0.0, int(slices.Index([]string{"inherit", "normal", "bold", "lighter", "bolder"}, "inherit")), int(slices.Index([]string{"inherit", "normal", "italic", "oblique"}, "italic")), false, false, "")
+	_rtSpanStyle(m.__n22, 0, 0, 0, 0, 0.0, int(slices.Index([]string{"inherit", "normal", "bold", "lighter", "bolder"}, "inherit")), int(slices.Index([]string{"inherit", "normal", "italic", "oblique"}, "inherit")), false, true, "")
 	m.__n23 = _rtSpanNew()
-	_rtSpanWords(m.__n23, "all three")
+	_rtSpanStyle(m.__n23, 0, 0, 0, 0, 0.0, int(slices.Index([]string{"inherit", "normal", "bold", "lighter", "bolder"}, "inherit")), int(slices.Index([]string{"inherit", "normal", "italic", "oblique"}, "italic")), false, false, "")
+	m.__n24 = _rtSpanNew()
+	_rtSpanWords(m.__n24, "all three")
+	_spanInsert(m.__n23, m.__n24, nil)
 	_spanInsert(m.__n22, m.__n23, nil)
 	_spanInsert(m.__n21, m.__n22, nil)
 	_spanInsert(m.__n20, m.__n21, nil)
-	_spanInsert(m.__n19, m.__n20, nil)
-	_rtBoxAppend(m.__n0, m.__n19)
-	m.__n24 = _rtFlowNew()
-	_applyLook(m.__n24, Look{})
-	m.__n25 = _rtSpanNew()
-	_rtSpanWords(m.__n25, "before ")
-	_spanInsert(m.__n24, m.__n25, nil)
+	_rtBoxAppend(m.__n1, m.__n20)
+	m.__n25 = _rtFlowNew()
+	_applyLook(m.__n25, Look{})
 	m.__n26 = _rtSpanNew()
-	_rtSpanWords(m.__n26, "[an \"icon\" & more]")
-	_spanInsert(m.__n24, m.__n26, nil)
+	_rtSpanWords(m.__n26, "before ")
+	_spanInsert(m.__n25, m.__n26, nil)
 	m.__n27 = _rtSpanNew()
-	_rtSpanWords(m.__n27, " after")
-	_spanInsert(m.__n24, m.__n27, nil)
-	_rtBoxAppend(m.__n0, m.__n24)
-	m.__n28 = _rtFlowNew()
-	_applyLook(m.__n28, Look{})
-	m.__n29 = _rtSpanNew()
-	_rtSpanStyle(m.__n29, 51, 102, 153, 255, 20.0, int(slices.Index([]string{"inherit", "normal", "bold", "lighter", "bolder"}, "bold")), int(slices.Index([]string{"inherit", "normal", "italic", "oblique"}, "inherit")), false, false, "")
+	_rtSpanWords(m.__n27, "[an \"icon\" & more]")
+	_spanInsert(m.__n25, m.__n27, nil)
+	m.__n28 = _rtSpanNew()
+	_rtSpanWords(m.__n28, " after")
+	_spanInsert(m.__n25, m.__n28, nil)
+	_rtBoxAppend(m.__n1, m.__n25)
+	m.__n29 = _rtFlowNew()
+	_applyLook(m.__n29, Look{})
 	m.__n30 = _rtSpanNew()
-	_rtSpanWords(m.__n30, "a styled run")
+	_rtSpanStyle(m.__n30, 51, 102, 153, 255, 20.0, int(slices.Index([]string{"inherit", "normal", "bold", "lighter", "bolder"}, "bold")), int(slices.Index([]string{"inherit", "normal", "italic", "oblique"}, "inherit")), false, false, "")
+	m.__n31 = _rtSpanNew()
+	_rtSpanWords(m.__n31, "a styled run")
+	_spanInsert(m.__n30, m.__n31, nil)
 	_spanInsert(m.__n29, m.__n30, nil)
-	_spanInsert(m.__n28, m.__n29, nil)
-	_rtBoxAppend(m.__n0, m.__n28)
-	m.__n31 = _rtFlowNew()
-	_applyLook(m.__n31, Look{Css: "padding-left: 12px; font-style: italic; border-left: 3px solid #CCCCCC; "})
-	m.__n32 = _rtSpanNew()
-	_rtSpanWords(m.__n32, "quoted")
-	_spanInsert(m.__n31, m.__n32, nil)
-	_rtBoxAppend(m.__n0, m.__n31)
-	m.__n33 = _rtFlowNew()
-	_applyLook(m.__n33, Look{Css: "color: #666666; font-size: 13px; "})
-	m.__n34 = _rtSpanNew()
-	_rtSpanWords(m.__n34, "a caption")
-	_spanInsert(m.__n33, m.__n34, nil)
-	_rtBoxAppend(m.__n0, m.__n33)
-	_rtBoxAppend(m.home, m.__n0)
-	_appAttach(m.home)
+	_rtBoxAppend(m.__n1, m.__n29)
+	m.__n32 = _rtFlowNew()
+	_applyLook(m.__n32, Look{Css: "padding-left: 12px; font-style: italic; border-left: 3px solid #CCCCCC; "})
+	m.__n33 = _rtSpanNew()
+	_rtSpanWords(m.__n33, "quoted")
+	_spanInsert(m.__n32, m.__n33, nil)
+	_rtBoxAppend(m.__n1, m.__n32)
+	m.__n34 = _rtFlowNew()
+	_applyLook(m.__n34, Look{Css: "color: #666666; font-size: 13px; "})
+	m.__n35 = _rtSpanNew()
+	_rtSpanWords(m.__n35, "a caption")
+	_spanInsert(m.__n34, m.__n35, nil)
+	_rtBoxAppend(m.__n1, m.__n34)
+	_rtBoxAppend(m.__n0, m.__n1)
+	_appAttach(m.__n0)
 }
 
 func snglTeardown() {
@@ -4078,11 +4064,11 @@ import (
 // Handler returns an http.Handler wired with every route.
 func Handler() http.Handler {
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /", handleHome)
+	mux.HandleFunc("GET /", handleIndex)
 	return mux
 }
 
-func handleHome(__w http.ResponseWriter, _ *http.Request) {
+func handleIndex(__w http.ResponseWriter, _ *http.Request) {
 	__w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	__w.Write([]byte("<!-- Code generated by sngl (html) from doc.sngl; DO NOT EDIT. -->\n\n<!DOCTYPE html>\n<html><head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>doc</title>\n  <style>\n* { margin: 0; padding: 0; box-sizing: border-box; }\nbody { font-family: system-ui, sans-serif; }\n  </style>\n</head><body>\n\n<div style=\"display:flex;flex-direction:column\">\n  <h1 style=\"margin:0px;font-size:32px;font-weight:bold;white-space:pre-wrap\"><span>Title</span></h1>\n  <p style=\"margin:0px;white-space:pre-wrap\"><span>a &lt; b &amp; &#34;c&#34;  two spaces\nand a newline</span></p>\n  <p style=\"margin:0px;white-space:pre-wrap\"><code><a href=\"https://example.com/?a=1&amp;b=2\"><span>mono link</span></a></code><a href=\"https://example.com/\"><code><span>link mono</span></code></a></p>\n  <pre class=\"sngl-code\" style=\"margin:0px;white-space:pre-wrap\"><code><span class=\"sngl-tok-keyword\"><span>func</span></span><span> </span><span class=\"sngl-tok-function\"><span>main</span></span></code></pre>\n  <p style=\"margin:0px;white-space:pre-wrap\"><u><s><em><span>all three</span></em></s></u></p>\n  <p style=\"margin:0px;white-space:pre-wrap\"><span>before </span><span class=\"sngl-image sngl-image-contain\" style=\"display:inline-block\" aria-label=\"an &#34;icon&#34; &amp; more\" role=\"img\"><img alt=\"\" src=\"/icon.png\"/></span><span> after</span></p>\n  <p style=\"margin:0px;white-space:pre-wrap\"><span style=\"color:#336699;font-size:20px;font-weight:bold\"><span>a styled run</span></span></p>\n  <blockquote style=\"margin:0px;padding-left:12px;font-style:italic;white-space:pre-wrap;border-left:3px solid #CCCCCC\"><span>quoted</span></blockquote>\n  <figcaption style=\"margin:0px;color:#666666;font-size:13px;white-space:pre-wrap\"><span>a caption</span></figcaption>\n</div>\n<style>\n:where(.sngl-code) { padding:12px;color:#1f2328;background-color:#f5f5f5;border-radius:4px }\n@media (prefers-color-scheme: dark) { :where(.sngl-code) { color:#e6edf3;background-color:#161b22 } }\n:where(.sngl-tok-keyword) { color:#cf222e }\n@media (prefers-color-scheme: dark) { :where(.sngl-tok-keyword) { color:#ff7b72 } }\n:where(.sngl-tok-function) { color:#8250df }\n@media (prefers-color-scheme: dark) { :where(.sngl-tok-function) { color:#d2a8ff } }\n.sngl-image { overflow: hidden; }\n.sngl-image img { display: block; width: 100%; height: 100%; object-fit: contain; }\n.sngl-image-cover img { object-fit: cover; }\n.sngl-image-fill img { object-fit: fill; }\n.sngl-image-none img { object-fit: none; }\n.sngl-image-scaleDown img { object-fit: scale-down; }\n</style>\n\n<script>\n(() => {\n  // sngl-entry.js\n  var state = { visible__inst0: true };\n})();\n</script>\n</body></html>\n"))
 }
@@ -4646,11 +4632,11 @@ and a newline</span></p>
 -- run/go/bubbletea --
 pass sha256:01a4392e4016978d10b81965fb35f4c4
 -- run/go/fyne --
-pass sha256:e7891230da2a62cbef7be5109b806b10
+pass sha256:4c8dad14dddda44e5f9dfe7af62cabb1
 -- run/go/gtk4 --
-pass sha256:bb1b8f9edbd2035f232347c6bfa7740f
+pass sha256:81a4c59af4a4d312b2207c374c9dd173
 -- run/go/html --
-pass sha256:53ed55b98b2e38eca4b42793a849bc0a
+pass sha256:ff3ee7ae0bdef39c4e7530e5952a41f4
 -- run/kotlin/android --
 pass sha256:997b4d1f462583b73e396fdd36b1eda7
 -- run/none/html --

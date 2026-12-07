@@ -6,20 +6,10 @@ same in all three, which is why no language carries a hook for them.
 
 deny out/go/bubbletea/model.go `range` -- there is no iterable in this program, so a range clause could only be a sequence the codegen invented
 
+targets bubbletea html android
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 component main node {
     var n = 6
@@ -44,7 +34,7 @@ component main node {
     text(value=string(total))
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

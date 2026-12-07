@@ -1067,7 +1067,7 @@ func (gc *GoIRContext) evalIdent(n *ir.Ident) string {
 		_, kind := gc.Ctx.Resolve(name)
 		v, _ := n.Sym.In(gc.Ctx.Pkg).(*ir.Var)
 		// A var the package holds is that var whatever else the name is: an
-		// import's alias, `#c` beside sngl:x/c's `c`, a test's instance `c`,
+		// import's alias, `#c` beside sngl:language/c's `c`, a test's instance `c`,
 		// whose reads placement made the program's, and a render slot's
 		// `parent` beside a component's var of the name.
 		if v != nil && !v.IsConst && gc.Ctx.Pkg != nil && slices.Contains(gc.Ctx.Pkg.Vars, v) {

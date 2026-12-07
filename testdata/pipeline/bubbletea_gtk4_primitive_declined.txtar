@@ -2,18 +2,14 @@ A gtk4 primitive is gtk4's own widget, which bubbletea declares no
 implementation of: the build declines it, at the node that renders it, which
 the decline did not name.
 
-declines: main.sngl:11:21: component "GtkCalendar" is gtk4's platform primitive (#[intrinsic("gtk4:GtkCalendar")])
+declines: main.sngl:5:21: component "GtkCalendar" is gtk4's platform primitive (#[intrinsic("gtk4:GtkCalendar")])
+
+targets bubbletea
 
 -- main.sngl --
 import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 
-output {
-    go {
-        bubbletea
-    }
-}
-
-ui.window {
+ui.app {
     gtk4.GtkCalendar()
 }

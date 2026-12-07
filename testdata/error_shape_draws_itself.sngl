@@ -24,7 +24,7 @@ component pong(n int) draw.shape {
     ping(n=n) // ERROR(check) "shape pong draws itself"
 }
 
-ui.window {
+ui.app {
     draw.canvas(width=10px, height=10px) {
         nest(n=depth)
         ping(n=depth)

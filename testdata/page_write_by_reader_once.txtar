@@ -4,16 +4,11 @@ instance reading `shown`, so its write runs none of its own updates beside
 the refresh. Before, each was updated by the write's own updates and again
 through the page (design/instances.md, *An instance reaches the page through
 what holds it*).
+
+targets fyne gtk4 html
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    none { html }
-    go {
-        fyne
-        gtk4
-    }
-}
 
 var shown = false
 
@@ -31,7 +26,7 @@ component flip(n int) ui.node {
     }
 }
 
-ui.window {
+ui.app {
     ui.vbox {
         ui.text(value="{shown}")
         for var i = [1, 2] {

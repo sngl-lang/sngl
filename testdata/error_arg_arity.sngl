@@ -6,5 +6,5 @@ func test() {
     var x = add(1) // ERROR(check) "missing required argument"
 }
 
-window {
+app {
 }

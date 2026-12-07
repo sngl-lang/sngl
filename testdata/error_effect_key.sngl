@@ -76,6 +76,6 @@ component keys node {
     keyed(k=xs) // ERROR(check) "component keyed keys an effect on a value this call binds to list[int]"
 }
 
-window {
+app {
     main
 }

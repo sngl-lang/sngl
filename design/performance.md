@@ -28,7 +28,7 @@ targets in parallel) is not a saving.
   and is tuned to one machine besides.
 - **The docs site (`go tool docsgen`) is the stress case**: one html build
   writing ~1200 files, where per-page costs dominate. Its compile step is
-  `sngl generate --allow-eval=go:duckfam.us/sngl/docs --allow-eval=go:duckfam.us/sngl/docs/lookup --platform html --lang none website.sngl` once `internal/playground/assets/sngl.wasm.gz` is
+  `sngl generate --allow-eval=go:duckfam.us/sngl/docs --allow-eval=go:duckfam.us/sngl/docs/lookup website.sngl` once `internal/playground/assets/sngl.wasm.gz` is
   staged.
 - **What another process produces is SNGL, and it is stored.** A step
   whose output the compiler reads but did not write -- the compile-time
@@ -82,12 +82,12 @@ targets in parallel) is not a saving.
   target (`ir.ClonePackageFor`): the passes still write a declaration where
   it stands, so a build must own what it might write.
 - **Reach is the target's, or a build copies another target's library.** A
-  program's output blocks name every target's platform component, and the
+  program's outputs name every target's platform component, and the
   target's overlay overrides components of packages the program may never
-  import. Reach followed all the output blocks, and installing an override
+  import. Reach followed all the outputs, and installing an override
   asked for its declaration: an html build copied gtk4's library, and every
   build the navigation, markup and canvas libraries, for the optimizer to
-  drop. A build holds its own output block (`target.builds`) and installs no
+  drop. A build holds its own output (`target.builds`) and installs no
   override of what it does not reach. That was over a quarter of the golden
   suite's time (76s to 54s). It was found by comparing what each build copied with what it held
   when it ended, which is the measurement to repeat before guessing where a

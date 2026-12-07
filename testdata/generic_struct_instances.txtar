@@ -9,20 +9,10 @@ deny out/go/bubbletea/model.go `\bany\b` -- no field is erased
 deny out/kotlin/android/MainScreen.kt `\bAny\b` -- no field is erased
 deny out/none/html/index.html `__int` -- JavaScript keeps the one generic struct
 
+targets bubbletea html android
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    none {
-        html
-    }
-    go {
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-}
 
 struct Box[T any] {
     value T
@@ -41,7 +31,7 @@ var box = Box[int]{value=2}
 var label Box[string] = {value="a"}
 var nested = Box[Box[int]]{value=Box[int]{value=3}}
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value="{box.value + 1} {box.get() * 2} {label.get()} {nested.value.value}")
     ui.button(text="go", @click {
         box = Box[int]{value=n}

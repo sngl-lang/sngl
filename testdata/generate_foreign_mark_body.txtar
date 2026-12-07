@@ -11,15 +11,12 @@ import has no body here at all.
 The call passes the `"dark"` the provider around `Toolbar` sets, since a
 function reads the provider its caller runs under
 (testdata/context_read_in_user_func.txtar).
+
+targets bubbletea
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:macro"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 component var theme = "light"
 
@@ -32,7 +29,7 @@ component Toolbar node {
     text(value=label())
 }
 
-window #home(title="Home") {
+app(title="Home") {
     theme("dark") {
         Toolbar()
     }

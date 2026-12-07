@@ -97,7 +97,7 @@ func callbackCType(t *ir.Type) *ir.CType {
 // CallbacksSource is the Go file exporting a dispatcher for each of sigs, in
 // package pkgName, its preamble including what links does so a pointer
 // type's C name resolves, and the registry a closure or a value C holds
-// (sngl:x/c's held) is found through. Nil where there is no callback and,
+// (sngl:language/c's held) is found through. Nil where there is no callback and,
 // held false, no held value. cSpelled says the
 // closure a C type crosses into takes it as C spells it: in a wrapper package
 // (sngl tool cgogen), whose own type for it is an alias of that and which

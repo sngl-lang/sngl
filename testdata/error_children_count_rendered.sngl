@@ -25,7 +25,7 @@ component atMostOne(content ...component option[ui.node]) ui.node {
     }
 }
 
-ui.window {
+ui.app {
     one { // ERROR(check) "requires exactly one child"
         for var it = items {
             ui.text(value=it)

@@ -8,6 +8,6 @@ component asked[T any, F any](key string, fetch func(string) async.Result[T]) F 
     async.query(on=key, fetch=fetch) // ERROR(check) "cannot use func(string) Result[T] as func(string, Lifetime) Result[T] for prop \"fetch\""
 }
 
-ui.window {
+ui.app {
     ui.text(value="x")
 }

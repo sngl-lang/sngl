@@ -9,7 +9,7 @@ sngl test guards.sngl
 stdout '4 tests, 0 failures'
 
 # Same program, same answers, through a real backend.
-sngl generate --platform html --lang none -o out guards.sngl
+sngl generate --platform html -o out guards.sngl
 grep 'return "zero"' out/index.html
 
 # A zero-arg computed is called where its result is what the position wants.
@@ -78,7 +78,7 @@ func testReturnOutOfLoop(t Test, c main) {
     t.assert(firstNegative([3, 1]) == 0)
 }
 
-window {
+app {
     main
 }
 -- iterate.sngl --
@@ -101,6 +101,6 @@ func testComputedIterator(t Test, c main) {
     t.assert(c.letters().length() == 3)
 }
 
-window {
+app {
     main
 }

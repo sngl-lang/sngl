@@ -15,7 +15,7 @@
 
 import ui "sngl:ui"
 
-ui.window #w(title="t") {
+ui.app(title="t") {
     var label = "outer"
     var items = ["a", "b"]
 

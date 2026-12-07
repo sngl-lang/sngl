@@ -19,20 +19,11 @@ it. android typed a func-valued parameter as `Any` and then called it, which
 did not compile, until Kotlin spelled a function type as one.
 
 deny * `emit\(` -- an emit is substituted away by lowering; one reaching a backend is a call to a function no target defines
+
+targets bubbletea html android
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-    none {
-        html
-    }
-    kotlin {
-        android
-    }
-}
 
 func run(f func()) {
     f()
@@ -53,7 +44,7 @@ component main node {
     text(value="picks=" + string(picks))
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

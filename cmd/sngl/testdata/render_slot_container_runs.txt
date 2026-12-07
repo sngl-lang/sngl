@@ -43,7 +43,7 @@ func testFlip(t Test, c main) {
     t.assert(c.on)
 }
 
-window {
+app {
     main
 }
 -- stack.sngl --
@@ -68,7 +68,7 @@ func testMore(t Test, c main) {
     t.assert(c.items.length == 2)
 }
 
-window {
+app {
     main
 }
 -- testrun/fyne/go/scroll.sngl/main/1 --

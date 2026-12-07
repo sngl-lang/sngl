@@ -5,17 +5,17 @@ an error that was no ir.Declined. The empty href is no path, which html
 declines (html_nav_href_not_a_path).
 
 -- main.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import ui "sngl:ui"
 import nav "sngl:ui/nav"
 
-output {
-    go {
-        html
-    }
-}
-
-ui.window {
-    nav.stack {
-        nav.page
+go.main {
+    html.server {
+        ui.window {
+            nav.stack {
+                nav.page
+            }
+        }
     }
 }

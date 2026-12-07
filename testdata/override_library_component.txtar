@@ -6,6 +6,9 @@ from. So html renders the program's avatar and bubbletea, for which there is no
 override, the library's own body; and both call the program's int.twice.
 
 deny out/none/html/index.html `<img` -- html renders the program's avatar, not sngl:ui's image of one
+
+targets bubbletea html
+
 -- app.sngl --
 import "sngl:platform/html"
 import ui "sngl:ui"
@@ -18,20 +21,11 @@ component ui.avatar[html.platform](initials) {
 
 var n = 4
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.vbox {
         ui.avatar(initials="AB")
         ui.text(value="{n.twice()}")
         ui.button(text="more", @click { n = n + 1 })
-    }
-}
-
-output {
-    none {
-        html
-    }
-    go {
-        bubbletea
     }
 }
 -- out/go/bubbletea/model.go --

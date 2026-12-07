@@ -19,18 +19,11 @@ so that a nesting, if one ever appeared, would be two deep and unmistakable.
 deny out/none/html/index.html `(?m)^\s*ctx\.save\(\);\n\s*ctx\.save\(\);` -- a composed shape bracketed on top of its leaves would nest two saves; each rect brackets itself and nothing wraps that
 deny out/go/bubbletea/model.go `(?m)^\s*ctx\.Save\(\)\n\s*ctx\.Save\(\)` -- the same claim on the other target
 
+targets bubbletea html
+
 -- app.sngl --
 import ui "sngl:ui"
 import draw "sngl:ui/draw"
-
-output {
-    none {
-        html
-    }
-    go {
-        bubbletea
-    }
-}
 
 component Chip(x = 0.0, y = 0.0) draw.shape {
     draw.rect(x=x, y=y, w=4.0, h=4.0, style=draw.Style{fill=color{r=255, a=255}})
@@ -48,7 +41,7 @@ component main() ui.node {
     }
 }
 
-ui.window {
+ui.app {
     main()
 }
 -- out/go/bubbletea/model.go --

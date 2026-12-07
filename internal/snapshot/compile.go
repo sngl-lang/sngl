@@ -98,8 +98,8 @@ func compilePreviewHTMLDoc(pkg *ir.Package, platform, lang string) ([]byte, erro
 }
 
 // CheckOutputs parses and type-checks a .sngl file, returning the checker
-// output targets. In v2 the output directives live in the checker Package, not
-// the AST.
+// output targets: the projections of its roots, which live in the checker
+// Package, not the AST.
 func CheckOutputs(sourceFile string) ([]*ir.Output, error) {
 	doc, err := ParseSNGL(sourceFile)
 	if err != nil {

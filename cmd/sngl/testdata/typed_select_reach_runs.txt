@@ -17,16 +17,16 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html unbound.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go unbound.sngl
+sngl test --platform=bubbletea unbound.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go unbound.sngl
+sngl test --platform=fyne unbound.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go unbound.sngl
+sngl test --platform=gtk4 unbound.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin unbound.sngl
+sngl test --platform=android unbound.sngl
 stdout '1 tests, 0 failures'
 
 sngl test --platform=none loop.sngl
@@ -35,16 +35,16 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html loop.sngl
 stdout '1 tests, 0 failures'
 
-! sngl test --platform=bubbletea --language=go loop.sngl
+! sngl test --platform=bubbletea loop.sngl
 stderr 'loop.sngl:19:21: the test raises `change` through the target''s override of the event.*#318'
 
-sngl test --platform=fyne --language=go loop.sngl
+sngl test --platform=fyne loop.sngl
 stdout '1 tests, 0 failures'
 
-! sngl test --platform=gtk4 --language=go loop.sngl
+! sngl test --platform=gtk4 loop.sngl
 stderr 'loop.sngl:19:21: the test raises `change` through the target''s override of the event.*#318'
 
-sngl test --platform=android --language=kotlin loop.sngl
+sngl test --platform=android loop.sngl
 stdout '1 tests, 0 failures'
 
 sngl test --platform=none nested.sngl
@@ -53,16 +53,16 @@ stdout '1 tests, 0 failures'
 ! sngl test --platform=html nested.sngl
 stderr 'nested.sngl:31:21: the test raises `change` through the target''s override of the event.*#318'
 
-! sngl test --platform=bubbletea --language=go nested.sngl
+! sngl test --platform=bubbletea nested.sngl
 stderr 'nested.sngl:31:21: the test raises `change` through the target''s override of the event.*#318'
 
-! sngl test --platform=fyne --language=go nested.sngl
+! sngl test --platform=fyne nested.sngl
 stderr 'nested.sngl:31:21: the test raises `change` through the target''s override of the event.*#318'
 
-! sngl test --platform=gtk4 --language=go nested.sngl
+! sngl test --platform=gtk4 nested.sngl
 stderr 'nested.sngl:31:21: the test raises `change` through the target''s override of the event.*#318'
 
-! sngl test --platform=android --language=kotlin nested.sngl
+! sngl test --platform=android nested.sngl
 stderr 'nested.sngl:31:21: the test raises `change` through the target''s override of the event.*#318'
 -- unbound.sngl --
 import test "sngl:test"
@@ -81,7 +81,7 @@ func testUnbound(t test.Test, c main) {
     t.assert(c.log == "2")
 }
 
-ui.window {
+ui.app {
     main()
 }
 -- loop.sngl --
@@ -107,7 +107,7 @@ func testSecondCopy(t test.Test, c main) {
     t.assert(c.log == "b=2")
 }
 
-ui.window {
+ui.app {
     main()
 }
 -- nested.sngl --
@@ -151,7 +151,7 @@ func testSecondRow(t test.Test, c main) {
     }
 }
 
-ui.window {
+ui.app {
     main()
 }
 -- testrun/android/kotlin/loop.sngl/main/1 --

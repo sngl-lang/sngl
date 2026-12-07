@@ -13,21 +13,11 @@ deny out/none/html/index.html `next\(\)\.` -- the same on JavaScript
 deny out/kotlin/android/MainScreen.kt `next\(\)\.` -- the same on Kotlin
 deny * `__anon` -- the record's struct is converted away before anything declares it
 
+targets bubbletea html android
+
 -- app.sngl --
 import . "sngl:ui"
 import "sngl:i18n"
-
-output {
-    go {
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 struct Who {
     name  string
@@ -56,7 +46,7 @@ component main node {
     text(value=inline)
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

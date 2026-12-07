@@ -13,17 +13,13 @@ ordering the single pass got wrong.
 deny out/none/html/index.html `\ba\.r\b` -- the chain is answered, not left as a read
 deny out/none/html/index.html `<span>\s*</span>` -- an empty span is what the unanswered read rendered
 
+targets html
+
 -- app.sngl --
 import ui "sngl:ui"
 import draw "sngl:ui/draw"
 
-output {
-    none {
-        html
-    }
-}
-
-ui.window #w(title="t") {
+ui.app(title="t") {
     ui.text(value="b is {b.r}")
 
     draw.canvas(width=10px, height=10px) {

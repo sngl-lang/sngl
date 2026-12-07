@@ -24,7 +24,7 @@ component main node {
     text(value="hello")
 }
 
-window {
+app {
     main
 }
 -- internal.sngl --
@@ -35,7 +35,7 @@ component main node {
     text(value="hello")
 }
 
-window {
+app {
     main
 }
 -- nosuch.sngl --
@@ -46,6 +46,6 @@ component main node {
     text(value="hello")
 }
 
-window {
+app {
     main
 }

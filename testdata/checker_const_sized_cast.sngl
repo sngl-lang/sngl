@@ -16,6 +16,6 @@ component main node {
     text(value="sized const casts")
 }
 
-window {
+app {
     main
 }

@@ -62,6 +62,6 @@ func testReopeningReadsTheCurrentSetting(t Test, c tuned) {
     t.assert(c.out.value == "open 1,close,open 5")
 }
 
-window {
+app {
     tuned
 }

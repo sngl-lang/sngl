@@ -12,19 +12,15 @@ with a body of its own counts.
 
 deny out/none/html/index.html `for \(const item of` -- the const loop is written into the page, not rendered by a script
 
+targets html
+
 -- app.sngl --
 import . "sngl:ui"
 import "sngl:platform/html"
 
-output {
-    none {
-        html
-    }
-}
-
 const items list[string] = ["one", "two"]
 
-window {
+app {
     var picks list[string] = []
     html.ul {
         for var item = items {

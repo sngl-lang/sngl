@@ -14,14 +14,10 @@ discarded.
 
 deny out/go/bubbletea/model.go `__type` -- the interpreter's type tag is not a field of Point, and Go will not compile a literal carrying it
 
+targets bubbletea
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 struct Point {
     x   int
@@ -37,7 +33,7 @@ component main node {
     text(value="{string(here.x)}")
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

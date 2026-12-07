@@ -21,15 +21,11 @@ what interp's maxEffectSteps is, for the effect that rekeys itself forever.
 deny * `__effect0_settle` -- one settle per scope, not one per bracket
 deny * `__effect1_settle` -- likewise
 
+targets bubbletea
+
 -- app.sngl --
 import . "sngl:time"
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 component main node {
     var (
@@ -73,7 +69,7 @@ component main node {
     text(value=log.format(","))
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

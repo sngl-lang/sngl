@@ -6,23 +6,12 @@ build of the whole program.
 
 deny out/go/bubbletea/model_test.go `c\.close__r0 ==` -- a prop is not the node a reserved id renamed
 deny out/go/fyne/model_test.go `c\.close__r0 ==` -- a prop is not the node a reserved id renamed
+
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 component dlg node {
     var n = 0
@@ -46,7 +35,7 @@ func testDlg(t Test, c dlg) {
     t.assert(c.n == 1)
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

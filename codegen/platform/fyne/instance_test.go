@@ -25,7 +25,7 @@ component card(name = "") node {
     button(text="{name} ({clicks})", @click { clicks += 1 })
 }
 
-window {
+app {
     var items list[Item] = [
         {name="a"},
         {name="b"},

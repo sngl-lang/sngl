@@ -254,7 +254,7 @@ func writeRouteHandler(b *bytes.Buffer, req *codegen.HTTPRequest, r codegen.HTTP
 		return
 	}
 
-	loc := newRouteLocals(r)
+	loc := newRouteLocals(req.Pkg, r)
 	gc := newRouteGC(req, r, shared, loc)
 
 	emitState(gc.Ctx.Pkg, b, r)
@@ -339,10 +339,18 @@ type routeLocals struct {
 	session, state, build string
 }
 
-func newRouteLocals(r codegen.HTTPRoute) routeLocals {
+func newRouteLocals(pkg *ir.Package, r codegen.HTTPRoute) routeLocals {
 	var taken []string
 	if p := routeParamsVar(r); p != nil {
 		taken = append(taken, p.Name)
+	}
+	// A func of the program's is a method of the State, so its receiver is
+	// the state local and stands in one scope with its parameters:
+	// `func (s *State) Shout(s string)` declared s twice.
+	for _, fn := range routeEmittableFuncs(pkg) {
+		for _, p := range fn.Params {
+			taken = append(taken, p.Name)
+		}
 	}
 	reg := names.New(taken...)
 	return routeLocals{

@@ -12,6 +12,6 @@ component avatar[html.platform](initials) {
     text(value=shout())
 }
 
-window(title="t") {
+app(title="t") {
     avatar(initials="AB")
 }

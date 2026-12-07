@@ -8,19 +8,10 @@ place -- so lifting the first vbox renamed the second's argument too, and the
 second was built with `__p0`, a name only the first declares, and go build
 refused it on fyne.
 
+targets bubbletea fyne gtk4 html
+
 -- main.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    none {
-        html
-    }
-}
 
 component var label = "a"
 
@@ -46,7 +37,7 @@ component page() ui.node {
     }
 }
 
-ui.window #home(title="t") {
+ui.app(title="t") {
     var txt = "b"
     var xs = [1]
 
@@ -1113,9 +1104,9 @@ type Model struct {
 	__rendering1   bool
 	__renderAgain1 bool
 
-	home    *fynelayout.Toplevel
-	__n7    *fyne.Container
-	__n11   *fynelayout.Button
+	__n3    *fynelayout.Toplevel
+	__n8    *fyne.Container
+	__n12   *fynelayout.Button
 	__built bool
 }
 
@@ -1173,7 +1164,7 @@ func (m *Model) __renderSlot1(__parent *fyne.Container) {
 				__inst2_next := map[string]*PageInstance{}
 				__inst2_seen := map[string]int{}
 				for _, x := range __identified0(m.xs) {
-					var __n6 *PageInstance
+					var __n7 *PageInstance
 					__key3 := fmt.Sprint(x.Id)
 					var __key3_n int = func() int {
 						if __v, __ok := __inst2_seen[__key3]; __ok {
@@ -1186,13 +1177,13 @@ func (m *Model) __renderSlot1(__parent *fyne.Container) {
 						__key3 = ((__key3 + "#") + fmt.Sprint(__key3_n))
 					}
 					if func() bool { _, __ok := m.__inst2_live[__key3]; return __ok }() {
-						__n6 = func() *PageInstance {
+						__n7 = func() *PageInstance {
 							if __v, __ok := m.__inst2_live[__key3]; __ok {
 								return __v
 							}
 							return nil
 						}()
-						__n6.Set__ctx_label(m.txt)
+						__n7.Set__ctx_label(m.txt)
 					} else {
 						if func() bool { _, __ok := m.__inst2_live[__key3]; return __ok }() {
 							func() *PageInstance {
@@ -1202,13 +1193,13 @@ func (m *Model) __renderSlot1(__parent *fyne.Container) {
 								return nil
 							}().Destroy()
 						}
-						__n6__made := newPageInstance(m, m.txt)
-						__n6 = __n6__made
+						__n7__made := newPageInstance(m, m.txt)
+						__n7 = __n7__made
 					}
-					__inst2_next[__key3] = __n6
-					__n6__el := __n6.Root
-					fynelayout.InsertBefore(__parent, m.__slot1_at, __n6__el)
-					m.__slot1 = append(m.__slot1, __n6__el)
+					__inst2_next[__key3] = __n7
+					__n7__el := __n7.Root
+					fynelayout.InsertBefore(__parent, m.__slot1_at, __n7__el)
+					m.__slot1 = append(m.__slot1, __n7__el)
 				}
 				for __inst2_live_k, __inst2_live_v := range m.__inst2_live {
 					if !func() bool { _, __ok := __inst2_next[__inst2_live_k]; return __ok }() {
@@ -1228,34 +1219,18 @@ func (m *Model) __snglTeardown() {
 	m.__inst2_live = map[string]*PageInstance{}
 }
 
-func (m *Model) home_closed_handler() {
+func (m *Model) __n3_closed_handler() {
 }
 
-func (m *Model) home_visible_handler(__visible bool) {
+func (m *Model) __n3_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
-	m.home.SetVisible(m.visible__inst0)
+	m.__n3.SetVisible(m.visible__inst0)
 }
 
-func (m *Model) __n11_click_handler() {
+func (m *Model) __n12_click_handler() {
 	m.txt = "c"
 	for _, __inst2_live_uv := range m.__inst2_live {
 		__inst2_live_uv.Set__ctx_label(m.txt)
-	}
-}
-
-// homeClosed invokes the OnClosed callback on the #home widget; for tests.
-func (m *Model) homeClosed() {
-	if m.home.OnClosed != nil {
-		m.home.OnClosed()
-	}
-}
-
-// homeVisible invokes the OnVisible callback on the #home widget; for tests.
-func (m *Model) homeVisible(visible bool) {
-	if cb := m.home.OnVisible; cb != nil {
-		m.home.OnVisible = nil
-		cb(visible)
-		m.home.OnVisible = cb
 	}
 }
 
@@ -1286,23 +1261,23 @@ func (m *Model) SetVisible__inst0(v bool) {
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.home.Container
+		return m.__n3.Container
 	}
 	m.__built = true
-	m.home = fynelayout.NewToplevel()
-	m.home.SetTitle("t")
-	m.home.SetVisible(m.visible__inst0)
-	m.home.OnClosed = m.home_closed_handler
-	m.home.OnVisible = m.home_visible_handler
-	m.__n7 = fynelayout.NewVBox()
-	m.__n11 = fynelayout.NewButton("", nil)
-	m.__n11.SetText("flip")
-	m.__n11.OnTapped = m.__n11_click_handler
-	m.__n7.Add(m.__n11)
-	m.__renderSlot1(m.__n7)
-	m.home.Add(m.__n7)
-	fynelayout.AppAttach(m.home)
-	return m.home.Container
+	m.__n3 = fynelayout.NewToplevel()
+	m.__n3.SetTitle("t")
+	m.__n3.SetVisible(m.visible__inst0)
+	m.__n3.OnClosed = m.__n3_closed_handler
+	m.__n3.OnVisible = m.__n3_visible_handler
+	m.__n8 = fynelayout.NewVBox()
+	m.__n12 = fynelayout.NewButton("", nil)
+	m.__n12.SetText("flip")
+	m.__n12.OnTapped = m.__n12_click_handler
+	m.__n8.Add(m.__n12)
+	m.__renderSlot1(m.__n8)
+	m.__n3.Add(m.__n8)
+	fynelayout.AppAttach(m.__n3)
+	return m.__n3.Container
 }
 
 // ShowInstance is one live instance of the show component.
@@ -1364,7 +1339,7 @@ type PageInstance struct {
 	__inst1_live       []*__child1Instance
 	__rendering0       bool
 	__renderAgain0     bool
-	__n5               *fyne.Container
+	__n6               *fyne.Container
 }
 
 func newPageInstance(__model *Model, __a___ctx_label string) *PageInstance {
@@ -1378,16 +1353,16 @@ func newPageInstance(__model *Model, __a___ctx_label string) *PageInstance {
 	c.__inst1_live = []*__child1Instance{}
 	c.__rendering0 = false
 	c.__renderAgain0 = false
-	c.__n5 = fynelayout.NewVBox()
-	__n8 := fynelayout.NewButton("", nil)
-	__n8.SetText("flip")
-	__n8.OnTapped = func() {
+	c.__n6 = fynelayout.NewVBox()
+	__n9 := fynelayout.NewButton("", nil)
+	__n9.SetText("flip")
+	__n9.OnTapped = func() {
 		c.on = !c.on
-		c.__renderSlot0(c.__n5)
+		c.__renderSlot0(c.__n6)
 	}
-	c.__n5.Add(__n8)
-	c.__renderSlot0(c.__n5)
-	c.Root = c.__n5
+	c.__n6.Add(__n9)
+	c.__renderSlot0(c.__n6)
+	c.Root = c.__n6
 	return c
 }
 
@@ -1426,38 +1401,38 @@ func (c *PageInstance) __renderSlot0(__parent *fyne.Container) {
 				__inst1_next := []*__child1Instance{}
 				var __inst1_i int = 0
 				if c.on {
-					var __n3 *__child0Instance
+					var __n4 *__child0Instance
 					if len(c.__inst0_live) > __inst0_i {
-						__n3 = c.__inst0_live[__inst0_i]
-						__n3.Set__p0(c.__prop___ctx_label)
+						__n4 = c.__inst0_live[__inst0_i]
+						__n4.Set__p0(c.__prop___ctx_label)
 					} else {
 						if len(c.__inst0_live) > __inst0_i {
 							c.__inst0_live[__inst0_i].Destroy()
 						}
-						__n3__made := new__child0Instance(c.__model, c.__prop___ctx_label)
-						__n3 = __n3__made
+						__n4__made := new__child0Instance(c.__model, c.__prop___ctx_label)
+						__n4 = __n4__made
 					}
-					__inst0_next = append(__inst0_next, __n3)
+					__inst0_next = append(__inst0_next, __n4)
 					__inst0_i = (__inst0_i + 1)
-					__n3__el := __n3.Root
-					fynelayout.InsertBefore(__parent, c.__slot0_at, __n3__el)
-					c.__slot0 = append(c.__slot0, __n3__el)
-					var __n4 *__child1Instance
+					__n4__el := __n4.Root
+					fynelayout.InsertBefore(__parent, c.__slot0_at, __n4__el)
+					c.__slot0 = append(c.__slot0, __n4__el)
+					var __n5 *__child1Instance
 					if len(c.__inst1_live) > __inst1_i {
-						__n4 = c.__inst1_live[__inst1_i]
-						__n4.Set__p0(c.__prop___ctx_label)
+						__n5 = c.__inst1_live[__inst1_i]
+						__n5.Set__p0(c.__prop___ctx_label)
 					} else {
 						if len(c.__inst1_live) > __inst1_i {
 							c.__inst1_live[__inst1_i].Destroy()
 						}
-						__n4__made := new__child1Instance(c.__model, c.__prop___ctx_label)
-						__n4 = __n4__made
+						__n5__made := new__child1Instance(c.__model, c.__prop___ctx_label)
+						__n5 = __n5__made
 					}
-					__inst1_next = append(__inst1_next, __n4)
+					__inst1_next = append(__inst1_next, __n5)
 					__inst1_i = (__inst1_i + 1)
-					__n4__el := __n4.Root
-					fynelayout.InsertBefore(__parent, c.__slot0_at, __n4__el)
-					c.__slot0 = append(c.__slot0, __n4__el)
+					__n5__el := __n5.Root
+					fynelayout.InsertBefore(__parent, c.__slot0_at, __n5__el)
+					c.__slot0 = append(c.__slot0, __n5__el)
 				}
 				for __inst0_i_d, _ := range c.__inst0_live {
 					var __inst0_i_j int = ((len(c.__inst0_live) - 1) - __inst0_i_d)
@@ -1505,11 +1480,11 @@ func new__child0Instance(__model *Model, __a___p0 string) *__child0Instance {
 	c.__model = __model
 	c.__prop___p0 = __a___p0
 	c.__root = container.NewVBox()
-	__n9 := fynelayout.NewVBox()
+	__n10 := fynelayout.NewVBox()
 	c.__n1 = newShowInstance(c.__model, 1, c.__prop___p0)
 	__n1__el := c.__n1.Root
-	__n9.Add(__n1__el)
-	c.Root = __n9
+	__n10.Add(__n1__el)
+	c.Root = __n10
 	return c
 }
 
@@ -1539,11 +1514,11 @@ func new__child1Instance(__model *Model, __a___p0 string) *__child1Instance {
 	c.__model = __model
 	c.__prop___p0 = __a___p0
 	c.__root = container.NewVBox()
-	__n10 := fynelayout.NewVBox()
+	__n11 := fynelayout.NewVBox()
 	c.__n2 = newShowInstance(c.__model, 2, c.__prop___p0)
 	__n2__el := c.__n2.Root
-	__n10.Add(__n2__el)
-	c.Root = __n10
+	__n11.Add(__n2__el)
+	c.Root = __n11
 	return c
 }
 
@@ -1631,14 +1606,14 @@ type Page__inst struct {
 	__inst2_live       []*__child1__inst
 	__rendering0       bool
 	__renderAgain0     bool
-	__n5               cgo.Widget
-	__n8               cgo.Widget
+	__n6               cgo.Widget
+	__n9               cgo.Widget
 }
 
 type __child0__inst struct {
 	__prop___p0 string
 	__root      cgo.Widget
-	__n9        cgo.Widget
+	__n10       cgo.Widget
 	__n1        *Show__inst
 	__n1__el    cgo.Widget
 }
@@ -1646,7 +1621,7 @@ type __child0__inst struct {
 type __child1__inst struct {
 	__prop___p0 string
 	__root      cgo.Widget
-	__n10       cgo.Widget
+	__n11       cgo.Widget
 	__n2        *Show__inst
 	__n2__el    cgo.Widget
 }
@@ -1817,9 +1792,9 @@ type snglState struct {
 	__inst4_live   map[string]*Page__inst
 	__rendering1   bool
 	__renderAgain1 bool
-	home           cgo.Widget
-	__n7           cgo.Widget
-	__n11          cgo.Widget
+	__n3           cgo.Widget
+	__n8           cgo.Widget
+	__n12          cgo.Widget
 }
 
 var m = &snglState{}
@@ -4362,7 +4337,7 @@ func __renderSlot1(parent cgo.Widget) {
 				__inst4_next := map[string]*Page__inst{}
 				__inst4_seen := map[string]int{}
 				for _, x := range __identified0(m.xs) {
-					var __n6 *Page__inst
+					var __n7 *Page__inst
 					__key5 := fmt.Sprint(x.Id)
 					var __key5_n int = func() int {
 						if __v, __ok := __inst4_seen[__key5]; __ok {
@@ -4375,13 +4350,13 @@ func __renderSlot1(parent cgo.Widget) {
 						__key5 = ((__key5 + "#") + fmt.Sprint(__key5_n))
 					}
 					if func() bool { _, __ok := m.__inst4_live[__key5]; return __ok }() {
-						__n6 = func() *Page__inst {
+						__n7 = func() *Page__inst {
 							if __v, __ok := m.__inst4_live[__key5]; __ok {
 								return __v
 							}
 							return nil
 						}()
-						Page__set___ctx_label(__n6, m.txt)
+						Page__set___ctx_label(__n7, m.txt)
 					} else {
 						if func() bool { _, __ok := m.__inst4_live[__key5]; return __ok }() {
 							Page__destroy(func() *Page__inst {
@@ -4391,25 +4366,25 @@ func __renderSlot1(parent cgo.Widget) {
 								return nil
 							}())
 						}
-						__n6__made := Page__new(m.txt)
-						__n6 = __n6__made
+						__n7__made := Page__new(m.txt)
+						__n7 = __n7__made
 					}
-					__inst4_next[__key5] = __n6
-					__n6__el := __n6.__root
+					__inst4_next[__key5] = __n7
+					__n7__el := __n7.__root
 					__place3_i_ref0 := snglSome(m.__anchor1)
 					if __place3_i < len(__place3_prev) {
 						__place3_i_ref0 = snglSome(__place3_prev[__place3_i])
 					}
-					if snglOptEq(__place3_i_ref0, __n6__el) {
+					if snglOptEq(__place3_i_ref0, __n7__el) {
 						__place3_i = (__place3_i + 1)
 					} else {
 						if __place3_i_ref0 == nil {
-							_rtBoxAppend(parent, __n6__el)
+							_rtBoxAppend(parent, __n7__el)
 						} else {
-							_rtBoxInsertBefore(parent, (*(__place3_i_ref0)), __n6__el)
+							_rtBoxInsertBefore(parent, (*(__place3_i_ref0)), __n7__el)
 						}
 					}
-					m.__slot1 = append(m.__slot1, __n6__el)
+					m.__slot1 = append(m.__slot1, __n7__el)
 				}
 				for __inst4_live_k, __inst4_live_v := range m.__inst4_live {
 					if !func() bool { _, __ok := __inst4_next[__inst4_live_k]; return __ok }() {
@@ -4434,12 +4409,12 @@ func __snglTeardown() {
 	m.__inst4_live = map[string]*Page__inst{}
 }
 
-func Home_visible_handler(__visible bool) {
+func __n3_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
-	_rtToplevelSetVisible(m.home, m.visible__inst0)
+	_rtToplevelSetVisible(m.__n3, m.visible__inst0)
 }
 
-func __n11_clicked_handler() {
+func __n12_clicked_handler() {
 	m.txt = "c"
 	for _, __inst4_live_uv := range m.__inst4_live {
 		Page__set___ctx_label(__inst4_live_uv, m.txt)
@@ -4474,20 +4449,20 @@ func Show__destroy(__self *Show__inst) {
 
 func Page__new(__ctx_label string) *Page__inst {
 	__self := &Page__inst{__prop___ctx_label: __ctx_label, On: true, __slot0: []cgo.Widget{}, __inst1_live: []*__child0__inst{}, __inst2_live: []*__child1__inst{}}
-	__self.__n5 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
-	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(__self.__n5)), cgo.CGtkOrientation(1))
-	_applyLook(__self.__n5, Look{Spaced: true, Spacing: 6})
-	__self.__n8 = cgo.GtkButtonNew()
-	cgo.GtkButtonSetLabel((cgo.PGtkButton)(unsafe.Pointer(__self.__n8)), "flip")
-	cgo.GtkWidgetSetCanFocus((cgo.PGtkWidget)(unsafe.Pointer(__self.__n8)), cgo.CGboolean(1))
-	_applyLook(__self.__n8, Look{})
-	_rtSignalConnect(__self.__n8, "clicked", func() {
+	__self.__n6 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
+	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(__self.__n6)), cgo.CGtkOrientation(1))
+	_applyLook(__self.__n6, Look{Spaced: true, Spacing: 6})
+	__self.__n9 = cgo.GtkButtonNew()
+	cgo.GtkButtonSetLabel((cgo.PGtkButton)(unsafe.Pointer(__self.__n9)), "flip")
+	cgo.GtkWidgetSetCanFocus((cgo.PGtkWidget)(unsafe.Pointer(__self.__n9)), cgo.CGboolean(1))
+	_applyLook(__self.__n9, Look{})
+	_rtSignalConnect(__self.__n9, "clicked", func() {
 		__self.On = !__self.On
-		Page__renderSlot0(__self, __self.__n5)
+		Page__renderSlot0(__self, __self.__n6)
 	})
-	_rtBoxAppend(__self.__n5, __self.__n8)
-	Page__renderSlot0(__self, __self.__n5)
-	__self.__root = __self.__n5
+	_rtBoxAppend(__self.__n6, __self.__n9)
+	Page__renderSlot0(__self, __self.__n6)
+	__self.__root = __self.__n6
 	return __self
 }
 
@@ -4525,62 +4500,62 @@ func Page__renderSlot0(__self *Page__inst, parent cgo.Widget) {
 				__inst2_next := []*__child1__inst{}
 				var __inst2_i int = 0
 				if __self.On {
-					var __n3 *__child0__inst
+					var __n4 *__child0__inst
 					if len(__self.__inst1_live) > __inst1_i {
-						__n3 = __self.__inst1_live[__inst1_i]
-						__child0__set___p0(__n3, __self.__prop___ctx_label)
+						__n4 = __self.__inst1_live[__inst1_i]
+						__child0__set___p0(__n4, __self.__prop___ctx_label)
 					} else {
 						if len(__self.__inst1_live) > __inst1_i {
 							__child0__destroy(__self.__inst1_live[__inst1_i])
 						}
-						__n3__made := __child0__new(__self.__prop___ctx_label)
-						__n3 = __n3__made
+						__n4__made := __child0__new(__self.__prop___ctx_label)
+						__n4 = __n4__made
 					}
-					__inst1_next = append(__inst1_next, __n3)
+					__inst1_next = append(__inst1_next, __n4)
 					__inst1_i = (__inst1_i + 1)
-					__n3__el := __n3.__root
+					__n4__el := __n4.__root
 					__place0_i_ref0 := snglSome(__self.__anchor0)
 					if __place0_i < len(__place0_prev) {
 						__place0_i_ref0 = snglSome(__place0_prev[__place0_i])
 					}
-					if snglOptEq(__place0_i_ref0, __n3__el) {
+					if snglOptEq(__place0_i_ref0, __n4__el) {
 						__place0_i = (__place0_i + 1)
 					} else {
 						if __place0_i_ref0 == nil {
-							_rtBoxAppend(parent, __n3__el)
+							_rtBoxAppend(parent, __n4__el)
 						} else {
-							_rtBoxInsertBefore(parent, (*(__place0_i_ref0)), __n3__el)
+							_rtBoxInsertBefore(parent, (*(__place0_i_ref0)), __n4__el)
 						}
 					}
-					__self.__slot0 = append(__self.__slot0, __n3__el)
-					var __n4 *__child1__inst
+					__self.__slot0 = append(__self.__slot0, __n4__el)
+					var __n5 *__child1__inst
 					if len(__self.__inst2_live) > __inst2_i {
-						__n4 = __self.__inst2_live[__inst2_i]
-						__child1__set___p0(__n4, __self.__prop___ctx_label)
+						__n5 = __self.__inst2_live[__inst2_i]
+						__child1__set___p0(__n5, __self.__prop___ctx_label)
 					} else {
 						if len(__self.__inst2_live) > __inst2_i {
 							__child1__destroy(__self.__inst2_live[__inst2_i])
 						}
-						__n4__made := __child1__new(__self.__prop___ctx_label)
-						__n4 = __n4__made
+						__n5__made := __child1__new(__self.__prop___ctx_label)
+						__n5 = __n5__made
 					}
-					__inst2_next = append(__inst2_next, __n4)
+					__inst2_next = append(__inst2_next, __n5)
 					__inst2_i = (__inst2_i + 1)
-					__n4__el := __n4.__root
+					__n5__el := __n5.__root
 					__place0_i_ref1 := snglSome(__self.__anchor0)
 					if __place0_i < len(__place0_prev) {
 						__place0_i_ref1 = snglSome(__place0_prev[__place0_i])
 					}
-					if snglOptEq(__place0_i_ref1, __n4__el) {
+					if snglOptEq(__place0_i_ref1, __n5__el) {
 						__place0_i = (__place0_i + 1)
 					} else {
 						if __place0_i_ref1 == nil {
-							_rtBoxAppend(parent, __n4__el)
+							_rtBoxAppend(parent, __n5__el)
 						} else {
-							_rtBoxInsertBefore(parent, (*(__place0_i_ref1)), __n4__el)
+							_rtBoxInsertBefore(parent, (*(__place0_i_ref1)), __n5__el)
 						}
 					}
-					__self.__slot0 = append(__self.__slot0, __n4__el)
+					__self.__slot0 = append(__self.__slot0, __n5__el)
 				}
 				for __inst1_i_d, _ := range __self.__inst1_live {
 					var __inst1_i_j int = ((len(__self.__inst1_live) - 1) - __inst1_i_d)
@@ -4627,13 +4602,13 @@ func Page__destroy(__self *Page__inst) {
 
 func __child0__new(__p0 string) *__child0__inst {
 	__self := &__child0__inst{__prop___p0: __p0}
-	__self.__n9 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
-	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(__self.__n9)), cgo.CGtkOrientation(1))
-	_applyLook(__self.__n9, Look{Spaced: true, Spacing: 6})
+	__self.__n10 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
+	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(__self.__n10)), cgo.CGtkOrientation(1))
+	_applyLook(__self.__n10, Look{Spaced: true, Spacing: 6})
 	__self.__n1 = Show__new(1, __self.__prop___p0)
 	__self.__n1__el = __self.__n1.__root
-	_rtBoxAppend(__self.__n9, __self.__n1__el)
-	__self.__root = __self.__n9
+	_rtBoxAppend(__self.__n10, __self.__n1__el)
+	__self.__root = __self.__n10
 	return __self
 }
 
@@ -4656,13 +4631,13 @@ func __child0__destroy(__self *__child0__inst) {
 
 func __child1__new(__p0 string) *__child1__inst {
 	__self := &__child1__inst{__prop___p0: __p0}
-	__self.__n10 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
-	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(__self.__n10)), cgo.CGtkOrientation(1))
-	_applyLook(__self.__n10, Look{Spaced: true, Spacing: 6})
+	__self.__n11 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
+	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(__self.__n11)), cgo.CGtkOrientation(1))
+	_applyLook(__self.__n11, Look{Spaced: true, Spacing: 6})
 	__self.__n2 = Show__new(2, __self.__prop___p0)
 	__self.__n2__el = __self.__n2.__root
-	_rtBoxAppend(__self.__n10, __self.__n2__el)
-	__self.__root = __self.__n10
+	_rtBoxAppend(__self.__n11, __self.__n2__el)
+	__self.__root = __self.__n11
 	return __self
 }
 
@@ -4700,22 +4675,22 @@ func snglInit() {
 }
 
 func snglBuild() {
-	m.home = _rtToplevelNew()
-	_rtToplevelSetTitle(m.home, "t")
-	_rtToplevelSetVisible(m.home, m.visible__inst0)
-	_rtToplevelOnVisible(m.home, Home_visible_handler)
-	m.__n7 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
-	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(m.__n7)), cgo.CGtkOrientation(1))
-	_applyLook(m.__n7, Look{Spaced: true, Spacing: 6})
-	m.__n11 = cgo.GtkButtonNew()
-	cgo.GtkButtonSetLabel((cgo.PGtkButton)(unsafe.Pointer(m.__n11)), "flip")
-	cgo.GtkWidgetSetCanFocus((cgo.PGtkWidget)(unsafe.Pointer(m.__n11)), cgo.CGboolean(1))
-	_applyLook(m.__n11, Look{})
-	_rtSignalConnect(m.__n11, "clicked", __n11_clicked_handler)
-	_rtBoxAppend(m.__n7, m.__n11)
-	__renderSlot1(m.__n7)
-	_rtBoxAppend(m.home, m.__n7)
-	_appAttach(m.home)
+	m.__n3 = _rtToplevelNew()
+	_rtToplevelSetTitle(m.__n3, "t")
+	_rtToplevelSetVisible(m.__n3, m.visible__inst0)
+	_rtToplevelOnVisible(m.__n3, __n3_visible_handler)
+	m.__n8 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
+	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(m.__n8)), cgo.CGtkOrientation(1))
+	_applyLook(m.__n8, Look{Spaced: true, Spacing: 6})
+	m.__n12 = cgo.GtkButtonNew()
+	cgo.GtkButtonSetLabel((cgo.PGtkButton)(unsafe.Pointer(m.__n12)), "flip")
+	cgo.GtkWidgetSetCanFocus((cgo.PGtkWidget)(unsafe.Pointer(m.__n12)), cgo.CGboolean(1))
+	_applyLook(m.__n12, Look{})
+	_rtSignalConnect(m.__n12, "clicked", __n12_clicked_handler)
+	_rtBoxAppend(m.__n8, m.__n12)
+	__renderSlot1(m.__n8)
+	_rtBoxAppend(m.__n3, m.__n8)
+	_appAttach(m.__n3)
 }
 
 func snglTeardown() {
@@ -4794,7 +4769,7 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<div id="__n7" data-sngl-id="__n7" style="display:flex;flex-direction:column">
+<div id="__n8" data-sngl-id="__n8" style="display:flex;flex-direction:column">
   <button id="$0">
     <span>flip</span>
   </button>
@@ -4853,18 +4828,18 @@ body { font-family: system-ui, sans-serif; }
       __prop___ctx_label = __v;
       __n0.textContent = __prop___ctx_label + " " + String(__prop_n) + " " + String(k);
     }
-    let __n8 = document.createElement("button");
-    __n8.disabled = false;
-    __n8.addEventListener("click", () => {
+    let __n9 = document.createElement("button");
+    __n9.disabled = false;
+    __n9.addEventListener("click", () => {
       k = k + 1;
       __n0.textContent = __prop___ctx_label + " " + String(__prop_n) + " " + String(k);
     });
-    __n8.addEventListener("contextmenu", () => {
+    __n9.addEventListener("contextmenu", () => {
     });
     let __n0 = document.createElement("span");
     __n0.textContent = __prop___ctx_label + " " + String(__prop_n) + " " + String(k);
-    __n8.appendChild(__n0);
-    __root.appendChild(__n8);
+    __n9.appendChild(__n0);
+    __root.appendChild(__n9);
     return {
       __root,
       __destroy() {
@@ -4913,54 +4888,54 @@ body { font-family: system-ui, sans-serif; }
             let __inst2_next = [];
             let __inst2_i = 0;
             if (on) {
-              let __n3 = null;
+              let __n4 = null;
               if (__inst1_live.length > __inst1_i) {
-                __n3 = __inst1_live[__inst1_i];
-                __n3.__set___p0(__prop___ctx_label);
+                __n4 = __inst1_live[__inst1_i];
+                __n4.__set___p0(__prop___ctx_label);
               } else {
                 if (__inst1_live.length > __inst1_i) {
                   __inst1_live[__inst1_i].__destroy();
                 }
-                let __n3__made = __cf___child0({ __p0: __prop___ctx_label });
-                __n3 = __n3__made;
+                let __n4__made = __cf___child0({ __p0: __prop___ctx_label });
+                __n4 = __n4__made;
               }
-              __inst1_next.push(__n3);
+              __inst1_next.push(__n4);
               __inst1_i = __inst1_i + 1;
-              let __n3__el = __n3.__root;
+              let __n4__el = __n4.__root;
               let __place0_i_ref0 = null;
               if (__place0_i < __place0_prev.length) {
                 __place0_i_ref0 = __place0_prev[__place0_i];
               }
-              if (__place0_i_ref0 === __n3__el) {
+              if (__place0_i_ref0 === __n4__el) {
                 __place0_i = __place0_i + 1;
               } else {
-                parent.insertBefore(__n3__el, __place0_i_ref0);
+                parent.insertBefore(__n4__el, __place0_i_ref0);
               }
-              __slot0.push(__n3__el);
-              let __n4 = null;
+              __slot0.push(__n4__el);
+              let __n5 = null;
               if (__inst2_live.length > __inst2_i) {
-                __n4 = __inst2_live[__inst2_i];
-                __n4.__set___p0(__prop___ctx_label);
+                __n5 = __inst2_live[__inst2_i];
+                __n5.__set___p0(__prop___ctx_label);
               } else {
                 if (__inst2_live.length > __inst2_i) {
                   __inst2_live[__inst2_i].__destroy();
                 }
-                let __n4__made = __cf___child1({ __p0: __prop___ctx_label });
-                __n4 = __n4__made;
+                let __n5__made = __cf___child1({ __p0: __prop___ctx_label });
+                __n5 = __n5__made;
               }
-              __inst2_next.push(__n4);
+              __inst2_next.push(__n5);
               __inst2_i = __inst2_i + 1;
-              let __n4__el = __n4.__root;
+              let __n5__el = __n5.__root;
               let __place0_i_ref1 = null;
               if (__place0_i < __place0_prev.length) {
                 __place0_i_ref1 = __place0_prev[__place0_i];
               }
-              if (__place0_i_ref1 === __n4__el) {
+              if (__place0_i_ref1 === __n5__el) {
                 __place0_i = __place0_i + 1;
               } else {
-                parent.insertBefore(__n4__el, __place0_i_ref1);
+                parent.insertBefore(__n5__el, __place0_i_ref1);
               }
-              __slot0.push(__n4__el);
+              __slot0.push(__n5__el);
             }
             for (const [__inst1_i_d, _] of __inst1_live.entries()) {
               let __inst1_i_j = __inst1_live.length - 1 - __inst1_i_d;
@@ -4999,25 +4974,25 @@ body { font-family: system-ui, sans-serif; }
       }
       __inst1_live = [];
     }
-    let __n5 = document.createElement("div");
-    __n5.setAttribute("style", "display:flex;flex-direction:column");
-    let __n9 = document.createElement("button");
-    __n9.disabled = false;
-    __n9.addEventListener("click", () => {
+    let __n6 = document.createElement("div");
+    __n6.setAttribute("style", "display:flex;flex-direction:column");
+    let __n10 = document.createElement("button");
+    __n10.disabled = false;
+    __n10.addEventListener("click", () => {
       on = !on;
       __renderSlot0(__slotAnchor_0);
     });
-    __n9.addEventListener("contextmenu", () => {
+    __n10.addEventListener("contextmenu", () => {
     });
-    let __n10 = document.createElement("span");
-    __n10.textContent = "flip";
-    __n9.appendChild(__n10);
-    __n5.appendChild(__n9);
+    let __n11 = document.createElement("span");
+    __n11.textContent = "flip";
+    __n10.appendChild(__n11);
+    __n6.appendChild(__n10);
     const __slotAnchor_0 = document.createElement("span");
     __slotAnchor_0.style.display = "contents";
-    __n5.appendChild(__slotAnchor_0);
+    __n6.appendChild(__slotAnchor_0);
     __renderSlot0(__slotAnchor_0);
-    __root.appendChild(__n5);
+    __root.appendChild(__n6);
     return {
       __root,
       __destroy() {
@@ -5038,12 +5013,12 @@ body { font-family: system-ui, sans-serif; }
       __prop___p0 = __v;
       __n1.__set___ctx_label(__prop___p0);
     }
-    let __n11 = document.createElement("div");
-    __n11.setAttribute("style", "display:flex;flex-direction:column");
+    let __n12 = document.createElement("div");
+    __n12.setAttribute("style", "display:flex;flex-direction:column");
     let __n1 = __cf_show({ n: 1, __ctx_label: __prop___p0 });
     let __n1__el = __n1.__root;
-    __n11.appendChild(__n1__el);
-    __root.appendChild(__n11);
+    __n12.appendChild(__n1__el);
+    __root.appendChild(__n12);
     return {
       __root,
       __destroy() {
@@ -5063,12 +5038,12 @@ body { font-family: system-ui, sans-serif; }
       __prop___p0 = __v;
       __n2.__set___ctx_label(__prop___p0);
     }
-    let __n12 = document.createElement("div");
-    __n12.setAttribute("style", "display:flex;flex-direction:column");
+    let __n13 = document.createElement("div");
+    __n13.setAttribute("style", "display:flex;flex-direction:column");
     let __n2 = __cf_show({ n: 2, __ctx_label: __prop___p0 });
     let __n2__el = __n2.__root;
-    __n12.appendChild(__n2__el);
-    __root.appendChild(__n12);
+    __n13.appendChild(__n2__el);
+    __root.appendChild(__n13);
     return {
       __root,
       __destroy() {
@@ -5095,7 +5070,7 @@ body { font-family: system-ui, sans-serif; }
           let __inst4_next = /* @__PURE__ */ new Map([]);
           let __inst4_seen = /* @__PURE__ */ new Map([]);
           for (const x of __identified0(state.xs)) {
-            let __n6 = null;
+            let __n7 = null;
             let __key5 = String(x.id);
             let __key5_n = __inst4_seen.has(__key5) ? __inst4_seen.get(__key5) : 0;
             __inst4_seen.set(__key5, __key5_n + 1);
@@ -5103,27 +5078,27 @@ body { font-family: system-ui, sans-serif; }
               __key5 = __key5 + "#" + String(__key5_n);
             }
             if (__inst4_live.has(__key5)) {
-              __n6 = __inst4_live.has(__key5) ? __inst4_live.get(__key5) : null;
-              __n6.__set___ctx_label(state.txt);
+              __n7 = __inst4_live.has(__key5) ? __inst4_live.get(__key5) : null;
+              __n7.__set___ctx_label(state.txt);
             } else {
               if (__inst4_live.has(__key5)) {
                 (__inst4_live.has(__key5) ? __inst4_live.get(__key5) : null).__destroy();
               }
-              let __n6__made = __cf_page({ __ctx_label: state.txt });
-              __n6 = __n6__made;
+              let __n7__made = __cf_page({ __ctx_label: state.txt });
+              __n7 = __n7__made;
             }
-            __inst4_next.set(__key5, __n6);
-            let __n6__el = __n6.__root;
+            __inst4_next.set(__key5, __n7);
+            let __n7__el = __n7.__root;
             let __place3_i_ref0 = null;
             if (__place3_i < __place3_prev.length) {
               __place3_i_ref0 = __place3_prev[__place3_i];
             }
-            if (__place3_i_ref0 === __n6__el) {
+            if (__place3_i_ref0 === __n7__el) {
               __place3_i = __place3_i + 1;
             } else {
-              parent.insertBefore(__n6__el, __place3_i_ref0);
+              parent.insertBefore(__n7__el, __place3_i_ref0);
             }
-            __slot1.push(__n6__el);
+            __slot1.push(__n7__el);
           }
           for (const [__inst4_live_k, __inst4_live_v] of __inst4_live.entries()) {
             if (!__inst4_next.has(__inst4_live_k)) {
@@ -5163,8 +5138,8 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:7155afe86b7f37d27a376bfd114be10b
 -- run/go/fyne --
-pass sha256:c05939891c7a18d4292afa1a15a7a3f1
+pass sha256:120f23f0845ae20985645c696d13548d
 -- run/go/gtk4 --
-pass sha256:2d6ea0d8f2caab637b7e9b598808d193
+pass sha256:3b729519d26e34955833bfb323b3ec04
 -- run/none/html --
-pass sha256:4d28f2214940ece28953efc2efedad15
+pass sha256:bab5f93c54aa33d519053ce7a1b67b2d

@@ -34,13 +34,7 @@ var (
 func TestSnapshot(t *testing.T) {
 	const src = `import ui "sngl:ui"
 
-output {
-    c {
-        win32
-    }
-}
-
-ui.window(title="Snapshot") {
+ui.app(title="Snapshot") {
     ui.vbox {
         ui.text(value="Hello from win32")
         ui.button(text="Press")
@@ -75,13 +69,7 @@ func TestSnapshotCanvas(t *testing.T) {
 	const src = `import ui "sngl:ui"
 import draw "sngl:ui/draw"
 
-output {
-    c {
-        win32
-    }
-}
-
-ui.window(title="Canvas") {
+ui.app(title="Canvas") {
     draw.canvas(width=300px, height=120px, scalingMode=draw.ScalingMode.stretch) {
         draw.path(style=draw.Style{stroke=#000000, strokeWidth=4.0}) {
             draw.moveTo(x=20.0, y=110.0)
@@ -135,13 +123,7 @@ func TestSnapshotDrawnImages(t *testing.T) {
 	const src = `import ui "sngl:ui"
 import draw "sngl:ui/draw"
 
-output {
-    c {
-        win32
-    }
-}
-
-ui.window(title="Drawn") {
+ui.app(title="Drawn") {
     ui.hbox {
         draw.canvas(width=150px, height=120px) {
             draw.canvasImage(x=10.0, y=10.0, w=100.0, h=100.0) {
@@ -196,13 +178,7 @@ func TestSnapshotMarkup(t *testing.T) {
 	const src = `import ui "sngl:ui"
 import markup "sngl:ui/markup"
 
-output {
-    c {
-        win32
-    }
-}
-
-ui.window(title="Markup") {
+ui.app(title="Markup") {
     markup.paragraph {
         markup.token(kind=markup.Token.keyword) {
             markup.text("func")
@@ -264,12 +240,6 @@ ui.window(title="Markup") {
 func TestSnapshotContents(t *testing.T) {
 	const src = `import ui "sngl:ui"
 
-output {
-    c {
-        win32
-    }
-}
-
 component page ui.node {
     var more = false
     if more {
@@ -282,7 +252,7 @@ component page ui.node {
     }
 }
 
-ui.window(title="Contents") {
+ui.app(title="Contents") {
     page()
 }
 `
@@ -320,13 +290,7 @@ ui.window(title="Contents") {
 func TestSnapshotSized(t *testing.T) {
 	const src = `import ui "sngl:ui"
 
-output {
-    c {
-        win32
-    }
-}
-
-ui.window(title="Sized") {
+ui.app(title="Sized") {
     ui.vbox(style={flex=1, gap=0, background=#15171c}) {
         ui.vbox(style={alignItems=center}) {
             ui.button(text="", style={width=100px, height=40px, background=#f59e0b})

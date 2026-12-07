@@ -19,6 +19,22 @@ import (
 	"duckfam.us/sngl/ir"
 )
 
+// unprovidedDefault is the default a read of a compile-time context folds to
+// ahead of lowering: the context's own, where nothing the build reaches
+// provides it. `host` is the case -- with no provider it is the platform the
+// build is for, and a condition on it has to fold before the passes that
+// lower what its branches hold: left for lowering's
+// ConstContext, a `draw.canvas` in the branch another platform takes was
+// lowered for this one (cmd/sngl/testdata/canvas_shapes_from_data.txt). Nil
+// for a context with a provider, which that pass specializes by value.
+func unprovidedDefault(x *ir.ContextRead, ctx *evalCtx) ir.Expr {
+	c := x.Ref.In(ctx.pkg)
+	if c == nil || !c.Const || ctx.reach == nil || ctx.reach.Provides(x.Ref) {
+		return nil
+	}
+	return c.Default
+}
+
 // isConstExpr reports whether the expression can be evaluated at compile time.
 func isConstExpr(e ir.Expr, ctx *evalCtx) bool {
 	if e == nil {
@@ -27,6 +43,8 @@ func isConstExpr(e ir.Expr, ctx *evalCtx) bool {
 	switch x := e.(type) {
 	case *ir.Literal:
 		return true
+	case *ir.ContextRead:
+		return unprovidedDefault(x, ctx) != nil
 	case *ir.Lambda:
 		return lambdaIsConst(x, ctx)
 	case *ir.Ident:
@@ -186,6 +204,8 @@ func evalExpr(e ir.Expr, ctx *evalCtx) (any, bool) {
 		return val, true
 	case *ir.Ident:
 		return evalIdent(x, ctx)
+	case *ir.ContextRead:
+		return evalExpr(unprovidedDefault(x, ctx), ctx)
 	case *ir.Binary:
 		left, lok := evalExpr(x.Left, ctx)
 		right, rok := evalExpr(x.Right, ctx)
@@ -367,10 +387,10 @@ func evalIdent(x *ir.Ident, ctx *evalCtx) (any, bool) {
 	}
 	// Const variable — evaluate its initializer, except where the compiler
 	// supplies the value. The build target is keyed off the #[builtin] mark
-	// rather than the name, so a declaration shadowing PLATFORM is an
+	// rather than the name, so a declaration named as the compiler's is an
 	// ordinary const and folds to whatever it was declared as.
 	// A build-target node read as a value is the target's identity, and that
-	// is its registered name -- the value PLATFORM and LANGUAGE fold to.
+	// is its registered name -- the value `host` folds to at the root.
 	if _, name, ok := ir.TargetNode(x.Sym.In(ctx.pkg)); ok {
 		return name, true
 	}
@@ -378,8 +398,6 @@ func evalIdent(x *ir.Ident, ctx *evalCtx) (any, bool) {
 		switch v.Builtin {
 		case ir.BuiltinTargetPlatform:
 			return ctx.platform, true
-		case ir.BuiltinTargetLanguage:
-			return ctx.language, true
 		}
 		if val, found := ctx.values[v]; found {
 			return val, true

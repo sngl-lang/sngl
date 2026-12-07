@@ -11,15 +11,10 @@ deny * `(?m)^func \(m \*Model\) twice\(` -- and so is a method on a primitive
 deny * `(?m)^func LenDoubled\(v Len\) Len` -- the lifted form takes the Model; without it the body names an undefined m
 deny * `(?m)^func IntTwice\(n int\) int` -- same for the primitive receiver
 
+targets bubbletea fyne
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-        fyne
-    }
-}
 
 unit Len {
     mm
@@ -51,7 +46,7 @@ component main node {
     text(value="{d}{t2}")
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

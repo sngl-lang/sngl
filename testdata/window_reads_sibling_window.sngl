@@ -3,10 +3,8 @@
 // it as one node -- every target holds every window in one process or one
 // document -- where it used to be `option[T]`, "a window may not be open".
 //
-// And a node's #id at the root of a file is the package's, visible from a
-// package func as a window's handle always was: `poke` reads `a`, the handle
-// of a root component instance, which used to be in scope only among the
-// package body's own statements.
+// And an instance of a surface component beside the windows is a node of the
+// same body: `poke` reads `a`, its handle, as a window's handler does.
 
 import ui "sngl:ui"
 
@@ -20,7 +18,7 @@ component counter ui.node {
     ui.text(value="{hits}")
 }
 
-component app root {
+component app ui.surface {
     var n = 0
 
     func bump() {
@@ -32,19 +30,21 @@ component app root {
     }
 }
 
-func poke() {
-    a.bump()
-}
+component shell ui.surface {
+    func poke() {
+        a.bump()
+    }
 
-app #a()
+    app #a()
 
-ui.window #one(title="one") {
-    counter #tally()
-}
+    ui.window #one(title="one") {
+        counter #tally()
+    }
 
-ui.window #two(title="two") {
-    ui.button(text="bump", @click {
-        tally.bump()
-        poke()
-    })
+    ui.window #two(title="two") {
+        ui.button(text="bump", @click {
+            tally.bump()
+            poke()
+        })
+    }
 }

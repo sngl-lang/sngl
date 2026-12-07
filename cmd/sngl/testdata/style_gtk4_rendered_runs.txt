@@ -20,8 +20,6 @@ exists app.sngl.snapshots/plain.png
 import test "sngl:test"
 import ui "sngl:ui"
 
-output { go { gtk4 } }
-
 const look = ui.Style{width=300px, padding=12px, fontSize=24px, fontWeight=bold, color=#ffffff, background=#335599, borderRadius=8px}
 
 component plain ui.node {
@@ -58,7 +56,7 @@ func testFlips(t test.Test, c flips) {
     t.snapshot("after")
 }
 
-ui.window {
+ui.app {
     styled
 }
 -- testrun/gtk4/go/app.sngl/flips/1 --

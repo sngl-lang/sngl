@@ -71,5 +71,5 @@ func testFoldedValues(t Test, c arithfold) {
     t.assert(c.ternf == 2)
 }
 
-window {
+app {
 }

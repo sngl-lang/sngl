@@ -52,17 +52,17 @@ func emitLeavesImportsAlone(t *testing.T, fsys fstest.MapFS) {
 
 func TestEmitLeavesANamespaceReadsVarCopied(t *testing.T) {
 	emitLeavesImportsAlone(t, fstest.MapFS{
-		"main.sngl": &fstest.MapFile{Data: []byte(`import ui "sngl:ui"
+		"main.sngl": &fstest.MapFile{Data: []byte(`import bubbletea "sngl:platform/bubbletea"
+import go "sngl:language/go"
+import ui "sngl:ui"
 import "lib"
 
-output {
-    go {
-        bubbletea()
+go.main {
+    bubbletea.program {
+        ui.window {
+            ui.button(text="n {lib.calls}", @click { lib.calls += 1 })
+        }
     }
-}
-
-ui.window {
-    ui.button(text="n {lib.calls}", @click { lib.calls += 1 })
 }
 `)},
 		"lib/lib.sngl": &fstest.MapFile{Data: []byte(`var calls = 1 + 1
@@ -72,22 +72,22 @@ ui.window {
 
 func TestEmitLeavesAFuncOnlyRunCallsCopied(t *testing.T) {
 	emitLeavesImportsAlone(t, fstest.MapFS{
-		"main.sngl": &fstest.MapFile{Data: []byte(`import ui "sngl:ui"
+		"main.sngl": &fstest.MapFile{Data: []byte(`import fyne "sngl:platform/fyne"
+import go "sngl:language/go"
+import ui "sngl:ui"
 import "lib"
 
 var n = 0
 
-output {
-    go {
-        fyne(@run(args, run) {
+go.main {
+    fyne.app(@run(args, run) {
             n = lib.twice(args.length)
             run()
-        })
+        }) {
+        ui.window {
+            ui.text(value="{n}")
+        }
     }
-}
-
-ui.window {
-    ui.text(value="{n}")
 }
 `)},
 		"lib/lib.sngl": &fstest.MapFile{Data: []byte(`func twice(n int) int {

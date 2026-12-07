@@ -8,7 +8,7 @@
 # cancels as its branch goes.
 
 env SNGL_UPDATE_SNAPSHOTS=1
-sngl test --platform=win32 --language=c controls.sngl
+sngl test --target cwin32 controls.sngl
 stdout 'ok +4 tests, 0 failures'
 exists controls.sngl.snapshots/controls.png
 
@@ -20,7 +20,7 @@ exists controls.sngl.snapshots/controls.png
 # group's buttons are a box's, which Win32 unchecks the others of. A text is
 # a static control that reports a click, as an avatar's initials are.
 
-sngl test --platform=win32 --language=c layout.sngl
+sngl test --target cwin32 layout.sngl
 stdout 'ok +2 tests, 0 failures'
 exists layout.sngl.snapshots/closed.png
 exists layout.sngl.snapshots/open.png
@@ -34,7 +34,7 @@ exists layout.sngl.snapshots/open.png
 # window of its own over the program's, whose close button is the program's
 # to answer.
 
-sngl test --platform=win32 --language=c panels.sngl
+sngl test --target cwin32 panels.sngl
 stdout 'ok +4 tests, 0 failures'
 exists panels.sngl.snapshots/first.png
 exists panels.sngl.snapshots/more.png
@@ -47,7 +47,7 @@ exists panels.sngl.snapshots/more.png
 # its label as the user does, which a grayed one refuses. A ui.menu is its
 # entries as buttons in place while it is open.
 
-sngl test --platform=win32 --language=c menus.sngl
+sngl test --target cwin32 menus.sngl
 stdout 'ok +3 tests, 0 failures'
 exists menus.sngl.snapshots/menu.png
 
@@ -62,7 +62,7 @@ exists menus.sngl.snapshots/menu.png
 # whose library copy of list.format is made after BuiltinMethods packed
 # every other `_formatArgs`; AnonStructs packs it too.
 
-sngl test --platform=win32 --language=c data.sngl
+sngl test --target cwin32 data.sngl
 stdout 'ok +4 tests, 0 failures'
 exists data.sngl.snapshots/data.png
 
@@ -75,7 +75,7 @@ exists data.sngl.snapshots/data.png
 # canvas. The PNG is a red dot on a transparent ground, written at the start.
 
 exec sh -c 'echo iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAALElEQVR4nGNgGJ7ghIbGf1yYIs0EDSFGM15DRg0YDAYQawhOzcQYQlAz3QEA+63jzIuGVSkAAAAASUVORK5CYII= | base64 -d > logo.png'
-sngl test --platform=win32 --language=c image.sngl
+sngl test --target cwin32 image.sngl
 stdout 'ok +4 tests, 0 failures'
 exists image.sngl.snapshots/logo.png
 exists image.sngl.snapshots/canvas.png
@@ -86,29 +86,25 @@ exists image.sngl.snapshots/canvas.png
 # the one the C run wrote.
 
 env SNGL_UPDATE_SNAPSHOTS=
-sngl test --platform=win32 --language=go controls.sngl
+sngl test --platform=win32 controls.sngl
 stdout 'ok +4 tests, 0 failures'
-sngl test --platform=win32 --language=go layout.sngl
+sngl test --platform=win32 layout.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=win32 --language=go panels.sngl
+sngl test --platform=win32 panels.sngl
 stdout 'ok +4 tests, 0 failures'
-sngl test --platform=win32 --language=go menus.sngl
+sngl test --platform=win32 menus.sngl
 stdout 'ok +3 tests, 0 failures'
-sngl test --platform=win32 --language=go data.sngl
+sngl test --platform=win32 data.sngl
 stdout 'ok +4 tests, 0 failures'
-sngl test --platform=win32 --language=go image.sngl
+sngl test --platform=win32 image.sngl
 stdout 'ok +4 tests, 0 failures'
 
 -- controls.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import ui "sngl:ui"
 import time "sngl:time"
 import test "sngl:test"
-
-output {
-    c {
-        win32
-    }
-}
 
 enum Fruit { apple, banana, cherry }
 
@@ -134,8 +130,12 @@ component main ui.node {
     }
 }
 
-ui.window(title="Controls") {
-    main()
+c.main #cwin32 {
+    win32.app {
+        ui.window(title="Controls") {
+            main()
+        }
+    }
 }
 
 func testTextAreaLines(t test.Test, c main) {
@@ -167,14 +167,10 @@ func testDraws(t test.Test, c main) {
     t.snapshot("controls")
 }
 -- layout.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import ui "sngl:ui"
 import test "sngl:test"
-
-output {
-    c {
-        win32
-    }
-}
 
 component main ui.node {
     var links = 0
@@ -230,8 +226,12 @@ component main ui.node {
     }
 }
 
-ui.window(title="Layout") {
-    main()
+c.main #cwin32 {
+    win32.app {
+        ui.window(title="Layout") {
+            main()
+        }
+    }
 }
 
 func testEventsReachTheirHandlers(t test.Test, c main) {
@@ -254,14 +254,10 @@ func testDraws(t test.Test, c main) {
     t.snapshot("open")
 }
 -- panels.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import ui "sngl:ui"
 import test "sngl:test"
-
-output {
-    c {
-        win32
-    }
-}
 
 component main ui.node {
     var idx = 0
@@ -310,8 +306,12 @@ component main ui.node {
     }
 }
 
-ui.window(title="Panels") {
-    main()
+c.main #cwin32 {
+    win32.app {
+        ui.window(title="Panels") {
+            main()
+        }
+    }
 }
 
 func testPressingATabSelectsIt(t test.Test, c main) {
@@ -343,15 +343,10 @@ func testDraws(t test.Test, c main) {
     t.snapshot("more")
 }
 -- menus.sngl --
+import c "sngl:language/c"
 import ui "sngl:ui"
 import test "sngl:test"
 import win32 "sngl:platform/win32"
-
-output {
-    c {
-        win32
-    }
-}
 
 component main ui.node {
     var opened = 0
@@ -375,11 +370,15 @@ component main ui.node {
     }
 }
 
-ui.window(title="Menus") {
-    main()
-    component menu {
-        ui.menuItem(label="Window") {
-            ui.menuItem(label="Close")
+c.main #cwin32 {
+    win32.app {
+        ui.window(title="Menus") {
+            main()
+            component menu {
+                ui.menuItem(label="Window") {
+                    ui.menuItem(label="Close")
+                }
+            }
         }
     }
 }
@@ -403,16 +402,11 @@ func testDraws(t test.Test, c main) {
     t.snapshot("menu")
 }
 -- data.sngl --
+import c "sngl:language/c"
 import ui "sngl:ui"
 import test "sngl:test"
 import time "sngl:time"
 import win32 "sngl:platform/win32"
-
-output {
-    c {
-        win32
-    }
-}
 
 component main ui.node {
     var row = -1
@@ -441,8 +435,12 @@ component main ui.node {
     }
 }
 
-ui.window(title="Data") {
-    main()
+c.main #cwin32 {
+    win32.app {
+        ui.window(title="Data") {
+            main()
+        }
+    }
 }
 
 func testARowIsSelected(t test.Test, c main) {
@@ -477,16 +475,12 @@ func testDraws(t test.Test, c main) {
     t.snapshot("data")
 }
 -- image.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import ui "sngl:ui"
 import test "sngl:test"
 import draw "sngl:ui/draw"
 import here "file:."
-
-output {
-    c {
-        win32
-    }
-}
 
 component main ui.node {
     var loads = 0
@@ -511,8 +505,12 @@ component main ui.node {
     }
 }
 
-ui.window {
-    main()
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            main()
+        }
+    }
 }
 
 func testAPictureLoads(t test.Test, c main) {
@@ -766,7 +764,7 @@ sha256:7dc18a3454221b66c020ae67280e1a38
   ]
 }
 -- testrun/win32/go/menus.sngl/_/1 --
-sha256:e3dda2e70e4f95bba8a0e896579cbccd
+sha256:51d316cdf9a412a61b219f8e864748d1
 {
   "results": [
     {

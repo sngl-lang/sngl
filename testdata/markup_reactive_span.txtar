@@ -16,20 +16,13 @@ with the `if` in place, and so does gtk4, appending only the spans the `if`
 picks (`cgo.SnglSpanAppend`), where it used to write them unconditionally.
 
 deny out/go/gtk4/main.go `"quiet <b>LOUD</b>` -- the guarded run is not written unconditionally
+
+targets fyne gtk4 html
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
 import md "sngl:ui/markup"
-
-output {
-    go {
-        fyne
-        gtk4
-    }
-    none {
-        html
-    }
-}
 
 component main node {
     var loud = true
@@ -57,7 +50,7 @@ func testFlip(t Test, c main) {
     t.assert(!c.loud)
 }
 
-window {
+app {
     main
 }
 -- out/go/fyne/model.go --

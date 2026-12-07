@@ -130,5 +130,5 @@ func testListThroughAnIterParameter(t Test) {
     t.assert(weighted(xs) == 11)
 }
 
-ui.window {
+ui.app {
 }

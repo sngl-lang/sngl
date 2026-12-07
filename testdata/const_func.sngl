@@ -27,6 +27,6 @@ const big = const (area(3, 4) + sum([1, 2, 3]))
 
 var count = 0
 
-ui.window {
+ui.app {
     ui.text(value="{big} {shout("hi")} {Box{w=1, h=2}.size()} {area(count, 1)}")
 }

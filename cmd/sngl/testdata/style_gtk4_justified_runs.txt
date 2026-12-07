@@ -17,8 +17,6 @@ stdout 'PASS'
 import test "sngl:test"
 import ui "sngl:ui"
 
-output { go { gtk4 } }
-
 component packed ui.node {
     ui.hbox(style={width=300px}) {
         ui.text(value="a")
@@ -63,7 +61,7 @@ func testWeighted(t test.Test, c weighted) {
     t.snapshot("weighted")
 }
 
-ui.window {
+ui.app {
     packed
 }
 -- testrun/gtk4/go/app.sngl/even/1 --

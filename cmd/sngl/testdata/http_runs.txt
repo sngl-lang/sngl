@@ -5,25 +5,25 @@
 sngl test --platform=none app.sngl
 stdout '10 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '10 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '10 tests, 0 failures'
 
 sngl test --platform=html app.sngl
 stdout '10 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '10 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '10 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout '10 tests, 0 failures'
 
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout '10 tests, 0 failures'
 
 -- app.sngl --
@@ -31,6 +31,9 @@ stdout '10 tests, 0 failures'
 // escaped, a query written from a struct, a status read off the response and
 // checked, headers both ways, and a request that reaches no one.
 
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import async "sngl:async"
 import http "sngl:http"
 import json "sngl:json"
@@ -268,9 +271,27 @@ func testAdapterSpreadsItsKey(t Test, c adapter) {
     t.assert(c.q.value == "k=a&n=2")
 }
 
-window {
+app {
     panel
     adapter
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        window {
+            panel
+            adapter
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        window {
+            panel
+            adapter
+        }
+    }
 }
 -- testrun/android/kotlin/app.sngl/_/1 --
 sha256:a844ecc78ed435a95db3efacc5d60ac5
@@ -447,7 +468,7 @@ sha256:cca0734815716d7478d1cd05d0e7bd7e
   ]
 }
 -- testrun/gtk4/c/app.sngl/_/1 --
-sha256:b8cb2a5ea7c37105fdedae8822d5c981
+sha256:1d91c8737e6f9f8f33fcde0913ee1c44
 {
   "results": [
     {
@@ -481,7 +502,7 @@ sha256:b8cb2a5ea7c37105fdedae8822d5c981
   ]
 }
 -- testrun/gtk4/c/app.sngl/adapter/1 --
-sha256:20b63913598fdac2774ca70598dd1065
+sha256:a01bdef7424d47add441931cc2531a8c
 {
   "results": [
     {
@@ -491,7 +512,7 @@ sha256:20b63913598fdac2774ca70598dd1065
   ]
 }
 -- testrun/gtk4/c/app.sngl/panel/1 --
-sha256:0aec383661541db2931d42b4083b1b03
+sha256:921e00f11911777cd6011b1fc856de23
 {
   "results": [
     {

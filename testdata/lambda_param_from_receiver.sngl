@@ -27,5 +27,5 @@ func testTheParameterIsTheElement(t Test) {
     t.assert(legs(ps)[1] == 4)
 }
 
-ui.window {
+ui.app {
 }

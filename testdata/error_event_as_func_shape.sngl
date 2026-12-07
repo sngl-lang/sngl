@@ -45,6 +45,6 @@ component main node {
     wantsValue(@fired(v) {})
 }
 
-window {
+app {
     main
 }

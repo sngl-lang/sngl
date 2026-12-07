@@ -26,20 +26,14 @@ body draws nothing for, so the bullet rendered as the temp's zero.
 deny * `\blistDepth\b` -- the context name is not a symbol any target declares
 deny out/none/html/index.html `<span>[•◦▪]</span>` -- html's list is a <ul>, whose bullets are the browser's, not a span of text
 deny out/go/bubbletea/model.go `var __lt\d+ string\n` -- a hoisted ternary temp is declared with its value, not assigned after
+
+targets bubbletea html
+
 -- doc.sngl --
 import ui "sngl:ui"
 import md "sngl:ui/markup"
 
-output {
-    none {
-        html
-    }
-    go {
-        bubbletea
-    }
-}
-
-ui.window #home(title="list") {
+ui.app(title="list") {
     md.list {
         md.listItem {
             ui.text(value="one")

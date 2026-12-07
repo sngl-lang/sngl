@@ -21,14 +21,10 @@ top-level func cannot read or write correctly yet (fix/toplevel-func-state-recei
 
 deny out/go/bubbletea/model.go `(?m)^func Step__mark\(` -- the exported name belongs to the struct, so nothing emits a function under it
 
+targets bubbletea
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 struct step__mark {
     a int
@@ -54,7 +50,7 @@ component main node {
     })
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

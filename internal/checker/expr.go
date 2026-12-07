@@ -4260,11 +4260,7 @@ func (c *checker) checkStmt(s ast.Stmt) ir.Stmt {
 			// A named slot's insertion is written as an ordinary node, so a
 			// bodyless one (`cell(r)`) parses as a call like any other and has
 			// to come back through the node path to be recognized.
-			// Inside a build directive every bare call is a target node:
-			// `bubbletea()` is the node, not a call to a function of that
-			// name, and nothing else may be written there.
-			isRootish := c.outputDepth > 0 ||
-				c.builtinNodeKind(id.Name) != ir.BuiltinNone ||
+			isRootish := c.builtinNodeKind(id.Name) != ir.BuiltinNone ||
 				c.enclosingSlot(id.Name) != nil ||
 				c.boundEntry(id.Name) != nil
 			if isRootish {
@@ -4696,9 +4692,9 @@ func (c *checker) targetPkgScope(uri string) *ir.Scope {
 	// Declare the platform namespace with its package so qualified access
 	// (e.g., html.element) works inside platform blocks. Replace, not Declare:
 	// the package also declares a component under the target's own name -- its
-	// build-directive node -- and inside the package the bare name is the
-	// package. The node is reached from an output block, which resolves target
-	// nodes off the package rather than through this scope.
+	// build-target node -- and inside the package the bare name is the
+	// package. A build resolves target nodes off the package rather than
+	// through this scope.
 	scope.Replace(&ir.Namespace{Name: name, Pkg: pkg})
 
 	if c.platformScopeCache == nil {
@@ -5024,10 +5020,6 @@ func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 	// #[builtin] mark of whatever the target resolves to rather than on the
 	// literal name, so a user component of the same name shadows them (D3).
 	kind, builtinComp := c.builtinNode(name)
-	if kind == ir.BuiltinOutput && vn != c.outputDecl {
-		c.error(vn.Pos, "output may only be written at the root of a file: it is the package's build directive, not a node")
-		return nil
-	}
 	if kind == ir.BuiltinGenInputs && !slices.Contains(c.genInputs, vn) {
 		c.error(vn.Pos, "%s may only be written at the root of a file: it says what the file was generated from, not what it renders", name)
 		return nil
@@ -5100,15 +5092,6 @@ func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 					}
 				}
 			}
-		}
-	} else if c.outputDepth > 0 {
-		// Inside a build directive a bare name is a target, resolved off the
-		// target's own package rather than through the scope: nothing imports
-		// `sngl:platform/html` to write `output { js { html() } }`.
-		comp = c.targetNode(name, c.outputDepth)
-		if comp == nil {
-			c.reportUnknownTarget(vn.Pos, name, c.outputDepth)
-			return nil
 		}
 	} else if sym, ok := c.lookupComponentInScope(vn.Pos, name); ok {
 		// The export rule is between packages, as it is for a type name: a
@@ -5206,11 +5189,7 @@ func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 			c.error(vn.Pos, "%s is a family, which is named in a return position or a slot and never placed in a tree", comp.Name)
 			return nil
 		}
-		// A stand-in for a target with no registry here declares no props and
-		// carries no declaration, so there is no schema to hold its options to.
-		if c.outputDepth == 0 || comp.AST != nil {
-			c.validateVisualNodeProps(vn, comp)
-		}
+		c.validateVisualNodeProps(vn, comp)
 	}
 
 	// The specialization is what the whole call site is checked against, so it
@@ -5237,10 +5216,6 @@ func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 	// than rendered. Peel those off before the children are checked, so the
 	// arity and tree-kind rules below see only what the anonymous slot gets.
 	slotContent, childBlock := c.checkSlotPopulations(vn, spec)
-	outerOutputDepth := c.outputDepth
-	if vn == c.outputDecl || outerOutputDepth > 0 {
-		c.outputDepth = outerOutputDepth + 1
-	}
 	data := 0
 	if rest := spec.RestSlot(); rest != nil && rest.Values != nil {
 		data = 1
@@ -5248,7 +5223,6 @@ func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 	c.dataPopulation += data
 	children := c.checkBlockIR(&childBlock)
 	c.dataPopulation -= data
-	c.outputDepth = outerOutputDepth
 	if bound := c.bindFromChildren(comp, spec, children); bound != spec {
 		spec = bound
 		c.specializeHandle(vn.ID, comp, spec)

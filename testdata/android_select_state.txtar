@@ -8,6 +8,9 @@ the library declaration, which a call site reaching it with props omitted
 hands only what it wrote, so the declaration's defaults are the composable's.
 
 deny out/kotlin/android/MainScreen.kt `expanded\d` -- the cell is the override's var, not a name the emitter numbers
+
+targets android
+
 -- app.sngl --
 import ui "sngl:ui"
 
@@ -16,7 +19,7 @@ var picks = ["", ""]
 var shown = true
 var one = ""
 
-ui.window {
+ui.app {
     ui.vbox {
         ui.select(:value=one) {
             ui.choice(label="x", value="x")
@@ -33,12 +36,6 @@ ui.window {
             }
         }
         ui.button(text="t", @click { shown = !shown })
-    }
-}
-
-output {
-    kotlin {
-        android
     }
 }
 -- out/kotlin/android/MainScreen.kt --

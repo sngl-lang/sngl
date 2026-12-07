@@ -1,4 +1,4 @@
-A value C holds (sngl:x/c's held): a call hands C a pointer to a copy kept
+A value C holds (sngl:language/c's held): a call hands C a pointer to a copy kept
 off the turn's arena, deep, a closure's environment included, which C gives
 back through the release the call hands it. A call answering
 `option[c.held[T]]` reads it back, null where C holds nothing. main.c holds
@@ -7,7 +7,7 @@ GLib's g_object_set_data_full does; once it has let go of every one, no
 block is kept, and the sanitized build reads none it freed.
 
 -- app.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 c.link(include="stdio.h", system=true)
 

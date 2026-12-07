@@ -6,20 +6,10 @@ html's JavaScript keeps the one generic function.
 deny out/go/bubbletea/model.go `\bany\b` -- no type parameter is erased
 deny out/kotlin/android/MainScreen.kt `\bAny\b` -- no type parameter is erased
 
+targets bubbletea html android
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    none {
-        html
-    }
-    go {
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-}
 
 var n = 1
 
@@ -40,7 +30,7 @@ func second[A any, B any](a A, b B) B {
 
 var names list[string] = ["z"]
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value="{names.length} {second[int](n, "s")}")
     ui.button(text="go", @click {
         names = blank[string]()

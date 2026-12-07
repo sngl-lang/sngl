@@ -21,19 +21,14 @@ drawing thread -- nothing either host had to learn.
 deny out/go/fyne/model.go `(?i)\bbar\b` -- the host itself reaches no backend
 deny out/go/gtk4/main.go `(?i)\bbar\b` -- likewise
 
+targets fyne gtk4
+
 -- app.sngl --
 import async "sngl:async"
 import build "sngl:build"
 import gen "sngl:x/gen"
 import go "sngl:language/go"
 import ui "sngl:ui"
-
-output {
-    go {
-        fyne
-        gtk4
-    }
-}
 
 component block build.family
 
@@ -139,7 +134,7 @@ bar {
     }
 }
 
-ui.window {
+ui.app {
     ui.text(value="{n}")
 }
 -- out/go/fyne/model.go --

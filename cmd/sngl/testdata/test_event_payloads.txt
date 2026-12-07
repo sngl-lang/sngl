@@ -26,13 +26,13 @@
 sngl test --platform=none app.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '2 tests, 0 failures'
 
-[gtk4] sngl test --platform=gtk4 --language=go app.sngl
+[gtk4] sngl test --platform=gtk4 app.sngl
 [gtk4] stdout '2 tests, 0 failures'
 
 sngl test --platform=html app.sngl
@@ -73,7 +73,7 @@ func testChangeFiresOnCommit(t Test, c editor) {
     t.assert(c.edits == 0)
 }
 
-window {
+app {
 }
 -- testrun/bubbletea/go/app.sngl/editor/1 --
 sha256:7e253b637d3b239be562d4a6508bdee1

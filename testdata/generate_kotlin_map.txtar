@@ -4,10 +4,10 @@ v, ...)`; `length()` is the `size` property; `get(key, default)` is
 `getOrDefault(key, default)`, whose fallback argument is why SNGL's `get`
 takes one.
 
+targets android
+
 -- app.sngl --
 import . "sngl:ui"
-
-output { kotlin { android } }
 
 component main node {
     var scores map[string, int] = {alice=10, bob=20}
@@ -21,7 +21,7 @@ component main node {
     text(value=string(size))
 }
 
-window {
+app {
     main
 }
 -- out/kotlin/android/MainScreen.kt --

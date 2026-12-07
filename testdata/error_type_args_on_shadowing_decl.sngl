@@ -15,6 +15,6 @@ component list ui.node {
     ui.text(value="list")
 }
 
-ui.window {
+ui.app {
     list()
 }

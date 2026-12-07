@@ -67,5 +67,5 @@ func testRaiseInFallbackIsCaught(t Test, c underFallback) {
     t.assert(c.caught == "again")
 }
 
-window {
+app {
 }

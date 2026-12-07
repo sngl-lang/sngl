@@ -11,16 +11,16 @@
 stdout 'not ok +2 tests, 1 failures'
 ! sngl test --platform=html app.sngl
 stdout 'not ok +2 tests, 1 failures'
-! sngl test --platform=bubbletea --language=go app.sngl
+! sngl test --platform=bubbletea app.sngl
 stdout 'not ok +2 tests, 1 failures'
 stdout 'the test program exited during TheProgramGoesAway'
-! sngl test --platform=fyne --language=go app.sngl
+! sngl test --platform=fyne app.sngl
 stdout 'not ok +2 tests, 1 failures'
 stdout 'the test program exited during TheProgramGoesAway'
-! sngl test --platform=gtk4 --language=go app.sngl
+! sngl test --platform=gtk4 app.sngl
 stdout 'not ok +2 tests, 1 failures'
 stdout 'the test program exited during TheProgramGoesAway'
-! sngl test --platform=android --language=kotlin app.sngl
+! sngl test --platform=android app.sngl
 stdout 'not ok +2 tests, 1 failures'
 
 -- app.sngl --
@@ -39,7 +39,7 @@ component page ui.node {
     ui.text(value="page")
 }
 
-ui.window {
+ui.app {
     page()
 }
 

@@ -9,5 +9,5 @@ import . "sngl:ui"
 
 func __async_foo() => "hello"
 
-window {
+app {
 }

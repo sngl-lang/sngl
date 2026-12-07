@@ -11,7 +11,7 @@ import . "sngl:ui"
 component main node {
 }
 
-window {
+app {
     main
 }
 -- bad.sngl --
@@ -19,5 +19,5 @@ import . "sngl:ui"
 
 not valid sngl
 
-window {
+app {
 }

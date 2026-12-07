@@ -13,15 +13,11 @@ it would leave the two denies below asserting nothing.
 
 deny * `(?m)^func Bump\(` -- a func that writes a package var is a Model method; free, its body names an undefined m
 deny * `(?m)^func ViaBump\(` -- and so is every top-level caller of one, or the call site names that m instead
+
+targets bubbletea fyne
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-        fyne
-    }
-}
 
 var log string = ""
 var n int = 4
@@ -44,7 +40,7 @@ component main node {
     text(value="{viaBump(n)}{countdown(n)}{log}")
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

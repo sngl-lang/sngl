@@ -24,7 +24,7 @@
 # The assertions are copied into bools by a mount effect because a test agent
 # reads a component's own state rather than an expression over it.
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 
@@ -40,12 +40,6 @@ stdout 'PASS'
 -- app.sngl --
 import . "sngl:test"
 import ui "sngl:ui"
-
-output {
-    none {
-        html
-    }
-}
 
 component main ui.node {
     var a ui.measurement = 3px
@@ -94,7 +88,7 @@ func testACanceledBaseEqualsAnAbsentOne(t Test, c main) {
     t.assert(c.wideDiffersFromPlain)
 }
 
-ui.window {
+ui.app {
     main
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --

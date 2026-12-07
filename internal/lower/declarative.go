@@ -109,7 +109,7 @@ func newDeclarativeState(pkg *ir.Package, caps Features) *declarativeState {
 // The two are one declaration unless the program loaded its library under
 // options of its own -- gtk4's cgo -- and a splice must call into the
 // program's: the C conversions its body makes are the ones the program
-// emits, and the other load's sngl:x/c emitted a second `free`.
+// emits, and the other load's sngl:language/c emitted a second `free`.
 func programConnect(pkg *ir.Package, connect *ir.Func) *ir.Func {
 	if pkg == nil || connect == nil {
 		return connect

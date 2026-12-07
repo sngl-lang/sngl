@@ -4,7 +4,7 @@
 // component.
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     ui.boundary #guard(@error(e) { // ERROR(check) "unknown component \"ui.boundary\""
     }) {
         ui.text(value="x")

@@ -6,6 +6,8 @@ under an `if` over state, as a program component's var is. Selecting `style`
 hands each instance a ui.Style, which gtk4 declares as a struct whose color
 fields need snglcolor imported.
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import "sngl:platform/android"
 import "sngl:platform/bubbletea"
@@ -48,7 +50,7 @@ component ui.avatar[none.platform](initials, style) {
 var rows = ["a", "b"]
 var shown = true
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.vbox {
         ui.avatar(initials="top")
         for var r = rows {
@@ -58,20 +60,6 @@ ui.window(title="t") {
             ui.avatar(initials="if")
             ui.button(text="hide", @click { shown = false })
         }
-    }
-}
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
     }
 }
 -- out/go/bubbletea/model.go --

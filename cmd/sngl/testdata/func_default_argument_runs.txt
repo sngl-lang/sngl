@@ -9,7 +9,7 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '1 tests, 0 failures'
 
 -- app.sngl --
@@ -41,7 +41,7 @@ func testOmittedDefaults(t Test, c counter) {
     t.assert(c.total == 7)
 }
 
-ui.window {
+ui.app {
     counter()
 }
 -- testrun/bubbletea/go/app.sngl/counter/1 --

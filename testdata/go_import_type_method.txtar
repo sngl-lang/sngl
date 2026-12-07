@@ -4,17 +4,11 @@ another package's type.
 
 deny * `func \(m \*Model\) sum` -- the method is no Model method
 
+targets bubbletea fyne gtk4
+
 -- app.sngl --
 import ui "sngl:ui"
 import . "go:image"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-}
 
 var bonus = 0
 
@@ -24,7 +18,7 @@ func Point.sum(q Point) int {
 
 var p = Point{x=1, y=2}
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value="{p.sum()}")
     ui.button(text="go", @click {
         bonus += 1

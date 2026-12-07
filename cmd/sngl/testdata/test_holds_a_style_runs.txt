@@ -2,16 +2,18 @@
 # which the test names, and promoted the structs and enums its fields hold but
 # never a unit, so the Go program named a `Measurement` it did not declare.
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok +1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import test "sngl:test"
 import ui "sngl:ui"
 
@@ -20,7 +22,14 @@ func testAStyleSaysNothingOfItsBorder(t test.Test) {
     t.assert(s.border == "")
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window(title="t") {
+        }
+    }
 }
 -- testrun/bubbletea/go/app.sngl/_/1 --
 sha256:07fce229b262fa800f62edddceed2cae
@@ -33,7 +42,7 @@ sha256:07fce229b262fa800f62edddceed2cae
   ]
 }
 -- testrun/gtk4/c/app.sngl/_/1 --
-sha256:f8805d739a921e05831079b02dc8ea70
+sha256:071e8d81da8f39714a8e9fb87d1339f7
 {
   "results": [
     {

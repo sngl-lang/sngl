@@ -11,5 +11,5 @@ func test() {
     var o int = color.opacity(color.rgb(1, 2, 3), 128) // ERROR(check) "cannot initialize int with color"
 }
 
-ui.window {
+ui.app {
 }

@@ -12,15 +12,11 @@ which no list of the package's holds (passIterKind walks closureFuncs). A
 path's `arcTo` solves its corner with `math.atan2`, which C writes as math.h's.
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import ui "sngl:ui"
 import test "sngl:test"
 import draw "sngl:ui/draw"
-
-output {
-    c {
-        win32
-    }
-}
 
 component dot(r float) ui.node {
     var n = 0
@@ -73,8 +69,12 @@ component main ui.node {
     }
 }
 
-ui.window(title="t") {
-    main()
+c.main {
+    win32.app {
+        ui.window(title="t") {
+            main()
+        }
+    }
 }
 
 func testClickRedraws(t test.Test, c main) {

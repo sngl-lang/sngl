@@ -25,5 +25,5 @@ func testComputedFromStruct(t Test, c geo) {
     t.assert(c.sum == 30)
 }
 
-window {
+app {
 }

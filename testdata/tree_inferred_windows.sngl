@@ -1,7 +1,8 @@
-// A body of windows is evidence too. A window is a member of the family the
-// package body accepts, so a component that renders them is one -- which is
-// what `component pages() root` says by hand in window_in_main.sngl, and what
-// this one is left to work out.
+// A body of windows is evidence too. A window is a member of `surface`, so a
+// component that renders them is one -- which is what
+// `component pages() surface` says by hand in window_in_main.sngl, and what
+// this one is left to work out. `holder` is where a mistaken inference would
+// show: a declared surface holds only surfaces.
 
 import . "sngl:ui"
 
@@ -17,4 +18,6 @@ component pages() {
     }
 }
 
-pages()
+component holder surface {
+    pages()
+}

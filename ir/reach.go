@@ -13,10 +13,24 @@ type Reached struct {
 	queue []Symbol
 	t     target
 	root  *Package
+	// provided is every context a reached provider sets.
+	provided map[*Context]bool
+}
+
+// Provides reports whether anything the target reaches provides ctx: a
+// compile-time context nothing provides is its default wherever it is read.
+// A nil *Reached, which reaches everything, provides every context.
+func (r *Reached) Provides(ctx Ref[*Context]) bool {
+	return r == nil || r.provided[ctx.Raw]
 }
 
 // ReachedFrom walks pkg for the target named by platform and language.
 func ReachedFrom(pkg *Package, platform, language string) *Reached {
+	return reachedFrom(pkg, platform, language, nil)
+}
+
+// reachedFrom is ReachedFrom for a build of one output, where sel names it.
+func reachedFrom(pkg *Package, platform, language string, sel *Output) *Reached {
 	r := &Reached{decls: map[Symbol]struct{}{}, t: target{platform, language}, root: pkg}
 	for _, v := range pkg.Consts {
 		r.add(v)
@@ -46,7 +60,7 @@ func ReachedFrom(pkg *Package, platform, language string) *Reached {
 		r.add(c)
 	}
 	for _, o := range pkg.Outputs {
-		if !r.t.builds(o) {
+		if sel != nil && o != sel || sel == nil && !r.t.builds(o) {
 			continue
 		}
 		if o.Options != nil {
@@ -56,7 +70,7 @@ func ReachedFrom(pkg *Package, platform, language string) *Reached {
 			r.fn(o.Run.Func)
 		}
 	}
-	r.stmts(pkg.Body)
+	r.stmts(BuildBody(pkg, sel))
 	for len(r.queue) > 0 {
 		sym := r.queue[len(r.queue)-1]
 		r.queue = r.queue[:len(r.queue)-1]
@@ -219,6 +233,13 @@ func (r *Reached) visit(n Node) error {
 		r.typ(e.ExprType())
 	}
 	switch x := n.(type) {
+	case *ContextProvider:
+		if x.Ref.Raw != nil {
+			if r.provided == nil {
+				r.provided = map[*Context]bool{}
+			}
+			r.provided[x.Ref.Raw] = true
+		}
 	case *Ident:
 		if x.Sym.Raw != nil {
 			r.add(x.Sym.Raw)

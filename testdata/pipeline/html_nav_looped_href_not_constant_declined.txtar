@@ -2,25 +2,25 @@ A page under a `for` is served at its copy's href, so the href may read the
 loop's variable and nothing else; one that reads state is declined at the
 page.
 
-declines: main.sngl:15:21: page "__page0"'s href is not a constant
+declines: main.sngl:13:29: page "__page0"'s href is not a constant
 
 -- main.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
 
-output {
-    go {
-        html
-    }
-}
-
 var prefix = "/a"
 
-ui.window {
-    nav.stack #pages {
-        for var it = ["x", "y"] {
-            nav.page(href=prefix + "/" + it, title=it) {
-                ui.button(text="more", @click { prefix = prefix + "a" })
+go.main {
+    html.server {
+        ui.window {
+            nav.stack #pages {
+                for var it = ["x", "y"] {
+                    nav.page(href=prefix + "/" + it, title=it) {
+                        ui.button(text="more", @click { prefix = prefix + "a" })
+                    }
+                }
             }
         }
     }

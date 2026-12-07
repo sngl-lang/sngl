@@ -11,16 +11,16 @@ stdout '2 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '2 tests, 0 failures'
 
 -- app.sngl --
@@ -47,7 +47,7 @@ func testASetContextShows(t test.Test, c page) {
     t.assert(c.inner.value == "inner")
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/app.sngl/page/1 --

@@ -6,8 +6,6 @@ stdout 'app.sngl: ok'
 -- app.sngl --
 import . "sngl:ui"
 
-output { js { html } }
-
 import lib "js:./lib"
 import ui "sngl:ui"
 
@@ -17,8 +15,10 @@ component main node {
     text(value=string(wrap(1, 2)))
 }
 
-ui.window {
-    main
+component shell surface {
+    ui.window {
+        main
+    }
 }
 -- lib/index.ts --
 export function add(a: number, b: number): number {

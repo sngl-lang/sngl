@@ -57,5 +57,5 @@ func testZeroAndEmptyChecks(t Test, c flags) {
     t.assert(c.label != "")
 }
 
-window {
+app {
 }

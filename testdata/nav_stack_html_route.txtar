@@ -20,14 +20,10 @@ deny * `pages__history` -- the history is the browser's
 deny out/go/html/server.go `home body.*pkg body|pkg body.*home body` -- each route renders its own page alone
 
 -- site.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
-
-output {
-    go {
-        html
-    }
-}
 
 struct Pkg {
     name string
@@ -35,27 +31,31 @@ struct Pkg {
 
 var typed = "typed"
 
-ui.window #main(title="Site - {pages.current.title}") {
-    ui.vbox {
-        nav.stack #pages {
-            nav.page #home(href="/", title="Home") {
-                ui.text(value="home body")
-            }
-            nav.page #pkg(href=`/p/{name}`, title="Package", params=Pkg{name="first"}) {
-                component content(p) {
-                    ui.text(value="pkg body {p.name}")
+go.main {
+    html.server {
+        ui.window #main(title="Site - {pages.current.title}") {
+            ui.vbox {
+                nav.stack #pages {
+                    nav.page #home(href="/", title="Home") {
+                        ui.text(value="home body")
+                    }
+                    nav.page #pkg(href=`/p/{name}`, title="Package", params=Pkg{name="first"}) {
+                        component content(p) {
+                            ui.text(value="pkg body {p.name}")
+                        }
+                    }
                 }
+                nav.link(to=pkg, params=Pkg{name="linked"}, text="linked")
+                nav.link(to=pkg, text="first")
+                nav.link(to=pkg, params=Pkg{name=typed}, text="typed")
+                ui.button(text="Typed", @click {
+                    pages.go(pkg, Pkg{name=typed})
+                })
+                ui.button(text="Back", @click {
+                    pages.back()
+                })
             }
         }
-        nav.link(to=pkg, params=Pkg{name="linked"}, text="linked")
-        nav.link(to=pkg, text="first")
-        nav.link(to=pkg, params=Pkg{name=typed}, text="typed")
-        ui.button(text="Typed", @click {
-            pages.go(pkg, Pkg{name=typed})
-        })
-        ui.button(text="Back", @click {
-            pages.back()
-        })
     }
 }
 -- out/go/html/server.go --

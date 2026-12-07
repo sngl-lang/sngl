@@ -67,5 +67,5 @@ func testAnOptionSlotTheBodyLeavesOutIsNull(t Test, c uses) {
     t.assert(c.t.hint == null)
 }
 
-window {
+app {
 }

@@ -297,10 +297,10 @@ func TestEvalExpr_Literal(t *testing.T) {
 	}
 }
 
-// buildTargetConst is what the checker produces for PLATFORM and LANGUAGE: an
+// buildTargetConst is what the checker produces for the build's platform: an
 // ordinary const carrying the #[builtin] mark that says the compiler supplies
 // its value. The evaluator keys off the mark, not the name, so a plain
-// Ident{Name: "PLATFORM"} is just a name and does not fold.
+// Ident naming it is just a name and does not fold.
 func buildTargetConst(name string, kind ir.BuiltinKind) *ir.Ident {
 	return &ir.Ident{
 		Name: name,
@@ -314,14 +314,6 @@ func TestEvalExpr_Platform(t *testing.T) {
 	got, ok := evalExpr(buildTargetConst("PLATFORM", ir.BuiltinTargetPlatform), ctx)
 	if !ok || got != "html" {
 		t.Errorf("PLATFORM = (%v, %v), want (html, true)", got, ok)
-	}
-}
-
-func TestEvalExpr_Language(t *testing.T) {
-	ctx := &evalCtx{platform: "html", language: "js", values: map[ir.Symbol]any{}}
-	got, ok := evalExpr(buildTargetConst("LANGUAGE", ir.BuiltinTargetLanguage), ctx)
-	if !ok || got != "js" {
-		t.Errorf("LANGUAGE = (%v, %v), want (js, true)", got, ok)
 	}
 }
 

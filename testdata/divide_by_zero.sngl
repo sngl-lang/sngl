@@ -14,6 +14,6 @@ func divides(n int, x float, b int8) int {
     return n / zero + n / 1 + n % 10
 }
 
-ui.window {
+ui.app {
     ui.text(value="{divides(1, 1.0, 1)}")
 }

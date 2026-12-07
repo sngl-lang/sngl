@@ -22,7 +22,7 @@ component card(#[construct] seed int, name = "") node {
     button(text="{name} ({clicks})", @click { clicks += 1 })
 }
 
-window {
+app {
     var (
         names list[string] = ["a", "b"]
         base = 0

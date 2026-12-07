@@ -13,6 +13,6 @@ component main node {
     func isActive() => active
 }
 
-window {
+app {
     main
 }

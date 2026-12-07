@@ -2,6 +2,9 @@ An effect written at the root of a file mounts when the program starts.
 
 The effect lowering appends the scope's first settle to the body that holds
 the bracket, and for a bracket at the root of a file that is the package body
+
+targets fyne gtk4
+
 -- which fyne and gtk4 do not emit: they build their windows from it and drop
 every other statement. So the settle was declared, called after a write to the
 key, and never called at start, and a root `effect` mounted only once something
@@ -15,13 +18,6 @@ the widget tree they settle into is built.
 import go "sngl:language/go"
 import ui "sngl:ui"
 
-output {
-    go {
-        fyne
-        gtk4
-    }
-}
-
 #[go.native("fmt", "fmt.Println")]
 func println(s string)
 
@@ -31,7 +27,7 @@ effect(on=n, @mount(k) {
     println("mounted {k}")
 })
 
-ui.window {
+ui.app {
     ui.text(value="{n}")
     ui.button(text="next", @click {
         n += 1

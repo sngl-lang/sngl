@@ -8,7 +8,7 @@ import . "sngl:ui"
 var a = true
 var items = ["x", "y"]
 
-window {
+app {
     vbox {
         text(value="head")
         if a {

@@ -43,7 +43,7 @@ component main node {
     text(value=string(take(theirs)))
 }
 
-window {
+app {
     main
 }
 -- sub/lib.sngl --
@@ -55,9 +55,6 @@ struct Style {
 
 func make() Style {
     return Style{y = 5}
-}
-
-ui.window {
 }
 -- direct/main.sngl --
 import . "sngl:ui"
@@ -73,6 +70,6 @@ component main node {
     text(value=string(take(sub.make())))
 }
 
-window {
+app {
     main
 }

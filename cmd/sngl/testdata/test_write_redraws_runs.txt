@@ -72,7 +72,7 @@ func testWritten(t test.Test, c card) {
     t.snapshot("shown")
 }
 
-ui.window {
+ui.app {
     card
 }
 -- shown.sngl --
@@ -101,7 +101,7 @@ func testWritten(t test.Test, c card) {
     t.snapshot("shown")
 }
 
-ui.window {
+ui.app {
     card
 }
 -- testrun/fyne/go/app.sngl/card/1 --

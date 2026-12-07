@@ -5,20 +5,17 @@ natives gtk4.sngl declares for it (`cgo.SnglImageSetFit`,
 node for them as the Model's field before the slot was known, and handed them
 `m.__n2`, which the Model did not declare.
 deny out/go/gtk4/main.go `cgo\.SnglImage(SetFit|On[A-Za-z]+)\(m\.` -- the image is the slot's local, not a field of the program's state
+
+targets gtk4
+
 -- app.sngl --
 import ui "sngl:ui"
 import go "sngl:language/go"
 
-output {
-    go {
-        gtk4
-    }
-}
-
 var shown = true
 var clicks = 0
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.vbox {
         if shown {
             ui.image(fit=contain, @click { clicks += 1 }) {

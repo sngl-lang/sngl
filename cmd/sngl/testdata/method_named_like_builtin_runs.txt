@@ -42,7 +42,7 @@ func testFromAHandler(t Test, c box) {
     t.assert(c.out.value == "1 <ada>")
 }
 
-ui.window {
+ui.app {
     box
 }
 -- testrun/html/none/app.sngl/box/1 --

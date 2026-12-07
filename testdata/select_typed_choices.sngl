@@ -37,6 +37,6 @@ func testARadioHoldsTheValue(t test.Test, c chooser) {
     t.assert(ui.choiceLabeled(c.sizes.options, "Medium") == 1)
 }
 
-ui.window {
+ui.app {
     chooser
 }

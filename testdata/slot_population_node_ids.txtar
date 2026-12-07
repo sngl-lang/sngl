@@ -4,6 +4,8 @@ the expression the prop was given (passNodePropReads), on every target.
 
 deny * `\bdot\b` -- the read is answered at build time; no target names the shape
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import ui "sngl:ui"
 import draw "sngl:ui/draw"
@@ -14,7 +16,7 @@ component card(top component() ui.node) ui.node {
     }
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     card {
         component top {
             ui.vbox {
@@ -25,20 +27,6 @@ ui.window(title="t") {
             }
             ui.text(value="radius {dot.r}")
         }
-    }
-}
-
-output {
-    none {
-        html
-    }
-    go {
-        gtk4
-        fyne
-        bubbletea
-    }
-    kotlin {
-        android
     }
 }
 -- out/go/bubbletea/model.go --

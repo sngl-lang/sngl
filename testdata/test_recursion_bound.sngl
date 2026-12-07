@@ -67,7 +67,7 @@ func testRecursionInsideTheBoundIsUntouched(t Test, c terminatingRecursion) {
 // into the recursion cycle with it, which is the site
 // codegen/platform/bubbletea/recursion_depth_seed_test.go asserts seeds the
 // depth.
-window {
+app {
     boundReachesTheBoundary
     terminatingRecursion
 }

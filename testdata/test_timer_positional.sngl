@@ -2,10 +2,6 @@ import . "sngl:ui"
 import . "sngl:time"
 import . "sngl:test"
 
-output {
-    none { html }
-}
-
 func testPositionalTimerProps(t Test, c main) {
     t.assert(c.count == 0)
     t.tick()
@@ -30,6 +26,6 @@ component main2 node {
     text(value=string(count))
 }
 
-window {
+app {
     main
 }

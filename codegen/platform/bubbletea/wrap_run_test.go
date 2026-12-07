@@ -15,7 +15,7 @@ component moveLine(level string, name string, kind string) ui.node {
     }
 }
 
-ui.window {
+ui.app {
     var tab = 0
     ui.tabs(:selected=tab) {
         ui.tab(label="About") {

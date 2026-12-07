@@ -42,6 +42,8 @@ func testARowCallsItsOwnersFunc(t Test, c app) {
     t.assert(c.s != null && c.s.tags[0][1].t.value == "kiwi!!")
 }
 
-window {
-    app
+component shell surface {
+    window {
+        app
+    }
 }

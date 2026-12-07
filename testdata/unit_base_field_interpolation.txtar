@@ -34,21 +34,11 @@ deny out/go/bubbletea/model.go `"px is " \+ m\.` -- a float64 concatenated onto 
 deny out/kotlin/android/MainScreen.kt `"px is " \+ m__inst0\.px` -- Kotlin would compile this and format it unlike every other float on the page
 deny out/none/html/index.html `"px is " \+ state\.m__inst0\.px` -- JS would render the raw number rather than the String() every other numeric interpolation gets
 
+targets bubbletea html android
+
 -- app.sngl --
 import ui "sngl:ui"
 import "sngl:time"
-
-output {
-    go {
-        bubbletea
-    }
-    none {
-        html
-    }
-    kotlin {
-        android
-    }
-}
 
 unit tick {
     tk
@@ -71,7 +61,7 @@ component main ui.node {
     ui.text(value="ms is {int(d)}")
 }
 
-ui.window {
+ui.app {
     main
 }
 -- out/go/bubbletea/model.go --

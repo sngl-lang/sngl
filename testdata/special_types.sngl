@@ -13,6 +13,6 @@ component main node {
     text(value=bg)
 }
 
-window {
+app {
     main
 }

@@ -18,25 +18,14 @@ deny out/go/bubbletea/model.go `Render\(fmt\.Sprint\("` -- a row is rendered fro
 deny out/go/fyne/model.go `SetText\("` -- a row's label is set from the loop variable, not from a literal the build wrote out
 deny out/kotlin/android/MainScreen.kt `Text\(text = "` -- a row's Text reads the loop variable, not a literal the build wrote out
 
+targets bubbletea fyne html android
+
 -- app.sngl --
 import . "sngl:ui"
 
-output {
-    none {
-        html
-    }
-    go {
-        bubbletea
-        fyne
-    }
-    kotlin {
-        android
-    }
-}
-
 const rows list[string] = ["alpha", "beta", "gamma"]
 
-window {
+app {
     vbox {
         for var row = rows {
             text(value=row)

@@ -11,16 +11,16 @@ stdout '2 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '2 tests, 0 failures'
 -- app.sngl --
 import test "sngl:test"
@@ -52,7 +52,7 @@ func testAssertFirst(t test.Test, c box) {
     t.assert(c.saved == 1)
 }
 
-ui.window {
+ui.app {
     box()
 }
 -- testrun/android/kotlin/app.sngl/box/1 --

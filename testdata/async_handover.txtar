@@ -18,18 +18,13 @@ decided it needed.
 deny out/go/gtk4/main.go `fyne\.Do` -- do is the platform's answer, not the language's, so the two targets must not share one
 deny out/go/fyne/model.go `gtk4rt\.Post` -- likewise from the other side
 
+targets fyne gtk4
+
 -- app.sngl --
 import ui "sngl:ui"
 import async "sngl:async"
 
-output {
-    go {
-        fyne
-        gtk4
-    }
-}
-
-ui.window(title="handover") {
+ui.app(title="handover") {
     var n = 0
 
     ui.button(text="go", @click {

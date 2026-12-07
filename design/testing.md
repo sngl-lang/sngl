@@ -25,7 +25,11 @@ bubbletea's skip a second window (`OneWindowError`).
 **Golden codegen fixtures** (`testdata/*.txtar`, run by `internal/goldentest`
 from the root `TestGolden`): the archive's root-level files are one SNGL
 package, `out/<lang>/<platform>/` is the generated code, and which targets run
-is the source's own `output` block rather than a harness header. Seed or
+is the source's own: each artifact it writes at its root, and a `ui.app` for
+the platforms a `targets bubbletea gtk4 html` line in the archive's comment
+names, as `--platform` names one on the command line (`parseTargets`; a line
+of prose starting with the word is one whose other words are not all
+platforms). Seed or
 refresh with `go test . -run TestGolden -update`. A `written <import path>`
 line in the archive's comment adds what that import's plugin wrote, as its
 store holds it, under `written/<scheme>/` -- the package an `openapi:`
@@ -43,7 +47,7 @@ fails on all three targets under the same change.
 **The two harnesses are split by what they assert, and must stay split.**
 `cmd/sngl/testdata/*.txt` is the CLI's: flags, exit codes, `dump` stages,
 error text, `--out` layout, and anything that compiles or *executes* generated
-code (`sngl test --language go`, a browser run, a gradle build). Those keep
+code (`sngl test --platform bubbletea`, a browser run, a gradle build). Those keep
 their `[!node]`/`[gtk4]`/`[chromium]` skip conditions and their real
 subprocesses; a golden runs nothing, so moving them would lose the assertion,
 not reformat it. `testdata/*.txtar` is the language's: given this program,
@@ -207,7 +211,7 @@ under Wine, so a plain run needs none of them and `-update` needs all of them.
 **A win32 test runs under Wine in a prefix of the cache's**
 (`codegen/platform/win32/launcher.go`). The agent is cross-compiled with
 MinGW's compiler for the program's `arch` (`--opt arch=386` for 32-bit;
-`sngl test` takes options from its flags, not the output block) and run with
+`sngl test` takes options from its flags, not the program's roots) and run with
 the port of a loopback listener as its argument, which it connects back to
 (`sngl_win32_agent.c`): Wine hands a Windows program none of the host's
 pipes, so the C agent serves over whatever channel it is given
@@ -739,14 +743,15 @@ a C conversion handed to the Kotlin translator, which panicked.
 
 `FuzzPipeline` (`fuzz_pipeline_test.go`) holds every build to that. Its input
 is a txtar archive, so a seed carries a `go:` module or an OpenAPI document
-beside its SNGL, and a target byte: 0 is the archive's own `output` blocks,
+beside its SNGL, and a target byte: 0 is the archive's own targets -- the
+roots it writes, and its `ui.app` on the platforms its `targets` line names --
 anything else one supported language/platform pair (`pipelineTargets`, in a
 stable order so a corpus entry means the same build next run). Each input runs
 as far as it goes, and coverage of each later stage is what the fuzzer keeps an
 input for:
 
 1. parse, then check with no target -- a failure is the input's, a skip;
-2. not a program, an invalid `output` block, no target: a skip;
+2. not a program, no root of its own to build and no target: a skip;
 3. check for the chosen target -- what its library rejects is that target
    declining, at check time, a skip;
 4. `build.Emit` under a nil `trust.Policy`, so a fuzzed program runs, reads and
@@ -770,14 +775,15 @@ tests against the interpreter's answer, belong to an offline replay of the
 corpus, never to the fuzz loop.
 
 **The seeds are every fixture and every golden**: a fixture as its one file,
-a golden with `out/`, `run/`, `testrun/` and `written/` taken out. Each is added
+a golden with `out/`, `run/`, `testrun/` and `written/` taken out and its
+`targets` line kept. Each is added
 on its own targets and on one rotating other target, which reaches every
 generator without multiplying the corpus by all of them. The seed run is part
 of the ordinary suite. A seed's rotating target moves when a fixture is added,
 so a bug the seeds found is pinned by a golden or a script of its own, not by
 the seed -- or, where the fix is a target declining the program, which neither
-can tell from a fault, by an archive in `testdata/pipeline/` whose `output`
-block names the targets. `TestPipelinePinned` builds each on its own outputs
+can tell from a fault, by an archive in `testdata/pipeline/` whose `targets`
+line or own roots name the targets. `TestPipelinePinned` builds each on those
 and fails one that stops at the parse or the check, since it pins nothing; the
 fuzzer seeds them too. A `declines: <text>` line in an archive's prose names
 the decline it pins, and the archive must decline with that text: without one,

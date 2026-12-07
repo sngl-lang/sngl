@@ -16,6 +16,6 @@ func testCopies(t test.Test, c page) {
     t.assert(c.title[0] != null)    // ERROR(check) "cannot index text"
 }
 
-ui.window {
+ui.app {
     page
 }

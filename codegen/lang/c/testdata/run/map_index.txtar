@@ -9,7 +9,7 @@ struct of a string, an enum and a list, a unit, and a C handle. Ints apart
 only in their high bits are keys too.
 
 -- app.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 import seq "sngl:seq"
 
 c.link(include="stdio.h", system=true)

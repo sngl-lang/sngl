@@ -58,7 +58,7 @@ func searchHits(entries list[docs.SearchEntry], query string) list[docs.SearchEn
 component SearchHit(entry docs.SearchEntry, query = "") node {
     func matches() => query != "" && string.contains(string.lower(entry.title + " " + entry.crumb + " " + entry.blurb), string.lower(query))
 
-    if PLATFORM == html.platform {
+    if host == html.platform {
         html.a(href=entry.href, class="search-hit", style=html.css({display=matches ? block : none})) {
             html.div(innerText=entry.title, class="hit-title")
             if entry.crumb != "" {

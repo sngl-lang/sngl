@@ -10,8 +10,8 @@
 
 exec sh -c 'cp -r "${SNGL_HOST_GO_MOD%/go.mod}/example/i3blocks" .'
 
-sngl build --lang go --platform fyne --opt name=bar -o fyne i3blocks/bar.sngl
-[gtk4] sngl build --lang go --platform gtk4 --opt name=bar -o gtk4 i3blocks/bar.sngl
+sngl build --target onfyne --opt name=bar -o fyne i3blocks/bar.sngl
+[gtk4] sngl build --target ongtk --opt name=bar -o gtk4 i3blocks/bar.sngl
 
 [!toolchain] skip 'running the bar needs what the builds above built, which -update and -verify build'
 [!headless] skip 'running the bar needs the headless compositor go tool verify provides'
@@ -44,13 +44,13 @@ stdout '^\{"version":1,"click_events":true\}$'
 stdout '"name":"load"'
 exec sh -c '(echo "["; echo "{\"name\":\"load\",\"instance\":\"4\",\"button\":1,\"relative_x\":1,\"relative_y\":1}"; sleep 1) | ./fyne/bar'
 stdout '"name":"load"'
--- testrun/build/fyne/go/i3blocks/bar.sngl/1 --
-sha256:4f22abc19f9077bbc7c471ee480a014f
+-- testrun/build/fyne/go/onfyne/i3blocks/bar.sngl/1 --
+sha256:1017e39168819f38ee6aaec0f8e0a6b2
 {
   "stdout": "bar"
 }
--- testrun/build/gtk4/go/i3blocks/bar.sngl/1 --
-sha256:1940606c39306cdb829b0f41b3a40414
+-- testrun/build/gtk4/go/ongtk/i3blocks/bar.sngl/1 --
+sha256:44274be6bf5d3cdf7695259bb5d17c0b
 {
   "stdout": "bar"
 }

@@ -7,5 +7,5 @@ func foo() {
     y = "hello" // ERROR(check) "cannot assign string to int"
 }
 
-window {
+app {
 }

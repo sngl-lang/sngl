@@ -21,14 +21,6 @@ var (
     stopped = false
 )
 
-output {
-    go {
-        win32(@run(args, run) {
-            start(args, run)
-        })
-    }
-}
-
 func start(args list[string], run func()) {
     say("before {args.length}")
     n = args.length
@@ -53,8 +45,14 @@ component probe ui.node {
     ui.text(value="{n}")
 }
 
-ui.window {
-    probe()
+go.main {
+    win32.app(@run(args, run) {
+        start(args, run)
+    }) {
+        ui.window {
+            probe()
+        }
+    }
 }
 -- hidden.txt --
 before 0
@@ -2965,7 +2963,7 @@ var snglStarted bool
 
 func snglStart() {
 	if snglStarted {
-		fmt.Fprintf(os.Stderr, "%s: run called again; an application runs once per process\n", "app.sngl:16:16")
+		fmt.Fprintf(os.Stderr, "%s: run called again; an application runs once per process\n", "app.sngl:39:16")
 		os.Exit(2)
 	}
 	snglStarted = true
@@ -3003,4 +3001,4 @@ func snglWin32Snapshot(path string, w, h int) int    { return cgo.SnglWin32Snaps
 func snglWin32CarryFile(name, data string, n int)    { cgo.SnglWin32CarryFile(name, data, n) }
 func snglPost(fn func())                             { cgo.SnglPost(fn) }
 -- run/go/win32 --
-pass sha256:f09a1dc430bb2da6f9fac22191380f8e
+pass sha256:7eab7492ebb0ffb34b2554435721dc37

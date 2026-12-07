@@ -25,17 +25,10 @@ host a node, so a self-call under a context override was not a self-call to it.
 deny out/kotlin/android/MainScreen.kt `__depth = 1` -- the body is not copied per level, so no call site carries a depth the optimizer counted to
 deny out/go/bubbletea/model.go `Depth: 1` -- the same on a target whose recursion is a function call
 
+targets bubbletea android
+
 -- rec.sngl --
 import ui "sngl:ui"
-
-output {
-    kotlin {
-        android
-    }
-    go {
-        bubbletea
-    }
-}
 
 struct Node {
     value int = 0
@@ -57,7 +50,7 @@ component TreeView(node option[Node] = null) ui.node {
     }
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     var tree = Node{value=5, left=Node{value=3}, right=Node{value=8}}
 
     TreeView(node=tree)

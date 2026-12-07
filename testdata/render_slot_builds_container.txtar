@@ -8,17 +8,13 @@ whose content is itself a box -- here each row of the loop, and the
 argument and did not build.
 
 deny out/go/fyne/model.go `\(container \*fyne\.Container\)` -- the parameter shadows the package
+
+targets fyne gtk4
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
 import md "sngl:ui/markup"
-
-output {
-    go {
-        fyne
-        gtk4
-    }
-}
 
 component main node {
     var items = ["a"]
@@ -45,7 +41,7 @@ func testMore(t Test, c main) {
     t.assert(c.items.length == 2)
 }
 
-window {
+app {
     main
 }
 -- out/go/fyne/model.go --

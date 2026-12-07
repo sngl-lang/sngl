@@ -4,15 +4,12 @@ translated before the body created the element, so it knew no source and
 wrote the new URL as a `url` attribute no <img> reads, and the Pokédex's
 reused cards kept their old artwork.
 deny out/none/html/index.html `setAttribute\("url"` -- an image's URL is its src
+
+targets html
+
 -- app.sngl --
 import . "sngl:test"
 import . "sngl:ui"
-
-output {
-    none {
-        html
-    }
-}
 
 component card(url string) node {
     var taps = 0
@@ -38,7 +35,7 @@ func testTheUrlMoves(t Test, c page) {
     t.assert(c.u == "b.png")
 }
 
-window {
+app {
     page
 }
 -- out/none/html/index.html --

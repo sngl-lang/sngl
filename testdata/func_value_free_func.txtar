@@ -10,15 +10,10 @@ compile.
 deny out/go/fyne/model.go `m\.encode` -- encode is free, not a Model method
 deny out/go/gtk4/main.go `m\.encode` -- likewise
 
+targets fyne gtk4
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        fyne
-        gtk4
-    }
-}
 
 struct Holder {
     f func(xs list[string]) string
@@ -38,7 +33,7 @@ component show(render func(xs list[string]) string) ui.node {
     ui.text(value=h.f(["a"]))
 }
 
-ui.window {
+ui.app {
     show(render=encode)
 }
 -- out/go/fyne/model.go --

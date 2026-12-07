@@ -5,17 +5,14 @@ a `C.int`. `wupper` is still called with an `int`, since the alias is what it
 names.
 
 deny out/go/bubbletea/model.go `C\.towupper\(C\.int` -- a wint_t parameter is passed a C.wint_t
+
+targets bubbletea
+
 -- app.sngl --
 import ui "sngl:ui"
 import go "sngl:language/go"
 import "c:wctype.h"
-import c "sngl:x/c"
-
-output {
-    go {
-        bubbletea
-    }
-}
+import c "sngl:language/c"
 
 #[c.native("wint_t")]
 struct wint = int
@@ -25,7 +22,7 @@ func wupper(c wint) int
 
 var v = 0
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.button(text="upper {v}", @click {
         v = wupper(v + 97)
     })

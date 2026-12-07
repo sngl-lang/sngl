@@ -6,18 +6,12 @@ import go "sngl:language/go"
 import draw "sngl:ui/draw"
 import ui "sngl:ui"
 
-output {
-    go {
-        bubbletea
-    }
-}
-
 component draw.shape[go.language] {
     gen.emit(file="shapes.txt", open="[\n", close="]\n")
 }
 
 component scene(shapes ...component draw.shape) root
 
-ui.window {
+ui.app {
     ui.text(value="hi")
 }

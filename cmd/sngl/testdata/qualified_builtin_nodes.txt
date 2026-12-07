@@ -38,6 +38,7 @@ sngl generate --out shadowout shadowed.sngl
 grep 'from widgets' shadowout/index.html
 
 -- slot.sngl --
+import html "sngl:platform/html"
 import s "sngl:ui"
 
 component Card(children ...component) s.node {
@@ -46,7 +47,7 @@ component Card(children ...component) s.node {
     }
 }
 
-component main root {
+component main s.surface {
     s.window #w() {
         Card {
             s.text(value="inner")
@@ -54,10 +55,9 @@ component main root {
     }
 }
 
-output { none { html } }
-
-main()
-
+html.site {
+    main()
+}
 -- qualslot.sngl --
 import s "sngl:ui"
 
@@ -67,21 +67,21 @@ component Card(children ...component) s.node {
     }
 }
 
-s.window {
+s.app {
 }
 -- window.sngl --
+import html "sngl:platform/html"
 import s "sngl:ui"
 
-component main root {
+component main s.surface {
     s.window #home() {
         s.text(value="Hello")
     }
 }
 
-output { none { html } }
-
-main()
-
+html.site {
+    main()
+}
 -- timer.sngl --
 import s "sngl:ui"
 import t "sngl:time"
@@ -94,7 +94,7 @@ component main s.node {
     s.text(value="tick")
 }
 
-s.window {
+s.app {
     main
 }
 -- boundary.sngl --
@@ -106,7 +106,7 @@ component main s.node {
     }
 }
 
-s.window {
+s.app {
     main
 }
 -- widgets/lib.sngl --
@@ -116,19 +116,17 @@ import . "sngl:time"
 component timer() node {
     text(value="from widgets")
 }
-
-window {
-}
 -- shadowed.sngl --
+import html "sngl:platform/html"
 import w "widgets"
 import ui "sngl:ui"
 
-component main root {
+component main ui.surface {
     ui.window #w2() {
         w.timer
     }
 }
 
-output { none { html } }
-
-main()
+html.site {
+    main()
+}

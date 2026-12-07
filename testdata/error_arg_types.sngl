@@ -6,5 +6,5 @@ func test() {
     var x = add("hello", 1) // ERROR(check) "cannot pass"
 }
 
-window {
+app {
 }

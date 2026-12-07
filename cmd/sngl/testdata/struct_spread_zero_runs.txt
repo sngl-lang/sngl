@@ -80,7 +80,7 @@ func testWrittenAfter(t test.Test) {
     t.assert(p.tone == Tone.unset)
 }
 
-ui.window {
+ui.app {
     ui.text(value="{over(held).w}")
 }
 -- testrun/android/kotlin/app.sngl/_/1 --

@@ -4,16 +4,13 @@ Fyne styles no widget's cursor, and the field was listed as not answered.
 A box now carries a pointer area a desktop driver asks for its cursor
 (`fynelayout.Box`); a CSS name Fyne has no cursor for is the default arrow,
 and an unset one leaves the cursor of the box around it.
+
+targets fyne
+
 -- app.sngl --
 import ui "sngl:ui"
 
-output {
-    go {
-        fyne
-    }
-}
-
-ui.window {
+ui.app {
     var busy = false
     ui.vbox(style={cursor="pointer"}) {
         ui.text(value="open")

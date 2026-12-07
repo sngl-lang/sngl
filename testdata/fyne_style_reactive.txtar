@@ -21,14 +21,11 @@ The override is a fynelayout.Box's now, and a write of `style` is a write of
 the look style.sngl's lookOf builds from the whole Style, set on the box.
 
 deny out/go/fyne/model.go `__lt\d+ = [^\n]*\n\t+\}\n\t*\}\n` -- a temp the lowering computes for a style field is read by the look write after it, not dropped at the end of the block
+
+targets fyne
+
 -- style.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        fyne
-    }
-}
 
 component row(label string) ui.node {
     var on = false
@@ -43,7 +40,7 @@ component row(label string) ui.node {
     )
 }
 
-ui.window {
+ui.app {
     var active = 0
     var tags = ["p", "q"]
 

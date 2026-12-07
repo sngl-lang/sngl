@@ -22,18 +22,11 @@ replaced emitted an invisible stroke on every fill-only shape (#225).
 deny out/go/bubbletea/model.go `\b(CanvasSave|CanvasDraw|CanvasApplyStyle)\(` -- an untranslated canvas intrinsic names a Go function nobody emits; \b keeps the runtime helper _snglCanvasDraw out of it
 deny out/none/html/index.html `\b(CanvasSave|CanvasDraw|CanvasApplyStyle)\(` -- same, for the JS translation
 
+targets bubbletea html
+
 -- app.sngl --
 import ui "sngl:ui"
 import draw "sngl:ui/draw"
-
-output {
-    none {
-        html
-    }
-    go {
-        bubbletea
-    }
-}
 
 component main() ui.node {
     var big = true
@@ -47,7 +40,7 @@ component main() ui.node {
     }
 }
 
-ui.window {
+ui.app {
     main()
 }
 -- out/go/bubbletea/model.go --

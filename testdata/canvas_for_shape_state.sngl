@@ -63,6 +63,6 @@ func testLeavingCopyReleases(t test.Test, c page) {
     t.assert(lastClosed == 2)
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     page
 }

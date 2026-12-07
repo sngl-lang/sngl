@@ -2,5 +2,5 @@
 // with the end of the input's offset in the token stream read as a column.
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     ui.text(value="a") // ERROR(parse) "unexpected \"EOF\""

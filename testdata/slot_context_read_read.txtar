@@ -20,20 +20,11 @@ missing is the one the fold has to have.
 The two other bodies the walks stopped short of have their own archives: a
 provider wrapping the call site is in slot_context_read_provided.txtar, and an
 the boundary's @error handler in slot_context_read_boundary.txtar.
+
+targets bubbletea html android
+
 -- read.sngl --
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 component var theme = "light"
 
@@ -51,7 +42,7 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

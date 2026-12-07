@@ -4,15 +4,10 @@ function. On gtk4 and win32 a program's functions are free, so the value is
 `Hello`, with no receiver; on bubbletea and fyne it is the Model's method
 value.
 
+targets bubbletea gtk4
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        gtk4
-        bubbletea
-    }
-}
 
 func hello() string {
     return "hello"
@@ -22,7 +17,7 @@ func run(f func() string) {
     f()
 }
 
-ui.window(title="x") {
+ui.app(title="x") {
     ui.button(text="run", @click { run(hello) })
 }
 -- out/go/bubbletea/model.go --

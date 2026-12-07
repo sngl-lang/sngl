@@ -28,20 +28,10 @@ deny out/go/bubbletea/model.go `type Local struct \{\n\tBField string` -- second
 deny out/kotlin/android/MainScreen.kt `(?s)data class Local\(.*data class Local\(` -- Kotlin declares its types too, so the same collision lands there
 deny out/none/html/index.html `(?s)function Local\(.*function Local\(` -- JavaScript declares no types but does emit a constructor per struct, so the second one silently replaced the first
 
+targets bubbletea html android
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-    none {
-        html
-    }
-    kotlin {
-        android
-    }
-}
 
 func pick(n int) int {
     struct Local {
@@ -118,7 +108,7 @@ component main node {
     text(value="{pick(seed)}")
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

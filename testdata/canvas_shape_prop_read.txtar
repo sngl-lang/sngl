@@ -2,6 +2,9 @@ A prop read off a shape's `#id` is answered at build time with the expression
 the prop was given.
 
 The id hoists like any other now -- a family change is no reason to refuse one
+
+targets html
+
 -- and what differs is the read. `passNodePropReads` asks the tree: a primitive
 claims `#[gen.renders(identity)]` when a `#id` on what it draws names something
 still there while the program runs. Every widget primitive does. The four
@@ -31,13 +34,7 @@ deny out/none/html/index.html `\bdot\b` -- the shape is gone by codegen; naming 
 import ui "sngl:ui"
 import draw "sngl:ui/draw"
 
-output {
-    none {
-        html
-    }
-}
-
-ui.window #w(title="shapes") {
+ui.app(title="shapes") {
     draw.canvas(width=100px, height=100px) {
         draw.circle #dot(cx=10.0, cy=10.0, r=5.0)
     }

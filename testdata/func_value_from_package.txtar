@@ -7,17 +7,13 @@ stored in a record was referenced by the emitted code and declared by nothing
 (`undefined: shout`). A generated family's `render` is the case that found it,
 the family's override being in the package and its `encode` read as a value.
 
+targets gtk4
+
 -- app.sngl --
 import p "./p"
 import ui "sngl:ui"
 
-output {
-    go {
-        gtk4
-    }
-}
-
-ui.window {
+ui.app {
     p.shouter()
 }
 -- p/p.sngl --

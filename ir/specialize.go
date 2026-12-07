@@ -97,7 +97,7 @@ type target struct{ platform, language string }
 // because a declaration may be overridden on either axis.
 func (t target) key() string { return t.platform + "/" + t.language }
 
-// builds reports whether o is an output block a build for t reads: one for
+// builds reports whether o is an output a build for t reads: one for
 // its platform and language, an axis the build does not name matching any.
 func (t target) builds(o *Output) bool {
 	if o == nil {
@@ -318,6 +318,32 @@ func specializeComp(comp *Component, t target, bodiedOnly bool) {
 	// Const is the declaration's or the override's. Read off the declaration's
 	// AST rather than the field, which a previous target's swap has written.
 	comp.Const = body.Const || (comp.AST != nil && comp.AST.Const)
+	if comp.Builtin == BuiltinApp {
+		comp.Stmts = dissolveArtifacts(comp.Stmts)
+	}
+}
+
+// dissolveArtifacts replaces each artifact and each host in stmts with what it
+// holds. A platform's override of the generic root (`ui.app`) is an artifact
+// holding a host holding the main window, and by now the checker has read
+// what the two say off them (its collectApps): what is left for a backend is
+// the window. An artifact a program writes itself never reaches here, a build
+// of one having its host's content for a body (BuildBody).
+func dissolveArtifacts(stmts []Stmt) []Stmt {
+	var out []Stmt
+	changed := false
+	for _, st := range stmts {
+		if n, ok := st.(*NodeInst); ok && ArtifactTarget(n.Component.Raw) != "" {
+			out = append(out, dissolveArtifacts(n.Children)...)
+			changed = true
+			continue
+		}
+		out = append(out, st)
+	}
+	if !changed {
+		return stmts
+	}
+	return out
 }
 
 // FuncsFor is what comp's funcs are on the target: its override's for the

@@ -27,8 +27,6 @@ grep '(?m)^g {28}h$' app.sngl.snapshots/fit.ansi
 import test "sngl:test"
 import ui "sngl:ui"
 
-output { go { bubbletea } }
-
 component fit ui.node {
     ui.vbox {
         ui.text(value="one line, kept\nwhole", style={whiteSpace=nowrap, width=96px, borderWidth=1px})
@@ -63,7 +61,7 @@ func testFit(t test.Test, c fit) {
     t.snapshot("fit")
 }
 
-ui.window {
+ui.app {
     fit
 }
 -- testrun/bubbletea/go/app.sngl/fit/1 --

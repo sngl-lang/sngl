@@ -97,6 +97,6 @@ func testARefElementIsItsPosition(t test.Test, c page) {
     t.assert(c.word[0].taps == 1)
 }
 
-ui.window {
+ui.app {
     page
 }

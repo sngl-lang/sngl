@@ -29,7 +29,7 @@ component beat(label = "") node {
     text(value="{label} {beats}")
 }
 
-window {
+app {
     var (
         seconds = 0
         running = true

@@ -2,17 +2,13 @@ A `go` whose params are an option value, which may be absent when the
 program runs, is declined: passNavigation writes the page's params cell from
 a value or from nothing.
 
-declines: main.sngl:19:51: params handed as an option value, which
+declines: main.sngl:13:51: params handed as an option value, which
+
+targets gtk4
 
 -- main.sngl --
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
-
-output {
-    go {
-        gtk4
-    }
-}
 
 struct P {
     name string
@@ -20,7 +16,7 @@ struct P {
 
 var next option[P] = null
 
-ui.window {
+ui.app {
     nav.stack #pages {
         nav.page #home(href="/", title="Home") {
             ui.button(text="go", @click { pages.go(pkg, next) })

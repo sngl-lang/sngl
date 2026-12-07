@@ -5,16 +5,12 @@ again the instance starts from its initializers, as on every other target:
 var, is a fresh value the next leave releases, rather than the one already
 released.
 
+targets bubbletea
+
 -- app.sngl --
 import ui "sngl:ui"
 import macro "sngl:macro"
 import "sngl:test"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 #[macro.owned(close)]
 struct file {
@@ -89,7 +85,7 @@ func testFor(t test.Test, c screen) {
     t.assert(log == "left at 1; close 1; left at 0; close 2; ")
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     screen
 }
 -- out/go/bubbletea/model.go --

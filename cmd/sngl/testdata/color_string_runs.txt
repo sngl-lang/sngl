@@ -12,20 +12,23 @@ sngl test --platform=none app.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import test "sngl:test"
 import ui "sngl:ui"
 
@@ -46,6 +49,18 @@ func testAColorPrintsAsItsHex(t test.Test, c page) {
     t.assert(c.cast.value == "#33669980")
     t.assert(c.lit.value == "#336699")
     t.assert(c.bare.value == "#33669980")
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {}
+    }
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
 sha256:d4807025c1f62351c485b50d230d42df
@@ -78,7 +93,7 @@ sha256:63e9bbcb36d0246031d3de3a15f0bea9
   ]
 }
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:612937bcf7245af272ff590a781a42de
+sha256:9118c7dfee8850943508d6d63189d5fa
 {
   "results": [
     {

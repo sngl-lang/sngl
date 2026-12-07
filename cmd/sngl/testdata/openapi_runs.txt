@@ -6,19 +6,19 @@ sngl test --platform=none app.sngl
 stdout '5 tests, 0 failures'
 stderr 'import "openapi:./petstore.yml": field breed_lineage of PetBreedDetail is left out: a map of any value'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '5 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '5 tests, 0 failures'
 
 sngl test --platform=html app.sngl
 stdout '5 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '5 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '5 tests, 0 failures'
 
 -- app.sngl --
@@ -114,7 +114,7 @@ func testAdapterRefreshes(t Test, c retrier) {
     t.assert(c.failed.value == "2")
 }
 
-window {
+app {
     pager
 }
 -- petstore.yml --

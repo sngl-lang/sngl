@@ -9,20 +9,13 @@ events carrying a `DrawEvent` neither Go target declares
 parameters are held out of the props the lifting makes.
 
 deny * `DrawEvent` -- a shape's drawing never crosses a component boundary
+
+targets fyne gtk4 html
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
 import draw "sngl:ui/draw"
-
-output {
-    go {
-        fyne
-        gtk4
-    }
-    none {
-        html
-    }
-}
 
 component frame(children ...component) node {
     var hits = 0
@@ -54,7 +47,7 @@ func testAdds(t Test, c main) {
     t.assert(c.rs.length == 3)
 }
 
-window {
+app {
     main
 }
 -- out/go/fyne/model.go --

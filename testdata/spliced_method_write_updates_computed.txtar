@@ -12,18 +12,11 @@ population it splices in, and its copy's `summary` had the same gap.
 
 deny out/none/html/index.html `function add__inst\d+\(n\) \{\n\s+state\.hits__inst\d+ = state\.hits__inst\d+ \+ n;\n\s+\}` -- the write re-renders the text reading shown()
 deny out/none/html/index.html `marks = marks \+ n;\n\s+__n\d+\.textContent = "foot` -- the copy's write re-renders summary() before the foot
+
+targets fyne gtk4 html
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    go {
-        fyne
-        gtk4
-    }
-    none {
-        html
-    }
-}
 
 component Card(label string) node {
     var hits = 0
@@ -86,7 +79,7 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 -- out/go/fyne/model.go --

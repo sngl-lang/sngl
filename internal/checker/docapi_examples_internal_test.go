@@ -36,9 +36,9 @@ func TestPrefixedExamplesReachTheWindow(t *testing.T) {
 		name, imports, window string
 	}{
 		{"no import", "", `import ui "sngl:ui"`},
-		{"qualified", `import ui "sngl:ui"`, "ui.window {"},
-		{"aliased", `import u "sngl:ui"`, "u.window {"},
-		{"dot", `import . "sngl:ui"`, "\nwindow {"},
+		{"qualified", `import ui "sngl:ui"`, "ui.app {"},
+		{"aliased", `import u "sngl:ui"`, "u.app {"},
+		{"dot", `import . "sngl:ui"`, "\napp {"},
 	} {
 		src := tc.imports + "\n\ncomponent _example_thing node {\n    text(value=\"x\")\n}\n"
 		doc, err := parser.Parse("t.sngl", []byte(src))

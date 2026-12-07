@@ -7,6 +7,6 @@ component main node {
     var bad = f(...xs) // ERROR(check) "spread requires a struct type"
 }
 
-window {
+app {
     main
 }

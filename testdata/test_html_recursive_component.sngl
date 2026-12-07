@@ -17,6 +17,6 @@ func testRecursiveComponentCompiles(t Test, c main) {
     t.assert(true)
 }
 
-window {
+app {
     main
 }

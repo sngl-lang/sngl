@@ -1,24 +1,21 @@
 # A build target is named by a value of its family, not by a string: each
-# target package's node (`html.platform`) is a member of sngl:build's
-# `platform` or `language` family, and PLATFORM and LANGUAGE are declared as
-# values of those families, so a target name cannot be misspelled into a branch
-# that is silently never taken.
+# platform package's node (`html.platform`) is a member of sngl:build's
+# `platform` family, and `host` is declared as a value of it, so a platform's
+# name cannot be misspelled into a branch that is silently never taken.
 
 # The comparison folds, and the branch not taken is removed. This needs a real
 # build target, which is why it is here and not a testdata fixture: the
 # optimize and parser harnesses register no platforms, so a target's node
 # does not exist for them to fold.
-sngl generate --platform bubbletea --lang go -o out_bt gate.sngl
+sngl generate --platform bubbletea -o out_bt gate.sngl
 grep 'always' out_bt/model.go
 ! grep 'html-only' out_bt/model.go
-grep 'go-only' out_bt/model.go
 
-sngl generate --platform html --lang none -o out_html gate.sngl
+sngl generate --platform html -o out_html gate.sngl
 grep 'html-only' out_html/index.html
-! grep 'go-only' out_html/index.html
 
 # A string is not a platform. This is the misspelling the type exists to catch:
-# `PLATFORM == "htlm"` was a branch nobody took and nobody was told about.
+# `host == "htlm"` was a branch nobody took and nobody was told about.
 ! sngl check string_compare.sngl
 stderr 'operator == not defined for platform and string'
 
@@ -47,14 +44,10 @@ stderr 'unknown type "color" in namespace "html"'
 -- gate.sngl --
 import . "sngl:ui"
 import "sngl:platform/html"
-import "sngl:language/go"
 
-window #w(title="t") {
-    if PLATFORM == html.platform {
+app(title="t") {
+    if host == html.platform {
         text(value="html-only")
-    }
-    if LANGUAGE == go.language {
-        text(value="go-only")
     }
     text(value="always")
 }
@@ -62,8 +55,8 @@ window #w(title="t") {
 -- string_compare.sngl --
 import . "sngl:ui"
 
-window #w(title="t") {
-    if PLATFORM == "html" {
+app(title="t") {
+    if host == "html" {
         text(value="x")
     }
 }
@@ -71,8 +64,8 @@ window #w(title="t") {
 -- unknown_target.sngl --
 import . "sngl:ui"
 
-window #w(title="t") {
-    if PLATFORM == htlm.platform {
+app(title="t") {
+    if host == htlm.platform {
         text(value="x")
     }
 }
@@ -81,8 +74,8 @@ window #w(title="t") {
 import . "sngl:ui"
 import "sngl:platform/bubbletea"
 
-window #w(title="t") {
-    if PLATFORM == bubbletea.pltform {
+app(title="t") {
+    if host == bubbletea.pltform {
         text(value="x")
     }
 }
@@ -91,8 +84,8 @@ window #w(title="t") {
 import . "sngl:ui"
 import "sngl:platform/html"
 
-window #w(title="t") {
-    if PLATFORM == html.marquee {
+app(title="t") {
+    if host == html.marquee {
         text(value="x")
     }
 }
@@ -101,7 +94,7 @@ window #w(title="t") {
 import . "sngl:ui"
 import "sngl:platform/html"
 
-window #w(title="t") {
+app(title="t") {
     var c html.color = #ff0000
     text(value="x")
 }

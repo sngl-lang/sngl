@@ -11,20 +11,11 @@ starts at the starting copy's params: the same search finds both
 class holds the copy, and its destination binds each loop's variables back
 from it, by index into the iterable, before the content renders.
 
+targets bubbletea fyne gtk4 android
+
 -- app.sngl --
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
-
-output {
-    go {
-        gtk4
-        fyne
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-}
 
 struct Row {
     name string
@@ -62,7 +53,7 @@ component grid ui.node {
     ui.button #back(text="Back", @click { pages.back() })
 }
 
-ui.window(title="Grid") {
+ui.app(title="Grid") {
     grid
 }
 -- out/go/bubbletea/model.go --

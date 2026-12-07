@@ -8,19 +8,21 @@
 # and in C for 386.
 
 env SNGL_UPDATE_SNAPSHOTS=1
-sngl test --platform=win32 --language=c paint.sngl
+sngl test --target cwin32 paint.sngl
 stdout 'ok +1 tests, 0 failures'
 exists paint.sngl.snapshots/paint.png
 
 env SNGL_UPDATE_SNAPSHOTS=
-sngl test --platform=win32 --language=go paint.sngl
+sngl test --platform=win32 paint.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go --opt cgo=direct paint.sngl
+sngl test --platform=win32 --opt cgo=direct paint.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=c --opt arch=386 paint.sngl
+sngl test --target cwin32 --opt arch=386 paint.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- paint.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import draw "sngl:ui/draw"
 import test "sngl:test"
 import ui "sngl:ui"
@@ -71,12 +73,20 @@ component main ui.node {
     }
 }
 
-ui.window(title="Paint") {
+ui.app(title="Paint") {
     main()
 }
 
 func testPaints(t test.Test, c main) {
     t.snapshot("paint")
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window(title="Paint") {
+            main()
+        }
+    }
 }
 -- testrun/win32/c/paint.sngl/main/1 --
 sha256:8f65ef71ba99cf533ee4ee359ecf262b

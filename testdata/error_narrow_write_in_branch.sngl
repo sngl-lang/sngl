@@ -18,6 +18,6 @@ func writesTheNarrowedValue(t Test) {
     }
 }
 
-window {
+app {
     main
 }

@@ -8,7 +8,7 @@ import . "sngl:ui"
 var picked = ""
 var xs = ["a", "b", "c"]
 
-window {
+app {
     vbox {
         button(text="top", @click { picked = "top" })
         for var x = xs {

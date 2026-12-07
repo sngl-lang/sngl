@@ -12,6 +12,6 @@ component site(page component(title string, content ...component node) node) nod
     }
 }
 
-window {
+app {
     site
 }

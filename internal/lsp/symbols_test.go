@@ -50,7 +50,7 @@ component Counter(label string, @bumped(n int)) ui.node {
     ui.button(text=label, @click { bump() })
 }
 
-ui.window #main(title="t") {
+ui.app #main(title="t") {
     Counter(label="a")
 }
 `
@@ -76,7 +76,7 @@ Counter 5 21:1-29:2 @22:11
   bumped 24 22:34-22:47 @22:34
   count 13 23:9-23:18 @23:9 int
   bump 6 24:5-26:6 @24:10
-ui.window #main 19 31:1-33:2 @31:1
+ui.app #main 19 31:1-33:2 @31:1
 `
 	if b.String() != want {
 		t.Errorf("outline:\n%s\nwant:\n%s", b.String(), want)

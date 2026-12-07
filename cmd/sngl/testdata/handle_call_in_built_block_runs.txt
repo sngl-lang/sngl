@@ -12,16 +12,16 @@ stdout '3 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout '3 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '3 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '3 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '3 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '3 tests, 0 failures'
 
 # The kept handler's writes of the page's state are raised to the page: a
@@ -36,16 +36,16 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html relays.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go relays.sngl
+sngl test --platform=bubbletea relays.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go relays.sngl
+sngl test --platform=fyne relays.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go relays.sngl
+sngl test --platform=gtk4 relays.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin relays.sngl
+sngl test --platform=android relays.sngl
 stdout '1 tests, 0 failures'
 
 -- app.sngl --
@@ -135,7 +135,7 @@ func testABoundSpliceReachesItsNode(t test.Test, c bound) {
     t.wait(func() => c.loads == 2, 2000)
 }
 
-ui.window {
+ui.app {
     branch()
 }
 -- relays.sngl --
@@ -179,7 +179,7 @@ func testReadAfterWrite(t test.Test, c branch) {
     t.assert(c.log == [7])
 }
 
-ui.window {
+ui.app {
     branch()
 }
 -- testrun/android/kotlin/app.sngl/bound/1 --

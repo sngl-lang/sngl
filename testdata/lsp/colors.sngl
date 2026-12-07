@@ -1,6 +1,6 @@
 import . "sngl:ui"
 
-window #demo(title="Demo") {
+app(title="Demo") {
     vbox(style={gap=8px, padding=16px}) {
         text(value="hi", style={color=#ff0000})
         text(value="hi", style={color=#00ff00})

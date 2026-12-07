@@ -9,17 +9,14 @@ Adwaita's 11, while every other length was pixels with an em 11 of them: a
 `font_desc`, so the run and a label agree.
 
 deny out/go/gtk4/main.go `font-size: [0-9.]+pt` -- a font size is pixels, as every other length
+
+targets gtk4
+
 -- app.sngl --
 import ui "sngl:ui"
 import md "sngl:ui/markup"
 
-output {
-    go {
-        gtk4
-    }
-}
-
-ui.window {
+ui.app {
     ui.vbox {
         ui.text(value="px", style={fontSize=16px})
         ui.text(value="em", style={fontSize=1.5em, padding=1em})

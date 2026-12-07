@@ -36,6 +36,6 @@ component main ui.node {
     ui.text(value="{w.mm}") // ERROR(check) "no field \"mm\" on unit width"
 }
 
-ui.window {
+ui.app {
     main
 }

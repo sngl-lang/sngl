@@ -39,6 +39,6 @@ func testForwardReference(t Test, c main) {
     t.assert(c.out.value == "twice: 6")
 }
 
-window {
+app {
     main
 }

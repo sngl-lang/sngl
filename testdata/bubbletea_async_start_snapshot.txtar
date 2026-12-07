@@ -8,15 +8,12 @@ closure kept in state and called inside a later Update stays on the shared
 state. codegen/platform/bubbletea/async_run_test.go runs it under -race.
 
 deny out/go/bubbletea/model.go `go func\(\) \{\s+if` -- the work closes over a snapshot, not the state the loop owns
+
+targets bubbletea
+
 -- app.sngl --
 import async "sngl:async"
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 struct Row {
     name string
@@ -30,7 +27,7 @@ var (
     later func() = func() {}
 )
 
-ui.window(title="Async") {
+ui.app(title="Async") {
     ui.button(text="read", @click {
         async.start(func() {
             if n + rows[0].tags.length() + counts.length() < 0 {

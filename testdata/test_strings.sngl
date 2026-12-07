@@ -31,5 +31,5 @@ func testStringConcatAssignment(t Test, c greeting) {
     t.assert(c.msg == "hello world")
 }
 
-window {
+app {
 }

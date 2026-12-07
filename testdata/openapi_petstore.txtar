@@ -14,23 +14,13 @@ anonymous struct, one keyed on its one, a function from a handler, and
 `server` provided around a subtree.
 
 written openapi:./petstore.yml
+
+targets fyne gtk4 html android
+
 -- app.sngl --
 import async "sngl:async"
 import ui "sngl:ui"
 import pets "openapi:./petstore.yml"
-
-output {
-    none {
-        html
-    }
-    go {
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-}
 
 // A page of names, a page further each time More is pressed.
 component names ui.node {
@@ -77,7 +67,7 @@ component breed(name string) ui.node {
     ui.text(value=from)
 }
 
-ui.window(title="Petstore") {
+ui.app(title="Petstore") {
     names
     pets.server("https://mirror.example") {
         detail(name="rex")

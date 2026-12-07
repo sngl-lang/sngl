@@ -153,6 +153,6 @@ func testConstraint(t Test, c main) {
     t.assert(k.keyOf() == "k")
 }
 
-window {
+app {
     main
 }

@@ -45,6 +45,6 @@ func testFieldsHaveTheirRealTypes(t Test, c main) {
     t.assert(c.one.a + 1 == 2)
 }
 
-window {
+app {
     main
 }

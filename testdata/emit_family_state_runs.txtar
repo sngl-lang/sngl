@@ -8,19 +8,15 @@ testdata/emit_family_state.txtar is the same bar without the scenario.
 
 exec out/go/gtk4 <clicks.txt -- want.txt
 exec out/go/fyne <clicks.txt -- want.txt
+
+targets fyne gtk4
+
 -- app.sngl --
 import async "sngl:async"
 import build "sngl:build"
 import gen "sngl:x/gen"
 import go "sngl:language/go"
 import ui "sngl:ui"
-
-output {
-    go {
-        fyne
-        gtk4
-    }
-}
 
 component block build.family
 
@@ -126,7 +122,7 @@ bar {
     }
 }
 
-ui.window {
+ui.app {
     ui.text(value="{n}")
 }
 -- clicks.txt --

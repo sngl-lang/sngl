@@ -6,16 +6,12 @@ the Modifier draws no background.
 
 deny out/kotlin/android/MainScreen.kt `Badge\(modifier = Modifier\.background` -- the pill takes the color, not a rectangle behind it
 
+targets android
+
 -- m.sngl --
 import ui "sngl:ui"
 
-output {
-    kotlin {
-        android
-    }
-}
-
-ui.window {
+ui.app {
     ui.badge(value="Grass", style={background=#7ac74c, color=#ffffff})
 }
 -- out/kotlin/android/MainScreen.kt --

@@ -46,11 +46,10 @@ enum _Kind {
     context
     effect
     errorBoundary
-    output
+    buildOptions
     familyRoot
     application
     targetPlatform
-    targetLanguage
     text
     formatArgs
     formatWith

@@ -10,12 +10,14 @@
 
 sngl test --platform=html app.sngl
 stdout 'ok   4 tests, 0 failures'
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok   4 tests, 0 failures'
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout 'ok   4 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import . "sngl:test"
 import ui "sngl:ui"
 
@@ -78,8 +80,16 @@ func testChangeThenBlurCommitsOnce(t Test, c main) {
     t.assert(c.changes == 1)
 }
 
-ui.window {
+ui.app {
     main
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            main
+        }
+    }
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
 sha256:f926d991a262610762cf39fc3bc9a2ef

@@ -1,6 +1,9 @@
 passRefParams: a method's ambient `this` and a `ref[T]` parameter are passed
 by reference, by copy-in and copy-out. A function writing one returns what it
 wrote -- in a record beside its own result where it has one, `Stack_pop__result`
+
+targets bubbletea html android
+
 -- and each call assigns that back to the place it passed: `st = add(st, 1)`,
 `all[i] = add(all[i], 5)` through a `&` loop, `k = setTo(k, 4)` for `&k`. A copy
 is taken at entry only where the body writes inside the value; one that only
@@ -22,18 +25,6 @@ deny out/go/bubbletea/model.go `\n\tStackAdd\(m\.st` -- a call writing `this` ba
 // target.
 
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 struct Stack {
     items  list[int] = []
@@ -157,7 +148,7 @@ component box ui.node {
     ui.button(text="receivers", @click { receivers() })
 }
 
-ui.window {
+ui.app {
     box
 }
 -- out/go/bubbletea/model.go --

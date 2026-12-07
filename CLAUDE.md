@@ -33,7 +33,7 @@ spec instead.
 - `design/architecture.md` — codegen registry and models, how each platform translates a `ui.Style`, per-platform details, `ir`/`checker`/`optimize`/`lower` packages and the always-on passes, runtime `pkg/` packages, AST
 - `design/stdlib.md` — `lib/` tiers and what each package holds, package docs, library loading/caching/freezing, clones, target nodes and reserved names, `#[builtin]`, marks, scalars, macros, i18n; `sngl:http` and `sngl:json`; `sngl:sql`; `sngl:settings`
 - `design/families.md` — families, data components and records, generated families (`gen.emit`), family inference and membership, `#[family.crosses]`, boundaries and raises
-- `design/windows.md` — `root`, windows, prop reads through an `#id`, self-reference and declarative cycles, view-block state, root components, `output` and `@run`, how each platform shows windows, unavailable targets
+- `design/windows.md` — `root`, artifacts and hosts, `ui.app`, windows, prop reads through an `#id`, self-reference and declarative cycles, view-block state, surface components, build options and `@run`, how each platform shows windows, unavailable targets
 - `design/slots.md` — slot types and counts, spreads and variadics, rest slots, entries, fallbacks, `.empty`, slots in runtime instances, populations
 - `design/nodes.md` — `#[intrinsic]` and native marks, `go.chan`/`go.select`, element refs and presence, event parameters, handles and prop writes, `#[foreign]`, pure funcs
 - `design/instances.md` — body-scoped declarations, `__instN`, override bodies and helpers, runtime instances, render slots, unbound two-way props, bubbletea state/focus, nested funcs
@@ -182,8 +182,8 @@ and format runs without error. Assert a compiler property with a golden or a
 ```bash
 sngl dump --stage parsed  [file|dir]                              # after parse + merge
 sngl dump --stage checked [file|dir]                              # after type check
-sngl dump --stage optimized --lang js --platform html [file|dir]  # after optimization
-sngl dump --stage analysis --lang js --platform html [file|dir]   # CommonAnalysis as JSON
+sngl dump --stage optimized --platform html [file|dir]  # after optimization
+sngl dump --stage analysis --target web [file|dir]   # CommonAnalysis as JSON, of the root `#web`
 sngl dump --stage lowered --after none [file|dir]                 # pre-lower IR
 ```
 

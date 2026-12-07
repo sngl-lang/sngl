@@ -28,14 +28,10 @@ visible on main with no event in sight -- pinning it here would bless it.
 deny out/none/html/index.html `func\(\) \{ *fired` -- the wrapper is gone; the event is the callback
 deny out/none/html/index.html `emit\(` -- an emit is substituted away, never emitted
 
+targets html
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    none {
-        html
-    }
-}
 
 func run(f func()) {
     f()
@@ -78,7 +74,7 @@ component main node {
     text(value="{a}:{b}:{seen}")
 }
 
-window {
+app {
     main
 }
 -- out/none/html/index.html --

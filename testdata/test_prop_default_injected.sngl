@@ -22,6 +22,6 @@ func testOmittedPropTakesItsDefault(t Test, c main) {
     t.assert(c.shown == "")
 }
 
-window {
+app {
     main
 }

@@ -15,7 +15,7 @@ func TestBubbleteaCanvasEmission(t *testing.T) {
 	src := `import . "sngl:ui"
 import draw "sngl:ui/draw"
 import ui "sngl:ui"
-ui.window {
+ui.app {
     draw.canvas(width=40px, height=20px) {
         draw.rect(x=0.0, y=0.0, w=40.0, h=20.0, style=draw.Style{fill=color{r=10, g=20, b=30, a=255}}) {}
     }

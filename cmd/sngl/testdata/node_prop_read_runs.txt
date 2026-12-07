@@ -19,41 +19,44 @@ sngl test --platform=none app.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go app.sngl
+sngl test --platform=win32 app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok +1 tests, 0 failures'
 
 sngl test --platform=none bound.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=html bound.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=bubbletea --language=go bound.sngl
+sngl test --platform=bubbletea bound.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=fyne --language=go bound.sngl
+sngl test --platform=fyne bound.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=go bound.sngl
+sngl test --platform=gtk4 bound.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=c bound.sngl
+sngl test --target cgtk4 bound.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go bound.sngl
+sngl test --platform=win32 bound.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=c bound.sngl
+sngl test --target cwin32 bound.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=android --language=kotlin bound.sngl
+sngl test --platform=android bound.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import test "sngl:test"
 
@@ -65,7 +68,7 @@ component reader ui.node {
     }
 }
 
-ui.window {
+ui.app {
     reader()
 }
 
@@ -76,7 +79,26 @@ func testRead(t test.Test, c reader) {
     t.assert(c.out.value == "b1")
     t.assert(c.bar.text == "b1")
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            reader()
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            reader()
+        }
+    }
+}
 -- bound.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import test "sngl:test"
 
@@ -89,7 +111,7 @@ component form ui.node {
     }
 }
 
-ui.window {
+ui.app {
     form()
 }
 
@@ -97,6 +119,22 @@ func testRead(t test.Test, c form) {
     t.assert(c.out.value == "x")
     c.set.click()
     t.assert(c.out.value == "y")
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            form()
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            form()
+        }
+    }
 }
 -- testrun/android/kotlin/app.sngl/reader/1 --
 sha256:cae2414b85ed18562e532c4c1efbe17d
@@ -159,7 +197,7 @@ sha256:9cb594d65a49adbaf6b346304f236903
   ]
 }
 -- testrun/gtk4/c/app.sngl/reader/1 --
-sha256:f5d6cd24b4faea84ba8d2a5a195d9dfc
+sha256:125c85099f5757a1f852ce07fe18acb0
 {
   "results": [
     {
@@ -169,7 +207,7 @@ sha256:f5d6cd24b4faea84ba8d2a5a195d9dfc
   ]
 }
 -- testrun/gtk4/c/bound.sngl/form/1 --
-sha256:76e5ea37158c87e2f274aa5a27042712
+sha256:90572aa155f2724071fcb2218924a491
 {
   "results": [
     {

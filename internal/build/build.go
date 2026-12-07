@@ -36,9 +36,13 @@ type Options struct {
 	Name string
 	// Dir is what imports and the projectDir option resolve against.
 	Dir string
-	// Lang and Platform are a caller-selected target, from --lang/--platform.
-	// Empty leaves the package's own output blocks to name the targets.
+	// Lang and Platform are a caller-selected target: --platform, and the
+	// language it builds a `ui.app` in.
+	// Empty leaves the package's own roots to name the targets.
 	Lang, Platform string
+	// Targets are the artifacts `--target` names, by `#id`. Empty builds
+	// every target the package declares.
+	Targets []string
 	// Opts are --opt key=value overlays, applied on top of each target's
 	// declared options.
 	Opts map[string]string
@@ -101,8 +105,22 @@ func Emit(pkg *ir.Package, o Options) ([]Result, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", o.Dir, err)
 	}
+	if targets, err = SelectTargets(targets, o.Targets); err != nil {
+		return nil, fmt.Errorf("%s: %w", o.Dir, err)
+	}
+	if len(targets) == 0 && hasApp(pkg) {
+		return nil, fmt.Errorf("%s: a ui.app is built for the platform --platform names, and none is named (available: %v)", o.Dir, codegen.Platforms())
+	}
 	if len(targets) == 0 {
-		return nil, fmt.Errorf("%s: no output target specified (use --lang/--platform flags or add an output node)", o.Dir)
+		return nil, fmt.Errorf("%s: nothing to build: the package writes no root (a `ui.app`, or an artifact such as `go.main`)", o.Dir)
+	}
+
+	// A pair chosen on the command line builds what is written outside the
+	// program's artifacts, each of which says its own.
+	for _, t := range targets {
+		if !o.Library && (t.Output == nil || t.Output.Node == nil) && pkg.IsProgram() && !ir.Renders(ir.BuildBody(pkg, nil)) {
+			return nil, ir.Decline(t.Lang+"/"+t.Platform, "%s: every root of the program is a target of its own, which --target names; nothing is left for a language and platform chosen on the command line to build", o.Dir)
+		}
 	}
 
 	// One cache for every target of this compilation: they fold the same
@@ -122,14 +140,33 @@ func Emit(pkg *ir.Package, o Options) ([]Result, error) {
 	return results, nil
 }
 
+// hasApp reports whether the package body holds a generic root, `ui.app`.
+func hasApp(pkg *ir.Package) bool {
+	for _, st := range pkg.Body {
+		if n, ok := st.(*ir.NodeInst); ok && n.Component.In(pkg) != nil && n.Component.In(pkg).Builtin == ir.BuiltinApp {
+			return true
+		}
+	}
+	return false
+}
+
 func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o Options) (res Result, err error) {
-	tpkg := ir.BuildOf(pkg, target.Platform, target.Lang)
+	tpkg := ir.BuildOfOutput(pkg, target.Platform, target.Lang, target.Output)
 
 	if target.Options == nil {
 		target.Options = &ir.StructLit{}
 	}
-	if o.Main {
+	// A root the program writes is a program: an artifact is the binary, the
+	// site or the app a build makes, so it has its entry whichever command
+	// asked for it.
+	// `--opt main=false` still asks for the code alone, which is how Kotlin
+	// is generated into an Android project of the caller's own: android has
+	// no library artifact yet.
+	_, asked := codegen.OptionField(target.Options, "main")
+	if o.Main || !asked && target.Output != nil && target.Output.Node != nil && !target.Output.Library {
 		codegen.SetOptionField(target.Options, "main", true)
+	}
+	if o.Main {
 		codegen.SetOptionField(target.Options, "executable", true)
 	}
 	if _, ok := codegen.OptionField(target.Options, "projectDir"); !ok {

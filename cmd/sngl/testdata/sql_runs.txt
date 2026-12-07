@@ -6,16 +6,16 @@ sngl test --platform=none app.sngl
 stdout '8 tests, 0 failures'
 ! stderr .
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '8 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '8 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '8 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '8 tests, 0 failures'
 
 # A target that writes no statement skips the tests, naming why.
@@ -190,7 +190,7 @@ func testComponent(t test.Test, c shelf) {
     t.wait(func() => c.title.value == "Tehanu", 5000)
 }
 
-ui.window {
+ui.app {
     shelf
 }
 -- db/schema.sql --
@@ -241,7 +241,7 @@ DELETE FROM books WHERE id = ?;
 -- name: Logged :many
 SELECT what FROM log WHERE book = ?;
 -- testrun/android/kotlin/app.sngl/_/1 --
-sha256:49e6f261e4db7197bd5d5c6cfb15801b
+sha256:913411df2cf518d5b7ba922ec57d6c3b
 {
   "results": [
     {
@@ -329,7 +329,7 @@ sha256:0431eb33038a332fbfb9343a5adae03f
   ]
 }
 -- testrun/fyne/go/app.sngl/_/1 --
-sha256:41b7aa1a56c5996c4fb1bf62ce2281c4
+sha256:9efc3f703f9c719d01c552c6dc38c68b
 {
   "results": [
     {

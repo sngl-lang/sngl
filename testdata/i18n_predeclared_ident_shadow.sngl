@@ -22,5 +22,5 @@ func widget.datetime() string {
     return "now"
 }
 
-window {
+app {
 }

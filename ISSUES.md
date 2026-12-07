@@ -70,16 +70,15 @@ reports.
    `SNGL_HOST_GO_MOD=` (empty) in the test environment; check under a normal
    one. Repro: the persistence section of getting-started.
 
-4. **The persistence program won't build for `--lang go --platform html`**:
+4. **The persistence program won't build as a Go server for html** (`go.main { html.server { … } }`):
    `route / has a server-side action, so window "" is rendered per request — but a conditional or loop in it re-renders on the client (__renderSlot0), and route mode cannot emit both`.
    The message also leaks `__renderSlot0` and names the window `""` though it
    has a title.
 
 5. **Kotlin miscompiles a `go:` import instead of refusing it.**
-   `--lang kotlin --platform android` on the persistence program exits 0 and
-   emits `remember { Load().toMutableStateList() }` with no import and no
-   `Save`. `--lang go --platform android` emits the same plus an empty
-   `golib`. The html/none target refuses the same program with a clear error.
+   An android build of the persistence program exits 0 and emits
+   `remember { Load().toMutableStateList() }` with no import and no `Save`.
+   The html static site refuses the same program with a clear error.
 
 6. **Bare `sngl generate` loses a build** (*reproduced*). With
    `output { go { bubbletea fyne } }`, both write `model.go` to the same
@@ -145,12 +144,9 @@ reports.
 
 ### Smaller
 
-- Unknown `--opt` keys are accepted silently (`--opt bogus=1`), while the same
-  prop in an `output` block is an error.
 - `sngl lint` is listed in `--help` and fails `lint: not yet implemented`.
 - Bare `sngl doc` opens a TUI and fails without a TTY, though its help says
   "Show stdlib component index"; `sngl doc fyne` falls back to text.
-- `sngl test` takes `--language`; `run`, `generate` and `build` take `--lang`.
 - `sngl preview` stops reloading after a rename-style save (`sed -i`, most
   editors) and stays stale after later in-place writes. Its sidebar says "No
   app state defined" for a window with a `var`, and lists a `fyne (none)`
@@ -174,6 +170,81 @@ reports.
 - android: a field written through a list held in a state struct,
   `t.kids[0].label = "z"`, is written in place on a read-only `List` element
   and does not compile ("actual type is 'kotlin.Unit'").
+
+## Left over from the build configuration redesign (#289)
+
+A program says what it builds with roots: `ui.app`, or artifacts (`go.main`,
+`go.library`, `c.main`, `android.app`, `html.site`) holding hosts
+(`gtk4.app`, `fyne.app`, `win32.app`, `bubbletea.program`, `html.server`).
+`output`, `--lang`, `PLATFORM` and `LANGUAGE` are gone. What the series left:
+
+- **Names.** A platform's identity is `gtk4.platform`, where the design said
+  `gtk4.host`.
+- **Options are still declared in three places.** A build reads the unexported
+  `_options` of `sngl:builtin`, the language's node and the platform's, and an
+  artifact's props repeat the ones it lets a program write. The schema should
+  be the artifact's and the host's own props, and the nodes then hold only
+  capabilities and the identity.
+- **`ui.app`.** `menu` is not forwarded: a slot of `menuItem` data cannot be
+  handed on to another component's slot. `id` reaches android's `package` only,
+  and `color` is android's hex string, not a `color`. Its content cannot hold
+  state its own props read (`title="Count {count}"` with `var count` in the
+  block), as for `ui.window`. A `ui.app` beside explicit roots builds the app
+  under `--platform` and the roots with no flags, which nothing specifies.
+- **`--platform` takes one platform**, not a list.
+- **`build.opt`** marks a `const`; a `component const` and a list value are not
+  done.
+- **`host`** is provided by no host: with one host to a build the root value is
+  the host's. A host providing it to its content is for several hosts in one
+  binary, which wants `sngl:cli` (`cli.app`, `cli.command`) first.
+- **gtk4 and win32 are configured for one language per check**, the first
+  host's artifact's.
+- **`sngl generate` of several roots writes them into one directory.**
+- **android.** A program that imports a Go package is built with a gomobile
+  library (`codegen.LanguageChooser`), which holds only its funcs with basic
+  signatures: a call into the package from a handler or a view is refused, and
+  so are a canvas and `sngl:ui/nav` beside the import. Nothing builds the
+  library in a test (`gomobile bind` is not run at generation). The intent
+  beyond that is an Android-shaped app (activities, permissions, intent
+  handlers). An android library artifact, to embed the screen in another app,
+  is `--opt main=false` for now.
+- **`sngl run --interpret`** takes `--platform` and no `--target`, and only
+  fyne has a worker for it.
+- **`sngl tool rf`**, AST refactoring commands in the manner of rsc.io/rf: the
+  migration ran on throwaway regex scripts, which misread a second window under
+  a root provider, a window in an imported package and a prop named like an
+  `#id`.
+- **`nav`** was fitted to the window as it was, and a `sngl:ui/desktop` package
+  may hold what does not apply to every platform (`ui.window` fits html and
+  android poorly).
+- Scripts in `cmd/sngl/testdata` that test compilation rather than the CLI
+  belong in `testdata/`.
+
+## Unreachable Go
+
+`go run golang.org/x/tools/cmd/deadcode@latest -test ./cmd/... ./internal/... ./codegen/... ./ir/... ./lib/... ./docs/... .`
+reports 732 functions no `main` or test reaches (2026-12-07, linux/amd64).
+Most are not dead:
+
+- **Called by generated code, which the tool cannot see** (669): the gtk4 cgo
+  wrappers (`lib/platform/gtk4/cgo`, 485) and the runtimes under `pkg/go`
+  (`tui` 110, `i18n`, `fynelayout`, `snglgrpc`, `sngljson`, `cbind`, …).
+- **Called from SNGL through a `go:` import or built for another target**:
+  `docs` and `docs/lookup` (the website and the doc browser evaluate them),
+  `internal/playground` (`GOOS=js`), and the public API in `sngl.go`
+  (`FormatTo`, `FormatExpr`, `FormatType`).
+
+Worth reading one by one, about 30: `cmd/sngl` `moveFile`; `codegen`
+`GeneratedInputs`, `ModelFieldRef`; `codegen/lang/c` `FuncName`;
+`codegen/lang/kotlin` `KtIRContext.pkg`; bubbletea's `loopVarUsed` and its
+`internal/asynchook`; fyne's `windowPascal`, `windowBuildFunc`, `listElems`;
+`codegen/scheme/golang`'s `TypeMapper`; `checker.componentOfIdent`;
+`internal/docsite` `Highlight`, `HighlightSNGL`; `internal/interp`
+`VarKey.String`, `restOf`, `SetComponentVar`; `lspcore.AnalyzePackage`;
+`internal/optimize` `walkAllExprs`, `cloneStmt`;
+`formatter.writeStructBodyItem`; `testutil.GUIRenderSkipReason`; `ir.Own`.
+Adding `deadcode` as a `go tool` and a list of the reached-from-elsewhere
+packages would let `verify` hold the count.
 
 ## Left over from the Style series
 

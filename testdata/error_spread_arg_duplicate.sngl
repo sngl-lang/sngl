@@ -11,6 +11,6 @@ component main node {
     var bad = f(x=5, ...p) // ERROR(check) "already provided"
 }
 
-window {
+app {
     main
 }

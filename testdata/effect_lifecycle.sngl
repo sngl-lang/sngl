@@ -38,6 +38,6 @@ func testMountDoesNotRerunOnUnrelatedState(t Test, c main) {
     t.assert(c.runs == 1)
 }
 
-window {
+app {
     main
 }

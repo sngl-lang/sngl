@@ -15,6 +15,6 @@ func testReactiveMethodDrivesUpdate(t Test, c main) {
     t.assert(c.out.value == "x")
 }
 
-window {
+app {
     main
 }

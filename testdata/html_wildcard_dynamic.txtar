@@ -12,6 +12,8 @@ identically with the fix in or out; this loop is the only thing holding it.
 deny out/none/html/index.html `setAttribute\("attrs"` -- "attrs" is the collection, not an attribute a browser knows: the map is unpacked into one setAttribute per name it collected
 deny out/none/html/index.html `object Map` -- nothing stringifies the map, which is what writing it straight to an attribute produces
 
+targets html
+
 -- static markup, the route-mode
 skeleton, and the DOM writes a node inside a `for` or a reactive slot
 takes. The third wrote the map itself, so a looped checkbox got an
@@ -25,12 +27,6 @@ The map is unpacked into one attribute per name it collected.
 -- loop.sngl --
 import . "sngl:ui"
 
-output {
-    none {
-        html
-    }
-}
-
 component main node {
     var items = ["a", "b"]
     var on = false
@@ -41,7 +37,7 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 -- out/none/html/index.html --
@@ -91,7 +87,7 @@ body { font-family: system-ui, sans-serif; }
     ;
     __inst1_live = /* @__PURE__ */ new Map([]);
   }
-  function __cf___checkbox_state1(props) {
+  function __cf___checkbox_state0(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
     let __start_checked = props.__start_checked ?? false;
@@ -169,7 +165,7 @@ body { font-family: system-ui, sans-serif; }
               if (__inst1_live.has(__key2)) {
                 (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
               }
-              let __n3__made = __cf___checkbox_state1({ label: it.elem, __start_checked: state.on__inst0 });
+              let __n3__made = __cf___checkbox_state0({ label: it.elem, __start_checked: state.on__inst0 });
               __n3 = __n3__made;
             }
             __inst1_next.set(__key2, __n3);
@@ -212,4 +208,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:cf5d0cba738db251bcadfa2a13108e00
+pass sha256:5bd5b95ae3663cb0019a723f99baa6e5

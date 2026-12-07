@@ -3,7 +3,7 @@ import time "sngl:time"
 import build "sngl:build"
 import marks "sngl:internal/marks"
 import gen "sngl:x/gen"
-import c "sngl:x/c"
+import c "sngl:language/c"
 import api "sngl:platform/win32/api"
 import draw "sngl:ui/draw"
 import markup "sngl:ui/markup"
@@ -86,7 +86,36 @@ const salMacros = [
     "__user_driver",
 ]
 
-// The `win32` node of a build directive: `output { c { win32() } }`.
+// A Win32 application: the host that runs in an artifact and shows the
+// program's windows.
+//
+//     c.main #desktop { win32.app { ui.window(title="Hello") { … } } }
+#[gen.name("win32")]
+component app(
+    // Go package name for the generated files.
+    const package string,
+    // The architecture the program is built for: `amd64`, or `386`.
+    const arch    string = "amd64",
+    // The process start, wrapped: `run` shows the windows and runs the loop.
+    @run(args list[string], run func()),
+    surfaces      ...component ui.surface,
+) build.program {}
+
+// The generic root on win32: a Go binary running this platform, showing one
+// window. A program built in C writes `c.main` itself.
+component ui.app[platform](name, icon, description, version, title, canGoBack, @error, @back, @key, content) {
+    var visible = true
+    go.main(name=name, icon=icon, description=description, version=version) {
+        app {
+            ui.window(title=title, :visible=visible, canGoBack=canGoBack, @error(e) { error(e) }, @back { back() }, @key(e, stop) { key(e, stop) }) {
+                content
+            }
+        }
+    }
+}
+
+// win32's options and capabilities: the node a build of this platform reads
+// its options from, and the identity `host` is compared with.
 //
 // Every node is a window the runtime makes, and every operation on one a
 // protocol function below, so the platform asks for `placement`: what the
@@ -311,7 +340,7 @@ func _sendNotify(to api.HWND, msg api.UINT, w api.WPARAM, #[c.type("LPARAM")] nm
 // it and is reported as `visible = false` followed by `@closed`, and the
 // program ends when the last window it showed is closed.
 #[marks.intrinsic("win32:Window")]
-component Window(title string, :visible bool = true, @closed(), content ...component ui.node) root
+component Window(title string, :visible bool = true, @closed(), content ...component ui.node) ui.surface
 
 #[c.native("sngl_win32_toplevel")]
 #[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglWin32Toplevel")]

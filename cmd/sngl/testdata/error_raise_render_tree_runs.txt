@@ -151,6 +151,6 @@ func testRaiseInEmittedHandlerEndsTheEmitter(t Test, c listener) {
     t.assert(c.c.after == false)
 }
 
-window {
+app {
     oneDeep()
 }

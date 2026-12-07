@@ -10,22 +10,18 @@ write was refused as having no setter. Every color but a literal the
 constructor bakes in has a setter now. Either token alone hoists nothing
 after the create and generated already.
 
+targets fyne
+
 -- main.sngl --
 import ui "sngl:ui"
 import markup "sngl:ui/markup"
-
-output {
-    go {
-        fyne
-    }
-}
 
 struct Run {
     kind markup.Token
     text string
 }
 
-ui.window #home(title="t") {
+ui.app(title="t") {
     var runs = [Run{kind=markup.Token.keyword, text="func"}]
     var flag = false
 
@@ -86,9 +82,9 @@ type Model struct {
 	__rendering0   bool
 	__renderAgain0 bool
 
-	home    *fynelayout.Toplevel
-	__n5    *fyne.Container
-	__n6    *fynelayout.Button
+	__n0    *fynelayout.Toplevel
+	__n6    *fyne.Container
+	__n7    *fynelayout.Button
 	__built bool
 }
 
@@ -157,69 +153,53 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 				m.__slot0 = nil
 				m.__slot0_at = fynelayout.SlotAnchor(__parent, m.__slot0_at)
 				for range []int{0} {
-					__n0 := fynetext.NewFlow()
+					__n1 := fynetext.NewFlow()
 					for _, r := range m.runs {
-						__n1 := fynetext.NewSpan(fynetext.Style().WithToken(r.Kind))
-						__n1.SetColor(TokenColor(Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{}, Type: color.NRGBA{}, Function: color.NRGBA{}, Variable: color.NRGBA{}, Constant: color.NRGBA{}, String: color.NRGBA{}, Number: color.NRGBA{}, Comment: color.NRGBA{}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, r.Kind))
-						__n2 := fynetext.NewSpan(fynetext.Style())
-						__n2.SetText(r.Text)
+						__n2 := fynetext.NewSpan(fynetext.Style().WithToken(r.Kind))
+						__n2.SetColor(TokenColor(Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{}, Type: color.NRGBA{}, Function: color.NRGBA{}, Variable: color.NRGBA{}, Constant: color.NRGBA{}, String: color.NRGBA{}, Number: color.NRGBA{}, Comment: color.NRGBA{}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, r.Kind))
+						__n3 := fynetext.NewSpan(fynetext.Style())
+						__n3.SetText(r.Text)
+						__n2.Add(__n3)
 						__n1.Add(__n2)
-						__n0.Add(__n1)
 					}
-					__n3 := fynetext.NewSpan(fynetext.Style())
+					__n4 := fynetext.NewSpan(fynetext.Style())
 					var __lt0 string
 					if m.flag {
 						__lt0 = "string"
 					} else {
 						__lt0 = "type"
 					}
-					__n3.SetToken(__lt0)
+					__n4.SetToken(__lt0)
 					var __lt1 string
 					if m.flag {
 						__lt1 = "string"
 					} else {
 						__lt1 = "type"
 					}
-					__n3.SetColor(TokenColor(Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{}, Type: color.NRGBA{}, Function: color.NRGBA{}, Variable: color.NRGBA{}, Constant: color.NRGBA{}, String: color.NRGBA{}, Number: color.NRGBA{}, Comment: color.NRGBA{}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, __lt1))
-					__n4 := fynetext.NewSpan(fynetext.Style())
-					__n4.SetText("t")
-					__n3.Add(__n4)
-					__n0.Add(__n3)
-					fynelayout.InsertBefore(__parent, m.__slot0_at, __n0)
-					m.__slot0 = append(m.__slot0, __n0)
+					__n4.SetColor(TokenColor(Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{}, Type: color.NRGBA{}, Function: color.NRGBA{}, Variable: color.NRGBA{}, Constant: color.NRGBA{}, String: color.NRGBA{}, Number: color.NRGBA{}, Comment: color.NRGBA{}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, __lt1))
+					__n5 := fynetext.NewSpan(fynetext.Style())
+					__n5.SetText("t")
+					__n4.Add(__n5)
+					__n1.Add(__n4)
+					fynelayout.InsertBefore(__parent, m.__slot0_at, __n1)
+					m.__slot0 = append(m.__slot0, __n1)
 				}
 			}
 		}()
 	}
 }
 
-func (m *Model) home_closed_handler() {
+func (m *Model) __n0_closed_handler() {
 }
 
-func (m *Model) home_visible_handler(__visible bool) {
+func (m *Model) __n0_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
-	m.home.SetVisible(m.visible__inst0)
+	m.__n0.SetVisible(m.visible__inst0)
 }
 
-func (m *Model) __n6_click_handler() {
+func (m *Model) __n7_click_handler() {
 	m.flag = !m.flag
-	m.__renderSlot0(m.__n5)
-}
-
-// homeClosed invokes the OnClosed callback on the #home widget; for tests.
-func (m *Model) homeClosed() {
-	if m.home.OnClosed != nil {
-		m.home.OnClosed()
-	}
-}
-
-// homeVisible invokes the OnVisible callback on the #home widget; for tests.
-func (m *Model) homeVisible(visible bool) {
-	if cb := m.home.OnVisible; cb != nil {
-		m.home.OnVisible = nil
-		cb(visible)
-		m.home.OnVisible = cb
-	}
+	m.__renderSlot0(m.__n6)
 }
 
 func (m *Model) Runs() []Run {
@@ -249,23 +229,23 @@ func (m *Model) SetVisible__inst0(v bool) {
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.home.Container
+		return m.__n0.Container
 	}
 	m.__built = true
-	m.home = fynelayout.NewToplevel()
-	m.home.SetTitle("t")
-	m.home.SetVisible(m.visible__inst0)
-	m.home.OnClosed = m.home_closed_handler
-	m.home.OnVisible = m.home_visible_handler
-	m.__n5 = fynelayout.NewVBox()
-	m.__n6 = fynelayout.NewButton("", nil)
-	m.__n6.SetText("flip")
-	m.__n6.OnTapped = m.__n6_click_handler
-	m.__n5.Add(m.__n6)
-	m.__renderSlot0(m.__n5)
-	m.home.Add(m.__n5)
-	fynelayout.AppAttach(m.home)
-	return m.home.Container
+	m.__n0 = fynelayout.NewToplevel()
+	m.__n0.SetTitle("t")
+	m.__n0.SetVisible(m.visible__inst0)
+	m.__n0.OnClosed = m.__n0_closed_handler
+	m.__n0.OnVisible = m.__n0_visible_handler
+	m.__n6 = fynelayout.NewVBox()
+	m.__n7 = fynelayout.NewButton("", nil)
+	m.__n7.SetText("flip")
+	m.__n7.OnTapped = m.__n7_click_handler
+	m.__n6.Add(m.__n7)
+	m.__renderSlot0(m.__n6)
+	m.__n0.Add(m.__n6)
+	fynelayout.AppAttach(m.__n0)
+	return m.__n0.Container
 }
 
 func main() {
@@ -276,4 +256,4 @@ func main() {
 	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:2a31da9d02d2e96b17553bbf986091ea
+pass sha256:acf615ca28e0094d8621bf742b48fed8

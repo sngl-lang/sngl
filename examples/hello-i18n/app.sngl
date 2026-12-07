@@ -2,14 +2,9 @@ import ui "sngl:ui"
 import time "sngl:time"
 import "sngl:i18n"
 
-output {
-    none { html }
-    kotlin { android }
-}
-
 enum Gender { female, male, other }
 
-ui.window {
+ui.app {
     var name = "Alice"
     var gender Gender = Gender.female
     var guests = 1

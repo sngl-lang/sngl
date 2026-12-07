@@ -8,6 +8,6 @@ component main node {
     } //@ complete("", "card", "main")
 }
 
-window {
+app {
     main
 }

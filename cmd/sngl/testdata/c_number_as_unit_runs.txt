@@ -5,12 +5,15 @@
 
 sngl test --platform=none app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import test "sngl:test"
 import ui "sngl:ui"
 import time "sngl:time"
@@ -27,11 +30,27 @@ func testDuration(t test.Test, c panel) {
     t.assert(zero < some)
 }
 
-ui.window {
+ui.app {
     panel
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            panel
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            panel
+        }
+    }
+}
 -- testrun/gtk4/c/app.sngl/panel/1 --
-sha256:5a37105f616712f1f7111b4851abc6a0
+sha256:6d9863850d68bf456896bb304e993c63
 {
   "results": [
     {

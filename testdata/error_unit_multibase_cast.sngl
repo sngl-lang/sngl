@@ -34,6 +34,6 @@ component main ui.node {
     ui.text(value="{a} {b} {c} {e} {f}")
 }
 
-ui.window {
+ui.app {
     main
 }

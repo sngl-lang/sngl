@@ -11,16 +11,12 @@ likes. codegen/platform/fyne/input_change_run_test.go fires the callback and
 reads the state it set.
 
 deny * `\be\.Value\b` -- the handler's parameter is the text, not a struct holding it
+
+targets fyne gtk4
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        fyne
-        gtk4
-    }
-}
 
 component Row(label string) node {
     var committed = ""
@@ -49,7 +45,7 @@ func testChange(t Test, c main) {
     t.assert(c.last == "")
 }
 
-window {
+app {
     main
 }
 -- out/go/fyne/model.go --

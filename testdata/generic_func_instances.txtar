@@ -11,22 +11,10 @@ deny out/go/fyne/model.go `\bany\b` -- no type parameter is erased
 deny out/kotlin/android/MainScreen.kt `\bAny\b` -- no type parameter is erased
 deny out/none/html/index.html `__int` -- JavaScript emits one generic function
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    none {
-        html
-    }
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-}
 
 var n = 1
 
@@ -97,7 +85,7 @@ var acts = last([
     },
 ])
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value="{both(xs, 10)} {both(names, "b")} {e.length} {pad([1])} {fns(1)}")
     box()
     ui.button(text="go", @click {

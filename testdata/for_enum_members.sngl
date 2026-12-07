@@ -31,6 +31,6 @@ func testEachMemberRenders(t test.Test, c menu) {
     t.assert(c.chosen == Method.egg)
 }
 
-ui.window {
+ui.app {
     menu
 }

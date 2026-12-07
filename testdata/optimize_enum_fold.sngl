@@ -27,5 +27,5 @@ func testEnumFolding(t Test, c enumfold) {
     t.assert(c.current == Color.red)
 }
 
-window {
+app {
 }

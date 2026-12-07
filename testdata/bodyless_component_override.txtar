@@ -14,18 +14,11 @@ platform and cannot resolve `sngl:platform/html`.
 
 deny out/go/bubbletea/model.go `gap` -- bubbletea has no override for gap, so nothing of it may reach the output
 
+targets bubbletea html
+
 -- app.sngl --
 import ui "sngl:ui"
 import "sngl:platform/html"
-
-output {
-    none {
-        html
-    }
-    go {
-        bubbletea
-    }
-}
 
 component gap(w int) ui.node
 
@@ -33,7 +26,7 @@ component gap[html.platform](w) {
     ui.text(value="gap {w}")
 }
 
-ui.window {
+ui.app {
     ui.vbox {
         gap(w=4)
     }

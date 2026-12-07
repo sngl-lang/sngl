@@ -12,6 +12,6 @@ component main node {
     //@ hover("Point", "struct Point")
 }
 
-window {
+app {
     main
 }

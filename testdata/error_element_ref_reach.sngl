@@ -43,5 +43,5 @@ func testRepeatedFallback(t test.Test, c guarded) {
     var g = c.guard[0].gone // ERROR(check) "\"gone\" is in the fallback of a boundary a loop repeats"
 }
 
-ui.window {
+ui.app {
 }

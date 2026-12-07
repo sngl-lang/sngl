@@ -2,22 +2,18 @@ A `for` writing two choices each time round would map to a list of lists,
 which nothing flattens yet: the population declines rather than fail
 lowering it.
 
-declines: app.sngl:15:9: a `for` among the records of choice
+declines: app.sngl:9:9: a `for` among the records of choice
+
+targets android
 
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    kotlin {
-        android()
-    }
-}
 
 var fruits = ["a"]
 
 var chosen = "a"
 
-ui.window {
+ui.app {
     ui.select(:value=chosen) {
         for var f = fruits {
             ui.choice(label=f, value=f)

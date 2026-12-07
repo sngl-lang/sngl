@@ -90,7 +90,7 @@ func FeaturesFrom(lang, plat *ir.Component) (Features, error) {
 	}
 	// A union rather than an override: what a platform's code introduces is
 	// reserved beside the language's words, not instead of them. Read off
-	// the props' defaults; a program's output block may set either, which
+	// the props' defaults; a program's root may set either, which
 	// passReservedNames reads off the package.
 	f.Reserved = append(ir.TargetReserved(lang), ir.TargetReserved(plat)...)
 	slices.Sort(f.Reserved)

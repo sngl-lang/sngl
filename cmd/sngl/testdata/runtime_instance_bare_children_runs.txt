@@ -73,8 +73,6 @@ stdout 'ok'
 import . "sngl:ui"
 import . "sngl:test"
 
-output { none { html } }
-
 component Card(children ...component) node {
     var hits = 0
 
@@ -106,7 +104,7 @@ func testChildrenRenderPerCopy(t Test, c main) {
     t.snapshot("cards")
 }
 
-window {
+app {
     main
 }
 -- nosnap.sngl --
@@ -143,14 +141,12 @@ func testChildrenRenderPerCopy(t Test, c main) {
     t.assert(c.mounted == "abc")
 }
 
-window {
+app {
     main
 }
 -- rec.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output { none { html } }
 
 component frame(n int, content ...component node) node {
     var open = true
@@ -181,7 +177,7 @@ func testDeepening(t Test, c main) {
     t.snapshot("levels")
 }
 
-window {
+app {
     main
 }
 -- recnosnap.sngl --
@@ -218,14 +214,12 @@ func testDeepening(t Test, c main) {
     t.assert(c.depth == 4)
 }
 
-window {
+app {
     main
 }
 -- fwd.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output { none { html } }
 
 component Card(children ...component) node {
     var hits = 0
@@ -272,14 +266,12 @@ func testForwarded(t Test, c main) {
     t.snapshot("forwarded")
 }
 
-window {
+app {
     main
 }
 -- recfwd.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output { none { html } }
 
 component frame(n int, content list[component node]) node {
     var open = true
@@ -317,7 +309,7 @@ func testForwardedDown(t Test, c main) {
     t.snapshot("levels")
 }
 
-window {
+app {
     main
 }
 -- nestnosnap.sngl --
@@ -400,7 +392,7 @@ func testNested(t Test, c main) {
     t.assert(c.depth == 4)
 }
 
-window {
+app {
     main
 }
 -- testrun/fyne/go/nestnosnap.sngl/main/1 --

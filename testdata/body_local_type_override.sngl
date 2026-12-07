@@ -45,6 +45,6 @@ component main ui.node {
     tagged()
 }
 
-ui.window {
+ui.app {
     main
 }

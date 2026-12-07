@@ -7,15 +7,59 @@ import shapes "sngl:ui/draw"
 import kt "sngl:language/kotlin"
 import gen "sngl:x/gen"
 
-// The `android` node of a build directive:
-// `output { kotlin { android(main = true) } }`.
+// An Android app: a root of a file that is artifact and host in one, showing
+// the program's one window.
+//
+//     android.app #phone(package="us.example.hello") { Hello() }
+//
+// Its `#id` is the name `--target` builds it by.
+#[gen.name("android", language="kotlin")]
+component app(
+    // Display name for the app.
+    const name          string,
+    // Path to a launcher icon (SVG or PNG), relative to the project dir.
+    const icon          string,
+    // Short description of the app.
+    const description   string,
+    // Semantic version string, the manifest's versionName.
+    const version       string,
+    // Kotlin package / Android application ID.
+    const package       string,
+    // Theme accent color (hex).
+    const color         string,
+    // Build through Gradle (true), without it (false), or choose (null).
+    const gradle        option[bool] = null,
+    // Toolchain combo, "stable" (default) or "next".
+    const toolchain     string,
+    // Override compileSdk / targetSdk (0 = combo default).
+    const sdk           int,
+    // Override minSdk (0 = default 26).
+    const minSdk        int,
+    // Override the Gradle distribution version.
+    const gradleVersion string,
+    surfaces            ...component ui.surface,
+) root {}
+
+// The generic root on android: the application, showing one window. Its `id`
+// is the package.
+component ui.app[platform](name, icon, description, version, id, color, title, canGoBack, @error, @back, @key, content) {
+    var visible = true
+    app(name=name, icon=icon, description=description, version=version, package=id, color=color) {
+        ui.window(title=title, :visible=visible, canGoBack=canGoBack, @error(e) { error(e) }, @back { back() }, @key(e, stop) { key(e, stop) }) {
+            content
+        }
+    }
+}
+
+// android's options and capabilities: the node a build of this platform
+// reads its options from, and the identity `host` is compared with.
 // Compose brackets a keyed lifetime itself: DisposableEffect is the same
 // construct an `effect` declares, so the node arrives intact rather than as the
 // calls passEffect would build. No reactiveCanvas -- the draw lambda reads
 // Compose state directly, so a recomposition already redraws. `navigation`
 // because sngl:ui/nav is a NavHost here (nav.go): each page a destination with
-// a typed route, the back stack Compose's. Its handlers are Kotlin whatever
-// `--lang` says, so neither Go's goroutine nor its cgo is theirs to use.
+// a typed route, the back stack Compose's. Its handlers are Kotlin, so
+// neither Go's goroutine nor its cgo is theirs to use.
 #[gen.can(effects, instanceState, navigation, viewMatches, valueTriggers)]
 #[gen.cannot(inlineComponents, structSpread, asyncSpawn, cCalls)]
 #[gen.wants(structComponents, stdlibContextParam, canvas)]
@@ -503,7 +547,7 @@ component Screen(
     children  ...component ui.node,
     icon      option[component ui.node],
     actions   component ui.node,
-) root
+) ui.surface
 
 // One top-level entry of a window's menu, among its app bar's actions: a text
 // button that runs `onClick` and opens a DropdownMenu of its `entries`, where

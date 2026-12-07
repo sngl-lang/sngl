@@ -2,24 +2,12 @@ sngl:settings on each target. A test keeps its values in the library's
 memory var, which is program state, so each starts with none: nothing opens
 the platform's place, the program's own entry point being what opens it.
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import settings "sngl:settings"
 import test "sngl:test"
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    none {
-        html
-    }
-    kotlin {
-        android
-    }
-}
 
 var language option[string] = null
 var count option[int] = null
@@ -69,7 +57,7 @@ func testAValueThatNoLongerReadsIsPassedOver(t test.Test, c app) {
     t.assert(count == 1)
 }
 
-ui.window {
+ui.app {
     app
 }
 func testAScopeKeepsItsOwn(t test.Test, c app) {

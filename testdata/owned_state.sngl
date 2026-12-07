@@ -181,7 +181,7 @@ func testAVarInitializerReadsADerivedValue(t test.Test, c reads) {
     t.assert(opened == [1, 101])
 }
 
-component windows root {
+component windows ui.surface {
     var open = true
 
     if open {
@@ -197,7 +197,7 @@ func testClosingTheWindowReleases(t test.Test, c windows) {
     t.assert(closed == [1])
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     holds
     shows(n=1)
     reads

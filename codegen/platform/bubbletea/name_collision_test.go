@@ -40,7 +40,7 @@ component main node {
     })
 }
 
-window {
+app {
     main
 }
 `

@@ -19,18 +19,11 @@ never declares, and did not build.
 
 deny out/go/fyne/model.go `newCard__slot\d+Instance\(c\.__model, nil\)` -- BETA's card is handed a copy whose prop BETA's children never lifted
 deny out/go/gtk4/main.go `newCard__slot\d+Instance\(c\.__model, nil\)` -- as above, for the gtk4 record
+
+targets fyne gtk4 html
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    go {
-        fyne
-        gtk4
-    }
-    none {
-        html
-    }
-}
 
 component Card(children ...component) node {
     var hits = 0
@@ -55,7 +48,7 @@ component Row(item list[component node]) node {
 
 var items = ["a", "b"]
 
-window {
+app {
     vbox {
         for var it = items {
             Row {

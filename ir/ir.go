@@ -91,10 +91,10 @@ type Package struct {
 	// Frozen says the check that loaded the package has ended (Freeze).
 	Frozen bool `json:"-"`
 	// Swept says a shared build has marked everything under the package
-	// frozen (NewBuild).
+	// frozen (newBuild).
 	Swept bool `json:"-"`
 	// Build is the shared build this package is the working copy of, nil for
-	// a checked package and for a clone (NewBuild, Of).
+	// a checked package and for a clone (newBuild, Of).
 	Build *Build `json:"-"`
 	// Origin is where a package the program reads by path came from: the
 	// program's own, a directory import, a fetched one. Nil for a library
@@ -362,11 +362,13 @@ func (p *Package) RootDecl() *Component {
 // package whose body renders nothing has nothing to show, and one whose only
 // root component nobody instantiates renders nothing either.
 func (p *Package) IsProgram() bool {
-	if p == nil {
-		return false
-	}
+	return p != nil && Renders(p.Body)
+}
+
+// Renders reports whether body renders a node.
+func Renders(body []Stmt) bool {
 	found := false
-	_ = WalkStmts(p.Body, func(s Stmt) error {
+	_ = WalkStmts(body, func(s Stmt) error {
 		if _, ok := s.(*NodeInst); ok {
 			found = true
 			return SkipAll
@@ -507,6 +509,13 @@ func IsImageSourceFamily(f *Component) bool { return isFamilyRole(f, BuiltinFami
 // IsRootFamily reports whether f is the family a package body accepts.
 func IsRootFamily(f *Component) bool { return isFamilyRole(f, BuiltinFamilyRoot) }
 
+// IsSurfaceFamily reports whether f is the family a host shows: a window's,
+// and that of a component rendering windows.
+func IsSurfaceFamily(f *Component) bool { return isFamilyRole(f, BuiltinFamilySurface) }
+
+// IsProgramFamily reports whether f is the family an artifact holds.
+func IsProgramFamily(f *Component) bool { return isFamilyRole(f, BuiltinFamilyProgram) }
+
 // FamilyArgs is what a member's type, at the type arguments it carries, hands
 // its family's type parameters: `page[Pkg, Meta]` is a `_page[Meta]`. A
 // member written bare is its defaults, as a struct type is.
@@ -636,6 +645,16 @@ func ReachedCLinksExcept(pkg *Package, skip func(*Package) bool) []*CLink {
 			return
 		}
 		seen[p] = true
+		// A platform's package is linked for what the build calls of it
+		// (CalledCLinks), never for being imported: a program imports each
+		// platform whose host it writes, and one it wrote a `gtk4.app` for
+		// linked everything gtk4's package can -- libcurl for an image it
+		// never fetched -- and, built for another platform, that one's
+		// headers. A library package that imports one -- a `gir:` import's,
+		// declaring classes beside the platform's -- is asking for its headers.
+		if p != pkg && !pkg.Library && TargetNodeOf(p, BuiltinFamilyPlatform) != nil {
+			return
+		}
 		if skip == nil || !skip(p) {
 			out = append(out, p.CLinks...)
 		}
@@ -745,7 +764,7 @@ func ReachedCCallbacks(pkg *Package, skip func(*Func) bool) []*FuncSig {
 }
 
 // ReachesCHeld reports whether a C function ReachedCCallbacks would look at
-// takes or answers a value C holds (sngl:x/c's held), which a translator
+// takes or answers a value C holds (sngl:language/c's held), which a translator
 // registers as it registers a callback's closure.
 func ReachesCHeld(pkg *Package, skip func(*Func) bool) bool {
 	held := false
@@ -868,8 +887,8 @@ type DeclInfo struct {
 	Doc string `json:",omitempty"`
 	// Builtin is the #[builtin] mark: which compiler construct the
 	// declaration dispatches to -- a scalar or generic constructor on a struct,
-	// a node kind or family on a component, a predeclared constant (null,
-	// PLATFORM, LANGUAGE) on a var. BuiltinNone otherwise.
+	// a node kind or family on a component, a constant the compiler supplies
+	// (null, the build's platform) on a var. BuiltinNone otherwise.
 	Builtin BuiltinKind `json:",omitempty"`
 	// Intrinsic is the #[intrinsic] id. On a func it is a signature every
 	// backend implements (e.g. "string.indexOf"): with no body every backend
@@ -994,11 +1013,11 @@ type Func struct {
 	Return         *Type
 	// ReturnCAlias is the `#[c.native]` alias the return type was written as
 	// (Param.CAlias's rule): what a C function hands back crosses as the C
-	// type the alias spells, or, for sngl:x/c's `held` written as an
+	// type the alias spells, or, for sngl:language/c's `held` written as an
 	// option's element, as the value a held parameter handed C.
 	ReturnCAlias *Alias `json:",omitempty"`
 	// CFrees is the C function freeing the string a C function answers,
-	// sngl:x/c's #[frees]: the call copies the string and hands C's pointer
+	// sngl:language/c's #[frees]: the call copies the string and hands C's pointer
 	// to it, NULL to none. Empty where the string is C's own.
 	CFrees string `json:",omitempty"`
 	Block  []Stmt // type-checked statements (expression bodies become a single Return)
@@ -1425,9 +1444,12 @@ func (f *Func) FuncSig() *FuncSig {
 type Var struct {
 	AST ast.Stmt // original ConstDecl or VarDecl
 	DeclInfo
-	Type        *Type
-	Init        Expr // checked initializer (nil if none)
-	IsConst     bool
+	Type    *Type
+	Init    Expr // checked initializer (nil if none)
+	IsConst bool
+	// Option says the command line may give this const its value
+	// (`#[build.opt]`, `--opt name=value`); Init is then the default.
+	Option      bool `json:",omitempty"`
 	Synthesized bool `json:"-"` // true if generated by a lower pass (e.g. passReactivity __slotN)
 
 	// NodeHandle marks the binding a `#id` on a visual node declares: a handle
@@ -1829,15 +1851,13 @@ type EventHandler struct {
 
 // Timer represents a timer declaration at the component or package level.
 // The timer body is a Func so codegen can reuse function transform logic.
-// Output is one language/platform pair a build directive names, with the
-// options it carries. Only permitted in the program's own package.
+// Output is one language/platform pair a root of the program builds -- an
+// artifact, or a `ui.app` on one platform -- with the options it carries.
+// Only permitted in the program's own package.
 //
-// It is a projection of the directive's component tree and not the tree
-// itself: Options is the three levels of that tree flattened into the one
-// record a build reads, which is what every consumer wants. LangComp and
-// PlatComp are the two nodes it came from, kept so ir.Convert can put each
-// option back at the level it was written -- a target's own props are the only
-// record of which level that is.
+// It is a projection of the root's component tree and not the tree
+// itself: Options is the shared, language and platform options flattened
+// into the one record a build reads, which is what every consumer wants.
 type Output struct {
 	// Frozen says the checked package holds it, shared by every build
 	// (FreezeShared). A build's copy is not.
@@ -1846,12 +1866,53 @@ type Output struct {
 	Lang     string
 	Platform string
 	Options  *StructLit
-	LangComp *Component `json:"-"`
-	PlatComp *Component `json:"-"`
 	// Run is the `@run` handler written on the platform's node, when the
 	// platform declares one and the program wrote it: the process start,
 	// wrapped. The build makes it the package's Run function.
 	Run *EventHandler `json:"-"`
+	// Name is the `#id` of the artifact this is the projection of, which
+	// `--target` names; empty for a root written with no id.
+	Name string `json:",omitempty"`
+	// Node is the artifact the checked package body holds, and Host the host
+	// in it whose content is what a build of this output renders: nil in a
+	// build, whose body is that content. A `ui.app`'s has no Host.
+	Node *NodeInst `json:"-"`
+	Host *NodeInst `json:"-"`
+	// Library says the artifact is `#[gen.name(…, library=true)]`: a build
+	// of it has no entry.
+	Library bool `json:",omitempty"`
+}
+
+// BuildBody is the statements a build of pkg for out renders. What is written
+// beside the package's roots -- a timer, an effect, a C link -- is every
+// build's, and a root is its own build's alone: an artifact stands for what
+// its host holds, and a generic root is built as itself, the platform's
+// override of it being the artifact and the host, which the build takes
+// apart once it is the body (dissolveArtifacts). A build naming no output
+// has the body less every root.
+func BuildBody(pkg *Package, out *Output) []Stmt {
+	roots := map[Stmt]bool{}
+	for _, o := range pkg.Outputs {
+		if o.Node != nil {
+			roots[o.Node] = true
+		}
+	}
+	if len(roots) == 0 {
+		return pkg.Body
+	}
+	var body []Stmt
+	for _, st := range pkg.Body {
+		switch {
+		case !roots[st]:
+			body = append(body, st)
+		case out == nil || st != Stmt(out.Node):
+		case out.Host != nil:
+			body = append(body, out.Host.Children...)
+		default:
+			body = append(body, st)
+		}
+	}
+	return body
 }
 
 // CCalls is how a Go build calls a C declaration (Package.CCalls).
@@ -1927,10 +1988,10 @@ type Param struct {
 	// hands over its function releasing the closure.
 	CRelease bool `json:",omitempty"`
 	// CFuncType is the C function-pointer type a callback or a release
-	// parameter is, sngl:x/c's #[type]: what a language passing a function
+	// parameter is, sngl:language/c's #[type]: what a language passing a function
 	// of its own there casts it to, which its SNGL type does not say.
 	CFuncType *CType `json:",omitempty"`
-	// CStatic marks a callback C calls with no context, sngl:x/c's
+	// CStatic marks a callback C calls with no context, sngl:language/c's
 	// #[static]: the argument names a function of a package, and the
 	// translator hands C a function of its own that calls it.
 	CStatic bool `json:",omitempty"`
@@ -1941,10 +2002,10 @@ type Param struct {
 	CConvention string `json:",omitempty"`
 	// COuts marks a static callback whose result C reads through the
 	// pointers it hands the callback after its arguments, one for each
-	// field of the struct it answers, sngl:x/c's #[outs].
+	// field of the struct it answers, sngl:language/c's #[outs].
 	COuts bool `json:",omitempty"`
 	// CFrees is the C function freeing the string C stores through a
-	// `ref[string]` parameter, sngl:x/c's #[frees]: C is handed a pointer
+	// `ref[string]` parameter, sngl:language/c's #[frees]: C is handed a pointer
 	// to NULL, and what it stored is copied once it returns and freed.
 	CFrees string `json:",omitempty"`
 }

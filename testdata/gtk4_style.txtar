@@ -19,20 +19,16 @@ What a node's style says reaches gtk4, which read no field of it but `flex`.
   size whatever its picture's: a picture was its file's own size where it
   asked for 96.
 
+targets gtk4
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        gtk4
-    }
-}
 
 component cell(value string, style = ui.Style{}) ui.node {
     ui.text(value=value, style={width=80px, ...style})
 }
 
-ui.window {
+ui.app {
     var on = false
     var held = ui.Style{fontSize=20px, color=#aa0000}
     var names = ["a", "b"]

@@ -7,16 +7,12 @@ site but left the handle shared, so two of either in one window held one
 it meant. freshNodeHandles gives each splice its own; the test types into
 each input and checks the other kept its own value.
 
+targets gtk4
+
 -- app.sngl --
 import . "sngl:test"
 import time "sngl:time"
 import ui "sngl:ui"
-
-output {
-    go {
-        gtk4
-    }
-}
 
 component main ui.node {
     var a = ""
@@ -38,7 +34,7 @@ func testEachInputIsItsOwn(t Test, c main) {
     t.assert(c.b == "y")
 }
 
-ui.window {
+ui.app {
     main
 }
 -- out/go/gtk4/main.go --

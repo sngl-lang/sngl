@@ -1,14 +1,11 @@
 What gtk4 does with a ui.Style: a literal, a var, a prop and a reactive one
 side by side, em and rem lengths, the spacing, size, color, border, font and
 alignment fields, and vbox and hbox children with `flex` and `margin`.
+
+targets gtk4
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        gtk4
-    }
-}
 
 var held ui.Style = {color=#336699, fontSize=1em, paddingX=8px, background=#eeeeee}
 var tone = #336699
@@ -17,7 +14,7 @@ component labelled(look ui.Style) {
     ui.text(value="prop", style=look)
 }
 
-ui.window(title="Style") {
+ui.app(title="Style") {
     ui.vbox(style={gap=12px, padding=1rem, alignItems=ui.Alignment.center}) {
         ui.text(value="literal", style={color=#336699, fontSize=1em, paddingX=8px, background=#eeeeee})
         ui.text(value="var", style=held)

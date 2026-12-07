@@ -10,14 +10,11 @@ the Go did not compile.
 
 deny * `Set__p\d+\(o\)` -- the lambda's parameter is not a prop
 deny * `Set__p\d+\(n\)` -- the lambda's parameter is not a prop
+
+targets fyne
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        fyne
-    }
-}
 
 component Pick(:pick string) ui.node {
     ui.vbox {
@@ -30,7 +27,7 @@ component Pick(:pick string) ui.node {
 
 var pick = "a"
 
-ui.window {
+ui.app {
     for var i = [1] {
         Pick(:pick=pick)
     }

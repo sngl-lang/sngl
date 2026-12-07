@@ -17,23 +17,16 @@ There is deliberately no `deny` for a ternary in the Go output: the emitter
 panics rather than writing one, so such a line could never fire. The golden's
 `__lt0` is the assertion, and the revert fails by panicking.
 
+targets bubbletea html
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-    none {
-        html
-    }
-}
 
 var flag = true
 var xs list[int] = [1, 2, 3]
 var ys list[int] = xs.map(func(x int) => flag ? x + 1 : x - 1)
 
-window {
+app {
     text(value="{ys.length}")
 }
 -- out/go/bubbletea/model.go --

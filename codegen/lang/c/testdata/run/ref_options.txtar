@@ -5,7 +5,7 @@ where C stored nothing and the handle where it stored one. Its error is
 freed, or the sanitized build reports a leak.
 
 -- app.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 c.link(include="stdio.h", system=true)
 

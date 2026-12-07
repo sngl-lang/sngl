@@ -12,13 +12,11 @@ import (
 // plumbing reaches both the checker (resolution) and the html platform
 // (esbuild plugin via fsys).
 func TestCompileTxtarJSImport(t *testing.T) {
-	const source = `output { js { html } }
-
-import lib "js:./lib"
+	const source = `import lib "js:./lib"
 
 import . "sngl:ui"
 
-window {
+app {
     var n = 0.0
     button(text="add", @click { n = lib.add(2.0, 3.0) })
     text(value=string(n))
@@ -53,7 +51,7 @@ func TestCompileBareSource(t *testing.T) {
 	const source = `import . "sngl:ui"
 import . "sngl:ui"
 
-window {
+app {
     text(value="hello")
 }
 `
@@ -78,7 +76,7 @@ window {
 func TestCompileRootSiblings(t *testing.T) {
 	const source = `import ui "sngl:ui"
 
-ui.window {
+ui.app {
     ui.text(value=greeting)
 }
 -- strings.sngl --
@@ -126,18 +124,12 @@ func TestFormatKeepsSections(t *testing.T) {
 }
 
 // TestCompileIgnoresUnlinkedOutputTargets: the preview is html whatever the
-// archive's output block names, and a target the playground does not link
+// archive's roots name, and a target the playground does not link
 // has none of its overrides loaded.
 func TestCompileIgnoresUnlinkedOutputTargets(t *testing.T) {
 	const source = `import ui "sngl:ui"
 
-output {
-    go {
-        fyne
-    }
-}
-
-ui.window {
+ui.app {
     ui.text(value="hello")
 }
 `
@@ -193,7 +185,7 @@ func TestCompileMainSection(t *testing.T) {
 	const source = `-- playground.sngl --
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     ui.text(value="from the section")
 }
 `
@@ -218,7 +210,7 @@ import sub "./sub"
 
 var n = 2
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value="{sub.twice(n)}")
 }
 -- sub/sub.sngl --

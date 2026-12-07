@@ -6,22 +6,10 @@ shake has run. The shake marked the context used and never walked its
 default, so `initialTheme`, named nowhere else, was shaken away while every
 Go target and android went on naming it: `undefined: initialTheme`.
 
+targets bubbletea fyne gtk4 html android
+
 -- main.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 var initialTheme = "light"
 
@@ -31,7 +19,7 @@ component show ui.node {
     ui.text(value=theme)
 }
 
-ui.window #home(title="t") {
+ui.app(title="t") {
     show()
 }
 -- out/go/bubbletea/model.go --
@@ -493,8 +481,8 @@ type Model struct {
 	initialTheme   string
 	visible__inst0 bool
 
-	home    *fynelayout.Toplevel
-	__n0    *widget.Label
+	__n0    *fynelayout.Toplevel
+	__n1    *widget.Label
 	__built bool
 }
 
@@ -506,28 +494,12 @@ func New() *Model {
 	return m
 }
 
-func (m *Model) home_closed_handler() {
+func (m *Model) __n0_closed_handler() {
 }
 
-func (m *Model) home_visible_handler(__visible bool) {
+func (m *Model) __n0_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
-	m.home.SetVisible(m.visible__inst0)
-}
-
-// homeClosed invokes the OnClosed callback on the #home widget; for tests.
-func (m *Model) homeClosed() {
-	if m.home.OnClosed != nil {
-		m.home.OnClosed()
-	}
-}
-
-// homeVisible invokes the OnVisible callback on the #home widget; for tests.
-func (m *Model) homeVisible(visible bool) {
-	if cb := m.home.OnVisible; cb != nil {
-		m.home.OnVisible = nil
-		cb(visible)
-		m.home.OnVisible = cb
-	}
+	m.__n0.SetVisible(m.visible__inst0)
 }
 
 func (m *Model) InitialTheme() string {
@@ -549,19 +521,19 @@ func (m *Model) SetVisible__inst0(v bool) {
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.home.Container
+		return m.__n0.Container
 	}
 	m.__built = true
-	m.home = fynelayout.NewToplevel()
-	m.home.SetTitle("t")
-	m.home.SetVisible(m.visible__inst0)
-	m.home.OnClosed = m.home_closed_handler
-	m.home.OnVisible = m.home_visible_handler
-	m.__n0 = widget.NewLabel("")
-	m.__n0.SetText(m.initialTheme)
-	m.home.Add(m.__n0)
-	fynelayout.AppAttach(m.home)
-	return m.home.Container
+	m.__n0 = fynelayout.NewToplevel()
+	m.__n0.SetTitle("t")
+	m.__n0.SetVisible(m.visible__inst0)
+	m.__n0.OnClosed = m.__n0_closed_handler
+	m.__n0.OnVisible = m.__n0_visible_handler
+	m.__n1 = widget.NewLabel("")
+	m.__n1.SetText(m.initialTheme)
+	m.__n0.Add(m.__n1)
+	fynelayout.AppAttach(m.__n0)
+	return m.__n0.Container
 }
 
 func main() {
@@ -764,8 +736,8 @@ type snglState struct {
 	_heard         _HeardState
 	_holding       bool
 	_started       bool
-	home           cgo.Widget
 	__n0           cgo.Widget
+	__n1           cgo.Widget
 }
 
 var m = &snglState{}
@@ -3205,9 +3177,9 @@ func __after_sngl_platform_gtk4__toplevelAttach() {
 	return
 }
 
-func Home_visible_handler(__visible bool) {
+func __n0_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
-	_rtToplevelSetVisible(m.home, m.visible__inst0)
+	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
 }
 
 func snglInit() {
@@ -3222,15 +3194,15 @@ func snglInit() {
 }
 
 func snglBuild() {
-	m.home = _rtToplevelNew()
-	_rtToplevelSetTitle(m.home, "t")
-	_rtToplevelSetVisible(m.home, m.visible__inst0)
-	_rtToplevelOnVisible(m.home, Home_visible_handler)
-	m.__n0 = _rtTextNew()
-	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n0)), m.initialTheme)
-	_applyLook(m.__n0, Look{})
-	_rtBoxAppend(m.home, m.__n0)
-	_appAttach(m.home)
+	m.__n0 = _rtToplevelNew()
+	_rtToplevelSetTitle(m.__n0, "t")
+	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
+	_rtToplevelOnVisible(m.__n0, __n0_visible_handler)
+	m.__n1 = _rtTextNew()
+	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n1)), m.initialTheme)
+	_applyLook(m.__n1, Look{})
+	_rtBoxAppend(m.__n0, m.__n1)
+	_appAttach(m.__n0)
 }
 
 func snglTeardown() {
@@ -3351,16 +3323,16 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span id="__n0" data-sngl-id="__n0">
+<span id="__n1" data-sngl-id="__n1">
 </span>
 
 <script>
 (() => {
   // sngl-entry.js
   var state = { initialTheme: "light", visible__inst0: true };
-  var __n0 = document.querySelector('[data-sngl-id="__n0"]');
+  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   function __sngl_init() {
-    __n0.textContent = state.initialTheme;
+    __n1.textContent = state.initialTheme;
   }
   __sngl_init();
 })();
@@ -3369,10 +3341,10 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:6dcc030ea870f2c73ad15190743d18e5
 -- run/go/fyne --
-pass sha256:ccf1b76fa8ea47fc80c91a82a6917a90
+pass sha256:ea2c5d764a34d1ac0a1795039da7f48e
 -- run/go/gtk4 --
-pass sha256:5be7ef3cfadd1c37ed4a42b1ad91f1ff
+pass sha256:ac6f6108812b33a88ac017d4d9a19dfa
 -- run/kotlin/android --
 pass sha256:8a2242c94c50161d022239571774bf60
 -- run/none/html --
-pass sha256:a8f1ace119a104fc54b3661e6ca0b4b6
+pass sha256:9452759602ec6a67c6cf377940a2dcf7

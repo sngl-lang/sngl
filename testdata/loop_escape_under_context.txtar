@@ -17,17 +17,11 @@ default is folded away before the context lowering runs.
 
 The assertion is the loop bodies in the goldens below: both escapes are in
 them, under the `if` each was written in.
+
+targets bubbletea html
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-    none {
-        html
-    }
-}
 
 component var depth = 0
 
@@ -51,7 +45,7 @@ component main node {
     text(value=string(total))
 }
 
-window {
+app {
     depth(0) {
         main()
     }

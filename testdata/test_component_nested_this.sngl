@@ -20,6 +20,6 @@ func testComponentClosureBump(t Test, c main) {
     t.assert(true) // smoke test — checker should accept the component
 }
 
-ui.window {
+ui.app {
     main
 }

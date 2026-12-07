@@ -20,5 +20,5 @@ func testBasicEnglish(t Test, c i18nBasic) {
     t.assert(c.paragraph == "Welcome back. Please sign in to continue.")
 }
 
-window {
+app {
 }

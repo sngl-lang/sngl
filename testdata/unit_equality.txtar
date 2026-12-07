@@ -25,21 +25,11 @@ deny out/none/html/index.html `a__inst0 === state\.b__inst0` -- reference identi
 deny out/none/html/index.html `wide__inst0 !== state\.` -- the same for !=, which is the negation of the per-base conjunction
 deny out/none/html/index.html `state\.d__inst0\.ms` -- a single-base unit is a plain number, not a record with an ms key to walk
 
+targets bubbletea html android
+
 -- app.sngl --
 import ui "sngl:ui"
 import "sngl:time"
-
-output {
-    go {
-        bubbletea
-    }
-    none {
-        html
-    }
-    kotlin {
-        android
-    }
-}
 
 component main ui.node {
     var a ui.measurement = 3px
@@ -55,7 +45,7 @@ component main ui.node {
     ui.text(value="{same} {apart} {single}")
 }
 
-ui.window {
+ui.app {
     main
 }
 -- out/go/bubbletea/model.go --

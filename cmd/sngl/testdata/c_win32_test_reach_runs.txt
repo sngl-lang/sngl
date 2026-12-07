@@ -10,39 +10,39 @@
 # or a new one, and let go as it is destroyed (deepfire's `c.p`), and a test
 # reads its state and fires its events through the record.
 
-sngl test --platform=win32 --language=c forward.sngl
+sngl test --target cwin32 forward.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go forward.sngl
-stdout 'ok +1 tests, 0 failures'
-
-sngl test --platform=win32 --language=c deepfire.sngl
-stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go deepfire.sngl
+sngl test --platform=win32 forward.sngl
 stdout 'ok +1 tests, 0 failures'
 
-sngl test --platform=win32 --language=c reserved.sngl
+sngl test --target cwin32 deepfire.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go reserved.sngl
-stdout 'ok +1 tests, 0 failures'
-
-sngl test --platform=win32 --language=c context.sngl
-stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go context.sngl
+sngl test --platform=win32 deepfire.sngl
 stdout 'ok +1 tests, 0 failures'
 
-sngl test --platform=win32 --language=c panel.sngl
+sngl test --target cwin32 reserved.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go panel.sngl
+sngl test --platform=win32 reserved.sngl
 stdout 'ok +1 tests, 0 failures'
 
-sngl test --platform=win32 --language=c branch.sngl
+sngl test --target cwin32 context.sngl
+stdout 'ok +1 tests, 0 failures'
+sngl test --platform=win32 context.sngl
+stdout 'ok +1 tests, 0 failures'
+
+sngl test --target cwin32 panel.sngl
+stdout 'ok +1 tests, 0 failures'
+sngl test --platform=win32 panel.sngl
+stdout 'ok +1 tests, 0 failures'
+
+sngl test --target cwin32 branch.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=win32 --language=go branch.sngl
+sngl test --platform=win32 branch.sngl
 stdout 'ok +2 tests, 0 failures'
 
-sngl test --platform=win32 --language=c slot.sngl
+sngl test --target cwin32 slot.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go slot.sngl
+sngl test --platform=win32 slot.sngl
 stdout 'ok +1 tests, 0 failures'
 
 # A component with state of its own is a record on win32, which keeps it
@@ -51,12 +51,14 @@ stdout 'ok +1 tests, 0 failures'
 # which each copy's root is read with: its state, a node it makes, the
 # event it raises, and null once the loop no longer makes it.
 
-sngl test --platform=win32 --language=c copies.sngl
+sngl test --target cwin32 copies.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=win32 --language=go copies.sngl
+sngl test --platform=win32 copies.sngl
 stdout 'ok +2 tests, 0 failures'
 
 -- forward.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import . "sngl:ui"
 import . "sngl:test"
 
@@ -91,10 +93,20 @@ func testForward(t Test, c main) {
     }
 }
 
-window {
+app {
     main
 }
+
+c.main #cwin32 {
+    win32.app {
+        window {
+            main
+        }
+    }
+}
 -- deepfire.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import . "sngl:ui"
 import . "sngl:test"
 
@@ -146,10 +158,20 @@ func testFire(t Test, c main) {
     t.assert(c.q.t.taps == 0)
 }
 
-window {
+app {
     main
 }
+
+c.main #cwin32 {
+    win32.app {
+        window {
+            main
+        }
+    }
+}
 -- reserved.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import . "sngl:ui"
 import . "sngl:test"
 
@@ -176,10 +198,20 @@ func testReserved(t Test, c main) {
     }
 }
 
-window {
+app {
     main
 }
+
+c.main #cwin32 {
+    win32.app {
+        window {
+            main
+        }
+    }
+}
 -- context.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import . "sngl:ui"
 import . "sngl:test"
 
@@ -210,10 +242,20 @@ func testContext(t Test, c main) {
     t.assert(c.p.w == null)
 }
 
-window {
+app {
     main
 }
+
+c.main #cwin32 {
+    win32.app {
+        window {
+            main
+        }
+    }
+}
 -- panel.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import . "sngl:test"
 import ui "sngl:ui"
 
@@ -233,7 +275,15 @@ func testPanel(t Test, c panel) {
     }
     t.assert(c.tap != null && c.tap.text == "1")
 }
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {}
+    }
+}
 -- branch.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import . "sngl:test"
 import ui "sngl:ui"
 
@@ -265,23 +315,17 @@ func testGoneWithItsBranch(t Test, c branch) {
     c.flip.click()
     t.assert(c.tap != null && c.tap.text == "0")
 }
--- slot.sngl --
-import . "sngl:ui"
-import . "sngl:test"
 
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
+c.main #cwin32 {
+    win32.app {
+        ui.window {}
     }
 }
+-- slot.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import . "sngl:ui"
+import . "sngl:test"
 
 component card(content ...component node) node {
     var open = 0
@@ -334,10 +378,20 @@ func testHandlerReadsItsContentsLoop(t Test, c main) {
     t.assert(c.log == "f!3q")
 }
 
-window {
+app {
     main
 }
+
+c.main #cwin32 {
+    win32.app {
+        window {
+            main
+        }
+    }
+}
 -- copies.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import . "sngl:ui"
 import . "sngl:test"
 
@@ -391,8 +445,16 @@ func testDrop(t Test, c main) {
     t.assert(c.log == "c1;c{c.r[1].taps};")
 }
 
-window {
+app {
     main
+}
+
+c.main #cwin32 {
+    win32.app {
+        window {
+            main
+        }
+    }
 }
 -- testrun/win32/c/branch.sngl/branch/1 --
 sha256:43358d744e356cc03496f5d9b15f22dd

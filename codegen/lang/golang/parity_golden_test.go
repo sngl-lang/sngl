@@ -17,8 +17,8 @@ import (
 	"duckfam.us/sngl/ir"
 
 	// Register the html platform and the go language so the route-mode
-	// fixture can be driven end-to-end through the same pipeline `sngl
-	// generate --platform=html --lang=go` uses. The legacy CompileHTTP
+	// fixture can be driven end-to-end through the same pipeline a
+	// `go.main { html.server { … } }` build uses. The legacy CompileHTTP
 	// path (golang/http.go) is what produces server.go's POST handler.
 	"duckfam.us/sngl/codegen/lang/javascript"
 	htmlplat "duckfam.us/sngl/codegen/platform/html"
@@ -39,7 +39,7 @@ import (
 //
 //   - route mode: the testdata/parity/route_*/ directory (an app.sngl plus a
 //     go.mod and a go: native package) is compiled through the html
-//     Generator with --lang go, and the emitted server.go is diffed against
+//     Generator with Go serving it, and the emitted server.go is diffed against
 //     route_<name>.golden. server.go's POST action handler is lowered by the
 //     legacy ContextVar path in http.go.
 //

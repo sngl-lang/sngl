@@ -10,7 +10,7 @@ env SNGL_GENCACHE_DIR=$WORK/store
 
 # A call whose argument is another call's answer takes a second round, for
 # the one page that makes it.
-sngl -v generate --lang=none --platform=html -o out --allow-eval=go:example.com/app/lib nested.sngl
+sngl -v generate --platform=html -o out --allow-eval=go:example.com/app/lib nested.sngl
 stderr -count=2 'consteval round.*calls=1'
 grep 'twice 8' out/two/index.html
 grep 'plain 1' out/index.html
@@ -19,7 +19,7 @@ grep 'plain 3' out/three/index.html
 # Pages under a loop over a call's answer are not known until it is answered,
 # so the round that asks for it finds no pages; the next probes every page,
 # and their calls are one batch.
-sngl -v generate --lang=none --platform=html -o out2 --allow-eval=go:example.com/app/lib iterated.sngl
+sngl -v generate --platform=html -o out2 --allow-eval=go:example.com/app/lib iterated.sngl
 stderr 'consteval round.*calls=2'
 stderr 'consteval round.*calls=3'
 grep '/!' out2/index.html
@@ -38,7 +38,7 @@ struct P {
 
 const pages = [P{n=1, href="/"}, P{n=2, href="/two"}, P{n=3, href="/three"}]
 
-ui.window(title="t") {
+ui.app(title="t") {
     nav.stack #stack {
         for var p = pages {
             nav.page(href=p.href, title="p") {
@@ -58,7 +58,7 @@ import lib "go:example.com/app/lib"
 
 const groups = [1, 2]
 
-ui.window(title="t") {
+ui.app(title="t") {
     nav.stack #stack {
         for var g = groups {
             for var h = lib.Hrefs(g) {

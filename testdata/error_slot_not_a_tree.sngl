@@ -23,5 +23,5 @@ component fine(ok ...component family.one) node {
     }
 }
 
-window {
+app {
 }

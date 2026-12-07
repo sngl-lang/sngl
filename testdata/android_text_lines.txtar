@@ -9,16 +9,13 @@ call hands null is left out, so a plain text carries no argument for either.
 deny out/kotlin/android/MainScreen.kt `maxLines = null` -- an unset maxLines is left out
 deny out/kotlin/android/MainScreen.kt `softWrap = null` -- an unset whiteSpace is left out
 deny out/kotlin/android/MainScreen.kt `overflow = null` -- no overflow without a maxLines
+
+targets android
+
 -- app.sngl --
 import ui "sngl:ui"
 
-output {
-    kotlin {
-        android
-    }
-}
-
-ui.window #home(title="lines") {
+ui.app(title="lines") {
     var wide = false
     ui.vbox {
         ui.text(value="a title long enough to want clamping at two lines", style={maxLines=2})

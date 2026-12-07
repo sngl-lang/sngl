@@ -18,15 +18,11 @@ the comparison with `about` read it.
 deny * `pages__history|^\s*pages__current = ` -- the back stack is the NavHost's, not a lowered history, and nothing writes the current page
 deny * `\bnav\.(go|back|stack|page|link)\b|navGo` -- nothing of sngl:ui/nav reaches the Kotlin as written
 
+targets android
+
 -- app.sngl --
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
-
-output {
-    kotlin {
-        android
-    }
-}
 
 struct Pkg {
     name string
@@ -43,7 +39,7 @@ component counter ui.node {
     })
 }
 
-ui.window #main(title="Docs - {pages.current.title}") {
+ui.app(title="Docs - {pages.current.title}") {
     ui.vbox {
         nav.stack #pages {
             nav.page #home(href="/", title="Home", meta=Meta{label="home"}) {

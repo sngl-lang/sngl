@@ -7,17 +7,13 @@ child it belongs to (`fynelayout.Share`). gtk4 rendered no field of `style`,
 so the scroll never expanded; a flexing widget now expands along its box's
 axis (the grow `cgo.SnglSetLook` is handed), which GTK carries up to the
 window.
+
+targets fyne gtk4
+
 -- app.sngl --
 import ui "sngl:ui"
 
-output {
-    go {
-        fyne
-        gtk4
-    }
-}
-
-ui.window {
+ui.app {
     var busy = false
 
     ui.vbox(style={flex=1}) {

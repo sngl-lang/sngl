@@ -23,15 +23,12 @@ nothing about how either is spelled -- the deny below included.
 deny out/go/bubbletea/model.go `Context\.Circle\(` -- the method expression is what the flag replaces
 deny out/go/bubbletea/model.go `func \(m \*main\)` -- the inlined component method is the Model's; `main` is a receiver type this file never declares, and `unverifiable` means no compiler will say so
 unverifiable out/go/bubbletea -- imports example.com/gfx, a module written to describe a foreign API and deliberately not published
+
+targets bubbletea
+
 -- app.sngl --
 import ui "sngl:ui"
 import go "sngl:language/go"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 #[go.native("example.com/gfx", "gfx.Context")]
 struct Ctx {}
@@ -57,7 +54,7 @@ component main() ui.node {
     })
 }
 
-ui.window {
+ui.app {
     main()
 }
 -- out/go/bubbletea/model.go --

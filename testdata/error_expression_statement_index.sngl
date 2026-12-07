@@ -11,7 +11,7 @@ func f() {
     xs[0] // ERROR(check) "a value is not a statement"
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.vbox {
         xs[1] // ERROR(check) "a value is not a statement"
     }

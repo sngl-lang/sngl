@@ -22,7 +22,7 @@ component TreeView(node TreeNode) node {
         if node.right != null { TreeView(node=node.right) }
     }
 }
-window {
+app {
     var count = 0
     var tree = TreeNode{value=5, left=TreeNode{value=3}, right=TreeNode{value=8}}
     vbox {

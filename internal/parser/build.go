@@ -377,7 +377,7 @@ func (b *builder) placeComments(stmts []ast.Stmt, ci *int, endLine int) []ast.St
 //
 // A comment after the *last* mark is deliberately not taken. That is where a
 // declaration's own trailing comment sits too, and the formatter already holds
-// it for the reason `#[options] // ERROR(check) ...` exists: the directive
+// it for the reason `#[go.async] // ERROR(check) ...` exists: the directive
 // names the line the diagnostic lands on.
 func (b *builder) placeAttrComments(s ast.Stmt, ci *int) {
 	a, ok := s.(ast.Attributed)

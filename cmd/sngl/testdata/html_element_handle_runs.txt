@@ -25,7 +25,7 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html instances.sngl
 stdout '1 tests, 0 failures'
 
-sngl generate --platform=html -o out static.sngl
+sngl generate --target site -o out static.sngl
 grep '<button id="\$[0-9]*">plain</button>' out/index.html
 
 -- static.sngl --
@@ -33,7 +33,7 @@ import html "sngl:platform/html"
 import test "sngl:test"
 import ui "sngl:ui"
 
-component main root {
+component main ui.surface {
     var n = 0
     var said = ""
     func drive() {
@@ -54,19 +54,21 @@ component main root {
     }
 }
 
-main()
-
 func testAMethodDrivesElementsThroughTheirHandles(t test.Test, c main) {
     c.drive()
     t.assert(c.n == 11)
     t.assert(c.said == "hi")
+}
+
+html.site #site {
+    main
 }
 -- slot.sngl --
 import html "sngl:platform/html"
 import test "sngl:test"
 import ui "sngl:ui"
 
-component main root {
+component main ui.surface {
     var n = 0
     var shown = true
     ui.window {
@@ -82,8 +84,6 @@ component main root {
         }
     }
 }
-
-main()
 
 func testTwicePressesGoTwice(t test.Test, c main) {
     var b = c.twice
@@ -121,7 +121,7 @@ func testSecond(t test.Test, c main) {
     t.assert(c.a.n == 0)
 }
 
-ui.window {
+ui.app {
     main()
 }
 -- instances.sngl --
@@ -155,7 +155,7 @@ func testInstanceHandle(t test.Test, c main) {
     t.assert(c.pageHits == 0)
 }
 
-ui.window {
+ui.app {
     main()
 }
 -- testrun/html/none/instances.sngl/main/1 --

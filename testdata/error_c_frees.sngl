@@ -4,7 +4,7 @@
 // string or an option of one, or on a `ref[string]` parameter of one, which C
 // fills; it names a C function. An unmarked `ref[string]` is refused, since
 // nothing says whose the string C stored is.
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 c.link(include="calls.h")
 

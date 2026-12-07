@@ -47,12 +47,12 @@ sngl tool cgogen mathx
 cmp mathx/mathx.sngl marked.sngl
 cmp mathx/cgo/wrappers.go wrappers.first
 
-sngl generate --lang go --platform bubbletea -o out app.sngl
+sngl generate --platform bubbletea -o out app.sngl
 grep 'SplitAdd__result\(cgo\.SplitAdd\(7, 8, carry\)\)' out/model.go
 ! grep 'import "C"' out/model.go
 ! grep 'C\.split_state' out/model.go
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok +11 tests, 0 failures'
 
 -- mathx/split.h --
@@ -246,7 +246,7 @@ void split_swap(split_pair *p) {
 	p->hi = lo;
 }
 -- mathx/mathx.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 c.link(include="split.h", sources=["split.c", "split.h"])
 
@@ -440,7 +440,7 @@ func digits() string {
     return "{carry}{d}"
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text("{digits()}")
 }
 

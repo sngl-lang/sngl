@@ -9,15 +9,15 @@
 [mysql] stdout '6 tests, 0 failures'
 
 [mysql] sqlserver mysql roundtrip nulls missing many exec constraint
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '6 tests, 0 failures'
 
 [mysql] sqlserver mysql roundtrip nulls missing many exec constraint
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '6 tests, 0 failures'
 
 [mysql] sqlserver mysql roundtrip nulls missing many exec constraint
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '6 tests, 0 failures'
 
 -- app.sngl --
@@ -142,7 +142,7 @@ func testConstraint(t test.Test) {
     }
 }
 
-ui.window {
+ui.app {
     ui.text(value="books")
 }
 -- db/schema.sql --

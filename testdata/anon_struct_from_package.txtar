@@ -6,26 +6,16 @@ conversion; it used to declare it twice, and Go reported it redeclared.
 deny out/go/bubbletea/model.go `(?s)type __anon_v_\w+ struct.*type __anon_v_\w+ struct` -- one declaration of the struct
 deny out/kotlin/android/MainScreen.kt `(?s)class __anon_v_\w+\(.*class __anon_v_\w+\(` -- one declaration of the struct
 
+targets bubbletea html android
+
 -- app.sngl --
 import p "./p"
 import ui "sngl:ui"
 
-output {
-    none {
-        html
-    }
-    go {
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-}
-
 var mine = {v=2}
 var theirs = p.made(1)
 
-ui.window(title="x") {
+ui.app(title="x") {
     ui.text(value="{mine.v} {theirs.v}")
     ui.button(text="go", @click {
         mine = theirs

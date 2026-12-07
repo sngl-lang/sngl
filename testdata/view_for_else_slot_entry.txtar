@@ -5,6 +5,8 @@ written in an entry's population reached html and gtk4 with the else gone:
 the loop rendered and "nothing here" never did. bubbletea answers a for-else
 itself, which is why it alone kept it.
 
+targets bubbletea gtk4 html
+
 -- app.sngl --
 import . "sngl:ui"
 
@@ -24,21 +26,11 @@ component each(item component(content component(x int) node) node) node {
     }
 }
 
-window {
+app {
     each {
         component item(content) {
             content(1)
         }
-    }
-}
-
-output {
-    none {
-        html
-    }
-    go {
-        gtk4
-        bubbletea
     }
 }
 -- out/go/bubbletea/model.go --

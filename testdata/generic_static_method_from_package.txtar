@@ -3,18 +3,11 @@ type it is assigned to says its T, is spliced at that T: the inliner bound a
 generic method's parameters from its receiver alone, so `p.box.new()` became
 a `box[T]` literal, and Go declared the var a `box__Ask` holding a `Box`.
 
+targets bubbletea android
+
 -- app.sngl --
 import p "./p"
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-}
 
 struct Ask {
     id int
@@ -22,7 +15,7 @@ struct Ask {
 
 var n = 0
 
-ui.window(title="x") {
+ui.app(title="x") {
     ui.text(value="{n}")
     ui.button(text="go", @click {
         var b p.box[Ask] = p.box.new()

@@ -40,7 +40,7 @@ func testInitial(t Test, c main) {
     t.assert(c.n == 7)
 }
 
-window {
+app {
     main
 }
 -- renamed.sngl --
@@ -58,7 +58,7 @@ func testInitial(t Test, c counter) {
     t.assert(c.n == 7)
 }
 
-window {
+app {
 }
 -- testrun/bubbletea/go/counter.sngl/main/1 --
 sha256:2b37735e720cd5b8b66cad9ef8b45525

@@ -15,14 +15,12 @@
 # `--platform none` passes under the bug.
 
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'PASS'
 
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output { go { bubbletea } }
 
 component main node {
     var items list[string] = ["a", "b"]
@@ -51,7 +49,7 @@ func testStartsEmpty(t Test, c main) {
     t.assert(c.hits == 0)
 }
 
-window {
+app {
     main
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --

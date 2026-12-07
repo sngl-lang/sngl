@@ -39,7 +39,7 @@ func testChildInstance(t Test, c once) {
     var xs list[child] = c.kid // ERROR(check) "cannot initialize list[child] with child"
 }
 
-window {
+app {
 }
 
 // An unfilled named slot shows its insertion's block, whose nodes may not

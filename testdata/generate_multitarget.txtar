@@ -1,17 +1,14 @@
-Regression: a single output block with two targets must compile each target
+Regression: a program built for two targets must compile each target
 from the original checked IR, not from the state left after lowering the
 previous one. Before ir.ClonePackage per target, the second target consumed
 already-lowered IR and produced corrupt output -- so the point of the fixture
 is that each golden is its platform's own: a real DOM with client JS for html,
 a real bubbletea Model for Go, neither carrying the other's leftovers.
 
+targets bubbletea html
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    none { html }
-    go { bubbletea }
-}
 
 component main node {
     var count = 0
@@ -19,7 +16,7 @@ component main node {
     text(value=string(count))
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

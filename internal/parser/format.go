@@ -249,7 +249,7 @@ func (f *formatter) formatStmtSeq(stmts []ast.Stmt) {
 		if hasTrailer {
 			i++
 			// A comment on a mark's line belongs to the mark, not to the
-			// declaration below it — `#[options] // ERROR(check) …` names the
+			// declaration below it — `#[go.async] // ERROR(check) …` names the
 			// line the diagnostic lands on.
 			if markLine(s) == c.Pos.Line {
 				f.attrTrailer = c

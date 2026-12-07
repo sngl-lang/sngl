@@ -18,22 +18,24 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '1 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import async "sngl:async"
 import test "sngl:test"
 import ui "sngl:ui"
@@ -51,7 +53,7 @@ component lister(:failure option[async.Failure] = null, @loaded(v string)) ui.no
     }
 }
 
-component App root {
+component App ui.surface {
     var loads = 0
     var failure option[async.Failure] = null
     var picked = ""
@@ -70,7 +72,7 @@ component App root {
     }
 }
 
-component shell root {
+component shell ui.surface {
     App #app
 }
 
@@ -81,6 +83,12 @@ func testAMenuReachesItsNode(t test.Test, c shell) {
     c.app.main.menu[0].select()
     c.app.main.menu[0].children[0].select()
     t.assert(c.app.main.menu[0].children[0].checked)
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
 }
 -- testrun/android/kotlin/app.sngl/shell/1 --
 sha256:e791cf5c37e9dce737ec5b576ca02c9a
@@ -113,7 +121,7 @@ sha256:e83f5ea0f743924f14f38eb0db594dac
   ]
 }
 -- testrun/gtk4/c/app.sngl/shell/1 --
-sha256:bd557617329f865991e595308b418f6b
+sha256:7a24098b1c547870880b6f0ff335ac68
 {
   "results": [
     {

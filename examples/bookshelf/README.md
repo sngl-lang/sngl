@@ -6,8 +6,8 @@ fyne, gtk4 and android, and the interpreter runs it. The browser has no
 database to reach, and html refuses it.
 
 ```
-sngl generate --platform bubbletea --lang go     -o /tmp/shelf-tui examples/bookshelf
-sngl generate --platform android   --lang kotlin -o /tmp/shelf-apk examples/bookshelf
+sngl generate --platform bubbletea -o /tmp/shelf-tui examples/bookshelf
+sngl generate --platform android   -o /tmp/shelf-apk examples/bookshelf
 ```
 
 ## How it is put together

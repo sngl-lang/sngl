@@ -17,23 +17,12 @@ The run records are the assertion: each target compiles and runs the test.
 deny out/go/bubbletea/model.go `func\(m int\)` -- a population parameter named m shadows the Model receiver
 deny out/go/bubbletea/model.go `renderFrame\(result int` -- a prop named result is redeclared by the method's own result local
 deny out/kotlin/android/app/src/main/java/test/sngl/app/MainScreen.kt `\{ in ->` -- in is a Kotlin hard keyword
+
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 component frame(result int, m string, part list[component(depth int) node]) node {
     vbox {
@@ -76,7 +65,7 @@ func testLevels(t Test, c main) {
     t.assert(c.depth == 2)
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

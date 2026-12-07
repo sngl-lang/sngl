@@ -57,7 +57,7 @@ func testMul(t Test, c math) {
     t.assert(c.x == 21)
 }
 
-window {
+app {
 }
 -- failing.sngl --
 import . "sngl:ui"
@@ -72,7 +72,7 @@ func testShouldFail(t Test, c counter) {
     t.assert(c.n == 999)
 }
 
-window {
+app {
 }
 -- notests.sngl --
 import . "sngl:ui"
@@ -80,7 +80,7 @@ import . "sngl:ui"
 component main node {
 }
 
-window {
+app {
     main
 }
 -- bad.sngl --
@@ -95,6 +95,6 @@ func testBad(t Test, c broken) {
     t.assert(c.x == 0)
 }
 
-ui.window {
+ui.app {
 }
 -- empty/.gitkeep --

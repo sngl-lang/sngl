@@ -1,17 +1,13 @@
 android starts a page's params in its route's declaration, so params read off
 state were refused with an error that was no ir.Declined.
 
-declines: main.sngl:19:23: android starts a page's params in its
+declines: main.sngl:13:23: android starts a page's params in its
+
+targets android
 
 -- main.sngl --
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
-
-output {
-    kotlin {
-        android
-    }
-}
 
 struct Picked {
     name string
@@ -19,7 +15,7 @@ struct Picked {
 
 var who = "a"
 
-ui.window {
+ui.app {
     ui.button(text=who, @click { who = "b" })
     nav.stack {
         nav.page #home(href="/", title="Home", params=Picked{name=who}) {

@@ -5,6 +5,6 @@ import . "sngl:ui"
 component main node {
 }
 
-window {
+app {
     main
 }

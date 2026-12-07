@@ -15,21 +15,10 @@ deny out/go/bubbletea/model.go `m\.todos__inst0 = append[^\n]*\n\t*m\.__effect0_
 deny out/go/bubbletea/model.go `__effect0_live` -- a key that does not compare holds no lifetime to keep the keys of
 deny out/kotlin/android/MainScreen.kt `__effect1_mount|__effect1_live` -- android brackets scalar's lifetime with DisposableEffect, not passEffect
 
+targets bubbletea fyne html android
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-        fyne
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 struct Todo {
     title string
@@ -86,7 +75,7 @@ component scalar node {
     text(value=log.format(","))
 }
 
-window {
+app {
     saver
     scalar
 }

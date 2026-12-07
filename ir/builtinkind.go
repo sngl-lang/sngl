@@ -86,10 +86,19 @@ const (
 	// family is a component that is a member of it, and it is the one member of
 	// itself. The mark is where that regress stops.
 	BuiltinFamilyOfFamilies BuiltinKind = "familyOfFamilies"
-	// TreeRoot is the tree a package body accepts: the windows a program opens
-	// and the build directive saying what it compiles to. It is what makes
-	// those top-level without a syntactic rule naming them.
+	// TreeRoot is the tree a package body accepts: the artifacts a program
+	// builds and the generic `ui.app`. It is what makes those top-level
+	// without a syntactic rule naming them.
 	BuiltinFamilyRoot BuiltinKind = "familyRoot"
+	// FamilySurface is `sngl:ui`'s `surface`: what a host shows, a window
+	// and a program's own component of windows.
+	BuiltinFamilySurface BuiltinKind = "familySurface"
+	// FamilyProgram is `sngl:build`'s `program`: what an artifact holds, a
+	// host showing surfaces.
+	BuiltinFamilyProgram BuiltinKind = "familyProgram"
+	// App is `sngl:ui`'s `app`, the generic root: the platform a build is for
+	// overrides it as an artifact, a host and the main window.
+	BuiltinApp BuiltinKind = "app"
 	// TreeSpan is the inline rich-text family. A node hosting its members is a
 	// flow, which passReactivity makes the render slot where a target cannot
 	// render one among spans (slotFlows).
@@ -133,10 +142,12 @@ const (
 	// of the package body is attached, and a target answers it with its own.
 	BuiltinApplication BuiltinKind = "application"
 
-	BuiltinOutput BuiltinKind = "output"
+	// BuildOptions is the declaration whose props are the options every
+	// build reads; no program writes it.
+	BuiltinBuildOptions BuiltinKind = "buildOptions"
 	// GenInputs is `sngl:x/gen/cache`'s `inputs`: what a generated file was
-	// generated from. Like output it is read rather than rendered, and unlike
-	// output a library package may carry it -- a target serves generated
+	// generated from. It is read rather than rendered, and a library package
+	// may carry it -- a target serves generated
 	// source of its own.
 	BuiltinGenInputs BuiltinKind = "genInputs"
 
@@ -155,11 +166,11 @@ const (
 	// the target's build-tree node and read from there by the command.
 	BuiltinGenRun   BuiltinKind = "genRun"
 	BuiltinGenBuild BuiltinKind = "genBuild"
-	// CLink is `sngl:x/c`'s `link`: a header and the flags a C preamble
+	// CLink is `sngl:language/c`'s `link`: a header and the flags a C preamble
 	// includes for the package's `#[c.native]` declarations. Read into
 	// Package.CLinks rather than rendered.
 	BuiltinCLink BuiltinKind = "cLink"
-	// CString, CInt, CDouble and CBool are `sngl:x/c`'s conversions of a
+	// CString, CInt, CDouble and CBool are `sngl:language/c`'s conversions of a
 	// SNGL value into the C type a C function's parameter takes. They mark
 	// functions: lower.CMarshal wraps each argument of a C call in the one
 	// its parameter's type names.
@@ -167,7 +178,7 @@ const (
 	BuiltinCInt    BuiltinKind = "cInt"
 	BuiltinCDouble BuiltinKind = "cDouble"
 	BuiltinCBool   BuiltinKind = "cBool"
-	// CHeld is `sngl:x/c`'s `held`: an alias of its one type parameter, a
+	// CHeld is `sngl:language/c`'s `held`: an alias of its one type parameter, a
 	// SNGL value a C function holds as a `void *` and hands back. It marks
 	// the alias, which a C function's parameter or result written with it
 	// records (Param.CAlias, Func.ReturnCAlias).
@@ -197,12 +208,11 @@ const (
 
 	// Predeclared constants. These annotate a const declaration whose written
 	// value is a placeholder: the real one is not known until a build picks a
-	// target, so the compiler supplies it. The two target kinds are typed by
-	// sngl:build's `platform` and `language` families, whose values a target's
-	// own build-tree node is (`html.platform`).
+	// target, so the compiler supplies it. The target kind is typed by
+	// sngl:build's `platform` family, whose values a platform's own node is
+	// (`html.platform`).
 	BuiltinNull           BuiltinKind = "null"
 	BuiltinTargetPlatform BuiltinKind = "targetPlatform"
-	BuiltinTargetLanguage BuiltinKind = "targetLanguage"
 )
 
 // IsPrimitive reports whether the kind is a scalar primitive: int, float and
@@ -247,7 +257,7 @@ func (b BuiltinKind) IsSlotBound() bool {
 // and never spelled.
 func (b BuiltinKind) IsFamilyRole() bool {
 	switch b {
-	case BuiltinFamilyOfFamilies, BuiltinFamilyRoot, BuiltinFamilySpan, BuiltinFamilyShape, BuiltinFamilyImageSource,
+	case BuiltinFamilyOfFamilies, BuiltinFamilyRoot, BuiltinFamilySurface, BuiltinFamilyProgram, BuiltinFamilySpan, BuiltinFamilyShape, BuiltinFamilyImageSource,
 		BuiltinFamilyLanguage, BuiltinFamilyPlatform:
 		return true
 	}
@@ -289,7 +299,7 @@ func (b BuiltinKind) IsNode() bool {
 // root instantiates to say something to the compiler, which is read rather
 // than rendered.
 func (b BuiltinKind) IsDirective() bool {
-	return b == BuiltinOutput || b == BuiltinGenInputs || b == BuiltinGenScheme || b == BuiltinCLink
+	return b == BuiltinGenInputs || b == BuiltinGenScheme || b == BuiltinCLink
 }
 
 // IsEmitter reports whether the kind marks one of the declarations an emitter
@@ -318,7 +328,7 @@ func (b BuiltinKind) IsCMarshal() bool {
 // type and value.
 func (b BuiltinKind) IsConst() bool {
 	switch b {
-	case BuiltinNull, BuiltinTargetPlatform, BuiltinTargetLanguage:
+	case BuiltinNull, BuiltinTargetPlatform:
 		return true
 	}
 	return false
@@ -335,22 +345,22 @@ func AllBuiltinKinds() []BuiltinKind {
 		BuiltinColor, BuiltinDate, BuiltinTime, BuiltinDateTime,
 		BuiltinDuration,
 		BuiltinList, BuiltinMap, BuiltinIter, BuiltinRef, BuiltinReadonly, BuiltinOption,
-		BuiltinFamilyOne, BuiltinFamilyOfFamilies, BuiltinFamilyRoot, BuiltinFamilySpan, BuiltinFamilyShape, BuiltinFamilyImageSource,
+		BuiltinFamilyOne, BuiltinFamilyOfFamilies, BuiltinFamilyRoot, BuiltinFamilySurface, BuiltinFamilyProgram, BuiltinFamilySpan, BuiltinFamilyShape, BuiltinFamilyImageSource,
 		BuiltinFamilyLanguage, BuiltinFamilyPlatform,
 		BuiltinErrorBoundary, BuiltinContext, BuiltinEffect,
-		BuiltinNavStack, BuiltinNavPage, BuiltinNavLink, BuiltinApplication,
-		BuiltinOutput, BuiltinGenInputs, BuiltinGenScheme, BuiltinCLink, BuiltinGenEmit, BuiltinGenNode, BuiltinGenRun, BuiltinGenBuild,
+		BuiltinNavStack, BuiltinNavPage, BuiltinNavLink, BuiltinApplication, BuiltinApp,
+		BuiltinBuildOptions, BuiltinGenInputs, BuiltinGenScheme, BuiltinCLink, BuiltinGenEmit, BuiltinGenNode, BuiltinGenRun, BuiltinGenBuild,
 		BuiltinCString, BuiltinCInt, BuiltinCDouble, BuiltinCBool, BuiltinCHeld, BuiltinText,
 		BuiltinFormatArgs, BuiltinFormatWith, BuiltinAppendFormatWith,
 		BuiltinHTTPAnswer, BuiltinHTTPClosed,
-		BuiltinNull, BuiltinTargetPlatform, BuiltinTargetLanguage,
+		BuiltinNull, BuiltinTargetPlatform,
 	}
 }
 
 // Valid reports whether the kind names a built-in (i.e. is not BuiltinNone and
 // not an unrecognized string).
 func (b BuiltinKind) Valid() bool {
-	return b == BuiltinAny || b.IsConstraint() || b == BuiltinApplication || b.IsPrimitive() || b.IsStringRepr() || b.IsUnit() || b.IsGeneric() ||
+	return b == BuiltinAny || b.IsConstraint() || b == BuiltinBuildOptions || b == BuiltinApplication || b == BuiltinApp || b.IsPrimitive() || b.IsStringRepr() || b.IsUnit() || b.IsGeneric() ||
 		b.IsSlotBound() || b.IsFamilyRole() || b.IsNode() || b.IsDirective() || b.IsEmitter() || b.IsCommand() || b.IsCMarshal() || b.IsConst() || b == BuiltinText || b == BuiltinCHeld ||
 		b == BuiltinFormatArgs || b == BuiltinFormatWith || b == BuiltinAppendFormatWith || b == BuiltinHTTPAnswer || b == BuiltinHTTPClosed
 }

@@ -4,29 +4,32 @@
 # win32's Go wait loop into it, or refused its `t.assert`, and Go had no
 # implementation of `t.assert`. A helper's failure fails the test calling it.
 
-! sngl test --platform=win32 --language=c app.sngl
+! sngl test --target cwin32 app.sngl
 stdout '--- PASS: /AHelperPasses'
 stdout '--- FAIL: /AHelperFails'
 stdout '2 tests, 1 failures'
 
-! sngl test --platform=win32 --language=go app.sngl
+! sngl test --platform=win32 app.sngl
 stdout '--- PASS: /AHelperPasses'
 stdout '--- FAIL: /AHelperFails'
 stdout '2 tests, 1 failures'
 
 [!gtk4] skip 'gtk4 needs its development libraries to build'
 
-! sngl test --platform=gtk4 --language=c app.sngl
+! sngl test --target cgtk4 app.sngl
 stdout '--- PASS: /AHelperPasses'
 stdout '--- FAIL: /AHelperFails'
 stdout '2 tests, 1 failures'
 
-! sngl test --platform=gtk4 --language=go app.sngl
+! sngl test --platform=gtk4 app.sngl
 stdout '--- PASS: /AHelperPasses'
 stdout '--- FAIL: /AHelperFails'
 stdout '2 tests, 1 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import test "sngl:test"
 import ui "sngl:ui"
 
@@ -64,11 +67,27 @@ func testAHelperFails(t test.Test, c counter) {
     atLeast(t, c.hits, 1)
 }
 
-ui.window {
+ui.app {
     counter
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            counter
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            counter
+        }
+    }
+}
 -- testrun/gtk4/c/app.sngl/counter/1 --
-sha256:5cbb1cd8775687bb5c791d71b0a928bd
+sha256:9beded14148e6a616aa842001d359995
 {
   "results": [
     {

@@ -19,6 +19,6 @@ var doubled twice = twice // ERROR(check) "twice is a value, not a type"
 
 func takes(n count) => n // ERROR(check) "count is a value, not a type"
 
-ui.window {
+ui.app {
     ui.text(value=string(count))
 }

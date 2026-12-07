@@ -9,15 +9,11 @@ each handing the stamp to what it leaves standing -- or, where `hidden`'s
 fold leaves nothing standing, to an `if true` around nothing: an instance
 that renders nothing is still present.
 
+targets bubbletea
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 component inner node {
     var n = 0
@@ -111,7 +107,7 @@ func testPresence(t Test, c screen) {
     t.assert(c.h == null)
 }
 
-window {
+app {
     screen
 }
 -- out/go/bubbletea/model.go --

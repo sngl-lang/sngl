@@ -9,16 +9,10 @@ gtk4 are this shape.
 deny out/go/gtk4/main.go `_clicked_handler\(\) \{\n\s*a\.Run\(\)` -- the handler is a closure in the loop, not a method
 deny out/go/fyne/model.go `_click_handler\(\) \{\n\s*a\.Run\(\)` -- as above, on fyne
 
+targets fyne gtk4 html
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        fyne
-        gtk4
-    }
-    none { html }
-}
 
 component action(label string, @run()) action
 
@@ -41,7 +35,7 @@ component main ui.node {
     }
 }
 
-ui.window {
+ui.app {
     main
 }
 -- out/go/fyne/model.go --

@@ -1,17 +1,13 @@
 html handlers run on the page's one thread and have no way to hand a closure
 back to it from elsewhere, so `async.do` is declined at the call.
 
-declines: main.sngl:13:17: async.do runs a closure back on the
+declines: main.sngl:9:17: async.do runs a closure back on the
 
 -- main.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import async "sngl:async"
 import ui "sngl:ui"
-
-output {
-    go {
-        html
-    }
-}
 
 component App() ui.node {
     var n = 0
@@ -21,6 +17,10 @@ component App() ui.node {
     ui.text(value="{n}")
 }
 
-ui.window {
-    App()
+go.main {
+    html.server {
+        ui.window {
+            App()
+        }
+    }
 }

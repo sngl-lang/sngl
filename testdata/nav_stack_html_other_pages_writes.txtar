@@ -8,15 +8,11 @@ it wrote the heading that is there.
 deny out/none/html/index.html `"first!"` -- the home document writes no item page's label, which it holds no element for
 deny out/none/html/item/index.html `"items!"` -- nor the item document the home page's heading
 
+targets html
+
 -- site.sngl --
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
-
-output {
-    none {
-        html
-    }
-}
 
 component var tone = "plain"
 
@@ -42,7 +38,7 @@ component site ui.node {
     }
 }
 
-ui.window {
+ui.app {
     site()
 }
 -- out/none/html/index.html --

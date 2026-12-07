@@ -9,13 +9,13 @@
 
 sngl test --platform=none clash.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=c clash.sngl
+sngl test --target cgtk4 clash.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=go clash.sngl
+sngl test --platform=gtk4 clash.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=c clash.sngl
+sngl test --target cwin32 clash.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go clash.sngl
+sngl test --platform=win32 clash.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=fyne clash.sngl
 stdout 'ok +1 tests, 0 failures'
@@ -27,6 +27,9 @@ sngl test --platform=android --opt testRunner=robolectric clash.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- clash.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import test "sngl:test"
 import ui "sngl:ui"
 import draw "sngl:ui/draw"
@@ -61,8 +64,24 @@ func testClash(t test.Test, c main) {
     t.assert(c.shown.value == "x 700 true")
 }
 
-ui.window {
+ui.app {
     main
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            main
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            main
+        }
+    }
 }
 -- testrun/android/kotlin/clash.sngl/main/1 --
 sha256:0628b6d105e3da411b14d2d6a6b5efd1
@@ -95,7 +114,7 @@ sha256:ae08738ca234acd1c6e17ddf6e7eea20
   ]
 }
 -- testrun/gtk4/c/clash.sngl/main/1 --
-sha256:90c9064ddd0f7834abdbc83cd4b9606d
+sha256:7a44755c4ddd7af50803df40075ee27a
 {
   "results": [
     {

@@ -9,23 +9,12 @@ cmd/sngl/testdata/test_instance_reach_runs.txt runs it on all six.
 deny out/go/bubbletea/model_test.go `held|\bb\.` -- no local holds the instance once the test reaches it
 deny out/go/bubbletea/model.go `func ClickK|func HitBadge` -- a helper the test hands its instance to is inlined, not emitted
 deny out/kotlin/android/app/src/test/kotlin/test/sngl/app/MainScreenTest.kt `held` -- no local holds the instance once the test reaches it
+
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 component badge(label string) node {
     var hits = 0
@@ -97,7 +86,7 @@ func testHelpers(t Test, c main) {
     t.assert(!shownK(c))
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

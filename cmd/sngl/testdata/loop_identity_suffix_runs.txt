@@ -11,16 +11,16 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html hash.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go hash.sngl
+sngl test --platform=bubbletea hash.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go hash.sngl
+sngl test --platform=fyne hash.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go hash.sngl
+sngl test --platform=gtk4 hash.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin hash.sngl
+sngl test --platform=android hash.sngl
 stdout '1 tests, 0 failures'
 
 sngl test --platform=none tilde.sngl
@@ -29,16 +29,16 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html tilde.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go tilde.sngl
+sngl test --platform=bubbletea tilde.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go tilde.sngl
+sngl test --platform=fyne tilde.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go tilde.sngl
+sngl test --platform=gtk4 tilde.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin tilde.sngl
+sngl test --platform=android tilde.sngl
 stdout '1 tests, 0 failures'
 -- hash.sngl --
 import test "sngl:test"
@@ -65,7 +65,7 @@ func testCopiesApart(t test.Test, c page) {
     t.assert(c.r[2].b.text == "a#1:0")
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- tilde.sngl --
@@ -93,7 +93,7 @@ func testCopiesApart(t test.Test, c page) {
     t.assert(c.r[2].b.text == "a~1:0")
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/hash.sngl/page/1 --

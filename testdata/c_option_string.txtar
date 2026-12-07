@@ -3,17 +3,14 @@ parameter, and CMarshal hands it a string as the C string `cstring` makes,
 which ReleaseTemps frees after the call -- or at teardown, for a literal --
 and `null` as NULL. `setlocale` takes either: a locale to set, or NULL to
 ask for the current one.
+
+targets bubbletea
+
 -- app.sngl --
 import ui "sngl:ui"
 import go "sngl:language/go"
 import "c:locale.h"
-import c "sngl:x/c"
-
-output {
-    go {
-        bubbletea
-    }
-}
+import c "sngl:language/c"
 
 #[c.native("setlocale")]
 func setLocale(category int, locale option[string])
@@ -21,7 +18,7 @@ func setLocale(category int, locale option[string])
 var n = 0
 var locale = "C"
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.button(text="{n}", @click {
         setLocale(0, "C")
         setLocale(0, locale)

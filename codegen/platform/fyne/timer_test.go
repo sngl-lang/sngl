@@ -23,7 +23,7 @@ func TestTimerEmitsATickerAndASelect(t *testing.T) {
 	src := `
 import . "sngl:ui"
 import . "sngl:time"
-window {
+app {
     var seconds = 0
     var running = false
     timer(interval=1000ms, enabled=running, @tick { seconds += 1 })

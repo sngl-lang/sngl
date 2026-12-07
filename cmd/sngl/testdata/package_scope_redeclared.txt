@@ -42,7 +42,7 @@ func widthOf(s Style) int {
     return s.x
 }
 
-ui.window {
+ui.app {
 }
 -- dup/b.sngl --
 import . "sngl:ui"
@@ -55,7 +55,7 @@ component main node {
     text(value=string(widthOf(Style{y = 7})))
 }
 
-window {
+app {
     main
 }
 -- flip/a_main.sngl --
@@ -69,7 +69,7 @@ component main node {
     text(value=string(widthOf(Style{y = 7})))
 }
 
-window {
+app {
     main
 }
 -- flip/z_lib.sngl --
@@ -83,7 +83,7 @@ func widthOf(s Style) int {
     return s.x
 }
 
-ui.window {
+ui.app {
 }
 -- cross/a.sngl --
 import ui "sngl:ui"
@@ -92,7 +92,7 @@ struct Style {
     x int
 }
 
-ui.window {
+ui.app {
 }
 -- cross/b.sngl --
 import . "sngl:ui"
@@ -105,7 +105,7 @@ component main node {
     text(value=string(widthOf(Style{x = 7})))
 }
 
-window {
+app {
     main
 }
 -- override/a.sngl --
@@ -119,7 +119,7 @@ func caption(n int) string {
     return "n=" + string(n)
 }
 
-window {
+app {
 }
 -- override/b.sngl --
 import . "sngl:ui"
@@ -137,6 +137,6 @@ component main node {
     mybox(label=caption(1))
 }
 
-window {
+app {
     main
 }

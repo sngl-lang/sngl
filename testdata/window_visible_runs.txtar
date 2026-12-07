@@ -8,16 +8,11 @@ testdata/window_visible.txtar is the same windows without the scenario.
 exec out/go/gtk4 -- want.txt
 exec out/go/fyne -- want.txt
 -- app.sngl --
+import fyne "sngl:platform/fyne"
+import gtk4 "sngl:platform/gtk4"
 import go "sngl:language/go"
 import time "sngl:time"
 import ui "sngl:ui"
-
-output {
-    go {
-        gtk4
-        fyne
-    }
-}
 
 #[go.native("os", "os.Exit")]
 func exit(code int)
@@ -30,28 +25,42 @@ var (
     ticks = 0
 )
 
-time.timer(interval=200ms, @tick {
-    ticks += 1
-    println("shown={shown} other={other.visible}")
-    if ticks == 1 {
-        details.close()
-        other.close()
-    }
-    if ticks == 2 {
-        details.open()
-        other.open()
-    }
-    if ticks == 3 {
-        exit(0)
-    }
-})
+component shell ui.surface {
+    time.timer(interval=200ms, @tick {
+        ticks += 1
+        println("shown={shown} other={other.visible}")
+        if ticks == 1 {
+            details.close()
+            other.close()
+        }
+        if ticks == 2 {
+            details.open()
+            other.open()
+        }
+        if ticks == 3 {
+            exit(0)
+        }
+    })
 
-ui.window #details(title="Details", :visible=shown) {
-    ui.text(value="{ticks}")
+    ui.window #details(title="Details", :visible=shown) {
+        ui.text(value="{ticks}")
+    }
+
+    ui.window #other(title="Other") {
+        ui.text(value="other")
+    }
 }
 
-ui.window #other(title="Other") {
-    ui.text(value="other")
+go.main #gogtk4 {
+    gtk4.app {
+        shell
+    }
+}
+
+go.main #gofyne {
+    fyne.app {
+        shell
+    }
 }
 -- want.txt --
 shown=true other=true
@@ -79,22 +88,22 @@ type ErrorEvent struct {
 
 // Model holds the state for this SNGL UI.
 type Model struct {
-	shown               bool
-	ticks               int
-	handle__inst0       *time.Ticker
-	done__inst0         chan bool
-	period__inst0       time.Duration
-	gen__inst0          int
-	visible__inst0      bool
-	__effect0_live      []bool
-	__effect0_desired   []bool
-	__effect1_key       time.Duration
-	__effect1_dirty     bool
-	__effect1_absent    bool
-	__effects0_settling bool
-	__effects0_pending  bool
-	__effects0_torn     bool
-	__effects0_steps    int
+	shown                bool
+	ticks                int
+	handle__inst0__inst0 *time.Ticker
+	done__inst0__inst0   chan bool
+	period__inst0__inst0 time.Duration
+	gen__inst0__inst0    int
+	visible__inst0       bool
+	__effect0_live       []bool
+	__effect0_desired    []bool
+	__effect1_key        time.Duration
+	__effect1_dirty      bool
+	__effect1_absent     bool
+	__effects0_settling  bool
+	__effects0_pending   bool
+	__effects0_torn      bool
+	__effects0_steps     int
 
 	details *fynelayout.Toplevel
 	__n0    *widget.Label
@@ -108,10 +117,10 @@ func New() *Model {
 	m := &Model{}
 	m.shown = true
 	m.ticks = 0
-	m.handle__inst0 = nil
-	m.done__inst0 = nil
-	m.period__inst0 = 0
-	m.gen__inst0 = 0
+	m.handle__inst0__inst0 = nil
+	m.done__inst0__inst0 = nil
+	m.period__inst0__inst0 = 0
+	m.gen__inst0__inst0 = 0
 	m.visible__inst0 = true
 	m.__effect0_live = []bool{}
 	m.__effect0_desired = []bool{}
@@ -138,19 +147,19 @@ func __snglDo(f func()) {
 }
 
 func (m *Model) __effect0_mount() {
-	m.gen__inst0 = (m.gen__inst0 + 1)
-	var mine int = m.gen__inst0
-	m.period__inst0 = (time.Duration(200) * time.Millisecond)
-	m.handle__inst0 = time.NewTicker((time.Duration(200) * time.Millisecond))
-	m.done__inst0 = make(chan bool)
-	stopped := m.done__inst0
-	ticker := m.handle__inst0
+	m.gen__inst0__inst0 = (m.gen__inst0__inst0 + 1)
+	var mine int = m.gen__inst0__inst0
+	m.period__inst0__inst0 = (time.Duration(200) * time.Millisecond)
+	m.handle__inst0__inst0 = time.NewTicker((time.Duration(200) * time.Millisecond))
+	m.done__inst0__inst0 = make(chan bool)
+	stopped := m.done__inst0__inst0
+	ticker := m.handle__inst0__inst0
 	go func() {
 		for {
 			select {
 			case <-ticker.C:
 				__snglDo(func() {
-					if m.gen__inst0 != mine {
+					if m.gen__inst0__inst0 != mine {
 						return
 					}
 					m.ticks += 1
@@ -180,9 +189,9 @@ func (m *Model) __effect0_mount() {
 }
 
 func (m *Model) __effect0_unmount() {
-	m.gen__inst0 = (m.gen__inst0 + 1)
-	m.handle__inst0.Stop()
-	close(m.done__inst0)
+	m.gen__inst0__inst0 = (m.gen__inst0__inst0 + 1)
+	m.handle__inst0__inst0.Stop()
+	close(m.done__inst0__inst0)
 }
 
 func (m *Model) __effect0_down() {
@@ -221,9 +230,9 @@ func (m *Model) __effect0_teardown() {
 }
 
 func (m *Model) __effect1_update() {
-	if (m.__effect1_key > (time.Duration(0) * time.Millisecond)) && (m.__effect1_key != m.period__inst0) {
-		m.period__inst0 = m.__effect1_key
-		m.handle__inst0.Reset(m.__effect1_key)
+	if (m.__effect1_key > (time.Duration(0) * time.Millisecond)) && (m.__effect1_key != m.period__inst0__inst0) {
+		m.period__inst0__inst0 = m.__effect1_key
+		m.handle__inst0__inst0.Reset(m.__effect1_key)
 	}
 }
 
@@ -331,36 +340,36 @@ func (m *Model) SetTicks(v int) {
 	m.ticks = v
 }
 
-func (m *Model) Handle__inst0() *time.Ticker {
-	return m.handle__inst0
+func (m *Model) Handle__inst0__inst0() *time.Ticker {
+	return m.handle__inst0__inst0
 }
 
-func (m *Model) SetHandle__inst0(v *time.Ticker) {
-	m.handle__inst0 = v
+func (m *Model) SetHandle__inst0__inst0(v *time.Ticker) {
+	m.handle__inst0__inst0 = v
 }
 
-func (m *Model) Done__inst0() chan bool {
-	return m.done__inst0
+func (m *Model) Done__inst0__inst0() chan bool {
+	return m.done__inst0__inst0
 }
 
-func (m *Model) SetDone__inst0(v chan bool) {
-	m.done__inst0 = v
+func (m *Model) SetDone__inst0__inst0(v chan bool) {
+	m.done__inst0__inst0 = v
 }
 
-func (m *Model) Period__inst0() time.Duration {
-	return m.period__inst0
+func (m *Model) Period__inst0__inst0() time.Duration {
+	return m.period__inst0__inst0
 }
 
-func (m *Model) SetPeriod__inst0(v time.Duration) {
-	m.period__inst0 = v
+func (m *Model) SetPeriod__inst0__inst0(v time.Duration) {
+	m.period__inst0__inst0 = v
 }
 
-func (m *Model) Gen__inst0() int {
-	return m.gen__inst0
+func (m *Model) Gen__inst0__inst0() int {
+	return m.gen__inst0__inst0
 }
 
-func (m *Model) SetGen__inst0(v int) {
-	m.gen__inst0 = v
+func (m *Model) SetGen__inst0__inst0(v int) {
+	m.gen__inst0__inst0 = v
 }
 
 func (m *Model) Visible__inst0() bool {
@@ -600,25 +609,25 @@ type _ImageSourceState struct {
 }
 
 type snglState struct {
-	shown               bool
-	ticks               int
-	handle__inst0       cgo.Schedule
-	visible__inst0      bool
-	_attached           []cgo.Widget
-	_heard              _HeardState
-	_holding            bool
-	_started            bool
-	__effect0_key       time.Duration
-	__effect0_live      []time.Duration
-	__effect0_desired   []time.Duration
-	__effects0_settling bool
-	__effects0_pending  bool
-	__effects0_torn     bool
-	__effects0_steps    int
-	details             cgo.Widget
-	__n0                cgo.Widget
-	other               cgo.Widget
-	__n1                cgo.Widget
+	shown                bool
+	ticks                int
+	handle__inst0__inst0 cgo.Schedule
+	visible__inst0       bool
+	_attached            []cgo.Widget
+	_heard               _HeardState
+	_holding             bool
+	_started             bool
+	__effect0_key        time.Duration
+	__effect0_live       []time.Duration
+	__effect0_desired    []time.Duration
+	__effects0_settling  bool
+	__effects0_pending   bool
+	__effects0_torn      bool
+	__effects0_steps     int
+	details              cgo.Widget
+	__n0                 cgo.Widget
+	other                cgo.Widget
+	__n1                 cgo.Widget
 }
 
 var m = &snglState{}
@@ -3031,7 +3040,7 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 }
 
 func __effect0_mount() {
-	m.handle__inst0 = cgo.SnglEvery(int(m.__effect0_key/time.Millisecond), func() {
+	m.handle__inst0__inst0 = cgo.SnglEvery(int(m.__effect0_key/time.Millisecond), func() {
 		m.ticks += 1
 		cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n0)), fmt.Sprint(m.ticks))
 		fmt.Println(((("shown=" + fmt.Sprint(m.shown)) + " other=") + fmt.Sprint(m.visible__inst0)))
@@ -3054,7 +3063,7 @@ func __effect0_mount() {
 }
 
 func __effect0_unmount() {
-	cgo.SnglScheduleCancel(m.handle__inst0)
+	cgo.SnglScheduleCancel(m.handle__inst0__inst0)
 }
 
 func __effect0_down() {
@@ -3266,6 +3275,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
-pass sha256:ae7f66c2cce98deae9eb85de6218b8f3
+pass sha256:2277b772d3e345a67c7defffab502355
 -- run/go/gtk4 --
-pass sha256:a1622912234d92f33c07e574240afe3d
+pass sha256:41ec6eac20e6e9e2f398c3d1c07f99fe

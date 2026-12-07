@@ -16,14 +16,10 @@ deny out/go/fyne/model.go `__n2 = container\.NewVBox\(\)` -- the gapped column i
 deny out/go/fyne/model.go `__n3 = container\.NewHBox\(\)` -- nor is the aligned row
 deny out/go/fyne/model.go `NewThemeOverride\(m\.__n[15],` -- and neither badge is bare text
 
+targets fyne
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        fyne
-    }
-}
 
 component page ui.node {
     var hot = false
@@ -41,7 +37,7 @@ component page ui.node {
     }
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- out/go/fyne/model.go --

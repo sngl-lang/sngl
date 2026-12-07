@@ -11,22 +11,24 @@ stdout '^ok +1 tests, 0 failures$'
 sngl test --platform=html app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
 -- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import async "sngl:async"
 import test "sngl:test"
 import ui "sngl:ui"
@@ -67,8 +69,16 @@ func testACardInAPanelIsItsCopy(t test.Test, c shelf) {
     t.assert(c.c[0].len.value == "grape 5")
 }
 
-ui.window {
+ui.app {
     shelf()
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            shelf()
+        }
+    }
 }
 -- testrun/android/kotlin/app.sngl/shelf/1 --
 sha256:a3e4035cc6de212503671384bda6c56b
@@ -101,7 +111,7 @@ sha256:3ea761bc1b35b1f390413ab2dc6bf94b
   ]
 }
 -- testrun/gtk4/c/app.sngl/shelf/1 --
-sha256:fb5d5ff6b4813368e952f1e6815a823b
+sha256:5bb03b08c079d97f2f60e1c7e99c9713
 {
   "results": [
     {

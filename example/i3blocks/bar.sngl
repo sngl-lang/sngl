@@ -7,7 +7,10 @@
 //         status_command ~/bin/i3blocks-demo
 //     }
 //
-// Build with `sngl build --lang go --platform gtk4 --opt name=i3blocks-demo -o ~/bin bar.sngl`.
+// Build with `sngl build --target ongtk -o ~/bin bar.sngl`.
+import fyne "sngl:platform/fyne"
+import go "sngl:language/go"
+import gtk4 "sngl:platform/gtk4"
 import i3 "./i3"
 import time "sngl:time"
 import ui "sngl:ui"
@@ -18,14 +21,19 @@ import ui "sngl:ui"
 // the loop runs -- the timer, the clicks -- with no window on screen, and
 // closing a window never ends it. `--window` starts with the window open and
 // on screen, which is how to try it by hand.
-output {
-    go {
-        gtk4(@run(args, run) {
-            start(args, run)
-        })
-        fyne(@run(args, run) {
-            start(args, run)
-        })
+go.main #ongtk(name="i3blocks-demo") {
+    gtk4.app(@run(args, run) {
+        start(args, run)
+    }) {
+        Details
+    }
+}
+
+go.main #onfyne(name="i3blocks-demo") {
+    fyne.app(@run(args, run) {
+        start(args, run)
+    }) {
+        Details
     }
 }
 
@@ -84,24 +92,26 @@ i3.bar {
 
 // Closing the window through the window manager writes the state back, so
 // the next click on the load block opens it again.
-if details {
-    ui.window(title="Load", @closed {
-        details = false
-    }) {
-        ui.vbox(style={gap=8px, padding=16px}) {
-            ui.text(value="{workspaces[focused]}: load {load()} after {uptime}s", style={fontWeight=bold})
-            ui.vbox(style={gap=2px}) {
-                for var s = samples {
-                    ui.text(value="{s}")
+component Details ui.surface {
+    if details {
+        ui.window(title="Load", @closed {
+            details = false
+        }) {
+            ui.vbox(style={gap=8px, padding=16px}) {
+                ui.text(value="{workspaces[focused]}: load {load()} after {uptime}s", style={fontWeight=bold})
+                ui.vbox(style={gap=2px}) {
+                    for var s = samples {
+                        ui.text(value="{s}")
+                    }
                 }
-            }
-            ui.hbox(style={gap=8px}) {
-                ui.button(text="Clear", @click {
-                    samples = []
-                })
-                ui.button(text="Close", @click {
-                    details = false
-                })
+                ui.hbox(style={gap=8px}) {
+                    ui.button(text="Clear", @click {
+                        samples = []
+                    })
+                    ui.button(text="Close", @click {
+                        details = false
+                    })
+                }
             }
         }
     }

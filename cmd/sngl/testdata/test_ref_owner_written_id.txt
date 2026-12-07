@@ -47,6 +47,6 @@ func testHit(t Test, c main) {
     t.assert(c.mh == 1)
 }
 
-window {
+app {
     main
 }

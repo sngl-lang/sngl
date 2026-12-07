@@ -56,8 +56,7 @@ func compileBubbletea(t *testing.T, src string) string {
 func TestNewFormTextBindsValue(t *testing.T) {
 	src := `import . "sngl:ui"
 import ui "sngl:ui"
-output { go { bubbletea } }
-ui.window {
+ui.app {
     text(value="HELLO")
 }`
 	out := compileBubbletea(t, src)

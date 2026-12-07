@@ -9,21 +9,11 @@ deny out/go/fyne/model.go `\+= ` -- Go adds to a []byte rather than to a string
 deny out/kotlin/android/app/src/main/java/test/sngl/app/MainScreen.kt `\+= ` -- Kotlin appends to a StringBuilder rather than adding to a string
 deny out/none/html/index.html `StringBuilder|\b[bc](__own)?\.(add|line|string)\(` -- the script holds a builder as a string
 
+targets fyne html android
+
 -- builder.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        fyne
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 struct Page {
     title string
@@ -71,7 +61,7 @@ component main node {
     text(value=shown)
 }
 
-window {
+app {
     main()
 }
 

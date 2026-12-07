@@ -16,7 +16,7 @@ stderr 'app.sngl:6:42: a cycle: a.r reads b.r, b.r reads a.r; each needs the nex
 import ui "sngl:ui"
 import draw "sngl:ui/draw"
 
-ui.window #w(title="t") {
+ui.app(title="t") {
     draw.canvas(width=10px, height=10px) {
         draw.circle #a(cx=1.0, cy=1.0, r=b.r)
         draw.circle #b(cx=2.0, cy=2.0, r=a.r)

@@ -24,17 +24,10 @@ their own click. Each spliced copy of a library override takes a handle of
 its own for a node it reads, as it does for one it calls a method through --
 three radios sharing one handle were refused as ambiguous.
 
+targets win32 android
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    kotlin {
-        android
-    }
-    go {
-        win32
-    }
-}
 
 component main node {
     var pick = "medium"
@@ -59,7 +52,7 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 -- out/go/win32/main.go --

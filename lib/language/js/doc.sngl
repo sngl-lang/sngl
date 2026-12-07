@@ -1,5 +1,5 @@
-// JavaScript language package. Declarations here are visible at every output
-// target that selects --lang js.
+// JavaScript language package. Declarations here are visible to every build
+// written in JavaScript.
 //
 // The build node is declared with no props and that is deliberate. An empty
 // prop list is a fact — this target takes no build options — so a misspelled or

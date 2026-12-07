@@ -5,7 +5,7 @@ const limit = 0
 
 var label = "x"
 
-ui.window("w") {
+ui.app(title="w") {
     limit #c { // ERROR(check) "limit is a value of type int, not a component"
         ui.text("a")
     }

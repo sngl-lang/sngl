@@ -26,21 +26,12 @@ elsewhere rather than truncating to zero.
 deny out/go/bubbletea/model.go `int\(m\.d__inst0\)` -- the bare cast is the bug: a time.Duration handed out as a number is nanoseconds
 deny out/go/bubbletea/model.go `float64\(m\.d__inst0\)\)` -- the same for the float cast, which must divide rather than widen
 deny out/go/bubbletea/model.go `int\(\(m\.d__inst0 \* 2\)\)` -- arithmetic reaches the cast still in ns, so a scaled duration has to divide too
+
+targets bubbletea html android
+
 -- app.sngl --
 import ui "sngl:ui"
 import time "sngl:time"
-
-output {
-    go {
-        bubbletea
-    }
-    none {
-        html
-    }
-    kotlin {
-        android
-    }
-}
 
 component main ui.node {
     var d time.duration = 500ms
@@ -57,7 +48,7 @@ component main ui.node {
     ui.text(value="halved {float(one * half)} {float(d * 1.5)}")
 }
 
-ui.window {
+ui.app {
     main
 }
 -- out/go/bubbletea/model.go --

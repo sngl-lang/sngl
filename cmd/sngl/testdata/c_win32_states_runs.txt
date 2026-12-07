@@ -11,7 +11,7 @@
 # C built for 32-bit Windows.
 
 env SNGL_UPDATE_SNAPSHOTS=1
-sngl test --platform=win32 --language=c states.sngl
+sngl test --target cwin32 states.sngl
 stdout 'ok +3 tests, 0 failures'
 exists states.sngl.snapshots/set.png
 exists states.sngl.snapshots/flipped.png
@@ -21,14 +21,16 @@ exists states.sngl.snapshots/toggled.png
 ! cmp states.sngl.snapshots/untoggled.png states.sngl.snapshots/toggled.png
 
 env SNGL_UPDATE_SNAPSHOTS=
-sngl test --platform=win32 --language=go states.sngl
+sngl test --platform=win32 states.sngl
 stdout 'ok +3 tests, 0 failures'
-sngl test --platform=win32 --language=go --opt cgo=direct states.sngl
+sngl test --platform=win32 --opt cgo=direct states.sngl
 stdout 'ok +3 tests, 0 failures'
-sngl test --platform=win32 --language=c --opt arch=386 states.sngl
+sngl test --target cwin32 --opt arch=386 states.sngl
 stdout 'ok +3 tests, 0 failures'
 
 -- states.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import test "sngl:test"
 import ui "sngl:ui"
 
@@ -52,7 +54,7 @@ component main ui.node {
     }
 }
 
-ui.window(title="States") {
+ui.app(title="States") {
     main()
 }
 
@@ -80,6 +82,14 @@ func testDraws(t test.Test, c main) {
     t.assert(!c.on)
     t.assert(c.size == 2)
     t.snapshot("flipped")
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window(title="States") {
+            main()
+        }
+    }
 }
 -- testrun/win32/c/states.sngl/main/1 --
 sha256:64e0c1c19e0e60d4af42911a378cbc2f

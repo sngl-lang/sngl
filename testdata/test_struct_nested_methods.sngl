@@ -42,6 +42,6 @@ func testNestedMethodBareSiblingCall(t Test, c main) {
     t.assert(c.p.describe() == "(3,4) m2=25")
 }
 
-window {
+app {
     main
 }

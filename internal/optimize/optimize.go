@@ -106,6 +106,11 @@ type Config struct {
 	// requestPureNativeFunc evaluates it on its own: the same approximation
 	// hasUnresolvedNativeCall is allowed.
 	nativeSettled bool
+
+	// reach is what the first Optimize found the target to reach, kept for
+	// the question a fold asks of it after: whether anything provides a
+	// compile-time context (evalExpr).
+	reach *ir.Reached
 }
 
 // FileAsset records a file that must be copied to the output directory.
@@ -117,8 +122,11 @@ type FileAsset struct {
 
 // evalCtx carries state needed during optimization.
 type evalCtx struct {
-	platform      string
-	language      string
+	platform string
+	language string
+	// reach is Config.reach; nil where no build's reach is known, and then
+	// no context read folds.
+	reach         *ir.Reached
 	dir           string
 	noCacheBust   bool
 	noTernary     bool
@@ -300,6 +308,9 @@ func Optimize(pkg *ir.Package, cfg *Config) error {
 	// A phase reads the bodies of the program's declarations where they
 	// stand, so a shared build has none of them unread.
 	ir.ResolveLists(pkg)
+	if cfg.runs == 0 {
+		cfg.reach = reach
+	}
 	// A data family's slot is read as the list its call site's population
 	// renders, built before anything folds: the prop is otherwise unwritten,
 	// and would fold to its empty default. A second run finds no population
@@ -387,10 +398,9 @@ func declineUnrunnableNative(pkg *ir.Package, cfg *Config) error {
 	// -- with no spelling in the language the build's handlers are written
 	// in. C's is passCMarshal's (Features.CCalls).
 	// html writes the page's script whatever the language, and a Go server's
-	// code beside it under `--lang go`, where which a call lands in is html's
+	// code beside it in an `html.server`, where which a call lands in is html's
 	// own to say (declineGoModules); under any other language it is all the
-	// page's. android is always two languages, Compose's Kotlin and, under
-	// `--lang go`, golib's Go, and its own to divide.
+	// page's. android's handlers are Compose's Kotlin.
 	handlers := cfg.Language
 	if cfg.Platform == "html" && cfg.Language != "go" {
 		handlers = "js"
@@ -915,6 +925,7 @@ func (r *optimizerRun) newCtx(pkg *ir.Package) *evalCtx {
 		nativeErr:       r.cfg.nativeErr,
 		platform:        r.cfg.Platform,
 		language:        r.cfg.Language,
+		reach:           r.cfg.reach,
 		dir:             r.cfg.Dir,
 		noCacheBust:     r.cfg.NoCacheBust,
 		noTernary:       pkg.NoTernary,
@@ -1039,7 +1050,7 @@ func (ctx *evalCtx) nodeForHandle(v *ir.Var) *ir.NodeInst {
 		ctx.nodeHandlesSet = true
 		_ = ir.Walk(ctx.pkg, func(n ir.Node) error {
 			inst, ok := n.(*ir.NodeInst)
-			if !ok || inst.Handle == nil || inst.Component.In(ctx.pkg) == nil || isPrimitiveDecl(inst.Component.In(ctx.pkg)) || inst.Component.In(ctx.pkg).Family.In(ctx.pkg) == nil || !ir.IsRootFamily(inst.Component.In(ctx.pkg).Family.In(ctx.pkg)) {
+			if !ok || inst.Handle == nil || inst.Component.In(ctx.pkg) == nil || isPrimitiveDecl(inst.Component.In(ctx.pkg)) || inst.Component.In(ctx.pkg).Family.In(ctx.pkg) == nil || !ir.IsSurfaceFamily(inst.Component.In(ctx.pkg).Family.In(ctx.pkg)) {
 				return nil
 			}
 			if ctx.nodeHandles == nil {

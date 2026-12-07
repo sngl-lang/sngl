@@ -58,6 +58,6 @@ func testStructSpreadComponentProps(t Test, c root) {
     t.assert(item.count == 5)
 }
 
-ui.window {
+ui.app {
     main
 }

@@ -2,14 +2,10 @@ A table given no rows lowers them to an empty list of its rows' record and a
 lambda mapping each, and nothing else names the record: it is declared
 beside them all the same.
 
+targets win32
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        win32
-    }
-}
 
 component page ui.node {
     var cols = ["a", "b"]
@@ -19,7 +15,7 @@ component page ui.node {
     ui.table(columns=cols, rows=[])
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- out/go/win32/main.go --

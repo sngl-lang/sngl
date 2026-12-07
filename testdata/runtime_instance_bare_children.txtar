@@ -24,22 +24,11 @@ cmd/sngl/testdata/runtime_instance_bare_children_runs.txt runs it.
 deny out/none/html/index.html `"item " \+ it\b` -- inside the copy the loop variable is a prop cell; a bare `it` names a binding only the page's loop has
 deny out/go/fyne/model.go `"item " \+ it\b` -- as above, for the fyne record
 deny out/go/gtk4/main.go `"item " \+ it\b` -- as above, for the gtk4 record
+
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 component Card(children ...component) node {
     var hits = 0
@@ -55,7 +44,7 @@ component Card(children ...component) node {
 var items = ["a", "b"]
 var picked = ""
 
-window {
+app {
     vbox {
         button(text="add", @click { items.push("c") })
         text(value="picked {picked}")

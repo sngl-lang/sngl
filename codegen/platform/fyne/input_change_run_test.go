@@ -7,7 +7,7 @@ import . "sngl:ui"
 
 var last = ""
 
-window {
+app {
     vbox {
         input #box(@change(e) { last = "got " + e })
         select #pick(@change(e) { last = "sel " + e }) {

@@ -20,7 +20,7 @@ import sngltest "sngl:test"
 // invokers a program emits only where it holds a test of its own.
 func testDrivenFromGo(t sngltest.Test) {}
 
-window {
+app {
     var s Style = {color=#ff0000}
     var on = false
 

@@ -9,7 +9,7 @@ import ui "sngl:ui"
 import macro "sngl:macro"
 import "sngl:test"
 import "sngl:time"
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 #[macro.owned(close)]
 struct file {
@@ -99,7 +99,7 @@ func testFunctionReplacesTheLastValue(t test.Test, c calls) {
     t.assert(closed == [1])
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     clicks
 }
 

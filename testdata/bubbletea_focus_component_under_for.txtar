@@ -3,15 +3,11 @@ keeps no state of an instance's own and whose focus order reaches only what the
 window renders: each copy of the button is one stop of the loop, and Enter runs
 the copy's `@pick` with the loop's `x` bound.
 
+targets bubbletea
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 component item(label string, @pick()) node {
     button #hit(text=label, @click { pick() })
@@ -32,7 +28,7 @@ func testNothingPicked(t Test, c main) {
     t.assert(c.last == "")
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

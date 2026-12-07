@@ -1,2 +1,2 @@
-// Go language package. Declarations here are visible at every output target
-// that selects --lang go.
+// Go language package. Declarations here are visible to every build written
+// in Go, a `go.main`'s or a `go.library`'s.

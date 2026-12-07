@@ -58,7 +58,7 @@ func Global(name string) string { return "s_" + mangle(name) }
 
 // Decl is d, a declaration at a program's or a library's top level, as C
 // names it: a library's carries its package, since two packages may each
-// declare a name and C has one namespace for both -- sngl:x/c's `free`
+// declare a name and C has one namespace for both -- sngl:language/c's `free`
 // beside a program's own.
 func Decl(d *ir.DeclInfo) string {
 	if path := d.PkgPath(); path != "" {

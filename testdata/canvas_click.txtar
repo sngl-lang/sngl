@@ -21,20 +21,13 @@ relays; they ride along to hold that path to the same wiring.
 bubbletea and android wire no canvas click either and are left out.
 
 deny out/go/fyne/model.go `Add\(m\.board\)` -- the container holds the Tap, not the image a tap never reaches
+
+targets fyne gtk4 html
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
 import draw "sngl:ui/draw"
-
-output {
-    go {
-        fyne
-        gtk4
-    }
-    none {
-        html
-    }
-}
 
 component main node {
     var hits = 0
@@ -60,7 +53,7 @@ func testClickCounts(t Test, c main) {
     t.assert(c.hits == 2)
 }
 
-window {
+app {
     main
 }
 -- out/go/fyne/model.go --

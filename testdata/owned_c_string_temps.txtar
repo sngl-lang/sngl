@@ -4,23 +4,17 @@ each iteration's before the next; in a `return`, after the result is bound
 and before the function returns; and a constant one once, at teardown, from a
 Model field New sets. A statement that may raise while one is live runs in a
 catch block of its own, which frees it and raises again to the boundary.
-`Free` is sngl:x/c's, promoted when the release first calls it, and fyne's
+`Free` is sngl:language/c's, promoted when the release first calls it, and fyne's
 and bubbletea's preambles include the <stdlib.h> that declares the `C.free` it
 calls.
+
+targets bubbletea fyne gtk4
 
 -- app.sngl --
 import ui "sngl:ui"
 import go "sngl:language/go"
 import "c:string.h"
-import c "sngl:x/c"
-
-output {
-    go {
-        fyne
-        bubbletea
-        gtk4
-    }
-}
+import c "sngl:language/c"
 
 #[c.native("strlen")]
 func cLength(s string) int
@@ -48,7 +42,7 @@ var v = 0
 var word = ""
 var problem = ""
 
-ui.window(title="t") {
+ui.app(title="t") {
     boundary(@error(e) {
         problem = e.message
     }) {

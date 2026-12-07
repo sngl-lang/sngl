@@ -11,16 +11,16 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html shared.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go shared.sngl
+sngl test --platform=bubbletea shared.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go shared.sngl
+sngl test --platform=fyne shared.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go shared.sngl
+sngl test --platform=gtk4 shared.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin shared.sngl
+sngl test --platform=android shared.sngl
 stdout '1 tests, 0 failures'
 -- shared.sngl --
 import test "sngl:test"
@@ -48,7 +48,7 @@ func testOwnName(t test.Test, c page) {
     t.assert(c.count.more.text == "4")
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/shared.sngl/page/1 --

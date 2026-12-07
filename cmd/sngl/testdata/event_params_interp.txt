@@ -43,5 +43,5 @@ func testBindsFirst(t Test, c firstOnly) {
     t.assert(c.at == 7)
 }
 
-window {
+app {
 }

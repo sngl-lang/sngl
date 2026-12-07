@@ -15,6 +15,6 @@ func testNestedGenericMethod(t Test, c main) {
     t.assert(c.b.get() == 42)
 }
 
-window {
+app {
     main
 }

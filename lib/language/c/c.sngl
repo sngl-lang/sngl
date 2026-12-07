@@ -74,9 +74,35 @@ enum Optimization {
     debug = "-Og"
 }
 
-// The `c` node of a build directive: `output { c { gtk4() } }`. Its props are
-// the build options every C target accepts, and its slot is the platforms
-// built with them.
+// An executable a C build writes: a root of a file, holding the host that
+// runs in it.
+//
+//     c.main #desktop(name="hello") { gtk4.app { Hello() } }
+//
+// Its `#id` is the name `--target` builds it by.
+#[gen.name("c")]
+component main(
+    // Display name for the app, and the binary's own.
+    const name        string,
+    // Path to a launcher icon (SVG or PNG), relative to the project dir.
+    const icon        string,
+    // Short description of the app.
+    const description string,
+    // Semantic version string.
+    const version     string,
+    // Emit tests beside the application code.
+    const test        bool,
+    // The compiler a build runs.
+    const cc          string,
+    // The standard the program is compiled as, `c11` or `c17`.
+    const std         string = "c17",
+    // How hard the compiler optimizes.
+    const optimize    Optimization = gen.release() ? Optimization.o2 : Optimization.o0,
+    programs          ...component build.program,
+) root {}
+
+// C's options and capabilities: the node a build written in C reads its
+// options from. Its props are the build options every C target accepts.
 //
 // C has no closure, so a lambda is lifted to a function and the struct of
 // what it captures (passLambda). Nor has it a reference that outlives the

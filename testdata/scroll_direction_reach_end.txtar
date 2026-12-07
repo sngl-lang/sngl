@@ -13,24 +13,12 @@ itself, and a test's trigger runs the handler.
 A scroll moving either way reaches its end at the bottom, so the trigger,
 which scrolls along both axes, loads a page there as a vertical one does.
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import seq "sngl:seq"
 import test "sngl:test"
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    none {
-        html
-    }
-    kotlin {
-        android
-    }
-}
 
 component main ui.node {
     var shown = 10
@@ -78,7 +66,7 @@ func testReachEndEitherWayLoadsAPage(t test.Test, c grid) {
     t.assert(c.shown > before)
 }
 
-ui.window {
+ui.app {
     main
     grid
 }

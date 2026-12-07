@@ -12,22 +12,10 @@ nothing.
 deny out/go/bubbletea/model.go `append\(m\.xs__inst0, Row[^\n]*\n\t*m\.__effect0_` -- a push to what the loop walks moves no copy, so it notes nothing
 deny out/go/bubbletea/model.go `slices\.Insert\(m\.xs__inst0[^\n]*\n\t*\}\n\t*m\.__effect0_note_shift` -- the copies an insert moves are marked before the write, against the length it had
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 struct Row {
     items list[int] = []
@@ -67,7 +55,7 @@ component rows ui.node {
     ui.text(value=log.format(","))
 }
 
-ui.window(title="Rows") {
+ui.app(title="Rows") {
     rows
 }
 -- out/go/bubbletea/model.go --

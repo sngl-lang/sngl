@@ -3,17 +3,13 @@ variable statement for its statement list and the declaration list for its
 members, each of which panics on that kind, so any `export const` crashed the
 check.
 
+targets html
+
 -- main.sngl --
 import lib "js:./lib"
 import ui "sngl:ui"
 
-output {
-    none {
-        html
-    }
-}
-
-ui.window {
+ui.app {
     ui.text(value="{lib.limit}")
 }
 -- lib/index.d.ts --

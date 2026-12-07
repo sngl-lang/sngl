@@ -7,7 +7,7 @@
 import d "sngl:ui/draw"
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     ui.vbox {
         d.circle(cx=1.0, cy=1.0, r=4.0) // ERROR(check) "expected node component in vbox, got circle"
     }

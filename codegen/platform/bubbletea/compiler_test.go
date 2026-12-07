@@ -109,7 +109,7 @@ struct Todo {
     done bool
 }
 
-ui.window {
+ui.app {
     var (
         count = 0
         todos list[Todo]
@@ -151,7 +151,7 @@ ui.window {
 func TestOverlayFocusCapture(t *testing.T) {
 	src := `import . "sngl:ui"
 import ui "sngl:ui"
-ui.window {
+ui.app {
     var (
         showModal = false
         showDrawer = false

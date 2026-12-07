@@ -321,7 +321,7 @@ func keywordsBlock() string {
 	return strings.Join([]string{
 		strings.Join(kws, " "),
 		"",
-		"`true`, `false` and `null` are **predeclared identifiers**, not keywords, and may be shadowed by user declarations. Every other name a program uses without importing it — `int`, `string`, `list`, `output`, `effect`, `boundary` — is declared in `sngl:builtin`.",
+		"`true`, `false` and `null` are **predeclared identifiers**, not keywords, and may be shadowed by user declarations. Every other name a program uses without importing it — `int`, `string`, `list`, `effect`, `boundary` — is declared in `sngl:builtin`.",
 	}, "\n")
 }
 

@@ -19,24 +19,12 @@ invokers, android's screen -- must keep.
 of its own to count on beside its index.
 cmd/sngl/testdata/indexed_trigger_nested_runs.txt runs it on all six.
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
 import seq "sngl:seq"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 const grid = [["p", "q"], ["r"]]
 
@@ -108,7 +96,7 @@ func testAfterTheLoopsRenderAgain(t Test, c main) {
     t.assert(c.log == "f true")
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

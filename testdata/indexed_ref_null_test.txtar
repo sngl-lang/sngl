@@ -11,23 +11,11 @@ for a node carrying the tag and the key.
 
 cmd/sngl/testdata/indexed_ref_null_test_runs.txt runs it on all six.
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 component main node {
     var items = ["a", "b", "c"]
@@ -63,7 +51,7 @@ func testAfterTheBranchChanges(t Test, c main) {
     t.assert(c.tick[0] != null)
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

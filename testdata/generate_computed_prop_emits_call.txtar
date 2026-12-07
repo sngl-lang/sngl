@@ -5,14 +5,10 @@ went through a func-to-string conversion instead and html rendered an empty
 span. The definition is emitted either way; what this pins is that it is
 called.
 
+targets html
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    none {
-        html
-    }
-}
 
 component main node {
     var count = 2
@@ -20,7 +16,7 @@ component main node {
     text(value=string(doubled))
 }
 
-window {
+app {
     main
 }
 -- out/none/html/index.html --

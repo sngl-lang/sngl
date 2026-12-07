@@ -16,14 +16,10 @@ Read top to bottom below and every callee precedes its caller.
 
 deny * `\b(deeper|deep|rec)__` -- each is emitted under the chain of bodies that wrote it (outer__deep__deeper), so the written name never heads an emitted identifier
 
+targets bubbletea
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 component main node {
     var n int = 0
@@ -54,7 +50,7 @@ component main node {
     })
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

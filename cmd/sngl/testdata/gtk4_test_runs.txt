@@ -6,20 +6,20 @@
 # g_signal_connect_data's callback, and a test's component is shown in a toplevel of
 # its own.
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout 'ok +2 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok +2 tests, 0 failures'
 
 # Both languages draw alike: C records the snapshots, and Go is held to
 # them.
 
 env SNGL_UPDATE_SNAPSHOTS=1
-sngl test --platform=gtk4 --language=c snap.sngl
+sngl test --target cgtk4 snap.sngl
 stdout 'ok +2 tests, 0 failures'
 env SNGL_UPDATE_SNAPSHOTS=
-sngl test --platform=gtk4 --language=go snap.sngl
+sngl test --platform=gtk4 snap.sngl
 stdout 'ok +2 tests, 0 failures'
 
 # A button given a background shades it itself as it is hovered and pressed,
@@ -27,10 +27,10 @@ stdout 'ok +2 tests, 0 failures'
 # (gtk4.hover, gtk4.press) and drawing it: C records the snapshots, and Go is
 # held to them.
 env SNGL_UPDATE_SNAPSHOTS=1
-sngl test --platform=gtk4 --language=c hover.sngl
+sngl test --target cgtk4 hover.sngl
 stdout 'ok +1 tests, 0 failures'
 env SNGL_UPDATE_SNAPSHOTS=
-sngl test --platform=gtk4 --language=go hover.sngl
+sngl test --platform=gtk4 hover.sngl
 stdout 'ok +1 tests, 0 failures'
 
 # Every leaf widget and layout gtk4 overrides, in both languages: a test
@@ -41,14 +41,14 @@ stdout 'ok +1 tests, 0 failures'
 # build holds in the scope the loop shadows.
 
 env SNGL_UPDATE_SNAPSHOTS=1
-sngl test --platform=gtk4 --language=c widgets.sngl
+sngl test --target cgtk4 widgets.sngl
 stdout 'ok +9 tests, 0 failures'
 env SNGL_UPDATE_SNAPSHOTS=
-sngl test --platform=gtk4 --language=go widgets.sngl
+sngl test --platform=gtk4 widgets.sngl
 stdout 'ok +9 tests, 0 failures'
 # Called directly (`cgo=direct`), Go compiles the runtime beside the program
 # and draws the same.
-sngl test --platform=gtk4 --language=go --opt cgo=direct widgets.sngl
+sngl test --platform=gtk4 --opt cgo=direct widgets.sngl
 stdout 'ok +9 tests, 0 failures'
 
 # A root component's windows are the application's, not children of the box
@@ -56,19 +56,19 @@ stdout 'ok +9 tests, 0 failures'
 # effect and its timer with it, and a snapshot is the first window.
 
 env SNGL_UPDATE_SNAPSHOTS=1
-sngl test --platform=gtk4 --language=go windows.sngl
+sngl test --platform=gtk4 windows.sngl
 stdout 'ok +2 tests, 0 failures'
 env SNGL_UPDATE_SNAPSHOTS=
-sngl test --platform=gtk4 --language=c windows.sngl
+sngl test --target cgtk4 windows.sngl
 stdout 'ok +2 tests, 0 failures'
 
 # A window's `@key` hears a key a test presses through the runtime's
 # toplevel. C hands a callback no function to call, so the handler takes
 # nothing and reads the key off the runtime while it runs, and the stop it
 # hands the program's handler is the runtime's, which calls the test's.
-sngl test --platform=gtk4 --language=c keys.sngl
+sngl test --target cgtk4 keys.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=go keys.sngl
+sngl test --platform=gtk4 keys.sngl
 stdout 'ok +1 tests, 0 failures'
 
 # A window's menu and its way back are the runtime's: each entry a hidden box
@@ -77,29 +77,29 @@ stdout 'ok +1 tests, 0 failures'
 # through the runtime, as the button does, and the bar is drawn. An entry a
 # test picks is the program's own record.
 env SNGL_UPDATE_SNAPSHOTS=1
-sngl test --platform=gtk4 --language=go menus.sngl
+sngl test --platform=gtk4 menus.sngl
 stdout 'ok +2 tests, 0 failures'
 env SNGL_UPDATE_SNAPSHOTS=
-sngl test --platform=gtk4 --language=c menus.sngl
+sngl test --target cgtk4 menus.sngl
 stdout 'ok +2 tests, 0 failures'
 
 # A scroll's end arriving is no GTK signal: the runtime reads it off the
 # adjustments, and a test fires the handler it keeps.
 env SNGL_UPDATE_SNAPSHOTS=1
-sngl test --platform=gtk4 --language=c scroll.sngl
+sngl test --target cgtk4 scroll.sngl
 stdout 'ok +2 tests, 0 failures'
 env SNGL_UPDATE_SNAPSHOTS=
-sngl test --platform=gtk4 --language=go scroll.sngl
+sngl test --platform=gtk4 scroll.sngl
 stdout 'ok +2 tests, 0 failures'
 
 # A canvas is painted through its protocol: its shapes are the handler of
 # its paint, handed cairo's context, and a write to what they read redraws
 # it, the board's clicks and each dot's own.
 env SNGL_UPDATE_SNAPSHOTS=1
-sngl test --platform=gtk4 --language=c canvas.sngl
+sngl test --target cgtk4 canvas.sngl
 stdout 'ok +1 tests, 0 failures'
 env SNGL_UPDATE_SNAPSHOTS=
-sngl test --platform=gtk4 --language=go canvas.sngl
+sngl test --platform=gtk4 canvas.sngl
 stdout 'ok +1 tests, 0 failures'
 
 # Pictures: a canvas paints a carried file and a drawing into boxes of its
@@ -108,13 +108,15 @@ stdout 'ok +1 tests, 0 failures'
 # rather than a picture in it.
 exec sh -c 'echo iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAGElEQVR4nGL5z0AaYIIxRjWMahh+GgADAEleASJ7ejoXAAAAAElFTkSuQmCC | base64 -d > logo.png'
 env SNGL_UPDATE_SNAPSHOTS=1
-sngl test --platform=gtk4 --language=c pictures.sngl
+sngl test --target cgtk4 pictures.sngl
 stdout 'ok +1 tests, 0 failures'
 env SNGL_UPDATE_SNAPSHOTS=
-sngl test --platform=gtk4 --language=go pictures.sngl
+sngl test --platform=gtk4 pictures.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import test "sngl:test"
 
@@ -130,7 +132,7 @@ component main ui.node {
     }
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     main()
 }
 
@@ -145,7 +147,16 @@ func testTextClicks(t test.Test, c main) {
     c.label.click()
     t.assert(c.n == 10)
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window(title="t") {
+            main()
+        }
+    }
+}
 -- hover.sngl --
+import c "sngl:language/c"
 import gtk4 "sngl:platform/gtk4"
 import test "sngl:test"
 import ui "sngl:ui"
@@ -156,7 +167,7 @@ component main ui.node {
     }
 }
 
-ui.window(title="Hover") {
+ui.app(title="Hover") {
     main()
 }
 
@@ -167,7 +178,17 @@ func testShadesHoveredAndPressed(t test.Test, c main) {
     gtk4.press(c.b)
     t.snapshot("pressed")
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window(title="Hover") {
+            main()
+        }
+    }
+}
 -- snap.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import test "sngl:test"
 
@@ -179,7 +200,7 @@ component main ui.node {
     }
 }
 
-ui.window(title="Counter") {
+ui.app(title="Counter") {
     main()
 }
 
@@ -192,7 +213,17 @@ func testDrawsTheComponent(t test.Test, c main) {
 func testDrawsTheWindow(t test.Test) {
     t.snapshot("whole")
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window(title="Counter") {
+            main()
+        }
+    }
+}
 -- widgets.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import test "sngl:test"
 import time "sngl:time"
 import ui "sngl:ui"
@@ -268,7 +299,7 @@ component calendar ui.node {
     ui.datepicker #dp(:value=day)
 }
 
-ui.window(title="w") {
+ui.app(title="w") {
     form()
 }
 
@@ -316,14 +347,24 @@ func testDatepicker(t test.Test, c calendar) {
     t.assert(c.day == time.parseDate("2026-03-04"))
     t.snapshot("calendar")
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window(title="w") {
+            form()
+        }
+    }
+}
 -- windows.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import test "sngl:test"
 import time "sngl:time"
 import ui "sngl:ui"
 
 // Two windows and a third under an `if`, from one root component, which share
 // its state; the timer ticks only while the details window is up.
-component app root {
+component app ui.surface {
     var details = false
     var mounts = 0
     var ticks = 0
@@ -370,11 +411,19 @@ func testATimerTicksWhileItsWindowIsUp(t test.Test, c app) {
     c.toggle.click()
     t.assert(c.mounts == 1)
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
+}
 -- keys.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import test "sngl:test"
 
-component app root {
+component app ui.surface {
     var typed = ""
     var count = 0
     ui.window #win(title="t", @key(e, stop) {
@@ -394,8 +443,6 @@ component app root {
     }
 }
 
-app()
-
 func testKeysReachTheWindow(t test.Test, c app) {
     var stopped = 0
     c.win.key(ui.KeyPress{key="7"}, func() { stopped += 1 })
@@ -406,14 +453,22 @@ func testKeysReachTheWindow(t test.Test, c app) {
     t.assert(stopped == 1)
     t.assert(c.count == 7)
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
+}
 -- menus.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
 import test "sngl:test"
 
 const sizes = ["Small", "Medium", "Large"]
 
-component app root {
+component app ui.surface {
     var size = "Medium"
     var saved = 0
     var backs = 0
@@ -446,8 +501,6 @@ component app root {
     }
 }
 
-app()
-
 func testPickingAnEntryChecksIt(t test.Test, c app) {
     t.assert(c.main.menu[1].children[1].checked)
     c.main.menu[1].children[2].select()
@@ -465,7 +518,15 @@ func testTheWindowsBackReturns(t test.Test, c app) {
     t.assert(c.backs == 1)
     t.assert(c.main.title == "Home")
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
+}
 -- scroll.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import test "sngl:test"
 
@@ -488,7 +549,7 @@ component main ui.node {
     }
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     main()
 }
 
@@ -504,7 +565,17 @@ func testADirectionIsItsName(t test.Test, c main) {
     t.assert(string(c.way) == "both")
     t.assert("{c.way}" == "both")
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window(title="t") {
+            main()
+        }
+    }
+}
 -- canvas.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import test "sngl:test"
 import draw "sngl:ui/draw"
@@ -536,7 +607,7 @@ component main ui.node {
     }
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     main()
 }
 
@@ -547,7 +618,17 @@ func testClickRedraws(t test.Test, c main) {
     t.assert(c.hits == 2)
     t.snapshot("after")
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window(title="t") {
+            main()
+        }
+    }
+}
 -- pictures.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import draw "sngl:ui/draw"
 import test "sngl:test"
@@ -557,7 +638,7 @@ import here "file:."
 // image's drawing paints again when what it reads changes, an image whose
 // file is missing says why, and the window's favicon is its icon, not a
 // picture in it. Each is big enough that a snapshot sees it go wrong.
-component board root {
+component board ui.surface {
     var failed = ""
     var shade = #0000AA
 
@@ -598,8 +679,14 @@ func testBoard(t test.Test, c board) {
     c.paint.click()
     t.snapshot("painted")
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
+}
 -- testrun/gtk4/c/app.sngl/main/1 --
-sha256:3bf43e211474941acf732e7d80faf244
+sha256:d34217f1d2a1a7347a47b7b9f17977fb
 {
   "results": [
     {
@@ -613,7 +700,7 @@ sha256:3bf43e211474941acf732e7d80faf244
   ]
 }
 -- testrun/gtk4/c/canvas.sngl/main/1 --
-sha256:c1a56bf11b744eaacec0ee361dd1f6dd
+sha256:c73a595c12ac4dd4dbeed8e1003f27a4
 {
   "results": [
     {
@@ -627,7 +714,7 @@ sha256:c1a56bf11b744eaacec0ee361dd1f6dd
   }
 }
 -- testrun/gtk4/c/hover.sngl/main/1 --
-sha256:af63286119004a9b75562e8c674fd4d9
+sha256:cfe5ffbb1e9699a4b8ed601f14461c58
 {
   "results": [
     {
@@ -642,7 +729,7 @@ sha256:af63286119004a9b75562e8c674fd4d9
   }
 }
 -- testrun/gtk4/c/keys.sngl/app/1 --
-sha256:1ae5bfcd6fef81c2e75621ea6efcdbb5
+sha256:00107dfc0609a10325ca145d9cb9e388
 {
   "results": [
     {
@@ -652,7 +739,7 @@ sha256:1ae5bfcd6fef81c2e75621ea6efcdbb5
   ]
 }
 -- testrun/gtk4/c/menus.sngl/app/1 --
-sha256:814175f973c1d9d5a1e9d960a88b55ed
+sha256:77c4c067d8fb7819da9fe628f57c19c0
 {
   "results": [
     {
@@ -666,7 +753,7 @@ sha256:814175f973c1d9d5a1e9d960a88b55ed
   ]
 }
 -- testrun/gtk4/c/pictures.sngl/board/1 --
-sha256:16394e176083237e3b557d18e2f282f1
+sha256:610470d357055656a487af261f386a7b
 {
   "results": [
     {
@@ -680,7 +767,7 @@ sha256:16394e176083237e3b557d18e2f282f1
   }
 }
 -- testrun/gtk4/c/scroll.sngl/main/1 --
-sha256:34a7d06381afa7d168e3c514a0035927
+sha256:cefe928c6baf0dbd4bb0352ca9c0a157
 {
   "results": [
     {
@@ -697,7 +784,7 @@ sha256:34a7d06381afa7d168e3c514a0035927
   }
 }
 -- testrun/gtk4/c/snap.sngl/_/1 --
-sha256:c0da1ccbd1fb5827f41c5bd913ae103d
+sha256:e1272395c37a1ff8331235c8bf291584
 {
   "results": [
     {
@@ -710,7 +797,7 @@ sha256:c0da1ccbd1fb5827f41c5bd913ae103d
   }
 }
 -- testrun/gtk4/c/snap.sngl/main/1 --
-sha256:3c833a80833e5f299079d7caf9cf9812
+sha256:982a6ef0480fb9537d9fa2fa376a49f7
 {
   "results": [
     {
@@ -724,7 +811,7 @@ sha256:3c833a80833e5f299079d7caf9cf9812
   }
 }
 -- testrun/gtk4/c/widgets.sngl/calendar/1 --
-sha256:ff130c8624fb417018b1e75f43c0145f
+sha256:df3c8e034c34c5643f858ba58df71473
 {
   "results": [
     {
@@ -737,7 +824,7 @@ sha256:ff130c8624fb417018b1e75f43c0145f
   }
 }
 -- testrun/gtk4/c/widgets.sngl/form/1 --
-sha256:27b4ba22afd764ce9131058563e5210c
+sha256:d75eed71fee67beacdb204c509516510
 {
   "results": [
     {
@@ -778,7 +865,7 @@ sha256:27b4ba22afd764ce9131058563e5210c
   }
 }
 -- testrun/gtk4/c/windows.sngl/app/1 --
-sha256:a88540dc18583ae9dad1dbc046ac8468
+sha256:70b17054f6be8003f1c17197ad1c6011
 {
   "results": [
     {
@@ -853,7 +940,7 @@ sha256:c43aa4db7f2162986aae7a6e00dab9db
   }
 }
 -- testrun/gtk4/go/pictures.sngl/board/1 --
-sha256:a85ace7bad6aeddd3af59c993ed70431
+sha256:d0e1c902b4330d67d41bb04ea168a74e
 {
   "results": [
     {

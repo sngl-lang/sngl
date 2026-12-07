@@ -9,7 +9,33 @@ import go "sngl:language/go"
 import async "sngl:async"
 import gen "sngl:x/gen"
 
-// The `fyne` node of a build directive: `output { go { fyne() } }`.
+// A Fyne application: the host that runs in a Go binary and shows the
+// program's windows.
+//
+//     go.main #desktop { fyne.app { ui.window(title="Hello") { … } } }
+#[gen.name("fyne")]
+component app(
+    // The process start, wrapped: `run` presents the windows and runs the
+    // loop.
+    @run(args list[string], run func()),
+    surfaces ...component ui.surface,
+) build.program {}
+
+// The generic root on fyne: a Go binary running this platform, showing one
+// window.
+component ui.app[platform](name, icon, description, version, title, canGoBack, @error, @back, @key, content) {
+    var visible = true
+    go.main(name=name, icon=icon, description=description, version=version) {
+        app {
+            ui.window(title=title, :visible=visible, canGoBack=canGoBack, @error(e) { error(e) }, @back { back() }, @key(e, stop) { key(e, stop) }) {
+                content
+            }
+        }
+    }
+}
+
+// fyne's options and capabilities: the node a build of this platform reads
+// its options from, and the identity `host` is compared with.
 // fyne.Do queues onto the goroutine running the driver, which is the one that
 // owns every widget.
 #[gen.can(asyncPost, instanceState)]
@@ -89,7 +115,7 @@ component Toplevel(
     @closed(),
     @key(e ui.KeyPress, stop func()),
     content  ...component ui.node,
-) root
+) ui.surface
 
 // A window's way back, while it can go back: drawn nowhere where it is
 // written, among the window's content, it has the window show a back button

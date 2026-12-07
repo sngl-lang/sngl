@@ -6,6 +6,6 @@ component main node {
     const label = "hi"          //@ hover("label", "const label")
 }
 
-window {
+app {
     main
 }

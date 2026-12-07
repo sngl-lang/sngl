@@ -2,15 +2,11 @@ A struct field of funcvar type initialized with an async candidate. The field
 is a slot like any other, so it colors Async: the click handler calling
 h.run() is emitted as an async wrapper and the field call is awaited.
 
+targets html
+
 -- app.sngl --
 import . "sngl:ui"
 import api "js:./api"
-
-output {
-    none {
-        html
-    }
-}
 
 struct Handler {
     run func() string
@@ -22,7 +18,7 @@ component main node {
     text(value="hi")
 }
 
-window {
+app {
     main
 }
 -- api/index.ts --

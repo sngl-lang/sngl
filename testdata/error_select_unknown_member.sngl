@@ -15,6 +15,6 @@ component main node {
     text(value="{xs.length}")
 }
 
-window {
+app {
     main
 }

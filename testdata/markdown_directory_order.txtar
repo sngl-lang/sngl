@@ -5,18 +5,14 @@ A directory import sorts each page's children by the Frontmatter field marked
 and sorts as the field's default, 2. Path order would list Alpha, Middle,
 Zeta; the root's list of children says Zeta, Middle, Alpha.
 
+targets html
+
 -- app.sngl --
 import ui "sngl:ui"
 import nav "sngl:ui/nav"
 import docs "md:./docs/"
 
-output {
-    none {
-        html
-    }
-}
-
-ui.window(title=pages.current.title) {
+ui.app(title=pages.current.title) {
     nav.stack #pages {
         docs.site {
             component layout(page, content) {

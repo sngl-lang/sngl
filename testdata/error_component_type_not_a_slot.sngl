@@ -18,5 +18,5 @@ component counts(xs ...int) node { // ERROR(check) "only a slot's type may carry
     }
 }
 
-window {
+app {
 }

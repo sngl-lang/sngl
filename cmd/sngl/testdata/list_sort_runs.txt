@@ -11,10 +11,10 @@ stdout '7 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout '7 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '7 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '7 tests, 0 failures'
 
 -- app.sngl --

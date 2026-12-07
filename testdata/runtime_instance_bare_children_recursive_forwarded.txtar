@@ -12,18 +12,11 @@ includes where the site's children were cloned from, which for a forwarded
 insertion is the caller's own children, so ALPHA's levels share one copy and
 BETA's another -- and the recursion still ends, since a copy meeting its own
 site with the children it was made for reuses itself.
+
+targets fyne gtk4 html
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    go {
-        fyne
-        gtk4
-    }
-    none {
-        html
-    }
-}
 
 component frame(n int, content list[component node]) node {
     var open = true
@@ -42,7 +35,7 @@ component frame(n int, content list[component node]) node {
 
 var depth = 2
 
-window {
+app {
     vbox {
         frame(n=depth) {
             component content {

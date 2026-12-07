@@ -1,9 +1,11 @@
 import . "sngl:ui"
 
-window #home(title="Home") {
-    text(value="Home")
-}
+component shell surface {
+    window #home(title="Home") {
+        text(value="Home")
+    }
 
-window #about(title="About") {
-    text(value="About")
+    window #about(title="About") {
+        text(value="About")
+    }
 }

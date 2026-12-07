@@ -5,7 +5,7 @@
 // (HTML+JS, BubbleTea TUI, Fyne and GTK 4 desktop, Android). One source -> many
 // targets. The same file is a tutorial, a playground, and a portability
 // test: every section below passes `sngl check` and runs on every
-// platform listed in the `output` block.
+// platform `--platform` names.
 //
 // Read top to bottom. Each section introduces one feature with the
 // smallest piece of working code that demonstrates it.
@@ -19,18 +19,9 @@ import dialog "sngl:dialog"
 import test "sngl:test"
 import "sngl:i18n"
 
-// ----- 1. Output -----------------------------------------------------
-// `output` declares which (language, platform) pairs this file builds
-// for. Each pair gets its own generated artifact.
-output {
-    none { html }
-    go {
-        bubbletea
-        fyne
-    }
-    kotlin { android }
-}
-
+// ----- 1. Roots ------------------------------------------------------
+// A root says what this file builds: the `ui.app` at the bottom is built
+// for whatever platform `--platform` names.
 // ----- 2. Constants --------------------------------------------------
 // Single const or grouped. Type optional when inferrable.
 const APP_NAME = "SNGL Tour"
@@ -609,7 +600,7 @@ component Tour ui.node {
 // A window at the root of the file is what a build renders; a component
 // is not one. `href` is the route the html target serves it at.
 
-ui.window #tour(title=APP_NAME) {
+ui.app(title=APP_NAME) {
     Tour()
 }
 

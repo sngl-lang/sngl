@@ -3,7 +3,7 @@
 # the build cannot run -- a host function, trusted const, with no evaluator for
 # its scheme -- passes the first and not the second, and the build says so at
 # the argument rather than handing the callee an expression it cannot read.
-! sngl generate --lang=none --platform=html --out=out app.sngl
+! sngl generate --platform=html --out=out app.sngl
 stderr 'app.sngl:10:\d+: param "n" of scaled is const, and its argument does not fold to a literal at build time'
 
 -- app.sngl --
@@ -15,6 +15,6 @@ const func add(a int, b int) int
 
 func scaled(const n int) => n * 2
 
-window {
+app {
     text(value="{scaled(add(1, 2))}")
 }

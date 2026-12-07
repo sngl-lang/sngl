@@ -29,21 +29,11 @@ The suffix does not vanish where a host needs it: CSS still wants `7px`.
 deny out/none/html/index.html `"[0-9._]*[1-9][0-9._]*(px|em|rem|ms|s)` -- a unit value is a number, never a quoted spelling: `3px + 4px` used to evaluate to "3pxpx4pxpx". A *zero* magnitude is exempt because the display rule spells one: `"0px"` is what a value carrying nothing renders as, and it is a constant rather than a value that was spelled
 deny out/kotlin/android/MainScreen.kt `[^"][0-9](px|rem|em|ms)\b` -- Kotlin emitted the SNGL spelling verbatim (`(3px + 4px)`), which is not a Kotlin expression. Exempt after a quote for the same reason as above -- `"0px"` is the display rule's zero, not a magnitude carrying a suffix
 
+targets bubbletea html android
+
 -- app.sngl --
 import . "sngl:ui"
 import "sngl:time"
-
-output {
-    go {
-        bubbletea
-    }
-    none {
-        html
-    }
-    kotlin {
-        android
-    }
-}
 
 component main node {
     // Shares a base: folds to one magnitude in the shared base.
@@ -64,7 +54,7 @@ component main node {
     text(value=string(total))
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

@@ -5,22 +5,10 @@ of a data class per payload member and a data object per member carrying none.
 A match over one is the chain of the members' tests, each arm binding its
 payload where it reads it, and a selector read is an option of the payload.
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    none {
-        html
-    }
-    go {
-        gtk4
-        fyne
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-}
 
 struct Size {
     w float
@@ -111,7 +99,7 @@ component panel node {
     button #odd(text="Odd", @click { result = half(3) })
 }
 
-window {
+app {
     panel()
 }
 -- out/go/bubbletea/model.go --

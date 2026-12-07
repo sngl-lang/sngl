@@ -2,23 +2,19 @@ A declaration marked as JavaScript's, `#[js.native]`, has no spelling in Go,
 so a Go build that still calls it once folding is done declines the program
 at the call rather than write a name nothing declares.
 
-declines: main.sngl:16:42: btoa is js's, and a "go" build
+declines: main.sngl:10:42: btoa is js's, and a "go" build
+
+targets bubbletea
 
 -- main.sngl --
 import js "sngl:language/js"
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 #[js.native("btoa")]
 func btoa(s string) string
 
 var said = ""
 
-ui.window {
+ui.app {
     ui.button(text=said, @click { said = btoa("hi") })
 }

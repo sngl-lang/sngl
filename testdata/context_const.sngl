@@ -33,6 +33,6 @@ func testProviderOverridesInTree(t Test, c shows) {
     t.assert(c.over.value == "prod")
 }
 
-window {
+app {
     shows
 }

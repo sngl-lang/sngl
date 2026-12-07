@@ -45,7 +45,7 @@ func testKindPropagates(t Test, c kindPropagates) {
     t.assert(c.k == "validation")
 }
 
-window {
+app {
 }
 
 // A raise inside a called function stops that function and the handler

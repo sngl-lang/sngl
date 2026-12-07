@@ -13,19 +13,15 @@ map, which is also the write Compose recomposes on.
 deny out/kotlin/android/MainScreen.kt `xs = listOf` -- a SnapshotStateList held by a val is not reassigned
 deny out/kotlin/android/MainScreen.kt `mp\["b"\] =` -- a read-only Map has no set operator
 
+targets android
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    kotlin {
-        android
-    }
-}
 
 var xs = [1, 2, 3]
 var mp map[string, int] = {"a"=1}
 
-window {
+app {
     text(value="{xs.length()} {mp.length()}")
     button(text="go", @click {
         xs = [9, 8]

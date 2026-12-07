@@ -17,6 +17,6 @@ func narrowingEscapesIntoALambda(t Test) {
     }
 }
 
-window {
+app {
     main
 }

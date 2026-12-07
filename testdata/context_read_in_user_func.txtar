@@ -26,7 +26,11 @@ handler written where the call would be, because that is what a test can read
 on every target. The interpreter's half is
 cmd/sngl/testdata/context_read_in_user_func.txt.
 
+targets bubbletea fyne gtk4 html android
+
 -- funcs.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import . "sngl:test"
 import . "sngl:ui"
 
@@ -123,22 +127,15 @@ func testHandlersReadTheProviderTheyAreWrittenUnder(t Test, c main) {
     t.assert(c.provided == "d7")
 }
 
-window {
+app {
     main
 }
 
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-        html
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
+go.main {
+    html.server {
+        window {
+            main
+        }
     }
 }
 -- out/go/bubbletea/model.go --

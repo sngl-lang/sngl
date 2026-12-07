@@ -100,8 +100,10 @@ func (c *checker) finishFamilyMarks(decl *ast.ComponentDecl, comp *ir.Component,
 		}
 		// A wildcard is a primitive too, and html is why: its widgets are one
 		// `element` every tag resolves to rather than a declaration each.
-		if g.TargetName != "" && !ir.IsBuildTargetFamily(ir.TypeFamily(c.pkg, named)) {
-			c.error(decl.Pos, "component %s: #[gen.name] names a build target, and belongs on a build-target node -- one whose return position is build.language or build.platform", comp.Name)
+		// An artifact and a host name the target they are built by as its
+		// node does: `go.main` is Go's, `gtk4.app` gtk4's.
+		if f := ir.TypeFamily(c.pkg, named); g.TargetName != "" && !ir.IsBuildTargetFamily(f) && !ir.IsRootFamily(f) && !ir.IsProgramFamily(f) {
+			c.error(decl.Pos, "component %s: #[gen.name] names a build target, and belongs on a build-target node -- one whose return position is build.language or build.platform -- or on an artifact or a host of that target's", comp.Name)
 		}
 		if g.Native != "" && !ir.IsBuildTargetFamily(ir.TypeFamily(c.pkg, named)) {
 			c.error(decl.Pos, "component %s: #[gen.native] names the Go generator of a build target, and belongs on a build-target node -- one whose return position is build.language or build.platform", comp.Name)
@@ -304,9 +306,9 @@ func familyName(f, member *ir.Component) string {
 //
 // An extension body (`component ui.vbox[platform]`) restates no part of the
 // declaration it merges into, so it names no tree either. That is the only
-// one: the directives -- `output`, `cache.inputs` -- used to be let off too,
-// while the root family lived in `sngl:ui` and `sngl:builtin` could not import
-// it, and now name `root` like a window does.
+// one: a directive such as `cache.inputs` used to be let off too, while the
+// root family lived in `sngl:ui` and `sngl:builtin` could not import it, and
+// now names `root` like an artifact does.
 func (c *checker) familyOptional(decl *ast.ComponentDecl) bool {
 	return decl.Target != nil || strings.Contains(decl.Name, ".")
 }

@@ -17,15 +17,10 @@ deny out/go/fyne/model.go `func\(\) any` -- the closure returns nothing, so it a
 deny out/go/fyne/model.go `\t*__n0.Text =` -- the closure body goes through the platform translator, so the label write is fyne's setter and not a raw IR assignment to a bare name
 deny out/go/gtk4/main.go `_clicked_handler` -- gtk4 attaches the same closure through cgo.SnglSignalConnect rather than promoting a named handler
 
+targets fyne gtk4
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    go {
-        fyne
-        gtk4
-    }
-}
 
 component main node {
     var items list[string] = ["a", "b"]
@@ -39,7 +34,7 @@ component main node {
     text(value=picked)
 }
 
-window {
+app {
     main
 }
 -- out/go/fyne/model.go --

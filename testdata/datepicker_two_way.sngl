@@ -23,6 +23,6 @@ func testPickWritesTheBinding(t Test, c picker) {
     t.assert(c.changes == 2)
 }
 
-window {
+app {
     picker()
 }

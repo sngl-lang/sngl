@@ -19,15 +19,14 @@ import (
 // that is the target's option schema and carries its `#[gen]` marks is also
 // its identity, so there is no second one to disagree with it.
 //
-// As a value it is the identity PLATFORM and LANGUAGE are compared against:
+// As a value it is the identity `host` is compared against:
 // its type is sngl:build's `platform` or `language` family (targetValueType), so
-// `PLATFORM == "html"` still does not type-check, and a misspelled target is
+// `host == "html"` does not type-check, and a misspelled target is
 // an unresolved name rather than a branch nobody takes.
 
 // targetValueType is the type a reference to a build-target node has where it
 // is read as a value: the family it is a member of, sngl:build's `platform` or
-// `language`, which PLATFORM and LANGUAGE are declared as. Nil for any other
-// symbol.
+// `language`; `host` is declared as the first. Nil for any other symbol.
 func (c *checker) targetValueType(sym ir.Symbol) *ir.Type {
 	node, _, ok := ir.TargetNode(sym)
 	if !ok || node.Family.In(c.pkg) == nil {
@@ -550,7 +549,7 @@ func (c *checker) checkFuncOverrides(pending []pendingFuncOverride) {
 // name no other node of its tier carries, and a target package's node to its
 // package's own name.
 //
-// The name is what the command line, the Go registry and an output block look
+// The name is what the command line and the Go registry look
 // a target up by, so two nodes answering to one would make `--platform html`
 // mean whichever was found first -- and a package's node answering to another
 // package's name is found by nothing, since the lookup goes through the

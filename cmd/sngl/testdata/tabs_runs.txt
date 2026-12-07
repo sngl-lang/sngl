@@ -35,22 +35,24 @@ stdout 'ok   6 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok   6 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok   6 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok   6 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok   6 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout 'ok   6 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok   6 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import . "sngl:test"
 import ui "sngl:ui"
 
@@ -146,8 +148,16 @@ func testATabIsPressedThroughAnInstance(t Test, c wrapped) {
     t.assert(c.inner.changed == 1)
 }
 
-ui.window {
+ui.app {
     app
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            app
+        }
+    }
 }
 -- testrun/android/kotlin/app.sngl/app/1 --
 sha256:a053531056adf8356223011c3b0573c4
@@ -276,7 +286,7 @@ sha256:134afce36efce39250cd55ef6cca8344
   ]
 }
 -- testrun/gtk4/c/app.sngl/app/1 --
-sha256:74f822ac13bafb9ea7d126f4cb2a3126
+sha256:7bf9c9a37f23daf567d60a674fc17bab
 {
   "results": [
     {
@@ -298,7 +308,7 @@ sha256:74f822ac13bafb9ea7d126f4cb2a3126
   ]
 }
 -- testrun/gtk4/c/app.sngl/pair/1 --
-sha256:b3a7a291019c633154dfd2428adb3d29
+sha256:1ac9f97e617a8bc5c14e1800d19e83de
 {
   "results": [
     {
@@ -308,7 +318,7 @@ sha256:b3a7a291019c633154dfd2428adb3d29
   ]
 }
 -- testrun/gtk4/c/app.sngl/wrapped/1 --
-sha256:60aa2f40011bd79551c1cd579415a7f3
+sha256:80b06c735cd5828be218a6c9efd5ff47
 {
   "results": [
     {

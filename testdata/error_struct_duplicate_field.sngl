@@ -21,6 +21,6 @@ component main node {
     text(value=string(over.x + bad.y))
 }
 
-window {
+app {
     main
 }

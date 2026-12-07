@@ -16,23 +16,11 @@ the loop variable read one each.
 cmd/sngl/testdata/slot_content_handler_reads_its_loop_runs.txt runs it on
 all six.
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 component card(content ...component node) node {
     var open = 0
@@ -85,7 +73,7 @@ func testHandlerReadsItsContentsLoop(t Test, c main) {
     t.assert(c.log == "f!3q")
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

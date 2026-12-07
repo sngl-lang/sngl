@@ -105,7 +105,7 @@ func (c *checker) rendersByName(comp *ir.Component, t ir.StaticTarget) bool {
 
 // knowsTarget reports whether every half of a target names a library package
 // this check can load. One that does not is a misspelling, reported where the
-// output block names it, or a target this check has no registry for; either
+// program names it, or a target this check has no registry for; either
 // way there is no package to hold an implementation, so asking it for one
 // reports the same name a second time against every widget the program uses.
 func (c *checker) knowsTarget(t ir.StaticTarget) bool {

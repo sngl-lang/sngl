@@ -113,12 +113,6 @@ stdout 'shadows_true.sngl: ok'
 sngl check shadows_null.sngl
 stdout 'shadows_null.sngl: ok'
 
-# PLATFORM is supplied by the compiler off its #[builtin] mark, so a constant
-# of your own by that name is an ordinary constant and wins.
-sngl generate --out platout shadow_platform.sngl
-grep 'SHADOWED' platout/index.html
-! grep 'TARGET' platout/index.html
-
 -- w/lib.sngl --
 import . "sngl:ui"
 
@@ -133,26 +127,17 @@ struct Box {
 func Box._secret(b Box) => 42
 
 func Box.Shown(b Box) => 1
-
-window {
-}
 -- other/lib.sngl --
 import . "sngl:ui"
 
 struct Box {
     other int = 0
 }
-
-window {
-}
 -- mycolor/lib.sngl --
 import ui "sngl:ui"
 
 struct color {
     tag string = "mine"
-}
-
-ui.window {
 }
 -- private_field.sngl --
 import . "sngl:ui"
@@ -164,7 +149,7 @@ component main node {
     text(value="x")
 }
 
-window {
+app {
     main
 }
 -- private_method.sngl --
@@ -177,7 +162,7 @@ component main node {
     text(value="x")
 }
 
-window {
+app {
     main
 }
 -- exported_ok.sngl --
@@ -192,7 +177,7 @@ component main node {
     text(value="x")
 }
 
-window {
+app {
     main
 }
 -- own_package.sngl --
@@ -210,7 +195,7 @@ component main node {
     text(value="x")
 }
 
-window {
+app {
     main
 }
 -- redeclared.sngl --
@@ -224,7 +209,7 @@ component main node {
     text(value="x")
 }
 
-window {
+app {
     main
 }
 -- dup_alias.sngl --
@@ -236,7 +221,7 @@ component main node {
     text(value="x")
 }
 
-window {
+app {
     main
 }
 -- decl_vs_alias.sngl --
@@ -251,7 +236,7 @@ component main node {
     text(value="y")
 }
 
-window {
+app {
     main
 }
 -- shadows_dot.sngl --
@@ -265,7 +250,7 @@ component main node {
     text(value="mine")
 }
 
-window {
+app {
     main
 }
 -- shadows_builtin.sngl --
@@ -278,7 +263,7 @@ component main node {
     text(value=f())
 }
 
-window {
+app {
     main
 }
 -- shadowers/lib.sngl --
@@ -289,9 +274,6 @@ struct int {
 }
 
 enum option { first, second }
-
-window {
-}
 -- shadows_builtin_scalar.sngl --
 import . "sngl:ui"
 import . "shadowers"
@@ -302,7 +284,7 @@ component main node {
     text(value=f())
 }
 
-window {
+app {
     main
 }
 -- shadows_builtin_generic.sngl --
@@ -315,37 +297,25 @@ component main node {
     text(value="x")
 }
 
-window {
+app {
     main
 }
 -- pa/lib.sngl --
 import . "sngl:ui"
 
 func Greet() => "from A"
-
-window {
-}
 -- pb/lib.sngl --
 import . "sngl:ui"
 
 func Greet() => "from B"
-
-window {
-}
 -- pc/lib.sngl --
 import . "sngl:ui"
 
 const LIMIT = 1
-
-window {
-}
 -- pd/lib.sngl --
 import . "sngl:ui"
 
 const LIMIT = 2
-
-window {
-}
 -- dup_dot_func.sngl --
 import . "sngl:ui"
 import . "pa"
@@ -355,7 +325,7 @@ component main node {
     text(value=Greet())
 }
 
-window {
+app {
     main
 }
 -- dup_dot_const.sngl --
@@ -367,7 +337,7 @@ component main node {
     text(value="{LIMIT}")
 }
 
-window {
+app {
     main
 }
 -- dup_const.sngl --
@@ -380,7 +350,7 @@ component main node {
     text(value="x")
 }
 
-window {
+app {
     main
 }
 -- dup_component_var.sngl --
@@ -392,7 +362,7 @@ component main node {
     text(value="x")
 }
 
-window {
+app {
     main
 }
 -- dup_loop_var.sngl --
@@ -405,7 +375,7 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 -- restate_import.sngl --
@@ -417,7 +387,7 @@ component main node {
     text(value="x")
 }
 
-window {
+app {
     main
 }
 -- ambiguous_alias.sngl --
@@ -429,7 +399,7 @@ component main node {
     text(value="x")
 }
 
-window {
+app {
     main
 }
 -- boxes/lib.sngl --
@@ -442,16 +412,13 @@ struct Box {
 }
 
 enum Mode { A, _B }
-
-window {
-}
 -- private_literal.sngl --
 import . "sngl:ui"
 import b "boxes"
 
 func f() => b.Box{v = 1, _hidden = 2}.v
 
-window {
+app {
 }
 -- private_enum_member.sngl --
 import . "sngl:ui"
@@ -459,7 +426,7 @@ import b "boxes"
 
 func f() => b.Mode._B
 
-window {
+app {
 }
 -- private_enum_bare.sngl --
 import . "sngl:ui"
@@ -467,7 +434,7 @@ import b "boxes"
 
 var m b.Mode = _B
 
-window {
+app {
 }
 -- private_field_call.sngl --
 import . "sngl:ui"
@@ -475,7 +442,7 @@ import b "boxes"
 
 func f(x b.Box) => x._run()
 
-window {
+app {
 }
 -- unknown_field.sngl --
 import . "sngl:ui"
@@ -483,7 +450,7 @@ import b "boxes"
 
 func f() => b.Box{nope = 1}.v
 
-window {
+app {
 }
 -- private_same_package.sngl --
 import . "sngl:ui"
@@ -505,7 +472,7 @@ component main node {
     text(value="x")
 }
 
-window {
+app {
     main
 }
 -- shadows_true.sngl --
@@ -517,7 +484,7 @@ component main node {
     text(value="{true}")
 }
 
-window {
+app {
     main
 }
 -- shadows_null.sngl --
@@ -529,21 +496,6 @@ component main node {
     text(value=null)
 }
 
-window {
+app {
     main
-}
--- shadow_platform.sngl --
-import . "sngl:ui"
-
-output { none { html } }
-
-const PLATFORM = "zzz"
-
-window #w() {
-    if PLATFORM == "html" {
-        text(value="TARGET")
-    }
-    if PLATFORM == "zzz" {
-        text(value="SHADOWED")
-    }
 }

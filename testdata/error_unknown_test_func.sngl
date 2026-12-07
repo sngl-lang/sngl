@@ -10,5 +10,5 @@ func testCallsUnknownFunction(t Test, c real) {
     c.bogus() // ERROR(check) "no method \"bogus\" on type real"
 }
 
-window {
+app {
 }

@@ -67,23 +67,11 @@ deny * `timer\(interval` -- the primitive leaves the tree; no target renders one
 deny out/go/fyne/model.go `(?m)^\t+<-ticker\.C$` -- a bare receive outside a select is a sequence, and the tick would be taken before `done` was ever looked at
 deny out/go/fyne/model.go `if !m.live` -- fyne re-arms from inside the post, so a stale closure must test the generation it was armed in: a re-key is an unmount and a mount back to back, so a flag saying only that something is armed is true again by the time the stale post runs, and it would Reset the timer that mount armed back to the period it captured
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:time"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 component ticker(label string) node {
     var beats = 0
@@ -112,7 +100,7 @@ component main node {
     text(value=string(seconds))
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

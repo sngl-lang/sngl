@@ -10,6 +10,6 @@ unit Len {
     pt(3) // ERROR(parse) "a unit's suffix is a name, or a name = its factor"
 }
 
-ui.window {
+ui.app {
     ui.text(value="")
 }

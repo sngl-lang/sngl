@@ -38,7 +38,7 @@ The core language is deliberately small. Two bodies of functionality live
   library is not privileged by the grammar. This manual references standard
   library entities by example but does not define them. A few library
   declarations stand for a construct the compiler itself implements —
-  `ui.window`, `output`, `effect`, `context`, `boundary`, and the tree
+  `ui.window`, `ui.app`, `effect`, `context`, `boundary`, and the tree
   families — and are recognized by a `#[builtin]` mark rather than by name.
   This manual specifies those constructs by the role they play.
 - **Platform and language plugins** — the code generators that lower checked
@@ -177,7 +177,7 @@ The following words are reserved and may not be used as identifiers:
 
 `break` `component` `const` `continue` `else` `enum` `for` `func` `if` `import` `match` `return` `struct` `unit` `var`
 
-`true`, `false` and `null` are **predeclared identifiers**, not keywords, and may be shadowed by user declarations. Every other name a program uses without importing it — `int`, `string`, `list`, `output`, `effect`, `boundary` — is declared in `sngl:builtin`.
+`true`, `false` and `null` are **predeclared identifiers**, not keywords, and may be shadowed by user declarations. Every other name a program uses without importing it — `int`, `string`, `list`, `effect`, `boundary` — is declared in `sngl:builtin`.
 
 <!-- END GENERATED: keywords -->
 
@@ -405,10 +405,10 @@ StmtBlock = "{" { [ "/-" ] { MacroAttr } Stmt [ ";" ] } "}"
 <!-- END GENERATED: grammar-document -->
 
 The top level admits the same statement forms as a block (see
-[Statements](#statements)); in practice a file consists of imports, an
-`output` directive, type declarations (`struct`, `enum`, `unit`), `const` and
-`var` declarations, `func` declarations, component declarations, and the root
-nodes of the program — its `ui.window`s. Declaration order is not significant
+[Statements](#statements)); in practice a file consists of imports, type
+declarations (`struct`, `enum`, `unit`), `const` and `var` declarations, `func`
+declarations, component declarations, and the roots of the program — a
+`ui.app`, or the artifacts it builds. Declaration order is not significant
 (see [Declarations and scope](#declarations-and-scope)). An `import` may be
 written only at the root of a file. What a file's root nodes may be, and what
 makes a package a program, is described under [Programs](#programs).
@@ -1041,18 +1041,19 @@ Apart from `bool`, everything predeclared is an ordinary declaration
 in `sngl:builtin`: the scalar and collection types (`int`, `float`, `string`,
 `color`, `list`, `map`, `option`, `ref`, `iter`) with their methods; the
 constraint `any`; the constants
-`true`, `false`, `null`, `PLATFORM` and `LANGUAGE`; the `platform` and
-`language` target-identity types; the `error` type; and the compiler's node
-constructs `output`, `effect`, `context` and `boundary`. That package is in
+`true`, `false` and `null`; the compile-time context
+`host`; the `platform` target-identity type; the `error` type; and the compiler's node
+constructs `effect`, `context` and `boundary`. That package is in
 scope in every file implicitly and cannot be imported explicitly; it is the
 only implicit import in the language.
 
-`PLATFORM` and `LANGUAGE` name the target a build is producing. Their types are
-`platform` and `language`, which have no literal: a value of one is the
-build-target node a target's own package declares, read as a value, so a
+`host` is the platform showing the part of the tree that reads it, a
+[compile-time context](#contexts): at the root it is the platform a build is producing. Its type is
+`platform`, which has no literal: a value of it is the
+node a platform's own package declares, read as a value, so a
 platform is compared as
-`PLATFORM == html.platform` (after `import html "sngl:platform/html"`), and
-`PLATFORM == "html"` is a type error. The comparison folds at build time and
+`host == html.platform` (after `import html "sngl:platform/html"`), and
+`host == "html"` is a type error. The comparison folds at build time and
 the branch not taken is removed. See
 [Target-dependent code](#target-dependent-code).
 
@@ -1069,7 +1070,7 @@ under `lib/` is one package, `lib/<path>` being `sngl:<path>`:
 | `sngl:ui/draw`      | `canvas` and the 2D `shape` family it hosts                                                        |
 | `sngl:ui/markup`    | inline rich text: the `span` family, `richText`, and the block components a document is written in |
 | `sngl:ui/markup/md` | the vocabulary of the `md:` scheme, such as the `order` mark                                       |
-| `sngl:build`        | the `language` and `platform` families an `output` directive holds                                 |
+| `sngl:build`        | the families a root and an artifact hold, the `platform` identity type, and `build.opt`            |
 | `sngl:x/gen`        | what a target package says about what it generates                                                 |
 | `sngl:x/gen/cache`  | what a generated file records it was generated from                                                |
 | `sngl:time`         | `date`, `time`, `datetime`, `duration`, `timer`                                                    |
@@ -1090,7 +1091,7 @@ segment, and its members are written qualified:
 import ui "sngl:ui"
 import draw "sngl:ui/draw"
 
-ui.window(title="Shapes") {
+ui.app(title="Shapes") {
     draw.canvas(width=100px, height=100px) {
         draw.circle(cx=50, cy=50, r=20)
     }
@@ -1208,7 +1209,7 @@ A `const` declaration binds an immutable name. Its initializer must be a
 *constant expression*: a literal (including a list, map or struct literal whose
 elements are constant), an enum member, an operator applied to constant
 operands, a primitive conversion, a reference to another constant, one of the
-predeclared constants `true`, `false`, `null`, `PLATFORM`, `LANGUAGE`, or a
+predeclared constants `true`, `false`, `null`, or a
 call to a [const function](#const-functions) with constant arguments. A constant initializer may not reference a variable, an ordinary
 function, or a context. Constants may refer to one another in any source order.
 Assigning to a constant is an error.
@@ -1831,7 +1832,7 @@ The condition must be `bool`; a parameterless `bool`-returning
 computed is called implicitly. The `if` body and the optional `else` body are
 each their own scope; `else if` chains without nesting braces.
 
-A comparison of `PLATFORM` or `LANGUAGE` against a target identity folds at
+A comparison of `host` against a platform identity folds at
 build time, so the branch not taken is removed rather than tested at run time
 (see [Target-dependent code](#target-dependent-code)).
 
@@ -2277,7 +2278,7 @@ component card(header component, content ...component) ui.node {
     }
 }
 
-ui.window {
+ui.app {
     card {
         component header {
             ui.text(value="Title")
@@ -2412,7 +2413,7 @@ with. An effect declaring neither handler brackets nothing and is an error.
 ```sngl
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     var room = "lobby"
     var log = ""
 
@@ -2447,7 +2448,7 @@ loop variable bound by copy is refused: nothing writes it.
 ```sngl
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     var todos list[string] = []
     var saved = 0
 
@@ -2484,7 +2485,7 @@ component badge() ui.node {
     ui.text(value="theme: {theme}")
 }
 
-ui.window {
+ui.app {
     badge()
     theme("dark") {
         badge()
@@ -2541,7 +2542,7 @@ required — a boundary with neither would catch an error and do nothing with it
 ```sngl
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     var last = ""
 
     boundary(@error(e) {
@@ -2737,7 +2738,7 @@ component menu(items ...component item) ui.node {
     items
 }
 
-ui.window {
+ui.app {
     menu {
         entry(label="Open")
         entry(label="Save")
@@ -2817,7 +2818,7 @@ component shop ui.node {
     })
 }
 
-ui.window {
+ui.app {
     shop()
 }
 ```
@@ -2896,7 +2897,7 @@ component art ui.node {
     }
 }
 
-ui.window {
+ui.app {
     art()
 }
 ```
@@ -2908,35 +2909,159 @@ body renders nothing is a library, which may be type-checked but has nothing to
 run.
 
 The package body — the statements at the root of its files — is a slot that
-accepts the `root` family, whose members are `ui.window`, a component whose
-return position is `root`, and the `output` directive. A `ui.node` written at
-the root of a file is therefore a family error, while an `if` or `for` there is
-not a node and may hold windows. A window is an ordinary component of
-`sngl:ui`, which each target implements. There is
-no entry-point function or component: a component named `main` is an ordinary
-component. A component whose return position is `root` renders windows, and
-they reach the program when something at the root instantiates it.
+accepts the `root` family, whose members say what a build writes out:
+`sngl:ui`'s `app`, the artifacts a target's package declares, and a component
+whose return position is `root`. A `ui.node` written at the root of a file is
+therefore a family error, and so is a `ui.window`, which is held by an app's
+platform or by a host. An `if` or `for` at the root is not a node and may hold
+roots. There is no entry-point function or component: a component named `main`
+is an ordinary component.
 
 ```sngl
 import ui "sngl:ui"
 
-ui.window #home(title="Home") {
+ui.app(name="counter", title="Counter") {
     var count = 0
     ui.button(text="Clicked {count} times", @click {
         count++
     })
 }
+```
 
-ui.window #about(title="About") {
-    ui.text(value="A two-window program.")
+A root is permitted only in the program's own package: a package another
+imports offers what it draws as components.
+
+### The generic root
+
+`sngl:ui`'s `app` is a root that names no target: a whole application,
+written once.
+
+```sngl
+import ui "sngl:ui"
+
+ui.app #counter(name="counter", title="Counter") {
+    Counter()
 }
 
-output {
-    none {
-        html()
+component Counter ui.node {
+    var count = 0
+    ui.button("Add {count}", @click { count += 1 })
+}
+```
+
+Its content is the content of one window, members of `node`. Every platform
+overrides it as the artifact that platform builds, the host that runs in it
+and that window, so a build of one is for the platform `--platform` names, in
+the language the platform's override chooses. There is no default platform: a build that names none is an
+error listing them. `name`, `icon`, `description`, `version`, `id` and `color`
+are constant and are the artifact's options of those names where the platform
+has them; `title`, `canGoBack`, `@back`, `@key` and `@error` are the window's.
+It has no option of one platform's, no second window and no second language:
+a program that wants any of them writes the artifact and the host.
+
+### Artifacts and hosts
+
+A root of a file may instead say what a build writes out. An **artifact** is
+a member of `root` a target's package declares: `go.main` and `c.main`,
+an executable, hold a host; `android.app` and `html.site` are artifact and
+host in one. A **host** is a member of `sngl:build`'s `program` family that
+runs inside an artifact and shows the program's surfaces: `gtk4.app`,
+`fyne.app`, `win32.app`, `bubbletea.program` and `html.server`. What a host
+holds is a member of `sngl:ui`'s `surface` family: a `ui.window`, or a
+component of the program's that renders windows and holds the state they
+share.
+
+```sngl
+import go "sngl:language/go"
+import gtk4 "sngl:platform/gtk4"
+import html "sngl:platform/html"
+import ui "sngl:ui"
+
+go.main #desktop(name="counter") {
+    gtk4.app {
+        Counter()
     }
-    go {
-        bubbletea()
+}
+
+html.site #web {
+    Counter()
+}
+
+component Counter ui.surface {
+    var count = 0
+    ui.window(title="Count {count}") {
+        ui.button("Add", @click { count += 1 })
+    }
+}
+```
+
+Each artifact is a target of the package, built from what its host holds and
+nothing another root does. An artifact and a host are named through an import
+of the package that declares them, and their props are that target's build
+options: every value is constant, since a root is read before the program
+runs. An artifact holds one host; a
+host written at the root of a file, a window written in an artifact and a
+widget written in a host are each a tree-membership error. An artifact's
+`#id` names it on the command line: `--target desktop,web` builds the roots
+named, and a build naming none builds every one.
+
+A build of an artifact is a program, written with its entry whichever command
+builds it: a `go.main` is `package main` and has its `func main()`. Go that
+a program of its own links is a `go.library` instead, which names its
+`package` and has no entry.
+
+```sngl
+import bubbletea "sngl:platform/bubbletea"
+import go "sngl:language/go"
+import ui "sngl:ui"
+
+go.library #lib(package="widgets") {
+    bubbletea.program {
+        ui.window {
+            ui.text(value="linked")
+        }
+    }
+}
+```
+
+A host that declares the event may take `@run(args, run)`, which
+wraps the process start: the handler is called with the command line and a
+`run` that presents the windows and runs the event loop, and the process ends
+when the handler returns. The tree is built before the handler runs, so a
+write it makes is state the windows show. A handler that never calls `run`
+runs the loop with no window presented. The application tears down before
+`run` returns (see *Owned values*), and a second call of `run` is an error.
+gtk4 and fyne declare the event.
+
+### Windows and surfaces
+
+A window is an ordinary component of `sngl:ui`, a member of its `surface`
+family, which each target implements. A component whose return position is
+`ui.surface` renders windows, holds the state they share, and is held where a
+window is.
+
+```sngl
+import bubbletea "sngl:platform/bubbletea"
+import go "sngl:language/go"
+import ui "sngl:ui"
+
+component Shell ui.surface {
+    var count = 0
+
+    ui.window #home(title="Home") {
+        ui.button(text="Clicked {count} times", @click {
+            count++
+        })
+    }
+
+    ui.window #about(title="About") {
+        ui.text(value="A two-window program.")
+    }
+}
+
+go.main {
+    bubbletea.program {
+        Shell
     }
 }
 ```
@@ -2961,36 +3086,12 @@ keeps for itself is not reported.
 
 A window's body is its content; state it declares belongs to what holds the
 window (see [State and derivation](#state-and-derivation)). A node's `#id` at
-the root of a file is the package's: every root statement, function and
-component body reaches it, a window's body hoists its ids as any node's does,
-and a second declaration of the name in the package is an error. Where several
+the root of a file -- a root's own -- is the package's: every root statement,
+function and component body reaches it, and a second declaration of the name
+in the package is an error. A window's body hoists its ids as any node's does. Where several
 windows read one package-level variable, whether they share one value or each
 get a copy is the target's: windows that are one process share it, windows
 that are separate documents copy it.
-
-### The output directive
-
-`output` says what a package compiles to. It is written at the root of a file,
-at most once per package, and its contents are an ordinary component tree:
-`output` hosts language nodes and a language node hosts platform nodes, each
-declared by that target's own package (`go`, `js`, `kotlin`, `none`; `html`,
-`bubbletea`, `fyne`, `gtk4`, `android`, `none`). A target node needs no
-import: inside the directive it is resolved against the registered targets, so
-a misspelled one is an unresolved name. Build options are the props of the
-node they belong to — `output(name = …)` for options every target shares,
-`go(goVersion = …)` for a language's, `html(minify = …)` for a platform's — and
-every value in the tree must be constant, since the directive is read before
-the program runs. A build that names its targets on the command line ignores
-the directive.
-
-A platform node that declares the event may take `@run(args, run)`, which
-wraps the process start: the handler is called with the command line and a
-`run` that presents the windows and runs the event loop, and the process ends
-when the handler returns. The tree is built before the handler runs, so a
-write it makes is state the windows show. A handler that never calls `run`
-runs the loop with no window presented. The application tears down before
-`run` returns (see *Owned values*), and a second call of `run` is an error.
-gtk4 and fyne declare the event.
 
 ## Modules
 
@@ -2999,6 +3100,28 @@ in one directory; all of its files share a single top-level namespace and are
 checked together as one unit. A name declared in any file of a package is
 visible throughout the package, and declaring the same top-level name twice
 within a package is an error.
+
+### Build options
+
+A const of the package marked `#[build.opt]` (`sngl:build`) is a **build
+option**: the command line may give its value, and the declaration's own is the
+default.
+
+```
+import build "sngl:build"
+
+enum Env { dev, stg, prod }
+
+#[build.opt]
+const env = Env.dev
+```
+
+`--opt env=prod` builds with `env` as `Env.prod`. The value is checked against
+the const's type, which must be one a command line can write: a bool, a number,
+a string, or an enum whose members hold no payload, written by the member's
+name. A build option must have a default, and is declared at the root of a
+file, not in a body. Everywhere it is read it is a const like any other, so a
+branch on one folds at build time and the arm not taken is removed.
 
 ### Imports
 
@@ -3066,10 +3189,10 @@ scheme import are namespaced exactly like directory imports.
 A program is written once for every target, and says where it differs in two
 ways.
 
-**A comparison against the target identity.** `PLATFORM` and `LANGUAGE` hold
-the target a build produces. Each target's package declares its build-target
-node, named for its tier — `html.platform`, `go.language` — and a comparison
-against one folds at build time, removing the branch not taken:
+**A comparison against the platform identity.** `host` is the platform showing
+this part of the tree. Each platform's package declares its identity,
+`html.platform`, and a comparison against one folds at build time, removing the
+branch not taken:
 
 <!-- SNGL-component -->
 
@@ -3077,7 +3200,7 @@ against one folds at build time, removing the branch not taken:
 import html "sngl:platform/html"
 import ui "sngl:ui"
 
-if PLATFORM == html.platform {
+if host == html.platform {
     ui.text(value="Running in a browser")
 } else {
     ui.text(value="Running natively")
@@ -3104,7 +3227,7 @@ component badge[html.platform](label) {
     }
 }
 
-ui.window {
+ui.app {
     badge(label=greeting())
 }
 ```
@@ -3152,7 +3275,7 @@ func dial.change[none.platform](to) {
     change(to)
 }
 
-ui.window {
+ui.app {
     dial(value=0)
 }
 ```
@@ -3188,7 +3311,7 @@ The contract has these observable facts:
   manual; they do not change what a well-formed program means.
 - **Target packages contribute names.** Each platform and language serves a
   package of declarations reachable through a `sngl:platform/…` or
-  `sngl:language/…` import: its node in the `output` tree, which is also its
+  `sngl:language/…` import: its artifacts and hosts, a platform's
   identity, its raw elements (for example HTML tags), and its overrides of library
   components.
 - **Some targets restrict programs.** A platform may support only certain

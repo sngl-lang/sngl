@@ -90,7 +90,7 @@ func testIt(t Test, c main) {
     t.assert(c.loop.asked.value == "full")
 }
 
-window {
+app {
     main
 }
 -- entry.sngl --
@@ -147,7 +147,7 @@ func testIt(t Test, c main) {
     t.assert(c.g.forwarded.asked.value == "full")
 }
 
-window {
+app {
     main
 }
 -- testrun/android/kotlin/entry.sngl/main/1 --

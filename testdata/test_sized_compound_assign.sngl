@@ -31,5 +31,5 @@ func testUint32CompoundAdd(t Test, c compound) {
     t.assert(x == 3705032704)
 }
 
-ui.window {
+ui.app {
 }

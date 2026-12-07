@@ -6,32 +6,29 @@ snglFlexShare, since a slot's content is composed where the slot is invoked.
 Before, a `flex` child there read the screen's share, fillMaxSize, and filled
 it. `cmd/sngl/testdata/android_flex_written_column_runs.txt` runs both.
 -- app.sngl --
+import android "sngl:platform/android"
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
 
-output {
-    kotlin {
-        android
-    }
-}
-
 var details = true
 
-if details {
-    ui.window(title="Flex") {
-        ui.text(value="top")
-        nav.stack #pages {
-            nav.page #home(href="/", title="Home") {
-                ui.text(value="head")
-                ui.scroll(style={flex=1}) {
-                    ui.text(value="page grows")
+android.app {
+    if details {
+        ui.window(title="Flex") {
+            ui.text(value="top")
+            nav.stack #pages {
+                nav.page #home(href="/", title="Home") {
+                    ui.text(value="head")
+                    ui.scroll(style={flex=1}) {
+                        ui.text(value="page grows")
+                    }
                 }
             }
+            ui.scroll(style={flex=1}) {
+                ui.text(value="window grows")
+            }
+            ui.text(value="bottom")
         }
-        ui.scroll(style={flex=1}) {
-            ui.text(value="window grows")
-        }
-        ui.text(value="bottom")
     }
 }
 -- out/kotlin/android/MainScreen.kt --

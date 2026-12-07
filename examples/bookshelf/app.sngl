@@ -3,17 +3,6 @@ import books "sql:./db/queries.sql"
 import time "sngl:time"
 import ui "sngl:ui"
 
-output(name="Bookshelf", description="A reading list kept in SQLite.") {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-}
-
 // The shelf's file: under the app's own database directory on android, the
 // working directory everywhere else.
 const file = "bookshelf.db"
@@ -75,7 +64,7 @@ component shelf ui.node {
 
 // The shelf, once the schema is in its file: each statement may find it
 // already done.
-ui.window(title="Bookshelf") {
+ui.app(name="Bookshelf", description="A reading list kept in SQLite.", title="Bookshelf") {
     var ready = false
     var problem = ""
     books.source(file) {

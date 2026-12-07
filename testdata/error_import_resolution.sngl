@@ -16,6 +16,6 @@ const async = 1 // ERROR(check) "\"async\" is already bound at file scope by an 
 
 func lifetimeID(l async.Lifetime) => l._id // ERROR(check) "Lifetime._id is unexported and cannot be used outside its package"
 
-ui.window {
+ui.app {
     ui.text(value="a")
 }

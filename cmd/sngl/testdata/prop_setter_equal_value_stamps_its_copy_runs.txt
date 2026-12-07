@@ -13,22 +13,25 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=win32 --language=go app.sngl
+sngl test --platform=win32 app.sngl
 stdout 'ok   1 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import "sngl:test"
 
@@ -60,8 +63,24 @@ func testEveryCopyIsReachedAfterARender(t test.Test, c page) {
     t.assert(c.spriteLabel[2] != null && c.spriteLabel[2].value == "c")
 }
 
-ui.window {
+ui.app {
     page()
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page()
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            page()
+        }
+    }
 }
 -- testrun/fyne/go/app.sngl/page/1 --
 sha256:2da9a851816ef32015df51bb44902cb9
@@ -74,7 +93,7 @@ sha256:2da9a851816ef32015df51bb44902cb9
   ]
 }
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:addaddbbde146228347d9b950599294f
+sha256:48a7e12fba7505a92dff203e9529aa1a
 {
   "results": [
     {
@@ -84,7 +103,7 @@ sha256:addaddbbde146228347d9b950599294f
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:61bf406f22386d05ae3d519648a4216f
+sha256:2baece2a4146c42b8cf1df25793248ba
 {
   "results": [
     {

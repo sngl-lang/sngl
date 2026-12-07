@@ -154,7 +154,7 @@ func testToggled(t test.Test, c main) {
     t.snapshot("toggled")
 }
 
-ui.window {
+ui.app {
     main
 }
 -- shown.sngl --
@@ -201,7 +201,7 @@ func testToggled(t test.Test, c main) {
     t.snapshot("toggled")
 }
 
-ui.window {
+ui.app {
     main
 }
 -- page.sngl --
@@ -252,7 +252,7 @@ func testTheRowsText(t test.Test, c main) {
     t.assert(browser.text(c.rows[0].line) == "a false")
 }
 
-ui.window {
+ui.app {
     main
 }
 -- rec.sngl --
@@ -284,7 +284,7 @@ func testMarked(t test.Test, c main) {
     t.snapshot("marked")
 }
 
-ui.window {
+ui.app {
     main
 }
 -- rec_marked.sngl --
@@ -313,7 +313,7 @@ func testMarked(t test.Test, c main) {
     t.snapshot("marked")
 }
 
-ui.window {
+ui.app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --

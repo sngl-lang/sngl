@@ -9,7 +9,7 @@ var text = ""
 var changes = 0
 var order = ""
 
-ui.window {
+ui.app {
     ui.vbox {
         ui.input #field(:value=text, @change(v) {
             changes += 1

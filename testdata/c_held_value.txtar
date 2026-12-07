@@ -1,4 +1,4 @@
-A value C holds, through sngl:x/c's held: a parameter written `c.held[T]`
+A value C holds, through sngl:language/c's held: a parameter written `c.held[T]`
 hands C the context a closure's crossing would, finding a copy of the value
 in cbind's registry until C calls the release the `#[c.release]` parameter
 is handed, and a result written `option[c.held[T]]` finds it again, null
@@ -9,17 +9,13 @@ another, which C lets the old one go for, as GLib's g_object_set_data_full
 does. `forget` releases key 2 but leaves C answering its stale pointer,
 which finds nothing. The test runs it.
 
+targets bubbletea
+
 -- app.sngl --
 import ui "sngl:ui"
-import c "sngl:x/c"
+import c "sngl:language/c"
 import go "sngl:language/go"
 import test "sngl:test"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 c.link(include="held.h", sources=["held.c", "held.h"])
 
@@ -58,7 +54,7 @@ component main ui.node {
     })
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     main()
 }
 

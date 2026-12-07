@@ -31,7 +31,7 @@ component shell node {
 
 var caught = "none"
 
-window #home(title="t") {
+app(title="t") {
     boundary(@error(e) {
         caught = "window: " + e.message
     }) {

@@ -5,7 +5,7 @@ field, in and back, by value, by ref and by ref through an integer typedef
 nested struct holding a string keeps it, as its holder would.
 
 -- app.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 c.link(include="stdio.h", system=true)
 

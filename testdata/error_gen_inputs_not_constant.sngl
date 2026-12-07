@@ -9,6 +9,6 @@ cache.inputs {
     cache.absent(path=where) // ERROR(check) "prop \"path\" of absent is const: \"where\" is a var"
 }
 
-ui.window {
+ui.app {
     ui.text(value="hi")
 }

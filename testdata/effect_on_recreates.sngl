@@ -52,6 +52,6 @@ func testEveryChangeIsItsOwnLifetime(t Test, c main) {
     t.assert(c.out.value == "mount,unmount,mount,unmount,mount")
 }
 
-window {
+app {
     main
 }

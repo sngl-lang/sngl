@@ -14,14 +14,13 @@ import (
 func TestComponentNonConstPropReactivity(t *testing.T) {
 	src := `
 import . "sngl:ui"
-output { none { html() } }
 component Stat(label = "", value = 0) node {
     vbox {
         text(value=label)
         text(value=string(value))
     }
 }
-window {
+app {
     var posts = 12
     vbox {
         Stat(label="Posts", value=posts)

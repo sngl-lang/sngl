@@ -16,10 +16,10 @@ cp $SNGL_ROOT/testdata/test_sized_option_literal.sngl option
 sngl test --platform=html ./...
 stdout '^ok +25 tests, 0 failures$'
 
-sngl test --platform=android --language=kotlin ./...
+sngl test --platform=android ./...
 stdout '^ok +25 tests, 0 failures$'
 
-sngl test --platform=bubbletea --language=go option
+sngl test --platform=bubbletea option
 stdout '^ok +3 tests, 0 failures$'
 -- testrun/android/kotlin/test_sized_compound_assign.sngl/compound/1 --
 sha256:561c430898661853862e6c6da7e4a909

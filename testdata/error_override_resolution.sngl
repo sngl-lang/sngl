@@ -94,7 +94,7 @@ func knob.turn[go.language](by) int { // ERROR(check) "override \"knob.turn\" of
     return 1
 }
 
-ui.window {
+ui.app {
     mybox(name=label(1) + upper("a"))
     knob()
 }

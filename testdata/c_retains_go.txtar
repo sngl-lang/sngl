@@ -3,18 +3,14 @@ around the call: each click stores it in an option cell the component holds
 and releases what the cell held before. On Go, an option of a struct is a
 pointer, so storing the value boxes it. The test runs it.
 
+targets bubbletea
+
 -- app.sngl --
 import ui "sngl:ui"
-import c "sngl:x/c"
+import c "sngl:language/c"
 import go "sngl:language/go"
 import macro "sngl:macro"
 import test "sngl:test"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 c.link(include="view.h", sources=["view.c", "view.h"])
 
@@ -49,7 +45,7 @@ component main ui.node {
     })
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     main()
 }
 

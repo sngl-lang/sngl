@@ -14,20 +14,17 @@ literal comes back as `Node(value = "", label = "")` -- a result that is not
 deny out/go/bubbletea/model.go `: ""` -- no field here is an empty string; that spelling is the literal-only fallback
 deny out/kotlin/android/MainScreen.kt `Node\([^)\n]*= ""` -- same fallback, in the constructor call Kotlin spells the literal as
 
+targets bubbletea android
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    go { bubbletea }
-    kotlin { android }
-}
 
 struct Node {
     value int = 0
     label string = ""
 }
 
-window {
+app {
     var (
         first = Node{value=1, label="one"}
         second = Node{value=first.value, label=first.label}

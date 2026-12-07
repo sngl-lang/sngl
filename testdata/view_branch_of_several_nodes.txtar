@@ -15,24 +15,13 @@ bubbletea's focus order writes for a loop of buttons over `seq.count`.
 The run records are the assertion: every target builds and the test passes.
 
 deny out/go/bubbletea/model.go `for i := range` -- nothing reads i
+
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
 import seq "sngl:seq"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 component Counter(label string) node {
     var n = 0
@@ -73,7 +62,7 @@ func testCount(t Test, c main) {
     t.assert(c.count() == 3)
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

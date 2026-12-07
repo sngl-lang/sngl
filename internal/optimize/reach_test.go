@@ -45,7 +45,7 @@ component %[1]sOv[html.platform] {
 		"main.sngl": &fstest.MapFile{Data: []byte(`import ui "sngl:ui"
 import "lib"
 
-ui.window {
+ui.app {
     lib.Used()
     lib.UsedOv()
 }
@@ -118,7 +118,7 @@ ui.window {
 func TestSpecializationReadsTheCopysRecord(t *testing.T) {
 	fsys := fstest.MapFS{"main.sngl": &fstest.MapFile{Data: []byte(`import ui "sngl:ui"
 
-ui.window {
+ui.app {
     ui.text(value="hi")
 }
 `)}}
@@ -164,7 +164,7 @@ ui.window {
 func TestCopySharesWhatTheBuildDoesNotReach(t *testing.T) {
 	fsys := fstest.MapFS{"main.sngl": &fstest.MapFile{Data: []byte(`import ui "sngl:ui"
 
-ui.window {
+ui.app {
     ui.text(value="hi")
 }
 `)}}

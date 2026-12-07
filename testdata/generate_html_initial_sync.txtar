@@ -9,17 +9,17 @@ gets a per-prop updater function of its own:
 
 deny out/none/html/index.html `\$u__n0_text` -- an init-only binding has no per-prop updater; its write is inlined into __sngl_init
 
+targets html
+
 -- app.sngl --
 import . "sngl:ui"
-
-output { none { html } }
 
 component main node {
     var name = "World"
     text(value=name)
 }
 
-window {
+app {
     main
 }
 -- out/none/html/index.html --

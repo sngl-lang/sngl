@@ -4,17 +4,12 @@ cannot raise to the site, so there is no one instance's method to call. The
 refusal was a plain error rather than an ir.Declined, and bubbletea panicked
 in Go codegen on a ternary instead.
 
-declines: main.sngl:28:17: `hit.reset()` calls a method of the node
+declines: main.sngl:21:17: `hit.reset()` calls a method of the node
+
+targets bubbletea fyne
 
 -- main.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        fyne
-        bubbletea
-    }
-}
 
 component counter ui.node {
     var n = 0
@@ -40,6 +35,6 @@ component badge ui.node {
     }
 }
 
-ui.window {
+ui.app {
     badge
 }

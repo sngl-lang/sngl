@@ -21,23 +21,12 @@ through the card's id, which is on the card's box rather than on the `›`.
 The cards under the loop are reached a copy at a time, `c.row[1]`.
 
 deny out/kotlin/android/app/src/main/java/test/sngl/app/MainScreen.kt `Card\(onClick = [^)]*\{\s*\}` -- the plain card is not made clickable
+
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import ui "sngl:ui"
 import "sngl:test"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    none {
-        html
-    }
-    kotlin {
-        android
-    }
-}
 
 component main ui.node {
     var opened = ""
@@ -63,7 +52,7 @@ func testClickOpens(t test.Test, c main) {
     t.assert(c.opened == "one")
 }
 
-ui.window {
+ui.app {
     main
 }
 -- out/go/bubbletea/model.go --

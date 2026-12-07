@@ -72,7 +72,7 @@ func (c *checker) checkCAlias(a *ir.Alias, pos ast.Pos) {
 // saying something of its own is refused, but a C function's parameter
 // written with one crosses as the C typedef `#[c.native]` names (Param.CAlias).
 var aliasMarks = map[markKey]bool{
-	{"x/c", "native"}:             true,
+	{"language/c", "native"}:      true,
 	{"internal/marks", "builtin"}: true,
 }
 

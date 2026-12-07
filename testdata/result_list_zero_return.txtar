@@ -6,16 +6,12 @@ and an empty list came back untyped: Go wrote `[]any{}` where a
 
 deny out/go/bubbletea/model.go `\[\]any\{\}` -- the zero list keeps its element type
 
+targets bubbletea
+
 -- app.sngl --
 import async "sngl:async"
 import json "sngl:json"
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 func names(r async.Result[string]) async.Result[list[string]] {
     match var got = r {
@@ -46,7 +42,7 @@ component main ui.node {
     ui.text(value="{n}")
 }
 
-ui.window {
+ui.app {
     main
 }
 -- out/go/bubbletea/model.go --

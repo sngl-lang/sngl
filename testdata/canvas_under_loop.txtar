@@ -12,20 +12,13 @@ writes the page's state.
 
 deny out/go/fyne/model.go `func \(m \*Model\) _canvasDraw` -- the drawing belongs to the copy's record
 deny out/go/gtk4/main.go `func \(m \*Model\) _canvasDraw` -- as above: the paint closure is connected in the copy's `__canvas0__new`
+
+targets fyne gtk4 html
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
 import draw "sngl:ui/draw"
-
-output {
-    go {
-        fyne
-        gtk4
-    }
-    none {
-        html
-    }
-}
 
 component main node {
     var rs = [4.0, 8.0]
@@ -54,7 +47,7 @@ func testGrows(t Test, c main) {
     t.assert(c.rs.length == 3)
 }
 
-window {
+app {
     main
 }
 -- out/go/fyne/model.go --

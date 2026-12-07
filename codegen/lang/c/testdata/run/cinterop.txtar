@@ -4,7 +4,7 @@ overwriting the C function's buffer changes nothing already read, and a
 bool one returns is its `int`, nonzero for true.
 
 -- app.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 c.link(include="stdio.h", system=true)
 

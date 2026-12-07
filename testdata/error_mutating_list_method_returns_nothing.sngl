@@ -64,6 +64,6 @@ component main node {
     text(value=string(n))
 }
 
-window {
+app {
     main
 }

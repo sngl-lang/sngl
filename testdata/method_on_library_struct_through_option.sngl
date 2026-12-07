@@ -6,6 +6,6 @@ func Point.sum(p Point) => p.x + p.y
 
 func total(p option[Point]) => p.sum()
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value="{total(Point{x=1.0, y=2.0})}")
 }

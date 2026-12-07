@@ -11,16 +11,12 @@ renders the slot into it: on gtk4 the scroll is handed to the runtime's
 (cmd/sngl/testdata/render_slot_container_runs.txt).
 
 deny out/go/fyne/model.go `__renderSlot\d+\(m\.__n1\)` -- the scroll is not the slot's container
+
+targets fyne gtk4
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        fyne
-        gtk4
-    }
-}
 
 component main node {
     var on = true
@@ -41,7 +37,7 @@ func testFlip(t Test, c main) {
     t.assert(c.on)
 }
 
-window {
+app {
     main
 }
 -- out/go/fyne/model.go --

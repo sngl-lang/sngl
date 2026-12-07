@@ -21,15 +21,11 @@ it is where the generated output belongs.
 
 deny out/none/html/index.html `>base<` -- the override replaces the declaration's own body; both rendering would mean the specialization never happened
 
+targets html
+
 -- app.sngl --
 import ui "sngl:ui"
 import "sngl:platform/html"
-
-output {
-    none {
-        html
-    }
-}
 
 component thing ui.node {
     ui.text(value="base")
@@ -57,7 +53,7 @@ component main ui.node {
     thing()
 }
 
-ui.window {
+ui.app {
     main
 }
 -- out/none/html/index.html --

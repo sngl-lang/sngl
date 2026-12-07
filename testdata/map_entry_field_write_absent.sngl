@@ -28,6 +28,6 @@ func testAFieldWriteMakesTheEntry(t test.Test) {
     t.assert(nodes[3].hits == 4)
 }
 
-ui.window {
+ui.app {
     page
 }

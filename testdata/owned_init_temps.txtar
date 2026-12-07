@@ -11,21 +11,11 @@ ahead of every pass.
 
 deny * `size\(open\(` -- an initializer's temp is bound to a var of its own, never left inline
 
+targets gtk4 html android
+
 -- app.sngl --
 import ui "sngl:ui"
 import macro "sngl:macro"
-
-output {
-    go {
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 #[macro.owned(close)]
 struct file {
@@ -51,7 +41,7 @@ component sized(fd int = 1) ui.node {
 var seed = 4
 var total = size(open(seed))
 
-ui.window(title="t") {
+ui.app(title="t") {
     sized
     ui.text(value="{total}")
 }

@@ -22,20 +22,10 @@ bodies take what they need as a parameter.
 
 deny * `\bmark` -- a nested func is emitted under the body that wrote it (step__mark, reset__mark) and never under the name that body scoped: an identifier *starting* `mark` is one of the two declarations having taken the other's name
 
+targets bubbletea html android
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-    none {
-        html
-    }
-    kotlin {
-        android
-    }
-}
 
 component main node {
     var n int = 0
@@ -66,7 +56,7 @@ component main node {
     })
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

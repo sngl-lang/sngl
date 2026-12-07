@@ -9,6 +9,6 @@ import . "sngl:ui"
 #[macro.unusable("functions returning multiple values are not supported")]
 func MultiReturn()
 
-window {
+app {
     button(text="go", @click { MultiReturn() }) // ERROR(check) "cannot be used: functions returning multiple values"
 }

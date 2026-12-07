@@ -1,7 +1,7 @@
 // A c.link's sources are C files beside the file writing it, which each
 // language compiles into the program: a C file or a header, never one above
 // the package.
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 c.link(include="a.h", sources=["../escape.c"]) // ERROR(check) "c.link source \"../escape.c\": a source sits beside the file naming it, or below it"
 

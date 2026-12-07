@@ -3,17 +3,13 @@ know which boundary its instance sits under. The refusal was a plain error
 rather than an ir.Declined, so a program that checked clean failed as a
 compiler fault.
 
-declines: main.sngl:33:16: a raise in row cannot reach the
+declines: main.sngl:27:16: a raise in row cannot reach the
+
+targets html
 
 -- main.sngl --
 import seq "sngl:seq"
 import ui "sngl:ui"
-
-output {
-    none {
-        html
-    }
-}
 
 func check(s string) {
     if s.length == 0 {
@@ -44,6 +40,6 @@ component rows ui.node {
     ui.text(value=problem)
 }
 
-ui.window {
+ui.app {
     rows()
 }

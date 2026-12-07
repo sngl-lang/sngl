@@ -17,60 +17,63 @@ sngl test --platform=none state.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=html state.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=bubbletea --language=go state.sngl
+sngl test --platform=bubbletea state.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=fyne --language=go state.sngl
+sngl test --platform=fyne state.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=go state.sngl
+sngl test --platform=gtk4 state.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=c state.sngl
+sngl test --target cgtk4 state.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go state.sngl
+sngl test --platform=win32 state.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=c state.sngl
+sngl test --target cwin32 state.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=android --language=kotlin state.sngl
+sngl test --platform=android state.sngl
 stdout 'ok +1 tests, 0 failures'
 
 sngl test --platform=none cell.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=html cell.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=bubbletea --language=go cell.sngl
+sngl test --platform=bubbletea cell.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=fyne --language=go cell.sngl
+sngl test --platform=fyne cell.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=go cell.sngl
+sngl test --platform=gtk4 cell.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=c cell.sngl
+sngl test --target cgtk4 cell.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go cell.sngl
+sngl test --platform=win32 cell.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=c cell.sngl
+sngl test --target cwin32 cell.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=android --language=kotlin cell.sngl
+sngl test --platform=android cell.sngl
 stdout 'ok +1 tests, 0 failures'
 
 sngl test --platform=none inputs.sngl
 stdout 'ok +2 tests, 0 failures'
 sngl test --platform=html inputs.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=bubbletea --language=go inputs.sngl
+sngl test --platform=bubbletea inputs.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=fyne --language=go inputs.sngl
+sngl test --platform=fyne inputs.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=gtk4 --language=go inputs.sngl
+sngl test --platform=gtk4 inputs.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=gtk4 --language=c inputs.sngl
+sngl test --target cgtk4 inputs.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=win32 --language=go inputs.sngl
+sngl test --platform=win32 inputs.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=win32 --language=c inputs.sngl
+sngl test --target cwin32 inputs.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=android --language=kotlin inputs.sngl
+sngl test --platform=android inputs.sngl
 stdout 'ok +2 tests, 0 failures'
 
 -- state.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import test "sngl:test"
 
@@ -94,7 +97,7 @@ component pair ui.node {
     }
 }
 
-ui.window {
+ui.app {
     pair()
 }
 
@@ -103,7 +106,26 @@ func testOwn(t test.Test, c pair) {
     t.assert(c.one.out.value == "[1]")
     t.assert(c.two.out.value == "[0]")
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            pair()
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            pair()
+        }
+    }
+}
 -- cell.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import test "sngl:test"
 
@@ -121,7 +143,7 @@ component pair ui.node {
     }
 }
 
-ui.window {
+ui.app {
     pair()
 }
 
@@ -131,7 +153,26 @@ func testEachCopyReadsItsOwnCell(t test.Test, c pair) {
     t.assert(c.one.out.value == "[hi]")
     t.assert(c.two.out.value == "[]")
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            pair()
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            pair()
+        }
+    }
+}
 -- inputs.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import test "sngl:test"
 
@@ -148,7 +189,7 @@ component pair ui.node {
     }
 }
 
-ui.window {
+ui.app {
     pair()
 }
 
@@ -163,6 +204,22 @@ func testEachInputIsItsOwn(t test.Test, c pair) {
 func testOneInputIsTheTests(t test.Test, c field) {
     c.name.input("a")
     t.assert(c.name.value == "a")
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            pair()
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            pair()
+        }
+    }
 }
 -- testrun/android/kotlin/cell.sngl/pair/1 --
 sha256:236e79ce8a2b211009708ddf0c2d3044
@@ -285,7 +342,7 @@ sha256:7f53543e26382d2a2ef8c6535769964e
   ]
 }
 -- testrun/gtk4/c/cell.sngl/pair/1 --
-sha256:260fda93c7c01a4f28cd0014d742a979
+sha256:6182ffe2f72d535b770c2b9d1d173542
 {
   "results": [
     {
@@ -295,7 +352,7 @@ sha256:260fda93c7c01a4f28cd0014d742a979
   ]
 }
 -- testrun/gtk4/c/inputs.sngl/field/1 --
-sha256:9d2b6555422c591afbac285551b54faf
+sha256:74eda17717f67d6ff348924161a436d7
 {
   "results": [
     {
@@ -305,7 +362,7 @@ sha256:9d2b6555422c591afbac285551b54faf
   ]
 }
 -- testrun/gtk4/c/inputs.sngl/pair/1 --
-sha256:46196b8cb9e86b9b531d1829141dd6be
+sha256:e7424755b1f67997144b11e00115b341
 {
   "results": [
     {
@@ -315,7 +372,7 @@ sha256:46196b8cb9e86b9b531d1829141dd6be
   ]
 }
 -- testrun/gtk4/c/state.sngl/pair/1 --
-sha256:6feaf24de9402455c1ae85db46c3b318
+sha256:07f7df3bc76fc063006f6375871b3d38
 {
   "results": [
     {

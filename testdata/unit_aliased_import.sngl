@@ -36,6 +36,6 @@ func testAnAliasedUnitAddsByMagnitude(t Test, c main) {
     t.assert(c.oneMinute - 30s == 30s)
 }
 
-window {
+app {
     main
 }

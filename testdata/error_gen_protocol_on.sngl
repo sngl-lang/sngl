@@ -25,6 +25,6 @@ func ofString(w box, tap string) {}
 #[gen.protocol(on)] // ERROR(check) "#[gen.protocol(on)] declares the #[intrinsic] component it connects to, and box is not one"
 func ofBox(w box, tap func()) {}
 
-ui.window {
+ui.app {
     box()
 }

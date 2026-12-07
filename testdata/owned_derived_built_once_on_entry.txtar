@@ -7,24 +7,12 @@ when it comes back, not made and then remade by its `@update`, and the
 the enter function built the value and the report in the same settle built
 it again.
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import ui "sngl:ui"
 import macro "sngl:macro"
 import "sngl:test"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 #[macro.owned(close)]
 struct file {
@@ -89,7 +77,7 @@ func testRebuiltOnAWriteWhileShown(t test.Test, c screen) {
     t.assert(updates == 1)
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     screen
 }
 -- out/go/bubbletea/model.go --

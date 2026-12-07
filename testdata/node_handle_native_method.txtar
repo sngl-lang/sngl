@@ -23,18 +23,14 @@ than only for the emitter that happened to show it.
 
 deny out/go/gtk4/main.go `(?m)^\s*C\.gtk_progress_bar_pulse\(bar\)` -- the receiver is the model's field; a bare `bar` is a name nothing in the file declares
 
+targets gtk4
+
 -- app.sngl --
 import . "sngl:ui"
 import "sngl:time"
 import gtk "gir:Gtk-4.0"
 
-output {
-    go {
-        gtk4
-    }
-}
-
-window {
+app {
     vbox {
         gtk.GtkProgressBar #bar(fraction=0.0) {}
         time.timer(interval=100ms, @tick {

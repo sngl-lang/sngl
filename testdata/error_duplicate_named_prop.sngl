@@ -8,6 +8,6 @@ component main node {
     Card(title="Hi", title="Duplicate") // ERROR(check) "already provided"
 }
 
-window {
+app {
     main
 }

@@ -319,7 +319,7 @@ declaration itself. Two things about the name that are easy to get wrong:
   (`testdata/error_c_native_spelling.sngl`); each language renders it through
   `codegen.CInterop` (`design/architecture.md`). Each argument is converted
   before any backend sees the call, by `lower.CMarshal`, through the
-  `sngl:x/c` conversion its parameter's type names (`cstring`, `cint`,
+  `sngl:language/c` conversion its parameter's type names (`cstring`, `cint`,
   `cdouble`, `cbool`), so a C string is an owned `c.str` in the IR rather than
   a `C.CString` only the printed Go held (`testdata/c_bool_argument.txtar`).
   A parameter written with a `#[c.native]` alias -- a C typedef of a scalar,
@@ -354,7 +354,7 @@ declaration itself. Two things about the name that are easy to get wrong:
   is built, and it is shared by every clone, its package being the library's
   where it is `c.utf16`: `ir.RewriteTypes` reached the checked package through
   a copied one's `Pkg` and wrote a library override's struct literal. Which
-  header declares one is the program's `c.link` (`sngl:x/c`), and every Go target writes the links the program
+  header declares one is the program's `c.link` (`sngl:language/c`), and every Go target writes the links the program
   reaches (`ir.ReachedCLinks`) into its cgo preamble: fyne and bubbletea as a
   preamble of their own, gtk4 inside the one inline mode already has, which a
   `C.` call puts the build in (`golang.CPreambleLines`,
@@ -433,7 +433,7 @@ declaration itself. Two things about the name that are easy to get wrong:
   (`promoteFuncs`), or the pass met the frozen original, which writes
   nothing back (`gtk4_look_runs.txtar`).
   A `func` parameter is a callback: C calls a function pointer and hands it
-  back a `void *`, which the declaration marks `#[c.context]` (`sngl:x/c`) and
+  back a `void *`, which the declaration marks `#[c.context]` (`sngl:language/c`) and
   no caller passes. The mark gives the parameter a placeholder default, so the
   call checker binds past it, a positional argument going to the parameter
   after it, and `CMarshal` writes it in (`insertCContext`), since
@@ -463,7 +463,7 @@ declaration itself. Two things about the name that are easy to get wrong:
   way.
   A callback C calls with no context -- a GTK custom layout's measure, a
   `GDestroyNotify`, a Win32 window procedure -- is marked `#[c.static]`
-  (`sngl:x/c`), and has nothing to find a closure by, so its argument is a
+  (`sngl:language/c`), and has nothing to find a closure by, so its argument is a
   function of a package by name (`ir.StaticCallee`): a lambda or a method is
   refused at the call (`checkCStaticArgs`), its captures and its receiver
   having nowhere to come from. What it works on it reads off what C hands
@@ -574,7 +574,7 @@ declaration itself. Two things about the name that are easy to get wrong:
   WM_GETTEXTLENGTH, hands a RECT the fixture's window procedure reads and
   writes, and reads a WM_NOTIFY's NMHDR, under Wine on both architectures).
   A value C holds -- what `g_object_set_data_full` keeps on a widget -- is
-  `sngl:x/c`'s `held`, a generic alias of its one parameter marked
+  `sngl:language/c`'s `held`, a generic alias of its one parameter marked
   `#[builtin("cHeld")]` (`ir.Alias.IsCHeld`). `cAliasOf` records it as
   `Param.CAlias` or `Func.ReturnCAlias` as it records `c.utf16`, so the
   parameter's type is the `T` itself; it is the one marked alias taking type

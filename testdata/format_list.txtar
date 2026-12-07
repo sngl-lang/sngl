@@ -8,21 +8,11 @@ appendFormat and the enum's, which declares none, as its format's string. The
 tests run on every target, the interpreter included
 (testdata/format_options.sngl).
 
+targets fyne html android
+
 -- format_list.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        fyne
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 enum Hue {
     red
@@ -57,7 +47,7 @@ func testLists(t Test, c lists) {
     t.assert(c.built.value == "10-11-12-255|red/green/green")
 }
 
-window {
+app {
     lists()
 }
 -- out/go/fyne/model.go --

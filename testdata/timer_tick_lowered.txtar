@@ -33,17 +33,12 @@ isolated the position rather than the constructs.
 deny out/go/bubbletea/model.go `for i, x := range` -- a pull sequence hands out no index; passIndexedIter counts one alongside
 deny out/go/fyne/model.go `for i, x := range` -- the same claim reached through a lambda instead, since this platform schedules with an effect
 
+targets bubbletea fyne
+
 -- app.sngl --
 import ui "sngl:ui"
 import time "sngl:time"
 import seq "sngl:seq"
-
-output {
-    go {
-        bubbletea
-        fyne
-    }
-}
 
 component ticker ui.node {
     var level = 0.0
@@ -59,7 +54,7 @@ component ticker ui.node {
     ui.text(value="{level} {rung}")
 }
 
-ui.window #main(title="tick") {
+ui.app(title="tick") {
     ticker()
 }
 -- out/go/bubbletea/model.go --
@@ -613,8 +608,8 @@ type Model struct {
 	__effects0_torn      bool
 	__effects0_steps     int
 
-	main    *fynelayout.Toplevel
-	__n0    *widget.Label
+	__n0    *fynelayout.Toplevel
+	__n1    *widget.Label
 	__built bool
 }
 
@@ -675,12 +670,12 @@ func (m *Model) __effect0_mount() {
 						__lt0 = (m.level__inst0 + 0.01)
 					}
 					m.level__inst0 = __lt0
-					m.__n0.SetText(((fmt.Sprint(m.level__inst0) + " ") + fmt.Sprint(m.rung__inst0)))
+					m.__n1.SetText(((fmt.Sprint(m.level__inst0) + " ") + fmt.Sprint(m.rung__inst0)))
 					var __iterIdx0 int = -1
 					for x := range slices.Values([]int{0, 1, 2}) {
 						__iterIdx0 += 1
 						m.rung__inst0 = (m.rung__inst0 + (__iterIdx0 * x))
-						m.__n0.SetText(((fmt.Sprint(m.level__inst0) + " ") + fmt.Sprint(m.rung__inst0)))
+						m.__n1.SetText(((fmt.Sprint(m.level__inst0) + " ") + fmt.Sprint(m.rung__inst0)))
 					}
 				})
 			case <-stopped:
@@ -778,28 +773,12 @@ func (m *Model) __snglTeardown() {
 	m.__effect0_teardown()
 }
 
-func (m *Model) main_closed_handler() {
+func (m *Model) __n0_closed_handler() {
 }
 
-func (m *Model) main_visible_handler(__visible bool) {
+func (m *Model) __n0_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
-	m.main.SetVisible(m.visible__inst0)
-}
-
-// mainClosed invokes the OnClosed callback on the #main widget; for tests.
-func (m *Model) mainClosed() {
-	if m.main.OnClosed != nil {
-		m.main.OnClosed()
-	}
-}
-
-// mainVisible invokes the OnVisible callback on the #main widget; for tests.
-func (m *Model) mainVisible(visible bool) {
-	if cb := m.main.OnVisible; cb != nil {
-		m.main.OnVisible = nil
-		cb(visible)
-		m.main.OnVisible = cb
-	}
+	m.__n0.SetVisible(m.visible__inst0)
 }
 
 func (m *Model) Level__inst0() float64 {
@@ -861,20 +840,20 @@ func (m *Model) SetVisible__inst0(v bool) {
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.main.Container
+		return m.__n0.Container
 	}
 	m.__built = true
-	m.main = fynelayout.NewToplevel()
-	m.main.SetTitle("tick")
-	m.main.SetVisible(m.visible__inst0)
-	m.main.OnClosed = m.main_closed_handler
-	m.main.OnVisible = m.main_visible_handler
-	m.__n0 = widget.NewLabel("")
-	m.__n0.SetText(((fmt.Sprint(m.level__inst0) + " ") + fmt.Sprint(m.rung__inst0)))
-	m.main.Add(m.__n0)
-	fynelayout.AppAttach(m.main)
+	m.__n0 = fynelayout.NewToplevel()
+	m.__n0.SetTitle("tick")
+	m.__n0.SetVisible(m.visible__inst0)
+	m.__n0.OnClosed = m.__n0_closed_handler
+	m.__n0.OnVisible = m.__n0_visible_handler
+	m.__n1 = widget.NewLabel("")
+	m.__n1.SetText(((fmt.Sprint(m.level__inst0) + " ") + fmt.Sprint(m.rung__inst0)))
+	m.__n0.Add(m.__n1)
+	fynelayout.AppAttach(m.__n0)
 	m.__effects0_settle()
-	return m.main.Container
+	return m.__n0.Container
 }
 
 func main() {
@@ -888,4 +867,4 @@ func main() {
 -- run/go/bubbletea --
 pass sha256:5f80bc61c5183f9cfe0ea6361670eed0
 -- run/go/fyne --
-pass sha256:120fd97b208f135bba208066fcc26322
+pass sha256:3fc2f03eba31f451c9d50b6d5e5123f4

@@ -1,16 +1,12 @@
 `%` on floats, and `%=` on a float32, are math.Mod in Go: Go defines `%`
 on integers only, so the operator as written did not compile.
 
+targets fyne
+
 -- main.sngl --
 import ui "sngl:ui"
 
-output {
-    go {
-        fyne
-    }
-}
-
-ui.window {
+ui.app {
     var turns = 1.0
     var x = 3.5
     var y float32 = 2.5

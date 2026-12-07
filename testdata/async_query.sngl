@@ -99,6 +99,6 @@ func testRefreshAsksAgain(t Test, c detail) {
     t.assert(c.len.value == "7")
 }
 
-window {
+app {
     detail
 }

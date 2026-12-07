@@ -36,14 +36,18 @@ type CheckConfig struct {
 	Resolver checker.ImportResolver
 	IsMain   bool
 	// Targets are the compile targets a caller selected itself, from
-	// `--platform`/`--lang`; passing none leaves the document's own `output`
-	// blocks to name them. Either way a target's library package is loaded as
+	// `--platform`; passing none leaves the document's own roots to name
+	// them. Either way a target's library package is loaded as
 	// though the document had imported it, so its overrides are checked here
 	// and its failures belong to this build.
 	Targets []ir.StaticTarget
-	// Opts are the command line's `--opt` values, which win over what an
-	// `output` block declares.
+	// Opts are the command line's `--opt` values, which win over what a
+	// root declares.
 	Opts map[string]string
+	// ProgramOpts are `--opt` values read only for the build options the
+	// program declares (`#[build.opt]`), where a caller configures no
+	// platform from the command line: `sngl test`.
+	ProgramOpts map[string]string
 	// Warn receives each warning the check reports. Nil drops them.
 	Warn func(ir.Diagnostic)
 }
@@ -116,6 +120,14 @@ func Check(doc *ast.Document, cfg CheckConfig) (*ir.Package, error) {
 			return pkg, d
 		}
 	}
+	if pkg != nil {
+		if err := applyProgramOptions(pkg, cfg.Opts); err != nil {
+			return pkg, err
+		}
+		if err := applyProgramOptions(pkg, cfg.ProgramOpts); err != nil {
+			return pkg, err
+		}
+	}
 	// The project's i18n manifest is part of the program: every target that
 	// carries one reads it, so one that does not parse is this program's
 	// error, not a fault of whichever generator reads it first.
@@ -129,7 +141,7 @@ func Check(doc *ast.Document, cfg CheckConfig) (*ir.Package, error) {
 // before the check, since some decide what the check reads: gtk4's `gir`
 // picks the introspection data a `gir:` import declares its widgets from. A
 // platform configured only from the command line checked a program against
-// one GIR and built it against the one its `output` block named.
+// one GIR and built it against the one its host named.
 func configurePlatforms(doc *ast.Document, cliOpts map[string]string) error {
 	for _, name := range codegen.Platforms() {
 		cfg, ok := codegen.LookupPlatform(name).(codegen.OptionConfigurable)
@@ -149,43 +161,129 @@ func configurePlatforms(doc *ast.Document, cliOpts map[string]string) error {
 // language it is built in, beside the options the program wrote.
 const LangOption = "lang"
 
-// declaredPlatformOptions is the literal options the first `output` block
-// naming platform gives it, read from the AST because the check has not run.
+// declaredPlatformOptions is the literal options the first host of platform
+// is written with, read from the AST because the check has not run.
 func declaredPlatformOptions(doc *ast.Document, platform string) map[string]string {
 	opts := map[string]string{}
-	for _, stmt := range doc.Stmts {
-		out, ok := stmt.(*ast.VisualNode)
-		if !ok || out.TargetName() != "output" {
-			continue
-		}
-		for _, lang := range out.Block.Stmts {
-			langNode, ok := lang.(*ast.VisualNode)
-			if !ok {
-				continue
+	return hostOptions(doc, platform, opts)
+}
+
+// hostOptions is declaredPlatformOptions for a program whose targets are
+// artifacts: the literal options of the first host of platform, and the
+// language of the artifact holding it. A host is named through the import of
+// its platform's package, and an artifact through its language's.
+func hostOptions(doc *ast.Document, platform string, opts map[string]string) map[string]string {
+	for _, r := range rootTargets(doc) {
+		if r.platform == platform {
+			if r.lang != "" {
+				opts[LangOption] = r.lang
 			}
-			for _, plat := range langNode.Block.Stmts {
-				call, ok := plat.(*ast.CallStmt)
-				if !ok {
-					continue
-				}
-				if id, ok := call.Call.Func.(*ast.IdentExpr); !ok || id.Name != platform {
-					continue
-				}
-				// The language the platform is built in, which decides what
-				// some platforms declare: gtk4's widgets call C directly in C.
-				opts[LangOption] = langNode.TargetName()
-				for _, a := range call.Call.Args.Args {
-					if arg, ok := a.(ast.Arg); ok && arg.Name != "" {
-						if v, ok := literalOption(arg.Value); ok {
-							opts[arg.Name] = v
-						}
-					}
-				}
-				return opts
-			}
+			r.hostLiterals(opts)
+			return opts
 		}
 	}
 	return opts
+}
+
+// A rootTarget is an artifact written at the root of a file and the host in
+// it, read from the AST: each is named through the import of the package
+// that declares it, `sngl:language/…` or `sngl:platform/…`. A root that is
+// its own host, `android.app`, has no language of its own to read.
+type rootTarget struct {
+	id             string
+	lang, platform string
+	artifact, host *ast.VisualNode
+}
+
+// hostLiterals writes the host's literal options into opts.
+func (r rootTarget) hostLiterals(opts map[string]string) {
+	nodeLiterals(r.host, opts)
+}
+
+func nodeLiterals(vn *ast.VisualNode, opts map[string]string) {
+	for _, a := range vn.Args.Args {
+		if arg, ok := a.(ast.Arg); ok && arg.Name != "" {
+			if v, ok := literalOption(arg.Value); ok {
+				opts[arg.Name] = v
+			}
+		}
+	}
+}
+
+func rootTargets(doc *ast.Document) []rootTarget {
+	tier := func(vn *ast.VisualNode, tier string) (string, bool) {
+		sel, ok := vn.Target.(*ast.SelectExpr)
+		if !ok {
+			return "", false
+		}
+		id, ok := sel.Operand.(*ast.IdentExpr)
+		if !ok {
+			return "", false
+		}
+		for _, stmt := range doc.Stmts {
+			if imp, ok := stmt.(*ast.Import); ok && imp.Alias == id.Name {
+				return strings.CutPrefix(imp.Path, "sngl:"+tier+"/")
+			}
+		}
+		return "", false
+	}
+	var out []rootTarget
+	for _, stmt := range doc.Stmts {
+		artifact, ok := stmt.(*ast.VisualNode)
+		if !ok {
+			continue
+		}
+		if name, ok := tier(artifact, "platform"); ok {
+			out = append(out, rootTarget{id: artifact.ID, platform: name, artifact: artifact, host: artifact})
+			continue
+		}
+		lang, ok := tier(artifact, "language")
+		if !ok {
+			continue
+		}
+		for _, inner := range artifact.Block.Stmts {
+			host, ok := inner.(*ast.VisualNode)
+			if !ok {
+				continue
+			}
+			if name, ok := tier(host, "platform"); ok {
+				out = append(out, rootTarget{id: artifact.ID, lang: lang, platform: name, artifact: artifact, host: host})
+				break
+			}
+		}
+	}
+	return out
+}
+
+// NamedTarget is the language, the platform and the literal options of the
+// root of doc whose `#id` is name, for a command that has to know its target
+// before it checks the program: `sngl test --target`. A root that is its own
+// host names no language, and the platform's own is the answer.
+func NamedTarget(doc *ast.Document, name string) (lang, platform string, opts map[string]string, err error) {
+	var have []string
+	for _, r := range rootTargets(doc) {
+		if r.id == "" {
+			continue
+		}
+		have = append(have, r.id)
+		if r.id != name {
+			continue
+		}
+		opts = map[string]string{}
+		nodeLiterals(r.artifact, opts)
+		nodeLiterals(r.host, opts)
+		lang = r.lang
+		if lang == "" {
+			if lang, _, err = ResolveLangPlat("", r.platform); err != nil {
+				return "", "", nil, err
+			}
+		}
+		return lang, r.platform, opts, nil
+	}
+	if len(have) == 0 {
+		return "", "", nil, fmt.Errorf("unknown target %q: no root of the package carries an #id", name)
+	}
+	return "", "", nil, fmt.Errorf("unknown target %q (available: %s)", name, strings.Join(have, ", "))
 }
 
 // RegisteredTargets is every language and platform the binary registered.

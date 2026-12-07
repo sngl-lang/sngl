@@ -22,22 +22,10 @@ deny out/go/bubbletea/model.go `\thits__inst\d+ +int\b` -- the rows' counts are 
 deny out/go/fyne/model.go `m\.__n\d+ = newCounterInstance` -- each row is an instance kept by the slot, not one Model field every row overwrites
 deny out/go/gtk4/main.go `m\.__n\d+ = newCounterInstance` -- each row is an instance kept by the slot, not one state field every row overwrites
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 const labels list[string] = ["a", "b", "c"]
 
@@ -49,7 +37,7 @@ component counter(label = "") node {
     })
 }
 
-window {
+app {
     vbox {
         for var l = labels {
             counter(label=l)

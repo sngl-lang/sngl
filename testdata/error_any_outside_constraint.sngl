@@ -38,5 +38,5 @@ func fine[T any](x T) T {
     return x
 }
 
-ui.window {
+ui.app {
 }

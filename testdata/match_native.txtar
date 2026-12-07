@@ -28,23 +28,11 @@ deny out/go/bubbletea/model.go `if p == "up"` -- a match in a view loop is a swi
 deny * `unfolded` -- a match on a constant folds to the arm it takes
 deny out/none/html/index.html `switch \(true\)` -- a headless match in JavaScript is the chain, not a switch on true
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import . "sngl:test"
 import ui "sngl:ui"
-
-output {
-    none {
-        html
-    }
-    go {
-        gtk4
-        fyne
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-}
 
 enum Dir { up, down, left, right }
 
@@ -212,7 +200,7 @@ func testDial(t Test, c dial) {
     t.assert(c.north != null)
 }
 
-ui.window {
+ui.app {
     pad
     dial
 }

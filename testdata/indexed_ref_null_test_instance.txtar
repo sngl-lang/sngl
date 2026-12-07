@@ -8,23 +8,11 @@ it. bubbletea splices the instance and answers from the view.
 
 cmd/sngl/testdata/indexed_ref_null_test_instance_runs.txt runs it on all six.
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 component badge(label string) node {
     var hits = 0
@@ -63,7 +51,7 @@ func testInstanceCopy(t Test, c main) {
     t.assert(c.b[2] == null)
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

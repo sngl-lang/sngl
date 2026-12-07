@@ -14,7 +14,6 @@ import (
 const WidgetProbeSource = `
 import . "sngl:ui"
 import "sngl:platform/fyne"
-output { go { fyne() } }
 component main node {}
 `
 
@@ -27,7 +26,9 @@ func OverriddenComponents(pkg *ir.Package) []*ir.Component {
 	var out []*ir.Component
 	pkg.Symbols.EachSymbol(func(sym ir.Symbol) bool {
 		c, ok := sym.(*ir.Component)
-		if !ok {
+		// The generic root is no widget: its override is an artifact, the
+		// host in it and a window, which is a component here already.
+		if !ok || c.Builtin == ir.BuiltinApp {
 			return true
 		}
 		if b, has := pkg.OverridesOf(c).Platform["fyne"]; has && len(b.Stmts) > 0 {
@@ -43,7 +44,7 @@ func OverriddenComponents(pkg *ir.Package) []*ir.Component {
 // gives no body to, and should be empty: a component reaching this list is a
 // widget nothing here builds.
 //
-// A #[builtin] kind is not one of them. `context`, `effect` and `output` are declared
+// A #[builtin] kind is not one of them. `context`, `effect` and `boundary` are declared
 // as components because that is the form their call site takes, but a visual
 // tree dispatches them to a compiler construct rather than to a widget, so
 // there is no body for a platform to write. They are recognized by their kind

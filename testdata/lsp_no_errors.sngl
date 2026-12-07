@@ -8,6 +8,6 @@ component main node {
     label(value="hello")
 }
 
-window {
+app {
     main
 }

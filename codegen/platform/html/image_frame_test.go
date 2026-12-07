@@ -51,7 +51,7 @@ func generatePageWith(t *testing.T, src string, opts map[string]any) string {
 const imageFrameSrc = `
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     ui.image(alt="nothing yet", style={width=40px, height=40px})
 }
 `

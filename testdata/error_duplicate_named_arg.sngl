@@ -6,5 +6,5 @@ func test() {
     var x = add(a=1, a=2) // ERROR(check) "already provided"
 }
 
-window {
+app {
 }

@@ -25,23 +25,25 @@
 
 [!gtk4] skip 'gtk4 needs its development libraries to build'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
 
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout 'ok +1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=c anchor.sngl
+sngl test --target cgtk4 anchor.sngl
 stdout 'ok +1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=c closure.sngl
+sngl test --target cgtk4 closure.sngl
 stdout 'ok +2 tests, 0 failures'
 
-sngl test --platform=win32 --language=c closure.sngl
+sngl test --target cwin32 closure.sngl
 stdout 'ok +2 tests, 0 failures'
 
 -- app.sngl --
-import c "sngl:x/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
+import c "sngl:language/c"
 import test "sngl:test"
 import ui "sngl:ui"
 
@@ -81,11 +83,28 @@ func testARebuiltListKeepsNoMore(t test.Test, r rows) {
     t.assert(keptBlocks() == before)
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     rows
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window(title="t") {
+            rows
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window(title="t") {
+            rows
+        }
+    }
+}
 -- anchor.sngl --
-import c "sngl:x/c"
+import gtk4 "sngl:platform/gtk4"
+import c "sngl:language/c"
 import test "sngl:test"
 import ui "sngl:ui"
 
@@ -131,8 +150,16 @@ func testARebuiltListKeepsNoMoreLabels(t test.Test, r rows) {
     t.assert(after == before)
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     rows
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window(title="t") {
+            rows
+        }
+    }
 }
 -- count.h --
 #include <stdint.h>
@@ -173,7 +200,9 @@ int64_t labels_alive(void) {
     return alive;
 }
 -- closure.sngl --
-import c "sngl:x/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
+import c "sngl:language/c"
 import test "sngl:test"
 import ui "sngl:ui"
 
@@ -228,11 +257,27 @@ func testAReplacedClosureGivesBackWhatItCaptured(t test.Test, r rows) {
     t.assert(said == "hello c0")
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     rows
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window(title="t") {
+            rows
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window(title="t") {
+            rows
+        }
+    }
+}
 -- testrun/gtk4/c/anchor.sngl/rows/1 --
-sha256:019eef0d030f27568d906d5eb47d55d7
+sha256:e639c68885a1222dc9051559b4b9bc3d
 {
   "results": [
     {
@@ -242,7 +287,7 @@ sha256:019eef0d030f27568d906d5eb47d55d7
   ]
 }
 -- testrun/gtk4/c/app.sngl/rows/1 --
-sha256:7390d070d1527d70702131c0a35d95d1
+sha256:3c830accd544a49575bf0e16c2892621
 {
   "results": [
     {
@@ -252,7 +297,7 @@ sha256:7390d070d1527d70702131c0a35d95d1
   ]
 }
 -- testrun/gtk4/c/closure.sngl/rows/1 --
-sha256:1435fd177db1fb9f49ad119bf33732eb
+sha256:041cd5dafc0ced9c2d013b202489e2a4
 {
   "results": [
     {

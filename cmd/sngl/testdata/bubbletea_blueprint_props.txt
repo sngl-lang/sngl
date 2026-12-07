@@ -29,7 +29,7 @@ component main node {
     bt.Styled(content = "hi", styl = {}) {}
 }
 
-window {
+app {
     main
 }
 -- badevent.sngl --
@@ -40,7 +40,7 @@ component main node {
     bt.Layout(join = bt.JoinDir.vertical, @bogus { }) {}
 }
 
-window {
+app {
     main
 }
 -- badtype.sngl --
@@ -51,7 +51,7 @@ component main node {
     bt.Layout(join = "vertical") {}
 }
 
-window {
+app {
     main
 }
 -- good.sngl --
@@ -64,6 +64,6 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }

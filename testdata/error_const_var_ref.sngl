@@ -7,6 +7,6 @@ component main node {
     text(value="test")
 }
 
-window {
+app {
     main
 }

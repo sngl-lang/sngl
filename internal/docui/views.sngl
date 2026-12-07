@@ -9,7 +9,7 @@ import "sngl:platform/html"
 // SummaryRow is one entry in a decl list: name + one-line doc. Renders as a
 // link in html when `href` is set; `active` highlights the current row.
 component SummaryRow(name = "", doc = "", href = "", active = false) node {
-    if PLATFORM == html.platform {
+    if host == html.platform {
         html.li(class=active ? "doc-row active" : "doc-row") {
             html.a(href=href, innerText=name, class="doc-row-name")
             html.span(innerText=doc, class="doc-row-doc")
@@ -210,7 +210,7 @@ component ComponentView(detail lookup.ComponentDetailView) node {
             text(value="Example", style={fontWeight=bold, paddingTop=8px})
             for var src = detail.examples {
                 text(value=src, style={fontFamily="monospace", padding=12px, background=#1e1e1e, color=#d4d4d4})
-                if PLATFORM == html.platform {
+                if host == html.platform {
                     html.pre { html.code(class="language-sngl", innerText=src) }
                 }
             }

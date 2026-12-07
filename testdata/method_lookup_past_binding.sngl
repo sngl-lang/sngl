@@ -23,6 +23,6 @@ func testShown(t Test, c shown) {
     t.assert(shadowed() == "x1")
 }
 
-window {
+app {
     shown()
 }

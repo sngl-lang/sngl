@@ -26,19 +26,12 @@ deny out/go/bubbletea/model.go `\(m \*outer\)` -- the helper is cloned onto the 
 deny out/none/html/index.html `outer_bump\(` -- the same from html's side: only the per-instance clone is emitted, so the un-instanced name appears in neither the declaration nor a call
 deny * `\blabel\b` -- the captured prop is substituted by the instantiation's argument, so no target emits its name
 
+targets bubbletea html
+
 -- app.sngl --
 import . "sngl:ui"
 import "sngl:platform/html"
 import "sngl:platform/bubbletea"
-
-output {
-    none {
-        html
-    }
-    go {
-        bubbletea
-    }
-}
 
 component outer(label = "") node {
     var base = 1
@@ -96,7 +89,7 @@ component outer[bubbletea.platform](label) {
     }
 }
 
-window {
+app {
     outer(label="L")
 }
 -- out/go/bubbletea/model.go --

@@ -16,7 +16,7 @@
 
 import ui "sngl:ui"
 
-ui.window #w(title="t") {
+ui.app(title="t") {
     var show = true
     var items = ["a", "b"]
 

@@ -8,20 +8,12 @@ optimizer meets it again while building the environment it folds in, whose
 initializers ran under the interpreter's own ten million turns: forty seconds
 on html, android and C, until that environment was bounded too.
 
--- app.sngl --
-import ui "sngl:ui"
+targets fyne html
 
-output {
-    go {
-        fyne
-    }
-    none {
-        html
-    }
-    c {
-        gtk4
-    }
-}
+-- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import ui "sngl:ui"
 
 func isEven(n int) bool {
     return n == 0 ? true : isOdd(n - 1)
@@ -37,6 +29,14 @@ component main ui.node {
     ui.text(value=string(e))
 }
 
-ui.window {
+ui.app {
     main
+}
+
+c.main {
+    gtk4.app {
+        ui.window {
+            main
+        }
+    }
 }

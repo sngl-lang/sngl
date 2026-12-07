@@ -7,15 +7,12 @@ which it shares with the build path, so BuildUI read the handler's local and
 the program did not compile.
 
 deny out/go/fyne/model.go `\}\)\s+m\.__n\d+\.SetText` -- the label update runs inside the post, not after it
+
+targets fyne
+
 -- app.sngl --
 import async "sngl:async"
 import ui "sngl:ui"
-
-output {
-    go {
-        fyne
-    }
-}
 
 component App() ui.node {
     var n = 0
@@ -25,7 +22,7 @@ component App() ui.node {
     ui.text(value="{n}")
 }
 
-ui.window {
+ui.app {
     App()
 }
 -- out/go/fyne/model.go --

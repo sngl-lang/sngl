@@ -18,37 +18,37 @@
 sngl test --platform=none app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '1 tests, 0 failures'
 
 sngl test --platform=html app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '1 tests, 0 failures'
 
 sngl test --platform=none cache.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go cache.sngl
+sngl test --platform=fyne cache.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go cache.sngl
+sngl test --platform=gtk4 cache.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go cache.sngl
+sngl test --platform=bubbletea cache.sngl
 stdout '1 tests, 0 failures'
 
 sngl test --platform=html cache.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin cache.sngl
+sngl test --platform=android cache.sngl
 stdout '1 tests, 0 failures'
 
 -- app.sngl --
@@ -101,7 +101,7 @@ func testAWriteInABuiltInstanceShowsTheSign(t test.Test, c page) {
     t.assert(round == 1)
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- cache.sngl --
@@ -196,7 +196,7 @@ func testAFailureShowsTheSign(t test.Test, c page) {
     t.assert(names.round == 1)
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/app.sngl/page/1 --

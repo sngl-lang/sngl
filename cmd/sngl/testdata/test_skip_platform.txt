@@ -26,12 +26,6 @@ stdout '=== platform=none'
 import ui "sngl:ui"
 import test "sngl:test"
 
-output {
-    none {
-        html
-    }
-}
-
 component main ui.node {
     ui.text(value="hi")
 }
@@ -40,7 +34,7 @@ func testItRenders(t test.Test, c main) {
     t.assert(true)
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --

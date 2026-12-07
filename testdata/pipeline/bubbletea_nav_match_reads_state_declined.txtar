@@ -3,21 +3,17 @@ them whose arms read state is declined at the `match`. bubbletea renders a
 view `match` as one, so the decline names it; on gtk4 it is an `if` chain by
 then.
 
-declines: main.sngl:17:9: a stack's pages are fixed when it
+declines: main.sngl:11:9: a stack's pages are fixed when it
+
+targets bubbletea
 
 -- main.sngl --
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
 
-output {
-    go {
-        bubbletea
-    }
-}
-
 var mode = 1
 
-ui.window {
+ui.app {
     nav.stack #pages {
         nav.page(href="/", title="Home") {
             ui.button(text="next", @click { mode += 1 })

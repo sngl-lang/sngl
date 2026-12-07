@@ -18,18 +18,11 @@ one -- the JS translator records the natives a call reached, and html asks.
 deny out/none/html/index.html `\bCanvasDrawImage\(` -- html renders the image through its override, not the name-matched intrinsic
 deny out/go/bubbletea/model.go `\bCanvasDrawImage\(` -- and Go renders it through the language override
 
+targets bubbletea html
+
 -- app.sngl --
 import ui "sngl:ui"
 import draw "sngl:ui/draw"
-
-output {
-    none {
-        html
-    }
-    go {
-        bubbletea
-    }
-}
 
 component main() ui.node {
     draw.canvas(width=40px, height=20px) {
@@ -39,7 +32,7 @@ component main() ui.node {
     }
 }
 
-ui.window {
+ui.app {
     main()
 }
 -- out/go/bubbletea/model.go --

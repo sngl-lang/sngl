@@ -5,15 +5,11 @@ no ir.Declined.
 
 declines: fyne: *Label has no setter for "text"
 
+targets fyne
+
 -- app.sngl --
 import fyne "sngl:platform/fyne"
 import ui "sngl:ui"
-
-output {
-    go {
-        fyne
-    }
-}
 
 const widgetPath = "fyne.io/fyne/v2/widget"
 
@@ -25,7 +21,7 @@ const component Shown(const spec fyne.Spec, text string) ui.node {
 
 var reading = "42"
 
-ui.window {
+ui.app {
     Shown(
         spec = fyne.Spec{
             new = widget("NewLabel"),

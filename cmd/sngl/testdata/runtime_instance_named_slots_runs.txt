@@ -102,7 +102,7 @@ func testCellsRenderPerCopy(t Test, c main) {
     t.snapshot("cells")
 }
 
-window {
+app {
     main
 }
 -- scoped.sngl --
@@ -141,7 +141,7 @@ func testScopedRestPerCopy(t Test, c main) {
     t.assert(c.mounted == "1:10 2:20 3:30 ")
 }
 
-window {
+app {
     main
 }
 -- entry.sngl --
@@ -190,7 +190,7 @@ func testEntryPerCopy(t Test, c main) {
     t.assert(c.contents == "c5 c10 c15 ")
 }
 
-window {
+app {
     main
 }
 -- rec.sngl --
@@ -226,7 +226,7 @@ func testEachLevelShowsItsOwnDepth(t Test, c main) {
     t.snapshot("levels")
 }
 
-window {
+app {
     main
 }
 -- rebind.sngl --
@@ -262,7 +262,7 @@ func testEachLevelComposesItsOwnSlot(t Test, c main) {
     t.snapshot("view")
 }
 
-window {
+app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --

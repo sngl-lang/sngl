@@ -9,6 +9,6 @@ foobar // ERROR(check) "unknown component \"foobar\""
 component main node {
 }
 
-window {
+app {
     main
 }

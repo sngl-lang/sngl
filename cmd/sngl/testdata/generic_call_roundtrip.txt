@@ -52,6 +52,6 @@ func testRoundTrip(t Test, c main) {
     t.assert(names.length == 2 && xs.length == 0)
 }
 
-window {
+app {
     main
 }

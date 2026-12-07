@@ -510,7 +510,7 @@ func (c *checker) loadStdlibPackage(pkgName string) *ir.Package {
 	// work as well as the bodies.
 	defer c.enterDeclSet()()
 	// Its c.links are its own, which pass1 finds and its load checks: a
-	// platform's runtime is C its package ships (sngl:x/c's link).
+	// platform's runtime is C its package ships (sngl:language/c's link).
 	savedCLinks := c.cLinks
 	c.cLinks = nil
 	defer func() { c.cLinks = savedCLinks }()
@@ -571,10 +571,10 @@ func (c *checker) loadStdlibPackage(pkgName string) *ir.Package {
 	return stdlibPkg
 }
 
-// TargetNode returns the build-directive node `sngl:<uri>` declares -- the
-// component an output block writes to name that target -- or nil when the
+// TargetNode returns the build-target node `sngl:<uri>` declares -- the
+// component whose props are that target's options -- or nil when the
 // package declares none. The node is found by its family and carries the
-// target's name in #[gen.name], which is what an output block writes.
+// target's name in #[gen.name], which is what the command line writes.
 func TargetNode(uri string) *ir.Component {
 	pkg := LibPackage(uri)
 	if pkg == nil || pkg.Symbols == nil {
@@ -591,16 +591,16 @@ func TargetNode(uri string) *ir.Component {
 	return comp
 }
 
-// OutputNode is the #[builtin("output")] component of `sngl:builtin`: the root
-// of a build directive, whose props are the options every target accepts. Found
-// by its mark, like every other built-in.
+// OutputNode is the #[builtin("buildOptions")] component of `sngl:builtin`,
+// whose props are the options every target accepts. Found by its mark, like
+// every other built-in.
 func OutputNode() *ir.Component {
 	pkg := LibPackage("builtin")
 	if pkg == nil {
 		return nil
 	}
 	for _, comp := range pkg.Components {
-		if comp.Builtin == ir.BuiltinOutput {
+		if comp.Builtin == ir.BuiltinBuildOptions {
 			return comp
 		}
 	}
@@ -675,7 +675,7 @@ func (c *checker) isMacroSig(t *ir.Type) bool {
 // package that declares PluralKey. They are opaque sentinels whose runtime
 // values come from the target's i18n runtime, so there is no literal to
 // declare them with — the compiler supplies them, as it does for null and
-// PLATFORM.
+// the platform `host` reads.
 func (c *checker) declarePluralKeyConstants(pkg *ir.Package) {
 	if pkg == nil {
 		return
@@ -764,13 +764,13 @@ func intrinsicTypeParamNames(fn *ir.Func) []string {
 // An explicit import always counts: it is the program asking to be held to a
 // platform's rules, and no flag takes that back. The target itself is whatever
 // the caller named, or -- when the caller named nothing -- whatever the
-// document's own `output` blocks declare, which is the same order `sngl build`
+// document's own roots declare, which is the same order `sngl build`
 // resolves them in. The target is added to the imports rather than replacing
 // them.
 //
 // Read from the AST rather than from pkg.Outputs, which does not exist yet:
 // the overrides have to be spliced before anything reads a stdlib component's
-// body, and that is earlier than checking an output block.
+// body, and that is earlier than projecting a root.
 func (c *checker) targetPackages() []string {
 	if c.cfg.noTargets {
 		return nil
@@ -828,7 +828,7 @@ func (c *checker) targetPackages() []string {
 	}
 
 	if len(out) == 0 {
-		// Nothing named a target anywhere: no flag, no output block, no
+		// Nothing named a target anywhere: no flag, no root, no
 		// import. There is no build to restrict to, so every registered
 		// target's overrides load -- what a bare `check`, the LSP and `doc`
 		// want, and what this did for every caller before a target could be
@@ -843,36 +843,11 @@ func (c *checker) targetPackages() []string {
 	return out
 }
 
-// resolvedTargets is what this check builds for: what the caller named wins
-// over what the document's own `output` blocks declare, which is the order
-// `sngl build` resolves them in. A caller that named nothing and a document
-// that declares nothing give none, and every registered target loads.
-//
-// The name match on `output` is a pre-scope heuristic and stays one: this runs
-// before pass1, so there is no scope to resolve the mark through, and reading
-// one name too many only loads a package.
-//
-// Read from the AST rather than from pkg.Outputs, which does not exist yet:
-// the overrides have to be spliced before anything reads a stdlib component's
-// body, and that is earlier than checking an output block.
+// resolvedTargets is what this check builds for: what the caller named. A
+// caller that named nothing gives none, and what the document imports loads,
+// or every registered target where it imports none.
 func (c *checker) resolvedTargets() []ir.StaticTarget {
-	if len(c.cfg.Targets) > 0 {
-		return c.cfg.Targets
-	}
-	var declared []ir.StaticTarget
-	for _, stmt := range c.stmts() {
-		switch s := stmt.(type) {
-		case *ast.ComponentDecl:
-			if s.Name == "output" {
-				return nil
-			}
-		case *ast.VisualNode:
-			if visualNodeTarget(s) == "output" {
-				declared = append(declared, declaredOutputTargets(s)...)
-			}
-		}
-	}
-	return declared
+	return c.cfg.Targets
 }
 
 // replayMerge is what a check whose library already merged pkgName's
@@ -912,7 +887,7 @@ func (c *checker) replayMerge(pkgName string) {
 // error. Only the parenless form is an extension; `component sngl.X() { body }`
 // (android) is ignored here, because that platform reads such a body itself.
 func (c *checker) mergeTargetExtensions(pkgName string) {
-	// A target nothing declares -- a misspelled one in an output block -- has
+	// A target nothing declares -- a misspelled one -- has
 	// no package to load, and loading one anyway caches it empty for every
 	// check that finds the library loaded.
 	if c.libs.extended[pkgName] || !c.hasLibPkg(pkgName) {

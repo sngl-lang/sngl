@@ -19,24 +19,13 @@ for both.
 
 deny out/none/html/index.html `= n \+ 1` -- the click handler assigns through state.n; a bare `n` is the unbound local the broken output wrote
 deny out/go/bubbletea/model.go `(?m)^\tn = ` -- the counter is a model field assigned as m.n, not a render-function local reset every frame
+
+targets bubbletea fyne gtk4 html android
+
 -- win.sngl --
 import . "sngl:ui"
 
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
-
-window #home(title="Home") {
+app(title="Home") {
     var n = 0
     vbox {
         text(value="{n}")
@@ -567,9 +556,9 @@ type Model struct {
 	n              int
 	visible__inst0 bool
 
-	home    *fynelayout.Toplevel
-	__n1    *fyne.Container
-	__n0    *widget.Label
+	__n0    *fynelayout.Toplevel
+	__n2    *fyne.Container
+	__n1    *widget.Label
 	inc     *fynelayout.Button
 	__built bool
 }
@@ -582,33 +571,17 @@ func New() *Model {
 	return m
 }
 
-func (m *Model) home_closed_handler() {
+func (m *Model) __n0_closed_handler() {
 }
 
-func (m *Model) home_visible_handler(__visible bool) {
+func (m *Model) __n0_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
-	m.home.SetVisible(m.visible__inst0)
+	m.__n0.SetVisible(m.visible__inst0)
 }
 
 func (m *Model) inc_click_handler() {
 	m.n = (m.n + 1)
-	m.__n0.SetText(fmt.Sprint(m.n))
-}
-
-// homeClosed invokes the OnClosed callback on the #home widget; for tests.
-func (m *Model) homeClosed() {
-	if m.home.OnClosed != nil {
-		m.home.OnClosed()
-	}
-}
-
-// homeVisible invokes the OnVisible callback on the #home widget; for tests.
-func (m *Model) homeVisible(visible bool) {
-	if cb := m.home.OnVisible; cb != nil {
-		m.home.OnVisible = nil
-		cb(visible)
-		m.home.OnVisible = cb
-	}
+	m.__n1.SetText(fmt.Sprint(m.n))
 }
 
 // incClick invokes the OnTapped callback on the #inc widget; for tests.
@@ -637,25 +610,25 @@ func (m *Model) SetVisible__inst0(v bool) {
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.home.Container
+		return m.__n0.Container
 	}
 	m.__built = true
-	m.home = fynelayout.NewToplevel()
-	m.home.SetTitle("Home")
-	m.home.SetVisible(m.visible__inst0)
-	m.home.OnClosed = m.home_closed_handler
-	m.home.OnVisible = m.home_visible_handler
-	m.__n1 = fynelayout.NewVBox()
-	m.__n0 = widget.NewLabel("")
-	m.__n0.SetText(fmt.Sprint(m.n))
-	m.__n1.Add(m.__n0)
+	m.__n0 = fynelayout.NewToplevel()
+	m.__n0.SetTitle("Home")
+	m.__n0.SetVisible(m.visible__inst0)
+	m.__n0.OnClosed = m.__n0_closed_handler
+	m.__n0.OnVisible = m.__n0_visible_handler
+	m.__n2 = fynelayout.NewVBox()
+	m.__n1 = widget.NewLabel("")
+	m.__n1.SetText(fmt.Sprint(m.n))
+	m.__n2.Add(m.__n1)
 	m.inc = fynelayout.NewButton("", nil)
 	m.inc.SetText("+")
 	m.inc.OnTapped = m.inc_click_handler
-	m.__n1.Add(m.inc)
-	m.home.Add(m.__n1)
-	fynelayout.AppAttach(m.home)
-	return m.home.Container
+	m.__n2.Add(m.inc)
+	m.__n0.Add(m.__n2)
+	fynelayout.AppAttach(m.__n0)
+	return m.__n0.Container
 }
 
 func main() {
@@ -858,9 +831,9 @@ type snglState struct {
 	_heard         _HeardState
 	_holding       bool
 	_started       bool
-	home           cgo.Widget
-	__n1           cgo.Widget
 	__n0           cgo.Widget
+	__n2           cgo.Widget
+	__n1           cgo.Widget
 	inc            cgo.Widget
 }
 
@@ -3301,14 +3274,14 @@ func __after_sngl_platform_gtk4__toplevelAttach() {
 	return
 }
 
-func Home_visible_handler(__visible bool) {
+func __n0_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
-	_rtToplevelSetVisible(m.home, m.visible__inst0)
+	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
 }
 
 func Inc_clicked_handler() {
 	m.n = (m.n + 1)
-	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n0)), fmt.Sprint(m.n))
+	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n1)), fmt.Sprint(m.n))
 }
 
 func snglInit() {
@@ -3323,25 +3296,25 @@ func snglInit() {
 }
 
 func snglBuild() {
-	m.home = _rtToplevelNew()
-	_rtToplevelSetTitle(m.home, "Home")
-	_rtToplevelSetVisible(m.home, m.visible__inst0)
-	_rtToplevelOnVisible(m.home, Home_visible_handler)
-	m.__n1 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
-	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(m.__n1)), cgo.CGtkOrientation(1))
-	_applyLook(m.__n1, Look{Spaced: true, Spacing: 6})
-	m.__n0 = _rtTextNew()
-	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n0)), fmt.Sprint(m.n))
-	_applyLook(m.__n0, Look{})
-	_rtBoxAppend(m.__n1, m.__n0)
+	m.__n0 = _rtToplevelNew()
+	_rtToplevelSetTitle(m.__n0, "Home")
+	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
+	_rtToplevelOnVisible(m.__n0, __n0_visible_handler)
+	m.__n2 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
+	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(m.__n2)), cgo.CGtkOrientation(1))
+	_applyLook(m.__n2, Look{Spaced: true, Spacing: 6})
+	m.__n1 = _rtTextNew()
+	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n1)), fmt.Sprint(m.n))
+	_applyLook(m.__n1, Look{})
+	_rtBoxAppend(m.__n2, m.__n1)
 	m.inc = cgo.GtkButtonNew()
 	cgo.GtkButtonSetLabel((cgo.PGtkButton)(unsafe.Pointer(m.inc)), "+")
 	cgo.GtkWidgetSetCanFocus((cgo.PGtkWidget)(unsafe.Pointer(m.inc)), cgo.CGboolean(1))
 	_applyLook(m.inc, Look{})
 	_rtSignalConnect(m.inc, "clicked", Inc_clicked_handler)
-	_rtBoxAppend(m.__n1, m.inc)
-	_rtBoxAppend(m.home, m.__n1)
-	_appAttach(m.home)
+	_rtBoxAppend(m.__n2, m.inc)
+	_rtBoxAppend(m.__n0, m.__n2)
+	_appAttach(m.__n0)
 }
 
 func snglTeardown() {
@@ -3594,7 +3567,7 @@ body { font-family: system-ui, sans-serif; }
 </head><body>
 
 <div style="display:flex;flex-direction:column">
-  <span id="__n0" data-sngl-id="__n0">
+  <span id="__n1" data-sngl-id="__n1">
   </span>
   <button id="$0">
     <span>+</span>
@@ -3609,13 +3582,13 @@ body { font-family: system-ui, sans-serif; }
     return "" + v;
   }
   var $0 = document.getElementById("$0");
-  var __n0 = document.querySelector('[data-sngl-id="__n0"]');
+  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   $0.addEventListener("click", function() {
     state.n = state.n + 1;
-    __n0.textContent = String(state.n);
+    __n1.textContent = String(state.n);
   });
   function __sngl_init() {
-    __n0.textContent = String(state.n);
+    __n1.textContent = String(state.n);
   }
   __sngl_init();
 })();
@@ -3624,10 +3597,10 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:761c256f198aa00daab79b7d7499c0be
 -- run/go/fyne --
-pass sha256:24fc0dcbaeefe885c7f15047a927d30b
+pass sha256:89f089794309ce48658a54275d0ec055
 -- run/go/gtk4 --
-pass sha256:da5b0dff676b2cc326ea8afc21d64438
+pass sha256:0cac30b181558d3e019710f95fbe61da
 -- run/kotlin/android --
 pass sha256:a6ad615b09083b9035377c180210acdc
 -- run/none/html --
-pass sha256:6bb7cfd0d9952d64d81861103ee6d241
+pass sha256:ed0230ea8e3b7b2ac9f6a506bec9c4da

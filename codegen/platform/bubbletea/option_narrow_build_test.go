@@ -16,7 +16,7 @@ func TestNarrowedOptionCompilesAsGo(t *testing.T) {
 	src := `
 import . "sngl:ui"
 
-window {
+app {
     var maybe option[int]
 
     button(text="clear", @click {

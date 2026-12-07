@@ -9,6 +9,8 @@ which name a handler gets must not depend on whether a harness ran.
 deny out/go/html/server.go `handleShop` -- the isolated component's name is not a route name
 
 -- shop.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import . "sngl:ui"
 import . "sngl:test"
 
@@ -25,13 +27,11 @@ func testAdds(t Test, c shop) {
     t.assert(c.n == 1)
 }
 
-window {
-    shop
-}
-
-output {
-    go {
-        html
+go.main {
+    html.server {
+        window {
+            shop
+        }
     }
 }
 -- out/go/html/server.go --

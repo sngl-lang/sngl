@@ -42,8 +42,7 @@ var (
 )
 
 // optionsForTarget returns a clone of the platform options the user declared
-// in their `output { ... <plat>(...) ... }` block, or an empty StructLit if
-// no matching target was declared. Lets the playground honor flags like
+// on a root built for the platform, or an empty StructLit if no root is. Lets the playground honor flags like
 // `minify=true` from the source.
 func optionsForTarget(pkg *ir.Package, platform string) *ir.StructLit {
 	if pkg == nil {
@@ -193,8 +192,8 @@ func (r *playgroundResolver) ResolveSchemeFS(scheme, _, _ string) ([]*ast.Docume
 }
 
 // newCheckerConfig checks for the one target the playground builds, as the
-// CLI's --platform and --lang do: the targets an archive's `output` block
-// names may be ones this build does not link.
+// CLI's --platform does: the roots an archive writes may be for targets this
+// build does not link.
 func newCheckerConfig(fsys fs.FS, platform, lang string) *checker.Config {
 	return &checker.Config{
 		FS:        fsys,

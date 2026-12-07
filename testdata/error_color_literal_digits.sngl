@@ -5,6 +5,6 @@ component main ui.node {
     ui.text(value="x", style={color=#12345}) // ERROR(check) "invalid color literal \"#12345\""
 }
 
-ui.window {
+ui.app {
     main
 }

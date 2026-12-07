@@ -21,7 +21,7 @@ component basket(fruits ...component fruit) ui.node {
     fruits // ERROR(check) "slot \"fruits\" is a list of fruit, read as a value and never inserted"
 }
 
-ui.window {
+ui.app {
     basket {
         fruit(name="apple")
     }

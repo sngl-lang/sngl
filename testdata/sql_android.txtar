@@ -5,15 +5,11 @@ hands it the context its database files live under.
 
 deny out/kotlin/android/SnglSql.kt `java\.sql|jdbc` -- the platform's own SQLite, no driver
 
+targets android
+
 -- app.sngl --
 import books "sql:./db/query.sql"
 import ui "sngl:ui"
-
-output {
-    kotlin {
-        android
-    }
-}
 
 component main ui.node {
     var count int64 = 0
@@ -35,7 +31,7 @@ component main ui.node {
     ui.text(value="{count} {title}")
 }
 
-ui.window {
+ui.app {
     main
 }
 -- db/schema.sql --

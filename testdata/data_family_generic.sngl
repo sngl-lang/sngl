@@ -35,6 +35,6 @@ func testThePickIsTyped(t test.Test, c page) {
     t.assert(c.changed.length() == 1 && c.changed[0] == Method.machine)
 }
 
-ui.window {
+ui.app {
     page
 }

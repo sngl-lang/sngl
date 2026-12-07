@@ -95,7 +95,7 @@ func testCallSiteTypeArgs(t Test, c main) {
     t.assert(c.count == 0)
 }
 
-window {
+app {
     who(User{name="ann"}) {
         main
     }

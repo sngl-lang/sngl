@@ -33,5 +33,5 @@ func testListComparisons(t Test, c indexed) {
     t.assert(c.empty.length() == 0)
 }
 
-window {
+app {
 }

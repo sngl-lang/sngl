@@ -1,11 +1,7 @@
 import ui "sngl:ui"
 import draw "sngl:ui/draw"
 
-output {
-    none { html }
-}
-
-ui.window {
+ui.app {
     var radius = 50.0
 
     func circleStyle() => draw.Style{

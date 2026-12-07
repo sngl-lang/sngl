@@ -45,19 +45,19 @@ const component blip.chip[platform](label, @hit) {
     })
 }
 `)
-	prog := parse("main.sngl", `import ui "sngl:ui"
+	prog := parse("main.sngl", `import bubbletea "sngl:platform/bubbletea"
+import go "sngl:language/go"
+import ui "sngl:ui"
 import blip "sngl:blip"
-
-output {
-    go {
-        bubbletea()
-    }
-}
 
 var name = "hi"
 
-ui.window(title="t") {
-    blip.chip(label=name)
+go.main {
+    bubbletea.program {
+        ui.window(title="t") {
+            blip.chip(label=name)
+        }
+    }
 }
 `)
 	langs, plats := testtargets.Targets()

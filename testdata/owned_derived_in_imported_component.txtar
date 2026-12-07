@@ -9,21 +9,12 @@ follows an owned type's release as it does the function that made the value.
 
 deny * `close\(load\(` -- a derived value read is a read of its var
 
+targets bubbletea fyne gtk4 html
+
 -- app.sngl --
 import p "./p"
 import ui "sngl:ui"
 import "sngl:test"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    none {
-        html
-    }
-}
 
 component page ui.node {
     var n = 1
@@ -46,7 +37,7 @@ func testRekeyedReleasesTheOldValue(t test.Test, c page) {
     t.assert(p.lastClosed == 1)
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     page
 }
 -- p/p.sngl --

@@ -9,18 +9,10 @@ parameter to say which instantiation it belongs to, so monomorphization
 records the receiver's bindings on it, and the struct pass makes that
 `box__int`'s.
 
+targets bubbletea gtk4 android
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-        gtk4
-    }
-    kotlin {
-        android
-    }
-}
 
 struct box[T any] {
     n int = 0
@@ -42,7 +34,7 @@ func money.zero(x int) money {
 
 var n = 0
 
-ui.window(title="x") {
+ui.app(title="x") {
     ui.text(value="{n}")
     ui.button(text="go", @click {
         var xs = [1, 2]

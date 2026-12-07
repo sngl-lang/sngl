@@ -8,5 +8,5 @@ func test() {
     var y = greet(name="World") // ERROR(check) "missing required argument"
 }
 
-window {
+app {
 }

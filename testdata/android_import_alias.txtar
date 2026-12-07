@@ -8,14 +8,11 @@ alias.
 
 deny out/kotlin/android/MainScreen.kt `^import androidx\.compose\.material3\.Text$` -- the program's Text owns the simple name
 deny out/kotlin/android/MainScreen.kt `^import [\w.]+\.\*$` -- no star import
+
+targets android
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    kotlin {
-        android
-    }
-}
 
 // State, under a loop: each copy is built at run time, so each is a
 // composable the file declares rather than a body spliced away.
@@ -35,7 +32,7 @@ component card(content option[component ui.node]) ui.node {
     }
 }
 
-ui.window(title="Alias") {
+ui.app(title="Alias") {
     for var l = ["a", "b"] {
         card {
             component content {

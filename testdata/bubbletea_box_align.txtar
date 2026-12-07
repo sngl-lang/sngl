@@ -10,16 +10,12 @@ its left.
 - A member read at run time, a Style held as a value among them, is looked
   up when the box draws; `stretch` and `start` are the plain join.
 
+targets bubbletea
+
 -- app.sngl --
 import ui "sngl:ui"
 
-output {
-    go {
-        bubbletea
-    }
-}
-
-ui.window {
+ui.app {
     var at = ui.Alignment.center
     var held = ui.Style{alignItems=end}
     ui.vbox(style={gap=16px}) {

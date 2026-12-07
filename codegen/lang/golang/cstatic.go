@@ -9,7 +9,7 @@ import (
 	"duckfam.us/sngl/ir"
 )
 
-// A callback C calls with no context (sngl:x/c's #[static]) has nothing to
+// A callback C calls with no context (sngl:language/c's #[static]) has nothing to
 // find a closure by, so Go exports one function for each function of the
 // program's handed to one, beside the dispatchers. It calls through a
 // variable of the function's type, which the call handing it to C sets to

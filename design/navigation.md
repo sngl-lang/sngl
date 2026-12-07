@@ -98,8 +98,8 @@ is the window's. `pages.current` is read off the back stack:
 `<Record>Of(entry)` per record type, and in test mode the state class holds the
 controller so a test reads the same thing. A page's title, href, meta and
 params are written in declarations rather than where the page is, so each is a
-constant; a params type with no serializer (a datetime) and `--lang go`, whose
-funcs live in golib with no NavController, are refused with a position
+constant; a params type with no serializer (a datetime) is refused with a
+position
 (`cmd/sngl/testdata/nav_android_refused.txt`). navigation-compose and
 kotlinx-serialization-json join the scaffold, with the serialization plugin,
 only for a program that renders a stack; the direct build adds the same

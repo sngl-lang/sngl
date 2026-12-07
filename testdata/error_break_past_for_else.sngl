@@ -16,5 +16,5 @@ func f(n int) int { // ERROR(check) "missing return"
     }
 }
 
-window {
+app {
 }

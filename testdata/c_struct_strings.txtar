@@ -7,16 +7,12 @@ back, so the program's struct keeps what it held, where a handle C wrote is
 read back. One handed by ref through an integer typedef (`#[c.type]`) is
 handed so too.
 
+targets bubbletea
+
 -- app.sngl --
 import ui "sngl:ui"
-import c "sngl:x/c"
+import c "sngl:language/c"
 import test "sngl:test"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 c.link(include="calls.h", sources=["calls.c", "calls.h"])
 
@@ -80,7 +76,7 @@ component main ui.node {
     })
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     main()
 }
 

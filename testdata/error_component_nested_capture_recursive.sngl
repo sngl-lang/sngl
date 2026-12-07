@@ -26,6 +26,6 @@ component main node {
     outer()
 }
 
-window {
+app {
     main
 }

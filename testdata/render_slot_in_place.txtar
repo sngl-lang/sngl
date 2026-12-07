@@ -13,16 +13,12 @@ before the anchor past those (`cgo.SnglBoxInsertBefore`);
 cmd/sngl/testdata/render_slot_keeps_its_place_runs.txt compares the pictures.
 
 deny out/go/fyne/model.go `container\.Add\(` -- a slot inserts before its anchor; appending is what lost the order
+
+targets fyne gtk4
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        fyne
-        gtk4
-    }
-}
 
 component main node {
     var a = true
@@ -49,7 +45,7 @@ func testReRenders(t Test, c main) {
     t.assert(c.a)
 }
 
-window {
+app {
     main
 }
 -- out/go/fyne/model.go --

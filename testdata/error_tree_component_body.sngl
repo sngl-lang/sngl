@@ -49,6 +49,6 @@ component widget ui.node {
     ui.text(value="x")
 }
 
-ui.window #real(title="r") {
+ui.app(title="r") {
     page()
 }

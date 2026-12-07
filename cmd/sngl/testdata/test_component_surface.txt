@@ -25,13 +25,13 @@
 sngl test --platform=none app.sngl
 stdout '12 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '12 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '12 tests, 0 failures'
 
-[gtk4] sngl test --platform=gtk4 --language=go app.sngl
+[gtk4] sngl test --platform=gtk4 app.sngl
 [gtk4] stdout '12 tests, 0 failures'
 
 sngl test --platform=html app.sngl
@@ -194,7 +194,7 @@ func testLocals(t Test, c comp) {
     t.assert(sum == 6)
 }
 
-window {
+app {
     comp
 }
 -- testrun/bubbletea/go/app.sngl/_/1 --

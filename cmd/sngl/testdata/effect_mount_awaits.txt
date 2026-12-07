@@ -8,7 +8,7 @@
 # other bracket until the request answered. esbuild is what checks the bundle
 # parses: this is a generate test rather than a golden for that reason.
 
-sngl generate --out out app.sngl
+sngl generate --platform html --out out app.sngl
 exists out/index.html
 grep 'async function __effect0_mount' out/index.html
 ! grep 'async function __effect0_up' out/index.html
@@ -17,8 +17,6 @@ grep 'async function __effect0_mount' out/index.html
 -- app.sngl --
 import . "sngl:ui"
 import api "js:./api"
-
-output { none { html } }
 
 component main node {
     var url = "a"
@@ -29,7 +27,7 @@ component main node {
     text(value=greeting)
 }
 
-window {
+app {
     main
 }
 -- api/index.ts --

@@ -16,23 +16,11 @@ the branch closed; the slot's reset clears what a test null-tests.
 
 cmd/sngl/testdata/ref_null_test_instance_runs.txt runs it on all six.
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 component badge(label string) node {
     var hits = 0
@@ -61,7 +49,7 @@ func testNullTestsFollowTheBranch(t Test, c main) {
     t.assert(c.label != null)
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

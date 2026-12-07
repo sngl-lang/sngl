@@ -13,7 +13,7 @@
 # came out as a field of a State struct that had no business carrying it --
 # and it compiled, because `routeStateVars` had put the field there too.
 
-sngl generate --lang go --platform html -o out app.sngl
+sngl generate -o out app.sngl
 
 gobuild ./...
 
@@ -36,6 +36,7 @@ package srv
 func Bump(n int) int { return n + 1 }
 
 -- app.sngl --
+import go "sngl:language/go"
 import ui "sngl:ui"
 import nav "sngl:ui/nav"
 import "go:rootparam/srv"
@@ -45,7 +46,7 @@ struct PageParams {
     id string
 }
 
-component main root {
+component main ui.surface {
     var hits = 0
 
     ui.window(title=pages.current.title) {
@@ -61,7 +62,11 @@ component main root {
     }
 }
 
-main()
+go.main #server {
+    html.server {
+        main
+    }
+}
 -- testrun/gobuild/.../1 --
-sha256:0db689d9ab0da4644c8fa22846d998a9
+sha256:40827049e6085232886e96e89f206af7
 {}

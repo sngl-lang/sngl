@@ -29,6 +29,6 @@ func testDraws(t test.Test, c label) {
     c.n = 1
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     label
 }

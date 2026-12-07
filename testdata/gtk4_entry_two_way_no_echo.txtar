@@ -10,15 +10,12 @@ entryText differs: `cgo.SnglEditableSetTextQuiet`, which also blocks the
 entry's "changed" while it writes. The loop makes Search a runtime instance.
 
 deny out/go/gtk4/main.go `C\.gtk_editable_set_text\(` -- the override writes the text through setEntryText, never a bound prop
+
+targets gtk4
+
 -- app.sngl --
 import draw "sngl:ui/draw"
 import ui "sngl:ui"
-
-output {
-    go {
-        gtk4
-    }
-}
 
 component Search ui.node {
     var search = ""
@@ -29,7 +26,7 @@ component Search ui.node {
     }
 }
 
-ui.window {
+ui.app {
     ui.vbox {
         draw.canvas(width=10px, height=10px) {
             draw.circle(cx=5.0, cy=5.0, r=2.0)

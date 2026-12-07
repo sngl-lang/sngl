@@ -26,7 +26,7 @@ component scoped[F any]() F {
     }
 }
 
-ui.window {
+ui.app {
     guarded()
     scoped()
 }

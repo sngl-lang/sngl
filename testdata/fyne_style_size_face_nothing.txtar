@@ -15,16 +15,11 @@ whose body renders no node takes no room on fyne or gtk4.
 deny out/go/fyne/model.go `(Root = |return )widget\.NewLabel\(""\)` -- a request's instance is no blank label
 deny out/go/gtk4/main.go `__root = cgo\.(SnglTextNew|GtkLabelNew)\(` -- nor on gtk4, where it is an empty contents box
 
+targets fyne gtk4
+
 -- app.sngl --
 import seq "sngl:seq"
 import ui "sngl:ui"
-
-output {
-    go {
-        fyne
-        gtk4
-    }
-}
 
 // Renders nothing, and asks for something per copy.
 component asker(n int) ui.node {
@@ -50,7 +45,7 @@ component page ui.node {
     }
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- out/go/fyne/model.go --

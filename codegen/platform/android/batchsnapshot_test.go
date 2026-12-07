@@ -65,8 +65,8 @@ func TestBuildDocPlansCollision(t *testing.T) {
 // without involving adb / kotlinc. It's the closest we can get to an
 // end-to-end check without a connected device.
 func TestBatchCodegen(t *testing.T) {
-	const src1 = "import ui \"sngl:ui\"\n\nui.window(title=\"A\") {\n    ui.text(value=\"Hello A\")\n}\n"
-	const src2 = "import ui \"sngl:ui\"\n\nui.window(title=\"B\") {\n    ui.text(value=\"Hello B\")\n}\n"
+	const src1 = "import ui \"sngl:ui\"\n\nui.app(title=\"A\") {\n    ui.text(value=\"Hello A\")\n}\n"
+	const src2 = "import ui \"sngl:ui\"\n\nui.app(title=\"B\") {\n    ui.text(value=\"Hello B\")\n}\n"
 
 	check := func(name, body string) *codegen.BatchDoc {
 		t.Helper()

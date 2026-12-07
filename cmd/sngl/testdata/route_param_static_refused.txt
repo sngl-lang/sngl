@@ -7,12 +7,12 @@
 # that alone the static build wrote a directory named `{pkg}` and said nothing
 # at all.
 
-! sngl generate --lang none --platform html -o out app.sngl
+! sngl generate --platform html -o out app.sngl
 stderr 'page "home" is served at /p/\{pkg\}, a pattern: a static site writes one document per page and cannot serve one'
 ! exists out/p
 
 # A path with no placeholders is still a page.
-sngl generate --lang none --platform html -o out plain.sngl
+sngl generate --platform html -o out plain.sngl
 exists out/index.html
 
 -- app.sngl --
@@ -24,7 +24,7 @@ struct PageParams {
     pkg string
 }
 
-ui.window(title=pages.current.title) {
+ui.app(title=pages.current.title) {
     nav.stack #pages {
         nav.page #home(href=`/p/{pkg}`, title="t", params=PageParams{}) {
             component content(v) {
@@ -38,6 +38,6 @@ ui.window(title=pages.current.title) {
 import ui "sngl:ui"
 import "sngl:platform/html"
 
-ui.window #home(title="t") {
+ui.app(title="t") {
     ui.text(value="plain")
 }

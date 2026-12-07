@@ -1,6 +1,5 @@
-# `output` is a declared component carrying a #[builtin] mark, so a package
-# declaring its own takes the name back: the node is instantiated and the
-# package has no build directive.
+# `output` is no name of the language's, so a package declaring a component
+# called that renders it like any other.
 #
 # While the name was matched literally the node was read as a directive and
 # dropped -- `main` rendered nothing and the build said nothing, which is why
@@ -10,7 +9,7 @@
 sngl dump --stage checked app.sngl
 stdout 'output\(label="hi"\)'
 
-sngl generate --lang go --platform bubbletea --out out app.sngl
+sngl generate --platform bubbletea --out out app.sngl
 grep '"hi"' out/model.go
 
 -- app.sngl --
@@ -24,6 +23,6 @@ component main node {
     output(label="hi")
 }
 
-window {
+app {
     main
 }

@@ -13,6 +13,6 @@ component main node {
     text(value="{s.zero()}") // ERROR(check) "S.zero is static: it declares no parameters"
 }
 
-window {
+app {
     main
 }

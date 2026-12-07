@@ -9,6 +9,6 @@ struct Entry {
 
 var e = Entry{_abel="a"} // ERROR(check) "unknown field \"_abel\" on struct Entry"
 
-ui.window {
+ui.app {
     ui.text(value=e.label)
 }

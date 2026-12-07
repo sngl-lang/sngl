@@ -6,7 +6,7 @@
 # from any handler, nested component or not. This asserts the shape on a
 # Go-backed target, where the call resolves.
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 
@@ -38,7 +38,7 @@ func testNestedBodyCallsTheOwnersMethod(t Test, c main) {
     t.assert(c.count == 12)
 }
 
-window {
+app {
     main
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --

@@ -8,16 +8,10 @@ declines: _set_GtkBox_orientation folds its match where the prop is written, and
 
 -- main.sngl --
 import gtk "gir:Gtk-4.0"
+import c "sngl:language/c"
+import go "sngl:language/go"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
-
-output {
-    go {
-        gtk4(gir="builtin")
-    }
-    c {
-        gtk4(gir="builtin")
-    }
-}
 
 component main ui.node {
     var tall = true
@@ -28,6 +22,20 @@ component main ui.node {
     }
 }
 
-ui.window(title="Test") {
-    main
+component win ui.surface {
+    ui.window(title="Test") {
+        main
+    }
+}
+
+go.main {
+    gtk4.app(gir="builtin") {
+        win
+    }
+}
+
+c.main {
+    gtk4.app(gir="builtin") {
+        win
+    }
 }

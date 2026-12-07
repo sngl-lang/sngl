@@ -22,16 +22,16 @@ stdout '^ok +5 tests, 0 failures$'
 sngl test --platform=html app.sngl
 stdout '^ok +5 tests, 0 failures$'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '^ok +5 tests, 0 failures$'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '^ok +5 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '^ok +5 tests, 0 failures$'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '^ok +5 tests, 0 failures$'
 
 -- app.sngl --
@@ -216,7 +216,7 @@ func testRaisedAgain(t Test, c again) {
     t.assert(c.t.value == "")
 }
 
-ui.window {
+ui.app {
     rows
 }
 -- testrun/android/kotlin/app.sngl/across/1 --

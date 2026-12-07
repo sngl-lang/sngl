@@ -24,24 +24,24 @@ var buildCmd = &cobra.Command{
 }
 
 func init() {
-	buildCmd.Flags().String("lang", "", "target language")
 	buildCmd.Flags().String("platform", "", "target platform")
 	buildCmd.Flags().StringP("out", "o", ".", "directory to place built binaries")
 	buildCmd.Flags().StringSlice("opt", nil, "generator options (key=value)")
+	buildCmd.Flags().StringSlice("target", nil, "the roots to build, by #id (default: every one)")
 	addReleaseFlag(buildCmd)
 }
 
 func runBuild(cmd *cobra.Command, args []string) error {
-	cliLang, _ := cmd.Flags().GetString("lang")
 	cliPlat, _ := cmd.Flags().GetString("platform")
 	outDir, _ := cmd.Flags().GetString("out")
 	optSlice, _ := cmd.Flags().GetStringSlice("opt")
+	targetNames, _ := cmd.Flags().GetStringSlice("target")
 	isRelease, _ := cmd.Flags().GetBool("release")
 
 	// Stable, key-derived build directory so repeated invocations reuse
 	// the Go build cache instead of relinking from scratch every time.
 	// See codegen.BuildDir. A release build is a key of its own.
-	key := append([]string{cliLang, cliPlat, strings.Join(optSlice, ",")}, args...)
+	key := append([]string{cliPlat, strings.Join(optSlice, ",")}, args...)
 	if isRelease {
 		key = append(key, "--release")
 	}
@@ -53,18 +53,18 @@ func runBuild(cmd *cobra.Command, args []string) error {
 
 	// Duplicates a parse+check, but keeps onTarget local; the alternative is a
 	// post-resolve callback out of runPipeline, for one consumer.
-	multiTarget := isMultiTarget(args, cliLang, cliPlat, optSlice)
+	multiTarget := isMultiTarget(args, cliPlat, optSlice, targetNames)
 
 	return runPipeline(cmd, args, pipelineOpts{
-		cliLang: cliLang,
 		cliPlat: cliPlat,
 		cliOpts: build.ParseCLIOpts(optSlice),
+		targets: targetNames,
 		outDir:  tmpDir,
 		main:    true,
 		quiet:   true, // suppress per-file print; only print artifact path
 		onTarget: func(target build.Target, _ *ir.Package, _, srcDir string) error {
 			target.Release = isRelease
-			finalName := binaryName(target.Options, target.Platform, multiTarget)
+			finalName := binaryName(target, multiTarget)
 			finalPath, err := filepath.Abs(filepath.Join(outDir, finalName))
 			if err != nil {
 				return err
@@ -113,14 +113,20 @@ func runBuild(cmd *cobra.Command, args []string) error {
 
 // "-<platform>" is appended on a multi-target build so the targets don't
 // overwrite each other's binary. A Windows build's ".exe" is its own.
-func binaryName(opts *ir.StructLit, platform string, multiTarget bool) string {
-	base := optionString(opts, "name")
+//
+// An artifact is named by its `name`, or by its `#id` where it says none: two
+// of one package are told apart by what they wrote.
+func binaryName(target build.Target, multiTarget bool) string {
+	base := optionString(target.Options, "name")
+	if base == "" && target.Name != "" {
+		return sanitizeBinaryBase(target.Name)
+	}
 	if base == "" {
 		base = "app"
 	}
 	base = sanitizeBinaryBase(base)
-	if multiTarget {
-		base = base + "-" + platform
+	if multiTarget && target.Output == nil {
+		base = base + "-" + target.Platform
 	}
 	return base
 }
@@ -160,8 +166,8 @@ func optionString(opts *ir.StructLit, name string) string {
 	return raw
 }
 
-func isMultiTarget(args []string, cliLang, cliPlat string, optSlice []string) bool {
-	if cliLang != "" && cliPlat != "" {
+func isMultiTarget(args []string, cliPlat string, optSlice, names []string) bool {
+	if cliPlat != "" {
 		return false
 	}
 	units, err := resolveUnits(args)
@@ -176,8 +182,11 @@ func isMultiTarget(args []string, cliLang, cliPlat string, optSlice []string) bo
 	if err != nil {
 		return false
 	}
-	targets, err := build.ResolveTargets(pkg, cliLang, cliPlat, build.ParseCLIOpts(optSlice))
+	targets, err := build.ResolveTargets(pkg, "", "", build.ParseCLIOpts(optSlice))
 	if err != nil {
+		return false
+	}
+	if targets, err = build.SelectTargets(targets, names); err != nil {
 		return false
 	}
 	return len(targets) > 1
@@ -219,5 +228,6 @@ func releaseArgs(opts []string, release bool) []string {
 }
 
 func toolKey(command string, target build.Target, files []string) string {
-	return path.Join(command, target.Platform, target.Lang, strings.Join(files, "+"))
+	// Two artifacts of one package may be one pair, told apart by name.
+	return path.Join(command, target.Platform, target.Lang, target.Name, strings.Join(files, "+"))
 }

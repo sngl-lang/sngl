@@ -18,7 +18,11 @@ interpreter.
 deny out/go/bubbletea/model.go `(?m)^\t+Check\(5\)\n\t+m\.after` -- a call with its own @error runs under a recover, never bare
 deny out/none/html/index.html `(?m)^\s+check\(5\);\n\s+state\.after` -- nor bare on html, where it runs in a try
 
+targets bubbletea fyne gtk4 html android
+
 -- call_error_handler.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import . "sngl:ui"
 import . "sngl:test"
 
@@ -82,22 +86,15 @@ func testNoRaiseSkipsHandler(t Test, c main) {
     t.assert(c.after == "ok")
 }
 
-window {
+app {
     main
 }
 
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-        html
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
+go.main {
+    html.server {
+        window {
+            main
+        }
     }
 }
 -- out/go/bubbletea/model.go --

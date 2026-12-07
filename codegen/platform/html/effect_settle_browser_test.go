@@ -55,7 +55,7 @@ component App() node {
     })
     text(value="[" + "{runs}" + "]")
 }
-window(title="H") { App() }
+app(title="H") { App() }
 `
 	inBrowser(t, src, func(page *rod.Page) {
 		if got := effectLog(page.MustElement("body").MustText()); got != "[1024]" {

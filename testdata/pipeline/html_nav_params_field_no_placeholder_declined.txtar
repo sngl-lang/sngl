@@ -1,28 +1,28 @@
 A page's params travel in its path, so each field is named by a placeholder
 in the href; one that is not is declined at the page.
 
-declines: main.sngl:17:17: page "__page0"'s params have a field "page"
+declines: main.sngl:15:25: page "__page0"'s params have a field "page"
 
 -- main.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
-
-output {
-    go {
-        html
-    }
-}
 
 struct P {
     pkg  string
     page int
 }
 
-ui.window {
-    nav.stack #pages {
-        nav.page(href=`/p/{pkg}`, title="t", params=P{}) {
-            component content(v P) {
-                ui.text(value="{v.pkg} {v.page}")
+go.main {
+    html.server {
+        ui.window {
+            nav.stack #pages {
+                nav.page(href=`/p/{pkg}`, title="t", params=P{}) {
+                    component content(v P) {
+                        ui.text(value="{v.pkg} {v.page}")
+                    }
+                }
             }
         }
     }

@@ -11,22 +11,25 @@ stdout '^ok +2 tests, 0 failures$'
 sngl test --platform=html app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=win32 --language=go app.sngl
+sngl test --platform=win32 app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import i18n "sngl:i18n"
 import test "sngl:test"
 import ui "sngl:ui"
@@ -54,7 +57,7 @@ component shelf ui.node {
     }
 }
 
-ui.window {
+ui.app {
     shelf()
 }
 
@@ -78,6 +81,22 @@ func testADerivedListFollowsTheLocale(t test.Test, c shelf) {
     c.add.click()
     t.assert(c.hello.value == "Bonjour a!, Bonjour b!")
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            shelf()
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            shelf()
+        }
+    }
+}
 -- i18n.manifest.json --
 {
   "Hello": {"translations": {"fr": "Bonjour"}}
@@ -97,7 +116,7 @@ sha256:f3bc9d804eccddd601b5eab4be9fe400
   ]
 }
 -- testrun/gtk4/c/app.sngl/shelf/1 --
-sha256:3213eed376bd8010fb57606dd409bc6e
+sha256:155115bca3c5dcf88d242547cda1460d
 {
   "results": [
     {

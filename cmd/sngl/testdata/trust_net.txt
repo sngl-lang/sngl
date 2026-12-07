@@ -61,12 +61,12 @@ stderr 'git clone'
 import ui "sngl:ui"
 import p "git://example.invalid/p@v1#-"
 
-ui.window(title=p.title)
+ui.app(title=p.title)
 -- http/app.sngl --
 import ui "sngl:ui"
 import p "https://example.invalid/p.tar.gz#-"
 
-ui.window(title=p.title)
+ui.app(title=p.title)
 -- lib.sngl --
 // The title.
 const title = "from the cache"

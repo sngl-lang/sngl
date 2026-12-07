@@ -9,16 +9,16 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '1 tests, 0 failures'
 
 -- app.sngl --
@@ -42,7 +42,7 @@ func testARadioChangePicksTheOptionHolding(t test.Test, c fitting) {
     t.assert(c.heard.length() == 1 && c.heard[0] == 2)
 }
 
-ui.window {
+ui.app {
     fitting
 }
 -- testrun/android/kotlin/app.sngl/fitting/1 --

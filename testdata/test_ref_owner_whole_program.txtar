@@ -5,23 +5,12 @@ panel's test names `b__own0` and `k__own0`, and each test's null tests and
 clicks answer for its own component's nodes.
 
 deny out/go/bubbletea/model_test.go `c\.b__1|c\.k__1` -- each test names its own component's node, not the second one uniqueNodeIDs numbered
+
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 component badge(label string) node {
     var hits = 0
@@ -72,7 +61,7 @@ func testPanel(t Test, c panel) {
     t.assert(c.k == null)
 }
 
-window {
+app {
     main
     panel
 }

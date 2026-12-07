@@ -33,6 +33,6 @@ func testWriteTwoWay(t Test, c main) {
     t.assert(c.seen.value == "on")
 }
 
-window {
+app {
     main
 }

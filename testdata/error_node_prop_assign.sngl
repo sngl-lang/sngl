@@ -23,23 +23,25 @@
 
 import ui "sngl:ui"
 
-ui.window #w(title="t") {
-    var greeting = "hello"
+component shell ui.surface {
+    ui.window #w(title="t") {
+        var greeting = "hello"
 
-    ui.text #label(value=greeting)
-    ui.button #save(text="save", disabled=false)
+        ui.text #label(value=greeting)
+        ui.button #save(text="save", disabled=false)
 
-    ui.button(text="write", @click {
-        label.value = "bye" // ERROR(check) "cannot assign to label.value"
-    })
+        ui.button(text="write", @click {
+            label.value = "bye" // ERROR(check) "cannot assign to label.value"
+        })
 
-    ui.button(text="toggle", @click {
-        save.disabled!! // ERROR(check) "cannot toggle save.disabled"
-    })
+        ui.button(text="toggle", @click {
+            save.disabled!! // ERROR(check) "cannot toggle save.disabled"
+        })
 
-    ui.button(text="rename", @click {
-        rename(w)
-    })
+        ui.button(text="rename", @click {
+            rename(w)
+        })
+    }
 }
 
 func rename(win ui.window) {

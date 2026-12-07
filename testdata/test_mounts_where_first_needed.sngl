@@ -44,6 +44,6 @@ func testMountsAtTheEnd(t test.Test, c page) {
     c.name = "b"
 }
 
-ui.window {
+ui.app {
     page()
 }

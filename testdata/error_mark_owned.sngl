@@ -6,7 +6,7 @@
 // a parameter of a function with no body, where nothing else could say so.
 import ui "sngl:ui"
 import macro "sngl:macro"
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 #[macro.owned(close)]
 struct file {
@@ -92,5 +92,5 @@ struct g {
     n int
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
 }

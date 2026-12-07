@@ -14,7 +14,7 @@ component badge(const tag string = "x", label string) ui.node {
 
 var count = 0
 
-ui.window {
+ui.app {
     ui.text(value="{scale(base + 1, count)} {twice(4)}")
     badge(tag="new", label="{count}")
     badge(label="{count}")

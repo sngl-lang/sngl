@@ -38,7 +38,7 @@ const ps = [P{href="/", n=1}, P{href="/two", n=2}]
 
 var r = 5.0
 
-ui.window(title=pages.current.title, @error(e) { r = 20.0 }) {
+ui.app(title=pages.current.title, @error(e) { r = 20.0 }) {
     draw.canvas(width=50px, height=50px) {
         draw.circle(cx=25.0, cy=25.0, r=r)
     }
@@ -67,7 +67,7 @@ const ps = [P{href="/", n=1, body="- a\n  - b\n    - c"}, P{href="/two", n=2, bo
 
 var r = 5.0
 
-ui.window(title=pages.current.title, @error(e) { r = 20.0 }) {
+ui.app(title=pages.current.title, @error(e) { r = 20.0 }) {
     nav.stack #pages {
         for var p = ps {
             nav.page(href=p.href, title=p.href) {

@@ -115,9 +115,6 @@ func snapshotExamplesFile(path string, platforms []string, width, height int, fo
 	if len(examples) == 0 {
 		return nil
 	}
-	for name, src := range examples {
-		examples[name] = exampleSource(src, platforms)
-	}
 
 	dir := filepath.Dir(path)
 	outDir := filepath.Join(dir, "snapshots")
@@ -126,7 +123,7 @@ func snapshotExamplesFile(path string, platforms []string, width, height int, fo
 }
 
 func snapshotStdlibExamples(platforms []string, width, height int, force bool) error {
-	flat := stdlibExampleSources(platforms)
+	flat := stdlibExampleSources()
 	if len(flat) == 0 {
 		fmt.Println("No examples found in stdlib.")
 		return nil
@@ -137,28 +134,16 @@ func snapshotStdlibExamples(platforms []string, width, height int, force bool) e
 	return renderExamples(flat, outDir, platforms, width, height, force)
 }
 
-func stdlibExampleSources(platforms []string) map[string]string {
+func stdlibExampleSources() map[string]string {
 	flat := map[string]string{}
 	for _, pkg := range lib.PublicPackages() {
 		for name, srcs := range checker.PackageExamples(pkg) {
 			if len(srcs) > 0 {
-				flat[name] = exampleSource(srcs[0], platforms)
+				flat[name] = srcs[0]
 			}
 		}
 	}
 	return flat
-}
-
-// exampleSource is an example as a file snapshot.Generate builds for platforms.
-func exampleSource(example string, platforms []string) string {
-	var b strings.Builder
-	b.WriteString(example)
-	b.WriteString("\noutput {\n")
-	for _, plat := range platforms {
-		fmt.Fprintf(&b, "    %s { %s }\n", snapshot.LangForPlatform(plat), plat)
-	}
-	b.WriteString("}\n")
-	return b.String()
 }
 
 func renderExamples(examples map[string]string, outDir string, platforms []string, width, height int, force bool) error {

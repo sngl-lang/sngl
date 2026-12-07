@@ -11,10 +11,10 @@
 # An unbound two-way prop's cell is answered per copy too, by the inliner
 # (instance_state_read_runs.txt).
 
-sngl generate --lang go --platform gtk4 --out out read.sngl
+sngl generate --platform gtk4 --out out read.sngl
 sngl test --platform=none read.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=go read.sngl
+sngl test --platform=gtk4 read.sngl
 stdout 'ok +1 tests, 0 failures'
 
 # A method called through the handle is a call of the node, which
@@ -26,7 +26,7 @@ stdout 'ok +1 tests, 0 failures'
 # collide, while the refusal is about a read that cannot say which copy it
 # meant, which only arises within one body. innocent.sngl is the difference.
 
-sngl generate --lang go --platform gtk4 --out out1 dup.sngl
+sngl generate --platform gtk4 --out out1 dup.sngl
 grep 'WidgetPulse\(m\.bar\)' out1/main.go
 grep 'WidgetPulse\(m\.bar__1\)' out1/main.go
 
@@ -35,7 +35,7 @@ grep 'WidgetPulse\(m\.bar__1\)' out1/main.go
 # Neither var satisfies both halves, so this compiles. Keyed by name it was
 # refused -- and the message then asserted that a component rendered once
 # renders more than one.
-sngl generate --lang go --platform gtk4 --out out2 innocent.sngl
+sngl generate --platform gtk4 --out out2 innocent.sngl
 grep 'WidgetPulse\(m\.bar\)' out2/main.go
 grep 'bar__1 ' out2/main.go
 grep 'bar__2 ' out2/main.go
@@ -45,14 +45,14 @@ grep 'bar__2 ' out2/main.go
 # never bound to, so a symbol-keyed refusal cannot tell them apart and both
 # compile. If a future change rejoins the two by spelling, exactly one of this
 # pair goes red.
-sngl generate --lang go --platform gtk4 --out out3 renamed.sngl
+sngl generate --platform gtk4 --out out3 renamed.sngl
 grep 'WidgetPulse\(m\.bar\)' out3/main.go
 grep 'baz ' out3/main.go
 grep 'baz__1 ' out3/main.go
 
 # One instance is the ordinary case: the handle is the program's var, and the
 # action's receiver reaches it.
-sngl generate --lang go --platform gtk4 --out out4 single.sngl
+sngl generate --platform gtk4 --out out4 single.sngl
 grep 'WidgetPulse\(m\.bar\)' out4/main.go
 
 -- read.sngl --
@@ -74,7 +74,7 @@ component pair ui.node {
     }
 }
 
-ui.window {
+ui.app {
     pair()
 }
 
@@ -88,12 +88,6 @@ import . "sngl:ui"
 import "sngl:time"
 import gtk "gir:Gtk-4.0"
 
-output {
-    go {
-        gtk4
-    }
-}
-
 component bump() node {
     gtk.GtkProgressBar #bar(fraction=0.0) {}
 
@@ -102,7 +96,7 @@ component bump() node {
     })
 }
 
-window {
+app {
     vbox {
         bump()
         bump()
@@ -112,12 +106,6 @@ window {
 import . "sngl:ui"
 import "sngl:time"
 import gtk "gir:Gtk-4.0"
-
-output {
-    go {
-        gtk4
-    }
-}
 
 component reader() node {
     gtk.GtkProgressBar #bar(fraction=0.0) {}
@@ -131,7 +119,7 @@ component quiet() node {
     gtk.GtkProgressBar #bar(fraction=0.5) {}
 }
 
-window {
+app {
     vbox {
         reader()
         quiet()
@@ -142,12 +130,6 @@ window {
 import . "sngl:ui"
 import "sngl:time"
 import gtk "gir:Gtk-4.0"
-
-output {
-    go {
-        gtk4
-    }
-}
 
 component reader() node {
     gtk.GtkProgressBar #bar(fraction=0.0) {}
@@ -161,7 +143,7 @@ component quiet() node {
     gtk.GtkProgressBar #baz(fraction=0.5) {}
 }
 
-window {
+app {
     vbox {
         reader()
         quiet()
@@ -173,13 +155,7 @@ import . "sngl:ui"
 import "sngl:time"
 import gtk "gir:Gtk-4.0"
 
-output {
-    go {
-        gtk4
-    }
-}
-
-window {
+app {
     vbox {
         gtk.GtkProgressBar #bar(fraction=0.0) {}
         time.timer(interval=100ms, @tick {

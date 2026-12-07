@@ -20,17 +20,13 @@ override, which is a cell of each select.
 deny out/kotlin/android/MainScreen.kt `value = plain.*label` -- `plain` is the field given no placeholder: it passes no label argument at all, not an empty one
 deny out/kotlin/android/MainScreen.kt `"[^"]*" != ""` -- the override's placeholder test is a constant here and folds away; it does not reach the emitted lambda
 
+targets android
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:time"
 
-output {
-    kotlin {
-        android
-    }
-}
-
-window {
+app {
     var name = ""
     var fruit = ""
     var plain = ""

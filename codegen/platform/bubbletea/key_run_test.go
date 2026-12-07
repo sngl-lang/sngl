@@ -14,7 +14,7 @@ var pressed = 0
 var text = ""
 var typing = false
 
-ui.window(@key(e, stop) {
+ui.app(@key(e, stop) {
     var k = "[" + e.key + "]"
     if e.ctrl {
         k = "[^" + e.key + "]"

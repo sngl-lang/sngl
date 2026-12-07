@@ -13,18 +13,12 @@ above them; the transmit walks the view the way View does to reach every copy.
 codegen/platform/bubbletea/canvas_loop_run_test.go runs it.
 
 deny out/go/bubbletea/model.go `func \(m \*Model\) _canvasDraw0\(` -- a loop canvas's drawing reads the iteration's variables, so it is not a method
+
+targets bubbletea html
+
 -- app.sngl --
 import . "sngl:ui"
 import draw "sngl:ui/draw"
-
-output {
-    go {
-        bubbletea
-    }
-    none {
-        html
-    }
-}
 
 component Dot(r float) node {
     var big = false
@@ -37,7 +31,7 @@ component Dot(r float) node {
     }
 }
 
-window {
+app {
     var sizes list[float] = [1.0, 6.0]
 
     vbox {

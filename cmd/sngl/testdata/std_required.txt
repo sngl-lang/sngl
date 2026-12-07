@@ -82,7 +82,7 @@ component main ui.node {
     text(value="x")
 }
 
-ui.window {
+ui.app {
     main
 }
 -- withstd.sngl --
@@ -92,7 +92,7 @@ component main node {
     text(value="x")
 }
 
-window {
+app {
     main
 }
 -- builtins.sngl --
@@ -105,7 +105,7 @@ component main ui.node {
     var c color = color.rgb(1, 2, 3)
 }
 
-ui.window {
+ui.app {
     main
 }
 -- dateunimported.sngl --
@@ -115,7 +115,7 @@ component main ui.node {
     var d date = "2026-08-21"
 }
 
-ui.window {
+ui.app {
     main
 }
 -- dateimported.sngl --
@@ -128,7 +128,7 @@ component main ui.node {
     var dt datetime = "2026-08-21T09:30:00"
 }
 
-ui.window {
+ui.app {
     main
 }
 -- importbuiltin.sngl --
@@ -139,7 +139,7 @@ component main ui.node {
     var n int = 1
 }
 
-ui.window {
+ui.app {
     main
 }
 -- rawelem.sngl --
@@ -155,7 +155,7 @@ component Bar() ui.node {
     gtk.GtkLabel(label="x") {}
 }
 
-ui.window {
+ui.app {
 }
 -- rawelem_unimported.sngl --
 import ui "sngl:ui"
@@ -164,7 +164,7 @@ component Bar() ui.node {
     gtk.GtkLabel(label="x") {}
 }
 
-ui.window {
+ui.app {
 }
 -- aliased_expr.sngl --
 import ui "sngl:ui"
@@ -175,7 +175,7 @@ component main ui.node {
     ui.text(value="y")
 }
 
-ui.window {
+ui.app {
     main
 }
 -- private.sngl --
@@ -188,7 +188,7 @@ component main node {
     text(value="x")
 }
 
-window {
+app {
     main
 }
 -- widgets/widgets.sngl --
@@ -197,9 +197,6 @@ import . "sngl:ui"
 component helper() node {
     text(value="private")
 }
-
-window {
-}
 -- aliased.sngl --
 import ui "sngl:ui"
 
@@ -207,7 +204,7 @@ component main ui.node {
     ui.text(value="x")
 }
 
-ui.window {
+ui.app {
     main
 }
 -- draw_unimported.sngl --
@@ -217,7 +214,7 @@ component main node {
     canvas(width=100px, height=100px) {}
 }
 
-window {
+app {
     main
 }
 -- draw_imported.sngl --
@@ -230,7 +227,7 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 -- draw_both_dotted.sngl --
@@ -243,7 +240,7 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 -- draw_names_free.sngl --
@@ -257,6 +254,6 @@ component main node {
     rect(label="mine")
 }
 
-window {
+app {
     main
 }

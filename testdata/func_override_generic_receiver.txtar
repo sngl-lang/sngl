@@ -5,16 +5,11 @@ is checked on a copy of the declaration, and the receiver it binds has to be
 the one the declaration's body is substituted with when the override is
 installed.
 
+targets html
 
 -- app.sngl --
 import ui "sngl:ui"
 import html "sngl:platform/html"
-
-output {
-    none {
-        html()
-    }
-}
 
 func list[T].second(this list[T]) => this[1]
 
@@ -22,7 +17,7 @@ func list[T].second[html.platform](this list[T]) => this[0]
 
 var xs = [1, 2, 3]
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value="v={xs.second()}")
 }
 -- out/none/html/index.html --

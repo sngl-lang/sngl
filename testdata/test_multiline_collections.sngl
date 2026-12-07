@@ -39,6 +39,6 @@ func testMultilineStruct(t Test, c main) {
     t.assert(c.cfg2.count == 7)
 }
 
-window {
+app {
     main
 }

@@ -6,6 +6,7 @@ import (
 
 	"duckfam.us/sngl/codegen"
 	"duckfam.us/sngl/codegen/lang/golang"
+	"duckfam.us/sngl/internal/buildhost"
 	"duckfam.us/sngl/ir"
 )
 
@@ -20,13 +21,16 @@ func (c *compilation) emitGo(req *codegen.Request, sink codegen.Sink) error {
 	// overrides the same combination panicked in the Go backend on an
 	// untranslated canvas intrinsic, so this is a loud failure staying loud.
 	if name := firstCanvasName(ctx.Canvases); name != "" {
-		return ir.Decline("android", "android draws a canvas through Compose, which is Kotlin: build this program with --lang kotlin, or remove the canvas (%s)", name)
+		return ir.Decline("android", "android draws a canvas through Compose, which is Kotlin, and a program that imports a Go package has its functions in a Go library: drop the import or the canvas (%s)", name)
 	}
 	// The same reasoning for sngl:ui/nav: a stack is a Compose NavHost, and
 	// under `--lang go` the funcs a `go` may be written in are emitted into
 	// golib, where there is no NavController to call.
 	if nav, _ := collectAndroidNav(ctx); nav != nil && len(nav.stacks) > 0 {
-		return ir.Decline("android", "%s: android renders sngl:ui/nav through a Compose NavHost, which is Kotlin: build this program with --lang kotlin", nodeAt(nav.stacks[0].node))
+		return ir.Decline("android", "%s: android renders sngl:ui/nav through a Compose NavHost, which is Kotlin, and a program that imports a Go package has its functions in a Go library: drop the import or the stack", nodeAt(nav.stacks[0].node))
+	}
+	if err := goCallOutsideLib(ctx.Pkg, ctx.AllFuncs()); err != nil {
+		return err
 	}
 	src, err := compileIR(ctx, cfg)
 	if err != nil {
@@ -215,6 +219,54 @@ func firstCanvasName(draws *codegen.CanvasDraws) string {
 // golib's under `--lang go`.
 func composeSide(fn *ir.Func) bool {
 	return fn.PkgPath() == "sngl:platform/android"
+}
+
+// goCallOutsideLib refuses a call into an imported Go package made from the
+// Kotlin side: a handler, a view, or a func the library cannot hold. Only a
+// func of the library's is Go, so only one can make the call; written out it
+// was a bare `ToUpper(s)` in MainScreen.kt, which names nothing.
+func goCallOutsideLib(pkg *ir.Package, funcs []*ir.Func) error {
+	native := map[*ir.Func]string{}
+	for _, imp := range pkg.Imports {
+		if imp.Native == nil || !strings.HasPrefix(imp.Path, "go:") {
+			continue
+		}
+		for _, fn := range imp.Native.Funcs {
+			native[fn] = imp.Path
+		}
+	}
+	if len(native) == 0 {
+		return nil
+	}
+	inLib := map[*ir.Call]bool{}
+	for fn := range goLib(pkg, funcs) {
+		_ = ir.Walk(fn, func(n ir.Node) error {
+			if c, ok := n.(*ir.Call); ok {
+				inLib[c] = true
+			}
+			return nil
+		})
+	}
+	var declined error
+	_ = ir.Walk(pkg, func(n ir.Node) error {
+		c, ok := n.(*ir.Call)
+		if !ok || inLib[c] || c.Func.In(pkg) == nil {
+			return nil
+		}
+		path, ok := native[c.Func.In(pkg)]
+		if !ok {
+			return nil
+		}
+		pos := ""
+		if c.AST != nil {
+			if p := buildhost.CallStart(c.AST); p.IsValid() {
+				pos = p.String() + ": "
+			}
+		}
+		declined = ir.Decline("android", "%s%s is %s's, which android calls through a Go library: call it from a func of the program's that takes and returns numbers, strings and bools", pos, c.Func.In(pkg).Name, path)
+		return ir.SkipAll
+	})
+	return declined
 }
 
 // goLib is the funcs emitted into the gomobile module: free functions of the

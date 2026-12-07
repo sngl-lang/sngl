@@ -1,4 +1,4 @@
-import c "sngl:x/c"
+import c "sngl:language/c"
 import math "sngl:math"
 import go "sngl:language/go"
 

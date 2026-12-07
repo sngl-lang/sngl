@@ -1,75 +1,25 @@
-Under `--lang go` android's golib is a gomobile module: it declares no types
-and holds no state, and gomobile binds only a basic signature. So a function
-is golib's only when its signature is basic, nothing in its body has a type
-the module would have to declare, it reads no var but a const, it raises
-nothing -- a Go panic through gomobile ends the process -- and every function
-it calls is golib's too. Every other function is Kotlin's, in MainScreen.kt.
-Here `sum` is golib's and the rest are Kotlin's. Each recurses, so the
-inliner cannot fold it away.
+android is Kotlin's, and a program that imports a Go package has the functions
+that can call it written into a gomobile library the Kotlin screen calls:
+`shout` is `golib.Golib.Shout`, declared in golib.go and not in MainScreen.kt.
+Nothing names the language; the import is what asks for the library.
 
-deny out/go/android/golib/golib.go `Point` -- golib declares no types, so no function naming one is its
+targets android
+
+deny out/go/android/app/src/main/java/test/sngl/app/MainScreen.kt `fun shout` -- the function lives in the library, so Kotlin declares no copy of it
 unverifiable out/go/android -- the emitted project consumes a golib.aar produced by a `gomobile bind` step that generation does not perform
-
 -- app.sngl --
+import strings "go:strings"
 import ui "sngl:ui"
 
-output {
-    go {
-        android
-    }
+func shout(s string) string {
+    return strings.ToUpper(s)
 }
 
-struct Point {
-    x int = 0
-    y int = 0
-}
-
-const step = 1
-
-var total = 0
-
-func sum(n int) int {
-    if n <= 0 {
-        return 0
-    }
-    return n + sum(n - step)
-}
-
-func norm(n int) int {
-    if n <= 0 {
-        return 0
-    }
-    var p = Point{x=n, y=n}
-    return p.x + norm(n - 1)
-}
-
-func risky(n int) int {
-    if n > 9 {
-        error.raise("too big", "range")
-    }
-    if n <= 0 {
-        return 0
-    }
-    return risky(n - 1)
-}
-
-func withTotal(n int) int {
-    if n <= 0 {
-        return total
-    }
-    return withTotal(n - 1)
-}
-
-func chained(n int) int {
-    if n <= 0 {
-        return norm(n + 1)
-    }
-    return chained(n - 1)
-}
-
-ui.window(title="golib") {
-    ui.text(value="{sum(total)} {norm(total)} {risky(total)} {withTotal(total)} {chained(total)}")
-    ui.button(text="add", @click { total += 1 })
+ui.app {
+    var s = "a"
+    ui.button(text=s, @click {
+        s = shout(s)
+    })
 }
 -- out/go/android/app/build.gradle.kts --
 plugins {
@@ -177,23 +127,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.LocalContext
 import android.app.Activity
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Column
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.Modifier
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Text
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.ui.Modifier
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.TextUnitType
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.material3.Text
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.Dp
@@ -213,11 +151,6 @@ data class Measurement(
     val px: Double = 0.0,
     val em: Double = 0.0,
     val rem: Double = 0.0
-)
-
-data class Point(
-    var x: Int = 0,
-    var y: Int = 0
 )
 
 data class Style(
@@ -283,10 +216,6 @@ data class Color(
     override fun toString(): String =
         if (a < 255u) "rgba($r,$g,$b,${a.toInt() / 255.0})" else String.format("#%02x%02x%02x", r.toInt(), g.toInt(), b.toInt())
 }
-
-data class ErrorEvent(val message: String = "", val kind: String = "")
-
-class SnglRaise(val event: ErrorEvent) : RuntimeException(event.message)
 
 fun _snglFloatStr(v: Double): String =
     if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
@@ -416,16 +345,8 @@ enum class SnglListStyle(private val sngl: String) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen() {
-    var total by remember { mutableStateOf(0) }
+    var s by remember { mutableStateOf("a") }
     var visible__inst0 by remember { mutableStateOf(true) }
-
-
-    fun withTotal(n: Int): Int {
-        if ((n <= 0)) {
-        	return total
-        }
-        return withTotal((n - 1))
-    }
 
     if (visible__inst0) {
         val __activity = LocalContext.current as? Activity
@@ -435,185 +356,12 @@ fun MainScreen() {
                 __activity?.finish()
             }
         }
-        Column {
-            CompositionLocalProvider(LocalFlexShare provides { w: Float -> Modifier.weight(w).fillMaxWidth() }) {
-                Text(text = ((((((((golib.Golib.Sum(total).toString() + " ") + norm(total).toString()) + " ") + (fn@{  ->
-    var __caught: Int
-    __caught = 0
-    try {
-    	__caught = risky(total)
-    } catch (__e: SnglRaise) {
-    	val e = __e.event
-    }
-    return@fn __caught
-})().toString()) + " ") + withTotal(total).toString()) + " ") + chained(total).toString()), modifier = modifierOf(Style(), snglFlexShare).safeDrawingPadding(), style = LocalTextStyle.current.merge(textStyle(Style())), overflow = clampOverflow(null), softWrap = softWrapOf(SnglWhiteSpace.UNSET), maxLines = linesOf(null))
-                Button(onClick = {
-                    total += 1
-                }, modifier = focusOf(surfaceModifierOf(Style(), snglFlexShare), true).safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = colorOf(null), contentColor = colorOf(null)), shape = buttonShapeOf(Style())) {
-                    Text(text = "add", modifier = Modifier)
-                }
-            }
+        Button(onClick = {
+            s = golib.Golib.Shout(s)
+        }, modifier = focusOf(surfaceModifierOf(Style(), snglFlexShare), true).safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = colorOf(null), contentColor = colorOf(null)), shape = buttonShapeOf(Style())) {
+            Text(text = s, modifier = Modifier)
         }
     }
-}
-
-fun norm(n: Int): Int {
-    if ((n <= 0)) {
-    	return 0
-    }
-    var p = Point(x = n, y = n)
-    return (p.x + norm((n - 1)))
-}
-
-fun risky(n: Int): Int {
-    if ((n > 9)) {
-    	throw SnglRaise(ErrorEvent("too big", "range"))
-    }
-    if ((n <= 0)) {
-    	return 0
-    }
-    return risky((n - 1))
-}
-
-fun chained(n: Int): Int {
-    if ((n <= 0)) {
-    	return norm((n + 1))
-    }
-    return chained((n - 1))
-}
-
-fun modifierOf(s: Style, share: (Float) -> androidx.compose.ui.Modifier): androidx.compose.ui.Modifier {
-    var __lt0: androidx.compose.ui.Modifier
-    if ((s == Style())) {
-    	__lt0 = Modifier
-    } else {
-    	__lt0 = styleModifier(s, true)
-    }
-    return flexed(__lt0, s.flex, share)
-}
-
-fun textStyle(s: Style): androidx.compose.ui.text.TextStyle {
-    var __lt6: androidx.compose.ui.text.TextStyle
-    if (!((((((s.color != null) || (s.fontSize != null)) || (s.fontWeight != SnglFontWeight.UNSET)) || (s.fontStyle != SnglFontStyle.UNSET)) || (s.fontFamily != "")) || (s.textAlign != SnglTextAlign.UNSET))) {
-    	__lt6 = TextStyle.Default
-    } else {
-    	var __lt0: androidx.compose.ui.graphics.Color
-    	if ((s.color == null)) {
-    		__lt0 = androidx.compose.ui.graphics.Color.Unspecified
-    	} else {
-    		__lt0 = androidx.compose.ui.graphics.Color(red = s.color!!.r.toInt(), green = s.color!!.g.toInt(), blue = s.color!!.b.toInt(), alpha = s.color!!.a.toInt())
-    	}
-    	var __lt1: androidx.compose.ui.unit.TextUnit
-    	if ((s.fontSize == null)) {
-    		__lt1 = TextUnit.Unspecified
-    	} else {
-    		__lt1 = TextUnit((s.fontSize!!.px + (16.0 * (s.fontSize!!.em + s.fontSize!!.rem))).toFloat(), TextUnitType.Sp)
-    	}
-    	var __lt2: androidx.compose.ui.text.font.FontWeight?
-    	when (s.fontWeight) {
-    		SnglFontWeight.UNSET -> {
-    			__lt2 = null
-    		}
-    		SnglFontWeight.NORMAL -> {
-    			__lt2 = FontWeight.Normal
-    		}
-    		SnglFontWeight.BOLD -> {
-    			__lt2 = FontWeight.Bold
-    		}
-    		SnglFontWeight.LIGHTER -> {
-    			__lt2 = FontWeight.Light
-    		}
-    		SnglFontWeight.BOLDER -> {
-    			__lt2 = FontWeight.ExtraBold
-    		}
-    	}
-    	var __lt3: androidx.compose.ui.text.font.FontStyle?
-    	when (s.fontStyle) {
-    		SnglFontStyle.UNSET -> {
-    			__lt3 = null
-    		}
-    		SnglFontStyle.NORMAL -> {
-    			__lt3 = FontStyle.Normal
-    		}
-    		SnglFontStyle.ITALIC, SnglFontStyle.OBLIQUE -> {
-    			__lt3 = FontStyle.Italic
-    		}
-    	}
-    	var __lt4: androidx.compose.ui.text.font.FontFamily?
-    	when (s.fontFamily) {
-    		"" -> {
-    			__lt4 = null
-    		}
-    		"monospace" -> {
-    			__lt4 = FontFamily.Monospace
-    		}
-    		"serif" -> {
-    			__lt4 = FontFamily.Serif
-    		}
-    		"sans-serif" -> {
-    			__lt4 = FontFamily.SansSerif
-    		}
-    		"cursive" -> {
-    			__lt4 = FontFamily.Cursive
-    		}
-    		else -> {
-    			__lt4 = FontFamily.Default
-    		}
-    	}
-    	var __lt5: androidx.compose.ui.text.style.TextAlign
-    	when (s.textAlign) {
-    		SnglTextAlign.UNSET -> {
-    			__lt5 = TextAlign.Unspecified
-    		}
-    		SnglTextAlign.LEFT -> {
-    			__lt5 = TextAlign.Start
-    		}
-    		SnglTextAlign.CENTER -> {
-    			__lt5 = TextAlign.Center
-    		}
-    		SnglTextAlign.RIGHT -> {
-    			__lt5 = TextAlign.End
-    		}
-    		SnglTextAlign.JUSTIFY -> {
-    			__lt5 = TextAlign.Justify
-    		}
-    	}
-    	__lt6 = TextStyle(color = __lt0, fontSize = __lt1, fontWeight = __lt2, fontStyle = __lt3, fontFamily = __lt4, textAlign = __lt5)
-    }
-    return __lt6
-}
-
-fun clampOverflow(lines: Int?): androidx.compose.ui.text.style.TextOverflow {
-    var __lt0: androidx.compose.ui.text.style.TextOverflow
-    if ((lines == null)) {
-    	__lt0 = TextOverflow.Clip
-    } else {
-    	__lt0 = TextOverflow.Ellipsis
-    }
-    return __lt0
-}
-
-fun softWrapOf(w: SnglWhiteSpace): Boolean {
-    var __lt0: Boolean
-    when (w) {
-    	SnglWhiteSpace.NOWRAP, SnglWhiteSpace.PRE -> {
-    		__lt0 = false
-    	}
-    	SnglWhiteSpace.UNSET, SnglWhiteSpace.NORMAL, SnglWhiteSpace.PREWRAP, SnglWhiteSpace.PRELINE -> {
-    		__lt0 = true
-    	}
-    }
-    return __lt0
-}
-
-fun linesOf(lines: Int?): Int {
-    var __lt0: Int
-    if ((lines == null)) {
-    	__lt0 = Int.MAX_VALUE
-    } else {
-    	__lt0 = lines!!
-    }
-    return __lt0
 }
 
 fun focusOf(m__l0: androidx.compose.ui.Modifier, focusable: Boolean): androidx.compose.ui.Modifier {
@@ -942,11 +690,12 @@ go 1.23
 
 package golib
 
-func Sum(n int) int {
-	if n <= 0 {
-		return 0
-	}
-	return (n + Sum((n - 1)))
+import (
+	"strings"
+)
+
+func Shout(s string) string {
+	return strings.ToUpper(s)
 }
 -- out/go/android/gradle.properties --
 android.useAndroidX=true

@@ -3,6 +3,7 @@ package build
 import (
 	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 
 	"duckfam.us/sngl/ast"
@@ -15,6 +16,11 @@ type Target struct {
 	Lang     string
 	Platform string
 	Options  *ir.StructLit
+	// Name is the `#id` of the artifact this builds, which `--target` names,
+	// and Output the checked package's projection of it: empty and nil for
+	// a pair no artifact declares.
+	Name   string
+	Output *ir.Output
 	// Release says the build is a release one (`--release`), which
 	// `gen.release()` answers: an option its node declares a release default
 	// for takes that default where nothing sets it.
@@ -34,7 +40,7 @@ func IsInterpreted(t Target) bool {
 }
 
 // SelectedTargets is the caller's own target selection, as the checker takes
-// it. One of `--lang`/`--platform` alone is still a target: a platform
+// it. A language or a platform alone is still a target: a platform
 // selected without a language loads that platform's package, which carries its
 // overrides.
 func SelectedTargets(lang, plat string) []ir.StaticTarget {
@@ -44,9 +50,8 @@ func SelectedTargets(lang, plat string) []ir.StaticTarget {
 	return []ir.StaticTarget{{Platform: plat, Language: lang}}
 }
 
-// ResolveLangPlat completes a partial selection. A platform alone takes its
-// first supported language; a language alone is an error, since nothing says
-// what to generate for.
+// ResolveLangPlat completes a selection: a platform named alone takes its
+// first supported language.
 func ResolveLangPlat(cliLang, cliPlat string) (string, string, error) {
 	if cliPlat != "" && cliLang == "" {
 		plat := codegen.LookupPlatform(cliPlat)
@@ -59,14 +64,11 @@ func ResolveLangPlat(cliLang, cliPlat string) (string, string, error) {
 		}
 		return langs[0], cliPlat, nil
 	}
-	if cliLang != "" && cliPlat == "" {
-		return "", "", fmt.Errorf("--platform is required when --lang is specified")
-	}
 	return cliLang, cliPlat, nil
 }
 
-// ValidateOutputs reports an output block naming a target that does not exist,
-// or a platform/language pair that is not supported.
+// ValidateOutputs reports a root naming a target that does not exist, or a
+// platform/language pair that is not supported.
 func ValidateOutputs(pkg *ir.Package) error {
 	for _, out := range pkg.Outputs {
 		var pos ast.Pos
@@ -107,23 +109,29 @@ func ParseCLIOpts(optSlice []string) map[string]string {
 }
 
 // ResolveTargets is the targets to build: the one the caller selected, or
-// every one the package's own output blocks declare.
+// every one the package's own roots declare.
 func ResolveTargets(pkg *ir.Package, cliLang, cliPlat string, cliOpts map[string]string) ([]Target, error) {
 	if cliLang != "" && cliPlat != "" {
 		// Seed from a matching output declaration so flags select the target
 		// without discarding its declared options (e.g. stylesheet="..."). CLI
 		// --opt values still override below. Falls back to empty options when
-		// the requested target isn't declared in any output block.
+		// no root declares the requested target.
 		var base *ir.StructLit
+		t := Target{Lang: cliLang, Platform: cliPlat}
 		for _, o := range pkg.Outputs {
-			if o.Lang == cliLang && o.Platform == cliPlat {
+			// A generic root is the platform's, in whichever of its
+			// languages the command line chose.
+			if o.Platform == cliPlat && (o.Lang == cliLang || o.Node != nil && o.Host == nil) {
 				base = o.Options
+				if o.Node != nil {
+					t.Name, t.Output = o.Name, o
+				}
 				break
 			}
 		}
-		t := Target{Lang: cliLang, Platform: cliPlat, Options: cloneStructLit(pkg, base)}
+		t.Options = cloneStructLit(pkg, base)
 		if base == nil {
-			// No output block declares this target, so its options carry no
+			// No root declares this target, so its options carry no
 			// schema; an enum option is still held to its members, as it is
 			// where one is written.
 			for k, v := range cliOpts {
@@ -139,7 +147,22 @@ func ResolveTargets(pkg *ir.Package, cliLang, cliPlat string, cliOpts map[string
 		if err := applyCLIOpts(pkg, t.Options, cliOpts); err != nil {
 			return nil, err
 		}
-		return []Target{t}, nil
+		if base != nil {
+			// A root the program writes declares its options, so a key that
+			// is none of them, and no other target's either, has no meaning
+			// for any build. One another target declares is that target's:
+			// a command line is often written once for several platforms.
+			known := map[string]string{}
+			for k, v := range cliOpts {
+				if !declaredByATarget(k) {
+					known[k] = v
+				}
+			}
+			if err := validateCLIOptsAcrossTargets(pkg, known, []Target{t}); err != nil {
+				return nil, err
+			}
+		}
+		return chooseLanguages(pkg, []Target{t}), nil
 	}
 	var targets []Target
 	for _, o := range pkg.Outputs {
@@ -150,12 +173,70 @@ func ResolveTargets(pkg *ir.Package, cliLang, cliPlat string, cliOpts map[string
 		if err := applyCLIOpts(pkg, opts, cliOpts); err != nil {
 			return nil, err
 		}
-		targets = append(targets, Target{Lang: o.Lang, Platform: o.Platform, Options: opts})
+		t := Target{Lang: o.Lang, Platform: o.Platform, Options: opts}
+		if o.Node != nil {
+			t.Name, t.Output = o.Name, o
+		}
+		targets = append(targets, t)
 	}
 	if err := validateCLIOptsAcrossTargets(pkg, cliOpts, targets); err != nil {
 		return nil, err
 	}
-	return targets, nil
+	return chooseLanguages(pkg, targets), nil
+}
+
+// chooseLanguages gives each target the language its platform chooses for
+// this program, where it chooses one (codegen.LanguageChooser).
+func chooseLanguages(pkg *ir.Package, targets []Target) []Target {
+	for i, t := range targets {
+		if c, ok := codegen.LookupPlatform(t.Platform).(codegen.LanguageChooser); ok {
+			if lang := c.LanguageFor(pkg); lang != "" {
+				targets[i].Lang = lang
+			}
+		}
+	}
+	return targets
+}
+
+// SelectTargets is the targets `--target` names, in the order it names them,
+// or all of them where it names none. A name no artifact carries is an error
+// listing the ones that do.
+func SelectTargets(targets []Target, names []string) ([]Target, error) {
+	if len(names) == 0 {
+		return targets, nil
+	}
+	var out []Target
+	for _, name := range names {
+		found := false
+		for _, t := range targets {
+			if t.Name == name {
+				out = append(out, t)
+				found = true
+			}
+		}
+		if !found {
+			var have []string
+			for _, t := range targets {
+				if t.Name != "" {
+					have = append(have, t.Name)
+				}
+			}
+			if len(have) == 0 {
+				return nil, fmt.Errorf("unknown target %q: no root of the package carries an #id", name)
+			}
+			return nil, fmt.Errorf("unknown target %q (available: %s)", name, strings.Join(have, ", "))
+		}
+	}
+	return out, nil
+}
+
+// Dir names the target among the others of one build: its artifact's name,
+// or its language and platform.
+func (t Target) Dir() string {
+	if t.Name != "" {
+		return t.Name
+	}
+	return t.Lang + "-" + t.Platform
 }
 
 // A key valid for at least one target passes: per-target ApplyOptions drops it
@@ -175,7 +256,7 @@ func validateCLIOptsAcrossTargets(pkg *ir.Package, kv map[string]string, targets
 		return nil
 	}
 	for k := range kv {
-		matched := buildOnlyOpts[k]
+		matched := buildOnlyOpts[k] || ir.ProgramOption(pkg, k) != nil
 		for _, t := range targets {
 			if t.Options != nil && optionFieldType(pkg, t.Options, k) != nil {
 				matched = true
@@ -218,15 +299,33 @@ func ApplyCLIOpts(pkg *ir.Package, opts *ir.StructLit, kv map[string]string) err
 	return applyCLIOpts(pkg, opts, kv)
 }
 
+// declaredByATarget reports whether some registered language or platform
+// declares an option named k.
+func declaredByATarget(k string) bool {
+	for _, l := range codegen.Langs() {
+		if codegen.TargetOptionType(l, "", k) != nil {
+			return true
+		}
+	}
+	for _, p := range codegen.Platforms() {
+		if codegen.TargetOptionType("", p, k) != nil {
+			return true
+		}
+	}
+	return false
+}
+
 // buildOnlyOpts are the options no *target* declares, because the compiler
 // reads them itself whatever is being built for -- so the per-target scoping
 // below does not apply to them. A key a platform's schema does not mention is
 // normally another platform's; these are nobody's, and a program whose
-// `output` block carries a schema had them dropped.
+// root carries a schema had them dropped.
 var buildOnlyOpts = map[string]bool{
 	"rootComponent": true,
 	"projectDir":    true,
 	"executable":    true,
+	// `sngl run`'s own: where an interpreted program's windows are shown.
+	"host": true,
 }
 
 // A non-string field's value is parsed as a SNGL const expression and checked
@@ -238,6 +337,12 @@ func applyCLIOpts(pkg *ir.Package, opts *ir.StructLit, kv map[string]string) err
 		return nil
 	}
 	for k, v := range kv {
+		// An option the program declares is the program's, whatever a target
+		// calls its own.
+		// The check gave it its value (applyProgramOptions).
+		if ir.ProgramOption(pkg, k) != nil {
+			continue
+		}
 		ft := optionFieldType(pkg, opts, k)
 		// A key this target does not declare is left to the cross-target
 		// validation in ResolveTargets, so one --opt can be scoped to
@@ -295,7 +400,7 @@ func optionFieldType(pkg *ir.Package, opts *ir.StructLit, name string) *ir.Type 
 
 // enumOption is the member of t that raw, an option name's value on the
 // command line, names: the expression the program would have written for it
-// in its output block, `optimize=o2`. A name that is no member is refused,
+// on its artifact, `optimize=o2`. A name that is no member is refused,
 // naming the members; so is one that carries a payload, which no command line
 // can write.
 func enumOption(pkg *ir.Package, name, raw string, t *ir.Type) (ir.Expr, error) {
@@ -341,4 +446,49 @@ func parseConstOption(raw string, t *ir.Type) (*ir.Literal, error) {
 		return &ir.Literal{Type: ir.TypString, Value: raw}, nil
 	}
 	return &ir.Literal{Type: t, Value: raw}, nil
+}
+
+// programOptionValue is the expression raw, the command line's value for the
+// build option o, stands for: what the program would have written as o's
+// initializer.
+func programOptionValue(pkg *ir.Package, o *ir.Var, raw string) (ir.Expr, error) {
+	switch o.Type.Kind {
+	case ir.TypeEnum:
+		return enumOption(pkg, o.Name, raw, o.Type)
+	case ir.TypeString:
+		return &ir.Literal{Type: ir.TypString, Value: strconv.Quote(raw)}, nil
+	case ir.TypeInt:
+		if _, err := strconv.ParseInt(raw, 0, 64); err != nil {
+			return nil, fmt.Errorf("--opt %s=%q: %s is an int", o.Name, raw, o.Name)
+		}
+	case ir.TypeFloat:
+		if _, err := strconv.ParseFloat(raw, 64); err != nil {
+			return nil, fmt.Errorf("--opt %s=%q: %s is a float", o.Name, raw, o.Name)
+		}
+	case ir.TypeBool:
+		if raw != "true" && raw != "false" {
+			return nil, fmt.Errorf("--opt %s=%q: %s is a bool, true or false", o.Name, raw, o.Name)
+		}
+	}
+	return &ir.Literal{Type: o.Type, Value: raw}, nil
+}
+
+// applyProgramOptions gives each build option pkg declares the value the
+// command line wrote for it, as the const's initializer: every phase after
+// the check then reads it as it reads any const, the interpreter and each
+// target alike. It is the last step of the check, on a package nothing else
+// holds yet.
+func applyProgramOptions(pkg *ir.Package, kv map[string]string) error {
+	for _, o := range ir.ProgramOptions(pkg) {
+		raw, ok := kv[o.Name]
+		if !ok {
+			continue
+		}
+		val, err := programOptionValue(pkg, o, raw)
+		if err != nil {
+			return err
+		}
+		o.Init = val
+	}
+	return nil
 }

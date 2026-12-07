@@ -6,8 +6,8 @@ import (
 	"duckfam.us/sngl/docs/lookup"
 )
 
-// A target's build-directive node is the declaration an output block writes
-// and the one its build options are declared on, so `sngl doc <target>` has to
+// A target's build node is the declaration its build options are declared
+// on, so `sngl doc <target>` has to
 // list it. It is an ordinary component of the target's package, which is the
 // point: the option schema is documented by the same code that documents every
 // other component, rather than by a section of its own.

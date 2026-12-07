@@ -7,7 +7,7 @@ import "testing"
 const effectModelSrc = `
 import . "sngl:ui"
 
-window {
+app {
     var (
         n = 0
         log list[string] = []
@@ -75,7 +75,7 @@ component row(name = "") node {
     button(text=name, @click { n += 1 })
 }
 
-window {
+app {
     var names list[string] = ["a", "b"]
     for var nm = names {
         row(name=nm)

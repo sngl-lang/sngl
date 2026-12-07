@@ -35,7 +35,7 @@ component App() ui.node {
         ui.text(value="plain {plain}")
     }
 }
-ui.window(title="C") { App() }
+ui.app(title="C") { App() }
 `
 	inBrowser(t, src, func(page *rod.Page) {
 		card := page.MustElement(`[role="button"]`)

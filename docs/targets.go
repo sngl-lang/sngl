@@ -253,8 +253,8 @@ func optionsForPackage(uri string) []OptionDoc {
 	return optionsForNode(checker.TargetNode(uri))
 }
 
-// sharedOptions are the props on `output` itself: the ones every target
-// accepts, whatever it is.
+// sharedOptions are the props of the builtin `_options`: the ones every
+// build reads, whatever its target.
 func sharedOptions() []OptionDoc {
 	return optionsForNode(checker.OutputNode())
 }

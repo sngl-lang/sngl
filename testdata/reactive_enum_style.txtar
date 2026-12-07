@@ -27,20 +27,13 @@ deny out/go/bubbletea/model.go `\* m\.n[,}]` -- an int scales a float64 base onl
 deny out/kotlin/android/MainScreen.kt `Measurement\(px = [0-9.]+\)\)\.(dp|sp)` -- a measurement reaches .dp and .sp as its magnitude
 deny out/kotlin/android/MainScreen.kt `\bFontWeight\.[A-Z]+\b` -- a member maps to Compose's own value, never spelled as SNGL's
 
+targets bubbletea android
+
 -- app.sngl --
 import ui "sngl:ui"
 import markup "sngl:ui/markup"
 
-output {
-    go {
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-}
-
-ui.window #home(title="style") {
+ui.app(title="style") {
     var on = false
     var n = 1
 

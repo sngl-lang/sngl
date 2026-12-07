@@ -7,16 +7,11 @@ spelled the call `m.five()`, a method the Model never declares.
 deny out/go/fyne/model.go `m\.five\(` -- five is emitted free, so it is called free
 deny out/go/bubbletea/model.go `m\.five\(` -- five is emitted free, so it is called free
 
+targets bubbletea fyne
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        bubbletea
-        fyne
-    }
-}
 
 struct P {
     t string
@@ -36,7 +31,7 @@ component main node {
     text(value=shown)
 }
 
-window {
+app {
     main()
 }
 

@@ -3,6 +3,8 @@ lands on the var the call site bound, the free one on the instance's cell.
 
 deny * `bound\.[Cc]hecked = ` -- a bound prop's write is the var it is bound to
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 // A two-way prop may be written through the node's `#id`.
 //
@@ -14,16 +16,6 @@ deny * `bound\.[Cc]hecked = ` -- a bound prop's write is the var it is bound to
 // (error_node_prop_assign.sngl).
 
 import . "sngl:ui"
-
-output {
-    go {
-        fyne
-        gtk4
-        bubbletea
-    }
-    none { html }
-    kotlin { android }
-}
 
 component main node {
     var shown = true
@@ -39,7 +31,7 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

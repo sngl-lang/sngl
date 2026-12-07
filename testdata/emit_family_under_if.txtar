@@ -11,12 +11,14 @@ In a root component the members function is the component's own, so the
 inliner renames what it reads with everything else the component declares:
 `ticks` is `ticks__inst0` in it, as it is in the component's body. Its reads
 are analyzed against the component's state as well as the package's, so a
-click writing `ticks` settles the effect keyed on the members: analyzed
+tick writing `ticks` settles the effect keyed on the members: analyzed
 against the package's alone, the function read nothing, and the bar never
 changed after it started.
 
 deny out/go/fyne/model.go `(?i)\bbar\b` -- no host reaches a backend
 deny out/go/gtk4/main.go `(?i)\bbar\b` -- likewise
+
+targets fyne gtk4
 
 -- family.sngl --
 import build "sngl:build"
@@ -60,14 +62,8 @@ component text[go.language](full) {
     gen.node(value=Entry{full=full})
 }
 -- app.sngl --
+import time "sngl:time"
 import ui "sngl:ui"
-
-output {
-    go {
-        fyne
-        gtk4
-    }
-}
 
 var (
     shown = true
@@ -85,16 +81,14 @@ component statusline root {
     bar {
         text(full="t={ticks}")
     }
-    ui.window(title="Status") {
-        ui.button(text="tick", @click {
-            ticks += 1
-        })
-    }
+    time.timer(interval=1s, @tick {
+        ticks += 1
+    })
 }
 
 statusline()
 
-ui.window(title="Main") {
+ui.app(title="Main") {
     ui.button(text="toggle", @click {
         shown = !shown
     })
@@ -114,6 +108,7 @@ import (
 	"fyne.io/fyne/v2/app"
 	"os"
 	"strings"
+	"time"
 )
 
 type ErrorEvent struct {
@@ -127,36 +122,37 @@ type Entry struct {
 
 // Model holds the state for this SNGL UI.
 type Model struct {
-	shown                          bool
-	n                              int
-	ticks__inst0                   int
-	visible__inst0                 bool
-	visible__inst1                 bool
-	__effect0_live                 []bool
-	__effect0_desired              []bool
-	__effect1_key                  string
-	__effect1_live                 []string
-	__effect1_desired              []string
-	__effect2_live                 []bool
-	__effect2_desired              []bool
-	__effect3_key                  string
-	__effect3_live                 []string
-	__effect3_desired              []string
-	__effects0_settling            bool
-	__effects0_pending             bool
-	__effects0_torn                bool
-	__effects0_steps               int
-	__memoEpoch                    int
-	__memo___bar_members           []Entry
-	__memoAt___bar_members         int
-	__memo___bar_members1__inst0   []Entry
-	__memoAt___bar_members1__inst0 int
+	shown                bool
+	n                    int
+	ticks__inst0         int
+	handle__inst0__inst0 *time.Ticker
+	done__inst0__inst0   chan bool
+	period__inst0__inst0 time.Duration
+	gen__inst0__inst0    int
+	visible__inst0       bool
+	__effect0_live       []bool
+	__effect0_desired    []bool
+	__effect1_key        string
+	__effect1_live       []string
+	__effect1_desired    []string
+	__effect2_live       []bool
+	__effect2_desired    []bool
+	__effect3_key        string
+	__effect3_live       []string
+	__effect3_desired    []string
+	__effect4_live       []bool
+	__effect4_desired    []bool
+	__effect5_key        time.Duration
+	__effect5_dirty      bool
+	__effect5_absent     bool
+	__effects0_settling  bool
+	__effects0_pending   bool
+	__effects0_torn      bool
+	__effects0_steps     int
 
 	__n0    *fynelayout.Toplevel
+	__n1    *fynelayout.Button
 	__n2    *fynelayout.Button
-	__n1    *fynelayout.Toplevel
-	__n3    *fynelayout.Button
-	__n4    *fynelayout.Button
 	__built bool
 }
 
@@ -166,8 +162,11 @@ func New() *Model {
 	m.shown = true
 	m.n = 0
 	m.ticks__inst0 = 0
+	m.handle__inst0__inst0 = nil
+	m.done__inst0__inst0 = nil
+	m.period__inst0__inst0 = 0
+	m.gen__inst0__inst0 = 0
 	m.visible__inst0 = true
-	m.visible__inst1 = true
 	m.__effect0_live = []bool{}
 	m.__effect0_desired = []bool{}
 	m.__effect1_key = ""
@@ -178,16 +177,28 @@ func New() *Model {
 	m.__effect3_key = ""
 	m.__effect3_live = []string{}
 	m.__effect3_desired = []string{}
+	m.__effect4_live = []bool{}
+	m.__effect4_desired = []bool{}
+	m.__effect5_key = (time.Duration(0) * time.Millisecond)
+	m.__effect5_dirty = false
+	m.__effect5_absent = false
 	m.__effects0_settling = false
 	m.__effects0_pending = false
 	m.__effects0_torn = false
 	m.__effects0_steps = 0
-	m.__memoEpoch = 0
-	m.__memo___bar_members = []Entry{}
-	m.__memoAt___bar_members = -1
-	m.__memo___bar_members1__inst0 = []Entry{}
-	m.__memoAt___bar_members1__inst0 = -1
 	return m
+}
+
+// __snglTestPosts is set by a test build, which runs what is posted when it waits.
+var __snglTestPosts chan func()
+
+// __snglDo hands f to the goroutine that owns the widgets.
+func __snglDo(f func()) {
+	if __snglTestPosts != nil {
+		__snglTestPosts <- f
+		return
+	}
+	fyne.Do(f)
 }
 
 func Encode(members []Entry) string {
@@ -199,25 +210,15 @@ func Encode(members []Entry) string {
 }
 
 func (m *Model) __bar_members() []Entry {
-	if m.__memoAt___bar_members == m.__memoEpoch {
-		return m.__memo___bar_members
-	}
 	__members := []Entry{}
 	__members = append(__members, Entry{Full: ("n=" + fmt.Sprint(m.n))})
-	m.__memo___bar_members = __members
-	m.__memoAt___bar_members = m.__memoEpoch
-	return m.__memo___bar_members
+	return __members
 }
 
 func (m *Model) __bar_members1__inst0() []Entry {
-	if m.__memoAt___bar_members1__inst0 == m.__memoEpoch {
-		return m.__memo___bar_members1__inst0
-	}
 	__members := []Entry{}
 	__members = append(__members, Entry{Full: ("t=" + fmt.Sprint(m.ticks__inst0))})
-	m.__memo___bar_members1__inst0 = __members
-	m.__memoAt___bar_members1__inst0 = m.__memoEpoch
-	return m.__memo___bar_members1__inst0
+	return __members
 }
 
 func __effect0_mount() {
@@ -316,6 +317,81 @@ func (m *Model) __effect3_up() {
 	m.__effect3_live = m.__effect3_desired
 }
 
+func (m *Model) __effect4_mount() {
+	m.gen__inst0__inst0 = (m.gen__inst0__inst0 + 1)
+	var mine int = m.gen__inst0__inst0
+	m.period__inst0__inst0 = (time.Duration(1000) * time.Millisecond)
+	m.handle__inst0__inst0 = time.NewTicker((time.Duration(1000) * time.Millisecond))
+	m.done__inst0__inst0 = make(chan bool)
+	stopped := m.done__inst0__inst0
+	ticker := m.handle__inst0__inst0
+	go func() {
+		for {
+			select {
+			case <-ticker.C:
+				__snglDo(func() {
+					if m.gen__inst0__inst0 != mine {
+						m.__effects0_settle()
+						return
+					}
+					m.ticks__inst0 += 1
+					m.__effects0_settle()
+				})
+			case <-stopped:
+				return
+			}
+		}
+	}()
+}
+
+func (m *Model) __effect4_unmount() {
+	m.gen__inst0__inst0 = (m.gen__inst0__inst0 + 1)
+	m.handle__inst0__inst0.Stop()
+	close(m.done__inst0__inst0)
+}
+
+func (m *Model) __effect4_down() {
+	m.__effect4_desired = []bool{}
+	m.__effect4_desired = append(m.__effect4_desired, true)
+	for __effect4_i, _ := range m.__effect4_live {
+		var __effect4_j int = ((len(m.__effect4_live) - 1) - __effect4_i)
+		if __effect4_j >= len(m.__effect4_desired) {
+			m.__effect4_unmount()
+		} else {
+			if m.__effect4_desired[__effect4_j] != m.__effect4_live[__effect4_j] {
+				m.__effect4_unmount()
+			}
+		}
+	}
+}
+
+func (m *Model) __effect4_up() {
+	for __effect4_i, __effect4_k := range m.__effect4_desired {
+		if __effect4_i >= len(m.__effect4_live) {
+			m.__effect4_mount()
+		} else {
+			if m.__effect4_live[__effect4_i] != __effect4_k {
+				m.__effect4_mount()
+			}
+		}
+	}
+	m.__effect4_live = m.__effect4_desired
+}
+
+func (m *Model) __effect4_teardown() {
+	for range m.__effect4_live {
+		m.__effect4_unmount()
+	}
+	m.__effect4_live = []bool{}
+}
+
+func (m *Model) __effect5_update() {
+	if (m.__effect5_key > (time.Duration(0) * time.Millisecond)) && (m.__effect5_key != m.period__inst0__inst0) {
+		m.period__inst0__inst0 = m.__effect5_key
+		m.handle__inst0__inst0.Reset(m.__effect5_key)
+	}
+}
+
 func (m *Model) __effects0_settle() {
 	if !m.__effects0_torn {
 		if m.__effects0_settling {
@@ -327,6 +403,20 @@ func (m *Model) __effects0_settle() {
 			for m.__effects0_pending && (m.__effects0_steps < 512) {
 				m.__effects0_pending = false
 				m.__effects0_steps = (m.__effects0_steps + 1)
+				__effect5_seen := false
+				if m.__effect5_dirty {
+					m.__effect5_dirty = false
+					if !m.__effect5_absent {
+						m.__effect5_key = (time.Duration(1000) * time.Millisecond)
+						m.__effect5_update()
+					}
+				}
+				__effect5_seen = true
+				m.__effect5_absent = !__effect5_seen
+				if m.__effect5_absent {
+					m.__effect5_dirty = false
+				}
+				m.__effect4_down()
 				m.__effect3_down()
 				m.__effect2_down()
 				m.__effect1_down()
@@ -335,6 +425,7 @@ func (m *Model) __effects0_settle() {
 				m.__effect1_up()
 				m.__effect2_up()
 				m.__effect3_up()
+				m.__effect4_up()
 			}
 			m.__effects0_settling = false
 			if m.__effects0_pending {
@@ -344,36 +435,26 @@ func (m *Model) __effects0_settle() {
 	}
 }
 
+func (m *Model) __snglTeardown() {
+	m.__effects0_torn = true
+	m.__effect4_teardown()
+}
+
 func (m *Model) __n0_closed_handler() {
 }
 
 func (m *Model) __n0_visible_handler(__visible bool) {
-	m.visible__inst1 = __visible
-	m.__n0.SetVisible(m.visible__inst1)
-}
-
-func (m *Model) __n2_click_handler() {
-	m.ticks__inst0 += 1
-	m.__memoEpoch = (m.__memoEpoch + 1)
-	m.__effects0_settle()
-}
-
-func (m *Model) __n1_closed_handler() {
-}
-
-func (m *Model) __n1_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
-	m.__n1.SetVisible(m.visible__inst0)
+	m.__n0.SetVisible(m.visible__inst0)
 }
 
-func (m *Model) __n3_click_handler() {
+func (m *Model) __n1_click_handler() {
 	m.shown = !m.shown
 	m.__effects0_settle()
 }
 
-func (m *Model) __n4_click_handler() {
+func (m *Model) __n2_click_handler() {
 	m.n += 1
-	m.__memoEpoch = (m.__memoEpoch + 1)
 	m.__effects0_settle()
 }
 
@@ -401,20 +482,44 @@ func (m *Model) SetTicks__inst0(v int) {
 	m.ticks__inst0 = v
 }
 
+func (m *Model) Handle__inst0__inst0() *time.Ticker {
+	return m.handle__inst0__inst0
+}
+
+func (m *Model) SetHandle__inst0__inst0(v *time.Ticker) {
+	m.handle__inst0__inst0 = v
+}
+
+func (m *Model) Done__inst0__inst0() chan bool {
+	return m.done__inst0__inst0
+}
+
+func (m *Model) SetDone__inst0__inst0(v chan bool) {
+	m.done__inst0__inst0 = v
+}
+
+func (m *Model) Period__inst0__inst0() time.Duration {
+	return m.period__inst0__inst0
+}
+
+func (m *Model) SetPeriod__inst0__inst0(v time.Duration) {
+	m.period__inst0__inst0 = v
+}
+
+func (m *Model) Gen__inst0__inst0() int {
+	return m.gen__inst0__inst0
+}
+
+func (m *Model) SetGen__inst0__inst0(v int) {
+	m.gen__inst0__inst0 = v
+}
+
 func (m *Model) Visible__inst0() bool {
 	return m.visible__inst0
 }
 
 func (m *Model) SetVisible__inst0(v bool) {
 	m.visible__inst0 = v
-}
-
-func (m *Model) Visible__inst1() bool {
-	return m.visible__inst1
-}
-
-func (m *Model) SetVisible__inst1(v bool) {
-	m.visible__inst1 = v
 }
 
 // BuildUI creates the widget tree and returns the first window's content.
@@ -424,29 +529,19 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	}
 	m.__built = true
 	m.__n0 = fynelayout.NewToplevel()
-	m.__n0.SetTitle("Status")
-	m.__n0.SetVisible(m.visible__inst1)
+	m.__n0.SetTitle("Main")
+	m.__n0.SetVisible(m.visible__inst0)
 	m.__n0.OnClosed = m.__n0_closed_handler
 	m.__n0.OnVisible = m.__n0_visible_handler
+	m.__n1 = fynelayout.NewButton("", nil)
+	m.__n1.SetText("toggle")
+	m.__n1.OnTapped = m.__n1_click_handler
+	m.__n0.Add(m.__n1)
 	m.__n2 = fynelayout.NewButton("", nil)
-	m.__n2.SetText("tick")
+	m.__n2.SetText("+")
 	m.__n2.OnTapped = m.__n2_click_handler
 	m.__n0.Add(m.__n2)
 	fynelayout.AppAttach(m.__n0)
-	m.__n1 = fynelayout.NewToplevel()
-	m.__n1.SetTitle("Main")
-	m.__n1.SetVisible(m.visible__inst0)
-	m.__n1.OnClosed = m.__n1_closed_handler
-	m.__n1.OnVisible = m.__n1_visible_handler
-	m.__n3 = fynelayout.NewButton("", nil)
-	m.__n3.SetText("toggle")
-	m.__n3.OnTapped = m.__n3_click_handler
-	m.__n1.Add(m.__n3)
-	m.__n4 = fynelayout.NewButton("", nil)
-	m.__n4.SetText("+")
-	m.__n4.OnTapped = m.__n4_click_handler
-	m.__n1.Add(m.__n4)
-	fynelayout.AppAttach(m.__n1)
 	m.__effects0_settle()
 	return m.__n0.Container
 }
@@ -456,6 +551,7 @@ func main() {
 	m := New()
 	m.BuildUI()
 	fynelayout.RunWindows(a, true)
+	m.__snglTeardown()
 	_ = os.Stderr
 }
 -- out/go/gtk4/main.go --
@@ -470,6 +566,7 @@ import (
 	"runtime"
 	"slices"
 	"strings"
+	"time"
 	"unicode/utf8"
 	"unsafe"
 )
@@ -657,8 +754,8 @@ type snglState struct {
 	shown                          bool
 	n                              int
 	ticks__inst0                   int
+	handle__inst0__inst0           cgo.Schedule
 	visible__inst0                 bool
-	visible__inst1                 bool
 	_attached                      []cgo.Widget
 	_heard                         _HeardState
 	_holding                       bool
@@ -673,6 +770,9 @@ type snglState struct {
 	__effect3_key                  string
 	__effect3_live                 []string
 	__effect3_desired              []string
+	__effect4_key                  time.Duration
+	__effect4_live                 []time.Duration
+	__effect4_desired              []time.Duration
 	__effects0_settling            bool
 	__effects0_pending             bool
 	__effects0_torn                bool
@@ -683,10 +783,8 @@ type snglState struct {
 	__memo___bar_members1__inst0   []Entry
 	__memoAt___bar_members1__inst0 int
 	__n0                           cgo.Widget
-	__n2                           cgo.Widget
 	__n1                           cgo.Widget
-	__n3                           cgo.Widget
-	__n4                           cgo.Widget
+	__n2                           cgo.Widget
 }
 
 var m = &snglState{}
@@ -3218,6 +3316,58 @@ func __effect3_up() {
 	m.__effect3_live = m.__effect3_desired
 }
 
+func __effect4_mount() {
+	m.handle__inst0__inst0 = cgo.SnglEvery(int(m.__effect4_key/time.Millisecond), func() {
+		m.ticks__inst0 += 1
+		m.__memoEpoch = (m.__memoEpoch + 1)
+		__effects0_settle()
+	})
+}
+
+func __effect4_unmount() {
+	cgo.SnglScheduleCancel(m.handle__inst0__inst0)
+}
+
+func __effect4_down() {
+	m.__effect4_desired = []time.Duration{}
+	m.__effect4_desired = append(m.__effect4_desired, (time.Duration(1000) * time.Millisecond))
+	for __effect4_i, _ := range m.__effect4_live {
+		var __effect4_j int = ((len(m.__effect4_live) - 1) - __effect4_i)
+		if __effect4_j >= len(m.__effect4_desired) {
+			m.__effect4_key = m.__effect4_live[__effect4_j]
+			__effect4_unmount()
+		} else {
+			if m.__effect4_desired[__effect4_j] != m.__effect4_live[__effect4_j] {
+				m.__effect4_key = m.__effect4_live[__effect4_j]
+				__effect4_unmount()
+			}
+		}
+	}
+}
+
+func __effect4_up() {
+	for __effect4_i, __effect4_k := range m.__effect4_desired {
+		if __effect4_i >= len(m.__effect4_live) {
+			m.__effect4_key = __effect4_k
+			__effect4_mount()
+		} else {
+			if m.__effect4_live[__effect4_i] != __effect4_k {
+				m.__effect4_key = __effect4_k
+				__effect4_mount()
+			}
+		}
+	}
+	m.__effect4_live = m.__effect4_desired
+}
+
+func __effect4_teardown() {
+	for __effect4_ti, _ := range m.__effect4_live {
+		m.__effect4_key = m.__effect4_live[((len(m.__effect4_live) - 1) - __effect4_ti)]
+		__effect4_unmount()
+	}
+	m.__effect4_live = []time.Duration{}
+}
+
 func __effects0_settle() {
 	if !m.__effects0_torn {
 		if m.__effects0_settling {
@@ -3229,6 +3379,7 @@ func __effects0_settle() {
 			for m.__effects0_pending && (m.__effects0_steps < 512) {
 				m.__effects0_pending = false
 				m.__effects0_steps = (m.__effects0_steps + 1)
+				__effect4_down()
 				__effect3_down()
 				__effect2_down()
 				__effect1_down()
@@ -3237,6 +3388,7 @@ func __effects0_settle() {
 				__effect1_up()
 				__effect2_up()
 				__effect3_up()
+				__effect4_up()
 			}
 			m.__effects0_settling = false
 			if m.__effects0_pending {
@@ -3274,28 +3426,22 @@ func __after_sngl_platform_gtk4__toplevelAttach() {
 	return
 }
 
+func __snglTeardown() {
+	m.__effects0_torn = true
+	__effect4_teardown()
+}
+
 func __n0_visible_handler(__visible bool) {
-	m.visible__inst1 = __visible
-	_rtToplevelSetVisible(m.__n0, m.visible__inst1)
-}
-
-func __n2_clicked_handler() {
-	m.ticks__inst0 += 1
-	m.__memoEpoch = (m.__memoEpoch + 1)
-	__effects0_settle()
-}
-
-func __n1_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
-	_rtToplevelSetVisible(m.__n1, m.visible__inst0)
+	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
 }
 
-func __n3_clicked_handler() {
+func __n1_clicked_handler() {
 	m.shown = !m.shown
 	__effects0_settle()
 }
 
-func __n4_clicked_handler() {
+func __n2_clicked_handler() {
 	m.n += 1
 	m.__memoEpoch = (m.__memoEpoch + 1)
 	__effects0_settle()
@@ -3307,7 +3453,6 @@ func snglInit() {
 	m.n = 0
 	m.ticks__inst0 = 0
 	m.visible__inst0 = true
-	m.visible__inst1 = true
 	m._attached = []cgo.Widget{}
 	m._heard = _HeardState{Then: func() {
 	}}
@@ -3323,6 +3468,9 @@ func snglInit() {
 	m.__effect3_key = ""
 	m.__effect3_live = []string{}
 	m.__effect3_desired = []string{}
+	m.__effect4_key = (time.Duration(0) * time.Millisecond)
+	m.__effect4_live = []time.Duration{}
+	m.__effect4_desired = []time.Duration{}
 	m.__effects0_settling = false
 	m.__effects0_pending = false
 	m.__effects0_torn = false
@@ -3336,37 +3484,27 @@ func snglInit() {
 
 func snglBuild() {
 	m.__n0 = _rtToplevelNew()
-	_rtToplevelSetTitle(m.__n0, "Status")
-	_rtToplevelSetVisible(m.__n0, m.visible__inst1)
+	_rtToplevelSetTitle(m.__n0, "Main")
+	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
 	_rtToplevelOnVisible(m.__n0, __n0_visible_handler)
+	m.__n1 = cgo.GtkButtonNew()
+	cgo.GtkButtonSetLabel((cgo.PGtkButton)(unsafe.Pointer(m.__n1)), "toggle")
+	cgo.GtkWidgetSetCanFocus((cgo.PGtkWidget)(unsafe.Pointer(m.__n1)), cgo.CGboolean(1))
+	_applyLook(m.__n1, Look{})
+	_rtSignalConnect(m.__n1, "clicked", __n1_clicked_handler)
+	_rtBoxAppend(m.__n0, m.__n1)
 	m.__n2 = cgo.GtkButtonNew()
-	cgo.GtkButtonSetLabel((cgo.PGtkButton)(unsafe.Pointer(m.__n2)), "tick")
+	cgo.GtkButtonSetLabel((cgo.PGtkButton)(unsafe.Pointer(m.__n2)), "+")
 	cgo.GtkWidgetSetCanFocus((cgo.PGtkWidget)(unsafe.Pointer(m.__n2)), cgo.CGboolean(1))
 	_applyLook(m.__n2, Look{})
 	_rtSignalConnect(m.__n2, "clicked", __n2_clicked_handler)
 	_rtBoxAppend(m.__n0, m.__n2)
 	_appAttach(m.__n0)
-	m.__n1 = _rtToplevelNew()
-	_rtToplevelSetTitle(m.__n1, "Main")
-	_rtToplevelSetVisible(m.__n1, m.visible__inst0)
-	_rtToplevelOnVisible(m.__n1, __n1_visible_handler)
-	m.__n3 = cgo.GtkButtonNew()
-	cgo.GtkButtonSetLabel((cgo.PGtkButton)(unsafe.Pointer(m.__n3)), "toggle")
-	cgo.GtkWidgetSetCanFocus((cgo.PGtkWidget)(unsafe.Pointer(m.__n3)), cgo.CGboolean(1))
-	_applyLook(m.__n3, Look{})
-	_rtSignalConnect(m.__n3, "clicked", __n3_clicked_handler)
-	_rtBoxAppend(m.__n1, m.__n3)
-	m.__n4 = cgo.GtkButtonNew()
-	cgo.GtkButtonSetLabel((cgo.PGtkButton)(unsafe.Pointer(m.__n4)), "+")
-	cgo.GtkWidgetSetCanFocus((cgo.PGtkWidget)(unsafe.Pointer(m.__n4)), cgo.CGboolean(1))
-	_applyLook(m.__n4, Look{})
-	_rtSignalConnect(m.__n4, "clicked", __n4_clicked_handler)
-	_rtBoxAppend(m.__n1, m.__n4)
-	_appAttach(m.__n1)
 	__effects0_settle()
 }
 
 func snglTeardown() {
+	__snglTeardown()
 }
 
 func snglEntryMain(build func()) int {
@@ -3428,6 +3566,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
-pass sha256:5c8ed147e4922f3e16450d0deae7a8e5
+pass sha256:bc75ca6c2e002b145e05600f6adde094
 -- run/go/gtk4 --
-pass sha256:3ed16bf8d16b21f79e6769089bf9b1ed
+pass sha256:034c832066c84040756e921541bc0578

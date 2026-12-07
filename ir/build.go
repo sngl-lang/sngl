@@ -12,9 +12,44 @@ import (
 // BuildOf is the package one target's build works on: a view of the checked
 // package pkg, which the build reads where it stands and shares with every
 // other build, holding the build's own copy of each declaration the target
-// reaches (NewBuild).
+// reaches (newBuild).
+//
+// A package whose roots are artifacts is built as the one it writes for the
+// target (OutputFor): a test of the whole program, a snapshot and a dump
+// read the window that root's host holds, as `sngl build` does.
 func BuildOf(pkg *Package, platform, language string) *Package {
-	return NewBuild(pkg, platform, language)
+	return newBuild(pkg, platform, language, OutputFor(pkg, platform, language))
+}
+
+// OutputFor is the root pkg writes for a platform and language: its first
+// artifact on that platform in that language, or its generic root, which is
+// the platform's in whichever language is asked for. An empty platform or
+// language matches any, so a build with no target of its own -- the
+// interpreter's -- reads the first root. Nil where the package writes none.
+func OutputFor(pkg *Package, platform, language string) *Output {
+	if pkg == nil {
+		return nil
+	}
+	for _, o := range pkg.Outputs {
+		if o.Node == nil {
+			continue
+		}
+		if platform != "" && o.Platform != platform {
+			continue
+		}
+		if language != "" && o.Lang != language && o.Host != nil {
+			continue
+		}
+		return o
+	}
+	return nil
+}
+
+// BuildOfOutput is BuildOf for one of pkg's outputs: the build reads that
+// output alone, and an artifact's build renders what its host holds
+// (BuildBody).
+func BuildOfOutput(pkg *Package, platform, language string, out *Output) *Package {
+	return newBuild(pkg, platform, language, out)
 }
 
 // Build is one target's view of a checked package it shares with every other
@@ -121,7 +156,7 @@ func NoteReached(pkg *Package, extra ...Symbol) {
 	}
 }
 
-// NewBuild is the package a build of pkg for one target works on, in place of
+// newBuild is the package a build of pkg for one target works on, in place of
 // a copy: pkg's own struct and lists copied, each of its declarations a
 // shell, everything under them shared with pkg until written. pkg and the
 // library it imports are marked frozen on the way (once), which is what tells
@@ -131,7 +166,7 @@ func NoteReached(pkg *Package, extra ...Symbol) {
 // declarations they override -- on their shells -- keeping of each override
 // map the entry this target picks, and records the declarations it did that
 // to (Package.Overridden).
-func NewBuild(pkg *Package, platform, language string) *Package {
+func newBuild(pkg *Package, platform, language string, sel *Output) *Package {
 	if pkg == nil {
 		return nil
 	}
@@ -147,25 +182,33 @@ func NewBuild(pkg *Package, platform, language string) *Package {
 	for _, t := range []*Type{TypInvalid, TypBool, TypInt, TypFloat, TypString, TypNull, TypVoid} {
 		b.types[t] = t
 	}
-	b.reach = ReachedFrom(pkg, platform, language)
+	b.reach = reachedFrom(pkg, platform, language, sel)
 	b.enter()
 	b.share = unreachedLibrary(pkg, b.reach)
 	b.root = b.pkgShell(pkg)
 	out := b.root
-	// Another target's output block names that target's library, which the
+	// Another target's output names that target's library, which the
 	// build would otherwise hold a copy of; every reader asks for its own.
 	kept := out.Outputs[:0]
 	for _, o := range out.Outputs {
-		if b.only.builds(o) {
+		if o == sel || sel == nil && b.only.builds(o) {
 			kept = append(kept, o)
 		}
 	}
 	out.Outputs = kept
+	out.Body = BuildBody(pkg, sel)
 	// The package's own body and its output options are written where they
 	// stand by the first walk over the package.
 	rv := reflect.ValueOf(out).Elem()
 	for _, name := range []string{"Body", "Outputs"} {
 		b.fix(rv.FieldByName(name), true, true, nil)
+	}
+	// The build's body is what its artifact's host held, so its own copy of
+	// an output names no node.
+	for _, o := range out.Outputs {
+		if !o.Frozen {
+			o.Node, o.Host = nil, nil
+		}
 	}
 	b.installOverlay(pkg.Targets)
 	b.installOverlay(pkg.Overlay)
@@ -1050,7 +1093,7 @@ var sweepMu sync.Mutex
 // swept once; a build of a program whose library another build has swept
 // sweeps only the program.
 //
-// NewBuild calls it; a caller that fingerprints the checked package around a
+// newBuild calls it; a caller that fingerprints the checked package around a
 // build calls it first, so that the marks are not what the build changed.
 func FreezeShared(pkg *Package) {
 	if pkg == nil {

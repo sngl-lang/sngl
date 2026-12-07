@@ -17,15 +17,12 @@ the optimizer inlined greeting into the prop. It stopped doing that once a
 call to an undeclared native made greeting read-only rather than pure.
 
 deny out/none/html/index.html `__hoist_` -- a call to a named computed is not hoisted a second time
+
+targets html
+
 -- app.sngl --
 import . "sngl:ui"
 import api "js:./api"
-
-output {
-    none {
-        html
-    }
-}
 
 func greeting() => api.fetchHello("world")
 
@@ -33,7 +30,7 @@ component main node {
     text(value=greeting())
 }
 
-window {
+app {
     main
 }
 -- api/index.ts --

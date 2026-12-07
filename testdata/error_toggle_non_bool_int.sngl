@@ -11,6 +11,6 @@ component main node {
     text(value="{i}")
 }
 
-window {
+app {
     main
 }

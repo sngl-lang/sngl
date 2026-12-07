@@ -17,17 +17,11 @@ inside the outer item's content slot, so it reads 1 and provides 2. One is the
 slot crossing and the other is the accumulation on top of it.
 
 deny * `\bdepth\b` -- the context name is not a symbol any target declares
+
+targets bubbletea html
+
 -- slots.sngl --
 import . "sngl:ui"
-
-output {
-    none {
-        html
-    }
-    go {
-        bubbletea
-    }
-}
 
 component var depth = 0
 
@@ -48,7 +42,7 @@ component myItem(content ...component) node {
     }
 }
 
-window(title="t") {
+app(title="t") {
     myList {
         myItem {
             myList {

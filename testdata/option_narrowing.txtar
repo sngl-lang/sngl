@@ -16,20 +16,10 @@ branch reads the value twice -- once to test it and once as an int.
 deny out/go/bubbletea/model.go `int\(m\.maybe\)` -- Go's option[int] is *int, so the unwrap is the star and never a cast
 deny * `maybe\.toInt\(\)` -- Kotlin's option[int] is Int?, and toInt() on one does not compile
 
+targets bubbletea html android
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-    none {
-        html
-    }
-    kotlin {
-        android
-    }
-}
 
 component main node {
     var maybe option[int]
@@ -45,7 +35,7 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

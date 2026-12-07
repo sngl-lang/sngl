@@ -42,6 +42,6 @@ func testPickFolderReturnsMockPath(t Test, c main) {
     t.assert(string.length(c.filePath) > 0)
 }
 
-window {
+app {
     main
 }

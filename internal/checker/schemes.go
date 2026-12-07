@@ -583,7 +583,7 @@ func (c *checker) reportUnlinkedCNativeCalls() {
 		if fn.Foreign.Scheme != "c" || (fn.Pkg != nil && fn.Pkg.Library) {
 			return nil
 		}
-		c.error(call.AST.Pos, "C function %q is called, but no c.link names the header that declares it: write c.link(include=…) from sngl:x/c, or import a c: package", fn.Foreign.Name)
+		c.error(call.AST.Pos, "C function %q is called, but no c.link names the header that declares it: write c.link(include=…) from sngl:language/c, or import a c: package", fn.Foreign.Name)
 		return nil
 	})
 }
@@ -641,7 +641,7 @@ func (c *checker) checkCFields(pkg *ir.Package) {
 }
 
 // checkCCallbacks judges each function taking a callback or marking a
-// context (sngl:x/c's #[context]). A C function calls a function pointer and
+// context (sngl:language/c's #[context]). A C function calls a function pointer and
 // cannot call a closure, so one taking a `func` hands a `void *` back to it,
 // which the translator fills with what finds the closure: the function marks
 // that parameter, takes one callback for it, and the callback's every
@@ -762,7 +762,7 @@ func (c *checker) checkCCallbacks(pkg *ir.Package) {
 	}
 }
 
-// cTypeNames reports whether p is a parameter sngl:x/c's #[type] says the C
+// cTypeNames reports whether p is a parameter sngl:language/c's #[type] says the C
 // type of: a callback's, a release's or a held value's; a generic pointer's
 // (`void *`, or a typedef flagged `pointer`), the function-pointer typedef
 // a caller hands NULL for; or the integer typedef a pointer is cast to
@@ -783,7 +783,7 @@ func cTypeNames(p *ir.Param) bool {
 	return ct.IsVoidPointer() || sd != nil && sd.Foreign.CPointer
 }
 
-// checkCFrees judges sngl:x/c's #[frees] on fn: it marks a C function
+// checkCFrees judges sngl:language/c's #[frees] on fn: it marks a C function
 // answering a string or an option of one, and a ref[string] parameter of
 // one, which C fills.
 func (c *checker) checkCFrees(fn *ir.Func, pos func(int) ast.Pos) {
@@ -817,7 +817,7 @@ func (c *checker) checkCFrees(fn *ir.Func, pos func(int) ast.Pos) {
 	}
 }
 
-// checkCHeld judges what fn, a C function, says of sngl:x/c's `held`: a
+// checkCHeld judges what fn, a C function, says of sngl:language/c's `held`: a
 // parameter written `c.held[T]` hands C a copy of a T the program keeps
 // until C calls the function its `#[c.release]` parameter is handed, so the
 // function marks one, takes no callback that release would be ambiguous
@@ -880,7 +880,7 @@ func (c *checker) checkCallbackAliases(name string, te ast.TypeExpr, at ast.Pos)
 }
 
 // cStaticRefusal says what in p, a callback C calls with no context
-// (sngl:x/c's #[static]), cannot cross, or "". It takes what any callback
+// (sngl:language/c's #[static]), cannot cross, or "". It takes what any callback
 // does and a string, which is copied as C calls; marked #[c.outs] it
 // answers a struct of scalars, each written through a pointer C hands it.
 func cStaticRefusal(p *ir.Param) string {

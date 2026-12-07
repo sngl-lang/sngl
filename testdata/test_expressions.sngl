@@ -31,5 +31,5 @@ func testEqualityOnDifferentTypes(t Test, c exprs) {
     t.assert("x" != "y")
 }
 
-window {
+app {
 }

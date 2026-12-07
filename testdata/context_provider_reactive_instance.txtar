@@ -12,22 +12,10 @@ passComponentProps now turns the hidden var into a prop of the instance,
 defaulting to the context's default, so it is read from the constructor, kept
 in a cell and absorbed by `__set___ctx_label` like the declared `n`.
 
+targets bubbletea fyne gtk4 html android
+
 -- main.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 component var label = "a"
 
@@ -35,7 +23,7 @@ component show(n int) ui.node {
     ui.text(value="{label} {n}")
 }
 
-ui.window #home(title="t") {
+ui.app(title="t") {
     var txt = "b"
     var xs = [1, 2]
 
@@ -639,9 +627,9 @@ type Model struct {
 	__rendering0   bool
 	__renderAgain0 bool
 
-	home    *fynelayout.Toplevel
-	__n2    *fyne.Container
-	__n3    *fynelayout.Button
+	__n1    *fynelayout.Toplevel
+	__n3    *fyne.Container
+	__n4    *fynelayout.Button
 	__built bool
 }
 
@@ -699,7 +687,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 				__inst0_next := map[string]*ShowInstance{}
 				__inst0_seen := map[string]int{}
 				for _, x := range __identified0(m.xs) {
-					var __n1 *ShowInstance
+					var __n2 *ShowInstance
 					__key1 := fmt.Sprint(x.Id)
 					var __key1_n int = func() int {
 						if __v, __ok := __inst0_seen[__key1]; __ok {
@@ -712,14 +700,14 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 						__key1 = ((__key1 + "#") + fmt.Sprint(__key1_n))
 					}
 					if func() bool { _, __ok := m.__inst0_live[__key1]; return __ok }() {
-						__n1 = func() *ShowInstance {
+						__n2 = func() *ShowInstance {
 							if __v, __ok := m.__inst0_live[__key1]; __ok {
 								return __v
 							}
 							return nil
 						}()
-						__n1.SetN(x.Elem)
-						__n1.Set__ctx_label(m.txt)
+						__n2.SetN(x.Elem)
+						__n2.Set__ctx_label(m.txt)
 					} else {
 						if func() bool { _, __ok := m.__inst0_live[__key1]; return __ok }() {
 							func() *ShowInstance {
@@ -729,13 +717,13 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 								return nil
 							}().Destroy()
 						}
-						__n1__made := newShowInstance(m, x.Elem, m.txt)
-						__n1 = __n1__made
+						__n2__made := newShowInstance(m, x.Elem, m.txt)
+						__n2 = __n2__made
 					}
-					__inst0_next[__key1] = __n1
-					__n1__el := __n1.Root
-					fynelayout.InsertBefore(__parent, m.__slot0_at, __n1__el)
-					m.__slot0 = append(m.__slot0, __n1__el)
+					__inst0_next[__key1] = __n2
+					__n2__el := __n2.Root
+					fynelayout.InsertBefore(__parent, m.__slot0_at, __n2__el)
+					m.__slot0 = append(m.__slot0, __n2__el)
 				}
 				for __inst0_live_k, __inst0_live_v := range m.__inst0_live {
 					if !func() bool { _, __ok := __inst0_next[__inst0_live_k]; return __ok }() {
@@ -755,34 +743,18 @@ func (m *Model) __snglTeardown() {
 	m.__inst0_live = map[string]*ShowInstance{}
 }
 
-func (m *Model) home_closed_handler() {
+func (m *Model) __n1_closed_handler() {
 }
 
-func (m *Model) home_visible_handler(__visible bool) {
+func (m *Model) __n1_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
-	m.home.SetVisible(m.visible__inst0)
+	m.__n1.SetVisible(m.visible__inst0)
 }
 
-func (m *Model) __n3_click_handler() {
+func (m *Model) __n4_click_handler() {
 	m.txt = "c"
 	for _, __inst0_live_uv := range m.__inst0_live {
 		__inst0_live_uv.Set__ctx_label(m.txt)
-	}
-}
-
-// homeClosed invokes the OnClosed callback on the #home widget; for tests.
-func (m *Model) homeClosed() {
-	if m.home.OnClosed != nil {
-		m.home.OnClosed()
-	}
-}
-
-// homeVisible invokes the OnVisible callback on the #home widget; for tests.
-func (m *Model) homeVisible(visible bool) {
-	if cb := m.home.OnVisible; cb != nil {
-		m.home.OnVisible = nil
-		cb(visible)
-		m.home.OnVisible = cb
 	}
 }
 
@@ -813,23 +785,23 @@ func (m *Model) SetVisible__inst0(v bool) {
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.home.Container
+		return m.__n1.Container
 	}
 	m.__built = true
-	m.home = fynelayout.NewToplevel()
-	m.home.SetTitle("t")
-	m.home.SetVisible(m.visible__inst0)
-	m.home.OnClosed = m.home_closed_handler
-	m.home.OnVisible = m.home_visible_handler
-	m.__n2 = fynelayout.NewVBox()
-	m.__n3 = fynelayout.NewButton("", nil)
-	m.__n3.SetText("flip")
-	m.__n3.OnTapped = m.__n3_click_handler
-	m.__n2.Add(m.__n3)
-	m.__renderSlot0(m.__n2)
-	m.home.Add(m.__n2)
-	fynelayout.AppAttach(m.home)
-	return m.home.Container
+	m.__n1 = fynelayout.NewToplevel()
+	m.__n1.SetTitle("t")
+	m.__n1.SetVisible(m.visible__inst0)
+	m.__n1.OnClosed = m.__n1_closed_handler
+	m.__n1.OnVisible = m.__n1_visible_handler
+	m.__n3 = fynelayout.NewVBox()
+	m.__n4 = fynelayout.NewButton("", nil)
+	m.__n4.SetText("flip")
+	m.__n4.OnTapped = m.__n4_click_handler
+	m.__n3.Add(m.__n4)
+	m.__renderSlot0(m.__n3)
+	m.__n1.Add(m.__n3)
+	fynelayout.AppAttach(m.__n1)
+	return m.__n1.Container
 }
 
 // ShowInstance is one live instance of the show component.
@@ -1103,9 +1075,9 @@ type snglState struct {
 	__inst1_live   map[string]*Show__inst
 	__rendering0   bool
 	__renderAgain0 bool
-	home           cgo.Widget
-	__n2           cgo.Widget
+	__n1           cgo.Widget
 	__n3           cgo.Widget
+	__n4           cgo.Widget
 }
 
 var m = &snglState{}
@@ -3687,7 +3659,7 @@ func __renderSlot0(parent cgo.Widget) {
 				__inst1_next := map[string]*Show__inst{}
 				__inst1_seen := map[string]int{}
 				for _, x := range __identified0(m.xs) {
-					var __n1 *Show__inst
+					var __n2 *Show__inst
 					__key2 := fmt.Sprint(x.Id)
 					var __key2_n int = func() int {
 						if __v, __ok := __inst1_seen[__key2]; __ok {
@@ -3700,14 +3672,14 @@ func __renderSlot0(parent cgo.Widget) {
 						__key2 = ((__key2 + "#") + fmt.Sprint(__key2_n))
 					}
 					if func() bool { _, __ok := m.__inst1_live[__key2]; return __ok }() {
-						__n1 = func() *Show__inst {
+						__n2 = func() *Show__inst {
 							if __v, __ok := m.__inst1_live[__key2]; __ok {
 								return __v
 							}
 							return nil
 						}()
-						Show__set_n(__n1, x.Elem)
-						Show__set___ctx_label(__n1, m.txt)
+						Show__set_n(__n2, x.Elem)
+						Show__set___ctx_label(__n2, m.txt)
 					} else {
 						if func() bool { _, __ok := m.__inst1_live[__key2]; return __ok }() {
 							Show__destroy(func() *Show__inst {
@@ -3717,25 +3689,25 @@ func __renderSlot0(parent cgo.Widget) {
 								return nil
 							}())
 						}
-						__n1__made := Show__new(x.Elem, m.txt)
-						__n1 = __n1__made
+						__n2__made := Show__new(x.Elem, m.txt)
+						__n2 = __n2__made
 					}
-					__inst1_next[__key2] = __n1
-					__n1__el := __n1.__root
+					__inst1_next[__key2] = __n2
+					__n2__el := __n2.__root
 					__place0_i_ref0 := snglSome(m.__anchor0)
 					if __place0_i < len(__place0_prev) {
 						__place0_i_ref0 = snglSome(__place0_prev[__place0_i])
 					}
-					if snglOptEq(__place0_i_ref0, __n1__el) {
+					if snglOptEq(__place0_i_ref0, __n2__el) {
 						__place0_i = (__place0_i + 1)
 					} else {
 						if __place0_i_ref0 == nil {
-							_rtBoxAppend(parent, __n1__el)
+							_rtBoxAppend(parent, __n2__el)
 						} else {
-							_rtBoxInsertBefore(parent, (*(__place0_i_ref0)), __n1__el)
+							_rtBoxInsertBefore(parent, (*(__place0_i_ref0)), __n2__el)
 						}
 					}
-					m.__slot0 = append(m.__slot0, __n1__el)
+					m.__slot0 = append(m.__slot0, __n2__el)
 				}
 				for __inst1_live_k, __inst1_live_v := range m.__inst1_live {
 					if !func() bool { _, __ok := __inst1_next[__inst1_live_k]; return __ok }() {
@@ -3760,12 +3732,12 @@ func __snglTeardown() {
 	m.__inst1_live = map[string]*Show__inst{}
 }
 
-func Home_visible_handler(__visible bool) {
+func __n1_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
-	_rtToplevelSetVisible(m.home, m.visible__inst0)
+	_rtToplevelSetVisible(m.__n1, m.visible__inst0)
 }
 
-func __n3_clicked_handler() {
+func __n4_clicked_handler() {
 	m.txt = "c"
 	for _, __inst1_live_uv := range m.__inst1_live {
 		Show__set___ctx_label(__inst1_live_uv, m.txt)
@@ -3820,22 +3792,22 @@ func snglInit() {
 }
 
 func snglBuild() {
-	m.home = _rtToplevelNew()
-	_rtToplevelSetTitle(m.home, "t")
-	_rtToplevelSetVisible(m.home, m.visible__inst0)
-	_rtToplevelOnVisible(m.home, Home_visible_handler)
-	m.__n2 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
-	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(m.__n2)), cgo.CGtkOrientation(1))
-	_applyLook(m.__n2, Look{Spaced: true, Spacing: 6})
-	m.__n3 = cgo.GtkButtonNew()
-	cgo.GtkButtonSetLabel((cgo.PGtkButton)(unsafe.Pointer(m.__n3)), "flip")
-	cgo.GtkWidgetSetCanFocus((cgo.PGtkWidget)(unsafe.Pointer(m.__n3)), cgo.CGboolean(1))
-	_applyLook(m.__n3, Look{})
-	_rtSignalConnect(m.__n3, "clicked", __n3_clicked_handler)
-	_rtBoxAppend(m.__n2, m.__n3)
-	__renderSlot0(m.__n2)
-	_rtBoxAppend(m.home, m.__n2)
-	_appAttach(m.home)
+	m.__n1 = _rtToplevelNew()
+	_rtToplevelSetTitle(m.__n1, "t")
+	_rtToplevelSetVisible(m.__n1, m.visible__inst0)
+	_rtToplevelOnVisible(m.__n1, __n1_visible_handler)
+	m.__n3 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
+	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(m.__n3)), cgo.CGtkOrientation(1))
+	_applyLook(m.__n3, Look{Spaced: true, Spacing: 6})
+	m.__n4 = cgo.GtkButtonNew()
+	cgo.GtkButtonSetLabel((cgo.PGtkButton)(unsafe.Pointer(m.__n4)), "flip")
+	cgo.GtkWidgetSetCanFocus((cgo.PGtkWidget)(unsafe.Pointer(m.__n4)), cgo.CGboolean(1))
+	_applyLook(m.__n4, Look{})
+	_rtSignalConnect(m.__n4, "clicked", __n4_clicked_handler)
+	_rtBoxAppend(m.__n3, m.__n4)
+	__renderSlot0(m.__n3)
+	_rtBoxAppend(m.__n1, m.__n3)
+	_appAttach(m.__n1)
 }
 
 func snglTeardown() {
@@ -4144,7 +4116,7 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<div id="__n2" data-sngl-id="__n2" style="display:flex;flex-direction:column">
+<div id="__n3" data-sngl-id="__n3" style="display:flex;flex-direction:column">
   <button id="$0">
     <span>flip</span>
   </button>
@@ -4232,7 +4204,7 @@ body { font-family: system-ui, sans-serif; }
           let __inst1_next = /* @__PURE__ */ new Map([]);
           let __inst1_seen = /* @__PURE__ */ new Map([]);
           for (const x of __identified0(state.xs)) {
-            let __n1 = null;
+            let __n2 = null;
             let __key2 = String(x.id);
             let __key2_n = __inst1_seen.has(__key2) ? __inst1_seen.get(__key2) : 0;
             __inst1_seen.set(__key2, __key2_n + 1);
@@ -4240,28 +4212,28 @@ body { font-family: system-ui, sans-serif; }
               __key2 = __key2 + "#" + String(__key2_n);
             }
             if (__inst1_live.has(__key2)) {
-              __n1 = __inst1_live.has(__key2) ? __inst1_live.get(__key2) : null;
-              __n1.__set_n(x.elem);
-              __n1.__set___ctx_label(state.txt);
+              __n2 = __inst1_live.has(__key2) ? __inst1_live.get(__key2) : null;
+              __n2.__set_n(x.elem);
+              __n2.__set___ctx_label(state.txt);
             } else {
               if (__inst1_live.has(__key2)) {
                 (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
               }
-              let __n1__made = __cf_show({ n: x.elem, __ctx_label: state.txt });
-              __n1 = __n1__made;
+              let __n2__made = __cf_show({ n: x.elem, __ctx_label: state.txt });
+              __n2 = __n2__made;
             }
-            __inst1_next.set(__key2, __n1);
-            let __n1__el = __n1.__root;
+            __inst1_next.set(__key2, __n2);
+            let __n2__el = __n2.__root;
             let __place0_i_ref0 = null;
             if (__place0_i < __place0_prev.length) {
               __place0_i_ref0 = __place0_prev[__place0_i];
             }
-            if (__place0_i_ref0 === __n1__el) {
+            if (__place0_i_ref0 === __n2__el) {
               __place0_i = __place0_i + 1;
             } else {
-              parent.insertBefore(__n1__el, __place0_i_ref0);
+              parent.insertBefore(__n2__el, __place0_i_ref0);
             }
-            __slot0.push(__n1__el);
+            __slot0.push(__n2__el);
           }
           for (const [__inst1_live_k, __inst1_live_v] of __inst1_live.entries()) {
             if (!__inst1_next.has(__inst1_live_k)) {
@@ -4301,10 +4273,10 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:5ce30fce1a23fa00e9f1383a0c0d63fe
 -- run/go/fyne --
-pass sha256:b436c7a771fbda012e414da4895ed4db
+pass sha256:7f1dda6b2fe545e816c9d6806b094203
 -- run/go/gtk4 --
-pass sha256:50d125ee70cac8c799747a404c0047b0
+pass sha256:5f3fab4a8f0225332bf3a1469e3cdf76
 -- run/kotlin/android --
 pass sha256:c004e0ab10592d248a749b29441caa48
 -- run/none/html --
-pass sha256:21d9b0fb114b058c00bcc862734b9931
+pass sha256:146a3a5ae8709c051f3f258df2882238

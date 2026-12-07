@@ -46,18 +46,18 @@ stdout 'ok'
 # inlines the program's block, which is the last point both names exist. gtk4
 # writes no invoker: a placed test fires the signal the program's handler is
 # connected to (#[gen.fires]).
-sngl generate --platform=fyne --lang=go --out=fy rooted.sngl
+sngl generate --platform=fyne --out=fy rooted.sngl
 grep 'func \(m \*Model\) incClick\(\)' fy/model.go
 grep 'm.inc.OnTapped\(\)' fy/model.go
 
 # bubbletea and html emit invokers only for a test build -- an ordinary
 # program carries no test surface at all.
-sngl generate --platform=bubbletea --lang=go --out=bt rooted.sngl
+sngl generate --platform=bubbletea --out=bt rooted.sngl
 ! grep 'incClick' bt/model.go
 
-sngl generate --platform=html --lang=none --opt test=true --out=ht rooted.sngl
+sngl generate --platform=html --opt test=true --out=ht rooted.sngl
 grep 'state.incClick = \(\) =>' ht/index.html
-sngl generate --platform=html --lang=none --out=plain rooted.sngl
+sngl generate --platform=html --out=plain rooted.sngl
 ! grep 'incClick' plain/index.html
 
 -- click.sngl --
@@ -77,7 +77,7 @@ func testIncrement(t Test, c counter) {
     t.assert(c.n == 1)
 }
 
-window {
+app {
 }
 -- rooted.sngl --
 import . "sngl:ui"
@@ -90,7 +90,7 @@ component counter node {
     }
 }
 
-window {
+app {
     counter()
 }
 -- testrun/bubbletea/go/click.sngl/counter/1 --

@@ -5,7 +5,7 @@ import macro "sngl:macro"
 import ui "sngl:ui"
 import gen "sngl:x/gen"
 import go "sngl:language/go"
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 #[gen.renders(identity)]
 #[marks.intrinsic("gtk4:GtkBox")]

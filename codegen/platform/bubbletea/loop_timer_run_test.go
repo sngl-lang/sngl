@@ -29,7 +29,7 @@ component ticker(period duration = 10ms) node {
     text(value="{period}: {ticks}")
 }
 
-window {
+app {
     var periods list[duration] = [10ms, 20ms]
     for var p = periods {
         ticker(period=p)

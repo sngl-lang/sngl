@@ -49,6 +49,6 @@ func testAnUnmountedQueryIsAskedAgainWhenItReturns(t Test, c cards) {
     t.assert(asked.length() == before + 2)
 }
 
-window {
+app {
     cards
 }

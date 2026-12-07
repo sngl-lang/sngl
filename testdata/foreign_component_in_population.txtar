@@ -15,15 +15,11 @@ testdata/imported_component_instances.txtar.
 
 deny * `<text` -- ui.text is html's span; a raw element means the body was never inlined
 
+targets html
+
 -- app.sngl --
 import ui "sngl:ui"
 import lib "./lib"
-
-output {
-    none {
-        html
-    }
-}
 
 component frame(main component ui.node) ui.node {
     ui.vbox {
@@ -39,7 +35,7 @@ component site(page component(content component ui.node) ui.node) ui.node {
     }
 }
 
-ui.window {
+ui.app {
     frame {
         component main {
             lib.counter

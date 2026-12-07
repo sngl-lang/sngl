@@ -8,15 +8,11 @@ span holds none (`slotFlows`), so the paragraph is made again as `shown`
 flips. A token's color is the program's palette's, or the light one.
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import ui "sngl:ui"
 import markup "sngl:ui/markup"
 import test "sngl:test"
-
-output {
-    c {
-        win32
-    }
-}
 
 component doc ui.node {
     var n = 0
@@ -48,8 +44,12 @@ component doc ui.node {
     }
 }
 
-ui.window(title="t") {
-    doc()
+c.main {
+    win32.app {
+        ui.window(title="t") {
+            doc()
+        }
+    }
 }
 
 func testCounts(t test.Test, c doc) {
