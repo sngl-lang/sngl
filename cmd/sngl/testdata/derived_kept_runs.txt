@@ -11,16 +11,16 @@ stdout '^ok +2 tests, 0 failures$'
 sngl test --platform=html app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
 sngl test --platform=gtk4 --language=c app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=win32 --language=go app.sngl
+sngl test --platform=win32 app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
 sngl test --platform=win32 --language=c app.sngl

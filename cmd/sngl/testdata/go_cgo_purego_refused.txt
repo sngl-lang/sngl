@@ -4,35 +4,35 @@
 
 # A package whose c.link ships C to compile: purego has no compiler. gtk4's
 # runtime is C until the runtimes become SNGL.
-! sngl generate --platform=gtk4 --lang=go --opt cgo=purego -o out window.sngl
+! sngl generate --platform=gtk4 --opt cgo=purego -o out window.sngl
 stderr 'purego compiles no C, and the package declaring it ships sngl_gtk.c'
 
 # A c.link naming no library: nothing says what to open.
-! sngl generate --platform=bubbletea --lang=go --opt cgo=purego -o out nolib.sngl
+! sngl generate --platform=bubbletea --opt cgo=purego -o out nolib.sngl
 stderr 'cos: purego opens the library a c.link names \(library=…\), and the package declaring it names none'
 
 # A ref C fills: purego hands C no Go address.
-! sngl generate --platform=bubbletea --lang=go --opt cgo=purego -o out ref.sngl
+! sngl generate --platform=bubbletea --opt cgo=purego -o out ref.sngl
 stderr 'div_into takes q: purego hands C no address to fill'
 
 # A callback: purego's are never given back.
-! sngl generate --platform=bubbletea --lang=go --opt cgo=purego -o out callback.sngl
+! sngl generate --platform=bubbletea --opt cgo=purego -o out callback.sngl
 stderr 'sum takes f: purego''s callbacks are never given back'
 
 # A string C hands over to free: purego copies it and keeps no pointer.
-! sngl generate --platform=bubbletea --lang=go --opt cgo=purego -o out frees.sngl
+! sngl generate --platform=bubbletea --opt cgo=purego -o out frees.sngl
 stderr 'strdup hands over a string free frees \(#\[c.frees\]\): purego copies a string C answers'
 
 # A member of a C struct: purego finds a function by its name alone.
-! sngl generate --platform=bubbletea --lang=go --opt cgo=purego -o out field.sngl
+! sngl generate --platform=bubbletea --opt cgo=purego -o out field.sngl
 stderr 'thing.year is a member of a C struct \(field\): purego opens a C function by its name'
 
 # A pointer C takes as an integer typedef (#[c.type]): purego would hand
 # it as a number, keeping nothing it points to; and a number made a
 # pointer, which only C makes.
-! sngl generate --platform=bubbletea --lang=go --opt cgo=purego -o out intptr.sngl
+! sngl generate --platform=bubbletea --opt cgo=purego -o out intptr.sngl
 stderr 'send takes text as the integer param \(#\[c.type\]\): purego casts no pointer to an integer'
-! sngl generate --platform=bubbletea --lang=go --opt cgo=purego -o out intcast.sngl
+! sngl generate --platform=bubbletea --opt cgo=purego -o out intcast.sngl
 stderr 'asThing makes a thing \* of a number, which purego cannot'
 
 -- window.sngl --

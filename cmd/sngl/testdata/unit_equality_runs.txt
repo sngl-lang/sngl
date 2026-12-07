@@ -24,7 +24,7 @@
 # The assertions are copied into bools by a mount effect because a test agent
 # reads a component's own state rather than an expression over it.
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 

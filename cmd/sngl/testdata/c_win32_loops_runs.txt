@@ -52,17 +52,17 @@ stdout 'ok +1 tests, 0 failures'
 # the one the C run wrote.
 
 env SNGL_UPDATE_SNAPSHOTS=
-sngl test --platform=win32 --language=go app.sngl
+sngl test --platform=win32 app.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=win32 --language=go top.sngl
+sngl test --platform=win32 top.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go rows.sngl
+sngl test --platform=win32 rows.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=win32 --language=go nested.sngl
+sngl test --platform=win32 nested.sngl
 stdout 'ok +3 tests, 0 failures'
-sngl test --platform=win32 --language=go seq.sngl
+sngl test --platform=win32 seq.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go methods.sngl
+sngl test --platform=win32 methods.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --

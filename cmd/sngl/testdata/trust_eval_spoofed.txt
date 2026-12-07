@@ -19,17 +19,17 @@ env SNGL_GENCACHE=off
 cd a
 sngl trust --allow-eval=go:example.com/a/lib
 stdout '^trust.allow\(origin="dir:'$WORK'/a/lib", module="example.com/a"\) \{ trust.eval\(\) \}$'
-sngl generate --lang=none --platform=html -o out app.sngl
+sngl generate --platform=html -o out app.sngl
 grep '>from a<' out/index.html
 
 # b is module example.com/a too, with a package at the same path.
 cd ../b
-! sngl generate --lang=none --platform=html -o out app.sngl
+! sngl generate --platform=html -o out app.sngl
 stderr '1 call into go:example.com/a/lib was not evaluated'
 
 # c requires example.com/a and replaces it with a directory of its own.
 cd ../c
-! sngl generate --lang=none --platform=html -o out app.sngl
+! sngl generate --platform=html -o out app.sngl
 stderr '1 call into go:example.com/a/lib was not evaluated'
 
 -- a/app.sngl --

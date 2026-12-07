@@ -15,7 +15,7 @@ stdout '2 tests, 0 failures'
 
 [!gtk4] skip 'gtk4 development libraries required'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '2 tests, 0 failures'
 
 sngl test --platform=gtk4 --language=c app.sngl

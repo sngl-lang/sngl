@@ -12,37 +12,37 @@
 
 sngl test --platform=win32 --language=c forward.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go forward.sngl
+sngl test --platform=win32 forward.sngl
 stdout 'ok +1 tests, 0 failures'
 
 sngl test --platform=win32 --language=c deepfire.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go deepfire.sngl
+sngl test --platform=win32 deepfire.sngl
 stdout 'ok +1 tests, 0 failures'
 
 sngl test --platform=win32 --language=c reserved.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go reserved.sngl
+sngl test --platform=win32 reserved.sngl
 stdout 'ok +1 tests, 0 failures'
 
 sngl test --platform=win32 --language=c context.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go context.sngl
+sngl test --platform=win32 context.sngl
 stdout 'ok +1 tests, 0 failures'
 
 sngl test --platform=win32 --language=c panel.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go panel.sngl
+sngl test --platform=win32 panel.sngl
 stdout 'ok +1 tests, 0 failures'
 
 sngl test --platform=win32 --language=c branch.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=win32 --language=go branch.sngl
+sngl test --platform=win32 branch.sngl
 stdout 'ok +2 tests, 0 failures'
 
 sngl test --platform=win32 --language=c slot.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go slot.sngl
+sngl test --platform=win32 slot.sngl
 stdout 'ok +1 tests, 0 failures'
 
 # A component with state of its own is a record on win32, which keeps it
@@ -53,7 +53,7 @@ stdout 'ok +1 tests, 0 failures'
 
 sngl test --platform=win32 --language=c copies.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=win32 --language=go copies.sngl
+sngl test --platform=win32 copies.sngl
 stdout 'ok +2 tests, 0 failures'
 
 -- forward.sngl --

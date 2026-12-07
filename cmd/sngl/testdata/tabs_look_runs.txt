@@ -25,7 +25,7 @@ env SNGL_UPDATE_SNAPSHOTS=1
 sngl test --platform=none app.sngl
 stdout 'ok   4 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok   4 tests, 0 failures'
 ! cmp app.sngl.snapshots/first.png app.sngl.snapshots/second.png
 cmp app.sngl.snapshots/second.png app.sngl.snapshots/written.png
@@ -37,14 +37,14 @@ sngl test --platform=gtk4 --language=c app.sngl
 stdout 'ok   4 tests, 0 failures'
 env SNGL_UPDATE_SNAPSHOTS=1
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok   4 tests, 0 failures'
 ! cmp app.sngl.snapshots/first.png app.sngl.snapshots/second.png
 cmp app.sngl.snapshots/second.png app.sngl.snapshots/written.png
 ! cmp app.sngl.snapshots/without.png app.sngl.snapshots/with.png
 cmp app.sngl.snapshots/without.png app.sngl.snapshots/gone.png
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok   4 tests, 0 failures'
 grep '(?m)^┏━+┓╭─+╮╭─+╮ *$' app.sngl.snapshots/first.ansi
 grep '(?m)^┃> One ┃│  Two ││.*Off.* │ *$' app.sngl.snapshots/first.ansi

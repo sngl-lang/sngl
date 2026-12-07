@@ -7,9 +7,9 @@
 
 [toolchain] [!headless] skip 'running it needs the headless compositor go tool verify provides'
 
-sngl run --lang go --platform fyne app.sngl
+sngl run --platform fyne app.sngl
 cmp stdout hidden.txt
-sngl run --lang go --platform fyne app.sngl -- --window x
+sngl run --platform fyne app.sngl -- --window x
 cmp stdout shown.txt
 
 -- hidden.txt --

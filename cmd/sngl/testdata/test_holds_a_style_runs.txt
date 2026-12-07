@@ -2,10 +2,10 @@
 # which the test names, and promoted the structs and enums its fields hold but
 # never a unit, so the Go program named a `Measurement` it did not declare.
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok +1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
 
 sngl test --platform=gtk4 --language=c app.sngl

@@ -8,7 +8,7 @@
 [!gtk4] skip 'gtk4 needs its development libraries to build'
 
 env SNGL_UPDATE_SNAPSHOTS=1
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok   2 tests, 0 failures'
 cmp app.sngl.snapshots/first.png app.sngl.snapshots/again.png
 
@@ -23,7 +23,7 @@ stdout 'ok   2 tests, 0 failures'
 cmp app.sngl.snapshots/first.png app.sngl.snapshots/again.png
 
 rm app.sngl.snapshots
-sngl test --platform=win32 --language=go app.sngl
+sngl test --platform=win32 app.sngl
 stdout 'ok   2 tests, 0 failures'
 cmp app.sngl.snapshots/first.png app.sngl.snapshots/again.png
 

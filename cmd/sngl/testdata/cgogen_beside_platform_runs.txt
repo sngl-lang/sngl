@@ -11,17 +11,17 @@ env SNGL_HOST_GO_MOD=$WORK/go.mod
 sngl tool cgogen mathx
 exists mathx/cgo/wrappers.go
 
-sngl generate --lang go --platform gtk4 -o out app.sngl
+sngl generate --platform gtk4 -o out app.sngl
 grep '^\s+cgo2 "example.com/app/mathx/cgo"$' out/main.go
 grep 'cgo2\.PairSum\(' out/main.go
 grep 'held__inst0 +cgo2\.Box$' out/main.go
 ! grep 'cgo\.Pair' out/main.go
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=win32 --language=go app.sngl
+sngl test --platform=win32 app.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=win32 --language=go --opt arch=386 app.sngl
+sngl test --platform=win32 --opt arch=386 app.sngl
 stdout 'ok +2 tests, 0 failures'
 
 -- mathx/pair.h --

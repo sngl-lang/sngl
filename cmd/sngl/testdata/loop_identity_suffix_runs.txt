@@ -11,16 +11,16 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html hash.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go hash.sngl
+sngl test --platform=bubbletea hash.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go hash.sngl
+sngl test --platform=fyne hash.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go hash.sngl
+sngl test --platform=gtk4 hash.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin hash.sngl
+sngl test --platform=android hash.sngl
 stdout '1 tests, 0 failures'
 
 sngl test --platform=none tilde.sngl
@@ -29,16 +29,16 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html tilde.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go tilde.sngl
+sngl test --platform=bubbletea tilde.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go tilde.sngl
+sngl test --platform=fyne tilde.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go tilde.sngl
+sngl test --platform=gtk4 tilde.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin tilde.sngl
+sngl test --platform=android tilde.sngl
 stdout '1 tests, 0 failures'
 -- hash.sngl --
 import test "sngl:test"

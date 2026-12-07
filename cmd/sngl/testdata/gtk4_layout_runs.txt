@@ -17,7 +17,7 @@ env SNGL_UPDATE_SNAPSHOTS=1
 sngl test --platform=gtk4 --language=c flex.sngl
 stdout 'ok +1 tests, 0 failures'
 env SNGL_UPDATE_SNAPSHOTS=
-sngl test --platform=gtk4 --language=go flex.sngl
+sngl test --platform=gtk4 flex.sngl
 stdout 'ok +1 tests, 0 failures'
 
 # A scroll holding more than it shows draws its pictures at their height.
@@ -28,7 +28,7 @@ env SNGL_UPDATE_SNAPSHOTS=1
 sngl test --platform=gtk4 --language=c pictures.sngl
 stdout 'ok +1 tests, 0 failures'
 env SNGL_UPDATE_SNAPSHOTS=
-sngl test --platform=gtk4 --language=go pictures.sngl
+sngl test --platform=gtk4 pictures.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- flex.sngl --

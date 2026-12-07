@@ -6,7 +6,7 @@
 sngl test --platform=none app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '1 tests, 0 failures'
 
 -- app.sngl --

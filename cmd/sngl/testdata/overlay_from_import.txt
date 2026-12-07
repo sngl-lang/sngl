@@ -4,7 +4,7 @@
 # both the importer's: the build renders the package's avatar and calls its
 # int.thrice.
 
-sngl generate --platform html --lang none -o out app.sngl
+sngl generate --platform html -o out app.sngl
 grep 'class="dir-avatar"' out/index.html
 grep '<span>9</span>' out/index.html
 

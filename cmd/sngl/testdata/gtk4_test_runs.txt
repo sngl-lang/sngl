@@ -9,7 +9,7 @@
 sngl test --platform=gtk4 --language=c app.sngl
 stdout 'ok +2 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok +2 tests, 0 failures'
 
 # Both languages draw alike: C records the snapshots, and Go is held to
@@ -19,7 +19,7 @@ env SNGL_UPDATE_SNAPSHOTS=1
 sngl test --platform=gtk4 --language=c snap.sngl
 stdout 'ok +2 tests, 0 failures'
 env SNGL_UPDATE_SNAPSHOTS=
-sngl test --platform=gtk4 --language=go snap.sngl
+sngl test --platform=gtk4 snap.sngl
 stdout 'ok +2 tests, 0 failures'
 
 # A button given a background shades it itself as it is hovered and pressed,
@@ -30,7 +30,7 @@ env SNGL_UPDATE_SNAPSHOTS=1
 sngl test --platform=gtk4 --language=c hover.sngl
 stdout 'ok +1 tests, 0 failures'
 env SNGL_UPDATE_SNAPSHOTS=
-sngl test --platform=gtk4 --language=go hover.sngl
+sngl test --platform=gtk4 hover.sngl
 stdout 'ok +1 tests, 0 failures'
 
 # Every leaf widget and layout gtk4 overrides, in both languages: a test
@@ -44,11 +44,11 @@ env SNGL_UPDATE_SNAPSHOTS=1
 sngl test --platform=gtk4 --language=c widgets.sngl
 stdout 'ok +9 tests, 0 failures'
 env SNGL_UPDATE_SNAPSHOTS=
-sngl test --platform=gtk4 --language=go widgets.sngl
+sngl test --platform=gtk4 widgets.sngl
 stdout 'ok +9 tests, 0 failures'
 # Called directly (`cgo=direct`), Go compiles the runtime beside the program
 # and draws the same.
-sngl test --platform=gtk4 --language=go --opt cgo=direct widgets.sngl
+sngl test --platform=gtk4 --opt cgo=direct widgets.sngl
 stdout 'ok +9 tests, 0 failures'
 
 # A root component's windows are the application's, not children of the box
@@ -56,7 +56,7 @@ stdout 'ok +9 tests, 0 failures'
 # effect and its timer with it, and a snapshot is the first window.
 
 env SNGL_UPDATE_SNAPSHOTS=1
-sngl test --platform=gtk4 --language=go windows.sngl
+sngl test --platform=gtk4 windows.sngl
 stdout 'ok +2 tests, 0 failures'
 env SNGL_UPDATE_SNAPSHOTS=
 sngl test --platform=gtk4 --language=c windows.sngl
@@ -68,7 +68,7 @@ stdout 'ok +2 tests, 0 failures'
 # hands the program's handler is the runtime's, which calls the test's.
 sngl test --platform=gtk4 --language=c keys.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=go keys.sngl
+sngl test --platform=gtk4 keys.sngl
 stdout 'ok +1 tests, 0 failures'
 
 # A window's menu and its way back are the runtime's: each entry a hidden box
@@ -77,7 +77,7 @@ stdout 'ok +1 tests, 0 failures'
 # through the runtime, as the button does, and the bar is drawn. An entry a
 # test picks is the program's own record.
 env SNGL_UPDATE_SNAPSHOTS=1
-sngl test --platform=gtk4 --language=go menus.sngl
+sngl test --platform=gtk4 menus.sngl
 stdout 'ok +2 tests, 0 failures'
 env SNGL_UPDATE_SNAPSHOTS=
 sngl test --platform=gtk4 --language=c menus.sngl
@@ -89,7 +89,7 @@ env SNGL_UPDATE_SNAPSHOTS=1
 sngl test --platform=gtk4 --language=c scroll.sngl
 stdout 'ok +2 tests, 0 failures'
 env SNGL_UPDATE_SNAPSHOTS=
-sngl test --platform=gtk4 --language=go scroll.sngl
+sngl test --platform=gtk4 scroll.sngl
 stdout 'ok +2 tests, 0 failures'
 
 # A canvas is painted through its protocol: its shapes are the handler of
@@ -99,7 +99,7 @@ env SNGL_UPDATE_SNAPSHOTS=1
 sngl test --platform=gtk4 --language=c canvas.sngl
 stdout 'ok +1 tests, 0 failures'
 env SNGL_UPDATE_SNAPSHOTS=
-sngl test --platform=gtk4 --language=go canvas.sngl
+sngl test --platform=gtk4 canvas.sngl
 stdout 'ok +1 tests, 0 failures'
 
 # Pictures: a canvas paints a carried file and a drawing into boxes of its
@@ -111,7 +111,7 @@ env SNGL_UPDATE_SNAPSHOTS=1
 sngl test --platform=gtk4 --language=c pictures.sngl
 stdout 'ok +1 tests, 0 failures'
 env SNGL_UPDATE_SNAPSHOTS=
-sngl test --platform=gtk4 --language=go pictures.sngl
+sngl test --platform=gtk4 pictures.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --

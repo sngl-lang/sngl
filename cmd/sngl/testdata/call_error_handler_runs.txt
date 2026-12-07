@@ -36,15 +36,15 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html return.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go boundary.sngl
+sngl test --platform=fyne boundary.sngl
 stdout '1 tests, 0 failures'
 
 [!gtk4] skip 'gtk4 development libraries required'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go boundary.sngl
+sngl test --platform=gtk4 boundary.sngl
 stdout '1 tests, 0 failures'
 
 # In C, a handler's own body inlined where the call is, its return a goto past

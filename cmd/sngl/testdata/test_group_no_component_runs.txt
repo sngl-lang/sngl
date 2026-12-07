@@ -10,16 +10,16 @@ stdout 'ok   2 tests, 0 failures'
 sngl test --platform=html focus.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go focus.sngl
+sngl test --platform=bubbletea focus.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=fyne --language=go focus.sngl
+sngl test --platform=fyne focus.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go focus.sngl
+sngl test --platform=gtk4 focus.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin focus.sngl
+sngl test --platform=android focus.sngl
 stdout 'ok   2 tests, 0 failures'
 
 sngl test --platform=none built.sngl
@@ -28,16 +28,16 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html built.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go built.sngl
+sngl test --platform=bubbletea built.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go built.sngl
+sngl test --platform=fyne built.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go built.sngl
+sngl test --platform=gtk4 built.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin built.sngl
+sngl test --platform=android built.sngl
 stdout 'ok   1 tests, 0 failures'
 
 -- focus.sngl --

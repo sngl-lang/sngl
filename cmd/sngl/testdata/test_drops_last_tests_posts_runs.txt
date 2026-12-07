@@ -13,7 +13,7 @@
 # fyne alone: every other target's test driver draws an answer in well under
 # the time this one takes, and so none of them waits behind the last test.
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok +2 tests, 0 failures'
 
 -- app.sngl --

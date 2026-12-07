@@ -12,16 +12,16 @@ stdout 'ok   3 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok   3 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok   3 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok   3 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok   3 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok   3 tests, 0 failures'
 
 sngl test --platform=none sites.sngl
@@ -30,16 +30,16 @@ stdout 'ok   2 tests, 0 failures'
 sngl test --platform=html sites.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go sites.sngl
+sngl test --platform=bubbletea sites.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=fyne --language=go sites.sngl
+sngl test --platform=fyne sites.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go sites.sngl
+sngl test --platform=gtk4 sites.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin sites.sngl
+sngl test --platform=android sites.sngl
 stdout 'ok   2 tests, 0 failures'
 
 sngl test --platform=html twice.sngl

@@ -19,38 +19,38 @@ sngl test --platform=none app.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=gtk4 --language=c app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go app.sngl
+sngl test --platform=win32 app.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=win32 --language=c app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok +1 tests, 0 failures'
 
 sngl test --platform=none bound.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=html bound.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=bubbletea --language=go bound.sngl
+sngl test --platform=bubbletea bound.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=fyne --language=go bound.sngl
+sngl test --platform=fyne bound.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=go bound.sngl
+sngl test --platform=gtk4 bound.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=gtk4 --language=c bound.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go bound.sngl
+sngl test --platform=win32 bound.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=win32 --language=c bound.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=android --language=kotlin bound.sngl
+sngl test --platform=android bound.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --

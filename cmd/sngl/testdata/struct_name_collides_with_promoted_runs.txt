@@ -11,11 +11,11 @@ sngl test --platform=none clash.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=gtk4 --language=c clash.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=go clash.sngl
+sngl test --platform=gtk4 clash.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=win32 --language=c clash.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go clash.sngl
+sngl test --platform=win32 clash.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=fyne clash.sngl
 stdout 'ok +1 tests, 0 failures'

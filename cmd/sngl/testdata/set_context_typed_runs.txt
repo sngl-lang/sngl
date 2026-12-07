@@ -6,7 +6,7 @@
 sngl test --platform none setctx.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go setctx.sngl
+sngl test --platform=bubbletea setctx.sngl
 stdout 'ok   2 tests, 0 failures'
 
 sngl test --platform html setctx.sngl

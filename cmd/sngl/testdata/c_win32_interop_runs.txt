@@ -30,13 +30,13 @@ sngl test --platform=win32 --language=c app.sngl
 stdout 'ok +7 tests, 0 failures'
 sngl test --platform=win32 --language=c --opt arch=386 app.sngl
 stdout 'ok +7 tests, 0 failures'
-sngl test --platform=win32 --language=go app.sngl
+sngl test --platform=win32 app.sngl
 stdout 'ok +7 tests, 0 failures'
-sngl test --platform=win32 --language=go --opt arch=386 app.sngl
+sngl test --platform=win32 --opt arch=386 app.sngl
 stdout 'ok +7 tests, 0 failures'
-sngl test --platform=win32 --language=go --opt cgo=direct app.sngl
+sngl test --platform=win32 --opt cgo=direct app.sngl
 stdout 'ok +7 tests, 0 failures'
-sngl test --platform=win32 --language=go --opt cgo=direct --opt arch=386 app.sngl
+sngl test --platform=win32 --opt cgo=direct --opt arch=386 app.sngl
 stdout 'ok +7 tests, 0 failures'
 
 -- app.sngl --

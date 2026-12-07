@@ -12,7 +12,7 @@ stderr 'Compose, which is Kotlin'
 stderr 'build this program with --lang kotlin'
 
 # The Kotlin half is unaffected.
-sngl generate --lang=kotlin --platform=android --out=ok app.sngl
+sngl generate --platform=android --out=ok app.sngl
 exists ok/MainScreen.kt
 grep 'drawRect' ok/MainScreen.kt
 

@@ -25,11 +25,11 @@ exists app.sngl.snapshots/painted.png
 env SNGL_UPDATE_SNAPSHOTS=
 sngl test --platform=win32 --language=c --opt arch=386 app.sngl
 stdout 'ok +9 tests, 0 failures'
-sngl test --platform=win32 --language=go app.sngl
+sngl test --platform=win32 app.sngl
 stdout 'ok +9 tests, 0 failures'
-sngl test --platform=win32 --language=go --opt arch=386 app.sngl
+sngl test --platform=win32 --opt arch=386 app.sngl
 stdout 'ok +9 tests, 0 failures'
-sngl test --platform=win32 --language=go --opt cgo=direct app.sngl
+sngl test --platform=win32 --opt cgo=direct app.sngl
 stdout 'ok +9 tests, 0 failures'
 
 -- app.sngl --

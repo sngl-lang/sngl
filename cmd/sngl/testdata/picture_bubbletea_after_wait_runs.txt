@@ -8,7 +8,7 @@
 # Confirmed against the codegen before: the snapshot was blank cells.
 
 env SNGL_UPDATE_SNAPSHOTS=1
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 grep '▀' app.sngl.snapshots/picture.ansi

@@ -8,7 +8,7 @@
 # test is about is unchanged: the shapes became the drawing instead of
 # surviving as widget nodes -- the handler of the canvas's paint, which the
 # canvas the runtime made is handed.
-sngl dump --stage lowered --lang go --platform gtk4 app.sngl
+sngl dump --stage lowered --platform gtk4 app.sngl
 stdout '_rtCanvasNew\(\)'
 stdout '_rtCanvasOnPaint\(w=__drawing0, fn=__drawing0_paint_handler\)'
 stdout 'ctx\.save\(\)'

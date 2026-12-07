@@ -12,7 +12,7 @@
 # A script rather than a golden, because the helper's text was never the
 # question: it is one line either way and only running it says which.
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 

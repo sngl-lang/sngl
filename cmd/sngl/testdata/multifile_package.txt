@@ -9,7 +9,7 @@
 
 # Cross-file: the program names a type, a const, a func and a component that
 # the imported package declares across four files.
-sngl generate --platform html --lang none -o out app.sngl
+sngl generate --platform html -o out app.sngl
 grep 'LIMIT is 7' out/index.html
 grep 'twice: 14' out/index.html
 grep 'Badge' out/index.html

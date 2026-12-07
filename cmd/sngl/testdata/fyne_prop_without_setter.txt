@@ -16,7 +16,7 @@
 # setter -- which is the point. Testing it needs a widget written wrong on
 # purpose.
 
-! sngl generate --lang go --platform fyne --out out .
+! sngl generate --platform fyne --out out .
 stderr 'has no setter for "text"'
 stderr 'reaches the screen not at all'
 

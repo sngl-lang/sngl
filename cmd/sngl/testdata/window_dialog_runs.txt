@@ -21,10 +21,10 @@ stdout '3 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout '3 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '3 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '3 tests, 0 failures'
 
 sngl test --platform=gtk4 --language=c app.sngl
@@ -32,11 +32,11 @@ stdout '3 tests, 0 failures'
 
 sngl test --platform=win32 --language=c app.sngl
 stdout '3 tests, 0 failures'
-sngl test --platform=win32 --language=go app.sngl
+sngl test --platform=win32 app.sngl
 stdout '3 tests, 0 failures'
 
 # bubbletea and android show one window, and refuse the second.
-! sngl test --platform=bubbletea --language=go app.sngl
+! sngl test --platform=bubbletea app.sngl
 stderr 'bubbletea shows one window, and this is a second'
 
 -- app.sngl --

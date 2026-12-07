@@ -20,7 +20,7 @@ stderr 'c:pkg:--with-path=/tmp/x.h names no library: "--with-path=" reads as a p
 
 [!gtk4] skip 'needs pkg-config and GTK 4'
 
-sngl generate --platform=fyne --lang=go -o out --debug gtk/app.sngl
+sngl generate --platform=fyne -o out --debug gtk/app.sngl
 grep '^#cgo CFLAGS: .*-I/[^ ]*gtk-4' out/model.go
 grep '^#cgo LDFLAGS: .*-lgtk-4' out/model.go
 grep '^#include <gtk/gtk.h>$' out/model.go
@@ -32,7 +32,7 @@ exec grep -rq 'library="gtk-4"' $WORK/store
 
 # The package the plugin wrote is stored, behind the .pc file pkg-config read:
 # a second build runs no pkg-config.
-sngl generate --platform=fyne --lang=go -o out --debug gtk/app.sngl
+sngl generate --platform=fyne -o out --debug gtk/app.sngl
 stderr 'gencache hit" req="sngl.scheme'
 ! stderr 'exec.*pkg-config'
 

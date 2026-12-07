@@ -8,7 +8,7 @@
 # a key named "length". The list half is here too, because the interpreter had
 # no `.length` select at all and failed it for a list as well.
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 

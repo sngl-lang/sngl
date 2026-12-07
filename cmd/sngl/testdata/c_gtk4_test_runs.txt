@@ -146,7 +146,7 @@ exists snap.sngl.snapshots/one.png
 exists snap.sngl.snapshots/whole.png
 ! cmp snap.sngl.snapshots/zero.png snap.sngl.snapshots/one.png
 env SNGL_UPDATE_SNAPSHOTS=
-sngl test --platform=gtk4 --language=go snap.sngl
+sngl test --platform=gtk4 snap.sngl
 stdout 'ok +2 tests, 0 failures'
 
 # async.do runs its work on the loop, after the turn that posted it, through

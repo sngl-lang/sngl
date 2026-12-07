@@ -12,16 +12,16 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html picker.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go picker.sngl
+sngl test --platform=bubbletea picker.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go picker.sngl
+sngl test --platform=fyne picker.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go picker.sngl
+sngl test --platform=gtk4 picker.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin picker.sngl
+sngl test --platform=android picker.sngl
 stdout '1 tests, 0 failures'
 
 sngl test --platform=none adder.sngl
@@ -30,16 +30,16 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html adder.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go adder.sngl
+sngl test --platform=bubbletea adder.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go adder.sngl
+sngl test --platform=fyne adder.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go adder.sngl
+sngl test --platform=gtk4 adder.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin adder.sngl
+sngl test --platform=android adder.sngl
 stdout '1 tests, 0 failures'
 -- picker.sngl --
 import test "sngl:test"

@@ -14,19 +14,19 @@
 
 env SNGL_UPDATE_SNAPSHOTS=1
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok   2 tests, 0 failures'
 ! cmp app.sngl.snapshots/first.png app.sngl.snapshots/retitled.png
 ! cmp app.sngl.snapshots/retitled.png app.sngl.snapshots/back.png
 ! cmp app.sngl.snapshots/back.png app.sngl.snapshots/row.png
 ! cmp app.sngl.snapshots/first.png app.sngl.snapshots/plain.png
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok   2 tests, 0 failures'
 ! cmp app.sngl.snapshots/retitled.png app.sngl.snapshots/back.png
 ! cmp app.sngl.snapshots/back.png app.sngl.snapshots/row.png
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok   2 tests, 0 failures'
 ! cmp app.sngl.snapshots/robolectric/first.png app.sngl.snapshots/robolectric/retitled.png
 ! cmp app.sngl.snapshots/robolectric/retitled.png app.sngl.snapshots/robolectric/back.png

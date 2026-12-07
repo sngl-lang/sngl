@@ -12,10 +12,10 @@ sngl test --opt env=prod --opt retries=5 --run testProd prod
 
 sngl test --platform html --opt env=prod --opt retries=5 --run testProd prod
 
-! sngl generate --lang=none --platform=html --out=out --opt env=nightly app
+! sngl generate --platform=html --out=out --opt env=nightly app
 stderr 'nightly is no member of Env: dev, stg or prod'
 
-! sngl generate --lang=none --platform=html --out=out --opt retries=many app
+! sngl generate --platform=html --out=out --opt retries=many app
 stderr 'retries is an int'
 
 sngl test --opt env=stg app

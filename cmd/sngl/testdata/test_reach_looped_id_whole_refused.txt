@@ -8,7 +8,7 @@
 ! sngl test --platform=html guarded.sngl
 stderr 'guarded.sngl:18:15: `title` names a copy per iteration, which a test reads one at a time, `title\[i\]`, or counts with `.length\(\)` where the loop renders its copies wherever the component renders it'
 
-! sngl test --platform=fyne --language=go walked.sngl
+! sngl test --platform=fyne walked.sngl
 stderr 'walked.sngl:15:18: `title` names a copy per iteration'
 
 sngl test --platform=none guarded.sngl

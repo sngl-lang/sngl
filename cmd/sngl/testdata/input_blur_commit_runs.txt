@@ -10,7 +10,7 @@
 
 sngl test --platform=html app.sngl
 stdout 'ok   4 tests, 0 failures'
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok   4 tests, 0 failures'
 sngl test --platform=win32 --language=c app.sngl
 stdout 'ok   4 tests, 0 failures'

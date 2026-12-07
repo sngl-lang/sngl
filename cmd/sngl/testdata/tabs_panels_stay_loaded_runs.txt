@@ -30,19 +30,19 @@ stdout 'ok   3 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok   3 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok   3 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok   3 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok   3 tests, 0 failures'
 
 sngl test --platform=gtk4 --language=c app.sngl
 stdout 'ok   3 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok   3 tests, 0 failures'
 
 sngl test --platform=html shown.sngl
@@ -50,7 +50,7 @@ stdout 'ok   1 tests, 0 failures'
 grep 'role="tabpanel" hidden=""><span style="display: contents;"><span>first panel</span>' shown.sngl.snapshots/second.html
 grep 'role="tabpanel"><span style="display: contents;"><span>second panel</span>' shown.sngl.snapshots/second.html
 
-sngl test --platform=bubbletea --language=go shown.sngl
+sngl test --platform=bubbletea shown.sngl
 stdout 'ok   1 tests, 0 failures'
 grep 'second panel' shown.sngl.snapshots/second.ansi
 ! grep 'first panel' shown.sngl.snapshots/second.ansi
@@ -58,7 +58,7 @@ grep 'second panel' shown.sngl.snapshots/second.ansi
 sngl test --platform=html swipe.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin swipe.sngl
+sngl test --platform=android swipe.sngl
 stdout 'ok   1 tests, 0 failures'
 
 -- app.sngl --

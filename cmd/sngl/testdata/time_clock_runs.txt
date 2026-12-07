@@ -24,7 +24,7 @@
 # divided as integers -- Go returning one from a float64 function, which does
 # not compile at all.
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 

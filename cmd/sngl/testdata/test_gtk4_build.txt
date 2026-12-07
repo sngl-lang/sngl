@@ -8,7 +8,7 @@
 [!exec:cc] skip 'C compiler required for cgo'
 [!gtk4] skip 'gtk4 development libraries required'
 
-sngl build --platform=gtk4 --lang=go app.sngl -o out
+sngl build --platform=gtk4 app.sngl -o out
 [toolchain] exists out/app
 
 -- app.sngl --

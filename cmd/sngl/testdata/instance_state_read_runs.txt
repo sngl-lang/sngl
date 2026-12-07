@@ -17,57 +17,57 @@ sngl test --platform=none state.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=html state.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=bubbletea --language=go state.sngl
+sngl test --platform=bubbletea state.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=fyne --language=go state.sngl
+sngl test --platform=fyne state.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=go state.sngl
+sngl test --platform=gtk4 state.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=gtk4 --language=c state.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go state.sngl
+sngl test --platform=win32 state.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=win32 --language=c state.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=android --language=kotlin state.sngl
+sngl test --platform=android state.sngl
 stdout 'ok +1 tests, 0 failures'
 
 sngl test --platform=none cell.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=html cell.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=bubbletea --language=go cell.sngl
+sngl test --platform=bubbletea cell.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=fyne --language=go cell.sngl
+sngl test --platform=fyne cell.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=go cell.sngl
+sngl test --platform=gtk4 cell.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=gtk4 --language=c cell.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go cell.sngl
+sngl test --platform=win32 cell.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=win32 --language=c cell.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=android --language=kotlin cell.sngl
+sngl test --platform=android cell.sngl
 stdout 'ok +1 tests, 0 failures'
 
 sngl test --platform=none inputs.sngl
 stdout 'ok +2 tests, 0 failures'
 sngl test --platform=html inputs.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=bubbletea --language=go inputs.sngl
+sngl test --platform=bubbletea inputs.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=fyne --language=go inputs.sngl
+sngl test --platform=fyne inputs.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=gtk4 --language=go inputs.sngl
+sngl test --platform=gtk4 inputs.sngl
 stdout 'ok +2 tests, 0 failures'
 sngl test --platform=gtk4 --language=c inputs.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=win32 --language=go inputs.sngl
+sngl test --platform=win32 inputs.sngl
 stdout 'ok +2 tests, 0 failures'
 sngl test --platform=win32 --language=c inputs.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=android --language=kotlin inputs.sngl
+sngl test --platform=android inputs.sngl
 stdout 'ok +2 tests, 0 failures'
 
 -- state.sngl --

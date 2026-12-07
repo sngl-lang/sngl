@@ -20,7 +20,7 @@
 # `zero` pins the shape nothing else reaches: a value carrying no magnitude at
 # all prints in the first declared base, since 0em and 0px are one value.
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 

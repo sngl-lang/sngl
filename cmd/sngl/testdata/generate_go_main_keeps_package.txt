@@ -3,7 +3,7 @@
 # that becomes a binary (`sngl run`, `sngl build`) is package main -- see
 # testdata/generate_go_main_package.txtar.
 
-sngl generate --platform=fyne --lang=go --out=out app.sngl
+sngl generate --platform=fyne --out=out app.sngl
 grep '^package widgets$' out/model.go
 grep '^func main\(\)' out/model.go
 

@@ -16,18 +16,18 @@ env SNGL_GENCACHE_DIR=$WORK/store
 
 # A target that can call the function at run time builds without the value,
 # and says so: once per package, at the first call, with the count.
-sngl generate --lang=go --platform=bubbletea -o out-go app.sngl
+sngl generate --platform=bubbletea -o out-go app.sngl
 stderr '^warning: app.sngl:4:11: 2 calls into go:example.com/app/lib were not evaluated: running them needs --allow-eval="go:example.com/app/lib" \(or `sngl trust --allow-eval="go:example.com/app/lib"` to record it\)$'
 grep 'lib.Shout\("hi"\)' out-go/model.go
 
 # A target that cannot fails, with the same remedy.
-! sngl generate --lang=none --platform=html -o out app.sngl
+! sngl generate --platform=html -o out app.sngl
 stderr '^app.sngl:4:11: 2 calls into go:example.com/app/lib were not evaluated, and a "none" build cannot call them at run time: running them needs --allow-eval="go:example.com/app/lib" \(or `sngl trust --allow-eval="go:example.com/app/lib"` to record it\)$'
 ! exists out/index.html
 
 # Allowed, it folds, and the child it runs does not see SNGL_ALLOW.
 env SNGL_ALLOW='env=dir:/nowhere=HOME'
-sngl generate --lang=none --platform=html -o out --allow-eval=go:example.com/app/lib app.sngl
+sngl generate --platform=html -o out --allow-eval=go:example.com/app/lib app.sngl
 ! stderr 'warning'
 grep 'hi!' out/index.html
 grep 'sees \[\]' out/index.html
@@ -35,13 +35,13 @@ env SNGL_ALLOW=
 
 # A value in the store was computed by a run that was allowed, and replaying
 # it runs nothing: the warm build needs no grant.
-sngl generate --lang=none --platform=html -o out-warm app.sngl
+sngl generate --platform=html -o out-warm app.sngl
 ! stderr 'warning'
 grep 'hi!' out-warm/index.html
 
 # An edit to the package is a miss, and a miss asks again.
 cp lib2.go lib/lib.go
-! sngl generate --lang=none --platform=html -o out app.sngl
+! sngl generate --platform=html -o out app.sngl
 stderr 'calls into go:example.com/app/lib were not evaluated'
 
 -- app.sngl --

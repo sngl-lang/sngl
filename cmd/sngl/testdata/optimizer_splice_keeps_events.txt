@@ -7,7 +7,7 @@
 # on fyne) -- or, where the caller declared one of the name, ran the caller's
 # handler in place of the one written for the call.
 
-sngl generate --platform fyne --lang go --opt rootComponent=main --out out app.sngl
+sngl generate --platform fyne --opt rootComponent=main --out out app.sngl
 ! grep 'emit\(' out/model.go
 grep 'm.taps = \(m.taps \+ 1\)' out/model.go
 

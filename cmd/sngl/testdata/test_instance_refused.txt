@@ -5,16 +5,16 @@
 # again is refused too, and so is one whose copy an index that may change
 # chooses. The interpreter answers each, being the reference.
 
-! sngl test --platform=bubbletea --language=go mid_return.sngl
+! sngl test --platform=bubbletea mid_return.sngl
 stderr 'mid_return.sngl:29:5: `clickK` is handed the test''s instance, so it is inlined into the test, and cannot return from the middle'
 
-! sngl test --platform=bubbletea --language=go recursive.sngl
+! sngl test --platform=bubbletea recursive.sngl
 stderr 'recursive.sngl:20:9: `again` is handed the test''s instance and calls itself'
 
 ! sngl test --platform=html value_block.sngl
 stderr 'value_block.sngl:26:14: `shown` is handed the test''s instance, so it is inlined into the test, and is called for a value it does more than return'
 
-! sngl test --platform=fyne --language=go reassigned.sngl
+! sngl test --platform=fyne reassigned.sngl
 stderr 'reassigned.sngl:20:5: `held` holds the test''s instance and is assigned again'
 
 ! sngl test --platform=html alias_index.sngl

@@ -15,7 +15,7 @@
 # `--platform none` passes under the bug.
 
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'PASS'
 
 -- app.sngl --

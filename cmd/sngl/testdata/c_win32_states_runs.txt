@@ -21,9 +21,9 @@ exists states.sngl.snapshots/toggled.png
 ! cmp states.sngl.snapshots/untoggled.png states.sngl.snapshots/toggled.png
 
 env SNGL_UPDATE_SNAPSHOTS=
-sngl test --platform=win32 --language=go states.sngl
+sngl test --platform=win32 states.sngl
 stdout 'ok +3 tests, 0 failures'
-sngl test --platform=win32 --language=go --opt cgo=direct states.sngl
+sngl test --platform=win32 --opt cgo=direct states.sngl
 stdout 'ok +3 tests, 0 failures'
 sngl test --platform=win32 --language=c --opt arch=386 states.sngl
 stdout 'ok +3 tests, 0 failures'

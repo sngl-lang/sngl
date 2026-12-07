@@ -25,16 +25,16 @@ stdout 'ok   2 tests, 0 failures'
 sngl test --platform=html copies.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go copies.sngl
+sngl test --platform=bubbletea copies.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=fyne --language=go copies.sngl
+sngl test --platform=fyne copies.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go copies.sngl
+sngl test --platform=gtk4 copies.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin copies.sngl
+sngl test --platform=android copies.sngl
 stdout 'ok   2 tests, 0 failures'
 
 sngl test --platform=none reserved.sngl
@@ -43,16 +43,16 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html reserved.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go reserved.sngl
+sngl test --platform=bubbletea reserved.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go reserved.sngl
+sngl test --platform=fyne reserved.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go reserved.sngl
+sngl test --platform=gtk4 reserved.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin reserved.sngl
+sngl test --platform=android reserved.sngl
 stdout 'ok   1 tests, 0 failures'
 
 sngl test --platform=none nested.sngl
@@ -61,16 +61,16 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html nested.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go nested.sngl
+sngl test --platform=bubbletea nested.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go nested.sngl
+sngl test --platform=fyne nested.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go nested.sngl
+sngl test --platform=gtk4 nested.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin nested.sngl
+sngl test --platform=android nested.sngl
 stdout 'ok   1 tests, 0 failures'
 
 sngl test --platform=none sitecall.sngl
@@ -79,16 +79,16 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html sitecall.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go sitecall.sngl
+sngl test --platform=bubbletea sitecall.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go sitecall.sngl
+sngl test --platform=fyne sitecall.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go sitecall.sngl
+sngl test --platform=gtk4 sitecall.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin sitecall.sngl
+sngl test --platform=android sitecall.sngl
 stdout 'ok   1 tests, 0 failures'
 
 sngl test --platform=gtk4 --language=c sitecall.sngl
@@ -96,7 +96,7 @@ stdout 'ok   1 tests, 0 failures'
 
 sngl test --platform=win32 --language=c sitecall.sngl
 stdout 'ok   1 tests, 0 failures'
-sngl test --platform=win32 --language=go sitecall.sngl
+sngl test --platform=win32 sitecall.sngl
 stdout 'ok   1 tests, 0 failures'
 
 sngl test --platform=none deepfire.sngl
@@ -105,16 +105,16 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html deepfire.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go deepfire.sngl
+sngl test --platform=bubbletea deepfire.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go deepfire.sngl
+sngl test --platform=fyne deepfire.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go deepfire.sngl
+sngl test --platform=gtk4 deepfire.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin deepfire.sngl
+sngl test --platform=android deepfire.sngl
 stdout 'ok   1 tests, 0 failures'
 
 sngl test --platform=none emptyfocus.sngl
@@ -123,16 +123,16 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html emptyfocus.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go emptyfocus.sngl
+sngl test --platform=bubbletea emptyfocus.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go emptyfocus.sngl
+sngl test --platform=fyne emptyfocus.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go emptyfocus.sngl
+sngl test --platform=gtk4 emptyfocus.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin emptyfocus.sngl
+sngl test --platform=android emptyfocus.sngl
 stdout 'ok   1 tests, 0 failures'
 
 sngl test --platform=none seq.sngl
@@ -141,16 +141,16 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html seq.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go seq.sngl
+sngl test --platform=bubbletea seq.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go seq.sngl
+sngl test --platform=fyne seq.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go seq.sngl
+sngl test --platform=gtk4 seq.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin seq.sngl
+sngl test --platform=android seq.sngl
 stdout 'ok   1 tests, 0 failures'
 
 sngl test --platform=none forward.sngl
@@ -159,16 +159,16 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html forward.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go forward.sngl
+sngl test --platform=bubbletea forward.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go forward.sngl
+sngl test --platform=fyne forward.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go forward.sngl
+sngl test --platform=gtk4 forward.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin forward.sngl
+sngl test --platform=android forward.sngl
 stdout 'ok   1 tests, 0 failures'
 
 sngl test --platform=none shrink.sngl
@@ -177,16 +177,16 @@ stdout 'ok   2 tests, 0 failures'
 sngl test --platform=html shrink.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go shrink.sngl
+sngl test --platform=bubbletea shrink.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=fyne --language=go shrink.sngl
+sngl test --platform=fyne shrink.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go shrink.sngl
+sngl test --platform=gtk4 shrink.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin shrink.sngl
+sngl test --platform=android shrink.sngl
 stdout 'ok   2 tests, 0 failures'
 
 sngl test --platform=none present.sngl
@@ -195,31 +195,31 @@ stdout 'ok   2 tests, 0 failures'
 sngl test --platform=html present.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go present.sngl
+sngl test --platform=bubbletea present.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=fyne --language=go present.sngl
+sngl test --platform=fyne present.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go present.sngl
+sngl test --platform=gtk4 present.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin present.sngl
+sngl test --platform=android present.sngl
 stdout 'ok   2 tests, 0 failures'
 
 sngl test --platform=none page.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go page.sngl
+sngl test --platform=bubbletea page.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go page.sngl
+sngl test --platform=fyne page.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go page.sngl
+sngl test --platform=gtk4 page.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin page.sngl
+sngl test --platform=android page.sngl
 stdout 'ok   1 tests, 0 failures'
 
 sngl test --platform=none context.sngl
@@ -228,16 +228,16 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html context.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go context.sngl
+sngl test --platform=bubbletea context.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go context.sngl
+sngl test --platform=fyne context.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go context.sngl
+sngl test --platform=gtk4 context.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin context.sngl
+sngl test --platform=android context.sngl
 stdout 'ok   1 tests, 0 failures'
 
 sngl test --platform=none unnamedcond.sngl
@@ -246,16 +246,16 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html unnamedcond.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go unnamedcond.sngl
+sngl test --platform=bubbletea unnamedcond.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go unnamedcond.sngl
+sngl test --platform=fyne unnamedcond.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go unnamedcond.sngl
+sngl test --platform=gtk4 unnamedcond.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin unnamedcond.sngl
+sngl test --platform=android unnamedcond.sngl
 stdout 'ok   1 tests, 0 failures'
 
 sngl test --platform=none gone.sngl
@@ -264,16 +264,16 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html gone.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go gone.sngl
+sngl test --platform=bubbletea gone.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go gone.sngl
+sngl test --platform=fyne gone.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go gone.sngl
+sngl test --platform=gtk4 gone.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin gone.sngl
+sngl test --platform=android gone.sngl
 stdout 'ok   1 tests, 0 failures'
 
 sngl test --platform=none folded.sngl
@@ -282,16 +282,16 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html folded.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go folded.sngl
+sngl test --platform=bubbletea folded.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go folded.sngl
+sngl test --platform=fyne folded.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go folded.sngl
+sngl test --platform=gtk4 folded.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin folded.sngl
+sngl test --platform=android folded.sngl
 stdout 'ok   1 tests, 0 failures'
 
 sngl test --platform=none foldedread.sngl
@@ -300,16 +300,16 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html foldedread.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go foldedread.sngl
+sngl test --platform=bubbletea foldedread.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go foldedread.sngl
+sngl test --platform=fyne foldedread.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go foldedread.sngl
+sngl test --platform=gtk4 foldedread.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin foldedread.sngl
+sngl test --platform=android foldedread.sngl
 stdout 'ok   1 tests, 0 failures'
 
 sngl test --platform=none heldread.sngl
@@ -318,16 +318,16 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html heldread.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go heldread.sngl
+sngl test --platform=bubbletea heldread.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go heldread.sngl
+sngl test --platform=fyne heldread.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go heldread.sngl
+sngl test --platform=gtk4 heldread.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin heldread.sngl
+sngl test --platform=android heldread.sngl
 stdout 'ok   1 tests, 0 failures'
 
 ! sngl test --platform=none unhandled.sngl
@@ -336,16 +336,16 @@ stdout '@tapped fired on tile, whose call site handles none of it'
 ! sngl test --platform=html unhandled.sngl
 stderr 'unhandled.sngl:15:15: the test fires @tapped on `#z`, whose call site handles none of it'
 
-! sngl test --platform=bubbletea --language=go unhandled.sngl
+! sngl test --platform=bubbletea unhandled.sngl
 stderr 'unhandled.sngl:15:15: the test fires @tapped on `#z`, whose call site handles none of it'
 
-! sngl test --platform=fyne --language=go unhandled.sngl
+! sngl test --platform=fyne unhandled.sngl
 stderr 'unhandled.sngl:15:15: the test fires @tapped on `#z`, whose call site handles none of it'
 
-! sngl test --platform=gtk4 --language=go unhandled.sngl
+! sngl test --platform=gtk4 unhandled.sngl
 stderr 'unhandled.sngl:15:15: the test fires @tapped on `#z`, whose call site handles none of it'
 
-! sngl test --platform=android --language=kotlin unhandled.sngl
+! sngl test --platform=android unhandled.sngl
 stderr 'unhandled.sngl:15:15: the test fires @tapped on `#z`, whose call site handles none of it'
 
 ! sngl test --platform=html unnamed.sngl

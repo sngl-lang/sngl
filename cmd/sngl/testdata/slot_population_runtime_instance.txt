@@ -12,22 +12,22 @@
 # only through a node's children -- so inside the surviving `frame`'s
 # population it was dropped on bubbletea and android.
 
-sngl generate --lang go --platform bubbletea --out bt cycle.sngl
+sngl generate --platform bubbletea --out bt cycle.sngl
 grep '"top"' bt/model.go
 grep '"nested"' bt/model.go
-sngl generate --lang none --platform html --out html cycle.sngl
+sngl generate --platform html --out html cycle.sngl
 grep 'textContent = "top"' html/index.html
-sngl generate --lang go --platform fyne --out fy instance.sngl
+sngl generate --platform fyne --out fy instance.sngl
 grep '"named "' fy/model.go
-sngl generate --lang go --platform gtk4 --out gt instance.sngl
+sngl generate --platform gtk4 --out gt instance.sngl
 grep '"named "' gt/main.go
-sngl generate --lang go --platform bubbletea --out bt2 instance.sngl
+sngl generate --platform bubbletea --out bt2 instance.sngl
 grep '"named "' bt2/model.go
-sngl generate --lang kotlin --platform android --out an entry.sngl
+sngl generate --platform android --out an entry.sngl
 grep '"page body"' an/MainScreen.kt
-sngl generate --lang go --platform bubbletea --out bt3 entry.sngl
+sngl generate --platform bubbletea --out bt3 entry.sngl
 grep '"page body"' bt3/model.go
-sngl generate --lang none --platform html --out html2 entry.sngl
+sngl generate --platform html --out html2 entry.sngl
 grep '"page body"' html2/index.html
 
 # A recursion that forwards its slot re-binding the arguments -- `label(d * 10)`
@@ -35,19 +35,19 @@ grep '"page body"' html2/index.html
 # slot as a function and compose it at run time. html, fyne and gtk4 build a
 # copy of the component per distinct content, at compile time, and would need
 # one per level, so they refuse it at the site rather than build without end.
-sngl generate --lang go --platform bubbletea --out bt4 rebind.sngl
+sngl generate --platform bubbletea --out bt4 rebind.sngl
 grep 'label\(\(d \* 10\)\)' bt4/model.go
-! sngl generate --lang none --platform html --out html3 rebind.sngl
+! sngl generate --platform html --out html3 rebind.sngl
 stderr 'rebind.sngl:7:18: frame forwards a slot down its recursion with arguments computed from the population''s own'
 
 # Bare children reach a surviving component as a parameter on bubbletea, and
 # stay allowed.
-sngl generate --lang go --platform bubbletea --out out5 rest.sngl
+sngl generate --platform bubbletea --out out5 rest.sngl
 grep 'level ' out5/model.go
 
 # And on html, where they are spliced into a copy of the component that the
 # copy's own recursive site reuses.
-sngl generate --lang none --platform html --out out6 rest.sngl
+sngl generate --platform html --out out6 rest.sngl
 grep '"level "' out6/index.html
 
 -- rebind.sngl --

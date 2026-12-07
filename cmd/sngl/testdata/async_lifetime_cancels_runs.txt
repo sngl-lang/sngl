@@ -17,16 +17,16 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html answered.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go answered.sngl
+sngl test --platform=bubbletea answered.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go answered.sngl
+sngl test --platform=fyne answered.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go answered.sngl
+sngl test --platform=gtk4 answered.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin answered.sngl
+sngl test --platform=android answered.sngl
 stdout '1 tests, 0 failures'
 
 sngl test --platform=none ended.sngl
@@ -38,28 +38,28 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html inflight.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go ended.sngl
+sngl test --platform=bubbletea ended.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go inflight.sngl
+sngl test --platform=bubbletea inflight.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=fyne --language=go ended.sngl
+sngl test --platform=fyne ended.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go inflight.sngl
+sngl test --platform=fyne inflight.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go ended.sngl
+sngl test --platform=gtk4 ended.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go inflight.sngl
+sngl test --platform=gtk4 inflight.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin ended.sngl
+sngl test --platform=android ended.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin inflight.sngl
+sngl test --platform=android inflight.sngl
 stdout '2 tests, 0 failures'
 
 -- ended.sngl --

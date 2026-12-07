@@ -27,7 +27,7 @@ stderr 'post.sngl:13:'
 
 # spawn is answered on the language axis, so a different program is refused for
 # a different reason and names the other half of the build.
-! sngl generate --platform html --lang none -o out spawn.sngl
+! sngl generate --platform html -o out spawn.sngl
 stderr 'async.start runs a closure without waiting for it'
 stderr 'has no way to start one'
 ! stderr 'panic'
@@ -51,7 +51,7 @@ stdout '0 failures'
 
 # And the target that does answer builds, so the refusal is about the target
 # rather than about the declaration.
-sngl generate --platform fyne --lang go -o out post.sngl
+sngl generate --platform fyne -o out post.sngl
 grep 'fyne.Do' out/model.go
 
 -- post.sngl --

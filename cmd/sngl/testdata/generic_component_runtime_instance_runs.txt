@@ -17,13 +17,13 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '1 tests, 0 failures'
 
 sngl test --platform=none list.sngl
@@ -32,13 +32,13 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html list.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go list.sngl
+sngl test --platform=fyne list.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go list.sngl
+sngl test --platform=gtk4 list.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin list.sngl
+sngl test --platform=android list.sngl
 stdout '1 tests, 0 failures'
 
 sngl test --platform=none recursive.sngl
@@ -47,60 +47,60 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html recursive.sngl
 stdout '1 tests, 0 failures'
 
-! sngl test --platform=bubbletea --language=go recursive.sngl
+! sngl test --platform=bubbletea recursive.sngl
 stderr 'the recursive component "nest" declares state of its own'
 
-sngl test --platform=fyne --language=go recursive.sngl
+sngl test --platform=fyne recursive.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go recursive.sngl
+sngl test --platform=gtk4 recursive.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin recursive.sngl
+sngl test --platform=android recursive.sngl
 stdout '1 tests, 0 failures'
 
 sngl test --platform=none event.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go event.sngl
+sngl test --platform=fyne event.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin event.sngl
+sngl test --platform=android event.sngl
 stdout '1 tests, 0 failures'
 
 sngl test --platform=none state.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go state.sngl
+sngl test --platform=fyne state.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin state.sngl
+sngl test --platform=android state.sngl
 stdout '1 tests, 0 failures'
 
 sngl test --platform=none method.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go method.sngl
+sngl test --platform=fyne method.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin method.sngl
+sngl test --platform=android method.sngl
 stdout '1 tests, 0 failures'
 
 sngl test --platform=none local.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go local.sngl
+sngl test --platform=fyne local.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin local.sngl
+sngl test --platform=android local.sngl
 stdout '1 tests, 0 failures'
 
 # A recursion instantiating itself at a deeper type would need a copy per
 # depth, which no build can write down.
-! sngl generate --lang go --platform fyne --out out deeper.sngl
+! sngl generate --platform fyne --out out deeper.sngl
 stderr 'deeper.sngl:8:\d+: "nest" instantiates itself'
 
-! sngl generate --lang kotlin --platform android --out out2 deeper.sngl
+! sngl generate --platform android --out out2 deeper.sngl
 stderr 'deeper.sngl:8:\d+: "nest" instantiates itself'
 
 -- app.sngl --

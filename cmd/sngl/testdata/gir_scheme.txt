@@ -10,13 +10,13 @@ sngl check sngl:platform/gtk4
 
 # A program reaches a widget, and a GIR action on it, through the import, in
 # both languages: Go through the platform's wrappers, C directly.
-sngl generate --platform=gtk4 --lang=go --opt gir=builtin --out=out app.sngl
+sngl generate --platform=gtk4 --opt gir=builtin --out=out app.sngl
 grep 'cgo\.GtkProgressBarPulse' out/main.go
 sngl generate --platform=gtk4 --lang=c --opt gir=builtin --out=outc app.sngl
 grep 'gtk_progress_bar_pulse' outc/main.c
 
 # The platform's own widget, and its action, through the wrapper.
-sngl generate --platform=gtk4 --lang=go --out=own own.sngl
+sngl generate --platform=gtk4 --out=own own.sngl
 grep 'cgo\.GtkProgressBarPulse' own/main.go
 
 # A class the platform's wrappers do not cover -- a GtkLevelBar, which a GIR
@@ -24,7 +24,7 @@ grep 'cgo\.GtkProgressBarPulse' own/main.go
 # directly: Go includes the platform's headers, and none of its C, which the
 # wrapper package compiles (golang.CLinks). It was refused for having no
 # wrapper.
-sngl test --platform=gtk4 --language=go --opt gir=Gtk-4.0.gir level.sngl
+sngl test --platform=gtk4 --opt gir=Gtk-4.0.gir level.sngl
 stdout 'ok   1 tests, 0 failures'
 sngl test --platform=gtk4 --language=c --opt gir=Gtk-4.0.gir level.sngl
 stdout 'ok   1 tests, 0 failures'

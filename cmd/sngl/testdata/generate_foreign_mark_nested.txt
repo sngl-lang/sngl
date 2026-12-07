@@ -8,7 +8,7 @@
 # checker — which switches over statements and matched none of its cases. The
 # declaration was never registered, and the name it binds came back undefined.
 
-sngl generate --lang=none --platform=html --out=out app.sngl
+sngl generate --platform=html --out=out app.sngl
 grep 'Title:' out/index.html
 ! grep 'title:' out/index.html
 

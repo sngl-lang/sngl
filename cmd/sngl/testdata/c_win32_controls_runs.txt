@@ -86,17 +86,17 @@ exists image.sngl.snapshots/canvas.png
 # the one the C run wrote.
 
 env SNGL_UPDATE_SNAPSHOTS=
-sngl test --platform=win32 --language=go controls.sngl
+sngl test --platform=win32 controls.sngl
 stdout 'ok +4 tests, 0 failures'
-sngl test --platform=win32 --language=go layout.sngl
+sngl test --platform=win32 layout.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=win32 --language=go panels.sngl
+sngl test --platform=win32 panels.sngl
 stdout 'ok +4 tests, 0 failures'
-sngl test --platform=win32 --language=go menus.sngl
+sngl test --platform=win32 menus.sngl
 stdout 'ok +3 tests, 0 failures'
-sngl test --platform=win32 --language=go data.sngl
+sngl test --platform=win32 data.sngl
 stdout 'ok +4 tests, 0 failures'
-sngl test --platform=win32 --language=go image.sngl
+sngl test --platform=win32 image.sngl
 stdout 'ok +4 tests, 0 failures'
 
 -- controls.sngl --

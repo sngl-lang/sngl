@@ -7,28 +7,28 @@
 env SNGL_GENCACHE=off
 
 # Reading inside the root needs no grant: the plugin's data is the project's.
-sngl generate --lang=none --platform=html -o out-inside read/inside.sngl
+sngl generate --platform=html -o out-inside read/inside.sngl
 grep 'from inside the root' out-inside/index.html
 
-! sngl generate --lang=none --platform=html -o out exec/app.sngl
+! sngl generate --platform=html -o out exec/app.sngl
 stderr '^pc/pc.sngl:6:13: \./pc may not run sh -c ''echo hi'': running it needs --allow-command="\./pc=sh" \(or `sngl trust --allow-command="\./pc=sh"` to record it\)$'
 ! exists out/index.html
 
-! sngl generate --lang=none --platform=html -o out env/app.sngl
+! sngl generate --platform=html -o out env/app.sngl
 stderr '^pc/pc.sngl:5:13: \./pc may not read \$HOME: reading it needs --allow-env="\./pc=HOME" \(or `sngl trust --allow-env="\./pc=HOME"` to record it\)$'
 
 # The root is the program's directory, not the working directory: run from
 # the parent, the plugin still may not read the parent's files.
-! sngl generate --lang=none --platform=html -o out read/outside.sngl
+! sngl generate --platform=html -o out read/outside.sngl
 stderr '^pc/pc.sngl:8:20: \./pc may not read '$WORK'/secret.txt, outside the import root '$WORK'/read: reading it needs --allow-file="\./pc='$WORK'/secret.txt" \(or `sngl trust --allow-file="\./pc='$WORK'/secret.txt"` to record it\)$'
 
 # A listing outside the root is a directory grant.
-! sngl generate --lang=none --platform=html -o out read/listing.sngl
+! sngl generate --platform=html -o out read/listing.sngl
 stderr '^pc/pc.sngl:16:12: \./pc may not list '$WORK', outside the import root '$WORK'/read: listing it needs --allow-dir="\./pc='$WORK'" \(or `sngl trust --allow-dir="\./pc='$WORK'"` to record it\)$'
 
 # A symlink inside the root that points out of it is outside the root.
 symlink read/escape.txt -> ../secret.txt
-! sngl generate --lang=none --platform=html -o out read/escape.sngl
+! sngl generate --platform=html -o out read/escape.sngl
 stderr 'may not read '$WORK'/secret.txt, outside the import root'
 
 -- secret.txt --

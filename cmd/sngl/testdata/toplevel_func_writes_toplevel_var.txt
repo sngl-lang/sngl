@@ -4,7 +4,7 @@
 # generated Go *compiles and runs*; testdata/toplevel_func_reads_state.txtar
 # holds the shape it comes out in.
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 

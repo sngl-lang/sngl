@@ -18,7 +18,7 @@ stderr 'unknown target "phone" \(available: tui, web\)'
 
 # A language and platform chosen on the command line build what is written
 # outside the artifacts, and here that is nothing.
-! sngl generate -q --lang go --platform fyne -o none app.sngl
+! sngl generate -q --platform fyne -o none app.sngl
 stderr 'every root of the program is a target of its own, which --target names'
 
 # A build names what it wrote for the artifact: its `name`, or its #id.

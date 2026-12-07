@@ -12,7 +12,7 @@
 # write the wrapper of query's unbound props rewrote -- once declared one
 # temporary twice.
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '5 tests, 0 failures'
 
 -- app.sngl --

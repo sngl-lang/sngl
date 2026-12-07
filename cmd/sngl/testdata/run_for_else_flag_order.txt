@@ -12,7 +12,7 @@
 # The state has to be a component var. A plain function over a literal list
 # const-folds before lowering, and then proves nothing about the pass.
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 

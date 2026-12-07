@@ -6,9 +6,9 @@ env SNGL_GENCACHE=off
 
 ! sngl test --platform=none main.sngl
 stdout 'modulo by zero'
-! sngl test --platform=bubbletea --language=go main.sngl
+! sngl test --platform=bubbletea main.sngl
 stdout 'FAIL: /ModuloByZero'
-! sngl test --platform=fyne --language=go main.sngl
+! sngl test --platform=fyne main.sngl
 stdout 'FAIL: /ModuloByZero'
 
 -- main.sngl --

@@ -13,9 +13,9 @@ stdout 'ok +1 tests, 0 failures'
 exists paint.sngl.snapshots/paint.png
 
 env SNGL_UPDATE_SNAPSHOTS=
-sngl test --platform=win32 --language=go paint.sngl
+sngl test --platform=win32 paint.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go --opt cgo=direct paint.sngl
+sngl test --platform=win32 --opt cgo=direct paint.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=win32 --language=c --opt arch=386 paint.sngl
 stdout 'ok +1 tests, 0 failures'

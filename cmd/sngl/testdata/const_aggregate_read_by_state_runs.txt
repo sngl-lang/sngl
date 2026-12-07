@@ -9,7 +9,7 @@
 # other two runs are the same program on backends that bind a const before
 # any state.
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 

@@ -19,7 +19,7 @@ grep 'data-sngl-id="cards" style="gap: 8px; display: grid; grid-template-columns
 grep 'grid-template-columns: repeat\(2, minmax\(0px, 1fr\)\)' app.sngl.snapshots/two.html
 grep 'style="gap:8px;display:flex;width:240px;flex-wrap:wrap" data-sngl-id="types"' app.sngl.snapshots/three.html
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok +1 tests, 0 failures'
 # Three columns of a 60-cell box, each a third of it less the gaps; the flow
 # is 30 cells wide, which ` Water ` would pass.
@@ -30,15 +30,15 @@ grep '(?m)^   Water   Electric   Psychic {31}$' app.sngl.snapshots/three.ansi
 grep '(?m)^   Squirtle {20}Pikachu {22}$' app.sngl.snapshots/two.ansi
 grep '(?m)^   Mew {54}$' app.sngl.snapshots/two.ansi
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok +1 tests, 0 failures'
 ! cmp app.sngl.snapshots/three.png app.sngl.snapshots/two.png
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
 ! cmp app.sngl.snapshots/three.png app.sngl.snapshots/two.png
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok +1 tests, 0 failures'
 ! cmp app.sngl.snapshots/robolectric/three.png app.sngl.snapshots/robolectric/two.png
 

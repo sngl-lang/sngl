@@ -11,16 +11,16 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html held.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go held.sngl
+sngl test --platform=bubbletea held.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go held.sngl
+sngl test --platform=fyne held.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go held.sngl
+sngl test --platform=gtk4 held.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin held.sngl
+sngl test --platform=android held.sngl
 stdout 'ok   1 tests, 0 failures'
 
 sngl test --platform=none handed.sngl
@@ -29,16 +29,16 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html handed.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go handed.sngl
+sngl test --platform=bubbletea handed.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go handed.sngl
+sngl test --platform=fyne handed.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go handed.sngl
+sngl test --platform=gtk4 handed.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin handed.sngl
+sngl test --platform=android handed.sngl
 stdout 'ok   1 tests, 0 failures'
 
 sngl test --platform=none returned.sngl
@@ -47,16 +47,16 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html returned.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go returned.sngl
+sngl test --platform=bubbletea returned.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go returned.sngl
+sngl test --platform=fyne returned.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go returned.sngl
+sngl test --platform=gtk4 returned.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin returned.sngl
+sngl test --platform=android returned.sngl
 stdout 'ok   1 tests, 0 failures'
 
 -- held.sngl --

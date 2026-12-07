@@ -12,17 +12,17 @@
 stdout 'not ok +3 tests, 2 failures'
 stdout 'wanted 5, got 1'
 ! stdout 'wanted 3, got 1'
-! sngl test -v --platform=bubbletea --language=go app.sngl
+! sngl test -v --platform=bubbletea app.sngl
 stdout 'not ok +3 tests, 2 failures'
 stdout 'must failed: \(s.N == 2\)'
 stdout 'assert failed: \(s.N == 5\)'
 ! stdout 'assert failed: \(s.N == 3\)'
-! sngl test -v --platform=fyne --language=go app.sngl
+! sngl test -v --platform=fyne app.sngl
 stdout 'not ok +3 tests, 2 failures'
 stdout 'must failed: \(s.N == 2\)'
 stdout 'assert failed: \(s.N == 5\)'
 ! stdout 'assert failed: \(s.N == 3\)'
-! sngl test -v --platform=gtk4 --language=go app.sngl
+! sngl test -v --platform=gtk4 app.sngl
 stdout 'not ok +3 tests, 2 failures'
 stdout 'must failed: \(s.N == 2\)'
 stdout 'assert failed: \(s.N == 5\)'
@@ -31,7 +31,7 @@ stdout 'assert failed: \(s.N == 5\)'
 stdout 'not ok +3 tests, 2 failures'
 stdout '\(s.n === 5\)'
 ! stdout '\(s.n === 3\)'
-! sngl test -v --platform=android --language=kotlin app.sngl
+! sngl test -v --platform=android app.sngl
 stdout 'not ok +3 tests, 2 failures'
 stdout '\(s.n == 5\)'
 ! stdout '\(s.n == 3\)'

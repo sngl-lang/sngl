@@ -49,13 +49,13 @@ stdout 'ok +1 tests, 0 failures'
 # the one the C run wrote.
 
 env SNGL_UPDATE_SNAPSHOTS=
-sngl test --platform=win32 --language=go app.sngl
+sngl test --platform=win32 app.sngl
 stdout 'ok +4 tests, 0 failures'
-sngl test --platform=win32 --language=go --opt arch=386 app.sngl
+sngl test --platform=win32 --opt arch=386 app.sngl
 stdout 'ok +4 tests, 0 failures'
-sngl test --platform=win32 --language=go async.sngl
+sngl test --platform=win32 async.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go empty.sngl
+sngl test --platform=win32 empty.sngl
 stdout 'ok +1 tests, 0 failures'
 
 # A C struct of api's no wrapper crosses is still the wrapper package's, so
@@ -63,7 +63,7 @@ stdout 'ok +1 tests, 0 failures'
 
 sngl test --platform=win32 --language=c rect.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go rect.sngl
+sngl test --platform=win32 rect.sngl
 stdout 'ok +1 tests, 0 failures'
 
 # A function taking a ref is wrapped as every call of one is lowered, copy
@@ -71,21 +71,21 @@ stdout 'ok +1 tests, 0 failures'
 # the result and each out, field for field the one the program declares,
 # which converts it. It had no wrapper, and was called directly.
 
-sngl generate --platform=win32 --lang=go -o out ref.sngl
+sngl generate --platform=win32 -o out ref.sngl
 grep 'GetClientRect__result\(cgo\.GetClientRect\(' out/main.go
 ! grep 'C\.GetClientRect' out/main.go
-sngl test --platform=win32 --language=go refrun.sngl
+sngl test --platform=win32 refrun.sngl
 stdout 'ok +1 tests, 0 failures'
 
 # Calling C itself (the Go language's `cgo` option set to "direct"), Go
 # compiles api's C beside the program and calls the function as C does. The
 # whole program is called so: its snapshots are C's.
 
-sngl test --platform=win32 --language=go --opt cgo=direct refrun.sngl
+sngl test --platform=win32 --opt cgo=direct refrun.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go --opt cgo=direct app.sngl
+sngl test --platform=win32 --opt cgo=direct app.sngl
 stdout 'ok +4 tests, 0 failures'
-! sngl generate --platform=win32 --lang=go --opt cgo=cgo -o out app.sngl
+! sngl generate --platform=win32 --opt cgo=cgo -o out app.sngl
 stderr '--opt cgo="cgo": cgo is no member of Cgo: wrapper, direct or purego'
 
 # A write to an element of a list C holds keeps the value before it takes

@@ -5,35 +5,35 @@
 # plugin, is a miss.
 env SNGL_GENCACHE_DIR=$WORK/store
 
-sngl generate --lang=none --platform=html -o out --allow-command='./pc=sh' --debug app.sngl
+sngl generate --platform=html -o out --allow-command='./pc=sh' --debug app.sngl
 grep 'v1: one' out/index.html
 ! stderr 'gencache hit" req="sngl.eval'
 
 # Nothing changed: a hit, and no command runs, so none needs allowing.
-sngl generate --lang=none --platform=html -o out --debug app.sngl
+sngl generate --platform=html -o out --debug app.sngl
 grep 'v1: one' out/index.html
 stderr 'gencache hit" req="sngl.eval'
 
 # What the plugin read changed: a miss, and the command it runs is asked about
 # again.
 cp data2.txt data.txt
-! sngl generate --lang=none --platform=html -o out app.sngl
+! sngl generate --platform=html -o out app.sngl
 stderr 'may not run sh -c'
-sngl generate --lang=none --platform=html -o out --allow-command='./pc=sh' app.sngl
+sngl generate --platform=html -o out --allow-command='./pc=sh' app.sngl
 grep 'v1: two' out/index.html
 
 # The plugin changed, and nothing it read did: still a miss, or the old
 # plugin's answer would be replayed.
-sngl generate --lang=none --platform=html -o out --debug app.sngl
+sngl generate --platform=html -o out --debug app.sngl
 stderr 'gencache hit" req="sngl.eval'
 cp pc2.sngl pc/pc.sngl
-sngl generate --lang=none --platform=html -o out --allow-command='./pc=sh' --debug app.sngl
+sngl generate --platform=html -o out --allow-command='./pc=sh' --debug app.sngl
 ! stderr 'gencache hit" req="sngl.eval'
 grep 'v2: two' out/index.html
 
 # So did a package the plugin imports.
 cp fmt2.sngl pc/fmt/fmt.sngl
-sngl generate --lang=none --platform=html -o out --allow-command='./pc=sh' --debug app.sngl
+sngl generate --platform=html -o out --allow-command='./pc=sh' --debug app.sngl
 ! stderr 'gencache hit" req="sngl.eval'
 grep 'v2= two' out/index.html
 

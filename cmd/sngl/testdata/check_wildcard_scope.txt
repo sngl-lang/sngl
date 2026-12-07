@@ -5,7 +5,7 @@
 # prop covers is collected into that prop rather than becoming an argument
 # named after a prop no component declares. As a bare argument it named
 # nothing and every backend dropped it.
-sngl dump --stage checked --lang none --platform html spread.sngl
+sngl dump --stage checked --platform html spread.sngl
 stdout 'td\(attrs=\{"bgcolor"='
 ! stdout 'td\(bgcolor='
 
@@ -13,14 +13,14 @@ stdout 'td\(attrs=\{"bgcolor"='
 # element wildcard is a misspelling rather than a tag nobody has standardized
 # yet. The wildcard is reached by naming the package, which is the only way
 # now that nothing injects it as a fallback scope.
-! sngl dump --stage checked --lang none --platform html typo.sngl
+! sngl dump --stage checked --platform html typo.sngl
 stderr 'unknown component "html.thisIsATypoNotATag"'
 
 # And the wildcard is only reachable through the package, which a file has to
 # import. Registered platforms used to be ambient, so a name reached html's
 # open element set in a file that never asked for html -- the misspelling above
 # would have been reported against a package the program does not use.
-! sngl dump --stage checked --lang none --platform html unimported.sngl
+! sngl dump --stage checked --platform html unimported.sngl
 stderr 'undefined: bubbletea'
 
 # 3. A dot import lifts a package's declarations. A wildcard component's
@@ -28,15 +28,15 @@ stderr 'undefined: bubbletea'
 # belongs to the package, and is reached by naming it (`html.div`). Lifted, it left the importing file with no
 # undeclared node name to misspell and no undefined identifier at all. The
 # name below is a real tag, so only the lift can make it resolve here.
-! sngl dump --stage checked --lang none --platform html dotimport.sngl
+! sngl dump --stage checked --platform html dotimport.sngl
 stderr 'unknown component "div"'
 
 # The declaration itself is lifted, and is how the open set is reached from a
 # file that dot-imported the package.
-sngl dump --stage checked --lang none --platform html dotdecl.sngl
+sngl dump --stage checked --platform html dotdecl.sngl
 stdout 'element\(tag="div"\)'
 
-! sngl dump --stage checked --lang none --platform html dotexpr.sngl
+! sngl dump --stage checked --platform html dotexpr.sngl
 stderr 'undefined: someUndefinedIdentifier'
 
 -- spread.sngl --

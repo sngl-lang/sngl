@@ -9,7 +9,7 @@ stdout '--- PASS: /AHelperPasses'
 stdout '--- FAIL: /AHelperFails'
 stdout '2 tests, 1 failures'
 
-! sngl test --platform=win32 --language=go app.sngl
+! sngl test --platform=win32 app.sngl
 stdout '--- PASS: /AHelperPasses'
 stdout '--- FAIL: /AHelperFails'
 stdout '2 tests, 1 failures'
@@ -21,7 +21,7 @@ stdout '--- PASS: /AHelperPasses'
 stdout '--- FAIL: /AHelperFails'
 stdout '2 tests, 1 failures'
 
-! sngl test --platform=gtk4 --language=go app.sngl
+! sngl test --platform=gtk4 app.sngl
 stdout '--- PASS: /AHelperPasses'
 stdout '--- FAIL: /AHelperFails'
 stdout '2 tests, 1 failures'

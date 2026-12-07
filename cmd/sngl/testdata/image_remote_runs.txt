@@ -15,22 +15,22 @@
 # address. android's driver waits for every fetch in flight before a click
 # lands, so there the picture has come before the image moves on.
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '3 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '3 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '3 tests, 0 failures'
 
 sngl test --platform=gtk4 --language=c app.sngl
 stdout '3 tests, 0 failures'
 
-sngl test --platform=fyne --language=go late.sngl
+sngl test --platform=fyne late.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go late.sngl
+sngl test --platform=gtk4 late.sngl
 stdout '1 tests, 0 failures'
 
 sngl test --platform=gtk4 --language=c late.sngl
