@@ -12,22 +12,20 @@ import gen "sngl:x/gen"
 // A Fyne application: the host that runs in a Go binary and shows the
 // program's windows.
 //
-//     go.binary #desktop { fyne.app { ui.window(title="Hello") { … } } }
+//     go.main #desktop { fyne.app { ui.window(title="Hello") { … } } }
 #[gen.name("fyne")]
 component app(
-    // Go package name for the generated files.
-    const package string,
     // The process start, wrapped: `run` presents the windows and runs the
     // loop.
     @run(args list[string], run func()),
-    surfaces      ...component ui.surface,
+    surfaces ...component ui.surface,
 ) build.program {}
 
 // The generic root on fyne: a Go binary running this platform, showing one
 // window.
 component ui.app[platform](name, icon, description, version, title, canGoBack, @error, @back, @key, content) {
     var visible = true
-    go.binary(name=name, icon=icon, description=description, version=version) {
+    go.main(name=name, icon=icon, description=description, version=version) {
         app {
             ui.window(title=title, :visible=visible, canGoBack=canGoBack, @error(e) { error(e) }, @back { back() }, @key(e, stop) { key(e, stop) }) {
                 content

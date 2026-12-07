@@ -34,7 +34,7 @@ import go "sngl:language/go"
 import ui "sngl:ui"
 import draw "sngl:ui/draw"
 
-go.binary {
+go.main {
     bubbletea.program {
         ui.window(title="t") {
             draw.canvas(width=40px, height=20px) {
@@ -49,7 +49,7 @@ import go "sngl:language/go"
 import ui "sngl:ui"
 import markup "sngl:ui/markup"
 
-go.binary {
+go.main {
     fyne.app {
         ui.window(title="t") {
             markup.richText {
@@ -94,7 +94,7 @@ component shell ui.surface {
     }
 }
 
-go.binary #gobubbletea {
+go.main #gobubbletea {
     bubbletea.program {
         shell
     }
@@ -118,7 +118,7 @@ component shell ui.surface {
     }
 }
 
-go.binary #gofyne {
+go.main #gofyne {
     fyne.app {
         shell
     }

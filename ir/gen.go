@@ -195,7 +195,7 @@ func TargetTier(f *Component) BuiltinKind {
 }
 
 // ArtifactTarget is the target name an artifact or a host carries, its
-// #[gen.name], or "" for any other component: `go.binary` is "go" and
+// #[gen.name], or "" for any other component: `go.main` is "go" and
 // `gtk4.app` "gtk4", where the tier nodes those names also belong to are
 // neither.
 func ArtifactTarget(comp *Component) string {

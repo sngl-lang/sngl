@@ -45,7 +45,7 @@ time.timer(interval=100ms, @tick {
     }
 })
 
-go.binary #gogtk4 {
+go.main #gogtk4 {
     gtk4.app(@run(args, run) {
         twice(run)
     }) {
@@ -58,7 +58,7 @@ go.binary #gogtk4 {
     }
 }
 
-go.binary #gofyne {
+go.main #gofyne {
     fyne.app(@run(args, run) {
         twice(run)
     }) {

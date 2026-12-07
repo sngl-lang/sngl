@@ -64,25 +64,23 @@ component platform(
 // A GTK application: the host that runs in an artifact and shows the
 // program's windows.
 //
-//     go.binary #desktop { gtk4.app { ui.window(title="Hello") { … } } }
+//     go.main #desktop { gtk4.app { ui.window(title="Hello") { … } } }
 #[gen.name("gtk4")]
 component app(
-    // Go package name for the generated files.
-    const package string,
     // Which introspection data a program's `gir:Gtk-4.0` import is declared
     // from; see the platform node's.
-    const gir     string,
+    const gir string,
     // The process start, wrapped: `run` presents the windows and runs the
     // loop.
     @run(args list[string], run func()),
-    surfaces      ...component ui.surface,
+    surfaces  ...component ui.surface,
 ) build.program {}
 
 // The generic root on gtk4: a Go binary running this platform, showing one
 // window. A program built in C writes `c.binary` itself.
 component ui.app[platform](name, icon, description, version, title, canGoBack, @error, @back, @key, content) {
     var visible = true
-    go.binary(name=name, icon=icon, description=description, version=version) {
+    go.main(name=name, icon=icon, description=description, version=version) {
         app {
             ui.window(title=title, :visible=visible, canGoBack=canGoBack, @error(e) { error(e) }, @back { back() }, @key(e, stop) { key(e, stop) }) {
                 content

@@ -101,7 +101,7 @@ func (c *checker) finishFamilyMarks(decl *ast.ComponentDecl, comp *ir.Component,
 		// A wildcard is a primitive too, and html is why: its widgets are one
 		// `element` every tag resolves to rather than a declaration each.
 		// An artifact and a host name the target they are built by as its
-		// node does: `go.binary` is Go's, `gtk4.app` gtk4's.
+		// node does: `go.main` is Go's, `gtk4.app` gtk4's.
 		if f := ir.TypeFamily(c.pkg, named); g.TargetName != "" && !ir.IsBuildTargetFamily(f) && !ir.IsRootFamily(f) && !ir.IsProgramFamily(f) {
 			c.error(decl.Pos, "component %s: #[gen.name] names a build target, and belongs on a build-target node -- one whose return position is build.language or build.platform -- or on an artifact or a host of that target's", comp.Name)
 		}

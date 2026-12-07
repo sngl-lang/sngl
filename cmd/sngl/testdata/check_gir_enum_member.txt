@@ -20,7 +20,7 @@ component main ui.node {
     }
 }
 
-go.binary {
+go.main {
     gtk4.app(gir="builtin") {
         ui.window(title="Test") {
             main
@@ -39,7 +39,7 @@ component main ui.node {
     }
 }
 
-go.binary {
+go.main {
     gtk4.app(gir="builtin") {
         ui.window(title="Test") {
             main
@@ -58,7 +58,7 @@ component main ui.node {
     }
 }
 
-go.binary {
+go.main {
     gtk4.app(gir="builtin") {
         ui.window(title="Test") {
             main

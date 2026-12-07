@@ -20,7 +20,7 @@ html.site #nonehtml {
     main()
 }
 
-go.binary #gobubbletea {
+go.main #gobubbletea {
     bubbletea.program {
         main()
     }

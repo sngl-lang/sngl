@@ -338,7 +338,7 @@ of the app, goes to one or the other; each page names the other, and a page's
 handle read above it in source has the params type its props bind.
 
 On html each page is a route, so the app is served by a Go program
-(`go.binary #web`, holding an `html.server`). Elsewhere the stack is the target's own: a NavHost on android,
+(`go.main #web`, holding an `html.server`). Elsewhere the stack is the target's own: a NavHost on android,
 a field of the model on the desktop and in the terminal.
 
 ## The window

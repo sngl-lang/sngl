@@ -21,7 +21,7 @@ struct Pkg {
     name string
 }
 
-go.binary #server {
+go.main #server {
     html.server {
         ui.window {
             nav.stack {

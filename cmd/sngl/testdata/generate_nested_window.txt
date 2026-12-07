@@ -29,7 +29,7 @@ import fyne "sngl:platform/fyne"
 import go "sngl:language/go"
 import . "sngl:ui"
 
-go.binary {
+go.main {
     fyne.app {
         window(title = "w") {
         	window(title = "b") {
@@ -49,7 +49,7 @@ component inner node {
 	}
 }
 
-go.binary {
+go.main {
     fyne.app {
         window(title = "w") {
         	inner()
@@ -67,7 +67,7 @@ component inner surface {
 	}
 }
 
-go.binary {
+go.main {
     fyne.app {
         inner()
     }

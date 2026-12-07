@@ -92,7 +92,7 @@ app {
     form()
 }
 
-go.binary {
+go.main {
     html.server {
         window {
             form()

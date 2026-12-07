@@ -12,7 +12,7 @@ import fyne "sngl:platform/fyne"
 import go "sngl:language/go"
 import ui "sngl:ui"
 
-go.binary(cgo=direct) {
+go.main(cgo=direct) {
     fyne.app {
         ui.window(title="t") {
             ui.text(value="t")
@@ -24,7 +24,7 @@ import fyne "sngl:platform/fyne"
 import go "sngl:language/go"
 import ui "sngl:ui"
 
-go.binary(cgo=irect) {
+go.main(cgo=irect) {
     fyne.app {
         ui.window(title="t") {
             ui.text(value="t")
@@ -36,7 +36,7 @@ import fyne "sngl:platform/fyne"
 import go "sngl:language/go"
 import ui "sngl:ui"
 
-go.binary(cgo="direct") {
+go.main(cgo="direct") {
     fyne.app {
         ui.window(title="t") {
             ui.text(value="t")

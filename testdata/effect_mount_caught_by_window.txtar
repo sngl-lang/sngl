@@ -29,7 +29,7 @@ func risky(n int) int {
 
 var caught = ""
 
-go.binary #gobubbletea {
+go.main #gobubbletea {
     bubbletea.program {
         window(@error(e) { caught = e.message }) {
             effect(@mount { risky(3) })
@@ -38,7 +38,7 @@ go.binary #gobubbletea {
     }
 }
 
-go.binary #gofyne {
+go.main #gofyne {
     fyne.app {
         window(@error(e) { caught = e.message }) {
             effect(@mount { risky(3) })
@@ -47,7 +47,7 @@ go.binary #gofyne {
     }
 }
 
-go.binary #gohtml {
+go.main #gohtml {
     html.server {
         window(@error(e) { caught = e.message }) {
             effect(@mount { risky(3) })

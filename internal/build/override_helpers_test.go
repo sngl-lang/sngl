@@ -52,7 +52,7 @@ import blip "sngl:blip"
 
 var name = "hi"
 
-go.binary {
+go.main {
     bubbletea.program {
         ui.window(title="t") {
             blip.chip(label=name)

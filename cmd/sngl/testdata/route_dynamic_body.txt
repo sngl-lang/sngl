@@ -81,7 +81,7 @@ component main surface {
     }
 }
 
-go.binary #server {
+go.main #server {
     html.server {
         main
     }

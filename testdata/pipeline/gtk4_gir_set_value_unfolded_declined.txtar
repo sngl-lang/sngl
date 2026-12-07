@@ -28,7 +28,7 @@ component win ui.surface {
     }
 }
 
-go.binary {
+go.main {
     gtk4.app(gir="builtin") {
         win
     }

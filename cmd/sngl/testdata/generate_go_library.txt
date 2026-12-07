@@ -1,4 +1,4 @@
-# A `go.binary` is a program: `sngl generate` writes it as package main with
+# A `go.main` is a program: `sngl generate` writes it as package main with
 # its func main(), as `sngl build` does. Go a program of its own links is a
 # `go.library`, which is the package it names and has no entry.
 
@@ -15,7 +15,7 @@ import fyne "sngl:platform/fyne"
 import go "sngl:language/go"
 import ui "sngl:ui"
 
-go.binary #app {
+go.main #app {
     fyne.app {
         Hi
     }

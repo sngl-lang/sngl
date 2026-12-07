@@ -17,7 +17,7 @@ component App() ui.node {
     ui.text(value="{n}")
 }
 
-go.binary {
+go.main {
     html.server {
         ui.window {
             App()

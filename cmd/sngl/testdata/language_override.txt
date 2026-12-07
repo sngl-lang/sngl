@@ -52,7 +52,7 @@ app(title="t") {
     Badge(value="x")
 }
 
-go.binary #server {
+go.main #server {
     html.server {
         window(title="t") {
             Badge(value="x")

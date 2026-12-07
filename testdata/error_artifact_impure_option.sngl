@@ -8,8 +8,8 @@ func label() string {
     return "app"
 }
 
-go.binary {
-    bubbletea.program(package=label()) { // ERROR(check) "prop \"package\" of program is const: label is not const"
+go.main(name=label()) { // ERROR(check) "prop \"name\" of main is const: label is not const"
+    bubbletea.program {
         window {
             text(value="hi")
         }

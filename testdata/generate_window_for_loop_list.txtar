@@ -55,7 +55,7 @@ html.site #nonehtml {
     shell
 }
 
-go.binary #gohtml {
+go.main #gohtml {
     html.server {
         shell
     }

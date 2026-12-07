@@ -94,7 +94,7 @@ ui.app(title="Library") {
     library()
 }
 
-go.binary #server {
+go.main #server {
     html.server {
         ui.window(title="Library") {
             library()

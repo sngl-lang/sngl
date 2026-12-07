@@ -62,7 +62,7 @@ component main ui.surface {
     }
 }
 
-go.binary #server {
+go.main #server {
     html.server {
         main
     }

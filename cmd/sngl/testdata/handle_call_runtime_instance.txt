@@ -104,7 +104,7 @@ ui.app {
     both
 }
 
-go.binary #server {
+go.main #server {
     html.server {
         ui.window {
             both

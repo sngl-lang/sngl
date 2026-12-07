@@ -40,6 +40,6 @@ component platform family
 
 // The family of what an artifact holds: a host, which runs inside what the
 // build writes out and shows the program's surfaces -- `gtk4.app` in a
-// `go.binary`.
+// `go.main`.
 #[marks.builtin("familyProgram")]
 component program family

@@ -97,7 +97,7 @@ app {
     main
 }
 
-go.binary #server {
+go.main #server {
     html.server {
         window {
             main

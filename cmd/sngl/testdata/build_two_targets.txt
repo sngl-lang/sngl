@@ -21,13 +21,13 @@ component shell ui.surface {
     }
 }
 
-go.binary #desktop {
+go.main #desktop {
     gtk4.app {
         shell
     }
 }
 
-go.binary #tui {
+go.main #tui {
     bubbletea.program {
         shell
     }

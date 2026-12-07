@@ -51,7 +51,7 @@ struct PageParams {
 
 var hits = 0
 
-go.binary #server {
+go.main #server {
     html.server {
         window(title=pages.current.title) {
             nav.stack #pages {

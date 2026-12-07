@@ -60,7 +60,7 @@ func testCallsC(t test.Test, c main) {
     t.assert(close(open("/dev/null", "r")) == 0)
 }
 
-go.binary(cgo=purego) {
+go.main(cgo=purego) {
     bubbletea.program {
         ui.window(title="t") {
             main()

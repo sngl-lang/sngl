@@ -15,7 +15,7 @@ import go "sngl:language/go"
 import html "sngl:platform/html"
 import ui "sngl:ui"
 
-go.binary {
+go.main {
     html.server {
         ui.window #home(title="Home") {
             ui.text(value="home")

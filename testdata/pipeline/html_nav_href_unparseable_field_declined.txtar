@@ -13,7 +13,7 @@ struct P {
     tags list[string]
 }
 
-go.binary {
+go.main {
     html.server {
         ui.window {
             nav.stack #pages {

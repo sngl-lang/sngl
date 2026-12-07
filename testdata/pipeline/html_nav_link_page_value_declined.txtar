@@ -14,7 +14,7 @@ component jump(to nav.page) ui.node {
     nav.link(to=to, text="go")
 }
 
-go.binary {
+go.main {
     html.server {
         ui.window {
             nav.stack #pages {

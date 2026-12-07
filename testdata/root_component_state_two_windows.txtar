@@ -77,13 +77,13 @@ component main ui.surface {
     }
 }
 
-go.binary #gofyne {
+go.main #gofyne {
     fyne.app {
         main()
     }
 }
 
-go.binary #gogtk4 {
+go.main #gogtk4 {
     gtk4.app {
         main()
     }

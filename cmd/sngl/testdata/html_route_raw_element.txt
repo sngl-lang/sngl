@@ -63,7 +63,7 @@ component main surface {
     }
 }
 
-go.binary {
+go.main {
     html.server {
         main()
     }

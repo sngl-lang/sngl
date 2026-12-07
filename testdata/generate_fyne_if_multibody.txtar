@@ -19,7 +19,7 @@ import fyne "sngl:platform/fyne"
 import go "sngl:language/go"
 import . "sngl:ui"
 
-go.binary {
+go.main {
     fyne.app {
         window #app(title="t") {
             var visible = true

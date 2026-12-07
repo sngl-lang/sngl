@@ -19,7 +19,7 @@ import ui "sngl:ui"
 
 const packages list[string] = []
 
-go.binary {
+go.main {
     html.server {
         ui.window #home(title="Docs") {
             html.nav {

@@ -13,7 +13,7 @@ import ui "sngl:ui"
 var s = "hi"
 var on = false
 
-go.binary {
+go.main {
     html.server {
         ui.window {
             ui.button(text=s, @click {

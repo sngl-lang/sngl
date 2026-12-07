@@ -46,25 +46,25 @@ html.site #nonehtml {
     shell
 }
 
-go.binary #gobubbletea {
+go.main #gobubbletea {
     bubbletea.program {
         shell
     }
 }
 
-go.binary #gofyne {
+go.main #gofyne {
     fyne.app {
         shell
     }
 }
 
-go.binary #gogtk4 {
+go.main #gogtk4 {
     gtk4.app {
         shell
     }
 }
 
-go.binary #gohtml {
+go.main #gohtml {
     html.server {
         shell
     }

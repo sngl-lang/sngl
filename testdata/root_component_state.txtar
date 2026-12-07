@@ -50,13 +50,13 @@ component main ui.surface {
     }
 }
 
-go.binary #gobubbletea {
+go.main #gobubbletea {
     bubbletea.program {
         main()
     }
 }
 
-go.binary #gofyne {
+go.main #gofyne {
     fyne.app {
         main()
     }

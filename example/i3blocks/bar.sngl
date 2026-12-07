@@ -21,7 +21,7 @@ import ui "sngl:ui"
 // the loop runs -- the timer, the clicks -- with no window on screen, and
 // closing a window never ends it. `--window` starts with the window open and
 // on screen, which is how to try it by hand.
-go.binary #ongtk(name="i3blocks-demo") {
+go.main #ongtk(name="i3blocks-demo") {
     gtk4.app(@run(args, run) {
         start(args, run)
     }) {
@@ -29,7 +29,7 @@ go.binary #ongtk(name="i3blocks-demo") {
     }
 }
 
-go.binary #onfyne(name="i3blocks-demo") {
+go.main #onfyne(name="i3blocks-demo") {
     fyne.app(@run(args, run) {
         start(args, run)
     }) {

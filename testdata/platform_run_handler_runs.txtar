@@ -83,7 +83,7 @@ component probe ui.node {
     ui.text(value="{n}")
 }
 
-go.binary #gogtk4 {
+go.main #gogtk4 {
     gtk4.app(@run(args, run) {
         start(args, run)
     }) {
@@ -93,7 +93,7 @@ go.binary #gogtk4 {
     }
 }
 
-go.binary #gofyne {
+go.main #gofyne {
     fyne.app(@run(args, run) {
         start(args, run)
     }) {

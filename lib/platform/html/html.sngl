@@ -61,11 +61,9 @@ component ui.app[platform](name, icon, description, version, title, canGoBack, @
 // An HTTP server: the host that runs in an artifact and serves the program's
 // windows as pages.
 //
-//     go.binary #web { html.server(listen=":8080") { Hello() } }
+//     go.main #web { html.server(listen=":8080") { Hello() } }
 #[gen.name("html")]
 component server(
-    // Target package name.
-    const package     string,
     // HTTP framework (default "net/http").
     const framework   string,
     // Host:port the server listens on, ":8080" when empty.

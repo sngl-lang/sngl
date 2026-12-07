@@ -1,6 +1,6 @@
 An artifact and its host, in place of an `output` block.
 
-A root of a file is what a build writes out: `go.binary` holds the host that
+A root of a file is what a build writes out: `go.main` holds the host that
 runs in it, `gtk4.app` or `bubbletea.program`, and `html.site` is artifact and
 host in one. Each is projected into the output a build reads, as an output
 block's pair is, and the build's body is what the host holds
@@ -18,13 +18,13 @@ import gtk4 "sngl:platform/gtk4"
 import html "sngl:platform/html"
 import ui "sngl:ui"
 
-go.binary #desktop(name="counter") {
+go.main #desktop(name="counter") {
     gtk4.app {
         Counter()
     }
 }
 
-go.binary #tui(name="counter-tui") {
+go.main #tui(name="counter-tui") {
     bubbletea.program {
         Counter()
     }

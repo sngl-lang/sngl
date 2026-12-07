@@ -10,13 +10,13 @@ import "./readout"
 
 const about = "A pocket calculator, on every target SNGL has."
 
-go.binary #tui(name="Calculator", icon="icon.svg", description=about) {
+go.main #tui(name="Calculator", icon="icon.svg", description=about) {
     bubbletea.program {
         Calculator
     }
 }
 
-go.binary #desktop(name="Calculator", icon="icon.svg", description=about) {
+go.main #desktop(name="Calculator", icon="icon.svg", description=about) {
     fyne.app {
         Calculator
     }

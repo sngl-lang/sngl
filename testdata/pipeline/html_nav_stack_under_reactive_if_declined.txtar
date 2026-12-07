@@ -11,7 +11,7 @@ import ui "sngl:ui"
 
 var shown = true
 
-go.binary {
+go.main {
     html.server {
         ui.window {
             ui.button(text="toggle", @click { shown = !shown })

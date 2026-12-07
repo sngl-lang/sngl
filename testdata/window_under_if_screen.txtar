@@ -34,7 +34,7 @@ component shell ui.surface {
     }
 }
 
-go.binary #gobubbletea {
+go.main #gobubbletea {
     bubbletea.program {
         shell
     }

@@ -331,7 +331,7 @@ func asksBuild(e ir.Expr, memo map[*ir.Func]bool) bool {
 // body (ir.BuildBody).
 //
 // An artifact is a member of `root` a language's package names itself on
-// (`go.binary`, #[gen.name("go")]), and the host in it a member of
+// (`go.main`, #[gen.name("go")]), and the host in it a member of
 // `build.program` a platform's package does (`gtk4.app`). Which is which is
 // the family, so a host written at the root of a file and a window written in
 // an artifact are the membership errors they would be anywhere.

@@ -39,7 +39,7 @@ struct PageParams {
     tags list[string]
 }
 
-go.binary {
+go.main {
     html.server {
         ui.window(title=pages.current.title) {
             nav.stack #pages {
@@ -65,7 +65,7 @@ struct PageParams {
     tags list[string]
 }
 
-go.binary {
+go.main {
     html.server {
         ui.window(title=pages.current.title) {
             nav.stack #pages {
@@ -90,7 +90,7 @@ struct PageParams {
     page int
 }
 
-go.binary {
+go.main {
     html.server {
         ui.window(title=pages.current.title) {
             nav.stack #pages {

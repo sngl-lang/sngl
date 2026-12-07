@@ -33,7 +33,7 @@ import go "sngl:language/go"
 import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 
-go.binary {
+go.main {
     gtk4.app {
         ui.window(title="Snapshot") {
             ui.vbox {

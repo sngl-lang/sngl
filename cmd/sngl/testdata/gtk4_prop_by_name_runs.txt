@@ -49,7 +49,7 @@ c.binary #cgtk4 {
     }
 }
 
-go.binary #gogtk4 {
+go.main #gogtk4 {
     gtk4.app(gir="Gtk-4.0.gir") {
         shell
     }

@@ -14,7 +14,7 @@ import go "sngl:language/go"
 import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 
-go.binary #gogtk4 {
+go.main #gogtk4 {
     gtk4.app(@run(args, run) {
         if args.length > 0 {
             run()
@@ -26,7 +26,7 @@ go.binary #gogtk4 {
     }
 }
 
-go.binary #gofyne {
+go.main #gofyne {
     fyne.app(@run(args, run) {
         run()
     }) {

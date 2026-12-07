@@ -32,7 +32,7 @@ html.site #nonehtml(name="Demo", icon="favicon.png", stylesheet="app.css") {
     shell
 }
 
-go.binary #gobubbletea(name="Demo", icon="favicon.png", goVersion="1.23") {
+go.main #gobubbletea(name="Demo", icon="favicon.png", goVersion="1.23") {
     bubbletea.program {
         shell
     }
@@ -46,7 +46,7 @@ component main ui.node {
     ui.text(value="hello")
 }
 
-go.binary {
+go.main {
     bubbletea.program(stylesheet="app.css") {
         ui.window {
             main

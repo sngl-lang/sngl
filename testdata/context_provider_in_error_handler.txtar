@@ -51,13 +51,13 @@ component shell surface {
     }
 }
 
-go.binary #gobubbletea {
+go.main #gobubbletea {
     bubbletea.program {
         shell
     }
 }
 
-go.binary #gohtml {
+go.main #gohtml {
     html.server {
         shell
     }

@@ -40,7 +40,7 @@ component main ui.node {
     ui.button(text="stop", @click { t.stop() })
 }
 
-go.binary {
+go.main {
     fyne.app {
         ui.window(title="zero") { main }
     }

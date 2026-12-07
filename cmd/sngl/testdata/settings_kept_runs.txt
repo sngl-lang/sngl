@@ -67,13 +67,13 @@ component shell ui.surface {
     }
 }
 
-go.binary #gogtk4(name="Kept") {
+go.main #gogtk4(name="Kept") {
     gtk4.app {
         shell
     }
 }
 
-go.binary #gofyne(name="Kept") {
+go.main #gofyne(name="Kept") {
     fyne.app {
         shell
     }

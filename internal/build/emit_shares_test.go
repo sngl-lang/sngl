@@ -57,7 +57,7 @@ import go "sngl:language/go"
 import ui "sngl:ui"
 import "lib"
 
-go.binary {
+go.main {
     bubbletea.program {
         ui.window {
             ui.button(text="n {lib.calls}", @click { lib.calls += 1 })
@@ -79,7 +79,7 @@ import "lib"
 
 var n = 0
 
-go.binary {
+go.main {
     fyne.app(@run(args, run) {
             n = lib.twice(args.length)
             run()

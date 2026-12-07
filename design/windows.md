@@ -581,7 +581,7 @@ testdata/record_handler_prop.txtar,
 cmd/sngl/testdata/record_handler_prop_runs.txt).
 
 **An artifact is a node of the package body, and a build's body is what its
-host holds.** `go.binary #desktop { gtk4.app { Counter() } }` is checked as
+host holds.** `go.main #desktop { gtk4.app { Counter() } }` is checked as
 the component tree it is -- `binary` a member of `root` whose slot takes
 `build.program`, `app` a member of that whose slot takes `ui.surface` -- so
 the nesting rules are slot types and nothing names the construct. Which
@@ -613,7 +613,7 @@ of the artifact holding it.
 
 **`ui.app` is a builtin every platform overrides as an artifact, and the
 build takes the artifact apart.** The override's body is the shape a program
-would write -- `go.binary(name=name) { app { ui.window(title=title, …) { content } } }` on gtk4 -- so what the platform builds is said in SNGL and read
+would write -- `go.main(name=name) { app { ui.window(title=title, …) { content } } }` on gtk4 -- so what the platform builds is said in SNGL and read
 off it: `collectApps`, last in the check so every platform's overrides have
 merged, projects the app into one `ir.Output` per platform the check was asked
 for, with the language and platform the override's artifact and host name and

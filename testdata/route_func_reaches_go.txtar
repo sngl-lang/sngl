@@ -26,7 +26,7 @@ func bump() {
     s = strings.ToUpper(s)
 }
 
-go.binary {
+go.main {
     html.server {
         ui.window(title="t") {
             ui.text(value="{n} {s}")

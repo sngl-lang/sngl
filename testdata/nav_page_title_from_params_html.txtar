@@ -15,7 +15,7 @@ struct Item {
 
 func named(p Item) => "Item {p.name}"
 
-go.binary {
+go.main {
     html.server {
         ui.window #w(title=pages.current.title) {
             nav.stack #pages {

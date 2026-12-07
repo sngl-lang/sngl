@@ -16,7 +16,7 @@ func magnitude(n int) int
 
 var v = -3
 
-go.binary {
+go.main {
     html.server {
         ui.window {
             ui.button(text="{v}", @click {

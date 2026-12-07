@@ -16,7 +16,7 @@ struct PageParams {
     a string
 }
 
-go.binary {
+go.main {
     html.server {
         ui.window {
             nav.stack {

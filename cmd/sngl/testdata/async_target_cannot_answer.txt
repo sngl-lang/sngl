@@ -79,7 +79,7 @@ import html "sngl:platform/html"
 import ui "sngl:ui"
 import async "sngl:async"
 
-go.binary {
+go.main {
     html.server {
         ui.window(title="t") {
             var n = 0

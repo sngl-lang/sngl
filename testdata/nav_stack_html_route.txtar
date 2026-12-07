@@ -31,7 +31,7 @@ struct Pkg {
 
 var typed = "typed"
 
-go.binary {
+go.main {
     html.server {
         ui.window #main(title="Site - {pages.current.title}") {
             ui.vbox {

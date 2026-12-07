@@ -14,7 +14,7 @@ import html "sngl:platform/html"
 import lib "js:./lib"
 import ui "sngl:ui"
 
-go.binary #server {
+go.main #server {
     html.server {
         ui.window {
             ui.text(value=string(lib.area(arg0={w=2, h=3})))

@@ -35,7 +35,7 @@ import bubbletea "sngl:platform/bubbletea"
 import html "sngl:platform/html"
 import ui "sngl:ui"
 
-go.binary #tui(name="counter") {
+go.main #tui(name="counter") {
     bubbletea.program {
         Counter()
     }

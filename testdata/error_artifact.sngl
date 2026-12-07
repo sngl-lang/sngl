@@ -10,28 +10,28 @@ gtk4.app { // ERROR(check) "expected root component at the root of a file, got a
     Hello()
 }
 
-go.binary #window {
-    ui.window(title="no host") {} // ERROR(check) "expected program component in binary, got window"
+go.main #window {
+    ui.window(title="no host") {} // ERROR(check) "expected program component in main, got window"
 }
 
-go.binary #empty {} // ERROR(check) "binary holds no host"
+go.main #empty {} // ERROR(check) "main holds no host"
 
-go.binary #two {
+go.main #two {
     gtk4.app {
         Hello()
     }
-    bubbletea.program { // ERROR(check) "binary holds a second host"
+    bubbletea.program { // ERROR(check) "main holds a second host"
         Hello()
     }
 }
 
-go.binary #loose {
+go.main #loose {
     gtk4.app {
         ui.text("loose") // ERROR(check) "expected surface component in app, got text"
     }
 }
 
-go.binary #nested {
+go.main #nested {
     gtk4.app {
         html.site { // ERROR(check) "expected surface component in app, got site"
             Hello()
@@ -40,7 +40,7 @@ go.binary #nested {
 }
 
 component Hello ui.surface {
-    go.binary { // ERROR(check) "expected surface component in the body of Hello, got binary"
+    go.main { // ERROR(check) "expected surface component in the body of Hello, got main"
         gtk4.app {}
     }
     ui.window(title="Hello") {

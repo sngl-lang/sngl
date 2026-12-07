@@ -70,7 +70,7 @@ c.binary #cgtk4 {
     }
 }
 
-go.binary #gogtk4 {
+go.main #gogtk4 {
     gtk4.app {
         shell
     }

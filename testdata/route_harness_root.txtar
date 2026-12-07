@@ -27,7 +27,7 @@ func testAdds(t Test, c shop) {
     t.assert(c.n == 1)
 }
 
-go.binary {
+go.main {
     html.server {
         window {
             shop

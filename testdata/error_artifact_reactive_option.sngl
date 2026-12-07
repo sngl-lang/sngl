@@ -6,8 +6,8 @@ import . "sngl:ui"
 
 var pkgName = "app"
 
-go.binary {
-    bubbletea.program(package=pkgName) { // ERROR(check) "prop \"package\" of program is const: \"pkgName\" is a var"
+go.main(name=pkgName) { // ERROR(check) "prop \"name\" of main is const: \"pkgName\" is a var"
+    bubbletea.program {
         window {
             text(value="hi")
         }

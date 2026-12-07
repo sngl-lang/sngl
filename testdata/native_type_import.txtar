@@ -70,13 +70,13 @@ component shell ui.surface {
     ui.window(title="import") { main }
 }
 
-go.binary #gofyne {
+go.main #gofyne {
     fyne.app {
         shell
     }
 }
 
-go.binary #gobubbletea {
+go.main #gobubbletea {
     bubbletea.program {
         shell
     }

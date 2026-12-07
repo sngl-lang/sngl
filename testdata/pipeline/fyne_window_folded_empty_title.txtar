@@ -10,7 +10,7 @@ import ui "sngl:ui"
 
 var details = true
 
-go.binary {
+go.main {
     fyne.app {
         if details {
             ui.window("")

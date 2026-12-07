@@ -34,19 +34,19 @@ component app ui.surface {
     }
 }
 
-go.binary #gobubbletea {
+go.main #gobubbletea {
     bubbletea.program {
         app()
     }
 }
 
-go.binary #gofyne {
+go.main #gofyne {
     fyne.app {
         app()
     }
 }
 
-go.binary #gogtk4 {
+go.main #gogtk4 {
     gtk4.app {
         app()
     }

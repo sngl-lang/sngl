@@ -117,7 +117,7 @@ func wants(passes list[Pass]) ir.Macro
 // build-target node carries one of these.
 //
 // An artifact and a host carry it too, naming the target that builds them:
-// `go.binary` is `#[gen.name("go")]` and `gtk4.app` `#[gen.name("gtk4")]`. A
+// `go.main` is `#[gen.name("go")]` and `gtk4.app` `#[gen.name("gtk4")]`. A
 // root that is artifact and host in one names its platform, and the language
 // the platform is built in: `#[gen.name("android", language="kotlin")]`.
 //

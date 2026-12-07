@@ -41,7 +41,7 @@ func testCounts(t test.Test, c page) {
     t.assert(c.n == 3)
 }
 
-go.binary {
+go.main {
     gtk4.app(gir="builtin") {
         ui.window(title="t") {
             page

@@ -40,7 +40,7 @@ import gtk4 "sngl:platform/gtk4"
 import html "sngl:platform/html"
 import . "sngl:ui"
 
-go.binary #gogtk4 {
+go.main #gogtk4 {
     gtk4.app(gir="builtin") {
         window(title="t") {
             progress(value=2.0, max=10.0)
@@ -49,7 +49,7 @@ go.binary #gogtk4 {
     }
 }
 
-go.binary #gobubbletea {
+go.main #gobubbletea {
     bubbletea.program {
         window(title="t") {
             progress(value=2.0, max=10.0)
@@ -58,7 +58,7 @@ go.binary #gobubbletea {
     }
 }
 
-go.binary #gofyne {
+go.main #gofyne {
     fyne.app {
         window(title="t") {
             progress(value=2.0, max=10.0)

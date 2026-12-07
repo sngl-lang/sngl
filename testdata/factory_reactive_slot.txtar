@@ -48,7 +48,7 @@ component main node {
     }
 }
 
-go.binary #gofyne {
+go.main #gofyne {
     fyne.app {
         window {
             main
@@ -56,7 +56,7 @@ go.binary #gofyne {
     }
 }
 
-go.binary #gogtk4 {
+go.main #gogtk4 {
     gtk4.app(gir="builtin") {
         window {
             main

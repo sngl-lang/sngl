@@ -23,7 +23,7 @@ app {
     html.img(src="a.png", width="100", height="50") {}
 }
 
-go.binary {
+go.main {
     html.server {
         window {
             var n string = ""

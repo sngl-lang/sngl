@@ -55,7 +55,7 @@ ui.app(title="doc") {
     content
 }
 
-go.binary {
+go.main {
     html.server {
         ui.window(title="doc") {
             content

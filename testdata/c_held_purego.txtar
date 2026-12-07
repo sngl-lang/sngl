@@ -63,7 +63,7 @@ func testHeldValuesComeBack(t test.Test, c main) {
     unref(o)
 }
 
-go.binary(cgo=purego) {
+go.main(cgo=purego) {
     bubbletea.program {
         ui.window(title="t") {
             main()

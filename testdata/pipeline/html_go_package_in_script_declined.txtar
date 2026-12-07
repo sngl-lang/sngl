@@ -14,7 +14,7 @@ const getwd bool
 
 var shown = false
 
-go.binary {
+go.main {
     html.server {
         ui.window {
             ui.button(text="{shown}", @click { shown = getwd })

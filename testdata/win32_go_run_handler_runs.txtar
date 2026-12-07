@@ -45,7 +45,7 @@ component probe ui.node {
     ui.text(value="{n}")
 }
 
-go.binary {
+go.main {
     win32.app(@run(args, run) {
         start(args, run)
     }) {

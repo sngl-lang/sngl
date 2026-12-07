@@ -44,7 +44,7 @@ component shell ui.surface {
     }
 }
 
-go.binary #tui {
+go.main #tui {
     bubbletea.program {
         shell
     }
@@ -54,7 +54,7 @@ android.app #droid {
     shell
 }
 
-go.binary #gogtk4 {
+go.main #gogtk4 {
     gtk4.app {
         shell
     }
@@ -78,7 +78,7 @@ component shell ui.surface {
     }
 }
 
-go.binary #tui {
+go.main #tui {
     bubbletea.program {
         shell
     }
@@ -102,7 +102,7 @@ component shell ui.surface {
     }
 }
 
-go.binary #tui {
+go.main #tui {
     bubbletea.program {
         shell
     }
@@ -122,7 +122,7 @@ component shell ui.surface {
     }
 }
 
-go.binary #tui {
+go.main #tui {
     bubbletea.program {
         shell
     }

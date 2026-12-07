@@ -56,7 +56,7 @@ struct Pkg {
     kind string
 }
 
-go.binary #server {
+go.main #server {
     html.server {
         ui.window(title="Unnamed") {
             nav.stack #pages {
@@ -82,7 +82,7 @@ struct ById {
     id string
 }
 
-go.binary #server {
+go.main #server {
     html.server {
         ui.window(title="Conflict") {
             nav.stack #pages {

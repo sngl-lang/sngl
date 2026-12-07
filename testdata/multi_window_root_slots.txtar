@@ -49,13 +49,13 @@ component shell ui.surface {
     }
 }
 
-go.binary #gofyne {
+go.main #gofyne {
     fyne.app {
         shell
     }
 }
 
-go.binary #gogtk4 {
+go.main #gogtk4 {
     gtk4.app {
         shell
     }

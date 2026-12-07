@@ -268,7 +268,7 @@ whenSelected(selected=generateTarget, value="go") {
             }
             markup.text(value=". A ")
             markup.monospace {
-                markup.text(value="go.binary")
+                markup.text(value="go.main")
             }
             markup.text(value=" is a runnable package main instead; build it from a Go module, after ")
             markup.monospace {
@@ -339,13 +339,13 @@ html.site #web {
     Hello
 }
 
-go.binary #tui {
+go.main #tui {
     bubbletea.program {
         Hello
     }
 }
 
-go.binary #desktop(name="hello") {
+go.main #desktop(name="hello") {
     fyne.app {
         Hello
     }
@@ -353,7 +353,7 @@ go.binary #desktop(name="hello") {
 ```
 
 Each root becomes one build, named by its `#id`. `html.site` is a static page,
-artifact and host in one; a `go.binary` is a Go program. Same source, three
+artifact and host in one; a `go.main` is a Go program. Same source, three
 outputs.
 
 `sngl generate` writes every build into the current directory, or into `-o`.

@@ -88,7 +88,7 @@ ui.app(title="Style") {
     content
 }
 
-go.binary {
+go.main {
     html.server {
         ui.window(title="Style") {
             content

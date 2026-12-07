@@ -24,7 +24,7 @@ func testInitialCountIsZero(t Test, c main) {
     t.assert(c.count == 0)
 }
 
-go.binary(test=true) {
+go.main(test=true) {
     bubbletea.program {
         window {
             main

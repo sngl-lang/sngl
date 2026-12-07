@@ -210,13 +210,13 @@ component language(
 // An executable a Go build writes: a root of a file, holding the host that
 // runs in it.
 //
-//     go.binary #desktop(name="pokedex") {
+//     go.main #desktop(name="pokedex") {
 //         gtk4.app { Pokedex() }
 //     }
 //
 // Its `#id` is the name `--target` builds it by.
 #[gen.name("go")]
-component binary(
+component main(
     // Display name for the app, and the binary's own.
     const name        string,
     // Path to a launcher icon (SVG or PNG), relative to the project dir.

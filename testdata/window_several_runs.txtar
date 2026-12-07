@@ -37,7 +37,7 @@ component shell ui.surface {
     }
 }
 
-go.binary #gogtk4 {
+go.main #gogtk4 {
     gtk4.app(@run(args, run) {
         if args.contains("--show") {
             run()
@@ -47,7 +47,7 @@ go.binary #gogtk4 {
     }
 }
 
-go.binary #gofyne {
+go.main #gofyne {
     fyne.app(@run(args, run) {
         if args.contains("--show") {
             run()

@@ -16,7 +16,7 @@ import html "sngl:platform/html"
 import "sngl:platform/html"
 import ui "sngl:ui"
 
-go.binary {
+go.main {
     html.server {
         ui.window #home(title="t") {
             var nums list[int] = [1, 2, 3]

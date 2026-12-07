@@ -108,7 +108,7 @@ struct Get {
 
 var title = "-"
 
-go.binary #server {
+go.main #server {
     html.server {
         ui.window {
             ui.button(text=title, @click {
@@ -142,7 +142,7 @@ import api "js:./api"
 
 var greeting = ""
 
-go.binary #server {
+go.main #server {
     html.server {
         ui.window {
             ui.text(value=greeting)
@@ -208,7 +208,7 @@ const getwd bool
 
 var shown = false
 
-go.binary #server {
+go.main #server {
     html.server {
         ui.window {
             ui.button(text="{shown}", @click { shown = getwd })
@@ -231,7 +231,7 @@ import "go:example.com/declines/api"
 
 var n = 1
 
-go.binary #server {
+go.main #server {
     html.server {
         ui.window {
             ui.button(text="{n}", @click { n = html.frontend(api.Double(n)) })

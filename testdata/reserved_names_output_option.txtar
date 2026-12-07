@@ -17,7 +17,7 @@ import "sngl:platform/bubbletea"
 var tally = 0
 var cmds = 0
 
-go.binary {
+go.main {
     bubbletea.program(reservedNames=["tally"]) {
         window(title="tally") {
             button(text="{tally} {cmds}", @click {

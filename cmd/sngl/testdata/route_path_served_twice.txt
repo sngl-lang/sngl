@@ -25,7 +25,7 @@ import go "sngl:language/go"
 import html "sngl:platform/html"
 import ui "sngl:ui"
 
-go.binary #server {
+go.main #server {
     html.server {
         ui.window #home(title="Home") {
             ui.text(value="home")
@@ -50,7 +50,7 @@ struct ByID {
     id string
 }
 
-go.binary #server {
+go.main #server {
     html.server {
         ui.window(title=pages.current.title) {
             nav.stack #pages {
@@ -82,7 +82,7 @@ struct B {
     b string
 }
 
-go.binary #server {
+go.main #server {
     html.server {
         ui.window(title=pages.current.title) {
             nav.stack #pages {
@@ -113,7 +113,7 @@ struct A {
     a string
 }
 
-go.binary #server {
+go.main #server {
     html.server {
         ui.window(title=pages.current.title) {
             nav.stack #pages {

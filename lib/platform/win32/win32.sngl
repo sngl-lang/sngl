@@ -105,7 +105,7 @@ component app(
 // window. A program built in C writes `c.binary` itself.
 component ui.app[platform](name, icon, description, version, title, canGoBack, @error, @back, @key, content) {
     var visible = true
-    go.binary(name=name, icon=icon, description=description, version=version) {
+    go.main(name=name, icon=icon, description=description, version=version) {
         app {
             ui.window(title=title, :visible=visible, canGoBack=canGoBack, @error(e) { error(e) }, @back { back() }, @key(e, stop) { key(e, stop) }) {
                 content

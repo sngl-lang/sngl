@@ -12,7 +12,7 @@ import ui "sngl:ui"
 
 var s = "<b>hi</b>"
 
-go.binary {
+go.main {
     html.server {
         ui.window {
             ui.button(text="up", @click { s = strings.ToUpper(s) })

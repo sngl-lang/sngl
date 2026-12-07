@@ -65,13 +65,13 @@ html.site #nonehtml {
     surfaces
 }
 
-go.binary #gobubbletea {
+go.main #gobubbletea {
     bubbletea.program {
         surfaces
     }
 }
 
-go.binary #gohtml {
+go.main #gohtml {
     html.server {
         surfaces
     }

@@ -2963,7 +2963,7 @@ a program that wants any of them writes the artifact and the host.
 ### Artifacts and hosts
 
 A root of a file may instead say what a build writes out. An **artifact** is
-a member of `root` a target's package declares: `go.binary` and `c.binary`,
+a member of `root` a target's package declares: `go.main` and `c.binary`,
 an executable, hold a host; `android.app` and `html.site` are artifact and
 host in one. A **host** is a member of `sngl:build`'s `program` family that
 runs inside an artifact and shows the program's surfaces: `gtk4.app`,
@@ -2978,7 +2978,7 @@ import gtk4 "sngl:platform/gtk4"
 import html "sngl:platform/html"
 import ui "sngl:ui"
 
-go.binary #desktop(name="counter") {
+go.main #desktop(name="counter") {
     gtk4.app {
         Counter()
     }
@@ -3007,7 +3007,7 @@ widget written in a host are each a tree-membership error. An artifact's
 named, and a build naming none builds every one.
 
 A build of an artifact is a program, written with its entry whichever command
-builds it: a `go.binary` is `package main` and has its `func main()`. Go that
+builds it: a `go.main` is `package main` and has its `func main()`. Go that
 a program of its own links is a `go.library` instead, which names its
 `package` and has no entry.
 
@@ -3060,7 +3060,7 @@ component Shell ui.surface {
     }
 }
 
-go.binary {
+go.main {
     bubbletea.program {
         Shell
     }

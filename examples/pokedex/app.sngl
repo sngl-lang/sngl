@@ -15,25 +15,25 @@ const about = "A Pokédex of PokéAPI's Pokémon, in five languages."
 
 // html is served by a Go program: a detail page is /pokemon/{name}, a
 // pattern a static site cannot serve.
-go.binary #web(name="Pokédex", icon="icon.svg", description=about) {
+go.main #web(name="Pokédex", icon="icon.svg", description=about) {
     html.server {
         Pokedex
     }
 }
 
-go.binary #tui(name="Pokédex", icon="icon.svg", description=about) {
+go.main #tui(name="Pokédex", icon="icon.svg", description=about) {
     bubbletea.program {
         Pokedex
     }
 }
 
-go.binary #desktop(name="Pokédex", icon="icon.svg", description=about) {
+go.main #desktop(name="Pokédex", icon="icon.svg", description=about) {
     fyne.app {
         Pokedex
     }
 }
 
-go.binary #gnome(name="Pokédex", icon="icon.svg", description=about) {
+go.main #gnome(name="Pokédex", icon="icon.svg", description=about) {
     gtk4.app {
         Pokedex
     }

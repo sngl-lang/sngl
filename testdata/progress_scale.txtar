@@ -27,7 +27,7 @@ import gtk4 "sngl:platform/gtk4"
 import html "sngl:platform/html"
 import . "sngl:ui"
 
-go.binary #gogtk4 {
+go.main #gogtk4 {
     gtk4.app(gir="builtin") {
         window(title="t") {
             progress(value=2.0, max=10.0)

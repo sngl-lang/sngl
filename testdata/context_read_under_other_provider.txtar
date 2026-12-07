@@ -13,7 +13,7 @@ import bubbletea "sngl:platform/bubbletea"
 import go "sngl:language/go"
 import ui "sngl:ui"
 
-go.binary {
+go.main {
     bubbletea.program {
         main()
     }

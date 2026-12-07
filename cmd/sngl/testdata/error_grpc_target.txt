@@ -65,7 +65,7 @@ c.binary #cgtk4 {
     }
 }
 
-go.binary #server {
+go.main #server {
     html.server {
         ui.window {
             main

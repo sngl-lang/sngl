@@ -42,13 +42,13 @@ component shell surface {
     }
 }
 
-go.binary #gobubbletea {
+go.main #gobubbletea {
     bubbletea.program {
         shell
     }
 }
 
-go.binary #gofyne {
+go.main #gofyne {
     fyne.app {
         shell
     }

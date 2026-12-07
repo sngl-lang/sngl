@@ -37,7 +37,7 @@ struct PageParams {
     pkg string
 }
 
-go.binary {
+go.main {
     html.server {
         ui.window(title="t") {
             nav.stack #pages {

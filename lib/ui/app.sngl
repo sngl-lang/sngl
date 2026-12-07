@@ -21,7 +21,7 @@ import marks "sngl:internal/marks"
 //
 // A program that wants an option of one platform's, a second window, or two
 // targets built differently writes the artifact and the host itself:
-// `go.binary #desktop { gtk4.app { … } }`.
+// `go.main #desktop { gtk4.app { … } }`.
 #[marks.builtin("app")]
 component app(
     const name        string = "",

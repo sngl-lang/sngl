@@ -14,7 +14,7 @@ import bubbletea "sngl:platform/bubbletea"
 import html "sngl:platform/html"
 import ui "sngl:ui"
 
-go.binary #tui {
+go.main #tui {
     bubbletea.program {
         Where()
     }

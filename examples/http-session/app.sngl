@@ -5,7 +5,7 @@ import nav "sngl:ui/nav"
 
 import "go:duckfam.us/sngl/examples/http-session/session"
 
-go.binary {
+go.main {
     html.server {
         ui.window(title=pages.current.title) {
             var sidebarOpen = false

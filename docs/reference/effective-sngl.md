@@ -130,7 +130,7 @@ html.site #web(minify=true) {
     Shell
 }
 
-go.binary #tui(name="shell") {
+go.main #tui(name="shell") {
     bubbletea.program {
         Shell
     }
@@ -141,7 +141,7 @@ android.app #phone(package="com.example.shell") {
 }
 ```
 
-`html.site` is a static site with inline JavaScript, and `android.app` an Android app in Kotlin; each is artifact and host in one. A `go.binary` holds `bubbletea.program`, `fyne.app`, `gtk4.app`, or `html.server`, a Go HTTP server; a `c.binary` holds `gtk4.app` or `win32.app`. Go a program of your own links is a `go.library`, which names its `package` and has no `main`.
+`html.site` is a static site with inline JavaScript, and `android.app` an Android app in Kotlin; each is artifact and host in one. A `go.main` holds `bubbletea.program`, `fyne.app`, `gtk4.app`, or `html.server`, a Go HTTP server; a `c.binary` holds `gtk4.app` or `win32.app`. Go a program of your own links is a `go.library`, which names its `package` and has no `main`.
 
 ### Folding a host function at build time
 
@@ -1556,7 +1556,7 @@ import ui "sngl:ui"
 #[go.native("fmt", "fmt.Println")]
 func println(s string)
 
-go.binary {
+go.main {
     gtk4.app(@run(args, run) {
         println("starting")
         run()

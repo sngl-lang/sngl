@@ -10,7 +10,7 @@ import html "sngl:platform/html"
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
 
-go.binary {
+go.main {
     html.server {
         ui.window {
             nav.stack #pages {

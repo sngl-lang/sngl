@@ -446,7 +446,7 @@ html.site #nonehtml {
     }
 }
 
-go.binary #gobubbletea {
+go.main #gobubbletea {
     bubbletea.program {
         ui.window {
             ui.text(value="hi")
