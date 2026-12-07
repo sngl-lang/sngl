@@ -29,12 +29,6 @@ func save(n int)
 #[js.native("restore")] // ERROR(check) "a second host identity"
 func restore(n int)
 
-output {
-    go {
-        bubbletea
-    }
-}
-
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value=string(pi + e))
 }

@@ -13,13 +13,7 @@ component card(content ...component ui.node) ui.node {
 component chip() ui.node
 // ERROR(check:12) "component \"chip\" has no body"
 
-output {
-    kotlin {
-        android
-    }
-}
-
-ui.window(title="t") {
+ui.app(title="t") {
     card {
         ui.text(value="x")
     }

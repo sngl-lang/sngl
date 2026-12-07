@@ -1,10 +1,6 @@
 import . "sngl:ui"
 import . "sngl:test"
 
-output {
-    none { html }
-}
-
 // A component that forwards its own event is the shape every platform override
 // of a stdlib component has: `@click { click() }` on the widget it wraps. The
 // interpreter used to drop every emit, so a fixture could only ever observe the
@@ -68,6 +64,6 @@ component main node {
     text(value="{pressed} {quiet} {defaulted}")
 }
 
-window {
+app {
     main
 }

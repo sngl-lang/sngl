@@ -10,13 +10,7 @@ struct Entry {
     n int
 }
 
-output {
-    go {
-        fyne
-    }
-}
-
-ui.window(title="t") {
+ui.app(title="t") {
     var e Entry = Entry{n=1} // ERROR(check) "which a program can name but not build"
     ui.text(value=string(e.n))
 }

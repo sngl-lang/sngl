@@ -2,10 +2,6 @@ import . "sngl:ui"
 import . "sngl:time"
 import . "sngl:test"
 
-output {
-    none { html }
-}
-
 // A tick is one timer deadline, not one fire of everything: five ticks reach
 // 500ms, where the fast timer is due at each 100ms boundary and the slow one
 // only at the last.
@@ -31,6 +27,6 @@ component main node {
     text(value=string(fast))
 }
 
-window {
+app {
     main
 }
