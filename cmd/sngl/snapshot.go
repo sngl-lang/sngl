@@ -9,7 +9,6 @@ import (
 	"slices"
 	"strings"
 
-	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/internal/checker"
 	"duckfam.us/sngl/internal/snapshot"
 	"github.com/spf13/cobra"
@@ -151,7 +150,7 @@ func snapshotUnit(u unit, flagPlatforms []string, outOverride string, width, hei
 		}
 
 		tmpFile := filepath.Join(tmpDir, name+".sngl")
-		if err := os.WriteFile(tmpFile, []byte(exampleSource(src, platforms)), 0o644); err != nil {
+		if err := os.WriteFile(tmpFile, []byte(src), 0o644); err != nil {
 			return fmt.Errorf("writing temp file for %s: %w", name, err)
 		}
 		docs = append(docs, snapshot.DocEntry{ID: name, SourceFile: tmpFile})
@@ -160,7 +159,7 @@ func snapshotUnit(u unit, flagPlatforms []string, outOverride string, width, hei
 	// A unit holding only component definitions builds nothing of its own:
 	// added as a main doc it would fail to type-check. One with a root to
 	// build, an artifact or an output block, is drawn.
-	if len(platforms) > 0 && (declaresOutput(doc) || pkg != nil && pkg.IsProgram()) {
+	if len(platforms) > 0 && pkg != nil && pkg.IsProgram() {
 		basename := strings.TrimSuffix(filepath.Base(path), filepath.Ext(path))
 		if !u.solo {
 			basename = filepath.Base(u.dir)
@@ -194,20 +193,6 @@ func snapshotUnit(u unit, flagPlatforms []string, outOverride string, width, hei
 		slog.Info("wrote", "path", r.Path)
 	}
 	return nil
-}
-
-// declaresOutput reports whether the document carries an `output` block. A
-// package's is in whichever file wrote it, so this reads the merged document
-// rather than any one file's text.
-func declaresOutput(doc *ast.Document) bool {
-	for _, stmt := range doc.Stmts {
-		if vn, ok := stmt.(*ast.VisualNode); ok {
-			if id, ok := vn.Target.(*ast.IdentExpr); ok && id.Name == "output" {
-				return true
-			}
-		}
-	}
-	return false
 }
 
 func snapshotAllExist(outDir, id string, platforms []string) bool {

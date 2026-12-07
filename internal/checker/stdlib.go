@@ -591,16 +591,16 @@ func TargetNode(uri string) *ir.Component {
 	return comp
 }
 
-// OutputNode is the #[builtin("output")] component of `sngl:builtin`: the root
-// of a build directive, whose props are the options every target accepts. Found
-// by its mark, like every other built-in.
+// OutputNode is the #[builtin("buildOptions")] component of `sngl:builtin`,
+// whose props are the options every target accepts. Found by its mark, like
+// every other built-in.
 func OutputNode() *ir.Component {
 	pkg := LibPackage("builtin")
 	if pkg == nil {
 		return nil
 	}
 	for _, comp := range pkg.Components {
-		if comp.Builtin == ir.BuiltinOutput {
+		if comp.Builtin == ir.BuiltinBuildOptions {
 			return comp
 		}
 	}
@@ -843,36 +843,11 @@ func (c *checker) targetPackages() []string {
 	return out
 }
 
-// resolvedTargets is what this check builds for: what the caller named wins
-// over what the document's own `output` blocks declare, which is the order
-// `sngl build` resolves them in. A caller that named nothing and a document
-// that declares nothing give none, and every registered target loads.
-//
-// The name match on `output` is a pre-scope heuristic and stays one: this runs
-// before pass1, so there is no scope to resolve the mark through, and reading
-// one name too many only loads a package.
-//
-// Read from the AST rather than from pkg.Outputs, which does not exist yet:
-// the overrides have to be spliced before anything reads a stdlib component's
-// body, and that is earlier than checking an output block.
+// resolvedTargets is what this check builds for: what the caller named. A
+// caller that named nothing gives none, and what the document imports loads,
+// or every registered target where it imports none.
 func (c *checker) resolvedTargets() []ir.StaticTarget {
-	if len(c.cfg.Targets) > 0 {
-		return c.cfg.Targets
-	}
-	var declared []ir.StaticTarget
-	for _, stmt := range c.stmts() {
-		switch s := stmt.(type) {
-		case *ast.ComponentDecl:
-			if s.Name == "output" {
-				return nil
-			}
-		case *ast.VisualNode:
-			if visualNodeTarget(s) == "output" {
-				declared = append(declared, declaredOutputTargets(s)...)
-			}
-		}
-	}
-	return declared
+	return c.cfg.Targets
 }
 
 // replayMerge is what a check whose library already merged pkgName's

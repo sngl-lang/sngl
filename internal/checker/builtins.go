@@ -15,7 +15,7 @@ import (
 // from — `context` has to be a component precisely because the checker
 // resolves `component var name = default` against its declaration.
 //
-// The predeclared constants are the other half: PLATFORM and LANGUAGE are
+// The predeclared constants are the other half: the build's platform is
 // declared with a placeholder value because the real one is not known until a
 // build picks a target, and this is where the compiler supplies it.
 func (c *checker) bindBuiltinRole(kind ir.BuiltinKind, sym ir.Symbol) {
@@ -65,13 +65,6 @@ func (c *checker) bindBuiltinRole(kind ir.BuiltinKind, sym ir.Symbol) {
 			// No initializer: the value arrives when a build picks a target,
 			// and the optimizer reads it off the mark. The type is the one
 			// written, sngl:build's `platform` family.
-			if fromSource {
-				v.Init = nil
-			}
-			bound = true
-		}
-	case ir.BuiltinTargetLanguage:
-		if v := bindBuiltin(c, &c.languageConst, kind, sym); v != nil {
 			if fromSource {
 				v.Init = nil
 			}

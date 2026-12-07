@@ -142,10 +142,12 @@ const (
 	// of the package body is attached, and a target answers it with its own.
 	BuiltinApplication BuiltinKind = "application"
 
-	BuiltinOutput BuiltinKind = "output"
+	// BuildOptions is the declaration whose props are the options every
+	// build reads; no program writes it.
+	BuiltinBuildOptions BuiltinKind = "buildOptions"
 	// GenInputs is `sngl:x/gen/cache`'s `inputs`: what a generated file was
-	// generated from. Like output it is read rather than rendered, and unlike
-	// output a library package may carry it -- a target serves generated
+	// generated from. It is read rather than rendered, and a library package
+	// may carry it -- a target serves generated
 	// source of its own.
 	BuiltinGenInputs BuiltinKind = "genInputs"
 
@@ -206,12 +208,11 @@ const (
 
 	// Predeclared constants. These annotate a const declaration whose written
 	// value is a placeholder: the real one is not known until a build picks a
-	// target, so the compiler supplies it. The two target kinds are typed by
-	// sngl:build's `platform` and `language` families, whose values a target's
-	// own build-tree node is (`html.platform`).
+	// target, so the compiler supplies it. The target kind is typed by
+	// sngl:build's `platform` family, whose values a platform's own node is
+	// (`html.platform`).
 	BuiltinNull           BuiltinKind = "null"
 	BuiltinTargetPlatform BuiltinKind = "targetPlatform"
-	BuiltinTargetLanguage BuiltinKind = "targetLanguage"
 )
 
 // IsPrimitive reports whether the kind is a scalar primitive: int, float and
@@ -298,7 +299,7 @@ func (b BuiltinKind) IsNode() bool {
 // root instantiates to say something to the compiler, which is read rather
 // than rendered.
 func (b BuiltinKind) IsDirective() bool {
-	return b == BuiltinOutput || b == BuiltinGenInputs || b == BuiltinGenScheme || b == BuiltinCLink
+	return b == BuiltinGenInputs || b == BuiltinGenScheme || b == BuiltinCLink
 }
 
 // IsEmitter reports whether the kind marks one of the declarations an emitter
@@ -327,7 +328,7 @@ func (b BuiltinKind) IsCMarshal() bool {
 // type and value.
 func (b BuiltinKind) IsConst() bool {
 	switch b {
-	case BuiltinNull, BuiltinTargetPlatform, BuiltinTargetLanguage:
+	case BuiltinNull, BuiltinTargetPlatform:
 		return true
 	}
 	return false
@@ -348,18 +349,18 @@ func AllBuiltinKinds() []BuiltinKind {
 		BuiltinFamilyLanguage, BuiltinFamilyPlatform,
 		BuiltinErrorBoundary, BuiltinContext, BuiltinEffect,
 		BuiltinNavStack, BuiltinNavPage, BuiltinNavLink, BuiltinApplication, BuiltinApp,
-		BuiltinOutput, BuiltinGenInputs, BuiltinGenScheme, BuiltinCLink, BuiltinGenEmit, BuiltinGenNode, BuiltinGenRun, BuiltinGenBuild,
+		BuiltinBuildOptions, BuiltinGenInputs, BuiltinGenScheme, BuiltinCLink, BuiltinGenEmit, BuiltinGenNode, BuiltinGenRun, BuiltinGenBuild,
 		BuiltinCString, BuiltinCInt, BuiltinCDouble, BuiltinCBool, BuiltinCHeld, BuiltinText,
 		BuiltinFormatArgs, BuiltinFormatWith, BuiltinAppendFormatWith,
 		BuiltinHTTPAnswer, BuiltinHTTPClosed,
-		BuiltinNull, BuiltinTargetPlatform, BuiltinTargetLanguage,
+		BuiltinNull, BuiltinTargetPlatform,
 	}
 }
 
 // Valid reports whether the kind names a built-in (i.e. is not BuiltinNone and
 // not an unrecognized string).
 func (b BuiltinKind) Valid() bool {
-	return b == BuiltinAny || b.IsConstraint() || b == BuiltinApplication || b == BuiltinApp || b.IsPrimitive() || b.IsStringRepr() || b.IsUnit() || b.IsGeneric() ||
+	return b == BuiltinAny || b.IsConstraint() || b == BuiltinBuildOptions || b == BuiltinApplication || b == BuiltinApp || b.IsPrimitive() || b.IsStringRepr() || b.IsUnit() || b.IsGeneric() ||
 		b.IsSlotBound() || b.IsFamilyRole() || b.IsNode() || b.IsDirective() || b.IsEmitter() || b.IsCommand() || b.IsCMarshal() || b.IsConst() || b == BuiltinText || b == BuiltinCHeld ||
 		b == BuiltinFormatArgs || b == BuiltinFormatWith || b == BuiltinAppendFormatWith || b == BuiltinHTTPAnswer || b == BuiltinHTTPClosed
 }

@@ -513,11 +513,6 @@ func IsRootFamily(f *Component) bool { return isFamilyRole(f, BuiltinFamilyRoot)
 // and that of a component rendering windows.
 func IsSurfaceFamily(f *Component) bool { return isFamilyRole(f, BuiltinFamilySurface) }
 
-// HoldsSurfaces reports whether f is a family whose members are windows or
-// render them: `surface`, and `root` while a window may stand at the root of
-// a file.
-func HoldsSurfaces(f *Component) bool { return IsSurfaceFamily(f) || IsRootFamily(f) }
-
 // IsProgramFamily reports whether f is the family an artifact holds.
 func IsProgramFamily(f *Component) bool { return isFamilyRole(f, BuiltinFamilyProgram) }
 

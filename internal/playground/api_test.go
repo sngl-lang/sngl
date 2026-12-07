@@ -12,9 +12,7 @@ import (
 // plumbing reaches both the checker (resolution) and the html platform
 // (esbuild plugin via fsys).
 func TestCompileTxtarJSImport(t *testing.T) {
-	const source = `output { js { html } }
-
-import lib "js:./lib"
+	const source = `import lib "js:./lib"
 
 import . "sngl:ui"
 

@@ -26,7 +26,7 @@ func TestKeptPackageBringsItsImportsContexts(t *testing.T) {
 		"c/c.sngl": {Data: []byte("component var theme = \"light\"\n\nfunc current() => theme\n")},
 		"a/a.sngl": {Data: []byte("import ui \"sngl:ui\"\nimport c \"../c\"\n\ncomponent bar ui.node {\n    ui.text(value=c.current())\n}\n")},
 	}
-	const window = "\noutput {\n    none {\n        html\n    }\n}\n\nui.app(title=\"t\") {\n    a.bar\n}\n"
+	const window = "\nui.app(title=\"t\") {\n    a.bar\n}\n"
 	for _, main := range []string{
 		"import ui \"sngl:ui\"\nimport c \"./c\"\nimport a \"./a\"\n" + window,
 		"import ui \"sngl:ui\"\nimport a \"./a\"\n" + window,
@@ -35,7 +35,7 @@ func TestKeptPackageBringsItsImportsContexts(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, err := build.Emit(pkg, build.Options{Name: "main.sngl", Dir: ".", ProjectFS: fsys}); err != nil {
+		if _, err := build.Emit(pkg, build.Options{Name: "main.sngl", Dir: ".", ProjectFS: fsys, Lang: "none", Platform: "html"}); err != nil {
 			t.Fatalf("emit: %v", err)
 		}
 	}

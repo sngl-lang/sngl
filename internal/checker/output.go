@@ -1,9 +1,6 @@
 package checker
 
 import (
-	"slices"
-	"strings"
-
 	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/ir"
 )
@@ -21,7 +18,7 @@ func (c *checker) buildFamilies() (lang, platform *ir.Component) {
 		return c.langFamily, c.platformFamily
 	}
 	c.buildTreesSet = true
-	pkg := c.libPkgOutsideDirective(buildPkg)
+	pkg := c.libPkg(buildPkg)
 	if pkg == nil {
 		return nil, nil
 	}
@@ -39,7 +36,9 @@ func (c *checker) buildFamilies() (lang, platform *ir.Component) {
 	return c.langFamily, c.platformFamily
 }
 
-// targetNode is the build-directive node a target package declares under name.
+// targetNode is the node a target package declares under name: the language's
+// at depth 1, the platform's at depth 2. Its props are the options a build of
+// that target reads.
 //
 // The tier this level of the tree accepts is tried first and the other second,
 // so a language written where a platform belongs resolves to the language and
@@ -62,7 +61,7 @@ func (c *checker) targetNode(name string, depth int) *ir.Component {
 			continue
 		}
 		uri := targetTierMember(kind) + "/" + name
-		pkg := c.libPkgOutsideDirective(uri)
+		pkg := c.libPkg(uri)
 		if pkg == nil || pkg.Symbols == nil {
 			continue
 		}
@@ -115,75 +114,6 @@ func (c *checker) unregisteredTargetNode(name string, depth int) *ir.Component {
 	}
 	c.synthTargets[key] = comp
 	return comp
-}
-
-// libPkgOutsideDirective loads a library package with the directive's depth
-// put aside. Loading one checks its bodies, and a body checked at depth 2
-// resolves every bare node name as a platform -- fyne's own `Widget` was
-// reported as an unknown build target.
-func (c *checker) libPkgOutsideDirective(uri string) *ir.Package {
-	saved := c.outputDepth
-	c.outputDepth = 0
-	defer func() { c.outputDepth = saved }()
-	return c.libPkg(uri)
-}
-
-// checkOutputTree checks the package's build directive as the component tree
-// it is, and projects the result into ir.Package.Outputs.
-//
-// It runs in pass2, unlike the registration that recorded the node: the tree
-// instantiates declarations a target package carries, and resolving those in
-// pass1 would read a scope still being built.
-func (c *checker) checkOutputTree() {
-	vn := c.outputDecl
-	if vn == nil {
-		return
-	}
-	c.pushScope()
-	defer c.popScope()
-	root, ok := c.checkVisualNodeIR(vn).(*ir.NodeInst)
-	if !ok {
-		return
-	}
-	c.collectOutputs(root)
-}
-
-// collectOutputs projects the checked tree into one ir.Output per
-// language/platform pair. A node whose membership was already reported is
-// skipped: the diagnostic is written, and reading past it would invent a
-// target out of a mistake.
-func (c *checker) collectOutputs(root *ir.NodeInst) {
-	langTree, platTree := c.buildFamilies()
-	for _, langStmt := range root.Children {
-		langNode, ok := langStmt.(*ir.NodeInst)
-		if !ok || langNode.Component.In(c.pkg) == nil || langNode.Component.In(c.pkg).Family.In(c.pkg) != langTree {
-			continue
-		}
-		for _, platStmt := range langNode.Children {
-			platNode, ok := platStmt.(*ir.NodeInst)
-			if !ok || platNode.Component.In(c.pkg) == nil || platNode.Component.In(c.pkg).Family.In(c.pkg) != platTree {
-				continue
-			}
-			out := &ir.Output{
-				Lang:     targetName(langNode.Component.In(c.pkg)),
-				Platform: targetName(platNode.Component.In(c.pkg)),
-				LangComp: langNode.Component.In(c.pkg),
-				PlatComp: platNode.Component.In(c.pkg),
-				Options:  outputOptions(nil, root, langNode, platNode),
-			}
-			for i := range platNode.Handlers {
-				if platNode.Handlers[i].Name == "run" {
-					out.Run = &platNode.Handlers[i]
-				}
-			}
-			if vn, ok := platNode.AST.(*ast.VisualNode); ok {
-				out.AST = vn
-			} else if vn, ok := root.AST.(*ast.VisualNode); ok {
-				out.AST = vn
-			}
-			c.pkg.Outputs = append(c.pkg.Outputs, out)
-		}
-	}
 }
 
 // outputOptions is the one options record a build reads, gathered from the
@@ -246,59 +176,6 @@ func outputOptions(schema []*ir.Component, nodes ...*ir.NodeInst) *ir.StructLit 
 		}
 	}
 	return lit
-}
-
-// declaredOutputTargets reads the language/platform pairs an `output` node
-// names. It reads only the two names -- options are the checker's business
-// later, and getting them wrong here would only mean loading a package that
-// was going to load anyway.
-func declaredOutputTargets(vn *ast.VisualNode) []ir.StaticTarget {
-	var out []ir.StaticTarget
-	for _, stmt := range vn.Block.Stmts {
-		langNode, ok := stmt.(*ast.VisualNode)
-		if !ok {
-			continue
-		}
-		lang := visualNodeTarget(langNode)
-		if len(langNode.Block.Stmts) == 0 {
-			out = append(out, ir.StaticTarget{Language: lang})
-			continue
-		}
-		for _, langStmt := range langNode.Block.Stmts {
-			// A platform carrying options parses as a call, not a visual node.
-			// Reading only the node form here dropped every optioned platform
-			// from the target set, so its overrides never merged.
-			switch s := langStmt.(type) {
-			case *ast.VisualNode:
-				out = append(out, ir.StaticTarget{Language: lang, Platform: visualNodeTarget(s)})
-			case *ast.CallStmt:
-				if ident, ok := s.Call.Func.(*ast.IdentExpr); ok {
-					out = append(out, ir.StaticTarget{Language: lang, Platform: ident.Name})
-				}
-			}
-		}
-	}
-	return out
-}
-
-// reportUnknownTarget reports a name no target package declares, at the level
-// it was written: a build directive names languages under `output` and
-// platforms under a language, so the set it could have named is known.
-func (c *checker) reportUnknownTarget(pos ast.Pos, name string, depth int) {
-	var names []string
-	what := "platform"
-	if depth == 1 {
-		what = "language"
-		for _, l := range c.cfg.Languages {
-			names = append(names, l.LanguageIdentifier())
-		}
-	} else {
-		for _, p := range c.cfg.Platforms {
-			names = append(names, p.PlatformIdentifier())
-		}
-	}
-	slices.Sort(names)
-	c.error(pos, "unknown %s %q in output (available: %s)", what, name, strings.Join(names, ", "))
 }
 
 // targetName is the name a build reads a target node by, which is its

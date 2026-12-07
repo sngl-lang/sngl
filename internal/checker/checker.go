@@ -591,8 +591,6 @@ type checker struct {
 	// a loop body cannot escape the loop it was written in.
 	loopDepth int
 
-	outputDecl *ast.VisualNode
-
 	// genInputs holds each `cache.inputs` directive written at the root of a
 	// file, recorded in pass1 and checked in pass2 (see genInputs.go).
 	genInputs []*ast.VisualNode
@@ -602,13 +600,6 @@ type checker struct {
 	// they are found: they read vars and instantiate components that pass1 is
 	// still registering.
 	pendingPkgBody []ast.Stmt
-
-	// outputDepth is where in the build directive's tree the checker is: 0
-	// outside it, 1 among the languages `output` hosts, 2 among a language's
-	// platforms. It is what makes a bare `none` the language at one level and
-	// the platform at the other, and the question is asked before the node is
-	// a node, which is earlier than a tree membership test can answer it.
-	outputDepth int
 
 	// synthTargets are the stand-in nodes minted for targets this check has no
 	// registry for, keyed by tier URI so one name is one declaration.
@@ -783,7 +774,6 @@ type checker struct {
 	// other name.
 	nullConst     *ir.Var
 	platformConst *ir.Var
-	languageConst *ir.Var
 
 	// Cached platform scopes built from Platform.Package() docs.
 	platformScopeCache map[string]*ir.Scope
@@ -1489,10 +1479,10 @@ func (c *checker) enterPackage(docs []*ast.Document) func() {
 	// read in, and `r=nope` on a float prop left `float` expected: the loaded
 	// package's `f.trim().length() > 0` then checked its `0` as a float and
 	// reported a library error in place of the program's.
-	savedExpected, savedReturn, savedOutput := c.expected, c.returnType, c.outputDepth
+	savedExpected, savedReturn := c.expected, c.returnType
 	savedStmtCall := c.stmtCall
 	savedFunc, savedOuter, savedNested := c.currentFunc, c.funcOuterScope, c.nestedScope
-	c.expected, c.returnType, c.outputDepth, c.stmtCall = nil, nil, 0, nil
+	c.expected, c.returnType, c.stmtCall = nil, nil, nil
 	c.currentFunc, c.funcOuterScope, c.nestedScope = nil, nil, nil
 	restoreNarrow := c.clearNarrowings()
 	restoreFile := c.saveFile()
@@ -1514,7 +1504,7 @@ func (c *checker) enterPackage(docs []*ast.Document) func() {
 		c.pendingMarks = savedMarks
 		c.funcDepth, c.loopDepth = savedFuncDepth, savedLoopDepth
 		c.currentComponent = savedComp
-		c.expected, c.returnType, c.outputDepth = savedExpected, savedReturn, savedOutput
+		c.expected, c.returnType = savedExpected, savedReturn
 		c.stmtCall = savedStmtCall
 		c.currentFunc, c.funcOuterScope, c.nestedScope = savedFunc, savedOuter, savedNested
 		restoreNarrow()
@@ -1653,9 +1643,7 @@ func (c *checker) pass1() {
 				// Everything here is the package's body: `counter()` -- a
 				// component instantiated with no block -- parses as a call, and is
 				// the composition a top-level body is usually made of.
-				if vn := c.outputCallStmt(s); vn != nil {
-					c.registerOutput(vn)
-				} else if vn := c.directiveCallStmt(s); vn != nil {
+				if vn := c.directiveCallStmt(s); vn != nil {
 					c.registerRootVisualNode(vn)
 				} else {
 					c.pendingPkgBody = append(c.pendingPkgBody, s)
@@ -3504,8 +3492,6 @@ func (c *checker) collectComponentVarDecl(stmt ast.Stmt) []*ir.Var {
 func (c *checker) registerRootVisualNode(vn *ast.VisualNode) {
 	name := visualNodeTarget(vn)
 	switch kind, _ := c.builtinNode(name); kind {
-	case ir.BuiltinOutput:
-		c.registerOutput(vn)
 	case ir.BuiltinCLink:
 		// A library's is checked in the library's own load
 		// (loadStdlibPackage), its sources read from the library.
@@ -3559,29 +3545,6 @@ func (c *checker) directiveCallStmt(s *ast.CallStmt) *ast.VisualNode {
 		vn.Pos = *p
 	}
 	return vn
-}
-
-func (c *checker) outputCallStmt(s *ast.CallStmt) *ast.VisualNode {
-	id, ok := s.Call.Func.(*ast.IdentExpr)
-	if !ok || s.Call.ID != "" || c.builtinNodeKind(id.Name) != ir.BuiltinOutput {
-		return nil
-	}
-	return &ast.VisualNode{Pos: id.Pos, Target: id, Args: s.Call.Args}
-}
-
-func (c *checker) registerOutput(vn *ast.VisualNode) {
-	switch {
-	case c.inLibSource():
-		c.error(vn.Pos, "%s cannot declare output: the build directive is the program's", c.libPkgName)
-	case !c.cfg.IsMain:
-		c.error(vn.Pos, "output declarations only permitted in the program's own package")
-	case c.outputDecl != nil:
-		c.error(vn.Pos, "output is already declared for this package at %s", c.outputDecl.Pos)
-	default:
-		// Recorded here and checked in pass2: the tree instantiates
-		// declarations a target package carries, which pass1 cannot resolve.
-		c.outputDecl = vn
-	}
 }
 
 // inStmtFile runs f in the file st was written in: the package body gathers
@@ -3989,7 +3952,6 @@ func (c *checker) pass2() {
 	c.reportBodylessComponents()
 
 	c.checkPackageBody()
-	c.checkOutputTree()
 	c.checkGenInputs()
 	c.checkGenSchemes()
 	c.checkCLinks()
@@ -4210,11 +4172,6 @@ func (c *checker) enterFuncBody() func() {
 	c.funcDepth++
 	savedLoops := c.loopDepth
 	c.loopDepth = 0
-	// A handler written on a build-target node -- `gtk4(@run(args, run) {
-	// … })` -- is program code, not the directive's tree, so a call in it
-	// names a function and not a target at the next level down.
-	savedOutput := c.outputDepth
-	c.outputDepth = 0
 	restoreNarrow := c.clearNarrowings()
 	// A body is a block of its own, and an expression body has none: nothing
 	// in it may be bound ahead of the statement it was written in.
@@ -4222,7 +4179,6 @@ func (c *checker) enterFuncBody() func() {
 	return func() {
 		c.funcDepth--
 		c.loopDepth = savedLoops
-		c.outputDepth = savedOutput
 		restoreNarrow()
 		restorePrelude()
 	}

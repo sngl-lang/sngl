@@ -61,7 +61,7 @@ func emitFamilies(pkg *ir.Package, t Target, o Options) (map[string][]byte, erro
 		e.reached[comp] = true
 	}
 	for _, comp := range pkg.Components {
-		if comp != nil && ir.HoldsSurfaces(comp.Family.In(pkg)) && !comp.IsFamily() {
+		if comp != nil && ir.IsSurfaceFamily(comp.Family.In(pkg)) && !comp.IsFamily() {
 			comp.Stmts = e.stmts(comp.Stmts, comp, nil)
 		}
 	}

@@ -398,8 +398,6 @@ func evalIdent(x *ir.Ident, ctx *evalCtx) (any, bool) {
 		switch v.Builtin {
 		case ir.BuiltinTargetPlatform:
 			return ctx.platform, true
-		case ir.BuiltinTargetLanguage:
-			return ctx.language, true
 		}
 		if val, found := ctx.values[v]; found {
 			return val, true

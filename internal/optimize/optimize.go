@@ -1051,7 +1051,7 @@ func (ctx *evalCtx) nodeForHandle(v *ir.Var) *ir.NodeInst {
 		ctx.nodeHandlesSet = true
 		_ = ir.Walk(ctx.pkg, func(n ir.Node) error {
 			inst, ok := n.(*ir.NodeInst)
-			if !ok || inst.Handle == nil || inst.Component.In(ctx.pkg) == nil || isPrimitiveDecl(inst.Component.In(ctx.pkg)) || inst.Component.In(ctx.pkg).Family.In(ctx.pkg) == nil || !ir.HoldsSurfaces(inst.Component.In(ctx.pkg).Family.In(ctx.pkg)) {
+			if !ok || inst.Handle == nil || inst.Component.In(ctx.pkg) == nil || isPrimitiveDecl(inst.Component.In(ctx.pkg)) || inst.Component.In(ctx.pkg).Family.In(ctx.pkg) == nil || !ir.IsSurfaceFamily(inst.Component.In(ctx.pkg).Family.In(ctx.pkg)) {
 				return nil
 			}
 			if ctx.nodeHandles == nil {

@@ -375,7 +375,7 @@ func windowHandle(pkg *ir.Package, e ir.Expr) bool {
 		return false
 	}
 	comp, ok := t.Decl.In(pkg).(*ir.Component)
-	return ok && comp.Name == "window" && ir.HoldsSurfaces(comp.Family.In(pkg))
+	return ok && comp.Name == "window" && ir.IsSurfaceFamily(comp.Family.In(pkg))
 }
 
 // clickAction clicks the node a trigger found by running its click action, as

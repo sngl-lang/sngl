@@ -3,18 +3,13 @@ sngl generate --platform=html --out=out app.sngl
 stdout 'out/index.html'
 exists out/index.html
 
-# --lang without --platform is an error.
-! sngl generate --lang=js app.sngl
-
-# --platform without --lang defaults to first supported language.
-sngl generate --platform=html --out=outauto app.sngl
-stdout 'outauto/index.html'
-
-# Unknown language.
-! sngl generate --lang=cobol --platform=html app.sngl
+# A ui.app is built for the platform --platform names, and none is named.
+! sngl generate app.sngl
+stderr 'a ui.app is built for the platform --platform names'
 
 # Unknown platform.
-! sngl generate --lang=js --platform=dos app.sngl
+! sngl generate --platform=dos app.sngl
+stderr 'unknown platform "dos"'
 
 # No files found.
 ! sngl generate --platform=html empty/
@@ -25,12 +20,6 @@ stdout 'outauto/index.html'
 # Quiet mode suppresses filename output.
 sngl generate --platform=html --out=out2 -q app.sngl
 ! stdout .
-
-# Invalid output in .sngl file: lang/platform mismatch.
-! sngl generate badoutput/app.sngl
-
-# Compile to HTML with --lang=js is rejected since html now takes none or an HTTPCompiler lang.
-! sngl generate --lang=js --platform=html --out=outjs app.sngl
 
 # Compile a directory merges all .sngl files.
 sngl generate --platform=html --out=out3 myapp/
@@ -73,16 +62,4 @@ import . "sngl:ui"
 
 component Counter(initial = 0) node {
     text(value="Count: " + string(initial))
-}
--- badoutput/app.sngl --
-import . "sngl:ui"
-
-output js html
-
-component main node {
-    text(value="hello")
-}
-
-window {
-    main
 }
