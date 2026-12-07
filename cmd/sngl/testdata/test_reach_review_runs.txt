@@ -91,10 +91,10 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=android sitecall.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=c sitecall.sngl
+sngl test --target cgtk4 sitecall.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=win32 --language=c sitecall.sngl
+sngl test --target cwin32 sitecall.sngl
 stdout 'ok   1 tests, 0 failures'
 sngl test --platform=win32 sitecall.sngl
 stdout 'ok   1 tests, 0 failures'
@@ -491,6 +491,9 @@ window {
     main
 }
 -- sitecall.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import . "sngl:ui"
 import . "sngl:test"
 
@@ -527,6 +530,18 @@ func testProgramCall(t Test, c main) {
 
 window {
     main
+}
+
+c.binary #cgtk4 {
+    gtk4.app {
+        window {}
+    }
+}
+
+c.binary #cwin32 {
+    win32.app {
+        window {}
+    }
 }
 -- deepfire.sngl --
 import . "sngl:ui"
@@ -1612,7 +1627,7 @@ sha256:ef334e891590ddeac3e035e2a15942da
   ]
 }
 -- testrun/gtk4/c/sitecall.sngl/main/1 --
-sha256:5e52f66e925ac25c334046a0c2a85add
+sha256:86a20d254b42d9a63e9f42b27d697d67
 {
   "results": [
     {

@@ -18,10 +18,12 @@ stdout '2 tests, 0 failures'
 sngl test --platform=gtk4 app.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout '2 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import . "sngl:ui"
 import . "sngl:test"
 
@@ -95,8 +97,14 @@ func testCalledRaiseEndsHandler(t Test, c form) {
 window {
     form()
 }
+
+c.binary #cgtk4 {
+    gtk4.app {
+        window {}
+    }
+}
 -- testrun/gtk4/c/app.sngl/form/1 --
-sha256:b4fa8e0f03e31dfa1338a0acc0e77ac3
+sha256:922f5451f3f752c7ccfc5c6781d8aa96
 {
   "results": [
     {

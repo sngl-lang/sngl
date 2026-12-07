@@ -23,9 +23,9 @@
 # makes taller than Wine's screen.
 
 exec sh -c 'echo iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAALElEQVR4nGNgGJ7ghIbGf1yYIs0EDSFGM15DRg0YDAYQawhOzcQYQlAz3QEA+63jzIuGVSkAAAAASUVORK5CYII= | base64 -d > logo.png'
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout 'ok +5 tests, 0 failures'
-sngl test --platform=win32 --language=c --opt arch=386 app.sngl
+sngl test --target cwin32 --opt arch=386 app.sngl
 stdout 'ok +5 tests, 0 failures'
 sngl test --platform=win32 app.sngl
 stdout 'ok +5 tests, 0 failures'
@@ -33,6 +33,7 @@ sngl test --platform=win32 --opt cgo=direct app.sngl
 stdout 'ok +5 tests, 0 failures'
 
 -- app.sngl --
+import win32 "sngl:platform/win32"
 import ui "sngl:ui"
 import c "sngl:language/c"
 import test "sngl:test"
@@ -790,6 +791,12 @@ func testPresses(t test.Test, c presses) {
           Button 12,+6 216xB
           Static 12,12 216xL
         """))
+}
+
+c.binary #cwin32 {
+    win32.app {
+        ui.window {}
+    }
 }
 -- peek.h --
 #include <windows.h>

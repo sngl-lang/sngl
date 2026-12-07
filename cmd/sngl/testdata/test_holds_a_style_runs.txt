@@ -8,10 +8,12 @@ stdout 'ok +1 tests, 0 failures'
 sngl test --platform=gtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import test "sngl:test"
 import ui "sngl:ui"
 
@@ -21,6 +23,12 @@ func testAStyleSaysNothingOfItsBorder(t test.Test) {
 }
 
 ui.window(title="t") {
+}
+
+c.binary #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
 }
 -- testrun/bubbletea/go/app.sngl/_/1 --
 sha256:07fce229b262fa800f62edddceed2cae

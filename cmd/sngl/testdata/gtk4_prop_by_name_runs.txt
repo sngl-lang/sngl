@@ -4,12 +4,13 @@
 # written by name -- a boolean, a double, a string and an int -- which
 # peek.c reads back off the widget through GObject, in both languages.
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=gtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --
+import gtk4 "sngl:platform/gtk4"
 import c "sngl:language/c"
 import gtk "gir:Gtk-4.0"
 import test "sngl:test"
@@ -46,6 +47,12 @@ func testSetByName(t test.Test, c bars) {
 
 ui.window {
     bars
+}
+
+c.binary #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
 }
 -- peek.h --
 #include <gtk/gtk.h>

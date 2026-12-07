@@ -5,15 +5,18 @@
 # stdlibContextParam as gtk4 does; without it a provider reached NoRef
 # unlowered and the launcher panicked.
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout 'ok +3 tests, 0 failures'
 
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout 'ok +3 tests, 0 failures'
 sngl test --platform=win32 app.sngl
 stdout 'ok +3 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import test "sngl:test"
 import ui "sngl:ui"
 
@@ -50,8 +53,20 @@ func testTheBuildReadsWhatTheTestSet(t test.Test, c page) {
     t.assert(c.shown.value == "hi")
     t.assert(c.inner.value == "inner")
 }
+
+c.binary #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
+}
+
+c.binary #cwin32 {
+    win32.app {
+        ui.window {}
+    }
+}
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:3f5ae6220887411011fd790b2e7a5287
+sha256:c56bcbad14a6d74f5013ffe3dd1a7e05
 {
   "results": [
     {

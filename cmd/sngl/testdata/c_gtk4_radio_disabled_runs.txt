@@ -6,10 +6,12 @@
 # `disabled == false` reads sngl:builtin's `false`, a const the flip's
 # closure reads where it is rather than capturing.
 
-sngl test --platform=gtk4 --language=c radio.sngl
+sngl test --target cgtk4 radio.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- radio.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import test "sngl:test"
 import ui "sngl:ui"
 
@@ -37,8 +39,14 @@ func testEnables(t test.Test, c main) {
     c.sizes.change(2)
     t.assert(c.size == 2)
 }
+
+c.binary #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
+}
 -- testrun/gtk4/c/radio.sngl/main/1 --
-sha256:a107bfeaa4cf3035539d8bfa8c119ba4
+sha256:c72b74c553bdcb7dadcc9e8419702a10
 {
   "results": [
     {

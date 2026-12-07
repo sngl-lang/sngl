@@ -8,7 +8,7 @@
 # cancels as its branch goes.
 
 env SNGL_UPDATE_SNAPSHOTS=1
-sngl test --platform=win32 --language=c controls.sngl
+sngl test --target cwin32 controls.sngl
 stdout 'ok +4 tests, 0 failures'
 exists controls.sngl.snapshots/controls.png
 
@@ -20,7 +20,7 @@ exists controls.sngl.snapshots/controls.png
 # group's buttons are a box's, which Win32 unchecks the others of. A text is
 # a static control that reports a click, as an avatar's initials are.
 
-sngl test --platform=win32 --language=c layout.sngl
+sngl test --target cwin32 layout.sngl
 stdout 'ok +2 tests, 0 failures'
 exists layout.sngl.snapshots/closed.png
 exists layout.sngl.snapshots/open.png
@@ -34,7 +34,7 @@ exists layout.sngl.snapshots/open.png
 # window of its own over the program's, whose close button is the program's
 # to answer.
 
-sngl test --platform=win32 --language=c panels.sngl
+sngl test --target cwin32 panels.sngl
 stdout 'ok +4 tests, 0 failures'
 exists panels.sngl.snapshots/first.png
 exists panels.sngl.snapshots/more.png
@@ -47,7 +47,7 @@ exists panels.sngl.snapshots/more.png
 # its label as the user does, which a grayed one refuses. A ui.menu is its
 # entries as buttons in place while it is open.
 
-sngl test --platform=win32 --language=c menus.sngl
+sngl test --target cwin32 menus.sngl
 stdout 'ok +3 tests, 0 failures'
 exists menus.sngl.snapshots/menu.png
 
@@ -62,7 +62,7 @@ exists menus.sngl.snapshots/menu.png
 # whose library copy of list.format is made after BuiltinMethods packed
 # every other `_formatArgs`; AnonStructs packs it too.
 
-sngl test --platform=win32 --language=c data.sngl
+sngl test --target cwin32 data.sngl
 stdout 'ok +4 tests, 0 failures'
 exists data.sngl.snapshots/data.png
 
@@ -75,7 +75,7 @@ exists data.sngl.snapshots/data.png
 # canvas. The PNG is a red dot on a transparent ground, written at the start.
 
 exec sh -c 'echo iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAALElEQVR4nGNgGJ7ghIbGf1yYIs0EDSFGM15DRg0YDAYQawhOzcQYQlAz3QEA+63jzIuGVSkAAAAASUVORK5CYII= | base64 -d > logo.png'
-sngl test --platform=win32 --language=c image.sngl
+sngl test --target cwin32 image.sngl
 stdout 'ok +4 tests, 0 failures'
 exists image.sngl.snapshots/logo.png
 exists image.sngl.snapshots/canvas.png
@@ -100,6 +100,8 @@ sngl test --platform=win32 image.sngl
 stdout 'ok +4 tests, 0 failures'
 
 -- controls.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import ui "sngl:ui"
 import time "sngl:time"
 import test "sngl:test"
@@ -166,7 +168,15 @@ func testTimerTicks(t test.Test, c main) {
 func testDraws(t test.Test, c main) {
     t.snapshot("controls")
 }
+
+c.binary #cwin32 {
+    win32.app {
+        ui.window {}
+    }
+}
 -- layout.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import ui "sngl:ui"
 import test "sngl:test"
 
@@ -253,7 +263,15 @@ func testDraws(t test.Test, c main) {
     c.hide = true
     t.snapshot("open")
 }
+
+c.binary #cwin32 {
+    win32.app {
+        ui.window {}
+    }
+}
 -- panels.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import ui "sngl:ui"
 import test "sngl:test"
 
@@ -342,7 +360,14 @@ func testDraws(t test.Test, c main) {
     c.tabs.change(2)
     t.snapshot("more")
 }
+
+c.binary #cwin32 {
+    win32.app {
+        ui.window {}
+    }
+}
 -- menus.sngl --
+import c "sngl:language/c"
 import ui "sngl:ui"
 import test "sngl:test"
 import win32 "sngl:platform/win32"
@@ -402,7 +427,14 @@ func testDraws(t test.Test, c main) {
     c.more.click()
     t.snapshot("menu")
 }
+
+c.binary #cwin32 {
+    win32.app {
+        ui.window {}
+    }
+}
 -- data.sngl --
+import c "sngl:language/c"
 import ui "sngl:ui"
 import test "sngl:test"
 import time "sngl:time"
@@ -476,7 +508,15 @@ func testDraws(t test.Test, c main) {
     c.day = d
     t.snapshot("data")
 }
+
+c.binary #cwin32 {
+    win32.app {
+        ui.window {}
+    }
+}
 -- image.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import ui "sngl:ui"
 import test "sngl:test"
 import draw "sngl:ui/draw"
@@ -536,6 +576,12 @@ func testDraws(t test.Test, c main) {
 func testACanvasPaintsTheFile(t test.Test, c main) {
     t.wait(func() => c.loads == 1, 2000)
     t.snapshot("canvas")
+}
+
+c.binary #cwin32 {
+    win32.app {
+        ui.window {}
+    }
 }
 -- testrun/win32/c/controls.sngl/main/1 --
 sha256:9b1b50787b301fbe7417ea44ceb90280

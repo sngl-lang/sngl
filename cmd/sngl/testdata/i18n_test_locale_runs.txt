@@ -26,13 +26,16 @@ stdout '^ok +3 tests, 0 failures$'
 sngl test --platform=android app.sngl
 stdout '^ok +3 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout '^ok +3 tests, 0 failures$'
 
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout '^ok +3 tests, 0 failures$'
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import i18n "sngl:i18n"
 import test "sngl:test"
 import ui "sngl:ui"
@@ -95,6 +98,18 @@ func testAWordOfAnInstanceInFrench(t test.Test, c plain) {
     t.assert(c.inner.hello.value == "Bonjour")
     t.assert(c.inner.wave.text == "Bonjour")
     t.assert(c.inner.size.value == "0,5")
+}
+
+c.binary #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
+}
+
+c.binary #cwin32 {
+    win32.app {
+        ui.window {}
+    }
 }
 -- i18n.manifest.json --
 {
@@ -192,7 +207,7 @@ sha256:c83615ad7e55dfa6c20ce9447fa11b87
   ]
 }
 -- testrun/gtk4/c/app.sngl/greeting/1 --
-sha256:d39da98ec7a64f575d0b24b210cf2507
+sha256:bb9463e77456cc5cad11b9365aac7a0f
 {
   "results": [
     {

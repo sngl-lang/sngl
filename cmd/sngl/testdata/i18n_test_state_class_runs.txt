@@ -26,13 +26,16 @@ stdout '^ok +2 tests, 0 failures$'
 sngl test --platform=android app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import i18n "sngl:i18n"
 import test "sngl:test"
 import ui "sngl:ui"
@@ -72,6 +75,18 @@ func testGreets(t test.Test, c greeting) {
 
 func testPlain(t test.Test, c plain) {
     t.assert(c.t.value == "x")
+}
+
+c.binary #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
+}
+
+c.binary #cwin32 {
+    win32.app {
+        ui.window {}
+    }
 }
 -- testrun/android/kotlin/app.sngl/greeting/1 --
 sha256:0feb3adef47665bbfe5f8238766eb5a4

@@ -141,6 +141,7 @@ sngl build --opt env=prod
      - an `#id` on a node written under two artifacts (`window_open`, `output_platform_options`, `generate_go_main_package`, `gtk4_func_named_as_platform_runs`, `window_error_handler_updates_view`): a root `#id` is the package's;
      - an option no artifact declares: `maps` on `html.site` (`generate_maps_option`), `reservedNames` on `bubbletea.program` (`reserved_names_output_option`);
      - no root window, several, or one a test or handler reads by `#id` (`canvas_scaling_mode_*`, `canvas_size_from_const`, `color_in_signature_with_canvas`); a component named `app` under a dot import (`component_browser_patches`, `list_map_component_method`); real windows (`window_under_if*`, `image_sources`, `nav_stack_html_menu_const`); go/android.
+   - **Scripts so far:** 1,479 commands lost a flag that named the platform's own language; 61 scripts test C through `--target cgtk4`/`cwin32`, each tested file gaining `c.binary #cgtk4 { gtk4.app { ui.window {} } }`. Left: `image_sources_runs` (tests a file in a subdirectory), the 38 `generate --platform=html --lang=go`, the handful of `generate`/`build`/`run` in C, android in Go, and the 119 scripts that still write `output`.
    - Order: the golden harness's `targets` line; the plain-window goldens; second-language and option fixtures; real-window fixtures; scripts; examples, website and docs; then the removals and the full rerecord.
 6. [ ] Before merge: `go tool verify` green, MR description, this file deleted.
 

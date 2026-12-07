@@ -22,13 +22,15 @@ stdout 'ok   3 tests, 0 failures'
 sngl test --platform=gtk4 app.sngl
 stdout 'ok   3 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout 'ok   3 tests, 0 failures'
 
 sngl test --platform=android app.sngl
 stdout 'ok   3 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import "sngl:test"
 
@@ -95,6 +97,12 @@ func testAToggleEntryFollowsItsState(t test.Test, c app) {
     c.main.menu[0].select()
     c.main.menu[0].children[1].select()
     t.assert(c.autosave && c.main.menu[0].children[1].checked)
+}
+
+c.binary #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
 }
 -- testrun/android/kotlin/app.sngl/app/1 --
 sha256:2d5f2c3a45b5315c03b94f524f0ba8c9

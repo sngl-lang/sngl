@@ -9,41 +9,41 @@
 [!gtk4] skip 'gtk4 needs its development libraries to build'
 [toolchain] [!headless] skip 'running it needs the headless compositor go tool verify provides'
 
-sngl run -v --lang c --platform gtk4 app.sngl
+sngl run -v --target cgtk4 app.sngl
 stdout '^squares 385$'
 [toolchain] stderr 'msg=exec cmd=\S+ args="\[-std=c17 .* -O0 '
 
-sngl run -v --lang c --platform gtk4 --opt optimize=o2 app.sngl
+sngl run -v --target cgtk4 --opt optimize=o2 app.sngl
 stdout '^squares 385$'
 [toolchain] stderr 'msg=exec cmd=\S+ args="\[-std=c17 .* -O2 '
 
-sngl run -v --release --lang c --platform gtk4 app.sngl
+sngl run -v --release --target cgtk4 app.sngl
 stdout '^squares 385$'
 [toolchain] stderr 'msg=exec cmd=\S+ args="\[-std=c17 .* -O2 '
 
 # An option set explicitly wins over the release default.
 
-sngl run -v --release --lang c --platform gtk4 --opt optimize=o0 app.sngl
+sngl run -v --release --target cgtk4 --opt optimize=o0 app.sngl
 stdout '^squares 385$'
 [toolchain] stderr 'msg=exec cmd=\S+ args="\[-std=c17 .* -O0 '
 ! stderr ' -O2 '
 
-sngl build -v --release --lang c --platform gtk4 app.sngl -o out
+sngl build -v --release --target cgtk4 app.sngl -o out
 [toolchain] stderr ' -O2 '
-[toolchain] exists out/app
+[toolchain] exists out/cgtk4
 
 # A library's headers pkg-config names are system headers, which the
 # program's -pedantic -Werror does not judge: under -O2 GLib's G_UNLIKELY
 # expands through __COUNTER__, which clang calls a C2y extension.
 
-[exec:clang] sngl build -v --release --lang c --platform gtk4 --opt cc=clang app.sngl -o clang
+[exec:clang] sngl build -v --release --target cgtk4 --opt cc=clang app.sngl -o clang
 [exec:clang] [toolchain] stderr 'msg=exec cmd=clang .* -O2 .*-isystem /usr/include/glib-2.0'
-[exec:clang] [toolchain] exists clang/app
+[exec:clang] [toolchain] exists clang/cgtk4
 
 # A test builds the program as a run does, and its record is a release
 # build's own.
 
-sngl test --release --platform=gtk4 --language=c app.sngl
+sngl test --release --target cgtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
 
 # The program sets it in its output block by the member's name, as it sets
@@ -60,11 +60,11 @@ stderr 'nosuch.sngl:4:16: undefined: fast'
 # The command line names a member too, and one that is none is refused,
 # naming the members, before anything is compiled.
 
-! sngl build --lang c --platform gtk4 --opt optimize=2 app.sngl -o out
+! sngl build --target cgtk4 --opt optimize=2 app.sngl -o out
 stderr '--opt optimize="2": 2 is no member of Optimization: o0, o1, o2, o3, size or debug'
 ! sngl run --opt optimize=fast app.sngl
 stderr '--opt optimize="fast": fast is no member of Optimization: o0, o1, o2, o3, size or debug'
-! sngl test --platform=gtk4 --language=c --opt optimize=fast app.sngl
+! sngl test --target cgtk4 --opt optimize=fast app.sngl
 stderr '--opt optimize="fast": fast is no member of Optimization: o0, o1, o2, o3, size or debug'
 
 # win32's C is MinGW's compile, at the same level.
@@ -77,6 +77,7 @@ stdout 'win/app.exe'
 [toolchain] exists win/app.exe
 
 -- app.sngl --
+import gtk4 "sngl:platform/gtk4"
 import c "sngl:language/c"
 import test "sngl:test"
 import time "sngl:time"
@@ -129,6 +130,12 @@ func testSquares(t test.Test, c main) {
     c.more.click()
     t.assert(c.n == 14)
 }
+
+c.binary #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
+}
 -- size.sngl --
 import ui "sngl:ui"
 
@@ -165,15 +172,15 @@ output {
 ui.window {
     ui.text(value="small")
 }
--- testrun/build/gtk4/c/app.sngl/1 --
-sha256:a7dc08301e06c5974091f47ebde6435a
+-- testrun/build/gtk4/c/cgtk4/app.sngl/1 --
+sha256:6395012eff0af5f61f02eb125ba6724a
 {
-  "stdout": "app"
+  "stdout": "cgtk4"
 }
--- testrun/build/gtk4/c/app.sngl/2 --
-sha256:1b7b7c9b6da5375222fae21b6dc86604
+-- testrun/build/gtk4/c/cgtk4/app.sngl/2 --
+sha256:e986b6391147eddcd1a40cb117c2fa68
 {
-  "stdout": "app"
+  "stdout": "cgtk4"
 }
 -- testrun/build/gtk4/c/size.sngl/1 --
 sha256:de99517aa908b121516601ccc18b9bd7
@@ -186,7 +193,7 @@ sha256:38c53487461c544bbc17d9e20a34a008
   "stdout": "app.exe"
 }
 -- testrun/gtk4/c/app.sngl/main/release/1 --
-sha256:8876f47e6071b37d505668014d1bd693
+sha256:368a31f5831a11581802ef04253ebcfa
 {
   "results": [
     {
@@ -195,23 +202,23 @@ sha256:8876f47e6071b37d505668014d1bd693
     }
   ]
 }
--- testrun/run/gtk4/c/app.sngl/1 --
-sha256:0ddf2757da4fdfbc9a72f5fbc58392df
+-- testrun/run/gtk4/c/cgtk4/app.sngl/1 --
+sha256:7c3fc20b133471ec900587e06d2175ea
 {
   "stdout": "squares 385\n"
 }
--- testrun/run/gtk4/c/app.sngl/2 --
-sha256:9705ee662d5b8b8a734ef7ad8e29ef60
+-- testrun/run/gtk4/c/cgtk4/app.sngl/2 --
+sha256:417054d7921247a03f5646a526c953fa
 {
   "stdout": "squares 385\n"
 }
--- testrun/run/gtk4/c/app.sngl/3 --
-sha256:a7dc08301e06c5974091f47ebde6435a
+-- testrun/run/gtk4/c/cgtk4/app.sngl/3 --
+sha256:6395012eff0af5f61f02eb125ba6724a
 {
   "stdout": "squares 385\n"
 }
--- testrun/run/gtk4/c/app.sngl/4 --
-sha256:f777fb1dd980dda78e23d2f790c1c96c
+-- testrun/run/gtk4/c/cgtk4/app.sngl/4 --
+sha256:449498dc07f9df45f429f318ce60a554
 {
   "stdout": "squares 385\n"
 }

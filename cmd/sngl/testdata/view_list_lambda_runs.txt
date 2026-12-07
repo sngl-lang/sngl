@@ -27,15 +27,18 @@ stdout '2 tests, 0 failures'
 sngl test --platform=android app.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout '2 tests, 0 failures'
 sngl test --platform=win32 app.sngl
 stdout '2 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import test "sngl:test"
 import ui "sngl:ui"
 
@@ -81,6 +84,18 @@ func testAConditionFiltersToo(t test.Test, c names) {
 ui.window {
     names()
 }
+
+c.binary #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
+}
+
+c.binary #cwin32 {
+    win32.app {
+        ui.window {}
+    }
+}
 -- testrun/android/kotlin/app.sngl/names/1 --
 sha256:51f4bc0e99be45a6747c9b004e8a576a
 {
@@ -124,7 +139,7 @@ sha256:9ec0fbe6bcebf0a6a95f4b9b4f40f147
   ]
 }
 -- testrun/gtk4/c/app.sngl/names/1 --
-sha256:f72de087819b3facdc944fa00f5f4f2e
+sha256:95c629a4081c4a048f63d194a6983444
 {
   "results": [
     {

@@ -26,9 +26,9 @@
 # into a real list view, whose text the fixture's C reads back. The string
 # is valid for the call, and not read back into the program's struct.
 
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout 'ok +7 tests, 0 failures'
-sngl test --platform=win32 --language=c --opt arch=386 app.sngl
+sngl test --target cwin32 --opt arch=386 app.sngl
 stdout 'ok +7 tests, 0 failures'
 sngl test --platform=win32 app.sngl
 stdout 'ok +7 tests, 0 failures'
@@ -40,6 +40,7 @@ sngl test --platform=win32 --opt cgo=direct --opt arch=386 app.sngl
 stdout 'ok +7 tests, 0 failures'
 
 -- app.sngl --
+import win32 "sngl:platform/win32"
 import api "sngl:platform/win32/api"
 import c "sngl:language/c"
 import test "sngl:test"
@@ -199,6 +200,12 @@ func testAnItemsTextCrossesInItsStruct(t test.Test) {
     t.assert(item.pszText == "second")
     t.assert(_itemText(list, 0) == "café 世")
     t.assert(_itemText(list, 1) == "second")
+}
+
+c.binary #cwin32 {
+    win32.app {
+        ui.window {}
+    }
 }
 -- interop.h --
 #include <windows.h>

@@ -5,14 +5,17 @@
 # the owner, which nothing in the row holds.
 env SNGL_GENCACHE=off
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=gtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import test "sngl:test"
 import ui "sngl:ui"
 
@@ -55,8 +58,20 @@ func testARowCallsItsOwnersFunc(t test.Test, c app) {
 ui.window {
     app
 }
+
+c.binary #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
+}
+
+c.binary #cwin32 {
+    win32.app {
+        ui.window {}
+    }
+}
 -- testrun/gtk4/c/app.sngl/app/1 --
-sha256:6da382cdacf3a2dba570815e048a667f
+sha256:6de462cd5ae560f658534a6b7c94dab1
 {
   "results": [
     {

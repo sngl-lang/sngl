@@ -44,13 +44,15 @@ stdout 'ok   6 tests, 0 failures'
 sngl test --platform=gtk4 app.sngl
 stdout 'ok   6 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout 'ok   6 tests, 0 failures'
 
 sngl test --platform=android app.sngl
 stdout 'ok   6 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import . "sngl:test"
 import ui "sngl:ui"
 
@@ -148,6 +150,12 @@ func testATabIsPressedThroughAnInstance(t Test, c wrapped) {
 
 ui.window {
     app
+}
+
+c.binary #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
 }
 -- testrun/android/kotlin/app.sngl/app/1 --
 sha256:a053531056adf8356223011c3b0573c4
@@ -276,7 +284,7 @@ sha256:134afce36efce39250cd55ef6cca8344
   ]
 }
 -- testrun/gtk4/c/app.sngl/app/1 --
-sha256:be038d04ab8ecd373a5b5b6f8e0f54cc
+sha256:7bf9c9a37f23daf567d60a674fc17bab
 {
   "results": [
     {

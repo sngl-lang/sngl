@@ -12,13 +12,16 @@ stdout 'ok   4 tests, 0 failures'
 sngl test --platform html app.sngl
 stdout 'ok   4 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout 'ok   4 tests, 0 failures'
 
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout 'ok   4 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import . "sngl:ui"
 import . "sngl:test"
 import "sngl:i18n"
@@ -69,6 +72,18 @@ func testTranslated(t Test, c Greeter) {
 
 window {
     Greeter
+}
+
+c.binary #cgtk4 {
+    gtk4.app {
+        window {}
+    }
+}
+
+c.binary #cwin32 {
+    win32.app {
+        window {}
+    }
 }
 -- testrun/bubbletea/go/app.sngl/Greeter/1 --
 sha256:529a274b5c7bc4b9ad7b031b0c773b2e

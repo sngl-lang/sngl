@@ -6,9 +6,9 @@
 # each control then shows its fixture's own C reads off it (peek.c), and
 # what each handler heard the program records.
 
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout 'ok +6 tests, 0 failures'
-sngl test --platform=win32 --language=c --opt arch=386 app.sngl
+sngl test --target cwin32 --opt arch=386 app.sngl
 stdout 'ok +6 tests, 0 failures'
 sngl test --platform=win32 app.sngl
 stdout 'ok +6 tests, 0 failures'
@@ -161,6 +161,12 @@ func testADateIsPicked(t test.Test, c main) {
     t.assert(c.day == null)
     t.assert(c.seen == "no day")
     t.assert(dayShown(c.status) == 0)
+}
+
+c.binary #cwin32 {
+    win32.app {
+        ui.window {}
+    }
 }
 -- peek.h --
 #include <windows.h>

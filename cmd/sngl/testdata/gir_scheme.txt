@@ -26,10 +26,12 @@ grep 'cgo\.GtkProgressBarPulse' own/main.go
 # wrapper.
 sngl test --platform=gtk4 --opt gir=Gtk-4.0.gir level.sngl
 stdout 'ok   1 tests, 0 failures'
-sngl test --platform=gtk4 --language=c --opt gir=Gtk-4.0.gir level.sngl
+sngl test --target cgtk4 --opt gir=Gtk-4.0.gir level.sngl
 stdout 'ok   1 tests, 0 failures'
 
 -- level.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import gtk "gir:Gtk-4.0"
 import test "sngl:test"
 import ui "sngl:ui"
@@ -49,6 +51,12 @@ func testLevel(t test.Test, c meter) {
 
 ui.window {
     meter
+}
+
+c.binary #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
 }
 -- Gtk-4.0.gir --
 <?xml version="1.0"?>

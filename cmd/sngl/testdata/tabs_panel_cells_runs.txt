@@ -20,13 +20,15 @@ stdout '^ok +1 tests, 0 failures$'
 sngl test --platform=gtk4 app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
 sngl test --platform=android app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
 -- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import async "sngl:async"
 import test "sngl:test"
 import ui "sngl:ui"
@@ -70,6 +72,12 @@ func testACardInAPanelIsItsCopy(t test.Test, c shelf) {
 ui.window {
     shelf()
 }
+
+c.binary #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
+}
 -- testrun/android/kotlin/app.sngl/shelf/1 --
 sha256:a3e4035cc6de212503671384bda6c56b
 {
@@ -101,7 +109,7 @@ sha256:3ea761bc1b35b1f390413ab2dc6bf94b
   ]
 }
 -- testrun/gtk4/c/app.sngl/shelf/1 --
-sha256:c5c3baeb449eb9d592030dd6d0f1c4bd
+sha256:5bb03b08c079d97f2f60e1c7e99c9713
 {
   "results": [
     {

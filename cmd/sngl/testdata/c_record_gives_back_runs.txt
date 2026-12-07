@@ -25,22 +25,24 @@
 
 [!gtk4] skip 'gtk4 needs its development libraries to build'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
 
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout 'ok +1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=c anchor.sngl
+sngl test --target cgtk4 anchor.sngl
 stdout 'ok +1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=c closure.sngl
+sngl test --target cgtk4 closure.sngl
 stdout 'ok +2 tests, 0 failures'
 
-sngl test --platform=win32 --language=c closure.sngl
+sngl test --target cwin32 closure.sngl
 stdout 'ok +2 tests, 0 failures'
 
 -- app.sngl --
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import c "sngl:language/c"
 import test "sngl:test"
 import ui "sngl:ui"
@@ -84,7 +86,20 @@ func testARebuiltListKeepsNoMore(t test.Test, r rows) {
 ui.window(title="t") {
     rows
 }
+
+c.binary #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
+}
+
+c.binary #cwin32 {
+    win32.app {
+        ui.window {}
+    }
+}
 -- anchor.sngl --
+import gtk4 "sngl:platform/gtk4"
 import c "sngl:language/c"
 import test "sngl:test"
 import ui "sngl:ui"
@@ -134,6 +149,12 @@ func testARebuiltListKeepsNoMoreLabels(t test.Test, r rows) {
 ui.window(title="t") {
     rows
 }
+
+c.binary #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
+}
 -- count.h --
 #include <stdint.h>
 
@@ -173,6 +194,8 @@ int64_t labels_alive(void) {
     return alive;
 }
 -- closure.sngl --
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import c "sngl:language/c"
 import test "sngl:test"
 import ui "sngl:ui"
@@ -231,8 +254,20 @@ func testAReplacedClosureGivesBackWhatItCaptured(t test.Test, r rows) {
 ui.window(title="t") {
     rows
 }
+
+c.binary #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
+}
+
+c.binary #cwin32 {
+    win32.app {
+        ui.window {}
+    }
+}
 -- testrun/gtk4/c/anchor.sngl/rows/1 --
-sha256:ead5555351258aa9b08470ac605c5568
+sha256:e639c68885a1222dc9051559b4b9bc3d
 {
   "results": [
     {
@@ -242,7 +277,7 @@ sha256:ead5555351258aa9b08470ac605c5568
   ]
 }
 -- testrun/gtk4/c/app.sngl/rows/1 --
-sha256:49c864d1430a43bf5c0485d33f9c59f3
+sha256:3c830accd544a49575bf0e16c2892621
 {
   "results": [
     {
@@ -252,7 +287,7 @@ sha256:49c864d1430a43bf5c0485d33f9c59f3
   ]
 }
 -- testrun/gtk4/c/closure.sngl/rows/1 --
-sha256:23c3a497fe7c439fd5716b59dace3d31
+sha256:041cd5dafc0ced9c2d013b202489e2a4
 {
   "results": [
     {

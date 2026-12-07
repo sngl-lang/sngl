@@ -25,11 +25,11 @@ sngl test --platform=fyne app.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=gtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=win32 app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=android app.sngl
 stdout 'ok +1 tests, 0 failures'
@@ -44,16 +44,19 @@ sngl test --platform=fyne bound.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=gtk4 bound.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=c bound.sngl
+sngl test --target cgtk4 bound.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=win32 bound.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=c bound.sngl
+sngl test --target cwin32 bound.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=android bound.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import test "sngl:test"
 
@@ -76,7 +79,22 @@ func testRead(t test.Test, c reader) {
     t.assert(c.out.value == "b1")
     t.assert(c.bar.text == "b1")
 }
+
+c.binary #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
+}
+
+c.binary #cwin32 {
+    win32.app {
+        ui.window {}
+    }
+}
 -- bound.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import test "sngl:test"
 
@@ -97,6 +115,18 @@ func testRead(t test.Test, c form) {
     t.assert(c.out.value == "x")
     c.set.click()
     t.assert(c.out.value == "y")
+}
+
+c.binary #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
+}
+
+c.binary #cwin32 {
+    win32.app {
+        ui.window {}
+    }
 }
 -- testrun/android/kotlin/app.sngl/reader/1 --
 sha256:cae2414b85ed18562e532c4c1efbe17d
@@ -159,7 +189,7 @@ sha256:9cb594d65a49adbaf6b346304f236903
   ]
 }
 -- testrun/gtk4/c/app.sngl/reader/1 --
-sha256:a4648b5841c0a5d360cb17eb4a1d35c8
+sha256:125c85099f5757a1f852ce07fe18acb0
 {
   "results": [
     {

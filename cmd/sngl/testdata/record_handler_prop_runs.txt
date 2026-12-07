@@ -22,15 +22,18 @@ stdout 'ok   2 tests, 0 failures'
 sngl test --platform=android app.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout 'ok   2 tests, 0 failures'
 sngl test --platform=win32 app.sngl
 stdout 'ok   2 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import "sngl:test"
 
@@ -76,6 +79,18 @@ func testAnEntryOfTheUpdatedListUpdatesItAgain(t test.Test, c app) {
     t.assert(c.language == "de")
     t.assert(c.p.summary.value == "en fr [de]")
 }
+
+c.binary #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
+}
+
+c.binary #cwin32 {
+    win32.app {
+        ui.window {}
+    }
+}
 -- testrun/android/kotlin/app.sngl/app/1 --
 sha256:2d4ab889ee0ca5eb69e6b6e2d0077ff0
 {
@@ -119,7 +134,7 @@ sha256:596fedb7a27ea73fcfcc9c68fb5d3dc0
   ]
 }
 -- testrun/gtk4/c/app.sngl/app/1 --
-sha256:10fadca9857d68c2c6c903355ca5cc84
+sha256:1fd4259b6b5949cc9be2e8272bdfb301
 {
   "results": [
     {

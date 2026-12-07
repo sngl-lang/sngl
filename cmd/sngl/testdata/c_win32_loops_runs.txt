@@ -7,7 +7,7 @@
 # makes is null.
 
 env SNGL_UPDATE_SNAPSHOTS=1
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout 'ok +2 tests, 0 failures'
 exists app.sngl.snapshots/dropped.png
 
@@ -15,7 +15,7 @@ exists app.sngl.snapshots/dropped.png
 # platform's #[gen.protocol(contents)] makes, which the component's other
 # top nodes go into in the order written.
 
-sngl test --platform=win32 --language=c top.sngl
+sngl test --target cwin32 top.sngl
 stdout 'ok +1 tests, 0 failures'
 
 # Three controls a copy, an input's value an effect writes: the effect's
@@ -23,27 +23,27 @@ stdout 'ok +1 tests, 0 failures'
 # package var beside the slot's local, and each copy's handler still reads
 # its own.
 
-sngl test --platform=win32 --language=c rows.sngl
+sngl test --target cwin32 rows.sngl
 stdout 'ok +2 tests, 0 failures'
 
 # A method of a nested component the test calls through its instance is
 # handed no receiver: its state is the program's.
 
-sngl test --platform=win32 --language=c nested.sngl
+sngl test --target cwin32 nested.sngl
 stdout 'ok +3 tests, 0 failures'
 
 # A copy's own method, called from its view and from a var's initializer,
 # is a function of the package's handed the record: the var it initializes
 # is set once the record holds what the method reads.
 
-sngl test --platform=win32 --language=c methods.sngl
+sngl test --target cwin32 methods.sngl
 stdout 'ok +1 tests, 0 failures'
 
 # A sngl:seq sequence held or passed is the list of what it counts, which is
 # what C holds an iter[T] as; one a loop walks where it is written is counted
 # and never built.
 
-sngl test --platform=win32 --language=c seq.sngl
+sngl test --target cwin32 seq.sngl
 stdout 'ok +1 tests, 0 failures'
 
 # The same programs in Go, which calls the runtime through the wrappers
@@ -66,6 +66,8 @@ sngl test --platform=win32 methods.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import ui "sngl:ui"
 import test "sngl:test"
 
@@ -101,7 +103,14 @@ func testARenderReplacesTheCopies(t test.Test, c main) {
     t.snapshot("dropped")
 }
 
+c.binary #cwin32 {
+    win32.app {
+        ui.window {}
+    }
+}
 -- top.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import . "sngl:ui"
 import . "sngl:test"
 
@@ -119,7 +128,14 @@ func testClickInLoop(t Test, c main) {
     t.assert(c.seen == "ba")
 }
 
+c.binary #cwin32 {
+    win32.app {
+        window {}
+    }
+}
 -- rows.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import . "sngl:ui"
 import . "sngl:test"
 
@@ -160,7 +176,14 @@ window {
     main
 }
 
+c.binary #cwin32 {
+    win32.app {
+        window {}
+    }
+}
 -- nested.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import . "sngl:ui"
 import . "sngl:test"
 
@@ -213,7 +236,15 @@ func testOneCopyOfALoopInANestedComponent(t Test, c main) {
 window {
     main
 }
+
+c.binary #cwin32 {
+    win32.app {
+        window {}
+    }
+}
 -- seq.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import ui "sngl:ui"
 import test "sngl:test"
 import seq "sngl:seq"
@@ -246,7 +277,15 @@ func testHeldAndPassed(t test.Test, c main) {
 ui.window {
     main()
 }
+
+c.binary #cwin32 {
+    win32.app {
+        ui.window {}
+    }
+}
 -- methods.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import test "sngl:test"
 import ui "sngl:ui"
 
@@ -274,6 +313,12 @@ ui.window {
 
 func testAMethodReadsItsCopy(t test.Test, c main) {
     t.assert(c.r[1].shown == "<")
+}
+
+c.binary #cwin32 {
+    win32.app {
+        ui.window {}
+    }
 }
 -- testrun/win32/c/app.sngl/main/1 --
 sha256:56195abe1cbfac32950c3bc7000f3589

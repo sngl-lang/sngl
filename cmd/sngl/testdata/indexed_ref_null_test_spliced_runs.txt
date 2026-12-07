@@ -19,10 +19,10 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=gtk4 app.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout 'ok   1 tests, 0 failures'
 
 sngl test --platform=win32 app.sngl
@@ -32,6 +32,9 @@ sngl test --platform=android app.sngl
 stdout 'ok   1 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import . "sngl:ui"
 import . "sngl:test"
 
@@ -167,6 +170,18 @@ func testSplicedCopies(t Test, c main) {
 window {
     main
 }
+
+c.binary #cgtk4 {
+    gtk4.app {
+        window {}
+    }
+}
+
+c.binary #cwin32 {
+    win32.app {
+        window {}
+    }
+}
 -- testrun/android/kotlin/app.sngl/main/1 --
 sha256:d5f0c7b70e67e21edda30ee6d47e2803
 {
@@ -198,7 +213,7 @@ sha256:1dc42c1cd09d729d7f29c03bb111754e
   ]
 }
 -- testrun/gtk4/c/app.sngl/main/1 --
-sha256:924f34b964fd0510c5da26079fca8e3d
+sha256:acb6d5e31330116df139b2aead6de839
 {
   "results": [
     {

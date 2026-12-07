@@ -18,12 +18,12 @@
 # directly.
 
 env SNGL_UPDATE_SNAPSHOTS=1
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout 'ok +9 tests, 0 failures'
 exists app.sngl.snapshots/painted.png
 
 env SNGL_UPDATE_SNAPSHOTS=
-sngl test --platform=win32 --language=c --opt arch=386 app.sngl
+sngl test --target cwin32 --opt arch=386 app.sngl
 stdout 'ok +9 tests, 0 failures'
 sngl test --platform=win32 app.sngl
 stdout 'ok +9 tests, 0 failures'
@@ -33,6 +33,7 @@ sngl test --platform=win32 --opt cgo=direct app.sngl
 stdout 'ok +9 tests, 0 failures'
 
 -- app.sngl --
+import win32 "sngl:platform/win32"
 import ui "sngl:ui"
 import c "sngl:language/c"
 import test "sngl:test"
@@ -215,6 +216,12 @@ func testDraws(t test.Test, c main) {
     t.wait(func() => false, 50)
     t.snapshot("painted")
     t.assert(dpiChanged(c.status, 144, "ink") == "top 292x366 text 280xL")
+}
+
+c.binary #cwin32 {
+    win32.app {
+        ui.window {}
+    }
 }
 -- peek.h --
 #include <windows.h>

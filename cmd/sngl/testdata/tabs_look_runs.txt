@@ -33,7 +33,7 @@ cmp app.sngl.snapshots/second.png app.sngl.snapshots/written.png
 cmp app.sngl.snapshots/without.png app.sngl.snapshots/gone.png
 
 env SNGL_UPDATE_SNAPSHOTS=
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout 'ok   4 tests, 0 failures'
 env SNGL_UPDATE_SNAPSHOTS=1
 
@@ -62,6 +62,8 @@ grep 'One.* +Two +.*Off' app.sngl.snapshots/pills.ansi
 ! grep '[╭│]' app.sngl.snapshots/pills.ansi
 
 -- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import test "sngl:test"
 import ui "sngl:ui"
 
@@ -154,6 +156,12 @@ output {
         bubbletea
         fyne
         gtk4
+    }
+}
+
+c.binary #cgtk4 {
+    gtk4.app {
+        ui.window {}
     }
 }
 -- testrun/bubbletea/go/app.sngl/grows/1 --

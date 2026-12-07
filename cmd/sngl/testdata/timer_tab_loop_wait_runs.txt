@@ -39,13 +39,15 @@ stdout '^ok +2 tests, 0 failures$'
 sngl test --platform=gtk4 app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
 sngl test --platform=android app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
 -- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import . "sngl:test"
 import time "sngl:time"
 import ui "sngl:ui"
@@ -92,6 +94,12 @@ func testAStatefulTimerInATabsLoopTicks(t Test, c main) {
 
 ui.window {
     main
+}
+
+c.binary #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
 sha256:8af6015a80e9dc230ac3e4eba4fd279f

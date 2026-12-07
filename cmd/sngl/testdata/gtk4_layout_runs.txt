@@ -14,7 +14,7 @@
 # - a component's growing root grows in the column its instance is in, as
 #   CSS's display: contents places it.
 env SNGL_UPDATE_SNAPSHOTS=1
-sngl test --platform=gtk4 --language=c flex.sngl
+sngl test --target cgtk4 flex.sngl
 stdout 'ok +1 tests, 0 failures'
 env SNGL_UPDATE_SNAPSHOTS=
 sngl test --platform=gtk4 flex.sngl
@@ -25,13 +25,15 @@ stdout 'ok +1 tests, 0 failures'
 # picture is nothing, so a scroll whose text alone overflowed it drew no
 # picture at all.
 env SNGL_UPDATE_SNAPSHOTS=1
-sngl test --platform=gtk4 --language=c pictures.sngl
+sngl test --target cgtk4 pictures.sngl
 stdout 'ok +1 tests, 0 failures'
 env SNGL_UPDATE_SNAPSHOTS=
 sngl test --platform=gtk4 pictures.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- flex.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import test "sngl:test"
 import ui "sngl:ui"
 
@@ -89,7 +91,15 @@ ui.window(title="t") {
 func testFlex(t test.Test, c main) {
     t.snapshot("flex")
 }
+
+c.binary #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
+}
 -- pictures.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import draw "sngl:ui/draw"
 import seq "sngl:seq"
 import test "sngl:test"
@@ -119,6 +129,12 @@ func testPictures(t test.Test, c pictures) {
 ui.window(title="t") {
     pictures()
 }
+
+c.binary #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
+}
 -- testrun/gtk4/c/flex.sngl/main/1 --
 sha256:c8eb8255cfb6acdeb6446cc907a11060
 {
@@ -133,7 +149,7 @@ sha256:c8eb8255cfb6acdeb6446cc907a11060
   }
 }
 -- testrun/gtk4/c/pictures.sngl/pictures/1 --
-sha256:a13e84d6f12818a26f2dcd8a24840c07
+sha256:b7c1b0685a4b611363648aced89a0ef3
 {
   "results": [
     {
@@ -156,7 +172,7 @@ sha256:c9a57c3ffe5ccaa7d9ccaa30ee06548f
   ]
 }
 -- testrun/gtk4/go/pictures.sngl/pictures/1 --
-sha256:a5a8f368d9c4b1bc76220a200632ba29
+sha256:dc60a6dc41c933f14e38526bacdaa473
 {
   "results": [
     {

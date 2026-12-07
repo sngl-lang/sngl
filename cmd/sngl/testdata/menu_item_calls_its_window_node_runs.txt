@@ -27,13 +27,15 @@ stdout '1 tests, 0 failures'
 sngl test --platform=gtk4 app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout '1 tests, 0 failures'
 
 sngl test --platform=android app.sngl
 stdout '1 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import async "sngl:async"
 import test "sngl:test"
 import ui "sngl:ui"
@@ -81,6 +83,12 @@ func testAMenuReachesItsNode(t test.Test, c shell) {
     c.app.main.menu[0].select()
     c.app.main.menu[0].children[0].select()
     t.assert(c.app.main.menu[0].children[0].checked)
+}
+
+c.binary #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
 }
 -- testrun/android/kotlin/app.sngl/shell/1 --
 sha256:e791cf5c37e9dce737ec5b576ca02c9a

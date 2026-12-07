@@ -22,12 +22,14 @@ sngl test --platform=fyne app.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=gtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=android app.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import "sngl:test"
 import ui "sngl:ui"
 
@@ -56,6 +58,12 @@ func testAPickInAMenuShownLaterRuns(t test.Test, c app) {
 }
 
 app()
+
+c.binary #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
+}
 -- testrun/android/kotlin/app.sngl/app/1 --
 sha256:d55f303b34a74f4250e845711ec039b2
 {
@@ -87,7 +95,7 @@ sha256:ce40967342ab8841ac518fd897d4b894
   ]
 }
 -- testrun/gtk4/c/app.sngl/app/1 --
-sha256:5be0865e0492537e6c370e8c1068443b
+sha256:4c40b4276fa9a2ed793958c5bbf278d2
 {
   "results": [
     {

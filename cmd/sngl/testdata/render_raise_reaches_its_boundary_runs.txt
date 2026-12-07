@@ -27,10 +27,10 @@ stdout '^ok +5 tests, 0 failures$'
 sngl test --platform=android app.sngl
 stdout '^ok +5 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout '^ok +5 tests, 0 failures$'
 
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout '^ok +5 tests, 0 failures$'
 sngl test --platform=win32 app.sngl
 stdout '^ok +5 tests, 0 failures$'
@@ -59,12 +59,15 @@ stdout '^ok +1 tests, 0 failures$'
 sngl test --platform=android card.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=win32 --language=c card.sngl
+sngl test --target cwin32 card.sngl
 stdout '^ok +1 tests, 0 failures$'
 sngl test --platform=win32 card.sngl
 stdout '^ok +1 tests, 0 failures$'
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import . "sngl:test"
 import ui "sngl:ui"
 
@@ -161,7 +164,21 @@ func testTheFallbackStands(t Test, c fallback) {
 ui.window {
     split
 }
+
+c.binary #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
+}
+
+c.binary #cwin32 {
+    win32.app {
+        ui.window {}
+    }
+}
 -- card.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import . "sngl:test"
 import ui "sngl:ui"
 
@@ -196,6 +213,12 @@ func testAHandlerUpdatesANodeUnderItsBoundary(t Test, c cards) {
 
 ui.window {
     cards
+}
+
+c.binary #cwin32 {
+    win32.app {
+        ui.window {}
+    }
 }
 -- testrun/android/kotlin/app.sngl/fallback/1 --
 sha256:e42d9e4409c97bc5e74ba416b44a83b6
@@ -342,7 +365,7 @@ sha256:df3bf5e5df86767b6321a175e0b69ded
   ]
 }
 -- testrun/gtk4/c/app.sngl/fallback/1 --
-sha256:3286b3211476587ac82d1c4eafc7b96d
+sha256:b2f89d816d3c5612f8c3262d72ce75c3
 {
   "results": [
     {
@@ -362,7 +385,7 @@ sha256:9efbbd7d6e741931b500595dccc3b009
   ]
 }
 -- testrun/gtk4/c/app.sngl/split/1 --
-sha256:cf284b6b78adc6b04365109d410995d3
+sha256:1f5e215d85487a719cb6c8418d54bad6
 {
   "results": [
     {

@@ -21,13 +21,16 @@ stdout '3 tests, 0 failures'
 sngl test --platform=android app.sngl
 stdout '3 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout '3 tests, 0 failures'
 
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout '3 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import async "sngl:async"
 import http "sngl:http"
 import test "sngl:test"
@@ -72,6 +75,18 @@ func testTheNetworkIsReachedWhenTheTestSaysSo(t test.Test, c page) {
 
 ui.window {
     page()
+}
+
+c.binary #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
+}
+
+c.binary #cwin32 {
+    win32.app {
+        ui.window {}
+    }
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
 sha256:395e113747f550f0129333c070e378f1

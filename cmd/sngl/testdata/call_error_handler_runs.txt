@@ -49,16 +49,18 @@ stdout '1 tests, 0 failures'
 
 # In C, a handler's own body inlined where the call is, its return a goto past
 # it; a component's func a test reaches is boxed once (lower's walkPackage).
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=c boundary.sngl
+sngl test --target cgtk4 boundary.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=c return.sngl
+sngl test --target cgtk4 return.sngl
 stdout '1 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import . "sngl:ui"
 import . "sngl:test"
 
@@ -110,7 +112,15 @@ func testEachCallCatchesItsOwnRaise(t Test, c main) {
 window {
     main
 }
+
+c.binary #cgtk4 {
+    gtk4.app {
+        window {}
+    }
+}
 -- boundary.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import . "sngl:ui"
 import . "sngl:test"
 
@@ -150,7 +160,15 @@ func testBoundaryAndLambdaCatch(t Test, c main) {
 window {
     main
 }
+
+c.binary #cgtk4 {
+    gtk4.app {
+        window {}
+    }
+}
 -- return.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import . "sngl:ui"
 import . "sngl:test"
 
@@ -198,6 +216,11 @@ window {
     main
 }
 
+c.binary #cgtk4 {
+    gtk4.app {
+        window {}
+    }
+}
 -- testrun/fyne/go/boundary.sngl/main/1 --
 sha256:ede15b710b1af8f79ea09beb757c0419
 {
@@ -209,7 +232,7 @@ sha256:ede15b710b1af8f79ea09beb757c0419
   ]
 }
 -- testrun/gtk4/c/app.sngl/main/1 --
-sha256:89a1f57a4568cb5a54bed762ee2d26f8
+sha256:2380138738998d636b88037e4c8fa51b
 {
   "results": [
     {
@@ -219,7 +242,7 @@ sha256:89a1f57a4568cb5a54bed762ee2d26f8
   ]
 }
 -- testrun/gtk4/c/boundary.sngl/main/1 --
-sha256:a11fcff2705ef77fb4f61170f6933fa9
+sha256:39855b88a0a3e8fc9e642fd9c1af9fd8
 {
   "results": [
     {
@@ -229,7 +252,7 @@ sha256:a11fcff2705ef77fb4f61170f6933fa9
   ]
 }
 -- testrun/gtk4/c/return.sngl/main/1 --
-sha256:084138638b408c473f43b436da9d0032
+sha256:78eee034a640f521f990713c32312ecc
 {
   "results": [
     {
