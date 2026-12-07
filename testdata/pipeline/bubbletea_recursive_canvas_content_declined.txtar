@@ -1,0 +1,40 @@
+A canvas handed to a recursive component is drawn once per level, and
+bubbletea keeps one surface per canvas the view's walk reaches: it is
+declined at the canvas.
+
+declines: main.sngl:28:24: a canvas handed to the recursive component
+
+-- main.sngl --
+import ui "sngl:ui"
+import draw "sngl:ui/draw"
+
+output {
+    go {
+        bubbletea
+    }
+}
+
+component tower(n int, content list[component ui.node]) ui.node {
+    ui.vbox {
+        content {}
+        if n > 0 {
+            tower(n=n - 1) {
+                component content {
+                    content {}
+                }
+            }
+        }
+    }
+}
+
+ui.window {
+    var depth = 2
+
+    tower(n=depth) {
+        component content {
+            draw.canvas(width=20px, height=10px) {
+                draw.circle(cx=5.0, cy=5.0, r=3.0)
+            }
+        }
+    }
+}

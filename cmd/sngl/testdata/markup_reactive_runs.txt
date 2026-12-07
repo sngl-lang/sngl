@@ -117,7 +117,7 @@ window {
     main
 }
 -- testrun/fyne/go/list.sngl/main/1 --
-sha256:15f40f41123d9c74f6e0243f10961ba4
+sha256:fa0b8237041b760746b9ca6579d37d67
 {
   "results": [
     {
@@ -137,7 +137,7 @@ sha256:d2697532987bb6275dc36f9bf8a2a641
   ]
 }
 -- testrun/fyne/go/tasks.sngl/main/1 --
-sha256:2ca6434acf3242b3bb8a7d60e2d2a581
+sha256:cd6a3862419af335d0905da3d2573c82
 {
   "results": [
     {
@@ -157,7 +157,7 @@ sha256:bfd5004736d7f81e85132a6b7fa7dbf6
   ]
 }
 -- testrun/gtk4/go/para.sngl/main/1 --
-sha256:b793c8d42cf945c79398dd7672eeab86
+sha256:b53c00d7695c75de80b42b11191ffd82
 {
   "results": [
     {

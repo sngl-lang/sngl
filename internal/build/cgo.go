@@ -1,14 +1,12 @@
 package build
 
 import (
-	"fmt"
-
 	"duckfam.us/sngl/codegen"
 	"duckfam.us/sngl/ir"
 )
 
-// The values of the Go language's `cgo` option (sngl:language/go): how a Go
-// build calls a `#[c.native]` declaration.
+// The members of sngl:language/go's Cgo, the `cgo` option: how a Go build
+// calls a `#[c.native]` declaration.
 const (
 	// CgoWrapper calls the Go wrapper `sngl tool cgogen` marks beside a
 	// declaration, and the declaration directly where it has none.
@@ -25,21 +23,16 @@ const (
 // imports, whatever wrapper it has: lowering converts its arguments, the
 // program writes `import "C"` and the C its package ships is compiled beside
 // it. Under "purego" nothing is converted to C: the program hands purego Go's
-// own values.
-func ApplyCgo(pkg *ir.Package, target Target) error {
+// own values. The option is an enum, so the check and the command line have
+// refused every other value.
+func ApplyCgo(pkg *ir.Package, target Target) {
 	if target.Lang != "go" {
-		return nil
+		return
 	}
-	mode := codegen.OptionString(target.Options, "cgo")
-	switch mode {
-	case "", CgoWrapper:
-		return nil
+	switch codegen.OptionString(target.Options, "cgo") {
 	case CgoDirect:
 		pkg.CCalls = ir.CCallsDirect
-		return nil
 	case CgoPurego:
 		pkg.CCalls = ir.CCallsPurego
-		return nil
 	}
-	return fmt.Errorf("cgo=%q: Go calls C %q, %q or %q", mode, CgoWrapper, CgoDirect, CgoPurego)
 }

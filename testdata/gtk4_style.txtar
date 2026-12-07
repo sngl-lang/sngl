@@ -63,6 +63,7 @@ import (
 	"duckfam.us/sngl/lib/platform/gtk4/cgo"
 	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fmt"
+	"image/color"
 	"os"
 	"runtime"
 	"slices"
@@ -285,7 +286,7 @@ type Style struct {
 	Left           *Measurement
 	Right          *Measurement
 	ZIndex         *int
-	Color          *snglcolor.Color
+	Color          *color.NRGBA
 	FontSize       *Measurement
 	FontFamily     string
 	FontWeight     string
@@ -293,9 +294,9 @@ type Style struct {
 	TextAlign      string
 	MaxLines       *int
 	WhiteSpace     string
-	Background     *snglcolor.Color
+	Background     *color.NRGBA
 	BorderRadius   *Measurement
-	BorderColor    *snglcolor.Color
+	BorderColor    *color.NRGBA
 	BorderWidth    *Measurement
 	Border         string
 	BorderBottom   string
@@ -3526,12 +3527,12 @@ func Length(m__r3 *Measurement) string {
 	return __lt59
 }
 
-func CssColor(c *snglcolor.Color) string {
+func CssColor(c *color.NRGBA) string {
 	var __lt60 string
 	if c == nil {
 		__lt60 = ""
 	} else {
-		__lt60 = (*(c)).Hex()
+		__lt60 = snglcolor.Hex((*(c)))
 	}
 	return __lt60
 }
@@ -4178,7 +4179,7 @@ func __renderSlot0(parent cgo.Widget) {
 							return nil
 						}()
 						Cell__set_value(__n6, s.Elem)
-						Cell__set_style(__n6, Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "italic", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(snglcolor.Color{R: 221, G: 221, A: 255}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"})
+						Cell__set_style(__n6, Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "italic", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(color.NRGBA{R: 221, G: 221, A: 255}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"})
 					} else {
 						if func() bool { _, __ok := m.__inst1_live[__key2]; return __ok }() {
 							Cell__destroy(func() *Cell__inst {
@@ -4188,7 +4189,7 @@ func __renderSlot0(parent cgo.Widget) {
 								return nil
 							}())
 						}
-						__n6__made := Cell__new(s.Elem, Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "italic", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(snglcolor.Color{R: 221, G: 221, A: 255}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"})
+						__n6__made := Cell__new(s.Elem, Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "italic", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(color.NRGBA{R: 221, G: 221, A: 255}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"})
 						__n6 = __n6__made
 					}
 					__inst1_next[__key2] = __n6
@@ -4231,20 +4232,20 @@ func __n1_visible_handler(__visible bool) {
 
 func __n9_clicked_handler() {
 	m.on = !m.on
-	var __lt80 snglcolor.Color
+	var __lt80 color.NRGBA
 	if m.on {
-		__lt80 = snglcolor.Color{R: 204, A: 255}
+		__lt80 = color.NRGBA{R: 204, A: 255}
 	} else {
-		__lt80 = snglcolor.Color{B: 204, A: 255}
+		__lt80 = color.NRGBA{B: 204, A: 255}
 	}
 	_applyLook(m.__n2, LookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(__lt80), FontSize: snglSome(Measurement{Px: 28}), FontWeight: "bold", FontStyle: "unset", TextAlign: "center", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
-	var __lt81 snglcolor.Color
+	var __lt81 color.NRGBA
 	if m.on {
-		__lt81 = snglcolor.Color{R: 255, A: 255}
+		__lt81 = color.NRGBA{R: 255, A: 255}
 	} else {
-		__lt81 = snglcolor.Color{G: 170, A: 255}
+		__lt81 = color.NRGBA{G: 170, A: 255}
 	}
-	_applyLook(m.__n3, LookOf(Style{PaddingX: snglSome(Measurement{Px: 8}), PaddingY: snglSome(Measurement{Px: 2}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(snglcolor.Color{R: 255, G: 255, B: 255, A: 255}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(__lt81), BorderRadius: snglSome(Measurement{Px: 12}), BorderStyle: "unset", Display: "inlineBlock", ListStyleType: "unset"}))
+	_applyLook(m.__n3, LookOf(Style{PaddingX: snglSome(Measurement{Px: 8}), PaddingY: snglSome(Measurement{Px: 2}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 255, G: 255, B: 255, A: 255}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(__lt81), BorderRadius: snglSome(Measurement{Px: 12}), BorderStyle: "unset", Display: "inlineBlock", ListStyleType: "unset"}))
 	m.held = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontSize: snglSome(Measurement{Em: 1}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
 	_applyLook(m.__n4, LookOf(m.held))
 }
@@ -4280,7 +4281,7 @@ func Cell__destroy(__self *Cell__inst) {
 func snglInit() {
 	m = &snglState{}
 	m.on = false
-	m.held = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(snglcolor.Color{R: 170, A: 255}), FontSize: snglSome(Measurement{Px: 20}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
+	m.held = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 170, A: 255}), FontSize: snglSome(Measurement{Px: 20}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
 	m.names = []string{"a", "b"}
 	m.picture__inst0 = LoadPicture("https://example.com/dot.png")
 	m.visible__inst0 = true
@@ -4311,25 +4312,25 @@ func snglBuild() {
 	m.__n8 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
 	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(m.__n8)), cgo.CGtkOrientation(1))
 	_applyLook(m.__n8, Look{Css: "padding-top: 16px; padding-right: 16px; padding-bottom: 16px; padding-left: 16px; ", Spaced: true, Spacing: 12})
-	var __lt78 snglcolor.Color
+	var __lt78 color.NRGBA
 	if m.on {
-		__lt78 = snglcolor.Color{R: 204, A: 255}
+		__lt78 = color.NRGBA{R: 204, A: 255}
 	} else {
-		__lt78 = snglcolor.Color{B: 204, A: 255}
+		__lt78 = color.NRGBA{B: 204, A: 255}
 	}
 	m.__n2 = _rtTextNew()
 	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n2)), "title")
 	_applyLook(m.__n2, LookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(__lt78), FontSize: snglSome(Measurement{Px: 28}), FontWeight: "bold", FontStyle: "unset", TextAlign: "center", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
 	_rtBoxAppend(m.__n8, m.__n2)
-	var __lt79 snglcolor.Color
+	var __lt79 color.NRGBA
 	if m.on {
-		__lt79 = snglcolor.Color{R: 255, A: 255}
+		__lt79 = color.NRGBA{R: 255, A: 255}
 	} else {
-		__lt79 = snglcolor.Color{G: 170, A: 255}
+		__lt79 = color.NRGBA{G: 170, A: 255}
 	}
 	m.__n3 = _rtTextNew()
 	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n3)), "badge")
-	_applyLook(m.__n3, LookOf(Style{PaddingX: snglSome(Measurement{Px: 8}), PaddingY: snglSome(Measurement{Px: 2}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(snglcolor.Color{R: 255, G: 255, B: 255, A: 255}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(__lt79), BorderRadius: snglSome(Measurement{Px: 12}), BorderStyle: "unset", Display: "inlineBlock", ListStyleType: "unset"}))
+	_applyLook(m.__n3, LookOf(Style{PaddingX: snglSome(Measurement{Px: 8}), PaddingY: snglSome(Measurement{Px: 2}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 255, G: 255, B: 255, A: 255}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(__lt79), BorderRadius: snglSome(Measurement{Px: 12}), BorderStyle: "unset", Display: "inlineBlock", ListStyleType: "unset"}))
 	_rtBoxAppend(m.__n8, m.__n3)
 	m.__n4 = _rtTextNew()
 	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n4)), "held")
@@ -4422,4 +4423,4 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/gtk4 --
-pass sha256:2d8b11fdcaf9be7b789b503b761e7dac
+pass sha256:a13ba5f4b15cc9793f280e232a0ecf57

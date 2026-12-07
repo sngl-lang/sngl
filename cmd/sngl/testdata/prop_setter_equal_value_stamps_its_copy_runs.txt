@@ -104,7 +104,7 @@ sha256:b63cd625824df882c522296d7accd328
   ]
 }
 -- testrun/win32/c/app.sngl/page/1 --
-sha256:ecf34e5027f9647f2ae016f4af52fefb
+sha256:cabc9c491837e6e42ac576532c1ab559
 {
   "results": [
     {
@@ -114,7 +114,7 @@ sha256:ecf34e5027f9647f2ae016f4af52fefb
   ]
 }
 -- testrun/win32/go/app.sngl/page/1 --
-sha256:1fe10beca9c474a7d9d21c3697f3f2e2
+sha256:3f2c3fa582074de6e1c7922fc77a76a8
 {
   "results": [
     {

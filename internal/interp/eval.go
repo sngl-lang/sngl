@@ -2887,7 +2887,15 @@ func (env *Env) runUserFunc(fn *ir.Func, args []any) (any, error) {
 	if ir.ReceiverOutsideParams(fn) && len(args) == len(params)+1 {
 		params = append([]*ir.Param{fn.RecvParam}, params...)
 	}
-	for {
+	// A tail call is a turn of this loop rather than a frame, so the call
+	// depth never bounds it: isEven(4) calling isOdd(n - 8) and back ran
+	// forever. It is held to the bound a loop is held to, for the same
+	// reason (maxLoopIterations).
+	limit := env.iterationLimit()
+	for calls := 0; ; calls++ {
+		if calls >= limit {
+			return nil, fmt.Errorf("%s: tail calls ran %d times without returning", fn.Name, calls)
+		}
 		// Each call has a scope of its own for its parameters and locals,
 		// which a closure it makes keeps after it returns, so a function
 		// value that captured a local reads and writes it for as long as

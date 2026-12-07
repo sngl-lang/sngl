@@ -1,0 +1,15 @@
+// A go.native path is what the generated file imports, so it is one Go
+// accepts. A byte that is not UTF-8 reached main.go's import block and failed
+// the build there.
+import go "sngl:language/go"
+
+const _pkg = "example.co\xb9/todo"
+
+#[go.native(_pkg, "todo.Fetch")] // ERROR(check) "malformed import path"
+func Fetch()
+
+#[go.native("example.com/a b", "ab.Run")] // ERROR(check) "malformed import path"
+func Run()
+
+#[go.native("fmt", "fmt.Sprint")]
+func Sprint(v string) string

@@ -1,0 +1,8 @@
+// A named struct's literal has fields, each named by a bare name. A field
+// written with anything else before its `=` -- a function literal, a string --
+// was kept as a field with no name and no value, which reached Go as `P{: nil}`.
+struct P {
+    t string
+}
+
+var a = P{func test="a"} // ERROR(parse) "a struct literal's field is named by a bare name"

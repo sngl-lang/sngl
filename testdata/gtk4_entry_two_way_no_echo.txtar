@@ -46,8 +46,8 @@ package main
 
 import (
 	"duckfam.us/sngl/lib/platform/gtk4/cgo"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fmt"
+	"image/color"
 	"os"
 	"runtime"
 	"slices"
@@ -93,6 +93,7 @@ type _classMeasure__result struct {
 
 type Search__inst struct {
 	Search              string
+	Edited__inst0       bool
 	__effect0_key       string
 	__effect0_live      []string
 	__effect0_desired   []string
@@ -112,8 +113,8 @@ type _NamedKey struct {
 }
 
 type Style struct {
-	Fill        snglcolor.Color
-	Stroke      snglcolor.Color
+	Fill        color.NRGBA
+	Stroke      color.NRGBA
 	StrokeWidth float64
 	LineCap     string
 	LineJoin    string
@@ -969,7 +970,7 @@ func _iconRefresh(box cgo.Widget) {
 	}
 }
 
-func Source(ctx cgo.CairoContext, c snglcolor.Color) {
+func Source(ctx cgo.CairoContext, c color.NRGBA) {
 	cgo.CairoSetSourceRgba(ctx, (float64(c.R) / 255.0), (float64(c.G) / 255.0), (float64(c.B) / 255.0), (float64(c.A) / 255.0))
 }
 
@@ -3256,7 +3257,7 @@ func __drawing0_paint_handler(ctx cgo.CairoContext) {
 	cgo.CairoSave(ctx)
 	cgo.CairoNewSubPath(ctx)
 	cgo.CairoArc(ctx, 5.0, 5.0, 2.0, 0.0, 6.283185307179586)
-	Paint(ctx, Style{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
+	Paint(ctx, Style{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
 	cgo.CairoRestore(ctx)
 }
 
@@ -3273,15 +3274,16 @@ func Search__new() *Search__inst {
 			if cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(e))) != __self.Search {
 				__self.Search = cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(e)))
 				cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(__self.__n0)), __self.Search)
+				__self.Edited__inst0 = true
 			}
 			Search__effects0_settle(__self)
 		}(__self.Box)
 	})
 	_rtSignalConnect(__self.Box, "activate", func() {
 		func(e cgo.Widget) {
-			__self.Search = cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(e)))
-			cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(__self.__n0)), __self.Search)
-			Search__effects0_settle(__self)
+			if __self.Edited__inst0 {
+				Search__commit__inst0(__self, cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(e))))
+			}
 		}(__self.Box)
 	})
 	_rtBoxAppend(__self.__n4, __self.Box)
@@ -3294,6 +3296,13 @@ func Search__new() *Search__inst {
 	Search__effects0_settle(__self)
 	__self.__root = __self.__n4
 	return __self
+}
+
+func Search__commit__inst0(this *Search__inst, v string) {
+	this.Search = v
+	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(this.__n0)), this.Search)
+	this.Edited__inst0 = false
+	Search__effects0_settle(this)
 }
 
 func Search__effect0_mount(__self *Search__inst) {
@@ -3444,4 +3453,4 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/gtk4 --
-pass sha256:52bcf3e98d526d6a9be29cb01d9f246d
+pass sha256:dafe619df83455b5d779e1ae47020441

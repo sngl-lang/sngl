@@ -254,6 +254,14 @@ window.__sngl_boot = () => {
     Object.assign($6, p);
     $6.dispatchEvent(Object.assign(new Event("change"), p));
   };
+  state.inputKeydown = (p) => {
+    Object.assign($6, p);
+    $6.dispatchEvent(Object.assign(new Event("keydown"), p));
+  };
+  state.inputBlur = (p) => {
+    Object.assign($6, p);
+    $6.dispatchEvent(Object.assign(new Event("blur"), p));
+  };
   state.selectChange = (p) => {
     Object.assign($10, p);
     $10.dispatchEvent(Object.assign(new Event("change"), p));
@@ -924,6 +932,17 @@ window.__sngl_boot = () => {
   function String(v) {
     return "" + v;
   }
+  function _snglMarkEdited(el) {
+    el.__snglEdited = true;
+  }
+  function _snglTakeEdit(el) {
+    const e = el.__snglEdited === true;
+    el.__snglEdited = false;
+    return e;
+  }
+  function _snglCommitEdit(el) {
+    if (el.__snglEdited === true) el.dispatchEvent(new Event("change"));
+  }
   if (!customElements.get("sngl-reach-end")) customElements.define("sngl-reach-end", class extends HTMLElement {
     connectedCallback() {
       const box = this.parentElement;
@@ -1027,10 +1046,25 @@ window.__sngl_boot = () => {
   $6.addEventListener("input", function(e) {
     state.name = e.currentTarget.value;
     $6.value = state.name;
+    _snglMarkEdited(e.currentTarget);
   });
   $6.addEventListener("change", function(e) {
-    state.name = e.currentTarget.value;
-    $6.value = state.name;
+    if (_snglTakeEdit(e.currentTarget) || e.currentTarget.value !== state.name) {
+      ;
+      state.name = e.currentTarget.value;
+      $6.value = state.name;
+    }
+    ;
+  });
+  $6.addEventListener("keydown", function(e) {
+    if (e.key === "Enter") {
+      ;
+      _snglCommitEdit(e.currentTarget);
+    }
+    ;
+  });
+  $6.addEventListener("blur", function(e) {
+    _snglCommitEdit(e.currentTarget);
   });
   __n0.addEventListener("change", function(e) {
     state.checked__inst0 = e.currentTarget.checked;
@@ -1079,9 +1113,9 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:589d9ee7d66d8eb007de69972b81ed9b
+pass sha256:747d771539437d4f9a648ac36089d51d
 -- testrun/html/none/component_browser_markup.sngl/widgets/1 --
-sha256:91f922eb53ad984526edd01bc4511b87
+sha256:fe00d701ade5033a19f271df20c32d92
 {
   "results": [
     {

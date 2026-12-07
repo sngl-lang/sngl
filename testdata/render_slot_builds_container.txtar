@@ -55,12 +55,12 @@ package main
 
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fmt"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/widget"
+	"image/color"
 	"os"
 	"strings"
 )
@@ -232,7 +232,7 @@ func (m *Model) __renderSlot1(__parent *fyne.Container) {
 				for _, it := range __identified1(m.items) {
 					__n3 := fynelayout.NewHBox()
 					__n3__box := fynelayout.NewBox(__n3)
-					__n3__box.SetLook(fynelayout.Look{Gap: 8.0, Cross: 1, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+					__n3__box.SetLook(fynelayout.Look{Gap: 8.0, Cross: 1, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 					var __n4 *__checkbox_state0Instance
 					__key1 := fmt.Sprint(it.Id)
 					var __key1_n int = func() int {
@@ -322,7 +322,7 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__renderSlot0(m.__n7)
 	m.__n8 = fynelayout.NewVBox()
 	m.__n8__box = fynelayout.NewBox(m.__n8)
-	m.__n8__box.SetLook(fynelayout.Look{PaddingLeft: 20.0, Gap: 4.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+	m.__n8__box.SetLook(fynelayout.Look{PaddingLeft: 20.0, Gap: 4.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 	m.__renderSlot1(m.__n8)
 	m.__n7.Add(m.__n8__box)
 	m.more = fynelayout.NewButton("", nil)
@@ -3783,6 +3783,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
-pass sha256:283ea108dceefdc115e8b7b1970f4b1b
+pass sha256:bc0110f6316060d891b47fa661da1fa3
 -- run/go/gtk4 --
 pass sha256:c32b5f7f486e8fd8a48d17ee513a045a

@@ -266,7 +266,7 @@ sha256:55ed4bd5146428f7028d5aeb9fdc1251
   ]
 }
 -- testrun/win32/c/app.sngl/rows/1 --
-sha256:5087b52575e7cdfa31b7749d15141a8e
+sha256:5a83c4185825e9b7eb8572f885f29874
 {
   "results": [
     {
@@ -276,7 +276,7 @@ sha256:5087b52575e7cdfa31b7749d15141a8e
   ]
 }
 -- testrun/win32/c/closure.sngl/rows/1 --
-sha256:3ba4adb44817b137d933326fc9df5cee
+sha256:a49a5b290c0cc70bbd94a3f4de278f6e
 {
   "results": [
     {

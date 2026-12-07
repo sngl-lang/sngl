@@ -354,6 +354,12 @@ func CheckPackage(docs []*ast.Document, cfg *Config) (*ir.Package, []ir.Diagnost
 }
 
 type checker struct {
+	// defaultsResolving is each struct type parameter whose default is
+	// being resolved (typeParamDefault), so one that names its own struct
+	// is reported rather than resolved forever.
+	defaultsResolving map[*ast.TypeParam]bool
+	// typeOperand lets the next identifier inferIdent reads name a type.
+	typeOperand bool
 	// handleLocals is the read of a node by `#id` each local holding one was
 	// initialized with (readsHandleLocal).
 	handleLocals map[*ir.Var]ir.Expr
@@ -462,6 +468,10 @@ type checker struct {
 	// inferring is the stack of functions whose return type is being inferred,
 	// so a body that calls itself is reported rather than recurring.
 	inferring map[*ir.Func]bool
+	// uninferable holds each function whose body calls itself before its
+	// return type is known. Found inside an inference whose diagnostics are
+	// rolled back, so the function's own check reports it.
+	uninferable map[*ir.Func]bool
 
 	// Import cycle detection: the stack of directory packages being checked.
 	visited map[string]bool
@@ -672,6 +682,10 @@ type checker struct {
 	// keyed by its declaration. An enclosing body is checked more than once
 	// (preCheckComponentMethods, then checkComponentBody).
 	nestedFuncs map[*ast.FuncDef]*ir.Func
+	// nestedSigDiags is what building each of those reported about its
+	// signature. The pre-pass that builds one discards its diagnostics, and
+	// the pass after it reuses the build, so checkNestedFunc says them again.
+	nestedSigDiags map[*ast.FuncDef][]ir.Diagnostic
 	// nestedOrder is that set in declaration order, so renameNestedFuncs
 	// reads an enclosing name that is already renamed and two bodies never
 	// swap suffixes between runs.
@@ -1055,9 +1069,12 @@ func (c *checker) ensureReturnType(fn *ir.Func) {
 		return
 	}
 	if c.inferring[fn] {
-		// `func f() => f()` has no type to arrive at. Reported here rather
-		// than left to recur, and typed invalid so the rest of the file checks.
-		c.error(funcDeclPos(fn), "cannot infer the return type of %q from a body that calls itself; annotate it", fn.Name)
+		// `func f() => f()` has no type to arrive at. Typed invalid rather
+		// than left to recur, so the rest of the file checks.
+		if c.uninferable == nil {
+			c.uninferable = map[*ir.Func]bool{}
+		}
+		c.uninferable[fn] = true
 		fn.Return = TypInvalid
 		return
 	}
@@ -1657,6 +1674,12 @@ func (c *checker) pass1() {
 			case *ast.DisabledDecl:
 			case *ast.Comment:
 			default:
+				// An assignment, a return or a loop's break: what a handler
+				// or a function runs, and nothing runs the top of a file.
+				// Dropped here, `n = 1` checked clean and did nothing.
+				if p := stmt.StmtPos(); p != nil {
+					c.error(*p, "a statement cannot be written at the top of a file: it runs in a handler or a function")
+				}
 			}
 		}
 	}
@@ -1875,8 +1898,13 @@ func (c *checker) registerImport(imp *ast.Import) {
 		default:
 			c.visited[dirPath] = true
 			docs, err := c.cfg.Resolver.Resolve(c.cfg.FS, dirPath)
-			if err != nil {
+			switch {
+			case err != nil:
 				c.error(imp.Pos, "import %q: %v", imp.Path, err)
+			case len(docs) == 0:
+				// A directory holding no SNGL is no package: left unreported,
+				// every member read through it went unchecked.
+				c.error(imp.Pos, "import %q: the directory holds no .sngl files", imp.Path)
 			}
 			defer delete(c.visited, dirPath)
 			key := c.entryKey("dir", dirPath)
@@ -2326,7 +2354,7 @@ func (c *checker) registerConsts(decl *ast.ConstDecl) {
 					c.error(decl.Pos, "const initializer references non-const %q", name)
 				}
 			}
-			initExpr = c.checkExprExpecting(spec.Default, typ)
+			initExpr = c.checkExprExpecting(spec.Default, annotated(spec.Type, typ))
 			initExpr = c.coerce(spec.Default, initExpr, typ, initSlot(decl.Pos))
 			typ = c.typeFromInit(typ, initExpr, *spec.Default.ExprPos())
 		}
@@ -2441,7 +2469,7 @@ func (c *checker) checkPendingConstInits() {
 		// imports.
 		restore := c.fileOf(p.decl.Pos)
 		typ := p.typ
-		initExpr := c.checkExprExpecting(p.spec.Default, typ)
+		initExpr := c.checkExprExpecting(p.spec.Default, annotated(p.spec.Type, typ))
 
 		// nonConstRef is the primary const-ness gate (it recognizes pure-call
 		// initializers during pass1, before purity analysis runs, and — now
@@ -2450,15 +2478,7 @@ func (c *checker) checkPendingConstInits() {
 		// for forms nonConstRef cannot judge from the AST, notably a bare enum
 		// member resolved against the declared type.
 		if name := c.nonConstRef(p.spec.Default); name != "" && !ir.IsConst(initExpr) {
-			if !strings.HasPrefix(name, "<") {
-				if _, declared := c.scope.Lookup(name); !declared {
-					c.error(p.decl.Pos, "const initializer forward-references %q (declare it earlier)", name)
-				} else {
-					c.error(p.decl.Pos, "const initializer references non-const %q", name)
-				}
-			} else {
-				c.error(p.decl.Pos, "const initializer references non-const %q", name)
-			}
+			c.error(p.decl.Pos, "const initializer references non-const %q", name)
 		}
 
 		initExpr = c.coerce(p.spec.Default, initExpr, typ, initSlot(p.decl.Pos))
@@ -2663,7 +2683,7 @@ func (c *checker) registerVars(decl *ast.VarDecl) {
 func (c *checker) checkVarInit(decl *ast.VarDecl, spec ast.VarSpec, typ *ir.Type, vars []*ir.Var) {
 	var initExpr ir.Expr
 	if spec.Default != nil {
-		initExpr = c.checkExprExpecting(spec.Default, typ)
+		initExpr = c.checkExprExpecting(spec.Default, annotated(spec.Type, typ))
 		// Capturing a context into a var would freeze the value and miss
 		// reactive updates. Reject here; read the context at each use site.
 		if _, ok := initExpr.(*ir.ContextRead); ok {
@@ -2724,7 +2744,7 @@ func (c *checker) checkComponentVars(decl *ast.VarDecl, comp *ir.Component) {
 		typ := c.varSpecType(spec.Pos, spec.Names, spec.Type, spec.Default)
 		var initExpr ir.Expr
 		if spec.Default != nil {
-			initExpr = c.checkExprExpecting(spec.Default, typ)
+			initExpr = c.checkExprExpecting(spec.Default, annotated(spec.Type, typ))
 			// Capturing a context into a var would freeze the value and miss
 			// reactive updates. Reject here; read the context at each use site.
 			if _, ok := initExpr.(*ir.ContextRead); ok {
@@ -2759,7 +2779,7 @@ func (c *checker) checkComponentConsts(decl *ast.ConstDecl, comp *ir.Component) 
 			if name := c.nonConstRef(spec.Default); name != "" {
 				c.error(decl.Pos, "const initializer references non-const %q", name)
 			}
-			initExpr = c.checkExprExpecting(spec.Default, typ)
+			initExpr = c.checkExprExpecting(spec.Default, annotated(spec.Type, typ))
 			initExpr = c.coerce(spec.Default, initExpr, typ, initSlot(decl.Pos))
 			typ = c.typeFromInit(typ, initExpr, *spec.Default.ExprPos())
 		}
@@ -3704,7 +3724,17 @@ func (c *checker) resolveComponentSymbol(name string) (ir.Symbol, bool) {
 	if !ok || ns.Pkg == nil {
 		return nil, false
 	}
-	return ns.Pkg.Symbols.LookupRootComponent(field)
+	return packageComponent(ns.Pkg, field)
+}
+
+// packageComponent is the component a package declares under name, or covers
+// with a wildcard. Not one in scope where it was declared: every package's
+// root reaches sngl:builtin, so `ui.boundary` resolved to the built-in.
+func packageComponent(pkg *ir.Package, name string) (ir.Symbol, bool) {
+	if _, own := pkg.Symbols.LookupMember(name); !own && len(pkg.Symbols.Root.WildcardMatches(name)) == 0 {
+		return nil, false
+	}
+	return pkg.Symbols.LookupRootComponent(name)
 }
 
 // visualNodeTarget extracts the target name from a VisualNode.
@@ -4038,6 +4068,7 @@ func (c *checker) checkDeclarationBodies(pkg *ir.Package, extra []*ir.Component)
 	c.checkComponentBodies(pkg)
 	c.reportBodyComponentCollisions(pkg)
 	c.reportBodyComponentCapture(pkg)
+	c.reportRecursiveShapes(pkg)
 
 	return owned
 }
@@ -4175,6 +4206,12 @@ func (c *checker) enterFuncBody() func() {
 
 func (c *checker) checkFuncBody(fn *ir.Func) {
 	defer c.fileOf(funcDeclPos(fn))()
+	// Deferred: the body's own call is what finds it.
+	defer func() {
+		if c.uninferable[fn] {
+			c.error(funcDeclPos(fn), "cannot infer the return type of %q from a body that calls itself; annotate it", fn.Name)
+		}
+	}()
 	prevFunc, prevOuter, prevNested := c.currentFunc, c.funcOuterScope, c.nestedScope
 	c.currentFunc, c.funcOuterScope, c.nestedScope = fn, c.scope, nil
 	defer func() {
@@ -5073,14 +5110,6 @@ func (c *checker) declareNodeIDsStmt(s ast.Stmt, counts []nodeCount) {
 		c.declareNodeIDsIn(&n.Body, withCount(counts, countList))
 		c.declareNodeIDsIn(&n.Else, withCount(counts, countOption))
 	}
-}
-
-// countsRepeat reports whether any scope crossed repeats its body, which is
-// the question a window asks: one inside a `for` is hoisted by
-// collectForLoopWindowIDs as the list of windows the loop produces, and one
-// inside an `if` is the single window it always was.
-func countsRepeat(counts []nodeCount) bool {
-	return slices.Contains(counts, countList)
 }
 
 // declareNodeID binds one node id, as any declaration binds its name: hoisted

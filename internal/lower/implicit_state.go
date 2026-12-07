@@ -393,8 +393,8 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 	// binds a prop of its base through to the primitive it renders.
 	through := map[string]bool{}
 	for _, b := range n.Bindings {
-		decl := declaredPropOf(comp, b.PropName)
-		if decl == nil {
+		decl := comp.PropNamed(b.PropName)
+		if decl == nil || decl.Wildcard != "" {
 			continue
 		}
 		typ := decl.Type.Substitute(bound)
@@ -418,8 +418,8 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 			site = append(site, a)
 			continue
 		}
-		decl := declaredPropOf(comp, a.Name)
-		if decl == nil {
+		decl := comp.PropNamed(a.Name)
+		if decl == nil || decl.Wildcard != "" {
 			// A wildcard's entries, or a positional arg the checker already
 			// named: nothing declares it to forward through.
 			inner.Props = append(inner.Props, a)
@@ -572,6 +572,8 @@ func wrapperFamily(comp *ir.Component, bound map[string]*ir.Type, hosted *ir.Com
 	return hosted
 }
 
+// declaredPropOf is the component's own prop named name, a wildcard catch-all
+// excluded: a concrete declaration, never the spread that would swallow it.
 func declaredPropOf(comp *ir.Component, name string) *ir.Prop {
 	for _, p := range comp.Props {
 		if p.Name == name && p.Wildcard == "" {
@@ -728,7 +730,7 @@ func refuseUnsplicedHandleCalls(pkg *ir.Package) error {
 			return nil
 		}
 		if h, _ := handleReceiver(call); h != nil && !intrinsicHandle(h) {
-			bad = fmt.Errorf("%s: `%s.%s()` calls a method of the node `#%s`, which this target does not splice where it is written, so there is no one instance's method to call", handleCallPos(call), h.WrittenName(), fn.Name, h.WrittenName())
+			bad = ir.Decline("", "%s: `%s.%s()` calls a method of the node `#%s`, which this target does not splice where it is written, so there is no one instance's method to call", handleCallPos(call), h.WrittenName(), fn.Name, h.WrittenName())
 		}
 		return nil
 	})

@@ -1,0 +1,26 @@
+android reads a page's record -- its title among them -- off its route's
+declaration, so a title read off state was refused with an error that was no
+ir.Declined.
+
+declines: main.sngl:15:23: android reads a page's title off its
+
+-- main.sngl --
+import nav "sngl:ui/nav"
+import ui "sngl:ui"
+
+output {
+    kotlin {
+        android
+    }
+}
+
+var heading = "Home"
+
+ui.window {
+    ui.button(text=heading, @click { heading = "Away" })
+    nav.stack {
+        nav.page #home(href="/", title=heading) {
+            ui.text(value="home")
+        }
+    }
+}

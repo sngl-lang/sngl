@@ -1,0 +1,14 @@
+// A function's name carries a receiver's list, its own type parameters and an
+// override's target, each in its place; the parser refuses one out of place.
+struct Box[T any] {
+    v T
+}
+
+func Box[html.platform].a() {} // ERROR(parse) "a receiver's list names its type parameters, not a target"
+func Box[T].b.c() {} // ERROR(parse) "only the receiver type takes type parameters"
+func Box[T any = int].d() {} // ERROR(parse) "a receiver's type parameter has no default"
+func e[html.platform][T any]() {} // ERROR(parse) "own type parameters come once"
+func f[html.platform][gtk4.platform]() {} // ERROR(parse) "a declaration overrides one target"
+func g[A, B]() {} // ERROR(parse) "a list of names after a function's name is a receiver's"
+func h(@tick) {} // ERROR(parse) "an event is declared on a component"
+func i(:value int) {} // ERROR(parse) "a prop binding is declared on a component"

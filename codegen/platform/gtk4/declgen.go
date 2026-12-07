@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"maps"
 	"slices"
-	"strconv"
 	"strings"
 	"unicode"
 
@@ -96,7 +95,7 @@ func widgetDecls(reg *gir.TypeRegistry, platform string) string {
 	var b strings.Builder
 	declared := map[string]bool{}
 	casts := map[string]string{}
-	children := childOps{natives: map[string]bool{}, ptrs: map[string]bool{}, classPtrs: map[string]bool{}, platform: platform}
+	children := childOps{natives: map[string]bool{}, ptrs: map[string]bool{}, classPtrs: map[string]bool{}, platform: platform, enums: map[string]*gir.EnumInfo{}}
 	for _, name := range names {
 		info := reg.Classes[name]
 		if declared[info.CType] {
@@ -134,14 +133,12 @@ func widgetDecls(reg *gir.TypeRegistry, platform string) string {
 			// boxed struct, a flags set -- is not declared: a prop typed to
 			// take anything would type-check a value the C setter cannot be
 			// handed.
-			typ, ok := snglTypeName(p.IRType)
-			if !ok && reg.Enums[p.GIRType] != nil {
-				// An enumeration is written as its member's name, which the
-				// prop's set matches to the member's value (enumMatch).
-				typ, ok = "string", true
-			}
+			typ, ok := propTypeName(reg, p)
 			if !ok {
 				continue
+			}
+			if e := reg.Enums[p.GIRType]; e != nil {
+				children.enums[e.CType] = e
 			}
 			taken[n] = true
 			props = append(props, setProp{prop: p, name: n})
@@ -240,6 +237,7 @@ func widgetDecls(reg *gir.TypeRegistry, platform string) string {
 		}
 	}
 	children.writeCasts(&b)
+	writeEnums(&b, children.enums)
 	b.WriteString(connectPlaced)
 	castTypes := make([]string, 0, len(casts))
 	for cType := range casts {
@@ -422,6 +420,8 @@ type childOps struct {
 	platform string
 	// classPtrs is each class a `_ptr_` cast is declared for.
 	classPtrs map[string]bool
+	// enums is each enumeration a prop is typed as, by its C name.
+	enums map[string]*gir.EnumInfo
 }
 
 // write declares info's append, and its remove where the class accumulates
@@ -500,8 +500,9 @@ type setProp struct {
 // it, and where GTK ships none, g_object_set by the property's name, handed
 // the value as the C type GObject reads for the property's. A string handed
 // to a C setter is converted by CMarshal and freed by ReleaseTemps; an
-// enumeration's member is written as its name, which a match turns into the
-// member's value and which folds where it is spliced.
+// enumeration's member is a member of the enum writeEnums declares for it,
+// which a match turns into the member's value and which folds where it is
+// spliced.
 func (o *childOps) writeSets(b *strings.Builder, reg *gir.TypeRegistry, info *gir.ClassInfo, props []setProp, casts map[string]string) {
 	for _, sp := range props {
 		p, n := sp.prop, sp.name
@@ -515,16 +516,59 @@ func (o *childOps) writeSets(b *strings.Builder, reg *gir.TypeRegistry, info *gi
 		} else {
 			call = o.propSet(b, reg, info, p, n, kind, casts)
 		}
-		fmt.Fprintf(b, "\n#[gen.protocol(set)]\nfunc _set_%s_%s(self %s, %s %s) {\n    %s\n}\n", info.CType, n, info.CType, n, propTypeName(p), call)
+		typ, _ := propTypeName(reg, p)
+		fmt.Fprintf(b, "\n#[gen.protocol(set)]\nfunc _set_%s_%s(self %s, %s %s) {\n    %s\n}\n", info.CType, n, info.CType, n, typ, call)
 	}
 }
 
-// propTypeName is the SNGL type a prop is declared as.
-func propTypeName(p gir.Prop) string {
+// propTypeName is the SNGL type a prop is declared as, and false for one
+// with none. An enumeration is the SNGL enum writeEnums declares for it, so
+// the check holds a value to the members GTK names.
+func propTypeName(reg *gir.TypeRegistry, p gir.Prop) (string, bool) {
 	if typ, ok := snglTypeName(p.IRType); ok {
-		return typ
+		return typ, true
 	}
-	return "string"
+	if e := reg.Enums[p.GIRType]; e != nil && len(enumMembers(e)) > 0 {
+		return e.CType, true
+	}
+	return "", false
+}
+
+// enumMember is one member of a GIR enumeration as SNGL spells it.
+type enumMember struct {
+	name  string
+	value int
+}
+
+// enumMembers is e's members as SNGL names them, in the order of their
+// values: GIR's `word_char` is `wordChar`, as a property's name is. A member
+// no identifier can be made of is left out, and so is one a member before it
+// already spells.
+func enumMembers(e *gir.EnumInfo) []enumMember {
+	names := slices.Sorted(maps.Keys(e.Values))
+	slices.SortStableFunc(names, func(a, b string) int { return e.Values[a] - e.Values[b] })
+	var out []enumMember
+	seen := map[string]bool{}
+	for _, m := range names {
+		n, ok := snglName(m)
+		if !ok || seen[n] {
+			continue
+		}
+		seen[n] = true
+		out = append(out, enumMember{n, e.Values[m]})
+	}
+	return out
+}
+
+// writeEnums declares each enumeration a prop is typed as, under its C name.
+func writeEnums(b *strings.Builder, enums map[string]*gir.EnumInfo) {
+	for _, cType := range slices.Sorted(maps.Keys(enums)) {
+		fmt.Fprintf(b, "\nenum %s {\n", cType)
+		for _, m := range enumMembers(enums[cType]) {
+			fmt.Fprintf(b, "    %s\n", m.name)
+		}
+		b.WriteString("}\n")
+	}
 }
 
 func (o *childOps) native(b *strings.Builder, name, decl string) {
@@ -627,25 +671,14 @@ func propSetShape(p gir.Prop, kind propValueKind) string {
 	return "gint"
 }
 
-// enumMatch is a match of n, a member's name, to the member's value as
-// spelled: a member GIR names with an underscore is written with a hyphen
-// too, as a GTK property's own name is.
+// enumMatch is a match of n, a member of the enum writeEnums declares for e,
+// to the member's value as spelled.
 func enumMatch(e *gir.EnumInfo, n string, spell func(int) string) string {
-	names := slices.Sorted(maps.Keys(e.Values))
-	slices.SortStableFunc(names, func(a, b string) int { return e.Values[a] - e.Values[b] })
 	var arms strings.Builder
-	for _, m := range names {
-		pats := []string{strconv.Quote(m)}
-		if h := strings.ReplaceAll(m, "_", "-"); h != m {
-			pats = append(pats, strconv.Quote(h))
-		}
-		fmt.Fprintf(&arms, "        %s => %s\n", strings.Join(pats, ", "), spell(e.Values[m]))
+	for _, m := range enumMembers(e) {
+		fmt.Fprintf(&arms, "        %s.%s => %s\n", e.CType, m.name, spell(m.value))
 	}
-	fallback := 0
-	if len(names) > 0 {
-		fallback = e.Values[names[0]]
-	}
-	return fmt.Sprintf("(match %s {\n%s        else => %s\n    })", n, arms.String(), spell(fallback))
+	return fmt.Sprintf("(match %s {\n%s    })", n, arms.String())
 }
 
 // ptrType and ptrFunc name a C pointer type and the cast to it, prefixed as

@@ -1,0 +1,36 @@
+Two components rendering each other, where only one is rendered from outside
+the cycle: the other's instances inside the cycle are built at run time too,
+and a prop handed one of them needs the setter that marks them so.
+
+-- app.sngl --
+import ui "sngl:ui"
+
+output {
+    none {
+        html
+    }
+    go {
+        fyne
+        win32
+    }
+}
+
+component card(name = "") ui.node {
+    var open = false
+    ui.button(text=name, @click { open = !open })
+    if open {
+        main
+        ui.text(value="body of " + name)
+    }
+}
+
+component main ui.node {
+    var items list[string] = ["a", "b"]
+    for var it = items {
+        card(name=it)
+    }
+}
+
+ui.window {
+    main
+}

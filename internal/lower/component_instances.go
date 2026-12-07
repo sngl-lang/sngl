@@ -180,3 +180,23 @@ func retypeThis(inst, c *ir.Component) {
 		return nil
 	})
 }
+
+// markCycleRuntime marks each member of a recursion cycle that c renders, and
+// each one those render in turn, as built at run time. The inliner never walks
+// a cycle's bodies, so an instantiation inside one never reaches the election
+// that sets the mark: in `card` rendering `main` rendering `card`, only the
+// member something outside the cycle renders was marked, and the other got no
+// setters while its sites inside the cycle were built as instances
+// (testdata/pipeline/html_mutual_recursion_prop.txtar).
+func (st *inlineCompState) markCycleRuntime(c *ir.Component) {
+	_ = ir.Walk(c, func(nd ir.Node) error {
+		x, ok := nd.(*ir.NodeInst)
+		if !ok || x.Component == nil || !st.cycles[x.Component] || x.Component.RuntimeInstance {
+			return nil
+		}
+		x.Component.RuntimeInstance = true
+		st.keep[x.Component] = true
+		st.markCycleRuntime(x.Component)
+		return nil
+	})
+}

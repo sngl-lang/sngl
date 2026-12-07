@@ -256,7 +256,7 @@ sha256:0898778273798b04aaef4b3a0cc8793d
   ]
 }
 -- testrun/bubbletea/go/recursion.sngl/main/1 --
-sha256:34328104a3ca64d97c1f2b085ec31dea
+sha256:68f7431c2c2d0f26d6bce27c73e0dcee
 {
   "results": [
     {

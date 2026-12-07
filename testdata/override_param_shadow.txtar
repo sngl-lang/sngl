@@ -63,6 +63,7 @@ import (
 	"duckfam.us/sngl/pkg/go/snglcolor"
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
+	"image/color"
 	"os"
 )
 
@@ -113,7 +114,7 @@ type Style struct {
 	Left           *Measurement
 	Right          *Measurement
 	ZIndex         *int
-	Color          *snglcolor.Color
+	Color          *color.NRGBA
 	FontSize       *Measurement
 	FontFamily     string
 	FontWeight     string
@@ -121,9 +122,9 @@ type Style struct {
 	TextAlign      string
 	MaxLines       *int
 	WhiteSpace     string
-	Background     *snglcolor.Color
+	Background     *color.NRGBA
 	BorderRadius   *Measurement
-	BorderColor    *snglcolor.Color
+	BorderColor    *color.NRGBA
 	BorderWidth    *Measurement
 	Border         string
 	BorderBottom   string
@@ -229,10 +230,10 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	}
 	l := lipgloss.NewStyle()
 	if words && (s.Color != nil) {
-		l = l.Foreground(lipgloss.Color((*(s.Color)).Hex()))
+		l = l.Foreground(lipgloss.Color(snglcolor.Hex((*(s.Color)))))
 	}
 	if s.Background != nil {
-		l = l.Background(lipgloss.Color((*(s.Background)).Hex()))
+		l = l.Background(lipgloss.Color(snglcolor.Hex((*(s.Background)))))
 	}
 	if words && ((s.FontWeight == "bold") || (s.FontWeight == "bolder")) {
 		l = l.Bold(true)
@@ -255,7 +256,7 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	if __lt4 {
 		l = l.Border(BorderOf(s))
 		if s.BorderColor != nil {
-			l = l.BorderForeground(lipgloss.Color((*(s.BorderColor)).Hex()))
+			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
 		}
 	}
 	l = l.MarginTop(Side(s.Margin, s.MarginY, s.MarginTop, false))
@@ -1159,6 +1160,7 @@ type snglState struct {
 	checked__inst0      bool
 	value__inst0        string
 	checked__inst1      bool
+	edited__inst0       bool
 	__effect0_key       string
 	__effect0_live      []string
 	__effect0_desired   []string
@@ -3796,6 +3798,12 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 	return ((ga > gb) || ((ga == gb) && (a > b)))
 }
 
+func Commit__inst0(v__p0 string) {
+	m.value__inst0 = v__p0
+	m.edited__inst0 = false
+	__effects0_settle()
+}
+
 func __effect0_mount() {
 	if cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(m.field))) != m.__effect0_key {
 		SetEntryText(m.field, m.__effect0_key)
@@ -3861,14 +3869,16 @@ func Box_toggled_handler(b cgo.Widget) {
 func Field_changed_handler(e cgo.Widget) {
 	if cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(e))) != m.value__inst0 {
 		m.value__inst0 = cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(e)))
+		m.edited__inst0 = true
 		m.v = (m.v + "!")
 	}
 	__effects0_settle()
 }
 
 func Field_activate_handler(e cgo.Widget) {
-	m.value__inst0 = cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(e)))
-	__effects0_settle()
+	if m.edited__inst0 {
+		Commit__inst0(cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(e))))
+	}
 }
 
 func Sw_notifyActive_handler(s cgo.Widget) {
@@ -3899,6 +3909,7 @@ func snglInit() {
 	m.checked__inst0 = false
 	m.value__inst0 = ""
 	m.checked__inst1 = false
+	m.edited__inst0 = false
 	m.__effect0_key = ""
 	m.__effect0_live = []string{}
 	m.__effect0_desired = []string{}
@@ -4490,6 +4501,14 @@ window.__sngl_boot = () => {
     Object.assign($1, p);
     $1.dispatchEvent(Object.assign(new Event("change"), p));
   };
+  state.fieldKeydown = (p) => {
+    Object.assign($1, p);
+    $1.dispatchEvent(Object.assign(new Event("keydown"), p));
+  };
+  state.fieldBlur = (p) => {
+    Object.assign($1, p);
+    $1.dispatchEvent(Object.assign(new Event("blur"), p));
+  };
   state.boxChange = (p) => {
     Object.assign(__n0, p);
     __n0.dispatchEvent(Object.assign(new Event("change"), p));
@@ -4504,6 +4523,17 @@ window.__sngl_boot = () => {
   function String(v) {
     return "" + v;
   }
+  function _snglMarkEdited(el) {
+    el.__snglEdited = true;
+  }
+  function _snglTakeEdit(el) {
+    const e = el.__snglEdited === true;
+    el.__snglEdited = false;
+    return e;
+  }
+  function _snglCommitEdit(el) {
+    if (el.__snglEdited === true) el.dispatchEvent(new Event("change"));
+  }
   var $1 = document.getElementById("$1");
   var __n0 = document.querySelector('[data-sngl-id="__n0"]');
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
@@ -4515,11 +4545,26 @@ window.__sngl_boot = () => {
   $1.addEventListener("input", function(e) {
     state.value__inst0 = e.currentTarget.value;
     $1.value = state.value__inst0;
+    _snglMarkEdited(e.currentTarget);
     state.v = state.v + "!";
   });
   $1.addEventListener("change", function(e) {
-    state.value__inst0 = e.currentTarget.value;
-    $1.value = state.value__inst0;
+    if (_snglTakeEdit(e.currentTarget) || e.currentTarget.value !== state.value__inst0) {
+      ;
+      state.value__inst0 = e.currentTarget.value;
+      $1.value = state.value__inst0;
+    }
+    ;
+  });
+  $1.addEventListener("keydown", function(e) {
+    if (e.key === "Enter") {
+      ;
+      _snglCommitEdit(e.currentTarget);
+    }
+    ;
+  });
+  $1.addEventListener("blur", function(e) {
+    _snglCommitEdit(e.currentTarget);
   });
   __n1.addEventListener("change", function(e) {
     let __toggle_checked_wrote0 = e.currentTarget.checked;
@@ -4538,12 +4583,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:db3c2c91887bd0d4668631bbad8e6a8f
+pass sha256:7dd13c4fd1772d8ba5f3ce0b513deea7
 -- run/go/fyne --
 pass sha256:4668b3c3f20b584a16fa1804963705c0
 -- run/go/gtk4 --
-pass sha256:bdf37b69d691543a53da948244896325
+pass sha256:e24befaa0185717dcfda8cfbcd55ede5
 -- run/kotlin/android --
 pass sha256:b365e5a23de0ada5c2d52a34c67b5105
 -- run/none/html --
-pass sha256:1435b427f5a6a2ec0e43f0d552b60d56
+pass sha256:5bfa7a17d40899bbcbe18263add60390

@@ -1,0 +1,27 @@
+html's handlers are JavaScript, which writes no call to C, so a call to a
+C function is declined at the call rather than emitted as a name the page
+never defines.
+
+declines: main.sngl:18:22: magnitude is the C function abs, and
+
+-- main.sngl --
+import "c:stdlib.h"
+import c "sngl:x/c"
+import ui "sngl:ui"
+
+output {
+    go {
+        html
+    }
+}
+
+#[c.native("abs")]
+func magnitude(n int) int
+
+var v = -3
+
+ui.window {
+    ui.button(text="{v}", @click {
+        v = magnitude(v)
+    })
+}

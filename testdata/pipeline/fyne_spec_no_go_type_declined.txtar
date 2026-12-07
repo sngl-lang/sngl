@@ -1,0 +1,37 @@
+A program declaring a fyne widget of its own names the Go constructor and
+type the platform splices in; a Spec naming no Go type leaves the widget's
+field undeclared, and fyne declines the program.
+
+declines: fyne primitive Widget: Spec needs both `new` and
+
+-- app.sngl --
+import fyne "sngl:platform/fyne"
+import ui "sngl:ui"
+
+output {
+    go {
+        fyne
+    }
+}
+
+const widgetPath = "fyne.io/fyne/v2/widget"
+
+const func widget(name string) => fyne.Native{path=widgetPath, name=name}
+
+const component Shown(const spec fyne.Spec, text string) ui.node {
+    fyne.Widget(spec=spec, text=text)
+}
+
+var reading = "42"
+
+ui.window {
+    Shown(
+        spec = fyne.Spec{
+            new = widget("NewLabel"),
+            args = [fyne.Arg{raw=`"…"`}],
+            goType = widget(""),
+            setters = [fyne.Setter{prop="text", call="SetText"}],
+        },
+        text = reading,
+    )
+}

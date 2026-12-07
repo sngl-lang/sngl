@@ -1,0 +1,45 @@
+# Go's `cgo` option is an enum, sngl:language/go's Cgo, so the output block
+# names a member and the check refuses anything else, as it does a C build's
+# optimize level, rather than leaving a typo to the build.
+sngl check direct.sngl
+! sngl check typo.sngl
+stderr 'typo.sngl:4:12: undefined: irect'
+! sngl check quoted.sngl
+stderr 'quoted.sngl:4:12: cannot use string as Cgo for prop "cgo"'
+
+-- direct.sngl --
+import ui "sngl:ui"
+
+output {
+    go(cgo=direct) {
+        fyne
+    }
+}
+
+ui.window(title="t") {
+    ui.text(value="t")
+}
+-- typo.sngl --
+import ui "sngl:ui"
+
+output {
+    go(cgo=irect) {
+        fyne
+    }
+}
+
+ui.window(title="t") {
+    ui.text(value="t")
+}
+-- quoted.sngl --
+import ui "sngl:ui"
+
+output {
+    go(cgo="direct") {
+        fyne
+    }
+}
+
+ui.window(title="t") {
+    ui.text(value="t")
+}

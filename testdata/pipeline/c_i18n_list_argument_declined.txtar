@@ -1,0 +1,24 @@
+A list handed to i18n.format as one of its arguments checks clean, and Go
+formats it, but C writes no text for it yet. C failed with a plain error
+rather than an ir.Declined, which the pipeline reports as a compiler fault.
+
+declines: c: a translation's argument of list[int]
+
+-- main.sngl --
+import i18n "sngl:i18n"
+import ui "sngl:ui"
+
+output {
+    c {
+        gtk4
+    }
+}
+
+var label = ""
+var xs = [1, 2]
+
+ui.window {
+    ui.button(text=label, @click {
+        label = i18n.format(`x {a}`, {a=xs})
+    })
+}

@@ -2,6 +2,8 @@ A program declaring a fyne widget of its own writes the Go the platform
 splices in: here a `Native` whose path is no Go import path. fyne declines the
 program rather than write an import Go refuses.
 
+declines: fyne primitive Widget: goType's path "fyne.io:fyne/v2/widget" is not one Go takes
+
 -- app.sngl --
 import fyne "sngl:platform/fyne"
 import ui "sngl:ui"

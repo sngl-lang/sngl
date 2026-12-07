@@ -100,12 +100,6 @@ func lowerNodeEscape(pkg *ir.Package, _ Features, _ Options) error {
 			addScope(f.Block, &f.Lowered.LocalRefs)
 		}
 		group = nil
-		for _, v := range comp.Vars {
-			addVarHandlerScopes(v, &scopes)
-		}
-	}
-	for _, v := range pkg.Vars {
-		addVarHandlerScopes(v, &scopes)
 	}
 
 	// A created id ESCAPES if a scope that does not create it uses it. Two
@@ -153,16 +147,6 @@ func lowerNodeEscape(pkg *ir.Package, _ Features, _ Options) error {
 		}
 	}
 	return nil
-}
-
-func appendNested(scopes *[]*scopeRefInfo, s *scopeRefInfo) {
-	*scopes = append(*scopes, s)
-	for _, n := range s.nested {
-		appendNested(scopes, n)
-	}
-}
-
-func addVarHandlerScopes(v *ir.Var, scopes *[]*scopeRefInfo) {
 }
 
 // isSynthNodeID reports whether id is a synthesized widget ref name (__nN).

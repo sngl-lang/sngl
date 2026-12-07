@@ -1,0 +1,16 @@
+// A built-in node is sngl:builtin's, in every scope bare, and no member of the
+// package a name is qualified by: `ui.boundary` resolved through sngl:ui's
+// scope to the built-in, and then a read of its handle found no such
+// component.
+import ui "sngl:ui"
+
+ui.window {
+    ui.boundary #guard(@error(e) { // ERROR(check) "unknown component \"ui.boundary\""
+    }) {
+        ui.text(value="x")
+    }
+    boundary(@error(e) {
+    }) {
+        ui.text(value="y")
+    }
+}

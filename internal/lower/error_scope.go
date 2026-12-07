@@ -1,8 +1,6 @@
 package lower
 
 import (
-	"fmt"
-
 	"duckfam.us/sngl/ir"
 )
 
@@ -62,7 +60,7 @@ func (st *errorScopeState) stmts(stmts []ir.Stmt, scope []*ir.EventHandler) {
 			}
 			inner := scope
 			if len(inner) > 0 && n.Component != nil && n.Component.RuntimeInstance && st.componentEscapes(n.Component) && st.err == nil {
-				st.err = fmt.Errorf("%s: a raise in %s cannot reach the @error around this instance: %s is built at run time here, so its body is shared by every instance and answers only to the boundaries it writes itself", ir.StmtPos(n), n.Component.Name, n.Component.Name)
+				st.err = ir.Decline("", "%s: a raise in %s cannot reach the @error around this instance: %s is built at run time here, so its body is shared by every instance and answers only to the boundaries it writes itself", ir.StmtPos(n), n.Component.Name, n.Component.Name)
 			}
 			st.stmts(n.Children, inner)
 			for _, name := range ir.SlotNames(n.Slots) {

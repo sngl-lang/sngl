@@ -43,19 +43,22 @@ func newLexer(src string) *lexer {
 	l := &lexer{src: src, input: runes, line: 1, col: 1}
 	if len(runes) != len(src) {
 		// Record only the runes that are wider than a byte, and the running
-		// total of the extra bytes they contribute. Ranging a string yields
-		// each rune's byte index, so this costs one pass and no decoding of
-		// its own. A dense rune-to-byte table would be four bytes per rune of
-		// source; this is four per *multi-byte* rune, and real documents have
-		// a handful.
+		// total of the extra bytes they contribute. A dense rune-to-byte
+		// table would be four bytes per rune of source; this is four per
+		// *multi-byte* rune, and real documents have a handful.
+		//
+		// The width is the one the rune takes in src, not utf8.RuneLen's: a
+		// byte that is no UTF-8 is one U+FFFD in input and one byte in src,
+		// where RuneLen says three, and every offset after it overshot.
 		extra, n := int32(0), int32(0)
-		for _, r := range src {
-			if w := int32(utf8.RuneLen(r)); w > 1 {
-				extra += w - 1
+		for i := 0; i < len(src); n++ {
+			_, w := utf8.DecodeRuneInString(src[i:])
+			if w > 1 {
+				extra += int32(w) - 1
 				l.wideAt = append(l.wideAt, n)
 				l.wideCum = append(l.wideCum, extra)
 			}
-			n++
+			i += w
 		}
 	}
 	return l

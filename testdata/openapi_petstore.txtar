@@ -322,7 +322,6 @@ package main
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
 	"duckfam.us/sngl/pkg/go/snglasync"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"duckfam.us/sngl/pkg/go/snglhttp"
 	"duckfam.us/sngl/pkg/go/sngljson"
 	"fmt"
@@ -330,6 +329,7 @@ import (
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/widget"
+	"image/color"
 	"os"
 )
 
@@ -1117,7 +1117,7 @@ func (m *Model) __renderSlot3(__parent *fyne.Container) {
 						__n8 := widget.NewLabel("")
 						__n8__box := fynelayout.NewBox(__n8)
 						__n8.SetText(t.Type.Name)
-						__n8__box.SetLook(fynelayout.Look{PaddingTop: 2.0, PaddingRight: 8.0, PaddingBottom: 2.0, PaddingLeft: 8.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, Radius: 12.0, TextColor: snglcolor.Color{}})
+						__n8__box.SetLook(fynelayout.Look{PaddingTop: 2.0, PaddingRight: 8.0, PaddingBottom: 2.0, PaddingLeft: 8.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, Radius: 12.0, TextColor: color.NRGBA{}})
 						fynelayout.InsertBefore(__parent, m.__slot3_at, __n8__box)
 						m.__slot3 = append(m.__slot3, __n8__box)
 					}
@@ -7655,7 +7655,7 @@ component petBreedRetrieve[F any](
     )
 }
 -- run/go/fyne --
-pass sha256:e0ad6eb6173278d12856e659dbe40072
+pass sha256:79d489aa7113ddd5ef8d4b8016746e9d
 -- run/go/gtk4 --
 pass sha256:84e8863fc977d51654c326cf8e199ec8
 -- run/kotlin/android --

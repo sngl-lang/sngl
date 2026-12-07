@@ -45,7 +45,7 @@ ui.window {
     row
 }
 -- testrun/bubbletea/go/app.sngl/row/1 --
-sha256:12aae6c652ad7f02a6f6573fe8cc587c
+sha256:c8f6aa60dfdf6860644835a1828d0df0
 {
   "results": [
     {

@@ -63,6 +63,11 @@ naming `-update`; `go test ./cmd/sngl -run TestScript/<name> -update` reruns
 those launches for real, refuses to record one the host cannot run, and
 rewrites the records, while `-verify` reruns every launch whatever its record
 says, as a golden's does -- a toolchain or browser upgrade moves no digest.
+A rerun's PNG is held to its record within a snapshot assertion's tolerance
+(`snapshot.PNGClose`), and the recorded picture is what it leaves on disk, since
+a later launch asserting against it digests it: a marquee's frame and a font's
+antialiasing move a few pixels between runs, which failed win32's controls
+script one run in two.
 The digest does not cover `pkg/<lang>/` runtimes, which the generated program
 imports from the checkout -- a change there wants a `-verify` the digest will
 not ask for, the same gap a golden's record has.
@@ -212,7 +217,18 @@ and reused: the null driver needs no display, so `DISPLAY` is cleared and no
 window reaches a desktop, and with no window manager a window keeps the size
 the program gives it, where cage's Xwayland kept one at its creation size
 while Wine laid it out at another. `WINEDEBUG=-all` keeps Wine's diagnostics
-out of a failure's text. Each launch is recorded as any `sngl test` is
+out of a failure's text. The prefix pins the message font, which every text
+and control measures by, to 8pt Tahoma: Wine 11.22 defaults to 9pt where the
+Wine the records were first made under had 8pt, so the same program laid out
+13px lines on one host and 14px on the other. The pin is for the snapshots,
+whose pictures are compared within 0.5%: the scripts asserting geometry do not
+need it, since each writes what text measures in the font's own metrics (a
+line `L`, a string's width `[text]`) and a window's place as its gap past its
+sibling, so any font passes them and only a change to what layout adds fails
+them (`c_win32_layout_runs.txt`, its dumps held to templates by `peek_want`,
+and `c_win32_procs_runs.txt`'s DPI change). A change to the prefix's steps
+renames its directory (`wine-2`), so a branch with the old steps keeps its
+own prefix rather than running in, or remaking, the new one. Each launch is recorded as any `sngl test` is
 (`cmd/sngl/testdata/c_win32_test_runs.txt`, both architectures). Wine's Wayland
 driver (`HKCU\Software\Wine\Drivers\Graphics=wayland`) hung under cage
 until killed, and with no display and no null driver Wine hung too, which is
@@ -763,7 +779,10 @@ the seed -- or, where the fix is a target declining the program, which neither
 can tell from a fault, by an archive in `testdata/pipeline/` whose `output`
 block names the targets. `TestPipelinePinned` builds each on its own outputs
 and fails one that stops at the parse or the check, since it pins nothing; the
-fuzzer seeds them too. `SNGL_FUZZ_SEEDS` is a regexp the seeds' file names are held to, for
+fuzzer seeds them too. A `declines: <text>` line in an archive's prose names
+the decline it pins, and the archive must decline with that text: without one,
+any decline passed, and an archive drifted to declining for another reason
+unnoticed. `SNGL_FUZZ_SEEDS` is a regexp the seeds' file names are held to, for
 rerunning the ones a fix is about, and `SNGL_FUZZ_TARGETS=all` adds every seed
 on every target.
 
@@ -785,7 +804,16 @@ mutate a macro**: there is no safe change to one, and a mutated
 is the program's claim and not a fault of the build. An input carrying a macro
 (`#[...]`) that no seed writes verbatim is skipped (`archiveMacros`), so the
 seeds' own bindings are still lowered under every mutation of the code around
-them. What a Spec splices in as Go is still held to its shape -- an import
+them. A binding macro -- `go.native`, `c.native`, `kt.native`, `gen.native`,
+`c.type`, `foreign` -- claims the declaration it annotates too, since a
+mutated field of a `#[go.native]` struct names a Go field that is not there, so
+its text runs through that declaration (`bindingMacro`). A mark the compiler
+checks and lowers, `#[family.crosses]` or `#[macro.owned]`, holds only itself:
+the code under it is what the fuzzer is for. A fyne widget binding is the same claim written as a value -- a
+`Setter{call="SeyText"}` names a method the widget does not have -- so an input
+writing a binding literal (`Spec{`, `Native{`, `Setter{`, `Handler{`, `Arg{`)
+with a string no such seed writes is skipped too (`archiveBindingStrings`).
+What a Spec splices in as Go is still held to its shape -- an import
 path, an identifier, an expression -- since that check costs nothing
 (`checkSpecGo`).
 

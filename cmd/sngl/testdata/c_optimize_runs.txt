@@ -181,7 +181,7 @@ sha256:246d4d0f07e3e07551e7776dbdf4ca57
   "stdout": "app"
 }
 -- testrun/build/win32/c/app.sngl/1 --
-sha256:cb97fd19f0549d262e3ab6d496fc4af5
+sha256:a7c1ebe22e2bb4c1b310bc8e856c7001
 {
   "stdout": "app.exe"
 }

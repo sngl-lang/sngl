@@ -448,6 +448,7 @@ type Row__inst struct {
 	Committed           string
 	Value__inst1        string
 	Value__inst2        string
+	Edited__inst1       bool
 	__effect0_key       string
 	__effect0_live      []string
 	__effect0_desired   []string
@@ -632,6 +633,7 @@ type snglState struct {
 	last                string
 	items               []string
 	value__inst0        string
+	edited__inst0       bool
 	__effect2_key       string
 	__effect2_live      []string
 	__effect2_desired   []string
@@ -3373,17 +3375,16 @@ func Row__new(label string) *Row__inst {
 		func(e cgo.Widget) {
 			if cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(e))) != __self.Value__inst1 {
 				__self.Value__inst1 = cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(e)))
+				__self.Edited__inst1 = true
 			}
 			Row__effects0_settle(__self)
 		}(__self.Entry)
 	})
 	_rtSignalConnect(__self.Entry, "activate", func() {
 		func(e cgo.Widget) {
-			__input_value_wrote1 := cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(e)))
-			__self.Value__inst1 = __input_value_wrote1
-			__self.Committed = __input_value_wrote1
-			cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(__self.__n0)), __self.Committed)
-			Row__effects0_settle(__self)
+			if __self.Edited__inst1 {
+				Row__commit__inst1(__self, cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(e))))
+			}
 		}(__self.Entry)
 	})
 	_rtBoxAppend(__self.__n4, __self.Entry)
@@ -3417,6 +3418,14 @@ func Row__new(label string) *Row__inst {
 	Row__effects0_settle(__self)
 	__self.__root = __self.__n4
 	return __self
+}
+
+func Row__commit__inst1(this *Row__inst, v string) {
+	this.Value__inst1 = v
+	this.Edited__inst1 = false
+	this.Committed = v
+	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(this.__n0)), this.Committed)
+	Row__effects0_settle(this)
 }
 
 func Row__effect0_mount(__self *Row__inst) {
@@ -3504,6 +3513,14 @@ func Row__set_label(__self *Row__inst, __v string) {
 
 func Row__destroy(__self *Row__inst) {
 	return
+}
+
+func Commit__inst0(v string) {
+	m.value__inst0 = v
+	m.edited__inst0 = false
+	m.last = ("got " + v)
+	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n1)), m.last)
+	__effects1_settle()
 }
 
 func __effect2_mount() {
@@ -3648,16 +3665,15 @@ func __snglTeardown() {
 func Entry_changed_handler(e cgo.Widget) {
 	if cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(e))) != m.value__inst0 {
 		m.value__inst0 = cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(e)))
+		m.edited__inst0 = true
 	}
 	__effects1_settle()
 }
 
 func Entry_activate_handler(e cgo.Widget) {
-	__input_value_wrote1 := cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(e)))
-	m.value__inst0 = __input_value_wrote1
-	m.last = ("got " + __input_value_wrote1)
-	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n1)), m.last)
-	__effects1_settle()
+	if m.edited__inst0 {
+		Commit__inst0(cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(e))))
+	}
 }
 
 func snglInit() {
@@ -3670,6 +3686,7 @@ func snglInit() {
 	m.last = ""
 	m.items = []string{"a"}
 	m.value__inst0 = ""
+	m.edited__inst0 = false
 	m.__effect2_key = ""
 	m.__effect2_live = []string{}
 	m.__effect2_desired = []string{}
@@ -3771,4 +3788,4 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
 pass sha256:0998d69f70352717020906c08d1691aa
 -- run/go/gtk4 --
-pass sha256:cfecae5e6d45b7ef33625383dd7f5181
+pass sha256:bed747c07193a0e635aea218b3be3063

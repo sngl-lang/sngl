@@ -1,0 +1,18 @@
+// Pins a struct spread handed to a call whose parameters nothing declares: a
+// wildcard element of a package called in expression position.
+import html "sngl:platform/html"
+import ui "sngl:ui"
+
+struct attrs {
+    id string = "x"
+}
+
+component main ui.node {
+    var n = html.code(...attrs{}) // ERROR(check) "... struct spread cannot be used in a dynamic function call"
+
+    ui.text(value="x")
+}
+
+ui.window {
+    main
+}

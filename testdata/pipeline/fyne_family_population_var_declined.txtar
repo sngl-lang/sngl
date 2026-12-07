@@ -1,0 +1,30 @@
+A population of records is read as a list, so it holds records, `if`s and
+`for`s; a `var` among them has no place in it, and lower.DataFamilies
+declines it, at the `var`: the decline carried no position, since
+dataFamilies.fail placed only a node, a `for` and a slot insertion.
+
+declines: main.sngl:19:9: a population of fruit holds records, and
+
+-- main.sngl --
+import ui "sngl:ui"
+
+output {
+    go {
+        fyne
+    }
+}
+
+component fruit(name string) fruit
+
+component basket(fruits ...component fruit) ui.node {
+    for var f = fruits {
+        ui.text(value=f.name)
+    }
+}
+
+ui.window {
+    basket {
+        var x = "a"
+        fruit(name=x)
+    }
+}

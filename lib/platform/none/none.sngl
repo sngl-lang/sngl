@@ -147,18 +147,29 @@ const component ui.button[platform] {}
 
 const component ui.iconButton[platform] {}
 
+// Enter commits only an edit made since the last commit, then submits, as
+// android's keyboard action does.
 const component ui.input[platform](value, @input, @change, @submit) {
+    var edited = false
     Control(
         value = value,
         @input(v) {
             value = v
+            edited = true
             input(v)
         },
         @change(v) {
             value = v
+            edited = false
             change(v)
         },
-        @submit { submit() },
+        @submit {
+            if edited {
+                edited = false
+                change(value)
+            }
+            submit()
+        },
     )
 }
 

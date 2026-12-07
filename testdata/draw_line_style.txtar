@@ -45,10 +45,10 @@ package main
 import (
 	"charm.land/bubbletea/v2"
 	snglcanvas "duckfam.us/sngl/pkg/go/canvas"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
 	"image"
+	"image/color"
 	"os"
 	"strings"
 )
@@ -71,8 +71,8 @@ type _step__record struct {
 }
 
 type Style struct {
-	Fill        snglcolor.Color
-	Stroke      snglcolor.Color
+	Fill        color.NRGBA
+	Stroke      color.NRGBA
 	StrokeWidth float64
 	LineCap     string
 	LineJoin    string
@@ -109,11 +109,11 @@ var _canvasSurface0 snglcanvas.Surface
 
 func (m *Model) _canvasDraw0(ctx *snglcanvas.Context) {
 	ctx.Save()
-	ApplyStyle(ctx, Style{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{R: 51, G: 102, B: 153, A: 255}, StrokeWidth: 4.0, LineCap: "round", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
+	ApplyStyle(ctx, Style{Fill: color.NRGBA{}, Stroke: color.NRGBA{R: 51, G: 102, B: 153, A: 255}, StrokeWidth: 4.0, LineCap: "round", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
 	ctx.Line(4.0, 4.0, 56.0, 4.0)
 	ctx.Restore()
 	ctx.Save()
-	ApplyStyle(ctx, Style{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{R: 153, G: 51, B: 102, A: 255}, StrokeWidth: 2.0, LineCap: "square", LineJoin: "bevel", FontSize: 16.0, FontFamily: "sans-serif"})
+	ApplyStyle(ctx, Style{Fill: color.NRGBA{}, Stroke: color.NRGBA{R: 153, G: 51, B: 102, A: 255}, StrokeWidth: 2.0, LineCap: "square", LineJoin: "bevel", FontSize: 16.0, FontFamily: "sans-serif"})
 	for _, c := range []_step__record{_step__record{Op: "moveTo", X: 4.0, Y: 12.0}, _step__record{Op: "lineTo", X: 30.0, Y: 36.0}, _step__record{Op: "bezierTo", X: 56.0, Y: 36.0, Cx1: 34.0, Cy1: 12.0, Cx2: 44.0, Cy2: 12.0}, _step__record{Op: "arcTo", X: 40.0, Y: 12.0, Cx1: 56.0, Cy1: 12.0, R: 4.0}, _step__record{Op: "close"}} {
 		if c.Op == "moveTo" {
 			ctx.MoveTo(c.X, c.Y)
@@ -231,10 +231,10 @@ package main
 import (
 	snglcanvas "duckfam.us/sngl/pkg/go/canvas"
 	"duckfam.us/sngl/pkg/go/fynelayout"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/canvas"
+	"image/color"
 	"os"
 )
 
@@ -256,8 +256,8 @@ type _step__record struct {
 }
 
 type Style struct {
-	Fill        snglcolor.Color
-	Stroke      snglcolor.Color
+	Fill        color.NRGBA
+	Stroke      color.NRGBA
 	StrokeWidth float64
 	LineCap     string
 	LineJoin    string
@@ -300,11 +300,11 @@ func (m *Model) __n0_visible_handler(__visible bool) {
 
 func (m *Model) _canvasDraw0(ctx *snglcanvas.Context) {
 	ctx.Save()
-	ApplyStyle(ctx, Style{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{R: 51, G: 102, B: 153, A: 255}, StrokeWidth: 4.0, LineCap: "round", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
+	ApplyStyle(ctx, Style{Fill: color.NRGBA{}, Stroke: color.NRGBA{R: 51, G: 102, B: 153, A: 255}, StrokeWidth: 4.0, LineCap: "round", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
 	ctx.Line(4.0, 4.0, 56.0, 4.0)
 	ctx.Restore()
 	ctx.Save()
-	ApplyStyle(ctx, Style{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{R: 153, G: 51, B: 102, A: 255}, StrokeWidth: 2.0, LineCap: "square", LineJoin: "bevel", FontSize: 16.0, FontFamily: "sans-serif"})
+	ApplyStyle(ctx, Style{Fill: color.NRGBA{}, Stroke: color.NRGBA{R: 153, G: 51, B: 102, A: 255}, StrokeWidth: 2.0, LineCap: "square", LineJoin: "bevel", FontSize: 16.0, FontFamily: "sans-serif"})
 	for _, c__r0 := range []_step__record{_step__record{Op: "moveTo", X: 4.0, Y: 12.0}, _step__record{Op: "lineTo", X: 30.0, Y: 36.0}, _step__record{Op: "bezierTo", X: 56.0, Y: 36.0, Cx1: 34.0, Cy1: 12.0, Cx2: 44.0, Cy2: 12.0}, _step__record{Op: "arcTo", X: 40.0, Y: 12.0, Cx1: 56.0, Cy1: 12.0, R: 4.0}, _step__record{Op: "close"}} {
 		if c__r0.Op == "moveTo" {
 			ctx.MoveTo(c__r0.X, c__r0.Y)
@@ -368,8 +368,8 @@ package main
 
 import (
 	"duckfam.us/sngl/lib/platform/gtk4/cgo"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fmt"
+	"image/color"
 	"math"
 	"os"
 	"runtime"
@@ -400,8 +400,8 @@ type Point struct {
 }
 
 type Style struct {
-	Fill        snglcolor.Color
-	Stroke      snglcolor.Color
+	Fill        color.NRGBA
+	Stroke      color.NRGBA
 	StrokeWidth float64
 	LineCap     string
 	LineJoin    string
@@ -788,7 +788,7 @@ func CairoContextSetLineJoin(cr cgo.CairoContext, join int) {
 	cgo.CairoSetLineJoin(cr, int(join))
 }
 
-func Source(ctx cgo.CairoContext, c snglcolor.Color) {
+func Source(ctx cgo.CairoContext, c color.NRGBA) {
 	cgo.CairoSetSourceRgba(ctx, (float64(c.R) / 255.0), (float64(c.G) / 255.0), (float64(c.B) / 255.0), (float64(c.A) / 255.0))
 }
 
@@ -1867,7 +1867,7 @@ func __drawing0_paint_handler(ctx cgo.CairoContext) {
 	cgo.CairoSetLineWidth(ctx, 4.0)
 	CairoContextSetLineCap(ctx, int(slices.Index([]string{"butt", "round", "square"}, "round")))
 	CairoContextSetLineJoin(ctx, int(slices.Index([]string{"miter", "round", "bevel"}, "miter")))
-	Source(ctx, snglcolor.Color{R: 51, G: 102, B: 153, A: 255})
+	Source(ctx, color.NRGBA{R: 51, G: 102, B: 153, A: 255})
 	cgo.CairoStroke(ctx)
 	cgo.CairoRestore(ctx)
 	at := Point{}
@@ -1892,7 +1892,7 @@ func __drawing0_paint_handler(ctx cgo.CairoContext) {
 			cgo.CairoClosePath(ctx)
 		}
 	}
-	Paint(ctx, Style{Fill: snglcolor.Color{}, Stroke: snglcolor.Color{R: 153, G: 51, B: 102, A: 255}, StrokeWidth: 2.0, LineCap: "square", LineJoin: "bevel", FontSize: 16.0, FontFamily: "sans-serif"})
+	Paint(ctx, Style{Fill: color.NRGBA{}, Stroke: color.NRGBA{R: 153, G: 51, B: 102, A: 255}, StrokeWidth: 2.0, LineCap: "square", LineJoin: "bevel", FontSize: 16.0, FontFamily: "sans-serif"})
 	cgo.CairoRestore(ctx)
 }
 
@@ -2496,11 +2496,11 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:b0d4105cb0fd961cfb7d8918d6f09f33
+pass sha256:8dc53587454066244b702896086b48bd
 -- run/go/fyne --
-pass sha256:b68b6114bf84643957dbfc33b02c6f19
+pass sha256:13c11ebbe214b10fbc7529a069fe9a0f
 -- run/go/gtk4 --
-pass sha256:20905b39f3420aaf14906344b7f595c8
+pass sha256:ee93d9ed73f4e9ec4904f817098e9bf6
 -- run/kotlin/android --
 pass sha256:04a96573d8a90dc6fce333b1f6eff04d
 -- run/none/html --

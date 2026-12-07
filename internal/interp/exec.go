@@ -534,6 +534,21 @@ func (env *Env) execIf(s *ir.If) error {
 // far above any loop a fixture has reason to run.
 const maxLoopIterations = 10_000_000
 
+// iterationLimit is the most turns a condition or forever loop, or a run of
+// tail calls, may take: maxLoopIterations unless SetMaxIterations says less.
+func (env *Env) iterationLimit() int {
+	if env.maxIterations > 0 {
+		return env.maxIterations
+	}
+	return maxLoopIterations
+}
+
+// SetMaxIterations bounds each loop and each run of tail calls env and the
+// frames made from it run at n turns; zero restores maxLoopIterations. The
+// optimizer folds under a bound far below a run's, since a fold that cannot
+// finish quickly is one to leave for run time.
+func (env *Env) SetMaxIterations(n int) { env.maxIterations = n }
+
 func (env *Env) execFor(s *ir.For) error {
 	// No iterable is the forever loop, and a bool one is a condition: both
 	// walk nothing, so neither reaches the iteration below.
@@ -596,10 +611,7 @@ func (env *Env) execFor(s *ir.For) error {
 // before each iteration, or nil for a loop with no head, which runs until its
 // body breaks or returns.
 func (env *Env) execLoop(s *ir.For, cond ir.Expr) error {
-	limit := env.maxIterations
-	if limit == 0 {
-		limit = maxLoopIterations
-	}
+	limit := env.iterationLimit()
 	for i := 0; ; i++ {
 		if i >= limit {
 			pos := ""

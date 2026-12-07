@@ -29,9 +29,9 @@ package main
 
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
+	"image/color"
 	"os"
 )
 
@@ -72,7 +72,7 @@ type Style struct {
 	Left           *Measurement
 	Right          *Measurement
 	ZIndex         *int
-	Color          *snglcolor.Color
+	Color          *color.NRGBA
 	FontSize       *Measurement
 	FontFamily     string
 	FontWeight     string
@@ -80,9 +80,9 @@ type Style struct {
 	TextAlign      string
 	MaxLines       *int
 	WhiteSpace     string
-	Background     *snglcolor.Color
+	Background     *color.NRGBA
 	BorderRadius   *Measurement
-	BorderColor    *snglcolor.Color
+	BorderColor    *color.NRGBA
 	BorderWidth    *Measurement
 	Border         string
 	BorderBottom   string
@@ -185,10 +185,10 @@ func JustifyOf(j string) int {
 	return __lt5
 }
 
-func Paint(c__r0 *snglcolor.Color) snglcolor.Color {
-	var __lt6 snglcolor.Color
+func Paint(c__r0 *color.NRGBA) color.NRGBA {
+	var __lt6 color.NRGBA
 	if c__r0 == nil {
-		__lt6 = snglcolor.Color{}
+		__lt6 = color.NRGBA{}
 	} else {
 		__lt6 = (*(c__r0))
 	}
@@ -323,6 +323,7 @@ import (
 	"duckfam.us/sngl/lib/platform/gtk4/cgo"
 	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fmt"
+	"image/color"
 	"os"
 	"runtime"
 	"slices"
@@ -390,7 +391,7 @@ type Style struct {
 	Left           *Measurement
 	Right          *Measurement
 	ZIndex         *int
-	Color          *snglcolor.Color
+	Color          *color.NRGBA
 	FontSize       *Measurement
 	FontFamily     string
 	FontWeight     string
@@ -398,9 +399,9 @@ type Style struct {
 	TextAlign      string
 	MaxLines       *int
 	WhiteSpace     string
-	Background     *snglcolor.Color
+	Background     *color.NRGBA
 	BorderRadius   *Measurement
-	BorderColor    *snglcolor.Color
+	BorderColor    *color.NRGBA
 	BorderWidth    *Measurement
 	Border         string
 	BorderBottom   string
@@ -2919,12 +2920,12 @@ func Length(m__r3 *Measurement) string {
 	return __lt54
 }
 
-func CssColor(c *snglcolor.Color) string {
+func CssColor(c *color.NRGBA) string {
 	var __lt55 string
 	if c == nil {
 		__lt55 = ""
 	} else {
-		__lt55 = (*(c)).Hex()
+		__lt55 = snglcolor.Hex((*(c)))
 	}
 	return __lt55
 }
@@ -3529,6 +3530,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
-pass sha256:5d898c0cc540b4fd0102c39513680aee
+pass sha256:b5f0e6c5765b7ed7d496876c2984514d
 -- run/go/gtk4 --
-pass sha256:73b264ae8bc8bdff1d22c2dff6cda866
+pass sha256:b861c25f3d8bad30051daa1f6c952780

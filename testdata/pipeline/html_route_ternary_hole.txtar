@@ -1,0 +1,22 @@
+A server-rendered route writes text reading state as a hole the Go server
+evaluates. html keeps its ternaries, which the page's JavaScript writes, so a
+ternary there reached Go codegen, which panicked; ui.datepicker's html
+translation writes one in every route that shows a datepicker. Go writes it as
+a function literal called in place.
+
+-- main.sngl --
+import strings "go:strings"
+import ui "sngl:ui"
+
+output {
+    go {
+        html
+    }
+}
+
+var s = "hi"
+
+ui.window {
+    ui.button(text=s, @click { s = strings.ToUpper(s) })
+    ui.text(value=s == "hi" ? "low" : "high")
+}

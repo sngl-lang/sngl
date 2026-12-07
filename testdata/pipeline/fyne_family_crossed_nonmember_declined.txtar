@@ -1,0 +1,30 @@
+`#[family.crosses]` lifts the check that a node in a population belongs to
+the slot's family, so a `ui.text` among fruit checks clean -- but a data slot
+holds records, and a widget is none: lower.DataFamilies declines it.
+
+declines: main.sngl:20:9: text is not a fruit
+
+-- main.sngl --
+import family "sngl:family"
+import ui "sngl:ui"
+
+output {
+    go {
+        fyne
+    }
+}
+
+component fruit(name string) fruit
+
+component basket(fruits ...component fruit) ui.node {
+    for var f = fruits {
+        ui.text(value=f.name)
+    }
+}
+
+ui.window {
+    basket {
+        #[family.crosses]
+        ui.text(value="a")
+    }
+}

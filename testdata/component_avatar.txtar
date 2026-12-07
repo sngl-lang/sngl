@@ -46,6 +46,7 @@ import (
 	"duckfam.us/sngl/pkg/go/snglimage"
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
+	"image/color"
 	"os"
 )
 
@@ -97,7 +98,7 @@ type Style struct {
 	Left           *Measurement
 	Right          *Measurement
 	ZIndex         *int
-	Color          *snglcolor.Color
+	Color          *color.NRGBA
 	FontSize       *Measurement
 	FontFamily     string
 	FontWeight     string
@@ -105,9 +106,9 @@ type Style struct {
 	TextAlign      string
 	MaxLines       *int
 	WhiteSpace     string
-	Background     *snglcolor.Color
+	Background     *color.NRGBA
 	BorderRadius   *Measurement
-	BorderColor    *snglcolor.Color
+	BorderColor    *color.NRGBA
 	BorderWidth    *Measurement
 	Border         string
 	BorderBottom   string
@@ -165,10 +166,10 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	}
 	l := lipgloss.NewStyle()
 	if words && (s.Color != nil) {
-		l = l.Foreground(lipgloss.Color((*(s.Color)).Hex()))
+		l = l.Foreground(lipgloss.Color(snglcolor.Hex((*(s.Color)))))
 	}
 	if s.Background != nil {
-		l = l.Background(lipgloss.Color((*(s.Background)).Hex()))
+		l = l.Background(lipgloss.Color(snglcolor.Hex((*(s.Background)))))
 	}
 	if words && ((s.FontWeight == "bold") || (s.FontWeight == "bolder")) {
 		l = l.Bold(true)
@@ -191,7 +192,7 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	if __lt4 {
 		l = l.Border(BorderOf(s))
 		if s.BorderColor != nil {
-			l = l.BorderForeground(lipgloss.Color((*(s.BorderColor)).Hex()))
+			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
 		}
 	}
 	l = l.MarginTop(Side(s.Margin, s.MarginY, s.MarginTop, false))
@@ -386,12 +387,12 @@ func (m Model) View() tea.View {
 		var contentChildren []string
 		var content_0 string
 		content_0Text := fmt.Sprint("JD")
-		content_0 = tui.Within(BoxLook(Style{Width: snglSome(Measurement{Px: 40}), Height: snglSome(Measurement{Px: 40}), FlexDirection: "unset", AlignItems: "center", JustifyContent: "center", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "center", WhiteSpace: "unset", Background: snglSome(snglcolor.Color{R: 204, G: 204, B: 204, A: 255}), BorderRadius: snglSome(Measurement{Px: 20}), BorderStyle: "unset", Display: "inlineFlex", ListStyleType: "unset"}, true), tui.Avail(m.width), content_0Text).Render(content_0Text)
+		content_0 = tui.Within(BoxLook(Style{Width: snglSome(Measurement{Px: 40}), Height: snglSome(Measurement{Px: 40}), FlexDirection: "unset", AlignItems: "center", JustifyContent: "center", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "center", WhiteSpace: "unset", Background: snglSome(color.NRGBA{R: 204, G: 204, B: 204, A: 255}), BorderRadius: snglSome(Measurement{Px: 20}), BorderStyle: "unset", Display: "inlineFlex", ListStyleType: "unset"}, true), tui.Avail(m.width), content_0Text).Render(content_0Text)
 		contentChildren = append(contentChildren, content_0)
 		var content_1 string
 		if m.failed__inst1 {
 			content_1Text := fmt.Sprint("AB")
-			content_1 = tui.Within(BoxLook(Style{Width: snglSome(Measurement{Px: 40}), Height: snglSome(Measurement{Px: 40}), FlexDirection: "unset", AlignItems: "center", JustifyContent: "center", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "center", WhiteSpace: "unset", Background: snglSome(snglcolor.Color{R: 204, G: 204, B: 204, A: 255}), BorderRadius: snglSome(Measurement{Px: 4}), BorderStyle: "unset", Display: "inlineFlex", ListStyleType: "unset"}, true), tui.Avail(m.width), content_1Text).Render(content_1Text)
+			content_1 = tui.Within(BoxLook(Style{Width: snglSome(Measurement{Px: 40}), Height: snglSome(Measurement{Px: 40}), FlexDirection: "unset", AlignItems: "center", JustifyContent: "center", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "center", WhiteSpace: "unset", Background: snglSome(color.NRGBA{R: 204, G: 204, B: 204, A: 255}), BorderRadius: snglSome(Measurement{Px: 4}), BorderStyle: "unset", Display: "inlineFlex", ListStyleType: "unset"}, true), tui.Avail(m.width), content_1Text).Render(content_1Text)
 		} else {
 			content_1Look := BoxLook(Style{Width: snglSome(Measurement{Px: 40}), Height: snglSome(Measurement{Px: 40}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderRadius: snglSome(Measurement{Px: 4}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)
 			var content_1Children []string
@@ -407,7 +408,7 @@ func (m Model) View() tea.View {
 		}
 		var content_2 string
 		content_2Text := fmt.Sprint("XY")
-		content_2 = tui.Within(BoxLook(Style{Width: snglSome(Measurement{Px: 64}), Height: snglSome(Measurement{Px: 64}), FlexDirection: "unset", AlignItems: "center", JustifyContent: "center", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "center", WhiteSpace: "unset", Background: snglSome(snglcolor.Color{R: 204, G: 204, B: 204, A: 255}), BorderRadius: snglSome(Measurement{Px: 32}), BorderStyle: "unset", Display: "inlineFlex", ListStyleType: "unset"}, true), tui.Avail(m.width), content_2Text).Render(content_2Text)
+		content_2 = tui.Within(BoxLook(Style{Width: snglSome(Measurement{Px: 64}), Height: snglSome(Measurement{Px: 64}), FlexDirection: "unset", AlignItems: "center", JustifyContent: "center", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "center", WhiteSpace: "unset", Background: snglSome(color.NRGBA{R: 204, G: 204, B: 204, A: 255}), BorderRadius: snglSome(Measurement{Px: 32}), BorderStyle: "unset", Display: "inlineFlex", ListStyleType: "unset"}, true), tui.Avail(m.width), content_2Text).Render(content_2Text)
 		contentChildren = append(contentChildren, content_2)
 		content = lipgloss.JoinHorizontal(lipgloss.Top, contentChildren...)
 	}
@@ -432,10 +433,10 @@ package main
 
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/widget"
+	"image/color"
 	"os"
 )
 
@@ -501,7 +502,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 				__n1 := widget.NewLabel("")
 				__n1__box := fynelayout.NewBox(__n1)
 				__n1.SetText("JD")
-				__n1__box.SetLook(fynelayout.Look{Width: 40.0, Height: 40.0, Cross: 2, Justify: 1, Fill: snglcolor.Color{R: 204, G: 204, B: 204, A: 255}, Stroke: snglcolor.Color{}, Radius: 20.0, TextColor: snglcolor.Color{}, TextAlign: 2})
+				__n1__box.SetLook(fynelayout.Look{Width: 40.0, Height: 40.0, Cross: 2, Justify: 1, Fill: color.NRGBA{R: 204, G: 204, B: 204, A: 255}, Stroke: color.NRGBA{}, Radius: 20.0, TextColor: color.NRGBA{}, TextAlign: 2})
 				fynelayout.InsertBefore(__parent, m.__slot0_at, __n1__box)
 				m.__slot0 = append(m.__slot0, __n1__box)
 			}
@@ -530,14 +531,14 @@ func (m *Model) __renderSlot1(__parent *fyne.Container) {
 					__n3 := widget.NewLabel("")
 					__n3__box := fynelayout.NewBox(__n3)
 					__n3.SetText("AB")
-					__n3__box.SetLook(fynelayout.Look{Width: 40.0, Height: 40.0, Cross: 2, Justify: 1, Fill: snglcolor.Color{R: 204, G: 204, B: 204, A: 255}, Stroke: snglcolor.Color{}, Radius: 4.0, TextColor: snglcolor.Color{}, TextAlign: 2})
+					__n3__box.SetLook(fynelayout.Look{Width: 40.0, Height: 40.0, Cross: 2, Justify: 1, Fill: color.NRGBA{R: 204, G: 204, B: 204, A: 255}, Stroke: color.NRGBA{}, Radius: 4.0, TextColor: color.NRGBA{}, TextAlign: 2})
 					fynelayout.InsertBefore(__parent, m.__slot1_at, __n3__box)
 					m.__slot1 = append(m.__slot1, __n3__box)
 				} else {
 					__n4 := fynelayout.NewImage()
 					__n4__box := fynelayout.NewBox(__n4)
 					__n4.SetFit("cover")
-					__n4__box.SetLook(fynelayout.Look{Width: 40.0, Height: 40.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, Radius: 4.0, TextColor: snglcolor.Color{}})
+					__n4__box.SetLook(fynelayout.Look{Width: 40.0, Height: 40.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, Radius: 4.0, TextColor: color.NRGBA{}})
 					__n4.OnTapped = func() {
 					}
 					__n4.OnLoad = func() {
@@ -577,7 +578,7 @@ func (m *Model) __renderSlot2(__parent *fyne.Container) {
 				__n6 := widget.NewLabel("")
 				__n6__box := fynelayout.NewBox(__n6)
 				__n6.SetText("XY")
-				__n6__box.SetLook(fynelayout.Look{Width: 64.0, Height: 64.0, Cross: 2, Justify: 1, Fill: snglcolor.Color{R: 204, G: 204, B: 204, A: 255}, Stroke: snglcolor.Color{}, Radius: 32.0, TextColor: snglcolor.Color{}, TextAlign: 2})
+				__n6__box.SetLook(fynelayout.Look{Width: 64.0, Height: 64.0, Cross: 2, Justify: 1, Fill: color.NRGBA{R: 204, G: 204, B: 204, A: 255}, Stroke: color.NRGBA{}, Radius: 32.0, TextColor: color.NRGBA{}, TextAlign: 2})
 				fynelayout.InsertBefore(__parent, m.__slot2_at, __n6__box)
 				m.__slot2 = append(m.__slot2, __n6__box)
 			}
@@ -1442,9 +1443,9 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:2b8a033449d20d5a78b0e05715b2b0f9
+pass sha256:815a213a4e3d0cd77abee90a49e95088
 -- run/go/fyne --
-pass sha256:8f1fadb6118b5dddfe43288cb0f3b310
+pass sha256:f31e1608ba5a02c869028417fa53202e
 -- run/kotlin/android --
 pass sha256:11f8534ba73f9e2eb3fe4615aa680258
 -- run/none/html --

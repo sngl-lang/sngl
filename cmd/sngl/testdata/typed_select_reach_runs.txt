@@ -175,7 +175,7 @@ sha256:9474913524dc418bc20d0a8dca69fd1e
   ]
 }
 -- testrun/bubbletea/go/unbound.sngl/main/1 --
-sha256:a349ea794e6e41e3fa0fd469ebd0f160
+sha256:f8bbd7337919a13599ee79678fd858e7
 {
   "results": [
     {

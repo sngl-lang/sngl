@@ -138,9 +138,7 @@ func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o
 	if _, ok := codegen.OptionField(target.Options, "projectDir"); !ok {
 		codegen.SetOptionField(target.Options, "projectDir", o.Dir)
 	}
-	if err := PrepareTarget(tpkg, target); err != nil {
-		return Result{}, fmt.Errorf("%s: %w", o.Dir, err)
-	}
+	PrepareTarget(tpkg, target)
 	installRun(tpkg, target)
 
 	// Ahead of the optimizer, which has no reason to keep a bodyless host it
@@ -297,12 +295,12 @@ func generate(o Options, pkg *ir.Package, target Target, fileAssets []codegen.Fi
 // optimize, not after: the root decides what the inliner flattens into what,
 // so the isolation has to be in place before anything moves. `sngl dump` does
 // the same, or it lowers a tree no build makes.
-func PrepareTarget(pkg *ir.Package, target Target) error {
+func PrepareTarget(pkg *ir.Package, target Target) {
 	IsolateRootComponent(pkg, codegen.OptionString(target.Options, "rootComponent"))
 	if !optionBool(target.Options, "test") && !IsInterpreted(target) {
 		dropTests(pkg)
 	}
-	return ApplyCgo(pkg, target)
+	ApplyCgo(pkg, target)
 }
 
 // LowerOptions is what lower.Lower is handed for target on plat.

@@ -1,0 +1,23 @@
+// A struct literal that spreads takes its type from where it is written: which
+// of the operand's fields a spread writes is decided by their values, so it
+// names no field set of the literal's own. With nothing to give it a type,
+// `var x = {...{}}` checked as a value of no type, and the build met it as
+// one.
+import ui "sngl:ui"
+
+struct Box {
+    w int = 4
+    h int
+}
+
+var base = Box{h=1}
+
+var typed Box = {w=2, ...base}
+
+var bare = {...base} // ERROR(check) "a struct literal with a spread takes its type from where it is written"
+
+var mixed = {w=2, ...base} // ERROR(check) "a struct literal with a spread takes its type from where it is written"
+
+ui.window {
+    ui.text("{typed.w}")
+}

@@ -1,0 +1,16 @@
+# A js: import whose file the TypeScript parser accepts and the bundler does
+# not -- a private name outside a class, with no `in` after it -- is an error
+# of the check too, at the place esbuild names, rather than of the build.
+! sngl check app.sngl
+stderr 'import "js:./lib": lib/index.ts:2:\d+: Expected "in" but found "}"'
+
+-- app.sngl --
+import lib "js:./lib"
+import ui "sngl:ui"
+
+ui.window {
+    ui.text(value=lib.hello())
+}
+-- lib/index.ts --
+export function hello(): string {
+    #A}

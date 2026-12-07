@@ -139,7 +139,7 @@ sha256:0f2d1b0c5c89d7d4f603f65f0e2c87d9
   ]
 }
 -- testrun/win32/c/app.sngl/shelf/1 --
-sha256:51481db7ef5908c8d6fc183af8b9eea9
+sha256:f6ab549f8fd3481db0e282901f49380b
 {
   "results": [
     {
@@ -153,7 +153,7 @@ sha256:51481db7ef5908c8d6fc183af8b9eea9
   ]
 }
 -- testrun/win32/go/app.sngl/shelf/1 --
-sha256:ad5f633e589d3ef84a46a659633493df
+sha256:994875b32343694d126d845772a248ab
 {
   "results": [
     {

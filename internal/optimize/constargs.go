@@ -1,8 +1,6 @@
 package optimize
 
 import (
-	"fmt"
-
 	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/ir"
 )
@@ -31,7 +29,7 @@ func foldConstArg(value ir.Expr, pos ast.Pos, what string, ctx *evalCtx) ir.Expr
 		if pos.IsSet() {
 			at = pos.String() + ": "
 		}
-		ctx.err = fmt.Errorf("%s%s is const, and its argument does not fold to a literal at build time", at, what)
+		ctx.err = ir.Decline("", "%s%s is const, and its argument does not fold to a literal at build time", at, what)
 	}
 	return folded
 }
@@ -99,13 +97,8 @@ func namesConstParam(e ir.Expr) bool {
 
 // constPropOf is comp's prop name when it is declared const, or nil.
 func constPropOf(comp *ir.Component, name string) *ir.Prop {
-	if comp == nil {
-		return nil
-	}
-	for _, p := range comp.Props {
-		if p.Name == name && p.Const {
-			return p
-		}
+	if p := comp.PropNamed(name); p != nil && p.Const {
+		return p
 	}
 	return nil
 }

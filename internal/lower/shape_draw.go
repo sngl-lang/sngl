@@ -1,7 +1,6 @@
 package lower
 
 import (
-	"fmt"
 	"strconv"
 
 	"duckfam.us/sngl/ir"
@@ -97,8 +96,8 @@ func spliceCanvas(canvas *ir.NodeInst, names renamer, failed *error) {
 	// which its draw payload declares (drawPayloadWith).
 	emitShapes(canvas.Children, &body, drawEnv{
 		ctx:      &ir.Param{Name: canvasCtxName},
-		width:    nodeIntProp(canvas, "width"),
-		height:   nodeIntProp(canvas, "height"),
+		width:    canvas.CanvasPx("width"),
+		height:   canvas.CanvasPx("height"),
 		inFlight: map[*ir.Component]bool{},
 		taken:    taken,
 		names:    names,
@@ -250,17 +249,11 @@ func emitShape(ni *ir.NodeInst, body *[]ir.Stmt, env drawEnv) {
 	// shape names, which rendered any shape it did not recognize as nothing at
 	// all, silently.
 	if ni.Component != nil && len(ni.Component.Stmts) > 0 {
-		// A shape that renders itself has no finite drawing: expanding its body
-		// meets the same call again, and this pass has no depth to stop at the
-		// way an inliner does. Refused where it is written.
-		//
-		// The other inliners leave a recursive component standing and let the
-		// target instantiate it at run time, which is not open here: a drawing
-		// is a list of paint calls, and there is no node left for a target to
-		// instantiate.
+		// The checker refuses a shape that draws itself
+		// (reportRecursiveShapes); this keeps the expansion finite regardless.
 		if env.inFlight[ni.Component] {
 			if *env.failed == nil {
-				*env.failed = fmt.Errorf("%s: shape %s draws itself: a drawing is the calls that paint it, so there is no depth to stop at",
+				*env.failed = ir.Decline("", "%s: shape %s draws itself: a drawing is the calls that paint it, so there is no depth to stop at",
 					nodePos(ni), ni.Component.Name)
 			}
 			return
@@ -332,7 +325,7 @@ func emitSource(host *ir.NodeInst, stmts []ir.Stmt, body *[]ir.Stmt, env drawEnv
 		case *ir.NodeInst:
 			if ir.IsShapeContainer(v) {
 				inner := env
-				inner.width, inner.height = nodeIntProp(v, "width"), nodeIntProp(v, "height")
+				inner.width, inner.height = v.CanvasPx("width"), v.CanvasPx("height")
 				*body = append(*body, handlerDrawBody(host, ir.DrawSourceEnter, inner, nil)...)
 				emitShapes(v.Children, body, inner)
 				*body = append(*body, handlerDrawBody(host, ir.DrawSourceLeave, inner, nil)...)

@@ -487,9 +487,30 @@ func (c *checker) checkCLinks() {
 			c.error(vn.Pos, "a c.link names the header it includes")
 			continue
 		}
+		if fault := headerFault(link.Include, link.System); fault != "" {
+			c.error(vn.Pos, "c.link(include=%q) %s", link.Include, fault)
+			continue
+		}
 		pkg := c.declPkg()
 		pkg.CLinks = append(pkg.CLinks, link)
 	}
+}
+
+// headerFault says why header cannot be what a C #include names, or "" where
+// it can: an include takes no control character, and the delimiter that
+// closes it, `"` or `>`, ends it. Left to the build, a NUL in one wrote a Go
+// preamble gofmt refused. A c: import is a c.link too, so this is its check.
+func headerFault(header string, system bool) string {
+	if header == "" {
+		return "names no header"
+	}
+	if strings.ContainsFunc(header, func(r rune) bool { return r < 32 || r == 127 }) {
+		return "names no header: a header's name holds no control character"
+	}
+	if close := map[bool]string{true: ">", false: `"`}[system]; strings.Contains(header, close) {
+		return "names no header: " + close + " would end the #include that names it"
+	}
+	return ""
 }
 
 // readCSource reads a C file a c.link at pos ships, named relative to the
@@ -874,8 +895,11 @@ func cStaticRefusal(p *ir.Param) string {
 	}
 	r := sig.Return
 	if p.COuts {
-		sd, _ := r.Decl.(*ir.StructDef)
-		if r.Kind != ir.TypeStruct || sd == nil || len(sd.Fields) == 0 || ir.CTypeOf(r) != nil {
+		var sd *ir.StructDef
+		if r != nil {
+			sd, _ = r.Decl.(*ir.StructDef)
+		}
+		if sd == nil || r.Kind != ir.TypeStruct || len(sd.Fields) == 0 || ir.CTypeOf(r) != nil {
 			return fmt.Sprintf("is marked #[c.outs] and answers %s: what C reads through the pointers it hands the callback is a struct of the program's, a field for each", typeOrNothing(r))
 		}
 		for _, f := range sd.Fields {

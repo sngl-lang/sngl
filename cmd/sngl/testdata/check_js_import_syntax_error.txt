@@ -1,0 +1,17 @@
+# A js: import whose file does not parse is an error of the check, at the
+# place in the file the parser stopped, rather than a program that checks
+# clean and that the bundler then refuses to build.
+! sngl check app.sngl
+stderr 'import "js:./lib": lib/index.ts:2:\d+: '';'' expected'
+
+-- app.sngl --
+import lib "js:./lib"
+import ui "sngl:ui"
+
+ui.window {
+    ui.text(value=lib.hello())
+}
+-- lib/index.ts --
+export function hello(): string {
+    return "hi"K
+}

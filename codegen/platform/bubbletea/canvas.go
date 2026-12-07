@@ -87,7 +87,7 @@ func (vc *irViewContext) renderCanvas(n *ir.NodeInst, c *codegen.Canvas, resultV
 	vc.requireImport(snglCanvasImportPath)
 	vc.requireImport(tuiImportPath)
 	vc.requireImport("image")
-	// The emitted Style struct decl references snglcolor.Color.
+	// The emitted Style struct decl references color.NRGBA.
 	vc.requireImport(canvasutil.ColorImportPath)
 	// A canvas's style is draw.Style, what its shapes are painted with; the
 	// cells it fills take none of it.

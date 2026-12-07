@@ -1,0 +1,27 @@
+A stack directly under a `for` would be one current page and one history
+for every copy, since passNavigation keeps them as the owner's state: gtk4
+declines it at the stack.
+
+declines: main.sngl:13:16: a nav.stack under a `for` would be
+
+-- main.sngl --
+import nav "sngl:ui/nav"
+import ui "sngl:ui"
+
+output {
+    go {
+        gtk4
+    }
+}
+
+ui.window {
+    ui.vbox {
+        for var i = [1, 2] {
+            nav.stack #pages {
+                nav.page #home(href="/", title="Home") {
+                    ui.text(value="{i}")
+                }
+            }
+        }
+    }
+}

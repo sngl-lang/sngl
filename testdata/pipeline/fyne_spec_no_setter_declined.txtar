@@ -1,0 +1,37 @@
+A fyne widget the program declares itself writes each prop through a Setter
+its Spec names; one naming none for a prop the program changes leaves the
+value reaching the screen not at all. fyne refused it with an error that was
+no ir.Declined.
+
+declines: fyne: *Label has no setter for "text"
+
+-- app.sngl --
+import fyne "sngl:platform/fyne"
+import ui "sngl:ui"
+
+output {
+    go {
+        fyne
+    }
+}
+
+const widgetPath = "fyne.io/fyne/v2/widget"
+
+const func widget(name string) => fyne.Native{path=widgetPath, name=name}
+
+const component Shown(const spec fyne.Spec, text string) ui.node {
+    fyne.Widget(spec=spec, text=text)
+}
+
+var reading = "42"
+
+ui.window {
+    Shown(
+        spec = fyne.Spec{
+            new = widget("NewLabel"),
+            args = [fyne.Arg{raw=`"…"`}],
+            goType = widget("*Label"),
+        },
+        text = reading,
+    )
+}

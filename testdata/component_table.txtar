@@ -59,6 +59,7 @@ import (
 	"duckfam.us/sngl/pkg/go/snglcolor"
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
+	"image/color"
 	"os"
 )
 
@@ -124,7 +125,7 @@ type Style struct {
 	Left           *Measurement
 	Right          *Measurement
 	ZIndex         *int
-	Color          *snglcolor.Color
+	Color          *color.NRGBA
 	FontSize       *Measurement
 	FontFamily     string
 	FontWeight     string
@@ -132,9 +133,9 @@ type Style struct {
 	TextAlign      string
 	MaxLines       *int
 	WhiteSpace     string
-	Background     *snglcolor.Color
+	Background     *color.NRGBA
 	BorderRadius   *Measurement
-	BorderColor    *snglcolor.Color
+	BorderColor    *color.NRGBA
 	BorderWidth    *Measurement
 	Border         string
 	BorderBottom   string
@@ -292,10 +293,10 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	}
 	l := lipgloss.NewStyle()
 	if words && (s.Color != nil) {
-		l = l.Foreground(lipgloss.Color((*(s.Color)).Hex()))
+		l = l.Foreground(lipgloss.Color(snglcolor.Hex((*(s.Color)))))
 	}
 	if s.Background != nil {
-		l = l.Background(lipgloss.Color((*(s.Background)).Hex()))
+		l = l.Background(lipgloss.Color(snglcolor.Hex((*(s.Background)))))
 	}
 	if words && ((s.FontWeight == "bold") || (s.FontWeight == "bolder")) {
 		l = l.Bold(true)
@@ -318,7 +319,7 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	if __lt6 {
 		l = l.Border(BorderOf(s))
 		if s.BorderColor != nil {
-			l = l.BorderForeground(lipgloss.Color((*(s.BorderColor)).Hex()))
+			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
 		}
 	}
 	l = l.MarginTop(Side(s.Margin, s.MarginY, s.MarginTop, false))
@@ -584,19 +585,19 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				for i, item := range m.people {
 					_ = i
 					_ = item
-					var __lt19 snglcolor.Color
+					var __lt19 color.NRGBA
 					_ = __lt19
 					if i == m.idx {
-						__lt19 = snglcolor.Color{G: 102, B: 204, A: 51}
+						__lt19 = color.NRGBA{G: 102, B: 204, A: 51}
 					} else {
-						__lt19 = snglcolor.Color{}
+						__lt19 = color.NRGBA{}
 					}
-					var __lt20 snglcolor.Color
+					var __lt20 color.NRGBA
 					_ = __lt20
 					if i == m.idx {
-						__lt20 = snglcolor.Color{G: 102, B: 204, A: 51}
+						__lt20 = color.NRGBA{G: 102, B: 204, A: 51}
 					} else {
-						__lt20 = snglcolor.Color{}
+						__lt20 = color.NRGBA{}
 					}
 					var __lt21 string
 					_ = __lt21
@@ -697,18 +698,18 @@ func (m Model) View() tea.View {
 			_ = i
 			_ = item
 			var content_0_2Item string
-			var __lt19 snglcolor.Color
+			var __lt19 color.NRGBA
 			if i == m.idx {
-				__lt19 = snglcolor.Color{G: 102, B: 204, A: 51}
+				__lt19 = color.NRGBA{G: 102, B: 204, A: 51}
 			} else {
-				__lt19 = snglcolor.Color{}
+				__lt19 = color.NRGBA{}
 			}
-			var __lt20 snglcolor.Color
+			var __lt20 color.NRGBA
 			_ = __lt20
 			if i == m.idx {
-				__lt20 = snglcolor.Color{G: 102, B: 204, A: 51}
+				__lt20 = color.NRGBA{G: 102, B: 204, A: 51}
 			} else {
-				__lt20 = snglcolor.Color{}
+				__lt20 = color.NRGBA{}
 			}
 			content_0_2ItemLook := BoxLook(Style{PaddingY: snglSome(Measurement{Px: 4}), Gap: snglSome(Measurement{Px: 8}), FlexDirection: "unset", AlignItems: "center", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(__lt19), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)
 			content_0_2ItemW, content_0_2ItemH := tui.Inner(content_0_2ItemLook, content_0W, 0)
@@ -818,12 +819,12 @@ package main
 
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fmt"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/widget"
+	"image/color"
 	"os"
 )
 
@@ -882,7 +883,7 @@ type Style struct {
 	Left           *Measurement
 	Right          *Measurement
 	ZIndex         *int
-	Color          *snglcolor.Color
+	Color          *color.NRGBA
 	FontSize       *Measurement
 	FontFamily     string
 	FontWeight     string
@@ -890,9 +891,9 @@ type Style struct {
 	TextAlign      string
 	MaxLines       *int
 	WhiteSpace     string
-	Background     *snglcolor.Color
+	Background     *color.NRGBA
 	BorderRadius   *Measurement
-	BorderColor    *snglcolor.Color
+	BorderColor    *color.NRGBA
 	BorderWidth    *Measurement
 	Border         string
 	BorderBottom   string
@@ -1057,10 +1058,10 @@ func JustifyOf(j string) int {
 	return __lt6
 }
 
-func Paint(c__r0 *snglcolor.Color) snglcolor.Color {
-	var __lt7 snglcolor.Color
+func Paint(c__r0 *color.NRGBA) color.NRGBA {
+	var __lt7 color.NRGBA
 	if c__r0 == nil {
-		__lt7 = snglcolor.Color{}
+		__lt7 = color.NRGBA{}
 	} else {
 		__lt7 = (*(c__r0))
 	}
@@ -1231,7 +1232,7 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__n6 = fynelayout.NewVBox()
 	m.__n11 = fynelayout.NewHBox()
 	m.__n11__box = fynelayout.NewBox(m.__n11)
-	m.__n11__box.SetLook(fynelayout.Look{PaddingTop: 4.0, PaddingBottom: 4.0, Gap: 8.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+	m.__n11__box.SetLook(fynelayout.Look{PaddingTop: 4.0, PaddingBottom: 4.0, Gap: 8.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 	for _, col := range []__anon_id_elem_616282{__anon_id_elem_616282{Id: "0", Elem: Column__record__list_string{Title: "Name", Flex: 1.0}}, __anon_id_elem_616282{Id: "1", Elem: Column__record__list_string{Title: "Role", Flex: 1.0, __id: 1}}} {
 		m.__n12 = widget.NewLabel("")
 		m.__n12__box = fynelayout.NewBox(m.__n12)
@@ -1279,11 +1280,11 @@ func new__child0Instance(__model *Model, __a___p0 int, __a___p1 int, __a___p2 []
 	c.__inst1_live = map[string]*__child1Instance{}
 	c.__rendering1 = false
 	c.__renderAgain1 = false
-	var __lt15 snglcolor.Color
+	var __lt15 color.NRGBA
 	if c.__prop___p0 == c.__prop___p1 {
-		__lt15 = snglcolor.Color{G: 102, B: 204, A: 51}
+		__lt15 = color.NRGBA{G: 102, B: 204, A: 51}
 	} else {
-		__lt15 = snglcolor.Color{}
+		__lt15 = color.NRGBA{}
 	}
 	c.__n0 = fynelayout.NewHBox()
 	c.__n0__box = fynelayout.NewBox(c.__n0)
@@ -1310,11 +1311,11 @@ func (c *__child0Instance) Set__p0(__v int) {
 		return
 	}
 	c.__prop___p0 = __v
-	var __lt11 snglcolor.Color
+	var __lt11 color.NRGBA
 	if c.__prop___p0 == c.__prop___p1 {
-		__lt11 = snglcolor.Color{G: 102, B: 204, A: 51}
+		__lt11 = color.NRGBA{G: 102, B: 204, A: 51}
 	} else {
-		__lt11 = snglcolor.Color{}
+		__lt11 = color.NRGBA{}
 	}
 	c.__n0__box.SetLook(LookOf(Style{PaddingY: snglSome(Measurement{Px: 4}), Gap: snglSome(Measurement{Px: 8}), FlexDirection: "unset", AlignItems: "center", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(__lt11), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
 	var __lt12 string
@@ -1331,11 +1332,11 @@ func (c *__child0Instance) Set__p1(__v int) {
 		return
 	}
 	c.__prop___p1 = __v
-	var __lt13 snglcolor.Color
+	var __lt13 color.NRGBA
 	if c.__prop___p0 == c.__prop___p1 {
-		__lt13 = snglcolor.Color{G: 102, B: 204, A: 51}
+		__lt13 = color.NRGBA{G: 102, B: 204, A: 51}
 	} else {
-		__lt13 = snglcolor.Color{}
+		__lt13 = color.NRGBA{}
 	}
 	c.__n0__box.SetLook(LookOf(Style{PaddingY: snglSome(Measurement{Px: 4}), Gap: snglSome(Measurement{Px: 8}), FlexDirection: "unset", AlignItems: "center", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(__lt13), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
 	var __lt14 string
@@ -1624,7 +1625,7 @@ func new__child3Instance(__model *Model, __a___p0 []string) *__child3Instance {
 	c.__n4 = widget.NewLabel("")
 	c.__n4__box = fynelayout.NewBox(c.__n4)
 	c.__n4.SetText(c.__prop___p0[1])
-	c.__n4__box.SetLook(fynelayout.Look{PaddingTop: 2.0, PaddingRight: 8.0, PaddingBottom: 2.0, PaddingLeft: 8.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, Radius: 12.0, TextColor: snglcolor.Color{}})
+	c.__n4__box.SetLook(fynelayout.Look{PaddingTop: 2.0, PaddingRight: 8.0, PaddingBottom: 2.0, PaddingLeft: 8.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, Radius: 12.0, TextColor: color.NRGBA{}})
 	c.Root = c.__n4__box
 	return c
 }
@@ -1685,6 +1686,7 @@ import (
 	"duckfam.us/sngl/lib/platform/gtk4/cgo"
 	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fmt"
+	"image/color"
 	"os"
 	"runtime"
 	"slices"
@@ -1821,7 +1823,7 @@ type Style struct {
 	Left           *Measurement
 	Right          *Measurement
 	ZIndex         *int
-	Color          *snglcolor.Color
+	Color          *color.NRGBA
 	FontSize       *Measurement
 	FontFamily     string
 	FontWeight     string
@@ -1829,9 +1831,9 @@ type Style struct {
 	TextAlign      string
 	MaxLines       *int
 	WhiteSpace     string
-	Background     *snglcolor.Color
+	Background     *color.NRGBA
 	BorderRadius   *Measurement
-	BorderColor    *snglcolor.Color
+	BorderColor    *color.NRGBA
 	BorderWidth    *Measurement
 	Border         string
 	BorderBottom   string
@@ -4740,12 +4742,12 @@ func Length(m__r3 *Measurement) string {
 	return __lt58
 }
 
-func CssColor(c *snglcolor.Color) string {
+func CssColor(c *color.NRGBA) string {
 	var __lt59 string
 	if c == nil {
 		__lt59 = ""
 	} else {
-		__lt59 = (*(c)).Hex()
+		__lt59 = snglcolor.Hex((*(c)))
 	}
 	return __lt59
 }
@@ -5289,11 +5291,11 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 
 func __child0__new(__p0 int, __p1 int, __p2 []string, __on0 func()) *__child0__inst {
 	__self := &__child0__inst{__prop___p0: __p0, __prop___p1: __p1, __prop___p2: __p2, __prop___on0: __on0, __slot1: []cgo.Widget{}, __inst3_live: map[string]*__child1__inst{}}
-	var __lt81 snglcolor.Color
+	var __lt81 color.NRGBA
 	if __self.__prop___p0 == __self.__prop___p1 {
-		__lt81 = snglcolor.Color{G: 102, B: 204, A: 51}
+		__lt81 = color.NRGBA{G: 102, B: 204, A: 51}
 	} else {
-		__lt81 = snglcolor.Color{}
+		__lt81 = color.NRGBA{}
 	}
 	__self.__n0 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
 	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(__self.__n0)), cgo.CGtkOrientation(0))
@@ -5322,11 +5324,11 @@ func __child0__set___p0(__self *__child0__inst, __v int) {
 		return
 	}
 	__self.__prop___p0 = __v
-	var __lt77 snglcolor.Color
+	var __lt77 color.NRGBA
 	if __self.__prop___p0 == __self.__prop___p1 {
-		__lt77 = snglcolor.Color{G: 102, B: 204, A: 51}
+		__lt77 = color.NRGBA{G: 102, B: 204, A: 51}
 	} else {
-		__lt77 = snglcolor.Color{}
+		__lt77 = color.NRGBA{}
 	}
 	_applyLook(__self.__n0, BoxLookOf(Style{PaddingY: snglSome(Measurement{Px: 4}), Gap: snglSome(Measurement{Px: 8}), FlexDirection: "unset", AlignItems: "center", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(__lt77), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, 6))
 	var __lt78 string
@@ -5343,11 +5345,11 @@ func __child0__set___p1(__self *__child0__inst, __v int) {
 		return
 	}
 	__self.__prop___p1 = __v
-	var __lt79 snglcolor.Color
+	var __lt79 color.NRGBA
 	if __self.__prop___p0 == __self.__prop___p1 {
-		__lt79 = snglcolor.Color{G: 102, B: 204, A: 51}
+		__lt79 = color.NRGBA{G: 102, B: 204, A: 51}
 	} else {
-		__lt79 = snglcolor.Color{}
+		__lt79 = color.NRGBA{}
 	}
 	_applyLook(__self.__n0, BoxLookOf(Style{PaddingY: snglSome(Measurement{Px: 4}), Gap: snglSome(Measurement{Px: 8}), FlexDirection: "unset", AlignItems: "center", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(__lt79), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, 6))
 	var __lt80 string
@@ -7113,11 +7115,11 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:6e45a259f9ec9f0207eb76f22893b0d9
+pass sha256:10354759092fe99c1a3177010cd04c9d
 -- run/go/fyne --
-pass sha256:0b7d5fd748b4f5e687a72815673f75a1
+pass sha256:7ec5b252c184b4a42ae0b1f73a266512
 -- run/go/gtk4 --
-pass sha256:36c193fee30797c385850f0005dbefa0
+pass sha256:aa498d2cc8baf6242f784e404012b738
 -- run/kotlin/android --
 pass sha256:7a2d06b0e03c1ab1933c5f05a251a4ae
 -- run/none/html --

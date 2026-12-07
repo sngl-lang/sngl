@@ -1,0 +1,28 @@
+A page under a `for`'s else is not one passNavigation numbers: gtk4
+declines it at the `for`.
+
+declines: main.sngl:14:9: a page under a `for`'s else is
+
+-- main.sngl --
+import nav "sngl:ui/nav"
+import ui "sngl:ui"
+
+output {
+    go {
+        gtk4
+    }
+}
+
+ui.window {
+    nav.stack #pages {
+        nav.page(href="/", title="Home") {
+        }
+        for var it = ["a"] {
+            nav.page(href="/" + it, title=it) {
+            }
+        } else {
+            nav.page(href="/none", title="None") {
+            }
+        }
+    }
+}

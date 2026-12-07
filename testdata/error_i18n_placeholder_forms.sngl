@@ -1,0 +1,17 @@
+// Pins an ICU placeholder given a style its type takes none of, a value of
+// the wrong type, and a select over an enum naming a member it lacks or
+// leaving one out.
+import i18n "sngl:i18n"
+
+enum Mood { happy, sad, calm }
+
+var n = 5
+var s = "x"
+var m = Mood.happy
+var a = $"Count {n, plural, short}"                     // ERROR(check) "plural placeholder cannot take a style argument"
+var h = $"Rank {n, selectordinal, long}"                // ERROR(check) "selectordinal placeholder cannot take a style argument"
+var b = $"Pick {s, select, short}"                      // ERROR(check) "select placeholder cannot take a style argument"
+var d = $"Mood {m, select, happy{x} angry{y} other{z}}" // ERROR(check) "select case \"angry\" is not a member of enum Mood"
+var e = $"Mood {m, select, happy{x} sad{y}}"            // ERROR(check) "non-exhaustive select on enum Mood: missing case(s) [calm]"
+var f = $"On {n, date}"                                 // ERROR(check) "date placeholder requires date/time value, got int"
+var g = $"Total {s, number}"                            // ERROR(check) "number placeholder requires numeric value, got string"

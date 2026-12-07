@@ -106,9 +106,7 @@ func Run(ctx context.Context, pkg *ir.Package, cfg Config) (results []*codegen.T
 		if err := build.Refuse(groupPkg, build.Target{Lang: LangIdent(lang), Platform: plat.PlatformIdentifier()}); err != nil {
 			return results, err
 		}
-		if err := build.ApplyCgo(groupPkg, build.Target{Lang: LangIdent(lang), Platform: plat.PlatformIdentifier(), Options: opts}); err != nil {
-			return results, err
-		}
+		build.ApplyCgo(groupPkg, build.Target{Lang: LangIdent(lang), Platform: plat.PlatformIdentifier(), Options: opts})
 		if group.Component == "" && !groupPkg.IsProgram() {
 			// Tests taking no component, in a package whose body renders
 			// nothing, render nothing either. Left in, every component was

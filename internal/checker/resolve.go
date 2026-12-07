@@ -2,6 +2,7 @@ package checker
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -180,6 +181,13 @@ func (c *checker) resolveNamedType(t *ast.NamedType) *ir.Type {
 		if !c.inLibSource() && !c.resolvedInPackage(t.Name) && c.rejectUnexported(t.Pos, sym) {
 			return TypInvalid
 		}
+		// A value's name is not its type's: `var z y`, y a var, named int,
+		// and `_ null` a field of null's own type, which no target writes.
+		switch sym.(type) {
+		case *ir.Var, *ir.Param, *ir.LoopVar, *ir.Func:
+			c.error(t.Pos, "%s is a value, not a type", t.Name)
+			return TypInvalid
+		}
 		if typ := sym.SymType(); typ != nil {
 			if typ.Kind == ir.TypeStruct {
 				if sd, ok := typ.Decl.(*ir.StructDef); ok && len(sd.TypeParams) > 0 {
@@ -291,12 +299,12 @@ func (c *checker) resolveQualifiedType(t *ast.NamedType) *ir.Type {
 	pkg, name, args := t.Package, t.Name, t.TypeArgs
 	sym, ok := c.scope.Lookup(pkg)
 	if !ok {
-		c.error(ast.Pos{}, "unknown namespace %q", pkg)
+		c.error(t.Pos, "unknown namespace %q", pkg)
 		return TypInvalid
 	}
 	ns, ok := sym.(*ir.Namespace)
 	if !ok {
-		c.error(ast.Pos{}, "%q is not a namespace", pkg)
+		c.error(t.Pos, "%q is not a namespace", pkg)
 		return TypInvalid
 	}
 	if ns.Pkg == nil {
@@ -340,7 +348,7 @@ func (c *checker) resolveQualifiedType(t *ast.NamedType) *ir.Type {
 			}
 		}
 		if len(args) > 0 {
-			c.error(ast.Pos{}, "type %q in namespace %q takes no type arguments", name, pkg)
+			c.error(t.Pos, "type %q in namespace %q takes no type arguments", name, pkg)
 		}
 		return typ
 	}
@@ -359,7 +367,7 @@ func (c *checker) resolveQualifiedType(t *ast.NamedType) *ir.Type {
 			return c.dataRecord(f.SymType())
 		}
 	}
-	c.error(ast.Pos{}, "unknown type %q in namespace %q", name, pkg)
+	c.error(t.Pos, "unknown type %q in namespace %q", name, pkg)
 	return TypInvalid
 }
 
@@ -434,7 +442,19 @@ func (c *checker) typeParamDefault(sd *ir.StructDef, i int) *ir.Type {
 	if sd.AST == nil || i >= len(sd.AST.TypeParams) || sd.AST.TypeParams[i].Default == nil {
 		return nil
 	}
-	return c.resolveType(sd.AST.TypeParams[i].Default)
+	// `struct t[T = t]`: a bare t is t bound by its defaults, so resolving
+	// the default asks for the default again, and the type never ends.
+	p := &sd.AST.TypeParams[i]
+	if c.defaultsResolving[p] {
+		c.error(*p.Default.ExprPos(), "the default of %s in %s is defined in terms of itself", p.Name, sd.Name)
+		return TypInvalid
+	}
+	if c.defaultsResolving == nil {
+		c.defaultsResolving = map[*ast.TypeParam]bool{}
+	}
+	c.defaultsResolving[p] = true
+	defer delete(c.defaultsResolving, p)
+	return c.resolveType(p.Default)
 }
 
 // typeParamConstraint is the constraint on a struct's i-th type parameter.
@@ -689,6 +709,13 @@ func (c *checker) applyEnumTypeArgs(pos ast.Pos, base *ir.Type, ed *ir.EnumDef, 
 // resolving suffix conversion factors.
 func (c *checker) buildUnitDef(u *ast.UnitDef) *ir.UnitDef {
 	astSuffixes := u.Suffixes()
+	if u.Alias == nil && !slices.ContainsFunc(astSuffixes, func(s *ast.UnitSuffix) bool { return s.Factor == nil }) {
+		name := "unit " + u.Name
+		if u.Name == "" {
+			name = "a unit written in place"
+		}
+		c.error(u.Pos, "%s declares no base: a value of a unit is a magnitude per base, so it has none", name)
+	}
 	suffixes := make([]*ir.UnitSuffix, len(astSuffixes))
 	// Stash factor lookups for suffixes defined earlier in this same unit so
 	// expressions like `s = 1000ms` resolve against `ms` before registration.

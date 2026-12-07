@@ -1,0 +1,18 @@
+import ui "sngl:ui"
+
+struct P {
+    x int
+}
+
+enum Color {
+    red
+    blue
+}
+
+var p = P // ERROR(check) "P is a type, not a value"
+
+var c Color = Color // ERROR(check) "Color is a type, not a value"
+
+var n = int // ERROR(check) "int is a type, not a value"
+
+var s ui.Style = {fontStyle=ui.FontStyle} // ERROR(check) "FontStyle is a type, not a value"

@@ -1,0 +1,32 @@
+// A shape may not draw itself, directly or through another shape, even when a
+// prop bounds the depth at run time.
+import ui "sngl:ui"
+import draw "sngl:ui/draw"
+
+var depth = 3
+
+component nest(n int) draw.shape {
+    draw.circle(cx=1.0, cy=1.0, r=1.0)
+
+    if n > 0 {
+        nest(n=n - 1) // ERROR(check) "shape nest draws itself"
+    }
+}
+
+component ping(n int) draw.shape {
+    if n > 0 {
+        pong(n=n - 1) // ERROR(check) "shape ping draws itself"
+    }
+}
+
+component pong(n int) draw.shape {
+    draw.circle(cx=1.0, cy=1.0, r=1.0)
+    ping(n=n) // ERROR(check) "shape pong draws itself"
+}
+
+ui.window {
+    draw.canvas(width=10px, height=10px) {
+        nest(n=depth)
+        ping(n=depth)
+    }
+}

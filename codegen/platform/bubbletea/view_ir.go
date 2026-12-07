@@ -1005,7 +1005,7 @@ func grows(n *ir.NodeInst) bool {
 	if g == nil || btIntrinsic(n) == "" {
 		return false
 	}
-	if v, ok := codegen.IRLiteralNumber(g); ok {
+	if v, ok := ir.LiteralNumber(g); ok {
 		return v > 0
 	}
 	return true
@@ -1018,7 +1018,7 @@ func gridded(n *ir.NodeInst) bool {
 	if c == nil || btIntrinsic(n) != "Layout" {
 		return false
 	}
-	v, ok := codegen.IRLiteralNumber(c)
+	v, ok := ir.LiteralNumber(c)
 	return !ok || v >= 0
 }
 
@@ -1152,7 +1152,7 @@ func (vc *irViewContext) renderLayout(n *ir.NodeInst, bp blueprint, resultVar, s
 	outer := vc.buf
 	justify := "0"
 	if v := codegen.NodeProp(n, "justify"); v != nil {
-		if c, ok := codegen.IRLiteralNumber(v); !ok || c != 0 {
+		if c, ok := ir.LiteralNumber(v); !ok || c != 0 {
 			justify = vc.gc.EvalExpr(v)
 		}
 	}
@@ -1204,7 +1204,7 @@ func (vc *irViewContext) renderLayout(n *ir.NodeInst, bp blueprint, resultVar, s
 	pos := vc.position(n, horizontal)
 	spacing := "0"
 	if v := codegen.NodeProp(n, "spacing"); v != nil {
-		if c, ok := codegen.IRLiteralNumber(v); !ok || c != 0 {
+		if c, ok := ir.LiteralNumber(v); !ok || c != 0 {
 			spacing = vc.gc.EvalExpr(v)
 		}
 	}
@@ -1559,7 +1559,7 @@ func (vc *irViewContext) position(n *ir.NodeInst, horizontal bool) string {
 	if a == nil {
 		return start
 	}
-	v, ok := codegen.IRLiteralNumber(a)
+	v, ok := ir.LiteralNumber(a)
 	switch {
 	case !ok:
 		return "lipgloss.Position(" + vc.gc.EvalExpr(a) + ")"
@@ -1685,19 +1685,19 @@ func (vc *irViewContext) discard(e ir.Expr) {
 
 // lipglossColor renders a color style value for `lipgloss.Color(...)`. A
 // constant `#rrggbb` literal folds to its quoted CSS string at compile time.
-// A non-constant color expression evaluates to a snglcolor.Color, which
-// lipgloss can't consume — call its String() to get the CSS form. Anything
+// A non-constant color expression evaluates to a color.NRGBA, which lipgloss
+// can't consume, so it is formatted as CSS. Anything
 // else (a string literal or expression already yielding a CSS color) passes
 // through unchanged.
 func lipglossColor(expr ir.Expr, gc *golang.GoIRContext) string {
 	if css, ok := htmlutil.ColorExprToCSS(expr); ok {
 		// Constant fold — never evaluate expr, so a color struct-lit doesn't
-		// side-effect an (unused) snglcolor import via gc.EvalExpr.
+		// side-effect an (unused) color import via gc.EvalExpr.
 		return strconv.Quote(css)
 	}
 	val := gc.EvalExpr(expr)
 	if expr != nil && ir.IsColorStruct(expr.ExprType()) {
-		return val + ".String()"
+		return gc.ColorString(val)
 	}
 	return val
 }

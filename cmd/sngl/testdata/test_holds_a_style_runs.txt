@@ -23,7 +23,7 @@ func testAStyleSaysNothingOfItsBorder(t test.Test) {
 ui.window(title="t") {
 }
 -- testrun/bubbletea/go/app.sngl/_/1 --
-sha256:46099cb3d331a263f1e90074f423ac43
+sha256:07fce229b262fa800f62edddceed2cae
 {
   "results": [
     {
@@ -43,7 +43,7 @@ sha256:ab4496857100010338e90f60b0752112
   ]
 }
 -- testrun/gtk4/go/app.sngl/_/1 --
-sha256:d5de2a960a9a506ef2b7afbd65e2d219
+sha256:0f80a73d2dffa4d1334fd8e11b7d9466
 {
   "results": [
     {

@@ -1,7 +1,7 @@
 // A declaration that reads itself, however many hops round, has no value to
 // be read: what it is depends on what it is. The checker refuses the cycle
 // where it closes, naming each read on the way round, whatever the
-// declarations are -- a const, a node's prop read through another node's
+// declarations are -- a const, a package or component var, a node's prop read through another node's
 // `#id`, a function a const calls.
 //
 // Each of these used to reach the build: the consts as a fold that re-entered
@@ -19,6 +19,27 @@ const c int = twice() // ERROR(check) "a cycle: c reads twice, twice reads c"
 
 func twice() int {
     return c * 2
+}
+
+var d int = d + 1 // ERROR(check) "a cycle: d reads d"
+
+var e int = load() // ERROR(check) "a cycle: e reads load, load reads e"
+
+func load() int {
+    return e
+}
+
+// Not a cycle: a lambda reads the var when it is called.
+var count int = 0
+var bump func() = func() {
+    count = count + 1
+    bump = func() {}
+}
+
+component counter {
+    var n int = n * 2 // ERROR(check) "a cycle: n reads n"
+
+    ui.text(value="{n}")
 }
 
 // Not a cycle: a const may read one declared after it.

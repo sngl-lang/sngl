@@ -50,6 +50,7 @@ import (
 	"duckfam.us/sngl/pkg/go/snglcolor"
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
+	"image/color"
 	"os"
 )
 
@@ -100,7 +101,7 @@ type Style struct {
 	Left           *Measurement
 	Right          *Measurement
 	ZIndex         *int
-	Color          *snglcolor.Color
+	Color          *color.NRGBA
 	FontSize       *Measurement
 	FontFamily     string
 	FontWeight     string
@@ -108,9 +109,9 @@ type Style struct {
 	TextAlign      string
 	MaxLines       *int
 	WhiteSpace     string
-	Background     *snglcolor.Color
+	Background     *color.NRGBA
 	BorderRadius   *Measurement
-	BorderColor    *snglcolor.Color
+	BorderColor    *color.NRGBA
 	BorderWidth    *Measurement
 	Border         string
 	BorderBottom   string
@@ -186,10 +187,10 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	}
 	l := lipgloss.NewStyle()
 	if words && (s.Color != nil) {
-		l = l.Foreground(lipgloss.Color((*(s.Color)).Hex()))
+		l = l.Foreground(lipgloss.Color(snglcolor.Hex((*(s.Color)))))
 	}
 	if s.Background != nil {
-		l = l.Background(lipgloss.Color((*(s.Background)).Hex()))
+		l = l.Background(lipgloss.Color(snglcolor.Hex((*(s.Background)))))
 	}
 	if words && ((s.FontWeight == "bold") || (s.FontWeight == "bolder")) {
 		l = l.Bold(true)
@@ -212,7 +213,7 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	if __lt1 {
 		l = l.Border(BorderOf(s))
 		if s.BorderColor != nil {
-			l = l.BorderForeground(lipgloss.Color((*(s.BorderColor)).Hex()))
+			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
 		}
 	}
 	l = l.MarginTop(Side(s.Margin, s.MarginY, s.MarginTop, false))
@@ -3584,8 +3585,10 @@ private fun <T> __snglPre(pre: Map<String, Any?>, key: String, init: () -> T): T
 
 class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var text by mutableStateOf(__snglPre(__pre, "text") { "" })
+    var edited__inst0 by mutableStateOf(__snglPre(__pre, "edited__inst0") { false })
     fun commit__inst0(v: String) {
         text = v
+        edited__inst0 = false
     }
 }
 
@@ -3595,8 +3598,11 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
 
     SnglTextField(value = state.text, placeholder = "Notes", minLines = 3, readOnly = false, enabled = true, commitsOnDone = false, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Default), visualTransformation = VisualTransformation.None, modifier = Modifier.safeDrawingPadding(), onValueChange = { v ->
         state.text = v
+        state.edited__inst0 = true
     }, onCommit = {
-        state.commit__inst0(state.text)
+        if (state.edited__inst0) {
+        	state.commit__inst0(state.text)
+        }
     }, onSubmit = {})
 }
 -- out/kotlin/android/app/src/main/java/test/sngl/app/SnglTextField.kt --
@@ -3785,13 +3791,13 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:7a6a147de577c2fd62464256a92fedff
+pass sha256:1de2d6cc990587731be11f7596f8838c
 -- run/go/fyne --
 pass sha256:99858d36f3aa8ccc36962e3491674516
 -- run/go/gtk4 --
 pass sha256:fe46bd5bbbf7be54143535c481db18ce
 -- run/kotlin/android --
-pass sha256:2dcbf87e25ae0f412b52ba832bcb5900
+pass sha256:3d9d8e37d86592039bd8754f13c36782
 -- run/none/html --
 pass sha256:df5432f42bd8b109b957c1aca95738ad
 -- testrun/html/none/component_textarea.sngl/main/1 --

@@ -1,0 +1,100 @@
+// What an override names: a target's identity in the index, a declaration
+// that exists to implement, and one implementation per target. An override
+// selects the declaration's parameters and restates neither their marks, their
+// constness nor the return type.
+
+import go "sngl:language/go"
+import html "sngl:platform/html"
+import json "sngl:json"
+import ui "sngl:ui"
+
+const k = 1
+
+component mybox(name string) ui.node {
+    ui.text(value=name)
+}
+
+component mybox[k.platform] { // ERROR(check) "k is not a target"
+    ui.text(value="a")
+}
+
+component mybox[ui.text] { // ERROR(check) "ui.text is not a target identity: an override names a target's build node"
+    ui.text(value="a")
+}
+
+component mybox[html.platform](const name) { // ERROR(check) "override \"mybox\" selects \"name\", which takes no `const` here"
+    ui.text(value="a")
+}
+
+component mybox[go.language](#[ui.foo] name) { // ERROR(check) "override \"mybox\" selects \"name\", which takes no mark here"
+    ui.text(value="a")
+}
+
+component mybox[html.platform] { // ERROR(check) "component mybox already has an implementation for \"html\""
+    ui.text(value="b")
+}
+
+component nosuch[html.platform] { // ERROR(check) "override names unknown component \"nosuch\""
+    ui.text(value="a")
+}
+
+component zz.text[html.platform] { // ERROR(check) "override namespace \"zz\" is not an imported library package"
+    ui.text(value="a")
+}
+
+component ui.nosuch[html.platform] { // ERROR(check) "override \"ui.nosuch\" references unknown component \"nosuch\" in ui"
+    ui.text(value="a")
+}
+
+func label(n int) string {
+    return "x"
+}
+
+func label[html.platform](n) {
+    return "a"
+}
+
+func label[html.platform](n) { // ERROR(check) "function \"label\" already has an implementation for \"html\""
+    return "b"
+}
+
+func label[go.language](n) string { // ERROR(check) "override \"label\" may not declare a return type"
+    return "c"
+}
+
+#[go.native("strings", "ToUpper")]
+func upper(s string) string
+
+func upper[html.platform](s) { // ERROR(check) "\"upper\" is declared outside SNGL, so no target emits it and an override would never run"
+    return s
+}
+
+func json.nosuch[html.platform]() { // ERROR(check) "override \"json.nosuch\" references unknown function \"nosuch\" in json"
+}
+
+func int.nosuch[html.platform]() { // ERROR(check) "override names unknown function \"int.nosuch\""
+}
+
+func nope[html.platform]() { // ERROR(check) "override names unknown function \"nope\""
+}
+
+component knob(@turn(by int)) ui.node
+
+component knob[html.platform](@turn) {
+    ui.vbox {}
+}
+
+func knob.turn[html.platform](by) {
+}
+
+func knob.turn[html.platform](by) { // ERROR(check) "event \"turn\" of knob already has an override for \"html\""
+}
+
+func knob.turn[go.language](by) int { // ERROR(check) "override \"knob.turn\" of an event declares nothing of its own"
+    return 1
+}
+
+ui.window {
+    mybox(name=label(1) + upper("a"))
+    knob()
+}

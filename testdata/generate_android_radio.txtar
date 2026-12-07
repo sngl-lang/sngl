@@ -69,7 +69,7 @@ package main
 
 import (
 	"duckfam.us/sngl/lib/platform/win32/cgo"
-	"duckfam.us/sngl/pkg/go/snglcolor"
+	"image/color"
 	"runtime"
 	"slices"
 )
@@ -192,7 +192,7 @@ type Style struct {
 	Left           *Measurement
 	Right          *Measurement
 	ZIndex         *int
-	Color          *snglcolor.Color
+	Color          *color.NRGBA
 	FontSize       *Measurement
 	FontFamily     string
 	FontWeight     string
@@ -200,9 +200,9 @@ type Style struct {
 	TextAlign      string
 	MaxLines       *int
 	WhiteSpace     string
-	Background     *snglcolor.Color
+	Background     *color.NRGBA
 	BorderRadius   *Measurement
-	BorderColor    *snglcolor.Color
+	BorderColor    *color.NRGBA
 	BorderWidth    *Measurement
 	Border         string
 	BorderBottom   string
@@ -226,6 +226,7 @@ type _On struct {
 	Change    func()
 	Activate  func()
 	Activates bool
+	Leave     func()
 	Closed    func()
 	Reach     func()
 	Load      func()
@@ -1098,6 +1099,7 @@ func _handlers(w cgo.HWND) _On {
 		__lt18 = _On{Click: func() {
 		}, Change: func() {
 		}, Activate: func() {
+		}, Leave: func() {
 		}, Closed: func() {
 		}, Reach: func() {
 		}, Load: func() {
@@ -1582,7 +1584,7 @@ func AlignOf(a string) int {
 	return __lt43
 }
 
-func Rgb(c *snglcolor.Color) int {
+func Rgb(c *color.NRGBA) int {
 	if (c != nil) && ((*(c)).A != 0) {
 		return (((int((*(c)).R) * 65536) + (int((*(c)).G) * 256)) + int((*(c)).B))
 	}
@@ -2278,6 +2280,10 @@ func _command(w cgo.HWND, msg int, wp int, lp int, kind int) int {
 		_activated(src)
 		return 0
 	}
+	if (code == 512) && (k.Kind == 4) {
+		_left(src)
+		return 0
+	}
 	if (code == 1) && (k.Kind == 9) {
 		_changed(src)
 		return 0
@@ -2845,6 +2851,13 @@ func _clicked(w cgo.HWND) {
 func _changed(w cgo.HWND) {
 	if func() bool { _, __ok := m._on[w]; return __ok }() {
 		f := m._on[w].Change
+		f()
+	}
+}
+
+func _left(w cgo.HWND) {
+	if func() bool { _, __ok := m._on[w]; return __ok }() {
+		f := m._on[w].Leave
 		f()
 	}
 }
@@ -3915,6 +3928,6 @@ private class FlexedNode : Modifier.Node() {
     }
 }
 -- run/go/win32 --
-pass sha256:a8720a9e28fe3c022ea86762b1ac8f63
+pass sha256:d85d4945dd74a53b0a7cc9a30498b17d
 -- run/kotlin/android --
 pass sha256:e01f49692e7d39434b03aef296a4e93b

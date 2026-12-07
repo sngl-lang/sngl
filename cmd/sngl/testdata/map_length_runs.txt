@@ -51,7 +51,7 @@ func testLength(t Test, c counts) {
 window {
 }
 -- testrun/bubbletea/go/app.sngl/counts/1 --
-sha256:7ffa2b2b6093cfd407831cf9edc2860c
+sha256:7d9f369797c05ec4f3d43eeb30746dd8
 {
   "results": [
     {

@@ -276,7 +276,7 @@ func testAMethodReadsItsCopy(t test.Test, c main) {
     t.assert(c.r[1].shown == "<")
 }
 -- testrun/win32/c/app.sngl/main/1 --
-sha256:c14feda63ccb09104c06dd2de6c82e52
+sha256:ac3c8ad73b2269bdd88f8228a56bd246
 {
   "results": [
     {
@@ -289,11 +289,11 @@ sha256:c14feda63ccb09104c06dd2de6c82e52
     }
   ],
   "snapshots": {
-    "dropped.png": "iVBORw0KGgoAAAANSUhEUgAAAMgAAAByCAIAAACZawnaAAAC9klEQVR4nOzcz8riPBQHYBO8AenKvW68/wvwJlz1DsQ/K3HXfog0hJp+6tsqM/M+JzC00ZnVwzmRIb/54XDY7Xan06lt25lS4yqEUFXVZrMJ2+12uVyuVqsYY/epUj+spmnqut7v9/F8PlNF1SSqZrNZjHG9Xh+Px9i2LVVUTaIq2bqhSu+WNeECCyywwALrH4AVQugewQJrOlg6lo71kY5ljVnz7sH4Gxx/+Wb6/4niJlhgFWCFEHIidzqPm23bFje7N6PQKDQKjcLvjMJi5VPv/zfBAusNWMUxZ/b1Zp9R+NIoHGpIxf2hL+tYOtatY91P5b3nfDM1quImWGCVYfWIpOd88/FTo9AofGMUWiMXWGCBBdZfBCuE0DRN96rU2GqaJsYYq6qq65ottiaxdb9MsVgsgutfrn995PrX5XLpNh3eHd4d3h3e//DDe/egY+lYOpaOpWPpWDqWjqVjTdax5tfrVdqMtBlpM9JmpM1Im5E2I21G2oy0GWkz0makzUibkTYjbUbazDfSZtSYcpnidpkiv3LjosTTixJgvQqrh0kWw2MWg1E4wShM1wbzP++vqdJOvt/9AzqWjtV1rKFK3avXxor7+bOOpWP1O1ZeT6GQdJcE1nuw1M8KLLDA+hYsR6V0VHJ4H3t4z3/TFVWln4q97zz9i2D9XlhDIHr7xa8VN41Co7AwCp2xnLE+csZ6fWlXxXYF1lhYaqikzUibkTYjbUbajLQZaTPSZqTNSJuRNiNtRtqMtBlpM9JmpM1Im5E2I23m16bNgAUWWGCBBRZYYIEFFlhggQUWWGCBBRZYYIEFFlhggQUWWGCBBRZYYIEFFlhggQUWWGCBBRZYYIEFFlhggQUWWGCBBRZYYIEFFlhggQUWWGCBBRZYYIEFFlhggQUWWGCBBRZYYIEFFlhggQUWWGCBBRZYYIEFFlhggQUWWGCBBRZYYIEFFlhggQUWWGCBBdZIWDqWjqVj6Vg6lo6lY+lYOpaOpWP9UR3rvwEARjAAhsyfL2UAAAAASUVORK5CYII="
+    "dropped.png": "iVBORw0KGgoAAAANSUhEUgAAAMgAAABuCAIAAADtf8s6AAAC1ElEQVR4nOzcS6riTBgGYKtwA5KRc524/wW4CUfZgXgZibPk55A/1SG31iRCH3zqg0arz5k9vFXQXe/6crmcTqfb7VaW5cqy5q0QQpZlh8MhHI/H7Xa72+1ijPXfWtbEVRRFnufn8zne73eqqFpE1Wq1ijHu9/vr9RrLsqSKqkVUJVs/qNJ3YxYcsMACCyywfjusEEL9ESywloMlsSTWRxLLzJx1/cEJ2H8Cpp30LxPdHbDAGoMVQmjpae2UZdndqX8bLLAGYPVOyqeRHbDAehtWN5Ok1FBKubxPubyLrreiS2L9SazqCjW0UwVVdwcssP4C68WDr7vjKHQUTj8KrbcWWGCBBdYvghVCKIqi/mpZc1dRFDHGmGVZnudssbWIrer/vG82m+CVjlc6H3ml83g86k2Xd5d3l3eX93/88l5/kFgSS2JJLIklsSSWxJJYiyXW+vl8KgVRCqIURCmIUhClIEpBlIIoBVEKohREKYhSEKUgSkGUgigF+XgpiJk5HlP8/5givb3xXOLF5xJgvQSr6cnb+ZG3847C6UdhejzY/LP6Wk3ra9qRWBKrJ7F6J6VXM8bS5+6OxJJYg4nVHFyaXMBaDJaZNmD1wHKutc41d6xZd6x0B+9VlW70zR8Y/xWwvhzWD6xeGa3N7s90dxyFjsLBo9Adyx3rI3esF0dcDcUVWLNgmZFRCqIURCmIUhClIEpBlIIoBVEKohREKYhSEKUgSkGUgigFUQqiFEQpiFKQry0FAQsssMACCyywwAILLLDAAgsssMACCyywwAILLLDAAgsssMACCyywwAILLLDAAgsssMACCyywwAILLLDAAgsssMACCyywwAILLLDAAgsssMACCyywwAILLLDAAgsssMACCyywwAILLLDAAgsssMACCyywwAILLLDAAgsssMACCyywwAILLLDAAgsssMACCyywwAILrK+B5YMPMz78NwCP7PdsgcHMiAAAAABJRU5ErkJggg=="
   }
 }
 -- testrun/win32/c/methods.sngl/main/1 --
-sha256:68abf15496b6b45b0b2b92b4f6dfd4cc
+sha256:f922dd950dc69390e624c46897aee51b
 {
   "results": [
     {
@@ -303,7 +303,7 @@ sha256:68abf15496b6b45b0b2b92b4f6dfd4cc
   ]
 }
 -- testrun/win32/c/nested.sngl/main/1 --
-sha256:d93d79b34ab7382031c1286c4977d17f
+sha256:3e11889c21a7b79817206bd0af8a642d
 {
   "results": [
     {
@@ -321,7 +321,7 @@ sha256:d93d79b34ab7382031c1286c4977d17f
   ]
 }
 -- testrun/win32/c/rows.sngl/main/1 --
-sha256:a9dedb906134c71c3c49735fc56b5375
+sha256:defe1e1c7ba6f7b38114f74b887343bb
 {
   "results": [
     {
@@ -335,7 +335,7 @@ sha256:a9dedb906134c71c3c49735fc56b5375
   ]
 }
 -- testrun/win32/c/seq.sngl/main/1 --
-sha256:aa3e37b03d8969b2db7cddc7c325ffff
+sha256:a0c426fc30d32105fdbb49a77dc0d803
 {
   "results": [
     {
@@ -345,7 +345,7 @@ sha256:aa3e37b03d8969b2db7cddc7c325ffff
   ]
 }
 -- testrun/win32/c/top.sngl/main/1 --
-sha256:fb166e5d0b6267cbd9a371d14d4a0c53
+sha256:039288b9675973e5216e6107f7bb1bb2
 {
   "results": [
     {
@@ -355,7 +355,7 @@ sha256:fb166e5d0b6267cbd9a371d14d4a0c53
   ]
 }
 -- testrun/win32/go/app.sngl/main/1 --
-sha256:feda0ccfafa11db09f4560b9a399ba26
+sha256:461004e3223b9f9848da83e6856f5151
 {
   "results": [
     {
@@ -369,7 +369,7 @@ sha256:feda0ccfafa11db09f4560b9a399ba26
   ]
 }
 -- testrun/win32/go/methods.sngl/main/1 --
-sha256:ab17aa6629fe1b8d0361096f00f5c02a
+sha256:742ac970c52ef71ba292fb86799ac857
 {
   "results": [
     {
@@ -379,7 +379,7 @@ sha256:ab17aa6629fe1b8d0361096f00f5c02a
   ]
 }
 -- testrun/win32/go/nested.sngl/main/1 --
-sha256:dbe34a20a99765f0a83c110d19e45dd4
+sha256:bbdcdf512fc8737b51e3449bbbf84084
 {
   "results": [
     {
@@ -397,7 +397,7 @@ sha256:dbe34a20a99765f0a83c110d19e45dd4
   ]
 }
 -- testrun/win32/go/rows.sngl/main/1 --
-sha256:6d8e086f32f0e4737abddf94dcaa4200
+sha256:06927ad606d46842b6757daf2624971d
 {
   "results": [
     {
@@ -411,7 +411,7 @@ sha256:6d8e086f32f0e4737abddf94dcaa4200
   ]
 }
 -- testrun/win32/go/seq.sngl/main/1 --
-sha256:a246132172efedfa6fbeb8a76eea92b1
+sha256:27d05ff17c6a173dff4ad88d22420f52
 {
   "results": [
     {
@@ -421,7 +421,7 @@ sha256:a246132172efedfa6fbeb8a76eea92b1
   ]
 }
 -- testrun/win32/go/top.sngl/main/1 --
-sha256:8be30dd0760ed5448efd878a6aea213f
+sha256:4154985a429fbfbc13a3c8cdae0b734a
 {
   "results": [
     {

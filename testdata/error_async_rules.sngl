@@ -1,0 +1,27 @@
+// Pins the names the async lowering reserves, and an async function with
+// parameters called from a prop the view recomputes.
+import macro "sngl:macro"
+import ui "sngl:ui"
+
+#[macro.foreign("js:./api", "fetchName", async)]
+func fetchName(id int) string {
+    return ""
+}
+
+func load(id int) => fetchName(id) // ERROR(check) "async expression not allowed in parameterized reactive context"
+
+func __async_x() { // ERROR(check) "name \"__async_x\" uses reserved prefix"
+}
+
+func __hoist_y() { // ERROR(check) "name \"__hoist_y\" uses reserved prefix"
+}
+
+component main ui.node {
+    var __async_v = 1 // ERROR(check) "name \"__async_v\" uses reserved prefix"
+
+    ui.text(value=load(__async_v))
+}
+
+ui.window {
+    main
+}

@@ -10,7 +10,7 @@ struct Point {
 
 enum Mode { fast, slow }
 
-unit px { suffix = "px" }
+unit px { px }
 
 component main node {
     var a = Point(1.0, 2.0) // ERROR(check) "cannot cast to struct Point"

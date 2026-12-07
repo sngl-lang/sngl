@@ -1,0 +1,40 @@
+// Pins the ways a member of an enum is named wrongly: one carrying a payload
+// named bare, a member the enum lacks, and type arguments nothing supplies.
+enum Shape {
+    empty
+    circle float
+}
+
+enum Pick[T any] {
+    first
+    second
+}
+
+struct Failure {
+    code int
+}
+
+enum Result[T any] {
+    ok     T
+    failed Failure
+}
+
+func payloadOffType() => Shape.circle // ERROR(check) "member circle carries a payload: write Shape{circle=…}"
+
+func payloadBare() option[Shape] {
+    return circle // ERROR(check) "member circle carries a payload: write {circle=…}"
+}
+
+func unknownOffType() => Shape.square // ERROR(check) "no member \"square\" on enum Shape"
+
+func unknownOffValue(s Shape) => s.square // ERROR(check) "no member \"square\" on enum Shape"
+
+func uninferred() => Result{failed=Failure{code=1}} // ERROR(check) "cannot infer T for Result from member failed"
+
+func walkGeneric() int {
+    var n = 0
+    for var p = Pick { // ERROR(check) "generic enum Pick has no list of members to walk"
+        n += 1
+    }
+    return n
+}

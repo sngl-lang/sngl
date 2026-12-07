@@ -1,0 +1,25 @@
+A `back` or `go` names its stack by the stack's own handle; one reaching it
+through a var is declined at the call.
+
+declines: main.sngl:15:23: back names its stack through a value
+
+-- main.sngl --
+import nav "sngl:ui/nav"
+import ui "sngl:ui"
+
+output {
+    go {
+        gtk4
+    }
+}
+
+ui.window {
+    nav.stack #pages {
+        nav.page #home(href="/", title="Home") {
+            ui.button(text="back", @click {
+                var s = pages
+                s.back()
+            })
+        }
+    }
+}

@@ -79,6 +79,7 @@ import (
 	"duckfam.us/sngl/pkg/go/snglcolor"
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
+	"image/color"
 	"os"
 	"strings"
 )
@@ -144,7 +145,7 @@ type Style struct {
 	Left           *Measurement
 	Right          *Measurement
 	ZIndex         *int
-	Color          *snglcolor.Color
+	Color          *color.NRGBA
 	FontSize       *Measurement
 	FontFamily     string
 	FontWeight     string
@@ -152,9 +153,9 @@ type Style struct {
 	TextAlign      string
 	MaxLines       *int
 	WhiteSpace     string
-	Background     *snglcolor.Color
+	Background     *color.NRGBA
 	BorderRadius   *Measurement
-	BorderColor    *snglcolor.Color
+	BorderColor    *color.NRGBA
 	BorderWidth    *Measurement
 	Border         string
 	BorderBottom   string
@@ -369,10 +370,10 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	}
 	l := lipgloss.NewStyle()
 	if words && (s.Color != nil) {
-		l = l.Foreground(lipgloss.Color((*(s.Color)).Hex()))
+		l = l.Foreground(lipgloss.Color(snglcolor.Hex((*(s.Color)))))
 	}
 	if s.Background != nil {
-		l = l.Background(lipgloss.Color((*(s.Background)).Hex()))
+		l = l.Background(lipgloss.Color(snglcolor.Hex((*(s.Background)))))
 	}
 	if words && ((s.FontWeight == "bold") || (s.FontWeight == "bolder")) {
 		l = l.Bold(true)
@@ -395,7 +396,7 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	if __lt5 {
 		l = l.Border(BorderOf(s))
 		if s.BorderColor != nil {
-			l = l.BorderForeground(lipgloss.Color((*(s.BorderColor)).Hex()))
+			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
 		}
 	}
 	l = l.MarginTop(Side(s.Margin, s.MarginY, s.MarginTop, false))
@@ -1096,12 +1097,12 @@ package main
 
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fmt"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/widget"
+	"image/color"
 	"os"
 	"strings"
 )
@@ -1160,7 +1161,7 @@ type Style struct {
 	Left           *Measurement
 	Right          *Measurement
 	ZIndex         *int
-	Color          *snglcolor.Color
+	Color          *color.NRGBA
 	FontSize       *Measurement
 	FontFamily     string
 	FontWeight     string
@@ -1168,9 +1169,9 @@ type Style struct {
 	TextAlign      string
 	MaxLines       *int
 	WhiteSpace     string
-	Background     *snglcolor.Color
+	Background     *color.NRGBA
 	BorderRadius   *Measurement
-	BorderColor    *snglcolor.Color
+	BorderColor    *color.NRGBA
 	BorderWidth    *Measurement
 	Border         string
 	BorderBottom   string
@@ -1346,10 +1347,10 @@ func JustifyOf(j string) int {
 	return __lt5
 }
 
-func Paint(c__r0 *snglcolor.Color) snglcolor.Color {
-	var __lt6 snglcolor.Color
+func Paint(c__r0 *color.NRGBA) color.NRGBA {
+	var __lt6 color.NRGBA
 	if c__r0 == nil {
-		__lt6 = snglcolor.Color{}
+		__lt6 = color.NRGBA{}
 	} else {
 		__lt6 = (*(c__r0))
 	}
@@ -1644,7 +1645,7 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.l.OnReachEnd = m.l_reachEnd_handler
 	m.__n0 = fynelayout.NewVBox()
 	m.__n0__box = fynelayout.NewBox(m.__n0)
-	m.__n0__box.SetLook(fynelayout.Look{PaddingTop: 8.0, PaddingRight: 8.0, PaddingBottom: 8.0, PaddingLeft: 8.0, Gap: 4.0, Fill: snglcolor.Color{}, Stroke: snglcolor.Color{}, TextColor: snglcolor.Color{}})
+	m.__n0__box.SetLook(fynelayout.Look{PaddingTop: 8.0, PaddingRight: 8.0, PaddingBottom: 8.0, PaddingLeft: 8.0, Gap: 4.0, Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}})
 	m.head = widget.NewLabel("")
 	m.head.SetText((fmt.Sprint(len(m.entries)) + " entries"))
 	m.__n0.Add(m.head)
@@ -1815,6 +1816,7 @@ import (
 	"duckfam.us/sngl/lib/platform/gtk4/cgo"
 	"duckfam.us/sngl/pkg/go/snglcolor"
 	"fmt"
+	"image/color"
 	"os"
 	"runtime"
 	"slices"
@@ -1923,7 +1925,7 @@ type Style struct {
 	Left           *Measurement
 	Right          *Measurement
 	ZIndex         *int
-	Color          *snglcolor.Color
+	Color          *color.NRGBA
 	FontSize       *Measurement
 	FontFamily     string
 	FontWeight     string
@@ -1931,9 +1933,9 @@ type Style struct {
 	TextAlign      string
 	MaxLines       *int
 	WhiteSpace     string
-	Background     *snglcolor.Color
+	Background     *color.NRGBA
 	BorderRadius   *Measurement
-	BorderColor    *snglcolor.Color
+	BorderColor    *color.NRGBA
 	BorderWidth    *Measurement
 	Border         string
 	BorderBottom   string
@@ -4839,12 +4841,12 @@ func Length(m__r3 *Measurement) string {
 	return __lt57
 }
 
-func CssColor(c *snglcolor.Color) string {
+func CssColor(c *color.NRGBA) string {
 	var __lt58 string
 	if c == nil {
 		__lt58 = ""
 	} else {
-		__lt58 = (*(c)).Hex()
+		__lt58 = snglcolor.Hex((*(c)))
 	}
 	return __lt58
 }
@@ -6832,11 +6834,11 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:c0a32fab969986ef9ac324c1f6db2895
+pass sha256:6a323922c2390c8a011250c3eadd6aa9
 -- run/go/fyne --
-pass sha256:a3fab5bb50b8292369eed7afd9d5d9ac
+pass sha256:67a29047443380f9434127a60e39d16a
 -- run/go/gtk4 --
-pass sha256:f57f3485ee6fbb7adce0eaad5f40fa6a
+pass sha256:4aba3a6f2aac957129e47c89161604c7
 -- run/kotlin/android --
 pass sha256:63f3b4986e69f1f112c2e6bf2110aea4
 -- run/none/html --
