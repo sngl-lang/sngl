@@ -37,7 +37,6 @@ func init() {
 	testCmd.Flags().String("run", "", "filter tests by description pattern")
 	testCmd.Flags().String("format", "text", "output format: text or json")
 	testCmd.Flags().String("platform", "", "target platform (e.g. html)")
-	testCmd.Flags().String("language", "", "target language (e.g. js)")
 	testCmd.Flags().String("target", "", "run on the language, platform and options of the root with this #id")
 	testCmd.Flags().StringSlice("opt", nil, "generator options (key=value)")
 	testCmd.Flags().StringSlice("skip-platform", nil, "platforms to leave out of --platform=all")
@@ -64,7 +63,6 @@ func parseTestOpts(raw []string) *ir.StructLit {
 
 func runTest(cmd *cobra.Command, args []string) error {
 	platform, _ := cmd.Flags().GetString("platform")
-	language, _ := cmd.Flags().GetString("language")
 
 	if platform == "" {
 		platform = "none"
@@ -89,7 +87,7 @@ func runTest(cmd *cobra.Command, args []string) error {
 		if platform != "none" {
 			return fmt.Errorf("--simulate runs on the interpreter; it takes no --platform")
 		}
-		lang, plat, err := build.ResolveLangPlat(language, simulate)
+		lang, plat, err := build.ResolveLangPlat("", simulate)
 		if err != nil {
 			return err
 		}
@@ -98,22 +96,22 @@ func runTest(cmd *cobra.Command, args []string) error {
 	}
 
 	if target, _ := cmd.Flags().GetString("target"); target != "" {
-		if platform != "none" || language != "" {
-			return fmt.Errorf("--target names a root, which says its own language and platform; it takes no --platform or --language")
+		if platform != "none" {
+			return fmt.Errorf("--target names a root, which says its own language and platform; it takes no --platform")
 		}
 		return runTestTarget(cmd.Context(), target, units, runFilter, verbose, format, optSlice, isRelease)
 	}
 
 	if platform == "all" {
 		skip, _ := cmd.Flags().GetStringSlice("skip-platform")
-		return runTestAll(language, units, runFilter, verbose, format, opts, skip, isRelease)
+		return runTestAll(units, runFilter, verbose, format, opts, skip, isRelease)
 	}
 
 	plat := codegen.LookupPlatform(platform)
 	if plat == nil {
 		return fmt.Errorf("unknown platform: %s", platform)
 	}
-	lang, err := resolveTestLang(plat, language)
+	lang, err := resolveTestLang(plat)
 	if err != nil {
 		return err
 	}
@@ -173,7 +171,7 @@ func runTestTarget(ctx context.Context, target string, units []unit, runFilter s
 // absent is already skipped by its own ProbeTest; this is for one that *can*
 // run and is being left out on purpose -- android builds a Gradle project per
 // fixture, which is minutes rather than seconds.
-func runTestAll(language string, units []unit, runFilter string, verbose bool, format string, opts *ir.StructLit, skip []string, release bool) error {
+func runTestAll(units []unit, runFilter string, verbose bool, format string, opts *ir.StructLit, skip []string, release bool) error {
 	names := codegen.Platforms()
 	skipOut := make(map[string]struct{}, len(skip))
 	for _, n := range skip {
@@ -192,7 +190,7 @@ func runTestAll(language string, units []unit, runFilter string, verbose bool, f
 		plat := codegen.LookupPlatform(name)
 		// Provisional: a lang lookup failure is handled below, this only
 		// skips the platform when neither test path exists.
-		guess, _ := resolveTestLang(plat, language)
+		guess, _ := resolveTestLang(plat)
 		runner := testRunnerFor(plat, guess)
 		if runner == nil && testlaunch.Launcher(plat, guess) == nil {
 			continue
@@ -204,7 +202,7 @@ func runTestAll(language string, units []unit, runFilter string, verbose bool, f
 				continue
 			}
 		}
-		lang, err := resolveTestLang(plat, language)
+		lang, err := resolveTestLang(plat)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "--- platform=%s: %s\n", name, err)
 			failedPlats++
@@ -268,14 +266,7 @@ func (s simulatedTests) RunTests(pkg *ir.Package, _ codegen.LangTranslator, _ *i
 }
 
 // A platform with no supported langs (`none`) is fine, and returns nil.
-func resolveTestLang(plat codegen.PlatformGenerator, language string) (codegen.LangTranslator, error) {
-	if language != "" {
-		lang := codegen.LookupLang(language)
-		if lang == nil {
-			return nil, fmt.Errorf("unknown language: %s", language)
-		}
-		return lang, nil
-	}
+func resolveTestLang(plat codegen.PlatformGenerator) (codegen.LangTranslator, error) {
 	for _, name := range plat.SupportedLangs() {
 		if l := codegen.LookupLang(name); l != nil {
 			return l, nil

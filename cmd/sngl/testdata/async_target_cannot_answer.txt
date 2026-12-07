@@ -13,20 +13,8 @@
 # A txtar rather than a golden because a golden runs nothing and this is a
 # refusal: the claim is the exit status and the text, which is the CLI's to make.
 
-# post is answered on the platform axis, and android under Go has no way to
-# reach the main thread: its Go is a library the Kotlin screen calls.
-! sngl generate --platform android --lang go -o out post.sngl
-stderr 'async.do runs a closure back on the thread the target draws on'
-stderr 'android has no way to reach one'
-# The call's own line, not the enclosing statement's: allBlocks hands over a
-# view body before the handler bodies hanging off it, so the position used to
-# come out as the button rather than the post inside its @click.
-stderr 'post.sngl:7:'
-! stderr 'post.sngl:12:'
-! stderr 'panic'
-
-# spawn is answered on the language axis, so a different program is refused for
-# a different reason and names the other half of the build.
+# spawn is answered on the language axis, and the refusal names that half of
+# the build.
 ! sngl generate --platform html -o out spawn.sngl
 stderr 'async.start runs a closure without waiting for it'
 stderr 'has no way to start one'

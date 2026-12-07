@@ -22,7 +22,7 @@ var runCmd = &cobra.Command{
 }
 
 func init() {
-	runCmd.Flags().String("lang", "", "target language")
+	runCmd.Flags().Bool("interpret", false, "run the program on the interpreter under --platform's host, without compiling it")
 	runCmd.Flags().String("platform", "", "target platform")
 	runCmd.Flags().StringSlice("opt", nil, "generator options (key=value)")
 	runCmd.Flags().StringSlice("target", nil, "the roots to run, by #id (default: every one)")
@@ -30,11 +30,22 @@ func init() {
 }
 
 func runRun(cmd *cobra.Command, args []string) error {
-	cliLang, _ := cmd.Flags().GetString("lang")
+	interpret, _ := cmd.Flags().GetBool("interpret")
 	cliPlat, _ := cmd.Flags().GetString("platform")
 	optSlice, _ := cmd.Flags().GetStringSlice("opt")
 	targetNames, _ := cmd.Flags().GetStringSlice("target")
 	isRelease, _ := cmd.Flags().GetBool("release")
+
+	// The interpreter is the `none` language's: it runs what the platform's
+	// own language would have been compiled to, which is what makes it the
+	// quick way round an edit.
+	cliLang := ""
+	if interpret {
+		if cliPlat == "" || len(targetNames) > 0 {
+			return fmt.Errorf("--interpret runs what --platform builds: name the platform, and no --target")
+		}
+		cliLang = "none"
+	}
 
 	file := args[0]
 	// Cobra takes the `--` out of args, and says where it stood.

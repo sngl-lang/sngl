@@ -36,7 +36,8 @@ type Options struct {
 	Name string
 	// Dir is what imports and the projectDir option resolve against.
 	Dir string
-	// Lang and Platform are a caller-selected target, from --lang/--platform.
+	// Lang and Platform are a caller-selected target: --platform, and the
+	// language it builds a `ui.app` in.
 	// Empty leaves the package's own output blocks to name the targets.
 	Lang, Platform string
 	// Targets are the artifacts `--target` names, by `#id`. Empty builds
@@ -111,7 +112,7 @@ func Emit(pkg *ir.Package, o Options) ([]Result, error) {
 		return nil, fmt.Errorf("%s: a ui.app is built for the platform --platform names, and none is named (available: %v)", o.Dir, codegen.Platforms())
 	}
 	if len(targets) == 0 {
-		return nil, fmt.Errorf("%s: no output target specified (use --lang/--platform flags or add an output node)", o.Dir)
+		return nil, fmt.Errorf("%s: nothing to build: the package writes no root (a `ui.app`, or an artifact such as `go.main`)", o.Dir)
 	}
 
 	// A pair chosen on the command line builds what is written outside the

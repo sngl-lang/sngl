@@ -63,11 +63,11 @@ wherever it is read.
 | Terminal | bubbletea | `go`                                | Go                                         |
 | Desktop  | fyne      | `go`                                | Go, cgo, OpenGL and X11 headers            |
 | Desktop  | gtk4      | `go`                                | Go, cgo, GTK 4 development files           |
-| Android  | android   | `kotlin`, `go`                      | JDK 17–23 and the Android SDK              |
+| Android  | android   | `kotlin`                            | JDK 17–23 and the Android SDK              |
 
-A program names its targets in an `output` block, for example
-`output { none { html } go { bubbletea } }`; `--platform` and `--lang` pick one
-from the command line.
+A program written as a `ui.app` builds for the platform `--platform` names. One
+that wants more says what it builds at the root of a file, for example
+`go.main #web { html.server { … } }`, and `--target web` picks it.
 
 ## Install
 
@@ -93,7 +93,7 @@ Prebuilt binaries are linked from the
 ```bash
 sngl check todo.sngl                                  # parse and type-check
 sngl generate --platform html --out out/ todo.sngl    # write a static site to out/
-sngl generate --platform bubbletea --lang go --out ui/ todo.sngl
+sngl generate --platform bubbletea --out ui/ todo.sngl
 sngl run --platform bubbletea todo.sngl               # compile and run
 sngl preview todo.sngl                                # live preview in the browser
 sngl fmt todo.sngl                                    # format in place

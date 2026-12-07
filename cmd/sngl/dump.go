@@ -40,7 +40,6 @@ func init() {
 	dumpCmd.Flags().Bool("pointers", false, "write the address of each object read through a pointer as (addr), the same for a declaration and every reference to it")
 	dumpCmd.Flags().Int("depth", 0, "maximum depth for spew output (default unlimited)")
 	dumpCmd.Flags().StringSlice("omit", nil, "omit struct fields by name (comma-separated, e.g. --omit AST,Pos); Pos or At also drops the position a reference to a declaration carries")
-	dumpCmd.Flags().String("lang", "", "target language")
 	dumpCmd.Flags().String("platform", "", "target platform")
 	dumpCmd.Flags().String("target", "", "the root to dump the build of, by #id")
 	dumpCmd.Flags().StringSlice("opt", nil, "generator options (key=value): what a build with them lowers, and for the codegen stage what it generates")
@@ -406,9 +405,8 @@ func dumpCLITargets(cmd *cobra.Command, doc *ast.Document) ([]ir.StaticTarget, e
 		}
 		return build.SelectedTargets(lang, plat), nil
 	}
-	lang, _ := cmd.Flags().GetString("lang")
 	plat, _ := cmd.Flags().GetString("platform")
-	lang, plat, err := build.ResolveLangPlat(lang, plat)
+	lang, plat, err := build.ResolveLangPlat("", plat)
 	if err != nil {
 		// Returning no targets instead checks against every registered one and
 		// dumps a tree for a target the caller never named.
@@ -441,9 +439,8 @@ func dumpResolveTarget(cmd *cobra.Command, pkg *ir.Package) (build.Target, error
 		}
 		return named[0], nil
 	}
-	lang, _ := cmd.Flags().GetString("lang")
 	plat, _ := cmd.Flags().GetString("platform")
-	lang, plat, err := build.ResolveLangPlat(lang, plat)
+	lang, plat, err := build.ResolveLangPlat("", plat)
 	if err != nil {
 		return build.Target{}, err
 	}
@@ -452,7 +449,7 @@ func dumpResolveTarget(cmd *cobra.Command, pkg *ir.Package) (build.Target, error
 		return build.Target{}, err
 	}
 	if len(targets) == 0 {
-		return build.Target{}, fmt.Errorf("no output target specified (use --lang/--platform flags or add an output node)")
+		return build.Target{}, fmt.Errorf("no target specified (name a platform with --platform or a root with --target)")
 	}
 	return targets[0], nil
 }

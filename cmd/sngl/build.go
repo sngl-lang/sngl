@@ -24,7 +24,6 @@ var buildCmd = &cobra.Command{
 }
 
 func init() {
-	buildCmd.Flags().String("lang", "", "target language")
 	buildCmd.Flags().String("platform", "", "target platform")
 	buildCmd.Flags().StringP("out", "o", ".", "directory to place built binaries")
 	buildCmd.Flags().StringSlice("opt", nil, "generator options (key=value)")
@@ -33,7 +32,6 @@ func init() {
 }
 
 func runBuild(cmd *cobra.Command, args []string) error {
-	cliLang, _ := cmd.Flags().GetString("lang")
 	cliPlat, _ := cmd.Flags().GetString("platform")
 	outDir, _ := cmd.Flags().GetString("out")
 	optSlice, _ := cmd.Flags().GetStringSlice("opt")
@@ -43,7 +41,7 @@ func runBuild(cmd *cobra.Command, args []string) error {
 	// Stable, key-derived build directory so repeated invocations reuse
 	// the Go build cache instead of relinking from scratch every time.
 	// See codegen.BuildDir. A release build is a key of its own.
-	key := append([]string{cliLang, cliPlat, strings.Join(optSlice, ",")}, args...)
+	key := append([]string{cliPlat, strings.Join(optSlice, ",")}, args...)
 	if isRelease {
 		key = append(key, "--release")
 	}
@@ -55,10 +53,9 @@ func runBuild(cmd *cobra.Command, args []string) error {
 
 	// Duplicates a parse+check, but keeps onTarget local; the alternative is a
 	// post-resolve callback out of runPipeline, for one consumer.
-	multiTarget := isMultiTarget(args, cliLang, cliPlat, optSlice, targetNames)
+	multiTarget := isMultiTarget(args, cliPlat, optSlice, targetNames)
 
 	return runPipeline(cmd, args, pipelineOpts{
-		cliLang: cliLang,
 		cliPlat: cliPlat,
 		cliOpts: build.ParseCLIOpts(optSlice),
 		targets: targetNames,
@@ -169,8 +166,8 @@ func optionString(opts *ir.StructLit, name string) string {
 	return raw
 }
 
-func isMultiTarget(args []string, cliLang, cliPlat string, optSlice, names []string) bool {
-	if cliLang != "" && cliPlat != "" {
+func isMultiTarget(args []string, cliPlat string, optSlice, names []string) bool {
+	if cliPlat != "" {
 		return false
 	}
 	units, err := resolveUnits(args)
@@ -185,7 +182,7 @@ func isMultiTarget(args []string, cliLang, cliPlat string, optSlice, names []str
 	if err != nil {
 		return false
 	}
-	targets, err := build.ResolveTargets(pkg, cliLang, cliPlat, build.ParseCLIOpts(optSlice))
+	targets, err := build.ResolveTargets(pkg, "", "", build.ParseCLIOpts(optSlice))
 	if err != nil {
 		return false
 	}

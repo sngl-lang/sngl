@@ -13,7 +13,6 @@ var generateCmd = &cobra.Command{
 }
 
 func init() {
-	generateCmd.Flags().String("lang", "", "target language")
 	generateCmd.Flags().String("platform", "", "target platform")
 	generateCmd.Flags().StringP("out", "o", ".", "output directory")
 	generateCmd.Flags().StringSlice("opt", nil, "generator options (key=value)")
@@ -21,14 +20,12 @@ func init() {
 }
 
 func runGenerate(cmd *cobra.Command, args []string) error {
-	cliLang, _ := cmd.Flags().GetString("lang")
 	cliPlat, _ := cmd.Flags().GetString("platform")
 	outDir, _ := cmd.Flags().GetString("out")
 	optSlice, _ := cmd.Flags().GetStringSlice("opt")
 	targetNames, _ := cmd.Flags().GetStringSlice("target")
 
 	return runPipeline(cmd, args, pipelineOpts{
-		cliLang: cliLang,
 		cliPlat: cliPlat,
 		cliOpts: build.ParseCLIOpts(optSlice),
 		targets: targetNames,

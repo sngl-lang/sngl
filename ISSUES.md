@@ -70,16 +70,15 @@ reports.
    `SNGL_HOST_GO_MOD=` (empty) in the test environment; check under a normal
    one. Repro: the persistence section of getting-started.
 
-4. **The persistence program won't build for `--lang go --platform html`**:
+4. **The persistence program won't build as a Go server for html** (`go.main { html.server { … } }`):
    `route / has a server-side action, so window "" is rendered per request — but a conditional or loop in it re-renders on the client (__renderSlot0), and route mode cannot emit both`.
    The message also leaks `__renderSlot0` and names the window `""` though it
    has a title.
 
 5. **Kotlin miscompiles a `go:` import instead of refusing it.**
-   `--lang kotlin --platform android` on the persistence program exits 0 and
-   emits `remember { Load().toMutableStateList() }` with no import and no
-   `Save`. `--lang go --platform android` emits the same plus an empty
-   `golib`. The html/none target refuses the same program with a clear error.
+   An android build of the persistence program exits 0 and emits
+   `remember { Load().toMutableStateList() }` with no import and no `Save`.
+   The html static site refuses the same program with a clear error.
 
 6. **Bare `sngl generate` loses a build** (*reproduced*). With
    `output { go { bubbletea fyne } }`, both write `model.go` to the same
@@ -145,12 +144,9 @@ reports.
 
 ### Smaller
 
-- Unknown `--opt` keys are accepted silently (`--opt bogus=1`), while the same
-  prop in an `output` block is an error.
 - `sngl lint` is listed in `--help` and fails `lint: not yet implemented`.
 - Bare `sngl doc` opens a TUI and fails without a TTY, though its help says
   "Show stdlib component index"; `sngl doc fyne` falls back to text.
-- `sngl test` takes `--language`; `run`, `generate` and `build` take `--lang`.
 - `sngl preview` stops reloading after a rename-style save (`sed -i`, most
   editors) and stays stale after later in-place writes. Its sidebar says "No
   app state defined" for a window with a `var`, and lists a `fyne (none)`

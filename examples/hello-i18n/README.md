@@ -26,7 +26,7 @@ The manifest is inlined as `globalThis.__SNGL_I18N_MANIFEST__` at the top of the
 ## Run on `android`
 
 ```bash
-sngl generate --platform android --lang kotlin --opt main=true --out out/android examples/hello-i18n/
+sngl generate --platform android --opt main=true --out out/android examples/hello-i18n/
 cd out/android && ./gradlew :app:installDebug
 ```
 
