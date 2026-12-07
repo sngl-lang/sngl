@@ -11,12 +11,6 @@ import (
 // model-receiver convention, so these live with the model layer rather than
 // being copied into each platform.
 
-// ModelFieldRef builds an `m.<name>` selector against the generated model
-// struct, for a field of host type t.
-func ModelFieldRef(name string, t *ir.Type) ir.Expr {
-	return RecvFieldRef(ReceiverRef(ModelReceiver, ModelType()), name, t)
-}
-
 // ModelType is the Model a model platform's method receives: `*Model`.
 func ModelType() *ir.Type { return ir.NativeGoPointerOf(ModelTypeName) }
 

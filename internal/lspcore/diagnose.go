@@ -37,14 +37,8 @@ func AnalyzeChecked(content, filename string, fsys fs.FS, dir string, resolve ch
 	})
 }
 
-// AnalyzePackage is Analyze for a file checked beside the other files of its
-// package, under cfg. Only the file's own diagnostics are reported.
-func AnalyzePackage(content, filename string, siblings []*ast.Document, cfg *checker.Config) (*ast.Document, []Diagnostic) {
-	a := AnalyzePackageChecked(content, filename, siblings, cfg)
-	return a.Doc, a.Diags
-}
-
-// AnalyzePackageChecked is AnalyzePackage keeping the checked package.
+// AnalyzePackageChecked is Analyze for a file checked beside the other files
+// of its package, keeping the checked package.
 func AnalyzePackageChecked(content, filename string, siblings []*ast.Document, cfg *checker.Config) Analysis {
 	doc, parseErr := parser.Parse(filename, []byte(content))
 	var pkg *ir.Package

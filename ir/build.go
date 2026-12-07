@@ -67,7 +67,7 @@ func BuildOfOutput(pkg *Package, platform, language string, out *Output) *Packag
 // the declaration's own struct, made the first time the build asks and the
 // same one ever after, so a declaration has one pointer in a build once
 // resolved. A shell's fields are the build's to write. Its body is still the
-// checked one, shared and frozen, until Own copies it; a mutating walk owns
+// checked one, shared and frozen, until a write copies it (Build.own); a mutating walk owns
 // each declaration it enters.
 type Build struct {
 	root *Package
@@ -347,36 +347,6 @@ func NoteCopy(pkg *Package, cp, of any) {
 	b.copies[reflect.ValueOf(cp).Pointer()] = reflect.ValueOf(of)
 }
 
-// Own is Of(pkg, sym) with its body the build's own: every statement and
-// expression under it copied, and what it declares -- its parameters, its
-// locals, a lambda's -- a shell. A pass calls it before it writes into a
-// declaration's body by hand; Rewrite and its kin call it for each declaration
-// they enter.
-func Own[S any](pkg *Package, sym S) S {
-	if pkg == nil || pkg.Build == nil {
-		return sym
-	}
-	v := reflect.ValueOf(sym)
-	if !v.IsValid() || v.Kind() != reflect.Pointer || v.IsNil() {
-		return sym
-	}
-	sh := pkg.Build.of(v)
-	pkg.Build.own(sh)
-	return sh.Interface().(S)
-}
-
-// Disown has the next Own of sym look again: a pass that moved shared
-// statements into a declaration it had already owned -- an override's body
-// swapped in for the declared one -- says so.
-func Disown(pkg *Package, sym any) {
-	if pkg == nil || pkg.Build == nil {
-		return
-	}
-	if v := reflect.ValueOf(sym); v.IsValid() && v.Kind() == reflect.Pointer && !v.IsNil() {
-		delete(pkg.Build.owned, v.Pointer())
-	}
-}
-
 var packageType = reflect.TypeFor[Package]()
 
 // sharedTypes are the IR structs a build never copies: a type is immutable,
@@ -393,28 +363,6 @@ var sharedTypes = map[reflect.Type]bool{
 var nodeIface = reflect.TypeFor[Node]()
 
 func isNodeType(t reflect.Type) bool { return reflect.PointerTo(t).Implements(nodeIface) }
-
-// frozenOf reports whether the struct v points at carries the mark of what a
-// build shares, and whether it is set. A node's or a sub-struct's is its
-// Frozen field, which only the sweep sets. A declaration's is that the sweep
-// has been to it (DeclInfo.SweptAt) and a package's that it was swept: their
-// own Frozen flags are the library load's, and say whether a check may still
-// write them, which the sweep must not answer.
-func frozenOf(v reflect.Value) (has, frozen bool) {
-	t := v.Type().Elem()
-	if t == packageType {
-		p := v.Interface().(*Package)
-		return true, p.Swept && p.Build == nil
-	}
-	if isDeclInfoType(t) {
-		return true, v.Interface().(interface{ Shared() bool }).Shared()
-	}
-	idx := frozenIndex(t)
-	if idx == nil {
-		return false, false
-	}
-	return true, v.Elem().FieldByIndex(idx).Bool()
-}
 
 // Shared reports whether the declaration is a checked one a shared build
 // reads and does not write: the sweep has marked it, at this address, so a
@@ -645,7 +593,7 @@ func (b *Build) ownWith(sh reflect.Value, own map[uintptr]bool) {
 }
 
 // ownSet is what the declaration sh is a shell of declares in its own text,
-// by the checked declaration's address: the declarations Own copies with it.
+// by the checked declaration's address: the declarations Build.own copies with it.
 func (b *Build) ownSet(sh reflect.Value) map[uintptr]bool {
 	// Most declarations a build owns are parameters and variables with no
 	// value written, which declare nothing: no set, which reads as empty.

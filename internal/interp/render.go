@@ -494,10 +494,3 @@ func refLoops(stmts []ir.Stmt, id string, outer []any) ([]any, bool) {
 	}
 	return nil, false
 }
-
-func restOf(n *ir.NodeInst) *ir.SlotDecl {
-	if n.Component.Raw == nil {
-		return nil
-	}
-	return n.Component.Raw.RestSlot()
-}

@@ -116,10 +116,8 @@ func scanStmts(stmts []ir.Stmt, visit func(ir.Expr)) {
 	}
 }
 
-// scanStmt and scanExpr are tolerant siblings of walkStmtExprs/walkAllExprs:
-// those panic on a node kind they do not list, which is right for a walker
-// whose caller depends on completeness. This one runs on every compile and
-// only decides whether to look harder, so an unknown node is skipped.
+// scanStmt and scanExpr skip a node kind they do not list: they run on every
+// compile and only decide whether to look harder.
 func scanStmt(s ir.Stmt, visit func(ir.Expr)) {
 	switch n := s.(type) {
 	case *ir.NodeInst:

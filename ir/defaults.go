@@ -414,13 +414,6 @@ func SameConstant(a, b Expr) bool {
 	return false
 }
 
-// IsZeroValue reports whether e is written as its type's zero (ZeroKnown),
-// false where that is not known.
-func IsZeroValue(e Expr) bool {
-	zero, known := ZeroKnown(e)
-	return zero && known
-}
-
 // ZeroKnown reports whether e holds its type's zero -- null, an empty string,
 // list or map, false, a zero number or unit, an enum's first member, or a
 // struct literal each of whose fields holds what it would left out

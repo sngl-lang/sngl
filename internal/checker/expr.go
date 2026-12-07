@@ -6917,31 +6917,6 @@ func handleOwner(e ir.Expr) *ir.Component {
 	return comp
 }
 
-// componentOfIdent is the component a bare identifier's param or var is an
-// instance of, nil for anything else.
-func (c *checker) componentOfIdent(e ast.Expr) *ir.Component {
-	ident, ok := e.(*ast.IdentExpr)
-	if !ok {
-		return nil
-	}
-	sym, ok := c.scope.Lookup(ident.Name)
-	if !ok {
-		return nil
-	}
-	var t *ir.Type
-	switch v := sym.(type) {
-	case *ir.Param:
-		t = v.Type
-	case *ir.Var:
-		t = v.Type
-	}
-	if t == nil || t.Kind != ir.TypeComponent {
-		return nil
-	}
-	comp, _ := t.Decl.In(c.pkg).(*ir.Component)
-	return comp
-}
-
 // refuseAmbiguousReach reports a read of a node through an instance, `c.x` or
 // `c.card.x`, where the instance's component renders more than one node named
 // x: one in a slot population and another beside it, say. Each is legal where

@@ -925,26 +925,6 @@ func fyneIRAlertFunc(gc *golang.GoIRContext, method string, args []ir.CallArg) [
 	return []string{"// unsupported Alert." + method}
 }
 
-// windowPascal converts a window Name to a PascalCase identifier fragment.
-func windowPascal(name string) string {
-	clean := strings.Map(func(r rune) rune {
-		if (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') {
-			return r
-		}
-		return '_'
-	}, name)
-	parts := strings.FieldsFunc(clean, func(r rune) bool { return r == '_' })
-	var b strings.Builder
-	for _, p := range parts {
-		if len(p) > 0 {
-			b.WriteString(strings.ToUpper(p[:1]) + p[1:])
-		}
-	}
-	return b.String()
-}
-
-func windowBuildFunc(name string) string { return "buildWindow" + windowPascal(name) }
-
 // promotedHandlersInNonMainComponents returns the node-attached event handlers
 // that lowering promoted to Funcs on a component other than the app root.
 //

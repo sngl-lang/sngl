@@ -2050,27 +2050,6 @@ func extractIRAssignTarget(stmts []ir.Stmt) string {
 	return ""
 }
 
-// loopVarUsed reports whether block references the loop variable named name.
-// The head binds it only then, since Go rejects an unused one.
-func loopVarUsed(pkg *ir.Package, block []ir.Stmt, name string, sym ir.Symbol) bool {
-	if name == "" || name == "_" {
-		return false
-	}
-	found := false
-	_ = ir.Walk(block, func(n ir.Node) error {
-		id, ok := n.(*ir.Ident)
-		if !ok {
-			return nil
-		}
-		if (sym != nil && id.Sym.In(pkg) == sym) || id.Name == name {
-			found = true
-			return ir.SkipAll
-		}
-		return nil
-	})
-	return found
-}
-
 // emitScreenClose is ctrl+c: the window's close on a terminal, the
 // counterpart of a window manager's. With the window on screen it runs the
 // Screen's `@closed` -- which the override reports as `visible = false` before

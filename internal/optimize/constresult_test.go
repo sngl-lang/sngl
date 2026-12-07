@@ -329,22 +329,6 @@ func litFieldNames(s *ir.StructLit) []string {
 	return out
 }
 
-// assertItem checks that e is a purepkg.Item with its real declaration and the
-// field names that declaration gives, rather than Go's.
-func assertItem(pkg *ir.Package, t *testing.T, e ir.Expr) {
-	t.Helper()
-	item, ok := e.(*ir.StructLit)
-	if !ok {
-		t.Fatalf("value = %T, want a struct literal", e)
-	}
-	if item.Def.In(pkg) == nil || item.Def.In(pkg).Name != "Item" {
-		t.Fatalf("value has Def %v, want the imported Item", item.Def.In(pkg))
-	}
-	if got := litFieldNames(item); len(got) != 2 || got[0] != "name" || got[1] != "value" {
-		t.Errorf("fields = %v, want the declaration's names [name value]", got)
-	}
-}
-
 // A value that names a type the expected type contradicts is the encoder and
 // the importer having read different Go types — a compiler bug, and one that
 // must cost the value rather than compile a literal of the wrong type.

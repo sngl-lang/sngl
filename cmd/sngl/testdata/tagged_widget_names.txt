@@ -1,6 +1,5 @@
 # A Model field is spelled the way the platform declared it. Platforms declare
-# them verbatim -- a node id, a slot, a canvas context -- which is what
-# codegen.ModelFieldRef means by `m.<name>`.
+# them verbatim: a node id, a slot, a canvas context.
 #
 # The Go renderer exported them instead, and did it on some paths and not
 # others, so one field became two names:

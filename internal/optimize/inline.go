@@ -924,9 +924,6 @@ func cloneExpr(e ir.Expr) ir.Expr {
 	}
 }
 
-// cloneStmt creates a deep copy of a statement.
-func cloneStmt(s ir.Stmt) ir.Stmt { return deepCloner.stmt(s) }
-
 // stmtCloner copies statements. One that shares loops leaves a loop's body
 // and else as they are, for a fold that unrolls the loop to copy per
 // iteration (evalCtx.ownCopy); it records the boundary handlers it copies, so

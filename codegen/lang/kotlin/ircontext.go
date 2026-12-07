@@ -2310,14 +2310,6 @@ const ColorDecl = `data class ` + colorKtType + `(
 }
 `
 
-// pkg is the package being emitted, or nil.
-func (kc *KtIRContext) pkg() *ir.Package {
-	if kc.Ctx == nil {
-		return nil
-	}
-	return kc.Ctx.Pkg
-}
-
 // hostValueIdent resolves a reference to a const or var that *is* a Kotlin
 // identifier -- `StrokeCap.Round`, a property with no call form at all -- to
 // that identifier, and requires its import. Nothing is emitted for the

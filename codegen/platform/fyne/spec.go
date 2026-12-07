@@ -465,14 +465,6 @@ func rawGoExpr(src string, t *ir.Type) ir.Expr {
 	return &ir.Ident{Name: src, Type: t}
 }
 
-// listElems returns the elements of an IR list literal, or nil.
-func listElems(e ir.Expr) []ir.Expr {
-	if ll, ok := e.(*ir.ListLit); ok {
-		return ll.Elems
-	}
-	return nil
-}
-
 // structField returns the value of a named field in a struct literal, or nil.
 func structField(sl *ir.StructLit, name string) ir.Expr {
 	for _, f := range sl.Fields {
