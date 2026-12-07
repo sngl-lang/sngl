@@ -1,20 +1,11 @@
 import ui "sngl:ui"
 
-output {
-    go {
-        bubbletea
-        fyne
-    }
-    none { html }
-    kotlin { android }
-}
-
 struct Todo {
     text string = ""
     done bool = false
 }
 
-ui.window {
+ui.app {
     var (
         newTodo = ""
         todos list[Todo] = [

@@ -1,10 +1,6 @@
 import ui "sngl:ui"
 
-output {
-    none { html }
-}
-
-ui.window {
+ui.app {
     var name = "World"
 
     ui.vbox(style={gap=12px, padding=16px}) {

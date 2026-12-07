@@ -27,7 +27,7 @@ Existing screenshots are skipped unless --force is set.`,
 }
 
 func init() {
-	snapshotCmd.Flags().StringSlice("platform", nil, "platforms to snapshot (default: all from output block)")
+	snapshotCmd.Flags().StringSlice("platform", nil, "platforms to snapshot (default: those of the roots the program writes)")
 	snapshotCmd.Flags().String("out", "", "output directory (default: <dir>/snapshots)")
 	snapshotCmd.Flags().Int("width", 800, "viewport width")
 	snapshotCmd.Flags().Int("height", 400, "viewport height")
@@ -160,7 +160,7 @@ func snapshotUnit(u unit, flagPlatforms []string, outOverride string, width, hei
 	// A unit holding only component definitions builds nothing of its own:
 	// added as a main doc it would fail to type-check. One with a root to
 	// build, an artifact or an output block, is drawn.
-	if len(platforms) > 0 && (declaresOutput(doc) || pkg != nil && len(pkg.Outputs) > 0) {
+	if len(platforms) > 0 && (declaresOutput(doc) || pkg != nil && pkg.IsProgram()) {
 		basename := strings.TrimSuffix(filepath.Base(path), filepath.Ext(path))
 		if !u.solo {
 			basename = filepath.Base(u.dir)
