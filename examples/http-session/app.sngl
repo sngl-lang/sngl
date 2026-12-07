@@ -1,41 +1,41 @@
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import ui "sngl:ui"
 import nav "sngl:ui/nav"
 
-output {
-    go {
-        html(main=true)
-    }
-}
-
 import "go:duckfam.us/sngl/examples/http-session/session"
 
-ui.window(title=pages.current.title) {
-    var sidebarOpen = false
+go.binary {
+    html.server {
+        ui.window(title=pages.current.title) {
+            var sidebarOpen = false
 
-    nav.stack #pages {
-        nav.page #home(href="/", title="Dashboard") {
-            ui.hbox {
-                if sidebarOpen {
-                    ui.vbox(style={padding=16px, gap=8px, background=#f0f0f0, width=200px}) {
-                        ui.text(value="Navigation", style={fontWeight=bold})
-                        ui.link(text="Dashboard", href="/")
-                        ui.link(text="About", href="/about")
+            nav.stack #pages {
+                nav.page #home(href="/", title="Dashboard") {
+                    ui.hbox {
+                        if sidebarOpen {
+                            ui.vbox(style={padding=16px, gap=8px, background=#f0f0f0, width=200px}) {
+                                ui.text(value="Navigation", style={fontWeight=bold})
+                                ui.link(text="Dashboard", href="/")
+                                ui.link(text="About", href="/about")
+                            }
+                        }
+                        ui.vbox(style={padding=24px, gap=16px, flex=1}) {
+                            ui.hbox(style={gap=12px, alignItems=center}) {
+                                ui.button(text=sidebarOpen ? "Close Menu" : "Open Menu", @click { sidebarOpen!! })
+                                ui.text(value=session.Greeting("World"), style={fontSize=20px, fontWeight=bold})
+                            }
+                            ui.text(value="Welcome to the dashboard!")
+                        }
                     }
                 }
-                ui.vbox(style={padding=24px, gap=16px, flex=1}) {
-                    ui.hbox(style={gap=12px, alignItems=center}) {
-                        ui.button(text=sidebarOpen ? "Close Menu" : "Open Menu", @click { sidebarOpen!! })
-                        ui.text(value=session.Greeting("World"), style={fontSize=20px, fontWeight=bold})
+                nav.page #about(href="/about", title="About") {
+                    ui.vbox(style={padding=24px, gap=12px}) {
+                        ui.text(value="About", style={fontSize=24px, fontWeight=bold})
+                        ui.text(value="This is a server-rendered SNGL app.")
+                        ui.link(text="Back to Dashboard", href="/")
                     }
-                    ui.text(value="Welcome to the dashboard!")
                 }
-            }
-        }
-        nav.page #about(href="/about", title="About") {
-            ui.vbox(style={padding=24px, gap=12px}) {
-                ui.text(value="About", style={fontSize=24px, fontWeight=bold})
-                ui.text(value="This is a server-rendered SNGL app.")
-                ui.link(text="Back to Dashboard", href="/")
             }
         }
     }
