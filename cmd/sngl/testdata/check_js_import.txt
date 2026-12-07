@@ -15,8 +15,10 @@ component main node {
     text(value=string(wrap(1, 2)))
 }
 
-ui.window {
-    main
+component shell surface {
+    ui.window {
+        main
+    }
 }
 -- lib/index.ts --
 export function add(a: number, b: number): number {

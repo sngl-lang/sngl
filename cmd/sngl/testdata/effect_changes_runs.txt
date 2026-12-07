@@ -374,13 +374,15 @@ func testPerCopyHarness(t test.Test, c rows) {
     t.assert(c.out.value == "insert 1 4")
 }
 
-ui.window(title = "Changes") {
-    changes
-    partial
-    field
-    twice
-    gated
-    rows
+component shell ui.surface {
+    ui.window(title = "Changes") {
+        changes
+        partial
+        field
+        twice
+        gated
+        rows
+    }
 }
 -- testrun/android/kotlin/app.sngl/changes/1 --
 sha256:c8f9916c9b5483e9b7a9afb86c9fa5ee

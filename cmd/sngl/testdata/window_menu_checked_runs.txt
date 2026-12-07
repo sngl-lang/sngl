@@ -47,7 +47,7 @@ component badge ui.node {
     ui.text #label(value=seen)
 }
 
-component app root {
+component app ui.surface {
     var open = true
     var autosave = false
     var saved = 0
@@ -72,8 +72,6 @@ component app root {
         }
     }
 }
-
-app()
 
 func testAPickedEntryIsChecked(t test.Test, c app) {
     t.assert(c.main.menu[1].children[2].checked && c.main.menu[1].children[0].checked)

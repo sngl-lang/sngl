@@ -18,7 +18,7 @@ import "sngl:test"
 
 const sizes = ["Small", "Medium", "Large"]
 
-component app root {
+component app ui.surface {
     var size = "Medium"
     var picks = 0
 
@@ -46,8 +46,6 @@ component app root {
         }
     }
 }
-
-app()
 
 func testALoopedEntryIsPicked(t test.Test, c app) {
     c.main.menu[0].select()

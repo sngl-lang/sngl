@@ -123,7 +123,7 @@ func TestContextNonConstDefaultAccepted(t *testing.T) {
 	errs := checkSrc(t, `
 var x = 1
 component var foo = x
-window #home(title="t") { text(value="") }
+app(title="t") { text(value="") }
 `)
 	if len(errs) != 0 {
 		t.Fatalf("expected non-const default to be accepted, got: %v", errs)
@@ -134,7 +134,7 @@ window #home(title="t") { text(value="") }
 func TestContextNoArgsRejected(t *testing.T) {
 	errs := checkSrc(t, `
 component var foo
-window #home(title="t") { text(value="") }
+app(title="t") { text(value="") }
 `)
 	if len(errs) == 0 {
 		t.Fatal("expected error for zero-arg context, got none")
@@ -147,7 +147,7 @@ func TestContextDuplicateNameRejected(t *testing.T) {
 	errs := checkSrc(t, `
 component var foo = "a"
 component var foo = "b"
-window #home(title="t") { text(value="") }
+app(title="t") { text(value="") }
 `)
 	if len(errs) == 0 {
 		t.Fatal("expected duplicate-declaration error, got none")
@@ -228,7 +228,7 @@ func TestContextConsumerBasic(t *testing.T) {
 func TestContextAssignRejected(t *testing.T) {
 	errs := checkSrc(t, `
 component var theme = "light"
-window #home(title="t") {
+app(title="t") {
     text(value="x", @click { theme = "dark" })
 }
 `)
@@ -241,7 +241,7 @@ window #home(title="t") {
 func TestContextVarInitRejected(t *testing.T) {
 	errs := checkSrc(t, `
 component var theme = "light"
-window #home(title="t") {
+app(title="t") {
     var t = theme
     text(value=t)
 }

@@ -14,7 +14,7 @@ output {
     }
 }
 
-ui.window {
+ui.app {
     draw.canvas(width=100px, height=100px) {
         draw.circle(cx=10.0, cy=10.0, r=5.0)
     }

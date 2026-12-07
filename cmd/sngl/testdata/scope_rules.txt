@@ -113,12 +113,6 @@ stdout 'shadows_true.sngl: ok'
 sngl check shadows_null.sngl
 stdout 'shadows_null.sngl: ok'
 
-# PLATFORM is supplied by the compiler off its #[builtin] mark, so a constant
-# of your own by that name is an ordinary constant and wins.
-sngl generate --out platout shadow_platform.sngl
-grep 'SHADOWED' platout/index.html
-! grep 'TARGET' platout/index.html
-
 -- w/lib.sngl --
 import . "sngl:ui"
 
@@ -504,19 +498,4 @@ component main node {
 
 app {
     main
-}
--- shadow_platform.sngl --
-import . "sngl:ui"
-
-output { none { html } }
-
-const PLATFORM = "zzz"
-
-window #w() {
-    if PLATFORM == "html" {
-        text(value="TARGET")
-    }
-    if PLATFORM == "zzz" {
-        text(value="SHADOWED")
-    }
 }

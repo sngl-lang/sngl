@@ -74,6 +74,8 @@ func testTree(t Test, c main) {
     t.snapshot("tree")
 }
 
-window {
-    main
+component shell surface {
+    window {
+        main
+    }
 }

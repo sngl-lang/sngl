@@ -26,7 +26,7 @@ import "file:public"
 const greeting = lib.Greet("sngl")
 const logo = public.path("logo.txt")
 
-window #app(title="t") {
+app(title="t") {
     text(value=greeting)
     image {
         file(path=logo)
@@ -50,7 +50,7 @@ window #app(title="t") {
 		t.Run(platform, func(t *testing.T) {
 			out := filepath.Join(dir, "out-"+platform)
 			resetFlags(rootCmd)
-			rootCmd.SetArgs([]string{"generate", "--allow-eval=go:" + purepkgPath, "--platform=" + platform, "--lang=go", "--out=" + out, app})
+			rootCmd.SetArgs([]string{"generate", "--allow-eval=go:" + purepkgPath, "--platform=" + platform, "--out=" + out, app})
 			rootCmd.SilenceUsage = true
 			rootCmd.SilenceErrors = true
 			if err := rootCmd.Execute(); err != nil {

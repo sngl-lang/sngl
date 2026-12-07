@@ -136,7 +136,7 @@ ui.app {
 import test "sngl:test"
 import ui "sngl:ui"
 
-component app root {
+component app ui.surface {
     var text = ""
     var order = ""
 
@@ -144,8 +144,6 @@ component app root {
         ui.input #line(:value=text, @change(v) { order = order + "c" }, @submit { order = order + "s" })
     }
 }
-
-app()
 
 func testEnterCommitsAndSubmits(t test.Test, c app) {
     c.line.focus()

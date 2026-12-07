@@ -3,11 +3,10 @@ import . "sngl:ui"
 // Window props are read off the window symbol and folded to their literals
 // by the optimizer. Each of the #[builtin("window")] component's props must
 // fold; a surviving Select would reach codegen as a dangling ref.
-window #home(title="Home") {
-    text(value="Home")
-}
-
-component main node {
+component shell surface {
     var t = home.title // FOLD "Home"
-    text(value=t)
+
+    window #home(title="Home") {
+        text(value=t)
+    }
 }

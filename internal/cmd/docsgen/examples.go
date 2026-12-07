@@ -129,7 +129,7 @@ func injectExamples(outDir string) error {
 		page = strings.Replace(page, `<option value="default">Hello</option>`, optionTags.String(), 1)
 		log.Printf("playground: %d examples injected", len(examples))
 	} else {
-		scriptTags.WriteString("<script type=\"text/sngl\" id=\"default-source\">import ui \"sngl:ui\"\n\nui.window {\n    ui.vbox(style={padding=16px}) {\n        ui.text(value=\"Hello, SNGL!\")\n    }\n}</script>")
+		scriptTags.WriteString("<script type=\"text/sngl\" id=\"default-source\">import ui \"sngl:ui\"\n\nui.app {\n    ui.vbox(style={padding=16px}) {\n        ui.text(value=\"Hello, SNGL!\")\n    }\n}</script>")
 	}
 
 	page = strings.Replace(page, `<div id="playground-sources">`, `<div id="playground-sources">`+scriptTags.String(), 1)

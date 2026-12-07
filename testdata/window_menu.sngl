@@ -10,7 +10,7 @@ import "sngl:test"
 
 const sizes = ["Small", "Medium", "Large"]
 
-component app root {
+component app ui.surface {
     var size = "Medium"
     var saved = 0
 
@@ -29,8 +29,6 @@ component app root {
         ui.text #shown(value=size)
     }
 }
-
-app()
 
 func testPickingAnEntryChecksIt(t test.Test, c app) {
     t.assert(c.main.menu[1].children[1].checked)

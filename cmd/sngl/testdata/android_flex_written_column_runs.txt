@@ -24,6 +24,7 @@ stdout 'ok   1 tests, 0 failures'
 cmp page.sngl.snapshots/robolectric/shown.png page_shown.sngl.snapshots/robolectric/shown.png
 
 -- slot.sngl --
+import android "sngl:platform/android"
 import test "sngl:test"
 import ui "sngl:ui"
 
@@ -33,28 +34,9 @@ func testShown(t test.Test) {
     t.snapshot("shown")
 }
 
-if details {
-    ui.window(title="Flex") {
-        ui.text(value="top")
-        ui.scroll(style={flex=1}) {
-            ui.text(value="grows")
-        }
-        ui.text(value="bottom")
-    }
-}
--- slot_shown.sngl --
-import test "sngl:test"
-import ui "sngl:ui"
-
-var details = true
-
-func testShown(t test.Test) {
-    t.snapshot("shown")
-}
-
-if details {
-    ui.window(title="Flex") {
-        ui.vbox(style={flex=1}) {
+component shell ui.surface {
+    if details {
+        ui.window(title="Flex") {
             ui.text(value="top")
             ui.scroll(style={flex=1}) {
                 ui.text(value="grows")
@@ -62,6 +44,38 @@ if details {
             ui.text(value="bottom")
         }
     }
+}
+
+android.app #droid {
+    shell
+}
+-- slot_shown.sngl --
+import android "sngl:platform/android"
+import test "sngl:test"
+import ui "sngl:ui"
+
+var details = true
+
+func testShown(t test.Test) {
+    t.snapshot("shown")
+}
+
+component shell ui.surface {
+    if details {
+        ui.window(title="Flex") {
+            ui.vbox(style={flex=1}) {
+                ui.text(value="top")
+                ui.scroll(style={flex=1}) {
+                    ui.text(value="grows")
+                }
+                ui.text(value="bottom")
+            }
+        }
+    }
+}
+
+android.app #droid {
+    shell
 }
 -- page.sngl --
 import nav "sngl:ui/nav"

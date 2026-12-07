@@ -364,7 +364,7 @@ import ui "sngl:ui"
 
 // Two windows and a third under an `if`, from one root component, which share
 // its state; the timer ticks only while the details window is up.
-component app root {
+component app ui.surface {
     var details = false
     var mounts = 0
     var ticks = 0
@@ -423,7 +423,7 @@ import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import test "sngl:test"
 
-component app root {
+component app ui.surface {
     var typed = ""
     var count = 0
     ui.window #win(title="t", @key(e, stop) {
@@ -442,8 +442,6 @@ component app root {
         ui.text(value=typed)
     }
 }
-
-app()
 
 func testKeysReachTheWindow(t test.Test, c app) {
     var stopped = 0
@@ -470,7 +468,7 @@ import test "sngl:test"
 
 const sizes = ["Small", "Medium", "Large"]
 
-component app root {
+component app ui.surface {
     var size = "Medium"
     var saved = 0
     var backs = 0
@@ -502,8 +500,6 @@ component app root {
         ui.text #shown(value=size)
     }
 }
-
-app()
 
 func testPickingAnEntryChecksIt(t test.Test, c app) {
     t.assert(c.main.menu[1].children[1].checked)
@@ -642,7 +638,7 @@ import here "file:."
 // image's drawing paints again when what it reads changes, an image whose
 // file is missing says why, and the window's favicon is its icon, not a
 // picture in it. Each is big enough that a snapshot sees it go wrong.
-component board root {
+component board ui.surface {
     var failed = ""
     var shade = #0000AA
 

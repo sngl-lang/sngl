@@ -625,18 +625,21 @@ naming the platforms. A build of the output has the app itself as its body
 artifact and the host from it (`dissolveArtifacts`), leaving the window for a
 backend that knows neither. A command line's pair selects an app's output by
 platform alone (`ResolveTargets`), which is how gtk4 and win32 are built in C.
-The interpreter's override is the window with no artifact, and its output the
-pair the check named. Each override holds a `var shown` for the window's
+The interpreter's override is `none.program` around the window. Each override holds a `var shown` for the window's
 `:visible`: ImplicitState gives an unbound two-way prop a cell only in a
 program's own bodies, and bubbletea's window writes `visible` when it closes
 (`true = false` in the generated Go). `cmd/sngl/testdata/ui_app.txt`.
 
-**A window is a member of `ui.surface`, and `root` takes one for now.** A
-position taking `root` accepts a surface too (`checker.familyAccepts`) while
-`output` still builds a program, so a window at the root of a file and a
-component declared `root` rendering one are what they were; `ir.HoldsSurfaces`
-is the same allowance for the three readers that ask whether a component
-renders windows. Both go with `output`.
+**A window is a member of `ui.surface`, and `root` takes none.** A window at
+the root of a file, and in a component declared `root`, is the membership
+error any misplaced node is: a host holds the program's surfaces, and a
+component that renders windows is declared `ui.surface`. The interpreter has a
+root of its own for that, `none.program`, artifact and host in one, which its
+override of `ui.app` holds the window in. `ir.HoldsSurfaces` still answers for
+`root` as well as `surface`, for the three readers that ask whether a component
+renders windows; it narrows when `output` goes. Much of this file below was
+written when the root of a file held windows, and reads "root" where a surface
+component or a host is now meant.
 
 **A selected platform that cannot be used here is refused before the check**
 (`internal/build.Check`), by the platform's own `Unavailable()` -- gtk4 with

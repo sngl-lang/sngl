@@ -50,7 +50,7 @@ component picker(items ...component ui.menuItem) ui.node {
     }
 }
 
-component app root {
+component app ui.surface {
     var language = "en"
 
     ui.window(title="Languages") {
@@ -63,8 +63,6 @@ component app root {
         }
     }
 }
-
-app()
 
 func testPickingAnEntryUpdatesTheSummary(t test.Test, c app) {
     t.assert(c.p.summary.value == "[en] fr de")

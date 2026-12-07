@@ -3,10 +3,12 @@
 
 import . "sngl:ui"
 
-window(title="A") {
-    text(value="a")
-}
+component shell surface {
+    window(title="A") {
+        text(value="a")
+    }
 
-window(title="B") {
-    text(value="b")
+    window(title="B") {
+        text(value="b")
+    }
 }

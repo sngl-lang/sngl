@@ -67,7 +67,7 @@ func chained(n int) int {
     return chained(n - 1)
 }
 
-ui.window(title="golib") {
+ui.app(title="golib") {
     ui.text(value="{sum(total)} {norm(total)} {risky(total)} {withTotal(total)} {chained(total)}")
     ui.button(text="add", @click { total += 1 })
 }

@@ -58,7 +58,7 @@ component rows(third string) ui.node {
     }
 }
 
-component app root {
+component app ui.surface {
     var title = "Barred"
     var deep = false
     var third = "row 3"
@@ -73,13 +73,11 @@ component app root {
     }
 }
 
-component plain root {
+component plain ui.surface {
     ui.window(title="Barred") {
         rows(third="row 3")
     }
 }
-
-app()
 
 func testTheWindowIsDrawn(t test.Test, c app) {
     t.snapshot("first")

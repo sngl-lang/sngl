@@ -22,8 +22,10 @@ component rows ui.node {
     }
 }
 
-ui.window(title = "Rows") {
-    rows
+component shell ui.surface {
+    ui.window(title = "Rows") {
+        rows
+    }
 }
 -- ref.sngl --
 import ui "sngl:ui"
@@ -38,6 +40,8 @@ component rows ui.node {
     }
 }
 
-ui.window(title = "Rows") {
-    rows
+component shell ui.surface {
+    ui.window(title = "Rows") {
+        rows
+    }
 }

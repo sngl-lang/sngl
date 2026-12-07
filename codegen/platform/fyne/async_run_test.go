@@ -103,6 +103,8 @@ func TestABlockingCallDoesNotHoldTheClick(t *testing.T) {
 // renders. A component that renders windows names `root`, the family a
 // file's root accepts — a `ui` component is not a place a window belongs.
 const asyncOffloadWindowSrc = `
+import go "sngl:language/go"
+import fyne "sngl:platform/fyne"
 import . "sngl:ui"
 import go "sngl:language/go"
 
@@ -110,7 +112,7 @@ import go "sngl:language/go"
 #[go.async]
 func sleep(ns int)
 
-component pages() root {
+component pages() surface {
     var busy = false
 
     window(title="probe") {
@@ -122,7 +124,11 @@ component pages() root {
     }
 }
 
-pages()
+go.library #lib(package="ui") {
+    fyne.app {
+        pages
+    }
+}
 `
 
 // A window a component renders owns funcs of its own, and that is where the

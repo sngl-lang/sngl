@@ -7,6 +7,8 @@ import "testing"
 // `visible = false` before the handler runs, and the program ends only when the
 // window is still off screen after it.
 const windowCloseRunSrc = `
+import go "sngl:language/go"
+import bubbletea "sngl:platform/bubbletea"
 import time "sngl:time"
 import ui "sngl:ui"
 
@@ -16,19 +18,27 @@ var (
     ticks = 0
 )
 
-ui.window #main(title="Main", :visible=shown, @closed {
-    closes += 1
-    if closes < 2 {
-        main.open()
+component shell ui.surface {
+    ui.window #main(title="Main", :visible=shown, @closed {
+        closes += 1
+        if closes < 2 {
+            main.open()
+        }
+    }) {
+        ui.text(value="closed {closes} times")
+        time.timer(interval=10ms, @tick {
+            ticks += 1
+        })
+        ui.button(text="Hide", @click {
+            main.close()
+        })
     }
-}) {
-    ui.text(value="closed {closes} times")
-    time.timer(interval=10ms, @tick {
-        ticks += 1
-    })
-    ui.button(text="Hide", @click {
-        main.close()
-    })
+}
+
+go.library #lib(package="ui") {
+    bubbletea.program {
+        shell
+    }
 }
 `
 

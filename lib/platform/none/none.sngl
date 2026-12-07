@@ -331,12 +331,20 @@ const component ui.window[platform](@error, @back, @key, content) {
     }
 }
 
-// The generic root on the interpreter, which builds nothing: the main window
-// alone.
+// What the interpreter runs: a root of a file, holding the surfaces it shows.
+// It builds nothing, so it is artifact and host in one and has no option.
+//
+//     none.program { Shell() }
+#[gen.name("none", language="none")]
+component program(surfaces ...component ui.surface) root {}
+
+// The generic root on the interpreter: the main window alone.
 component ui.app[platform](title, canGoBack, @error, @back, @key, content) {
     var visible = true
-    ui.window(title=title, :visible=visible, canGoBack=canGoBack, @error(e) { error(e) }, @back { back() }, @key(e, stop) { key(e, stop) }) {
-        content
+    program {
+        ui.window(title=title, :visible=visible, canGoBack=canGoBack, @error(e) { error(e) }, @back { back() }, @key(e, stop) { key(e, stop) }) {
+            content
+        }
     }
 }
 

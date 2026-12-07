@@ -2739,7 +2739,7 @@ component menu(items ...component item) ui.node {
     items
 }
 
-ui.window {
+ui.app {
     menu {
         entry(label="Open")
         entry(label="Save")

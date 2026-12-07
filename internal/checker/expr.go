@@ -6790,7 +6790,7 @@ func (c *checker) checkFamilyMembership(owner *ir.Component, pos ast.Pos, conten
 			if s.Crosses {
 				continue
 			}
-			if got != nil && !c.familyAccepts(want, got) {
+			if got != nil && got != want {
 				c.error(pos, "expected %s component %s, got the %s slot %s", want.Name, where, got.Name, s.Name)
 			}
 		// A window is the checker's own IR rather than a NodeInst, so it
@@ -6798,7 +6798,7 @@ func (c *checker) checkFamilyMembership(owner *ir.Component, pos ast.Pos, conten
 		// reads the same two fields off the same kind of pointer, and the two
 		// collapse when a window becomes a marked NodeInst.
 		case *ir.NodeInst:
-			if s.Crosses || s.Component.In(c.pkg) == nil || s.Component.In(c.pkg).Family.In(c.pkg) == nil || c.familyAccepts(want, s.Component.In(c.pkg).Family.In(c.pkg)) {
+			if s.Crosses || s.Component.In(c.pkg) == nil || s.Component.In(c.pkg).Family.In(c.pkg) == nil || s.Component.In(c.pkg).Family.In(c.pkg) == want {
 				continue
 			}
 			// The offending child is a better place to point than the position
@@ -6810,15 +6810,6 @@ func (c *checker) checkFamilyMembership(owner *ir.Component, pos ast.Pos, conten
 			c.error(at, "expected %s component %s, got %s", want.Name, where, s.Component.In(c.pkg).DisplayName())
 		}
 	}
-}
-
-// familyAccepts reports whether a position taking want takes a member of got.
-//
-// A position taking `root` takes a surface too while `output` still builds a
-// program: a window at the root of a file, and in a component declared
-// `root`, is what every program wrote before a host held its surfaces.
-func (c *checker) familyAccepts(want, got *ir.Component) bool {
-	return got == want || (want == c.rootFamily && got == c.surfaceFamily && got != nil)
 }
 
 // insertedFamily is the family a slot insertion puts where it stands: the slot's

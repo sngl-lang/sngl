@@ -30,7 +30,7 @@ component page ui.node {
     dial(:value=n)
 }
 
-ui.window {
+ui.app {
     page
 }
 -- out/go/android/app/build.gradle.kts --

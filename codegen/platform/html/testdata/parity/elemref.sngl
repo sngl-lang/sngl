@@ -3,7 +3,7 @@
 
 import . "sngl:ui"
 
-window {
+app {
     var name string = ""
 
     vbox {

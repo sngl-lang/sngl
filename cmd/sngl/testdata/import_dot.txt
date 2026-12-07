@@ -148,8 +148,10 @@ component main ui.node {
     ui.text(value="x")
 }
 
-ui.window {
-    main
+component shell ui.surface {
+    ui.window {
+        main
+    }
 }
 -- stdalias.sngl --
 import lib "sngl:ui"

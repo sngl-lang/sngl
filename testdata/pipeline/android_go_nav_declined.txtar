@@ -14,7 +14,7 @@ output {
     }
 }
 
-ui.window {
+ui.app {
     nav.stack {
         nav.page #home(href="/", title="Home") {
             ui.text(value="home")

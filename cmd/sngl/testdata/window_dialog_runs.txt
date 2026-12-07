@@ -46,7 +46,7 @@ import gtk4 "sngl:platform/gtk4"
 import . "sngl:test"
 import ui "sngl:ui"
 
-component app root {
+component app ui.surface {
     var closes = 0
     var details = false
     var mounts = 0

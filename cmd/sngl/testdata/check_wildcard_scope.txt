@@ -48,7 +48,7 @@ struct tdAttrs {
     colspan string
 }
 
-component main() root {
+component main() ui.surface {
     ui.window {
         html.td(...tdAttrs{bgcolor = "lime", colspan = "2"}) { }
     }
@@ -57,7 +57,7 @@ component main() root {
 import "sngl:platform/html"
 import ui "sngl:ui"
 
-component main() root {
+component main() ui.surface {
     ui.window {
         html.thisIsATypoNotATag(id = "x") { }
     }
@@ -65,7 +65,7 @@ component main() root {
 -- unimported.sngl --
 import . "sngl:ui"
 
-component main() root {
+component main() surface {
     window {
         text(value=string(bubbletea.JoinDir.vertical))
     }
@@ -74,7 +74,7 @@ component main() root {
 import . "sngl:platform/html"
 import ui "sngl:ui"
 
-component main() root {
+component main() ui.surface {
     ui.window {
         div(id = "x") { }
     }
@@ -85,7 +85,7 @@ import . "sngl:platform/html"
 
 func typoed() => someUndefinedIdentifier
 
-component main() root {
+component main() std.surface {
     std.window {
         std.text(value = "x")
     }
@@ -94,7 +94,7 @@ component main() root {
 import . "sngl:platform/html"
 import ui "sngl:ui"
 
-component main() root {
+component main() ui.surface {
     ui.window {
         element(tag = "div") { }
     }

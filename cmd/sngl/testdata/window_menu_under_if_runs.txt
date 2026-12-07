@@ -33,7 +33,7 @@ import gtk4 "sngl:platform/gtk4"
 import "sngl:test"
 import ui "sngl:ui"
 
-component app root {
+component app ui.surface {
     var deep = false
     var saved = 0
 
@@ -56,8 +56,6 @@ func testAPickInAMenuShownLaterRuns(t test.Test, c app) {
     t.assert(c.saved == 1)
     t.assert(c.main.title == "Saves 1")
 }
-
-app()
 
 c.binary #cgtk4 {
     gtk4.app {

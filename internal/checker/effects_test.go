@@ -127,7 +127,7 @@ app(title="App") {
 
 func TestErrorBoundaryInnerWins(t *testing.T) {
 	pkg := parse(t, `
-window("App", @error(e) { }) {
+app(title="App", @error(e) { }) {
     boundary(@error(e) { }) {
         button(text="Go", @click {
             error.raise("boom", "")
