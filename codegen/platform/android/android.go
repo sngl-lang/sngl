@@ -70,8 +70,20 @@ func (g *Generator) PlatformIdentifier() string { return "android" }
 func (g *Generator) Description() string {
 	return "Android app. Emits Jetpack Compose."
 }
-func (g *Generator) SupportedLangs() []string { return []string{"kotlin"} }
-func (g *Generator) PreviewCSS() string       { return previewCSS }
+func (g *Generator) SupportedLangs() []string { return []string{"kotlin", "go"} }
+
+// LanguageFor is Go for a program that imports a Go package: its functions
+// are written into a gomobile library the Kotlin screen calls, which is where
+// a call into that package can be made. Every other program is Kotlin's.
+func (g *Generator) LanguageFor(pkg *ir.Package) string {
+	for _, imp := range pkg.Imports {
+		if imp.Native != nil && strings.HasPrefix(imp.Path, "go:") {
+			return "go"
+		}
+	}
+	return ""
+}
+func (g *Generator) PreviewCSS() string { return previewCSS }
 
 // RendersNative claims `#[kt.native]` components: a composable is called by the
 // name the mark gives, under either language, since the screen is Kotlin.

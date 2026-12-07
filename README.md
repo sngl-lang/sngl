@@ -57,13 +57,13 @@ wherever it is read.
 
 ## Platforms
 
-| Target   | Platform  | Languages                           | Needs to build the output                  |
-|----------|-----------|-------------------------------------|--------------------------------------------|
-| Web      | html      | `none` (static site), `go` (server) | nothing for a static site; Go for a server |
-| Terminal | bubbletea | `go`                                | Go                                         |
-| Desktop  | fyne      | `go`                                | Go, cgo, OpenGL and X11 headers            |
-| Desktop  | gtk4      | `go`                                | Go, cgo, GTK 4 development files           |
-| Android  | android   | `kotlin`                            | JDK 17–23 and the Android SDK              |
+| Target   | Platform  | Languages                           | Needs to build the output                               |
+|----------|-----------|-------------------------------------|---------------------------------------------------------|
+| Web      | html      | `none` (static site), `go` (server) | nothing for a static site; Go for a server              |
+| Terminal | bubbletea | `go`                                | Go                                                      |
+| Desktop  | fyne      | `go`                                | Go, cgo, OpenGL and X11 headers                         |
+| Desktop  | gtk4      | `go`                                | Go, cgo, GTK 4 development files                        |
+| Android  | android   | `kotlin`                            | JDK 17–23 and the Android SDK; gomobile for a Go import |
 
 A program written as a `ui.app` builds for the platform `--platform` names. One
 that wants more says what it builds at the root of a file, for example

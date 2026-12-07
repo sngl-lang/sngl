@@ -165,6 +165,15 @@ type OptionConfigurable interface {
 	Configure(opts map[string]string) error
 }
 
+// LanguageChooser is optionally implemented by a PlatformGenerator whose
+// language follows from the program rather than from the root that builds it:
+// android is Kotlin's, and a program that imports a Go package has its
+// functions written into a Go library the Kotlin calls. It returns "" where
+// the root's own language stands.
+type LanguageChooser interface {
+	LanguageFor(pkg *ir.Package) string
+}
+
 // ForeignIntrinsics is optionally implemented by a PlatformGenerator that
 // renders an #[intrinsic] component from another platform's namespace.
 // Naming a foreign primitive is otherwise an error (lower's ForeignPrimitive

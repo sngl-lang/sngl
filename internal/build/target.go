@@ -166,7 +166,7 @@ func ResolveTargets(pkg *ir.Package, cliLang, cliPlat string, cliOpts map[string
 				return nil, err
 			}
 		}
-		return []Target{t}, nil
+		return chooseLanguages(pkg, []Target{t}), nil
 	}
 	var targets []Target
 	for _, o := range pkg.Outputs {
@@ -186,7 +186,20 @@ func ResolveTargets(pkg *ir.Package, cliLang, cliPlat string, cliOpts map[string
 	if err := validateCLIOptsAcrossTargets(pkg, cliOpts, targets); err != nil {
 		return nil, err
 	}
-	return targets, nil
+	return chooseLanguages(pkg, targets), nil
+}
+
+// chooseLanguages gives each target the language its platform chooses for
+// this program, where it chooses one (codegen.LanguageChooser).
+func chooseLanguages(pkg *ir.Package, targets []Target) []Target {
+	for i, t := range targets {
+		if c, ok := codegen.LookupPlatform(t.Platform).(codegen.LanguageChooser); ok {
+			if lang := c.LanguageFor(pkg); lang != "" {
+				targets[i].Lang = lang
+			}
+		}
+	}
+	return targets
 }
 
 // SelectTargets is the targets `--target` names, in the order it names them,

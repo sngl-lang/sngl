@@ -200,13 +200,14 @@ A program says what it builds with roots: `ui.app`, or artifacts (`go.main`,
 - **gtk4 and win32 are configured for one language per check**, the first
   host's artifact's.
 - **`sngl generate` of several roots writes them into one directory.**
-- **android.** Built in Go it is dropped, and a Kotlin build still cannot call
-  a `go:` import ("ToUpper is go:strings's, and a "kotlin" build cannot call it
-  at run time"). The intent is an Android-shaped app (activities, permissions,
-  intent handlers) where importing Go adds the gomobile library implicitly; the
-  emitter for that library is still in `codegen/platform/android`
-  (`gogen_ir.go`, `gomobile.go`), reached by nothing. An android library
-  artifact, to embed the screen in another app, is `--opt main=false` for now.
+- **android.** A program that imports a Go package is built with a gomobile
+  library (`codegen.LanguageChooser`), which holds only its funcs with basic
+  signatures: a call into the package from a handler or a view is refused, and
+  so are a canvas and `sngl:ui/nav` beside the import. Nothing builds the
+  library in a test (`gomobile bind` is not run at generation). The intent
+  beyond that is an Android-shaped app (activities, permissions, intent
+  handlers). An android library artifact, to embed the screen in another app,
+  is `--opt main=false` for now.
 - **`sngl run --interpret`** takes `--platform` and no `--target`, and only
   fyne has a worker for it.
 - **`sngl tool rf`**, AST refactoring commands in the manner of rsc.io/rf: the
