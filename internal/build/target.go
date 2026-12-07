@@ -40,7 +40,7 @@ func IsInterpreted(t Target) bool {
 }
 
 // SelectedTargets is the caller's own target selection, as the checker takes
-// it. One of `--lang`/`--platform` alone is still a target: a platform
+// it. A language or a platform alone is still a target: a platform
 // selected without a language loads that platform's package, which carries its
 // overrides.
 func SelectedTargets(lang, plat string) []ir.StaticTarget {
@@ -66,13 +66,13 @@ func ResolveLangPlat(cliLang, cliPlat string) (string, string, error) {
 		return langs[0], cliPlat, nil
 	}
 	if cliLang != "" && cliPlat == "" {
-		return "", "", fmt.Errorf("--platform is required when --lang is specified")
+		return "", "", fmt.Errorf("a language is built for a platform: name one with --platform")
 	}
 	return cliLang, cliPlat, nil
 }
 
-// ValidateOutputs reports an output block naming a target that does not exist,
-// or a platform/language pair that is not supported.
+// ValidateOutputs reports a root naming a target that does not exist, or a
+// platform/language pair that is not supported.
 func ValidateOutputs(pkg *ir.Package) error {
 	for _, out := range pkg.Outputs {
 		var pos ast.Pos
@@ -113,13 +113,13 @@ func ParseCLIOpts(optSlice []string) map[string]string {
 }
 
 // ResolveTargets is the targets to build: the one the caller selected, or
-// every one the package's own output blocks declare.
+// every one the package's own roots declare.
 func ResolveTargets(pkg *ir.Package, cliLang, cliPlat string, cliOpts map[string]string) ([]Target, error) {
 	if cliLang != "" && cliPlat != "" {
 		// Seed from a matching output declaration so flags select the target
 		// without discarding its declared options (e.g. stylesheet="..."). CLI
 		// --opt values still override below. Falls back to empty options when
-		// the requested target isn't declared in any output block.
+		// no root declares the requested target.
 		var base *ir.StructLit
 		t := Target{Lang: cliLang, Platform: cliPlat}
 		for _, o := range pkg.Outputs {
@@ -135,7 +135,7 @@ func ResolveTargets(pkg *ir.Package, cliLang, cliPlat string, cliOpts map[string
 		}
 		t.Options = cloneStructLit(pkg, base)
 		if base == nil {
-			// No output block declares this target, so its options carry no
+			// No root declares this target, so its options carry no
 			// schema; an enum option is still held to its members, as it is
 			// where one is written.
 			for k, v := range cliOpts {
@@ -310,7 +310,7 @@ func declaredByATarget(k string) bool {
 // reads them itself whatever is being built for -- so the per-target scoping
 // below does not apply to them. A key a platform's schema does not mention is
 // normally another platform's; these are nobody's, and a program whose
-// `output` block carries a schema had them dropped.
+// root carries a schema had them dropped.
 var buildOnlyOpts = map[string]bool{
 	"rootComponent": true,
 	"projectDir":    true,
@@ -391,7 +391,7 @@ func optionFieldType(pkg *ir.Package, opts *ir.StructLit, name string) *ir.Type 
 
 // enumOption is the member of t that raw, an option name's value on the
 // command line, names: the expression the program would have written for it
-// in its output block, `optimize=o2`. A name that is no member is refused,
+// on its artifact, `optimize=o2`. A name that is no member is refused,
 // naming the members; so is one that carries a payload, which no command line
 // can write.
 func enumOption(pkg *ir.Package, name, raw string, t *ir.Type) (ir.Expr, error) {

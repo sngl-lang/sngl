@@ -8,7 +8,8 @@ import markup "sngl:ui/markup"
 import nav "sngl:ui/nav"
 import gen "sngl:x/gen"
 
-// The `none` node of a build directive: the interpreter as a build target.
+// The interpreter as a build target: its capabilities, and the identity
+// `host` is compared with where it runs a program.
 //
 // The one withdrawal, and it is the interpreter's only one because every other
 // gated pass compensates for something a backend cannot emit -- and there is no

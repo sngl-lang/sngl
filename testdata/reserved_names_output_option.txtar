@@ -1,4 +1,4 @@
-A program may set what a target reserves in its output block.
+A program may set what a target reserves on its host.
 
 `reservedNames` is a const prop of the platform's build-target node like any
 other option, and what the program writes replaces the platform's default for

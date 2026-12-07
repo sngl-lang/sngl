@@ -66,5 +66,5 @@ go.main #server {
     }
 }
 -- testrun/gobuild/.../1 --
-sha256:bff35855bf1b67908c20df98a05719e1
+sha256:60d5ed32cc10d4457ab933ce2da2a5d5
 {}

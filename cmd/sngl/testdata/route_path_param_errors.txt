@@ -9,9 +9,9 @@
 # a page built for bubbletea got a diagnostic about a path nothing routes.
 #
 # So these are build errors now, and they arrive only for the target that has
-# routes. That also makes them reachable by `--lang none`, which serves the
+# routes. That also makes them reachable by a static site, which serves the
 # page as a file: the placeholder is refused there for a different reason
-# (route_param_static_refused.txt), so this asks --lang go.
+# (route_param_static_refused.txt), so this builds a Go server.
 #
 # The other direction is held too: a field the path names no placeholder for
 # is refused, since a page's params all travel in its path

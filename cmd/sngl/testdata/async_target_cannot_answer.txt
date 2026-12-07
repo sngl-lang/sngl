@@ -21,7 +21,7 @@ stderr 'has no way to start one'
 ! stderr 'panic'
 
 # A platform has the last word over the language. html's client handlers are
-# JavaScript whatever --lang says, so Go answering async.start is not html
+# JavaScript whatever serves the page, so Go answering async.start is not html
 # answering it: this emitted a bare `spawn(...)` into the inline script, an
 # undefined identifier and a ReferenceError at click time -- the same failure
 # as bubbletea's `m.post(...)`, reached along the other axis.

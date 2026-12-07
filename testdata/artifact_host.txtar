@@ -1,9 +1,9 @@
-An artifact and its host, in place of an `output` block.
+An artifact and its host.
 
 A root of a file is what a build writes out: `go.main` holds the host that
 runs in it, `gtk4.app` or `bubbletea.program`, and `html.site` is artifact and
-host in one. Each is projected into the output a build reads, as an output
-block's pair is, and the build's body is what the host holds
+host in one. Each is projected into the output a build reads, and the
+build's body is what the host holds
 (`ir.BuildBody`) -- so `Counter()` is spliced into each as a root component's
 instance is spliced into the package body, `count__inst0` and all, and no
 target sees another's root.

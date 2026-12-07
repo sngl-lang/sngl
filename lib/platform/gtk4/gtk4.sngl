@@ -16,7 +16,8 @@ import markup "sngl:ui/markup"
 // compiles into the program.
 c.link(include="sngl_gtk.h", pkgConfig=["gtk4", "libcurl"], ldflags=["-lm"], library="gtk-4", sources=["rt/sngl_gtk.c", "rt/sngl_gtk.h", "sngl:language/c/rt/sngl_http.c", "sngl:language/c/rt/sngl_http.h"])
 
-// The `gtk4` node of a build directive: `output { c { gtk4() } }`.
+// gtk4's options and capabilities: the node a build of this platform reads
+// its options from, and the identity `host` is compared with.
 //
 // Every node is a GTK widget and every operation on one a protocol function,
 // here or in widgets.sngl, so the platform asks for `placement`, and each

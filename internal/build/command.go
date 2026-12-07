@@ -148,7 +148,7 @@ func (c *command) bind(t Target) (*interp.Env, error) {
 // node declares and t leaves unset bound to its default, as this build reads
 // it: what a test launcher, which compiles outside the node's own command, is
 // handed. A list or a slot is no build option a launcher reads, and is left
-// out. An option set as text -- `sngl test --opt`, which no output block
+// out. An option set as text -- `sngl test --opt`, which no root
 // types -- is read against the type the node declares for it, so an enum's
 // member is refused here, before a record could answer for the launch, as
 // `sngl build` refuses it (applyCLIOpts).

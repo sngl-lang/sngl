@@ -22,9 +22,10 @@
 //
 //   - android: the app's SharedPreferences
 //   - html: the page's `localStorage`
-//   - fyne: the app's Preferences, under an ID made from `output`'s name
-//   - gtk4 and bubbletea: `settings.json` in a directory named for `output`'s
-//     name under the user's configuration directory (`$XDG_CONFIG_HOME`)
+//   - fyne: the app's Preferences, under an ID made from the build's `name`
+//   - gtk4 and bubbletea: `settings.json` in a directory named for the
+//     build's `name` under the user's configuration directory
+//     (`$XDG_CONFIG_HOME`)
 //
 // A store whose `scope` names one keeps its values apart from the app's
 // own; one whose `place` is `memory` keeps them for the run.

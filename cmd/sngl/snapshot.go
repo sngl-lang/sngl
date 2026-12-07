@@ -20,7 +20,7 @@ var snapshotCmd = &cobra.Command{
 	Long: `Generate screenshots for .sngl files.
 
 Snapshots _example_<name> components and main-package output targets.
-If --platform is omitted, all targets from the output {} block are used.
+If --platform is omitted, every root the program writes is drawn.
 Existing screenshots are skipped unless --force is set.`,
 	RunE: runSnapshot,
 }
@@ -104,8 +104,8 @@ func snapshotUnit(u unit, flagPlatforms []string, outOverride string, width, hei
 	}
 	path := u.headline()
 
-	// The output block names each platform's language too, which a platform
-	// the flag names is built in where the block names it.
+	// A root names each platform's language too, which a platform the flag
+	// names is built in where a root names it.
 	platforms := flagPlatforms
 	langs := map[string]string{}
 	pkg, err := checkDoc(doc, u.dir, true, nil)
@@ -158,7 +158,7 @@ func snapshotUnit(u unit, flagPlatforms []string, outOverride string, width, hei
 
 	// A unit holding only component definitions builds nothing of its own:
 	// added as a main doc it would fail to type-check. One with a root to
-	// build, an artifact or an output block, is drawn.
+	// build, an artifact or a `ui.app`, is drawn.
 	if len(platforms) > 0 && pkg != nil && pkg.IsProgram() {
 		basename := strings.TrimSuffix(filepath.Base(path), filepath.Ext(path))
 		if !u.solo {

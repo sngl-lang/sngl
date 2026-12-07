@@ -1,4 +1,4 @@
-A target in the output block may carry options, and `bubbletea(test=true)` is
+An artifact may carry options, and `go.main(test=true)` is
 one: it lowers the `testInitialCountIsZero` declaration into a `model_test.go`
 beside the model, which is the second file in the golden.
 

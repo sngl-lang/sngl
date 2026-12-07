@@ -1,5 +1,5 @@
-# `sngl test --platform=X` is a build for X, whatever the source's `output`
-# block names. The block below names html only; gtk4 still has to see its own
+# `sngl test --platform=X` is a build for X, whatever the source's roots
+# name. The source below names no gtk4 root; gtk4 still has to see its own
 # platform package, or `vbox` -- which gtk4 renders only through the override
 # in its platform package -- is reported as a component gtk4 does not
 # implement, and every test in the file is skipped.

@@ -16,7 +16,7 @@ Only Children is walked. `passBoundaryFailed` runs well before `passCanvas` and
 has already rewritten the fallback into a reactive `if` inside them, so `Failed`
 is empty by the time this runs and walking it would emit the fallback twice.
 
-fyne and gtk4 are absent from the output block on purpose: neither implements
+fyne and gtk4 are absent from the `targets` line on purpose: neither implements
 `boundary` at all, and both say so with an error rather than dropping it.
 
 deny out/none/html/index.html `__failed` -- the flag is the fallback's, and this boundary declares no failed slot

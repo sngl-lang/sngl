@@ -38,7 +38,7 @@ type Options struct {
 	Dir string
 	// Lang and Platform are a caller-selected target: --platform, and the
 	// language it builds a `ui.app` in.
-	// Empty leaves the package's own output blocks to name the targets.
+	// Empty leaves the package's own roots to name the targets.
 	Lang, Platform string
 	// Targets are the artifacts `--target` names, by `#id`. Empty builds
 	// every target the package declares.

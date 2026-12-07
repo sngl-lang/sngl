@@ -38,7 +38,7 @@ The core language is deliberately small. Two bodies of functionality live
   library is not privileged by the grammar. This manual references standard
   library entities by example but does not define them. A few library
   declarations stand for a construct the compiler itself implements —
-  `ui.window`, `output`, `effect`, `context`, `boundary`, and the tree
+  `ui.window`, `ui.app`, `effect`, `context`, `boundary`, and the tree
   families — and are recognized by a `#[builtin]` mark rather than by name.
   This manual specifies those constructs by the role they play.
 - **Platform and language plugins** — the code generators that lower checked
@@ -177,7 +177,7 @@ The following words are reserved and may not be used as identifiers:
 
 `break` `component` `const` `continue` `else` `enum` `for` `func` `if` `import` `match` `return` `struct` `unit` `var`
 
-`true`, `false` and `null` are **predeclared identifiers**, not keywords, and may be shadowed by user declarations. Every other name a program uses without importing it — `int`, `string`, `list`, `output`, `effect`, `boundary` — is declared in `sngl:builtin`.
+`true`, `false` and `null` are **predeclared identifiers**, not keywords, and may be shadowed by user declarations. Every other name a program uses without importing it — `int`, `string`, `list`, `effect`, `boundary` — is declared in `sngl:builtin`.
 
 <!-- END GENERATED: keywords -->
 
@@ -405,10 +405,10 @@ StmtBlock = "{" { [ "/-" ] { MacroAttr } Stmt [ ";" ] } "}"
 <!-- END GENERATED: grammar-document -->
 
 The top level admits the same statement forms as a block (see
-[Statements](#statements)); in practice a file consists of imports, an
-`output` directive, type declarations (`struct`, `enum`, `unit`), `const` and
-`var` declarations, `func` declarations, component declarations, and the root
-nodes of the program — its `ui.window`s. Declaration order is not significant
+[Statements](#statements)); in practice a file consists of imports, type
+declarations (`struct`, `enum`, `unit`), `const` and `var` declarations, `func`
+declarations, component declarations, and the roots of the program — a
+`ui.app`, or the artifacts it builds. Declaration order is not significant
 (see [Declarations and scope](#declarations-and-scope)). An `import` may be
 written only at the root of a file. What a file's root nodes may be, and what
 makes a package a program, is described under [Programs](#programs).
@@ -1041,17 +1041,16 @@ Apart from `bool`, everything predeclared is an ordinary declaration
 in `sngl:builtin`: the scalar and collection types (`int`, `float`, `string`,
 `color`, `list`, `map`, `option`, `ref`, `iter`) with their methods; the
 constraint `any`; the constants
-`true`, `false`, `null`, `PLATFORM` and `LANGUAGE`; the compile-time context
-`host`; the `platform` and `language` target-identity types; the `error` type; and the compiler's node
-constructs `output`, `effect`, `context` and `boundary`. That package is in
+`true`, `false` and `null`; the compile-time context
+`host`; the `platform` target-identity type; the `error` type; and the compiler's node
+constructs `effect`, `context` and `boundary`. That package is in
 scope in every file implicitly and cannot be imported explicitly; it is the
 only implicit import in the language.
 
 `host` is the platform showing the part of the tree that reads it, a
-[compile-time context](#contexts) declared `component const host platform = PLATFORM`: at the root it is the platform a build is producing. `PLATFORM` and
-`LANGUAGE` name the target a build is producing. Their types are
-`platform` and `language`, which have no literal: a value of one is the
-build-target node a target's own package declares, read as a value, so a
+[compile-time context](#contexts): at the root it is the platform a build is producing. Its type is
+`platform`, which has no literal: a value of it is the
+node a platform's own package declares, read as a value, so a
 platform is compared as
 `host == html.platform` (after `import html "sngl:platform/html"`), and
 `host == "html"` is a type error. The comparison folds at build time and
@@ -1071,7 +1070,7 @@ under `lib/` is one package, `lib/<path>` being `sngl:<path>`:
 | `sngl:ui/draw`      | `canvas` and the 2D `shape` family it hosts                                                        |
 | `sngl:ui/markup`    | inline rich text: the `span` family, `richText`, and the block components a document is written in |
 | `sngl:ui/markup/md` | the vocabulary of the `md:` scheme, such as the `order` mark                                       |
-| `sngl:build`        | the `language` and `platform` families an `output` directive holds                                 |
+| `sngl:build`        | the families a root and an artifact hold, the `platform` identity type, and `build.opt`            |
 | `sngl:x/gen`        | what a target package says about what it generates                                                 |
 | `sngl:x/gen/cache`  | what a generated file records it was generated from                                                |
 | `sngl:time`         | `date`, `time`, `datetime`, `duration`, `timer`                                                    |
@@ -1210,7 +1209,7 @@ A `const` declaration binds an immutable name. Its initializer must be a
 *constant expression*: a literal (including a list, map or struct literal whose
 elements are constant), an enum member, an operator applied to constant
 operands, a primitive conversion, a reference to another constant, one of the
-predeclared constants `true`, `false`, `null`, `PLATFORM`, `LANGUAGE`, or a
+predeclared constants `true`, `false`, `null`, or a
 call to a [const function](#const-functions) with constant arguments. A constant initializer may not reference a variable, an ordinary
 function, or a context. Constants may refer to one another in any source order.
 Assigning to a constant is an error.
@@ -1833,7 +1832,7 @@ The condition must be `bool`; a parameterless `bool`-returning
 computed is called implicitly. The `if` body and the optional `else` body are
 each their own scope; `else if` chains without nesting braces.
 
-A comparison of `host`, `PLATFORM` or `LANGUAGE` against a target identity folds at
+A comparison of `host` against a platform identity folds at
 build time, so the branch not taken is removed rather than tested at run time
 (see [Target-dependent code](#target-dependent-code)).
 
@@ -3190,10 +3189,10 @@ scheme import are namespaced exactly like directory imports.
 A program is written once for every target, and says where it differs in two
 ways.
 
-**A comparison against the target identity.** `host` is the platform showing
-this part of the tree, and `LANGUAGE` the language a build produces. Each target's package declares its build-target
-node, named for its tier — `html.platform`, `go.language` — and a comparison
-against one folds at build time, removing the branch not taken:
+**A comparison against the platform identity.** `host` is the platform showing
+this part of the tree. Each platform's package declares its identity,
+`html.platform`, and a comparison against one folds at build time, removing the
+branch not taken:
 
 <!-- SNGL-component -->
 
@@ -3312,7 +3311,7 @@ The contract has these observable facts:
   manual; they do not change what a well-formed program means.
 - **Target packages contribute names.** Each platform and language serves a
   package of declarations reachable through a `sngl:platform/…` or
-  `sngl:language/…` import: its node in the `output` tree, which is also its
+  `sngl:language/…` import: its artifacts and hosts, a platform's
   identity, its raw elements (for example HTML tags), and its overrides of library
   components.
 - **Some targets restrict programs.** A platform may support only certain

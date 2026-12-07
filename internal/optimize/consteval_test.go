@@ -300,7 +300,7 @@ func TestEvalExpr_Literal(t *testing.T) {
 // buildTargetConst is what the checker produces for the build's platform: an
 // ordinary const carrying the #[builtin] mark that says the compiler supplies
 // its value. The evaluator keys off the mark, not the name, so a plain
-// Ident{Name: "PLATFORM"} is just a name and does not fold.
+// Ident naming it is just a name and does not fold.
 func buildTargetConst(name string, kind ir.BuiltinKind) *ir.Ident {
 	return &ir.Ident{
 		Name: name,

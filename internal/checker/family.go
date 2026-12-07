@@ -306,9 +306,9 @@ func familyName(f, member *ir.Component) string {
 //
 // An extension body (`component ui.vbox[platform]`) restates no part of the
 // declaration it merges into, so it names no tree either. That is the only
-// one: the directives -- `output`, `cache.inputs` -- used to be let off too,
-// while the root family lived in `sngl:ui` and `sngl:builtin` could not import
-// it, and now name `root` like a window does.
+// one: a directive such as `cache.inputs` used to be let off too, while the
+// root family lived in `sngl:ui` and `sngl:builtin` could not import it, and
+// now names `root` like an artifact does.
 func (c *checker) familyOptional(decl *ast.ComponentDecl) bool {
 	return decl.Target != nil || strings.Contains(decl.Name, ".")
 }

@@ -34,7 +34,8 @@ component ui.app[platform](name, icon, description, version, title, canGoBack, @
     }
 }
 
-// The `fyne` node of a build directive: `output { go { fyne() } }`.
+// fyne's options and capabilities: the node a build of this platform reads
+// its options from, and the identity `host` is compared with.
 // fyne.Do queues onto the goroutine running the driver, which is the one that
 // owns every widget.
 #[gen.can(asyncPost, instanceState)]

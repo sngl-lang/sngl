@@ -57,7 +57,7 @@ cmp stdout win32.txt
 # html emits HTML and JS; the language emits only the server half of route
 # mode. So a restriction that exists because the language lacks a construct is
 # not html's -- Ternary and ListLambdas are *held* here for the same reason
-# they are held under --lang none, even though Go withholds both. GenericFuncs
+# they are held for a static site, even though Go withholds both. GenericFuncs
 # is the one the server half needs: its functions are Go, which emits no type
 # parameter, while a page script is JavaScript, which does -- which is why
 # GenericComponents is held: a component built at run time is the page's.

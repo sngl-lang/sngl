@@ -58,8 +58,8 @@ func OptionsFromMap(m map[string]any) *ir.StructLit {
 // if absent. Useful for callers that want to inspect a single option without
 // populating a Go struct.
 //
-// The value is resolved through resolveConst, because an option written in an
-// output block is whatever expression the source named -- `test=true` is an
+// The value is resolved through resolveConst, because an option written on a
+// root is whatever expression the source named -- `test=true` is an
 // Ident for a library const, not a literal -- while the same option set from
 // the CLI or by SetOptionField is a literal already. Every reader below wants
 // the value, so the two spellings are made one here rather than in each of
@@ -269,7 +269,7 @@ func assignList(dst reflect.Value, list *ir.ListLit) error {
 func resolveConst(e ir.Expr) ir.Expr {
 	switch v := e.(type) {
 	case *ir.Ident:
-		// Read as stored: an option is read off a target's output block
+		// Read as stored: an option is read off a target's output
 		// before any build is made of it, and by a launcher or a build
 		// command handed nothing but the options.
 		c, ok := v.Sym.Raw.(*ir.Var)

@@ -171,6 +171,54 @@ reports.
   `t.kids[0].label = "z"`, is written in place on a read-only `List` element
   and does not compile ("actual type is 'kotlin.Unit'").
 
+## Left over from the build configuration redesign (#289)
+
+A program says what it builds with roots: `ui.app`, or artifacts (`go.main`,
+`go.library`, `c.binary`, `android.app`, `html.site`) holding hosts
+(`gtk4.app`, `fyne.app`, `win32.app`, `bubbletea.program`, `html.server`).
+`output`, `--lang`, `PLATFORM` and `LANGUAGE` are gone. What the series left:
+
+- **Names.** `c.binary` beside `go.main`: rename it `c.main`, or leave it. A
+  platform's identity is `gtk4.platform`, where the design said `gtk4.host`.
+- **Options are still declared in three places.** A build reads the unexported
+  `_options` of `sngl:builtin`, the language's node and the platform's, and an
+  artifact's props repeat the ones it lets a program write. The schema should
+  be the artifact's and the host's own props, and the nodes then hold only
+  capabilities and the identity.
+- **`ui.app`.** `menu` is not forwarded: a slot of `menuItem` data cannot be
+  handed on to another component's slot. `id` reaches android's `package` only,
+  and `color` is android's hex string, not a `color`. Its content cannot hold
+  state its own props read (`title="Count {count}"` with `var count` in the
+  block), as for `ui.window`. A `ui.app` beside explicit roots builds the app
+  under `--platform` and the roots with no flags, which nothing specifies.
+- **`--platform` takes one platform**, not a list.
+- **`build.opt`** marks a `const`; a `component const` and a list value are not
+  done.
+- **`host`** is provided by no host: with one host to a build the root value is
+  the host's. A host providing it to its content is for several hosts in one
+  binary, which wants `sngl:cli` (`cli.app`, `cli.command`) first.
+- **gtk4 and win32 are configured for one language per check**, the first
+  host's artifact's.
+- **`sngl generate` of several roots writes them into one directory.**
+- **android.** Built in Go it is dropped, and a Kotlin build still cannot call
+  a `go:` import ("ToUpper is go:strings's, and a "kotlin" build cannot call it
+  at run time"). The intent is an Android-shaped app (activities, permissions,
+  intent handlers) where importing Go adds the gomobile library implicitly; the
+  emitter for that library is still in `codegen/platform/android`
+  (`gogen_ir.go`, `gomobile.go`), reached by nothing. An android library
+  artifact, to embed the screen in another app, is `--opt main=false` for now.
+- **`sngl run --interpret`** takes `--platform` and no `--target`, and only
+  fyne has a worker for it.
+- **`sngl tool rf`**, AST refactoring commands in the manner of rsc.io/rf: the
+  migration ran on throwaway regex scripts, which misread a second window under
+  a root provider, a window in an imported package and a prop named like an
+  `#id`.
+- **`nav`** was fitted to the window as it was, and a `sngl:ui/desktop` package
+  may hold what does not apply to every platform (`ui.window` fits html and
+  android poorly).
+- Scripts in `cmd/sngl/testdata` that test compilation rather than the CLI
+  belong in `testdata/`.
+
 ## Left over from the Style series
 
 - Every lowering pass before LibFuncs never sees a library helper's body:

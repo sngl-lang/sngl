@@ -78,7 +78,7 @@ ui.app {
 }
 ```
 
-Qualify every name. A dot import (`import . "sngl:ui"`) is legal, but it makes a reader guess where each bare name came from, and a name the file declares silently shadows the imported one. The one package you never import is `sngl:builtin`: `int`, `string`, `color`, `list`, `map`, `option`, `output`, `effect`, `context`, `boundary` and `error` are always in scope.
+Qualify every name. A dot import (`import . "sngl:ui"`) is legal, but it makes a reader guess where each bare name came from, and a name the file declares silently shadows the imported one. The one package you never import is `sngl:builtin`: `int`, `string`, `color`, `list`, `map`, `option`, `host`, `effect`, `context`, `boundary` and `error` are always in scope.
 
 A directory import pulls in another package of your project by path, bound under its last segment:
 

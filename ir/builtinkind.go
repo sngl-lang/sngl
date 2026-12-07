@@ -86,9 +86,9 @@ const (
 	// family is a component that is a member of it, and it is the one member of
 	// itself. The mark is where that regress stops.
 	BuiltinFamilyOfFamilies BuiltinKind = "familyOfFamilies"
-	// TreeRoot is the tree a package body accepts: the windows a program opens
-	// and the build directive saying what it compiles to. It is what makes
-	// those top-level without a syntactic rule naming them.
+	// TreeRoot is the tree a package body accepts: the artifacts a program
+	// builds and the generic `ui.app`. It is what makes those top-level
+	// without a syntactic rule naming them.
 	BuiltinFamilyRoot BuiltinKind = "familyRoot"
 	// FamilySurface is `sngl:ui`'s `surface`: what a host shows, a window
 	// and a program's own component of windows.

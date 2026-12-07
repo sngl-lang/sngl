@@ -1,6 +1,6 @@
 A platform's `@run` wraps the process start, and `run` presents the windows.
 
-The handler is written on the platform's own node in the output block, which
+The handler is written on the platform's host, which
 is what says a platform supports it: gtk4 and fyne declare the event, and a
 platform that does not -- html, android -- refuses it as an event nobody
 declared. The build makes the handler a function of the program's, so every

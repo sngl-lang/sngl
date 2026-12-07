@@ -1,4 +1,4 @@
-Regression: a single output block with two targets must compile each target
+Regression: a program built for two targets must compile each target
 from the original checked IR, not from the state left after lowering the
 previous one. Before ir.ClonePackage per target, the second target consumed
 already-lowered IR and produced corrupt output -- so the point of the fixture

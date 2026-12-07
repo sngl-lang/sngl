@@ -33,7 +33,7 @@ import (
 //
 // The input is a txtar archive -- the package's files -- so a seed can carry
 // a go: module or an OpenAPI document beside its SNGL, and target picks the
-// compile target: 0 is the archive's own output blocks, anything else one
+// compile target: 0 is the archive's own roots, anything else one
 // supported language/platform pair.
 func FuzzPipeline(f *testing.F) {
 	// The Go check reads export data `go list -export` builds from the
@@ -281,8 +281,9 @@ func archiveBindingStrings(archive []byte) []string {
 }
 
 // TestPipelinePinned runs each archive testdata/pipeline holds -- a program
-// the fuzzer found, written with the output block naming the targets it was
-// found on -- and holds it to building, or to a target declining it: one that
+// the fuzzer found, written with the roots and `targets` line naming the
+// targets it was found on -- and holds it to building, or to a target
+// declining it: one that
 // stops at the parse or the check pins nothing. A `declines: <text>` line in
 // the archive's prose names the decline: it must decline, with that text.
 func TestPipelinePinned(t *testing.T) {
@@ -314,7 +315,7 @@ func TestPipelinePinned(t *testing.T) {
 	}
 }
 
-// runPipeline compiles archive for lang/plat, its own output blocks where
+// runPipeline compiles archive for lang/plat, its own roots where
 // lang is empty, and holds what it generates to the in-process checks. It
 // fails t on a fault and answers why the input stopped short of codegen, ""
 // where it built.
@@ -394,7 +395,7 @@ func compilePipeline(archive []byte, lang, plat string) (files map[string][]byte
 		return nil, pipelineSkip{"not a program: its package body renders nothing"}
 	}
 	if err := build.ValidateOutputs(pkg); err != nil {
-		return nil, pipelineSkip{"output block: " + err.Error()}
+		return nil, pipelineSkip{"roots: " + err.Error()}
 	}
 	if lang == "" {
 		// The archive's own targets: the platforms its `targets` line

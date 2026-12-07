@@ -67,7 +67,7 @@ stdout 'ok +1 tests, 0 failures'
 sngl test --target cgtk4 units.sngl
 stdout 'ok +1 tests, 0 failures'
 
-# A program whose output block names no C target is tested in C all the
+# A program with no root naming a C target is tested in C all the
 # same: the test configures gtk4 for the language it runs in, which is what
 # declares the widgets a C program calls.
 

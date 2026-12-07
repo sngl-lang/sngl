@@ -12,7 +12,7 @@ routes. `it.title` is the loop variable the document binds for its copy.
 `page.title` is a read off the page's own id, which is the copy's record --
 `title=it.title`, folded where `it` is bound.
 
-Under `--lang go` each page is a route with a handler of its own: both loop
+Under a Go server each page is a route with a handler of its own: both loop
 copies of `#page` would be `handlePage`, so the second takes the name its
 path makes, `handleTwoHtml`.
 

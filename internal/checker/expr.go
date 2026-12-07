@@ -4692,9 +4692,9 @@ func (c *checker) targetPkgScope(uri string) *ir.Scope {
 	// Declare the platform namespace with its package so qualified access
 	// (e.g., html.element) works inside platform blocks. Replace, not Declare:
 	// the package also declares a component under the target's own name -- its
-	// build-directive node -- and inside the package the bare name is the
-	// package. The node is reached from an output block, which resolves target
-	// nodes off the package rather than through this scope.
+	// build-target node -- and inside the package the bare name is the
+	// package. A build resolves target nodes off the package rather than
+	// through this scope.
 	scope.Replace(&ir.Namespace{Name: name, Pkg: pkg})
 
 	if c.platformScopeCache == nil {

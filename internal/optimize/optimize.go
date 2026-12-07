@@ -398,10 +398,9 @@ func declineUnrunnableNative(pkg *ir.Package, cfg *Config) error {
 	// -- with no spelling in the language the build's handlers are written
 	// in. C's is passCMarshal's (Features.CCalls).
 	// html writes the page's script whatever the language, and a Go server's
-	// code beside it under `--lang go`, where which a call lands in is html's
+	// code beside it in an `html.server`, where which a call lands in is html's
 	// own to say (declineGoModules); under any other language it is all the
-	// page's. android is always two languages, Compose's Kotlin and, under
-	// `--lang go`, golib's Go, and its own to divide.
+	// page's. android's handlers are Compose's Kotlin.
 	handlers := cfg.Language
 	if cfg.Platform == "html" && cfg.Language != "go" {
 		handlers = "js"

@@ -2,9 +2,8 @@
 //
 // A fixture is one SNGL package and the code every target it declares
 // generates from it. The archive's root-level files are the package; `out/` is
-// the golden. Which targets run is the source's own `output` block, so the
-// fixture reads as a program rather than as a program plus a harness header,
-// and the block's own nesting is why the golden is laid out
+// the golden. Which targets run is the source's own roots, and the platforms
+// the archive's `targets` line names for a `ui.app`; the golden is laid out
 // `out/<lang>/<platform>/`.
 //
 // The compile is internal/build's — the same code `sngl generate` runs. This
@@ -108,7 +107,7 @@ import (
 	"duckfam.us/sngl/internal/testutil"
 	"duckfam.us/sngl/internal/trust"
 
-	// Register every language and platform, so a fixture's output block can
+	// Register every language and platform, so a fixture's roots can
 	// name any of them, and every import scheme, so a fixture may import a
 	// `go:` or `c:` package the way a program built by the CLI can -- main.go
 	// blank-imports the same package.
@@ -337,7 +336,7 @@ func assertFormatted(t *testing.T, src map[string][]byte) {
 	}
 }
 
-// generate compiles the package for every target its output block names, and
+// generate compiles the package for every target its roots name, and
 // returns the generated files keyed by their golden path.
 //
 // opts and main are the overlay a verification build adds; the golden itself
@@ -346,8 +345,7 @@ func assertFormatted(t *testing.T, src map[string][]byte) {
 //
 // platforms are what the archive's `targets` line names: the platforms a
 // `ui.app` in the fixture is built for, as --platform names one. Every
-// explicit root the fixture writes, and every pair of an output block, is
-// built as well.
+// explicit root the fixture writes is built as well.
 func generate(src map[string][]byte, opts map[string]string, main bool, platforms []string, guard *libraryGuard, written []string) (files map[string][]byte, boilerplate map[string]bool, walked int, err error) {
 	fsys := fstest.MapFS{}
 	for name, data := range src {

@@ -29,7 +29,7 @@ is the source's own: each artifact it writes at its root, and a `ui.app` for
 the platforms a `targets bubbletea gtk4 html` line in the archive's comment
 names, as `--platform` names one on the command line (`parseTargets`; a line
 of prose starting with the word is one whose other words are not all
-platforms). An `output` block's pairs are still built while one is written. Seed or
+platforms). Seed or
 refresh with `go test . -run TestGolden -update`. A `written <import path>`
 line in the archive's comment adds what that import's plugin wrote, as its
 store holds it, under `written/<scheme>/` -- the package an `openapi:`
@@ -211,7 +211,7 @@ under Wine, so a plain run needs none of them and `-update` needs all of them.
 **A win32 test runs under Wine in a prefix of the cache's**
 (`codegen/platform/win32/launcher.go`). The agent is cross-compiled with
 MinGW's compiler for the program's `arch` (`--opt arch=386` for 32-bit;
-`sngl test` takes options from its flags, not the output block) and run with
+`sngl test` takes options from its flags, not the program's roots) and run with
 the port of a loopback listener as its argument, which it connects back to
 (`sngl_win32_agent.c`): Wine hands a Windows program none of the host's
 pipes, so the C agent serves over whatever channel it is given

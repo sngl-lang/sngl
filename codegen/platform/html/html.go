@@ -51,7 +51,7 @@ func (g *Generator) SupportedLangs() []string {
 	return append(out, httpLangs...)
 }
 
-// GeneratesUntranslated says html answers `--lang none` with a static site,
+// GeneratesUntranslated says html answers the `none` language with a static site,
 // which the browser runs: there is no interpreter in the way.
 func (g *Generator) GeneratesUntranslated() bool { return true }
 

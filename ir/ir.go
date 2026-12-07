@@ -887,8 +887,8 @@ type DeclInfo struct {
 	Doc string `json:",omitempty"`
 	// Builtin is the #[builtin] mark: which compiler construct the
 	// declaration dispatches to -- a scalar or generic constructor on a struct,
-	// a node kind or family on a component, a predeclared constant (null,
-	// PLATFORM, LANGUAGE) on a var. BuiltinNone otherwise.
+	// a node kind or family on a component, a constant the compiler supplies
+	// (null, the build's platform) on a var. BuiltinNone otherwise.
 	Builtin BuiltinKind `json:",omitempty"`
 	// Intrinsic is the #[intrinsic] id. On a func it is a signature every
 	// backend implements (e.g. "string.indexOf"): with no body every backend
@@ -1851,12 +1851,14 @@ type EventHandler struct {
 
 // Timer represents a timer declaration at the component or package level.
 // The timer body is a Func so codegen can reuse function transform logic.
-// Output is one language/platform pair a build directive names, with the
-// options it carries. Only permitted in the program's own package.
+// Output is one language/platform pair a root of the program builds -- an
+// artifact, or a `ui.app` on one platform -- with the options it carries.
+// Only permitted in the program's own package.
 //
-// It is a projection of the directive's component tree and not the tree
-// itself: Options is the three levels of that tree flattened into the one
-// record a build reads, which is what every consumer wants. LangComp and
+// It is a projection of the root's component tree and not the tree
+// itself: Options is the shared, language and platform options flattened
+// into the one record a build reads, which is what every consumer wants.
+// LangComp and
 // PlatComp are the two nodes it came from, kept so ir.Convert can put each
 // option back at the level it was written -- a target's own props are the only
 // record of which level that is.
@@ -1875,12 +1877,11 @@ type Output struct {
 	// wrapped. The build makes it the package's Run function.
 	Run *EventHandler `json:"-"`
 	// Name is the `#id` of the artifact this is the projection of, which
-	// `--target` names; empty for an output block's pair and for an artifact
-	// written with no id.
+	// `--target` names; empty for a root written with no id.
 	Name string `json:",omitempty"`
 	// Node is the artifact the checked package body holds, and Host the host
-	// in it whose content is what a build of this output renders: nil for an
-	// output block's pair, and in a build, whose body is that content.
+	// in it whose content is what a build of this output renders: nil in a
+	// build, whose body is that content. A `ui.app`'s has no Host.
 	Node *NodeInst `json:"-"`
 	Host *NodeInst `json:"-"`
 	// Library says the artifact is `#[gen.name(…, library=true)]`: a build
@@ -1893,8 +1894,8 @@ type Output struct {
 // build's, and a root is its own build's alone: an artifact stands for what
 // its host holds, and a generic root is built as itself, the platform's
 // override of it being the artifact and the host, which the build takes
-// apart once it is the body (dissolveArtifacts). An output block's pair, and
-// a build naming no output, has the body less every root.
+// apart once it is the body (dissolveArtifacts). A build naming no output
+// has the body less every root.
 func BuildBody(pkg *Package, out *Output) []Stmt {
 	roots := map[Stmt]bool{}
 	for _, o := range pkg.Outputs {

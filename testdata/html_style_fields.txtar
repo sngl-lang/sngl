@@ -2,8 +2,8 @@ What html does with a ui.Style: a literal, a var, a prop and a reactive one
 side by side, em and rem lengths and a sum of two, the spacing, size, color,
 border, font and alignment fields, vbox and hbox children with `flex` and
 `margin`, a Style in a constant loop the static fold unrolls, one in each page
-of a stack, and one on an instance built at run time. Under --lang none and in
-route mode under --lang go.
+of a stack, and one on an instance built at run time. As a static site and in
+route mode under a Go server.
 
 A narrower declaration is written after a wider one, so it wins: `padding`,
 then `paddingX`, then `paddingTop`, and `border` before `borderWidth`. And a

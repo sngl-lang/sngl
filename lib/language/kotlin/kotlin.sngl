@@ -3,7 +3,8 @@ import ir "sngl:internal/ir"
 import build "sngl:build"
 import gen "sngl:x/gen"
 
-// The `kotlin` node of a build directive: `output { kotlin { android() } }`.
+// Kotlin's options and capabilities: the node a build written in Kotlin
+// reads its options from.
 #[gen.can(
     toggle,
     ternary,

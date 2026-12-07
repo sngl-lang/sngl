@@ -35,7 +35,8 @@ component ui.app[platform](name, icon, description, version, title, canGoBack, @
     }
 }
 
-// The `bubbletea` node of a build directive: `output { go { bubbletea() } }`.
+// bubbletea's options and capabilities: the node a build of this platform
+// reads its options from, and the identity `host` is compared with.
 // focusOrder: a TUI draws its own widgets, so nothing else tracks which one has
 // the keyboard. No reactiveCanvas: View() re-runs on every update and
 // re-rasterizes with it, so an explicit redraw would be the second of two.

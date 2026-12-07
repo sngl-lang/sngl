@@ -182,8 +182,8 @@ func TestSetOptionField(t *testing.T) {
 // as, not as a literal: lib/builtin/bool.sngl says `true = 0 == 0`, because the
 // language has no bool literal to declare it with, and a library const's
 // initializer is never folded — the optimizer walks a program's body and that
-// declaration is not in one. Before this was handled, `html(minify=true)` in an
-// output block failed every build with "option \"minify\": unsupported
+// declaration is not in one. Before this was handled, a `minify=true` written
+// in source failed every build with "option \"minify\": unsupported
 // expression *ir.Binary", while the same value via `--opt minify=true` worked,
 // because the CLI path parses the string itself.
 func TestApplyOptions_BoolConstFromComparison(t *testing.T) {

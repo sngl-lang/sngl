@@ -191,7 +191,7 @@ func newBuild(pkg *Package, platform, language string, sel *Output) *Package {
 	b.share = unreachedLibrary(pkg, b.reach)
 	b.root = b.pkgShell(pkg)
 	out := b.root
-	// Another target's output block names that target's library, which the
+	// Another target's output names that target's library, which the
 	// build would otherwise hold a copy of; every reader asks for its own.
 	kept := out.Outputs[:0]
 	for _, o := range out.Outputs {

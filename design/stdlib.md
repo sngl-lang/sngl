@@ -12,7 +12,7 @@ because grouping by kind splits every subject in two.
 
 The tiers, and the split between them is the whole point of the system:
 
-- **`lib/builtin/` → `sngl:builtin`** — the `#[builtin]` types and their methods, plus `output`, the error channel and `root`, the family a package body accepts. The build directive is here rather than in a tier of its own because a package names its own targets without importing anything; `error`, `error.raise` and the `boundary` that catches one are here because a boundary is generic over the tree it was placed in and so belongs to no family — it is the compiler's construct, not a widget. Ambient: dot-imported into every file implicitly, and importing it explicitly is an error. This is the *only* implicit import in the language.
+- **`lib/builtin/` → `sngl:builtin`** — the `#[builtin]` types and their methods, plus `host`, the options every build reads (`_options`), the error channel and `root`, the family a package body accepts; `error`, `error.raise` and the `boundary` that catches one are here because a boundary is generic over the tree it was placed in and so belongs to no family — it is the compiler's construct, not a widget. Ambient: dot-imported into every file implicitly, and importing it explicitly is an error. This is the *only* implicit import in the language.
 
   **A builder** (`lib/builtin/strings.sngl`, `ir/builder.go`) grows text in
   place: `b.add(x)`, `b.line(x)` and `b.string()`, and its `format` reads
@@ -28,7 +28,7 @@ The tiers, and the split between them is the whole point of the system:
   a `[]byte` and Kotlin a `StringBuilder`, each declaring
   `#[gen.can(stringBuilders)]` and answering the three intrinsics;
   everywhere else `passStringBuilders` writes the builder as a string, which
-  is what html's script gets under any `--lang`, a JavaScript engine joining
+  is what html's script gets whatever serves the page, a JavaScript engine joining
   `+=` as a rope (`testdata/builder.sngl`, `builder.txtar`,
   `error_builder_state.sngl`). The optimizer does not rewrite a `s = s + x`
   loop into one.
@@ -79,7 +79,7 @@ The tiers, and the split between them is the whole point of the system:
 - **`lib/ui/markup/` → `sngl:ui/markup`** — inline rich text: the `span` family, the `richText` node that shows one flow of it, and the bodied block components a document is written in. The second specialized surface; see **Markup and the `md:` scheme** below.
 - **`lib/ui/nav/` → `sngl:ui/nav`** — navigation: `stack` (pages one on top of another, `current`/`go`/`back` as `#[intrinsic]` methods each target answers), `page` and the unexported family `_page` it is the one member of, and `link`. See **Navigation** below.
 - **`lib/family/` → `sngl:family`** — the family *vocabulary* and no families: the `crosses` mark a placement writes to stand outside the family its position accepts, the `eventless` mark a family writes, and `one[T]` for a slot that takes exactly one. A family lives where its members do, which is why the widget family is `sngl:ui`'s `node` and not a `family.default` here. It was `sngl:tree`, whose `none` mark is gone: a component that takes the family it is placed in returns a type parameter (see *A wrapper whose family is whatever it was handed*).
-- **`lib/build/` → `sngl:build`** — families, and the build-target tree: `family`, the family of families every family is a member of, and `language` and `platform`, the two families an `output` directive's contents are members of. `program` is the family of what an artifact holds, a host (`gtk4.app` in a `go.main`; design/windows.md). It is a package of its own rather than part of `sngl:ui` because `sngl:builtin` declares `output` and so has to import whatever holds its slot's type; `sngl:ui` is what `sngl:builtin` would then be importing, and it loads before `sngl:builtin` is adopted into the ambient scope, so the load fails on `unknown type "color"`. The two target families double as the target identities: a target's node read as a value is a value of its family, and `PLATFORM` and `LANGUAGE` are declared `build.platform` and `build.language`. `host` is a compile-time context over `PLATFORM`, declared in SNGL with nothing in the compiler knowing it (`lib/builtin/target.sngl`, `testdata/host_context.txtar`): ConstContext substitutes its default into each read and the optimizer folds that as it folds `PLATFORM`. An application names it to declare a family (`component block build.family`); otherwise a program writes `output`, and a target package names `build.language` or `build.platform` in its own node's return position.
+- **`lib/build/` → `sngl:build`** — families, and the build-target tree: `family`, the family of families every family is a member of, and `language` and `platform`, the two families a target's option nodes are members of. `program` is the family of what an artifact holds, a host (`gtk4.app` in a `go.main`; design/windows.md). It is a package of its own rather than part of `sngl:ui` because `sngl:builtin` declares `host` and so has to import whatever holds its type; `sngl:ui` is what `sngl:builtin` would then be importing, and it loads before `sngl:builtin` is adopted into the ambient scope, so the load fails on `unknown type "color"`. The two target families double as the target identities: a target's node read as a value is a value of its family, and `host` is declared `build.platform`. `host` is a compile-time context whose root value is the unexported const `_platform`, which the compiler supplies (`#[_builtin(targetPlatform)]`); the context itself is declared in SNGL with nothing in the compiler knowing it (`lib/builtin/target.sngl`, `testdata/host_context.txtar`): ConstContext substitutes its default into each read and the optimizer folds that to the platform's name. An application names `sngl:build` to declare a family (`component block build.family`), and a target package names `build.language` or `build.platform` in its own node's return position.
 - **`lib/time/` → `sngl:time`** — dates and the clock: `date`, `time`, `datetime`, the `duration` between two of them, a date's `year()`, `month()` and `day()` and `parseDate(s)` for text a program did not write (written in SNGL over `string(d)`, which every target spells as the literal), and the `timer` that fires every duration -- an ordinary component, not a builtin node, which is why it carries no `#[builtin]` mark. What it lowers to is each target's answer: html, fyne and gtk4 override it with an `effect` over a start/stop pair of host natives, since such a pair already is a lifetime with a thing to release; bubbletea, android and none still override it with an `#[intrinsic]` node, which stays where it was written -- `codegen.CollectTimers` reads the schedule off it and the platform's view emitter draws nothing for it, so the branch and the component boundary around it are answered by the tree rather than by a gate a pass folded. **An effect hands over a closure, and a closure is only a schedule where the host may run it against live state** — which is what the first two cannot offer, bubbletea because Elm lets nothing outside `Update` touch the model, android because `LaunchedEffect` already is the bracket. `none` is not that case: the interpreter honors `effect` itself, so an override would bracket correctly and schedule nothing, since it owns the clock and finds the node in the rendered tree. None of it is ambient — a program that never asks what time it is never names any of it — which is why all four types moved out of `sngl:builtin`. Loaded at startup even when nothing imports it, because its declarations carry kinds the compiler dispatches on.
 
   **The clock is `now`, and the `const` it does *not* carry is the
@@ -169,17 +169,17 @@ The tiers, and the split between them is the whole point of the system:
   `gen.release() ? Optimization.o2 : Optimization.o0`, and one the program or
   the command line sets wins either way. The CLI names no option: what
   release means is each target's. Such a default is the build's to answer, so
-  `outputOptions` leaves it out of the output block's record and the command
+  `outputOptions` leaves it out of the output's record and the command
   reads it off the node (`command.bind`); a test launcher, which compiles
   outside the command, is handed the language's scalar and enum options with
   their defaults resolved the same way (`build.ResolveOptions`). `--release`
   is part of the build directory's key and of a recorded build's or test's,
   so neither replays the other (`cmd/sngl/testdata/c_optimize_runs.txt`).
   **An option may be an enum.** The program writes a member as it writes any
-  enum's, `c(optimize=size)`, and the checker refuses anything else; on the
+  enum's, `c.binary(optimize=size)`, and the checker refuses anything else; on the
   command line `--opt optimize=size` names one, which `enumOption` resolves
   against the type the node declares and refuses, naming the members, where
-  it names none -- for `sngl test`, whose options no output block types, in
+  it names none -- for `sngl test`, whose options no root types, in
   `ResolveOptions`, before a record could answer for the launch. A member's
   value is what the target passes on: C's `Optimization` writes each flag,
   `o2 = "-O2"`, which the checker records where it is a literal and
@@ -254,7 +254,7 @@ its own library used to report and append them.
 from a cold cache under `-race`; the writes it found were a program's check
 storing a library macro's signature and an override's check re-storing a
 library prop's type. A library loaded part-way through a program's pass2 --
-an output block naming a target the build is not for -- is loaded with no
+a root naming a target the build is not for -- is loaded with no
 file of the program's current, or a file switch inside the load set the
 package's import scope to the program's file
 (`TestTargetLoadedByAnOutputBlockKeepsItsImports`).
@@ -392,7 +392,7 @@ the fold evaluates whole (`StructLit.HoldsOmitted`); the optimizer folds a
 package's struct defaults before its bodies, so the program's own read as
 folded (`testdata/select_under_tabs.txtar`, `gtk4_tabs_runs.txtar`).
 
-A `#[builtin("kind")]` mark says which IR construct a declaration dispatches to, **not** which tier it lives in nor what the declaration is called — the builtin visual nodes are spread across tiers, `sngl:ui/nav`'s three in `ui/nav`, and `effect`, `context`, `output` and `boundary` in `builtin`. `boundary` is the case that makes the second half plain: it carries the `errorBoundary` kind, because the kind names the role and `ir.ErrorBoundary` is the construct it dispatches to, while the name a program writes is the declaration's own.
+A `#[builtin("kind")]` mark says which IR construct a declaration dispatches to, **not** which tier it lives in nor what the declaration is called — the builtin visual nodes are spread across tiers, `sngl:ui/nav`'s three in `ui/nav`, and `effect`, `context` and `boundary` in `builtin`. `boundary` is the case that makes the second half plain: it carries the `errorBoundary` kind, because the kind names the role and `ir.ErrorBoundary` is the construct it dispatches to, while the name a program writes is the declaration's own.
 
 What compiler code reads *off* a marked declaration -- a nav page's `href`,
 `gen.emit`'s `render`, a stack's `nav.current` method -- is the declaration's
@@ -406,7 +406,7 @@ under.
 
 `internal/checker/stdlib.go` parses the library at startup. User declarations shadow stdlib ones. Platform-specific component implementations live in that platform's own package; its source imports the stdlib under an alias and overrides through it (`import ui "sngl:ui"` + `component ui.vbox`), and the prefix is that alias, not a fixed name. The override names the target it implements by the package's own build-target node, unqualified — `component ui.vbox[platform]`, not `[android.platform]`: inside the package that declares it, saying the package name would say it twice. A program outside the package writes the qualified form, `[html.platform]`, because that is how the node reaches it.
 
-**A target is its build-target node.** A platform package declares `#[gen.name("html")] component platform(…) build.platform`, a language package `component language(…) build.language`: the node is named for its tier by convention only -- it is found by its family and its mark (`ir.TargetNodeOf`) -- and `#[gen.name]` is the string the CLI, the Go registry and an `output` block's bare `html` match on (`ir.TargetNode`, `GenCaps.TargetName`). The same declaration is the option schema, carries the `#[gen.can]` marks and is the identity: `[platform]` and `[html.platform]` resolve to it (`resolveTargetIndex`), and read as a value it is a value of its family, `build.platform` -- the type `PLATFORM` is declared with (`targetValueType`) -- folding to its name in the optimizer and the interpreter, so `PLATFORM == html.platform` is unchanged. There used to be a generated `const platform = "html"` mounted into every target package (`identityDoc`, `#[macro.identity]`), a second declaration that could disagree with the first. A build-target node without the mark is an error, as is the mark anywhere else, and so is a name another node of the same tier carries (`reportTargetNames`, run last over every loaded package, library nodes ahead of the program's so the program's is the one reported) or a target package's node naming anything but its own package: `none` may be both a language and a platform, and nothing else may be two things. Diagnostics name a node by `Component.DisplayName`, its target name, since every platform's node is called `platform`.
+**A target is its build-target node.** A platform package declares `#[gen.name("html")] component platform(…) build.platform`, a language package `component language(…) build.language`: the node is named for its tier by convention only -- it is found by its family and its mark (`ir.TargetNodeOf`) -- and `#[gen.name]` is the string the CLI and the Go registry match on (`ir.TargetNode`, `GenCaps.TargetName`). The same declaration is the option schema, carries the `#[gen.can]` marks and is the identity: `[platform]` and `[html.platform]` resolve to it (`resolveTargetIndex`), and read as a value it is a value of its family, `build.platform` -- the type `host` is declared with (`targetValueType`) -- folding to its name in the optimizer and the interpreter, so `host == html.platform` folds. There used to be a generated `const platform = "html"` mounted into every target package (`identityDoc`, `#[macro.identity]`), a second declaration that could disagree with the first. A build-target node without the mark is an error, as is the mark anywhere else, and so is a name another node of the same tier carries (`reportTargetNames`, run last over every loaded package, library nodes ahead of the program's so the program's is the one reported) or a target package's node naming anything but its own package: `none` may be both a language and a platform, and nothing else may be two things. Diagnostics name a node by `Component.DisplayName`, its target name, since every platform's node is called `platform`.
 
 **A target reserves names in a const prop of its build-target node**: a
 language its words in `reservedWords` -- Go's keywords and every predeclared
@@ -419,11 +419,11 @@ SNGL spelling of a name it capitalizes (`model` for Go's `Model`, `modifier`
 for Compose's `Modifier`, which an explicit import outranks). Two names
 because a build's options are one record, where a language's prop and a
 platform's of one name would be one field. html's page script is JavaScript
-under any `--lang`, so its default is `[...js.words, "state", …]`. A program
-may set either in its `output` block, which replaces that half for the build:
+whatever serves the page, so its default is `[...js.words, "state", …]`. A program
+may set either on its artifact or host, which replaces that half for the build:
 `passReservedNames` reads the target's merged options off `pkg.Outputs`
 (`testdata/reserved_names_output_option.txtar`), and `FeaturesFrom` reads the
-defaults into `Features.Reserved` for a build with no output block.
+defaults into `Features.Reserved` for a build no root declares.
 
 `passReservedNames` renames each declaration that took one, through the
 per-build renamer (`range__r0`), and runs last; a node's `#id` cannot wait
@@ -468,7 +468,7 @@ A target that is unavailable contributes no package, which is a whole-package de
 
 **A build option is given its value as the check ends.** `#[build.opt]` sets `ir.Var.Option` on a const of the package, and `build.Check` writes what `--opt` said into the const's `Init` (`applyProgramOptions`) on the package the checker has just returned, before anything else holds it. So the interpreter, `sngl test` and every target read one value with nothing threaded to them, and an option folds as a const does. A value is parsed against the const's type there (`programOptionValue`); what type may carry the mark is `ir.OptionUnwritable`, asked once the initializer is checked, the type being the initializer's where none is written. `--opt` names a program's option ahead of a target's of the same name. `sngl test` configures no platform from `--opt`, so it hands them as `CheckConfig.ProgramOpts`. A mark on a const of a body was applied by nothing and is now applied (`registerConsts`), which is what lets the option written there be refused (`testdata/error_build_option.sngl`, `cmd/sngl/testdata/build_option.txt`).
 
-**A platform is configured before the check, from the `output` block as well as the command line.** gtk4's `gir` option decides what the `gir:` import declares, so it is a check-time option, and `build.Check` hands each `codegen.OptionConfigurable` the literal options the first `output` block naming it declares -- `true` and `false` read by name, since both are declared -- overlaid by `CheckConfig.Opts` (`--opt`). Only the command line configured it before, so a program whose block named a GIR was checked against the probed one and built against its own: a `#[moves]` the named GIR declared was not there to check, and its argument was freed (`testdata/gir_transfer_full.txtar`). A path is relative to the working directory, as `--opt`'s is.
+**A platform is configured before the check, from the program's host as well as the command line.** gtk4's `gir` option decides what the `gir:` import declares, so it is a check-time option, and `build.Check` hands each `codegen.OptionConfigurable` the literal options the first host of it declares -- `true` and `false` read by name, since both are declared -- overlaid by `CheckConfig.Opts` (`--opt`). Only the command line configured it before, so a program whose host named a GIR was checked against the probed one and built against its own: a `#[moves]` the named GIR declared was not there to check, and its argument was freed (`testdata/gir_transfer_full.txtar`). A path is relative to the working directory, as `--opt`'s is.
 
 The `#[builtin]` mark only stamps the kind on whichever IR the declaration
 became. What a kind then *requires* — that a node kind names a component, that
@@ -483,7 +483,7 @@ refuses a mark on one that does not.
 a `#[builtin("kind")]` mark on its `lib/` declaration, never by matching its
 name — so every built-in is shadowable by a user declaration of the same name.
 Type kinds (`int`, `color`, `datetime`, `list`, `option`, …) mark a struct;
-node kinds (`errorBoundary`, `effect`, `context`, `output`, and
+node kinds (`errorBoundary`, `effect`, `context`, and
 `sngl:ui/nav`'s `navStack`, `navPage`, `navLink`) mark a component, and the checker dispatches a visual node to the matching IR construct
 off the mark. Six family kinds mark a *family* — itself a component, but one
 that is never rendered: `familyOfFamilies` (the family of families), `familyRoot` (the

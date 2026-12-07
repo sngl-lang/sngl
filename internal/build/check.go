@@ -36,13 +36,13 @@ type CheckConfig struct {
 	Resolver checker.ImportResolver
 	IsMain   bool
 	// Targets are the compile targets a caller selected itself, from
-	// `--platform`/`--lang`; passing none leaves the document's own `output`
-	// blocks to name them. Either way a target's library package is loaded as
+	// `--platform`; passing none leaves the document's own roots to name
+	// them. Either way a target's library package is loaded as
 	// though the document had imported it, so its overrides are checked here
 	// and its failures belong to this build.
 	Targets []ir.StaticTarget
-	// Opts are the command line's `--opt` values, which win over what an
-	// `output` block declares.
+	// Opts are the command line's `--opt` values, which win over what a
+	// root declares.
 	Opts map[string]string
 	// ProgramOpts are `--opt` values read only for the build options the
 	// program declares (`#[build.opt]`), where a caller configures no
@@ -141,7 +141,7 @@ func Check(doc *ast.Document, cfg CheckConfig) (*ir.Package, error) {
 // before the check, since some decide what the check reads: gtk4's `gir`
 // picks the introspection data a `gir:` import declares its widgets from. A
 // platform configured only from the command line checked a program against
-// one GIR and built it against the one its `output` block named.
+// one GIR and built it against the one its host named.
 func configurePlatforms(doc *ast.Document, cliOpts map[string]string) error {
 	for _, name := range codegen.Platforms() {
 		cfg, ok := codegen.LookupPlatform(name).(codegen.OptionConfigurable)
@@ -161,42 +161,10 @@ func configurePlatforms(doc *ast.Document, cliOpts map[string]string) error {
 // language it is built in, beside the options the program wrote.
 const LangOption = "lang"
 
-// declaredPlatformOptions is the literal options the first `output` block
-// naming platform gives it, read from the AST because the check has not run.
+// declaredPlatformOptions is the literal options the first host of platform
+// is written with, read from the AST because the check has not run.
 func declaredPlatformOptions(doc *ast.Document, platform string) map[string]string {
 	opts := map[string]string{}
-	for _, stmt := range doc.Stmts {
-		out, ok := stmt.(*ast.VisualNode)
-		if !ok || out.TargetName() != "output" {
-			continue
-		}
-		for _, lang := range out.Block.Stmts {
-			langNode, ok := lang.(*ast.VisualNode)
-			if !ok {
-				continue
-			}
-			for _, plat := range langNode.Block.Stmts {
-				call, ok := plat.(*ast.CallStmt)
-				if !ok {
-					continue
-				}
-				if id, ok := call.Call.Func.(*ast.IdentExpr); !ok || id.Name != platform {
-					continue
-				}
-				// The language the platform is built in, which decides what
-				// some platforms declare: gtk4's widgets call C directly in C.
-				opts[LangOption] = langNode.TargetName()
-				for _, a := range call.Call.Args.Args {
-					if arg, ok := a.(ast.Arg); ok && arg.Name != "" {
-						if v, ok := literalOption(arg.Value); ok {
-							opts[arg.Name] = v
-						}
-					}
-				}
-				return opts
-			}
-		}
-	}
 	return hostOptions(doc, platform, opts)
 }
 

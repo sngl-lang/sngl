@@ -1,21 +1,19 @@
 import build "sngl:build"
 
 // The family whose members are written at the root of a file: the artifacts a
-// build writes out, the build directive saying what it compiles to, and the
-// inputs a generated file records. A window, a member of `sngl:ui`'s
-// `surface`, is taken there too. Nothing syntactic makes those top-level —
-// the package body is a slot that accepts this tree, and everything else it
-// could accept belongs to another one.
+// build writes out, the generic `ui.app`, and the inputs a generated file
+// records. A window is not one: it is a member of `sngl:ui`'s `surface`,
+// which a host holds. Nothing syntactic makes those top-level — the package
+// body is a slot that accepts this tree, and everything else it could accept
+// belongs to another one.
 //
-// `root` because each member genuinely is one: a window roots a render tree,
-// and a build directive roots the targets. An `if` or a `for` at the root
-// still works, since neither is a node, and a component that names `root`
-// itself renders windows conditionally.
+// `root` because each member genuinely is one: an artifact roots what a build
+// writes out. An `if` or a `for` at the root still works, since neither is a
+// node.
 //
 // It is ambient because it describes every package rather than widgets: a
 // member declared anywhere names it without importing the package the
-// members happen to come from, and `output`, declared here, is one like any
-// other.
+// members happen to come from.
 #[_builtin(familyRoot)]
 component root build.family
 

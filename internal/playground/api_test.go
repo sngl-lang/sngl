@@ -124,7 +124,7 @@ func TestFormatKeepsSections(t *testing.T) {
 }
 
 // TestCompileIgnoresUnlinkedOutputTargets: the preview is html whatever the
-// archive's output block names, and a target the playground does not link
+// archive's roots name, and a target the playground does not link
 // has none of its overrides loaded.
 func TestCompileIgnoresUnlinkedOutputTargets(t *testing.T) {
 	const source = `import ui "sngl:ui"

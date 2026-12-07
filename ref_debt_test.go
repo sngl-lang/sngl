@@ -22,7 +22,7 @@ import (
 // Theirs are not counted.
 //
 // The ten codegen keeps are of those two kinds and stay: an option of a
-// target's output block is read before any build exists
+// target's output is read before any build exists
 // (codegen.resolveConst), and a scheme's build-time intrinsic
 // (codegen/scheme/{grpc,openapi,sql,markdown}) is run by the interpreter,
 // reading its call's callee and the declaration its return type names.

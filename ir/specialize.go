@@ -97,7 +97,7 @@ type target struct{ platform, language string }
 // because a declaration may be overridden on either axis.
 func (t target) key() string { return t.platform + "/" + t.language }
 
-// builds reports whether o is an output block a build for t reads: one for
+// builds reports whether o is an output a build for t reads: one for
 // its platform and language, an axis the build does not name matching any.
 func (t target) builds(o *Output) bool {
 	if o == nil {

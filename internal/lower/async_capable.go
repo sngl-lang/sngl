@@ -90,7 +90,7 @@ func refuseAsyncIntrinsic(pkg *ir.Package, c *ir.Call, s ir.Stmt, caps Features,
 		// Both halves, because either may have withdrawn it: the language
 		// answers the id, and a platform whose handlers are not written in
 		// that language takes it back -- html's are JavaScript whatever
-		// `--lang` says.
+		// serves the page.
 		return ir.Decline(opts.Platform, "%s: async.start runs a closure without waiting for it, and %s has no way to start one", callPos(c, s), describeBuild(opts))
 	}
 	return nil

@@ -51,15 +51,15 @@ component ui.app[platform](name, icon, description, version, id, color, title, c
     }
 }
 
-// The `android` node of a build directive:
-// `output { kotlin { android(main = true) } }`.
+// android's options and capabilities: the node a build of this platform
+// reads its options from, and the identity `host` is compared with.
 // Compose brackets a keyed lifetime itself: DisposableEffect is the same
 // construct an `effect` declares, so the node arrives intact rather than as the
 // calls passEffect would build. No reactiveCanvas -- the draw lambda reads
 // Compose state directly, so a recomposition already redraws. `navigation`
 // because sngl:ui/nav is a NavHost here (nav.go): each page a destination with
-// a typed route, the back stack Compose's. Its handlers are Kotlin whatever
-// `--lang` says, so neither Go's goroutine nor its cgo is theirs to use.
+// a typed route, the back stack Compose's. Its handlers are Kotlin, so
+// neither Go's goroutine nor its cgo is theirs to use.
 #[gen.can(effects, instanceState, navigation, viewMatches, valueTriggers)]
 #[gen.cannot(inlineComponents, structSpread, asyncSpawn, cCalls)]
 #[gen.wants(structComponents, stdlibContextParam, canvas)]

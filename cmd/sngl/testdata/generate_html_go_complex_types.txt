@@ -1,4 +1,4 @@
-# Regression test for issue #37: html --lang=go WASM bridge must marshal
+# Regression test for issue #37: html's Go WASM bridge must marshal
 # slice and struct params/returns through the syscall/js boundary instead of
 # passing raw js.Value where typed Go values are expected.
 #
@@ -67,5 +67,5 @@ go.main {
     }
 }
 -- testrun/gobuild/.../1 --
-sha256:971e01bca80183ba005a06372d7863e8
+sha256:76255c7d605961a19ebb3f60c2e9ddac
 {}

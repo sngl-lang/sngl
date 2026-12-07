@@ -25,7 +25,7 @@ stderr 'every root of the program is a target of its own, which --target names'
 sngl build --target tui -o bin app.sngl
 [toolchain] exists bin/counter
 
-# An output block's pair carries no name.
+# A root written with no #id carries no name.
 ! sngl generate -q --target tui -o none legacy.sngl
 stderr 'unknown target "tui": no root of the package carries an #id'
 

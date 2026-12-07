@@ -44,7 +44,7 @@ func OverriddenComponents(pkg *ir.Package) []*ir.Component {
 // gives no body to, and should be empty: a component reaching this list is a
 // widget nothing here builds.
 //
-// A #[builtin] kind is not one of them. `context`, `effect` and `output` are declared
+// A #[builtin] kind is not one of them. `context`, `effect` and `boundary` are declared
 // as components because that is the form their call site takes, but a visual
 // tree dispatches them to a compiler construct rather than to a widget, so
 // there is no body for a platform to write. They are recognized by their kind

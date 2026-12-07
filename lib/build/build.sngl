@@ -26,15 +26,16 @@ func opt() ir.Macro
 #[marks.builtin("familyOfFamilies")]
 component family
 
-// The family a build-target language belongs to: the members `output` hosts.
-// A member read as a value is that language's identity -- `go.language` -- and
-// LANGUAGE is one.
+// The family a build-target language belongs to. Each language's package
+// declares one member, `go.language`, whose props are the options a build
+// written in that language reads.
 #[marks.builtin("familyLanguage")]
 component language family
 
-// The family a build-target platform belongs to: the members a language node
-// hosts. A member read as a value is that platform's identity --
-// `html.platform` -- and `host` and PLATFORM are each one.
+// The family a build-target platform belongs to. Each platform's package
+// declares one member, whose props are the options a build for that platform
+// reads. A member read as a value is that platform's identity --
+// `html.platform` -- and `host` is one.
 #[marks.builtin("familyPlatform")]
 component platform family
 

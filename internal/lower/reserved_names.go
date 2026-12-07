@@ -16,7 +16,7 @@ import (
 //
 // What a build reserves is what its two build-tree nodes declare in a const
 // prop -- a language's `reservedWords`, a platform's `reservedNames` -- or what
-// the program's output block set them to: a language's words, and the
+// the program's root set them to: a language's words, and the
 // identifiers a platform's own generated code introduces beside a program's -- a receiver, an import, a
 // field or method of a type it writes, a local it declares. Each target used
 // to escape a collision its own way at the point it wrote the name, and most
@@ -88,9 +88,9 @@ func reserveNames(pkg *ir.Package, f Features, opts Options, nodeIDs bool) error
 }
 
 // reservedFor is what this build reserves: the reservedWords and
-// reservedNames its output block holds for the target being built -- what the
+// reservedNames its output holds for the target being built -- what the
 // program wrote, or the props' defaults -- and the defaults FeaturesFrom read
-// where the program wrote no output block for it.
+// where the program wrote no root for it.
 func reservedFor(pkg *ir.Package, f Features, opts Options) []string {
 	for _, o := range pkg.Outputs {
 		if o == nil || o.Lang != opts.Language || o.Platform != opts.Platform || o.Options == nil {

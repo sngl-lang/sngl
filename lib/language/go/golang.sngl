@@ -140,9 +140,8 @@ enum Cgo {
     purego
 }
 
-// The `go` node of a build directive: `output { go { bubbletea() } }`. Its
-// props are the build options every Go target accepts, and its slot is the
-// platforms built with them.
+// Go's options and capabilities: the node a build written in Go reads its
+// options from. Its props are the build options every Go target accepts.
 // Go has no ternary and cannot suspend a function, so a blocking call runs on
 // the goroutine that made it -- which on a UI target is the one drawing the
 // screen. Nor can it hold a typed lambda behind an interface surface. What it
@@ -468,9 +467,9 @@ func applyStyle(ctx DrawContext, style shapes.Style) {
 
 // The shapes, on the language axis: every Go target that draws with pixels
 // shares this surface, so fyne and bubbletea inherit these by not overriding
-// them. gtk4 and android are `--lang go` too and do override -- cairo and
-// Compose are their own -- and a platform override wins, which is what makes
-// one implementation serve the two that want it.
+// them. gtk4 is built in Go too and does override -- cairo is its own -- and
+// a platform override wins, which is what makes one implementation serve the
+// two that want it.
 //
 // Each shape sets only the style it uses and gates each paint on its own
 // alpha, so a fill-only shape does not stroke and a line does not read `fill`

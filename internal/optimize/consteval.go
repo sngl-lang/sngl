@@ -23,7 +23,7 @@ import (
 // ahead of lowering: the context's own, where nothing the build reaches
 // provides it. `host` is the case -- with no provider it is the platform the
 // build is for, and a condition on it has to fold before the passes that
-// lower what its branches hold, as one on PLATFORM does: left for lowering's
+// lower what its branches hold: left for lowering's
 // ConstContext, a `draw.canvas` in the branch another platform takes was
 // lowered for this one (cmd/sngl/testdata/canvas_shapes_from_data.txt). Nil
 // for a context with a provider, which that pass specializes by value.
@@ -387,10 +387,10 @@ func evalIdent(x *ir.Ident, ctx *evalCtx) (any, bool) {
 	}
 	// Const variable — evaluate its initializer, except where the compiler
 	// supplies the value. The build target is keyed off the #[builtin] mark
-	// rather than the name, so a declaration shadowing PLATFORM is an
+	// rather than the name, so a declaration named as the compiler's is an
 	// ordinary const and folds to whatever it was declared as.
 	// A build-target node read as a value is the target's identity, and that
-	// is its registered name -- the value PLATFORM and LANGUAGE fold to.
+	// is its registered name -- the value `host` folds to at the root.
 	if _, name, ok := ir.TargetNode(x.Sym.In(ctx.pkg)); ok {
 		return name, true
 	}

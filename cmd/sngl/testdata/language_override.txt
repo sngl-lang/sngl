@@ -80,5 +80,5 @@ app(title="t") {
     Badge(value="x")
 }
 -- testrun/gobuild/out_hg/1 --
-sha256:9933558c045c1f9618ae2cd9d9acf210
+sha256:453c66487e9268e2decdc15f969a00be
 {}

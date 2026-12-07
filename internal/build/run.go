@@ -5,8 +5,8 @@ import (
 	"duckfam.us/sngl/ir"
 )
 
-// installRun makes the `@run` handler the output block wrote on t's platform
-// node a function of the program's, ir.Package.Run.
+// installRun makes the `@run` handler the program wrote on t's host a
+// function of the program's, ir.Package.Run.
 //
 // A function rather than a handler kept on the output: a handler reached only
 // through ir.Output is in no body, so every pass that enumerates what a

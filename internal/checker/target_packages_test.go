@@ -150,7 +150,7 @@ component main node {
 	})
 
 	t.Run("naming nothing loads everything", func(t *testing.T) {
-		// No flag, no output block, no import: there is no build to restrict
+		// No flag, no root, no import: there is no build to restrict
 		// to, so every registered platform loads -- what a bare check wants.
 		const noOutput = "import . \"sngl:ui\"\n\ncomponent main node {\n    text(value=\"hi\")\n}\n"
 		if !brokenOverrideReported(t, noOutput) {

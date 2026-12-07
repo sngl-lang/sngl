@@ -6,7 +6,7 @@ the server render had nothing to write and aborted the build.
 Both paths on one program, so a divergence shows here as a difference between
 the two goldens rather than as a pass in one mode and a failure in the other.
 The script fixture this replaces needed two copies of the program to say that,
-one per output block; an archive declares both targets from the one source.
+one per target; an archive declares both targets from the one source.
 
 targets html
 

@@ -340,12 +340,12 @@ func runOnPlatform(ctx context.Context, plat codegen.PlatformGenerator, runner c
 		start = time.Now()
 		// A test run is a build for the platform under test, so the check has
 		// to be configured for that target and not for whatever the source's
-		// `output` block happens to name: a platform absent from the block
-		// would otherwise never have its platform package merged, and every
-		// stdlib component it renders through an override would report itself
-		// unimplemented. The language is configured too, as a build's is:
-		// gtk4 declares the widgets a C program calls only when told it is
-		// one, which a block naming no C target never says.
+		// roots happen to name: a platform no root names would otherwise
+		// never have its platform package merged, and every stdlib component
+		// it renders through an override would report itself unimplemented.
+		// The language is configured too, as a build's is: gtk4 declares the
+		// widgets a C program calls only when told it is one, which a program
+		// holding no C artifact never says.
 		langIdent := testlaunch.LangIdent(lang)
 		pkg, err := checkDocFor(doc, u.dir, true, map[string]string{build.LangOption: langIdent}, programOpts, build.SelectedTargets(langIdent, plat.PlatformIdentifier())...)
 		if err != nil {

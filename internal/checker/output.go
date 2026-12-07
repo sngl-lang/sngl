@@ -5,9 +5,9 @@ import (
 	"duckfam.us/sngl/ir"
 )
 
-// buildPkg declares the two tree kinds a build directive is written from:
-// `output` hosts `build.language` members and a language node hosts
-// `build.platform` ones.
+// buildPkg declares the families a build's nodes are members of: a
+// language's node is a `build.language`, a platform's a `build.platform`,
+// and a host a `build.program`.
 const buildPkg = "build"
 
 // buildFamilies are the families `sngl:build` declares, resolved once. Membership
@@ -49,7 +49,7 @@ func (c *checker) buildFamilies() (lang, platform *ir.Component) {
 //
 // The package is loaded on demand rather than read out of what a build already
 // loaded: which targets load is decided by the caller's selection, and a
-// directive names targets that selection does not.
+// root names targets that selection does not.
 func (c *checker) targetNode(name string, depth int) *ir.Component {
 	tiers := [2]ir.BuiltinKind{ir.BuiltinFamilyLanguage, ir.BuiltinFamilyPlatform}
 	if depth != 1 {
@@ -65,7 +65,7 @@ func (c *checker) targetNode(name string, depth int) *ir.Component {
 		if pkg == nil || pkg.Symbols == nil {
 			continue
 		}
-		// The name the directive wrote is the one #[gen.name] gives the node.
+		// The name asked for is the one #[gen.name] gives the node.
 		if comp := ir.TargetNodeOf(pkg, kind); comp != nil && comp.Gen.TargetName == name {
 			return comp
 		}
@@ -117,10 +117,10 @@ func (c *checker) unregisteredTargetNode(name string, depth int) *ir.Component {
 }
 
 // outputOptions is the one options record a build reads, gathered from the
-// three levels that contribute to it: what every target shares on `output`,
+// three levels that contribute to it: what every build shares (`_options`),
 // what the language accepts, and what the platform accepts. The nearer level
-// wins a name the two share, which is the only order a reader would expect
-// from `output(test = true) { go { bubbletea(tests = false) } }`.
+// wins a name two share, a host's prop over its artifact's, which is the only
+// order a reader would expect.
 //
 // schema is declarations whose props are options too, though no node of
 // theirs was written: an artifact's build reads the options its language and
@@ -168,7 +168,7 @@ func outputOptions(schema []*ir.Component, nodes ...*ir.NodeInst) *ir.StructLit 
 	// same as a written one. Merging the two by hand is what the props replaced.
 	// One that asks the build -- `gen.release()` -- is not: only the build's
 	// command can answer it (build.RunCommand), so it is left for that to read
-	// off the node, as it is where no output block is written at all.
+	// off the node, as it is where no root names the target at all.
 	memo := map[*ir.Func]bool{}
 	for _, f := range def.Fields {
 		if f.Default != nil && !written(f.Name) && !asksBuild(f.Default, memo) {
@@ -202,7 +202,7 @@ func asksBuild(e ir.Expr, memo map[*ir.Func]bool) bool {
 }
 
 // collectArtifacts projects each artifact the package body holds into an
-// ir.Output, as an output block's pairs are, and returns the body unchanged:
+// ir.Output and leaves the body unchanged:
 // an artifact stays a node of it, which is how every walk over the checked
 // package reaches what its host holds. A build takes that content as its
 // body (ir.BuildBody).

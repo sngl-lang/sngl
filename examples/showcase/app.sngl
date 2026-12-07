@@ -5,7 +5,7 @@
 // (HTML+JS, BubbleTea TUI, Fyne and GTK 4 desktop, Android). One source -> many
 // targets. The same file is a tutorial, a playground, and a portability
 // test: every section below passes `sngl check` and runs on every
-// platform listed in the `output` block.
+// platform `--platform` names.
 //
 // Read top to bottom. Each section introduces one feature with the
 // smallest piece of working code that demonstrates it.
@@ -19,9 +19,9 @@ import dialog "sngl:dialog"
 import test "sngl:test"
 import "sngl:i18n"
 
-// ----- 1. Output -----------------------------------------------------
-// `output` declares which (language, platform) pairs this file builds
-// for. Each pair gets its own generated artifact.
+// ----- 1. Roots ------------------------------------------------------
+// A root says what this file builds: the `ui.app` at the bottom is built
+// for whatever platform `--platform` names.
 // ----- 2. Constants --------------------------------------------------
 // Single const or grouped. Type optional when inferrable.
 const APP_NAME = "SNGL Tour"

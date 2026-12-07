@@ -231,8 +231,8 @@ func (c *checker) checkOverrideConst(pe pendingExtension) {
 func (c *checker) checkTargetComponentsConst(pkg *ir.Package) {
 	for _, comp := range pkg.Components {
 		// A target's build node is never rendered: its body holds the
-		// commands the CLI reads, and the output block it is written in is
-		// read before anything runs.
+		// commands the CLI reads, and its options are read before anything
+		// runs.
 		if comp.Bodyless || comp.Primitive() || comp.Builtin != ir.BuiltinNone || isTargetNode(comp) {
 			continue
 		}

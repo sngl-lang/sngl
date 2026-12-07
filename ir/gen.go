@@ -138,7 +138,7 @@ func GenCapsOf(c *Component) *GenCaps {
 // TargetNode reports the registered name of the build-target node sym is, and
 // whether it is one: a component in `build.language` or `build.platform`
 // carrying `#[gen.name]`. A reference to one is how a program names a target
-// -- `[platform]` on an override, `PLATFORM == html.platform` in a gate -- and
+// -- `[platform]` on an override, `host == html.platform` in a gate -- and
 // its value is that name.
 func TargetNode(sym Symbol) (*Component, string, bool) {
 	c, ok := sym.(*Component)
@@ -243,7 +243,7 @@ func (c *Component) IsNative() bool {
 // RendersFromDeclaration reports whether a target reads c's props off the
 // declaration rather than off a body: a primitive a platform's codegen emits
 // (#[intrinsic]), a raw element a wildcard matched, a builtin node the
-// compiler dispatches on, a build-target node an output block holds, and a
+// compiler dispatches on, a build-target node, and a
 // canvas -- a component whose rest slot hosts the drawing family, which every
 // target paints from the node whatever body it was declared with. For such a
 // component a prop the call site omitted is absent rather than its default,

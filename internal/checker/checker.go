@@ -33,12 +33,12 @@ type Config struct {
 	// package is loaded as though the document had written
 	// `import _ "sngl:platform/<it>"`, so its overrides are checked and its
 	// failures are this build's. Empty is not "check nothing": the document's
-	// own `output` blocks name targets too, and an explicit import of one
+	// own roots name targets too, and an explicit import of one
 	// names it as well.
 	Targets []ir.StaticTarget
 	// TargetsComplete says Languages and Platforms are every target that
 	// exists, not a subset this caller happens to have linked. Only a caller
-	// that can say so may claim it, and it is what lets a build directive
+	// that can say so may claim it, and it is what lets a root
 	// naming a target nobody serves be reported as a misspelling rather than
 	// accepted as one this check was not told about -- the answer a partial
 	// registry cannot tell apart.
@@ -532,11 +532,11 @@ type checker struct {
 	replaces map[string]string
 
 	// targets is what this check is building for: what the caller named, or --
-	// when it named nothing -- what this document's own `output` blocks
+	// when it named nothing -- what this document's own roots
 	// declare. Resolved once because three things read it and they have to
 	// agree: which target packages load, which `platform` blocks are checked,
 	// and what a nested check inherits. An imported document declares no
-	// `output` of its own, so it can only inherit.
+	// root of its own, so it can only inherit.
 	targets []ir.StaticTarget
 
 	// Current function return type (for return stmt checking).
@@ -732,7 +732,7 @@ type checker struct {
 
 	// rootFamily is the #[builtin("familyRoot")] tree, sngl:builtin's `root`. The
 	// package body is checked against it, which is the whole of what makes a
-	// window and an output directive top-level: no syntactic rule names them.
+	// an artifact and a `ui.app` top-level: no syntactic rule names them.
 	rootFamily *ir.Component
 	// surfaceFamily is `sngl:ui`'s `surface`, what a host shows, and
 	// programFamily `sngl:build`'s `program`, what an artifact holds.
@@ -1030,7 +1030,7 @@ func (c *checker) symType(sym ir.Symbol) *ir.Type {
 		return nil
 	}
 	// A build-target node read as a value is the target's identity, which is
-	// what PLATFORM and LANGUAGE are compared against.
+	// what `host` is compared against.
 	if t := c.targetValueType(sym); t != nil {
 		return t
 	}
@@ -1651,9 +1651,9 @@ func (c *checker) pass1() {
 			case *ast.IfStmt, *ast.ForStmt, *ast.MatchStmt:
 				// Part of the package body: an `if` or a `for` is not a node,
 				// it is how the nodes under it got there, and the root tree is
-				// what makes that the shape a program's windows are written in
-				// -- `if PLATFORM == html.platform { window … }`. Held for
-				// pass2 with the rest of the body, which is where a window
+				// what makes that the shape a program's root nodes are written
+				// in -- `if host == html.platform { … }`. Held for
+				// pass2 with the rest of the body, which is where a node
 				// inside one is built. Dropped here, a root-level branch
 				// reached nothing at all and the program rendered none of it.
 				c.pendingPkgBody = append(c.pendingPkgBody, stmt)

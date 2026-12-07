@@ -61,7 +61,12 @@ func emitFamilies(pkg *ir.Package, t Target, o Options) (map[string][]byte, erro
 		e.reached[comp] = true
 	}
 	for _, comp := range pkg.Components {
-		if comp != nil && ir.IsSurfaceFamily(comp.Family.In(pkg)) && !comp.IsFamily() {
+		// A host stands where a root member does: in a component declared
+		// `root`, or in a surface component beside its windows.
+		if comp == nil || comp.IsFamily() {
+			continue
+		}
+		if f := comp.Family.In(pkg); ir.IsRootFamily(f) || ir.IsSurfaceFamily(f) {
 			comp.Stmts = e.stmts(comp.Stmts, comp, nil)
 		}
 	}

@@ -450,15 +450,15 @@ func ServesRoutes(lang string) bool {
 }
 
 // Untranslated is optionally implemented by a PlatformGenerator that
-// generates a program for `--lang none` itself -- html, whose static site is
-// the browser's to run. Every other platform given `--lang none` has nothing
-// to generate: the interpreter runs the program.
+// generates a program in the `none` language itself -- html, whose static
+// site is the browser's to run. Every other platform built in `none` has
+// nothing to generate: the interpreter runs the program.
 type Untranslated interface {
 	GeneratesUntranslated() bool
 }
 
 // GeneratesUntranslated reports whether the platform named answers
-// `--lang none` with output of its own (Untranslated).
+// the `none` language with output of its own (Untranslated).
 func GeneratesUntranslated(platform string) bool {
 	u, ok := LookupPlatform(platform).(Untranslated)
 	return ok && u.GeneratesUntranslated()
@@ -508,7 +508,7 @@ type HTTPRoute struct {
 
 // HTTPAction describes a form-based server action triggered by an event handler
 // whose mutation crosses the target-language boundary (e.g. invokes a go:
-// function when compiling with --lang go).
+// function where a Go server serves the page).
 type HTTPAction struct {
 	Name string // action identifier (e.g., "action0")
 	// Mutations is the full type-checked handler body, visual/DOM-patch
@@ -696,8 +696,8 @@ type Request struct {
 	// os.DirFS(projectDir) from the options struct.
 	ProjectFS fs.FS
 	// Maps enables source-map generation: position tracking on, sourcemap
-	// sidecars emitted via CodeWriter. Sourced from the top-level "maps"
-	// field of the output() options block (lib/options.sngl).
+	// sidecars emitted via CodeWriter. Sourced from the shared "maps"
+	// build option (lib/builtin/options.sngl).
 	Maps bool
 	// OutDir is where the generated files will be written. Only source-map
 	// emission reads it; see FileOptions.OutDir.

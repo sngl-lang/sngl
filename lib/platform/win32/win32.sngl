@@ -114,7 +114,8 @@ component ui.app[platform](name, icon, description, version, title, canGoBack, @
     }
 }
 
-// The `win32` node of a build directive: `output { c { win32() } }`.
+// win32's options and capabilities: the node a build of this platform reads
+// its options from, and the identity `host` is compared with.
 //
 // Every node is a window the runtime makes, and every operation on one a
 // protocol function below, so the platform asks for `placement`: what the
