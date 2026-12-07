@@ -5,7 +5,7 @@ import "testing"
 const inputSubmitRunSrc = `
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     var text = ""
     var order = ""
 

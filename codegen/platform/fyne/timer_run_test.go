@@ -23,7 +23,7 @@ component beat(label = "") node {
     text(value="{label} {beats}")
 }
 
-window {
+app {
     var (
         seconds = 0
         running = true
@@ -86,7 +86,7 @@ func TestATornDownScheduleStaysStopped(t *testing.T) {
 import . "sngl:ui"
 import . "sngl:time"
 
-window {
+app {
     var ticks = 0
     timer(interval=1ms, enabled=true, @tick { ticks += 1 })
     text(value=string(ticks))
@@ -149,7 +149,7 @@ func TestANonPositiveIntervalTearsDownCleanly(t *testing.T) {
 import . "sngl:ui"
 import . "sngl:time"
 
-window {
+app {
     var ticks = 0
     timer(interval=0ms, enabled=true, @tick { ticks += 1 })
     text(value=string(ticks))

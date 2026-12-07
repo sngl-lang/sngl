@@ -17,8 +17,7 @@ import (
 func TestDerivedFuncGatesReactiveSlot(t *testing.T) {
 	src := `
 import . "sngl:ui"
-output { none { html() } }
-window {
+app {
     var name = "world"
     func isLong() => name.length > 3
     vbox {
@@ -55,8 +54,7 @@ window {
 func TestDerivedFuncChainGatesReactiveSlot(t *testing.T) {
 	src := `
 import . "sngl:ui"
-output { none { html() } }
-window {
+app {
     var name = "world"
     func longish() => name.length > 3
     func isLong() => longish()
@@ -84,8 +82,7 @@ window {
 func TestToggleSplicesReactiveUpdaters(t *testing.T) {
 	src := `
 import . "sngl:ui"
-output { none { html() } }
-window {
+app {
     var enabled = true
     button(text="Toggle", @click { enabled!! })
     text(value="enabled: {enabled}")
@@ -112,12 +109,11 @@ window {
 func TestStructFieldMutationSplicesUpdaters(t *testing.T) {
 	src := `
 import . "sngl:ui"
-output { none { html() } }
 struct User {
     name string = "anon"
     score int = 0
 }
-window {
+app {
     var u User = User{name = "Ada", score = 42}
     text(value="Score: {u.score}")
     button(text="+10", @click { u.score += 10 })
@@ -144,11 +140,10 @@ window {
 func TestListPushSplicesUpdatersAndRefiresSlot(t *testing.T) {
 	src := `
 import . "sngl:ui"
-output { none { html() } }
 struct Task {
     label string = ""
 }
-window {
+app {
     var tasks list[Task] = [Task{label = "A"}]
     text(value="{tasks.length} tasks")
     for var t = tasks {
@@ -184,8 +179,7 @@ window {
 func TestStringIntrinsicEmitsNativeAfterInlining(t *testing.T) {
 	src := `
 import . "sngl:ui"
-output { none { html() } }
-window {
+app {
     var s = "hi"
     text(value="{s.upper()} {s.length}")
     button(text="x", @click { s = s.upper() })

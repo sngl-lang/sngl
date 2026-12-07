@@ -13,7 +13,7 @@ component row(label string) node {
     button(text=label, style={fontStyle = on ? italic : normal}, @click { on = !on })
 }
 
-window {
+app {
     var active = 0
 
     button(text="flip", @click { active = 1 })
@@ -156,7 +156,7 @@ func TestReactiveStyleRuns(t *testing.T) {
 const styleValueSrc = `
 import . "sngl:ui"
 
-window {
+app {
     var s Style = {color=#ff0000, fontSize=14px}
     var on = false
     var rows = ["r1"]
@@ -238,7 +238,7 @@ func TestStyleValueRuns(t *testing.T) {
 const slotThemeSrc = `
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     var items = ["x"]
 
     ui.vbox(style={color=#ff0000}) {

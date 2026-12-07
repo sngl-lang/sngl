@@ -5,7 +5,7 @@ import "testing"
 const handlerWriteSyncsWidgetSrc = `
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     var memo = ""
 
     ui.vbox {

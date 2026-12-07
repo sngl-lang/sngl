@@ -9,7 +9,7 @@ const scrollRunSrc = `
 import seq "sngl:seq"
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     var shown = 5
     var pages = 0
 

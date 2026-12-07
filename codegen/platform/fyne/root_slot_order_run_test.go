@@ -26,7 +26,7 @@ component Card(xs list[string]) ui.node {
     ui.button(text="flip", @click { open = !open })
 }
 
-ui.window {
+ui.app {
     var items = ["a", "b"]
     ui.text(value="header")
     for var it = items {

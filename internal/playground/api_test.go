@@ -18,7 +18,7 @@ import lib "js:./lib"
 
 import . "sngl:ui"
 
-window {
+app {
     var n = 0.0
     button(text="add", @click { n = lib.add(2.0, 3.0) })
     text(value=string(n))
@@ -53,7 +53,7 @@ func TestCompileBareSource(t *testing.T) {
 	const source = `import . "sngl:ui"
 import . "sngl:ui"
 
-window {
+app {
     text(value="hello")
 }
 `
@@ -78,7 +78,7 @@ window {
 func TestCompileRootSiblings(t *testing.T) {
 	const source = `import ui "sngl:ui"
 
-ui.window {
+ui.app {
     ui.text(value=greeting)
 }
 -- strings.sngl --
@@ -131,13 +131,7 @@ func TestFormatKeepsSections(t *testing.T) {
 func TestCompileIgnoresUnlinkedOutputTargets(t *testing.T) {
 	const source = `import ui "sngl:ui"
 
-output {
-    go {
-        fyne
-    }
-}
-
-ui.window {
+ui.app {
     ui.text(value="hello")
 }
 `
@@ -193,7 +187,7 @@ func TestCompileMainSection(t *testing.T) {
 	const source = `-- playground.sngl --
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     ui.text(value="from the section")
 }
 `
@@ -218,7 +212,7 @@ import sub "./sub"
 
 var n = 2
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value="{sub.twice(n)}")
 }
 -- sub/sub.sngl --

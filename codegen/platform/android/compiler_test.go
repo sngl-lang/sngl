@@ -76,7 +76,7 @@ func compileAndVerifyWith(t *testing.T, doc *ast.Document, pkg *ir.Package, opts
 func TestComputedNotDoubleEmitted(t *testing.T) {
 	src := `import . "sngl:ui"
 import ui "sngl:ui"
-ui.window {
+ui.app {
     var count = 0
     func doubled() => count * 2
     text(value=string(doubled))

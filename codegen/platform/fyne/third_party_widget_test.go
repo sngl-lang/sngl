@@ -44,7 +44,7 @@ component Gauge(:level int, @change(level int)) node {
     ) {}
 }
 
-window {
+app {
     vbox {
         Gauge(:level=reading)
     }
@@ -133,7 +133,7 @@ func TestFynePrimitiveWithoutASpecIsAnError(t *testing.T) {
 import . "sngl:ui"
 import "sngl:platform/fyne"
 
-window {
+app {
     vbox {
         fyne.Widget(text="no spec") {}
     }
@@ -182,7 +182,7 @@ component Gauge(:level int, @change(level int)) node {
     ) {}
 }
 
-window {
+app {
     vbox {
         Gauge(:level=reading, @change {})
     }

@@ -16,7 +16,7 @@ import (
 func TestStringHelperEmittedFromHandler(t *testing.T) {
 	src := `
 import . "sngl:ui"
-window {
+app {
     var count = 0
     var label = ""
     button(text="Add", @click { count = count + 1

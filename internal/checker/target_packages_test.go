@@ -64,10 +64,6 @@ func brokenOverrideReported(t *testing.T, src string, targets ...ir.StaticTarget
 
 const plainMain = `import . "sngl:ui"
 
-output {
-    none { html }
-}
-
 component main node {
     text(value="hi")
 }
@@ -75,10 +71,6 @@ component main node {
 
 const importsStub = `import . "sngl:ui"
 import _ "sngl:platform/tgtstub"
-
-output {
-    none { html }
-}
 
 component main node {
     text(value="hi")
@@ -107,10 +99,6 @@ func TestTargetPackages(t *testing.T) {
 		// its faults are not reported. Adding the two together instead would
 		// load it and report -- which is what this catches.
 		const declaresStub = `import . "sngl:ui"
-
-output {
-    none { tgtstub }
-}
 
 component main node {
     text(value="hi")

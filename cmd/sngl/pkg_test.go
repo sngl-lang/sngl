@@ -54,7 +54,7 @@ func TestPkgDownloadPopulatesCache(t *testing.T) {
 	mainSrc := fmt.Sprintf(`import "widgets" => "http://%s/widgets.tar.gz#%s"
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     widgets.Counter(label="x")
 }
 `, host, expectHash)

@@ -23,7 +23,7 @@ component Card(children ...component) node {
     }
 }
 
-window {
+app {
     var rows = [Row{name="r1", cells=["a", "b"]}, Row{name="r2", cells=["c"]}]
     var picked = ""
     var open = true
@@ -132,7 +132,7 @@ func TestFocusReachesEveryNodeALoopRenders(t *testing.T) {
 const focusHiddenRunSrc = `
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     var hide = true
     var open = false
     var picked = ""
@@ -212,7 +212,7 @@ func TestFocusPassesOverStopsNotDrawn(t *testing.T) {
 const focusHiddenInBoxRunSrc = `
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     var hiding = "b"
     var boxed = false
     var picked = ""
@@ -283,7 +283,7 @@ func TestFocusPassesOverHiddenStopsInLoopsAndBoxes(t *testing.T) {
 const focusGrowRunSrc = `
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     var names = ["a", "b"]
     var picked = ""
 
@@ -348,7 +348,7 @@ component second ui.node {
     ui.button(text="two", @click { picked = "two" })
 }
 
-ui.window {
+ui.app {
     var idx = 0
 
     ui.vbox {

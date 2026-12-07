@@ -78,7 +78,7 @@ struct TreeNode {
     left option[TreeNode] = null
     right option[TreeNode] = null
 }
-ui.window {
+ui.app {
     var u = User{}
     var t = TreeNode{}
     vbox { text(value=u.name) text(value=string(t.value)) }
@@ -108,7 +108,7 @@ func TestNullStateTyped(t *testing.T) {
 	src := `import . "sngl:ui"
 import ui "sngl:ui"
 struct User { name string = "" }
-ui.window {
+ui.app {
     var nickname option[string] = null
     var picked option[User] = null
     vbox { text(value="x") }
@@ -128,7 +128,7 @@ ui.window {
 func TestColorToComposeColor(t *testing.T) {
 	src := `import . "sngl:ui"
 import ui "sngl:ui"
-ui.window {
+ui.app {
     vbox {
         text(value="hi", style={color=#216})
     }
@@ -148,7 +148,7 @@ func TestAlertToast(t *testing.T) {
 	src := `import . "sngl:ui"
 import . "sngl:dialog"
 import ui "sngl:ui"
-ui.window {
+ui.app {
     vbox { button(text="go", @click { Alert.toast("done", "success") }) }
 }`
 	out := compileSrc(t, src, false)
@@ -168,7 +168,7 @@ ui.window {
 func TestTestModeStateHoisting(t *testing.T) {
 	src := `import . "sngl:ui"
 import ui "sngl:ui"
-ui.window {
+ui.app {
     var count = 0
     var nick option[string] = null
     func doubled() => count * 2
@@ -199,7 +199,7 @@ func TestSelectRadioDatepickerWidgets(t *testing.T) {
 import . "sngl:time"
 import . "sngl:dialog"
 import ui "sngl:ui"
-ui.window {
+ui.app {
     var fruit = ""
     var size = "medium"
     var dob option[date] = date("2000-01-01")
@@ -245,7 +245,7 @@ ui.window {
 func TestFeedbackIntrinsicsFromDeclarations(t *testing.T) {
 	src := `import . "sngl:ui"
 import ui "sngl:ui"
-ui.window {
+ui.app {
     var idx = 0
     vbox {
         divider

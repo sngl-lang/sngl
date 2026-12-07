@@ -20,18 +20,12 @@ func TestPrepareDropsTests(t *testing.T) {
 	const src = `import ui "sngl:ui"
 import test "sngl:test"
 
-output {
-    c {
-        win32
-    }
-}
-
 component counter ui.node {
     var n = 0
     ui.button(text="Press", @click { n += 1 })
 }
 
-ui.window(title="Snapshot") {
+ui.app(title="Snapshot") {
     counter()
 }
 

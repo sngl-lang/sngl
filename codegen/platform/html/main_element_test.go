@@ -23,8 +23,7 @@ func TestMainElementNotSwallowedByMainComponent(t *testing.T) {
 	src := `
 import . "sngl:ui"
 import "sngl:platform/html"
-output { none { html() } }
-window(title="Home") {
+app(title="Home") {
     html.div {
         html.main {
             html.p(innerText="BODY CONTENT")

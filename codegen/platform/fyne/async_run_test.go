@@ -22,7 +22,7 @@ func sleep(ns int)
 #[go.async]
 func host() string
 
-window {
+app {
     var (
         greeting = "idle"
         busy = false
@@ -163,7 +163,7 @@ import go "sngl:language/go"
 #[go.async]
 func host() string
 
-window {
+app {
     var (
         handler func() string = host
         greeting = "idle"

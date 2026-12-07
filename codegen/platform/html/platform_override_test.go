@@ -29,7 +29,7 @@ component Layout(children ...component) node {
         }
     }
 }
-window {
+app {
     Layout() { text(value="CHILD") }
 }
 `

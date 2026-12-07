@@ -14,7 +14,6 @@ import (
 const WidgetProbeSource = `
 import . "sngl:ui"
 import "sngl:platform/fyne"
-output { go { fyne() } }
 component main node {}
 `
 

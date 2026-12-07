@@ -24,7 +24,7 @@ component sign ui.node {
     }
 }
 
-ui.window {
+ui.app {
     var rows list[string] = ["a", "b"]
     for var r = rows {
         sign()

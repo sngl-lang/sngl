@@ -5,7 +5,7 @@ import "testing"
 const textareaCommitRunSrc = `
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     var memo = ""
     var away = ""
     var changes = 0

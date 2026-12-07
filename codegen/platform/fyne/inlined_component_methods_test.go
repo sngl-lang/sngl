@@ -34,7 +34,7 @@ component main node {
     Pair(second="zeta", first="eta") // out-of-order named
 }
 
-window {
+app {
     main
 }
 `

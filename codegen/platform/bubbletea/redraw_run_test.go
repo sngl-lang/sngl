@@ -8,7 +8,7 @@ import ui "sngl:ui"
 
 var busy = false
 
-ui.window {
+ui.app {
     ui.vbox {
         if busy {
             ui.spinner()
@@ -94,7 +94,7 @@ import ui "sngl:ui"
 
 var n = 0
 
-ui.window {
+ui.app {
     ui.button(text="go", @click { async.start(func() { async.do(func() { n += 1 }) }) })
 }
 `

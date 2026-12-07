@@ -76,7 +76,7 @@ func firstClickHandlerBlock(stmts []ir.Stmt) []ir.Stmt {
 
 func TestErrorRaisePropagates(t *testing.T) {
 	pkg := parse(t, `
-window("App") {
+app(title="App") {
     button(text="Go", @click {
         error.raise("boom", "")
     })
@@ -97,7 +97,7 @@ window("App") {
 
 func TestErrorRaiseCaughtByBoundary(t *testing.T) {
 	pkg := parse(t, `
-window("App") {
+app(title="App") {
     boundary(@error(e) { })  {
         button(text="Go", @click {
             error.raise("boom", "")
@@ -149,7 +149,7 @@ func risky() {
     error.raise("x", "")
 }
 
-window("App") {
+app(title="App") {
     button(text="Go", @click {
         risky(@error(e) {})
     })

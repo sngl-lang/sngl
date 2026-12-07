@@ -38,7 +38,7 @@ component tower(n int, label list[component(depth int) node]) node {
 var hits = 0
 var xs = [1, 2]
 
-window {
+app {
     vbox {
         text(value="hits {hits}")
         for var x = xs {

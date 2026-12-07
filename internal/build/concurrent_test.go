@@ -18,92 +18,114 @@ import (
 // Each reaches a different part of the library, so the loads one makes land
 // part-way through another's check.
 var concurrentPrograms = []string{
-	`import ui "sngl:ui"
-
-output {
-    none { html }
-}
+	`import html "sngl:platform/html"
+import ui "sngl:ui"
 
 var n = 0
 
-ui.window(title="t") {
-    ui.button(text="{n}", @click { n += 1 })
+html.site {
+    ui.window(title="t") {
+        ui.button(text="{n}", @click { n += 1 })
+    }
 }
 `,
-	`import ui "sngl:ui"
+	`import bubbletea "sngl:platform/bubbletea"
+import go "sngl:language/go"
+import ui "sngl:ui"
 import draw "sngl:ui/draw"
 
-output {
-    go { bubbletea }
-}
-
-ui.window(title="t") {
-    draw.canvas(width=40px, height=20px) {
-        draw.circle(cx=10.0, cy=10.0, r=5.0)
+go.binary {
+    bubbletea.program {
+        ui.window(title="t") {
+            draw.canvas(width=40px, height=20px) {
+                draw.circle(cx=10.0, cy=10.0, r=5.0)
+            }
+        }
     }
 }
 `,
-	`import ui "sngl:ui"
+	`import fyne "sngl:platform/fyne"
+import go "sngl:language/go"
+import ui "sngl:ui"
 import markup "sngl:ui/markup"
 
-output {
-    go { fyne }
-}
-
-ui.window(title="t") {
-    markup.richText {
-        markup.bold {
-            markup.text(value="b")
-        }
-        markup.text(value=" and ")
-        markup.monospace {
-            markup.text(value="m")
+go.binary {
+    fyne.app {
+        ui.window(title="t") {
+            markup.richText {
+                markup.bold {
+                    markup.text(value="b")
+                }
+                markup.text(value=" and ")
+                markup.monospace {
+                    markup.text(value="m")
+                }
+            }
         }
     }
 }
 `,
-	`import ui "sngl:ui"
+	`import android "sngl:platform/android"
+import ui "sngl:ui"
 import time "sngl:time"
-
-output {
-    kotlin { android }
-}
 
 var ticks = 0
 
-ui.window(title="t") {
-    time.timer(interval=1s, @tick { ticks += 1 })
-    ui.text(value="{ticks}")
-}
-`,
-	`import ui "sngl:ui"
-import nav "sngl:ui/nav"
-
-output {
-    go { bubbletea }
-    none { html }
-}
-
-ui.window(title="t") {
-    nav.stack #pages {
-        nav.page #home(href="/", title="Home") {
-            ui.text(value="home")
-        }
+android.app {
+    ui.window(title="t") {
+        time.timer(interval=1s, @tick { ticks += 1 })
+        ui.text(value="{ticks}")
     }
 }
 `,
-	`import ui "sngl:ui"
-import badge "./badge"
+	`import bubbletea "sngl:platform/bubbletea"
+import go "sngl:language/go"
+import html "sngl:platform/html"
+import ui "sngl:ui"
+import nav "sngl:ui/nav"
 
-output {
-    go { fyne }
-    none { html }
+component shell ui.surface {
+    ui.window(title="t") {
+        nav.stack #pages {
+            nav.page #home(href="/", title="Home") {
+                ui.text(value="home")
+            }
+        }
+    }
 }
+
+go.binary #gobubbletea {
+    bubbletea.program {
+        shell
+    }
+}
+
+html.site #nonehtml {
+    shell
+}
+`,
+	`import fyne "sngl:platform/fyne"
+import go "sngl:language/go"
+import html "sngl:platform/html"
+import ui "sngl:ui"
+import badge "./badge"
 
 var n = 0
 
-ui.window(title="t") {
-    badge.count(n=n, @bump { n += 1 })
+component shell ui.surface {
+    ui.window(title="t") {
+        badge.count(n=n, @bump { n += 1 })
+    }
+}
+
+go.binary #gofyne {
+    fyne.app {
+        shell
+    }
+}
+
+html.site #nonehtml {
+    shell
 }
 `,
 }

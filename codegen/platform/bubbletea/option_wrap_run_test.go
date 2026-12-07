@@ -44,7 +44,7 @@ func nextBox() Box {
     return Box{value=made * 10}
 }
 
-window {
+app {
     var b = Box{value=3}
     var h = Holder{inner=b}
     var fresh = Holder{inner=null}

@@ -18,10 +18,6 @@ func foldBenchSource(nodes int) string {
 	var b strings.Builder
 	b.WriteString(`import ui "sngl:ui"
 
-output {
-    none { html }
-}
-
 const words = ["alpha", "", "beta", "gamma", "", "delta", "epsilon", "zeta", "", "eta"]
 
 `)
@@ -35,7 +31,7 @@ const func label(i int) string {
     return "{kept.length}:{i}"
 }
 
-ui.window(title="bench") {
+ui.app(title="bench") {
     ui.vbox(style={padding=8px}) {
 `)
 	for i := range nodes {

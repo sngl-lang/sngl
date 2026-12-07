@@ -18,7 +18,7 @@ import sngltest "sngl:test"
 func testDrivenFromGo(t sngltest.Test) {}
 import markup "sngl:ui/markup"
 
-ui.window {
+ui.app {
     var on = false
 
     ui.button #flip(text="flip", @click { on!! })

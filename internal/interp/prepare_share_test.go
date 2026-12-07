@@ -18,7 +18,7 @@ import (
 func TestPrepareSharesWhatTheProgramDoesNotReach(t *testing.T) {
 	fsys := fstest.MapFS{"main.sngl": &fstest.MapFile{Data: []byte(`import ui "sngl:ui"
 
-ui.window {
+ui.app {
     ui.text(value="hi")
 }
 `)}}
@@ -59,7 +59,7 @@ ui.window {
 func TestPrepareLeavesTheCheckedLibraryAlone(t *testing.T) {
 	fsys := fstest.MapFS{"main.sngl": &fstest.MapFile{Data: []byte(`import ui "sngl:ui"
 
-ui.window {
+ui.app {
     ui.text(value="hi")
 }
 `)}}

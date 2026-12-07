@@ -20,7 +20,7 @@ component Item(label string) node {
     }
 }
 
-window {
+app {
     var items = ["a", "b"]
 
     vbox {

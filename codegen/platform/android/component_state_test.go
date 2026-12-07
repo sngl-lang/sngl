@@ -31,7 +31,7 @@ component card(name = "") node {
     }
 }
 
-ui.window {
+ui.app {
     var items list[Item] = [{name = "a"}, {name = "b"}]
     for var item = items {
         card(name = item.name)

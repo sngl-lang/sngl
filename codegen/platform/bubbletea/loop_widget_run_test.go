@@ -7,7 +7,7 @@ import "testing"
 const loopWidgetRunSrc = `
 import . "sngl:ui"
 
-window {
+app {
     var items = ["a", "b"]
     var log = ""
 
