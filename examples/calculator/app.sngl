@@ -1,20 +1,36 @@
+import android "sngl:platform/android"
+import bubbletea "sngl:platform/bubbletea"
+import fyne "sngl:platform/fyne"
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import ui "sngl:ui"
 import "./calc"
 import "./keypad"
 import "./readout"
 
-output(name="Calculator", icon="icon.svg", description="A pocket calculator, on every target SNGL has.") {
-    go {
-        bubbletea(package="calculator")
-        fyne(package="calculator")
-    }
-    none { html }
-    kotlin {
-        android(package="us.duckfam.sngl.calculator", color="#f59e0b")
+const about = "A pocket calculator, on every target SNGL has."
+
+go.binary #tui(name="Calculator", icon="icon.svg", description=about) {
+    bubbletea.program {
+        Calculator
     }
 }
 
-component Calculator root {
+go.binary #desktop(name="Calculator", icon="icon.svg", description=about) {
+    fyne.app {
+        Calculator
+    }
+}
+
+html.site #web(name="Calculator", icon="icon.svg", description=about) {
+    Calculator
+}
+
+android.app #phone(name="Calculator", icon="icon.svg", description=about, package="us.duckfam.sngl.calculator", color="#f59e0b") {
+    Calculator
+}
+
+component Calculator ui.surface {
     var state calc.Calc
 
     // One key, one method. The calculator never edits itself: each method
@@ -68,5 +84,3 @@ component Calculator root {
         }
     }
 }
-
-Calculator()

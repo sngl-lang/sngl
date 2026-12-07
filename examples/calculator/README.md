@@ -4,12 +4,12 @@ A pocket calculator, written to find out what SNGL is like to build a real
 application in rather than a demo of one feature.
 
 ```
-sngl test --platform none      examples/calculator   # 24 tests, the interpreter
-sngl test --platform html      examples/calculator   # the same 24, in a browser
-sngl test --platform bubbletea examples/calculator   # the same 24, as a Go binary
+sngl test              examples/calculator   # the tests, on the interpreter
+sngl test --target web examples/calculator   # the same, in a browser
+sngl test --target tui examples/calculator   # the same, as a Go binary
 
-sngl generate --platform html      --lang none -o /tmp/calc     examples/calculator
-sngl generate --platform bubbletea --lang go   -o /tmp/calc-tui examples/calculator
+sngl generate --target web -o /tmp/calc     examples/calculator
+sngl generate --target tui -o /tmp/calc-tui examples/calculator
 ```
 
 ## How it is put together
@@ -62,8 +62,10 @@ pressed with the mouse as well.
 key a `button(style={flex=1})`, so the grid takes whatever room the window
 gives it.
 
-`app.sngl`'s `output` names the app and gives it `icon.svg`, its launcher
-icon and favicon, and android's package `us.duckfam.sngl.calculator`.
+`app.sngl` writes one root for each thing it builds -- `#tui`, `#desktop`,
+`#web` and `#phone` -- and each names the app and gives it `icon.svg`, its
+launcher icon and favicon; android's also names its package,
+`us.duckfam.sngl.calculator`.
 
 ## What works where
 
@@ -76,8 +78,7 @@ icon and favicon, and android's package `us.duckfam.sngl.calculator`.
 | `gtk4`      | 24/24 | compiles and runs; the readout is a cairo canvas |
 | `android`   | 24/24 | Robolectric; the readout is a Compose canvas     |
 
-`sngl snapshot examples/calculator` renders it on every target in its `output`
-block.
+`sngl snapshot examples/calculator` renders it on every target it writes a root for.
 
 Fyne reaches `style` in two halves, because the toolkit does. The layout half
 (`flex`, `gap`, `padding`, `margin`) is one generated `fyne.Layout` per box;

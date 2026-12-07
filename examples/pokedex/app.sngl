@@ -3,20 +3,44 @@ import i18n "sngl:i18n"
 import poke "openapi:./pokeapi.yml"
 import settings "sngl:settings"
 import nav "sngl:ui/nav"
+import android "sngl:platform/android"
+import bubbletea "sngl:platform/bubbletea"
+import fyne "sngl:platform/fyne"
+import go "sngl:language/go"
+import gtk4 "sngl:platform/gtk4"
+import html "sngl:platform/html"
 import ui "sngl:ui"
 
-// html is served by a Go program (--lang go): a detail page is
-// /pokemon/{name}, a pattern a static site cannot serve.
-output(name="Pokédex", icon="icon.svg", description="A Pokédex of PokéAPI's Pokémon, in five languages.") {
-    go {
-        html
-        bubbletea(package="pokedex")
-        fyne(package="pokedex")
-        gtk4(package="pokedex")
+const about = "A Pokédex of PokéAPI's Pokémon, in five languages."
+
+// html is served by a Go program: a detail page is /pokemon/{name}, a
+// pattern a static site cannot serve.
+go.binary #web(name="Pokédex", icon="icon.svg", description=about) {
+    html.server {
+        Pokedex
     }
-    kotlin {
-        android(package="us.duckfam.sngl.pokedex", color="#dc0a2d")
+}
+
+go.binary #tui(name="Pokédex", icon="icon.svg", description=about) {
+    bubbletea.program {
+        Pokedex
     }
+}
+
+go.binary #desktop(name="Pokédex", icon="icon.svg", description=about) {
+    fyne.app {
+        Pokedex
+    }
+}
+
+go.binary #gnome(name="Pokédex", icon="icon.svg", description=about) {
+    gtk4.app {
+        Pokedex
+    }
+}
+
+android.app #phone(name="Pokédex", icon="icon.svg", description=about, package="us.duckfam.sngl.pokedex", color="#dc0a2d") {
+    Pokedex
 }
 
 // Which species a detail page shows.
@@ -67,7 +91,7 @@ func offered(locale option[string]) string {
 // A page is named below where it is written, so the detail page is written
 // after the form's page, which its handler names, and before the list, whose
 // handler names it; the stack starts at "/" wherever that is.
-component Pokedex root {
+component Pokedex ui.surface {
     // The locale chosen, null until the kept one loads.
     var language option[string] = null
     var dexes list[poke.PokedexSummary] = []
@@ -129,5 +153,3 @@ component Pokedex root {
         }
     }
 }
-
-Pokedex()

@@ -8,6 +8,6 @@
 //
 // What is left in app.sngl is the wiring: one `Calc`, one handler that maps a key to
 // the method that answers it, and a window to hang it in, whose `@key` presses
-// the key a keyboard's key is a shortcut of. `Calculator` is a `root`
+// the key a keyboard's key is a shortcut of. `Calculator` is a `ui.surface`
 // component, the kind that renders windows, so the window's handler reaches
-// the calculator it presses. The tests are in calc_test.sngl beside it.
+// the calculator it presses, and each root of app.sngl holds it. The tests are in calc_test.sngl beside it.
