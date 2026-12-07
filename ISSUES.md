@@ -175,21 +175,6 @@ reports.
   `t.kids[0].label = "z"`, is written in place on a read-only `List` element
   and does not compile ("actual type is 'kotlin.Unit'").
 
-### Found while moving the window off the root of a file
-
-1. **Two nodes of one component body may write the same `#id`** (*reproduced*
-   while migrating `error_window_id_collision`). The root of a file reports
-   `duplicate id "home"` at the second; a component body declares the first and
-   passes the second in silence (the checker's node-id declaration returns where the name
-   is already a node handle), so a read of the id reaches whichever was first.
-
-   ```sngl
-   component shell ui.surface {
-       ui.window #home(title="A") {}
-       ui.window #home(title="B") {}
-   }
-   ```
-
 ## Left over from the Style series
 
 - Every lowering pass before LibFuncs never sees a library helper's body:
