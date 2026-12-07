@@ -6,7 +6,7 @@
 # attribute rather than as the element's text, a style struct was dropped, and
 # a false boolean attribute was emitted as `open="false"` — which is open.
 
-sngl generate --platform=html --lang=go --opt=main=true --out=out app.sngl
+sngl generate --opt=main=true --out=out app.sngl
 exists out/server.go
 
 # The tag prop names the element; it is the tag, and never an attribute.

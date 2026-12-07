@@ -8,7 +8,7 @@ stderr 'js.sngl:9:\d+: hello is js:./api''s, and a "go" build cannot call it at 
 ! sngl generate --platform=bubbletea --out=bad jsvalue.sngl
 stderr 'jsvalue.sngl:13:\d+: hello is js:./api''s, and a "go" build cannot call it at run time'
 # html's handlers are JavaScript, whatever the language.
-sngl generate --lang=go --platform=html --out=ok js.sngl
+sngl generate --out=ok jsserver.sngl
 
 # A declaration marked as another language's, with no spelling in the build's.
 ! sngl generate --platform=bubbletea --out=bad jsnative.sngl
@@ -17,12 +17,12 @@ stderr 'jsnative.sngl:10:\d+: btoa is js''s, and a "go" build cannot call it at 
 # language but Go, and under Go what the page reads.
 ! sngl generate --platform=html --out=bad gonative.sngl
 stderr 'gonative.sngl:10:\d+: getpid is go''s, and a "none" build cannot call it at run time'
-! sngl generate --lang=go --platform=html --out=bad gohost.sngl
+! sngl generate --out=bad gohost.sngl
 stderr 'the page''s script names syscall, a Go package, and the page runs JavaScript'
 
 # A go: import is not that: html.frontend compiles it to wasm and the page
 # reaches it through the extern bridge, so no module import names it.
-sngl generate --lang=go --platform=html --out=wasm wasm.sngl
+sngl generate --out=wasm wasm.sngl
 stdout 'wasm/assets/wasm_exec\..*\.js'
 grep '__sngl_externs' wasm/server.go
 ! grep 'from "example.com/declines/api"' wasm/server.go
@@ -57,8 +57,8 @@ stderr 'clock.sngl:8:\d+: intrinsic time.now has no c implementation'
 ! sngl generate --lang=c --platform=gtk4 --out=bad between.sngl
 stderr 'between.sngl:8:\d+: intrinsic time.between has no c implementation'
 # The Go build implements gRPC, and html's handlers are JavaScript.
-! sngl generate --lang=go --platform=html --out=bad grpc.sngl
-stderr 'grpc.sngl:15:\d+: intrinsic grpc.call has no js implementation'
+! sngl generate --out=bad grpc.sngl
+stderr 'grpc.sngl:19:\d+: intrinsic grpc.call has no js implementation'
 
 -- clock.sngl --
 import ui "sngl:ui"
@@ -82,6 +82,8 @@ ui.app {
     ui.text(value=string(int(time.between(a, b) / 1s)))
 }
 -- grpc.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import async "sngl:async"
 import grpc "sngl:grpc"
 import ui "sngl:ui"
@@ -94,13 +96,17 @@ struct Get {
 
 var title = "-"
 
-ui.app {
-    ui.button(text=title, @click {
-        match var b = grpc.call[Get, Get](server="localhost:50051", method="/shop.Shop/Get", request={id=1}) {
-            ok { title = "{b.id}" }
-            failed { title = b.code }
+go.binary #server {
+    html.server {
+        ui.window {
+            ui.button(text=title, @click {
+                match var b = grpc.call[Get, Get](server="localhost:50051", method="/shop.Shop/Get", request={id=1}) {
+                    ok { title = "{b.id}" }
+                    failed { title = b.code }
+                }
+            })
         }
-    })
+    }
 }
 -- api/index.ts --
 export async function hello(name: string): Promise<string> { return "Hello " + name; }
@@ -115,6 +121,24 @@ ui.app {
     ui.button(text="go", @click {
         greeting = api.hello("world")
     })
+}
+-- jsserver.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
+import ui "sngl:ui"
+import api "js:./api"
+
+var greeting = ""
+
+go.binary #server {
+    html.server {
+        ui.window {
+            ui.text(value=greeting)
+            ui.button(text="go", @click {
+                greeting = api.hello("world")
+            })
+        }
+    }
 }
 -- jsvalue.sngl --
 import ui "sngl:ui"
@@ -163,6 +187,7 @@ ui.app {
     ui.button(text="{pid}", @click { pid = getpid() })
 }
 -- gohost.sngl --
+import html "sngl:platform/html"
 import ui "sngl:ui"
 import go "sngl:language/go"
 
@@ -171,8 +196,12 @@ const getwd bool
 
 var shown = false
 
-ui.app {
-    ui.button(text="{shown}", @click { shown = getwd })
+go.binary #server {
+    html.server {
+        ui.window {
+            ui.button(text="{shown}", @click { shown = getwd })
+        }
+    }
 }
 -- go.mod --
 module example.com/declines
@@ -183,14 +212,19 @@ package api
 
 func Double(n int) int { return n * 2 }
 -- wasm.sngl --
+import go "sngl:language/go"
 import ui "sngl:ui"
 import "sngl:platform/html"
 import "go:example.com/declines/api"
 
 var n = 1
 
-ui.app {
-    ui.button(text="{n}", @click { n = html.frontend(api.Double(n)) })
+go.binary #server {
+    html.server {
+        ui.window {
+            ui.button(text="{n}", @click { n = html.frontend(api.Double(n)) })
+        }
+    }
 }
 -- c.sngl --
 import ui "sngl:ui"

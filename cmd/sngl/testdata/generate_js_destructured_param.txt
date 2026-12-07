@@ -4,16 +4,22 @@
 # inline object type is one SNGL cannot spell, so a call of the function is
 # refused, naming the parameter by that position.
 env SNGL_GENCACHE=off
-! sngl generate --platform=html --lang=go -o out app.sngl
+! sngl generate -o out app.sngl
 stderr 'lib.area cannot be used: parameter "arg0": inline object types not supported'
 ! stderr panic
 
 -- app.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import lib "js:./lib"
 import ui "sngl:ui"
 
-ui.app {
-    ui.text(value=string(lib.area(arg0={w=2, h=3})))
+go.binary #server {
+    html.server {
+        ui.window {
+            ui.text(value=string(lib.area(arg0={w=2, h=3})))
+        }
+    }
 }
 -- lib/index.ts --
 export function area({ w, h }: { w: number; h: number }): number {

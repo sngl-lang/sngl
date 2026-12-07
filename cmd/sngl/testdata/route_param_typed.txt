@@ -15,7 +15,7 @@
 # integer arithmetic, and a grep over the generated source would not have said
 # whether the binding produced an int at all.
 
-sngl generate --lang go --platform html -o out app.sngl
+sngl generate -o out app.sngl
 
 gobuild ./...
 
@@ -38,6 +38,7 @@ package srv
 func Bump(n int) int { return n + 1 }
 
 -- app.sngl --
+import go "sngl:language/go"
 import . "sngl:ui"
 import nav "sngl:ui/nav"
 import "go:typedparam/srv"
@@ -50,16 +51,20 @@ struct PageParams {
 
 var hits = 0
 
-app(title=pages.current.title) {
-    nav.stack #pages {
-        nav.page #page(href=`/p/{slug}/{page}`, title="t", params=PageParams{}) {
-            component content(v) {
-                html.button(innerText="go", @click { hits = srv.Bump(hits) })
-                html.span(innerText="{v.slug} {v.page + 1} {hits}")
+go.binary #server {
+    html.server {
+        window(title=pages.current.title) {
+            nav.stack #pages {
+                nav.page #page(href=`/p/{slug}/{page}`, title="t", params=PageParams{}) {
+                    component content(v) {
+                        html.button(innerText="go", @click { hits = srv.Bump(hits) })
+                        html.span(innerText="{v.slug} {v.page + 1} {hits}")
+                    }
+                }
             }
         }
     }
 }
 -- testrun/gobuild/.../1 --
-sha256:807ba5eb360d6ecb82861f504cf9c878
+sha256:bff35855bf1b67908c20df98a05719e1
 {}

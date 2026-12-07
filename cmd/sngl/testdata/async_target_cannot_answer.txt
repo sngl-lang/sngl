@@ -37,7 +37,7 @@ stderr 'has no way to start one'
 # answering it: this emitted a bare `spawn(...)` into the inline script, an
 # undefined identifier and a ReferenceError at click time -- the same failure
 # as bubbletea's `m.post(...)`, reached along the other axis.
-! sngl generate --platform html --lang go -o out spawngo.sngl
+! sngl generate -o out spawngo.sngl
 stderr 'go on html has no way to start one'
 ! stderr 'panic'
 

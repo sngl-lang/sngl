@@ -13,7 +13,7 @@
 # running in the page can assign it, so it is not reactive and the tree stays
 # declarative.
 
-sngl generate --lang go --platform html -o out app.sngl
+sngl generate -o out app.sngl
 
 # The conditional is a branch in the handler, not both arms concatenated.
 # Unparenthesized: the server is written through format.Source, which drops the
@@ -53,6 +53,7 @@ func Rows(pkg string) []Row { return []Row{{Name: pkg}} }
 func Bump(n int) int { return n + 1 }
 
 -- app.sngl --
+import go "sngl:language/go"
 import . "sngl:ui"
 import nav "sngl:ui/nav"
 import "go:pkgwin/srv"
@@ -64,23 +65,27 @@ struct PageParams {
 
 var hits = 0
 
-app(title=pages.current.title) {
-    nav.stack #pages {
-        nav.page #page(href=`/p/{pkg}`, title="t", params=PageParams{}) {
-            component content(v) {
-                html.button(innerText="go", @click { hits = srv.Bump(hits) })
-                if v.pkg != "" {
-                    html.span(innerText="named")
-                } else {
-                    html.span(innerText="unnamed")
-                }
-                for var row = srv.Rows(v.pkg) {
-                    html.a(href="/r/" + row.name, innerText=row.name)
+go.binary #server {
+    html.server {
+        window(title=pages.current.title) {
+            nav.stack #pages {
+                nav.page #page(href=`/p/{pkg}`, title="t", params=PageParams{}) {
+                    component content(v) {
+                        html.button(innerText="go", @click { hits = srv.Bump(hits) })
+                        if v.pkg != "" {
+                            html.span(innerText="named")
+                        } else {
+                            html.span(innerText="unnamed")
+                        }
+                        for var row = srv.Rows(v.pkg) {
+                            html.a(href="/r/" + row.name, innerText=row.name)
+                        }
+                    }
                 }
             }
         }
     }
 }
 -- testrun/gobuild/.../1 --
-sha256:170f8e6baf8ef9c71494d5c579c30b4c
+sha256:9ea898ac422131f2dc8f301f4fd40206
 {}

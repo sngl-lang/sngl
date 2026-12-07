@@ -17,14 +17,14 @@
 # is refused, since a page's params all travel in its path
 # (nav_html_refused.txt).
 
-! sngl generate --lang go --platform html -o out-missing missing.sngl
+! sngl generate -o out-missing missing.sngl
 stderr 'page "a"''s href /p/\{slug\} names \{slug\}, but its params have no field "slug"'
 
-! sngl generate --lang go --platform html -o out-unparseable unparseable.sngl
+! sngl generate -o out-unparseable unparseable.sngl
 stderr 'page "b"''s href /t/\{tags\} names \{tags\}, which arrives as text, and field "tags" is list\[string\], which a path cannot carry'
 
 # A path naming every field, each of a type it can carry, is served.
-sngl generate --lang go --platform html -o out-ok ok.sngl
+sngl generate -o out-ok ok.sngl
 
 -- missing.sngl --
 import go "sngl:language/go"

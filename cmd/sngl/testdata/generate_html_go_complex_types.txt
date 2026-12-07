@@ -8,7 +8,7 @@
 #   result := pkg.Search(...)  // 2-value return assigned to 1 variable
 # and `go build GOOS=js GOARCH=wasm` aborted compile.
 
-sngl generate --platform=html --lang=go --opt=main=true --out=out app.sngl
+sngl generate --opt=main=true --out=out app.sngl
 exists out/server.go
 
 # The claim is that the generated Go compiles, so compile it. `exists` said

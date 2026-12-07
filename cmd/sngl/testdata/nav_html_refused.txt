@@ -14,10 +14,10 @@
 ! sngl generate --platform html -o out pattern.sngl
 stderr 'pattern.sngl:12:22: page "pkg" is served at /p/\{name\}, a pattern: a static site writes one document per page and cannot serve one; compile with a server language \(e.g. --lang go\)'
 
-! sngl generate --platform html --lang go -o out unnamed.sngl
-stderr 'unnamed.sngl:13:22: page "pkg"''s params have a field "kind" its href /p/\{name\} names no placeholder for; a page''s params travel in its path'
+! sngl generate -o out unnamed.sngl
+stderr 'unnamed.sngl:17:30: page "pkg"''s params have a field "kind" its href /p/\{name\} names no placeholder for; a page''s params travel in its path'
 
-! sngl generate --platform html --lang go -o out conflict.sngl
+! sngl generate -o out conflict.sngl
 stderr 'html: page "a" and page "b" both serve /p/\{id\}'
 
 ! sngl generate --platform html -o out samepath.sngl
@@ -46,6 +46,8 @@ ui.app(title="Pattern") {
     }
 }
 -- unnamed.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
 
@@ -54,15 +56,21 @@ struct Pkg {
     kind string
 }
 
-ui.app(title="Unnamed") {
-    nav.stack #pages {
-        nav.page #home(href="/", title="Home") {
-        }
-        nav.page #pkg(href=`/p/{name}`, title="Package", params=Pkg{name="first"}) {
+go.binary #server {
+    html.server {
+        ui.window(title="Unnamed") {
+            nav.stack #pages {
+                nav.page #home(href="/", title="Home") {
+                }
+                nav.page #pkg(href=`/p/{name}`, title="Package", params=Pkg{name="first"}) {
+                }
+            }
         }
     }
 }
 -- conflict.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
 
@@ -74,11 +82,15 @@ struct ById {
     id string
 }
 
-ui.app(title="Conflict") {
-    nav.stack #pages {
-        nav.page #a(href=`/p/{name}`, title="A", params=ByName{}) {
-        }
-        nav.page #b(href=`/p/{id}`, title="B", params=ById{}) {
+go.binary #server {
+    html.server {
+        ui.window(title="Conflict") {
+            nav.stack #pages {
+                nav.page #a(href=`/p/{name}`, title="A", params=ByName{}) {
+                }
+                nav.page #b(href=`/p/{id}`, title="B", params=ById{}) {
+                }
+            }
         }
     }
 }
