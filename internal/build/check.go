@@ -205,6 +205,44 @@ func declaredPlatformOptions(doc *ast.Document, platform string) map[string]stri
 // language of the artifact holding it. A host is named through the import of
 // its platform's package, and an artifact through its language's.
 func hostOptions(doc *ast.Document, platform string, opts map[string]string) map[string]string {
+	for _, r := range rootTargets(doc) {
+		if r.platform == platform {
+			if r.lang != "" {
+				opts[LangOption] = r.lang
+			}
+			r.hostLiterals(opts)
+			return opts
+		}
+	}
+	return opts
+}
+
+// A rootTarget is an artifact written at the root of a file and the host in
+// it, read from the AST: each is named through the import of the package
+// that declares it, `sngl:language/…` or `sngl:platform/…`. A root that is
+// its own host, `android.app`, has no language of its own to read.
+type rootTarget struct {
+	id             string
+	lang, platform string
+	artifact, host *ast.VisualNode
+}
+
+// hostLiterals writes the host's literal options into opts.
+func (r rootTarget) hostLiterals(opts map[string]string) {
+	nodeLiterals(r.host, opts)
+}
+
+func nodeLiterals(vn *ast.VisualNode, opts map[string]string) {
+	for _, a := range vn.Args.Args {
+		if arg, ok := a.(ast.Arg); ok && arg.Name != "" {
+			if v, ok := literalOption(arg.Value); ok {
+				opts[arg.Name] = v
+			}
+		}
+	}
+}
+
+func rootTargets(doc *ast.Document) []rootTarget {
 	tier := func(vn *ast.VisualNode, tier string) (string, bool) {
 		sel, ok := vn.Target.(*ast.SelectExpr)
 		if !ok {
@@ -221,24 +259,15 @@ func hostOptions(doc *ast.Document, platform string, opts map[string]string) map
 		}
 		return "", false
 	}
-	literals := func(vn *ast.VisualNode) {
-		for _, a := range vn.Args.Args {
-			if arg, ok := a.(ast.Arg); ok && arg.Name != "" {
-				if v, ok := literalOption(arg.Value); ok {
-					opts[arg.Name] = v
-				}
-			}
-		}
-	}
+	var out []rootTarget
 	for _, stmt := range doc.Stmts {
 		artifact, ok := stmt.(*ast.VisualNode)
 		if !ok {
 			continue
 		}
-		// A root that is its own host, `android.app`.
-		if name, ok := tier(artifact, "platform"); ok && name == platform {
-			literals(artifact)
-			return opts
+		if name, ok := tier(artifact, "platform"); ok {
+			out = append(out, rootTarget{id: artifact.ID, platform: name, artifact: artifact, host: artifact})
+			continue
 		}
 		lang, ok := tier(artifact, "language")
 		if !ok {
@@ -249,14 +278,44 @@ func hostOptions(doc *ast.Document, platform string, opts map[string]string) map
 			if !ok {
 				continue
 			}
-			if name, ok := tier(host, "platform"); ok && name == platform {
-				opts[LangOption] = lang
-				literals(host)
-				return opts
+			if name, ok := tier(host, "platform"); ok {
+				out = append(out, rootTarget{id: artifact.ID, lang: lang, platform: name, artifact: artifact, host: host})
+				break
 			}
 		}
 	}
-	return opts
+	return out
+}
+
+// NamedTarget is the language, the platform and the literal options of the
+// root of doc whose `#id` is name, for a command that has to know its target
+// before it checks the program: `sngl test --target`. A root that is its own
+// host names no language, and the platform's own is the answer.
+func NamedTarget(doc *ast.Document, name string) (lang, platform string, opts map[string]string, err error) {
+	var have []string
+	for _, r := range rootTargets(doc) {
+		if r.id == "" {
+			continue
+		}
+		have = append(have, r.id)
+		if r.id != name {
+			continue
+		}
+		opts = map[string]string{}
+		nodeLiterals(r.artifact, opts)
+		nodeLiterals(r.host, opts)
+		lang = r.lang
+		if lang == "" {
+			if lang, _, err = ResolveLangPlat("", r.platform); err != nil {
+				return "", "", nil, err
+			}
+		}
+		return lang, r.platform, opts, nil
+	}
+	if len(have) == 0 {
+		return "", "", nil, fmt.Errorf("unknown target %q: no root of the package carries an #id", name)
+	}
+	return "", "", nil, fmt.Errorf("unknown target %q (available: %s)", name, strings.Join(have, ", "))
 }
 
 // RegisteredTargets is every language and platform the binary registered.

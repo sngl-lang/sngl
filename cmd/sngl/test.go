@@ -6,8 +6,10 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -36,6 +38,7 @@ func init() {
 	testCmd.Flags().String("format", "text", "output format: text or json")
 	testCmd.Flags().String("platform", "", "target platform (e.g. html)")
 	testCmd.Flags().String("language", "", "target language (e.g. js)")
+	testCmd.Flags().String("target", "", "run on the language, platform and options of the root with this #id")
 	testCmd.Flags().StringSlice("opt", nil, "generator options (key=value)")
 	testCmd.Flags().StringSlice("skip-platform", nil, "platforms to leave out of --platform=all")
 	testCmd.Flags().String("simulate", "", "run on the interpreter with this platform's overrides, its C natives stubbed")
@@ -94,6 +97,13 @@ func runTest(cmd *cobra.Command, args []string) error {
 		return reportResults(allResults, totalTests, totalFail, format, verbose)
 	}
 
+	if target, _ := cmd.Flags().GetString("target"); target != "" {
+		if platform != "none" || language != "" {
+			return fmt.Errorf("--target names a root, which says its own language and platform; it takes no --platform or --language")
+		}
+		return runTestTarget(cmd.Context(), target, units, runFilter, verbose, format, optSlice, isRelease)
+	}
+
 	if platform == "all" {
 		skip, _ := cmd.Flags().GetStringSlice("skip-platform")
 		return runTestAll(language, units, runFilter, verbose, format, opts, skip, isRelease)
@@ -115,6 +125,47 @@ func runTest(cmd *cobra.Command, args []string) error {
 
 	totalTests, totalFail, allResults := runOnPlatform(cmd.Context(), plat, runner, lang, units, runFilter, opts, isRelease)
 
+	return reportResults(allResults, totalTests, totalFail, format, verbose)
+}
+
+// runTestTarget runs each unit's tests as a build of its root named target
+// would be built: in that root's language, on its platform, with the options
+// the root and its host wrote, under whatever --opt adds. The test still
+// mounts the component it takes, not what the root holds; the root is where
+// a program says which of a platform's languages it is tested in, and with
+// which options.
+func runTestTarget(ctx context.Context, target string, units []unit, runFilter string, verbose bool, format string, optSlice []string, release bool) error {
+	var totalTests, totalFail int
+	var allResults []*codegen.TestResult
+	for _, u := range units {
+		doc, err := u.doc()
+		if err != nil {
+			return fmt.Errorf("%s: %w", u.name, err)
+		}
+		if len(doc.TestFuncs()) == 0 {
+			continue
+		}
+		langName, platName, written, err := build.NamedTarget(doc, target)
+		if err != nil {
+			return fmt.Errorf("%s: %w", u.name, err)
+		}
+		plat, lang := codegen.LookupPlatform(platName), codegen.LookupLang(langName)
+		if plat == nil || lang == nil {
+			return fmt.Errorf("%s: target %q names %s/%s, which this build of sngl does not have", u.name, target, langName, platName)
+		}
+		runner := testRunnerFor(plat, lang)
+		if runner == nil && testlaunch.Launcher(plat, lang) == nil {
+			return fmt.Errorf("%s: platform %q does not support testing", u.name, platName)
+		}
+		raw := make([]string, 0, len(written)+len(optSlice))
+		for _, k := range slices.Sorted(maps.Keys(written)) {
+			raw = append(raw, k+"="+written[k])
+		}
+		tests, fails, results := runOnPlatform(ctx, plat, runner, lang, []unit{u}, runFilter, parseTestOpts(append(raw, optSlice...)), release)
+		totalTests += tests
+		totalFail += fails
+		allResults = append(allResults, results...)
+	}
 	return reportResults(allResults, totalTests, totalFail, format, verbose)
 }
 
