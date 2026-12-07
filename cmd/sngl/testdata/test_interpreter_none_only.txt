@@ -24,6 +24,6 @@ func testCounts(t test.Test, c counter) {
     t.assert(c.n == 0)
 }
 
-ui.window {
+ui.app {
     counter()
 }

@@ -67,19 +67,23 @@ func testAHelperFails(t test.Test, c counter) {
     atLeast(t, c.hits, 1)
 }
 
-ui.window {
+ui.app {
     counter
 }
 
 c.binary #cgtk4 {
     gtk4.app {
-        ui.window {}
+        ui.window {
+            counter
+        }
     }
 }
 
 c.binary #cwin32 {
     win32.app {
-        ui.window {}
+        ui.window {
+            counter
+        }
     }
 }
 -- testrun/gtk4/c/app.sngl/counter/1 --

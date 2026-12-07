@@ -97,7 +97,7 @@ func testTheRestFollowsAMethodTheLambdaCalls(t test.Test, c pickAgain) {
     t.assert(c.o.c[0].len.value == "fig 3")
 }
 
-ui.window {
+ui.app {
     pick()
     pickAgain()
 }

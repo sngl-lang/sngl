@@ -49,13 +49,15 @@ func testLevel(t test.Test, c meter) {
     t.assert(c.level == 0.75)
 }
 
-ui.window {
+ui.app {
     meter
 }
 
 c.binary #cgtk4 {
     gtk4.app {
-        ui.window {}
+        ui.window {
+            meter
+        }
     }
 }
 -- Gtk-4.0.gir --
@@ -1083,7 +1085,7 @@ import gtk "gir:Gtk-4.0"
 import ui "sngl:ui"
 import time "sngl:time"
 
-ui.window {
+ui.app {
     gtk.GtkProgressBar #bar(fraction=0.0) {}
     time.timer(interval=100ms, @tick { bar.pulse() })
 }
@@ -1092,7 +1094,7 @@ import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import time "sngl:time"
 
-ui.window {
+ui.app {
     gtk4.GtkProgressBar #bar(fraction=0.0) {}
     time.timer(interval=100ms, @tick { bar.pulse() })
 }

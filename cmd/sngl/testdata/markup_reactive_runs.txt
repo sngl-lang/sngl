@@ -55,7 +55,7 @@ func testFlip(t Test, c main) {
     t.assert(c.shown)
 }
 
-window {
+app {
     main
 }
 -- tasks.sngl --
@@ -83,7 +83,7 @@ func testMore(t Test, c main) {
     t.assert(c.items.length == 2)
 }
 
-window {
+app {
     main
 }
 -- para.sngl --
@@ -113,7 +113,7 @@ func testFlip(t Test, c main) {
     t.assert(!c.loud)
 }
 
-window {
+app {
     main
 }
 -- testrun/fyne/go/list.sngl/main/1 --

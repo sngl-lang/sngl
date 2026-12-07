@@ -20,6 +20,6 @@ func testContextOverride(t Test, c main) {
     t.assert(theme == "dark")
 }
 
-window {
+app {
     main
 }

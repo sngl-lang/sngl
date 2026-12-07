@@ -78,7 +78,7 @@ func testASearchAsksForEveryKey(t test.Test, c page) {
     t.assert(answers["one"] == 3 && answers["two"] == 3 && answers["three"] == 5)
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/app.sngl/page/1 --

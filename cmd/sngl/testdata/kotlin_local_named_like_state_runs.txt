@@ -37,7 +37,7 @@ component page ui.node {
     ui.button #twice(text="{count}", @click { count = doubled(count) })
 }
 
-ui.window {
+ui.app {
     page()
 }
 

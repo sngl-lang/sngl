@@ -52,7 +52,7 @@ func testInitial(t Test, c counter) {
     t.assert(c.n == 3)
 }
 
-window {
+app {
     counter
 }
 -- testrun/bubbletea/go/tagged.sngl/counter/1 --

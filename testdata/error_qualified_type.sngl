@@ -7,6 +7,6 @@ component main ui.node {
     widgets.Counter(label="Missing", nonExistent="x") // ERROR(check) "unknown prop"
 }
 
-ui.window {
+ui.app {
     main
 }

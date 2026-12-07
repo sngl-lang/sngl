@@ -59,7 +59,7 @@ func gtkMajor() int
 
 var v = 0
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.button(text="v{v}", @click {
         v = gtkMajor()
     })

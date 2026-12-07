@@ -29,7 +29,7 @@ component main node {
     text(value="hi")
 }
 
-window {
+app {
     main
 }
 -- app/widgets/card.sngl --

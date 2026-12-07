@@ -29,7 +29,7 @@ component main ui.node {
     }
 }
 
-ui.window(title="Radio") {
+ui.app(title="Radio") {
     main()
 }
 
@@ -42,7 +42,9 @@ func testEnables(t test.Test, c main) {
 
 c.binary #cgtk4 {
     gtk4.app {
-        ui.window {}
+        ui.window(title="Radio") {
+            main()
+        }
     }
 }
 -- testrun/gtk4/c/radio.sngl/main/1 --

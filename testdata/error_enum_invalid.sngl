@@ -8,6 +8,6 @@ component main node {
     text(value="{status}")
 }
 
-window {
+app {
     main
 }

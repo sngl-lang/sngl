@@ -46,5 +46,5 @@ func testStringAppend(t Test, c choice) {
     t.assert(c.label == "hello world")
 }
 
-window {
+app {
 }

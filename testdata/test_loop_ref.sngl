@@ -50,6 +50,6 @@ func testLoopRefScalarWriteThrough(t Test, c main) {
     t.assert(c.n0.value == "11")
 }
 
-window {
+app {
     main
 }

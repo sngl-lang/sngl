@@ -68,7 +68,7 @@ func testMapEntries(t Test) {
     t.assert(n == 6)
 }
 
-window {
+app {
     main
 }
 -- testrun/bubbletea/go/app.sngl/_/1 --

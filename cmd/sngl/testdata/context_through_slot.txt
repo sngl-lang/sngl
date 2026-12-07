@@ -42,7 +42,7 @@ func testCrossesAComponent(t Test, c probe) {
     t.assert(c.outside.lbl.value == "light")
 }
 
-window {
+app {
 }
 -- slots.sngl --
 import . "sngl:ui"
@@ -82,5 +82,5 @@ func testFollowsASlot(t Test, c probe) {
     t.assert(c.b.lbl.value == "2")
 }
 
-window {
+app {
 }

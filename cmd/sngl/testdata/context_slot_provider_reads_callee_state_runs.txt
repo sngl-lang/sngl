@@ -76,7 +76,7 @@ func testTheWrapsPropIsTheTone(t test.Test, c page) {
     t.assert(c.told.value == "yo")
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/app.sngl/page/1 --

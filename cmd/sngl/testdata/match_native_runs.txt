@@ -126,7 +126,7 @@ func testComponent(t Test, c pad) {
     }
 }
 
-ui.window {
+ui.app {
     pad
 }
 -- testrun/android/kotlin/app.sngl/_/1 --

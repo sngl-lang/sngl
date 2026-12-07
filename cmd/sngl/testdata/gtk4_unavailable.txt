@@ -25,13 +25,13 @@ component main node {
     text(value=name)
 }
 
-window {
+app {
     main
 }
 -- gir.sngl --
 import gtk "gir:Gtk-4.0"
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     gtk.GtkLabel(label="hi") {}
 }

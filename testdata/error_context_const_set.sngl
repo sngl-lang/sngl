@@ -9,6 +9,6 @@ func testSet(t Test) {
     t.setContext(theme, "dark") // ERROR(check) "compile-time context"
 }
 
-ui.window {
+ui.app {
     ui.text(value="a")
 }

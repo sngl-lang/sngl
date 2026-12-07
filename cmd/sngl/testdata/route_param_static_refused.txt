@@ -24,7 +24,7 @@ struct PageParams {
     pkg string
 }
 
-ui.window(title=pages.current.title) {
+ui.app(title=pages.current.title) {
     nav.stack #pages {
         nav.page #home(href=`/p/{pkg}`, title="t", params=PageParams{}) {
             component content(v) {
@@ -38,6 +38,6 @@ ui.window(title=pages.current.title) {
 import ui "sngl:ui"
 import "sngl:platform/html"
 
-ui.window #home(title="t") {
+ui.app(title="t") {
     ui.text(value="plain")
 }

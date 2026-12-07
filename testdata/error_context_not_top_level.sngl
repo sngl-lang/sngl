@@ -1,6 +1,6 @@
 import . "sngl:ui"
 
-window #home(title="Home") {
+app(title="Home") {
     component var theme = "light" // ERROR(check) "a context is declared at the root of a file"
     text(value="hi")
 }

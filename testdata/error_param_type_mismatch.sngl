@@ -8,6 +8,6 @@ component main node {
     Greeting
 }
 
-window {
+app {
     main
 }

@@ -129,7 +129,7 @@ func testRemovedWhileEditedFiresNothing(t Test, c main) {
     t.assert(c.changes == 0)
 }
 
-ui.window {
+ui.app {
     main
 }
 -- keys.sngl --

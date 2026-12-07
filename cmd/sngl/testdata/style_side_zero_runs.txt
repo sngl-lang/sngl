@@ -95,7 +95,7 @@ func testFixed(t test.Test, c fixed) {
     t.snapshot("fixed")
 }
 
-ui.window {
+ui.app {
     flush
 }
 -- page.sngl --
@@ -140,7 +140,7 @@ func testKept(t test.Test, c kept) {
     t.assert(browser.style(c.t, "padding-left") == "8px")
 }
 
-ui.window {
+ui.app {
     flush
 }
 -- testrun/android/kotlin/app.sngl/fixed/1 --

@@ -42,7 +42,7 @@ func testARadioChangePicksTheOptionHolding(t test.Test, c fitting) {
     t.assert(c.heard.length() == 1 && c.heard[0] == 2)
 }
 
-ui.window {
+ui.app {
     fitting
 }
 -- testrun/android/kotlin/app.sngl/fitting/1 --

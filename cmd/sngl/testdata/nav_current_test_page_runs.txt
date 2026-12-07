@@ -44,7 +44,7 @@ component site ui.node {
     ui.text #heading(value="Site - {pages.current.title}")
 }
 
-ui.window(title="Site") {
+ui.app(title="Site") {
     site()
 }
 

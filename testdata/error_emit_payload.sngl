@@ -49,5 +49,5 @@ component tooManyArgs(@one(v Payload)) node {
     text(value="h", @click { one({value="a"}, {value="b"}) }) // ERROR(check) "event \"one\" passes 1 parameter, got 2 arguments"
 }
 
-window {
+app {
 }

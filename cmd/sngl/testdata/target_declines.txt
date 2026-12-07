@@ -66,7 +66,7 @@ import time "sngl:time"
 
 var at = ""
 
-ui.window {
+ui.app {
     ui.button(text=at, @click {
         at = string(time.now() == time.now())
     })
@@ -78,7 +78,7 @@ import time "sngl:time"
 var a time.datetime = "2024-01-15T10:30:00+05:00"
 var b time.datetime = "2024-01-15T10:31:00+05:00"
 
-ui.window {
+ui.app {
     ui.text(value=string(int(time.between(a, b) / 1s)))
 }
 -- grpc.sngl --
@@ -94,7 +94,7 @@ struct Get {
 
 var title = "-"
 
-ui.window {
+ui.app {
     ui.button(text=title, @click {
         match var b = grpc.call[Get, Get](server="localhost:50051", method="/shop.Shop/Get", request={id=1}) {
             ok { title = "{b.id}" }
@@ -110,7 +110,7 @@ import api "js:./api"
 
 var greeting = ""
 
-ui.window {
+ui.app {
     ui.text(value=greeting)
     ui.button(text="go", @click {
         greeting = api.hello("world")
@@ -126,7 +126,7 @@ func run(f func(name string) string) string {
 
 var greeting = ""
 
-ui.window {
+ui.app {
     ui.text(value=greeting)
     ui.button(text="go", @click {
         greeting = run(api.hello)
@@ -147,7 +147,7 @@ func btoa(s string) string
 
 var said = ""
 
-ui.window {
+ui.app {
     ui.button(text=said, @click { said = btoa("hi") })
 }
 -- gonative.sngl --
@@ -159,7 +159,7 @@ func getpid() int
 
 var pid = 0
 
-ui.window {
+ui.app {
     ui.button(text="{pid}", @click { pid = getpid() })
 }
 -- gohost.sngl --
@@ -171,7 +171,7 @@ const getwd bool
 
 var shown = false
 
-ui.window {
+ui.app {
     ui.button(text="{shown}", @click { shown = getwd })
 }
 -- go.mod --
@@ -189,7 +189,7 @@ import "go:example.com/declines/api"
 
 var n = 1
 
-ui.window {
+ui.app {
     ui.button(text="{n}", @click { n = html.frontend(api.Double(n)) })
 }
 -- c.sngl --
@@ -201,7 +201,7 @@ c.link(include="say.h", sources=["say.c", "say.h"])
 #[c.native("say")]
 func say(s string)
 
-ui.window {
+ui.app {
     ui.button(text="go", @click {
         say("hi")
     })
@@ -210,14 +210,14 @@ ui.window {
 import ui "sngl:ui"
 import gtk4 "sngl:platform/gtk4"
 
-ui.window {
+ui.app {
     ui.button(text="go", @click { gtk4.quit() })
 }
 -- html.sngl --
 import ui "sngl:ui"
 import html "sngl:platform/html"
 
-ui.window {
+ui.app {
     html.div(innerText="hi")
 }
 -- md.sngl --
@@ -232,7 +232,7 @@ struct Doc {
 
 const docs = [Doc{href="/a.html", body="# A"}, Doc{href="/b.html", body="# B"}]
 
-ui.window(title=pages.current.title) {
+ui.app(title=pages.current.title) {
     nav.stack #pages {
         for var d = docs {
             nav.page(href=d.href, title=d.href) {

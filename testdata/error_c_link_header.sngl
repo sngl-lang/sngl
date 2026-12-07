@@ -12,6 +12,6 @@ c.link(include="gtk>.h", system=true) // ERROR(check) "> would end the #include"
 
 c.link(include="") // ERROR(check) "a c.link names the header it includes"
 
-ui.window {
+ui.app {
     ui.text(value="x")
 }

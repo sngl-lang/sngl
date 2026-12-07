@@ -58,5 +58,5 @@ func testACastNamesTheUnit(t Test, c units) {
     t.assert(measurement(3px) + 2px == 5px)
 }
 
-window {
+app {
 }

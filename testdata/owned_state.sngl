@@ -197,7 +197,7 @@ func testClosingTheWindowReleases(t test.Test, c windows) {
     t.assert(closed == [1])
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     holds
     shows(n=1)
     reads

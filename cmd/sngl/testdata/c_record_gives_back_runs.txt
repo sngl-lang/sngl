@@ -83,19 +83,23 @@ func testARebuiltListKeepsNoMore(t test.Test, r rows) {
     t.assert(keptBlocks() == before)
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     rows
 }
 
 c.binary #cgtk4 {
     gtk4.app {
-        ui.window {}
+        ui.window(title="t") {
+            rows
+        }
     }
 }
 
 c.binary #cwin32 {
     win32.app {
-        ui.window {}
+        ui.window(title="t") {
+            rows
+        }
     }
 }
 -- anchor.sngl --
@@ -146,13 +150,15 @@ func testARebuiltListKeepsNoMoreLabels(t test.Test, r rows) {
     t.assert(after == before)
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     rows
 }
 
 c.binary #cgtk4 {
     gtk4.app {
-        ui.window {}
+        ui.window(title="t") {
+            rows
+        }
     }
 }
 -- count.h --
@@ -251,19 +257,23 @@ func testAReplacedClosureGivesBackWhatItCaptured(t test.Test, r rows) {
     t.assert(said == "hello c0")
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     rows
 }
 
 c.binary #cgtk4 {
     gtk4.app {
-        ui.window {}
+        ui.window(title="t") {
+            rows
+        }
     }
 }
 
 c.binary #cwin32 {
     win32.app {
-        ui.window {}
+        ui.window(title="t") {
+            rows
+        }
     }
 }
 -- testrun/gtk4/c/anchor.sngl/rows/1 --

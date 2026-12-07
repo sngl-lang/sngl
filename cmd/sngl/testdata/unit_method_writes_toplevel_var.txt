@@ -51,7 +51,7 @@ func testUnitAndPrimitiveMethodsWriteTopLevelVar(t Test, c main) {
     t.assert(c.note == "!?")
 }
 
-window {
+app {
     main
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --

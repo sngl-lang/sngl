@@ -57,7 +57,7 @@ func testOneBoundOneNot(t test.Test, c main) {
     t.assert(c.p.a == 7)
 }
 
-ui.window {
+ui.app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --

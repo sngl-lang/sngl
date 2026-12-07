@@ -31,5 +31,5 @@ func testChangeFiresOnCommit(t Test, c editor) {
     t.assert(c.lastCommit == "committed")
 }
 
-window {
+app {
 }

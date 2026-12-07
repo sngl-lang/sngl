@@ -161,7 +161,7 @@ func testGated(t test.Test, c gated) {
     t.assert(c.out.value == "1")
 }
 
-ui.window(title="Saver") {
+ui.app(title="Saver") {
     saver
     scalar
     gated

@@ -38,7 +38,7 @@ func testNestedBodyCallsTheOwnersMethod(t Test, c main) {
     t.assert(c.count == 12)
 }
 
-window {
+app {
     main
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --

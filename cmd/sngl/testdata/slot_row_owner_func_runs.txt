@@ -55,19 +55,23 @@ func testARowCallsItsOwnersFunc(t test.Test, c app) {
     t.assert(c.s != null && c.s.tags[0][1].t.value == "kiwi!!")
 }
 
-ui.window {
+ui.app {
     app
 }
 
 c.binary #cgtk4 {
     gtk4.app {
-        ui.window {}
+        ui.window {
+            app
+        }
     }
 }
 
 c.binary #cwin32 {
     win32.app {
-        ui.window {}
+        ui.window {
+            app
+        }
     }
 }
 -- testrun/gtk4/c/app.sngl/app/1 --

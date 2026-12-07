@@ -14,7 +14,7 @@ component main node {
     text(value="hi")
 }
 
-window {
+app {
     main
 }
 -- bt.sngl --

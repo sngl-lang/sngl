@@ -77,7 +77,7 @@ func testOneCopyOfALoopInANestedComponent(t Test, c main) {
     t.assert(c.b.hits == 10)
 }
 
-window {
+app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --

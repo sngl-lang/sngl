@@ -24,6 +24,6 @@ component main node {
     output(label="hi")
 }
 
-window {
+app {
     main
 }

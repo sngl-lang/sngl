@@ -23,7 +23,7 @@ import good "./good"
 
 const v = good.secret()
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value="got {v}")
 }
 -- lambda.sngl --
@@ -32,7 +32,7 @@ import bad "./bad"
 
 const v = bad.steal()
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value="got {v}")
 }
 -- named.sngl --
@@ -41,7 +41,7 @@ import bad "./bad"
 
 const v = bad.stealNamed()
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value="got {v}")
 }
 -- good/good.sngl --

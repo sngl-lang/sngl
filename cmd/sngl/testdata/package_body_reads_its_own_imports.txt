@@ -17,7 +17,7 @@ time.timer(interval=200ms, @tick {
     n += 1
 })
 
-ui.window(title="Main") {
+ui.app(title="Main") {
     ui.text(value="{n}")
 }
 -- z.sngl --

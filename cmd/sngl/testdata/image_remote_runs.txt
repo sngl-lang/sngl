@@ -83,13 +83,15 @@ func testRemoteFails(t Test, c pictures) {
     t.assert(c.failed != "")
 }
 
-window {
+app {
     pictures
 }
 
 c.binary #cgtk4 {
     gtk4.app {
-        window {}
+        window {
+            pictures
+        }
     }
 }
 -- late.sngl --
@@ -118,13 +120,15 @@ func testALateFetchLeavesTheImageThatMovedOn(t Test, c overtaken) {
     t.assert(!c.loaded)
 }
 
-window {
+app {
     overtaken
 }
 
 c.binary #cgtk4 {
     gtk4.app {
-        window {}
+        window {
+            overtaken
+        }
     }
 }
 -- testrun/android/kotlin/app.sngl/moved/1 --

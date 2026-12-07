@@ -135,7 +135,7 @@ func testABoundSpliceReachesItsNode(t test.Test, c bound) {
     t.wait(func() => c.loads == 2, 2000)
 }
 
-ui.window {
+ui.app {
     branch()
 }
 -- relays.sngl --
@@ -179,7 +179,7 @@ func testReadAfterWrite(t test.Test, c branch) {
     t.assert(c.log == [7])
 }
 
-ui.window {
+ui.app {
     branch()
 }
 -- testrun/android/kotlin/app.sngl/bound/1 --

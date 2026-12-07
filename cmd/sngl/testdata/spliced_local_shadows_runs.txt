@@ -65,7 +65,7 @@ func testEachCopyAsksForItsOwn(t test.Test, c cards) {
     t.assert(c.c[2].got == 5)
 }
 
-ui.window {
+ui.app {
     cards()
 }
 -- testrun/android/kotlin/app.sngl/cards/1 --

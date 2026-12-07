@@ -169,7 +169,7 @@ component main ui.node {
     }
 }
 
-ui.window(title="Counter") {
+ui.app(title="Counter") {
     main()
 }
 
@@ -185,7 +185,9 @@ func testDrawsTheWindow(t test.Test) {
 
 c.binary #cgtk4 {
     gtk4.app {
-        ui.window {}
+        ui.window(title="Counter") {
+            main()
+        }
     }
 }
 -- app.sngl --
@@ -434,7 +436,7 @@ component main ui.node {
     })
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     main()
 }
 
@@ -445,7 +447,9 @@ func testClicks(t test.Test, c main) {
 
 c.binary #cgtk4 {
     gtk4.app {
-        ui.window {}
+        ui.window(title="t") {
+            main()
+        }
     }
 }
 -- units.sngl --
@@ -550,7 +554,7 @@ component main ui.node {
     }
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     main()
 }
 
@@ -562,7 +566,9 @@ func testRows(t test.Test, c main) {
 
 c.binary #cgtk4 {
     gtk4.app {
-        ui.window {}
+        ui.window(title="t") {
+            main()
+        }
     }
 }
 -- scroll.sngl --
@@ -733,13 +739,15 @@ func testAChoiceIsPicked(t test.Test, c strip) {
     t.assert(c.fruit == "Banana")
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     strip
 }
 
 c.binary #cgtk4 {
     gtk4.app {
-        ui.window {}
+        ui.window(title="t") {
+            strip
+        }
     }
 }
 -- flow.sngl --
@@ -827,13 +835,15 @@ func testNullTestsFollowTheBranch(t Test, c main) {
     t.assert(c.label != null)
 }
 
-window {
+app {
     main
 }
 
 c.binary #cgtk4 {
     gtk4.app {
-        window {}
+        window {
+            main
+        }
     }
 }
 -- keep.sngl --
@@ -873,13 +883,15 @@ func testWhatAHandlerStoresOutlivesIt(t test.Test, c ticker) {
     t.assert(c.entry.name == "e2" && c.entry.tags.format(",") == "a2,b2")
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     ticker
 }
 
 c.binary #cgtk4 {
     gtk4.app {
-        ui.window {}
+        ui.window(title="t") {
+            ticker
+        }
     }
 }
 -- records.sngl --
@@ -1000,7 +1012,7 @@ func testAnInstanceBuiltAgain(t test.Test, c page) {
     t.assert(c.failed.value == "outer")
 }
 
-ui.window {
+ui.app {
     population
     rows
     page
@@ -1008,7 +1020,11 @@ ui.window {
 
 c.binary #cgtk4 {
     gtk4.app {
-        ui.window {}
+        ui.window {
+            population
+            rows
+            page
+        }
     }
 }
 -- holders.sngl --
@@ -1126,7 +1142,7 @@ func testTheBranchTaken(t test.Test, c dial) {
     t.assert(c.north != null)
 }
 
-ui.window {
+ui.app {
     dial
     framed
     strip
@@ -1135,7 +1151,12 @@ ui.window {
 
 c.binary #cgtk4 {
     gtk4.app {
-        ui.window {}
+        ui.window {
+            dial
+            framed
+            strip
+            picks
+        }
     }
 }
 -- async.sngl --
@@ -1167,13 +1188,15 @@ func testWorkRunsOnTheLoop(t test.Test, c main) {
     t.assert(c.log == "posted")
 }
 
-ui.window {
+ui.app {
     main()
 }
 
 c.binary #cgtk4 {
     gtk4.app {
-        ui.window {}
+        ui.window {
+            main()
+        }
     }
 }
 -- testrun/gtk4/c/app.sngl/main/1 --
@@ -1397,7 +1420,7 @@ sha256:144f0694705619d3acb846acdba6d88f
   ]
 }
 -- testrun/gtk4/c/snap.sngl/_/1 --
-sha256:d211ec06ebf0284cf746004978d34211
+sha256:e1272395c37a1ff8331235c8bf291584
 {
   "results": [
     {

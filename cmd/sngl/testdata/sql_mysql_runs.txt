@@ -142,7 +142,7 @@ func testConstraint(t test.Test) {
     }
 }
 
-ui.window {
+ui.app {
     ui.text(value="books")
 }
 -- db/schema.sql --

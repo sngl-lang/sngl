@@ -16,7 +16,7 @@ component panel() {
     ui.text(value="hi")
 }
 
-ui.window #home(title="t") {
+ui.app(title="t") {
     card()
     panel()
 }

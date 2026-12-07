@@ -41,7 +41,7 @@ func testOther(t Test, c other) {
     t.assert(true)
 }
 
-window {
+app {
     a
     other
 }

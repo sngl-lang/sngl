@@ -59,7 +59,7 @@ func testOneCopyAfterTheLoopRendersAgain(t Test, c main) {
     t.assert(c.log == "c=y")
 }
 
-window {
+app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --

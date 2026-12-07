@@ -21,7 +21,7 @@ stdout 'text=from main'
 -- windows/app.sngl --
 import ui "sngl:ui"
 
-ui.window #home(title="Home") {
+ui.app(title="Home") {
     ui.text(value="from the window")
 }
 -- beside/app.sngl --
@@ -31,7 +31,7 @@ component main ui.node {
     ui.text(value="from main")
 }
 
-ui.window #home(title="Home") {
+ui.app(title="Home") {
     ui.text(value="from the window")
 }
 -- rendered/app.sngl --
@@ -41,7 +41,7 @@ component main ui.node {
     ui.text(value="from main")
 }
 
-ui.window #home(title="Home") {
+ui.app(title="Home") {
     ui.text(value="from the window")
     main()
 }

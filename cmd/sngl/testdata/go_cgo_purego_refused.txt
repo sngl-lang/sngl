@@ -38,7 +38,7 @@ stderr 'asThing makes a thing \* of a number, which purego cannot'
 -- window.sngl --
 import ui "sngl:ui"
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text("x")
 }
 -- nolib.sngl --
@@ -50,7 +50,7 @@ c.link(include="math.h", system=true)
 #[c.native("cos")]
 func cos(x float) float
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text("{cos(0.0)}")
 }
 -- ref.sngl --
@@ -68,7 +68,7 @@ func f() int {
     return q
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text("{f()}")
 }
 -- callback.sngl --
@@ -80,7 +80,7 @@ c.link(include="sum.h", system=true, library="sum")
 #[c.native("sum")]
 func sum(n int, f func(int) int, #[c.context] data c.pointer) int
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text("{sum(3, func(i int) => i * 2)}")
 }
 -- frees.sngl --
@@ -93,7 +93,7 @@ c.link(include="string.h", system=true, library="c")
 #[c.frees("free")]
 func dup(s string) string
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text("{dup("x")}")
 }
 -- field.sngl --
@@ -111,7 +111,7 @@ func newThing() Thing
 #[c.native("thing.year", field)]
 func year(t Thing) int
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text("{year(newThing())}")
 }
 -- intptr.sngl --
@@ -123,7 +123,7 @@ c.link(include="thing.h", system=true, library="thing")
 #[c.native("send")]
 func send(#[c.type("param")] text string) int
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text("{send("x")}")
 }
 -- intcast.sngl --
@@ -147,6 +147,6 @@ func asThing(p Param) Thing
 #[c.native("thing_year")]
 func year(t Thing) int
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text("{year(asThing(noted()))}")
 }

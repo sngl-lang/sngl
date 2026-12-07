@@ -112,7 +112,7 @@ func testReshownReadsTheCurrentValue(t Test, c main) {
     t.assert(c.uptime == 1)
 }
 
-window {
+app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --

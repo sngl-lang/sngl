@@ -34,6 +34,6 @@ func testAClickWritesTheBoundVar(t test.Test, c seed) {
     t.assert(c.p.m == 3)
 }
 
-ui.window {
+ui.app {
     seed
 }

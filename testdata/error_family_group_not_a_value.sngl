@@ -27,6 +27,6 @@ component site ui.node {
     ui.text(value=pages.current == more ? "more" : "") // ERROR(check) "operator == not defined for _page[struct {}] and extras"
 }
 
-ui.window(title="Site") {
+ui.app(title="Site") {
     site
 }

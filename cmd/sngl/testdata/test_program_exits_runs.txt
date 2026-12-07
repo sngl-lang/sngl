@@ -39,7 +39,7 @@ component page ui.node {
     ui.text(value="page")
 }
 
-ui.window {
+ui.app {
     page()
 }
 

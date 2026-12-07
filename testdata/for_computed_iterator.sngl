@@ -25,6 +25,6 @@ func testComputedIterator(t Test, c main) {
     t.assert(c.letters().length() == 3)
 }
 
-window {
+app {
     main
 }

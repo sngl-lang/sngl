@@ -43,7 +43,7 @@ component main node {
     text(value=string(idx) + string(rev.length()) + string(sl.length()) + string(ev.length()) + ss.format(",") + string(n) + string(ks.length()) + string(vs.length()) + string(has) + string(got) + hx)
 }
 
-window {
+app {
     main
 }
 -- bt.sngl --

@@ -46,7 +46,7 @@ component main node {
     text(value="x")
 }
 
-window {
+app {
     main
 }
 -- lit/box/box.sngl --
@@ -67,7 +67,7 @@ component main node {
     text(value="{h.item}")
 }
 
-window {
+app {
     main
 }
 -- arity/box/box.sngl --
@@ -87,5 +87,5 @@ component show(p b.Plain[int]) node {
     text(value="{p.n}")
 }
 
-window {
+app {
 }

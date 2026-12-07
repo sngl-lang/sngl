@@ -80,13 +80,15 @@ func testChangeTriggerDoesNotSubmit(t Test, c main) {
     t.assert(c.order == "c")
 }
 
-ui.window {
+ui.app {
     main
 }
 
 c.binary #cwin32 {
     win32.app {
-        ui.window {}
+        ui.window {
+            main
+        }
     }
 }
 -- testrun/android/kotlin/app.sngl/main/1 --

@@ -47,7 +47,7 @@ func testASetContextShows(t test.Test, c page) {
     t.assert(c.inner.value == "inner")
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/app.sngl/page/1 --

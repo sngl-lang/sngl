@@ -40,5 +40,5 @@ func testZeroUnitLiteral(t Test, c unitTypes) {
     t.assert(zeroPx == 0em)
 }
 
-window {
+app {
 }

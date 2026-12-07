@@ -39,7 +39,7 @@ component main ui.node {
     ui.text(value="{n}")
 }
 
-ui.window {
+ui.app {
     main
 }
 -- pg.sngl --
@@ -57,7 +57,7 @@ component main ui.node {
     ui.text(value="{n}")
 }
 
-ui.window {
+ui.app {
     main
 }
 -- lite/sqlc.yaml --

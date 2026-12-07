@@ -35,7 +35,7 @@ func testRewriteRunsOnce(t Test, c editor) {
     t.assert(c.edits == 1)
 }
 
-window {
+app {
 }
 -- testrun/gtk4/go/app.sngl/editor/1 --
 sha256:0beac2e56a45b496a60f846e5d4e856a

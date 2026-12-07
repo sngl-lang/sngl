@@ -33,7 +33,7 @@ import "sngl:platform/html"
 
 var hits = 0
 
-window(title=pages.current.title) {
+app(title=pages.current.title) {
     nav.stack #pages {
         nav.page #page(href="/p", title="t") {
             html.button(innerText="go", @click { hits = srv.Bump(hits) })

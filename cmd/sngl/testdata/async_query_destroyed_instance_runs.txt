@@ -68,7 +68,7 @@ func testAPaneRemovedWhileAskingAnswersNothing(t test.Test, c page) {
     t.assert(c.loads == gone)
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/app.sngl/page/1 --

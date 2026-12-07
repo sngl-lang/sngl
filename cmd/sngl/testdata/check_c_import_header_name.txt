@@ -16,7 +16,7 @@ import ui "sngl:ui"
 #[c.native("abs")]
 func cabs(n int) int
 
-ui.window {
+ui.app {
     ui.text(value=string(cabs(-1)))
 }
 -- control.sngl --
@@ -27,7 +27,7 @@ import ui "sngl:ui"
 #[c.native("abs")]
 func cabs(n int) int
 
-ui.window {
+ui.app {
     ui.text(value=string(cabs(-1)))
 }
 -- quote.sngl --
@@ -38,6 +38,6 @@ import ui "sngl:ui"
 #[c.native("abs")]
 func cabs(n int) int
 
-ui.window {
+ui.app {
     ui.text(value=string(cabs(-1)))
 }

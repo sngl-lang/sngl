@@ -101,7 +101,7 @@ func testAWriteInABuiltInstanceShowsTheSign(t test.Test, c page) {
     t.assert(round == 1)
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- cache.sngl --
@@ -196,7 +196,7 @@ func testAFailureShowsTheSign(t test.Test, c page) {
     t.assert(names.round == 1)
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/app.sngl/page/1 --

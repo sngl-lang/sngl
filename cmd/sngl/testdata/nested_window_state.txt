@@ -11,12 +11,12 @@
 # an event handler assigning an undeclared name, and markup for the `if` baked
 # in whichever way it happened to start.
 #
-# `component main root` and not `node`: what this body renders is a window, and
+# `component main surface` and not `node`: what this body renders is a window, and
 # #214 now asks a component's own body which family it renders into. The
 # assertions below are unchanged by that -- the window is still written inside a
 # component body, which is the half of the pair this fixture is about.
 #
-# `main()` is how that window is rendered: a root component is an ordinary
+# `main()` is how that window is rendered: a surface component is an ordinary
 # declaration, so nothing lifts its windows and one nobody instantiates draws
 # nothing. The instantiation is also the whole of what separates the two pages
 # now -- the inliner renames what a spliced body declares per instantiation, so
@@ -25,8 +25,8 @@
 # around, because the claim this fixture makes is that the two pages are
 # otherwise the same byte for byte.
 
-sngl generate --platform html -o out_nested nested.sngl
-sngl generate --platform html -o out_root root.sngl
+sngl generate -o out_nested nested.sngl
+sngl generate -o out_root root.sngl
 exec sed -i -E 's/__inst[0-9]+//g' out_nested/index.html out_root/index.html
 cmpgen out_nested/index.html out_root/index.html
 
@@ -42,7 +42,7 @@ grep -count=1 'function __renderSlot0' out_nested/index.html
 import . "sngl:ui"
 import "sngl:platform/html"
 
-component main root {
+component main surface {
     window #page(title="t") {
         var hits = 0
 
@@ -54,18 +54,22 @@ component main root {
     }
 }
 
-main()
+html.site {
+    main()
+}
 
 -- root.sngl --
 import . "sngl:ui"
 import "sngl:platform/html"
 
-window #page(title="t") {
-    var hits = 0
+html.site {
+    window #page(title="t") {
+        var hits = 0
 
-    html.button(innerText="go", @click { hits = hits + 1 })
-    html.span(innerText="{hits}")
-    if hits > 0 {
-        html.span(innerText="seen")
+        html.button(innerText="go", @click { hits = hits + 1 })
+        html.span(innerText="{hits}")
+        if hits > 0 {
+            html.span(innerText="seen")
+        }
     }
 }

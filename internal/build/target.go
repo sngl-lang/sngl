@@ -152,9 +152,17 @@ func ResolveTargets(pkg *ir.Package, cliLang, cliPlat string, cliOpts map[string
 			return nil, err
 		}
 		if base != nil {
-			// A root the program writes declares its options, so a key none
-			// of them is has no meaning for this build.
-			if err := validateCLIOptsAcrossTargets(pkg, cliOpts, []Target{t}); err != nil {
+			// A root the program writes declares its options, so a key that
+			// is none of them, and no other target's either, has no meaning
+			// for any build. One another target declares is that target's:
+			// a command line is often written once for several platforms.
+			known := map[string]string{}
+			for k, v := range cliOpts {
+				if !declaredByATarget(k) {
+					known[k] = v
+				}
+			}
+			if err := validateCLIOptsAcrossTargets(pkg, known, []Target{t}); err != nil {
 				return nil, err
 			}
 		}
@@ -282,6 +290,22 @@ func ApplyCLIOpts(pkg *ir.Package, opts *ir.StructLit, kv map[string]string) err
 	return applyCLIOpts(pkg, opts, kv)
 }
 
+// declaredByATarget reports whether some registered language or platform
+// declares an option named k.
+func declaredByATarget(k string) bool {
+	for _, l := range codegen.Langs() {
+		if codegen.TargetOptionType(l, "", k) != nil {
+			return true
+		}
+	}
+	for _, p := range codegen.Platforms() {
+		if codegen.TargetOptionType("", p, k) != nil {
+			return true
+		}
+	}
+	return false
+}
+
 // buildOnlyOpts are the options no *target* declares, because the compiler
 // reads them itself whatever is being built for -- so the per-target scoping
 // below does not apply to them. A key a platform's schema does not mention is
@@ -291,6 +315,8 @@ var buildOnlyOpts = map[string]bool{
 	"rootComponent": true,
 	"projectDir":    true,
 	"executable":    true,
+	// `sngl run`'s own: where an interpreted program's windows are shown.
+	"host": true,
 }
 
 // A non-string field's value is parsed as a SNGL const expression and checked

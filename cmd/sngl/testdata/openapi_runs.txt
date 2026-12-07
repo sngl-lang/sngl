@@ -114,7 +114,7 @@ func testAdapterRefreshes(t Test, c retrier) {
     t.assert(c.failed.value == "2")
 }
 
-window {
+app {
     pager
 }
 -- petstore.yml --

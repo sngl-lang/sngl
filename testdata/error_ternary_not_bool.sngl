@@ -7,7 +7,7 @@ var n = 1
 
 var label = n ? "some" : "none" // ERROR(check) "ternary condition must be bool, got int"
 
-ui.window {
+ui.app {
     ui.text(value=label)
     ui.text(value="x", style={textAlign=n ? center : right}) // ERROR(check) "ternary condition must be bool, got int"
 }

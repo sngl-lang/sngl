@@ -18,5 +18,5 @@ var msg3 = $"Use '{'curly braces'}' to interpolate"
 var name = "Alice"
 var msg4 = $"It's {name}'s turn"
 
-window {
+app {
 }

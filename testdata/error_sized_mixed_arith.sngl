@@ -9,5 +9,5 @@ component mixed node {
     func bad() => a + b // ERROR(check) "operator + not defined for int8 and int16"
 }
 
-window {
+app {
 }

@@ -16,6 +16,6 @@ func testReactiveMethodRead(t Test, c main) {
     t.assert(c.out.value == "12")
 }
 
-window {
+app {
     main
 }

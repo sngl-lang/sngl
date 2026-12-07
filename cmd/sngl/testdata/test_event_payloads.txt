@@ -73,7 +73,7 @@ func testChangeFiresOnCommit(t Test, c editor) {
     t.assert(c.edits == 0)
 }
 
-window {
+app {
 }
 -- testrun/bubbletea/go/app.sngl/editor/1 --
 sha256:7e253b637d3b239be562d4a6508bdee1

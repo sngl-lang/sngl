@@ -105,7 +105,7 @@ component main ui.node {
     ui.text(said)
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     main()
 }
 

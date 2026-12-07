@@ -5,7 +5,7 @@ import ui "sngl:ui"
 
 component var depth = 0
 
-ui.window {
+ui.app {
     context    // ERROR(check) "write it as a mark, not a call"
     context(1) // ERROR(check) "write it as a mark, not a call"
     ui.text(value="{depth}")

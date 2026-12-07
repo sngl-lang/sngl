@@ -39,7 +39,7 @@ func testARootsEventGoesNowhere(t test.Test, c card) {
     t.assert(c.hits == 1)
 }
 
-ui.window {
+ui.app {
     card()
 }
 -- testrun/android/kotlin/app.sngl/card/1 --

@@ -46,7 +46,7 @@ func testAStateReadBeforeANestedLocalOfItsName(t Test, c main) {
     t.assert(c.count == 2)
 }
 
-ui.window {
+ui.app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --

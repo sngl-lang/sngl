@@ -10,7 +10,7 @@ n = 1    // ERROR(check) "a statement cannot be written at the top of a file"
 n++      // ERROR(check) "a statement cannot be written at the top of a file"
 va.b = 0 // ERROR(check) "a statement cannot be written at the top of a file"
 
-ui.window {
+ui.app {
     draw { // ERROR(check) "draw is a package, not a component"
         draw.canvas
     }

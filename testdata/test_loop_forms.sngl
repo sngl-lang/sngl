@@ -114,5 +114,5 @@ func testEscapesActOnTheInnermostLoop(t Test) {
     t.assert(nested(0, 2) == 0)
 }
 
-ui.window {
+ui.app {
 }

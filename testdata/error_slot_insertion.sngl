@@ -168,5 +168,5 @@ component repeatedRest(children list[...component]) node { // ERROR(check) "rest
     }
 }
 
-window {
+app {
 }

@@ -12,7 +12,7 @@ import api "./api"
 
 func greeting() => api.A
 
-ui.window {
+ui.app {
     ui.text(greeting())
 }
 -- app/api/README.txt --

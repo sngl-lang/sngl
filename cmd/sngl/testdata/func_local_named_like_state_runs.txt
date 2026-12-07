@@ -50,7 +50,7 @@ func testTheLocalIsItsOwn(t test.Test, c page) {
     t.assert(c.shown.value == "a,b")
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/app.sngl/page/1 --

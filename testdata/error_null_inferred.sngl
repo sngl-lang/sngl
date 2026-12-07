@@ -36,6 +36,6 @@ component C(label = null) node { // ERROR(check) "cannot infer a type from null"
     text(value="x")
 }
 
-window {
+app {
     C
 }

@@ -43,7 +43,7 @@ component main node {
     button(text="t", @click { lit!! })
 }
 
-window {
+app {
     main
 }
 -- gfx/gfx.sngl --

@@ -262,7 +262,7 @@ func testComponent(t test.Test, c shelf) {
     t.wait(func() => c.streamed.value == "Book 4 of 4", 5000)
 }
 
-ui.window {
+ui.app {
     shelf
 }
 -- library.proto --

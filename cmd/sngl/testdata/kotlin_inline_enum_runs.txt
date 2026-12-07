@@ -42,13 +42,15 @@ func testInlineEnums(t test.Test, c panel) {
     t.assert(c.modes.value == "dark dark")
 }
 
-ui.window {
+ui.app {
     panel
 }
 
 c.binary #cgtk4 {
     gtk4.app {
-        ui.window {}
+        ui.window {
+            panel
+        }
     }
 }
 -- testrun/android/kotlin/app.sngl/panel/1 --

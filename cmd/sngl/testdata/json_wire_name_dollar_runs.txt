@@ -47,7 +47,7 @@ func testADollarWireName(t test.Test, c page) {
     }
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/app.sngl/page/1 --

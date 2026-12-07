@@ -94,13 +94,15 @@ func testCalledRaiseEndsHandler(t Test, c form) {
     t.assert(c.callAfter == 0)
 }
 
-window {
+app {
     form()
 }
 
 c.binary #cgtk4 {
     gtk4.app {
-        window {}
+        window {
+            form()
+        }
     }
 }
 -- testrun/gtk4/c/app.sngl/form/1 --

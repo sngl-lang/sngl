@@ -27,6 +27,6 @@ func testAConditionIsABool(t test.Test) {
     t.assert(grow(2) == 6.0)
 }
 
-ui.window {
+ui.app {
     page
 }

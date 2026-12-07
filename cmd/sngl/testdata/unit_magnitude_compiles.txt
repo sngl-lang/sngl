@@ -117,7 +117,7 @@ func testADurationConvertsToMilliseconds(t Test, c main) {
     t.assert(c.later == 1500)
 }
 
-ui.window {
+ui.app {
     main
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --

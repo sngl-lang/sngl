@@ -54,6 +54,6 @@ func testJoinCoercesNonStringElements(t Test, c main) {
     t.assert(ss.format("-") == "a-b")
 }
 
-window {
+app {
     main
 }

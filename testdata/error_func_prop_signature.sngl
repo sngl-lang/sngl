@@ -15,6 +15,6 @@ component main node {
     edit(onEdit=func(s string, n int) {}) // ERROR(check) "cannot use func(string, int) as func(string)"
 }
 
-window {
+app {
     main
 }

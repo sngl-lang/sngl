@@ -48,7 +48,7 @@ component both ui.node {
     page(name="bb")
 }
 
-ui.window {
+ui.app {
     both
 }
 
@@ -73,7 +73,7 @@ component page(name string) ui.node {
     }
 }
 
-ui.window {
+ui.app {
     page(name="a")
 }
 
@@ -98,7 +98,7 @@ component both ui.node {
     asked(on="bb", :value=m)
 }
 
-ui.window {
+ui.app {
     both
 }
 
@@ -123,6 +123,6 @@ component both ui.node {
     asked #second(on="bb", :value=m)
 }
 
-ui.window {
+ui.app {
     both
 }

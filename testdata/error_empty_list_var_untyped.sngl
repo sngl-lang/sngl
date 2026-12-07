@@ -17,6 +17,6 @@ func typed() list[string] {
     return out
 }
 
-ui.window {
+ui.app {
     ui.text("{typed().length}")
 }

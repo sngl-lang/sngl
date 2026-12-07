@@ -48,7 +48,7 @@ func testOwnName(t test.Test, c page) {
     t.assert(c.count.more.text == "4")
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/shared.sngl/page/1 --

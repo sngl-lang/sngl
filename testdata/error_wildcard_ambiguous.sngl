@@ -16,6 +16,6 @@ component main ui.node {
     boxRed() // ERROR(check) "\"boxRed\" matches wildcards anyBox and anyB"
 }
 
-ui.window {
+ui.app {
     main
 }

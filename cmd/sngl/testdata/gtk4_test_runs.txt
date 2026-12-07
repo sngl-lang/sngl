@@ -132,7 +132,7 @@ component main ui.node {
     }
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     main()
 }
 
@@ -150,7 +150,9 @@ func testTextClicks(t test.Test, c main) {
 
 c.binary #cgtk4 {
     gtk4.app {
-        ui.window {}
+        ui.window(title="t") {
+            main()
+        }
     }
 }
 -- hover.sngl --
@@ -165,7 +167,7 @@ component main ui.node {
     }
 }
 
-ui.window(title="Hover") {
+ui.app(title="Hover") {
     main()
 }
 
@@ -179,7 +181,9 @@ func testShadesHoveredAndPressed(t test.Test, c main) {
 
 c.binary #cgtk4 {
     gtk4.app {
-        ui.window {}
+        ui.window(title="Hover") {
+            main()
+        }
     }
 }
 -- snap.sngl --
@@ -196,7 +200,7 @@ component main ui.node {
     }
 }
 
-ui.window(title="Counter") {
+ui.app(title="Counter") {
     main()
 }
 
@@ -212,7 +216,9 @@ func testDrawsTheWindow(t test.Test) {
 
 c.binary #cgtk4 {
     gtk4.app {
-        ui.window {}
+        ui.window(title="Counter") {
+            main()
+        }
     }
 }
 -- widgets.sngl --
@@ -293,7 +299,7 @@ component calendar ui.node {
     ui.datepicker #dp(:value=day)
 }
 
-ui.window(title="w") {
+ui.app(title="w") {
     form()
 }
 
@@ -344,7 +350,9 @@ func testDatepicker(t test.Test, c calendar) {
 
 c.binary #cgtk4 {
     gtk4.app {
-        ui.window {}
+        ui.window(title="w") {
+            form()
+        }
     }
 }
 -- windows.sngl --
@@ -545,7 +553,7 @@ component main ui.node {
     }
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     main()
 }
 
@@ -564,7 +572,9 @@ func testADirectionIsItsName(t test.Test, c main) {
 
 c.binary #cgtk4 {
     gtk4.app {
-        ui.window {}
+        ui.window(title="t") {
+            main()
+        }
     }
 }
 -- canvas.sngl --
@@ -601,7 +611,7 @@ component main ui.node {
     }
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     main()
 }
 
@@ -615,7 +625,9 @@ func testClickRedraws(t test.Test, c main) {
 
 c.binary #cgtk4 {
     gtk4.app {
-        ui.window {}
+        ui.window(title="t") {
+            main()
+        }
     }
 }
 -- pictures.sngl --
@@ -776,7 +788,7 @@ sha256:cefe928c6baf0dbd4bb0352ca9c0a157
   }
 }
 -- testrun/gtk4/c/snap.sngl/_/1 --
-sha256:d211ec06ebf0284cf746004978d34211
+sha256:e1272395c37a1ff8331235c8bf291584
 {
   "results": [
     {

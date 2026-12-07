@@ -10,6 +10,6 @@ stdout 'served statically'
 -- app.sngl --
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     ui.text(value="served statically")
 }

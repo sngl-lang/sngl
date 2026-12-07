@@ -89,7 +89,7 @@ func testAMountKeepsItsKeyAcrossAWait(t test.Test, c keyed) {
     t.assert(c.seen.contains("a") && c.seen.contains("b"))
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/app.sngl/keyed/1 --

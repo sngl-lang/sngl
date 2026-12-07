@@ -23,6 +23,6 @@ func testAllDefaults(t Test, c main) {
     t.assert(c.connect("example.com") == "example.com:8080")
 }
 
-window {
+app {
     main
 }

@@ -92,13 +92,15 @@ func testAStatefulTimerInATabsLoopTicks(t Test, c main) {
     t.assert(c.s[0].n > 1 && c.s[1].n > 1)
 }
 
-ui.window {
+ui.app {
     main
 }
 
 c.binary #cgtk4 {
     gtk4.app {
-        ui.window {}
+        ui.window {
+            main
+        }
     }
 }
 -- testrun/android/kotlin/app.sngl/main/1 --

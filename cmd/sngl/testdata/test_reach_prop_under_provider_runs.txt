@@ -84,7 +84,7 @@ func testATestsValueIsUnderNoProvider(t test.Test, c probe) {
     t.assert(c.inside.label.value == "hi (loud)")
 }
 
-ui.window {
+ui.app {
     probe()
 }
 -- testrun/android/kotlin/app.sngl/probe/1 --

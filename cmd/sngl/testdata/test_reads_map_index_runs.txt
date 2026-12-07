@@ -31,7 +31,7 @@ func testTheRoundIsReadByKey(t test.Test, c retry) {
     t.assert(tries["a"].round == 1)
 }
 
-ui.window {
+ui.app {
     retry
 }
 -- testrun/android/kotlin/app.sngl/retry/1 --

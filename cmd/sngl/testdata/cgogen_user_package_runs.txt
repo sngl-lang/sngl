@@ -440,7 +440,7 @@ func digits() string {
     return "{carry}{d}"
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text("{digits()}")
 }
 

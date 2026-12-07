@@ -94,7 +94,7 @@ component main node {
     text(value=c.title + g)
 }
 
-window {
+app {
     main
 }
 -- plain.sngl --
@@ -106,7 +106,7 @@ component main node {
     text(value=c.title)
 }
 
-window {
+app {
     main
 }
 -- unexported.sngl --
@@ -118,7 +118,7 @@ component main node {
     text(value=h)
 }
 
-window {
+app {
     main
 }
 -- shadow.sngl --
@@ -141,7 +141,7 @@ component main node {
     text(value="x")
 }
 
-window {
+app {
     main
 }
 -- stdbare.sngl --
@@ -164,7 +164,7 @@ component main lib.node {
     text()
 }
 
-lib.window {
+lib.app {
     main
 }
 -- stdunimported.sngl --
@@ -174,7 +174,7 @@ component main node {
     sngl.text(value="x")
 }
 
-window {
+app {
     main
 }
 -- localstd.sngl --
@@ -185,7 +185,7 @@ component main node {
     text(value=std.greet())
 }
 
-window {
+app {
     main
 }
 -- std/helper.sngl --
@@ -206,7 +206,7 @@ component main sngl.node {
     text(value="x")
 }
 
-sngl.window {
+sngl.app {
     main
 }
 -- other/lib.sngl --
@@ -228,7 +228,7 @@ component main node {
     text(value=c.title)
 }
 
-window {
+app {
     main
 }
 -- disambiguated.sngl --
@@ -242,7 +242,7 @@ component main node {
     text(value=c.title + d.subtitle)
 }
 
-window {
+app {
     main
 }
 -- stdunknown.sngl --
@@ -253,7 +253,7 @@ component main node {
     text(value="x")
 }
 
-window {
+app {
     main
 }
 -- extdraw.sngl --
@@ -267,7 +267,7 @@ component d.canvas[html.platform](shapes) {
     #[family.crosses] shapes
 }
 
-s.window {
+s.app {
 }
 -- extdraw_untargeted.sngl --
 import s "sngl:ui"
@@ -277,5 +277,5 @@ component d.canvas {
     s.text(value="styled")
 }
 
-s.window {
+s.app {
 }

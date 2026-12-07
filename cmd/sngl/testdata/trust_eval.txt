@@ -51,7 +51,7 @@ import lib "go:example.com/app/lib"
 const v = lib.Shout("hi")
 const env = lib.Allow()
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value=v)
     ui.text(value="sees [{env}]")
 }

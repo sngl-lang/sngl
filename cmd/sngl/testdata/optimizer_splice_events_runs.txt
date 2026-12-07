@@ -61,7 +61,7 @@ func testAnUnhandledEventIsNothing(t Test, c plain) {
     t.assert(c.idx == 0)
 }
 
-ui.window {
+ui.app {
     app
     plain
 }

@@ -63,19 +63,23 @@ func testEveryCopyIsReachedAfterARender(t test.Test, c page) {
     t.assert(c.spriteLabel[2] != null && c.spriteLabel[2].value == "c")
 }
 
-ui.window {
+ui.app {
     page()
 }
 
 c.binary #cgtk4 {
     gtk4.app {
-        ui.window {}
+        ui.window {
+            page()
+        }
     }
 }
 
 c.binary #cwin32 {
     win32.app {
-        ui.window {}
+        ui.window {
+            page()
+        }
     }
 }
 -- testrun/fyne/go/app.sngl/page/1 --

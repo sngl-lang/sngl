@@ -23,7 +23,7 @@ func names() list[string] {
     return ["File"]
 }
 
-ui.window {
+ui.app {
     ui.vbox {
         for var n = names() {
             ui.text(value=n)
@@ -38,7 +38,7 @@ func names() list[string] {
     return ["File"]
 }
 
-ui.window {
+ui.app {
     ui.menubar {
         for var n = names() {
             ui.menuItem(label=n)

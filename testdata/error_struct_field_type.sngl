@@ -50,7 +50,7 @@ const badBox Box[int] = {v=1, o=3, xs=["a"]} // ERROR(check) "cannot use list[st
 var x = 3
 var held = S{w=a, n=1, l=x} // ERROR(check) "cannot use int as len for field \"l\" of S"
 
-window {
+app {
     text(value="x", style={fontWeight=42}) // ERROR(check) "cannot use int as FontWeight for field \"fontWeight\" of Style"
     text(value="y", style={gap=true})      // ERROR(check) "cannot use bool as option[measurement] for field \"gap\" of Style"
     text(value="z", style={color="teal"})  // ERROR(check) "cannot use string as option[color] for field \"color\" of Style"

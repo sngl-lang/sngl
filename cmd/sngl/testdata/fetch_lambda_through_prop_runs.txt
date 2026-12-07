@@ -60,7 +60,7 @@ func testEachAnswerIsKept(t test.Test, c many) {
     t.assert(lengths["three"] == 5)
 }
 
-ui.window {
+ui.app {
     many()
 }
 -- testrun/android/kotlin/app.sngl/many/1 --

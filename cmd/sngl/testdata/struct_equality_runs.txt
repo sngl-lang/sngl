@@ -47,7 +47,7 @@ func testStructsCompareByValue(t test.Test, c page) {
     t.assert(tints.get("a", #000000) != #a8a77b)
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/app.sngl/page/1 --

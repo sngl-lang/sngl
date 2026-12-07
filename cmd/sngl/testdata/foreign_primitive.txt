@@ -31,7 +31,7 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 -- native.sngl --
@@ -44,6 +44,6 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }

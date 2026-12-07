@@ -79,6 +79,6 @@ component main node {
     text(value=log.format(","))
 }
 
-window {
+app {
     main
 }

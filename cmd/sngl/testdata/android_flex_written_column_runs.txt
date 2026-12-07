@@ -72,7 +72,7 @@ func testShown(t test.Test) {
     t.snapshot("shown")
 }
 
-ui.window(title="Flex") {
+ui.app(title="Flex") {
     nav.stack #pages {
         nav.page #home(href="/", title="Home") {
             ui.text(value="top")
@@ -92,7 +92,7 @@ func testShown(t test.Test) {
     t.snapshot("shown")
 }
 
-ui.window(title="Flex") {
+ui.app(title="Flex") {
     nav.stack #pages {
         nav.page #home(href="/", title="Home") {
             ui.vbox(style={flex=1}) {

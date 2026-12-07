@@ -46,5 +46,5 @@ func testListImplicitlyConvertsToIter(t Test, c iterLoop) {
     t.assert(count(c.nums) == 5)
 }
 
-window {
+app {
 }

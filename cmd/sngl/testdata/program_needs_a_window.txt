@@ -33,6 +33,6 @@ component card node {
     text(value="hi")
 }
 
-window {
+app {
     card
 }

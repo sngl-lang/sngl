@@ -132,7 +132,9 @@ app {
 
 c.binary #cwin32 {
     win32.app {
-        window {}
+        window {
+            main
+        }
     }
 }
 -- testrun/android/kotlin/app.sngl/main/1 --

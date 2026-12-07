@@ -39,6 +39,6 @@ func testOneKeyChangingLeavesTheOthersAlone(t Test, c main) {
     t.assert(c.out.value == "2:2:1")
 }
 
-window {
+app {
     main
 }

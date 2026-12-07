@@ -17,7 +17,7 @@ var v = 0
 
 func twice(n int) => cabs(n) * 2 // ERROR(check) "C function \"abs\" is called, but no c.link"
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.button(text="{v}", @click {
         v = cabs(v - 3) // ERROR(check) "C function \"abs\" is called, but no c.link"
     })

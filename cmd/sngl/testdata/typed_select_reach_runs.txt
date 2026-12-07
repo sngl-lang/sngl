@@ -81,7 +81,7 @@ func testUnbound(t test.Test, c main) {
     t.assert(c.log == "2")
 }
 
-ui.window {
+ui.app {
     main()
 }
 -- loop.sngl --
@@ -107,7 +107,7 @@ func testSecondCopy(t test.Test, c main) {
     t.assert(c.log == "b=2")
 }
 
-ui.window {
+ui.app {
     main()
 }
 -- nested.sngl --
@@ -151,7 +151,7 @@ func testSecondRow(t test.Test, c main) {
     }
 }
 
-ui.window {
+ui.app {
     main()
 }
 -- testrun/android/kotlin/loop.sngl/main/1 --

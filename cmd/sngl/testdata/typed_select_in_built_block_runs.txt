@@ -78,7 +78,7 @@ func testATypedSelectInATab(t test.Test, c panel) {
     t.assert(c.pick == 2)
 }
 
-ui.window {
+ui.app {
     branch()
 }
 -- testrun/android/kotlin/app.sngl/branch/1 --

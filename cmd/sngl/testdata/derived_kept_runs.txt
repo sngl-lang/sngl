@@ -57,7 +57,7 @@ component shelf ui.node {
     }
 }
 
-ui.window {
+ui.app {
     shelf()
 }
 
@@ -84,13 +84,17 @@ func testADerivedListFollowsTheLocale(t test.Test, c shelf) {
 
 c.binary #cgtk4 {
     gtk4.app {
-        ui.window {}
+        ui.window {
+            shelf()
+        }
     }
 }
 
 c.binary #cwin32 {
     win32.app {
-        ui.window {}
+        ui.window {
+            shelf()
+        }
     }
 }
 -- i18n.manifest.json --

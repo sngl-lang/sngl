@@ -95,7 +95,7 @@ func testAnEndedLifetimeAsksNothing(t test.Test, c ended) {
     t.assert(c.before && c.kind == "cancelled" && !async.forever.ended())
 }
 
-ui.window {
+ui.app {
     ended()
 }
 -- answered.sngl --
@@ -135,7 +135,7 @@ func testAnEndedLifetimeAsksNoAnswer(t test.Test, c ended) {
     t.assert(c.before && c.kind == "cancelled" && !async.forever.ended())
 }
 
-ui.window {
+ui.app {
     ended()
 }
 -- inflight.sngl --
@@ -205,7 +205,7 @@ func testARekeyCancelsTheOldRequest(t test.Test, c keyed) {
     t.assert(c.kinds.contains("a:cancelled") && c.kinds.contains("b:ok"))
 }
 
-ui.window {
+ui.app {
     manual()
 }
 -- testrun/android/kotlin/answered.sngl/ended/1 --

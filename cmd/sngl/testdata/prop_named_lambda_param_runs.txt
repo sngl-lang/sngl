@@ -75,7 +75,7 @@ func testTheLambdaReadsItsOwnParam(t test.Test, c page) {
     t.assert(c.heard == "x!")
 }
 
-ui.window {
+ui.app {
     page
 }
 -- adder.sngl --
@@ -100,7 +100,7 @@ func testLambdaParamNotProp(t test.Test, c page) {
     t.assert(c.a.b.text == "11")
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/adder.sngl/page/1 --

@@ -37,7 +37,7 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 
@@ -68,7 +68,7 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 
@@ -95,7 +95,7 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 
@@ -118,7 +118,7 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 
@@ -159,6 +159,6 @@ func testAliasIndex(t Test, c main) {
     t.assert(c.row[1].hits == 0)
 }
 
-window {
+app {
     main
 }

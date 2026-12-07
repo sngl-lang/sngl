@@ -19,6 +19,6 @@ func testGlobalVarReactivity(t Test, c main) {
     t.assert(cd.out.value == "dark")
 }
 
-window {
+app {
     main
 }

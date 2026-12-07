@@ -177,7 +177,7 @@ func testATestCallsAMethod(t Test, c box) {
     t.assert(c.st.items.length() == 1)
 }
 
-ui.window {
+ui.app {
     box
 }
 -- testrun/android/kotlin/app.sngl/box/1 --

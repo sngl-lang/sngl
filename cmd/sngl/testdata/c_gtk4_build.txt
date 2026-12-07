@@ -37,7 +37,7 @@ component counter ui.node {
     })
 }
 
-ui.window(title="count") {
+ui.app(title="count") {
     counter()
 }
 -- generic.sngl --

@@ -54,7 +54,7 @@ func testAMethodOfAGenericStructWritesThroughTheProp(t test.Test, c page) {
     t.assert(tally.counts["a"] == 1)
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/app.sngl/page/1 --

@@ -44,7 +44,7 @@ func testShadow(t Test, c main) {
     t.assert(c.seen == "true true")
 }
 
-window {
+app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --

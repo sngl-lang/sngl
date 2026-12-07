@@ -126,7 +126,7 @@ func testUnmountDrops(t Test, c dropped) {
     t.assert(c.answer == null)
 }
 
-window {
+app {
     detail
     dropped
     rows

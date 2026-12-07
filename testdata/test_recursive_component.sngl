@@ -79,6 +79,6 @@ func testRecursiveComponentMutation(t Test, c main) {
     }
 }
 
-window {
+app {
     main
 }

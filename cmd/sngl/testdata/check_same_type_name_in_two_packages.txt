@@ -43,7 +43,7 @@ component main node {
     text(value=string(take(theirs)))
 }
 
-window {
+app {
     main
 }
 -- sub/lib.sngl --
@@ -73,6 +73,6 @@ component main node {
     text(value=string(take(sub.make())))
 }
 
-window {
+app {
     main
 }

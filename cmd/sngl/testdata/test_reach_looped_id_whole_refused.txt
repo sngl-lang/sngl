@@ -38,7 +38,7 @@ func testGuarded(t test.Test, c card) {
     t.assert(c.title.length() == 0)
 }
 
-ui.window {
+ui.app {
     card
 }
 -- walked.sngl --
@@ -62,6 +62,6 @@ func testWalked(t test.Test, c card) {
     t.assert(seen == 2)
 }
 
-ui.window {
+ui.app {
     card
 }

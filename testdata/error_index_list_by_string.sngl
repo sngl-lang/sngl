@@ -18,6 +18,6 @@ component panel ui.node {
     ui.text(value=picks[0])
 }
 
-ui.window {
+ui.app {
     panel
 }

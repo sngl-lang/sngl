@@ -16,6 +16,6 @@ component m(angle float) ui.node {
     ui.text(value="{a.x} {b.y} {draw.Point.distance(a, b)}")
 }
 
-ui.window {
+ui.app {
     m(angle=1.0)
 }

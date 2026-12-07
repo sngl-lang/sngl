@@ -68,6 +68,6 @@ func testTwoPositionsEndBothBeforeEitherBegins(t Test, c main) {
     t.assert(c.pair.value == "+A,+B,-B,-A,+A,+B")
 }
 
-window {
+app {
     main
 }

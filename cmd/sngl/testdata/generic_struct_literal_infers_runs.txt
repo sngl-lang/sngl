@@ -46,7 +46,7 @@ func testALiteralBindsItsArguments(t test.Test, c page) {
     t.assert(q.v == "b")
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/app.sngl/page/1 --

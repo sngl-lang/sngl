@@ -45,7 +45,7 @@ func testATriggersArgumentRunsOnce(t test.Test, c page) {
     t.assert(asked == 1)
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/app.sngl/page/1 --

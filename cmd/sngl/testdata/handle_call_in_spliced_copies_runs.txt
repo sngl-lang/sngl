@@ -85,7 +85,7 @@ func testEachCopyAsksAgain(t test.Test, c pair) {
     t.assert(asked[6] == "lemon")
 }
 
-ui.window {
+ui.app {
     pair
 }
 -- unbound.sngl --
@@ -130,7 +130,7 @@ func testEachCopyAsksAgain(t test.Test, c pair) {
     t.assert(asked[6] == "lemon")
 }
 
-ui.window {
+ui.app {
     pair
 }
 -- testrun/bubbletea/go/app.sngl/pair/1 --

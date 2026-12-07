@@ -37,7 +37,7 @@ func testRendered(t Test, c main) {
     t.assert(c.hits == 1)
 }
 
-window {
+app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --

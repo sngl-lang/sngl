@@ -14,7 +14,7 @@ func twice(f func()) {
     f()
 }
 
-ui.window {
+ui.app {
     ui.button(text="{n}", @click {
         bump
         twice    // ERROR(check) "missing required argument"

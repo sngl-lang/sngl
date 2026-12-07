@@ -35,6 +35,6 @@ component panel node {
     }
 }
 
-window {
+app {
     panel
 }

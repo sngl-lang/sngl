@@ -18,6 +18,6 @@ var bare = {...base} // ERROR(check) "a struct literal with a spread takes its t
 
 var mixed = {w=2, ...base} // ERROR(check) "a struct literal with a spread takes its type from where it is written"
 
-ui.window {
+ui.app {
     ui.text("{typed.w}")
 }

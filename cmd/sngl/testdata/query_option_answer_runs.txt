@@ -42,7 +42,7 @@ func testHandlerWritesItsOwnValue(t test.Test, c main) {
     t.wait(func() => c.shown.value == "3", 3000)
 }
 
-ui.window {
+ui.app {
     main
 }
 -- testrun/fyne/go/app.sngl/main/1 --

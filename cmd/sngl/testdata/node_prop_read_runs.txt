@@ -68,7 +68,7 @@ component reader ui.node {
     }
 }
 
-ui.window {
+ui.app {
     reader()
 }
 
@@ -82,13 +82,17 @@ func testRead(t test.Test, c reader) {
 
 c.binary #cgtk4 {
     gtk4.app {
-        ui.window {}
+        ui.window {
+            reader()
+        }
     }
 }
 
 c.binary #cwin32 {
     win32.app {
-        ui.window {}
+        ui.window {
+            reader()
+        }
     }
 }
 -- bound.sngl --
@@ -107,7 +111,7 @@ component form ui.node {
     }
 }
 
-ui.window {
+ui.app {
     form()
 }
 
@@ -119,13 +123,17 @@ func testRead(t test.Test, c form) {
 
 c.binary #cgtk4 {
     gtk4.app {
-        ui.window {}
+        ui.window {
+            form()
+        }
     }
 }
 
 c.binary #cwin32 {
     win32.app {
-        ui.window {}
+        ui.window {
+            form()
+        }
     }
 }
 -- testrun/android/kotlin/app.sngl/reader/1 --

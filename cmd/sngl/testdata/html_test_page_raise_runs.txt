@@ -32,7 +32,7 @@ func testAfterALoadThatRaised(t Test, c main) {
     t.assert(c.n == 0)
 }
 
-ui.window {
+ui.app {
     main
 }
 -- click.sngl --
@@ -58,7 +58,7 @@ func testATickThatRaises(t Test, c main) {
     t.assert(c.n > 0)
 }
 
-ui.window {
+ui.app {
     main
 }
 -- testrun/html/none/click.sngl/main/1 --

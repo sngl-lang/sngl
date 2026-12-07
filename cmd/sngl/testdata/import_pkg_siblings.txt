@@ -18,7 +18,7 @@ component main node {
     text(value=string(s.dist(s.origin())))
 }
 
-window {
+app {
     main
 }
 -- sub/a.sngl --

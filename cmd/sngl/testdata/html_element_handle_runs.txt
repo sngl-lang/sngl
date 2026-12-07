@@ -121,7 +121,7 @@ func testSecond(t test.Test, c main) {
     t.assert(c.a.n == 0)
 }
 
-ui.window {
+ui.app {
     main()
 }
 -- instances.sngl --
@@ -155,7 +155,7 @@ func testInstanceHandle(t test.Test, c main) {
     t.assert(c.pageHits == 0)
 }
 
-ui.window {
+ui.app {
     main()
 }
 -- testrun/html/none/instances.sngl/main/1 --

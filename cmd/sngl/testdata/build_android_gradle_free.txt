@@ -11,7 +11,7 @@ sngl build --platform=android app.sngl
 -- app.sngl --
 import ui "sngl:ui"
 
-ui.window(title="Hello") {
+ui.app(title="Hello") {
     ui.text(value="hello")
 }
 -- testrun/build/android/kotlin/app.sngl/1 --

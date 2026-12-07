@@ -18,7 +18,7 @@ component box ui.node {
     ui.text(value="{saved} {count} {items.length()}")
 }
 
-ui.window {
+ui.app {
     var shown = false @change { // ERROR(check) "a var takes no handler; to run code after a write to shown"
         saved = 0
     }

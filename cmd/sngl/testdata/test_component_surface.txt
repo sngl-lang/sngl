@@ -194,7 +194,7 @@ func testLocals(t Test, c comp) {
     t.assert(sum == 6)
 }
 
-window {
+app {
     comp
 }
 -- testrun/bubbletea/go/app.sngl/_/1 --

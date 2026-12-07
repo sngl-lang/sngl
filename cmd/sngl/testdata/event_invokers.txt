@@ -77,7 +77,7 @@ func testIncrement(t Test, c counter) {
     t.assert(c.n == 1)
 }
 
-window {
+app {
 }
 -- rooted.sngl --
 import . "sngl:ui"
@@ -90,7 +90,7 @@ component counter node {
     }
 }
 
-window {
+app {
     counter()
 }
 -- testrun/bubbletea/go/click.sngl/counter/1 --

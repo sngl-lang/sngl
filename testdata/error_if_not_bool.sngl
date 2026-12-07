@@ -5,5 +5,5 @@ func foo() {
     }
 }
 
-window {
+app {
 }

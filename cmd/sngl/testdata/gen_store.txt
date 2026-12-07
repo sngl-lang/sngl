@@ -43,7 +43,7 @@ import pc "./pc"
 
 const v = pc.read("data.txt")
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value=v)
 }
 -- data.txt --

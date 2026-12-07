@@ -49,7 +49,7 @@ import . "sngl:ui"
 import "sngl:platform/html"
 import "sngl:language/go"
 
-window #w(title="t") {
+app(title="t") {
     if PLATFORM == html.platform {
         text(value="html-only")
     }
@@ -62,7 +62,7 @@ window #w(title="t") {
 -- string_compare.sngl --
 import . "sngl:ui"
 
-window #w(title="t") {
+app(title="t") {
     if PLATFORM == "html" {
         text(value="x")
     }
@@ -71,7 +71,7 @@ window #w(title="t") {
 -- unknown_target.sngl --
 import . "sngl:ui"
 
-window #w(title="t") {
+app(title="t") {
     if PLATFORM == htlm.platform {
         text(value="x")
     }
@@ -81,7 +81,7 @@ window #w(title="t") {
 import . "sngl:ui"
 import "sngl:platform/bubbletea"
 
-window #w(title="t") {
+app(title="t") {
     if PLATFORM == bubbletea.pltform {
         text(value="x")
     }
@@ -91,7 +91,7 @@ window #w(title="t") {
 import . "sngl:ui"
 import "sngl:platform/html"
 
-window #w(title="t") {
+app(title="t") {
     if PLATFORM == html.marquee {
         text(value="x")
     }
@@ -101,7 +101,7 @@ window #w(title="t") {
 import . "sngl:ui"
 import "sngl:platform/html"
 
-window #w(title="t") {
+app(title="t") {
     var c html.color = #ff0000
     text(value="x")
 }

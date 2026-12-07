@@ -72,7 +72,7 @@ func testAWaitingWriteLands(t test.Test, c page) {
     t.assert(c.seen == ["k"])
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/app.sngl/page/1 --

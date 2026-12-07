@@ -15,6 +15,6 @@ component main node {
     text(value=string(mode))
 }
 
-window {
+app {
     main
 }

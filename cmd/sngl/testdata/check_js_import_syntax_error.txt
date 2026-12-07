@@ -8,7 +8,7 @@ stderr 'import "js:./lib": lib/index.ts:2:\d+: '';'' expected'
 import lib "js:./lib"
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     ui.text(value=lib.hello())
 }
 -- lib/index.ts --

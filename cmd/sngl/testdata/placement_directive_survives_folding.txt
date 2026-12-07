@@ -23,6 +23,6 @@ component App node {
     }
 }
 
-window #main(title="t") {
+app(title="t") {
     App()
 }

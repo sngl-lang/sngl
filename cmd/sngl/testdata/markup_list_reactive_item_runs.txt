@@ -77,7 +77,7 @@ func testFlip(t Test, c main) {
     t.assert(!c.show)
 }
 
-window {
+app {
     main
 }
 -- testrun/gtk4/go/nosnap.sngl/main/1 --

@@ -28,6 +28,6 @@ component main node {
     text(value="{takes(annotated)} {sum(zero)} {inferred} {ticks}")
 }
 
-window {
+app {
     main
 }

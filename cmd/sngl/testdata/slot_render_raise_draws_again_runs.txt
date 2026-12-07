@@ -70,7 +70,7 @@ func testARenderDrawsAgainAfterARaise(t Test, c main) {
     t.assert(c.shown[0] != null && c.shown[0].value == "n2")
 }
 
-ui.window {
+ui.app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --

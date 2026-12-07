@@ -14,7 +14,7 @@ import lib "js:./lib"
 
 const greeting = lib.shout("hello")
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value=greeting)
 }
 -- lib/index.ts --

@@ -28,6 +28,6 @@ func testGenericFieldIsTerminatedByTheNewline(t Test, c main) {
     t.assert(cmd.name == "go")
 }
 
-window {
+app {
     main
 }

@@ -55,7 +55,7 @@ func testADroppedCopyLeavesTheRest(t test.Test, c page) {
     t.assert(mounts.format(",") == "a,b,c")
 }
 
-ui.window {
+ui.app {
     page
 }
 -- testrun/android/kotlin/app.sngl/page/1 --

@@ -39,7 +39,7 @@ main()
 import . "sngl:ui"
 import "sngl:platform/html"
 
-window {
+app {
     html.button(style = "wide")
 }
 -- custom.sngl --

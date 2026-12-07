@@ -35,6 +35,6 @@ component app ui.node {
 func testNothing(t Test, c app) {
 }
 
-ui.window {
+ui.app {
     app
 }

@@ -39,5 +39,5 @@ func testOutOfBounds(t Test, c items) { // ERROR(test) "out of range"
     t.assert(c.list[10] == 0)
 }
 
-window {
+app {
 }

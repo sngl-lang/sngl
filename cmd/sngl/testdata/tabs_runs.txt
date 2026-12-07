@@ -148,13 +148,15 @@ func testATabIsPressedThroughAnInstance(t Test, c wrapped) {
     t.assert(c.inner.changed == 1)
 }
 
-ui.window {
+ui.app {
     app
 }
 
 c.binary #cgtk4 {
     gtk4.app {
-        ui.window {}
+        ui.window {
+            app
+        }
     }
 }
 -- testrun/android/kotlin/app.sngl/app/1 --

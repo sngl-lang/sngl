@@ -7,5 +7,5 @@ func test() {
     var y = parse("hello", _index=0) // ERROR(check) "parameter \"_index\" must be passed positionally"
 }
 
-window {
+app {
 }

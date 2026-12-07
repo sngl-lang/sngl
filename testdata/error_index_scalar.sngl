@@ -9,6 +9,6 @@ component panel node {
     text(value="{xs[0]}")
 }
 
-window {
+app {
     panel
 }

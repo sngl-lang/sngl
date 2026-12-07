@@ -67,7 +67,7 @@ func testEachCopyAsksWithItsKey(t test.Test, c rows) {
     t.assert(c.r[1].answer == "key!")
 }
 
-ui.window {
+ui.app {
     one()
     rows()
 }

@@ -88,6 +88,6 @@ func testACallbackEmits(t Test, c main) {
     t.assert(c.emitted == 1)
 }
 
-window {
+app {
     main
 }

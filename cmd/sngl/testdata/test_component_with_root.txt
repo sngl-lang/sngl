@@ -68,7 +68,7 @@ func testInitial(t Test, c counter) {
     t.assert(c.n == 3)
 }
 
-window {
+app {
 }
 -- composed.sngl --
 import . "sngl:ui"
@@ -85,7 +85,7 @@ func testInitial(t Test, c counter) {
     t.assert(c.n == 3)
 }
 
-window {
+app {
     counter()
 }
 -- rooted.sngl --
@@ -107,7 +107,7 @@ func testInitial(t Test, c counter) {
     t.assert(c.n == 3)
 }
 
-window {
+app {
     main
 }
 -- two.sngl --
@@ -136,7 +136,7 @@ func testGreeter(t Test, g greeter) {
     t.assert(g.who == "world")
 }
 
-window {
+app {
     vbox {
         counter()
         greeter()

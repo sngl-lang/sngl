@@ -131,7 +131,7 @@ func testCheckingFiresOnce(t Test, c main) {
     t.assert(c.events == 1)
 }
 
-ui.window {
+ui.app {
     main
 }
 -- notes.sngl --
@@ -155,7 +155,7 @@ func testCommittingFiresChange(t Test, c main) {
     t.assert(c.changes == 1)
 }
 
-ui.window {
+ui.app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --

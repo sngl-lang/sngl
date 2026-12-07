@@ -37,7 +37,7 @@ component broken(value string) ui.node {
     ) {}
 }
 
-ui.window #w(title="t") {
+ui.app(title="t") {
     var greeting = "hello"
 
     broken(value=greeting)

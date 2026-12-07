@@ -38,7 +38,7 @@ func testShown(t test.Test) {
     t.snapshot("shown")
 }
 
-ui.window(title="Flex") {
+ui.app(title="Flex") {
     ui.stack(style={flex=1}) {
         panel {
             ui.text(value="top")
@@ -68,7 +68,7 @@ func testShown(t test.Test) {
     t.snapshot("shown")
 }
 
-ui.window(title="Flex") {
+ui.app(title="Flex") {
     ui.stack(style={flex=1}) {
         if details {
             panel {
@@ -91,7 +91,7 @@ func testShown(t test.Test) {
     t.snapshot("shown")
 }
 
-ui.window(title="Flex") {
+ui.app(title="Flex") {
     ui.stack(style={flex=1}) {
         ui.vbox(style={flex=1}) {
             ui.button(text="{clicks}", @click { clicks += 1 })

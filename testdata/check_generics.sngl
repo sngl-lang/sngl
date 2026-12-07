@@ -13,5 +13,5 @@ func test() {
     var c = first(items)
 }
 
-window {
+app {
 }

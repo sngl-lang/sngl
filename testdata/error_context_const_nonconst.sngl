@@ -8,6 +8,6 @@ var picked = Mode.prod
 
 component const mode = picked // ERROR(check) "default must be constant"
 
-ui.window {
+ui.app {
     ui.text(value="a")
 }

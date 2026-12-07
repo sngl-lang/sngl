@@ -105,6 +105,6 @@ func testAForwardedSlotIsSpread(t Test, c shop) {
     t.assert(c.c.inner.all.value == "apple,kiwi")
 }
 
-ui.window {
+ui.app {
     shop()
 }

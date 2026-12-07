@@ -24,7 +24,7 @@ component shapes(content ...component draw.shape) node {
     }
 }
 
-window {
+app {
     picture
     shapes
 }

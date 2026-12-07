@@ -12,6 +12,6 @@ struct Box {
     v dyn // ERROR(check) "unknown type \"dyn\""
 }
 
-window {
+app {
     row(items=1)
 }

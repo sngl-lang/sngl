@@ -57,6 +57,6 @@ component main node {
     text(value=label())
 }
 
-window {
+app {
     main
 }

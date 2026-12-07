@@ -54,7 +54,7 @@ component main ui.node {
     }
 }
 
-ui.window(title="States") {
+ui.app(title="States") {
     main()
 }
 
@@ -86,7 +86,9 @@ func testDraws(t test.Test, c main) {
 
 c.binary #cwin32 {
     win32.app {
-        ui.window {}
+        ui.window(title="States") {
+            main()
+        }
     }
 }
 -- testrun/win32/c/states.sngl/main/1 --

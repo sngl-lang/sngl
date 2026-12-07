@@ -42,7 +42,7 @@ func testAnEmptyMountBuilds(t test.Test, c page) {
     t.assert(c.count == 3)
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/app.sngl/page/1 --

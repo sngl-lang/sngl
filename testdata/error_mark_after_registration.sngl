@@ -39,6 +39,6 @@ var entry = Entry{n=1} // ERROR(check) "which a program can name but not build"
 
 var pair = Pair() // ERROR(check) "cannot be used: functions returning multiple values"
 
-ui.window {
+ui.app {
     ui.text(value=string(entry.n + pair))
 }

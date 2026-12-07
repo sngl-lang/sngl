@@ -66,7 +66,7 @@ component frame(n int, label list[component(depth int) node]) node {
     }
 }
 
-window {
+app {
     var depth = 3
 
     frame(n=depth) {
@@ -92,7 +92,7 @@ component frame(n int, main component node) node {
     }
 }
 
-window {
+app {
     var depth = 1
 
     frame(n=depth) {
@@ -115,7 +115,7 @@ component card(start int, main component node, extra ...component node) node {
     }
 }
 
-window {
+app {
     var items = [1, 2]
 
     for var i = items {
@@ -152,7 +152,7 @@ component site(layout component(content component node) node) node {
     }
 }
 
-window {
+app {
     var depth = 1
 
     site {
@@ -182,7 +182,7 @@ component frame(n int, content ...component node) node {
     }
 }
 
-window {
+app {
     frame(n=2) {
         text(value="top")
     }

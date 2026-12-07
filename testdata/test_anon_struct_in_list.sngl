@@ -27,6 +27,6 @@ func testAnonListElem(t Test, c main) {
     t.assert(c.items[2].name == "c")
 }
 
-window {
+app {
     main
 }

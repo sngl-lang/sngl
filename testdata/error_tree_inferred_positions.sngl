@@ -1,5 +1,5 @@
 // Every position that holds nodes waits for the fixed point, and this is one
-// error per position: the root of a file, a window, a boundary, and a named
+// error per position: the root of a file, an app, a boundary, and a named
 // slot's population. Each names a component declared *below* it whose family
 // its body settles, so a check asked where it is written finds no family and
 // passes -- and `checkTreeMembership` returns on no family in silence, which
@@ -14,8 +14,8 @@ component holder(art option[component d.shape], content ...component) ui.node {
     content
 }
 
-ui.window {
-    blob() // ERROR(check) "expected node component in window, got blob"
+ui.app {
+    blob() // ERROR(check) "expected node component in app, got blob"
 
     boundary(@error(e) {}) {
         widget()

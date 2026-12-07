@@ -484,7 +484,7 @@ func testChain(t Test, c main) {
     }
 }
 
-window {
+app {
     main
 }
 -- unused.sngl --
@@ -518,7 +518,7 @@ func testChain(t Test, c main) {
     }
 }
 
-window {
+app {
     main
 }
 -- ret.sngl --
@@ -557,7 +557,7 @@ func testChain(t Test, c main) {
     }
 }
 
-window {
+app {
     main
 }
 -- same.sngl --
@@ -591,7 +591,7 @@ func testSame(t Test, c main) {
     t.assert(c.t.value == "main")
 }
 
-window {
+app {
     main
 }
 -- method.sngl --
@@ -629,7 +629,7 @@ func testOutOfBlock(t Test, c main) {
     t.assert(c.total == 0)
 }
 
-window {
+app {
     main
 }
 -- slotrec.sngl --
@@ -672,7 +672,7 @@ func testSlot(t Test, c main) {
     }
 }
 
-window {
+app {
     main
 }
 -- twoway.sngl --
@@ -707,7 +707,7 @@ func testTwoWay(t Test, c main) {
     }
 }
 
-window {
+app {
     main
 }
 -- alias.sngl --
@@ -734,7 +734,7 @@ func testAlias(t Test, c main) {
     t.assert(v == null)
 }
 
-window {
+app {
     main
 }
 -- list.sngl --
@@ -761,7 +761,7 @@ func testList(t Test, c main) {
     t.assert(ts.length() == 3)
 }
 
-window {
+app {
     main
 }
 -- unused2.sngl --
@@ -801,7 +801,7 @@ func testChain(t Test, c main) {
     }
 }
 
-window {
+app {
     main
 }
 -- alias3.sngl --
@@ -828,7 +828,7 @@ func testLoop(t Test, c main) {
     }
 }
 
-window {
+app {
     main
 }
 -- fp.sngl --
@@ -861,7 +861,7 @@ func testArg(t Test, c main) {
     t.assert(c.took)
 }
 
-window {
+app {
     main
 }
 -- ret2.sngl --
@@ -912,7 +912,7 @@ func testChain(t Test, c main) {
     }
 }
 
-window {
+app {
     main
 }
 -- lat.sngl --
@@ -948,7 +948,7 @@ func testLat(t Test, c main) {
     t.assert(c.last == 3)
 }
 
-window {
+app {
     main
 }
 -- method2.sngl --
@@ -994,7 +994,7 @@ func testC(t Test, c main) {
     t.assert(c.b.twice() == 6)
 }
 
-window {
+app {
     main
 }
 -- kret.sngl --
@@ -1054,7 +1054,7 @@ func testKt(t Test, c main) {
     t.assert(c.n == 4)
 }
 
-window {
+app {
     main
 }
 -- unused3.sngl --
@@ -1102,7 +1102,7 @@ func testDecided(t Test, c main) {
     }
 }
 
-window {
+app {
     main
 }
 -- branches.sngl --
@@ -1138,7 +1138,7 @@ func testElseLoop(t Test, c main) {
     }
 }
 
-window {
+app {
     main
 }
 -- order.sngl --
@@ -1163,7 +1163,7 @@ func testOrder(t Test, c main) {
     t.assert(c.show() && v == null)
 }
 
-window {
+app {
     main
 }
 -- unused4.sngl --
@@ -1203,7 +1203,7 @@ func testChain(t Test, c main) {
     }
 }
 
-window {
+app {
     main
 }
 -- ternary.sngl --
@@ -1229,7 +1229,7 @@ func testTernary(t Test, c main) {
     t.assert(c.pick ? c.show() : v == null)
 }
 
-window {
+app {
     main
 }
 -- condloop.sngl --
@@ -1255,7 +1255,7 @@ func testCond(t Test, c main) {
     t.assert(k == 2)
 }
 
-window {
+app {
     main
 }
 -- literal.sngl --
@@ -1280,7 +1280,7 @@ func testLambda(t Test, c main) {
     t.assert(v == null)
 }
 
-window {
+app {
     main
 }
 -- headless.sngl --
@@ -1304,7 +1304,7 @@ func testLoop(t test.Test, c box) {
     }
 }
 
-ui.window(title="x") {
+ui.app(title="x") {
     box()
 }
 -- testrun/android/kotlin/branches.sngl/main/1 --

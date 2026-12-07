@@ -67,7 +67,7 @@ component Card(children ...component) s.node {
     }
 }
 
-s.window {
+s.app {
 }
 -- window.sngl --
 import html "sngl:platform/html"
@@ -94,7 +94,7 @@ component main s.node {
     s.text(value="tick")
 }
 
-s.window {
+s.app {
     main
 }
 -- boundary.sngl --
@@ -106,7 +106,7 @@ component main s.node {
     }
 }
 
-s.window {
+s.app {
     main
 }
 -- widgets/lib.sngl --

@@ -36,6 +36,6 @@ func testStateGoesWithTheBranch(t test.Test, c branch) {
     t.assert(log == ["left at 1", "left at 0"])
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     branch
 }

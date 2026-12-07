@@ -19,7 +19,7 @@ struct Pkg {
     name string
 }
 
-ui.window {
+ui.app {
     nav.stack {
         nav.page #pattern(href=`/p/{name}`, title="Pattern", params=Pkg{name="x"}) {
             ui.text(value="a pattern page")

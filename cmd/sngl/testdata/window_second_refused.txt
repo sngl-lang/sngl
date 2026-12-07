@@ -78,6 +78,6 @@ for var name = names {
 -- one.sngl --
 import ui "sngl:ui"
 
-ui.window #main(title="Main") {
+ui.app(title="Main") {
     ui.text(value="one")
 }

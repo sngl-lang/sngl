@@ -98,7 +98,7 @@ func testACacheOfQueriesKeepsEachAnswer(t test.Test, c many) {
     t.assert(c.lengths.failures["bad"] == "no")
 }
 
-ui.window {
+ui.app {
     one()
     many()
 }

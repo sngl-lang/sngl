@@ -6,5 +6,5 @@ func test() {
     var x = add(z=1, b=2) // ERROR(check) "unknown parameter"
 }
 
-window {
+app {
 }

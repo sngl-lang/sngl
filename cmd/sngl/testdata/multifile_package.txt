@@ -39,7 +39,7 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 -- pkg/types.sngl --
@@ -88,7 +88,7 @@ component main node {
     gfx.Panel
 }
 
-window {
+app {
     main
 }
 -- leak/gfx/parts.sngl --
@@ -122,7 +122,7 @@ component main node {
     text(value=user.describe(op))
 }
 
-window {
+app {
     main
 }
 -- twice/shared/shared.sngl --
@@ -148,7 +148,7 @@ component main node {
     text(value=outer.label())
 }
 
-window {
+app {
     main
 }
 -- nested/outer/outer.sngl --

@@ -109,13 +109,15 @@ func testEachCallCatchesItsOwnRaise(t Test, c main) {
     t.assert(c.after == "hfdok")
 }
 
-window {
+app {
     main
 }
 
 c.binary #cgtk4 {
     gtk4.app {
-        window {}
+        window {
+            main
+        }
     }
 }
 -- boundary.sngl --
@@ -157,13 +159,15 @@ func testBoundaryAndLambdaCatch(t Test, c main) {
     t.assert(c.after == "l")
 }
 
-window {
+app {
     main
 }
 
 c.binary #cgtk4 {
     gtk4.app {
-        window {}
+        window {
+            main
+        }
     }
 }
 -- return.sngl --
@@ -212,13 +216,15 @@ func testReturnEndsOnlyTheHandler(t Test, c main) {
     t.assert(c.after == "cr")
 }
 
-window {
+app {
     main
 }
 
 c.binary #cgtk4 {
     gtk4.app {
-        window {}
+        window {
+            main
+        }
     }
 }
 -- testrun/fyne/go/boundary.sngl/main/1 --

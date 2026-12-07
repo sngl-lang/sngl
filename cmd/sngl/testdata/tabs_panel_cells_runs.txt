@@ -69,13 +69,15 @@ func testACardInAPanelIsItsCopy(t test.Test, c shelf) {
     t.assert(c.c[0].len.value == "grape 5")
 }
 
-ui.window {
+ui.app {
     shelf()
 }
 
 c.binary #cgtk4 {
     gtk4.app {
-        ui.window {}
+        ui.window {
+            shelf()
+        }
     }
 }
 -- testrun/android/kotlin/app.sngl/shelf/1 --

@@ -47,7 +47,7 @@ struct rowAttrs {
     dataRole string = "row"
 }
 
-window {
+app {
     attrs(label="hi", dataRole="row", dataIndex7="3")
     // A name the wildcard covers reaches the component it belongs to, and
     // arrives in the prop `into` named.

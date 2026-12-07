@@ -9,5 +9,5 @@ func bare() string {
     return // ERROR(check) "missing return value: the function returns string"
 }
 
-window {
+app {
 }

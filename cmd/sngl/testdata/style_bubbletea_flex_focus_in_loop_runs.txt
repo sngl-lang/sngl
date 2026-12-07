@@ -35,7 +35,7 @@ func testShown(t test.Test, c row) {
     t.snapshot("shown")
 }
 
-ui.window {
+ui.app {
     row
 }
 -- shown.sngl --
@@ -56,7 +56,7 @@ func testShown(t test.Test, c row) {
     t.snapshot("shown")
 }
 
-ui.window {
+ui.app {
     row
 }
 -- testrun/bubbletea/go/app.sngl/row/1 --

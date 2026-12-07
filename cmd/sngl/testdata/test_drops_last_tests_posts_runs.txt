@@ -73,7 +73,7 @@ func testBTheNextTestWaitsForItsOwnAnswerAlone(t test.Test, c page) {
     t.assert(c.answer != null && c.answer == "one")
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/fyne/go/app.sngl/page/1 --

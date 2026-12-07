@@ -6,6 +6,6 @@
 import "sngl:platform/html"
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     html.div(innerTxt="x") // ERROR(check) "unknown prop \"innerTxt\" on component element"
 }

@@ -37,7 +37,7 @@ struct Pkg {
     name string
 }
 
-ui.window(title="Pattern") {
+ui.app(title="Pattern") {
     nav.stack #pages {
         nav.page #home(href="/", title="Home") {
         }
@@ -54,7 +54,7 @@ struct Pkg {
     kind string
 }
 
-ui.window(title="Unnamed") {
+ui.app(title="Unnamed") {
     nav.stack #pages {
         nav.page #home(href="/", title="Home") {
         }
@@ -74,7 +74,7 @@ struct ById {
     id string
 }
 
-ui.window(title="Conflict") {
+ui.app(title="Conflict") {
     nav.stack #pages {
         nav.page #a(href=`/p/{name}`, title="A", params=ByName{}) {
         }
@@ -86,7 +86,7 @@ ui.window(title="Conflict") {
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
 
-ui.window(title="Same") {
+ui.app(title="Same") {
     nav.stack #pages {
         nav.page #a(href="/about", title="A") {
         }
@@ -98,7 +98,7 @@ ui.window(title="Same") {
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
 
-ui.window(title="Two") {
+ui.app(title="Two") {
     ui.vbox {
         ui.text(value="x")
         nav.stack #left {
@@ -118,7 +118,7 @@ import ui "sngl:ui"
 
 var shown = true
 
-ui.window(title="If") {
+ui.app(title="If") {
     ui.vbox {
         if shown {
             nav.stack #pages {

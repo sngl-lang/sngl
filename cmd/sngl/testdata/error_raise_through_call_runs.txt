@@ -144,7 +144,7 @@ func testNoRaiseCompletes(t Test, c noRaise) {
     t.assert(c.problem == "none")
 }
 
-window {
+app {
     throughCalls()
     direct()
     perCall()

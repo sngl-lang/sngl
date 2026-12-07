@@ -87,7 +87,7 @@ func testButton(t Test, c main) {
     t.assert(c.clicks == 2)
 }
 
-window {
+app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --

@@ -84,7 +84,7 @@ component main ui.node {
     }
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     main()
 }
 
@@ -94,7 +94,9 @@ func testFlex(t test.Test, c main) {
 
 c.binary #cgtk4 {
     gtk4.app {
-        ui.window {}
+        ui.window(title="t") {
+            main()
+        }
     }
 }
 -- pictures.sngl --
@@ -126,13 +128,15 @@ func testPictures(t test.Test, c pictures) {
     t.snapshot("pictures")
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     pictures()
 }
 
 c.binary #cgtk4 {
     gtk4.app {
-        ui.window {}
+        ui.window(title="t") {
+            pictures()
+        }
     }
 }
 -- testrun/gtk4/c/flex.sngl/main/1 --

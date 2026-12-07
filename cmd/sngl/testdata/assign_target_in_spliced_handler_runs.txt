@@ -50,7 +50,7 @@ func testEachCopyWritesItsOwnKey(t test.Test, c pair) {
     t.assert(written.length() == 2)
 }
 
-ui.window {
+ui.app {
     pair
 }
 -- testrun/bubbletea/go/app.sngl/pair/1 --

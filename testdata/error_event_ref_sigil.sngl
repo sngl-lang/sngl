@@ -11,5 +11,5 @@ component card(@bump) node {
     button(text="x")
 }
 
-window {
+app {
 }

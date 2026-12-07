@@ -4,7 +4,7 @@
 import d "sngl:ui/draw"
 import ui "sngl:ui"
 
-ui.window(title="mixed") {
+ui.app(title="mixed") {
     boundary(@error(e) {}) {
         ui.text(value="body")
 

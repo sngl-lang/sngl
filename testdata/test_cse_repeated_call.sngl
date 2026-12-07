@@ -38,5 +38,5 @@ func testDifferentArgumentsStayDifferent(t Test) {
     t.assert(mixed(1, 4) == 13)
 }
 
-ui.window {
+ui.app {
 }

@@ -82,7 +82,7 @@ component main ui.node {
     }
 }
 
-ui.window {
+ui.app {
     main()
 }
 
@@ -105,7 +105,9 @@ func testARenderReplacesTheCopies(t test.Test, c main) {
 
 c.binary #cwin32 {
     win32.app {
-        ui.window {}
+        ui.window {
+            main()
+        }
     }
 }
 -- top.sngl --
@@ -172,13 +174,15 @@ func testOneCopyAfterTheLoopRendersAgain(t Test, c main) {
     t.assert(c.log == "c=y")
 }
 
-window {
+app {
     main
 }
 
 c.binary #cwin32 {
     win32.app {
-        window {}
+        window {
+            main
+        }
     }
 }
 -- nested.sngl --
@@ -233,13 +237,15 @@ func testOneCopyOfALoopInANestedComponent(t Test, c main) {
     t.assert(c.b.hits == 10)
 }
 
-window {
+app {
     main
 }
 
 c.binary #cwin32 {
     win32.app {
-        window {}
+        window {
+            main
+        }
     }
 }
 -- seq.sngl --
@@ -274,13 +280,15 @@ func testHeldAndPassed(t test.Test, c main) {
     t.assert(c.log == "6 9 10 9 15")
 }
 
-ui.window {
+ui.app {
     main()
 }
 
 c.binary #cwin32 {
     win32.app {
-        ui.window {}
+        ui.window {
+            main()
+        }
     }
 }
 -- methods.sngl --
@@ -307,7 +315,7 @@ component main ui.node {
     }
 }
 
-ui.window {
+ui.app {
     main()
 }
 
@@ -317,7 +325,9 @@ func testAMethodReadsItsCopy(t test.Test, c main) {
 
 c.binary #cwin32 {
     win32.app {
-        ui.window {}
+        ui.window {
+            main()
+        }
     }
 }
 -- testrun/win32/c/app.sngl/main/1 --

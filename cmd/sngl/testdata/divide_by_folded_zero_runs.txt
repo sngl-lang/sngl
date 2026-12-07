@@ -28,7 +28,7 @@ func testModuloByZero(t test.Test, c page) {
     t.assert(n == 0)
 }
 
-ui.window {
+ui.app {
     page
 }
 -- testrun/bubbletea/go/main.sngl/page/1 --

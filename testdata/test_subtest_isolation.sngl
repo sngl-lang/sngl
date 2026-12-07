@@ -38,6 +38,6 @@ func testConstIsNotAssignable(t Test, c main) {
     t.assert(c.LIMIT == 5)
 }
 
-window {
+app {
     main
 }

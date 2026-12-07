@@ -95,7 +95,7 @@ func testADurationOverANumberIsADuration(t Test, c main) {
     t.assert(c.halved == 125)
 }
 
-ui.window {
+ui.app {
     main
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --

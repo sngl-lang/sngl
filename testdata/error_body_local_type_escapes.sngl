@@ -21,6 +21,6 @@ component main node {
     text(value="${outside()}")
 }
 
-window {
+app {
     main
 }

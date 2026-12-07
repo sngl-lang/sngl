@@ -94,7 +94,7 @@ func testADurationDisplaysInMilliseconds(t Test, c main) {
     t.assert(c.sOver == "1100ms")
 }
 
-ui.window {
+ui.app {
     main
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --

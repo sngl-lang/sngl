@@ -47,7 +47,7 @@ func testUntypedArm(t test.Test) {
     t.assert(shareOrInt(null) == 1.0)
 }
 
-ui.window {
+ui.app {
     ui.text(value="{shareOr(held)}")
 }
 -- testrun/android/kotlin/app.sngl/_/1 --

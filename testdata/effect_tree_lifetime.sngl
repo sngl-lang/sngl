@@ -47,6 +47,6 @@ func testBranchReturningMountsAgain(t Test, c main) {
     t.assert(c.out.value == "in,out,in")
 }
 
-window {
+app {
     main
 }

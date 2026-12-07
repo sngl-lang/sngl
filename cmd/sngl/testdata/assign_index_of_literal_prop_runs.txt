@@ -46,7 +46,7 @@ func testTheWriteIsKeyedByTheArgument(t test.Test, c holder) {
     t.assert(names.get("b/x", "") == "B x")
 }
 
-ui.window {
+ui.app {
     holder
 }
 -- testrun/android/kotlin/app.sngl/holder/1 --

@@ -8,6 +8,6 @@ component main node { // ERROR(check) "redeclared in this file"
     text(value="second")
 }
 
-window {
+app {
     main
 }

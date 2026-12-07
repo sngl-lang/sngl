@@ -45,7 +45,7 @@ func testEveryLiteralSpellingSurvivesTheHelper(t Test, c main) {
     t.assert(c.shown != "")
 }
 
-ui.window {
+ui.app {
     main
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --

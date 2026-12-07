@@ -45,6 +45,6 @@ if shown {
     }
 }
 
-ui.window(title="Always") {
+ui.app(title="Always") {
     ui.text(value="always")
 }

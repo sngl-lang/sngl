@@ -32,7 +32,7 @@ import md "sngl:ui/markup/md"
 
 const src = "# Live\n\n```sngl mode=island\nvar n = 0\n```\n"
 
-ui.window(title="t") {
+ui.app(title="t") {
     md.document(source=src)
 }
 -- view.sngl --
@@ -41,7 +41,7 @@ import md "sngl:ui/markup/md"
 
 const src = "# View\n\n```sngl mode=view\nvar n = 0\n```\n"
 
-ui.window(title="t") {
+ui.app(title="t") {
     md.document(source=src)
 }
 
@@ -51,7 +51,7 @@ import md "sngl:ui/markup/md"
 
 var draft = "# hi"
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.button(text="edit", @click { draft = "# bye" })
     md.document(source=draft)
 }
@@ -67,7 +67,7 @@ struct Doc {
 
 const docs = [Doc{href="/a.html", body="# A"}, Doc{href="/b.html", body="# B"}]
 
-ui.window(title=pages.current.title) {
+ui.app(title=pages.current.title) {
     nav.stack #pages {
         for var d = docs {
             nav.page(href=d.href, title=d.href) {

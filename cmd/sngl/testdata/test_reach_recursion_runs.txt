@@ -110,7 +110,7 @@ func testRecursion(t Test, c main) {
     }
 }
 
-window {
+app {
     main
 }
 -- counters.sngl --
@@ -165,7 +165,7 @@ func testRecursion(t Test, c main) {
     t.assert(c.last == 9)
 }
 
-window {
+app {
     main
 }
 -- buttons.sngl --
@@ -222,7 +222,7 @@ func testRecursion(t Test, c main) {
     }
 }
 
-window {
+app {
     main
 }
 -- testrun/android/kotlin/buttons.sngl/main/1 --

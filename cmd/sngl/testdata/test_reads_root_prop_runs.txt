@@ -40,7 +40,7 @@ func testReadsProps(t Test, c counter) {
     t.assert(c.hits == 4)
 }
 
-ui.window {
+ui.app {
     counter(inc=3, start=1)
 }
 -- testrun/android/kotlin/app.sngl/counter/1 --

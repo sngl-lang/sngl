@@ -37,7 +37,7 @@ const component list(items list[string], const row component(item string) ui.nod
 
 var count = 0
 
-ui.window {
+ui.app {
     badge(label="new", n=count, items=["a", "b"])
     list(items=["x"]) {
         component row(item) {

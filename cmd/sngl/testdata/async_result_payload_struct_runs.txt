@@ -74,7 +74,7 @@ func testA(t test.Test, c page) {
     t.assert(true)
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- handed.sngl --
@@ -102,7 +102,7 @@ func testB(t test.Test, c page) {
     t.wait(func() => c.v != null, 5000)
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- returned.sngl --
@@ -134,7 +134,7 @@ func testE(t test.Test, c page) {
     t.wait(func() => c.v != null, 5000)
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/handed.sngl/page/1 --

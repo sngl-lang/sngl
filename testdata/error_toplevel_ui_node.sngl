@@ -10,5 +10,5 @@ import ui "sngl:ui"
 
 ui.text(value="top level") // ERROR(check) "expected root component at the root of a file, got text"
 
-ui.window {
+ui.app {
 }

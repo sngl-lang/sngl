@@ -159,13 +159,17 @@ app {
 
 c.binary #cgtk4 {
     gtk4.app {
-        window {}
+        window {
+            main
+        }
     }
 }
 
 c.binary #cwin32 {
     win32.app {
-        window {}
+        window {
+            main
+        }
     }
 }
 -- testrun/android/kotlin/app.sngl/main/1 --

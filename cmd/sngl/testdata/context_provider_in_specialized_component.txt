@@ -24,6 +24,6 @@ component rows(items list[string]) ui.node {
     }
 }
 
-ui.window #home(title="t") {
+ui.app(title="t") {
     rows(items=["a", "b"])
 }

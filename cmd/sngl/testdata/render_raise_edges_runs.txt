@@ -216,7 +216,7 @@ func testRaisedAgain(t Test, c again) {
     t.assert(c.t.value == "")
 }
 
-ui.window {
+ui.app {
     rows
 }
 -- testrun/android/kotlin/app.sngl/across/1 --

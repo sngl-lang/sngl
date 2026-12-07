@@ -48,7 +48,7 @@ component Badge[html.platform](value) {
     html.span(textContent="html " + value)
 }
 
-window #w(title="t") {
+app(title="t") {
     Badge(value="x")
 }
 
@@ -68,9 +68,9 @@ component Badge[go.language](value) {
     text(value="b" + value)
 }
 
-window #w(title="t") {
+app(title="t") {
     Badge(value="x")
 }
 -- testrun/gobuild/out_hg/1 --
-sha256:bc5a5c2d6f7d8cf378bf2b332e5c199a
+sha256:de4afa29b78776453a792f93adde41c6
 {}

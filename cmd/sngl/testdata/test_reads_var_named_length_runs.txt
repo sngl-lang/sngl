@@ -32,7 +32,7 @@ func testReadsLength(t Test, c box) {
     t.assert(c.out.value == "3")
 }
 
-window {
+app {
     box
 }
 -- testrun/bubbletea/go/app.sngl/box/1 --

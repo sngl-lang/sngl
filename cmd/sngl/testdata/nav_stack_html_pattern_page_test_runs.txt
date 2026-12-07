@@ -68,7 +68,7 @@ func testTheToneReachesThePage(t test.Test, c site) {
     t.assert(c.items != null && c.items.heading.value == "items!")
 }
 
-ui.window {
+ui.app {
     site()
 }
 -- last.sngl --
@@ -120,7 +120,7 @@ func testTheToneReachesThePage(t test.Test, c site) {
     t.assert(c.items != null && c.items.heading.value == "items!")
 }
 
-ui.window {
+ui.app {
     site()
 }
 -- testrun/html/none/app.sngl/site/1 --

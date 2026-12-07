@@ -2,5 +2,5 @@ import . "sngl:ui"
 
 foobar // ERROR(check) "unknown component \"foobar\"" //@ diag("unknown component")
 
-window {
+app {
 }

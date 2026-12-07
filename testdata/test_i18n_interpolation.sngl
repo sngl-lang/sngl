@@ -30,5 +30,5 @@ func testInterpolation(t Test, c i18nInterp) {
     t.assert(c.sum == "1 + 2 = 3")
 }
 
-window {
+app {
 }

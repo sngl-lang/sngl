@@ -45,7 +45,7 @@ func testThroughThis(t Test, c counter) {
     t.assert(c.hits == 3)
 }
 
-ui.window {
+ui.app {
     counter()
 }
 -- testrun/android/kotlin/app.sngl/counter/1 --

@@ -87,7 +87,7 @@ func testZeroVar(t test.Test) {
     t.assert(p.inner.tone == Tone.calm)
 }
 
-ui.window {
+ui.app {
     ui.text(value="{held.x}")
 }
 -- testrun/android/kotlin/app.sngl/_/1 --

@@ -64,7 +64,7 @@ func testOneWayValueIsWhereItStarts(t Test, c main) {
     t.assert(c.seen == "start true")
 }
 
-window {
+app {
     main
 }
 -- refs.sngl --
@@ -100,7 +100,7 @@ func testEachRowKeepsItsOwn(t Test, c main) {
     t.assert(c.row[1].checked == true)
 }
 
-window {
+app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --

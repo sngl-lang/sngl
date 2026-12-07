@@ -65,7 +65,7 @@ func testCopiesApart(t test.Test, c page) {
     t.assert(c.r[2].b.text == "a#1:0")
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- tilde.sngl --
@@ -93,7 +93,7 @@ func testCopiesApart(t test.Test, c page) {
     t.assert(c.r[2].b.text == "a~1:0")
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/hash.sngl/page/1 --

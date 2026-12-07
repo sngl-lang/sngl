@@ -13,6 +13,6 @@ component main ui.node {
     ui.text(value="x")
 }
 
-ui.window {
+ui.app {
     main
 }

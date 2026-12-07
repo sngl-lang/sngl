@@ -140,13 +140,15 @@ func testEveryPanelMountsWithTheTabs(t test.Test, c panels) {
     t.assert(mounts == 1)
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     panels
 }
 
 c.binary #cgtk4 {
     gtk4.app {
-        ui.window {}
+        ui.window(title="t") {
+            panels
+        }
     }
 }
 -- shown.sngl --

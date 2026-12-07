@@ -21,7 +21,7 @@ component branching[F any](label string) F {
     }
 }
 
-ui.window {
+ui.app {
     logger(label="x")
     branching(label="y")
 }

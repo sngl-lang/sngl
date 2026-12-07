@@ -208,13 +208,15 @@ func testWorkRunsOnTheLoop(t test.Test, c main) {
     t.assert(c.log == "posted")
 }
 
-ui.window {
+ui.app {
     main()
 }
 
 c.binary #cwin32 {
     win32.app {
-        ui.window {}
+        ui.window {
+            main()
+        }
     }
 }
 -- empty.sngl --
@@ -231,7 +233,7 @@ component main ui.node {
     }
 }
 
-ui.window {
+ui.app {
     main()
 }
 
@@ -242,7 +244,9 @@ func testAnEmptyHandlerIsTriggered(t test.Test, c main) {
 
 c.binary #cwin32 {
     win32.app {
-        ui.window {}
+        ui.window {
+            main()
+        }
     }
 }
 -- rect.sngl --
@@ -262,7 +266,7 @@ component main ui.node {
     ui.text("{width(right)}")
 }
 
-ui.window(title="x") {
+ui.app(title="x") {
     main()
 }
 
@@ -272,7 +276,9 @@ func testARectOfTheProgramsOwn(t test.Test, c main) {
 
 c.binary #cwin32 {
     win32.app {
-        ui.window {}
+        ui.window(title="x") {
+            main()
+        }
     }
 }
 -- ref.sngl --
@@ -285,7 +291,7 @@ func width() int {
     return r.right
 }
 
-ui.window(title="x") {
+ui.app(title="x") {
     ui.text("{width()}")
 }
 
@@ -311,7 +317,7 @@ func testARefCallFillsItsStruct(t test.Test, c shown) {
     t.assert(width() >= 0)
 }
 
-ui.window(title="x") {
+ui.app(title="x") {
     shown()
 }
 -- store.sngl --
@@ -330,7 +336,7 @@ func grow() string {
     return "z"
 }
 
-ui.window {
+ui.app {
     ui.text("{held.length()}")
 }
 
@@ -341,7 +347,9 @@ func testAWriteLandsAfterTheGrowth(t test.Test) {
 
 c.binary #cwin32 {
     win32.app {
-        ui.window {}
+        ui.window {
+            ui.text("{held.length()}")
+        }
     }
 }
 -- callback.sngl --
@@ -356,7 +364,7 @@ c.link(include="calls.h", sources=["calls.c", "calls.h"])
 #[c.native("sngl_int")]
 func withInt(#[c.type("int_cb")] #[macro.retains] f func(i int), #[c.context] data c.pointer)
 
-ui.window {
+ui.app {
     ui.text("t")
 }
 
@@ -370,7 +378,9 @@ func testAWriteFromACallbackOutlivesIt(t test.Test) {
 
 c.binary #cwin32 {
     win32.app {
-        ui.window {}
+        ui.window {
+            ui.text("t")
+        }
     }
 }
 -- retained.sngl --
@@ -398,7 +408,7 @@ func arm() {
     })
 }
 
-ui.window {
+ui.app {
     ui.button(text="arm", @click { arm() })
 }
 
@@ -411,7 +421,9 @@ func testAKeptClosureWritesTheLocalItOutlived(t test.Test) {
 
 c.binary #cwin32 {
     win32.app {
-        ui.window {}
+        ui.window {
+            ui.button(text="arm", @click { arm() })
+        }
     }
 }
 -- calls.h --
@@ -498,7 +510,7 @@ sha256:b9dfcf785e482a4d6188a2eb7fbbeaf6
   ]
 }
 -- testrun/win32/c/callback.sngl/_/1 --
-sha256:2481762e7caf5c947f86a94781d01b41
+sha256:c7bab56b7ffd18b521ec18f90205ddb6
 {
   "results": [
     {
@@ -528,7 +540,7 @@ sha256:8af78e257622a95de5a8249c931d8bd6
   ]
 }
 -- testrun/win32/c/retained.sngl/_/1 --
-sha256:2ff82a5faa7edc1ac8a73715a98b2504
+sha256:ca97180e92e8448d18e8bce3337d98b8
 {
   "results": [
     {
@@ -538,7 +550,7 @@ sha256:2ff82a5faa7edc1ac8a73715a98b2504
   ]
 }
 -- testrun/win32/c/store.sngl/_/1 --
-sha256:04b47fded553ab4db6063b383055bab5
+sha256:1ce80a80e76fce9bab1410bd6f18b765
 {
   "results": [
     {

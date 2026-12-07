@@ -24,6 +24,6 @@ func intoNumber(parent int, child ui.node) {}
 #[gen.protocol(append)] // ERROR(check) "#[gen.protocol(append)] declares the #[intrinsic] component it adds to, and box is not one"
 func intoBox(parent box, child ui.node) {}
 
-ui.window {
+ui.app {
     box()
 }

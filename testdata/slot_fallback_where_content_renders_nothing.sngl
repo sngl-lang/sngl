@@ -45,6 +45,6 @@ func testTheContentReplacesItWhenItRenders(t Test, c main) {
     t.snapshot("shown")
 }
 
-window {
+app {
     main
 }

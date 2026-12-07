@@ -24,7 +24,7 @@ import ui "sngl:ui"
 import g "greet:after"
 import "./greet"
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value=g.message)
 }
 -- after/greet/greet.sngl --
@@ -37,7 +37,7 @@ gen.scheme(name="greet", @generate(out, importPath) {
 import ui "sngl:ui"
 import g "greet:files"
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value=g.message)
 }
 -- files/b.sngl --
@@ -53,7 +53,7 @@ import ui "sngl:ui"
 import g "greet:lib"
 import "./shared"
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value=g.message)
 }
 -- lib/shared/shared.sngl --

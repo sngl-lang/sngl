@@ -57,7 +57,7 @@ func testContinueMeansTheBodyRan(t Test, c box) {
     t.assert(c.note == "2!")
 }
 
-window {
+app {
 }
 -- testrun/bubbletea/go/app.sngl/box/1 --
 sha256:8f8a57b8b08e035efecadffdc1f1aad9

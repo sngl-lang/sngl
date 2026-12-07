@@ -27,6 +27,6 @@ func testEachCopyTicksAtItsOwnPeriod(t Test, c row) {
     t.assert(c.fast == 50)
 }
 
-window {
+app {
     row
 }

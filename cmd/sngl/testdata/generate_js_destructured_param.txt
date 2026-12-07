@@ -12,7 +12,7 @@ stderr 'lib.area cannot be used: parameter "arg0": inline object types not suppo
 import lib "js:./lib"
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     ui.text(value=string(lib.area(arg0={w=2, h=3})))
 }
 -- lib/index.ts --

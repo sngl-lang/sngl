@@ -15,5 +15,5 @@ func g(xs list[int]) int { // ERROR(check) "missing return"
     }
 }
 
-window {
+app {
 }

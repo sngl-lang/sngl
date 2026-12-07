@@ -21,6 +21,6 @@ func testNestedAnon(t Test, c main) {
     t.assert(c.nested.label == "hi")
 }
 
-window {
+app {
     main
 }

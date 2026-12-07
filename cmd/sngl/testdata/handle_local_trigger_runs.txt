@@ -49,7 +49,7 @@ func testAButtonUnderAnIfIsClicked(t test.Test, c page) {
     t.assert(c.clicks == 1)
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/app.sngl/page/1 --

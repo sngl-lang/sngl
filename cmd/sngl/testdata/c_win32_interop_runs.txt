@@ -144,7 +144,7 @@ func _proc(h api.HWND, msg api.UINT, w api.WPARAM, l api.LPARAM) api.LRESULT {
     return _defProc(h, msg, w, l)
 }
 
-ui.window(title="interop") {
+ui.app(title="interop") {
     ui.text("interop")
 }
 
@@ -204,7 +204,9 @@ func testAnItemsTextCrossesInItsStruct(t test.Test) {
 
 c.binary #cwin32 {
     win32.app {
-        ui.window {}
+        ui.window(title="interop") {
+            ui.text("interop")
+        }
     }
 }
 -- interop.h --
@@ -319,7 +321,7 @@ const char *interop_item_text(HWND list, int i) {
 }
 
 -- testrun/win32/c/app.sngl/_/1 --
-sha256:7ae8d96ace9f0703297a4b5ab9fb1255
+sha256:3b55502d656af63de7846d65e0377f68
 {
   "results": [
     {
@@ -353,7 +355,7 @@ sha256:7ae8d96ace9f0703297a4b5ab9fb1255
   ]
 }
 -- testrun/win32/c/app.sngl/_/2 --
-sha256:866f7c95e9af5740b67831f1be1bc410
+sha256:b3178618c613c9f9dd1ffed81e7a89e9
 {
   "results": [
     {

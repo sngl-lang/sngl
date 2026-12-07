@@ -53,6 +53,6 @@ func testChangingOneFieldIsANewLifetime(t Test, c main) {
     t.assert(c.out.value == "m,u,m")
 }
 
-window {
+app {
     main
 }

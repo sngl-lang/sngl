@@ -46,7 +46,7 @@ component main node {
     text(value="Count: {count}")
 }
 
-window {
+app {
     main
 }
 -- bad.sngl --
@@ -54,7 +54,7 @@ import . "sngl:ui"
 
 not valid sngl
 
-window {
+app {
 }
 -- empty/.gitkeep --
 -- myapp/app.sngl --
@@ -65,7 +65,7 @@ component main node {
     Counter(initial=count)
 }
 
-window {
+app {
     main
 }
 -- myapp/counter.sngl --

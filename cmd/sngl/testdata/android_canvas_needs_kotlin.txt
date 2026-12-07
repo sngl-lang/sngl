@@ -25,7 +25,7 @@ exists plain/golib/golib.go
 import ui "sngl:ui"
 import draw "sngl:ui/draw"
 
-ui.window {
+ui.app {
     draw.canvas(width=40px, height=20px) {
         draw.rect(x=0.0, y=0.0, w=8.0, h=4.0, style=draw.Style{fill=color{r=255}})
     }
@@ -35,6 +35,6 @@ import ui "sngl:ui"
 
 func label() string { return "hi" }
 
-ui.window {
+ui.app {
     ui.text(value=label())
 }

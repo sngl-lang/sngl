@@ -41,6 +41,6 @@ component shows(n int, label string, format func(int) string) ui.node {
     ui.text(value="{plain.n} {viaFormat.n} {viaTags.n} {size} {first.n}")
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     shows(n=1, label="a", format=func(i int) => "{i}")
 }

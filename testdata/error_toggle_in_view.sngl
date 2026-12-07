@@ -11,6 +11,6 @@ component main node {
     text(value="{flag}")
 }
 
-window {
+app {
     main
 }

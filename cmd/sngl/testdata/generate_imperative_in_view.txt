@@ -24,7 +24,7 @@ component main node {
     text(value="hi")
 }
 
-window {
+app {
     main
 }
 -- assign.sngl --
@@ -38,7 +38,7 @@ component main node {
     text(value="{n}")
 }
 
-window {
+app {
     main
 }
 -- effect.sngl --
@@ -54,6 +54,6 @@ component main node {
     text(value="{n}")
 }
 
-window {
+app {
     main
 }

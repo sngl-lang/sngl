@@ -52,7 +52,7 @@ func testAssertFirst(t test.Test, c box) {
     t.assert(c.saved == 1)
 }
 
-ui.window {
+ui.app {
     box()
 }
 -- testrun/android/kotlin/app.sngl/box/1 --

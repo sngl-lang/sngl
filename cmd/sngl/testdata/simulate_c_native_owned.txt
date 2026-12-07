@@ -142,7 +142,7 @@ func testRetainedArgumentReplaced(t test.Test, c sized) {
     t.assert(c.size == 3)
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     shows
 }
 

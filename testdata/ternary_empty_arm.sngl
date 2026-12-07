@@ -16,6 +16,6 @@ func testAnEmptyArmTakesTheOthersType(t test.Test) {
     t.assert(none(null).length() == 0 && none(4)[0] == 4)
 }
 
-ui.window {
+ui.app {
     page
 }

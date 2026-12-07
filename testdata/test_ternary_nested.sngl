@@ -25,6 +25,6 @@ func testTernaryDeep(t Test, c main) {
     t.assert(c.deep == "cMax")
 }
 
-window {
+app {
     main
 }

@@ -47,6 +47,6 @@ func testTheEmptyStructIsAValue(t Test, c main) {
     t.assert(c.total == 6)
 }
 
-window {
+app {
     main
 }

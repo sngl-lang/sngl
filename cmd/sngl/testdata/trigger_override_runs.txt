@@ -126,7 +126,7 @@ func testATriggerRaisesTheEventThroughItsOverride(t test.Test, c main) {
     t.assert(c.shown.value == "3")
 }
 
-ui.window {
+ui.app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --

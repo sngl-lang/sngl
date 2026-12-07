@@ -35,5 +35,5 @@ func testSubtestsGetSnapshots(t Test, c state) {
     })
 }
 
-window {
+app {
 }

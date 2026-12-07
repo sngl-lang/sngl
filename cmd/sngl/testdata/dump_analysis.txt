@@ -43,6 +43,6 @@ component main node {
     button(text="go", @click { count = count + 1 })
 }
 
-window {
+app {
     main
 }

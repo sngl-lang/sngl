@@ -58,7 +58,7 @@ func testATimerReadsItsCopysVariableAfterTheListChanges(t Test, c main) {
     t.assert(!c.seen.contains(1))
 }
 
-ui.window {
+ui.app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --

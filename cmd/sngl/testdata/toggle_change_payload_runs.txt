@@ -88,7 +88,7 @@ func testToggleCarriesChecked(t Test, c main) {
     t.assert(c.lit == false)
 }
 
-window {
+app {
     main
 }
 -- canvas.sngl --
@@ -113,7 +113,7 @@ func testClickCounts(t Test, c main) {
     t.assert(c.hits == 2)
 }
 
-window {
+app {
     main
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --

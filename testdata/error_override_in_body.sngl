@@ -19,6 +19,6 @@ component main ui.node {
     dial(value=0)
 }
 
-ui.window {
+ui.app {
     main
 }

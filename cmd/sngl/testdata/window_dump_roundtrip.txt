@@ -51,7 +51,7 @@ struct PageParams {
     id string
 }
 
-window(title=pages.current.title) {
+app(title=pages.current.title) {
     nav.stack #pages {
         nav.page #user(href=`/u/{id}`, title="User", params=PageParams{}) {
             component content(v) {

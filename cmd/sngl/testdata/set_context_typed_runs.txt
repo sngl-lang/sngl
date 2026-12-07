@@ -42,7 +42,7 @@ func testSetStruct(t Test, c main) {
     t.assert(c.probe() == "1:red")
 }
 
-window {
+app {
     main
 }
 -- testrun/bubbletea/go/setctx.sngl/main/1 --

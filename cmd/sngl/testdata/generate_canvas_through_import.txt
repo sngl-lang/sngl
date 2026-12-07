@@ -22,7 +22,7 @@ component main node {
     g.Chart()
 }
 
-window {
+app {
     main
 }
 -- geom/g.sngl --

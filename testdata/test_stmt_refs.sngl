@@ -29,6 +29,6 @@ component main node {
     text(value=string(count))
 }
 
-window {
+app {
     main
 }

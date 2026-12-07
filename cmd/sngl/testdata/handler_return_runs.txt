@@ -47,7 +47,7 @@ func testReturnInALoop(t test.Test, c counter) {
     t.wait(func() => c.count.value == "3", 2000)
 }
 
-ui.window {
+ui.app {
     counter
 }
 -- testrun/bubbletea/go/app.sngl/counter/1 --

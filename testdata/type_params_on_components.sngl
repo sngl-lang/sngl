@@ -116,6 +116,6 @@ func testAGenericComponentHoldsStateOfItsOwnParameter(t Test, c stateful) {
     t.assert(c.h.held.value == "7")
 }
 
-window {
+app {
     main
 }

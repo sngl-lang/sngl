@@ -15,7 +15,7 @@ import . "sngl:ui"
 component main node {
 }
 
-window {
+app {
     main
 }
 -- unformatted.sngl --
@@ -25,7 +25,7 @@ component   main node {
     var   x   =   0
 }
 
-window {
+app {
     main
 }
 -- expected.sngl --
@@ -35,6 +35,6 @@ component main node {
     var x = 0
 }
 
-window {
+app {
     main
 }

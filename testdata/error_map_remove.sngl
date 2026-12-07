@@ -22,5 +22,5 @@ func misuse() {
     }
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
 }

@@ -17,6 +17,6 @@ func testClampMalformedRange(t Test, c main) {
     t.assert(int.clamp(99, 0, 10) == 10)
 }
 
-window {
+app {
     main
 }

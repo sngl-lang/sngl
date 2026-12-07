@@ -18,6 +18,6 @@ func testBodyMethodShadowsPackageVar(t test.Test, c page) {
     t.assert(c.line.value == "kept kept")
 }
 
-ui.window {
+ui.app {
     page()
 }

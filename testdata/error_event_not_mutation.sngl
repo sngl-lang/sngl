@@ -6,6 +6,6 @@ component main node {
     button(text="click", @click { count }) // ERROR(check) "must be a statement"
 }
 
-window {
+app {
     main
 }

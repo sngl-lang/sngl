@@ -13,6 +13,6 @@ component main node {
     Counter(label="Clicks")
 }
 
-window {
+app {
     main
 }

@@ -29,6 +29,6 @@ component main node {
     text(value=string(n))
 }
 
-uipkg.window {
+uipkg.app {
     main
 }

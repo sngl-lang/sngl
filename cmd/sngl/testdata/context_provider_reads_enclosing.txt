@@ -37,7 +37,7 @@ func testAccumulates(t Test, c probe) {
     t.assert(c.two.value == "2")
 }
 
-window {
+app {
 }
 -- plain.sngl --
 import . "sngl:ui"
@@ -57,5 +57,5 @@ func testProviderApplies(t Test, c probe) {
     t.assert(c.outer.value == "light")
 }
 
-window {
+app {
 }

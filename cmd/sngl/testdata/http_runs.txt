@@ -271,20 +271,26 @@ func testAdapterSpreadsItsKey(t Test, c adapter) {
     t.assert(c.q.value == "k=a&n=2")
 }
 
-window {
+app {
     panel
     adapter
 }
 
 c.binary #cgtk4 {
     gtk4.app {
-        window {}
+        window {
+            panel
+            adapter
+        }
     }
 }
 
 c.binary #cwin32 {
     win32.app {
-        window {}
+        window {
+            panel
+            adapter
+        }
     }
 }
 -- testrun/android/kotlin/app.sngl/_/1 --
@@ -462,7 +468,7 @@ sha256:cca0734815716d7478d1cd05d0e7bd7e
   ]
 }
 -- testrun/gtk4/c/app.sngl/_/1 --
-sha256:9b1671fcd8d09b35d6b4474edd2f86bc
+sha256:1d91c8737e6f9f8f33fcde0913ee1c44
 {
   "results": [
     {
@@ -636,7 +642,7 @@ sha256:e4e0bc7505e6b32c78d8f0747914f0a3
   ]
 }
 -- testrun/win32/c/app.sngl/_/1 --
-sha256:894a70e30e0ca233d4b6dd37318b1a1b
+sha256:861a10817fce6784a9361c297127ca49
 {
   "results": [
     {

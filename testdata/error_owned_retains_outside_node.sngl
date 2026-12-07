@@ -33,7 +33,7 @@ func testOutside(t test.Test) {
     show(open(2)) // ERROR(check) "parameter f of show retains the file it is handed"
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
 }
 
 c.link(include="view.h")

@@ -42,7 +42,7 @@ struct ByID {
     id string
 }
 
-ui.window(title=pages.current.title) {
+ui.app(title=pages.current.title) {
     nav.stack #pages {
         nav.page #byName(href=`/p/{name}`, title="By name", params=ByName{}) {
             component content(p) {
@@ -68,7 +68,7 @@ struct B {
     b string
 }
 
-ui.window(title=pages.current.title) {
+ui.app(title=pages.current.title) {
     nav.stack #pages {
         nav.page #home(href="/", title="Home") {
             ui.text(value="home")
@@ -93,7 +93,7 @@ struct A {
     a string
 }
 
-ui.window(title=pages.current.title) {
+ui.app(title=pages.current.title) {
     nav.stack #pages {
         nav.page #home(href="/", title="Home") {
             ui.text(value="home")

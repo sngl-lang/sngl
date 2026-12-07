@@ -81,19 +81,23 @@ func testAConditionFiltersToo(t test.Test, c names) {
     t.assert(c.many != null)
 }
 
-ui.window {
+ui.app {
     names()
 }
 
 c.binary #cgtk4 {
     gtk4.app {
-        ui.window {}
+        ui.window {
+            names()
+        }
     }
 }
 
 c.binary #cwin32 {
     win32.app {
-        ui.window {}
+        ui.window {
+            names()
+        }
     }
 }
 -- testrun/android/kotlin/app.sngl/names/1 --

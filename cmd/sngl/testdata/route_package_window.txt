@@ -64,7 +64,7 @@ struct PageParams {
 
 var hits = 0
 
-window(title=pages.current.title) {
+app(title=pages.current.title) {
     nav.stack #pages {
         nav.page #page(href=`/p/{pkg}`, title="t", params=PageParams{}) {
             component content(v) {
@@ -82,5 +82,5 @@ window(title=pages.current.title) {
     }
 }
 -- testrun/gobuild/.../1 --
-sha256:9b4ebc08f170312f1a6770b88f4927e8
+sha256:65e5d83250388b6299d081ab2f651476
 {}

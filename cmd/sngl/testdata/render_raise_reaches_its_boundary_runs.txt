@@ -161,19 +161,23 @@ func testTheFallbackStands(t Test, c fallback) {
     t.assert(c.content == null)
 }
 
-ui.window {
+ui.app {
     split
 }
 
 c.binary #cgtk4 {
     gtk4.app {
-        ui.window {}
+        ui.window {
+            split
+        }
     }
 }
 
 c.binary #cwin32 {
     win32.app {
-        ui.window {}
+        ui.window {
+            split
+        }
     }
 }
 -- card.sngl --
@@ -211,13 +215,15 @@ func testAHandlerUpdatesANodeUnderItsBoundary(t Test, c cards) {
     t.assert(c.card[0].shown.value == "a0")
 }
 
-ui.window {
+ui.app {
     cards
 }
 
 c.binary #cwin32 {
     win32.app {
-        ui.window {}
+        ui.window {
+            cards
+        }
     }
 }
 -- testrun/android/kotlin/app.sngl/fallback/1 --

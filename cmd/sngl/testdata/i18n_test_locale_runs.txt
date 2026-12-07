@@ -73,7 +73,7 @@ component plain ui.node {
     inner #inner
 }
 
-ui.window {
+ui.app {
     greeting()
 }
 
@@ -102,13 +102,17 @@ func testAWordOfAnInstanceInFrench(t test.Test, c plain) {
 
 c.binary #cgtk4 {
     gtk4.app {
-        ui.window {}
+        ui.window {
+            greeting()
+        }
     }
 }
 
 c.binary #cwin32 {
     win32.app {
-        ui.window {}
+        ui.window {
+            greeting()
+        }
     }
 }
 -- i18n.manifest.json --

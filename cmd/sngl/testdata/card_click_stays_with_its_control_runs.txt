@@ -53,7 +53,7 @@ func testTheCardsClickIsTheCards(t Test, c cardWithButton) {
     t.assert(c.buttonClicks == 0)
 }
 
-ui.window {
+ui.app {
     cardWithButton
 }
 -- testrun/android/kotlin/app.sngl/cardWithButton/1 --

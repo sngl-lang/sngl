@@ -164,7 +164,7 @@ component main node {
     text(value="x")
 }
 
-window {
+app {
     main
 }
 -- private_method.sngl --
@@ -177,7 +177,7 @@ component main node {
     text(value="x")
 }
 
-window {
+app {
     main
 }
 -- exported_ok.sngl --
@@ -192,7 +192,7 @@ component main node {
     text(value="x")
 }
 
-window {
+app {
     main
 }
 -- own_package.sngl --
@@ -210,7 +210,7 @@ component main node {
     text(value="x")
 }
 
-window {
+app {
     main
 }
 -- redeclared.sngl --
@@ -224,7 +224,7 @@ component main node {
     text(value="x")
 }
 
-window {
+app {
     main
 }
 -- dup_alias.sngl --
@@ -236,7 +236,7 @@ component main node {
     text(value="x")
 }
 
-window {
+app {
     main
 }
 -- decl_vs_alias.sngl --
@@ -251,7 +251,7 @@ component main node {
     text(value="y")
 }
 
-window {
+app {
     main
 }
 -- shadows_dot.sngl --
@@ -265,7 +265,7 @@ component main node {
     text(value="mine")
 }
 
-window {
+app {
     main
 }
 -- shadows_builtin.sngl --
@@ -278,7 +278,7 @@ component main node {
     text(value=f())
 }
 
-window {
+app {
     main
 }
 -- shadowers/lib.sngl --
@@ -302,7 +302,7 @@ component main node {
     text(value=f())
 }
 
-window {
+app {
     main
 }
 -- shadows_builtin_generic.sngl --
@@ -315,7 +315,7 @@ component main node {
     text(value="x")
 }
 
-window {
+app {
     main
 }
 -- pa/lib.sngl --
@@ -355,7 +355,7 @@ component main node {
     text(value=Greet())
 }
 
-window {
+app {
     main
 }
 -- dup_dot_const.sngl --
@@ -367,7 +367,7 @@ component main node {
     text(value="{LIMIT}")
 }
 
-window {
+app {
     main
 }
 -- dup_const.sngl --
@@ -380,7 +380,7 @@ component main node {
     text(value="x")
 }
 
-window {
+app {
     main
 }
 -- dup_component_var.sngl --
@@ -392,7 +392,7 @@ component main node {
     text(value="x")
 }
 
-window {
+app {
     main
 }
 -- dup_loop_var.sngl --
@@ -405,7 +405,7 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 -- restate_import.sngl --
@@ -417,7 +417,7 @@ component main node {
     text(value="x")
 }
 
-window {
+app {
     main
 }
 -- ambiguous_alias.sngl --
@@ -429,7 +429,7 @@ component main node {
     text(value="x")
 }
 
-window {
+app {
     main
 }
 -- boxes/lib.sngl --
@@ -451,7 +451,7 @@ import b "boxes"
 
 func f() => b.Box{v = 1, _hidden = 2}.v
 
-window {
+app {
 }
 -- private_enum_member.sngl --
 import . "sngl:ui"
@@ -459,7 +459,7 @@ import b "boxes"
 
 func f() => b.Mode._B
 
-window {
+app {
 }
 -- private_enum_bare.sngl --
 import . "sngl:ui"
@@ -467,7 +467,7 @@ import b "boxes"
 
 var m b.Mode = _B
 
-window {
+app {
 }
 -- private_field_call.sngl --
 import . "sngl:ui"
@@ -475,7 +475,7 @@ import b "boxes"
 
 func f(x b.Box) => x._run()
 
-window {
+app {
 }
 -- unknown_field.sngl --
 import . "sngl:ui"
@@ -483,7 +483,7 @@ import b "boxes"
 
 func f() => b.Box{nope = 1}.v
 
-window {
+app {
 }
 -- private_same_package.sngl --
 import . "sngl:ui"
@@ -505,7 +505,7 @@ component main node {
     text(value="x")
 }
 
-window {
+app {
     main
 }
 -- shadows_true.sngl --
@@ -517,7 +517,7 @@ component main node {
     text(value="{true}")
 }
 
-window {
+app {
     main
 }
 -- shadows_null.sngl --
@@ -529,7 +529,7 @@ component main node {
     text(value=null)
 }
 
-window {
+app {
     main
 }
 -- shadow_platform.sngl --

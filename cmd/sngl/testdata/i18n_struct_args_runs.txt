@@ -70,19 +70,23 @@ func testTranslated(t Test, c Greeter) {
     t.assert(c.translated() == "Hi Bo")
 }
 
-window {
+app {
     Greeter
 }
 
 c.binary #cgtk4 {
     gtk4.app {
-        window {}
+        window {
+            Greeter
+        }
     }
 }
 
 c.binary #cwin32 {
     win32.app {
-        window {}
+        window {
+            Greeter
+        }
     }
 }
 -- testrun/bubbletea/go/app.sngl/Greeter/1 --

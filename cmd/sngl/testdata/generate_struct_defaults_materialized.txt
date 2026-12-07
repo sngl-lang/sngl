@@ -25,7 +25,7 @@ component main node {
     text(value="{p.x}{c.hex()}")
 }
 
-window {
+app {
     main
 }
 -- bt.sngl --

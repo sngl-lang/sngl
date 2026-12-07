@@ -90,7 +90,7 @@ func testRepaints(t test.Test, c main) {
     t.snapshot("after")
 }
 
-ui.window {
+ui.app {
     main
 }
 -- testrun/fyne/go/app.sngl/main/1 --

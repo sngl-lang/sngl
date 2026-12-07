@@ -5,6 +5,6 @@ component main node {
     widgets._helper() // ERROR(check) "unexported"
 }
 
-window {
+app {
     main
 }

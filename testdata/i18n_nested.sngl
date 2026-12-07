@@ -19,5 +19,5 @@ var msg2 = $"{count, plural,
     other{# replies}
 }"
 
-window {
+app {
 }

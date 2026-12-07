@@ -76,7 +76,7 @@ component tapper(onTap func(), decorate func(s string) string) node {
 // The state is the window's, so the emitted Kotlin names it as written: a
 // component the window renders is inlined into it with its vars renamed per
 // instance, and every assertion below reads a var by name.
-window {
+app {
     var label = ""
     var notes = ""
     var flag = false

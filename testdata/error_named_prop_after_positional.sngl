@@ -8,6 +8,6 @@ component main node {
     Card(title="Hi", "oops") // ERROR(check) "positional argument after named"
 }
 
-window {
+app {
     main
 }
