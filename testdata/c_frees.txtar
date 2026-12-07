@@ -13,7 +13,7 @@ and no NULL handed to one.
 targets bubbletea
 
 -- app.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 import go "sngl:language/go"
 import test "sngl:test"
 import ui "sngl:ui"

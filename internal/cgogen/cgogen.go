@@ -124,7 +124,7 @@ type gen struct {
 	// shimmed are the wrapped declarations cgo cannot call as they are
 	// (ir.CalledCShimmed), whose C functions the preamble defines.
 	shimmed []*ir.Func
-	// held says a wrapper takes or answers a value C holds (sngl:x/c's
+	// held says a wrapper takes or answers a value C holds (sngl:language/c's
 	// held), which the package registers as it does a callback's closure.
 	held bool
 }

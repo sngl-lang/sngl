@@ -1,4 +1,4 @@
-A Go program calling C through purego hands C a held value (sngl:x/c's
+A Go program calling C through purego hands C a held value (sngl:language/c's
 held) as the uintptr pkg/go/cload's Hold answers, which finds a copy in
 cbind's registry, and the release as the one C function cload makes for
 every held value; a result written `option[c.held[T]]` finds it again
@@ -11,7 +11,7 @@ g_object_unref lets go of what is left. The test runs it.
 deny out/go/bubbletea/model.go `import "C"` -- no cgo
 
 -- app.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 import test "sngl:test"
 import ui "sngl:ui"
 

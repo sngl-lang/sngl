@@ -88,7 +88,7 @@ sha256:aff7f03255da45ba0e40017c04db243b
   ]
 }
 -- testrun/gtk4/c/app.sngl/panes/1 --
-sha256:3a1d109e39ba679e88dea51d29a71bec
+sha256:0a7c2d6c03537f809f1db7b078914086
 {
   "results": [
     {

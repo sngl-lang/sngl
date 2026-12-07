@@ -7,7 +7,7 @@ targets bubbletea
 
 -- app.sngl --
 import ui "sngl:ui"
-import c "sngl:x/c"
+import c "sngl:language/c"
 import go "sngl:language/go"
 import macro "sngl:macro"
 import test "sngl:test"

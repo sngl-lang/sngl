@@ -7,7 +7,7 @@ import (
 	"duckfam.us/sngl/ir"
 )
 
-// passCMarshal converts each argument of a C call through the sngl:x/c
+// passCMarshal converts each argument of a C call through the sngl:language/c
 // conversion its parameter's type names: `showText(ctx, s)` becomes
 // `showText(ctx, c.cstring(s))`. A parameter of any other type -- an opaque
 // handle, a typedef'd enum -- is handed over as it is. See design/ownership.md.
@@ -279,7 +279,7 @@ func (m *cMarshal) call(c *ir.Call) error {
 	}
 	for i, p := range fn.Params {
 		// A held value crosses as the pointer to the copy the translator
-		// keeps, whatever T is (sngl:x/c's held).
+		// keeps, whatever T is (sngl:language/c's held).
 		if arg := &c.Args[off+i]; p.CAlias.IsCHeld() {
 			if !isCConvert(arg.Value) {
 				arg.Value = &ir.CConvert{Kind: ir.CConvertHeld, To: &ir.CType{Name: "void", Ptr: 1}, Operand: arg.Value, Type: p.Type}
@@ -325,7 +325,7 @@ func (m *cMarshal) call(c *ir.Call) error {
 		m.index(fn.Pkg)
 		conv := m.conv[kind]
 		if conv == nil {
-			return fmt.Errorf("C function %q takes a %s, and no package it or the program imports declares #[builtin(%q)], which sngl:x/c does", fn.Foreign.Name, p.Type, string(kind))
+			return fmt.Errorf("C function %q takes a %s, and no package it or the program imports declares #[builtin(%q)], which sngl:language/c does", fn.Foreign.Name, p.Type, string(kind))
 		}
 		arg := &c.Args[off+i]
 		// Converted already: a body CMarshal rewrote in place and a pass then
@@ -424,7 +424,7 @@ func (m *cMarshal) aliasArg(fn *ir.Func, p *ir.Param, arg *ir.CallArg) error {
 		m.index(fn.Pkg)
 		conv := m.conv[ir.BuiltinCBool]
 		if conv == nil {
-			return fmt.Errorf("C function %q takes a %s, a bool, and no package it or the program imports declares #[builtin(%q)], which sngl:x/c does", fn.Foreign.Name, a.Name, string(ir.BuiltinCBool))
+			return fmt.Errorf("C function %q takes a %s, a bool, and no package it or the program imports declares #[builtin(%q)], which sngl:language/c does", fn.Foreign.Name, a.Name, string(ir.BuiltinCBool))
 		}
 		v = convertArg(m.pkg, conv, v)
 	}

@@ -62,7 +62,7 @@ func TestBuildKeepsItsTargetsOverrides(t *testing.T) {
 // rewriting types in place goes no further into it than the clone does,
 // since the package behind it is the checked one.
 func TestCloneSharesACParametersAlias(t *testing.T) {
-	lib := &Package{Path: "sngl:x/c", Library: true}
+	lib := &Package{Path: "sngl:language/c", Library: true}
 	ints := &Type{Kind: TypeList, Elems: []*Type{TypInt}}
 	lib.Vars = []*Var{{Name: "held", Type: ints}}
 	a := &Alias{Name: "UINT", Pkg: lib, Type: TypInt, C: &CType{Name: "UINT"}}

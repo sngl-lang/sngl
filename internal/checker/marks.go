@@ -556,7 +556,7 @@ func MacroIsImplemented(pkg, name string) bool {
 // macroImportHint is the import a mark written with an alias nothing imports
 // wanted: the one package declaring a mark of that name the compiler
 // implements whose path is the alias or ends in it, so `c.native` is
-// sngl:x/c and `go.native` sngl:language/go. It is empty where no package or
+// sngl:language/c and `go.native` sngl:language/go. It is empty where no package or
 // more than one does, which a diagnostic says rather than guess.
 func macroImportHint(alias, name string) string {
 	found := ""

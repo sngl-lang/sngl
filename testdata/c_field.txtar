@@ -12,7 +12,7 @@ The test runs it: the thing's message and code read back, its twice doubles
 targets bubbletea
 
 -- app.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 import go "sngl:language/go"
 import test "sngl:test"
 import ui "sngl:ui"

@@ -1612,7 +1612,7 @@ sha256:ef334e891590ddeac3e035e2a15942da
   ]
 }
 -- testrun/gtk4/c/sitecall.sngl/main/1 --
-sha256:6aa254b1e2670e31a34b80f981bfa2c3
+sha256:5e52f66e925ac25c334046a0c2a85add
 {
   "results": [
     {

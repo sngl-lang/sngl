@@ -120,7 +120,7 @@ ui.window(title="t") {
     pictures()
 }
 -- testrun/gtk4/c/flex.sngl/main/1 --
-sha256:b6b5b3c5bf9dd2390a9b721a72cc90c8
+sha256:c8eb8255cfb6acdeb6446cc907a11060
 {
   "results": [
     {
@@ -133,7 +133,7 @@ sha256:b6b5b3c5bf9dd2390a9b721a72cc90c8
   }
 }
 -- testrun/gtk4/c/pictures.sngl/pictures/1 --
-sha256:1984cbcd27c0657d8d2935276f1849b8
+sha256:a13e84d6f12818a26f2dcd8a24840c07
 {
   "results": [
     {

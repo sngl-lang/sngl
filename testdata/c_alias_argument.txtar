@@ -12,7 +12,7 @@ targets bubbletea
 import ui "sngl:ui"
 import go "sngl:language/go"
 import "c:wctype.h"
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 #[c.native("wint_t")]
 struct wint = int

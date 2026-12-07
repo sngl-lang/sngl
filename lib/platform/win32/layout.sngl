@@ -1,5 +1,5 @@
 import ui "sngl:ui"
-import c "sngl:x/c"
+import c "sngl:language/c"
 import api "sngl:platform/win32/api"
 import markup "sngl:ui/markup"
 import go "sngl:language/go"

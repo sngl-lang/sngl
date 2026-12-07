@@ -52,7 +52,7 @@ var puregoScalars = map[string]string{
 // puregoType is the Go type a value of t crosses purego as, alias naming the
 // C type a declaration writes for it, or why it cannot cross.
 //
-// A value C holds (sngl:x/c's held) crosses as the uintptr cload.Hold
+// A value C holds (sngl:language/c's held) crosses as the uintptr cload.Hold
 // answers, which is no address, and a release as the C function
 // cload.Release answers: puregoParamType.
 func puregoType(pkg *ir.Package, t *ir.Type, alias *ir.Alias) (string, error) {

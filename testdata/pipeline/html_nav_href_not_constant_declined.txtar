@@ -1,7 +1,7 @@
 A page is served at its href, so html holds it to a constant; one read from
 state is declined at the page.
 
-declines: main.sngl:14:17: page "__page0"'s href is not a constant
+declines: main.sngl:12:25: page "__page0"'s href is not a constant
 
 -- main.sngl --
 import go "sngl:language/go"

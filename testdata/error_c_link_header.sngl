@@ -1,7 +1,7 @@
 // A c.link's include is what a C #include names: no control character, and
 // not the delimiter that closes it. A NUL in one reached the Go preamble, and
 // gofmt refused main.go.
-import c "sngl:x/c"
+import c "sngl:language/c"
 import ui "sngl:ui"
 
 c.link(include="a\x00.h") // ERROR(check) "a header's name holds no control character"

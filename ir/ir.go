@@ -773,7 +773,7 @@ func ReachedCCallbacks(pkg *Package, skip func(*Func) bool) []*FuncSig {
 }
 
 // ReachesCHeld reports whether a C function ReachedCCallbacks would look at
-// takes or answers a value C holds (sngl:x/c's held), which a translator
+// takes or answers a value C holds (sngl:language/c's held), which a translator
 // registers as it registers a callback's closure.
 func ReachesCHeld(pkg *Package, skip func(*Func) bool) bool {
 	held := false
@@ -1022,11 +1022,11 @@ type Func struct {
 	Return         *Type
 	// ReturnCAlias is the `#[c.native]` alias the return type was written as
 	// (Param.CAlias's rule): what a C function hands back crosses as the C
-	// type the alias spells, or, for sngl:x/c's `held` written as an
+	// type the alias spells, or, for sngl:language/c's `held` written as an
 	// option's element, as the value a held parameter handed C.
 	ReturnCAlias *Alias `json:",omitempty"`
 	// CFrees is the C function freeing the string a C function answers,
-	// sngl:x/c's #[frees]: the call copies the string and hands C's pointer
+	// sngl:language/c's #[frees]: the call copies the string and hands C's pointer
 	// to it, NULL to none. Empty where the string is C's own.
 	CFrees string `json:",omitempty"`
 	Block  []Stmt // type-checked statements (expression bodies become a single Return)
@@ -1999,10 +1999,10 @@ type Param struct {
 	// hands over its function releasing the closure.
 	CRelease bool `json:",omitempty"`
 	// CFuncType is the C function-pointer type a callback or a release
-	// parameter is, sngl:x/c's #[type]: what a language passing a function
+	// parameter is, sngl:language/c's #[type]: what a language passing a function
 	// of its own there casts it to, which its SNGL type does not say.
 	CFuncType *CType `json:",omitempty"`
-	// CStatic marks a callback C calls with no context, sngl:x/c's
+	// CStatic marks a callback C calls with no context, sngl:language/c's
 	// #[static]: the argument names a function of a package, and the
 	// translator hands C a function of its own that calls it.
 	CStatic bool `json:",omitempty"`
@@ -2013,10 +2013,10 @@ type Param struct {
 	CConvention string `json:",omitempty"`
 	// COuts marks a static callback whose result C reads through the
 	// pointers it hands the callback after its arguments, one for each
-	// field of the struct it answers, sngl:x/c's #[outs].
+	// field of the struct it answers, sngl:language/c's #[outs].
 	COuts bool `json:",omitempty"`
 	// CFrees is the C function freeing the string C stores through a
-	// `ref[string]` parameter, sngl:x/c's #[frees]: C is handed a pointer
+	// `ref[string]` parameter, sngl:language/c's #[frees]: C is handed a pointer
 	// to NULL, and what it stored is copied once it returns and freed.
 	CFrees string `json:",omitempty"`
 }

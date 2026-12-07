@@ -1,4 +1,4 @@
-sngl:x/c's `free` gives back a C string `cstring` allocated. cgo's `C.free`
+sngl:language/c's `free` gives back a C string `cstring` allocated. cgo's `C.free`
 takes an `unsafe.Pointer`, which `pointerTo` spells: a qualified native name
 is written as it is, and only a bare one is given the `C.` prefix.
 
@@ -7,7 +7,7 @@ targets bubbletea fyne gtk4
 -- app.sngl --
 import ui "sngl:ui"
 import go "sngl:language/go"
-import c "sngl:x/c"
+import c "sngl:language/c"
 import "c:stdlib.h"
 
 var n = 0

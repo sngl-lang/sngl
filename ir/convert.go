@@ -26,7 +26,7 @@ type converter struct {
 	// spelled bare, and qualifying it with the package would not resolve.
 	dotted map[string]bool
 	// self is the URI of the package converted: its own marks are spelled
-	// bare, as sngl:x/c writes `#[native]`.
+	// bare, as sngl:language/c writes `#[native]`.
 	self string
 }
 

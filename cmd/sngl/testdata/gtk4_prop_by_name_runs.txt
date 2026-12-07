@@ -10,7 +10,7 @@ sngl test --platform=gtk4 --language=go app.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 import gtk "gir:Gtk-4.0"
 import test "sngl:test"
 import ui "sngl:ui"
@@ -1048,7 +1048,7 @@ const char *peek_prop(GtkWidget *w, const char *name) {
 </repository>
 
 -- testrun/gtk4/c/app.sngl/bars/1 --
-sha256:d19f2674cf38f69b75f6d68930955a96
+sha256:fe2345f1925fa6e06cafd0873578ba2e
 {
   "results": [
     {

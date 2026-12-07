@@ -42,7 +42,7 @@ ui.window(title="t") {
     ui.text("x")
 }
 -- nolib.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 import ui "sngl:ui"
 
 c.link(include="math.h", system=true)
@@ -54,7 +54,7 @@ ui.window(title="t") {
     ui.text("{cos(0.0)}")
 }
 -- ref.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 import ui "sngl:ui"
 
 c.link(include="stdlib.h", system=true, library="c")
@@ -72,7 +72,7 @@ ui.window(title="t") {
     ui.text("{f()}")
 }
 -- callback.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 import ui "sngl:ui"
 
 c.link(include="sum.h", system=true, library="sum")
@@ -84,7 +84,7 @@ ui.window(title="t") {
     ui.text("{sum(3, func(i int) => i * 2)}")
 }
 -- frees.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 import ui "sngl:ui"
 
 c.link(include="string.h", system=true, library="c")
@@ -97,7 +97,7 @@ ui.window(title="t") {
     ui.text("{dup("x")}")
 }
 -- field.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 import ui "sngl:ui"
 
 c.link(include="thing.h", system=true, library="thing")
@@ -115,7 +115,7 @@ ui.window(title="t") {
     ui.text("{year(newThing())}")
 }
 -- intptr.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 import ui "sngl:ui"
 
 c.link(include="thing.h", system=true, library="thing")
@@ -127,7 +127,7 @@ ui.window(title="t") {
     ui.text("{send("x")}")
 }
 -- intcast.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 import ui "sngl:ui"
 
 c.link(include="thing.h", system=true, library="thing")

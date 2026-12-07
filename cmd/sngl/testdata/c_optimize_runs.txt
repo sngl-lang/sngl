@@ -77,7 +77,7 @@ stdout 'win/app.exe'
 [toolchain] exists win/app.exe
 
 -- app.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 import test "sngl:test"
 import time "sngl:time"
 import ui "sngl:ui"
@@ -166,27 +166,27 @@ ui.window {
     ui.text(value="small")
 }
 -- testrun/build/gtk4/c/app.sngl/1 --
-sha256:f8d504d81ffe56a5dcd7de40bdcaffc4
+sha256:a7dc08301e06c5974091f47ebde6435a
 {
   "stdout": "app"
 }
 -- testrun/build/gtk4/c/app.sngl/2 --
-sha256:d2e62b4f7fbbcdb410a6526101e43db9
+sha256:1b7b7c9b6da5375222fae21b6dc86604
 {
   "stdout": "app"
 }
 -- testrun/build/gtk4/c/size.sngl/1 --
-sha256:61b3c226b2259edc7ec0cdd4377e84e2
+sha256:de99517aa908b121516601ccc18b9bd7
 {
   "stdout": "app"
 }
 -- testrun/build/win32/c/app.sngl/1 --
-sha256:2b81e133a892a5a91296d85a5bb55b22
+sha256:38c53487461c544bbc17d9e20a34a008
 {
   "stdout": "app.exe"
 }
 -- testrun/gtk4/c/app.sngl/main/release/1 --
-sha256:e16b25c597d8e9607113b61ee7a83f60
+sha256:8876f47e6071b37d505668014d1bd693
 {
   "results": [
     {
@@ -196,22 +196,22 @@ sha256:e16b25c597d8e9607113b61ee7a83f60
   ]
 }
 -- testrun/run/gtk4/c/app.sngl/1 --
-sha256:6148c2f324dc07076e49a2ff65461f1c
+sha256:0ddf2757da4fdfbc9a72f5fbc58392df
 {
   "stdout": "squares 385\n"
 }
 -- testrun/run/gtk4/c/app.sngl/2 --
-sha256:b4381e439593327ad226585573d218cf
+sha256:9705ee662d5b8b8a734ef7ad8e29ef60
 {
   "stdout": "squares 385\n"
 }
 -- testrun/run/gtk4/c/app.sngl/3 --
-sha256:f8d504d81ffe56a5dcd7de40bdcaffc4
+sha256:a7dc08301e06c5974091f47ebde6435a
 {
   "stdout": "squares 385\n"
 }
 -- testrun/run/gtk4/c/app.sngl/4 --
-sha256:52c2c781b958790d7dd262df4285e1e9
+sha256:f777fb1dd980dda78e23d2f790c1c96c
 {
   "stdout": "squares 385\n"
 }

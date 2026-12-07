@@ -4,7 +4,7 @@
 // context, and the callback's parameters and result are values C has a type
 // for.
 import macro "sngl:macro"
-import c "sngl:x/c"
+import c "sngl:language/c"
 import go "sngl:language/go"
 
 c.link(include="calls.h")

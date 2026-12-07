@@ -9,6 +9,7 @@ import (
 	"duckfam.us/sngl/internal/checker"
 	"duckfam.us/sngl/internal/lower"
 	"duckfam.us/sngl/internal/parser"
+	"duckfam.us/sngl/internal/testtargets"
 	"duckfam.us/sngl/ir"
 )
 
@@ -31,8 +32,12 @@ func extStubConfig(t *testing.T, source string) *checker.Config {
 	if err != nil {
 		t.Fatalf("extstub parse: %v", err)
 	}
+	// The languages are the registered ones: a stub that calls C imports
+	// sngl:language/c, which is a language's package.
+	langs, _ := testtargets.Targets()
 	return &checker.Config{
 		IsMain:     true,
+		Languages:  langs,
 		Platforms:  []ir.Platform{extStubPlatform{}},
 		LibSources: map[string][]*ast.Document{"platform/extstub": {doc, targetNodeDoc(t, "platform/extstub")}},
 	}

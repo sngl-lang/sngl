@@ -164,11 +164,11 @@ const (
 	// the target's build-tree node and read from there by the command.
 	BuiltinGenRun   BuiltinKind = "genRun"
 	BuiltinGenBuild BuiltinKind = "genBuild"
-	// CLink is `sngl:x/c`'s `link`: a header and the flags a C preamble
+	// CLink is `sngl:language/c`'s `link`: a header and the flags a C preamble
 	// includes for the package's `#[c.native]` declarations. Read into
 	// Package.CLinks rather than rendered.
 	BuiltinCLink BuiltinKind = "cLink"
-	// CString, CInt, CDouble and CBool are `sngl:x/c`'s conversions of a
+	// CString, CInt, CDouble and CBool are `sngl:language/c`'s conversions of a
 	// SNGL value into the C type a C function's parameter takes. They mark
 	// functions: lower.CMarshal wraps each argument of a C call in the one
 	// its parameter's type names.
@@ -176,7 +176,7 @@ const (
 	BuiltinCInt    BuiltinKind = "cInt"
 	BuiltinCDouble BuiltinKind = "cDouble"
 	BuiltinCBool   BuiltinKind = "cBool"
-	// CHeld is `sngl:x/c`'s `held`: an alias of its one type parameter, a
+	// CHeld is `sngl:language/c`'s `held`: an alias of its one type parameter, a
 	// SNGL value a C function holds as a `void *` and hands back. It marks
 	// the alias, which a C function's parameter or result written with it
 	// records (Param.CAlias, Func.ReturnCAlias).

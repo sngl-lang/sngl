@@ -1,4 +1,4 @@
-A value C holds, through sngl:x/c's held: a parameter written `c.held[T]`
+A value C holds, through sngl:language/c's held: a parameter written `c.held[T]`
 hands C the context a closure's crossing would, finding a copy of the value
 in cbind's registry until C calls the release the `#[c.release]` parameter
 is handed, and a result written `option[c.held[T]]` finds it again, null
@@ -13,7 +13,7 @@ targets bubbletea
 
 -- app.sngl --
 import ui "sngl:ui"
-import c "sngl:x/c"
+import c "sngl:language/c"
 import go "sngl:language/go"
 import test "sngl:test"
 

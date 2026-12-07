@@ -13,7 +13,7 @@ targets bubbletea
 import ui "sngl:ui"
 import go "sngl:language/go"
 import "c:time.h"
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 #[c.native("time_t")]
 #[go.native("time", "time.Duration")]

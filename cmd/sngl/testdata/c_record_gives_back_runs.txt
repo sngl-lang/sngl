@@ -41,7 +41,7 @@ sngl test --platform=win32 --language=c closure.sngl
 stdout 'ok +2 tests, 0 failures'
 
 -- app.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 import test "sngl:test"
 import ui "sngl:ui"
 
@@ -85,7 +85,7 @@ ui.window(title="t") {
     rows
 }
 -- anchor.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 import test "sngl:test"
 import ui "sngl:ui"
 
@@ -173,7 +173,7 @@ int64_t labels_alive(void) {
     return alive;
 }
 -- closure.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 import test "sngl:test"
 import ui "sngl:ui"
 
@@ -232,7 +232,7 @@ ui.window(title="t") {
     rows
 }
 -- testrun/gtk4/c/anchor.sngl/rows/1 --
-sha256:019eef0d030f27568d906d5eb47d55d7
+sha256:ead5555351258aa9b08470ac605c5568
 {
   "results": [
     {
@@ -242,7 +242,7 @@ sha256:019eef0d030f27568d906d5eb47d55d7
   ]
 }
 -- testrun/gtk4/c/app.sngl/rows/1 --
-sha256:7390d070d1527d70702131c0a35d95d1
+sha256:49c864d1430a43bf5c0485d33f9c59f3
 {
   "results": [
     {
@@ -252,7 +252,7 @@ sha256:7390d070d1527d70702131c0a35d95d1
   ]
 }
 -- testrun/gtk4/c/closure.sngl/rows/1 --
-sha256:1435fd177db1fb9f49ad119bf33732eb
+sha256:23c3a497fe7c439fd5716b59dace3d31
 {
   "results": [
     {

@@ -6,7 +6,7 @@ declines: c: calling t_get, which takes a ref and
 
 -- main.sngl --
 import ui "sngl:ui"
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 output {
     c {

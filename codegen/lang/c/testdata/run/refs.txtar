@@ -9,7 +9,7 @@ way. A call answering a value as well hands back both, and a struct handed
 by value beside a ref crosses as it does in any call.
 
 -- app.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 c.link(include="stdio.h", system=true)
 

@@ -12,7 +12,7 @@ deny out/go/bubbletea/model.go `import "C"` -- no cgo
 deny out/go/bubbletea/sngl_purego.go `import "C"` -- nor where the functions are bound
 
 -- app.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 import test "sngl:test"
 import ui "sngl:ui"
 

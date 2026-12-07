@@ -246,7 +246,7 @@ void split_swap(split_pair *p) {
 	p->hi = lo;
 }
 -- mathx/mathx.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 c.link(include="split.h", sources=["split.c", "split.h"])
 

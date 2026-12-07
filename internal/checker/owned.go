@@ -132,14 +132,14 @@ func markTransfer(m *mark, t ir.Transfer, name string) error {
 
 // funcParamMarks are the marks a declared function's parameter may carry.
 var funcParamMarks = map[markKey]bool{
-	{"macro", "retains"}: true,
-	{"macro", "moves"}:   true,
-	{"x/c", "context"}:   true,
-	{"x/c", "release"}:   true,
-	{"x/c", "type"}:      true,
-	{"x/c", "static"}:    true,
-	{"x/c", "outs"}:      true,
-	{"x/c", "frees"}:     true,
+	{"macro", "retains"}:      true,
+	{"macro", "moves"}:        true,
+	{"language/c", "context"}: true,
+	{"language/c", "release"}: true,
+	{"language/c", "type"}:    true,
+	{"language/c", "static"}:  true,
+	{"language/c", "outs"}:    true,
+	{"language/c", "frees"}:   true,
 }
 
 // applyFuncParamMarks runs the marks written on a declared function's
@@ -268,7 +268,7 @@ func isStateRead(sym ir.Symbol) bool {
 	return false
 }
 
-// markCContext implements sngl:x/c's #[context]: the parameter is the
+// markCContext implements sngl:language/c's #[context]: the parameter is the
 // `void *` a C function hands back to its callback, which the translator
 // passes and no caller does. checkCCallbacks judges the function once its
 // own marks say whether it is C's.
@@ -276,14 +276,14 @@ func markCContext(m *mark) error {
 	return markCompilerPassed(m, "context", func(p *ir.Param) { p.CContext = true })
 }
 
-// markCRelease implements sngl:x/c's #[release]: the parameter takes the
+// markCRelease implements sngl:language/c's #[release]: the parameter takes the
 // function C calls with the context once it is done with the callback,
 // which the translator passes.
 func markCRelease(m *mark) error {
 	return markCompilerPassed(m, "release", func(p *ir.Param) { p.CRelease = true })
 }
 
-// markCStatic implements sngl:x/c's #[static]: the parameter is a callback
+// markCStatic implements sngl:language/c's #[static]: the parameter is a callback
 // C calls with no context, so its argument names a function of a package.
 // checkCCallbacks judges the function and checkCStaticArgs each call.
 //
@@ -297,13 +297,13 @@ func markCStatic(m *mark) error {
 	return markCallbackParam(m, "static", func(p *ir.Param) { p.CStatic, p.CConvention = true, conv })
 }
 
-// markCOuts implements sngl:x/c's #[outs]: C reads the callback's result
+// markCOuts implements sngl:language/c's #[outs]: C reads the callback's result
 // through the pointers it hands it after its arguments.
 func markCOuts(m *mark) error {
 	return markCallbackParam(m, "outs", func(p *ir.Param) { p.COuts = true })
 }
 
-// markCFrees implements sngl:x/c's #[frees]: the string a C function
+// markCFrees implements sngl:language/c's #[frees]: the string a C function
 // answers, or stores through its `ref[string]` parameter, is handed over,
 // and the named C function frees it once the call has copied it.
 // checkCFrees judges what it marks once the function's own marks say
@@ -346,7 +346,7 @@ func markCallbackParam(m *mark, name string, set func(*ir.Param)) error {
 	return nil
 }
 
-// markCType implements sngl:x/c's #[type]: the C function-pointer type a
+// markCType implements sngl:language/c's #[type]: the C function-pointer type a
 // callback or a release parameter of a #[c.native] function is, or the
 // pointer typedef a held parameter is.
 func markCType(m *mark) error {

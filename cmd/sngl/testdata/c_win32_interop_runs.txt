@@ -41,7 +41,7 @@ stdout 'ok +7 tests, 0 failures'
 
 -- app.sngl --
 import api "sngl:platform/win32/api"
-import c "sngl:x/c"
+import c "sngl:language/c"
 import test "sngl:test"
 import ui "sngl:ui"
 
@@ -312,7 +312,7 @@ const char *interop_item_text(HWND list, int i) {
 }
 
 -- testrun/win32/c/app.sngl/_/1 --
-sha256:f2882bf0a3afadb7cf32c978e4e38925
+sha256:3b55502d656af63de7846d65e0377f68
 {
   "results": [
     {
@@ -346,7 +346,7 @@ sha256:f2882bf0a3afadb7cf32c978e4e38925
   ]
 }
 -- testrun/win32/c/app.sngl/_/2 --
-sha256:08126d1b408af7a26afce4041363a24a
+sha256:b3178618c613c9f9dd1ffed81e7a89e9
 {
   "results": [
     {

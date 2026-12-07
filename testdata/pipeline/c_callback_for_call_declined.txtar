@@ -7,7 +7,7 @@ declines: c: a callback sngl_sum holds for the call
 
 -- main.sngl --
 import ui "sngl:ui"
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 output {
     c {

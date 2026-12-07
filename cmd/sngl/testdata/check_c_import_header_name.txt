@@ -9,7 +9,7 @@ stderr 'names no header: a header.s name holds no control character'
 stderr 'names no header: " would end the #include that names it'
 
 -- empty.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 import h "c:"
 import ui "sngl:ui"
 
@@ -20,7 +20,7 @@ ui.window {
     ui.text(value=string(cabs(-1)))
 }
 -- control.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 import h "c:lib.h"
 import ui "sngl:ui"
 
@@ -31,7 +31,7 @@ ui.window {
     ui.text(value=string(cabs(-1)))
 }
 -- quote.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 import h "c:lib\".h"
 import ui "sngl:ui"
 

@@ -1,5 +1,5 @@
 A `bool` argument of a C function crosses as C spells a boolean, 1 or 0: the
-argument is sngl:x/c's `cbool` body, `cint(b ? 1 : 0)`, written in by
+argument is sngl:language/c's `cbool` body, `cint(b ? 1 : 0)`, written in by
 CMarshal and lowered like any other ternary. The Go backend panicked on one
 instead, since cgo converts no Go bool to a `C.int`. `abs` stands in for a C
 function taking a `gboolean`.
@@ -10,7 +10,7 @@ targets bubbletea fyne gtk4
 import ui "sngl:ui"
 import go "sngl:language/go"
 import "c:stdlib.h"
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 #[c.native("abs")]
 func magnitude(on bool) int

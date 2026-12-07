@@ -1,4 +1,4 @@
-// `context` is no longer a builtin: the name belongs to sngl:x/c's macro (a C
+// `context` is no longer a builtin: the name belongs to sngl:language/c's macro (a C
 // callback's context), so writing it in a tree is refused with a hint to write
 // it as a mark. A context is declared `component var name = default` instead.
 import ui "sngl:ui"

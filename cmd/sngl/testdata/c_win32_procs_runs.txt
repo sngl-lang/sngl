@@ -34,7 +34,7 @@ stdout 'ok +9 tests, 0 failures'
 
 -- app.sngl --
 import ui "sngl:ui"
-import c "sngl:x/c"
+import c "sngl:language/c"
 import test "sngl:test"
 
 output {
@@ -478,7 +478,7 @@ const char *peek_dpi(HWND any, int dpi, const char *text) {
 	return out;
 }
 -- testrun/win32/c/app.sngl/main/1 --
-sha256:a4826ade17524a69232d9db2dfc2bdc7
+sha256:600f6e95d3c361ebd2fc7db487e5f04e
 {
   "results": [
     {
@@ -523,7 +523,7 @@ sha256:a4826ade17524a69232d9db2dfc2bdc7
   }
 }
 -- testrun/win32/c/app.sngl/main/2 --
-sha256:c67d8436bcde02de7b48648ea8bbb562
+sha256:e4bbbc0b4985347204c4a2f2afc28e12
 {
   "results": [
     {

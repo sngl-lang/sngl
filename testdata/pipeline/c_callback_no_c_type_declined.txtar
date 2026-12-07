@@ -8,7 +8,7 @@ declines: c: calling sngl_sum, whose function parameters name no
 
 -- main.sngl --
 import ui "sngl:ui"
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 output {
     c {

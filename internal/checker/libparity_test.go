@@ -7,6 +7,7 @@ import (
 	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/internal/checker"
 	"duckfam.us/sngl/internal/parser"
+	"duckfam.us/sngl/internal/testtargets"
 	"duckfam.us/sngl/ir"
 )
 
@@ -34,8 +35,10 @@ component main node {
 	if err != nil {
 		t.Fatalf("parse: %v", err)
 	}
+	langs, _ := testtargets.Targets()
 	pkg, diags := checker.Check(doc, &checker.Config{
 		IsMain:     true,
+		Languages:  langs,
 		LibSources: map[string][]*ast.Document{"libparitystub": {lib}},
 	})
 	if pkg == nil {
@@ -163,7 +166,7 @@ func TestPackageMarksWithItsOwnMacro(t *testing.T) {
 // cgo pointer the program has no `C` to name.
 func TestLibPackageJudgesItsCasts(t *testing.T) {
 	_, diags := libParityConfig(t, `
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 #[c.native("FILE *")]
 struct File {}

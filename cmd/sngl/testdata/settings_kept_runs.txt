@@ -70,7 +70,7 @@ ui.window {
     ui.text(value=count != null ? "{count}" : "")
 }
 -- c.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 import settings "sngl:settings"
 import time "sngl:time"
 import ui "sngl:ui"
@@ -125,12 +125,12 @@ sha256:f35c8bf81aede062ede80a3009e08e17
   "stdout": "count 1\n"
 }
 -- testrun/run/gtk4/c/c.sngl/1 --
-sha256:7c9cbb76af64aba5aa7d34ad7a276a58
+sha256:3be397938d2d2ac768bcf5d19fc72dd8
 {
   "stdout": "count 0\n"
 }
 -- testrun/run/gtk4/c/c.sngl/2 --
-sha256:7c9cbb76af64aba5aa7d34ad7a276a58
+sha256:3be397938d2d2ac768bcf5d19fc72dd8
 {
   "stdout": "count 1\n"
 }

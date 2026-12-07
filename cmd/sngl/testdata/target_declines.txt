@@ -194,7 +194,7 @@ ui.window {
 }
 -- c.sngl --
 import ui "sngl:ui"
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 c.link(include="say.h", sources=["say.c", "say.h"])
 

@@ -9,7 +9,7 @@ import ui "sngl:ui"
 import macro "sngl:macro"
 import "sngl:test"
 import "sngl:time"
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 #[macro.owned(close)]
 struct file {

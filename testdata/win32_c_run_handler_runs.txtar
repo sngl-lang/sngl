@@ -10,7 +10,7 @@ was called and precedes the tick where it was not.
 exec out/c/win32 -- hidden.txt
 exec out/c/win32 --window x -- shown.txt
 -- app.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 import time "sngl:time"
 import ui "sngl:ui"
 import win32 "sngl:platform/win32"
@@ -662,7 +662,7 @@ static void s___after_sngl_platform_win32__refresh(void);
 static void s___after_sngl_platform_win32__tabChosen(void);
 static void s___after_sngl_platform_win32__forget(void);
 static void s___snglTeardown(void);
-static void s_x_c__free(char * s);
+static void s_language_c__free(char * s);
 static void s___lambda0(s___lambda0_caps state, bool __visible);
 static void s___ref_bool__release(void *p);
 static void s___ref_bool__rekeep(void *p);
@@ -1811,7 +1811,7 @@ static HWND s___n1;
 static void s_start(sngl_list_string args, sngl_fn_void__void run) {
 	char * __rel0 = sngl_cstring(sngl_concat(SNGL_STR("before "), sngl_int_format((int64_t)((args).len))));
 	puts(__rel0);
-	s_x_c__free(__rel0);
+	s_language_c__free(__rel0);
 	s_n = (args).len;
 	s_platform_win32___setText((HWND)(s___n1), sngl_int_format((int64_t)(s_n)));
 	if (sngl_list_string_index_of(args, SNGL_STR("--window")) >= 0) {
@@ -1819,7 +1819,7 @@ static void s_start(sngl_list_string args, sngl_fn_void__void run) {
 	}
 	char * __rel1 = sngl_cstring(SNGL_STR("after"));
 	puts(__rel1);
-	s_x_c__free(__rel1);
+	s_language_c__free(__rel1);
 }
 
 static void s___run(sngl_list_string args, sngl_fn_void__void run) {
@@ -3788,10 +3788,10 @@ static void s___snglTeardown(void) {
 	s___effects0_torn = true;
 	s___effect1_teardown();
 	s___effect0_teardown();
-	s_x_c__free(s___rel_273a7f0a);
+	s_language_c__free(s___rel_273a7f0a);
 }
 
-static void s_x_c__free(char * s) {
+static void s_language_c__free(char * s) {
 	free((void *)(s));
 }
 
@@ -3932,7 +3932,7 @@ static void sngl_lambda46(void *env_) {
 		s_stopped = true;
 		char * __rel0 = sngl_cstring(sngl_concat(SNGL_STR("tick "), sngl_int_format((int64_t)(s_n))));
 		puts(__rel0);
-		s_x_c__free(__rel0);
+		s_language_c__free(__rel0);
 		sngl_win32_quit();
 	}
 }
@@ -3959,4 +3959,4 @@ const sngl_win32_asset sngl_win32_assets[] = {
 	{NULL, NULL, 0},
 };
 -- run/c/win32 --
-pass sha256:57972301a02bdfd2e35181fee25fa41f
+pass sha256:7f1b418f27d0c47a0478fd74eaf6de23

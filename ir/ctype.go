@@ -317,7 +317,7 @@ const (
 
 // CConvert is a value converted to a C type, the conversion a call of a C
 // function makes of its argument. lower.CMarshal writes one for each
-// argument whose parameter's type names a sngl:x/c conversion or a
+// argument whose parameter's type names a sngl:language/c conversion or a
 // `#[c.native]` alias, and for each call of a `#[c.native(…, cast)]` function. A translator renders it as its
 // language converts to C (codegen.CInterop).
 type CConvert struct {
@@ -368,7 +368,7 @@ func NewCAliasConvert(a *Alias, operand Expr) *CConvert {
 }
 
 // StaticCallee is the function e names where e is what a callback C calls
-// with no context (sngl:x/c's #[static]) may be handed: a package's
+// with no context (sngl:language/c's #[static]) may be handed: a package's
 // function by name, no method and no lambda. A conversion a pass wrapped the
 // argument in is looked through. The function is the one v holds.
 func StaticCallee(v View, e Expr) *Func {
@@ -395,7 +395,7 @@ type CStatic struct {
 }
 
 // CalledCStatics is each function pkg hands a C function as a callback it
-// calls with no context (sngl:x/c's #[static]), once, in the order the calls
+// calls with no context (sngl:language/c's #[static]), once, in the order the calls
 // are met: what a translator writes a function of its own for. A call of a
 // function skip answers for is passed over: one a Go wrapper package makes,
 // which exports the callback itself.

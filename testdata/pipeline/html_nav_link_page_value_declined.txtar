@@ -2,7 +2,7 @@ html makes a `nav.link` the address of its page, which it knows only where
 the page is named by its own #id: a link naming it through a prop is
 declined at the link.
 
-declines: main.sngl:11:13: a nav.link names its page through a
+declines: main.sngl:7:13: a nav.link names its page through a
 
 -- main.sngl --
 import go "sngl:language/go"

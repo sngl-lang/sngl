@@ -1727,7 +1727,7 @@ func (c *Context) refCall(n *ir.Call, args []string) string {
 }
 
 // staticCallback is the function C is handed for parameter i of fn, a
-// callback it calls with no context (sngl:x/c's #[static]): one the file
+// callback it calls with no context (sngl:language/c's #[static]): one the file
 // defines for the package's function arg names, taking each argument as C
 // passes it and calling that function with the SNGL value it is. Marked
 // #[c.outs], it writes each field of what the function answers through the

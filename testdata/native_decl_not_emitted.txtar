@@ -34,7 +34,7 @@ targets bubbletea
 -- app.sngl --
 import ui "sngl:ui"
 import go "sngl:language/go"
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 #[go.native("os", "os.Hostname", fails)]
 func hostname() string

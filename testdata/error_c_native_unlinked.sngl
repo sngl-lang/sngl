@@ -5,7 +5,7 @@
 // is refused where it is written; declaring the function is not, since a
 // declaration nothing calls reaches no preamble.
 import ui "sngl:ui"
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 #[c.native("abs")]
 func cabs(n int) int

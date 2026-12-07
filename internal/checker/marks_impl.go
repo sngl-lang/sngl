@@ -30,13 +30,13 @@ var markImpls = map[markKey]markImpl{
 	{"macro", "owned"}:                 markOwned,
 	{"macro", "retains"}:               markRetains,
 	{"macro", "moves"}:                 markMoves,
-	{"x/c", "native"}:                  markCNative,
-	{"x/c", "context"}:                 markCContext,
-	{"x/c", "type"}:                    markCType,
-	{"x/c", "release"}:                 markCRelease,
-	{"x/c", "static"}:                  markCStatic,
-	{"x/c", "outs"}:                    markCOuts,
-	{"x/c", "frees"}:                   markCFrees,
+	{"language/c", "native"}:           markCNative,
+	{"language/c", "context"}:          markCContext,
+	{"language/c", "type"}:             markCType,
+	{"language/c", "release"}:          markCRelease,
+	{"language/c", "static"}:           markCStatic,
+	{"language/c", "outs"}:             markCOuts,
+	{"language/c", "frees"}:            markCFrees,
 	{"macro", "unusable"}:              markUnusable,
 	{"language/kotlin", "native"}:      markKotlinNative,
 	{"language/go", "native"}:          markGoNative,
@@ -473,7 +473,7 @@ func markCAlias(a *ir.Alias, name string, cast bool) error {
 }
 
 // flagCast says a #[c.native] function is a conversion to the C type its name
-// spells, declared as sngl:x/c's NativeFlag.
+// spells, declared as sngl:language/c's NativeFlag.
 const flagCast = "cast"
 
 // flagVariadic says a #[c.native] function takes a variable argument list,

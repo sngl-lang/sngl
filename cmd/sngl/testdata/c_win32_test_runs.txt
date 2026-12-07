@@ -312,7 +312,7 @@ func testAWriteLandsAfterTheGrowth(t test.Test) {
 }
 
 -- callback.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 import macro "sngl:macro"
 import test "sngl:test"
 import ui "sngl:ui"
@@ -334,7 +334,7 @@ func testAWriteFromACallbackOutlivesIt(t test.Test) {
     t.assert(got == "n5")
 }
 -- retained.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 import macro "sngl:macro"
 import test "sngl:test"
 import ui "sngl:ui"

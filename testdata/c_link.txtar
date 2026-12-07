@@ -25,7 +25,7 @@ targets bubbletea fyne gtk4
 import ui "sngl:ui"
 import go "sngl:language/go"
 import "c:ctype.h"
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 #[c.native("toupper")]
 func upper(c int) int

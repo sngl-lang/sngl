@@ -10,7 +10,7 @@ code, and an error a variable held before is not handed to C again.
 targets bubbletea
 
 -- app.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 import go "sngl:language/go"
 import test "sngl:test"
 import ui "sngl:ui"

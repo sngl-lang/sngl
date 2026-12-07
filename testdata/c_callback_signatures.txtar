@@ -9,7 +9,7 @@ test runs each.
 targets bubbletea
 
 -- app.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 import test "sngl:test"
 import ui "sngl:ui"
 

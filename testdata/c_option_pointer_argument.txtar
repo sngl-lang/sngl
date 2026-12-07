@@ -9,7 +9,7 @@ targets bubbletea
 
 -- app.sngl --
 import ui "sngl:ui"
-import c "sngl:x/c"
+import c "sngl:language/c"
 import test "sngl:test"
 
 c.link(include="find.h", sources=["find.c", "find.h"])

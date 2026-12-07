@@ -19,7 +19,7 @@ stdout 'ok +6 tests, 0 failures'
 
 -- app.sngl --
 import ui "sngl:ui"
-import c "sngl:x/c"
+import c "sngl:language/c"
 import test "sngl:test"
 import time "sngl:time"
 import win32 "sngl:platform/win32"

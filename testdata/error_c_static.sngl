@@ -5,7 +5,7 @@
 // pointers it hands the callback. Its `convention`, where written, names
 // how C calls it. A `variadic` C function is a function,
 // and `pointer` says a struct's typedef is a pointer.
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 c.link(include="calls.h")
 

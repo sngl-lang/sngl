@@ -65,7 +65,7 @@ int pair_box_n(pair_box *b) {
 	return b->n;
 }
 -- mathx/mathx.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 c.link(include="pair.h", sources=["pair.c", "pair.h"])
 
