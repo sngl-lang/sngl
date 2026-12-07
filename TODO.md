@@ -122,7 +122,16 @@ sngl build --opt env=prod
    - Its values are the platforms' nodes, `host == gtk4.platform`, not the design's `gtk4.host`: renaming the node renames every `[platform]` override and belongs with step 5's sweep, if the name is wanted.
    - No host provides it: with one host to a build the root value is the host's. `gtk4.app` providing `host(gtk4.platform)` to its content is for several hosts in one binary.
    - `PLATFORM` and `LANGUAGE` are still declared, for the fixtures step 5 migrates. What replaces `LANGUAGE` is not designed: nothing in the library or the examples reads it, and the language is the artifact's rather than the host's.
-5. [ ] **Migrate** every fixture, golden, script, example and doc off `output`; remove `output`, `ir.Output`, `--lang`, and the spec's section. The test launcher keeps its own way to pick a platform's second language (gtk4 and win32 in C). Full rerecord.
+5. [ ] **Migrate** every fixture, golden, script, example and doc off `output`; remove `output`, `ir.Output`, `--lang`, `PLATFORM`/`LANGUAGE` and the spec's section; `root` stops taking a window (`checker.familyAccepts`, `ir.HoldsSurfaces`). Full rerecord. Decided with the owner 2026-12-06/07:
+   - **Not mechanical.** Read what each fixture asserts and adapt it; drop one whose subject is gone. Expect a dozen patterns; ask about a pattern that is unclear.
+   - **Fixtures use `ui.app`.** No generic root that takes surfaces (a `ui.surfaces` prototype was rejected).
+   - **Goldens name platforms on a `targets` line** in the archive comment, beside `deny`: `targets bubbletea gtk4 html`. It is what a `ui.app` is built for; explicit roots in the fixture are built as well. Scripts pass `--platform`.
+   - **`--lang` goes.** A platform's second language (c/gtk4, c/win32, go/html, go/android) is an explicit artifact. A fixture with one body in both languages keeps one file: `ui.app` for the default pair and an explicit root around the same content component beside it. So an app and explicit roots may share a package: `--platform` builds the app, a build with no flags the explicit roots.
+   - **Only the window moved.** `c.link`, `time.timer`, `effect` and a root `if` stay at the root of a file where they are.
+   - **A fixture that needs a real window** (several windows, `open`/`close`, `visible`, `@closed`, `menu`, `favicon`, a root component holding windows) writes explicit artifacts and hosts around a surface component.
+   - **Scripts in `cmd/sngl/testdata` that test compilation rather than the CLI** are migrated in place first; list the ones to move to `testdata/` here as they are met.
+   - Survey (`output` in 803 fixture programs): one plain window 613; window `#id` nothing reads ~97 (drop the id); second-language pairs ~115 (c/gtk4 49, c/win32 29, go/html 34, go/android 3); options in `output` ~90 (platform 67, language 13, output 5, `@run` 20); root siblings ~65; real windows ~40; `PLATFORM`/`LANGUAGE`/`output` rules themselves ~10.
+   - Order: the golden harness's `targets` line; the plain-window goldens; second-language and option fixtures; real-window fixtures; scripts; examples, website and docs; then the removals and the full rerecord.
 6. [ ] Before merge: `go tool verify` green, MR description, this file deleted.
 
 Later, each its own change: `sngl:cli` and several hosts in one binary (whether they share one settle loop is open); `nav`, which was fitted to the window as it is; `sngl:ui/desktop`.
@@ -131,4 +140,3 @@ Later, each its own change: `sngl:cli` and several hosts in one binary (whether 
 
 - The names above.
 - What `sngl run`, `sngl test`, `sngl snapshot` and `sngl dump` take: `--platform` as the option, and `--target` where a package has roots of its own.
-- Whether a `ui.app` and explicit roots may share a package, and what `--platform` builds there.
