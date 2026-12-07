@@ -13,7 +13,11 @@ cmd/sngl/testdata/call_error_handler_runs.txt.
 deny out/go/bubbletea/model.go `(?m)^\t\treturn\n\t\}\n\tm\.after` -- on Go the handler on a direct raise is a closure, not a bare block
 deny out/none/html/index.html `(?m)^\s+return;\n\s+\}\n\s+;?\n?\s+state2?\.after` -- a handler's return is inside a function of its own
 
+targets bubbletea fyne gtk4 html android
+
 -- ret.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import . "sngl:ui"
 import . "sngl:test"
 
@@ -57,22 +61,15 @@ func testReturnEndsOnlyTheHandler(t Test, c main) {
     t.assert(c.after == "cr")
 }
 
-window {
+app {
     main
 }
 
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-        html
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
+go.binary {
+    html.server {
+        window {
+            main
+        }
     }
 }
 -- out/go/bubbletea/model.go --

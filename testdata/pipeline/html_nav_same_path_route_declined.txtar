@@ -5,18 +5,18 @@ checked clean failed the build as a compiler fault.
 declines: html: page "a" and page "b" both serve
 
 -- main.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import ui "sngl:ui"
 import nav "sngl:ui/nav"
 
-output {
-    go {
-        html
-    }
-}
-
-ui.window {
-    nav.stack {
-        nav.page #a(href="/")
-        nav.page #b(href="/")
+go.binary {
+    html.server {
+        ui.window {
+            nav.stack {
+                nav.page #a(href="/")
+                nav.page #b(href="/")
+            }
+        }
     }
 }

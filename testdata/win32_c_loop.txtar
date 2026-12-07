@@ -8,23 +8,23 @@ key and the setters for one it keeps, and the closure the button is handed
 captures the record's cell, as it captured the var.
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import ui "sngl:ui"
-
-output {
-    c {
-        win32
-    }
-}
 
 var names = ["ann", "bob", "cy"]
 var picked = ""
 
-ui.window {
-    ui.vbox {
-        for var name = names {
-            ui.button(text=name, @click { picked = name })
+c.binary {
+    win32.app {
+        ui.window {
+            ui.vbox {
+                for var name = names {
+                    ui.button(text=name, @click { picked = name })
+                }
+                ui.text(value=picked)
+            }
         }
-        ui.text(value=picked)
     }
 }
 -- out/c/win32/main.c --

@@ -27,25 +27,25 @@ it renders into, so `component main ui.node` is a check error here rather than a
 window a backend swallows without a word.
 
 -- param.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import "sngl:platform/html"
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
-
-output {
-    go {
-        html
-    }
-}
 
 struct PageParams {
     pkg string
 }
 
-ui.window(title="t") {
-    nav.stack #pages {
-        nav.page #pkg(href=`/p/{pkg}`, title="t", params=PageParams{}) {
-            component content(v) {
-                html.a(href="/p/" + v.pkg, innerText=v.pkg)
+go.binary {
+    html.server {
+        ui.window(title="t") {
+            nav.stack #pages {
+                nav.page #pkg(href=`/p/{pkg}`, title="t", params=PageParams{}) {
+                    component content(v) {
+                        html.a(href="/p/" + v.pkg, innerText=v.pkg)
+                    }
+                }
             }
         }
     }

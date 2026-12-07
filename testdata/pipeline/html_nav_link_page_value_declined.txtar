@@ -5,23 +5,23 @@ declined at the link.
 declines: main.sngl:11:13: a nav.link names its page through a
 
 -- main.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
-
-output {
-    go {
-        html
-    }
-}
 
 component jump(to nav.page) ui.node {
     nav.link(to=to, text="go")
 }
 
-ui.window {
-    nav.stack #pages {
-        nav.page #home(href="/", title="Home") {
-            jump(to=home)
+go.binary {
+    html.server {
+        ui.window {
+            nav.stack #pages {
+                nav.page #home(href="/", title="Home") {
+                    jump(to=home)
+                }
+            }
         }
     }
 }

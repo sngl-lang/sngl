@@ -22,7 +22,11 @@ deny out/go/bubbletea/model.go `__focusID == 0:\s*Risky\(5\)` -- the call under 
 deny out/go/bubbletea/model.go `(?m)^\t+Risky\(5\)\n\t+\}\(\)\n\t+m\.after` -- the raise ends the click, so nothing after its catch appends to after
 deny out/none/html/index.html `(?m)^\s+f\(\);\n\s+state\.after` -- the lambda call runs in a try, never bare
 
+targets bubbletea html android
+
 -- boundary_catches_called_raise.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import . "sngl:ui"
 import . "sngl:test"
 
@@ -67,20 +71,15 @@ func testLambdaCallCatchesItsOwn(t Test, c main) {
     t.assert(c.after == "l")
 }
 
-window {
+app {
     main
 }
 
-output {
-    go {
-        bubbletea
-        html
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
+go.binary {
+    html.server {
+        window {
+            main
+        }
     }
 }
 -- out/go/bubbletea/model.go --

@@ -5,24 +5,13 @@ JavaScript's `Map.delete`, Kotlin's `-` reassigning the read-only map, C's
 copy of the arrays without the entry (a loop walks the arrays it began
 with). testdata/map_remove.sngl holds what the interpreter answers.
 
+targets bubbletea html android
+
 -- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import test "sngl:test"
 import ui "sngl:ui"
-
-output {
-    c {
-        gtk4
-    }
-    go {
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 struct Tally {
     counts map[string, int] = {}
@@ -74,8 +63,16 @@ component main ui.node {
     ui.text(value=said)
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     main()
+}
+
+c.binary {
+    gtk4.app {
+        ui.window(title="t") {
+            main()
+        }
+    }
 }
 
 func testRemoveRunsOnEveryLanguage(t test.Test, c main) {
@@ -581,7 +578,6 @@ static void sngl_list_GtkWidget_p__unshare(sngl_list_GtkWidget_p *l);
 static GtkWidget * s_platform_gtk4___captureWindow(int64_t width, int64_t height);
 static void s_platform_gtk4___captureDone(GtkWidget * win);
 static int64_t s_platform_gtk4___captureFile(sngl_string path, int64_t width, int64_t height);
-static void s_platform_gtk4___rtSignalEmit(GtkWidget * w, sngl_string signal);
 static GtkWidget * s_platform_gtk4___rtTextNew(void);
 static GtkWidget * s_platform_gtk4___rtContents(void);
 static int64_t s_platform_gtk4___appRun(sngl_fn_void__void build);
@@ -2334,12 +2330,6 @@ static int64_t s_platform_gtk4___captureFile(sngl_string path, int64_t width, in
 		s_platform_gtk4___captureDone(win);
 	}
 	return status;
-}
-
-static void s_platform_gtk4___rtSignalEmit(GtkWidget * w, sngl_string signal) {
-	char * __rel0 = sngl_cstring(signal);
-	g_signal_emit_by_name((GtkWidget *)((void *)(w)), __rel0);
-	s_x_c__free(__rel0);
 }
 
 static GtkWidget * s_platform_gtk4___rtTextNew(void) {
@@ -5432,7 +5422,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:de2eb9e3b5dfe8b4780099ab217e7824
+pass sha256:0a3e9ead35ed29f685794c7204261039
 -- run/go/bubbletea --
 pass sha256:ba21188760b6c361c1fafdcab07df151
 -- run/kotlin/android --

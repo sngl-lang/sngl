@@ -6,24 +6,13 @@ option's -- Go's `*n`, Kotlin's `n!!`, JavaScript's bare read and C's
 `.value`. testdata/option_narrow_after_leave.sngl holds what the
 interpreter answers.
 
+targets bubbletea html android
+
 -- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import test "sngl:test"
 import ui "sngl:ui"
-
-output {
-    c {
-        gtk4
-    }
-    go {
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 func plusOne(x option[int]) int {
     if x == null {
@@ -82,8 +71,16 @@ component main ui.node {
     ui.text(value=said)
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     main()
+}
+
+c.binary {
+    gtk4.app {
+        ui.window(title="t") {
+            main()
+        }
+    }
 }
 
 func testNarrowedReadsHoldTheirValue(t test.Test, c main) {
@@ -550,7 +547,6 @@ static void sngl_list_GtkWidget_p__unshare(sngl_list_GtkWidget_p *l);
 static GtkWidget * s_platform_gtk4___captureWindow(int64_t width, int64_t height);
 static void s_platform_gtk4___captureDone(GtkWidget * win);
 static int64_t s_platform_gtk4___captureFile(sngl_string path, int64_t width, int64_t height);
-static void s_platform_gtk4___rtSignalEmit(GtkWidget * w, sngl_string signal);
 static GtkWidget * s_platform_gtk4___rtTextNew(void);
 static GtkWidget * s_platform_gtk4___rtContents(void);
 static int64_t s_platform_gtk4___appRun(sngl_fn_void__void build);
@@ -1764,12 +1760,6 @@ static int64_t s_platform_gtk4___captureFile(sngl_string path, int64_t width, in
 		s_platform_gtk4___captureDone(win);
 	}
 	return status;
-}
-
-static void s_platform_gtk4___rtSignalEmit(GtkWidget * w, sngl_string signal) {
-	char * __rel0 = sngl_cstring(signal);
-	g_signal_emit_by_name((GtkWidget *)((void *)(w)), __rel0);
-	s_x_c__free(__rel0);
 }
 
 static GtkWidget * s_platform_gtk4___rtTextNew(void) {
@@ -4714,7 +4704,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:9a41aa616c1b235e002b351cab6f523d
+pass sha256:4ca241d3dec357fe6ae3921ad7a27507
 -- run/go/bubbletea --
 pass sha256:0c4d04beead9d2002293c64c2cd8e220
 -- run/kotlin/android --

@@ -5,21 +5,15 @@ than being inlined. The position is the container the build appended the first
 one to, bound beside it as `__n2__pos`, since the handler that rebuilds it is
 a function of its own. The test runs it.
 
+targets gtk4 win32
+
 -- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import win32 "sngl:platform/win32"
 import macro "sngl:macro"
 import test "sngl:test"
 import ui "sngl:ui"
-
-output {
-    go {
-        gtk4
-        win32
-    }
-    c {
-        gtk4
-        win32
-    }
-}
 
 component seeded(#[macro.construct] start int, more = 0) ui.node {
     var n = start
@@ -37,8 +31,24 @@ component App() ui.node {
     ui.text(value="after")
 }
 
-ui.window(title="H") {
+ui.app(title="H") {
     App()
+}
+
+c.binary #cgtk4 {
+    gtk4.app {
+        ui.window(title="H") {
+            App()
+        }
+    }
+}
+
+c.binary #cwin32 {
+    win32.app {
+        ui.window(title="H") {
+            App()
+        }
+    }
 }
 
 func testBumpRebuilds(t test.Test, c App) {
@@ -548,7 +558,6 @@ static s_platform_gtk4___ClickState s_platform_gtk4___ClickState__keep(s_platfor
 static sngl_fn_void__void sngl_fn_void__void__keep(sngl_fn_void__void v);
 static void s_platform_gtk4___ClickState__drop(s_platform_gtk4___ClickState v);
 static void sngl_fn_void__void__drop(sngl_fn_void__void v);
-static void s_platform_gtk4___rtSignalEmit(GtkWidget * w, sngl_string signal);
 static GtkWidget * s_platform_gtk4___rtContents(void);
 static int64_t s_platform_gtk4___appRun(sngl_fn_void__void build);
 static void *sngl_lambda2_env__keep(const void *p);
@@ -1908,12 +1917,6 @@ static void s_platform_gtk4___rtOnClick(GtkWidget * w, sngl_fn_void__void fn) {
 		(void)(int64_t)g_signal_connect_object((gpointer)(g), s___rel_e57de5fc, (GCallback)(void (*)(void))sngl_static_s_platform_gtk4___clickPressed, (gpointer)(h), (GConnectFlags)(0));
 		gtk_widget_add_controller(h, (GtkEventController *)(g));
 	}
-}
-
-static void s_platform_gtk4___rtSignalEmit(GtkWidget * w, sngl_string signal) {
-	char * __rel0 = sngl_cstring(signal);
-	g_signal_emit_by_name((GtkWidget *)((void *)(w)), __rel0);
-	s_x_c__free(__rel0);
 }
 
 static GtkWidget * s_platform_gtk4___rtContents(void) {
@@ -14512,7 +14515,7 @@ func snglWin32Snapshot(path string, w, h int) int    { return cgo.SnglWin32Snaps
 func snglWin32CarryFile(name, data string, n int)    { cgo.SnglWin32CarryFile(name, data, n) }
 func snglPost(fn func())                             { cgo.SnglPost(fn) }
 -- run/c/gtk4 --
-pass sha256:301c24dfaffd8415a1a20f5ae1f0afbb
+pass sha256:4e17c3c2068249a7ff495a953755861a
 -- run/c/win32 --
 pass sha256:fce8b647d44cdd9881b0de6baa903e9f
 -- run/go/gtk4 --

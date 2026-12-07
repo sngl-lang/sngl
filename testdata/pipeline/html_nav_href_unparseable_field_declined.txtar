@@ -4,24 +4,24 @@ parsed into; a list is not, and the page is declined.
 declines: main.sngl:16:17: page "__page0"'s href /t/{tags} names {tags}, which
 
 -- main.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
-
-output {
-    go {
-        html
-    }
-}
 
 struct P {
     tags list[string]
 }
 
-ui.window {
-    nav.stack #pages {
-        nav.page(href=`/t/{tags}`, title="t", params=P{}) {
-            component content(v P) {
-                ui.text(value=v.tags.format(","))
+go.binary {
+    html.server {
+        ui.window {
+            nav.stack #pages {
+                nav.page(href=`/t/{tags}`, title="t", params=P{}) {
+                    component content(v P) {
+                        ui.text(value=v.tags.format(","))
+                    }
+                }
             }
         }
     }

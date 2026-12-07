@@ -5,14 +5,10 @@ an ir.Declined.
 declines: C does not yet write a T
 
 -- main.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import . "sngl:test"
 import ui "sngl:ui"
-
-output {
-    c {
-        gtk4
-    }
-}
 
 var n = 1
 
@@ -107,6 +103,10 @@ func testEachInstantiationRuns(t Test, c main) {
     t.assert(c.mutual == 4)
 }
 
-ui.window {
-    main
+c.binary {
+    gtk4.app {
+        ui.window {
+            main
+        }
+    }
 }

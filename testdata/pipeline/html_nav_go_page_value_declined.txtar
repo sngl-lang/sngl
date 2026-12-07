@@ -5,22 +5,22 @@ the call.
 declines: main.sngl:15:25: go names its page through a value
 
 -- main.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
 
-output {
-    go {
-        html
-    }
-}
-
-ui.window {
-    nav.stack #pages {
-        nav.page #home(href="/", title="Home") {
-            ui.button(text="Home", @click {
-                var p = home
-                pages.go(p)
-            })
+go.binary {
+    html.server {
+        ui.window {
+            nav.stack #pages {
+                nav.page #home(href="/", title="Home") {
+                    ui.button(text="Home", @click {
+                        var p = home
+                        pages.go(p)
+                    })
+                }
+            }
         }
     }
 }

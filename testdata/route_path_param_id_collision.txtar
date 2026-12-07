@@ -18,25 +18,25 @@ deny out/go/html/server.go `state\.pkg` -- the path parameter is a field of the 
 deny out/go/html/server.go `PathValue` -- a client-only route bakes the page; the server reads nothing of the request, and the page's script reads its own path
 
 -- collide.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import "sngl:platform/html"
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
-
-output {
-    go {
-        html
-    }
-}
 
 struct PageParams {
     pkg string
 }
 
-ui.window(title="t") {
-    nav.stack #pages {
-        nav.page #pkg(href=`/p/{pkg}`, title="t", params=PageParams{}) {
-            component content(v) {
-                html.a(href=pkg.href, innerText=v.pkg)
+go.binary {
+    html.server {
+        ui.window(title="t") {
+            nav.stack #pages {
+                nav.page #pkg(href=`/p/{pkg}`, title="t", params=PageParams{}) {
+                    component content(v) {
+                        html.a(href=pkg.href, innerText=v.pkg)
+                    }
+                }
             }
         }
     }

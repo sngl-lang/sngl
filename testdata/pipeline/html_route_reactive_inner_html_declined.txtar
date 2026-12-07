@@ -5,19 +5,18 @@ no ir.Declined.
 declines: innerHTML cannot depend on state in a server-rendered route
 
 -- main.sngl --
+import go "sngl:language/go"
 import html "sngl:platform/html"
 import strings "go:strings"
 import ui "sngl:ui"
 
-output {
-    go {
-        html
-    }
-}
-
 var s = "<b>hi</b>"
 
-ui.window {
-    ui.button(text="up", @click { s = strings.ToUpper(s) })
-    html.div(innerHTML=s)
+go.binary {
+    html.server {
+        ui.window {
+            ui.button(text="up", @click { s = strings.ToUpper(s) })
+            html.div(innerHTML=s)
+        }
+    }
 }

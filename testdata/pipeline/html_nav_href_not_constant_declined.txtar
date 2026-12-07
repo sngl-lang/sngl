@@ -4,21 +4,21 @@ state is declined at the page.
 declines: main.sngl:14:17: page "__page0"'s href is not a constant
 
 -- main.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
 
-output {
-    go {
-        html
-    }
-}
-
 var where = "/"
 
-ui.window {
-    nav.stack #pages {
-        nav.page(href=where, title="Home") {
-            ui.button(text="move", @click { where = "/home" })
+go.binary {
+    html.server {
+        ui.window {
+            nav.stack #pages {
+                nav.page(href=where, title="Home") {
+                    ui.button(text="move", @click { where = "/home" })
+                }
+            }
         }
     }
 }

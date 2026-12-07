@@ -4,22 +4,22 @@ state cannot be decided per document: html declines it at the stack.
 declines: main.sngl:15:12: a nav.stack under an `if` that reads
 
 -- main.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
 
-output {
-    go {
-        html
-    }
-}
-
 var shown = true
 
-ui.window {
-    ui.button(text="toggle", @click { shown = !shown })
-    if shown {
-        nav.stack #pages {
-            nav.page(href="/", title="Home") {
+go.binary {
+    html.server {
+        ui.window {
+            ui.button(text="toggle", @click { shown = !shown })
+            if shown {
+                nav.stack #pages {
+                    nav.page(href="/", title="Home") {
+                    }
+                }
             }
         }
     }

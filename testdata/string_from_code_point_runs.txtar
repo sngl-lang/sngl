@@ -7,24 +7,13 @@ file writing the bytes. The code points are state, so nothing folds them.
 testdata/string_from_code_point.sngl holds what the interpreter and the
 folder answer.
 
+targets bubbletea html android
+
 -- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import test "sngl:test"
 import ui "sngl:ui"
-
-output {
-    c {
-        gtk4
-    }
-    go {
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 component main ui.node {
     var points = [65, 233, 128512, -1, 1114112, 55296, 57343]
@@ -39,8 +28,16 @@ component main ui.node {
     ui.text(value=said)
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     main()
+}
+
+c.binary {
+    gtk4.app {
+        ui.window(title="t") {
+            main()
+        }
+    }
 }
 
 func testFromCodePoint(t test.Test, c main) {
@@ -493,7 +490,6 @@ static void sngl_list_GtkWidget_p__unshare(sngl_list_GtkWidget_p *l);
 static GtkWidget * s_platform_gtk4___captureWindow(int64_t width, int64_t height);
 static void s_platform_gtk4___captureDone(GtkWidget * win);
 static int64_t s_platform_gtk4___captureFile(sngl_string path, int64_t width, int64_t height);
-static void s_platform_gtk4___rtSignalEmit(GtkWidget * w, sngl_string signal);
 static GtkWidget * s_platform_gtk4___rtTextNew(void);
 static GtkWidget * s_platform_gtk4___rtContents(void);
 static int64_t s_platform_gtk4___appRun(sngl_fn_void__void build);
@@ -1707,12 +1703,6 @@ static int64_t s_platform_gtk4___captureFile(sngl_string path, int64_t width, in
 		s_platform_gtk4___captureDone(win);
 	}
 	return status;
-}
-
-static void s_platform_gtk4___rtSignalEmit(GtkWidget * w, sngl_string signal) {
-	char * __rel0 = sngl_cstring(signal);
-	g_signal_emit_by_name((GtkWidget *)((void *)(w)), __rel0);
-	s_x_c__free(__rel0);
 }
 
 static GtkWidget * s_platform_gtk4___rtTextNew(void) {
@@ -4642,7 +4632,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:5bf92fd15c032743fa9774c58c71b12c
+pass sha256:d2b280feae55b57f0c1c05008bcf000b
 -- run/go/bubbletea --
 pass sha256:c8e67d3bc0144705fb2fb33b3563c32c
 -- run/kotlin/android --

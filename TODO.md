@@ -132,6 +132,7 @@ sngl build --opt env=prod
    - **Scripts in `cmd/sngl/testdata` that test compilation rather than the CLI** are migrated in place first; list the ones to move to `testdata/` here as they are met.
    - Survey (`output` in 803 fixture programs): one plain window 613; window `#id` nothing reads ~97 (drop the id); second-language pairs ~115 (c/gtk4 49, c/win32 29, go/html 34, go/android 3); options in `output` ~90 (platform 67, language 13, output 5, `@run` 20); root siblings ~65; real windows ~40; `PLATFORM`/`LANGUAGE`/`output` rules themselves ~10.
    - **Done so far:** the `targets` line; 528 plain one-window goldens are `ui.app` (486 with generated code unchanged, 35 rerecorded for a dropped window `#id` or a renumbered name). `tmp/migrate_plain.py` did it and is not kept. Reverted for a hand: `window_under_if`, `window_under_if_runs`, `image_sources` (favicon), `nav_stack_html_menu_const` (menu).
+   - 59 second-language goldens are done the same way (`canvas_under_branch` is the exemplar): 52 unchanged, 7 rerecorded -- six C builds lost an `_rtSignalEmit` nothing called, which a build of one root no longer reaches.
    - Order: the golden harness's `targets` line; the plain-window goldens; second-language and option fixtures; real-window fixtures; scripts; examples, website and docs; then the removals and the full rerecord.
 6. [ ] Before merge: `go tool verify` green, MR description, this file deleted.
 

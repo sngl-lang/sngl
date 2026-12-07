@@ -9,15 +9,11 @@ afresh, so a redraw left out is seen here rather than in
 cmd/sngl/testdata/gtk4_test_runs.txt. The program is win32_c_canvas's.
 
 -- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import test "sngl:test"
 import draw "sngl:ui/draw"
-
-output {
-    c {
-        gtk4
-    }
-}
 
 component dot(r float) ui.node {
     var n = 0
@@ -70,8 +66,12 @@ component main ui.node {
     }
 }
 
-ui.window(title="t") {
-    main()
+c.binary {
+    gtk4.app {
+        ui.window(title="t") {
+            main()
+        }
+    }
 }
 
 func testClickRedraws(t test.Test, c main) {
@@ -820,7 +820,6 @@ static void sngl_list_GtkWidget_p__unshare(sngl_list_GtkWidget_p *l);
 static GtkWidget * s_platform_gtk4___captureWindow(int64_t width, int64_t height);
 static void s_platform_gtk4___captureDone(GtkWidget * win);
 static int64_t s_platform_gtk4___captureFile(sngl_string path, int64_t width, int64_t height);
-static void s_platform_gtk4___rtSignalEmit(GtkWidget * w, sngl_string signal);
 static GtkWidget * s_platform_gtk4___rtCanvasNew(void);
 static void sngl_lambda3(void *env_, cairo_t * ctx);
 static void s_platform_gtk4___rtCanvasSetHeight(GtkWidget * c, int64_t height);
@@ -2997,12 +2996,6 @@ static int64_t s_platform_gtk4___captureFile(sngl_string path, int64_t width, in
 		s_platform_gtk4___captureDone(win);
 	}
 	return status;
-}
-
-static void s_platform_gtk4___rtSignalEmit(GtkWidget * w, sngl_string signal) {
-	char * __rel0 = sngl_cstring(signal);
-	g_signal_emit_by_name((GtkWidget *)((void *)(w)), __rel0);
-	s_x_c__free(__rel0);
 }
 
 static GtkWidget * s_platform_gtk4___rtCanvasNew(void) {
@@ -5871,4 +5864,4 @@ const SnglAsset sngl_assets[] = {
 	{NULL, NULL, 0},
 };
 -- run/c/gtk4 --
-pass sha256:1618aecb3534e794573a00c367fb8950
+pass sha256:4490fff4bf17a78cf80c376783cdd23b

@@ -5,24 +5,24 @@ mode cannot emit both for one window, so html declines the program.
 declines: has a server-side action, so window
 
 -- main.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import strings "go:strings"
 import ui "sngl:ui"
-
-output {
-    go {
-        html
-    }
-}
 
 var s = "hi"
 var on = false
 
-ui.window {
-    ui.button(text=s, @click {
-        s = strings.ToUpper(s)
-        on!!
-    })
-    if on {
-        ui.text(value="on")
+go.binary {
+    html.server {
+        ui.window {
+            ui.button(text=s, @click {
+                s = strings.ToUpper(s)
+                on!!
+            })
+            if on {
+                ui.text(value="on")
+            }
+        }
     }
 }

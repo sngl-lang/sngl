@@ -5,18 +5,18 @@ translation writes one in every route that shows a datepicker. Go writes it as
 a function literal called in place.
 
 -- main.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import strings "go:strings"
 import ui "sngl:ui"
 
-output {
-    go {
-        html
-    }
-}
-
 var s = "hi"
 
-ui.window {
-    ui.button(text=s, @click { s = strings.ToUpper(s) })
-    ui.text(value=s == "hi" ? "low" : "high")
+go.binary {
+    html.server {
+        ui.window {
+            ui.button(text=s, @click { s = strings.ToUpper(s) })
+            ui.text(value=s == "hi" ? "low" : "high")
+        }
+    }
 }

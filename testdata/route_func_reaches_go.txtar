@@ -13,14 +13,10 @@ deny out/go/html/server.go `__n[0-9]+\.` -- a server function patches no node
 deny out/go/html/server.go `TextContent` -- a server function patches no node
 
 -- app.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import ui "sngl:ui"
 import strings "go:strings"
-
-output {
-    go {
-        html
-    }
-}
 
 var n = 0
 var s = "hi"
@@ -30,11 +26,15 @@ func bump() {
     s = strings.ToUpper(s)
 }
 
-ui.window(title="t") {
-    ui.text(value="{n} {s}")
-    ui.button(text="go", @click {
-        bump()
-    })
+go.binary {
+    html.server {
+        ui.window(title="t") {
+            ui.text(value="{n} {s}")
+            ui.button(text="go", @click {
+                bump()
+            })
+        }
+    }
 }
 -- out/go/html/server.go --
 package main

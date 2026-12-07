@@ -7,6 +7,8 @@ wrote no href once, and declined for that instead.
 declines: params have a field "a" its href / names no placeholder for
 
 -- main.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import ui "sngl:ui"
 import nav "sngl:ui/nav"
 
@@ -14,14 +16,12 @@ struct PageParams {
     a string
 }
 
-output {
-    go {
-        html
-    }
-}
-
-ui.window {
-    nav.stack {
-        nav.page(href="/", params=PageParams{})
+go.binary {
+    html.server {
+        ui.window {
+            nav.stack {
+                nav.page(href="/", params=PageParams{})
+            }
+        }
     }
 }
