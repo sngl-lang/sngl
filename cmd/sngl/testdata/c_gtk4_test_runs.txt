@@ -183,7 +183,7 @@ func testDrawsTheWindow(t test.Test) {
     t.snapshot("whole")
 }
 
-c.binary #cgtk4 {
+c.main #cgtk4 {
     gtk4.app {
         ui.window(title="Counter") {
             main()
@@ -205,7 +205,7 @@ component main ui.node {
     }
 }
 
-c.binary #cgtk4 {
+c.main #cgtk4 {
     gtk4.app(gir="builtin") {
         ui.window(title="t") {
             main()
@@ -236,7 +236,7 @@ component card(name = "") ui.node {
 
 var details = false
 
-c.binary #cgtk4 {
+c.main #cgtk4 {
     gtk4.app(gir="builtin") {
         ui.window(title="t") {
             card(name="a")
@@ -273,7 +273,7 @@ component main ui.node {
     ui.text(value="{beats}")
 }
 
-c.binary #cgtk4 {
+c.main #cgtk4 {
     gtk4.app(gir="builtin") {
         ui.window(title="t") {
             main()
@@ -325,7 +325,7 @@ component main ui.node {
     }
 }
 
-c.binary #cgtk4 {
+c.main #cgtk4 {
     gtk4.app(gir="builtin") {
         ui.window(title="t") {
             main()
@@ -364,7 +364,7 @@ component main ui.node {
     }
 }
 
-c.binary #cgtk4 {
+c.main #cgtk4 {
     gtk4.app(gir="builtin") {
         ui.window(title="t") {
             main()
@@ -406,7 +406,7 @@ component app ui.surface {
     }
 }
 
-c.binary #cgtk4 {
+c.main #cgtk4 {
     gtk4.app(gir="builtin") {
         app()
     }
@@ -445,7 +445,7 @@ func testClicks(t test.Test, c main) {
     t.assert(c.n == 1)
 }
 
-c.binary #cgtk4 {
+c.main #cgtk4 {
     gtk4.app {
         ui.window(title="t") {
             main()
@@ -481,7 +481,7 @@ component app ui.surface {
     }
 }
 
-c.binary #cgtk4 {
+c.main #cgtk4 {
     gtk4.app(gir="builtin") {
         app()
     }
@@ -564,7 +564,7 @@ func testRows(t test.Test, c main) {
     t.assert(!c.shown)
 }
 
-c.binary #cgtk4 {
+c.main #cgtk4 {
     gtk4.app {
         ui.window(title="t") {
             main()
@@ -596,7 +596,7 @@ component main ui.node {
     }
 }
 
-c.binary #cgtk4 {
+c.main #cgtk4 {
     gtk4.app(gir="builtin") {
         ui.window(title="t") {
             main()
@@ -674,7 +674,7 @@ func testTheWindowsBackReturns(t test.Test, c app) {
     t.assert(c.main.title == "Home")
 }
 
-c.binary #cgtk4 {
+c.main #cgtk4 {
     gtk4.app {
         ui.window {}
     }
@@ -741,7 +741,7 @@ ui.app(title="t") {
     strip
 }
 
-c.binary #cgtk4 {
+c.main #cgtk4 {
     gtk4.app {
         ui.window(title="t") {
             strip
@@ -837,7 +837,7 @@ app {
     main
 }
 
-c.binary #cgtk4 {
+c.main #cgtk4 {
     gtk4.app {
         window {
             main
@@ -885,7 +885,7 @@ ui.app(title="t") {
     ticker
 }
 
-c.binary #cgtk4 {
+c.main #cgtk4 {
     gtk4.app {
         ui.window(title="t") {
             ticker
@@ -1016,7 +1016,7 @@ ui.app {
     page
 }
 
-c.binary #cgtk4 {
+c.main #cgtk4 {
     gtk4.app {
         ui.window {
             population
@@ -1147,7 +1147,7 @@ ui.app {
     picks
 }
 
-c.binary #cgtk4 {
+c.main #cgtk4 {
     gtk4.app {
         ui.window {
             dial
@@ -1190,7 +1190,7 @@ ui.app {
     main()
 }
 
-c.binary #cgtk4 {
+c.main #cgtk4 {
     gtk4.app {
         ui.window {
             main()

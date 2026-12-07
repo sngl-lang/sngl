@@ -39,7 +39,7 @@ func testHandlerWritesItsOwnValue(t test.Test, c main) {
     t.wait(func() => c.shown.value == "3", 3000)
 }
 
-c.binary {
+c.main {
     gtk4.app {
         ui.window {
             main

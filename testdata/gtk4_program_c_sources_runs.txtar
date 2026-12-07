@@ -43,7 +43,7 @@ ui.app(title="t") {
     ui.text(value="t")
 }
 
-c.binary {
+c.main {
     gtk4.app {
         ui.window(title="t") {
             ui.text(value="t")

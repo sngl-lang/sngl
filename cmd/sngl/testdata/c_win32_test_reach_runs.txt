@@ -97,7 +97,7 @@ app {
     main
 }
 
-c.binary #cwin32 {
+c.main #cwin32 {
     win32.app {
         window {
             main
@@ -162,7 +162,7 @@ app {
     main
 }
 
-c.binary #cwin32 {
+c.main #cwin32 {
     win32.app {
         window {
             main
@@ -202,7 +202,7 @@ app {
     main
 }
 
-c.binary #cwin32 {
+c.main #cwin32 {
     win32.app {
         window {
             main
@@ -246,7 +246,7 @@ app {
     main
 }
 
-c.binary #cwin32 {
+c.main #cwin32 {
     win32.app {
         window {
             main
@@ -276,7 +276,7 @@ func testPanel(t Test, c panel) {
     t.assert(c.tap != null && c.tap.text == "1")
 }
 
-c.binary #cwin32 {
+c.main #cwin32 {
     win32.app {
         ui.window {}
     }
@@ -316,7 +316,7 @@ func testGoneWithItsBranch(t Test, c branch) {
     t.assert(c.tap != null && c.tap.text == "0")
 }
 
-c.binary #cwin32 {
+c.main #cwin32 {
     win32.app {
         ui.window {}
     }
@@ -382,7 +382,7 @@ app {
     main
 }
 
-c.binary #cwin32 {
+c.main #cwin32 {
     win32.app {
         window {
             main
@@ -449,7 +449,7 @@ app {
     main
 }
 
-c.binary #cwin32 {
+c.main #cwin32 {
     win32.app {
         window {
             main

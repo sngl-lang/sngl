@@ -2,7 +2,7 @@
 
 **`sngl:builtin`'s `root` is the family a package body accepts**, and its
 members are what a build writes out: the artifacts (`go.main`, `go.library`,
-`c.binary`, `android.app`, `html.site`) and the generic `ui.app`. No syntactic
+`c.main`, `android.app`, `html.site`) and the generic `ui.app`. No syntactic
 rule names the construct. So a `node` or a window at the root of a file is the
 ordinary tree-membership error, and an `if` or a `for` there still works
 (neither is a node).
@@ -550,7 +550,7 @@ cmd/sngl/testdata/record_handler_prop_runs.txt).
 
 **An artifact is a node of the package body, and a build's body is what its
 host holds.** `go.main #desktop { gtk4.app { Counter() } }` is checked as
-the component tree it is -- `binary` a member of `root` whose slot takes
+the component tree it is -- `main` a member of `root` whose slot takes
 `build.program`, `app` a member of that whose slot takes `ui.surface` -- so
 the nesting rules are slot types and nothing names the construct. Which
 target each is built by is its `#[gen.name]`, the mark a target's node

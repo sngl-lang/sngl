@@ -18,7 +18,7 @@ func sum(n int, f func(int) int, #[c.context] data c.pointer) int
 
 var n = 0
 
-c.binary {
+c.main {
     gtk4.app {
         ui.window {
             ui.button(text="{n}", @click {

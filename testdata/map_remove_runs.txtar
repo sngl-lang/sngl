@@ -67,7 +67,7 @@ ui.app(title="t") {
     main()
 }
 
-c.binary {
+c.main {
     gtk4.app {
         ui.window(title="t") {
             main()

@@ -34,7 +34,7 @@ go.main {
     }
 }
 
-c.binary {
+c.main {
     gtk4.app(gir="builtin") {
         win
     }

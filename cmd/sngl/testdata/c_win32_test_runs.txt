@@ -138,7 +138,7 @@ ui.app(title="Counter") {
     main()
 }
 
-c.binary #cwin32 {
+c.main #cwin32 {
     win32.app {
         ui.window(title="Counter") {
             main()
@@ -212,7 +212,7 @@ ui.app {
     main()
 }
 
-c.binary #cwin32 {
+c.main #cwin32 {
     win32.app {
         ui.window {
             main()
@@ -242,7 +242,7 @@ func testAnEmptyHandlerIsTriggered(t test.Test, c main) {
     t.assert(c.n == 0)
 }
 
-c.binary #cwin32 {
+c.main #cwin32 {
     win32.app {
         ui.window {
             main()
@@ -274,7 +274,7 @@ func testARectOfTheProgramsOwn(t test.Test, c main) {
     t.assert(width(c.right) == 5)
 }
 
-c.binary #cwin32 {
+c.main #cwin32 {
     win32.app {
         ui.window(title="x") {
             main()
@@ -345,7 +345,7 @@ func testAWriteLandsAfterTheGrowth(t test.Test) {
     t.assert(held[0] == "z")
 }
 
-c.binary #cwin32 {
+c.main #cwin32 {
     win32.app {
         ui.window {
             ui.text("{held.length()}")
@@ -376,7 +376,7 @@ func testAWriteFromACallbackOutlivesIt(t test.Test) {
     t.assert(got == "n5")
 }
 
-c.binary #cwin32 {
+c.main #cwin32 {
     win32.app {
         ui.window {
             ui.text("t")
@@ -419,7 +419,7 @@ func testAKeptClosureWritesTheLocalItOutlived(t test.Test) {
     t.assert(out == "n5n5")
 }
 
-c.binary #cwin32 {
+c.main #cwin32 {
     win32.app {
         ui.window {
             ui.button(text="arm", @click { arm() })

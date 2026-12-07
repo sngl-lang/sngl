@@ -78,7 +78,7 @@ component app(
 ) build.program {}
 
 // The generic root on gtk4: a Go binary running this platform, showing one
-// window. A program built in C writes `c.binary` itself.
+// window. A program built in C writes `c.main` itself.
 component ui.app[platform](name, icon, description, version, title, canGoBack, @error, @back, @key, content) {
     var visible = true
     go.main(name=name, icon=icon, description=description, version=version) {

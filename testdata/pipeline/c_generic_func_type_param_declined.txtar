@@ -103,7 +103,7 @@ func testEachInstantiationRuns(t Test, c main) {
     t.assert(c.mutual == 4)
 }
 
-c.binary {
+c.main {
     gtk4.app {
         ui.window {
             main

@@ -24,7 +24,7 @@ func get(x ref[int], #[c.type("fn_t")] cb func(), #[c.context] d c.pointer, #[c.
 var n = 0
 var label = ""
 
-c.binary {
+c.main {
     gtk4.app {
         ui.window {
             ui.button(text=label, @click {

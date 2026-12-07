@@ -130,7 +130,7 @@ component main ui.node {
     }
 }
 
-c.binary #cwin32 {
+c.main #cwin32 {
     win32.app {
         ui.window(title="Controls") {
             main()
@@ -226,7 +226,7 @@ component main ui.node {
     }
 }
 
-c.binary #cwin32 {
+c.main #cwin32 {
     win32.app {
         ui.window(title="Layout") {
             main()
@@ -306,7 +306,7 @@ component main ui.node {
     }
 }
 
-c.binary #cwin32 {
+c.main #cwin32 {
     win32.app {
         ui.window(title="Panels") {
             main()
@@ -370,7 +370,7 @@ component main ui.node {
     }
 }
 
-c.binary #cwin32 {
+c.main #cwin32 {
     win32.app {
         ui.window(title="Menus") {
             main()
@@ -435,7 +435,7 @@ component main ui.node {
     }
 }
 
-c.binary #cwin32 {
+c.main #cwin32 {
     win32.app {
         ui.window(title="Data") {
             main()
@@ -505,7 +505,7 @@ component main ui.node {
     }
 }
 
-c.binary #cwin32 {
+c.main #cwin32 {
     win32.app {
         ui.window {
             main()

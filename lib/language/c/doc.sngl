@@ -1,5 +1,5 @@
 // C language package. Declarations here are visible to every build written
-// in C, a `c.binary`'s.
+// in C, a `c.main`'s.
 //
 // The C a program is written in compiles as both C11 and C17, and calls
 // nothing beyond the C library and the libraries its `c.link`s name. Its

@@ -34,7 +34,7 @@ ui.app {
     panel
 }
 
-c.binary #cgtk4 {
+c.main #cgtk4 {
     gtk4.app {
         ui.window {
             panel
@@ -42,7 +42,7 @@ c.binary #cgtk4 {
     }
 }
 
-c.binary #cwin32 {
+c.main #cwin32 {
     win32.app {
         ui.window {
             panel

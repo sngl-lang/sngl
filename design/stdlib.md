@@ -176,7 +176,7 @@ The tiers, and the split between them is the whole point of the system:
   is part of the build directory's key and of a recorded build's or test's,
   so neither replays the other (`cmd/sngl/testdata/c_optimize_runs.txt`).
   **An option may be an enum.** The program writes a member as it writes any
-  enum's, `c.binary(optimize=size)`, and the checker refuses anything else; on the
+  enum's, `c.main(optimize=size)`, and the checker refuses anything else; on the
   command line `--opt optimize=size` names one, which `enumOption` resolves
   against the type the node declares and refuses, naming the members, where
   it names none -- for `sngl test`, whose options no root types, in

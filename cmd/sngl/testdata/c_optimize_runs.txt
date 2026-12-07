@@ -53,9 +53,9 @@ sngl build -v size.sngl -o size
 [toolchain] stderr 'msg=exec cmd=\S+ args="\[-std=c17 .* -Os '
 [toolchain] exists size/app
 ! sngl check notmember.sngl
-stderr 'notmember.sngl:5:19: cannot use string as Optimization for prop "optimize"'
+stderr 'notmember.sngl:5:17: cannot use string as Optimization for prop "optimize"'
 ! sngl check nosuch.sngl
-stderr 'nosuch.sngl:5:19: undefined: fast'
+stderr 'nosuch.sngl:5:17: undefined: fast'
 
 # The command line names a member too, and one that is none is refused,
 # naming the members, before anything is compiled.
@@ -122,13 +122,13 @@ component shell ui.surface {
     }
 }
 
-c.binary #cgtk4 {
+c.main #cgtk4 {
     gtk4.app {
         shell
     }
 }
 
-c.binary #cwin32 {
+c.main #cwin32 {
     win32.app {
         shell
     }
@@ -143,7 +143,7 @@ import c "sngl:language/c"
 import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 
-c.binary(optimize=size) {
+c.main(optimize=size) {
     gtk4.app {
         ui.window {
             ui.text(value="small")
@@ -155,7 +155,7 @@ import c "sngl:language/c"
 import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 
-c.binary(optimize=fast) {
+c.main(optimize=fast) {
     gtk4.app {
         ui.window {
             ui.text(value="small")
@@ -167,7 +167,7 @@ import c "sngl:language/c"
 import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 
-c.binary(optimize="2") {
+c.main(optimize="2") {
     gtk4.app {
         ui.window {
             ui.text(value="small")

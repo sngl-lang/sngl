@@ -33,7 +33,7 @@ ui.app {
     main
 }
 
-c.binary {
+c.main {
     gtk4.app {
         ui.window {
             main

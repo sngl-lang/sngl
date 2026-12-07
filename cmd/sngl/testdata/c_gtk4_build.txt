@@ -39,7 +39,7 @@ component counter ui.node {
     })
 }
 
-c.binary #cgtk4 {
+c.main #cgtk4 {
     gtk4.app {
         ui.window(title="count") {
             counter()
@@ -90,7 +90,7 @@ var said = ""
 var shown = true
 var n = 0
 
-c.binary #cgtk4 {
+c.main #cgtk4 {
     gtk4.app {
         ui.window(title="x") {
             for var i = items {
@@ -179,7 +179,7 @@ var acts = last([
     },
 ])
 
-c.binary #cgtk4 {
+c.main #cgtk4 {
     gtk4.app {
         ui.window(title="t") {
             ui.text(value="{both(xs, 10)} {both(names, "b")} {e.length} {pad([1])} {fns(1)}")
@@ -234,7 +234,7 @@ component grid ui.node {
     ui.button #back(text="Back", @click { pages.back() })
 }
 
-c.binary #cgtk4 {
+c.main #cgtk4 {
     gtk4.app {
         ui.window(title="Grid") {
             grid

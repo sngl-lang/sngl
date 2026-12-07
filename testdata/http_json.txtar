@@ -72,7 +72,7 @@ app {
     panel
 }
 
-c.binary {
+c.main {
     gtk4.app {
         window {
             panel

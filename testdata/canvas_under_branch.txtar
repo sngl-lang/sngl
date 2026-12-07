@@ -29,7 +29,7 @@ ui.app {
     main()
 }
 
-c.binary #cgtk {
+c.main #cgtk {
     gtk4.app {
         ui.window {
             main()
@@ -37,7 +37,7 @@ c.binary #cgtk {
     }
 }
 
-c.binary #cwin {
+c.main #cwin {
     win32.app {
         ui.window {
             main()

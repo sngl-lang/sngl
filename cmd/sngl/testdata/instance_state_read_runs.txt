@@ -107,7 +107,7 @@ func testOwn(t test.Test, c pair) {
     t.assert(c.two.out.value == "[0]")
 }
 
-c.binary #cgtk4 {
+c.main #cgtk4 {
     gtk4.app {
         ui.window {
             pair()
@@ -115,7 +115,7 @@ c.binary #cgtk4 {
     }
 }
 
-c.binary #cwin32 {
+c.main #cwin32 {
     win32.app {
         ui.window {
             pair()
@@ -154,7 +154,7 @@ func testEachCopyReadsItsOwnCell(t test.Test, c pair) {
     t.assert(c.two.out.value == "[]")
 }
 
-c.binary #cgtk4 {
+c.main #cgtk4 {
     gtk4.app {
         ui.window {
             pair()
@@ -162,7 +162,7 @@ c.binary #cgtk4 {
     }
 }
 
-c.binary #cwin32 {
+c.main #cwin32 {
     win32.app {
         ui.window {
             pair()
@@ -206,7 +206,7 @@ func testOneInputIsTheTests(t test.Test, c field) {
     t.assert(c.name.value == "a")
 }
 
-c.binary #cgtk4 {
+c.main #cgtk4 {
     gtk4.app {
         ui.window {
             pair()
@@ -214,7 +214,7 @@ c.binary #cgtk4 {
     }
 }
 
-c.binary #cwin32 {
+c.main #cwin32 {
     win32.app {
         ui.window {
             pair()

@@ -15,7 +15,7 @@ import ui "sngl:ui"
 var names = ["ann", "bob", "cy"]
 var picked = ""
 
-c.binary {
+c.main {
     win32.app {
         ui.window {
             ui.vbox {

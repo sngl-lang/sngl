@@ -25,7 +25,7 @@ component main ui.node {
     }
 }
 
-c.binary {
+c.main {
     win32.app(arch="386") {
         ui.window(title="Counter") {
             main()

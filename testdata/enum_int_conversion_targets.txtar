@@ -32,7 +32,7 @@ ui.app {
     ui.text("{int(cap)}")
 }
 
-c.binary {
+c.main {
     win32.app {
         ui.window {
             ui.text("{int(cap)}")

@@ -120,13 +120,13 @@ component shell ui.surface {
     }
 }
 
-c.binary #cgtk4(name="KeptC") {
+c.main #cgtk4(name="KeptC") {
     gtk4.app {
         shell
     }
 }
 
-c.binary #cwin32(name="KeptC") {
+c.main #cwin32(name="KeptC") {
     win32.app {
         shell
     }

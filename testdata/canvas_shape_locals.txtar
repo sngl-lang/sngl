@@ -9,7 +9,7 @@ import win32 "sngl:platform/win32"
 import draw "sngl:ui/draw"
 import ui "sngl:ui"
 
-c.binary {
+c.main {
     win32.app {
         ui.window(title="Shapes") {
             draw.canvas(width=100px, height=60px) {

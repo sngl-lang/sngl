@@ -25,7 +25,7 @@ func testAStyleSaysNothingOfItsBorder(t test.Test) {
 ui.app(title="t") {
 }
 
-c.binary #cgtk4 {
+c.main #cgtk4 {
     gtk4.app {
         ui.window(title="t") {
         }

@@ -40,7 +40,7 @@ func testCounts(t test.Test, c page) {
     t.assert(c.n == 3)
 }
 
-c.binary {
+c.main {
     win32.app {
         ui.window(title="t") {
             page

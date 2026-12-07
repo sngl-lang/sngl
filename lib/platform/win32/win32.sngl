@@ -89,7 +89,7 @@ const salMacros = [
 // A Win32 application: the host that runs in an artifact and shows the
 // program's windows.
 //
-//     c.binary #desktop { win32.app { ui.window(title="Hello") { … } } }
+//     c.main #desktop { win32.app { ui.window(title="Hello") { … } } }
 #[gen.name("win32")]
 component app(
     // Go package name for the generated files.
@@ -102,7 +102,7 @@ component app(
 ) build.program {}
 
 // The generic root on win32: a Go binary running this platform, showing one
-// window. A program built in C writes `c.binary` itself.
+// window. A program built in C writes `c.main` itself.
 component ui.app[platform](name, icon, description, version, title, canGoBack, @error, @back, @key, content) {
     var visible = true
     go.main(name=name, icon=icon, description=description, version=version) {

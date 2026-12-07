@@ -174,12 +174,12 @@ reports.
 ## Left over from the build configuration redesign (#289)
 
 A program says what it builds with roots: `ui.app`, or artifacts (`go.main`,
-`go.library`, `c.binary`, `android.app`, `html.site`) holding hosts
+`go.library`, `c.main`, `android.app`, `html.site`) holding hosts
 (`gtk4.app`, `fyne.app`, `win32.app`, `bubbletea.program`, `html.server`).
 `output`, `--lang`, `PLATFORM` and `LANGUAGE` are gone. What the series left:
 
-- **Names.** `c.binary` beside `go.main`: rename it `c.main`, or leave it. A
-  platform's identity is `gtk4.platform`, where the design said `gtk4.host`.
+- **Names.** A platform's identity is `gtk4.platform`, where the design said
+  `gtk4.host`.
 - **Options are still declared in three places.** A build reads the unexported
   `_options` of `sngl:builtin`, the language's node and the platform's, and an
   artifact's props repeat the ones it lets a program write. The schema should

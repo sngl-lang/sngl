@@ -13,7 +13,7 @@ import ui "sngl:ui"
 var label = ""
 var xs = [1, 2]
 
-c.binary {
+c.main {
     gtk4.app {
         ui.window {
             ui.button(text=label, @click {

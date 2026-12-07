@@ -49,7 +49,7 @@ component app ui.surface {
     }
 }
 
-c.binary #cgtk4 {
+c.main #cgtk4 {
     gtk4.app(gir="builtin") {
         app()
     }

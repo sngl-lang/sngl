@@ -21,7 +21,7 @@ import ui "sngl:ui"
 
 var n = 0
 
-c.binary {
+c.main {
     gtk4.app(gir="testdata/gir/Gtk-4.0.gir") {
         ui.window(title="t") {
             gtk.GtkLabel #l(label="") {}

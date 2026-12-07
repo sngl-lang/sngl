@@ -27,7 +27,7 @@ component counter ui.node {
     })
 }
 
-c.binary {
+c.main {
     win32.app {
         ui.window(title="count") {
             counter()
@@ -46,7 +46,7 @@ component counter ui.node {
     })
 }
 
-c.binary {
+c.main {
     win32.app(arch="386") {
         ui.window(title="count") {
             counter()

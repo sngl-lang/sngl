@@ -2962,7 +2962,7 @@ a program that wants any of them writes the artifact and the host.
 ### Artifacts and hosts
 
 A root of a file may instead say what a build writes out. An **artifact** is
-a member of `root` a target's package declares: `go.main` and `c.binary`,
+a member of `root` a target's package declares: `go.main` and `c.main`,
 an executable, hold a host; `android.app` and `html.site` are artifact and
 host in one. A **host** is a member of `sngl:build`'s `program` family that
 runs inside an artifact and shows the program's surfaces: `gtk4.app`,

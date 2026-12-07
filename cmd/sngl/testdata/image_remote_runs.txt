@@ -87,7 +87,7 @@ app {
     pictures
 }
 
-c.binary #cgtk4 {
+c.main #cgtk4 {
     gtk4.app {
         window {
             pictures
@@ -124,7 +124,7 @@ app {
     overtaken
 }
 
-c.binary #cgtk4 {
+c.main #cgtk4 {
     gtk4.app {
         window {
             overtaken

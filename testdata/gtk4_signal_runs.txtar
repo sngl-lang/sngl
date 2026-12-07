@@ -45,7 +45,7 @@ ui.app(title="t") {
     probe()
 }
 
-c.binary {
+c.main {
     gtk4.app {
         ui.window(title="t") {
             probe()

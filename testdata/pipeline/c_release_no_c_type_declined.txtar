@@ -21,7 +21,7 @@ func hold(#[c.type("gpointer")] s c.held[State], #[c.release] rel c.pointer)
 
 var n = 0
 
-c.binary {
+c.main {
     gtk4.app {
         ui.window {
             ui.button(text="{n}", @click {

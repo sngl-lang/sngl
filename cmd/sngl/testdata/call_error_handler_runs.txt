@@ -113,7 +113,7 @@ app {
     main
 }
 
-c.binary #cgtk4 {
+c.main #cgtk4 {
     gtk4.app {
         window {
             main
@@ -163,7 +163,7 @@ app {
     main
 }
 
-c.binary #cgtk4 {
+c.main #cgtk4 {
     gtk4.app {
         window {
             main
@@ -220,7 +220,7 @@ app {
     main
 }
 
-c.binary #cgtk4 {
+c.main #cgtk4 {
     gtk4.app {
         window {
             main

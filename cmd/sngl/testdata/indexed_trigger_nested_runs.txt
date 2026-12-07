@@ -130,7 +130,7 @@ app {
     main
 }
 
-c.binary #cwin32 {
+c.main #cwin32 {
     win32.app {
         window {
             main

@@ -69,7 +69,7 @@ component main ui.node {
     }
 }
 
-c.binary {
+c.main {
     win32.app {
         ui.window(title="t") {
             main()

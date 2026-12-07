@@ -16,7 +16,7 @@ component main ui.node {
     ui.text(value="{int(time.since(deadline) / 1s)}")
 }
 
-c.binary #cgtk4 {
+c.main #cgtk4 {
     gtk4.app {
         ui.window {
             main
@@ -24,7 +24,7 @@ c.binary #cgtk4 {
     }
 }
 
-c.binary #cwin32 {
+c.main #cwin32 {
     win32.app {
         ui.window {
             main

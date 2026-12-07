@@ -17,7 +17,7 @@ import c "sngl:language/c"
 import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 
-c.binary {
+c.main {
     gtk4.app {
         ui.window(title="Snapshot") {
             ui.vbox {
