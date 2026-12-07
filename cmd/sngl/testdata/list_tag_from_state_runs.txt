@@ -20,8 +20,6 @@ import ui "sngl:ui"
 import markup "sngl:ui/markup"
 import test "sngl:test"
 
-output { none { html } }
-
 component byState ui.node {
     var numbered = false
 

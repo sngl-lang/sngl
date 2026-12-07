@@ -92,7 +92,7 @@ func TestWebsiteTypeChecks(t *testing.T) {
 	// The platform must be named: a `platform html { ... }` body is checked
 	// against the html package only when html is a target of the build.
 	cmd := exec.Command("go", "tool", "sngl", "dump", "--stage", "checked",
-		"--platform", "html", "--lang", "none", "website.sngl")
+		"--platform", "html", "website.sngl")
 	cmd.Dir = repoRoot
 	recordWebsiteInputs(t, repoRoot)
 	if combined, err := cmd.CombinedOutput(); err != nil {

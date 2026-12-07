@@ -30,7 +30,7 @@ grep '__sngl_externs' wasm/server.go
 # A C function, on a build whose handlers write no call to C.
 ! sngl generate --platform=android --out=bad c.sngl
 stderr 'c.sngl:11:\d+: say is the C function say, and kotlin on android writes no call to C'
-! sngl generate --lang=js --platform=html --out=bad c.sngl
+! sngl generate --platform=html --out=bad c.sngl
 stderr 'writes no call to C'
 
 # Go holds cCalls: the same call is cgo, not a decline. The run-time check

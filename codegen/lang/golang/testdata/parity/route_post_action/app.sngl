@@ -8,8 +8,6 @@ import . "sngl:ui"
 // POST handleAppAction; its mutation body is a separate, pre-existing
 // incomplete path — see the known-issue note — and was verified byte-identical
 // across the http.go→GoIRContext migration by direct CLI comparison.)
-output { go { html } }
-
 import "go:example.com/route-post/api"
 
 window #app(title="t") {

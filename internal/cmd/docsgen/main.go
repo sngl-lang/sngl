@@ -118,7 +118,7 @@ func generateArgs(filename, outDir string) []string {
 	return []string{"tool", "sngl", "generate",
 		"--allow-eval=go:duckfam.us/sngl/docs",
 		"--allow-eval=go:duckfam.us/sngl/docs/lookup",
-		"--platform", "html", "--lang", "none", "--out", outDir, filename}
+		"--out", outDir, filename}
 }
 
 // compileSNGL builds the site. website.sngl folds its pages out of two of this

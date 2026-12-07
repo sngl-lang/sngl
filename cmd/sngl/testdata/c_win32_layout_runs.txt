@@ -42,12 +42,6 @@ import draw "sngl:ui/draw"
 import markup "sngl:ui/markup"
 import here "file:."
 
-output {
-    c {
-        win32
-    }
-}
-
 c.link(include="peek.h", sources=["peek.c", "peek.h"])
 
 // Every window in the window `n` is in, in z-order, each its class, its

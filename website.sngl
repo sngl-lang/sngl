@@ -2,12 +2,6 @@ import ui "sngl:ui"
 import nav "sngl:ui/nav"
 import time "sngl:time"
 
-output {
-    none {
-        html(stylesheet="public/style.css")
-    }
-}
-
 import "go:duckfam.us/sngl/docs"
 import "go:duckfam.us/sngl/docs/lookup"
 import "file:public"
@@ -322,7 +316,7 @@ component TutorialContent() ui.node {
 // The site's pages, one window's stack of them, gathered in a component of the
 // root family so they read as one declaration. Nothing renders it until
 // `site()` at the end of the file.
-component site() root {
+component site() ui.surface {
     ui.window(title=pages.current.title) {
         component favicon {
             ui.file(path=logo)
@@ -506,4 +500,6 @@ component site() root {
     }
 }
 
-site()
+html.site(stylesheet="public/style.css") {
+    site
+}

@@ -6,8 +6,6 @@ import . "sngl:ui"
 // handler: per-session State, renderRoute, and PRG (303 redirect). This fixture
 // is only meaningful when driven through the full CLI generate path (which uses
 // the Go toolchain import resolver, so api.Persist resolves to a backend func).
-output { go { html } }
-
 import "go:example.com/route-post/api"
 
 var count = 0

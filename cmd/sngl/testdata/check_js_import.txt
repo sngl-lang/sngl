@@ -6,8 +6,6 @@ stdout 'app.sngl: ok'
 -- app.sngl --
 import . "sngl:ui"
 
-output { js { html } }
-
 import lib "js:./lib"
 import ui "sngl:ui"
 
