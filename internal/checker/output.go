@@ -178,16 +178,6 @@ func outputOptions(schema []*ir.Component, nodes ...*ir.NodeInst) *ir.StructLit 
 	return lit
 }
 
-// targetName is the name a build reads a target node by, which is its
-// #[gen.name] rather than the component's own: every platform's node is
-// called `platform`.
-func targetName(node *ir.Component) string {
-	if _, name, ok := ir.TargetNode(node); ok {
-		return name
-	}
-	return node.Name
-}
-
 // asksBuild reports whether e calls what only the build answers.
 func asksBuild(e ir.Expr, memo map[*ir.Func]bool) bool {
 	found := false

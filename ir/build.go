@@ -12,7 +12,7 @@ import (
 // BuildOf is the package one target's build works on: a view of the checked
 // package pkg, which the build reads where it stands and shares with every
 // other build, holding the build's own copy of each declaration the target
-// reaches (NewBuild).
+// reaches (newBuild).
 //
 // A package whose roots are artifacts is built as the one it writes for the
 // target (OutputFor): a test of the whole program, a snapshot and a dump
@@ -156,7 +156,7 @@ func NoteReached(pkg *Package, extra ...Symbol) {
 	}
 }
 
-// NewBuild is the package a build of pkg for one target works on, in place of
+// newBuild is the package a build of pkg for one target works on, in place of
 // a copy: pkg's own struct and lists copied, each of its declarations a
 // shell, everything under them shared with pkg until written. pkg and the
 // library it imports are marked frozen on the way (once), which is what tells
@@ -166,10 +166,6 @@ func NoteReached(pkg *Package, extra ...Symbol) {
 // declarations they override -- on their shells -- keeping of each override
 // map the entry this target picks, and records the declarations it did that
 // to (Package.Overridden).
-func NewBuild(pkg *Package, platform, language string) *Package {
-	return newBuild(pkg, platform, language, nil)
-}
-
 func newBuild(pkg *Package, platform, language string, sel *Output) *Package {
 	if pkg == nil {
 		return nil
@@ -1097,7 +1093,7 @@ var sweepMu sync.Mutex
 // swept once; a build of a program whose library another build has swept
 // sweeps only the program.
 //
-// NewBuild calls it; a caller that fingerprints the checked package around a
+// newBuild calls it; a caller that fingerprints the checked package around a
 // build calls it first, so that the marks are not what the build changed.
 func FreezeShared(pkg *Package) {
 	if pkg == nil {

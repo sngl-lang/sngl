@@ -91,10 +91,10 @@ type Package struct {
 	// Frozen says the check that loaded the package has ended (Freeze).
 	Frozen bool `json:"-"`
 	// Swept says a shared build has marked everything under the package
-	// frozen (NewBuild).
+	// frozen (newBuild).
 	Swept bool `json:"-"`
 	// Build is the shared build this package is the working copy of, nil for
-	// a checked package and for a clone (NewBuild, Of).
+	// a checked package and for a clone (newBuild, Of).
 	Build *Build `json:"-"`
 	// Origin is where a package the program reads by path came from: the
 	// program's own, a directory import, a fetched one. Nil for a library
