@@ -650,7 +650,14 @@ func ReachedCLinksExcept(pkg *Package, skip func(*Package) bool) []*CLink {
 			return
 		}
 		seen[p] = true
-		if anotherPlatform(pkg, p) {
+		// A platform's package is linked for what the build calls of it
+		// (CalledCLinks), never for being imported: a program imports each
+		// platform whose host it writes, and one it wrote a `gtk4.app` for
+		// linked everything gtk4's package can -- libcurl for an image it
+		// never fetched -- and, built for another platform, that one's
+		// headers. A library package that imports one -- a `gir:` import's,
+		// declaring classes beside the platform's -- is asking for its headers.
+		if p != pkg && !pkg.Library && TargetNodeOf(p, BuiltinFamilyPlatform) != nil {
 			return
 		}
 		if skip == nil || !skip(p) {
@@ -662,17 +669,6 @@ func ReachedCLinksExcept(pkg *Package, skip func(*Package) bool) []*CLink {
 	}
 	walk(pkg)
 	return out
-}
-
-// anotherPlatform reports whether p is the package of a platform the build
-// is not for. A program imports each platform whose host it writes, and a
-// build links what its own asks for and no other's.
-func anotherPlatform(build, p *Package) bool {
-	if build == nil || build.Build == nil || build.Build.only.platform == "" {
-		return false
-	}
-	node := TargetNodeOf(p, BuiltinFamilyPlatform)
-	return node != nil && node.Gen.TargetName != build.Build.only.platform
 }
 
 // CalledCLinks are the c.links of pkg and its imports (ReachedCLinks), and of

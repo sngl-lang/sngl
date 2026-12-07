@@ -16,10 +16,10 @@ cannot see whether a `contentChildren = append(...)` came between them.
 
 deny out/go/bubbletea/model.go `\}\n\tcontentChildren = append\(contentChildren, content_1\)` -- the hoisted if renders nothing, so no part is joined for it
 
+targets bubbletea
+
 -- app.sngl --
 import . "sngl:ui"
-
-output { go { bubbletea } }
 
 component main node {
     var on = false
@@ -32,7 +32,7 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

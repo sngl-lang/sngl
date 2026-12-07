@@ -33,19 +33,6 @@ var (
     stopped = false
 )
 
-output {
-    c {
-        gtk4(@run(args, run) {
-            start(args, run)
-        })
-    }
-    go {
-        gtk4(@run(args, run) {
-            start(args, run)
-        })
-    }
-}
-
 func start(args list[string], run func()) {
     say("before {args.length}")
     n = args.length
@@ -70,8 +57,24 @@ component probe ui.node {
     ui.text(value="{n}")
 }
 
-ui.window(:visible=shown) {
-    probe()
+c.binary #cgtk4 {
+    gtk4.app(@run(args, run) {
+        start(args, run)
+    }) {
+        ui.window(:visible=shown) {
+            probe()
+        }
+    }
+}
+
+go.binary #gogtk4 {
+    gtk4.app(@run(args, run) {
+        start(args, run)
+    }) {
+        ui.window(:visible=shown) {
+            probe()
+        }
+    }
 }
 -- hidden.txt --
 before 0
@@ -4226,7 +4229,7 @@ static bool sngl_gtk_started;
 static void sngl_gtk_start(void *env) {
 	(void)env;
 	if (sngl_gtk_started) {
-		fprintf(stderr, "%s: run called again; an application runs once per process\n", "app.sngl:21:15");
+		fprintf(stderr, "%s: run called again; an application runs once per process\n", "app.sngl:44:15");
 		exit(2);
 	}
 	sngl_gtk_started = true;
@@ -7191,7 +7194,7 @@ var snglStarted bool
 
 func snglStart() {
 	if snglStarted {
-		fmt.Fprintf(os.Stderr, "%s: run called again; an application runs once per process\n", "app.sngl:26:15")
+		fmt.Fprintf(os.Stderr, "%s: run called again; an application runs once per process\n", "app.sngl:54:15")
 		os.Exit(2)
 	}
 	snglStarted = true
@@ -7223,6 +7226,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/c/gtk4 --
-pass sha256:cb56657fa7f69a9ea7471ee25baad41c
+pass sha256:e07af4e5b8894c37166e24b67476e94b
 -- run/go/gtk4 --
-pass sha256:ad4cbd471f34a69983a514c833a53d65
+pass sha256:922b45869dfdf695e0cb8c89edc08a38

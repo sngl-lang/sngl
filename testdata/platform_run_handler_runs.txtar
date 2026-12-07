@@ -14,6 +14,8 @@ exec out/go/gtk4 --window x -- shown.txt
 exec out/go/fyne -- hidden.txt
 exec out/go/fyne --window x -- shown.txt
 -- app.sngl --
+import fyne "sngl:platform/fyne"
+import gtk4 "sngl:platform/gtk4"
 import go "sngl:language/go"
 import macro "sngl:macro"
 import time "sngl:time"
@@ -52,17 +54,6 @@ var (
     stopped = false
 )
 
-output {
-    go {
-        gtk4(@run(args, run) {
-            start(args, run)
-        })
-        fyne(@run(args, run) {
-            start(args, run)
-        })
-    }
-}
-
 // Before `run` is before the loop; after it, after the loop has exited and
 // the application has torn down. A write here is state the tree is built
 // from, not an update to one.
@@ -92,8 +83,24 @@ component probe ui.node {
     ui.text(value="{n}")
 }
 
-ui.window {
-    probe()
+go.binary #gogtk4 {
+    gtk4.app(@run(args, run) {
+        start(args, run)
+    }) {
+        ui.window {
+            probe()
+        }
+    }
+}
+
+go.binary #gofyne {
+    fyne.app(@run(args, run) {
+        start(args, run)
+    }) {
+        ui.window {
+            probe()
+        }
+    }
 }
 -- hidden.txt --
 before 0
@@ -459,7 +466,7 @@ func main() {
 	started := false
 	m.__run(os.Args[1:], func() {
 		if started {
-			fynelayout.RefuseRunAgain("app.sngl:44:15")
+			fynelayout.RefuseRunAgain("app.sngl:81:15")
 		}
 		started = true
 		fynelayout.RunWindows(a, true)
@@ -3358,7 +3365,7 @@ var snglStarted bool
 
 func snglStart() {
 	if snglStarted {
-		fmt.Fprintf(os.Stderr, "%s: run called again; an application runs once per process\n", "app.sngl:41:15")
+		fmt.Fprintf(os.Stderr, "%s: run called again; an application runs once per process\n", "app.sngl:71:15")
 		os.Exit(2)
 	}
 	snglStarted = true
@@ -3390,6 +3397,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
-pass sha256:739d1d073db759acd812ea2ebff53a7e
+pass sha256:f4e2b91f615006cb8dcde25202e881f7
 -- run/go/gtk4 --
-pass sha256:98b49a3d02def27bc6ca335173a70351
+pass sha256:8b748d44df9b31ca2349b98c7eb81416

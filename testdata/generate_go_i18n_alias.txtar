@@ -7,11 +7,11 @@ neither.
 The unaliased form, and what `$"..."` itself lowers to, is in
 generate_go_i18n.txtar.
 
+targets bubbletea
+
 -- alias.sngl --
 import . "sngl:ui"
 import t "sngl:i18n"
-
-output { go { bubbletea } }
 
 component main node {
     var n int = 1234
@@ -19,7 +19,7 @@ component main node {
     text(value=s)
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

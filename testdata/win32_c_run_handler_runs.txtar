@@ -25,14 +25,6 @@ var (
     stopped = false
 )
 
-output {
-    c {
-        win32(@run(args, run) {
-            start(args, run)
-        })
-    }
-}
-
 func start(args list[string], run func()) {
     say("before {args.length}")
     n = args.length
@@ -57,8 +49,14 @@ component probe ui.node {
     ui.text(value="{n}")
 }
 
-ui.window {
-    probe()
+c.binary {
+    win32.app(@run(args, run) {
+        start(args, run)
+    }) {
+        ui.window {
+            probe()
+        }
+    }
 }
 -- hidden.txt --
 before 0
@@ -3839,7 +3837,7 @@ static bool sngl_win32_started;
 static void sngl_win32_start(void *env) {
 	(void)env;
 	if (sngl_win32_started) {
-		sngl_win32_refuse_run_again("app.sngl:18:16");
+		sngl_win32_refuse_run_again("app.sngl:41:16");
 	}
 	sngl_win32_started = true;
 	sngl_win32_present();
@@ -3959,4 +3957,4 @@ const sngl_win32_asset sngl_win32_assets[] = {
 	{NULL, NULL, 0},
 };
 -- run/c/win32 --
-pass sha256:7f1b418f27d0c47a0478fd74eaf6de23
+pass sha256:0b640f19c09aaa82596335ebc8d29bab

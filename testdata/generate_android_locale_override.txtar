@@ -6,10 +6,9 @@ Kotlin runtime is imported alongside. A var declared in the provider block --
 `price` -- is still promoted to a Compose state field. Held here so the Kotlin
 path cannot regress while the Go one is kept working.
 -- app.sngl --
+import android "sngl:platform/android"
 import . "sngl:ui"
 import "sngl:i18n"
-
-output { kotlin { android(main=true) } }
 
 component main node {
     var n = 1234
@@ -19,8 +18,10 @@ component main node {
     }
 }
 
-window {
-    main
+android.app {
+    window {
+        main
+    }
 }
 -- out/kotlin/android/I18n.kt --
 // Kotlin runtime for the SNGL i18n stdlib package.

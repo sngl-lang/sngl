@@ -5,7 +5,11 @@ from a tick.
 
 exec out/c/gtk4 -- said.txt
 exec out/go/gtk4 -- said.txt
+
+targets gtk4
+
 -- app.sngl --
+import gtk4 "sngl:platform/gtk4"
 import c "sngl:language/c"
 import go "sngl:language/go"
 import time "sngl:time"
@@ -19,11 +23,6 @@ func term()
 #[c.native("puts")]
 #[go.native("fmt", "fmt.Println")]
 func say(s string)
-
-output {
-    c { gtk4 }
-    go { gtk4 }
-}
 
 var ticks = 0
 
@@ -42,8 +41,16 @@ component probe ui.node {
     ui.text(value="{ticks}")
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     probe()
+}
+
+c.binary {
+    gtk4.app {
+        ui.window(title="t") {
+            probe()
+        }
+    }
 }
 -- peek.c --
 #include "peek.h"

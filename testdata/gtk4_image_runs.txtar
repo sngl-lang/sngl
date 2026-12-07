@@ -6479,11 +6479,9 @@ const SnglAsset sngl_assets[] = {
 package main
 
 /*
-#cgo pkg-config: gtk4 libcurl
-#cgo LDFLAGS: -lm
+#cgo pkg-config: gtk4
 #include "peek.h"
 #include <stdio.h>
-#include "sngl_gtk.h"
 #include <stdlib.h>
 */
 import "C"
@@ -10626,4 +10624,4 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/c/gtk4 --
 pass sha256:8927a98d86f488ec6d65bcfe2ff3fa13
 -- run/go/gtk4 --
-pass sha256:7d3f9d0fb0ccff6f08d4023862c13d9d
+pass sha256:2f5c9a09f4f61e155029b8a52dc857b4

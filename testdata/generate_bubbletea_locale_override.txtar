@@ -7,11 +7,11 @@ A var declared inside the provider block is still component state -- `price`
 gets a Model field and a setter, the same as one declared at the top level.
 This locks the end-to-end behavior demonstrated by hand in 932834d.
 
+targets bubbletea
+
 -- app.sngl --
 import . "sngl:ui"
 import "sngl:i18n"
-
-output { go { bubbletea } }
 
 component main node {
     var n = 1234
@@ -21,7 +21,7 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

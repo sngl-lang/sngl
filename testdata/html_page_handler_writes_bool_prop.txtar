@@ -8,16 +8,12 @@ page but the first.
 
 deny * `setAttribute\("hidden"` -- a boolean attribute is written as a property on every page, not only the first
 
+targets html
+
 -- site.sngl --
 import ui "sngl:ui"
 import nav "sngl:ui/nav"
 import "sngl:platform/html"
-
-output {
-    none {
-        html
-    }
-}
 
 component Search() ui.node {
     var typed = ""
@@ -30,7 +26,7 @@ component Search() ui.node {
     }
 }
 
-ui.window(title=pages.current.title) {
+ui.app(title=pages.current.title) {
     nav.stack #pages {
         nav.page(href="/index.html", title="Home") {
             Search()

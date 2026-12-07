@@ -6,11 +6,11 @@ argument.
 deny out/go/bubbletea/model.go `i18n\.NumberInt\(i18n\.DefaultLocale` -- the loop variable reaches the call; falling back to the default locale would mean the provider was ignored
 deny out/go/bubbletea/model.go `i18n\.GetTranslator` -- a threaded locale is passed as an argument, and the process-wide translator is what the Go backend emits only when none was
 
+targets bubbletea
+
 -- app.sngl --
 import . "sngl:ui"
 import "sngl:i18n"
-
-output { go { bubbletea } }
 
 component main node {
     var locales = ["en-US", "fr-FR", "es-MX"]
@@ -22,7 +22,7 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

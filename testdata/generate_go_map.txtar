@@ -6,10 +6,10 @@ literal, and `scores.length()` dispatches to len(m.scores).
 func typed by the map's value type -- a `func() any` there would not assign to
 an int.
 
+targets bubbletea
+
 -- app.sngl --
 import . "sngl:ui"
-
-output { go { bubbletea } }
 
 component main node {
     var scores map[string, int] = {alice=10, bob=20}
@@ -23,7 +23,7 @@ component main node {
     text(value=string(size))
 }
 
-window {
+app {
     main
 }
 -- out/go/bubbletea/model.go --

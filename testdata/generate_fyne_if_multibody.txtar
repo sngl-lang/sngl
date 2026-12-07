@@ -15,18 +15,22 @@ that scope -- so the node-escape lowering pass emits them as distinct
 function-local variables, which is what rules out the original collision.
 
 -- app.sngl --
+import fyne "sngl:platform/fyne"
+import go "sngl:language/go"
 import . "sngl:ui"
 
-output { go { fyne(main=true) } }
+go.binary {
+    fyne.app {
+        window #app(title="t") {
+            var visible = true
 
-window #app(title="t") {
-    var visible = true
-
-    vbox {
-        if visible {
-            text(value="A")
-            text(value="B")
-            text(value="C")
+            vbox {
+                if visible {
+                    text(value="A")
+                    text(value="B")
+                    text(value="C")
+                }
+            }
         }
     }
 }

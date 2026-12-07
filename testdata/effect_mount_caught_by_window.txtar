@@ -13,6 +13,11 @@ anyway, so this fixture has none.
 deny * `(?m)^func __effect0_mount\(` -- the mount writes the Model, so it is a method on it
 
 -- mount.sngl --
+import android "sngl:platform/android"
+import bubbletea "sngl:platform/bubbletea"
+import fyne "sngl:platform/fyne"
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import . "sngl:ui"
 
 func risky(n int) int {
@@ -24,22 +29,44 @@ func risky(n int) int {
 
 var caught = ""
 
-window(@error(e) { caught = e.message }) {
-    effect(@mount { risky(3) })
-    text(value=caught)
+go.binary #gobubbletea {
+    bubbletea.program {
+        window(@error(e) { caught = e.message }) {
+            effect(@mount { risky(3) })
+            text(value=caught)
+        }
+    }
 }
 
-output {
-    go {
-        bubbletea
-        fyne
-        html
+go.binary #gofyne {
+    fyne.app {
+        window(@error(e) { caught = e.message }) {
+            effect(@mount { risky(3) })
+            text(value=caught)
+        }
     }
-    kotlin {
-        android
+}
+
+go.binary #gohtml {
+    html.server {
+        window(@error(e) { caught = e.message }) {
+            effect(@mount { risky(3) })
+            text(value=caught)
+        }
     }
-    none {
-        html
+}
+
+android.app #kotlinandroid {
+    window(@error(e) { caught = e.message }) {
+        effect(@mount { risky(3) })
+        text(value=caught)
+    }
+}
+
+html.site #nonehtml {
+    window(@error(e) { caught = e.message }) {
+        effect(@mount { risky(3) })
+        text(value=caught)
     }
 }
 -- out/go/bubbletea/model.go --

@@ -23,13 +23,13 @@ deny out/none/html/plain.html `(?m)^html, body \{ height: 100%; \}` -- a style n
 deny out/none/html/plain.html `(?m)^body \{ display: flex` -- same rule, the other half of it
 deny out/none/html/plain.html `-webkit-line-clamp` -- an omitted style carries no fields at all; a zeroed one would put maxLines:0 here and clamp the element to no lines
 
+targets html
+
 -- site.sngl --
 import . "sngl:ui"
 import nav "sngl:ui/nav"
 
-output { none { html } }
-
-window(title=pages.current.title) {
+app(title=pages.current.title) {
     nav.stack #pages {
         nav.page #one(href="/one.html", title="One") {
             vbox(style=Style{flex=1.0}) {

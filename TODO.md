@@ -136,6 +136,11 @@ sngl build --opt env=prod
    - **`sngl:x/c` is merged into `sngl:language/c`** (owner: it predates C codegen), so a fixture importing both has one `c`.
    - **android built with Go** (5 fixtures) is not an artifact of its own. Owner: it should be shaped like an Android app -- `android.activity` declarations, permissions, intent handlers -- and importing Go implicitly adds the library. Not designed further; those fixtures wait.
    - **`sngl test`** has no way to pick a platform's second language once `--lang`/`--language` go. Proposed to the owner, unanswered: `--target` names an explicit root, which supplies the pair and options while the test still mounts the component under test. About 45 scripts call `sngl test --platform=X --language=c`.
+   - **Goldens: 754 of 834 done.** Option-carrying ones write the artifact and host with the option as a prop (`go.binary { gtk4.app(gir="builtin") { … } }`, `@run` on the host). The 80 left want a hand:
+     - a body of more than a few lines built in two languages (wants a content component, so its generated names move);
+     - an `#id` on a node written under two artifacts (`window_open`, `output_platform_options`, `generate_go_main_package`, `gtk4_func_named_as_platform_runs`, `window_error_handler_updates_view`): a root `#id` is the package's;
+     - an option no artifact declares: `maps` on `html.site` (`generate_maps_option`), `reservedNames` on `bubbletea.program` (`reserved_names_output_option`);
+     - no root window, several, or one a test or handler reads by `#id` (`canvas_scaling_mode_*`, `canvas_size_from_const`, `color_in_signature_with_canvas`); a component named `app` under a dot import (`component_browser_patches`, `list_map_component_method`); real windows (`window_under_if*`, `image_sources`, `nav_stack_html_menu_const`); go/android.
    - Order: the golden harness's `targets` line; the plain-window goldens; second-language and option fixtures; real-window fixtures; scripts; examples, website and docs; then the removals and the full rerecord.
 6. [ ] Before merge: `go tool verify` green, MR description, this file deleted.
 

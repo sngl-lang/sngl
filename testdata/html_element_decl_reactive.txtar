@@ -10,15 +10,15 @@ inlining the stdlib wrappers instead is html_element_decl_stdlib.txtar.
 
 deny out/none/html/index.html `setAttribute\("hidden"` -- the boolean is written as a property, since the attribute form has no spelling for false
 
+targets html
+
 -- reactive.sngl --
 import . "sngl:ui"
 import html "sngl:platform/html"
 
-output { none { html() } }
-
 var shown = false
 
-window("t") {
+app(title="t") {
     html.div(hidden=shown) {
         html.span(id="s")
     }
