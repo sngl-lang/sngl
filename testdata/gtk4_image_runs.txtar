@@ -37,11 +37,6 @@ c.link(include="stdio.h", system=true)
 #[go.native("fmt", "fmt.Println")]
 func say(s string)
 
-output {
-    c { gtk4 }
-    go { gtk4 }
-}
-
 var (
     ticks = 0
     ready = false
@@ -56,62 +51,76 @@ var (
     clicks = 0
 )
 
-func report() {
-    say("loads {loads}, clicks {clicks}, failed [{failed}], missing [{missing}]")
-    peek(main)
-}
+component shell ui.surface {
+    func report() {
+        say("loads {loads}, clicks {clicks}, failed [{failed}], missing [{missing}]")
+        peek(main)
+    }
 
-time.timer(interval=100ms, @tick {
-    ticks += 1
-    if ticks == 1 {
-        writeFiles()
-        ready = true
-    }
-    if ticks == 3 {
-        report()
-        press(main)
-        fit = ui.ObjectFit.cover
-        width = 41.5
-        iconColor = #0000FF
-        url = "words.png"
-    }
-    if ticks == 5 {
-        report()
-        fit = ui.ObjectFit.none
-        url = "empty.png"
-        iconShown = false
-    }
-    if ticks == 7 {
-        report()
-        fit = ui.ObjectFit.fill
-        url = "dot.png"
-    }
-    if ticks == 9 {
-        report()
-        gtk4.quit()
-    }
-})
+    time.timer(interval=100ms, @tick {
+        ticks += 1
+        if ticks == 1 {
+            writeFiles()
+            ready = true
+        }
+        if ticks == 3 {
+            report()
+            press(main)
+            fit = ui.ObjectFit.cover
+            width = 41.5
+            iconColor = #0000FF
+            url = "words.png"
+        }
+        if ticks == 5 {
+            report()
+            fit = ui.ObjectFit.none
+            url = "empty.png"
+            iconShown = false
+        }
+        if ticks == 7 {
+            report()
+            fit = ui.ObjectFit.fill
+            url = "dot.png"
+        }
+        if ticks == 9 {
+            report()
+            gtk4.quit()
+        }
+    })
 
-ui.window #main(title="t") {
-    component favicon {
-        if iconShown {
-            draw.image(width=8.0, height=8.0) {
-                draw.rect(x=0.0, y=0.0, w=8.0, h=8.0, style={fill=iconColor})
+    ui.window #main(title="t") {
+        component favicon {
+            if iconShown {
+                draw.image(width=8.0, height=8.0) {
+                    draw.rect(x=0.0, y=0.0, w=8.0, h=8.0, style={fill=iconColor})
+                }
+            }
+        }
+        ui.image(fit=fit, @click { clicks += 1 }, @load { loads += 1 }, @error(e) { failed = e.message }) {
+            if ready {
+                ui.file(path=url)
+            }
+        }
+        ui.image(@error(e) { missing = e.message }) {
+            ui.file(path="missing.png")
+        }
+        ui.image {
+            draw.image(width=width, height=10.0) {
+                draw.rect(x=0.0, y=0.0, w=width, h=10.0, style={fill=#00FF00})
             }
         }
     }
-    ui.image(fit=fit, @click { clicks += 1 }, @load { loads += 1 }, @error(e) { failed = e.message }) {
-        if ready {
-            ui.file(path=url)
-        }
+}
+
+c.binary #cgtk4 {
+    gtk4.app {
+        shell
     }
-    ui.image(@error(e) { missing = e.message }) {
-        ui.file(path="missing.png")
-    }
-    ui.image {
-        draw.image(width=width, height=10.0) {
-            draw.rect(x=0.0, y=0.0, w=width, h=10.0, style={fill=#00FF00})
-        }
+}
+
+go.binary #gogtk4 {
+    gtk4.app {
+        shell
     }
 }
 -- peek.c --
@@ -406,7 +415,7 @@ typedef struct sngl_list_bool {
 
 typedef struct s___file_state0__inst {
 	sngl_string __prop_path;
-	GObject * picture__inst0;
+	GObject * picture__inst1;
 	sngl_list_bool __effect3_live;
 	sngl_list_bool __effect3_desired;
 	sngl_string __effect4_key;
@@ -908,7 +917,7 @@ typedef struct s___lambda5_caps__env {
 } s___lambda5_caps__env;
 
 
-static void s_report(void);
+static void s_report__inst0(void);
 static int64_t s_platform_gtk4___main(sngl_fn_void__void build);
 static void s_platform_gtk4___init(void);
 static void s_platform_gtk4___hold(void);
@@ -2790,8 +2799,8 @@ static s___ref_int * s_loads;
 static s___ref_string * s_failed;
 static s___ref_string * s_missing;
 static s___ref_int * s_clicks;
-static SnglSchedule * s_handle__inst0;
-static GObject * s_platform_gtk4__picture__inst1;
+static SnglSchedule * s_handle__inst0__inst0;
+static GObject * s_platform_gtk4__picture__inst0__inst0;
 static s___ref_bool * s_visible__inst0;
 static sngl_list_GtkWidget_p s_platform_gtk4___attached;
 static s_platform_gtk4___HeardState s_platform_gtk4___heard;
@@ -2825,7 +2834,7 @@ static GtkWidget * s_frame__2;
 static GtkWidget * s___drawing0;
 static GtkWidget * s___drawing1;
 
-static void s_report(void) {
+static void s_report__inst0(void) {
 	char * __rel0 = sngl_cstring(sngl_concat(sngl_concat(sngl_concat(sngl_concat(sngl_concat(sngl_concat(sngl_concat(sngl_concat(SNGL_STR("loads "), sngl_int_format((int64_t)(s_loads->value))), SNGL_STR(", clicks ")), sngl_int_format((int64_t)(s_clicks->value))), SNGL_STR(", failed [")), s_failed->value), SNGL_STR("], missing [")), s_missing->value), SNGL_STR("]")));
 	puts(__rel0);
 	s_language_c__free(__rel0);
@@ -5654,11 +5663,11 @@ static bool s_platform_gtk4___spreadsBefore(int64_t a, int64_t b, sngl_list_int 
 }
 
 static void s___effect0_mount(void) {
-	s_handle__inst0 = sngl_every((int)(s___effect0_key), (SnglFn)(void (*)(void))sngl_dispatch_void__void, (void *)sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){sngl_lambda25, NULL}))}, sizeof(sngl_fn_void__void)), (GDestroyNotify)(void (*)(void))sngl_release);
+	s_handle__inst0__inst0 = sngl_every((int)(s___effect0_key), (SnglFn)(void (*)(void))sngl_dispatch_void__void, (void *)sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){sngl_lambda25, NULL}))}, sizeof(sngl_fn_void__void)), (GDestroyNotify)(void (*)(void))sngl_release);
 }
 
 static void s___effect0_unmount(void) {
-	sngl_schedule_cancel(s_handle__inst0);
+	sngl_schedule_cancel(s_handle__inst0__inst0);
 }
 
 static void s___effect0_down(void) {
@@ -5717,7 +5726,7 @@ static void s___effect0_teardown(void) {
 }
 
 static void s___effect1_unmount(void) {
-	s_platform_gtk4__unrefPicture(s_platform_gtk4__picture__inst1);
+	s_platform_gtk4__unrefPicture(s_platform_gtk4__picture__inst0__inst0);
 }
 
 static void s___effect1_down(void) {
@@ -5763,9 +5772,9 @@ static void s___effect1_teardown(void) {
 
 static void s___effect2_update(void) {
 	GObject * __new0 = s_platform_gtk4__loadPicture(SNGL_STR("missing.png"));
-	GObject * __old1 = s_platform_gtk4__picture__inst1;
-	s_platform_gtk4__picture__inst1 = __new0;
-	s_platform_gtk4___rtImageUrlSetPicture(s___n1, s_platform_gtk4__picture__inst1);
+	GObject * __old1 = s_platform_gtk4__picture__inst0__inst0;
+	s_platform_gtk4__picture__inst0__inst0 = __new0;
+	s_platform_gtk4___rtImageUrlSetPicture(s___n1, s_platform_gtk4__picture__inst0__inst0);
 	s_platform_gtk4__unrefPicture(__old1);
 }
 
@@ -6039,17 +6048,17 @@ static void s_language_c__free(char * s) {
 
 static s___file_state0__inst * s___file_state0__new(sngl_string path) {
 	s___file_state0__inst * __self = ((s___file_state0__inst *)sngl_keep_copy(&(s___file_state0__inst[]){(s___file_state0__inst){.__prop_path = sngl_string_keep(path), .__effect3_live = sngl_list_bool__keep(((sngl_list_bool){0})), .__effect3_desired = sngl_list_bool__keep(((sngl_list_bool){0})), .__effect4_key = sngl_string_keep(SNGL_STR("")), .__effect4_dirty = false, .__effects1_settling = false, .__effects1_pending = false, .__effects1_torn = false, .__effects1_steps = 0}}, sizeof(s___file_state0__inst)));
-	__self->picture__inst0 = s_platform_gtk4__loadPicture(__self->__prop_path);
+	__self->picture__inst1 = s_platform_gtk4__loadPicture(__self->__prop_path);
 	__self->__n0 = (GtkWidget *)(s_platform_gtk4___imageSourceNew());
 	s_platform_gtk4___rtImageUrlSetUrl(__self->__n0, __self->__prop_path);
-	s_platform_gtk4___rtImageUrlSetPicture(__self->__n0, __self->picture__inst0);
+	s_platform_gtk4___rtImageUrlSetPicture(__self->__n0, __self->picture__inst1);
 	s___file_state0__effects1_settle(__self);
 	__self->__root = __self->__n0;
 	return __self;
 }
 
 static void s___file_state0__effect3_unmount(s___file_state0__inst * __self) {
-	s_platform_gtk4__unrefPicture(__self->picture__inst0);
+	s_platform_gtk4__unrefPicture(__self->picture__inst1);
 }
 
 static void s___file_state0__effect3_down(s___file_state0__inst * __self) {
@@ -6095,9 +6104,9 @@ static void s___file_state0__effect3_teardown(s___file_state0__inst * __self) {
 
 static void s___file_state0__effect4_update(s___file_state0__inst * __self) {
 	GObject * __new0 = s_platform_gtk4__loadPicture(__self->__prop_path);
-	GObject * __old1 = __self->picture__inst0;
-	__self->picture__inst0 = __new0;
-	s_platform_gtk4___rtImageUrlSetPicture(__self->__n0, __self->picture__inst0);
+	GObject * __old1 = __self->picture__inst1;
+	__self->picture__inst1 = __new0;
+	s_platform_gtk4___rtImageUrlSetPicture(__self->__n0, __self->picture__inst1);
 	s_platform_gtk4__unrefPicture(__old1);
 }
 
@@ -6257,7 +6266,7 @@ static void sngl_init(void) {
 	s_failed = ((s___ref_string *)sngl_counted_retain(((s___ref_string *)sngl_counted_new(&(s___ref_string[]){(s___ref_string){.value = sngl_string_keep(SNGL_STR(""))}}, sizeof(s___ref_string), s___ref_string__release, s___ref_string__rekeep, NULL))));
 	s_missing = ((s___ref_string *)sngl_counted_retain(((s___ref_string *)sngl_counted_new(&(s___ref_string[]){(s___ref_string){.value = sngl_string_keep(SNGL_STR(""))}}, sizeof(s___ref_string), s___ref_string__release, s___ref_string__rekeep, NULL))));
 	s_clicks = ((s___ref_int *)sngl_counted_retain(((s___ref_int *)sngl_counted_new(&(s___ref_int[]){(s___ref_int){.value = 0}}, sizeof(s___ref_int), s___ref_int__release, s___ref_int__rekeep, NULL))));
-	s_platform_gtk4__picture__inst1 = s_platform_gtk4__loadPicture(SNGL_STR("missing.png"));
+	s_platform_gtk4__picture__inst0__inst0 = s_platform_gtk4__loadPicture(SNGL_STR("missing.png"));
 	s_visible__inst0 = ((s___ref_bool *)sngl_counted_retain(((s___ref_bool *)sngl_counted_new(&(s___ref_bool[]){(s___ref_bool){.value = true}}, sizeof(s___ref_bool), s___ref_bool__release, s___ref_bool__rekeep, NULL))));
 	s_platform_gtk4___attached = sngl_list_GtkWidget_p__keep(((sngl_list_GtkWidget_p){0}));
 	s_platform_gtk4___heard = s_platform_gtk4___HeardState__keep((s_platform_gtk4___HeardState){.hearing = false, .key = SNGL_STR(""), .ctrl = false, .alt = false, .shift = false, .meta = false, .editing = false, .stopped = false, .then = ((sngl_fn_void__void){sngl_lambda64, NULL})});
@@ -6302,7 +6311,7 @@ static void sngl_build(void) {
 	s_platform_gtk4___rtImageOnFailed(s_frame__1, ((sngl_fn_void__void){s___lambda4__fn, sngl_alloc_copy(&(s___lambda4_caps__env[]){{{s___lambda4_caps__env__keep, false}, (s___lambda4_caps){.frame__1 = s_frame__1, .missing = s_missing}}}, sizeof(s___lambda4_caps__env))}));
 	s___n1 = (GtkWidget *)(s_platform_gtk4___imageSourceNew());
 	s_platform_gtk4___rtImageUrlSetUrl(s___n1, SNGL_STR("missing.png"));
-	s_platform_gtk4___rtImageUrlSetPicture(s___n1, s_platform_gtk4__picture__inst1);
+	s_platform_gtk4___rtImageUrlSetPicture(s___n1, s_platform_gtk4__picture__inst0__inst0);
 	s_platform_gtk4___rtBoxAppend((GtkWidget *)(s_frame__1), (GtkWidget *)(s___n1));
 	s_platform_gtk4___rtBoxAppend((GtkWidget *)(s_main__r0), (GtkWidget *)(s_frame__1));
 	s_frame__2 = s_platform_gtk4___rtImageNew();
@@ -6397,7 +6406,7 @@ static void sngl_lambda25(void *env_) {
 		s___renderSlot0(s_frame);
 	}
 	if (s_ticks == 3) {
-		s_report();
+		s_report__inst0();
 		press(s_main__r0);
 		s_fit = 1;
 		s_platform_gtk4___rtImageSetFit(s_frame, ((s_fit == 0) ? SNGL_STR("contain") : ((s_fit == 1) ? SNGL_STR("cover") : ((s_fit == 2) ? SNGL_STR("fill") : ((s_fit == 3) ? SNGL_STR("none") : SNGL_STR("scaleDown"))))));
@@ -6415,7 +6424,7 @@ static void sngl_lambda25(void *env_) {
 		}
 	}
 	if (s_ticks == 5) {
-		s_report();
+		s_report__inst0();
 		s_fit = 3;
 		s_platform_gtk4___rtImageSetFit(s_frame, ((s_fit == 0) ? SNGL_STR("contain") : ((s_fit == 1) ? SNGL_STR("cover") : ((s_fit == 2) ? SNGL_STR("fill") : ((s_fit == 3) ? SNGL_STR("none") : SNGL_STR("scaleDown"))))));
 		{
@@ -6431,7 +6440,7 @@ static void sngl_lambda25(void *env_) {
 		s___renderSlot1(s_main__r0);
 	}
 	if (s_ticks == 7) {
-		s_report();
+		s_report__inst0();
 		s_fit = 2;
 		s_platform_gtk4___rtImageSetFit(s_frame, ((s_fit == 0) ? SNGL_STR("contain") : ((s_fit == 1) ? SNGL_STR("cover") : ((s_fit == 2) ? SNGL_STR("fill") : ((s_fit == 3) ? SNGL_STR("none") : SNGL_STR("scaleDown"))))));
 		{
@@ -6445,7 +6454,7 @@ static void sngl_lambda25(void *env_) {
 		}
 	}
 	if (s_ticks == 9) {
-		s_report();
+		s_report__inst0();
 		s_platform_gtk4__quit();
 	}
 	s_platform_gtk4___drawingPaint((GtkWidget *)(s___drawing0));
@@ -6543,7 +6552,7 @@ type _classMeasure__result struct {
 
 type __file_state0__inst struct {
 	__prop_path         string
-	Picture__inst0      cgo.Picture
+	Picture__inst1      cgo.Picture
 	__effect3_live      []bool
 	__effect3_desired   []bool
 	__effect4_key       string
@@ -6738,56 +6747,56 @@ type _LooksState struct {
 }
 
 type snglState struct {
-	ticks               int
-	ready               bool
-	url__r0             string
-	fit                 string
-	width               float64
-	iconShown           bool
-	iconColor           color.NRGBA
-	loads               int
-	failed              string
-	missing             string
-	clicks              int
-	handle__inst0       cgo.Schedule
-	picture__inst1      cgo.Picture
-	visible__inst0      bool
-	_attached           []cgo.Widget
-	_heard              _HeardState
-	_holding            bool
-	_started            bool
-	__effect0_key       time.Duration
-	__effect0_live      []time.Duration
-	__effect0_desired   []time.Duration
-	__effect1_live      []bool
-	__effect1_desired   []bool
-	__effect2_key       string
-	__effect2_dirty     bool
-	__effects0_settling bool
-	__effects0_pending  bool
-	__effects0_torn     bool
-	__effects0_steps    int
-	__slot0             []cgo.Widget
-	__anchor0           cgo.Widget
-	__inst1_live        []*__file_state0__inst
-	__rendering0        bool
-	__renderAgain0      bool
-	__slot1             []cgo.Widget
-	__anchor1           cgo.Widget
-	__rendering1        bool
-	__renderAgain1      bool
-	main__r0            cgo.Widget
-	frame               cgo.Widget
-	frame__1            cgo.Widget
-	__n1                cgo.Widget
-	frame__2            cgo.Widget
-	__drawing0          cgo.Widget
-	__drawing1          cgo.Widget
+	ticks                 int
+	ready                 bool
+	url__r0               string
+	fit                   string
+	width                 float64
+	iconShown             bool
+	iconColor             color.NRGBA
+	loads                 int
+	failed                string
+	missing               string
+	clicks                int
+	handle__inst0__inst0  cgo.Schedule
+	picture__inst0__inst0 cgo.Picture
+	visible__inst0        bool
+	_attached             []cgo.Widget
+	_heard                _HeardState
+	_holding              bool
+	_started              bool
+	__effect0_key         time.Duration
+	__effect0_live        []time.Duration
+	__effect0_desired     []time.Duration
+	__effect1_live        []bool
+	__effect1_desired     []bool
+	__effect2_key         string
+	__effect2_dirty       bool
+	__effects0_settling   bool
+	__effects0_pending    bool
+	__effects0_torn       bool
+	__effects0_steps      int
+	__slot0               []cgo.Widget
+	__anchor0             cgo.Widget
+	__inst1_live          []*__file_state0__inst
+	__rendering0          bool
+	__renderAgain0        bool
+	__slot1               []cgo.Widget
+	__anchor1             cgo.Widget
+	__rendering1          bool
+	__renderAgain1        bool
+	main__r0              cgo.Widget
+	frame                 cgo.Widget
+	frame__1              cgo.Widget
+	__n1                  cgo.Widget
+	frame__2              cgo.Widget
+	__drawing0            cgo.Widget
+	__drawing1            cgo.Widget
 }
 
 var m = &snglState{}
 
-func Report() {
+func Report__inst0() {
 	fmt.Println((((((((("loads " + fmt.Sprint(m.loads)) + ", clicks ") + fmt.Sprint(m.clicks)) + ", failed [") + m.failed) + "], missing [") + m.missing) + "]"))
 	C.peek((*C.GtkWidget)(unsafe.Pointer(m.main__r0)))
 }
@@ -10041,7 +10050,7 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 }
 
 func __effect0_mount() {
-	m.handle__inst0 = cgo.SnglEvery(int(m.__effect0_key/time.Millisecond), func() {
+	m.handle__inst0__inst0 = cgo.SnglEvery(int(m.__effect0_key/time.Millisecond), func() {
 		m.ticks += 1
 		if m.ticks == 1 {
 			C.write_files()
@@ -10049,7 +10058,7 @@ func __effect0_mount() {
 			__renderSlot0(m.frame)
 		}
 		if m.ticks == 3 {
-			Report()
+			Report__inst0()
 			C.press((*C.GtkWidget)(unsafe.Pointer(m.main__r0)))
 			m.fit = "cover"
 			_rtImageSetFit(m.frame, m.fit)
@@ -10062,7 +10071,7 @@ func __effect0_mount() {
 			}
 		}
 		if m.ticks == 5 {
-			Report()
+			Report__inst0()
 			m.fit = "none"
 			_rtImageSetFit(m.frame, m.fit)
 			m.url__r0 = "empty.png"
@@ -10073,7 +10082,7 @@ func __effect0_mount() {
 			__renderSlot1(m.main__r0)
 		}
 		if m.ticks == 7 {
-			Report()
+			Report__inst0()
 			m.fit = "fill"
 			_rtImageSetFit(m.frame, m.fit)
 			m.url__r0 = "dot.png"
@@ -10082,7 +10091,7 @@ func __effect0_mount() {
 			}
 		}
 		if m.ticks == 9 {
-			Report()
+			Report__inst0()
 			Quit()
 		}
 		_drawingPaint(m.__drawing0)
@@ -10091,7 +10100,7 @@ func __effect0_mount() {
 }
 
 func __effect0_unmount() {
-	cgo.SnglScheduleCancel(m.handle__inst0)
+	cgo.SnglScheduleCancel(m.handle__inst0__inst0)
 }
 
 func __effect0_down() {
@@ -10135,7 +10144,7 @@ func __effect0_teardown() {
 }
 
 func __effect1_unmount() {
-	UnrefPicture(m.picture__inst1)
+	UnrefPicture(m.picture__inst0__inst0)
 }
 
 func __effect1_down() {
@@ -10166,9 +10175,9 @@ func __effect1_teardown() {
 
 func __effect2_update() {
 	__new0 := LoadPicture("missing.png")
-	__old1 := m.picture__inst1
-	m.picture__inst1 = __new0
-	_rtImageUrlSetPicture(m.__n1, m.picture__inst1)
+	__old1 := m.picture__inst0__inst0
+	m.picture__inst0__inst0 = __new0
+	_rtImageUrlSetPicture(m.__n1, m.picture__inst0__inst0)
 	UnrefPicture(__old1)
 }
 
@@ -10389,17 +10398,17 @@ func __drawing0_paint_handler(ctx cgo.CairoContext) {
 
 func __file_state0__new(path string) *__file_state0__inst {
 	__self := &__file_state0__inst{__prop_path: path, __effect3_live: []bool{}, __effect3_desired: []bool{}}
-	__self.Picture__inst0 = LoadPicture(__self.__prop_path)
+	__self.Picture__inst1 = LoadPicture(__self.__prop_path)
 	__self.__n0 = (cgo.Widget)(unsafe.Pointer(_imageSourceNew()))
 	_rtImageUrlSetUrl(__self.__n0, __self.__prop_path)
-	_rtImageUrlSetPicture(__self.__n0, __self.Picture__inst0)
+	_rtImageUrlSetPicture(__self.__n0, __self.Picture__inst1)
 	__file_state0__effects1_settle(__self)
 	__self.__root = __self.__n0
 	return __self
 }
 
 func __file_state0__effect3_unmount(__self *__file_state0__inst) {
-	UnrefPicture(__self.Picture__inst0)
+	UnrefPicture(__self.Picture__inst1)
 }
 
 func __file_state0__effect3_down(__self *__file_state0__inst) {
@@ -10430,9 +10439,9 @@ func __file_state0__effect3_teardown(__self *__file_state0__inst) {
 
 func __file_state0__effect4_update(__self *__file_state0__inst) {
 	__new0 := LoadPicture(__self.__prop_path)
-	__old1 := __self.Picture__inst0
-	__self.Picture__inst0 = __new0
-	_rtImageUrlSetPicture(__self.__n0, __self.Picture__inst0)
+	__old1 := __self.Picture__inst1
+	__self.Picture__inst1 = __new0
+	_rtImageUrlSetPicture(__self.__n0, __self.Picture__inst1)
 	UnrefPicture(__old1)
 }
 
@@ -10496,7 +10505,7 @@ func snglInit() {
 	m.failed = ""
 	m.missing = ""
 	m.clicks = 0
-	m.picture__inst1 = LoadPicture("missing.png")
+	m.picture__inst0__inst0 = LoadPicture("missing.png")
 	m.visible__inst0 = true
 	m._attached = []cgo.Widget{}
 	m._heard = _HeardState{Then: func() {
@@ -10542,7 +10551,7 @@ func snglBuild() {
 	_rtImageOnFailed(m.frame__1, Frame__1_failed_handler)
 	m.__n1 = (cgo.Widget)(unsafe.Pointer(_imageSourceNew()))
 	_rtImageUrlSetUrl(m.__n1, "missing.png")
-	_rtImageUrlSetPicture(m.__n1, m.picture__inst1)
+	_rtImageUrlSetPicture(m.__n1, m.picture__inst0__inst0)
 	_rtBoxAppend(m.frame__1, m.__n1)
 	_rtBoxAppend(m.main__r0, m.frame__1)
 	m.frame__2 = _rtImageNew()
@@ -10622,6 +10631,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/c/gtk4 --
-pass sha256:8927a98d86f488ec6d65bcfe2ff3fa13
+pass sha256:3962d303096d0fb13f91c5be924b5117
 -- run/go/gtk4 --
-pass sha256:2f5c9a09f4f61e155029b8a52dc857b4
+pass sha256:7f3ef280aa6ea0b09f044b8d41258a5f

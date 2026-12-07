@@ -32,74 +32,83 @@ func peekCal(n ui.node)
 #[c.native("say")]
 func say(s string)
 
-output {
-    c { gtk4 }
-    go { gtk4 }
-}
-
 var (
     ticks = 0
     pick = "b"
     day option[time.date] = "2024-03-05"
 )
 
-func offer(labels string, chosen string) {
-    gtk4.offerChoices(drop, labels, chosen)
-    peekDrop(drop)
-    say("label [{gtk4.dropDownLabel(drop)}]")
-}
-
-func choose(label string) {
-    gtk4.selectLabel(drop, label)
-    peekDrop(drop)
-    say("label [{gtk4.dropDownLabel(drop)}]")
-}
-
-func select(y int, m int, d int) {
-    gtk4.selectDay(cal, y, m, d)
-    peekCal(cal)
-    var on = gtk4.calendarDate(cal)
-    say("date {on == null ? "none" : on.format()}")
-}
-
-time.timer(interval=100ms, @tick {
-    ticks += 1
-    if ticks == 2 {
-        watch(drop, cal)
+component shell ui.surface {
+    func offer(labels string, chosen string) {
+        gtk4.offerChoices(drop, labels, chosen)
         peekDrop(drop)
         say("label [{gtk4.dropDownLabel(drop)}]")
-        offer("x\ny", "y")
-        offer("x\ny", "x")
-        offer("x\ny", "z")
-        offer("p\n\nq", "")
-        offer("", "")
-        offer("a\nb\nc", "c")
-        choose("a")
-        choose("missing")
-        peekCal(cal)
-        select(2024, 2, 29)
-        select(2023, 2, 30)
-        select(999, 1, 2)
-        say("check {gtk4.checkActive(check)} switch {gtk4.switchActive(flip)} entry [{gtk4.entryText(entry)}]")
-        gtk4.setEntryText(entry, "typed")
-        say("entry [{gtk4.entryText(entry)}]")
     }
-    if ticks == 3 {
-        gtk4.quit()
-    }
-})
 
-ui.window(title="t") {
-    ui.vbox {
-        ui.select #drop(:value=pick) {
-            ui.choice(label="a", value="a")
-            ui.choice(label="b", value="b")
-            ui.choice(label="c", value="c")
+    func choose(label string) {
+        gtk4.selectLabel(drop, label)
+        peekDrop(drop)
+        say("label [{gtk4.dropDownLabel(drop)}]")
+    }
+
+    func select(y int, m int, d int) {
+        gtk4.selectDay(cal, y, m, d)
+        peekCal(cal)
+        var on = gtk4.calendarDate(cal)
+        say("date {on == null ? "none" : on.format()}")
+    }
+
+    time.timer(interval=100ms, @tick {
+        ticks += 1
+        if ticks == 2 {
+            watch(drop, cal)
+            peekDrop(drop)
+            say("label [{gtk4.dropDownLabel(drop)}]")
+            offer("x\ny", "y")
+            offer("x\ny", "x")
+            offer("x\ny", "z")
+            offer("p\n\nq", "")
+            offer("", "")
+            offer("a\nb\nc", "c")
+            choose("a")
+            choose("missing")
+            peekCal(cal)
+            select(2024, 2, 29)
+            select(2023, 2, 30)
+            select(999, 1, 2)
+            say("check {gtk4.checkActive(check)} switch {gtk4.switchActive(flip)} entry [{gtk4.entryText(entry)}]")
+            gtk4.setEntryText(entry, "typed")
+            say("entry [{gtk4.entryText(entry)}]")
         }
-        ui.datepicker #cal(:value=day)
-        ui.checkbox #check(label="c", checked=true)
-        ui.toggle #flip(checked=false)
-        ui.input #entry(value="hello")
+        if ticks == 3 {
+            gtk4.quit()
+        }
+    })
+
+    ui.window(title="t") {
+        ui.vbox {
+            ui.select #drop(:value=pick) {
+                ui.choice(label="a", value="a")
+                ui.choice(label="b", value="b")
+                ui.choice(label="c", value="c")
+            }
+            ui.datepicker #cal(:value=day)
+            ui.checkbox #check(label="c", checked=true)
+            ui.toggle #flip(checked=false)
+            ui.input #entry(value="hello")
+        }
+    }
+}
+
+c.binary #cgtk4 {
+    gtk4.app {
+        shell
+    }
+}
+
+go.binary #gogtk4 {
+    gtk4.app {
+        shell
     }
 }
 -- peek.c --
@@ -828,9 +837,9 @@ typedef struct s___lambda6_caps__env {
 } s___lambda6_caps__env;
 
 
-static void s_offer(sngl_string labels, sngl_string chosen);
-static void s_choose(sngl_string label);
-static void s_select(int64_t y, int64_t m, int64_t d);
+static void s_offer__inst0(sngl_string labels, sngl_string chosen);
+static void s_choose__inst0(sngl_string label);
+static void s_select__inst0(int64_t y, int64_t m, int64_t d);
 static void s_platform_gtk4__commit__inst0(sngl_string v);
 static int64_t s_ui__choiceLabeled__string(sngl_list_choice__record__string options, sngl_string label);
 static sngl_string s_ui__choiceLabel__string(sngl_list_choice__record__string options, sngl_string value);
@@ -2726,7 +2735,7 @@ static char * s___rel_d0cea65d;
 static int64_t s_ticks;
 static s___ref_string * s_pick;
 static s___ref_option_date * s_day;
-static SnglSchedule * s_handle__inst0;
+static SnglSchedule * s_handle__inst0__inst0;
 static s___ref_bool * s_checked__inst0;
 static s___ref_bool * s_checked__inst1;
 static s___ref_string * s_value__inst0;
@@ -2763,7 +2772,7 @@ static GtkWidget * s_check;
 static GtkWidget * s_flip;
 static GtkWidget * s_entry;
 
-static void s_offer(sngl_string labels, sngl_string chosen) {
+static void s_offer__inst0(sngl_string labels, sngl_string chosen) {
 	s_platform_gtk4__offerChoices(s_drop, labels, chosen);
 	peek_drop(s_drop);
 	char * __rel0 = sngl_cstring(sngl_concat(sngl_concat(SNGL_STR("label ["), s_platform_gtk4__dropDownLabel(s_drop)), SNGL_STR("]")));
@@ -2771,7 +2780,7 @@ static void s_offer(sngl_string labels, sngl_string chosen) {
 	s_language_c__free(__rel0);
 }
 
-static void s_choose(sngl_string label) {
+static void s_choose__inst0(sngl_string label) {
 	s_platform_gtk4__selectLabel(s_drop, label);
 	peek_drop(s_drop);
 	char * __rel0 = sngl_cstring(sngl_concat(sngl_concat(SNGL_STR("label ["), s_platform_gtk4__dropDownLabel(s_drop)), SNGL_STR("]")));
@@ -2779,7 +2788,7 @@ static void s_choose(sngl_string label) {
 	s_language_c__free(__rel0);
 }
 
-static void s_select(int64_t y, int64_t m, int64_t d) {
+static void s_select__inst0(int64_t y, int64_t m, int64_t d) {
 	s_platform_gtk4__selectDay(s_cal, y, m, d);
 	peek_cal(s_cal);
 	sngl_opt_date on = s_time__parseDate(s_platform_gtk4___rtCalendarDay(s_cal));
@@ -5128,12 +5137,12 @@ static bool s_platform_gtk4___spreadsBefore(int64_t a, int64_t b, sngl_list_int 
 }
 
 static void s___effect0_mount(void) {
-	s_handle__inst0 = sngl_every((int)(s___effect0_key), (SnglFn)(void (*)(void))sngl_dispatch_void__void, (void *)sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){sngl_lambda31, NULL}))}, sizeof(sngl_fn_void__void)), (GDestroyNotify)(void (*)(void))sngl_release);
+	s_handle__inst0__inst0 = sngl_every((int)(s___effect0_key), (SnglFn)(void (*)(void))sngl_dispatch_void__void, (void *)sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){sngl_lambda31, NULL}))}, sizeof(sngl_fn_void__void)), (GDestroyNotify)(void (*)(void))sngl_release);
 	s___effects0_settle();
 }
 
 static void s___effect0_unmount(void) {
-	sngl_schedule_cancel(s_handle__inst0);
+	sngl_schedule_cancel(s_handle__inst0__inst0);
 }
 
 static void s___effect0_down(void) {
@@ -5726,18 +5735,18 @@ static void sngl_lambda31(void *env_) {
 		char * __rel0 = sngl_cstring(sngl_concat(sngl_concat(SNGL_STR("label ["), s_platform_gtk4__dropDownLabel(s_drop)), SNGL_STR("]")));
 		say(__rel0);
 		s_language_c__free(__rel0);
-		s_offer(SNGL_STR("x\ny"), SNGL_STR("y"));
-		s_offer(SNGL_STR("x\ny"), SNGL_STR("x"));
-		s_offer(SNGL_STR("x\ny"), SNGL_STR("z"));
-		s_offer(SNGL_STR("p\n\nq"), SNGL_STR(""));
-		s_offer(SNGL_STR(""), SNGL_STR(""));
-		s_offer(SNGL_STR("a\nb\nc"), SNGL_STR("c"));
-		s_choose(SNGL_STR("a"));
-		s_choose(SNGL_STR("missing"));
+		s_offer__inst0(SNGL_STR("x\ny"), SNGL_STR("y"));
+		s_offer__inst0(SNGL_STR("x\ny"), SNGL_STR("x"));
+		s_offer__inst0(SNGL_STR("x\ny"), SNGL_STR("z"));
+		s_offer__inst0(SNGL_STR("p\n\nq"), SNGL_STR(""));
+		s_offer__inst0(SNGL_STR(""), SNGL_STR(""));
+		s_offer__inst0(SNGL_STR("a\nb\nc"), SNGL_STR("c"));
+		s_choose__inst0(SNGL_STR("a"));
+		s_choose__inst0(SNGL_STR("missing"));
 		peek_cal(s_cal);
-		s_select(2024, 2, 29);
-		s_select(2023, 2, 30);
-		s_select(999, 1, 2);
+		s_select__inst0(2024, 2, 29);
+		s_select__inst0(2023, 2, 30);
+		s_select__inst0(999, 1, 2);
 		sngl_string __snglPart32;
 		sngl_string __snglPart33;
 		sngl_string __snglPart34;
@@ -6034,50 +6043,50 @@ type _ImageSourceState struct {
 }
 
 type snglState struct {
-	ticks               int
-	pick                string
-	day                 *time.Time
-	handle__inst0       cgo.Schedule
-	checked__inst0      bool
-	checked__inst1      bool
-	value__inst0        string
-	visible__inst0      bool
-	edited__inst0       bool
-	_attached           []cgo.Widget
-	_heard              _HeardState
-	_holding            bool
-	_started            bool
-	__effect0_key       time.Duration
-	__effect0_live      []time.Duration
-	__effect0_desired   []time.Duration
-	__effect1_key       __anon_drop_labels_0c7afa
-	__effect1_live      []__anon_drop_labels_0c7afa
-	__effect1_desired   []__anon_drop_labels_0c7afa
-	__effect2_key       string
-	__effect2_live      []string
-	__effect2_desired   []string
-	__effect3_key       *time.Time
-	__effect3_live      []*time.Time
-	__effect3_desired   []*time.Time
-	__effect4_key       string
-	__effect4_live      []string
-	__effect4_desired   []string
-	__effects0_settling bool
-	__effects0_pending  bool
-	__effects0_torn     bool
-	__effects0_steps    int
-	__n0                cgo.Widget
-	__n1                cgo.Widget
-	drop                cgo.Widget
-	cal                 cgo.Widget
-	check               cgo.Widget
-	flip                cgo.Widget
-	entry               cgo.Widget
+	ticks                int
+	pick                 string
+	day                  *time.Time
+	handle__inst0__inst0 cgo.Schedule
+	checked__inst0       bool
+	checked__inst1       bool
+	value__inst0         string
+	visible__inst0       bool
+	edited__inst0        bool
+	_attached            []cgo.Widget
+	_heard               _HeardState
+	_holding             bool
+	_started             bool
+	__effect0_key        time.Duration
+	__effect0_live       []time.Duration
+	__effect0_desired    []time.Duration
+	__effect1_key        __anon_drop_labels_0c7afa
+	__effect1_live       []__anon_drop_labels_0c7afa
+	__effect1_desired    []__anon_drop_labels_0c7afa
+	__effect2_key        string
+	__effect2_live       []string
+	__effect2_desired    []string
+	__effect3_key        *time.Time
+	__effect3_live       []*time.Time
+	__effect3_desired    []*time.Time
+	__effect4_key        string
+	__effect4_live       []string
+	__effect4_desired    []string
+	__effects0_settling  bool
+	__effects0_pending   bool
+	__effects0_torn      bool
+	__effects0_steps     int
+	__n0                 cgo.Widget
+	__n1                 cgo.Widget
+	drop                 cgo.Widget
+	cal                  cgo.Widget
+	check                cgo.Widget
+	flip                 cgo.Widget
+	entry                cgo.Widget
 }
 
 var m = &snglState{}
 
-func Offer(labels string, chosen string) {
+func Offer__inst0(labels string, chosen string) {
 	OfferChoices(m.drop, labels, chosen)
 	C.peek_drop((*C.GtkWidget)(unsafe.Pointer(m.drop)))
 	__rel0 := C.CString((("label [" + DropDownLabel(m.drop)) + "]"))
@@ -6085,7 +6094,7 @@ func Offer(labels string, chosen string) {
 	Free(__rel0)
 }
 
-func Choose(label string) {
+func Choose__inst0(label string) {
 	SelectLabel(m.drop, label)
 	C.peek_drop((*C.GtkWidget)(unsafe.Pointer(m.drop)))
 	__rel0 := C.CString((("label [" + DropDownLabel(m.drop)) + "]"))
@@ -6093,7 +6102,7 @@ func Choose(label string) {
 	Free(__rel0)
 }
 
-func Select__r0(y int, m__l0 int, d int) {
+func Select__inst0(y int, m__l0 int, d int) {
 	SelectDay(m.cal, y, m__l0, d)
 	C.peek_cal((*C.GtkWidget)(unsafe.Pointer(m.cal)))
 	on := ParseDate(_rtCalendarDay(m.cal))
@@ -8698,7 +8707,7 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 }
 
 func __effect0_mount() {
-	m.handle__inst0 = cgo.SnglEvery(int(m.__effect0_key/time.Millisecond), func() {
+	m.handle__inst0__inst0 = cgo.SnglEvery(int(m.__effect0_key/time.Millisecond), func() {
 		m.ticks += 1
 		if m.ticks == 2 {
 			C.watch((*C.GtkWidget)(unsafe.Pointer(m.drop)), (*C.GtkWidget)(unsafe.Pointer(m.cal)))
@@ -8706,18 +8715,18 @@ func __effect0_mount() {
 			__rel0 := C.CString((("label [" + DropDownLabel(m.drop)) + "]"))
 			C.say(__rel0)
 			Free(__rel0)
-			Offer("x\ny", "y")
-			Offer("x\ny", "x")
-			Offer("x\ny", "z")
-			Offer("p\n\nq", "")
-			Offer("", "")
-			Offer("a\nb\nc", "c")
-			Choose("a")
-			Choose("missing")
+			Offer__inst0("x\ny", "y")
+			Offer__inst0("x\ny", "x")
+			Offer__inst0("x\ny", "z")
+			Offer__inst0("p\n\nq", "")
+			Offer__inst0("", "")
+			Offer__inst0("a\nb\nc", "c")
+			Choose__inst0("a")
+			Choose__inst0("missing")
 			C.peek_cal((*C.GtkWidget)(unsafe.Pointer(m.cal)))
-			Select__r0(2024, 2, 29)
-			Select__r0(2023, 2, 30)
-			Select__r0(999, 1, 2)
+			Select__inst0(2024, 2, 29)
+			Select__inst0(2023, 2, 30)
+			Select__inst0(999, 1, 2)
 			__rel1 := C.CString((((((("check " + fmt.Sprint(cgo.GtkCheckButtonGetActive((cgo.PGtkCheckButton)(unsafe.Pointer(m.check))))) + " switch ") + fmt.Sprint(cgo.GtkSwitchGetActive((cgo.PGtkSwitch)(unsafe.Pointer(m.flip))))) + " entry [") + cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(m.entry)))) + "]"))
 			C.say(__rel1)
 			Free(__rel1)
@@ -8735,7 +8744,7 @@ func __effect0_mount() {
 }
 
 func __effect0_unmount() {
-	cgo.SnglScheduleCancel(m.handle__inst0)
+	cgo.SnglScheduleCancel(m.handle__inst0__inst0)
 }
 
 func __effect0_down() {
@@ -9198,6 +9207,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/c/gtk4 --
-pass sha256:7e9b27690acd2f4f4a1e0690ef9a3e1a
+pass sha256:21e32ec9a3f1032c20fc2f4ac2f4335d
 -- run/go/gtk4 --
-pass sha256:48c4e6d72cd3dbdc4bdb6ff913b0e096
+pass sha256:8ef10fa5b63b71fe2201e0aa02d284ac

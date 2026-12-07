@@ -29,11 +29,6 @@ c.link(include="stdio.h", system=true)
 #[go.native("fmt", "fmt.Println")]
 func say(s string)
 
-output {
-    c { gtk4 }
-    go { gtk4 }
-}
-
 var (
     asked = 0
     rows = 1
@@ -43,40 +38,54 @@ var (
     way = ui.ScrollDirection.vertical
 )
 
-time.timer(interval=100ms, @tick {
-    if asked == seen {
-        still += 1
-    } else {
-        still = 0
-    }
-    seen = asked
-    if still == 10 {
-        still = 0
-        say("{way}: asked {asked} for {rows} rows")
-        peek(list)
-        if phase == 0 {
-            way = ui.ScrollDirection.horizontal
-        } else if phase == 1 {
-            way = ui.ScrollDirection.both
+component shell ui.surface {
+    time.timer(interval=100ms, @tick {
+        if asked == seen {
+            still += 1
         } else {
-            gtk4.quit()
+            still = 0
         }
-        phase += 1
-    }
-})
+        seen = asked
+        if still == 10 {
+            still = 0
+            say("{way}: asked {asked} for {rows} rows")
+            peek(list)
+            if phase == 0 {
+                way = ui.ScrollDirection.horizontal
+            } else if phase == 1 {
+                way = ui.ScrollDirection.both
+            } else {
+                gtk4.quit()
+            }
+            phase += 1
+        }
+    })
 
-ui.window(title="t") {
-    ui.vbox {
-        ui.scroll #list(direction=way, style={width=300px, height=300px}, @reachEnd {
-            asked += 1
-            rows += 1
-        }) {
-            ui.vbox(style={gap=0px}) {
-                for var i = seq.count(rows) {
-                    ui.text(value="row {i}", style={height=100px})
+    ui.window(title="t") {
+        ui.vbox {
+            ui.scroll #list(direction=way, style={width=300px, height=300px}, @reachEnd {
+                asked += 1
+                rows += 1
+            }) {
+                ui.vbox(style={gap=0px}) {
+                    for var i = seq.count(rows) {
+                        ui.text(value="row {i}", style={height=100px})
+                    }
                 }
             }
         }
+    }
+}
+
+c.binary #cgtk4 {
+    gtk4.app {
+        shell
+    }
+}
+
+go.binary #gogtk4 {
+    gtk4.app {
+        shell
     }
 }
 -- peek.c --
@@ -2399,7 +2408,7 @@ static int64_t s_seen;
 static int64_t s_still;
 static int64_t s_phase;
 static int64_t s_way;
-static SnglSchedule * s_handle__inst0;
+static SnglSchedule * s_handle__inst0__inst0;
 static s___ref_bool * s_visible__inst0;
 static sngl_list_GtkWidget_p s_platform_gtk4___attached;
 static s_platform_gtk4___HeardState s_platform_gtk4___heard;
@@ -4914,11 +4923,11 @@ static bool s_platform_gtk4___spreadsBefore(int64_t a, int64_t b, sngl_list_int 
 }
 
 static void s___effect0_mount(void) {
-	s_handle__inst0 = sngl_every((int)(s___effect0_key), (SnglFn)(void (*)(void))sngl_dispatch_void__void, (void *)sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){sngl_lambda22, NULL}))}, sizeof(sngl_fn_void__void)), (GDestroyNotify)(void (*)(void))sngl_release);
+	s_handle__inst0__inst0 = sngl_every((int)(s___effect0_key), (SnglFn)(void (*)(void))sngl_dispatch_void__void, (void *)sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){sngl_lambda22, NULL}))}, sizeof(sngl_fn_void__void)), (GDestroyNotify)(void (*)(void))sngl_release);
 }
 
 static void s___effect0_unmount(void) {
-	sngl_schedule_cancel(s_handle__inst0);
+	sngl_schedule_cancel(s_handle__inst0__inst0);
 }
 
 static void s___effect0_down(void) {
@@ -5639,34 +5648,34 @@ type _ImageSourceState struct {
 }
 
 type snglState struct {
-	asked               int
-	rows                int
-	seen                int
-	still               int
-	phase               int
-	way                 string
-	handle__inst0       cgo.Schedule
-	visible__inst0      bool
-	_attached           []cgo.Widget
-	_heard              _HeardState
-	_holding            bool
-	_started            bool
-	__effect0_key       time.Duration
-	__effect0_live      []time.Duration
-	__effect0_desired   []time.Duration
-	__effects0_settling bool
-	__effects0_pending  bool
-	__effects0_torn     bool
-	__effects0_steps    int
-	__slot0             []cgo.Widget
-	__anchor0           cgo.Widget
-	__inst1_live        map[string]*__child0__inst
-	__rendering0        bool
-	__renderAgain0      bool
-	__n1                cgo.Widget
-	__n4                cgo.Widget
-	list                cgo.Widget
-	__n3                cgo.Widget
+	asked                int
+	rows                 int
+	seen                 int
+	still                int
+	phase                int
+	way                  string
+	handle__inst0__inst0 cgo.Schedule
+	visible__inst0       bool
+	_attached            []cgo.Widget
+	_heard               _HeardState
+	_holding             bool
+	_started             bool
+	__effect0_key        time.Duration
+	__effect0_live       []time.Duration
+	__effect0_desired    []time.Duration
+	__effects0_settling  bool
+	__effects0_pending   bool
+	__effects0_torn      bool
+	__effects0_steps     int
+	__slot0              []cgo.Widget
+	__anchor0            cgo.Widget
+	__inst1_live         map[string]*__child0__inst
+	__rendering0         bool
+	__renderAgain0       bool
+	__n1                 cgo.Widget
+	__n4                 cgo.Widget
+	list                 cgo.Widget
+	__n3                 cgo.Widget
 }
 
 var m = &snglState{}
@@ -8522,7 +8531,7 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 }
 
 func __effect0_mount() {
-	m.handle__inst0 = cgo.SnglEvery(int(m.__effect0_key/time.Millisecond), func() {
+	m.handle__inst0__inst0 = cgo.SnglEvery(int(m.__effect0_key/time.Millisecond), func() {
 		if m.asked == m.seen {
 			m.still += 1
 		} else {
@@ -8550,7 +8559,7 @@ func __effect0_mount() {
 }
 
 func __effect0_unmount() {
-	cgo.SnglScheduleCancel(m.handle__inst0)
+	cgo.SnglScheduleCancel(m.handle__inst0__inst0)
 }
 
 func __effect0_down() {
@@ -8885,6 +8894,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/c/gtk4 --
-pass sha256:b380b41151d3765327532b0d9d2f54ce
+pass sha256:9a217dd6b199a4b5c58fd123982325b1
 -- run/go/gtk4 --
-pass sha256:f905e48f775cd6cad6129572cf355082
+pass sha256:24d65691c6cb0d1990eef6ca9c42889a

@@ -14,26 +14,18 @@ deny out/kotlin/android/app/src/test/kotlin/test/sngl/app/MainScreenTest.kt `Men
 deny out/go/bubbletea/model_test.go `\]\.Checked` -- a pick runs the rebuilt record's handler, but a read of `checked` is the entry's own
 
 -- app.sngl --
+import android "sngl:platform/android"
+import bubbletea "sngl:platform/bubbletea"
+import fyne "sngl:platform/fyne"
+import go "sngl:language/go"
+import gtk4 "sngl:platform/gtk4"
+import html "sngl:platform/html"
 import ui "sngl:ui"
 import "sngl:test"
 
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
-
 const sizes = ["Small", "Medium", "Large"]
 
-component app root {
+component app ui.surface {
     var size = "Medium"
     var saved = 0
 
@@ -53,7 +45,31 @@ component app root {
     }
 }
 
-app()
+go.binary #gobubbletea {
+    bubbletea.program {
+        app()
+    }
+}
+
+go.binary #gofyne {
+    fyne.app {
+        app()
+    }
+}
+
+go.binary #gogtk4 {
+    gtk4.app {
+        app()
+    }
+}
+
+android.app #kotlinandroid {
+    app()
+}
+
+html.site #nonehtml {
+    app()
+}
 
 func testPickingAnEntryChecksIt(t test.Test, c app) {
     t.assert(c.main.menu[1].children[1].checked)

@@ -29,30 +29,83 @@ c.link(include="stdio.h", system=true)
 #[go.native("fmt", "fmt.Println")]
 func say(s string)
 
-output {
-    c { gtk4 }
-    go { gtk4 }
-}
-
 var (
     ticks = 0
     flip = false
     rows = [1]
 )
 
-time.timer(interval=100ms, @tick {
-    ticks += 1
-    if ticks == 3 {
-        say("before")
-        peek(main)
-        flip = true
+component shell ui.surface {
+    time.timer(interval=100ms, @tick {
+        ticks += 1
+        if ticks == 3 {
+            say("before")
+            peek(main)
+            flip = true
+        }
+        if ticks == 6 {
+            say("after")
+            peek(main)
+            gtk4.quit()
+        }
+    })
+
+    ui.window #main(title="t") {
+        ui.vbox(style={gap=4px}) {
+            ui.hbox(style={width=300px, height=10px}) {
+                ui.vbox(style=flip ? ui.Style{height=10px} : ui.Style{flex=1.0, height=10px}) {}
+                ui.vbox(style={width=20px, height=10px}) {}
+            }
+            ui.hbox(style={width=300px, height=10px}) {
+                for var r = rows {
+                    growing(on=!flip)
+                }
+            }
+            ui.hbox(style={height=40px, alignItems=flip ? ui.Alignment.unset : ui.Alignment.center}) {
+                ui.vbox(style={width=10px}) {}
+            }
+            ui.vbox(style={width=100px, alignItems=ui.Alignment.end}) {
+                ui.vbox(style={height=5px}) {}
+                if flip {
+                    ui.vbox(style={height=6px}) {}
+                }
+            }
+            ui.hbox(style={alignItems=ui.Alignment.baseline}) {
+                ui.text(value="base")
+            }
+            ui.vbox(style={width=100px}) {
+                ui.vbox(style=flip ? ui.Style{} : ui.Style{width=30px, height=5px}) {}
+            }
+            ui.text(value="centered", style=flip ? ui.Style{} : ui.Style{textAlign=ui.TextAlign.center, maxLines=2, whiteSpace=ui.WhiteSpace.nowrap})
+            ui.text(value="right", style={textAlign=ui.TextAlign.right, whiteSpace=ui.WhiteSpace.preWrap})
+            ui.text(value="justified", style={textAlign=ui.TextAlign.justify, whiteSpace=ui.WhiteSpace.normal})
+            ui.input(value="typed", style={textAlign=flip ? ui.TextAlign.left : ui.TextAlign.right})
+            ui.button(text="pressed", style={textAlign=ui.TextAlign.center})
+            for var r = rows {
+                pair(show=flip)
+            }
+            ui.text(value="gone", style={display=flip ? ui.Display.none : ui.Display.unset})
+            ui.text(value="pointed", style=flip ? ui.Style{} : ui.Style{cursor="pointer", width=50px, height=20px})
+            ui.text(value="red", style=flip ? ui.Style{} : ui.Style{color=#ff0000})
+            ui.vbox(style={gap=flip ? 7px : 3px}) {
+                ui.text(value="a")
+                ui.text(value="b")
+            }
+        }
     }
-    if ticks == 6 {
-        say("after")
-        peek(main)
-        gtk4.quit()
+}
+
+c.binary #cgtk4 {
+    gtk4.app {
+        shell
     }
-})
+}
+
+go.binary #gogtk4 {
+    gtk4.app {
+        shell
+    }
+}
 
 // Two nodes, an instance of which a loop makes at run time: a contents
 // holds them.
@@ -71,50 +124,6 @@ component growing(on bool) ui.node {
     effect(@mount { mounted += 1 })
     ui.vbox(style=on ? ui.Style{flex=1.0, height=10px} : ui.Style{height=10px}) {}
     ui.text(value="beside")
-}
-
-ui.window #main(title="t") {
-    ui.vbox(style={gap=4px}) {
-        ui.hbox(style={width=300px, height=10px}) {
-            ui.vbox(style=flip ? ui.Style{height=10px} : ui.Style{flex=1.0, height=10px}) {}
-            ui.vbox(style={width=20px, height=10px}) {}
-        }
-        ui.hbox(style={width=300px, height=10px}) {
-            for var r = rows {
-                growing(on=!flip)
-            }
-        }
-        ui.hbox(style={height=40px, alignItems=flip ? ui.Alignment.unset : ui.Alignment.center}) {
-            ui.vbox(style={width=10px}) {}
-        }
-        ui.vbox(style={width=100px, alignItems=ui.Alignment.end}) {
-            ui.vbox(style={height=5px}) {}
-            if flip {
-                ui.vbox(style={height=6px}) {}
-            }
-        }
-        ui.hbox(style={alignItems=ui.Alignment.baseline}) {
-            ui.text(value="base")
-        }
-        ui.vbox(style={width=100px}) {
-            ui.vbox(style=flip ? ui.Style{} : ui.Style{width=30px, height=5px}) {}
-        }
-        ui.text(value="centered", style=flip ? ui.Style{} : ui.Style{textAlign=ui.TextAlign.center, maxLines=2, whiteSpace=ui.WhiteSpace.nowrap})
-        ui.text(value="right", style={textAlign=ui.TextAlign.right, whiteSpace=ui.WhiteSpace.preWrap})
-        ui.text(value="justified", style={textAlign=ui.TextAlign.justify, whiteSpace=ui.WhiteSpace.normal})
-        ui.input(value="typed", style={textAlign=flip ? ui.TextAlign.left : ui.TextAlign.right})
-        ui.button(text="pressed", style={textAlign=ui.TextAlign.center})
-        for var r = rows {
-            pair(show=flip)
-        }
-        ui.text(value="gone", style={display=flip ? ui.Display.none : ui.Display.unset})
-        ui.text(value="pointed", style=flip ? ui.Style{} : ui.Style{cursor="pointer", width=50px, height=20px})
-        ui.text(value="red", style=flip ? ui.Style{} : ui.Style{color=#ff0000})
-        ui.vbox(style={gap=flip ? 7px : 3px}) {
-            ui.text(value="a")
-            ui.text(value="b")
-        }
-    }
 }
 -- peek.c --
 #include "peek.h"
@@ -2935,7 +2944,7 @@ static char * s___rel_c5658e00;
 static int64_t s_ticks;
 static bool s_flip;
 static sngl_list_int s_rows;
-static SnglSchedule * s_handle__inst0;
+static SnglSchedule * s_handle__inst0__inst0;
 static s___ref_string * s_value__inst0;
 static s___ref_bool * s_visible__inst0;
 static s___ref_bool * s_edited__inst0;
@@ -5481,11 +5490,11 @@ static bool s_platform_gtk4___spreadsBefore(int64_t a, int64_t b, sngl_list_int 
 }
 
 static void s___effect0_mount(void) {
-	s_handle__inst0 = sngl_every((int)(s___effect0_key), (SnglFn)(void (*)(void))sngl_dispatch_void__void, (void *)sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){sngl_lambda67, NULL}))}, sizeof(sngl_fn_void__void)), (GDestroyNotify)(void (*)(void))sngl_release);
+	s_handle__inst0__inst0 = sngl_every((int)(s___effect0_key), (SnglFn)(void (*)(void))sngl_dispatch_void__void, (void *)sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){sngl_lambda67, NULL}))}, sizeof(sngl_fn_void__void)), (GDestroyNotify)(void (*)(void))sngl_release);
 }
 
 static void s___effect0_unmount(void) {
-	sngl_schedule_cancel(s_handle__inst0);
+	sngl_schedule_cancel(s_handle__inst0__inst0);
 }
 
 static void s___effect0_down(void) {
@@ -6842,66 +6851,66 @@ type _ImageSourceState struct {
 }
 
 type snglState struct {
-	ticks               int
-	flip                bool
-	rows                []int
-	handle__inst0       cgo.Schedule
-	value__inst0        string
-	visible__inst0      bool
-	edited__inst0       bool
-	_attached           []cgo.Widget
-	_heard              _HeardState
-	_holding            bool
-	_started            bool
-	__effect0_key       time.Duration
-	__effect0_live      []time.Duration
-	__effect0_desired   []time.Duration
-	__effect1_key       string
-	__effect1_live      []string
-	__effect1_desired   []string
-	__effects0_settling bool
-	__effects0_pending  bool
-	__effects0_torn     bool
-	__effects0_steps    int
-	__slot1             []cgo.Widget
-	__anchor1           cgo.Widget
-	__inst2_live        map[string]*Growing__inst
-	__rendering1        bool
-	__renderAgain1      bool
-	__slot2             []cgo.Widget
-	__anchor2           cgo.Widget
-	__rendering2        bool
-	__renderAgain2      bool
-	__slot3             []cgo.Widget
-	__anchor3           cgo.Widget
-	__inst5_live        map[string]*Pair__inst
-	__rendering3        bool
-	__renderAgain3      bool
-	main__r0            cgo.Widget
-	__n14               cgo.Widget
-	__n18               cgo.Widget
-	__n1                cgo.Widget
-	__n19               cgo.Widget
-	__n15               cgo.Widget
-	__n2                cgo.Widget
-	__n20               cgo.Widget
-	__n16               cgo.Widget
-	__n21               cgo.Widget
-	__n22               cgo.Widget
-	__n23               cgo.Widget
-	__n24               cgo.Widget
-	__n3                cgo.Widget
-	__n4                cgo.Widget
-	__n25               cgo.Widget
-	__n26               cgo.Widget
-	entry               cgo.Widget
-	__n27               cgo.Widget
-	__n5                cgo.Widget
-	__n6                cgo.Widget
-	__n7                cgo.Widget
-	__n8                cgo.Widget
-	__n28               cgo.Widget
-	__n29               cgo.Widget
+	ticks                int
+	flip                 bool
+	rows                 []int
+	handle__inst0__inst0 cgo.Schedule
+	value__inst0         string
+	visible__inst0       bool
+	edited__inst0        bool
+	_attached            []cgo.Widget
+	_heard               _HeardState
+	_holding             bool
+	_started             bool
+	__effect0_key        time.Duration
+	__effect0_live       []time.Duration
+	__effect0_desired    []time.Duration
+	__effect1_key        string
+	__effect1_live       []string
+	__effect1_desired    []string
+	__effects0_settling  bool
+	__effects0_pending   bool
+	__effects0_torn      bool
+	__effects0_steps     int
+	__slot1              []cgo.Widget
+	__anchor1            cgo.Widget
+	__inst2_live         map[string]*Growing__inst
+	__rendering1         bool
+	__renderAgain1       bool
+	__slot2              []cgo.Widget
+	__anchor2            cgo.Widget
+	__rendering2         bool
+	__renderAgain2       bool
+	__slot3              []cgo.Widget
+	__anchor3            cgo.Widget
+	__inst5_live         map[string]*Pair__inst
+	__rendering3         bool
+	__renderAgain3       bool
+	main__r0             cgo.Widget
+	__n14                cgo.Widget
+	__n18                cgo.Widget
+	__n1                 cgo.Widget
+	__n19                cgo.Widget
+	__n15                cgo.Widget
+	__n2                 cgo.Widget
+	__n20                cgo.Widget
+	__n16                cgo.Widget
+	__n21                cgo.Widget
+	__n22                cgo.Widget
+	__n23                cgo.Widget
+	__n24                cgo.Widget
+	__n3                 cgo.Widget
+	__n4                 cgo.Widget
+	__n25                cgo.Widget
+	__n26                cgo.Widget
+	entry                cgo.Widget
+	__n27                cgo.Widget
+	__n5                 cgo.Widget
+	__n6                 cgo.Widget
+	__n7                 cgo.Widget
+	__n8                 cgo.Widget
+	__n28                cgo.Widget
+	__n29                cgo.Widget
 }
 
 var m = &snglState{}
@@ -9986,7 +9995,7 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 }
 
 func __effect0_mount() {
-	m.handle__inst0 = cgo.SnglEvery(int(m.__effect0_key/time.Millisecond), func() {
+	m.handle__inst0__inst0 = cgo.SnglEvery(int(m.__effect0_key/time.Millisecond), func() {
 		m.ticks += 1
 		if m.ticks == 3 {
 			fmt.Println("before")
@@ -10072,7 +10081,7 @@ func __effect0_mount() {
 }
 
 func __effect0_unmount() {
-	cgo.SnglScheduleCancel(m.handle__inst0)
+	cgo.SnglScheduleCancel(m.handle__inst0__inst0)
 }
 
 func __effect0_down() {
@@ -10930,6 +10939,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/c/gtk4 --
-pass sha256:f4f617390d5f72f414eac23337a8575e
+pass sha256:0e5baee0be7a0aa387210b7628ca473f
 -- run/go/gtk4 --
-pass sha256:44df28cdb1bb80569bd03df117adb2fb
+pass sha256:2304857537f36c4694ca0e07b29a2d43

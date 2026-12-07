@@ -34,11 +34,6 @@ c.link(include="stdio.h", system=true)
 #[go.native("fmt", "fmt.Println")]
 func say(s string)
 
-output {
-    c { gtk4 }
-    go { gtk4 }
-}
-
 const sizes = ["Small", "Medium", "Large"]
 
 var (
@@ -51,44 +46,58 @@ var (
     later = false
 )
 
-time.timer(interval=100ms, @tick {
-    ticks += 1
-    if ticks == 3 {
-        peek(main)
-        pick(main, "sngl.e0")
-        pick(main, "sngl.e1")
-        pick(main, "sngl.e4")
-        later = true
-    }
-    if ticks == 6 {
-        say("saved {saved}, closed {closed}, size {size}")
-        peek(main)
-        pick(main, "sngl.e5")
-        pressBack(main)
-    }
-    if ticks == 9 {
-        say("helped {helped}, backs {backs}")
-        peek(main)
-        gtk4.quit()
-    }
-})
-
-ui.window #main(title="t", canGoBack=later && backs == 0, @back { backs += 1 }) {
-    component menu {
-        ui.menuItem(label="File") {
-            ui.menuItem(label="Save {saved}", @select { saved += 1 })
-            ui.menuItem(label="Close", disabled=true, @select { closed += 1 })
+component shell ui.surface {
+    time.timer(interval=100ms, @tick {
+        ticks += 1
+        if ticks == 3 {
+            peek(main)
+            pick(main, "sngl.e0")
+            pick(main, "sngl.e1")
+            pick(main, "sngl.e4")
+            later = true
         }
-        ui.menuItem(label="Size") {
-            for var s = sizes {
-                ui.menuItem(label=s, checked=s == size, @select { size = s })
+        if ticks == 6 {
+            say("saved {saved}, closed {closed}, size {size}")
+            peek(main)
+            pick(main, "sngl.e5")
+            pressBack(main)
+        }
+        if ticks == 9 {
+            say("helped {helped}, backs {backs}")
+            peek(main)
+            gtk4.quit()
+        }
+    })
+
+    ui.window #main(title="t", canGoBack=later && backs == 0, @back { backs += 1 }) {
+        component menu {
+            ui.menuItem(label="File") {
+                ui.menuItem(label="Save {saved}", @select { saved += 1 })
+                ui.menuItem(label="Close", disabled=true, @select { closed += 1 })
+            }
+            ui.menuItem(label="Size") {
+                for var s = sizes {
+                    ui.menuItem(label=s, checked=s == size, @select { size = s })
+                }
+            }
+            if later {
+                ui.menuItem(label="Help", @select { helped += 1 })
             }
         }
-        if later {
-            ui.menuItem(label="Help", @select { helped += 1 })
-        }
+        ui.text(value="body")
     }
-    ui.text(value="body")
+}
+
+c.binary #cgtk4 {
+    gtk4.app {
+        shell
+    }
+}
+
+go.binary #gogtk4 {
+    gtk4.app {
+        shell
+    }
 }
 -- peek.c --
 #include "peek.h"
@@ -2585,7 +2594,7 @@ static s___ref_int * s_closed;
 static s___ref_int * s_helped;
 static int64_t s_backs;
 static bool s_later;
-static SnglSchedule * s_handle__inst0;
+static SnglSchedule * s_handle__inst0__inst0;
 static s___ref_bool * s_visible__inst0;
 static sngl_list_GtkWidget_p s_platform_gtk4___attached;
 static s_platform_gtk4___HeardState s_platform_gtk4___heard;
@@ -5007,11 +5016,11 @@ static bool s_platform_gtk4___spreadsBefore(int64_t a, int64_t b, sngl_list_int 
 }
 
 static void s___effect0_mount(void) {
-	s_handle__inst0 = sngl_every((int)(s___effect0_key), (SnglFn)(void (*)(void))sngl_dispatch_void__void, (void *)sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){sngl_lambda22, NULL}))}, sizeof(sngl_fn_void__void)), (GDestroyNotify)(void (*)(void))sngl_release);
+	s_handle__inst0__inst0 = sngl_every((int)(s___effect0_key), (SnglFn)(void (*)(void))sngl_dispatch_void__void, (void *)sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){sngl_lambda22, NULL}))}, sizeof(sngl_fn_void__void)), (GDestroyNotify)(void (*)(void))sngl_release);
 }
 
 static void s___effect0_unmount(void) {
-	sngl_schedule_cancel(s_handle__inst0);
+	sngl_schedule_cancel(s_handle__inst0__inst0);
 }
 
 static void s___effect0_down(void) {
@@ -5721,40 +5730,40 @@ type _ImageSourceState struct {
 var sizes []string = []string{"Small", "Medium", "Large"}
 
 type snglState struct {
-	__rel_edd75777      *C.char
-	__rel_ecd755e4      *C.char
-	__rel_e9d7512b      *C.char
-	__rel_e8d74f98      *C.char
-	ticks               int
-	size                string
-	saved               int
-	closed              int
-	helped              int
-	backs               int
-	later               bool
-	handle__inst0       cgo.Schedule
-	visible__inst0      bool
-	_attached           []cgo.Widget
-	_heard              _HeardState
-	_holding            bool
-	_started            bool
-	__effect0_key       time.Duration
-	__effect0_live      []time.Duration
-	__effect0_desired   []time.Duration
-	__effects0_settling bool
-	__effects0_pending  bool
-	__effects0_torn     bool
-	__effects0_steps    int
-	__slot0             []cgo.Widget
-	__anchor0           cgo.Widget
-	__rendering0        bool
-	__renderAgain0      bool
-	__slot1             []cgo.Widget
-	__anchor1           cgo.Widget
-	__rendering1        bool
-	__renderAgain1      bool
-	main__r0            cgo.Widget
-	__n3                cgo.Widget
+	__rel_edd75777       *C.char
+	__rel_ecd755e4       *C.char
+	__rel_e9d7512b       *C.char
+	__rel_e8d74f98       *C.char
+	ticks                int
+	size                 string
+	saved                int
+	closed               int
+	helped               int
+	backs                int
+	later                bool
+	handle__inst0__inst0 cgo.Schedule
+	visible__inst0       bool
+	_attached            []cgo.Widget
+	_heard               _HeardState
+	_holding             bool
+	_started             bool
+	__effect0_key        time.Duration
+	__effect0_live       []time.Duration
+	__effect0_desired    []time.Duration
+	__effects0_settling  bool
+	__effects0_pending   bool
+	__effects0_torn      bool
+	__effects0_steps     int
+	__slot0              []cgo.Widget
+	__anchor0            cgo.Widget
+	__rendering0         bool
+	__renderAgain0       bool
+	__slot1              []cgo.Widget
+	__anchor1            cgo.Widget
+	__rendering1         bool
+	__renderAgain1       bool
+	main__r0             cgo.Widget
+	__n3                 cgo.Widget
 }
 
 var m = &snglState{}
@@ -8434,7 +8443,7 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 }
 
 func __effect0_mount() {
-	m.handle__inst0 = cgo.SnglEvery(int(m.__effect0_key/time.Millisecond), func() {
+	m.handle__inst0__inst0 = cgo.SnglEvery(int(m.__effect0_key/time.Millisecond), func() {
 		m.ticks += 1
 		if m.ticks == 3 {
 			C.peek((*C.GtkWidget)(unsafe.Pointer(m.main__r0)))
@@ -8460,7 +8469,7 @@ func __effect0_mount() {
 }
 
 func __effect0_unmount() {
-	cgo.SnglScheduleCancel(m.handle__inst0)
+	cgo.SnglScheduleCancel(m.handle__inst0__inst0)
 }
 
 func __effect0_down() {
@@ -8815,6 +8824,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/c/gtk4 --
-pass sha256:86c32c398f9b07a8d2691d7ac8b983d6
+pass sha256:048d8f7015e3bd3435994e6cc3ad7248
 -- run/go/gtk4 --
-pass sha256:a73598ac811db68ce97fbe9b7532d298
+pass sha256:d14f9887d4b63950efca0aea63da7773

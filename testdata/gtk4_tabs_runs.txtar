@@ -28,11 +28,6 @@ func clickTab(tabs ui.node, k int)
 #[c.native("say")]
 func say(s string)
 
-output {
-    c { gtk4 }
-    go { gtk4 }
-}
-
 var (
     ticks = 0
     at = 1
@@ -42,58 +37,72 @@ var (
     locked = true
 )
 
-func look(what string) {
-    say("{what}: selected {at}, changes {changes}")
-    peek(strip)
-}
+component shell ui.surface {
+    func look(what string) {
+        say("{what}: selected {at}, changes {changes}")
+        peek(strip)
+    }
 
-time.timer(interval=100ms, @tick {
-    ticks += 1
-    if ticks == 2 {
-        look("built")
-        at = 2
-    }
-    if ticks == 3 {
-        look("program chose 2")
-        clickTab(strip, 0)
-        look("user chose 0")
-        clickTab(strip, 3)
-        look("user chose disabled 3")
-        third = false
-    }
-    if ticks == 4 {
-        look("third taken away")
-        third = true
-    }
-    if ticks == 5 {
-        look("third put back")
-        second = "Second"
-        locked = false
-    }
-    if ticks == 6 {
-        look("retitled and unlocked")
-        clickTab(strip, 2)
-        look("user chose 2")
-        gtk4.quit()
-    }
-})
+    time.timer(interval=100ms, @tick {
+        ticks += 1
+        if ticks == 2 {
+            look("built")
+            at = 2
+        }
+        if ticks == 3 {
+            look("program chose 2")
+            clickTab(strip, 0)
+            look("user chose 0")
+            clickTab(strip, 3)
+            look("user chose disabled 3")
+            third = false
+        }
+        if ticks == 4 {
+            look("third taken away")
+            third = true
+        }
+        if ticks == 5 {
+            look("third put back")
+            second = "Second"
+            locked = false
+        }
+        if ticks == 6 {
+            look("retitled and unlocked")
+            clickTab(strip, 2)
+            look("user chose 2")
+            gtk4.quit()
+        }
+    })
 
-ui.window(title="t") {
-    ui.tabs #strip(:selected=at, @change(i) { changes += 1 }) {
-        ui.tab(label="One") {
-            ui.text(value="one")
-        }
-        ui.tab(label=second) {
-            ui.text(value="two")
-        }
-        if third {
-            ui.tab(label="Three") {
-                ui.text(value="three")
+    ui.window(title="t") {
+        ui.tabs #strip(:selected=at, @change(i) { changes += 1 }) {
+            ui.tab(label="One") {
+                ui.text(value="one")
+            }
+            ui.tab(label=second) {
+                ui.text(value="two")
+            }
+            if third {
+                ui.tab(label="Three") {
+                    ui.text(value="three")
+                }
+            }
+            ui.tab(label="Four", disabled=locked) {
+                ui.text(value="four")
             }
         }
-        ui.tab(label="Four", disabled=locked) {
-            ui.text(value="four")
-        }
+    }
+}
+
+c.binary #cgtk4 {
+    gtk4.app {
+        shell
+    }
+}
+
+go.binary #gogtk4 {
+    gtk4.app {
+        shell
     }
 }
 -- peek.c --
@@ -678,7 +687,7 @@ typedef struct s___lambda0_caps__env {
 } s___lambda0_caps__env;
 
 
-static void s_look(sngl_string what);
+static void s_look__inst0(sngl_string what);
 static int64_t s_platform_gtk4___main(sngl_fn_void__void build);
 static void s_platform_gtk4___init(void);
 static void s_platform_gtk4___hold(void);
@@ -2023,7 +2032,7 @@ static int64_t s_changes;
 static bool s_third;
 static sngl_string s_second;
 static bool s_locked;
-static SnglSchedule * s_handle__inst0;
+static SnglSchedule * s_handle__inst0__inst0;
 static s___ref_bool * s_visible__inst0;
 static sngl_list_GtkWidget_p s_platform_gtk4___attached;
 static s_platform_gtk4___HeardState s_platform_gtk4___heard;
@@ -2043,7 +2052,7 @@ static bool s___renderAgain0;
 static GtkWidget * s___n0;
 static GtkWidget * s_strip;
 
-static void s_look(sngl_string what) {
+static void s_look__inst0(sngl_string what) {
 	char * __rel0 = sngl_cstring(sngl_concat(sngl_concat(sngl_concat(sngl_concat(what, SNGL_STR(": selected ")), sngl_int_format((int64_t)(s_at))), SNGL_STR(", changes ")), sngl_int_format((int64_t)(s_changes))));
 	say(__rel0);
 	s_language_c__free(__rel0);
@@ -4483,11 +4492,11 @@ static bool s_platform_gtk4___spreadsBefore(int64_t a, int64_t b, sngl_list_int 
 }
 
 static void s___effect0_mount(void) {
-	s_handle__inst0 = sngl_every((int)(s___effect0_key), (SnglFn)(void (*)(void))sngl_dispatch_void__void, (void *)sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){sngl_lambda22, NULL}))}, sizeof(sngl_fn_void__void)), (GDestroyNotify)(void (*)(void))sngl_release);
+	s_handle__inst0__inst0 = sngl_every((int)(s___effect0_key), (SnglFn)(void (*)(void))sngl_dispatch_void__void, (void *)sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){sngl_lambda22, NULL}))}, sizeof(sngl_fn_void__void)), (GDestroyNotify)(void (*)(void))sngl_release);
 }
 
 static void s___effect0_unmount(void) {
-	sngl_schedule_cancel(s_handle__inst0);
+	sngl_schedule_cancel(s_handle__inst0__inst0);
 }
 
 static void s___effect0_down(void) {
@@ -4883,26 +4892,26 @@ static void sngl_lambda20(void *env_) {
 static void sngl_lambda22(void *env_) {
 	s_ticks += 1;
 	if (s_ticks == 2) {
-		s_look(SNGL_STR("built"));
+		s_look__inst0(SNGL_STR("built"));
 		s_at = 2;
 		s_platform_gtk4___rtTabsSetSelected(s_strip, s_at);
 	}
 	if (s_ticks == 3) {
-		s_look(SNGL_STR("program chose 2"));
+		s_look__inst0(SNGL_STR("program chose 2"));
 		click_tab(s_strip, (int)(0));
-		s_look(SNGL_STR("user chose 0"));
+		s_look__inst0(SNGL_STR("user chose 0"));
 		click_tab(s_strip, (int)(3));
-		s_look(SNGL_STR("user chose disabled 3"));
+		s_look__inst0(SNGL_STR("user chose disabled 3"));
 		s_third = false;
 		s___renderSlot0(s_strip);
 	}
 	if (s_ticks == 4) {
-		s_look(SNGL_STR("third taken away"));
+		s_look__inst0(SNGL_STR("third taken away"));
 		s_third = true;
 		s___renderSlot0(s_strip);
 	}
 	if (s_ticks == 5) {
-		s_look(SNGL_STR("third put back"));
+		s_look__inst0(SNGL_STR("third put back"));
 		{
 	sngl_string __kept23 = sngl_string_keep(SNGL_STR("Second"));
 	sngl_string *__slot23 = &(s_second);
@@ -4914,9 +4923,9 @@ static void sngl_lambda22(void *env_) {
 		s___renderSlot0(s_strip);
 	}
 	if (s_ticks == 6) {
-		s_look(SNGL_STR("retitled and unlocked"));
+		s_look__inst0(SNGL_STR("retitled and unlocked"));
 		click_tab(s_strip, (int)(2));
-		s_look(SNGL_STR("user chose 2"));
+		s_look__inst0(SNGL_STR("user chose 2"));
 		s_platform_gtk4__quit();
 	}
 }
@@ -5178,36 +5187,36 @@ type _ImageSourceState struct {
 }
 
 type snglState struct {
-	ticks               int
-	at                  int
-	changes             int
-	third               bool
-	second              string
-	locked              bool
-	handle__inst0       cgo.Schedule
-	visible__inst0      bool
-	_attached           []cgo.Widget
-	_heard              _HeardState
-	_holding            bool
-	_started            bool
-	__effect0_key       time.Duration
-	__effect0_live      []time.Duration
-	__effect0_desired   []time.Duration
-	__effects0_settling bool
-	__effects0_pending  bool
-	__effects0_torn     bool
-	__effects0_steps    int
-	__slot0             []cgo.Widget
-	__anchor0           cgo.Widget
-	__rendering0        bool
-	__renderAgain0      bool
-	__n0                cgo.Widget
-	strip               cgo.Widget
+	ticks                int
+	at                   int
+	changes              int
+	third                bool
+	second               string
+	locked               bool
+	handle__inst0__inst0 cgo.Schedule
+	visible__inst0       bool
+	_attached            []cgo.Widget
+	_heard               _HeardState
+	_holding             bool
+	_started             bool
+	__effect0_key        time.Duration
+	__effect0_live       []time.Duration
+	__effect0_desired    []time.Duration
+	__effects0_settling  bool
+	__effects0_pending   bool
+	__effects0_torn      bool
+	__effects0_steps     int
+	__slot0              []cgo.Widget
+	__anchor0            cgo.Widget
+	__rendering0         bool
+	__renderAgain0       bool
+	__n0                 cgo.Widget
+	strip                cgo.Widget
 }
 
 var m = &snglState{}
 
-func LookFunc(what string) {
+func Look__inst0(what string) {
 	__rel0 := C.CString(((((what + ": selected ") + fmt.Sprint(m.at)) + ", changes ") + fmt.Sprint(m.changes)))
 	C.say(__rel0)
 	Free(__rel0)
@@ -7965,45 +7974,45 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 }
 
 func __effect0_mount() {
-	m.handle__inst0 = cgo.SnglEvery(int(m.__effect0_key/time.Millisecond), func() {
+	m.handle__inst0__inst0 = cgo.SnglEvery(int(m.__effect0_key/time.Millisecond), func() {
 		m.ticks += 1
 		if m.ticks == 2 {
-			LookFunc("built")
+			Look__inst0("built")
 			m.at = 2
 			_rtTabsSetSelected(m.strip, m.at)
 		}
 		if m.ticks == 3 {
-			LookFunc("program chose 2")
+			Look__inst0("program chose 2")
 			C.click_tab((*C.GtkWidget)(unsafe.Pointer(m.strip)), C.int(0))
-			LookFunc("user chose 0")
+			Look__inst0("user chose 0")
 			C.click_tab((*C.GtkWidget)(unsafe.Pointer(m.strip)), C.int(3))
-			LookFunc("user chose disabled 3")
+			Look__inst0("user chose disabled 3")
 			m.third = false
 			__renderSlot0(m.strip)
 		}
 		if m.ticks == 4 {
-			LookFunc("third taken away")
+			Look__inst0("third taken away")
 			m.third = true
 			__renderSlot0(m.strip)
 		}
 		if m.ticks == 5 {
-			LookFunc("third put back")
+			Look__inst0("third put back")
 			m.second = "Second"
 			__renderSlot0(m.strip)
 			m.locked = false
 			__renderSlot0(m.strip)
 		}
 		if m.ticks == 6 {
-			LookFunc("retitled and unlocked")
+			Look__inst0("retitled and unlocked")
 			C.click_tab((*C.GtkWidget)(unsafe.Pointer(m.strip)), C.int(2))
-			LookFunc("user chose 2")
+			Look__inst0("user chose 2")
 			Quit()
 		}
 	})
 }
 
 func __effect0_unmount() {
-	cgo.SnglScheduleCancel(m.handle__inst0)
+	cgo.SnglScheduleCancel(m.handle__inst0__inst0)
 }
 
 func __effect0_down() {
@@ -8304,6 +8313,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/c/gtk4 --
-pass sha256:8bff3d7e5edcf535dbe580f96b5b14a3
+pass sha256:2a7e566419d08e57145042a771af4c77
 -- run/go/gtk4 --
-pass sha256:06ae6ef52f018f8ba735fbc9f2f04375
+pass sha256:81f8f4aaea3899d046b63554cea34f34

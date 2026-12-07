@@ -10,20 +10,23 @@ href would have navigated, is gone with it; the link still opens the OS
 browser.
 
 -- app.sngl --
+import fyne "sngl:platform/fyne"
+import go "sngl:language/go"
 import . "sngl:ui"
 
-output { go { fyne(main=true) } }
-
-window #app(title="App") {
-    vbox {
-        text(value="App page")
-        link(href="settings", text="Go to Settings")
-    }
-}
-
-window #settings(title="Settings") {
-    vbox {
-        text(value="Settings page")
+go.binary {
+    fyne.app {
+        window #app(title="App") {
+            vbox {
+                text(value="App page")
+                link(href="settings", text="Go to Settings")
+            }
+        }
+        window #settings(title="Settings") {
+            vbox {
+                text(value="Settings page")
+            }
+        }
     }
 }
 -- out/go/fyne/model.go --

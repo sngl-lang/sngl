@@ -11,22 +11,24 @@ numbers were the visible half and the undeclared identifier the serious one.
 
 deny * `\bdepth\b` -- the context name is not a symbol any target declares; a read of it must have been substituted away
 -- ctx.sngl --
+import bubbletea "sngl:platform/bubbletea"
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import ui "sngl:ui"
 
-output {
-    none {
-        html
-    }
-    go {
-        bubbletea
+html.site #nonehtml {
+    main()
+}
+
+go.binary #gobubbletea {
+    bubbletea.program {
+        main()
     }
 }
 
-main()
-
 component var depth = 0
 
-component main() root {
+component main() ui.surface {
     ui.window(title="t") {
         depth(depth + 1) {
             ui.text(value="one={depth}")

@@ -11,16 +11,11 @@ testdata/window_under_if.txtar is the same window without the scenario.
 exec out/go/gtk4 toplevels[Load]=2 -- want.txt
 exec out/go/fyne -- want.txt
 -- app.sngl --
+import fyne "sngl:platform/fyne"
+import gtk4 "sngl:platform/gtk4"
 import go "sngl:language/go"
 import time "sngl:time"
 import ui "sngl:ui"
-
-output {
-    go {
-        gtk4
-        fyne
-    }
-}
 
 #[go.native("os", "os.Exit")]
 func exit(code int)
@@ -43,16 +38,29 @@ time.timer(interval=200ms, @tick {
     }
 })
 
-ui.window #main(title="Main") {
-    ui.text(value="{ticks}")
+component shell ui.surface {
+    ui.window #main(title="Main") {
+        ui.text(value="{ticks}")
+    }
+    if details {
+        ui.window(title="Load", @closed {
+            details = false
+        }) {
+            ui.text(value="load")
+            counter()
+        }
+    }
 }
 
-if details {
-    ui.window(title="Load", @closed {
-        details = false
-    }) {
-        ui.text(value="load")
-        counter()
+go.binary #gogtk4 {
+    gtk4.app {
+        shell
+    }
+}
+
+go.binary #gofyne {
+    fyne.app {
+        shell
     }
 }
 

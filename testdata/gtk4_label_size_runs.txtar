@@ -20,34 +20,43 @@ c.link(include="peek.h", pkgConfig=["gtk4"], sources=["peek.c", "peek.h"])
 #[c.native("peek")]
 func peek(n ui.node)
 
-output {
-    c { gtk4 }
-    go { gtk4 }
-}
-
 var (
     wide = false
     ticks = 0
 )
 
-time.timer(interval=100ms, @tick {
-    ticks += 1
-    if ticks == 2 {
-        peek(labels)
-        wide = true
-    }
-    if ticks == 4 {
-        peek(labels)
-        gtk4.quit()
-    }
-})
+component shell ui.surface {
+    time.timer(interval=100ms, @tick {
+        ticks += 1
+        if ticks == 2 {
+            peek(labels)
+            wide = true
+        }
+        if ticks == 4 {
+            peek(labels)
+            gtk4.quit()
+        }
+    })
 
-ui.window(title="t") {
-    ui.vbox #labels(style={width=400px}) {
-        ui.text(value="a long line of words that wraps inside", style={width=wide ? 120px : 60px})
-        ui.text(value="sized both ways", style={width=80px, height=wide ? 50px : 30px})
-        ui.text(value="tall", style={height=40px})
-        ui.text(value="sized and then not", style=wide ? ui.Style{} : ui.Style{width=70px})
+    ui.window(title="t") {
+        ui.vbox #labels(style={width=400px}) {
+            ui.text(value="a long line of words that wraps inside", style={width=wide ? 120px : 60px})
+            ui.text(value="sized both ways", style={width=80px, height=wide ? 50px : 30px})
+            ui.text(value="tall", style={height=40px})
+            ui.text(value="sized and then not", style=wide ? ui.Style{} : ui.Style{width=70px})
+        }
+    }
+}
+
+c.binary #cgtk4 {
+    gtk4.app {
+        shell
+    }
+}
+
+go.binary #gogtk4 {
+    gtk4.app {
+        shell
     }
 }
 -- peek.c --
@@ -1787,7 +1796,7 @@ static char * s___rel_4c34a525;
 static char * s___rel_af420bb6;
 static bool s_wide;
 static int64_t s_ticks;
-static SnglSchedule * s_handle__inst0;
+static SnglSchedule * s_handle__inst0__inst0;
 static s___ref_bool * s_visible__inst0;
 static sngl_list_GtkWidget_p s_platform_gtk4___attached;
 static s_platform_gtk4___HeardState s_platform_gtk4___heard;
@@ -4011,11 +4020,11 @@ static bool s_platform_gtk4___spreadsBefore(int64_t a, int64_t b, sngl_list_int 
 }
 
 static void s___effect0_mount(void) {
-	s_handle__inst0 = sngl_every((int)(s___effect0_key), (SnglFn)(void (*)(void))sngl_dispatch_void__void, (void *)sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){sngl_lambda63, NULL}))}, sizeof(sngl_fn_void__void)), (GDestroyNotify)(void (*)(void))sngl_release);
+	s_handle__inst0__inst0 = sngl_every((int)(s___effect0_key), (SnglFn)(void (*)(void))sngl_dispatch_void__void, (void *)sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){sngl_lambda63, NULL}))}, sizeof(sngl_fn_void__void)), (GDestroyNotify)(void (*)(void))sngl_release);
 }
 
 static void s___effect0_unmount(void) {
-	sngl_schedule_cancel(s_handle__inst0);
+	sngl_schedule_cancel(s_handle__inst0__inst0);
 }
 
 static void s___effect0_down(void) {
@@ -4606,27 +4615,27 @@ type _ImageSourceState struct {
 }
 
 type snglState struct {
-	wide                bool
-	ticks               int
-	handle__inst0       cgo.Schedule
-	visible__inst0      bool
-	_attached           []cgo.Widget
-	_heard              _HeardState
-	_holding            bool
-	_started            bool
-	__effect0_key       time.Duration
-	__effect0_live      []time.Duration
-	__effect0_desired   []time.Duration
-	__effects0_settling bool
-	__effects0_pending  bool
-	__effects0_torn     bool
-	__effects0_steps    int
-	__n0                cgo.Widget
-	labels              cgo.Widget
-	__n1                cgo.Widget
-	__n2                cgo.Widget
-	__n4                cgo.Widget
-	__n3                cgo.Widget
+	wide                 bool
+	ticks                int
+	handle__inst0__inst0 cgo.Schedule
+	visible__inst0       bool
+	_attached            []cgo.Widget
+	_heard               _HeardState
+	_holding             bool
+	_started             bool
+	__effect0_key        time.Duration
+	__effect0_live       []time.Duration
+	__effect0_desired    []time.Duration
+	__effects0_settling  bool
+	__effects0_pending   bool
+	__effects0_torn      bool
+	__effects0_steps     int
+	__n0                 cgo.Widget
+	labels               cgo.Widget
+	__n1                 cgo.Widget
+	__n2                 cgo.Widget
+	__n4                 cgo.Widget
+	__n3                 cgo.Widget
 }
 
 var m = &snglState{}
@@ -7395,7 +7404,7 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 }
 
 func __effect0_mount() {
-	m.handle__inst0 = cgo.SnglEvery(int(m.__effect0_key/time.Millisecond), func() {
+	m.handle__inst0__inst0 = cgo.SnglEvery(int(m.__effect0_key/time.Millisecond), func() {
 		m.ticks += 1
 		if m.ticks == 2 {
 			C.peek((*C.GtkWidget)(unsafe.Pointer(m.labels)))
@@ -7430,7 +7439,7 @@ func __effect0_mount() {
 }
 
 func __effect0_unmount() {
-	cgo.SnglScheduleCancel(m.handle__inst0)
+	cgo.SnglScheduleCancel(m.handle__inst0__inst0)
 }
 
 func __effect0_down() {
@@ -7662,6 +7671,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/c/gtk4 --
-pass sha256:63422ed04ec5701b429e12ab3a249733
+pass sha256:59df5d0c4e08597b7da9ff84cc019f9a
 -- run/go/gtk4 --
-pass sha256:2bd953d526bcd6928a8760dd4aefded2
+pass sha256:eed9ed8125301079e594839ac1cd3662

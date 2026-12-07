@@ -8,6 +8,8 @@ fyne and called GTK off its main thread on gtk4.
 deny * `_ = e\n\s*m\.caught =` -- the window's handler runs inside the post, not on the goroutine
 
 -- app.sngl --
+import fyne "sngl:platform/fyne"
+import gtk4 "sngl:platform/gtk4"
 import . "sngl:ui"
 import go "sngl:language/go"
 
@@ -26,22 +28,29 @@ func load(s string) string {
 var caught = "none"
 var greeting = "idle"
 
-window #home(title="raise", @error(e) {
-    caught = "window: " + e.message
-}) {
-    vbox {
-        button(text="go", @click {
-            greeting = load("")
-        })
-        text(value=caught)
-        text(value=greeting)
+component shell surface {
+    window #home(title="raise", @error(e) {
+        caught = "window: " + e.message
+    }) {
+        vbox {
+            button(text="go", @click {
+                greeting = load("")
+            })
+            text(value=caught)
+            text(value=greeting)
+        }
     }
 }
 
-output {
-    go {
-        fyne
-        gtk4
+go.binary #gofyne {
+    fyne.app {
+        shell
+    }
+}
+
+go.binary #gogtk4 {
+    gtk4.app {
+        shell
     }
 }
 -- out/go/fyne/model.go --

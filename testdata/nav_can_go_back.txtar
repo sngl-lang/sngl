@@ -6,22 +6,16 @@ draws none of it. html is left out: a `go` there loads another document,
 which ends a test (cmd/sngl/testdata/window_app_bar_runs.txt has html's).
 
 -- app.sngl --
+import android "sngl:platform/android"
+import bubbletea "sngl:platform/bubbletea"
+import fyne "sngl:platform/fyne"
+import go "sngl:language/go"
+import gtk4 "sngl:platform/gtk4"
 import . "sngl:test"
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
 
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-}
-
-component app root {
+component app ui.surface {
     var backs = 0
 
     ui.window #main(title=pages.current.title, canGoBack=pages.canGoBack(), @back {
@@ -40,7 +34,27 @@ component app root {
     }
 }
 
-app()
+go.binary #gobubbletea {
+    bubbletea.program {
+        app()
+    }
+}
+
+go.binary #gofyne {
+    fyne.app {
+        app()
+    }
+}
+
+go.binary #gogtk4 {
+    gtk4.app {
+        app()
+    }
+}
+
+android.app #kotlinandroid {
+    app()
+}
 
 func testNotAtTheStart(t Test, c app) {
     t.assert(!c.pages.canGoBack())

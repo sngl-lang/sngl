@@ -6,6 +6,8 @@ gtk4 and win32 paint a canvas through its protocol, its drawing the handler
 of its paint, and place an `effect` or a `timer` written in the drawing
 beside the canvas, after it (paintThrough).
 
+targets bubbletea fyne gtk4 win32 html android
+
 -- component_treeless_in_canvas.sngl --
 // A component that belongs to no tree goes in any of them. This is the case
 // the rule exists for: an `effect` renders nothing, so it is no more a widget
@@ -17,13 +19,16 @@ beside the canvas, after it (paintThrough).
 // `timer` is the same shape of declaration and is placed beside it, because
 // scheduling inside a drawing is what an animated canvas is made of.
 
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import win32 "sngl:platform/win32"
 import d "sngl:ui/draw"
 import time "sngl:time"
 import ui "sngl:ui"
 
 var frame = 0
 
-ui.window(title="drawing") {
+component content ui.node {
     ui.vbox {
         d.canvas(width=40px, height=40px) {
             d.circle(cx=20.0, cy=20.0, r=float(frame), style={fill=#3366FF})
@@ -33,22 +38,23 @@ ui.window(title="drawing") {
     }
 }
 
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-        win32
+ui.app(title="drawing") {
+    content
+}
+
+c.binary #cgtk4 {
+    gtk4.app {
+        ui.window(title="drawing") {
+            content
+        }
     }
-    c {
-        gtk4
-        win32
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
+}
+
+c.binary #cwin32 {
+    win32.app {
+        ui.window(title="drawing") {
+            content
+        }
     }
 }
 -- out/c/gtk4/main.c --
@@ -1896,7 +1902,7 @@ static char * s___rel_159823c0;
 static char * s___rel_4a2ed8c7;
 static char * s___rel_260080bd;
 static s___ref_int * s_frame;
-static SnglSchedule * s_handle__inst0;
+static SnglSchedule * s_handle__inst0__inst0;
 static s___ref_bool * s_visible__inst0;
 static sngl_list_GtkWidget_p s_platform_gtk4___attached;
 static s_platform_gtk4___HeardState s_platform_gtk4___heard;
@@ -4182,11 +4188,11 @@ static void s___effect0_up(void) {
 }
 
 static void s___effect1_mount(void) {
-	s_handle__inst0 = sngl_every((int)(s___effect1_key), (SnglFn)(void (*)(void))sngl_dispatch_void__void, (void *)sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){sngl_lambda24, NULL}))}, sizeof(sngl_fn_void__void)), (GDestroyNotify)(void (*)(void))sngl_release);
+	s_handle__inst0__inst0 = sngl_every((int)(s___effect1_key), (SnglFn)(void (*)(void))sngl_dispatch_void__void, (void *)sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){sngl_lambda24, NULL}))}, sizeof(sngl_fn_void__void)), (GDestroyNotify)(void (*)(void))sngl_release);
 }
 
 static void s___effect1_unmount(void) {
-	sngl_schedule_cancel(s_handle__inst0);
+	sngl_schedule_cancel(s_handle__inst0__inst0);
 }
 
 static void s___effect1_down(void) {
@@ -6643,7 +6649,7 @@ static sngl_fn_sngl_win32_gfx_p__void sngl_fn_sngl_win32_gfx_p__void__keep(sngl_
 }
 
 static s___ref_int * s_frame;
-static int64_t s_handle__inst0;
+static int64_t s_handle__inst0__inst0;
 static s___ref_bool * s_visible__inst0;
 static bool s_platform_win32___at;
 static bool s_platform_win32___begun;
@@ -8636,11 +8642,11 @@ static void s___effect0_up(void) {
 }
 
 static void s___effect1_mount(void) {
-	s_handle__inst0 = (int64_t)sngl_win32_every((int)(s___effect1_key), (sngl_win32_fn)(void (*)(void))sngl_dispatch_void__void, (void *)sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){sngl_lambda51, NULL}))}, sizeof(sngl_fn_void__void)), (sngl_win32_release)(void (*)(void))sngl_release);
+	s_handle__inst0__inst0 = (int64_t)sngl_win32_every((int)(s___effect1_key), (sngl_win32_fn)(void (*)(void))sngl_dispatch_void__void, (void *)sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){sngl_lambda51, NULL}))}, sizeof(sngl_fn_void__void)), (sngl_win32_release)(void (*)(void))sngl_release);
 }
 
 static void s___effect1_unmount(void) {
-	sngl_win32_cancel((int)(s_handle__inst0));
+	sngl_win32_cancel((int)(s_handle__inst0__inst0));
 }
 
 static void s___effect1_down(void) {
@@ -8910,7 +8916,7 @@ static void s___lambda1(s___lambda1_caps state, sngl_win32_gfx * ctx) {
 
 static void sngl_init(void) {
 	s_frame = ((s___ref_int *)sngl_counted_retain(((s___ref_int *)sngl_counted_new(&(s___ref_int[]){(s___ref_int){.value = 0}}, sizeof(s___ref_int), s___ref_int__release, s___ref_int__rekeep, NULL))));
-	s_handle__inst0 = 0;
+	s_handle__inst0__inst0 = 0;
 	s_visible__inst0 = ((s___ref_bool *)sngl_counted_retain(((s___ref_bool *)sngl_counted_new(&(s___ref_bool[]){(s___ref_bool){.value = true}}, sizeof(s___ref_bool), s___ref_bool__release, s___ref_bool__rekeep, NULL))));
 	s_platform_win32___at = false;
 	s_platform_win32___begun = false;
@@ -9683,23 +9689,23 @@ type Style struct {
 
 // Model holds the state for this SNGL UI.
 type Model struct {
-	frame               int
-	handle__inst0       *time.Ticker
-	done__inst0         chan bool
-	period__inst0       time.Duration
-	gen__inst0          int
-	visible__inst0      bool
-	__effect0_live      []bool
-	__effect0_desired   []bool
-	__effect1_live      []bool
-	__effect1_desired   []bool
-	__effect2_key       time.Duration
-	__effect2_dirty     bool
-	__effect2_absent    bool
-	__effects0_settling bool
-	__effects0_pending  bool
-	__effects0_torn     bool
-	__effects0_steps    int
+	frame                int
+	handle__inst0__inst0 *time.Ticker
+	done__inst0__inst0   chan bool
+	period__inst0__inst0 time.Duration
+	gen__inst0__inst0    int
+	visible__inst0       bool
+	__effect0_live       []bool
+	__effect0_desired    []bool
+	__effect1_live       []bool
+	__effect1_desired    []bool
+	__effect2_key        time.Duration
+	__effect2_dirty      bool
+	__effect2_absent     bool
+	__effects0_settling  bool
+	__effects0_pending   bool
+	__effects0_torn      bool
+	__effects0_steps     int
 
 	__n0    *fynelayout.Toplevel
 	__n1    *fyne.Container
@@ -9712,10 +9718,10 @@ type Model struct {
 func New() *Model {
 	m := &Model{}
 	m.frame = 0
-	m.handle__inst0 = nil
-	m.done__inst0 = nil
-	m.period__inst0 = 0
-	m.gen__inst0 = 0
+	m.handle__inst0__inst0 = nil
+	m.done__inst0__inst0 = nil
+	m.period__inst0__inst0 = 0
+	m.gen__inst0__inst0 = 0
 	m.visible__inst0 = true
 	m.__effect0_live = []bool{}
 	m.__effect0_desired = []bool{}
@@ -9778,19 +9784,19 @@ func (m *Model) __effect0_up() {
 }
 
 func (m *Model) __effect1_mount() {
-	m.gen__inst0 = (m.gen__inst0 + 1)
-	var mine int = m.gen__inst0
-	m.period__inst0 = (time.Duration(100) * time.Millisecond)
-	m.handle__inst0 = time.NewTicker((time.Duration(100) * time.Millisecond))
-	m.done__inst0 = make(chan bool)
-	stopped := m.done__inst0
-	ticker := m.handle__inst0
+	m.gen__inst0__inst0 = (m.gen__inst0__inst0 + 1)
+	var mine int = m.gen__inst0__inst0
+	m.period__inst0__inst0 = (time.Duration(100) * time.Millisecond)
+	m.handle__inst0__inst0 = time.NewTicker((time.Duration(100) * time.Millisecond))
+	m.done__inst0__inst0 = make(chan bool)
+	stopped := m.done__inst0__inst0
+	ticker := m.handle__inst0__inst0
 	go func() {
 		for {
 			select {
 			case <-ticker.C:
 				__snglDo(func() {
-					if m.gen__inst0 != mine {
+					if m.gen__inst0__inst0 != mine {
 						return
 					}
 					m.frame = (m.frame + 1)
@@ -9807,9 +9813,9 @@ func (m *Model) __effect1_mount() {
 }
 
 func (m *Model) __effect1_unmount() {
-	m.gen__inst0 = (m.gen__inst0 + 1)
-	m.handle__inst0.Stop()
-	close(m.done__inst0)
+	m.gen__inst0__inst0 = (m.gen__inst0__inst0 + 1)
+	m.handle__inst0__inst0.Stop()
+	close(m.done__inst0__inst0)
 }
 
 func (m *Model) __effect1_down() {
@@ -9848,9 +9854,9 @@ func (m *Model) __effect1_teardown() {
 }
 
 func (m *Model) __effect2_update() {
-	if (m.__effect2_key > (time.Duration(0) * time.Millisecond)) && (m.__effect2_key != m.period__inst0) {
-		m.period__inst0 = m.__effect2_key
-		m.handle__inst0.Reset(m.__effect2_key)
+	if (m.__effect2_key > (time.Duration(0) * time.Millisecond)) && (m.__effect2_key != m.period__inst0__inst0) {
+		m.period__inst0__inst0 = m.__effect2_key
+		m.handle__inst0__inst0.Reset(m.__effect2_key)
 	}
 }
 
@@ -9919,36 +9925,36 @@ func (m *Model) SetFrame(v int) {
 	m.frame = v
 }
 
-func (m *Model) Handle__inst0() *time.Ticker {
-	return m.handle__inst0
+func (m *Model) Handle__inst0__inst0() *time.Ticker {
+	return m.handle__inst0__inst0
 }
 
-func (m *Model) SetHandle__inst0(v *time.Ticker) {
-	m.handle__inst0 = v
+func (m *Model) SetHandle__inst0__inst0(v *time.Ticker) {
+	m.handle__inst0__inst0 = v
 }
 
-func (m *Model) Done__inst0() chan bool {
-	return m.done__inst0
+func (m *Model) Done__inst0__inst0() chan bool {
+	return m.done__inst0__inst0
 }
 
-func (m *Model) SetDone__inst0(v chan bool) {
-	m.done__inst0 = v
+func (m *Model) SetDone__inst0__inst0(v chan bool) {
+	m.done__inst0__inst0 = v
 }
 
-func (m *Model) Period__inst0() time.Duration {
-	return m.period__inst0
+func (m *Model) Period__inst0__inst0() time.Duration {
+	return m.period__inst0__inst0
 }
 
-func (m *Model) SetPeriod__inst0(v time.Duration) {
-	m.period__inst0 = v
+func (m *Model) SetPeriod__inst0__inst0(v time.Duration) {
+	m.period__inst0__inst0 = v
 }
 
-func (m *Model) Gen__inst0() int {
-	return m.gen__inst0
+func (m *Model) Gen__inst0__inst0() int {
+	return m.gen__inst0__inst0
 }
 
-func (m *Model) SetGen__inst0(v int) {
-	m.gen__inst0 = v
+func (m *Model) SetGen__inst0__inst0(v int) {
+	m.gen__inst0__inst0 = v
 }
 
 func (m *Model) Visible__inst0() bool {
@@ -10202,25 +10208,25 @@ type _ImageSourceState struct {
 }
 
 type snglState struct {
-	frame               int
-	handle__inst0       cgo.Schedule
-	visible__inst0      bool
-	_attached           []cgo.Widget
-	_heard              _HeardState
-	_holding            bool
-	_started            bool
-	__effect0_live      []bool
-	__effect0_desired   []bool
-	__effect1_key       time.Duration
-	__effect1_live      []time.Duration
-	__effect1_desired   []time.Duration
-	__effects0_settling bool
-	__effects0_pending  bool
-	__effects0_torn     bool
-	__effects0_steps    int
-	__n0                cgo.Widget
-	__n1                cgo.Widget
-	__drawing0          cgo.Widget
+	frame                int
+	handle__inst0__inst0 cgo.Schedule
+	visible__inst0       bool
+	_attached            []cgo.Widget
+	_heard               _HeardState
+	_holding             bool
+	_started             bool
+	__effect0_live       []bool
+	__effect0_desired    []bool
+	__effect1_key        time.Duration
+	__effect1_live       []time.Duration
+	__effect1_desired    []time.Duration
+	__effects0_settling  bool
+	__effects0_pending   bool
+	__effects0_torn      bool
+	__effects0_steps     int
+	__n0                 cgo.Widget
+	__n1                 cgo.Widget
+	__drawing0           cgo.Widget
 }
 
 var m = &snglState{}
@@ -12764,14 +12770,14 @@ func __effect0_up() {
 }
 
 func __effect1_mount() {
-	m.handle__inst0 = cgo.SnglEvery(int(m.__effect1_key/time.Millisecond), func() {
+	m.handle__inst0__inst0 = cgo.SnglEvery(int(m.__effect1_key/time.Millisecond), func() {
 		m.frame = (m.frame + 1)
 		cgo.GtkWidgetQueueDraw(m.__drawing0)
 	})
 }
 
 func __effect1_unmount() {
-	cgo.SnglScheduleCancel(m.handle__inst0)
+	cgo.SnglScheduleCancel(m.handle__inst0__inst0)
 }
 
 func __effect1_down() {
@@ -13257,35 +13263,35 @@ type _Saved struct {
 }
 
 type snglState struct {
-	frame               int
-	handle__inst0       int
-	visible__inst0      bool
-	_at                 bool
-	_begun              bool
-	_ctls               map[cgo.HWND]_Ctl
-	_depth              int
-	_firing             bool
-	_fx                 float64
-	_fy                 float64
-	_on                 map[cgo.HWND]_On
-	_paintSerial        int
-	_pen                _Pen
-	_saved              []_Saved
-	_x                  float64
-	_y                  float64
-	_entryIds           map[int]bool
-	__effect0_live      []bool
-	__effect0_desired   []bool
-	__effect1_key       time.Duration
-	__effect1_live      []time.Duration
-	__effect1_desired   []time.Duration
-	__effects0_settling bool
-	__effects0_pending  bool
-	__effects0_torn     bool
-	__effects0_steps    int
-	__n0                cgo.HWND
-	__n1                cgo.HWND
-	__drawing0          cgo.HWND
+	frame                int
+	handle__inst0__inst0 int
+	visible__inst0       bool
+	_at                  bool
+	_begun               bool
+	_ctls                map[cgo.HWND]_Ctl
+	_depth               int
+	_firing              bool
+	_fx                  float64
+	_fy                  float64
+	_on                  map[cgo.HWND]_On
+	_paintSerial         int
+	_pen                 _Pen
+	_saved               []_Saved
+	_x                   float64
+	_y                   float64
+	_entryIds            map[int]bool
+	__effect0_live       []bool
+	__effect0_desired    []bool
+	__effect1_key        time.Duration
+	__effect1_live       []time.Duration
+	__effect1_desired    []time.Duration
+	__effects0_settling  bool
+	__effects0_pending   bool
+	__effects0_torn      bool
+	__effects0_steps     int
+	__n0                 cgo.HWND
+	__n1                 cgo.HWND
+	__drawing0           cgo.HWND
 }
 
 var m = &snglState{}
@@ -16162,14 +16168,14 @@ func __effect0_up() {
 }
 
 func __effect1_mount() {
-	m.handle__inst0 = cgo.SnglWin32Every(int(m.__effect1_key/time.Millisecond), func() {
+	m.handle__inst0__inst0 = cgo.SnglWin32Every(int(m.__effect1_key/time.Millisecond), func() {
 		m.frame = (m.frame + 1)
 		cgo.InvalidateRect(m.__drawing0, nil, false)
 	})
 }
 
 func __effect1_unmount() {
-	cgo.SnglWin32Cancel(m.handle__inst0)
+	cgo.SnglWin32Cancel(m.handle__inst0__inst0)
 }
 
 func __effect1_down() {
@@ -16425,7 +16431,7 @@ func __drawing0_paint_handler(ctx cgo.Gfx) {
 func snglInit() {
 	m = &snglState{}
 	m.frame = 0
-	m.handle__inst0 = 0
+	m.handle__inst0__inst0 = 0
 	m.visible__inst0 = true
 	m._at = false
 	m._begun = false
@@ -16917,7 +16923,7 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { frame: 0, handle__inst0: 0, visible__inst0: true };
+  var state = { frame: 0, handle__inst0__inst0: 0, visible__inst0: true };
   function paintStyle(ctx, style) {
     ctx.fillStyle = "rgba(" + String(style.fill.r) + "," + String(style.fill.g) + "," + String(style.fill.b) + "," + String(parseFloat(style.fill.a) / 255) + ")";
     ctx.strokeStyle = "rgba(" + String(style.stroke.r) + "," + String(style.stroke.g) + "," + String(style.stroke.b) + "," + String(parseFloat(style.stroke.a) / 255) + ")";
@@ -16927,12 +16933,12 @@ body { font-family: system-ui, sans-serif; }
     state.frame = 4;
   }
   function __effect1_mount() {
-    state.handle__inst0 = setInterval(() => {
+    state.handle__inst0__inst0 = setInterval(() => {
       state.frame = state.frame + 1;
     }, __effect1_key);
   }
   function __effect1_unmount() {
-    clearInterval(state.handle__inst0);
+    clearInterval(state.handle__inst0__inst0);
   }
   function __snglTeardown() {
     __effects0_torn = true;
@@ -17080,18 +17086,18 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:3512ac07668c411de0ef15cdf31499ae
+pass sha256:23d2690a253f952774e3f7363485c553
 -- run/c/win32 --
-pass sha256:5145cb26d6bc8216a26d3375637b8db8
+pass sha256:16cb0a420e25dee7f675bcd75f4f49ac
 -- run/go/bubbletea --
 pass sha256:390846a768fdaa3c3a395772333a53d6
 -- run/go/fyne --
-pass sha256:f66bef3cab00028416b66653672d0aa1
+pass sha256:88f309a7cd3a49fd8603c80b7e1ab5f4
 -- run/go/gtk4 --
-pass sha256:10faf0cb189db3436c5a6773a2550b64
+pass sha256:48444b57eee6dd0538dedd7b05bb5ffc
 -- run/go/win32 --
-pass sha256:6785a4b8221b2945fb83fcd396e8050b
+pass sha256:c287cb3236b6ddd8ba82497cac0643da
 -- run/kotlin/android --
 pass sha256:c9977a4c2eff73c877b7ded2faaac6b2
 -- run/none/html --
-pass sha256:79e8ecd80000ed2b457f6767df8775b3
+pass sha256:83680adbbd56437aec9c51fb38dae394

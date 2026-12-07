@@ -26,50 +26,59 @@ c.link(include="stdio.h", system=true)
 #[go.native("fmt", "fmt.Println")]
 func say(s string)
 
-output {
-    c { gtk4 }
-    go { gtk4 }
-}
-
 var (
     ticks = 0
     flip = false
     opened = false
 )
 
-time.timer(interval=100ms, @tick {
-    ticks += 1
-    if ticks == 1 {
-        opened = true
-    }
-    if ticks == 3 {
-        say("before")
-        peek(main, pop)
-        flip = true
-    }
-    if ticks == 6 {
-        say("after")
-        peek(main, pop)
-        gtk4.quit()
-    }
-})
+component shell ui.surface {
+    time.timer(interval=100ms, @tick {
+        ticks += 1
+        if ticks == 1 {
+            opened = true
+        }
+        if ticks == 3 {
+            say("before")
+            peek(main, pop)
+            flip = true
+        }
+        if ticks == 6 {
+            say("after")
+            peek(main, pop)
+            gtk4.quit()
+        }
+    })
 
-ui.window #main(title="t") {
-    ui.vbox(style={gap=4px}) {
-        ui.button(text="themed")
-        ui.button(text="styled", style={background=#ff0000, color=#00ff00})
-        ui.button(text="changed", style=flip ? ui.Style{background=#00ffff} : ui.Style{background=#0000ff})
-        ui.button(text="unstyled", style=flip ? ui.Style{} : ui.Style{background=#ff00ff})
-        ui.vbox(style={background=#0000ff, color=#ff0000, width=60px, height=40px}) {
-            ui.vbox(style={background=#00ff00, width=20px, height=10px}) {}
-            ui.vbox(style={width=20px, height=10px}) {}
-            ui.text(value="inherits")
-            ui.text(value="own", style={color=#00ff00})
-            ui.button(text="inner")
+    ui.window #main(title="t") {
+        ui.vbox(style={gap=4px}) {
+            ui.button(text="themed")
+            ui.button(text="styled", style={background=#ff0000, color=#00ff00})
+            ui.button(text="changed", style=flip ? ui.Style{background=#00ffff} : ui.Style{background=#0000ff})
+            ui.button(text="unstyled", style=flip ? ui.Style{} : ui.Style{background=#ff00ff})
+            ui.vbox(style={background=#0000ff, color=#ff0000, width=60px, height=40px}) {
+                ui.vbox(style={background=#00ff00, width=20px, height=10px}) {}
+                ui.vbox(style={width=20px, height=10px}) {}
+                ui.text(value="inherits")
+                ui.text(value="own", style={color=#00ff00})
+                ui.button(text="inner")
+            }
+            ui.popover #pop(open=opened, style={background=#ffff00, color=#0000ff}) {
+                ui.text(value="popped")
+            }
         }
-        ui.popover #pop(open=opened, style={background=#ffff00, color=#0000ff}) {
-            ui.text(value="popped")
-        }
+    }
+}
+
+c.binary #cgtk4 {
+    gtk4.app {
+        shell
+    }
+}
+
+go.binary #gogtk4 {
+    gtk4.app {
+        shell
     }
 }
 -- peek.c --
@@ -1921,7 +1930,7 @@ static char * s___rel_8bc2199e;
 static int64_t s_ticks;
 static bool s_flip;
 static bool s_opened;
-static SnglSchedule * s_handle__inst0;
+static SnglSchedule * s_handle__inst0__inst0;
 static s___ref_bool * s_visible__inst0;
 static sngl_list_GtkWidget_p s_platform_gtk4___attached;
 static s_platform_gtk4___HeardState s_platform_gtk4___heard;
@@ -4153,11 +4162,11 @@ static bool s_platform_gtk4___spreadsBefore(int64_t a, int64_t b, sngl_list_int 
 }
 
 static void s___effect0_mount(void) {
-	s_handle__inst0 = sngl_every((int)(s___effect0_key), (SnglFn)(void (*)(void))sngl_dispatch_void__void, (void *)sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){sngl_lambda63, NULL}))}, sizeof(sngl_fn_void__void)), (GDestroyNotify)(void (*)(void))sngl_release);
+	s_handle__inst0__inst0 = sngl_every((int)(s___effect0_key), (SnglFn)(void (*)(void))sngl_dispatch_void__void, (void *)sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){sngl_lambda63, NULL}))}, sizeof(sngl_fn_void__void)), (GDestroyNotify)(void (*)(void))sngl_release);
 }
 
 static void s___effect0_unmount(void) {
-	sngl_schedule_cancel(s_handle__inst0);
+	sngl_schedule_cancel(s_handle__inst0__inst0);
 }
 
 static void s___effect0_down(void) {
@@ -4805,36 +4814,36 @@ type _ImageSourceState struct {
 }
 
 type snglState struct {
-	ticks               int
-	flip                bool
-	opened              bool
-	handle__inst0       cgo.Schedule
-	visible__inst0      bool
-	_attached           []cgo.Widget
-	_heard              _HeardState
-	_holding            bool
-	_started            bool
-	__effect0_key       time.Duration
-	__effect0_live      []time.Duration
-	__effect0_desired   []time.Duration
-	__effects0_settling bool
-	__effects0_pending  bool
-	__effects0_torn     bool
-	__effects0_steps    int
-	main__r0            cgo.Widget
-	__n2                cgo.Widget
-	__n3                cgo.Widget
-	__n4                cgo.Widget
-	__n0                cgo.Widget
-	__n1                cgo.Widget
-	__n5                cgo.Widget
-	__n6                cgo.Widget
-	__n7                cgo.Widget
-	__n8                cgo.Widget
-	__n9                cgo.Widget
-	__n10               cgo.Widget
-	pop                 cgo.Widget
-	__n11               cgo.Widget
+	ticks                int
+	flip                 bool
+	opened               bool
+	handle__inst0__inst0 cgo.Schedule
+	visible__inst0       bool
+	_attached            []cgo.Widget
+	_heard               _HeardState
+	_holding             bool
+	_started             bool
+	__effect0_key        time.Duration
+	__effect0_live       []time.Duration
+	__effect0_desired    []time.Duration
+	__effects0_settling  bool
+	__effects0_pending   bool
+	__effects0_torn      bool
+	__effects0_steps     int
+	main__r0             cgo.Widget
+	__n2                 cgo.Widget
+	__n3                 cgo.Widget
+	__n4                 cgo.Widget
+	__n0                 cgo.Widget
+	__n1                 cgo.Widget
+	__n5                 cgo.Widget
+	__n6                 cgo.Widget
+	__n7                 cgo.Widget
+	__n8                 cgo.Widget
+	__n9                 cgo.Widget
+	__n10                cgo.Widget
+	pop                  cgo.Widget
+	__n11                cgo.Widget
 }
 
 var m = &snglState{}
@@ -7603,7 +7612,7 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 }
 
 func __effect0_mount() {
-	m.handle__inst0 = cgo.SnglEvery(int(m.__effect0_key/time.Millisecond), func() {
+	m.handle__inst0__inst0 = cgo.SnglEvery(int(m.__effect0_key/time.Millisecond), func() {
 		m.ticks += 1
 		if m.ticks == 1 {
 			m.opened = true
@@ -7643,7 +7652,7 @@ func __effect0_mount() {
 }
 
 func __effect0_unmount() {
-	cgo.SnglScheduleCancel(m.handle__inst0)
+	cgo.SnglScheduleCancel(m.handle__inst0__inst0)
 }
 
 func __effect0_down() {
@@ -7914,6 +7923,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/c/gtk4 --
-pass sha256:4e43eb065b1c4a2732fe17538130a7ab
+pass sha256:3596649fe07b8997af8105b0475a373a
 -- run/go/gtk4 --
-pass sha256:2e553b35f75c2f2db8ca413291682078
+pass sha256:2443279cb99502a5e71ef09720514ac6

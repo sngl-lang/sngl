@@ -25,31 +25,72 @@ c.link(include="stdio.h", system=true)
 #[go.native("fmt", "fmt.Println")]
 func say(s string)
 
-output {
-    c { gtk4 }
-    go { gtk4 }
-}
-
 var (
     ticks = 0
     wide = false
     late = false
 )
 
-time.timer(interval=100ms, @tick {
-    ticks += 1
-    if ticks == 3 {
-        say("narrow")
-        peek(main)
-        wide = true
-        late = true
+component shell ui.surface {
+    time.timer(interval=100ms, @tick {
+        ticks += 1
+        if ticks == 3 {
+            say("narrow")
+            peek(main)
+            wide = true
+            late = true
+        }
+        if ticks == 6 {
+            say("wide")
+            peek(main)
+            gtk4.quit()
+        }
+    })
+
+    ui.window #main(title="t") {
+        ui.vbox(style={gap=4px}) {
+            justified(how=ui.Justification.start)
+            justified(how=ui.Justification.center)
+            justified(how=ui.Justification.end)
+            justified(how=ui.Justification.spaceBetween)
+            justified(how=ui.Justification.spaceAround)
+            justified(how=ui.Justification.spaceEvenly)
+            ui.hbox(style={width=wide ? 413px : 211px, height=10px, gap=5px}) {
+                ui.vbox(style={flex=1.0, height=10px}) {}
+                ui.vbox(style={flex=3.0, height=10px}) {}
+                ui.text(value="words", style={flex=2.0})
+            }
+            ui.vbox(style={height=200px}) {
+                ui.vbox(style={flex=1.0, width=10px}) {}
+                ui.text(value="between")
+                ui.vbox(style={flex=2.0, width=10px}) {}
+            }
+            ui.grid(columns=2, style={gap=3px, width=wide ? 300px : 150px}) {
+                tile(w=20)
+                tile(w=50)
+                ui.text(value="a longer cell")
+            }
+            ui.grid(style={gap=2px, width=wide ? 200px : 90px}) {
+                tile(w=40)
+                tile(w=30)
+                tile(w=50)
+                ui.text(value="flow")
+            }
+        }
     }
-    if ticks == 6 {
-        say("wide")
-        peek(main)
-        gtk4.quit()
+}
+
+c.binary #cgtk4 {
+    gtk4.app {
+        shell
     }
-})
+}
+
+go.binary #gogtk4 {
+    gtk4.app {
+        shell
+    }
+}
 
 component tile(w int) ui.node {
     ui.vbox(style={width=w * 1px, height=10px}) {}
@@ -61,38 +102,6 @@ component justified(how ui.Justification) ui.node {
         tile(w=30)
         if late {
             tile(w=20)
-        }
-    }
-}
-
-ui.window #main(title="t") {
-    ui.vbox(style={gap=4px}) {
-        justified(how=ui.Justification.start)
-        justified(how=ui.Justification.center)
-        justified(how=ui.Justification.end)
-        justified(how=ui.Justification.spaceBetween)
-        justified(how=ui.Justification.spaceAround)
-        justified(how=ui.Justification.spaceEvenly)
-        ui.hbox(style={width=wide ? 413px : 211px, height=10px, gap=5px}) {
-            ui.vbox(style={flex=1.0, height=10px}) {}
-            ui.vbox(style={flex=3.0, height=10px}) {}
-            ui.text(value="words", style={flex=2.0})
-        }
-        ui.vbox(style={height=200px}) {
-            ui.vbox(style={flex=1.0, width=10px}) {}
-            ui.text(value="between")
-            ui.vbox(style={flex=2.0, width=10px}) {}
-        }
-        ui.grid(columns=2, style={gap=3px, width=wide ? 300px : 150px}) {
-            tile(w=20)
-            tile(w=50)
-            ui.text(value="a longer cell")
-        }
-        ui.grid(style={gap=2px, width=wide ? 200px : 90px}) {
-            tile(w=40)
-            tile(w=30)
-            tile(w=50)
-            ui.text(value="flow")
         }
     }
 }
@@ -1933,7 +1942,7 @@ static char * s___rel_2d9034a2;
 static int64_t s_ticks;
 static bool s_wide;
 static bool s_late;
-static SnglSchedule * s_handle__inst0;
+static SnglSchedule * s_handle__inst0__inst0;
 static s___ref_bool * s_visible__inst0;
 static sngl_list_GtkWidget_p s_platform_gtk4___attached;
 static s_platform_gtk4___HeardState s_platform_gtk4___heard;
@@ -4289,11 +4298,11 @@ static bool s_platform_gtk4___spreadsBefore(int64_t a, int64_t b, sngl_list_int 
 }
 
 static void s___effect0_mount(void) {
-	s_handle__inst0 = sngl_every((int)(s___effect0_key), (SnglFn)(void (*)(void))sngl_dispatch_void__void, (void *)sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){sngl_lambda63, NULL}))}, sizeof(sngl_fn_void__void)), (GDestroyNotify)(void (*)(void))sngl_release);
+	s_handle__inst0__inst0 = sngl_every((int)(s___effect0_key), (SnglFn)(void (*)(void))sngl_dispatch_void__void, (void *)sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){sngl_lambda63, NULL}))}, sizeof(sngl_fn_void__void)), (GDestroyNotify)(void (*)(void))sngl_release);
 }
 
 static void s___effect0_unmount(void) {
-	sngl_schedule_cancel(s_handle__inst0);
+	sngl_schedule_cancel(s_handle__inst0__inst0);
 }
 
 static void s___effect0_down(void) {
@@ -5399,83 +5408,83 @@ type _ImageSourceState struct {
 }
 
 type snglState struct {
-	ticks               int
-	wide                bool
-	late                bool
-	handle__inst0       cgo.Schedule
-	visible__inst0      bool
-	_attached           []cgo.Widget
-	_heard              _HeardState
-	_holding            bool
-	_started            bool
-	__effect0_key       time.Duration
-	__effect0_live      []time.Duration
-	__effect0_desired   []time.Duration
-	__effects0_settling bool
-	__effects0_pending  bool
-	__effects0_torn     bool
-	__effects0_steps    int
-	__slot0             []cgo.Widget
-	__anchor0           cgo.Widget
-	__rendering0        bool
-	__renderAgain0      bool
-	__slot1             []cgo.Widget
-	__anchor1           cgo.Widget
-	__rendering1        bool
-	__renderAgain1      bool
-	__slot2             []cgo.Widget
-	__anchor2           cgo.Widget
-	__rendering2        bool
-	__renderAgain2      bool
-	__slot3             []cgo.Widget
-	__anchor3           cgo.Widget
-	__rendering3        bool
-	__renderAgain3      bool
-	__slot4             []cgo.Widget
-	__anchor4           cgo.Widget
-	__rendering4        bool
-	__renderAgain4      bool
-	__slot5             []cgo.Widget
-	__anchor5           cgo.Widget
-	__rendering5        bool
-	__renderAgain5      bool
-	main__r0            cgo.Widget
-	__n15               cgo.Widget
-	__n9                cgo.Widget
-	__n16               cgo.Widget
-	__n17               cgo.Widget
-	__n10               cgo.Widget
-	__n18               cgo.Widget
-	__n19               cgo.Widget
-	__n11               cgo.Widget
-	__n20               cgo.Widget
-	__n21               cgo.Widget
-	__n12               cgo.Widget
-	__n22               cgo.Widget
-	__n23               cgo.Widget
-	__n13               cgo.Widget
-	__n24               cgo.Widget
-	__n25               cgo.Widget
-	__n14               cgo.Widget
-	__n26               cgo.Widget
-	__n27               cgo.Widget
-	__n0                cgo.Widget
-	__n28               cgo.Widget
-	__n29               cgo.Widget
-	__n30               cgo.Widget
-	__n31               cgo.Widget
-	__n32               cgo.Widget
-	__n33               cgo.Widget
-	__n34               cgo.Widget
-	__n1                cgo.Widget
-	__n35               cgo.Widget
-	__n36               cgo.Widget
-	__n37               cgo.Widget
-	__n2                cgo.Widget
-	__n38               cgo.Widget
-	__n39               cgo.Widget
-	__n40               cgo.Widget
-	__n41               cgo.Widget
+	ticks                int
+	wide                 bool
+	late                 bool
+	handle__inst0__inst0 cgo.Schedule
+	visible__inst0       bool
+	_attached            []cgo.Widget
+	_heard               _HeardState
+	_holding             bool
+	_started             bool
+	__effect0_key        time.Duration
+	__effect0_live       []time.Duration
+	__effect0_desired    []time.Duration
+	__effects0_settling  bool
+	__effects0_pending   bool
+	__effects0_torn      bool
+	__effects0_steps     int
+	__slot0              []cgo.Widget
+	__anchor0            cgo.Widget
+	__rendering0         bool
+	__renderAgain0       bool
+	__slot1              []cgo.Widget
+	__anchor1            cgo.Widget
+	__rendering1         bool
+	__renderAgain1       bool
+	__slot2              []cgo.Widget
+	__anchor2            cgo.Widget
+	__rendering2         bool
+	__renderAgain2       bool
+	__slot3              []cgo.Widget
+	__anchor3            cgo.Widget
+	__rendering3         bool
+	__renderAgain3       bool
+	__slot4              []cgo.Widget
+	__anchor4            cgo.Widget
+	__rendering4         bool
+	__renderAgain4       bool
+	__slot5              []cgo.Widget
+	__anchor5            cgo.Widget
+	__rendering5         bool
+	__renderAgain5       bool
+	main__r0             cgo.Widget
+	__n15                cgo.Widget
+	__n9                 cgo.Widget
+	__n16                cgo.Widget
+	__n17                cgo.Widget
+	__n10                cgo.Widget
+	__n18                cgo.Widget
+	__n19                cgo.Widget
+	__n11                cgo.Widget
+	__n20                cgo.Widget
+	__n21                cgo.Widget
+	__n12                cgo.Widget
+	__n22                cgo.Widget
+	__n23                cgo.Widget
+	__n13                cgo.Widget
+	__n24                cgo.Widget
+	__n25                cgo.Widget
+	__n14                cgo.Widget
+	__n26                cgo.Widget
+	__n27                cgo.Widget
+	__n0                 cgo.Widget
+	__n28                cgo.Widget
+	__n29                cgo.Widget
+	__n30                cgo.Widget
+	__n31                cgo.Widget
+	__n32                cgo.Widget
+	__n33                cgo.Widget
+	__n34                cgo.Widget
+	__n1                 cgo.Widget
+	__n35                cgo.Widget
+	__n36                cgo.Widget
+	__n37                cgo.Widget
+	__n2                 cgo.Widget
+	__n38                cgo.Widget
+	__n39                cgo.Widget
+	__n40                cgo.Widget
+	__n41                cgo.Widget
 }
 
 var m = &snglState{}
@@ -8351,7 +8360,7 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 }
 
 func __effect0_mount() {
-	m.handle__inst0 = cgo.SnglEvery(int(m.__effect0_key/time.Millisecond), func() {
+	m.handle__inst0__inst0 = cgo.SnglEvery(int(m.__effect0_key/time.Millisecond), func() {
 		m.ticks += 1
 		if m.ticks == 3 {
 			fmt.Println("narrow")
@@ -8395,7 +8404,7 @@ func __effect0_mount() {
 }
 
 func __effect0_unmount() {
-	cgo.SnglScheduleCancel(m.handle__inst0)
+	cgo.SnglScheduleCancel(m.handle__inst0__inst0)
 }
 
 func __effect0_down() {
@@ -9046,6 +9055,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/c/gtk4 --
-pass sha256:29eecf3401ef4a30485a30f84b9909fa
+pass sha256:32f73d94c1a9ceb1a932db1470eac6c9
 -- run/go/gtk4 --
-pass sha256:998ba69d56d62e709b01bd2adf25c85e
+pass sha256:0a6f34b7189baf530a893ac22fe73314

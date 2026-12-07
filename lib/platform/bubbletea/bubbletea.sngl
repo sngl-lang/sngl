@@ -17,8 +17,11 @@ component program(
     // Go package name for the generated files.
     const package string,
     // Emit companion test files.
-    const tests   bool,
-    surfaces      ...component ui.surface,
+    const tests         bool,
+    // The names its generated code keeps from the program's, in place of the
+    // platform's own list.
+    const reservedNames list[string],
+    surfaces            ...component ui.surface,
 ) build.program {}
 
 // The generic root on bubbletea: a Go binary running this platform, drawing

@@ -4,20 +4,14 @@ params where android reads the current entry. html is
 nav_page_title_from_params_html.txtar: a `go` there loads another document.
 
 -- app.sngl --
+import android "sngl:platform/android"
+import bubbletea "sngl:platform/bubbletea"
+import fyne "sngl:platform/fyne"
+import go "sngl:language/go"
+import gtk4 "sngl:platform/gtk4"
 import . "sngl:test"
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-}
 
 struct Item {
     name string
@@ -25,7 +19,7 @@ struct Item {
 
 func named(p Item) => "Item {p.name}"
 
-component app root {
+component app ui.surface {
     ui.window #main(title="Titles") {
         nav.stack #pages {
             nav.page #home(href="/", title="Home") {
@@ -44,7 +38,27 @@ component app root {
     }
 }
 
-app()
+go.binary #gobubbletea {
+    bubbletea.program {
+        app()
+    }
+}
+
+go.binary #gofyne {
+    fyne.app {
+        app()
+    }
+}
+
+go.binary #gogtk4 {
+    gtk4.app {
+        app()
+    }
+}
+
+android.app #kotlinandroid {
+    app()
+}
 
 func testAPageWithNoTitleOfIsItsTitle(t Test, c app) {
     t.assert(c.heading.value == "Home")

@@ -40,61 +40,70 @@ func peekWatch(n ui.node)
 #[c.native("peek_changes")]
 func peekChanges(n ui.node)
 
-output {
-    c { gtk4 }
-    go { gtk4 }
-}
-
 var (
     ticks = 0
     clicks = 0
 )
 
-time.timer(interval=100ms, @tick {
-    ticks += 1
-    if ticks == 3 {
-        peekCanvas(center, 0)
-        peekCanvas(fit, 1)
-        peekCanvas(fill, 2)
-        peekCanvas(stretch, 3)
-        peekLabel(words, "text")
-        peekLabel(flow, "flow")
-        peekPress(words)
-        peekWatch(field)
-    }
-    if ticks == 4 {
-        peekPress(words)
-        gtk4.setEntryText(field, "second")
-    }
-    if ticks == 5 {
-        peekChanges(field)
-        say("clicks {clicks}")
-        gtk4.quit()
-    }
-})
+component shell ui.surface {
+    time.timer(interval=100ms, @tick {
+        ticks += 1
+        if ticks == 3 {
+            peekCanvas(center, 0)
+            peekCanvas(fit, 1)
+            peekCanvas(fill, 2)
+            peekCanvas(stretch, 3)
+            peekLabel(words, "text")
+            peekLabel(flow, "flow")
+            peekPress(words)
+            peekWatch(field)
+        }
+        if ticks == 4 {
+            peekPress(words)
+            gtk4.setEntryText(field, "second")
+        }
+        if ticks == 5 {
+            peekChanges(field)
+            say("clicks {clicks}")
+            gtk4.quit()
+        }
+    })
 
-ui.window(title="t") {
-    ui.vbox {
-        draw.canvas #center(width=40px, height=20px) {
-            gtk4.Paint(@draw(e) { peekScale(e.ctx, 0) })
+    ui.window(title="t") {
+        ui.vbox {
+            draw.canvas #center(width=40px, height=20px) {
+                gtk4.Paint(@draw(e) { peekScale(e.ctx, 0) })
+            }
+            draw.canvas #fit(width=40px, height=20px, scalingMode=draw.ScalingMode.fit) {
+                gtk4.Paint(@draw(e) { peekScale(e.ctx, 1) })
+            }
+            draw.canvas #fill(width=40px, height=20px, scalingMode=draw.ScalingMode.fill) {
+                gtk4.Paint(@draw(e) { peekScale(e.ctx, 2) })
+            }
+            draw.canvas #stretch(width=40px, height=20px, scalingMode=draw.ScalingMode.stretch) {
+                gtk4.Paint(@draw(e) { peekScale(e.ctx, 3) })
+            }
+            ui.text #words(value="words", @click {
+                clicks += 1
+                say("pressed words")
+            })
+            md.paragraph #flow {
+                md.text(value="a flow")
+            }
+            ui.input #field(value="first")
         }
-        draw.canvas #fit(width=40px, height=20px, scalingMode=draw.ScalingMode.fit) {
-            gtk4.Paint(@draw(e) { peekScale(e.ctx, 1) })
-        }
-        draw.canvas #fill(width=40px, height=20px, scalingMode=draw.ScalingMode.fill) {
-            gtk4.Paint(@draw(e) { peekScale(e.ctx, 2) })
-        }
-        draw.canvas #stretch(width=40px, height=20px, scalingMode=draw.ScalingMode.stretch) {
-            gtk4.Paint(@draw(e) { peekScale(e.ctx, 3) })
-        }
-        ui.text #words(value="words", @click {
-            clicks += 1
-            say("pressed words")
-        })
-        md.paragraph #flow {
-            md.text(value="a flow")
-        }
-        ui.input #field(value="first")
+    }
+}
+
+c.binary #cgtk4 {
+    gtk4.app {
+        shell
+    }
+}
+
+go.binary #gogtk4 {
+    gtk4.app {
+        shell
     }
 }
 -- peek.c --
@@ -2346,7 +2355,7 @@ static char * s___rel_ec15bc3d;
 static char * s___rel_0d935f43;
 static int64_t s_ticks;
 static s___ref_int * s_clicks;
-static SnglSchedule * s_handle__inst0;
+static SnglSchedule * s_handle__inst0__inst0;
 static s___ref_string * s_value__inst0;
 static s___ref_bool * s_visible__inst0;
 static s___ref_bool * s_edited__inst0;
@@ -4771,11 +4780,11 @@ static bool s_platform_gtk4___spreadsBefore(int64_t a, int64_t b, sngl_list_int 
 }
 
 static void s___effect0_mount(void) {
-	s_handle__inst0 = sngl_every((int)(s___effect0_key), (SnglFn)(void (*)(void))sngl_dispatch_void__void, (void *)sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){sngl_lambda32, NULL}))}, sizeof(sngl_fn_void__void)), (GDestroyNotify)(void (*)(void))sngl_release);
+	s_handle__inst0__inst0 = sngl_every((int)(s___effect0_key), (SnglFn)(void (*)(void))sngl_dispatch_void__void, (void *)sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){sngl_lambda32, NULL}))}, sizeof(sngl_fn_void__void)), (GDestroyNotify)(void (*)(void))sngl_release);
 }
 
 static void s___effect0_unmount(void) {
-	sngl_schedule_cancel(s_handle__inst0);
+	sngl_schedule_cancel(s_handle__inst0__inst0);
 }
 
 static void s___effect0_down(void) {
@@ -5484,39 +5493,39 @@ type _ImageSourceState struct {
 }
 
 type snglState struct {
-	__rel_9fb5cda5      *C.char
-	__rel_2d9034a2      *C.char
-	__rel_ec15bc3d      *C.char
-	ticks               int
-	clicks              int
-	handle__inst0       cgo.Schedule
-	value__inst0        string
-	visible__inst0      bool
-	edited__inst0       bool
-	_attached           []cgo.Widget
-	_heard              _HeardState
-	_holding            bool
-	_started            bool
-	__effect0_key       time.Duration
-	__effect0_live      []time.Duration
-	__effect0_desired   []time.Duration
-	__effect1_key       string
-	__effect1_live      []string
-	__effect1_desired   []string
-	__effects0_settling bool
-	__effects0_pending  bool
-	__effects0_torn     bool
-	__effects0_steps    int
-	__n0                cgo.Widget
-	__n1                cgo.Widget
-	center              cgo.Widget
-	fit                 cgo.Widget
-	fill                cgo.Widget
-	stretch             cgo.Widget
-	words               cgo.Widget
-	flow                cgo.Widget
-	__n2                cgo.Widget
-	field               cgo.Widget
+	__rel_9fb5cda5       *C.char
+	__rel_2d9034a2       *C.char
+	__rel_ec15bc3d       *C.char
+	ticks                int
+	clicks               int
+	handle__inst0__inst0 cgo.Schedule
+	value__inst0         string
+	visible__inst0       bool
+	edited__inst0        bool
+	_attached            []cgo.Widget
+	_heard               _HeardState
+	_holding             bool
+	_started             bool
+	__effect0_key        time.Duration
+	__effect0_live       []time.Duration
+	__effect0_desired    []time.Duration
+	__effect1_key        string
+	__effect1_live       []string
+	__effect1_desired    []string
+	__effects0_settling  bool
+	__effects0_pending   bool
+	__effects0_torn      bool
+	__effects0_steps     int
+	__n0                 cgo.Widget
+	__n1                 cgo.Widget
+	center               cgo.Widget
+	fit                  cgo.Widget
+	fill                 cgo.Widget
+	stretch              cgo.Widget
+	words                cgo.Widget
+	flow                 cgo.Widget
+	__n2                 cgo.Widget
+	field                cgo.Widget
 }
 
 var m = &snglState{}
@@ -8215,7 +8224,7 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 }
 
 func __effect0_mount() {
-	m.handle__inst0 = cgo.SnglEvery(int(m.__effect0_key/time.Millisecond), func() {
+	m.handle__inst0__inst0 = cgo.SnglEvery(int(m.__effect0_key/time.Millisecond), func() {
 		m.ticks += 1
 		if m.ticks == 3 {
 			C.peek_canvas((*C.GtkWidget)(unsafe.Pointer(m.center)), C.int(0))
@@ -8242,7 +8251,7 @@ func __effect0_mount() {
 }
 
 func __effect0_unmount() {
-	cgo.SnglScheduleCancel(m.handle__inst0)
+	cgo.SnglScheduleCancel(m.handle__inst0__inst0)
 }
 
 func __effect0_down() {
@@ -8567,6 +8576,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/c/gtk4 --
-pass sha256:38931f3e46228d68f00188bd5122b9ff
+pass sha256:7ed57f816b9d5cff046c6aaa812827d0
 -- run/go/gtk4 --
-pass sha256:f32adb3ff118e783e635dd9b8e75a27e
+pass sha256:0a08afd77a916ae698102727dfdab213

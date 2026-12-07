@@ -11,6 +11,7 @@ ends the application, whose loop returns, so the program exits
 exec out/c/gtk4 -- said.txt
 exec out/go/gtk4 -- said.txt
 -- app.sngl --
+import gtk4 "sngl:platform/gtk4"
 import c "sngl:language/c"
 import go "sngl:language/go"
 import time "sngl:time"
@@ -27,11 +28,6 @@ func peekClose(title string)
 #[c.native("puts")]
 #[go.native("fmt", "fmt.Println")]
 func say(s string)
-
-output {
-    c { gtk4 }
-    go { gtk4 }
-}
 
 var (
     title = "First"
@@ -62,12 +58,25 @@ time.timer(interval=100ms, @tick {
     }
 })
 
-ui.window(title=title, :visible=shown, @closed { closed += 1 }) {
-    ui.text(value="first")
+component shell ui.surface {
+    ui.window(title=title, :visible=shown, @closed { closed += 1 }) {
+        ui.text(value="first")
+    }
+    ui.window(title="Other") {
+        ui.text(value="other")
+    }
 }
 
-ui.window(title="Other") {
-    ui.text(value="other")
+c.binary #cgtk4 {
+    gtk4.app {
+        shell
+    }
+}
+
+go.binary #gogtk4 {
+    gtk4.app {
+        shell
+    }
 }
 -- peek.c --
 #include "peek.h"

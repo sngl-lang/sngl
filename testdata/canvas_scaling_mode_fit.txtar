@@ -33,24 +33,13 @@ deny out/none/html/index.html `object-fit` -- the shapes are drawn at the displa
 deny out/none/html/index.html `scalingMode=` -- the mode is read as a prop and handed to the draw helper, not written out as an attribute no element has
 deny out/go/fyne/model.go `FillMode` -- a Raster regenerates at the pixel size it is asked for, so the scaling is the generator's and there is no fill mode to set
 
+targets fyne gtk4 html android
+
 -- fit.sngl --
 import . "sngl:ui"
 import draw "sngl:ui/draw"
 
-output {
-    go {
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
-
-window #w {
+app {
     draw.canvas(width=200px, height=100px, scalingMode=draw.ScalingMode.fit) {
         draw.rect(x=0.0, y=0.0, w=200.0, h=100.0, style=draw.Style{fill=#3366cc})
     }
@@ -91,9 +80,9 @@ type Style struct {
 type Model struct {
 	visible__inst0 bool
 
-	w           *fynelayout.Toplevel
-	__n0        *canvas.Raster
-	__n0Surface snglcanvas.Surface
+	__n0        *fynelayout.Toplevel
+	__n1        *canvas.Raster
+	__n1Surface snglcanvas.Surface
 	__built     bool
 }
 
@@ -112,12 +101,12 @@ func ApplyStyle(ctx *snglcanvas.Context, style Style) {
 	ctx.SetLineStyle(style.LineCap, style.LineJoin)
 }
 
-func (m *Model) w_closed_handler() {
+func (m *Model) __n0_closed_handler() {
 }
 
-func (m *Model) w_visible_handler(__visible bool) {
+func (m *Model) __n0_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
-	m.w.SetVisible(m.visible__inst0)
+	m.__n0.SetVisible(m.visible__inst0)
 }
 
 func (m *Model) _canvasDraw0(ctx *snglcanvas.Context) {
@@ -125,22 +114,6 @@ func (m *Model) _canvasDraw0(ctx *snglcanvas.Context) {
 	ApplyStyle(ctx, Style{Fill: color.NRGBA{R: 51, G: 102, B: 204, A: 255}, Stroke: color.NRGBA{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
 	ctx.Rect(0.0, 0.0, 200.0, 100.0)
 	ctx.Restore()
-}
-
-// wClosed invokes the OnClosed callback on the #w widget; for tests.
-func (m *Model) wClosed() {
-	if m.w.OnClosed != nil {
-		m.w.OnClosed()
-	}
-}
-
-// wVisible invokes the OnVisible callback on the #w widget; for tests.
-func (m *Model) wVisible(visible bool) {
-	if cb := m.w.OnVisible; cb != nil {
-		m.w.OnVisible = nil
-		cb(visible)
-		m.w.OnVisible = cb
-	}
 }
 
 func (m *Model) Visible__inst0() bool {
@@ -154,22 +127,22 @@ func (m *Model) SetVisible__inst0(v bool) {
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.w.Container
+		return m.__n0.Container
 	}
 	m.__built = true
-	m.w = fynelayout.NewToplevel()
-	m.w.SetVisible(m.visible__inst0)
-	m.w.OnClosed = m.w_closed_handler
-	m.w.OnVisible = m.w_visible_handler
-	m.__n0 = canvas.NewRaster(func(pw int, ph int) image.Image {
-		ctx := m.__n0Surface.Begin(pw, ph, 200, 100, "fit")
+	m.__n0 = fynelayout.NewToplevel()
+	m.__n0.SetVisible(m.visible__inst0)
+	m.__n0.OnClosed = m.__n0_closed_handler
+	m.__n0.OnVisible = m.__n0_visible_handler
+	m.__n1 = canvas.NewRaster(func(pw int, ph int) image.Image {
+		ctx := m.__n1Surface.Begin(pw, ph, 200, 100, "fit")
 		m._canvasDraw0(ctx)
 		return ctx.Result()
 	})
-	m.__n0.SetMinSize(fyne.NewSize(200, 100))
-	m.w.Add(m.__n0)
-	fynelayout.AppAttach(m.w)
-	return m.w.Container
+	m.__n1.SetMinSize(fyne.NewSize(200, 100))
+	m.__n0.Add(m.__n1)
+	fynelayout.AppAttach(m.__n0)
+	return m.__n0.Container
 }
 
 func main() {
@@ -287,7 +260,7 @@ type snglState struct {
 	_heard         _HeardState
 	_holding       bool
 	_started       bool
-	w              cgo.Widget
+	__n0           cgo.Widget
 	__drawing0     cgo.Widget
 }
 
@@ -1519,9 +1492,9 @@ func __after_sngl_platform_gtk4__toplevelAttach() {
 	return
 }
 
-func W_visible_handler(__visible bool) {
+func __n0_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
-	_rtToplevelSetVisible(m.w, m.visible__inst0)
+	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
 }
 
 func __drawing0_paint_handler(ctx cgo.CairoContext) {
@@ -1542,17 +1515,17 @@ func snglInit() {
 }
 
 func snglBuild() {
-	m.w = _rtToplevelNew()
-	_rtToplevelSetTitle(m.w, "")
-	_rtToplevelSetVisible(m.w, m.visible__inst0)
-	_rtToplevelOnVisible(m.w, W_visible_handler)
+	m.__n0 = _rtToplevelNew()
+	_rtToplevelSetTitle(m.__n0, "")
+	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
+	_rtToplevelOnVisible(m.__n0, __n0_visible_handler)
 	m.__drawing0 = _rtCanvasNew()
 	_rtCanvasSetWidth(m.__drawing0, 200)
 	_rtCanvasSetHeight(m.__drawing0, 100)
 	_rtCanvasSetScaling(m.__drawing0, int(slices.Index([]string{"center", "fit", "fill", "stretch"}, "fit")))
 	_rtCanvasOnPaint(m.__drawing0, __drawing0_paint_handler)
-	_rtBoxAppend(m.w, m.__drawing0)
-	_appAttach(m.w)
+	_rtBoxAppend(m.__n0, m.__drawing0)
+	_appAttach(m.__n0)
 }
 
 func snglTeardown() {
@@ -1954,9 +1927,9 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:27e45a3819b395d467621c4fabffeec1
+pass sha256:0f874bb962af7627824e164d8ce409c5
 -- run/go/gtk4 --
-pass sha256:cb424bdf05272b8cd70431d62bac74a7
+pass sha256:fd9c06ee09d813c740e64f3449399200
 -- run/kotlin/android --
 pass sha256:31b2ceb5c9eef1092aa206692d83a786
 -- run/none/html --

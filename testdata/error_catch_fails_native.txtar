@@ -8,6 +8,8 @@ deny out/go/bubbletea/model.go `__err != nil \{\n\s*e := ErrorEvent` -- the fail
 deny out/go/fyne/model.go `__err != nil \{\n\s*e := ErrorEvent` -- nor on fyne
 
 -- app.sngl --
+import bubbletea "sngl:platform/bubbletea"
+import fyne "sngl:platform/fyne"
 import . "sngl:ui"
 import go "sngl:language/go"
 
@@ -24,24 +26,31 @@ var caught = "none"
 var greeting = "idle"
 var after = false
 
-window #home(title="raise", @error(e) {
-    caught = "window: " + e.message
-}) {
-    vbox {
-        button(text="go", @click {
-            host()
-            after = true
-            check("")
-        })
-        text(value=caught)
-        text(value=greeting)
+component shell surface {
+    window #home(title="raise", @error(e) {
+        caught = "window: " + e.message
+    }) {
+        vbox {
+            button(text="go", @click {
+                host()
+                after = true
+                check("")
+            })
+            text(value=caught)
+            text(value=greeting)
+        }
     }
 }
 
-output {
-    go {
-        bubbletea
-        fyne
+go.binary #gobubbletea {
+    bubbletea.program {
+        shell
+    }
+}
+
+go.binary #gofyne {
+    fyne.app {
+        shell
     }
 }
 -- out/go/bubbletea/model.go --

@@ -16,6 +16,9 @@ deny out/go/fyne/model.go `(?m)^\s*__n0\.Text =` -- the handler's write is a set
 deny * `_handler\(\) \{\n\tm\.age = RequireAge` -- the component's click is a catch block too: its raise reaches the window rendering it
 
 -- app.sngl --
+import fyne "sngl:platform/fyne"
+import go "sngl:language/go"
+import gtk4 "sngl:platform/gtk4"
 import . "sngl:ui"
 
 func requireAge(s string) int {
@@ -35,28 +38,35 @@ component deep node {
     })
 }
 
-window #home(title="raise", @error(e) {
-    problem = e.message
-}) {
-    vbox {
-        button(text="Save", @click {
-            age = requireAge("")
-            problem = "after"
-        })
-        button(text="Check", @click {
-            requireAge("", @error(e) {
-                problem = "call: " + e.kind
+component shell surface {
+    window #home(title="raise", @error(e) {
+        problem = e.message
+    }) {
+        vbox {
+            button(text="Save", @click {
+                age = requireAge("")
+                problem = "after"
             })
-        })
-        deep()
-        text(value="problem={problem}")
+            button(text="Check", @click {
+                requireAge("", @error(e) {
+                    problem = "call: " + e.kind
+                })
+            })
+            deep()
+            text(value="problem={problem}")
+        }
     }
 }
 
-output {
-    go {
-        fyne
-        gtk4
+go.binary #gofyne {
+    fyne.app {
+        shell
+    }
+}
+
+go.binary #gogtk4 {
+    gtk4.app {
+        shell
     }
 }
 -- out/go/fyne/model.go --
