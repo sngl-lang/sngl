@@ -158,7 +158,11 @@ func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o
 	// A root the program writes is a program: an artifact is the binary, the
 	// site or the app a build makes, so it has its entry whichever command
 	// asked for it.
-	if o.Main || target.Output != nil && target.Output.Node != nil && !target.Output.Library {
+	// `--opt main=false` still asks for the code alone, which is how Kotlin
+	// is generated into an Android project of the caller's own: android has
+	// no library artifact yet.
+	_, asked := codegen.OptionField(target.Options, "main")
+	if o.Main || !asked && target.Output != nil && target.Output.Node != nil && !target.Output.Library {
 		codegen.SetOptionField(target.Options, "main", true)
 	}
 	if o.Main {

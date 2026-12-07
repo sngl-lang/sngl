@@ -1092,7 +1092,7 @@ segment, and its members are written qualified:
 import ui "sngl:ui"
 import draw "sngl:ui/draw"
 
-ui.window(title="Shapes") {
+ui.app(title="Shapes") {
     draw.canvas(width=100px, height=100px) {
         draw.circle(cx=50, cy=50, r=20)
     }
@@ -2279,7 +2279,7 @@ component card(header component, content ...component) ui.node {
     }
 }
 
-ui.window {
+ui.app {
     card {
         component header {
             ui.text(value="Title")
@@ -2414,7 +2414,7 @@ with. An effect declaring neither handler brackets nothing and is an error.
 ```sngl
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     var room = "lobby"
     var log = ""
 
@@ -2449,7 +2449,7 @@ loop variable bound by copy is refused: nothing writes it.
 ```sngl
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     var todos list[string] = []
     var saved = 0
 
@@ -2486,7 +2486,7 @@ component badge() ui.node {
     ui.text(value="theme: {theme}")
 }
 
-ui.window {
+ui.app {
     badge()
     theme("dark") {
         badge()
@@ -2543,7 +2543,7 @@ required — a boundary with neither would catch an error and do nothing with it
 ```sngl
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     var last = ""
 
     boundary(@error(e) {
@@ -2819,7 +2819,7 @@ component shop ui.node {
     })
 }
 
-ui.window {
+ui.app {
     shop()
 }
 ```
@@ -2898,7 +2898,7 @@ component art ui.node {
     }
 }
 
-ui.window {
+ui.app {
     art()
 }
 ```
@@ -2910,89 +2910,55 @@ body renders nothing is a library, which may be type-checked but has nothing to
 run.
 
 The package body — the statements at the root of its files — is a slot that
-accepts the `root` family, whose members are `ui.window`, a component whose
-return position is `root`, and the `output` directive. A `ui.node` written at
-the root of a file is therefore a family error, while an `if` or `for` there is
-not a node and may hold windows. A window is an ordinary component of
-`sngl:ui`, which each target implements. There is
-no entry-point function or component: a component named `main` is an ordinary
-component. A component whose return position is `root` renders windows, and
-they reach the program when something at the root instantiates it.
+accepts the `root` family, whose members say what a build writes out:
+`sngl:ui`'s `app`, the artifacts a target's package declares, and a component
+whose return position is `root`. A `ui.node` written at the root of a file is
+therefore a family error, and so is a `ui.window`, which is held by an app's
+platform or by a host. An `if` or `for` at the root is not a node and may hold
+roots. There is no entry-point function or component: a component named `main`
+is an ordinary component.
 
 ```sngl
 import ui "sngl:ui"
 
-ui.window #home(title="Home") {
+ui.app(name="counter", title="Counter") {
     var count = 0
     ui.button(text="Clicked {count} times", @click {
         count++
     })
 }
+```
 
-ui.window #about(title="About") {
-    ui.text(value="A two-window program.")
+A root is permitted only in the program's own package: a package another
+imports offers what it draws as components.
+
+### The generic root
+
+`sngl:ui`'s `app` is a root that names no target: a whole application,
+written once.
+
+```sngl
+import ui "sngl:ui"
+
+ui.app #counter(name="counter", title="Counter") {
+    Counter()
 }
 
-output {
-    none {
-        html()
-    }
-    go {
-        bubbletea()
-    }
+component Counter ui.node {
+    var count = 0
+    ui.button("Add {count}", @click { count += 1 })
 }
 ```
 
-A window's prop is its `title`, and its `favicon` slot takes an image source
-as a `ui.image` does; a window is a surface, not a destination. The destinations a user moves between are the pages of a
-`sngl:ui/nav` stack the window holds, each with an `href`. A page whose href
-has `{name}` placeholders is handed their values as one struct value in its
-`params` prop; the body that reads them is the population of the page's
-`content` slot, `component content(p) { … }`, and every field of that struct is
-one of the href's placeholders.
-
-A window's `@key(e, stop)` hears each key pressed in it before anything in
-it does -- before a focused field types it, a focused button's Enter presses
-it, Tab moves focus or Escape goes back -- and a handler that calls `stop`
-keeps the key from going further; one that does not leaves it to go where it
-would have. `e` is a `sngl:ui` `KeyPress`: the key named as a browser names
-it, the character typed or `"Enter"`, `"Tab"`, `"Escape"` and the rest the
-type lists, whether Control, Alt, Shift and Meta were held, and whether focus
-is in a field that takes typing (`editing`). A key the system or the target
-keeps for itself is not reported.
-
-A window's body is its content; state it declares belongs to what holds the
-window (see [State and derivation](#state-and-derivation)). A node's `#id` at
-the root of a file is the package's: every root statement, function and
-component body reaches it, a window's body hoists its ids as any node's does,
-and a second declaration of the name in the package is an error. Where several
-windows read one package-level variable, whether they share one value or each
-get a copy is the target's: windows that are one process share it, windows
-that are separate documents copy it.
-
-### The output directive
-
-`output` says what a package compiles to. It is written at the root of a file,
-at most once per package, and its contents are an ordinary component tree:
-`output` hosts language nodes and a language node hosts platform nodes, each
-declared by that target's own package (`go`, `js`, `kotlin`, `none`; `html`,
-`bubbletea`, `fyne`, `gtk4`, `android`, `none`). A target node needs no
-import: inside the directive it is resolved against the registered targets, so
-a misspelled one is an unresolved name. Build options are the props of the
-node they belong to — `output(name = …)` for options every target shares,
-`go(goVersion = …)` for a language's, `html(minify = …)` for a platform's — and
-every value in the tree must be constant, since the directive is read before
-the program runs. A build that names its targets on the command line ignores
-the directive.
-
-A platform node that declares the event may take `@run(args, run)`, which
-wraps the process start: the handler is called with the command line and a
-`run` that presents the windows and runs the event loop, and the process ends
-when the handler returns. The tree is built before the handler runs, so a
-write it makes is state the windows show. A handler that never calls `run`
-runs the loop with no window presented. The application tears down before
-`run` returns (see *Owned values*), and a second call of `run` is an error.
-gtk4 and fyne declare the event.
+Its content is the content of one window, members of `node`. Every platform
+overrides it as the artifact that platform builds, the host that runs in it
+and that window, so a build of one is for the platform `--platform` names, in
+the language the platform's override chooses. There is no default platform: a build that names none is an
+error listing them. `name`, `icon`, `description`, `version`, `id` and `color`
+are constant and are the artifact's options of those names where the platform
+has them; `title`, `canGoBack`, `@back`, `@key` and `@error` are the window's.
+It has no option of one platform's, no second window and no second language:
+a program that wants any of them writes the artifact and the host.
 
 ### Artifacts and hosts
 
@@ -3033,41 +2999,100 @@ component Counter ui.surface {
 Each artifact is a target of the package, built from what its host holds and
 nothing another root does. An artifact and a host are named through an import
 of the package that declares them, and their props are that target's build
-options, constant as an `output` block's are. An artifact holds one host; a
+options: every value is constant, since a root is read before the program
+runs. An artifact holds one host; a
 host written at the root of a file, a window written in an artifact and a
 widget written in a host are each a tree-membership error. An artifact's
 `#id` names it on the command line: `--target desktop,web` builds the roots
-named, and a build naming none builds every one. A host that declares the
-event takes `@run(args, run)` as a platform node does.
+named, and a build naming none builds every one.
 
-### The generic root
-
-`sngl:ui`'s `app` is a root that names no target: a whole application,
-written once.
+A build of an artifact is a program, written with its entry whichever command
+builds it: a `go.binary` is `package main` and has its `func main()`. Go that
+a program of its own links is a `go.library` instead, which names its
+`package` and has no entry.
 
 ```sngl
+import bubbletea "sngl:platform/bubbletea"
+import go "sngl:language/go"
 import ui "sngl:ui"
 
-ui.app #counter(name="counter", title="Counter") {
-    Counter()
-}
-
-component Counter ui.node {
-    var count = 0
-    ui.button("Add {count}", @click { count += 1 })
+go.library #lib(package="widgets") {
+    bubbletea.program {
+        ui.window {
+            ui.text(value="linked")
+        }
+    }
 }
 ```
 
-Its content is the content of one window, members of `node`. Every platform
-overrides it as the artifact that platform builds, the host that runs in it
-and that window, so a build of one is for the platform `--platform` names, in
-the language the platform's override chooses unless `--lang` names another the
-platform supports. There is no default platform: a build that names none is an
-error listing them. `name`, `icon`, `description`, `version`, `id` and `color`
-are constant and are the artifact's options of those names where the platform
-has them; `title`, `canGoBack`, `@back`, `@key` and `@error` are the window's.
-It has no option of one platform's and no second window: a program that wants
-either writes the artifact and the host.
+A host that declares the event may take `@run(args, run)`, which
+wraps the process start: the handler is called with the command line and a
+`run` that presents the windows and runs the event loop, and the process ends
+when the handler returns. The tree is built before the handler runs, so a
+write it makes is state the windows show. A handler that never calls `run`
+runs the loop with no window presented. The application tears down before
+`run` returns (see *Owned values*), and a second call of `run` is an error.
+gtk4 and fyne declare the event.
+
+### Windows and surfaces
+
+A window is an ordinary component of `sngl:ui`, a member of its `surface`
+family, which each target implements. A component whose return position is
+`ui.surface` renders windows, holds the state they share, and is held where a
+window is.
+
+```sngl
+import bubbletea "sngl:platform/bubbletea"
+import go "sngl:language/go"
+import ui "sngl:ui"
+
+component Shell ui.surface {
+    var count = 0
+
+    ui.window #home(title="Home") {
+        ui.button(text="Clicked {count} times", @click {
+            count++
+        })
+    }
+
+    ui.window #about(title="About") {
+        ui.text(value="A two-window program.")
+    }
+}
+
+go.binary {
+    bubbletea.program {
+        Shell
+    }
+}
+```
+
+A window's prop is its `title`, and its `favicon` slot takes an image source
+as a `ui.image` does; a window is a surface, not a destination. The destinations a user moves between are the pages of a
+`sngl:ui/nav` stack the window holds, each with an `href`. A page whose href
+has `{name}` placeholders is handed their values as one struct value in its
+`params` prop; the body that reads them is the population of the page's
+`content` slot, `component content(p) { … }`, and every field of that struct is
+one of the href's placeholders.
+
+A window's `@key(e, stop)` hears each key pressed in it before anything in
+it does -- before a focused field types it, a focused button's Enter presses
+it, Tab moves focus or Escape goes back -- and a handler that calls `stop`
+keeps the key from going further; one that does not leaves it to go where it
+would have. `e` is a `sngl:ui` `KeyPress`: the key named as a browser names
+it, the character typed or `"Enter"`, `"Tab"`, `"Escape"` and the rest the
+type lists, whether Control, Alt, Shift and Meta were held, and whether focus
+is in a field that takes typing (`editing`). A key the system or the target
+keeps for itself is not reported.
+
+A window's body is its content; state it declares belongs to what holds the
+window (see [State and derivation](#state-and-derivation)). A node's `#id` at
+the root of a file -- a root's own -- is the package's: every root statement,
+function and component body reaches it, and a second declaration of the name
+in the package is an error. A window's body hoists its ids as any node's does. Where several
+windows read one package-level variable, whether they share one value or each
+get a copy is the target's: windows that are one process share it, windows
+that are separate documents copy it.
 
 ## Modules
 
@@ -3203,7 +3228,7 @@ component badge[html.platform](label) {
     }
 }
 
-ui.window {
+ui.app {
     badge(label=greeting())
 }
 ```
@@ -3251,7 +3276,7 @@ func dial.change[none.platform](to) {
     change(to)
 }
 
-ui.window {
+ui.app {
     dial(value=0)
 }
 ```

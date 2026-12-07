@@ -31,7 +31,7 @@ struct Todo {
     done bool = false
 }
 
-ui.window(title="Todos") {
+ui.app(title="Todos") {
     var (
         newTodo = ""
         todos list[Todo] = []
