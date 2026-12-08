@@ -30,7 +30,7 @@ var rawReads = map[string]int{
 	"internal/lower":    0,
 	"internal/optimize": 0,
 	"internal/build":    0,
-	"codegen":           10,
+	"codegen":           8,
 }
 
 var rawRead = regexp.MustCompile(`\.(Func|Component|Sym|Def|Ref|Via|Family|Record|RecordOf|Decl)\.Raw\b`)

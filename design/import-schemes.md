@@ -71,6 +71,41 @@ its arguments are to C's (`codegen.CInterop`'s `CCall`). The link names the
 library the header belongs to, the first `-l` pkg-config gives, for a
 language that opens a shared library at run time rather than linking one.
 
+## The `kotlin:` scheme
+
+**A Kotlin file of the project's is a package of what it declares, each
+declaration carrying the file** (`lib/x/scheme/kotlin`). The handler reads
+the file through the project (`gen.lines`, so it is recorded) and hands the
+text to `kotlin.generate`, which android answers
+(`codegen/platform/android/ktimport.go`): it compiles the file with the
+kotlinc the android build fetches -- the native one where there is a build
+of it -- against the Android platform and the app's libraries, and reads the
+declarations out of the class files kotlinc writes (`internal/ktmeta`), the
+`@kotlin.Metadata` protobuf, so no JVM runs. kotlinc 2.1 no longer dumps
+declarations (`-Xdump-declarations-to` is gone on both frontends), and
+`kotlin-reflect` reads the same metadata only inside a JVM.
+
+**An import writes plain SNGL, so every link it makes is one SNGL can
+write**: each declaration is `#[kt.native]` with `#[kt.source]` naming the
+file, and the mark, not the import, carries the file into a build -- a
+build that reaches none of the file's declarations ships nothing
+(`testdata/kotlin_import.txtar`). A generated package has no directory, so
+it reads a file its declarations name through the importer's FS
+(`checkSchemePackage`). The output records the compiler
+(`android.kotlinc`, a setting) beside the file, so a new toolchain writes it
+again (`cmd/sngl/testdata/kotlin_import_store.txt`). What SNGL cannot spell
+yet -- a suspend function, a property, a type the file does not declare, a
+second constructor -- is left out with a note (`TestKotlinBindings`).
+
+A Kotlin file that names a bound Go package's types (`go.auth.Store`) does
+not compile here: kotlinc would need gobind's Java for the program's
+`go:` packages, which the handler is not told of. Such a file is carried by
+`#[kt.source]` written by hand, beside `#[kt.native]`.
+
+**The library never imports through a scheme**, for its speed and its
+reliability: `sngl:platform/android` declares the Kotlin it binds
+(`android.Context`) by hand.
+
 ## The `openapi:` scheme
 
 **`import pets "openapi:./petstore.yml"` writes a package from an OpenAPI 3
