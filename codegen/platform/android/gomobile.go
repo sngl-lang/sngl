@@ -129,20 +129,43 @@ func goCmd(dir string, args ...string) error {
 
 // javaMethodName is what gobind names a Go function's Java method: the name
 // with its leading capitals lowered -- the last kept where a lowercase letter
-// follows, so URLPath is urlPath (golang.org/x/mobile/bind's lowerFirst).
+// follows, so URLPath is urlPath (golang.org/x/mobile/bind's lowerFirst) --
+// and a Java keyword escaped, so New is new_.
 func javaMethodName(goName string) string {
 	r := []rune(goName)
 	i := 0
 	for i < len(r) && unicode.IsUpper(r[i]) {
 		i++
 	}
+	var name string
 	switch {
 	case i == 0:
-		return goName
+		name = goName
 	case i == len(r):
-		return strings.ToLower(goName)
-	case i > 1:
-		i--
+		name = strings.ToLower(goName)
+	default:
+		if i > 1 {
+			i--
+		}
+		name = strings.ToLower(string(r[:i])) + string(r[i:])
 	}
-	return strings.ToLower(string(r[:i])) + string(r[i:])
+	// gobind's javaNameReplacer: a Java keyword takes a trailing underscore.
+	if javaKeywords[name] {
+		name += "_"
+	}
+	return name
+}
+
+// javaKeywords are the words gobind's javaNameReplacer escapes.
+var javaKeywords = map[string]bool{}
+
+func init() {
+	for w := range strings.FieldsSeq(`abstract assert boolean break byte case catch char
+		class const continue default do double else enum extends final finally
+		float for goto if implements import instanceof int interface long native
+		new package private protected public return short static strictfp super
+		switch synchronized this throw throws transient try void volatile while
+		false null true`) {
+		javaKeywords[w] = true
+	}
 }

@@ -871,8 +871,10 @@ composable (`testdata/android_instance_calls_page_func_app.txtar`,
 `testdata/android_instance_calls_page_func.txtar`). What the class does not
 hold lives as long as an activity's composition, not the process: the vars
 of a component composed on its own (its composable's `remember`ed locals)
-and a nav stack's controller (`rememberNavController`) start again when the
-activity is recreated, while the page's state does not. A function reading the page's state is a member of the class
+start again when the activity is recreated, while the page's state does
+not; a nav stack's controller (`rememberNavController`) is saved across a
+configuration change and starts again in a new activity, and the class
+holds the one an activity made until the next replaces it. A function reading the page's state is a member of the class
 (`stateScopedFuncs`); what the function binds itself is no read of the
 page's, or `display(name string)` beside a page's `name` became a member a
 composable built on its own called through a `state` it does not have

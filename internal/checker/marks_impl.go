@@ -330,8 +330,12 @@ func markKotlinSource(m *mark) error {
 	if err != nil {
 		return fmt.Errorf("#[kt.source(%q)]: %w", name, err)
 	}
-	if !slices.ContainsFunc(info.KtSources, func(s ir.KtSource) bool { return s.Path == clean }) {
-		info.KtSources = append(info.KtSources, ir.KtSource{Path: clean, Text: string(data)})
+	key := path.Join(m.c.cfg.PkgPath, clean)
+	if m.c.inLibSource() {
+		key = "sngl:" + path.Join(path.Dir(m.attr.Pos.File), clean)
+	}
+	if !slices.ContainsFunc(info.KtSources, func(s ir.KtSource) bool { return s.Key == key }) {
+		info.KtSources = append(info.KtSources, ir.KtSource{Path: clean, Key: key, Text: string(data)})
 	}
 	return nil
 }

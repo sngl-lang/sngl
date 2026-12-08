@@ -69,3 +69,20 @@ func Widget.create(name string) Widget
 		t.Errorf("notes:\n%q\nwant:\n%q", notes, wantNotes)
 	}
 }
+
+// What gobind names a Go function's Java method: its leading capitals
+// lowered, the last kept before a lowercase letter, and a Java keyword
+// given a trailing underscore -- `New` is `new_`, which Kotlin must call.
+func TestJavaMethodName(t *testing.T) {
+	for goName, want := range map[string]string{
+		"Shout":   "shout",
+		"URLPath": "urlPath",
+		"URL":     "url",
+		"New":     "new_",
+		"Default": "default_",
+	} {
+		if got := javaMethodName(goName); got != want {
+			t.Errorf("javaMethodName(%q) = %q, want %q", goName, got, want)
+		}
+	}
+}

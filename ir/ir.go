@@ -625,6 +625,9 @@ type CLink struct {
 // says where a build places it.
 type KtSource struct {
 	Path string
+	// Key is the file's place in the project, the package's path joined to
+	// Path, or a library file's -- what tells two packages' `impl.kt` apart.
+	Key  string
 	Text string `json:"-"`
 }
 

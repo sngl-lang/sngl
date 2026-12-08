@@ -20,7 +20,7 @@ func reachedKtSources(pkg *ir.Package) []ir.KtSource {
 	var out []ir.KtSource
 	add := func(srcs []ir.KtSource) {
 		for _, s := range srcs {
-			if !slices.ContainsFunc(out, func(o ir.KtSource) bool { return o.Path == s.Path }) {
+			if !slices.ContainsFunc(out, func(o ir.KtSource) bool { return o.Key == s.Key }) {
 				out = append(out, s)
 			}
 		}
@@ -41,7 +41,7 @@ func reachedKtSources(pkg *ir.Package) []ir.KtSource {
 	for _, sd := range pkg.Structs {
 		add(sd.KtSources)
 	}
-	slices.SortFunc(out, func(a, b ir.KtSource) int { return cmp.Compare(a.Path, b.Path) })
+	slices.SortFunc(out, func(a, b ir.KtSource) int { return cmp.Compare(a.Key, b.Key) })
 	return out
 }
 
@@ -87,14 +87,14 @@ func writeKtSources(sink codegen.Sink, pkg *ir.Package, appPkg string, layout kt
 		case ktBeside:
 			rel, ok := strings.CutPrefix(kp, appPkg)
 			if !ok || (rel != "" && !strings.HasPrefix(rel, ".")) {
-				return ir.Decline("android", "#[kt.source(%q)] declares package %q, which a sources-only build writing package %q beside MainScreen.kt has no place for: put it in %s or below it, or build with main", src.Path, kp, appPkg, appPkg)
+				return ir.Decline("android", "#[kt.source(%q)] declares package %q, which a sources-only build writing package %q beside MainScreen.kt has no place for: put it in %s or below it, or build with main", src.Key, kp, appPkg, appPkg)
 			}
 			name = path.Join(pkgToPath(strings.TrimPrefix(rel, ".")), base)
 		}
 		if other, ok := placed[name]; ok {
-			return ir.Decline("android", "#[kt.source(%q)] and #[kt.source(%q)] are both written as %s", other, src.Path, name)
+			return ir.Decline("android", "#[kt.source(%q)] and #[kt.source(%q)] are both written as %s", other, src.Key, name)
 		}
-		placed[name] = src.Path
+		placed[name] = src.Key
 		text := src.Text
 		if err := writeOutputFile(sink, codegen.WriterFile(name, func(w io.Writer) { io.WriteString(w, text) })); err != nil {
 			return err

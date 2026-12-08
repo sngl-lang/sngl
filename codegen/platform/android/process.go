@@ -48,6 +48,10 @@ func writeProcessKt(b *strings.Builder, kc *kotlin.KtIRContext, cfg Config, moun
 	}
 	b.WriteString("        state = MainScreenState()\n")
 	b.WriteString(mounts)
+	b.WriteString("    }\n\n")
+	fmt.Fprintf(b, "    fun started(context: %s): MainScreenState {\n", ctxType)
+	b.WriteString("        start(context)\n")
+	b.WriteString("        return state\n")
 	b.WriteString("    }\n")
 	b.WriteString("}\n\n")
 }

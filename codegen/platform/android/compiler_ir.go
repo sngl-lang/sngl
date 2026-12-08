@@ -868,8 +868,12 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	rootEffects := rootEffectNodes(ctx, view)
 	var mounts strings.Builder
 	rc := &irComposeContext{kc: kc, ctx: ctx, buf: &mounts, indent: 2}
-	for _, n := range rootEffects {
-		rc.renderRootEffect(n)
+	// A test starts no process of its own, and a device runner's activity
+	// that starts this one makes the state and mounts nothing.
+	if !testMode {
+		for _, n := range rootEffects {
+			rc.renderRootEffect(n)
+		}
 	}
 	writeProcessKt(&body, kc, cfg, mounts.String())
 
@@ -879,7 +883,10 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	if testMode {
 		fmt.Fprintf(&body, "fun MainScreen(state: MainScreenState = %s { MainScreenState() }) {\n", kc.Name(ktRemember))
 	} else {
-		body.WriteString("fun MainScreen(state: MainScreenState = SnglProcess.state) {\n")
+		// Started where it was not -- a host's own Application that does not
+		// start it -- by the first screen drawn, which is a no-op past the
+		// first.
+		fmt.Fprintf(&body, "fun MainScreen(state: MainScreenState = SnglProcess.started(%s.current)) {\n", kc.Name(ktLocalContext))
 	}
 
 	if info.NeedsToast {
@@ -927,6 +934,9 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		ctx.Fail(err)
 	}
 	cc.screen = screen
+	if !testMode {
+		cc.closeWithWindow()
+	}
 	switch {
 	case screen == nil && ctx.Harness() != nil:
 		cc.renderContent(view)

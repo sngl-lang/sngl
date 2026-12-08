@@ -584,6 +584,9 @@ class MainScreenAgentTest {
         // driver issues its first "list"/"run".
         SnglTestRegistration.ensure()
 ` + i18nInit + `
+        // A test starts no process; android.appContext() is the test
+        // application's.
+        SnglProcess.context = composeRule.activity.applicationContext
         // setContent may be called once per rule, so one composition shows
         // whichever model the running test installed.
         composeRule.setContent { CurrentTestScreen() }

@@ -110,7 +110,13 @@ func (cc *irComposeContext) renderScreen(n *ir.NodeInst) {
 	}
 	cc.line("val __activity = %s.current as? %s", cc.kc.Name(ktLocalContext), cc.kc.Name("android.app.Activity"))
 	cc.line("%s {", cc.kc.Name("androidx.activity.compose.BackHandler"))
-	cc.line("    __activity?.moveTaskToBack(true)")
+	// Only the task's root: an activity another app's task launched hands the
+	// back to that task, as finishing it does.
+	cc.line("    if (__activity?.isTaskRoot != false) {")
+	cc.line("        __activity?.moveTaskToBack(true)")
+	cc.line("    } else {")
+	cc.line("        __activity.finish()")
+	cc.line("    }")
 	cc.line("}")
 	if screenHearsKeys(cc.kc.Ctx.Pkg, n) {
 		lam := codegen.NodeProp(cc.kc.Ctx.Pkg, n, "onKey").(*ir.Lambda)
@@ -238,4 +244,37 @@ func screenCanGoBack(pkg *ir.Package, n *ir.NodeInst) ir.Expr {
 		return nil
 	}
 	return c
+}
+
+// closeWithWindow finishes the activity when the program closes its window,
+// as closing the last window ends the application elsewhere. The state is the
+// process's, so the window's own `visible` still says closed when the app is
+// opened again: an activity that starts over a window closed that way opens
+// it, launched ahead of the finish so the finish sees it open. Only a window
+// MainScreen draws itself, whose conditions it can read; a test's activity is
+// the test's.
+func (cc *irComposeContext) closeWithWindow() {
+	sc := cc.screen
+	if sc == nil || sc.Owner != nil {
+		return
+	}
+	shown := sc.Shown(cc.kc.Ctx.Pkg, cc.kc.EvalExpr)
+	if shown == "" {
+		return
+	}
+	launched := cc.kc.Name("androidx.compose.runtime.LaunchedEffect")
+	if v, ok := sc.Visible(cc.kc.Ctx.Pkg).(*ir.Ident); ok {
+		own := cc.kc.EvalExpr(v)
+		cc.line("%s(Unit) {", launched)
+		cc.line("    if (!(%s)) {", own)
+		cc.line("        %s = true", own)
+		cc.line("    }")
+		cc.line("}")
+	}
+	cc.line("val __closing = %s.current as? %s", cc.kc.Name(ktLocalContext), cc.kc.Name("android.app.Activity"))
+	cc.line("%s(%s) {", launched, shown)
+	cc.line("    if (!(%s)) {", shown)
+	cc.line("        __closing?.finish()")
+	cc.line("    }")
+	cc.line("}")
 }

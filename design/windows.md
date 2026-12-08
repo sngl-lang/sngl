@@ -421,8 +421,11 @@ activity) and reopening it shows what was there
 (`testdata/android_back_last_screen.txtar`). Closing the window was the
 default once, and with the state the process's, the `visible = false` it
 wrote outlived the activity and reopened the app onto nothing. The program
-closes the window; a hidden one draws no `BackHandler`, so the back finishes
-the activity. `testdata/window_screen.txtar` and
+closes the window, which finishes the activity; one that starts over a
+window closed that way opens it, so reopening the app shows it
+(`testdata/android_window_closed_by_program.txtar`). An activity another
+app's task launched is not its task's root, and the back finishes it, as
+before. `testdata/window_screen.txtar` and
 `window_under_if_screen.txtar` are the code, and
 `codegen/platform/bubbletea/window_close_run_test.go` drives ctrl+c through
 Update and ticks a hidden window's timer. The fixture harnesses compile every
