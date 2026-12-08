@@ -1,15 +1,16 @@
 //go:build unix
 
-package codegen
+package buildtoken
 
 import (
 	"os"
 	"syscall"
 )
 
-// lockBuildDirFile takes a non-blocking exclusive flock on path so two
-// processes never generate into the same build directory at once.
-func lockBuildDirFile(path string) (unlock func(), ok bool) {
+// LockFile takes a non-blocking exclusive flock on path, so two processes
+// never hold the same token or generate into the same build directory at
+// once.
+func LockFile(path string) (unlock func(), ok bool) {
 	f, err := os.OpenFile(path, os.O_CREATE|os.O_RDWR, 0o644)
 	if err != nil {
 		return nil, false

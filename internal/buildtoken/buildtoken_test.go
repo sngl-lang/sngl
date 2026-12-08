@@ -1,4 +1,4 @@
-package codegen
+package buildtoken
 
 import (
 	"context"
@@ -11,16 +11,16 @@ import (
 // The bound is the point: without it, every fixture in every platform test
 // binary forks its own compiler and linker and the machine runs out of memory
 // — which is how CI OOM-killed the compiler.
-func TestAcquireBuildToken_BoundsConcurrency(t *testing.T) {
-	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+func TestAcquire_BoundsConcurrency(t *testing.T) {
+	dir := t.TempDir()
 	t.Setenv("SNGL_BUILD_SLOTS", "2")
-	buildTokenSlots = syncOnceInt(func() int { return 2 })
+	slots = syncOnceInt(func() int { return 2 })
 
 	var live, peak atomic.Int64
 	var wg sync.WaitGroup
 	for range 8 {
 		wg.Go(func() {
-			release, err := AcquireBuildToken(context.Background())
+			release, err := Acquire(context.Background(), dir)
 			if err != nil {
 				t.Error(err)
 				return
@@ -47,11 +47,11 @@ func TestAcquireBuildToken_BoundsConcurrency(t *testing.T) {
 	}
 }
 
-func TestAcquireBuildToken_ReleasesForReuse(t *testing.T) {
-	t.Setenv("XDG_CACHE_HOME", t.TempDir())
-	buildTokenSlots = syncOnceInt(func() int { return 1 })
+func TestAcquire_ReleasesForReuse(t *testing.T) {
+	dir := t.TempDir()
+	slots = syncOnceInt(func() int { return 1 })
 
-	release, err := AcquireBuildToken(context.Background())
+	release, err := Acquire(context.Background(), dir)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -59,7 +59,7 @@ func TestAcquireBuildToken_ReleasesForReuse(t *testing.T) {
 
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
-	release2, err := AcquireBuildToken(ctx)
+	release2, err := Acquire(ctx, dir)
 	if err != nil {
 		t.Fatalf("the single token was not reusable after release: %v", err)
 	}
@@ -67,11 +67,11 @@ func TestAcquireBuildToken_ReleasesForReuse(t *testing.T) {
 }
 
 // A caller that gives up waiting must say so rather than block forever.
-func TestAcquireBuildToken_HonorsContext(t *testing.T) {
-	t.Setenv("XDG_CACHE_HOME", t.TempDir())
-	buildTokenSlots = syncOnceInt(func() int { return 1 })
+func TestAcquire_HonorsContext(t *testing.T) {
+	dir := t.TempDir()
+	slots = syncOnceInt(func() int { return 1 })
 
-	held, err := AcquireBuildToken(context.Background())
+	held, err := Acquire(context.Background(), dir)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -79,14 +79,14 @@ func TestAcquireBuildToken_HonorsContext(t *testing.T) {
 
 	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
 	defer cancel()
-	if _, err := AcquireBuildToken(ctx); err == nil {
+	if _, err := Acquire(ctx, dir); err == nil {
 		t.Error("acquired a second token while the only one was held")
 	}
 }
 
-func TestBuildTokenSlots_AtLeastOne(t *testing.T) {
-	buildTokenSlots = syncOnceInt(func() int { return computeBuildTokenSlots() })
-	if got := BuildTokenSlots(); got < 1 {
+func TestSlots_AtLeastOne(t *testing.T) {
+	slots = syncOnceInt(func() int { return computeSlots() })
+	if got := Slots(); got < 1 {
 		t.Errorf("slots = %d, want at least 1", got)
 	}
 }

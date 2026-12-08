@@ -1,7 +1,7 @@
-//go:build !js
+package sngl_test
 
-package interp
-
+// The fixtures' sql.query runs on the interpreter, which links no driver of
+// its own (cmd/sngl/sql_drivers.go).
 import (
 	_ "duckfam.us/sngl/pkg/go/snglsql/mysql"
 	_ "duckfam.us/sngl/pkg/go/snglsql/postgresql"

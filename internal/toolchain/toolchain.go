@@ -42,6 +42,7 @@ import (
 	clang "duckfam.us/sngl/codegen/lang/c"
 	"duckfam.us/sngl/codegen/lang/golang"
 	"duckfam.us/sngl/internal/androidtc"
+	"duckfam.us/sngl/internal/buildtoken"
 	"duckfam.us/sngl/internal/gradle"
 	"duckfam.us/sngl/internal/headless"
 	"duckfam.us/sngl/internal/jdk"
@@ -555,7 +556,7 @@ func env() []string {
 // once, so their compilers together come to about one per core rather than one
 // per core each.
 func childProcs() int {
-	return max(runtime.GOMAXPROCS(0)/codegen.BuildTokenSlots(), 1)
+	return max(runtime.GOMAXPROCS(0)/buildtoken.Slots(), 1)
 }
 
 func writeUnder(dir, name string, data []byte) error {

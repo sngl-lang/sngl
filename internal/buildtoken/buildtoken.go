@@ -1,4 +1,10 @@
-package codegen
+// Package buildtoken bounds how many Go toolchain invocations run at once on
+// this machine, across processes.
+//
+// It is its own package, importing only the standard library, so that a tool
+// that only asks how many slots there are -- `go tool verify` sizing go
+// test's -p -- does not link the compiler to find out.
+package buildtoken
 
 import (
 	"context"
@@ -18,8 +24,9 @@ import (
 // leaves room for that and for the test binary driving it.
 const buildMemoryBudget = 1 << 30
 
-// AcquireBuildToken blocks until this machine has room for another Go
-// toolchain invocation, and returns the func that gives the room back.
+// Acquire blocks until this machine has room for another Go toolchain
+// invocation, and returns the func that gives the room back. dir holds the
+// tokens; every process that shares the bound must name the same one.
 //
 // The bound is across processes, not within one. `go test ./...` runs the
 // platform test binaries concurrently, each drives its fixtures in parallel,
@@ -30,18 +37,17 @@ const buildMemoryBudget = 1 << 30
 // has locked up under build pressure before.
 //
 // Tokens are lock files, so a process that dies releases its own.
-func AcquireBuildToken(ctx context.Context) (release func(), err error) {
-	slots := buildTokenSlots()
-	dir := filepath.Join(SnglCacheDir(), "tokens")
+func Acquire(ctx context.Context, dir string) (release func(), err error) {
+	n := slots()
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		// Without a place to coordinate, run unbounded rather than not at all.
 		return func() {}, nil
 	}
 
 	for {
-		for i := range slots {
+		for i := range n {
 			path := filepath.Join(dir, fmt.Sprintf("build-%d.lock", i))
-			if unlock, ok := lockBuildDirFile(path); ok {
+			if unlock, ok := LockFile(path); ok {
 				return unlock, nil
 			}
 		}
@@ -53,12 +59,12 @@ func AcquireBuildToken(ctx context.Context) (release func(), err error) {
 	}
 }
 
-// BuildTokenSlots reports how many Go toolchain invocations may run at once.
-func BuildTokenSlots() int { return buildTokenSlots() }
+// Slots reports how many Go toolchain invocations may run at once.
+func Slots() int { return slots() }
 
-var buildTokenSlots = sync.OnceValue(computeBuildTokenSlots)
+var slots = sync.OnceValue(computeSlots)
 
-func computeBuildTokenSlots() int {
+func computeSlots() int {
 	if s := os.Getenv("SNGL_BUILD_SLOTS"); s != "" {
 		if n, err := strconv.Atoi(s); err == nil && n > 0 {
 			return n

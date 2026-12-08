@@ -70,7 +70,7 @@ import (
 	"strconv"
 	"strings"
 
-	"duckfam.us/sngl/codegen"
+	"duckfam.us/sngl/internal/buildtoken"
 	"duckfam.us/sngl/internal/headless"
 )
 
@@ -271,7 +271,7 @@ func runTests(verbose, fmtDocs, full, cover bool, pkgs []string) bool {
 	// with headroom still gets the wide setting (this box picks 8), and a
 	// constrained container gives up some wall time rather than being
 	// OOM-killed, which is how CI failed before SNGL_BUILD_SLOTS existed.
-	args = append(args, "-p="+strconv.Itoa(codegen.BuildTokenSlots()))
+	args = append(args, "-p="+strconv.Itoa(buildtoken.Slots()))
 	if verbose {
 		args = append(args, "-v")
 	}

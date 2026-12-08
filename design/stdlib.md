@@ -871,8 +871,10 @@ a `DATETIME`, so its driver hands a `datetime` over as a time
 engine's own package, `snglsqlite.Engine`, rather than importing it blank:
 the driver registers itself there, so a program querying SQLite links no
 PostgreSQL driver, and a blank import lost its blankness where a test's
-imports are gathered (`testdata/sql_go.txtar`). The interpreter links all
-three (`internal/interp/sql_drivers.go`, not on js). SQLite is
+imports are gathered (`testdata/sql_go.txtar`). The interpreter finds a driver by
+the engine's name and links none itself: `sngl` links all three
+(`cmd/sngl/sql_drivers.go`), as do the root's tests, so the dozens of other
+test binaries that link the interpreter compile no SQLite. SQLite is
 `modernc.org/sqlite`, PostgreSQL pgx and MySQL go-sql-driver; a SQLite pool
 holds one connection, since each of several would open its own `:memory:`.
 Android reaches SQLite alone, through the platform's `SQLiteDatabase`, and
